@@ -107,6 +107,13 @@ There are two ways to put the rebuilt Geant4 under DD4hep:
 - Rebuild DD4hep, the full path. `stack/build_dd4hep.sh` builds the pinned DD4hep commit against the active
   Geant4 and rebuilds the OpenDataDetector plugin against the result. Set `G5_DD4HEP_PREFIX` to use it.
 
+`stack/build_dd4hep.sh` applies the patches in `stack/patches/dd4hep/` to the source tree before it configures
+(`G5_DD4HEP_PATCHES=0` builds the pinned commit unpatched). There is one so far,
+`0001-event-seed-per-thread.patch`, which makes event seeding work with threads (issue #10, see
+[reproducibility with threads](../benchmarks/reproducibility.md)). It changes the output of every run with
+`random.enableEventSeed = True`, one-thread runs included, so a patched build is not bit-identical to the image
+build. The bit-identity check of a from-source DD4hep against the image build below needs `G5_DD4HEP_PATCHES=0`.
+
 Every run prints which libraries it loaded, as a line `G5_LIBS geant4=<dir> dd4hep=<dir>`, so a result cannot be
 attributed to the wrong build.
 
