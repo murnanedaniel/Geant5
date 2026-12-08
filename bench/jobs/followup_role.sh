@@ -53,6 +53,14 @@ generation)
     cp "$scr/mg/mg.log" "$res/generation_mg.log" 2>/dev/null
     cp "$scr/mg/cpu_samples.txt" "$res/generation_cpu_samples.txt" 2>/dev/null
     ;;
+longrun)
+    # One run at production scale: 16 x 8, 1,024 events per process (all processes simulate
+    # the golden events, each with its own seed). About an hour. It gives the long-run rate
+    # directly, without the start-up and end-of-run effects of the short repeats.
+    bench throughput --input "$G5_INPUT" --result "$res/throughput_16x8_longrun.json" --out-dir "$scr/longrun" \
+        --procs 16 --threads 8 --events-per-proc 1024 --same-events --seed 3001 --label "stock 16x8 long run"
+    mkdir -p "$res/plugin_longrun" && for d in "$scr"/longrun/*/; do cp "$d/bench.json" "$res/plugin_longrun/$(basename "$d").json"; done
+    ;;
 crosscheck)
     # The imported ledger row (6,517 events per node-hour) was measured on another input
     # file with 16 processes x 8 threads x 32 events. Repeat that layout on that file.

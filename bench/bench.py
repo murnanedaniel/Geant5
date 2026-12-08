@@ -336,6 +336,14 @@ def run_pool(specs, out_dir, keep_output=False, keep_series=False, log=print):
             res["event_cpu_s_sum"] = round(sum(e["cpu_s"] for e in b["events"]), 3)
             res["event_cycle_cpu_s_sum"] = round(sum(e["cycle_cpu_s"] for e in b["events"]), 3)
             res["plugin_json"] = bj
+            # Long-run rate of this worker: threads x events / thread time, over the events
+            # that are not the first of their thread. A thread's cycle time runs from the end
+            # of its previous event to the end of this one, so it includes input, output and
+            # any waiting, but not the idle tail at the end of a short run.
+            later = [e["cycle_wall_s"] for e in b["events"] if e["cycle_wall_s"] != e["wall_s"]]
+            if later:
+                res["long_run_events_per_s"] = round(spec["threads"] * len(later) / sum(later), 6)
+                res["events_in_long_run_estimate"] = len(later)
         else:
             res["events_done"] = 0
         res["ok"] = (res["rc"] == 0 and res["events_done"] == spec["events"])
@@ -370,6 +378,9 @@ def run_pool(specs, out_dir, keep_output=False, keep_series=False, log=print):
         rate = sum(w["events"] / w["loop_wall_s"] for w in ok)
         pool["events_per_node_hour_steady"] = round(rate * 3600.0, 1)
         pool["node_ms_per_event_steady"] = round(1000.0 / rate, 2)
+        if all("long_run_events_per_s" in w for w in ok):
+            # Steady rate without the end-of-run tail (see the worker field above).
+            pool["events_per_node_hour_long_run"] = round(3600.0 * sum(w["long_run_events_per_s"] for w in ok), 1)
         init = sum(w["init_and_exit_wall_s"] for w in ok) / len(ok)
         pool["mean_init_and_exit_wall_s"] = round(init, 2)
         # Projection to the production run length: one start-up per PRODUCTION_EVENTS_PER_RUN events.
@@ -400,7 +411,7 @@ def layout_specs(args, n_procs, threads, events_per_proc, pin, seed=None, profil
             # Worker w runs with seed + w. ddsim numbers the events of every process from
             # zero, and the event seed follows from the run seed and the event number, so
             # one seed for all workers would give them the same random streams.
-            "seed": (args.seed if seed is None else seed) + (0 if same_events else w),
+            "seed": (args.seed if seed is None else seed) + w,
             "cpus": sets[w],
             "profile": profile,
         })
@@ -416,11 +427,13 @@ def check_events(args, need):
 # ----------------------------------------------------------------------------- measurements
 
 def cmd_throughput(args, measurement="throughput", keep_series=False):
-    check_events(args, args.procs * args.events_per_proc)
+    same = getattr(args, "same_events", False)
+    check_events(args, args.events_per_proc if same else args.procs * args.events_per_proc)
     res = metadata(measurement, args)
     res["layout"] = {"procs": args.procs, "threads": args.threads, "events_per_proc": args.events_per_proc,
-                     "pin": args.pin, "seed": args.seed}
-    specs = layout_specs(args, args.procs, args.threads, args.events_per_proc, args.pin)
+                     "pin": args.pin, "seed": args.seed, "same_events": same}
+    specs = layout_specs(args, args.procs, args.threads, args.events_per_proc, args.pin,
+                         same_events=getattr(args, "same_events", False))
     out = run_pool(specs, args.out_dir, keep_output=args.keep_output, keep_series=keep_series)
     res.update(out)
     write_result(args, res)
@@ -686,6 +699,9 @@ def main(argv=None):
     p.add_argument("--threads", type=int, default=8)
     p.add_argument("--events-per-proc", type=int, default=64)
     p.add_argument("--pin", choices=["none", "compact"], default="none")
+    p.add_argument("--same-events", action="store_true",
+                   help="every process simulates the same input events with its own seed; for long runs "
+                        "on a short input file")
     p.set_defaults(fn=cmd_throughput)
 
     p = sub.add_parser("memory")
