@@ -41,7 +41,7 @@ From [baseline](../benchmarks/baseline.md), [baseline tables](../benchmarks/base
 | 6 | Tasking, sub-event | corrected | Sub-event in 11.2; tasking 0%-5%; Asai EPJ 295 | Full sub-event mode in 11.3; no tasking figure; Asai paper not found |
 | 7 | GeantV | corrected | 1.5x-2.4x vs Geant4 10.4; SIMD gave 15%-30% | 1.43x-2.12x vs Geant4 10.5; module vectorisation gave 0%-12% |
 | 8 | Woodcock tracking | verified | 17.5%-18%, 50% fewer steps; Geant4 11.1+; Bernius EPJ 295 | Numbers hold; ATLAS patch and G4HepEm only; Bernius paper not found |
-| 9 | ATLAS and CMS tuning | corrected | Both about 2x; EPJC 84, 733 | ATLAS 1.84x-1.92x, CMS about 1.3x; EPJC 85 (2025) 234 |
+| 9 | ATLAS and CMS tuning | corrected | Both about 2x; EPJC 84, 733 | ATLAS 1.84x-1.92x, CMS 32% less ttbar CPU time (about 1.47x); EPJC 85 (2025) 234 |
 | 10 | GPU neutron transport | corrected | OpenMC 1 A100 = 200 cores; MC-GPU 20x-100x; Celeritas below-20-MeV prototype | 5.4x a 48-core node; MC-GPU 27x; Celeritas prototype is high-energy |
 | 11 | Fast simulation | corrected | AtlFast3 3x-15x; CaloChallenge 100x-1,000x | AtlFast3 factor of 5 on ttbar; CaloChallenge gives no Geant4 comparison |
 
@@ -195,11 +195,12 @@ is meant to remove deep solid recursion and thread divergence on GPUs. In Geant4
 | CPU, cones, tubes, polycones | ATLAS ttbar | 2% to 7% depending on CPU | ATLAS, EPJC 85 (2025) 234 ([arXiv:2404.06335](https://arxiv.org/abs/2404.06335)) |
 | Surface model, propagation and relocation | trackML geometry | about 2x on CPU, about 6x on GPU | [Gheata, CHEP 2023 slides](https://indico.jlab.org/event/459/contributions/11455/attachments/9539/13930/CHEP2023_VecGeom_surface_model.pdf) |
 | Surface model, safety | trackML geometry | 2x slower on CPU, 2x faster on GPU | same slides |
-| Surface model inside AdePT, no field | GPU | 156 s, against 152 s for the solid BVH navigator | same slides |
+| Surface model inside AdePT, no field | GPU | 156 s surface, 152 s BVH, 162 s Loop navigator | same slides, slide 11 |
+| Surface model inside AdePT, Bz = 1 T | GPU | 184 s surface, 194 s BVH, Loop navigator marked "bug" | same slides, slide 11 |
 | Surface model inside AdePT | GPU | "comparable performance to the solids model" | AdePT, EPJ Web Conf. 337, 01081 (2025) |
 
 Not verified: Carbon's 16% to 20% CPU navigation gain, and its 2x to 4x GPU navigation gain for the surface model.
-The "bug" in the CHEP 2023 table belongs to the solid BVH navigator at 1 T; it is not a thin-layer fix.
+The "bug" in the CHEP 2023 table belongs to the solid Loop navigator at 1 T; it is not a thin-layer fix.
 
 References: J. Apostolakis et al., "Surface-based GPU-friendly geometry modeling for detector simulation", EPJ Web
 Conf. 295, 03039 (2024), [doi:10.1051/epjconf/202429503039](https://doi.org/10.1051/epjconf/202429503039). Code:
@@ -361,8 +362,8 @@ Woodcock tracking. Frozen showers (pre-simulated forward calorimeter showers) ar
 |---|---|---|
 | ATLAS Run 2 to Run 3 (MC23) | 48% less CPU per event, 92% more events for the same CPU | EPJC 85 (2025) 234 |
 | ATLAS throughput, 1,000 WLCG jobs x 100 ttbar | factor 1.84 | [Chapman, PoS(ICHEP2024)1000](https://pos.sissa.it/476/1000/pdf) |
-| CMS Run 2 to Run 3 | 32% (ttbar), 27% (T1tttt), 36% (minimum bias) | Srimanobhas et al., EPJ Web Conf. 295, 03017 (2024), [proceedings PDF](https://indico.jlab.org/event/459/papers/11421/files/1262-CHEP_2023_20240108.pdf) |
-| ATLAS neutron and photon Russian roulette (2 MeV and 0.5 MeV, weight 10) | about 10% | PoS(ICHEP2024)1000 |
+| CMS Run 2 (13 TeV) to Run 3 (14 TeV), CPU time per event, 500 events, single thread | 32% lower for ttbar (1 / 0.68 = 1.47x); 27% (T1tttt), 36% (minimum bias) | Srimanobhas et al., EPJ Web Conf. 295, 03017 (2024), [proceedings PDF](https://indico.jlab.org/event/459/papers/11421/files/1262-CHEP_2023_20240108.pdf) |
+| ATLAS neutron and photon Russian roulette (thresholds and weights not given in this source) | about 10% | PoS(ICHEP2024)1000 |
 | ATLAS EM range cuts | 6% to 10% | same |
 | ATLAS `G4GammaGeneralProcess` | 3% | same |
 | ATLAS VecGeom solids | 2% to 7% | same |
@@ -378,8 +379,8 @@ The per-technique numbers are measured one at a time and do not add.
 | CMS default in [g4SimHits_cfi.py](https://raw.githubusercontent.com/cms-sw/cmssw/master/SimG4Core/Application/python/g4SimHits_cfi.py) | Value |
 |---|---|
 | Maximum track time | 500 ns (2,000 ns forward) |
-| Neutron Russian roulette | below 10 MeV, weight 0.1 |
-| Gamma Russian roulette | below 5 MeV, weight 0.3 |
+| Neutron Russian roulette | below 10 MeV, survival probability 0.1 (survivor weight 10) |
+| Gamma Russian roulette | below 5 MeV, survival probability 0.3 (survivor weight 3.3) |
 
 `G4NeutronKiller` is a stock Geant4 class with no default time cut; its threshold is `DBL_MAX`
 ([source](https://geant4.kek.jp/lxr/source/processes/transportation/src/G4NeutronKiller.cc)).
@@ -393,7 +394,7 @@ in Run 2 production. Not verified: any allocator (`jemalloc`) gain, and the figu
 Frozen showers are fast simulation, so they fall under decision 0003 and outside exact transport.
 
 [Depends on a corrected figure.] Carbon estimated that stacking the exact-transport tunings gives 2.0x to 2.6x. ATLAS
-reached 1.84x to 1.92x with the full set, Woodcock and EMEC work included. CMS reached about 1.3x. So 2x is an
+reached 1.84x to 1.92x with the full set, Woodcock and EMEC work included. CMS reached about 1.47x (32% less ttbar CPU time). So 2x is an
 optimistic bound for us, and the gap to the target stays large either way.
 
 #### Test in a week
@@ -428,7 +429,7 @@ cores". By our arithmetic, 5.4 times a 48-core node is roughly 260 cores. The MC
 ([OSTI 1559415](https://www.osti.gov/biblio/1559415-status-llnl-monte-carlo-transport-codes-sierra-gpus)) exist; their
 numbers were not checked.
 
-Celeritas, corrected: its v0.5 notes list "High-energy neutron physics" as a prototype. The code has CHIPS elastic
+Celeritas, corrected: its [v0.5.0 release notes](https://github.com/celeritas-project/celeritas/releases/tag/v0.5.0) list "High-energy neutron physics" as a prototype. The code has CHIPS elastic
 scattering, a Bertini-like inelastic model and neutron capture. It has no evaluated-data transport below 20 MeV, the
 reverse of Carbon's description.
 
@@ -530,28 +531,29 @@ Carbon's "realistic" case does not follow from its own inputs:
 | Node over stock CPU node | about 0.58x |
 
 The GPUs are the bottleneck in this case. Carbon wrote "about 1.0x parity while starving all 4 A100s"; with these
-inputs the A100s set the limit. The AdePT quarter-node result corresponds to roughly 10 cores per A100 on that
-workload, so this case is the closer one to measurement.
+inputs the A100s set the limit. The AdePT quarter-node result is a different quantity: 1.6x on 16 cores means one A100
+adds about 9.6 cores' worth of node throughput. That is a net node figure. The table above uses EM-only core-equivalents,
+and the EM share of that workload is not given, so the two cannot be compared directly.
 
 ### Host floor and the tuned plateau
 
 | Quantity | Carbon | Checked |
 |---|---|---|
-| Neutron time per event | 6.5 to 8.1 core-s | 6.2 to 8.0 core-s |
+| Neutron time per event | 6.5 to 8.1 core-s | 6.3 to 8.1 core-s |
 | Neutrons over the 2.30 core-s host budget | 2.8x to 3.5x | 2.7x to 3.5x |
 | Neutrons over the 1.28 core-s Geant4 host budget | not given | 4.9x to 6.3x |
 | Tuned plateau, host 3.2 to 4.2 core-s: events per second | not given | 15.2 to 20.0 |
-| Tuned plateau, node-hours for 10^9 | 11,500 to 16,000 | 13,900 to 18,300 |
-| Tuned plateau over stock CPU node | 3.8x to 4.8x | 3.7x to 3.9x |
+| Tuned plateau, node-hours for 10^9 | 11,500 to 16,000 | 13,900 to 18,200 |
+| Tuned plateau over stock CPU node | 3.8x to 4.8x | about 3.7x |
 
 The plateau row pairs each host time with its own baseline. Carbon also assumed 18 to 25 events per second from
-4 A100s, with no source. That implies each A100 does the EM work of about 65 to 115 cores. The AdePT Perlmutter
-measurement corresponds to about 10.
+4 A100s, with no source. With the EM share at 66.5%, that implies each A100 does the EM work of about 72 to 128
+cores. For comparison, the AdePT Perlmutter measurement adds about 9.6 cores of net node throughput per A100.
 
 Other items in Carbon's synthesis:
 
 - "~7.8M events per 128-core node over 10,000 node-hours" equals 10^9 / 128 and does not follow from the inputs; dropped.
-- The "2.5x to 3.2x" CPU bar after step 3 has no source. The nearest evidence is the full ATLAS Run 3 campaign (1.84x to 1.92x) and CMS (about 1.3x).
+- The "2.5x to 3.2x" CPU bar after step 3 has no source. The nearest evidence is the full ATLAS Run 3 campaign (1.84x to 1.92x) and CMS (about 1.47x).
 - "68% Transportation steps" in step 2 holds as a step share. Transportation is 46.4% of time, and the ECal is 68% of time.
 - The DD4hep (9.4%), navigation (22%) and field (10.3%) shares match our perf table.
 - The share for 0.1 to 1 MeV (39.7%) matches the cost map.
