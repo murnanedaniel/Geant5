@@ -1,0 +1,3081 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="487" viewBox="0 0 1600 487" font-family="Helvetica, Arial, sans-serif" font-size="11">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="10" y="20" font-size="15" fill="#191919">Golden unit, event loop, Geant4 and DD4hep with frame pointers (16 ttbar events, one thread)</text>
+<text x="10" y="37" fill="#666666">676,238 samples in the event loop, 98.4% of them with a complete stack. Width: inclusive share. Hover for details.</text>
+<g><title>event loop
+
+inclusive 100.00%, exclusive 0.00%</title><rect x="10.00" y="46" width="1580.00" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+<text x="13.00" y="58" fill="#191919">event loop</text>
+</g>
+<g><title>G4RunManager::ProcessOneEvent
+libG4run.so
+inclusive 99.84%, exclusive 0.00%
+stepping and tracking kernel</title><rect x="10.00" y="63" width="1577.43" height="16" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="1"/>
+<text x="13.00" y="75" fill="#191919">G4RunManager::ProcessOneEvent</text>
+</g>
+<g><title>G4EventManager::DoProcessing
+libG4event.so
+inclusive 99.76%, exclusive 0.23%
+stepping and tracking kernel</title><rect x="10.00" y="80" width="1576.23" height="16" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="1"/>
+<text x="13.00" y="92" fill="#191919">G4EventManager::DoProcessing</text>
+</g>
+<g><title>G4TrackingManager::ProcessOneTrack
+libG4tracking.so
+inclusive 95.20%, exclusive 0.07%
+stepping and tracking kernel</title><rect x="10.00" y="97" width="1504.18" height="16" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="1"/>
+<text x="13.00" y="109" fill="#191919">G4TrackingManager::ProcessOneTrack</text>
+</g>
+<g><title>G4SteppingManager::Stepping
+libG4tracking.so
+inclusive 86.95%, exclusive 2.33%
+stepping and tracking kernel</title><rect x="10.00" y="114" width="1373.77" height="16" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="1"/>
+<text x="13.00" y="126" fill="#191919">G4SteppingManager::Stepping</text>
+</g>
+<g><title>G4SteppingManager::DefinePhysicalStepLength
+libG4tracking.so
+inclusive 38.55%, exclusive 2.93%
+stepping and tracking kernel</title><rect x="10.00" y="131" width="609.10" height="16" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="1"/>
+<text x="13.00" y="143" fill="#191919">G4SteppingManager::DefinePhysicalStepLength</text>
+</g>
+<g><title>G4Transportation::AlongStepGetPhysicalInteractionLength
+libG4processes.so
+inclusive 20.37%, exclusive 1.13%
+transportation process</title><rect x="10.00" y="148" width="321.77" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+<text x="13.00" y="160" fill="#191919">G4Transportation::AlongStepGetPhysicalInteractio..</text>
+</g>
+<g><title>G4PropagatorInField::ComputeStep
+libG4geometry.so
+inclusive 12.06%, exclusive 0.81%
+navigation</title><rect x="10.00" y="165" width="190.57" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+<text x="13.00" y="177" fill="#191919">G4PropagatorInField::Comput..</text>
+</g>
+<g><title>G4IntegrationDriver&lt;G4MagIntegratorStepper&gt;::AdvanceChordLimited
+libG4geometry.so
+inclusive 8.51%, exclusive 0.10%
+field propagation</title><rect x="10.00" y="182" width="134.52" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+<text x="13.00" y="194" fill="#191919">G4IntegrationDrive..</text>
+</g>
+<g><title>G4ChordFinderDelegate&lt;G4IntegrationDriver&lt;G4MagIntegratorStepper&gt; &gt;::FindNextChord
+libG4geometry.so
+inclusive 6.56%, exclusive 0.34%
+field propagation</title><rect x="10.00" y="199" width="103.71" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+<text x="13.00" y="211" fill="#191919">G4ChordFinder..</text>
+</g>
+<g><title>G4MagErrorStepper::Stepper
+libG4geometry.so
+inclusive 5.28%, exclusive 0.20%
+field propagation</title><rect x="10.00" y="216" width="83.40" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+<text x="13.00" y="228" fill="#191919">G4MagError..</text>
+</g>
+<g><title>G4ClassicalRK4::DumbStepper
+libG4geometry.so
+inclusive 4.08%, exclusive 1.69%
+field propagation</title><rect x="10.00" y="233" width="64.39" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+<text x="13.00" y="245" fill="#191919">G4Class..</text>
+</g>
+<g><title>dd4hep::sim::Geant4Field::GetFieldValue
+libDDG4.so.1.32
+inclusive 2.34%, exclusive 0.91%
+field evaluation (DD4hep)</title><rect x="10.00" y="250" width="37.03" height="16" rx="2" fill="#6a4ce2" stroke="#ffffff" stroke-width="1"/>
+<text x="13.00" y="262" fill="#191919">dd4..</text>
+</g>
+<g><title>dd4hep::OverlayedField::magneticField
+libDDCore.so.1.32
+inclusive 1.40%, exclusive 0.20%
+field evaluation (DD4hep)</title><rect x="10.00" y="267" width="22.05" height="16" rx="2" fill="#6a4ce2" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::SolenoidField::fieldComponents
+libDDCore.so.1.32
+inclusive 1.06%, exclusive 1.06%
+field evaluation (DD4hep)</title><rect x="10.00" y="284" width="16.73" height="16" rx="2" fill="#6a4ce2" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::CartesianField::value
+libDDCore.so.1.32
+inclusive 0.14%, exclusive 0.14%
+field evaluation (DD4hep)</title><rect x="26.73" y="284" width="2.14" height="16" rx="2" fill="#6a4ce2" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::CartesianField::value
+libDDCore.so.1.32
+inclusive 0.04%, exclusive 0.04%
+field evaluation (DD4hep)</title><rect x="32.05" y="267" width="0.66" height="16" rx="2" fill="#6a4ce2" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::OverlayedField::magneticField
+libDDG4.so.1.32
+inclusive 0.04%, exclusive 0.04%
+field evaluation (DD4hep)</title><rect x="47.03" y="250" width="0.69" height="16" rx="2" fill="#6a4ce2" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Mag_UsualEqRhs::EvaluateRhsGivenB
+libG4geometry.so
+inclusive 0.59%, exclusive 0.59%
+field propagation</title><rect x="74.39" y="233" width="9.31" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4Field::GetFieldValue
+libDDG4.so.1.32
+inclusive 0.41%, exclusive 0.22%
+field evaluation (DD4hep)</title><rect x="83.70" y="233" width="6.44" height="16" rx="2" fill="#6a4ce2" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::OverlayedField::magneticField
+libDDCore.so.1.32
+inclusive 0.18%, exclusive 0.02%
+field evaluation (DD4hep)</title><rect x="83.70" y="250" width="2.86" height="16" rx="2" fill="#6a4ce2" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::SolenoidField::fieldComponents
+libDDCore.so.1.32
+inclusive 0.14%, exclusive 0.14%
+field evaluation (DD4hep)</title><rect x="83.70" y="267" width="2.23" height="16" rx="2" fill="#6a4ce2" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4Field::GetFieldValue
+libDDG4.so.1.32
+inclusive 0.32%, exclusive 0.04%
+field evaluation (DD4hep)</title><rect x="93.40" y="216" width="5.05" height="16" rx="2" fill="#6a4ce2" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::OverlayedField::magneticField
+libDDCore.so.1.32
+inclusive 0.28%, exclusive 0.03%
+field evaluation (DD4hep)</title><rect x="93.40" y="233" width="4.36" height="16" rx="2" fill="#6a4ce2" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::SolenoidField::fieldComponents
+libDDCore.so.1.32
+inclusive 0.17%, exclusive 0.17%
+field evaluation (DD4hep)</title><rect x="93.40" y="250" width="2.67" height="16" rx="2" fill="#6a4ce2" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::CartesianField::value
+libDDCore.so.1.32
+inclusive 0.07%, exclusive 0.07%
+field evaluation (DD4hep)</title><rect x="96.07" y="250" width="1.18" height="16" rx="2" fill="#6a4ce2" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4LineSection::Dist
+libG4geometry.so
+inclusive 0.26%, exclusive 0.26%
+field propagation</title><rect x="98.45" y="216" width="4.09" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4FieldTrack::LoadFromArray
+libG4geometry.so
+inclusive 0.13%, exclusive 0.13%
+field propagation</title><rect x="102.54" y="216" width="2.09" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4LineSection::G4LineSection
+libG4geometry.so
+inclusive 0.05%, exclusive 0.05%
+field propagation</title><rect x="104.63" y="216" width="0.72" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4MagErrorStepper::DistChord
+libG4geometry.so
+inclusive 0.04%, exclusive 0.04%
+field propagation</title><rect x="105.35" y="216" width="0.69" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Mag_UsualEqRhs::EvaluateRhsGivenB
+libG4geometry.so
+inclusive 0.04%, exclusive 0.04%
+field propagation</title><rect x="106.04" y="216" width="0.67" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ClassicalRK4::DumbStepper
+libG4geometry.so
+inclusive 0.04%, exclusive 0.04%
+field propagation</title><rect x="106.71" y="216" width="0.62" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4IntegrationDriver&lt;G4MagIntegratorStepper&gt;::AccurateAdvance
+libG4geometry.so
+inclusive 1.59%, exclusive 0.03%
+field propagation</title><rect x="113.71" y="199" width="25.20" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4IntegrationDriver&lt;G4MagIntegratorStepper&gt;::OneGoodStep
+libG4geometry.so
+inclusive 1.46%, exclusive 0.03%
+field propagation</title><rect x="113.71" y="216" width="23.08" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4MagErrorStepper::Stepper
+libG4geometry.so
+inclusive 1.32%, exclusive 0.04%
+field propagation</title><rect x="113.71" y="233" width="20.81" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ClassicalRK4::DumbStepper
+libG4geometry.so
+inclusive 1.10%, exclusive 0.39%
+field propagation</title><rect x="113.71" y="250" width="17.42" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4Field::GetFieldValue
+libDDG4.so.1.32
+inclusive 0.70%, exclusive 0.20%
+field evaluation (DD4hep)</title><rect x="113.71" y="267" width="11.12" height="16" rx="2" fill="#6a4ce2" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::OverlayedField::magneticField
+libDDCore.so.1.32
+inclusive 0.48%, exclusive 0.04%
+field evaluation (DD4hep)</title><rect x="113.71" y="284" width="7.61" height="16" rx="2" fill="#6a4ce2" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::SolenoidField::fieldComponents
+libDDCore.so.1.32
+inclusive 0.42%, exclusive 0.42%
+field evaluation (DD4hep)</title><rect x="113.71" y="301" width="6.59" height="16" rx="2" fill="#6a4ce2" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4Field::GetFieldValue
+libDDG4.so.1.32
+inclusive 0.10%, exclusive 0.05%
+field evaluation (DD4hep)</title><rect x="131.13" y="250" width="1.64" height="16" rx="2" fill="#6a4ce2" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::OverlayedField::magneticField
+libDDCore.so.1.32
+inclusive 0.06%, exclusive 0.00%
+field evaluation (DD4hep)</title><rect x="131.13" y="267" width="0.89" height="16" rx="2" fill="#6a4ce2" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::SolenoidField::fieldComponents
+libDDCore.so.1.32
+inclusive 0.05%, exclusive 0.05%
+field evaluation (DD4hep)</title><rect x="131.13" y="284" width="0.78" height="16" rx="2" fill="#6a4ce2" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Mag_UsualEqRhs::EvaluateRhsGivenB
+libG4geometry.so
+inclusive 0.07%, exclusive 0.07%
+field propagation</title><rect x="132.78" y="250" width="1.09" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[unknown libm.so.6]
+libm.so.6
+inclusive 0.09%, exclusive 0.09%
+libm</title><rect x="134.52" y="233" width="1.40" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4Field::GetFieldValue
+libDDG4.so.1.32
+inclusive 0.05%, exclusive 0.01%
+field evaluation (DD4hep)</title><rect x="136.79" y="216" width="0.76" height="16" rx="2" fill="#6a4ce2" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::OverlayedField::magneticField
+libDDCore.so.1.32
+inclusive 0.04%, exclusive 0.00%
+field evaluation (DD4hep)</title><rect x="136.79" y="233" width="0.63" height="16" rx="2" fill="#6a4ce2" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4Field::GetFieldValue
+libDDG4.so.1.32
+inclusive 0.12%, exclusive 0.12%
+field evaluation (DD4hep)</title><rect x="138.91" y="199" width="1.89" height="16" rx="2" fill="#6a4ce2" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Mag_UsualEqRhs::EvaluateRhsGivenB
+libG4geometry.so
+inclusive 0.08%, exclusive 0.08%
+field propagation</title><rect x="140.80" y="199" width="1.29" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.05%, exclusive 0.05%</title><rect x="142.09" y="199" width="0.79" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4MultiLevelLocator::EstimateIntersectionPoint
+libG4geometry.so
+inclusive 1.59%, exclusive 0.20%
+navigation</title><rect x="144.52" y="182" width="25.09" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ChordFinder::ApproxCurvePointV
+libG4geometry.so
+inclusive 1.21%, exclusive 0.07%
+field propagation</title><rect x="144.52" y="199" width="19.05" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4IntegrationDriver&lt;G4MagIntegratorStepper&gt;::AccurateAdvance
+libG4geometry.so
+inclusive 1.08%, exclusive 0.04%
+field propagation</title><rect x="144.52" y="216" width="17.11" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4IntegrationDriver&lt;G4MagIntegratorStepper&gt;::OneGoodStep
+libG4geometry.so
+inclusive 0.85%, exclusive 0.02%
+field propagation</title><rect x="144.52" y="233" width="13.35" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4MagErrorStepper::Stepper
+libG4geometry.so
+inclusive 0.80%, exclusive 0.03%
+field propagation</title><rect x="144.52" y="250" width="12.65" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ClassicalRK4::DumbStepper
+libG4geometry.so
+inclusive 0.62%, exclusive 0.24%
+field propagation</title><rect x="144.52" y="267" width="9.72" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4Field::GetFieldValue
+libDDG4.so.1.32
+inclusive 0.36%, exclusive 0.13%
+field evaluation (DD4hep)</title><rect x="144.52" y="284" width="5.76" height="16" rx="2" fill="#6a4ce2" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::OverlayedField::magneticField
+libDDCore.so.1.32
+inclusive 0.23%, exclusive 0.02%
+field evaluation (DD4hep)</title><rect x="144.52" y="301" width="3.56" height="16" rx="2" fill="#6a4ce2" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::SolenoidField::fieldComponents
+libDDCore.so.1.32
+inclusive 0.18%, exclusive 0.18%
+field evaluation (DD4hep)</title><rect x="144.52" y="318" width="2.84" height="16" rx="2" fill="#6a4ce2" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Mag_UsualEqRhs::EvaluateRhsGivenB
+libG4geometry.so
+inclusive 0.09%, exclusive 0.09%
+field propagation</title><rect x="154.24" y="267" width="1.36" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4Field::GetFieldValue
+libDDG4.so.1.32
+inclusive 0.07%, exclusive 0.03%
+field evaluation (DD4hep)</title><rect x="155.60" y="267" width="1.07" height="16" rx="2" fill="#6a4ce2" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4IntegrationDriver&lt;G4MagIntegratorStepper&gt;::QuickAdvance
+libG4geometry.so
+inclusive 0.10%, exclusive 0.00%
+field propagation</title><rect x="157.87" y="233" width="1.61" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4MagErrorStepper::Stepper
+libG4geometry.so
+inclusive 0.09%, exclusive 0.00%
+field propagation</title><rect x="157.87" y="250" width="1.42" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ClassicalRK4::DumbStepper
+libG4geometry.so
+inclusive 0.07%, exclusive 0.03%
+field propagation</title><rect x="157.87" y="267" width="1.14" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4Field::GetFieldValue
+libDDG4.so.1.32
+inclusive 0.04%, exclusive 0.02%
+field evaluation (DD4hep)</title><rect x="157.87" y="284" width="0.64" height="16" rx="2" fill="#6a4ce2" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VIntersectionLocator::GetSurfaceNormal
+libG4geometry.so
+inclusive 0.07%, exclusive 0.01%
+navigation</title><rect x="163.57" y="199" width="1.18" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VIntersectionLocator::GetLastSurfaceNormal
+libG4geometry.so
+inclusive 0.05%, exclusive 0.01%
+navigation</title><rect x="163.57" y="216" width="0.84" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Navigator::GetGlobalExitNormal
+libG4geometry.so
+inclusive 0.04%, exclusive 0.02%
+navigation</title><rect x="163.57" y="233" width="0.65" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Navigator::ComputeStep
+libG4geometry.so
+inclusive 0.07%, exclusive 0.01%
+navigation</title><rect x="164.75" y="199" width="1.16" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VoxelNavigation::ComputeStep
+libG4geometry.so
+inclusive 0.05%, exclusive 0.02%
+navigation</title><rect x="164.75" y="216" width="0.77" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Navigator::ComputeStep
+libG4geometry.so
+inclusive 1.00%, exclusive 0.27%
+navigation</title><rect x="169.61" y="182" width="15.85" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NormalNavigation::ComputeStep
+libG4geometry.so
+inclusive 0.26%, exclusive 0.19%
+navigation</title><rect x="169.61" y="199" width="4.10" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.05%, exclusive 0.05%</title><rect x="169.96" y="216" width="0.72" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VoxelNavigation::ComputeStep
+libG4geometry.so
+inclusive 0.25%, exclusive 0.08%
+navigation</title><rect x="173.71" y="199" width="3.99" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VoxelNavigation::LocateNextVoxel
+libG4geometry.so
+inclusive 0.09%, exclusive 0.09%
+navigation</title><rect x="173.71" y="216" width="1.36" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VCSGfaceted::DistanceToIn
+libG4geometry.so
+inclusive 0.04%, exclusive 0.00%
+solids</title><rect x="175.08" y="216" width="0.60" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.05%, exclusive 0.05%</title><rect x="175.68" y="216" width="0.75" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Trd::DistanceToOut
+libG4geometry.so
+inclusive 0.09%, exclusive 0.09%
+solids</title><rect x="177.70" y="199" width="1.41" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Box::DistanceToOut
+libG4geometry.so
+inclusive 0.07%, exclusive 0.07%
+solids</title><rect x="179.11" y="199" width="1.10" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.04%, exclusive 0.04%</title><rect x="180.53" y="199" width="0.64" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4FieldTrack::G4FieldTrack
+libG4geometry.so
+inclusive 0.04%, exclusive 0.04%
+field propagation</title><rect x="185.46" y="182" width="0.66" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.08%, exclusive 0.08%</title><rect x="186.56" y="182" width="1.22" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Navigator::ComputeStep
+libG4geometry.so
+inclusive 6.39%, exclusive 1.33%
+navigation</title><rect x="200.57" y="165" width="100.90" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+<text x="203.57" y="177" fill="#191919">G4Navigator::..</text>
+</g>
+<g><title>G4VoxelNavigation::ComputeStep
+libG4geometry.so
+inclusive 2.80%, exclusive 0.88%
+navigation</title><rect x="200.57" y="182" width="44.20" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+<text x="203.57" y="194" fill="#191919">G4Vo..</text>
+</g>
+<g><title>G4VoxelNavigation::LocateNextVoxel
+libG4geometry.so
+inclusive 1.33%, exclusive 1.33%
+navigation</title><rect x="200.57" y="199" width="20.96" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VCSGfaceted::DistanceToIn
+libG4geometry.so
+inclusive 0.25%, exclusive 0.02%
+solids</title><rect x="221.53" y="199" width="3.98" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4PolyhedraSide::Intersect
+libG4geometry.so
+inclusive 0.15%, exclusive 0.15%
+solids</title><rect x="221.53" y="216" width="2.41" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4PolyhedraSide::Distance
+libG4geometry.so
+inclusive 0.07%, exclusive 0.03%
+solids</title><rect x="223.94" y="216" width="1.14" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VPhysicalVolume::GetTranslation
+libG4geometry.so
+inclusive 0.14%, exclusive 0.14%
+navigation</title><rect x="225.51" y="199" width="2.28" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Tubs::DistanceToIn
+libG4geometry.so
+inclusive 0.06%, exclusive 0.06%
+solids</title><rect x="227.79" y="199" width="0.95" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.06%, exclusive 0.06%</title><rect x="230.01" y="199" width="0.89" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NormalNavigation::ComputeStep
+libG4geometry.so
+inclusive 1.12%, exclusive 0.79%
+navigation</title><rect x="244.77" y="182" width="17.75" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VPhysicalVolume::GetRotation
+libG4geometry.so
+inclusive 0.12%, exclusive 0.12%
+navigation</title><rect x="244.77" y="199" width="1.94" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4LogicalVolume::GetSolid
+libG4geometry.so
+inclusive 0.07%, exclusive 0.07%
+navigation</title><rect x="246.71" y="199" width="1.14" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>__tls_get_addr
+ld-linux-x86-64.so.2
+inclusive 0.04%, exclusive 0.04%
+thread-local storage access</title><rect x="247.84" y="199" width="0.70" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Trd::DistanceToOut
+libG4geometry.so
+inclusive 0.42%, exclusive 0.42%
+solids</title><rect x="262.52" y="182" width="6.59" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Box::DistanceToOut
+libG4geometry.so
+inclusive 0.39%, exclusive 0.39%
+solids</title><rect x="269.11" y="182" width="6.15" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4LogicalVolume::GetSolid
+libG4geometry.so
+inclusive 0.14%, exclusive 0.14%
+navigation</title><rect x="275.26" y="182" width="2.28" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Tubs::DistanceToIn
+libG4geometry.so
+inclusive 0.05%, exclusive 0.05%
+solids</title><rect x="277.54" y="182" width="0.73" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.08%, exclusive 0.08%</title><rect x="279.14" y="182" width="1.25" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Navigator::ComputeSafety
+libG4geometry.so
+inclusive 0.45%, exclusive 0.01%
+navigation</title><rect x="301.48" y="165" width="7.12" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4SafetyCalculator::SafetyInCurrentVolume
+libG4geometry.so
+inclusive 0.44%, exclusive 0.03%
+navigation</title><rect x="301.48" y="182" width="6.90" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VoxelSafety::ComputeSafety
+libG4geometry.so
+inclusive 0.37%, exclusive 0.00%
+navigation</title><rect x="301.48" y="199" width="5.85" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VoxelSafety::SafetyForVoxelHeader
+libG4geometry.so
+inclusive 0.37%, exclusive 0.02%
+navigation</title><rect x="301.48" y="216" width="5.82" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VoxelSafety::SafetyForVoxelHeader
+libG4geometry.so
+inclusive 0.34%, exclusive 0.10%
+navigation</title><rect x="301.48" y="233" width="5.42" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VoxelSafety::SafetyForVoxelHeader
+libG4geometry.so
+inclusive 0.20%, exclusive 0.11%
+navigation</title><rect x="301.48" y="250" width="3.10" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VoxelSafety::SafetyForVoxelNode
+libG4geometry.so
+inclusive 0.08%, exclusive 0.06%
+navigation</title><rect x="301.48" y="267" width="1.25" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VoxelSafety::SafetyForVoxelNode
+libG4geometry.so
+inclusive 0.04%, exclusive 0.04%
+navigation</title><rect x="304.57" y="250" width="0.70" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4PropagatorInField::FindAndSetFieldManager
+libG4geometry.so
+inclusive 0.10%, exclusive 0.08%
+navigation</title><rect x="308.59" y="165" width="1.57" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Mag_UsualEqRhs::SetChargeMomentumMass
+libG4geometry.so
+inclusive 0.09%, exclusive 0.09%
+field propagation</title><rect x="310.16" y="165" width="1.45" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4PVPlacement::GetRegularStructureId
+libG4geometry.so
+inclusive 0.05%, exclusive 0.05%
+navigation</title><rect x="311.62" y="165" width="0.79" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.06%, exclusive 0.06%</title><rect x="312.99" y="165" width="0.90" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4HadronicProcess::PostStepGetPhysicalInteractionLength
+libG4processes.so
+inclusive 6.78%, exclusive 0.44%
+hadronic physics</title><rect x="331.77" y="148" width="107.05" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+<text x="334.77" y="160" fill="#191919">G4HadronicProc..</text>
+</g>
+<g><title>G4HadronicProcess::UpdateCrossSectionAndMFP
+libG4processes.so
+inclusive 6.16%, exclusive 0.54%
+hadronic physics</title><rect x="331.77" y="165" width="97.29" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+<text x="334.77" y="177" fill="#191919">G4HadronicPr..</text>
+</g>
+<g><title>G4CrossSectionDataStore::ComputeCrossSection
+libG4processes.so
+inclusive 5.36%, exclusive 0.89%
+hadronic physics</title><rect x="331.77" y="182" width="84.76" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+<text x="334.77" y="194" fill="#191919">G4CrossSec..</text>
+</g>
+<g><title>G4NeutronCaptureXS::ElementCrossSection
+libG4processes.so
+inclusive 1.19%, exclusive 1.19%
+hadronic physics</title><rect x="331.77" y="199" width="18.78" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NeutronInelasticXS::ElementCrossSection
+libG4processes.so
+inclusive 1.06%, exclusive 1.06%
+hadronic physics</title><rect x="350.56" y="199" width="16.82" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NeutronElasticXS::ElementCrossSection
+libG4processes.so
+inclusive 1.01%, exclusive 1.01%
+hadronic physics</title><rect x="367.37" y="199" width="15.99" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4CrossSectionDataStore::GetCrossSection
+libG4processes.so
+inclusive 0.60%, exclusive 0.60%
+hadronic physics</title><rect x="383.37" y="199" width="9.56" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ComponentGGNuclNuclXsc::GetInelasticElementCrossSection
+libG4processes.so
+inclusive 0.09%, exclusive 0.00%
+hadronic physics</title><rect x="392.92" y="199" width="1.49" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ComponentGGNuclNuclXsc::ComputeCrossSections
+libG4processes.so
+inclusive 0.09%, exclusive 0.01%
+hadronic physics</title><rect x="392.92" y="216" width="1.44" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ElectroNuclearCrossSection::IsElementApplicable
+libG4processes.so
+inclusive 0.09%, exclusive 0.09%
+hadronic physics</title><rect x="394.42" y="199" width="1.36" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NeutronCaptureXS::IsElementApplicable
+libG4processes.so
+inclusive 0.07%, exclusive 0.07%
+hadronic physics</title><rect x="395.78" y="199" width="1.17" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4BGGNucleonInelasticXS::GetElementCrossSection
+libG4processes.so
+inclusive 0.07%, exclusive 0.00%
+hadronic physics</title><rect x="396.94" y="199" width="1.12" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NeutronElasticXS::IsElementApplicable
+libG4processes.so
+inclusive 0.06%, exclusive 0.06%
+hadronic physics</title><rect x="398.06" y="199" width="0.93" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NeutronInelasticXS::IsElementApplicable
+libG4processes.so
+inclusive 0.05%, exclusive 0.05%
+hadronic physics</title><rect x="398.98" y="199" width="0.84" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4BGGNucleonElasticXS::GetElementCrossSection
+libG4processes.so
+inclusive 0.04%, exclusive 0.01%
+hadronic physics</title><rect x="399.82" y="199" width="0.60" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.11%, exclusive 0.11%</title><rect x="400.80" y="199" width="1.74" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NeutronCaptureXS::GetElementCrossSection
+libG4processes.so
+inclusive 0.08%, exclusive 0.08%
+hadronic physics</title><rect x="416.53" y="182" width="1.31" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4CrossSectionDataStore::GetCrossSection
+libG4processes.so
+inclusive 0.05%, exclusive 0.05%
+hadronic physics</title><rect x="417.84" y="182" width="0.84" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.05%, exclusive 0.05%</title><rect x="419.86" y="182" width="0.71" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4HadronicProcess::RecomputeXSandMFP
+libG4processes.so
+inclusive 0.13%, exclusive 0.01%
+hadronic physics</title><rect x="429.06" y="165" width="2.05" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4CrossSectionDataStore::ComputeCrossSection
+libG4processes.so
+inclusive 0.12%, exclusive 0.01%
+hadronic physics</title><rect x="429.06" y="182" width="1.86" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.11%, exclusive 0.11%</title><rect x="429.06" y="199" width="1.77" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4CrossSectionDataStore::ComputeCrossSection
+libG4processes.so
+inclusive 0.04%, exclusive 0.04%
+hadronic physics</title><rect x="431.11" y="165" width="0.67" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VMultipleScattering::AlongStepGetPhysicalInteractionLength
+libG4processes.so
+inclusive 3.02%, exclusive 0.15%
+EM physics</title><rect x="438.82" y="148" width="47.64" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+<text x="441.82" y="160" fill="#191919">G4VM..</text>
+</g>
+<g><title>G4UrbanMscModel::ComputeTruePathLengthLimit
+libG4processes.so
+inclusive 2.21%, exclusive 0.81%
+EM physics</title><rect x="438.82" y="165" width="34.86" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+<text x="441.82" y="177" fill="#191919">G4..</text>
+</g>
+<g><title>G4SafetyHelper::ComputeSafety
+libG4geometry.so
+inclusive 0.66%, exclusive 0.04%
+navigation</title><rect x="438.82" y="182" width="10.42" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Navigator::ComputeSafety
+libG4geometry.so
+inclusive 0.62%, exclusive 0.02%
+navigation</title><rect x="438.82" y="199" width="9.77" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4SafetyCalculator::SafetyInCurrentVolume
+libG4geometry.so
+inclusive 0.59%, exclusive 0.06%
+navigation</title><rect x="438.82" y="216" width="9.34" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NormalNavigation::ComputeSafety
+libG4geometry.so
+inclusive 0.18%, exclusive 0.09%
+navigation</title><rect x="438.82" y="233" width="2.84" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4LogicalVolume::GetSolid
+libG4geometry.so
+inclusive 0.06%, exclusive 0.06%
+navigation</title><rect x="438.82" y="250" width="0.99" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VoxelSafety::ComputeSafety
+libG4geometry.so
+inclusive 0.12%, exclusive 0.00%
+navigation</title><rect x="441.66" y="233" width="1.85" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VoxelSafety::SafetyForVoxelHeader
+libG4geometry.so
+inclusive 0.11%, exclusive 0.01%
+navigation</title><rect x="441.66" y="250" width="1.81" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VoxelSafety::SafetyForVoxelHeader
+libG4geometry.so
+inclusive 0.09%, exclusive 0.02%
+navigation</title><rect x="441.66" y="267" width="1.45" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VoxelSafety::SafetyForVoxelHeader
+libG4geometry.so
+inclusive 0.06%, exclusive 0.01%
+navigation</title><rect x="441.66" y="284" width="0.94" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VoxelSafety::SafetyForVoxelNode
+libG4geometry.so
+inclusive 0.04%, exclusive 0.01%
+navigation</title><rect x="441.66" y="301" width="0.70" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Trd::DistanceToOut
+libG4geometry.so
+inclusive 0.09%, exclusive 0.09%
+solids</title><rect x="443.51" y="233" width="1.45" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Box::DistanceToOut
+libG4geometry.so
+inclusive 0.06%, exclusive 0.06%
+solids</title><rect x="444.96" y="233" width="0.95" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4LogicalVolume::GetSolid
+libG4geometry.so
+inclusive 0.05%, exclusive 0.05%
+navigation</title><rect x="445.91" y="233" width="0.78" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4UrbanMscModel::ComputeGeomPathLength
+libG4processes.so
+inclusive 0.34%, exclusive 0.34%
+EM physics</title><rect x="449.24" y="182" width="5.37" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VMscModel::GetEnergy
+libG4processes.so
+inclusive 0.22%, exclusive 0.22%
+EM physics</title><rect x="454.61" y="182" width="3.46" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Log
+libG4physicslists.so
+inclusive 0.11%, exclusive 0.11%
+math, tables and utilities</title><rect x="458.07" y="182" width="1.77" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VEmModel::CrossSectionPerVolume
+libG4processes.so
+inclusive 0.05%, exclusive 0.00%
+EM physics</title><rect x="459.84" y="182" width="0.78" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4UrbanMscModel::ComputeCrossSectionPerAtom
+libG4processes.so
+inclusive 0.04%, exclusive 0.04%
+EM physics</title><rect x="459.84" y="199" width="0.70" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4UrbanMscModel::ComputeGeomPathLength
+libG4processes.so
+inclusive 0.32%, exclusive 0.32%
+EM physics</title><rect x="473.68" y="165" width="5.09" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4WentzelVIModel::ComputeTruePathLengthLimit
+libG4processes.so
+inclusive 0.19%, exclusive 0.06%
+EM physics</title><rect x="478.77" y="165" width="2.97" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4WentzelVIModel::ComputeGeomPathLength
+libG4processes.so
+inclusive 0.12%, exclusive 0.01%
+EM physics</title><rect x="478.77" y="182" width="1.83" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4WentzelVIModel::ComputeTransportXSectionPerVolume
+libG4processes.so
+inclusive 0.10%, exclusive 0.05%
+EM physics</title><rect x="478.77" y="199" width="1.58" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>CLHEP::RandGaussQ::transformQuick
+libCLHEP-2.4.7.2.so
+inclusive 0.11%, exclusive 0.11%
+random numbers and CLHEP</title><rect x="481.74" y="165" width="1.73" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.04%, exclusive 0.04%</title><rect x="483.46" y="165" width="0.70" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VEnergyLossProcess::PostStepGetPhysicalInteractionLength
+libG4processes.so
+inclusive 1.72%, exclusive 0.76%
+EM physics</title><rect x="486.46" y="148" width="27.10" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VEnergyLossProcess::ComputeLambdaForScaledEnergy
+libG4processes.so
+inclusive 0.76%, exclusive 0.76%
+EM physics</title><rect x="486.46" y="165" width="11.96" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VEnergyLossProcess::GetLambdaForScaledEnergy
+libG4processes.so
+inclusive 0.15%, exclusive 0.15%
+EM physics</title><rect x="498.42" y="165" width="2.33" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4BraggModel::GetChargeSquareRatio
+libG4processes.so
+inclusive 0.04%, exclusive 0.00%
+EM physics</title><rect x="500.75" y="165" width="0.68" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4GammaGeneralProcess::PostStepGetPhysicalInteractionLength
+libG4physicslists.so
+inclusive 1.57%, exclusive 0.32%
+EM physics</title><rect x="513.56" y="148" width="24.77" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4GammaGeneralProcess::TotalCrossSectionPerVolume
+libG4physicslists.so
+inclusive 1.24%, exclusive 1.09%
+EM physics</title><rect x="513.56" y="165" width="19.65" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4LivermorePhotoElectricModel::CrossSectionPerVolume
+libG4processes.so
+inclusive 0.15%, exclusive 0.00%
+EM physics</title><rect x="513.56" y="182" width="2.45" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VEmModel::CrossSectionPerVolume
+libG4processes.so
+inclusive 0.15%, exclusive 0.01%
+EM physics</title><rect x="513.56" y="199" width="2.41" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4LivermorePhotoElectricModel::ComputeCrossSectionPerAtom
+libG4processes.so
+inclusive 0.11%, exclusive 0.11%
+EM physics</title><rect x="513.56" y="216" width="1.81" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VEnergyLossProcess::AlongStepGetPhysicalInteractionLength
+libG4processes.so
+inclusive 0.76%, exclusive 0.76%
+EM physics</title><rect x="538.33" y="148" width="12.08" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4UserSpecialCuts::PostStepGetPhysicalInteractionLength
+libG4physicslists.so
+inclusive 0.31%, exclusive 0.29%
+physics lists</title><rect x="550.41" y="148" width="4.94" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VEmProcess::PostStepGetPhysicalInteractionLength
+libG4processes.so
+inclusive 0.29%, exclusive 0.19%
+EM physics</title><rect x="555.35" y="148" width="4.65" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VEmProcess::ComputeIntegralLambda
+libG4processes.so
+inclusive 0.11%, exclusive 0.04%
+EM physics</title><rect x="555.35" y="165" width="1.70" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VEmProcess::GetCurrentLambda
+libG4processes.so
+inclusive 0.05%, exclusive 0.01%
+EM physics</title><rect x="555.35" y="182" width="0.83" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4eeToTwoGammaModel::ComputeCrossSectionPerElectron
+libG4processes.so
+inclusive 0.04%, exclusive 0.04%
+EM physics</title><rect x="555.35" y="199" width="0.70" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4FieldManager::ConfigureForTrack
+libG4geometry.so
+inclusive 0.14%, exclusive 0.14%
+field propagation</title><rect x="560.00" y="148" width="2.28" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4RKIntegrationDriver&lt;G4MagIntegratorStepper&gt;::GetEquationOfMotion
+libG4geometry.so
+inclusive 0.14%, exclusive 0.14%
+field propagation</title><rect x="562.28" y="148" width="2.19" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Navigator::ComputeStep
+libG4geometry.so
+inclusive 0.13%, exclusive 0.13%
+navigation</title><rect x="564.47" y="148" width="2.04" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Decay::PostStepGetPhysicalInteractionLength
+libG4processes.so
+inclusive 0.11%, exclusive 0.05%
+decay</title><rect x="566.50" y="148" width="1.79" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4FieldTrack::G4FieldTrack
+libG4geometry.so
+inclusive 0.04%, exclusive 0.04%
+field propagation</title><rect x="568.29" y="148" width="0.64" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.09%, exclusive 0.09%</title><rect x="571.30" y="148" width="1.48" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4SteppingManager::InvokePostStepDoItProcs
+libG4tracking.so
+inclusive 30.05%, exclusive 0.49%
+stepping and tracking kernel</title><rect x="619.10" y="131" width="474.81" height="16" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="1"/>
+<text x="622.10" y="143" fill="#191919">G4SteppingManager::InvokePostStepDoItProcs</text>
+</g>
+<g><title>G4SteppingManager::InvokePSDIP
+libG4tracking.so
+inclusive 29.43%, exclusive 1.42%
+stepping and tracking kernel</title><rect x="619.10" y="148" width="464.96" height="16" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="1"/>
+<text x="622.10" y="160" fill="#191919">G4SteppingManager::InvokePSDIP</text>
+</g>
+<g><title>G4Transportation::PostStepDoIt
+libG4processes.so
+inclusive 15.45%, exclusive 0.96%
+transportation process</title><rect x="619.10" y="165" width="244.18" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+<text x="622.10" y="177" fill="#191919">G4Transportation::PostStepDoIt</text>
+</g>
+<g><title>G4Navigator::LocateGlobalPointAndSetup
+libG4geometry.so
+inclusive 9.77%, exclusive 1.07%
+navigation</title><rect x="619.10" y="182" width="154.30" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+<text x="622.10" y="194" fill="#191919">G4Navigator::LocateGl..</text>
+</g>
+<g><title>G4VoxelNavigation::LevelLocate
+libG4geometry.so
+inclusive 6.94%, exclusive 5.01%
+navigation</title><rect x="619.10" y="199" width="109.73" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+<text x="622.10" y="211" fill="#191919">G4VoxelNavigat..</text>
+</g>
+<g><title>G4NavigationLevel::G4NavigationLevel
+libG4geometry.so
+inclusive 0.69%, exclusive 0.58%
+navigation</title><rect x="619.10" y="216" width="10.90" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>aNavigLevelRepAllocator
+libG4geometry.so
+inclusive 0.06%, exclusive 0.06%
+navigation</title><rect x="619.10" y="233" width="0.89" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>__tls_get_addr
+ld-linux-x86-64.so.2
+inclusive 0.04%, exclusive 0.04%
+thread-local storage access</title><rect x="619.99" y="233" width="0.63" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VPhysicalVolume::GetTranslation
+libG4geometry.so
+inclusive 0.37%, exclusive 0.37%
+navigation</title><rect x="630.00" y="216" width="5.87" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NavigationLevel::operator=
+libG4geometry.so
+inclusive 0.26%, exclusive 0.24%
+navigation</title><rect x="635.87" y="216" width="4.12" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4LogicalVolume::GetSolid
+libG4geometry.so
+inclusive 0.21%, exclusive 0.21%
+navigation</title><rect x="639.98" y="216" width="3.29" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>__tls_get_addr
+ld-linux-x86-64.so.2
+inclusive 0.10%, exclusive 0.10%
+thread-local storage access</title><rect x="643.27" y="216" width="1.62" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VCSGfaceted::Inside
+libG4geometry.so
+inclusive 0.09%, exclusive 0.01%
+solids</title><rect x="644.89" y="216" width="1.44" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4PolyhedraSide::Inside
+libG4geometry.so
+inclusive 0.05%, exclusive 0.01%
+solids</title><rect x="644.89" y="233" width="0.74" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VPhysicalVolume::GetRotation
+libG4geometry.so
+inclusive 0.06%, exclusive 0.06%
+navigation</title><rect x="646.33" y="216" width="1.01" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NavigationLevel::~G4NavigationLevel
+libG4geometry.so
+inclusive 0.06%, exclusive 0.06%
+navigation</title><rect x="647.34" y="216" width="0.92" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4LogicalVolume::GetSolid
+libG4geometry.so
+inclusive 0.46%, exclusive 0.46%
+navigation</title><rect x="728.83" y="199" width="7.28" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Trd::Inside
+libG4geometry.so
+inclusive 0.36%, exclusive 0.36%
+solids</title><rect x="736.11" y="199" width="5.67" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Box::Inside
+libG4geometry.so
+inclusive 0.27%, exclusive 0.27%
+solids</title><rect x="741.78" y="199" width="4.26" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4PVPlacement::GetCopyNo
+libDDG4.so.1.32
+inclusive 0.25%, exclusive 0.25%
+DD4hep actions and hits</title><rect x="746.04" y="199" width="3.89" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VPhysicalVolume::GetRotation
+libG4geometry.so
+inclusive 0.11%, exclusive 0.11%
+navigation</title><rect x="749.92" y="199" width="1.73" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NavigationHistory::NewLevel
+libG4geometry.so
+inclusive 0.08%, exclusive 0.01%
+navigation</title><rect x="751.66" y="199" width="1.19" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VCSGfaceted::Inside
+libG4geometry.so
+inclusive 0.07%, exclusive 0.01%
+solids</title><rect x="752.85" y="199" width="1.12" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>__tls_get_addr
+ld-linux-x86-64.so.2
+inclusive 0.05%, exclusive 0.05%
+thread-local storage access</title><rect x="753.97" y="199" width="0.85" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.04%, exclusive 0.04%</title><rect x="755.88" y="199" width="0.61" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4TouchableHistory::G4TouchableHistory
+libG4geometry.so
+inclusive 2.41%, exclusive 0.37%
+navigation</title><rect x="773.40" y="182" width="38.05" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+<text x="776.40" y="194" fill="#191919">G4T..</text>
+</g>
+<g><title>G4NavigationHistory::G4NavigationHistory
+libG4geometry.so
+inclusive 1.96%, exclusive 0.58%
+navigation</title><rect x="773.40" y="199" width="30.95" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+<text x="776.40" y="211" fill="#191919">G4..</text>
+</g>
+<g><title>G4NavigationLevel::operator=
+libG4geometry.so
+inclusive 1.31%, exclusive 1.27%
+navigation</title><rect x="773.40" y="216" width="20.76" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NavigationLevel::operator=
+libG4geometry.so
+inclusive 0.07%, exclusive 0.07%
+navigation</title><rect x="804.35" y="199" width="1.12" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Transportation::SetTouchableInformation
+libG4processes.so
+inclusive 1.19%, exclusive 0.65%
+transportation process</title><rect x="811.45" y="182" width="18.85" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4LogicalVolume::GetMaterial
+libG4geometry.so
+inclusive 0.29%, exclusive 0.29%
+navigation</title><rect x="811.45" y="199" width="4.62" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>__tls_get_addr
+ld-linux-x86-64.so.2
+inclusive 0.09%, exclusive 0.09%
+thread-local storage access</title><rect x="816.07" y="199" width="1.42" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4LogicalVolume::GetSensitiveDetector
+libG4geometry.so
+inclusive 0.08%, exclusive 0.08%
+navigation</title><rect x="817.49" y="199" width="1.31" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4LogicalVolume::GetMaterialCutsCouple
+libG4geometry.so
+inclusive 0.08%, exclusive 0.08%
+navigation</title><rect x="818.80" y="199" width="1.24" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4LogicalVolume::GetSolid
+libG4geometry.so
+inclusive 0.24%, exclusive 0.24%
+navigation</title><rect x="830.31" y="182" width="3.75" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Navigator::LocateGlobalPointWithinVolume
+libG4geometry.so
+inclusive 0.23%, exclusive 0.18%
+navigation</title><rect x="834.06" y="182" width="3.62" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VoxelNavigation::RelocateWithinVolume
+libG4geometry.so
+inclusive 0.05%, exclusive 0.05%
+navigation</title><rect x="834.06" y="199" width="0.71" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Trd::Inside
+libG4geometry.so
+inclusive 0.21%, exclusive 0.21%
+solids</title><rect x="837.68" y="182" width="3.35" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Box::Inside
+libG4geometry.so
+inclusive 0.14%, exclusive 0.14%
+solids</title><rect x="841.02" y="182" width="2.22" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>__tls_get_addr
+ld-linux-x86-64.so.2
+inclusive 0.09%, exclusive 0.09%
+thread-local storage access</title><rect x="843.24" y="182" width="1.46" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4TouchableHistory::~G4TouchableHistory
+libG4geometry.so
+inclusive 0.04%, exclusive 0.01%
+navigation</title><rect x="844.71" y="182" width="0.65" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.11%, exclusive 0.11%</title><rect x="846.32" y="182" width="1.78" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4HadronicProcess::PostStepDoIt
+libG4processes.so
+inclusive 7.92%, exclusive 0.01%
+hadronic physics</title><rect x="863.28" y="165" width="125.09" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+<text x="866.28" y="177" fill="#191919">G4HadronicProcess..</text>
+</g>
+<g><title>G4CascadeInterface::ApplyYourself
+libG4processes.so
+inclusive 6.89%, exclusive 0.01%
+hadronic physics</title><rect x="863.28" y="182" width="108.80" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+<text x="866.28" y="194" fill="#191919">G4CascadeInter..</text>
+</g>
+<g><title>G4InuclCollider::collide
+libG4processes.so
+inclusive 6.68%, exclusive 0.00%
+hadronic physics</title><rect x="863.28" y="199" width="105.52" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+<text x="866.28" y="211" fill="#191919">G4InuclCollide..</text>
+</g>
+<g><title>G4IntraNucleiCascader::collide
+libG4processes.so
+inclusive 6.16%, exclusive 0.00%
+hadronic physics</title><rect x="863.28" y="216" width="97.26" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+<text x="866.28" y="228" fill="#191919">G4IntraNucle..</text>
+</g>
+<g><title>G4IntraNucleiCascader::generateCascade
+libG4processes.so
+inclusive 5.69%, exclusive 0.02%
+hadronic physics</title><rect x="863.28" y="233" width="89.86" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+<text x="866.28" y="245" fill="#191919">G4IntraNucl..</text>
+</g>
+<g><title>G4NucleiModel::generateParticleFate
+libG4processes.so
+inclusive 4.62%, exclusive 0.06%
+hadronic physics</title><rect x="863.28" y="250" width="72.96" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+<text x="866.28" y="262" fill="#191919">G4Nuclei..</text>
+</g>
+<g><title>G4NucleiModel::generateInteractionPartners
+libG4processes.so
+inclusive 2.41%, exclusive 0.11%
+hadronic physics</title><rect x="863.28" y="267" width="38.01" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+<text x="866.28" y="279" fill="#191919">G4N..</text>
+</g>
+<g><title>G4NucleiModel::inverseMeanFreePath
+libG4processes.so
+inclusive 0.92%, exclusive 0.03%
+hadronic physics</title><rect x="863.28" y="284" width="14.59" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4CascadeInterpolator&lt;30&gt;::interpolate
+libG4processes.so
+inclusive 0.13%, exclusive 0.13%
+hadronic physics</title><rect x="863.28" y="301" width="2.01" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>CLHEP::HepLorentzVector::boost
+libCLHEP-2.4.7.2.so
+inclusive 0.12%, exclusive 0.12%
+random numbers and CLHEP</title><rect x="865.29" y="301" width="1.96" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4LorentzConvertor::fillKinematics
+libG4processes.so
+inclusive 0.12%, exclusive 0.12%
+hadronic physics</title><rect x="867.25" y="301" width="1.85" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4InuclElementaryParticle::type
+libG4processes.so
+inclusive 0.10%, exclusive 0.02%
+hadronic physics</title><rect x="869.10" y="301" width="1.50" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>CLHEP::operator/
+libCLHEP-2.4.7.2.so
+inclusive 0.07%, exclusive 0.07%
+random numbers and CLHEP</title><rect x="870.61" y="301" width="1.14" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4LorentzConvertor::setBullet
+libG4processes.so
+inclusive 0.06%, exclusive 0.06%
+hadronic physics</title><rect x="871.74" y="301" width="1.01" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4LorentzConvertor::toTheCenterOfMass
+libG4processes.so
+inclusive 0.06%, exclusive 0.06%
+hadronic physics</title><rect x="872.75" y="301" width="0.95" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4LorentzConvertor::getKinEnergyInTheTRS
+libG4processes.so
+inclusive 0.06%, exclusive 0.06%
+hadronic physics</title><rect x="873.71" y="301" width="0.87" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.18%, exclusive 0.18%</title><rect x="874.58" y="301" width="2.78" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NucleiModel::generateNucleon
+libG4processes.so
+inclusive 0.85%, exclusive 0.01%
+hadronic physics</title><rect x="877.87" y="284" width="13.43" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NucleiModel::generateNucleonMomentum
+libG4processes.so
+inclusive 0.40%, exclusive 0.04%
+hadronic physics</title><rect x="877.87" y="301" width="6.33" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4InuclSpecialFunctions::generateWithRandomAngles
+libG4processes.so
+inclusive 0.33%, exclusive 0.09%
+hadronic physics</title><rect x="877.87" y="318" width="5.16" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[unknown libm.so.6]
+libm.so.6
+inclusive 0.18%, exclusive 0.18%
+libm</title><rect x="877.87" y="335" width="2.87" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4InuclSpecialFunctions::G4cbrt
+libG4processes.so
+inclusive 0.26%, exclusive 0.26%
+hadronic physics</title><rect x="884.21" y="301" width="4.10" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4InuclParticle::G4InuclParticle
+libG4processes.so
+inclusive 0.14%, exclusive 0.01%
+hadronic physics</title><rect x="888.31" y="301" width="2.27" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4DynamicParticle::Set4Momentum
+libG4particles.so
+inclusive 0.07%, exclusive 0.07%
+particles and materials</title><rect x="888.31" y="318" width="1.15" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4InuclParticle::setMomentum
+libG4processes.so
+inclusive 0.04%, exclusive 0.04%
+hadronic physics</title><rect x="889.46" y="318" width="0.65" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Exp
+libG4processes.so
+inclusive 0.11%, exclusive 0.11%
+math, tables and utilities</title><rect x="891.30" y="284" width="1.71" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4CascadParticle::getPathToTheNextZone
+libG4processes.so
+inclusive 0.09%, exclusive 0.09%
+hadronic physics</title><rect x="893.01" y="284" width="1.36" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NucleiModel::generateInteractionLength
+libG4processes.so
+inclusive 0.08%, exclusive 0.06%
+hadronic physics</title><rect x="894.37" y="284" width="1.28" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Log
+libG4physicslists.so
+inclusive 0.05%, exclusive 0.05%
+math, tables and utilities</title><rect x="895.66" y="284" width="0.77" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.16%, exclusive 0.16%</title><rect x="897.00" y="284" width="2.60" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ElementaryParticleCollider::collide
+libG4processes.so
+inclusive 1.58%, exclusive 0.08%
+hadronic physics</title><rect x="901.30" y="267" width="24.91" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ElementaryParticleCollider::generateSCMfinalState
+libG4processes.so
+inclusive 0.96%, exclusive 0.02%
+hadronic physics</title><rect x="901.30" y="284" width="15.16" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4CascadeFinalStateAlgorithm::Configure
+libG4processes.so
+inclusive 0.24%, exclusive 0.01%
+hadronic physics</title><rect x="901.30" y="301" width="3.80" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4CascadeFinalStateAlgorithm::SaveKinematics
+libG4processes.so
+inclusive 0.16%, exclusive 0.00%
+hadronic physics</title><rect x="901.30" y="318" width="2.58" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.06%, exclusive 0.06%</title><rect x="902.81" y="335" width="1.02" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4HadDecayGenerator::Generate
+libG4processes.so
+inclusive 0.24%, exclusive 0.00%
+hadronic physics</title><rect x="905.09" y="301" width="3.75" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4CascadeFinalStateAlgorithm::GenerateTwoBody
+libG4processes.so
+inclusive 0.18%, exclusive 0.04%
+hadronic physics</title><rect x="905.09" y="318" width="2.80" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NumIntTwoBodyAngDst&lt;11, 19&gt;::GetCosTheta
+libG4processes.so
+inclusive 0.04%, exclusive 0.04%
+hadronic physics</title><rect x="905.09" y="335" width="0.68" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ElementaryParticleCollider::generateMultiplicity
+libG4processes.so
+inclusive 0.15%, exclusive 0.00%
+hadronic physics</title><rect x="908.84" y="301" width="2.44" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4CascadeInterpolator&lt;30&gt;::interpolate
+libG4processes.so
+inclusive 0.06%, exclusive 0.06%
+hadronic physics</title><rect x="908.84" y="318" width="1.01" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.04%, exclusive 0.04%</title><rect x="910.54" y="318" width="0.70" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4InuclElementaryParticle::fill
+libG4processes.so
+inclusive 0.10%, exclusive 0.00%
+hadronic physics</title><rect x="911.28" y="301" width="1.58" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4DynamicParticle::Set4Momentum
+libG4particles.so
+inclusive 0.04%, exclusive 0.04%
+particles and materials</title><rect x="911.28" y="318" width="0.62" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4CascadeFinalStateAlgorithm::SetVerboseLevel
+libG4processes.so
+inclusive 0.04%, exclusive 0.00%
+hadronic physics</title><rect x="912.86" y="301" width="0.66" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.11%, exclusive 0.11%</title><rect x="914.33" y="301" width="1.80" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4InteractionCase::set
+libG4processes.so
+inclusive 0.09%, exclusive 0.01%
+hadronic physics</title><rect x="916.46" y="284" width="1.50" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>__dynamic_cast
+libstdc++.so.6
+inclusive 0.05%, exclusive 0.03%
+C++ runtime</title><rect x="916.46" y="301" width="0.80" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>CLHEP::HepLorentzVector::boost
+libCLHEP-2.4.7.2.so
+inclusive 0.09%, exclusive 0.09%
+random numbers and CLHEP</title><rect x="917.96" y="284" width="1.44" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4InuclParticle::setMomentum
+libG4processes.so
+inclusive 0.04%, exclusive 0.04%
+hadronic physics</title><rect x="919.39" y="284" width="0.68" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4InuclElementaryParticle::type
+libG4processes.so
+inclusive 0.04%, exclusive 0.01%
+hadronic physics</title><rect x="920.08" y="284" width="0.60" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.18%, exclusive 0.18%</title><rect x="922.11" y="284" width="2.90" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NucleiModel::boundaryTransition
+libG4processes.so
+inclusive 0.17%, exclusive 0.09%
+hadronic physics</title><rect x="926.21" y="267" width="2.68" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4InuclParticle::setMomentum
+libG4processes.so
+inclusive 0.04%, exclusive 0.04%
+hadronic physics</title><rect x="926.21" y="284" width="0.62" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NucleiModel::passFermi
+libG4processes.so
+inclusive 0.09%, exclusive 0.06%
+hadronic physics</title><rect x="928.89" y="267" width="1.43" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4CascadParticle::propagateAlongThePath
+libG4processes.so
+inclusive 0.08%, exclusive 0.08%
+hadronic physics</title><rect x="930.32" y="267" width="1.19" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>CLHEP::operator/
+libCLHEP-2.4.7.2.so
+inclusive 0.06%, exclusive 0.06%
+random numbers and CLHEP</title><rect x="931.51" y="267" width="0.91" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.13%, exclusive 0.13%</title><rect x="933.24" y="267" width="2.03" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4CascadeRecoilMaker::collide
+libG4processes.so
+inclusive 0.65%, exclusive 0.03%
+hadronic physics</title><rect x="936.24" y="250" width="10.29" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4CascadeCheckBalance::collide
+libG4processes.so
+inclusive 0.52%, exclusive 0.10%
+hadronic physics</title><rect x="936.24" y="267" width="8.23" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4CollisionOutput::getTotalStrangeness
+libG4processes.so
+inclusive 0.07%, exclusive 0.01%
+hadronic physics</title><rect x="936.24" y="284" width="1.06" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>__dynamic_cast
+libstdc++.so.6
+inclusive 0.06%, exclusive 0.03%
+C++ runtime</title><rect x="937.30" y="284" width="0.99" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4CollisionOutput::getTotalOutputMomentum
+libG4processes.so
+inclusive 0.06%, exclusive 0.06%
+hadronic physics</title><rect x="938.29" y="284" width="0.90" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4CollisionOutput::addOutgoingParticles
+libG4processes.so
+inclusive 0.04%, exclusive 0.02%
+hadronic physics</title><rect x="939.19" y="284" width="0.63" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.13%, exclusive 0.13%</title><rect x="940.83" y="284" width="2.12" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>CLHEP::operator/
+libCLHEP-2.4.7.2.so
+inclusive 0.04%, exclusive 0.04%
+random numbers and CLHEP</title><rect x="944.47" y="267" width="0.66" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.06%, exclusive 0.06%</title><rect x="945.13" y="267" width="0.87" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4CascadeRecoilMaker::fillRecoil
+libG4processes.so
+inclusive 0.17%, exclusive 0.02%
+hadronic physics</title><rect x="946.54" y="250" width="2.73" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4CascadeRecoilMaker::deltaM
+libG4processes.so
+inclusive 0.14%, exclusive 0.01%
+hadronic physics</title><rect x="946.54" y="267" width="2.21" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4InuclNuclei::getNucleiMass
+libG4processes.so
+inclusive 0.12%, exclusive 0.01%
+hadronic physics</title><rect x="946.54" y="284" width="1.94" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NucleiProperties::GetNuclearMass
+libG4particles.so
+inclusive 0.10%, exclusive 0.02%
+particles and materials</title><rect x="946.54" y="301" width="1.57" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NucleiPropertiesTableAME12::GetNuclearMass
+libG4particles.so
+inclusive 0.04%, exclusive 0.02%
+particles and materials</title><rect x="946.54" y="318" width="0.71" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4CascadeChannelTables::FindTable
+libG4processes.so
+inclusive 0.04%, exclusive 0.04%
+hadronic physics</title><rect x="949.27" y="250" width="0.64" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.09%, exclusive 0.09%</title><rect x="951.31" y="250" width="1.44" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4IntraNucleiCascader::initialize
+libG4processes.so
+inclusive 0.23%, exclusive 0.00%
+hadronic physics</title><rect x="953.14" y="233" width="3.64" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NucleiModel::generateModel
+libG4processes.so
+inclusive 0.20%, exclusive 0.01%
+hadronic physics</title><rect x="953.14" y="250" width="3.22" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NucleiModel::fillZoneVolumes
+libG4processes.so
+inclusive 0.11%, exclusive 0.00%
+hadronic physics</title><rect x="953.14" y="267" width="1.73" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NucleiModel::zoneIntegralWoodsSaxon
+libG4processes.so
+inclusive 0.10%, exclusive 0.10%
+hadronic physics</title><rect x="953.14" y="284" width="1.51" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.08%, exclusive 0.08%</title><rect x="954.87" y="267" width="1.34" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4IntraNucleiCascader::finishCascade
+libG4processes.so
+inclusive 0.13%, exclusive 0.01%
+hadronic physics</title><rect x="956.78" y="233" width="2.03" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4CascadeCoalescence::FindClusters
+libG4processes.so
+inclusive 0.04%, exclusive 0.00%
+hadronic physics</title><rect x="956.78" y="250" width="0.70" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4CascadeCoalescence::selectCandidates
+libG4processes.so
+inclusive 0.04%, exclusive 0.00%
+hadronic physics</title><rect x="956.78" y="267" width="0.62" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.08%, exclusive 0.08%</title><rect x="957.48" y="250" width="1.19" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4IntraNucleiCascader::setupCascade
+libG4processes.so
+inclusive 0.04%, exclusive 0.00%
+hadronic physics</title><rect x="958.81" y="233" width="0.64" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.07%, exclusive 0.07%</title><rect x="959.45" y="233" width="1.05" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4InuclCollider::deexcite
+libG4processes.so
+inclusive 0.33%, exclusive 0.00%
+hadronic physics</title><rect x="960.54" y="216" width="5.26" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4CascadeDeexcitation::deExcite
+libG4processes.so
+inclusive 0.32%, exclusive 0.00%
+hadronic physics</title><rect x="960.54" y="233" width="5.00" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4EquilibriumEvaporator::deExcite
+libG4processes.so
+inclusive 0.20%, exclusive 0.09%
+hadronic physics</title><rect x="960.54" y="250" width="3.15" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.09%, exclusive 0.09%</title><rect x="960.86" y="267" width="1.46" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NonEquilibriumEvaporator::deExcite
+libG4processes.so
+inclusive 0.06%, exclusive 0.02%
+hadronic physics</title><rect x="963.69" y="250" width="1.01" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.04%, exclusive 0.04%</title><rect x="963.69" y="267" width="0.69" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.05%, exclusive 0.05%</title><rect x="964.70" y="250" width="0.79" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4CollisionOutput::boostToLabFrame
+libG4processes.so
+inclusive 0.04%, exclusive 0.01%
+hadronic physics</title><rect x="965.80" y="216" width="0.61" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.13%, exclusive 0.13%</title><rect x="966.74" y="216" width="2.00" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.09%, exclusive 0.09%</title><rect x="970.54" y="199" width="1.44" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4TheoFSGenerator::ApplyYourself
+libG4processes.so
+inclusive 0.68%, exclusive 0.00%
+hadronic physics</title><rect x="972.08" y="182" width="10.80" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4GeneratorPrecompoundInterface::Propagate
+libG4processes.so
+inclusive 0.64%, exclusive 0.00%
+hadronic physics</title><rect x="972.08" y="199" width="10.06" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4PreCompoundModel::DeExcite
+libG4processes.so
+inclusive 0.63%, exclusive 0.00%
+hadronic physics</title><rect x="972.08" y="216" width="10.00" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4PreCompoundFragmentVector::CalculateProbabilities
+libG4processes.so
+inclusive 0.43%, exclusive 0.00%
+hadronic physics</title><rect x="972.08" y="233" width="6.76" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4PreCompoundFragment::CalcEmissionProbability
+libG4processes.so
+inclusive 0.43%, exclusive 0.00%
+hadronic physics</title><rect x="972.08" y="250" width="6.72" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4PreCompoundFragment::IntegrateEmissionProbability
+libG4processes.so
+inclusive 0.38%, exclusive 0.03%
+hadronic physics</title><rect x="972.08" y="267" width="6.03" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4PreCompoundIon::ProbabilityDistributionFunction
+libG4processes.so
+inclusive 0.27%, exclusive 0.09%
+hadronic physics</title><rect x="972.08" y="284" width="4.21" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4KalbachCrossSection::ComputeCrossSection
+libG4processes.so
+inclusive 0.10%, exclusive 0.10%
+hadronic physics</title><rect x="972.08" y="301" width="1.60" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[unknown libm.so.6]
+libm.so.6
+inclusive 0.06%, exclusive 0.06%
+libm</title><rect x="973.68" y="301" width="0.88" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4PreCompoundNucleon::ProbabilityDistributionFunction
+libG4processes.so
+inclusive 0.05%, exclusive 0.01%
+hadronic physics</title><rect x="976.29" y="284" width="0.78" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.04%, exclusive 0.04%</title><rect x="977.07" y="284" width="0.64" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4PreCompoundModel::PerformEquilibriumEmission
+libG4processes.so
+inclusive 0.20%, exclusive 0.00%
+hadronic physics</title><rect x="978.84" y="233" width="3.19" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ExcitationHandler::BreakItUp
+libG4processes.so
+inclusive 0.20%, exclusive 0.00%
+hadronic physics</title><rect x="978.84" y="250" width="3.17" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Evaporation::BreakFragment
+libG4processes.so
+inclusive 0.20%, exclusive 0.00%
+hadronic physics</title><rect x="978.84" y="267" width="3.14" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4GEMChannel::GetEmissionProbability
+libG4processes.so
+inclusive 0.15%, exclusive 0.00%
+hadronic physics</title><rect x="978.84" y="284" width="2.33" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4GEMProbability::EmissionProbability
+libG4processes.so
+inclusive 0.14%, exclusive 0.00%
+hadronic physics</title><rect x="978.84" y="301" width="2.26" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4GEMProbability::CalcProbability
+libG4processes.so
+inclusive 0.11%, exclusive 0.10%
+hadronic physics</title><rect x="978.84" y="318" width="1.70" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4EvaporationProbability::TotalProbability
+libG4processes.so
+inclusive 0.05%, exclusive 0.00%
+hadronic physics</title><rect x="981.16" y="284" width="0.73" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VEmissionProbability::IntegrateProbability
+libG4processes.so
+inclusive 0.04%, exclusive 0.01%
+hadronic physics</title><rect x="981.16" y="301" width="0.71" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VPartonStringModel::Scatter
+libG4processes.so
+inclusive 0.05%, exclusive 0.00%
+hadronic physics</title><rect x="982.14" y="199" width="0.73" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NeutronRadCapture::ApplyYourself
+libG4processes.so
+inclusive 0.11%, exclusive 0.01%
+hadronic physics</title><rect x="982.88" y="182" width="1.76" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4PhotonEvaporation::BreakUpChain
+libG4processes.so
+inclusive 0.08%, exclusive 0.00%
+hadronic physics</title><rect x="982.88" y="199" width="1.27" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4PhotonEvaporation::GenerateGamma
+libG4processes.so
+inclusive 0.06%, exclusive 0.03%
+hadronic physics</title><rect x="982.88" y="216" width="0.92" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.13%, exclusive 0.13%</title><rect x="986.18" y="182" width="2.03" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4HadronElasticProcess::PostStepDoIt
+libG4processes.so
+inclusive 1.56%, exclusive 0.07%
+hadronic physics</title><rect x="988.37" y="165" width="24.61" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4HadronElastic::ApplyYourself
+libG4processes.so
+inclusive 0.88%, exclusive 0.13%
+hadronic physics</title><rect x="988.37" y="182" width="13.85" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ChipsElasticModel::SampleInvariantT
+libG4processes.so
+inclusive 0.47%, exclusive 0.01%
+hadronic physics</title><rect x="988.37" y="199" width="7.46" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ChipsNeutronElasticXS::GetChipsCrossSection
+libG4processes.so
+inclusive 0.46%, exclusive 0.04%
+hadronic physics</title><rect x="988.37" y="216" width="7.32" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ChipsNeutronElasticXS::CalculateCrossSection
+libG4processes.so
+inclusive 0.37%, exclusive 0.06%
+hadronic physics</title><rect x="988.37" y="233" width="5.87" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ChipsNeutronElasticXS::GetQ2max
+libG4processes.so
+inclusive 0.25%, exclusive 0.02%
+hadronic physics</title><rect x="988.37" y="250" width="4.01" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4IonTable::GetIon
+libG4particles.so
+inclusive 0.22%, exclusive 0.00%
+particles and materials</title><rect x="988.37" y="267" width="3.51" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4IonTable::FindIon
+libG4particles.so
+inclusive 0.21%, exclusive 0.21%
+particles and materials</title><rect x="988.37" y="284" width="3.25" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ChipsNeutronElasticXS::GetTabValues
+libG4processes.so
+inclusive 0.05%, exclusive 0.02%
+hadronic physics</title><rect x="992.38" y="250" width="0.73" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[unknown libm.so.6]
+libm.so.6
+inclusive 0.04%, exclusive 0.04%
+libm</title><rect x="994.25" y="233" width="0.68" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ChipsNeutronElasticXS::GetExchangeT
+libG4processes.so
+inclusive 0.08%, exclusive 0.04%
+hadronic physics</title><rect x="995.83" y="199" width="1.22" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NucleiProperties::GetNuclearMass
+libG4particles.so
+inclusive 0.08%, exclusive 0.01%
+particles and materials</title><rect x="997.05" y="199" width="1.21" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[unknown libm.so.6]
+libm.so.6
+inclusive 0.07%, exclusive 0.07%
+libm</title><rect x="998.25" y="199" width="1.17" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.05%, exclusive 0.05%</title><rect x="999.43" y="199" width="0.77" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4HadProjectile::InitialiseLocal
+libG4processes.so
+inclusive 0.24%, exclusive 0.04%
+hadronic physics</title><rect x="1002.22" y="182" width="3.73" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>atan2f32x
+libm.so.6
+inclusive 0.20%, exclusive 0.01%
+libm</title><rect x="1002.22" y="199" width="3.13" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[unknown libm.so.6]
+libm.so.6
+inclusive 0.19%, exclusive 0.19%
+libm</title><rect x="1002.22" y="216" width="2.97" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4CrossSectionDataStore::SampleZandA
+libG4processes.so
+inclusive 0.13%, exclusive 0.09%
+hadronic physics</title><rect x="1005.95" y="182" width="2.03" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>CLHEP::HepLorentzRotation::rotateZ
+libCLHEP-2.4.7.2.so
+inclusive 0.07%, exclusive 0.01%
+random numbers and CLHEP</title><rect x="1007.98" y="182" width="1.08" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[unknown libm.so.6]
+libm.so.6
+inclusive 0.06%, exclusive 0.06%
+libm</title><rect x="1007.98" y="199" width="0.89" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>CLHEP::HepLorentzRotation::rotateY
+libCLHEP-2.4.7.2.so
+inclusive 0.06%, exclusive 0.01%
+random numbers and CLHEP</title><rect x="1009.06" y="182" width="0.98" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[unknown libm.so.6]
+libm.so.6
+inclusive 0.05%, exclusive 0.05%
+libm</title><rect x="1009.06" y="199" width="0.76" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.10%, exclusive 0.10%</title><rect x="1010.42" y="182" width="1.53" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VEmProcess::PostStepDoIt
+libG4processes.so
+inclusive 1.22%, exclusive 0.11%
+EM physics</title><rect x="1012.99" y="165" width="19.31" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4LivermorePhotoElectricModel::SampleSecondaries
+libG4processes.so
+inclusive 0.51%, exclusive 0.06%
+EM physics</title><rect x="1012.99" y="182" width="7.99" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4SauterGavrilaAngularDistribution::SampleDirection
+libG4processes.so
+inclusive 0.20%, exclusive 0.13%
+EM physics</title><rect x="1012.99" y="199" width="3.09" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[unknown libm.so.6]
+libm.so.6
+inclusive 0.06%, exclusive 0.06%
+libm</title><rect x="1012.99" y="216" width="0.96" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VEmModel::SelectRandomAtom
+libG4processes.so
+inclusive 0.18%, exclusive 0.02%
+EM physics</title><rect x="1016.07" y="199" width="2.81" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VEmModel::CrossSectionPerVolume
+libG4processes.so
+inclusive 0.16%, exclusive 0.02%
+EM physics</title><rect x="1016.07" y="216" width="2.48" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4LivermorePhotoElectricModel::ComputeCrossSectionPerAtom
+libG4processes.so
+inclusive 0.12%, exclusive 0.12%
+EM physics</title><rect x="1016.07" y="233" width="1.96" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.05%, exclusive 0.05%</title><rect x="1019.22" y="199" width="0.75" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4KleinNishinaCompton::SampleSecondaries
+libG4processes.so
+inclusive 0.31%, exclusive 0.25%
+EM physics</title><rect x="1020.97" y="182" width="4.84" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[unknown libm.so.6]
+libm.so.6
+inclusive 0.05%, exclusive 0.05%
+libm</title><rect x="1020.97" y="199" width="0.86" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4LivermoreRayleighModel::SampleSecondaries
+libG4processes.so
+inclusive 0.07%, exclusive 0.02%
+EM physics</title><rect x="1025.81" y="182" width="1.16" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4RayleighAngularGenerator::SampleDirection
+libG4processes.so
+inclusive 0.05%, exclusive 0.04%
+EM physics</title><rect x="1025.81" y="199" width="0.72" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4PairProductionRelModel::SampleSecondaries
+libG4processes.so
+inclusive 0.07%, exclusive 0.03%
+EM physics</title><rect x="1026.97" y="182" width="1.04" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.08%, exclusive 0.08%</title><rect x="1029.33" y="182" width="1.27" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VEnergyLossProcess::PostStepDoIt
+libG4processes.so
+inclusive 0.71%, exclusive 0.13%
+EM physics</title><rect x="1032.29" y="165" width="11.26" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4SeltzerBergerModel::SampleSecondaries
+libG4processes.so
+inclusive 0.51%, exclusive 0.05%
+EM physics</title><rect x="1032.29" y="182" width="8.10" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Physics2DVector::Value
+libG4global.so
+inclusive 0.18%, exclusive 0.18%
+math, tables and utilities</title><rect x="1032.29" y="199" width="2.81" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4SeltzerBergerModel::SampleEnergyTransfer
+libG4processes.so
+inclusive 0.11%, exclusive 0.11%
+EM physics</title><rect x="1035.11" y="199" width="1.82" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ModifiedTsai::SampleDirection
+libG4processes.so
+inclusive 0.09%, exclusive 0.01%
+EM physics</title><rect x="1036.92" y="199" width="1.41" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ModifiedTsai::SampleCosTheta
+libG4processes.so
+inclusive 0.04%, exclusive 0.04%
+EM physics</title><rect x="1036.92" y="216" width="0.71" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4EmElementSelector::SelectRandomAtom
+libG4processes.so
+inclusive 0.06%, exclusive 0.06%
+EM physics</title><rect x="1038.33" y="199" width="0.96" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.04%, exclusive 0.04%</title><rect x="1040.84" y="182" width="0.70" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4GammaGeneralProcess::PostStepDoIt
+libG4physicslists.so
+inclusive 0.35%, exclusive 0.35%
+EM physics</title><rect x="1043.55" y="165" width="5.59" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ParticleChangeForTransport::UpdateStepForPostStep
+libG4track.so
+inclusive 0.26%, exclusive 0.26%
+stepping and tracking kernel</title><rect x="1049.14" y="165" width="4.15" height="16" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4SteppingManager::ProcessSecondariesFromParticleChange
+libG4tracking.so
+inclusive 0.13%, exclusive 0.13%
+stepping and tracking kernel</title><rect x="1053.28" y="165" width="2.09" height="16" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Navigator::LocateGlobalPointAndSetup
+libG4geometry.so
+inclusive 0.08%, exclusive 0.08%
+navigation</title><rect x="1055.37" y="165" width="1.23" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.17%, exclusive 0.17%</title><rect x="1058.91" y="165" width="2.74" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ParticleChangeForTransport::UpdateStepForPostStep
+libG4track.so
+inclusive 0.04%, exclusive 0.04%
+stepping and tracking kernel</title><rect x="1084.06" y="148" width="0.71" height="16" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ParticleChangeForGamma::UpdateStepForPostStep
+libG4track.so
+inclusive 0.04%, exclusive 0.04%
+stepping and tracking kernel</title><rect x="1084.77" y="148" width="0.69" height="16" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4SteppingManager::InvokeAlongStepDoItProcs
+libG4tracking.so
+inclusive 10.67%, exclusive 1.57%
+stepping and tracking kernel</title><rect x="1093.90" y="131" width="168.64" height="16" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="1"/>
+<text x="1096.90" y="143" fill="#191919">G4SteppingManager::Invok..</text>
+</g>
+<g><title>G4VMultipleScattering::AlongStepDoIt
+libG4processes.so
+inclusive 4.92%, exclusive 0.21%
+EM physics</title><rect x="1093.90" y="148" width="77.75" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+<text x="1096.90" y="160" fill="#191919">G4VMultip..</text>
+</g>
+<g><title>G4UrbanMscModel::SampleScattering
+libG4processes.so
+inclusive 3.38%, exclusive 0.18%
+EM physics</title><rect x="1093.90" y="165" width="53.38" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+<text x="1096.90" y="177" fill="#191919">G4Urb..</text>
+</g>
+<g><title>G4UrbanMscModel::SampleCosineTheta
+libG4processes.so
+inclusive 2.16%, exclusive 2.08%
+EM physics</title><rect x="1093.90" y="182" width="34.21" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+<text x="1096.90" y="194" fill="#191919">G4..</text>
+</g>
+<g><title>[unknown libm.so.6]
+libm.so.6
+inclusive 0.08%, exclusive 0.08%
+libm</title><rect x="1093.90" y="199" width="1.27" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4UrbanMscModel::SampleDisplacement
+libG4processes.so
+inclusive 0.55%, exclusive 0.27%
+EM physics</title><rect x="1128.11" y="182" width="8.76" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[unknown libm.so.6]
+libm.so.6
+inclusive 0.29%, exclusive 0.29%
+libm</title><rect x="1128.11" y="199" width="4.57" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4UrbanMscModel::ComputeTheta0
+libG4processes.so
+inclusive 0.25%, exclusive 0.25%
+EM physics</title><rect x="1136.87" y="182" width="3.88" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[unknown libm.so.6]
+libm.so.6
+inclusive 0.21%, exclusive 0.21%
+libm</title><rect x="1140.75" y="182" width="3.30" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VMscModel::GetEnergy
+libG4processes.so
+inclusive 0.25%, exclusive 0.25%
+EM physics</title><rect x="1147.29" y="165" width="3.95" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4WentzelVIModel::ComputeTrueStepLength
+libG4processes.so
+inclusive 0.22%, exclusive 0.01%
+EM physics</title><rect x="1151.24" y="165" width="3.41" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4WentzelVIModel::ComputeTransportXSectionPerVolume
+libG4processes.so
+inclusive 0.20%, exclusive 0.02%
+EM physics</title><rect x="1151.24" y="182" width="3.10" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4WentzelOKandVIxSection::ComputeTransportCrossSectionPerAtom
+libG4processes.so
+inclusive 0.13%, exclusive 0.13%
+EM physics</title><rect x="1151.24" y="199" width="2.11" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4SafetyHelper::ComputeSafety
+libG4geometry.so
+inclusive 0.21%, exclusive 0.01%
+navigation</title><rect x="1154.65" y="165" width="3.30" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Navigator::ComputeSafety
+libG4geometry.so
+inclusive 0.20%, exclusive 0.01%
+navigation</title><rect x="1154.65" y="182" width="3.08" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4SafetyCalculator::SafetyInCurrentVolume
+libG4geometry.so
+inclusive 0.18%, exclusive 0.03%
+navigation</title><rect x="1154.65" y="199" width="2.88" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NormalNavigation::ComputeSafety
+libG4geometry.so
+inclusive 0.07%, exclusive 0.03%
+navigation</title><rect x="1154.65" y="216" width="1.03" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.04%, exclusive 0.04%</title><rect x="1156.32" y="216" width="0.69" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>CLHEP::Hep3Vector::rotateUz
+libCLHEP-2.4.7.2.so
+inclusive 0.19%, exclusive 0.19%
+random numbers and CLHEP</title><rect x="1157.95" y="165" width="2.94" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4WentzelVIModel::SampleScattering
+libG4processes.so
+inclusive 0.16%, exclusive 0.10%
+EM physics</title><rect x="1160.88" y="165" width="2.54" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VMscModel::GetDEDX
+libG4processes.so
+inclusive 0.11%, exclusive 0.11%
+EM physics</title><rect x="1163.42" y="165" width="1.70" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Navigator::LocateGlobalPointWithinVolume
+libG4geometry.so
+inclusive 0.06%, exclusive 0.05%
+navigation</title><rect x="1165.12" y="165" width="0.97" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VMscModel::GetRange
+libG4processes.so
+inclusive 0.06%, exclusive 0.06%
+EM physics</title><rect x="1166.09" y="165" width="0.87" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.08%, exclusive 0.08%</title><rect x="1166.97" y="165" width="1.30" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VEnergyLossProcess::AlongStepDoIt
+libG4processes.so
+inclusive 2.89%, exclusive 0.60%
+EM physics</title><rect x="1171.66" y="148" width="45.62" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+<text x="1174.66" y="160" fill="#191919">G4VE..</text>
+</g>
+<g><title>G4UniversalFluctuation::SampleFluctuations
+libG4processes.so
+inclusive 2.25%, exclusive 0.25%
+EM physics</title><rect x="1171.66" y="165" width="35.48" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+<text x="1174.66" y="177" fill="#191919">G4..</text>
+</g>
+<g><title>G4UrbanFluctuation::SampleGlandz
+libG4processes.so
+inclusive 1.90%, exclusive 1.50%
+EM physics</title><rect x="1171.66" y="182" width="29.99" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>CLHEP::RandGaussQ::transformQuick
+libCLHEP-2.4.7.2.so
+inclusive 0.28%, exclusive 0.28%
+random numbers and CLHEP</title><rect x="1171.66" y="199" width="4.39" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4UniversalFluctuation::SampleGauss
+libG4processes.so
+inclusive 0.12%, exclusive 0.12%
+EM physics</title><rect x="1176.05" y="199" width="1.93" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>CLHEP::MixMaxRng::iterate
+libG4geometry.so
+inclusive 0.04%, exclusive 0.04%
+navigation</title><rect x="1201.65" y="182" width="0.69" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.04%, exclusive 0.04%</title><rect x="1207.14" y="165" width="0.62" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Transportation::AlongStepDoIt
+libG4processes.so
+inclusive 0.63%, exclusive 0.63%
+transportation process</title><rect x="1217.27" y="148" width="9.96" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ParticleChangeForTransport::UpdateStepForAlongStep
+libG4track.so
+inclusive 0.20%, exclusive 0.20%
+stepping and tracking kernel</title><rect x="1227.23" y="148" width="3.18" height="16" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4SteppingManager::ProcessSecondariesFromParticleChange
+libG4tracking.so
+inclusive 0.13%, exclusive 0.13%
+stepping and tracking kernel</title><rect x="1230.41" y="148" width="2.08" height="16" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4UrbanMscModel::ComputeTrueStepLength
+libG4processes.so
+inclusive 0.09%, exclusive 0.09%
+EM physics</title><rect x="1232.49" y="148" width="1.48" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4PhysicsVector::Value
+libG4processes.so
+inclusive 0.09%, exclusive 0.09%
+math, tables and utilities</title><rect x="1233.98" y="148" width="1.35" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4PropagatorInField::GimmeTrajectoryVectorAndForgetIt
+libG4geometry.so
+inclusive 0.04%, exclusive 0.04%
+navigation</title><rect x="1235.33" y="148" width="0.62" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.08%, exclusive 0.08%</title><rect x="1236.52" y="148" width="1.24" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4SensDetActionSequence::process
+libDDG4.so.1.32
+inclusive 2.34%, exclusive 0.02%
+DD4hep actions and hits</title><rect x="1262.54" y="131" width="36.93" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+<text x="1265.54" y="143" fill="#191919">dd..</text>
+</g>
+<g><title>dd4hep::sim::Geant4SensitiveAction&lt;dd4hep::sim::Geant4ScintillatorCalorimeter&gt;::process
+libDDG4Plugins.so.1.32
+inclusive 2.22%, exclusive 0.01%
+DD4hep actions and hits</title><rect x="1262.54" y="148" width="35.07" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+<text x="1265.54" y="160" fill="#191919">dd..</text>
+</g>
+<g><title>dd4hep::sim::Geant4SensDetActionSequence::collection
+libDDG4.so.1.32
+inclusive 0.96%, exclusive 0.04%
+DD4hep actions and hits</title><rect x="1262.54" y="165" width="15.14" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VSensitiveDetector::GetCollectionID
+libG4digits_hits.so
+inclusive 0.90%, exclusive 0.03%
+hits (Geant4 side)</title><rect x="1262.54" y="182" width="14.15" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4SDManager::GetCollectionID
+libG4digits_hits.so
+inclusive 0.81%, exclusive 0.00%
+hits (Geant4 side)</title><rect x="1262.54" y="199" width="12.77" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4HCtable::GetCollectionID
+libG4digits_hits.so
+inclusive 0.54%, exclusive 0.20%
+hits (Geant4 side)</title><rect x="1262.54" y="216" width="8.59" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>operator new
+libstdc++.so.6
+inclusive 0.17%, exclusive 0.01%
+C++ runtime</title><rect x="1262.54" y="233" width="2.68" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>malloc
+libc.so.6
+inclusive 0.15%, exclusive 0.15%
+libc (malloc, memcpy)</title><rect x="1262.54" y="250" width="2.44" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>cfree
+libc.so.6
+inclusive 0.15%, exclusive 0.06%
+libc (malloc, memcpy)</title><rect x="1265.22" y="233" width="2.40" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[unknown libc.so.6]
+libc.so.6
+inclusive 0.09%, exclusive 0.09%
+libc (malloc, memcpy)</title><rect x="1265.22" y="250" width="1.48" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[unknown libc.so.6]
+libc.so.6
+inclusive 0.20%, exclusive 0.20%
+libc (malloc, memcpy)</title><rect x="1271.13" y="216" width="3.19" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4Sensitive::cellID
+libDDG4.so.1.32
+inclusive 0.47%, exclusive 0.02%
+DD4hep actions and hits</title><rect x="1277.69" y="165" width="7.35" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4VolumeManager::volumeID
+libDDG4.so.1.32
+inclusive 0.26%, exclusive 0.22%
+DD4hep actions and hits</title><rect x="1277.69" y="182" width="4.08" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::Segmentation::cellID
+libDDCore.so.1.32
+inclusive 0.10%, exclusive 0.01%
+DD4hep actions and hits</title><rect x="1281.76" y="182" width="1.57" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::detail::update_hash64
+libDDCore.so.1.32
+inclusive 0.05%, exclusive 0.05%
+DD4hep actions and hits</title><rect x="1283.34" y="182" width="0.81" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.04%, exclusive 0.04%</title><rect x="1284.14" y="182" width="0.61" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>void dd4hep::sim::
+libDDG4Plugins.so.1.32
+inclusive 0.45%, exclusive 0.27%
+DD4hep actions and hits</title><rect x="1285.04" y="165" width="7.07" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4TouchableHandler::path[abi:cxx11]
+libDDG4.so.1.32
+inclusive 0.05%, exclusive 0.00%
+DD4hep actions and hits</title><rect x="1285.04" y="182" width="0.74" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.07%, exclusive 0.07%</title><rect x="1286.70" y="182" width="1.08" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4ParticleHandler::mark
+libDDG4.so.1.32
+inclusive 0.14%, exclusive 0.01%
+DD4hep actions and hits</title><rect x="1292.11" y="165" width="2.15" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>__dynamic_cast
+libstdc++.so.6
+inclusive 0.11%, exclusive 0.01%
+C++ runtime</title><rect x="1292.11" y="182" width="1.73" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>__cxxabiv1::__vmi_class_type_info::__do_dyncast
+libstdc++.so.6
+inclusive 0.08%, exclusive 0.03%
+C++ runtime</title><rect x="1292.11" y="199" width="1.29" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::ObjectExtensions::extension
+libDDCore.so.1.32
+inclusive 0.04%, exclusive 0.04%
+DD4hep actions and hits</title><rect x="1294.26" y="165" width="0.67" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.13%, exclusive 0.13%</title><rect x="1295.52" y="165" width="2.01" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4SensitiveAction&lt;dd4hep::sim::TrackerWeighted&gt;::process
+libDDG4Plugins.so.1.32
+inclusive 0.08%, exclusive 0.00%
+DD4hep actions and hits</title><rect x="1297.62" y="148" width="1.30" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4SteppingActionSequence::operator()
+libDDG4.so.1.32
+inclusive 0.82%, exclusive 0.16%
+DD4hep actions and hits</title><rect x="1299.47" y="131" width="12.88" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::Callback::make&lt;dd4hep::sim::Geant4ParticleHandler, G4Step const*, G4SteppingManager*&gt;
+libDDG4.so.1.32
+inclusive 0.61%, exclusive 0.36%
+DD4hep actions and hits</title><rect x="1299.47" y="148" width="9.56" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4ParticleHandler::step
+libDDG4.so.1.32
+inclusive 0.24%, exclusive 0.24%
+DD4hep actions and hits</title><rect x="1299.47" y="165" width="3.80" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4TouchableHistory::~G4TouchableHistory
+libG4geometry.so
+inclusive 0.40%, exclusive 0.15%
+navigation</title><rect x="1312.36" y="131" width="6.33" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NavigationHistory::~G4NavigationHistory
+libG4geometry.so
+inclusive 0.20%, exclusive 0.15%
+navigation</title><rect x="1312.36" y="148" width="3.24" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Region::GetRegionalSteppingAction
+libG4geometry.so
+inclusive 0.32%, exclusive 0.32%
+navigation</title><rect x="1318.69" y="131" width="5.08" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4SteppingManager::InvokeAtRestDoItProcs
+libG4tracking.so
+inclusive 0.31%, exclusive 0.01%
+stepping and tracking kernel</title><rect x="1323.77" y="131" width="4.86" height="16" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4HadronStoppingProcess::AtRestDoIt
+libG4processes.so
+inclusive 0.24%, exclusive 0.00%
+hadronic physics</title><rect x="1323.77" y="148" width="3.85" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4CascadeInterface::ApplyYourself
+libG4processes.so
+inclusive 0.24%, exclusive 0.00%
+hadronic physics</title><rect x="1323.77" y="165" width="3.81" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4InuclCollider::collide
+libG4processes.so
+inclusive 0.24%, exclusive 0.00%
+hadronic physics</title><rect x="1323.77" y="182" width="3.74" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4IntraNucleiCascader::collide
+libG4processes.so
+inclusive 0.13%, exclusive 0.00%
+hadronic physics</title><rect x="1323.77" y="199" width="2.03" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4IntraNucleiCascader::generateCascade
+libG4processes.so
+inclusive 0.12%, exclusive 0.00%
+hadronic physics</title><rect x="1323.77" y="216" width="1.95" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NucleiModel::generateParticleFate
+libG4processes.so
+inclusive 0.10%, exclusive 0.00%
+hadronic physics</title><rect x="1323.77" y="233" width="1.57" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NucleiModel::generateInteractionPartners
+libG4processes.so
+inclusive 0.05%, exclusive 0.00%
+hadronic physics</title><rect x="1323.77" y="250" width="0.86" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4InuclCollider::deexcite
+libG4processes.so
+inclusive 0.11%, exclusive 0.00%
+hadronic physics</title><rect x="1325.79" y="199" width="1.66" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4PreCompoundDeexcitation::deExcite
+libG4processes.so
+inclusive 0.10%, exclusive 0.00%
+hadronic physics</title><rect x="1325.79" y="216" width="1.65" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4PreCompoundModel::DeExcite
+libG4processes.so
+inclusive 0.10%, exclusive 0.00%
+hadronic physics</title><rect x="1325.79" y="233" width="1.61" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4PreCompoundModel::PerformEquilibriumEmission
+libG4processes.so
+inclusive 0.10%, exclusive 0.00%
+hadronic physics</title><rect x="1325.79" y="250" width="1.52" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ExcitationHandler::BreakItUp
+libG4processes.so
+inclusive 0.10%, exclusive 0.00%
+hadronic physics</title><rect x="1325.79" y="267" width="1.51" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Evaporation::BreakFragment
+libG4processes.so
+inclusive 0.09%, exclusive 0.00%
+hadronic physics</title><rect x="1325.79" y="284" width="1.48" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4GEMChannel::GetEmissionProbability
+libG4processes.so
+inclusive 0.05%, exclusive 0.00%
+hadronic physics</title><rect x="1325.79" y="301" width="0.85" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4GEMProbability::EmissionProbability
+libG4processes.so
+inclusive 0.05%, exclusive 0.00%
+hadronic physics</title><rect x="1325.79" y="318" width="0.83" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4GEMProbability::CalcProbability
+libG4processes.so
+inclusive 0.04%, exclusive 0.03%
+hadronic physics</title><rect x="1325.79" y="335" width="0.61" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4eplusAnnihilation::AtRestDoIt
+libG4processes.so
+inclusive 0.04%, exclusive 0.01%
+EM physics</title><rect x="1327.61" y="148" width="0.65" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ParticleChangeForLoss::UpdateStepForAlongStep
+libG4track.so
+inclusive 0.20%, exclusive 0.20%
+stepping and tracking kernel</title><rect x="1328.62" y="131" width="3.23" height="16" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4StepPoint::operator=
+libG4track.so
+inclusive 0.15%, exclusive 0.15%
+stepping and tracking kernel</title><rect x="1331.86" y="131" width="2.38" height="16" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4SensDetActionSequence::accept
+libDDG4.so.1.32
+inclusive 0.14%, exclusive 0.14%
+DD4hep actions and hits</title><rect x="1334.24" y="131" width="2.22" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ParticleChangeForTransport::UpdateStepForAlongStep
+libG4track.so
+inclusive 0.11%, exclusive 0.11%
+stepping and tracking kernel</title><rect x="1336.46" y="131" width="1.68" height="16" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>__tls_get_addr
+ld-linux-x86-64.so.2
+inclusive 0.07%, exclusive 0.07%
+thread-local storage access</title><rect x="1338.14" y="131" width="1.08" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VSteppingVerbose::SetSilent
+libG4tracking.so
+inclusive 0.06%, exclusive 0.06%
+stepping and tracking kernel</title><rect x="1339.22" y="131" width="0.93" height="16" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::EnergyDepositMinimumCut::operator()
+libDDG4Plugins.so.1.32
+inclusive 0.06%, exclusive 0.06%
+DD4hep actions and hits</title><rect x="1340.15" y="131" width="0.92" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ParticleChangeForMSC::UpdateStepForAlongStep
+libG4track.so
+inclusive 0.06%, exclusive 0.06%
+stepping and tracking kernel</title><rect x="1341.07" y="131" width="0.90" height="16" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4SteppingManager::ProcessSecondariesFromParticleChange
+libG4tracking.so
+inclusive 0.04%, exclusive 0.04%
+stepping and tracking kernel</title><rect x="1341.97" y="131" width="0.62" height="16" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.16%, exclusive 0.16%</title><rect x="1344.54" y="131" width="2.47" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4UserTrackingAction::PostUserTrackingAction
+libDDG4.so.1.32
+inclusive 4.26%, exclusive 0.08%
+DD4hep actions and hits</title><rect x="1383.77" y="114" width="67.36" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+<text x="1386.77" y="126" fill="#191919">dd4hep:..</text>
+</g>
+<g><title>dd4hep::sim::Geant4TrackingActionSequence::end
+libDDG4.so.1.32
+inclusive 4.18%, exclusive 0.02%
+DD4hep actions and hits</title><rect x="1383.77" y="131" width="66.03" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+<text x="1386.77" y="143" fill="#191919">dd4hep:..</text>
+</g>
+<g><title>dd4hep::Callback::make&lt;dd4hep::sim::Geant4ParticleHandler, G4Track const*&gt;
+libDDG4.so.1.32
+inclusive 4.16%, exclusive 0.01%
+DD4hep actions and hits</title><rect x="1383.77" y="148" width="65.66" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+<text x="1386.77" y="160" fill="#191919">dd4hep:..</text>
+</g>
+<g><title>dd4hep::sim::Geant4ParticleHandler::end
+libDDG4.so.1.32
+inclusive 4.12%, exclusive 3.67%
+DD4hep actions and hits</title><rect x="1383.77" y="165" width="65.14" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+<text x="1386.77" y="177" fill="#191919">dd4hep:..</text>
+</g>
+<g><title>std::_Rb_tree_iterator&lt;std::pair&lt;int const, int&gt; &gt; std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_M_emplace_hint_unique&lt;std::piecewise_construct_t const&amp;, std::tuple&lt;int const&amp;&gt;, std::tuple&lt;&gt; &gt;
+libDDG4.so.1.32
+inclusive 0.17%, exclusive 0.04%
+DD4hep actions and hits</title><rect x="1383.77" y="182" width="2.76" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>operator new
+libstdc++.so.6
+inclusive 0.13%, exclusive 0.01%
+C++ runtime</title><rect x="1383.77" y="199" width="2.05" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>malloc
+libc.so.6
+inclusive 0.12%, exclusive 0.04%
+libc (malloc, memcpy)</title><rect x="1383.77" y="216" width="1.94" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[unknown libc.so.6]
+libc.so.6
+inclusive 0.09%, exclusive 0.09%
+libc (malloc, memcpy)</title><rect x="1383.77" y="233" width="1.38" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>std::_Rb_tree_insert_and_rebalance
+libstdc++.so.6
+inclusive 0.16%, exclusive 0.16%
+C++ runtime</title><rect x="1386.53" y="182" width="2.52" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4FullTruthParticleHandler::end
+libDDG4Plugins.so.1.32
+inclusive 0.06%, exclusive 0.06%
+DD4hep actions and hits</title><rect x="1389.05" y="182" width="0.99" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ProcessManager::StartTracking
+libG4processes.so
+inclusive 1.03%, exclusive 0.22%
+process management</title><rect x="1451.14" y="114" width="16.20" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Transportation::StartTracking
+libG4processes.so
+inclusive 0.40%, exclusive 0.04%
+transportation process</title><rect x="1451.14" y="131" width="6.25" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4FieldManagerStore::ClearAllChordFindersState
+libG4geometry.so
+inclusive 0.16%, exclusive 0.16%
+field propagation</title><rect x="1451.14" y="148" width="2.57" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4PropagatorInField::ClearPropagatorState
+libG4geometry.so
+inclusive 0.08%, exclusive 0.08%
+navigation</title><rect x="1453.70" y="148" width="1.23" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4IntegrationDriver&lt;G4MagIntegratorStepper&gt;::OnStartTracking
+libG4geometry.so
+inclusive 0.06%, exclusive 0.06%
+field propagation</title><rect x="1454.94" y="148" width="0.92" height="16" rx="2" fill="#008a17" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ProcessManager::GetAttribute
+libG4processes.so
+inclusive 0.19%, exclusive 0.19%
+process management</title><rect x="1457.38" y="131" width="3.02" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VMultipleScattering::StartTracking
+libG4processes.so
+inclusive 0.10%, exclusive 0.06%
+EM physics</title><rect x="1460.40" y="131" width="1.65" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4UrbanMscModel::StartTracking
+libG4processes.so
+inclusive 0.05%, exclusive 0.05%
+EM physics</title><rect x="1462.06" y="131" width="0.71" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.05%, exclusive 0.05%</title><rect x="1463.11" y="131" width="0.78" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4SteppingManager::SetInitialStep
+libG4tracking.so
+inclusive 1.00%, exclusive 0.32%
+stepping and tracking kernel</title><rect x="1467.33" y="114" width="15.86" height="16" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Navigator::LocateGlobalPointAndSetup
+libG4geometry.so
+inclusive 0.26%, exclusive 0.13%
+navigation</title><rect x="1467.33" y="131" width="4.17" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VoxelNavigation::LevelLocate
+libG4geometry.so
+inclusive 0.06%, exclusive 0.03%
+navigation</title><rect x="1467.33" y="148" width="1.00" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4LogicalVolume::GetSolid
+libG4geometry.so
+inclusive 0.05%, exclusive 0.05%
+navigation</title><rect x="1468.33" y="148" width="0.82" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Navigator::ResetHierarchyAndLocate
+libG4geometry.so
+inclusive 0.19%, exclusive 0.04%
+navigation</title><rect x="1471.50" y="131" width="3.05" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4NavigationLevel::operator=
+libG4geometry.so
+inclusive 0.13%, exclusive 0.13%
+navigation</title><rect x="1471.50" y="148" width="2.11" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Trd::Inside
+libG4geometry.so
+inclusive 0.05%, exclusive 0.05%
+solids</title><rect x="1474.55" y="131" width="0.78" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4LogicalVolume::GetSolid
+libG4geometry.so
+inclusive 0.05%, exclusive 0.05%
+navigation</title><rect x="1475.32" y="131" width="0.71" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.06%, exclusive 0.06%</title><rect x="1477.22" y="131" width="0.90" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ProcessManager::EndTracking
+libG4processes.so
+inclusive 0.32%, exclusive 0.16%
+process management</title><rect x="1483.19" y="114" width="5.11" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ProcessManager::GetAttribute
+libG4processes.so
+inclusive 0.14%, exclusive 0.14%
+process management</title><rect x="1483.19" y="131" width="2.16" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4TrackingActionSequence::begin
+libDDG4.so.1.32
+inclusive 0.24%, exclusive 0.02%
+DD4hep actions and hits</title><rect x="1488.30" y="114" width="3.86" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::Callback::make&lt;dd4hep::sim::Geant4ParticleHandler, G4Track const*&gt;
+libDDG4.so.1.32
+inclusive 0.21%, exclusive 0.05%
+DD4hep actions and hits</title><rect x="1488.30" y="131" width="3.36" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4ParticleHandler::begin
+libDDG4.so.1.32
+inclusive 0.13%, exclusive 0.11%
+DD4hep actions and hits</title><rect x="1488.30" y="148" width="2.00" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VProcess::EndTracking
+libG4processes.so
+inclusive 0.24%, exclusive 0.24%
+process management</title><rect x="1492.16" y="114" width="3.79" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4SteppingManager::GetProcessNumber
+libG4tracking.so
+inclusive 0.17%, exclusive 0.15%
+stepping and tracking kernel</title><rect x="1495.94" y="114" width="2.71" height="16" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4UserSteppingAction::UserSteppingAction
+libDDG4.so.1.32
+inclusive 0.13%, exclusive 0.13%
+DD4hep actions and hits</title><rect x="1498.65" y="114" width="2.04" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>virtual thunk to dd4hep::sim::Geant4SensDet::Accept
+libDDG4Plugins.so.1.32
+inclusive 0.08%, exclusive 0.08%
+DD4hep actions and hits</title><rect x="1500.69" y="114" width="1.26" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4TouchableHistory::~G4TouchableHistory
+libG4geometry.so
+inclusive 0.08%, exclusive 0.08%
+navigation</title><rect x="1501.95" y="114" width="1.21" height="16" rx="2" fill="#257de0" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VEnergyLossProcess::StartTracking
+libG4processes.so
+inclusive 0.07%, exclusive 0.07%
+EM physics</title><rect x="1503.16" y="114" width="1.10" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ParticleDefinition::GetProcessManager
+libG4particles.so
+inclusive 0.06%, exclusive 0.05%
+particles and materials</title><rect x="1504.26" y="114" width="0.88" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VProcess::StartTracking
+libG4processes.so
+inclusive 0.05%, exclusive 0.05%
+process management</title><rect x="1505.14" y="114" width="0.83" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4HadronicProcess::StartTracking
+libG4processes.so
+inclusive 0.05%, exclusive 0.05%
+hadronic physics</title><rect x="1505.97" y="114" width="0.73" height="16" rx="2" fill="#f2a600" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4SteppingManager::InvokeAlongStepDoItProcs
+libG4tracking.so
+inclusive 0.04%, exclusive 0.04%
+stepping and tracking kernel</title><rect x="1506.70" y="114" width="0.70" height="16" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4VEmProcess::StartTracking
+libG4processes.so
+inclusive 0.04%, exclusive 0.04%
+EM physics</title><rect x="1507.40" y="114" width="0.67" height="16" rx="2" fill="#f47230" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.10%, exclusive 0.10%</title><rect x="1511.48" y="114" width="1.55" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4UserEventAction::EndOfEventAction
+libDDG4.so.1.32
+inclusive 3.81%, exclusive 0.00%
+DD4hep actions and hits</title><rect x="1514.18" y="97" width="60.26" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+<text x="1517.18" y="109" fill="#191919">dd4hep..</text>
+</g>
+<g><title>dd4hep::sim::Geant4EventActionSequence::end
+libDDG4.so.1.32
+inclusive 3.63%, exclusive 0.00%
+DD4hep actions and hits</title><rect x="1514.18" y="114" width="57.30" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+<text x="1517.18" y="126" fill="#191919">dd4hep..</text>
+</g>
+<g><title>dd4hep::Callback::make&lt;dd4hep::sim::Geant4ParticleHandler, G4Event const*&gt;
+libDDG4.so.1.32
+inclusive 3.12%, exclusive 0.00%
+DD4hep actions and hits</title><rect x="1514.18" y="131" width="49.30" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+<text x="1517.18" y="143" fill="#191919">dd4h..</text>
+</g>
+<g><title>dd4hep::sim::Geant4ParticleHandler::endEvent
+libDDG4.so.1.32
+inclusive 3.12%, exclusive 0.00%
+DD4hep actions and hits</title><rect x="1514.18" y="148" width="49.30" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+<text x="1517.18" y="160" fill="#191919">dd4h..</text>
+</g>
+<g><title>dd4hep::sim::Geant4ParticleHandler::rebaseSimulatedTracks
+libDDG4.so.1.32
+inclusive 2.65%, exclusive 2.02%
+DD4hep actions and hits</title><rect x="1514.18" y="165" width="41.89" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+<text x="1517.18" y="177" fill="#191919">dd4..</text>
+</g>
+<g><title>dd4hep::sim::Geant4ParticleHandle::definition
+libDDG4.so.1.32
+inclusive 0.28%, exclusive 0.01%
+DD4hep actions and hits</title><rect x="1514.18" y="182" width="4.45" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ParticleTable::FindParticle
+libG4particles.so
+inclusive 0.21%, exclusive 0.21%
+particles and materials</title><rect x="1514.18" y="199" width="3.39" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ParticleTable::GetParticleTable
+libG4particles.so
+inclusive 0.05%, exclusive 0.05%
+particles and materials</title><rect x="1517.57" y="199" width="0.75" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_M_erase
+libDDG4.so.1.32
+inclusive 0.18%, exclusive 0.05%
+DD4hep actions and hits</title><rect x="1518.62" y="182" width="2.77" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_M_erase
+libDDG4.so.1.32
+inclusive 0.11%, exclusive 0.06%
+DD4hep actions and hits</title><rect x="1518.62" y="199" width="1.66" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>std::_Rb_tree_insert_and_rebalance
+libstdc++.so.6
+inclusive 0.10%, exclusive 0.10%
+C++ runtime</title><rect x="1521.39" y="182" width="1.58" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>std::_Rb_tree_iterator&lt;std::pair&lt;int const, int&gt; &gt; std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_M_emplace_hint_unique&lt;std::piecewise_construct_t const&amp;, std::tuple&lt;int const&amp;&gt;, std::tuple&lt;&gt; &gt;
+libDDG4.so.1.32
+inclusive 0.07%, exclusive 0.01%
+DD4hep actions and hits</title><rect x="1522.98" y="182" width="1.05" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>operator new
+libstdc++.so.6
+inclusive 0.05%, exclusive 0.00%
+C++ runtime</title><rect x="1522.98" y="199" width="0.84" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>malloc
+libc.so.6
+inclusive 0.05%, exclusive 0.01%
+libc (malloc, memcpy)</title><rect x="1522.98" y="216" width="0.76" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[unknown libc.so.6]
+libc.so.6
+inclusive 0.04%, exclusive 0.04%
+libc (malloc, memcpy)</title><rect x="1522.98" y="233" width="0.64" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4ParticleMap::adopt
+libDDG4.so.1.32
+inclusive 0.33%, exclusive 0.00%
+DD4hep actions and hits</title><rect x="1556.07" y="165" width="5.21" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>std::_Rb_tree_node&lt;std::pair&lt;int const, int&gt; &gt;* std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_M_copy&lt;false, std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_Reuse_or_alloc_node&gt;
+libDDG4.so.1.32
+inclusive 0.22%, exclusive 0.00%
+DD4hep actions and hits</title><rect x="1556.07" y="182" width="3.43" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>std::_Rb_tree_node&lt;std::pair&lt;int const, int&gt; &gt;* std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_M_copy&lt;false, std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_Reuse_or_alloc_node&gt;
+libDDG4.so.1.32
+inclusive 0.22%, exclusive 0.00%
+DD4hep actions and hits</title><rect x="1556.07" y="199" width="3.43" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>std::_Rb_tree_node&lt;std::pair&lt;int const, int&gt; &gt;* std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_M_copy&lt;false, std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_Reuse_or_alloc_node&gt;
+libDDG4.so.1.32
+inclusive 0.22%, exclusive 0.00%
+DD4hep actions and hits</title><rect x="1556.07" y="216" width="3.43" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>std::_Rb_tree_node&lt;std::pair&lt;int const, int&gt; &gt;* std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_M_copy&lt;false, std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_Reuse_or_alloc_node&gt;
+libDDG4.so.1.32
+inclusive 0.22%, exclusive 0.00%
+DD4hep actions and hits</title><rect x="1556.07" y="233" width="3.43" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>std::_Rb_tree_node&lt;std::pair&lt;int const, int&gt; &gt;* std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_M_copy&lt;false, std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_Reuse_or_alloc_node&gt;
+libDDG4.so.1.32
+inclusive 0.21%, exclusive 0.00%
+DD4hep actions and hits</title><rect x="1556.07" y="250" width="3.40" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>std::_Rb_tree_node&lt;std::pair&lt;int const, int&gt; &gt;* std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_M_copy&lt;false, std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_Reuse_or_alloc_node&gt;
+libDDG4.so.1.32
+inclusive 0.21%, exclusive 0.00%
+DD4hep actions and hits</title><rect x="1556.07" y="267" width="3.34" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>std::_Rb_tree_node&lt;std::pair&lt;int const, int&gt; &gt;* std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_M_copy&lt;false, std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_Reuse_or_alloc_node&gt;
+libDDG4.so.1.32
+inclusive 0.20%, exclusive 0.01%
+DD4hep actions and hits</title><rect x="1556.07" y="284" width="3.23" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>std::_Rb_tree_node&lt;std::pair&lt;int const, int&gt; &gt;* std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_M_copy&lt;false, std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_Reuse_or_alloc_node&gt;
+libDDG4.so.1.32
+inclusive 0.19%, exclusive 0.01%
+DD4hep actions and hits</title><rect x="1556.07" y="301" width="3.04" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>std::_Rb_tree_node&lt;std::pair&lt;int const, int&gt; &gt;* std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_M_copy&lt;false, std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_Reuse_or_alloc_node&gt;
+libDDG4.so.1.32
+inclusive 0.17%, exclusive 0.01%
+DD4hep actions and hits</title><rect x="1556.07" y="318" width="2.66" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>std::_Rb_tree_node&lt;std::pair&lt;int const, int&gt; &gt;* std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_M_copy&lt;false, std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_Reuse_or_alloc_node&gt;
+libDDG4.so.1.32
+inclusive 0.15%, exclusive 0.01%
+DD4hep actions and hits</title><rect x="1556.07" y="335" width="2.34" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>std::_Rb_tree_node&lt;std::pair&lt;int const, int&gt; &gt;* std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_M_copy&lt;false, std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_Reuse_or_alloc_node&gt;
+libDDG4.so.1.32
+inclusive 0.11%, exclusive 0.01%
+DD4hep actions and hits</title><rect x="1556.07" y="352" width="1.75" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>std::_Rb_tree_node&lt;std::pair&lt;int const, int&gt; &gt;* std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_M_copy&lt;false, std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_Reuse_or_alloc_node&gt;
+libDDG4.so.1.32
+inclusive 0.08%, exclusive 0.01%
+DD4hep actions and hits</title><rect x="1556.07" y="369" width="1.31" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>std::_Rb_tree_node&lt;std::pair&lt;int const, int&gt; &gt;* std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_M_copy&lt;false, std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_Reuse_or_alloc_node&gt;
+libDDG4.so.1.32
+inclusive 0.05%, exclusive 0.01%
+DD4hep actions and hits</title><rect x="1556.07" y="386" width="0.83" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_M_erase
+libDDG4.so.1.32
+inclusive 0.11%, exclusive 0.04%
+DD4hep actions and hits</title><rect x="1559.49" y="182" width="1.71" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_M_erase
+libDDG4.so.1.32
+inclusive 0.05%, exclusive 0.03%
+DD4hep actions and hits</title><rect x="1559.49" y="199" width="0.78" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>std::_Rb_tree_increment
+libstdc++.so.6
+inclusive 0.12%, exclusive 0.12%
+C++ runtime</title><rect x="1561.28" y="165" width="1.83" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4SharedEventAction::end
+libDDG4.so.1.32
+inclusive 0.23%, exclusive 0.00%
+DD4hep actions and hits</title><rect x="1563.48" y="131" width="3.56" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4OutputAction::end
+libDDG4.so.1.32
+inclusive 0.23%, exclusive 0.00%
+DD4hep actions and hits</title><rect x="1563.48" y="148" width="3.56" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4Output2EDM4hep::saveCollection
+libDDG4EDM4HEP.so.1.32
+inclusive 0.14%, exclusive 0.03%
+output and ROOT I/O</title><rect x="1563.48" y="165" width="2.27" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4ParticleMap::particleID
+libDDG4.so.1.32
+inclusive 0.11%, exclusive 0.11%
+DD4hep actions and hits</title><rect x="1563.48" y="182" width="1.70" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4Output2EDM4hep::commit
+libDDG4EDM4HEP.so.1.32
+inclusive 0.04%, exclusive 0.00%
+output and ROOT I/O</title><rect x="1565.75" y="165" width="0.64" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.04%, exclusive 0.04%</title><rect x="1566.39" y="165" width="0.64" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4OutputAction::end
+libDDG4.so.1.32
+inclusive 0.22%, exclusive 0.00%
+DD4hep actions and hits</title><rect x="1567.03" y="131" width="3.54" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4Output2EDM4hep::saveCollection
+libDDG4EDM4HEP.so.1.32
+inclusive 0.15%, exclusive 0.04%
+output and ROOT I/O</title><rect x="1567.03" y="148" width="2.31" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4ParticleMap::particleID
+libDDG4.so.1.32
+inclusive 0.11%, exclusive 0.11%
+DD4hep actions and hits</title><rect x="1567.03" y="165" width="1.72" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4Output2EDM4hep::commit
+libDDG4EDM4HEP.so.1.32
+inclusive 0.04%, exclusive 0.00%
+output and ROOT I/O</title><rect x="1569.35" y="148" width="0.65" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::G5BenchEventAction::end
+libGeant5Bench.so
+inclusive 0.06%, exclusive 0.00%
+benchmark plugin</title><rect x="1570.57" y="131" width="0.91" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>(anonymous namespace)::readRssKb
+libGeant5Bench.so
+inclusive 0.06%, exclusive 0.00%
+benchmark plugin</title><rect x="1570.57" y="148" width="0.91" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>std::basic_filebuf&lt;char, std::char_traits&lt;char&gt; &gt;::open
+libstdc++.so.6
+inclusive 0.06%, exclusive 0.00%
+C++ runtime</title><rect x="1570.57" y="165" width="0.91" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>std::basic_filebuf&lt;char, std::char_traits&lt;char&gt; &gt;::_M_allocate_internal_buffer
+libstdc++.so.6
+inclusive 0.06%, exclusive 0.00%
+C++ runtime</title><rect x="1570.57" y="182" width="0.91" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>operator new
+libstdc++.so.6
+inclusive 0.06%, exclusive 0.00%
+C++ runtime</title><rect x="1570.57" y="199" width="0.91" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>malloc
+libc.so.6
+inclusive 0.06%, exclusive 0.00%
+libc (malloc, memcpy)</title><rect x="1570.57" y="216" width="0.91" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[unknown libc.so.6]
+libc.so.6
+inclusive 0.06%, exclusive 0.00%
+libc (malloc, memcpy)</title><rect x="1570.57" y="233" width="0.91" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[unknown libc.so.6]
+libc.so.6
+inclusive 0.06%, exclusive 0.04%
+libc (malloc, memcpy)</title><rect x="1570.57" y="250" width="0.90" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4Event::~Geant4Event
+libDDG4.so.1.32
+inclusive 0.19%, exclusive 0.00%
+DD4hep actions and hits</title><rect x="1571.48" y="114" width="2.96" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::ObjectExtensions::~ObjectExtensions
+libDDCore.so.1.32
+inclusive 0.19%, exclusive 0.00%
+DD4hep actions and hits</title><rect x="1571.48" y="131" width="2.96" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::ObjectExtensions::clear
+libDDCore.so.1.32
+inclusive 0.19%, exclusive 0.00%
+DD4hep actions and hits</title><rect x="1571.48" y="148" width="2.96" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4ParticleMap::~Geant4ParticleMap
+libDDG4.so.1.32
+inclusive 0.14%, exclusive 0.00%
+DD4hep actions and hits</title><rect x="1571.48" y="165" width="2.25" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4ParticleMap::~Geant4ParticleMap
+libDDG4.so.1.32
+inclusive 0.14%, exclusive 0.00%
+DD4hep actions and hits</title><rect x="1571.48" y="182" width="2.25" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4ParticleMap::clear
+libDDG4.so.1.32
+inclusive 0.14%, exclusive 0.00%
+DD4hep actions and hits</title><rect x="1571.48" y="199" width="2.18" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_M_erase
+libDDG4.so.1.32
+inclusive 0.13%, exclusive 0.03%
+DD4hep actions and hits</title><rect x="1571.48" y="216" width="2.09" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>std::_Rb_tree&lt;int, std::pair&lt;int const, int&gt;, std::_Select1st&lt;std::pair&lt;int const, int&gt; &gt;, std::less&lt;int&gt;, std::allocator&lt;std::pair&lt;int const, int&gt; &gt; &gt;::_M_erase
+libDDG4.so.1.32
+inclusive 0.08%, exclusive 0.05%
+DD4hep actions and hits</title><rect x="1571.48" y="233" width="1.22" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4EventManager::StackTracks
+libG4event.so
+inclusive 0.21%, exclusive 0.10%
+stepping and tracking kernel</title><rect x="1574.44" y="97" width="3.36" height="16" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4StackManager::PushOneTrack
+libG4event.so
+inclusive 0.10%, exclusive 0.04%
+stepping and tracking kernel</title><rect x="1574.44" y="114" width="1.51" height="16" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4StackManager::SortOut
+libG4event.so
+inclusive 0.06%, exclusive 0.06%
+stepping and tracking kernel</title><rect x="1574.44" y="131" width="0.91" height="16" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Track::~G4Track
+libG4track.so
+inclusive 0.10%, exclusive 0.07%
+stepping and tracking kernel</title><rect x="1577.80" y="97" width="1.54" height="16" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4ParticleDefinition::GetTrackingManager
+libG4particles.so
+inclusive 0.05%, exclusive 0.04%
+particles and materials</title><rect x="1579.34" y="97" width="0.79" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.09%, exclusive 0.09%</title><rect x="1581.10" y="97" width="1.48" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[smaller]
+
+inclusive 0.04%, exclusive 0.04%</title><rect x="1586.74" y="80" width="0.69" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4RunManager::StackPreviousEvent
+libG4run.so
+inclusive 0.16%, exclusive 0.00%
+stepping and tracking kernel</title><rect x="1587.43" y="63" width="2.57" height="16" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4Event::~G4Event
+libG4event.so
+inclusive 0.16%, exclusive 0.00%
+stepping and tracking kernel</title><rect x="1587.43" y="80" width="2.57" height="16" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>G4HCofThisEvent::~G4HCofThisEvent
+libG4digits_hits.so
+inclusive 0.16%, exclusive 0.00%
+hits (Geant4 side)</title><rect x="1587.43" y="97" width="2.57" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4HitCollection::~Geant4HitCollection
+libDDG4.so.1.32
+inclusive 0.16%, exclusive 0.00%
+DD4hep actions and hits</title><rect x="1587.43" y="114" width="2.57" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4HitCollection::~Geant4HitCollection
+libDDG4.so.1.32
+inclusive 0.15%, exclusive 0.00%
+DD4hep actions and hits</title><rect x="1587.43" y="131" width="2.44" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>cfree
+libc.so.6
+inclusive 0.08%, exclusive 0.00%
+libc (malloc, memcpy)</title><rect x="1587.43" y="148" width="1.30" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[unknown libc.so.6]
+libc.so.6
+inclusive 0.08%, exclusive 0.00%
+libc (malloc, memcpy)</title><rect x="1587.43" y="165" width="1.29" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[unknown libc.so.6]
+libc.so.6
+inclusive 0.08%, exclusive 0.06%
+libc (malloc, memcpy)</title><rect x="1587.43" y="182" width="1.27" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4Calorimeter::Hit::~Hit
+libDDG4.so.1.32
+inclusive 0.06%, exclusive 0.00%
+DD4hep actions and hits</title><rect x="1588.73" y="148" width="1.01" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>dd4hep::sim::Geant4Calorimeter::Hit::~Hit
+libDDG4.so.1.32
+inclusive 0.06%, exclusive 0.00%
+DD4hep actions and hits</title><rect x="1588.73" y="165" width="0.98" height="16" rx="2" fill="#ee7fac" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>cfree
+libc.so.6
+inclusive 0.06%, exclusive 0.01%
+libc (malloc, memcpy)</title><rect x="1588.73" y="182" width="0.94" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[unknown libc.so.6]
+libc.so.6
+inclusive 0.05%, exclusive 0.01%
+libc (malloc, memcpy)</title><rect x="1588.73" y="199" width="0.84" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<g><title>[unknown libc.so.6]
+libc.so.6
+inclusive 0.04%, exclusive 0.04%
+libc (malloc, memcpy)</title><rect x="1588.73" y="216" width="0.70" height="16" rx="2" fill="#b8b8b8" stroke="#ffffff" stroke-width="1"/>
+</g>
+<rect x="10" y="423" width="12" height="12" rx="2" fill="#257de0"/>
+<text x="28" y="433" fill="#191919">navigation</text>
+<rect x="370" y="423" width="12" height="12" rx="2" fill="#f47230"/>
+<text x="388" y="433" fill="#191919">EM physics</text>
+<rect x="730" y="423" width="12" height="12" rx="2" fill="#00b894"/>
+<text x="748" y="433" fill="#191919">stepping and tracking kernel</text>
+<rect x="1090" y="423" width="12" height="12" rx="2" fill="#f2a600"/>
+<text x="1108" y="433" fill="#191919">hadronic physics</text>
+<rect x="10" y="445" width="12" height="12" rx="2" fill="#ee7fac"/>
+<text x="28" y="455" fill="#191919">DD4hep actions and hits</text>
+<rect x="370" y="445" width="12" height="12" rx="2" fill="#008a17"/>
+<text x="388" y="455" fill="#191919">field propagation</text>
+<rect x="730" y="445" width="12" height="12" rx="2" fill="#6a4ce2"/>
+<text x="748" y="455" fill="#191919">field evaluation (DD4hep)</text>
+<rect x="1090" y="445" width="12" height="12" rx="2" fill="#b8b8b8"/>
+<text x="1108" y="455" fill="#191919">other categories</text>
+</svg>

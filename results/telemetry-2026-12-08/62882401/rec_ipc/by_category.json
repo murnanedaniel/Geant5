@@ -1,0 +1,2891 @@
+{
+ "schema": "geant5-counters-sampled/1",
+ "samples": 330416,
+ "events": [
+  "cycles:u",
+  "instructions:u"
+ ],
+ "window_monotonic_s": [
+  1766627.360989,
+  1766959.083392
+ ],
+ "by_category": [
+  {
+   "category": "navigation",
+   "counts": {
+    "cycles:u": 239301361145,
+    "instructions:u": 391601019382
+   }
+  },
+  {
+   "category": "EM physics",
+   "counts": {
+    "cycles:u": 172387240542,
+    "instructions:u": 295607155835
+   }
+  },
+  {
+   "category": "hadronic physics",
+   "counts": {
+    "instructions:u": 248212014607,
+    "cycles:u": 140259945785
+   }
+  },
+  {
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "cycles:u": 128972261856,
+    "instructions:u": 216890752207
+   }
+  },
+  {
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "instructions:u": 184658638129,
+    "cycles:u": 109244532857
+   }
+  },
+  {
+   "category": "field propagation",
+   "counts": {
+    "instructions:u": 95725675967,
+    "cycles:u": 61047356564
+   }
+  },
+  {
+   "category": "field evaluation (DD4hep)",
+   "counts": {
+    "cycles:u": 52671612537,
+    "instructions:u": 87881686751
+   }
+  },
+  {
+   "category": "transportation process",
+   "counts": {
+    "instructions:u": 69804584037,
+    "cycles:u": 40023758714
+   }
+  },
+  {
+   "category": "solids",
+   "counts": {
+    "instructions:u": 66037162713,
+    "cycles:u": 38268541114
+   }
+  },
+  {
+   "category": "random numbers and CLHEP",
+   "counts": {
+    "instructions:u": 40896065571,
+    "cycles:u": 24759188353
+   }
+  },
+  {
+   "category": "libm",
+   "counts": {
+    "instructions:u": 42966265559,
+    "cycles:u": 22197913160
+   }
+  },
+  {
+   "category": "particles and materials",
+   "counts": {
+    "instructions:u": 38009130255,
+    "cycles:u": 23000562166
+   }
+  },
+  {
+   "category": "libc (malloc, memcpy)",
+   "counts": {
+    "instructions:u": 34698181788,
+    "cycles:u": 22105453576
+   }
+  },
+  {
+   "category": "process management",
+   "counts": {
+    "cycles:u": 17473268831,
+    "instructions:u": 27737186281
+   }
+  },
+  {
+   "category": "thread-local storage access",
+   "counts": {
+    "cycles:u": 12986948777,
+    "instructions:u": 23056890125
+   }
+  },
+  {
+   "category": "C++ runtime",
+   "counts": {
+    "instructions:u": 15674606543,
+    "cycles:u": 9668528790
+   }
+  },
+  {
+   "category": "output and ROOT I/O",
+   "counts": {
+    "instructions:u": 16206724034,
+    "cycles:u": 8489142629
+   }
+  },
+  {
+   "category": "other Geant4",
+   "counts": {
+    "cycles:u": 8125612421,
+    "instructions:u": 13977788351
+   }
+  },
+  {
+   "category": "math, tables and utilities",
+   "counts": {
+    "cycles:u": 7916119017,
+    "instructions:u": 12663923123
+   }
+  },
+  {
+   "category": "physics lists",
+   "counts": {
+    "cycles:u": 3843711057,
+    "instructions:u": 7453959584
+   }
+  },
+  {
+   "category": "hits (Geant4 side)",
+   "counts": {
+    "cycles:u": 2660823890,
+    "instructions:u": 3611595825
+   }
+  },
+  {
+   "category": "decay",
+   "counts": {
+    "cycles:u": 1376048102,
+    "instructions:u": 2569887713
+   }
+  },
+  {
+   "category": "kernel and unresolved",
+   "counts": {
+    "cycles:u": 565338786,
+    "instructions:u": 559751411
+   }
+  },
+  {
+   "category": "other",
+   "counts": {
+    "cycles:u": 150852017,
+    "instructions:u": 124026267
+   }
+  },
+  {
+   "category": "ROOT geometry, cling, Python",
+   "counts": {
+    "cycles:u": 112832620,
+    "instructions:u": 115867721
+   }
+  }
+ ],
+ "by_function": [
+  {
+   "function": "G4VoxelNavigation::LevelLocate",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "cycles:u": 56731532422,
+    "instructions:u": 101063129527
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4ParticleHandler::end",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "instructions:u": 70818427593,
+    "cycles:u": 42626136153
+   }
+  },
+  {
+   "function": "G4SteppingManager::DefinePhysicalStepLength",
+   "dso": "libG4tracking.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "cycles:u": 32630107739,
+    "instructions:u": 56583245959
+   }
+  },
+  {
+   "function": "G4SteppingManager::Stepping",
+   "dso": "libG4tracking.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "instructions:u": 49952588018,
+    "cycles:u": 27460791359
+   }
+  },
+  {
+   "function": "G4ClassicalRK4::DumbStepper",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "instructions:u": 46174264809,
+    "cycles:u": 26973368302
+   }
+  },
+  {
+   "function": "dd4hep::SolenoidField::fieldComponents",
+   "dso": "libDDCore.so.1.32",
+   "category": "field evaluation (DD4hep)",
+   "counts": {
+    "cycles:u": 23722250696,
+    "instructions:u": 40227932717
+   }
+  },
+  {
+   "function": "G4UrbanMscModel::SampleCosineTheta",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "instructions:u": 52347110766,
+    "cycles:u": 23436751288
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4ParticleHandler::rebaseSimulatedTracks",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "instructions:u": 35885325537,
+    "cycles:u": 22778937645
+   }
+  },
+  {
+   "function": "[unknown]",
+   "dso": "libm.so.6",
+   "category": "libm",
+   "counts": {
+    "instructions:u": 41327148423,
+    "cycles:u": 21273455625
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4Field::GetFieldValue",
+   "dso": "libDDG4.so.1.32",
+   "category": "field evaluation (DD4hep)",
+   "counts": {
+    "cycles:u": 19518642560,
+    "instructions:u": 32030041494
+   }
+  },
+  {
+   "function": "G4Navigator::ComputeStep",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "cycles:u": 18371397199,
+    "instructions:u": 34547402876
+   }
+  },
+  {
+   "function": "G4NavigationLevel::operator=",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "cycles:u": 18116164660,
+    "instructions:u": 33339102227
+   }
+  },
+  {
+   "function": "G4UrbanFluctuation::SampleGlandz",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "cycles:u": 16923951129,
+    "instructions:u": 25073901960
+   }
+  },
+  {
+   "function": "G4SteppingManager::InvokeAlongStepDoItProcs",
+   "dso": "libG4tracking.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "cycles:u": 16322032634,
+    "instructions:u": 30062173282
+   }
+  },
+  {
+   "function": "G4VoxelNavigation::LocateNextVoxel",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "instructions:u": 12430315287,
+    "cycles:u": 16169696469
+   }
+  },
+  {
+   "function": "[unknown]",
+   "dso": "libc.so.6",
+   "category": "libc (malloc, memcpy)",
+   "counts": {
+    "instructions:u": 24496291329,
+    "cycles:u": 15730217391
+   }
+  },
+  {
+   "function": "G4SteppingManager::InvokePSDIP",
+   "dso": "libG4tracking.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "cycles:u": 15514744357,
+    "instructions:u": 26828508773
+   }
+  },
+  {
+   "function": "G4Navigator::LocateGlobalPointAndSetup",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "instructions:u": 26518340676,
+    "cycles:u": 14845719365
+   }
+  },
+  {
+   "function": "G4LogicalVolume::GetSolid",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "cycles:u": 14817517542,
+    "instructions:u": 25829886028
+   }
+  },
+  {
+   "function": "G4NeutronCaptureXS::ElementCrossSection",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "instructions:u": 28025815658,
+    "cycles:u": 14708086993
+   }
+  },
+  {
+   "function": "G4Transportation::AlongStepGetPhysicalInteractionLength",
+   "dso": "libG4processes.so",
+   "category": "transportation process",
+   "counts": {
+    "instructions:u": 23637958836,
+    "cycles:u": 14262486680
+   }
+  },
+  {
+   "function": "G4GammaGeneralProcess::TotalCrossSectionPerVolume",
+   "dso": "libG4physicslists.so",
+   "category": "EM physics",
+   "counts": {
+    "instructions:u": 26355163149,
+    "cycles:u": 13544641841
+   }
+  },
+  {
+   "function": "G4NormalNavigation::ComputeStep",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "cycles:u": 12648325528,
+    "instructions:u": 22411598964
+   }
+  },
+  {
+   "function": "G4NeutronInelasticXS::ElementCrossSection",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 12169939053,
+    "instructions:u": 22246425423
+   }
+  },
+  {
+   "function": "__tls_get_addr",
+   "dso": "ld-linux-x86-64.so.2",
+   "category": "thread-local storage access",
+   "counts": {
+    "cycles:u": 11381341397,
+    "instructions:u": 19943249472
+   }
+  },
+  {
+   "function": "G4VoxelNavigation::ComputeStep",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "cycles:u": 11247006234,
+    "instructions:u": 10912074412
+   }
+  },
+  {
+   "function": "G4NeutronElasticXS::ElementCrossSection",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "instructions:u": 16052003456,
+    "cycles:u": 10815411565
+   }
+  },
+  {
+   "function": "G4CrossSectionDataStore::ComputeCrossSection",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 10417295039,
+    "instructions:u": 17741394604
+   }
+  },
+  {
+   "function": "G4UrbanMscModel::ComputeTruePathLengthLimit",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "instructions:u": 14693649151,
+    "cycles:u": 9964550236
+   }
+  },
+  {
+   "function": "G4VEnergyLossProcess::AlongStepGetPhysicalInteractionLength",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "cycles:u": 9474500478,
+    "instructions:u": 14001686854
+   }
+  },
+  {
+   "function": "G4Transportation::PostStepDoIt",
+   "dso": "libG4processes.so",
+   "category": "transportation process",
+   "counts": {
+    "instructions:u": 17265565651,
+    "cycles:u": 9243217665
+   }
+  },
+  {
+   "function": "G4PropagatorInField::ComputeStep",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "cycles:u": 9062302711,
+    "instructions:u": 13027248685
+   }
+  },
+  {
+   "function": "G4VEnergyLossProcess::PostStepGetPhysicalInteractionLength",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "cycles:u": 8920751124,
+    "instructions:u": 12982330342
+   }
+  },
+  {
+   "function": "G4Trd::DistanceToOut",
+   "dso": "libG4geometry.so",
+   "category": "solids",
+   "counts": {
+    "cycles:u": 8905853540,
+    "instructions:u": 16001090395
+   }
+  },
+  {
+   "function": "G4UrbanMscModel::ComputeGeomPathLength",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "instructions:u": 12242787031,
+    "cycles:u": 8129451499
+   }
+  },
+  {
+   "function": "G4VEnergyLossProcess::ComputeLambdaForScaledEnergy",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "cycles:u": 8080751411,
+    "instructions:u": 13159636016
+   }
+  },
+  {
+   "function": "G4Mag_UsualEqRhs::EvaluateRhsGivenB",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "cycles:u": 7942342371,
+    "instructions:u": 13399221025
+   }
+  },
+  {
+   "function": "G4CrossSectionDataStore::GetCrossSection",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "instructions:u": 13207853134,
+    "cycles:u": 7769000874
+   }
+  },
+  {
+   "function": "G4Transportation::SetTouchableInformation",
+   "dso": "libG4processes.so",
+   "category": "transportation process",
+   "counts": {
+    "instructions:u": 13675503185,
+    "cycles:u": 7628079932
+   }
+  },
+  {
+   "function": "G4Box::DistanceToOut",
+   "dso": "libG4geometry.so",
+   "category": "solids",
+   "counts": {
+    "cycles:u": 7428000328,
+    "instructions:u": 13208672339
+   }
+  },
+  {
+   "function": "G4Transportation::AlongStepDoIt",
+   "dso": "libG4processes.so",
+   "category": "transportation process",
+   "counts": {
+    "instructions:u": 13005960654,
+    "cycles:u": 7420586933
+   }
+  },
+  {
+   "function": "G4VEnergyLossProcess::AlongStepDoIt",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "cycles:u": 7410567294,
+    "instructions:u": 13911500073
+   }
+  },
+  {
+   "function": "G4NavigationHistory::G4NavigationHistory",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "instructions:u": 13116424395,
+    "cycles:u": 7144691209
+   }
+  },
+  {
+   "function": "G4NavigationLevel::G4NavigationLevel",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "cycles:u": 6793626490,
+    "instructions:u": 11657770525
+   }
+  },
+  {
+   "function": "G4Trd::Inside",
+   "dso": "libG4geometry.so",
+   "category": "solids",
+   "counts": {
+    "cycles:u": 6672028843,
+    "instructions:u": 12081881040
+   }
+  },
+  {
+   "function": "G4VPhysicalVolume::GetTranslation",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "cycles:u": 6360948129,
+    "instructions:u": 9164414664
+   }
+  },
+  {
+   "function": "G4HadronicProcess::UpdateCrossSectionAndMFP",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 6339241351,
+    "instructions:u": 10792925894
+   }
+  },
+  {
+   "function": "G4SteppingManager::InvokePostStepDoItProcs",
+   "dso": "libG4tracking.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "cycles:u": 5868443896,
+    "instructions:u": 10359322133
+   }
+  },
+  {
+   "function": "G4ProcessManager::StartTracking",
+   "dso": "libG4processes.so",
+   "category": "process management",
+   "counts": {
+    "cycles:u": 5629097595,
+    "instructions:u": 7446904539
+   }
+  },
+  {
+   "function": "G4VMscModel::GetEnergy",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "instructions:u": 8629091911,
+    "cycles:u": 5436050933
+   }
+  },
+  {
+   "function": "G4ProcessManager::GetAttribute",
+   "dso": "libG4processes.so",
+   "category": "process management",
+   "counts": {
+    "cycles:u": 5390754641,
+    "instructions:u": 7727828458
+   }
+  },
+  {
+   "function": "CLHEP::MixMaxRng::flatArray",
+   "dso": "libCLHEP-2.4.7.2.so",
+   "category": "random numbers and CLHEP",
+   "counts": {
+    "cycles:u": 5135653215,
+    "instructions:u": 7538412011
+   }
+  },
+  {
+   "function": "dd4hep::Callback::make<dd4hep::sim::Geant4ParticleHandler, G4Step const*, G4SteppingManager*>",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "cycles:u": 4992368821,
+    "instructions:u": 9300686092
+   }
+  },
+  {
+   "function": "G4Box::Inside",
+   "dso": "libG4geometry.so",
+   "category": "solids",
+   "counts": {
+    "cycles:u": 4882478489,
+    "instructions:u": 9031113245
+   }
+  },
+  {
+   "function": "CLHEP::RandGaussQ::transformQuick",
+   "dso": "libCLHEP-2.4.7.2.so",
+   "category": "random numbers and CLHEP",
+   "counts": {
+    "cycles:u": 4819550928,
+    "instructions:u": 6365197379
+   }
+  },
+  {
+   "function": "dd4hep::CartesianField::value",
+   "dso": "libDDCore.so.1.32",
+   "category": "field evaluation (DD4hep)",
+   "counts": {
+    "instructions:u": 7898563707,
+    "cycles:u": 4699022095
+   }
+  },
+  {
+   "function": "G4HadronicProcess::PostStepGetPhysicalInteractionLength",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 4686644921,
+    "instructions:u": 7802069928
+   }
+  },
+  {
+   "function": "G4TouchableHistory::G4TouchableHistory",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "instructions:u": 8307435838,
+    "cycles:u": 4441257324
+   }
+  },
+  {
+   "function": "G4VPhysicalVolume::GetRotation",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "instructions:u": 7572968348,
+    "cycles:u": 4255093982
+   }
+  },
+  {
+   "function": "G4GammaGeneralProcess::PostStepDoIt",
+   "dso": "libG4physicslists.so",
+   "category": "EM physics",
+   "counts": {
+    "cycles:u": 4012081527,
+    "instructions:u": 5647022308
+   }
+  },
+  {
+   "function": "dd4hep::OverlayedField::magneticField",
+   "dso": "libDDCore.so.1.32",
+   "category": "field evaluation (DD4hep)",
+   "counts": {
+    "instructions:u": 6648261273,
+    "cycles:u": 3890395236
+   }
+  },
+  {
+   "function": "G4UserSpecialCuts::PostStepGetPhysicalInteractionLength",
+   "dso": "libG4physicslists.so",
+   "category": "physics lists",
+   "counts": {
+    "cycles:u": 3843711057,
+    "instructions:u": 7453959584
+   }
+  },
+  {
+   "function": "G4SteppingManager::SetInitialStep",
+   "dso": "libG4tracking.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "instructions:u": 3219595249,
+    "cycles:u": 3842797802
+   }
+  },
+  {
+   "function": "G4GammaGeneralProcess::PostStepGetPhysicalInteractionLength",
+   "dso": "libG4physicslists.so",
+   "category": "EM physics",
+   "counts": {
+    "instructions:u": 6358818430,
+    "cycles:u": 3832099164
+   }
+  },
+  {
+   "function": "CLHEP::operator/",
+   "dso": "libCLHEP-2.4.7.2.so",
+   "category": "random numbers and CLHEP",
+   "counts": {
+    "instructions:u": 6988680334,
+    "cycles:u": 3719850633
+   }
+  },
+  {
+   "function": "G4ChordFinderDelegate<G4IntegrationDriver<G4MagIntegratorStepper> >::FindNextChord",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "cycles:u": 3687146029,
+    "instructions:u": 5058910381
+   }
+  },
+  {
+   "function": "malloc",
+   "dso": "libc.so.6",
+   "category": "libc (malloc, memcpy)",
+   "counts": {
+    "instructions:u": 5346645748,
+    "cycles:u": 3609054941
+   }
+  },
+  {
+   "function": "G4LogicalVolume::GetMaterial",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "instructions:u": 6057814427,
+    "cycles:u": 3606045239
+   }
+  },
+  {
+   "function": "G4ParticleChangeForTransport::UpdateStepForPostStep",
+   "dso": "libG4track.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "cycles:u": 3567156664,
+    "instructions:u": 6432408119
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4ParticleHandler::step",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "cycles:u": 3514183981,
+    "instructions:u": 5861823100
+   }
+  },
+  {
+   "function": "G4ParticleChangeForTransport::UpdateStepForAlongStep",
+   "dso": "libG4track.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "instructions:u": 6437957638,
+    "cycles:u": 3483491577
+   }
+  },
+  {
+   "function": "G4MagErrorStepper::Stepper",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "instructions:u": 5034094713,
+    "cycles:u": 3382478335
+   }
+  },
+  {
+   "function": "CLHEP::HepLorentzVector::boost",
+   "dso": "libCLHEP-2.4.7.2.so",
+   "category": "random numbers and CLHEP",
+   "counts": {
+    "instructions:u": 6611315997,
+    "cycles:u": 3360217219
+   }
+  },
+  {
+   "function": "G4InuclSpecialFunctions::G4cbrt",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 3331701925,
+    "instructions:u": 7441114582
+   }
+  },
+  {
+   "function": "CLHEP::Hep3Vector::rotateUz",
+   "dso": "libCLHEP-2.4.7.2.so",
+   "category": "random numbers and CLHEP",
+   "counts": {
+    "cycles:u": 3233059230,
+    "instructions:u": 6160476565
+   }
+  },
+  {
+   "function": "std::_Rb_tree_insert_and_rebalance",
+   "dso": "libstdc++.so.6",
+   "category": "C++ runtime",
+   "counts": {
+    "cycles:u": 3214144049,
+    "instructions:u": 5164475707
+   }
+  },
+  {
+   "function": "G4LineSection::Dist",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "instructions:u": 3951902796,
+    "cycles:u": 3174495690
+   }
+  },
+  {
+   "function": "void dd4hep::sim::",
+   "dso": "libDDG4Plugins.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "instructions:u": 6284342640,
+    "cycles:u": 3153709081
+   }
+  },
+  {
+   "function": "G4VoxelSafety::SafetyForVoxelHeader",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "cycles:u": 3107315894,
+    "instructions:u": 3644337795
+   }
+  },
+  {
+   "function": "G4UrbanMscModel::SampleDisplacement",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "instructions:u": 6291781962,
+    "cycles:u": 3006265800
+   }
+  },
+  {
+   "function": "G4Region::GetRegionalSteppingAction",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "instructions:u": 4594378780,
+    "cycles:u": 2977242510
+   }
+  },
+  {
+   "function": "G4VProcess::EndTracking",
+   "dso": "libG4processes.so",
+   "category": "process management",
+   "counts": {
+    "instructions:u": 6368470043,
+    "cycles:u": 2970717517
+   }
+  },
+  {
+   "function": "G4SteppingManager::ProcessSecondariesFromParticleChange",
+   "dso": "libG4tracking.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "instructions:u": 4814654206,
+    "cycles:u": 2923115259
+   }
+  },
+  {
+   "function": "G4Navigator::LocateGlobalPointWithinVolume",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "instructions:u": 4714641690,
+    "cycles:u": 2908438149
+   }
+  },
+  {
+   "function": "G4UrbanMscModel::ComputeTheta0",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "instructions:u": 6398766696,
+    "cycles:u": 2893134805
+   }
+  },
+  {
+   "function": "G4PVPlacement::GetCopyNo",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "instructions:u": 5129943777,
+    "cycles:u": 2880800661
+   }
+  },
+  {
+   "function": "G4IonTable::FindIon",
+   "dso": "libG4particles.so",
+   "category": "particles and materials",
+   "counts": {
+    "cycles:u": 2862577865,
+    "instructions:u": 4143342265
+   }
+  },
+  {
+   "function": "G4UniversalFluctuation::SampleFluctuations",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "cycles:u": 2825014372,
+    "instructions:u": 5063502075
+   }
+  },
+  {
+   "function": "G4KleinNishinaCompton::SampleSecondaries",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "instructions:u": 4989851843,
+    "cycles:u": 2812110060
+   }
+  },
+  {
+   "function": "CLHEP::MixMaxRng::iterate",
+   "dso": "libG4geometry.so",
+   "category": "other Geant4",
+   "counts": {
+    "cycles:u": 2796308659,
+    "instructions:u": 4747929137
+   }
+  },
+  {
+   "function": "deflate_quick",
+   "dso": "libz.so.1.3.1.zlib-ng",
+   "category": "output and ROOT I/O",
+   "counts": {
+    "cycles:u": 2691415857,
+    "instructions:u": 5260796240
+   }
+  },
+  {
+   "function": "std::_Rb_tree<int, std::pair<int const, int>, std::_Select1st<std::pair<int const, int> >, std::less<int>, std::allocator<std::pair<int const, int> > >::_M_erase",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "cycles:u": 2664813652,
+    "instructions:u": 4305221516
+   }
+  },
+  {
+   "function": "G4VMultipleScattering::AlongStepDoIt",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "cycles:u": 2615973624,
+    "instructions:u": 4908438283
+   }
+  },
+  {
+   "function": "CLHEP::HepRandom::getTheEngine",
+   "dso": "libCLHEP-2.4.7.2.so",
+   "category": "random numbers and CLHEP",
+   "counts": {
+    "cycles:u": 2610494976,
+    "instructions:u": 3802166223
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4VolumeManager::volumeID",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "instructions:u": 7184083518,
+    "cycles:u": 2591391852
+   }
+  },
+  {
+   "function": "G4MultiLevelLocator::EstimateIntersectionPoint",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "cycles:u": 2534831453,
+    "instructions:u": 4981984959
+   }
+  },
+  {
+   "function": "G4LivermorePhotoElectricModel::ComputeCrossSectionPerAtom",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "instructions:u": 4809265948,
+    "cycles:u": 2520517601
+   }
+  },
+  {
+   "function": "G4ParticleTable::FindParticle",
+   "dso": "libG4particles.so",
+   "category": "particles and materials",
+   "counts": {
+    "cycles:u": 2449027360,
+    "instructions:u": 4116986490
+   }
+  },
+  {
+   "function": "G4TouchableHistory::~G4TouchableHistory",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "instructions:u": 4949910933,
+    "cycles:u": 2432022048
+   }
+  },
+  {
+   "function": "G4ParticleChangeForLoss::UpdateStepForAlongStep",
+   "dso": "libG4track.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "instructions:u": 2841950397,
+    "cycles:u": 2389534708
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4ParticleMap::particleID",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "cycles:u": 2369932043,
+    "instructions:u": 3813126981
+   }
+  },
+  {
+   "function": "G4LorentzConvertor::fillKinematics",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "instructions:u": 4316481690,
+    "cycles:u": 2348478192
+   }
+  },
+  {
+   "function": "G4NavigationHistory::~G4NavigationHistory",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "cycles:u": 2342045541,
+    "instructions:u": 4113175615
+   }
+  },
+  {
+   "function": "G4UrbanMscModel::SampleScattering",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "cycles:u": 2327887764,
+    "instructions:u": 5063494883
+   }
+  },
+  {
+   "function": "G4CascadeInterpolator<30>::interpolate",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "instructions:u": 4138631869,
+    "cycles:u": 2308192685
+   }
+  },
+  {
+   "function": "G4StepPoint::operator=",
+   "dso": "libG4track.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "instructions:u": 3728994175,
+    "cycles:u": 2306662540
+   }
+  },
+  {
+   "function": "G4FieldTrack::LoadFromArray",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "cycles:u": 2253349989,
+    "instructions:u": 3387934763
+   }
+  },
+  {
+   "function": "cfree",
+   "dso": "libc.so.6",
+   "category": "libc (malloc, memcpy)",
+   "counts": {
+    "instructions:u": 4307428553,
+    "cycles:u": 2235882759
+   }
+  },
+  {
+   "function": "G4HCtable::GetCollectionID",
+   "dso": "libG4digits_hits.so",
+   "category": "hits (Geant4 side)",
+   "counts": {
+    "cycles:u": 2090299575,
+    "instructions:u": 2820182224
+   }
+  },
+  {
+   "function": "G4EventManager::DoProcessing",
+   "dso": "libG4event.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "cycles:u": 2042654923,
+    "instructions:u": 2433962303
+   }
+  },
+  {
+   "function": "G4ProcessManager::EndTracking",
+   "dso": "libG4processes.so",
+   "category": "process management",
+   "counts": {
+    "instructions:u": 4312966637,
+    "cycles:u": 2032635186
+   }
+  },
+  {
+   "function": "G4VEmProcess::PostStepGetPhysicalInteractionLength",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "instructions:u": 2895696209,
+    "cycles:u": 2024879833
+   }
+  },
+  {
+   "function": "G4Physics2DVector::Value",
+   "dso": "libG4global.so",
+   "category": "math, tables and utilities",
+   "counts": {
+    "instructions:u": 2762152617,
+    "cycles:u": 2021124222
+   }
+  },
+  {
+   "function": "G4DynamicParticle::Set4Momentum",
+   "dso": "libG4particles.so",
+   "category": "particles and materials",
+   "counts": {
+    "instructions:u": 3961155965,
+    "cycles:u": 1987212096
+   }
+  },
+  {
+   "function": "G4InuclParticle::setMomentum",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 1945673207,
+    "instructions:u": 3749167356
+   }
+  },
+  {
+   "function": "G4PhysicsVector::Value",
+   "dso": "libG4processes.so",
+   "category": "math, tables and utilities",
+   "counts": {
+    "cycles:u": 1920869910,
+    "instructions:u": 2337142649
+   }
+  },
+  {
+   "function": "G4VEnergyLossProcess::GetLambdaForScaledEnergy",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "cycles:u": 1860727602,
+    "instructions:u": 2328205274
+   }
+  },
+  {
+   "function": "G4Tubs::DistanceToIn",
+   "dso": "libG4geometry.so",
+   "category": "solids",
+   "counts": {
+    "instructions:u": 2973609463,
+    "cycles:u": 1847818745
+   }
+  },
+  {
+   "function": "G4Proton::Definition",
+   "dso": "libG4particles.so",
+   "category": "particles and materials",
+   "counts": {
+    "instructions:u": 3273229164,
+    "cycles:u": 1825536488
+   }
+  },
+  {
+   "function": "G4PolyhedraSide::Intersect",
+   "dso": "libG4geometry.so",
+   "category": "solids",
+   "counts": {
+    "instructions:u": 3365427883,
+    "cycles:u": 1809312468
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4SteppingActionSequence::operator",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "instructions:u": 3554519376,
+    "cycles:u": 1800582306
+   }
+  },
+  {
+   "function": "G4SauterGavrilaAngularDistribution::SampleDirection",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "instructions:u": 2676190869,
+    "cycles:u": 1782974563
+   }
+  },
+  {
+   "function": "G4Log",
+   "dso": "libG4physicslists.so",
+   "category": "math, tables and utilities",
+   "counts": {
+    "cycles:u": 1754097153,
+    "instructions:u": 3202042866
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4SensDetActionSequence::accept",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "cycles:u": 1698499924,
+    "instructions:u": 2973470419
+   }
+  },
+  {
+   "function": "G4WentzelOKandVIxSection::ComputeTransportCrossSectionPerAtom",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "instructions:u": 3265355534,
+    "cycles:u": 1671809467
+   }
+  },
+  {
+   "function": "G4SteppingManager::GetProcessNumber",
+   "dso": "libG4tracking.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "cycles:u": 1663402150,
+    "instructions:u": 1138416762
+   }
+  },
+  {
+   "function": "G4FieldManager::ConfigureForTrack",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "cycles:u": 1647667221,
+    "instructions:u": 2532668338
+   }
+  },
+  {
+   "function": "G4VMultipleScattering::AlongStepGetPhysicalInteractionLength",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "instructions:u": 2427026576,
+    "cycles:u": 1645104757
+   }
+  },
+  {
+   "function": "G4KalbachCrossSection::ComputeCrossSection",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 1641905069,
+    "instructions:u": 4096150285
+   }
+  },
+  {
+   "function": "G4NormalNavigation::ComputeSafety",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "cycles:u": 1610464943,
+    "instructions:u": 2837205234
+   }
+  },
+  {
+   "function": "G4Neutron::Definition",
+   "dso": "libG4particles.so",
+   "category": "particles and materials",
+   "counts": {
+    "cycles:u": 1597561075,
+    "instructions:u": 3085629200
+   }
+  },
+  {
+   "function": "G4IntegrationDriver<G4MagIntegratorStepper>::AdvanceChordLimited",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "instructions:u": 2060216029,
+    "cycles:u": 1596807165
+   }
+  },
+  {
+   "function": "G4RKIntegrationDriver<G4MagIntegratorStepper>::GetEquationOfMotion",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "cycles:u": 1588687085,
+    "instructions:u": 2274261560
+   }
+  },
+  {
+   "function": "G4GEMProbability::CalcProbability",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 1569343033,
+    "instructions:u": 3171951030
+   }
+  },
+  {
+   "function": "G4DynamicParticle::G4DynamicParticle",
+   "dso": "libG4particles.so",
+   "category": "particles and materials",
+   "counts": {
+    "instructions:u": 2636345627,
+    "cycles:u": 1556223676
+   }
+  },
+  {
+   "function": "__dynamic_cast",
+   "dso": "libstdc++.so.6",
+   "category": "C++ runtime",
+   "counts": {
+    "instructions:u": 2543457171,
+    "cycles:u": 1534570785
+   }
+  },
+  {
+   "function": "G4FieldManagerStore::ClearAllChordFindersState",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "instructions:u": 1311855432,
+    "cycles:u": 1493817292
+   }
+  },
+  {
+   "function": "G4VoxelNavigation::RelocateWithinVolume",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "instructions:u": 2663157979,
+    "cycles:u": 1471214778
+   }
+  },
+  {
+   "function": "G4Exp",
+   "dso": "libG4processes.so",
+   "category": "math, tables and utilities",
+   "counts": {
+    "cycles:u": 1457632716,
+    "instructions:u": 3216970480
+   }
+  },
+  {
+   "function": "aNavigLevelRepAllocator",
+   "dso": "libG4geometry.so",
+   "category": "other Geant4",
+   "counts": {
+    "instructions:u": 2669305505,
+    "cycles:u": 1446522392
+   }
+  },
+  {
+   "function": "G4VMscModel::GetDEDX",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "instructions:u": 2734920807,
+    "cycles:u": 1444074521
+   }
+  },
+  {
+   "function": "std::_Rb_tree_increment",
+   "dso": "libstdc++.so.6",
+   "category": "C++ runtime",
+   "counts": {
+    "instructions:u": 2196304070,
+    "cycles:u": 1440319565
+   }
+  },
+  {
+   "function": "G4HadronElastic::ApplyYourself",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "instructions:u": 2628286475,
+    "cycles:u": 1431543055
+   }
+  },
+  {
+   "function": "G4VEnergyLossProcess::PostStepDoIt",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "cycles:u": 1430278672,
+    "instructions:u": 1645499446
+   }
+  },
+  {
+   "function": "G4VoxelSafety::SafetyForVoxelNode",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "cycles:u": 1422499723,
+    "instructions:u": 1293179798
+   }
+  },
+  {
+   "function": "G4NucleiPropertiesTableAME12::GetIndex",
+   "dso": "libG4particles.so",
+   "category": "particles and materials",
+   "counts": {
+    "cycles:u": 1422144702,
+    "instructions:u": 2532964550
+   }
+  },
+  {
+   "function": "G4VMultipleScattering::StartTracking",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "instructions:u": 1254092797,
+    "cycles:u": 1401672843
+   }
+  },
+  {
+   "function": "G4SeltzerBergerModel::SampleEnergyTransfer",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "cycles:u": 1394032895,
+    "instructions:u": 1623594013
+   }
+  },
+  {
+   "function": "G4NeutronCaptureXS::IsElementApplicable",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 1368583304,
+    "instructions:u": 2786429728
+   }
+  },
+  {
+   "function": "G4UniversalFluctuation::SampleGauss",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "cycles:u": 1342174896,
+    "instructions:u": 1755706623
+   }
+  },
+  {
+   "function": "G4TrackingManager::ProcessOneTrack",
+   "dso": "libG4tracking.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "instructions:u": 1763758108,
+    "cycles:u": 1336619802
+   }
+  },
+  {
+   "function": "quick_insert_string",
+   "dso": "libz.so.1.3.1.zlib-ng",
+   "category": "output and ROOT I/O",
+   "counts": {
+    "instructions:u": 2786965321,
+    "cycles:u": 1331263491
+   }
+  },
+  {
+   "function": "G4CascadeChannelTables::FindTable",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "instructions:u": 2676431860,
+    "cycles:u": 1326613007
+   }
+  },
+  {
+   "function": "G4NucleiModel::generateInteractionPartners",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "instructions:u": 2599026561,
+    "cycles:u": 1304973055
+   }
+  },
+  {
+   "function": "G4NeutronCaptureXS::GetElementCrossSection",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 1284503477,
+    "instructions:u": 2141088845
+   }
+  },
+  {
+   "function": "G4LorentzConvertor::setBullet",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 1264823437,
+    "instructions:u": 2503498145
+   }
+  },
+  {
+   "function": "G4NucleiModel::zoneIntegralWoodsSaxon",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 1264017171,
+    "instructions:u": 1788341554
+   }
+  },
+  {
+   "function": "G4FieldTrack::G4FieldTrack",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "instructions:u": 1411619453,
+    "cycles:u": 1261589748
+   }
+  },
+  {
+   "function": "G4SafetyCalculator::SafetyInCurrentVolume",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "cycles:u": 1242052943,
+    "instructions:u": 2133494596
+   }
+  },
+  {
+   "function": "virtual thunk to dd4hep::sim::Geant4SensDet::Accept",
+   "dso": "libDDG4Plugins.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "cycles:u": 1234402355,
+    "instructions:u": 2468023811
+   }
+  },
+  {
+   "function": "CLHEP::HepLorentzVector::boostVector",
+   "dso": "libCLHEP-2.4.7.2.so",
+   "category": "random numbers and CLHEP",
+   "counts": {
+    "cycles:u": 1226502449,
+    "instructions:u": 2247294550
+   }
+  },
+  {
+   "function": "G4EventManager::StackTracks",
+   "dso": "libG4event.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "instructions:u": 1356917448,
+    "cycles:u": 1206476976
+   }
+  },
+  {
+   "function": "G4InuclSpecialFunctions::generateWithRandomAngles",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "instructions:u": 2580022019,
+    "cycles:u": 1195579516
+   }
+  },
+  {
+   "function": "G4CascadeCheckBalance::collide",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 1195431884,
+    "instructions:u": 2150445788
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4UserSteppingAction::UserSteppingAction",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "instructions:u": 2108204032,
+    "cycles:u": 1180375608
+   }
+  },
+  {
+   "function": "G4VEmProcess::PostStepDoIt",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "instructions:u": 2064866447,
+    "cycles:u": 1131997408
+   }
+  },
+  {
+   "function": "G4CascadParticle::getPathToTheNextZone",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 1110986839,
+    "instructions:u": 1845251749
+   }
+  },
+  {
+   "function": "G4WentzelVIModel::SampleScattering",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "cycles:u": 1110942868,
+    "instructions:u": 2683302346
+   }
+  },
+  {
+   "function": "G4PVPlacement::GetRegularStructureId",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "cycles:u": 1104967581,
+    "instructions:u": 1908246972
+   }
+  },
+  {
+   "function": "G4Tubs::DistanceToOut",
+   "dso": "libG4geometry.so",
+   "category": "solids",
+   "counts": {
+    "instructions:u": 1515392495,
+    "cycles:u": 1096554382
+   }
+  },
+  {
+   "function": "G4PreCompoundIon::ProbabilityDistributionFunction",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "instructions:u": 3131000837,
+    "cycles:u": 1042193685
+   }
+  },
+  {
+   "function": "G4LivermorePhotoElectricModel::SampleSecondaries",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "instructions:u": 1759969290,
+    "cycles:u": 1039224686
+   }
+  },
+  {
+   "function": "G4Mag_UsualEqRhs::SetChargeMomentumMass",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "cycles:u": 1021299506,
+    "instructions:u": 1620530002
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4UserTrackingAction::PostUserTrackingAction",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "cycles:u": 1020579628,
+    "instructions:u": 1241346964
+   }
+  },
+  {
+   "function": "G4VMscModel::GetRange",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "instructions:u": 1616483650,
+    "cycles:u": 1000001496
+   }
+  },
+  {
+   "function": "G4ElementaryParticleCollider::collide",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "instructions:u": 1991191571,
+    "cycles:u": 993507878
+   }
+  },
+  {
+   "function": "G4NucleiModel::boundaryTransition",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 993437096,
+    "instructions:u": 1903909715
+   }
+  },
+  {
+   "function": "__tls_get_addr@plt",
+   "dso": "libG4geometry.so",
+   "category": "thread-local storage access",
+   "counts": {
+    "cycles:u": 980488002,
+    "instructions:u": 1956625833
+   }
+  },
+  {
+   "function": "G4CascadParticle::propagateAlongThePath",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 972045981,
+    "instructions:u": 1859692244
+   }
+  },
+  {
+   "function": "G4CrossSectionDataStore::SampleZandA",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 970308159,
+    "instructions:u": 1783631387
+   }
+  },
+  {
+   "function": "G4VSteppingVerbose::SetSilent",
+   "dso": "libG4tracking.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "cycles:u": 963945633,
+    "instructions:u": 1446098665
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4ParticleHandler::begin",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "instructions:u": 789692048,
+    "cycles:u": 958550280
+   }
+  },
+  {
+   "function": "G4PropagatorInField::FindAndSetFieldManager",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "instructions:u": 1645172206,
+    "cycles:u": 949123918
+   }
+  },
+  {
+   "function": "G4UrbanMscModel::ComputeTrueStepLength",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "cycles:u": 938376007,
+    "instructions:u": 1908205914
+   }
+  },
+  {
+   "function": "G4PropagatorInField::ClearPropagatorState",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "instructions:u": 960000845,
+    "cycles:u": 930228241
+   }
+  },
+  {
+   "function": "G4LorentzConvertor::toTheCenterOfMass",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 903318101,
+    "instructions:u": 2140787206
+   }
+  },
+  {
+   "function": "G4InuclElementaryParticle::type",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 903147366,
+    "instructions:u": 1427098422
+   }
+  },
+  {
+   "function": "G4CollisionOutput::getTotalOutputMomentum",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "instructions:u": 1600123522,
+    "cycles:u": 894357584
+   }
+  },
+  {
+   "function": "G4LogicalVolume::GetSensitiveDetector",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "instructions:u": 1628276651,
+    "cycles:u": 890618463
+   }
+  },
+  {
+   "function": "G4NavigationHistoryPool::GetInstance",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "instructions:u": 1689211073,
+    "cycles:u": 889845495
+   }
+  },
+  {
+   "function": "dd4hep::OverlayedField::magneticField",
+   "dso": "libDDG4.so.1.32",
+   "category": "field evaluation (DD4hep)",
+   "counts": {
+    "instructions:u": 1076887560,
+    "cycles:u": 841301950
+   }
+  },
+  {
+   "function": "G4IntegrationDriver<G4MagIntegratorStepper>::AccurateAdvance",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "instructions:u": 1511423181,
+    "cycles:u": 831158164
+   }
+  },
+  {
+   "function": "G4NavigationLevel::~G4NavigationLevel",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "instructions:u": 1509182408,
+    "cycles:u": 830239419
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4Output2EDM4hep::saveCollection",
+   "dso": "libDDG4EDM4HEP.so.1.32",
+   "category": "output and ROOT I/O",
+   "counts": {
+    "cycles:u": 829604948,
+    "instructions:u": 1178700690
+   }
+  },
+  {
+   "function": "G4WentzelVIModel::ComputeTransportXSectionPerVolume",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "instructions:u": 1456055523,
+    "cycles:u": 812967720
+   }
+  },
+  {
+   "function": "G4EquilibriumEvaporator::deExcite",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "instructions:u": 1469721372,
+    "cycles:u": 812582367
+   }
+  },
+  {
+   "function": "G4VEnergyLossProcess::StartTracking",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "cycles:u": 806701184,
+    "instructions:u": 965655852
+   }
+  },
+  {
+   "function": "G4ParticleDefinition::GetProcessManager",
+   "dso": "libG4particles.so",
+   "category": "particles and materials",
+   "counts": {
+    "instructions:u": 905875088,
+    "cycles:u": 805262036
+   }
+  },
+  {
+   "function": "G4ParticleDefinition::GetTrackingManager",
+   "dso": "libG4particles.so",
+   "category": "particles and materials",
+   "counts": {
+    "instructions:u": 908000782,
+    "cycles:u": 804430274
+   }
+  },
+  {
+   "function": "G4LogicalVolume::GetMaterialCutsCouple",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "instructions:u": 1160315554,
+    "cycles:u": 792685662
+   }
+  },
+  {
+   "function": "G4Track::~G4Track",
+   "dso": "libG4track.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "cycles:u": 791376218,
+    "instructions:u": 824470346
+   }
+  },
+  {
+   "function": "G4NumIntTwoBodyAngDst<11, 19>::GetCosTheta",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 791206880,
+    "instructions:u": 1938364737
+   }
+  },
+  {
+   "function": "G4ElectroNuclearCrossSection::IsElementApplicable",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "instructions:u": 1239440898,
+    "cycles:u": 784735158
+   }
+  },
+  {
+   "function": "G4VoxelNavigation::ComputeVoxelSafety",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "instructions:u": 830058019,
+    "cycles:u": 777828006
+   }
+  },
+  {
+   "function": "G4NucleiModel::generateParticleFate",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 777552110,
+    "instructions:u": 1315620677
+   }
+  },
+  {
+   "function": "G4PolyhedraSide::Distance",
+   "dso": "libG4geometry.so",
+   "category": "solids",
+   "counts": {
+    "instructions:u": 1394882046,
+    "cycles:u": 777020223
+   }
+  },
+  {
+   "function": "std::_Rb_tree_node<std::pair<int const, int> >* std::_Rb_tree<int, std::pair<int const, int>, std::_Select1st<std::pair<int const, int> >, std::less<int>, std::allocator<std::pair<int const, int> > >::_M_copy<false, std::_Rb_tree<int, std::pair<int const, int>, std::_Select1st<std::pair<int const, int> >, std::less<int>, std::allocator<std::pair<int const, int> > >::_Reuse_or_alloc_node>",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "cycles:u": 770444246,
+    "instructions:u": 838616009
+   }
+  },
+  {
+   "function": "G4EmElementSelector::SelectRandomAtom",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "instructions:u": 1271655494,
+    "cycles:u": 764995580
+   }
+  },
+  {
+   "function": "G4NucleiModel::generateInteractionLength",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 763662955,
+    "instructions:u": 1798200193
+   }
+  },
+  {
+   "function": "dd4hep::sim::EnergyDepositMinimumCut::operator",
+   "dso": "libDDG4Plugins.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "cycles:u": 761917672,
+    "instructions:u": 1757382081
+   }
+  },
+  {
+   "function": "G4Decay::PostStepGetPhysicalInteractionLength",
+   "dso": "libG4processes.so",
+   "category": "decay",
+   "counts": {
+    "cycles:u": 742841383,
+    "instructions:u": 1423388243
+   }
+  },
+  {
+   "function": "G4NeutronElasticXS::IsElementApplicable",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 736022887,
+    "instructions:u": 877669203
+   }
+  },
+  {
+   "function": "G4VProcess::StartTracking",
+   "dso": "libG4processes.so",
+   "category": "process management",
+   "counts": {
+    "instructions:u": 970944324,
+    "cycles:u": 735298311
+   }
+  },
+  {
+   "function": "std::_Rb_tree_iterator<std::pair<int const, int> > std::_Rb_tree<int, std::pair<int const, int>, std::_Select1st<std::pair<int const, int> >, std::less<int>, std::allocator<std::pair<int const, int> > >::_M_emplace_hint_unique<std::piecewise_construct_t const&, std::tuple<int const&>, std::tuple<> >",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "cycles:u": 734164057,
+    "instructions:u": 1157836904
+   }
+  },
+  {
+   "function": "operator delete",
+   "dso": "libstdc++.so.6",
+   "category": "C++ runtime",
+   "counts": {
+    "cycles:u": 729937883,
+    "instructions:u": 966564530
+   }
+  },
+  {
+   "function": "G4SafetyHelper::ComputeSafety",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "cycles:u": 722691358,
+    "instructions:u": 954708726
+   }
+  },
+  {
+   "function": "dd4hep::Callback::make<dd4hep::sim::Geant4ParticleHandler, G4Track const*>",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "cycles:u": 720478302,
+    "instructions:u": 902187467
+   }
+  },
+  {
+   "function": "G4Tubs::Inside",
+   "dso": "libG4geometry.so",
+   "category": "solids",
+   "counts": {
+    "instructions:u": 835847417,
+    "cycles:u": 708734384
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4TrackingActionSequence::end",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "instructions:u": 1632508693,
+    "cycles:u": 707249625
+   }
+  },
+  {
+   "function": "G4Navigator::ComputeSafety",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "cycles:u": 707149919,
+    "instructions:u": 1363765228
+   }
+  },
+  {
+   "function": "G4ParticleTable::GetParticleTable",
+   "dso": "libG4particles.so",
+   "category": "particles and materials",
+   "counts": {
+    "cycles:u": 704021278,
+    "instructions:u": 981627876
+   }
+  },
+  {
+   "function": "aTouchableHistoryAllocator",
+   "dso": "libG4geometry.so",
+   "category": "other Geant4",
+   "counts": {
+    "cycles:u": 701195627,
+    "instructions:u": 1311513423
+   }
+  },
+  {
+   "function": "G4WentzelVIModel::ComputeTruePathLengthLimit",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "instructions:u": 865324045,
+    "cycles:u": 699743179
+   }
+  },
+  {
+   "function": "G4HadronNucleonXsc::HadronNucleonXscNS",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 688745339,
+    "instructions:u": 687678568
+   }
+  },
+  {
+   "function": "G4ChordFinder::ApproxCurvePointV",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "instructions:u": 1214335616,
+    "cycles:u": 657365543
+   }
+  },
+  {
+   "function": "G4IntegrationDriver<G4MagIntegratorStepper>::OneGoodStep",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "cycles:u": 654285341,
+    "instructions:u": 1142041078
+   }
+  },
+  {
+   "function": "G4PolyhedraSide::DistanceAway",
+   "dso": "libG4geometry.so",
+   "category": "solids",
+   "counts": {
+    "cycles:u": 653389338,
+    "instructions:u": 665669354
+   }
+  },
+  {
+   "function": "G4ModifiedTsai::SampleCosTheta",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "instructions:u": 854660644,
+    "cycles:u": 651932590
+   }
+  },
+  {
+   "function": "G4Transportation::StartTracking",
+   "dso": "libG4processes.so",
+   "category": "transportation process",
+   "counts": {
+    "cycles:u": 643180776,
+    "instructions:u": 687528664
+   }
+  },
+  {
+   "function": "G4WentzelOKandVIxSection::SetupTarget",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "cycles:u": 639065391,
+    "instructions:u": 1225251717
+   }
+  },
+  {
+   "function": "G4NucleiPropertiesTableAME12::GetNuclearMass",
+   "dso": "libG4particles.so",
+   "category": "particles and materials",
+   "counts": {
+    "cycles:u": 633477904,
+    "instructions:u": 1236127902
+   }
+  },
+  {
+   "function": "G4LineSection::G4LineSection",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "cycles:u": 618874731,
+    "instructions:u": 883328052
+   }
+  },
+  {
+   "function": "G4NucleiModel::passFermi",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 618250158,
+    "instructions:u": 1473851601
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4FullTruthParticleHandler::end",
+   "dso": "libDDG4Plugins.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "cycles:u": 610545936,
+    "instructions:u": 1450537585
+   }
+  },
+  {
+   "function": "operator new",
+   "dso": "libstdc++.so.6",
+   "category": "C++ runtime",
+   "counts": {
+    "cycles:u": 609517449,
+    "instructions:u": 980881857
+   }
+  },
+  {
+   "function": "G4SafetyCalculator::QuickLocateWithinVolume",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "instructions:u": 829474148,
+    "cycles:u": 603723512
+   }
+  },
+  {
+   "function": "G4Decay::GetMeanFreePath",
+   "dso": "libG4processes.so",
+   "category": "decay",
+   "counts": {
+    "instructions:u": 1076611260,
+    "cycles:u": 598375059
+   }
+  },
+  {
+   "function": "G4ChipsNeutronElasticXS::GetExchangeT",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 597793031,
+    "instructions:u": 639634695
+   }
+  },
+  {
+   "function": "G4MagErrorStepper::DistChord",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "cycles:u": 597253951,
+    "instructions:u": 926371665
+   }
+  },
+  {
+   "function": "G4Navigator::ResetHierarchyAndLocate",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "cycles:u": 596730576,
+    "instructions:u": 517075753
+   }
+  },
+  {
+   "function": "G4ChipsNeutronElasticXS::CalculateCrossSection",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 591399349,
+    "instructions:u": 1304063901
+   }
+  },
+  {
+   "function": "G4ChipsNeutronElasticXS::GetChipsCrossSection",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "instructions:u": 889317446,
+    "cycles:u": 590348601
+   }
+  },
+  {
+   "function": "G4NucleiModel::generateNucleonMomentum",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "instructions:u": 1136286037,
+    "cycles:u": 584418251
+   }
+  },
+  {
+   "function": "G4StackManager::SortOut",
+   "dso": "libG4event.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "cycles:u": 583766251,
+    "instructions:u": 441037944
+   }
+  },
+  {
+   "function": "dd4hep::detail::update_hash64",
+   "dso": "libDDCore.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "instructions:u": 1625523386,
+    "cycles:u": 583019816
+   }
+  },
+  {
+   "function": "G4StackManager::PushOneTrack",
+   "dso": "libG4event.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "cycles:u": 581637732,
+    "instructions:u": 457541458
+   }
+  },
+  {
+   "function": "G4LorentzConvertor::getKinEnergyInTheTRS",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "instructions:u": 1042476753,
+    "cycles:u": 575300395
+   }
+  },
+  {
+   "function": "[unknown]",
+   "dso": "[unknown]",
+   "category": "kernel and unresolved",
+   "counts": {
+    "cycles:u": 564072761,
+    "instructions:u": 548002858
+   }
+  },
+  {
+   "function": "dd4hep::ObjectExtensions::extension",
+   "dso": "libDDCore.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "cycles:u": 562662130,
+    "instructions:u": 838931812
+   }
+  },
+  {
+   "function": "G4NeutronInelasticXS::IsElementApplicable",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 561042898,
+    "instructions:u": 1025425372
+   }
+  },
+  {
+   "function": "__cxxabiv1::__vmi_class_type_info::__do_dyncast",
+   "dso": "libstdc++.so.6",
+   "category": "C++ runtime",
+   "counts": {
+    "instructions:u": 1237356903,
+    "cycles:u": 556586234
+   }
+  },
+  {
+   "function": "G4NucleiPropertiesTableAME12::GetAtomicMass",
+   "dso": "libG4particles.so",
+   "category": "particles and materials",
+   "counts": {
+    "instructions:u": 983996565,
+    "cycles:u": 555311411
+   }
+  },
+  {
+   "function": "aCountedObjectAllocator",
+   "dso": "libG4global.so",
+   "category": "other Geant4",
+   "counts": {
+    "cycles:u": 548891385,
+    "instructions:u": 1215878491
+   }
+  },
+  {
+   "function": "G4UPiNuclearCrossSection::Interpolate",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "instructions:u": 571465811,
+    "cycles:u": 548045401
+   }
+  },
+  {
+   "function": "G4UrbanMscModel::ComputeCrossSectionPerAtom",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "instructions:u": 379829987,
+    "cycles:u": 540645903
+   }
+  },
+  {
+   "function": "G4ParticleChangeForMSC::UpdateStepForAlongStep",
+   "dso": "libG4track.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "cycles:u": 539856816,
+    "instructions:u": 906658720
+   }
+  },
+  {
+   "function": "G4eeToTwoGammaModel::ComputeCrossSectionPerElectron",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "instructions:u": 595287885,
+    "cycles:u": 526479920
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4TrackingActionSequence::begin",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "instructions:u": 339622852,
+    "cycles:u": 520740071
+   }
+  },
+  {
+   "function": "G4HadronElasticProcess::PostStepDoIt",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 520509931,
+    "instructions:u": 1012101715
+   }
+  },
+  {
+   "function": "G4HadronicProcess::StartTracking",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "instructions:u": 749609734,
+    "cycles:u": 513996876
+   }
+  },
+  {
+   "function": "G4CascadeFinalStateAlgorithm::GenerateTwoBody",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "instructions:u": 1099730882,
+    "cycles:u": 513680816
+   }
+  },
+  {
+   "function": "G4IntegrationDriver<G4MagIntegratorStepper>::OnStartTracking",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "instructions:u": 663520181,
+    "cycles:u": 506956898
+   }
+  },
+  {
+   "function": "__cxxabiv1::__class_type_info::__do_dyncast",
+   "dso": "libstdc++.so.6",
+   "category": "C++ runtime",
+   "counts": {
+    "instructions:u": 917632591,
+    "cycles:u": 506820949
+   }
+  },
+  {
+   "function": "G4HadProjectile::InitialiseLocal",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "instructions:u": 948652024,
+    "cycles:u": 506068909
+   }
+  },
+  {
+   "function": "G4CollisionOutput::reset",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 499639614,
+    "instructions:u": 538943779
+   }
+  },
+  {
+   "function": "G4UrbanMscModel::StartTracking",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "instructions:u": 457254362,
+    "cycles:u": 499042718
+   }
+  },
+  {
+   "function": "G4EvaporationProbability::ComputeProbability",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 492957394,
+    "instructions:u": 909353014
+   }
+  },
+  {
+   "function": "G4NucleiProperties::GetNuclearMass",
+   "dso": "libG4particles.so",
+   "category": "particles and materials",
+   "counts": {
+    "instructions:u": 822770218,
+    "cycles:u": 492828955
+   }
+  },
+  {
+   "function": "G4CascadeRecoilMaker::collide",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 485886144,
+    "instructions:u": 1072840755
+   }
+  },
+  {
+   "function": "G4WentzelOKandVIxSection::ComputeMaxElectronScattering",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "cycles:u": 478980265,
+    "instructions:u": 809236308
+   }
+  },
+  {
+   "function": "G4VEmModel::CrossSectionPerVolume",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "cycles:u": 478564294,
+    "instructions:u": 681872911
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4TouchableHandler::placementPath",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "cycles:u": 478457511,
+    "instructions:u": 971292293
+   }
+  },
+  {
+   "function": "G4InuclElementaryParticle::makeDefinition",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "instructions:u": 1278230812,
+    "cycles:u": 478330158
+   }
+  },
+  {
+   "function": "G4CascadeChannelTables::instance",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "instructions:u": 638993356,
+    "cycles:u": 472583953
+   }
+  },
+  {
+   "function": "G4ParticleChangeForGamma::UpdateStepForPostStep",
+   "dso": "libG4track.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "cycles:u": 458870778,
+    "instructions:u": 731428758
+   }
+  },
+  {
+   "function": "G4CollisionOutput::addOutgoingParticles",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "instructions:u": 1050811094,
+    "cycles:u": 458609953
+   }
+  },
+  {
+   "function": "G4DynamicParticle::operator=",
+   "dso": "libG4particles.so",
+   "category": "particles and materials",
+   "counts": {
+    "cycles:u": 457911498,
+    "instructions:u": 692440673
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4UserLimits::Handler::value",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "instructions:u": 966107302,
+    "cycles:u": 451198659
+   }
+  },
+  {
+   "function": "std::_Rb_tree_decrement",
+   "dso": "libstdc++.so.6",
+   "category": "C++ runtime",
+   "counts": {
+    "instructions:u": 579880153,
+    "cycles:u": 451124513
+   }
+  },
+  {
+   "function": "G4Trd::DistanceToIn",
+   "dso": "libG4geometry.so",
+   "category": "solids",
+   "counts": {
+    "cycles:u": 450213736,
+    "instructions:u": 478545073
+   }
+  },
+  {
+   "function": "G4NucleiModel::inverseMeanFreePath",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 448570228,
+    "instructions:u": 504708903
+   }
+  },
+  {
+   "function": "G4RayleighAngularGenerator::SampleDirection",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "cycles:u": 445310650,
+    "instructions:u": 1046450819
+   }
+  },
+  {
+   "function": "G4Track::G4Track",
+   "dso": "libG4track.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "cycles:u": 444941394,
+    "instructions:u": 580786705
+   }
+  },
+  {
+   "function": "G4FieldManagerStore::GetInstance",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "cycles:u": 444631605,
+    "instructions:u": 234653144
+   }
+  },
+  {
+   "function": "G4PropagatorInField::RefreshIntersectionLocator",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "instructions:u": 646639029,
+    "cycles:u": 443436129
+   }
+  },
+  {
+   "function": "G4ElectroNuclearCrossSection::GetElementCrossSection",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "cycles:u": 437071198,
+    "instructions:u": 491855167
+   }
+  },
+  {
+   "function": "pow",
+   "dso": "libm.so.6",
+   "category": "libm",
+   "counts": {
+    "cycles:u": 431237926,
+    "instructions:u": 723772958
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4SensDetActionSequence::collection",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "cycles:u": 430296494,
+    "instructions:u": 859174890
+   }
+  },
+  {
+   "function": "G4VEmProcess::ComputeIntegralLambda",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "instructions:u": 667839015,
+    "cycles:u": 430061835
+   }
+  },
+  {
+   "function": "G4ionEffectiveCharge::EffectiveCharge",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "cycles:u": 424439056,
+    "instructions:u": 267285460
+   }
+  },
+  {
+   "function": "dd4hep::DDSegmentation::BitFieldCoder::index",
+   "dso": "libDDCore.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "cycles:u": 423913511,
+    "instructions:u": 941870241
+   }
+  },
+  {
+   "function": "G4VEmProcess::StartTracking",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "cycles:u": 423218249,
+    "instructions:u": 678163531
+   }
+  },
+  {
+   "function": "G4SeltzerBergerModel::SampleSecondaries",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "instructions:u": 869025398,
+    "cycles:u": 422426922
+   }
+  },
+  {
+   "function": "G4VProcess::SubtractNumberOfInteractionLengthLeft",
+   "dso": "libG4processes.so",
+   "category": "process management",
+   "counts": {
+    "cycles:u": 408970710,
+    "instructions:u": 586171232
+   }
+  },
+  {
+   "function": "G4DynamicParticle::~G4DynamicParticle",
+   "dso": "libG4particles.so",
+   "category": "particles and materials",
+   "counts": {
+    "instructions:u": 800139301,
+    "cycles:u": 402992437
+   }
+  },
+  {
+   "function": "G4Navigator::GetGlobalExitNormal",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "cycles:u": 402764583,
+    "instructions:u": 615216638
+   }
+  },
+  {
+   "function": "field_utils::relativeError2",
+   "dso": "libG4geometry.so",
+   "category": "other Geant4",
+   "counts": {
+    "instructions:u": 812496181,
+    "cycles:u": 396652726
+   }
+  },
+  {
+   "function": "G4GEMProbability::I3",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "instructions:u": 677100389,
+    "cycles:u": 395585924
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4UserTrackingAction::PreUserTrackingAction",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "cycles:u": 394991003,
+    "instructions:u": 170489405
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4UserParticleHandler::step",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "cycles:u": 389585615,
+    "instructions:u": 515873799
+   }
+  }
+ ]
+}

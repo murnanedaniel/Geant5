@@ -34,6 +34,7 @@ stack/run_in_image.sh python3 -m pip install --target $G5_PYDEPS -r stack/requir
 | | Single particles | `BENCH single-particle --result r.json` | CPU per event and per GeV, cost map per point |
 | | Geometry only | `BENCH geantino --result r.json` | steps and time per geantino, neutral and charged |
 | | Are fixed seeds reproducible | `BENCH reproducibility --input GOLDEN --result r.json --events 16 --threads 8` | three bit comparisons |
+| | Call tree, step phases by particle and subdetector, hardware counters, allocations | `bench/jobs/telemetry_job.sh` (three nodes), then `bench/telemetry/assemble.py` | `telemetry.json` (schema `geant5-telemetry/1`), see [telemetry](telemetry.md) |
 | | Event generation | `bench/generation/gen_ttbar_release1.sh <process tarball> <work dir> r.json` (on the host) | node-ms and CPU seconds per generated event |
 
 The baseline job, `bench/jobs/baseline_job.sh`, runs the `bench.py` measurements on four nodes in about an hour.
@@ -111,8 +112,8 @@ the script copies the shared objects the process had mapped to a directory and r
 `bench/perf_classify.py` then files every symbol under navigation, solids, field propagation, transportation, EM
 physics, hadronic physics, the stepping kernel, hits, output and so on. A Geant4 class is placed by the directory of
 its header in the Geant4 source tree, so there is no hand-written class list. The profile is self time. The image
-is built without frame pointers, so call graphs are not available without unwinding through debug information; we
-have not attempted that.
+is built without frame pointers, so this profile has no call graph. The call graph comes from Geant4 and DD4hep
+rebuilt with frame pointers ([telemetry](telemetry.md)).
 
 ## The physics gate
 
@@ -137,5 +138,4 @@ objects, jets), which need the reconstruction chain. That part of the gate is no
 ## What is not covered
 
 - Pileup 200. The suite takes any HepMC3 input, but no pileup run is part of the baseline.
-- Hardware counters (cache misses, branch misses) and call graphs.
 - Reconstruction-level gate quantities.

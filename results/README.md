@@ -33,3 +33,18 @@ time-stamp fields for `perf` were added to its source; nothing else differs. The
 job started after `bench/bench.py` gained the `long_run` fields, while the job recorded its starting commit.
 
 Units: result fields named `..._mb` and `..._gb` hold MiB and GiB.
+
+## telemetry-2026-12-08
+
+Call tree, step phases, hardware counters, scaling and allocations of the golden unit, discussed in
+`docs/benchmarks/telemetry.md`. `telemetry.json` (schema `geant5-telemetry/1`, `bench/telemetry/schema.json`) is
+assembled from the job directories with `bench/telemetry/assemble.py`.
+
+| Job | QOS, nodes | Content |
+|---|---|---|
+| 62882401 | interactive, 3 | frame-pointer builds and their bit-identity checks, call graphs with and without the step context, `perf stat` and sampled counters, allocation counts, full-node counters |
+| 62882069 | interactive, 2 | single particles without and with the step profiler (its golden-unit runs failed: input directory not mounted) |
+
+`perf.data`, the symbol trees, the step context logs and the allocation dumps are not kept here (about 2 GB); they
+are on the scratch file system of the job. The call trees were recomputed from them after the phase and component
+rules were refined (twice, the second time after review of PR 24). `stacks.folded.gz` are folded stacks for any flame graph tool.

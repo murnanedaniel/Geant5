@@ -45,6 +45,7 @@
 #include <G4TouchableHistory.hh>
 
 #include <chrono>
+#include <dlfcn.h>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -70,6 +71,15 @@ namespace {
     struct timespec ts {};
     clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &ts);
     return double(ts.tv_sec) + 1e-9 * double(ts.tv_nsec);
+  }
+
+  // The allocation counter of bench/telemetry, when it is preloaded, samples call stacks
+  // only from the start of the event loop on. This tells it where the loop starts; the
+  // analysis cuts the samples to the loop with the time stamps written here.
+  void markEventLoop(int on) {
+    using Fn = void (*)(int);
+    static Fn fn = reinterpret_cast<Fn>(dlsym(RTLD_DEFAULT, "g5malloc_event_loop"));
+    if (fn) fn(on);
   }
 
   void readRssKb(long& rss, long& hwm) {
@@ -361,6 +371,7 @@ namespace dd4hep {
             g.started = true;
             g.firstBegin = ts.evBegin;
             g.cpuFirstBegin = processCpuSeconds();
+            markEventLoop(1);
           }
         }
         ts.evTscBegin = __rdtsc();

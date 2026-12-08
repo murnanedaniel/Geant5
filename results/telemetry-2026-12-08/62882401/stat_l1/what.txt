@@ -1,0 +1,2 @@
+stat_l1 cpus=56 build=stock threads=1 wrap=stat:L1-dcache-loads:u,L1-dcache-load-misses:u,ls_dmnd_fills_from_sys.lcl_l2:u,ls_dmnd_fills_from_sys.int_cache:u,ls_dmnd_fills_from_sys.mem_io_local:u args=
+rc=0
