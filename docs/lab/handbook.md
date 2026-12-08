@@ -60,3 +60,10 @@ when it is not obvious, for example whether input staging is inside.
 Every reference and every quoted number that a group member writes from memory is checked against the source before
 it enters `docs/`. The check records the link and the workload and hardware behind each figure. Observed on
 2026-12-08: a literature draft had 5 citations that did not exist as cited and 6 figures that appeared in no source.
+
+## Ledger rules (set while reviewing pull request 30)
+
+1. A ledger row needs a verified identity check against its reference. Unverified layouts stay in the benchmark page,
+   labelled unverified, until the check is done.
+2. Runs with fewer than 1,024 events per worker get no headline figure; only the in-loop column is filled.
+3. Every row of one study uses one timing convention, the one its report script computes, and the page says which.
