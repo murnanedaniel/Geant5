@@ -1,0 +1,108 @@
+# Exact speedup: hadronic cross sections recomputed at every boundary
+
+WP2, candidate 3. Measured on 2026-12-08 in the pinned image on Perlmutter CPU nodes. The patch is
+[`stack/patches/geant4/hadronic-xs-material-cache.patch`](https://github.com/murnanedaniel/Geant5/blob/main/stack/patches/geant4/hadronic-xs-material-cache.patch),
+applied to Geant4 11.3.2 by `stack/patch_source.sh`. Result files are in `results/exact-2026-12-08/`.
+
+## The numbers
+
+| Quantity | Value | Where from |
+|---|---|---|
+| Bit identity against the image build, 256 golden events, one thread, all 37 collections | identical, 0 of 256 events differ | jobs 62884802 and 62885738 |
+| CPU time of the event loop, patched over unpatched Geant4 (both from source), paired by worker | 0.983 (log ratio -0.017, standard error 0.0018) | job 62885738, 32 workers x 8 events |
+| The same, paired by event | 0.984 (log ratio -0.017, standard error 0.0008) | 224 events |
+| The same, patched over the image build | 0.987 | |
+| Long run, 16 x 8, 1,024 events per worker | LONGRUN_CANDIDATE | LONGRUN_JOB |
+| Stock long run in the same job | LONGRUN_STOCK | |
+
+## Why the same cross section was computed again
+
+The telemetry charged 6.2% of the event loop to `G4HadronicProcess::UpdateCrossSectionAndMFP` in the step-length
+phase, a fifth of the neutron time. In Geant4 11.3.2 (`source/processes/hadronic/management/src/G4HadronicProcess.cc`)
+a neutral particle has the cross-section type `fHadNoIntegral`, so every call of
+`PostStepGetPhysicalInteractionLength` ends in `DefineXSandMFP()`, which asks the process's
+`G4CrossSectionDataStore` for the cross section in the current material:
+
+```cpp
+inline G4double G4CrossSectionDataStore::GetCrossSection(const G4DynamicParticle* dp, const G4Material* mat)
+{
+  if(dp->GetKineticEnergy() != matKinEnergy || mat != currentMaterial || dp->GetDefinition() != matParticle) {
+    ComputeCrossSection(dp, mat);
+  }
+  return matCrossSection;
+}
+```
+
+So Geant4 already has a cache, with one entry: the last particle, kinetic energy and material. A neutron loses no
+energy between interactions, so per step only the material can change. The baseline found that 3.5 of the 4.0
+million neutron steps per event end on a volume boundary, and in the ECal the layers are about a millimetre thick.
+A neutron at one energy therefore crosses the same few materials over and over, and each crossing replaces the one
+entry, so the next crossing computes again what was computed two steps earlier. `ComputeCrossSection` sums the
+element cross sections of the material, which for the neutron data sets means a lookup in a physics vector per
+element and per process (inelastic, elastic, capture). Each process has its own store.
+
+The answer to the question of the issue is: the same cross section is recomputed per step, for the same energy,
+whenever the material differs from the material of the previous step.
+
+## The change
+
+`G4CrossSectionDataStore` keeps, for the current particle and kinetic energy, the result of every material it has
+computed: the material cross section and the cumulative per-element sums `xsecelm`, indexed by the material index.
+A change of particle or energy invalidates all entries at once (a stamp counter). `GetCrossSection` first checks the
+existing one-entry cache, then this table, and only then computes. On a hit it restores the complete state that
+`ComputeCrossSection` would have left (`currentMaterial`, `matParticle`, `matKinEnergy`, `matCrossSection`, and
+`xsecelm`), because `SampleZandA` reads `matCrossSection` and `xsecelm` in the following `PostStepDoIt` to choose the
+target element. `ComputeCrossSection` always fills the table, so a direct call (the path of charged particles) keeps
+it consistent. `BuildPhysicsTable` and both `AddDataSet` methods invalidate it.
+
+The restored value is the double that `ComputeCrossSection` returned for the same particle, energy and material, so
+the result is the same as long as the cross section is a function of those three. That is the assumption the
+existing one-entry cache already makes. The data sets used by the neutron processes compute isotope choices afresh in
+`SelectIsotope` and keep no state between calls that the result depends on, as far as we read
+(`G4NeutronInelasticXS`, `G4NeutronElasticXS`, `G4NeutronCaptureXS`). The gate checks the outcome.
+
+The class layout of `G4CrossSectionDataStore` changes, so the whole of Geant4 is rebuilt. Neither DD4hep nor the
+detector plugin includes this header, so the image's DD4hep runs on the rebuilt Geant4 through the preload path of
+`stack/env.sh`.
+
+## Physics gate
+
+The gate and the timing are the ones of the truth-handler page ([exact_truth_handler.md](exact_truth_handler.md)):
+three pools side by side (image build, unpatched Geant4 from source, patched Geant4), each 32 one-thread processes x 8
+golden events, fingerprints of all collections compared event by event.
+
+| Job | image vs candidate | image vs control | control vs candidate |
+|---|---|---|---|
+| 62884802 | identical (256 events, 37 collections) | identical | identical |
+| 62885738 | identical (256 events, 37 collections) | identical | identical |
+
+## Paired timing
+
+| Pair (job 62885738) | Loop CPU ratio | Log ratio by worker (s.e.) | Log ratio by event (s.e.) |
+|---|---|---|---|
+| control over image | 1.004 | 0.0043 (0.0013) | 0.0039 (0.0005) |
+| candidate over control | 0.983 | -0.0169 (0.0018) | -0.0174 (0.0008) |
+| candidate over image | 0.987 | -0.0126 (0.0018) | -0.0135 (0.0008) |
+
+The saving is 1.7% of the loop against the control, above the pool-to-pool differences of up to about 1% that the
+truth-handler page lists, but not by a wide margin. It is a quarter of the 6.2% that `UpdateCrossSectionAndMFP` had.
+Two reasons we can name without having measured them: every interaction changes the energy and empties the table,
+so the first visit of each material after an interaction still computes; and charged hadrons do not use this path.
+The hit rate of the table was not measured.
+
+## Long run (ledger convention)
+
+LONGRUN_SECTION
+
+## Upstream
+
+Geant4 (hadronic cross sections, `G4CrossSectionDataStore`). Nothing has been sent.
+
+## What was not checked
+
+- The hit rate of the table, and how the remaining time of `UpdateCrossSectionAndMFP` splits between first visits
+  and other particles: no profile of the patched build was taken.
+- Physics lists other than `FTFP_BERT`, and data sets whose cross section could depend on more than particle,
+  kinetic energy and material.
+- Bit identity with threads (issue 10) and beyond the first 256 golden events.
+- Memory: one entry per material and process per thread; not measured.
