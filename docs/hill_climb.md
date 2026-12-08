@@ -37,6 +37,8 @@ Decided by the lab lead on 2026-12-08, after the review of the first measured ro
 - Short-run figures do not go in the headline column. A short run can have a row with the in-loop column only.
 - `node_ms_per_event` is 3,600,000 divided by the headline.
 - `peak_rss_gib_per_node` is the largest sum of resident memory over the workers of a node, in GiB (2^30 bytes).
+  It is filled for measured rows only. Imported memory figures stay in `peak_rss_per_node_as_imported`, as the
+  source study wrote them ("GB", without a statement whether binary or decimal). No conversion is applied.
 - Rows imported from earlier studies keep their original figures and conventions and say `imported`.
 
 ## How a number gets into the ledger
