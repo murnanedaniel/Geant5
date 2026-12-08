@@ -35,7 +35,7 @@ inline G4double G4CrossSectionDataStore::GetCrossSection(const G4DynamicParticle
 
 So Geant4 already has a cache, with one entry: the last particle, kinetic energy and material. A neutron loses no
 energy between interactions, so per step only the material can change. The baseline found that 3.5 of the 4.0
-million neutron steps per event end on a volume boundary, and in the ECal the layers are about a millimetre thick.
+million neutron steps per event end on a volume boundary, and in the ECal a neutron moves about 1 mm per step.
 A neutron at one energy therefore crosses the same few materials over and over, and each crossing replaces the one
 entry, so the next crossing computes again what was computed two steps earlier. `ComputeCrossSection` sums the
 element cross sections of the material, which for the neutron data sets means a lookup in a physics vector per
