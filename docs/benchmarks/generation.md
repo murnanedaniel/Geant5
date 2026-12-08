@@ -107,6 +107,10 @@ will not be perfect.
 ## What was not checked
 
 - One measured run. The archive gives the run-to-run spread of the wall time only.
+- No peak memory of the node was recorded. The result has the largest single process (0.47 GiB) and nothing on
+  the sum over the 256 processes that run at the start.
+- The result file records the exact commit of the suite (`git_commit`, 4c94b35). That commit is on `main` and is
+  not tagged.
 - The run uses the Release 1 environment (MadGraph 3.5.8 on the shared file system, an LCG 107 view), not the
   pinned image. The image ships MadGraph 3.5.9, but the process tarball compiled outside it does not run inside
   it, and compiling this process in the image takes hours. Not attempted.
