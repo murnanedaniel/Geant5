@@ -211,7 +211,6 @@ def main():
                 r["bytes_per_event_estimate"] = round(extra[(nm, dso)] * period / max(1, n_events))
             out.append(r)
         return out
-    steps = None
     res = {
         "schema": "geant5-alloc/1",
         "dump": path,
@@ -237,7 +236,6 @@ def main():
         "by_phase": [{"phase": k, "share_of_calls": round(v / tot_s, 5)} for k, v in phase.most_common()],
         "by_site_category": [{"category": k, "share_of_calls": round(v / tot_s, 5)} for k, v in cat.most_common()],
     }
-    res["steps_per_event_note"] = steps
     with open(a.out, "w") as f:
         json.dump(res, f, indent=1)
     el = res["event_loop"]

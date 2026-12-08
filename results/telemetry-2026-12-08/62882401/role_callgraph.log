@@ -1,0 +1,14 @@
+[16:17:06 nid200113] role callgraph, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp1/runs/telemetry/62882401, commit 68d600dd450c2a4fac1d08f14d7e5225b36edcfb
+[16:17:16 nid200113] Geant4 with frame pointers (open files limit 600000)
+build_geant4_fp rc=0 wall_s=115
+[16:19:11 nid200113] DD4hep with frame pointers, against it
+build_dd4hep_fp rc=0 wall_s=79
+[16:20:30 nid200113] builds and call graphs: 7 runs at once
+[16:26:58 nid200113] runs done
+fpstock: BIT-IDENTICAL
+fpstock_rep: BIT-IDENTICAL
+g4fp: BIT-IDENTICAL
+fullfp: BIT-IDENTICAL
+fullfp_cg_tag: BIT-IDENTICAL
+[16:28:01 nid200113] call trees
+[16:29:29 nid200113] role callgraph done

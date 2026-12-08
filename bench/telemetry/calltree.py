@@ -66,6 +66,12 @@ PHASES = [
 # Level 2: the component inside the phase. The deepest match decides, except that inside
 # field propagation the navigator calls count as part of the field propagation.
 FIELD_RX = re.compile(r"^G4PropagatorInField::")
+# Inside a hadronic process: cross sections or final-state models.
+HAD_RX = re.compile(r"^G4Hadron[A-Za-z]*Process::|^G4HadronicProcess::")
+HAD_XS_RX = re.compile(r"CrossSection|XS::|^G4ComponentGG|^G4BGG|^G4ChipsKaon|^G4Chips")
+HAD_MODEL_RX = re.compile(r"ApplyYourself|Cascade|Collider|Nuclei|^G4FTF|^G4Precompound|^G4Evaporation|^G4Fermi|"
+                          r"^G4Excitation|^G4TheoFS|^G4Lund|^G4Quasi|^G4Nucleon|^G4Bertini|^G4Inucl|^G4ParticleHP|"
+                          r"^G4NeutronRadCapture|^G4HadronElastic|^G4ChipsElastic|^G4DiffuseElastic|Model::")
 FIELD_EVAL_RX = re.compile(r"GetFieldValue$|^dd4hep::sim::Geant4Field::|OverlayedField|^dd4hep::.*[Ff]ield.*::")
 COMPONENTS = [
     (re.compile(r"^G4(Coupled)?Transportation::"), "transportation"),
@@ -78,8 +84,7 @@ COMPONENTS = [
      "EM: multiple scattering"),
     (re.compile(r"^G4VEnergyLossProcess::"), "EM: energy loss (ionisation, bremsstrahlung)"),
     (re.compile(r"^G4VEmProcess::|^G4GammaGeneralProcess::"), "EM: discrete processes"),
-    (re.compile(r"^G4CrossSectionDataStore::|CrossSection"), "hadronic: cross sections"),
-    (re.compile(r"^G4HadronicProcess::"), "hadronic: process and final state"),
+    (re.compile(r"^G4Hadron[A-Za-z]*Process::|^G4HadronicProcess::"), "hadronic: process"),
     (re.compile(r"^G4Decay::|^G4RadioactiveDecay"), "decay"),
     (re.compile(r"^G4Track::|^G4DynamicParticle::|^G4Step::|^G4StepPoint::|^G4ParticleChange"), "track and step bookkeeping"),
     (re.compile(r"^G4ProcessManager::"), "process management"),
@@ -172,7 +177,7 @@ def load_tags(tag_dir):
         if sys.byteorder != "little":
             words.byteswap()
         ts = words[0::2]
-        keys = [w & 0xffffffff for w in words[1::2]]
+        keys = words[1::2]  # low 32 bits are the key; masked at lookup
         logs[tid] = (pid, ts, keys)
     return logs, particles, volumes
 
@@ -217,7 +222,7 @@ def main():
         i = bisect.bisect_right(ts, t) - 1
         if i < 0:
             return ("no track", "no track")
-        k = keys[i]
+        k = keys[i] & 0xffffffff
         ck = (pid, k)
         c = key_cache.get(ck)
         if c is None:
@@ -239,6 +244,7 @@ def main():
     phase = collections.Counter()
     phase_comp = collections.Counter()
     by_ctx = collections.Counter()          # (particle, subdetector, phase)
+    by_ctx_comp = collections.Counter()     # (particle, subdetector, "phase | component")
     leaf_cat_by_phase = collections.Counter()
     folded = collections.Counter()
     n_all = n_win = n_anch = n_tagged = 0
@@ -316,8 +322,18 @@ def main():
                 ph, pi = hit, i
                 break
         comp = None
-        in_field = False
+        in_field = in_had = False
         for nm, _d in stack[pi + 1:]:
+            if in_had:
+                if HAD_XS_RX.search(nm):
+                    comp = "hadronic: cross sections"
+                elif HAD_MODEL_RX.search(nm) and comp != "hadronic: cross sections":
+                    comp = "hadronic: final-state models"
+                continue
+            if HAD_RX.match(nm):
+                in_had = True
+                comp = "hadronic: process"
+                continue
             if FIELD_RX.match(nm):
                 in_field = True
                 comp = "field propagation: integration"
@@ -341,6 +357,7 @@ def main():
         if ctx is not None:
             n_tagged += 1
             by_ctx[(ctx[0], ctx[1], ph)] += 1
+            by_ctx_comp[(ctx[0], ctx[1], ph + " | " + comp)] += 1
 
     def prune(node, total, depth=0):
         out = {"name": node.name, "dso": node.dso, "value": node.total, "self": node.self_,
@@ -360,15 +377,19 @@ def main():
     def share(c, d):
         return round(c / d, 6)
 
-    def agg(keyf):
+    def agg(keyf, ncomp=12):
         acc = collections.defaultdict(collections.Counter)
+        accc = collections.defaultdict(collections.Counter)
         for (p, s, ph), c in by_ctx.items():
             acc[keyf(p, s)][ph] += c
+        for (p, s, pc), c in by_ctx_comp.items():
+            accc[keyf(p, s)][pc] += c
         rows = []
         for k, phs in acc.items():
             n = sum(phs.values())
             rows.append({"key": k, "samples": n, "share": share(n, max(1, n_tagged)),
-                         "phases": {ph: share(c, n) for ph, c in phs.most_common()}})
+                         "phases": {ph: share(c, n) for ph, c in phs.most_common()},
+                         "components": {pc: share(c, n) for pc, c in accc[k].most_common(ncomp)}})
         return sorted(rows, key=lambda r: -r["samples"])
 
     res = {

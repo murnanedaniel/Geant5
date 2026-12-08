@@ -47,7 +47,10 @@ def window(plugin_json, many=False):
 def parse_stat(path):
     """{event: [(t_end_s, count), ...]} from perf stat -x , -I output."""
     out = collections.defaultdict(list)
-    with open(path) as f:
+    if not os.path.exists(path) and os.path.exists(path + ".gz"):
+        path += ".gz"
+    import gzip
+    with (gzip.open(path, "rt") if path.endswith(".gz") else open(path)) as f:
         for line in f:
             if not line.strip() or line.startswith("#"):
                 continue

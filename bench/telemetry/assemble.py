@@ -209,7 +209,7 @@ def counters_section(job):
     raw = {}
     for name in ["stat_core", "stat_l1", "stat_l2", "stat_tlb", "stat_stall"]:
         d = os.path.join(job, name)
-        if not os.path.exists(os.path.join(d, "stat.csv")):
+        if not glob.glob(os.path.join(d, "stat.csv*")):
             continue
         lo, hi = counters.window(os.path.join(d, "bench.json"))
         with open(os.path.join(d, "start_monotonic.txt")) as f:
@@ -227,7 +227,7 @@ def counters_section(job):
     node = {}
     for p in ("a", "b"):
         d = os.path.join(job, "node_16x8_" + p)
-        if not os.path.exists(os.path.join(d, "stat.csv")):
+        if not glob.glob(os.path.join(d, "stat.csv*")):
             continue
         files = sorted(glob.glob(os.path.join(d, "plugin", "*.json")))
         lo, hi = counters.window(files, many=True)
@@ -556,6 +556,7 @@ def main():
     ap.add_argument("--baseline", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--img", required=True)
+    ap.add_argument("--single-dir", help="directory with single_particle_*.json (default: --job-dir)")
     ap.add_argument("--date", default="2026-12-08")
     a = ap.parse_args()
     job = a.job_dir
@@ -584,16 +585,18 @@ def main():
                                for k, v in tm.items()},
         },
         "overhead": {
-            "stock_repeat_over_stock": ratio(tm, "stock", "stock_rep"),
-            "geant4_frame_pointers_over_stock": ratio(tm, "stock", "g4fp"),
-            "geant4_and_dd4hep_frame_pointers_over_stock": ratio(tm, "stock", "fullfp"),
+            "stock_repeat_over_stock": ratio(tm, "fpstock", "fpstock_rep"),
+            "geant4_frame_pointers_over_stock": ratio(tm, "fpstock", "g4fp"),
+            "geant4_and_dd4hep_frame_pointers_over_stock": ratio(tm, "fpstock", "fullfp"),
+            "stock_repeat_over_stock_counter_node": ratio(tm, "stock", "stock_rep"),
             "perf_call_graph_sampling_over_fp_build": ratio(tm, "fullfp", "fullfp_cg"),
             "step_context_actions_over_call_graph_run": ratio(tm, "fullfp_cg", "fullfp_cg_tag"),
             "perf_stat_over_stock": ratio(tm, "stock", "stat_core"),
             "perf_record_counters_over_stock": ratio(tm, "stock", "rec_miss"),
             "allocation_counter_over_stock": ratio(tm, "stock", "malloc"),
-            "note": "ratios of event CPU time on the same 16 events with one thread, paired by event; every run "
-                    "ran at the same time as the others, one per CCX of one node",
+            "note": "ratios of event CPU time on the same 16 events with one thread, paired by event; the runs of "
+                    "one role ran at the same time, one per CCX of one node (callgraph role: fpstock, g4fp, fullfp, "
+                    "fullfp_cg, fullfp_cg_tag; counters role: stock, stat_*, rec_*, malloc)",
         },
         "call_tree": {
             "source": "fullfp_cg: perf record -e cycles:u --call-graph fp -F 1999, frame-pointer build, one thread",
@@ -608,7 +611,7 @@ def main():
         },
         "phases": phase_section(ct, ct_notag, ct_mt),
         "counters": counters_section(job),
-        "scaling": {"ttbar": ttbar_scaling(a.baseline), "single_particle": single_particle(job, a.baseline)},
+        "scaling": {"ttbar": ttbar_scaling(a.baseline), "single_particle": single_particle(a.single_dir or job, a.baseline)},
         "memory": {"allocation": {}, "rss_growth": rss_growth(a.baseline)},
     }
     for n, key in (("malloc", "single_thread"), ("malloc_mt4", "four_threads")):

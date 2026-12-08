@@ -1,0 +1,3524 @@
+{
+ "schema": "geant5-counters-sampled/1",
+ "samples": 532083,
+ "events": [
+  "L1-dcache-load-misses",
+  "branch-misses:u",
+  "l2_cache_req_stat.ic_dc_miss_in_l2:u",
+  "ls_dmnd_fills_from_sys.mem_io_local:u"
+ ],
+ "window_monotonic_s": [
+  1766628.387756,
+  1766961.786904
+ ],
+ "by_category": [
+  {
+   "category": "navigation",
+   "counts": {
+    "branch-misses:u": 489862294,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 2197486640,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 68944751,
+    "L1-dcache-load-misses": 10508056837
+   }
+  },
+  {
+   "category": "EM physics",
+   "counts": {
+    "L1-dcache-load-misses": 7497769160,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 2304963,
+    "branch-misses:u": 498632917,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 1909203929
+   }
+  },
+  {
+   "category": "hadronic physics",
+   "counts": {
+    "L1-dcache-load-misses": 5853974409,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 1982600259,
+    "branch-misses:u": 423028130,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 2603517
+   }
+  },
+  {
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "branch-misses:u": 317052678,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 1324924502,
+    "L1-dcache-load-misses": 6404691862,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 3838445
+   }
+  },
+  {
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "L1-dcache-load-misses": 3933823087,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 1527353072,
+    "branch-misses:u": 333473306,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 22869265
+   }
+  },
+  {
+   "category": "field propagation",
+   "counts": {
+    "L1-dcache-load-misses": 3691544329,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 583329421,
+    "branch-misses:u": 159113565,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 821490
+   }
+  },
+  {
+   "category": "field evaluation (DD4hep)",
+   "counts": {
+    "L1-dcache-load-misses": 2996143472,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 420487062,
+    "branch-misses:u": 132614111,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 789059
+   }
+  },
+  {
+   "category": "transportation process",
+   "counts": {
+    "L1-dcache-load-misses": 2029344646,
+    "branch-misses:u": 91577659,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 391200535,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 1227463
+   }
+  },
+  {
+   "category": "solids",
+   "counts": {
+    "L1-dcache-load-misses": 1693892771,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 426915189,
+    "branch-misses:u": 91053077,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 3750503
+   }
+  },
+  {
+   "category": "libc (malloc, memcpy)",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 474838231,
+    "branch-misses:u": 91889606,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 17067086,
+    "L1-dcache-load-misses": 626191552
+   }
+  },
+  {
+   "category": "particles and materials",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 388706757,
+    "branch-misses:u": 92279566,
+    "L1-dcache-load-misses": 631501727,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 911102
+   }
+  },
+  {
+   "category": "process management",
+   "counts": {
+    "L1-dcache-load-misses": 829244450,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 193356703,
+    "branch-misses:u": 33605634,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 162878
+   }
+  },
+  {
+   "category": "libm",
+   "counts": {
+    "L1-dcache-load-misses": 833881984,
+    "branch-misses:u": 41266443,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 177271953,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 183480
+   }
+  },
+  {
+   "category": "random numbers and CLHEP",
+   "counts": {
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 185914,
+    "branch-misses:u": 68190588,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 240290899,
+    "L1-dcache-load-misses": 738651291
+   }
+  },
+  {
+   "category": "thread-local storage access",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 146073594,
+    "L1-dcache-load-misses": 603786133,
+    "branch-misses:u": 31826611,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 605419
+   }
+  },
+  {
+   "category": "output and ROOT I/O",
+   "counts": {
+    "L1-dcache-load-misses": 373709554,
+    "branch-misses:u": 71757541,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 78940152,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 22427647
+   }
+  },
+  {
+   "category": "other Geant4",
+   "counts": {
+    "L1-dcache-load-misses": 329754810,
+    "branch-misses:u": 21435980,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 105171912,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 198168
+   }
+  },
+  {
+   "category": "math, tables and utilities",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 129874262,
+    "branch-misses:u": 35881399,
+    "L1-dcache-load-misses": 248125038,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 126416
+   }
+  },
+  {
+   "category": "C++ runtime",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 185995286,
+    "branch-misses:u": 39814316,
+    "L1-dcache-load-misses": 180232957,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 2021008
+   }
+  },
+  {
+   "category": "physics lists",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 33292081,
+    "branch-misses:u": 11045346,
+    "L1-dcache-load-misses": 175540644,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 135150
+   }
+  },
+  {
+   "category": "hits (Geant4 side)",
+   "counts": {
+    "branch-misses:u": 11543918,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 81453307,
+    "L1-dcache-load-misses": 81736287,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 91315
+   }
+  },
+  {
+   "category": "decay",
+   "counts": {
+    "L1-dcache-load-misses": 126941274,
+    "branch-misses:u": 4900742,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 29239962,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 153218
+   }
+  },
+  {
+   "category": "kernel and unresolved",
+   "counts": {
+    "branch-misses:u": 2015640,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 10034174,
+    "L1-dcache-load-misses": 20176639,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 123052
+   }
+  },
+  {
+   "category": "other",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 8195697,
+    "branch-misses:u": 1503205,
+    "L1-dcache-load-misses": 1899254,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 53704
+   }
+  },
+  {
+   "category": "ROOT geometry, cling, Python",
+   "counts": {
+    "branch-misses:u": 908697,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 3145608,
+    "L1-dcache-load-misses": 1207093
+   }
+  }
+ ],
+ "by_function": [
+  {
+   "function": "G4VoxelNavigation::LevelLocate",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 476765594,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 4794527,
+    "L1-dcache-load-misses": 2428917403,
+    "branch-misses:u": 101061369
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4ParticleHandler::end",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 751271365,
+    "L1-dcache-load-misses": 1837909119,
+    "branch-misses:u": 80238286,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 166279
+   }
+  },
+  {
+   "function": "G4ClassicalRK4::DumbStepper",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "L1-dcache-load-misses": 1608273378,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 211345082,
+    "branch-misses:u": 61020867,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 348204
+   }
+  },
+  {
+   "function": "G4SteppingManager::DefinePhysicalStepLength",
+   "dso": "libG4tracking.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "branch-misses:u": 99516235,
+    "L1-dcache-load-misses": 1603948690,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 343034462,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 1256642
+   }
+  },
+  {
+   "function": "G4UrbanMscModel::SampleCosineTheta",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "L1-dcache-load-misses": 1326562385,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 82503438,
+    "branch-misses:u": 27951127,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 34699
+   }
+  },
+  {
+   "function": "G4SteppingManager::Stepping",
+   "dso": "libG4tracking.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "L1-dcache-load-misses": 1320083968,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 234145353,
+    "branch-misses:u": 62540058,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 840341
+   }
+  },
+  {
+   "function": "dd4hep::SolenoidField::fieldComponents",
+   "dso": "libDDCore.so.1.32",
+   "category": "field evaluation (DD4hep)",
+   "counts": {
+    "L1-dcache-load-misses": 1238504039,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 170928312,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 361668,
+    "branch-misses:u": 55321023
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4Field::GetFieldValue",
+   "dso": "libDDG4.so.1.32",
+   "category": "field evaluation (DD4hep)",
+   "counts": {
+    "branch-misses:u": 51113487,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 170963817,
+    "L1-dcache-load-misses": 1212451309,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 274025
+   }
+  },
+  {
+   "function": "G4NeutronCaptureXS::ElementCrossSection",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 79685339,
+    "L1-dcache-load-misses": 1025142694,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 226329,
+    "branch-misses:u": 23133337
+   }
+  },
+  {
+   "function": "G4Navigator::ComputeStep",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 182960808,
+    "L1-dcache-load-misses": 996268508,
+    "branch-misses:u": 38429234,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 703835
+   }
+  },
+  {
+   "function": "G4NavigationLevel::operator=",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 768674,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 139549457,
+    "branch-misses:u": 30527967,
+    "L1-dcache-load-misses": 900091700
+   }
+  },
+  {
+   "function": "G4SteppingManager::InvokeAlongStepDoItProcs",
+   "dso": "libG4tracking.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "branch-misses:u": 36458918,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 155959400,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 487779,
+    "L1-dcache-load-misses": 860563456
+   }
+  },
+  {
+   "function": "G4NeutronInelasticXS::ElementCrossSection",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "branch-misses:u": 21534171,
+    "L1-dcache-load-misses": 840851294,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 89340351,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 265212
+   }
+  },
+  {
+   "function": "[unknown]",
+   "dso": "libm.so.6",
+   "category": "libm",
+   "counts": {
+    "L1-dcache-load-misses": 801750378,
+    "branch-misses:u": 39048673,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 163005790,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 156573
+   }
+  },
+  {
+   "function": "G4Transportation::AlongStepGetPhysicalInteractionLength",
+   "dso": "libG4processes.so",
+   "category": "transportation process",
+   "counts": {
+    "L1-dcache-load-misses": 761931774,
+    "branch-misses:u": 39391083,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 168014142,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 387618
+   }
+  },
+  {
+   "function": "G4SteppingManager::InvokePSDIP",
+   "dso": "libG4tracking.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "L1-dcache-load-misses": 752182166,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 157184824,
+    "branch-misses:u": 33730835,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 492535
+   }
+  },
+  {
+   "function": "G4NormalNavigation::ComputeStep",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "L1-dcache-load-misses": 712085269,
+    "branch-misses:u": 29727454,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 139250679,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 383083
+   }
+  },
+  {
+   "function": "G4Navigator::LocateGlobalPointAndSetup",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "L1-dcache-load-misses": 706048943,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 763665,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 135406752,
+    "branch-misses:u": 26214263
+   }
+  },
+  {
+   "function": "G4CrossSectionDataStore::ComputeCrossSection",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "L1-dcache-load-misses": 694678858,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 72877419,
+    "branch-misses:u": 24292932,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 207886
+   }
+  },
+  {
+   "function": "G4LogicalVolume::GetSolid",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "L1-dcache-load-misses": 639165522,
+    "branch-misses:u": 27881443,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 1313829,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 131122163
+   }
+  },
+  {
+   "function": "G4UrbanFluctuation::SampleGlandz",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "L1-dcache-load-misses": 587620268,
+    "branch-misses:u": 29718885,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 98531562,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 86966
+   }
+  },
+  {
+   "function": "G4PropagatorInField::ComputeStep",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "branch-misses:u": 30992810,
+    "L1-dcache-load-misses": 584538133,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 114211814,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 97098
+   }
+  },
+  {
+   "function": "G4NeutronElasticXS::ElementCrossSection",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 83996957,
+    "L1-dcache-load-misses": 541028097,
+    "branch-misses:u": 18265569,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 186128
+   }
+  },
+  {
+   "function": "__tls_get_addr",
+   "dso": "ld-linux-x86-64.so.2",
+   "category": "thread-local storage access",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 124943447,
+    "L1-dcache-load-misses": 524319994,
+    "branch-misses:u": 27876481,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 534049
+   }
+  },
+  {
+   "function": "G4CrossSectionDataStore::GetCrossSection",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 74361923,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 119910,
+    "L1-dcache-load-misses": 501666649,
+    "branch-misses:u": 19935354
+   }
+  },
+  {
+   "function": "G4Transportation::PostStepDoIt",
+   "dso": "libG4processes.so",
+   "category": "transportation process",
+   "counts": {
+    "L1-dcache-load-misses": 481493297,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 77969115,
+    "branch-misses:u": 17266757,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 374938
+   }
+  },
+  {
+   "function": "G4UrbanMscModel::ComputeTruePathLengthLimit",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "branch-misses:u": 39113272,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 130631924,
+    "L1-dcache-load-misses": 481298726,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 84894
+   }
+  },
+  {
+   "function": "G4GammaGeneralProcess::TotalCrossSectionPerVolume",
+   "dso": "libG4physicslists.so",
+   "category": "EM physics",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 129899276,
+    "branch-misses:u": 24616484,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 398430,
+    "L1-dcache-load-misses": 472855453
+   }
+  },
+  {
+   "function": "G4Mag_UsualEqRhs::EvaluateRhsGivenB",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "branch-misses:u": 19782486,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 66238868,
+    "L1-dcache-load-misses": 468766748,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 67385
+   }
+  },
+  {
+   "function": "[unknown]",
+   "dso": "libc.so.6",
+   "category": "libc (malloc, memcpy)",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 311611089,
+    "branch-misses:u": 63350124,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 12742542,
+    "L1-dcache-load-misses": 448336092
+   }
+  },
+  {
+   "function": "G4VEnergyLossProcess::ComputeLambdaForScaledEnergy",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "L1-dcache-load-misses": 424271816,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 146874903,
+    "branch-misses:u": 41726723,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 157026
+   }
+  },
+  {
+   "function": "G4VEnergyLossProcess::AlongStepGetPhysicalInteractionLength",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "branch-misses:u": 44931242,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 129482092,
+    "L1-dcache-load-misses": 373711294,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 137138
+   }
+  },
+  {
+   "function": "G4Trd::DistanceToOut",
+   "dso": "libG4geometry.so",
+   "category": "solids",
+   "counts": {
+    "L1-dcache-load-misses": 364742755,
+    "branch-misses:u": 17663010,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 74681981,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 159496
+   }
+  },
+  {
+   "function": "G4Transportation::SetTouchableInformation",
+   "dso": "libG4processes.so",
+   "category": "transportation process",
+   "counts": {
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 225664,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 58576364,
+    "L1-dcache-load-misses": 362962410,
+    "branch-misses:u": 13617428
+   }
+  },
+  {
+   "function": "G4UrbanMscModel::ComputeGeomPathLength",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "branch-misses:u": 32779487,
+    "L1-dcache-load-misses": 354959639,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 68043123,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 83689
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4ParticleHandler::rebaseSimulatedTracks",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "branch-misses:u": 131417421,
+    "L1-dcache-load-misses": 340754230,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 38809770,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 4676570
+   }
+  },
+  {
+   "function": "G4VEnergyLossProcess::PostStepGetPhysicalInteractionLength",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "branch-misses:u": 42169582,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 131571385,
+    "L1-dcache-load-misses": 340016395,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 166556
+   }
+  },
+  {
+   "function": "G4HadronicProcess::UpdateCrossSectionAndMFP",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "L1-dcache-load-misses": 334540584,
+    "branch-misses:u": 13708881,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 182023,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 55504704
+   }
+  },
+  {
+   "function": "G4Transportation::AlongStepDoIt",
+   "dso": "libG4processes.so",
+   "category": "transportation process",
+   "counts": {
+    "L1-dcache-load-misses": 334127802,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 59634543,
+    "branch-misses:u": 15213851,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 210688
+   }
+  },
+  {
+   "function": "G4NavigationLevel::G4NavigationLevel",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "branch-misses:u": 12741466,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 533443,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 64251022,
+    "L1-dcache-load-misses": 317373382
+   }
+  },
+  {
+   "function": "G4Trd::Inside",
+   "dso": "libG4geometry.so",
+   "category": "solids",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 57544125,
+    "L1-dcache-load-misses": 303249915,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 132332,
+    "branch-misses:u": 10408187
+   }
+  },
+  {
+   "function": "G4HadronicProcess::PostStepGetPhysicalInteractionLength",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "L1-dcache-load-misses": 302198488,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 63613513,
+    "branch-misses:u": 13014169,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 188489
+   }
+  },
+  {
+   "function": "G4Box::DistanceToOut",
+   "dso": "libG4geometry.so",
+   "category": "solids",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 51334202,
+    "L1-dcache-load-misses": 287395974,
+    "branch-misses:u": 12554965,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 111595
+   }
+  },
+  {
+   "function": "G4NavigationHistory::G4NavigationHistory",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 208240,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 40134251,
+    "branch-misses:u": 10169088,
+    "L1-dcache-load-misses": 280709338
+   }
+  },
+  {
+   "function": "G4VoxelNavigation::LocateNextVoxel",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 31340565,
+    "branch-misses:u": 34798843,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 151843986,
+    "L1-dcache-load-misses": 276036162
+   }
+  },
+  {
+   "function": "G4SteppingManager::InvokePostStepDoItProcs",
+   "dso": "libG4tracking.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 62251468,
+    "L1-dcache-load-misses": 274960522,
+    "branch-misses:u": 14668211,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 209077
+   }
+  },
+  {
+   "function": "G4VMscModel::GetEnergy",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "L1-dcache-load-misses": 274016593,
+    "branch-misses:u": 19620948,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 49546059,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 42850
+   }
+  },
+  {
+   "function": "dd4hep::Callback::make<dd4hep::sim::Geant4ParticleHandler, G4Step const*, G4SteppingManager*>",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "L1-dcache-load-misses": 270706344,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 44990151,
+    "branch-misses:u": 12884436,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 139112
+   }
+  },
+  {
+   "function": "dd4hep::CartesianField::value",
+   "dso": "libDDCore.so.1.32",
+   "category": "field evaluation (DD4hep)",
+   "counts": {
+    "L1-dcache-load-misses": 267810703,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 38861093,
+    "branch-misses:u": 12808935,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 83530
+   }
+  },
+  {
+   "function": "G4LineSection::Dist",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "branch-misses:u": 9377460,
+    "L1-dcache-load-misses": 258673698,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 33650265,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 24140
+   }
+  },
+  {
+   "function": "G4SteppingManager::SetInitialStep",
+   "dso": "libG4tracking.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "L1-dcache-load-misses": 252871889,
+    "branch-misses:u": 7326127,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 44385241,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 29362
+   }
+  },
+  {
+   "function": "G4ProcessManager::GetAttribute",
+   "dso": "libG4processes.so",
+   "category": "process management",
+   "counts": {
+    "branch-misses:u": 11843463,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 68819787,
+    "L1-dcache-load-misses": 250350127,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 84224
+   }
+  },
+  {
+   "function": "CLHEP::MixMaxRng::flatArray",
+   "dso": "libCLHEP-2.4.7.2.so",
+   "category": "random numbers and CLHEP",
+   "counts": {
+    "L1-dcache-load-misses": 243469423,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 36969371,
+    "branch-misses:u": 11440042,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 25563
+   }
+  },
+  {
+   "function": "G4VProcess::EndTracking",
+   "dso": "libG4processes.so",
+   "category": "process management",
+   "counts": {
+    "L1-dcache-load-misses": 241435164,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 43025162,
+    "branch-misses:u": 3949603,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 14430
+   }
+  },
+  {
+   "function": "G4VoxelNavigation::ComputeStep",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 118685887,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 18557159,
+    "branch-misses:u": 26996553,
+    "L1-dcache-load-misses": 240398411
+   }
+  },
+  {
+   "function": "dd4hep::OverlayedField::magneticField",
+   "dso": "libDDCore.so.1.32",
+   "category": "field evaluation (DD4hep)",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 35062893,
+    "L1-dcache-load-misses": 238831199,
+    "branch-misses:u": 11609917,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 67515
+   }
+  },
+  {
+   "function": "G4ChordFinderDelegate<G4IntegrationDriver<G4MagIntegratorStepper> >::FindNextChord",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "branch-misses:u": 14017381,
+    "L1-dcache-load-misses": 217478231,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 49184089,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 93593
+   }
+  },
+  {
+   "function": "G4VPhysicalVolume::GetTranslation",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 3555433,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 53691945,
+    "L1-dcache-load-misses": 217327529,
+    "branch-misses:u": 12729620
+   }
+  },
+  {
+   "function": "G4Box::Inside",
+   "dso": "libG4geometry.so",
+   "category": "solids",
+   "counts": {
+    "branch-misses:u": 7291759,
+    "L1-dcache-load-misses": 211665642,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 33561565,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 90502
+   }
+  },
+  {
+   "function": "G4MagErrorStepper::Stepper",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "L1-dcache-load-misses": 204331389,
+    "branch-misses:u": 8472945,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 30203326,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 62626
+   }
+  },
+  {
+   "function": "G4VEnergyLossProcess::AlongStepDoIt",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "branch-misses:u": 8786267,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 47196,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 48562260,
+    "L1-dcache-load-misses": 192930727
+   }
+  },
+  {
+   "function": "G4TouchableHistory::G4TouchableHistory",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "L1-dcache-load-misses": 192436193,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 31146875,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 184917,
+    "branch-misses:u": 5986266
+   }
+  },
+  {
+   "function": "G4LogicalVolume::GetMaterial",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "L1-dcache-load-misses": 188462746,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 29042356,
+    "branch-misses:u": 6500692,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 150270
+   }
+  },
+  {
+   "function": "G4VPhysicalVolume::GetRotation",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 41227929,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 193674,
+    "L1-dcache-load-misses": 184948039,
+    "branch-misses:u": 8506182
+   }
+  },
+  {
+   "function": "G4IonTable::FindIon",
+   "dso": "libG4particles.so",
+   "category": "particles and materials",
+   "counts": {
+    "branch-misses:u": 9129660,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 63227534,
+    "L1-dcache-load-misses": 182786528,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 69950
+   }
+  },
+  {
+   "function": "G4UrbanMscModel::ComputeTheta0",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 11833373,
+    "branch-misses:u": 3557479,
+    "L1-dcache-load-misses": 179920002,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 2209
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4ParticleHandler::step",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "branch-misses:u": 8750416,
+    "L1-dcache-load-misses": 176688665,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 163099,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 39747696
+   }
+  },
+  {
+   "function": "G4UserSpecialCuts::PostStepGetPhysicalInteractionLength",
+   "dso": "libG4physicslists.so",
+   "category": "physics lists",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 33292081,
+    "branch-misses:u": 11045346,
+    "L1-dcache-load-misses": 175540644,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 135150
+   }
+  },
+  {
+   "function": "G4GammaGeneralProcess::PostStepDoIt",
+   "dso": "libG4physicslists.so",
+   "category": "EM physics",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 64423867,
+    "branch-misses:u": 9844429,
+    "L1-dcache-load-misses": 167535606,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 43876
+   }
+  },
+  {
+   "function": "G4GammaGeneralProcess::PostStepGetPhysicalInteractionLength",
+   "dso": "libG4physicslists.so",
+   "category": "EM physics",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 49777283,
+    "branch-misses:u": 11141676,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 108843,
+    "L1-dcache-load-misses": 164538894
+   }
+  },
+  {
+   "function": "G4ParticleChangeForTransport::UpdateStepForAlongStep",
+   "dso": "libG4track.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "branch-misses:u": 6470241,
+    "L1-dcache-load-misses": 163981012,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 29908100,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 86885
+   }
+  },
+  {
+   "function": "G4MultiLevelLocator::EstimateIntersectionPoint",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 27461094,
+    "L1-dcache-load-misses": 162262642,
+    "branch-misses:u": 6615508,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 60082
+   }
+  },
+  {
+   "function": "CLHEP::RandGaussQ::transformQuick",
+   "dso": "libCLHEP-2.4.7.2.so",
+   "category": "random numbers and CLHEP",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 37554532,
+    "branch-misses:u": 12951553,
+    "L1-dcache-load-misses": 159815950,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 23916
+   }
+  },
+  {
+   "function": "G4ParticleChangeForTransport::UpdateStepForPostStep",
+   "dso": "libG4track.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "branch-misses:u": 6675215,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 165168,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 26103926,
+    "L1-dcache-load-misses": 159436878
+   }
+  },
+  {
+   "function": "G4ProcessManager::EndTracking",
+   "dso": "libG4processes.so",
+   "category": "process management",
+   "counts": {
+    "L1-dcache-load-misses": 156826604,
+    "branch-misses:u": 3241715,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 29620254,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 491
+   }
+  },
+  {
+   "function": "G4NavigationHistory::~G4NavigationHistory",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 114032,
+    "branch-misses:u": 4944873,
+    "L1-dcache-load-misses": 154774612,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 22692531
+   }
+  },
+  {
+   "function": "G4LivermorePhotoElectricModel::ComputeCrossSectionPerAtom",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 55746375,
+    "branch-misses:u": 8321478,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 68332,
+    "L1-dcache-load-misses": 152229280
+   }
+  },
+  {
+   "function": "G4FieldTrack::LoadFromArray",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "L1-dcache-load-misses": 141422391,
+    "branch-misses:u": 5134348,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 25956218,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 18503
+   }
+  },
+  {
+   "function": "G4PolyhedraSide::Intersect",
+   "dso": "libG4geometry.so",
+   "category": "solids",
+   "counts": {
+    "L1-dcache-load-misses": 140962383,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 68622473,
+    "branch-misses:u": 11255181,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 5003
+   }
+  },
+  {
+   "function": "G4SteppingManager::ProcessSecondariesFromParticleChange",
+   "dso": "libG4tracking.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "L1-dcache-load-misses": 137069041,
+    "branch-misses:u": 6780220,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 36482881,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 47647
+   }
+  },
+  {
+   "function": "G4Navigator::LocateGlobalPointWithinVolume",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "branch-misses:u": 6728958,
+    "L1-dcache-load-misses": 134714296,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 24039655,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 40932
+   }
+  },
+  {
+   "function": "G4KleinNishinaCompton::SampleSecondaries",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 51170312,
+    "L1-dcache-load-misses": 133157804,
+    "branch-misses:u": 7426977,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 41065
+   }
+  },
+  {
+   "function": "G4Region::GetRegionalSteppingAction",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 84215,
+    "branch-misses:u": 5637040,
+    "L1-dcache-load-misses": 129295464,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 25534621
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4VolumeManager::volumeID",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 61617088,
+    "branch-misses:u": 7834536,
+    "L1-dcache-load-misses": 127140888,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 137616
+   }
+  },
+  {
+   "function": "G4PVPlacement::GetCopyNo",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "L1-dcache-load-misses": 121528653,
+    "branch-misses:u": 6390798,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 24878343,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 239652
+   }
+  },
+  {
+   "function": "G4TouchableHistory::~G4TouchableHistory",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 18482587,
+    "L1-dcache-load-misses": 120809383,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 94173,
+    "branch-misses:u": 3551221
+   }
+  },
+  {
+   "function": "G4EventManager::DoProcessing",
+   "dso": "libG4event.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "L1-dcache-load-misses": 115933326,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 16336903,
+    "branch-misses:u": 2351000,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 4351
+   }
+  },
+  {
+   "function": "G4ProcessManager::StartTracking",
+   "dso": "libG4processes.so",
+   "category": "process management",
+   "counts": {
+    "branch-misses:u": 9385919,
+    "L1-dcache-load-misses": 110665649,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 28605067,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 32568
+   }
+  },
+  {
+   "function": "G4HadronElastic::ApplyYourself",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 19577471,
+    "branch-misses:u": 3384100,
+    "L1-dcache-load-misses": 105996534,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 4757
+   }
+  },
+  {
+   "function": "G4WentzelOKandVIxSection::ComputeTransportCrossSectionPerAtom",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "branch-misses:u": 2426568,
+    "L1-dcache-load-misses": 105284795,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 11298964,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 46411
+   }
+  },
+  {
+   "function": "deflate_quick",
+   "dso": "libz.so.1.3.1.zlib-ng",
+   "category": "output and ROOT I/O",
+   "counts": {
+    "branch-misses:u": 35942184,
+    "L1-dcache-load-misses": 104834952,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 2549696
+   }
+  },
+  {
+   "function": "G4ParticleChangeForLoss::UpdateStepForAlongStep",
+   "dso": "libG4track.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "L1-dcache-load-misses": 103702106,
+    "branch-misses:u": 5395367,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 19367293,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 861
+   }
+  },
+  {
+   "function": "malloc",
+   "dso": "libc.so.6",
+   "category": "libc (malloc, memcpy)",
+   "counts": {
+    "L1-dcache-load-misses": 103084388,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 95011816,
+    "branch-misses:u": 16391676,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 1397172
+   }
+  },
+  {
+   "function": "CLHEP::MixMaxRng::iterate",
+   "dso": "libG4geometry.so",
+   "category": "other Geant4",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 26416211,
+    "L1-dcache-load-misses": 102775962,
+    "branch-misses:u": 7617940,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 19060
+   }
+  },
+  {
+   "function": "G4StepPoint::operator=",
+   "dso": "libG4track.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 15882149,
+    "L1-dcache-load-misses": 100471773,
+    "branch-misses:u": 4424090,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 96272
+   }
+  },
+  {
+   "function": "G4IntegrationDriver<G4MagIntegratorStepper>::AdvanceChordLimited",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "L1-dcache-load-misses": 96607203,
+    "branch-misses:u": 4118745,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 13894037,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 18959
+   }
+  },
+  {
+   "function": "G4SteppingManager::GetProcessNumber",
+   "dso": "libG4tracking.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 20016335,
+    "branch-misses:u": 4893544,
+    "L1-dcache-load-misses": 96206449,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 13608
+   }
+  },
+  {
+   "function": "G4FieldManager::ConfigureForTrack",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 20753382,
+    "L1-dcache-load-misses": 96158503,
+    "branch-misses:u": 5659146,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 16017
+   }
+  },
+  {
+   "function": "G4SauterGavrilaAngularDistribution::SampleDirection",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "branch-misses:u": 6092659,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 28074732,
+    "L1-dcache-load-misses": 92104781,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 6232
+   }
+  },
+  {
+   "function": "G4Decay::PostStepGetPhysicalInteractionLength",
+   "dso": "libG4processes.so",
+   "category": "decay",
+   "counts": {
+    "L1-dcache-load-misses": 90492767,
+    "branch-misses:u": 3030128,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 104366,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 14076489
+   }
+  },
+  {
+   "function": "G4PhysicsVector::Value",
+   "dso": "libG4processes.so",
+   "category": "math, tables and utilities",
+   "counts": {
+    "branch-misses:u": 5650248,
+    "L1-dcache-load-misses": 90051248,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 31735901,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 47313
+   }
+  },
+  {
+   "function": "G4UrbanMscModel::SampleScattering",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "L1-dcache-load-misses": 89517118,
+    "branch-misses:u": 2587328,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 9303568,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 505
+   }
+  },
+  {
+   "function": "G4VoxelSafety::SafetyForVoxelHeader",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 2857789,
+    "branch-misses:u": 6857969,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 20728223,
+    "L1-dcache-load-misses": 89342647
+   }
+  },
+  {
+   "function": "CLHEP::Hep3Vector::rotateUz",
+   "dso": "libCLHEP-2.4.7.2.so",
+   "category": "random numbers and CLHEP",
+   "counts": {
+    "branch-misses:u": 4227108,
+    "L1-dcache-load-misses": 88098654,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 27606099,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 6660
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4UserSteppingAction::UserSteppingAction",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 17041739,
+    "L1-dcache-load-misses": 87571221,
+    "branch-misses:u": 4309428,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 30793
+   }
+  },
+  {
+   "function": "CLHEP::HepRandom::getTheEngine",
+   "dso": "libCLHEP-2.4.7.2.so",
+   "category": "random numbers and CLHEP",
+   "counts": {
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 26879,
+    "L1-dcache-load-misses": 86949827,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 27822307,
+    "branch-misses:u": 6930283
+   }
+  },
+  {
+   "function": "G4FieldTrack::G4FieldTrack",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "branch-misses:u": 4163286,
+    "L1-dcache-load-misses": 86826221,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 12364058,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 21571
+   }
+  },
+  {
+   "function": "G4VMscModel::GetDEDX",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "L1-dcache-load-misses": 86711300,
+    "branch-misses:u": 3259633,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 10070521
+   }
+  },
+  {
+   "function": "G4RKIntegrationDriver<G4MagIntegratorStepper>::GetEquationOfMotion",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "branch-misses:u": 5335476,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 20512991,
+    "L1-dcache-load-misses": 84770877,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 33265
+   }
+  },
+  {
+   "function": "void dd4hep::sim::",
+   "dso": "libDDG4Plugins.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 114483835,
+    "branch-misses:u": 7872197,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 592516,
+    "L1-dcache-load-misses": 84190703
+   }
+  },
+  {
+   "function": "G4CrossSectionDataStore::SampleZandA",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "L1-dcache-load-misses": 80448506,
+    "branch-misses:u": 1798190,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 10144379,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 19018
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4SteppingActionSequence::operator",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "branch-misses:u": 4066029,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 15883847,
+    "L1-dcache-load-misses": 78981548,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 52990
+   }
+  },
+  {
+   "function": "G4VEnergyLossProcess::GetLambdaForScaledEnergy",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "branch-misses:u": 8707501,
+    "L1-dcache-load-misses": 77103329,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 21897504,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 57139
+   }
+  },
+  {
+   "function": "G4NeutronCaptureXS::IsElementApplicable",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "L1-dcache-load-misses": 76858012,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 7361447,
+    "branch-misses:u": 2663927,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 19281
+   }
+  },
+  {
+   "function": "G4VMultipleScattering::AlongStepDoIt",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "L1-dcache-load-misses": 76571793,
+    "branch-misses:u": 3268490,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 17757921,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 11028
+   }
+  },
+  {
+   "function": "G4NormalNavigation::ComputeSafety",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "branch-misses:u": 6185547,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 21549748,
+    "L1-dcache-load-misses": 76367847,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 11059
+   }
+  },
+  {
+   "function": "G4Mag_UsualEqRhs::SetChargeMomentumMass",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "branch-misses:u": 5267874,
+    "L1-dcache-load-misses": 75012741,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 16027514,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 24900
+   }
+  },
+  {
+   "function": "G4Tubs::DistanceToIn",
+   "dso": "libG4geometry.so",
+   "category": "solids",
+   "counts": {
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 1130608,
+    "L1-dcache-load-misses": 74904501,
+    "branch-misses:u": 6387586,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 23731156
+   }
+  },
+  {
+   "function": "G4VMultipleScattering::AlongStepGetPhysicalInteractionLength",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "branch-misses:u": 7451798,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 21115340,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 18767,
+    "L1-dcache-load-misses": 73896416
+   }
+  },
+  {
+   "function": "G4VEmProcess::PostStepGetPhysicalInteractionLength",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "L1-dcache-load-misses": 72099888,
+    "branch-misses:u": 10167254,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 34948872,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 40567
+   }
+  },
+  {
+   "function": "aNavigLevelRepAllocator",
+   "dso": "libG4geometry.so",
+   "category": "other Geant4",
+   "counts": {
+    "L1-dcache-load-misses": 71779683,
+    "branch-misses:u": 3449897,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 14865515,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 75275
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4ParticleHandler::begin",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "L1-dcache-load-misses": 71024319,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 13009541,
+    "branch-misses:u": 2721922,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 8787
+   }
+  },
+  {
+   "function": "G4UrbanMscModel::SampleDisplacement",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 6272139,
+    "branch-misses:u": 783481,
+    "L1-dcache-load-misses": 69044224,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 3471
+   }
+  },
+  {
+   "function": "G4UniversalFluctuation::SampleFluctuations",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "branch-misses:u": 4325904,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 20767061,
+    "L1-dcache-load-misses": 65958117,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 9429
+   }
+  },
+  {
+   "function": "cfree",
+   "dso": "libc.so.6",
+   "category": "libc (malloc, memcpy)",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 49382904,
+    "branch-misses:u": 9376125,
+    "L1-dcache-load-misses": 65686419,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 2786312
+   }
+  },
+  {
+   "function": "G4VEmProcess::PostStepDoIt",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 15915,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 25976048,
+    "L1-dcache-load-misses": 64685900,
+    "branch-misses:u": 3746657
+   }
+  },
+  {
+   "function": "G4HCtable::GetCollectionID",
+   "dso": "libG4digits_hits.so",
+   "category": "hits (Geant4 side)",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 63501579,
+    "branch-misses:u": 9111873,
+    "L1-dcache-load-misses": 64332953,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 63109
+   }
+  },
+  {
+   "function": "std::_Rb_tree_insert_and_rebalance",
+   "dso": "libstdc++.so.6",
+   "category": "C++ runtime",
+   "counts": {
+    "branch-misses:u": 10911362,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 43377547,
+    "L1-dcache-load-misses": 64107171,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 258116
+   }
+  },
+  {
+   "function": "G4PropagatorInField::ClearPropagatorState",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "branch-misses:u": 3012591,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 8469890,
+    "L1-dcache-load-misses": 62701698,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 15575
+   }
+  },
+  {
+   "function": "G4EventManager::StackTracks",
+   "dso": "libG4event.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "branch-misses:u": 3801361,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 25324755,
+    "L1-dcache-load-misses": 61816524,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 14648
+   }
+  },
+  {
+   "function": "G4NeutronElasticXS::IsElementApplicable",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "branch-misses:u": 2298182,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 8601167,
+    "L1-dcache-load-misses": 61353475,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 38000
+   }
+  },
+  {
+   "function": "CLHEP::HepLorentzVector::boost",
+   "dso": "libCLHEP-2.4.7.2.so",
+   "category": "random numbers and CLHEP",
+   "counts": {
+    "branch-misses:u": 12294951,
+    "L1-dcache-load-misses": 61327640,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 36632044,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 19316
+   }
+  },
+  {
+   "function": "G4ParticleDefinition::GetTrackingManager",
+   "dso": "libG4particles.so",
+   "category": "particles and materials",
+   "counts": {
+    "branch-misses:u": 1679039,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 10141640,
+    "L1-dcache-load-misses": 61147637,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 2982
+   }
+  },
+  {
+   "function": "G4Log",
+   "dso": "libG4physicslists.so",
+   "category": "math, tables and utilities",
+   "counts": {
+    "L1-dcache-load-misses": 60439165,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 19984369,
+    "branch-misses:u": 8317254,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 15780
+   }
+  },
+  {
+   "function": "G4PVPlacement::GetRegularStructureId",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 14872368,
+    "branch-misses:u": 2695884,
+    "L1-dcache-load-misses": 60331459,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 29772
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4UserTrackingAction::PostUserTrackingAction",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "L1-dcache-load-misses": 60291690,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 9787999,
+    "branch-misses:u": 1941631
+   }
+  },
+  {
+   "function": "G4HadronElasticProcess::PostStepDoIt",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 14123954,
+    "L1-dcache-load-misses": 59439944,
+    "branch-misses:u": 2013314,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 3212
+   }
+  },
+  {
+   "function": "dd4hep::Callback::make<dd4hep::sim::Geant4ParticleHandler, G4Track const*>",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "L1-dcache-load-misses": 58226148,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 7973094,
+    "branch-misses:u": 1488712,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 12140
+   }
+  },
+  {
+   "function": "__tls_get_addr@plt",
+   "dso": "libG4geometry.so",
+   "category": "thread-local storage access",
+   "counts": {
+    "branch-misses:u": 1935979,
+    "L1-dcache-load-misses": 57412766,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 10541328,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 60408
+   }
+  },
+  {
+   "function": "G4TrackingManager::ProcessOneTrack",
+   "dso": "libG4tracking.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "branch-misses:u": 2160714,
+    "L1-dcache-load-misses": 57281446,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 11660552,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 13917
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4SensDetActionSequence::accept",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "branch-misses:u": 4094289,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 12127707,
+    "L1-dcache-load-misses": 56918037,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 91898
+   }
+  },
+  {
+   "function": "G4PropagatorInField::FindAndSetFieldManager",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 12854702,
+    "L1-dcache-load-misses": 56755745,
+    "branch-misses:u": 3662889,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 68437
+   }
+  },
+  {
+   "function": "G4FieldManagerStore::ClearAllChordFindersState",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "L1-dcache-load-misses": 56533131,
+    "branch-misses:u": 3659482,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 20535485,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 10509
+   }
+  },
+  {
+   "function": "G4ParticleDefinition::GetProcessManager",
+   "dso": "libG4particles.so",
+   "category": "particles and materials",
+   "counts": {
+    "L1-dcache-load-misses": 55838952,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 11465817,
+    "branch-misses:u": 1625343,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 10302
+   }
+  },
+  {
+   "function": "G4ChordFinder::ApproxCurvePointV",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "L1-dcache-load-misses": 55541343,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 11073163,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 26160,
+    "branch-misses:u": 1266363
+   }
+  },
+  {
+   "function": "G4LivermorePhotoElectricModel::SampleSecondaries",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "L1-dcache-load-misses": 55073759,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 24549363,
+    "branch-misses:u": 3318829,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 16338
+   }
+  },
+  {
+   "function": "G4MagErrorStepper::DistChord",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "L1-dcache-load-misses": 54836352,
+    "branch-misses:u": 2260301,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 7863363,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 4427
+   }
+  },
+  {
+   "function": "G4Physics2DVector::Value",
+   "dso": "libG4global.so",
+   "category": "math, tables and utilities",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 29489753,
+    "branch-misses:u": 13318655,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 2809,
+    "L1-dcache-load-misses": 54499852
+   }
+  },
+  {
+   "function": "G4VMscModel::GetRange",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "L1-dcache-load-misses": 54441793,
+    "branch-misses:u": 3087377,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 13880242,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 6549
+   }
+  },
+  {
+   "function": "G4ChipsNeutronElasticXS::CalculateCrossSection",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "branch-misses:u": 1782664,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 11688229,
+    "L1-dcache-load-misses": 54092888
+   }
+  },
+  {
+   "function": "G4LineSection::G4LineSection",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 8386635,
+    "L1-dcache-load-misses": 53499626,
+    "branch-misses:u": 1736018,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 1368
+   }
+  },
+  {
+   "function": "G4VoxelNavigation::RelocateWithinVolume",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "branch-misses:u": 2898191,
+    "L1-dcache-load-misses": 52881785,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 75037,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 9418081
+   }
+  },
+  {
+   "function": "G4ChipsNeutronElasticXS::GetChipsCrossSection",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "branch-misses:u": 2413168,
+    "L1-dcache-load-misses": 52591789,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 11439310,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 3372
+   }
+  },
+  {
+   "function": "quick_insert_string",
+   "dso": "libz.so.1.3.1.zlib-ng",
+   "category": "output and ROOT I/O",
+   "counts": {
+    "branch-misses:u": 18594557,
+    "L1-dcache-load-misses": 52486519,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 1322434,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 6106
+   }
+  },
+  {
+   "function": "G4PolyhedraSide::Distance",
+   "dso": "libG4geometry.so",
+   "category": "solids",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 16116380,
+    "branch-misses:u": 2718614,
+    "L1-dcache-load-misses": 50949329,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 282
+   }
+  },
+  {
+   "function": "G4SafetyCalculator::SafetyInCurrentVolume",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "L1-dcache-load-misses": 50747666,
+    "branch-misses:u": 4342677,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 14622286,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 9860
+   }
+  },
+  {
+   "function": "G4UniversalFluctuation::SampleGauss",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "branch-misses:u": 3044772,
+    "L1-dcache-load-misses": 49464694,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 11377788,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 6294
+   }
+  },
+  {
+   "function": "G4Transportation::StartTracking",
+   "dso": "libG4processes.so",
+   "category": "transportation process",
+   "counts": {
+    "branch-misses:u": 2127976,
+    "L1-dcache-load-misses": 49316166,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 8177200,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 4820
+   }
+  },
+  {
+   "function": "G4NavigationHistoryPool::GetInstance",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "L1-dcache-load-misses": 49035112,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 8273647,
+    "branch-misses:u": 1654799,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 58439
+   }
+  },
+  {
+   "function": "G4VMultipleScattering::StartTracking",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "L1-dcache-load-misses": 48870809,
+    "branch-misses:u": 4145602,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 16794904,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 53734
+   }
+  },
+  {
+   "function": "G4NucleiPropertiesTableAME12::GetIndex",
+   "dso": "libG4particles.so",
+   "category": "particles and materials",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 38542788,
+    "branch-misses:u": 6302739,
+    "L1-dcache-load-misses": 48761234,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 12023
+   }
+  },
+  {
+   "function": "G4WentzelVIModel::ComputeTransportXSectionPerVolume",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 13160387,
+    "branch-misses:u": 3652469,
+    "L1-dcache-load-misses": 46613643,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 38030
+   }
+  },
+  {
+   "function": "G4WentzelVIModel::SampleScattering",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "branch-misses:u": 2213012,
+    "L1-dcache-load-misses": 46162941,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 82993,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 10242781
+   }
+  },
+  {
+   "function": "G4NeutronInelasticXS::IsElementApplicable",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "branch-misses:u": 1381311,
+    "L1-dcache-load-misses": 46078659,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 6839066,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 20646
+   }
+  },
+  {
+   "function": "G4NeutronCaptureXS::GetElementCrossSection",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 10524427,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 8746,
+    "L1-dcache-load-misses": 45395598,
+    "branch-misses:u": 1890222
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4FullTruthParticleHandler::end",
+   "dso": "libDDG4Plugins.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "L1-dcache-load-misses": 45129459,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 11809254,
+    "branch-misses:u": 1311815,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 4709
+   }
+  },
+  {
+   "function": "G4VEnergyLossProcess::StartTracking",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 20121907,
+    "branch-misses:u": 3901384,
+    "L1-dcache-load-misses": 44612347,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 18580
+   }
+  },
+  {
+   "function": "G4Tubs::DistanceToOut",
+   "dso": "libG4geometry.so",
+   "category": "solids",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 9264375,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 636664,
+    "branch-misses:u": 3921717,
+    "L1-dcache-load-misses": 44027474
+   }
+  },
+  {
+   "function": "G4Navigator::ResetHierarchyAndLocate",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 8062953,
+    "L1-dcache-load-misses": 43013360,
+    "branch-misses:u": 1034930,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 1546
+   }
+  },
+  {
+   "function": "G4NavigationLevel::~G4NavigationLevel",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "L1-dcache-load-misses": 42729146,
+    "branch-misses:u": 1577828,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 8732984,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 31765
+   }
+  },
+  {
+   "function": "G4InuclSpecialFunctions::G4cbrt",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "branch-misses:u": 10223995,
+    "L1-dcache-load-misses": 42686426,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 36737574,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 2156
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4TrackingActionSequence::end",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "L1-dcache-load-misses": 42331598,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 13166637,
+    "branch-misses:u": 1070339,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 4241
+   }
+  },
+  {
+   "function": "G4IntegrationDriver<G4MagIntegratorStepper>::OnStartTracking",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "L1-dcache-load-misses": 40736841,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 10912363,
+    "branch-misses:u": 2605838,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 7473
+   }
+  },
+  {
+   "function": "G4Track::~G4Track",
+   "dso": "libG4track.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "branch-misses:u": 1608122,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 8412239,
+    "L1-dcache-load-misses": 40483559,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 32
+   }
+  },
+  {
+   "function": "G4WentzelOKandVIxSection::SetupTarget",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "branch-misses:u": 2801917,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 12372930,
+    "L1-dcache-load-misses": 39115224,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 72137
+   }
+  },
+  {
+   "function": "G4WentzelVIModel::ComputeTruePathLengthLimit",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "branch-misses:u": 3398321,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 99553,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 14957015,
+    "L1-dcache-load-misses": 38945369
+   }
+  },
+  {
+   "function": "G4UrbanMscModel::ComputeTrueStepLength",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 16654349,
+    "branch-misses:u": 2955581,
+    "L1-dcache-load-misses": 38782952
+   }
+  },
+  {
+   "function": "G4VProcess::StartTracking",
+   "dso": "libG4processes.so",
+   "category": "process management",
+   "counts": {
+    "L1-dcache-load-misses": 38592733,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 11035729,
+    "branch-misses:u": 3151215,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 13063
+   }
+  },
+  {
+   "function": "dd4hep::OverlayedField::magneticField",
+   "dso": "libDDG4.so.1.32",
+   "category": "field evaluation (DD4hep)",
+   "counts": {
+    "branch-misses:u": 1760749,
+    "L1-dcache-load-misses": 38546222,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 4670947,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 2321
+   }
+  },
+  {
+   "function": "CLHEP::operator/",
+   "dso": "libCLHEP-2.4.7.2.so",
+   "category": "random numbers and CLHEP",
+   "counts": {
+    "branch-misses:u": 14426358,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 55073104,
+    "L1-dcache-load-misses": 37668695,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 6093
+   }
+  },
+  {
+   "function": "G4StackManager::PopNextTrack",
+   "dso": "libG4event.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "L1-dcache-load-misses": 37456448,
+    "branch-misses:u": 765346,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 4451956,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 1475
+   }
+  },
+  {
+   "function": "dd4hep::detail::update_hash64",
+   "dso": "libDDCore.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "L1-dcache-load-misses": 36556026,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 7788977,
+    "branch-misses:u": 947962,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 4546
+   }
+  },
+  {
+   "function": "G4VoxelSafety::SafetyForVoxelNode",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "branch-misses:u": 3557654,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 1344108,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 8303267,
+    "L1-dcache-load-misses": 36013678
+   }
+  },
+  {
+   "function": "G4LogicalVolume::GetMaterialCutsCouple",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "L1-dcache-load-misses": 35157308,
+    "branch-misses:u": 1658917,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 7648125,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 34396
+   }
+  },
+  {
+   "function": "G4UrbanMscModel::StartTracking",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "L1-dcache-load-misses": 34683954,
+    "branch-misses:u": 2269127,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 7574079,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 1781
+   }
+  },
+  {
+   "function": "virtual thunk to dd4hep::sim::Geant4SensDet::Accept",
+   "dso": "libDDG4Plugins.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 6306294,
+    "L1-dcache-load-misses": 34670180,
+    "branch-misses:u": 2651671,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 49509
+   }
+  },
+  {
+   "function": "G4LogicalVolume::GetSensitiveDetector",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 42045,
+    "branch-misses:u": 2345703,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 11770137,
+    "L1-dcache-load-misses": 34274318
+   }
+  },
+  {
+   "function": "aCountedObjectAllocator",
+   "dso": "libG4global.so",
+   "category": "other Geant4",
+   "counts": {
+    "L1-dcache-load-misses": 33371890,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 5174748,
+    "branch-misses:u": 863774,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 17942
+   }
+  },
+  {
+   "function": "G4Decay::GetMeanFreePath",
+   "dso": "libG4processes.so",
+   "category": "decay",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 11412661,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 29179,
+    "L1-dcache-load-misses": 33352336,
+    "branch-misses:u": 1530912
+   }
+  },
+  {
+   "function": "G4ChipsNeutronElasticXS::GetExchangeT",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "L1-dcache-load-misses": 32394641,
+    "branch-misses:u": 1366079,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 96,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 12834491
+   }
+  },
+  {
+   "function": "G4HadProjectile::InitialiseLocal",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "branch-misses:u": 930486,
+    "L1-dcache-load-misses": 31950635,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 2837387,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 6673
+   }
+  },
+  {
+   "function": "G4StackManager::SortOut",
+   "dso": "libG4event.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "branch-misses:u": 1766242,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 16242501,
+    "L1-dcache-load-misses": 31868572,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 22274
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4ParticleMap::particleID",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "branch-misses:u": 10532578,
+    "L1-dcache-load-misses": 31868319,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 13113315,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 4790884
+   }
+  },
+  {
+   "function": "G4HadronNucleonXsc::HadronNucleonXscNS",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 31625021,
+    "branch-misses:u": 2875204,
+    "L1-dcache-load-misses": 31082782,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 15242
+   }
+  },
+  {
+   "function": "G4Navigator::ComputeSafety",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "L1-dcache-load-misses": 31036626,
+    "branch-misses:u": 2277517,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 11128973,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 3383
+   }
+  },
+  {
+   "function": "G4PolyhedraSide::DistanceAway",
+   "dso": "libG4geometry.so",
+   "category": "solids",
+   "counts": {
+    "branch-misses:u": 2445910,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 14085876,
+    "L1-dcache-load-misses": 30819367,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 40351
+   }
+  },
+  {
+   "function": "aTouchableHistoryAllocator",
+   "dso": "libG4geometry.so",
+   "category": "other Geant4",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 6253733,
+    "L1-dcache-load-misses": 30347566,
+    "branch-misses:u": 1635716,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 28632
+   }
+  },
+  {
+   "function": "G4ParticleTable::FindParticle",
+   "dso": "libG4particles.so",
+   "category": "particles and materials",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 5026795,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 518628,
+    "L1-dcache-load-misses": 30006970,
+    "branch-misses:u": 14009020
+   }
+  },
+  {
+   "function": "G4ModifiedTsai::SampleCosTheta",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "branch-misses:u": 3685021,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 14225547,
+    "L1-dcache-load-misses": 29958398,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 2147
+   }
+  },
+  {
+   "function": "G4ParticleChangeForGamma::UpdateStepForPostStep",
+   "dso": "libG4track.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "branch-misses:u": 1832079,
+    "L1-dcache-load-misses": 29847542,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 11724979,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 8163
+   }
+  },
+  {
+   "function": "G4SeltzerBergerModel::SampleEnergyTransfer",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "branch-misses:u": 8133159,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 15208941,
+    "L1-dcache-load-misses": 29388205,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 3212
+   }
+  },
+  {
+   "function": "G4VEmProcess::ComputeIntegralLambda",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "branch-misses:u": 2397297,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 15266744,
+    "L1-dcache-load-misses": 29190226,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 28707
+   }
+  },
+  {
+   "function": "G4PropagatorInField::RefreshIntersectionLocator",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "L1-dcache-load-misses": 29181886,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 7790750,
+    "branch-misses:u": 2114365,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 8098
+   }
+  },
+  {
+   "function": "G4SafetyCalculator::QuickLocateWithinVolume",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 5609878,
+    "branch-misses:u": 1932310,
+    "L1-dcache-load-misses": 29122588,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 6095
+   }
+  },
+  {
+   "function": "G4InuclParticle::setMomentum",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 28455005,
+    "branch-misses:u": 5752835,
+    "L1-dcache-load-misses": 29027879,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 69
+   }
+  },
+  {
+   "function": "CLHEP::HepLorentzVector::boostVector",
+   "dso": "libCLHEP-2.4.7.2.so",
+   "category": "random numbers and CLHEP",
+   "counts": {
+    "branch-misses:u": 4109355,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 11728734,
+    "L1-dcache-load-misses": 28407635,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 8031
+   }
+  },
+  {
+   "function": "dd4hep::sim::EnergyDepositMinimumCut::operator",
+   "dso": "libDDG4Plugins.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "branch-misses:u": 1687472,
+    "L1-dcache-load-misses": 28406647,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 5695518,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 31169
+   }
+  },
+  {
+   "function": "G4WentzelOKandVIxSection::ComputeMaxElectronScattering",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "L1-dcache-load-misses": 28038766,
+    "branch-misses:u": 1469243,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 5974846,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 20074
+   }
+  },
+  {
+   "function": "std::_Rb_tree<int, std::pair<int const, int>, std::_Select1st<std::pair<int const, int> >, std::less<int>, std::allocator<std::pair<int const, int> > >::_M_erase",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 6377527,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 15678963,
+    "branch-misses:u": 4736136,
+    "L1-dcache-load-misses": 27829276
+   }
+  },
+  {
+   "function": "G4VEnergyLossProcess::PostStepDoIt",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "L1-dcache-load-misses": 27504964,
+    "branch-misses:u": 7515637,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 15930651,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 11537
+   }
+  },
+  {
+   "function": "G4UPiNuclearCrossSection::Interpolate",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "L1-dcache-load-misses": 27322736,
+    "branch-misses:u": 2274235,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 11172406,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 46410
+   }
+  },
+  {
+   "function": "slide_hash_avx2",
+   "dso": "libz.so.1.3.1.zlib-ng",
+   "category": "output and ROOT I/O",
+   "counts": {
+    "L1-dcache-load-misses": 27262714,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 320035
+   }
+  },
+  {
+   "function": "G4VEmModel::CrossSectionPerVolume",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "branch-misses:u": 1243071,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 10807745,
+    "L1-dcache-load-misses": 27109707,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 13471
+   }
+  },
+  {
+   "function": "G4HadronicProcess::StartTracking",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "branch-misses:u": 2164247,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 7810963,
+    "L1-dcache-load-misses": 26505549,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 17371
+   }
+  },
+  {
+   "function": "G4DynamicParticle::G4DynamicParticle",
+   "dso": "libG4particles.so",
+   "category": "particles and materials",
+   "counts": {
+    "L1-dcache-load-misses": 26268886,
+    "branch-misses:u": 5166528,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 20282215,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 10739
+   }
+  },
+  {
+   "function": "G4FieldManagerStore::GetInstance",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "branch-misses:u": 1317285,
+    "L1-dcache-load-misses": 25042004,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 8140332,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 4503
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4TrackingActionSequence::begin",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "L1-dcache-load-misses": 25008706,
+    "branch-misses:u": 862189,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 7157540,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 2848
+   }
+  },
+  {
+   "function": "G4VSteppingVerbose::SetSilent",
+   "dso": "libG4tracking.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "branch-misses:u": 2179352,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 14933,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 6626951,
+    "L1-dcache-load-misses": 24854182
+   }
+  },
+  {
+   "function": "G4VEmProcess::StartTracking",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "branch-misses:u": 1676288,
+    "L1-dcache-load-misses": 24740758,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 4872516,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 6415
+   }
+  },
+  {
+   "function": "field_utils::absoluteError",
+   "dso": "libG4geometry.so",
+   "category": "other Geant4",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 4723876,
+    "L1-dcache-load-misses": 24739980,
+    "branch-misses:u": 997839,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 3345
+   }
+  },
+  {
+   "function": "edm4hep::CaloHitContributionCollectionData::prepareForWrite",
+   "dso": "libedm4hep.so",
+   "category": "output and ROOT I/O",
+   "counts": {
+    "L1-dcache-load-misses": 24704214,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 8424856,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 3742961,
+    "branch-misses:u": 201585
+   }
+  },
+  {
+   "function": "G4NucleiPropertiesTableAME12::GetAtomicMass",
+   "dso": "libG4particles.so",
+   "category": "particles and materials",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 18442453,
+    "branch-misses:u": 2912251,
+    "L1-dcache-load-misses": 24609135,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 4869
+   }
+  },
+  {
+   "function": "G4RayleighAngularGenerator::SampleDirection",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 9010746,
+    "L1-dcache-load-misses": 24576030,
+    "branch-misses:u": 1623476,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 34
+   }
+  },
+  {
+   "function": "G4Proton::Definition",
+   "dso": "libG4particles.so",
+   "category": "particles and materials",
+   "counts": {
+    "branch-misses:u": 5969577,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 20257494,
+    "L1-dcache-load-misses": 24423431,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 7056
+   }
+  },
+  {
+   "function": "G4LorentzConvertor::fillKinematics",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "L1-dcache-load-misses": 24257863,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 20994871,
+    "branch-misses:u": 8691805
+   }
+  },
+  {
+   "function": "G4ParticleChangeForMSC::UpdateStepForAlongStep",
+   "dso": "libG4track.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "L1-dcache-load-misses": 24104775,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 6349622,
+    "branch-misses:u": 1004288
+   }
+  },
+  {
+   "function": "G4VCSGfaceted::DistanceToIn",
+   "dso": "libG4geometry.so",
+   "category": "solids",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 8871092,
+    "L1-dcache-load-misses": 24071697,
+    "branch-misses:u": 1228182,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 2329
+   }
+  },
+  {
+   "function": "G4Tubs::Inside",
+   "dso": "libG4geometry.so",
+   "category": "solids",
+   "counts": {
+    "branch-misses:u": 2339703,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 14005935,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 455653,
+    "L1-dcache-load-misses": 23927584
+   }
+  },
+  {
+   "function": "G4eeToTwoGammaModel::ComputeCrossSectionPerElectron",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 8897113,
+    "branch-misses:u": 3000031,
+    "L1-dcache-load-misses": 23539436,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 6191
+   }
+  },
+  {
+   "function": "G4ElectroNuclearCrossSection::IsElementApplicable",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 7248152,
+    "branch-misses:u": 3261730,
+    "L1-dcache-load-misses": 23388909,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 21891
+   }
+  },
+  {
+   "function": "G4StackManager::PushOneTrack",
+   "dso": "libG4event.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 12210186,
+    "branch-misses:u": 1456027,
+    "L1-dcache-load-misses": 22928033,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 4231
+   }
+  },
+  {
+   "function": "G4DynamicParticle::Set4Momentum",
+   "dso": "libG4particles.so",
+   "category": "particles and materials",
+   "counts": {
+    "branch-misses:u": 5262500,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 22834771,
+    "L1-dcache-load-misses": 22907555,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 11380
+   }
+  },
+  {
+   "function": "G4VProcess::SubtractNumberOfInteractionLengthLeft",
+   "dso": "libG4processes.so",
+   "category": "process management",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 3738667,
+    "L1-dcache-load-misses": 22722619,
+    "branch-misses:u": 589087,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 4229
+   }
+  },
+  {
+   "function": "G4VoxelNavigation::ComputeVoxelSafety",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 224459,
+    "branch-misses:u": 2261132,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 8585199,
+    "L1-dcache-load-misses": 22622278
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4UserLimits::Handler::value",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "L1-dcache-load-misses": 22113462,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 4344672,
+    "branch-misses:u": 1249618,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 268
+   }
+  },
+  {
+   "function": "operator new",
+   "dso": "libstdc++.so.6",
+   "category": "C++ runtime",
+   "counts": {
+    "branch-misses:u": 2897359,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 15397314,
+    "L1-dcache-load-misses": 21688541,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 378138
+   }
+  },
+  {
+   "function": "G4NucleiPropertiesTableAME12::GetNuclearMass",
+   "dso": "libG4particles.so",
+   "category": "particles and materials",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 14441588,
+    "L1-dcache-load-misses": 21415913,
+    "branch-misses:u": 2595772,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 11436
+   }
+  },
+  {
+   "function": "G4ParticleChange::Initialize",
+   "dso": "libG4track.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "L1-dcache-load-misses": 21350731,
+    "branch-misses:u": 527225,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 2583833,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 3753
+   }
+  },
+  {
+   "function": "G4PolyhedraSide::GetPhi",
+   "dso": "libG4geometry.so",
+   "category": "solids",
+   "counts": {
+    "L1-dcache-load-misses": 21012575,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 8301986,
+    "branch-misses:u": 1506249,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 6341
+   }
+  },
+  {
+   "function": "G4EmModelManager::GetModel",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "branch-misses:u": 1491819,
+    "L1-dcache-load-misses": 20945092,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 4297517,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 8629
+   }
+  },
+  {
+   "function": "G4NeutronElasticXS::GetElementCrossSection",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 3312976,
+    "branch-misses:u": 842095,
+    "L1-dcache-load-misses": 20835142,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 4304
+   }
+  },
+  {
+   "function": "G4SafetyHelper::ComputeSafety",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 11069842,
+    "branch-misses:u": 2488045,
+    "L1-dcache-load-misses": 20794679,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 8996
+   }
+  },
+  {
+   "function": "G4Exp",
+   "dso": "libG4processes.so",
+   "category": "math, tables and utilities",
+   "counts": {
+    "branch-misses:u": 4997302,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 11154870,
+    "L1-dcache-load-misses": 20509989,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 1728
+   }
+  },
+  {
+   "function": "atan2f32x",
+   "dso": "libm.so.6",
+   "category": "libm",
+   "counts": {
+    "L1-dcache-load-misses": 20458490,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 5054227,
+    "branch-misses:u": 976705,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 19325
+   }
+  },
+  {
+   "function": "[unknown]",
+   "dso": "[unknown]",
+   "category": "kernel and unresolved",
+   "counts": {
+    "branch-misses:u": 1962874,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 9696058,
+    "L1-dcache-load-misses": 20176639,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 122513
+   }
+  },
+  {
+   "function": "std::_Rb_tree_increment",
+   "dso": "libstdc++.so.6",
+   "category": "C++ runtime",
+   "counts": {
+    "branch-misses:u": 8655518,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 711903,
+    "L1-dcache-load-misses": 20041920,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 3908882
+   }
+  },
+  {
+   "function": "G4NeutronInelasticXS::GetElementCrossSection",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "L1-dcache-load-misses": 19545540,
+    "branch-misses:u": 521796,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 3884002,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 6000
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4UserTrackingAction::PreUserTrackingAction",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 4383483,
+    "L1-dcache-load-misses": 19179758,
+    "branch-misses:u": 567480,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 5531
+   }
+  },
+  {
+   "function": "G4Navigator::SetupHierarchy",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "L1-dcache-load-misses": 19137982,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 3257325,
+    "branch-misses:u": 461249,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 2373
+   }
+  },
+  {
+   "function": "G4CascadeInterpolator<30>::interpolate",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "L1-dcache-load-misses": 19015046,
+    "branch-misses:u": 9567791,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 16978212
+   }
+  },
+  {
+   "function": "G4PolyhedraSide::PhiSegment",
+   "dso": "libG4geometry.so",
+   "category": "solids",
+   "counts": {
+    "L1-dcache-load-misses": 18791710,
+    "branch-misses:u": 1135752,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 5459295,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 21853
+   }
+  },
+  {
+   "function": "G4ChipsNeutronElasticXS::GetQ2max",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "L1-dcache-load-misses": 18718358,
+    "branch-misses:u": 782454,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 4038665
+   }
+  },
+  {
+   "function": "G4EmElementSelector::SelectRandomAtom",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 10853009,
+    "branch-misses:u": 4168190,
+    "L1-dcache-load-misses": 18688598
+   }
+  },
+  {
+   "function": "G4ElementaryParticleCollider::collide",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 10136140,
+    "branch-misses:u": 2571927,
+    "L1-dcache-load-misses": 18300806,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 330
+   }
+  },
+  {
+   "function": "G4LivermoreRayleighModel::SampleSecondaries",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "L1-dcache-load-misses": 18207346,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 7649581,
+    "branch-misses:u": 941135,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 194
+   }
+  },
+  {
+   "function": "adler32_fold_copy_impl.part.0",
+   "dso": "libz.so.1.3.1.zlib-ng",
+   "category": "output and ROOT I/O",
+   "counts": {
+    "L1-dcache-load-misses": 18104183,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 150057
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4SensDetActionSequence::collection",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 19129955,
+    "branch-misses:u": 1988559,
+    "L1-dcache-load-misses": 18077828,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 16370
+   }
+  },
+  {
+   "function": "G4CascadeChannelTables::FindTable",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "branch-misses:u": 6549779,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 20167235,
+    "L1-dcache-load-misses": 17894630,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 5927
+   }
+  },
+  {
+   "function": "G4StackManager::GetNUrgentTrack",
+   "dso": "libG4event.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "branch-misses:u": 469477,
+    "L1-dcache-load-misses": 17698846,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 3406431,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 45
+   }
+  },
+  {
+   "function": "G4LorentzConvertor::setBullet",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "branch-misses:u": 4821640,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 12096015,
+    "L1-dcache-load-misses": 17544639,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 1424
+   }
+  },
+  {
+   "function": "G4Trd::DistanceToIn",
+   "dso": "libG4geometry.so",
+   "category": "solids",
+   "counts": {
+    "L1-dcache-load-misses": 17317692,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 377648,
+    "branch-misses:u": 1327717,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 5770143
+   }
+  },
+  {
+   "function": "G4Navigator::GetGlobalExitNormal",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "L1-dcache-load-misses": 17251809,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 7263,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 3271422,
+    "branch-misses:u": 861004
+   }
+  },
+  {
+   "function": "__dynamic_cast",
+   "dso": "libstdc++.so.6",
+   "category": "C++ runtime",
+   "counts": {
+    "branch-misses:u": 6102817,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 30873347,
+    "L1-dcache-load-misses": 17209949,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 14094
+   }
+  },
+  {
+   "function": "G4PairProductionRelModel::SampleSecondaries",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "L1-dcache-load-misses": 17190020,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 4764246,
+    "branch-misses:u": 518060,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 5505
+   }
+  },
+  {
+   "function": "int TStreamerInfoActions::VectorLooper::WriteBasicType<float>",
+   "dso": "libRIO.so.6.38.00",
+   "category": "output and ROOT I/O",
+   "counts": {
+    "L1-dcache-load-misses": 17187409,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 945153,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 52680
+   }
+  },
+  {
+   "function": "G4UrbanMscModel::ComputeCrossSectionPerAtom",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 14877,
+    "branch-misses:u": 3082806,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 38910797,
+    "L1-dcache-load-misses": 16798441
+   }
+  },
+  {
+   "function": "G4ParticleTable::GetParticleTable",
+   "dso": "libG4particles.so",
+   "category": "particles and materials",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 7437559,
+    "L1-dcache-load-misses": 16795027,
+    "branch-misses:u": 4882462,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 97654
+   }
+  },
+  {
+   "function": "G4Track::G4Track",
+   "dso": "libG4track.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 7424039,
+    "L1-dcache-load-misses": 16379994,
+    "branch-misses:u": 1438667,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 5740
+   }
+  },
+  {
+   "function": "__cxxabiv1::__vmi_class_type_info::__do_dyncast",
+   "dso": "libstdc++.so.6",
+   "category": "C++ runtime",
+   "counts": {
+    "branch-misses:u": 2380719,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 22390485,
+    "L1-dcache-load-misses": 16315818,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 53141
+   }
+  },
+  {
+   "function": "G4ElectroNuclearCrossSection::GetElementCrossSection",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "branch-misses:u": 1220930,
+    "L1-dcache-load-misses": 16025382,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 7160486,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 2696
+   }
+  },
+  {
+   "function": "G4ComponentGGHadronNucleusXsc::ComputeCrossSections",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "L1-dcache-load-misses": 15971941,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 6679857,
+    "branch-misses:u": 973438,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 6274
+   }
+  },
+  {
+   "function": "G4PolyhedraSide::DistanceToOneSide",
+   "dso": "libG4geometry.so",
+   "category": "solids",
+   "counts": {
+    "branch-misses:u": 1748653,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 8680705,
+    "L1-dcache-load-misses": 15858643,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 27351
+   }
+  },
+  {
+   "function": "G4NeutronElasticXS::SelectIsotope",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "L1-dcache-load-misses": 15856924,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 1977477,
+    "branch-misses:u": 596304,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 241
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4TouchableHandler::placementPath",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "branch-misses:u": 1687054,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 16302530,
+    "L1-dcache-load-misses": 15795401,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 26034
+   }
+  },
+  {
+   "function": "G4VEmModel::SelectRandomAtom",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "branch-misses:u": 811212,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 5769241,
+    "L1-dcache-load-misses": 15794009,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 2864
+   }
+  },
+  {
+   "function": "G4StepLimiter::PostStepGetPhysicalInteractionLength",
+   "dso": "libG4processes.so",
+   "category": "transportation process",
+   "counts": {
+    "branch-misses:u": 2480887,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 11004060,
+    "L1-dcache-load-misses": 15506109,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 13224
+   }
+  },
+  {
+   "function": "G4DynamicParticle::~G4DynamicParticle",
+   "dso": "libG4particles.so",
+   "category": "particles and materials",
+   "counts": {
+    "branch-misses:u": 2623327,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 10897126,
+    "L1-dcache-load-misses": 15453358,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 2449
+   }
+  },
+  {
+   "function": "G4ParticleChange::UpdateStepForPostStep",
+   "dso": "libG4track.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 11337356,
+    "branch-misses:u": 1201649,
+    "L1-dcache-load-misses": 15408562,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 814
+   }
+  },
+  {
+   "function": "G4IntegrationDriver<G4MagIntegratorStepper>::AccurateAdvance",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "L1-dcache-load-misses": 15059225,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 4245711,
+    "branch-misses:u": 913419,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 20238
+   }
+  },
+  {
+   "function": "dd4hep::sim::Geant4FullTruthParticleHandler::isInTracker",
+   "dso": "libDDG4Plugins.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "L1-dcache-load-misses": 15017228,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 9596500,
+    "branch-misses:u": 678333,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 2076
+   }
+  },
+  {
+   "function": "G4VParticleChange::AddSecondary",
+   "dso": "libG4track.so",
+   "category": "stepping and tracking kernel",
+   "counts": {
+    "L1-dcache-load-misses": 14497702,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 8422226,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 1148,
+    "branch-misses:u": 1081476
+   }
+  },
+  {
+   "function": "dd4hep::DDSegmentation::BitFieldCoder::index",
+   "dso": "libDDCore.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 19626385,
+    "branch-misses:u": 1528334,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 120533,
+    "L1-dcache-load-misses": 14484824
+   }
+  },
+  {
+   "function": "std::_Rb_tree_iterator<std::pair<int const, int> > std::_Rb_tree<int, std::pair<int const, int>, std::_Select1st<std::pair<int const, int> >, std::less<int>, std::allocator<std::pair<int const, int> > >::_M_emplace_hint_unique<std::piecewise_construct_t const&, std::tuple<int const&>, std::tuple<> >",
+   "dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 11986971,
+    "branch-misses:u": 2140816,
+    "L1-dcache-load-misses": 14301289,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 54009
+   }
+  },
+  {
+   "function": "edm4hep::CaloHitContribution::getObjectID",
+   "dso": "libedm4hep.so",
+   "category": "output and ROOT I/O",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 4420782,
+    "L1-dcache-load-misses": 14259972,
+    "branch-misses:u": 819449,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 769823
+   }
+  },
+  {
+   "function": "operator delete",
+   "dso": "libstdc++.so.6",
+   "category": "C++ runtime",
+   "counts": {
+    "branch-misses:u": 2865034,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 21210379,
+    "L1-dcache-load-misses": 14151559,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 272994
+   }
+  },
+  {
+   "function": "G4FieldTrack::operator=",
+   "dso": "libG4geometry.so",
+   "category": "field propagation",
+   "counts": {
+    "branch-misses:u": 351631,
+    "L1-dcache-load-misses": 14062916,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 1358768,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 6828
+   }
+  },
+  {
+   "function": "G4VIntersectionLocator::GetSurfaceNormal",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 1722384,
+    "L1-dcache-load-misses": 13947651,
+    "branch-misses:u": 659756,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 4517
+   }
+  },
+  {
+   "function": "G4PropagatorInField::GimmeTrajectoryVectorAndForgetIt",
+   "dso": "libG4geometry.so",
+   "category": "navigation",
+   "counts": {
+    "L1-dcache-load-misses": 13876492,
+    "branch-misses:u": 768152,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 4136592,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 2292
+   }
+  },
+  {
+   "function": "G4LorentzConvertor::toTheCenterOfMass",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "branch-misses:u": 3680147,
+    "L1-dcache-load-misses": 13553529,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 5790644
+   }
+  },
+  {
+   "function": "CLHEP::HepLorentzRotation::rotateY",
+   "dso": "libCLHEP-2.4.7.2.so",
+   "category": "random numbers and CLHEP",
+   "counts": {
+    "L1-dcache-load-misses": 13433286,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 1143155,
+    "branch-misses:u": 317481,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 1431
+   }
+  },
+  {
+   "function": "G4PiData::TotalXSection",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "L1-dcache-load-misses": 13345867,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 3331226,
+    "branch-misses:u": 766703,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 14712
+   }
+  },
+  {
+   "function": "G4PiData::ReactionXSection",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "L1-dcache-load-misses": 13329847,
+    "branch-misses:u": 1376856,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 5860611,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 23549
+   }
+  },
+  {
+   "function": "dd4hep::ObjectExtensions::extension",
+   "dso": "libDDCore.so.1.32",
+   "category": "DD4hep actions and hits",
+   "counts": {
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 90907,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 21779807,
+    "L1-dcache-load-misses": 13210474,
+    "branch-misses:u": 2120814
+   }
+  },
+  {
+   "function": "G4NucleiModel::generateInteractionLength",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "branch-misses:u": 2602354,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 6404759,
+    "L1-dcache-load-misses": 12817574
+   }
+  },
+  {
+   "function": "G4PDefManager::offset",
+   "dso": "libG4particles.so",
+   "category": "particles and materials",
+   "counts": {
+    "L1-dcache-load-misses": 12794947,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 2628243,
+    "branch-misses:u": 610175,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 1446
+   }
+  },
+  {
+   "function": "G4NuclearRadii::Radius",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 24647961,
+    "branch-misses:u": 977949,
+    "L1-dcache-load-misses": 12554264,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 3684
+   }
+  },
+  {
+   "function": "edm4hep::CaloHitContributionCollection::setID",
+   "dso": "libedm4hep.so",
+   "category": "output and ROOT I/O",
+   "counts": {
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 7639117,
+    "L1-dcache-load-misses": 12506862,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 9428202,
+    "branch-misses:u": 57775
+   }
+  },
+  {
+   "function": "G4NucleiModel::passFermi",
+   "dso": "libG4processes.so",
+   "category": "hadronic physics",
+   "counts": {
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 19370724,
+    "L1-dcache-load-misses": 12380991,
+    "branch-misses:u": 2060576,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 270
+   }
+  },
+  {
+   "function": "G4SeltzerBergerModel::SampleSecondaries",
+   "dso": "libG4processes.so",
+   "category": "EM physics",
+   "counts": {
+    "branch-misses:u": 2350656,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 7361561,
+    "L1-dcache-load-misses": 12275834
+   }
+  },
+  {
+   "function": "edm4hep::SimCalorimeterHitCollectionData::prepareForWrite",
+   "dso": "libedm4hep.so",
+   "category": "output and ROOT I/O",
+   "counts": {
+    "L1-dcache-load-misses": 12270300,
+    "branch-misses:u": 391153,
+    "l2_cache_req_stat.ic_dc_miss_in_l2:u": 5003616,
+    "ls_dmnd_fills_from_sys.mem_io_local:u": 2732525
+   }
+  }
+ ]
+}

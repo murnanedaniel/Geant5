@@ -1,0 +1,30 @@
+      issued by : G4PrimaryParticle::Set4Momentum
+Primary particle PDG=223 deltaMass(MeV)=3.342 is larger than the tolerance(MeV)=1
+ Specified mass(MeV)=779.308 while PDG mass(MEV)=782.65
+ To change the tolerance or the exception severity, use G4PrimaryTransformer::SetKETolerance() method.
+*** This is just a warning message. ***
+-------- WWWW -------- G4Exception-END --------- WWWW -------
+
+G4WT3 > 
+-------- WWWW ------- G4Exception-START -------- WWWW -------
+*** G4Exception : part0005
+      issued by : G4PrimaryParticle::Set4Momentum
+Primary particle PDG=313 deltaMass(MeV)=31.1744 is larger than the tolerance(MeV)=1
+ Specified mass(MeV)=864.376 while PDG mass(MEV)=895.55
+ To change the tolerance or the exception severity, use G4PrimaryTransformer::SetKETolerance() method.
+*** This is just a warning message. ***
+-------- WWWW -------- G4Exception-END --------- WWWW -------
+
+G4WT3 > 
+-------- WWWW ------- G4Exception-START -------- WWWW -------
+*** G4Exception : part0005
+      issued by : G4PrimaryParticle::Set4Momentum
+Primary particle PDG=-213 deltaMass(MeV)=209.793 is larger than the tolerance(MeV)=1
+ Specified mass(MeV)=985.593 while PDG mass(MEV)=775.8
+ To change the tolerance or the exception severity, use G4PrimaryTransformer::SetKETolerance() method.
+*** This is just a warning message. ***
+-------- WWWW -------- G4Exception-END --------- WWWW -------
+
+
+G5_LIBS geant4=/tmp/g5install/geant4-11.3.2-fp/lib dd4hep=/tmp/g5install/dd4hep-a3fdbc43-fp/lib
+G5_DDSIM_DONE rc=0 wall_s=139.650 user_s=371.040 sys_s=6.360 events=16 threads=4

@@ -1,0 +1,13 @@
+samples 330416, events ['cycles:u', 'instructions:u']
+navigation {'cycles:u': 239301361145, 'instructions:u': 391601019382}
+EM physics {'cycles:u': 172387240542, 'instructions:u': 295607155835}
+hadronic physics {'instructions:u': 248212014607, 'cycles:u': 140259945785}
+stepping and tracking kernel {'cycles:u': 128972261856, 'instructions:u': 216890752207}
+DD4hep actions and hits {'instructions:u': 184658638129, 'cycles:u': 109244532857}
+field propagation {'instructions:u': 95725675967, 'cycles:u': 61047356564}
+field evaluation (DD4hep) {'cycles:u': 52671612537, 'instructions:u': 87881686751}
+transportation process {'instructions:u': 69804584037, 'cycles:u': 40023758714}
+solids {'instructions:u': 66037162713, 'cycles:u': 38268541114}
+random numbers and CLHEP {'instructions:u': 40896065571, 'cycles:u': 24759188353}
+libm {'instructions:u': 42966265559, 'cycles:u': 22197913160}
+particles and materials {'instructions:u': 38009130255, 'cycles:u': 23000562166}

@@ -1,0 +1,32 @@
+[16:08:01 nid200084] role scaling, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp1/runs/telemetry/62882069, commit 269f866ee63473dad283a8330386845c4b05e860-dirty
+[16:08:01 nid200084] single particles, without the step profiler (time, memory) and with it (steps, tracks)
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp1/runs/telemetry/62882069/single_particle_plain.json
+e-            1 GeV: 0.0261 CPU-s/event, 0.02607 CPU-s/GeV, - steps/event
+e-           10 GeV: 0.2225 CPU-s/event, 0.02225 CPU-s/GeV, - steps/event
+e-          100 GeV: 2.1231 CPU-s/event, 0.02123 CPU-s/GeV, - steps/event
+gamma         1 GeV: 0.0235 CPU-s/event, 0.02354 CPU-s/GeV, - steps/event
+gamma        10 GeV: 0.2198 CPU-s/event, 0.02198 CPU-s/GeV, - steps/event
+gamma       100 GeV: 2.0048 CPU-s/event, 0.02005 CPU-s/GeV, - steps/event
+pi-           1 GeV: 0.0309 CPU-s/event, 0.03095 CPU-s/GeV, - steps/event
+pi-          10 GeV: 0.2176 CPU-s/event, 0.02176 CPU-s/GeV, - steps/event
+pi-         100 GeV: 1.5669 CPU-s/event, 0.01567 CPU-s/GeV, - steps/event
+neutron       1 GeV: 0.0174 CPU-s/event, 0.01743 CPU-s/GeV, - steps/event
+neutron      10 GeV: 0.1970 CPU-s/event, 0.01970 CPU-s/GeV, - steps/event
+neutron     100 GeV: 1.4570 CPU-s/event, 0.01457 CPU-s/GeV, - steps/event
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp1/runs/telemetry/62882069/single_particle_profiled.json
+e-            1 GeV: 0.0279 CPU-s/event, 0.02795 CPU-s/GeV, 13388.9 steps/event
+e-           10 GeV: 0.2473 CPU-s/event, 0.02473 CPU-s/GeV, 143608.9 steps/event
+e-          100 GeV: 2.3656 CPU-s/event, 0.02366 CPU-s/GeV, 1404172.1 steps/event
+gamma         1 GeV: 0.0260 CPU-s/event, 0.02604 CPU-s/GeV, 14114.2 steps/event
+gamma        10 GeV: 0.2434 CPU-s/event, 0.02434 CPU-s/GeV, 144097.4 steps/event
+gamma       100 GeV: 2.2180 CPU-s/event, 0.02218 CPU-s/GeV, 1310224.2 steps/event
+pi-           1 GeV: 0.0336 CPU-s/event, 0.03360 CPU-s/GeV, 16189.9 steps/event
+pi-          10 GeV: 0.2388 CPU-s/event, 0.02388 CPU-s/GeV, 118896.4 steps/event
+pi-         100 GeV: 1.7156 CPU-s/event, 0.01716 CPU-s/GeV, 874756.3 steps/event
+neutron       1 GeV: 0.0189 CPU-s/event, 0.01892 CPU-s/GeV, 9853.9 steps/event
+neutron      10 GeV: 0.2154 CPU-s/event, 0.02154 CPU-s/GeV, 108887.1 steps/event
+neutron     100 GeV: 1.5940 CPU-s/event, 0.01594 CPU-s/GeV, 779728.2 steps/event
+[16:09:52 nid200084] production layout on a full node, two counter passes
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp1/62882069/scaling/node_a/*//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp1/62882069/scaling/node_b/*//bench.json': No such file or directory
+[16:10:00 nid200084] role scaling done

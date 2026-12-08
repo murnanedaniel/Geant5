@@ -1,0 +1,77 @@
+/pscratch/sd/d/danieltm/geant5_wp1/62882401/callgraph/fpstock/:
+total 524
+drwxrwx--- 2 danieltm danieltm   4096 Dec  8 08:28 .
+drwxrwx--- 9 danieltm danieltm   4096 Dec  8 08:20 ..
+-rw-r--r-- 1 danieltm danieltm   4684 Dec  8 08:26 bench.json
+-rw-r--r-- 1 danieltm danieltm  11812 Dec  8 08:26 maps.txt
+-rw-rw---- 1 danieltm danieltm 492568 Dec  8 08:26 run.log
+-rw-rw---- 1 danieltm danieltm     15 Dec  8 08:20 start_monotonic.txt
+-rw-rw---- 1 danieltm danieltm     58 Dec  8 08:26 what.txt
+
+/pscratch/sd/d/danieltm/geant5_wp1/62882401/callgraph/fpstock_rep/:
+total 524
+drwxrwx--- 2 danieltm danieltm   4096 Dec  8 08:28 .
+drwxrwx--- 9 danieltm danieltm   4096 Dec  8 08:20 ..
+-rw-r--r-- 1 danieltm danieltm   4684 Dec  8 08:26 bench.json
+-rw-r--r-- 1 danieltm danieltm  11812 Dec  8 08:26 maps.txt
+-rw-rw---- 1 danieltm danieltm 492568 Dec  8 08:26 run.log
+-rw-rw---- 1 danieltm danieltm     15 Dec  8 08:20 start_monotonic.txt
+-rw-rw---- 1 danieltm danieltm     62 Dec  8 08:26 what.txt
+
+/pscratch/sd/d/danieltm/geant5_wp1/62882401/callgraph/fullfp/:
+total 524
+drwxrwx--- 2 danieltm danieltm   4096 Dec  8 08:28 .
+drwxrwx--- 9 danieltm danieltm   4096 Dec  8 08:20 ..
+-rw-r--r-- 1 danieltm danieltm   4684 Dec  8 08:26 bench.json
+-rw-r--r-- 1 danieltm danieltm   9474 Dec  8 08:26 maps.txt
+-rw-rw---- 1 danieltm danieltm 492435 Dec  8 08:26 run.log
+-rw-rw---- 1 danieltm danieltm     15 Dec  8 08:20 start_monotonic.txt
+-rw-rw---- 1 danieltm danieltm     59 Dec  8 08:26 what.txt
+
+/pscratch/sd/d/danieltm/geant5_wp1/62882401/callgraph/fullfp_cg/:
+total 144136
+drwxrwx--- 3 danieltm danieltm      4096 Dec  8 08:28 .
+drwxrwx--- 9 danieltm danieltm      4096 Dec  8 08:20 ..
+-rw-r--r-- 1 danieltm danieltm      4684 Dec  8 08:26 bench.json
+-rw-r--r-- 1 danieltm danieltm      9474 Dec  8 08:26 maps.txt
+-rw------- 1 danieltm danieltm 147046948 Dec  8 08:26 perf.data
+-rw-rw---- 1 danieltm danieltm    492435 Dec  8 08:26 run.log
+-rw-rw---- 1 danieltm danieltm        15 Dec  8 08:20 start_monotonic.txt
+drwxr-xr-x 6 danieltm danieltm      4096 Dec  8 08:28 symfs
+-rw-rw---- 1 danieltm danieltm        64 Dec  8 08:26 what.txt
+
+/pscratch/sd/d/danieltm/geant5_wp1/62882401/callgraph/fullfp_cg_tag/:
+total 148344
+drwxrwx--- 4 danieltm danieltm      4096 Dec  8 08:28 .
+drwxrwx--- 9 danieltm danieltm      4096 Dec  8 08:20 ..
+-rw-r--r-- 1 danieltm danieltm      4684 Dec  8 08:26 bench.json
+-rw-r--r-- 1 danieltm danieltm      9474 Dec  8 08:26 maps.txt
+-rw------- 1 danieltm danieltm 151351724 Dec  8 08:26 perf.data
+-rw-rw---- 1 danieltm danieltm    492435 Dec  8 08:26 run.log
+-rw-rw---- 1 danieltm danieltm        15 Dec  8 08:20 start_monotonic.txt
+drwxr-xr-x 6 danieltm danieltm      4096 Dec  8 08:28 symfs
+drwxr-xr-x 2 danieltm danieltm      4096 Dec  8 08:21 tags
+-rw-rw---- 1 danieltm danieltm       150 Dec  8 08:26 what.txt
+
+/pscratch/sd/d/danieltm/geant5_wp1/62882401/callgraph/fullfp_cg_tag_mt4/:
+total 131900
+drwxrwx--- 4 danieltm danieltm      4096 Dec  8 08:28 .
+drwxrwx--- 9 danieltm danieltm      4096 Dec  8 08:20 ..
+-rw-r--r-- 1 danieltm danieltm      4668 Dec  8 08:22 bench.json
+-rw-r--r-- 1 danieltm danieltm      9474 Dec  8 08:22 maps.txt
+-rw------- 1 danieltm danieltm 134513880 Dec  8 08:22 perf.data
+-rw-rw---- 1 danieltm danieltm    498707 Dec  8 08:22 run.log
+-rw-rw---- 1 danieltm danieltm        15 Dec  8 08:20 start_monotonic.txt
+drwxr-xr-x 6 danieltm danieltm      4096 Dec  8 08:28 symfs
+drwxr-xr-x 2 danieltm danieltm      4096 Dec  8 08:21 tags
+-rw-rw---- 1 danieltm danieltm       161 Dec  8 08:22 what.txt
+
+/pscratch/sd/d/danieltm/geant5_wp1/62882401/callgraph/g4fp/:
+total 524
+drwxrwx--- 2 danieltm danieltm   4096 Dec  8 08:28 .
+drwxrwx--- 9 danieltm danieltm   4096 Dec  8 08:20 ..
+-rw-r--r-- 1 danieltm danieltm   4684 Dec  8 08:26 bench.json
+-rw-r--r-- 1 danieltm danieltm  10816 Dec  8 08:26 maps.txt
+-rw-rw---- 1 danieltm danieltm 492523 Dec  8 08:26 run.log
+-rw-rw---- 1 danieltm danieltm     15 Dec  8 08:20 start_monotonic.txt
+-rw-rw---- 1 danieltm danieltm     55 Dec  8 08:26 what.txt

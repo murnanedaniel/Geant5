@@ -1,0 +1,2 @@
+stat_tlb cpus=72 build=stock threads=1 wrap=stat:L1-icache-load-misses:u,dTLB-load-misses:u,ls_l1_d_tlb_miss.all:u,iTLB-load-misses:u,op_cache_hit_miss.op_cache_miss:u args=
+rc=0
