@@ -68,3 +68,22 @@ The stages after Geant4 (WP3), discussed in `docs/benchmarks/chain.md`. All jobs
 `cfg_<role>.yaml` the stage config it ran, `fp_<role>.json.gz` the content fingerprints of its outputs
 (`bench/chain/fingerprint.py`), `cmp_*.json` the comparisons. The packaging results count 17,000 events for 17
 chunks; the last chunk holds 384, and `bench/chain/chain_report.py` recomputes the per-event figures over 16,384.
+## generation-2026-12-08
+
+Event generation of the golden unit inside the pinned image, many runs per node (issue #14), discussed in
+`docs/benchmarks/generation_packed.md`.
+
+| Job | QOS, nodes | Content |
+|---|---|---|
+| 62882327 | debug, 1 | smoke test of the process in `sw:pr-9` and of the levers |
+| 62883241 | interactive, 4 | one lever per node: Release 1 procedure in the image, 16 runs per node, the same with `nevt_job = 50`, the same with 4,375 events per run; a packing-density probe |
+
+The `git_commit` field of the 62883241 files names commits from before a rebase: `59e2f9b` is now `202a3e5` and
+`de90906` is now `7a83866`. `bench/generation/` and `bench/jobs/generation_job.sh` are identical between each
+pair; the rest of the difference is main, merged in by the rebase.
+
+Per node: the result file (`<label>.json`), and in `<label>/` the node samples, the per-run result files and cards
+(`runs.tar.gz`) and the MadGraph log of the first run. `physics/` holds the comparison with Release 1 per layout (`compare_pack16x16_nevt50.json`, `compare_pack16x16.json`,
+`compare_ev4375.json`; `compare_ev17500.json` pools three layouts that share seeds and is kept only as a record) and the per-run
+FxFx cross-sections and merging survivals of the Release 1 production job 43808127. The HepMC output itself (about
+40 kB per event) stays on `$PSCRATCH`.

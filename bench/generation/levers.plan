@@ -1,0 +1,9 @@
+# One node per line: label slots cores_per_run events_per_run first_seed launch_window_s nevt_job shower_jobs max_runs
+# Release 1 procedure in the image: one run at a time on the whole node, runs back to back.
+release1_inimage    1  256 17500 11000003 7200 -1 1 100
+# Lever 1: 16 independent runs side by side, 16 cores each, refilled until the window closes.
+pack16x16           16  16 17500 12000003 7200 -1 1 100
+# Lever 1 + 2: the same, with the channels split into jobs of at most 10 events (nevt_job).
+pack16x16_split10   16  16 17500 13000003 7200 10 1 100
+# Lever 1 + 2, denser: 32 runs of 8 cores.
+pack32x8_split10    32   8 17500 14000003 7200 10 1 100
