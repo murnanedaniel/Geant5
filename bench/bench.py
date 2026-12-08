@@ -713,6 +713,9 @@ def main(argv=None):
                        help="kill test (issue 1): every worker stops tracks at the calorimeter envelopes")
         p.add_argument("--core-offset", type=int, default=0,
                        help="skip this many physical cores when pinning, to share a node between measurements")
+        p.add_argument("--suspend-test", type=int, default=0,
+                       help="suspend every N-th secondary track once (G5SuspendTestAction of bench/plugin), "
+                            "a test of truth bookkeeping for resumed tracks, not a physics run")
         p.add_argument("--core-list", default=None,
                        type=lambda t: [int(x) for x in t.split(",")],
                        help="comma-separated physical cores to pin to (with --pin compact), for pools that share "
@@ -803,6 +806,8 @@ def main(argv=None):
     CORE_LIST = args.core_list
     if getattr(args, "kill_calo", False):
         STEERING_EXTRA.append("--kill-calo")
+    if getattr(args, "suspend_test", 0):
+        STEERING_EXTRA += ["--suspend-test", str(args.suspend_test)]
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     return args.fn(args)
 

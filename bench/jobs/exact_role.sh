@@ -57,6 +57,10 @@ patchrel="${role#*:}"
 name="$(basename "$patchrel" .patch)"
 patchfile="$G5_REPO_DIR/stack/patches/$patchrel"
 [ -f "$patchfile" ] || { echo "no patch $patchfile" >&2; exit 2; }
+# G5_RES_SUFFIX separates two roles of one job on the same patch. G5_GATE_ARGS are extra
+# options of `bench.py throughput` for the gate pools (for example --suspend-test).
+pname="$name"
+name="$name${G5_RES_SUFFIX:+-$G5_RES_SUFFIX}"
 scr="$G5_SCRATCH/${SLURM_JOB_ID:-nojob}/$name"
 res="$res/$name"
 mkdir -p "$res" "$scr"; cd "$scr"
@@ -121,8 +125,8 @@ build_env() {  # build_env <image|control|candidate>: prints env assignments for
 # that each has the same share of every socket and core complex. With contiguous blocks the
 # pool alone on the second socket ran at a higher clock (job 62884802).
 if [ "${G5_GATE:-1}" = 0 ]; then
-    cp "${G5_GATE_FROM:?set G5_GATE_FROM with G5_GATE=0}/$name/gate_summary.txt" "$res/gate_summary.txt"
-    echo "gate taken from $G5_GATE_FROM/$name" | tee "$res/gate_from.txt"
+    cp "${G5_GATE_FROM:?set G5_GATE_FROM with G5_GATE=0}/$pname/gate_summary.txt" "$res/gate_summary.txt"
+    echo "gate taken from $G5_GATE_FROM/$pname" | tee "$res/gate_from.txt"
 else
 stamp "gate: image, control, candidate side by side"
 k=0
@@ -130,7 +134,7 @@ for b in image control candidate; do
     cl="$(for c in $(seq 0 47) $(seq 64 111); do [ $((c % 3)) = $k ] && printf "%s," $c; done)"; cl="${cl%,}"
     ( eval "export $(build_env $b)"
       bench throughput --input "$G5_INPUT" --result "$res/gate_pool_$b.json" --out-dir "$scr/gate_$b" \
-        --procs 32 --threads 1 --events-per-proc 8 --seed 1001 --pin compact --core-list "$cl" --keep-output \
+        --procs 32 --threads 1 --events-per-proc 8 --seed 1001 --pin compact --core-list "$cl" --keep-output ${G5_GATE_ARGS:-} \
         --label "gate pool $b, $name" > "$res/gate_pool_$b.log" 2>&1 ) &
     k=$((k + 1))
 done
