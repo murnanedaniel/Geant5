@@ -54,3 +54,9 @@ sign-off on a ledger row and for design reviews.
 a long run (at least 1,024 events per worker, start-up and exit included), the in-loop rate has its own column,
 short runs never fill the headline, and memory is in GiB. A row states its timing boundary in the `config` field
 when it is not obvious, for example whether input staging is inside.
+
+## Citations and figures from group members
+
+Every reference and every quoted number that a group member writes from memory is checked against the source before
+it enters `docs/`. The check records the link and the workload and hardware behind each figure. Observed on
+2026-12-08: a literature draft had 5 citations that did not exist as cited and 6 figures that appeared in no source.
