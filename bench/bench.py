@@ -408,9 +408,9 @@ def layout_specs(args, n_procs, threads, events_per_proc, pin, seed=None, profil
             "events": events_per_proc,
             "skip": first_event if same_events else first_event + w * events_per_proc,
             "threads": threads,
-            # Worker w runs with seed + w. ddsim numbers the events of every process from
-            # zero, and the event seed follows from the run seed and the event number, so
-            # one seed for all workers would give them the same random streams.
+            # Worker w runs with seed + w. Geant4 numbers the events of every process from
+            # zero. If the event seed follows from the run seed and that number, one seed
+            # for all workers would give them the same random streams.
             "seed": (args.seed if seed is None else seed) + w,
             "cpus": sets[w],
             "profile": profile,

@@ -121,7 +121,7 @@ def _order(key):
 
 def merge(fingerprints):
     """One fingerprint for a sample of several files. Events are keyed 'file index:event number',
-    since every ddsim process numbers its events from zero."""
+    since event numbers can repeat between the files of a sample."""
     out = {"schema": "geant5-fingerprint/1", "source": [f["source"] for f in fingerprints], "entries": 0,
            "duplicate_entries": 0, "duplicate_copies_differing_by_collection": {}, "collections": {}, "events": {}}
     for i, f in enumerate(fingerprints):

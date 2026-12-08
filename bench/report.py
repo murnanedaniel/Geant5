@@ -253,13 +253,9 @@ def main():
              "Largest cells of the cost map", os.path.join(img, "cost_top_cells.png"), n=15)
 
         # ---- scaling of time with counts, per event
-        prof = {e["event_key"] if "event_key" in e else i: e for i, e in enumerate(cm["events"])}
         ev = cm["events"]
         plain = cm.get("events_plain") or []
         fits = []
-        if len(plain) == len(ev) and ev:
-            # same order: both tables are built worker by worker, then sorted by event number
-            pass
         panels = []
         y = [e["cpu_s"] for e in ev]
         for key, label in (("primaries", "Primary particles"), ("tracks", "Tracks"), ("steps", "Steps")):
@@ -280,7 +276,9 @@ def main():
                 if pj is None:
                     continue
                 for e in pj["events"]:
-                    g = gs["events"].get("%d:%d" % (wi, e["event"]))
+                    # The plugin numbers events per process from zero; the event header keeps
+                    # the number the event has in the input file.
+                    g = gs["events"].get("%d:%d" % (wi, w.get("first_event", 0) + e["event"]))
                     if not g:
                         continue
                     hits = g["n_hits:tracker"] + sum(v for k, v in g.items() if k.startswith("n_cells:") and

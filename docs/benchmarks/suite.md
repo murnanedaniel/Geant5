@@ -59,9 +59,16 @@ Throughput is measured with all workers of a layout started together on one node
 
 By default nothing is pinned, as in production. `--pin compact` gives each worker its own cores.
 
-Worker `w` of a layout reads its own range of input events and runs with seed `seed + w`. `ddsim` numbers the events
-of each process from zero and derives the event seed from the run seed and the event number, so one seed for all
-workers would give every worker the same random streams.
+Worker `w` of a layout gets its own input file, cut from the golden file, and runs with seed `seed + w`. Geant4
+numbers the events of each process from zero. If the event seed follows from the run seed and that number, one
+seed for all workers would give every worker the same random streams; separate seeds rule that out. (The cut
+replaces `skipNEvents`, which fails on the golden file, issue #6.)
+
+Three rates are reported. The event-loop rate is measured, but in a short run it includes the idle tail at the
+end, when threads run out of events one after the other. `events_per_node_hour_long_run` leaves the tail out: it
+is threads times events divided by thread time, over the events that are not the first of their thread, where
+thread time runs from the end of the thread's previous event to the end of this one. It includes input, output and
+waiting. The baseline report checks it against one long run.
 
 ## The benchmark plugin
 

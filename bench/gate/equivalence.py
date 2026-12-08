@@ -48,8 +48,8 @@ def extract(paths):
     import uproot
     events = {}
     for index, path in enumerate(paths):
-        # Every ddsim process numbers its events from zero, so in a sample of several files
-        # the key is 'file index:event number'. Give the files in the same order on both sides.
+        # Event numbers can repeat between the files of a sample, so with several files the
+        # key is 'file index:event number'. Give the files in the same order on both sides.
         prefix = "%d:" % index if len(paths) > 1 else ""
         with uproot.open(path) as f:
             t = f["events"]
