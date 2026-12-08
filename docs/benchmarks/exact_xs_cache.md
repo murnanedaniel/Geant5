@@ -9,6 +9,7 @@ applied to Geant4 11.3.2 by `stack/patch_source.sh`. Result files are in `result
 | Quantity | Value | Where from |
 |---|---|---|
 | Bit identity against the image build, 256 golden events, one thread, all 37 collections | identical, 0 of 256 events differ | jobs 62884802 and 62885738 |
+| Bit identity at 16 x 8 threads, candidate against control, both with the per-event seeding patch of issue 10 | identical, 0 of 256 events differ | job 62892183 |
 | CPU time of the event loop, patched over unpatched Geant4 (both from source), paired by worker | 0.983 (log ratio -0.017, standard error 0.0018) | job 62885738, 32 workers x 8 events |
 | The same, paired by event | 0.984 (log ratio -0.017, standard error 0.0008) | 224 events |
 | The same, patched over the image build | 0.987 | |
@@ -76,6 +77,15 @@ golden events, fingerprints of all collections compared event by event.
 | 62884802 | identical (256 events, 37 collections) | identical | identical |
 | 62885738 | identical (256 events, 37 collections) | identical | identical |
 
+### With threads
+
+PR 25 added a DD4hep patch (`stack/patches/dd4hep/0001-event-seed-per-thread.patch`) with which runs of the golden
+steering are bit-identical across thread layouts. On top of it we compared control and candidate at the production
+layout in job 62892183: 16 processes x 8 threads each, side by side on one node, with the per-worker input slices of
+`bench.py`. Both sides carry the seeding patch (`base_patches.txt`, `patch_apply*.log`). For the Geant4 candidate each side has its own DD4hep with that patch, built against its Geant4. The 256 events are
+identical in all 37 collections. This check is against the control and not the image build, because the seeding patch
+changes the random streams.
+
 ## Paired timing
 
 | Pair (job 62885738) | Loop CPU ratio | Log ratio by worker (s.e.) | Log ratio by event (s.e.) |
@@ -120,7 +130,6 @@ Geant4 (hadronic cross sections, `G4CrossSectionDataStore`). Nothing has been se
   and other particles: no profile of the patched build was taken.
 - Physics lists other than `FTFP_BERT`, and data sets whose cross section could depend on more than particle,
   kinetic energy and material.
-- Bit identity with threads: THREADED_GATE
 - Bit identity beyond the first 256 golden events.
 - Memory: one entry per material and process per thread. The node peak in the long run is 91.5 GiB against 91.7
   for stock; no separate measurement.
