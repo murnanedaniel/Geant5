@@ -10,6 +10,7 @@ applied to DD4hep `a3fdbc43` (the `colliderml` fork) by `stack/patch_source.sh`.
 | Quantity | Value | Where from |
 |---|---|---|
 | Bit identity against the image build, 256 golden events, one thread, all 37 collections | identical, 0 of 256 events differ | jobs 62884802 and 62885738 |
+| Bit identity at 16 x 8 threads, candidate against control, both with the per-event seeding patch of issue 10 | identical, 0 of 256 events differ | job 62892183 |
 | CPU time of the event loop, patched over unpatched DD4hep (both from source), paired by worker | 0.970 (log ratio -0.030, standard error 0.0015) | job 62885738, 32 workers x 8 events |
 | The same, paired by event | 0.971 (log ratio -0.027, standard error 0.0008) | 224 events |
 | The same, patched over the image build | 0.962 | |
@@ -73,6 +74,15 @@ One thread per process, because the multithreaded run is not seed-reproducible (
 event twice with one thread (issue 5); the fingerprint compares the first copies and reports that the second copies
 agree with them.
 
+### With threads
+
+PR 25 added a DD4hep patch (`stack/patches/dd4hep/0001-event-seed-per-thread.patch`) with which runs of the golden
+steering are bit-identical across thread layouts. On top of it we compared control and candidate at the production
+layout in job 62892183: 16 processes x 8 threads each, side by side on one node, with the per-worker input slices of
+`bench.py`. Both sides carry the seeding patch (`base_patches.txt`, `patch_apply*.log`). The 256 events are
+identical in all 37 collections. This check is against the control and not the image build, because the seeding patch
+changes the random streams.
+
 ## Paired timing
 
 The three pools of the gate run the same events with the same seeds on the same node at the same time, so their CPU
@@ -135,6 +145,5 @@ changes, so the patch belongs upstream in DD4hep after a rebase onto upstream `m
   build was taken.
 - Runs with suspended tracks. The compression switches itself off once a track has been suspended; no such run was
   made, so that path is checked only by reading.
-- Bit identity with threads: THREADED_GATE
 - Bit identity beyond the first 256 golden events.
 - Memory: the 6.6% higher node peak RSS in the long run is one sample (see above).
