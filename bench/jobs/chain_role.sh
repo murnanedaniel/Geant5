@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# One node of the WP3 chain measurements. Usage: chain_role.sh <role> <result dir>
+# One node of the WP3 chain measurements. Usage: chain_role.sh <role>[+<role>...] <result dir>
+# Roles joined with + run one after the other on the node; their fingerprints run after the last stage, so that
+# they do not share the node with a measured stage.
 #
 # Paths: the reference layout writes to CFS, as the v23 production does ($G5_CFS); variants say where they write.
 #   $G5_CFS/golden/runs/<w>/edm4hep.root      the golden unit, 16 runs x 1,024 stock events (CFS, as production)
@@ -29,7 +31,9 @@ stage() {  # stage <role tag> <stage> <runs dir> <config> <units> <concurrency> 
         --events-per-unit $ev --work "$res/work_$tag" --result "$res/$tag.json" --label "$tag" "$@" | tail -1
     stamp "stage $s ($tag) rc=${PIPESTATUS[0]}"
 }
-fp() {  # fp <tag> <base> <dirs...>
+FPS=()
+fp() { FPS+=("$(printf '%q ' "$@")"); }   # deferred to the end of the node's roles
+fp_now() {  # fp_now <tag> <base> <dirs...>
     local tag="$1" base="$2"; shift 2
     stamp "fingerprint $tag"
     G5_MOUNTS="$G5_MOUNTS:/global/cfs/cdirs/m4958:/pscratch/sd/d/danieltm" \
@@ -52,6 +56,9 @@ golden_merge() {  # merge runs 4q..4q+3 of the golden unit on this node, copy to
     stamp "golden merged"
 }
 
+IFS='+' read -r -a ROLES <<< "$role"
+for role in "${ROLES[@]}"; do
+stamp "start $role"
 case "$role" in
 # ---- phase B: digitisation and tracking ----------------------------------------------------------------------
 digi_ref)      # v23 production packing: 16 runs per node, 16 threads each, everything on CFS
@@ -116,4 +123,7 @@ tables_ref)       # after both Pandora halves: tables of all 16 runs at once (v2
 *)
     echo "unknown role $role"; exit 2 ;;
 esac
-stamp "role $role done"
+stamp "stages of $role done"
+done
+for f in "${FPS[@]}"; do eval "fp_now $f"; done
+stamp "roles ${ROLES[*]} done"
