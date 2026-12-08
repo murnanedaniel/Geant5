@@ -1,0 +1,10 @@
+patching file DDG4/include/DDG4/Geant4Random.h
+patching file DDG4/plugins/Geant4EventSeed.cpp
+patching file DDG4/plugins/Geant4EventSeed.h
+patching file DDG4/python/DDSim/DD4hepSimulation.py
+patching file DDG4/python/DDSim/Helper/Random.py
+patching file DDG4/src/Geant4Random.cpp
+applied 0001-event-seed-per-thread.patch (d9188d5d77aa)
+patching file DDG4/include/DDG4/Geant4SensDetAction.h
+patching file DDG4/src/Geant4SensDetAction.cpp
+applied sd-collection-id-cache.patch (c0545988b9bc)
