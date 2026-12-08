@@ -36,7 +36,7 @@ t0=$(date +%s.%N)
 "$repo/stack/run_in_image.sh" bash "$repo/bench/generation/gen_pack.sh" "$1" "$local" "$2" "${@:3}" > "$out/pack.log" 2>&1
 rc=$?
 t1=$(date +%s.%N)
-kill "$sampler" 2>/dev/null
+kill "$sampler" 2>/dev/null; wait "$sampler" 2>/dev/null
 rm -rf "$local"
 echo "{\"t0\": $t0, \"t1\": $t1, \"rc\": $rc}" > "$out/node.json"
 python3 "$here/gen_summary.py" --label "$label" --out-dir "$out" --result "$result" --tarball "$tarball" \
