@@ -1,0 +1,19 @@
+# Sourced by the per-node role scripts. Stages the Geant4 data on the node and defines
+# `inimage`, which runs a command in the pinned image with the benchmark environment.
+set -uo pipefail
+: "${G5_WORK:?source bench/jobs/env_perlmutter.sh (or your site file) first}"
+G5_REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+export G5_GIT_COMMIT="${G5_GIT_COMMIT:-$(git -C "$G5_REPO_DIR" rev-parse HEAD)$(git -C "$G5_REPO_DIR" status --porcelain | head -1 | sed 's/.*/-dirty/')}"
+
+# Geant4 datasets: about 2 GB, copied once per node to memory-backed /tmp so that start-up
+# does not depend on the shared file system.
+export G5_G4DATA="/tmp/g5_g4data_$USER"
+if [ ! -f "$G5_G4DATA/.complete" ]; then
+    mkdir -p "$G5_G4DATA"
+    cp -rL "$G5_G4DATA_SRC"/. "$G5_G4DATA"/ && touch "$G5_G4DATA/.complete"
+fi
+
+export G5_MOUNTS="$G5_WORK:$G5_SCRATCH:/tmp"
+inimage() { "$G5_REPO_DIR/stack/run_in_image.sh" "$@"; }
+bench() { inimage python3 "$G5_REPO_DIR/bench/bench.py" "$@"; }
+stamp() { echo "[$(date -u +%H:%M:%S) $(hostname)] $*"; }
