@@ -1,0 +1,21 @@
+[15:23:33 nid200115] role samples, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/issue1/runs/free_calo/62879736, scratch /pscratch/sd/d/danieltm/geant5_issue1/62879736/samples, commit 7acdc91333a85ee392238379c864211186b7afbb
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/issue1/runs/free_calo/62879736/throughput_16x8_samples_stock.json
+throughput 16x8: 12988.9 events/node-hour steady, 9875.4 outer, peak node 69.22 GB, worker peak 4818.6 MB
+  LongStripEndcapReadout               SimTrackerHit               32.0 kB/event    0.5%
+  PixelEndcapReadout                   SimTrackerHit               24.7 kB/event    0.4%
+  MuonBarrelHits                       SimTrackerHit                6.4 kB/event    0.1%
+  event parameters                                                  2.7 kB/event    0.0%
+  EventHeader                          EventHeader                  0.2 kB/event    0.0%
+1024 events from 16 files -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/issue1/runs/free_calo/62879736/gate_sample_stock.json
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/issue1/runs/free_calo/62879736/throughput_16x8_samples_killcalo.json
+throughput 16x8: 292082.9 events/node-hour steady, 73533.4 outer, peak node 27.31 GB, worker peak 1777.0 MB
+  ECalEndcapCollectionContributions    CaloHitContribution          0.0 kB/event    0.0%
+  HCalBarrelCollection                 SimCalorimeterHit            0.0 kB/event    0.0%
+  HCalBarrelCollectionContributions    CaloHitContribution          0.0 kB/event    0.0%
+  HCalEndcapCollection                 SimCalorimeterHit            0.0 kB/event    0.0%
+  HCalEndcapCollectionContributions    CaloHitContribution          0.0 kB/event    0.0%
+1024 events from 16 files -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/issue1/runs/free_calo/62879736/gate_sample_killcalo.json
+| n_hits:ShortStripBarrelReadout | secondary | 978.862 | -9.887% | -10.842% to -8.931% | different | 1.700% | 295853 |
+| n_hits:ShortStripEndcapReadout | secondary | 724.871 | -19.795% | -20.613% to -18.976% | different | 1.457% | 217303 |
+
+[15:31:37 nid200115] role samples done

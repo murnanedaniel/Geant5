@@ -14,4 +14,4 @@ jobs:
       - run: pip install mkdocs-material
       - run: mkdocs build --strict
       - name: Ledger is well formed
-        run: python -c "import csv,sys; r=list(csv.DictReader(open('ledger/hill_climb.csv'))); assert all(x['status'] in ('imported','measured','withdrawn') for x in r); print(len(r),'rows')"
+        run: python -c "import csv,sys; r=list(csv.DictReader(open('ledger/hill_climb.csv'))); assert all(x['status'] in ('imported','measured','withdrawn','bound') for x in r); print(len(r),'rows')"

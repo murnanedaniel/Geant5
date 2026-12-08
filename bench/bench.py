@@ -35,6 +35,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 STEERING = os.path.join(REPO, "stack", "ddsim_golden.py")
+STEERING_EXTRA = []  # --kill-calo and other options passed to every worker
 PRODUCTION_EVENTS_PER_RUN = 1280  # events per ddsim process in ColliderML production
 
 
@@ -91,6 +92,7 @@ def metadata(measurement, args):
         "overrides": {k: os.environ[k] for k in ("G5_G4_PREFIX", "G5_DD4HEP_PREFIX", "G5_ODD_COMPACT")
                       if os.environ.get(k)},
         "label": getattr(args, "label", None),
+        "steering_extra": list(STEERING_EXTRA),
     }
     inp = getattr(args, "input", None)
     if inp:
@@ -221,6 +223,7 @@ def worker_command(spec, out_dir):
     if spec.get("profile"):
         cmd.append("--profile-steps")
     cmd += spec.get("extra", [])
+    cmd += STEERING_EXTRA
     return wdir, cmd
 
 
@@ -703,6 +706,8 @@ def main(argv=None):
         p.add_argument("--seed", type=int, default=1001)
         p.add_argument("--label", default=None, help="free text stored in the result")
         p.add_argument("--keep-output", action="store_true", help="keep the EDM4hep files")
+        p.add_argument("--kill-calo", action="store_true",
+                       help="kill test (issue 1): every worker stops tracks at the calorimeter envelopes")
         p.add_argument("--core-offset", type=int, default=0,
                        help="skip this many physical cores when pinning, to share a node between measurements")
 
@@ -786,6 +791,8 @@ def main(argv=None):
     sys.path.insert(0, HERE)
     global CORE_OFFSET
     CORE_OFFSET = args.core_offset
+    if getattr(args, "kill_calo", False):
+        STEERING_EXTRA.append("--kill-calo")
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     return args.fn(args)
 

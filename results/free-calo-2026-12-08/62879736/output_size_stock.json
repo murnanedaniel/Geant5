@@ -1,0 +1,175 @@
+{
+ "schema": "geant5-output-size/1",
+ "files": [
+  "/pscratch/sd/d/danieltm/geant5_issue1/62879736/samples/stock/w000/edm4hep.root",
+  "/pscratch/sd/d/danieltm/geant5_issue1/62879736/samples/stock/w001/edm4hep.root",
+  "/pscratch/sd/d/danieltm/geant5_issue1/62879736/samples/stock/w002/edm4hep.root",
+  "/pscratch/sd/d/danieltm/geant5_issue1/62879736/samples/stock/w003/edm4hep.root",
+  "/pscratch/sd/d/danieltm/geant5_issue1/62879736/samples/stock/w004/edm4hep.root",
+  "/pscratch/sd/d/danieltm/geant5_issue1/62879736/samples/stock/w005/edm4hep.root",
+  "/pscratch/sd/d/danieltm/geant5_issue1/62879736/samples/stock/w006/edm4hep.root",
+  "/pscratch/sd/d/danieltm/geant5_issue1/62879736/samples/stock/w007/edm4hep.root",
+  "/pscratch/sd/d/danieltm/geant5_issue1/62879736/samples/stock/w008/edm4hep.root",
+  "/pscratch/sd/d/danieltm/geant5_issue1/62879736/samples/stock/w009/edm4hep.root",
+  "/pscratch/sd/d/danieltm/geant5_issue1/62879736/samples/stock/w010/edm4hep.root",
+  "/pscratch/sd/d/danieltm/geant5_issue1/62879736/samples/stock/w011/edm4hep.root",
+  "/pscratch/sd/d/danieltm/geant5_issue1/62879736/samples/stock/w012/edm4hep.root",
+  "/pscratch/sd/d/danieltm/geant5_issue1/62879736/samples/stock/w013/edm4hep.root",
+  "/pscratch/sd/d/danieltm/geant5_issue1/62879736/samples/stock/w014/edm4hep.root",
+  "/pscratch/sd/d/danieltm/geant5_issue1/62879736/samples/stock/w015/edm4hep.root"
+ ],
+ "entries": 1024,
+ "distinct_events": 1024,
+ "duplicate_entries": 0,
+ "file_mb_per_distinct_event": 6.344,
+ "file_mb_per_entry": 6.344,
+ "branch_mb_per_event_compressed": 6.34,
+ "by_collection": [
+  {
+   "collection": "ECalEndcapCollectionContributions",
+   "type": "CaloHitContribution",
+   "compressed_kb_per_event": 1115.57,
+   "uncompressed_kb_per_event": 4137.15,
+   "share": 0.1759
+  },
+  {
+   "collection": "ECalBarrelCollectionContributions",
+   "type": "CaloHitContribution",
+   "compressed_kb_per_event": 981.62,
+   "uncompressed_kb_per_event": 3689.16,
+   "share": 0.1548
+  },
+  {
+   "collection": "ECalEndcapCollection",
+   "type": "SimCalorimeterHit",
+   "compressed_kb_per_event": 965.65,
+   "uncompressed_kb_per_event": 1630.37,
+   "share": 0.1523
+  },
+  {
+   "collection": "ECalBarrelCollection",
+   "type": "SimCalorimeterHit",
+   "compressed_kb_per_event": 952.13,
+   "uncompressed_kb_per_event": 1535.48,
+   "share": 0.1502
+  },
+  {
+   "collection": "MCParticles",
+   "type": "MCParticle",
+   "compressed_kb_per_event": 708.12,
+   "uncompressed_kb_per_event": 1322.82,
+   "share": 0.1117
+  },
+  {
+   "collection": "HCalEndcapCollection",
+   "type": "SimCalorimeterHit",
+   "compressed_kb_per_event": 488.9,
+   "uncompressed_kb_per_event": 765.36,
+   "share": 0.0771
+  },
+  {
+   "collection": "HCalEndcapCollectionContributions",
+   "type": "CaloHitContribution",
+   "compressed_kb_per_event": 352.75,
+   "uncompressed_kb_per_event": 1269.43,
+   "share": 0.0556
+  },
+  {
+   "collection": "HCalBarrelCollection",
+   "type": "SimCalorimeterHit",
+   "compressed_kb_per_event": 233.92,
+   "uncompressed_kb_per_event": 365.73,
+   "share": 0.0369
+  },
+  {
+   "collection": "MuonEndcapHits",
+   "type": "SimTrackerHit",
+   "compressed_kb_per_event": 162.75,
+   "uncompressed_kb_per_event": 203.22,
+   "share": 0.0257
+  },
+  {
+   "collection": "HCalBarrelCollectionContributions",
+   "type": "CaloHitContribution",
+   "compressed_kb_per_event": 138.07,
+   "uncompressed_kb_per_event": 511.46,
+   "share": 0.0218
+  },
+  {
+   "collection": "ShortStripBarrelReadout",
+   "type": "SimTrackerHit",
+   "compressed_kb_per_event": 55.31,
+   "uncompressed_kb_per_event": 67.16,
+   "share": 0.0087
+  },
+  {
+   "collection": "PixelBarrelReadout",
+   "type": "SimTrackerHit",
+   "compressed_kb_per_event": 46.03,
+   "uncompressed_kb_per_event": 55.87,
+   "share": 0.0073
+  },
+  {
+   "collection": "ShortStripEndcapReadout",
+   "type": "SimTrackerHit",
+   "compressed_kb_per_event": 37.52,
+   "uncompressed_kb_per_event": 49.88,
+   "share": 0.0059
+  },
+  {
+   "collection": "LongStripBarrelReadout",
+   "type": "SimTrackerHit",
+   "compressed_kb_per_event": 35.92,
+   "uncompressed_kb_per_event": 43.75,
+   "share": 0.0057
+  },
+  {
+   "collection": "LongStripEndcapReadout",
+   "type": "SimTrackerHit",
+   "compressed_kb_per_event": 32.04,
+   "uncompressed_kb_per_event": 41.82,
+   "share": 0.0051
+  },
+  {
+   "collection": "PixelEndcapReadout",
+   "type": "SimTrackerHit",
+   "compressed_kb_per_event": 24.7,
+   "uncompressed_kb_per_event": 33.61,
+   "share": 0.0039
+  },
+  {
+   "collection": "MuonBarrelHits",
+   "type": "SimTrackerHit",
+   "compressed_kb_per_event": 6.4,
+   "uncompressed_kb_per_event": 7.85,
+   "share": 0.001
+  },
+  {
+   "collection": "event parameters",
+   "type": "",
+   "compressed_kb_per_event": 2.74,
+   "uncompressed_kb_per_event": 9.86,
+   "share": 0.0004
+  },
+  {
+   "collection": "EventHeader",
+   "type": "EventHeader",
+   "compressed_kb_per_event": 0.17,
+   "uncompressed_kb_per_event": 0.19,
+   "share": 0.0
+  }
+ ],
+ "by_type_kb_per_event": {
+  "CaloHitContribution": 2588.01,
+  "SimCalorimeterHit": 2640.6,
+  "MCParticle": 708.12,
+  "SimTrackerHit": 400.67,
+  "other": 2.74,
+  "EventHeader": 0.17
+ },
+ "note": "per-event figures divide by distinct events; with duplicate entries they count every copy",
+ "slurm_job_id": "62879736",
+ "git_commit": "7acdc91333a85ee392238379c864211186b7afbb",
+ "image_digest": "sha256:d91907fa137af5321ea2d5cacd16e3dd13b6464f07b403cc24af4ec5b4dc0b1b",
+ "host": "nid200115"
+}

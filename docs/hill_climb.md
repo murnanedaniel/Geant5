@@ -49,6 +49,9 @@ Decided by the lab lead on 2026-12-08, after the review of the first measured ro
   It is filled for measured rows only. Imported memory figures stay in `peak_rss_per_node_as_imported`, as the
   source study wrote them ("GB", without a statement whether binary or decimal). No conversion is applied.
 - Rows imported from earlier studies keep their original figures and conventions and say `imported`.
+- A `bound` row is a measurement of a deliberately changed configuration that limits what a class of changes can
+  reach, for example the chain with the calorimeters killed. It follows the same timing convention as a measured
+  row, is outside the physics gate by construction, and is never a result to climb on.
 
 ## How a number gets into the ledger
 
