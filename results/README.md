@@ -78,7 +78,12 @@ Event generation of the golden unit inside the pinned image, many runs per node 
 | 62882327 | debug, 1 | smoke test of the process in `sw:pr-9` and of the levers |
 | 62883241 | interactive, 4 | one lever per node: Release 1 procedure in the image, 16 runs per node, the same with `nevt_job = 50`, the same with 4,375 events per run; a packing-density probe |
 
+The `git_commit` field of the 62883241 files names commits from before a rebase: `59e2f9b` is now `202a3e5` and
+`de90906` is now `7a83866`. `bench/generation/` and `bench/jobs/generation_job.sh` are identical between each
+pair; the rest of the difference is main, merged in by the rebase.
+
 Per node: the result file (`<label>.json`), and in `<label>/` the node samples, the per-run result files and cards
-(`runs.tar.gz`) and the MadGraph log of the first run. `physics/` holds the comparison with Release 1 and the per-run
+(`runs.tar.gz`) and the MadGraph log of the first run. `physics/` holds the comparison with Release 1 per layout (`compare_pack16x16_nevt50.json`, `compare_pack16x16.json`,
+`compare_ev4375.json`; `compare_ev17500.json` pools three layouts that share seeds and is kept only as a record) and the per-run
 FxFx cross-sections and merging survivals of the Release 1 production job 43808127. The HepMC output itself (about
 40 kB per event) stays on `$PSCRATCH`.

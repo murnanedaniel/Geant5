@@ -100,7 +100,8 @@ will not be perfect.
 - Nearly all of that cost is idle cores. Two changes need no new physics and are the obvious first tests: run many
   generation runs side by side on one node (the largest process needs 0.47 GiB), or split the heavy channels into
   several jobs (`nevt_job` in the run card). Both were tried later, in the pinned image: 49.6 node-ms per event with
-  16 runs per node and `nevt_job = 50`, see [generation on the whole node](generation_packed.md).
+  16 runs per node and `nevt_job = 50`, against 563 for one run per node in the image, see
+  [generation on the whole node](generation_packed.md). That row is pending its physics gate.
 - Even the projected 25 node-ms per event is two thirds of the 36 node-ms budget for the whole chain.
   The matrix-element cost itself has to come down as well, or the budget has to say what it assumes for generation.
 - FxFx merging discards 54% of the showered events. The CPU figure above already includes that loss.

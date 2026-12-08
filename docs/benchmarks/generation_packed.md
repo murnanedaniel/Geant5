@@ -13,10 +13,12 @@ ledger convention.
 | Release 1 procedure, inside the image | 563 | 6,396 | 3% | 22.2 GiB |
 | 16 runs per node, channels split at `nevt_job = 50`, inside the image | **49.6** | 72,639 | 71% | 163.7 GiB |
 
-The best layout is 8.3 times cheaper than Release 1. It is still above the budget of 36 node-ms for the whole chain.
+The best layout is 11.4 times cheaper than the Release 1 procedure in the image. Against Release 1 outside the
+image it is 8.3 times cheaper. It is still above the budget of 36 node-ms for the whole chain.
 It is also above the projection of 25 node-ms. That projection was made for the Release 1 process, and the process in
-the image costs 35% more CPU per event (section "Levers"). The output is statistically compatible with Release 1
-(section "Physics check").
+the image costs 35% more CPU per event (section "Levers"). For this layout the cross-section is +0.90% ± 0.59% from Release 1.
+The shapes agree within the errors, which do not reach the 0.1% of the handbook. The row is pending the physics
+gate (section "Physics check").
 
 ## Setup
 
@@ -59,7 +61,7 @@ events, above the 1,024 of the ledger rule.
 | 62883241 | interactive, 4 | the levers, one per node, three to four hours each |
 
 In job 62883241 two plan lines first went to one node (`srun -r` placement). The channel split at `nevt_job = 10` also
-failed (below). We stopped those two nodes after 10 minutes and restarted them with `bench/generation/levers_b.plan`.
+failed (below). We stopped those two nodes after about 11 minutes and restarted them with `bench/generation/levers_b.plan`.
 Their clocks start at their own container start. The job script now names each node.
 
 ## Levers
@@ -67,6 +69,11 @@ Their clocks start at their own container start. The job script now names each n
 One lever per node, each on top of the previous one where marked. Wall: container start to exit. Busy threads: mean
 over the whole measurement, of 256. Peak RSS: the largest sample of the summed resident memory of all processes on
 the node.
+
+The launch windows differ. The Release 1 procedure and the unsplit 16 runs had 2 h (`levers.plan`). The split and the
+4,375-event layouts had 2.5 h (`levers_b.plan`). A longer window spreads the wait for the last run over more events, so
+part of the gain of the split over the unsplit layout can come from the window. HepMC splitting is excluded from both
+baselines and from every layout here.
 
 | Node | Runs | Events out | Wall | node-ms per event | Events per node-hour | In-loop | Busy threads | Peak RSS |
 |---|---|---|---|---|---|---|---|---|
@@ -85,7 +92,7 @@ the node.
 The image itself costs more. The Release 1 procedure gives 563 node-ms per event in the image and 411 outside it. Its
 CPU per event is 4.3 thread-seconds, against 3.2 in Release 1. The two builds differ in their integration grids, in
 their Fortran options (`-mcmodel=medium` in the image build) and in the environment. We did not test which of these
-costs the 35%.
+costs the 35%; the cause is unresolved, so 563 is the baseline for the packed rows.
 
 Many runs side by side give a factor 8.7 against the same procedure in the image. The node is still 59% idle. Each run
 spends its last channel jobs, the event collection and the shower on one or a few cores. One run took twice the median,
@@ -106,17 +113,17 @@ did not pursue it. The shower is 2% of the wall time of a run in the Release 1 p
 runs fill the cores it leaves free.
 
 Compile once: every run copies one compiled process from `/tmp`, in about a second. MadGraph still compiles its small
-Pythia 8 driver in every run, about 20 s on one core. That is under 0.1% of the CPU of a run, and we left it.
+Pythia 8 driver in every run, 6 to 11 s on one core in the logs. That is under 0.1% of the CPU of a run, and we left it.
 
 ## Packing density: a probe without a ledger row
 
 At the end of job 62883241 a free node ran 40 runs side by side, in one wave. Each run had 4,375 events and 8 cores. The allocation ended
 with 37 of 40 runs finished (files in `results/generation-2026-12-08/62883241/probe_dense40x8_ev4375/`). Counted to the
-end of the 37th run it gave 54 node-ms per event, with 177 threads busy. Peak summed RSS was 208 GiB, and the node had
-279 GiB in use. The CPU per event rose to 8.9 thread-seconds.
+end of the 37th run it gave 54 node-ms per event. From the node CPU counters over that time, 180 threads were busy and
+the CPU per event was 9.7 thread-seconds. Peak summed RSS was 208 GiB, and the node had 279 GiB in use.
 
-We posit a floor near 35 node-ms per event for this process on this node, however well it is packed: 256 threads
-at 8.9 thread-seconds per event. A density job with the split (`bench/generation/levers_c.plan`) was queued and did not
+We posit a floor near 38 node-ms per event for this process on this node, however well it is packed: 256 threads
+at 9.7 thread-seconds per event. A density job with the split (`bench/generation/levers_c.plan`) was queued and did not
 start before the CPU partition went down.
 
 ## Physics check
@@ -132,22 +139,31 @@ The reference is 102,400 Release 1 events. They are 80 of the Release 1 HepMC fi
 run by run with the 199 runs of the Release 1 production job 43808127, and so is the fraction of events that survive
 the merging. The printed cross-section scales with 1/(events requested), so runs of 4,375 events are rescaled.
 
-| Quantity | Release 1 | In the image, 17,500 per run (60 runs, 486,722 events) | In the image, 4,375 per run (95 runs, 192,513 events) |
-|---|---|---|---|
-| FxFx cross-section as printed, per 17,500 requested, mean over runs | 0.08883 ± 0.00022 (199 runs) | 0.08907 ± 0.00039, +0.27% ± 0.50%, p = 0.58 | 0.08906 ± 0.00063, +0.26% ± 0.75%, p = 0.72 |
-| Events after merging, fraction of requested | 0.46302 ± 0.00025 (199 runs) | 0.46354 ± 0.00054, +0.11% ± 0.13%, p = 0.38 | 0.46319 ± 0.00079, +0.04% ± 0.18%, p = 0.84 |
-| Jets, pT > 25 GeV, \|eta\| < 2.5: chi2 / ndf of the distribution | | 5.1 / 10, p = 0.89 | 14.7 / 10, p = 0.14 |
-| Mean number of those jets | 5.081 ± 0.017 | 5.065 ± 0.008 (-0.31% ± 0.36%) | 5.050 ± 0.012 (-0.60% ± 0.41%) |
-| Jets, pT > 30 GeV, \|eta\| < 4.5: chi2 / ndf | | 8.5 / 10, p = 0.58 | 9.4 / 10, p = 0.49 |
-| Top pT: chi2 / ndf; mean | 130.6 ± 1.0 GeV | 6.9 / 13, p = 0.91; 129.6 ± 0.4 GeV (-0.73% ± 0.83%) | 6.1 / 13, p = 0.94; 129.5 ± 0.7 GeV (-0.85% ± 0.93%) |
-| Antitop pT: chi2 / ndf | | 11.1 / 13, p = 0.60 | 6.2 / 13, p = 0.94 |
-| ttbar pT: chi2 / ndf; mean | 94.3 ± 0.9 GeV | 6.9 / 11, p = 0.81; 94.9 ± 0.4 GeV (+0.70% ± 1.07%) | 9.3 / 11, p = 0.59; 94.6 ± 0.7 GeV (+0.39% ± 1.20%) |
+Each layout is compared with Release 1 on its own. Pooled layouts would share seeds: with the seed stride used in
+job 62883241, 16 seeds recur between the split and the unsplit layout, so their samples are not independent. The seed
+scheme is now the first seed plus the run index, with first seeds 1,000,000 apart.
 
-The middle column pools 60 runs: the three nodes of job 62883241 that ran 17,500 events per run. No quantity moves by more than its
-error.
+| Quantity | Release 1 | Ledger row: 16 runs, `nevt_job = 50` (32 runs, 259,268 events) | 16 runs, unsplit (26 runs, 211,113 events) | 16 runs, 4,375 per run (95 runs, 192,513 events) |
+|---|---|---|---|---|
+| FxFx cross-section as printed, per 17,500 requested, mean over runs | 0.08883 ± 0.00022 (199 runs) | 0.08963 ± 0.00048, +0.90% ± 0.59%, p = 0.13 | 0.08842 ± 0.00066, -0.46% ± 0.78%, p = 0.56 | 0.08906 ± 0.00063, +0.26% ± 0.75%, p = 0.72 |
+| Events after merging, fraction of requested | 0.46302 ± 0.00025 (199 runs) | 0.46298 ± 0.00073, -0.01% ± 0.17%, p = 0.96 | 0.46398 ± 0.00083, +0.21% ± 0.19%, p = 0.27 | 0.46319 ± 0.00079, +0.04% ± 0.18%, p = 0.84 |
+| Jets, pT > 25 GeV, \|eta\| < 2.5: chi2 / ndf of the distribution | | 5.3 / 10, p = 0.87 | 6.2 / 10, p = 0.80 | 14.7 / 10, p = 0.14 |
+| Mean number of those jets | 5.081 ± 0.017 | 5.065 ± 0.010 (-0.31% ± 0.39%) | 5.063 ± 0.012 (-0.34% ± 0.40%) | 5.050 ± 0.012 (-0.60% ± 0.41%) |
+| Jets, pT > 30 GeV, \|eta\| < 4.5: chi2 / ndf | | 10.7 / 10, p = 0.38 | 6.2 / 10, p = 0.80 | 9.4 / 10, p = 0.49 |
+| Top pT: chi2 / ndf; mean | 130.6 ± 1.0 GeV | 6.5 / 13, p = 0.93; 129.9 ± 0.6 GeV (-0.51% ± 0.89%) | 6.8 / 13, p = 0.91; 129.5 ± 0.7 GeV (-0.85% ± 0.92%) | 6.1 / 13, p = 0.94; 129.5 ± 0.7 GeV (-0.85% ± 0.93%) |
+| Antitop pT: chi2 / ndf | | 9.2 / 13, p = 0.76 | 13.0 / 13, p = 0.45 | 6.2 / 13, p = 0.94 |
+| ttbar pT: chi2 / ndf; mean | 94.3 ± 0.9 GeV | 10.6 / 11, p = 0.48; 94.7 ± 0.6 GeV (+0.50% ± 1.14%) | 5.5 / 11, p = 0.90; 95.2 ± 0.6 GeV (+0.98% ± 1.18%) | 9.3 / 11, p = 0.59; 94.6 ± 0.7 GeV (+0.39% ± 1.20%) |
+
+For the ledger layout the cross-section is 1.5 standard deviations above Release 1. Against the unsplit layout it is
++1.37% ± 0.92%, so the split itself is not resolved from zero at this size.
+The shape tests give p from 0.38 to 0.93. The largest shifts are 1.5 standard deviations, in the cross-section of the ledger layout and in the jet mean of the
+4,375-event layout. The ledger row
+stays pending the physics gate: the errors are too large for the 0.1% of the handbook (below).
+Files: `results/generation-2026-12-08/physics/compare_pack16x16_nevt50.json`, `compare_pack16x16.json`,
+`compare_ev4375.json`.
 
 Statistical power: the reference sample sets it. The mean jet multiplicity is resolved to about 0.4%, the mean top
-pT to about 0.9%. The cross-section is resolved to 0.5% and the merging survival to 0.13%. The 0.1% of the handbook
+pT to about 0.9%. For the ledger layout the cross-section is resolved to 0.6% and the merging survival to 0.17%. The 0.1% of the handbook
 gate is not reached for the jet and top observables, and the Release 1 HepMC files left on disk cannot reach it.
 Signed NLO weights make the errors larger than the event counts suggest.
 

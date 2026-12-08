@@ -1,4 +1,4 @@
-# Second half of the lever job 62883241, started 25 minutes in on the two nodes that the first plan
+# Second half of the lever job 62883241, started about 11 minutes in on the two nodes that the first plan
 # had not used correctly (two lines on one node, see generation_job.sh). Same format as levers.plan.
 # Lever 1 + 2: 16 runs of 16 cores, channels split into jobs of at most 50 events (nevt_job).
 pack16x16_nevt50    16  16 17500 13000003 9000 50 1 100

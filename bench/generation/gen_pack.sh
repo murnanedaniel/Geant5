@@ -8,7 +8,9 @@
 # process is compiled once, never per run). Each of <slots> slots starts runs one after the
 # other, each with its own seed and its own work directory, until <launch window s> seconds
 # after the start of this script; a run that starts inside the window is always finished.
-# Seeds: <first seed> + 100000 * run index. Run index k goes to slot k mod <slots>.
+# Seeds: <first seed> + run index. Plans space first seeds by 1,000,000, so layouts never share a seed
+# (the earlier stride of 100000 made 16 seeds recur across two layouts of job 62883241).
+# Run index k goes to slot k mod <slots>.
 set -uo pipefail
 tarball="${1:?process tarball}"
 local="${2:?node-local dir}"
@@ -32,7 +34,7 @@ echo "{\"t_pack_start\": $t0, \"t_template_ready\": $(date +%s.%N)}" > "$out/pac
 slot() {
     local s=$1 k=$1
     while [ $(( $(date +%s) - t0 )) -lt "$window" ] && [ "$k" -lt "$max_runs" ]; do
-        bash "$here/gen_run.sh" "$tpl" "$local/run_$k" "$out/run_$k" "$events" $((seed0 + 100000 * k)) \
+        bash "$here/gen_run.sh" "$tpl" "$local/run_$k" "$out/run_$k" "$events" $((seed0 + k)) \
             "$cores" "$nevt_job" "$shower_jobs"
         k=$((k + slots))
     done

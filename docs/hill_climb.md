@@ -18,7 +18,7 @@ other rows are imported from earlier ColliderML studies, with the timing convent
 | Stage | node-ms per event | Status | Note |
 |---|---|---|---|
 | Event generation (MadGraph NLO + Pythia) | 411 | measured | 8,759 events per node-hour, tarball staging included; the node is 3% busy |
-| Event generation, 16 runs per node, channels split (pinned image) | 49.6 | measured | 72,639 events per node-hour, long run, start-up and the wait for the last run included; the node is 71% busy |
+| Event generation, 16 runs per node, channels split (pinned image) | 49.6 | measured, physics gate pending | 72,639 events per node-hour, long run, start-up and the wait for the last run included; the node is 71% busy |
 | Geant4, as shipped | 258 | measured | 13,963 events per node-hour, 16 x 8 threads, long run, start-up and exit included |
 | Geant4, as shipped (earlier figure) | 552 | imported | 6,517 events per node-hour in a run of 32 events per process, see issue #12 |
 | Geant4, first optimisation round | 165 | imported | 21,846 events per node-hour; a short run as well, and not yet shown equivalent to stock |
@@ -36,13 +36,9 @@ and 8.0. Their CPU work is 16.3 node-ms at low packing. The earlier last line of
 generation") rested on the imported optimisation row, which failed the physics gate and was measured on a short run.
 What replaces it is a decision for the ledger's owner (issue #12).
 
-With generation packed on the node (49.6, [generation on the whole node](benchmarks/generation_packed.md)) and the
-stages after Geant4 packed (39.4), the measured chain is 347 node-ms per event, 9.6 times the budget. Geant4 as
-shipped is then three quarters of it.
-
-With generation packed on the node (49.6) in place of one run per node, the measured part is 308 node-ms per event
-and the chain with the imported rows about 473, 13 times the budget. Generation alone is then 1.4 times the
-budget of the whole chain.
+With generation packed on the node ([generation on the whole node](benchmarks/generation_packed.md)), the
+measured chain is 467 node-ms per event with the stages after Geant4 as production runs them, 13 times the budget.
+With those stages packed it is 347, 9.6 times the budget. The packed generation row is pending its physics gate.
 
 Disk: 1.76 MB per event as written today, about 1.0 MB as a lossless compact copy.
 
