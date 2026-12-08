@@ -15,3 +15,6 @@ for q in 0 1 2 3; do
         bash "$repo/bench/jobs/chain_golden.sh" "$q" "$res" > "$res/role_q$q.log" 2>&1 &
 done
 wait
+n=$(ls "$G5_SCRATCH"/golden/q*/g4/w*/edm4hep.root 2>/dev/null | wc -l)
+echo "$n of 64 worker outputs"
+[ "$n" -eq 64 ]
