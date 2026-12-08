@@ -1,0 +1,6 @@
+[15:21:13 nid200113] role repeat, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/issue1/runs/free_calo/62879736, scratch /pscratch/sd/d/danieltm/geant5_issue1/62879736/repeat, commit 7acdc91333a85ee392238379c864211186b7afbb-dirty
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/issue1/runs/free_calo/62879736/throughput_16x8_longrun_killcalo_seed4001.json
+throughput 16x8: 329706.5 events/node-hour steady, 263632.8 outer, peak node 30.03 GB, worker peak 1974.2 MB
+single thread: 1.053 CPU-s per event over 32 events, peak RSS 1616 MB
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/issue1/runs/free_calo/62879736/single_thread_killcalo.json
+[15:26:14 nid200113] role repeat done
