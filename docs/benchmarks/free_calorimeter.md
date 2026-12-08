@@ -1,7 +1,9 @@
 # Free-calorimeter floor (issue 1)
 
-With the calorimeters free, one golden event still costs **121 node-ms** of measured node time after generation,
-and **24.7 node-ms** of CPU work. The budget is 36 node-ms. The measured floor is above 25, so Gate 2 selects its
+With the calorimeters killed, Geant4 costs **13.6 node-ms** per golden event (outer, long run; stock is 258), and
+this measured bound has a ledger row. With digitisation and tracking measured on the same kind of events and the
+imported costs of Pandora and table writing, the derived floor is about 121 node-ms of node time after generation,
+and about 25 node-ms of CPU work. The budget is 36 node-ms. The derived floor is above 25, so Gate 2 selects its
 third branch: no transport work can reach the goal alone, and chain engineering (WP3) leads until the floor is under
 10. Measured on 2026-12-08, Slurm job 62879736 (three CPU nodes, interactive). The result files record commits
 7acdc91 and 6668bff; after the rebase onto `main` the same changes are 5f42009 and b7a2ff6. Result files: [`results/free-calo-2026-12-08/62879736/`](https://github.com/murnanedaniel/Geant5/tree/main/results/free-calo-2026-12-08/62879736).
@@ -12,24 +14,26 @@ showers, shower libraries, surrogates).
 
 ## The two floors
 
-Both columns count the same stages. They are kept apart because they are improved by different work: the first is
+Derived, not measured. This table is a sum of components, two measured here and two imported from another study under another timing
+convention. No chain was run end to end, so it has no ledger row. Both columns count the same stages. They are kept apart because they are improved by different work: the first is
 what a node is charged today, the second is what is left if every core were busy all the time.
 
 | Stage | Measured node time (node-ms per event) | CPU work (node-ms per event) | Source |
 |---|---|---|---|
-| Geant4, calorimeters killed | 13.6 | 10.5 | measured: long run, 16 x 8 threads, 1,024 events per worker |
+| Geant4, calorimeters killed | 13.6 | 10.8 | measured: long run, 16 x 8 threads, 1,024 events per worker; CPU is total process CPU, 1.380 core-s per event |
 | Digitisation and ACTS tracking (v23), on the same kind of events | 11.2 | 3.0 | measured: 16 runs x 1,024 events, 16 threads each |
 | Pandora particle flow | 47 | 7.4 | imported: v23 rehearsal, stock events |
 | Reco tables and packaging | 49 | 3.8 | imported: v23 rehearsal, stock events |
-| **Floor after generation** | **120.8** | **24.7** | |
+| **Floor after generation, derived** | **about 121** | **about 25.0** | |
 | Budget | 36 | 36 | |
 
 Generation (411 node-ms, [generation](generation.md)) is not in either floor.
 
 Gate 2 in [the strategy](../plan/strategy.md) reads the measured floor: 121 node-ms is above 25, the third branch.
-The CPU-work floor, 24.7, lies in the second branch and at its upper edge. Even with a node that is fully used,
-the rest of the chain would leave 11 node-ms for the whole calorimeter simulation. Of the 24.7, Pandora and the
-tables (11.2) are imported figures measured on stock events, and Geant4 in the tracker is 10.5.
+The CPU-work floor is 25.0 at this precision, on the boundary between the second and third branches. With the
+event-loop CPU of Geant4 (1.344 core-s per event, 10.5 node-ms) in place of the total it is 24.7. Even with a node
+that is fully used, the rest of the chain would leave about 11 node-ms for the whole calorimeter simulation. Of the
+CPU floor, Pandora and the tables (11.2) are imported figures measured on stock events.
 
 ## How the calorimeters were killed
 
@@ -42,8 +46,13 @@ and belongs to the volume it started in. A track whose first step starts inside 
 Muons are stopped like everything else. Everything outside the envelopes (beam pipe, tracker and its supports,
 solenoid, muon system, the world volume between them) is the reference configuration, unchanged.
 
-The action counts the tracks it stopped and the tracks that entered a muon-system volume, by volume and particle.
-In the cost map no step lies inside a calorimeter volume, and the ECal and HCal collections of the output are empty.
+The action counts the tracks it stopped and the boundary crossings into muon-system volumes, by volume and
+particle.
+
+A track born inside an envelope would take one step there before the action stops it. The only way to be born
+there is as a secondary of the boundary step itself, placed on the far side. This did not occur in our samples: the
+cost map (256 events) has no step in any calorimeter volume, and the ECal and HCal collections of all kept outputs
+(1,024 events, and the 16,384 of the third long run) are empty. A step of that kind would show in both.
 
 ## Geant4 with the calorimeters killed
 
@@ -89,7 +98,7 @@ thread. The stock column is the cost map of the baseline (128 events, job 628753
 | kaon | 1.6% | 21 | 131 | 3,518 | 9,375 |
 
 By process, ionisation of electrons (`eIoni`, 37%) and boundary-limited steps (45%) hold most of the time. In the
-strips an electron step costs about 12 µs. These are delta rays and conversion electrons in silicon.
+strips an electron step costs about 10 µs on average. A step limited by `eIoni` costs 12 to 13 µs. These are delta rays and conversion electrons in silicon.
 
 ### Tracks stopped at the envelopes
 
@@ -108,8 +117,9 @@ strips an electron step costs about 12 µs. These are delta rays and conversion 
 
 ### What reaches the muon system
 
-2,525 tracks per event enter a muon-system volume, with 524 GeV of kinetic energy. Almost all of them enter the
-endcaps.
+The action records 2,525 boundary crossings per event into muon-system volumes, with 524 GeV of kinetic energy.
+Each crossing is counted, so a track that crosses an internal boundary of the muon system is counted again. Almost
+all of them are into the endcaps.
 
 | Entered | Particle | Tracks per event | Kinetic energy per event (GeV) |
 |---|---|---|---|
@@ -121,8 +131,9 @@ endcaps.
 | MuonSpectrometerEndCap | mu+- | 20 | 7 |
 | MuonSpectrometerBarrel | gamma | 105 | 0.3 |
 | MuonSpectrometerBarrel | neutron | 13 | 0.2 |
+| MuonSpectrometerBarrel | mu+- | 0.38 | 0.03 |
 
-The barrel sees no muons. Our reading, which we have not checked by tracing tracks: the endcap entries are forward particles that pass the HCal endcap
+Our reading, which we have not checked by tracing tracks (issue #18): the endcap entries are forward particles that pass the HCal endcap
 through the world volume at small radius, and the barrel entries are low-energy photons and neutrons from the gaps
 between the calorimeter envelopes. The muon system holds 1.0% of the stepping time that remains. Nothing reaches
 it through a calorimeter.
@@ -145,10 +156,13 @@ volumes (pixels, both strip systems, PST, beam pipe), from the two cost maps.
 | **All** | **508,971** | **176,543** | **2,593** | **1,075** |
 
 About 59% of the stock tracker stepping time is absent when the calorimeters are absent, and most of it is neutrons
-and photons. This is a difference between two runs; we did not record ancestry. Pions, kaons and muons come from the
-vertex and are unchanged within 2%.
+and photons. The 59% is a difference between two runs and has no ancestry attribution: we did not record which
+tracks descend from a calorimeter. Tracker steps of charged pions change by -2.3%, of kaons by +1.5%, and of muons by
+-12.6%.
 
-The hits agree. The same golden events were run stock and killed, with one seed, and compared with
+The hits agree. This is a bound run and not a physics candidate, so a large difference is expected: the
+calorimeter backscatter is removed. Tracker hits fall by 15.1% and the energy deposited in the tracker by 15.7%.
+The same golden events were run stock and killed, with one seed, and compared with
 `equivalence.py --paired`; the full report is `equivalence_stock_vs_killcalo.md`.
 
 | Collection | Stock hits per event | Change with the calorimeters killed |
@@ -178,13 +192,16 @@ process" leaves out the start of the containers; CPU is user plus system time of
 | Input | Events | Outer node-ms | In process node-ms | CPU node-ms | Thread-s in ACTS per event | Peak RSS per run (GiB) | Output MB per event |
 |---|---|---|---|---|---|---|---|
 | killed, 16 x 1,024 (the floor) | 16,384 | 11.2 | 5.3 | 3.0 | 0.83 | 5.1 | 1.49 |
-| killed, 16 x 64 | 1,024 | 117.5 | 17.6 | 4.0 | 0.74 | 2.3 | 1.68 |
-| stock, 16 x 64 | 1,024 | 145.2 | 50.2 | 9.5 | 5.85 | 6.0 | 8.73 |
+| killed, 16 x 64 (15 runs completed) | 960 | 117.5 | 17.6 | 3.95 | 0.74 | 2.3 | 1.68 |
+| stock, 16 x 64, the same 15 runs | 960 | | 53.7 | 9.51 | | 6.0 | |
+| stock, 16 x 64, all 16 runs | 1,024 | 145.2 | 50.2 | 9.48 | 5.85 | 6.0 | 8.73 |
 | stock, v23 rehearsal, 16 x 1,280 (imported) | 20,480 | 69 | | 8.4 | | 11 | |
 
 In every pool the containers take about 90 s to start on a node. In the long pool that is 5.5 of the 11.2 node-ms.
-In the 64-event pools it dominates, so those two are compared on the in-process and CPU columns. There, the same
-1,024 events cost 2.4 times more CPU with the calorimeters simulated. In the stock pool most of the ACTS thread time
+In the 64-event pools it dominates, so those two are compared on the in-process and CPU columns. In the killed
+64-event pool, run 8 did not start: its container failed at start-up (`pasta failed with exit code 1`), before
+`digi_and_reco.py` ran. On the 15 runs both pools completed, the same events cost 2.4 times more CPU with the
+calorimeters simulated. Stock tracking here has 64 events per worker only. In the stock pool most of the ACTS thread time
 is `RootParticleWriter`, 4.9 thread-s per event. It writes every truth particle, and with the calorimeters there
 are 4.4 times more of them. On the killed events the two largest items
 are the Arrow converters of measurements and simulated hits (0.22 thread-s each per event). A calorimeter shortcut
@@ -219,7 +236,7 @@ python3 bench/free_calo_report.py --costmap costmap_killcalo.json \
 ## What was not checked
 
 - Pandora and table writing on these events; both are imported, from stock events and another timing convention.
-- Where the muon-system entries come from; the reading above is not checked track by track.
+- Where the muon-system crossings come from, and how many distinct tracks they are (issue #18).
 - The albedo share by ancestry. The 59% is a difference between two runs.
 - Digitisation and tracking on stock events at production run length; the stock pool has 64 events per run.
 - Whether the 90 s container start is paid once per node in production; it was paid once per pool here.
