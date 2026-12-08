@@ -1,6 +1,6 @@
-# Exact speedup: the collection lookup at every hit (issue 22)
+# Exact speedup: the collection lookup at every hit
 
-WP2, candidate 2. Measured on 2026-12-08 in the pinned image on Perlmutter CPU nodes. The patch is
+WP2, candidate 2, from issue 22. Measured on 2026-12-08 in the pinned image on Perlmutter CPU nodes. The patch is
 [`stack/patches/dd4hep/sd-collection-id-cache.patch`](https://github.com/murnanedaniel/Geant5/blob/main/stack/patches/dd4hep/sd-collection-id-cache.patch),
 applied to DD4hep `a3fdbc43` (the `colliderml` fork) by `stack/patch_source.sh`. Result files are in
 `results/exact-2026-12-08/`.
@@ -28,9 +28,9 @@ return G4SDManager::GetSDMpointer()->GetCollectionID(SensitiveDetectorName + "/"
 
 `G4HCtable::GetCollectionID(const G4String&)` then builds the string "detector/collection" once more for every
 registered collection to compare it (Geant4 11.3.2, `source/digits_hits/detector/src/G4HCtable.cc`). The names are
-longer than the 15 characters of the short-string buffer, so each of these strings is a heap allocation. The
-telemetry counted 53% of all allocation calls of the event loop here, about 7 million per event, and 0.9% of the CPU
-time (issue 22).
+longer than the 15 characters of the short-string buffer, so each of these strings is a heap allocation. In the
+telemetry this lookup is 53% of all allocation calls of the event loop, about 7 million per event. Its CPU cost is
+0.9% of the loop (issue 22).
 
 The id of a collection does not change after the sensitive detectors are registered.
 `Geant4SensDetActionSequence::begin()` already asks for it once per collection at the start of every event, to hand
@@ -39,7 +39,7 @@ the new collection to Geant4.
 ## The change
 
 `begin()` keeps the ids it looks up in a new member, `std::vector<int> m_collectionIDs`, and `collection()` uses them.
-If `collection()` is called for an index that `begin()` has not seen, it asks Geant4 as before. The value used is the
+For an index without a stored id, `collection()` asks Geant4 as before. The value used is the
 same integer either way. The sequence objects are per worker thread in DDG4, like the `m_hce` pointer that `begin()`
 already sets, so the member needs no locking.
 
@@ -70,11 +70,11 @@ differences of up to about 1% that have nothing to do with the build (the truth-
 difference of 0.2% says nothing. That is in line with the 0.9% the lookup cost in the telemetry. The first gate job
 (62884802) gave 7% because its candidate pool ran alone on the second socket; that layout was replaced.
 
-## Long run (ledger convention)
+## Long run
 
-Job 62888074 (interactive, 4 nodes) ran the long run of the ledger convention on the patched build and, on another
-node at the same time, on the stock image build: 16 processes x 8 threads, every process simulating all 1,024 golden
-events with its own seed (3001 + process).
+In job 62888074 (interactive QOS) we ran the long run of the ledger convention on the patched build, and at the same
+time on another node on the stock image build. The layout is 16 processes x 8 threads. Every process simulates all
+golden events, with its own seed.
 
 | Build (job 62888074) | Events per node-hour, outer | node-ms per event | In the event loops | CPU-s per event (loop) | Peak RSS, node (GiB) |
 |---|---|---|---|---|---|
