@@ -12,8 +12,8 @@ applied to Geant4 11.3.2 by `stack/patch_source.sh`. Result files are in `result
 | CPU time of the event loop, patched over unpatched Geant4 (both from source), paired by worker | 0.983 (log ratio -0.017, standard error 0.0018) | job 62885738, 32 workers x 8 events |
 | The same, paired by event | 0.984 (log ratio -0.017, standard error 0.0008) | 224 events |
 | The same, patched over the image build | 0.987 | |
-| Long run, 16 x 8, 1,024 events per worker | LONGRUN_CANDIDATE | LONGRUN_JOB |
-| Stock long run in the same job | LONGRUN_STOCK | |
+| Long run, 16 x 8, 1,024 events per worker, first start to last exit | 14,235 events per node-hour, 253 node-ms per event | job 62888074 |
+| Stock image build, the same long run on another node of the same job | 14,089 events per node-hour, 256 node-ms per event | job 62888074 |
 
 ## Why the same cross section was computed again
 
@@ -92,7 +92,23 @@ The hit rate of the table was not measured.
 
 ## Long run (ledger convention)
 
-LONGRUN_SECTION
+Job 62888074 (interactive, 4 nodes) ran the long run of the ledger convention on the patched Geant4 (preloaded
+under the image's DD4hep) and, on another node at the same time, on the stock image build: 16 processes x 8 threads,
+every process simulating all 1,024 golden events with its own seed (3001 + process).
+
+| Build (job 62888074) | Events per node-hour, outer | node-ms per event | In the event loops | CPU-s per event (loop) | Peak RSS, node (GiB) |
+|---|---|---|---|---|---|
+| stock, image build | 14,089 | 255.5 | 14,391 | 30.92 | 91.7 |
+| cross-section cache patch | 14,235 | 252.9 | 14,649 | 30.45 | 91.5 |
+| ledger value of the stock long run (job 62876519) | 13,963 | 257.8 | 14,379 | 31.02 | 90.7 |
+
+The patched run is 1.0% faster than stock outer and 1.8% in the loop, 1.5% less CPU per event. That is the size
+of the paired figure (1.7% against the unpatched control, 1.3% against the image build), but a single pair of long
+runs on two nodes does not resolve it: in the same job the collection-id candidate, with a paired effect of 0.2%,
+ran 2.5% slower than stock. The paired timing is the measure of the effect; the long run is the ledger figure.
+
+The allocation count of this job did not work for the Geant4 candidate (3,091 calls per run, which is the launching
+shell and not `ddsim`); the patch does not allocate per step, so it was not repeated.
 
 ## Upstream
 
@@ -104,5 +120,7 @@ Geant4 (hadronic cross sections, `G4CrossSectionDataStore`). Nothing has been se
   and other particles: no profile of the patched build was taken.
 - Physics lists other than `FTFP_BERT`, and data sets whose cross section could depend on more than particle,
   kinetic energy and material.
-- Bit identity with threads (issue 10) and beyond the first 256 golden events.
-- Memory: one entry per material and process per thread; not measured.
+- Bit identity with threads: THREADED_GATE
+- Bit identity beyond the first 256 golden events.
+- Memory: one entry per material and process per thread. The node peak in the long run is 91.5 GiB against 91.7
+  for stock; no separate measurement.
