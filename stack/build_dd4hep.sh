@@ -29,8 +29,8 @@ cmake --build "$build" -j "${G5_BUILD_JOBS:-$(nproc)}"
 cmake --install "$build" >/dev/null
 # shellcheck disable=SC1091
 source "$prefix/bin/thisdd4hep.sh"
-cmake -S /opt/odd -B "$build/odd" -G Ninja -DCMAKE_INSTALL_PREFIX="$prefix/odd" -DCMAKE_BUILD_TYPE=Release \
-    -DCMAKE_PREFIX_PATH="$prefix;${CMAKE_PREFIX_PATH:-}"
+CMAKE_PREFIX_PATH="$prefix:${CMAKE_PREFIX_PATH:-}" \
+    cmake -S /opt/odd -B "$build/odd" -G Ninja -DCMAKE_INSTALL_PREFIX="$prefix/odd" -DCMAKE_BUILD_TYPE=Release
 cmake --build "$build/odd" -j "${G5_BUILD_JOBS:-$(nproc)}"
 cmake --install "$build/odd" >/dev/null
 echo "DD4hep installed in $prefix, ODD plugin in $prefix/odd/lib"

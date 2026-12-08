@@ -1,0 +1,461 @@
+// Geant5 benchmark plugin for DDG4.
+//
+// Four actions, attached by stack/ddsim_golden.py:
+//   G5BenchEventAction  per-event wall and CPU time, primaries, tracks, steps, memory
+//   G5BenchTrackAction  tracks by particle type and creator process
+//   G5BenchStepAction   steps and time by volume, particle type, physics process, energy
+//   G5BenchRunAction    writes everything to one JSON file at the end of the run
+//
+// How time is attributed. The stepping action reads the CPU time-stamp counter when it
+// is entered and when it returns. The time between the return of the previous call and
+// the entry of this call is charged to this step. That interval holds everything Geant4
+// did for the step: physics, navigation, field propagation, the sensitive detector, and,
+// for the first step of a track, the track's set-up. The profiler's own work is outside
+// the interval. What the stepping action cannot see (event set-up, the end-of-event work
+// of the particle handler, output writing, input reading) is reported per event as the
+// difference between the event cycle time and the sum over steps.
+//
+// The event action alone costs nothing per step and is safe to attach to timing runs.
+// The stepping action slows the run and is for cost maps only.
+//
+// All state is kept per thread and merged under a mutex at the end of each event, so the
+// plugin works for the serial run manager and for any number of worker threads.
+
+#include <DDG4/Factories.h>
+#include <DDG4/Geant4EventAction.h>
+#include <DDG4/Geant4RunAction.h>
+#include <DDG4/Geant4SteppingAction.h>
+#include <DDG4/Geant4TrackingAction.h>
+
+#include <G4Event.hh>
+#include <G4LogicalVolume.hh>
+#include <G4Material.hh>
+#include <G4ParticleDefinition.hh>
+#include <G4PrimaryVertex.hh>
+#include <G4Run.hh>
+#include <G4Step.hh>
+#include <G4StepPoint.hh>
+#include <G4Threading.hh>
+#include <G4Track.hh>
+#include <G4VPhysicalVolume.hh>
+#include <G4VProcess.hh>
+#include <G4VSensitiveDetector.hh>
+
+#include <chrono>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <ctime>
+#include <fstream>
+#include <mutex>
+#include <string>
+#include <unordered_map>
+#include <vector>
+#include <x86intrin.h>
+
+namespace {
+
+  using Clock = std::chrono::steady_clock;
+
+  double threadCpuSeconds() {
+    struct timespec ts {};
+    clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts);
+    return double(ts.tv_sec) + 1e-9 * double(ts.tv_nsec);
+  }
+
+  double processCpuSeconds() {
+    struct timespec ts {};
+    clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &ts);
+    return double(ts.tv_sec) + 1e-9 * double(ts.tv_nsec);
+  }
+
+  void readRssKb(long& rss, long& hwm) {
+    rss = hwm = 0;
+    std::ifstream in("/proc/self/status");
+    std::string line;
+    while (std::getline(in, line)) {
+      if (line.rfind("VmRSS:", 0) == 0) rss = std::atol(line.c_str() + 6);
+      else if (line.rfind("VmHWM:", 0) == 0) hwm = std::atol(line.c_str() + 6);
+    }
+  }
+
+  struct Cell {
+    uint64_t steps = 0;
+    uint64_t ticks = 0;
+    double length_mm = 0;
+    double edep_mev = 0;
+  };
+
+  struct TrackCell {
+    uint64_t tracks = 0;
+    double ekin_mev = 0;
+  };
+
+  struct EventRec {
+    int event = -1;
+    int thread = 0;
+    uint64_t primaries = 0;
+    uint64_t tracks = 0;
+    uint64_t steps = 0;
+    uint64_t step_ticks = 0;
+    double wall_s = 0;        // begin of event action to end of event action
+    double cpu_s = 0;         // same interval, thread CPU time
+    double cycle_wall_s = 0;  // previous end of event on this thread to this one
+    double cycle_cpu_s = 0;
+    double edep_mev = 0;
+    long rss_kb = 0;
+    long hwm_kb = 0;
+  };
+
+  // Energy bins: decades of pre-step kinetic energy, 1 keV to 100 GeV.
+  constexpr int kNumEnergyBins = 10;
+  const char* const kEnergyBinNames[kNumEnergyBins] = {
+      "<1keV", "1-10keV", "10-100keV", "0.1-1MeV", "1-10MeV",
+      "10-100MeV", "0.1-1GeV", "1-10GeV", "10-100GeV", ">100GeV"};
+
+  inline int energyBin(double ekin_mev) {
+    if (ekin_mev < 1e-3) return 0;
+    int b = int(std::floor(std::log10(ekin_mev))) + 4;
+    return b < 1 ? 1 : (b > kNumEnergyBins - 1 ? kNumEnergyBins - 1 : b);
+  }
+
+  struct Names {
+    std::vector<std::string> list;
+    std::unordered_map<std::string, uint32_t> ids;
+    uint32_t intern(const std::string& s) {
+      auto it = ids.find(s);
+      if (it != ids.end()) return it->second;
+      uint32_t id = uint32_t(list.size());
+      list.push_back(s);
+      ids.emplace(s, id);
+      return id;
+    }
+  };
+
+  struct Global {
+    std::mutex mtx;
+    std::string output;
+    Names regions, particles, processes;
+    std::unordered_map<uint64_t, Cell> cells;
+    std::unordered_map<uint64_t, TrackCell> tracks;
+    std::vector<EventRec> events;
+    bool started = false;
+    bool stepProfile = false;
+    Clock::time_point firstBegin{}, lastEnd{};
+    double cpuFirstBegin = 0, cpuLastEnd = 0;
+    double calibTicks = 0, calibSeconds = 0;
+    int runEnds = 0;
+
+    void write();
+  };
+
+  Global& global() {
+    static Global g;
+    return g;
+  }
+
+  struct ThreadState {
+    std::unordered_map<uint64_t, Cell> cells;
+    std::unordered_map<uint64_t, TrackCell> tracks;
+    std::unordered_map<uint64_t, uint32_t> volumeCache;
+    std::unordered_map<const G4VProcess*, uint32_t> processCache;
+    std::unordered_map<const G4ParticleDefinition*, uint32_t> particleCache;
+    uint64_t lastTsc = 0;
+    uint64_t evSteps = 0, evTracks = 0, evTicks = 0;
+    double evEdep = 0;
+    Clock::time_point evBegin{}, prevEnd{};
+    double evCpuBegin = 0, prevCpuEnd = 0;
+    uint64_t evTscBegin = 0;
+    bool havePrev = false;
+  };
+
+  ThreadState& threadState() {
+    thread_local ThreadState s;
+    return s;
+  }
+
+  inline uint64_t cellKey(uint32_t region, uint32_t particle, uint32_t process, int ebin) {
+    return (uint64_t(region) << 32) | (uint64_t(particle) << 16) | (uint64_t(process) << 4) | uint64_t(ebin);
+  }
+
+  uint32_t particleId(ThreadState& ts, const G4ParticleDefinition* def) {
+    auto it = ts.particleCache.find(def);
+    if (it != ts.particleCache.end()) return it->second;
+    // Nuclei beyond the light ions are grouped, otherwise the table has one row per isotope.
+    std::string name = def ? std::string(def->GetParticleName()) : std::string("unknown");
+    if (def && def->GetParticleType() == "nucleus" && def->GetAtomicMass() > 4) name = "ion";
+    uint32_t id;
+    {
+      std::lock_guard<std::mutex> lk(global().mtx);
+      id = global().particles.intern(name);
+    }
+    ts.particleCache.emplace(def, id);
+    return id;
+  }
+
+  uint32_t processId(ThreadState& ts, const G4VProcess* proc) {
+    auto it = ts.processCache.find(proc);
+    if (it != ts.processCache.end()) return it->second;
+    std::string name = proc ? std::string(proc->GetProcessName()) : std::string("primary");
+    uint32_t id;
+    {
+      std::lock_guard<std::mutex> lk(global().mtx);
+      id = global().processes.intern(name);
+    }
+    ts.processCache.emplace(proc, id);
+    return id;
+  }
+
+  // A region is the daughter of the world that contains the step, the material of the
+  // volume the step is in, and whether that volume is sensitive.
+  uint32_t regionId(ThreadState& ts, const G4StepPoint* pre) {
+    const G4VTouchable* touch = pre->GetTouchable();
+    const G4VPhysicalVolume* pv = pre->GetPhysicalVolume();
+    const G4LogicalVolume* lv = pv ? pv->GetLogicalVolume() : nullptr;
+    const G4VPhysicalVolume* top = nullptr;
+    if (touch) {
+      int depth = touch->GetHistoryDepth();
+      top = depth >= 1 ? touch->GetVolume(depth - 1) : touch->GetVolume(0);
+    }
+    const uint64_t key = (reinterpret_cast<uint64_t>(lv) * 11400714819323198485ULL) ^ reinterpret_cast<uint64_t>(top);
+    auto it = ts.volumeCache.find(key);
+    if (it != ts.volumeCache.end()) return it->second;
+    std::string name = top ? std::string(top->GetName()) : std::string("none");
+    name += "|";
+    name += (lv && lv->GetMaterial()) ? std::string(lv->GetMaterial()->GetName()) : std::string("none");
+    name += (lv && lv->GetSensitiveDetector()) ? "|sensitive" : "|passive";
+    uint32_t id;
+    {
+      std::lock_guard<std::mutex> lk(global().mtx);
+      id = global().regions.intern(name);
+    }
+    ts.volumeCache.emplace(key, id);
+    return id;
+  }
+
+  std::string jsonString(const std::string& s) {
+    std::string o = "\"";
+    for (char c : s) {
+      if (c == '"' || c == '\\') { o += '\\'; o += c; }
+      else if (static_cast<unsigned char>(c) < 0x20) o += ' ';
+      else o += c;
+    }
+    o += "\"";
+    return o;
+  }
+
+  void Global::write() {
+    // Caller holds the mutex.
+    if (output.empty()) return;
+    const std::string tmp = output + ".tmp";
+    FILE* f = std::fopen(tmp.c_str(), "w");
+    if (!f) return;
+    const double ticksPerSecond = calibSeconds > 0 ? calibTicks / calibSeconds : 0.0;
+    long rss = 0, hwm = 0;
+    readRssKb(rss, hwm);
+    std::fprintf(f, "{\n");
+    std::fprintf(f, "  \"schema\": \"geant5-bench-plugin/1\",\n");
+    std::fprintf(f, "  \"n_events\": %zu,\n", events.size());
+    std::fprintf(f, "  \"step_profile\": %s,\n", stepProfile ? "true" : "false");
+    std::fprintf(f, "  \"event_loop_wall_s\": %.6f,\n", std::chrono::duration<double>(lastEnd - firstBegin).count());
+    std::fprintf(f, "  \"event_loop_process_cpu_s\": %.6f,\n", cpuLastEnd - cpuFirstBegin);
+    // CLOCK_MONOTONIC seconds, to cut a perf profile down to the event loop.
+    std::fprintf(f, "  \"first_begin_monotonic_s\": %.6f,\n",
+                 std::chrono::duration<double>(firstBegin.time_since_epoch()).count());
+    std::fprintf(f, "  \"last_end_monotonic_s\": %.6f,\n",
+                 std::chrono::duration<double>(lastEnd.time_since_epoch()).count());
+    std::fprintf(f, "  \"ticks_per_second\": %.1f,\n", ticksPerSecond);
+    std::fprintf(f, "  \"process_rss_kb\": %ld,\n  \"process_hwm_kb\": %ld,\n", rss, hwm);
+    std::fprintf(f, "  \"energy_bins\": [");
+    for (int i = 0; i < kNumEnergyBins; ++i) std::fprintf(f, "%s\"%s\"", i ? ", " : "", kEnergyBinNames[i]);
+    std::fprintf(f, "],\n");
+    auto dumpNames = [&](const char* key, const Names& n) {
+      std::fprintf(f, "  \"%s\": [", key);
+      for (size_t i = 0; i < n.list.size(); ++i) std::fprintf(f, "%s%s", i ? ", " : "", jsonString(n.list[i]).c_str());
+      std::fprintf(f, "],\n");
+    };
+    dumpNames("regions", regions);
+    dumpNames("particles", particles);
+    dumpNames("processes", processes);
+    std::fprintf(f, "  \"events\": [\n");
+    for (size_t i = 0; i < events.size(); ++i) {
+      const EventRec& e = events[i];
+      std::fprintf(f,
+                   "    {\"event\": %d, \"thread\": %d, \"primaries\": %llu, \"tracks\": %llu, \"steps\": %llu, "
+                   "\"step_ticks\": %llu, \"wall_s\": %.6f, \"cpu_s\": %.6f, \"cycle_wall_s\": %.6f, "
+                   "\"cycle_cpu_s\": %.6f, \"edep_mev\": %.3f, \"rss_kb\": %ld, \"hwm_kb\": %ld}%s\n",
+                   e.event, e.thread, (unsigned long long)e.primaries, (unsigned long long)e.tracks,
+                   (unsigned long long)e.steps, (unsigned long long)e.step_ticks, e.wall_s, e.cpu_s, e.cycle_wall_s,
+                   e.cycle_cpu_s, e.edep_mev, e.rss_kb, e.hwm_kb, i + 1 < events.size() ? "," : "");
+    }
+    std::fprintf(f, "  ],\n");
+    // Columns: region, particle, process, energy bin, steps, ticks, length_mm, edep_mev
+    std::fprintf(f, "  \"step_cells_columns\": [\"region\", \"particle\", \"process\", \"energy_bin\", \"steps\", \"ticks\", \"length_mm\", \"edep_mev\"],\n");
+    std::fprintf(f, "  \"step_cells\": [\n");
+    size_t n = 0;
+    for (const auto& kv : cells) {
+      const uint64_t k = kv.first;
+      const Cell& c = kv.second;
+      std::fprintf(f, "    [%u, %u, %u, %u, %llu, %llu, %.6g, %.6g]%s\n", unsigned(k >> 32), unsigned((k >> 16) & 0xffff),
+                   unsigned((k >> 4) & 0xfff), unsigned(k & 0xf), (unsigned long long)c.steps,
+                   (unsigned long long)c.ticks, c.length_mm, c.edep_mev, ++n < cells.size() ? "," : "");
+    }
+    std::fprintf(f, "  ],\n");
+    // Columns: particle, creator process, tracks, summed kinetic energy at creation
+    std::fprintf(f, "  \"track_cells_columns\": [\"particle\", \"creator_process\", \"tracks\", \"ekin_mev\"],\n");
+    std::fprintf(f, "  \"track_cells\": [\n");
+    n = 0;
+    for (const auto& kv : tracks) {
+      std::fprintf(f, "    [%u, %u, %llu, %.6g]%s\n", unsigned(kv.first >> 32), unsigned(kv.first & 0xffffffff),
+                   (unsigned long long)kv.second.tracks, kv.second.ekin_mev, ++n < tracks.size() ? "," : "");
+    }
+    std::fprintf(f, "  ]\n}\n");
+    std::fclose(f);
+    std::rename(tmp.c_str(), output.c_str());
+  }
+
+}  // namespace
+
+namespace dd4hep {
+  namespace sim {
+
+    class G5BenchEventAction : public Geant4EventAction {
+    public:
+      G5BenchEventAction(Geant4Context* ctx, const std::string& name) : Geant4EventAction(ctx, name) {}
+
+      void begin(const G4Event*) override {
+        ThreadState& ts = threadState();
+        ts.evSteps = ts.evTracks = ts.evTicks = 0;
+        ts.evEdep = 0;
+        ts.evBegin = Clock::now();
+        ts.evCpuBegin = threadCpuSeconds();
+        Global& g = global();
+        {
+          std::lock_guard<std::mutex> lk(g.mtx);
+          if (!g.started) {
+            g.started = true;
+            g.firstBegin = ts.evBegin;
+            g.cpuFirstBegin = processCpuSeconds();
+          }
+        }
+        ts.evTscBegin = __rdtsc();
+        ts.lastTsc = ts.evTscBegin;
+      }
+
+      void end(const G4Event* event) override {
+        const uint64_t tscEnd = __rdtsc();
+        ThreadState& ts = threadState();
+        const Clock::time_point now = Clock::now();
+        const double cpu = threadCpuSeconds();
+        EventRec r;
+        r.event = event->GetEventID();
+        r.thread = G4Threading::G4GetThreadId();
+        for (int i = 0; i < event->GetNumberOfPrimaryVertex(); ++i)
+          if (const G4PrimaryVertex* v = event->GetPrimaryVertex(i)) r.primaries += v->GetNumberOfParticle();
+        r.tracks = ts.evTracks;
+        r.steps = ts.evSteps;
+        r.step_ticks = ts.evTicks;
+        r.edep_mev = ts.evEdep;
+        r.wall_s = std::chrono::duration<double>(now - ts.evBegin).count();
+        r.cpu_s = cpu - ts.evCpuBegin;
+        r.cycle_wall_s = ts.havePrev ? std::chrono::duration<double>(now - ts.prevEnd).count() : r.wall_s;
+        r.cycle_cpu_s = ts.havePrev ? cpu - ts.prevCpuEnd : r.cpu_s;
+        ts.prevEnd = now;
+        ts.prevCpuEnd = cpu;
+        ts.havePrev = true;
+        readRssKb(r.rss_kb, r.hwm_kb);
+
+        Global& g = global();
+        std::lock_guard<std::mutex> lk(g.mtx);
+        g.lastEnd = now;
+        g.cpuLastEnd = processCpuSeconds();
+        g.calibTicks += double(tscEnd - ts.evTscBegin);
+        g.calibSeconds += r.wall_s;
+        g.events.push_back(r);
+        for (const auto& kv : ts.cells) {
+          Cell& c = g.cells[kv.first];
+          c.steps += kv.second.steps;
+          c.ticks += kv.second.ticks;
+          c.length_mm += kv.second.length_mm;
+          c.edep_mev += kv.second.edep_mev;
+        }
+        ts.cells.clear();
+        for (const auto& kv : ts.tracks) {
+          TrackCell& c = g.tracks[kv.first];
+          c.tracks += kv.second.tracks;
+          c.ekin_mev += kv.second.ekin_mev;
+        }
+        ts.tracks.clear();
+      }
+    };
+
+    class G5BenchTrackAction : public Geant4TrackingAction {
+    public:
+      G5BenchTrackAction(Geant4Context* ctx, const std::string& name) : Geant4TrackingAction(ctx, name) {}
+
+      void begin(const G4Track* track) override {
+        ThreadState& ts = threadState();
+        ++ts.evTracks;
+        const uint32_t part = particleId(ts, track->GetDefinition());
+        const uint32_t proc = processId(ts, track->GetCreatorProcess());
+        TrackCell& c = ts.tracks[(uint64_t(part) << 32) | proc];
+        ++c.tracks;
+        c.ekin_mev += track->GetKineticEnergy();
+      }
+    };
+
+    class G5BenchStepAction : public Geant4SteppingAction {
+    public:
+      G5BenchStepAction(Geant4Context* ctx, const std::string& name) : Geant4SteppingAction(ctx, name) {
+        std::lock_guard<std::mutex> lk(global().mtx);
+        global().stepProfile = true;
+      }
+
+      void operator()(const G4Step* step, G4SteppingManager*) override {
+        const uint64_t enter = __rdtsc();
+        ThreadState& ts = threadState();
+        const uint64_t dt = enter - ts.lastTsc;
+        const G4Track* track = step->GetTrack();
+        const G4StepPoint* pre = step->GetPreStepPoint();
+        const G4StepPoint* post = step->GetPostStepPoint();
+        const uint32_t region = regionId(ts, pre);
+        const uint32_t part = particleId(ts, track->GetDefinition());
+        const uint32_t proc = processId(ts, post->GetProcessDefinedStep());
+        const double edep = step->GetTotalEnergyDeposit();
+        Cell& c = ts.cells[cellKey(region, part, proc, energyBin(pre->GetKineticEnergy()))];
+        ++c.steps;
+        c.ticks += dt;
+        c.length_mm += step->GetStepLength();
+        c.edep_mev += edep;
+        ++ts.evSteps;
+        ts.evTicks += dt;
+        ts.evEdep += edep;
+        ts.lastTsc = __rdtsc();
+      }
+    };
+
+    class G5BenchRunAction : public Geant4RunAction {
+      std::string m_output;
+
+    public:
+      G5BenchRunAction(Geant4Context* ctx, const std::string& name) : Geant4RunAction(ctx, name) {
+        declareProperty("OutputJson", m_output);
+      }
+
+      void end(const G4Run*) override {
+        Global& g = global();
+        std::lock_guard<std::mutex> lk(g.mtx);
+        if (!m_output.empty()) g.output = m_output;
+        ++g.runEnds;
+        g.write();
+      }
+    };
+
+  }  // namespace sim
+}  // namespace dd4hep
+
+using namespace dd4hep::sim;
+DECLARE_GEANT4ACTION(G5BenchEventAction)
+DECLARE_GEANT4ACTION(G5BenchTrackAction)
+DECLARE_GEANT4ACTION(G5BenchStepAction)
+DECLARE_GEANT4ACTION(G5BenchRunAction)
