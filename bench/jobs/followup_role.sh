@@ -34,21 +34,23 @@ profile)
     stamp "Geant4 from source"
     t0=$(date +%s)
     G5_MOUNTS="$G5_MOUNTS:$src" inimage "$G5_REPO_DIR/stack/build_geant4.sh" "$src/geant4-v11.3.2" /tmp/g5build/geant4 \
-        "$G5_WORK/cache/install/geant4-11.3.2-stock" > "$res/build_geant4.log" 2>&1
+        /tmp/g5install/geant4-11.3.2-stock > "$res/build_geant4.log" 2>&1
     echo "build_geant4 rc=$? wall_s=$(( $(date +%s) - t0 ))" | tee "$res/build_geant4.status"
-    export G5_G4_PREFIX="$G5_WORK/cache/install/geant4-11.3.2-stock"
+    export G5_G4_PREFIX=/tmp/g5install/geant4-11.3.2-stock
     mkdir -p "$scr/g4src" && check_run g4src
     inimage python3 "$gate/bitwise.py" compare "$res/fingerprint_stock.json" "$res/fingerprint_g4src.json" \
         --json "$res/bitwise_stock_vs_g4src.json" | tail -1
     stamp "DD4hep from source"
     t0=$(date +%s)
     G5_MOUNTS="$G5_MOUNTS:$src" inimage "$G5_REPO_DIR/stack/build_dd4hep.sh" "$src/DD4hep" /tmp/g5build/dd4hep \
-        "$G5_WORK/cache/install/dd4hep-a3fdbc43-g4src" > "$res/build_dd4hep.log" 2>&1
+        /tmp/g5install/dd4hep-a3fdbc43-g4src > "$res/build_dd4hep.log" 2>&1
     echo "build_dd4hep rc=$? wall_s=$(( $(date +%s) - t0 ))" | tee "$res/build_dd4hep.status"
-    export G5_DD4HEP_PREFIX="$G5_WORK/cache/install/dd4hep-a3fdbc43-g4src"
+    export G5_DD4HEP_PREFIX=/tmp/g5install/dd4hep-a3fdbc43-g4src
     mkdir -p "$scr/dd4hepsrc" && check_run dd4hepsrc
     inimage python3 "$gate/bitwise.py" compare "$res/fingerprint_stock.json" "$res/fingerprint_dd4hepsrc.json" \
         --json "$res/bitwise_stock_vs_dd4hepsrc.json" | tail -1
+    # The installs are node-local (fast to write). Keep them as one tar file.
+    mkdir -p "$G5_SCRATCH/install" && tar -cf "$G5_SCRATCH/install/from_source_${SLURM_JOB_ID:-nojob}.tar" -C /tmp g5install
     ;;
 generation)
     bash "$G5_REPO_DIR/bench/generation/gen_ttbar_release1.sh" \
