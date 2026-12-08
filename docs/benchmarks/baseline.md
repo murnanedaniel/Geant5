@@ -417,7 +417,7 @@ on stock. Only primary quantities are shown; the per-collection ones are in the 
 - The cost map and the `perf` profile agree on the picture but are different measurements: the cost map charges
   whole steps to the process that limited them, `perf` charges cycles to functions. We have not tried to reconcile
   them number by number, and there are no call graphs.
-- The tail-free rate is an estimate. For 16 x 8 the long run checks it (4.4% too high); for the other layouts nothing does.
+- The tail-free rate is an estimate. For 16 x 8 the long run checks it (4.6% too high); for the other layouts nothing does.
 - Thread scaling was measured once per point.
 - Why CPU time per event rises by a quarter to a half on a full node (clock frequency, memory bandwidth, caches):
   no hardware counters were read.
