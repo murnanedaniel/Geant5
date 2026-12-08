@@ -11,7 +11,7 @@ scr="$G5_SCRATCH/golden/q$q"
 mkdir -p "$res" "$scr"
 cd "$scr"
 stamp "golden unit quarter $q, results in $res, scratch $scr, commit $G5_GIT_COMMIT"
-bench throughput --input "$G5_INPUT" --result "$res/throughput_16x8_golden_q$q.json" --out-dir "$scr" \
+bench throughput --input "$G5_INPUT" --result "$res/throughput_16x8_golden_q$q.json" --out-dir "$scr/g4" \
     --procs 16 --threads 8 --events-per-proc 256 --same-events --first-event $((256 * q)) \
     --seed $((3001 + 100 * q)) --keep-output --label "stock 16x8, golden quarter $q, outputs kept (chain input)"
 stamp "golden unit quarter $q done"
