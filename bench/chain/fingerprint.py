@@ -42,52 +42,72 @@ def file_sha(path):
     return h.hexdigest()
 
 
-def fp_root(path):
+def root_order(t):
+    """Stable entry order by event number, or None; with the key name and the digest of the sorted keys."""
+    import awkward as ak
+    import numpy as np
+    for k in KEYS:
+        if k in t.keys():
+            try:
+                key = t[k].array(library="ak")
+                if key.ndim > 1:
+                    key = ak.firsts(key)
+                key = ak.to_numpy(ak.fill_none(key, -1)).astype(np.int64)
+                return np.argsort(key, kind="stable"), k, sha(np.sort(key).tobytes()), None
+            except Exception as e:  # noqa: BLE001
+                return None, k, None, "%s: %s" % (k, e)
+    return None, None, None, None
+
+
+def root_plan(path, group=12):
+    """Split a ROOT file into (tree, branches) tasks of at most `group` branches, so that one large file is read by
+    several workers."""
+    import uproot
+    tasks = []
+    with uproot.open(path) as f:
+        trees = sorted(set(k.split(";")[0] for k, c in f.classnames().items() if c == "TTree"))
+        for tname in trees:
+            t = f[tname]
+            names = [b for b in t.keys(recursive=True) if not (len(t[b].branches) > 0 and t[b].interpretation is None)]
+            if not names:
+                tasks.append((tname, []))
+            for i in range(0, len(names), group):
+                tasks.append((tname, names[i:i + group]))
+    return tasks
+
+
+def fp_root_part(path, tname, names):
     import awkward as ak
     import numpy as np
     import uproot
-    out = {"kind": "root", "trees": {}}
     with uproot.open(path) as f:
-        trees = [k for k, c in f.classnames().items() if c == "TTree"]
-        for tname in sorted(set(t.split(";")[0] for t in trees)):
-            t = f[tname]
-            info = {"entries": int(t.num_entries), "branches": {}, "unreadable": []}
-            order = None
-            for k in KEYS:
-                if k in t.keys():
-                    try:
-                        key = t[k].array(library="ak")
-                        if key.ndim > 1:
-                            key = ak.firsts(key)
-                        key = ak.to_numpy(ak.fill_none(key, -1)).astype(np.int64)
-                        order = np.argsort(key, kind="stable")
-                        info["order_key"] = k
-                        info["key_sha"] = sha(np.sort(key).tobytes())
-                    except Exception as e:  # noqa: BLE001
-                        info["key_error"] = "%s: %s" % (k, e)
-                    break
-            for b in t.keys(recursive=True):
-                br = t[b]
-                if len(br.branches) > 0 and br.interpretation is None:
-                    continue
-                try:
-                    arr = br.array(library="ak")
-                except Exception:  # noqa: BLE001
-                    info["unreadable"].append(b)
-                    continue
-                if order is not None and len(arr) == len(order):
-                    arr = arr[order]
-                arr = ak.to_packed(arr)
-                form, length, bufs = ak.to_buffers(arr)
-                h = hashlib.sha256()
-                h.update(form.to_json().encode())
-                h.update(str(length).encode())
-                for name in sorted(bufs):
-                    h.update(name.encode())
-                    h.update(np.ascontiguousarray(bufs[name]).tobytes())
-                info["branches"][b] = h.hexdigest()
-            out["trees"][tname] = info
-    return out
+        t = f[tname]
+        order, okey, ksha, kerr = root_order(t)
+        info = {"entries": int(t.num_entries), "branches": {}, "unreadable": []}
+        if okey:
+            info["order_key"] = okey
+        if ksha:
+            info["key_sha"] = ksha
+        if kerr:
+            info["key_error"] = kerr
+        for b in names:
+            try:
+                arr = t[b].array(library="ak")
+            except Exception:  # noqa: BLE001
+                info["unreadable"].append(b)
+                continue
+            if order is not None and len(arr) == len(order):
+                arr = arr[order]
+            arr = ak.to_packed(arr)
+            form, length, bufs = ak.to_buffers(arr)
+            h = hashlib.sha256()
+            h.update(form.to_json().encode())
+            h.update(str(length).encode())
+            for name in sorted(bufs):
+                h.update(name.encode())
+                h.update(np.ascontiguousarray(bufs[name]).tobytes())
+            info["branches"][b] = h.hexdigest()
+    return info
 
 
 def fp_parquet(path):
@@ -119,10 +139,10 @@ def fp_csv(path):
 
 
 def one(args):
-    path, rel = args
+    path, rel = args[0], args[1]
     try:
         if path.endswith(".root"):
-            return rel, fp_root(path)
+            return rel, ("part", args[2], fp_root_part(path, args[2], args[3]))
         if path.endswith(".parquet"):
             return rel, fp_parquet(path)
         if path.endswith(".csv"):
@@ -145,11 +165,27 @@ def cmd_make(a):
                 if fn in SKIP_FILES or os.path.islink(p) or not fn.endswith((".root", ".parquet", ".csv")):
                     continue
                 jobs.append((p, os.path.relpath(p, a.root)))
-    jobs.sort(key=lambda j: -os.path.getsize(j[0]))
     res = {}
     with ProcessPoolExecutor(max_workers=a.workers) as ex:
-        for rel, fp in ex.map(one, jobs):
-            if fp is not None:
+        roots = [j for j in jobs if j[0].endswith(".root")]
+        plans = dict(zip([j[0] for j in roots], ex.map(root_plan, [j[0] for j in roots])))
+        tasks = [j for j in jobs if not j[0].endswith(".root")]
+        for p, rel in roots:
+            res[rel] = {"kind": "root", "trees": {}}
+            tasks += [(p, rel, tname, names) for tname, names in plans[p]]
+        tasks.sort(key=lambda j: -os.path.getsize(j[0]))
+        for rel, fp in ex.map(one, tasks):
+            if fp is None:
+                continue
+            if isinstance(fp, tuple) and fp[0] == "part":
+                tinfo = res[rel]["trees"].setdefault(fp[1], {"entries": fp[2]["entries"], "branches": {},
+                                                             "unreadable": []})
+                for k in ("order_key", "key_sha", "key_error"):
+                    if k in fp[2]:
+                        tinfo[k] = fp[2][k]
+                tinfo["branches"].update(fp[2]["branches"])
+                tinfo["unreadable"] += fp[2]["unreadable"]
+            else:
                 res[rel] = fp
     with gzip.open(a.o, "wt") as f:
         json.dump({"root": os.path.abspath(a.root), "files": res}, f, sort_keys=True)
