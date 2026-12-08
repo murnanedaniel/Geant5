@@ -1,0 +1,133 @@
+diff -ru a/source/processes/hadronic/cross_sections/include/G4CrossSectionDataStore.hh b/source/processes/hadronic/cross_sections/include/G4CrossSectionDataStore.hh
+--- a/source/processes/hadronic/cross_sections/include/G4CrossSectionDataStore.hh	2026-12-08 08:54:28.417921848 -0800
++++ b/source/processes/hadronic/cross_sections/include/G4CrossSectionDataStore.hh	2026-12-08 08:55:11.745496192 -0800
+@@ -115,6 +115,25 @@
+ 
+   G4String HtmlFileName(const G4String & in) const;
+ 
++  // Cross sections already computed for the current particle and kinetic
++  // energy in other materials. A neutral particle keeps its energy between
++  // interactions and crosses several materials, so the same cross section
++  // was recomputed at every boundary.
++  G4bool RestoreCrossSection(const G4DynamicParticle*, const G4Material*);
++  void StoreCrossSection(const G4Material*, std::size_t nElements);
++  inline void ResetMaterialCache();
++
++  struct MaterialXS {
++    const G4Material* material = nullptr;
++    std::size_t stamp = 0;
++    G4double crossSection = 0.0;
++    std::vector<G4double> xsecelm;
++  };
++  std::vector<MaterialXS> matCache;
++  const G4ParticleDefinition* cacheParticle = nullptr;
++  G4double cacheKinEnergy = 0.0;
++  std::size_t cacheStamp = 1;
++
+   G4NistManager* nist;
+   const G4Material* currentMaterial = nullptr;
+   const G4ParticleDefinition* matParticle = nullptr;
+@@ -130,6 +149,12 @@
+   std::vector<G4double> xseciso;
+ };
+ 
++inline void G4CrossSectionDataStore::ResetMaterialCache()
++{
++  cacheParticle = nullptr;
++  ++cacheStamp;
++}
++
+ inline void G4CrossSectionDataStore::SetVerboseLevel(G4int value)
+ {
+   verboseLevel = value;
+@@ -152,7 +177,7 @@
+ {
+   if(dp->GetKineticEnergy() != matKinEnergy || mat != currentMaterial ||
+      dp->GetDefinition() != matParticle) {
+-    ComputeCrossSection(dp, mat);
++    if(!RestoreCrossSection(dp, mat)) { ComputeCrossSection(dp, mat); }
+   }
+   return matCrossSection;
+ }
+diff -ru a/source/processes/hadronic/cross_sections/src/G4CrossSectionDataStore.cc b/source/processes/hadronic/cross_sections/src/G4CrossSectionDataStore.cc
+--- a/source/processes/hadronic/cross_sections/src/G4CrossSectionDataStore.cc	2026-12-08 08:54:28.441921613 -0800
++++ b/source/processes/hadronic/cross_sections/src/G4CrossSectionDataStore.cc	2026-12-08 08:55:11.745496192 -0800
+@@ -85,11 +85,54 @@
+     matCrossSection += std::max(xs, 0.0); 
+     xsecelm[i] = matCrossSection;
+   }
++  StoreCrossSection(mat, nElements);
+   return matCrossSection;
+ }
+ 
+ //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo.....
+ 
++void G4CrossSectionDataStore::StoreCrossSection(const G4Material* mat,
++                                                std::size_t nElements)
++{
++  if(matParticle != cacheParticle || matKinEnergy != cacheKinEnergy) {
++    cacheParticle = matParticle;
++    cacheKinEnergy = matKinEnergy;
++    ++cacheStamp;
++  }
++  std::size_t idx = mat->GetIndex();
++  if(idx >= matCache.size()) {
++    matCache.resize(std::max(idx + 1, G4Material::GetNumberOfMaterials()));
++  }
++  MaterialXS& c = matCache[idx];
++  c.material = mat;
++  c.stamp = cacheStamp;
++  c.crossSection = matCrossSection;
++  c.xsecelm.assign(xsecelm.begin(), xsecelm.begin() + nElements);
++}
++
++//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo.....
++
++G4bool G4CrossSectionDataStore::RestoreCrossSection(const G4DynamicParticle* dp,
++                                                    const G4Material* mat)
++{
++  if(dp->GetDefinition() != cacheParticle ||
++     dp->GetKineticEnergy() != cacheKinEnergy) { return false; }
++  std::size_t idx = mat->GetIndex();
++  if(idx >= matCache.size()) { return false; }
++  const MaterialXS& c = matCache[idx];
++  if(c.stamp != cacheStamp || c.material != mat) { return false; }
++  // the state ComputeCrossSection(dp, mat) would leave, for SampleZandA
++  currentMaterial = mat;
++  matParticle = cacheParticle;
++  matKinEnergy = cacheKinEnergy;
++  matCrossSection = c.crossSection;
++  if(xsecelm.size() < c.xsecelm.size()) { xsecelm.resize(c.xsecelm.size()); }
++  std::copy(c.xsecelm.begin(), c.xsecelm.end(), xsecelm.begin());
++  return true;
++}
++
++//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo.....
++
+ G4double G4CrossSectionDataStore::GetCrossSection(const G4DynamicParticle* dp,
+                                                   const G4Element* elm,
+                                                   const G4Material* mat)
+@@ -281,6 +324,7 @@
+     return;
+   }
+   matParticle = &part;
++  ResetMaterialCache();
+   for (G4int i=0; i<nDataSetList; ++i) {
+     dataSetList[i]->BuildPhysicsTable(part);
+   }
+@@ -401,6 +445,7 @@
+ 
+ void G4CrossSectionDataStore::AddDataSet(G4VCrossSectionDataSet* p)
+ {
++  ResetMaterialCache();
+   if(p->ForAllAtomsAndEnergies()) { 
+     dataSetList.clear();
+     nDataSetList = 0;
+@@ -413,6 +458,7 @@
+ 
+ void G4CrossSectionDataStore::AddDataSet(G4VCrossSectionDataSet* p, std::size_t i)
+ {
++  ResetMaterialCache();
+   if(p->ForAllAtomsAndEnergies()) {
+     dataSetList.clear();
+     dataSetList.push_back(p);
