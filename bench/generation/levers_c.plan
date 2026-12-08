@@ -1,0 +1,7 @@
+# Packing density, after job 62883241 showed the node half idle with 16 runs of 4,375 events (mean 123 of 256
+# threads busy: each run spends its channel tail, event collection and shower on one or a few cores).
+# More runs than the node has cores fill those gaps. Same format as levers.plan.
+dense32x8_ev4375    32   8  4375 21000003 10200 -1 1 1000
+dense40x8_ev4375    40   8  4375 22000003 10200 -1 1 1000
+dense48x8_ev4375    48   8  4375 23000003 10200 -1 1 1000
+dense32x8_ev2188    32   8  2188 24000003 10200 -1 1 2000
