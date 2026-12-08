@@ -1,0 +1,21 @@
+{
+ "reference": "truth-handler-path-compression/plugin_gate_image",
+ "candidate": "truth-handler-path-compression/plugin_gate_control",
+ "workers": 32,
+ "loop": {
+  "pairs": 32,
+  "reference_s": 7407.043,
+  "candidate_s": 7341.412,
+  "ratio_of_sums": 0.99114,
+  "mean_log_ratio": -0.00913,
+  "stderr_log_ratio": 0.00125
+ },
+ "event": {
+  "pairs": 224,
+  "reference_s": 6462.987,
+  "candidate_s": 6406.447,
+  "ratio_of_sums": 0.99125,
+  "mean_log_ratio": -0.00873,
+  "stderr_log_ratio": 0.00054
+ }
+}
