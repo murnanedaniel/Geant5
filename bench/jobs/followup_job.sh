@@ -7,7 +7,8 @@
 #   salloc -A $G5_ACCOUNT -C cpu -q interactive -N 2 -t 01:30:00 --exclusive -J g5-followup \
 #       bash bench/jobs/followup_job.sh
 #
-# G5_ROLES selects the roles (default "profile generation"); any baseline role can be added.
+# G5_ROLES selects the roles (default "profile generation"); "crosscheck" and any baseline
+# role can be added, one node each.
 # Results: $G5_WORK/runs/baseline/<job id>/
 set -uo pipefail
 : "${G5_WORK:?source bench/jobs/env_perlmutter.sh first}"
