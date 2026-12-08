@@ -1,0 +1,16 @@
+{
+ "reference": "../62886018/fp_tables_ref.json.gz",
+ "candidate": "fp_tables_nm16.json.gz",
+ "only": null,
+ "missing_in_candidate": [],
+ "extra_in_candidate": [],
+ "files_compared": 80,
+ "files_identical": 80,
+ "items_compared": 1440,
+ "differences": [],
+ "unreadable_items": 0,
+ "parquet_files_byte_identical": 80,
+ "parquet_files": 80,
+ "identical": true,
+ "summary": "identical: 80 of 80 files, 1440 items, 0 unreadable; parquet byte-identical 80 of 80; missing 0, extra 0"
+}

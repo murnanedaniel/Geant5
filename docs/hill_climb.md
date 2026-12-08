@@ -21,16 +21,19 @@ other rows are imported from earlier ColliderML studies, with the timing convent
 | Geant4, as shipped | 258 | measured | 13,963 events per node-hour, 16 x 8 threads, long run, start-up and exit included |
 | Geant4, as shipped (earlier figure) | 552 | imported | 6,517 events per node-hour in a run of 32 events per process, see issue #12 |
 | Geant4, first optimisation round | 165 | imported | 21,846 events per node-hour; a short run as well, and not yet shown equivalent to stock |
-| Digitisation and tracking | 69 | imported | I/O bound: about 8 node-ms of CPU |
-| Pandora particle flow | 47 | imported | memory bound: about 7 node-ms of CPU |
-| Table writing and packaging | 49 | imported | |
+| Digitisation and tracking | 57.5 | measured | v23 layout, 16 runs x 16 threads on CFS; the node 8% busy, 7.9 node-ms of CPU ([chain](benchmarks/chain.md)) |
+| Pandora particle flow | 48.9 | measured | v23 layout; 80% of it is merging the slice files; 7.4 node-ms of CPU |
+| Reco tables | 38.3 | measured | v23 layout; waits on CFS; 2.1 node-ms of CPU |
+| Packaging | 14.8 | measured | v23 layout; 1.3 node-ms of CPU |
+| Digitisation and tracking, Pandora, tables and packaging | 69, 47, 49 | withdrawn | the imported rows; replaced by the four measured rows |
 
-The two measured rows sum to 669 node-ms per event. With the three imported downstream rows the chain as shipped
-is about 834 node-ms per event, 23 times the budget. That sum mixes conventions: the imported rows were not
-measured as outer throughput on long runs, and it leaves out the HepMC splitting after generation. The earlier
-last line of this table ("about 330, 9 times over budget, before generation") rested on the imported optimisation
-row, which failed the physics gate and was measured on a short run. What replaces it is a decision for the
-ledger's owner (issue #12).
+Generation, Geant4 and the four stages after it, all measured, sum to 828 node-ms per event, 23 times the budget,
+and that leaves out the HepMC splitting after generation. The stages after Geant4 are 159.5 of it as production runs
+them. With the node filled and the intermediate files off CFS, outputs identical, they are 38.7 node-ms
+([chain](benchmarks/chain.md), step 2): tracking 16.0, Pandora 7.0, tables 7.7, packaging 8.0. Their
+CPU work is about 17 node-ms. The earlier last line of this table ("about 330, 9 times over budget, before
+generation") rested on the imported optimisation row, which failed the physics gate and was measured on a short run.
+What replaces it is a decision for the ledger's owner (issue #12).
 
 Disk: 1.76 MB per event as written today, about 1.0 MB as a lossless compact copy.
 

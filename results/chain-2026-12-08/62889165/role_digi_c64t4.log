@@ -1,0 +1,10 @@
+[18:25:29 nid004952] role digi_c64t4, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/runs/chain/62889165, commit d42d998109271fdc9fd6a0c916cc1a63b409e703
+[18:25:29 nid004952] start digi_c64t4
+[18:25:30 nid004952] stage digi (digi_c64t4): units 0-63, 64 at once, runs /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cfs/digi_c64t4/runs
+/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/runs/chain/62889165/snapshot/bench/jobs/chain_role.sh: line 29: 146488 Killed                  python3 "$here/stage.py" "$s" --runs-dir "$d" --config "$c" --units "$u" --concurrency "$k" --events-per-unit $ev --work "$res/work_$tag" --result "$res/$tag.json" --label "$tag" "$@"
+     146489 Done                    | tail -1
+[18:29:44 nid004952] stage digi (digi_c64t4) rc=137
+[18:29:44 nid004952] stages of digi_c64t4 done
+[18:29:49 nid004952] fingerprint digi_c64t4
+fingerprinted 176 files, 0 errors, 0 unreadable branches -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/runs/chain/62889165/fp_digi_c64t4.json.gz
+[18:30:11 nid004952] roles digi_c64t4 done

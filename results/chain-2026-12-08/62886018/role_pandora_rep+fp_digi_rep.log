@@ -1,0 +1,11 @@
+[17:22:18 nid007070] role pandora_rep+fp_digi_rep, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/runs/chain/62886018, commit 49eb77149353098f061a31eb5770da495a88d404
+[17:22:18 nid007070] start pandora_rep
+[17:22:21 nid007070] stage pandora (pandora_rep): units 0-7, 8 at once, runs /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cfs/chain_rep/runs
+{"schema": "geant5-chain-stage/1", "stage": "pandora", "label": "pandora_rep", "date_utc": "2026-12-08T17:31:07Z", "slurm_job_id": "62886018", "host": "nid007070", "git_commit": "49eb77149353098f061a31eb5770da495a88d404", "image": "ghcr.io/opendatadetector/colliderml-reco:20261127", "cml_repo": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cml", "cml_commit": "8e27d4c3dfddd14c4b2ff91989fbce837ba5d9a3", "config": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/runs/chain/62886018/cfg_pandora_rep.yaml", "runs_dir": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cfs/chain_rep/runs", "podman_extra": "", "units": 8, "units_ok": 8, "concurrency": 8, "events_per_unit": 1024, "events_total": 8192, "wall_s_first_start_to_last_exit": 524.9, "events_per_node_hour_outer": 56184.7, "node_ms_per_event_outer": 64.074, "events_per_node_hour_in_process": 85759.1, "node_ms_per_event_in_process": 41.978, "cpu_s_per_event": 0.9554, "cpu_node_ms_per_event": 7.464, "node_busy_cpu_s_per_event": 1.0206, "node_busy_cpu_node_ms_per_event": 7.974, "node_busy_core_fraction": 0.0622, "node_iowait_s_per_event": 0.0034, "process_wall_s_mean": 343.9, "process_wall_s_max": 520.6, "container_overhead_s_mean": 4.1, "peak_rss_gib_per_unit_max": 2.33, "peak_rss_gib_per_node": 256.97, "peak_node_used_gib": 237.62, "peak_shmem_gib": 0.0, "series_columns": ["t", "busy_jiffies", "iowait_jiffies", "user_rss_kb", "node_used_kb", "shmem_kb"]}
+[17:31:07 nid007070] stage pandora (pandora_rep) rc=0
+[17:31:07 nid007070] stages of pandora_rep done
+[17:31:07 nid007070] start fp_digi_rep
+[17:31:07 nid007070] stages of fp_digi_rep done
+[17:31:07 nid007070] fingerprint pandora_rep
+fingerprinted 0 files, 0 errors, 0 unreadable branches -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/runs/chain/62886018/fp_pandora_rep.json.gz
+[17:31:13 nid007070] fingerprint digi_rep

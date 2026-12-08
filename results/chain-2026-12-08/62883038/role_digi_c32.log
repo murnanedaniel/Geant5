@@ -1,0 +1,10 @@
+[16:57:00 nid005955] role digi_c32, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/runs/chain/62883038, commit bec241812a26aa0af05f874c5b2c8e50a6c20445
+[16:57:00 nid005955] start digi_c32
+[16:57:00 nid005955] merge golden runs 12-15
+[17:02:07 nid005955] golden merged
+[17:02:08 nid005955] stage digi (digi_c32): units 0-31, 32 at once, runs /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cfs/digi_c32/runs
+{"schema": "geant5-chain-stage/1", "stage": "digi", "label": "digi_c32", "date_utc": "2026-12-08T17:19:11Z", "slurm_job_id": "62883038", "host": "nid005955", "git_commit": "bec241812a26aa0af05f874c5b2c8e50a6c20445", "image": "localhost/colliderml/sw:pr-8-vtxlinks-20261121b", "cml_repo": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cml", "cml_commit": "8e27d4c3dfddd14c4b2ff91989fbce837ba5d9a3", "config": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/runs/chain/62883038/cfg_digi_c32.yaml", "runs_dir": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cfs/digi_c32/runs", "podman_extra": "", "units": 32, "units_ok": 32, "concurrency": 32, "events_per_unit": 1024, "events_total": 32768, "wall_s_first_start_to_last_exit": 1021.49, "events_per_node_hour_outer": 115483.4, "node_ms_per_event_outer": 31.173, "events_per_node_hour_in_process": 159837.2, "node_ms_per_event_in_process": 22.523, "cpu_s_per_event": 1.0535, "cpu_node_ms_per_event": 8.23, "node_busy_cpu_s_per_event": 1.3014, "node_busy_cpu_node_ms_per_event": 10.168, "node_busy_core_fraction": 0.1631, "node_iowait_s_per_event": 0.0027, "process_wall_s_mean": 738.0, "process_wall_s_max": 875.6, "container_overhead_s_mean": 127.9, "peak_rss_gib_per_unit_max": 9.18, "peak_rss_gib_per_node": 387.75, "peak_node_used_gib": 354.37, "peak_shmem_gib": 77.17, "series_columns": ["t", "busy_jiffies", "iowait_jiffies", "user_rss_kb", "node_used_kb", "shmem_kb"]}
+[17:19:12 nid005955] stage digi (digi_c32) rc=0
+[17:19:12 nid005955] stages of digi_c32 done
+[17:19:12 nid005955] fingerprint digi_c32
+[2026-12-08T17:20:39.627] error: *** STEP 62883038.1 ON nid005955 CANCELLED AT 2026-12-08T17:20:39 DUE TO TIME LIMIT ***

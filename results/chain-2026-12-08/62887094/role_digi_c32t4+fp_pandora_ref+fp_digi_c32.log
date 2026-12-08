@@ -1,0 +1,13 @@
+[17:57:14 nid004247] role digi_c32t4+fp_pandora_ref+fp_digi_c32, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/runs/chain/62887094, commit 8c5e0f3e83a232238a918004e7750932ce1b1093-dirty
+[17:57:14 nid004247] start digi_c32t4
+[17:57:15 nid004247] stage digi (digi_c32t4): units 0-31, 32 at once, runs /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cfs/digi_c32t4/runs
+{"schema": "geant5-chain-stage/1", "stage": "digi", "label": "digi_c32t4", "date_utc": "2026-12-08T18:15:07Z", "slurm_job_id": "62887094", "host": "nid004247", "git_commit": "8c5e0f3e83a232238a918004e7750932ce1b1093-dirty", "image": "localhost/colliderml/sw:pr-8-vtxlinks-20261121b", "cml_repo": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cml", "cml_commit": "8e27d4c3dfddd14c4b2ff91989fbce837ba5d9a3", "config": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/runs/chain/62887094/cfg_digi_c32t4.yaml", "runs_dir": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cfs/digi_c32t4/runs", "podman_extra": "", "units": 32, "units_ok": 32, "concurrency": 32, "events_per_unit": 1024, "events_total": 32768, "wall_s_first_start_to_last_exit": 1071.79, "events_per_node_hour_outer": 110063.4, "node_ms_per_event_outer": 32.708, "events_per_node_hour_in_process": 154808.2, "node_ms_per_event_in_process": 23.255, "cpu_s_per_event": 1.0608, "cpu_node_ms_per_event": 8.287, "node_busy_cpu_s_per_event": 1.2439, "node_busy_cpu_node_ms_per_event": 9.718, "node_busy_core_fraction": 0.1486, "node_iowait_s_per_event": 0.0031, "process_wall_s_mean": 762.0, "process_wall_s_max": 847.7, "container_overhead_s_mean": 170.2, "peak_rss_gib_per_unit_max": 4.8, "peak_rss_gib_per_node": 391.19, "peak_node_used_gib": 223.44, "peak_shmem_gib": 75.43, "series_columns": ["t", "busy_jiffies", "iowait_jiffies", "user_rss_kb", "node_used_kb", "shmem_kb"]}
+[18:15:08 nid004247] stage digi (digi_c32t4) rc=0
+[18:15:08 nid004247] stages of digi_c32t4 done
+[18:15:08 nid004247] start fp_pandora_ref
+[18:15:08 nid004247] stages of fp_pandora_ref done
+[18:15:08 nid004247] start fp_digi_c32
+[18:15:08 nid004247] stages of fp_digi_c32 done
+[18:15:08 nid004247] fingerprint digi_c32t4
+[2026-12-08T18:23:48.170] error: *** STEP 62887094.2 ON nid004247 CANCELLED AT 2026-12-08T18:23:48 DUE TO TIME LIMIT ***
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.

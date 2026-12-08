@@ -48,3 +48,23 @@ assembled from the job directories with `bench/telemetry/assemble.py`.
 `perf.data`, the symbol trees, the step context logs and the allocation dumps are not kept here (about 2 GB); they
 are on the scratch file system of the job. The call trees were recomputed from them after the phase and component
 rules were refined (twice, the second time after review of PR 24). `stacks.folded.gz` are folded stacks for any flame graph tool.
+
+## chain-2026-12-08
+
+The stages after Geant4 (WP3), discussed in `docs/benchmarks/chain.md`. All jobs ran in the debug QOS.
+
+| Job | Nodes | Content |
+|---|---|---|
+| 62883037 | 4 | the golden unit for the chain: stock Geant4, one quarter of the golden inputs per node, outputs kept |
+| 62883038 | 4 | merge of the golden unit into 16 runs (`golden_sha256.txt`); tracking reference, repeat, scratch, 32 runs per node (without the cache mount) |
+| 62886018 | 4 | Pandora reference (two halves), repeat, no merge; tables reference and on the unmerged slices; packaging (without the cache mount) |
+| 62887094 | 4 | tracking packing: 32 runs x 16 threads on scratch, 32 x 4, 48 x 4, 64 x 2 (incomplete, `digi_c64t2_reconstructed.json`) |
+| 62889165 | 4 | packaging with the cache mount, one container per node; Pandora 16 runs x 8 slices without merge, slices on CFS; two tracking pools and part of a tables pool were killed (see chain.md) |
+| 62889990 | 4 | tracking reference with the cache mount, 64 runs x 4 threads; tables 32 and 48 runs per node |
+| 62891067 | 4 | packaging of 32 runs; Pandora 16 x 8 without merge on scratch; tables on the 8-slice Pandora outputs, on CFS and on scratch; 64 x 4 tracking on scratch |
+| 62892009 | 4 | tables 48 runs per node and packaging, both on scratch; fingerprints of two tracking pools on CFS (did not finish in the time limit) |
+
+`<role>.json` is the stage result of `bench/chain/stage.py` (per-unit records and a node time series inside),
+`cfg_<role>.yaml` the stage config it ran, `fp_<role>.json.gz` the content fingerprints of its outputs
+(`bench/chain/fingerprint.py`), `cmp_*.json` the comparisons. The packaging results count 17,000 events for 17
+chunks; the last chunk holds 384, and `bench/chain/chain_report.py` recomputes the per-event figures over 16,384.
