@@ -93,19 +93,23 @@ build_env() {  # build_env <image|control|candidate>: prints env assignments for
     esac
 }
 
-# 2. Gate and paired timing: three pools on separate cores.
+# 2. Gate and paired timing: three pools on separate cores. The pools are interleaved core by
+# core over both sockets (pool b gets the cores c of 0-47 and 64-111 with c mod 3 = b), so
+# that each has the same share of every socket and core complex. With contiguous blocks the
+# pool alone on the second socket ran at a higher clock (job 62884802).
 if [ "${G5_GATE:-1}" = 0 ]; then
     cp "${G5_GATE_FROM:?set G5_GATE_FROM with G5_GATE=0}/$name/gate_summary.txt" "$res/gate_summary.txt"
     echo "gate taken from $G5_GATE_FROM/$name" | tee "$res/gate_from.txt"
 else
 stamp "gate: image, control, candidate side by side"
-off=0
+k=0
 for b in image control candidate; do
+    cl="$(for c in $(seq 0 47) $(seq 64 111); do [ $((c % 3)) = $k ] && printf "%s," $c; done)"; cl="${cl%,}"
     ( eval "export $(build_env $b)"
       bench throughput --input "$G5_INPUT" --result "$res/gate_pool_$b.json" --out-dir "$scr/gate_$b" \
-        --procs 32 --threads 1 --events-per-proc 8 --seed 1001 --pin compact --core-offset $off --keep-output \
+        --procs 32 --threads 1 --events-per-proc 8 --seed 1001 --pin compact --core-list "$cl" --keep-output \
         --label "gate pool $b, $name" > "$res/gate_pool_$b.log" 2>&1 ) &
-    off=$((off + 32))
+    k=$((k + 1))
 done
 wait
 for b in image control candidate; do grep -h "G5_LIBS" "$scr/gate_$b/w000/log.txt" | head -1 > "$res/libs_gate_$b.txt"; digest_pool "$scr/gate_$b" "$b"; done
