@@ -45,12 +45,15 @@ cost.
 ## The change
 
 1. Path compression in `end()`. After the walk, the track is recorded with the kept ancestor it found, instead of
-   its direct parent. Later walks that pass through this track stop after one step. This is only done while no track
-   has been suspended (`m_haveSuspended` false, which is always the case in the reference steering). Without
-   suspension, every ancestor of a track has finished tracking before the track starts, so the skipped tracks never
-   enter the particle map afterwards; the map only loses entries at the end of the event. Every later walk, in
-   `end()` and in `rebaseSimulatedTracks`, therefore ends on the same particle as before. If the walk fails (the
-   "FATAL: No real particle parent" case) the direct parent is stored as before.
+   its direct parent. Later walks that pass through this track stop after one step. This is only done while every
+   track of the event so far has ended with `fStopAndKill` or `fKillTrackAndSecondaries`. Then every ancestor of a
+   track has finished tracking before the track starts, so the skipped tracks never enter the particle map
+   afterwards; the map only loses entries at the end of the event. Every later walk, in `end()` and in
+   `rebaseSimulatedTracks`, therefore ends on the same particle as before. Geant4 11.3.2 pushes a track that ends
+   with `fSuspend`, `fSuspendAndWait` or `fStopButAlive` back onto a stack (`G4EventManager::DoProcessing`), and its
+   secondaries can be tracked before it resumes and is stored. After the first such end, the direct parent is
+   stored for the rest of the event, as in stock. If the walk fails (the "FATAL: No real particle parent" case) the
+   direct parent is stored as before.
 2. In `rebaseSimulatedTracks`, the map `orgParticles` was filled and never read; it is removed. The new
    equivalents are inserted in ascending key order, so they are inserted with `emplace_hint` at the end.
 3. `Geant4ParticleMap::adopt` copied both maps and then cleared the source; it now moves them.
@@ -82,6 +85,10 @@ layout in job 62892183: 16 processes x 8 threads each, side by side on one node,
 `bench.py`. Both sides carry the seeding patch (`base_patches.txt`, `patch_apply*.log`). The 256 events are
 identical in all 37 collections. This check is against the control and not the image build, because the seeding patch
 changes the random streams.
+
+### Suspended tracks
+
+SUSPEND_SECTION
 
 ## Paired timing
 
@@ -143,7 +150,7 @@ changes, so the patch belongs upstream in DD4hep after a rebase onto upstream `m
 
 - Chain lengths and the split of the saving between `end()` and `rebaseSimulatedTracks`: no profile of the patched
   build was taken.
-- Runs with suspended tracks. The compression switches itself off once a track has been suspended; no such run was
-  made, so that path is checked only by reading.
+- Suspension in physics runs: the reference steering with `FTFP_BERT` never suspends a track, as far as we know; the
+  suspend test below covers the path with a test action. We did not count the end statuses of the golden events.
 - Bit identity beyond the first 256 golden events.
 - Memory: the 6.6% higher node peak RSS in the long run is one sample (see above).
