@@ -21,7 +21,7 @@ other rows are imported from earlier ColliderML studies, with the timing convent
 | Geant4, as shipped | 258 | measured | 13,963 events per node-hour, 16 x 8 threads, long run, start-up and exit included |
 | Geant4, as shipped (earlier figure) | 552 | imported | 6,517 events per node-hour in a run of 32 events per process, see issue #12 |
 | Geant4, first optimisation round | 165 | imported | 21,846 events per node-hour; a short run as well, and not yet shown equivalent to stock |
-| Digitisation and tracking | 57.5 | measured | v23 layout, 16 runs x 16 threads on CFS; the node 8% busy, 7.9 node-ms of CPU ([chain](benchmarks/chain.md)) |
+| Digitisation and tracking | 57.5 | measured | v23 layout, 16 runs x 16 threads on CFS; 16% of the cores busy, 7.9 node-ms of CPU; not yet in the ledger (identity check pending) ([chain](benchmarks/chain.md)) |
 | Pandora particle flow | 48.9 | measured | v23 layout; 80% of it is merging the slice files; 7.4 node-ms of CPU |
 | Reco tables | 38.3 | measured | v23 layout; waits on CFS; 2.1 node-ms of CPU |
 | Packaging | 14.8 | measured | v23 layout; 1.3 node-ms of CPU |

@@ -6,8 +6,10 @@ under [`results/chain-2026-12-08/`](https://github.com/murnanedaniel/Geant5/tree
 
 The stages after Geant4 were imported rows in the ledger. We measured them on the golden unit at production run
 length, the way the v23 production runs them. They cost **159.5 node-ms per event** (table of step 1). With the node
-filled and the intermediate files off CFS, one change at a time, they cost **39.4 node-ms per event** (step 2, exact sum 39.36). In that layout all four stages run on scratch, and
-every published file of a chain run this way is byte-identical to the reference (identity below). Tracking packed the
+filled and the intermediate files off CFS, one change at a time, they cost **39.4 node-ms per event** (step 2, exact sum 39.36). In that layout all four stages run on scratch.
+Each stage was measured on its own node; the packed stages never ran as one chain. The release check used a chain on
+scratch in the unpacked layouts of tracking and tables, with Pandora unmerged. Its 170 published files are
+byte-identical to the reference. The packed tracking and table layouts were checked stage by stage. Tracking packed the
 same way on CFS is faster (16.0 against 16.9 node-ms, a sum of 38.42), but its outputs on CFS were not verified. The
 CPU work of the four stages is 16.3 node-ms at low packing and 27.1 in the packed scratch layouts, where the
 file-system client's work is charged to the processes.
@@ -27,11 +29,11 @@ Three things carry almost all of it.
    exists (`merge_slices: false`) keeps the slices, and the tables read them and come out byte-identical.
 2. A tracking run of 16 threads advances at 0.74 s per event, and one of 4 threads at the same rate. One serial ROOT
    writer holds it there: the
-   one that writes every truth particle to `particles.root`. More runs per node fill the node, until memory stops it.
+   one that writes every truth particle to `particles.root`. More runs per node fill the node.
 3. The tables stage reads about 14 MB per event and waits on CFS. On scratch the same 16 runs are 2.6 times faster.
 
 After packing, the biggest waste left is that serial particle writer. It is why a node needs 64 tracking runs at
-once, and memory (4.7 GiB per run) is what stops it at 64.
+once. Packing beyond 64 runs was not tested.
 
 ## The golden unit for the chain
 
@@ -67,8 +69,8 @@ most *K* at once, as `scripts/cli/run_runs_interactive.sh` does in production. T
 production (`scripts/cli/cli_utils.py`): CFS and scratch mounted at their own paths, and the ColliderML cache mounted
 and named in `COLLIDERML_CACHE`. The node is sampled every second.
 
-- Outer node-ms per event: first container start to last container exit, divided by the events, as the ledger
-  headline.
+- Outer node-ms per event: first container start to last container exit, taken from the per-unit records by
+  `bench/chain/chain_report.py`, divided by the events, as the ledger headline. Every figure on this page uses it.
 - In process: the wall time of the stage's Python process in each container, summed over units and divided by *K*.
   It leaves out container start-up and the idle tail of the last wave. It goes into the ledger's in-loop column.
 - CPU: user plus system time of each unit's processes (`bench/chain/cpu_wrap.py`) over 128 cores. "Node busy" is the
@@ -95,7 +97,7 @@ The comparisons that exist, and the ones that do not:
 |---|---|
 | published parquet: chain on scratch (tracking 16 x 16, Pandora 16 x 8 without merge, tables 16 runs, packaging) against the CFS reference chain | 170 of 170 files byte-identical |
 | tracking on scratch: 32 x 16 and 64 x 4 (with the cache) against 16 x 16 (without), runs 0 to 15 | 256 of 256 files identical in content, each |
-| tracking on CFS, runs 0 to 3 of the reference with and without the cache, against the same runs on scratch | not compared yet (job 62894238 queued) |
+| tracking on CFS, runs 0 to 3 of the reference with and without the cache, against the same runs on scratch | not compared; the check is pending (see the pull request) |
 | tables from the unmerged Pandora slices (16 and 8 slices, CFS and scratch) and at 32 and 48 runs (48 on scratch) | 40 of 40 or 80 of 80 files byte-identical, each |
 | packaging with the cache, one container, 33 chunks, scratch | byte-identical (160 to 170 files) |
 | Pandora's own ROOT output between layouts | not compared; checked through the tables it feeds |
@@ -139,10 +141,10 @@ Pandora runs 8 runs per node with 16 slices each. The tables run 16 per node, an
 
 | Stage | Layout | Job | Outer node-ms | Events per node-hour | In process node-ms | CPU node-ms | Node busy | Peak memory, node (GiB, sum of RSS / used) | Imported |
 |---|---|---|---|---|---|---|---|---|---|
-| Digitisation and tracking | 16 runs x 16 threads | 62889990 | 57.5 | 62,593 | 46.3 | 7.91 | 16% | 145 / 159 | 69 |
-| Pandora | 8 runs x 16 slices, merged; two nodes | 62886018 | 48.9 | 73,642 | 39.1 | 7.36 | 16% | 258 / 231 | 47 |
-| Reco tables with truth tables | 16 runs | 62886018 | 38.3 | 94,026 | 31.5 | 2.10 | 12% | 102 / 110 | 36.1 |
-| Packaging | 17 chunks (16,384 events) | 62889165 | 14.8 | 242,506 | 12.9 | 1.31 | 17% | 108 / 137 | 12.5 |
+| Digitisation and tracking | 16 runs x 16 threads (outputs on CFS not yet compared) | 62889990 | 57.5 | 62,594 | 46.3 | 7.91 | 16% | 145 / 159 | 69 |
+| Pandora | 8 runs x 16 slices, merged; two nodes | 62886018 | 48.9 | 73,644 | 39.1 | 7.36 | 16% | 258 / 231 | 47 |
+| Reco tables with truth tables | 16 runs | 62886018 | 38.3 | 94,032 | 31.5 | 2.10 | 12% | 102 / 110 | 36.1 |
+| Packaging | 17 chunks (16,384 events; chunks of up to 1,000 events, so in-loop only in the ledger) | 62889165 | 14.8 | 242,506 | 12.9 | 1.31 | 17% | 108 / 137 | 12.5 |
 | Sum | | | 159.5 | | 129.8 | 18.7 | | | 165 |
 
 Repeats. The tracking layout ran three times: 57.5 node-ms with the cache, and 55.8 and 59.5 without it. In process
@@ -213,14 +215,16 @@ reference fingerprints. For the tables and packaging it also means byte-identica
 
 Runs 16 and above in the packed pools are replicas: the same Geant4 files, with other digitisation seeds for tracking.
 
-The last row closes the loop. Tracking, Pandora, tables and packaging all on scratch, in their packed or unmerged
-layouts, give the 170 published files byte for byte as the reference chain on CFS gives them.
+The last row is the release check. Its inputs come from the scratch chain: 16 tracking runs per node, then Pandora without the merge, then 16 table
+runs per node. Its 170 published files are byte for byte those of the reference chain on
+CFS. The packed tracking (64 runs) and table (48 runs) layouts were not part of that chain; each was compared with the
+reference on its own.
 
 ### Stage by stage
 
 Tracking. A run is held at about 0.74 s per event by its serial writer, so the node fills only with more runs. Packed
-runs are slower. In the packed node a run takes 918 s, or 0.90 s per event, as the runs share the node. Memory sets
-the limit. A run holds 9.2 GiB with 16 threads. With 4 threads it holds 4.7 GiB. With 2 threads it holds 3.8 GiB. The packed node, 64 runs of 4
+runs are slower. In the packed node a run takes 918 s, or 0.90 s per event, as the runs share the node. Memory per run
+falls with fewer threads. A run holds 9.2 GiB with 16 threads. With 4 threads it holds 4.7 GiB. With 2 threads it holds 3.8 GiB. The packed node, 64 runs of 4
 threads, holds 301 GiB. It keeps 68% of its cores busy. The outer time falls from 57.5 to 16.0 node-ms. The CPU per event rises with
 packing, from 7.9 to 9.8 node-ms, since the runs share cores and memory bandwidth.
 
@@ -275,7 +279,7 @@ the writing and reading of `sim_with_tracks.root` and of the Pandora output, 14 
 decoding of ROOT files in Python in the tables stage. We estimate what that is worth from the CPU columns. The tables
 stage is 1.8 node-ms of CPU on scratch, mostly reading and decoding the Pandora output. The writer of
 `sim_with_tracks.root` takes 0.32 thread-seconds per event, which is at most 2.5 node-ms. Together that is about 3 to 4
-of the 17 node-ms of CPU. In node time after packing it would also remove the start-ups and idle tails, the gap
+of the 16.3 node-ms of CPU at low packing. In node time after packing it would also remove the start-ups and idle tails, the gap
 between the outer and in-process columns: about 5 node-ms.
 
 It would not remove the serial particle writer. On its own, a single process does not bring the stages after Geant4
@@ -305,7 +309,10 @@ tracking is 7.9, and the other three together 8.4.
 ## Ledger
 
 The two imported rows (tracking 52,500 events per node-hour, Pandora 76,700) get `withdrawn` rows with the reason.
-Measured rows replace them: the four references of step 1, and the rows of step 2 that are in the summary table.
+Measured rows replace them, under three rules. A row needs a passed identity check. The two tracking rows on CFS (the cached
+reference and 64 x 4) stay out of the ledger until their outputs are compared; they are in this page, unverified. Workers with fewer than 1,024 events get the in-loop column only, so the packaging rows have no
+headline figure. Every row uses the timing of `bench/chain/chain_report.py`: outer time from the first container start
+to the last container exit in the per-unit records, and in-process time as the in-loop column.
 
 ## Commands
 

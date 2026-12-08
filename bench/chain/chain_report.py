@@ -8,12 +8,7 @@ import json
 import os
 
 
-def cfg_summary(r):
-    import yaml
-    try:
-        c = yaml.safe_load(open(r["config"]))
-    except (OSError, KeyError):
-        return {}
+def cfg_summary(c):
     out = {}
     for k in ("threads", "processes", "merge_slices", "work_root"):
         if k in c:
@@ -23,11 +18,9 @@ def cfg_summary(r):
 
 
 def stage_config(r, path):
-    """The stage config of a result: cfg_<label>.yaml next to the result file (as the results directory keeps it),
-    else the path the job recorded."""
+    """The stage config of a result: cfg_<label>.yaml next to the result file, as results/ keeps it."""
     import yaml
-    local = os.path.join(os.path.dirname(os.path.abspath(path)), "cfg_%s.yaml" % r.get("label"))
-    return yaml.safe_load(open(local if os.path.exists(local) else r["config"]))
+    return yaml.safe_load(open(os.path.join(os.path.dirname(os.path.abspath(path)), "cfg_%s.yaml" % r.get("label"))))
 
 
 def fix_package_events(r, cfg=None):
@@ -69,8 +62,9 @@ def container_span(r):
 
 
 def row(r, path):
-    r = fix_package_events(container_span(r), stage_config(r, path))
-    c = cfg_summary(r)
+    cfg = stage_config(r, path)
+    r = fix_package_events(container_span(r), cfg)
+    c = cfg_summary(cfg)
     per = r.get("per_unit", [])
     return {
         "role": r.get("label"), "stage": r["stage"], "job": r.get("slurm_job_id"), "host": r.get("host"),
