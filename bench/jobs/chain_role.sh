@@ -82,6 +82,37 @@ digi_c32)      # one change: 32 runs per node (runs 16-31 are replicas with othe
     stage digi_c32 digi "$d" "$res/cfg_digi_c32.yaml" 0-31 32
     fp digi_c32 "$d" $(runs_list "$d" 16)
     ;;
+# ---- phase C: Pandora, tables, packaging on the reference tracking outputs -------------------------------------
+# The reference chain lives in $G5_CFS/chain_ref/runs: links to digi_ref's outputs, Pandora, tables and the
+# packaged parquet written next to them on CFS, as in production. Pandora runs 8 runs per node (v23), so the
+# reference takes two nodes (pandora_ref_a, pandora_ref_b), one wave each.
+pandora_ref_a|pandora_ref_b|pandora_rep)
+    case "$role" in pandora_ref_a) u=0-7; d="$G5_CFS/chain_ref/runs" ;; pandora_ref_b) u=8-15; d="$G5_CFS/chain_ref/runs" ;;
+                    pandora_rep) u=0-7; d="$G5_CFS/chain_rep/runs" ;; esac
+    [ -d "$d/15" ] || bash "$here/link_stage.sh" "$G5_CFS/digi_ref/runs" "$d" 16
+    cfg pandora "$d" "$res/cfg_$role.yaml" --set work_root="$G5_SCRATCH/pwork/$role"
+    stage "$role" pandora "$d" "$res/cfg_$role.yaml" "$u" 8
+    a="${u%-*}"; b="${u#*-}"
+    fp "$role" "$d" $(for i in $(seq $a $b); do echo "$d/$i/reco_edm4hep.root"; done)
+    ;;
+pandora_nomerge)  # one change: merge_slices false; the slices stay as reco_parts/ and the tables read them
+    d="$G5_CFS/chain_nomerge/runs"; bash "$here/link_stage.sh" "$G5_CFS/digi_ref/runs" "$d" 16
+    cfg pandora "$d" "$res/cfg_$role.yaml" --set work_root="$G5_SCRATCH/pwork/$role" --set merge_slices=false
+    stage "$role" pandora "$d" "$res/cfg_$role.yaml" 0-7 8
+    cfg tables "$d" "$res/cfg_tables_nomerge.yaml"
+    stage tables_nomerge tables "$d" "$res/cfg_tables_nomerge.yaml" 0-7 8
+    fp tables_nomerge "$d" $(for i in $(seq 0 7); do for t in calo_cells calo_clusters pfos particles_full generator_particles; do echo "$d/$i/$t"; done; done)
+    ;;
+tables_ref)       # after both Pandora halves: tables of all 16 runs at once (v23: 16 per node), then packaging
+    d="$G5_CFS/chain_ref/runs"
+    until [ -f "$res/pandora_ref_a.json" ] && [ -f "$res/pandora_ref_b.json" ]; do sleep 10; done
+    cfg tables "$d" "$res/cfg_tables_ref.yaml"
+    stage tables_ref tables "$d" "$res/cfg_tables_ref.yaml" 0-15 16
+    cfg package "$d" "$res/cfg_package_ref.yaml"
+    stage package_ref package "$d" "$res/cfg_package_ref.yaml" 0-16 17
+    fp tables_ref "$d" $(for i in $(seq 0 15); do for t in calo_cells calo_clusters pfos particles_full generator_particles; do echo "$d/$i/$t"; done; done)
+    fp package_ref "$G5_CFS/chain_ref" "$G5_CFS/chain_ref/parquet"
+    ;;
 *)
     echo "unknown role $role"; exit 2 ;;
 esac
