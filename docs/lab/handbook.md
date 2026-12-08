@@ -30,3 +30,19 @@ numbered records: context, decision, what would change our mind.
 
 Perlmutter, account m4958. Interactive and debug queues for measurements. Every job script lives in the repository
 and writes its Slurm job id into the result it produces.
+
+## Review tiers and turnaround
+
+Measured on the interview (same five questions): Astra answered in about 1 minute, Neon in about 2, Carbon in about
+11. So reviews run in two tiers.
+
+1. Triage, minutes: Neon reads every pull request first; Astra checks every throughput number; Opus checks the
+   statistics of every gate report.
+2. Depth, tens of minutes: Carbon reviews design questions and gate reports that passed triage. Carbon is asked one
+   focused question per request, with the diff and nothing else, in a conversation that already holds the repository
+   context. Requests to Carbon run in the background with a one-hour limit and their answers are posted as comments.
+   Nothing waits for Carbon except the final sign-off on a ledger row.
+
+Carbon's effort setting, timed on one short physics question (2026-12-08): low 8 s, medium 75 s, high 656 s. All
+three named the same two observables and the same directions. Default for Carbon is medium. High is kept for the
+sign-off on a ledger row and for design reviews.
