@@ -164,6 +164,16 @@ pandora_nm_c16s8)  # Pandora without the merge, 16 runs per node with 8 slices e
     stage tables_nm16 tables "$d" "$res/cfg_tables_nm16.yaml" 0-15 16
     fp tables_nm16 "$d" $(for i in $(seq 0 15); do for t in calo_cells calo_clusters pfos particles_full generator_particles; do echo "$d/$i/$t"; done; done)
     ;;
+pandora_nm_scratch)  # Pandora without the merge, 16 runs x 8 slices, on the scratch tracking outputs (digi_scratch), then the
+                     # tables of those runs, 16 at once, all on scratch: tables_nm16_scratch differs from tables_nm16 in
+                     # the file system only
+    d="$G5_SCRATCH/chain_nm16/runs"; rm -rf "$d"; bash "$here/link_stage.sh" "$G5_SCRATCH/digi_scratch/runs" "$d" 16
+    cfg pandora "$d" "$res/cfg_$role.yaml" --set work_root="$G5_SCRATCH/pwork/$role" --set merge_slices=false --set processes=8
+    stage "$role" pandora "$d" "$res/cfg_$role.yaml" 0-15 16
+    cfg tables "$d" "$res/cfg_tables_nm16_scratch.yaml"
+    stage tables_nm16_scratch tables "$d" "$res/cfg_tables_nm16_scratch.yaml" 0-15 16
+    fp tables_nm16_scratch "$d" $(for i in $(seq 0 15); do for t in calo_cells calo_clusters pfos particles_full generator_particles; do echo "$d/$i/$t"; done; done)
+    ;;
 pandora_nm_cfswork)  # one change from pandora_nomerge: the slices are written inside the run directory (CFS), so
                      # keeping them as reco_parts/ is a rename and not a copy from scratch
     d="$G5_CFS/chain_nmcfs/runs"; rm -rf "$d"; bash "$here/link_stage.sh" "$G5_CFS/digi_ref/runs" "$d" 16
