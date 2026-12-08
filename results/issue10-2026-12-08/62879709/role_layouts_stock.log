@@ -1,0 +1,26 @@
+[17:07:47 nid200111] role layouts, build stock (dd4hep image), results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/results/62879709, commit 06aa38184fa6c5a286c6be19ca36d3a10c0b0602-dirty
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/results/62879709/stock_1x8_64.json
+throughput 1x8: 905.4 events/node-hour steady, 786.4 outer, peak node 4.36 GB, worker peak 4467.0 MB
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/results/62879709/stock_16x1.json
+throughput 16x1: 2185.8 events/node-hour steady, 1635.2 outer, peak node 31.1 GB, worker peak 2165.3 MB
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/results/62879709/stock_1x1_64.json
+throughput 1x1: 143.1 events/node-hour steady, 140.2 outer, peak node 2.16 GB, worker peak 2207.3 MB
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/results/62879709/stock_16x8_a.json
+throughput 16x8: 11841.1 events/node-hour steady, 7077.7 outer, peak node 53.45 GB, worker peak 4397.7 MB
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/results/62879709/stock_16x8_b.json
+throughput 16x8: 11894.1 events/node-hour steady, 6991.3 outer, peak node 54.6 GB, worker peak 4465.7 MB
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/results/62879709/stock_16x16.json
+throughput 16x16: 12270.3 events/node-hour steady, 6898.8 outer, peak node 69.97 GB, worker peak 5840.6 MB
+1 files, 64 events, 64 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/results/62879709/fingerprint_stock_1x1_64.json
+1 files, 64 events, 0 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/results/62879709/fingerprint_stock_1x8_64.json
+16 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/results/62879709/fingerprint_stock_16x1.json
+16 files, 256 events, 0 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/results/62879709/fingerprint_stock_16x8_a.json
+16 files, 256 events, 0 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/results/62879709/fingerprint_stock_16x8_b.json
+16 files, 256 events, 0 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/results/62879709/fingerprint_stock_16x16.json
+stock: 16x1 vs 16x8_a: identical=False, events differing 256 of 256
+stock: 16x8_a vs 16x8_b: identical=False, events differing 98 of 256
+stock: 16x1 vs 16x16: identical=False, events differing 256 of 256
+stock: 16x8_a vs 16x16: identical=False, events differing 222 of 256
+stock: 1x1_64 vs 1x8_64: identical=False, events differing 64 of 64
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/results/62879709/bitwise_layouts_stock.json
+[18:02:55 nid200111] role layouts done

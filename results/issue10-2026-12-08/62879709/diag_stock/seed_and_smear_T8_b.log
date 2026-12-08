@@ -1,0 +1,10 @@
+Geant4InteractionVertexSmear INFO  +++ Smearing primary vertex for interaction type 4 (1 Vertices, 742 particles) by (+2.31e-03 mm, +1.15e-02 mm, +1.83e+01 mm, -1.74e-01 ns)
+Geant4InteractionVertexSmear INFO  +++ Smearing primary vertex for interaction type 4 (1 Vertices, 1070 particles) by (-1.22e-02 mm, +1.37e-02 mm, +3.11e+00 mm, +1.61e-01 ns)
+Geant4InteractionVertexSmear INFO  +++ Smearing primary vertex for interaction type 4 (1 Vertices, 572 particles) by (+2.24e-03 mm, +1.17e-02 mm, +3.19e+01 mm, -5.15e-01 ns)
+Geant4InteractionVertexSmear INFO  +++ Smearing primary vertex for interaction type 4 (1 Vertices, 752 particles) by (+1.36e-02 mm, -4.02e-02 mm, -1.27e+01 mm, +1.93e-01 ns)
+Geant4InteractionVertexSmear INFO  +++ Smearing primary vertex for interaction type 4 (1 Vertices, 741 particles) by (-1.09e-03 mm, +1.09e-02 mm, +3.45e+01 mm, -9.19e-02 ns)
+Geant4InteractionVertexSmear INFO  +++ Smearing primary vertex for interaction type 4 (1 Vertices, 735 particles) by (-3.09e-02 mm, +1.37e-02 mm, +1.56e+01 mm, -1.10e-01 ns)
+Geant4InteractionVertexSmear INFO  +++ Smearing primary vertex for interaction type 4 (1 Vertices, 931 particles) by (-4.20e-04 mm, +1.22e-02 mm, -5.68e+01 mm, +1.85e-01 ns)
+Geant4InteractionVertexSmear INFO  +++ Smearing primary vertex for interaction type 4 (1 Vertices, 444 particles) by (-9.61e-03 mm, +2.18e-02 mm, +2.43e+01 mm, +1.60e-05 ns)
+G5_LIBS geant4=/spack/opt/spack/linux-x86_64/geant4-11.3.2-hfy6wczucvksuopqv2qnpid7fqrf2z2n/lib dd4hep=/spack/opt/spack/linux-x86_64/dd4hep-git.a3fdbc4302494ee6dad3e3da460ec42b2b61c99f_master-j3gx6mnzj2v63xxpmazojqbrczearpt6/lib
+G5_DDSIM_DONE rc=0 wall_s=65.452 user_s=217.070 sys_s=5.900 events=8 threads=8

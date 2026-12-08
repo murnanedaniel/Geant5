@@ -1,0 +1,18 @@
+Geant4InteractionVertexSmear INFO  +++ Smearing primary vertex for interaction type 4 (1 Vertices, 742 particles) by (+5.92e-04 mm, -1.23e-02 mm, -6.57e+01 mm, +2.35e-01 ns)
+EventSeeder1     INFO  At beginEvent: eventID=0, runID=0 initialSeed=1001, newSeed=1056332
+Geant4InteractionVertexSmear INFO  +++ Smearing primary vertex for interaction type 4 (1 Vertices, 1070 particles) by (-1.19e-02 mm, -7.41e-03 mm, -2.95e+01 mm, -1.96e-01 ns)
+EventSeeder1     INFO  At beginEvent: eventID=1, runID=0 initialSeed=1001, newSeed=2460671565
+Geant4InteractionVertexSmear INFO  +++ Smearing primary vertex for interaction type 4 (1 Vertices, 572 particles) by (+5.45e-03 mm, +4.01e-02 mm, +4.48e+01 mm, -6.42e-02 ns)
+EventSeeder1     INFO  At beginEvent: eventID=2, runID=0 initialSeed=1001, newSeed=4222683331
+Geant4InteractionVertexSmear INFO  +++ Smearing primary vertex for interaction type 4 (1 Vertices, 752 particles) by (-1.47e-03 mm, +8.09e-04 mm, -2.04e+01 mm, +4.12e-02 ns)
+EventSeeder1     INFO  At beginEvent: eventID=3, runID=0 initialSeed=1001, newSeed=807697807
+Geant4InteractionVertexSmear INFO  +++ Smearing primary vertex for interaction type 4 (1 Vertices, 741 particles) by (+5.18e-03 mm, +2.79e-02 mm, -9.36e+01 mm, -4.57e-01 ns)
+EventSeeder1     INFO  At beginEvent: eventID=4, runID=0 initialSeed=1001, newSeed=1287571461
+Geant4InteractionVertexSmear INFO  +++ Smearing primary vertex for interaction type 4 (1 Vertices, 735 particles) by (-1.05e-02 mm, -4.04e-03 mm, -2.30e+01 mm, -1.20e-03 ns)
+EventSeeder1     INFO  At beginEvent: eventID=5, runID=0 initialSeed=1001, newSeed=1853803750
+Geant4InteractionVertexSmear INFO  +++ Smearing primary vertex for interaction type 4 (1 Vertices, 931 particles) by (-1.28e-02 mm, +1.63e-03 mm, +8.20e+01 mm, -2.58e-01 ns)
+EventSeeder1     INFO  At beginEvent: eventID=6, runID=0 initialSeed=1001, newSeed=4206473809
+Geant4InteractionVertexSmear INFO  +++ Smearing primary vertex for interaction type 4 (1 Vertices, 444 particles) by (-1.24e-02 mm, -1.34e-02 mm, +8.29e+00 mm, +3.67e-02 ns)
+EventSeeder1     INFO  At beginEvent: eventID=7, runID=0 initialSeed=1001, newSeed=2285155775
+G5_LIBS geant4=/spack/opt/spack/linux-x86_64/geant4-11.3.2-hfy6wczucvksuopqv2qnpid7fqrf2z2n/lib dd4hep=/spack/opt/spack/linux-x86_64/dd4hep-git.a3fdbc4302494ee6dad3e3da460ec42b2b61c99f_master-j3gx6mnzj2v63xxpmazojqbrczearpt6/lib
+G5_DDSIM_DONE rc=0 wall_s=208.988 user_s=203.540 sys_s=1.120 events=8 threads=1

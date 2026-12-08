@@ -7,10 +7,29 @@
 # Geant4 under the image's DD4hep is no longer safe. The configuration is the one Spack
 # used for the DD4hep in the image. The OpenDataDetector plugin library is rebuilt against
 # the new DD4hep as the last step and installed under <install prefix>/odd.
+#
+# The patches in stack/patches/dd4hep are applied to the source tree first, in name order
+# (the source must be a git checkout of the pinned commit). A patch that is already applied
+# is skipped. G5_DD4HEP_PATCHES=0 builds the pinned commit unpatched.
 set -euo pipefail
 src="${1:?source dir}"
 build="${2:?build dir}"
 prefix="${3:?install prefix}"
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ "${G5_DD4HEP_PATCHES:-1}" != "0" ]; then
+    for p in "$here"/patches/dd4hep/*.patch; do
+        [ -f "$p" ] || continue
+        if git -C "$src" apply --check "$p" 2>/dev/null; then
+            git -C "$src" apply "$p"
+            echo "applied $(basename "$p")"
+        elif git -C "$src" apply --check --reverse "$p" 2>/dev/null; then
+            echo "already applied $(basename "$p")"
+        else
+            echo "patch $(basename "$p") does not apply to $src" >&2
+            exit 2
+        fi
+    done
+fi
 spack=/spack/opt/spack/linux-x86_64
 boost="$(ls -d $spack/boost-* | head -1)"
 mkdir -p "$build"
