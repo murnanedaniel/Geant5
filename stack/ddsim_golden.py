@@ -16,6 +16,7 @@ Run it inside the image:
 Benchmark hooks (off by default, so the default run is the unmodified reference):
   --bench-json FILE     attach the event timing action of bench/plugin
   --profile-steps       also attach the stepping and tracking profiler (slows the run)
+  --kill-calo           kill test (issue 1): stop every track entering the ECal or HCal envelope
 Other test modes:
   --gun PARTICLE        particle gun in place of the HepMC3 input (single-particle battery)
 """
@@ -39,6 +40,8 @@ def parse_args(argv=None):
     ap.add_argument("--no-vertex-smearing", action="store_true")
     ap.add_argument("--bench-json", default=None)
     ap.add_argument("--profile-steps", action="store_true")
+    ap.add_argument("--kill-calo", action="store_true",
+                    help="stop every track that enters a calorimeter envelope (G5KillCaloAction of bench/plugin)")
     ap.add_argument("--gun", default=None, help="particle name, for example e-, gamma, pi+, neutron, mu-, geantino")
     ap.add_argument("--gun-energy", type=float, default=10.0, help="GeV")
     ap.add_argument("--gun-eta", type=float, nargs=2, default=[-3.0, 3.0], metavar=("MIN", "MAX"))
@@ -89,12 +92,16 @@ def build(a):
     sim.printLevel = a.print_level
     sim.ui.commandsConfigure = ["/run/verbose 0", "/event/verbose 0", "/tracking/verbose 0"] + list(a.ui)
 
-    if a.bench_json:
+    if a.bench_json or a.kill_calo:
         # Load the plugin library here, in the main thread. Left to the plugin service, the
         # first load happens inside the worker threads and the run can hang before the
         # first event.
         import ctypes
         ctypes.CDLL("libGeant5Bench.so", mode=ctypes.RTLD_GLOBAL)
+    if a.kill_calo:
+        # First in the stepping sequence. Setting sim.action.step again appends.
+        sim.action.step = ("G5KillCaloAction/G5KillCalo", {})
+    if a.bench_json:
         sim.action.run = ("G5BenchRunAction/G5Run", {"OutputJson": a.bench_json})
         sim.action.event = ("G5BenchEventAction/G5Event", {})
         if a.profile_steps:
