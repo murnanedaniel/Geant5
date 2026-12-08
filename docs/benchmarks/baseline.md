@@ -11,7 +11,7 @@ the complete tables are in [baseline_tables.md](baseline_tables.md).
 |---|---|---|
 | Throughput, 16 processes x 8 threads (the production layout), long run, first start to last exit | **13,963 events per node-hour, 258 node-ms per event** | 16 x 1,024 events, job 62876519; the ledger headline |
 | The same run, event loops only | 14,379 events per node-hour, 250 node-ms per event | |
-| The same layout, three short repeats (64 events per process), event loops only | 13,285 / 13,183 / 13,133, mean 13,200 | job 62875347 |
+| The same layout, three short repeats (64 events per process), event loops only | 13,285 / 13,183 / 13,132, mean 13,200 | job 62875347 |
 | The same repeats, first start to last exit | 10,061 / 10,132 / 10,149 (356 node-ms per event) | start-up is a quarter of these runs |
 | Best layout in the event loop, 128 processes x 2 threads, 8 events per process | 15,415 in the loop, 9,957 from first start to last exit | job 62875347; a short run |
 | CPU seconds per event, one thread, idle node | 23.9 (32 events) | job 62875347 |
@@ -38,23 +38,27 @@ the picture is different, and it changes what to attack first.
    has 6,517, so the like-for-like factor is 1.28, and most of it is the shorter start-up. The factor of about 2
    between the imported row and the long run comes from the run length and the timer: in a long run, start-up
    and the idle tail no longer weigh. The cross-check table in section 1 has the figures. CPU time per event agrees with the earlier study. The "first optimisation
-   round" was a short run too: on event-loop rates from the archived result files it is 2.4 times stock, where
-   the ledger suggests 3.35 (issue #12).
+   round" was a short run too. On the event-loop times in the result files of that earlier study it is 2.4 times
+   stock, where the ledger suggests 3.35. Those files are imported evidence and are not in this repository:
+   `metrics_pu0_base_P16_T8_k32.json` and `metrics_pu0_pure_P16_T16_smt_ccd.json` of the ColliderML study
+   `ddsim_speedup_2026-11-23` (issue #12 has the figures).
 2. Neutrons take a quarter of the stepping time (26%). Electrons take 34% and photons 25%. An event has 4.0
    million neutron steps, and 3.5 million of them end on a volume boundary.
 3. Geometry limits most steps. Of all steps, 68% end on a volume boundary and not on a physics process, and they
    hold 46% of the stepping time. In the ECal a photon or a neutron moves about 1 mm per step.
 4. In the `perf` profile, navigation is the largest category with 22% of the cycles. EM physics has 15% and
-   hadronic physics 12%. Navigation, solids, field propagation and the transportation process together have 39%.
+   hadronic physics 12%. Navigation, solids, field propagation and the transportation process together have 34.5%,
+   and 39% with the evaluation of the DD4hep field.
    A geantino needs 721 steps to leave the detector.
-5. The ECal has 68% of the stepping time and the HCal 18%. Inside the ECal the time is spread over five materials
-   per layer; tungsten has 27% of the total.
+5. The ECal has 68% of the stepping time and the HCal 18.5%. Inside the ECal the time is spread over six materials
+   (air included); tungsten has 27% of the total.
 6. The stock multithreaded run is not bit-reproducible. Two runs with the same seed and 8 threads differ in about
    two thirds of the events (issue #10). With one thread the run is reproducible, across nodes and jobs. With one
    thread it also stores every event twice (issue #5).
 7. Threads lower the throughput. One process that fills the cores with threads reaches 40% of the rate of
    independent one-thread runs, measured over its event loop. With the end-of-run tail removed the estimate is 59%. One process with 256
-   threads is the slowest way to fill a node. More and smaller processes are faster and need
+   threads is the slowest way to fill a node. The production layout leaves the second hardware thread of every
+   core idle. Layouts that use all hardware threads are about 14% faster in the tail-removed estimate. More and smaller processes are faster and need
    more memory (table in section 4). Memory also grows with run length: the long run needs 90.7 GiB where the
    64-event repeats need 69.4 GiB.
 8. Output writing is 0.3% of the cycles in the event loop. Start-up plus exit is 36 s per process, even with the
@@ -120,8 +124,10 @@ the event action leaves the output out and is the cleaner figure: 23.5 s per eve
 random streams, so this compares samples of the same events.) Event to event the time ranges from 10 to 47 s.
 
 Memory grows by about 0.3 GiB per thread (thread table in section 4). It also grows with the length of the run
-until the largest events have been seen. An 8-thread worker holds 4.6 GiB after 64 events. It levels off near
-5.9 GiB after about 500 events, so the short runs understate the memory of a production run by a quarter.
+until the largest events have been seen. In the 64-event repeats the largest worker peaks at 4.7 to 4.8 GiB and the node at 69.4 GiB. In the long run
+the largest worker reaches 5.97 GiB and the node 90.7 GiB, which is 31% more. A worker levels off after about
+500 events. Short runs therefore understate the memory of a production run, and that matters for packing: the
+memory column of the packing table in section 4 comes from short runs.
 
 ![Resident memory of the production layout](img/memory_16x8.png)
 
@@ -437,3 +443,6 @@ on stock. Only primary quantities are shown; the per-collection ones are in the 
 - Why CPU time per event rises by a quarter to a half on a full node (clock frequency, memory bandwidth, caches):
   no hardware counters were read.
 - One node type, one image, one detector.
+- Every result file records the exact commit of the suite (`git_commit`). Those commits are on `main`; none is
+  tagged, although the hill-climb page asks for a tagged commit.
+- The long run was done once.
