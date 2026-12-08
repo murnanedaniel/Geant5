@@ -2,19 +2,19 @@ samples 767178, in loop 690377, anchored 98.8%, with context 682374
  37.83%  step: GPIL (step length)
  28.59%  step: PostStepDoIt
  10.44%  step: AlongStepDoIt
-  5.88%  step: other
-  4.52%  track: user tracking actions
+  5.26%  track: user tracking actions
+  4.00%  step: other
   3.75%  event: user event actions
   2.44%  step: sensitive detector and hits
   2.10%  track: set-up
-  1.71%  track: other
+  2.00%  step: user stepping action
   1.16%  unanchored
+  0.96%  track: other
   0.37%  event: other
   0.34%  track: end
   0.29%  step: AtRestDoIt
   0.21%  event: secondaries stacking
   0.17%  event loop: end of event
-  0.11%  step: user stepping action
   0.04%  event loop: other
   0.02%  event: next track
   0.01%  event loop: generation and input

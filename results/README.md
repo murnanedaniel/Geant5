@@ -46,5 +46,5 @@ assembled from the job directories with `bench/telemetry/assemble.py`.
 | 62882069 | interactive, 2 | single particles without and with the step profiler (its golden-unit runs failed: input directory not mounted) |
 
 `perf.data`, the symbol trees, the step context logs and the allocation dumps are not kept here (about 2 GB); they
-are on the scratch file system of the job. The call trees were recomputed from them after the hadronic component
-rules were refined. `stacks.folded.gz` are folded stacks for any flame graph tool.
+are on the scratch file system of the job. The call trees were recomputed from them after the phase and component
+rules were refined (twice, the second time after review of PR 24). `stacks.folded.gz` are folded stacks for any flame graph tool.

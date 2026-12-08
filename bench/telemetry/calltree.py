@@ -46,12 +46,14 @@ PHASES = [
     # G4VSensitiveDetector::Hit is inline; the first frame below Stepping is ProcessHits.
     (re.compile(r"^G4VSensitiveDetector::Hit$|::ProcessHits$|^dd4hep::sim::Geant4SensDet"),
      "step: sensitive detector and hits"),
-    (re.compile(r"::UserSteppingAction$"), "step: user stepping action"),
+    (re.compile(r"::UserSteppingAction$|^dd4hep::sim::Geant4SteppingActionSequence::operator\(\)$"),
+     "step: user stepping action"),
     (re.compile(r"^G4SteppingManager::Stepping$"), "step: other"),
     (re.compile(r"^G4SteppingManager::(SetInitialStep|GetProcessNumber)$|^G4ProcessManager::StartTracking$"),
      "track: set-up"),
     (re.compile(r"^G4ProcessManager::EndTracking$"), "track: end"),
-    (re.compile(r"::(Pre|Post)UserTrackingAction$"), "track: user tracking actions"),
+    (re.compile(r"::(Pre|Post)UserTrackingAction$|^dd4hep::sim::Geant4TrackingActionSequence::(begin|end)$"),
+     "track: user tracking actions"),
     (re.compile(r"^G4TrackingManager::ProcessOneTrack$"), "track: other"),
     (re.compile(r"^G4EventManager::StackTracks$|^G4StackManager::PushOneTrack$"), "event: secondaries stacking"),
     (re.compile(r"^G4StackManager::PopNextTrack$"), "event: next track"),
@@ -68,7 +70,7 @@ PHASES = [
 FIELD_RX = re.compile(r"^G4PropagatorInField::")
 # Inside a hadronic process: cross sections or final-state models.
 HAD_RX = re.compile(r"^G4Hadron[A-Za-z]*Process::|^G4HadronicProcess::")
-HAD_XS_RX = re.compile(r"CrossSection|XS::|^G4ComponentGG|^G4BGG|^G4ChipsKaon|^G4Chips")
+HAD_XS_RX = re.compile(r"CrossSection|XS::|^G4ComponentGG|^G4BGG")
 HAD_MODEL_RX = re.compile(r"ApplyYourself|Cascade|Collider|Nuclei|^G4FTF|^G4Precompound|^G4Evaporation|^G4Fermi|"
                           r"^G4Excitation|^G4TheoFS|^G4Lund|^G4Quasi|^G4Nucleon|^G4Bertini|^G4Inucl|^G4ParticleHP|"
                           r"^G4NeutronRadCapture|^G4HadronElastic|^G4ChipsElastic|^G4DiffuseElastic|Model::")
@@ -325,10 +327,11 @@ def main():
         in_field = in_had = False
         for nm, _d in stack[pi + 1:]:
             if in_had:
-                if HAD_XS_RX.search(nm):
-                    comp = "hadronic: cross sections"
-                elif HAD_MODEL_RX.search(nm) and comp != "hadronic: cross sections":
+                # once inside a final-state model, cross sections it computes belong to the model
+                if HAD_MODEL_RX.search(nm):
                     comp = "hadronic: final-state models"
+                elif HAD_XS_RX.search(nm) and comp != "hadronic: final-state models":
+                    comp = "hadronic: cross sections"
                 continue
             if HAD_RX.match(nm):
                 in_had = True

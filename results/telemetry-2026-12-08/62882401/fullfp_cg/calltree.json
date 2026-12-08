@@ -13698,12 +13698,12 @@
    "share": 0.105494
   },
   {
-   "phase": "step: other",
-   "share": 0.047973
+   "phase": "track: user tracking actions",
+   "share": 0.04506
   },
   {
-   "phase": "track: user tracking actions",
-   "share": 0.042281
+   "phase": "step: other",
+   "share": 0.039946
   },
   {
    "phase": "event: user event actions",
@@ -13722,12 +13722,16 @@
    "share": 0.015665
   },
   {
+   "phase": "step: user stepping action",
+   "share": 0.009387
+  },
+  {
    "phase": "track: other",
-   "share": 0.012206
+   "share": 0.009349
   },
   {
    "phase": "event: other",
-   "share": 0.004309
+   "share": 0.0043
   },
   {
    "phase": "track: end",
@@ -13744,10 +13748,6 @@
   {
    "phase": "event loop: end of event",
    "share": 0.0016
-  },
-  {
-   "phase": "step: user stepping action",
-   "share": 0.001273
   },
   {
    "phase": "event loop: other",
@@ -13775,7 +13775,7 @@
   {
    "phase": "step: PostStepDoIt",
    "component": "hadronic: final-state models",
-   "share": 0.076998
+   "share": 0.084989
   },
   {
    "phase": "step: GPIL (step length)",
@@ -13790,7 +13790,7 @@
   {
    "phase": "step: GPIL (step length)",
    "component": "hadronic: cross sections",
-   "share": 0.062204
+   "share": 0.061285
   },
   {
    "phase": "step: PostStepDoIt",
@@ -13810,7 +13810,7 @@
   {
    "phase": "track: user tracking actions",
    "component": "DD4hep",
-   "share": 0.04116
+   "share": 0.043159
   },
   {
    "phase": "event: user event actions",
@@ -13884,16 +13884,6 @@
   },
   {
    "phase": "step: PostStepDoIt",
-   "component": "hadronic: cross sections",
-   "share": 0.009683
-  },
-  {
-   "phase": "step: other",
-   "component": "DD4hep",
-   "share": 0.008769
-  },
-  {
-   "phase": "step: PostStepDoIt",
    "component": "EM: energy loss (ionisation, bremsstrahlung)",
    "share": 0.006912
   },
@@ -13913,6 +13903,11 @@
    "share": 0.006347
   },
   {
+   "phase": "step: user stepping action",
+   "component": "DD4hep",
+   "share": 0.006329
+  },
+  {
    "phase": "unanchored",
    "component": "output and ROOT I/O",
    "share": 0.006308
@@ -13930,7 +13925,7 @@
   {
    "phase": "step: other",
    "component": "track and step bookkeeping",
-   "share": 0.005207
+   "share": 0.005128
   },
   {
    "phase": "step: GPIL (step length)",
@@ -13963,14 +13958,14 @@
    "share": 0.003122
   },
   {
+   "phase": "step: user stepping action",
+   "component": "other: DD4hep actions and hits",
+   "share": 0.00298
+  },
+  {
    "phase": "step: GPIL (step length)",
    "component": "other: physics lists",
    "share": 0.002887
-  },
-  {
-   "phase": "track: other",
-   "component": "DD4hep",
-   "share": 0.002882
   },
   {
    "phase": "track: other",
@@ -13983,6 +13978,11 @@
    "share": 0.002561
   },
   {
+   "phase": "step: AtRestDoIt",
+   "component": "hadronic: final-state models",
+   "share": 0.002385
+  },
+  {
    "phase": "step: AlongStepDoIt",
    "component": "navigation: safety",
    "share": 0.002357
@@ -13991,11 +13991,6 @@
    "phase": "event: other",
    "component": "other: stepping and tracking kernel",
    "share": 0.002354
-  },
-  {
-   "phase": "step: AtRestDoIt",
-   "component": "hadronic: final-state models",
-   "share": 0.002242
   },
   {
    "phase": "track: set-up",
@@ -14018,6 +14013,11 @@
    "share": 0.001982
   },
   {
+   "phase": "track: user tracking actions",
+   "component": "other: DD4hep actions and hits",
+   "share": 0.001897
+  },
+  {
    "phase": "track: set-up",
    "component": "process management",
    "share": 0.001882
@@ -14026,6 +14026,11 @@
    "phase": "track: end",
    "component": "other: process management",
    "share": 0.001856
+  },
+  {
+   "phase": "step: PostStepDoIt",
+   "component": "hadronic: cross sections",
+   "share": 0.001692
   },
   {
    "phase": "track: set-up",
@@ -14058,19 +14063,9 @@
    "share": 0.001346
   },
   {
-   "phase": "step: user stepping action",
-   "component": "other: DD4hep actions and hits",
-   "share": 0.001273
-  },
-  {
    "phase": "track: set-up",
    "component": "other: navigation",
    "share": 0.001121
-  },
-  {
-   "phase": "track: user tracking actions",
-   "component": "other: DD4hep actions and hits",
-   "share": 0.001118
   },
   {
    "phase": "event: other",
@@ -14088,9 +14083,19 @@
    "share": 0.001
   },
   {
+   "phase": "step: GPIL (step length)",
+   "component": "hadronic: final-state models",
+   "share": 0.00092
+  },
+  {
    "phase": "step: AlongStepDoIt",
    "component": "other: math, tables and utilities",
    "share": 0.000841
+  },
+  {
+   "phase": "step: other",
+   "component": "DD4hep",
+   "share": 0.000821
   },
   {
    "phase": "track: set-up",
@@ -14313,11 +14318,6 @@
    "share": 0.000149
   },
   {
-   "phase": "step: AtRestDoIt",
-   "component": "hadronic: cross sections",
-   "share": 0.000143
-  },
-  {
    "phase": "unanchored",
    "component": "ROOT geometry, cling, Python",
    "share": 0.000132
@@ -14371,6 +14371,11 @@
    "phase": "step: GPIL (step length)",
    "component": "other: EM physics",
    "share": 8.3e-05
+  },
+  {
+   "phase": "step: user stepping action",
+   "component": "track and step bookkeeping",
+   "share": 7.8e-05
   },
   {
    "phase": "track: set-up",
@@ -14458,6 +14463,11 @@
    "share": 2.7e-05
   },
   {
+   "phase": "track: other",
+   "component": "DD4hep",
+   "share": 2.5e-05
+  },
+  {
    "phase": "step: AtRestDoIt",
    "component": "other: thread-local storage access",
    "share": 2.2e-05
@@ -14511,11 +14521,6 @@
    "phase": "unanchored",
    "component": "EM physics",
    "share": 1e-05
-  },
-  {
-   "phase": "event: other",
-   "component": "DD4hep",
-   "share": 9e-06
   },
   {
    "phase": "step: PostStepDoIt",
@@ -14697,12 +14702,12 @@
   {
    "phase": "track: user tracking actions",
    "category": "DD4hep actions and hits",
-   "share": 0.039054
+   "share": 0.041485
   },
   {
    "phase": "step: other",
    "category": "stepping and tracking kernel",
-   "share": 0.029166
+   "share": 0.029101
   },
   {
    "phase": "step: GPIL (step length)",
@@ -14765,9 +14770,9 @@
    "share": 0.010844
   },
   {
-   "phase": "step: other",
+   "phase": "step: user stepping action",
    "category": "DD4hep actions and hits",
-   "share": 0.008782
+   "share": 0.009322
   },
   {
    "phase": "step: PostStepDoIt",
@@ -14835,11 +14840,6 @@
    "share": 0.004056
   },
   {
-   "phase": "track: other",
-   "category": "DD4hep actions and hits",
-   "share": 0.003318
-  },
-  {
    "phase": "track: end",
    "category": "process management",
    "share": 0.003202
@@ -14897,7 +14897,7 @@
   {
    "phase": "track: user tracking actions",
    "category": "C++ runtime",
-   "share": 0.00193
+   "share": 0.001934
   },
   {
    "phase": "track: set-up",
@@ -14928,6 +14928,11 @@
    "phase": "step: PostStepDoIt",
    "category": "libc (malloc, memcpy)",
    "share": 0.001772
+  },
+  {
+   "phase": "track: user tracking actions",
+   "category": "libc (malloc, memcpy)",
+   "share": 0.00163
   },
   {
    "phase": "step: PostStepDoIt",
@@ -14965,16 +14970,6 @@
    "share": 0.001288
   },
   {
-   "phase": "track: user tracking actions",
-   "category": "libc (malloc, memcpy)",
-   "share": 0.001287
-  },
-  {
-   "phase": "step: user stepping action",
-   "category": "DD4hep actions and hits",
-   "share": 0.001273
-  },
-  {
    "phase": "track: other",
    "category": "stepping and tracking kernel",
    "share": 0.001208
@@ -15008,6 +15003,16 @@
    "phase": "step: AlongStepDoIt",
    "category": "thread-local storage access",
    "share": 0.000827
+  },
+  {
+   "phase": "step: other",
+   "category": "DD4hep actions and hits",
+   "share": 0.000821
+  },
+  {
+   "phase": "track: other",
+   "category": "DD4hep actions and hits",
+   "share": 0.000809
   },
   {
    "phase": "step: AlongStepDoIt",
@@ -15078,11 +15083,6 @@
    "phase": "step: GPIL (step length)",
    "category": "libc (malloc, memcpy)",
    "share": 0.000355
-  },
-  {
-   "phase": "track: other",
-   "category": "libc (malloc, memcpy)",
-   "share": 0.000343
   },
   {
    "phase": "step: GPIL (step length)",
@@ -15210,6 +15210,11 @@
    "share": 7.2e-05
   },
   {
+   "phase": "step: user stepping action",
+   "category": "stepping and tracking kernel",
+   "share": 6.5e-05
+  },
+  {
    "phase": "track: set-up",
    "category": "libm",
    "share": 5.3e-05
@@ -15295,11 +15300,6 @@
    "share": 1.6e-05
   },
   {
-   "phase": "event: other",
-   "category": "DD4hep actions and hits",
-   "share": 1e-05
-  },
-  {
    "phase": "event: user event actions",
    "category": "other",
    "share": 9e-06
@@ -15325,11 +15325,6 @@
    "share": 4e-06
   },
   {
-   "phase": "track: other",
-   "category": "C++ runtime",
-   "share": 4e-06
-  },
-  {
    "phase": "event: primaries",
    "category": "libc (malloc, memcpy)",
    "share": 3e-06
@@ -15342,6 +15337,11 @@
   {
    "phase": "track: user tracking actions",
    "category": "navigation",
+   "share": 1e-06
+  },
+  {
+   "phase": "event: other",
+   "category": "DD4hep actions and hits",
    "share": 1e-06
   },
   {

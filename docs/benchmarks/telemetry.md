@@ -14,20 +14,20 @@ No throughput here is measured by the ledger convention, so this page adds no le
 
 | Quantity | Value | Where from |
 |---|---|---|
-| Event loop under `G4SteppingManager::Stepping` | 87.0% inclusive | call graph, 676,238 samples |
-| Step phases: step length (GPIL), PostStepDoIt, AlongStepDoIt | 38.0%, 29.6%, 10.6% | call graph |
+| Event loop under `G4SteppingManager::Stepping` | 85.6% of all samples (87.0% of anchored ones) | call graph, 676,238 samples |
+| Step phases: step length (GPIL), PostStepDoIt, AlongStepDoIt | 38.0%, 29.6%, 10.5% | call graph |
 | Navigation (ComputeStep, locate, safety), as components of the phases | 18.2% (21.2% by leaf function) | call graph |
 | Field propagation (`G4PropagatorInField::ComputeStep`) | 12.1%, of which field evaluation 4.6% | call graph |
-| Hadronic cross sections at every step (`UpdateCrossSectionAndMFP`) | 6.2% | call graph |
+| Hadronic cross sections at every step (`UpdateCrossSectionAndMFP`) | 6.2% of anchored samples | call graph |
 | DD4hep full-truth particle handler (per step, per track, end of event) | 8.1% | call graph |
-| Instructions per cycle, one thread | 1.70 at 3.48 GHz | `perf stat`, 16 events |
+| Instructions per cycle, one thread | 1.70 at 3.49 GHz | `perf stat`, 16 events |
 | Instructions per cycle, 16 x 8 on a full node | 1.65 at 2.95 GHz | `perf stat`, 256 events |
 | Fills from DRAM per 1,000 instructions | 0.08 | `perf stat` |
 | CPU per event against steps, tracks, deposited energy | exponents 1.00, 0.87, 0.88 | 128 ttbar events |
 | CPU per event against energy, single e-, gamma, neutron, pi- | exponents 0.96, 0.97, 0.96, 0.85 | 1 to 100 GeV |
-| Allocations per event | 13.9 million, 55 bytes on average, 0.93 per step | allocation counter |
-| Allocations from the sensitive detectors and the truth handler | 98% | allocation counter |
-| Peak RSS per worker, after 64 and after 1,024 events | 4.2 to 4.6 GiB, 5.7 to 6.0 GiB | long run, job 62876519 |
+| Allocations per event | 13.9 million, 55 bytes on average | allocation counter |
+| Allocations from the sensitive detectors and the truth handler; from EDM4hep output | 88.1%; 10.0% | allocation counter |
+| Peak RSS per worker, after 64 and after 1,024 events | 4.14 to 4.60 GiB, 5.60 to 5.97 GiB | long run, job 62876519 |
 | Frame-pointer build (Geant4 and DD4hep) against the image | bit-identical, 0.9% slower | 16 events, one thread |
 
 The rest of the page says how each number was made and what it does not show.
@@ -52,8 +52,12 @@ together, one per CCX (core complex with its own L3), so that they do not share 
 `bench/telemetry/calltree.py` reads `perf script`, cuts the samples to the event loop with the time stamps of the
 benchmark plugin, and roots every stack at the Geant4 event loop (`G4RunManager::DoEventLoop`). A stack that does not reach it is
 "unanchored": 1.6% of the samples. Those are leaf functions in libraries without frame pointers (ROOT output, CLHEP,
-libc) whose caller chain is lost. A leaf function in such a library also hides its direct caller; the samples land
-one level up.
+libc) whose caller chain is lost. A leaf function in such a library also hides its direct caller, even on an anchored
+stack; the samples land one level up.
+
+Two bases are used. Phase and component shares are of all 676,238 event-loop samples, with the unanchored ones as
+their own row. Function shares (inclusive and exclusive, the flame graph, `call_tree.functions_*`) are of the 665,645
+anchored samples. A function share is therefore 1.6% larger, relative, than the same time as a share of all samples.
 
 ### Bit identity and the cost of the instruments
 
@@ -63,7 +67,7 @@ collection.
 
 | Run | Bit-identical to the image build | Event CPU over its reference |
 |---|---|---|
-| Image build, repeat | yes | 0.999 (noise on the call-graph node) |
+| Image build, repeat | yes | 0.999 (one repeat on the call-graph node) |
 | Geant4 with frame pointers, image DD4hep | yes | 1.004 |
 | Geant4 and DD4hep with frame pointers | yes | 1.009 |
 | ... under `perf record --call-graph fp`, 2 kHz | not checked | 1.029 over the frame-pointer build |
@@ -72,9 +76,11 @@ collection.
 | Image build under `perf stat` | not checked | 1.011 |
 | Image build under `perf record`, four sampled counters | not checked | 1.031 |
 
-The ratios pair the 16 events one by one. On the call-graph node a repeat of the image build differs by 0.1%. The
-frame-pointer cost of 0.9% is therefore resolved; its standard error is 0.14%. On the counters node a repeat of the
-image build differed by 2.9%. The last three overheads ran there, so they are below the noise of that node. The phase split below comes from the run without the step context log; the split by particle
+The ratios pair the 16 events one by one. On the call-graph node a repeat of the image build differs by 0.1%, and the
+frame-pointer cost is 0.9% with a standard error of 0.14% over the events. One repeat does not establish a noise
+floor between runs, so the frame-pointer cost is resolved against that one repeat only. On the counters node a
+repeat of the image build differed by 2.9%, as much as the largest overhead measured there (3.1%). The last three
+overheads are therefore not resolved. The counter passes were not fingerprinted. The phase split below comes from the run without the step context log; the split by particle
 and subdetector needs the log and carries its 3.6%.
 
 ## 1. Inside a step
@@ -90,14 +96,15 @@ user actions. `G4VSensitiveDetector::Hit` is inline, so the sensitive detector s
 |---|---|
 | step: GPIL (step length) | 38.0% |
 | step: PostStepDoIt | 29.6% |
-| step: AlongStepDoIt | 10.6% |
-| step: other (`Stepping` itself, `G4Step` updates) | 4.8% |
-| track: user tracking actions (DD4hep truth handler) | 4.2% |
+| step: AlongStepDoIt | 10.5% |
+| step: other (`Stepping` itself, `G4Step` updates) | 4.0% |
+| track: user tracking actions (DD4hep truth handler) | 4.5% |
 | event: user event actions (DD4hep truth handler, output) | 3.8% |
 | step: sensitive detector and hits | 2.5% |
 | track: set-up (`SetInitialStep`, start of tracking) | 2.2% |
 | unanchored | 1.6% |
-| track: other | 1.2% |
+| track: other | 0.9% |
+| step: user stepping action (DD4hep stepping sequence, truth handler per step) | 0.9% |
 | everything else (stacking, at-rest, end of event, input) | 1.5% |
 
 Within the phases, the component is again decided by the frames below the phase marker:
@@ -107,14 +114,14 @@ Within the phases, the component is again decided by the frames below the phase 
 | Phase, component | Share |
 |---|---|
 | PostStepDoIt, navigation: locate (`G4Navigator::LocateGlobalPointAndSetup`) | 9.9% |
-| PostStepDoIt, hadronic final-state models (mostly the Bertini cascade) | 7.7% |
+| PostStepDoIt, hadronic final-state models (mostly the Bertini cascade) | 8.5% |
 | GPIL, navigation: ComputeStep | 6.4% |
 | GPIL, field propagation: integration (Runge-Kutta, chord finder) | 6.3% |
-| GPIL, hadronic cross sections | 6.2% |
+| GPIL, hadronic cross sections | 6.1% |
 | PostStepDoIt, transportation outside the navigator (2.4% new touchable histories) | 5.4% |
 | AlongStepDoIt, EM multiple scattering | 4.7% |
 | GPIL, field propagation: field evaluation (DD4hep field) | 4.6% |
-| Track end, DD4hep truth handler | 4.1% |
+| Track end, DD4hep truth handler | 4.3% |
 | End of event, DD4hep truth handler and output | 3.8% |
 | AlongStepDoIt, EM energy loss | 2.8% |
 
@@ -143,13 +150,15 @@ stamp (the container shares the host's process ids for this). 98.5% of the event
 
 | Particle | Share | Largest components inside |
 |---|---|---|
-| e- | 28.7% | field propagation 29% (integration 16%, field evaluation 13%), msc 18%, energy loss 14% |
-| neutron | 26.4% | hadronic final state 23%, hadronic cross sections 20%, navigation locate 13%, ComputeStep 10% |
+| e- | 28.7% | field propagation 31.7% (integration 16.5%, field evaluation 12.5%, navigation inside it 2.7%), msc 18%, energy loss 14% |
+| neutron | 26.4% | hadronic final state 25%, hadronic cross sections 20%, navigation locate 13%, ComputeStep 10% |
 | gamma | 21.1% | navigation locate 26%, ComputeStep 17%, transportation 13%, EM discrete 15% |
-| no track | 10.6% | truth handler per track 42%, end of event 35%, track set-up 9% |
+| no track | 10.6% | truth handler per track 43%, end of event 35%, track set-up 9% |
 | e+ | 6.6% | like e- |
 
-These shares can be checked against the stepping cost map of the baseline, a different instrument:
+These shares can be compared with the stepping cost map of the baseline, a different instrument on different bases:
+the cost map gives shares of stepping time over 128 events; this split gives shares of the joined samples over 16
+events, including "no track" and excluding the unanchored samples.
 
 | | Cost map (baseline) | Call graph with step context |
 |---|---|---|
@@ -180,13 +189,19 @@ With four threads the phase shares agree with the one-thread run under the same 
 
 ## 2. Hardware counters
 
-Five `perf stat` passes over the same 16 events, one counter set each. The runs are bit-identical, so the
-instructions of the first pass normalise the others. Counts are user space, cut to the event loop.
+Five `perf stat` passes over the same 16 events, one counter set each, with the same build, seed and thread count.
+The instructions of the first pass normalise the others. One-thread runs of the image build reproduce bit for bit
+(the repeat and the allocation-counter run match the reference), but the counter passes themselves were not
+fingerprinted. Counts are user space, cut to the event loop. The "idle node" column ran with eleven other one-thread
+runs on the same node, one per CCX. The full-node column covers the window in which all workers were in their event
+loops. The DRAM rows count local DRAM; remote DRAM fills are 0.004 per 1,000 instructions. `perf` printed the
+`L1-dcache-*` events without the `:u` modifier that was requested; whether kernel time is excluded for those two
+events is not checked.
 
 | Quantity | One thread, idle node | 16 x 8, full node |
 |---|---|---|
 | Instructions per cycle | 1.70 | 1.65 |
-| Clock (user cycles per task-clock second) | 3.48 GHz | 2.95 GHz |
+| Clock (user cycles per task-clock second) | 3.49 GHz | 2.95 GHz |
 | Branches per 1,000 instructions | 163 | |
 | Branch misses per 1,000 instructions | 1.56 (0.95% of branches) | 1.57 |
 | L1 data loads per 1,000 instructions | 483 | 481 |
@@ -197,6 +212,7 @@ instructions of the first pass normalise the others. Counts are user space, cut 
 | L1 instruction-cache misses per 1,000 instructions | 2.0 | |
 | Op-cache misses per 1,000 instructions | 92 | |
 | L1 data TLB misses / L2 TLB misses per 1,000 instructions | 21.9 / 0.16 | |
+| Cycles with instruction fetch stalled | 49% | |
 | Cycles with the micro-op queue empty (front end starved) | 12% | |
 | Cycles with dispatch stalled on a full retire queue | 16% | 17% |
 | Cycles with dispatch stalled on a full load queue | 7% | |
@@ -206,26 +222,29 @@ Zen 3 has no top-down counters, so boundness is inferred:
 - Not memory-bandwidth or DRAM bound. At about 300 cycles per fill from DRAM, DRAM latency is at most 4% of the
   cycles. On the full node the demand traffic from DRAM is about 3.5 GB/s.
 - Not branch bound. At 15 cycles per miss, mispredictions cost about 4% of the cycles.
-- Bound by latency inside the core. The IPC is 1.7 on a core that dispatches up to 6 per cycle. Most L1 misses are
-  served by L2. The retire queue is full in 16% of the cycles, and the micro-op queue is empty in 12%. We posit that
-  the code walks pointers through geometry and physics tables that sit in L2 and L3, and that its instruction
-  footprint is larger than the op cache (92 misses per 1,000 instructions).
+- The rest is not attributed. The IPC is 1.7 on a core that dispatches up to 6 per cycle. Most L1 data misses are
+  served by L2. Instruction fetch stalls in 49% of the cycles (`ic_fetch_stall`), the micro-op queue is empty in 12%,
+  and the retire queue is full in 16%. These counters show stalls in both the front end and the back end; they do not
+  separate front-end stalls from L2 and L3 latency. Our hypothesis is latency of L1 and L2
+  data accesses plus an instruction footprint larger than the op cache (92 misses per 1,000 instructions), to be
+  tested.
 
-The upper bound on the share of cycles lost to data misses, adding up penalties without overlap, is 72%
-(`counters.single_thread.boundness`); it is an upper bound because an out-of-order core overlaps most L2 hits.
+With assumed latencies and no overlap between misses, data misses would account for at most 72% of the cycles
+(`counters.single_thread.boundness`). That figure is an upper bound built on assumptions; it is no measurement.
 
-On a full node, a thread runs at 2.95 GHz instead of 3.48 GHz, and its IPC drops by 3%. Instructions per second
-fall by 17.5%, and the clock alone accounts for 15%. In the baseline the same events take 27% more CPU time in the
-production layout than on one thread of an idle node (in the event action). The clock is the larger part of that,
-the memory system the smaller.
+On a full node, a thread runs at 2.95 GHz instead of 3.49 GHz, and its IPC drops by 3%. At a fixed instruction count
+that makes a thread about 21% slower; the clock alone gives 18%. The baseline shows 27% more CPU time per event in the
+production layout than on one thread of an idle node (in the event action), from different events and another
+instrument. The difference between 21% and 27% is not explained here. Different events, kernel time and a change
+in the instructions per event were not measured, so the remainder is not assigned to the memory system or anything
+else.
 
 ![Counters by category](img/telemetry_counters_by_category.png)
 
 By category (two more runs under `perf record`, events sampled without precise attribution), every category with
 more than 1% of the cycles has an IPC between 1.57 and 1.94. Fills from DRAM are highest in libc, navigation and the
-DD4hep actions (figure). The uniform IPC is itself a result to check: sampling
-without precise attribution moves events by a few instructions (skid), which cannot equalise categories but can
-blur differences of a few percent.
+DD4hep actions (figure). The uniform IPC is itself a result to check: sampling without precise attribution moves
+events by a few instructions (skid), and near function boundaries that can move them into another category.
 
 ## 3. Scaling
 
@@ -284,11 +303,14 @@ event.
 
 | Where the calls come from | Share of calls |
 |---|---|
-| Sensitive detectors (DD4hep `Geant4SensDetActionSequence`) | 59% |
-| ... of which `G4HCtable::GetCollectionID`, building strings | 53% |
-| End of event: truth handler (`endEvent`, 19%) and EDM4hep output (10%) | 29% |
-| End of track: truth handler | 10% |
+| Sensitive detectors (DD4hep `Geant4SensDetActionSequence`) | 59.2% |
+| ... of which `G4HCtable::GetCollectionID`, building strings | 52.7% |
+| End of event: truth handler (`endEvent`) | 19.2% |
+| End of track: truth handler | 9.7% |
+| End of event: EDM4hep output | 10.0% |
 | Geant4 physics and transport | under 2% |
+
+Sensitive detectors and truth handling together are 88.1% of the calls, and 98% with the output.
 
 The largest source is a lookup. For every hit, DD4hep's `Geant4SensDetActionSequence::collection` asks Geant4 for
 the collection id by index. `G4VSensitiveDetector::GetCollectionID(int)` builds the string "detector/collection",
@@ -306,16 +328,17 @@ From the per-event memory of the 16 workers of the baseline long run, 1,024 even
 | Events finished by the worker | Peak RSS per worker |
 |---|---|
 | 1 | 2.0 to 2.1 GiB |
-| 64 | 4.2 to 4.6 GiB |
-| 512 | 5.7 to 6.0 GiB |
-| 1,024 | 5.7 to 6.0 GiB |
+| 64 | 4.14 to 4.60 GiB |
+| 512 | 5.56 to 5.97 GiB |
+| 1,024 | 5.60 to 5.97 GiB |
 
 | Growth per worker | Mean | Largest |
 |---|---|---|
 | from 64 to 1,024 events | 1.45 GiB | 1.75 GiB |
 | from 512 to 1,024 events | 0.05 GiB | 0.31 GiB |
 
-The growth stops after about 500 events. In the single-particle runs one shower adds little. We posit that the
+Most of the growth is over by about 500 events, but not all of it: one worker still rose by 0.307 GiB after event
+512. In the single-particle runs one shower adds little. We posit that the
 growth comes from the largest events of a long run and from the memory the allocator keeps after them; that split
 is not measured here.
 
@@ -328,8 +351,8 @@ is not measured here.
   the nearest marker above it.
 - Hardware counters by category use sampling without precise attribution (no IBS). Per-category differences of a
   few percent are not resolved.
-- The overheads of `perf stat`, sampled counters and the allocation counter are below the noise of the node they ran
-  on (2.9% between two repeats). Only the call-graph node resolved the frame-pointer cost.
+- The overheads of `perf stat`, sampled counters and the allocation counter are not resolved: one repeat of the
+  image build on that node differed by 2.9%. One repeat per node does not establish a noise floor.
 - The full-node counters come from short runs (16 events per process) and the window in which all workers were in
   their event loops. They are not a ledger measurement.
 - Pileup, other detectors, physics lists and Geant4 versions are not covered. The 16 golden events are the first 16
@@ -354,4 +377,5 @@ python3 bench/telemetry/flamegraph.py results/telemetry-2026-12-08/62882401/full
 Job 62882401 ran the roles `callgraph counters scaling` with `G5_TEL_SKIP_SINGLE=1`; the single particles had run in
 job 62882069, whose golden-unit runs failed because the input directory was not mounted (fixed with
 `G5_EXTRA_MOUNTS`). The call trees in the results were recomputed on a login node from the same `perf.data` after the
-hadronic component rules were refined; the commit of the rules is the one of this page.
+phase and component rules were refined (hadronic split; after review: DD4hep stepping and tracking sequences, final-state
+models before cross sections); the commit of the rules is the one of this page.

@@ -13726,12 +13726,12 @@
    "share": 0.104381
   },
   {
-   "phase": "step: other",
-   "share": 0.058801
+   "phase": "track: user tracking actions",
+   "share": 0.052596
   },
   {
-   "phase": "track: user tracking actions",
-   "share": 0.045239
+   "phase": "step: other",
+   "share": 0.040032
   },
   {
    "phase": "event: user event actions",
@@ -13746,16 +13746,20 @@
    "share": 0.020994
   },
   {
-   "phase": "track: other",
-   "share": 0.017067
+   "phase": "step: user stepping action",
+   "share": 0.020002
   },
   {
    "phase": "unanchored",
    "share": 0.011592
   },
   {
+   "phase": "track: other",
+   "share": 0.009619
+  },
+  {
    "phase": "event: other",
-   "share": 0.003743
+   "share": 0.003726
   },
   {
    "phase": "track: end",
@@ -13772,10 +13776,6 @@
   {
    "phase": "event loop: end of event",
    "share": 0.00169
-  },
-  {
-   "phase": "step: user stepping action",
-   "share": 0.001124
   },
   {
    "phase": "event loop: other",
@@ -13803,7 +13803,7 @@
   {
    "phase": "step: PostStepDoIt",
    "component": "hadronic: final-state models",
-   "share": 0.071035
+   "share": 0.078467
   },
   {
    "phase": "step: GPIL (step length)",
@@ -13813,7 +13813,7 @@
   {
    "phase": "step: GPIL (step length)",
    "component": "hadronic: cross sections",
-   "share": 0.062685
+   "share": 0.061703
   },
   {
    "phase": "step: GPIL (step length)",
@@ -13831,14 +13831,14 @@
    "share": 0.045666
   },
   {
+   "phase": "track: user tracking actions",
+   "component": "DD4hep",
+   "share": 0.045542
+  },
+  {
    "phase": "step: GPIL (step length)",
    "component": "field propagation: field evaluation",
    "share": 0.04461
-  },
-  {
-   "phase": "track: user tracking actions",
-   "component": "DD4hep",
-   "share": 0.044257
   },
   {
    "phase": "event: user event actions",
@@ -13871,11 +13871,6 @@
    "share": 0.023113
   },
   {
-   "phase": "step: other",
-   "component": "DD4hep",
-   "share": 0.022124
-  },
-  {
    "phase": "step: PostStepDoIt",
    "component": "other: stepping and tracking kernel",
    "share": 0.01965
@@ -13906,6 +13901,11 @@
    "share": 0.0129
   },
   {
+   "phase": "step: user stepping action",
+   "component": "DD4hep",
+   "share": 0.012441
+  },
+  {
    "phase": "step: GPIL (step length)",
    "component": "field propagation: navigation",
    "share": 0.011705
@@ -13914,16 +13914,6 @@
    "phase": "step: GPIL (step length)",
    "component": "navigation: safety",
    "share": 0.01115
-  },
-  {
-   "phase": "step: PostStepDoIt",
-   "component": "hadronic: cross sections",
-   "share": 0.00914
-  },
-  {
-   "phase": "track: other",
-   "component": "DD4hep",
-   "share": 0.007563
   },
   {
    "phase": "step: AlongStepDoIt",
@@ -13951,9 +13941,14 @@
    "share": 0.005824
   },
   {
+   "phase": "step: user stepping action",
+   "component": "other: DD4hep actions and hits",
+   "share": 0.005594
+  },
+  {
    "phase": "step: other",
    "component": "track and step bookkeeping",
-   "share": 0.005146
+   "share": 0.005086
   },
   {
    "phase": "track: set-up",
@@ -13979,6 +13974,16 @@
    "phase": "track: set-up",
    "component": "navigation: locate",
    "share": 0.004092
+  },
+  {
+   "phase": "step: other",
+   "component": "DD4hep",
+   "share": 0.003417
+  },
+  {
+   "phase": "track: user tracking actions",
+   "component": "other: kernel and unresolved",
+   "share": 0.003074
   },
   {
    "phase": "unanchored",
@@ -14018,12 +14023,17 @@
   {
    "phase": "step: AtRestDoIt",
    "component": "hadronic: final-state models",
-   "share": 0.002151
+   "share": 0.002318
   },
   {
    "phase": "event: secondaries stacking",
    "component": "other: stepping and tracking kernel",
    "share": 0.002122
+  },
+  {
+   "phase": "track: user tracking actions",
+   "component": "other: DD4hep actions and hits",
+   "share": 0.002119
   },
   {
    "phase": "step: AlongStepDoIt",
@@ -14056,6 +14066,11 @@
    "share": 0.001838
   },
   {
+   "phase": "step: PostStepDoIt",
+   "component": "hadronic: cross sections",
+   "share": 0.001708
+  },
+  {
    "phase": "event loop: end of event",
    "component": "DD4hep",
    "share": 0.001686
@@ -14086,14 +14101,14 @@
    "share": 0.001167
   },
   {
+   "phase": "track: user tracking actions",
+   "component": "other: libc (malloc, memcpy)",
+   "share": 0.001144
+  },
+  {
    "phase": "track: set-up",
    "component": "other: navigation",
    "share": 0.001143
-  },
-  {
-   "phase": "step: user stepping action",
-   "component": "other: DD4hep actions and hits",
-   "share": 0.001124
   },
   {
    "phase": "event: other",
@@ -14111,9 +14126,14 @@
    "share": 0.000988
   },
   {
-   "phase": "track: user tracking actions",
-   "component": "other: DD4hep actions and hits",
-   "share": 0.00095
+   "phase": "step: GPIL (step length)",
+   "component": "hadronic: final-state models",
+   "share": 0.000982
+  },
+  {
+   "phase": "step: user stepping action",
+   "component": "other: thread-local storage access",
+   "share": 0.000918
   },
   {
    "phase": "track: set-up",
@@ -14134,6 +14154,11 @@
    "phase": "track: other",
    "component": "other: DD4hep actions and hits",
    "share": 0.000797
+  },
+  {
+   "phase": "step: user stepping action",
+   "component": "other: benchmark plugin",
+   "share": 0.000776
   },
   {
    "phase": "track: set-up",
@@ -14196,6 +14221,11 @@
    "share": 0.000495
   },
   {
+   "phase": "track: user tracking actions",
+   "component": "other: benchmark plugin",
+   "share": 0.000416
+  },
+  {
    "phase": "track: other",
    "component": "EM: multiple scattering",
    "share": 0.000352
@@ -14219,6 +14249,11 @@
    "phase": "step: other",
    "component": "EM: energy loss (ionisation, bremsstrahlung)",
    "share": 0.000327
+  },
+  {
+   "phase": "track: user tracking actions",
+   "component": "other: thread-local storage access",
+   "share": 0.000298
   },
   {
    "phase": "step: other",
@@ -14331,11 +14366,6 @@
    "share": 0.000184
   },
   {
-   "phase": "step: AtRestDoIt",
-   "component": "hadronic: cross sections",
-   "share": 0.000167
-  },
-  {
    "phase": "track: set-up",
    "component": "other: thread-local storage access",
    "share": 0.000158
@@ -14351,6 +14381,11 @@
    "share": 0.000152
   },
   {
+   "phase": "step: user stepping action",
+   "component": "other: kernel and unresolved",
+   "share": 0.000145
+  },
+  {
    "phase": "track: other",
    "component": "other: other Geant4",
    "share": 0.000143
@@ -14359,6 +14394,11 @@
    "phase": "event loop: generation and input",
    "component": "DD4hep",
    "share": 0.000119
+  },
+  {
+   "phase": "track: other",
+   "component": "DD4hep",
+   "share": 0.000114
   },
   {
    "phase": "step: PostStepDoIt",
@@ -14426,6 +14466,11 @@
    "share": 6.5e-05
   },
   {
+   "phase": "step: user stepping action",
+   "component": "other: libc (malloc, memcpy)",
+   "share": 6.4e-05
+  },
+  {
    "phase": "unanchored",
    "component": "C++ runtime",
    "share": 6.4e-05
@@ -14438,6 +14483,11 @@
   {
    "phase": "step: PostStepDoIt",
    "component": "decay",
+   "share": 6.1e-05
+  },
+  {
+   "phase": "step: user stepping action",
+   "component": "track and step bookkeeping",
    "share": 6.1e-05
   },
   {
@@ -14501,11 +14551,6 @@
    "share": 2.8e-05
   },
   {
-   "phase": "track: user tracking actions",
-   "component": "other: benchmark plugin",
-   "share": 2.8e-05
-  },
-  {
    "phase": "track: other",
    "component": "other: benchmark plugin",
    "share": 2.6e-05
@@ -14528,11 +14573,6 @@
   {
    "phase": "unanchored",
    "component": "hadronic physics",
-   "share": 1.7e-05
-  },
-  {
-   "phase": "event: other",
-   "component": "DD4hep",
    "share": 1.7e-05
   },
   {
@@ -14676,7 +14716,7 @@
    "share": 1e-06
   },
   {
-   "phase": "track: user tracking actions",
+   "phase": "step: user stepping action",
    "component": "navigation: ComputeStep",
    "share": 1e-06
   },
@@ -14696,7 +14736,7 @@
    "share": 1e-06
   },
   {
-   "phase": "step: other",
+   "phase": "step: user stepping action",
    "component": "field propagation: integration",
    "share": 1e-06
   },
@@ -14750,7 +14790,7 @@
   {
    "phase": "track: user tracking actions",
    "category": "DD4hep actions and hits",
-   "share": 0.038715
+   "share": 0.041447
   },
   {
    "phase": "step: GPIL (step length)",
@@ -14760,7 +14800,7 @@
   {
    "phase": "step: other",
    "category": "stepping and tracking kernel",
-   "share": 0.028774
+   "share": 0.028719
   },
   {
    "phase": "event: user event actions",
@@ -14793,9 +14833,9 @@
    "share": 0.016471
   },
   {
-   "phase": "step: other",
+   "phase": "step: user stepping action",
    "category": "DD4hep actions and hits",
-   "share": 0.015115
+   "share": 0.015483
   },
   {
    "phase": "step: PostStepDoIt",
@@ -14858,11 +14898,6 @@
    "share": 0.005813
   },
   {
-   "phase": "step: other",
-   "category": "benchmark plugin",
-   "share": 0.005571
-  },
-  {
    "phase": "step: AlongStepDoIt",
    "category": "random numbers and CLHEP",
    "share": 0.005351
@@ -14893,14 +14928,19 @@
    "share": 0.003988
   },
   {
-   "phase": "track: other",
-   "category": "DD4hep actions and hits",
-   "share": 0.003637
-  },
-  {
    "phase": "track: end",
    "category": "process management",
    "share": 0.003439
+  },
+  {
+   "phase": "track: user tracking actions",
+   "category": "libc (malloc, memcpy)",
+   "share": 0.003437
+  },
+  {
+   "phase": "track: user tracking actions",
+   "category": "kernel and unresolved",
+   "share": 0.003074
   },
   {
    "phase": "track: other",
@@ -14908,24 +14948,29 @@
    "share": 0.003043
   },
   {
+   "phase": "step: user stepping action",
+   "category": "benchmark plugin",
+   "share": 0.003004
+  },
+  {
    "phase": "step: PostStepDoIt",
    "category": "DD4hep actions and hits",
    "share": 0.002713
   },
   {
-   "phase": "step: other",
-   "category": "thread-local storage access",
-   "share": 0.002646
-  },
-  {
    "phase": "track: user tracking actions",
-   "category": "libc (malloc, memcpy)",
-   "share": 0.002603
+   "category": "benchmark plugin",
+   "share": 0.002615
   },
   {
    "phase": "event: other",
    "category": "stepping and tracking kernel",
    "share": 0.00259
+  },
+  {
+   "phase": "step: other",
+   "category": "benchmark plugin",
+   "share": 0.002567
   },
   {
    "phase": "step: AlongStepDoIt",
@@ -14958,11 +15003,6 @@
    "share": 0.002174
   },
   {
-   "phase": "track: other",
-   "category": "benchmark plugin",
-   "share": 0.002152
-  },
-  {
    "phase": "event: secondaries stacking",
    "category": "stepping and tracking kernel",
    "share": 0.002122
@@ -14990,7 +15030,7 @@
   {
    "phase": "track: user tracking actions",
    "category": "C++ runtime",
-   "share": 0.001672
+   "share": 0.001682
   },
   {
    "phase": "track: other",
@@ -15008,16 +15048,6 @@
    "share": 0.001614
   },
   {
-   "phase": "track: other",
-   "category": "kernel and unresolved",
-   "share": 0.001538
-  },
-  {
-   "phase": "track: user tracking actions",
-   "category": "kernel and unresolved",
-   "share": 0.001535
-  },
-  {
    "phase": "event loop: end of event",
    "category": "libc (malloc, memcpy)",
    "share": 0.001493
@@ -15033,9 +15063,19 @@
    "share": 0.001447
   },
   {
+   "phase": "step: other",
+   "category": "thread-local storage access",
+   "share": 0.001399
+  },
+  {
    "phase": "step: GPIL (step length)",
    "category": "math, tables and utilities",
    "share": 0.001388
+  },
+  {
+   "phase": "step: user stepping action",
+   "category": "thread-local storage access",
+   "share": 0.001247
   },
   {
    "phase": "track: other",
@@ -15046,11 +15086,6 @@
    "phase": "step: AlongStepDoIt",
    "category": "thread-local storage access",
    "share": 0.001196
-  },
-  {
-   "phase": "step: user stepping action",
-   "category": "DD4hep actions and hits",
-   "share": 0.001124
   },
   {
    "phase": "step: GPIL (step length)",
@@ -15079,13 +15114,18 @@
   },
   {
    "phase": "step: other",
+   "category": "DD4hep actions and hits",
+   "share": 0.000863
+  },
+  {
+   "phase": "step: other",
    "category": "transportation process",
    "share": 0.000842
   },
   {
    "phase": "track: other",
-   "category": "libc (malloc, memcpy)",
-   "share": 0.000834
+   "category": "DD4hep actions and hits",
+   "share": 0.000815
   },
   {
    "phase": "event: other",
@@ -15111,11 +15151,6 @@
    "phase": "track: other",
    "category": "particles and materials",
    "share": 0.000626
-  },
-  {
-   "phase": "track: user tracking actions",
-   "category": "benchmark plugin",
-   "share": 0.000584
   },
   {
    "phase": "step: GPIL (step length)",
@@ -15153,14 +15188,14 @@
    "share": 0.000371
   },
   {
+   "phase": "track: user tracking actions",
+   "category": "thread-local storage access",
+   "share": 0.000335
+  },
+  {
    "phase": "step: GPIL (step length)",
    "category": "process management",
    "share": 0.00032
-  },
-  {
-   "phase": "track: other",
-   "category": "thread-local storage access",
-   "share": 0.000314
   },
   {
    "phase": "step: GPIL (step length)",
@@ -15238,7 +15273,7 @@
    "share": 0.000152
   },
   {
-   "phase": "step: other",
+   "phase": "step: user stepping action",
    "category": "kernel and unresolved",
    "share": 0.000145
   },
@@ -15253,8 +15288,8 @@
    "share": 0.000126
   },
   {
-   "phase": "track: user tracking actions",
-   "category": "thread-local storage access",
+   "phase": "track: other",
+   "category": "benchmark plugin",
    "share": 0.000122
   },
   {
@@ -15266,6 +15301,11 @@
    "phase": "event loop: other",
    "category": "stepping and tracking kernel",
    "share": 0.000103
+  },
+  {
+   "phase": "track: other",
+   "category": "thread-local storage access",
+   "share": 0.000101
   },
   {
    "phase": "step: AtRestDoIt",
@@ -15298,7 +15338,7 @@
    "share": 6.7e-05
   },
   {
-   "phase": "step: other",
+   "phase": "step: user stepping action",
    "category": "libc (malloc, memcpy)",
    "share": 6.5e-05
   },
@@ -15306,6 +15346,11 @@
    "phase": "event loop: generation and input",
    "category": "DD4hep actions and hits",
    "share": 5.8e-05
+  },
+  {
+   "phase": "step: user stepping action",
+   "category": "stepping and tracking kernel",
+   "share": 5.5e-05
   },
   {
    "phase": "step: AtRestDoIt",
@@ -15373,11 +15418,6 @@
    "share": 2e-05
   },
   {
-   "phase": "event: other",
-   "category": "DD4hep actions and hits",
-   "share": 1.7e-05
-  },
-  {
    "phase": "track: set-up",
    "category": "DD4hep actions and hits",
    "share": 1.6e-05
@@ -15386,11 +15426,6 @@
    "phase": "event loop: generation and input",
    "category": "C++ runtime",
    "share": 1.2e-05
-  },
-  {
-   "phase": "track: other",
-   "category": "C++ runtime",
-   "share": 1e-05
   },
   {
    "phase": "event loop: generation and input",
@@ -15448,11 +15483,6 @@
    "share": 3e-06
   },
   {
-   "phase": "track: user tracking actions",
-   "category": "navigation",
-   "share": 3e-06
-  },
-  {
    "phase": "event: primaries",
    "category": "other Geant4",
    "share": 1e-06
@@ -15478,6 +15508,11 @@
    "share": 1e-06
   },
   {
+   "phase": "step: user stepping action",
+   "category": "navigation",
+   "share": 1e-06
+  },
+  {
    "phase": "event loop: end of event",
    "category": "thread-local storage access",
    "share": 1e-06
@@ -15493,8 +15528,13 @@
    "share": 1e-06
   },
   {
-   "phase": "step: other",
+   "phase": "step: user stepping action",
    "category": "field propagation",
+   "share": 1e-06
+  },
+  {
+   "phase": "track: user tracking actions",
+   "category": "navigation",
    "share": 1e-06
   }
  ],
@@ -15507,13 +15547,13 @@
     "step: GPIL (step length)": 0.550219,
     "step: AlongStepDoIt": 0.227193,
     "step: PostStepDoIt": 0.065292,
-    "step: other": 0.047653,
     "step: sensitive detector and hits": 0.047058,
+    "step: other": 0.031316,
     "track: set-up": 0.026788,
-    "track: other": 0.023234,
+    "step: user stepping action": 0.018578,
+    "track: other": 0.017563,
     "track: end": 0.008092,
-    "track: user tracking actions": 0.002133,
-    "step: user stepping action": 0.002077,
+    "track: user tracking actions": 0.00764,
     "event: other": 0.000262
    },
    "components": {
@@ -15538,29 +15578,29 @@
    "phases": {
     "step: PostStepDoIt": 0.509868,
     "step: GPIL (step length)": 0.377632,
-    "step: other": 0.065401,
+    "step: other": 0.044683,
     "step: AlongStepDoIt": 0.022907,
+    "step: user stepping action": 0.021341,
     "step: sensitive detector and hits": 0.017206,
-    "track: other": 0.004455,
+    "track: other": 0.004151,
     "track: set-up": 0.001086,
     "track: end": 0.000601,
-    "step: user stepping action": 0.000562,
-    "track: user tracking actions": 0.000276,
+    "track: user tracking actions": 0.000518,
     "event: other": 6e-06
    },
    "components": {
-    "step: PostStepDoIt | hadronic: final-state models": 0.226095,
+    "step: PostStepDoIt | hadronic: final-state models": 0.24919,
     "step: GPIL (step length) | hadronic: cross sections": 0.201849,
     "step: PostStepDoIt | navigation: locate": 0.129546,
     "step: GPIL (step length) | navigation: ComputeStep": 0.105349,
     "step: PostStepDoIt | transportation: other": 0.069442,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.039738,
-    "step: PostStepDoIt | hadronic: cross sections": 0.029511,
     "step: other | other: stepping and tracking kernel": 0.028188,
-    "step: other | DD4hep": 0.024958,
     "step: PostStepDoIt | hadronic: process": 0.024682,
     "step: PostStepDoIt | other: stepping and tracking kernel": 0.021909,
-    "step: GPIL (step length) | hadronic: process": 0.01392
+    "step: GPIL (step length) | hadronic: process": 0.01392,
+    "step: user stepping action | DD4hep": 0.01354,
+    "step: AlongStepDoIt | other: stepping and tracking kernel": 0.011897
    }
   },
   {
@@ -15570,14 +15610,14 @@
    "phases": {
     "step: PostStepDoIt": 0.507003,
     "step: GPIL (step length)": 0.304931,
-    "step: other": 0.109775,
+    "step: other": 0.076095,
     "step: AlongStepDoIt": 0.046828,
-    "track: other": 0.01297,
+    "step: user stepping action": 0.034867,
+    "track: other": 0.009902,
     "track: set-up": 0.009305,
+    "track: user tracking actions": 0.004138,
     "step: sensitive detector and hits": 0.003465,
     "track: end": 0.003328,
-    "track: user tracking actions": 0.001208,
-    "step: user stepping action": 0.00105,
     "event: other": 0.000137
    },
    "components": {
@@ -15587,10 +15627,10 @@
     "step: GPIL (step length) | EM: discrete processes": 0.072527,
     "step: PostStepDoIt | EM: discrete processes": 0.070983,
     "step: other | other: stepping and tracking kernel": 0.048386,
-    "step: other | DD4hep": 0.039108,
     "step: PostStepDoIt | other: stepping and tracking kernel": 0.038758,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.036535,
     "step: AlongStepDoIt | other: stepping and tracking kernel": 0.02445,
+    "step: user stepping action | DD4hep": 0.022693,
     "step: AlongStepDoIt | transportation: other": 0.015255,
     "step: GPIL (step length) | transportation: other": 0.012771
    }
@@ -15600,32 +15640,33 @@
    "samples": 72631,
    "share": 0.106439,
    "phases": {
-    "track: user tracking actions": 0.42022,
+    "track: user tracking actions": 0.467376,
     "event: user event actions": 0.356542,
     "track: set-up": 0.092412,
-    "track: other": 0.052663,
-    "event: other": 0.034352,
+    "event: other": 0.034187,
     "event: secondaries stacking": 0.02017,
     "event loop: end of event": 0.016068,
+    "track: other": 0.005659,
     "event loop: other": 0.004144,
     "event: next track": 0.002093,
     "event loop: generation and input": 0.001129,
     "event: primaries": 0.000165,
     "step: sensitive detector and hits": 2.8e-05,
+    "step: user stepping action": 1.4e-05,
     "step: other": 1.4e-05
    },
    "components": {
-    "track: user tracking actions | DD4hep": 0.411615,
+    "track: user tracking actions | DD4hep": 0.429169,
     "event: user event actions | DD4hep": 0.356542,
-    "track: other | DD4hep": 0.048092,
     "track: set-up | navigation: locate": 0.038895,
     "track: set-up | other: stepping and tracking kernel": 0.032397,
     "event: secondaries stacking | other: stepping and tracking kernel": 0.02017,
     "event: other | other: stepping and tracking kernel": 0.017472,
     "event loop: end of event | DD4hep": 0.016026,
+    "track: user tracking actions | other: kernel and unresolved": 0.014525,
+    "track: user tracking actions | other: DD4hep actions and hits": 0.01341,
     "track: set-up | other: navigation": 0.010863,
     "event: other | track and step bookkeeping": 0.009817,
-    "track: user tracking actions | other: DD4hep actions and hits": 0.008481,
     "track: set-up | other: solids": 0.007104
    }
   },
@@ -15638,13 +15679,13 @@
     "step: AlongStepDoIt": 0.27983,
     "step: PostStepDoIt": 0.101764,
     "step: sensitive detector and hits": 0.051885,
-    "step: other": 0.043709,
+    "step: other": 0.029295,
+    "step: user stepping action": 0.016196,
     "step: AtRestDoIt": 0.008599,
     "track: set-up": 0.005993,
-    "track: other": 0.005636,
+    "track: other": 0.004767,
     "track: end": 0.00196,
-    "step: user stepping action": 0.001693,
-    "track: user tracking actions": 0.000646,
+    "track: user tracking actions": 0.001426,
     "event: other": 0.000156
    },
    "components": {
@@ -15672,26 +15713,26 @@
     "step: AlongStepDoIt": 0.096577,
     "step: AtRestDoIt": 0.081181,
     "step: sensitive detector and hits": 0.039308,
-    "step: other": 0.021455,
-    "track: other": 0.001638,
-    "step: user stepping action": 0.000655,
-    "track: user tracking actions": 0.000601,
+    "step: other": 0.014686,
+    "step: user stepping action": 0.007534,
+    "track: other": 0.001419,
+    "track: user tracking actions": 0.00071,
     "track: end": 0.000546,
     "track: set-up": 0.000491
    },
    "components": {
-    "step: PostStepDoIt | hadronic: final-state models": 0.2751,
+    "step: PostStepDoIt | hadronic: final-state models": 0.304526,
     "step: GPIL (step length) | field propagation: integration": 0.091172,
-    "step: AtRestDoIt | hadronic: final-state models": 0.07403,
+    "step: AtRestDoIt | hadronic: final-state models": 0.080144,
     "step: GPIL (step length) | field propagation: field evaluation": 0.059835,
     "step: GPIL (step length) | field propagation: navigation": 0.059508,
     "step: AlongStepDoIt | EM: multiple scattering": 0.048316,
-    "step: GPIL (step length) | hadronic: cross sections": 0.04302,
+    "step: GPIL (step length) | hadronic: cross sections": 0.042747,
     "step: GPIL (step length) | navigation: safety": 0.041983,
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.037834,
     "step: PostStepDoIt | navigation: locate": 0.036087,
-    "step: PostStepDoIt | hadronic: cross sections": 0.029972,
-    "step: sensitive detector and hits | DD4hep": 0.027188
+    "step: sensitive detector and hits | DD4hep": 0.027188,
+    "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.023093
    }
   },
   {
@@ -15703,27 +15744,27 @@
     "step: PostStepDoIt": 0.171506,
     "step: AlongStepDoIt": 0.165112,
     "step: sensitive detector and hits": 0.064367,
-    "step: other": 0.030192,
-    "track: other": 0.016878,
+    "step: other": 0.01908,
     "track: set-up": 0.015935,
+    "track: other": 0.013943,
+    "step: user stepping action": 0.012265,
     "track: end": 0.004508,
-    "step: user stepping action": 0.001153,
-    "track: user tracking actions": 0.001048,
+    "track: user tracking actions": 0.003984,
     "event: other": 0.000629
    },
    "components": {
-    "step: GPIL (step length) | hadronic: cross sections": 0.150016,
-    "step: PostStepDoIt | hadronic: final-state models": 0.099906,
+    "step: PostStepDoIt | hadronic: final-state models": 0.108187,
     "step: AlongStepDoIt | EM: multiple scattering": 0.09697,
+    "step: GPIL (step length) | hadronic: cross sections": 0.095083,
     "step: GPIL (step length) | field propagation: integration": 0.091624,
     "step: GPIL (step length) | field propagation: field evaluation": 0.063109,
+    "step: GPIL (step length) | hadronic: final-state models": 0.054932,
     "step: GPIL (step length) | EM: multiple scattering": 0.051054,
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.04361,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.042772,
     "step: sensitive detector and hits | DD4hep": 0.040675,
     "step: GPIL (step length) | navigation: safety": 0.037635,
-    "step: GPIL (step length) | other: stepping and tracking kernel": 0.024321,
-    "step: PostStepDoIt | navigation: locate": 0.023063
+    "step: GPIL (step length) | other: stepping and tracking kernel": 0.024321
    }
   },
   {
@@ -15733,29 +15774,29 @@
    "phases": {
     "step: GPIL (step length)": 0.648783,
     "track: set-up": 0.119155,
-    "track: other": 0.05042,
-    "step: other": 0.047835,
+    "track: other": 0.04137,
     "step: sensitive detector and hits": 0.040078,
     "step: PostStepDoIt": 0.037276,
     "step: AlongStepDoIt": 0.037061,
+    "step: other": 0.03663,
+    "step: user stepping action": 0.014221,
     "track: end": 0.012497,
-    "track: user tracking actions": 0.003663,
-    "step: user stepping action": 0.002586,
+    "track: user tracking actions": 0.012282,
     "event: other": 0.000646
    },
    "components": {
-    "step: GPIL (step length) | hadronic: cross sections": 0.160095,
+    "step: GPIL (step length) | hadronic: cross sections": 0.131006,
     "step: GPIL (step length) | field propagation: integration": 0.129282,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.113769,
     "step: GPIL (step length) | EM: multiple scattering": 0.070674,
     "step: GPIL (step length) | field propagation: field evaluation": 0.056884,
     "track: set-up | other: EM physics": 0.032321,
+    "step: GPIL (step length) | hadronic: final-state models": 0.029089,
     "step: sensitive detector and hits | DD4hep": 0.028227,
     "step: GPIL (step length) | transportation: other": 0.026072,
     "step: GPIL (step length) | navigation: safety": 0.02284,
     "track: set-up | transportation: other": 0.019823,
-    "track: set-up | EM: multiple scattering": 0.019177,
-    "step: AlongStepDoIt | other: stepping and tracking kernel": 0.018961
+    "track: set-up | EM: multiple scattering": 0.019177
    }
   },
   {
@@ -15765,23 +15806,24 @@
    "phases": {
     "step: PostStepDoIt": 0.540771,
     "step: GPIL (step length)": 0.297715,
-    "step: other": 0.102151,
+    "step: other": 0.071461,
     "step: AlongStepDoIt": 0.046595,
-    "track: other": 0.006272,
+    "step: user stepping action": 0.032034,
+    "track: other": 0.005376,
     "step: sensitive detector and hits": 0.004928,
     "track: set-up": 0.000672,
-    "step: user stepping action": 0.000672,
-    "event: other": 0.000224
+    "event: other": 0.000224,
+    "track: user tracking actions": 0.000224
    },
    "components": {
     "step: PostStepDoIt | navigation: locate": 0.37164,
     "step: GPIL (step length) | navigation: ComputeStep": 0.25224,
     "step: PostStepDoIt | transportation: other": 0.131944,
     "step: other | other: stepping and tracking kernel": 0.044355,
-    "step: other | DD4hep": 0.034946,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.029346,
     "step: PostStepDoIt | other: stepping and tracking kernel": 0.028674,
     "step: AlongStepDoIt | other: stepping and tracking kernel": 0.022401,
+    "step: user stepping action | DD4hep": 0.021057,
     "step: AlongStepDoIt | transportation: other": 0.014785,
     "step: other | other: navigation": 0.011649,
     "step: GPIL (step length) | transportation: other": 0.009857,
@@ -15798,25 +15840,25 @@
     "step: AlongStepDoIt": 0.05784,
     "step: AtRestDoIt": 0.029617,
     "step: sensitive detector and hits": 0.018467,
-    "step: other": 0.014983,
+    "step: other": 0.009756,
+    "step: user stepping action": 0.005575,
     "track: other": 0.002091,
     "track: set-up": 0.000697,
-    "step: user stepping action": 0.000348,
     "track: end": 0.000348
    },
    "components": {
-    "step: PostStepDoIt | hadronic: final-state models": 0.474564,
+    "step: PostStepDoIt | hadronic: final-state models": 0.544599,
     "step: GPIL (step length) | hadronic: cross sections": 0.1,
-    "step: PostStepDoIt | hadronic: cross sections": 0.070035,
     "step: GPIL (step length) | field propagation: integration": 0.044599,
     "step: GPIL (step length) | field propagation: navigation": 0.034843,
     "step: AlongStepDoIt | EM: multiple scattering": 0.033101,
     "step: GPIL (step length) | field propagation: field evaluation": 0.031707,
     "step: PostStepDoIt | navigation: locate": 0.029965,
-    "step: AtRestDoIt | hadronic: final-state models": 0.028571,
+    "step: AtRestDoIt | hadronic: final-state models": 0.02892,
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.017422,
     "step: GPIL (step length) | navigation: safety": 0.01324,
-    "step: sensitive detector and hits | DD4hep": 0.012195
+    "step: sensitive detector and hits | DD4hep": 0.012195,
+    "step: GPIL (step length) | navigation: ComputeStep": 0.011498
    }
   },
   {
@@ -15828,26 +15870,27 @@
     "step: GPIL (step length)": 0.224953,
     "step: AlongStepDoIt": 0.039698,
     "step: AtRestDoIt": 0.02741,
-    "step: other": 0.018904,
+    "step: other": 0.014178,
     "step: sensitive detector and hits": 0.013233,
     "track: set-up": 0.006616,
+    "step: user stepping action": 0.004726,
     "track: other": 0.000945,
     "track: end": 0.000945,
     "track: user tracking actions": 0.000945
    },
    "components": {
-    "step: PostStepDoIt | hadronic: final-state models": 0.482042,
+    "step: PostStepDoIt | hadronic: final-state models": 0.572779,
     "step: GPIL (step length) | hadronic: cross sections": 0.098299,
-    "step: PostStepDoIt | hadronic: cross sections": 0.090737,
     "step: PostStepDoIt | decay": 0.034972,
     "step: GPIL (step length) | field propagation: integration": 0.028355,
-    "step: AtRestDoIt | hadronic: final-state models": 0.024575,
+    "step: AtRestDoIt | hadronic: final-state models": 0.026465,
     "step: GPIL (step length) | field propagation: navigation": 0.022684,
     "step: PostStepDoIt | navigation: locate": 0.019849,
     "step: GPIL (step length) | field propagation: field evaluation": 0.017958,
     "step: PostStepDoIt | transportation: other": 0.017013,
     "step: AlongStepDoIt | EM: multiple scattering": 0.017013,
-    "step: GPIL (step length) | navigation: ComputeStep": 0.017013
+    "step: GPIL (step length) | navigation: ComputeStep": 0.017013,
+    "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.016068
    }
   },
   {
@@ -15859,8 +15902,9 @@
     "step: AlongStepDoIt": 0.153611,
     "step: PostStepDoIt": 0.090539,
     "step: sensitive detector and hits": 0.045778,
-    "step: other": 0.033571,
     "step: AtRestDoIt": 0.027467,
+    "step: other": 0.02238,
+    "step: user stepping action": 0.01119,
     "track: other": 0.008138,
     "track: set-up": 0.003052,
     "track: end": 0.001017
@@ -15889,19 +15933,19 @@
     "step: PostStepDoIt": 0.159064,
     "step: AlongStepDoIt": 0.155556,
     "step: sensitive detector and hits": 0.02807,
-    "step: other": 0.02807,
-    "track: other": 0.009357,
+    "step: other": 0.017544,
+    "step: user stepping action": 0.011696,
     "track: set-up": 0.008187,
-    "step: AtRestDoIt": 0.003509,
-    "step: user stepping action": 0.00117,
-    "track: user tracking actions": 0.00117
+    "track: other": 0.005848,
+    "track: user tracking actions": 0.004678,
+    "step: AtRestDoIt": 0.003509
    },
    "components": {
-    "step: GPIL (step length) | hadronic: cross sections": 0.169591,
     "step: GPIL (step length) | navigation: safety": 0.155556,
+    "step: GPIL (step length) | hadronic: cross sections": 0.153216,
     "step: AlongStepDoIt | EM: multiple scattering": 0.094737,
     "step: GPIL (step length) | field propagation: integration": 0.08538,
-    "step: PostStepDoIt | hadronic: final-state models": 0.061988,
+    "step: PostStepDoIt | hadronic: final-state models": 0.081871,
     "step: GPIL (step length) | field propagation: field evaluation": 0.05614,
     "step: GPIL (step length) | EM: multiple scattering": 0.053801,
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.045614,
@@ -15921,20 +15965,20 @@
     "step: GPIL (step length)": 0.399306,
     "step: PostStepDoIt": 0.338337,
     "step: AlongStepDoIt": 0.129337,
-    "step: other": 0.074405,
+    "step: other": 0.050789,
     "step: sensitive detector and hits": 0.027413,
-    "track: other": 0.011806,
+    "step: user stepping action": 0.02498,
     "track: set-up": 0.011058,
+    "track: other": 0.009276,
+    "track: user tracking actions": 0.00329,
     "track: end": 0.003172,
     "step: AtRestDoIt": 0.002948,
-    "step: user stepping action": 0.001233,
-    "track: user tracking actions": 0.000891,
     "event: other": 9.3e-05
    },
    "components": {
     "step: PostStepDoIt | navigation: locate": 0.121915,
-    "step: GPIL (step length) | hadronic: cross sections": 0.090194,
-    "step: PostStepDoIt | hadronic: final-state models": 0.080111,
+    "step: GPIL (step length) | hadronic: cross sections": 0.089176,
+    "step: PostStepDoIt | hadronic: final-state models": 0.086502,
     "step: PostStepDoIt | transportation: other": 0.06912,
     "step: AlongStepDoIt | EM: multiple scattering": 0.057065,
     "step: GPIL (step length) | field propagation: integration": 0.055764,
@@ -15943,7 +15987,7 @@
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.038501,
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.03519,
     "step: other | other: stepping and tracking kernel": 0.030471,
-    "step: other | DD4hep": 0.027815
+    "step: GPIL (step length) | EM: multiple scattering": 0.026957
    }
   },
   {
@@ -15954,23 +15998,23 @@
     "step: GPIL (step length)": 0.386995,
     "step: PostStepDoIt": 0.329001,
     "step: AlongStepDoIt": 0.147704,
-    "step: other": 0.073941,
+    "step: other": 0.051222,
     "step: sensitive detector and hits": 0.030101,
-    "track: other": 0.012021,
+    "step: user stepping action": 0.024305,
     "track: set-up": 0.011496,
+    "track: other": 0.009606,
     "track: end": 0.003517,
+    "track: user tracking actions": 0.003401,
     "step: AtRestDoIt": 0.002491,
-    "step: user stepping action": 0.001455,
-    "track: user tracking actions": 0.001117,
     "event: other": 0.000162
    },
    "components": {
     "step: PostStepDoIt | navigation: locate": 0.128422,
     "step: GPIL (step length) | field propagation: integration": 0.072359,
     "step: PostStepDoIt | transportation: other": 0.072263,
-    "step: GPIL (step length) | hadronic: cross sections": 0.067771,
+    "step: PostStepDoIt | hadronic: final-state models": 0.067346,
+    "step: GPIL (step length) | hadronic: cross sections": 0.066836,
     "step: AlongStepDoIt | EM: multiple scattering": 0.066801,
-    "step: PostStepDoIt | hadronic: final-state models": 0.061955,
     "step: GPIL (step length) | navigation: ComputeStep": 0.043885,
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.041,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.03627,
@@ -15984,32 +16028,33 @@
    "samples": 72631,
    "share": 0.106439,
    "phases": {
-    "track: user tracking actions": 0.42022,
+    "track: user tracking actions": 0.467376,
     "event: user event actions": 0.356542,
     "track: set-up": 0.092412,
-    "track: other": 0.052663,
-    "event: other": 0.034352,
+    "event: other": 0.034187,
     "event: secondaries stacking": 0.02017,
     "event loop: end of event": 0.016068,
+    "track: other": 0.005659,
     "event loop: other": 0.004144,
     "event: next track": 0.002093,
     "event loop: generation and input": 0.001129,
     "event: primaries": 0.000165,
     "step: sensitive detector and hits": 2.8e-05,
+    "step: user stepping action": 1.4e-05,
     "step: other": 1.4e-05
    },
    "components": {
-    "track: user tracking actions | DD4hep": 0.411615,
+    "track: user tracking actions | DD4hep": 0.429169,
     "event: user event actions | DD4hep": 0.356542,
-    "track: other | DD4hep": 0.048092,
     "track: set-up | navigation: locate": 0.038895,
     "track: set-up | other: stepping and tracking kernel": 0.032397,
     "event: secondaries stacking | other: stepping and tracking kernel": 0.02017,
     "event: other | other: stepping and tracking kernel": 0.017472,
     "event loop: end of event | DD4hep": 0.016026,
+    "track: user tracking actions | other: kernel and unresolved": 0.014525,
+    "track: user tracking actions | other: DD4hep actions and hits": 0.01341,
     "track: set-up | other: navigation": 0.010863,
     "event: other | track and step bookkeeping": 0.009817,
-    "track: user tracking actions | other: DD4hep actions and hits": 0.008481,
     "track: set-up | other: solids": 0.007104
    }
   },
@@ -16021,20 +16066,20 @@
     "step: PostStepDoIt": 0.381573,
     "step: GPIL (step length)": 0.364345,
     "step: AlongStepDoIt": 0.084323,
-    "step: other": 0.058947,
+    "step: other": 0.039628,
     "step: sensitive detector and hits": 0.037217,
     "track: set-up": 0.026475,
-    "track: other": 0.025483,
+    "step: user stepping action": 0.021165,
+    "track: other": 0.019227,
+    "track: user tracking actions": 0.008866,
     "track: end": 0.008576,
     "step: AtRestDoIt": 0.008332,
-    "track: user tracking actions": 0.002731,
-    "step: user stepping action": 0.001724,
     "event: other": 0.000275
    },
    "components": {
-    "step: PostStepDoIt | hadronic: final-state models": 0.161367,
+    "step: PostStepDoIt | hadronic: final-state models": 0.183279,
     "step: GPIL (step length) | field propagation: integration": 0.064776,
-    "step: GPIL (step length) | hadronic: cross sections": 0.064135,
+    "step: GPIL (step length) | hadronic: cross sections": 0.062166,
     "step: PostStepDoIt | navigation: locate": 0.049242,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.038743,
     "step: PostStepDoIt | EM: discrete processes": 0.037812,
@@ -16054,29 +16099,29 @@
     "step: PostStepDoIt": 0.425686,
     "step: GPIL (step length)": 0.350381,
     "step: AlongStepDoIt": 0.063496,
-    "step: other": 0.057287,
     "step: sensitive detector and hits": 0.040549,
+    "step: other": 0.037829,
     "track: set-up": 0.023331,
-    "track: other": 0.021539,
+    "step: user stepping action": 0.020611,
+    "track: other": 0.016706,
     "track: end": 0.007297,
     "step: AtRestDoIt": 0.007169,
-    "track: user tracking actions": 0.002016,
-    "step: user stepping action": 0.001056,
+    "track: user tracking actions": 0.006753,
     "event: other": 0.000192
    },
    "components": {
-    "step: PostStepDoIt | hadronic: final-state models": 0.19993,
-    "step: GPIL (step length) | hadronic: cross sections": 0.085611,
+    "step: PostStepDoIt | hadronic: final-state models": 0.230173,
+    "step: GPIL (step length) | hadronic: cross sections": 0.082763,
     "step: PostStepDoIt | navigation: locate": 0.049862,
     "step: GPIL (step length) | field propagation: integration": 0.046758,
     "step: GPIL (step length) | field propagation: field evaluation": 0.038341,
-    "step: PostStepDoIt | hadronic: cross sections": 0.037957,
     "step: PostStepDoIt | transportation: other": 0.036549,
     "step: GPIL (step length) | navigation: ComputeStep": 0.0337,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.031396,
     "step: PostStepDoIt | EM: discrete processes": 0.030276,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.029732,
-    "step: PostStepDoIt | hadronic: process": 0.02938
+    "step: PostStepDoIt | hadronic: process": 0.02938,
+    "step: sensitive detector and hits | DD4hep": 0.024387
    }
   },
   {
@@ -16087,13 +16132,13 @@
     "step: GPIL (step length)": 0.791214,
     "step: PostStepDoIt": 0.121007,
     "step: AlongStepDoIt": 0.046464,
-    "step: other": 0.025666,
+    "step: other": 0.017258,
+    "step: user stepping action": 0.008931,
     "step: sensitive detector and hits": 0.007643,
-    "track: other": 0.003017,
     "track: set-up": 0.002776,
+    "track: other": 0.002454,
     "track: end": 0.001046,
-    "step: user stepping action": 0.000443,
-    "track: user tracking actions": 0.000362,
+    "track: user tracking actions": 0.000845,
     "step: AtRestDoIt": 0.000282,
     "event: other": 8e-05
    },
@@ -16106,7 +16151,7 @@
     "step: GPIL (step length) | field propagation: navigation": 0.046947,
     "step: PostStepDoIt | transportation: other": 0.022287,
     "step: AlongStepDoIt | EM: multiple scattering": 0.02116,
-    "step: GPIL (step length) | hadronic: cross sections": 0.01758,
+    "step: GPIL (step length) | hadronic: cross sections": 0.017137,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.01408,
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.013356,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.010419
@@ -16120,13 +16165,13 @@
     "step: GPIL (step length)": 0.748279,
     "step: PostStepDoIt": 0.168909,
     "step: AlongStepDoIt": 0.034338,
-    "step: other": 0.033517,
+    "step: other": 0.022846,
+    "step: user stepping action": 0.011264,
     "step: sensitive detector and hits": 0.007798,
-    "track: other": 0.002964,
+    "track: other": 0.002508,
     "track: set-up": 0.002143,
     "track: end": 0.000866,
-    "step: user stepping action": 0.000593,
-    "track: user tracking actions": 0.000274,
+    "track: user tracking actions": 0.00073,
     "step: AtRestDoIt": 0.000274,
     "event: other": 4.6e-05
    },
@@ -16136,13 +16181,13 @@
     "step: GPIL (step length) | field propagation: field evaluation": 0.104291,
     "step: GPIL (step length) | field propagation: integration": 0.103379,
     "step: PostStepDoIt | transportation: other": 0.032377,
-    "step: GPIL (step length) | hadronic: cross sections": 0.02841,
+    "step: GPIL (step length) | hadronic: cross sections": 0.028045,
     "step: GPIL (step length) | field propagation: navigation": 0.023987,
     "step: GPIL (step length) | navigation: safety": 0.022071,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.017921,
     "step: other | other: stepping and tracking kernel": 0.012951,
-    "step: other | DD4hep": 0.012495,
-    "step: AlongStepDoIt | EM: multiple scattering": 0.012084
+    "step: AlongStepDoIt | EM: multiple scattering": 0.012084,
+    "step: AlongStepDoIt | other: stepping and tracking kernel": 0.008756
    }
   },
   {
@@ -16153,12 +16198,12 @@
     "step: GPIL (step length)": 0.658334,
     "step: PostStepDoIt": 0.16782,
     "step: AlongStepDoIt": 0.100318,
-    "step: other": 0.046332,
+    "step: other": 0.023939,
+    "step: user stepping action": 0.023614,
     "track: set-up": 0.011318,
-    "track: other": 0.010504,
+    "track: other": 0.008143,
     "track: end": 0.003338,
-    "step: user stepping action": 0.001059,
-    "track: user tracking actions": 0.00057,
+    "track: user tracking actions": 0.002769,
     "event: other": 0.000407
    },
    "components": {
@@ -16172,8 +16217,8 @@
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.029884,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.025812,
     "step: PostStepDoIt | transportation: other": 0.025242,
-    "step: other | DD4hep": 0.023777,
-    "step: GPIL (step length) | other: stepping and tracking kernel": 0.018321
+    "step: GPIL (step length) | other: stepping and tracking kernel": 0.018321,
+    "step: GPIL (step length) | hadronic: cross sections": 0.016448
    }
   },
   {
@@ -16184,14 +16229,14 @@
     "step: GPIL (step length)": 0.796514,
     "step: PostStepDoIt": 0.095632,
     "step: AlongStepDoIt": 0.065754,
-    "step: other": 0.017316,
     "step: sensitive detector and hits": 0.01392,
-    "track: other": 0.004187,
+    "step: other": 0.011544,
+    "step: user stepping action": 0.006225,
+    "track: other": 0.003508,
     "track: set-up": 0.003282,
     "step: AtRestDoIt": 0.001584,
     "track: end": 0.001019,
-    "step: user stepping action": 0.000453,
-    "track: user tracking actions": 0.000226,
+    "track: user tracking actions": 0.000905,
     "event: other": 0.000113
    },
    "components": {
@@ -16203,7 +16248,7 @@
     "step: PostStepDoIt | navigation: locate": 0.060208,
     "step: AlongStepDoIt | EM: multiple scattering": 0.033839,
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.021729,
-    "step: GPIL (step length) | hadronic: cross sections": 0.019239,
+    "step: GPIL (step length) | hadronic: cross sections": 0.018221,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.015618,
     "step: PostStepDoIt | transportation: other": 0.015278,
     "step: GPIL (step length) | EM: multiple scattering": 0.013015
@@ -16217,13 +16262,13 @@
     "step: GPIL (step length)": 0.415501,
     "step: PostStepDoIt": 0.348679,
     "step: AlongStepDoIt": 0.121406,
-    "step: other": 0.062549,
+    "step: other": 0.041181,
     "step: sensitive detector and hits": 0.03108,
+    "step: user stepping action": 0.022145,
     "track: set-up": 0.009518,
-    "track: other": 0.008353,
+    "track: other": 0.00641,
+    "track: user tracking actions": 0.002525,
     "track: end": 0.001166,
-    "track: user tracking actions": 0.000777,
-    "step: user stepping action": 0.000583,
     "step: AtRestDoIt": 0.000389
    },
    "components": {
@@ -16238,7 +16283,7 @@
     "step: GPIL (step length) | field propagation: field evaluation": 0.027584,
     "step: other | other: stepping and tracking kernel": 0.025058,
     "step: GPIL (step length) | EM: multiple scattering": 0.023893,
-    "step: other | DD4hep": 0.023504
+    "step: GPIL (step length) | EM: discrete processes": 0.022922
    }
   },
   {
@@ -16249,28 +16294,28 @@
     "step: PostStepDoIt": 0.464677,
     "step: GPIL (step length)": 0.343788,
     "step: AlongStepDoIt": 0.07095,
-    "step: other": 0.048112,
     "track: set-up": 0.027101,
-    "track: other": 0.024056,
+    "step: other": 0.026188,
+    "step: user stepping action": 0.022838,
+    "track: other": 0.018575,
     "track: end": 0.010353,
+    "track: user tracking actions": 0.008222,
     "step: AtRestDoIt": 0.006699,
-    "track: user tracking actions": 0.002741,
-    "step: user stepping action": 0.000914,
     "event: other": 0.000609
    },
    "components": {
-    "step: PostStepDoIt | hadronic: final-state models": 0.202497,
+    "step: PostStepDoIt | hadronic: final-state models": 0.231425,
     "step: PostStepDoIt | navigation: locate": 0.113276,
     "step: GPIL (step length) | field propagation: integration": 0.063337,
     "step: GPIL (step length) | field propagation: field evaluation": 0.051157,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.045676,
     "step: PostStepDoIt | EM: discrete processes": 0.037454,
     "step: GPIL (step length) | navigation: ComputeStep": 0.032887,
-    "step: GPIL (step length) | hadronic: cross sections": 0.03106,
-    "step: PostStepDoIt | hadronic: cross sections": 0.030146,
+    "step: GPIL (step length) | hadronic: cross sections": 0.030451,
     "step: GPIL (step length) | EM: multiple scattering": 0.028015,
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.024665,
-    "step: other | DD4hep": 0.024665
+    "step: AlongStepDoIt | EM: multiple scattering": 0.023752,
+    "step: GPIL (step length) | other: stepping and tracking kernel": 0.023143
    }
   },
   {
@@ -16280,11 +16325,12 @@
    "phases": {
     "step: PostStepDoIt": 0.515707,
     "step: GPIL (step length)": 0.360602,
-    "step: other": 0.059555,
     "step: AlongStepDoIt": 0.046466,
+    "step: other": 0.036649,
+    "step: user stepping action": 0.024869,
     "step: sensitive detector and hits": 0.008508,
-    "track: other": 0.007199,
-    "step: user stepping action": 0.001309,
+    "track: other": 0.005236,
+    "track: user tracking actions": 0.001309,
     "track: set-up": 0.000654
    },
    "components": {
@@ -16293,8 +16339,8 @@
     "step: PostStepDoIt | transportation: other": 0.062173,
     "step: other | other: stepping and tracking kernel": 0.024869,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.024869,
-    "step: other | DD4hep": 0.024869,
     "step: PostStepDoIt | other: stepping and tracking kernel": 0.020942,
+    "step: user stepping action | DD4hep": 0.014398,
     "step: GPIL (step length) | EM: discrete processes": 0.012435,
     "step: AlongStepDoIt | EM: multiple scattering": 0.01178,
     "step: AlongStepDoIt | other: stepping and tracking kernel": 0.011126,
@@ -16310,7 +16356,8 @@
     "step: PostStepDoIt": 0.44206,
     "step: GPIL (step length)": 0.377682,
     "step: AlongStepDoIt": 0.094421,
-    "step: other": 0.064378,
+    "step: other": 0.034335,
+    "step: user stepping action": 0.030043,
     "track: other": 0.008584,
     "step: AtRestDoIt": 0.008584,
     "track: end": 0.004292
@@ -16322,12 +16369,12 @@
     "step: AlongStepDoIt | EM: multiple scattering": 0.060086,
     "step: PostStepDoIt | transportation: other": 0.04721,
     "step: GPIL (step length) | hadronic: cross sections": 0.042918,
+    "step: PostStepDoIt | hadronic: final-state models": 0.038627,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.038627,
-    "step: PostStepDoIt | hadronic: final-state models": 0.034335,
-    "step: other | DD4hep": 0.030043,
     "step: GPIL (step length) | EM: discrete processes": 0.025751,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.025751,
-    "step: GPIL (step length) | EM: multiple scattering": 0.021459
+    "step: GPIL (step length) | EM: multiple scattering": 0.021459,
+    "step: GPIL (step length) | navigation: ComputeStep": 0.021459
    }
   },
   {
@@ -16338,11 +16385,11 @@
     "step: GPIL (step length)": 0.477064,
     "step: PostStepDoIt": 0.302752,
     "step: AlongStepDoIt": 0.133028,
-    "step: other": 0.055046,
+    "step: other": 0.036697,
+    "step: user stepping action": 0.022936,
     "step: AtRestDoIt": 0.013761,
     "track: set-up": 0.009174,
-    "track: end": 0.004587,
-    "step: user stepping action": 0.004587
+    "track: end": 0.004587
    },
    "components": {
     "step: PostStepDoIt | navigation: locate": 0.201835,
@@ -16351,9 +16398,9 @@
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.06422,
     "step: AlongStepDoIt | EM: multiple scattering": 0.055046,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.050459,
-    "step: GPIL (step length) | hadronic: cross sections": 0.045872,
+    "step: PostStepDoIt | hadronic: final-state models": 0.045872,
     "step: GPIL (step length) | EM: multiple scattering": 0.045872,
-    "step: PostStepDoIt | hadronic: final-state models": 0.041284,
+    "step: GPIL (step length) | hadronic: cross sections": 0.041284,
     "step: PostStepDoIt | transportation: other": 0.027523,
     "step: other | other: stepping and tracking kernel": 0.022936,
     "step: GPIL (step length) | field propagation: navigation": 0.018349
@@ -16368,28 +16415,28 @@
    "phases": {
     "step: PostStepDoIt": 0.499263,
     "step: GPIL (step length)": 0.382486,
-    "step: other": 0.076457,
+    "step: other": 0.05297,
     "step: AlongStepDoIt": 0.027493,
+    "step: user stepping action": 0.024142,
     "step: sensitive detector and hits": 0.007232,
-    "track: other": 0.00475,
+    "track: other": 0.004498,
     "track: set-up": 0.001058,
-    "step: user stepping action": 0.000567,
     "track: end": 0.000504,
-    "track: user tracking actions": 0.000189
+    "track: user tracking actions": 0.000353
    },
    "components": {
     "step: GPIL (step length) | hadronic: cross sections": 0.238506,
-    "step: PostStepDoIt | hadronic: final-state models": 0.200479,
+    "step: PostStepDoIt | hadronic: final-state models": 0.21478,
     "step: PostStepDoIt | navigation: locate": 0.149146,
     "step: PostStepDoIt | transportation: other": 0.082845,
     "step: GPIL (step length) | navigation: ComputeStep": 0.065722,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.045889,
     "step: other | other: stepping and tracking kernel": 0.033705,
-    "step: other | DD4hep": 0.028249,
     "step: PostStepDoIt | other: stepping and tracking kernel": 0.023864,
-    "step: PostStepDoIt | hadronic: cross sections": 0.018446,
     "step: PostStepDoIt | hadronic: process": 0.016153,
-    "step: GPIL (step length) | hadronic: process": 0.014969
+    "step: user stepping action | DD4hep": 0.015271,
+    "step: GPIL (step length) | hadronic: process": 0.014969,
+    "step: AlongStepDoIt | other: stepping and tracking kernel": 0.013999
    }
   },
   {
@@ -16397,32 +16444,33 @@
    "samples": 72631,
    "share": 0.106439,
    "phases": {
-    "track: user tracking actions": 0.42022,
+    "track: user tracking actions": 0.467376,
     "event: user event actions": 0.356542,
     "track: set-up": 0.092412,
-    "track: other": 0.052663,
-    "event: other": 0.034352,
+    "event: other": 0.034187,
     "event: secondaries stacking": 0.02017,
     "event loop: end of event": 0.016068,
+    "track: other": 0.005659,
     "event loop: other": 0.004144,
     "event: next track": 0.002093,
     "event loop: generation and input": 0.001129,
     "event: primaries": 0.000165,
     "step: sensitive detector and hits": 2.8e-05,
+    "step: user stepping action": 1.4e-05,
     "step: other": 1.4e-05
    },
    "components": {
-    "track: user tracking actions | DD4hep": 0.411615,
+    "track: user tracking actions | DD4hep": 0.429169,
     "event: user event actions | DD4hep": 0.356542,
-    "track: other | DD4hep": 0.048092,
     "track: set-up | navigation: locate": 0.038895,
     "track: set-up | other: stepping and tracking kernel": 0.032397,
     "event: secondaries stacking | other: stepping and tracking kernel": 0.02017,
     "event: other | other: stepping and tracking kernel": 0.017472,
     "event loop: end of event | DD4hep": 0.016026,
+    "track: user tracking actions | other: kernel and unresolved": 0.014525,
+    "track: user tracking actions | other: DD4hep actions and hits": 0.01341,
     "track: set-up | other: navigation": 0.010863,
     "event: other | track and step bookkeeping": 0.009817,
-    "track: user tracking actions | other: DD4hep actions and hits": 0.008481,
     "track: set-up | other: solids": 0.007104
    }
   },
@@ -16435,12 +16483,12 @@
     "step: AlongStepDoIt": 0.263442,
     "step: PostStepDoIt": 0.066126,
     "step: sensitive detector and hits": 0.058714,
-    "step: other": 0.051041,
+    "step: other": 0.033311,
     "track: set-up": 0.022648,
-    "track: other": 0.019328,
+    "step: user stepping action": 0.019893,
+    "track: other": 0.0143,
+    "track: user tracking actions": 0.006447,
     "track: end": 0.00613,
-    "step: user stepping action": 0.001942,
-    "track: user tracking actions": 0.001639,
     "event: other": 0.000193
    },
    "components": {
@@ -16454,8 +16502,8 @@
     "step: sensitive detector and hits | DD4hep": 0.029206,
     "step: GPIL (step length) | transportation: other": 0.022001,
     "step: AlongStepDoIt | other: stepping and tracking kernel": 0.02127,
-    "step: other | DD4hep": 0.020926,
-    "step: GPIL (step length) | field propagation: navigation": 0.019755
+    "step: GPIL (step length) | field propagation: navigation": 0.019755,
+    "step: sensitive detector and hits | other: libc (malloc, memcpy)": 0.018515
    }
   },
   {
@@ -16467,12 +16515,12 @@
     "step: AlongStepDoIt": 0.275235,
     "step: PostStepDoIt": 0.073639,
     "step: sensitive detector and hits": 0.057512,
-    "step: other": 0.050112,
+    "step: other": 0.033358,
     "track: set-up": 0.022661,
-    "track: other": 0.018574,
+    "step: user stepping action": 0.019126,
+    "track: other": 0.014426,
     "track: end": 0.006833,
-    "step: user stepping action": 0.002208,
-    "track: user tracking actions": 0.001865,
+    "track: user tracking actions": 0.005848,
     "event: other": 0.000254
    },
    "components": {
@@ -16487,7 +16535,7 @@
     "step: AlongStepDoIt | other: stepping and tracking kernel": 0.023378,
     "step: GPIL (step length) | field propagation: navigation": 0.021423,
     "step: GPIL (step length) | transportation: other": 0.021334,
-    "step: other | DD4hep": 0.019976
+    "step: PostStepDoIt | navigation: locate": 0.019394
    }
   },
   {
@@ -16497,14 +16545,14 @@
    "phases": {
     "step: PostStepDoIt": 0.555862,
     "step: GPIL (step length)": 0.238404,
-    "step: other": 0.122219,
+    "step: other": 0.086897,
     "step: AlongStepDoIt": 0.053001,
-    "track: other": 0.012853,
+    "step: user stepping action": 0.036711,
+    "track: other": 0.010037,
     "track: set-up": 0.008154,
+    "track: user tracking actions": 0.003912,
     "step: sensitive detector and hits": 0.003748,
     "track: end": 0.003145,
-    "track: user tracking actions": 0.001243,
-    "step: user stepping action": 0.001243,
     "event: other": 0.000128
    },
    "components": {
@@ -16514,10 +16562,10 @@
     "step: GPIL (step length) | EM: discrete processes": 0.077555,
     "step: PostStepDoIt | EM: discrete processes": 0.058669,
     "step: other | other: stepping and tracking kernel": 0.054025,
-    "step: other | DD4hep": 0.041319,
     "step: PostStepDoIt | other: stepping and tracking kernel": 0.040551,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.038174,
     "step: AlongStepDoIt | other: stepping and tracking kernel": 0.027424,
+    "step: user stepping action | DD4hep": 0.023475,
     "step: AlongStepDoIt | transportation: other": 0.017606,
     "step: other | other: navigation": 0.013931
    }
@@ -16529,14 +16577,14 @@
    "phases": {
     "step: PostStepDoIt": 0.542321,
     "step: GPIL (step length)": 0.247704,
-    "step: other": 0.122669,
+    "step: other": 0.084847,
     "step: AlongStepDoIt": 0.052894,
-    "track: other": 0.014793,
+    "step: user stepping action": 0.038995,
+    "track: other": 0.011533,
     "track: set-up": 0.010061,
+    "track: user tracking actions": 0.004136,
     "step: sensitive detector and hits": 0.003782,
     "track: end": 0.003633,
-    "step: user stepping action": 0.001062,
-    "track: user tracking actions": 0.000987,
     "event: other": 9.3e-05
    },
    "components": {
@@ -16546,10 +16594,10 @@
     "step: GPIL (step length) | EM: discrete processes": 0.075979,
     "step: PostStepDoIt | EM: discrete processes": 0.065787,
     "step: other | other: stepping and tracking kernel": 0.055354,
-    "step: other | DD4hep": 0.043709,
     "step: PostStepDoIt | other: stepping and tracking kernel": 0.042945,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.042796,
     "step: AlongStepDoIt | other: stepping and tracking kernel": 0.027351,
+    "step: user stepping action | DD4hep": 0.026233,
     "step: AlongStepDoIt | transportation: other": 0.016824,
     "step: GPIL (step length) | transportation: other": 0.014365
    }
@@ -16561,28 +16609,28 @@
    "phases": {
     "step: PostStepDoIt": 0.509796,
     "step: GPIL (step length)": 0.377963,
-    "step: other": 0.071424,
+    "step: other": 0.049141,
     "step: AlongStepDoIt": 0.02582,
+    "step: user stepping action": 0.023024,
     "step: sensitive detector and hits": 0.007985,
-    "track: other": 0.004787,
+    "track: other": 0.004512,
     "track: set-up": 0.000996,
-    "step: user stepping action": 0.000657,
-    "track: end": 0.000297,
-    "track: user tracking actions": 0.000275
+    "track: user tracking actions": 0.000466,
+    "track: end": 0.000297
    },
    "components": {
     "step: GPIL (step length) | hadronic: cross sections": 0.239796,
-    "step: PostStepDoIt | hadronic: final-state models": 0.207155,
+    "step: PostStepDoIt | hadronic: final-state models": 0.222596,
     "step: PostStepDoIt | navigation: locate": 0.151045,
     "step: PostStepDoIt | transportation: other": 0.084684,
     "step: GPIL (step length) | navigation: ComputeStep": 0.062507,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.043592,
     "step: other | other: stepping and tracking kernel": 0.031179,
-    "step: other | DD4hep": 0.027006,
     "step: PostStepDoIt | other: stepping and tracking kernel": 0.023511,
-    "step: PostStepDoIt | hadronic: cross sections": 0.019911,
     "step: PostStepDoIt | hadronic: process": 0.015971,
-    "step: GPIL (step length) | hadronic: process": 0.013916
+    "step: user stepping action | DD4hep": 0.014679,
+    "step: GPIL (step length) | hadronic: process": 0.013916,
+    "step: AlongStepDoIt | other: stepping and tracking kernel": 0.013556
    }
   },
   {
@@ -16593,18 +16641,17 @@
     "step: PostStepDoIt": 0.640791,
     "step: GPIL (step length)": 0.235299,
     "step: sensitive detector and hits": 0.056947,
-    "step: other": 0.044469,
+    "step: other": 0.030179,
+    "step: user stepping action": 0.014895,
     "step: AlongStepDoIt": 0.013988,
-    "track: other": 0.004533,
+    "track: other": 0.003929,
     "track: set-up": 0.001382,
     "track: end": 0.001338,
-    "track: user tracking actions": 0.000648,
-    "step: user stepping action": 0.000604
+    "track: user tracking actions": 0.001252
    },
    "components": {
-    "step: PostStepDoIt | hadronic: final-state models": 0.387013,
+    "step: PostStepDoIt | hadronic: final-state models": 0.442665,
     "step: GPIL (step length) | hadronic: cross sections": 0.135869,
-    "step: PostStepDoIt | hadronic: cross sections": 0.071237,
     "step: PostStepDoIt | hadronic: process": 0.059969,
     "step: PostStepDoIt | navigation: locate": 0.05427,
     "step: GPIL (step length) | navigation: ComputeStep": 0.040066,
@@ -16612,8 +16659,9 @@
     "step: PostStepDoIt | transportation: other": 0.035273,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.02884,
     "step: PostStepDoIt | other: stepping and tracking kernel": 0.020162,
-    "step: other | DD4hep": 0.018219,
-    "step: other | other: stepping and tracking kernel": 0.017701
+    "step: other | other: stepping and tracking kernel": 0.017701,
+    "step: PostStepDoIt | hadronic: cross sections": 0.015586,
+    "step: GPIL (step length) | hadronic: process": 0.01455
    }
   },
   {
@@ -16625,12 +16673,12 @@
     "step: AlongStepDoIt": 0.15389,
     "step: PostStepDoIt": 0.070335,
     "track: set-up": 0.057257,
-    "step: other": 0.056449,
-    "track: other": 0.055307,
+    "track: other": 0.041801,
+    "step: other": 0.037426,
     "step: sensitive detector and hits": 0.028724,
+    "step: user stepping action": 0.022684,
     "track: end": 0.019165,
-    "track: user tracking actions": 0.005469,
-    "step: user stepping action": 0.003567,
+    "track: user tracking actions": 0.01888,
     "event: other": 0.000476
    },
    "components": {
@@ -16645,7 +16693,7 @@
     "step: PostStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.026108,
     "step: AlongStepDoIt | other: stepping and tracking kernel": 0.025157,
     "step: GPIL (step length) | navigation: safety": 0.024111,
-    "step: other | DD4hep": 0.023064
+    "step: other | other: stepping and tracking kernel": 0.019878
    }
   },
   {
@@ -16657,13 +16705,13 @@
     "step: AlongStepDoIt": 0.29427,
     "step: PostStepDoIt": 0.102155,
     "step: sensitive detector and hits": 0.057665,
-    "step: other": 0.046349,
+    "step: other": 0.030796,
+    "step: user stepping action": 0.01731,
     "step: AtRestDoIt": 0.006976,
     "track: set-up": 0.006149,
-    "track: other": 0.005477,
+    "track: other": 0.004754,
     "track: end": 0.001809,
-    "step: user stepping action": 0.001705,
-    "track: user tracking actions": 0.000413,
+    "track: user tracking actions": 0.001085,
     "event: other": 0.000207
    },
    "components": {
@@ -16690,13 +16738,13 @@
     "step: AlongStepDoIt": 0.286285,
     "step: PostStepDoIt": 0.098822,
     "step: sensitive detector and hits": 0.054208,
-    "step: other": 0.043281,
+    "step: other": 0.029263,
+    "step: user stepping action": 0.015884,
     "step: AtRestDoIt": 0.009008,
     "track: set-up": 0.005757,
-    "track: other": 0.005437,
+    "track: other": 0.004317,
     "track: end": 0.002185,
-    "step: user stepping action": 0.001812,
-    "track: user tracking actions": 0.000746,
+    "track: user tracking actions": 0.001812,
     "event: other": 0.00016
    },
    "components": {
@@ -16722,18 +16770,17 @@
     "step: PostStepDoIt": 0.632201,
     "step: GPIL (step length)": 0.241775,
     "step: sensitive detector and hits": 0.055324,
-    "step: other": 0.046462,
+    "step: other": 0.030616,
+    "step: user stepping action": 0.016114,
     "step: AlongStepDoIt": 0.01551,
-    "track: other": 0.004767,
+    "track: other": 0.004297,
     "track: set-up": 0.002014,
     "track: end": 0.001276,
-    "track: user tracking actions": 0.000403,
-    "step: user stepping action": 0.000269
+    "track: user tracking actions": 0.000873
    },
    "components": {
-    "step: PostStepDoIt | hadronic: final-state models": 0.37646,
+    "step: PostStepDoIt | hadronic: final-state models": 0.436552,
     "step: GPIL (step length) | hadronic: cross sections": 0.138982,
-    "step: PostStepDoIt | hadronic: cross sections": 0.076071,
     "step: PostStepDoIt | hadronic: process": 0.061233,
     "step: PostStepDoIt | navigation: locate": 0.049349,
     "step: GPIL (step length) | navigation: ComputeStep": 0.04062,
@@ -16742,7 +16789,8 @@
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.030482,
     "step: PostStepDoIt | other: stepping and tracking kernel": 0.020075,
     "step: other | other: stepping and tracking kernel": 0.019471,
-    "step: other | DD4hep": 0.018598
+    "step: PostStepDoIt | hadronic: cross sections": 0.01598,
+    "step: GPIL (step length) | hadronic: process": 0.015644
    }
   },
   {
@@ -16752,14 +16800,14 @@
    "phases": {
     "step: PostStepDoIt": 0.52026,
     "step: GPIL (step length)": 0.270216,
-    "step: other": 0.107273,
+    "step: other": 0.072381,
     "step: AlongStepDoIt": 0.045281,
+    "step: user stepping action": 0.036364,
     "track: set-up": 0.022338,
-    "track: other": 0.020346,
+    "track: other": 0.012987,
+    "track: user tracking actions": 0.009784,
     "track: end": 0.007186,
-    "track: user tracking actions": 0.002771,
     "step: sensitive detector and hits": 0.002771,
-    "step: user stepping action": 0.001126,
     "event: other": 0.000433
    },
    "components": {
@@ -16770,8 +16818,8 @@
     "step: PostStepDoIt | transportation: other": 0.088398,
     "step: PostStepDoIt | other: stepping and tracking kernel": 0.05342,
     "step: other | other: stepping and tracking kernel": 0.048225,
-    "step: other | DD4hep": 0.041299,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.035758,
+    "step: user stepping action | DD4hep": 0.023896,
     "step: AlongStepDoIt | other: stepping and tracking kernel": 0.023896,
     "step: PostStepDoIt | track and step bookkeeping": 0.021385,
     "step: GPIL (step length) | transportation: other": 0.016623
@@ -16785,13 +16833,13 @@
     "step: GPIL (step length)": 0.873317,
     "step: AlongStepDoIt": 0.061266,
     "step: PostStepDoIt": 0.029174,
-    "step: other": 0.01425,
+    "step: other": 0.00864,
     "step: sensitive detector and hits": 0.006396,
     "track: set-up": 0.006284,
-    "track: other": 0.005162,
+    "step: user stepping action": 0.006284,
+    "track: other": 0.003815,
     "track: end": 0.002693,
-    "track: user tracking actions": 0.000785,
-    "step: user stepping action": 0.000561,
+    "track: user tracking actions": 0.00202,
     "event: other": 0.000112
    },
    "components": {
@@ -16806,7 +16854,7 @@
     "step: PostStepDoIt | navigation: locate": 0.013802,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.009538,
     "step: GPIL (step length) | transportation: other": 0.006508,
-    "step: other | DD4hep": 0.006508
+    "step: PostStepDoIt | transportation: other": 0.006396
    }
   },
   {
@@ -16818,12 +16866,12 @@
     "step: AlongStepDoIt": 0.135016,
     "step: PostStepDoIt": 0.065631,
     "track: set-up": 0.062913,
-    "step: other": 0.058123,
-    "track: other": 0.053074,
+    "track: other": 0.04,
+    "step: other": 0.037799,
     "step: sensitive detector and hits": 0.025761,
+    "step: user stepping action": 0.023301,
     "track: end": 0.020065,
-    "track: user tracking actions": 0.003625,
-    "step: user stepping action": 0.002718,
+    "track: user tracking actions": 0.01644,
     "event: other": 0.000259
    },
    "components": {
@@ -16835,10 +16883,10 @@
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.047508,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.02822,
     "step: GPIL (step length) | transportation: other": 0.026019,
-    "step: other | DD4hep": 0.025113,
     "step: AlongStepDoIt | other: stepping and tracking kernel": 0.024078,
     "step: GPIL (step length) | hadronic: cross sections": 0.023948,
-    "step: GPIL (step length) | navigation: safety": 0.022654
+    "step: GPIL (step length) | navigation: safety": 0.022654,
+    "step: PostStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.020583
    }
   },
   {
@@ -16848,11 +16896,11 @@
    "phases": {
     "step: GPIL (step length)": 0.695089,
     "step: PostStepDoIt": 0.237588,
-    "step: other": 0.044387,
+    "step: other": 0.029951,
     "step: AlongStepDoIt": 0.017674,
+    "step: user stepping action": 0.014976,
     "step: sensitive detector and hits": 0.002294,
     "track: other": 0.002159,
-    "step: user stepping action": 0.00054,
     "track: user tracking actions": 0.000135,
     "track: end": 0.000135
    },
@@ -16863,9 +16911,9 @@
     "step: GPIL (step length) | EM: discrete processes": 0.020372,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.017539,
     "step: other | other: stepping and tracking kernel": 0.016595,
-    "step: other | DD4hep": 0.01646,
     "step: AlongStepDoIt | other: stepping and tracking kernel": 0.010389,
     "step: PostStepDoIt | other: stepping and tracking kernel": 0.010254,
+    "step: user stepping action | DD4hep": 0.009444,
     "step: other | other: navigation": 0.006341,
     "step: GPIL (step length) | transportation: other": 0.004857,
     "step: AlongStepDoIt | transportation: other": 0.004587
@@ -16878,11 +16926,11 @@
    "phases": {
     "step: GPIL (step length)": 0.711974,
     "step: PostStepDoIt": 0.23002,
-    "step: other": 0.041249,
+    "step: other": 0.028932,
+    "step: user stepping action": 0.013034,
     "step: AlongStepDoIt": 0.012031,
     "step: sensitive detector and hits": 0.002148,
     "track: other": 0.001719,
-    "step: user stepping action": 0.000716,
     "event: other": 0.000143
    },
    "components": {
@@ -16891,10 +16939,10 @@
     "step: GPIL (step length) | hadronic: cross sections": 0.078058,
     "step: PostStepDoIt | transportation: other": 0.042108,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.024492,
+    "step: PostStepDoIt | hadronic: final-state models": 0.019765,
     "step: other | other: stepping and tracking kernel": 0.018046,
-    "step: other | DD4hep": 0.015039,
-    "step: PostStepDoIt | hadronic: final-state models": 0.014752,
     "step: PostStepDoIt | other: stepping and tracking kernel": 0.01289,
+    "step: user stepping action | DD4hep": 0.008594,
     "step: PostStepDoIt | hadronic: process": 0.00845,
     "step: AlongStepDoIt | other: stepping and tracking kernel": 0.007877,
     "step: GPIL (step length) | hadronic: process": 0.007448
@@ -16907,13 +16955,13 @@
    "phases": {
     "step: GPIL (step length)": 0.736173,
     "step: PostStepDoIt": 0.210463,
-    "step: other": 0.035575,
+    "step: other": 0.024066,
     "step: AlongStepDoIt": 0.012706,
+    "step: user stepping action": 0.012108,
     "step: sensitive detector and hits": 0.002093,
-    "track: other": 0.001794,
+    "track: other": 0.001495,
     "track: set-up": 0.000598,
-    "step: user stepping action": 0.000448,
-    "track: user tracking actions": 0.000149
+    "track: user tracking actions": 0.000299
    },
    "components": {
     "step: GPIL (step length) | navigation: ComputeStep": 0.699253,
@@ -16922,8 +16970,8 @@
     "step: GPIL (step length) | EM: discrete processes": 0.017788,
     "step: other | other: stepping and tracking kernel": 0.013901,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.013453,
-    "step: other | DD4hep": 0.012855,
     "step: PostStepDoIt | other: stepping and tracking kernel": 0.01136,
+    "step: user stepping action | DD4hep": 0.007474,
     "step: AlongStepDoIt | other: stepping and tracking kernel": 0.007474,
     "step: other | other: navigation": 0.005381,
     "step: GPIL (step length) | transportation: other": 0.004484,
@@ -16938,13 +16986,13 @@
     "step: GPIL (step length)": 0.877057,
     "step: AlongStepDoIt": 0.058398,
     "step: PostStepDoIt": 0.021696,
-    "step: other": 0.014645,
     "step: sensitive detector and hits": 0.011571,
+    "step: other": 0.008859,
     "track: set-up": 0.007232,
-    "track: other": 0.005062,
+    "step: user stepping action": 0.006328,
+    "track: other": 0.003435,
     "track: end": 0.002893,
-    "track: user tracking actions": 0.000904,
-    "step: user stepping action": 0.000542
+    "track: user tracking actions": 0.002531
    },
    "components": {
     "step: GPIL (step length) | field propagation: field evaluation": 0.369373,
@@ -16958,7 +17006,7 @@
     "step: PostStepDoIt | navigation: locate": 0.01139,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.009221,
     "step: sensitive detector and hits | DD4hep": 0.00904,
-    "step: other | DD4hep": 0.00669
+    "step: AlongStepDoIt | other: stepping and tracking kernel": 0.006328
    }
   },
   {
@@ -16969,12 +17017,12 @@
     "step: GPIL (step length)": 0.723169,
     "step: AlongStepDoIt": 0.132524,
     "step: PostStepDoIt": 0.05475,
-    "step: other": 0.034989,
     "track: set-up": 0.024293,
-    "track: other": 0.020667,
+    "step: other": 0.022299,
+    "track: other": 0.015954,
+    "step: user stepping action": 0.013778,
     "track: end": 0.006708,
-    "step: user stepping action": 0.001088,
-    "track: user tracking actions": 0.001088,
+    "track: user tracking actions": 0.005801,
     "event: other": 0.000725
    },
    "components": {
@@ -16988,8 +17036,8 @@
     "step: GPIL (step length) | EM: multiple scattering": 0.024474,
     "step: PostStepDoIt | navigation: locate": 0.022299,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.016135,
-    "step: other | DD4hep": 0.014322,
-    "step: GPIL (step length) | transportation: other": 0.014141
+    "step: GPIL (step length) | transportation: other": 0.014141,
+    "step: AlongStepDoIt | other: stepping and tracking kernel": 0.014141
    }
   },
   {
@@ -17002,26 +17050,26 @@
     "step: AlongStepDoIt": 0.08883,
     "step: AtRestDoIt": 0.088263,
     "step: sensitive detector and hits": 0.03969,
-    "step: other": 0.020223,
-    "track: other": 0.001134,
+    "step: other": 0.012663,
+    "step: user stepping action": 0.007938,
+    "track: other": 0.000945,
     "track: end": 0.000567,
-    "track: user tracking actions": 0.000378,
-    "step: user stepping action": 0.000378,
+    "track: user tracking actions": 0.000567,
     "track: set-up": 0.000189
    },
    "components": {
-    "step: PostStepDoIt | hadronic: final-state models": 0.34965,
+    "step: PostStepDoIt | hadronic: final-state models": 0.391041,
+    "step: AtRestDoIt | hadronic: final-state models": 0.086751,
     "step: GPIL (step length) | field propagation: integration": 0.081648,
-    "step: AtRestDoIt | hadronic: final-state models": 0.07749,
     "step: GPIL (step length) | field propagation: field evaluation": 0.065583,
-    "step: GPIL (step length) | hadronic: cross sections": 0.053487,
+    "step: GPIL (step length) | hadronic: cross sections": 0.053298,
     "step: AlongStepDoIt | EM: multiple scattering": 0.044415,
-    "step: PostStepDoIt | hadronic: cross sections": 0.04158,
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.035343,
     "step: PostStepDoIt | navigation: locate": 0.032508,
     "step: sensitive detector and hits | DD4hep": 0.028728,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.022491,
-    "step: GPIL (step length) | EM: multiple scattering": 0.020223
+    "step: GPIL (step length) | EM: multiple scattering": 0.020223,
+    "step: PostStepDoIt | transportation: other": 0.019656
    }
   },
   {
@@ -17031,11 +17079,11 @@
    "phases": {
     "step: GPIL (step length)": 0.762072,
     "step: PostStepDoIt": 0.188465,
-    "step: other": 0.034995,
+    "step: other": 0.024633,
+    "step: user stepping action": 0.010753,
     "step: AlongStepDoIt": 0.010362,
     "track: other": 0.001955,
     "step: sensitive detector and hits": 0.001564,
-    "step: user stepping action": 0.000391,
     "track: end": 0.000196
    },
    "components": {
@@ -17045,9 +17093,9 @@
     "step: PostStepDoIt | transportation: other": 0.033236,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.021505,
     "step: other | other: stepping and tracking kernel": 0.015249,
-    "step: other | DD4hep": 0.012512,
     "step: PostStepDoIt | other: stepping and tracking kernel": 0.010362,
-    "step: PostStepDoIt | hadronic: final-state models": 0.006452,
+    "step: PostStepDoIt | hadronic: final-state models": 0.009971,
+    "step: user stepping action | DD4hep": 0.006256,
     "step: GPIL (step length) | transportation: other": 0.006061,
     "step: GPIL (step length) | hadronic: process": 0.006061,
     "step: AlongStepDoIt | other: stepping and tracking kernel": 0.00567
@@ -17063,26 +17111,26 @@
     "step: AlongStepDoIt": 0.103597,
     "step: AtRestDoIt": 0.068243,
     "step: sensitive detector and hits": 0.047893,
-    "step: other": 0.027544,
-    "track: other": 0.00185,
-    "step: user stepping action": 0.000617,
+    "step: other": 0.019322,
+    "step: user stepping action": 0.009044,
+    "track: other": 0.001644,
     "track: user tracking actions": 0.000411,
     "track: end": 0.000411,
     "track: set-up": 0.000206
    },
    "components": {
-    "step: PostStepDoIt | hadronic: final-state models": 0.330524,
+    "step: PostStepDoIt | hadronic: final-state models": 0.372045,
     "step: GPIL (step length) | field propagation: integration": 0.105036,
-    "step: AtRestDoIt | hadronic: final-state models": 0.061459,
-    "step: GPIL (step length) | hadronic: cross sections": 0.055293,
+    "step: AtRestDoIt | hadronic: final-state models": 0.067009,
+    "step: GPIL (step length) | hadronic: cross sections": 0.054882,
     "step: AlongStepDoIt | EM: multiple scattering": 0.05221,
-    "step: PostStepDoIt | hadronic: cross sections": 0.041727,
     "step: GPIL (step length) | field propagation: field evaluation": 0.039877,
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.039054,
     "step: PostStepDoIt | navigation: locate": 0.03741,
     "step: sensitive detector and hits | DD4hep": 0.03371,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.024049,
-    "step: GPIL (step length) | EM: multiple scattering": 0.023638
+    "step: GPIL (step length) | EM: multiple scattering": 0.023638,
+    "step: PostStepDoIt | transportation: other": 0.021788
    }
   },
   {
@@ -17092,14 +17140,14 @@
    "phases": {
     "step: PostStepDoIt": 0.516284,
     "step: GPIL (step length)": 0.269157,
-    "step: other": 0.108238,
+    "step: other": 0.069923,
     "step: AlongStepDoIt": 0.042385,
-    "track: other": 0.023707,
+    "step: user stepping action": 0.039511,
     "track: set-up": 0.023228,
+    "track: other": 0.016762,
+    "track: user tracking actions": 0.011494,
     "track: end": 0.006705,
-    "track: user tracking actions": 0.00455,
     "step: sensitive detector and hits": 0.003831,
-    "step: user stepping action": 0.001197,
     "event: other": 0.000718
    },
    "components": {
@@ -17109,9 +17157,9 @@
     "step: GPIL (step length) | navigation: ComputeStep": 0.091715,
     "step: PostStepDoIt | transportation: other": 0.081418,
     "step: PostStepDoIt | other: stepping and tracking kernel": 0.054598,
-    "step: other | DD4hep": 0.045498,
     "step: other | other: stepping and tracking kernel": 0.045019,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.036877,
+    "step: user stepping action | DD4hep": 0.022749,
     "step: AlongStepDoIt | other: stepping and tracking kernel": 0.021552,
     "step: PostStepDoIt | track and step bookkeeping": 0.019636,
     "step: GPIL (step length) | transportation: other": 0.017002
@@ -17125,13 +17173,13 @@
     "step: GPIL (step length)": 0.869278,
     "step: AlongStepDoIt": 0.06986,
     "step: PostStepDoIt": 0.026727,
-    "step: other": 0.010849,
     "track: set-up": 0.007145,
     "step: sensitive detector and hits": 0.00688,
-    "track: other": 0.006616,
+    "step: other": 0.006616,
+    "track: other": 0.005028,
+    "step: user stepping action": 0.004499,
+    "track: user tracking actions": 0.002117,
     "track: end": 0.001588,
-    "track: user tracking actions": 0.000529,
-    "step: user stepping action": 0.000265,
     "event: other": 0.000265
    },
    "components": {
@@ -17157,14 +17205,14 @@
     "step: GPIL (step length)": 0.461441,
     "step: AlongStepDoIt": 0.276549,
     "step: PostStepDoIt": 0.132743,
-    "step: other": 0.051517,
+    "step: other": 0.035714,
     "step: sensitive detector and hits": 0.031606,
     "step: AtRestDoIt": 0.019912,
+    "step: user stepping action": 0.017699,
     "track: set-up": 0.011062,
-    "track: other": 0.009798,
+    "track: other": 0.008534,
     "track: end": 0.002528,
-    "track: user tracking actions": 0.00158,
-    "step: user stepping action": 0.001264
+    "track: user tracking actions": 0.002212
    },
    "components": {
     "step: AlongStepDoIt | EM: multiple scattering": 0.141593,
@@ -17190,26 +17238,26 @@
     "step: PostStepDoIt": 0.186064,
     "step: AlongStepDoIt": 0.153522,
     "step: sensitive detector and hits": 0.042496,
-    "step: other": 0.031011,
+    "step: other": 0.020674,
     "track: set-up": 0.014548,
-    "track: other": 0.012251,
+    "step: user stepping action": 0.012634,
+    "track: other": 0.009954,
     "track: end": 0.003828,
-    "step: user stepping action": 0.002297,
-    "track: user tracking actions": 0.000766
+    "track: user tracking actions": 0.003063
    },
    "components": {
-    "step: GPIL (step length) | hadronic: cross sections": 0.183767,
-    "step: PostStepDoIt | hadronic: final-state models": 0.116386,
+    "step: PostStepDoIt | hadronic: final-state models": 0.127871,
+    "step: GPIL (step length) | hadronic: cross sections": 0.111026,
     "step: GPIL (step length) | field propagation: integration": 0.094181,
     "step: AlongStepDoIt | EM: multiple scattering": 0.093798,
     "step: GPIL (step length) | field propagation: field evaluation": 0.088055,
+    "step: GPIL (step length) | hadronic: final-state models": 0.072741,
     "step: GPIL (step length) | EM: multiple scattering": 0.055513,
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.040582,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.039433,
     "step: sensitive detector and hits | DD4hep": 0.028714,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.024119,
-    "step: PostStepDoIt | navigation: locate": 0.022971,
-    "step: GPIL (step length) | EM: discrete processes": 0.021057
+    "step: PostStepDoIt | navigation: locate": 0.022971
    }
   },
   {
@@ -17219,27 +17267,27 @@
    "phases": {
     "step: GPIL (step length)": 0.604839,
     "step: PostStepDoIt": 0.313306,
-    "step: other": 0.063306,
+    "step: user stepping action": 0.035081,
+    "step: other": 0.029032,
     "step: AlongStepDoIt": 0.014113,
-    "track: other": 0.002419,
+    "track: other": 0.002016,
     "track: end": 0.000806,
     "track: user tracking actions": 0.000403,
-    "track: set-up": 0.000403,
-    "step: user stepping action": 0.000403
+    "track: set-up": 0.000403
    },
    "components": {
     "step: GPIL (step length) | navigation: ComputeStep": 0.559274,
     "step: PostStepDoIt | navigation: locate": 0.247984,
     "step: PostStepDoIt | transportation: other": 0.05121,
-    "step: other | DD4hep": 0.035887,
+    "step: user stepping action | DD4hep": 0.022581,
     "step: GPIL (step length) | EM: discrete processes": 0.021371,
     "step: other | other: stepping and tracking kernel": 0.017742,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.014516,
     "step: AlongStepDoIt | other: stepping and tracking kernel": 0.012903,
     "step: PostStepDoIt | other: stepping and tracking kernel": 0.01129,
     "step: other | other: navigation": 0.005645,
-    "step: GPIL (step length) | transportation: other": 0.004839,
-    "step: GPIL (step length) | other: physics lists": 0.004839
+    "step: user stepping action | other: kernel and unresolved": 0.005242,
+    "step: GPIL (step length) | transportation: other": 0.004839
    }
   },
   {
@@ -17249,11 +17297,11 @@
    "phases": {
     "step: PostStepDoIt": 0.522838,
     "step: GPIL (step length)": 0.354812,
-    "step: other": 0.07708,
+    "step: other": 0.051387,
     "step: AlongStepDoIt": 0.035481,
+    "step: user stepping action": 0.026101,
     "step: sensitive detector and hits": 0.005302,
     "track: other": 0.00367,
-    "step: user stepping action": 0.000408,
     "track: set-up": 0.000408
    },
    "components": {
@@ -17263,9 +17311,9 @@
     "step: GPIL (step length) | EM: discrete processes": 0.041599,
     "step: other | other: stepping and tracking kernel": 0.031811,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.030995,
-    "step: other | DD4hep": 0.028548,
     "step: PostStepDoIt | other: stepping and tracking kernel": 0.022838,
     "step: AlongStepDoIt | other: stepping and tracking kernel": 0.019984,
+    "step: user stepping action | DD4hep": 0.017537,
     "step: AlongStepDoIt | transportation: other": 0.011419,
     "step: GPIL (step length) | transportation: other": 0.011419,
     "step: other | other: navigation": 0.007341
@@ -17278,25 +17326,25 @@
    "phases": {
     "step: GPIL (step length)": 0.63201,
     "step: PostStepDoIt": 0.287317,
-    "step: other": 0.064711,
+    "step: user stepping action": 0.041846,
+    "step: other": 0.023296,
     "step: AlongStepDoIt": 0.014668,
     "track: end": 0.000431,
-    "track: other": 0.000431,
-    "step: user stepping action": 0.000431
+    "track: other": 0.000431
    },
    "components": {
     "step: GPIL (step length) | navigation: ComputeStep": 0.53063,
     "step: PostStepDoIt | navigation: locate": 0.218723,
     "step: GPIL (step length) | hadronic: cross sections": 0.062554,
     "step: PostStepDoIt | transportation: other": 0.053926,
-    "step: other | DD4hep": 0.042709,
+    "step: user stepping action | DD4hep": 0.022002,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.022002,
     "step: AlongStepDoIt | other: stepping and tracking kernel": 0.013374,
     "step: other | other: stepping and tracking kernel": 0.013374,
     "step: PostStepDoIt | other: stepping and tracking kernel": 0.011217,
+    "step: user stepping action | other: kernel and unresolved": 0.008628,
     "step: GPIL (step length) | transportation: other": 0.006903,
-    "step: other | other: navigation": 0.003883,
-    "step: GPIL (step length) | hadronic: process": 0.003883
+    "step: user stepping action | other: libc (malloc, memcpy)": 0.005608
    }
   },
   {
@@ -17309,17 +17357,16 @@
     "step: GPIL (step length)": 0.138686,
     "step: AlongStepDoIt": 0.05885,
     "step: sensitive detector and hits": 0.033759,
-    "step: other": 0.018248,
-    "track: other": 0.001825,
+    "step: other": 0.012774,
+    "step: user stepping action": 0.005931,
     "track: set-up": 0.001825,
+    "track: other": 0.001369,
     "track: end": 0.001369,
-    "step: user stepping action": 0.000456,
-    "track: user tracking actions": 0.000456
+    "track: user tracking actions": 0.000912
    },
    "components": {
-    "step: PostStepDoIt | hadronic: final-state models": 0.452555,
-    "step: AtRestDoIt | hadronic: final-state models": 0.191606,
-    "step: PostStepDoIt | hadronic: cross sections": 0.040602,
+    "step: PostStepDoIt | hadronic: final-state models": 0.491332,
+    "step: AtRestDoIt | hadronic: final-state models": 0.201642,
     "step: GPIL (step length) | field propagation: integration": 0.037409,
     "step: AlongStepDoIt | EM: multiple scattering": 0.027828,
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.024635,
@@ -17328,7 +17375,8 @@
     "step: GPIL (step length) | field propagation: field evaluation": 0.018248,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.015967,
     "step: PostStepDoIt | navigation: locate": 0.014599,
-    "step: GPIL (step length) | EM: multiple scattering": 0.010949
+    "step: GPIL (step length) | EM: multiple scattering": 0.010949,
+    "step: PostStepDoIt | hadronic: process": 0.00958
    }
   },
   {
@@ -17340,27 +17388,27 @@
     "step: PostStepDoIt": 0.181186,
     "step: AlongStepDoIt": 0.155236,
     "step: sensitive detector and hits": 0.116775,
-    "step: other": 0.03012,
-    "track: other": 0.029194,
+    "track: other": 0.02456,
     "track: set-up": 0.02317,
+    "step: other": 0.017609,
+    "step: user stepping action": 0.013438,
+    "track: user tracking actions": 0.006487,
     "track: end": 0.006024,
-    "track: user tracking actions": 0.001854,
-    "step: user stepping action": 0.000927,
     "event: other": 0.000463
    },
    "components": {
-    "step: GPIL (step length) | hadronic: cross sections": 0.156163,
-    "step: PostStepDoIt | hadronic: final-state models": 0.126043,
+    "step: PostStepDoIt | hadronic: final-state models": 0.13253,
+    "step: GPIL (step length) | hadronic: cross sections": 0.112141,
     "step: AlongStepDoIt | EM: multiple scattering": 0.094995,
     "step: GPIL (step length) | field propagation: integration": 0.077386,
     "step: sensitive detector and hits | DD4hep": 0.067192,
     "step: GPIL (step length) | EM: multiple scattering": 0.05329,
+    "step: GPIL (step length) | hadronic: final-state models": 0.044022,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.042632,
     "step: GPIL (step length) | field propagation: field evaluation": 0.037535,
     "step: sensitive detector and hits | other: libc (malloc, memcpy)": 0.032437,
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.030584,
-    "step: GPIL (step length) | other: stepping and tracking kernel": 0.027804,
-    "step: GPIL (step length) | EM: discrete processes": 0.021316
+    "step: GPIL (step length) | other: stepping and tracking kernel": 0.027804
    }
   },
   {
@@ -17372,27 +17420,27 @@
     "step: PostStepDoIt": 0.210881,
     "step: AlongStepDoIt": 0.158549,
     "step: sensitive detector and hits": 0.042487,
-    "step: other": 0.025907,
-    "track: other": 0.017617,
+    "step: other": 0.017617,
     "track: set-up": 0.015026,
+    "track: other": 0.012953,
+    "step: user stepping action": 0.008808,
+    "track: user tracking actions": 0.005699,
     "track: end": 0.002591,
-    "event: other": 0.001554,
-    "track: user tracking actions": 0.001036,
-    "step: user stepping action": 0.000518
+    "event: other": 0.001554
    },
    "components": {
-    "step: GPIL (step length) | hadronic: cross sections": 0.166839,
-    "step: PostStepDoIt | hadronic: final-state models": 0.128497,
+    "step: PostStepDoIt | hadronic: final-state models": 0.144041,
     "step: GPIL (step length) | field propagation: integration": 0.110363,
     "step: AlongStepDoIt | EM: multiple scattering": 0.093782,
+    "step: GPIL (step length) | hadronic: cross sections": 0.088601,
+    "step: GPIL (step length) | hadronic: final-state models": 0.078238,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.052332,
     "step: GPIL (step length) | EM: multiple scattering": 0.051813,
     "step: GPIL (step length) | field propagation: field evaluation": 0.047668,
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.044041,
     "step: PostStepDoIt | navigation: locate": 0.036269,
     "step: sensitive detector and hits | DD4hep": 0.028497,
-    "step: GPIL (step length) | other: stepping and tracking kernel": 0.022798,
-    "step: PostStepDoIt | transportation: other": 0.019171
+    "step: GPIL (step length) | other: stepping and tracking kernel": 0.022798
    }
   },
   {
@@ -17404,7 +17452,8 @@
     "step: AlongStepDoIt": 0.102521,
     "step: PostStepDoIt": 0.102521,
     "step: sensitive detector and hits": 0.037535,
-    "step: other": 0.016807,
+    "step: other": 0.011765,
+    "step: user stepping action": 0.005042,
     "step: AtRestDoIt": 0.003922,
     "track: other": 0.00112,
     "track: user tracking actions": 0.00056
@@ -17420,8 +17469,8 @@
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.028571,
     "step: GPIL (step length) | hadronic: cross sections": 0.02521,
     "step: sensitive detector and hits | DD4hep": 0.02409,
-    "step: PostStepDoIt | transportation: other": 0.017927,
-    "step: PostStepDoIt | hadronic: final-state models": 0.017927
+    "step: PostStepDoIt | hadronic: final-state models": 0.019608,
+    "step: PostStepDoIt | transportation: other": 0.017927
    }
   },
   {
@@ -17433,9 +17482,9 @@
     "step: PostStepDoIt": 0.119105,
     "step: AlongStepDoIt": 0.105804,
     "step: sensitive detector and hits": 0.03688,
-    "step: other": 0.019347,
+    "step: other": 0.013906,
     "step: AtRestDoIt": 0.00786,
-    "step: user stepping action": 0.001814,
+    "step: user stepping action": 0.007255,
     "track: other": 0.001814,
     "track: end": 0.001209
    },
@@ -17448,9 +17497,9 @@
     "step: AlongStepDoIt | EM: multiple scattering": 0.0526,
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.04474,
     "step: GPIL (step length) | hadronic: cross sections": 0.039903,
+    "step: PostStepDoIt | hadronic: final-state models": 0.029021,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.027811,
     "step: sensitive detector and hits | DD4hep": 0.027811,
-    "step: PostStepDoIt | hadronic: final-state models": 0.024788,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.020556
    }
   },
@@ -17463,12 +17512,12 @@
     "step: AlongStepDoIt": 0.242099,
     "step: PostStepDoIt": 0.086599,
     "step: sensitive detector and hits": 0.067004,
-    "step: other": 0.050569,
+    "step: other": 0.032238,
     "track: set-up": 0.030341,
-    "track: other": 0.019595,
-    "track: end": 0.003793,
-    "track: user tracking actions": 0.001896,
-    "step: user stepping action": 0.001264
+    "step: user stepping action": 0.019595,
+    "track: other": 0.013906,
+    "track: user tracking actions": 0.007585,
+    "track: end": 0.003793
    },
    "components": {
     "step: GPIL (step length) | field propagation: integration": 0.140329,
@@ -17482,7 +17531,7 @@
     "step: GPIL (step length) | navigation: safety": 0.042984,
     "step: PostStepDoIt | navigation: locate": 0.039823,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.025284,
-    "step: other | DD4hep": 0.02086
+    "step: other | other: stepping and tracking kernel": 0.017699
    }
   },
   {
@@ -17492,28 +17541,28 @@
    "phases": {
     "step: GPIL (step length)": 0.642487,
     "track: set-up": 0.128886,
-    "step: other": 0.051813,
-    "track: other": 0.044689,
     "step: sensitive detector and hits": 0.042098,
+    "step: other": 0.038212,
+    "track: other": 0.037565,
     "step: AlongStepDoIt": 0.036917,
     "step: PostStepDoIt": 0.035622,
+    "step: user stepping action": 0.016839,
     "track: end": 0.01101,
-    "track: user tracking actions": 0.003886,
-    "step: user stepping action": 0.002591
+    "track: user tracking actions": 0.010363
    },
    "components": {
-    "step: GPIL (step length) | hadronic: cross sections": 0.169041,
+    "step: GPIL (step length) | hadronic: cross sections": 0.139249,
     "step: GPIL (step length) | field propagation: integration": 0.120466,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.103627,
     "step: GPIL (step length) | EM: multiple scattering": 0.071244,
     "step: GPIL (step length) | field propagation: field evaluation": 0.064119,
     "track: set-up | other: EM physics": 0.034326,
     "step: sensitive detector and hits | DD4hep": 0.033679,
+    "step: GPIL (step length) | hadronic: final-state models": 0.029793,
     "step: GPIL (step length) | transportation: other": 0.028497,
     "track: set-up | transportation: other": 0.025907,
     "track: set-up | EM: multiple scattering": 0.020725,
-    "step: GPIL (step length) | field propagation: navigation": 0.017487,
-    "step: GPIL (step length) | navigation: safety": 0.017487
+    "step: GPIL (step length) | field propagation: navigation": 0.017487
    }
   },
   {
@@ -17523,8 +17572,9 @@
    "phases": {
     "step: GPIL (step length)": 0.744482,
     "step: PostStepDoIt": 0.212709,
-    "step: other": 0.028094,
+    "step: other": 0.020067,
     "step: AlongStepDoIt": 0.008696,
+    "step: user stepping action": 0.008027,
     "track: other": 0.003344,
     "step: sensitive detector and hits": 0.002007,
     "track: end": 0.000669
@@ -17535,9 +17585,9 @@
     "step: PostStepDoIt | transportation: other": 0.040803,
     "step: GPIL (step length) | EM: discrete processes": 0.022742,
     "step: other | other: stepping and tracking kernel": 0.012709,
-    "step: other | DD4hep": 0.009365,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.008696,
     "step: PostStepDoIt | other: stepping and tracking kernel": 0.007358,
+    "step: user stepping action | DD4hep": 0.00602,
     "step: AlongStepDoIt | other: stepping and tracking kernel": 0.005351,
     "step: GPIL (step length) | transportation: other": 0.004682,
     "step: other | track and step bookkeeping": 0.002676,
@@ -17551,29 +17601,29 @@
    "phases": {
     "step: GPIL (step length)": 0.633712,
     "track: set-up": 0.119935,
-    "step: other": 0.052674,
-    "track: other": 0.051053,
+    "track: other": 0.041329,
     "step: PostStepDoIt": 0.039708,
     "step: sensitive detector and hits": 0.038898,
     "step: AlongStepDoIt": 0.038088,
+    "step: other": 0.036467,
+    "step: user stepping action": 0.019449,
     "track: end": 0.017018,
-    "track: user tracking actions": 0.004052,
-    "step: user stepping action": 0.003241,
+    "track: user tracking actions": 0.013776,
     "event: other": 0.001621
    },
    "components": {
-    "step: GPIL (step length) | hadronic: cross sections": 0.148298,
     "step: GPIL (step length) | field propagation: integration": 0.132091,
+    "step: GPIL (step length) | hadronic: cross sections": 0.121556,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.106159,
     "step: GPIL (step length) | EM: multiple scattering": 0.080227,
     "step: GPIL (step length) | field propagation: field evaluation": 0.046191,
     "track: set-up | other: EM physics": 0.038088,
     "step: GPIL (step length) | navigation: safety": 0.027553,
+    "step: GPIL (step length) | hadronic: final-state models": 0.026742,
     "step: GPIL (step length) | transportation: other": 0.025932,
     "step: sensitive detector and hits | DD4hep": 0.025932,
     "track: set-up | transportation: other": 0.02188,
-    "track: set-up | EM: multiple scattering": 0.02107,
-    "step: AlongStepDoIt | other: stepping and tracking kernel": 0.020259
+    "track: set-up | EM: multiple scattering": 0.02107
    }
   },
   {
@@ -17583,21 +17633,21 @@
    "phases": {
     "step: PostStepDoIt": 0.592275,
     "step: GPIL (step length)": 0.197425,
-    "step: other": 0.130472,
+    "step: other": 0.090129,
     "step: AlongStepDoIt": 0.069528,
+    "step: user stepping action": 0.041202,
     "track: other": 0.00515,
-    "step: sensitive detector and hits": 0.004292,
-    "step: user stepping action": 0.000858
+    "step: sensitive detector and hits": 0.004292
    },
    "components": {
     "step: PostStepDoIt | navigation: locate": 0.362232,
     "step: PostStepDoIt | transportation: other": 0.181116,
     "step: GPIL (step length) | navigation: ComputeStep": 0.137339,
     "step: other | other: stepping and tracking kernel": 0.060086,
-    "step: other | DD4hep": 0.044635,
     "step: AlongStepDoIt | other: stepping and tracking kernel": 0.038627,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.037768,
     "step: PostStepDoIt | other: stepping and tracking kernel": 0.037768,
+    "step: user stepping action | DD4hep": 0.027468,
     "step: other | other: navigation": 0.015451,
     "step: AlongStepDoIt | track and step bookkeeping": 0.013734,
     "step: AlongStepDoIt | transportation: other": 0.012876,
@@ -17614,23 +17664,23 @@
     "step: AlongStepDoIt": 0.037424,
     "step: AtRestDoIt": 0.033072,
     "step: sensitive detector and hits": 0.017406,
-    "step: other": 0.013055,
-    "track: other": 0.001741,
-    "step: user stepping action": 0.00087
+    "step: other": 0.006963,
+    "step: user stepping action": 0.006963,
+    "track: other": 0.001741
    },
    "components": {
-    "step: PostStepDoIt | hadronic: final-state models": 0.573542,
+    "step: PostStepDoIt | hadronic: final-state models": 0.652742,
     "step: GPIL (step length) | hadronic: cross sections": 0.110531,
-    "step: PostStepDoIt | hadronic: cross sections": 0.079199,
     "step: GPIL (step length) | field propagation: integration": 0.036554,
-    "step: AtRestDoIt | hadronic: final-state models": 0.031332,
+    "step: AtRestDoIt | hadronic: final-state models": 0.032202,
     "step: AlongStepDoIt | EM: multiple scattering": 0.02611,
     "step: GPIL (step length) | field propagation: field evaluation": 0.024369,
     "step: PostStepDoIt | navigation: locate": 0.021758,
     "step: sensitive detector and hits | DD4hep": 0.011314,
     "step: GPIL (step length) | EM: multiple scattering": 0.009574,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.007833,
-    "step: other | DD4hep": 0.007833
+    "step: GPIL (step length) | other: stepping and tracking kernel": 0.006963,
+    "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.006963
    }
   },
   {
@@ -17642,27 +17692,27 @@
     "step: AlongStepDoIt": 0.15,
     "step: PostStepDoIt": 0.139474,
     "step: sensitive detector and hits": 0.126316,
-    "step: other": 0.030702,
-    "track: other": 0.024561,
+    "track: other": 0.022807,
     "track: set-up": 0.020175,
+    "step: other": 0.019298,
+    "step: user stepping action": 0.012281,
     "track: end": 0.009649,
-    "track: user tracking actions": 0.001754,
-    "step: user stepping action": 0.000877,
+    "track: user tracking actions": 0.003509,
     "event: other": 0.000877
    },
    "components": {
-    "step: GPIL (step length) | hadronic: cross sections": 0.184211,
-    "step: PostStepDoIt | hadronic: final-state models": 0.098246,
+    "step: GPIL (step length) | hadronic: cross sections": 0.133333,
+    "step: PostStepDoIt | hadronic: final-state models": 0.102632,
     "step: AlongStepDoIt | EM: multiple scattering": 0.092105,
     "step: sensitive detector and hits | DD4hep": 0.085965,
     "step: GPIL (step length) | field propagation: integration": 0.065789,
     "step: GPIL (step length) | field propagation: field evaluation": 0.064912,
     "step: GPIL (step length) | EM: multiple scattering": 0.051754,
+    "step: GPIL (step length) | hadronic: final-state models": 0.050877,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.040351,
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.02807,
     "step: GPIL (step length) | EM: discrete processes": 0.023684,
-    "step: sensitive detector and hits | other: libc (malloc, memcpy)": 0.022807,
-    "step: GPIL (step length) | other: stepping and tracking kernel": 0.019298
+    "step: sensitive detector and hits | other: libc (malloc, memcpy)": 0.022807
    }
   },
   {
@@ -17672,26 +17722,27 @@
    "phases": {
     "step: PostStepDoIt": 0.808979,
     "step: GPIL (step length)": 0.136444,
-    "step: other": 0.033451,
+    "step: user stepping action": 0.019366,
+    "step: other": 0.014085,
     "step: AlongStepDoIt": 0.011444,
     "track: set-up": 0.003521,
-    "track: other": 0.002641,
     "track: end": 0.002641,
-    "track: user tracking actions": 0.00088
+    "track: other": 0.001761,
+    "track: user tracking actions": 0.001761
    },
    "components": {
-    "step: PostStepDoIt | hadronic: final-state models": 0.5,
+    "step: PostStepDoIt | hadronic: final-state models": 0.573944,
     "step: PostStepDoIt | navigation: locate": 0.132042,
-    "step: PostStepDoIt | hadronic: cross sections": 0.077465,
     "step: GPIL (step length) | hadronic: cross sections": 0.058099,
     "step: PostStepDoIt | hadronic: process": 0.047535,
     "step: GPIL (step length) | navigation: ComputeStep": 0.038732,
-    "step: other | DD4hep": 0.022007,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.020246,
     "step: PostStepDoIt | transportation: other": 0.019366,
     "step: PostStepDoIt | other: stepping and tracking kernel": 0.018486,
+    "step: user stepping action | DD4hep": 0.008803,
     "step: GPIL (step length) | hadronic: process": 0.007042,
-    "step: AlongStepDoIt | transportation: other": 0.006162
+    "step: AlongStepDoIt | transportation: other": 0.006162,
+    "step: other | other: stepping and tracking kernel": 0.006162
    }
   },
   {
@@ -17703,11 +17754,11 @@
     "step: AlongStepDoIt": 0.14218,
     "track: set-up": 0.060664,
     "step: PostStepDoIt": 0.058768,
-    "track: other": 0.056872,
-    "step: other": 0.054028,
+    "track: other": 0.043602,
+    "step: other": 0.035071,
     "track: end": 0.025592,
-    "track: user tracking actions": 0.005687,
-    "step: user stepping action": 0.001896,
+    "step: user stepping action": 0.020853,
+    "track: user tracking actions": 0.018957,
     "event: other": 0.001896
    },
    "components": {
@@ -17720,9 +17771,9 @@
     "step: GPIL (step length) | transportation: other": 0.029384,
     "step: GPIL (step length) | navigation: safety": 0.020853,
     "track: other | other: process management": 0.020853,
-    "step: other | DD4hep": 0.019905,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.018957,
-    "step: AlongStepDoIt | other: stepping and tracking kernel": 0.018957
+    "step: AlongStepDoIt | other: stepping and tracking kernel": 0.018957,
+    "step: PostStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.017062
    }
   },
   {
@@ -17734,7 +17785,8 @@
     "step: AlongStepDoIt": 0.105038,
     "step: PostStepDoIt": 0.054662,
     "step: sensitive detector and hits": 0.021436,
-    "step: other": 0.019293,
+    "step: other": 0.013934,
+    "step: user stepping action": 0.005359,
     "track: other": 0.002144
    },
    "components": {
@@ -17759,29 +17811,29 @@
    "phases": {
     "step: GPIL (step length)": 0.645161,
     "track: set-up": 0.122358,
-    "track: other": 0.05673,
     "step: sensitive detector and hits": 0.05228,
-    "step: other": 0.041157,
+    "track: other": 0.047831,
     "step: PostStepDoIt": 0.03782,
+    "step: other": 0.034483,
     "step: AlongStepDoIt": 0.025584,
+    "track: user tracking actions": 0.012236,
     "track: end": 0.011123,
-    "step: user stepping action": 0.003337,
-    "track: user tracking actions": 0.003337,
+    "step: user stepping action": 0.010011,
     "event: other": 0.001112
    },
    "components": {
-    "step: GPIL (step length) | hadronic: cross sections": 0.155729,
     "step: GPIL (step length) | field propagation: integration": 0.130145,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.12792,
+    "step: GPIL (step length) | hadronic: cross sections": 0.123471,
     "step: GPIL (step length) | EM: multiple scattering": 0.064516,
     "step: GPIL (step length) | field propagation: field evaluation": 0.044494,
     "step: sensitive detector and hits | DD4hep": 0.035595,
+    "step: GPIL (step length) | hadronic: final-state models": 0.032258,
     "track: set-up | other: EM physics": 0.028921,
     "step: GPIL (step length) | transportation: other": 0.023359,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.022247,
     "step: GPIL (step length) | navigation: safety": 0.021135,
-    "track: set-up | other: process management": 0.021135,
-    "track: other | other: process management": 0.020022
+    "track: set-up | other: process management": 0.021135
    }
   },
   {
@@ -17794,24 +17846,25 @@
     "step: GPIL (step length)": 0.154709,
     "step: AlongStepDoIt": 0.057175,
     "step: sensitive detector and hits": 0.026906,
-    "step: other": 0.01009,
+    "step: other": 0.007848,
     "track: user tracking actions": 0.005605,
     "track: other": 0.002242,
+    "step: user stepping action": 0.002242,
     "track: set-up": 0.001121
    },
    "components": {
-    "step: PostStepDoIt | hadronic: final-state models": 0.466368,
-    "step: AtRestDoIt | hadronic: final-state models": 0.207399,
+    "step: PostStepDoIt | hadronic: final-state models": 0.486547,
+    "step: AtRestDoIt | hadronic: final-state models": 0.219731,
     "step: GPIL (step length) | field propagation: integration": 0.042601,
     "step: AlongStepDoIt | EM: multiple scattering": 0.033632,
-    "step: GPIL (step length) | hadronic: cross sections": 0.032511,
+    "step: GPIL (step length) | hadronic: cross sections": 0.030269,
     "step: GPIL (step length) | field propagation: field evaluation": 0.023543,
-    "step: PostStepDoIt | hadronic: cross sections": 0.023543,
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.0213,
     "step: sensitive detector and hits | DD4hep": 0.016816,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.015695,
-    "step: AtRestDoIt | hadronic: cross sections": 0.012332,
-    "step: GPIL (step length) | other: stepping and tracking kernel": 0.011211
+    "step: GPIL (step length) | other: stepping and tracking kernel": 0.011211,
+    "step: PostStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.01009,
+    "step: GPIL (step length) | transportation: other": 0.007848
    }
   },
   {
@@ -17821,25 +17874,25 @@
    "phases": {
     "step: PostStepDoIt": 0.570946,
     "step: GPIL (step length)": 0.328829,
-    "step: other": 0.064189,
+    "step: other": 0.041667,
+    "step: user stepping action": 0.024775,
     "step: AlongStepDoIt": 0.023649,
     "step: sensitive detector and hits": 0.006757,
-    "track: other": 0.004505,
-    "step: user stepping action": 0.001126
+    "track: other": 0.003378
    },
    "components": {
     "step: PostStepDoIt | navigation: locate": 0.468468,
     "step: GPIL (step length) | navigation: ComputeStep": 0.300676,
     "step: PostStepDoIt | transportation: other": 0.068694,
     "step: other | other: stepping and tracking kernel": 0.030405,
-    "step: other | DD4hep": 0.024775,
     "step: PostStepDoIt | other: stepping and tracking kernel": 0.023649,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.02027,
+    "step: user stepping action | DD4hep": 0.016892,
     "step: AlongStepDoIt | transportation: other": 0.009009,
     "step: AlongStepDoIt | other: stepping and tracking kernel": 0.007883,
     "step: PostStepDoIt | track and step bookkeeping": 0.006757,
     "step: sensitive detector and hits | other: DD4hep actions and hits": 0.006757,
-    "step: GPIL (step length) | transportation: other": 0.004505
+    "step: user stepping action | other: DD4hep actions and hits": 0.005631
    }
   },
   {
@@ -17850,14 +17903,14 @@
     "step: GPIL (step length)": 0.493218,
     "step: AlongStepDoIt": 0.267571,
     "step: PostStepDoIt": 0.115906,
-    "step: other": 0.046856,
+    "step: other": 0.030826,
     "step: sensitive detector and hits": 0.027127,
     "step: AtRestDoIt": 0.018496,
+    "step: user stepping action": 0.017263,
     "track: other": 0.014797,
     "track: set-up": 0.007398,
     "track: end": 0.004932,
-    "track: user tracking actions": 0.002466,
-    "step: user stepping action": 0.001233
+    "track: user tracking actions": 0.002466
    },
    "components": {
     "step: AlongStepDoIt | EM: multiple scattering": 0.123305,
@@ -17870,8 +17923,8 @@
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.041924,
     "step: GPIL (step length) | EM: discrete processes": 0.030826,
     "step: AlongStepDoIt | other: stepping and tracking kernel": 0.024661,
-    "step: other | DD4hep": 0.020962,
-    "step: PostStepDoIt | other: stepping and tracking kernel": 0.018496
+    "step: PostStepDoIt | other: stepping and tracking kernel": 0.018496,
+    "step: GPIL (step length) | transportation: other": 0.017263
    }
   },
   {
@@ -17881,28 +17934,28 @@
    "phases": {
     "step: GPIL (step length)": 0.677003,
     "track: set-up": 0.108527,
-    "track: other": 0.055556,
-    "step: other": 0.04522,
+    "track: other": 0.042636,
+    "step: other": 0.040052,
     "step: AlongStepDoIt": 0.036176,
     "step: sensitive detector and hits": 0.0323,
     "step: PostStepDoIt": 0.029716,
+    "track: user tracking actions": 0.01292,
     "track: end": 0.01292,
-    "step: user stepping action": 0.001292,
-    "track: user tracking actions": 0.001292
+    "step: user stepping action": 0.007752
    },
    "components": {
-    "step: GPIL (step length) | hadronic: cross sections": 0.178295,
+    "step: GPIL (step length) | hadronic: cross sections": 0.147287,
     "step: GPIL (step length) | field propagation: integration": 0.133075,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.120155,
     "step: GPIL (step length) | field propagation: field evaluation": 0.069767,
     "step: GPIL (step length) | EM: multiple scattering": 0.065891,
+    "step: GPIL (step length) | hadronic: final-state models": 0.031008,
     "track: set-up | other: EM physics": 0.029716,
     "step: GPIL (step length) | transportation: other": 0.023256,
     "step: GPIL (step length) | field propagation: navigation": 0.020672,
     "track: set-up | other: process management": 0.01938,
     "step: AlongStepDoIt | other: stepping and tracking kernel": 0.018088,
-    "track: set-up | EM: multiple scattering": 0.018088,
-    "step: sensitive detector and hits | DD4hep": 0.018088
+    "track: set-up | EM: multiple scattering": 0.018088
    }
   },
   {
@@ -17914,15 +17967,15 @@
     "step: GPIL (step length)": 0.239892,
     "step: AlongStepDoIt": 0.057951,
     "step: AtRestDoIt": 0.01752,
-    "step: other": 0.016173,
     "step: sensitive detector and hits": 0.014825,
+    "step: other": 0.010782,
+    "step: user stepping action": 0.005391,
     "track: other": 0.002695,
     "track: set-up": 0.001348
    },
    "components": {
-    "step: PostStepDoIt | hadronic: final-state models": 0.514825,
+    "step: PostStepDoIt | hadronic: final-state models": 0.603774,
     "step: GPIL (step length) | hadronic: cross sections": 0.122642,
-    "step: PostStepDoIt | hadronic: cross sections": 0.088949,
     "step: GPIL (step length) | field propagation: integration": 0.039084,
     "step: AlongStepDoIt | EM: multiple scattering": 0.025606,
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.025606,
@@ -17931,7 +17984,8 @@
     "step: AtRestDoIt | hadronic: final-state models": 0.01752,
     "step: GPIL (step length) | field propagation: field evaluation": 0.016173,
     "step: GPIL (step length) | EM: multiple scattering": 0.013477,
-    "step: sensitive detector and hits | DD4hep": 0.010782
+    "step: sensitive detector and hits | DD4hep": 0.010782,
+    "step: GPIL (step length) | other: stepping and tracking kernel": 0.010782
    }
   },
   {
@@ -17941,8 +17995,9 @@
    "phases": {
     "step: GPIL (step length)": 0.810573,
     "step: PostStepDoIt": 0.155653,
-    "step: other": 0.020558,
+    "step: other": 0.011747,
     "step: AlongStepDoIt": 0.010279,
+    "step: user stepping action": 0.008811,
     "step: sensitive detector and hits": 0.001468,
     "track: other": 0.001468
    },
@@ -17951,11 +18006,11 @@
     "step: PostStepDoIt | navigation: locate": 0.105727,
     "step: GPIL (step length) | hadronic: cross sections": 0.052863,
     "step: PostStepDoIt | transportation: other": 0.024963,
-    "step: PostStepDoIt | hadronic: final-state models": 0.020558,
+    "step: PostStepDoIt | hadronic: final-state models": 0.022026,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.016153,
     "step: other | other: stepping and tracking kernel": 0.010279,
-    "step: other | DD4hep": 0.008811,
     "step: AlongStepDoIt | other: stepping and tracking kernel": 0.007342,
+    "step: user stepping action | DD4hep": 0.007342,
     "step: GPIL (step length) | hadronic: process": 0.005874,
     "step: GPIL (step length) | transportation: other": 0.005874,
     "step: AlongStepDoIt | transportation: other": 0.002937
@@ -17970,10 +18025,10 @@
     "step: AlongStepDoIt": 0.115044,
     "step: PostStepDoIt": 0.10767,
     "step: sensitive detector and hits": 0.061947,
-    "step: other": 0.011799,
+    "step: other": 0.010324,
     "step: AtRestDoIt": 0.007375,
     "track: other": 0.00295,
-    "step: user stepping action": 0.001475
+    "step: user stepping action": 0.00295
    },
    "components": {
     "step: GPIL (step length) | field propagation: navigation": 0.199115,
@@ -17998,9 +18053,9 @@
     "step: GPIL (step length)": 0.598473,
     "step: AlongStepDoIt": 0.215267,
     "step: PostStepDoIt": 0.137405,
-    "step: other": 0.041221,
-    "step: user stepping action": 0.003053,
-    "track: other": 0.003053,
+    "step: other": 0.025954,
+    "step: user stepping action": 0.019847,
+    "track: other": 0.001527,
     "track: set-up": 0.001527
    },
    "components": {
@@ -18025,12 +18080,13 @@
    "phases": {
     "step: PostStepDoIt": 0.623234,
     "step: GPIL (step length)": 0.241758,
-    "step: other": 0.075353,
+    "step: other": 0.039246,
+    "step: user stepping action": 0.036107,
     "step: AlongStepDoIt": 0.026688,
-    "track: other": 0.014129,
+    "track: other": 0.012559,
     "track: set-up": 0.012559,
     "track: end": 0.00471,
-    "track: user tracking actions": 0.00157
+    "track: user tracking actions": 0.00314
    },
    "components": {
     "step: PostStepDoIt | navigation: locate": 0.309262,
@@ -18038,13 +18094,13 @@
     "step: GPIL (step length) | navigation: ComputeStep": 0.095761,
     "step: GPIL (step length) | EM: discrete processes": 0.086342,
     "step: PostStepDoIt | transportation: other": 0.047096,
-    "step: other | DD4hep": 0.043956,
     "step: PostStepDoIt | other: stepping and tracking kernel": 0.040816,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.029827,
     "step: other | other: stepping and tracking kernel": 0.020408,
     "step: PostStepDoIt | track and step bookkeeping": 0.017268,
     "step: GPIL (step length) | transportation: other": 0.015699,
-    "step: AlongStepDoIt | transportation: other": 0.014129
+    "step: AlongStepDoIt | transportation: other": 0.014129,
+    "step: user stepping action | DD4hep": 0.014129
    }
   },
   {
@@ -18054,11 +18110,11 @@
    "phases": {
     "step: PostStepDoIt": 0.632759,
     "step: GPIL (step length)": 0.175862,
-    "step: other": 0.12931,
+    "step: other": 0.1,
     "step: AlongStepDoIt": 0.05,
-    "track: other": 0.005172,
+    "step: user stepping action": 0.032759,
     "step: sensitive detector and hits": 0.005172,
-    "step: user stepping action": 0.001724
+    "track: other": 0.003448
    },
    "components": {
     "step: PostStepDoIt | navigation: locate": 0.408621,
@@ -18067,8 +18123,8 @@
     "step: other | other: stepping and tracking kernel": 0.062069,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.044828,
     "step: PostStepDoIt | other: stepping and tracking kernel": 0.036207,
-    "step: other | DD4hep": 0.031034,
     "step: AlongStepDoIt | transportation: other": 0.024138,
+    "step: user stepping action | DD4hep": 0.024138,
     "step: AlongStepDoIt | other: stepping and tracking kernel": 0.017241,
     "step: other | other: navigation": 0.015517,
     "step: other | other: thread-local storage access": 0.010345,
@@ -18083,11 +18139,11 @@
     "step: GPIL (step length)": 0.679443,
     "step: AlongStepDoIt": 0.182927,
     "step: PostStepDoIt": 0.074913,
-    "step: other": 0.034843,
+    "step: other": 0.019164,
+    "step: user stepping action": 0.017422,
     "step: sensitive detector and hits": 0.015679,
     "track: set-up": 0.006969,
     "track: end": 0.001742,
-    "step: user stepping action": 0.001742,
     "event: other": 0.001742
    },
    "components": {
@@ -18097,11 +18153,11 @@
     "step: GPIL (step length) | field propagation: navigation": 0.059233,
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.057491,
     "step: GPIL (step length) | field propagation: field evaluation": 0.054007,
-    "step: GPIL (step length) | hadronic: cross sections": 0.041812,
     "step: GPIL (step length) | EM: multiple scattering": 0.04007,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.029617,
     "step: PostStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.02439,
     "step: PostStepDoIt | navigation: locate": 0.02439,
+    "step: GPIL (step length) | hadronic: cross sections": 0.022648,
     "step: AlongStepDoIt | other: stepping and tracking kernel": 0.019164
    }
   },
@@ -18112,8 +18168,9 @@
    "phases": {
     "step: PostStepDoIt": 0.585664,
     "step: GPIL (step length)": 0.176573,
-    "step: other": 0.136364,
+    "step: other": 0.096154,
     "step: AlongStepDoIt": 0.082168,
+    "step: user stepping action": 0.04021,
     "step: sensitive detector and hits": 0.01049,
     "track: other": 0.006993,
     "track: set-up": 0.001748
@@ -18123,11 +18180,11 @@
     "step: PostStepDoIt | transportation: other": 0.178322,
     "step: GPIL (step length) | navigation: ComputeStep": 0.108392,
     "step: other | other: stepping and tracking kernel": 0.062937,
-    "step: other | DD4hep": 0.052448,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.036713,
     "step: AlongStepDoIt | other: stepping and tracking kernel": 0.036713,
     "step: AlongStepDoIt | transportation: other": 0.033217,
     "step: PostStepDoIt | other: stepping and tracking kernel": 0.02972,
+    "step: user stepping action | DD4hep": 0.027972,
     "step: GPIL (step length) | transportation: other": 0.017483,
     "step: GPIL (step length) | other: physics lists": 0.013986,
     "step: AlongStepDoIt | track and step bookkeeping": 0.012238
@@ -18141,8 +18198,8 @@
     "step: GPIL (step length)": 0.65343,
     "step: AlongStepDoIt": 0.207581,
     "step: PostStepDoIt": 0.115523,
-    "step: other": 0.018051,
-    "step: user stepping action": 0.005415
+    "step: user stepping action": 0.012635,
+    "step: other": 0.01083
    },
    "components": {
     "step: GPIL (step length) | field propagation: integration": 0.155235,
@@ -18168,7 +18225,8 @@
     "step: AlongStepDoIt": 0.083885,
     "step: PostStepDoIt": 0.07947,
     "step: sensitive detector and hits": 0.033113,
-    "step: other": 0.011038
+    "step: user stepping action": 0.006623,
+    "step: other": 0.004415
    },
    "components": {
     "step: GPIL (step length) | field propagation: navigation": 0.207506,

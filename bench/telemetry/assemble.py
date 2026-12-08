@@ -216,13 +216,15 @@ def counters_section(job):
             start = float(f.read())
         tot = counters.stat_totals(os.path.join(d, "stat.csv"), start, lo, hi)
         raw[name] = {k: round(v) for k, v in tot.items()}
-        single.update(tot)
+        # every pass has its own task-clock; only the one of stat_core goes with its cycles
+        single.update({k: v for k, v in tot.items() if not k.startswith("task-clock") or name == "stat_core"})
     core = raw.get("stat_core", {})
     ins = next((v for k, v in core.items() if k.startswith("instructions")), None)
     cyc = next((v for k, v in core.items() if k.startswith("cycles")), None)
     out = {"single_thread": {"passes": raw, "derived": derive(single, ins, cyc),
                              "note": "five runs of the same 16 events with one thread, one counter set each; "
-                                     "the runs are bit-identical, so instructions of pass stat_core normalise all passes"}}
+                                     "instructions of pass stat_core normalise all passes; one-thread runs of the image build "
+                                     "reproduce bit for bit (stock, stock_rep, malloc), the counter passes themselves were not fingerprinted"}}
     out["single_thread"]["boundness"] = boundness(out["single_thread"]["derived"])
     node = {}
     for p in ("a", "b"):
@@ -268,11 +270,12 @@ def counters_section(job):
                 continue
             row = {"category": r["category"], "cycles_share": round(cy / tot_cyc, 4),
                    "ipc": round(ins_c / cy, 3) if cy else None}
-            m = mi.get(r["category"], {})
+            # perf prints some events without their ":u" modifier (L1-dcache-*); match on the bare name
+            m = {k.split(":")[0]: v for k, v in mi.get(r["category"], {}).items()}
             if ins_c:
-                for ev, key in [("branch-misses:u", "branch_mpki"), ("L1-dcache-load-misses:u", "l1d_mpki"),
-                                ("l2_cache_req_stat.ic_dc_miss_in_l2:u", "l2_demand_miss_pki"),
-                                ("ls_dmnd_fills_from_sys.mem_io_local:u", "fills_from_local_dram_pki")]:
+                for ev, key in [("branch-misses", "branch_mpki"), ("L1-dcache-load-misses", "l1d_mpki"),
+                                ("l2_cache_req_stat.ic_dc_miss_in_l2", "l2_demand_miss_pki"),
+                                ("ls_dmnd_fills_from_sys.mem_io_local", "fills_from_local_dram_pki")]:
                     if ev in m:
                         row[key] = round(1000.0 * m[ev] / ins_c, 3)
             by_cat.append(row)
