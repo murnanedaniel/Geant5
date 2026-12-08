@@ -123,6 +123,10 @@ tables_ref)       # after both Pandora halves: tables of all 16 runs at once (v2
     fp tables_ref "$d" $(for i in $(seq 0 15); do for t in calo_cells calo_clusters pfos particles_full generator_particles; do echo "$d/$i/$t"; done; done)
     fp package_ref "$G5_CFS/chain_ref" "$G5_CFS/chain_ref/parquet"
     ;;
+fp4_digi_*)  # fingerprints of runs 0-3 of a tracking pool on CFS (reading a whole pool back from CFS does not fit a debug window)
+    t="${role#fp4_}"; d="$G5_CFS/$t/runs"
+    fp "${t}_runs0-3" "$d" $(runs_list "$d" 4)
+    ;;
 fp_digi_*)  # fingerprints of a tracking pool whose job ended first
     t="${role#fp_}"
     case "$t" in digi_scratch) d="$G5_SCRATCH/digi_scratch/runs" ;; *) d="$G5_CFS/$t/runs" ;; esac
