@@ -75,8 +75,8 @@ AMD EPYC 7763, 128 cores with two hardware threads each, 512 GB.
 - Geant4 datasets on node-local memory-backed `/tmp`, outputs on Lustre scratch. Nothing is pinned unless stated.
 - Throughput follows the ledger convention ([hill climb](../hill_climb.md#the-ledger-convention)). The headline
   is the outer rate of a long run: all events divided by the time from the first process start to the last process
-  exit. The in-loop rate, over the event loops alone, is given next to it and is the only figure quoted for short
-  runs. Start-up plus exit is 36 s per process.
+  exit. The in-loop rate, over the event loops alone, is given next to it. Short runs are compared on the in-loop
+  rate; their outer rate is listed and is dominated by start-up. Start-up plus exit is 36 s per process.
 
 ## 1. Throughput
 
