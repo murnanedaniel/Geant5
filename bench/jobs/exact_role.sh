@@ -10,6 +10,7 @@
 #        compared event by event (bench/gate/bitwise.py)
 #     3. only if the candidate is bit-identical to the image build: the long run of the
 #        ledger convention on the candidate build
+# G5_MALLOC_LIB adds step 4, an allocation count of control and candidate.
 # G5_GATE=0 skips step 2 and takes the gate result from G5_GATE_FROM/<patch name>/ (an
 # earlier job); G5_LONGRUN=0 skips step 3.
 role="${1:?role}"
@@ -129,5 +130,30 @@ elif grep -q "image vs candidate: BIT-IDENTICAL" "$res/gate_summary.txt"; then
     longrun "$name"
 else
     stamp "gate failed: no long run for $name"
+fi
+# 4. Allocation count (G5_MALLOC_LIB, the allocation counter of the telemetry work): the
+# control and the candidate, one thread, the first 2 and the first 4 golden events, seed
+# 1001. The difference of the two runs is the count for events 2 and 3, start-up excluded.
+if [ -n "${G5_MALLOC_LIB:-}" ]; then
+    stamp "allocation count"
+    i=0
+    for b in control candidate; do
+        for n in 2 4; do
+            d="$scr/malloc_${b}_$n"; mkdir -p "$d"
+            ( eval "export $(build_env $b)"
+              cd "$d" && taskset -c $((120 + i)) "$G5_REPO_DIR/stack/run_in_image.sh" env LD_PRELOAD="$G5_MALLOC_LIB" \
+                  G5_MALLOC_OUT="$d/malloc" python3 "$G5_REPO_DIR/stack/ddsim_golden.py" --input "$G5_INPUT" \
+                  --output "$d/edm4hep.root" --events $n --threads 1 --seed 1001 > "$d/log.txt" 2>&1 ) &
+            i=$((i + 1))
+        done
+    done
+    wait
+    for b in control candidate; do
+        for n in 2 4; do
+            # allocation calls: last running total of every thread of the process
+            awk '$1 == "R" {a[$2] = $4} END {s = 0; for (t in a) s += a[t]; print s}' "$scr/malloc_${b}_$n"/malloc_*.txt
+        done | paste -sd' ' | awk -v b=$b '{print b, "allocs_2_events", $1, "allocs_4_events", $2, "allocs_events_2_3", $2 - $1}'
+    done | tee "$res/malloc_summary.txt"
+    rm -f "$scr"/malloc_*/edm4hep.root
 fi
 stamp "role $role done"

@@ -20,7 +20,7 @@ fi
 echo "job $SLURM_JOB_ID on $SLURM_NODELIST, commit $G5_GIT_COMMIT, results $res"
 nodes=($(scontrol show hostnames "$SLURM_NODELIST"))
 i=0
-export G5_GATE="${G5_GATE:-1}" G5_LONGRUN="${G5_LONGRUN:-1}" G5_GATE_FROM="${G5_GATE_FROM:-}"
+export G5_GATE="${G5_GATE:-1}" G5_LONGRUN="${G5_LONGRUN:-1}" G5_GATE_FROM="${G5_GATE_FROM:-}" G5_MALLOC_LIB="${G5_MALLOC_LIB:-}"
 for role in ${G5_ROLES:?set G5_ROLES}; do
     log="$res/role_$(echo "$role" | tr ':/' '__').log"
     srun -N1 -n1 -c 256 --cpu-bind=none -w "${nodes[$i]}" --overlap \
