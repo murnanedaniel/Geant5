@@ -39,8 +39,11 @@ the new collection to Geant4.
 
 ## The change
 
-`begin()` keeps the ids it looks up in a new member, `std::vector<int> m_collectionIDs`, and `collection()` uses them.
-For an index without a stored id, `collection()` asks Geant4 as before. The value used is the
+`begin()` empties a new member, `std::vector<int> m_collectionIDs`, at the start of every event and appends each id
+right after its collection is registered with Geant4; `collection()` uses the stored id. For an index without a
+stored id, `collection()` asks Geant4 as before. So while the collection factories run, a call for a collection that
+is not registered yet fails as it does in stock. (The first version sized the vector before the factories ran, so
+such a call could have received the collection at id 0; review by Astra.) The value used is the
 same integer either way. The sequence objects are per worker thread in DDG4, like the `m_hce` pointer that `begin()`
 already sets, so the member needs no locking.
 
