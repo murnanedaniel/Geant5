@@ -1,0 +1,83 @@
+{
+ "schema": "geant5-bench/1",
+ "measurement": "generation_packed",
+ "label": "release1_inimage",
+ "slurm_job_id": "62883241",
+ "git_commit": "de90906defc39be68c4af761c57a7c845055e79a",
+ "image": "ghcr.io/opendatadetector/sw:pr-9 (digest in stack/image.env)",
+ "host": "nid200072",
+ "generator": "MadGraph5_aMC@NLO 3.5.9 (image), FxFx p p > t t~ + 0,1,2 j [QCD], Pythia 8.313 shower",
+ "process_tarball": "/pscratch/sd/d/danieltm/geant5_gen/process/ttbar_fxfx_pr8.tgz",
+ "driver_args": "/pscratch/sd/d/danieltm/geant5_gen/process/ttbar_fxfx_pr8.tgz /pscratch/sd/d/danieltm/geant5_gen/runs/62883241/release1_inimage 1 256 17500 11000003 7200 -1 1 100",
+ "logical_cpus": 256,
+ "runs_started": 2,
+ "runs_ok": 2,
+ "runs_failed": [],
+ "events_requested": 35000,
+ "events_out": 16341,
+ "survival": 0.4669,
+ "wall_s": 9197.8,
+ "node_cpu_s": 70824.2,
+ "utilisation": 0.0301,
+ "peak_rss_gib_per_node": 22.16,
+ "peak_node_memory_used_gib": 49.62,
+ "peak_node_local_files_gib": 3.95,
+ "memory_note": "peak_rss_gib_per_node: largest 5 s sample of the summed RSS of all processes of the user on the node (shared pages counted once per process). peak_node_memory_used_gib: MemTotal - MemAvailable, includes the node-local work area in memory-backed /tmp.",
+ "events_per_node_hour": 6395.8,
+ "node_ms_per_event": 562.87,
+ "in_loop_wall_s": 9182.7,
+ "events_per_node_hour_in_loop": 6406.3,
+ "cpu_s_per_event": 4.334,
+ "start_to_first_run_s": 7.8,
+ "last_run_to_exit_s": 7.3,
+ "run_wall_s": {
+  "mean": 4595.2,
+  "min": 3692.0,
+  "max": 5498.4
+ },
+ "phase_wall_s_mean": {
+  "staging": 1.1,
+  "matrix_elements": 4457.5,
+  "collect_and_prepare": 26.9,
+  "shower": 101.3
+ },
+ "fxfx_xs_as_printed": {
+  "runs": 2,
+  "mean": 0.088645,
+  "sd": 0.00012020815280171555
+ },
+ "max_rss_mb_largest_process": 1075.4,
+ "hepmc_bytes_per_event_compressed": 40986.5,
+ "runs": [
+  {
+   "dir": "run_0",
+   "seed": 11000003,
+   "rc": 0,
+   "events_out": 8197,
+   "t_start": 1796747440.859823,
+   "t_end": 1796751132.8210156,
+   "fxfx_xs_pb_as_printed": [
+    0.08856
+   ],
+   "lhe_xs_pb": [
+    1856.0,
+    8.0
+   ]
+  },
+  {
+   "dir": "run_1",
+   "seed": 11100003,
+   "rc": 0,
+   "events_out": 8144,
+   "t_start": 1796751133.0700037,
+   "t_end": 1796756631.4943001,
+   "fxfx_xs_pb_as_printed": [
+    0.08873
+   ],
+   "lhe_xs_pb": [
+    1857.0,
+    8.0
+   ]
+  }
+ ]
+}

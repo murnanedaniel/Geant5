@@ -68,3 +68,17 @@ The stages after Geant4 (WP3), discussed in `docs/benchmarks/chain.md`. All jobs
 `cfg_<role>.yaml` the stage config it ran, `fp_<role>.json.gz` the content fingerprints of its outputs
 (`bench/chain/fingerprint.py`), `cmp_*.json` the comparisons. The packaging results count 17,000 events for 17
 chunks; the last chunk holds 384, and `bench/chain/chain_report.py` recomputes the per-event figures over 16,384.
+## generation-2026-12-08
+
+Event generation of the golden unit inside the pinned image, many runs per node (issue #14), discussed in
+`docs/benchmarks/generation_packed.md`.
+
+| Job | QOS, nodes | Content |
+|---|---|---|
+| 62882327 | debug, 1 | smoke test of the process in `sw:pr-9` and of the levers |
+| 62883241 | interactive, 4 | one lever per node: Release 1 procedure in the image, 16 runs per node, the same with `nevt_job = 50`, the same with 4,375 events per run; a packing-density probe |
+
+Per node: the result file (`<label>.json`), and in `<label>/` the node samples, the per-run result files and cards
+(`runs.tar.gz`) and the MadGraph log of the first run. `physics/` holds the comparison with Release 1 and the per-run
+FxFx cross-sections and merging survivals of the Release 1 production job 43808127. The HepMC output itself (about
+40 kB per event) stays on `$PSCRATCH`.
