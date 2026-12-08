@@ -16,6 +16,7 @@ Run it inside the image:
 Benchmark hooks (off by default, so the default run is the unmodified reference):
   --bench-json FILE     attach the event timing action of bench/plugin
   --profile-steps       also attach the stepping and tracking profiler (slows the run)
+  --tag-log DIR         write the step context log for the call-graph profile (bench/telemetry)
 Other test modes:
   --gun PARTICLE        particle gun in place of the HepMC3 input (single-particle battery)
 """
@@ -39,6 +40,7 @@ def parse_args(argv=None):
     ap.add_argument("--no-vertex-smearing", action="store_true")
     ap.add_argument("--bench-json", default=None)
     ap.add_argument("--profile-steps", action="store_true")
+    ap.add_argument("--tag-log", default=None, help="directory for the step context log of bench/telemetry")
     ap.add_argument("--gun", default=None, help="particle name, for example e-, gamma, pi+, neutron, mu-, geantino")
     ap.add_argument("--gun-energy", type=float, default=10.0, help="GeV")
     ap.add_argument("--gun-eta", type=float, nargs=2, default=[-3.0, 3.0], metavar=("MIN", "MAX"))
@@ -100,6 +102,19 @@ def build(a):
         if a.profile_steps:
             sim.action.track = ("G5BenchTrackAction/G5Track", {})
             sim.action.step = ("G5BenchStepAction/G5Step", {})
+    if a.tag_log:
+        if not a.bench_json:
+            raise SystemExit("--tag-log needs --bench-json (the event loop time stamps come from there)")
+        os.makedirs(a.tag_log, exist_ok=True)
+        tag_dir = os.path.abspath(a.tag_log)
+        sim.action.event = [("G5BenchEventAction/G5Event", {}), ("G5TagEventAction/G5TagEvent", {"LogDir": tag_dir})]
+        track = [("G5TagTrackAction/G5TagTrack", {})]
+        step = [("G5TagStepAction/G5TagStep", {})]
+        if a.profile_steps:
+            track.insert(0, ("G5BenchTrackAction/G5Track", {}))
+            step.insert(0, ("G5BenchStepAction/G5Step", {}))
+        sim.action.track = track
+        sim.action.step = step
     return sim
 
 

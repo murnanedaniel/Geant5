@@ -568,16 +568,27 @@ def cmd_single_particle(args):
             n = max(args.min_events, int(round(args.gev_budget / e)))
             specs.append({"tag": "%s_%gGeV" % (part.replace("+", "p").replace("-", "m"), e), "gun": part,
                           "gun_energy": e, "events": n, "threads": 1, "seed": args.seed, "cpus": sets[i],
-                          "profile": True})
+                          "profile": not args.no_profile})
             i += 1
     out = run_pool(specs, args.out_dir, keep_output=False)
     points = []
     for w, s in zip(out["workers"], specs):
         pt = {"particle": s["gun"], "energy_gev": s["gun_energy"], "events": s["events"], "ok": w["ok"], "worker": w}
         if w["ok"]:
-            agg = cm.aggregate([w["plugin_json"]])
             pt["cpu_s_per_event"] = round(w["event_cpu_s_sum"] / s["events"], 5)
             pt["cpu_s_per_gev"] = round(w["event_cpu_s_sum"] / s["events"] / s["gun_energy"], 5)
+            pt["peak_rss_mb"] = w["peak_rss_mb"]
+            with open(w["plugin_json"]) as f:
+                ev = json.load(f)["events"]
+            if ev:
+                # Resident memory after the first event and at the end: the growth is what
+                # the showers add on top of geometry and physics tables.
+                pt["hwm_after_first_event_mb"] = round(ev[0]["hwm_kb"] / 1024.0, 1)
+                pt["hwm_at_end_mb"] = round(max(e["hwm_kb"] for e in ev) / 1024.0, 1)
+            if args.no_profile:
+                points.append(pt)
+                continue
+            agg = cm.aggregate([w["plugin_json"]])
             pt["steps_per_event"] = round(agg["totals"]["steps"] / s["events"], 1)
             pt["tracks_per_event"] = round(agg["totals"]["tracks"] / s["events"], 1)
             pt["by_subdetector"] = agg["by_subdetector"]
@@ -586,12 +597,14 @@ def cmd_single_particle(args):
         points.append(pt)
     res["points"] = points
     res["pool"] = out["pool"]
-    res["note"] = "times include the step profiler; divide by the costmap profiler_overhead ratio for stock cost"
+    res["note"] = ("no step profiler: times are stock" if args.no_profile else
+                   "times include the step profiler; divide by the costmap profiler_overhead ratio for stock cost")
     write_result(args, res)
     for pt in points:
         if pt["ok"]:
-            print("%-8s %6g GeV: %.4f CPU-s/event, %.5f CPU-s/GeV, %.0f steps/event"
-                  % (pt["particle"], pt["energy_gev"], pt["cpu_s_per_event"], pt["cpu_s_per_gev"], pt["steps_per_event"]))
+            print("%-8s %6g GeV: %.4f CPU-s/event, %.5f CPU-s/GeV, %s steps/event"
+                  % (pt["particle"], pt["energy_gev"], pt["cpu_s_per_event"], pt["cpu_s_per_gev"],
+                     pt.get("steps_per_event", "-")))
     return 0 if out["pool"]["all_ok"] else 1
 
 
@@ -747,6 +760,8 @@ def main(argv=None):
     p.add_argument("--energies", type=lambda s: [float(x) for x in s.split(",")], default=[1.0, 10.0, 100.0])
     p.add_argument("--gev-budget", type=float, default=2000.0, help="events per point = budget / energy")
     p.add_argument("--min-events", type=int, default=20)
+    p.add_argument("--no-profile", action="store_true",
+                   help="event action only: stock times and memory, no steps or tracks per event")
     p.set_defaults(fn=cmd_single_particle)
 
     p = sub.add_parser("geantino")

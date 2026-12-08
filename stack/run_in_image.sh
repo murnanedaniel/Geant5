@@ -7,6 +7,8 @@
 #   G5_RUNTIME   container runtime: podman-hpc (default if present), podman or docker
 #   G5_G4DATA    host directory with the Geant4 datasets (see stack/fetch_g4data.sh); required
 #   G5_MOUNTS    extra host directories to mount at the same path, colon-separated
+#   G5_RUN_ARGS  extra options for the container runtime, for example "--pid=host --network=host"
+#                so that thread ids inside the container are the ones perf sees on the host
 #   G5_G4_PREFIX, G5_DD4HEP_PREFIX, G5_PLUGIN_PATH, G5_PYDEPS: see stack/env.sh
 #
 # The repository and the current directory are mounted at their host paths. The script
@@ -55,7 +57,7 @@ done
 envs=(-e "G5_REPO=$repo" -e "G5_HOST=$(hostname)" -e "G5_IMAGE_DIGEST=$G5_IMAGE_DIGEST"
       -e "G5_IMAGE=${G5_IMAGE_REPO}:${G5_IMAGE_TAG}")
 for v in SLURM_JOB_ID SLURM_JOB_NAME SLURM_NODELIST G5_SKIP_DIGEST_CHECK G5_G4_PREFIX G5_DD4HEP_PREFIX G5_PLUGIN_PATH \
-         G5_PYDEPS G5_ODD_COMPACT G5_GIT_COMMIT G5_CXX_FLAGS G5_C_FLAGS G5_BUILD_JOBS; do
+         G5_PYDEPS G5_ODD_COMPACT G5_GIT_COMMIT G5_CXX_FLAGS G5_C_FLAGS G5_BUILD_JOBS G5_MALLOC_OUT G5_MALLOC_SAMPLE G5_TAG_LOG; do
     [ -n "${!v:-}" ] && envs+=(-e "$v=${!v}")
 done
 if [ -z "${G5_GIT_COMMIT:-}" ] && command -v git >/dev/null 2>&1; then
@@ -64,5 +66,6 @@ if [ -z "${G5_GIT_COMMIT:-}" ] && command -v git >/dev/null 2>&1; then
     [ -n "$c" ] && envs+=(-e "G5_GIT_COMMIT=${c}${d:+-dirty}")
 fi
 
-exec "$runtime" run --rm --entrypoint bash "${mounts[@]}" "${envs[@]}" -w "$PWD" "$image" \
+read -r -a run_args <<< "${G5_RUN_ARGS:-}"
+exec "$runtime" run --rm "${run_args[@]}" --entrypoint bash "${mounts[@]}" "${envs[@]}" -w "$PWD" "$image" \
     -c 'source "$G5_REPO/stack/env.sh" && exec "$@"' g5 "$@"
