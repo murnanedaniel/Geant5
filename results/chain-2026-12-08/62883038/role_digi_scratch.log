@@ -1,0 +1,13 @@
+[16:56:58 nid005954] role digi_scratch, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/runs/chain/62883038, commit bec241812a26aa0af05f874c5b2c8e50a6c20445
+[16:56:58 nid005954] start digi_scratch
+[16:56:58 nid005954] merge golden runs 8-11
+[17:02:04 nid005954] golden merged
+[17:02:05 nid005954] stage digi (digi_scratch): units 0-15, 16 at once, runs /pscratch/sd/d/danieltm/geant5_wp3/digi_scratch/runs
+{"schema": "geant5-chain-stage/1", "stage": "digi", "label": "digi_scratch", "date_utc": "2026-12-08T17:14:46Z", "slurm_job_id": "62883038", "host": "nid005954", "git_commit": "bec241812a26aa0af05f874c5b2c8e50a6c20445", "image": "localhost/colliderml/sw:pr-8-vtxlinks-20261121b", "cml_repo": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cml", "cml_commit": "8e27d4c3dfddd14c4b2ff91989fbce837ba5d9a3", "config": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/runs/chain/62883038/cfg_digi_scratch.yaml", "runs_dir": "/pscratch/sd/d/danieltm/geant5_wp3/digi_scratch/runs", "podman_extra": "", "units": 16, "units_ok": 16, "concurrency": 16, "events_per_unit": 1024, "events_total": 16384, "wall_s_first_start_to_last_exit": 761.09, "events_per_node_hour_outer": 77497.2, "node_ms_per_event_outer": 46.453, "events_per_node_hour_in_process": 94173.3, "node_ms_per_event_in_process": 38.227, "cpu_s_per_event": 1.0022, "cpu_node_ms_per_event": 7.829, "node_busy_cpu_s_per_event": 1.14, "node_busy_cpu_node_ms_per_event": 8.906, "node_busy_core_fraction": 0.0959, "node_iowait_s_per_event": 0.003, "process_wall_s_mean": 626.3, "process_wall_s_max": 637.4, "container_overhead_s_mean": 116.8, "peak_rss_gib_per_unit_max": 9.26, "peak_rss_gib_per_node": 193.03, "peak_node_used_gib": 188.15, "peak_shmem_gib": 43.25, "series_columns": ["t", "busy_jiffies", "iowait_jiffies", "user_rss_kb", "node_used_kb", "shmem_kb"]}
+[17:14:47 nid005954] stage digi (digi_scratch) rc=0
+[17:14:47 nid005954] stages of digi_scratch done
+[17:14:47 nid005954] fingerprint digi_scratch
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  result.shape = shape
+fingerprinted 256 files, 0 errors, 0 unreadable branches -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/runs/chain/62883038/fp_digi_scratch.json.gz
+[17:17:19 nid005954] roles digi_scratch done

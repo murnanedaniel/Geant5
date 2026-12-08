@@ -1,0 +1,15 @@
+[17:57:14 nid004834] role digi_c32t16_scratch+fp_digi_rep, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/runs/chain/62887094, commit 8c5e0f3e83a232238a918004e7750932ce1b1093-dirty
+[17:57:14 nid004834] start digi_c32t16_scratch
+[17:57:15 nid004834] stage digi (digi_c32t16_scratch): units 0-31, 32 at once, runs /pscratch/sd/d/danieltm/geant5_wp3/digi_c32t16_scratch/runs
+{"schema": "geant5-chain-stage/1", "stage": "digi", "label": "digi_c32t16_scratch", "date_utc": "2026-12-08T18:12:04Z", "slurm_job_id": "62887094", "host": "nid004834", "git_commit": "8c5e0f3e83a232238a918004e7750932ce1b1093-dirty", "image": "localhost/colliderml/sw:pr-8-vtxlinks-20261121b", "cml_repo": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cml", "cml_commit": "8e27d4c3dfddd14c4b2ff91989fbce837ba5d9a3", "config": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/runs/chain/62887094/cfg_digi_c32t16_scratch.yaml", "runs_dir": "/pscratch/sd/d/danieltm/geant5_wp3/digi_c32t16_scratch/runs", "podman_extra": "", "units": 32, "units_ok": 32, "concurrency": 32, "events_per_unit": 1024, "events_total": 32768, "wall_s_first_start_to_last_exit": 888.81, "events_per_node_hour_outer": 132721.8, "node_ms_per_event_outer": 27.124, "events_per_node_hour_in_process": 182312.5, "node_ms_per_event_in_process": 19.746, "cpu_s_per_event": 1.0297, "cpu_node_ms_per_event": 8.045, "node_busy_cpu_s_per_event": 1.1732, "node_busy_cpu_node_ms_per_event": 9.165, "node_busy_core_fraction": 0.169, "node_iowait_s_per_event": 0.004, "process_wall_s_mean": 647.0, "process_wall_s_max": 661.1, "container_overhead_s_mean": 182.1, "peak_rss_gib_per_unit_max": 9.39, "peak_rss_gib_per_node": 391.14, "peak_node_used_gib": 363.6, "peak_shmem_gib": 77.96, "series_columns": ["t", "busy_jiffies", "iowait_jiffies", "user_rss_kb", "node_used_kb", "shmem_kb"]}
+[18:12:05 nid004834] stage digi (digi_c32t16_scratch) rc=0
+[18:12:05 nid004834] stages of digi_c32t16_scratch done
+[18:12:05 nid004834] start fp_digi_rep
+[18:12:05 nid004834] stages of fp_digi_rep done
+[18:12:05 nid004834] fingerprint digi_c32t16_scratch
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  result.shape = shape
+fingerprinted 256 files, 0 errors, 0 unreadable branches -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/runs/chain/62887094/fp_digi_c32t16_scratch.json.gz
+[18:14:30 nid004834] fingerprint digi_rep
+[2026-12-08T18:23:48.161] error: *** STEP 62887094.3 ON nid004834 CANCELLED AT 2026-12-08T18:23:48 DUE TO TIME LIMIT ***
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
