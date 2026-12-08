@@ -1,23 +1,22 @@
 #!/usr/bin/env bash
-#SBATCH --job-name=g5-baseline
-#SBATCH --constraint=cpu
-#SBATCH --qos=interactive
-#SBATCH --nodes=4
-#SBATCH --time=02:00:00
-#SBATCH --exclusive
 # The as-shipped baseline of the golden unit (deliverable D0.1), four nodes side by side:
 #   node 0  throughput: three repeats, another seed, a pinned run, output sizes, gate tools
 #   node 1  thread scaling 1 to 256, memory time series
 #   node 2  process x thread packing
 #   node 3  single thread, cost map, reproducibility, single particles, geantinos
 #
+# Run it inside a four-node allocation. On Perlmutter the interactive QOS takes salloc only:
+#
 #   source bench/jobs/env_perlmutter.sh
-#   sbatch -A $G5_ACCOUNT -o $G5_WORK/runs/baseline/slurm-%j.out bench/jobs/baseline.sbatch
+#   salloc -A $G5_ACCOUNT -C cpu -q interactive -N 4 -t 02:00:00 --exclusive -J g5-baseline \
+#       bash bench/jobs/baseline_job.sh
+#
+# With a batch QOS the same script works under sbatch with the same options.
 #
 # Results: $G5_WORK/runs/baseline/<job id>/*.json
 set -uo pipefail
 : "${G5_WORK:?source bench/jobs/env_perlmutter.sh first}"
-repo="${G5_REPO_DIR:-$SLURM_SUBMIT_DIR}"
+repo="${G5_REPO_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 res="$G5_WORK/runs/baseline/$SLURM_JOB_ID"
 mkdir -p "$res"
 export G5_GIT_COMMIT="$(git -C "$repo" rev-parse HEAD)$(git -C "$repo" status --porcelain | head -1 | sed 's/.*/-dirty/')"
