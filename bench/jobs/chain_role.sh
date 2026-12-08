@@ -137,6 +137,10 @@ digi_c*t*)     # generic packing point: digi_c<runs per node>t<threads per run>[
     stage "$role" digi "$d" "$res/cfg_$role.yaml" 0-$((n - 1)) "$n"
     fp "$role" "$d" $(runs_list "$d" 16)
     ;;
+fp_pandora_ref|fp_pandora_rep)  # fingerprints of the merged Pandora outputs
+    t="chain_${role#fp_pandora_}"; d="$G5_CFS/$t/runs"; n=16; [ "$t" = chain_rep ] && n=8
+    fp "pandora_${role#fp_pandora_}" "$d" $(for i in $(seq 0 $((n - 1))); do echo "$d/$i/reco_edm4hep.root"; done)
+    ;;
 *)
     echo "unknown role $role"; exit 2 ;;
 esac

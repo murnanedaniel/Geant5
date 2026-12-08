@@ -135,6 +135,9 @@ def one(args):
 def cmd_make(a):
     jobs = []
     for d in a.dirs:
+        if os.path.isfile(d):
+            jobs.append((d, os.path.relpath(d, a.root)))
+            continue
         for root, dirs, files in os.walk(d, followlinks=False):
             dirs[:] = [x for x in dirs if x not in SKIP_DIRS]
             for fn in files:
