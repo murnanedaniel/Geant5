@@ -42,3 +42,7 @@ Measured on the interview (same five questions): Astra answered in about 1 minut
    focused question per request, with the diff and nothing else, in a conversation that already holds the repository
    context. Requests to Carbon run in the background with a one-hour limit and their answers are posted as comments.
    Nothing waits for Carbon except the final sign-off on a ledger row.
+
+Carbon's effort setting, timed on one short physics question (2026-12-08): low 8 s, medium 75 s, high 656 s. All
+three named the same two observables and the same directions. Default for Carbon is medium. High is kept for the
+sign-off on a ledger row and for design reviews.
