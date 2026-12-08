@@ -40,11 +40,13 @@ if [ "$plan" = smoke ]; then
     exit 0
 fi
 
+# One node per line, named explicitly: `srun -r` put two lines on one node in job 62883241.
+mapfile -t nodes < <(scontrol show hostnames "$SLURM_JOB_NODELIST")
 k=0
 for l in "${lines[@]}"; do
     read -r label rest <<< "$l"
     read -r slots cores events seed window nevt shower maxr <<< "$rest"
-    srun -N1 -n1 -r "$k" --overlap bash "$here/../generation/gen_node.sh" "$label" "$res/$label.json" "$tarball" \
+    srun -N1 -n1 -w "${nodes[$k]}" --overlap bash "$here/../generation/gen_node.sh" "$label" "$res/$label.json" "$tarball" \
         "$outroot/$label" "$slots" "$cores" "$events" "$seed" "$window" "$nevt" "$shower" "$maxr" \
         > "$res/$label.log" 2>&1 &
     k=$((k + 1))
