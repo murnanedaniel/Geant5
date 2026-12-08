@@ -327,8 +327,9 @@ def main():
         in_field = in_had = False
         for nm, _d in stack[pi + 1:]:
             if in_had:
-                # once inside a final-state model, cross sections it computes belong to the model
-                if HAD_MODEL_RX.search(nm):
+                # once inside a final-state model, cross sections it computes belong to the model;
+                # a cross-section class (for example G4NucleonNuclearCrossSection) is never a model
+                if HAD_MODEL_RX.search(nm) and not HAD_XS_RX.search(nm):
                     comp = "hadronic: final-state models"
                 elif HAD_XS_RX.search(nm) and comp != "hadronic: final-state models":
                     comp = "hadronic: cross sections"

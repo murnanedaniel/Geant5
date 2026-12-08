@@ -13775,7 +13775,7 @@
   {
    "phase": "step: PostStepDoIt",
    "component": "hadronic: final-state models",
-   "share": 0.084989
+   "share": 0.084986
   },
   {
    "phase": "step: GPIL (step length)",
@@ -13790,7 +13790,7 @@
   {
    "phase": "step: GPIL (step length)",
    "component": "hadronic: cross sections",
-   "share": 0.061285
+   "share": 0.061742
   },
   {
    "phase": "step: PostStepDoIt",
@@ -14030,7 +14030,7 @@
   {
    "phase": "step: PostStepDoIt",
    "component": "hadronic: cross sections",
-   "share": 0.001692
+   "share": 0.001695
   },
   {
    "phase": "track: set-up",
@@ -14081,11 +14081,6 @@
    "phase": "track: other",
    "component": "other: stepping and tracking kernel",
    "share": 0.001
-  },
-  {
-   "phase": "step: GPIL (step length)",
-   "component": "hadronic: final-state models",
-   "share": 0.00092
   },
   {
    "phase": "step: AlongStepDoIt",
@@ -14166,6 +14161,11 @@
    "phase": "step: other",
    "component": "transportation: other",
    "share": 0.000498
+  },
+  {
+   "phase": "step: GPIL (step length)",
+   "component": "hadronic: final-state models",
+   "share": 0.000463
   },
   {
    "phase": "track: other",

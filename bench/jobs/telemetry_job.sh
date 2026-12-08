@@ -27,10 +27,20 @@ fi
 echo "job $SLURM_JOB_ID on $SLURM_NODELIST, commit $G5_GIT_COMMIT, results $res"
 nodes=($(scontrol show hostnames "$SLURM_NODELIST"))
 i=0
+declare -A pids
 for role in ${G5_ROLES:-callgraph counters scaling}; do
     srun -N1 -n1 -c 256 --cpu-bind=none -w "${nodes[$i]}" --overlap \
         bash "$repo/bench/jobs/telemetry_role.sh" "$role" "$res" > "$res/role_$role.log" 2>&1 &
+    pids[$role]=$!
     i=$((i + 1))
 done
-wait
-echo "done"
+# Every role's exit status goes into the result directory, and the job fails if any role failed.
+status=0
+for role in "${!pids[@]}"; do
+    wait "${pids[$role]}"
+    rc=$?
+    echo "$role rc=$rc" | tee -a "$res/roles.status"
+    [ "$rc" = 0 ] || status=1
+done
+echo "done, status $status"
+exit $status

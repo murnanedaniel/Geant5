@@ -282,7 +282,8 @@ def counters_section(job):
         out["by_category"] = sorted(by_cat, key=lambda r: -r["cycles_share"])
         out["by_category_note"] = ("sampled with perf record -F 499 per event on two more runs of the same events "
                                    "(stock build); counts are sums of sample periods; skid moves an event a few "
-                                   "instructions, which matters little at the level of categories")
+                                   "instructions, and near function boundaries into another category; that error is "
+                                   "not measured and is a limit of this split")
         tf = sorted(ipc.get("by_function", []), key=lambda r: -r["counts"].get("cycles:u", 0))[:30]
         out["by_function"] = [{"function": r["function"], "dso": r["dso"], "category": r["category"],
                                "cycles_share": round(r["counts"].get("cycles:u", 0) / tot_cyc, 4),

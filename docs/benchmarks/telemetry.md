@@ -117,7 +117,7 @@ Within the phases, the component is again decided by the frames below the phase 
 | PostStepDoIt, hadronic final-state models (mostly the Bertini cascade) | 8.5% |
 | GPIL, navigation: ComputeStep | 6.4% |
 | GPIL, field propagation: integration (Runge-Kutta, chord finder) | 6.3% |
-| GPIL, hadronic cross sections | 6.1% |
+| GPIL, hadronic cross sections | 6.2% |
 | PostStepDoIt, transportation outside the navigator (2.4% new touchable histories) | 5.4% |
 | AlongStepDoIt, EM multiple scattering | 4.7% |
 | GPIL, field propagation: field evaluation (DD4hep field) | 4.6% |
@@ -192,8 +192,8 @@ With four threads the phase shares agree with the one-thread run under the same 
 Five `perf stat` passes over the same 16 events, one counter set each, with the same build, seed and thread count.
 The instructions of the first pass normalise the others. One-thread runs of the image build reproduce bit for bit
 (the repeat and the allocation-counter run match the reference), but the counter passes themselves were not
-fingerprinted. Counts are user space, cut to the event loop. The "idle node" column ran with eleven other one-thread
-runs on the same node, one per CCX. The full-node column covers the window in which all workers were in their event
+fingerprinted. Counts are user space, cut to the event loop. Each run of the "idle node" column shared the node with ten
+other runs, one per CCX; one of them ran four threads. The full-node column covers the window in which all workers were in their event
 loops. The DRAM rows count local DRAM; remote DRAM fills are 0.004 per 1,000 instructions. `perf` printed the
 `L1-dcache-*` events without the `:u` modifier that was requested; whether kernel time is excluded for those two
 events is not checked.

@@ -189,4 +189,19 @@ scaling)
 *)
     echo "unknown role $role"; exit 2 ;;
 esac
-stamp "role $role done"
+# A role fails if a build or a run failed; the job script reports it.
+fail=0
+for st in "$res"/build_*.status; do
+    [ -f "$st" ] && ! grep -q "rc=0 " "$st" && { echo "FAILED: $(cat "$st")"; fail=1; }
+done
+for w in "$scr"/*/what.txt; do
+    [ -f "$w" ] && ! grep -q "^rc=0$" "$w" && { echo "FAILED run: $(head -1 "$w") $(tail -1 "$w")"; fail=1; }
+done
+if [ "$role" = scaling ]; then
+    for j in "$res"/single_particle_*.json "$res"/node_16x8_*/throughput.json; do
+        [ -f "$j" ] || continue
+        grep -q '"all_ok": true' "$j" || { echo "FAILED: $j has failed workers"; fail=1; }
+    done
+fi
+stamp "role $role done, status $([ $fail = 0 ] && echo ok || echo FAILED)"
+exit $fail

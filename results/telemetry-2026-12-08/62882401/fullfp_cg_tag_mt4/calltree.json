@@ -13803,7 +13803,7 @@
   {
    "phase": "step: PostStepDoIt",
    "component": "hadronic: final-state models",
-   "share": 0.078467
+   "share": 0.078461
   },
   {
    "phase": "step: GPIL (step length)",
@@ -13813,7 +13813,7 @@
   {
    "phase": "step: GPIL (step length)",
    "component": "hadronic: cross sections",
-   "share": 0.061703
+   "share": 0.062215
   },
   {
    "phase": "step: GPIL (step length)",
@@ -14068,7 +14068,7 @@
   {
    "phase": "step: PostStepDoIt",
    "component": "hadronic: cross sections",
-   "share": 0.001708
+   "share": 0.001714
   },
   {
    "phase": "event loop: end of event",
@@ -14124,11 +14124,6 @@
    "phase": "track: other",
    "component": "other: navigation",
    "share": 0.000988
-  },
-  {
-   "phase": "step: GPIL (step length)",
-   "component": "hadronic: final-state models",
-   "share": 0.000982
   },
   {
    "phase": "step: user stepping action",
@@ -14219,6 +14214,11 @@
    "phase": "step: sensitive detector and hits",
    "component": "other: C++ runtime",
    "share": 0.000495
+  },
+  {
+   "phase": "step: GPIL (step length)",
+   "component": "hadronic: final-state models",
+   "share": 0.000469
   },
   {
    "phase": "track: user tracking actions",
@@ -15753,18 +15753,18 @@
     "event: other": 0.000629
    },
    "components": {
-    "step: PostStepDoIt | hadronic: final-state models": 0.108187,
+    "step: GPIL (step length) | hadronic: cross sections": 0.132194,
+    "step: PostStepDoIt | hadronic: final-state models": 0.107768,
     "step: AlongStepDoIt | EM: multiple scattering": 0.09697,
-    "step: GPIL (step length) | hadronic: cross sections": 0.095083,
     "step: GPIL (step length) | field propagation: integration": 0.091624,
     "step: GPIL (step length) | field propagation: field evaluation": 0.063109,
-    "step: GPIL (step length) | hadronic: final-state models": 0.054932,
     "step: GPIL (step length) | EM: multiple scattering": 0.051054,
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.04361,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.042772,
     "step: sensitive detector and hits | DD4hep": 0.040675,
     "step: GPIL (step length) | navigation: safety": 0.037635,
-    "step: GPIL (step length) | other: stepping and tracking kernel": 0.024321
+    "step: GPIL (step length) | other: stepping and tracking kernel": 0.024321,
+    "step: PostStepDoIt | navigation: locate": 0.023063
    }
   },
   {
@@ -15977,8 +15977,8 @@
    },
    "components": {
     "step: PostStepDoIt | navigation: locate": 0.121915,
-    "step: GPIL (step length) | hadronic: cross sections": 0.089176,
-    "step: PostStepDoIt | hadronic: final-state models": 0.086502,
+    "step: GPIL (step length) | hadronic: cross sections": 0.089792,
+    "step: PostStepDoIt | hadronic: final-state models": 0.086498,
     "step: PostStepDoIt | transportation: other": 0.06912,
     "step: AlongStepDoIt | EM: multiple scattering": 0.057065,
     "step: GPIL (step length) | field propagation: integration": 0.055764,
@@ -16012,8 +16012,8 @@
     "step: PostStepDoIt | navigation: locate": 0.128422,
     "step: GPIL (step length) | field propagation: integration": 0.072359,
     "step: PostStepDoIt | transportation: other": 0.072263,
-    "step: PostStepDoIt | hadronic: final-state models": 0.067346,
-    "step: GPIL (step length) | hadronic: cross sections": 0.066836,
+    "step: GPIL (step length) | hadronic: cross sections": 0.067367,
+    "step: PostStepDoIt | hadronic: final-state models": 0.067341,
     "step: AlongStepDoIt | EM: multiple scattering": 0.066801,
     "step: GPIL (step length) | navigation: ComputeStep": 0.043885,
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.041,
@@ -16077,9 +16077,9 @@
     "event: other": 0.000275
    },
    "components": {
-    "step: PostStepDoIt | hadronic: final-state models": 0.183279,
+    "step: PostStepDoIt | hadronic: final-state models": 0.183248,
     "step: GPIL (step length) | field propagation: integration": 0.064776,
-    "step: GPIL (step length) | hadronic: cross sections": 0.062166,
+    "step: GPIL (step length) | hadronic: cross sections": 0.063005,
     "step: PostStepDoIt | navigation: locate": 0.049242,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.038743,
     "step: PostStepDoIt | EM: discrete processes": 0.037812,
@@ -16111,7 +16111,7 @@
    },
    "components": {
     "step: PostStepDoIt | hadronic: final-state models": 0.230173,
-    "step: GPIL (step length) | hadronic: cross sections": 0.082763,
+    "step: GPIL (step length) | hadronic: cross sections": 0.083531,
     "step: PostStepDoIt | navigation: locate": 0.049862,
     "step: GPIL (step length) | field propagation: integration": 0.046758,
     "step: GPIL (step length) | field propagation: field evaluation": 0.038341,
@@ -16151,7 +16151,7 @@
     "step: GPIL (step length) | field propagation: navigation": 0.046947,
     "step: PostStepDoIt | transportation: other": 0.022287,
     "step: AlongStepDoIt | EM: multiple scattering": 0.02116,
-    "step: GPIL (step length) | hadronic: cross sections": 0.017137,
+    "step: GPIL (step length) | hadronic: cross sections": 0.01758,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.01408,
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.013356,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.010419
@@ -16181,7 +16181,7 @@
     "step: GPIL (step length) | field propagation: field evaluation": 0.104291,
     "step: GPIL (step length) | field propagation: integration": 0.103379,
     "step: PostStepDoIt | transportation: other": 0.032377,
-    "step: GPIL (step length) | hadronic: cross sections": 0.028045,
+    "step: GPIL (step length) | hadronic: cross sections": 0.028136,
     "step: GPIL (step length) | field propagation: navigation": 0.023987,
     "step: GPIL (step length) | navigation: safety": 0.022071,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.017921,
@@ -16218,7 +16218,7 @@
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.025812,
     "step: PostStepDoIt | transportation: other": 0.025242,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.018321,
-    "step: GPIL (step length) | hadronic: cross sections": 0.016448
+    "step: GPIL (step length) | hadronic: cross sections": 0.01653
    }
   },
   {
@@ -16248,7 +16248,7 @@
     "step: PostStepDoIt | navigation: locate": 0.060208,
     "step: AlongStepDoIt | EM: multiple scattering": 0.033839,
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.021729,
-    "step: GPIL (step length) | hadronic: cross sections": 0.018221,
+    "step: GPIL (step length) | hadronic: cross sections": 0.019126,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.015618,
     "step: PostStepDoIt | transportation: other": 0.015278,
     "step: GPIL (step length) | EM: multiple scattering": 0.013015
@@ -16399,8 +16399,8 @@
     "step: AlongStepDoIt | EM: multiple scattering": 0.055046,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.050459,
     "step: PostStepDoIt | hadronic: final-state models": 0.045872,
+    "step: GPIL (step length) | hadronic: cross sections": 0.045872,
     "step: GPIL (step length) | EM: multiple scattering": 0.045872,
-    "step: GPIL (step length) | hadronic: cross sections": 0.041284,
     "step: PostStepDoIt | transportation: other": 0.027523,
     "step: other | other: stepping and tracking kernel": 0.022936,
     "step: GPIL (step length) | field propagation: navigation": 0.018349
@@ -17246,18 +17246,18 @@
     "track: user tracking actions": 0.003063
    },
    "components": {
-    "step: PostStepDoIt | hadronic: final-state models": 0.127871,
-    "step: GPIL (step length) | hadronic: cross sections": 0.111026,
+    "step: GPIL (step length) | hadronic: cross sections": 0.166922,
+    "step: PostStepDoIt | hadronic: final-state models": 0.127489,
     "step: GPIL (step length) | field propagation: integration": 0.094181,
     "step: AlongStepDoIt | EM: multiple scattering": 0.093798,
     "step: GPIL (step length) | field propagation: field evaluation": 0.088055,
-    "step: GPIL (step length) | hadronic: final-state models": 0.072741,
     "step: GPIL (step length) | EM: multiple scattering": 0.055513,
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.040582,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.039433,
     "step: sensitive detector and hits | DD4hep": 0.028714,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.024119,
-    "step: PostStepDoIt | navigation: locate": 0.022971
+    "step: PostStepDoIt | navigation: locate": 0.022971,
+    "step: GPIL (step length) | EM: discrete processes": 0.021057
    }
   },
   {
@@ -17397,18 +17397,18 @@
     "event: other": 0.000463
    },
    "components": {
-    "step: PostStepDoIt | hadronic: final-state models": 0.13253,
-    "step: GPIL (step length) | hadronic: cross sections": 0.112141,
+    "step: GPIL (step length) | hadronic: cross sections": 0.137627,
+    "step: PostStepDoIt | hadronic: final-state models": 0.131603,
     "step: AlongStepDoIt | EM: multiple scattering": 0.094995,
     "step: GPIL (step length) | field propagation: integration": 0.077386,
     "step: sensitive detector and hits | DD4hep": 0.067192,
     "step: GPIL (step length) | EM: multiple scattering": 0.05329,
-    "step: GPIL (step length) | hadronic: final-state models": 0.044022,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.042632,
     "step: GPIL (step length) | field propagation: field evaluation": 0.037535,
     "step: sensitive detector and hits | other: libc (malloc, memcpy)": 0.032437,
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.030584,
-    "step: GPIL (step length) | other: stepping and tracking kernel": 0.027804
+    "step: GPIL (step length) | other: stepping and tracking kernel": 0.027804,
+    "step: GPIL (step length) | EM: discrete processes": 0.021316
    }
   },
   {
@@ -17429,17 +17429,17 @@
     "event: other": 0.001554
    },
    "components": {
-    "step: PostStepDoIt | hadronic: final-state models": 0.144041,
+    "step: PostStepDoIt | hadronic: final-state models": 0.143523,
+    "step: GPIL (step length) | hadronic: cross sections": 0.143005,
     "step: GPIL (step length) | field propagation: integration": 0.110363,
     "step: AlongStepDoIt | EM: multiple scattering": 0.093782,
-    "step: GPIL (step length) | hadronic: cross sections": 0.088601,
-    "step: GPIL (step length) | hadronic: final-state models": 0.078238,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.052332,
     "step: GPIL (step length) | EM: multiple scattering": 0.051813,
     "step: GPIL (step length) | field propagation: field evaluation": 0.047668,
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.044041,
     "step: PostStepDoIt | navigation: locate": 0.036269,
     "step: sensitive detector and hits | DD4hep": 0.028497,
+    "step: GPIL (step length) | hadronic: final-state models": 0.023834,
     "step: GPIL (step length) | other: stepping and tracking kernel": 0.022798
    }
   },
@@ -17701,15 +17701,15 @@
     "event: other": 0.000877
    },
    "components": {
-    "step: GPIL (step length) | hadronic: cross sections": 0.133333,
+    "step: GPIL (step length) | hadronic: cross sections": 0.154386,
     "step: PostStepDoIt | hadronic: final-state models": 0.102632,
     "step: AlongStepDoIt | EM: multiple scattering": 0.092105,
     "step: sensitive detector and hits | DD4hep": 0.085965,
     "step: GPIL (step length) | field propagation: integration": 0.065789,
     "step: GPIL (step length) | field propagation: field evaluation": 0.064912,
     "step: GPIL (step length) | EM: multiple scattering": 0.051754,
-    "step: GPIL (step length) | hadronic: final-state models": 0.050877,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.040351,
+    "step: GPIL (step length) | hadronic: final-state models": 0.029825,
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.02807,
     "step: GPIL (step length) | EM: discrete processes": 0.023684,
     "step: sensitive detector and hits | other: libc (malloc, memcpy)": 0.022807
@@ -18153,11 +18153,11 @@
     "step: GPIL (step length) | field propagation: navigation": 0.059233,
     "step: AlongStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.057491,
     "step: GPIL (step length) | field propagation: field evaluation": 0.054007,
+    "step: GPIL (step length) | hadronic: cross sections": 0.041812,
     "step: GPIL (step length) | EM: multiple scattering": 0.04007,
     "step: GPIL (step length) | EM: energy loss (ionisation, bremsstrahlung)": 0.029617,
     "step: PostStepDoIt | EM: energy loss (ionisation, bremsstrahlung)": 0.02439,
     "step: PostStepDoIt | navigation: locate": 0.02439,
-    "step: GPIL (step length) | hadronic: cross sections": 0.022648,
     "step: AlongStepDoIt | other: stepping and tracking kernel": 0.019164
    }
   },
