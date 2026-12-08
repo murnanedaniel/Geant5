@@ -1,18 +1,18 @@
 diff --git a/DDG4/include/DDG4/Geant4SensDetAction.h b/DDG4/include/DDG4/Geant4SensDetAction.h
-index 9df896b9..fe0188f7 100644
+index 9df896b9..4fffc4a4 100644
 --- a/DDG4/include/DDG4/Geant4SensDetAction.h
 +++ b/DDG4/include/DDG4/Geant4SensDetAction.h
 @@ -344,6 +344,8 @@ namespace dd4hep {
        Geant4ActionSD* m_detector;
        /// The true sensitive type of the detector
        std::string m_sensitiveType;
-+      /// Geant4 collection identifiers of m_collections, filled in begin()
++      /// Geant4 collection identifiers of m_collections, appended in begin() as each is registered
 +      std::vector<int> m_collectionIDs;
        /// Create a new typed hit collection
        template <typename TYPE> static 
        Geant4HitCollection* _create(const std::string& det, const std::string& coll, Geant4Sensitive* sd) {
 diff --git a/DDG4/src/Geant4SensDetAction.cpp b/DDG4/src/Geant4SensDetAction.cpp
-index e9937f61..b2ed248e 100644
+index e9937f61..9673d497 100644
 --- a/DDG4/src/Geant4SensDetAction.cpp
 +++ b/DDG4/src/Geant4SensDetAction.cpp
 @@ -408,7 +408,9 @@ const std::string& Geant4SensDetActionSequence::hitCollectionName(std::size_t wh
@@ -26,16 +26,18 @@ index e9937f61..b2ed248e 100644
      Geant4HitCollection* c = (Geant4HitCollection*) m_hce->GetHC(hc_id);
      if (c)
        return c;
-@@ -469,10 +471,12 @@ bool Geant4SensDetActionSequence::processFastSim(const Geant4FastSimSpot* spot,
+@@ -469,11 +471,14 @@ bool Geant4SensDetActionSequence::processFastSim(const Geant4FastSimSpot* spot,
   */
  void Geant4SensDetActionSequence::begin(G4HCofThisEvent* hce) {
    m_hce = hce;
-+  m_collectionIDs.resize(m_collections.size());
++  // Filled as each collection is registered: before that, collection() asks Geant4 as stock does.
++  m_collectionIDs.clear();
    for (std::size_t count = 0; count < m_collections.size(); ++count) {
      const HitCollection& cr = m_collections[count];
      Geant4HitCollection* col = (*cr.second.second)(name(), cr.first, cr.second.first);
      int id = m_detector->GetCollectionID(count);
-+    m_collectionIDs[count] = id;
      m_hce->AddHitsCollection(id, col);
++    m_collectionIDs.push_back(id);
    }
    m_actors(&Geant4Sensitive::begin, m_hce);
+   m_begin (m_hce);
