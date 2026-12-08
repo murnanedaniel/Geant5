@@ -5,18 +5,18 @@
 ## Budget per event
 
 - 10,000 node-hours / 1e9 events = 36 node-ms per event = 100,000 events per node-hour.
-- A Perlmutter CPU node has 128 cores (AMD EPYC 7763, 256 threads, 512 GB), so 36 node-ms is about 4.6 core-seconds.
+- A Perlmutter CPU node has 128 cores, so 36 node-ms is about 4.6 core-seconds.
 - 1 PB / 1e9 events = 1 MB per event.
 
 ## Where we start
 
-Imported from earlier ColliderML studies. Each row will be reproduced by the harness in this repository before it
+Imported from earlier ColliderML studies. Each row will be reproduced by the benchmark suite in this repository before it
 counts; until then it is marked `imported` in the ledger.
 
 | Stage | node-ms per event | Note |
 |---|---|---|
 | Event generation (MadGraph NLO + Pythia) | not measured | first thing to measure |
-| Geant4, out of the box | 552 | 6,517 events per node-hour |
+| Geant4, as shipped | 552 | 6,517 events per node-hour |
 | Geant4, first optimisation round | 165 | 21,846 events per node-hour; not yet shown equivalent to stock |
 | Digitisation and tracking | 69 | I/O bound: about 8 node-ms of CPU |
 | Pandora particle flow | 47 | memory bound: about 7 node-ms of CPU |

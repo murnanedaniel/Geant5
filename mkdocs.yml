@@ -1,0 +1,14 @@
+site_name: Geant5
+repo_url: https://github.com/murnanedaniel/Geant5
+theme:
+  name: material
+nav:
+  - Home: index.md
+  - The hill climb: hill_climb.md
+  - Research plan: plan/research_plan.md
+  - Lab handbook: lab/handbook.md
+  - The group: lab/staff.md
+  - Golden unit: benchmarks/golden_unit.md
+  - Literature: literature/README.md
+  - Decisions:
+      - "0001 Hill-climb metric": decisions/0001-hill-climb-metric.md

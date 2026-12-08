@@ -4,7 +4,7 @@ An open research programme to make full detector simulation fast enough to produ
 **1 billion collider events in 10,000 CPU node-hours, stored in 1 PB**.
 
 This is not a Geant4 release and is not affiliated with or endorsed by the Geant4 Collaboration.
-The name is a goal, not a claim. We build on Geant4 and DD4hep, keep their physics, and aim to send
+The name states where we want to get to. We build on Geant4 and DD4hep, keep their physics, and aim to send
 every improvement that holds up back upstream.
 
 The programme is run by Daniel Murnane with a group of AI research agents. Every result here comes with
@@ -35,7 +35,7 @@ The current state is in [`ledger/hill_climb.csv`](ledger/hill_climb.csv) and exp
 
 ## Layout
 
-- `bench/`: the benchmark harness (throughput, memory, per-volume and per-process cost, scaling).
+- `bench/`: the benchmark suite (throughput, memory, per-volume and per-process cost, scaling).
 - `ledger/`: the hill-climb ledger, one row per accepted measurement.
 - `docs/`: the research plan, lab handbook, literature map, benchmark definitions, decision records.
 - `stack/`: how Geant4 and DD4hep are pulled in and built (added with the first benchmark PR).
@@ -43,4 +43,4 @@ The current state is in [`ledger/hill_climb.csv`](ledger/hill_climb.csv) and exp
 ## Licence
 
 Code in this repository is under Apache-2.0. Geant4 and DD4hep keep their own licences and are pulled in
-at build time, not copied here.
+at build time. Their source is never copied here.

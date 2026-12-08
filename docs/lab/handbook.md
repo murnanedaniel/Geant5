@@ -4,8 +4,8 @@
 
 A change to the simulation or reconstruction is accepted only if one of these holds against the reference build:
 
-1. **Bit identity.** Same seeds, same threads: every hit, deposit and particle is identical, event by event.
-2. **Statistical equivalence.** Where bit identity is impossible by construction (for example a different random
+1. Bit identity. Same seeds, same threads: every hit, deposit and particle is identical, event by event.
+2. Statistical equivalence. Where bit identity is impossible by construction (for example a different random
    stream), the agreed downstream quantities move by less than 0.1%, on a sample large enough to resolve 0.1%.
    The validation report states the statistical power. "No visible difference on 16 events" is not a pass.
 
