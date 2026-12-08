@@ -39,7 +39,10 @@ def extract(paths):
     import numpy as np
     import uproot
     events = {}
-    for path in paths:
+    for index, path in enumerate(paths):
+        # Every ddsim process numbers its events from zero, so in a sample of several files
+        # the key is 'file index:event number'. Give the files in the same order on both sides.
+        prefix = "%d:" % index if len(paths) > 1 else ""
         with uproot.open(path) as f:
             t = f["events"]
             evnum = np.array([int(x[0]) for x in t[EVENT_NUMBER].array(library="np")], dtype=np.int64)
@@ -76,7 +79,7 @@ def extract(paths):
                         cols["%s:%s" % (q, group)] = sum(parts)
             seen = set()
             for i, ev in enumerate(evnum):
-                key = str(int(ev))
+                key = prefix + str(int(ev))
                 if key in seen:
                     continue  # the serial run manager of the stock image stores every event twice
                 seen.add(key)
@@ -84,6 +87,10 @@ def extract(paths):
                     raise SystemExit("event %s appears in more than one file of the sample" % key)
                 events[key] = {k: float(v[i]) for k, v in cols.items()}
     return {"schema": "geant5-gate-sample/1", "sources": [str(p) for p in paths], "events": events}
+
+
+def _order(key):
+    return tuple(int(x) for x in str(key).split(":"))
 
 
 def _stats(ref, cand, paired):
@@ -109,12 +116,12 @@ def _stats(ref, cand, paired):
 def report(ref, cand, paired=False, margin=1e-3, quantities=None):
     er, ec = ref["events"], cand["events"]
     if paired:
-        common = sorted(set(er) & set(ec), key=int)
+        common = sorted(set(er) & set(ec), key=_order)
         if len(common) < 2:
             raise SystemExit("paired comparison needs events present in both samples")
         keys_r = keys_c = common
     else:
-        keys_r, keys_c = sorted(er, key=int), sorted(ec, key=int)
+        keys_r, keys_c = sorted(er, key=_order), sorted(ec, key=_order)
     names = sorted(set(next(iter(er.values()))) & set(next(iter(ec.values()))))
     if quantities:
         names = [n for n in names if n in quantities]

@@ -14,21 +14,10 @@ gate="$G5_REPO_DIR/bench/gate"
 digest_pool() {
     local work="$1" tag="$2"
     inimage bash -c '
+        set -e
         ls "$0"/*/edm4hep.root | xargs -P 16 -I{} sh -c "python3 $1/bitwise.py fingerprint {} -o {}.fp.json >/dev/null"
-        python3 - "$0" "$2" "$3" <<PY
-import glob, json, sys
-work, tag, res = sys.argv[1:4]
-ev, coll, dup, mism = {}, {}, 0, {}
-for p in sorted(glob.glob(work + "/*/edm4hep.root.fp.json")):
-    d = json.load(open(p))
-    ev.update(d["events"]); coll.update(d["collections"]); dup += d["duplicate_entries"]
-    for k, v in d["duplicate_copies_differing_by_collection"].items(): mism[k] = mism.get(k, 0) + v
-json.dump({"schema": "geant5-fingerprint/1", "source": work, "entries": len(ev) + dup, "duplicate_entries": dup,
-           "duplicate_copies_differing_by_collection": mism, "collections": coll, "events": ev},
-          open("%s/fingerprint_%s.json" % (res, tag), "w"))
-print("fingerprint", tag, len(ev), "events")
-PY
-        python3 $1/equivalence.py extract "$0"/*/edm4hep.root -o "$3/gate_sample_$2.json"
+        python3 $1/bitwise.py merge $(ls "$0"/*/edm4hep.root.fp.json | sort) -o "$3/fingerprint_$2.json"
+        python3 $1/equivalence.py extract $(ls "$0"/*/edm4hep.root | sort) -o "$3/gate_sample_$2.json"
     ' "$work" "$gate" "$tag" "$res"
 }
 

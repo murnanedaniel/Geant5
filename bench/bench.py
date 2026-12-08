@@ -341,9 +341,10 @@ def layout_specs(args, n_procs, threads, events_per_proc, pin, seed=None, profil
             "events": events_per_proc,
             "skip": first_event if same_events else first_event + w * events_per_proc,
             "threads": threads,
-            # One seed for all workers: event seeds follow from the run seed and the event
-            # number, and the workers read disjoint event ranges.
-            "seed": args.seed if seed is None else seed,
+            # Worker w runs with seed + w. ddsim numbers the events of every process from
+            # zero, and the event seed follows from the run seed and the event number, so
+            # one seed for all workers would give them the same random streams.
+            "seed": (args.seed if seed is None else seed) + (0 if same_events else w),
             "cpus": sets[w],
             "profile": profile,
         })

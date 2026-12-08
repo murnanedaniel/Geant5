@@ -2,6 +2,7 @@
 """Physics gate, part 1: bit identity of two ddsim runs, event by event.
 
   python3 bench/gate/bitwise.py fingerprint run.root -o run.fingerprint.json
+  python3 bench/gate/bitwise.py merge a.fp.json b.fp.json ... -o sample.fingerprint.json
   python3 bench/gate/bitwise.py compare reference.root candidate.root [--json report.json]
 
 A fingerprint holds one SHA-256 per event and collection, computed over the raw bytes of
@@ -113,6 +114,28 @@ def fingerprint(path, chunk=64):
             "duplicate_copies_differing_by_collection": mismatch, "collections": collections, "events": events}
 
 
+def _order(key):
+    """Sort key for event keys: plain event numbers, or 'file:event' in merged fingerprints."""
+    return tuple(int(x) for x in str(key).split(":"))
+
+
+def merge(fingerprints):
+    """One fingerprint for a sample of several files. Events are keyed 'file index:event number',
+    since every ddsim process numbers its events from zero."""
+    out = {"schema": "geant5-fingerprint/1", "source": [f["source"] for f in fingerprints], "entries": 0,
+           "duplicate_entries": 0, "duplicate_copies_differing_by_collection": {}, "collections": {}, "events": {}}
+    for i, f in enumerate(fingerprints):
+        out["entries"] += f["entries"]
+        out["duplicate_entries"] += f["duplicate_entries"]
+        out["collections"].update(f["collections"])
+        for k, v in f.get("duplicate_copies_differing_by_collection", {}).items():
+            d = out["duplicate_copies_differing_by_collection"]
+            d[k] = d.get(k, 0) + v
+        for ev, h in f["events"].items():
+            out["events"]["%d:%s" % (i, ev)] = h
+    return out
+
+
 def load(path):
     if str(path).endswith(".json"):
         with open(path) as f:
@@ -122,16 +145,16 @@ def load(path):
 
 def compare(a, b):
     ea, eb = a["events"], b["events"]
-    common = sorted(set(ea) & set(eb), key=int)
-    only_a = sorted(set(ea) - set(eb), key=int)
-    only_b = sorted(set(eb) - set(ea), key=int)
+    common = sorted(set(ea) & set(eb), key=_order)
+    only_a = sorted(set(ea) - set(eb), key=_order)
+    only_b = sorted(set(eb) - set(ea), key=_order)
     names = sorted(set(a["collections"]) | set(b["collections"]))
     per_coll = {}
     differing_events = []
     for ev in common:
         diff = [c for c in names if ea[ev].get(c) != eb[ev].get(c)]
         if diff:
-            differing_events.append(int(ev))
+            differing_events.append(ev)
             for c in diff:
                 per_coll[c] = per_coll.get(c, 0) + 1
     by_kind = {}
@@ -160,6 +183,9 @@ def main(argv=None):
     p = sub.add_parser("fingerprint")
     p.add_argument("file")
     p.add_argument("-o", "--out", required=True)
+    p = sub.add_parser("merge", help="merge the fingerprints of the files of one sample, in the order given")
+    p.add_argument("fingerprints", nargs="+")
+    p.add_argument("-o", "--out", required=True)
     p = sub.add_parser("compare")
     p.add_argument("reference")
     p.add_argument("candidate")
@@ -171,6 +197,16 @@ def main(argv=None):
             json.dump(fp, f)
         print("%s: %d entries, %d events, %d duplicate entries, %d collections"
               % (a.file, fp["entries"], len(fp["events"]), fp["duplicate_entries"], len(fp["collections"])))
+        return 0
+    if a.cmd == "merge":
+        fps = []
+        for path in a.fingerprints:
+            with open(path) as f:
+                fps.append(json.load(f))
+        m = merge(fps)
+        with open(a.out, "w") as f:
+            json.dump(m, f)
+        print("%d files, %d events, %d duplicate entries -> %s" % (len(fps), len(m["events"]), m["duplicate_entries"], a.out))
         return 0
     rep = compare(load(a.reference), load(a.candidate))
     rep["reference"], rep["candidate"] = a.reference, a.candidate
