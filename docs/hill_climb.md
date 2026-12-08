@@ -29,9 +29,9 @@ other rows are imported from earlier ColliderML studies, with the timing convent
 
 Generation, Geant4 and the four stages after it, all measured, sum to 828 node-ms per event, 23 times the budget,
 and that leaves out the HepMC splitting after generation. The stages after Geant4 are 159.5 of it as production runs
-them. With the node filled and the intermediate files off CFS, outputs identical, they are 38.7 node-ms
-([chain](benchmarks/chain.md), step 2): tracking 16.0, Pandora 7.0, tables 7.7, packaging 8.0. Their
-CPU work is about 17 node-ms. The earlier last line of this table ("about 330, 9 times over budget, before
+them. With the node filled and the intermediate files off CFS, outputs identical, they are 39.4 node-ms
+([chain](benchmarks/chain.md), step 2), all on scratch. Tracking is 16.9 and Pandora 7.0. Tables and packaging are 7.5
+and 8.0. Their CPU work is 16.3 node-ms at low packing. The earlier last line of this table ("about 330, 9 times over budget, before
 generation") rested on the imported optimisation row, which failed the physics gate and was measured on a short run.
 What replaces it is a decision for the ledger's owner (issue #12).
 

@@ -22,15 +22,23 @@ def cfg_summary(r):
     return out
 
 
-def fix_package_events(r):
+def stage_config(r, path):
+    """The stage config of a result: cfg_<label>.yaml next to the result file (as the results directory keeps it),
+    else the path the job recorded."""
+    import yaml
+    local = os.path.join(os.path.dirname(os.path.abspath(path)), "cfg_%s.yaml" % r.get("label"))
+    return yaml.safe_load(open(local if os.path.exists(local) else r["config"]))
+
+
+def fix_package_events(r, cfg=None):
     """Packaging units are chunks of 1,000 events, but the last chunk of the 16,384-event release holds 384: the
     per-event figures of stage.py (units x 1,000) are recomputed over the events actually packaged."""
-    import yaml
     if r["stage"] != "package" or r.get("units_ok") != r.get("units"):
         return r
-    n = int(yaml.safe_load(open(r["config"]))["release_events"])
+    n = int(cfg["release_events"])
     per = [u for u in r["per_unit"] if u.get("rc") == 0]
-    wall = r["wall_s_first_start_to_last_exit"]
+    per_all = r["per_unit"]
+    wall = max(u["container_end"] for u in per_all) - min(u["container_start"] for u in per_all)
     inproc = sum(u["wall_s"] for u in per) / r["concurrency"]
     cpu = sum(u["user_s"] + u["sys_s"] for u in per)
     f = r["events_total"] / float(n)
@@ -45,8 +53,23 @@ def fix_package_events(r):
     return r
 
 
-def row(r):
-    r = fix_package_events(r)
+def container_span(r):
+    """Outer time by the ledger convention: first container start to last container exit, from the per-unit records
+    (stage.py's own wall time also includes its polling and can be a few seconds longer)."""
+    per = r.get("per_unit", [])
+    if r.get("units_ok") != r.get("units") or not per:
+        return r
+    span = max(u["container_end"] for u in per) - min(u["container_start"] for u in per)
+    r = dict(r)
+    r["wall_s_first_start_to_last_exit"] = round(span, 2)
+    n = r["events_total"]
+    r["node_ms_per_event_outer"] = round(1000.0 * span / n, 3)
+    r["events_per_node_hour_outer"] = round(3600.0 * n / span, 1)
+    return r
+
+
+def row(r, path):
+    r = fix_package_events(container_span(r), stage_config(r, path))
     c = cfg_summary(r)
     per = r.get("per_unit", [])
     return {
@@ -60,7 +83,9 @@ def row(r):
         "inproc_node_ms": r.get("node_ms_per_event_in_process"),
         "inproc_eph": r.get("events_per_node_hour_in_process"),
         "cpu_node_ms": r.get("cpu_node_ms_per_event"), "node_busy_cpu_node_ms": r.get("node_busy_cpu_node_ms_per_event"),
-        "busy_fraction": r.get("node_busy_core_fraction"), "iowait_s_per_event": r.get("node_iowait_s_per_event"),
+        # busy cores of 128 (the basis of the CPU columns); stage.py's node_busy_core_fraction is over 256 threads
+        "busy_fraction": round(r["node_busy_cpu_node_ms_per_event"] / r["node_ms_per_event_outer"], 4)
+        if r.get("node_busy_cpu_node_ms_per_event") and r.get("node_ms_per_event_outer") else None, "iowait_s_per_event": r.get("node_iowait_s_per_event"),
         "peak_rss_gib_node": r.get("peak_rss_gib_per_node"), "peak_used_gib_node": r.get("peak_node_used_gib"),
         "peak_rss_gib_unit": r.get("peak_rss_gib_per_unit_max"),
         "container_overhead_s": r.get("container_overhead_s_mean"),
@@ -77,7 +102,7 @@ def main():
     ap.add_argument("--md", default=None)
     ap.add_argument("--json", default=None)
     a = ap.parse_args()
-    rows = [row(json.load(open(p))) for p in a.results]
+    rows = [row(json.load(open(p)), p) for p in a.results]
     cmps = []
     for p in a.compare:
         c = json.load(open(p))

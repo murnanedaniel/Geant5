@@ -260,7 +260,8 @@ def main():
             "cpu_node_ms_per_event": round(1000.0 * cpu / n_ev / 128, 3),
             "node_busy_cpu_s_per_event": round(node_busy / n_ev, 4),
             "node_busy_cpu_node_ms_per_event": round(1000.0 * node_busy / n_ev / 128, 3),
-            "node_busy_core_fraction": round(node_busy / wall / 256, 4),
+            "node_busy_core_fraction": round(node_busy / wall / 256, 4),   # of 256 hardware threads
+            "node_busy_fraction_of_128_cores": round(node_busy / wall / 128, 4),
             "node_iowait_s_per_event": round(node_iow / n_ev, 4),
             "process_wall_s_mean": round(sum(r["wall_s"] for r in ok) / len(ok), 1),
             "process_wall_s_max": round(max(r["wall_s"] for r in ok), 1),
