@@ -59,21 +59,25 @@ benchmark plugin (`--bench-json`, `--profile-steps`). Without those options the 
 
 ### The golden input
 
-A fixed HepMC3 file of ttbar events at 14 TeV, cut from one generator file of ColliderML Release 1
-(MadGraph5_aMC@NLO with FxFx merging, showered with Pythia 8):
+A fixed HepMC3 file of ttbar events at 14 TeV (MadGraph5_aMC@NLO with FxFx merging, showered with Pythia 8). It
+is published as a release asset of this repository under CC-BY-4.0, the licence of ColliderML Release 1. Download
+it and verify the checksum:
 
 ```bash
-stack/make_golden_input.py --source .../hard_scatter/ttbar/v1/runs/1000/events.hepmc \
-    --events 1024 --out ttbar_pu0_1024.hepmc3
+stack/fetch_golden_input.sh $DATA      # leaves $DATA/ttbar_pu0_1024.hepmc3
 ```
 
 | File | Events | Bytes | SHA-256 |
 |---|---|---|---|
-| `ttbar_pu0_1024.hepmc3` | 1,024 | 127,098,918 | `a38a3e5cf80fc775f837b22826379060157b190761fe3449703dd83198a310bf` |
-| source `runs/1000/events.hepmc` | 1,280 | 158,966,181 | `692d0f66fe7b1feaa270b2a6bd3dd2a68ee3983d32aa742b6d7d4d82147b73cf` |
+| [`ttbar_pu0_1024.hepmc3`](https://github.com/murnanedaniel/Geant5/releases/download/golden-input-v1/ttbar_pu0_1024.hepmc3) | 1,024 | 127,098,918 | `a38a3e5cf80fc775f837b22826379060157b190761fe3449703dd83198a310bf` |
 
-The source run was generated but never simulated for the release, so the golden events do not overlap the
-published dataset. The file is not hosted publicly yet (see the open issue on hosting the golden input).
+The script refuses a file with another checksum. The URL and the checksum are in `stack/image.env`.
+
+How the file was made, for the record: it is the first 1,024 events of one generator file of ColliderML Release 1
+(`hard_scatter/ttbar/v1/runs/1000/events.hepmc`, 1,280 events, SHA-256
+`692d0f66fe7b1feaa270b2a6bd3dd2a68ee3983d32aa742b6d7d4d82147b73cf`), cut with `stack/make_golden_input.py`. That
+run was generated but never simulated for the release, so the golden events do not overlap the published dataset.
+`make_golden_input.py` is only needed to cut a new input from another generator file.
 
 ## Building Geant4 from source
 
