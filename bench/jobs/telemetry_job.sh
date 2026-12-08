@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
-# Telemetry of the golden unit (D1.1 groundwork), two nodes side by side:
-#   node 0  profile: Geant4 and DD4hep with frame pointers, their bit-identity and speed
-#           checks, the call-graph profile with the step context, hardware counters,
-#           allocation counting (16 golden events, one run per CCX, all at once)
-#   node 1  scaling: single particles without and with the step profiler, then hardware
-#           counters of the production layout on a full node
+# Telemetry of the golden unit (D1.1 groundwork), three nodes side by side:
+#   callgraph  Geant4 and DD4hep with frame pointers, their bit-identity and speed checks,
+#              call-graph profiles with and without the step context
+#   counters   hardware counters and allocation counting on the image build
+#   scaling    single particles without and with the step profiler, then hardware counters
+#              of the production layout on a full node
+# The golden-unit runs use the first 16 events, one thread unless stated, one run per CCX.
 #
 #   source bench/jobs/env_perlmutter.sh
 #   export G5_WORK=/path/to/work      # results go to $G5_WORK/runs/telemetry/<job id>
-#   salloc -A $G5_ACCOUNT -C cpu -q interactive -N 2 -t 01:30:00 --exclusive -J g5-telemetry \
+#   salloc -A $G5_ACCOUNT -C cpu -q interactive -N 3 -t 01:30:00 --exclusive -J g5-telemetry \
 #       bash bench/jobs/telemetry_job.sh
 #
 # Docs: docs/benchmarks/telemetry.md. bench/telemetry/assemble.py turns the results into
@@ -26,7 +27,7 @@ fi
 echo "job $SLURM_JOB_ID on $SLURM_NODELIST, commit $G5_GIT_COMMIT, results $res"
 nodes=($(scontrol show hostnames "$SLURM_NODELIST"))
 i=0
-for role in ${G5_ROLES:-profile scaling}; do
+for role in ${G5_ROLES:-callgraph counters scaling}; do
     srun -N1 -n1 -c 256 --cpu-bind=none -w "${nodes[$i]}" --overlap \
         bash "$repo/bench/jobs/telemetry_role.sh" "$role" "$res" > "$res/role_$role.log" 2>&1 &
     i=$((i + 1))

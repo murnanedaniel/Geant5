@@ -24,7 +24,8 @@ if [ ! -f "$G5_G4DATA/.complete" ]; then
     if [ "$n" -ge 12 ]; then touch "$G5_G4DATA/.complete"; else echo "only $n Geant4 datasets staged in $G5_G4DATA" >&2; fi
 fi
 
-export G5_MOUNTS="$G5_WORK:$G5_SCRATCH:/tmp"
+# G5_EXTRA_MOUNTS: more host directories for the container, for example where G5_INPUT lives.
+export G5_MOUNTS="$G5_WORK:$G5_SCRATCH:/tmp${G5_EXTRA_MOUNTS:+:$G5_EXTRA_MOUNTS}"
 inimage() { "$G5_REPO_DIR/stack/run_in_image.sh" "$@"; }
 bench() { inimage python3 "$G5_REPO_DIR/bench/bench.py" "$@"; }
 stamp() { echo "[$(date -u +%H:%M:%S) $(hostname)] $*"; }
