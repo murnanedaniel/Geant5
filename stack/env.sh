@@ -50,6 +50,8 @@ if [ -n "${G5_DD4HEP_PREFIX:-}" ]; then
     # shellcheck disable=SC1091
     source "$G5_DD4HEP_PREFIX/bin/thisdd4hep.sh" >/dev/null 2>&1
     export ROOT_INCLUDE_PATH="$G5_DD4HEP_PREFIX/include:$ROOT_INCLUDE_PATH"
+    # The detector plugin rebuilt against this DD4hep (stack/build_dd4hep.sh puts it here).
+    [ -d "$G5_DD4HEP_PREFIX/odd/lib" ] && export LD_LIBRARY_PATH="$G5_DD4HEP_PREFIX/odd/lib:$LD_LIBRARY_PATH"
 fi
 if [ -n "${G5_G4_PREFIX:-}" ]; then
     export LD_LIBRARY_PATH="$G5_G4_PREFIX/lib:$LD_LIBRARY_PATH"
