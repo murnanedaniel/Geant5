@@ -11,6 +11,9 @@
 # where its outputs are to be compared, fp_<role>.json.gz (fingerprint.py) into the result dir.
 role="${1:?role}"
 res="${2:?result dir}"
+# The chain stages do not run Geant4: mark the node's Geant4 data as staged so that node_setup.sh does not spend
+# minutes copying it (inimage only needs the directory to exist).
+mkdir -p "/tmp/g5_g4data_$USER" && touch "/tmp/g5_g4data_$USER/.complete"
 source "$(dirname "${BASH_SOURCE[0]}")/node_setup.sh"
 here="$G5_REPO_DIR/bench/chain"
 : "${G5_CFS:=$G5_WORK/cfs}"
@@ -119,6 +122,11 @@ tables_ref)       # after both Pandora halves: tables of all 16 runs at once (v2
     stage package_ref package "$d" "$res/cfg_package_ref.yaml" 0-16 17
     fp tables_ref "$d" $(for i in $(seq 0 15); do for t in calo_cells calo_clusters pfos particles_full generator_particles; do echo "$d/$i/$t"; done; done)
     fp package_ref "$G5_CFS/chain_ref" "$G5_CFS/chain_ref/parquet"
+    ;;
+fp_digi_ref|fp_digi_rep|fp_digi_scratch|fp_digi_c32)  # fingerprints of a tracking pool whose job ended first
+    t="${role#fp_}"
+    case "$t" in digi_scratch) d="$G5_SCRATCH/digi_scratch/runs" ;; *) d="$G5_CFS/$t/runs" ;; esac
+    [ -f "$res/fp_$t.json.gz" ] || fp "$t" "$d" $(runs_list "$d" 16)
     ;;
 *)
     echo "unknown role $role"; exit 2 ;;
