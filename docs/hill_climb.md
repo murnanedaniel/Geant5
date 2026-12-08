@@ -15,13 +15,13 @@ counts; until then it is marked `imported` in the ledger.
 
 | Stage | node-ms per event | Note |
 |---|---|---|
-| Event generation (MadGraph NLO + Pythia) | not measured | first thing to measure |
+| Event generation (MadGraph NLO + Pythia) | 407 | measured: 8,848 events per node-hour, node 3% busy, 3.2 CPU-s per event ([generation](benchmarks/generation.md)) |
 | Geant4, as shipped | 552 | 6,517 events per node-hour |
 | Geant4, first optimisation round | 165 | 21,846 events per node-hour; not yet shown equivalent to stock |
 | Digitisation and tracking | 69 | I/O bound: about 8 node-ms of CPU |
 | Pandora particle flow | 47 | memory bound: about 7 node-ms of CPU |
 | Table writing and packaging | 49 | |
-| **Whole chain, best case today** | **about 330** | **9 times over budget, before generation** |
+| **Whole chain, best case today** | **about 330** | **9 times over budget, before generation; about 740 with generation as measured** |
 
 Disk: 1.76 MB per event as written today, about 1.0 MB as a lossless compact copy.
 
