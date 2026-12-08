@@ -28,9 +28,12 @@ if ! srun -N1 -n1 env G5_G4DATA=/tmp "$repo/stack/run_in_image.sh" true > "$res/
     exit 2
 fi
 echo "job $SLURM_JOB_ID on $SLURM_NODELIST, commit $G5_GIT_COMMIT, results $res"
+# One role per node, by node name. (A relative node index with -r does not keep the steps
+# on separate nodes here.)
+nodes=($(scontrol show hostnames "$SLURM_NODELIST"))
 i=0
-for role in throughput threads packing costmap; do
-    srun -N1 -n1 -c 256 --cpu-bind=none -r $i --exact \
+for role in ${G5_ROLES:-throughput threads packing costmap}; do
+    srun -N1 -n1 -c 256 --cpu-bind=none -w "${nodes[$i]}" --overlap \
         bash "$repo/bench/jobs/baseline_role.sh" "$role" "$res" > "$res/role_$role.log" 2>&1 &
     i=$((i + 1))
 done
