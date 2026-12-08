@@ -1,0 +1,364 @@
+diff --git a/DDG4/include/DDG4/Geant4Random.h b/DDG4/include/DDG4/Geant4Random.h
+index c04c5eb0..d2ffeb17 100644
+--- a/DDG4/include/DDG4/Geant4Random.h
++++ b/DDG4/include/DDG4/Geant4Random.h
+@@ -112,8 +112,13 @@ namespace dd4hep {
+       
+       /** Access to the CLHEP random number engine. For further doc see CLHEP/Random/RandomEngine.h  */
+ 
+-      /// CLHEP random number engine (valid after initialization only)
+-      CLHEP::HepRandomEngine* engine()      {  return m_engine;   }
++      /// CLHEP random number engine of the calling thread (valid after initialization only)
++      /** For the main instance this is the engine Geant4 uses in the calling thread: in
++       *  multi-threaded mode every worker thread has its own engine, and draws made by
++       *  generator actions on a worker must come from it, not from the master's engine.
++       *  Other instances return their own engine.
++       */
++      CLHEP::HepRandomEngine* engine();
+       
+       /// Should initialise the status of the algorithm according to seed.
+       virtual void setSeed(long seed);
+diff --git a/DDG4/plugins/Geant4EventSeed.cpp b/DDG4/plugins/Geant4EventSeed.cpp
+index 1fdcead5..42ed6732 100644
+--- a/DDG4/plugins/Geant4EventSeed.cpp
++++ b/DDG4/plugins/Geant4EventSeed.cpp
+@@ -18,27 +18,24 @@
+ #include <DD4hep/InstanceCount.h>
+ #include <DD4hep/Printout.h>
+ 
+-#include <DDG4/Geant4EventAction.h>
+-#include <DDG4/Geant4Random.h>
+ #include <DDG4/Factories.h>
+ 
+-#include <CLHEP/Random/EngineFactory.h>
++#include <CLHEP/Random/Random.h>
++#include <CLHEP/Random/RandomEngine.h>
+ 
+ //Geant includes
+-#include <G4Run.hh>
+ #include <G4Event.hh>
++#include <G4Run.hh>
++#include <G4RunManager.hh>
+ 
+ using namespace dd4hep::sim;
+ 
+ /// Standard constructor
+-Geant4EventSeed::Geant4EventSeed(Geant4Context* c, const std::string& typ) : Geant4RunAction(c, typ),
++Geant4EventSeed::Geant4EventSeed(Geant4Context* c, const std::string& typ) : Geant4GeneratorAction(c, typ),
+ 									     m_initialSeed(0),
+-									     m_runID(0),
+-									     m_type(typ),
+-									     m_initialised(false)
++									     m_type(typ)
+ {
+-  Geant4Action::runAction().callAtBegin(this,&Geant4EventSeed::begin);
+-  Geant4Action::eventAction().callAtBegin(this,&Geant4EventSeed::beginEvent);
++  declareProperty("InitialSeed", m_initialSeed);
+   InstanceCount::increment(this);
+ }
+ 
+@@ -47,38 +44,29 @@ Geant4EventSeed::~Geant4EventSeed() {
+   InstanceCount::decrement(this);
+ }
+ 
+-/// begin-of-run callback
+-void Geant4EventSeed::begin(const G4Run* run) {
+-
+-  if(not m_initialised){
+-    m_initialised = true;
+-    m_initialSeed = Geant4Random::instance()->engine()->getSeed();
+-  }
+-
+-  m_runID = run->GetRunID();
+-
+-  dd4hep::printout( dd4hep::INFO, m_type, "Get RunID: runID=%u", m_runID );
+-
+-}
+-
+-/// begin-of-event callback
+-void Geant4EventSeed::beginEvent(const G4Event* evt) {
+-
+-  Geant4Random *rndm = Geant4Random::instance();
+-
++/// Reseed the random engine of the calling thread from (initial seed, event ID, run ID)
++void Geant4EventSeed::operator()(G4Event* evt) {
++  // The engine Geant4 uses in this thread. In multi-threaded mode every worker has its own
++  // engine; G4WorkerRunManager has already reseeded it for this event from the master's seed
++  // queue, keyed on the Geant4 event ID it handed out. The input readers that run before this
++  // action renumber the event to its index in the input file, so the stream is set here, from
++  // the final event ID, before any generator action draws a random number.
++  CLHEP::HepRandomEngine* engine = CLHEP::HepRandom::getTheEngine();
++  const G4Run* run = G4RunManager::GetRunManager()->GetCurrentRun();
++  unsigned int runID   = run ? run->GetRunID() : 0;
+   unsigned int eventID = evt->GetEventID();
+-  unsigned int newSeed = hash( m_initialSeed, eventID, m_runID );
++  unsigned int initialSeed = (unsigned int) m_initialSeed;
++  unsigned int newSeed = hash( initialSeed, eventID, runID );
+ 
+   dd4hep::printout( dd4hep::INFO, m_type,
+-		    "At beginEvent: eventID=%u, runID=%u initialSeed=%u, newSeed=%u" ,
+-		    evt->GetEventID(),  m_runID, m_initialSeed, newSeed );
++		    "At generation: eventID=%u, runID=%u initialSeed=%u, newSeed=%u" ,
++		    eventID, runID, initialSeed, newSeed );
+ 
+-  rndm->setSeed( newSeed );
++  engine->setSeed( newSeed, 0 );
+ 
+   if ( dd4hep::printLevel() <= dd4hep::DEBUG ) {
+-    rndm->showStatus();
++    engine->showStatus();
+   }
+-
+ }
+ 
+ DECLARE_GEANT4ACTION(Geant4EventSeed)
+diff --git a/DDG4/plugins/Geant4EventSeed.h b/DDG4/plugins/Geant4EventSeed.h
+index 85947f6b..0356921b 100644
+--- a/DDG4/plugins/Geant4EventSeed.h
++++ b/DDG4/plugins/Geant4EventSeed.h
+@@ -14,7 +14,7 @@
+ #define DDG4_PLUGINS_GEANT4EVENTSEED_H
+ 
+ // Framework include files
+-#include <DDG4/Geant4RunAction.h>
++#include <DDG4/Geant4GeneratorAction.h>
+ 
+ // fallthrough only exists from c++17
+ #if defined __has_cpp_attribute
+@@ -35,37 +35,40 @@ namespace dd4hep {
+   namespace sim {
+ 
+     /**
+-     * \addtogroup Geant4RunActions
++     * \addtogroup Geant4GeneratorAction
+      * @{
+      * \package EventSeed
+      * \brief   Set the event seed for each event
+      *
+-     *  This plugins allows one to skip events and still be reproducible.
+-     *  We are using jenkins_hash from an intial seed, runID and eventID
++     *  This plugin allows one to skip events and still be reproducible, and makes
++     *  the random stream of an event independent of the thread that runs it.
++     *  The seed is the jenkins_hash of the initial seed, the run ID and the event ID.
+      *  see http://burtleburtle.net/bob/hash/evahash.html
+      *
++     *  It is a generator action and must be placed after the input readers (which set
++     *  the event ID) and before every generator action that draws random numbers
++     *  (vertex smearing, boosts, particle guns). It reseeds the engine Geant4 uses in
++     *  the calling thread, so in multi-threaded mode each worker reseeds its own engine.
++     *
+      *  \author  A.Sailer
+-     *  \version 1.0
++     *  \version 1.1
+      *  \ingroup DD4HEP_SIMULATION
+      * @}
+      */
+     /// Plugin class to set the event seed for each event
+-    class Geant4EventSeed: public Geant4RunAction {
++    class Geant4EventSeed: public Geant4GeneratorAction {
+ 
+     protected:
+-      unsigned int m_initialSeed;
+-      unsigned int m_runID;
++      /// Property: the run seed the event seeds are derived from
++      long m_initialSeed;
+       std::string m_type;
+-      bool m_initialised;
+     public:
+       /// Standard constructor with initializing arguments
+       Geant4EventSeed(Geant4Context*, const std::string& );
+       /// Default destructor
+       virtual ~Geant4EventSeed();
+-      /// begin-of-run callback
+-      void begin(const G4Run*);
+-      /// begin-of-event callback
+-      void beginEvent(const G4Event*);
++      /// Generator callback: reseed the engine of this thread for this event
++      virtual void operator()(G4Event* event) override;
+     };
+ 
+     /*
+diff --git a/DDG4/python/DDSim/DD4hepSimulation.py b/DDG4/python/DDSim/DD4hepSimulation.py
+index 56bfd6bd..609aff84 100644
+--- a/DDG4/python/DDSim/DD4hepSimulation.py
++++ b/DDG4/python/DDSim/DD4hepSimulation.py
+@@ -343,6 +343,7 @@ class DD4hepSimulation(object):
+     logger.debug(f"Determined shared={shared} based on self.numberOfThreads={self.numberOfThreads}")
+ 
+     actionList = []
++    readerList = []
+ 
+     if self.enableGun:
+       gun = DDG4.GeneratorAction(kernel, "Geant4ParticleGun/" + "Gun")
+@@ -418,8 +419,16 @@ class DD4hepSimulation(object):
+       gen.Sync = self.skipNEvents
+       gen.Mask = index
+       actionList.append(gen)
++      readerList.append(gen)
+       self.__applyBoostOrSmear(kernel, actionList, index)
+ 
++    # With event seeding, reseed after the readers have set the event ID and before any other
++    # generator action can draw a random number.
++    seeded = self.random.addEventSeed(DDG4, kernel, readerList,
++                                      [a for a in actionList if not any(a is r for r in readerList)])
++    if seeded is not None:
++      actionList = seeded
++
+     self._generationInit = None
+     if actionList:
+       self._generationInit = self._buildInputStage(geant4, actionList, output_level=self.output.inputStage,
+diff --git a/DDG4/python/DDSim/Helper/Random.py b/DDG4/python/DDSim/Helper/Random.py
+index 5486c021..345e9184 100644
+--- a/DDG4/python/DDSim/Helper/Random.py
++++ b/DDG4/python/DDSim/Helper/Random.py
+@@ -50,10 +50,28 @@ class Random (ConfigHelper):
+ 
+     self._random.initialize()
+ 
+-    if self.seed is not None and self.enableEventSeed:
+-      self._eventseed = DDG4.RunAction(kernel, 'Geant4EventSeed/EventSeeder1')
+-
+     # Needs to be called after initilisation
+     if output <= 3:
+       self._random.showStatus()
+     return self._random
++
++  def addEventSeed(self, DDG4, kernel, readers, others):
++    """ order the generator actions of one kernel around the per-event reseeding
++
++    The event seed is a hash of the run seed, the run ID and the event ID. The input readers
++    set the event ID (in multi-threaded mode it is the index of the event in the input file,
++    not the ID Geant4 handed to the worker), so they run first. Every other generator action
++    (vertex smearing, boosts, guns, user plugins) may draw random numbers and runs after the
++    reseeding. Without event seeding the order is left as it was.
++
++    :param DDG4: DDG4 module
++    :param kernel: Geant4 kernel of the calling thread (the worker kernel in multi-threaded mode)
++    :param readers: input reader actions
++    :param others: all other generator actions, in their original order
++    :returns: list of generator actions in the order they must run
++    """
++    if not self.enableEventSeed:
++      return None
++    seeder = DDG4.GeneratorAction(kernel, 'Geant4EventSeed/EventSeeder1')
++    seeder.InitialSeed = int(self.seed)
++    return list(readers) + [seeder] + list(others)
+diff --git a/DDG4/src/Geant4Random.cpp b/DDG4/src/Geant4Random.cpp
+index e1b382e8..2e349696 100644
+--- a/DDG4/src/Geant4Random.cpp
++++ b/DDG4/src/Geant4Random.cpp
+@@ -38,13 +38,9 @@ namespace    {
+   class RNDM : public TRandom  {
+     /// Reference to the generator object
+     Geant4Random* m_generator;
+-    /// Reference to HepRandomEngine
+-    CLHEP::HepRandomEngine* m_engine;
+-    
+   public:
+     /// Initializing constructor
+     RNDM(Geant4Random* r) : TRandom(), m_generator(r)    {
+-      m_engine = m_generator->engine();
+     }
+     /// Default destructor
+     virtual ~RNDM() {      }
+@@ -60,19 +56,20 @@ namespace    {
+     }
+     /// Single shot random number creation
+     virtual Double_t Rndm()  final {
+-      return m_engine->flat();
++      return m_generator->engine()->flat();
+     }
+     /// Single shot random number creation
+     virtual Double_t Rndm(Int_t)  final  {
+-      return m_engine->flat();
++      return m_generator->engine()->flat();
+     }
+     /// Return an array of n random numbers uniformly distributed in ]0,1].
+     virtual void RndmArray(Int_t size, Float_t *array)  final  {
+-      for (Int_t i=0;i<size;i++) array[i] = m_engine->flat();
++      CLHEP::HepRandomEngine* e = m_generator->engine();
++      for (Int_t i=0;i<size;i++) array[i] = e->flat();
+     }
+     /// Return an array of n random numbers uniformly distributed in ]0,1].
+     virtual void RndmArray(Int_t size, Double_t *array)  final  {
+-      m_engine->flatArray(size,array);
++      m_generator->engine()->flatArray(size,array);
+     }
+   };
+   static Geant4Random* s_instance = 0;
+@@ -110,6 +107,18 @@ Geant4Random::~Geant4Random()  {
+ }
+ 
+ /// Access the main Geant4 random generator instance. Must be created before used!
++/// CLHEP random number engine of the calling thread
++CLHEP::HepRandomEngine* Geant4Random::engine()   {
++  // Once this instance is the main one, Geant4 holds its engine as the master thread's
++  // engine, and every worker thread gets its own engine of the same type. Draws must come
++  // from the engine of the thread that makes them, or worker threads share the master's
++  // engine without synchronisation and outside the per-event seeding of their own engine.
++  if ( m_inited && s_instance == this )  {
++    return CLHEP::HepRandom::getTheEngine();
++  }
++  return m_engine;
++}
++
+ Geant4Random* Geant4Random::instance(bool throw_exception)   {
+   if ( !s_instance && throw_exception )  {
+     dd4hep::except("Geant4Random", "No global random number generator defined!");
+@@ -198,7 +207,7 @@ void Geant4Random::initialize()   {
+ /// Should initialise the status of the algorithm according to seed.
+ void Geant4Random::setSeed(long seed)   {
+   if ( !m_inited ) initialize();
+-  m_engine->setSeed(m_seed=seed,0);
++  engine()->setSeed(m_seed=seed,0);
+ }
+ 
+ /// Should initialise the status of the algorithm
+@@ -209,7 +218,7 @@ void Geant4Random::setSeed(long seed)   {
+ void Geant4Random::setSeeds(const long* seeds, int size)   {
+   if ( !m_inited ) initialize();
+   m_seed = seeds[0];
+-  m_engine->setSeeds(seeds, size);
++  engine()->setSeeds(seeds, size);
+ }
+ 
+ /// Should save on a file specific to the instantiated engine in use the current status.
+@@ -217,13 +226,13 @@ void Geant4Random::saveStatus( const char filename[] ) const    {
+   if ( !m_inited )  {
+     except("Failed to save RandomGenerator status. [Not-inited]");
+   }
+-  m_engine->saveStatus(filename);
++  const_cast<Geant4Random*>(this)->engine()->saveStatus(filename);
+ }
+ 
+ /// Should read from a file and restore the last saved engine configuration.
+ void Geant4Random::restoreStatus( const char filename[] )    {
+   if ( !m_inited ) initialize();
+-  m_engine->restoreStatus(filename);
++  engine()->restoreStatus(filename);
+ }
+ 
+ /// Should dump the current engine status on the screen.
+@@ -255,13 +264,13 @@ void Geant4Random::showStatus() const    {
+     error("   Geant4Random instance has not engine attached!");
+     return;
+   }
+-  m_engine->showStatus();
++  const_cast<Geant4Random*>(this)->engine()->showStatus();
+ }
+ 
+ /// Create flat distributed random numbers in the interval ]0,1]
+ double Geant4Random::rndm_clhep()  {
+   if ( !m_inited ) initialize();
+-  return m_engine->flat();
++  return engine()->flat();
+ }
+ 
+ /// Create flat distributed random numbers in the interval ]0,1]
+@@ -339,5 +348,5 @@ double Geant4Random::breit_wigner(double mean, double gamma)   {
+ /// Create gamma distributed random numbers
+ double Geant4Random::gamma(double k, double lambda)    {
+   if ( !m_inited ) initialize();
+-  return CLHEP::RandGamma::shoot(this->m_engine, k, lambda);
++  return CLHEP::RandGamma::shoot(engine(), k, lambda);
+ }
