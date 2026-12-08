@@ -68,3 +68,16 @@ The stages after Geant4 (WP3), discussed in `docs/benchmarks/chain.md`. All jobs
 `cfg_<role>.yaml` the stage config it ran, `fp_<role>.json.gz` the content fingerprints of its outputs
 (`bench/chain/fingerprint.py`), `cmp_*.json` the comparisons. The packaging results count 17,000 events for 17
 chunks; the last chunk holds 384, and `bench/chain/chain_report.py` recomputes the per-event figures over 16,384.
+## exact-2026-12-08
+
+WP2 exact speedups (`docs/benchmarks/exact_*.md`), from `bench/jobs/exact_job.sh`. Each job directory has one
+subdirectory per candidate patch. The jobs ran at the commits tagged `exact-<job id>`.
+
+| Job | QOS, nodes | Content |
+|---|---|---|
+| 62884802 | debug, 3 | builds, one-thread gate (256 events); its paired timing is confounded by pinning (see the pages) |
+| 62885738 | debug, 3 | builds, one-thread gate repeated, paired timing with interleaved pools |
+| 62888074 | interactive, 4 | long runs (16 x 8, 1,024 events per worker) of the stock image build and each candidate; allocation counts |
+| 62892183 | debug, 3 | threaded gate (16 x 8) on DD4hep with the per-event seeding patch |
+
+`plugin_files.tar.gz` holds the per-worker files of the benchmark plugin; `bench/paired_timing.py` reads them.
