@@ -50,9 +50,11 @@ def class_map(g4_source):
     """Geant4 class name -> category, from the location of its header."""
     out = {}
     src = os.path.join(g4_source, "source")
-    for root, _dirs, files in os.walk(src):
-        if os.path.basename(root) != "include":
-            continue
+    roots = [r for r, _d, _f in os.walk(src) if os.path.basename(r) == "include"]
+    # physics_lists last: it repeats a few class names that belong to processes.
+    roots.sort(key=lambda r: (os.path.relpath(r, src).split(os.sep)[0] == "physics_lists", r))
+    for root in roots:
+        files = os.listdir(root)
         rel = os.path.relpath(root, src).split(os.sep)
         top = rel[0]
         sub = rel[1] if len(rel) > 2 else ""
@@ -70,6 +72,8 @@ def class_map(g4_source):
 
 
 def classify(dso, symbol, cmap):
+    if "__tls_get_addr" in symbol:
+        return "thread-local storage access"
     if ("libDDG4" in dso or "libDDCore" in dso) and DD4HEP_FIELD.search(symbol):
         return "field evaluation (DD4hep)"
     if "libG4" in dso:
