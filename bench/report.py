@@ -532,6 +532,37 @@ def main():
         S["generation"] = {k: gen.get(k) for k in ("events_requested", "events_out", "wall_s", "node_ms_per_event",
                                                    "events_per_node_hour", "cpu_s_per_event", "phases", "slurm_job_id")}
 
+        samples = None
+        for d in reversed(a.dirs):
+            sp_path = os.path.join(d, "generation_cpu_samples.txt")
+            if os.path.exists(sp_path):
+                samples = []
+                with open(sp_path) as f:
+                    for line in f:
+                        q = line.split()
+                        if len(q) > 8:
+                            v = [int(x) for x in q[2:10]]
+                            samples.append((float(q[0]), (v[0] + v[1] + v[2] + v[5] + v[6]) / float(os.sysconf("SC_CLK_TCK"))))
+                break
+        if samples and len(samples) > 24:
+            xs, ys = [], []
+            for i in range(0, len(samples) - 12, 12):  # one-minute bins
+                (t_a, c_a), (t_b, c_b) = samples[i], samples[i + 12]
+                xs.append((t_a - samples[0][0]) / 60.0)
+                ys.append((c_b - c_a) / (t_b - t_a))
+            fig, ax = plt.subplots(figsize=(6.4, 3.6))
+            ax.step(xs, ys, where="post", color=BLUE, linewidth=2)
+            ax.set_yscale("log", base=2)
+            ax.axhline(gen["logical_cpus"], color=GREY, linewidth=1.2, linestyle="--")
+            ax.text(xs[-1], gen["logical_cpus"], "hardware threads of the node ", ha="right", va="bottom", fontsize=9, color=GREY)
+            setup_axes(ax)
+            ax.set_xlabel("Minutes since the start of generate_events", color=GREY, fontsize=9)
+            ax.set_ylabel("Busy hardware threads", color=GREY, fontsize=9)
+            ax.set_title("Node use during one MadGraph generation run", loc="left", fontsize=11, color=INK)
+            fig.tight_layout()
+            fig.savefig(os.path.join(img, "generation_utilisation.png"), dpi=150)
+            plt.close(fig)
+
     with open(os.path.join(a.out, "tables.md"), "w") as f:
         f.write("\n".join(T))
     with open(os.path.join(a.out, "summary.json"), "w") as f:
