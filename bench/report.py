@@ -110,6 +110,7 @@ def main():
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    import matplotlib.ticker
     img = os.path.join(a.out, "img")
     os.makedirs(img, exist_ok=True)
     T = []
@@ -301,6 +302,8 @@ def main():
             xx = [min(x), max(x)]
             ax.plot(xx, [icpt + slope * v for v in xx], color=ORANGE, linewidth=2)
             setup_axes(ax)
+            ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(4))
+            ax.ticklabel_format(axis="x", style="sci", scilimits=(-3, 4))
             ax.set_xlabel(label + " per event", color=GREY, fontsize=9)
             ax.set_title("R squared = %.2f" % r2, loc="left", fontsize=9, color=INK)
         axes[0].set_ylabel("CPU seconds per event", color=GREY, fontsize=9)
@@ -337,12 +340,12 @@ def main():
         S["rss_gb_by_threads"] = {str(p["threads"]): round(p["peak_rss_mb"] / 1024.0, 2) for p in pts}
         fig, ax = plt.subplots(figsize=(6.4, 4.0))
         x = [p["threads"] for p in pts]
-        ax.plot(x, [base * v for v in x], color=GREY, linewidth=1.2, linestyle="--")
-        ax.plot(x, [p["events_per_hour_loop"] for p in pts], color=BLUE, linewidth=2, marker="o", markersize=6)
+        ax.plot(x, [base * v for v in x], color=GREY, linewidth=1.2, linestyle="--", label="linear in threads")
+        ax.plot(x, [p["events_per_hour_loop"] for p in pts], color=BLUE, linewidth=2, marker="o", markersize=6,
+                label="measured over the event loop")
         if all(p["long_run"] for p in pts):
-            ax.plot(x, [p["long_run"] for p in pts], color=ORANGE, linewidth=2, marker="s", markersize=6)
-            ax.text(x[-1], pts[-1]["long_run"], "without the end-of-run tail ", ha="right", va="bottom", fontsize=9,
-                    color=INK)
+            ax.plot(x, [p["long_run"] for p in pts], color=ORANGE, linewidth=2, marker="s", markersize=6,
+                    label="without the end-of-run tail")
         ax.set_xscale("log", base=2)
         ax.set_yscale("log", base=2)
         ax.set_xticks(x)
@@ -350,8 +353,7 @@ def main():
         setup_axes(ax)
         ax.set_xlabel("Threads in one ddsim process", color=GREY, fontsize=9)
         ax.set_ylabel("Events per hour", color=GREY, fontsize=9)
-        ax.text(x[-1], base * x[-1], "linear in threads ", ha="right", va="bottom", fontsize=9, color=GREY)
-        ax.text(x[-1], pts[-1]["events_per_hour_loop"], "measured ", ha="right", va="top", fontsize=9, color=INK)
+        ax.legend(frameon=False, fontsize=9, loc="upper left", labelcolor=INK)
         ax.set_title("Thread scaling of stock ddsim, golden unit", loc="left", fontsize=11, color=INK)
         fig.tight_layout()
         fig.savefig(os.path.join(img, "thread_scaling.png"), dpi=150)
