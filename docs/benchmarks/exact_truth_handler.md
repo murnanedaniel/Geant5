@@ -13,8 +13,9 @@ applied to DD4hep `a3fdbc43` (the `colliderml` fork) by `stack/patch_source.sh`.
 | CPU time of the event loop, patched over unpatched DD4hep (both from source), paired by worker | 0.970 (log ratio -0.030, standard error 0.0015) | job 62885738, 32 workers x 8 events |
 | The same, paired by event | 0.971 (log ratio -0.027, standard error 0.0008) | 224 events |
 | The same, patched over the image build | 0.962 | |
-| Long run, 16 x 8, 1,024 events per worker | LONGRUN_CANDIDATE | LONGRUN_JOB |
-| Stock long run in the same job | LONGRUN_STOCK | |
+| Long run, 16 x 8, 1,024 events per worker, first start to last exit | 14,492 events per node-hour, 248 node-ms per event | job 62888074 |
+| Stock image build, the same long run on another node of the same job | 14,089 events per node-hour, 256 node-ms per event | job 62888074 |
+| Allocation calls, golden events 2 and 3, one thread | 22.31 million unpatched, 20.14 million patched (-9.7%) | job 62888074 |
 
 ## Where the time went
 
@@ -96,7 +97,32 @@ The truth handler was 8.1% of the loop; the patch removes about 3 points of it.
 
 ## Long run (ledger convention)
 
-LONGRUN_SECTION
+Job 62888074 (interactive, 4 nodes) ran the long run of the ledger convention on the patched build and, on a
+second node at the same time, on the stock image build: 16 processes x 8 threads, every process simulating all 1,024
+golden events with its own seed (3001 + process). The gate result for this build is the one of job 62885738; the
+build in the long run is made from the same patch file (checksum in `patch.sha256`).
+
+| Build (job 62888074) | Events per node-hour, outer | node-ms per event | In the event loops | CPU-s per event (loop) | Peak RSS, node (GiB) |
+|---|---|---|---|---|---|
+| stock, image build | 14,089 | 255.5 | 14,391 | 30.92 | 91.7 |
+| truth handler patch | 14,492 | 248.4 | 14,847 | 30.05 | 97.8 |
+| ledger value of the stock long run (job 62876519) | 13,963 | 257.8 | 14,379 | 31.02 | 90.7 |
+
+The patched build is 2.9% faster than the stock run of the same job, outer and in the loop, and 3.8% faster than the
+ledger value. That agrees with the paired figure (3.0% against the unpatched control, 3.8% against the image build).
+Two long runs on two nodes are one sample each: in the same job the collection-id candidate, whose paired effect is
+0.2%, ran 2.5% slower than stock outer and 0.6% slower in the loop. Node-to-node differences of that size are the
+resolution of a single long-run comparison, so the paired timing is the better measure of the effect, and the long
+run is the ledger figure.
+
+The peak resident memory of the node is 6.6% higher with the patch (97.8 against 91.7 GiB; the largest worker 6.62
+against 6.18 GiB). The patch stores the same entries; what changes is that the two maps are moved, not copied and
+freed, at the end of every event, which changes the pattern of frees. We have not checked whether the difference
+comes from the patch or from the node, and it needs a repeat before it is believed either way.
+
+Allocation calls (the allocation counter of the telemetry work, golden events 2 and 3, one thread) drop by 2.2
+million for the two events, about 1.1 million per event. That fits the copy of the track-equivalence map in
+`adopt`, which had one entry per track.
 
 ## Upstream
 
@@ -109,5 +135,6 @@ changes, so the patch belongs upstream in DD4hep after a rebase onto upstream `m
   build was taken.
 - Runs with suspended tracks. The compression switches itself off once a track has been suspended; no such run was
   made, so that path is checked only by reading.
-- Bit identity with threads (issue 10) and on events beyond the first 256 golden events.
-- Memory: the patch does not change what is stored, and peak RSS was not compared.
+- Bit identity with threads: THREADED_GATE
+- Bit identity beyond the first 256 golden events.
+- Memory: the 6.6% higher node peak RSS in the long run is one sample (see above).
