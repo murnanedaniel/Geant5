@@ -31,3 +31,5 @@ stack/run_in_image.sh python3 bench/report.py 62875347 62875653 62876004 6287651
 Two caveats on provenance. The benchmark plugin binary used in job 62875347 was built one commit before the two
 time-stamp fields for `perf` were added to its source; nothing else differs. The pinned run of that
 job started after `bench/bench.py` gained the `long_run` fields, while the job recorded its starting commit.
+
+Units: result fields named `..._mb` and `..._gb` hold MiB and GiB.

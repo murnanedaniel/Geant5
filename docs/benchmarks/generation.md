@@ -1,6 +1,6 @@
 # Event generation cost
 
-One golden event costs 407 node-ms to generate, and 3.2 CPU seconds. The node is 3% busy while it does so.
+One golden event costs 411 node-ms to generate, and 3.2 CPU seconds. The node is 3% busy while it does so.
 
 The hill climb had no number for event generation. This page gives it for the golden unit as ColliderML produced
 it: ttbar at 14 TeV with MadGraph5_aMC@NLO 3.5.8, showered with Pythia 8 through the MadGraph interface. The
@@ -10,7 +10,8 @@ process is `p p > t t~` with up to two extra jets at NLO, merged with FxFx (`ick
 
 One generation run is one node. The compiled process and its integration grids come from an earlier, one-off
 `madgraph_init` step. A run unpacks that tarball, sets the number of events and the seed, and calls
-`bin/generate_events -oxf`: no compilation, no grid set-up, only event generation and the shower. Release 1 asked
+`bin/generate_events -oxf`. The process is not recompiled and the grids are not rebuilt. The run generates the
+events, compiles the small shower driver (MCatNLO for Pythia 8), and showers. Release 1 asked
 for 17,500 events per run. FxFx merging rejects a little more than half of them in the shower.
 
 ## Archived production job
@@ -43,15 +44,32 @@ node's CPU counters every 5 s.
 | | Measured run | Archived job, mean of 198 runs |
 |---|---|---|
 | Events out | 8,116 (46.4%) | 8,103 (46.3%) |
-| Wall time | 3,302 s | 2,858 s |
-| Node-ms per event | 407 | 353 |
-| Events per node-hour | 8,848 | 10,200 |
+| Wall time of `generate_events` | 3,302 s | 2,858 s |
+| Unpacking the process tarball to scratch | 33.5 s | not recorded |
+| Node-ms per event, tarball staging included | **411** | |
+| Node-ms per event, `generate_events` alone | 407 | 353 |
+| Events per node-hour, staging included | 8,759 | |
+| Events per node-hour, `generate_events` alone | 8,848 | 10,200 |
 | CPU seconds per event | 3.2 | not recorded |
-| Node utilisation, whole run | 3.1% | not recorded |
-| Matrix-element phase | 3,172 s at 3.2% utilisation | about 2,660 s |
-| Shower and merging phase | 113 s on one core | about 120 s |
-| Largest process | 0.48 GB | |
+| Busy hardware threads, mean over the run | 7.9 of 256 (3.1%) | not recorded |
+| Largest process | 0.47 GiB | |
 | HepMC output, gzip | 41 kB per event | |
+
+The ledger row is the staged figure, 411 node-ms per event. The timing boundary: unpacking the tarball and
+`generate_events` are inside. Splitting the HepMC output into files of 1,280 events, which production does after
+each run, is outside, and so is the one-off `madgraph_init`.
+
+Inside `generate_events`, from the time stamps of its log:
+
+| Phase | Wall time | Busy threads, mean |
+|---|---|---|
+| Matrix-element event generation | 3,118 s | 8.2 |
+| Collecting events, reweighting, preparing the shower | 31 s | about 1 |
+| Compiling MCatNLO for Pythia 8 | 22.6 s | about 1 |
+| Shower and FxFx merging | 113 s | 1.0 |
+
+(The result file has two phases only. Its `matrix_elements` phase of 3,172 s runs up to the start of the shower and
+so contains the collection and the 22.6 s compilation.)
 
 The measured run is 16% slower than the archive mean and inside the archive's range (2,404 to 3,512 s). We ran it
 once.
@@ -66,17 +84,21 @@ seconds. Six run for more than a quarter of an hour, and the last one runs alone
 the matrix-element phase. The wall time of the run is the time of that one job, on a node with 256 hardware threads.
 The shower then runs on one core.
 
-So the node-hours go to waiting. The CPU work is 3.2 seconds per event. Spread over all 128 cores of a node, that
-would be 25 node-ms per event, a sixteenth of the 407 measured.
+So the node-hours go to waiting. The CPU work is 3.2 seconds per event.
+
+This next figure is a projection and was not measured: if that CPU work were spread perfectly over the 128 physical cores of a node,
+with no loss from sharing the node, it would be 25 node-ms per event. No packing has been run, and real packing
+will not be perfect.
 
 ## What this means for the hill climb
 
-- Generation, as produced, costs more than stock Geant4 (407 against 250 node-ms per event, from the long run of the baseline). The pivot
+- Generation, as produced, costs more than stock Geant4 (411 against 258 node-ms per event, both by the ledger
+  convention; the Geant4 figure is the long run of the baseline). The pivot
   question of milestone M1 has its answer: Geant4 is not the dominant term once generation is counted.
 - Nearly all of that cost is idle cores. Two changes need no new physics and are the obvious first tests: run many
-  generation runs side by side on one node (the largest process needs 0.5 GB), or split the heavy channels into
+  generation runs side by side on one node (the largest process needs 0.47 GiB), or split the heavy channels into
   several jobs (`nevt_job` in the run card). Neither has been tried here.
-- Even at full use of the node, 25 node-ms per event is two thirds of the 36 node-ms budget for the whole chain.
+- Even the projected 25 node-ms per event is two thirds of the 36 node-ms budget for the whole chain.
   The matrix-element cost itself has to come down as well, or the budget has to say what it assumes for generation.
 - FxFx merging discards 54% of the showered events. The CPU figure above already includes that loss.
 
@@ -91,3 +113,4 @@ would be 25 node-ms per event, a sixteenth of the 407 measured.
 - CPU time comes from the node's counters, so it includes anything else that ran on the node (the sampler itself
   and system daemons). `/usr/bin/time` on the MadGraph process tree gives the same figure within 1%.
 - Splitting the HepMC output into files of 1,280 events, which production does after each run, is not included.
+- Utilisation is counted against 256 hardware threads. Against the 128 physical cores it is 6.2%.

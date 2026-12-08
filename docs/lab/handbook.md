@@ -46,3 +46,11 @@ Measured on the interview (same five questions): Astra answered in about 1 minut
 Carbon's effort setting, timed on one short physics question (2026-12-08): low 8 s, medium 75 s, high 656 s. All
 three named the same two observables and the same directions. Default for Carbon is medium. High is kept for the
 sign-off on a ledger row and for design reviews.
+
+## The ledger
+
+`ledger/hill_climb.csv` has one row per accepted measurement. The conventions are in
+[the hill climb page](../hill_climb.md#the-ledger-convention). In short: the headline column is outer throughput on
+a long run (at least 1,024 events per worker, start-up and exit included), the in-loop rate has its own column,
+short runs never fill the headline, and memory is in GiB. A row states its timing boundary in the `config` field
+when it is not obvious, for example whether input staging is inside.

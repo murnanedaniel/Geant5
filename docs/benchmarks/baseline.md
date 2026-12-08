@@ -9,32 +9,37 @@ the complete tables are in [baseline_tables.md](baseline_tables.md).
 
 | Quantity | Value | Where from |
 |---|---|---|
-| Throughput, 16 processes x 8 threads (the production layout), long run | **14,379 events per node-hour, 250 node-ms per event** | one run of 16 x 1,024 events, job 62876519 |
-| The same run, from first process start to last exit | 13,963 events per node-hour | |
-| The same layout, three short repeats (64 events per process), event-loop rate | 13,285 / 13,183 / 13,133, mean 13,200 | job 62875347 |
-| The same repeats without the end-of-run tail (estimate) | 15,086 / 15,063 / 14,985, mean 15,045 | same runs |
-| Best layout found, 128 processes x 2 threads, short run | 15,415 measured, 17,137 without the tail | job 62875347 |
+| Throughput, 16 processes x 8 threads (the production layout), long run, first start to last exit | **13,963 events per node-hour, 258 node-ms per event** | 16 x 1,024 events, job 62876519; the ledger headline |
+| The same run, event loops only | 14,379 events per node-hour, 250 node-ms per event | |
+| The same layout, three short repeats (64 events per process), event loops only | 13,285 / 13,183 / 13,133, mean 13,200 | job 62875347 |
+| The same repeats, first start to last exit | 10,061 / 10,132 / 10,149 (356 node-ms per event) | start-up is a quarter of these runs |
+| Best layout in the event loop, 128 processes x 2 threads, 8 events per process | 15,415 in the loop, 9,957 from first start to last exit | job 62875347; a short run |
 | CPU seconds per event, one thread, idle node | 23.9 (32 events) | job 62875347 |
 | CPU seconds per event, production layout, full node | 30.8 (1,024 events) | job 62875347 |
-| Peak resident memory, one thread | 2.0 GB | 32 events |
-| Peak resident memory, one 8-thread worker | 6.1 GB in the long run, 4.8 GB after 64 events | |
-| Peak resident memory, node, 16 x 8 | 91 GB in the long run, 69 GB after 64 events | |
-| Start-up and exit per process | 36 s | |
+| Peak resident memory, one thread | 1.99 GiB | 32 events |
+| Peak resident memory, one 8-thread worker | 5.97 GiB in the long run, 4.83 GiB after 64 events | |
+| Peak resident memory, node, 16 x 8 (sum over workers) | 90.7 GiB in the long run, 69.4 GiB after 64 events | |
+| Start-up plus exit per process | 36 s | |
 | Output on disk | 6.33 MB per event | |
 | Steps and tracks per event | 14.9 million steps, 1.6 million tracks | cost map, 128 events |
 
-The budget is 36 node-ms per event for the whole chain. Stock Geant4 alone is at 250.
+Memory is in GiB (2^30 bytes) throughout. In the long run every process simulates all
+golden inputs with its own seed, so the 16,384 simulated events come from 1,024 generator events.
+
+The budget is 36 node-ms per event for the whole chain. Stock Geant4 alone is at 258.
 
 ## What we did not expect
 
 The prior was that electromagnetic showers in the calorimeters dominate. The calorimeter part holds. The rest of
 the picture is different, and it changes what to attack first.
 
-1. Stock is about twice as fast as the ledger says. The imported row is a run with 32 events per process, in
-   which start-up and the idle tail at the end take a large part of the wall time. The cross-check in section 1
-   repeats that run. CPU time per event agrees with the earlier study, so the physics cost is the same and the
-   accounting differs. The same holds for the "first optimisation round": on event-loop rates from the archived
-   result files it is 2.4 times stock, where the ledger suggests 3.35 (issue #12).
+1. The imported ledger row understates stock for production-length runs. At the imported run length (32 events
+   per process) and on the same input, outer throughput is 8,315 events per node-hour here. The imported row
+   has 6,517, so the like-for-like factor is 1.28, and most of it is the shorter start-up. The factor of about 2
+   between the imported row and the long run comes from the run length and the timer: in a long run, start-up
+   and the idle tail no longer weigh. The cross-check table in section 1 has the figures. CPU time per event agrees with the earlier study. The "first optimisation
+   round" was a short run too: on event-loop rates from the archived result files it is 2.4 times stock, where
+   the ledger suggests 3.35 (issue #12).
 2. Neutrons take a quarter of the stepping time (26%). Electrons take 34% and photons 25%. An event has 4.0
    million neutron steps, and 3.5 million of them end on a volume boundary.
 3. Geometry limits most steps. Of all steps, 68% end on a volume boundary and not on a physics process, and they
@@ -47,15 +52,16 @@ the picture is different, and it changes what to attack first.
 6. The stock multithreaded run is not bit-reproducible. Two runs with the same seed and 8 threads differ in about
    two thirds of the events (issue #10). With one thread the run is reproducible, across nodes and jobs. With one
    thread it also stores every event twice (issue #5).
-7. Threads lower the throughput. One process that fills all cores with threads reaches 59% of the rate that
-   independent one-thread runs would give, and one process with 256 threads is the slowest way to fill a node. More and smaller processes are faster and need
-   more memory (table in section 4). Memory also grows with run length: the long run needs 91 GB where the
-   64-event repeats need 69 GB.
-8. Output writing is 0.3% of the cycles in the event loop. Start-up is 36 s per process, even with the Geant4 data
-   on memory-backed local disk.
+7. Threads lower the throughput. One process that fills the cores with threads reaches 40% of the rate of
+   independent one-thread runs, measured over its event loop. With the end-of-run tail removed the estimate is 59%. One process with 256
+   threads is the slowest way to fill a node. More and smaller processes are faster and need
+   more memory (table in section 4). Memory also grows with run length: the long run needs 90.7 GiB where the
+   64-event repeats need 69.4 GiB.
+8. Output writing is 0.3% of the cycles in the event loop. Start-up plus exit is 36 s per process, even with the
+   Geant4 data on memory-backed local disk.
 9. A 0.1% equivalence test needs about 100,000 events per sample. Stock against stock with another seed is
    inconclusive on every primary quantity with 1,024 events (issue #13).
-10. Event generation costs more than stock Geant4: 407 node-ms per event, on a node that is 3% busy
+10. Event generation costs more than stock Geant4: 411 node-ms per event, on a node that is 3% busy
     ([generation.md](generation.md), issue #14).
 
 ## How it was measured
@@ -72,23 +78,24 @@ AMD EPYC 7763, 128 cores with two hardware threads each, 512 GB.
 
 ## 1. Throughput
 
-| Run | Job | Host | Events | Events per node-hour (event loop) | Without the end-of-run tail | Node-ms per event | At production run length | Outer, this run | CPU-s per event | Start-up and exit (s) | Peak RSS per worker (GB) | Peak RSS, node (GB) | Output MB per event |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| repeat 1 | 62875347 | nid200037 | 1,024 | 13,285 | 15,086 | 271.0 | 13,200 | 10,061 | 30.75 | 36 | 4.68 | 68.5 | 6.33 |
-| repeat 2 | 62875347 | nid200037 | 1,024 | 13,183 | 15,063 | 273.1 | 13,100 | 10,132 | 30.82 | 35 | 4.75 | 68.3 | 6.33 |
-| repeat 3 | 62875347 | nid200037 | 1,024 | 13,132 | 14,985 | 274.1 | 13,051 | 10,149 | 30.96 | 35 | 4.83 | 69.4 | 6.34 |
-| seed 2002 | 62875347 | nid200037 | 1,024 | 12,943 | 15,056 | 278.1 | 12,863 | 10,250 | 31.05 | 36 | 4.72 | 68.9 | 6.34 |
-| pinned | 62875347 | nid200037 | 1,024 | 13,326 | 15,205 | 270.1 | 13,243 | 10,139 | 30.45 | 34 | 4.76 | 69.2 | 6.36 |
-| long run, 1,024 events per process | 62876519 | nid200058 | 16,384 | 14,379 | 14,824 | 250.4 | 14,279 | 13,963 | 31.02 | 36 | 5.97 | 90.7 | 6.33 |
+| Run | Job | Host | Events | Events per node-hour (event loop) | Without the end-of-run tail | In-loop node-ms per event | At production run length | First start to last exit (outer) | Outer node-ms per event | CPU-s per event | Start-up and exit (s) | Peak RSS per worker (GiB) | Peak RSS, node (GiB) | Output MB per event |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| repeat 1 | 62875347 | nid200037 | 1,024 | 13,285 | 15,086 | 271.0 | 13,200 | 10,061 | 357.8 | 30.75 | 36 | 4.68 | 68.5 | 6.33 |
+| repeat 2 | 62875347 | nid200037 | 1,024 | 13,183 | 15,063 | 273.1 | 13,100 | 10,132 | 355.3 | 30.82 | 35 | 4.75 | 68.3 | 6.33 |
+| repeat 3 | 62875347 | nid200037 | 1,024 | 13,132 | 14,985 | 274.1 | 13,051 | 10,149 | 354.7 | 30.96 | 35 | 4.83 | 69.4 | 6.34 |
+| seed 2002 | 62875347 | nid200037 | 1,024 | 12,943 | 15,056 | 278.1 | 12,863 | 10,250 | 351.2 | 31.05 | 36 | 4.72 | 68.9 | 6.34 |
+| pinned | 62875347 | nid200037 | 1,024 | 13,326 | 15,205 | 270.1 | 13,243 | 10,139 | 355.1 | 30.45 | 34 | 4.76 | 69.2 | 6.36 |
+| long run, 1,024 events per process | 62876519 | nid200058 | 16,384 | 14,379 | 14,824 | 250.4 | 14,279 | 13,963 | 257.8 | 31.02 | 36 | 5.97 | 90.7 | 6.33 |
 
-"Event loop" is events divided by the time from the first event to the last in each process, summed over
-processes. In the 64-event runs the threads run out of events one after the other, and that idle tail is inside
+The ledger headline is the outer rate of the long run: all events divided by the time from the first process
+start to the last process exit. "Event loop" is events divided by the time from the first event to the last in
+each process, summed over processes. In the 64-event runs the threads run out of events one after the other, and that idle tail is inside
 the event-loop time. The column "without the end-of-run tail" divides thread count times events by thread time
 (defined in [the suite page](suite.md)). The long run is the direct measurement: with 128 events per thread the
-tail is 3% of the event loop. It gives 14,379 events per node-hour. The tail-free estimate from the short repeats is 15,045, which is 4.6% higher. The tail-free column is
+tail is 3% of the event loop. Over the event loops it gives 14,379 events per node-hour. The tail-free estimate from the short repeats is 15,045, which is 4.6% higher. The tail-free column is
 therefore about 5% optimistic, here and in the packing table of section 4.
 
-Pinning each worker to its own eight cores changes nothing measurable (13,326 against 13,200).
+Pinning each worker to its own eight cores changes nothing measurable (13,326 against 13,200 in the loop).
 
 ### Cross-check against the imported ledger row
 
@@ -101,7 +108,7 @@ Pinning each worker to its own eight cores changes nothing measurable (13,326 ag
 
 ## 2. CPU time per event and memory
 
-| Events | CPU-s per event (event loop) | CPU-s per event (inside the event action) | Median | Min | Max | Peak RSS (GB) | Start-up and exit (s) | Job | Host |
+| Events | CPU-s per event (event loop) | CPU-s per event (inside the event action) | Median | Min | Max | Peak RSS (GiB) | Start-up and exit (s) | Job | Host |
 |---|---|---|---|---|---|---|---|---|---|
 | 32 | 23.91 | 23.49 | 21.32 | 10.46 | 47.32 | 1.99 | 32 | 62875347 | nid200040 |
 
@@ -110,16 +117,17 @@ the event action leaves the output out and is the cleaner figure: 23.5 s per eve
 32 events inside the production layout on a full node take 29.9 s, which is 27% more. (The two runs use different
 random streams, so this compares samples of the same events.) Event to event the time ranges from 10 to 47 s.
 
-Memory grows by about 0.3 GB per thread (thread table in section 4). It also grows with the length of the run
-until the largest events have been seen. An 8-thread worker holds 4.6 GB after 64 events. It levels off near
-5.9 GB after about 500 events, so the short runs understate the memory of a production run by a quarter.
+Memory grows by about 0.3 GiB per thread (thread table in section 4). It also grows with the length of the run
+until the largest events have been seen. An 8-thread worker holds 4.6 GiB after 64 events. It levels off near
+5.9 GiB after about 500 events, so the short runs understate the memory of a production run by a quarter.
 
 ![Resident memory of the production layout](img/memory_16x8.png)
 
 ## 3. The cost map
 
-128 events, one thread per process, with the stepping profiler of `bench/plugin`. The profiler slows the run by
-10.7%. Shares are of the time seen by the stepping action; another 10.7% of the event is spent outside stepping
+128 events, one thread per process, with the stepping profiler of `bench/plugin`. The profiler slows these ttbar
+events by a factor of 1.107. The factor depends on the kind of step: for neutral geantinos, whose steps are cheap,
+it is 1.188, and for charged geantinos 1.060. Shares are of the time seen by the stepping action; another 10.7% of the event is spent outside stepping
 (event set-up and the end-of-event work of the truth handler).
 
 | Events | Steps per event | Tracks per event | Mean time per step (ns) | CPU-s per event, profiled | Share of event time outside stepping | Profiler slow-down |
@@ -271,13 +279,13 @@ the function it was taken in.
 
 ### Geometry only, and single particles
 
-| Particle | Particles | Steps per particle | CPU microseconds per particle | ns per step | Steps by subdetector |
-|---|---|---|---|---|---|
-| geantino | 100000 | 721.3 | 586.0 | 812 | ECalBarrel 27%, ECalEndcap 25%, Pixels 7% |
-| chargedgeantino | 100000 | 758.4 | 1,670.2 | 2,202 | ECalBarrel 26%, ECalEndcap 24%, Pixels 7% |
+| Particle | Particles | Steps per particle | CPU microseconds per particle | ns per step | Profiler slow-down | Steps by subdetector |
+|---|---|---|---|---|---|---|
+| geantino | 100000 | 721.3 | 586.0 | 812 | x1.188 | ECalBarrel 27%, ECalEndcap 25%, Pixels 7% |
+| chargedgeantino | 100000 | 758.4 | 1,670.2 | 2,202 | x1.060 | ECalBarrel 26%, ECalEndcap 24%, Pixels 7% |
 
 A neutral geantino costs 812 ns per step with no physics at all. The mean step of the ttbar cost map costs
-1,816 ns with the profiler, about 1,640 ns without. A charged geantino in the field costs 2,202 ns per step.
+1,816 ns with the profiler, about 1,640 ns without (using the ttbar factor of 1.107). A charged geantino in the field costs 2,202 ns per step.
 
 | Particle | Energy (GeV) | Events | CPU-s per event | CPU-ms per GeV | Steps per event | Tracks per event | Largest subdetector |
 |---|---|---|---|---|---|---|---|
@@ -297,7 +305,7 @@ A neutral geantino costs 812 ns per step with no physics at all. The mean step o
 | mu- | 10 | 200 | 0.0158 | 1.58 | 6,030 | 1,488 | HCalEndcap (21%) |
 | mu- | 100 | 20 | 0.0481 | 0.48 | 22,526 | 7,141 | HCalEndcap (60%) |
 
-Electron, photon, pion and neutron showers all cost 16 to 30 CPU-ms per GeV. That is the profiled cost; divide by 1.107 for stock.
+Electron, photon, pion and neutron showers all cost 16 to 30 CPU-ms per GeV. The figures include the profiler, whose factor was not measured for single particles (for ttbar it is 1.107).
 
 ## 4. Scaling
 
@@ -318,7 +326,7 @@ predict it to 12%. The number of primary particles is a poor predictor (32%).
 
 ### Threads
 
-| Threads | Events | Events per hour (event loop) | Efficiency against 1 thread | Events per hour without the tail | Efficiency without the tail | Thread CPU-s per event | Thread utilisation | Peak RSS (GB) | Start-up and exit (s) |
+| Threads | Events | Events per hour (event loop, measured) | Efficiency, measured | Events per hour with the tail removed (estimate) | Efficiency with the tail removed | Thread CPU-s per event | Thread utilisation | Peak RSS (GiB) | Start-up and exit (s) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | 16 | 177 | 1.00 | 182 | 1.00 | 19.95 | 0.98 | 1.86 | 31 |
 | 2 | 16 | 353 | 1.00 | 371 | 1.02 | 20.09 | 0.99 | 2.13 | 30 |
@@ -333,31 +341,36 @@ predict it to 12%. The number of primary particles is a poor predictor (32%).
 ![Thread scaling](img/thread_scaling.png)
 
 Each point is one process on an otherwise idle node, with 4 events per thread from 8 threads up (16 events below
-that). "Efficiency" is the rate divided by the thread count times the one-thread rate. Thread CPU time per event
+that). "Efficiency" is the rate divided by the thread count times the one-thread rate. It is given twice: as measured
+over the event loop, and with the end-of-run tail removed, which is an estimate. At 128 threads the two are 40%
+and 59%. Thread CPU time per event
 includes the effect of a busier node (lower clock frequency, shared caches and memory); utilisation is thread CPU
 time inside events divided by thread count times event-loop time.
 
 ### Processes x threads
 
-| Layout | Threads in total | Events per process | Events per node-hour (event loop) | Without the end-of-run tail | Node-ms per event | At production run length | CPU-s per event | Start-up and exit (s) | Peak RSS per worker (GB) | Peak RSS, node (GB) |
+| Layout | Threads in total | Events per process | Events per node-hour (event loop) | Without the end-of-run tail | First start to last exit (outer) | At production run length | CPU-s per event | Start-up and exit (s) | Peak RSS per worker (GiB) | Peak RSS, node (GiB) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 x 256 | 256 | 1024 | 10,532 | 13,396 | 341.8 | 9,172 | 37.65 | 65 | 77.83 | 78 |
-| 4 x 64 | 256 | 256 | 13,083 | 16,791 | 275.2 | 12,707 | 54.77 | 42 | 21.58 | 83 |
-| 16 x 16 | 256 | 64 | 13,828 | 17,080 | 260.3 | 13,733 | 55.05 | 37 | 6.96 | 100 |
-| 32 x 8 | 256 | 32 | 14,316 | 17,054 | 251.5 | 14,266 | 55.89 | 36 | 4.63 | 124 |
-| 64 x 4 | 256 | 16 | 14,642 | 16,866 | 245.9 | 14,616 | 56.53 | 37 | 3.60 | 171 |
-| 128 x 2 | 256 | 8 | 15,415 | 17,137 | 233.5 | 15,398 | 56.48 | 42 | 2.49 | 261 |
-| 32 x 4 | 128 | 32 | 13,439 | 14,988 | 267.9 | 13,396 | 30.89 | 35 | 3.58 | 93 |
-| 64 x 2 | 128 | 16 | 14,111 | 15,038 | 255.1 | 14,086 | 31.12 | 36 | 2.87 | 141 |
-| 128 x 1 | 128 | 8 | 14,970 | 15,021 | 240.5 | 14,954 | 31.26 | 40 | 2.24 | 235 |
+| 1 x 256 | 256 | 1024 | 10,532 | 13,396 | 8,881 | 9,172 | 37.65 | 65 | 77.83 | 78 |
+| 4 x 64 | 256 | 256 | 13,083 | 16,791 | 10,670 | 12,707 | 54.77 | 42 | 21.58 | 83 |
+| 16 x 16 | 256 | 64 | 13,828 | 17,080 | 11,343 | 13,733 | 55.05 | 37 | 6.96 | 100 |
+| 32 x 8 | 256 | 32 | 14,316 | 17,054 | 10,810 | 14,266 | 55.89 | 36 | 4.63 | 124 |
+| 64 x 4 | 256 | 16 | 14,642 | 16,866 | 11,006 | 14,616 | 56.53 | 37 | 3.60 | 171 |
+| 128 x 2 | 256 | 8 | 15,415 | 17,137 | 9,957 | 15,398 | 56.48 | 42 | 2.49 | 261 |
+| 32 x 4 | 128 | 32 | 13,439 | 14,988 | 10,617 | 13,396 | 30.89 | 35 | 3.58 | 93 |
+| 64 x 2 | 128 | 16 | 14,111 | 15,038 | 9,697 | 14,086 | 31.12 | 36 | 2.87 | 141 |
+| 128 x 1 | 128 | 8 | 14,970 | 15,021 | 9,690 | 14,954 | 31.26 | 40 | 2.24 | 235 |
 
 ![Packing](img/packing.png)
 
 All 1,024 events are shared between the processes of a layout, so layouts with more threads in total have fewer
-events per thread and a relatively longer tail. The tail-free column is the fairer comparison. In it, the layouts
+events per thread and a relatively longer tail. The outer column shows what these short runs delivered. The layout with the most processes leads in the loop
+and is behind 16 x 16 from first start to last exit, because start-up dominates its 8-event runs. No layout other than 16 x 8 has a
+long run, so none of these figures is a ledger headline. The tail-free column is the fairer comparison of the
+layouts as such. In it, the layouts
 that fill all 256 hardware threads with at least 4 processes all give about 17,000 events per node-hour. The
 layouts on 128 threads all give about 15,000, so hyperthreading is worth 14%. Within each group the layouts differ
-in memory and hardly in speed.
+in memory and hardly in speed. These are estimates; only 16 x 8 has been checked against a long run.
 
 ## 5. Output
 

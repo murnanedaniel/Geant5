@@ -1,9 +1,9 @@
-date,stage,config,events_per_node_hour,node_ms_per_event,peak_rss_gb_per_node,physics_gate,status,source
-2026-11-23,geant4,stock sw:pr-8 16x8 threads,6517,552,,reference,imported,ColliderML ddsim_speedup_2026-11-23
-2026-11-23,geant4,optimised stage 5 16x16 threads,21846,165,68,FAILED (PU200 PFO energy -1.43% vs seed -0.32%),imported,ColliderML ddsim_speedup_2026-11-23
-2026-12-06,tracking,v23 rehearsal 16 runs per node,52500,69,175,reference,imported,ColliderML v23 extension rehearsal
-2026-12-06,pandora,fast build 8 runs per node,76700,47,308,bit-identical to previous build,imported,ColliderML v23 extension rehearsal
-2026-12-08,geant4,stock sw:pr-9 16x8 threads; long run of 1024 events per process; event-loop rate,14379,250,91,reference (bit-reproducible with one thread only: issue 10),measured,results/baseline-2026-12-08/62876519/throughput_16x8_longrun.json
-2026-12-08,geant4,stock sw:pr-9 16x8 threads; mean of 3 repeats of 64 events per process; event-loop rate,13200,273,69,reference,measured,results/baseline-2026-12-08/62875347/throughput_16x8_rep1.json (and rep2 rep3)
-2026-12-08,geant4,stock sw:pr-9 128x2 threads; 8 events per process; event-loop rate,15415,234,261,reference,measured,results/baseline-2026-12-08/62875347/packing.json
-2026-12-08,generation,MadGraph5_aMC@NLO 3.5.8 FxFx ttbar 0-2 jets + Pythia 8; one run of 17500 requested events per node (Release 1 procedure); node 3% busy,8848,407,,not applicable,measured,results/baseline-2026-12-08/62876519/generation.json
+date,stage,config,events_per_node_hour,events_per_node_hour_in_loop,node_ms_per_event,peak_rss_gib_per_node,physics_gate,status,source
+2026-11-23,geant4,stock sw:pr-8 16x8 threads,6517,,552,,reference,imported,ColliderML ddsim_speedup_2026-11-23
+2026-11-23,geant4,optimised stage 5 16x16 threads,21846,,165,68,FAILED (PU200 PFO energy -1.43% vs seed -0.32%),imported,ColliderML ddsim_speedup_2026-11-23
+2026-12-06,tracking,v23 rehearsal 16 runs per node,52500,,69,175,reference,imported,ColliderML v23 extension rehearsal
+2026-12-06,pandora,fast build 8 runs per node,76700,,47,308,bit-identical to previous build,imported,ColliderML v23 extension rehearsal
+2026-12-08,geant4,stock sw:pr-9 16x8 threads; long run of 1024 events per worker (16384 simulations of the 1024 golden inputs with 16 seeds),13963,14379,258,90.7,reference (bit-reproducible with one thread only: issue 10),measured,results/baseline-2026-12-08/62876519/throughput_16x8_longrun.json
+2026-12-08,geant4,stock sw:pr-9 16x8 threads; short run: mean of 3 repeats of 64 events per worker; in-loop only,,13200,,69.4,reference,measured,results/baseline-2026-12-08/62875347/throughput_16x8_rep1.json (and rep2 rep3)
+2026-12-08,geant4,stock sw:pr-9 128x2 threads; short run: 8 events per worker; in-loop only,,15415,,261.3,reference,measured,results/baseline-2026-12-08/62875347/packing.json
+2026-12-08,generation,MadGraph5_aMC@NLO 3.5.8 FxFx ttbar 0-2 jets + Pythia 8; one run of 17500 requested events per node (Release 1 procedure); tarball staging included; HepMC splitting excluded; node 3% busy,8759,,411,,not applicable,measured,results/baseline-2026-12-08/62876519/generation.json

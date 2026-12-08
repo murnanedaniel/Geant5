@@ -52,12 +52,15 @@ Throughput is measured with all workers of a layout started together on one node
   the start of the first event to the end of the last one in that process. This is the figure for long production
   runs, where start-up is negligible.
 - *Outer* events per node-hour: all events divided by the time from the first process start to the last process
-  exit. In a short benchmark run this is dominated by start-up, which takes more than a minute per process.
+  exit. On a long run (at least 1,024 events per worker) this is the ledger headline, because it is what a
+  production run delivers. In a short benchmark run it is dominated by start-up (36 s per process here).
 - *At production run length*: the steady rate with one measured start-up charged per 1,280 events, which is the
   ColliderML run length.
 - *CPU seconds per event*: process CPU time over the event loop divided by events (`cpu_s_per_event_loop`). The
   per-event records also give the thread CPU time inside the event action alone, which leaves out reading the
   input and writing the output.
+- Memory is in binary units. The result fields named `..._mb` and `..._gb` hold MiB and GiB (2^20 and 2^30
+  bytes); the documentation and the ledger say GiB.
 - *Peak RSS per worker*: `ru_maxrss` of the worker process. *Per node*: the largest sum of worker RSS seen by a
   one-second sampler, and next to it the largest drop in `MemAvailable`.
 
