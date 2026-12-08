@@ -109,6 +109,10 @@ if n:
     res["events_per_node_hour"] = round(n / wall * 3600.0, 1)
     res["cpu_s_per_event"] = round(res["phases"]["whole_run"]["node_cpu_s"] / n, 3)
     res["cpu_s_per_event_time_v"] = round((res["user_cpu_s"] + res["sys_cpu_s"]) / n, 3)
+    # Ledger convention: tarball staging inside, HepMC splitting outside.
+    staged = wall + res["stage_tarball_wall_s"]
+    res["node_ms_per_event_with_staging"] = round(1000.0 * staged / n, 2)
+    res["events_per_node_hour_with_staging"] = round(n / staged * 3600.0, 1)
 json.dump(res, open(sys.argv[1], "w"), indent=1)
 print(json.dumps({k: res[k] for k in res if k not in ("cards",)}, indent=1))
 PY

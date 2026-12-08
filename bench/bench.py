@@ -35,6 +35,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 STEERING = os.path.join(REPO, "stack", "ddsim_golden.py")
+STEERING_EXTRA = []  # --kill-calo and other options passed to every worker
 PRODUCTION_EVENTS_PER_RUN = 1280  # events per ddsim process in ColliderML production
 
 
@@ -91,6 +92,7 @@ def metadata(measurement, args):
         "overrides": {k: os.environ[k] for k in ("G5_G4_PREFIX", "G5_DD4HEP_PREFIX", "G5_ODD_COMPACT")
                       if os.environ.get(k)},
         "label": getattr(args, "label", None),
+        "steering_extra": list(STEERING_EXTRA),
     }
     inp = getattr(args, "input", None)
     if inp:
@@ -221,6 +223,7 @@ def worker_command(spec, out_dir):
     if spec.get("profile"):
         cmd.append("--profile-steps")
     cmd += spec.get("extra", [])
+    cmd += STEERING_EXTRA
     return wdir, cmd
 
 
@@ -568,16 +571,27 @@ def cmd_single_particle(args):
             n = max(args.min_events, int(round(args.gev_budget / e)))
             specs.append({"tag": "%s_%gGeV" % (part.replace("+", "p").replace("-", "m"), e), "gun": part,
                           "gun_energy": e, "events": n, "threads": 1, "seed": args.seed, "cpus": sets[i],
-                          "profile": True})
+                          "profile": not args.no_profile})
             i += 1
     out = run_pool(specs, args.out_dir, keep_output=False)
     points = []
     for w, s in zip(out["workers"], specs):
         pt = {"particle": s["gun"], "energy_gev": s["gun_energy"], "events": s["events"], "ok": w["ok"], "worker": w}
         if w["ok"]:
-            agg = cm.aggregate([w["plugin_json"]])
             pt["cpu_s_per_event"] = round(w["event_cpu_s_sum"] / s["events"], 5)
             pt["cpu_s_per_gev"] = round(w["event_cpu_s_sum"] / s["events"] / s["gun_energy"], 5)
+            pt["peak_rss_mb"] = w["peak_rss_mb"]
+            with open(w["plugin_json"]) as f:
+                ev = json.load(f)["events"]
+            if ev:
+                # Resident memory after the first event and at the end: the growth is what
+                # the showers add on top of geometry and physics tables.
+                pt["hwm_after_first_event_mb"] = round(ev[0]["hwm_kb"] / 1024.0, 1)
+                pt["hwm_at_end_mb"] = round(max(e["hwm_kb"] for e in ev) / 1024.0, 1)
+            if args.no_profile:
+                points.append(pt)
+                continue
+            agg = cm.aggregate([w["plugin_json"]])
             pt["steps_per_event"] = round(agg["totals"]["steps"] / s["events"], 1)
             pt["tracks_per_event"] = round(agg["totals"]["tracks"] / s["events"], 1)
             pt["by_subdetector"] = agg["by_subdetector"]
@@ -586,12 +600,14 @@ def cmd_single_particle(args):
         points.append(pt)
     res["points"] = points
     res["pool"] = out["pool"]
-    res["note"] = "times include the step profiler; divide by the costmap profiler_overhead ratio for stock cost"
+    res["note"] = ("no step profiler: times are stock" if args.no_profile else
+                   "times include the step profiler; divide by the costmap profiler_overhead ratio for stock cost")
     write_result(args, res)
     for pt in points:
         if pt["ok"]:
-            print("%-8s %6g GeV: %.4f CPU-s/event, %.5f CPU-s/GeV, %.0f steps/event"
-                  % (pt["particle"], pt["energy_gev"], pt["cpu_s_per_event"], pt["cpu_s_per_gev"], pt["steps_per_event"]))
+            print("%-8s %6g GeV: %.4f CPU-s/event, %.5f CPU-s/GeV, %s steps/event"
+                  % (pt["particle"], pt["energy_gev"], pt["cpu_s_per_event"], pt["cpu_s_per_gev"],
+                     pt.get("steps_per_event", "-")))
     return 0 if out["pool"]["all_ok"] else 1
 
 
@@ -690,6 +706,8 @@ def main(argv=None):
         p.add_argument("--seed", type=int, default=1001)
         p.add_argument("--label", default=None, help="free text stored in the result")
         p.add_argument("--keep-output", action="store_true", help="keep the EDM4hep files")
+        p.add_argument("--kill-calo", action="store_true",
+                       help="kill test (issue 1): every worker stops tracks at the calorimeter envelopes")
         p.add_argument("--core-offset", type=int, default=0,
                        help="skip this many physical cores when pinning, to share a node between measurements")
 
@@ -747,6 +765,8 @@ def main(argv=None):
     p.add_argument("--energies", type=lambda s: [float(x) for x in s.split(",")], default=[1.0, 10.0, 100.0])
     p.add_argument("--gev-budget", type=float, default=2000.0, help="events per point = budget / energy")
     p.add_argument("--min-events", type=int, default=20)
+    p.add_argument("--no-profile", action="store_true",
+                   help="event action only: stock times and memory, no steps or tracks per event")
     p.set_defaults(fn=cmd_single_particle)
 
     p = sub.add_parser("geantino")
@@ -771,6 +791,8 @@ def main(argv=None):
     sys.path.insert(0, HERE)
     global CORE_OFFSET
     CORE_OFFSET = args.core_offset
+    if getattr(args, "kill_calo", False):
+        STEERING_EXTRA.append("--kill-calo")
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     return args.fn(args)
 

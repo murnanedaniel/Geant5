@@ -1,0 +1,2 @@
+stat_l2 cpus=64 build=stock threads=1 wrap=stat:l2_cache_req_stat.ic_dc_miss_in_l2:u,l2_cache_req_stat.ic_dc_hit_in_l2:u,ls_dmnd_fills_from_sys.ext_cache_local:u,ls_dmnd_fills_from_sys.mem_io_remote:u,ls_dmnd_fills_from_sys.ext_cache_remote:u args=
+rc=0

@@ -1,0 +1,2 @@
+stat_stall cpus=80 build=stock threads=1 wrap=stat:de_dis_dispatch_token_stalls2.retire_token_stall:u,de_dis_dispatch_token_stalls1.load_queue_rsrc_stall:u,de_dis_dispatch_token_stalls1.store_queue_rsrc_stall:u,de_dis_uop_queue_empty_di0:u,ex_ret_ops:u args=
+rc=0

@@ -1,0 +1,377 @@
+{
+ "schema": "geant5-digi-reco/1",
+ "measurement": "digi-reco-v23",
+ "date_utc": "2026-12-08T15:32:04Z",
+ "slurm_job_id": "62879736",
+ "host": "nid200114",
+ "image": "localhost/colliderml/sw:pr-8-vtxlinks-20261121b",
+ "repo": "/global/cfs/cdirs/m4958/usr/danieltm/ColliderML/software/colliderml-release-2/testbed/v23_plan/r10/extension/repoA",
+ "pool": "/pscratch/sd/d/danieltm/geant5_issue1/62879736/longkeep/longkeep",
+ "events_per_run": 1024,
+ "threads_per_run": 16,
+ "runs": 16,
+ "runs_ok": 16,
+ "wall_s_first_start_to_last_exit": 184.14,
+ "events_total": 16384,
+ "events_per_node_hour_outer": 320313.2,
+ "node_ms_per_event_outer": 11.24,
+ "cpu_s_per_event": 0.3809,
+ "cpu_node_ms_per_event": 2.98,
+ "events_per_node_hour_in_process": 683471.8,
+ "node_ms_per_event_in_process": 5.27,
+ "process_wall_s_mean": 86.3,
+ "container_overhead_s": 89.7,
+ "peak_rss_gib_per_run_max": 5.07,
+ "output_mb_per_event": 1.491,
+ "acts_thread_s_per_event": 0.8318,
+ "algorithms": [
+  {
+   "name": "Algorithm:ArrowMeasurementOutputConverter",
+   "time_s": 3625.38,
+   "share": 0.266
+  },
+  {
+   "name": "Algorithm:ArrowSimHitOutputConverter",
+   "time_s": 3584.59,
+   "share": 0.263
+  },
+  {
+   "name": "Writer:ParquetWriter",
+   "time_s": 1136.12,
+   "share": 0.0834
+  },
+  {
+   "name": "Writer:RootMeasurementWriter",
+   "time_s": 1102.57,
+   "share": 0.0809
+  },
+  {
+   "name": "Algorithm:DigitizationAlgorithm",
+   "time_s": 725.08,
+   "share": 0.0532
+  },
+  {
+   "name": "Algorithm:TrackFindingAlgorithm",
+   "time_s": 724.25,
+   "share": 0.0531
+  },
+  {
+   "name": "Algorithm:TrackFittingAlgorithm",
+   "time_s": 678.92,
+   "share": 0.0498
+  },
+  {
+   "name": "Writer:RootParticleWriter",
+   "time_s": 480.67,
+   "share": 0.0353
+  },
+  {
+   "name": "Writer:PodioWriter",
+   "time_s": 435.35,
+   "share": 0.0319
+  },
+  {
+   "name": "Reader:PodioReader",
+   "time_s": 322.23,
+   "share": 0.0236
+  },
+  {
+   "name": "Algorithm:EDM4hepSimInputConverter",
+   "time_s": 229.47,
+   "share": 0.0168
+  },
+  {
+   "name": "Algorithm:TrackTruthMatcher",
+   "time_s": 136.96,
+   "share": 0.0101
+  },
+  {
+   "name": "Algorithm:RefittingAlgorithm",
+   "time_s": 110.61,
+   "share": 0.0081
+  },
+  {
+   "name": "Algorithm:AdaptiveMultiVertexFinder",
+   "time_s": 91.16,
+   "share": 0.0067
+  },
+  {
+   "name": "Algorithm:EDM4hepTrackOutputConverter",
+   "time_s": 35.62,
+   "share": 0.0026
+  },
+  {
+   "name": "Writer:RootVertexNTupleWriter",
+   "time_s": 26.93,
+   "share": 0.002
+  },
+  {
+   "name": "Algorithm:ParticleSelector",
+   "time_s": 26.35,
+   "share": 0.0019
+  },
+  {
+   "name": "Algorithm:GridTripletSeedingAlgorithm",
+   "time_s": 25.19,
+   "share": 0.0018
+  },
+  {
+   "name": "Writer:RootTrackSummaryWriter",
+   "time_s": 24.3,
+   "share": 0.0018
+  },
+  {
+   "name": "Algorithm:ArrowParticleOutputConverter",
+   "time_s": 16.61,
+   "share": 0.0012
+  },
+  {
+   "name": "Writer:RootTrackFitterPerformanceWriter",
+   "time_s": 16.41,
+   "share": 0.0012
+  },
+  {
+   "name": "Writer:RootMeasurementPerformanceWriter",
+   "time_s": 14.27,
+   "share": 0.001
+  },
+  {
+   "name": "Writer:RootTrackFinderPerformanceWriter",
+   "time_s": 12.58,
+   "share": 0.0009
+  },
+  {
+   "name": "Algorithm:TrackParamsEstimationAlgorithm",
+   "time_s": 8.97,
+   "share": 0.0007
+  },
+  {
+   "name": "Algorithm:SpacePointMaker",
+   "time_s": 8.89,
+   "share": 0.0007
+  },
+  {
+   "name": "Algorithm:ArrowTrackOutputConverter",
+   "time_s": 7.24,
+   "share": 0.0005
+  },
+  {
+   "name": "Algorithm:GreedyAmbiguityResolutionAlgorithm",
+   "time_s": 6.58,
+   "share": 0.0005
+  },
+  {
+   "name": "Algorithm:TruthSeedingAlgorithm",
+   "time_s": 4.54,
+   "share": 0.0003
+  },
+  {
+   "name": "Algorithm:ProtoTracksToTracks",
+   "time_s": 4.26,
+   "share": 0.0003
+  },
+  {
+   "name": "Writer:VertexTrackLinkWriter",
+   "time_s": 2.91,
+   "share": 0.0002
+  },
+  {
+   "name": "Algorithm:VertexTruthMatcher",
+   "time_s": 1.18,
+   "share": 0.0001
+  },
+  {
+   "name": "Algorithm:TrackSelector",
+   "time_s": 0.52,
+   "share": 0.0
+  },
+  {
+   "name": "Algorithm:SeedsToProtoTracks",
+   "time_s": 0.48,
+   "share": 0.0
+  },
+  {
+   "name": "Algorithm:TracksToParameters",
+   "time_s": 0.42,
+   "share": 0.0
+  }
+ ],
+ "per_run": [
+  {
+   "run": 0,
+   "rc": 0,
+   "start": 1796743833.2353964,
+   "end": 1796743919.0264637,
+   "wall_s": 85.79106736183167,
+   "user_s": 324.103758,
+   "sys_s": 62.070529,
+   "maxrss_kb": 5183216,
+   "outputs_bytes": 1530825729
+  },
+  {
+   "run": 1,
+   "rc": 0,
+   "start": 1796743828.361578,
+   "end": 1796743914.6713953,
+   "wall_s": 86.30981731414795,
+   "user_s": 327.098049,
+   "sys_s": 62.25766,
+   "maxrss_kb": 5218420,
+   "outputs_bytes": 1529292821
+  },
+  {
+   "run": 2,
+   "rc": 0,
+   "start": 1796743828.610598,
+   "end": 1796743916.1958718,
+   "wall_s": 87.58527374267578,
+   "user_s": 323.46561,
+   "sys_s": 66.294178,
+   "maxrss_kb": 4988800,
+   "outputs_bytes": 1524219220
+  },
+  {
+   "run": 3,
+   "rc": 0,
+   "start": 1796743829.1365023,
+   "end": 1796743914.6123784,
+   "wall_s": 85.47587609291077,
+   "user_s": 331.397094,
+   "sys_s": 63.225668,
+   "maxrss_kb": 4979332,
+   "outputs_bytes": 1525407051
+  },
+  {
+   "run": 4,
+   "rc": 0,
+   "start": 1796743833.174364,
+   "end": 1796743918.9933636,
+   "wall_s": 85.81899952888489,
+   "user_s": 327.386485,
+   "sys_s": 62.326452,
+   "maxrss_kb": 5095632,
+   "outputs_bytes": 1530119189
+  },
+  {
+   "run": 5,
+   "rc": 0,
+   "start": 1796743830.9539084,
+   "end": 1796743917.2872021,
+   "wall_s": 86.33329367637634,
+   "user_s": 325.019237,
+   "sys_s": 63.775907,
+   "maxrss_kb": 5120928,
+   "outputs_bytes": 1520583271
+  },
+  {
+   "run": 6,
+   "rc": 0,
+   "start": 1796743828.3650181,
+   "end": 1796743914.0156958,
+   "wall_s": 85.65067768096924,
+   "user_s": 327.862677,
+   "sys_s": 60.41832,
+   "maxrss_kb": 5073680,
+   "outputs_bytes": 1526195430
+  },
+  {
+   "run": 7,
+   "rc": 0,
+   "start": 1796743829.9527686,
+   "end": 1796743916.9188578,
+   "wall_s": 86.96608924865723,
+   "user_s": 329.648897,
+   "sys_s": 61.411275,
+   "maxrss_kb": 5115140,
+   "outputs_bytes": 1522691149
+  },
+  {
+   "run": 8,
+   "rc": 0,
+   "start": 1796743830.0670514,
+   "end": 1796743914.5750997,
+   "wall_s": 84.50804829597473,
+   "user_s": 328.936043,
+   "sys_s": 60.665898,
+   "maxrss_kb": 5103116,
+   "outputs_bytes": 1526764094
+  },
+  {
+   "run": 9,
+   "rc": 0,
+   "start": 1796743829.682067,
+   "end": 1796743915.150967,
+   "wall_s": 85.46889996528625,
+   "user_s": 327.127689,
+   "sys_s": 61.585104,
+   "maxrss_kb": 5119872,
+   "outputs_bytes": 1528199270
+  },
+  {
+   "run": 10,
+   "rc": 0,
+   "start": 1796743834.0836577,
+   "end": 1796743920.4556253,
+   "wall_s": 86.37196755409241,
+   "user_s": 327.186612,
+   "sys_s": 63.548104,
+   "maxrss_kb": 5315280,
+   "outputs_bytes": 1521173771
+  },
+  {
+   "run": 11,
+   "rc": 0,
+   "start": 1796743829.5364025,
+   "end": 1796743916.5005927,
+   "wall_s": 86.96419024467468,
+   "user_s": 329.770678,
+   "sys_s": 62.654694,
+   "maxrss_kb": 5211972,
+   "outputs_bytes": 1527309452
+  },
+  {
+   "run": 12,
+   "rc": 0,
+   "start": 1796743831.7682245,
+   "end": 1796743917.737744,
+   "wall_s": 85.96951961517334,
+   "user_s": 336.003237,
+   "sys_s": 60.47341,
+   "maxrss_kb": 5194228,
+   "outputs_bytes": 1524882775
+  },
+  {
+   "run": 13,
+   "rc": 0,
+   "start": 1796743834.4754648,
+   "end": 1796743922.7830374,
+   "wall_s": 88.30757260322571,
+   "user_s": 324.308861,
+   "sys_s": 61.135902,
+   "maxrss_kb": 5046232,
+   "outputs_bytes": 1530512805
+  },
+  {
+   "run": 14,
+   "rc": 0,
+   "start": 1796743833.7926085,
+   "end": 1796743921.0595741,
+   "wall_s": 87.26696562767029,
+   "user_s": 324.703534,
+   "sys_s": 61.019809,
+   "maxrss_kb": 4976212,
+   "outputs_bytes": 1529414016
+  },
+  {
+   "run": 15,
+   "rc": 0,
+   "start": 1796743831.995106,
+   "end": 1796743918.1301653,
+   "wall_s": 86.13505935668945,
+   "user_s": 331.664539,
+   "sys_s": 61.872703,
+   "maxrss_kb": 5164280,
+   "outputs_bytes": 1525225086
+  }
+ ]
+}

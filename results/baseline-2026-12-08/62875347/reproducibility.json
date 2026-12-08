@@ -1,0 +1,323 @@
+{
+ "schema": "geant5-bench/1",
+ "measurement": "reproducibility",
+ "date_utc": "2026-12-08T12:51:47Z",
+ "slurm_job_id": "62875347",
+ "git_commit": "21463beb8d7accc7655a88d045694d73357b371b",
+ "image": "ghcr.io/opendatadetector/sw:pr-9",
+ "image_digest": "sha256:d91907fa137af5321ea2d5cacd16e3dd13b6464f07b403cc24af4ec5b4dc0b1b",
+ "host": "nid200040",
+ "cpu": {
+  "model": "AMD EPYC 7763 64-Core Processor",
+  "logical_cpus": 256,
+  "usable_cpus": 256,
+  "mem_total_gb": 503.1
+ },
+ "command": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/Geant5/bench/bench.py reproducibility --input /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/data/golden/ttbar_pu0_1024.hepmc3 --result /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/reproducibility.json --out-dir /pscratch/sd/d/danieltm/geant5_wp0/62875347/costmap/repro --events 16 --threads 8 --core-offset 32",
+ "overrides": {
+  "G5_ODD_COMPACT": "/opt/odd/xml/OpenDataDetector.xml"
+ },
+ "label": null,
+ "input": {
+  "path": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/data/golden/ttbar_pu0_1024.hepmc3",
+  "sha256": "a38a3e5cf80fc775f837b22826379060157b190761fe3449703dd83198a310bf",
+  "events": 1024
+ },
+ "workers": [
+  {
+   "tag": "A_T1",
+   "rc": 0,
+   "events": 16,
+   "threads": 1,
+   "seed": 1001,
+   "first_event": 0,
+   "cpus": [
+    32
+   ],
+   "wall_s": 392.456,
+   "user_cpu_s": 387.94,
+   "sys_cpu_s": 1.633,
+   "peak_rss_mb": 1915.6,
+   "profile": false,
+   "output_bytes": 155111200,
+   "events_done": 16,
+   "loop_wall_s": 357.461431,
+   "loop_cpu_s": 356.795009,
+   "init_and_exit_wall_s": 34.995,
+   "event_cpu_s_sum": 350.64,
+   "event_cycle_cpu_s_sum": 356.785,
+   "plugin_json": "/pscratch/sd/d/danieltm/geant5_wp0/62875347/costmap/repro/A_T1/bench.json",
+   "ok": true
+  },
+  {
+   "tag": "B_T1",
+   "rc": 0,
+   "events": 16,
+   "threads": 1,
+   "seed": 1001,
+   "first_event": 0,
+   "cpus": [
+    33
+   ],
+   "wall_s": 392.851,
+   "user_cpu_s": 389.077,
+   "sys_cpu_s": 1.502,
+   "peak_rss_mb": 1917.3,
+   "profile": false,
+   "output_bytes": 155111255,
+   "events_done": 16,
+   "loop_wall_s": 357.628902,
+   "loop_cpu_s": 357.415389,
+   "init_and_exit_wall_s": 35.222,
+   "event_cpu_s_sum": 351.248,
+   "event_cycle_cpu_s_sum": 357.405,
+   "plugin_json": "/pscratch/sd/d/danieltm/geant5_wp0/62875347/costmap/repro/B_T1/bench.json",
+   "ok": true
+  },
+  {
+   "tag": "C_T8",
+   "rc": 0,
+   "events": 16,
+   "threads": 8,
+   "seed": 1001,
+   "first_event": 0,
+   "cpus": [
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41
+   ],
+   "wall_s": 99.068,
+   "user_cpu_s": 400.508,
+   "sys_cpu_s": 5.471,
+   "peak_rss_mb": 3201.6,
+   "profile": false,
+   "output_bytes": 79387531,
+   "events_done": 16,
+   "loop_wall_s": 62.016448,
+   "loop_cpu_s": 367.867178,
+   "init_and_exit_wall_s": 37.052,
+   "event_cpu_s_sum": 363.879,
+   "event_cycle_cpu_s_sum": 366.047,
+   "plugin_json": "/pscratch/sd/d/danieltm/geant5_wp0/62875347/costmap/repro/C_T8/bench.json",
+   "ok": true
+  },
+  {
+   "tag": "D_T8",
+   "rc": 0,
+   "events": 16,
+   "threads": 8,
+   "seed": 1001,
+   "first_event": 0,
+   "cpus": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49
+   ],
+   "wall_s": 144.692,
+   "user_cpu_s": 396.006,
+   "sys_cpu_s": 5.783,
+   "peak_rss_mb": 3226.9,
+   "profile": false,
+   "output_bytes": 79563797,
+   "events_done": 16,
+   "loop_wall_s": 107.691533,
+   "loop_cpu_s": 365.984717,
+   "init_and_exit_wall_s": 37.0,
+   "event_cpu_s_sum": 361.993,
+   "event_cycle_cpu_s_sum": 364.254,
+   "plugin_json": "/pscratch/sd/d/danieltm/geant5_wp0/62875347/costmap/repro/D_T8/bench.json",
+   "ok": true
+  }
+ ],
+ "layout": {
+  "events": 16,
+  "threads": 8,
+  "seed": 1001
+ },
+ "comparisons": {
+  "serial_repeat": {
+   "identical": true,
+   "events_compared": 16,
+   "events_differing": 0,
+   "first_differing_events": [],
+   "events_only_in_reference": 0,
+   "events_only_in_candidate": 0,
+   "collections_compared": 37,
+   "differing_events_by_collection": {},
+   "max_differing_events_by_kind": {},
+   "duplicate_entries": [
+    16,
+    16
+   ],
+   "duplicate_copies_differing_by_collection": [
+    {},
+    {}
+   ],
+   "runs": [
+    "A_T1",
+    "B_T1"
+   ]
+  },
+  "threaded_repeat": {
+   "identical": false,
+   "events_compared": 16,
+   "events_differing": 3,
+   "first_differing_events": [
+    "0",
+    "2",
+    "6"
+   ],
+   "events_only_in_reference": 0,
+   "events_only_in_candidate": 0,
+   "collections_compared": 37,
+   "differing_events_by_collection": {
+    "ECalBarrelCollection": 3,
+    "ECalBarrelCollectionContributions": 3,
+    "ECalEndcapCollection": 3,
+    "ECalEndcapCollectionContributions": 3,
+    "HCalBarrelCollection": 3,
+    "HCalBarrelCollectionContributions": 3,
+    "HCalEndcapCollection": 3,
+    "HCalEndcapCollectionContributions": 3,
+    "LongStripBarrelReadout": 3,
+    "LongStripEndcapReadout": 3,
+    "MCParticles": 3,
+    "MuonBarrelHits": 3,
+    "MuonEndcapHits": 3,
+    "PixelBarrelReadout": 3,
+    "PixelEndcapReadout": 3,
+    "ShortStripBarrelReadout": 3,
+    "ShortStripEndcapReadout": 3,
+    "_ECalBarrelCollectionContributions_particle": 3,
+    "_ECalBarrelCollection_contributions": 3,
+    "_ECalEndcapCollectionContributions_particle": 3,
+    "_ECalEndcapCollection_contributions": 3,
+    "_HCalBarrelCollectionContributions_particle": 3,
+    "_HCalBarrelCollection_contributions": 3,
+    "_HCalEndcapCollectionContributions_particle": 3,
+    "_HCalEndcapCollection_contributions": 3,
+    "_LongStripBarrelReadout_particle": 3,
+    "_LongStripEndcapReadout_particle": 3,
+    "_MCParticles_daughters": 3,
+    "_MCParticles_parents": 3,
+    "_MuonBarrelHits_particle": 3,
+    "_MuonEndcapHits_particle": 3,
+    "_PixelBarrelReadout_particle": 3,
+    "_PixelEndcapReadout_particle": 3,
+    "_ShortStripBarrelReadout_particle": 3,
+    "_ShortStripEndcapReadout_particle": 3
+   },
+   "max_differing_events_by_kind": {
+    "calorimeter hits": 3,
+    "calorimeter deposits": 3,
+    "tracker hits": 3,
+    "particles": 3,
+    "links": 3
+   },
+   "duplicate_entries": [
+    0,
+    0
+   ],
+   "duplicate_copies_differing_by_collection": [
+    {},
+    {}
+   ],
+   "runs": [
+    "C_T8",
+    "D_T8"
+   ]
+  },
+  "serial_vs_threaded": {
+   "identical": false,
+   "events_compared": 16,
+   "events_differing": 16,
+   "first_differing_events": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15"
+   ],
+   "events_only_in_reference": 0,
+   "events_only_in_candidate": 0,
+   "collections_compared": 37,
+   "differing_events_by_collection": {
+    "ECalBarrelCollection": 16,
+    "ECalBarrelCollectionContributions": 16,
+    "ECalEndcapCollection": 16,
+    "ECalEndcapCollectionContributions": 16,
+    "HCalBarrelCollection": 16,
+    "HCalBarrelCollectionContributions": 16,
+    "HCalEndcapCollection": 16,
+    "HCalEndcapCollectionContributions": 16,
+    "LongStripBarrelReadout": 16,
+    "LongStripEndcapReadout": 16,
+    "MCParticles": 16,
+    "MuonBarrelHits": 16,
+    "MuonEndcapHits": 16,
+    "PixelBarrelReadout": 16,
+    "PixelEndcapReadout": 16,
+    "ShortStripBarrelReadout": 16,
+    "ShortStripEndcapReadout": 16,
+    "_ECalBarrelCollectionContributions_particle": 16,
+    "_ECalBarrelCollection_contributions": 16,
+    "_ECalEndcapCollectionContributions_particle": 16,
+    "_ECalEndcapCollection_contributions": 16,
+    "_HCalBarrelCollectionContributions_particle": 16,
+    "_HCalBarrelCollection_contributions": 16,
+    "_HCalEndcapCollectionContributions_particle": 16,
+    "_HCalEndcapCollection_contributions": 16,
+    "_LongStripBarrelReadout_particle": 16,
+    "_LongStripEndcapReadout_particle": 16,
+    "_MCParticles_daughters": 16,
+    "_MCParticles_parents": 16,
+    "_MuonBarrelHits_particle": 16,
+    "_MuonEndcapHits_particle": 16,
+    "_PixelBarrelReadout_particle": 16,
+    "_PixelEndcapReadout_particle": 16,
+    "_ShortStripBarrelReadout_particle": 16,
+    "_ShortStripEndcapReadout_particle": 16
+   },
+   "max_differing_events_by_kind": {
+    "calorimeter hits": 16,
+    "calorimeter deposits": 16,
+    "tracker hits": 16,
+    "particles": 16,
+    "links": 16
+   },
+   "duplicate_entries": [
+    16,
+    0
+   ],
+   "duplicate_copies_differing_by_collection": [
+    {},
+    {}
+   ],
+   "runs": [
+    "A_T1",
+    "C_T8"
+   ]
+  }
+ }
+}

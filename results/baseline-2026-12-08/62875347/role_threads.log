@@ -1,0 +1,24 @@
+[12:38:26 nid200038] role threads, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347, scratch /pscratch/sd/d/danieltm/geant5_wp0/62875347/threads, commit 21463beb8d7accc7655a88d045694d73357b371b
+[12:38:26 nid200038] thread scaling
+T=1: 16 events, 177.2 events/hour, 19.95 CPU-s/event, utilisation 0.98, peak RSS 1901 MB
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/thread_scaling.json
+T=2: 16 events, 353.2 events/hour, 20.09 CPU-s/event, utilisation 0.99, peak RSS 2184 MB
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/thread_scaling.json
+T=4: 16 events, 570.4 events/hour, 20.20 CPU-s/event, utilisation 0.80, peak RSS 2498 MB
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/thread_scaling.json
+T=8: 32 events, 882.4 events/hour, 24.15 CPU-s/event, utilisation 0.74, peak RSS 3840 MB
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/thread_scaling.json
+T=16: 64 events, 1691.7 events/hour, 25.59 CPU-s/event, utilisation 0.75, peak RSS 6724 MB
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/thread_scaling.json
+T=32: 128 events, 2789.2 events/hour, 26.99 CPU-s/event, utilisation 0.65, peak RSS 11453 MB
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/thread_scaling.json
+T=64: 256 events, 5512.3 events/hour, 28.04 CPU-s/event, utilisation 0.67, peak RSS 21363 MB
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/thread_scaling.json
+T=128: 512 events, 9049.5 events/hour, 30.14 CPU-s/event, utilisation 0.59, peak RSS 41450 MB
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/thread_scaling.json
+T=256: 1024 events, 10597.9 events/hour, 37.42 CPU-s/event, utilisation 0.43, peak RSS 79144 MB
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/thread_scaling.json
+[13:13:21 nid200038] memory
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/memory_16x8.json
+throughput 16x8: 11553.9 events/node-hour steady, 8467.0 outer, peak node 63.47 GB, worker peak 4743.9 MB
+[13:17:06 nid200038] role threads done

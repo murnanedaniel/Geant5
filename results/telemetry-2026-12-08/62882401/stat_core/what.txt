@@ -1,0 +1,2 @@
+stat_core cpus=48 build=stock threads=1 wrap=stat:cycles:u,instructions:u,branches:u,branch-misses:u,ic_fetch_stall.ic_stall_any:u args=
+rc=0

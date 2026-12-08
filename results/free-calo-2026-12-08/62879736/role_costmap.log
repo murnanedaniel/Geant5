@@ -1,0 +1,40 @@
+[15:23:47 nid200114] role costmap, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/issue1/runs/free_calo/62879736, scratch /pscratch/sd/d/danieltm/geant5_issue1/62879736/costmap, commit 7acdc91333a85ee392238379c864211186b7afbb
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/issue1/runs/free_calo/62879736/costmap_killcalo.json
+cost map: 256 events, 5.81e+07 steps, 9.6e+06 tracks, 1.36 CPU-s per event (3.6% outside stepping)
+-- by subdetector
+  ShortStrips                                       40.73% time   37.84% steps     6205 ns/step
+  Pixels                                            22.17% time   18.72% steps     6827 ns/step
+  LongStrips                                        18.18% time   19.73% steps     5312 ns/step
+  World                                             13.96% time   15.32% steps     5251 ns/step
+  Solenoid                                           2.82% time    4.59% steps     3536 ns/step
+  MuonSpectrometerEndCap                             1.00% time    2.19% steps     2644 ns/step
+  PST                                                0.56% time    0.76% steps     4195 ns/step
+  BeamPipe                                           0.55% time    0.77% steps     4113 ns/step
+-- by particle
+  e-                                                51.99% time   36.02% steps     8319 ns/step
+  gamma                                             16.44% time   35.05% steps     2703 ns/step
+  pi+-                                              14.68% time   11.58% steps     7305 ns/step
+  e+                                                 5.53% time    4.19% steps     7609 ns/step
+  proton                                             3.41% time    3.44% steps     5713 ns/step
+  neutron                                            2.32% time    3.79% steps     3534 ns/step
+  mu+-                                               1.76% time    1.23% steps     8197 ns/step
+  kaon                                               1.62% time    1.55% steps     6040 ns/step
+-- by process
+  Transportation                                    45.54% time   56.47% steps     4648 ns/step
+  eIoni                                             37.16% time   23.45% steps     9136 ns/step
+  hIoni/ionIoni/muIoni                               9.79% time    8.96% steps     6296 ns/step
+  msc                                                4.59% time    7.77% steps     3406 ns/step
+  hadInelastic                                       1.17% time    0.04% steps   168437 ns/step
+  eBrem                                              0.76% time    1.06% steps     4144 ns/step
+  compt                                              0.31% time    1.29% steps     1372 ns/step
+  Decay                                              0.20% time    0.12% steps    10065 ns/step
+-- by subdetector x particle x process
+  ShortStrips / e- / eIoni                          13.87% time    6.26% steps    12766 ns/step
+  World / e- / eIoni                                 7.91% time    8.39% steps     5435 ns/step
+  Pixels / e- / eIoni                                6.72% time    2.66% steps    14552 ns/step
+  ShortStrips / gamma / Transportation               6.59% time   13.98% steps     2717 ns/step
+  LongStrips / e- / eIoni                            5.45% time    2.55% steps    12348 ns/step
+  LongStrips / gamma / Transportation                5.15% time   10.01% steps     2969 ns/step
+  ShortStrips / e- / Transportation                  5.11% time    2.45% steps    12006 ns/step
+  Pixels / pi+- / Transportation                     3.58% time    3.05% steps     6753 ns/step
+[15:25:01 nid200114] role costmap done

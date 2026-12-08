@@ -16,6 +16,8 @@ Run it inside the image:
 Benchmark hooks (off by default, so the default run is the unmodified reference):
   --bench-json FILE     attach the event timing action of bench/plugin
   --profile-steps       also attach the stepping and tracking profiler (slows the run)
+  --tag-log DIR         write the step context log for the call-graph profile (bench/telemetry)
+  --kill-calo           kill test (issue 1): stop every track entering the ECal or HCal envelope
 Other test modes:
   --gun PARTICLE        particle gun in place of the HepMC3 input (single-particle battery)
 """
@@ -39,6 +41,9 @@ def parse_args(argv=None):
     ap.add_argument("--no-vertex-smearing", action="store_true")
     ap.add_argument("--bench-json", default=None)
     ap.add_argument("--profile-steps", action="store_true")
+    ap.add_argument("--tag-log", default=None, help="directory for the step context log of bench/telemetry")
+    ap.add_argument("--kill-calo", action="store_true",
+                    help="stop every track that enters a calorimeter envelope (G5KillCaloAction of bench/plugin)")
     ap.add_argument("--gun", default=None, help="particle name, for example e-, gamma, pi+, neutron, mu-, geantino")
     ap.add_argument("--gun-energy", type=float, default=10.0, help="GeV")
     ap.add_argument("--gun-eta", type=float, nargs=2, default=[-3.0, 3.0], metavar=("MIN", "MAX"))
@@ -89,17 +94,35 @@ def build(a):
     sim.printLevel = a.print_level
     sim.ui.commandsConfigure = ["/run/verbose 0", "/event/verbose 0", "/tracking/verbose 0"] + list(a.ui)
 
-    if a.bench_json:
+    if a.bench_json or a.kill_calo:
         # Load the plugin library here, in the main thread. Left to the plugin service, the
         # first load happens inside the worker threads and the run can hang before the
         # first event.
         import ctypes
         ctypes.CDLL("libGeant5Bench.so", mode=ctypes.RTLD_GLOBAL)
+    if a.kill_calo:
+        # First in the stepping sequence. Setting sim.action.step again appends.
+        sim.action.step = ("G5KillCaloAction/G5KillCalo", {})
+    if a.bench_json:
         sim.action.run = ("G5BenchRunAction/G5Run", {"OutputJson": a.bench_json})
         sim.action.event = ("G5BenchEventAction/G5Event", {})
         if a.profile_steps:
             sim.action.track = ("G5BenchTrackAction/G5Track", {})
             sim.action.step = ("G5BenchStepAction/G5Step", {})
+    if a.tag_log:
+        if not a.bench_json:
+            raise SystemExit("--tag-log needs --bench-json (the event loop time stamps come from there)")
+        os.makedirs(a.tag_log, exist_ok=True)
+        tag_dir = os.path.abspath(a.tag_log)
+        sim.action.event = [("G5BenchEventAction/G5Event", {}), ("G5TagEventAction/G5TagEvent", {"LogDir": tag_dir})]
+        track = [("G5TagTrackAction/G5TagTrack", {})]
+        step = [("G5TagStepAction/G5TagStep", {})]
+        if a.profile_steps:
+            track.insert(0, ("G5BenchTrackAction/G5Track", {}))
+            step.insert(0, ("G5BenchStepAction/G5Step", {}))
+        # DDSim appends (without duplicates) on every assignment, so the actions set above stay first.
+        sim.action.track = track
+        sim.action.step = step
     return sim
 
 

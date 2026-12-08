@@ -174,7 +174,7 @@ def to_markdown(rep, title="Equivalence report"):
            "Margin: %.3g%%. Events: %d reference, %d candidate, %s. Test: %s." % (
                100 * rep["margin"], rep["events_reference"], rep["events_candidate"],
                "paired by event number" if rep["paired"] else "unpaired", rep["test"]),
-           "", "**Overall: %s.**" % rep["overall"], "",
+           "", "Verdict of the gate: %s." % rep["overall"], "",
            "| Quantity | Set | Reference mean | Relative difference | 90% interval | Verdict | Resolvable margin (80% power) | Events needed for the margin |",
            "|---|---|---|---|---|---|---|---|"]
     for r in rep["quantities"]:

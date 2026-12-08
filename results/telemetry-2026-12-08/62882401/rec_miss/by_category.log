@@ -1,0 +1,13 @@
+samples 532083, events ['L1-dcache-load-misses', 'branch-misses:u', 'l2_cache_req_stat.ic_dc_miss_in_l2:u', 'ls_dmnd_fills_from_sys.mem_io_local:u']
+navigation {'branch-misses:u': 489862294, 'l2_cache_req_stat.ic_dc_miss_in_l2:u': 2197486640, 'ls_dmnd_fills_from_sys.mem_io_local:u': 68944751, 'L1-dcache-load-misses': 10508056837}
+EM physics {'L1-dcache-load-misses': 7497769160, 'ls_dmnd_fills_from_sys.mem_io_local:u': 2304963, 'branch-misses:u': 498632917, 'l2_cache_req_stat.ic_dc_miss_in_l2:u': 1909203929}
+hadronic physics {'L1-dcache-load-misses': 5853974409, 'l2_cache_req_stat.ic_dc_miss_in_l2:u': 1982600259, 'branch-misses:u': 423028130, 'ls_dmnd_fills_from_sys.mem_io_local:u': 2603517}
+stepping and tracking kernel {'branch-misses:u': 317052678, 'l2_cache_req_stat.ic_dc_miss_in_l2:u': 1324924502, 'L1-dcache-load-misses': 6404691862, 'ls_dmnd_fills_from_sys.mem_io_local:u': 3838445}
+DD4hep actions and hits {'L1-dcache-load-misses': 3933823087, 'l2_cache_req_stat.ic_dc_miss_in_l2:u': 1527353072, 'branch-misses:u': 333473306, 'ls_dmnd_fills_from_sys.mem_io_local:u': 22869265}
+field propagation {'L1-dcache-load-misses': 3691544329, 'l2_cache_req_stat.ic_dc_miss_in_l2:u': 583329421, 'branch-misses:u': 159113565, 'ls_dmnd_fills_from_sys.mem_io_local:u': 821490}
+field evaluation (DD4hep) {'L1-dcache-load-misses': 2996143472, 'l2_cache_req_stat.ic_dc_miss_in_l2:u': 420487062, 'branch-misses:u': 132614111, 'ls_dmnd_fills_from_sys.mem_io_local:u': 789059}
+transportation process {'L1-dcache-load-misses': 2029344646, 'branch-misses:u': 91577659, 'l2_cache_req_stat.ic_dc_miss_in_l2:u': 391200535, 'ls_dmnd_fills_from_sys.mem_io_local:u': 1227463}
+solids {'L1-dcache-load-misses': 1693892771, 'l2_cache_req_stat.ic_dc_miss_in_l2:u': 426915189, 'branch-misses:u': 91053077, 'ls_dmnd_fills_from_sys.mem_io_local:u': 3750503}
+libc (malloc, memcpy) {'l2_cache_req_stat.ic_dc_miss_in_l2:u': 474838231, 'branch-misses:u': 91889606, 'ls_dmnd_fills_from_sys.mem_io_local:u': 17067086, 'L1-dcache-load-misses': 626191552}
+particles and materials {'l2_cache_req_stat.ic_dc_miss_in_l2:u': 388706757, 'branch-misses:u': 92279566, 'L1-dcache-load-misses': 631501727, 'ls_dmnd_fills_from_sys.mem_io_local:u': 911102}
+process management {'L1-dcache-load-misses': 829244450, 'l2_cache_req_stat.ic_dc_miss_in_l2:u': 193356703, 'branch-misses:u': 33605634, 'ls_dmnd_fills_from_sys.mem_io_local:u': 162878}

@@ -1,0 +1,1084 @@
+{
+ "schema": "geant5-alloc/1",
+ "dump": "/pscratch/sd/d/danieltm/geant5_wp1/62882401/counters/malloc_mt4/malloc_1180667.txt",
+ "sample_period": 16384,
+ "events": 16,
+ "event_loop_s": 104.467,
+ "event_loop": {
+  "allocs": 220507491,
+  "bytes_requested": 14676870273,
+  "frees": 232854595,
+  "reallocs": 1001,
+  "allocs_per_s": 2110780,
+  "bytes_per_s": 140492448,
+  "allocs_per_event": 13781718,
+  "bytes_per_event": 917304392,
+  "mean_bytes_per_alloc": 66.6
+ },
+ "before_event_loop": {
+  "allocs": 347306090,
+  "bytes_requested": 116083045988,
+  "frees": 332607510
+ },
+ "threads": [
+  {
+   "thread": 4,
+   "tid": 1181861,
+   "allocs_in_loop": 65489601
+  },
+  {
+   "thread": 3,
+   "tid": 1181859,
+   "allocs_in_loop": 61784021
+  },
+  {
+   "thread": 2,
+   "tid": 1181860,
+   "allocs_in_loop": 40331188
+  },
+  {
+   "thread": 1,
+   "tid": 1181858,
+   "allocs_in_loop": 40080511
+  },
+  {
+   "thread": 0,
+   "tid": 1180667,
+   "allocs_in_loop": 12822171
+  }
+ ],
+ "samples_in_loop": 12911,
+ "size_histogram_in_loop": [
+  {
+   "log2_bucket": 2,
+   "range_bytes": [
+    2,
+    3
+   ],
+   "share": 0.00015
+  },
+  {
+   "log2_bucket": 4,
+   "range_bytes": [
+    8,
+    15
+   ],
+   "share": 0.00077
+  },
+  {
+   "log2_bucket": 5,
+   "range_bytes": [
+    16,
+    31
+   ],
+   "share": 0.22508
+  },
+  {
+   "log2_bucket": 6,
+   "range_bytes": [
+    32,
+    63
+   ],
+   "share": 0.65711
+  },
+  {
+   "log2_bucket": 7,
+   "range_bytes": [
+    64,
+    127
+   ],
+   "share": 0.10402
+  },
+  {
+   "log2_bucket": 8,
+   "range_bytes": [
+    128,
+    255
+   ],
+   "share": 0.00852
+  },
+  {
+   "log2_bucket": 9,
+   "range_bytes": [
+    256,
+    511
+   ],
+   "share": 0.00217
+  },
+  {
+   "log2_bucket": 10,
+   "range_bytes": [
+    512,
+    1023
+   ],
+   "share": 0.00178
+  },
+  {
+   "log2_bucket": 11,
+   "range_bytes": [
+    1024,
+    2047
+   ],
+   "share": 0.00031
+  },
+  {
+   "log2_bucket": 12,
+   "range_bytes": [
+    2048,
+    4095
+   ],
+   "share": 8e-05
+  }
+ ],
+ "size_histogram_whole_run": [
+  {
+   "log2_bucket": 0,
+   "allocs": 16
+  },
+  {
+   "log2_bucket": 1,
+   "allocs": 20758
+  },
+  {
+   "log2_bucket": 2,
+   "allocs": 42156
+  },
+  {
+   "log2_bucket": 3,
+   "allocs": 6166324
+  },
+  {
+   "log2_bucket": 4,
+   "allocs": 12499772
+  },
+  {
+   "log2_bucket": 5,
+   "allocs": 81332089
+  },
+  {
+   "log2_bucket": 6,
+   "allocs": 174568602
+  },
+  {
+   "log2_bucket": 7,
+   "allocs": 164926272
+  },
+  {
+   "log2_bucket": 8,
+   "allocs": 37904755
+  },
+  {
+   "log2_bucket": 9,
+   "allocs": 19059287
+  },
+  {
+   "log2_bucket": 10,
+   "allocs": 38474709
+  },
+  {
+   "log2_bucket": 11,
+   "allocs": 27453295
+  },
+  {
+   "log2_bucket": 12,
+   "allocs": 3930964
+  },
+  {
+   "log2_bucket": 13,
+   "allocs": 3912829
+  },
+  {
+   "log2_bucket": 14,
+   "allocs": 369499
+  },
+  {
+   "log2_bucket": 15,
+   "allocs": 5072
+  },
+  {
+   "log2_bucket": 16,
+   "allocs": 2536
+  },
+  {
+   "log2_bucket": 17,
+   "allocs": 2171
+  },
+  {
+   "log2_bucket": 18,
+   "allocs": 1435
+  },
+  {
+   "log2_bucket": 19,
+   "allocs": 2111
+  },
+  {
+   "log2_bucket": 20,
+   "allocs": 306
+  },
+  {
+   "log2_bucket": 21,
+   "allocs": 155
+  },
+  {
+   "log2_bucket": 22,
+   "allocs": 38
+  },
+  {
+   "log2_bucket": 23,
+   "allocs": 23
+  },
+  {
+   "log2_bucket": 24,
+   "allocs": 1
+  },
+  {
+   "log2_bucket": 25,
+   "allocs": 1
+  }
+ ],
+ "by_site": [
+  {
+   "function": "G4HCtable::GetCollectionID",
+   "dso": "libG4digits_hits.so",
+   "share_of_calls": 0.55325,
+   "calls_per_event_estimate": 7314432,
+   "bytes_per_event_estimate": 271814656
+  },
+  {
+   "function": "std::_Rb_tree_iterator<std::pair<int const, int> > std::_Rb_tree<int, std::pair<int const, int>, std::_Select1st<std::pair<int const, int> >, std::less<int>, std::allocator<std::pair<int const, int> > >::_M_emplace_hint_unique<std::piecewise_construct_t const&, std::tuple<int const&>, std::tuple<> >",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.19813,
+   "calls_per_event_estimate": 2619392,
+   "bytes_per_event_estimate": 104775680
+  },
+  {
+   "function": "std::_Rb_tree_node<std::pair<int const, int> >* std::_Rb_tree<int, std::pair<int const, int>, std::_Select1st<std::pair<int const, int> >, std::less<int>, std::allocator<std::pair<int const, int> > >::_M_copy<false, std::_Rb_tree<int, std::pair<int const, int>, std::_Select1st<std::pair<int const, int> >, std::less<int>, std::allocator<std::pair<int const, int> > >::_Reuse_or_alloc_node>",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.10015,
+   "calls_per_event_estimate": 1324032,
+   "bytes_per_event_estimate": 52961280
+  },
+  {
+   "function": "dd4hep::sim::Geant4TouchableHandler::placementPath",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.02145,
+   "calls_per_event_estimate": 283648,
+   "bytes_per_event_estimate": 11313152
+  },
+  {
+   "function": "G4VSensitiveDetector::GetCollectionID",
+   "dso": "libG4digits_hits.so",
+   "share_of_calls": 0.01859,
+   "calls_per_event_estimate": 245760,
+   "bytes_per_event_estimate": 8006656
+  },
+  {
+   "function": "edm4hep::MutableCaloHitContribution::setParticle",
+   "dso": "libedm4hep.so",
+   "share_of_calls": 0.01805,
+   "calls_per_event_estimate": 238592,
+   "bytes_per_event_estimate": 3817472
+  },
+  {
+   "function": "edm4hep::CaloHitContributionCollection::create",
+   "dso": "libedm4hep.so",
+   "share_of_calls": 0.01704,
+   "calls_per_event_estimate": 225280,
+   "bytes_per_event_estimate": 14614528
+  },
+  {
+   "function": "void dd4hep::sim::",
+   "dso": "libDDG4Plugins.so.1.32",
+   "share_of_calls": 0.01309,
+   "calls_per_event_estimate": 173056,
+   "bytes_per_event_estimate": 38387712
+  },
+  {
+   "function": "dd4hep::sim::Geant4TouchableHandler::placementPath[abi:cxx11]",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.01123,
+   "calls_per_event_estimate": 148480,
+   "bytes_per_event_estimate": 11854848
+  },
+  {
+   "function": "edm4hep::MutableSimCalorimeterHit::addToContributions",
+   "dso": "libedm4hep.so",
+   "share_of_calls": 0.00867,
+   "calls_per_event_estimate": 114688,
+   "bytes_per_event_estimate": 6766592
+  },
+  {
+   "function": "std::vector<std::vector<double, std::allocator<double> >, std::allocator<std::vector<double, std::allocator<double> > > >::push_back",
+   "dso": "libG4processes.so",
+   "share_of_calls": 0.00542,
+   "calls_per_event_estimate": 71680,
+   "bytes_per_event_estimate": 2433024
+  },
+  {
+   "function": "G4NucleiModel::generateModel",
+   "dso": "libG4processes.so",
+   "share_of_calls": 0.00441,
+   "calls_per_event_estimate": 58368,
+   "bytes_per_event_estimate": 2801664
+  },
+  {
+   "function": "edm4hep::SimCalorimeterHitObj::SimCalorimeterHitObj",
+   "dso": "libedm4hep.so",
+   "share_of_calls": 0.00364,
+   "calls_per_event_estimate": 48128,
+   "bytes_per_event_estimate": 1155072
+  },
+  {
+   "function": "edm4hep::SimCalorimeterHitCollection::create",
+   "dso": "libedm4hep.so",
+   "share_of_calls": 0.00349,
+   "calls_per_event_estimate": 46080,
+   "bytes_per_event_estimate": 2580480
+  },
+  {
+   "function": "std::_Rb_tree_iterator<std::pair<unsigned long const, unsigned long> > std::_Rb_tree<unsigned long, std::pair<unsigned long const, unsigned long>, std::_Select1st<std::pair<unsigned long const, unsigned long> >, std::less<unsigned long>, std::allocator<std::pair<unsigned long const, unsigned long> > >::_M_emplace_hint_unique<unsigned long&, unsigned long&>",
+   "dso": "libDDG4Plugins.so.1.32",
+   "share_of_calls": 0.00341,
+   "calls_per_event_estimate": 45056,
+   "bytes_per_event_estimate": 2162688
+  },
+  {
+   "function": "G4NeutronRadCapture::ApplyYourself",
+   "dso": "libG4processes.so",
+   "share_of_calls": 0.00287,
+   "calls_per_event_estimate": 37888,
+   "bytes_per_event_estimate": 1646592
+  },
+  {
+   "function": "dd4hep::DDSegmentation::CartesianGridXZ::position",
+   "dso": "libDDCore.so.1.32",
+   "share_of_calls": 0.00178,
+   "calls_per_event_estimate": 23552,
+   "bytes_per_event_estimate": 565248
+  },
+  {
+   "function": "G4PhotonEvaporation::BreakUpChain",
+   "dso": "libG4processes.so",
+   "share_of_calls": 0.00163,
+   "calls_per_event_estimate": 21504,
+   "bytes_per_event_estimate": 679936
+  },
+  {
+   "function": "G4HadronElasticProcess::PostStepDoIt",
+   "dso": "libG4processes.so",
+   "share_of_calls": 0.00132,
+   "calls_per_event_estimate": 17408,
+   "bytes_per_event_estimate": 539648
+  },
+  {
+   "function": "G4InuclCollider::collide",
+   "dso": "libG4processes.so",
+   "share_of_calls": 0.00124,
+   "calls_per_event_estimate": 16384,
+   "bytes_per_event_estimate": 2883584
+  },
+  {
+   "function": "std::_Rb_tree_iterator<std::pair<int const, dd4hep::sim::Geant4Particle*> > std::_Rb_tree<int, std::pair<int const, dd4hep::sim::Geant4Particle*>, std::_Select1st<std::pair<int const, dd4hep::sim::Geant4Particle*> >, std::less<int>, std::allocator<std::pair<int const, dd4hep::sim::Geant4Particle*> > >::_M_emplace_hint_unique<std::piecewise_construct_t const&, std::tuple<int const&>, std::tuple<> >",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.00116,
+   "calls_per_event_estimate": 15360,
+   "bytes_per_event_estimate": 737280
+  },
+  {
+   "function": "G4KineticTrack::G4KineticTrack",
+   "dso": "libG4processes.so",
+   "share_of_calls": 0.0007,
+   "calls_per_event_estimate": 9216,
+   "bytes_per_event_estimate": 144384
+  },
+  {
+   "function": "dd4hep::sim::Geant4ParticleHandler::end",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.0007,
+   "calls_per_event_estimate": 9216,
+   "bytes_per_event_estimate": 2801664
+  },
+  {
+   "function": "std::pair<std::_Rb_tree_iterator<int>, bool> std::_Rb_tree<int, int, std::_Identity<int>, std::less<int>, std::allocator<int> >::_M_insert_unique<int>",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.0007,
+   "calls_per_event_estimate": 9216,
+   "bytes_per_event_estimate": 368640
+  },
+  {
+   "function": "edm4hep::MutableMCParticle::addToParents",
+   "dso": "libedm4hep.so",
+   "share_of_calls": 0.00062,
+   "calls_per_event_estimate": 8192,
+   "bytes_per_event_estimate": 180224
+  },
+  {
+   "function": "edm4hep::MCParticleCollection::create",
+   "dso": "libedm4hep.so",
+   "share_of_calls": 0.00062,
+   "calls_per_event_estimate": 8192,
+   "bytes_per_event_estimate": 1572864
+  },
+  {
+   "function": "std::pair<std::_Rb_tree_iterator<int>, bool> std::_Rb_tree<int, int, std::_Identity<int>, std::less<int>, std::allocator<int> >::_M_insert_unique<int const&>",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.00062,
+   "calls_per_event_estimate": 8192,
+   "bytes_per_event_estimate": 327680
+  },
+  {
+   "function": "edm4hep::MCParticleObj::MCParticleObj",
+   "dso": "libedm4hep.so",
+   "share_of_calls": 0.00054,
+   "calls_per_event_estimate": 7168,
+   "bytes_per_event_estimate": 172032
+  },
+  {
+   "function": "dd4hep::sim::TrackerWeighted::extractHit",
+   "dso": "libDDG4Plugins.so.1.32",
+   "share_of_calls": 0.00046,
+   "calls_per_event_estimate": 6144,
+   "bytes_per_event_estimate": 983040
+  },
+  {
+   "function": "std::_Rb_tree_node<int>* std::_Rb_tree<int, int, std::_Identity<int>, std::less<int>, std::allocator<int> >::_M_copy<false, std::_Rb_tree<int, int, std::_Identity<int>, std::less<int>, std::allocator<int> >::_Reuse_or_alloc_node>",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.00039,
+   "calls_per_event_estimate": 5120,
+   "bytes_per_event_estimate": 204800
+  },
+  {
+   "function": "edm4hep::MutableSimTrackerHit::setParticle",
+   "dso": "libedm4hep.so",
+   "share_of_calls": 0.00039,
+   "calls_per_event_estimate": 5120,
+   "bytes_per_event_estimate": 81920
+  },
+  {
+   "function": "edm4hep::SimTrackerHitCollection::create",
+   "dso": "libedm4hep.so",
+   "share_of_calls": 0.00031,
+   "calls_per_event_estimate": 4096,
+   "bytes_per_event_estimate": 360448
+  },
+  {
+   "function": "G4ClassicalRK4::G4ClassicalRK4",
+   "dso": "libG4geometry.so",
+   "share_of_calls": 0.00031,
+   "calls_per_event_estimate": 4096,
+   "bytes_per_event_estimate": 262144
+  },
+  {
+   "function": "edm4hep::MutableMCParticle::addToDaughters",
+   "dso": "libedm4hep.so",
+   "share_of_calls": 0.00031,
+   "calls_per_event_estimate": 4096,
+   "bytes_per_event_estimate": 114688
+  },
+  {
+   "function": "G4DecayProducts::PushProducts",
+   "dso": "libG4particles.so",
+   "share_of_calls": 0.00023,
+   "calls_per_event_estimate": 3072,
+   "bytes_per_event_estimate": 40960
+  },
+  {
+   "function": "std::_Rb_tree_node<std::pair<int const, dd4hep::sim::Geant4Particle*> >* std::_Rb_tree<int, std::pair<int const, dd4hep::sim::Geant4Particle*>, std::_Select1st<std::pair<int const, dd4hep::sim::Geant4Particle*> >, std::less<int>, std::allocator<std::pair<int const, dd4hep::sim::Geant4Particle*> > >::_M_copy<false, std::_Rb_tree<int, std::pair<int const, dd4hep::sim::Geant4Particle*>, std::_Select1st<std::pair<int const, dd4hep::sim::Geant4Particle*> >, std::less<int>, std::allocator<std::pair<int const, dd4hep::sim::Geant4Particle*> > >::_Reuse_or_alloc_node>",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.00023,
+   "calls_per_event_estimate": 3072,
+   "bytes_per_event_estimate": 147456
+  },
+  {
+   "function": "G4ExcitedStringDecay::FragmentStrings",
+   "dso": "libG4processes.so",
+   "share_of_calls": 0.00015,
+   "calls_per_event_estimate": 2048,
+   "bytes_per_event_estimate": 475136
+  },
+  {
+   "function": "std::_Rb_tree_iterator<std::pair<int const, dd4hep::sim::Geant4Particle*> > std::_Rb_tree<int, std::pair<int const, dd4hep::sim::Geant4Particle*>, std::_Select1st<std::pair<int const, dd4hep::sim::Geant4Particle*> >, std::less<int>, std::allocator<std::pair<int const, dd4hep::sim::Geant4Particle*> > >::_M_emplace_hint_unique<int&, dd4hep::sim::Geant4ParticleHandle&>",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.00015,
+   "calls_per_event_estimate": 2048,
+   "bytes_per_event_estimate": 98304
+  },
+  {
+   "function": "G4AllocatorPool::Grow",
+   "dso": "libG4global.so",
+   "share_of_calls": 0.00015,
+   "calls_per_event_estimate": 2048,
+   "bytes_per_event_estimate": 1056768
+  },
+  {
+   "function": "HepMC3::GenEvent::read_data",
+   "dso": "libHepMC3.so.4",
+   "share_of_calls": 0.00015,
+   "calls_per_event_estimate": 2048,
+   "bytes_per_event_estimate": 245760
+  }
+ ],
+ "by_function_inclusive": [
+  {
+   "function": "G4WorkerRunManager::DoEventLoop",
+   "dso": "libG4run.so",
+   "share_of_calls": 1.0,
+   "calls_per_event_estimate": 13220864
+  },
+  {
+   "function": "G4RunManager::BeamOn",
+   "dso": "libG4run.so",
+   "share_of_calls": 1.0,
+   "calls_per_event_estimate": 13220864
+  },
+  {
+   "function": "G4WorkerRunManager::DoWork",
+   "dso": "libG4run.so",
+   "share_of_calls": 1.0,
+   "calls_per_event_estimate": 13220864
+  },
+  {
+   "function": "G4MTRunManagerKernel::StartThread",
+   "dso": "libG4run.so",
+   "share_of_calls": 1.0,
+   "calls_per_event_estimate": 13220864
+  },
+  {
+   "function": "pthread_condattr_setpshared@GLIBC_2.2.5",
+   "dso": "libc.so.6",
+   "share_of_calls": 1.0,
+   "calls_per_event_estimate": 13220864
+  },
+  {
+   "function": "clone@@GLIBC_2.2.5",
+   "dso": "libc.so.6",
+   "share_of_calls": 1.0,
+   "calls_per_event_estimate": 13220864
+  },
+  {
+   "function": "G4EventManager::DoProcessing",
+   "dso": "libG4event.so",
+   "share_of_calls": 0.99814,
+   "calls_per_event_estimate": 13196288
+  },
+  {
+   "function": "G4TrackingManager::ProcessOneTrack",
+   "dso": "libG4tracking.so",
+   "share_of_calls": 0.7403,
+   "calls_per_event_estimate": 9787392
+  },
+  {
+   "function": "G4SteppingManager::Stepping",
+   "dso": "libG4tracking.so",
+   "share_of_calls": 0.64271,
+   "calls_per_event_estimate": 8497152
+  },
+  {
+   "function": "dd4hep::sim::Geant4SensDetActionSequence::process",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.62319,
+   "calls_per_event_estimate": 8239104
+  },
+  {
+   "function": "dd4hep::sim::Geant4SensitiveAction<dd4hep::sim::Geant4ScintillatorCalorimeter>::process",
+   "dso": "libDDG4Plugins.so.1.32",
+   "share_of_calls": 0.60778,
+   "calls_per_event_estimate": 8035328
+  },
+  {
+   "function": "G4VSensitiveDetector::GetCollectionID",
+   "dso": "libG4digits_hits.so",
+   "share_of_calls": 0.57184,
+   "calls_per_event_estimate": 7560192
+  },
+  {
+   "function": "dd4hep::sim::Geant4SensDetActionSequence::collection",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.57176,
+   "calls_per_event_estimate": 7559168
+  },
+  {
+   "function": "G4HCtable::GetCollectionID",
+   "dso": "libG4digits_hits.so",
+   "share_of_calls": 0.55325,
+   "calls_per_event_estimate": 7314432
+  },
+  {
+   "function": "G4SDManager::GetCollectionID",
+   "dso": "libG4digits_hits.so",
+   "share_of_calls": 0.55325,
+   "calls_per_event_estimate": 7314432
+  },
+  {
+   "function": "dd4hep::sim::Geant4EventActionSequence::end",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.25769,
+   "calls_per_event_estimate": 3406848
+  },
+  {
+   "function": "dd4hep::sim::Geant4UserEventAction::EndOfEventAction",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.25769,
+   "calls_per_event_estimate": 3406848
+  },
+  {
+   "function": "dd4hep::sim::Geant4ParticleHandler::endEvent",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.20285,
+   "calls_per_event_estimate": 2681856
+  },
+  {
+   "function": "dd4hep::Callback::make<dd4hep::sim::Geant4ParticleHandler, G4Event const*>",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.20285,
+   "calls_per_event_estimate": 2681856
+  },
+  {
+   "function": "std::_Rb_tree_iterator<std::pair<int const, int> > std::_Rb_tree<int, std::pair<int const, int>, std::_Select1st<std::pair<int const, int> >, std::less<int>, std::allocator<std::pair<int const, int> > >::_M_emplace_hint_unique<std::piecewise_construct_t const&, std::tuple<int const&>, std::tuple<> >",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.19813,
+   "calls_per_event_estimate": 2619392
+  },
+  {
+   "function": "dd4hep::sim::Geant4ParticleHandler::rebaseSimulatedTracks",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.10247,
+   "calls_per_event_estimate": 1354752
+  },
+  {
+   "function": "dd4hep::sim::Geant4ParticleMap::adopt",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.10038,
+   "calls_per_event_estimate": 1327104
+  },
+  {
+   "function": "std::_Rb_tree_node<std::pair<int const, int> >* std::_Rb_tree<int, std::pair<int const, int>, std::_Select1st<std::pair<int const, int> >, std::less<int>, std::allocator<std::pair<int const, int> > >::_M_copy<false, std::_Rb_tree<int, std::pair<int const, int>, std::_Select1st<std::pair<int const, int> >, std::less<int>, std::allocator<std::pair<int const, int> > >::_Reuse_or_alloc_node>",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.10015,
+   "calls_per_event_estimate": 1324032
+  },
+  {
+   "function": "dd4hep::Callback::make<dd4hep::sim::Geant4ParticleHandler, G4Track const*>",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.09759,
+   "calls_per_event_estimate": 1290240
+  },
+  {
+   "function": "dd4hep::sim::Geant4ParticleHandler::end",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.09751,
+   "calls_per_event_estimate": 1289216
+  },
+  {
+   "function": "dd4hep::sim::Geant4TrackingActionSequence::end",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.09751,
+   "calls_per_event_estimate": 1289216
+  },
+  {
+   "function": "dd4hep::sim::Geant4UserTrackingAction::PostUserTrackingAction",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.09751,
+   "calls_per_event_estimate": 1289216
+  },
+  {
+   "function": "dd4hep::sim::Geant4OutputAction::end",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.05484,
+   "calls_per_event_estimate": 724992
+  },
+  {
+   "function": "dd4hep::sim::Geant4SharedEventAction::end",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.05484,
+   "calls_per_event_estimate": 724992
+  },
+  {
+   "function": "dd4hep::sim::Geant4Output2EDM4hep::saveCollection",
+   "dso": "libDDG4EDM4HEP.so.1.32",
+   "share_of_calls": 0.05166,
+   "calls_per_event_estimate": 683008
+  },
+  {
+   "function": "void dd4hep::sim::",
+   "dso": "libDDG4Plugins.so.1.32",
+   "share_of_calls": 0.03338,
+   "calls_per_event_estimate": 441344
+  },
+  {
+   "function": "dd4hep::sim::Geant4TouchableHandler::placementPath",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.02145,
+   "calls_per_event_estimate": 283648
+  },
+  {
+   "function": "G4SteppingManager::InvokePSDIP",
+   "dso": "libG4tracking.so",
+   "share_of_calls": 0.01936,
+   "calls_per_event_estimate": 256000
+  },
+  {
+   "function": "G4SteppingManager::InvokePostStepDoItProcs",
+   "dso": "libG4tracking.so",
+   "share_of_calls": 0.01936,
+   "calls_per_event_estimate": 256000
+  },
+  {
+   "function": "edm4hep::MutableCaloHitContribution::setParticle",
+   "dso": "libedm4hep.so",
+   "share_of_calls": 0.01805,
+   "calls_per_event_estimate": 238592
+  },
+  {
+   "function": "dd4hep::sim::Geant4VolumeManager::volumeID",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.01758,
+   "calls_per_event_estimate": 232448
+  },
+  {
+   "function": "dd4hep::sim::Geant4Sensitive::cellID",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.01758,
+   "calls_per_event_estimate": 232448
+  },
+  {
+   "function": "G4HadronicProcess::PostStepDoIt",
+   "dso": "libG4processes.so",
+   "share_of_calls": 0.0175,
+   "calls_per_event_estimate": 231424
+  },
+  {
+   "function": "edm4hep::CaloHitContributionCollection::create",
+   "dso": "libedm4hep.so",
+   "share_of_calls": 0.01704,
+   "calls_per_event_estimate": 225280
+  },
+  {
+   "function": "dd4hep::sim::Geant4SensitiveAction<dd4hep::sim::TrackerWeighted>::process",
+   "dso": "libDDG4Plugins.so.1.32",
+   "share_of_calls": 0.01541,
+   "calls_per_event_estimate": 203776
+  },
+  {
+   "function": "dd4hep::sim::Geant4TouchableHandler::path[abi:cxx11]",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.0151,
+   "calls_per_event_estimate": 199680
+  },
+  {
+   "function": "dd4hep::sim::Geant4TouchableHandler::placementPath[abi:cxx11]",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.01123,
+   "calls_per_event_estimate": 148480
+  },
+  {
+   "function": "G4InuclCollider::collide",
+   "dso": "libG4processes.so",
+   "share_of_calls": 0.01123,
+   "calls_per_event_estimate": 148480
+  },
+  {
+   "function": "G4CascadeInterface::ApplyYourself",
+   "dso": "libG4processes.so",
+   "share_of_calls": 0.01123,
+   "calls_per_event_estimate": 148480
+  },
+  {
+   "function": "G4NucleiModel::generateModel",
+   "dso": "libG4processes.so",
+   "share_of_calls": 0.00991,
+   "calls_per_event_estimate": 131072
+  },
+  {
+   "function": "G4IntraNucleiCascader::initialize",
+   "dso": "libG4processes.so",
+   "share_of_calls": 0.00991,
+   "calls_per_event_estimate": 131072
+  },
+  {
+   "function": "G4IntraNucleiCascader::collide",
+   "dso": "libG4processes.so",
+   "share_of_calls": 0.00991,
+   "calls_per_event_estimate": 131072
+  },
+  {
+   "function": "edm4hep::MutableSimCalorimeterHit::addToContributions",
+   "dso": "libedm4hep.so",
+   "share_of_calls": 0.00867,
+   "calls_per_event_estimate": 114688
+  },
+  {
+   "function": "edm4hep::SimCalorimeterHitCollection::create",
+   "dso": "libedm4hep.so",
+   "share_of_calls": 0.0072,
+   "calls_per_event_estimate": 95232
+  },
+  {
+   "function": "std::vector<std::vector<double, std::allocator<double> >, std::allocator<std::vector<double, std::allocator<double> > > >::push_back",
+   "dso": "libG4processes.so",
+   "share_of_calls": 0.00542,
+   "calls_per_event_estimate": 71680
+  },
+  {
+   "function": "G4NeutronRadCapture::ApplyYourself",
+   "dso": "libG4processes.so",
+   "share_of_calls": 0.00449,
+   "calls_per_event_estimate": 59392
+  },
+  {
+   "function": "edm4hep::SimCalorimeterHitObj::SimCalorimeterHitObj",
+   "dso": "libedm4hep.so",
+   "share_of_calls": 0.00364,
+   "calls_per_event_estimate": 48128
+  },
+  {
+   "function": "std::_Rb_tree_iterator<std::pair<unsigned long const, unsigned long> > std::_Rb_tree<unsigned long, std::pair<unsigned long const, unsigned long>, std::_Select1st<std::pair<unsigned long const, unsigned long> >, std::less<unsigned long>, std::allocator<std::pair<unsigned long const, unsigned long> > >::_M_emplace_hint_unique<unsigned long&, unsigned long&>",
+   "dso": "libDDG4Plugins.so.1.32",
+   "share_of_calls": 0.00341,
+   "calls_per_event_estimate": 45056
+  },
+  {
+   "function": "dd4hep::sim::Geant4Output2EDM4hep::saveEvent",
+   "dso": "libDDG4EDM4HEP.so.1.32",
+   "share_of_calls": 0.00279,
+   "calls_per_event_estimate": 36864
+  },
+  {
+   "function": "dd4hep::sim::Geant4Output2EDM4hep::saveParticles",
+   "dso": "libDDG4EDM4HEP.so.1.32",
+   "share_of_calls": 0.00271,
+   "calls_per_event_estimate": 35840
+  },
+  {
+   "function": "G4NucleiModel::fillPotentials",
+   "dso": "libG4processes.so",
+   "share_of_calls": 0.00256,
+   "calls_per_event_estimate": 33792
+  },
+  {
+   "function": "dd4hep::sim::Geant4GeneratorActionSequence::operator()",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.00186,
+   "calls_per_event_estimate": 24576
+  },
+  {
+   "function": "G4WorkerRunManager::GenerateEvent",
+   "dso": "libG4run.so",
+   "share_of_calls": 0.00186,
+   "calls_per_event_estimate": 24576
+  },
+  {
+   "function": "dd4hep::DDSegmentation::CartesianGridXZ::position",
+   "dso": "libDDCore.so.1.32",
+   "share_of_calls": 0.00178,
+   "calls_per_event_estimate": 23552
+  },
+  {
+   "function": "dd4hep::Segmentation::position",
+   "dso": "libDDCore.so.1.32",
+   "share_of_calls": 0.00178,
+   "calls_per_event_estimate": 23552
+  },
+  {
+   "function": "G4PhotonEvaporation::BreakUpChain",
+   "dso": "libG4processes.so",
+   "share_of_calls": 0.00163,
+   "calls_per_event_estimate": 21504
+  },
+  {
+   "function": "G4HadronElasticProcess::PostStepDoIt",
+   "dso": "libG4processes.so",
+   "share_of_calls": 0.00139,
+   "calls_per_event_estimate": 18432
+  },
+  {
+   "function": "std::_Rb_tree_iterator<std::pair<int const, dd4hep::sim::Geant4Particle*> > std::_Rb_tree<int, std::pair<int const, dd4hep::sim::Geant4Particle*>, std::_Select1st<std::pair<int const, dd4hep::sim::Geant4Particle*> >, std::less<int>, std::allocator<std::pair<int const, dd4hep::sim::Geant4Particle*> > >::_M_emplace_hint_unique<std::piecewise_construct_t const&, std::tuple<int const&>, std::tuple<> >",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.00116,
+   "calls_per_event_estimate": 15360
+  },
+  {
+   "function": "edm4hep::MCParticleCollection::create",
+   "dso": "libedm4hep.so",
+   "share_of_calls": 0.00116,
+   "calls_per_event_estimate": 15360
+  },
+  {
+   "function": "G4TheoFSGenerator::ApplyYourself",
+   "dso": "libG4processes.so",
+   "share_of_calls": 0.00101,
+   "calls_per_event_estimate": 13312
+  },
+  {
+   "function": "dd4hep::sim::Geant4InputAction::operator()",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.00101,
+   "calls_per_event_estimate": 13312
+  },
+  {
+   "function": "dd4hep::sim::Geant4SharedGeneratorAction::operator()",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.00101,
+   "calls_per_event_estimate": 13312
+  },
+  {
+   "function": "dd4hep::sim::HEPMC3EventReader::readParticles",
+   "dso": "libDDG4HepMC3.so.1.32",
+   "share_of_calls": 0.00085,
+   "calls_per_event_estimate": 11264
+  },
+  {
+   "function": "dd4hep::sim::Geant4InputAction::readParticles",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.00085,
+   "calls_per_event_estimate": 11264
+  },
+  {
+   "function": "G4BinaryCascade::Propagate",
+   "dso": "libG4processes.so",
+   "share_of_calls": 0.00077,
+   "calls_per_event_estimate": 10240
+  },
+  {
+   "function": "G4BinaryLightIonReaction::Interact",
+   "dso": "libG4processes.so",
+   "share_of_calls": 0.00077,
+   "calls_per_event_estimate": 10240
+  },
+  {
+   "function": "G4BinaryLightIonReaction::ApplyYourself",
+   "dso": "libG4processes.so",
+   "share_of_calls": 0.00077,
+   "calls_per_event_estimate": 10240
+  },
+  {
+   "function": "G4KineticTrack::G4KineticTrack",
+   "dso": "libG4processes.so",
+   "share_of_calls": 0.0007,
+   "calls_per_event_estimate": 9216
+  },
+  {
+   "function": "std::pair<std::_Rb_tree_iterator<int>, bool> std::_Rb_tree<int, int, std::_Identity<int>, std::less<int>, std::allocator<int> >::_M_insert_unique<int>",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.0007,
+   "calls_per_event_estimate": 9216
+  },
+  {
+   "function": "G4VPartonStringModel::Scatter",
+   "dso": "libG4processes.so",
+   "share_of_calls": 0.00062,
+   "calls_per_event_estimate": 8192
+  },
+  {
+   "function": "edm4hep::MutableMCParticle::addToParents",
+   "dso": "libedm4hep.so",
+   "share_of_calls": 0.00062,
+   "calls_per_event_estimate": 8192
+  },
+  {
+   "function": "dd4hep::sim::Geant4ParticleHandle::offset",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.00062,
+   "calls_per_event_estimate": 8192
+  },
+  {
+   "function": "dd4hep::sim::mergeInteractions",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.00062,
+   "calls_per_event_estimate": 8192
+  },
+  {
+   "function": "dd4hep::sim::Geant4InteractionMerger::operator()",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.00062,
+   "calls_per_event_estimate": 8192
+  },
+  {
+   "function": "std::pair<std::_Rb_tree_iterator<int>, bool> std::_Rb_tree<int, int, std::_Identity<int>, std::less<int>, std::allocator<int> >::_M_insert_unique<int const&>",
+   "dso": "libDDG4.so.1.32",
+   "share_of_calls": 0.00062,
+   "calls_per_event_estimate": 8192
+  }
+ ],
+ "by_phase": [
+  {
+   "phase": "step: sensitive detector and hits",
+   "share_of_calls": 0.62327
+  },
+  {
+   "phase": "event: user event actions",
+   "share_of_calls": 0.25769
+  },
+  {
+   "phase": "track: user tracking actions",
+   "share_of_calls": 0.09751
+  },
+  {
+   "phase": "step: PostStepDoIt",
+   "share_of_calls": 0.01936
+  },
+  {
+   "phase": "event loop: generation and input",
+   "share_of_calls": 0.00186
+  },
+  {
+   "phase": "step: AtRestDoIt",
+   "share_of_calls": 0.00015
+  },
+  {
+   "phase": "track: other",
+   "share_of_calls": 8e-05
+  },
+  {
+   "phase": "event: primaries",
+   "share_of_calls": 8e-05
+  }
+ ],
+ "by_site_category": [
+  {
+   "category": "hits (Geant4 side)",
+   "share_of_calls": 0.57184
+  },
+  {
+   "category": "DD4hep actions and hits",
+   "share_of_calls": 0.35404
+  },
+  {
+   "category": "output and ROOT I/O",
+   "share_of_calls": 0.05398
+  },
+  {
+   "category": "hadronic physics",
+   "share_of_calls": 0.01317
+  },
+  {
+   "category": "other physics (unplaced)",
+   "share_of_calls": 0.00542
+  },
+  {
+   "category": "particles and materials",
+   "share_of_calls": 0.00046
+  },
+  {
+   "category": "field propagation",
+   "share_of_calls": 0.00031
+  },
+  {
+   "category": "other",
+   "share_of_calls": 0.00031
+  },
+  {
+   "category": "ROOT geometry, cling, Python",
+   "share_of_calls": 0.00023
+  },
+  {
+   "category": "math, tables and utilities",
+   "share_of_calls": 0.00015
+  },
+  {
+   "category": "stepping and tracking kernel",
+   "share_of_calls": 8e-05
+  }
+ ],
+ "steps_per_event_note": null
+}

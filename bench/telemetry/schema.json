@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/murnanedaniel/Geant5/bench/telemetry/schema.json",
+  "title": "geant5-telemetry/1",
+  "description": "Telemetry of the golden unit: where the CPU time of Geant4 and DD4hep goes, written by bench/telemetry/assemble.py. Shares are fractions (0 to 1). Counts per kilo-instruction are named *_pki or *_mpki.",
+  "type": "object",
+  "required": ["schema", "date", "golden_unit", "provenance", "builds", "overhead", "call_tree", "phases", "counters", "scaling", "memory"],
+  "$defs": {
+    "node": {
+      "type": "object",
+      "description": "Call-tree node. value: inclusive samples; self: exclusive samples. Children below min_share_kept of the root are merged into one child named [smaller].",
+      "required": ["name", "value", "self", "children"],
+      "properties": {
+        "name": {"type": "string", "description": "demangled function name without arguments"},
+        "dso": {"type": "string", "description": "shared object, base name"},
+        "category": {"type": "string", "description": "category of bench/perf_classify.py"},
+        "value": {"type": "integer"},
+        "self": {"type": "integer"},
+        "children": {"type": "array", "items": {"$ref": "#/$defs/node"}}
+      }
+    },
+    "ratio": {
+      "type": ["object", "null"],
+      "description": "Event CPU time of one run over another on the same events, paired by event.",
+      "properties": {
+        "numerator": {"type": "string"},
+        "denominator": {"type": "string"},
+        "ratio_of_sums": {"type": "number"},
+        "mean_per_event_ratio": {"type": "number"},
+        "sd_per_event_ratio": {"type": "number"},
+        "stderr_mean": {"type": "number"},
+        "events": {"type": "integer"}
+      }
+    },
+    "context_row": {
+      "type": "object",
+      "required": ["key", "samples", "share", "phases"],
+      "properties": {
+        "key": {"type": "string", "description": "particle class, subdetector, or 'particle | subdetector'"},
+        "samples": {"type": "integer"},
+        "share": {"type": "number", "description": "share of all samples joined to a step context"},
+        "phases": {"type": "object", "additionalProperties": {"type": "number"}, "description": "phase -> share within this row"}
+      }
+    },
+    "power_fit": {
+      "type": "object",
+      "properties": {
+        "model": {"const": "y = A * x^k"},
+        "A": {"type": "number"},
+        "k": {"type": "number"},
+        "k_stderr": {"type": ["number", "null"]},
+        "r2_log": {"type": "number"},
+        "rms_log_residual": {"type": "number"},
+        "points": {"type": "integer"}
+      }
+    }
+  },
+  "properties": {
+    "schema": {"const": "geant5-telemetry/1"},
+    "date": {"type": "string"},
+    "golden_unit": {"type": "object"},
+    "provenance": {
+      "type": "object",
+      "required": ["slurm_job_id", "image_digest"],
+      "properties": {
+        "slurm_job_id": {"type": "string"},
+        "image": {"type": "string"},
+        "image_digest": {"type": "string"},
+        "baseline_jobs": {"type": "array", "items": {"type": "string"}},
+        "frame_pointer_build": {"type": "object"}
+      }
+    },
+    "builds": {
+      "type": "object",
+      "properties": {
+        "bit_identity_vs_reference": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {"identical": {"type": ["boolean", "null"]}, "events_compared": {"type": ["integer", "null"]}, "events_differing": {"type": ["integer", "null"]}}
+          }
+        },
+        "event_loop_cpu": {"type": "object"}
+      }
+    },
+    "overhead": {
+      "type": "object",
+      "description": "Cost of each instrument, as ratios of event CPU time. Keys ending in _over_<x> are runs divided by run x.",
+      "additionalProperties": {"oneOf": [{"$ref": "#/$defs/ratio"}, {"type": "string"}]}
+    },
+    "call_tree": {
+      "type": "object",
+      "required": ["tree", "samples_in_event_loop", "anchored_share"],
+      "properties": {
+        "source": {"type": "string"},
+        "samples_in_event_loop": {"type": "integer"},
+        "anchored_share": {"type": "number", "description": "share of event-loop samples whose stack reaches the Geant4 event loop"},
+        "min_share_kept": {"type": "number"},
+        "tree": {"$ref": "#/$defs/node", "description": "rooted at the Geant4 event loop (d3-flame-graph compatible: name, value, children)"},
+        "unanchored": {"$ref": "#/$defs/node", "description": "leaf functions of the stacks that did not reach the event loop"},
+        "functions_inclusive": {"type": "array", "items": {"type": "object", "properties": {"function": {"type": "string"}, "dso": {"type": "string"}, "inclusive": {"type": "number"}, "exclusive": {"type": "number"}}}},
+        "functions_exclusive": {"type": "array"},
+        "leaf_categories": {"type": "array", "items": {"type": "object", "properties": {"category": {"type": "string"}, "share": {"type": "number"}}}}
+      }
+    },
+    "phases": {
+      "type": "object",
+      "required": ["overall", "components"],
+      "properties": {
+        "overall": {"type": "array", "items": {"type": "object", "properties": {"phase": {"type": "string"}, "share": {"type": "number"}}}},
+        "components": {"type": "array", "items": {"type": "object", "properties": {"phase": {"type": "string"}, "component": {"type": "string"}, "share": {"type": "number"}}}},
+        "phase_leaf_categories": {"type": "array"},
+        "by_particle": {"type": "array", "items": {"$ref": "#/$defs/context_row"}},
+        "by_subdetector": {"type": "array", "items": {"$ref": "#/$defs/context_row"}},
+        "by_particle_subdetector": {"type": "array", "items": {"$ref": "#/$defs/context_row"}},
+        "four_threads": {"type": "object"}
+      }
+    },
+    "counters": {
+      "type": "object",
+      "properties": {
+        "single_thread": {"type": "object", "properties": {"passes": {"type": "object"}, "derived": {"type": "object"}, "boundness": {"type": ["object", "null"]}}},
+        "full_node_16x8": {"type": "object"},
+        "by_category": {"type": "array", "items": {"type": "object", "properties": {"category": {"type": "string"}, "cycles_share": {"type": "number"}, "ipc": {"type": ["number", "null"]}}}},
+        "by_function": {"type": "array"}
+      }
+    },
+    "scaling": {
+      "type": "object",
+      "properties": {
+        "ttbar": {
+          "type": "object",
+          "properties": {
+            "events": {"type": "integer"},
+            "fits": {"type": "object", "additionalProperties": {"type": "object", "properties": {"power": {"$ref": "#/$defs/power_fit"}, "linear": {"type": "object"}}}},
+            "per_event": {"type": "array"}
+          }
+        },
+        "single_particle": {"type": ["object", "null"], "properties": {"points": {"type": "array"}, "fits": {"type": "object"}}}
+      }
+    },
+    "memory": {
+      "type": "object",
+      "properties": {
+        "allocation": {"type": "object", "description": "single_thread and four_threads: output of bench/telemetry/alloc.py (geant5-alloc/1)"},
+        "rss_growth": {"type": "object"}
+      }
+    }
+  }
+}
