@@ -33,6 +33,7 @@ throughput)
             inimage python3 "$G5_REPO_DIR/bench/output_size.py" "$scr/rep1"/*/edm4hep.root --result "$res/output_size.json" | tail -40
         fi
         digest_pool "$scr/rep$rep" "rep$rep"
+        mkdir -p "$res/plugin_rep$rep" && for d in "$scr/rep$rep"/*/; do cp "$d/bench.json" "$res/plugin_rep$rep/$(basename "$d").json"; done
         rm -f "$scr/rep$rep"/*/edm4hep.root
     done
     inimage python3 "$gate/bitwise.py" compare "$res/fingerprint_rep1.json" "$res/fingerprint_rep2.json" --json "$res/bitwise_rep1_vs_rep2.json" | tail -1
@@ -78,6 +79,7 @@ costmap)
         > "$res/geantino.log" 2>&1 &
     wait
     tail -n 30 "$res/costmap.log" "$res/reproducibility.log" "$res/single_particle.log" "$res/geantino.log"
+    mkdir -p "$res/plugin_costmap" && for d in "$scr"/costmap/*/; do cp "$d/bench.json" "$res/plugin_costmap/$(basename "$d").json"; done
     ;;
 *)
     echo "unknown role $role" >&2

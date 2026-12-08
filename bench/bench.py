@@ -224,9 +224,62 @@ def worker_command(spec, out_dir):
     return wdir, cmd
 
 
+def slice_inputs(specs, out_dir):
+    """Give every worker that does not start at the first input event its own input file.
+
+    ddsim can skip input events (--skipNEvents), but on the golden file the stock image
+    then stops with "GenRunInfo::set_weight_names: Duplicate weight name". So the events of
+    each worker are cut into a file of their own, in one pass over the source, and the
+    worker reads that file from its start. The cut is plain text and keeps the header.
+    """
+    todo = [s for s in specs if s.get("input") and s.get("skip", 0) > 0]
+    if not todo:
+        return
+    by_source = {}
+    for s in todo:
+        by_source.setdefault(s["input"], []).append(s)
+    end = "HepMC::Asciiv3-END_EVENT_LISTING\n"
+    for source, group in by_source.items():
+        outs = []
+        for s in group:
+            wdir = os.path.join(out_dir, s["tag"])
+            os.makedirs(wdir, exist_ok=True)
+            path = os.path.join(wdir, "input.hepmc3")
+            outs.append((s["skip"], s["skip"] + s["events"], open(path, "w"), s, path))
+        header = []
+        index = -1
+        last = max(o[1] for o in outs)
+        with open(source) as src:
+            active = []
+            for line in src:
+                if line.startswith("E "):
+                    if index < 0:
+                        for o in outs:
+                            o[2].writelines(header)
+                    index += 1
+                    if index >= last:
+                        break
+                    active = [o[2] for o in outs if o[0] <= index < o[1]]
+                elif line.startswith("HepMC::Asciiv3-END"):
+                    break
+                if index < 0:
+                    header.append(line)
+                else:
+                    for f in active:
+                        f.write(line)
+        for lo, hi, f, s, path in outs:
+            f.write(end)
+            f.close()
+            s["first_event"] = s["skip"]
+            s["source_input"] = s["input"]
+            s["input"] = path
+            s["skip"] = 0
+
+
 def run_pool(specs, out_dir, keep_output=False, keep_series=False, log=print):
     """Start all workers at once, wait for all, return per-worker and pool figures."""
     os.makedirs(out_dir, exist_ok=True)
+    slice_inputs(specs, out_dir)
     procs = {}
     t_start = time.monotonic()
     for spec in specs:
@@ -264,7 +317,7 @@ def run_pool(specs, out_dir, keep_output=False, keep_series=False, log=print):
         w["log"].close()
         spec = w["spec"]
         res = {"tag": tag, "rc": w["rc"], "events": spec["events"], "threads": spec["threads"],
-               "seed": spec["seed"], "skip": spec.get("skip", 0),
+               "seed": spec["seed"], "first_event": spec.get("first_event", spec.get("skip", 0)),
                "cpus": sorted(spec["cpus"]) if spec.get("cpus") else None,
                "wall_s": round(w["end"] - w["start"], 3),
                "user_cpu_s": round(w["ru"].ru_utime, 3), "sys_cpu_s": round(w["ru"].ru_stime, 3),
@@ -288,6 +341,9 @@ def run_pool(specs, out_dir, keep_output=False, keep_series=False, log=print):
         res["ok"] = (res["rc"] == 0 and res["events_done"] == spec["events"])
         if not keep_output and os.path.exists(root):
             os.remove(root)
+        sliced = os.path.join(w["wdir"], "input.hepmc3")
+        if os.path.exists(sliced):
+            os.remove(sliced)
         workers.append(res)
         if not res["ok"]:
             log("worker %s failed: rc=%s events_done=%s, see %s" % (tag, res["rc"], res["events_done"],
