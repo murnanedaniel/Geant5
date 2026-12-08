@@ -134,6 +134,7 @@ fi
 # 4. Allocation count (G5_MALLOC_LIB, the allocation counter of the telemetry work): the
 # control and the candidate, one thread, the first 2 and the first 4 golden events, seed
 # 1001. The difference of the two runs is the count for events 2 and 3, start-up excluded.
+# The counter goes in front of the preloaded Geant4 of a geant4 candidate (stack/env.sh).
 if [ -n "${G5_MALLOC_LIB:-}" ]; then
     stamp "allocation count"
     i=0
@@ -141,8 +142,9 @@ if [ -n "${G5_MALLOC_LIB:-}" ]; then
         for n in 2 4; do
             d="$scr/malloc_${b}_$n"; mkdir -p "$d"
             ( eval "export $(build_env $b)"
-              cd "$d" && taskset -c $((120 + i)) "$G5_REPO_DIR/stack/run_in_image.sh" env LD_PRELOAD="$G5_MALLOC_LIB" \
-                  G5_MALLOC_OUT="$d/malloc" python3 "$G5_REPO_DIR/stack/ddsim_golden.py" --input "$G5_INPUT" \
+              cd "$d" && taskset -c $((120 + i)) "$G5_REPO_DIR/stack/run_in_image.sh" bash -c \
+                  'export LD_PRELOAD="$0${LD_PRELOAD:+:$LD_PRELOAD}"; exec "$@"' "$G5_MALLOC_LIB" \
+                  env G5_MALLOC_OUT="$d/malloc" python3 "$G5_REPO_DIR/stack/ddsim_golden.py" --input "$G5_INPUT" \
                   --output "$d/edm4hep.root" --events $n --threads 1 --seed 1001 > "$d/log.txt" 2>&1 ) &
             i=$((i + 1))
         done
