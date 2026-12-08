@@ -59,7 +59,7 @@ def root_order(t):
     return None, None, None, None
 
 
-def root_plan(path, group=12):
+def root_plan(path, group=6):
     """Split a ROOT file into (tree, branches) tasks of at most `group` branches, so that one large file is read by
     several workers."""
     import uproot

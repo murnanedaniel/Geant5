@@ -40,7 +40,7 @@ fp_now() {  # fp_now <tag> <base> <dirs...>
     local tag="$1" base="$2"; shift 2
     stamp "fingerprint $tag"
     G5_MOUNTS="$G5_MOUNTS:/global/cfs/cdirs/m4958:/pscratch/sd/d/danieltm" \
-        inimage python3 "$here/fingerprint.py" make "$@" --root "$base" -o "$res/fp_$tag.json.gz" --workers 48 2>&1 | tail -3
+        inimage python3 "$here/fingerprint.py" make "$@" --root "$base" -o "$res/fp_$tag.json.gz" --workers 128 2>&1 | tail -3
 }
 runs_list() { local d="$1" n="$2"; for i in $(seq 0 $((n - 1))); do echo "$d/$i"; done; }
 golden_merge() {  # merge runs 4q..4q+3 of the golden unit on this node, copy to CFS, then wait for all 16
