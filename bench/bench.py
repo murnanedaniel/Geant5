@@ -431,11 +431,12 @@ def check_events(args, need):
 
 def cmd_throughput(args, measurement="throughput", keep_series=False):
     same = getattr(args, "same_events", False)
-    check_events(args, args.events_per_proc if same else args.procs * args.events_per_proc)
+    first = getattr(args, "first_event", 0)
+    check_events(args, first + (args.events_per_proc if same else args.procs * args.events_per_proc))
     res = metadata(measurement, args)
     res["layout"] = {"procs": args.procs, "threads": args.threads, "events_per_proc": args.events_per_proc,
-                     "pin": args.pin, "seed": args.seed, "same_events": same}
-    specs = layout_specs(args, args.procs, args.threads, args.events_per_proc, args.pin,
+                     "pin": args.pin, "seed": args.seed, "same_events": same, "first_event": first}
+    specs = layout_specs(args, args.procs, args.threads, args.events_per_proc, args.pin, first_event=first,
                          same_events=getattr(args, "same_events", False))
     out = run_pool(specs, args.out_dir, keep_output=args.keep_output, keep_series=keep_series)
     res.update(out)
@@ -720,6 +721,8 @@ def main(argv=None):
     p.add_argument("--same-events", action="store_true",
                    help="every process simulates the same input events with its own seed; for long runs "
                         "on a short input file")
+    p.add_argument("--first-event", type=int, default=0,
+                   help="first input event (with --same-events: every process starts here)")
     p.set_defaults(fn=cmd_throughput)
 
     p = sub.add_parser("memory")
