@@ -21,10 +21,13 @@ echo "job $SLURM_JOB_ID on $SLURM_NODELIST, commit $G5_GIT_COMMIT, results $res"
 nodes=($(scontrol show hostnames "$SLURM_NODELIST"))
 i=0
 export G5_GATE="${G5_GATE:-1}" G5_LONGRUN="${G5_LONGRUN:-1}" G5_GATE_FROM="${G5_GATE_FROM:-}" G5_MALLOC_LIB="${G5_MALLOC_LIB:-}" G5_MT_GATE="${G5_MT_GATE:-0}" G5_DD4HEP_BASE="${G5_DD4HEP_BASE:-all}"
-for role in ${G5_ROLES:?set G5_ROLES}; do
-    log="$res/role_$(echo "$role" | tr ':/' '__').log"
+# A role can carry its own settings in front of a '|': "G5_MT_GATE=1;G5_RES_SUFFIX=mt|dd4hep:dd4hep/x.patch".
+for spec in ${G5_ROLES:?set G5_ROLES}; do
+    opts=""; role="$spec"
+    if [[ "$spec" == *"|"* ]]; then opts="${spec%%|*}"; role="${spec#*|}"; fi
+    log="$res/role_$(echo "${opts:+${opts//[;=]/_}_}$role" | tr ':/' '__').log"
     srun -N1 -n1 -c 256 --cpu-bind=none -w "${nodes[$i]}" --overlap \
-        bash "$repo/bench/jobs/exact_role.sh" "$role" "$res" > "$log" 2>&1 &
+        env ${opts//;/ } bash "$repo/bench/jobs/exact_role.sh" "$role" "$res" > "$log" 2>&1 &
     i=$((i + 1))
 done
 wait
