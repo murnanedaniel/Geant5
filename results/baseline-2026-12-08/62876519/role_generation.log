@@ -1,0 +1,49 @@
+[13:36:20 nid200057] role generation, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62876519, commit 4c94b35f6b6652650afd290fa0938e42ab7a1043
+/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/Geant5/bench/generation/gen_ttbar_release1.sh: line 48: 47374 Terminated              ( while true; do
+    echo "$(date +%s.%N) $(head -1 /proc/stat)"; sleep 5;
+done ) > cpu_samples.txt
+{
+ "schema": "geant5-bench/1",
+ "measurement": "generation",
+ "slurm_job_id": "62876519",
+ "git_commit": "4c94b35f6b6652650afd290fa0938e42ab7a1043",
+ "image_digest": null,
+ "environment": "source /cvmfs/sft.cern.ch/lcg/views/setupViews.sh LCG_107 x86_64-el8-gcc11-opt",
+ "host": "nid200057",
+ "generator": "MadGraph5_aMC@NLO 3.5.8, FxFx p p > t t~ + 0,1,2 j [QCD], Pythia 8 shower via the MadGraph interface",
+ "process_tarball": "/global/cfs/cdirs/m4958/data/ColliderML/simulation/hard_scatter/ttbar/v1/madgraph_process.tgz",
+ "command": "bin/generate_events -oxf --name run_build",
+ "logical_cpus": 256,
+ "events_requested": 17500,
+ "events_lhe": 17500,
+ "events_out": 8116,
+ "survival": 0.4638,
+ "stage_tarball_wall_s": 33.5,
+ "wall_s": 3302.3,
+ "user_cpu_s": 25655.24,
+ "sys_cpu_s": 360.18,
+ "max_rss_mb_largest_process": 481.2,
+ "phases": {
+  "matrix_elements": {
+   "wall_s": 3172.0,
+   "node_cpu_s": 25599.5,
+   "utilisation": 0.0315
+  },
+  "shower": {
+   "wall_s": 112.7,
+   "node_cpu_s": 109.0,
+   "utilisation": 0.0038
+  },
+  "whole_run": {
+   "wall_s": 3302.3,
+   "node_cpu_s": 26185.7,
+   "utilisation": 0.031
+  }
+ },
+ "hepmc_bytes_per_event_compressed": 40859.2,
+ "node_ms_per_event": 406.89,
+ "events_per_node_hour": 8847.6,
+ "cpu_s_per_event": 3.226,
+ "cpu_s_per_event_time_v": 3.205
+}
+[14:32:07 nid200057] role generation done
