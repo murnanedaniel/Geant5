@@ -73,8 +73,10 @@ AMD EPYC 7763, 128 cores with two hardware threads each, 512 GB.
 - Input: the golden file, 1,024 ttbar events at 14 TeV with no pileup (SHA-256 `a38a3e5c...a310bf`).
 - Steering: `stack/ddsim_golden.py`, the ColliderML production configuration.
 - Geant4 datasets on node-local memory-backed `/tmp`, outputs on Lustre scratch. Nothing is pinned unless stated.
-- Throughput is quoted as the steady event-loop rate. Start-up (more than a minute per process) is listed next to
-  it, and the rate at the production run length of 1,280 events per process charges one start-up per run.
+- Throughput follows the ledger convention ([hill climb](../hill_climb.md#the-ledger-convention)). The headline
+  is the outer rate of a long run: all events divided by the time from the first process start to the last process
+  exit. The in-loop rate, over the event loops alone, is given next to it and is the only figure quoted for short
+  runs. Start-up plus exit is 36 s per process.
 
 ## 1. Throughput
 

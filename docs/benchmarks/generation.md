@@ -44,19 +44,21 @@ node's CPU counters every 5 s.
 | | Measured run | Archived job, mean of 198 runs |
 |---|---|---|
 | Events out | 8,116 (46.4%) | 8,103 (46.3%) |
-| Wall time of `generate_events` | 3,302 s | 2,858 s |
+| Wall time of the run: `generate_events` with its environment set-up | 3,302 s | 2,858 s |
+| Wall time of `generate_events` itself (`/usr/bin/time`) | 3,294 s | |
 | Unpacking the process tarball to scratch | 33.5 s | not recorded |
 | Node-ms per event, tarball staging included | **411** | |
-| Node-ms per event, `generate_events` alone | 407 | 353 |
+| Node-ms per event, without staging | 407 | 353 |
 | Events per node-hour, staging included | 8,759 | |
-| Events per node-hour, `generate_events` alone | 8,848 | 10,200 |
+| Events per node-hour, without staging | 8,848 | 10,200 |
 | CPU seconds per event | 3.2 | not recorded |
 | Busy hardware threads, mean over the run | 7.9 of 256 (3.1%) | not recorded |
 | Largest process | 0.47 GiB | |
 | HepMC output, gzip | 41 kB per event | |
 
-The ledger row is the staged figure, 411 node-ms per event. The timing boundary: unpacking the tarball and
-`generate_events` are inside. Splitting the HepMC output into files of 1,280 events, which production does after
+The ledger row is the staged figure, 411 node-ms per event. It uses the wall time of the wrapper (`generate_events` with its
+environment set-up, 9 s longer than `generate_events` itself) and adds the staging. The timing boundary:
+unpacking the tarball, the environment set-up and `generate_events` are inside. Splitting the HepMC output into files of 1,280 events, which production does after
 each run, is outside, and so is the one-off `madgraph_init`.
 
 Inside `generate_events`, from the time stamps of its log:
