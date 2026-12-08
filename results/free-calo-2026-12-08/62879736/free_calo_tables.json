@@ -1,0 +1,762 @@
+{
+ "events_killed": 256,
+ "events_stock": 128,
+ "by_subdetector": [
+  {
+   "subdetector": "ShortStrips",
+   "time_share": 0.40735,
+   "ms_per_event": 532.654296875,
+   "steps_per_event": 85845.4765625,
+   "stock_ms_per_event": 1164.1531249999998,
+   "stock_steps_per_event": 207878.1796875,
+   "ns_per_step": 6204.8
+  },
+  {
+   "subdetector": "Pixels",
+   "time_share": 0.22174,
+   "ms_per_event": 289.9546875,
+   "steps_per_event": 42473.171875,
+   "stock_ms_per_event": 366.38359375,
+   "stock_steps_per_event": 53000.0,
+   "ns_per_step": 6826.8
+  },
+  {
+   "subdetector": "LongStrips",
+   "time_share": 0.18182,
+   "ms_per_event": 237.745703125,
+   "steps_per_event": 44753.4453125,
+   "stock_ms_per_event": 1042.60625,
+   "stock_steps_per_event": 242727.5,
+   "ns_per_step": 5312.3
+  },
+  {
+   "subdetector": "World",
+   "time_share": 0.13959,
+   "ms_per_event": 182.530859375,
+   "steps_per_event": 34760.1015625,
+   "stock_ms_per_event": 561.3625,
+   "stock_steps_per_event": 131538.5,
+   "ns_per_step": 5251.2
+  },
+  {
+   "subdetector": "Solenoid",
+   "time_share": 0.02816,
+   "ms_per_event": 36.8203125,
+   "steps_per_event": 10414.49609375,
+   "stock_ms_per_event": 151.975,
+   "stock_steps_per_event": 51354.5859375,
+   "ns_per_step": 3535.5
+  },
+  {
+   "subdetector": "MuonSpectrometerEndCap",
+   "time_share": 0.01002,
+   "ms_per_event": 13.106640625,
+   "steps_per_event": 4956.765625,
+   "stock_ms_per_event": 297.8015625,
+   "stock_steps_per_event": 174506.9921875,
+   "ns_per_step": 2644.2
+  },
+  {
+   "subdetector": "PST",
+   "time_share": 0.00556,
+   "ms_per_event": 7.269140625,
+   "steps_per_event": 1732.6953125,
+   "stock_ms_per_event": 10.70859375,
+   "stock_steps_per_event": 2945.9140625,
+   "ns_per_step": 4195.2
+  },
+  {
+   "subdetector": "BeamPipe",
+   "time_share": 0.00547,
+   "ms_per_event": 7.1488281250000005,
+   "steps_per_event": 1738.2109375,
+   "stock_ms_per_event": 8.936718749999999,
+   "stock_steps_per_event": 2419.46875,
+   "ns_per_step": 4112.9
+  },
+  {
+   "subdetector": "MuonSpectrometerBarrel",
+   "time_share": 0.0003,
+   "ms_per_event": 0.3890625,
+   "steps_per_event": 185.5234375,
+   "stock_ms_per_event": 64.2390625,
+   "stock_steps_per_event": 43479.8203125,
+   "ns_per_step": 2098.0
+  }
+ ],
+ "by_particle": [
+  {
+   "particle": "e-",
+   "time_share": 0.51991,
+   "ms_per_event": 679.843359375,
+   "steps_per_event": 81720.70703125,
+   "stock_ms_per_event": 9328.8671875,
+   "stock_steps_per_event": 2889983.953125,
+   "ns_per_step": 8319.1
+  },
+  {
+   "particle": "gamma",
+   "time_share": 0.16437,
+   "ms_per_event": 214.93203125,
+   "steps_per_event": 79524.6640625,
+   "stock_ms_per_event": 6717.540625,
+   "stock_steps_per_event": 6922808.171875,
+   "ns_per_step": 2702.7
+  },
+  {
+   "particle": "pi+-",
+   "time_share": 0.14681,
+   "ms_per_event": 191.96796874999998,
+   "steps_per_event": 26280.28515625,
+   "stock_ms_per_event": 742.7953125,
+   "stock_steps_per_event": 85014.828125,
+   "ns_per_step": 7304.6
+  },
+  {
+   "particle": "e+",
+   "time_share": 0.05532,
+   "ms_per_event": 72.343359375,
+   "steps_per_event": 9507.5546875,
+   "stock_ms_per_event": 1948.853125,
+   "stock_steps_per_event": 593417.4921875,
+   "ns_per_step": 7609.0
+  },
+  {
+   "particle": "proton",
+   "time_share": 0.03411,
+   "ms_per_event": 44.60625,
+   "steps_per_event": 7808.42578125,
+   "stock_ms_per_event": 427.45234375,
+   "stock_steps_per_event": 73815.40625,
+   "ns_per_step": 5712.6
+  },
+  {
+   "particle": "neutron",
+   "time_share": 0.02322,
+   "ms_per_event": 30.3640625,
+   "steps_per_event": 8593.21875,
+   "stock_ms_per_event": 7124.545312499999,
+   "stock_steps_per_event": 4046664.6328125,
+   "ns_per_step": 3533.5
+  },
+  {
+   "particle": "mu+-",
+   "time_share": 0.01756,
+   "ms_per_event": 22.95859375,
+   "steps_per_event": 2800.8046875,
+   "stock_ms_per_event": 46.0,
+   "stock_steps_per_event": 7896.96875,
+   "ns_per_step": 8197.1
+  },
+  {
+   "particle": "kaon",
+   "time_share": 0.01625,
+   "ms_per_event": 21.24765625,
+   "steps_per_event": 3517.77734375,
+   "stock_ms_per_event": 131.1796875,
+   "stock_steps_per_event": 9375.015625,
+   "ns_per_step": 6040.1
+  },
+  {
+   "particle": "light ion",
+   "time_share": 0.00967,
+   "ms_per_event": 12.644921875,
+   "steps_per_event": 3273.1171875,
+   "stock_ms_per_event": 37.735156249999996,
+   "stock_steps_per_event": 7139.6796875,
+   "ns_per_step": 3863.3
+  },
+  {
+   "particle": "other",
+   "time_share": 0.00723,
+   "ms_per_event": 9.4546875,
+   "steps_per_event": 1370.25390625,
+   "stock_ms_per_event": 42.9109375,
+   "stock_steps_per_event": 3308.65625,
+   "ns_per_step": 6900.0
+  },
+  {
+   "particle": "neutrino",
+   "time_share": 0.00417,
+   "ms_per_event": 5.45390625,
+   "steps_per_event": 2245.80078125,
+   "stock_ms_per_event": 202.65625,
+   "stock_steps_per_event": 213161.0234375,
+   "ns_per_step": 2428.4
+  },
+  {
+   "particle": "ion",
+   "time_share": 0.00138,
+   "ms_per_event": 1.802734375,
+   "steps_per_event": 217.27734375,
+   "stock_ms_per_event": 294.31953125,
+   "stock_steps_per_event": 36719.3828125,
+   "ns_per_step": 8297.4
+  }
+ ],
+ "by_process": [
+  {
+   "process": "Transportation",
+   "time_share": 0.45536,
+   "ms_per_event": 595.4378906249999,
+   "steps_per_event": 128118.08984375,
+   "stock_ms_per_event": 12550.6328125,
+   "stock_steps_per_event": 10120122.3671875,
+   "ns_per_step": 4647.6
+  },
+  {
+   "process": "eIoni",
+   "time_share": 0.37163,
+   "ms_per_event": 485.95703125,
+   "steps_per_event": 53188.6484375,
+   "stock_ms_per_event": 4039.7640625,
+   "stock_steps_per_event": 1218597.53125,
+   "ns_per_step": 9136.5
+  },
+  {
+   "process": "hIoni/ionIoni/muIoni",
+   "time_share": 0.09788,
+   "ms_per_event": 127.9859375,
+   "steps_per_event": 20328.82421875,
+   "stock_ms_per_event": 729.6765625,
+   "stock_steps_per_event": 120413.140625,
+   "ns_per_step": 6295.8
+  },
+  {
+   "process": "msc",
+   "time_share": 0.04592,
+   "ms_per_event": 60.048828125,
+   "steps_per_event": 17630.953125,
+   "stock_ms_per_event": 4121.517187500001,
+   "stock_steps_per_event": 1499648.5859375,
+   "ns_per_step": 3405.9
+  },
+  {
+   "process": "hadInelastic",
+   "time_share": 0.01169,
+   "ms_per_event": 15.285546875,
+   "steps_per_event": 90.75,
+   "stock_ms_per_event": 1989.17578125,
+   "stock_steps_per_event": 16259.7578125,
+   "ns_per_step": 168436.9
+  },
+  {
+   "process": "eBrem",
+   "time_share": 0.00763,
+   "ms_per_event": 9.980078125,
+   "steps_per_event": 2408.375,
+   "stock_ms_per_event": 1079.13828125,
+   "stock_steps_per_event": 296693.2265625,
+   "ns_per_step": 4144.0
+  },
+  {
+   "process": "compt",
+   "time_share": 0.00308,
+   "ms_per_event": 4.0218750000000005,
+   "steps_per_event": 2930.5703125,
+   "stock_ms_per_event": 602.4937500000001,
+   "stock_steps_per_event": 572750.921875,
+   "ns_per_step": 1372.3
+  },
+  {
+   "process": "Decay",
+   "time_share": 0.00203,
+   "ms_per_event": 2.65234375,
+   "steps_per_event": 263.5078125,
+   "stock_ms_per_event": 7.51875,
+   "stock_steps_per_event": 1032.5,
+   "ns_per_step": 10065.4
+  },
+  {
+   "process": "phot",
+   "time_share": 0.00183,
+   "ms_per_event": 2.397265625,
+   "steps_per_event": 1063.828125,
+   "stock_ms_per_event": 606.578125,
+   "stock_steps_per_event": 378316.828125,
+   "ns_per_step": 2253.4
+  },
+  {
+   "process": "captureAtRest",
+   "time_share": 0.00113,
+   "ms_per_event": 1.4734375,
+   "steps_per_event": 6.6640625,
+   "stock_ms_per_event": 62.8328125,
+   "stock_steps_per_event": 160.8125,
+   "ns_per_step": 221075.3
+  },
+  {
+   "process": "hadElastic",
+   "time_share": 0.00093,
+   "ms_per_event": 1.221875,
+   "steps_per_event": 290.359375,
+   "stock_ms_per_event": 1013.3664062500001,
+   "stock_steps_per_event": 524473.6328125,
+   "ns_per_step": 4208.4
+  },
+  {
+   "process": "conv",
+   "time_share": 0.00043,
+   "ms_per_event": 0.558984375,
+   "steps_per_event": 196.94140625,
+   "stock_ms_per_event": 62.51796875,
+   "stock_steps_per_event": 37166.1796875,
+   "ns_per_step": 2839.2
+  },
+  {
+   "process": "Rayl",
+   "time_share": 0.00031,
+   "ms_per_event": 0.40976562499999997,
+   "steps_per_event": 230.6484375,
+   "stock_ms_per_event": 77.32734375,
+   "stock_steps_per_event": 53816.1796875,
+   "ns_per_step": 1776.3
+  },
+  {
+   "process": "annihil",
+   "time_share": 0.00013,
+   "ms_per_event": 0.168359375,
+   "steps_per_event": 105.9609375,
+   "stock_ms_per_event": 33.5578125,
+   "stock_steps_per_event": 37482.6796875,
+   "ns_per_step": 1590.5
+  },
+  {
+   "process": "CoulombScat",
+   "time_share": 1e-05,
+   "ms_per_event": 0.014453125,
+   "steps_per_event": 2.32421875,
+   "stock_ms_per_event": 2.51640625,
+   "stock_steps_per_event": 478.671875,
+   "ns_per_step": 6143.3
+  },
+  {
+   "process": "nKiller",
+   "time_share": 0.0,
+   "ms_per_event": 0.003125,
+   "steps_per_event": 3.140625,
+   "stock_ms_per_event": 3.75546875,
+   "stock_steps_per_event": 3706.4765625,
+   "ns_per_step": 956.2
+  },
+  {
+   "process": "hPairProd",
+   "time_share": 0.0,
+   "ms_per_event": 0.001953125,
+   "steps_per_event": 0.19921875,
+   "stock_ms_per_event": 0.0421875,
+   "stock_steps_per_event": 4.5078125,
+   "ns_per_step": 9710.3
+  },
+  {
+   "process": "nCapture",
+   "time_share": 0.0,
+   "ms_per_event": 0.001171875,
+   "steps_per_event": 0.0625,
+   "stock_ms_per_event": 57.925,
+   "stock_steps_per_event": 7530.5,
+   "ns_per_step": 16370.9
+  },
+  {
+   "process": "hBrems",
+   "time_share": 0.0,
+   "ms_per_event": 0.000390625,
+   "steps_per_event": 0.03515625,
+   "stock_ms_per_event": 0.00859375,
+   "stock_steps_per_event": 1.390625,
+   "ns_per_step": 5593.1
+  },
+  {
+   "process": "muPairProd",
+   "time_share": 0.0,
+   "ms_per_event": 0.0,
+   "steps_per_event": 0.00390625,
+   "stock_ms_per_event": 0.009375,
+   "stock_steps_per_event": 1.390625,
+   "ns_per_step": 8997.4
+  }
+ ],
+ "plugin_events": 256,
+ "killed": [
+  {
+   "volume": "ECalBarrel",
+   "particle": "gamma",
+   "tracks_per_event": 963.2421875,
+   "ekin_gev_per_event": 116.33421875
+  },
+  {
+   "volume": "ECalEndcap",
+   "particle": "gamma",
+   "tracks_per_event": 547.4453125,
+   "ekin_gev_per_event": 151.18260546875
+  },
+  {
+   "volume": "HCalEndcap",
+   "particle": "gamma",
+   "tracks_per_event": 157.05078125,
+   "ekin_gev_per_event": 40.47308203125
+  },
+  {
+   "volume": "ECalBarrel",
+   "particle": "neutron",
+   "tracks_per_event": 106.54296875,
+   "ekin_gev_per_event": 15.60720703125
+  },
+  {
+   "volume": "ECalBarrel",
+   "particle": "e-",
+   "tracks_per_event": 87.9375,
+   "ekin_gev_per_event": 30.69700390625
+  },
+  {
+   "volume": "ECalEndcap",
+   "particle": "pi+-",
+   "tracks_per_event": 55.98046875,
+   "ekin_gev_per_event": 277.59801953125
+  },
+  {
+   "volume": "ECalBarrel",
+   "particle": "e+",
+   "tracks_per_event": 53.75390625,
+   "ekin_gev_per_event": 29.1898671875
+  },
+  {
+   "volume": "ECalBarrel",
+   "particle": "pi+-",
+   "tracks_per_event": 53.6875,
+   "ekin_gev_per_event": 191.8653125
+  },
+  {
+   "volume": "ECalEndcap",
+   "particle": "e-",
+   "tracks_per_event": 45.859375,
+   "ekin_gev_per_event": 26.788340234375
+  },
+  {
+   "volume": "HCalEndcap",
+   "particle": "e-",
+   "tracks_per_event": 33.31640625,
+   "ekin_gev_per_event": 8.675809375
+  },
+  {
+   "volume": "ECalBarrel",
+   "particle": "neutrino",
+   "tracks_per_event": 28.57421875,
+   "ekin_gev_per_event": 76.443318359375
+  },
+  {
+   "volume": "ECalEndcap",
+   "particle": "neutron",
+   "tracks_per_event": 23.78515625,
+   "ekin_gev_per_event": 19.806787890624996
+  },
+  {
+   "volume": "ECalEndcap",
+   "particle": "e+",
+   "tracks_per_event": 23.26953125,
+   "ekin_gev_per_event": 27.580991796875
+  },
+  {
+   "volume": "HCalEndcap",
+   "particle": "pi+-",
+   "tracks_per_event": 14.34765625,
+   "ekin_gev_per_event": 75.53039609375
+  },
+  {
+   "volume": "HCalEndcap",
+   "particle": "e+",
+   "tracks_per_event": 13.0078125,
+   "ekin_gev_per_event": 8.967372265624999
+  },
+  {
+   "volume": "ECalBarrel",
+   "particle": "proton",
+   "tracks_per_event": 12.31640625,
+   "ekin_gev_per_event": 12.6801171875
+  },
+  {
+   "volume": "ECalBarrel",
+   "particle": "kaon",
+   "tracks_per_event": 9.79296875,
+   "ekin_gev_per_event": 72.04665234375
+  },
+  {
+   "volume": "ECalEndcap",
+   "particle": "proton",
+   "tracks_per_event": 9.0546875,
+   "ekin_gev_per_event": 19.945735546875003
+  },
+  {
+   "volume": "HCalBarrel",
+   "particle": "gamma",
+   "tracks_per_event": 8.71875,
+   "ekin_gev_per_event": 0.020443723046875
+  },
+  {
+   "volume": "ECalEndcap",
+   "particle": "mu+-",
+   "tracks_per_event": 6.9765625,
+   "ekin_gev_per_event": 15.951976289062499
+  },
+  {
+   "volume": "ECalEndcap",
+   "particle": "kaon",
+   "tracks_per_event": 6.7734375,
+   "ekin_gev_per_event": 95.83552812500002
+  },
+  {
+   "volume": "ECalEndcap",
+   "particle": "neutrino",
+   "tracks_per_event": 6.59375,
+   "ekin_gev_per_event": 55.3469056191406
+  },
+  {
+   "volume": "ECalBarrel",
+   "particle": "other",
+   "tracks_per_event": 3.03125,
+   "ekin_gev_per_event": 17.629130019531246
+  },
+  {
+   "volume": "HCalEndcap",
+   "particle": "neutron",
+   "tracks_per_event": 2.609375,
+   "ekin_gev_per_event": 4.148231523437502
+  },
+  {
+   "volume": "ECalEndcap",
+   "particle": "other",
+   "tracks_per_event": 2.23828125,
+   "ekin_gev_per_event": 37.66066777343749
+  },
+  {
+   "volume": "HCalEndcap",
+   "particle": "mu+-",
+   "tracks_per_event": 2.10546875,
+   "ekin_gev_per_event": 1.5520773359375002
+  },
+  {
+   "volume": "ECalBarrel",
+   "particle": "mu+-",
+   "tracks_per_event": 2.01171875,
+   "ekin_gev_per_event": 23.475209375
+  },
+  {
+   "volume": "HCalEndcap",
+   "particle": "proton",
+   "tracks_per_event": 1.90234375,
+   "ekin_gev_per_event": 6.515289492187499
+  },
+  {
+   "volume": "HCalEndcap",
+   "particle": "neutrino",
+   "tracks_per_event": 1.13671875,
+   "ekin_gev_per_event": 3.9359731734375
+  },
+  {
+   "volume": "HCalEndcap",
+   "particle": "kaon",
+   "tracks_per_event": 1.0859375,
+   "ekin_gev_per_event": 23.8280357421875
+  },
+  {
+   "volume": "HCalBarrel",
+   "particle": "neutron",
+   "tracks_per_event": 0.546875,
+   "ekin_gev_per_event": 0.01062536854296875
+  },
+  {
+   "volume": "HCalEndcap",
+   "particle": "other",
+   "tracks_per_event": 0.3828125,
+   "ekin_gev_per_event": 10.054948296874997
+  },
+  {
+   "volume": "HCalEndcap",
+   "particle": "light ion",
+   "tracks_per_event": 0.375,
+   "ekin_gev_per_event": 0.022988310156249997
+  },
+  {
+   "volume": "ECalEndcap",
+   "particle": "light ion",
+   "tracks_per_event": 0.3671875,
+   "ekin_gev_per_event": 0.047835930546874995
+  },
+  {
+   "volume": "HCalBarrel",
+   "particle": "e-",
+   "tracks_per_event": 0.36328125,
+   "ekin_gev_per_event": 0.0036248086718750003
+  },
+  {
+   "volume": "ECalBarrel",
+   "particle": "light ion",
+   "tracks_per_event": 0.3125,
+   "ekin_gev_per_event": 0.037158445468749995
+  },
+  {
+   "volume": "HCalBarrel",
+   "particle": "mu+-",
+   "tracks_per_event": 0.2421875,
+   "ekin_gev_per_event": 0.030805387109375
+  },
+  {
+   "volume": "HCalBarrel",
+   "particle": "pi+-",
+   "tracks_per_event": 0.15234375,
+   "ekin_gev_per_event": 0.033936837109375007
+  },
+  {
+   "volume": "HCalBarrel",
+   "particle": "neutrino",
+   "tracks_per_event": 0.125,
+   "ekin_gev_per_event": 0.0070555156250000015
+  },
+  {
+   "volume": "HCalBarrel",
+   "particle": "e+",
+   "tracks_per_event": 0.09375,
+   "ekin_gev_per_event": 0.0020981785546875
+  },
+  {
+   "volume": "HCalBarrel",
+   "particle": "proton",
+   "tracks_per_event": 0.046875,
+   "ekin_gev_per_event": 0.0048663453125
+  },
+  {
+   "volume": "HCalBarrel",
+   "particle": "light ion",
+   "tracks_per_event": 0.0078125,
+   "ekin_gev_per_event": 0.0005398359375000001
+  },
+  {
+   "volume": "HCalBarrel",
+   "particle": "kaon",
+   "tracks_per_event": 0.00390625,
+   "ekin_gev_per_event": 0.00060647265625
+  }
+ ],
+ "muon_entries": [
+  {
+   "volume": "MuonSpectrometerEndCap",
+   "particle": "gamma",
+   "tracks_per_event": 1689.80078125,
+   "ekin_gev_per_event": 145.3056640625
+  },
+  {
+   "volume": "MuonSpectrometerEndCap",
+   "particle": "e-",
+   "tracks_per_event": 301.33984375,
+   "ekin_gev_per_event": 30.3791078125
+  },
+  {
+   "volume": "MuonSpectrometerEndCap",
+   "particle": "e+",
+   "tracks_per_event": 135.3671875,
+   "ekin_gev_per_event": 30.10510546875
+  },
+  {
+   "volume": "MuonSpectrometerEndCap",
+   "particle": "pi+-",
+   "tracks_per_event": 108.5390625,
+   "ekin_gev_per_event": 222.42569140625
+  },
+  {
+   "volume": "MuonSpectrometerBarrel",
+   "particle": "gamma",
+   "tracks_per_event": 104.62109375,
+   "ekin_gev_per_event": 0.29338995703125004
+  },
+  {
+   "volume": "MuonSpectrometerEndCap",
+   "particle": "neutron",
+   "tracks_per_event": 78.03515625,
+   "ekin_gev_per_event": 13.2770362890625
+  },
+  {
+   "volume": "MuonSpectrometerEndCap",
+   "particle": "proton",
+   "tracks_per_event": 29.4765625,
+   "ekin_gev_per_event": 21.52210390625
+  },
+  {
+   "volume": "MuonSpectrometerEndCap",
+   "particle": "neutrino",
+   "tracks_per_event": 26.98046875,
+   "ekin_gev_per_event": 10.564722650390625
+  },
+  {
+   "volume": "MuonSpectrometerEndCap",
+   "particle": "mu+-",
+   "tracks_per_event": 19.75390625,
+   "ekin_gev_per_event": 7.419583917968748
+  },
+  {
+   "volume": "MuonSpectrometerBarrel",
+   "particle": "neutron",
+   "tracks_per_event": 12.94921875,
+   "ekin_gev_per_event": 0.23631589531249997
+  },
+  {
+   "volume": "MuonSpectrometerEndCap",
+   "particle": "kaon",
+   "tracks_per_event": 6.17578125,
+   "ekin_gev_per_event": 32.1572927109375
+  },
+  {
+   "volume": "MuonSpectrometerBarrel",
+   "particle": "neutrino",
+   "tracks_per_event": 4.33203125,
+   "ekin_gev_per_event": 0.3092599140624999
+  },
+  {
+   "volume": "MuonSpectrometerEndCap",
+   "particle": "light ion",
+   "tracks_per_event": 1.62890625,
+   "ekin_gev_per_event": 0.14078603136718748
+  },
+  {
+   "volume": "MuonSpectrometerBarrel",
+   "particle": "e-",
+   "tracks_per_event": 1.30078125,
+   "ekin_gev_per_event": 0.004951852929687499
+  },
+  {
+   "volume": "MuonSpectrometerEndCap",
+   "particle": "other",
+   "tracks_per_event": 1.2578125,
+   "ekin_gev_per_event": 9.865551953125001
+  },
+  {
+   "volume": "MuonSpectrometerBarrel",
+   "particle": "pi+-",
+   "tracks_per_event": 1.22265625,
+   "ekin_gev_per_event": 0.26298541640625
+  },
+  {
+   "volume": "MuonSpectrometerBarrel",
+   "particle": "proton",
+   "tracks_per_event": 0.6328125,
+   "ekin_gev_per_event": 0.07637862031249999
+  },
+  {
+   "volume": "MuonSpectrometerBarrel",
+   "particle": "e+",
+   "tracks_per_event": 0.55859375,
+   "ekin_gev_per_event": 0.01007000390625
+  },
+  {
+   "volume": "MuonSpectrometerBarrel",
+   "particle": "mu+-",
+   "tracks_per_event": 0.37890625,
+   "ekin_gev_per_event": 0.031188781406250005
+  },
+  {
+   "volume": "MuonSpectrometerBarrel",
+   "particle": "light ion",
+   "tracks_per_event": 0.3203125,
+   "ekin_gev_per_event": 0.021910450937499996
+  }
+ ]
+}

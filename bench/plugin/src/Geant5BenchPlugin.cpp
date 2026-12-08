@@ -1,10 +1,12 @@
 // Geant5 benchmark plugin for DDG4.
 //
-// Four actions, attached by stack/ddsim_golden.py:
+// Five actions, attached by stack/ddsim_golden.py:
 //   G5BenchEventAction  per-event wall and CPU time, primaries, tracks, steps, memory
 //   G5BenchTrackAction  tracks by particle type and creator process
 //   G5BenchStepAction   steps and time by volume, particle type, physics process, energy
 //   G5BenchRunAction    writes everything to one JSON file at the end of the run
+//   G5KillCaloAction    kill test (issue 1): stops every track that enters a calorimeter
+//                       envelope, and counts what was stopped and what reached the muon system
 //
 // How time is attributed. The stepping action reads the CPU time-stamp counter when it
 // is entered and when it returns. The time between the return of the previous call and
@@ -40,6 +42,7 @@
 #include <G4VPhysicalVolume.hh>
 #include <G4VProcess.hh>
 #include <G4VSensitiveDetector.hh>
+#include <G4TouchableHistory.hh>
 
 #include <chrono>
 #include <cmath>
@@ -138,6 +141,11 @@ namespace {
     Names regions, particles, processes;
     std::unordered_map<uint64_t, Cell> cells;
     std::unordered_map<uint64_t, TrackCell> tracks;
+    // Kill test: key (volume name id << 32 | particle id), separate maps for tracks stopped at a
+    // calorimeter envelope and for tracks that entered the muon system.
+    Names killVolumes;
+    std::unordered_map<uint64_t, TrackCell> kills, muonEntries;
+    bool killActive = false;
     std::vector<EventRec> events;
     bool started = false;
     bool stepProfile = false;
@@ -160,6 +168,9 @@ namespace {
     std::unordered_map<uint64_t, uint32_t> volumeCache;
     std::unordered_map<const G4VProcess*, uint32_t> processCache;
     std::unordered_map<const G4ParticleDefinition*, uint32_t> particleCache;
+    std::unordered_map<uint64_t, TrackCell> kills, muonEntries;
+    // Kill test: world daughter -> (0 other, 1 calorimeter, 2 muon system) and its name id.
+    std::unordered_map<const G4VPhysicalVolume*, std::pair<int, uint32_t>> topClass;
     uint64_t lastTsc = 0;
     uint64_t evSteps = 0, evTracks = 0, evTicks = 0;
     double evEdep = 0;
@@ -309,7 +320,21 @@ namespace {
       std::fprintf(f, "    [%u, %u, %llu, %.6g]%s\n", unsigned(kv.first >> 32), unsigned(kv.first & 0xffffffff),
                    (unsigned long long)kv.second.tracks, kv.second.ekin_mev, ++n < tracks.size() ? "," : "");
     }
-    std::fprintf(f, "  ]\n}\n");
+    std::fprintf(f, "  ],\n");
+    dumpNames("kill_volumes", killVolumes);
+    std::fprintf(f, "  \"kill_active\": %s,\n", killActive ? "true" : "false");
+    // Columns: volume (kill_volumes), particle, tracks, summed kinetic energy at the boundary
+    auto dumpKill = [&](const char* key, const std::unordered_map<uint64_t, TrackCell>& m, bool last) {
+      std::fprintf(f, "  \"%s\": [\n", key);
+      size_t k = 0;
+      for (const auto& kv : m)
+        std::fprintf(f, "    [%u, %u, %llu, %.6g]%s\n", unsigned(kv.first >> 32), unsigned(kv.first & 0xffffffff),
+                     (unsigned long long)kv.second.tracks, kv.second.ekin_mev, ++k < m.size() ? "," : "");
+      std::fprintf(f, "  ]%s\n", last ? "" : ",");
+    };
+    dumpKill("killed_tracks", kills, false);
+    dumpKill("muon_entries", muonEntries, true);
+    std::fprintf(f, "}\n");
     std::fclose(f);
     std::rename(tmp.c_str(), output.c_str());
   }
@@ -386,6 +411,18 @@ namespace dd4hep {
           c.ekin_mev += kv.second.ekin_mev;
         }
         ts.tracks.clear();
+        for (const auto& kv : ts.kills) {
+          TrackCell& c = g.kills[kv.first];
+          c.tracks += kv.second.tracks;
+          c.ekin_mev += kv.second.ekin_mev;
+        }
+        ts.kills.clear();
+        for (const auto& kv : ts.muonEntries) {
+          TrackCell& c = g.muonEntries[kv.first];
+          c.tracks += kv.second.tracks;
+          c.ekin_mev += kv.second.ekin_mev;
+        }
+        ts.muonEntries.clear();
       }
     };
 
@@ -434,6 +471,75 @@ namespace dd4hep {
       }
     };
 
+
+    // Kill test of issue 1. A track is stopped (fStopAndKill) at the end of the step that
+    // takes it onto the boundary of a calorimeter envelope, that is a daughter of the world
+    // whose name contains one of KillPatterns (default ECal and HCal). The step that reaches
+    // the boundary is simulated in full and belongs to the volume it started in, so no step
+    // and no hit is made inside the calorimeters. A track whose first step starts inside an
+    // envelope (a secondary made on the boundary) is stopped as well. Tracks that enter a
+    // daughter of the world whose name starts with MuonPattern are counted, not stopped.
+    // Only steps that end on a geometry boundary and first steps are looked at, so the action
+    // costs little per step.
+    class G5KillCaloAction : public Geant4SteppingAction {
+      std::vector<std::string> m_patterns{"ECal", "HCal"};
+      std::string m_muon{"MuonSpectrometer"};
+
+      static const G4VPhysicalVolume* topVolume(const G4VTouchable* touch) {
+        if (!touch) return nullptr;
+        const int depth = touch->GetHistoryDepth();
+        if (depth < 1) return nullptr;  // the world itself
+        return touch->GetVolume(depth - 1);
+      }
+
+      std::pair<int, uint32_t> classify(ThreadState& ts, const G4VPhysicalVolume* top) {
+        auto it = ts.topClass.find(top);
+        if (it != ts.topClass.end()) return it->second;
+        const std::string name = top->GetName();
+        int cls = 0;
+        for (const auto& p : m_patterns)
+          if (name.find(p) != std::string::npos) cls = 1;
+        if (cls == 0 && name.rfind(m_muon, 0) == 0) cls = 2;
+        uint32_t id;
+        {
+          std::lock_guard<std::mutex> lk(global().mtx);
+          id = global().killVolumes.intern(name);
+        }
+        auto r = std::make_pair(cls, id);
+        ts.topClass.emplace(top, r);
+        return r;
+      }
+
+    public:
+      G5KillCaloAction(Geant4Context* ctx, const std::string& name) : Geant4SteppingAction(ctx, name) {
+        declareProperty("KillPatterns", m_patterns);
+        declareProperty("MuonPattern", m_muon);
+        std::lock_guard<std::mutex> lk(global().mtx);
+        global().killActive = true;
+      }
+
+      void operator()(const G4Step* step, G4SteppingManager*) override {
+        G4Track* track = step->GetTrack();
+        if (track->GetTrackStatus() == fStopAndKill) return;
+        const G4StepPoint* post = step->GetPostStepPoint();
+        const G4VPhysicalVolume* top = nullptr;
+        if (post->GetStepStatus() == fGeomBoundary) top = topVolume(post->GetTouchable());
+        if (!top && track->GetCurrentStepNumber() == 1) {
+          const G4VPhysicalVolume* t0 = topVolume(step->GetPreStepPoint()->GetTouchable());
+          if (t0 && classify(threadState(), t0).first == 1) top = t0;
+        }
+        if (!top) return;
+        ThreadState& ts = threadState();
+        const auto cls = classify(ts, top);
+        if (cls.first == 0) return;
+        const uint32_t part = particleId(ts, track->GetDefinition());
+        TrackCell& c = (cls.first == 1 ? ts.kills : ts.muonEntries)[(uint64_t(cls.second) << 32) | part];
+        ++c.tracks;
+        c.ekin_mev += post->GetKineticEnergy();
+        if (cls.first == 1) track->SetTrackStatus(fStopAndKill);
+      }
+    };
+
     class G5BenchRunAction : public Geant4RunAction {
       std::string m_output;
 
@@ -459,3 +565,4 @@ DECLARE_GEANT4ACTION(G5BenchEventAction)
 DECLARE_GEANT4ACTION(G5BenchTrackAction)
 DECLARE_GEANT4ACTION(G5BenchStepAction)
 DECLARE_GEANT4ACTION(G5BenchRunAction)
+DECLARE_GEANT4ACTION(G5KillCaloAction)
