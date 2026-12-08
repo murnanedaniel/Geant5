@@ -28,8 +28,12 @@ fi
 
 image="${G5_IMAGE_REPO}:${G5_IMAGE_TAG}"
 if [ "${G5_SKIP_DIGEST_CHECK:-0}" != "1" ]; then
-    have="$($runtime inspect --format '{{.Digest}}' "$image" 2>/dev/null | head -1 || true)"
-    have_id="$($runtime inspect --format '{{.Id}}' "$image" 2>/dev/null | head -1 || true)"
+    # `images` is used and not `inspect`: podman-hpc cannot inspect its migrated read-only
+    # store on compute nodes, but it lists it.
+    line="$($runtime images --no-trunc --format '{{.Repository}}:{{.Tag}} {{.Digest}} {{.ID}}' 2>/dev/null \
+        | awk -v i="$image" '$1 == i {print $2, $3; exit}')"
+    have="${line%% *}"
+    have_id="${line##* }"
     if [ "$have" != "$G5_IMAGE_DIGEST" ] && [ "${have_id#sha256:}" != "$G5_IMAGE_ID" ]; then
         echo "image $image has digest '$have' and id '$have_id'" >&2
         echo "expected digest $G5_IMAGE_DIGEST or id $G5_IMAGE_ID" >&2
