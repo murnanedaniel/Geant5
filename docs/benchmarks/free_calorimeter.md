@@ -2,7 +2,7 @@
 
 With the calorimeters killed, Geant4 costs **13.6 node-ms** per golden event (outer, long run; stock is 258), and
 this measured bound has a ledger row. With digitisation and tracking measured on the same kind of events and the
-imported costs of Pandora and table writing, the derived floor is about 121 node-ms of node time after generation,
+imported costs of Pandora and table writing, the derived floor is about 120.5 node-ms of node time after generation,
 and about 25 node-ms of CPU work. The budget is 36 node-ms. The derived floor is above 25, so Gate 2 selects its
 third branch: no transport work can reach the goal alone, and chain engineering (WP3) leads until the floor is under
 10. Measured on 2026-12-08, Slurm job 62879736 (three CPU nodes, interactive). The result files record commits
@@ -20,17 +20,17 @@ what a node is charged today, the second is what is left if every core were busy
 
 | Stage | Measured node time (node-ms per event) | CPU work (node-ms per event) | Source |
 |---|---|---|---|
-| Geant4, calorimeters killed | 13.6 | 10.8 | measured: long run, 16 x 8 threads, 1,024 events per worker; CPU is total process CPU, 1.380 core-s per event |
-| Digitisation and ACTS tracking (v23), on the same kind of events | 11.2 | 3.0 | measured: 16 runs x 1,024 events, 16 threads each |
-| Pandora particle flow | 47 | 7.4 | imported: v23 rehearsal, stock events |
-| Reco tables and packaging | 49 | 3.8 | imported: v23 rehearsal, stock events |
-| **Floor after generation, derived** | **about 121** | **about 25.0** | |
+| Geant4, calorimeters killed | 13.61 | 10.78 | measured: long run, 16 x 8 threads, 1,024 events per worker; CPU is total process CPU, 1.380 core-s per event |
+| Digitisation and ACTS tracking (v23), on the same kind of events | 11.24 | 2.98 | measured: 16 runs x 1,024 killed events, all 16 completed, 16 threads each |
+| Pandora particle flow | 46.97 | 7.35 | imported: v23 rehearsal, stock events, 481 s per wave of 10,240 events |
+| Reco tables and packaging | 48.65 | 3.85 | imported: v23 rehearsal, stock events; tables 36.13, packaging 12.52 |
+| **Floor after generation, derived** | **120.5** | **24.96** | |
 | Budget | 36 | 36 | |
 
 Generation (411 node-ms, [generation](generation.md)) is not in either floor.
 
-Gate 2 in [the strategy](../plan/strategy.md) reads the measured floor: 121 node-ms is above 25, the third branch.
-The CPU-work floor is 25.0 at this precision, on the boundary between the second and third branches. With the
+Gate 2 in [the strategy](../plan/strategy.md) reads the derived floor: 120.5 node-ms is above 25, the third branch.
+The CPU-work floor is 24.96, on the boundary between the second and third branches. With the
 event-loop CPU of Geant4 (1.344 core-s per event, 10.5 node-ms) in place of the total it is 24.7. Even with a node
 that is fully used, the rest of the chain would leave about 11 node-ms for the whole calorimeter simulation. Of the
 CPU floor, Pandora and the tables (11.2) are imported figures measured on stock events.
@@ -157,8 +157,13 @@ volumes (pixels, both strip systems, PST, beam pipe), from the two cost maps.
 
 About 59% of the stock tracker stepping time is absent when the calorimeters are absent, and most of it is neutrons
 and photons. The 59% is a difference between two runs and has no ancestry attribution: we did not record which
-tracks descend from a calorimeter. Tracker steps of charged pions change by -2.3%, of kaons by +1.5%, and of muons by
--12.6%.
+tracks descend from a calorimeter. Particles from the vertex change less:
+
+| Particle | Change in tracker steps | Change in tracker CPU |
+|---|---|---|
+| pi+- | -2.3% | -5.8% |
+| kaon | +1.5% | -3.9% |
+| mu+- | -12.6% | -11.3% |
 
 The hits agree. This is a bound run and not a physics candidate, so a large difference is expected: the
 calorimeter backscatter is removed. Tracker hits fall by 15.1% and the energy deposited in the tracker by 15.7%.
@@ -175,6 +180,11 @@ The same golden events were run stock and killed, with one seed, and compared wi
 | pixels, barrel | 813 | -0.7% |
 | pixels, endcaps | 486 | -1.5% |
 
+The bound is optimistic for ACTS too. With the calorimeters killed the truth record has 77.5% fewer MCParticles,
+so the particle writing in digitisation is cheaper than in a real event (next section). Tracks also go around the
+envelopes into the solenoid (2.8% of the remaining stepping time) and the muon endcaps (1.0%); those are simulated
+in full and are in the floor.
+
 So this floor is optimistic in one more way. A calorimeter shortcut whose tracker hits have to match the reference
 must also produce the albedo. In stock, the volumes outside the calorimeters take 3,668 ms of stepping per event.
 With the calorimeters killed they take 1,308 ms. Scaled by that ratio, Geant4 would be near 30 node-ms in the loop.
@@ -185,7 +195,10 @@ This is an estimate from the two cost maps and we did not measure it.
 `scripts/simulation/digi_and_reco.py` of ColliderML-Production at commit 8e27d4c (the code of the v23 PU0 extension
 rehearsal, job 62767125), in its image `localhost/colliderml/sw:pr-8-vtxlinks-20261121b`, with the rehearsal's v23
 digitisation configuration (`bench/chain/v23_digitization_config.yaml`: provenance block removed, nothing that
-changes the physics). One run per Geant4 worker, 16 runs per node with 16 threads each, as in the rehearsal.
+changes the physics). One run per Geant4 worker, 16 runs per node with 16 threads each, as in the rehearsal. There are three pools.
+The killed pool for the floor has 16 runs of 1,024 events, and all 16 completed. The killed comparison pool has 16
+runs of 64 events, and 15 completed. The stock pool has 16 runs of 64 events, and all 16 completed. Stock tracking
+was not run at 1,024 events per run.
 `bench/chain/digi_reco_v23.sh` drives it. "Outer" runs from the first container start to the last exit; "in
 process" leaves out the start of the containers; CPU is user plus system time of every run.
 
