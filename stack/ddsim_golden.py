@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""Run ddsim on the golden unit with the reference configuration.
+
+This is the steering used for ColliderML ttbar production (hard_scatter/ttbar), written
+out in one file with no dependence on the production repository:
+
+  OpenDataDetector as shipped in the image, FTFP_BERT, DD4hep default range cut and field
+  stepper, event seeding on, beam-spot vertex smearing, full-truth particle handler with a
+  100 MeV threshold, EDM4hep output.
+
+Run it inside the image:
+
+  stack/run_in_image.sh python3 stack/ddsim_golden.py --input golden.hepmc3 \
+      --output out/edm4hep.root --events 8 --threads 1 --seed 1001
+
+Benchmark hooks (off by default, so the default run is the unmodified reference):
+  --bench-json FILE     attach the event timing action of bench/plugin
+  --profile-steps       also attach the stepping and tracking profiler (slows the run)
+Other test modes:
+  --gun PARTICLE        particle gun in place of the HepMC3 input (single-particle battery)
+"""
+import argparse
+import os
+import sys
+import time
+
+
+def parse_args(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--input", help="HepMC3 input file")
+    ap.add_argument("--output", required=True, help="EDM4hep output file (.root)")
+    ap.add_argument("--events", type=int, required=True)
+    ap.add_argument("--skip", type=int, default=0, help="input events to skip")
+    ap.add_argument("--threads", type=int, default=1)
+    ap.add_argument("--seed", type=int, default=1001)
+    ap.add_argument("--compact", default=os.environ.get("G5_ODD_COMPACT", "/opt/odd/xml/OpenDataDetector.xml"))
+    ap.add_argument("--physics-list", default="FTFP_BERT")
+    ap.add_argument("--print-level", type=int, default=6, help="DD4hep print level; production uses 6")
+    ap.add_argument("--no-vertex-smearing", action="store_true")
+    ap.add_argument("--bench-json", default=None)
+    ap.add_argument("--profile-steps", action="store_true")
+    ap.add_argument("--gun", default=None, help="particle name, for example e-, gamma, pi+, neutron, mu-, geantino")
+    ap.add_argument("--gun-energy", type=float, default=10.0, help="GeV")
+    ap.add_argument("--gun-eta", type=float, nargs=2, default=[-3.0, 3.0], metavar=("MIN", "MAX"))
+    ap.add_argument("--gun-multiplicity", type=int, default=1)
+    ap.add_argument("--dump-maps", default=None, help="write the list of loaded shared objects to this file")
+    ap.add_argument("--ui", action="append", default=[], help="extra Geant4 UI command at configure time")
+    return ap.parse_args(argv)
+
+
+def build(a):
+    from DDSim.DD4hepSimulation import DD4hepSimulation
+    from g4units import GeV
+
+    sim = DD4hepSimulation()
+    sim.compactFile = [a.compact]
+    sim.outputFile = a.output
+    sim.numberOfEvents = a.events
+    sim.skipNEvents = a.skip
+    sim.numberOfThreads = a.threads
+    sim.random.enableEventSeed = True
+    sim.random.seed = a.seed
+    sim.physics.list = a.physics_list
+
+    if a.gun:
+        sim.enableGun = True
+        sim.gun.particle = a.gun
+        sim.gun.energy = a.gun_energy * GeV
+        sim.gun.position = (0.0, 0.0, 0.0)
+        sim.gun.distribution = "eta"
+        sim.gun.isotrop = True
+        sim.gun.etaMin = a.gun_eta[0]
+        sim.gun.etaMax = a.gun_eta[1]
+        sim.gun.multiplicity = a.gun_multiplicity
+    else:
+        if not a.input:
+            raise SystemExit("--input is required unless --gun is given")
+        sim.inputFiles = [a.input]
+
+    # Beam spot of the production configuration: x, y, z in mm and t in ns.
+    if not a.no_vertex_smearing:
+        sim.vertexOffset = [0.0, 0.0, 0.0, 0.0]
+        sim.vertexSigma = [0.0125, 0.0125, 55.5, 0.185]
+
+    sim.part.userParticleHandler = "Geant4FullTruthParticleHandler"
+    sim.part.minimalKineticEnergy = 0.1 * GeV
+    sim.part.keepAllParticles = False
+
+    sim.printLevel = a.print_level
+    sim.ui.commandsConfigure = ["/run/verbose 0", "/event/verbose 0", "/tracking/verbose 0"] + list(a.ui)
+
+    if a.bench_json:
+        # Load the plugin library here, in the main thread. Left to the plugin service, the
+        # first load happens inside the worker threads and the run can hang before the
+        # first event.
+        import ctypes
+        ctypes.CDLL("libGeant5Bench.so", mode=ctypes.RTLD_GLOBAL)
+        sim.action.run = ("G5BenchRunAction/G5Run", {"OutputJson": a.bench_json})
+        sim.action.event = ("G5BenchEventAction/G5Event", {})
+        if a.profile_steps:
+            sim.action.track = ("G5BenchTrackAction/G5Track", {})
+            sim.action.step = ("G5BenchStepAction/G5Step", {})
+    return sim
+
+
+def loaded_libraries():
+    """Shared objects mapped into this process, from /proc/self/maps."""
+    libs = set()
+    with open("/proc/self/maps") as f:
+        for line in f:
+            parts = line.split()
+            if len(parts) >= 6 and parts[5].startswith("/") and ".so" in parts[5]:
+                libs.add(parts[5])
+    return sorted(libs)
+
+
+def main(argv=None):
+    a = parse_args(argv)
+    os.makedirs(os.path.dirname(os.path.abspath(a.output)), exist_ok=True)
+    t0 = time.monotonic()
+    sim = build(a)
+    rc = sim.run()
+    wall = time.monotonic() - t0
+    libs = loaded_libraries()
+    if a.dump_maps:
+        with open(a.dump_maps, "w") as f:
+            f.write("\n".join(libs) + "\n")
+    g4 = sorted({os.path.dirname(p) for p in libs if os.path.basename(p).startswith("libG4processes")})
+    dd = sorted({os.path.dirname(p) for p in libs if os.path.basename(p).startswith("libDDG4.so")})
+    print("G5_LIBS geant4=%s dd4hep=%s" % (",".join(g4), ",".join(dd)), flush=True)
+    u = os.times()
+    print("G5_DDSIM_DONE rc=%s wall_s=%.3f user_s=%.3f sys_s=%.3f events=%d threads=%d"
+          % (rc, wall, u.user, u.system, a.events, a.threads), flush=True)
+    return int(rc or 0)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Run a command inside the pinned software image.
+#
+#   stack/run_in_image.sh <command> [args...]
+#
+# Environment:
+#   G5_RUNTIME   container runtime: podman-hpc (default if present), podman or docker
+#   G5_G4DATA    host directory with the Geant4 datasets (see stack/fetch_g4data.sh); required
+#   G5_MOUNTS    extra host directories to mount at the same path, colon-separated
+#   G5_G4_PREFIX, G5_DD4HEP_PREFIX, G5_PLUGIN_PATH, G5_PYDEPS: see stack/env.sh
+#
+# The repository and the current directory are mounted at their host paths. The script
+# refuses to run if the local image does not have the pinned digest.
+set -euo pipefail
+
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+repo="$(cd "$here/.." && pwd)"
+# shellcheck disable=SC1091
+source "$here/image.env"
+
+runtime="${G5_RUNTIME:-}"
+if [ -z "$runtime" ]; then
+    for r in podman-hpc podman docker; do
+        if command -v "$r" >/dev/null 2>&1; then runtime="$r"; break; fi
+    done
+fi
+[ -n "$runtime" ] || { echo "no container runtime found" >&2; exit 2; }
+
+image="${G5_IMAGE_REPO}:${G5_IMAGE_TAG}"
+if [ "${G5_SKIP_DIGEST_CHECK:-0}" != "1" ]; then
+    have="$($runtime inspect --format '{{.Digest}}' "$image" 2>/dev/null | head -1 || true)"
+    if [ "$have" != "$G5_IMAGE_DIGEST" ]; then
+        echo "image $image has digest '$have', expected $G5_IMAGE_DIGEST" >&2
+        echo "pull it with: $runtime pull ${G5_IMAGE_REPO}@${G5_IMAGE_DIGEST} (then tag it ${G5_IMAGE_TAG})" >&2
+        exit 2
+    fi
+fi
+
+: "${G5_G4DATA:?set G5_G4DATA to the host directory holding the Geant4 datasets}"
+
+mounts=(-v "$repo:$repo" -v "$PWD:$PWD" -v "$G5_G4DATA:/g4data:ro")
+IFS=':' read -r -a extra <<< "${G5_MOUNTS:-}"
+for m in "${extra[@]}"; do [ -n "$m" ] && mounts+=(-v "$m:$m"); done
+for v in G5_G4_PREFIX G5_DD4HEP_PREFIX G5_PYDEPS; do
+    p="${!v:-}"
+    [ -n "$p" ] && mounts+=(-v "$p:$p")
+done
+
+envs=(-e "G5_REPO=$repo" -e "G5_HOST=$(hostname)" -e "G5_IMAGE_DIGEST=$G5_IMAGE_DIGEST"
+      -e "G5_IMAGE=${G5_IMAGE_REPO}:${G5_IMAGE_TAG}")
+for v in SLURM_JOB_ID SLURM_JOB_NAME SLURM_NODELIST G5_G4_PREFIX G5_DD4HEP_PREFIX G5_PLUGIN_PATH \
+         G5_PYDEPS G5_ODD_COMPACT G5_GIT_COMMIT G5_CXX_FLAGS G5_C_FLAGS G5_BUILD_JOBS; do
+    [ -n "${!v:-}" ] && envs+=(-e "$v=${!v}")
+done
+if [ -z "${G5_GIT_COMMIT:-}" ] && command -v git >/dev/null 2>&1; then
+    c="$(git -C "$repo" rev-parse HEAD 2>/dev/null || true)"
+    d="$(git -C "$repo" status --porcelain 2>/dev/null | head -1)"
+    [ -n "$c" ] && envs+=(-e "G5_GIT_COMMIT=${c}${d:+-dirty}")
+fi
+
+exec "$runtime" run --rm --entrypoint bash "${mounts[@]}" "${envs[@]}" -w "$PWD" "$image" \
+    -c 'source "$G5_REPO/stack/env.sh" && exec "$@"' g5 "$@"
