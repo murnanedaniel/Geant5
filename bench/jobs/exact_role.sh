@@ -68,12 +68,16 @@ mkdir -p /tmp/g5src /tmp/g5build /tmp/g5install
 export G5_BUILD_JOBS=128 G5_DD4HEP_PATCHES=0
 # G5_DD4HEP_BASE=none builds DD4hep without them (the per-event seeding patch of issue 10
 # changes the one-thread output too, so only without it can the image build be the reference).
+# Any other value is a list of patch file names in stack/patches/dd4hep, for a job that has
+# several candidates in its tree.
 base_dd4hep=()
-if [ "${G5_DD4HEP_BASE:-all}" != none ]; then
-    for p in "$G5_REPO_DIR"/stack/patches/dd4hep/*.patch; do
-        [ -f "$p" ] && [ "$p" != "$patchfile" ] && base_dd4hep+=("$p")
-    done
-fi
+case "${G5_DD4HEP_BASE:-all}" in
+none) ;;
+all) for p in "$G5_REPO_DIR"/stack/patches/dd4hep/*.patch; do
+         [ -f "$p" ] && [ "$p" != "$patchfile" ] && base_dd4hep+=("$p")
+     done ;;
+*) for n in $G5_DD4HEP_BASE; do base_dd4hep+=("$G5_REPO_DIR/stack/patches/dd4hep/$n"); done ;;
+esac
 echo "DD4hep base patches: ${base_dd4hep[*]:-none}" | tee "$res/base_patches.txt"
 case "$kind" in
 dd4hep)
