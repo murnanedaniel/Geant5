@@ -29,7 +29,7 @@ For whoever is orchestrating the group, human or agent. It should be enough to p
 ## How to call the group
 
 - Astra: `codex exec --skip-git-repo-check -m gpt-6.2-astra -s read-only "<prompt>"` inside a clone.
-- Carbon: `agy --model gemini-4-carbon-high --mode plan -p="<prompt>"`; tell it not to ask questions back and not
+- Carbon: `agy --model gemini-4-carbon-medium --mode plan -p="<prompt>"` (75 s; `-high` takes about 11 minutes and is for sign-off); tell it not to ask questions back and not
   to write plan files. Use `-c` to continue a conversation that already holds the context.
 - Neon: `agy --model gemini-4-neon-high --mode plan -p="<prompt>"`.
 - Opus: a subagent with the Opus model.
