@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# One node of the WP3 chain measurements. Usage: chain_role.sh <role> <result dir>
+#
+# Paths: the reference layout writes to CFS, as the v23 production does ($G5_CFS); variants say where they write.
+#   $G5_CFS/golden/runs/<w>/edm4hep.root      the golden unit, 16 runs x 1,024 stock events (CFS, as production)
+#   $G5_SCRATCH/golden/runs/<w>/edm4hep.root  the same files on Lustre scratch
+#
+# Roles: see the case statement. A role name is <stage>_<variant>; every role writes <role>.json (stage.py) and,
+# where its outputs are to be compared, fp_<role>.json.gz (fingerprint.py) into the result dir.
+role="${1:?role}"
+res="${2:?result dir}"
+source "$(dirname "${BASH_SOURCE[0]}")/node_setup.sh"
+here="$G5_REPO_DIR/bench/chain"
+: "${G5_CFS:=$G5_WORK/cfs}"
+mkdir -p "$res"
+stamp "role $role, results in $res, commit $G5_GIT_COMMIT"
+export PYTHONWARNINGS=ignore
+EV=1024
+
+cfg() {  # cfg <stage> <runs dir> <out> [--set k=v ...]
+    local s="$1" d="$2" o="$3"; shift 3
+    python3 "$here/make_config.py" "$s" --runs-dir "$d" --events-per-run $EV --out "$o" "$@" > /dev/null
+}
+stage() {  # stage <role tag> <stage> <runs dir> <config> <units> <concurrency> [stage.py options]
+    local tag="$1" s="$2" d="$3" c="$4" u="$5" k="$6"; shift 6
+    local ev=$EV; [ "$s" = package ] && ev=1000
+    stamp "stage $s ($tag): units $u, $k at once, runs $d"
+    python3 "$here/stage.py" "$s" --runs-dir "$d" --config "$c" --units "$u" --concurrency "$k" \
+        --events-per-unit $ev --work "$res/work_$tag" --result "$res/$tag.json" --label "$tag" "$@" | tail -1
+    stamp "stage $s ($tag) rc=${PIPESTATUS[0]}"
+}
+fp() {  # fp <tag> <base> <dirs...>
+    local tag="$1" base="$2"; shift 2
+    stamp "fingerprint $tag"
+    G5_MOUNTS="$G5_MOUNTS:/global/cfs/cdirs/m4958:/pscratch/sd/d/danieltm" \
+        inimage python3 "$here/fingerprint.py" make "$@" --root "$base" -o "$res/fp_$tag.json.gz" --workers 48 2>&1 | tail -3
+}
+runs_list() { local d="$1" n="$2"; for i in $(seq 0 $((n - 1))); do echo "$d/$i"; done; }
+golden_merge() {  # merge runs 4q..4q+3 of the golden unit on this node, copy to CFS, then wait for all 16
+    local q="$1" g="$G5_SCRATCH/golden"
+    stamp "merge golden runs $((4 * q))-$((4 * q + 3))"
+    for w in $(seq $((4 * q)) $((4 * q + 3))); do
+        t=$(printf "w%03d" "$w"); mkdir -p "$g/runs/$w" "$G5_CFS/golden/runs/$w"
+        ( inimage podio-merge-files --output-file "$g/runs/$w/edm4hep.root" "$g/q0/g4/$t/edm4hep.root" \
+            "$g/q1/g4/$t/edm4hep.root" "$g/q2/g4/$t/edm4hep.root" "$g/q3/g4/$t/edm4hep.root" > "$g/runs/$w/merge.log" 2>&1 \
+          && cp "$g/runs/$w/edm4hep.root" "$G5_CFS/golden/runs/$w/edm4hep.root" \
+          && sha256sum "$g/runs/$w/edm4hep.root" > "$g/runs/$w/sha256.txt" \
+          && touch "$G5_CFS/golden/runs/$w/.done" ) &
+    done
+    wait
+    until [ "$(ls "$G5_CFS"/golden/runs/*/.done 2>/dev/null | wc -l)" -ge 16 ]; do sleep 5; done
+    stamp "golden merged"
+}
+
+case "$role" in
+# ---- phase B: digitisation and tracking ----------------------------------------------------------------------
+digi_ref)      # v23 production packing: 16 runs per node, 16 threads each, everything on CFS
+    golden_merge 0
+    d="$G5_CFS/digi_ref/runs"; bash "$here/link_runs.sh" "$G5_CFS/golden/runs" "$d" 16
+    cfg digi "$d" "$res/cfg_digi_ref.yaml"
+    stage digi_ref digi "$d" "$res/cfg_digi_ref.yaml" 0-15 16
+    fp digi_ref "$d" $(runs_list "$d" 16)
+    ;;
+digi_rep)      # the reference again, for run-to-run identity and timing noise
+    golden_merge 1
+    d="$G5_CFS/digi_rep/runs"; bash "$here/link_runs.sh" "$G5_CFS/golden/runs" "$d" 16
+    cfg digi "$d" "$res/cfg_digi_rep.yaml"
+    stage digi_rep digi "$d" "$res/cfg_digi_rep.yaml" 0-15 16
+    fp digi_rep "$d" $(runs_list "$d" 16)
+    ;;
+digi_scratch)  # one change: inputs and outputs on Lustre scratch instead of CFS
+    golden_merge 2
+    d="$G5_SCRATCH/digi_scratch/runs"; bash "$here/link_runs.sh" "$G5_SCRATCH/golden/runs" "$d" 16
+    cfg digi "$d" "$res/cfg_digi_scratch.yaml"
+    stage digi_scratch digi "$d" "$res/cfg_digi_scratch.yaml" 0-15 16
+    fp digi_scratch "$d" $(runs_list "$d" 16)
+    ;;
+digi_c32)      # one change: 32 runs per node (runs 16-31 are replicas with other seeds), 16 threads each, CFS
+    golden_merge 3
+    d="$G5_CFS/digi_c32/runs"; bash "$here/link_runs.sh" "$G5_CFS/golden/runs" "$d" 32
+    cfg digi "$d" "$res/cfg_digi_c32.yaml"
+    stage digi_c32 digi "$d" "$res/cfg_digi_c32.yaml" 0-31 32
+    fp digi_c32 "$d" $(runs_list "$d" 16)
+    ;;
+*)
+    echo "unknown role $role"; exit 2 ;;
+esac
+stamp "role $role done"
