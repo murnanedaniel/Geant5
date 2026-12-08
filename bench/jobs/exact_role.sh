@@ -1,0 +1,129 @@
+#!/usr/bin/env bash
+# One node of the exact-speedup job. Usage: exact_role.sh <role> <result dir>
+#
+#   stock               long run (16 x 8, 1,024 events per process, seed 3001) on the image build
+#   <kind>:<patch>      a candidate patch, kind dd4hep or geant4, patch relative to stack/patches:
+#     1. builds the unpatched control and the patched candidate from source, on node-local disk
+#     2. physics gate and paired timing: three pools side by side on separate cores, each
+#        32 one-thread processes x 8 golden events (256 events, seeds 1001 + worker):
+#        image build, unpatched control, candidate. Fingerprints of all collections are
+#        compared event by event (bench/gate/bitwise.py)
+#     3. only if the candidate is bit-identical to the image build: the long run of the
+#        ledger convention on the candidate build
+# G5_GATE=0 skips step 2 and takes the gate result from G5_GATE_FROM/<patch name>/ (an
+# earlier job); G5_LONGRUN=0 skips step 3.
+role="${1:?role}"
+res="${2:?result dir}"
+source "$(dirname "${BASH_SOURCE[0]}")/node_setup.sh"
+gate="$G5_REPO_DIR/bench/gate"
+src="${G5_SOURCES:?set G5_SOURCES to the directory of stack/fetch_sources.sh}"
+
+longrun() {  # longrun <tag>
+    stamp "long run $1"
+    bench throughput --input "$G5_INPUT" --result "$res/throughput_16x8_longrun_$1.json" --out-dir "$scr/longrun_$1" \
+        --procs 16 --threads 8 --events-per-proc 1024 --same-events --seed 3001 --label "$1 16x8 long run"
+    mkdir -p "$res/plugin_longrun_$1" && for d in "$scr/longrun_$1"/*/; do cp "$d/bench.json" "$res/plugin_longrun_$1/$(basename "$d").json"; done
+}
+
+digest_pool() {  # digest_pool <pool dir> <tag>
+    inimage bash -c '
+        set -e
+        ls "$0"/*/edm4hep.root | xargs -P 32 -I{} sh -c "python3 $1/bitwise.py fingerprint {} -o {}.fp.json >/dev/null"
+        python3 $1/bitwise.py merge $(ls "$0"/*/edm4hep.root.fp.json | sort) -o "$3/fingerprint_$2.json"
+    ' "$1" "$gate" "$2" "$res"
+    mkdir -p "$res/plugin_gate_$2" && for d in "$1"/*/; do cp "$d/bench.json" "$res/plugin_gate_$2/$(basename "$d").json"; done
+    rm -f "$1"/*/edm4hep.root
+}
+
+if [ "$role" = stock ]; then
+    scr="$G5_SCRATCH/${SLURM_JOB_ID:-nojob}/stock"
+    mkdir -p "$res" "$scr"; cd "$scr"
+    stamp "role stock, commit $G5_GIT_COMMIT"
+    longrun stock
+    stamp "role stock done"
+    exit 0
+fi
+
+kind="${role%%:*}"
+patchrel="${role#*:}"
+name="$(basename "$patchrel" .patch)"
+patchfile="$G5_REPO_DIR/stack/patches/$patchrel"
+[ -f "$patchfile" ] || { echo "no patch $patchfile" >&2; exit 2; }
+scr="$G5_SCRATCH/${SLURM_JOB_ID:-nojob}/$name"
+res="$res/$name"
+mkdir -p "$res" "$scr"; cd "$scr"
+stamp "role $role, results in $res, commit $G5_GIT_COMMIT"
+sha256sum "$patchfile" > "$res/patch.sha256"
+
+# 1. Builds, control and candidate at once, half the node each.
+mkdir -p /tmp/g5src /tmp/g5build /tmp/g5install
+export G5_BUILD_JOBS=128
+case "$kind" in
+dd4hep)
+    pristine="$src/DD4hep"
+    builder="$G5_REPO_DIR/stack/build_dd4hep.sh" ;;
+geant4)
+    [ -d /tmp/g5src/geant4-v11.3.2 ] || tar -xzf "$src/geant4.tar.gz" -C /tmp/g5src
+    pristine=/tmp/g5src/geant4-v11.3.2
+    builder="$G5_REPO_DIR/stack/build_geant4.sh" ;;
+*) echo "unknown kind $kind" >&2; exit 2 ;;
+esac
+for b in control candidate; do
+    tree="/tmp/g5src/$kind-$name-$b"
+    rm -rf "$tree" "/tmp/g5build/$kind-$name-$b" "/tmp/g5install/$kind-$name-$b"
+    if [ "$b" = candidate ]; then
+        "$G5_REPO_DIR/stack/patch_source.sh" "$pristine" "$tree" "$patchfile" > "$res/patch_apply.log" 2>&1
+    else
+        "$G5_REPO_DIR/stack/patch_source.sh" "$pristine" "$tree" > /dev/null 2>&1
+    fi
+    ( t0=$(date +%s)
+      inimage "$builder" "$tree" "/tmp/g5build/$kind-$name-$b" "/tmp/g5install/$kind-$name-$b" > "$res/build_$b.log" 2>&1
+      echo "build_$b rc=$? wall_s=$(( $(date +%s) - t0 ))" > "$res/build_$b.status" ) &
+done
+wait
+cat "$res"/build_*.status
+gzip -f "$res"/build_*.log
+grep -q "rc=0" "$res/build_control.status" && grep -q "rc=0" "$res/build_candidate.status" || { stamp "build failed"; exit 1; }
+
+build_env() {  # build_env <image|control|candidate>: prints env assignments for that build
+    case "$1" in
+    image) echo "G5_G4_PREFIX= G5_DD4HEP_PREFIX=" ;;
+    *) if [ "$kind" = dd4hep ]; then echo "G5_G4_PREFIX= G5_DD4HEP_PREFIX=/tmp/g5install/$kind-$name-$1"
+       else echo "G5_G4_PREFIX=/tmp/g5install/$kind-$name-$1 G5_DD4HEP_PREFIX="; fi ;;
+    esac
+}
+
+# 2. Gate and paired timing: three pools on separate cores.
+if [ "${G5_GATE:-1}" = 0 ]; then
+    cp "${G5_GATE_FROM:?set G5_GATE_FROM with G5_GATE=0}/$name/gate_summary.txt" "$res/gate_summary.txt"
+    echo "gate taken from $G5_GATE_FROM/$name" | tee "$res/gate_from.txt"
+else
+stamp "gate: image, control, candidate side by side"
+off=0
+for b in image control candidate; do
+    ( eval "export $(build_env $b)"
+      bench throughput --input "$G5_INPUT" --result "$res/gate_pool_$b.json" --out-dir "$scr/gate_$b" \
+        --procs 32 --threads 1 --events-per-proc 8 --seed 1001 --pin compact --core-offset $off --keep-output \
+        --label "gate pool $b, $name" > "$res/gate_pool_$b.log" 2>&1 ) &
+    off=$((off + 32))
+done
+wait
+for b in image control candidate; do grep -h "G5_LIBS" "$scr/gate_$b/w000/log.txt" | head -1 > "$res/libs_gate_$b.txt"; digest_pool "$scr/gate_$b" "$b"; done
+for pair in "image candidate" "image control" "control candidate"; do
+    set -- $pair
+    inimage python3 "$gate/bitwise.py" compare "$res/fingerprint_$1.json" "$res/fingerprint_$2.json" \
+        --json "$res/bitwise_$1_vs_$2.json" | tail -1 | sed "s/^/$1 vs $2: /" | tee -a "$res/gate_summary.txt"
+done
+
+fi
+
+# 3. Long run, only with the gate passed.
+if [ "${G5_LONGRUN:-1}" = 0 ]; then
+    stamp "long run skipped (G5_LONGRUN=0)"
+elif grep -q "image vs candidate: BIT-IDENTICAL" "$res/gate_summary.txt"; then
+    eval "export $(build_env candidate)"
+    longrun "$name"
+else
+    stamp "gate failed: no long run for $name"
+fi
+stamp "role $role done"
