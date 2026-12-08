@@ -37,8 +37,8 @@ almost all of the gap is utilisation, files and memory.
 |---|---|
 | Exact transport on CPU alone reaches 28 times | under 10% |
 | Exact transport on CPU reaches 5 to 8 times | about 60% |
-| Exact transport plus GPU offload of EM showers reaches the target, if GPU hours can be used | about 35% |
-| The target is reached only with a validated shortcut tier for part of the calorimeter | about 50% |
+| Exact transport plus GPU offload of EM showers reaches the target (GPU hours count, decision 0002) | about 35% |
+| The target is reached only with a shortcut for part of the calorimeter that passes the gate (decision 0003) | about 50% |
 
 If these are right, the most likely end state is: exact transport made several times cheaper, the rest of the
 chain inside its budget, and the remaining factor coming from GPU offload or from a shortcut tier whose difference
@@ -72,8 +72,8 @@ Each gate is a measurement that exists or is in progress. The plan after the gat
 - If generation is above 5 node-ms, it gets its own work package: cheaper
 matching, reuse of matrix-element events, or a generator budget negotiated against simulation.
 
-**Gate 5: what counts as compute (PI decision).** The allocation is stated in CPU node-hours. If GPU node-hours
-exist or can be exchanged, WP4 moves from a three-year research line to the main route. Recorded as a decision.
+**Gate 5: what counts as compute. Decided (decision 0002).** GPU node-hours count the same as CPU node-hours.
+WP4 is a main route. A shortcut counts only if it passes the physics gate (decision 0003).
 
 ## Idea map
 
