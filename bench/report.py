@@ -424,18 +424,17 @@ def main():
             ["Comparison", "Runs", "Events compared", "Events differing", "Bit-identical"], rows))
     eq = load(a.dirs, "equivalence_seed1001_vs_seed2002.json")
     if eq:
-        rows = [[q["quantity"], "%.5g" % q["mean_reference"], "%+.3f%%" % (100 * q["relative_difference"]),
+        rows = [[q["quantity"], "primary" if q.get("primary") else "secondary", "%.5g" % q["mean_reference"], "%+.3f%%" % (100 * q["relative_difference"]),
                  "%+.3f%% to %+.3f%%" % (100 * q["ci90"][0], 100 * q["ci90"][1]), q["verdict"],
                  "%.3f%%" % (100 * q["resolvable_margin_at_80pct_power"]), fmt(q["events_needed_for_margin"])]
                 for q in eq["quantities"]]
         T.append("## Equivalence report, stock seed 1001 against stock seed 2002 (%d events, paired)\n\nOverall: %s.\n\n" % (
             eq["events_reference"], eq["overall"]) + md_table(
-            ["Quantity", "Reference mean", "Relative difference", "90% interval", "Verdict", "Resolvable margin (80% power)",
+            ["Quantity", "Set", "Reference mean", "Relative difference", "90% interval", "Verdict", "Resolvable margin (80% power)",
              "Events needed for 0.1%"], rows))
         S["equivalence_seed_floor"] = {"overall": eq["overall"], "events": eq["events_reference"],
                                       "events_needed": {q["quantity"]: q["events_needed_for_margin"] for q in eq["quantities"]
-                                                        if q["quantity"] in ("energy_gev:ECal", "energy_gev:HCal", "n_hits:tracker",
-                                                                             "n_cells:ECal", "n_cells:HCal", "n_particles:MCParticles")}}
+                                                        if q.get("primary")}}
 
     # ---- perf
     pf = load(a.dirs, "perf.json")

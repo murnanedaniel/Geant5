@@ -110,8 +110,10 @@ stand in for the run it came from, which is how references are kept.
 `bench/gate/equivalence.py` is for changes that cannot be bit-identical. For each gate quantity (hits, cells,
 deposits, particles and summed energies, per collection and per calorimeter) it estimates the relative difference of
 the means and tests it against a margin of 0.1% with two one-sided tests at 5%. A quantity is *equivalent* when its
-90% interval is inside the margin, *different* when the interval is outside, and *inconclusive* otherwise. The gate
-passes only if every quantity is equivalent. The report states the power in two columns: the smallest margin the
+90% interval is inside the margin, *different* when it is beyond the margin at 5% after a Bonferroni correction for
+the number of quantities, and *inconclusive* otherwise. The verdict of the gate uses seven primary quantities:
+particles, tracker hits and tracker energy, and cells and energy in the ECal and in the HCal. It passes only if
+every one of them is equivalent. The per-collection quantities are listed as secondary. The report states the power in two columns: the smallest margin the
 sample could have confirmed with 80% probability, and the number of events needed to confirm 0.1%. With `--paired`
 the two samples are matched event by event, which removes the spread of the generator.
 

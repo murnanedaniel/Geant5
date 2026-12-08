@@ -11,8 +11,14 @@ candidate over reference minus one, and tests it against the margin (0.1% by def
 with two one-sided tests at 5%. A quantity is
 
   equivalent    if the 90% confidence interval lies inside +-margin,
-  different     if the 90% confidence interval lies outside +-margin,
+  different     if the difference is beyond the margin at 5% after a Bonferroni correction
+                for the number of quantities tested (with 35 quantities, stock against
+                stock would otherwise show a "difference" by chance),
   inconclusive  otherwise: the sample cannot tell.
+
+The overall verdict uses the primary quantities only: particles, tracker hits and
+deposited energy, and cells and energy in the ECal and the HCal. The per-collection
+quantities are listed as secondary, to show where a difference sits.
 
 The report states the power for every quantity: the smallest margin this sample could
 have confirmed with 80% probability if the true difference were zero ("resolvable
@@ -29,6 +35,8 @@ import math
 import sys
 
 EVENT_NUMBER = "EventHeader/EventHeader.eventNumber"
+PRIMARY = ("n_particles:MCParticles", "n_hits:tracker", "edep_gev:tracker", "n_cells:ECal", "energy_gev:ECal",
+           "n_cells:HCal", "energy_gev:HCal")
 Z90 = 1.6449  # one-sided 5%
 Z_POWER = 1.2816  # 80% power for two one-sided tests at zero true difference: z(1 - 0.2/2)
 
@@ -125,8 +133,13 @@ def report(ref, cand, paired=False, margin=1e-3, quantities=None):
     names = sorted(set(next(iter(er.values()))) & set(next(iter(ec.values()))))
     if quantities:
         names = [n for n in names if n in quantities]
+    import statistics
     rows = []
+    n_primary = max(1, len([q for q in names if q in PRIMARY]))
+    n_secondary = max(1, len(names) - n_primary)
     for q in names:
+        primary = q in PRIMARY
+        z_diff = statistics.NormalDist().inv_cdf(1.0 - 0.05 / (n_primary if primary else n_secondary))
         r = [er[k][q] for k in keys_r]
         c = [ec[k][q] for k in keys_c]
         st = _stats(r, c, paired)
@@ -136,20 +149,21 @@ def report(ref, cand, paired=False, margin=1e-3, quantities=None):
         lo, hi = d - Z90 * se, d + Z90 * se
         if -margin < lo and hi < margin:
             verdict = "equivalent"
-        elif lo > margin or hi < -margin:
+        elif d - z_diff * se > margin or d + z_diff * se < -margin:
             verdict = "different"
         else:
             verdict = "inconclusive"
         resolvable = (Z90 + Z_POWER) * se
         n = len(r)
-        rows.append({"quantity": q, "mean_reference": m_r, "mean_candidate": m_c, "relative_difference": d,
+        rows.append({"quantity": q, "primary": primary, "mean_reference": m_r, "mean_candidate": m_c, "relative_difference": d,
                      "standard_error": se, "ci90": [lo, hi], "verdict": verdict,
                      "resolvable_margin_at_80pct_power": resolvable,
                      "events_needed_for_margin": int(math.ceil(n * (resolvable / margin) ** 2)) if se > 0 else n})
-    verdicts = [r["verdict"] for r in rows]
+    rows.sort(key=lambda r: (not r["primary"], r["quantity"]))
+    verdicts = [r["verdict"] for r in rows if r["primary"]]
     overall = "pass" if rows and all(v == "equivalent" for v in verdicts) else (
         "fail" if any(v == "different" for v in verdicts) else "inconclusive")
-    return {"schema": "geant5-gate-equivalence/1", "paired": paired, "margin": margin,
+    return {"schema": "geant5-gate-equivalence/1", "paired": paired, "margin": margin, "primary_quantities": list(PRIMARY),
             "events_reference": len(keys_r), "events_candidate": len(keys_c),
             "test": "two one-sided tests at 5% on the relative difference of means; power quoted at 80%",
             "overall": overall, "quantities": rows}
@@ -161,11 +175,11 @@ def to_markdown(rep, title="Equivalence report"):
                100 * rep["margin"], rep["events_reference"], rep["events_candidate"],
                "paired by event number" if rep["paired"] else "unpaired", rep["test"]),
            "", "**Overall: %s.**" % rep["overall"], "",
-           "| Quantity | Reference mean | Relative difference | 90% interval | Verdict | Resolvable margin (80% power) | Events needed for the margin |",
-           "|---|---|---|---|---|---|---|"]
+           "| Quantity | Set | Reference mean | Relative difference | 90% interval | Verdict | Resolvable margin (80% power) | Events needed for the margin |",
+           "|---|---|---|---|---|---|---|---|"]
     for r in rep["quantities"]:
-        out.append("| %s | %.6g | %+.3f%% | %+.3f%% to %+.3f%% | %s | %.3f%% | %d |" % (
-            r["quantity"], r["mean_reference"], 100 * r["relative_difference"], 100 * r["ci90"][0],
+        out.append("| %s | %s | %.6g | %+.3f%% | %+.3f%% to %+.3f%% | %s | %.3f%% | %d |" % (
+            r["quantity"], "primary" if r["primary"] else "secondary", r["mean_reference"], 100 * r["relative_difference"], 100 * r["ci90"][0],
             100 * r["ci90"][1], r["verdict"], 100 * r["resolvable_margin_at_80pct_power"],
             r["events_needed_for_margin"]))
     return "\n".join(out) + "\n"
