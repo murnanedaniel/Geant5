@@ -13,42 +13,36 @@ stamp "role $role, results in $res, commit $G5_GIT_COMMIT"
 gate="$G5_REPO_DIR/bench/gate"
 src="${G5_SOURCES:-$G5_WORK/cache/src}"
 
-# 16 golden events, 8 threads, seed 1001: the run every build is compared on.
-check_run() {
-    local tag="$1"
-    inimage python3 "$G5_REPO_DIR/stack/ddsim_golden.py" --input "$G5_INPUT" --output "$scr/$tag/edm4hep.root" \
-        --events 16 --threads 8 --seed 1001 --bench-json "$scr/$tag/bench.json" > "$scr/$tag.log" 2>&1
-    grep -E "G5_DDSIM_DONE|G5_LIBS" "$scr/$tag.log"
-    inimage python3 "$gate/bitwise.py" fingerprint "$scr/$tag/edm4hep.root" -o "$res/fingerprint_$tag.json"
-    cp "$scr/$tag/bench.json" "$res/plugin_$tag.json"
-    grep -E "G5_LIBS" "$scr/$tag.log" > "$res/libs_$tag.txt"
-    rm -f "$scr/$tag/edm4hep.root"
-}
+check="$G5_REPO_DIR/bench/jobs/check_build.sh"
 
 case "$role" in
 profile)
     export G5_G4_SOURCE="$src/geant4-v11.3.2"
     bash "$G5_REPO_DIR/bench/perf_profile.sh" "$res" 16 2
-    stamp "reference run on the image build"
-    mkdir -p "$scr/stock" && check_run stock
-    stamp "Geant4 from source"
+    # Reference for the build checks: the image build, one thread. It runs next to the
+    # Geant4 build; only its output matters, not its speed.
+    stamp "reference run on the image build (background) and Geant4 from source"
+    bash "$check" stock "$res" > "$res/check_stock.log" 2>&1 &
+    ref_pid=$!
     t0=$(date +%s)
     G5_MOUNTS="$G5_MOUNTS:$src" inimage "$G5_REPO_DIR/stack/build_geant4.sh" "$src/geant4-v11.3.2" /tmp/g5build/geant4 \
         /tmp/g5install/geant4-11.3.2-stock > "$res/build_geant4.log" 2>&1
     echo "build_geant4 rc=$? wall_s=$(( $(date +%s) - t0 ))" | tee "$res/build_geant4.status"
+    wait $ref_pid
+    cat "$res/check_stock.log"
     export G5_G4_PREFIX=/tmp/g5install/geant4-11.3.2-stock
-    mkdir -p "$scr/g4src" && check_run g4src
-    inimage python3 "$gate/bitwise.py" compare "$res/fingerprint_stock.json" "$res/fingerprint_g4src.json" \
-        --json "$res/bitwise_stock_vs_g4src.json" | tail -1
-    stamp "DD4hep from source"
+    stamp "check of the Geant4 build (background) and DD4hep from source"
+    G5_CHECK_CORE=121 bash "$check" g4src "$res" "$res/fingerprint_stock.json" > "$res/check_g4src.log" 2>&1 &
+    g4_pid=$!
     t0=$(date +%s)
     G5_MOUNTS="$G5_MOUNTS:$src" inimage "$G5_REPO_DIR/stack/build_dd4hep.sh" "$src/DD4hep" /tmp/g5build/dd4hep \
         /tmp/g5install/dd4hep-a3fdbc43-g4src > "$res/build_dd4hep.log" 2>&1
     echo "build_dd4hep rc=$? wall_s=$(( $(date +%s) - t0 ))" | tee "$res/build_dd4hep.status"
+    wait $g4_pid
+    cat "$res/check_g4src.log"
     export G5_DD4HEP_PREFIX=/tmp/g5install/dd4hep-a3fdbc43-g4src
-    mkdir -p "$scr/dd4hepsrc" && check_run dd4hepsrc
-    inimage python3 "$gate/bitwise.py" compare "$res/fingerprint_stock.json" "$res/fingerprint_dd4hepsrc.json" \
-        --json "$res/bitwise_stock_vs_dd4hepsrc.json" | tail -1
+    stamp "check of the DD4hep build"
+    G5_CHECK_CORE=122 bash "$check" dd4hepsrc "$res" "$res/fingerprint_stock.json" 2>&1 | tee "$res/check_dd4hepsrc.log"
     # The installs are node-local (fast to write). Keep them as one tar file.
     mkdir -p "$G5_SCRATCH/install" && tar -cf "$G5_SCRATCH/install/from_source_${SLURM_JOB_ID:-nojob}.tar" -C /tmp g5install
     ;;
