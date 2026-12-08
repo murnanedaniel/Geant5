@@ -10,6 +10,7 @@ applied to DD4hep `a3fdbc43` (the `colliderml` fork) by `stack/patch_source.sh`.
 | Quantity | Value | Where from |
 |---|---|---|
 | Bit identity against the image build, 256 golden events, one thread, all 37 collections | identical, 0 of 256 events differ | jobs 62884802 and 62885738 |
+| Bit identity at 16 x 8 threads, candidate against control, both with the per-event seeding patch of issue 10 | identical, 0 of 256 events differ | job 62892183 |
 | CPU time of the event loop, patched over unpatched DD4hep (both from source), paired by worker | 0.998 (log ratio -0.0018, standard error 0.0018) | job 62885738, 32 workers x 8 events |
 | The same, paired by event | log ratio -0.0019, standard error 0.0007 | 224 events |
 | Allocation calls, golden events 2 and 3, one thread | 22.31 million unpatched, 10.63 million patched (-52%) | job 62888074 |
@@ -57,6 +58,15 @@ fingerprints of all collections compared event by event.
 | 62884802 | identical (256 events, 37 collections) | identical | identical |
 | 62885738 | identical (256 events, 37 collections) | identical | identical |
 
+### With threads
+
+PR 25 added a DD4hep patch (`stack/patches/dd4hep/0001-event-seed-per-thread.patch`) with which runs of the golden
+steering are bit-identical across thread layouts. On top of it we compared control and candidate at the production
+layout in job 62892183: 16 processes x 8 threads each, side by side on one node, with the per-worker input slices of
+`bench.py`. Both sides carry the seeding patch (`base_patches.txt`, `patch_apply*.log`). The 256 events are
+identical in all 37 collections. This check is against the control and not the image build, because the seeding patch
+changes the random streams.
+
 ## Paired timing
 
 | Pair (job 62885738) | Loop CPU ratio | Log ratio by worker (s.e.) | Log ratio by event (s.e.) |
@@ -103,6 +113,5 @@ id in `G4VSensitiveDetector`. Nothing has been sent.
 
 - Whether the CPU saving is above zero: it is below what the paired timing and the long run can resolve.
 - Other DDG4 sensitive actions that do not go through `collection()`; the reference steering uses only ones that do.
-- Bit identity with threads: THREADED_GATE
 - Bit identity beyond the first 256 golden events.
 - Whether fewer allocations lower the memory or the time of multithreaded runs, where all threads share the allocator.
