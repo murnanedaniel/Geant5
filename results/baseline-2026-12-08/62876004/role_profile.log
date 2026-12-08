@@ -1,0 +1,74 @@
+[13:07:37 nid004325] role profile, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62876004, commit fd2e627262fe957c0fcd0ea63fcebcecda057773
+[13:08:01 nid004325] perf record: 16 events, 2 threads, cpus 100-101
+[ perf record: Woken up 25 times to write data ]
+[ perf record: Captured and wrote 7.034 MB /pscratch/sd/d/danieltm/geant5_wp0/62876004/perf/perf.data (179017 samples) ]
+[13:11:21 nid004325] copy shared objects out of the image
+193M	/pscratch/sd/d/danieltm/geant5_wp0/62876004/perf/symfs
+[13:11:26 nid004325] perf report for the event loop, time window 1697291.775,1697453.958
+ 22.04%  navigation
+ 15.32%  EM physics
+ 12.14%  hadronic physics
+ 11.57%  stepping and tracking kernel
+  9.43%  DD4hep actions and hits
+  5.48%  field propagation
+  4.77%  field evaluation (DD4hep)
+  3.80%  transportation process
+  3.14%  solids
+  2.21%  random numbers and CLHEP
+  1.92%  particles and materials
+  1.61%  libc (malloc, memcpy)
+  1.45%  libm
+  1.23%  thread-local storage access
+  1.20%  process management
+  0.80%  C++ runtime
+  0.76%  math, tables and utilities
+  0.34%  output and ROOT I/O
+  0.34%  physics lists
+  0.22%  hits (Geant4 side)
+  0.15%  decay
+  0.07%  other physics (unplaced)
+  0.01%  kernel and unresolved
+-- classes
+  9.64%  G4SteppingManager                        stepping and tracking kernel
+  8.61%  libDDG4.so.1.32                          DD4hep actions and hits
+  7.86%  G4VoxelNavigation                        navigation
+  4.66%  G4UrbanMscModel                          EM physics
+  3.74%  G4Transportation                         transportation process
+  3.48%  G4Navigator                              navigation
+  3.38%  G4VEnergyLossProcess                     EM physics
+  2.95%  libDDCore.so.1.32                        field evaluation (DD4hep)
+  2.46%  G4ClassicalRK4                           field propagation
+  2.32%  G4NavigationLevel                        navigation
+  2.21%  libCLHEP-2.4.7.2.so                      random numbers and CLHEP
+  1.88%  G4GammaGeneralProcess                    EM physics
+  1.85%  G4LogicalVolume                          navigation
+  1.82%  libDDG4.so.1.32                          field evaluation (DD4hep)
+  1.70%  G4CrossSectionDataStore                  hadronic physics
+  1.61%  libc.so.6                                libc (malloc, memcpy)
+  1.50%  G4NeutronCaptureXS                       hadronic physics
+  1.50%  G4UrbanFluctuation                       EM physics
+  1.45%  libm.so.6                                libm
+  1.41%  G4NormalNavigation                       navigation
+  1.32%  G4Trd                                    solids
+  1.26%  G4NeutronInelasticXS                     hadronic physics
+  1.18%  G4HadronicProcess                        hadronic physics
+  1.13%  G4NeutronElasticXS                       hadronic physics
+  1.07%  ld-linux-x86-64.so.2                     thread-local storage access
+[13:11:26 nid004325] perf done
+[13:11:26 nid004325] reference run on the image build (background) and Geant4 from source
+build_geant4 rc=0 wall_s=116
+G5_LIBS geant4=/spack/opt/spack/linux-x86_64/geant4-11.3.2-hfy6wczucvksuopqv2qnpid7fqrf2z2n/lib dd4hep=/spack/opt/spack/linux-x86_64/dd4hep-git.a3fdbc4302494ee6dad3e3da460ec42b2b61c99f_master-j3gx6mnzj2v63xxpmazojqbrczearpt6/lib
+G5_DDSIM_DONE rc=0 wall_s=386.354 user_s=383.250 sys_s=1.440 events=16 threads=1
+/pscratch/sd/d/danieltm/geant5_wp0/62876004/check_stock/edm4hep.root: 32 entries, 16 events, 16 duplicate entries, 37 collections
+[13:18:09 nid004325] check of the Geant4 build (background) and DD4hep from source
+build_dd4hep rc=0 wall_s=81
+G5_LIBS geant4=/tmp/g5install/geant4-11.3.2-stock/lib dd4hep=/spack/opt/spack/linux-x86_64/dd4hep-git.a3fdbc4302494ee6dad3e3da460ec42b2b61c99f_master-j3gx6mnzj2v63xxpmazojqbrczearpt6/lib
+G5_DDSIM_DONE rc=0 wall_s=359.168 user_s=355.970 sys_s=1.490 events=16 threads=1
+/pscratch/sd/d/danieltm/geant5_wp0/62876004/check_g4src/edm4hep.root: 32 entries, 16 events, 16 duplicate entries, 37 collections
+BIT-IDENTICAL
+[13:24:26 nid004325] check of the DD4hep build
+G5_LIBS geant4=/tmp/g5install/geant4-11.3.2-stock/lib dd4hep=/tmp/g5install/dd4hep-a3fdbc43-g4src/lib
+G5_DDSIM_DONE rc=0 wall_s=351.070 user_s=348.350 sys_s=1.340 events=16 threads=1
+/pscratch/sd/d/danieltm/geant5_wp0/62876004/check_dd4hepsrc/edm4hep.root: 32 entries, 16 events, 16 duplicate entries, 37 collections
+BIT-IDENTICAL
+[13:30:35 nid004325] role profile done

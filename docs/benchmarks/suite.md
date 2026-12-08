@@ -36,9 +36,13 @@ stack/run_in_image.sh python3 -m pip install --target $G5_PYDEPS -r stack/requir
 | | Are fixed seeds reproducible | `BENCH reproducibility --input GOLDEN --result r.json --events 16 --threads 8` | three bit comparisons |
 | | Event generation | `bench/generation/gen_ttbar_release1.sh <process tarball> <work dir> r.json` (on the host) | node-ms and CPU seconds per generated event |
 
-The baseline job, `bench/jobs/baseline_job.sh`, runs all of the above on four nodes in about an hour.
-`bench/jobs/env_perlmutter.sh` holds the site paths; a different site needs its own copy of that file and nothing
-else.
+The baseline job, `bench/jobs/baseline_job.sh`, runs the `bench.py` measurements on four nodes in about an hour.
+`bench/jobs/followup_job.sh` runs the rest, one role per node: `profile` (the `perf` profile, then Geant4 and
+DD4hep from source, each checked for bit identity with `bench/jobs/check_build.sh`), `generation`, `longrun` (the
+production layout with 1,024 events per process) and `crosscheck`. `bench/jobs/env_perlmutter.sh` holds the site
+paths; a different site needs its own copy of that file and nothing else.
+
+`bench/report.py <result dirs> --out <dir>` turns the result files into the tables and plots of the baseline page.
 
 ## Definitions
 

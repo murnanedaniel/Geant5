@@ -1,0 +1,50 @@
+[12:38:21 nid200037] role throughput, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347, scratch /pscratch/sd/d/danieltm/geant5_wp0/62875347/throughput, commit 21463beb8d7accc7655a88d045694d73357b371b
+[12:38:21 nid200037] throughput repeat 1
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/throughput_16x8_rep1.json
+throughput 16x8: 13285.4 events/node-hour steady, 10060.7 outer, peak node 68.49 GB, worker peak 4793.5 MB
+1024 entries, 1024 distinct events, 6.330 MB per entry on disk
+  ECalEndcapCollectionContributions    CaloHitContribution       1109.5 kB/event   17.5%
+  ECalBarrelCollectionContributions    CaloHitContribution        981.8 kB/event   15.5%
+  ECalEndcapCollection                 SimCalorimeterHit          960.1 kB/event   15.2%
+  ECalBarrelCollection                 SimCalorimeterHit          951.5 kB/event   15.0%
+  MCParticles                          MCParticle                 706.7 kB/event   11.2%
+  HCalEndcapCollection                 SimCalorimeterHit          489.5 kB/event    7.7%
+  HCalEndcapCollectionContributions    CaloHitContribution        354.2 kB/event    5.6%
+  HCalBarrelCollection                 SimCalorimeterHit          233.6 kB/event    3.7%
+  MuonEndcapHits                       SimTrackerHit              161.0 kB/event    2.5%
+  HCalBarrelCollectionContributions    CaloHitContribution        138.1 kB/event    2.2%
+  ShortStripBarrelReadout              SimTrackerHit               55.2 kB/event    0.9%
+  PixelBarrelReadout                   SimTrackerHit               46.3 kB/event    0.7%
+  ShortStripEndcapReadout              SimTrackerHit               37.2 kB/event    0.6%
+  LongStripBarrelReadout               SimTrackerHit               35.9 kB/event    0.6%
+  LongStripEndcapReadout               SimTrackerHit               31.9 kB/event    0.5%
+  PixelEndcapReadout                   SimTrackerHit               24.6 kB/event    0.4%
+  MuonBarrelHits                       SimTrackerHit                6.5 kB/event    0.1%
+  event parameters                                                  2.7 kB/event    0.0%
+  EventHeader                          EventHeader                  0.2 kB/event    0.0%
+16 files, 1024 events, 0 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/fingerprint_rep1.json
+1024 events from 16 files -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/gate_sample_rep1.json
+[12:45:12 nid200037] throughput repeat 2
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/throughput_16x8_rep2.json
+throughput 16x8: 13182.6 events/node-hour steady, 10132.2 outer, peak node 68.3 GB, worker peak 4868.5 MB
+16 files, 1024 events, 0 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/fingerprint_rep2.json
+1024 events from 16 files -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/gate_sample_rep2.json
+[12:51:53 nid200037] throughput repeat 3
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/throughput_16x8_rep3.json
+throughput 16x8: 13132.5 events/node-hour steady, 10149.2 outer, peak node 69.37 GB, worker peak 4944.5 MB
+16 files, 1024 events, 0 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/fingerprint_rep3.json
+1024 events from 16 files -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/gate_sample_rep3.json
+DIFFERENT
+DIFFERENT
+[12:58:38 nid200037] throughput other seed
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/throughput_16x8_seed2002.json
+throughput 16x8: 12943.4 events/node-hour steady, 10250.0 outer, peak node 68.87 GB, worker peak 4830.6 MB
+16 files, 1024 events, 0 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/fingerprint_seed2002.json
+1024 events from 16 files -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/gate_sample_seed2002.json
+| n_hits:tracker | 4237.91 | -0.134% | -0.748% to +0.481% | inconclusive | 1.093% | 122351 |
+| n_particles:MCParticles | 7683.82 | +0.209% | -0.598% to +1.015% | inconclusive | 1.435% | 210984 |
+
+[13:05:18 nid200037] throughput pinned
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/throughput_16x8_pinned.json
+throughput 16x8: 13325.7 events/node-hour steady, 10138.6 outer, peak node 69.25 GB, worker peak 4874.4 MB
+[13:11:32 nid200037] role throughput done

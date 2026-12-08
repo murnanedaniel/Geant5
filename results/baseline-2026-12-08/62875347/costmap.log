@@ -1,0 +1,38 @@
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/costmap.json
+cost map: 128 events, 1.91e+09 steps, 2.06e+08 tracks, 30.27 CPU-s per event (10.7% outside stepping)
+-- by subdetector
+  ECalBarrel                                        36.36% time   42.14% steps     1567 ns/step
+  ECalEndcap                                        31.62% time   37.39% steps     1536 ns/step
+  HCalEndcap                                        13.19% time   10.28% steps     2329 ns/step
+  HCalBarrel                                         5.27% time    4.08% steps     2351 ns/step
+  ShortStrips                                        4.30% time    1.40% steps     5600 ns/step
+  LongStrips                                         3.85% time    1.63% steps     4295 ns/step
+  World                                              2.08% time    0.88% steps     4268 ns/step
+  Pixels                                             1.35% time    0.36% steps     6913 ns/step
+-- by particle
+  e-                                                34.49% time   19.41% steps     3228 ns/step
+  neutron                                           26.34% time   27.18% steps     1761 ns/step
+  gamma                                             24.84% time   46.49% steps      970 ns/step
+  e+                                                 7.21% time    3.99% steps     3284 ns/step
+  pi+-                                               2.75% time    0.57% steps     8737 ns/step
+  proton                                             1.58% time    0.50% steps     5791 ns/step
+  ion                                                1.09% time    0.25% steps     8015 ns/step
+  neutrino                                           0.75% time    1.43% steps      951 ns/step
+-- by process
+  Transportation                                    46.41% time   67.97% steps     1240 ns/step
+  msc                                               15.24% time   10.07% steps     2748 ns/step
+  eIoni                                             14.94% time    8.18% steps     3315 ns/step
+  hadInelastic                                       7.36% time    0.11% steps   122337 ns/step
+  eBrem                                              3.99% time    1.99% steps     3637 ns/step
+  hadElastic                                         3.75% time    3.52% steps     1932 ns/step
+  hIoni/ionIoni/muIoni                               2.70% time    0.81% steps     6060 ns/step
+  phot                                               2.24% time    2.54% steps     1603 ns/step
+-- by subdetector x particle x process
+  ECalBarrel / neutron / Transportation              7.63% time   12.55% steps     1105 ns/step
+  ECalEndcap / gamma / Transportation                7.51% time   17.90% steps      762 ns/step
+  ECalBarrel / gamma / Transportation                7.10% time   16.90% steps      763 ns/step
+  ECalBarrel / e- / msc                              6.12% time    4.03% steps     2758 ns/step
+  ECalEndcap / e- / msc                              5.51% time    3.75% steps     2671 ns/step
+  ECalEndcap / neutron / Transportation              4.88% time    7.88% steps     1125 ns/step
+  HCalEndcap / e- / eIoni                            3.85% time    2.40% steps     2918 ns/step
+  ECalBarrel / e- / eIoni                            3.15% time    1.99% steps     2878 ns/step

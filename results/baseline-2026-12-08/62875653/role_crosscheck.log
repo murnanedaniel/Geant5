@@ -1,0 +1,6 @@
+[12:51:42 nid005638] role crosscheck, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875653, commit 4748e3125c339a56d00c3fcdb758a0708acce5ad
+single thread: 26.940 CPU-s per event over 16 events, peak RSS 2177 MB
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875653/xcheck_single_thread.json
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875653/xcheck_throughput_16x8.json
+throughput 16x8: 11703.5 events/node-hour steady, 8314.9 outer, peak node 64.21 GB, worker peak 4634.0 MB
+[13:03:17 nid005638] role crosscheck done
