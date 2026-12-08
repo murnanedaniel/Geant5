@@ -56,11 +56,15 @@ existing one-entry cache, then this table, and only then computes. On a hit it r
 target element. `ComputeCrossSection` always fills the table, so a direct call (the path of charged particles) keeps
 it consistent. `BuildPhysicsTable` and both `AddDataSet` methods invalidate it.
 
-The restored value is the double that `ComputeCrossSection` returned for the same particle, energy and material, so
-the result is the same as long as the cross section is a function of those three. The existing one-entry cache rests
-on the same assumption. The data sets used by the neutron processes compute isotope choices afresh in
-`SelectIsotope` and keep no state between calls that the result depends on, as far as we read
-(`G4NeutronInelasticXS`, `G4NeutronElasticXS`, `G4NeutronCaptureXS`). The gate checks the outcome.
+The restored value is the double that `ComputeCrossSection` returned for the same particle, energy and material. That
+holds only for data sets whose cross section is a function of those three and draws no random numbers. It does not
+hold for all of them: with Doppler broadening, `G4ParticleHPElasticData::GetCrossSection` samples a thermal nucleus,
+so a reused value would skip random draws and change the stream (review by Astra; the first version of the patch
+cached every data set). The table is therefore used only when every data set of the store is on an allow-list, set
+in `ResetMaterialCache` whenever the list of data sets changes: `G4NeutronInelasticXS`, `G4NeutronElasticXS` and
+`G4NeutronCaptureXS`, the three neutron data sets of `FTFP_BERT`. We read their source in Geant4 11.3.2: tabulated
+element cross sections, no random numbers, no dependence on the direction or on earlier calls; the isotope choice
+is drawn afresh in `SelectIsotope`. Stores with any other data set compute as before. The gate checks the outcome.
 
 The class layout of `G4CrossSectionDataStore` changes, so the whole of Geant4 is rebuilt. Neither DD4hep nor the
 detector plugin includes this header, so the image's DD4hep runs on the rebuilt Geant4 through the preload path of
@@ -128,8 +132,9 @@ Geant4 (hadronic cross sections, `G4CrossSectionDataStore`). Nothing has been se
 
 - The hit rate of the table, and how the remaining time of `UpdateCrossSectionAndMFP` splits between first visits
   and other particles: no profile of the patched build was taken.
-- Physics lists other than `FTFP_BERT`, and data sets whose cross section could depend on more than particle,
-  kinetic energy and material.
+- Physics lists other than `FTFP_BERT`. Other data sets are not cached; adding one to the allow-list needs the same
+  reading of its source.
+- Neutral hadrons other than the neutron (K0L, anti-neutron, hyperons) use other data sets and are not cached.
 - Bit identity beyond the first 256 golden events.
 - Memory: one entry per material and process per thread. The node peak in the long run is 91.5 GiB against 91.7
   for stock; no separate measurement.
