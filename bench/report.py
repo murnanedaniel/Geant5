@@ -141,13 +141,14 @@ def main():
         rows.append([name, r["slurm_job_id"], r["host"], fmt(p["total_events"]), fmt(p["events_per_node_hour_steady"], 0),
                      fmt(lr, 0) if lr else "",
                      fmt(p["node_ms_per_event_steady"], 1), fmt(p["events_per_node_hour_at_production_run_length"], 0),
-                     fmt(p["events_per_node_hour_outer"], 0), fmt(p["cpu_s_per_event_loop"], 2),
+                     fmt(p["events_per_node_hour_outer"], 0), fmt(3.6e6 / p["events_per_node_hour_outer"], 1),
+                     fmt(p["cpu_s_per_event_loop"], 2),
                      fmt(p["mean_init_and_exit_wall_s"], 0), fmt(p["max_worker_peak_rss_mb"] / 1024.0, 2),
                      fmt(p["peak_sum_worker_rss_gb"], 1), fmt(p["output_mb_per_event"], 2)])
     T.append("## Throughput, 16 processes x 8 threads\n\n" + md_table(
-        ["Run", "Job", "Host", "Events", "Events per node-hour (event loop)", "Without the end-of-run tail", "Node-ms per event", "At production run length",
-         "Outer, this run", "CPU-s per event", "Start-up and exit (s)", "Peak RSS per worker (GB)",
-         "Peak RSS, node (GB)", "Output MB per event"], rows))
+        ["Run", "Job", "Host", "Events", "Events per node-hour (event loop)", "Without the end-of-run tail", "In-loop node-ms per event", "At production run length",
+         "First start to last exit (outer)", "Outer node-ms per event", "CPU-s per event", "Start-up and exit (s)", "Peak RSS per worker (GiB)",
+         "Peak RSS, node (GiB)", "Output MB per event"], rows))
     if reps:
         st = [r["pool"]["events_per_node_hour_steady"] for r in reps]
         if lr_reps:
@@ -191,7 +192,7 @@ def main():
         S["single_thread_rss_gb"] = round(w["peak_rss_mb"] / 1024.0, 2)
         T.append("## One process, one thread, idle node\n\n" + md_table(
             ["Events", "CPU-s per event (event loop)", "CPU-s per event (inside the event action)", "Median", "Min", "Max",
-             "Peak RSS (GB)", "Start-up and exit (s)", "Job", "Host"],
+             "Peak RSS (GiB)", "Start-up and exit (s)", "Job", "Host"],
             [[w["events"], fmt(st1["cpu_s_per_event"], 2), fmt(statistics.mean(inev), 2), fmt(statistics.median(cyc), 2),
               fmt(min(cyc), 2), fmt(max(cyc), 2), fmt(w["peak_rss_mb"] / 1024.0, 2), fmt(w["init_and_exit_wall_s"], 0),
               st1["slurm_job_id"], st1["host"]]]))
@@ -330,9 +331,9 @@ def main():
                          "%.2f" % p["utilisation"], fmt(p["peak_rss_mb"] / 1024.0, 2),
                          fmt(p["worker"]["init_and_exit_wall_s"], 0)])
         T.append("## Thread scaling, one process\n\n" + md_table(
-            ["Threads", "Events", "Events per hour (event loop)", "Efficiency against 1 thread",
-             "Events per hour without the tail", "Efficiency without the tail", "Thread CPU-s per event",
-             "Thread utilisation", "Peak RSS (GB)", "Start-up and exit (s)"], rows))
+            ["Threads", "Events", "Events per hour (event loop, measured)", "Efficiency, measured",
+             "Events per hour with the tail removed (estimate)", "Efficiency with the tail removed", "Thread CPU-s per event",
+             "Thread utilisation", "Peak RSS (GiB)", "Start-up and exit (s)"], rows))
         S["thread_scaling"] = {str(p["threads"]): p["events_per_hour_loop"] for p in pts}
         S["thread_scaling_long_run"] = {str(p["threads"]): round(p["long_run"], 1) for p in pts if p["long_run"]}
         S["thread_cpu_s_per_event"] = {str(p["threads"]): p["thread_cpu_s_per_event"] for p in pts}
@@ -371,15 +372,15 @@ def main():
             p["long_run"] = long_run_rate(a.dirs, "packing", p["workers"])
             rows.append(["%d x %d" % (p["procs"], p["threads"]), p["procs"] * p["threads"], p["events_per_proc"],
                          fmt(q["events_per_node_hour_steady"], 0), fmt(p["long_run"], 0) if p["long_run"] else "",
-                         fmt(q["node_ms_per_event_steady"], 1),
+                         fmt(q["events_per_node_hour_outer"], 0),
                          fmt(q["events_per_node_hour_at_production_run_length"], 0), fmt(q["cpu_s_per_event_loop"], 2),
                          fmt(q["mean_init_and_exit_wall_s"], 0), fmt(q["max_worker_peak_rss_mb"] / 1024.0, 2),
                          fmt(q["peak_sum_worker_rss_gb"], 0)])
         T.append("## Packing: processes x threads on one node, 1,024 events\n\n" + md_table(
             ["Layout", "Threads in total", "Events per process", "Events per node-hour (event loop)",
-             "Without the end-of-run tail", "Node-ms per event",
-             "At production run length", "CPU-s per event", "Start-up and exit (s)", "Peak RSS per worker (GB)",
-             "Peak RSS, node (GB)"], rows))
+             "Without the end-of-run tail", "First start to last exit (outer)",
+             "At production run length", "CPU-s per event", "Start-up and exit (s)", "Peak RSS per worker (GiB)",
+             "Peak RSS, node (GiB)"], rows))
         if failed:
             T.append("Layouts that did not complete: " + ", ".join("%d x %d" % (p["procs"], p["threads"]) for p in failed) + "\n")
         if pts:
@@ -401,7 +402,7 @@ def main():
             setup_axes(ax)
             ax.grid(axis="y", visible=False)
             ax.set_xlim(0, max(vals) * 1.14)
-            ax.set_xlabel("Events per node-hour, steady", color=GREY, fontsize=9)
+            ax.set_xlabel("Events per node-hour over the event loop", color=GREY, fontsize=9)
             ax.set_title("Processes x threads on one node (blue: 256 threads, green: 128 threads)", loc="left",
                          fontsize=10, color=INK)
             fig.tight_layout()
@@ -417,7 +418,7 @@ def main():
         ax.plot([s[0] for s in ser], [16 * s[3] / 1048576.0 for s in ser], color=ORANGE, linewidth=2)
         setup_axes(ax)
         ax.set_xlabel("Seconds since start", color=GREY, fontsize=9)
-        ax.set_ylabel("Resident memory (GB)", color=GREY, fontsize=9)
+        ax.set_ylabel("Resident memory (GiB)", color=GREY, fontsize=9)
         ax.text(ser[-1][0], ser[-1][1] / 1048576.0, " sum of 16 workers", fontsize=9, color=INK, va="top", ha="right")
         ax.text(ser[len(ser) // 2][0], 16 * ser[len(ser) // 2][3] / 1048576.0, "16 x largest worker", fontsize=9,
                 color=INK, va="bottom")
@@ -466,10 +467,11 @@ def main():
             if "cpu_ns_per_step" in p:
                 top = ", ".join("%s %.0f%%" % (r["subdetector"], 100 * r["step_share"]) for r in p["by_subdetector"][:3])
                 rows.append([name, p["particles"], fmt(p["steps_per_particle"], 1), fmt(p["cpu_us_per_particle"], 1),
-                             fmt(p["cpu_ns_per_step"], 0), top])
+                             fmt(p["cpu_ns_per_step"], 0),
+                             "x%.3f" % (p["profiled_cpu_us_per_particle"] / p["cpu_us_per_particle"]), top])
         T.append("## Geometry only: geantinos at 10 GeV, flat in eta between -3 and 3\n\n" + md_table(
             ["Particle", "Particles", "Steps per particle", "CPU microseconds per particle", "ns per step",
-             "Steps by subdetector"], rows))
+             "Profiler slow-down", "Steps by subdetector"], rows))
         S["geantino"] = {k: {kk: v.get(kk) for kk in ("steps_per_particle", "cpu_us_per_particle", "cpu_ns_per_step")}
                          for k, v in ge["points"].items()}
 
@@ -497,7 +499,7 @@ def main():
                  "%+.3f%% to %+.3f%%" % (100 * q["ci90"][0], 100 * q["ci90"][1]), q["verdict"],
                  "%.3f%%" % (100 * q["resolvable_margin_at_80pct_power"]), fmt(q["events_needed_for_margin"])]
                 for q in eq["quantities"]]
-        T.append("## Equivalence report, stock seed 1001 against stock seed 2002 (%d events, paired)\n\nOverall: %s.\n\n" % (
+        T.append("## Equivalence report, stock seed 1001 against stock seed 2002 (%d events, paired)\n\nVerdict of the gate: %s.\n\n" % (
             eq["events_reference"], eq["overall"]) + md_table(
             ["Quantity", "Set", "Reference mean", "Relative difference", "90% interval", "Verdict", "Resolvable margin (80% power)",
              "Events needed for 0.1%"], rows))
@@ -531,6 +533,37 @@ def main():
               "%s, %.3f" % (fmt(ph["shower"]["wall_s"], 0), ph["shower"]["utilisation"] or 0), gen["slurm_job_id"], gen["host"]]]))
         S["generation"] = {k: gen.get(k) for k in ("events_requested", "events_out", "wall_s", "node_ms_per_event",
                                                    "events_per_node_hour", "cpu_s_per_event", "phases", "slurm_job_id")}
+
+        samples = None
+        for d in reversed(a.dirs):
+            sp_path = os.path.join(d, "generation_cpu_samples.txt")
+            if os.path.exists(sp_path):
+                samples = []
+                with open(sp_path) as f:
+                    for line in f:
+                        q = line.split()
+                        if len(q) > 8:
+                            v = [int(x) for x in q[2:10]]
+                            samples.append((float(q[0]), (v[0] + v[1] + v[2] + v[5] + v[6]) / float(os.sysconf("SC_CLK_TCK"))))
+                break
+        if samples and len(samples) > 24:
+            xs, ys = [], []
+            for i in range(0, len(samples) - 12, 12):  # one-minute bins
+                (t_a, c_a), (t_b, c_b) = samples[i], samples[i + 12]
+                xs.append((t_a - samples[0][0]) / 60.0)
+                ys.append((c_b - c_a) / (t_b - t_a))
+            fig, ax = plt.subplots(figsize=(6.4, 3.6))
+            ax.step(xs, ys, where="post", color=BLUE, linewidth=2)
+            ax.set_yscale("log", base=2)
+            ax.axhline(gen["logical_cpus"], color=GREY, linewidth=1.2, linestyle="--")
+            ax.text(xs[-1], gen["logical_cpus"], "hardware threads of the node ", ha="right", va="bottom", fontsize=9, color=GREY)
+            setup_axes(ax)
+            ax.set_xlabel("Minutes since the start of generate_events", color=GREY, fontsize=9)
+            ax.set_ylabel("Busy hardware threads", color=GREY, fontsize=9)
+            ax.set_title("Node use during one MadGraph generation run", loc="left", fontsize=11, color=INK)
+            fig.tight_layout()
+            fig.savefig(os.path.join(img, "generation_utilisation.png"), dpi=150)
+            plt.close(fig)
 
     with open(os.path.join(a.out, "tables.md"), "w") as f:
         f.write("\n".join(T))

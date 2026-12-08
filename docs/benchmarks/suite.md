@@ -36,9 +36,13 @@ stack/run_in_image.sh python3 -m pip install --target $G5_PYDEPS -r stack/requir
 | | Are fixed seeds reproducible | `BENCH reproducibility --input GOLDEN --result r.json --events 16 --threads 8` | three bit comparisons |
 | | Event generation | `bench/generation/gen_ttbar_release1.sh <process tarball> <work dir> r.json` (on the host) | node-ms and CPU seconds per generated event |
 
-The baseline job, `bench/jobs/baseline_job.sh`, runs all of the above on four nodes in about an hour.
-`bench/jobs/env_perlmutter.sh` holds the site paths; a different site needs its own copy of that file and nothing
-else.
+The baseline job, `bench/jobs/baseline_job.sh`, runs the `bench.py` measurements on four nodes in about an hour.
+`bench/jobs/followup_job.sh` runs the rest, one role per node: `profile` (the `perf` profile, then Geant4 and
+DD4hep from source, each checked for bit identity with `bench/jobs/check_build.sh`), `generation`, `longrun` (the
+production layout with 1,024 events per process) and `crosscheck`. `bench/jobs/env_perlmutter.sh` holds the site
+paths; a different site needs its own copy of that file and nothing else.
+
+`bench/report.py <result dirs> --out <dir>` turns the result files into the tables and plots of the baseline page.
 
 ## Definitions
 
@@ -48,12 +52,15 @@ Throughput is measured with all workers of a layout started together on one node
   the start of the first event to the end of the last one in that process. This is the figure for long production
   runs, where start-up is negligible.
 - *Outer* events per node-hour: all events divided by the time from the first process start to the last process
-  exit. In a short benchmark run this is dominated by start-up, which takes more than a minute per process.
+  exit. On a long run (at least 1,024 events per worker) this is the ledger headline, because it is what a
+  production run delivers. In a short benchmark run it is dominated by start-up (36 s per process here).
 - *At production run length*: the steady rate with one measured start-up charged per 1,280 events, which is the
   ColliderML run length.
 - *CPU seconds per event*: process CPU time over the event loop divided by events (`cpu_s_per_event_loop`). The
   per-event records also give the thread CPU time inside the event action alone, which leaves out reading the
   input and writing the output.
+- Memory is in binary units. The result fields named `..._mb` and `..._gb` hold MiB and GiB (2^20 and 2^30
+  bytes); the documentation and the ledger say GiB.
 - *Peak RSS per worker*: `ru_maxrss` of the worker process. *Per node*: the largest sum of worker RSS seen by a
   one-second sampler, and next to it the largest drop in `MemAvailable`.
 

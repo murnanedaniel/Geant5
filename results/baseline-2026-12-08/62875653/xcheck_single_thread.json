@@ -1,0 +1,212 @@
+{
+ "schema": "geant5-bench/1",
+ "measurement": "single-thread",
+ "date_utc": "2026-12-08T12:51:45Z",
+ "slurm_job_id": "62875653",
+ "git_commit": "4748e3125c339a56d00c3fcdb758a0708acce5ad",
+ "image": "ghcr.io/opendatadetector/sw:pr-9",
+ "image_digest": "sha256:d91907fa137af5321ea2d5cacd16e3dd13b6464f07b403cc24af4ec5b4dc0b1b",
+ "host": "nid005638",
+ "cpu": {
+  "model": "AMD EPYC 7763 64-Core Processor",
+  "logical_cpus": 256,
+  "usable_cpus": 256,
+  "mem_total_gb": 503.1
+ },
+ "command": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/Geant5/bench/bench.py single-thread --input /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/data/xcheck/drift_beamspot_ttbar_run0_512.hepmc --result /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875653/xcheck_single_thread.json --out-dir /pscratch/sd/d/danieltm/geant5_wp0/62875653/crosscheck/t1 --events 16 --label input of the imported row",
+ "overrides": {
+  "G5_ODD_COMPACT": "/opt/odd/xml/OpenDataDetector.xml"
+ },
+ "label": "input of the imported row",
+ "input": {
+  "path": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/data/xcheck/drift_beamspot_ttbar_run0_512.hepmc",
+  "sha256": "cf846b7da82637cff1cfeef051907e705d164adfd4706a13f02a3116a9c3886d",
+  "events": 512
+ },
+ "layout": {
+  "procs": 1,
+  "threads": 1,
+  "events": 16,
+  "pinned_cpu": 0,
+  "seed": 1001
+ },
+ "pool": {
+  "all_ok": true,
+  "n_workers": 1,
+  "total_events": 16,
+  "outer_wall_s": 462.685,
+  "peak_sum_worker_rss_gb": 2.12,
+  "peak_node_used_gb": 29.88,
+  "node_used_before_gb": 27.45,
+  "max_worker_peak_rss_mb": 2177.4,
+  "mean_worker_peak_rss_mb": 2177.4,
+  "events_per_node_hour_outer": 124.5,
+  "events_per_node_hour_steady": 133.5,
+  "node_ms_per_event_steady": 26960.14,
+  "mean_init_and_exit_wall_s": 31.11,
+  "events_per_node_hour_at_production_run_length": 133.4,
+  "cpu_s_per_event_total": 28.73,
+  "cpu_s_per_event_loop": 26.94,
+  "cpu_s_per_event_in_event_action": 26.469,
+  "output_mb_per_event": 12.835
+ },
+ "workers": [
+  {
+   "tag": "t1",
+   "rc": 0,
+   "events": 16,
+   "threads": 1,
+   "seed": 1001,
+   "first_event": 0,
+   "cpus": [
+    0
+   ],
+   "wall_s": 462.475,
+   "user_cpu_s": 458.198,
+   "sys_cpu_s": 1.483,
+   "peak_rss_mb": 2177.4,
+   "profile": false,
+   "output_bytes": 205357615,
+   "events_done": 16,
+   "loop_wall_s": 431.362197,
+   "loop_cpu_s": 431.035777,
+   "init_and_exit_wall_s": 31.113,
+   "event_cpu_s_sum": 423.502,
+   "event_cycle_cpu_s_sum": 431.027,
+   "plugin_json": "/pscratch/sd/d/danieltm/geant5_wp0/62875653/crosscheck/t1/t1/bench.json",
+   "ok": true
+  }
+ ],
+ "per_event": [
+  {
+   "event": 0,
+   "primaries": 119,
+   "cpu_s": 14.52892,
+   "wall_s": 14.535419,
+   "cycle_cpu_s": 14.52892,
+   "rss_kb": 1727880
+  },
+  {
+   "event": 1,
+   "primaries": 159,
+   "cpu_s": 47.108191,
+   "wall_s": 47.127766,
+   "cycle_cpu_s": 47.371164,
+   "rss_kb": 2006408
+  },
+  {
+   "event": 2,
+   "primaries": 115,
+   "cpu_s": 56.943375,
+   "wall_s": 56.967847,
+   "cycle_cpu_s": 57.792044,
+   "rss_kb": 2221448
+  },
+  {
+   "event": 3,
+   "primaries": 116,
+   "cpu_s": 13.91577,
+   "wall_s": 13.921356,
+   "cycle_cpu_s": 15.062166,
+   "rss_kb": 2225544
+  },
+  {
+   "event": 4,
+   "primaries": 83,
+   "cpu_s": 13.10283,
+   "wall_s": 13.107781,
+   "cycle_cpu_s": 13.326208,
+   "rss_kb": 2225544
+  },
+  {
+   "event": 5,
+   "primaries": 197,
+   "cpu_s": 25.368221,
+   "wall_s": 25.380614,
+   "cycle_cpu_s": 25.625372,
+   "rss_kb": 2227592
+  },
+  {
+   "event": 6,
+   "primaries": 197,
+   "cpu_s": 49.324882,
+   "wall_s": 49.343833,
+   "cycle_cpu_s": 49.779024,
+   "rss_kb": 2227592
+  },
+  {
+   "event": 7,
+   "primaries": 207,
+   "cpu_s": 36.452348,
+   "wall_s": 36.468592,
+   "cycle_cpu_s": 37.381536,
+   "rss_kb": 2227592
+  },
+  {
+   "event": 8,
+   "primaries": 153,
+   "cpu_s": 21.339405,
+   "wall_s": 21.347685,
+   "cycle_cpu_s": 21.972908,
+   "rss_kb": 2227592
+  },
+  {
+   "event": 9,
+   "primaries": 198,
+   "cpu_s": 32.716162,
+   "wall_s": 32.731195,
+   "cycle_cpu_s": 33.069385,
+   "rss_kb": 2227592
+  },
+  {
+   "event": 10,
+   "primaries": 114,
+   "cpu_s": 11.656266,
+   "wall_s": 11.66075,
+   "cycle_cpu_s": 12.30848,
+   "rss_kb": 2227592
+  },
+  {
+   "event": 11,
+   "primaries": 139,
+   "cpu_s": 23.58164,
+   "wall_s": 23.59088,
+   "cycle_cpu_s": 23.728627,
+   "rss_kb": 2227592
+  },
+  {
+   "event": 12,
+   "primaries": 108,
+   "cpu_s": 11.297472,
+   "wall_s": 11.30198,
+   "cycle_cpu_s": 11.717994,
+   "rss_kb": 2227592
+  },
+  {
+   "event": 13,
+   "primaries": 122,
+   "cpu_s": 18.434693,
+   "wall_s": 18.442521,
+   "cycle_cpu_s": 18.656095,
+   "rss_kb": 2227592
+  },
+  {
+   "event": 14,
+   "primaries": 167,
+   "cpu_s": 32.102903,
+   "wall_s": 32.11889,
+   "cycle_cpu_s": 32.455605,
+   "rss_kb": 2227592
+  },
+  {
+   "event": 15,
+   "primaries": 164,
+   "cpu_s": 15.628892,
+   "wall_s": 15.635659,
+   "cycle_cpu_s": 16.251249,
+   "rss_kb": 2227592
+  }
+ ],
+ "cpu_s_per_event": 26.94,
+ "cpu_s_per_event_median": 23.728627
+}

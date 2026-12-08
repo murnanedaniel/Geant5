@@ -10,18 +10,27 @@
 
 ## Where we start
 
-Imported from earlier ColliderML studies. Each row will be reproduced by the benchmark suite in this repository before it
-counts; until then it is marked `imported` in the ledger.
+Generation and Geant4 as shipped are measured by the benchmark suite of this repository
+([baseline](benchmarks/baseline.md), [generation](benchmarks/generation.md)), by the ledger convention below. The
+other rows are imported from earlier ColliderML studies, with the timing conventions of those studies, and stay
+`imported` until the suite reproduces them.
 
-| Stage | node-ms per event | Note |
-|---|---|---|
-| Event generation (MadGraph NLO + Pythia) | 411 | measured: 8,759 events per node-hour with tarball staging, node 3% busy, 3.2 CPU-s per event ([generation](benchmarks/generation.md)) |
-| Geant4, as shipped | 552 | 6,517 events per node-hour |
-| Geant4, first optimisation round | 165 | 21,846 events per node-hour; not yet shown equivalent to stock |
-| Digitisation and tracking | 69 | I/O bound: about 8 node-ms of CPU |
-| Pandora particle flow | 47 | memory bound: about 7 node-ms of CPU |
-| Table writing and packaging | 49 | |
-| **Whole chain, best case today** | **about 330** | **9 times over budget, before generation; about 740 with generation as measured** |
+| Stage | node-ms per event | Status | Note |
+|---|---|---|---|
+| Event generation (MadGraph NLO + Pythia) | 411 | measured | 8,759 events per node-hour, tarball staging included; the node is 3% busy |
+| Geant4, as shipped | 258 | measured | 13,963 events per node-hour, 16 x 8 threads, long run, start-up and exit included |
+| Geant4, as shipped (earlier figure) | 552 | imported | 6,517 events per node-hour in a run of 32 events per process, see issue #12 |
+| Geant4, first optimisation round | 165 | imported | 21,846 events per node-hour; a short run as well, and not yet shown equivalent to stock |
+| Digitisation and tracking | 69 | imported | I/O bound: about 8 node-ms of CPU |
+| Pandora particle flow | 47 | imported | memory bound: about 7 node-ms of CPU |
+| Table writing and packaging | 49 | imported | |
+
+The two measured rows sum to 669 node-ms per event. With the three imported downstream rows the chain as shipped
+is about 834 node-ms per event, 23 times the budget. That sum mixes conventions: the imported rows were not
+measured as outer throughput on long runs, and it leaves out the HepMC splitting after generation. The earlier
+last line of this table ("about 330, 9 times over budget, before generation") rested on the imported optimisation
+row, which failed the physics gate and was measured on a short run. What replaces it is a decision for the
+ledger's owner (issue #12).
 
 Disk: 1.76 MB per event as written today, about 1.0 MB as a lossless compact copy.
 

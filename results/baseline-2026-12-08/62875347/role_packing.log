@@ -1,0 +1,21 @@
+[12:38:21 nid200039] role packing, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347, scratch /pscratch/sd/d/danieltm/geant5_wp0/62875347/packing, commit 21463beb8d7accc7655a88d045694d73357b371b
+[12:38:21 nid200039] packing
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/packing.json
+16x16: 13828.1 events/node-hour steady, 11343.4 outer, node peak 99.53 GB, ok=True
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/packing.json
+32x8: 14315.7 events/node-hour steady, 10809.8 outer, node peak 124.49 GB, ok=True
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/packing.json
+64x4: 14642.4 events/node-hour steady, 11005.9 outer, node peak 171.22 GB, ok=True
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/packing.json
+128x2: 15414.8 events/node-hour steady, 9956.6 outer, node peak 261.25 GB, ok=True
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/packing.json
+4x64: 13083.1 events/node-hour steady, 10670.4 outer, node peak 82.57 GB, ok=True
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/packing.json
+1x256: 10531.8 events/node-hour steady, 8881.1 outer, node peak 77.83 GB, ok=True
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/packing.json
+32x4: 13439.4 events/node-hour steady, 10617.1 outer, node peak 92.98 GB, ok=True
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/packing.json
+64x2: 14110.6 events/node-hour steady, 9696.8 outer, node peak 140.64 GB, ok=True
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/packing.json
+128x1: 14969.5 events/node-hour steady, 9689.9 outer, node peak 235.19 GB, ok=True
+[13:33:21 nid200039] role packing done

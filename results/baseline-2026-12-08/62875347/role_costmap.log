@@ -1,0 +1,66 @@
+[12:38:20 nid200040] role costmap, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347, scratch /pscratch/sd/d/danieltm/geant5_wp0/62875347/costmap, commit 21463beb8d7accc7655a88d045694d73357b371b
+[12:38:20 nid200040] single thread on an idle node
+single thread: 23.905 CPU-s per event over 32 events, peak RSS 2041 MB
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/single_thread.json
+[12:51:43 nid200040] cost map, reproducibility, single particles, geantinos
+==> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/costmap.log <==
+  LongStrips                                         3.85% time    1.63% steps     4295 ns/step
+  World                                              2.08% time    0.88% steps     4268 ns/step
+  Pixels                                             1.35% time    0.36% steps     6913 ns/step
+-- by particle
+  e-                                                34.49% time   19.41% steps     3228 ns/step
+  neutron                                           26.34% time   27.18% steps     1761 ns/step
+  gamma                                             24.84% time   46.49% steps      970 ns/step
+  e+                                                 7.21% time    3.99% steps     3284 ns/step
+  pi+-                                               2.75% time    0.57% steps     8737 ns/step
+  proton                                             1.58% time    0.50% steps     5791 ns/step
+  ion                                                1.09% time    0.25% steps     8015 ns/step
+  neutrino                                           0.75% time    1.43% steps      951 ns/step
+-- by process
+  Transportation                                    46.41% time   67.97% steps     1240 ns/step
+  msc                                               15.24% time   10.07% steps     2748 ns/step
+  eIoni                                             14.94% time    8.18% steps     3315 ns/step
+  hadInelastic                                       7.36% time    0.11% steps   122337 ns/step
+  eBrem                                              3.99% time    1.99% steps     3637 ns/step
+  hadElastic                                         3.75% time    3.52% steps     1932 ns/step
+  hIoni/ionIoni/muIoni                               2.70% time    0.81% steps     6060 ns/step
+  phot                                               2.24% time    2.54% steps     1603 ns/step
+-- by subdetector x particle x process
+  ECalBarrel / neutron / Transportation              7.63% time   12.55% steps     1105 ns/step
+  ECalEndcap / gamma / Transportation                7.51% time   17.90% steps      762 ns/step
+  ECalBarrel / gamma / Transportation                7.10% time   16.90% steps      763 ns/step
+  ECalBarrel / e- / msc                              6.12% time    4.03% steps     2758 ns/step
+  ECalEndcap / e- / msc                              5.51% time    3.75% steps     2671 ns/step
+  ECalEndcap / neutron / Transportation              4.88% time    7.88% steps     1125 ns/step
+  HCalEndcap / e- / eIoni                            3.85% time    2.40% steps     2918 ns/step
+  ECalBarrel / e- / eIoni                            3.15% time    1.99% steps     2878 ns/step
+
+==> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/reproducibility.log <==
+serial_repeat (A_T1 vs B_T1): identical=True, events differing 0 of 16
+threaded_repeat (C_T8 vs D_T8): identical=False, events differing 3 of 16
+serial_vs_threaded (A_T1 vs C_T8): identical=False, events differing 16 of 16
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/reproducibility.json
+
+==> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/single_particle.log <==
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/single_particle.json
+e-            1 GeV: 0.0288 CPU-s/event, 0.02881 CPU-s/GeV, 13389 steps/event
+e-           10 GeV: 0.2486 CPU-s/event, 0.02486 CPU-s/GeV, 143609 steps/event
+e-          100 GeV: 2.3918 CPU-s/event, 0.02392 CPU-s/GeV, 1404172 steps/event
+gamma         1 GeV: 0.0263 CPU-s/event, 0.02628 CPU-s/GeV, 14114 steps/event
+gamma        10 GeV: 0.2455 CPU-s/event, 0.02455 CPU-s/GeV, 144097 steps/event
+gamma       100 GeV: 2.2383 CPU-s/event, 0.02238 CPU-s/GeV, 1310224 steps/event
+pi+           1 GeV: 0.0295 CPU-s/event, 0.02954 CPU-s/GeV, 13231 steps/event
+pi+          10 GeV: 0.2236 CPU-s/event, 0.02236 CPU-s/GeV, 111292 steps/event
+pi+         100 GeV: 1.7659 CPU-s/event, 0.01766 CPU-s/GeV, 874540 steps/event
+neutron       1 GeV: 0.0193 CPU-s/event, 0.01927 CPU-s/GeV, 9854 steps/event
+neutron      10 GeV: 0.2212 CPU-s/event, 0.02212 CPU-s/GeV, 108887 steps/event
+neutron     100 GeV: 1.6342 CPU-s/event, 0.01634 CPU-s/GeV, 779728 steps/event
+mu-           1 GeV: 0.0070 CPU-s/event, 0.00699 CPU-s/GeV, 2125 steps/event
+mu-          10 GeV: 0.0158 CPU-s/event, 0.00158 CPU-s/GeV, 6030 steps/event
+mu-         100 GeV: 0.0481 CPU-s/event, 0.00048 CPU-s/GeV, 22526 steps/event
+
+==> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/geantino.log <==
+geantino: 721.3 steps and 586.00 CPU-us per particle, 812 ns per step
+chargedgeantino: 758.4 steps and 1670.25 CPU-us per particle, 2202 ns per step
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/runs/baseline/62875347/geantino.json
+[12:58:33 nid200040] role costmap done
