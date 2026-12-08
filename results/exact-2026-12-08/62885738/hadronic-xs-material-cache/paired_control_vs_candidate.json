@@ -1,0 +1,21 @@
+{
+ "reference": "hadronic-xs-material-cache/plugin_gate_control",
+ "candidate": "hadronic-xs-material-cache/plugin_gate_candidate",
+ "workers": 32,
+ "loop": {
+  "pairs": 32,
+  "reference_s": 7407.638,
+  "candidate_s": 7285.149,
+  "ratio_of_sums": 0.98346,
+  "mean_log_ratio": -0.01692,
+  "stderr_log_ratio": 0.00183
+ },
+ "event": {
+  "pairs": 224,
+  "reference_s": 6463.198,
+  "candidate_s": 6357.964,
+  "ratio_of_sums": 0.98372,
+  "mean_log_ratio": -0.01738,
+  "stderr_log_ratio": 0.00081
+ }
+}
