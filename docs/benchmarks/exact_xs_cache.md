@@ -34,7 +34,7 @@ inline G4double G4CrossSectionDataStore::GetCrossSection(const G4DynamicParticle
 ```
 
 So Geant4 already has a cache, with one entry: the last particle, kinetic energy and material. A neutron loses no
-energy between interactions, so per step only the material can change. The baseline found that 3.5 of the 4.0
+energy between interactions, so per step only the material can change. In the baseline, 3.5 of the 4.0
 million neutron steps per event end on a volume boundary, and in the ECal a neutron moves about 1 mm per step.
 A neutron at one energy therefore crosses the same few materials over and over, and each crossing replaces the one
 entry, so the next crossing computes again what was computed two steps earlier. `ComputeCrossSection` sums the
@@ -56,8 +56,8 @@ target element. `ComputeCrossSection` always fills the table, so a direct call (
 it consistent. `BuildPhysicsTable` and both `AddDataSet` methods invalidate it.
 
 The restored value is the double that `ComputeCrossSection` returned for the same particle, energy and material, so
-the result is the same as long as the cross section is a function of those three. That is the assumption the
-existing one-entry cache already makes. The data sets used by the neutron processes compute isotope choices afresh in
+the result is the same as long as the cross section is a function of those three. The existing one-entry cache rests
+on the same assumption. The data sets used by the neutron processes compute isotope choices afresh in
 `SelectIsotope` and keep no state between calls that the result depends on, as far as we read
 (`G4NeutronInelasticXS`, `G4NeutronElasticXS`, `G4NeutronCaptureXS`). The gate checks the outcome.
 
@@ -90,11 +90,11 @@ Two reasons we can name without having measured them: every interaction changes 
 so the first visit of each material after an interaction still computes; and charged hadrons do not use this path.
 The hit rate of the table was not measured.
 
-## Long run (ledger convention)
+## Long run
 
-Job 62888074 (interactive, 4 nodes) ran the long run of the ledger convention on the patched Geant4 (preloaded
-under the image's DD4hep) and, on another node at the same time, on the stock image build: 16 processes x 8 threads,
-every process simulating all 1,024 golden events with its own seed (3001 + process).
+In job 62888074 (interactive QOS) we ran the long run of the ledger convention on the patched Geant4, preloaded
+under the image's DD4hep, and at the same time on another node on the stock image build. The layout is 16 processes
+x 8 threads. Every process simulates all golden events, with its own seed.
 
 | Build (job 62888074) | Events per node-hour, outer | node-ms per event | In the event loops | CPU-s per event (loop) | Peak RSS, node (GiB) |
 |---|---|---|---|---|---|
@@ -102,9 +102,9 @@ every process simulating all 1,024 golden events with its own seed (3001 + proce
 | cross-section cache patch | 14,235 | 252.9 | 14,649 | 30.45 | 91.5 |
 | ledger value of the stock long run (job 62876519) | 13,963 | 257.8 | 14,379 | 31.02 | 90.7 |
 
-The patched run is 1.0% faster than stock outer and 1.8% in the loop, 1.5% less CPU per event. That is the size
-of the paired figure (1.7% against the unpatched control, 1.3% against the image build), but a single pair of long
-runs on two nodes does not resolve it: in the same job the collection-id candidate, with a paired effect of 0.2%,
+The patched run is 1.0% faster than stock outer and 1.8% in the loop, 1.5% less CPU per event. The paired figures are of
+the same size: 1.7% against the unpatched control and 1.3% against the image build. A single pair of long runs on two
+nodes does not resolve an effect of this size: in the same job the collection-id candidate, with a paired effect of 0.2%,
 ran 2.5% slower than stock. The paired timing is the measure of the effect; the long run is the ledger figure.
 
 The allocation count of this job did not work for the Geant4 candidate (3,091 calls per run, which is the launching
