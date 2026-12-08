@@ -58,28 +58,30 @@ def parse_units(s):
 
 
 def inner_command(a, unit):
+    """The command of one unit inside the image. `unit` is an int, or a shell word such as "$1"."""
     repo = a.cml_repo
-    wrap = "python3 %s %s/units/%d.cpu.json" % (os.path.join(HERE, "cpu_wrap.py"), a.work, unit)
-    seed = "ttbar_v23_run%d" % unit
+    unit = str(unit)
+    wrap = "python3 %s %s/units/%s.cpu.json" % (os.path.join(HERE, "cpu_wrap.py"), a.work, unit)
+    seed = "ttbar_v23_run%s" % unit
     if a.stage == "digi":
         env = ("source %s >/dev/null 2>&1; [ -f /opt/acts-arrow/setup.sh ] && source /opt/acts-arrow/setup.sh; "
                "[ -f /opt/odd-install/bin/this_odd.sh ] && source /opt/odd-install/bin/this_odd.sh; " % a.cml_setup)
-        cmd = ("cd %s/scripts/simulation && %s python3 digi_and_reco.py --config %s --output %s --output-subdir %d "
+        cmd = ("cd %s/scripts/simulation && %s python3 digi_and_reco.py --config %s --output %s --output-subdir %s "
                "--seed %s" % (repo, wrap, a.config, a.runs_dir, unit, seed))
         return env + cmd
     if a.stage == "pandora":
         env = RECO_ENV + " && export PYTHONPATH=/opt/k4ODD/install/python:$PYTHONPATH && "
-        cmd = ("cd %s/scripts/simulation && %s python3 pandora_reco.py --config %s --output %s --output-subdir %d "
+        cmd = ("cd %s/scripts/simulation && %s python3 pandora_reco.py --config %s --output %s --output-subdir %s "
                "--seed %s" % (repo, wrap, a.config, a.runs_dir, unit, seed))
         return env + cmd
     if a.stage == "tables":
         env = RECO_ENV + " && "
         cmd = ("cd %s/scripts/postprocessing && %s python3 convert_reco_tables.py --config %s --output %s "
-               "--output-subdir %d --seed %s" % (repo, wrap, a.config, a.runs_dir, unit, seed))
+               "--output-subdir %s --seed %s" % (repo, wrap, a.config, a.runs_dir, unit, seed))
         return env + cmd
     if a.stage == "package":
         env = "source %s >/dev/null 2>&1; " % a.cml_setup
-        cmd = ("cd %s/scripts/postprocessing && %s python3 package_native_parquet.py --config %s --chunk-index %d"
+        cmd = ("cd %s/scripts/postprocessing && %s python3 package_native_parquet.py --config %s --chunk-index %s"
                % (repo, wrap, a.config, unit))
         return env + cmd
     raise SystemExit("unknown stage " + a.stage)
@@ -151,6 +153,11 @@ def main():
     ap.add_argument("--cml-setup", default=os.environ.get("G5_CML_SETUP"))
     ap.add_argument("--mounts", default=os.environ.get("G5_CML_MOUNTS", ""))
     ap.add_argument("--podman-extra", default="", help="extra podman-hpc run arguments, e.g. '-v /tmp:/tmp'")
+    ap.add_argument("--no-cache", action="store_true",
+                    help="do not mount the cache directory (the harness of the first measurements, jobs 62883038 "
+                         "and 62886018)")
+    ap.add_argument("--one-container", action="store_true",
+                    help="one container for the node: all units start inside it (at most K at once)")
     a = ap.parse_args()
     a.runs_dir = os.path.abspath(a.runs_dir)
     a.config = os.path.abspath(a.config)
@@ -160,6 +167,15 @@ def main():
     mounts = []
     for m in [x for x in a.mounts.split(":") if x] + [HERE, a.work]:
         mounts += ["-v", "%s:%s" % (m, m)]
+    # As production (scripts/cli/cli_utils.py build_podman_run_prefix): the config's cache directory is mounted and
+    # named in COLLIDERML_CACHE. Without it the sim image's set-up script builds the ODD factory library and tries
+    # to download the Geant4 data in every container.
+    cache_dir = None
+    if not a.no_cache:
+        import yaml
+        cache_dir = (yaml.safe_load(open(a.config)).get("common") or {}).get("cache_dir")
+        if cache_dir:
+            mounts += ["-v", "%s:%s" % (cache_dir, cache_dir), "-e", "COLLIDERML_CACHE=%s" % cache_dir]
 
     mon = Monitor()
     base = mon.sample()
@@ -168,6 +184,25 @@ def main():
     pending = list(units)
     running = {}
     records = {}
+    if a.one_container:
+        # One container; inside it a small scheduler keeps at most K units running, each with its own log.
+        lines = ["run_unit() { ( %s ) > %s/units/$1.log 2>&1; }" % (inner_command(a, "@U@").replace("@U@", "$1"), a.work)]
+        lines.append("for u in %s; do while [ $(jobs -rp | wc -l) -ge %d ]; do sleep 0.5; done; run_unit $u & done; wait"
+                     % (" ".join(str(u) for u in units), a.concurrency))
+        script = os.path.join(a.work, "one_container.sh")
+        open(script, "w").write("\n".join(lines) + "\n")
+        log = open(os.path.join(a.work, "units", "container.log"), "w")
+        cmd = (["podman-hpc", "run", "--rm"] + mounts + a.podman_extra.split()
+               + ["--entrypoint", "/bin/bash", image, script])
+        for u in units:
+            records[u] = {"unit": u, "container_start": t0}
+        p = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT)
+        rc = p.wait()
+        log.close()
+        for u in units:
+            records[u]["container_end"] = time.time()
+            records[u]["rc_container"] = rc
+        pending = []
     while pending or running:
         while pending and len(running) < a.concurrency:
             u = pending.pop(0)
@@ -205,7 +240,8 @@ def main():
         "slurm_job_id": os.environ.get("SLURM_JOB_ID"), "host": socket.gethostname(),
         "git_commit": os.environ.get("G5_GIT_COMMIT"), "image": image, "cml_repo": a.cml_repo,
         "cml_commit": subprocess.check_output(["git", "-C", a.cml_repo, "rev-parse", "HEAD"]).decode().strip(),
-        "config": a.config, "runs_dir": a.runs_dir, "podman_extra": a.podman_extra,
+        "config": a.config, "runs_dir": a.runs_dir, "podman_extra": a.podman_extra, "cache_dir": cache_dir,
+        "one_container": a.one_container,
         "units": len(units), "units_ok": len(ok), "concurrency": a.concurrency,
         "events_per_unit": a.events_per_unit, "events_total": n_ev,
         "wall_s_first_start_to_last_exit": round(wall, 2),

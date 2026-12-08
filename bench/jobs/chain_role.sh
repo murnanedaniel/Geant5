@@ -128,6 +128,36 @@ fp_digi_ref|fp_digi_rep|fp_digi_scratch|fp_digi_c32)  # fingerprints of a tracki
     case "$t" in digi_scratch) d="$G5_SCRATCH/digi_scratch/runs" ;; *) d="$G5_CFS/$t/runs" ;; esac
     [ -f "$res/fp_$t.json.gz" ] || fp "$t" "$d" $(runs_list "$d" 16)
     ;;
+tables_c*)     # tables packing point: tables_c<runs per node>, on the merged reference Pandora outputs (runs 16+ replicas)
+    n="${role#tables_c}"
+    d="$G5_CFS/$role/runs"; rm -rf "$d"; bash "$here/link_stage.sh" "$G5_CFS/chain_ref/runs" "$d" "$n"
+    for i in $(seq 0 $((n - 1))); do rm -f "$d/$i"/{calo_cells,calo_clusters,pfos,particles_full,generator_particles}; done
+    cfg tables "$d" "$res/cfg_$role.yaml"
+    stage "$role" tables "$d" "$res/cfg_$role.yaml" 0-$((n - 1)) "$n"
+    fp "$role" "$d" $(for i in $(seq 0 15); do for t in calo_cells calo_clusters pfos particles_full generator_particles; do echo "$d/$i/$t"; done; done)
+    ;;
+pandora_nm_c16s8)  # Pandora without the merge, 16 runs per node with 8 slices each (128 processes, as the reference)
+    d="$G5_CFS/chain_nm16/runs"; rm -rf "$d"; bash "$here/link_stage.sh" "$G5_CFS/digi_ref/runs" "$d" 16
+    cfg pandora "$d" "$res/cfg_$role.yaml" --set work_root="$G5_SCRATCH/pwork/$role" --set merge_slices=false --set processes=8
+    stage "$role" pandora "$d" "$res/cfg_$role.yaml" 0-15 16
+    cfg tables "$d" "$res/cfg_tables_nm16.yaml"
+    stage tables_nm16 tables "$d" "$res/cfg_tables_nm16.yaml" 0-15 16
+    fp tables_nm16 "$d" $(for i in $(seq 0 15); do for t in calo_cells calo_clusters pfos particles_full generator_particles; do echo "$d/$i/$t"; done; done)
+    ;;
+pandora_nm_cfswork)  # one change from pandora_nomerge: the slices are written inside the run directory (CFS), so
+                     # keeping them as reco_parts/ is a rename and not a copy from scratch
+    d="$G5_CFS/chain_nmcfs/runs"; rm -rf "$d"; bash "$here/link_stage.sh" "$G5_CFS/digi_ref/runs" "$d" 16
+    cfg pandora "$d" "$res/cfg_$role.yaml" --set work_root=null --set merge_slices=false
+    stage "$role" pandora "$d" "$res/cfg_$role.yaml" 0-7 8
+    ;;
+digi_c*_1c)    # one container per node for all runs of the node: digi_c<runs>t<threads>_1c
+    spec="${role#digi_c}"; spec="${spec%_1c}"; n="${spec%%t*}"; t="${spec#*t}"
+    d="$G5_CFS/$role/runs"; g="$G5_CFS/golden/runs"
+    rm -rf "$d"; bash "$here/link_runs.sh" "$g" "$d" "$n"
+    cfg digi "$d" "$res/cfg_$role.yaml" --set threads="$t"
+    stage "$role" digi "$d" "$res/cfg_$role.yaml" 0-$((n - 1)) "$n" --one-container
+    fp "$role" "$d" $(runs_list "$d" 16)
+    ;;
 digi_c*t*)     # generic packing point: digi_c<runs per node>t<threads per run>[_scratch], runs 16+ are replicas
     spec="${role#digi_c}"; n="${spec%%t*}"; rest="${spec#*t}"; t="${rest%%_*}"
     if [[ "$role" == *_scratch ]]; then d="$G5_SCRATCH/$role/runs"; g="$G5_SCRATCH/golden/runs"
