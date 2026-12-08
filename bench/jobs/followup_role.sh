@@ -17,6 +17,12 @@ check="$G5_REPO_DIR/bench/jobs/check_build.sh"
 
 case "$role" in
 profile)
+    # Sources go to node-local disk first: configuring and compiling from the shared file
+    # system took three times as long.
+    mkdir -p /tmp/g5src
+    [ -d /tmp/g5src/geant4-v11.3.2 ] || tar -xzf "$src/geant4.tar.gz" -C /tmp/g5src
+    [ -d /tmp/g5src/DD4hep ] || (cd "$src" && tar -cf - --exclude=.git DD4hep) | tar -xf - -C /tmp/g5src
+    src=/tmp/g5src
     export G5_G4_SOURCE="$src/geant4-v11.3.2"
     bash "$G5_REPO_DIR/bench/perf_profile.sh" "$res" 16 2
     # Reference for the build checks: the image build, one thread. It runs next to the
@@ -25,7 +31,7 @@ profile)
     bash "$check" stock "$res" > "$res/check_stock.log" 2>&1 &
     ref_pid=$!
     t0=$(date +%s)
-    G5_MOUNTS="$G5_MOUNTS:$src" inimage "$G5_REPO_DIR/stack/build_geant4.sh" "$src/geant4-v11.3.2" /tmp/g5build/geant4 \
+    inimage "$G5_REPO_DIR/stack/build_geant4.sh" "$src/geant4-v11.3.2" /tmp/g5build/geant4 \
         /tmp/g5install/geant4-11.3.2-stock > "$res/build_geant4.log" 2>&1
     echo "build_geant4 rc=$? wall_s=$(( $(date +%s) - t0 ))" | tee "$res/build_geant4.status"
     wait $ref_pid
@@ -35,7 +41,7 @@ profile)
     G5_CHECK_CORE=121 bash "$check" g4src "$res" "$res/fingerprint_stock.json" > "$res/check_g4src.log" 2>&1 &
     g4_pid=$!
     t0=$(date +%s)
-    G5_MOUNTS="$G5_MOUNTS:$src" inimage "$G5_REPO_DIR/stack/build_dd4hep.sh" "$src/DD4hep" /tmp/g5build/dd4hep \
+    inimage "$G5_REPO_DIR/stack/build_dd4hep.sh" "$src/DD4hep" /tmp/g5build/dd4hep \
         /tmp/g5install/dd4hep-a3fdbc43-g4src > "$res/build_dd4hep.log" 2>&1
     echo "build_dd4hep rc=$? wall_s=$(( $(date +%s) - t0 ))" | tee "$res/build_dd4hep.status"
     wait $g4_pid
