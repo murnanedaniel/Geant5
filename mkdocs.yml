@@ -19,6 +19,7 @@ nav:
   - Generation cost: benchmarks/generation.md
   - Telemetry: benchmarks/telemetry.md
   - Free-calorimeter floor: benchmarks/free_calorimeter.md
+  - "Exact speedup: cross-section cache": benchmarks/exact_xs_cache.md
   - Reproducibility with threads: benchmarks/reproducibility.md
   - Chain after Geant4: benchmarks/chain.md
   - Generation on the whole node: benchmarks/generation_packed.md
