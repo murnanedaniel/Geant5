@@ -50,9 +50,10 @@ The action counts the tracks it stopped and the boundary crossings into muon-sys
 particle.
 
 A track born inside an envelope would take one step there before the action stops it. The only way to be born
-there is as a secondary of the boundary step itself, placed on the far side. This did not occur in our samples: the
-cost map (256 events) has no step in any calorimeter volume, and the ECal and HCal collections of all kept outputs
-(1,024 events, and the 16,384 of the third long run) are empty. A step of that kind would show in both.
+there is as a secondary of the boundary step itself, placed on the far side. The cost map records every step by volume,
+and in its 256 events no step lies in an ECal or HCal volume. The hit collections are a weaker check, because a
+step in a passive absorber or with no deposit makes no hit. For the record, the ECal and HCal collections of the
+1,024 kept killed events have no cells (`n_cells:ECal` and `n_cells:HCal` at -100% in `equivalence_stock_vs_killcalo.md`).
 
 ## Geant4 with the calorimeters killed
 
@@ -121,7 +122,7 @@ The action records 2,525 boundary crossings per event into muon-system volumes, 
 Each crossing is counted, so a track that crosses an internal boundary of the muon system is counted again. Almost
 all of them are into the endcaps.
 
-| Entered | Particle | Tracks per event | Kinetic energy per event (GeV) |
+| Entered | Particle | Boundary crossings per event | Kinetic energy per event (GeV) |
 |---|---|---|---|
 | MuonSpectrometerEndCap | gamma | 1,690 | 145 |
 | MuonSpectrometerEndCap | e- | 301 | 30 |
@@ -165,8 +166,8 @@ tracks descend from a calorimeter. Particles from the vertex change less:
 | kaon | +1.5% | -3.9% |
 | mu+- | -12.6% | -11.3% |
 
-The hits agree. This is a bound run and not a physics candidate, so a large difference is expected: the
-calorimeter backscatter is removed. Tracker hits fall by 15.1% and the energy deposited in the tracker by 15.7%.
+The physics gate fails, as expected for a bound run with the calorimeter backscatter removed. This run is
+not a physics candidate. Tracker hits fall by 15.1% and the energy deposited in the tracker by 15.7%.
 The same golden events were run stock and killed, with one seed, and compared with
 `equivalence.py --paired`; the full report is `equivalence_stock_vs_killcalo.md`.
 
