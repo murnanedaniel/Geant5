@@ -128,6 +128,15 @@ fp_digi_ref|fp_digi_rep|fp_digi_scratch|fp_digi_c32)  # fingerprints of a tracki
     case "$t" in digi_scratch) d="$G5_SCRATCH/digi_scratch/runs" ;; *) d="$G5_CFS/$t/runs" ;; esac
     [ -f "$res/fp_$t.json.gz" ] || fp "$t" "$d" $(runs_list "$d" 16)
     ;;
+digi_c*t*)     # generic packing point: digi_c<runs per node>t<threads per run>[_scratch], runs 16+ are replicas
+    spec="${role#digi_c}"; n="${spec%%t*}"; rest="${spec#*t}"; t="${rest%%_*}"
+    if [[ "$role" == *_scratch ]]; then d="$G5_SCRATCH/$role/runs"; g="$G5_SCRATCH/golden/runs"
+    else d="$G5_CFS/$role/runs"; g="$G5_CFS/golden/runs"; fi
+    rm -rf "$d"; bash "$here/link_runs.sh" "$g" "$d" "$n"
+    cfg digi "$d" "$res/cfg_$role.yaml" --set threads="$t"
+    stage "$role" digi "$d" "$res/cfg_$role.yaml" 0-$((n - 1)) "$n"
+    fp "$role" "$d" $(runs_list "$d" 16)
+    ;;
 *)
     echo "unknown role $role"; exit 2 ;;
 esac
