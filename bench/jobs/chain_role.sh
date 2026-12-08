@@ -128,6 +128,20 @@ fp_digi_*)  # fingerprints of a tracking pool whose job ended first
     case "$t" in digi_scratch) d="$G5_SCRATCH/digi_scratch/runs" ;; *) d="$G5_CFS/$t/runs" ;; esac
     [ -f "$res/fp_$t.json.gz" ] || fp "$t" "$d" $(runs_list "$d" 16)
     ;;
+tables_c*_scratch)  # tables packing on scratch: on the unmerged scratch Pandora outputs of pandora_nm_scratch
+    n="${role#tables_c}"; n="${n%_scratch}"
+    d="$G5_SCRATCH/$role/runs"; rm -rf "$d"; bash "$here/link_stage.sh" "$G5_SCRATCH/chain_nm16/runs" "$d" "$n"
+    for i in $(seq 0 $((n - 1))); do rm -f "$d/$i"/{calo_cells,calo_clusters,pfos,particles_full,generator_particles}; done
+    cfg tables "$d" "$res/cfg_$role.yaml"
+    stage "$role" tables "$d" "$res/cfg_$role.yaml" 0-$((n - 1)) "$n"
+    fp "$role" "$d" $(for i in $(seq 0 15); do for t in calo_cells calo_clusters pfos particles_full generator_particles; do echo "$d/$i/$t"; done; done)
+    ;;
+package_c17_scratch)  # packaging of the scratch chain (tables of tables_nm16_scratch), output on scratch
+    d="$G5_SCRATCH/chain_nm16/runs"; o="$G5_SCRATCH/$role"; rm -rf "$o"; mkdir -p "$o"
+    cfg package "$d" "$res/cfg_$role.yaml" --set parquet_dir="$o/parquet"
+    stage "$role" package "$d" "$res/cfg_$role.yaml" 0-16 17
+    fp "$role" "$o" "$o/parquet"
+    ;;
 package_c33)   # packaging of 32 runs (tables_c32: the 16 reference runs and 16 replicas), 33 chunks at once
     d="$G5_CFS/tables_c32/runs"; o="$G5_CFS/$role"; rm -rf "$o"; mkdir -p "$o"
     cfg package "$d" "$res/cfg_$role.yaml" --set parquet_dir="$o/parquet" --set release_events=32768
