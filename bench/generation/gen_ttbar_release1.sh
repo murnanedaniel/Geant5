@@ -24,7 +24,7 @@ mkdir -p "$work" && cd "$work"
 rm -rf process && mkdir process
 t_stage0=$(date +%s.%N)
 tar --no-same-owner -xzf "$tarball" -C process
-proc="$(dirname "$(dirname "$(ls process/*/bin/generate_events | head -1)")")"
+proc="$work/$(dirname "$(dirname "$(ls process/*/bin/generate_events | head -1)")")"
 rm -f "$proc/RunWeb" "$proc/RunWeb.lock" "$proc/crashed"
 t_stage1=$(date +%s.%N)
 
@@ -38,7 +38,7 @@ grep -E "^(nevents|rnd_seed|Qcut|njmax|nsplit_jobs)\b" "$proc/Cards/shower_card.
 ( while true; do echo "$(date +%s.%N) $(head -1 /proc/stat)"; sleep 5; done ) > cpu_samples.txt &
 sampler=$!
 t0=$(date +%s.%N)
-( eval "$setup" >/dev/null 2>&1; cd "$proc" && /usr/bin/time -v -o "$work/time.txt" ./bin/generate_events -oxf --name run_build ) 2>&1 \
+( set +u; eval "$setup" > "$work/setup.log" 2>&1; cd "$proc" && /usr/bin/time -v -o "$work/time.txt" ./bin/generate_events -oxf --name run_build ) 2>&1 \
     | while IFS= read -r line; do echo "$(date +%s.%N) $line"; done > mg.log
 t1=$(date +%s.%N)
 kill $sampler 2>/dev/null
