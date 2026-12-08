@@ -1,0 +1,49 @@
+{
+ "schema": "geant5-recovered/1",
+ "slurm_job_id": "62879709",
+ "git_commit": "7e0f3b883595428781ec102f9c504d1c4519b24a",
+ "note": "bench.py wrote the result JSON of these runs inside the container to a directory that was not mounted, so it was lost. Outer and steady rates are the lines bench.py printed (role logs). The rest is recomputed with bench.py's formulas from the per-worker plugin files on scratch.",
+ "layout": {
+  "procs": 16,
+  "threads": 8,
+  "events_per_proc": 1024,
+  "same_events": true,
+  "seed": 3001
+ },
+ "builds": {
+  "stock": {
+   "host": "nid200111",
+   "printed_events_per_node_hour_steady": 14474.6,
+   "printed_events_per_node_hour_outer": 14076.5,
+   "printed_peak_node_gb": 91.47,
+   "printed_max_worker_peak_rss_mb": 6130.6,
+   "workers": 16,
+   "total_events": 16384,
+   "events_per_node_hour_steady": 14474.6,
+   "events_per_node_hour_long_run": 14926.4,
+   "cpu_s_per_event_loop": 30.811,
+   "cpu_s_per_event_in_event_action": 30.437,
+   "max_event_loop_wall_s": 4154.3
+  },
+  "patched": {
+   "host": "nid200112",
+   "printed_events_per_node_hour_steady": 14407.8,
+   "printed_events_per_node_hour_outer": 13999.9,
+   "printed_peak_node_gb": 91.53,
+   "printed_max_worker_peak_rss_mb": 6087.1,
+   "workers": 16,
+   "total_events": 16384,
+   "events_per_node_hour_steady": 14407.8,
+   "events_per_node_hour_long_run": 14842.8,
+   "cpu_s_per_event_loop": 30.975,
+   "cpu_s_per_event_in_event_action": 30.601,
+   "max_event_loop_wall_s": 4175.2
+  }
+ },
+ "patched_over_stock": {
+  "printed_events_per_node_hour_outer": 0.9946,
+  "events_per_node_hour_steady": 0.9954,
+  "events_per_node_hour_long_run": 0.9944,
+  "cpu_s_per_event_loop": 1.0053
+ }
+}

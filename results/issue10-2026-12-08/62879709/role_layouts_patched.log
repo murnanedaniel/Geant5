@@ -1,0 +1,26 @@
+[16:44:00 nid200112] role layouts, build patched (dd4hep /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/install/dd4hep), results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/results/62879709, commit 06aa38184fa6c5a286c6be19ca36d3a10c0b0602
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/results/62879709/patched_1x8_64.json
+throughput 1x8: 937.5 events/node-hour steady, 806.8 outer, peak node 4.54 GB, worker peak 4646.2 MB
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/results/62879709/patched_16x1.json
+throughput 16x1: 2144.8 events/node-hour steady, 1593.1 outer, peak node 31.06 GB, worker peak 2177.7 MB
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/results/62879709/patched_1x1_64.json
+throughput 1x1: 145.1 events/node-hour steady, 141.8 outer, peak node 2.14 GB, worker peak 2186.2 MB
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/results/62879709/patched_16x8_a.json
+throughput 16x8: 11768.4 events/node-hour steady, 6960.8 outer, peak node 53.32 GB, worker peak 4428.7 MB
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/results/62879709/patched_16x8_b.json
+throughput 16x8: 11643.3 events/node-hour steady, 6766.9 outer, peak node 53.88 GB, worker peak 4504.9 MB
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/results/62879709/patched_16x16.json
+throughput 16x16: 12384.3 events/node-hour steady, 6796.2 outer, peak node 67.37 GB, worker peak 5831.0 MB
+1 files, 64 events, 64 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/results/62879709/fingerprint_patched_1x1_64.json
+1 files, 64 events, 0 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/results/62879709/fingerprint_patched_1x8_64.json
+16 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/results/62879709/fingerprint_patched_16x1.json
+16 files, 256 events, 0 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/results/62879709/fingerprint_patched_16x8_a.json
+16 files, 256 events, 0 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/results/62879709/fingerprint_patched_16x8_b.json
+16 files, 256 events, 0 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/results/62879709/fingerprint_patched_16x16.json
+patched: 16x1 vs 16x8_a: identical=True, events differing 0 of 256
+patched: 16x8_a vs 16x8_b: identical=True, events differing 0 of 256
+patched: 16x1 vs 16x16: identical=True, events differing 0 of 256
+patched: 16x8_a vs 16x16: identical=True, events differing 0 of 256
+patched: 1x1_64 vs 1x8_64: identical=True, events differing 0 of 64
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/results/62879709/bitwise_layouts_patched.json
+[17:34:20 nid200112] role layouts done

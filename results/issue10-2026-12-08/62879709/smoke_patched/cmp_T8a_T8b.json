@@ -1,0 +1,21 @@
+{
+ "identical": true,
+ "events_compared": 16,
+ "events_differing": 0,
+ "first_differing_events": [],
+ "events_only_in_reference": 0,
+ "events_only_in_candidate": 0,
+ "collections_compared": 37,
+ "differing_events_by_collection": {},
+ "max_differing_events_by_kind": {},
+ "duplicate_entries": [
+  0,
+  0
+ ],
+ "duplicate_copies_differing_by_collection": [
+  {},
+  {}
+ ],
+ "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/runs/smoke_patched_62879709/T8_a/fp.json",
+ "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/runs/smoke_patched_62879709/T8_b/fp.json"
+}

@@ -1,0 +1,83 @@
+{
+ "schema": "geant5-bench/1",
+ "measurement": "throughput",
+ "date_utc": "2026-12-08T16:44:05Z",
+ "slurm_job_id": "62879709",
+ "git_commit": "06aa38184fa6c5a286c6be19ca36d3a10c0b0602",
+ "image": "ghcr.io/opendatadetector/sw:pr-9",
+ "image_digest": "sha256:d91907fa137af5321ea2d5cacd16e3dd13b6464f07b403cc24af4ec5b4dc0b1b",
+ "host": "nid200112",
+ "cpu": {
+  "model": "AMD EPYC 7763 64-Core Processor",
+  "logical_cpus": 256,
+  "usable_cpus": 256,
+  "mem_total_gb": 503.1
+ },
+ "command": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/Geant5/bench/bench.py throughput --input /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/data/golden/ttbar_pu0_1024.hepmc3 --result /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/results/62879709/patched_1x1_64.json --out-dir /pscratch/sd/d/danieltm/geant5_wp0/62879709/layouts_patched/1x1_64 --procs 1 --threads 1 --events-per-proc 64 --seed 1001 --keep-output --label patched 1x1 64 events",
+ "overrides": {
+  "G5_DD4HEP_PREFIX": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/install/dd4hep",
+  "G5_ODD_COMPACT": "/opt/odd/xml/OpenDataDetector.xml"
+ },
+ "label": "patched 1x1 64 events",
+ "input": {
+  "path": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/data/golden/ttbar_pu0_1024.hepmc3",
+  "sha256": "a38a3e5cf80fc775f837b22826379060157b190761fe3449703dd83198a310bf",
+  "events": 1024
+ },
+ "layout": {
+  "procs": 1,
+  "threads": 1,
+  "events_per_proc": 64,
+  "pin": "none",
+  "seed": 1001,
+  "same_events": false
+ },
+ "pool": {
+  "all_ok": true,
+  "n_workers": 1,
+  "total_events": 64,
+  "outer_wall_s": 1624.607,
+  "peak_sum_worker_rss_gb": 2.14,
+  "peak_node_used_gb": 62.96,
+  "node_used_before_gb": 30.53,
+  "max_worker_peak_rss_mb": 2186.2,
+  "mean_worker_peak_rss_mb": 2186.2,
+  "events_per_node_hour_outer": 141.8,
+  "events_per_node_hour_steady": 145.1,
+  "node_ms_per_event_steady": 24801.99,
+  "events_per_node_hour_long_run": 146.0,
+  "mean_init_and_exit_wall_s": 37.08,
+  "events_per_node_hour_at_production_run_length": 145.0,
+  "cpu_s_per_event_total": 25.29,
+  "cpu_s_per_event_loop": 24.777,
+  "cpu_s_per_event_in_event_action": 24.329,
+  "output_mb_per_event": 11.819
+ },
+ "workers": [
+  {
+   "tag": "w000",
+   "rc": 0,
+   "events": 64,
+   "threads": 1,
+   "seed": 1001,
+   "first_event": 0,
+   "cpus": null,
+   "wall_s": 1624.402,
+   "user_cpu_s": 1614.688,
+   "sys_cpu_s": 3.892,
+   "peak_rss_mb": 2186.2,
+   "profile": false,
+   "output_bytes": 756423389,
+   "events_done": 64,
+   "loop_wall_s": 1587.327111,
+   "loop_cpu_s": 1585.7541,
+   "init_and_exit_wall_s": 37.075,
+   "event_cpu_s_sum": 1557.035,
+   "event_cycle_cpu_s_sum": 1585.747,
+   "plugin_json": "/pscratch/sd/d/danieltm/geant5_wp0/62879709/layouts_patched/1x1_64/w000/bench.json",
+   "long_run_events_per_s": 0.040545,
+   "events_in_long_run_estimate": 63,
+   "ok": true
+  }
+ ]
+}

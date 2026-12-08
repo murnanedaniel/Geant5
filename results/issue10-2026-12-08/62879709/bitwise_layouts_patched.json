@@ -1,0 +1,247 @@
+{
+ "schema": "geant5-layouts/1",
+ "tag": "patched",
+ "slurm_job_id": "62879709",
+ "runs": {
+  "16x1": {
+   "slurm_job_id": "62879709",
+   "git_commit": "06aa38184fa6c5a286c6be19ca36d3a10c0b0602",
+   "image_digest": "sha256:d91907fa137af5321ea2d5cacd16e3dd13b6464f07b403cc24af4ec5b4dc0b1b",
+   "host": "nid200112",
+   "date_utc": "2026-12-08T16:44:05Z",
+   "overrides": {
+    "G5_DD4HEP_PREFIX": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/install/dd4hep",
+    "G5_ODD_COMPACT": "/opt/odd/xml/OpenDataDetector.xml"
+   },
+   "layout": {
+    "procs": 16,
+    "threads": 1,
+    "events_per_proc": 16,
+    "pin": "none",
+    "seed": 1001,
+    "same_events": false
+   },
+   "label": "patched 16x1",
+   "all_ok": true,
+   "events": 256
+  },
+  "16x16": {
+   "slurm_job_id": "62879709",
+   "git_commit": "06aa38184fa6c5a286c6be19ca36d3a10c0b0602",
+   "image_digest": "sha256:d91907fa137af5321ea2d5cacd16e3dd13b6464f07b403cc24af4ec5b4dc0b1b",
+   "host": "nid200112",
+   "date_utc": "2026-12-08T17:15:56Z",
+   "overrides": {
+    "G5_DD4HEP_PREFIX": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/install/dd4hep",
+    "G5_ODD_COMPACT": "/opt/odd/xml/OpenDataDetector.xml"
+   },
+   "layout": {
+    "procs": 16,
+    "threads": 16,
+    "events_per_proc": 16,
+    "pin": "none",
+    "seed": 1001,
+    "same_events": false
+   },
+   "label": "patched 16x16",
+   "all_ok": true,
+   "events": 256
+  },
+  "16x8_a": {
+   "slurm_job_id": "62879709",
+   "git_commit": "06aa38184fa6c5a286c6be19ca36d3a10c0b0602",
+   "image_digest": "sha256:d91907fa137af5321ea2d5cacd16e3dd13b6464f07b403cc24af4ec5b4dc0b1b",
+   "host": "nid200112",
+   "date_utc": "2026-12-08T17:11:15Z",
+   "overrides": {
+    "G5_DD4HEP_PREFIX": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/install/dd4hep",
+    "G5_ODD_COMPACT": "/opt/odd/xml/OpenDataDetector.xml"
+   },
+   "layout": {
+    "procs": 16,
+    "threads": 8,
+    "events_per_proc": 16,
+    "pin": "none",
+    "seed": 1001,
+    "same_events": false
+   },
+   "label": "patched 16x8_a",
+   "all_ok": true,
+   "events": 256
+  },
+  "16x8_b": {
+   "slurm_job_id": "62879709",
+   "git_commit": "06aa38184fa6c5a286c6be19ca36d3a10c0b0602",
+   "image_digest": "sha256:d91907fa137af5321ea2d5cacd16e3dd13b6464f07b403cc24af4ec5b4dc0b1b",
+   "host": "nid200112",
+   "date_utc": "2026-12-08T17:13:34Z",
+   "overrides": {
+    "G5_DD4HEP_PREFIX": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/install/dd4hep",
+    "G5_ODD_COMPACT": "/opt/odd/xml/OpenDataDetector.xml"
+   },
+   "layout": {
+    "procs": 16,
+    "threads": 8,
+    "events_per_proc": 16,
+    "pin": "none",
+    "seed": 1001,
+    "same_events": false
+   },
+   "label": "patched 16x8_b",
+   "all_ok": true,
+   "events": 256
+  },
+  "1x1_64": {
+   "slurm_job_id": "62879709",
+   "git_commit": "06aa38184fa6c5a286c6be19ca36d3a10c0b0602",
+   "image_digest": "sha256:d91907fa137af5321ea2d5cacd16e3dd13b6464f07b403cc24af4ec5b4dc0b1b",
+   "host": "nid200112",
+   "date_utc": "2026-12-08T16:44:05Z",
+   "overrides": {
+    "G5_DD4HEP_PREFIX": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/install/dd4hep",
+    "G5_ODD_COMPACT": "/opt/odd/xml/OpenDataDetector.xml"
+   },
+   "layout": {
+    "procs": 1,
+    "threads": 1,
+    "events_per_proc": 64,
+    "pin": "none",
+    "seed": 1001,
+    "same_events": false
+   },
+   "label": "patched 1x1 64 events",
+   "all_ok": true,
+   "events": 64
+  },
+  "1x8_64": {
+   "slurm_job_id": "62879709",
+   "git_commit": "06aa38184fa6c5a286c6be19ca36d3a10c0b0602",
+   "image_digest": "sha256:d91907fa137af5321ea2d5cacd16e3dd13b6464f07b403cc24af4ec5b4dc0b1b",
+   "host": "nid200112",
+   "date_utc": "2026-12-08T16:44:05Z",
+   "overrides": {
+    "G5_DD4HEP_PREFIX": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/opus_issue10/install/dd4hep",
+    "G5_ODD_COMPACT": "/opt/odd/xml/OpenDataDetector.xml"
+   },
+   "layout": {
+    "procs": 1,
+    "threads": 8,
+    "events_per_proc": 64,
+    "pin": "none",
+    "seed": 1001,
+    "same_events": false
+   },
+   "label": "patched 1x8 64 events",
+   "all_ok": true,
+   "events": 64
+  }
+ },
+ "comparisons": [
+  {
+   "identical": true,
+   "events_compared": 256,
+   "events_differing": 0,
+   "first_differing_events": [],
+   "events_only_in_reference": 0,
+   "events_only_in_candidate": 0,
+   "collections_compared": 37,
+   "differing_events_by_collection": {},
+   "max_differing_events_by_kind": {},
+   "duplicate_entries": [
+    256,
+    0
+   ],
+   "duplicate_copies_differing_by_collection": [
+    {},
+    {}
+   ],
+   "reference": "16x1",
+   "candidate": "16x8_a"
+  },
+  {
+   "identical": true,
+   "events_compared": 256,
+   "events_differing": 0,
+   "first_differing_events": [],
+   "events_only_in_reference": 0,
+   "events_only_in_candidate": 0,
+   "collections_compared": 37,
+   "differing_events_by_collection": {},
+   "max_differing_events_by_kind": {},
+   "duplicate_entries": [
+    0,
+    0
+   ],
+   "duplicate_copies_differing_by_collection": [
+    {},
+    {}
+   ],
+   "reference": "16x8_a",
+   "candidate": "16x8_b"
+  },
+  {
+   "identical": true,
+   "events_compared": 256,
+   "events_differing": 0,
+   "first_differing_events": [],
+   "events_only_in_reference": 0,
+   "events_only_in_candidate": 0,
+   "collections_compared": 37,
+   "differing_events_by_collection": {},
+   "max_differing_events_by_kind": {},
+   "duplicate_entries": [
+    256,
+    0
+   ],
+   "duplicate_copies_differing_by_collection": [
+    {},
+    {}
+   ],
+   "reference": "16x1",
+   "candidate": "16x16"
+  },
+  {
+   "identical": true,
+   "events_compared": 256,
+   "events_differing": 0,
+   "first_differing_events": [],
+   "events_only_in_reference": 0,
+   "events_only_in_candidate": 0,
+   "collections_compared": 37,
+   "differing_events_by_collection": {},
+   "max_differing_events_by_kind": {},
+   "duplicate_entries": [
+    0,
+    0
+   ],
+   "duplicate_copies_differing_by_collection": [
+    {},
+    {}
+   ],
+   "reference": "16x8_a",
+   "candidate": "16x16"
+  },
+  {
+   "identical": true,
+   "events_compared": 64,
+   "events_differing": 0,
+   "first_differing_events": [],
+   "events_only_in_reference": 0,
+   "events_only_in_candidate": 0,
+   "collections_compared": 37,
+   "differing_events_by_collection": {},
+   "max_differing_events_by_kind": {},
+   "duplicate_entries": [
+    64,
+    0
+   ],
+   "duplicate_copies_differing_by_collection": [
+    {},
+    {}
+   ],
+   "reference": "1x1_64",
+   "candidate": "1x8_64"
+  }
+ ],
+ "all_identical": true
+}
