@@ -1,6 +1,6 @@
-# Exact speedup: the DD4hep truth handler (issue 22)
+# Exact speedup: the DD4hep truth handler
 
-WP2, candidate 1. Measured on 2026-12-08 in the pinned image on Perlmutter CPU nodes. The patch is
+WP2, candidate 1, from issue 22. Measured on 2026-12-08 in the pinned image on Perlmutter CPU nodes. The patch is
 [`stack/patches/dd4hep/truth-handler-path-compression.patch`](https://github.com/murnanedaniel/Geant5/blob/main/stack/patches/dd4hep/truth-handler-path-compression.patch),
 applied to DD4hep `a3fdbc43` (the `colliderml` fork) by `stack/patch_source.sh`. Result files are in
 `results/exact-2026-12-08/`.
@@ -19,9 +19,9 @@ applied to DD4hep `a3fdbc43` (the `colliderml` fork) by `stack/patch_source.sh`.
 
 ## Where the time went
 
-The telemetry of the golden unit charged 8.1% of the event loop to the full-truth particle handler, with 3.7% self
-time in `Geant4ParticleHandler::end`, called at the end of every track, and 2.0% self time in
-`rebaseSimulatedTracks` at the end of the event (issue 22; `docs/benchmarks/telemetry.md` on the telemetry branch).
+In the telemetry of the golden unit (issue 22, `docs/benchmarks/telemetry.md`), the full-truth particle handler is
+8.1% of the event loop. The largest parts are the self time of `Geant4ParticleHandler::end`, called at the end of
+every track (3.7%), and the self time of `rebaseSimulatedTracks` at the end of the event (2.0%).
 
 The source (`DDG4/src/Geant4ParticleHandler.cpp` at `a3fdbc43`) gives the reason. An event has about 1.6 million
 tracks. For every track it does not keep, which with the `Geant4FullTruthParticleHandler` is most tracks of a
@@ -59,8 +59,8 @@ The output record is the same by construction, and the gate checks it.
 ## Physics gate
 
 `bench/jobs/exact_role.sh` builds the unpatched control and the patched candidate from the same pristine source on
-node-local disk, then runs three pools side by side: the image build, the control and the candidate, each 32
-one-thread processes x 8 golden events (worker w runs input events 8w to 8w+7 with seed 1001 + w). Every EDM4hep file
+node-local disk. It then runs three pools side by side: the image build, the control and the candidate. Each pool has
+32 one-thread processes, and worker w runs the golden events 8w to 8w+7 with seed 1001 + w. Every EDM4hep file
 is fingerprinted with `bench/gate/bitwise.py` (one SHA-256 per event and collection over the raw bytes of every
 field) and the merged fingerprints are compared event by event.
 
@@ -95,11 +95,11 @@ figure on this page. The candidate against its own control, -3.0%, is well above
 
 The truth handler was 8.1% of the loop; the patch removes about 3 points of it.
 
-## Long run (ledger convention)
+## Long run
 
-Job 62888074 (interactive, 4 nodes) ran the long run of the ledger convention on the patched build and, on a
-second node at the same time, on the stock image build: 16 processes x 8 threads, every process simulating all 1,024
-golden events with its own seed (3001 + process). The gate result for this build is the one of job 62885738; the
+In job 62888074 (interactive QOS) we ran the long run of the ledger convention on the patched build, and at the same
+time on another node on the stock image build. The layout is 16 processes x 8 threads. Every process simulates all
+golden events, with its own seed. The gate result for this build is the one of job 62885738; the
 build in the long run is made from the same patch file (checksum in `patch.sha256`).
 
 | Build (job 62888074) | Events per node-hour, outer | node-ms per event | In the event loops | CPU-s per event (loop) | Peak RSS, node (GiB) |
@@ -115,13 +115,13 @@ Two long runs on two nodes are one sample each: in the same job the collection-i
 resolution of a single long-run comparison, so the paired timing is the better measure of the effect, and the long
 run is the ledger figure.
 
-The peak resident memory of the node is 6.6% higher with the patch (97.8 against 91.7 GiB; the largest worker 6.62
-against 6.18 GiB). The patch stores the same entries; what changes is that the two maps are moved, not copied and
-freed, at the end of every event, which changes the pattern of frees. We have not checked whether the difference
+The peak resident memory of the node is 6.6% higher with the patch: 97.8 GiB against 91.7 GiB. The largest worker
+peaks at 6.62 GiB against 6.18 GiB. The patch stores the same entries. At the end of every event the two maps are now
+moved where they were copied and then freed, so the pattern of frees is different. We have not checked whether the difference
 comes from the patch or from the node, and it needs a repeat before it is believed either way.
 
-Allocation calls (the allocation counter of the telemetry work, golden events 2 and 3, one thread) drop by 2.2
-million for the two events, about 1.1 million per event. That fits the copy of the track-equivalence map in
+We counted allocation calls with the allocation counter of the telemetry work, on golden events 2 and 3 with one
+thread. The patch removes 2.2 million calls over the two events, about 1.1 million per event. That fits the copy of the track-equivalence map in
 `adopt`, which had one entry per track.
 
 ## Upstream
