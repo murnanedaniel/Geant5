@@ -7,8 +7,9 @@ the event number?
 Short answer: in the DD4hep fork in `sw:pr-9` the event seeding does nothing in a multithreaded run, and the
 random numbers of an event come from a seed that Geant4 attaches to a different event than the one the thread
 reads from the input file. A patch to DDG4 (`stack/patches/dd4hep/0001-event-seed-per-thread.patch`) moves the
-seeding to the right place and to the right engine. With it, 1, 8 and 16 threads per process give bit-identical
-events, and so do two repeats of the 16x8 layout.
+seeding to the right place and to the right engine. With it, on the tested path (one HepMC3 input file, the
+golden steering of `stack/ddsim_golden.py`), 1, 8 and 16 threads per process give bit-identical events, and so do
+two repeats of the 16x8 layout. Other paths are listed under "What is not covered".
 
 ## Diagnosis
 
@@ -69,9 +70,13 @@ DD4hep commit. No Geant4 change is needed.
 3. `Geant4Random`, when it is the main instance, draws from the engine of the calling thread. In a one-thread run
    that is the same engine as before.
 
-The seed of an event is now a function of (run seed, run ID, position in the input file) only. The Geant4 seed
+On the tested path the seed of an event is a function of (run seed, run ID, position in the input file) only. The Geant4 seed
 queue is still filled and still applied by the worker run manager, and then overwritten by the seeder before any
 random number is drawn.
+
+The engine routing of point 3 changes whether or not event seeding is on: with `enableEventSeed = False`,
+draws in generator actions on a worker now come from that worker's engine instead of the master's. Those runs stay
+irreproducible with threads (point 2 is untouched), but their output changes too.
 
 The patch changes one-thread output as well: the vertex shift of event N now comes from event N's own stream.
 Fingerprints made with the stock build, for example the one-thread build checks of `bench/jobs/check_build.sh`,
@@ -117,10 +122,11 @@ seed. Stock ran on one node and patched on another, started within a minute of e
 | CPU seconds per event in the loop | 30.81 | 30.98 | 1.005 |
 | Peak node memory, GB | 91.5 | 91.5 | |
 
-The patched run is 0.5% slower. We do not read that as a cost of the fix. The two builds ran on different nodes
+No cost of the fix is resolved at this precision. The patched run is 0.5% slower, and one run per build on
+different nodes cannot resolve a 0.5% difference. The two builds ran on different nodes
 and simulated different random streams. The same stock layout on another node, in the baseline job 62876519, ran
 0.7% slower in the loop than today's stock run. The fix adds one hash and one reseed per event, against about 31
-CPU seconds of simulation. A cost below about 1% is not resolved by one pair of runs. The patched DD4hep was loaded from the shared file system and the stock one from the image; that
+CPU seconds of simulation. The patched DD4hep was loaded from the shared file system and the stock one from the image; that
 can only move start-up, which the outer rate includes.
 
 The result JSON of these two runs was lost: `bench.py` wrote it inside the container to a result directory that
@@ -144,14 +150,23 @@ So the fix belongs upstream, after a rebase onto upstream DD4hep and a decision 
 
 ## What is not covered
 
-- Several input files in one run (pileup overlay). Each shared reader is locked on its own, so with threads the
-  readers of one event can still pick up events from different positions in their files. The seed follows
-  the event ID the last reader sets; the mix of input events is not fixed by this patch.
-- Particle guns and user input plugins: placed after the seeder, so their draws are covered, but no run with them
-  was compared.
-- Without `enableEventSeed` nothing changes, and multithreaded runs stay irreproducible (point 2).
+The guarantee above was tested on one path: a single HepMC3 input file with the golden steering. These paths were
+not run:
+
+- Several input files in one run (overlay). Each shared reader is locked on its own, so with threads the readers
+  of one event can pick up events from different positions in their files. The seed follows the event ID the last
+  reader sets, so the same seed can go with different input mixtures.
+- Particle guns and user input plugins. They run after the seeder, so draws through Geant4's engine or
+  `Geant4Random` are covered. A plugin that uses another random generator, or that changes the event ID, is not.
+- `skipNEvents`. The reader's offset enters the event ID and so the seed, but a skipped run was never compared with
+  the same events of a full run.
+- Geant4 draws before the generator reseed. Draws after it and before begin-of-event are covered. Anything drawn
+  earlier in the event with an effect that lasts into the event would escape the per-event seed; none showed up in
+  the comparisons, which is the only check we have.
+- Runs without `enableEventSeed`: still irreproducible with threads (point 2), and their output changes because of
+  the engine routing (see the fix).
 - Every one-thread output file holds each event twice, in the stock build as in the patched one (the
   `duplicate entries` of `bitwise.py`). The two copies are identical and the comparisons use the first. We have not
   looked for the cause.
-- Geant4 itself was trusted beyond what the comparisons test: thread-local caches in physics models that persist
-  across events would show up as differences, and none did, on the events listed above.
+- Thread-local caches in Geant4 physics models that persist across events would show up as differences. None did,
+  on the events listed above.
