@@ -120,8 +120,7 @@ def build(a):
         if a.profile_steps:
             track.insert(0, ("G5BenchTrackAction/G5Track", {}))
             step.insert(0, ("G5BenchStepAction/G5Step", {}))
-        if a.kill_calo:
-            step.insert(0, ("G5KillCaloAction/G5KillCalo", {}))
+        # DDSim appends (without duplicates) on every assignment, so the actions set above stay first.
         sim.action.track = track
         sim.action.step = step
     return sim
