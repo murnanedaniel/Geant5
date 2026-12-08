@@ -31,7 +31,7 @@ if [ "${G5_SKIP_DIGEST_CHECK:-0}" != "1" ]; then
     # `images` is used and not `inspect`: podman-hpc cannot inspect its migrated read-only
     # store on compute nodes, but it lists it.
     line="$($runtime images --no-trunc --format '{{.Repository}}:{{.Tag}} {{.Digest}} {{.ID}}' 2>/dev/null \
-        | awk -v i="$image" '$1 == i {print $2, $3; exit}')"
+        | awk -v i="$image" '$1 == i && !done {print $2, $3; done = 1}' || true)"
     have="${line%% *}"
     have_id="${line##* }"
     if [ "$have" != "$G5_IMAGE_DIGEST" ] && [ "${have_id#sha256:}" != "$G5_IMAGE_ID" ]; then
