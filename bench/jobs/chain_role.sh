@@ -128,6 +128,19 @@ fp_digi_ref|fp_digi_rep|fp_digi_scratch|fp_digi_c32)  # fingerprints of a tracki
     case "$t" in digi_scratch) d="$G5_SCRATCH/digi_scratch/runs" ;; *) d="$G5_CFS/$t/runs" ;; esac
     [ -f "$res/fp_$t.json.gz" ] || fp "$t" "$d" $(runs_list "$d" 16)
     ;;
+package_c33)   # packaging of 32 runs (tables_c32: the 16 reference runs and 16 replicas), 33 chunks at once
+    d="$G5_CFS/tables_c32/runs"; o="$G5_CFS/$role"; rm -rf "$o"; mkdir -p "$o"
+    cfg package "$d" "$res/cfg_$role.yaml" --set parquet_dir="$o/parquet" --set release_events=32768
+    stage "$role" package "$d" "$res/cfg_$role.yaml" 0-32 33
+    fp "$role" "$o" "$o/parquet"
+    ;;
+tables_nm16)   # tables on the unmerged 16 x 8-slice Pandora outputs of pandora_nm_c16s8 (a rerun of the tables only)
+    d="$G5_CFS/chain_nm16/runs"
+    for i in $(seq 0 15); do rm -rf "$d/$i"/{calo_cells,calo_clusters,pfos,particles_full,generator_particles}; done
+    cfg tables "$d" "$res/cfg_$role.yaml"
+    stage "$role" tables "$d" "$res/cfg_$role.yaml" 0-15 16
+    fp "$role" "$d" $(for i in $(seq 0 15); do for t in calo_cells calo_clusters pfos particles_full generator_particles; do echo "$d/$i/$t"; done; done)
+    ;;
 package_c17|package_c17_1c)  # packaging of the reference tables, 17 chunks at once, into its own parquet directory
     d="$G5_CFS/chain_ref/runs"; o="$G5_CFS/$role"; rm -rf "$o"; mkdir -p "$o"
     cfg package "$d" "$res/cfg_$role.yaml" --set parquet_dir="$o/parquet"

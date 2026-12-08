@@ -22,7 +22,31 @@ def cfg_summary(r):
     return out
 
 
+def fix_package_events(r):
+    """Packaging units are chunks of 1,000 events, but the last chunk of the 16,384-event release holds 384: the
+    per-event figures of stage.py (units x 1,000) are recomputed over the events actually packaged."""
+    import yaml
+    if r["stage"] != "package" or r.get("units_ok") != r.get("units"):
+        return r
+    n = int(yaml.safe_load(open(r["config"]))["release_events"])
+    per = [u for u in r["per_unit"] if u.get("rc") == 0]
+    wall = r["wall_s_first_start_to_last_exit"]
+    inproc = sum(u["wall_s"] for u in per) / r["concurrency"]
+    cpu = sum(u["user_s"] + u["sys_s"] for u in per)
+    f = r["events_total"] / float(n)
+    r = dict(r)
+    r.update({"events_total": n, "node_ms_per_event_outer": round(1000.0 * wall / n, 3),
+              "events_per_node_hour_outer": round(3600.0 * n / wall, 1),
+              "node_ms_per_event_in_process": round(1000.0 * inproc / n, 3),
+              "events_per_node_hour_in_process": round(3600.0 * n / inproc, 1),
+              "cpu_node_ms_per_event": round(1000.0 * cpu / n / 128, 3),
+              "node_busy_cpu_node_ms_per_event": round(r["node_busy_cpu_node_ms_per_event"] * f, 3),
+              "node_iowait_s_per_event": round(r["node_iowait_s_per_event"] * f, 4)})
+    return r
+
+
 def row(r):
+    r = fix_package_events(r)
     c = cfg_summary(r)
     per = r.get("per_unit", [])
     return {
