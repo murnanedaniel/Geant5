@@ -8,8 +8,15 @@
 #        32 one-thread processes x 8 golden events (256 events, seeds 1001 + worker):
 #        image build, unpatched control, candidate. Fingerprints of all collections are
 #        compared event by event (bench/gate/bitwise.py)
-#     3. only if the candidate is bit-identical to the image build: the long run of the
+#     3. only if the candidate is bit-identical to its control: the long run of the
 #        ledger convention on the candidate build
+#   DD4hep is built with the patches of stack/patches/dd4hep other than the candidate on both
+#   sides (control and candidate), applied here and not by stack/build_dd4hep.sh, so that
+#   the control never receives the candidate patch.
+# G5_MT_GATE=1 adds a threaded gate: control and candidate, each 16 processes x 8 threads x 16
+# golden events (the per-worker input slices of bench.py, seed 1001 + worker), both on DD4hep
+# with the per-event seeding patch of issue 10 (a Geant4 candidate gets a DD4hep built against
+# each Geant4).
 # G5_MALLOC_LIB adds step 4, an allocation count of control and candidate.
 # G5_GATE=0 skips step 2 and takes the gate result from G5_GATE_FROM/<patch name>/ (an
 # earlier job); G5_LONGRUN=0 skips step 3.
@@ -58,7 +65,16 @@ sha256sum "$patchfile" > "$res/patch.sha256"
 
 # 1. Builds, control and candidate at once, half the node each.
 mkdir -p /tmp/g5src /tmp/g5build /tmp/g5install
-export G5_BUILD_JOBS=128
+export G5_BUILD_JOBS=128 G5_DD4HEP_PATCHES=0
+# G5_DD4HEP_BASE=none builds DD4hep without them (the per-event seeding patch of issue 10
+# changes the one-thread output too, so only without it can the image build be the reference).
+base_dd4hep=()
+if [ "${G5_DD4HEP_BASE:-all}" != none ]; then
+    for p in "$G5_REPO_DIR"/stack/patches/dd4hep/*.patch; do
+        [ -f "$p" ] && [ "$p" != "$patchfile" ] && base_dd4hep+=("$p")
+    done
+fi
+echo "DD4hep base patches: ${base_dd4hep[*]:-none}" | tee "$res/base_patches.txt"
 case "$kind" in
 dd4hep)
     pristine="$src/DD4hep"
@@ -72,10 +88,12 @@ esac
 for b in control candidate; do
     tree="/tmp/g5src/$kind-$name-$b"
     rm -rf "$tree" "/tmp/g5build/$kind-$name-$b" "/tmp/g5install/$kind-$name-$b"
+    base=()
+    [ "$kind" = dd4hep ] && base=("${base_dd4hep[@]}")
     if [ "$b" = candidate ]; then
-        "$G5_REPO_DIR/stack/patch_source.sh" "$pristine" "$tree" "$patchfile" > "$res/patch_apply.log" 2>&1
+        "$G5_REPO_DIR/stack/patch_source.sh" "$pristine" "$tree" "${base[@]}" "$patchfile" > "$res/patch_apply.log" 2>&1
     else
-        "$G5_REPO_DIR/stack/patch_source.sh" "$pristine" "$tree" > /dev/null 2>&1
+        "$G5_REPO_DIR/stack/patch_source.sh" "$pristine" "$tree" "${base[@]}" > "$res/patch_apply_control.log" 2>&1
     fi
     ( t0=$(date +%s)
       inimage "$builder" "$tree" "/tmp/g5build/$kind-$name-$b" "/tmp/g5install/$kind-$name-$b" > "$res/build_$b.log" 2>&1
@@ -122,10 +140,47 @@ done
 
 fi
 
+# 2b. Threaded gate (G5_MT_GATE=1).
+if [ "${G5_MT_GATE:-0}" = 1 ]; then
+    if [ "$kind" = geant4 ]; then
+        stamp "threaded gate: DD4hep with the base patches against each Geant4"
+        for b in control candidate; do
+            tree="/tmp/g5src/dd4hep-base-$name-$b"
+            rm -rf "$tree"
+            "$G5_REPO_DIR/stack/patch_source.sh" "$src/DD4hep" "$tree" "${base_dd4hep[@]}" > /dev/null
+            ( t0=$(date +%s)
+              G5_G4_PREFIX="/tmp/g5install/$kind-$name-$b" inimage "$G5_REPO_DIR/stack/build_dd4hep.sh" "$tree" \
+                  "/tmp/g5build/dd4hep-base-$name-$b" "/tmp/g5install/dd4hep-base-$name-$b" > "$res/build_mt_dd4hep_$b.log" 2>&1
+              echo "build_mt_dd4hep_$b rc=$? wall_s=$(( $(date +%s) - t0 ))" > "$res/build_mt_dd4hep_$b.status" ) &
+        done
+        wait
+        cat "$res"/build_mt_dd4hep_*.status; gzip -f "$res"/build_mt_dd4hep_*.log
+    fi
+    mt_env() {
+        if [ "$kind" = dd4hep ]; then build_env "$1"
+        else echo "G5_G4_PREFIX=/tmp/g5install/$kind-$name-$1 G5_DD4HEP_PREFIX=/tmp/g5install/dd4hep-base-$name-$1"; fi
+    }
+    stamp "threaded gate: control and candidate, 16 x 8 x 16 events each, side by side"
+    for b in control candidate; do
+        ( eval "export $(mt_env $b)"
+          bench throughput --input "$G5_INPUT" --result "$res/mt_pool_$b.json" --out-dir "$scr/mt_$b" \
+            --procs 16 --threads 8 --events-per-proc 16 --seed 1001 --keep-output \
+            --label "threaded gate pool $b, $name" > "$res/mt_pool_$b.log" 2>&1 ) &
+    done
+    wait
+    for b in control candidate; do
+        grep -h "G5_LIBS" "$scr/mt_$b/w000/log.txt" | head -1 > "$res/libs_mt_$b.txt"
+        digest_pool "$scr/mt_$b" "mt_$b"
+    done
+    inimage python3 "$gate/bitwise.py" compare "$res/fingerprint_mt_control.json" "$res/fingerprint_mt_candidate.json" \
+        --json "$res/bitwise_mt_control_vs_candidate.json" | tail -1 | sed "s/^/16x8 control vs candidate: /" \
+        | tee "$res/mt_gate_summary.txt"
+fi
+
 # 3. Long run, only with the gate passed.
 if [ "${G5_LONGRUN:-1}" = 0 ]; then
     stamp "long run skipped (G5_LONGRUN=0)"
-elif grep -q "image vs candidate: BIT-IDENTICAL" "$res/gate_summary.txt"; then
+elif grep -q "control vs candidate: BIT-IDENTICAL" "$res/gate_summary.txt"; then
     eval "export $(build_env candidate)"
     longrun "$name"
 else
