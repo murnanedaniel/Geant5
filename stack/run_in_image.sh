@@ -10,7 +10,7 @@
 #   G5_G4_PREFIX, G5_DD4HEP_PREFIX, G5_PLUGIN_PATH, G5_PYDEPS: see stack/env.sh
 #
 # The repository and the current directory are mounted at their host paths. The script
-# refuses to run if the local image does not have the pinned digest.
+# refuses to run if the local image has neither the pinned digest nor the pinned image id.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -29,8 +29,10 @@ fi
 image="${G5_IMAGE_REPO}:${G5_IMAGE_TAG}"
 if [ "${G5_SKIP_DIGEST_CHECK:-0}" != "1" ]; then
     have="$($runtime inspect --format '{{.Digest}}' "$image" 2>/dev/null | head -1 || true)"
-    if [ "$have" != "$G5_IMAGE_DIGEST" ]; then
-        echo "image $image has digest '$have', expected $G5_IMAGE_DIGEST" >&2
+    have_id="$($runtime inspect --format '{{.Id}}' "$image" 2>/dev/null | head -1 || true)"
+    if [ "$have" != "$G5_IMAGE_DIGEST" ] && [ "${have_id#sha256:}" != "$G5_IMAGE_ID" ]; then
+        echo "image $image has digest '$have' and id '$have_id'" >&2
+        echo "expected digest $G5_IMAGE_DIGEST or id $G5_IMAGE_ID" >&2
         echo "pull it with: $runtime pull ${G5_IMAGE_REPO}@${G5_IMAGE_DIGEST} (then tag it ${G5_IMAGE_TAG})" >&2
         exit 2
     fi
