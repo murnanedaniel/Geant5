@@ -62,6 +62,8 @@ def class_map(g4_source):
             cat = GEOMETRY.get(sub, "navigation")
         elif top == "processes":
             cat = PROCESSES.get(sub, "process management")
+        elif top == "physics_lists" and "electromagnetic" in rel:
+            cat = "EM physics"
         else:
             cat = TOP.get(top, "other Geant4")
         for f in files:
