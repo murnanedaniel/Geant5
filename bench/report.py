@@ -401,7 +401,7 @@ def main():
             setup_axes(ax)
             ax.grid(axis="y", visible=False)
             ax.set_xlim(0, max(vals) * 1.14)
-            ax.set_xlabel("Events per node-hour, steady", color=GREY, fontsize=9)
+            ax.set_xlabel("Events per node-hour over the event loop", color=GREY, fontsize=9)
             ax.set_title("Processes x threads on one node (blue: 256 threads, green: 128 threads)", loc="left",
                          fontsize=10, color=INK)
             fig.tight_layout()
@@ -497,7 +497,7 @@ def main():
                  "%+.3f%% to %+.3f%%" % (100 * q["ci90"][0], 100 * q["ci90"][1]), q["verdict"],
                  "%.3f%%" % (100 * q["resolvable_margin_at_80pct_power"]), fmt(q["events_needed_for_margin"])]
                 for q in eq["quantities"]]
-        T.append("## Equivalence report, stock seed 1001 against stock seed 2002 (%d events, paired)\n\nOverall: %s.\n\n" % (
+        T.append("## Equivalence report, stock seed 1001 against stock seed 2002 (%d events, paired)\n\nVerdict of the gate: %s.\n\n" % (
             eq["events_reference"], eq["overall"]) + md_table(
             ["Quantity", "Set", "Reference mean", "Relative difference", "90% interval", "Verdict", "Resolvable margin (80% power)",
              "Events needed for 0.1%"], rows))
