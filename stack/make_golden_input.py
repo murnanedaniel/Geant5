@@ -2,7 +2,9 @@
 """Cut the golden generator input: the first N events of a HepMC3 ASCII file.
 
 The golden unit needs a fixed, checksummed input so that Geant4 is measured apart from
-event generation. This tool copies the header and the first N events of a source file
+event generation. The golden file itself is published: get it with
+stack/fetch_golden_input.sh, which also verifies the checksum. This tool is for cutting a
+new input from another generator file. This tool copies the header and the first N events of a source file
 and prints the SHA-256 of the result. It reads text only and needs no HepMC library.
 
 Example:
