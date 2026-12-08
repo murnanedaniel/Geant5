@@ -12,9 +12,9 @@ applied to DD4hep `a3fdbc43` (the `colliderml` fork) by `stack/patch_source.sh`.
 | Bit identity against the image build, 256 golden events, one thread, all 37 collections | identical, 0 of 256 events differ | jobs 62884802 and 62885738 |
 | CPU time of the event loop, patched over unpatched DD4hep (both from source), paired by worker | 0.998 (log ratio -0.0018, standard error 0.0018) | job 62885738, 32 workers x 8 events |
 | The same, paired by event | log ratio -0.0019, standard error 0.0007 | 224 events |
-| Allocation calls, events 2 and 3 of the golden file | MALLOC_SD | MALLOC_JOB |
-| Long run, 16 x 8, 1,024 events per worker | LONGRUN_CANDIDATE | LONGRUN_JOB |
-| Stock long run in the same job | LONGRUN_STOCK | |
+| Allocation calls, golden events 2 and 3, one thread | 22.31 million unpatched, 10.63 million patched (-52%) | job 62888074 |
+| Long run, 16 x 8, 1,024 events per worker, first start to last exit | 13,735 events per node-hour, 262 node-ms per event | job 62888074 |
+| Stock image build, the same long run on another node of the same job | 14,089 events per node-hour, 256 node-ms per event | job 62888074 |
 
 ## Where the cost was
 
@@ -72,7 +72,26 @@ difference of 0.2% says nothing. That is in line with the 0.9% the lookup cost i
 
 ## Long run (ledger convention)
 
-LONGRUN_SECTION
+Job 62888074 (interactive, 4 nodes) ran the long run of the ledger convention on the patched build and, on another
+node at the same time, on the stock image build: 16 processes x 8 threads, every process simulating all 1,024 golden
+events with its own seed (3001 + process).
+
+| Build (job 62888074) | Events per node-hour, outer | node-ms per event | In the event loops | CPU-s per event (loop) | Peak RSS, node (GiB) |
+|---|---|---|---|---|---|
+| stock, image build | 14,089 | 255.5 | 14,391 | 30.92 | 91.7 |
+| collection-id patch | 13,735 | 262.1 | 14,303 | 31.10 | 91.8 |
+| ledger value of the stock long run (job 62876519) | 13,963 | 257.8 | 14,379 | 31.02 | 90.7 |
+
+The patched run is 2.5% slower than the stock run outer and 0.6% slower in the loop. The paired timing, with both
+builds on the same node and the same events, gives a 0.2% gain that is not resolved. We read the long-run difference
+as the difference between two nodes and between two tails (the outer figure waits for the last of 16 workers), not as
+an effect of the patch: in the same job the truth-handler candidate ran 2.9% faster, in line with its paired 3.0%,
+so single long runs resolve effects of a few percent and not this one. The row goes in the ledger because it is a
+measured long run with the gate passed; it is not evidence that the patch slows anything.
+
+What the patch does measurably is remove half of the allocation calls: 11.7 million fewer for golden events 2 and 3
+(one thread, the allocation counter of the telemetry work, run as the difference of a 4-event and a 2-event run so
+that start-up cancels). The telemetry attributed 53% of the calls to this lookup; we measure 52%.
 
 ## Upstream
 
@@ -82,6 +101,8 @@ id in `G4VSensitiveDetector`. Nothing has been sent.
 
 ## What was not checked
 
-- Whether the CPU saving is above zero: it is below what the paired timing can resolve.
+- Whether the CPU saving is above zero: it is below what the paired timing and the long run can resolve.
 - Other DDG4 sensitive actions that do not go through `collection()`; the reference steering uses only ones that do.
-- Bit identity with threads (issue 10) and beyond the first 256 golden events.
+- Bit identity with threads: THREADED_GATE
+- Bit identity beyond the first 256 golden events.
+- Whether fewer allocations lower the memory or the time of multithreaded runs, where all threads share the allocator.
