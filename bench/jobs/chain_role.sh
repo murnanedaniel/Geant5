@@ -128,6 +128,13 @@ fp_digi_ref|fp_digi_rep|fp_digi_scratch|fp_digi_c32)  # fingerprints of a tracki
     case "$t" in digi_scratch) d="$G5_SCRATCH/digi_scratch/runs" ;; *) d="$G5_CFS/$t/runs" ;; esac
     [ -f "$res/fp_$t.json.gz" ] || fp "$t" "$d" $(runs_list "$d" 16)
     ;;
+package_c17|package_c17_1c)  # packaging of the reference tables, 17 chunks at once, into its own parquet directory
+    d="$G5_CFS/chain_ref/runs"; o="$G5_CFS/$role"; rm -rf "$o"; mkdir -p "$o"
+    cfg package "$d" "$res/cfg_$role.yaml" --set parquet_dir="$o/parquet"
+    extra=(); [[ "$role" == *_1c ]] && extra=(--one-container)
+    stage "$role" package "$d" "$res/cfg_$role.yaml" 0-16 17 "${extra[@]}"
+    fp "$role" "$o" "$o/parquet"
+    ;;
 tables_c*)     # tables packing point: tables_c<runs per node>, on the merged reference Pandora outputs (runs 16+ replicas)
     n="${role#tables_c}"
     d="$G5_CFS/$role/runs"; rm -rf "$d"; bash "$here/link_stage.sh" "$G5_CFS/chain_ref/runs" "$d" "$n"
