@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # One stage of the process build (bench/generation/gen_build_process.sh) on one node, in the pinned image.
 #
-#   sbatch|salloc -A m4958 -C cpu -N 1 ... bench/jobs/generation_build_job.sh <output|grids> <work dir> <tarball> <result dir>
+#   sbatch -A m4958 -C cpu -N 1 ... bench/jobs/generation_build_job.sh <output|grids> <work dir> <tarball> <result dir>
 #
+# Under salloc, start it with srun (salloc runs its command on the login node):
+#   salloc ... srun -N1 -n1 bash bench/jobs/generation_build_job.sh ...
 # A sampler writes the busy threads and memory of the node every 10 s to <result dir>/build_<stage>_samples.txt.
 #SBATCH -J g5-gen-build
 set -uo pipefail
