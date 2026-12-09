@@ -130,6 +130,11 @@ if [ "${G5_GATE:-1}" = 0 ]; then
     if [ "$(cut -d' ' -f1 "$from/patch.sha256")" != "$(cut -d' ' -f1 "$res/patch.sha256")" ]; then
         stamp "gate of $from is for another patch file: no reuse"; exit 1
     fi
+    # ... and for the same DD4hep base patches (compared by file name).
+    bases() { tr ' ' '\n' < "$1" | grep '\.patch$' | sed 's|.*/||' | sort | tr '\n' ' '; }
+    if [ ! -f "$from/base_patches.txt" ] || [ "$(bases "$from/base_patches.txt")" != "$(bases "$res/base_patches.txt")" ]; then
+        stamp "gate of $from has other DD4hep base patches: no reuse"; exit 1
+    fi
     cp "$from/gate_summary.txt" "$res/gate_summary.txt"
     echo "gate taken from $G5_GATE_FROM/$pname" | tee "$res/gate_from.txt"
 else
@@ -195,6 +200,8 @@ fi
 if [ "${G5_LONGRUN:-1}" = 0 ]; then
     stamp "long run skipped (G5_LONGRUN=0)"
 elif grep -q "control vs candidate: BIT-IDENTICAL" "$res/gate_summary.txt" &&
+     # without base patches the control must also reproduce the image build
+     { [ "${#base_dd4hep[@]}" != 0 ] || grep -q "image vs control: BIT-IDENTICAL" "$res/gate_summary.txt"; } &&
      { [ "${G5_MT_GATE:-0}" != 1 ] || grep -q "BIT-IDENTICAL" "$res/mt_gate_summary.txt"; }; then
     eval "export $(build_env candidate)"
     longrun "$name"
