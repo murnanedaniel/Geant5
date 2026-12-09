@@ -7,7 +7,7 @@
 // field ptr, the field is zero by definition"). The ODD solenoid field of DD4hep is zero
 // outside r = 1200 mm and |z| = 3000 mm, where the calorimeters are.
 //
-// G5NullFieldRunAction gives every daughter of the world whose name starts with one of
+// G5NullFieldRunAction gives every daughter of the world whose logical volume name starts with one of
 // the prefixes in the property "Prefixes" a field manager without a field, for it and all
 // its daughters. Field managers of logical volumes are thread-local, so the action runs at
 // the start of the run in every worker thread.
@@ -66,7 +66,9 @@ namespace dd4hep {
         G4LogicalVolume* wlv = world->GetLogicalVolume();
         for (size_t i = 0; i < wlv->GetNoDaughters(); ++i) {
           G4VPhysicalVolume* pv = wlv->GetDaughter(i);
-          const std::string n = pv->GetName();
+          // Physical names of assembly imprints carry a prefix ("AV_3134!ECal_3#3!ECalBarrel_0#0"),
+          // so the prefixes are matched against the logical volume name ("ECalBarrel").
+          const std::string n = pv->GetLogicalVolume()->GetName();
           bool match = false;
           for (const auto& p : m_prefixes)
             if (n.rfind(p, 0) == 0) match = true;
