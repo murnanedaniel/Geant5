@@ -25,6 +25,7 @@ nav:
   - "Exact speedups: the three together": benchmarks/exact_combined.md
   - Build-level speedups: benchmarks/build_level.md
   - Hit order and heap addresses: benchmarks/hit_order.md
+  - Truth to the calorimeter entry: benchmarks/calo_truth.md
   - Reproducibility with threads: benchmarks/reproducibility.md
   - Chain after Geant4: benchmarks/chain.md
   - Generation on the whole node: benchmarks/generation_packed.md
