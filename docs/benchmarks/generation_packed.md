@@ -17,8 +17,8 @@ The best layout is 11.4 times cheaper than the Release 1 procedure in the image.
 image it is 8.3 times cheaper. It is still above the budget of 36 node-ms for the whole chain.
 It is also above the projection of 25 node-ms. That projection was made for the Release 1 process, and the process in
 the image costs 35% more CPU per event (section "Levers"). For this layout the cross-section is +0.90% ± 0.59% from Release 1.
-The shapes agree within the errors, which do not reach the 0.1% of the handbook. The row is pending the physics
-gate (section "Physics check").
+The shapes agree within the errors, which do not reach the 0.1% of the handbook. The row is accepted under
+decision 0007 (section "Physics check" and the [physics gate](physics_gate.md)).
 
 ## Setup
 
@@ -158,7 +158,7 @@ For the ledger layout the cross-section is 1.5 standard deviations above Release
 +1.37% ± 0.92%, so the split itself is not resolved from zero at this size.
 The shape tests give p from 0.38 to 0.93. The largest shifts are 1.5 standard deviations, in the cross-section of the ledger layout and in the jet mean of the
 4,375-event layout. The ledger row
-stays pending the physics gate: the errors are too large for the 0.1% of the handbook (below).
+is accepted under decision 0007: all 17 gate quantities are within two standard errors of the reference. At 0.1% it is unresolved (below).
 Files: `results/generation-2026-12-08/physics/compare_pack16x16_nevt50.json`, `compare_pack16x16.json`,
 `compare_ev4375.json`.
 
