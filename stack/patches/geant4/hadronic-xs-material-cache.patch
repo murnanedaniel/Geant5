@@ -61,9 +61,9 @@ diff -ru a/source/processes/hadronic/cross_sections/src/G4CrossSectionDataStore.
 +  // Checked in the source of Geant4 11.3.2: tabulated element cross sections,
 +  // no random numbers, no dependence on the direction or the history.
 +  static const char* const names[] = {
-+    "nInelastic",          // G4NeutronInelasticXS
-+    "G4NeutronElasticXS",  // G4NeutronElasticXS
-+    "nCapture"             // G4NeutronCaptureXS
++    "G4NeutronInelasticXS",
++    "G4NeutronElasticXS",
++    "G4NeutronCaptureXS"
 +  };
 +  for (auto const& n : names) {
 +    if (p->GetName() == n) { return true; }
