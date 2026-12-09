@@ -14,7 +14,7 @@ applied to DD4hep `a3fdbc43` (the `colliderml` fork) by `stack/patch_source.sh`.
 | Bit identity with every 20th secondary suspended once, against the image build | identical, 0 of 256 events differ | job 62907968 |
 | CPU time of the event loop, patched over unpatched DD4hep (both from source), paired by worker | 0.964 (log ratio -0.037, standard error 0.0013) | job 62906408, 32 workers x 8 events |
 | The same, paired by event | 0.965 (log ratio -0.034, standard error 0.0008) | 224 events |
-| The same, patched over the image build | 0.960 | |
+| Loop CPU ratio of the patched build over the image build, by worker | 0.960 | job 62906408 |
 | Long run, 16 x 8, 1,024 events per worker, first start to last exit | 14,382 events per node-hour, 250 node-ms per event | job 62907997 |
 | Stock image build, the same long run on another node of the same job | 13,965 events per node-hour, 258 node-ms per event | job 62907997 |
 | Allocation calls, golden events 2 and 3, one thread | 22.31 million unpatched, 20.14 million patched (-9.7%) | job 62907997 |
