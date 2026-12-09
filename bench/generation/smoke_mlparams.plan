@@ -1,0 +1,4 @@
+# Smoke test of the MadLoop overrides: one small run with a looser stability threshold.
+0 600 pack smoke_mlthres 1 16 300 79000005 60 50 1 1
+#mlparams smoke_mlthres MLStabThres=1.0d-2
+#keep_logs smoke_mlthres
