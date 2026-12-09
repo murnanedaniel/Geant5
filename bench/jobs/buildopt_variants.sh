@@ -12,6 +12,7 @@
 #   V_DD_PATCH  one more DD4hep patch, path in the repository
 #   V_LATE      stop tracks past this retarded time in ns (--late-limit of bench/bench.py): changes the
 #               output past the readout window, so the bit-by-bit gate does not apply
+#   V_WALK      gamma, neutron or both: --slab-walk of bench/bench.py (docs/benchmarks/integrate_out.md)
 #   V_G4_TAR    a Geant4 install prefix made outside the build (post-link layout), as a tar
 #               file holding bo-<variant>-g4; the DD4hep is that of V_BUILD_OF
 # No variant but the two znver3 ones changes -march, -ffp-contract or the math flags. Whether
@@ -19,7 +20,7 @@
 # Every variant but `image` and `image-tbbmalloc` carries the exact patches of stack/patches
 # (the reference `combined` is that build with the image's flags).
 variant() {
-    V_LATE=""
+    V_LATE=""; V_WALK=""
     V_CXX=""; V_LD=""; V_CMAKE=""; V_BUILD_OF=""; V_PRELOAD=""; V_RUN_ENV=""; V_TREE="$1"; V_PROFILE=""; V_PRELOAD_G4=""; V_G4_TAR=""; V_IMAGE=""; V_DD_PATCH=""
     local nointerp="-fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt"
     local tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
@@ -87,6 +88,9 @@ variant() {
     # The full stack with the time limit of the 25 ns readout window (decision 0010,
     # docs/benchmarks/readout_window.md).
     pgo-tlsp-name-tbbmalloc-w25) V_BUILD_OF=pgo-tls-name; V_PRELOAD_G4=1; V_PRELOAD=$tbb; V_LATE=25.5 ;;
+    # The same with photons, or photons and neutrons, crossing the ECal slabs without a Geant4 step per plane.
+    pgo-tlsp-name-tbbmalloc-w25-walkg) V_BUILD_OF=pgo-tls-name; V_PRELOAD_G4=1; V_PRELOAD=$tbb; V_LATE=25.5; V_WALK=gamma ;;
+    pgo-tlsp-name-tbbmalloc-w25-walk) V_BUILD_OF=pgo-tls-name; V_PRELOAD_G4=1; V_PRELOAD=$tbb; V_LATE=25.5; V_WALK=both ;;
     # (e) another allocator under the combined build: the TBB allocator that the image ships
     tbbmalloc) V_BUILD_OF=combined; V_PRELOAD=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2 ;;
     *) echo "unknown variant $1" >&2; return 1 ;;

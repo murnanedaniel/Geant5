@@ -264,7 +264,7 @@ if [ -n "${G5_LONGRUN_OF:-}" ]; then
     [[ " ${vars[*]} " == *" $G5_LONGRUN_OF "* ]] || { stamp "$G5_LONGRUN_OF is not a variant of this role"; exit 1; }
     stamp "long run $G5_LONGRUN_OF"
     eval "export $(pool_env "$G5_LONGRUN_OF")"
-    variant "$G5_LONGRUN_OF"; late=(); [ -z "$V_LATE" ] || late=(--late-limit "$V_LATE")
+    variant "$G5_LONGRUN_OF"; late=(); [ -z "$V_LATE" ] || late=(--late-limit "$V_LATE"); [ -z "$V_WALK" ] || late+=(--slab-walk "$V_WALK")
     bench throughput "${late[@]}" --input "$G5_INPUT" --result "$res/throughput_16x8_longrun_$G5_LONGRUN_OF.json" --out-dir "$scr/longrun" \
         --procs 16 --threads 8 --events-per-proc 1024 --same-events --seed 3001 --label "$G5_LONGRUN_OF 16x8 long run"
     grep -h "G5_LIBS" "$scr/longrun/w000/log.txt" | head -1 > "$res/libs_longrun_$G5_LONGRUN_OF.txt"
@@ -285,7 +285,7 @@ if [ "${G5_GATE:-1}" != 0 ]; then
     k=0
     for v in "${vars[@]}"; do
         cl="$(for c in $(seq 0 47) $(seq 64 111); do [ $((c % 3)) = $k ] && printf "%s," $c; done)"; cl="${cl%,}"
-        ( variant "$v"; late=(); [ -z "$V_LATE" ] || late=(--late-limit "$V_LATE")
+        ( variant "$v"; late=(); [ -z "$V_LATE" ] || late=(--late-limit "$V_LATE"); [ -z "$V_WALK" ] || late+=(--slab-walk "$V_WALK")
           eval "export $(pool_env "$v")"
           bench throughput "${late[@]}" --input "$G5_INPUT" --result "$res/gate_pool_$v.json" --out-dir "$scr/gate_$v" \
             --procs 32 --threads 1 --events-per-proc 8 --seed 1001 --pin compact --core-list "$cl" --keep-output \

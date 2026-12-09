@@ -21,7 +21,7 @@ done
 stamp "runs $*: Geant4 with $v"
 ( export G5_G4_PREFIX="/tmp/g5install/bo-$b-g4" G5_DD4HEP_PREFIX="/tmp/g5install/bo-$b-dd4hepmt"
   [ -z "$V_PRELOAD_G4" ] || V_PRELOAD="$(ls "$G5_G4_PREFIX"/lib/libG4*.so | paste -sd:)${V_PRELOAD:+:$V_PRELOAD}"
-  export G5_PRELOAD="$V_PRELOAD" G5_RUN_ENV="$V_RUN_ENV" G5_STEERING_ARGS="${V_LATE:+--late-limit $V_LATE}"
+  export G5_PRELOAD="$V_PRELOAD" G5_RUN_ENV="$V_RUN_ENV" G5_STEERING_ARGS="${V_LATE:+--late-limit $V_LATE}${V_WALK:+ --slab-walk $V_WALK}"
   bash "$G5_REPO_DIR/bench/gate/reference_g4.sh" "$G5_REF_INPUT" "$out/cand_g4" "${G5_WINDOW_THREADS:-$((256 / $#))}" "$ev" "$@"
 ) > "$res/g4_$h.log" 2>&1 || { stamp "Geant4 failed"; tail -5 "$res/g4_$h.log"; exit 1; }
 for arm in cand ref; do
