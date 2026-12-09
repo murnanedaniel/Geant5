@@ -127,6 +127,11 @@ flags)
     sed -i -E "s|^FFLAGS = -O$|FFLAGS = $ff|; s|^CXXFLAGS = -O |CXXFLAGS = $cf |; s|^CFLAGS = -O |CFLAGS = $cf |" madgraph_process/Source/make_opts
     grep -nE "^(FFLAGS|CXXFLAGS|CFLAGS) ?=" madgraph_process/Source/make_opts | tee -a timeline.txt
     grep -q "^FFLAGS = $ff\$" madgraph_process/Source/make_opts || { mark "FFLAGS not set"; exit 1; }
+    # G5_NOSTRIP=1 keeps the symbols of the event generation executable, for a profile by function.
+    if [ "${G5_NOSTRIP:-0}" = 1 ]; then
+        sed -i 's/^\tstrip madevent_mintMC$/\ttrue/' madgraph_process/SubProcesses/makefile_fks_dir
+        mark "strip of madevent_mintMC removed"
+    fi
     n0=$(ls madgraph_process/SubProcesses/P*/GF*/mint_grids | wc -l)
     mark "compile start"
     ( cd madgraph_process && ./bin/aMCatNLO compile MC -f ) 2>&1 | stamp > mg_compile.log
