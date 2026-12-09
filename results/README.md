@@ -43,6 +43,7 @@ assembled from the job directories with `bench/telemetry/assemble.py`.
 | Job | QOS, nodes | Content |
 |---|---|---|
 | 62882401 | interactive, 3 | frame-pointer builds and their bit-identity checks, call graphs with and without the step context, `perf stat` and sampled counters, allocation counts, full-node counters |
+| 62908145 | debug, 1 | step profile of all 1,024 golden events (64 workers x 16 events, and the same without the profiler); `crosstable-62908145/` holds the cost map, and the subdetector x particle x process table made from the plugin files by `bench/telemetry/crosstable.py` |
 | 62882069 | interactive, 2 | single particles without and with the step profiler (its golden-unit runs failed: input directory not mounted) |
 
 `perf.data`, the symbol trees, the step context logs and the allocation dumps are not kept here (about 2 GB); they
