@@ -1,0 +1,8 @@
+1796817079 2026-12-09T11:51:19 output start (MadGraph /spack/opt/spack/linux-x86_64/madgraph5amc-3.5.9-3pmikj2idt5y5plggd4r3gt4m2kbccma)
+1796820163 2026-12-09T12:42:43 output end rc=0
+134:libcuttools=-lcts -liregi -L/spack/opt/spack/linux-x86_64/gosam-contrib-2.0-6fwfauztzmwh24nkncy6opxnvm3iyryy/lib/ -lninja -L/spack/opt/spack/linux-x86_64/gosam-contrib-2.0-6fwfauztzmwh24nkncy6opxnvm3iyryy/lib/ -lavh_olo -L/spack/opt/spack/linux-x86_64/gosam-contrib-2.0-6fwfauztzmwh24nkncy6opxnvm3iyryy/lib/ -lgolem -L/spack/opt/spack/linux-x86_64/collier-1.2.8-ordenwph6rkoot5mdnm7hx5vzena27qr/lib/ -lcollier
+138:libcuttools=
+42:FFLAGS+= -mcmodel=medium
+1796820165 2026-12-09T12:42:45 compile start
+1796820512 2026-12-09T12:48:32 compile end rc=0
+1796820512 2026-12-09T12:48:32 executables 28 of 28 subprocess directories

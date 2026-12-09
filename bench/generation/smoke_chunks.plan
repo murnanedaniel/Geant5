@@ -1,0 +1,5 @@
+# Smoke test of chunks.plan and ninja.plan machinery: two small runs, channel logs and LHE kept, explicit tarball.
+0 600 pack smoke_chunk50 2 16 300 79000003 60 50 1 2
+#tarball smoke_chunk50 $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr8.tgz
+#keep_logs smoke_chunk50
+#keep_lhe smoke_chunk50

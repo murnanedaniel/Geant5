@@ -1,0 +1,11 @@
+# Fixed cost per chunk (channel job) of event generation: the same 16 seeds at three chunk sizes on one node,
+# present image process, the ledger layout (16 runs x 16 cores) at 7,000 requested events per run, one wave
+# each, one after the other. The number of events per channel follows from the seed alone, so the three
+# packs generate the same number of events per channel and differ in the number of channel jobs. Run CPU
+# against the number of channel jobs gives the fixed cost per job; the kept channel logs give the CPU of each
+# job against its events. The parton-level events are kept to see which events the three chunk sizes share.
+0 5400 pack chunk25_ev7000 16 16 7000 71000003 600 25 1 16
+0 4800 pack chunk50_ev7000 16 16 7000 71000003 600 50 1 16
+0 4800 pack chunk200_ev7000 16 16 7000 71000003 600 200 1 16
+#keep_logs chunk25_ev7000 chunk50_ev7000 chunk200_ev7000
+#keep_lhe chunk25_ev7000 chunk50_ev7000 chunk200_ev7000
