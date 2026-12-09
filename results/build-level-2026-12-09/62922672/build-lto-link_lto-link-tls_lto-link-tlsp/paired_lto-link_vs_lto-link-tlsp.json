@@ -1,0 +1,21 @@
+{
+ "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/plugin_gate_lto-link",
+ "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/plugin_gate_lto-link-tlsp",
+ "workers": 32,
+ "loop": {
+  "pairs": 32,
+  "reference_s": 6377.148,
+  "candidate_s": 6272.966,
+  "ratio_of_sums": 0.98366,
+  "mean_log_ratio": -0.0166,
+  "stderr_log_ratio": 0.00187
+ },
+ "event": {
+  "pairs": 224,
+  "reference_s": 5568.699,
+  "candidate_s": 5479.066,
+  "ratio_of_sums": 0.9839,
+  "mean_log_ratio": -0.01622,
+  "stderr_log_ratio": 0.00075
+ }
+}

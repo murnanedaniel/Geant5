@@ -1,0 +1,93 @@
+[16:39:24 nid006990] role build:lto-link,lto-link-tls,lto-link-tlsp, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62922672/build-lto-link_lto-link-tls_lto-link-tlsp, commit 780bfd48915ba8366e89ad67b33d8a170d55f394
+[16:39:24 nid006990] builds: lto-link lto-link-tls
+variant lto-link key e6cc9d028f81 cxx='-march=x86-64 -mtune=generic -fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt' ld='-Wl,-Bsymbolic-functions' cmake='-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON'
+build_lto-link rc=0 from cache /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/builds/lto-link-e6cc9d028f81.tar
+variant lto-link-tls key 7020f7da6b1d cxx='-march=x86-64 -mtune=generic -fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt' ld='-Wl,-Bsymbolic-functions' cmake='-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DGEANT4_BUILD_TLS_MODEL=initial-exec -DDD4HEP_IGNORE_GEANT4_TLS=True'
+build_lto-link-tls rc=0 wall_s=212
+[16:43:02 nid006990] gate: lto-link lto-link-tls lto-link-tlsp side by side
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/fingerprint_gate_lto-link.json
+ls: cannot access '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/*/edm4hep.root': No such file or directory
+ls: cannot access '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/*/edm4hep.root.fp.json': No such file or directory
+usage: bitwise.py merge [-h] -o OUT fingerprints [fingerprints ...]
+bitwise.py merge: error: the following arguments are required: fingerprints
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w000//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w001//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w002//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w003//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w004//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w005//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w006//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w007//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w008//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w009//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w010//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w011//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w012//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w013//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w014//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w015//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w016//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w017//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w018//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w019//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w020//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w021//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w022//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w023//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w024//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w025//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w026//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w027//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w028//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w029//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w030//bench.json': No such file or directory
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/gate_lto-link-tls/w031//bench.json': No such file or directory
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/fingerprint_gate_lto-link-tlsp.json
+Traceback (most recent call last):
+  File "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/Geant5_run12/bench/gate/bitwise.py", line 222, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/Geant5_run12/bench/gate/bitwise.py", line 211, in main
+    rep = compare(load(a.reference), load(a.candidate))
+                                     ~~~~^^^^^^^^^^^^^
+  File "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/Geant5_run12/bench/gate/bitwise.py", line 141, in load
+    with open(path) as f:
+         ~~~~^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/fingerprint_gate_lto-link-tls.json'
+[16:48:31 nid006990] gate incomplete for lto-link-tls
+lto-link vs lto-link-tlsp: BIT-IDENTICAL
+== lto-link vs lto-link-tls
+Traceback (most recent call last):
+  File "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/Geant5_run12/bench/paired_timing.py", line 73, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/Geant5_run12/bench/paired_timing.py", line 64, in main
+    "loop": stats(loop), "event": stats(ev)}
+            ~~~~~^^^^^^
+  File "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/Geant5_run12/bench/paired_timing.py", line 40, in stats
+    m = sum(logs) / n
+        ~~~~~~~~~~^~~
+ZeroDivisionError: division by zero
+== lto-link vs lto-link-tlsp
+{
+ "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/plugin_gate_lto-link",
+ "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62922672/build-lto-link_lto-link-tls_lto-link-tlsp/plugin_gate_lto-link-tlsp",
+ "workers": 32,
+ "loop": {
+  "pairs": 32,
+  "reference_s": 6377.148,
+  "candidate_s": 6272.966,
+  "ratio_of_sums": 0.98366,
+  "mean_log_ratio": -0.0166,
+  "stderr_log_ratio": 0.00187
+ },
+ "event": {
+  "pairs": 224,
+  "reference_s": 5568.699,
+  "candidate_s": 5479.066,
+  "ratio_of_sums": 0.9839,
+  "mean_log_ratio": -0.01622,
+  "stderr_log_ratio": 0.00075
+ }
+}
+[16:48:42 nid006990] role build:lto-link,lto-link-tls,lto-link-tlsp done

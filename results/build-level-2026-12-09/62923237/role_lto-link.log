@@ -1,0 +1,8 @@
+[16:55:20 nid200079] role build:lto-link, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62923237/build-lto-link, commit 218820081a546a5cad00b5899c13dea0dce6a07f
+[16:55:21 nid200079] builds: lto-link
+variant lto-link key e6cc9d028f81 cxx='-march=x86-64 -mtune=generic -fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt' ld='-Wl,-Bsymbolic-functions' cmake='-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON'
+build_lto-link rc=0 from cache /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/builds/lto-link-e6cc9d028f81.tar
+[16:55:26 nid200079] long run lto-link
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62923237/build-lto-link/throughput_16x8_longrun_lto-link.json
+throughput 16x8: 16430.0 events/node-hour steady, 16038.8 outer, peak node 98.23 GB, worker peak 6737.9 MB
+[17:57:15 nid200079] role build:lto-link done

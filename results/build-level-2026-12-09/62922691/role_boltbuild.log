@@ -1,0 +1,9 @@
+[16:39:46 nid006382] role boltbuild, 0b58557a6d32ceee97c8d533a59b9212d87e0fc4d2833924eb6c611247db2f2a  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/bolt/llvm-project-18.1.8.src.tar.xz
+build_bolt rc=0 wall_s=124
+BOLT revision <unknown>
+
+  Registered Targets:
+    x86    - 32-bit X86: Pentium-Pro and above
+    x86-64 - 64-bit X86: EM64T and AMD64
+3a7a0999e3fe205ff66a3acf9a13db1bcba6aa7ba7f2ed302f6ac9f37df513ab  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/bolt/llvm-bolt-18.1.8.tar
+[16:41:51 nid006382] role boltbuild done

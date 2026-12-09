@@ -1,0 +1,3 @@
+variant pgo key 930bd813d016 cxx='-march=x86-64 -mtune=generic -fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt -fprofile-use -fprofile-correction -Wno-missing-profile -Wno-error=coverage-mismatch' ld='-Wl,-Bsymbolic-functions' cmake='-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON'
+build_pgo rc=0 wall_s=202
+build_mt_pgo rc=0 wall_s=80

@@ -1,0 +1,42 @@
+[16:44:35 nid005596] role build:image,image-tbbmalloc, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62922744/build-image_image-tbbmalloc, commit 218820081a546a5cad00b5899c13dea0dce6a07f
+[16:44:35 nid005596] builds: 
+cat: '/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62922744/build-image_image-tbbmalloc/build_*.status': No such file or directory
+[16:44:35 nid005596] gate: image image-tbbmalloc side by side
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62922744/build-image_image-tbbmalloc/fingerprint_gate_image.json
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62922744/build-image_image-tbbmalloc/fingerprint_gate_image-tbbmalloc.json
+image vs image-tbbmalloc: DIFFERENT
+== unordered image vs image-tbbmalloc
+workers 32, events 256
+collection events hits differ_ordered differ_sorted differ_ordered_and_rotated
+LongStripBarrelReadout 256 164208 0 0 0
+LongStripEndcapReadout 256 151846 256 0 256
+MuonBarrelHits 256 30360 0 0 0
+MuonEndcapHits 256 818412 254 0 254
+PixelBarrelReadout 256 207473 0 0 0
+PixelEndcapReadout 256 122710 256 0 256
+ShortStripBarrelReadout 256 246434 0 0 0
+ShortStripEndcapReadout 256 178658 256 0 256
+SAME HITS
+== image vs image-tbbmalloc
+{
+ "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62922744/build-image_image-tbbmalloc/plugin_gate_image",
+ "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62922744/build-image_image-tbbmalloc/plugin_gate_image-tbbmalloc",
+ "workers": 32,
+ "loop": {
+  "pairs": 32,
+  "reference_s": 7233.98,
+  "candidate_s": 6926.524,
+  "ratio_of_sums": 0.9575,
+  "mean_log_ratio": -0.04338,
+  "stderr_log_ratio": 0.00126
+ },
+ "event": {
+  "pairs": 224,
+  "reference_s": 6309.595,
+  "candidate_s": 6046.852,
+  "ratio_of_sums": 0.95836,
+  "mean_log_ratio": -0.04182,
+  "stderr_log_ratio": 0.00078
+ }
+}
+[16:51:25 nid005596] role build:image,image-tbbmalloc done

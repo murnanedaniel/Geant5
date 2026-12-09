@@ -1,0 +1,39 @@
+[16:57:05 nid006770] role build:lto-link,lto-link-tlsp, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62923253/build-lto-link_lto-link-tlsp, commit fcaca01dc5235f8ea4680f744f41e2f288bc0905
+[16:57:05 nid006770] builds: lto-link lto-link-tls
+variant lto-link key e6cc9d028f81 cxx='-march=x86-64 -mtune=generic -fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt' ld='-Wl,-Bsymbolic-functions' cmake='-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON'
+build_lto-link rc=0 from cache /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/builds/lto-link-e6cc9d028f81.tar
+build_mt_lto-link rc=0 from cache /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/builds/lto-link-e6cc9d028f81-mt.tar
+variant lto-link-tls key 7020f7da6b1d cxx='-march=x86-64 -mtune=generic -fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt' ld='-Wl,-Bsymbolic-functions' cmake='-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DGEANT4_BUILD_TLS_MODEL=initial-exec -DDD4HEP_IGNORE_GEANT4_TLS=True'
+build_lto-link-tls rc=0 from cache /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/builds/lto-link-tls-7020f7da6b1d.tar
+build_mt_lto-link-tls rc=0 wall_s=106
+[16:59:02 nid006770] gate: lto-link lto-link-tlsp side by side
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62923253/build-lto-link_lto-link-tlsp/fingerprint_gate_lto-link.json
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62923253/build-lto-link_lto-link-tlsp/fingerprint_gate_lto-link-tlsp.json
+lto-link vs lto-link-tlsp: BIT-IDENTICAL
+== lto-link vs lto-link-tlsp
+{
+ "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62923253/build-lto-link_lto-link-tlsp/plugin_gate_lto-link",
+ "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62923253/build-lto-link_lto-link-tlsp/plugin_gate_lto-link-tlsp",
+ "workers": 32,
+ "loop": {
+  "pairs": 32,
+  "reference_s": 6379.659,
+  "candidate_s": 6205.466,
+  "ratio_of_sums": 0.9727,
+  "mean_log_ratio": -0.02772,
+  "stderr_log_ratio": 0.0017
+ },
+ "event": {
+  "pairs": 224,
+  "reference_s": 5570.312,
+  "candidate_s": 5419.861,
+  "ratio_of_sums": 0.97299,
+  "mean_log_ratio": -0.02727,
+  "stderr_log_ratio": 0.00073
+ }
+}
+[17:04:48 nid006770] threaded gate: lto-link lto-link-tlsp, 16 x 8 x 16 events each, side by side
+16 files, 256 events, 0 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62923253/build-lto-link_lto-link-tlsp/fingerprint_mt_lto-link.json
+16 files, 256 events, 0 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62923253/build-lto-link_lto-link-tlsp/fingerprint_mt_lto-link-tlsp.json
+lto-link vs lto-link-tlsp: BIT-IDENTICAL
+[17:08:02 nid006770] role build:lto-link,lto-link-tlsp done

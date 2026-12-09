@@ -1,0 +1,13 @@
+[15:51:18 nid005661] role build:combined,lto,lto-link, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62921184/build-combined_lto_lto-link, commit 4e47aaa52af21d56e4a759628cec8dbd0425e8a1
+[15:51:19 nid005661] builds: combined lto lto-link
+variant combined key 7682c1e3752d cxx='-march=x86-64 -mtune=generic' ld='' cmake=''
+build_combined rc=0 wall_s=552
+variant lto-link key e6cc9d028f81 cxx='-march=x86-64 -mtune=generic -fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt' ld='-Wl,-Bsymbolic-functions' cmake='-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON'
+build_lto-link rc=0 wall_s=571
+variant lto key 8a103f175d46 cxx='-march=x86-64 -mtune=generic' ld='' cmake='-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON'
+build_lto rc=0 wall_s=570
+[16:00:56 nid005661] gate: combined lto lto-link side by side
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62921184/build-combined_lto_lto-link/fingerprint_gate_combined.json
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62921184/build-combined_lto_lto-link/fingerprint_gate_lto.json
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62921184/build-combined_lto_lto-link/fingerprint_gate_lto-link.json
+[2026-12-09T16:06:59.633] error: *** STEP 62921184.2 ON nid005661 CANCELLED AT 2026-12-09T16:06:59 DUE TO TIME LIMIT ***

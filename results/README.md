@@ -155,3 +155,25 @@ subdirectory per candidate patch. The jobs ran at the commits tagged `exact-<job
 | 62917637 | debug, 2 | the three patches together: one-thread gate with the suspend test; memory check of four builds on one node (control, truth handler, truth handler without the adopt change, the three patches) |
 
 `plugin_files.tar.gz` holds the per-worker files of the benchmark plugin; `bench/paired_timing.py` reads them.
+
+## build-level-2026-12-09
+
+Build-level candidates on the combined exact build (`docs/benchmarks/build_level.md`), from
+`bench/jobs/buildopt_role.sh`. One directory per job, one `build-<variants>` directory per node, with the gate
+pools, fingerprints, comparisons and paired timings of the variants named in it.
+
+| Job | QOS, nodes | Content |
+|---|---|---|
+| 62921184 | debug, 2 | screen and one-thread gate: LTO, link options, LTO with link options, TBB allocator; the LTO node reached the time limit after its fingerprints |
+| 62922401 | debug, 3 | one-thread and threaded gate of link options and LTO with link options; instrumented build and training run for the profile; first TLS build (failed in the DD4hep configure) |
+| 62922672 | debug, 2 | profile-guided build, both gates; TLS `initial-exec` with and without preloading |
+| 62922744 | debug, 1 | stock image build against the same under the TBB allocator, with the order-insensitive comparison |
+| 62923165 | debug, 1 | BOLT base build, failed (too many open files at 256 build jobs) |
+| 62923237 | interactive, 4 | long runs: stock, combined, LTO with link options, profile-guided |
+| 62923253 | debug, 2 | BOLT on LTO with link options: instrumented run and rewrite; TLS preloaded, both gates |
+| 62923594 | debug, 2 | BOLT, both gates (the second node did not start: log file name too long) |
+| 62923936 | debug, 1 | BOLT on the profile-guided build: instrumented run and rewrite |
+| 62924166 | debug, 2 | profile-guided with BOLT and with TLS preloaded, both gates |
+| 62924497 | debug, 1 | `-march=znver3` with and without FMA contraction |
+
+`llvm-bolt` was built in job 62922691 (debug, 1 node; no result files beyond its log).

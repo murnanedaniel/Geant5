@@ -1,0 +1,71 @@
+[17:25:55 nid006438] role build:pgo-bolt-base, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62923936/build-pgo-bolt-base, commit 3cca93771190d2d423b17164f659c41d0cc96bc5
+[17:25:56 nid006438] builds: pgo-bolt-base
+variant pgo-bolt-base key 881fc9214b7f cxx='-march=x86-64 -mtune=generic -fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt -fno-reorder-blocks-and-partition -fprofile-use -fprofile-correction -Wno-missing-profile -Wno-error=coverage-mismatch' ld='-Wl,-Bsymbolic-functions -Wl,--emit-relocs' cmake='-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON'
+build_pgo-bolt-base rc=0 wall_s=226
+[17:29:53 nid006438] llvm-bolt: instrumenting the Geant4 libraries of pgo-bolt-base
+libG4analysis.so instrumented
+libG4digits_hits.so instrumented
+libG4error_propagation.so instrumented
+libG4event.so instrumented
+libG4FR.so instrumented
+libG4gdml.so instrumented
+libG4geometry.so instrumented
+libG4geomtext.so instrumented
+libG4global.so instrumented
+libG4GMocren.so instrumented
+libG4graphics_reps.so instrumented
+libG4intercoms.so instrumented
+libG4interfaces.so instrumented
+libG4materials.so instrumented
+libG4mctruth.so instrumented
+libG4modeling.so instrumented
+libG4parmodels.so instrumented
+libG4particles.so instrumented
+libG4physicslists.so instrumented
+libG4processes.so instrumented
+libG4ptl.so instrumented
+libG4RayTracer.so instrumented
+libG4readout.so instrumented
+libG4run.so instrumented
+libG4ToolsSG.so instrumented
+libG4tracking.so instrumented
+libG4track.so instrumented
+libG4Tree.so instrumented
+libG4visHepRep.so instrumented
+libG4vis_management.so instrumented
+libG4VRML.so instrumented
+[17:30:08 nid006438] training run on the instrumented libraries
+[17:34:50 nid006438] llvm-bolt: rewriting from the profile
+libG4analysis.so rewritten
+libG4digits_hits.so rewritten
+libG4error_propagation.so no profile
+libG4event.so rewritten
+libG4FR.so rewritten
+libG4gdml.so rewritten
+libG4geometry.so rewritten
+libG4geomtext.so no profile
+libG4global.so rewritten
+libG4GMocren.so rewritten
+libG4graphics_reps.so rewritten
+libG4intercoms.so rewritten
+libG4interfaces.so rewritten
+libG4materials.so rewritten
+libG4mctruth.so no profile
+libG4modeling.so rewritten
+libG4parmodels.so rewritten
+libG4particles.so rewritten
+libG4physicslists.so rewritten
+libG4processes.so rewritten
+libG4ptl.so no profile
+libG4RayTracer.so rewritten
+libG4readout.so no profile
+libG4run.so rewritten
+libG4ToolsSG.so rewritten
+libG4tracking.so rewritten
+libG4track.so rewritten
+libG4Tree.so rewritten
+libG4visHepRep.so rewritten
+libG4vis_management.so rewritten
+libG4VRML.so rewritten
+bolt /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/builds/pgo-bolt-g4-881fc9214b7f-62923936.tar rewritten 26 sha256 bfbf5acd984e73b5154fd3ed616fa3270ab264e5f568b67b236a2a6c77f31460
+[17:35:10 nid006438] role build:pgo-bolt-base done

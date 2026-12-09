@@ -1,0 +1,2 @@
+variant link key 0b943e11791a cxx='-march=x86-64 -mtune=generic -fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt' ld='-Wl,-Bsymbolic-functions' cmake=''
+build_link rc=0 wall_s=437
