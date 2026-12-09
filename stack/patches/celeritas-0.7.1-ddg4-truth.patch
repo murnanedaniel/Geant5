@@ -48,18 +48,52 @@ index 569a6ce..ba67bbb 100644
      track.SetCreatorProcess(placeholder_);
      return track;
 diff --git a/src/ddceler/CelerPhysics.cc b/src/ddceler/CelerPhysics.cc
-index b37fbe1..ed4fc7a 100644
+index b37fbe1..f3556f0 100644
 --- a/src/ddceler/CelerPhysics.cc
 +++ b/src/ddceler/CelerPhysics.cc
-@@ -6,6 +6,7 @@
+@@ -6,21 +6,33 @@
  //---------------------------------------------------------------------------//
  #include "CelerPhysics.hh"
  
++#include <cstdlib>
 +#include <exception>
++#include <string>
  #include <utility>
  #include <DD4hep/Detector.h>
  #include <DD4hep/FieldTypes.h>
-@@ -203,7 +204,17 @@ SetupOptions CelerPhysics::make_options()
+ #include <DDG4/Factories.h>
+ #include <DDG4/Geant4ActionPhase.h>
++#include <DDG4/Geant4DetectorConstruction.h>
+ #include <DDG4/Geant4Kernel.h>
++#include <DDG4/Geant4RunAction.h>
++#include <G4FastSimulationPhysics.hh>
++#include <G4Region.hh>
++#include <G4RegionStore.hh>
+ 
+ #include "corecel/Config.hh"
+ 
+ #include "corecel/Assert.hh"
++#include "corecel/cont/Range.hh"
++#include "celeritas/Types.hh"
+ #include "corecel/io/Logger.hh"
+ #include "celeritas/field/FieldDriverOptions.hh"
+ #include "celeritas/field/LoadCovfieField.hh"
+ #include "celeritas/inp/Field.hh"
+ #include "accel/AlongStepFactory.hh"
++#include "accel/FastSimulationIntegration.hh"
++#include "accel/FastSimulationModel.hh"
+ #include "accel/TrackingManagerIntegration.hh"
+ 
+ using TMI = celeritas::TrackingManagerIntegration;
+@@ -176,6 +188,7 @@ CelerPhysics::CelerPhysics(Geant4Context* ctxt, std::string const& name)
+     declareProperty("IgnoreProcesses", ignore_processes_);
+     declareProperty("FieldMapFile", field_map_file_);
+     declareProperty("FieldMapType", field_map_type_);
++    declareProperty("Regions", regions_);
+ }
+ 
+ //---------------------------------------------------------------------------//
+@@ -203,7 +216,17 @@ SetupOptions CelerPhysics::make_options()
      // Get field tracking parameters from DD4hep FieldSetup action
      // These parameters are set in the steering file (runner.field.*)
      dd4hep::sim::Geant4Action* field_action = nullptr;
@@ -78,3 +112,135 @@ index b37fbe1..ed4fc7a 100644
      {
          // Find the MagFieldTrackingSetup action in the configure phase
          for (auto const& [action, callback] : config_phase->members())
+@@ -255,6 +278,36 @@ SetupOptions CelerPhysics::make_options()
+     // Save diagnostic file to a unique name
+     opts.output_file = "ddceler.out.json";
+     opts.geometry_output_file = "ddceler.out.gdml";
++
++    // Geant5 patch: tuning and diagnostic options from the environment
++    auto env = [](char const* name) -> std::string {
++        char const* v = std::getenv(name);
++        return v ? std::string(v) : std::string();
++    };
++    if (auto v = env("G5_CELER_ACTION_TIMES"); !v.empty())
++        opts.action_times = (v != "0");
++    if (auto v = env("G5_CELER_AUTO_FLUSH"); !v.empty())
++        opts.auto_flush = static_cast<unsigned int>(std::stoul(v));
++    if (auto v = env("G5_CELER_STACK_FACTOR"); !v.empty())
++        opts.secondary_stack_factor = std::stod(v);
++    if (auto v = env("G5_CELER_IGNORE_ZERO_EDEP"); !v.empty())
++        opts.sd.ignore_zero_deposition = (v != "0");
++    if (auto v = env("G5_CELER_SD"); !v.empty())
++        opts.sd.enabled = (v != "0");
++    if (auto v = env("G5_CELER_SD_POST"); !v.empty())
++        opts.sd.locate_touchable_post = (v != "0");
++    if (auto v = env("G5_CELER_GDML"); v == "0")
++        opts.geometry_output_file.clear();
++    if (auto v = env("G5_CELER_SLOT_DIAG"); !v.empty())
++        opts.slot_diagnostic_prefix = v;
++    if (auto v = env("G5_CELER_TRACK_ORDER"); !v.empty())
++    {
++        for (auto to : range(TrackOrder::size_))
++        {
++            if (v == to_cstring(to))
++                opts.track_order = to;
++        }
++    }
+     return opts;
+ }
+ 
+@@ -262,6 +315,19 @@ SetupOptions CelerPhysics::make_options()
+ 
+ void CelerPhysics::constructPhysics(G4VModularPhysicsList* physics)
+ {
++    if (!regions_.empty())
++    {
++        // Geant5 patch: region mode. Geant4 tracks e-, e+ and gamma until they
++        // enter one of the regions, where a fast simulation model hands them over.
++        auto* fast = new G4FastSimulationPhysics();
++        fast->ActivateFastSimulation("e-");
++        fast->ActivateFastSimulation("e+");
++        fast->ActivateFastSimulation("gamma");
++        physics->RegisterPhysics(fast);
++        FastSimulationIntegration::Instance().SetOptions(this->make_options());
++        return;
++    }
++
+     // Register Celeritas tracking manager
+     auto& tmi = TMI::Instance();
+     physics->RegisterPhysics(new TrackingManagerConstructor(&tmi));
+@@ -270,8 +336,61 @@ void CelerPhysics::constructPhysics(G4VModularPhysicsList* physics)
+     tmi.SetOptions(this->make_options());
+ }
+ 
++//---------------------------------------------------------------------------//
++/*!
++ * Geant5 patch: attach the Celeritas fast simulation model to regions, on
++ * every thread.
++ */
++class CelerRegions final : public dd4hep::sim::Geant4DetectorConstruction
++{
++  public:
++    CelerRegions(Geant4Context* ctxt, std::string const& name)
++        : dd4hep::sim::Geant4DetectorConstruction(ctxt, name)
++    {
++        declareProperty("Regions", regions_);
++    }
++
++    void constructSensitives(
++        dd4hep::sim::Geant4DetectorConstructionContext*) final
++    {
++        for (auto const& name : regions_)
++        {
++            G4Region* region = G4RegionStore::GetInstance()->GetRegion(name);
++            CELER_VALIDATE(region, << "no Geant4 region '" << name << "'");
++            // The fast simulation manager of the region owns the model
++            new FastSimulationModel(region);
++        }
++    }
++
++  private:
++    std::vector<std::string> regions_;
++};
++
++//---------------------------------------------------------------------------//
++/*!
++ * Geant5 patch: start and end Celeritas with the run, for the region mode.
++ */
++class CelerRegionRun final : public dd4hep::sim::Geant4RunAction
++{
++  public:
++    CelerRegionRun(Geant4Context* ctxt, std::string const& name)
++        : dd4hep::sim::Geant4RunAction(ctxt, name)
++    {
++    }
++    void begin(G4Run const* run) final
++    {
++        FastSimulationIntegration::Instance().BeginOfRunAction(run);
++    }
++    void end(G4Run const* run) final
++    {
++        FastSimulationIntegration::Instance().EndOfRunAction(run);
++    }
++};
++
+ //---------------------------------------------------------------------------//
+ }  // namespace dd
+ }  // namespace celeritas
+ 
+ DECLARE_GEANT4ACTION_NS(celeritas::dd, CelerPhysics)
++DECLARE_GEANT4ACTION_NS(celeritas::dd, CelerRegions)
++DECLARE_GEANT4ACTION_NS(celeritas::dd, CelerRegionRun)
+diff --git a/src/ddceler/CelerPhysics.hh b/src/ddceler/CelerPhysics.hh
+index 505b93d..48ce84d 100644
+--- a/src/ddceler/CelerPhysics.hh
++++ b/src/ddceler/CelerPhysics.hh
+@@ -39,6 +39,8 @@ class CelerPhysics final : public dd4hep::sim::Geant4PhysicsList
+     std::vector<std::string> ignore_processes_;
+     std::string field_map_file_;
+     std::string field_map_type_{"cartesian"};
++    //! Geant5 patch: offload only on entry to these regions (fast simulation hook)
++    std::vector<std::string> regions_;
+ 
+     // Make options for Celeritas tracking manager
+     SetupOptions make_options();

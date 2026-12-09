@@ -60,6 +60,9 @@ def parse_args(argv=None):
     ap.add_argument("--celer-init-capacity", type=int, default=8388608, help="with --celeritas: initialiser capacity")
     ap.add_argument("--celer-field-map", default=None, help="with --celeritas: covfie field map file")
     ap.add_argument("--celer-field-type", default="rz", choices=["rz", "cartesian"])
+    ap.add_argument("--celer-region", action="append", default=[], metavar="REGION",
+                    help="with --celeritas: offload only tracks that enter this detector region (repeatable); "
+                         "Geant4 tracks e-, e+ and gamma elsewhere")
     ap.add_argument("--celer-ignore", action="append", default=None, metavar="PROCESS",
                     help="with --celeritas: Geant4 process Celeritas may ignore (default CoulombScat)")
     return ap.parse_args(argv)
@@ -150,9 +153,17 @@ def build(a):
             if a.celer_field_map:
                 ph.FieldMapFile = a.celer_field_map
                 ph.FieldMapType = a.celer_field_type
+            if a.celer_region:
+                from DDG4 import DetectorConstruction
+                ph.Regions = list(a.celer_region)
+                dc = DetectorConstruction(kernel, str("CelerRegions/CelerRegions"))
+                dc.Regions = list(a.celer_region)
+                kernel.detectorConstruction().add(dc)
             kernel.physicsList().adopt(ph)
 
         sim.physics.setupUserPhysics(setup_celeritas)
+        if a.celer_region:
+            sim.action.run = ("CelerRegionRun/CelerRegionRun", {})
     return sim
 
 
