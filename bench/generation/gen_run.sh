@@ -75,6 +75,11 @@ done
 if [ "${G5_GEN_KEEP_LOGS:-0}" = 1 ]; then
     ( cd "$proc" && find SubProcesses -path '*/G*' -name '*log*.txt' | tar -czf "$out/channel_logs.tgz" -T - )
 fi
+# Optional: keep the parton-level events (LHE) too, to match events between two runs of the same seed.
+# Asked for by G5_GEN_KEEP_LOGS or by a file KEEP_LHE in the directory above the run's out dir.
+if [ "${G5_GEN_KEEP_LOGS:-0}" = 1 ] || [ -e "$(dirname "$out")/KEEP_LHE" ]; then
+    cp "$ev/events.lhe.gz" "$out/events.lhe.gz" 2>/dev/null
+fi
 cd "$out" && rm -rf "$work"
 t_end=$(now)
 
