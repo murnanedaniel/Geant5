@@ -118,11 +118,13 @@ Dormand-Prince integrator is in the code), and VecGeom or its own surface geomet
 | ATLAS test beam, multithreaded Geant4, full hadronic physics, Celeritas for EM | not named in the abstract | 1.8x to 2.3x on GPU; 1.2x on CPU | Johnson et al. 2024 (abstract) |
 | Simplified 6-cylinder CMS-like geometry, 1 GeV photons, no field | Xeon Gold 5218 + V100 | GPU about 30x a 16-core OpenMP Celeritas run; about 240 CPUs running Geant4 | Tognini et al. 2022 |
 | Celeritas code optimisations, GPU against GPU | 1 A100 + 16 EPYC cores | 1.5x to 2x | Lund et al. 2025 |
+| Agent-translated Compton function (CDES), about 250k inputs, function level only | 10 GB partition of an H100 | 14.9% more GPU throughput than the Celeritas Compton code; about 3% less time with transfers | Jha et al. 2026 |
 
 References: S. R. Johnson et al., "Celeritas: Accelerating Geant4 with GPUs", EPJ Web Conf. 295, 11005 (2024),
 [doi:10.1051/epjconf/202429511005](https://doi.org/10.1051/epjconf/202429511005). S. C. Tognini et al., "Celeritas:
 GPU-accelerated particle transport for detector simulation in High Energy Physics experiments",
-[arXiv:2203.09467](https://arxiv.org/abs/2203.09467). A. Lund et al., [arXiv:2503.17608](https://arxiv.org/abs/2503.17608).
+[arXiv:2203.09467](https://arxiv.org/abs/2203.09467). A. Lund et al., [arXiv:2503.17608](https://arxiv.org/abs/2503.17608). P. Jha, A. Ghosh,
+V. Ganesh, ML4PS workshop, [arXiv:2609.34069](https://arxiv.org/abs/2609.34069).
 Code: [celeritas-project/celeritas](https://github.com/celeritas-project/celeritas).
 
 #### What stops it for us
@@ -132,6 +134,14 @@ checking. DD4hep hit integration needs batching on the GPU side.
 
 [Depends on a corrected figure.] Carbon read 1.8x-2.3x as a CMS-like V100/A100 result. It is an ATLAS test beam with
 the hardware not given in the abstract, so it says little about a 64-core GPU node.
+
+Jha et al. used an LLM agent with formal and numerical checks to translate two Geant4 CPU functions to CUDA:
+Compton scattering, and a "Fermi" function that assigns energy and momentum to fragments of a nucleus. Against the
+standalone Geant4 CPU functions they report 13.78x and 23.54x, with conversion and transfers included. Accepted code
+passes differential tests at fixed tolerances (values not given) and statistical tests. Bit identity is not claimed,
+so our gate would treat such code as a physics change. The paper gives no code release, and full-simulation gains
+are left to future work. The authors report no existing GPU version of the Fermi function, so we read the method as
+a way to write GPU kernels where none exist. Our telemetry does not yet give the Fermi function's share of CPU time.
 
 #### Test in a week
 
