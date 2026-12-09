@@ -113,5 +113,32 @@ grids)
     tar -czf "$arg.part" madgraph_process && mv "$arg.part" "$arg"
     mark "pack end $(stat -c %s "$arg") bytes"
     ;;
+flags)
+    # A copy of a finished process (grids included) recompiled with other compiler flags:
+    #   gen_build_process.sh flags <work dir of the finished build> <result tarball> "<FFLAGS>" [<CXXFLAGS>]
+    # The copy goes to <work dir>_<tarball name>. The flags replace "-O" of FFLAGS (and of CXXFLAGS and CFLAGS)
+    # in Source/make_opts; the libraries compiled outside the process (CutTools, IREGI, Ninja, COLLIER, LHAPDF,
+    # Pythia) are not rebuilt.
+    ff="${4:?FFLAGS}"; cf="${5:-$ff}"
+    dst="${work}_$(basename "$arg" .tgz)"
+    rm -rf "$dst" && mkdir -p "$dst" && cp -a "$work/madgraph_process" "$dst/" || exit 1
+    cd "$dst" && work="$dst"
+    mark "flags copy of $(dirname "$dst")/build: FFLAGS=$ff CXXFLAGS=$cf"
+    sed -i -E "s|^FFLAGS = -O$|FFLAGS = $ff|; s|^CXXFLAGS = -O |CXXFLAGS = $cf |; s|^CFLAGS = -O |CFLAGS = $cf |" madgraph_process/Source/make_opts
+    grep -nE "^(FFLAGS|CXXFLAGS|CFLAGS) ?=" madgraph_process/Source/make_opts | tee -a timeline.txt
+    grep -q "^FFLAGS = $ff\$" madgraph_process/Source/make_opts || { mark "FFLAGS not set"; exit 1; }
+    n0=$(ls madgraph_process/SubProcesses/P*/GF*/mint_grids | wc -l)
+    mark "compile start"
+    ( cd madgraph_process && ./bin/aMCatNLO compile MC -f ) 2>&1 | stamp > mg_compile.log
+    mark "compile end rc=${PIPESTATUS[0]}"
+    n=$(ls madgraph_process/SubProcesses/P*/madevent_mintMC 2>/dev/null | wc -l)
+    n1=$(ls madgraph_process/SubProcesses/P*/GF*/mint_grids | wc -l)
+    mark "executables $n, channels with grids $n1 (before $n0)"
+    [ "$n" = 28 ] && [ "$n1" = "$n0" ] || exit 1
+    find_new=$(ls -t madgraph_process/SubProcesses/P0_gg_ttxgg/*.o | head -1)
+    mark "newest object $(stat -c %y "$find_new")"
+    tar -czf "$arg.part" madgraph_process && mv "$arg.part" "$arg"
+    mark "pack end $(stat -c %s "$arg") bytes"
+    ;;
 *) echo "unknown stage $stage" >&2; exit 2 ;;
 esac

@@ -48,15 +48,34 @@ setkey pythia8_path "$(ls -d $sp/pythia8-* | head -1)"
 setkey fastjet "$(ls $sp/fastjet-*/bin/fastjet-config | head -1)"
 setkey ninja "$(ls -d $sp/gosam-contrib-*/lib | head -1)"
 setkey collier "$(ls -d $sp/collier-*/lib | head -1)"
+# Optional MadLoop settings (loop library order, stability thresholds): lines NAME=VALUE in a file MLPARAMS in
+# the directory above the run's out dir. The value goes on the line after "#NAME" of Cards/MadLoopParams.dat.
+mlp="$(dirname "$out")/MLPARAMS"
+if [ -f "$mlp" ]; then
+    python3 - "$proc/Cards/MadLoopParams.dat" "$mlp" <<'PY' || exit 3
+import sys
+card, req = sys.argv[1], dict(l.strip().split("=", 1) for l in open(sys.argv[2]) if "=" in l)
+lines = open(card).read().split("\n")
+for k, v in req.items():
+    i = lines.index("#" + k)
+    lines[i + 1] = v
+open(card, "w").write("\n".join(lines))
+PY
+fi
 { grep -E "= (nevents|iseed|event_norm|ptj|ickkw|parton_shower|ebeam1|req_acc|nevt_job)\b" "$proc/Cards/run_card.dat"
   grep -E "^(nevents|rnd_seed|Qcut|njmax|nsplit_jobs|time_shower_me_corrections)\b" "$proc/Cards/shower_card.dat"
-  grep -E "^(run_mode|nb_core|mg5_path|pythia8_path|fastjet) =" "$cfg"; } > "$out/cards_used.txt"
+  grep -E "^(run_mode|nb_core|mg5_path|pythia8_path|fastjet) =" "$cfg"
+  [ -f "$mlp" ] && sed 's/^/MadLoop request: /' "$mlp"; } > "$out/cards_used.txt"
 
 t_gen0=$(now)
 ( cd "$proc" && /usr/bin/time -v -o "$out/time.txt" ./bin/generate_events -oxf --name run_build ) 2>&1 \
     | while IFS= read -r line; do echo "$(date +%s.%N) $line"; done > "$out/mg.log"
 rc=${PIPESTATUS[0]}
 t_gen1=$(now)
+# The MadLoop settings in force (MadGraph writes SubProcesses/MadLoopParams.dat from the card at launch).
+for k in MLReductionLib MLStabThres CTStabThres NRotations_DP NRotations_QP; do
+    echo "MadLoop in force: $k = $(sed -n "/^#$k\$/{n;p}" "$proc/SubProcesses/MadLoopParams.dat" 2>/dev/null)"
+done >> "$out/cards_used.txt"
 
 ev="$proc/Events/run_build"
 n_lhe=$(zcat "$ev"/events.lhe.gz 2>/dev/null | grep -c "<event")

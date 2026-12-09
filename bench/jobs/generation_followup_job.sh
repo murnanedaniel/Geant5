@@ -55,6 +55,11 @@ export end gen plan res tarball outroot
 # "#after_timing <seconds needed> pack <label> ..." are steps that follow the timing on its node.
 for lab in $(sed -n 's/^#keep_lhe //p' "$gen/$plan"); do mkdir -p "$outroot/$lab" && touch "$outroot/$lab/KEEP_LHE"; done
 for lab in $(sed -n 's/^#keep_logs //p' "$gen/$plan"); do mkdir -p "$outroot/$lab" && touch "$outroot/$lab/KEEP_LOGS"; done
+# Plan lines "#mlparams <label> NAME=VALUE ..." set MadLoop parameters for the runs of a pack (or of one side of a
+# timing2 step, label <label>_a or <label>_b).
+sed -n 's/^#mlparams //p' "$gen/$plan" | while read -r lab kv; do
+    mkdir -p "$outroot/$lab" && tr ' ' '\n' <<< "$kv" > "$outroot/$lab/MLPARAMS"
+done
 sed -n 's/^#after_timing //p' "$gen/$plan" > "$res/after_timing.plan"
 [ -s "$res/after_timing.plan" ] || rm -f "$res/after_timing.plan"
 rm -f "$res/FAILED"
