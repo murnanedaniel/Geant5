@@ -8,9 +8,12 @@
 # A run is done only if (1) ddsim ended with code 0, (2) the output file holds the requested number of events,
 # counted in the file itself, and (3) its marker names this seed, event count, thread count, commit, the SHA-256
 # of the input file, the DD4hep build and the configuration: a hash of the geometry files next to G5_ODD_COMPACT
-# and of the settings G5_ODD_COMPACT, G5_G4_PREFIX and G5_PLUGIN_PATH. A run that is done is skipped, so the script can be started again
-# after a time limit. Any other marker is stale: the run is made again. The exit code is the number of runs
-# that are not done.
+# and of the settings G5_ODD_COMPACT, G5_G4_PREFIX and G5_PLUGIN_PATH.
+#
+# By default every run is made again: a fresh production never skips work. With G5_REUSE=1 a run that is done
+# is skipped, so the script can be started again after a time limit. The marker does not see everything: a
+# geometry file included from a subdirectory is not hashed (issue 40). Use G5_REUSE=1 only
+# to resume the same production. The exit code is the number of runs that are not done.
 in="${1:?input dir}"; out="${2:?output dir}"; threads="${3:?threads}"; events="${4:?events}"
 shift 4
 source "$(dirname "${BASH_SOURCE[0]}")/../jobs/node_setup.sh"
@@ -20,10 +23,10 @@ if [ -n "${G5_DD4HEP_PREFIX:-}" ]; then
 else
     dd=image
 fi
-stamp "reference Geant4: runs $*, $threads threads each, dd4hep $dd (${G5_DD4HEP_PREFIX:-image}), commit $G5_GIT_COMMIT"
+stamp "reference Geant4: reuse=${G5_REUSE:-0}, runs $*, $threads threads each, dd4hep $dd (${G5_DD4HEP_PREFIX:-image}), commit $G5_GIT_COMMIT"
 t0=$(date +%s.%N)
 inimage bash -c '
-in=$1; out=$2; threads=$3; events=$4; dd=$5; shift 5
+in=$1; out=$2; threads=$3; events=$4; dd=$5; reuse=$6; shift 6
 count() {  # events in an output file, counted in the file; -1 if it cannot be read
     python3 -c "
 import sys, ROOT
@@ -43,7 +46,7 @@ for r in "$@"; do
         sha=$(sha256sum $in/$r.hepmc 2>/dev/null | cut -c1-64)
         [ -n "$sha" ] || { echo "run $r: no input file $in/$r.hepmc"; rm -f $d/.done; exit 91; }
         want="seed=$r events=$events threads=$threads commit=$G5_GIT_COMMIT input_sha256=$sha dd4hep=$dd config=$cfg"
-        if [ -f $d/.done ] && [ "$(cat $d/.done)" = "$want" ] && [ "$(count $d/edm4hep.root)" = "$events" ]; then
+        if [ "$reuse" = 1 ] && [ -f $d/.done ] && [ "$(cat $d/.done)" = "$want" ] && [ "$(count $d/edm4hep.root)" = "$events" ]; then
             echo "run $r: done before, skipped"; exit 0
         fi
         mkdir -p $d
@@ -66,7 +69,7 @@ for i in "${!pids[@]}"; do
     wait ${pids[$i]}; rc=$?
     [ $rc -eq 0 ] || { echo "run ${ids[$i]} failed with code $rc"; bad=$((bad + 1)); }
 done
-exit $bad' g5 "$in" "$out" "$threads" "$events" "$dd" "$@"
+exit $bad' g5 "$in" "$out" "$threads" "$events" "$dd" "${G5_REUSE:-0}" "$@"
 bad=$?
 echo "{\"host\": \"$(hostname)\", \"runs\": \"$*\", \"failed\": $bad, \"t_start\": $t0, \"t_end\": $(date +%s.%N)}" > "$out/node_$(hostname).json"
 stamp "reference Geant4 done, $bad runs failed"

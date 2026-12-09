@@ -7,12 +7,14 @@
 # the v23 digitisation config names its seeds for runs 0 to 999 only. <input dir>/<id>.hepmc is the generator
 # file, used to trace every event to its position in that file.
 #
-# A stage is skipped only if its record lists exactly the units of this call, all of them succeeded, and it was
-# made from the same upstream: the Geant4 markers of the runs (seed, events, commit, input file, DD4hep build,
-# configuration), size and time of each Geant4 output file, the commit of this repository, the state of the
-# ColliderML repository (commit and uncommitted changes), its setup script, and the configuration file written
-# for the stage. A restart with another run assignment, Geant4 output, commit or configuration does not reuse it. The script stops at the first stage that fails. Every
-# summary is written again and checked for the number of events. The exit code is 0 only if all of that holds.
+# By default every stage runs: a fresh production never skips work. With G5_REUSE=1 a stage is skipped if its
+# record lists exactly the units of this call, all of them succeeded, and its key is unchanged. The key holds the
+# Geant4 markers of the runs, size and time of each Geant4 output file, the commit of this repository, the commit
+# and the tracked changes of the ColliderML repository, its setup script, the configuration file written for the
+# stage, and the key of the stage before it. A stage that runs again therefore makes every later stage run
+# again. The key does not see untracked files of the ColliderML repository (issue 40). Use
+# G5_REUSE=1 only to resume the same production. The script stops at the first stage that fails. Every summary
+# is written again and checked for the number of events. The exit code is 0 only if all of that holds.
 g4="${1:?g4 dir}"; chain="${2:?chain dir}"; res="${3:?result dir}"; sums="${4:?summary dir}"; input="${5:?input dir}"
 shift 5
 mkdir -p "/tmp/g5_g4data_$USER" && touch "/tmp/g5_g4data_$USER/.complete"
@@ -61,10 +63,13 @@ stage() {  # stage <stage> [make_config options]
     local rec="$res/${s}_$host.json"
     python3 "$here/make_config.py" "$s" --runs-dir "$d" --events-per-run "$ev" --runs "$n" \
         --out "$res/cfg_${s}_$host.yaml" "$@" > /dev/null || { stamp "stage $s: no configuration"; exit 4; }
-    local key="$up $(sha256sum < "$res/cfg_${s}_$host.yaml" | cut -c1-32)"
-    if [ -f "$rec" ] && same_units "$rec" && [ "$(cat "$rec.upstream" 2>/dev/null)" = "$key" ]; then
+    local key
+    key="$(echo "$prev $up $(sha256sum < "$res/cfg_${s}_$host.yaml")" | sha256sum | cut -c1-32)"
+    prev="$key"
+    if [ "$reuse_ok" = 1 ] && [ -f "$rec" ] && same_units "$rec" && [ "$(cat "$rec.upstream" 2>/dev/null)" = "$key" ]; then
         stamp "stage $s: a record for exactly these units, this upstream and this configuration exists, skipped"; return
     fi
+    reuse_ok=0   # this stage runs, so every later stage runs too
     rm -f "$rec" "$rec.upstream"
     stamp "stage $s: $n runs at once"
     python3 "$here/stage.py" "$s" --runs-dir "$d" --config "$res/cfg_${s}_$host.yaml" --units "$units" \
@@ -79,6 +84,8 @@ stage() {  # stage <stage> [make_config options]
     fi
     echo "$key" > "$rec.upstream"
 }
+prev=start
+reuse_ok="${G5_REUSE:-0}"
 stage digi --set threads="$threads"
 stage pandora --set work_root="$G5_SCRATCH/ref/pwork/$host" --set merge_slices=false --set processes=8
 stage tables

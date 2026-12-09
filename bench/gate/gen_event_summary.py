@@ -4,7 +4,7 @@
     gen_event_summary.py <events.hepmc or .hepmc.gz> --run <id> -o summary.parquet
 
 Reads HepMC3 or HepMC2 text. The momentum unit is taken from the U record (GEV or MEV) and momenta are converted
-to GeV before any cut. A file without a U record ahead of its first particle stops the tool. For every event: the first weight w, and w times each of
+to GeV before any cut. Every event must have its own U record ahead of its particles, or the tool stops. For every event: the first weight w, and w times each of
   stable           number of final-state particles (status 1)
   central          those with pT > 1 GeV and |eta| < 2.5
   central_sumpt    their summed pT in GeV
@@ -45,7 +45,7 @@ def events(path):
             c = line[0]
             if c == "P":
                 if unit is None:
-                    raise SystemExit("%s: a particle before any U record: the momentum unit is not known" % path)
+                    raise SystemExit("%s: an event has a particle before its U record: the momentum unit is not known" % path)
                 p = line.split()
                 # HepMC3: P id vertex pdg px py pz e m status. HepMC2: P barcode pdg px py pz e m status ...
                 o = 3 if v2 else 4
@@ -73,6 +73,7 @@ def events(path):
                     yield w, acc
                 acc = [0.0] * (3 + npt + neta)
                 w = None
+                unit = None   # every event states its own unit
                 if v2:
                     # E number mpi scale aqcd aqed process vertex vertices beam1 beam2 nrandom [randoms] nweights weights
                     e = line.split()

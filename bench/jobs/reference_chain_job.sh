@@ -10,7 +10,7 @@ set -uo pipefail
 : "${G5_WORK:?source bench/jobs/env_perlmutter.sh first}" "${G5_REF_RUNS:?}" "${G5_REF_INPUT:?}"
 repo="${G5_REPO_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 tag="${G5_REF_TAG:-ref}"
-res="${G5_REF_RES:-$G5_WORK/runs/${tag}_chain/$SLURM_JOB_ID}"   # give G5_REF_RES to resume an earlier job
+res="${G5_REF_RES:-$G5_WORK/runs/${tag}_chain/$SLURM_JOB_ID}"   # G5_REF_RES and G5_REUSE=1 resume an earlier job
 sums="$res/summaries"
 mkdir -p "$res" "$sums"
 export G5_GIT_COMMIT="$(git -C "$repo" rev-parse HEAD)$(git -C "$repo" status --porcelain | head -1 | sed 's/.*/-dirty/')"

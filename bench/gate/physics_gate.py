@@ -104,15 +104,15 @@ BIASES = [("bias_" + k, "res_sum_" + k, den, "res_abs_" + k) for k, den in (
 MIN_SIGNIFICANCE = 5.0   # a mean used as a scale or a denominator must be this many standard errors from zero
 
 
-SEEN = {}   # SHA-256 of every input file -> (path, side)
-REF_FILES, TEST_FILES = {}, {}   # path -> SHA-256
+REF_FILES, TEST_FILES = {}, {}   # path -> SHA-256 of every input file, per side
 
 
 def run_prints(df, order):
     """One fingerprint per run from all its values (not the run number), to find a run that copies another."""
     out = {}
     for run, g in df.groupby("run"):
-        v = g.drop(columns=["run"]).sort_values(order).reset_index(drop=True)
+        v = g.drop(columns=[c for c in ("run", "gen_file") if c in g.columns])
+        v = v[sorted(v.columns)].sort_values(order).reset_index(drop=True).astype(float)
         out[run] = hashlib.sha256(pd.util.hash_pandas_object(v, index=False).to_numpy().tobytes()).hexdigest()
     return out
 
@@ -134,21 +134,26 @@ def load(paths, side="reference", produced_by=None):
         die("no summary files in %s" % paths)
     for f in files:
         h = hashlib.sha256(open(f, "rb").read()).hexdigest()
-        if h in SEEN:
-            other, other_side = SEEN[h]
-            if other_side == side or os.path.realpath(other) == os.path.realpath(f):
-                die("%s has the same content as %s: a file may be given once, on one side" % (f, other))
+        mine = REF_FILES if side == "reference" else TEST_FILES
+        if h in mine.values():
+            die("%s has the same content as %s: a file may be given once on one side"
+                % (f, [k for k, v in mine.items() if v == h][0]))
+        if side == "test" and h in REF_FILES.values():
+            other = [k for k, v in REF_FILES.items() if v == h][0]
+            if os.path.realpath(other) == os.path.realpath(f):
+                die("%s is a file of the reference: the reference cannot be its own test" % f)
             # Equal summaries are written as equal bytes, so a bit-identical production cannot be told from a
             # copy of the reference by its content: the caller has to state where the test comes from.
             if not produced_by:
                 die("%s has the same content as %s of the reference. If it is another production (the "
                     "bit-identity case), say where it comes from with --test-produced-by <job id or path>; "
                     "a copy of the reference is not a test" % (f, other))
-            TEST_FILES[f] = h
-            continue
-        SEEN[h] = (f, side)
-        (REF_FILES if side == "reference" else TEST_FILES)[f] = h
+        mine[f] = h
     df = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
+    odd = [c for c in df.columns if c != "gen_file" and not (pd.api.types.is_integer_dtype(df[c].dtype)
+                                                             or pd.api.types.is_float_dtype(df[c].dtype))]
+    if odd:
+        die("%s: columns %s are not numbers" % (paths, odd))
     num = df.select_dtypes("number")
     bad = [c for c in num.columns if not np.isfinite(num[c].to_numpy(float)).all()]
     if bad or df.isna().any().any():
@@ -290,6 +295,13 @@ def main():
             if "gen_file" not in df.columns:
                 die("%s has no gen_file column: make the summaries again with event_summary.py --hepmc" % name)
         on = ["run", "gen_file", "gen_event"]
+        # Exact equality is decided on the rows as given, replica by replica, before any averaging.
+        num = sorted(c for c in ref.columns if c not in KEYS)
+        if sorted(c for c in test.columns if c not in KEYS) != num:
+            identical = False
+        else:
+            both = test[on + num].merge(ref[on + num], on=on, how="left", suffixes=("", "__ref"))
+            identical = all(np.array_equal(both[c].to_numpy(float), both[c + "__ref"].to_numpy(float)) for c in num)
         if a.average_test_replicas:
             n = test.groupby(on).size()
             if n.nunique() != 1:
@@ -317,8 +329,6 @@ def main():
         if ref.isna().any().any() or not ((ref.run.to_numpy() == test.run.to_numpy()).all()
                                           and (ref.gen_event.to_numpy() == test.gen_event.to_numpy()).all()):
             die("internal: reference and test rows are not aligned")
-        num = [c for c in test.select_dtypes("number").columns if c not in KEYS and c in ref.columns]
-        identical = all(np.array_equal(test[c].to_numpy(), ref[c].to_numpy()) for c in num)
         if identical and not a.test_produced_by:
             die("the test equals the reference in every value. If it is another production (the bit-identity "
                 "case), say where it comes from with --test-produced-by <job id or path>; a copy of the "
@@ -409,7 +419,10 @@ def main():
     L, K = a.threshold, len(rows)
     nd = statistics.NormalDist()
     # the family is the full list, also with --only: the same measurement gets the same statement
-    zf = nd.inv_cdf(1 - a.alpha / (2 * full))
+    tail = a.alpha / (2 * full)
+    if not tail > 0:
+        die("--alpha is too small for %d quantities" % full)
+    zf = -nd.inv_cdf(tail)
     info.update({"quantities": K, "quantities_of_the_full_list": full, "alpha": a.alpha, "familywise_z": zf})
     for x in rows:
         d, s = x["rel_diff"], x["std_err"]
@@ -418,7 +431,7 @@ def main():
         if a.mode == "generation":
             x["verdict"] = "within" if abs(d) <= 2 * s else "beyond"
         else:
-            x["verdict"] = ("identical" if identical else "pass" if abs(d) + 2 * s < L
+            x["verdict"] = ("identical" if identical and d == 0 and s == 0 else "pass" if abs(d) + 2 * s < L
                             else "fail" if abs(d) - 2 * s > L else "unresolved")
             x["fail_stands_familywise"] = bool(abs(d) - zf * s > L)
             x["pass_probability_at_zero_shift"] = 1.0 if s == 0 else max(0.0, 2 * nd.cdf(L / s - 2) - 1)
@@ -453,9 +466,10 @@ def main():
               % (100 * L, n["identical"], n["pass"], n["fail"], stands, a.alpha, full, n["unresolved"]))
         print("power: %d of %d have 2 se below the threshold; %d of %d would pass with probability 0.9 at zero true shift"
               % (can, K, p90, K))
-        if identical:
+        if identical and n["identical"] == K:
             print("identical: every paired value of the test equals the reference (%d events, produced by %s)"
                   % (info["matched_events"], a.test_produced_by))
+        identical = identical and n["identical"] == K
         info["all_identical"] = identical
         code = 1 if stands else 4 if n["fail"] else 2 if n["unresolved"] or K != full else 0
     if a.result:

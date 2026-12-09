@@ -119,11 +119,11 @@ def test_reference_given_as_test():
     # the reference file itself, with or without a stated origin
     for extra in ([], ["--test-produced-by", "job 123"]):
         rc, out = gate("--ref", REF, "--test", REF, "--subset", SUB, *extra)
-        assert rc == 3 and "given once" in out, out
+        assert rc == 3 and "its own test" in out, out
     link = path("ref_link.parquet")
     os.symlink(REF, link)
     rc, out = gate("--ref", REF, "--test", link, "--subset", SUB, "--test-produced-by", "job 123")
-    assert rc == 3 and "given once" in out, out
+    assert rc == 3 and "its own test" in out, out
     # same values in a file with other bytes
     other = path("ref_other_bytes.parquet")
     downstream().to_parquet(other, index=False, compression="gzip")
@@ -160,6 +160,61 @@ def test_identical_values_from_another_production():
                    "--test-produced-by", "job 123", result=path("onediff.json"))
     d = json.load(open(path("onediff.json")))["info"]
     assert d["all_identical"] is False and d["identical"] == 0, out
+
+
+def test_non_numeric_column_is_refused():
+    # twice the reference, stored as text: must not hide behind an "identical" of the other columns
+    t = downstream()
+    t["tracker_simhits"] = (2 * t["tracker_simhits"]).astype(int).astype(str)
+    rc, out = gate("--ref", REF, "--test", write(t, "t_text.parquet"), "--subset", SUB, "--test-produced-by", "job 1")
+    assert rc == 3 and "not numbers" in out, out
+
+
+def test_identity_is_decided_before_averaging():
+    ref = downstream()
+    lo, hi = ref.copy(), ref.copy()
+    lo["tracks"] -= 1
+    hi["tracks"] += 1
+    rc, out = gate("--ref", REF, "--test", write(lo, "rep_lo.parquet"), write(hi, "rep_hi.parquet"), "--subset", SUB,
+                   "--average-test-replicas", "--test-produced-by", "job 1", result=path("avg.json"))
+    d = json.load(open(path("avg.json")))
+    assert d["info"]["all_identical"] is False and d["info"]["identical"] == 0, out
+    assert all(q["verdict"] != "identical" for q in d["quantities"])
+    # two replicas that both equal the reference, from another production: identical
+    a_, b_ = path("rep_same1.parquet"), path("rep_same2.parquet")
+    ref.to_parquet(a_, index=False, compression="gzip")
+    ref.to_parquet(b_, index=False, compression="zstd")
+    rc, out = gate("--ref", REF, "--test", a_, b_, "--subset", SUB, "--average-test-replicas",
+                   "--test-produced-by", "job 1", result=path("avg2.json"))
+    assert rc == 0 and json.load(open(path("avg2.json")))["info"]["all_identical"] is True, out
+
+
+def test_same_bytes_twice_as_test_replicas():
+    b = path("ref_bytes_b.parquet")
+    shutil.copy(REF, b)
+    c = path("ref_bytes_c.parquet")
+    shutil.copy(REF, c)
+    for files in ((b, b), (b, c)):
+        rc, out = gate("--ref", REF, "--test", *files, "--subset", SUB, "--average-test-replicas",
+                       "--test-produced-by", "job 1")
+        assert rc == 3 and "given once" in out, out
+
+
+def test_column_reordered_copy_of_the_reference():
+    g = generator(1)
+    cols = list(g.columns)
+    cols[3], cols[4] = cols[4], cols[3]
+    g[cols].to_parquet(path("g_reordered.parquet"), index=False)
+    rc, out = gate("--ref", GREF, "--test", path("g_reordered.parquet"), *GEN, "--mode", "generation", *EXTRA)
+    assert rc == 3 and "same events and values" in out, out
+
+
+def test_small_alpha():
+    t = write(shifted(downstream(), "tracks", 0.0001, 0.0001), "t_alpha.parquet")
+    rc, out = gate("--ref", REF, "--test", t, "--subset", SUB, "--alpha", "1e-15")
+    assert rc == 0, out
+    assert gate("--ref", REF, "--test", t, "--subset", SUB, "--alpha", "1e-320")[0] in (0, 3)
+    assert gate("--ref", REF, "--test", t, "--subset", SUB, "--alpha", "0")[0] == 3
 
 
 def test_replica_given_twice():
@@ -266,6 +321,16 @@ def test_hepmc_units():
     assert g["stable"] == 2 and g["central"] == 1 and g["pt_2_5"] == 1 and g["pt_50_inf"] == 0
     assert abs(g["central_sumpt"] - 3.0) < 1e-9
     assert all(abs(rows["MEV"][k] - g[k]) < 1e-9 for k in names), rows
+    # a second event without its own U record must not inherit the unit of the first
+    one = open(path("u_MEV.hepmc")).read().split("\n")
+    body = one[3:-2]
+    second = [x for x in open(path("u_GEV.hepmc")).read().split("\n")[3:-2] if not x.startswith("U ")]
+    open(path("u_two.hepmc"), "w").write("\n".join(one[:3] + body + second + one[-2:]))
+    try:
+        list(gen_event_summary.events(path("u_two.hepmc")))
+        raise AssertionError("a second event without a U record was accepted")
+    except SystemExit:
+        pass
     text = open(path("u_GEV.hepmc")).read().replace("U GEV MM\n", "")
     open(path("u_none.hepmc"), "w").write(text)
     for bad in ("u_none.hepmc", hepmc("u_kev.hepmc", "KEV", 1.0)):

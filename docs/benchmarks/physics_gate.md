@@ -83,8 +83,10 @@ and so does a run whose rows copy those of another run. The list of quantities i
 follow what the reference holds: a stage that is missing from the reference or from the test is an error. Any
 missing value in a summary is an error, before replicas are averaged. A divisor within five standard errors of
 zero is an error too. This covers a reference value, a sum of signed weights, a track count and a residual
-width. A file may be given once on one side, and the same path on both sides is an error: the reference cannot
-be its own test. An unpaired run that holds the same events and values as another run of either sample is an
+width. Every column of a summary other than `gen_file` must be a number, so equality and estimation read the same
+values. A file may be given once on one side, and the same path on both sides is an error: the reference cannot
+be its own test. Runs are compared with their columns in a fixed order, so a copy with reordered columns is
+still a copy. An unpaired run that holds the same events and values as another run of either sample is an
 error too. `--threshold` must be finite and positive. A misspelled or empty `--only` stops the
 tool. Nothing is filled with zero. The summary tool also stops
 if the tables of a run do not hold the same events, or if the run has another number of events than declared.
@@ -108,7 +110,8 @@ Verdict at the limit L = 0.1% (`--mode equivalence`, the default):
 
 Bit identity. The first clause of the gate is bit identity, and an exact speedup gives a test whose summary
 equals the reference in every value. The tool then gives the verdict "identical" for all quantities and ends
-with code 0. Equal summaries are written as equal bytes, so the content cannot tell such a test from a copy of
+with code 0. Equality is decided on the rows as given, replica by replica, before any averaging. A quantity is
+identical only if its computed shift and standard error are also zero. Equal summaries are written as equal bytes, so the content cannot tell such a test from a copy of
 the reference. The caller therefore states where the test was produced with `--test-produced-by`, and the tool
 records it in the result file with the hashes of the input files. Without that statement the test is refused.
 Equal summaries do not prove equal outputs: identity at the level of the files is established by
@@ -154,7 +157,8 @@ passes on the others. Each of these stops with an error and no verdict:
 - a threshold that is infinite, negative or zero.
 
 `bench/gate/test_gate.py` holds these cases and runs in CI. It also checks that a generator file in MeV gives the
-same summary as the same file in GeV, and that a residual that is not a number stops the summary tool.
+same summary as the same file in GeV, and that a residual that is not a number stops the summary tool. A generator event without its own `U` record
+stops the generator summary.
 
 A generation test without the per-run quantities gives "incomplete". The Geant4 script was tried on a login node
 without starting ddsim. A stale marker with a missing input file gave a failed run. A valid marker with 1,280
@@ -167,12 +171,17 @@ scratch. The CFS run is from jobs 62883038 and 62886018, the scratch run from jo
 (`gate_chain_determinism_golden1024.json`). The two summary files have the same SHA-256.
 
 Job scripts. Each script waits for every child by its process id and counts the failures. A Geant4 run counts only
-if the requested number of events is counted in its output file, and if its marker names the seed, the event
-count, the thread count, the commit, the SHA-256 of the input file, the DD4hep build and a hash of the geometry
-files and build settings. A chain stage is skipped only if its record lists exactly the units of the call, all
-with code 0, and was made from the same Geant4 markers and output files, at the same commit, with the same state
-of the ColliderML repository and the same configuration file of the stage. Summaries are written to a directory of the job, each checked for its event count. The job ends with
-code 0 only if every requested run id has its output from that job.
+if the requested number of events is counted in its output file. By default nothing is reused: a fresh
+production makes every run and every stage again. `G5_REUSE=1` resumes an interrupted production. A Geant4 run is
+then skipped if its marker names the seed, the event count, the thread count, the commit, the SHA-256 of the
+input file, the DD4hep build and a hash of the geometry files and build settings. A chain stage is skipped if its
+record lists exactly the units of the call, all with code 0, and its key is unchanged. The key covers the Geant4
+markers and output files, the commit, the tracked state of the ColliderML repository, the configuration file of
+the stage and the key of the stage before it. These keys are not complete: geometry files included from
+subdirectories and untracked ColliderML files are not seen
+([issue 40](https://github.com/murnanedaniel/Geant5/issues/40)). Summaries are written to a directory of the
+job, each checked for its event count. The job ends with code 0 only if every requested run id has its output
+from that job.
 
 ## The reference sample
 
