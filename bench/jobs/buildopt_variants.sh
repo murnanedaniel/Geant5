@@ -1,0 +1,68 @@
+# Build-level candidates (sourced by buildopt_role.sh). `variant <name>` sets:
+#   V_CXX       compile flags added to the image's target flags (-march=x86-64 -mtune=generic)
+#   V_LD        flags for linking shared libraries and modules
+#   V_CMAKE     more cmake arguments, for Geant4 and DD4hep alike
+#   V_BUILD_OF  for a run-time candidate: the variant whose build it runs on
+#   V_PRELOAD   library to preload in the run
+#   V_RUN_ENV   VAR=value settings for the run
+#   V_TREE      name of the source and build directories (the instrumented and the
+#               profile-guided build must share them: GCC finds the profile by these paths)
+#   V_PROFILE   1: the build needs the profile tar file G5_PROFILE_TAR
+#   V_PRELOAD_G4  1: the run preloads the Geant4 libraries of the build
+#   V_G4_TAR    a Geant4 install prefix made outside the build (post-link layout), as a tar
+#               file holding bo-<variant>-g4; the DD4hep is that of V_BUILD_OF
+# No variant but the two znver3 ones changes -march, -ffp-contract or the math flags. Whether
+# the output of a variant is that of the reference is what the gates of buildopt_role.sh test.
+# Every variant but `image` and `image-tbbmalloc` carries the exact patches of stack/patches
+# (the reference `combined` is that build with the image's flags).
+variant() {
+    V_CXX=""; V_LD=""; V_CMAKE=""; V_BUILD_OF=""; V_PRELOAD=""; V_RUN_ENV=""; V_TREE="$1"; V_PROFILE=""; V_PRELOAD_G4=""; V_G4_TAR=""; V_IMAGE=""
+    local nointerp="-fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt"
+    case "$1" in
+    combined) ;;
+    # the image build as shipped (no exact patches), and the same under the TBB allocator
+    image) V_IMAGE=1 ;;
+    image-tbbmalloc) V_IMAGE=1; V_PRELOAD=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2 ;;
+    # (a) link-time optimisation inside each shared library
+    lto) V_CMAKE="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON" ;;
+    # (d) calls inside a library bound at link time, calls between libraries without PLT stubs
+    link) V_CXX="$nointerp"; V_LD="-Wl,-Bsymbolic-functions" ;;
+    lto-link) V_CXX="$nointerp"; V_LD="-Wl,-Bsymbolic-functions"; V_CMAKE="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON" ;;
+    # (b) profile-guided optimisation: the instrumented build, and the build that uses the
+    # profile of a training run of the instrumented build (G5_PGO_TRAIN in buildopt_role.sh)
+    # Both are on top of lto-link, the build they are compared with.
+    pgo-gen) V_TREE=pgo; V_CXX="$nointerp -fprofile-generate -fprofile-update=atomic"; V_LD="-Wl,-Bsymbolic-functions"; V_CMAKE="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON" ;;
+    pgo) V_TREE=pgo; V_PROFILE=1; V_LD="-Wl,-Bsymbolic-functions"; V_CMAKE="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON"
+         V_CXX="$nointerp -fprofile-use -fprofile-correction -Wno-missing-profile -Wno-error=coverage-mismatch" ;;
+    # (d) thread-local storage of Geant4 with the initial-exec model on top of lto-link (the image
+    # has global-dynamic). Libraries with this model may fail to load with dlopen; the second
+    # variant preloads them.
+    lto-link-tls) V_CXX="$nointerp"; V_LD="-Wl,-Bsymbolic-functions"; V_CMAKE="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DGEANT4_BUILD_TLS_MODEL=initial-exec -DDD4HEP_IGNORE_GEANT4_TLS=True" ;;
+    lto-link-tlsp) V_BUILD_OF=lto-link-tls; V_PRELOAD_G4=1 ;;
+    # The same on top of the profile-guided build.
+    pgo-tls) V_TREE=pgo; V_PROFILE=1; V_LD="-Wl,-Bsymbolic-functions"
+         V_CMAKE="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DGEANT4_BUILD_TLS_MODEL=initial-exec -DDD4HEP_IGNORE_GEANT4_TLS=True"
+         V_CXX="$nointerp -fprofile-use -fprofile-correction -Wno-missing-profile -Wno-error=coverage-mismatch" ;;
+    pgo-tlsp) V_BUILD_OF=pgo-tls; V_PRELOAD_G4=1 ;;
+    # (c) post-link layout with BOLT. bolt-base is lto-link linked with relocations kept and
+    # without GCC's split of functions into hot and cold parts, which BOLT cannot rewrite.
+    # bolt is bolt-base with its Geant4 libraries rewritten by llvm-bolt from the profile of
+    # an instrumented training run (G5_BOLT_TRAIN in buildopt_role.sh).
+    bolt-base) V_CXX="$nointerp -fno-reorder-blocks-and-partition"; V_LD="-Wl,-Bsymbolic-functions -Wl,--emit-relocs"; V_CMAKE="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON" ;;
+    bolt) V_BUILD_OF=bolt-base; V_G4_TAR="${G5_BOLT_G4_TAR:?variant bolt needs G5_BOLT_G4_TAR}" ;;
+    # The same on top of the profile-guided build (the profile of pgo-gen applies: the two
+    # flags added here do not change what the instrumented build counts).
+    pgo-bolt-base) V_TREE=pgo; V_PROFILE=1; V_LD="-Wl,-Bsymbolic-functions -Wl,--emit-relocs"; V_CMAKE="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON"
+         V_CXX="$nointerp -fno-reorder-blocks-and-partition -fprofile-use -fprofile-correction -Wno-missing-profile -Wno-error=coverage-mismatch" ;;
+    pgo-bolt) V_BUILD_OF=pgo-bolt-base; V_G4_TAR="${G5_PGO_BOLT_G4_TAR:?variant pgo-bolt needs G5_PGO_BOLT_G4_TAR}" ;;
+    # (f) the instruction set of the nodes (AMD Milan), on top of lto-link. znver3 lets the compiler
+    # fuse multiply and add (FMA), which changes rounding: expected not to be bit-identical.
+    # znver3-nofma forbids the fusing by the compiler (-ffp-contract=off) while the wider vector
+    # instructions are allowed.
+    znver3) V_CXX="$nointerp -march=znver3 -mtune=znver3"; V_LD="-Wl,-Bsymbolic-functions"; V_CMAKE="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON" ;;
+    znver3-nofma) V_CXX="$nointerp -march=znver3 -mtune=znver3 -ffp-contract=off"; V_LD="-Wl,-Bsymbolic-functions"; V_CMAKE="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON" ;;
+    # (e) another allocator under the combined build: the TBB allocator that the image ships
+    tbbmalloc) V_BUILD_OF=combined; V_PRELOAD=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2 ;;
+    *) echo "unknown variant $1" >&2; return 1 ;;
+    esac
+}

@@ -1,0 +1,2 @@
+variant bolt-base key 92268a8de98f cxx='-march=x86-64 -mtune=generic -fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt -fno-reorder-blocks-and-partition' ld='-Wl,-Bsymbolic-functions -Wl,--emit-relocs' cmake='-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON'
+build_bolt-base rc=1 wall_s=76

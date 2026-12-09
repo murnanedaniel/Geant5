@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/Geant5_run12/bench/paired_timing.py", line 73, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/Geant5_run12/bench/paired_timing.py", line 64, in main
+    "loop": stats(loop), "event": stats(ev)}
+            ~~~~~^^^^^^
+  File "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/Geant5_run12/bench/paired_timing.py", line 40, in stats
+    m = sum(logs) / n
+        ~~~~~~~~~~^~~
+ZeroDivisionError: division by zero

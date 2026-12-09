@@ -1,0 +1,7 @@
+[16:53:42 nid004214] role build:bolt-base, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62923165/build-bolt-base, commit 218820081a546a5cad00b5899c13dea0dce6a07f
+[16:53:42 nid004214] builds: bolt-base
+variant bolt-base key 92268a8de98f cxx='-march=x86-64 -mtune=generic -fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt -fno-reorder-blocks-and-partition' ld='-Wl,-Bsymbolic-functions -Wl,--emit-relocs' cmake='-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON'
+build_bolt-base rc=1 wall_s=76
+[16:55:00 nid004214] build bolt-base failed
+srun: error: nid004214: task 0: Exited with exit code 1
+srun: Terminating StepId=62923165.1

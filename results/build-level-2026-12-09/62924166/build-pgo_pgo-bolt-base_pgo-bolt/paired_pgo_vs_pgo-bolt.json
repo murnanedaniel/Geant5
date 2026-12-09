@@ -1,0 +1,21 @@
+{
+ "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62924166/build-pgo_pgo-bolt-base_pgo-bolt/plugin_gate_pgo",
+ "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62924166/build-pgo_pgo-bolt-base_pgo-bolt/plugin_gate_pgo-bolt",
+ "workers": 32,
+ "loop": {
+  "pairs": 32,
+  "reference_s": 5809.038,
+  "candidate_s": 5764.43,
+  "ratio_of_sums": 0.99232,
+  "mean_log_ratio": -0.00793,
+  "stderr_log_ratio": 0.00126
+ },
+ "event": {
+  "pairs": 224,
+  "reference_s": 5076.856,
+  "candidate_s": 5038.308,
+  "ratio_of_sums": 0.99241,
+  "mean_log_ratio": -0.00799,
+  "stderr_log_ratio": 0.00052
+ }
+}

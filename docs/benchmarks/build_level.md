@@ -1,0 +1,165 @@
+# Build-level speedups of Geant4 and DD4hep
+
+WP2. Measured on 2026-12-09 in the pinned image on Perlmutter CPU nodes. The telemetry page shows about half of
+the cycles stalled on instruction fetch, so this page tests changes to how the code is compiled, linked and laid
+out, with the source unchanged. Every candidate starts from the combined exact build
+([page](exact_combined.md)): Geant4 11.3.2 and DD4hep `a3fdbc43` with the three patches of `stack/patches`. Result
+files are in `results/build-level-2026-12-09/`.
+
+## What the image build uses
+
+Read from the Spack records in the image (`.spack/spack-configure-args.txt`, `spack-build-env.txt`) and from the
+libraries.
+
+| Setting | Image build |
+|---|---|
+| Compiler | GCC 13.3.0, GNU ld 2.42 |
+| Build type | Release (Geant4 adds `-O3 -fno-trapping-math -ftree-vectorize -fno-math-errno`) |
+| Target | `-march=x86-64 -mtune=generic` |
+| Link-time optimisation, profile guidance | none |
+| Calls between functions of one library | through the PLT (`libG4processes.so` has 10,046 PLT slots) |
+| Thread-local storage of Geant4 | `GEANT4_BUILD_TLS_MODEL=global-dynamic` |
+| Tools in the image | no `llvm-bolt`, no jemalloc or tcmalloc; the TBB allocator (`libtbbmalloc_proxy.so`) is there |
+| Huge pages on the compute nodes | transparent huge pages `always` for anonymous memory; none for library text |
+
+No candidate below changes `-march`, `-ffp-contract` or the math flags, except the two labelled `znver3`. Without
+FMA instructions in the target the compiler cannot fuse a multiply with an add, which is the usual way a rebuild
+changes rounding, so identical output is expected and the gates test it.
+
+## Method
+
+`bench/jobs/buildopt_role.sh` builds the variants of `bench/jobs/buildopt_variants.sh` and runs them side by side
+on one node, on interleaved cores, as in the exact pages:
+
+| Step | Layout of each pool | Events | What is compared |
+|---|---|---|---|
+| Timing screen and one-thread gate | 32 one-thread processes x 8 events | golden events 0 to 255 | every event and collection (`bench/gate/bitwise.py`); CPU time of the event loop paired by worker (`bench/paired_timing.py`) |
+| Threaded gate | 16 processes x 8 threads x 16 events | golden events 0 to 255 | every event and collection, on DD4hep builds that also carry the per-event seeding patch of issue 10 |
+| Long run | 16 processes x 8 threads x 1,024 events, seed 3001 | all golden events in every process | the ledger figure; one build per node, with the combined build and the stock image build on other nodes of the same job |
+
+A comparison counts only if all workers of both pools ended without error and 256 events were compared. Builds
+are stored as tar files and reused between jobs, keyed by a checksum of sources, patches, build scripts and
+flags.
+
+## Screen of the candidates
+
+The log ratio is candidate over reference, CPU time of the event loop, mean over 32 workers with its standard
+error. Negative is faster.
+
+| Candidate | Reference | Log ratio (s.e.) | One thread | 16 x 8 | Job |
+|---|---|---|---|---|---|
+| LTO alone | combined | +0.0088 (0.0019) | identical | | 62921184 |
+| link options | combined | -0.0213 (0.0013) | identical | | 62921184 |
+| link options | combined | -0.0151 (0.0012) | identical | identical | 62922401 |
+| LTO with link options | combined | -0.0683 (0.0024) | identical | | 62921184 |
+| LTO with link options | combined | -0.0609 (0.0012) | identical | identical | 62922401 |
+| profile-guided | LTO with link options | -0.1074 (0.0017) | identical | identical | 62922672 |
+| TLS `initial-exec` | LTO with link options | does not load | | | 62922672 |
+| TLS `initial-exec`, Geant4 preloaded | LTO with link options | -0.0166 (0.0019) | identical | | 62922672 |
+| TLS `initial-exec`, Geant4 preloaded | LTO with link options | -0.0277 (0.0017) | identical | identical | 62923253 |
+| BOLT base | LTO with link options | -0.0069 (0.0014) | identical | identical | 62923594 |
+| BOLT on the Geant4 libraries | LTO with link options | -0.0434 (0.0014) | identical | identical | 62923594 |
+| BOLT base, profile-guided | profile-guided | +0.0038 (0.0012) | identical | identical | 62924166 |
+| BOLT, profile-guided | profile-guided | -0.0079 (0.0013) | identical | identical | 62924166 |
+| TLS `initial-exec`, preloaded, profile-guided | profile-guided | -0.0347 (0.0012) | identical | identical | 62924166 |
+| TBB allocator preloaded | combined | -0.0369 (0.0013) | different | | 62921184 |
+| `-march=znver3` | LTO with link options | +0.0075 (0.0064) | different | | 62924497 |
+| `-march=znver3 -ffp-contract=off` | LTO with link options | +0.0167 (0.0015) | identical | | 62924497 |
+
+The candidates:
+
+- LTO: `-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON` for Geant4 and DD4hep. It acts inside each shared library.
+- Link options: `-fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt` at compile time and
+  `-Wl,-Bsymbolic-functions` at link time. A call inside a library is bound when the library is linked, and a
+  call between libraries goes through the GOT without a PLT stub.
+- Profile-guided: LTO with link options, built with `-fprofile-use` from the profile of an instrumented build
+  (`-fprofile-generate -fprofile-update=atomic`). The training run is 32 one-thread processes on golden
+  events 512 to 575, which the gate and the screen do not use.
+- TLS `initial-exec`: `-DGEANT4_BUILD_TLS_MODEL=initial-exec`, and `-DDD4HEP_IGNORE_GEANT4_TLS=True` because
+  DD4hep refuses such a Geant4 at configure time.
+- BOLT: `llvm-bolt` 18.1.8, built in the image from the LLVM source (`bench/jobs/boltbuild_role.sh`). The base is
+  the build relinked with `-Wl,--emit-relocs` and compiled with `-fno-reorder-blocks-and-partition`. The Geant4
+  libraries are instrumented, run on the training events, and rewritten with `-reorder-blocks=ext-tsp
+  -reorder-functions=hfsort -split-functions -split-all-cold`. All 31 libraries were instrumented and 26 were
+  rewritten. For the other five the training run wrote no profile file (`bolt_libs.txt`), and they stay as built.
+- TBB allocator: `libtbbmalloc_proxy.so.2` of the image in `LD_PRELOAD`, under the combined build.
+- `znver3`: LTO with link options for the instruction set of the nodes, once as the compiler does it and once
+  with the fusing of multiply and add forbidden.
+
+What the screen says:
+
+- LTO alone is 0.9% slower. With the link options it saves 6 to 7%, three to four times what the link options
+  save alone. GCC does not optimise across the exported functions of a shared library while they may be
+  interposed, so LTO has little to work on until interposition is switched off.
+- Profile guidance saves a further 10% and is the largest single step.
+- BOLT, base build and rewrite together, saves 4.2% against LTO with link options and 0.8% against the
+  profile-guided build. The rewrite alone, against its own base, is 3.6% and 1.2%. The profile-guided compiler
+  already lays the code out by the same kind of profile, so the extra tool is not worth carrying.
+- The `initial-exec` model only loads when the Geant4 libraries are preloaded. Loaded the usual way, every
+  worker stops with `libG4particles.so: cannot allocate memory in static TLS block`. Preloaded, it saves 2 to 3% and passes both gates. The
+  model and the preloading are not separated in this test.
+- The TBB allocator is 3.6% faster and lowers the summed peak RSS of the pool from 62.3 to 58.7 GiB, and it fails
+  the bitwise gate. The events differ in the four endcap tracker collections and their particle links only. For
+  the image build under the same allocator (job 62922744) a comparison without regard to order finds the same
+  hits in every event; that is written up on its own page.
+- `-march=znver3` gives no gain here. As the compiler does it the output differs in all 256 events, as expected. The
+  pairs still have the same input events and seeds, but the simulated tracks diverge, so the timing error is
+  larger. Without the fusing the output is identical in the one-thread gate and the build is 1.7% slower.
+
+The first job (62921184) reached its time limit on the node of the two LTO pools after the fingerprints were
+written. Their comparisons were made afterwards on the login node from the files of the job (`offline_*` in its
+result directory; 256 events compared in each), and job 62922401 repeated the gate inside the job. LTO alone has
+the offline comparison only.
+
+Not tried: huge pages for library text (the image has no tool to remap it, and anonymous memory has them
+already), static Geant4 libraries (DD4hep loads Geant4 from several plugin libraries, which would each carry a
+copy), and prelinking.
+
+## LTO with link options: long run
+
+Job 62923237 ran the long run of four builds at once, one node each. The fourth is the profile-guided build,
+which is not part of this change.
+
+| Build (job 62923237) | Events per node-hour, outer | node-ms per event | In the event loops | CPU-s per event (loop) | Peak of the summed worker RSS (GiB) |
+|---|---|---|---|---|---|
+| stock, image build | 13,692 | 262.9 | 14,249 | 31.26 | 91.0 |
+| combined exact build | 14,715 | 244.7 | 15,228 | 29.23 | 99.7 |
+| LTO with link options | 16,039 | 224.5 | 16,430 | 27.05 | 98.2 |
+
+LTO with link options needs 8.3% fewer node-ms per event than the combined build of the same job, and 7.5% less
+CPU per event in the loop. Against the stock run of the same job it is 14.6% fewer node-ms. This is one long run
+per build on separate nodes; single pairs have scattered by 1 to 3% in the exact jobs. The two screens (5.9% and
+6.6% of loop CPU) are the measure of the effect, and the long run is the ledger figure. The summed peak RSS is 1.5 GiB below that of the combined build.
+
+Identity against the combined build, 256 golden events and 37 collections:
+
+| Check | Job | Result |
+|---|---|---|
+| One thread | 62921184, 62922401 | identical |
+| 16 x 8 threads, both sides on the seeding patch | 62922401 | identical |
+
+The combined build is bit-identical to the image build with one thread ([page](exact_combined.md)). The long
+run itself gives the throughput. It is not an identity check: without the seeding patch a run with threads is
+not reproducible (issue 10).
+
+## Change to the sw recipe
+
+Nothing here is a new package. For the image, the Geant4 and DD4hep packages of the sw recipe would get:
+
+- `CMAKE_INTERPROCEDURAL_OPTIMIZATION=ON`;
+- `-fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt` in the C++ flags;
+- `-Wl,-Bsymbolic-functions` in the shared and module linker flags.
+
+`stack/build_geant4.sh` and `stack/build_dd4hep.sh` take these as `G5_CXX_FLAGS`, `G5_LD_FLAGS` and
+`G5_CMAKE_EXTRA`; unset, they build as the image does. With `-Bsymbolic-functions` a library calls its own
+functions directly, so a tool that replaces a Geant4 function by preloading another definition no longer
+reaches the calls inside the library. Nothing in our chain does that.
+
+## What was not checked
+
+- Bit identity beyond the first 256 golden events.
+- Physics lists other than `FTFP_BERT`, and samples other than ttbar without pile-up.
+- The build time with LTO against without. Three builds at once on one node took about 9.5 minutes each,
+  with LTO or without.
+- Whether the gain holds for the libraries we did not rebuild (CLHEP, ROOT, podio and EDM4hep are those of the
+  image).

@@ -1,0 +1,2 @@
+variant pgo-bolt-base key 881fc9214b7f cxx='-march=x86-64 -mtune=generic -fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt -fno-reorder-blocks-and-partition -fprofile-use -fprofile-correction -Wno-missing-profile -Wno-error=coverage-mismatch' ld='-Wl,-Bsymbolic-functions -Wl,--emit-relocs' cmake='-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON'
+build_pgo-bolt-base rc=0 wall_s=226

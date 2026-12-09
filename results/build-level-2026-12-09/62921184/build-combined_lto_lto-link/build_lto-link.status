@@ -1,0 +1,2 @@
+variant lto-link key e6cc9d028f81 cxx='-march=x86-64 -mtune=generic -fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt' ld='-Wl,-Bsymbolic-functions' cmake='-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON'
+build_lto-link rc=0 wall_s=571

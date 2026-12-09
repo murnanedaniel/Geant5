@@ -1,0 +1,57 @@
+[15:51:24 nid005733] role build:combined,link,tbbmalloc, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62921184/build-combined_link_tbbmalloc, commit 4e47aaa52af21d56e4a759628cec8dbd0425e8a1
+[15:51:24 nid005733] builds: combined link
+variant combined key 7682c1e3752d cxx='-march=x86-64 -mtune=generic' ld='' cmake=''
+build_combined rc=0 wall_s=440
+variant link key 0b943e11791a cxx='-march=x86-64 -mtune=generic -fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt' ld='-Wl,-Bsymbolic-functions' cmake=''
+build_link rc=0 wall_s=437
+[15:59:13 nid005733] gate: combined link tbbmalloc side by side
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62921184/build-combined_link_tbbmalloc/fingerprint_gate_combined.json
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62921184/build-combined_link_tbbmalloc/fingerprint_gate_link.json
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62921184/build-combined_link_tbbmalloc/fingerprint_gate_tbbmalloc.json
+combined vs link: BIT-IDENTICAL
+combined vs tbbmalloc: DIFFERENT
+== combined vs link
+{
+ "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62921184/build-combined_link_tbbmalloc/plugin_gate_combined",
+ "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62921184/build-combined_link_tbbmalloc/plugin_gate_link",
+ "workers": 32,
+ "loop": {
+  "pairs": 32,
+  "reference_s": 6919.05,
+  "candidate_s": 6771.404,
+  "ratio_of_sums": 0.97866,
+  "mean_log_ratio": -0.02134,
+  "stderr_log_ratio": 0.00125
+ },
+ "event": {
+  "pairs": 224,
+  "reference_s": 6041.592,
+  "candidate_s": 5913.959,
+  "ratio_of_sums": 0.97887,
+  "mean_log_ratio": -0.02081,
+  "stderr_log_ratio": 0.00058
+ }
+}
+== combined vs tbbmalloc
+{
+ "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62921184/build-combined_link_tbbmalloc/plugin_gate_combined",
+ "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62921184/build-combined_link_tbbmalloc/plugin_gate_tbbmalloc",
+ "workers": 32,
+ "loop": {
+  "pairs": 32,
+  "reference_s": 6919.05,
+  "candidate_s": 6666.149,
+  "ratio_of_sums": 0.96345,
+  "mean_log_ratio": -0.03687,
+  "stderr_log_ratio": 0.00131
+ },
+ "event": {
+  "pairs": 224,
+  "reference_s": 6041.592,
+  "candidate_s": 5821.307,
+  "ratio_of_sums": 0.96354,
+  "mean_log_ratio": -0.03751,
+  "stderr_log_ratio": 0.00068
+ }
+}
+[16:05:34 nid005733] role build:combined,link,tbbmalloc done
