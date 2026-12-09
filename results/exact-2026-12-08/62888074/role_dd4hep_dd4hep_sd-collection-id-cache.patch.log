@@ -1,0 +1,11 @@
+[18:12:17 nid200105] role dd4hep:dd4hep/sd-collection-id-cache.patch, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62888074/sd-collection-id-cache, commit 3c2c5c47f29d518d5952bb2dbf0262a8fe7470cb
+build_candidate rc=0 wall_s=56
+build_control rc=0 wall_s=59
+gate taken from /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62885738/sd-collection-id-cache
+[18:14:07 nid200105] long run sd-collection-id-cache
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62888074/sd-collection-id-cache/throughput_16x8_longrun_sd-collection-id-cache.json
+throughput 16x8: 14302.7 events/node-hour steady, 13735.3 outer, peak node 91.76 GB, worker peak 6234.3 MB
+[19:26:08 nid200105] allocation count
+control allocs_2_events 398203852 allocs_4_events 420517162 allocs_events_2_3 22313310
+candidate allocs_2_events 377554993 allocs_4_events 388188557 allocs_events_2_3 10633564
+[19:28:17 nid200105] role dd4hep:dd4hep/sd-collection-id-cache.patch done

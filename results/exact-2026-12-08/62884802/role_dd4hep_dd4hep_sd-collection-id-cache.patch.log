@@ -1,0 +1,12 @@
+[17:04:19 nid004752] role dd4hep:dd4hep/sd-collection-id-cache.patch, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62884802/sd-collection-id-cache, commit 93a6a2e92d8ee52b51078e755377e2ff1b1f80f6
+build_candidate rc=0 wall_s=57
+build_control rc=0 wall_s=58
+[17:05:52 nid004752] gate: image, control, candidate side by side
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62884802/sd-collection-id-cache/fingerprint_image.json
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62884802/sd-collection-id-cache/fingerprint_control.json
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62884802/sd-collection-id-cache/fingerprint_candidate.json
+image vs candidate: BIT-IDENTICAL
+image vs control: BIT-IDENTICAL
+control vs candidate: BIT-IDENTICAL
+[17:12:50 nid004752] long run skipped (G5_LONGRUN=0)
+[17:12:50 nid004752] role dd4hep:dd4hep/sd-collection-id-cache.patch done
