@@ -5,8 +5,9 @@ event of the chain, and most of its steps are in the calorimeters. This page tes
 made, against the physics gate of [decision 0005](../decisions/0005-physics-gate-design.md). Result files are in
 `results/calo-steps-2026-12-09/`.
 
-No change on this page is accepted yet. The candidate that survives the gate so far is G4HepEm for photons only,
-with Woodcock tracking in the two ECal regions (`hepem_g_wdt` below). Its 80-run confirmation is in the gate section.
+No change on this page is accepted. The closest is G4HepEm for photons only, with Woodcock tracking in the two ECal
+regions (`hepem_g_wdt` below). On the full reference it leaves the calorimeter quantities unchanged within the gate,
+but the simulated hits of two long-strip tracker detectors move by about 0.25%, so it does not pass.
 
 ## The candidates
 
@@ -84,8 +85,17 @@ flags, since the WP2 profile holds no counts for them.
 | `pgo-hepem_nomsteps_wdt` | `combined` | 0.719 | -0.330 (0.005) |
 | `hepem_nomsteps_wdt` | `combined` | 0.811 | -0.210 (0.005) |
 
-The two gains mostly add. Added as independent, the log ratios give -0.334; together they measure -0.330. The
-photon gain is a little smaller on the profile-guided build (-0.093 against -0.109).
+The two gains only partly add. If they were independent, the log ratio of `pgo-hepem_nomsteps_wdt` to `combined`
+would be the sum of the two separate gains:
+
+| | Log ratio to `combined` |
+|---|---|
+| `pgo-combined` | -0.158 |
+| `hepem_nomsteps_wdt` | -0.210 |
+| sum of the two | -0.368 |
+| measured together | -0.330 |
+
+The photon gain is also smaller on the profile-guided build (-0.093 against -0.109, from different jobs).
 
 ## Where the time goes
 
@@ -197,9 +207,39 @@ the MSC model above 100 MeV; we posit that this moves the energy scale, but no v
 
 ### `hepem_g_wdt` at 80 runs
 
-GATE80_PLACEHOLDER
+All 80 reference runs, 102,400 paired events (jobs 62921743, 62926880 and 62931561). The result is **not a pass**:
+19 quantities pass, 45 are unresolved and 2 fail. The tool ends with code 4, "fails, none of which stands at the
+family-wise level".
 
-## Ruled out
+| Quantity | Shift % (s.e.), 80 runs | Verdict |
+|---|---|---|
+| tracker_simhits_det6 (long-strip endcap, negative z) | +0.267 (0.078) | fail |
+| tracker_simhits_det7 (long-strip barrel) | +0.246 (0.070) | fail |
+| tracker_simhits_det8 (long-strip endcap, positive z) | +0.112 (0.078) | unresolved |
+| tracker_simhits | +0.075 (0.037) | unresolved |
+| tracker_hit_channels | +0.082 (0.049) | unresolved |
+| particles | +0.045 (0.044) | unresolved |
+| calo_cells | -0.002 (0.023) | pass |
+| calo_energy | -0.004 (0.018) | pass |
+| calo_clusters | -0.018 (0.029) | pass |
+| pfos | -0.021 (0.029) | pass |
+| tracks | -0.008 (0.018) | pass |
+
+The two failures do not stand as shifts beyond 0.1% once the 66 quantities are allowed for. But each is about 3.5
+standard errors from zero, which is unlikely by chance even among 66 quantities. The 56 runs that were not part of
+the earlier stages show both again (`gate56_hepem_g_wdt`): +0.40% (0.09) and +0.27% (0.08). We posit that the shift
+is real. This variant also hands the photons in the tracker to G4HepEm, which has no Rayleigh scattering and its own
+photoelectric model; no run isolates either. The digitised hits of the same detectors are unresolved at +0.10%
+(0.08) and -0.01% (0.07).
+
+A full pass was out of reach at this size in any case. With no true shift, only 12 of the 66 quantities would pass
+with a probability of 0.9, so a variant that is not bit-identical leaves many quantities unresolved.
+
+The first 8 and 24 runs are part of the 80, so the three stages are not independent tests. The job is marked FAILED
+in Slurm because each node compared its own 14 runs with the number of summaries in a folder shared by four nodes.
+All 56 summaries are complete, with 1,280 events each, and the check is fixed in `calo_grid_node.sh`.
+
+## Not accepted
 
 | Candidate | What was measured | Why it is out |
 |---|---|---|
@@ -209,7 +249,8 @@ GATE80_PLACEHOLDER
 | G4HepEm for e-/e+ with its combined step (`hepem`, `hepem_wdt`, `hepem_e`) | gate at 8 and 80 runs | tracker and calo_cells shifts of 1 to 2.5% |
 | G4HepEm in the calorimeters only (`hepem_calo*`) | gate at 8 runs | calo_cells -2%, particles -0.9% |
 | G4HepEm for e-/e+ without the combined step (`hepem_nomsteps_wdt`) | gate at 24 runs | calo_energy +0.22% |
-| Photons only, calorimeters only (`hepem_calo_g_wdt`) | -0.063 (0.005) | a third less gain than `hepem_g_wdt`, no gate difference at 8 runs |
+| G4HepEm for photons only with Woodcock tracking (`hepem_g_wdt`) | gate at 80 runs | long-strip simulated hits about +0.25% |
+| Photons only, calorimeters only (`hepem_calo_g_wdt`) | -0.063 (0.005) | about 40% less gain than `hepem_g_wdt`; no failure at 8 runs. Not taken further, but it keeps stock photons in the tracker, where `hepem_g_wdt` fails |
 | Native Geant4 photon Woodcock tracking | not in Geant4 11.3.2 (no such code or command) | exists in the ATLAS fork only; superseded by the analytic free flight of WP10 |
 
 ## Slab navigator bound
@@ -222,7 +263,7 @@ of a step is the volume below the ECal envelope, a stave.
 
 | Question | Answer |
 |---|---|
-| Are the staves lateral stacks of uniform layers? | yes: all 32 staves have 383 parallel planes (48 layers of 8 slices); 99.5% to 99.9% of the boundary points inside a stave are on them |
+| Are the staves lateral stacks of uniform layers? | yes: all 32 have 383 inner planes (48 layers of 8 slices); 99.5% to 99.8% of the boundary points inside a stave are on them |
 | Steps predicted exactly by a slab navigator, photons | 99.47% |
 | Steps predicted exactly by a slab navigator, neutrons | 99.30% |
 | Steps that leave their stave (all particles) | 0.25% of 775 million ECal steps |
@@ -231,7 +272,8 @@ of a step is the volume below the ECal envelope, a stave.
 | Same, 90th percentile | photons 24, neutrons 38 |
 
 A step is predicted exactly if it ends on the next plane along its direction, or ends by physics before that plane.
-Electron steps are predicted less often (94% of e-), because they curve in the field.
+The planes are read from the boundary points of the same trace. They were not compared with the geometry description. Electron steps are
+predicted less often (94% of e-); field and multiple scattering both bend them, and the trace does not separate the two.
 
 The bound uses the `combined` step profile and the call-graph shares of the [telemetry page](telemetry.md). The
 navigation shares are whole-detector figures; shares for the ECal alone were not measured.
@@ -268,6 +310,6 @@ is mostly gone, and about 4 to 5% is left from neutrons.
 | 62924954, 62926964 | timing screens | 0.7 |
 | 62926880 | 24-run stage | 2.75 |
 | 62932022 | slab trace | 0.05 |
-| 62931561 | `hepem_g_wdt` 80-run confirmation | COST80_PLACEHOLDER |
+| 62931561 | `hepem_g_wdt` 80-run confirmation | 5.96 |
 
-The WP4 budget is 60 node-hours.
+In total 38.1 of the 60 node-hours of the WP4 budget.

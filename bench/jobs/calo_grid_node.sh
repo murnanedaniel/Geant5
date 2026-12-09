@@ -25,20 +25,21 @@ for c in "$@"; do
       export G5_PLUGIN_PATH="$P/benchplugin:$P/plugin:$P/g4hepem/lib" G5_STEERING_ARGS="$CALO_STEERING"
       if [ "$CALO_BUILD" = combined ]; then export G5_G4_PREFIX="$P/geant4" G5_DD4HEP_PREFIX="$P/dd4hep"; fi
       bash "$G5_REPO_DIR/bench/gate/reference_g4.sh" "$G5_REF_INPUT" "$G5_SCRATCH/wp4g_$c/g4" "$threads" "$ev" $G5_GRID_RUNS
-    ) > "$res/g4_$c.log" 2>&1 &
+    ) > "$res/g4_${c}_$(hostname).log" 2>&1 &
 done
 wait
-stamp "Geant4 stage done: $(grep -h "reference Geant4 done" "$res"/g4_*.log 2>/dev/null | wc -l) configurations reported"
+stamp "Geant4 stage done: $(grep -h "reference Geant4 done" "$res"/g4_*_"$(hostname)".log 2>/dev/null | wc -l) configurations reported"
 bad=0
 for i in "${!names[@]}"; do
     c="${names[$i]}"
     ( export G5_REF_GROUP="${c}_$(hostname)"   # a configuration can be spread over several nodes
       bash "$G5_REPO_DIR/bench/gate/reference_chain.sh" "${g4dirs[$i]}" "$G5_SCRATCH/wp4g_$c/chain" "$res/chain_$c" \
-          "$res/summaries_$c" "$G5_REF_INPUT" $G5_GRID_RUNS ) > "$res/chain_$c.log" 2>&1 &
+          "$res/summaries_$c" "$G5_REF_INPUT" $G5_GRID_RUNS ) > "$res/chain_${c}_$(hostname).log" 2>&1 &
 done
 wait
 for c in "${names[@]}"; do
-    n=$(ls "$res/summaries_$c"/run_*.parquet 2>/dev/null | wc -l)
+    n=0   # only this node's runs: the nodes of a full-size confirmation share the summaries directory
+    for r in $G5_GRID_RUNS; do [ -s "$res/summaries_$c/run_$r.parquet" ] && n=$((n + 1)); done
     stamp "configuration $c: $n summaries"
     [ "$n" -eq "$(echo $G5_GRID_RUNS | wc -w)" ] || bad=$((bad + 1))
 done

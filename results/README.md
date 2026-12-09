@@ -196,5 +196,5 @@ and the slab trace. `gate/` holds the gate results (`gate8_<variant>`, `gate24_<
 | 62924976 | interactive, 1 | `hepem_nomsteps_wdt` at 8 runs |
 | 62926880 | interactive, 1 | runs 1016 to 1046 of `hepem_nomsteps_wdt` and `hepem_g_wdt` (24-run gate) |
 | 62926964 | debug, 1 | timing screens on the profile-guided build of WP2 |
-| 62931561 | interactive, 4 | runs 1048 to 1158 of `hepem_g_wdt` (80-run gate) |
+| 62931561 | interactive, 4 | runs 1048 to 1158 of `hepem_g_wdt` (80-run gate); marked FAILED by a wrong count in the node script, all 56 summaries complete |
 | 62932022 | debug, 1 | 64-event shadow trace of the ECal steps (`slab64/`) |
