@@ -139,7 +139,7 @@ if [ "${G5_GATE:-1}" = 0 ]; then
     # ... and, when it is to allow a long run, only if that gate was run (not copied) on the
     # same inputs: source, ordered base patches and candidate patch, all by checksum.
     if [ "${G5_LONGRUN:-1}" != 0 ]; then
-        if [ -f "$from/gate_from.txt" ] || ! cmp -s "$from/gate_inputs.txt" "$res/gate_inputs.txt"; then
+        if [ -f "$from/gate_from.txt" ] || grep -q " unknown$" "$res/gate_inputs.txt" || ! cmp -s "$from/gate_inputs.txt" "$res/gate_inputs.txt"; then
             stamp "gate of $from was copied or has other inputs: no reuse for a long run"; exit 1
         fi
     fi
