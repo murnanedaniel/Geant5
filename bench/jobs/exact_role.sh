@@ -93,6 +93,12 @@ geant4)
     builder="$G5_REPO_DIR/stack/build_geant4.sh" ;;
 *) echo "unknown kind $kind" >&2; exit 2 ;;
 esac
+# The inputs of the gate: the pristine source, the base patches in the order applied, the candidate.
+{ if [ "$kind" = dd4hep ]; then echo "source dd4hep $(git -C "$pristine" rev-parse HEAD 2>/dev/null || echo unknown)"
+  else echo "source geant4 $(sha256sum "$src/geant4.tar.gz" | cut -d' ' -f1)"; fi
+  for p in "${base_dd4hep[@]}"; do echo "base $(sha256sum "$p" | cut -d" " -f1) $(basename "$p")"; done
+  echo "candidate $(cut -d' ' -f1 "$res/patch.sha256") $(basename "$patchfile")"
+} > "$res/gate_inputs.txt"
 for b in control candidate; do
     tree="/tmp/g5src/$kind-$name-$b"
     rm -rf "$tree" "/tmp/g5build/$kind-$name-$b" "/tmp/g5install/$kind-$name-$b"
@@ -130,11 +136,12 @@ if [ "${G5_GATE:-1}" = 0 ]; then
     if [ "$(cut -d' ' -f1 "$from/patch.sha256")" != "$(cut -d' ' -f1 "$res/patch.sha256")" ]; then
         stamp "gate of $from is for another patch file: no reuse"; exit 1
     fi
-    # ... and, when it is to allow a long run, for the same DD4hep base patches (compared by
-    # file name). A threaded-gate role without long run only carries the summary along.
-    bases() { tr ' ' '\n' < "$1" | grep '\.patch$' | sed 's|.*/||' | sort | tr '\n' ' '; }
-    if [ "${G5_LONGRUN:-1}" != 0 ] && { [ ! -f "$from/base_patches.txt" ] || [ "$(bases "$from/base_patches.txt")" != "$(bases "$res/base_patches.txt")" ]; }; then
-        stamp "gate of $from has other DD4hep base patches: no reuse"; exit 1
+    # ... and, when it is to allow a long run, only if that gate was run (not copied) on the
+    # same inputs: source, ordered base patches and candidate patch, all by checksum.
+    if [ "${G5_LONGRUN:-1}" != 0 ]; then
+        if [ -f "$from/gate_from.txt" ] || ! cmp -s "$from/gate_inputs.txt" "$res/gate_inputs.txt"; then
+            stamp "gate of $from was copied or has other inputs: no reuse for a long run"; exit 1
+        fi
     fi
     cp "$from/gate_summary.txt" "$res/gate_summary.txt"
     echo "gate taken from $G5_GATE_FROM/$pname" | tee "$res/gate_from.txt"
