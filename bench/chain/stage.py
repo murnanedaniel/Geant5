@@ -57,8 +57,22 @@ def parse_units(s):
     return out
 
 
+def profiled(cmd, unit):
+    """With G5_CPROFILE_DIR set, run the stage's Python script under cProfile, one profile per unit."""
+    d = os.environ.get("G5_CPROFILE_DIR")
+    if not d:
+        return cmd
+    for script in ("convert_reco_tables.py", "package_native_parquet.py", "pandora_reco.py", "digi_and_reco.py"):
+        cmd = cmd.replace("python3 %s" % script, "python3 -m cProfile -o %s/%s.prof %s" % (d, unit, script))
+    return cmd
+
+
 def inner_command(a, unit):
     """The command of one unit inside the image. `unit` is an int, or a shell word such as "$1"."""
+    return profiled(_inner_command(a, unit), unit)
+
+
+def _inner_command(a, unit):
     repo = a.cml_repo
     unit = str(unit)
     wrap = "python3 %s %s/units/%s.cpu.json" % (os.path.join(HERE, "cpu_wrap.py"), a.work, unit)
