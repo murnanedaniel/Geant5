@@ -130,9 +130,10 @@ if [ "${G5_GATE:-1}" = 0 ]; then
     if [ "$(cut -d' ' -f1 "$from/patch.sha256")" != "$(cut -d' ' -f1 "$res/patch.sha256")" ]; then
         stamp "gate of $from is for another patch file: no reuse"; exit 1
     fi
-    # ... and for the same DD4hep base patches (compared by file name).
+    # ... and, when it is to allow a long run, for the same DD4hep base patches (compared by
+    # file name). A threaded-gate role without long run only carries the summary along.
     bases() { tr ' ' '\n' < "$1" | grep '\.patch$' | sed 's|.*/||' | sort | tr '\n' ' '; }
-    if [ ! -f "$from/base_patches.txt" ] || [ "$(bases "$from/base_patches.txt")" != "$(bases "$res/base_patches.txt")" ]; then
+    if [ "${G5_LONGRUN:-1}" != 0 ] && { [ ! -f "$from/base_patches.txt" ] || [ "$(bases "$from/base_patches.txt")" != "$(bases "$res/base_patches.txt")" ]; }; then
         stamp "gate of $from has other DD4hep base patches: no reuse"; exit 1
     fi
     cp "$from/gate_summary.txt" "$res/gate_summary.txt"
