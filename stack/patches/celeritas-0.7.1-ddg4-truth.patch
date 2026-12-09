@@ -47,3 +47,34 @@ index 569a6ce..ba67bbb 100644
      track.SetUserInformation(nullptr);
      track.SetCreatorProcess(placeholder_);
      return track;
+diff --git a/src/ddceler/CelerPhysics.cc b/src/ddceler/CelerPhysics.cc
+index b37fbe1..ed4fc7a 100644
+--- a/src/ddceler/CelerPhysics.cc
++++ b/src/ddceler/CelerPhysics.cc
+@@ -6,6 +6,7 @@
+ //---------------------------------------------------------------------------//
+ #include "CelerPhysics.hh"
+ 
++#include <exception>
+ #include <utility>
+ #include <DD4hep/Detector.h>
+ #include <DD4hep/FieldTypes.h>
+@@ -203,7 +204,17 @@ SetupOptions CelerPhysics::make_options()
+     // Get field tracking parameters from DD4hep FieldSetup action
+     // These parameters are set in the steering file (runner.field.*)
+     dd4hep::sim::Geant4Action* field_action = nullptr;
+-    if (auto* config_phase = context()->kernel().getPhase("configure"))
++    // Geant5 patch: a multithreaded ddsim has no "configure" phase and getPhase throws.
++    dd4hep::sim::Geant4ActionPhase* config_phase = nullptr;
++    try
++    {
++        config_phase = context()->kernel().getPhase("configure");
++    }
++    catch (std::exception const&)
++    {
++        config_phase = nullptr;
++    }
++    if (config_phase)
+     {
+         // Find the MagFieldTrackingSetup action in the configure phase
+         for (auto const& [action, callback] : config_phase->members())

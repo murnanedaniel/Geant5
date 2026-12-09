@@ -295,7 +295,12 @@ def run_pool(specs, out_dir, keep_output=False, keep_series=False, log=print):
         def pre(cpus=cpus):
             if cpus:
                 os.sched_setaffinity(0, cpus)
-        p = subprocess.Popen(cmd, stdout=logf, stderr=subprocess.STDOUT, preexec_fn=pre, cwd=wdir)
+        env = None
+        n_gpu = int(os.environ.get("G5_WORKER_GPUS", "0"))
+        if n_gpu > 0:
+            # GPU offload runs: worker i uses device i modulo the number of devices.
+            env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(len(procs) % n_gpu))
+        p = subprocess.Popen(cmd, stdout=logf, stderr=subprocess.STDOUT, preexec_fn=pre, cwd=wdir, env=env)
         procs[spec["tag"]] = {"spec": spec, "pid": p.pid, "popen": p, "log": logf, "wdir": wdir,
                               "start": time.monotonic(), "cmd": cmd}
     mon = Monitor({t: w["pid"] for t, w in procs.items()}, keep_series=keep_series)
