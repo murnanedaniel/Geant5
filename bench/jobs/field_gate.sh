@@ -1,28 +1,29 @@
 #!/usr/bin/env bash
-# WP9 null field manager on the profile-guided build, one node: paired timing, then the
-# physics gate on a few reference runs (docs/benchmarks/physics_gate.md).
+# WP9 field changes on the profile-guided build, one node: paired timing of three arms (the
+# build alone, G5_NULL_FIELD, G5_NULL_FIELD with G5_UNIFORM_FIELD), then the physics gate of
+# the third arm on a few reference runs (docs/benchmarks/physics_gate.md).
 #
 #   source bench/jobs/env_perlmutter.sh     # plus G5_REPO_DIR, G5_REF_INPUT, the chain settings G5_CML_*
-#   G5_PGO_TARS="<pgo tar> <pgo -mt tar>" G5_NULL_FIELD=<prefixes> G5_GRID_RUNS="1000 1002 ..." \
+#   G5_PGO_TARS="<pgo tar> <pgo -mt tar>" G5_NULL_FIELD=<prefixes> G5_UNIFORM_FIELD=<stepper:prefixes> G5_GRID_RUNS="1000 1002 ..." \
 #   G5_REF_SUMMARIES=<reference parquet> sbatch -A m4958 -q regular -C cpu -N 1 -t 01:45:00 \
-#       bench/jobs/nullfield_gate.sh <result dir>
+#       bench/jobs/field_gate.sh <result dir>
 #
 #   1. unpacks the profile-guided Geant4 and the DD4hep with the per-event seeding patch
 #      (build cache of bench/jobs/buildopt_role.sh), builds bench/plugin against them
-#   2. timing: two pools of 32 one-thread processes x 8 golden events on interleaved cores,
-#      without and with the null field (bench/paired_timing.py)
-#   3. gate: the runs G5_GRID_RUNS with the null field, 1,280 events each, same generator
+#   2. timing: three pools of 32 one-thread processes x 8 golden events on interleaved cores
+#      (bench/paired_timing.py)
+#   3. gate: the runs G5_GRID_RUNS with both field changes, 1,280 events each, same generator
 #      files and seeds as the reference; chain; summaries; bench/gate/physics_gate.py
-#SBATCH -J g5-wp9-nfgate
-#SBATCH -o nfgate-%j.out
+#SBATCH -J g5-wp9-field
+#SBATCH -o field-%j.out
 set -uo pipefail
 res="${1:?result dir}"
-: "${G5_NULL_FIELD:?}" "${G5_PGO_TARS:?}" "${G5_GRID_RUNS:?}" "${G5_REF_INPUT:?}" "${G5_REF_SUMMARIES:?}" "${G5_ANALYSIS_PYTHON:?}"
+: "${G5_NULL_FIELD:?}" "${G5_UNIFORM_FIELD:?}" "${G5_PGO_TARS:?}" "${G5_GRID_RUNS:?}" "${G5_REF_INPUT:?}" "${G5_REF_SUMMARIES:?}" "${G5_ANALYSIS_PYTHON:?}"
 for f in $G5_PGO_TARS "$G5_REF_SUMMARIES"; do [ -e "$f" ] || { echo "missing $f"; exit 2; }; done
 for r in $G5_GRID_RUNS; do [ -s "$G5_REF_INPUT/$r.hepmc" ] || { echo "missing $G5_REF_INPUT/$r.hepmc"; exit 2; }; done
 [ "${G5_CHECK_ONLY:-0}" = 1 ] && { echo "checks passed"; exit 0; }
 source "${G5_REPO_DIR:?export G5_REPO_DIR (sbatch copies the script)}/bench/jobs/node_setup.sh"
-scr="$G5_SCRATCH/${SLURM_JOB_ID:-nojob}/nfgate"
+scr="$G5_SCRATCH/${SLURM_JOB_ID:-nojob}/field"
 mkdir -p "$res" "$scr" /tmp/g5install
 for t in $G5_PGO_TARS; do tar -xf "$t" -C /tmp/g5install || exit 3; done
 export G5_G4_PREFIX=/tmp/g5install/bo-pgo-g4 G5_DD4HEP_PREFIX=/tmp/g5install/bo-pgo-dd4hepmt
@@ -34,33 +35,38 @@ stamp "profile-guided stack ready, commit $G5_GIT_COMMIT"
 
 cd "$scr"
 k=0
-for v in pgo nullfield; do
-    cl="$(for c in $(seq 0 127); do [ $((c % 2)) = $k ] && printf "%s," $c; done)"; cl="${cl%,}"
-    extra=(); [ "$v" = nullfield ] && extra=(--null-field "$G5_NULL_FIELD")
+for v in pgo nullfield nullhelix; do
+    cl="$(for c in $(seq 0 47) $(seq 64 111); do [ $((c % 3)) = $k ] && printf "%s," $c; done)"; cl="${cl%,}"
+    extra=(); [ "$v" != pgo ] && extra=(--null-field "$G5_NULL_FIELD")
+    [ "$v" = nullhelix ] && extra+=(--uniform-field "$G5_UNIFORM_FIELD")
     bench throughput --input "$G5_INPUT" --result "$res/pool_$v.json" --out-dir "$scr/$v" \
         --procs 32 --threads 1 --events-per-proc 8 --seed 1001 --pin compact --core-list "$cl" \
         ${extra[@]+"${extra[@]}"} --label "WP9 pgo pool $v" > "$res/pool_$v.log" 2>&1 &
     k=$((k + 1))
 done
 wait
-for v in pgo nullfield; do
+for v in pgo nullfield nullhelix; do
     mkdir -p "$res/plugin_$v" && for d in "$scr/$v"/*/; do cp "$d/bench.json" "$res/plugin_$v/$(basename "$d").json"; done
     grep -h G5_LIBS "$scr/$v/w000/log.txt" | head -1
 done
-inimage python3 "$G5_REPO_DIR/bench/paired_timing.py" "$res/plugin_pgo" "$res/plugin_nullfield" \
-    --json "$res/paired_pgo_vs_nullfield.json" > "$res/paired_pgo_vs_nullfield.txt" 2>&1
-stamp "timing"; grep -E "ratio_of_sums|mean_log|stderr" "$res/paired_pgo_vs_nullfield.txt"
+for pair in "pgo nullfield" "pgo nullhelix" "nullfield nullhelix"; do
+    set -- $pair
+    inimage python3 "$G5_REPO_DIR/bench/paired_timing.py" "$res/plugin_$1" "$res/plugin_$2" \
+        --json "$res/paired_$1_vs_$2.json" > "$res/paired_$1_vs_$2.txt" 2>&1
+    stamp "timing $1 vs $2"; grep -E "ratio_of_sums|mean_log|stderr" "$res/paired_$1_vs_$2.txt"
+done
+grep -h "G5_UNIFORM" "$scr/nullhelix/w000/log.txt" | head -2
 
 n=$(echo $G5_GRID_RUNS | wc -w)
-g4="$G5_SCRATCH/nfgate_g4"
-G5_STEERING_ARGS="--null-field $G5_NULL_FIELD" bash "$G5_REPO_DIR/bench/gate/reference_g4.sh" "$G5_REF_INPUT" "$g4" \
+g4="$G5_SCRATCH/field_g4"
+G5_STEERING_ARGS="--null-field $G5_NULL_FIELD --uniform-field $G5_UNIFORM_FIELD" bash "$G5_REPO_DIR/bench/gate/reference_g4.sh" "$G5_REF_INPUT" "$g4" \
     $((256 / n)) 1280 $G5_GRID_RUNS > "$res/g4.log" 2>&1
-stamp "Geant4 stage rc=$?"; grep -hc "G5_NULLFIELD set ECalBarrel" "$g4"/run_*/ddsim.log | paste -sd' '
-G5_REF_GROUP="nullfield" bash "$G5_REPO_DIR/bench/gate/reference_chain.sh" "$g4" "$G5_SCRATCH/nfgate_chain" "$res/chain" \
+stamp "Geant4 stage rc=$?"; grep -hc "G5_NULLFIELD set ECalBarrel\|G5_UNIFORM set [1-9]" "$g4"/run_*/ddsim.log | paste -sd' '
+G5_REF_GROUP="nullhelix" bash "$G5_REPO_DIR/bench/gate/reference_chain.sh" "$g4" "$G5_SCRATCH/field_chain" "$res/chain" \
     "$res/summaries" "$G5_REF_INPUT" $G5_GRID_RUNS > "$res/chain.log" 2>&1
 stamp "chain stage rc=$?"
 subset="$(for r in $G5_GRID_RUNS; do printf "%s:0-1279," "$r"; done)"
 "$G5_ANALYSIS_PYTHON" "$G5_REPO_DIR/bench/gate/physics_gate.py" --ref "$G5_REF_SUMMARIES" --test "$res/summaries" \
     --subset "${subset%,}" --test-produced-by "$SLURM_JOB_ID" --result "$res/gate.json" > "$res/gate.txt" 2>&1
 echo "gate exit code $?"; tail -20 "$res/gate.txt"
-stamp "null-field gate job ended"
+stamp "field gate job ended"
