@@ -1,0 +1,8 @@
+[18:09:41 nid200079] role build:bolt, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62924836/build-bolt, commit d2cd109c3d12828dc01940b3ab98d484307c7204
+[18:09:41 nid200079] builds: bolt-base
+variant bolt-base key 92268a8de98f cxx='-march=x86-64 -mtune=generic -fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt -fno-reorder-blocks-and-partition' ld='-Wl,-Bsymbolic-functions -Wl,--emit-relocs' cmake='-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON'
+build_bolt-base rc=0 from cache /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/builds/bolt-base-92268a8de98f.tar
+[18:10:13 nid200079] long run bolt
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62924836/build-bolt/throughput_16x8_longrun_bolt.json
+throughput 16x8: 17170.3 events/node-hour steady, 16663.3 outer, peak node 99.61 GB, worker peak 6816.1 MB
+[19:09:42 nid200079] role build:bolt done

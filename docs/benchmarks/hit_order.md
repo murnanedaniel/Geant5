@@ -95,9 +95,79 @@ With option 1 the TBB allocator becomes a candidate. Job 62924947, name order un
 
 That is a screen on 256 events. It has no threaded gate and no long run.
 
+## After decision 0008: the name order in the stack
+
+[Decision 0008](../decisions/0008-hit-order.md) takes option 1: the same hits in another order within a
+collection pass the identity gate, and `bench/gate/unordered.py` is the check. The decision asks for the stages
+after Geant4 to be run on reordered input before the patch or the allocator enters the ledger.
+
+### The patch
+
+`stack/patches/dd4hep/sd-construction-by-name.patch` is the version for the stack. `constructSensitives` collects
+pointers to all entries of the map, sorts them by detector name with a stable sort and loops over them. Every
+entry is kept, and entries with the same name stay in the order of the map. `stack/build_dd4hep.sh` applies it
+with the other patches. In `bench/jobs/buildopt_role.sh` it is a candidate (variant `nameorder`), so that the
+combined exact build stays the reference of the earlier jobs. The same change is pull request 5 on the
+`colliderml` branch of `murnanedaniel/DD4hep`.
+
+| Name order (`nameorder`) against the combined exact build, 256 golden events | Job | Bitwise | Without regard to order |
+|---|---|---|---|
+| One thread | 62927008 | different | same hits; `MuonEndcapHits` in another order in 254 events |
+| 16 processes x 8 threads, both on the seeding patch | 62925996 | different | the same |
+| CPU of the event loop, paired, log ratio | 62927008 | +0.0010 (0.0014) | |
+
+The result is that of the test patch: one collection changes its order once, and no other collection changes.
+
+### The stages after Geant4 on reordered input
+
+Job 62927008 ran tracking, Pandora, the tables and packaging on two inputs: the name-order output and the
+stock-order output of the same 256 events (`bench/jobs/order_chain.sh`). Each arm is 32 runs of 8 events with
+the v23 configuration and the same seeds. `bench/chain/fingerprint.py` hashes every branch and column in event
+order.
+
+| Output | Files per arm | Differ in content |
+|---|---|---|
+| Tracking: measurements, particles, tracks, truth tracks, vertices, performance files, hit and track tables | 480 | 0 |
+| Pandora tables: calorimeter cells, clusters, particle-flow objects | 96 | 0 |
+| Truth tables: particles, generator particles | 64 | 0 |
+| Published parquet (ten tables, tracker simhits among them) | 10 | 0, all byte-identical |
+| `sim_with_tracks.root`, `reco_edm4hep.root` | 64 | 64 |
+
+The two files that differ carry the Geant4 collections through. What differs in them is what differs in the
+input: `MuonEndcapHits` and its particle links, the wall-clock time stamp of the event header and the run
+metadata string. No branch that a stage computes differs, and the muon hits are not in the published tables.
+Of the 160 parquet tables that tracking writes per arm, 95 are not byte-identical and agree in content. The
+tracking stage writes rows in completion order, as [the chain page](chain.md) describes.
+
+Two earlier attempts of this check failed for reasons that have nothing to do with hit order. We keep them as
+notes on the method:
+
+- Job 62925996 used the threaded pools. A threaded run stores events in completion order, and tracking numbers
+  and seeds events by entry. Every output differed, the truth particles included.
+- Job 62926680 used the one-thread pools as written. The serial run manager stores every event twice (issue 5).
+  All 480 tracking files were identical; the tables stage stopped on the repeated event numbers.
+
+`bench/chain/unique_events.py` now rewrites each input with every event once, in event-number order, for both
+arms.
+
+### Name order and TBB allocator on the profile-guided build
+
+Job 62927634. The full stack is the profile-guided build with LTO and link options, `initial-exec` TLS with the
+Geant4 libraries preloaded, the name-order patch, and the TBB allocator preloaded (variant
+`pgo-tlsp-name-tbbmalloc`).
+
+| Comparison, 256 golden events | Layout | Bitwise | Without regard to order |
+|---|---|---|---|
+| full stack against `nameorder` (glibc, image flags) | 16 x 8 threads, seeding patch | identical | same hits |
+| `nameorder` against the combined exact build | 16 x 8 threads, seeding patch | different | same hits; `MuonEndcapHits` in 254 events |
+| full stack against profile-guided with TLS preload | one thread | different | same hits; `MuonEndcapHits` in 254 events |
+
+With the patch in place the allocator and the build options leave the output bit for bit as it is. The timing
+of this stack is on [the build-level page](build_level.md).
+
 ## What was not checked
 
-- Runs with threads.
+- Runs with threads, for the stock build under the TBB allocator. The name order has its threaded gate above.
 - Other detectors than the ODD, and the calorimeter collections beyond the bitwise gate (they agree bit for bit
   in both jobs).
 - Whether other address-ordered containers affect the output in other configurations. In these two jobs the

@@ -193,6 +193,73 @@ What a profile-guided build asks of the recipe:
 - The training sample is the golden unit ([page](golden_unit.md)). Bit identity and performance on other
   samples are not measured.
 
+## Thread-local storage, BOLT: long run
+
+Job 62924836 ran two survivors of the screen on top of the builds above, each on its own node next to the combined
+build: `initial-exec` thread-local storage on the profile-guided build, with the Geant4 libraries preloaded, and
+BOLT on the Geant4 libraries of LTO with link options.
+
+| Build (job 62924836) | Events per node-hour, outer | node-ms per event | In the event loops | CPU-s per event (loop) | Peak of the summed worker RSS (GiB) |
+|---|---|---|---|---|---|
+| combined exact build | 14,642 | 245.9 | 15,203 | 29.32 | 99.0 |
+| profile-guided, TLS `initial-exec`, Geant4 preloaded | 18,595 | 193.6 | 19,095 | 23.39 | 99.0 |
+| BOLT on LTO with link options | 16,663 | 216.0 | 17,170 | 25.90 | 99.6 |
+
+The combined build agrees with its run in job 62923237 to 0.5%. Against it in the same job the TLS variant uses
+21.3% less node time. Against the profile-guided build of job 62923237 it is 1.4% faster, less than the 3.4% of
+the screen; the two are in different jobs. BOLT on the profile-guided build gave 0.8% in the screen and was not
+run long.
+
+## Name order and the TBB allocator: long run
+
+[Decision 0008](../decisions/0008-hit-order.md) lets the same hits in another order pass the identity gate. With
+the name-order patch of `stack/patches/dd4hep` the TBB allocator no longer changes the output
+([hit order](hit_order.md)). The full stack is the profile-guided build with `initial-exec` TLS and the Geant4
+libraries preloaded, the name-order patch, and `libtbbmalloc_proxy.so.2` of the image preloaded.
+
+Screen and gates, job 62927634, 256 golden events:
+
+| Comparison | Log ratio (s.e.) | One thread | 16 x 8 |
+|---|---|---|---|
+| name order against profile-guided with TLS preload | +0.0052 (0.0013) | same hits, `MuonEndcapHits` reordered | |
+| full stack against profile-guided with TLS preload | -0.0447 (0.0015) | same hits, `MuonEndcapHits` reordered | |
+| full stack against the name-order patch on the combined build | | | identical |
+
+Long run, job 62928027, one build per node:
+
+| Build (job 62928027) | Events per node-hour, outer | node-ms per event | In the event loops | CPU-s per event (loop) | Peak of the summed worker RSS (GiB) | Peak node memory in use (GiB) |
+|---|---|---|---|---|---|---|
+| combined exact build | 14,982 | 240.3 | 15,304 | 29.10 | 98.5 | 133.2 |
+| profile-guided | 18,230 | 197.5 | 18,640 | 23.89 | 100.6 | 136.3 |
+| full stack | 19,403 | 185.5 | 20,004 | 22.25 | 65.3 | 99.4 |
+
+| Full stack against | node-ms per event | CPU per event in the loop |
+|---|---|---|
+| profile-guided, same job | -6.1% | -6.9% |
+| combined exact build, same job | -22.8% | -23.6% |
+| stock image build, job 62923237 | -29.4% | -28.8% |
+
+The memory drop is larger than in the one-thread screen (57.8 against 62.1 GiB for 32 processes). With eight
+threads per process glibc keeps several arenas per process, and the TBB allocator does not; we have not measured
+the split. The node's used memory falls by the same 37 GiB, so it is not an artefact of how RSS is summed. The
+role does not record `LD_PRELOAD` in the run log. The allocator was in the same preload list as the Geant4
+libraries, without which the `initial-exec` build does not start, and the screen of the same variant shows its
+timing and memory.
+
+The name-order patch changes one DD4hep source file. The profile of job 62922401 belongs to the unpatched file,
+and GCC warns about a coverage mismatch for the functions of that file only: `constructSensitives`, the
+constructor and destructor, and the static initialiser. These run once per thread at start-up. The screen still
+shows +0.5% for the name order on the profile-guided build, at four standard errors, and +0.1% (0.14%) on the
+combined build. We did not retrain the profile with the patch; a retrained profile would settle whether the
+0.5% is the stale profile or a change of code layout.
+
+Another allocator: the image has no jemalloc or tcmalloc, and we did not download either. The counts of
+allocation calls bound what one could add. With the exact patches two golden events make 8.46 million
+calls, about 4.2 million per event. The TBB allocator already caches per thread, as jemalloc and tcmalloc do.
+Suppose another allocator saved 10 ns per call against it. That is about 0.04 s per event, 0.2% of the loop
+CPU of the full stack. We
+do not ask for either in the recipe on that estimate.
+
 ## Change to the sw recipe
 
 Nothing here is a new package. For the image, the Geant4 and DD4hep packages of the sw recipe would get:
@@ -204,6 +271,11 @@ Nothing here is a new package. For the image, the Geant4 and DD4hep packages of 
 For the profile-guided build the recipe adds `-fprofile-use -fprofile-correction -Wno-missing-profile
 -Wno-error=coverage-mismatch` and unpacks the profile into the build directory first, with the conditions of the
 section above.
+
+For the full stack the recipe also builds Geant4 with `GEANT4_BUILD_TLS_MODEL=initial-exec` and DD4hep with
+`DD4HEP_IGNORE_GEANT4_TLS=True`, applies `stack/patches/dd4hep/sd-construction-by-name.patch`, and the run sets
+`LD_PRELOAD` to the Geant4 libraries and the TBB allocator proxy that the image already ships. With
+`initial-exec` the Geant4 libraries cannot be opened with `dlopen` later in the run, so they must be preloaded.
 
 `stack/build_geant4.sh` and `stack/build_dd4hep.sh` take these as `G5_CXX_FLAGS`, `G5_LD_FLAGS` and
 `G5_CMAKE_EXTRA`; unset, they build as the image does. With `-Bsymbolic-functions` a library calls its own
