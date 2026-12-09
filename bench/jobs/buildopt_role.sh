@@ -39,6 +39,8 @@ stamp "role $role, results in $res, commit $G5_GIT_COMMIT"
 g4_patches=("$G5_REPO_DIR"/stack/patches/geant4/*.patch)
 dd_patches=(); mt_patches=()
 for p in "$G5_REPO_DIR"/stack/patches/dd4hep/*.patch; do
+    # The name-order patch is a candidate here (variants with V_DD_PATCH), not part of the reference.
+    [ "$(basename "$p")" = sd-construction-by-name.patch ] && continue
     mt_patches+=("$p")
     [ "$(basename "$p")" = 0001-event-seed-per-thread.patch ] || dd_patches+=("$p")
 done
@@ -301,6 +303,11 @@ if [ "${G5_GATE:-1}" != 0 ]; then
                 > "$res/unordered_${vars[0]}_vs_$v.txt" 2>&1
             echo "== unordered ${vars[0]} vs $v"; cat "$res/unordered_${vars[0]}_vs_$v.txt"
         done
+        # G5_ORDER_CHAIN=1: the stages after Geant4 on the outputs of the first two variants.
+        if [ "${G5_ORDER_CHAIN:-0}" = 1 ]; then
+            source "$G5_REPO_DIR/bench/jobs/order_chain.sh" "$scr/gate_${vars[0]}" "$scr/gate_${vars[1]}" "$res"
+            echo "order chain ${vars[0]} vs ${vars[1]}: rc=$?" | tee -a "$res/gate_summary.txt"
+        fi
         rm -f "$scr"/gate_*/*/edm4hep.root
     fi
     for v in "${vars[@]:1}"; do
@@ -326,5 +333,14 @@ if [ "$mt" = 1 ]; then
         digest_pool "$scr/mt_$v" "mt_$v"
     done
     compare_all mt_ "$res/mt_gate_summary.txt" 16
+    # G5_UNORDERED=1: also compare the hits without regard to their order (PI decision 0008).
+    if [ "${G5_UNORDERED:-0}" = 1 ]; then
+        for v in "${vars[@]:1}"; do
+            inimage python3 "$gate/unordered.py" "$scr/mt_${vars[0]}" "$scr/mt_$v" --json "$res/mt_unordered_${vars[0]}_vs_$v.json" \
+                > "$res/mt_unordered_${vars[0]}_vs_$v.txt" 2>&1
+            echo "== threaded gate, unordered: ${vars[0]} vs $v"; cat "$res/mt_unordered_${vars[0]}_vs_$v.txt"
+        done
+        rm -f "$scr"/mt_*/*/edm4hep.root
+    fi
 fi
 stamp "role $role done"

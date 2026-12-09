@@ -1,0 +1,48 @@
+{
+ "identical": false,
+ "events_compared": 256,
+ "events_differing": 254,
+ "first_differing_events": [
+  "0:0",
+  "0:1",
+  "0:2",
+  "0:3",
+  "0:4",
+  "0:5",
+  "0:6",
+  "0:7",
+  "0:8",
+  "0:9",
+  "0:10",
+  "0:11",
+  "0:12",
+  "0:13",
+  "0:14",
+  "0:15",
+  "1:16",
+  "1:17",
+  "1:18",
+  "1:19"
+ ],
+ "events_only_in_reference": 0,
+ "events_only_in_candidate": 0,
+ "collections_compared": 37,
+ "differing_events_by_collection": {
+  "MuonEndcapHits": 254,
+  "_MuonEndcapHits_particle": 254
+ },
+ "max_differing_events_by_kind": {
+  "tracker hits": 254,
+  "links": 254
+ },
+ "duplicate_entries": [
+  0,
+  0
+ ],
+ "duplicate_copies_differing_by_collection": [
+  {},
+  {}
+ ],
+ "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62927634/build-nameorder_pgo-tlsp-name-tbbmalloc_combined/fingerprint_mt_nameorder.json",
+ "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62927634/build-nameorder_pgo-tlsp-name-tbbmalloc_combined/fingerprint_mt_combined.json"
+}

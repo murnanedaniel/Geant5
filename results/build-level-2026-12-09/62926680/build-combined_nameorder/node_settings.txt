@@ -1,0 +1,6 @@
+thp enabled: [always] madvise never
+thp defrag: always defer defer+madvise [madvise] never
+thp shmem: always within_size advise [never] deny force
+hugepages: AnonHugePages: 1933312 kB;FileHugePages: 0 kB;HugePages_Total: 0;Hugepagesize: 2048 kB
+perf_event_paranoid: 2
+kernel: 6.4.0-150600.23.143_15.0.50-cray_shasta_c

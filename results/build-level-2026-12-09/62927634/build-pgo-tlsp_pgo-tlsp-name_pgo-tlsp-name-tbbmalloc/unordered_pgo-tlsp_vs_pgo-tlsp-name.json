@@ -1,0 +1,65 @@
+{
+ "reference": "/pscratch/sd/d/danieltm/geant5_wp2/62927634/build-pgo-tlsp_pgo-tlsp-name_pgo-tlsp-name-tbbmalloc/gate_pgo-tlsp",
+ "candidate": "/pscratch/sd/d/danieltm/geant5_wp2/62927634/build-pgo-tlsp_pgo-tlsp-name_pgo-tlsp-name-tbbmalloc/gate_pgo-tlsp-name",
+ "workers": 32,
+ "events_compared": 256,
+ "collections": {
+  "LongStripBarrelReadout": {
+   "events": 256,
+   "hits": 164208,
+   "differ_ordered": 0,
+   "differ_sorted": 0,
+   "differ_ordered_and_rotated": 0
+  },
+  "LongStripEndcapReadout": {
+   "events": 256,
+   "hits": 151846,
+   "differ_ordered": 0,
+   "differ_sorted": 0,
+   "differ_ordered_and_rotated": 0
+  },
+  "MuonBarrelHits": {
+   "events": 256,
+   "hits": 30360,
+   "differ_ordered": 0,
+   "differ_sorted": 0,
+   "differ_ordered_and_rotated": 0
+  },
+  "MuonEndcapHits": {
+   "events": 256,
+   "hits": 818412,
+   "differ_ordered": 254,
+   "differ_sorted": 0,
+   "differ_ordered_and_rotated": 254
+  },
+  "PixelBarrelReadout": {
+   "events": 256,
+   "hits": 207473,
+   "differ_ordered": 0,
+   "differ_sorted": 0,
+   "differ_ordered_and_rotated": 0
+  },
+  "PixelEndcapReadout": {
+   "events": 256,
+   "hits": 122710,
+   "differ_ordered": 0,
+   "differ_sorted": 0,
+   "differ_ordered_and_rotated": 0
+  },
+  "ShortStripBarrelReadout": {
+   "events": 256,
+   "hits": 246434,
+   "differ_ordered": 0,
+   "differ_sorted": 0,
+   "differ_ordered_and_rotated": 0
+  },
+  "ShortStripEndcapReadout": {
+   "events": 256,
+   "hits": 178658,
+   "differ_ordered": 0,
+   "differ_sorted": 0,
+   "differ_ordered_and_rotated": 0
+  }
+ },
+ "same_hits_everywhere": true
+}

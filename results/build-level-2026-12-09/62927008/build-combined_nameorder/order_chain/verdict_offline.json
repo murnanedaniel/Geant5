@@ -1,0 +1,49 @@
+{
+ "dir": "results/build-level-2026-12-09/62927008/build-combined_nameorder/order_chain",
+ "inputs_ref": {
+  "files": 32,
+  "bad": [],
+  "event_ranges_checked": false
+ },
+ "inputs_cand": {
+  "files": 32,
+  "bad": [],
+  "event_ranges_checked": false
+ },
+ "digi_ref_units_ok": 32,
+ "digi_cand_units_ok": 32,
+ "pandora_ref_units_ok": 32,
+ "pandora_cand_units_ok": 32,
+ "tables_ref_units_ok": 32,
+ "tables_cand_units_ok": 32,
+ "package_ref_units_ok": 1,
+ "package_cand_units_ok": 1,
+ "files": 746,
+ "files_differing": 96,
+ "differing_items": [
+  "configuration_metadata:GPStringValues",
+  "events:EventHeader",
+  "events:EventHeader/EventHeader.timeStamp",
+  "events:MuonEndcapHits",
+  "events:MuonEndcapHits/MuonEndcapHits.cellID",
+  "events:MuonEndcapHits/MuonEndcapHits.eDep",
+  "events:MuonEndcapHits/MuonEndcapHits.momentum.x",
+  "events:MuonEndcapHits/MuonEndcapHits.momentum.y",
+  "events:MuonEndcapHits/MuonEndcapHits.momentum.z",
+  "events:MuonEndcapHits/MuonEndcapHits.pathLength",
+  "events:MuonEndcapHits/MuonEndcapHits.position.x",
+  "events:MuonEndcapHits/MuonEndcapHits.position.y",
+  "events:MuonEndcapHits/MuonEndcapHits.position.z",
+  "events:MuonEndcapHits/MuonEndcapHits.time",
+  "events:_MuonEndcapHits_particle",
+  "events:_MuonEndcapHits_particle/_MuonEndcapHits_particle.index",
+  "runs:GPStringValues"
+ ],
+ "not_allowed": [],
+ "n_not_allowed": 0,
+ "parquet_files": 330,
+ "parquet_byte_identical": 235,
+ "published_byte_identical": 10,
+ "failures": [],
+ "pass": true
+}
