@@ -21,6 +21,7 @@ other rows are imported from earlier ColliderML studies, with the timing convent
 | Event generation, 16 runs per node, channels split (pinned image) | 49.6 | measured, accepted under decision 0007 | 72,639 events per node-hour, long run, start-up and the wait for the last run included; the node is 71% busy |
 | Geant4, as shipped | 258 | measured | 13,963 events per node-hour, 16 x 8 threads, long run, start-up and exit included |
 | Geant4, three exact speedups together | 241 | measured, bit-identical to stock | 14,930 events per node-hour, long run; stock in the same job 258.2 ([combined](benchmarks/exact_combined.md)) |
+| Geant4, exact speedups with link-time optimisation and profile guidance | 196 | measured, bit-identical to stock on the gate events | 18,337 events per node-hour, long run; combined exact build in the same job 244.7 ([build](benchmarks/build_level.md)) |
 | Geant4, exact speedups built with LTO and link options | 224.5 | measured, bit-identical to the combined exact build (256 events, one thread and 16 x 8 on the seeding patch) | 16,039 events per node-hour, long run; combined exact build in the same job 244.7, stock 262.9 ([build level](benchmarks/build_level.md)) |
 | Geant4, exact speedups, profile-guided build with LTO and link options | 196.3 | measured, bit-identical to the build with LTO and link options (256 events; one thread; and 16 x 8 on the seeding patch with the profile-guided Geant4 and a DD4hep without profile) | 18,337 events per node-hour, long run; trained on 64 golden events; combined exact build in the same job 244.7, stock 262.9 ([build level](benchmarks/build_level.md)) |
 | Geant4, as shipped (earlier figure) | 552 | withdrawn | 6,517 events per node-hour in a run of 32 events per process, see issue #12 |
@@ -41,15 +42,20 @@ Both imported Geant4 rows are withdrawn (issue #12).
 
 With generation packed on the node ([generation on the whole node](benchmarks/generation_packed.md)), the
 measured chain is 467 node-ms per event with the stages after Geant4 as production runs them, 13 times the budget.
-With those stages packed it is 347, 9.6 times the budget. With the three exact Geant4 speedups, which leave the
-output bit-identical, it is 330, 9.2 times the budget.
+With those stages packed it is 347, 9.6 times the budget. The packed generation row is accepted under
+decision 0007, at two standard errors. With the three exact Geant4 speedups it is 330. With Geant4 and DD4hep also
+built with link-time optimisation and profile guidance it is 285, 7.9 times the budget. Geant4 output is
+bit-identical to stock through all of these on the gate events.
 
 | Packed chain today | node-ms per event |
 |---|---|
 | Generation | 49.6 |
-| Geant4 with the three exact speedups | 241.1 |
+| Geant4: three exact speedups, link-time optimisation, profile guidance | 196.3 |
 | Stages after Geant4 | 39.4 |
-| Total | 330.1 | The packed generation row is accepted under decision 0007, at two standard errors.
+| Total | 285.3 |
+
+The Geant4 figure is from job 62923237, where the combined exact build measured 244.7 and stock 262.9 on
+neighbouring nodes. The profile was trained on 64 golden events outside the gate events.
 
 Disk: 1.76 MB per event as written today, about 1.0 MB as a lossless compact copy.
 
