@@ -29,6 +29,10 @@ No throughput here is measured by the ledger convention, so this page adds no le
 | Allocations from the sensitive detectors and the truth handler; from EDM4hep output | 88.1%; 10.0% | allocation counter |
 | Peak RSS per worker, after 64 and after 1,024 events | 4.14 to 4.60 GiB, 5.60 to 5.97 GiB | long run, job 62876519 |
 | Frame-pointer build (Geant4 and DD4hep) against the image | bit-identical, 0.9% slower | 16 events, one thread |
+| Largest cell of subdetector x particle x process: photons crossing boundaries in the ECal endcap | 8.3% of stepping time, 19.6% of steps | step profile, 1,024 events |
+| Cells needed for 90% of stepping time | 60 of 936 | step profile, 1,024 events |
+| EDM4hep output inside ddsim | 0.9% of event-loop samples, at most 1.3% | call graph |
+| Compton final-state sampling; Fermi break-up; Bertini cascade | 0.31%; under 0.01%; 7.15% of anchored samples | call graph |
 
 The rest of the page says how each number was made and what it does not show.
 
@@ -183,6 +187,19 @@ Root at the top, callees below, width is the inclusive share; hovering a box giv
 inclusive and exclusive share. The tree, pruned below 0.02% of the samples, is `call_tree.tree` in `telemetry.json`
 (nodes with `name`, `value`, `self`, `children`, the format of d3-flame-graph). The folded stacks for other flame
 graph tools are in `results/telemetry-2026-12-08/62882401/fullfp_cg/stacks.folded.gz`.
+
+Shares of single models, inclusive, of the 665,645 anchored samples:
+
+| Function | Samples | Share |
+|---|---|---|
+| Bertini cascade (`G4CascadeInterface`) | 47,618 | 7.15% |
+| Nuclear de-excitation (`G4ExcitationHandler`) | 2,087 | 0.31% |
+| Compton final state (`G4KleinNishinaCompton::SampleSecondaries`) | 2,079 | 0.31% |
+| Fermi break-up (`G4FermiBreakUp*`) | 3 | under 0.01% |
+
+The Compton row is the sampling of the final state only. Steps limited by Compton scattering are 2.3% of stepping
+time in the step profile below; that time is the whole step, with its step lengths, navigation and field. A faster
+Compton or Fermi break-up kernel, as in Jha et al. (`docs/literature/README.md`, entry 2), acts on the 0.3% only.
 
 With four threads the phase shares agree with the one-thread run under the same instruments to within 0.6 points
 (`phases.four_threads`; flame graph in `results/telemetry-2026-12-08/flame_4threads.svg`).
@@ -342,6 +359,86 @@ Most of the growth is over by about 500 events, but not all of it: one worker st
 growth comes from the largest events of a long run and from the memory the allocator keeps after them; that split
 is not measured here.
 
+## 5. Subdetector, particle and process together
+
+![Stepping time by subdetector, particle and process](img/telemetry_crosstable.png)
+
+Job 62908145 ran the stepping profiler of `bench/plugin` over all 1,024 golden events, with stock Geant4 in the
+pinned image and seed 1001. Each of 64 single-thread workers took 16 events on its own physical core. The other
+64 cores ran the same events without the profiler. Timing convention: a cell holds the time between consecutive calls of the
+stepping action, charged to the subdetector and particle of the step and to the process that limited it. Shares
+are of that stepping time, 30.4 CPU-s per event with the profiler. Another 10.8% of the event is outside stepping.
+The profiler slows the events by a factor of 1.115, and cheap steps more than expensive ones, so the shares of
+`Transportation` cells are slightly high. The node was full, so the ns per step are about 5% above those of the
+baseline cost map, which ran on 32 cores. This is a table of shares and no ledger figure.
+
+The error of a share is a delete-one jackknife over the 64 workers, which hold disjoint events.
+
+| Subdetector | Particle | Process | Time | Error | Steps | ns per step | Steps per event |
+|---|---|---|---|---|---|---|---|
+| ECalEndcap | gamma | Transportation | 8.3% | 0.14 | 19.6% | 812 | 3,108,661 |
+| ECalBarrel | neutron | Transportation | 7.3% | 0.10 | 11.8% | 1,181 | 1,878,274 |
+| ECalBarrel | gamma | Transportation | 6.6% | 0.12 | 15.5% | 812 | 2,464,676 |
+| ECalEndcap | e- | msc | 6.0% | 0.10 | 4.1% | 2,810 | 649,689 |
+| ECalBarrel | e- | msc | 5.7% | 0.10 | 3.7% | 2,914 | 592,132 |
+| ECalEndcap | neutron | Transportation | 5.0% | 0.05 | 8.0% | 1,206 | 1,269,275 |
+| HCalEndcap | e- | eIoni | 4.0% | 0.07 | 2.5% | 2,978 | 403,911 |
+| ECalEndcap | e- | eIoni | 3.0% | 0.05 | 2.0% | 2,911 | 317,270 |
+| ECalBarrel | e- | eIoni | 2.9% | 0.05 | 1.8% | 3,046 | 292,123 |
+| ECalEndcap | e- | Transportation | 2.1% | 0.04 | 1.0% | 4,173 | 154,898 |
+| ECalBarrel | neutron | hadInelastic | 2.1% | 0.03 | 0.0% | 129,955 | 4,831 |
+| ECalBarrel | e- | Transportation | 1.8% | 0.03 | 0.8% | 4,426 | 120,239 |
+
+All 936 cells are in `results/telemetry-2026-12-08/crosstable-62908145/crosstable.csv`; the figure shows them in six
+groups of subdetectors.
+
+What the table adds to the one-dimensional splits:
+
+1. Four cells are 27.3% of the stepping time and 55.0% of the steps: photons and neutrons that cross a volume
+   boundary in the two ECals. Each such step is cheap (0.8 to 1.2 microseconds) and there are 8.7 million of them
+   per event.
+2. Electrons and positrons limited by multiple scattering or ionisation in the ECals are another 20.4%.
+3. Inelastic hadronic interactions are 7.3% of the time in 0.11% of the steps, at about 0.13 ms each in the ECal.
+4. The table is concentrated:
+
+   | Largest cells | Share of stepping time |
+   |---|---|
+   | 10 | 51.0% |
+   | 20 | 65.5% |
+   | 60 | 90.1% |
+   | 175 | 99.0% |
+
+5. Over the full file the ECal barrel and the ECal endcap are level, at 34.0% and 34.1%. The baseline cost map,
+   on the first 128 events, gave 36.4% and 31.6%.
+
+## 6. Output writers
+
+Inside ddsim the output is written at the end of each event by the output action (`Geant4OutputAction::end`, which calls `Geant4Output2EDM4hep`). ROOT and podio have no
+frame pointers, so the compression and streaming below that action lose their stacks and are counted among the
+unanchored samples. Of the 676,238 event-loop samples of the call graph run:
+
+| Samples | Count | Share of the event loop |
+|---|---|---|
+| under the output action, on anchored stacks | 2,991 | 0.44% |
+| unanchored, in zlib | 2,534 | 0.37% |
+| unanchored, in `libRIO` | 169 | 0.02% |
+| unanchored, in `libedm4hep` | 161 | 0.02% |
+| sum | 5,855 | 0.87% |
+| upper bound: the output action and every unanchored sample outside CLHEP and `libm` | 8,977 | 1.33% |
+
+The event loop of that run was on a CPU for 338.19 s of its 338.53 s of wall time. Time off the CPU, from any cause, is 0.1% of the wall time, so waiting on the file system is
+at most that. The output went to scratch. The file is closed after the event loop; that time is in
+the 31 s of start-up and exit and is not split here.
+
+For comparison, the writers of the stages after Geant4, from `docs/benchmarks/chain.md`:
+
+| Stage | Writer | Cost |
+|---|---|---|
+| Geant4 (ddsim) | EDM4hep output action with ROOT compression | 0.9% of the event loop, at most 1.3% |
+| Tracking | `RootParticleWriter`, serial, every truth particle to `particles.root` | 6.1 of 6.8 thread-s per event, 89% |
+| Tracking | writer of `sim_with_tracks.root` | 0.32 thread-s per event |
+| Pandora | `podio-merge-files` of the slices into `reco_edm4hep.root` on CFS | 39 of 48.9 node-ms per event |
+
 ## What is not covered
 
 - The call graph is of user space only, with Geant4 and DD4hep rebuilt with frame pointers. ROOT, CLHEP, the C and
@@ -358,6 +455,9 @@ is not measured here.
 - Pileup, other detectors, physics lists and Geant4 versions are not covered. The 16 golden events are the first 16
   of the file.
 - Peak memory growth over a long run is not split into live data and memory kept by the allocator.
+- The step profile charges a whole step to the process that limited it. It does not say which process cost the
+  time inside the step; the phases of section 1 do that, from 16 events.
+- The writer shares inside ddsim come from 16 events with one thread, with the output on scratch.
 
 ## Reproduce
 
@@ -372,6 +472,14 @@ stack/run_in_image.sh python3 bench/telemetry/assemble.py --job-dir results/tele
     --out results/telemetry-2026-12-08/telemetry.json --img docs/benchmarks/img
 python3 bench/telemetry/flamegraph.py results/telemetry-2026-12-08/62882401/fullfp_cg/calltree.json \
     --out docs/benchmarks/img/telemetry_flame.svg
+```
+
+The table of section 5:
+
+```bash
+sbatch -A $G5_ACCOUNT -C cpu -q debug -N 1 -t 00:30:00 --exclusive -J g5-crosstable bench/jobs/crosstable_job.sh
+python3 bench/telemetry/crosstable.py $G5_RESULTS/<job>/plugin_costmap/prof*.json \
+    --csv crosstable.csv --json crosstable.json --img docs/benchmarks/img/telemetry_crosstable.png
 ```
 
 Job 62882401 ran the roles `callgraph counters scaling` with `G5_TEL_SKIP_SINGLE=1`; the single particles had run in
