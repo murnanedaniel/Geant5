@@ -48,6 +48,8 @@ def main():
         for c, (nl, nm) in s["links"].items():
             links[c] += nl
             moved[c] += nm
+    if not tot["events"]:
+        print("== no offline cut: the files come from a run with the truncated truth record")
     print("== cut: %d files" % len(glob.glob(os.path.join(d, "cut_stats", "*.json"))))
     print("events %d; MCParticles %d -> %d (%.1f%% kept); dropped as born in a calorimeter region %d, as descendants %d" % (
         tot["events"], tot["particles_in"], tot["particles_out"], 100.0 * tot["particles_out"] / max(1, tot["particles_in"]),

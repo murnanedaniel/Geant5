@@ -1,0 +1,12 @@
+DIFFERENT: 480 of 544 files, 42688 items, 0 unreadable; parquet byte-identical 45 of 160; missing 0, extra 0
+   runs/0/reco_edm4hep.root 61 ['configuration_metadata:GPStringValues', 'events:ActsTracks', 'events:ActsTracks/ActsTracks.chi2', 'events:ActsTracks/ActsTracks.ndf', 'events:ActsTracks/ActsTracks.trackStates_begin']
+   runs/0/sim_with_tracks.root 33 ['events:ActsTracks', 'events:ActsTracks/ActsTracks.chi2', 'events:ActsTracks/ActsTracks.ndf', 'events:ActsTracks/ActsTracks.trackStates_begin', 'events:ActsTracks/ActsTracks.trackStates_end']
+   runs/1/reco_edm4hep.root 59 ['configuration_metadata:GPStringValues', 'events:ActsTracks', 'events:ActsTracks/ActsTracks.chi2', 'events:ActsTracks/ActsTracks.ndf', 'events:ActsTracks/ActsTracks.trackStates_begin']
+   runs/1/sim_with_tracks.root 33 ['events:ActsTracks', 'events:ActsTracks/ActsTracks.chi2', 'events:ActsTracks/ActsTracks.ndf', 'events:ActsTracks/ActsTracks.trackStates_begin', 'events:ActsTracks/ActsTracks.trackStates_end']
+   runs/10/reco_edm4hep.root 61 ['configuration_metadata:GPStringValues', 'events:ActsTracks', 'events:ActsTracks/ActsTracks.chi2', 'events:ActsTracks/ActsTracks.ndf', 'events:ActsTracks/ActsTracks.trackStates_begin']
+   runs/10/sim_with_tracks.root 33 ['events:ActsTracks', 'events:ActsTracks/ActsTracks.chi2', 'events:ActsTracks/ActsTracks.ndf', 'events:ActsTracks/ActsTracks.trackStates_begin', 'events:ActsTracks/ActsTracks.trackStates_end']
+   runs/11/reco_edm4hep.root 79 ['configuration_metadata:GPStringValues', 'events:ActsTracks', 'events:ActsTracks/ActsTracks.Nholes', 'events:ActsTracks/ActsTracks.chi2', 'events:ActsTracks/ActsTracks.ndf']
+   runs/11/sim_with_tracks.root 43 ['events:ActsTracks', 'events:ActsTracks/ActsTracks.Nholes', 'events:ActsTracks/ActsTracks.chi2', 'events:ActsTracks/ActsTracks.ndf', 'events:ActsTracks/ActsTracks.subdetectorHitNumbers_begin']
+   runs/12/reco_edm4hep.root 98 ['configuration_metadata:GPStringValues', 'events:ActsTracks', 'events:ActsTracks/ActsTracks.Nholes', 'events:ActsTracks/ActsTracks.chi2', 'events:ActsTracks/ActsTracks.ndf']
+   runs/12/sim_with_tracks.root 43 ['events:ActsTracks', 'events:ActsTracks/ActsTracks.Nholes', 'events:ActsTracks/ActsTracks.chi2', 'events:ActsTracks/ActsTracks.ndf', 'events:ActsTracks/ActsTracks.subdetectorHitNumbers_begin']
+order chain rc=1

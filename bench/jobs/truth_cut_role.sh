@@ -12,13 +12,17 @@
 #   4. fingerprints of every output (bench/chain/fingerprint.py) and a list of what differs, file type by file
 #      type and column by column (bench/truth/cut_report.py). Nothing here is a pass or fail: the cut changes
 #      the truth by construction, and the report says where.
+# G5_TRUTH_HANDLER_POOL=<pool dir>: instead of the offline cut, the files of a pool run with the truncated truth
+# record (variants pgo-tlsp-truth-* of buildopt_role.sh, G5_KEEP_GATE_OUTPUT=1). G5_TRUTH_INPUT is then the pool
+# with the stock handler, both with w000, w001, ...; bench/chain/unique_events.py puts every event once in order.
 # G5_TRUTH_CUT_ARGS: options of the tool, for example --keep-tracker-hits.
 # Needs G5_CML_REPO, G5_CML_SETUP and G5_CML_MOUNTS as the chain measurements (docs/benchmarks/chain.md), and the
 # tool built by bench/truth/build.sh at G5_TRUTH_CUT_BIN.
 res="${1:?result dir}/truth_cut"
 mkdir -p "/tmp/g5_g4data_$USER" && touch "/tmp/g5_g4data_$USER/.complete"
 source "$(dirname "${BASH_SOURCE[0]}")/node_setup.sh"
-: "${G5_TRUTH_INPUT:?}" "${G5_TRUTH_CUT_BIN:?}" "${G5_CML_REPO:?}" "${G5_CML_SETUP:?}" "${G5_CML_MOUNTS:?}"
+: "${G5_TRUTH_INPUT:?}"; [ -n "${G5_TRUTH_HANDLER_POOL:-}" ] || : "${G5_TRUTH_CUT_BIN:?}"
+: "${G5_CML_REPO:?}" "${G5_CML_SETUP:?}" "${G5_CML_MOUNTS:?}"
 here="$G5_REPO_DIR/bench/chain"
 gate="$G5_REPO_DIR/bench/gate"
 base="$G5_SCRATCH/$SLURM_JOB_ID/truth_cut"
@@ -29,6 +33,18 @@ export PYTHONWARNINGS=ignore
 export G5_MOUNTS="$G5_MOUNTS:$G5_CML_MOUNTS"
 stamp "truth cut: $n runs of $G5_TRUTH_INPUT, commit $G5_GIT_COMMIT"
 
+if [ -n "${G5_TRUTH_HANDLER_POOL:-}" ]; then
+    for arm in ref cut; do
+        pool="$G5_TRUTH_INPUT"; [ "$arm" = cut ] && pool="$G5_TRUTH_HANDLER_POOL"
+        for w in $(seq 0 $last); do mkdir -p "$base/$arm/runs/$w"; done
+        inimage bash -c 'set -o pipefail; pids=(); for w in $(seq 0 $3); do
+                python3 "$0/unique_events.py" "$1/w$(printf %03d $w)/edm4hep.root" "$2/runs/$w/edm4hep.root" 2>/dev/null | tail -1 &
+                pids+=($!)
+            done; rc=0; for p in "${pids[@]}"; do wait $p || rc=1; done; exit $rc' "$here" "$pool" "$base/$arm" "$last" > "$res/unique_$arm.txt" 2>&1 \
+            || { stamp "input rewrite failed ($arm)"; exit 1; }
+        stamp "$arm: $(grep -c ": $ev events of" "$res/unique_$arm.txt") of $n files with $ev events"
+    done
+else
 for w in $(seq 0 $last); do
     mkdir -p "$base/ref/runs/$w" "$base/cut/runs/$w"
     cp "$G5_TRUTH_INPUT/$w/edm4hep.root" "$base/ref/runs/$w/edm4hep.root" || { stamp "missing input run $w"; exit 1; }
@@ -40,6 +56,7 @@ inimage bash -c 'pids=(); for w in $(seq 0 $3); do
     done; rc=0; for p in "${pids[@]}"; do wait $p || rc=1; done; exit $rc' "$G5_TRUTH_CUT_BIN" "$base" "$res" "$last" "${G5_TRUTH_CUT_ARGS:-}" \
     || { stamp "truth cut failed"; exit 1; }
 stamp "truth cut done in $(( $(date +%s) - t0 )) s (32 files at once)"
+fi
 du -sb "$base/ref/runs"/*/edm4hep.root "$base/cut/runs"/*/edm4hep.root > "$res/geant4_file_sizes.txt"
 
 stamp "bitwise comparison of the Geant4 files"

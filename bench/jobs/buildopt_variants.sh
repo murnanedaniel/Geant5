@@ -19,6 +19,8 @@
 variant() {
     V_CXX=""; V_LD=""; V_CMAKE=""; V_BUILD_OF=""; V_PRELOAD=""; V_RUN_ENV=""; V_TREE="$1"; V_PROFILE=""; V_PRELOAD_G4=""; V_G4_TAR=""; V_IMAGE=""; V_DD_PATCH=""
     local nointerp="-fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt"
+    local tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
+    local nameorder=stack/patches/dd4hep/sd-construction-by-name.patch
     case "$1" in
     combined) ;;
     # the image build as shipped (no exact patches), and the same under the TBB allocator
@@ -72,6 +74,19 @@ variant() {
     # Geant4 sensitive detectors created in name order, and the same under the TBB allocator.
     sdorder) V_DD_PATCH=bench/jobs/ordertest/sd-construction-by-name.patch ;;
     sdorder-tbbmalloc) V_BUILD_OF=sdorder; V_PRELOAD=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2 ;;
+    # The name-order patch of stack/patches/dd4hep (PI decision 0008: the order of hits within a
+    # collection is free) on the combined build and on the profile-guided builds, alone and under
+    # the TBB allocator. The profile is that of pgo-gen, taken without the patch.
+    nameorder) V_DD_PATCH=$nameorder ;;
+    nameorder-tbbmalloc) V_BUILD_OF=nameorder; V_PRELOAD=$tbb ;;
+    pgo-name) V_TREE=pgo; V_PROFILE=1; V_LD="-Wl,-Bsymbolic-functions"; V_CMAKE="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON"; V_DD_PATCH=$nameorder
+         V_CXX="$nointerp -fprofile-use -fprofile-correction -Wno-missing-profile -Wno-error=coverage-mismatch" ;;
+    pgo-name-tbbmalloc) V_BUILD_OF=pgo-name; V_PRELOAD=$tbb ;;
+    pgo-tls-name) V_TREE=pgo; V_PROFILE=1; V_LD="-Wl,-Bsymbolic-functions"; V_DD_PATCH=$nameorder
+         V_CMAKE="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DGEANT4_BUILD_TLS_MODEL=initial-exec -DDD4HEP_IGNORE_GEANT4_TLS=True"
+         V_CXX="$nointerp -fprofile-use -fprofile-correction -Wno-missing-profile -Wno-error=coverage-mismatch" ;;
+    pgo-tlsp-name) V_BUILD_OF=pgo-tls-name; V_PRELOAD_G4=1 ;;
+    pgo-tlsp-name-tbbmalloc) V_BUILD_OF=pgo-tls-name; V_PRELOAD_G4=1; V_PRELOAD=$tbb ;;
     # (e) another allocator under the combined build: the TBB allocator that the image ships
     tbbmalloc) V_BUILD_OF=combined; V_PRELOAD=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2 ;;
     *) echo "unknown variant $1" >&2; return 1 ;;
