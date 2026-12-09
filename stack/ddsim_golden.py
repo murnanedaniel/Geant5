@@ -73,6 +73,9 @@ def parse_args(argv=None):
                     help="with --hepem: G4HepEm's combined multiple-scattering and transportation step off")
     ap.add_argument("--ui-prerun", action="append", default=[],
                     help="extra Geant4 UI command before the run starts, for example \"/process/inactivate Rayl\"")
+    ap.add_argument("--slab-trace", default=None, metavar="DIR",
+                    help="shadow trace of the ECal steps for the slab navigator bound (bench/plugin, G5SlabTraceAction)")
+    ap.add_argument("--slab-trace-every", type=int, default=32, metavar="N", help="trace the steps of every N-th track id")
     ap.add_argument("--hepem-verbose", type=int, default=0, help="verbosity of the G4HepEm tracking manager")
     ap.add_argument("--woodcock-energy-limit", type=float, default=None, metavar="MEV",
                     help="with --woodcock: photon energy below which Woodcock tracking is off (G4HepEm default 0.2)")
@@ -150,7 +153,7 @@ def build(a):
     if a.ui_prerun:
         sim.ui.commandsPreRun = list(a.ui_prerun)
 
-    if a.bench_json or a.kill_calo or a.suspend_test:
+    if a.bench_json or a.kill_calo or a.suspend_test or a.slab_trace:
         # Load the plugin library here, in the main thread. Left to the plugin service, the
         # first load happens inside the worker threads and the run can hang before the
         # first event.
@@ -163,6 +166,9 @@ def build(a):
     if a.kill_calo:
         # First in the stepping sequence. Setting sim.action.step again appends.
         sim.action.step = ("G5KillCaloAction/G5KillCalo", {})
+    if a.slab_trace:
+        os.makedirs(a.slab_trace, exist_ok=True)
+        sim.action.step = ("G5SlabTraceAction/G5SlabTrace", {"OutDir": os.path.abspath(a.slab_trace), "SampleEvery": a.slab_trace_every})
     if a.suspend_test:
         sim.action.step = ("G5SuspendTestAction/G5SuspendTest", {"Every": a.suspend_test})
     if a.bench_json:
