@@ -6,6 +6,8 @@
 #   G5_DD4HEP_PREFIX  install prefix of a from-source DD4hep (stack/build_dd4hep.sh)
 #   G5_PLUGIN_PATH    colon-separated directories with extra DD4hep plugin libraries
 #   G5_PYDEPS         directory with extra Python packages (pip --target), analysis only
+#   G5_PRELOAD        a library to preload (must be under a mounted path)
+#   G5_RUN_ENV        VAR=value settings for the run, separated by spaces
 
 _g5_spack=/spack/opt/spack/linux-x86_64
 if [ ! -d "$_g5_spack" ]; then
@@ -73,6 +75,11 @@ fi
 if [ -n "${G5_PYDEPS:-}" ]; then
     export PYTHONPATH="$G5_PYDEPS:$PYTHONPATH"
 fi
+
+# Run-time candidates: G5_PRELOAD is a library to preload in front of the others (an allocator),
+# G5_RUN_ENV a list of VAR=value settings separated by spaces.
+[ -n "${G5_PRELOAD:-}" ] && export LD_PRELOAD="$G5_PRELOAD${LD_PRELOAD:+:$LD_PRELOAD}"
+for _d in ${G5_RUN_ENV:-}; do export "$_d"; done
 
 # Geant4 physics data is not in the image. It is mounted at /g4data (stack/run_in_image.sh).
 export GEANT4_DATA_DIR=/g4data

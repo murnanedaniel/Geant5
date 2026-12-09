@@ -43,6 +43,8 @@ cmake -S "$src" -B "$build" -G Ninja \
     -DDD4HEP_USE_LCIO=OFF -DDD4HEP_USE_HEPMC3=ON -DDD4HEP_USE_GEANT4_UNITS=OFF -DDD4HEP_BUILD_DEBUG=OFF \
     -DDD4HEP_HEPMC3_COMPRESSION_SUPPORT=ON -DDD4HEP_LOAD_ASSIMP=OFF \
     -DBOOST_ROOT="$boost" -DBoost_NO_BOOST_CMAKE=ON \
+    -DCMAKE_SHARED_LINKER_FLAGS="${G5_LD_FLAGS:-}" -DCMAKE_MODULE_LINKER_FLAGS="${G5_LD_FLAGS:-}" \
+    ${G5_CMAKE_EXTRA:-} \
     "-DDD4HEP_BUILD_PACKAGES=DDG4 DDCond DDCAD DDRec DDDetectors DDAlign DDDigi UtilityApps"
 cmake --build "$build" -j "${G5_BUILD_JOBS:-$(nproc)}"
 cmake --install "$build" >/dev/null
