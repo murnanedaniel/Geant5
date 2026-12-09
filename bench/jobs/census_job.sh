@@ -10,7 +10,7 @@
 #SBATCH -o census-%j.out
 set -uo pipefail
 res="${1:?result dir}"
-source "$(dirname "${BASH_SOURCE[0]}")/node_setup.sh"
+source "${G5_REPO_DIR:?export G5_REPO_DIR (sbatch copies the script)}/bench/jobs/node_setup.sh"
 scr="$G5_SCRATCH/${SLURM_JOB_ID:-nojob}/census"
 mkdir -p "$res" "$scr"
 cd "$scr"

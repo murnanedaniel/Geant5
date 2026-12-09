@@ -15,7 +15,7 @@
 set -uo pipefail
 res="${1:?result dir}"
 : "${G5_NULL_FIELD:?set G5_NULL_FIELD to the comma-separated prefixes}"
-source "$(dirname "${BASH_SOURCE[0]}")/node_setup.sh"
+source "${G5_REPO_DIR:?export G5_REPO_DIR (sbatch copies the script)}/bench/jobs/node_setup.sh"
 scr="$G5_SCRATCH/${SLURM_JOB_ID:-nojob}/nullfield"
 gate="$G5_REPO_DIR/bench/gate"
 mkdir -p "$res" "$scr"
