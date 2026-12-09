@@ -102,6 +102,14 @@ The reference sample of the physics gate and its first uses (`docs/benchmarks/ph
 
 `reference_runs.txt` and `input_SHA256SUMS` name the generator files, `reference_g4_runs.json` the seed, host and
 times of every Geant4 run, `chain_62911058/` the stage records per node. `reference_means.json` and
-`power_replicas.json` hold the means and what the sample resolves. `gate_gen_*.json` are the generation layouts of
-job 62883241 against Release 1, and `gate_stock_dd4hep_golden1024.json` the stock DD4hep replicas against the
-reference. The per-event summary (29 MB) and the full outputs are not in the repository.
+`power_replicas.json` hold the means and what the sample resolves.
+
+| File | Content |
+|---|---|
+| `gate_gen_*.json` | the generation layouts of job 62883241 against Release 1, 0.1% rule |
+| `gate_gen_*_rule0007.json` | the same under the rule of decision 0007 |
+| `gate_stock_dd4hep_golden1024.json` | the stock DD4hep replicas against the reference |
+
+The gate files were written again on 2026-12-09 with the tool as it is after the review of the pull request:
+events named by generator file and position, declared coverage, interval verdicts. No new jobs were needed. The per-event summary
+and the full outputs are not in the repository, and the full outputs are not kept (addendum to decision 0005).

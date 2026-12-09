@@ -1,0 +1,187 @@
+{
+ "info": {
+  "mode": "generation",
+  "paired": false,
+  "threshold": 0.001,
+  "reference_events": 102400,
+  "test_events": 259268,
+  "quantities": 17,
+  "alpha": 0.05,
+  "familywise_z": 2.973819901220312,
+  "within": 17,
+  "beyond": 0,
+  "accepted": true
+ },
+ "quantities": [
+  {
+   "quantity": "stable",
+   "kind": "ratio",
+   "reference": 249.16150715342866,
+   "test": 249.00801400669468,
+   "rel_diff": -0.0006160387633209365,
+   "std_err": 0.0029433915144347084,
+   "two_se": 0.005886783028869417,
+   "verdict": "within"
+  },
+  {
+   "quantity": "central",
+   "kind": "ratio",
+   "reference": 80.61211149481991,
+   "test": 80.69031174877843,
+   "rel_diff": 0.0009700807051002343,
+   "std_err": 0.004215516870136872,
+   "two_se": 0.008431033740273744,
+   "verdict": "within"
+  },
+  {
+   "quantity": "central_sumpt",
+   "kind": "ratio",
+   "reference": 478.6706428327003,
+   "test": 479.2259482993885,
+   "rel_diff": 0.0011600992770352129,
+   "std_err": 0.005783329432774273,
+   "two_se": 0.011566658865548547,
+   "verdict": "within"
+  },
+  {
+   "quantity": "pt_1_2",
+   "kind": "ratio",
+   "reference": 29.137456832757763,
+   "test": 29.242527804583784,
+   "rel_diff": 0.003606044701468048,
+   "std_err": 0.0047265849670933505,
+   "two_se": 0.009453169934186701,
+   "verdict": "within"
+  },
+  {
+   "quantity": "pt_2_5",
+   "kind": "ratio",
+   "reference": 27.98122224962999,
+   "test": 27.949951178321115,
+   "rel_diff": -0.0011175734580103638,
+   "std_err": 0.004836660231246898,
+   "two_se": 0.009673320462493796,
+   "verdict": "within"
+  },
+  {
+   "quantity": "pt_5_10",
+   "kind": "ratio",
+   "reference": 12.722280463739514,
+   "test": 12.732834790442608,
+   "rel_diff": 0.0008295939342930966,
+   "std_err": 0.0056405622331030985,
+   "two_se": 0.011281124466206197,
+   "verdict": "within"
+  },
+  {
+   "quantity": "pt_10_20",
+   "kind": "ratio",
+   "reference": 6.679298223976319,
+   "test": 6.675355450269709,
+   "rel_diff": -0.0005902975992981079,
+   "std_err": 0.007067371360693247,
+   "two_se": 0.014134742721386494,
+   "verdict": "within"
+  },
+  {
+   "quantity": "pt_20_50",
+   "kind": "ratio",
+   "reference": 3.2138011840157867,
+   "test": 3.202183905181223,
+   "rel_diff": -0.003614809432625619,
+   "std_err": 0.009764585334091138,
+   "two_se": 0.019529170668182275,
+   "verdict": "within"
+  },
+  {
+   "quantity": "pt_50_inf",
+   "kind": "ratio",
+   "reference": 0.8780525407005425,
+   "test": 0.8874586199800065,
+   "rel_diff": 0.010712433303774173,
+   "std_err": 0.016490541387475424,
+   "two_se": 0.03298108277495085,
+   "verdict": "within"
+  },
+  {
+   "quantity": "eta_0_0.5",
+   "kind": "ratio",
+   "reference": 21.763166008880116,
+   "test": 21.919169304276817,
+   "rel_diff": 0.007168226136447533,
+   "std_err": 0.008818667565973859,
+   "two_se": 0.017637335131947717,
+   "verdict": "within"
+  },
+  {
+   "quantity": "eta_0.5_1",
+   "kind": "ratio",
+   "reference": 20.108226443019237,
+   "test": 19.91254852442125,
+   "rel_diff": -0.009731237071179807,
+   "std_err": 0.007642893264821011,
+   "two_se": 0.015285786529642022,
+   "verdict": "within"
+  },
+  {
+   "quantity": "eta_1_1.5",
+   "kind": "ratio",
+   "reference": 16.84000370004933,
+   "test": 16.825144682816937,
+   "rel_diff": -0.0008823642498575743,
+   "std_err": 0.008212908440645535,
+   "two_se": 0.01642581688129107,
+   "verdict": "within"
+  },
+  {
+   "quantity": "eta_1.5_2.5",
+   "kind": "ratio",
+   "reference": 21.90071534287123,
+   "test": 22.033449237263422,
+   "rel_diff": 0.0060607104523367865,
+   "std_err": 0.008364824661405338,
+   "two_se": 0.016729649322810677,
+   "verdict": "within"
+  },
+  {
+   "quantity": "eta_2.5_4",
+   "kind": "ratio",
+   "reference": 11.620714109521458,
+   "test": 11.598966396643698,
+   "rel_diff": -0.0018714609681293904,
+   "std_err": 0.011151535323066656,
+   "two_se": 0.02230307064613331,
+   "verdict": "within"
+  },
+  {
+   "quantity": "eta_4_inf",
+   "kind": "ratio",
+   "reference": 3.12080661075481,
+   "test": 3.117780847346847,
+   "rel_diff": -0.0009695453084261623,
+   "std_err": 0.013903060842333614,
+   "two_se": 0.02780612168466723,
+   "verdict": "within"
+  },
+  {
+   "quantity": "cross_section_per_run",
+   "kind": "given",
+   "reference": null,
+   "test": null,
+   "rel_diff": 0.009,
+   "std_err": 0.0059,
+   "two_se": 0.0118,
+   "verdict": "within"
+  },
+  {
+   "quantity": "merging_survival_per_run",
+   "kind": "given",
+   "reference": null,
+   "test": null,
+   "rel_diff": -0.0001,
+   "std_err": 0.0017,
+   "two_se": 0.0034,
+   "verdict": "within"
+  }
+ ]
+}

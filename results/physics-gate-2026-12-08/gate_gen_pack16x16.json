@@ -1,23 +1,30 @@
 {
  "info": {
-  "reference_events": 102400,
-  "test_events": 211113,
+  "mode": "equivalence",
   "paired": false,
   "threshold": 0.001,
+  "reference_events": 102400,
+  "test_events": 211113,
+  "quantities": 17,
+  "alpha": 0.05,
+  "familywise_z": 2.973819901220312,
   "pass": 0,
   "fail": 0,
-  "unresolved": 15
+  "unresolved": 17,
+  "fail_stands_familywise": 0,
+  "resolvable": 0
  },
  "quantities": [
   {
    "quantity": "stable",
    "kind": "ratio",
    "reference": 249.16150715342866,
-   "test": 249.08982187161087,
-   "rel_diff": -0.00028770608524875514,
-   "std_err": 0.003045398962830771,
-   "resolves": 0.006090797925661542,
-   "verdict": "unresolved"
+   "test": 249.08982187161084,
+   "rel_diff": -0.0002877060852488692,
+   "std_err": 0.003044805083800497,
+   "two_se": 0.006089610167600994,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
   },
   {
    "quantity": "central",
@@ -25,9 +32,10 @@
    "reference": 80.61211149481991,
    "test": 80.62798056781209,
    "rel_diff": 0.00019685718061353814,
-   "std_err": 0.004361561381427034,
-   "resolves": 0.008723122762854068,
-   "verdict": "unresolved"
+   "std_err": 0.004362144211550465,
+   "two_se": 0.00872428842310093,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
   },
   {
    "quantity": "central_sumpt",
@@ -35,19 +43,21 @@
    "reference": 478.6706428327003,
    "test": 478.3920397451111,
    "rel_diff": -0.000582035041757466,
-   "std_err": 0.0059943196878112495,
-   "resolves": 0.011988639375622499,
-   "verdict": "unresolved"
+   "std_err": 0.0059919456833623826,
+   "two_se": 0.011983891366724765,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
   },
   {
    "quantity": "pt_1_2",
    "kind": "ratio",
-   "reference": 29.13745683275776,
-   "test": 29.190830622038003,
-   "rel_diff": 0.0018317929936918196,
-   "std_err": 0.004881477806384496,
-   "resolves": 0.009762955612768992,
-   "verdict": "unresolved"
+   "reference": 29.137456832757763,
+   "test": 29.190830622038007,
+   "rel_diff": 0.0018317929936918194,
+   "std_err": 0.00488754149008743,
+   "two_se": 0.00977508298017486,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
   },
   {
    "quantity": "pt_2_5",
@@ -55,9 +65,10 @@
    "reference": 27.98122224962999,
    "test": 27.933874106758175,
    "rel_diff": -0.00169213990902207,
-   "std_err": 0.005010365942736581,
-   "resolves": 0.010020731885473162,
-   "verdict": "unresolved"
+   "std_err": 0.005004618496350675,
+   "two_se": 0.01000923699270135,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
   },
   {
    "quantity": "pt_5_10",
@@ -65,9 +76,10 @@
    "reference": 12.722280463739514,
    "test": 12.790197738853974,
    "rel_diff": 0.0053384513341012555,
-   "std_err": 0.0058370600759051535,
-   "resolves": 0.011674120151810307,
-   "verdict": "unresolved"
+   "std_err": 0.0058581908046101624,
+   "two_se": 0.011716381609220325,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
   },
   {
    "quantity": "pt_10_20",
@@ -75,79 +87,87 @@
    "reference": 6.679298223976319,
    "test": 6.652211377040899,
    "rel_diff": -0.004055343245221046,
-   "std_err": 0.007334765422943601,
-   "resolves": 0.014669530845887202,
-   "verdict": "unresolved"
+   "std_err": 0.0073146845597864985,
+   "two_se": 0.014629369119572997,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
   },
   {
    "quantity": "pt_20_50",
    "kind": "ratio",
-   "reference": 3.2138011840157863,
+   "reference": 3.2138011840157867,
    "test": 3.176419901650547,
-   "rel_diff": -0.011631485653549208,
-   "std_err": 0.010152432359122719,
-   "resolves": 0.020304864718245438,
-   "verdict": "unresolved"
+   "rel_diff": -0.011631485653549345,
+   "std_err": 0.010072369920233627,
+   "two_se": 0.020144739840467253,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
   },
   {
    "quantity": "pt_50_inf",
    "kind": "ratio",
    "reference": 0.8780525407005425,
-   "test": 0.8844468214704877,
-   "rel_diff": 0.007282344134946186,
-   "std_err": 0.016946536403802375,
-   "resolves": 0.03389307280760475,
-   "verdict": "unresolved"
+   "test": 0.8844468214704876,
+   "rel_diff": 0.00728234413494606,
+   "std_err": 0.01703082393534898,
+   "two_se": 0.03406164787069796,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
   },
   {
    "quantity": "eta_0_0.5",
    "kind": "ratio",
    "reference": 21.763166008880116,
-   "test": 21.76281737011781,
-   "rel_diff": -1.601967113449728e-05,
-   "std_err": 0.009075156993568742,
-   "resolves": 0.018150313987137484,
-   "verdict": "unresolved"
+   "test": 21.762817370117812,
+   "rel_diff": -1.6019671134334034e-05,
+   "std_err": 0.009075057914897327,
+   "two_se": 0.018150115829794655,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
   },
   {
    "quantity": "eta_0.5_1",
    "kind": "ratio",
    "reference": 20.108226443019237,
-   "test": 20.02547874790153,
-   "rel_diff": -0.0041151165346277226,
-   "std_err": 0.007976011129064965,
-   "resolves": 0.01595202225812993,
-   "verdict": "unresolved"
+   "test": 20.025478747901527,
+   "rel_diff": -0.004115116534627899,
+   "std_err": 0.007953854474132438,
+   "two_se": 0.015907708948264876,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
   },
   {
    "quantity": "eta_1_1.5",
    "kind": "ratio",
    "reference": 16.84000370004933,
-   "test": 16.884342826581094,
-   "rel_diff": 0.002632964179908925,
-   "std_err": 0.008513425654121842,
-   "resolves": 0.017026851308243683,
-   "verdict": "unresolved"
+   "test": 16.88434282658109,
+   "rel_diff": 0.0026329641799087136,
+   "std_err": 0.008528547385618361,
+   "two_se": 0.017057094771236722,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
   },
   {
    "quantity": "eta_1.5_2.5",
    "kind": "ratio",
-   "reference": 21.900715342871234,
+   "reference": 21.90071534287123,
    "test": 21.955341623211655,
-   "rel_diff": 0.0024942692275210497,
-   "std_err": 0.008632948086654749,
-   "resolves": 0.017265896173309498,
-   "verdict": "unresolved"
+   "rel_diff": 0.0024942692275212123,
+   "std_err": 0.008647507620674679,
+   "two_se": 0.017295015241349358,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
   },
   {
    "quantity": "eta_2.5_4",
    "kind": "ratio",
    "reference": 11.620714109521458,
-   "test": 11.610747128998232,
-   "rel_diff": -0.0008576908810672122,
-   "std_err": 0.011563307669036247,
-   "resolves": 0.023126615338072493,
-   "verdict": "unresolved"
+   "test": 11.61074712899823,
+   "rel_diff": -0.000857690881067365,
+   "std_err": 0.01155660347460941,
+   "two_se": 0.02311320694921882,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
   },
   {
    "quantity": "eta_4_inf",
@@ -155,9 +175,32 @@
    "reference": 3.12080661075481,
    "test": 3.0895247433554687,
    "rel_diff": -0.010023648146456338,
-   "std_err": 0.014403853210766378,
-   "resolves": 0.028807706421532756,
-   "verdict": "unresolved"
+   "std_err": 0.014306435334957233,
+   "two_se": 0.028612870669914466,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
+  },
+  {
+   "quantity": "cross_section_per_run",
+   "kind": "given",
+   "reference": null,
+   "test": null,
+   "rel_diff": -0.0046,
+   "std_err": 0.0078,
+   "two_se": 0.0156,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
+  },
+  {
+   "quantity": "merging_survival_per_run",
+   "kind": "given",
+   "reference": null,
+   "test": null,
+   "rel_diff": 0.0021,
+   "std_err": 0.0019,
+   "two_se": 0.0038,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
   }
  ]
 }

@@ -1,12 +1,19 @@
 #!/usr/bin/env python3
 """Per-event summary of the physics gate quantities for one run (docs/benchmarks/physics_gate.md).
 
-    event_summary.py <run dir> --run <id> -o summary.parquet
+    event_summary.py <run dir> --run <id> --hepmc <generator file> --expect-events N -o summary.parquet
 
 <run dir> holds the per-run tables of the chain (one row per event, list columns): tracker_simhits, tracker_hits,
 particles, tracks, truth_tracks, calo_cells, calo_clusters, pfos. A table that is missing is skipped, so the
-tool also works after the tracking stage alone. The output has one row per event and only sums and counts, so that bench/gate/physics_gate.py can form means and ratios with their errors. Events are named by
-(run, gen_key): gen_key is made from the generator momentum of the first particle (see below).
+tool also works after the tracking stage alone. The output has one row per event and only sums and counts, so that
+bench/gate/physics_gate.py can form means and ratios with their errors.
+
+Naming an event. event_id is the position of the event in the simulation output, and with threads that order
+changes from run to run. With --hepmc every event is traced back to its position in the generator file
+(gen_event, from 0): the particles of the truth record are looked up, by PDG code and momentum, among the
+particles of every generator event. One generator event must hold at least three of them and at least twice as
+many as any other, and no generator event may be used twice, or the tool stops. The summary then names an event by (run, gen_event), where run stands for the generator
+file. Without --hepmc there is no gen_event column and the summary cannot be used in a paired test.
 
 Residuals: a reconstructed track is matched to the particle named in majority_particle_id, and its five
 parameters are compared with those of the particle. phi, theta and q/p are taken at the vertex of the particle.
@@ -15,6 +22,7 @@ the vertex. Each absolute residual is clipped (CLIP below), so that a few mismat
 """
 import argparse
 import glob
+import gzip
 import os
 
 import numpy as np
@@ -43,8 +51,16 @@ def flat(t, name):
     return values, np.repeat(np.arange(len(counts)), counts), counts
 
 
-def by_code(out, prefix, n, rows, codes, weights=None):
-    for c in np.unique(codes):
+TRACKER_CODES = range(0, 9)
+CALO_CODES = range(9, 15)
+
+
+def by_code(out, prefix, n, rows, codes, weights=None, known=TRACKER_CODES):
+    """One column per detector code of the known list, so that every run has the same columns."""
+    extra = set(np.unique(codes).tolist()) - set(known)
+    if extra:
+        raise SystemExit("%s: detector codes %s are not in the list %s" % (prefix, sorted(extra), list(known)))
+    for c in known:
         m = codes == c
         out["%s_det%d" % (prefix, c)] = np.bincount(rows[m], weights=None if weights is None else weights[m], minlength=n)
 
@@ -59,7 +75,65 @@ def frame(t, cols):
     return pd.DataFrame(d)
 
 
-def summarise(run_dir, run):
+def f32(x):
+    return float(np.float32(x))
+
+
+def gen_ordinals(t, hepmc, need=3):
+    """Position in the generator file of every event of the particles table t (sorted by event_id)."""
+    op = gzip.open if hepmc.endswith(".gz") else open
+    where = {}   # (pdg, px, py, pz as float32 bits) -> generator events that hold such a particle
+    n = -1
+    v2 = False
+    with op(hepmc, "rt") as f:
+        for line in f:
+            c = line[0]
+            if c == "P":
+                p = line.split()
+                k = (int(p[2]), f32(p[3]), f32(p[4]), f32(p[5])) if v2 else (int(p[3]), f32(p[4]), f32(p[5]), f32(p[6]))
+                # one int for a particle seen in one generator event (nearly all), a set otherwise: memory
+                o = where.get(k)
+                if o is None:
+                    where[k] = n
+                elif isinstance(o, set):
+                    o.add(n)
+                elif o != n:
+                    where[k] = {o, n}
+            elif c == "E" and line[1] == " ":
+                n += 1
+            elif c == "H" and "IO_GenEvent" in line:
+                v2 = True
+    cols = {c: t.column(c).chunk(0) for c in ("pdg_id", "px", "py", "pz")}
+    off = cols["px"].offsets.to_numpy()
+    vals = {c: cols[c].values.to_numpy(zero_copy_only=False) for c in cols}
+    out = np.full(t.num_rows, -1, dtype=np.int64)
+    margin = []
+    for i in range(t.num_rows):
+        # Each particle votes for the generator events that hold it. Particles made by Geant4 are in no
+        # generator event and do not vote. The winner needs at least `need` votes and twice those of any other.
+        votes = {}
+        m = off[i + 1] - off[i]
+        for j in range(off[i], off[i] + m):
+            k = (int(vals["pdg_id"][j]), f32(vals["px"][j]), f32(vals["py"][j]), f32(vals["pz"][j]))
+            o = where.get(k, ())
+            for e in ((o,) if isinstance(o, int) else o):
+                votes[e] = votes.get(e, 0) + 1
+        if m == 0:
+            raise SystemExit("event at row %d has no particle: it cannot be traced to a generator event" % i)
+        rank = sorted(votes.items(), key=lambda kv: -kv[1])
+        if not rank or rank[0][1] < min(need, m) or (len(rank) > 1 and 2 * rank[1][1] > rank[0][1]):
+            raise SystemExit("event at row %d is not traced to one generator event of %s: votes %s"
+                             % (i, hepmc, rank[:3]))
+        out[i] = rank[0][0]
+        margin.append((rank[0][1], rank[1][1] if len(rank) > 1 else 0))
+    if len(set(out.tolist())) != len(out):
+        raise SystemExit("two events were traced to the same generator event of %s" % hepmc)
+    print("traced %d events to %s: fewest votes for a winner %d, most votes for a runner-up %d"
+          % (len(out), os.path.basename(hepmc), min(a for a, _ in margin), max(b for _, b in margin)))
+    return out
+
+
+def summarise(run_dir, run, hepmc=None):
     tabs = {}
     t = read(run_dir, "tracker_simhits", ["event_id", "dE", "detector"])
     if t is not None:
@@ -122,17 +196,13 @@ def summarise(run_dir, run):
                     o["res_abs_" + k] = np.bincount(r[sel], weights=np.minimum(np.abs(v[sel]), CLIP[k]), minlength=n)
                     o["res_sum_" + k] = np.bincount(r[sel], weights=np.clip(v[sel], -CLIP[k], CLIP[k]), minlength=n)
         tabs[name] = pd.DataFrame(o)
-    t = read(run_dir, "particles", ["event_id", "px", "py"])
+    t = read(run_dir, "particles", ["event_id", "pdg_id", "px", "py", "pz"])
     if t is not None:
-        # event_id is the position of the event in the simulation output, and with threads that order changes
-        # from run to run. The momentum of the first particle is copied from the generator record, so its bits
-        # name the generator event whatever the order and the seed.
-        px, _, counts = flat(t, "px")
-        py, _, _ = flat(t, "py")
-        first = np.concatenate([[0], np.cumsum(counts)[:-1]])
-        key = (px[first].astype(np.float32).view(np.uint32).astype(np.uint64) << np.uint64(32)) \
-            | py[first].astype(np.float32).view(np.uint32).astype(np.uint64)
-        tabs["particles"] = pd.DataFrame({"event_id": t.column("event_id").to_numpy(), "gen_key": key, "particles": counts})
+        _, _, counts = flat(t, "px")
+        o = {"event_id": t.column("event_id").to_numpy(), "particles": counts}
+        if hepmc:
+            o["gen_event"] = gen_ordinals(t, hepmc)
+        tabs["particles"] = pd.DataFrame(o)
     t = read(run_dir, "calo_cells", ["event_id", "detector", "energy"])
     if t is not None:
         n = t.num_rows
@@ -141,8 +211,8 @@ def summarise(run_dir, run):
         det, _, _ = flat(t, "detector")
         o["calo_cells"] = counts
         o["calo_energy"] = np.bincount(rows, weights=e, minlength=n)
-        by_code(o, "calo_energy", n, rows, det, e)
-        by_code(o, "calo_cells", n, rows, det)
+        by_code(o, "calo_energy", n, rows, det, e, known=CALO_CODES)
+        by_code(o, "calo_cells", n, rows, det, known=CALO_CODES)
         tabs["cells"] = pd.DataFrame(o)
     t = read(run_dir, "calo_clusters", ["event_id", "energy"])
     if t is not None:
@@ -165,8 +235,14 @@ def summarise(run_dir, run):
     if not tabs:
         raise SystemExit("no tables in %s" % run_dir)
     out = None
-    for df in tabs.values():
-        out = df if out is None else out.merge(df, on="event_id", how="outer")
+    for name, df in tabs.items():
+        if df.event_id.duplicated().any():
+            raise SystemExit("%s: table %s lists an event twice" % (run_dir, name))
+        if out is not None and set(df.event_id) != set(out.event_id):
+            raise SystemExit("%s: table %s does not hold the same events as the tables before it" % (run_dir, name))
+        out = df if out is None else out.merge(df, on="event_id", how="inner")
+    if out.isna().any().any():
+        raise SystemExit("%s: missing values in %s" % (run_dir, list(out.columns[out.isna().any()])))
     out.insert(0, "run", run)
     return out.sort_values("event_id").reset_index(drop=True)
 
@@ -176,10 +252,16 @@ def main():
     ap.add_argument("run_dir")
     ap.add_argument("--run", type=int, required=True)
     ap.add_argument("-o", "--out", required=True)
+    ap.add_argument("--hepmc", default=None, help="the generator file of this run (HepMC2 or HepMC3 text)")
+    ap.add_argument("--expect-events", type=int, default=None, help="stop unless the run has this many events")
     a = ap.parse_args()
-    df = summarise(a.run_dir, a.run)
+    df = summarise(a.run_dir, a.run, a.hepmc)
+    if a.expect_events is not None and len(df) != a.expect_events:
+        raise SystemExit("%s: %d events, expected %d" % (a.run_dir, len(df), a.expect_events))
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
-    df.to_parquet(a.out, index=False)
+    tmp = a.out + ".tmp%d" % os.getpid()
+    df.to_parquet(tmp, index=False)
+    os.replace(tmp, a.out)
     print("%s: %d events, %d columns" % (a.out, len(df), df.shape[1]))
 
 

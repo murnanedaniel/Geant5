@@ -1,12 +1,18 @@
 {
  "info": {
-  "reference_events": 102400,
-  "test_events": 16341,
+  "mode": "equivalence",
   "paired": false,
   "threshold": 0.001,
+  "reference_events": 102400,
+  "test_events": 16341,
+  "quantities": 15,
+  "alpha": 0.05,
+  "familywise_z": 2.9351994688666982,
   "pass": 0,
   "fail": 0,
-  "unresolved": 15
+  "unresolved": 15,
+  "fail_stands_familywise": 0,
+  "resolvable": 0
  },
  "quantities": [
   {
@@ -15,9 +21,10 @@
    "reference": 249.16150715342866,
    "test": 248.52494702369478,
    "rel_diff": -0.0025548092761451266,
-   "std_err": 0.006719994093148993,
-   "resolves": 0.013439988186297986,
-   "verdict": "unresolved"
+   "std_err": 0.006717606694790938,
+   "two_se": 0.013435213389581877,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
   },
   {
    "quantity": "central",
@@ -25,39 +32,43 @@
    "reference": 80.61211149481991,
    "test": 80.08476208822961,
    "rel_diff": -0.0065418135911771876,
-   "std_err": 0.009602533516361693,
-   "resolves": 0.019205067032723386,
-   "verdict": "unresolved"
+   "std_err": 0.009593761349738389,
+   "two_se": 0.019187522699476777,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
   },
   {
    "quantity": "central_sumpt",
    "kind": "ratio",
    "reference": 478.6706428327003,
-   "test": 475.6577214794093,
-   "rel_diff": -0.006294351655787775,
-   "std_err": 0.012998575083198542,
-   "resolves": 0.025997150166397084,
-   "verdict": "unresolved"
+   "test": 475.65772147940936,
+   "rel_diff": -0.006294351655787656,
+   "std_err": 0.012986766540458715,
+   "two_se": 0.02597353308091743,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
   },
   {
    "quantity": "pt_1_2",
    "kind": "ratio",
-   "reference": 29.13745683275776,
+   "reference": 29.137456832757763,
    "test": 28.90984396070121,
-   "rel_diff": -0.007811693153695441,
-   "std_err": 0.010720940750809788,
-   "resolves": 0.021441881501619575,
-   "verdict": "unresolved"
+   "rel_diff": -0.007811693153695561,
+   "std_err": 0.010709209782233154,
+   "two_se": 0.021418419564466308,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
   },
   {
    "quantity": "pt_2_5",
    "kind": "ratio",
    "reference": 27.98122224962999,
-   "test": 27.80504719707185,
-   "rel_diff": -0.0062961886005701365,
-   "std_err": 0.011048266586427073,
-   "resolves": 0.022096533172854146,
-   "verdict": "unresolved"
+   "test": 27.805047197071854,
+   "rel_diff": -0.006296188600570009,
+   "std_err": 0.011038592032290575,
+   "two_se": 0.02207718406458115,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
   },
   {
    "quantity": "pt_5_10",
@@ -65,9 +76,10 @@
    "reference": 12.722280463739514,
    "test": 12.70121363899056,
    "rel_diff": -0.0016559000415844044,
-   "std_err": 0.012898083698612816,
-   "resolves": 0.025796167397225633,
-   "verdict": "unresolved"
+   "std_err": 0.012895122141494643,
+   "two_se": 0.025790244282989285,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
   },
   {
    "quantity": "pt_10_20",
@@ -75,29 +87,32 @@
    "reference": 6.679298223976319,
    "test": 6.65575033712194,
    "rel_diff": -0.0035255031389150367,
-   "std_err": 0.01604417375646028,
-   "resolves": 0.03208834751292056,
-   "verdict": "unresolved"
+   "std_err": 0.01603619981510037,
+   "two_se": 0.03207239963020074,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
   },
   {
    "quantity": "pt_20_50",
    "kind": "ratio",
-   "reference": 3.2138011840157863,
-   "test": 3.1059526102870345,
-   "rel_diff": -0.033557948221921506,
-   "std_err": 0.022164108677917547,
-   "resolves": 0.044328217355835094,
-   "verdict": "unresolved"
+   "reference": 3.2138011840157867,
+   "test": 3.105952610287035,
+   "rel_diff": -0.0335579482219215,
+   "std_err": 0.022059636157976747,
+   "two_se": 0.044119272315953494,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
   },
   {
    "quantity": "pt_50_inf",
    "kind": "ratio",
    "reference": 0.8780525407005425,
-   "test": 0.9069543440570216,
-   "rel_diff": 0.0329158017507929,
-   "std_err": 0.03704748005561368,
-   "resolves": 0.07409496011122736,
-   "verdict": "unresolved"
+   "test": 0.9069543440570217,
+   "rel_diff": 0.032915801750793026,
+   "std_err": 0.037223992408472295,
+   "two_se": 0.07444798481694459,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
   },
   {
    "quantity": "eta_0_0.5",
@@ -105,19 +120,21 @@
    "reference": 21.763166008880116,
    "test": 21.409169716817562,
    "rel_diff": -0.016265845324072405,
-   "std_err": 0.019849473983876643,
-   "resolves": 0.039698947967753286,
-   "verdict": "unresolved"
+   "std_err": 0.019803800632083996,
+   "two_se": 0.03960760126416799,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
   },
   {
    "quantity": "eta_0.5_1",
    "kind": "ratio",
    "reference": 20.108226443019237,
-   "test": 19.61529570410325,
-   "rel_diff": -0.024513884420031135,
-   "std_err": 0.0175247754852427,
-   "resolves": 0.0350495509704854,
-   "verdict": "unresolved"
+   "test": 19.615295704103254,
+   "rel_diff": -0.024513884420030958,
+   "std_err": 0.017465299736485335,
+   "two_se": 0.03493059947297067,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
   },
   {
    "quantity": "eta_1_1.5",
@@ -125,29 +142,32 @@
    "reference": 16.84000370004933,
    "test": 16.523213253708338,
    "rel_diff": -0.01881178009123976,
-   "std_err": 0.01900267282005046,
-   "resolves": 0.03800534564010092,
-   "verdict": "unresolved"
+   "std_err": 0.0189546845884712,
+   "two_se": 0.0379093691769424,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
   },
   {
    "quantity": "eta_1.5_2.5",
    "kind": "ratio",
-   "reference": 21.900715342871234,
-   "test": 22.537083413600456,
-   "rel_diff": 0.029056953655002996,
-   "std_err": 0.01904697500237922,
-   "resolves": 0.03809395000475844,
-   "verdict": "unresolved"
+   "reference": 21.90071534287123,
+   "test": 22.53708341360046,
+   "rel_diff": 0.029056953655003326,
+   "std_err": 0.019124776916452476,
+   "two_se": 0.03824955383290495,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
   },
   {
    "quantity": "eta_2.5_4",
    "kind": "ratio",
    "reference": 11.620714109521458,
-   "test": 11.525910229242918,
-   "rel_diff": -0.008158180244780542,
-   "std_err": 0.025528798758740312,
-   "resolves": 0.051057597517480624,
-   "verdict": "unresolved"
+   "test": 11.52591022924292,
+   "rel_diff": -0.00815818024478039,
+   "std_err": 0.025500012120330547,
+   "two_se": 0.05100002424066109,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
   },
   {
    "quantity": "eta_4_inf",
@@ -155,9 +175,10 @@
    "reference": 3.12080661075481,
    "test": 3.0279329608938537,
    "rel_diff": -0.029759501771400496,
-   "std_err": 0.032093204306707396,
-   "resolves": 0.06418640861341479,
-   "verdict": "unresolved"
+   "std_err": 0.03196486089952332,
+   "two_se": 0.06392972179904664,
+   "verdict": "unresolved",
+   "fail_stands_familywise": false
   }
  ]
 }

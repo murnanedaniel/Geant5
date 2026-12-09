@@ -3,10 +3,17 @@
 
     gate_power.py <summaries of replicated runs>... --events 102400 [--result out.json]
 
-For every quantity of bench/gate/event_summary.py: the spread between generator events, the spread within one
-generator event over the replicas, and the standard error of a relative difference at --events events,
-paired on the generator event (sqrt(2) x within / sqrt(N)) and unpaired (sqrt(2 (between^2 + within^2) / N)).
-The paired figure is for a test sample with its own random numbers. With common seeds it is an upper limit.
+For every quantity of bench/gate/event_summary.py, with n replicas per generator event:
+  within    the spread over the replicas of one generator event, pooled over the events
+  between   the spread of the generator events themselves: var(event means) - within^2 / n, because the mean of
+            n replicas still carries a share within^2 / n of the simulation spread
+and the standard error of a relative difference at --events events
+  paired, other seeds   sqrt(2 within^2 / N). Reference and test simulate the same generator event with
+                        independent random numbers and the same spread.
+  unpaired              sqrt(2 (between^2 + within^2) / N)
+With common seeds the paired variance is 2 within^2 (1 - c), with c the correlation between the two simulations
+of an event. The paired figure above is an upper limit only if c is not negative, which is assumed and not
+measured here.
 """
 import argparse
 import glob
@@ -27,17 +34,21 @@ def main():
     for p in a.paths:
         files += sorted(glob.glob(os.path.join(p, "*.parquet"))) if os.path.isdir(p) else [p]
     d = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
-    reps = d.groupby("gen_key").size()
+    key = ["run", "gen_event"]
+    reps = d.groupby(key).size()
+    if reps.nunique() != 1 or reps.iloc[0] < 2:
+        raise SystemExit("every generator event needs the same number of replicas, at least 2 (found %d to %d)" % (reps.min(), reps.max()))
+    n = int(reps.iloc[0])
     rows = []
     print("%d rows, %d generator events, %d to %d replicas each" % (len(d), len(reps), reps.min(), reps.max()))
     print("%-28s %12s %10s %10s %12s %12s" % ("quantity", "mean", "between %", "within %", "paired se %", "unpaired se %"))
     for c in d.columns:
-        if c in ("run", "event_id", "gen_key") or c.startswith("res_"):
+        if c in ("run", "event_id", "gen_event") or c.startswith("res_"):
             continue
-        g = d.groupby("gen_key")[c]
+        g = d.groupby(key)[c]
         m = d[c].mean()
         within = float(np.sqrt(g.var().mean()))
-        between = float(g.mean().std())
+        between = float(np.sqrt(max(g.mean().var() - within ** 2 / n, 0.0)))
         row = {"quantity": c, "mean": float(m), "between": between / m, "within": within / m,
                "paired_std_err": float(np.sqrt(2) * within / m / np.sqrt(a.events)),
                "unpaired_std_err": float(np.sqrt(2 * (between ** 2 + within ** 2)) / m / np.sqrt(a.events))}

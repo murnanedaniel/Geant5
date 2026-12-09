@@ -1,9 +1,11 @@
 # The physics gate: reference sample and test
 
-Decision [0005](../decisions/0005-physics-gate-design.md). A change that is not bit-identical is accepted only if
-the agreed downstream quantities move by less than 0.1%, on a sample that can resolve 0.1%
-([handbook](../lab/handbook.md), "Acceptance"). This page fixes the quantities, describes the reference sample and
-the tool, and gives what the sample can resolve.
+Decision [0005](../decisions/0005-physics-gate-design.md) and its addendum, and decision
+[0007](../decisions/0007-generation-acceptance.md). A change that is not bit-identical is accepted only if the
+agreed downstream quantities move by less than 0.1%, on a sample that can resolve 0.1%
+([handbook](../lab/handbook.md), "Acceptance"). A generation change has its own rule since decision 0007: no gate
+quantity may differ from the reference by more than two standard errors. This page fixes the quantities, describes
+the reference sample and the tool, and gives what the sample can resolve.
 
 ## Design
 
@@ -15,8 +17,10 @@ the tool, and gives what the sample can resolve.
 4. The reference runs with the DD4hep seeding patch of [issue 10](reproducibility.md). With it the random numbers
    of an event depend on the run seed and the position of the event in its file only. A test with the same seeds
    then shares its random numbers with the reference until the change first acts.
-5. Every result states the difference, its standard error and the smallest shift the sample resolves. A quantity
-   passes only if the sample would have shown a shift of 0.1%.
+5. Every result states the difference, its standard error and what the sample resolves. A quantity passes only
+   if the whole interval of two standard errors around the difference lies within 0.1%.
+6. Only the per-event summaries are stored (addendum to decision 0005). The full Geant4 outputs are not kept: any
+   run can be produced again from its generator file and its seed.
 
 ## Quantities
 
@@ -59,22 +63,58 @@ Each absolute residual is clipped:
 
 Naming an event. The chain numbers events by their position in the simulation output, and with threads that order
 changes from run to run. In the 16 golden replicas of [chain.md](chain.md) about half of the events of a run have
-another position in the next run. The summary therefore carries `gen_key`, made from the bits of the generator
-momentum of the first particle. It is the same in every simulation of a generator event and unique in each sample
-we checked.
+another position in the next run. `event_summary.py --hepmc` therefore traces every event to its position in the
+generator file, `gen_event`. The particles of the truth record are looked up, by PDG code and momentum, among the
+particles of every generator event of the file. One generator event must hold at least three of them and at least
+twice as many as any other. No generator event may be used twice, and an event without particles stops the tool.
+An event is then named by (`run`, `gen_event`), where `run` stands for the generator file. In the 80 reference runs
+and the 16 replicas every generator event was found exactly once per run. The winning generator event held at
+least 41 particles of the truth record, and no other generator event held any.
 
-For a quantity with per-event values r in the reference and t in the test, `physics_gate.py` prints the relative
-difference mean(t - r) / mean(r) and its standard error sd(t - r) / sqrt(N) / mean(r). A ratio of two sums, such as
-a mean residual per track, is linearised first. The verdict at 0.1%, with d the difference and s its standard
-error:
+Coverage. A paired test declares its generator events (`--subset 1000:0-1023`). The test must hold exactly those
+events, each once, and the reference must hold all of them. An unpaired test declares the two sample sizes. Every
+quantity must exist in both samples and give a finite result. A missing column, a missing value, a misspelled or
+empty `--only`, a reference mean within five standard errors of zero, or a sum of signed weights within five
+standard errors of zero stops the tool with an error and no verdict. Nothing is filled with zero. The summary tool also stops
+if the tables of a run do not hold the same events, or if the run has another number of events than declared.
 
-- pass: \|d\| < 0.1% and 2 s <= 0.1%;
-- fail: \|d\| >= 0.1% and \|d\| > 3 s (three standard errors, because some sixty quantities are tested at once);
+Estimate. For a quantity with value R in the reference and T in the test, `physics_gate.py` prints the relative
+shift d = T / R - 1 and its standard error s. Each event enters through its influence f on the estimate: x - mean
+for a mean, (a - Q b) / mean(b) for a ratio Q of two sums. The standard error includes the reference:
+
+- paired: s = sd(f_t / R - (T / R) f_r / R) / sqrt(N) over the common events;
+- unpaired: s^2 = var(f_t) / (N_t R^2) + (T / R)^2 var(f_r) / (N_r R^2).
+
+A mean residual is near zero, so its shift is given in units of the mean absolute residual of the reference, whose
+own uncertainty enters in the same way. A standard error that is not finite stops the tool.
+
+Verdict at the limit L = 0.1% (`--mode equivalence`, the default):
+
+- pass: the interval d ± 2 s lies inside (-L, +L);
+- fail: the interval d ± 2 s lies wholly above +L or wholly below -L;
 - unresolved: everything else.
 
+A quantity can pass only if 2 s is below L. The tool prints 2 s per quantity and counts the quantities that meet
+this, apart from the verdict. Many quantities: "all pass" needs no correction, because every quantity has to pass
+on its own. A fail is one test out of K. Each fail is therefore also marked as standing or not with the interval
+widened to a family-wise level of 5% over the K quantities (Bonferroni). For 66 quantities the widened interval is
+3.4 standard errors.
+
+Verdict for generation (`--mode generation`, decision 0007): a quantity is within if \|d\| <= 2 s, and the change
+is accepted if every quantity is within. With K quantities and no real shift, about K / 22 fall beyond two
+standard errors by chance. Decision 0007 sets no correction for this, and the tool applies none.
+
 Checks of the tool. A copy of a summary with the calorimeter energy scaled by 1.003 fails on that quantity and
-passes on the others. The chain was run twice on the same Geant4 file of 1,024 events, once on CFS and once on scratch. All 66
-quantities have zero difference. The CFS run is from jobs 62883038 and 62886018, the scratch run from job 62908101.
+passes on the others. A test with 24 events removed, with a column removed, with one missing value, or with a
+misspelled quantity in `--only` stops with an error and no verdict. The chain was run twice on the same Geant4 file of 1,024
+events, once on CFS and once on scratch. All 66 quantities have zero difference. The CFS run is from jobs 62883038
+and 62886018, the scratch run from job 62908101.
+
+Job scripts. Each script waits for every child by its process id and counts the failures. A Geant4 run counts only
+if its marker names the seed, the event count, the thread count and the commit, and if ddsim reported the
+requested number of events. A chain stage is skipped only if its record lists exactly the units of the call, all
+with code 0. Summaries are written to a directory of the job, each checked for its event count. The job ends with
+code 0 only if every requested run id has its output from that job.
 
 ## The reference sample
 
@@ -84,7 +124,7 @@ quantities have zero difference. The CFS run is from jobs 62883038 and 62886018,
 | Geant4 | 11.3.2 and `FTFP_BERT` from the pinned image, golden steering, DD4hep with the seeding patch; one process per file, 12 threads, seed = run number |
 | Geant4 job | 62908101, 4 nodes, 20 processes per node, 2 h 06 min; all 80 runs ended with code 0 |
 | Chain job | 62911058, 8 debug nodes, 10 runs per node, 21 min; the tables of run 1040 again in job 62911514 |
-| Summary | 102,400 rows, 102,400 distinct `gen_key`, no missing value; one file of 29 MB |
+| Summary | 102,400 rows, each (`run`, `gen_event`) once, 1,280 per run, no missing value; one file of 28 MB |
 | Node-hours | 11.3 for these three jobs and one failed start (62910945) |
 
 The first 1,024 events of run 1000 are the golden input of [golden_unit.md](golden_unit.md).
@@ -95,9 +135,11 @@ and the DD4hep build differ from the baseline. Job 62910945 stopped after a minu
 config names its seeds for runs 0 to 999 only; the chain now numbers its units from 0. In job 62911058 the
 container of one tables unit did not start (`pasta failed with exit code 1`), and that unit alone was run again.
 
-The summary is at `Geant5_work/gate/summaries/reference_102400.parquet` on CFS (SHA-256 `e675fde2...52ffb97`).
-The full outputs, 646 GB from Geant4 plus the chain files, are on scratch and will be purged. Any run can be made
-again from its input file and its seed. Result files:
+The summary is at `Geant5_work/gate/summaries/reference_102400.parquet` on CFS (SHA-256 `39b4bae3...10354fa`).
+It was written again on 2026-12-09 from the same tables, with `gen_event` in place of the former key. The 63
+measured columns are unchanged. The full outputs, 646 GB from Geant4 plus the chain files, are not kept: they are
+on scratch and will be purged. Any run can be made again from its input file and its seed. The jobs above ran
+with the scripts before the checks of the section "Tools" were added. Result files:
 [`results/physics-gate-2026-12-08/`](https://github.com/murnanedaniel/Geant5/tree/main/results/physics-gate-2026-12-08).
 
 ## What the sample resolves
@@ -107,31 +149,45 @@ paired column is for a test with its own random numbers. It comes from the 16 go
 [chain.md](chain.md): 1,024 generator events, each simulated 16 times with other seeds (`gate_power.py`,
 `power_replicas.json`). The unpaired column is for an independent sample of the same size.
 
-| Quantity | Reference mean | Unpaired, % | Paired, other seeds, % |
-|---|---|---|---|
-| `tracker_simhits` | 4,232.6 | 0.122 | 0.038 |
-| `tracker_hits` | 4,016.2 | 0.122 | 0.037 |
-| `tracks` | 61.77 | 0.137 | 0.018 |
-| `truth_tracks` | 49.83 | 0.144 | 0.016 |
-| `particles` | 7,196.9 | 0.237 | 0.048 |
-| `calo_cells` | 31,012 | 0.158 | 0.023 |
-| `calo_energy` (GeV) | 997.1 | 0.197 | 0.019 |
-| `calo_energy_det10` | 356.3 | 0.246 | 0.035 |
-| `calo_energy_det13` | 55.36 | 0.336 | 0.091 |
-| `calo_clusters` | 265.5 | 0.113 | 0.029 |
-| `pfos` | 268.1 | 0.113 | 0.029 |
-| `pfo_energy` (GeV) | 1,371.8 | 0.199 | 0.026 |
-| `pfo_energy_neutral_hadron` | 371.1 | 0.244 | 0.074 |
+| Quantity | Reference mean | Unpaired, % | Paired, other seeds, % | Two paired standard errors, % |
+|---|---|---|---|---|
+| `tracker_simhits` | 4,232.6 | 0.122 | 0.038 | 0.076 |
+| `tracker_simhit_de` (GeV) | 0.65 | 0.132 | 0.062 | 0.123 |
+| `tracker_hits` | 4,016.2 | 0.122 | 0.037 | 0.075 |
+| `tracker_hit_channels` | 19,770 | 0.129 | 0.051 | 0.102 |
+| `tracks` | 61.77 | 0.136 | 0.018 | 0.036 |
+| `truth_tracks` | 49.83 | 0.143 | 0.016 | 0.031 |
+| `particles` | 7,196.9 | 0.237 | 0.048 | 0.096 |
+| `calo_cells` | 31,012 | 0.152 | 0.023 | 0.046 |
+| `calo_energy` (GeV) | 997.1 | 0.187 | 0.019 | 0.038 |
+| `calo_energy_det10` | 356.3 | 0.230 | 0.035 | 0.071 |
+| `calo_energy_det13` | 55.36 | 0.328 | 0.091 | 0.182 |
+| `calo_clusters` | 265.5 | 0.113 | 0.029 | 0.058 |
+| `pfos` | 268.1 | 0.113 | 0.029 | 0.058 |
+| `pfo_energy` (GeV) | 1,371.8 | 0.187 | 0.026 | 0.053 |
+| `pfo_energy_neutral_hadron` | 371.1 | 0.238 | 0.074 | 0.149 |
 
-Over all 53 counts and sums the paired standard error is 0.015% to 0.091%. The unpaired one is 0.11% to 0.50%.
-The pass rule asks for two standard errors within 0.1%. With other seeds, 21 of the 53 meet it: the totals of
-every stage. The 32 others are per-subdetector counts and energies and the particle-flow energy by type. They
-resolve 0.10% to 0.18%. The residuals are not in this table. In 1,024 paired events their standard errors are
-0.7% to 1.5%. At the size of the reference that scales to 0.07% to 0.15%.
+Over all 53 counts and sums the paired standard error is 0.015% to 0.091%. The unpaired one is 0.11% to 0.50%. A
+quantity can pass only if two standard errors are below 0.1%. With other seeds 21 of the 53 meet this:
 
-So a test with other seeds settles the totals and leaves the finer quantities unresolved at 0.1%. Common seeds
-should do better, and we have not measured by how much: that needs a first change that is not bit-identical. A test
-on fewer events loses as the square root: 10,000 events resolve 3.2 times less.
+- tracking: `tracker_hits`, `tracks`, `truth_tracks`, the hits on both, the two matched counts;
+- Geant4: `tracker_simhits` and `particles`;
+- calorimeter and particle flow: cells, energy, clusters and cluster energy, `pfos`, `pfo_energy`, charged and
+  photon objects;
+- per subdetector: tracker code 1 and calorimeter code 10 only.
+
+The 32 others do not. Two of them are stage totals: the summed tracker deposit `tracker_simhit_de` at 0.123% and
+`tracker_hit_channels` at 0.102%. The rest are per-subdetector counts and energies and the particle-flow energy by
+type, at 0.11% to 0.18%. A pass also needs the difference itself to leave room: with two standard errors at 0.08%
+the measured difference must be below 0.02%. The between-event spread in `gate_power.py` is corrected for the
+share of the simulation spread that the mean of 16 replicas still carries. The residuals are not in this table:
+the second use below gives their standard errors on 1,024 events.
+
+So a test with other seeds can settle most totals and leaves the finer quantities unresolved at 0.1%. With common
+seeds the paired variance is 2 w^2 (1 - c), with w the simulation spread of the table and c the correlation
+between the two simulations of an event. The table is then an upper limit if c is not negative. This is an
+assumption. We have not measured c: that needs a first change that is not bit-identical. A test on fewer events
+loses as the square root: 10,000 events resolve 3.2 times less.
 
 ## First use: generation in the packed layout
 
@@ -142,7 +198,8 @@ sample is the same event as one in Release 1. The comparison is between two inde
 carry signed weights: 34% are negative, which leaves about a tenth of the statistical weight.
 
 Reference: the 102,400 Release 1 events. Test: the 259,268 events of the ledger layout (16 runs per node,
-`nevt_job = 50`, job 62883241). Weighted means per event, `physics_gate.py --weighted`.
+`nevt_job = 50`, job 62883241). Weighted means per event, `physics_gate.py --weighted --mode generation`. The
+standard error now includes the reference term with its factor T / R.
 
 | Quantity | Release 1 | Packed | Difference, % | Standard error, % |
 |---|---|---|---|---|
@@ -154,30 +211,58 @@ Reference: the 102,400 Release 1 events. Test: the 259,268 events of the ledger 
 | `pt_5_10` | 12.72 | 12.73 | +0.08 | 0.56 |
 | `pt_10_20` | 6.679 | 6.675 | -0.06 | 0.71 |
 | `pt_20_50` | 3.214 | 3.202 | -0.36 | 0.98 |
-| `pt_50_inf` | 0.878 | 0.887 | +1.07 | 1.64 |
+| `pt_50_inf` | 0.878 | 0.887 | +1.07 | 1.65 |
 | `eta_0_0.5` | 21.76 | 21.92 | +0.72 | 0.88 |
-| `eta_0.5_1` | 20.11 | 19.91 | -0.97 | 0.77 |
+| `eta_0.5_1` | 20.11 | 19.91 | -0.97 | 0.76 |
 | `eta_1_1.5` | 16.84 | 16.83 | -0.09 | 0.82 |
-| `eta_1.5_2.5` | 21.90 | 22.03 | +0.61 | 0.83 |
+| `eta_1.5_2.5` | 21.90 | 22.03 | +0.61 | 0.84 |
 | `eta_2.5_4` | 11.62 | 11.60 | -0.19 | 1.12 |
 | `eta_4_inf` | 3.121 | 3.118 | -0.10 | 1.39 |
 
-The two per-run quantities are those of [generation_packed.md](generation_packed.md). The cross-section differs
-by +0.90% ± 0.59%. The merging survival differs by -0.01% ± 0.17%.
+The two per-run quantities are those of [generation_packed.md](generation_packed.md), given to the tool with
+`--extra`. The cross-section differs by +0.90% ± 0.59%. The merging survival differs by -0.01% ± 0.17%.
 
-Verdict: 0 pass, 0 fail, 15 unresolved. No quantity differs by more than 1.3 standard errors, and none is
-resolved at 0.1%. The rows stay pending. The other layouts of job 62883241 give the same verdict
-(`gate_gen_*.json`).
+Verdict under decision 0007 (`gate_gen_*_rule0007.json`):
 
-What 0.1% would cost here. The best quantity, `stable`, has a standard error of 0.29%. Two standard errors within
-0.1% need about 5 million events on each side. The spectrum above 50 GeV needs about 30 times more. The
-Release 1 side cannot be made again in the image, since the image has its own build of the process. The
-gate as written is out of reach for a generation change that cannot be paired.
+| Layout of job 62883241 | Test events | Quantities | Beyond two standard errors | Largest, in standard errors | Result |
+|---|---|---|---|---|---|
+| 16 runs, `nevt_job = 50` (ledger rows) | 259,268 | 17 | 0 | 1.5 (cross-section) | accepted |
+| 16 runs, unsplit | 211,113 | 17 | 0 | 1.2 (`pt_20_50`) | accepted |
+| 16 runs, 4,375 per run | 192,513 | 17 | 0 | 1.7 (`pt_20_50`) | accepted |
+| Release 1 process, generated in the image | 16,341 | 15 | 0 | 1.5 (`pt_20_50`) | accepted |
+
+The reference has 102,400 events in every row. For the ledger layout the standard errors are 0.17% (merging
+survival) to 1.65% (`pt_50_inf`), as in the table above. The last row has no per-run quantities. This page does
+not change the ledger: that is for the PI.
+
+Under the 0.1% rule (`gate_gen_*.json`) every quantity of every layout is unresolved, because
+none has two standard errors below 0.1%.
+
+What 0.1% would cost here. The best particle quantity, `stable`, has a standard error of 0.29%. Two standard
+errors below 0.1% need about 5 million events on each side. The spectrum above 50 GeV needs about 30 times more.
+The Release 1 side cannot be made again in the image, since the image has its own build of the process. Decision
+0007 gives generation its own rule for this reason.
 
 ## Second use: the seeding patch against stock DD4hep
 
-The reference uses the seeding patch, and the baseline and the chain benchmarks used the stock DD4hep of the image.
-The 16 golden replicas are stock runs of the first 1,024 events of run 1000, so they pair with the reference. Test:
-the mean of the 16 replicas per generator event. Result (`gate_stock_dd4hep_golden1024.json`): 0 fail, 1 pass,
-65 unresolved. No quantity differs by more than 1.5 standard errors. With 1,024 generator events the totals are
-resolved to 0.2% to 0.6%. This shows that nothing large moved. It is not a pass at 0.1%.
+The reference uses the seeding patch (addendum to decision 0005), and the baseline and the chain benchmarks used
+the stock DD4hep of the image. The 16 golden replicas are stock runs of the first 1,024 events of run 1000, so
+they pair with the reference. Test: the mean of the 16 replicas per generator event
+(`--subset 1000:0-1023 --average-test-replicas`). Result (`gate_stock_dd4hep_golden1024.json`): 0 pass, 0 fail,
+66 unresolved. One quantity, `matched_fraction`, has two standard errors below 0.1%. Its difference is
++0.059% ± 0.041%, so its interval reaches beyond 0.1%. The largest difference is 1.4 standard errors, also
+`matched_fraction`.
+
+What this test bounds, by group of quantities:
+
+| Group | Quantities | Standard error, % | Largest difference, % |
+|---|---|---|---|
+| Stage totals (counts and energies) | 17 | 0.12 to 0.45 | +0.24 (`calo_clusters`) |
+| Hits per track, matched fraction, energy per object | 3 | 0.04 to 0.31 | -0.32 (`energy_per_pfo`) |
+| Per-subdetector counts and energies | 30 | 0.21 to 0.62 | +0.64 (`tracker_hits_det0`) |
+| Particle-flow objects and energy by type | 6 | 0.13 to 0.59 | +0.37 (`pfos_neutral_hadron`) |
+| Mean absolute residuals | 5 | 0.50 to 1.07 | -0.83 (`res_abs_theta`) |
+| Mean residuals, in units of the mean absolute residual | 5 | 0.61 to 1.20 | +1.03 (`bias_theta`) |
+
+The weakest bound is on the q/p residuals: 1.07% for the mean absolute residual and 1.20% of it for the mean
+residual. No group is bounded at 0.1%. The test shows no shift at these sizes. It is not a pass at 0.1%.
