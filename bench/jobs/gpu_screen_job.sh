@@ -29,5 +29,8 @@ run celer_8x8 8 8 32 $C
 run celer_16x4 16 4 16 $C
 run celer_16x8smt 16 8 16 $C
 export G5_RUN_ENV=""
+export G5_RUN_ENV=""
+run g4_8x8 8 8 32
+run g4_16x8smt 16 8 16
 kill %1
 echo done

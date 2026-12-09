@@ -14,4 +14,6 @@ export G5_RUN_ENV="${G5_RUN_ENV:-} CELER_LOG=info CELER_LOG_LOCAL=warning CUDA_V
 pin=""; [ -n "${SMOKE_CPUS:-}" ] && pin="taskset -c $SMOKE_CPUS"
 t0=$(date +%s)
 timeout ${SMOKE_TIMEOUT:-900} $R/stack/run_in_image.sh bash -c "source $R/stack/env.sh; $pin python3 $R/stack/ddsim_golden.py --output $out/out.edm4hep.root --bench-json $out/bench.json $*" > $out/log.txt 2>&1
-echo "rc=$? wall=$(( $(date +%s) - t0 )) $tag"
+rc=$?
+echo "rc=$rc wall=$(( $(date +%s) - t0 )) $tag"
+exit $rc

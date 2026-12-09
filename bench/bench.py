@@ -299,7 +299,12 @@ def run_pool(specs, out_dir, keep_output=False, keep_series=False, log=print):
         n_gpu = int(os.environ.get("G5_WORKER_GPUS", "0"))
         if n_gpu > 0:
             # GPU offload runs: worker i uses device i modulo the number of devices.
-            env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(len(procs) % n_gpu))
+            # The devices come from the inherited list, if the scheduler set one.
+            have = [d for d in os.environ.get("CUDA_VISIBLE_DEVICES", "").split(",") if d] \
+                or [str(i) for i in range(n_gpu)]
+            if len(have) < n_gpu:
+                raise SystemExit("G5_WORKER_GPUS=%d but CUDA_VISIBLE_DEVICES lists %d" % (n_gpu, len(have)))
+            env = dict(os.environ, CUDA_VISIBLE_DEVICES=have[len(procs) % n_gpu])
         p = subprocess.Popen(cmd, stdout=logf, stderr=subprocess.STDOUT, preexec_fn=pre, cwd=wdir, env=env)
         procs[spec["tag"]] = {"spec": spec, "pid": p.pid, "popen": p, "log": logf, "wdir": wdir,
                               "start": time.monotonic(), "cmd": cmd}
