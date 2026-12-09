@@ -6,13 +6,7 @@
 #   screen:<a>,<b>,<c>         three pools side by side on interleaved cores, each 32 one-thread processes x 8
 #                              golden events (seeds 1001 + worker), and the paired CPU time of b and c against a
 #   profile:<a>,<b>            two such pools with the step profiler and its time table
-# Configurations:
-#   stock      the image build
-#   combined   Geant4 and DD4hep rebuilt with all patches of stack/patches
-#   hepem      combined, e-, e+ and gamma on the G4HepEm tracking manager
-#   hepem_wdt  hepem with Woodcock tracking of photons in ECalBarrelRegion and ECalEndcapRegion
-#   gg         combined with /process/em/UseGeneralProcess true
-#   twm        combined with /process/em/transportationWithMsc Enabled
+# Configurations: the names of bench/jobs/calo_configs.sh.
 roles="${1:?roles}"
 res="${2:?result dir}"
 here="$(dirname "${BASH_SOURCE[0]}")"
@@ -23,19 +17,13 @@ export G5_PLUGIN_PATH="$P/benchplugin:$P/plugin:$P/g4hepem/lib"
 scr="$G5_SCRATCH/${SLURM_JOB_ID:-nojob}/$(hostname)"
 mkdir -p "$res" "$scr"; cd "$scr"
 
-config() {  # sets the build variables and the array `extra` for a configuration
-    extra=()
-    if [ "$1" = stock ]; then export G5_G4_PREFIX= G5_DD4HEP_PREFIX=
+source "$here/calo_configs.sh"
+config() {  # sets the build variables and the array `extra` for a configuration of calo_configs.sh
+    calo_config "$1" || exit 2
+    if [ "$CALO_BUILD" = stock ]; then export G5_G4_PREFIX= G5_DD4HEP_PREFIX=
     else export G5_G4_PREFIX="$P/geant4" G5_DD4HEP_PREFIX="$P/dd4hep"; fi
-    case "$1" in
-    stock|combined) ;;
-    hepem) extra=(--steering-arg=--hepem) ;;
-    hepem_wdt) extra=(--steering-arg=--hepem --steering-arg=--woodcock --steering-arg=ECalBarrelRegion
-                      --steering-arg=--woodcock --steering-arg=ECalEndcapRegion) ;;
-    gg) extra=(--steering-arg=--ui "--steering-arg=/process/em/UseGeneralProcess true") ;;
-    twm) extra=(--steering-arg=--ui "--steering-arg=/process/em/transportationWithMsc Enabled") ;;
-    *) echo "unknown configuration $1" >&2; exit 2 ;;
-    esac
+    extra=()
+    for x in $CALO_STEERING; do extra+=("--steering-arg=$x"); done
 }
 
 pools() {  # pools <name> <extra bench option or ''> <config>...: side by side on interleaved cores

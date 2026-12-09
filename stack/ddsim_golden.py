@@ -25,7 +25,7 @@ Physics configurations under test (docs/benchmarks/calo_steps.md), off by defaul
   --hepem               e-, e+ and gamma tracked by the G4HepEm tracking manager (bench/hepem)
   --woodcock REGION     with --hepem: Woodcock tracking of photons in this detector region (repeatable)
   --ui COMMAND          extra Geant4 UI command at configure time, for example
-                        "/process/em/UseGeneralProcess true"
+                        "/process/em/UseGeneralProcess true" (a ~ is read as a space)
 """
 import argparse
 import os
@@ -118,7 +118,7 @@ def build(a):
     sim.part.keepAllParticles = False
 
     sim.printLevel = a.print_level
-    sim.ui.commandsConfigure = ["/run/verbose 0", "/event/verbose 0", "/tracking/verbose 0"] + list(a.ui)
+    sim.ui.commandsConfigure = ["/run/verbose 0", "/event/verbose 0", "/tracking/verbose 0"] + [c.replace("~", " ") for c in a.ui]
 
     if a.woodcock and not a.hepem:
         raise SystemExit("--woodcock needs --hepem")
