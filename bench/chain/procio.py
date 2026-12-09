@@ -27,7 +27,7 @@ def sample():
         if not p.isdigit():
             continue
         try:
-            if os.stat("/proc/" + p).st_uid != uid:
+            if int(p) == os.getpid() or os.stat("/proc/" + p).st_uid != uid:
                 continue
             cmd = open("/proc/%s/cmdline" % p, "rb").read().replace(b"\0", b" ").decode(errors="replace").strip()
             if not any(x in cmd for x in pats):

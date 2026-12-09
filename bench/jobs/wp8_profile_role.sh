@@ -10,7 +10,7 @@
 res="${1:?result dir}"
 mkdir -p "/tmp/g5_g4data_$USER" && touch "/tmp/g5_g4data_$USER/.complete"
 source "$(dirname "${BASH_SOURCE[0]}")/node_setup.sh"
-here="$G5_REPO_DIR/bench/chain"
+here="$G5_REPO_DIR/bench/chain"; export G5_HERE="$here"
 mkdir -p "$res"
 export PYTHONWARNINGS=ignore
 stamp "wp8 profile, results in $res, commit $G5_GIT_COMMIT, perf_event_paranoid $(cat /proc/sys/kernel/perf_event_paranoid)"
@@ -19,10 +19,27 @@ MNT="$G5_CML_MOUNTS:/tmp"
 cfg() { local s="$1" d="$2" o="$3" ev="$4"; shift 4
         python3 "$here/make_config.py" "$s" --runs-dir "$d" --events-per-run "$ev" --out "$o" "$@" > /dev/null; }
 stage() { local tag="$1" s="$2" d="$3" c="$4" u="$5" k="$6" ev="$7"; shift 7
+          if [ -n "${G5_DRYRUN:-}" ]; then  # check config, inputs and the container command, start nothing
+              python3 - "$s" "$d" "$c" "$u" "$res/work_$tag" <<'PY' || echo "DRYRUN FAIL $tag"
+import sys, os, yaml, importlib.util
+s, d, c, u, w = sys.argv[1:]
+yaml.safe_load(open(c))
+spec = importlib.util.spec_from_file_location("st", os.environ["G5_HERE"] + "/stage.py"); st = importlib.util.module_from_spec(spec); spec.loader.exec_module(st)
+class A: pass
+a = A(); a.stage, a.cml_repo, a.cml_setup, a.config, a.runs_dir, a.work = s, os.environ["G5_CML_REPO"], os.environ["G5_CML_SETUP"], c, d, w
+for x in st.parse_units(u):
+    if s != "package":
+        r = os.path.join(d, str(x)); need = {"digi": ["edm4hep.root"], "pandora": ["sim_with_tracks.root"], "tables": ["reco_parts", "edm4hep.root"]}[s]
+        for n in need:
+            assert os.path.exists(os.path.join(r, n)), "missing " + os.path.join(r, n)
+    cmd = st.inner_command(a, x)
+print("ok", s, d, u, "|", cmd[-160:])
+PY
+              return; fi
           python3 "$here/stage.py" "$s" --runs-dir "$d" --config "$c" --units "$u" --concurrency "$k" \
             --events-per-unit "$ev" --work "$res/work_$tag" --result "$res/$tag.json" --label "$tag" --mounts "$MNT" "$@" \
             | tail -1 | cut -c1-400; stamp "stage $tag rc=${PIPESTATUS[0]}"; }
-python3 "$here/procio.py" "$res/procio_phase1.json" digi_and_reco.py & PIO=$!
+python3 "$here/procio.py" "$res/procio_phase1.json" digi_and_reco.py & PIO=$!; [ -n "${G5_DRYRUN:-}" ] && { sleep 3; kill $PIO; }
 
 # ---- phase 1 ----
 stamp "phase 1"
@@ -52,7 +69,7 @@ d2="$S/panfix/runs"; bash "$here/link_stage.sh" "$G5_SRC/digi_scratch/runs" "$d2
 cfg pandora "$d2" "$res/cfg_panfix.yaml" 8 --set events=8 --set processes=1 --set merge_slices=false --set "work_root=$S/pworkfix"
 stage pan pandora "$d" "$res/cfg_pan.yaml" 0-3 4 256 &
 stage panfix pandora "$d2" "$res/cfg_panfix.yaml" 0-1 2 8 &
-( for i in $(seq 1 120); do
+[ -z "${G5_DRYRUN:-}" ] && ( for i in $(seq 1 120); do
       p=$(pgrep -u "$USER" -f "ODDreconstruction.py.*events=128" | paste -sd, -)
       [ "$(echo "$p" | tr , '\n' | grep -c .)" -ge 8 ] && break; sleep 1; done
   stamp "perf attach to k4run pids $p"
@@ -79,6 +96,14 @@ wait $(jobs -p | grep -v "^$PIO$")
 kill $PIO; wait $PIO 2>/dev/null
 
 # ---- reports ----
+if [ -n "${G5_DRYRUN:-}" ]; then
+    stamp "dry run: one container, 1 event of digitisation"
+    d="$S/dry/runs"; bash "$here/link_runs.sh" "$G5_SRC/golden/runs" "$d" 1
+    cfg digi "$d" "$res/cfg_dry.yaml" 1 --set threads=1
+    G5_DRYRUN= timeout 120 python3 "$here/stage.py" digi --runs-dir "$d" --config "$res/cfg_dry.yaml" --units 0 --concurrency 1 \
+        --events-per-unit 1 --work "$res/work_dry" --result "$res/dry.json" --label dry --mounts "$MNT" | tail -1 | cut -c1-300
+    stamp "dry run done"; exit 0
+fi
 stamp "reports"
 perf report -i "$S/perf_pan.data" --stdio --no-children --sort dso --percent-limit 0.2 > "$res/perf_pan_dso.txt" 2>/dev/null
 perf report -i "$S/perf_pan.data" --stdio --no-children --sort dso,sym --percent-limit 0.3 > "$res/perf_pan_sym.txt" 2>/dev/null
