@@ -1,0 +1,8 @@
+[20:35:48 nid006789] role build:combined, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62928027/build-combined, commit 764f0a742ab56b5e9b1ebc0100b679b90cd1556a
+[20:35:49 nid006789] builds: combined
+variant combined key 7682c1e3752d cxx='-march=x86-64 -mtune=generic' ld='' cmake=''
+build_combined rc=0 from cache /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/builds/combined-7682c1e3752d.tar
+[20:36:08 nid006789] long run combined
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62928027/build-combined/throughput_16x8_longrun_combined.json
+throughput 16x8: 15304.2 events/node-hour steady, 14982.1 outer, peak node 98.51 GB, worker peak 6823.0 MB
+[21:42:08 nid006789] role build:combined done

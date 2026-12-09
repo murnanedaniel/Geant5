@@ -1,0 +1,12 @@
+DIFFERENT: 650 of 746 files, 56036 items, 0 unreadable; parquet byte-identical 235 of 330; missing 0, extra 0
+   runs/0/edm4hep.root 16 ['events:EventHeader', 'events:EventHeader/EventHeader.timeStamp', 'events:MuonEndcapHits', 'events:MuonEndcapHits/MuonEndcapHits.cellID', 'events:MuonEndcapHits/MuonEndcapHits.eDep']
+   runs/0/reco_edm4hep.root 16 ['configuration_metadata:GPStringValues', 'events:EventHeader', 'events:EventHeader/EventHeader.timeStamp', 'events:MuonEndcapHits', 'events:MuonEndcapHits/MuonEndcapHits.cellID']
+   runs/0/sim_with_tracks.root 16 ['events:EventHeader', 'events:EventHeader/EventHeader.timeStamp', 'events:MuonEndcapHits', 'events:MuonEndcapHits/MuonEndcapHits.cellID', 'events:MuonEndcapHits/MuonEndcapHits.eDep']
+   runs/1/edm4hep.root 16 ['events:EventHeader', 'events:EventHeader/EventHeader.timeStamp', 'events:MuonEndcapHits', 'events:MuonEndcapHits/MuonEndcapHits.cellID', 'events:MuonEndcapHits/MuonEndcapHits.eDep']
+   runs/1/reco_edm4hep.root 16 ['configuration_metadata:GPStringValues', 'events:EventHeader', 'events:EventHeader/EventHeader.timeStamp', 'events:MuonEndcapHits', 'events:MuonEndcapHits/MuonEndcapHits.cellID']
+   runs/1/sim_with_tracks.root 16 ['events:EventHeader', 'events:EventHeader/EventHeader.timeStamp', 'events:MuonEndcapHits', 'events:MuonEndcapHits/MuonEndcapHits.cellID', 'events:MuonEndcapHits/MuonEndcapHits.eDep']
+   runs/10/edm4hep.root 16 ['events:EventHeader', 'events:EventHeader/EventHeader.timeStamp', 'events:MuonEndcapHits', 'events:MuonEndcapHits/MuonEndcapHits.cellID', 'events:MuonEndcapHits/MuonEndcapHits.eDep']
+   runs/10/reco_edm4hep.root 16 ['configuration_metadata:GPStringValues', 'events:EventHeader', 'events:EventHeader/EventHeader.timeStamp', 'events:MuonEndcapHits', 'events:MuonEndcapHits/MuonEndcapHits.cellID']
+   runs/10/sim_with_tracks.root 16 ['events:EventHeader', 'events:EventHeader/EventHeader.timeStamp', 'events:MuonEndcapHits', 'events:MuonEndcapHits/MuonEndcapHits.cellID', 'events:MuonEndcapHits/MuonEndcapHits.eDep']
+   runs/11/edm4hep.root 16 ['events:EventHeader', 'events:EventHeader/EventHeader.timeStamp', 'events:MuonEndcapHits', 'events:MuonEndcapHits/MuonEndcapHits.cellID', 'events:MuonEndcapHits/MuonEndcapHits.eDep']
+order chain rc=1

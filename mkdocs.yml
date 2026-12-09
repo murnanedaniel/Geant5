@@ -30,8 +30,15 @@ nav:
   - Chain after Geant4: benchmarks/chain.md
   - Generation on the whole node: benchmarks/generation_packed.md
   - Physics gate: benchmarks/physics_gate.md
+  - Idea register: ideas.md
   - Literature: literature/README.md
   - Decisions:
       - "0001 Hill-climb metric": decisions/0001-hill-climb-metric.md
       - "0002 GPU node-hours": decisions/0002-gpu-node-hours.md
       - "0003 Shortcut tier": decisions/0003-shortcut-tier.md
+      - "0004 Research runs budget": decisions/0004-research-runs-budget.md
+      - "0005 Physics gate design": decisions/0005-physics-gate-design.md
+      - "0006 Pull request targets": decisions/0006-pull-request-targets.md
+      - "0007 Generation acceptance": decisions/0007-generation-acceptance.md
+      - "0008 Hit order": decisions/0008-hit-order.md
+      - "0009 Scope of shortcuts": decisions/0009-scope-of-shortcuts.md
