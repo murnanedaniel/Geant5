@@ -252,6 +252,18 @@ if [ "${G5_MT_GATE:-0}" = 1 ]; then
     inimage python3 "$gate/bitwise.py" compare "$res/fingerprint_mt_control.json" "$res/fingerprint_mt_candidate.json" \
         --json "$res/bitwise_mt_control_vs_candidate.json" | tail -1 | sed "s/^/16x8 control vs candidate: /" \
         | tee "$res/mt_gate_summary.txt"
+    # The same completeness rule as for the one-thread gate.
+    if ! python3 - "$res" <<'PY'
+import json, sys
+res = sys.argv[1]
+ok = all(json.load(open("%s/mt_pool_%s.json" % (res, b)))["pool"]["all_ok"] for b in ("control", "candidate"))
+ok = ok and json.load(open("%s/bitwise_mt_control_vs_candidate.json" % res))["events_compared"] == 256
+sys.exit(0 if ok else 1)
+PY
+    then
+        stamp "threaded gate incomplete: a worker failed or fewer than 256 events were compared"
+        echo "gate incomplete" >> "$res/mt_gate_summary.txt"
+    fi
 fi
 
 # 3. Long run, only with the gate passed.
@@ -261,7 +273,7 @@ elif grep -q "control vs candidate: BIT-IDENTICAL" "$res/gate_summary.txt" &&
      ! grep -q "gate incomplete" "$res/gate_summary.txt" &&
      # without base patches the control must also reproduce the image build
      { [ "${#base_dd4hep[@]}" != 0 ] || grep -q "image vs control: BIT-IDENTICAL" "$res/gate_summary.txt"; } &&
-     { [ "${G5_MT_GATE:-0}" != 1 ] || grep -q "BIT-IDENTICAL" "$res/mt_gate_summary.txt"; }; then
+     { [ "${G5_MT_GATE:-0}" != 1 ] || { grep -q "BIT-IDENTICAL" "$res/mt_gate_summary.txt" && ! grep -q "gate incomplete" "$res/mt_gate_summary.txt"; }; }; then
     eval "export $(build_env candidate)"
     longrun "$name"
 else
