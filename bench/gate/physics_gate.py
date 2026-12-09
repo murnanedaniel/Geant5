@@ -16,8 +16,12 @@ Coverage. Nothing is dropped silently.
   unpaired          --unpaired, or --weighted for generator samples. --expect-ref-events, --expect-test-events,
                     --expect-ref-runs and --expect-test-runs declare the two samples. A repeated event, or a
                     run that holds the same events and values as another run of either sample, is an error.
-A file may be given once: the same content twice, on one side or on both, is an error. A paired test that equals
-the reference in every value is an error too.
+A file may be given once on one side, and the same path on both sides is an error, so the reference cannot be
+its own test. A paired test at another path whose values all equal the reference is the bit-identity case. Equal
+summaries are written as equal bytes, so the content cannot tell such a test from a copy of the reference: the
+caller states its origin with --test-produced-by, which is recorded in the result with the file hashes. Without
+the flag the test is refused. Equal summaries do not
+prove equal files: bench/gate/bitwise.py compares the outputs themselves.
 The list of quantities is fixed in this file (DOWNSTREAM, RATIOS, BIASES, GENERATION, PER_RUN) and does not
 depend on what the reference holds: a quantity that is missing from the reference or the test is an error.
 --only selects fewer and is refused for a generation verdict. A missing or non-finite value anywhere, a divisor
@@ -35,6 +39,8 @@ so the uncertainty of the reference is included. A bias (a mean residual) is nea
 units of the mean absolute residual of the reference, whose own uncertainty is included in the same way.
 
 Verdict, --mode equivalence (default), threshold L (0.1%):
+    identical    every paired value of the test equals the reference: the bit-identity case. Needs
+                 --test-produced-by, and all quantities get this verdict (exit code 0)
     pass         the interval d +- 2 s lies inside (-L, +L)
     fail         the interval d +- 2 s lies wholly beyond +L or wholly beyond -L
     unresolved   everything else
@@ -50,7 +56,7 @@ per-run ones given with --extra. accepted: all 17 within. not accepted: one beyo
 and a per-run quantity missing.
 
 Exit code
-    0  all pass / accepted
+    0  all pass or all identical / accepted
     1  a fail that stands at the family-wise level / not accepted
     2  no fail, some unresolved / incomplete
     3  invalid input
@@ -98,7 +104,8 @@ BIASES = [("bias_" + k, "res_sum_" + k, den, "res_abs_" + k) for k, den in (
 MIN_SIGNIFICANCE = 5.0   # a mean used as a scale or a denominator must be this many standard errors from zero
 
 
-SEEN = {}   # SHA-256 of every input file -> path
+SEEN = {}   # SHA-256 of every input file -> (path, side)
+REF_FILES, TEST_FILES = {}, {}   # path -> SHA-256
 
 
 def run_prints(df, order):
@@ -119,7 +126,7 @@ def die(msg):
     sys.exit(3)
 
 
-def load(paths):
+def load(paths, side="reference", produced_by=None):
     files = []
     for p in paths:
         files += sorted(glob.glob(os.path.join(p, "*.parquet"))) if os.path.isdir(p) else [p]
@@ -128,8 +135,19 @@ def load(paths):
     for f in files:
         h = hashlib.sha256(open(f, "rb").read()).hexdigest()
         if h in SEEN:
-            die("%s has the same content as %s: a file may be given once, on one side" % (f, SEEN[h]))
-        SEEN[h] = f
+            other, other_side = SEEN[h]
+            if other_side == side or os.path.realpath(other) == os.path.realpath(f):
+                die("%s has the same content as %s: a file may be given once, on one side" % (f, other))
+            # Equal summaries are written as equal bytes, so a bit-identical production cannot be told from a
+            # copy of the reference by its content: the caller has to state where the test comes from.
+            if not produced_by:
+                die("%s has the same content as %s of the reference. If it is another production (the "
+                    "bit-identity case), say where it comes from with --test-produced-by <job id or path>; "
+                    "a copy of the reference is not a test" % (f, other))
+            TEST_FILES[f] = h
+            continue
+        SEEN[h] = (f, side)
+        (REF_FILES if side == "reference" else TEST_FILES)[f] = h
     df = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
     num = df.select_dtypes("number")
     bad = [c for c in num.columns if not np.isfinite(num[c].to_numpy(float)).all()]
@@ -236,14 +254,19 @@ def main():
     ap.add_argument("--extra", action="append", default=[], metavar="NAME:DIFF:SE",
                     help="with --weighted: a per-run quantity measured elsewhere (relative difference and its "
                          "standard error). NAME is cross_section_per_run or merging_survival_per_run")
+    ap.add_argument("--test-produced-by", default=None, metavar="JOB_OR_PATH",
+                    help="where the test sample was produced; recorded in the result, and required for a paired "
+                         "test whose values all equal those of the reference")
     ap.add_argument("--result", default=None)
     a = ap.parse_args()
     if not (math.isfinite(a.threshold) and a.threshold > 0):
         die("--threshold must be finite and positive")
     if not 0 < a.alpha < 1:
         die("--alpha must be between 0 and 1")
-    ref, test = load(a.ref), load(a.test)
+    ref = load(a.ref)
+    test = load(a.test, "test", a.test_produced_by)
     paired = not (a.unpaired or a.weighted)
+    identical = False
     for name, df in (("reference", ref), ("test", test)):
         if a.weighted != ("w" in df.columns):
             die("%s: --weighted is for generator summaries (column w), and only for them" % name)
@@ -255,7 +278,8 @@ def main():
     if a.extra and not a.weighted:
         die("--extra is for the per-run quantities of a generation test")
     info = {"mode": a.mode, "paired": paired, "threshold": a.threshold, "reference_events": len(ref),
-            "test_events": len(test)}
+            "test_events": len(test), "test_produced_by": a.test_produced_by,
+            "reference_files_sha256": REF_FILES, "test_files_sha256": TEST_FILES}
 
     if paired:
         for name, df in (("reference", ref), ("test", test)):
@@ -294,9 +318,11 @@ def main():
                                           and (ref.gen_event.to_numpy() == test.gen_event.to_numpy()).all()):
             die("internal: reference and test rows are not aligned")
         num = [c for c in test.select_dtypes("number").columns if c not in KEYS and c in ref.columns]
-        if all(np.array_equal(test[c].to_numpy(), ref[c].to_numpy()) for c in num):
-            die("the test equals the reference in every value: the reference was given as the test, "
-                "or the change is bit-identical and needs no gate")
+        identical = all(np.array_equal(test[c].to_numpy(), ref[c].to_numpy()) for c in num)
+        if identical and not a.test_produced_by:
+            die("the test equals the reference in every value. If it is another production (the bit-identity "
+                "case), say where it comes from with --test-produced-by <job id or path>; a copy of the "
+                "reference is not a test")
         info["matched_events"] = len(test)
         info["subset_events"] = len(want)
     else:
@@ -392,10 +418,11 @@ def main():
         if a.mode == "generation":
             x["verdict"] = "within" if abs(d) <= 2 * s else "beyond"
         else:
-            x["verdict"] = "pass" if abs(d) + 2 * s < L else "fail" if abs(d) - 2 * s > L else "unresolved"
+            x["verdict"] = ("identical" if identical else "pass" if abs(d) + 2 * s < L
+                            else "fail" if abs(d) - 2 * s > L else "unresolved")
             x["fail_stands_familywise"] = bool(abs(d) - zf * s > L)
             x["pass_probability_at_zero_shift"] = 1.0 if s == 0 else max(0.0, 2 * nd.cdf(L / s - 2) - 1)
-    names = ("within", "beyond") if a.mode == "generation" else ("pass", "fail", "unresolved")
+    names = ("within", "beyond") if a.mode == "generation" else ("identical", "pass", "fail", "unresolved")
     n = {v: sum(x["verdict"] == v for x in rows) for v in names}
     info.update(n)
     head = "reference %d events, test %d events, " % (info["reference_events"], info["test_events"])
@@ -422,10 +449,14 @@ def main():
         p90 = sum(x["pass_probability_at_zero_shift"] >= 0.9 for x in rows)
         info["resolvable"] = can
         info["pass_probability_at_least_0.9_at_zero_shift"] = p90
-        print("threshold %.3g%%: %d pass, %d fail (%d stand at family-wise %.2g over %d quantities), %d unresolved"
-              % (100 * L, n["pass"], n["fail"], stands, a.alpha, full, n["unresolved"]))
+        print("threshold %.3g%%: %d identical, %d pass, %d fail (%d stand at family-wise %.2g over %d quantities), %d unresolved"
+              % (100 * L, n["identical"], n["pass"], n["fail"], stands, a.alpha, full, n["unresolved"]))
         print("power: %d of %d have 2 se below the threshold; %d of %d would pass with probability 0.9 at zero true shift"
               % (can, K, p90, K))
+        if identical:
+            print("identical: every paired value of the test equals the reference (%d events, produced by %s)"
+                  % (info["matched_events"], a.test_produced_by))
+        info["all_identical"] = identical
         code = 1 if stands else 4 if n["fail"] else 2 if n["unresolved"] or K != full else 0
     if a.result:
         with open(a.result, "w") as f:

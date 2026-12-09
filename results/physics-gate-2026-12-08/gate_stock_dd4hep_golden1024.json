@@ -5,6 +5,28 @@
   "threshold": 0.001,
   "reference_events": 102400,
   "test_events": 16384,
+  "test_produced_by": "wp3/cfs/chain_ref, jobs 62883038 and 62886018, stock DD4hep",
+  "reference_files_sha256": {
+   "summaries/reference_102400.parquet": "37d0fb11f3c678313aeda65116ebb22b4ad25aa39312f01c22ead6d0b610da1b"
+  },
+  "test_files_sha256": {
+   "stock_golden/replicas4/replica_0.parquet": "b7901011baece13608611449baed355ee6f1e84986edfecc5d1c20af0e9fbe2b",
+   "stock_golden/replicas4/replica_1.parquet": "8a523a092b26e886d9042affcd9ce198411923890016779ec9ffc9132857cb13",
+   "stock_golden/replicas4/replica_10.parquet": "961eaa1568b14a3c9af683e1d975a29741eabfc75cfa02dd7c77574cfe62cb6a",
+   "stock_golden/replicas4/replica_11.parquet": "56517bd87f60f36ec8af9a7441506c1092b234fb072182ce5d9f4c21db332844",
+   "stock_golden/replicas4/replica_12.parquet": "c3e2ffb968a09c1b66712179a3f6c1a0ae50416b0b26b01aa8c1b4df2d4678be",
+   "stock_golden/replicas4/replica_13.parquet": "d0af546b7879b66fab7ca54149135558d734d70dabbcb3dbc64116e406c03f2f",
+   "stock_golden/replicas4/replica_14.parquet": "f34d81c90f5037d63624cf326115e224e082aa52d78edffe213264a49684e249",
+   "stock_golden/replicas4/replica_15.parquet": "96c00b7672f0c0041980fb587e7868b187bacbc79e66ca7ab5e7e1ff5fd82091",
+   "stock_golden/replicas4/replica_2.parquet": "decd87e87c9f5bc1dd3a10c84eb9e7fd3397d6ecfd06de52141d3b4efa05bf7b",
+   "stock_golden/replicas4/replica_3.parquet": "2092122fdd48597344b734d927c3f5a4db1f0ed01a6def30e862f61240c39b3e",
+   "stock_golden/replicas4/replica_4.parquet": "1b2399fd2ef2374bd9c4396bde2657e0a52bf2dd134513990509339dfc93fed5",
+   "stock_golden/replicas4/replica_5.parquet": "00c3ebad55ef2f2c998c7276d930ef4067e67a4118d6e554841f0d4415d39094",
+   "stock_golden/replicas4/replica_6.parquet": "21745cfa1ae36b8962b3b12e9341befe37d83ee01dfe19172e4c4d92b0045b61",
+   "stock_golden/replicas4/replica_7.parquet": "e9b7d5adb9cdd2ecee49facbce1a9250b383c499a5230d5e0c37d6bb6909cf6b",
+   "stock_golden/replicas4/replica_8.parquet": "d873d901e781c66b40f718ed1177215e279da90c425139e250368fb27d1880bc",
+   "stock_golden/replicas4/replica_9.parquet": "7a33112c9a1ef2123eb4b59c17aad724f68535d7e8b1b997a58f18cd60633c7a"
+  },
   "test_replicas": 16,
   "matched_events": 1024,
   "subset_events": 1024,
@@ -12,12 +34,14 @@
   "quantities_of_the_full_list": 66,
   "alpha": 0.05,
   "familywise_z": 3.367847180032718,
+  "identical": 0,
   "pass": 0,
   "fail": 0,
   "unresolved": 66,
   "fail_stands_familywise": 0,
   "resolvable": 1,
-  "pass_probability_at_least_0.9_at_zero_shift": 0
+  "pass_probability_at_least_0.9_at_zero_shift": 0,
+  "all_identical": false
  },
  "quantities": [
   {

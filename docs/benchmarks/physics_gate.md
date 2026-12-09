@@ -83,9 +83,9 @@ and so does a run whose rows copy those of another run. The list of quantities i
 follow what the reference holds: a stage that is missing from the reference or from the test is an error. Any
 missing value in a summary is an error, before replicas are averaged. A divisor within five standard errors of
 zero is an error too. This covers a reference value, a sum of signed weights, a track count and a residual
-width. A file may be given once: the same content twice, on one side or on both, is an error. So is a paired
-test that equals the reference in every value, and an unpaired run that holds the same events and values as
-another run of either sample. `--threshold` must be finite and positive. A misspelled or empty `--only` stops the
+width. A file may be given once on one side, and the same path on both sides is an error: the reference cannot
+be its own test. An unpaired run that holds the same events and values as another run of either sample is an
+error too. `--threshold` must be finite and positive. A misspelled or empty `--only` stops the
 tool. Nothing is filled with zero. The summary tool also stops
 if the tables of a run do not hold the same events, or if the run has another number of events than declared.
 
@@ -101,9 +101,18 @@ own uncertainty enters in the same way. A standard error that is not finite stop
 
 Verdict at the limit L = 0.1% (`--mode equivalence`, the default):
 
+- identical: every paired value of the test equals the reference (see below);
 - pass: the interval d ± 2 s lies inside (-L, +L);
 - fail: the interval d ± 2 s lies wholly above +L or wholly below -L;
 - unresolved: everything else.
+
+Bit identity. The first clause of the gate is bit identity, and an exact speedup gives a test whose summary
+equals the reference in every value. The tool then gives the verdict "identical" for all quantities and ends
+with code 0. Equal summaries are written as equal bytes, so the content cannot tell such a test from a copy of
+the reference. The caller therefore states where the test was produced with `--test-produced-by`, and the tool
+records it in the result file with the hashes of the input files. Without that statement the test is refused.
+Equal summaries do not prove equal outputs: identity at the level of the files is established by
+`bench/gate/bitwise.py`.
 
 Many quantities: "all pass" needs no correction, because every quantity has to pass on its own. A fail is one
 test out of K. A fail stands only if it holds with the interval widened to a family-wise level of 5% over the
@@ -117,7 +126,7 @@ limit the same target needs s below 0.015%.
 
 | Exit code | Meaning |
 |---|---|
-| 0 | all quantities pass, or the generation change is accepted |
+| 0 | all quantities pass or all are identical, or the generation change is accepted |
 | 1 | a fail that stands at the family-wise level, or a generation quantity beyond two standard errors |
 | 2 | no fail and some quantities unresolved, or an incomplete generation comparison |
 | 3 | invalid input |
@@ -140,7 +149,8 @@ passes on the others. Each of these stops with an error and no verdict:
 - an unpaired reference in which one run is a copy of another;
 - a reference with one generator bin whose weighted mean is near zero;
 - `--mode generation` with `--only`, or on downstream summaries;
-- the reference given as the test, a replica file given twice, a run copied under another number;
+- the reference file given as the test, a test equal to the reference without a stated origin, a replica file
+  given twice, a run copied under another number;
 - a threshold that is infinite, negative or zero.
 
 `bench/gate/test_gate.py` holds these cases and runs in CI. It also checks that a generator file in MeV gives the
@@ -149,9 +159,12 @@ same summary as the same file in GeV, and that a residual that is not a number s
 A generation test without the per-run quantities gives "incomplete". The Geant4 script was tried on a login node
 without starting ddsim. A stale marker with a missing input file gave a failed run. A valid marker with 1,280
 events counted in the file gave a skipped run. The four job scripts have not run in a new job since these
-changes. The chain was run twice on the same Geant4 file of 1,024
-events, once on CFS and once on scratch. All 66 quantities have zero difference. The CFS run is from jobs 62883038
-and 62886018, the scratch run from job 62908101.
+changes. 
+
+Chain determinism. The chain was run twice on the same Geant4 file of 1,024 events, once on CFS and once on
+scratch. The CFS run is from jobs 62883038 and 62886018, the scratch run from job 62908101. The tool gives
+"identical" for all 66 quantities, with the origin of the scratch run stated
+(`gate_chain_determinism_golden1024.json`). The two summary files have the same SHA-256.
 
 Job scripts. Each script waits for every child by its process id and counts the failures. A Geant4 run counts only
 if the requested number of events is counted in its output file, and if its marker names the seed, the event

@@ -1,0 +1,1088 @@
+{
+ "info": {
+  "mode": "equivalence",
+  "paired": true,
+  "threshold": 0.001,
+  "reference_events": 1024,
+  "test_events": 1024,
+  "test_produced_by": "job 62908101: the chain on scratch, from the Geant4 file of the CFS run (jobs 62883038 and 62886018)",
+  "reference_files_sha256": {
+   "stock_golden/replicas4/replica_0.parquet": "b7901011baece13608611449baed355ee6f1e84986edfecc5d1c20af0e9fbe2b"
+  },
+  "test_files_sha256": {
+   "summaries/chain_scratch_62908101/run_1000.parquet": "b7901011baece13608611449baed355ee6f1e84986edfecc5d1c20af0e9fbe2b"
+  },
+  "matched_events": 1024,
+  "subset_events": 1024,
+  "quantities": 66,
+  "quantities_of_the_full_list": 66,
+  "alpha": 0.05,
+  "familywise_z": 3.367847180032718,
+  "identical": 66,
+  "pass": 0,
+  "fail": 0,
+  "unresolved": 0,
+  "fail_stands_familywise": 0,
+  "resolvable": 66,
+  "pass_probability_at_least_0.9_at_zero_shift": 66,
+  "all_identical": true
+ },
+ "quantities": [
+  {
+   "quantity": "tracker_simhits",
+   "kind": "mean",
+   "reference": 4245.439453125,
+   "test": 4245.439453125,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "tracker_simhit_de",
+   "kind": "mean",
+   "reference": 0.6503608296165018,
+   "test": 0.6503608296165018,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "tracker_simhits_det0",
+   "kind": "mean",
+   "reference": 241.9775390625,
+   "test": 241.9775390625,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "tracker_simhits_det1",
+   "kind": "mean",
+   "reference": 817.1220703125,
+   "test": 817.1220703125,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "tracker_simhits_det2",
+   "kind": "mean",
+   "reference": 244.7099609375,
+   "test": 244.7099609375,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "tracker_simhits_det3",
+   "kind": "mean",
+   "reference": 358.0205078125,
+   "test": 358.0205078125,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "tracker_simhits_det4",
+   "kind": "mean",
+   "reference": 981.974609375,
+   "test": 981.974609375,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "tracker_simhits_det5",
+   "kind": "mean",
+   "reference": 361.7392578125,
+   "test": 361.7392578125,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "tracker_simhits_det6",
+   "kind": "mean",
+   "reference": 303.0419921875,
+   "test": 303.0419921875,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "tracker_simhits_det7",
+   "kind": "mean",
+   "reference": 634.2568359375,
+   "test": 634.2568359375,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "tracker_simhits_det8",
+   "kind": "mean",
+   "reference": 302.5966796875,
+   "test": 302.5966796875,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "tracker_hits",
+   "kind": "mean",
+   "reference": 4028.0439453125,
+   "test": 4028.0439453125,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "tracker_hit_channels",
+   "kind": "mean",
+   "reference": 19789.69921875,
+   "test": 19789.69921875,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "tracker_hits_det0",
+   "kind": "mean",
+   "reference": 237.591796875,
+   "test": 237.591796875,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "tracker_hits_det1",
+   "kind": "mean",
+   "reference": 794.5400390625,
+   "test": 794.5400390625,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "tracker_hits_det2",
+   "kind": "mean",
+   "reference": 240.154296875,
+   "test": 240.154296875,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "tracker_hits_det3",
+   "kind": "mean",
+   "reference": 343.3818359375,
+   "test": 343.3818359375,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "tracker_hits_det4",
+   "kind": "mean",
+   "reference": 931.140625,
+   "test": 931.140625,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "tracker_hits_det5",
+   "kind": "mean",
+   "reference": 346.8935546875,
+   "test": 346.8935546875,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "tracker_hits_det6",
+   "kind": "mean",
+   "reference": 281.94140625,
+   "test": 281.94140625,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "tracker_hits_det7",
+   "kind": "mean",
+   "reference": 571.0634765625,
+   "test": 571.0634765625,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "tracker_hits_det8",
+   "kind": "mean",
+   "reference": 281.3369140625,
+   "test": 281.3369140625,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "tracks",
+   "kind": "mean",
+   "reference": 62.1318359375,
+   "test": 62.1318359375,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "tracks_hits",
+   "kind": "mean",
+   "reference": 800.375,
+   "test": 800.375,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "tracks_matched",
+   "kind": "mean",
+   "reference": 61.474609375,
+   "test": 61.474609375,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "tracks_matched_prompt",
+   "kind": "mean",
+   "reference": 50.8408203125,
+   "test": 50.8408203125,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "truth_tracks",
+   "kind": "mean",
+   "reference": 49.9794921875,
+   "test": 49.9794921875,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "truth_tracks_hits",
+   "kind": "mean",
+   "reference": 662.3017578125,
+   "test": 662.3017578125,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "particles",
+   "kind": "mean",
+   "reference": 7279.7080078125,
+   "test": 7279.7080078125,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "calo_cells",
+   "kind": "mean",
+   "reference": 31065.97265625,
+   "test": 31065.97265625,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "calo_energy",
+   "kind": "mean",
+   "reference": 995.6821522052757,
+   "test": 995.6821522052757,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "calo_energy_det9",
+   "kind": "mean",
+   "reference": 201.91494545144883,
+   "test": 201.91494545144883,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "calo_energy_det10",
+   "kind": "mean",
+   "reference": 351.76673298412834,
+   "test": 351.76673298412834,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "calo_energy_det11",
+   "kind": "mean",
+   "reference": 199.55966156778447,
+   "test": 199.55966156778447,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "calo_energy_det12",
+   "kind": "mean",
+   "reference": 93.28655575542143,
+   "test": 93.28655575542143,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "calo_energy_det13",
+   "kind": "mean",
+   "reference": 54.50626931538318,
+   "test": 54.50626931538318,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "calo_energy_det14",
+   "kind": "mean",
+   "reference": 94.6479871311094,
+   "test": 94.6479871311094,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "calo_cells_det9",
+   "kind": "mean",
+   "reference": 7355.513671875,
+   "test": 7355.513671875,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "calo_cells_det10",
+   "kind": "mean",
+   "reference": 13644.6591796875,
+   "test": 13644.6591796875,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "calo_cells_det11",
+   "kind": "mean",
+   "reference": 7368.3271484375,
+   "test": 7368.3271484375,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "calo_cells_det12",
+   "kind": "mean",
+   "reference": 1015.7578125,
+   "test": 1015.7578125,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "calo_cells_det13",
+   "kind": "mean",
+   "reference": 653.1572265625,
+   "test": 653.1572265625,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "calo_cells_det14",
+   "kind": "mean",
+   "reference": 1028.5576171875,
+   "test": 1028.5576171875,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "calo_clusters",
+   "kind": "mean",
+   "reference": 266.859375,
+   "test": 266.859375,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "calo_cluster_energy",
+   "kind": "mean",
+   "reference": 1337.9891293659584,
+   "test": 1337.9891293659584,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "pfos",
+   "kind": "mean",
+   "reference": 269.4580078125,
+   "test": 269.4580078125,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "pfo_energy",
+   "kind": "mean",
+   "reference": 1366.513913155668,
+   "test": 1366.513913155668,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "pfos_charged",
+   "kind": "mean",
+   "reference": 61.7958984375,
+   "test": 61.7958984375,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "pfo_energy_charged",
+   "kind": "mean",
+   "reference": 650.2694087069249,
+   "test": 650.2694087069249,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "pfos_photon",
+   "kind": "mean",
+   "reference": 135.58984375,
+   "test": 135.58984375,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "pfo_energy_photon",
+   "kind": "mean",
+   "reference": 347.7325451419347,
+   "test": 347.7325451419347,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "pfos_neutral_hadron",
+   "kind": "mean",
+   "reference": 72.072265625,
+   "test": 72.072265625,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "pfo_energy_neutral_hadron",
+   "kind": "mean",
+   "reference": 368.5119593068084,
+   "test": 368.5119593068084,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "hits_per_track",
+   "kind": "ratio",
+   "reference": 12.881882338148154,
+   "test": 12.881882338148154,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "matched_fraction",
+   "kind": "ratio",
+   "reference": 0.9894220643477988,
+   "test": 0.9894220643477988,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "res_abs_d0",
+   "kind": "ratio",
+   "reference": 0.044550464679852984,
+   "test": 0.044550464679852984,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "res_abs_z0",
+   "kind": "ratio",
+   "reference": 0.1320442652391663,
+   "test": 0.1320442652391663,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "res_abs_phi",
+   "kind": "ratio",
+   "reference": 0.0016378002826827039,
+   "test": 0.0016378002826827039,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "res_abs_theta",
+   "kind": "ratio",
+   "reference": 0.0005303444080545942,
+   "test": 0.0005303444080545942,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "res_abs_qop_rel",
+   "kind": "ratio",
+   "reference": 0.011279541844882314,
+   "test": 0.011279541844882314,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "energy_per_pfo",
+   "kind": "ratio",
+   "reference": 5.071342745570006,
+   "test": 5.071342745570006,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "bias_d0",
+   "kind": "bias / mean abs residual",
+   "reference": -0.0004951642985672434,
+   "test": -0.0004951642985672434,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "bias_z0",
+   "kind": "bias / mean abs residual",
+   "reference": 0.0010923276372031068,
+   "test": 0.0010923276372031068,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "bias_phi",
+   "kind": "bias / mean abs residual",
+   "reference": 1.3919412238843117e-05,
+   "test": 1.3919412238843117e-05,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "bias_theta",
+   "kind": "bias / mean abs residual",
+   "reference": -1.9340199643984223e-06,
+   "test": -1.9340199643984223e-06,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  },
+  {
+   "quantity": "bias_qop_rel",
+   "kind": "bias / mean abs residual",
+   "reference": 0.0023728332460826117,
+   "test": 0.0023728332460826117,
+   "rel_diff": 0.0,
+   "std_err": 0.0,
+   "two_se": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "verdict": "identical",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 1.0
+  }
+ ]
+}

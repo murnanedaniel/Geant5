@@ -109,6 +109,7 @@ times of every Geant4 run, `chain_62911058/` the stage records per node. `refere
 | `gate_gen_*.json` | the generation layouts of job 62883241 against Release 1, 0.1% rule |
 | `gate_gen_*_rule0007.json` | the same under the rule of decision 0007 |
 | `gate_stock_dd4hep_golden1024.json` | the stock DD4hep replicas against the reference |
+| `gate_chain_determinism_golden1024.json` | the chain run twice on one Geant4 file: identical |
 
 The gate files were written again on 2026-12-09 with the tool as it is after the review of the pull request:
 events named by generator file and position, declared coverage, a fixed list of quantities, interval verdicts.

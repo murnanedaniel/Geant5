@@ -115,24 +115,60 @@ def test_reference_given_as_test():
     copy = path("ref_copy.parquet")
     shutil.copy(REF, copy)
     rc, out = gate("--ref", REF, "--test", copy, "--subset", SUB)
-    assert rc == 3 and "same content" in out, out
+    assert rc == 3 and "--test-produced-by" in out, out
+    # the reference file itself, with or without a stated origin
+    for extra in ([], ["--test-produced-by", "job 123"]):
+        rc, out = gate("--ref", REF, "--test", REF, "--subset", SUB, *extra)
+        assert rc == 3 and "given once" in out, out
+    link = path("ref_link.parquet")
+    os.symlink(REF, link)
+    rc, out = gate("--ref", REF, "--test", link, "--subset", SUB, "--test-produced-by", "job 123")
+    assert rc == 3 and "given once" in out, out
     # same values in a file with other bytes
     other = path("ref_other_bytes.parquet")
     downstream().to_parquet(other, index=False, compression="gzip")
     rc, out = gate("--ref", REF, "--test", other, "--subset", SUB)
-    assert rc == 3 and "equals the reference" in out, out
+    assert rc == 3 and "--test-produced-by" in out, out
     # the generator reference under other bytes, as an unpaired test
     generator(1).to_parquet(path("g_other.parquet"), index=False, compression="gzip")
     rc, out = gate("--ref", GREF, "--test", path("g_other.parquet"), *GEN)
     assert rc == 3 and "same events and values" in out, out
 
 
+def test_identical_values_from_another_production():
+    other = path("ref_rerun.parquet")
+    downstream().to_parquet(other, index=False, compression="gzip")
+    rc, out = gate("--ref", REF, "--test", other, "--subset", SUB, "--test-produced-by", "job 123",
+                   result=path("ident.json"))
+    d = json.load(open(path("ident.json")))
+    assert rc == 0 and d["info"]["all_identical"] is True and d["info"]["identical"] == 66, out
+    assert d["info"]["test_produced_by"] == "job 123"
+    assert all(q["verdict"] == "identical" for q in d["quantities"]) and len(d["quantities"]) == 66
+    # another production written as the same bytes: identical with a stated origin, refused without
+    same = path("ref_same_bytes.parquet")
+    shutil.copy(REF, same)
+    rc, out = gate("--ref", REF, "--test", same, "--subset", SUB, "--test-produced-by", "job 124",
+                   result=path("ident2.json"))
+    d = json.load(open(path("ident2.json")))
+    assert rc == 0 and d["info"]["all_identical"] is True and d["info"]["test_produced_by"] == "job 124", out
+    assert list(d["info"]["test_files_sha256"].values()) == list(d["info"]["reference_files_sha256"].values())
+    assert gate("--ref", REF, "--test", same, "--subset", SUB)[0] == 3
+    # one value differs: an ordinary verdict, not identical
+    t = downstream()
+    t.loc[0, "tracks"] += 1
+    rc, out = gate("--ref", REF, "--test", write(t, "t_onediff.parquet"), "--subset", SUB,
+                   "--test-produced-by", "job 123", result=path("onediff.json"))
+    d = json.load(open(path("onediff.json")))["info"]
+    assert d["all_identical"] is False and d["identical"] == 0, out
+
+
 def test_replica_given_twice():
     a = write(shifted(downstream(), "tracks", 0.0, 0.0002), "rep_a.parquet")
     b = path("rep_b.parquet")
     shutil.copy(a, b)
-    rc, out = gate("--ref", REF, "--test", a, b, "--subset", SUB, "--average-test-replicas")
-    assert rc == 3 and "same content" in out, out
+    for extra in ([], ["--test-produced-by", "job 123"]):
+        rc, out = gate("--ref", REF, "--test", a, b, "--subset", SUB, "--average-test-replicas", *extra)
+        assert rc == 3 and "given once" in out, out
     rc, out = gate("--ref", REF, "--test", a, a, "--subset", SUB, "--average-test-replicas")
     assert rc == 3, out
 
