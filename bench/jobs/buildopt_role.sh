@@ -49,31 +49,35 @@ build_key() {  # build_key <variant>
     variant "$1"
     { git -C "$src/DD4hep" rev-parse HEAD; sha256sum "$src/geant4.tar.gz" | cut -d' ' -f1
       sha256sum "${g4_patches[@]}" "${mt_patches[@]}" "$G5_REPO_DIR/stack/build_geant4.sh" "$G5_REPO_DIR/stack/build_dd4hep.sh" | cut -d' ' -f1
-      echo "cxx=$V_CXX ld=$V_LD cmake=$V_CMAKE image=${G5_IMAGE_DIGEST:-}"; } | sha256sum | cut -c1-12
+      [ -n "$V_PROFILE" ] && sha256sum "${G5_PROFILE_TAR:?variant $1 needs G5_PROFILE_TAR}" | cut -d' ' -f1
+      echo "cxx=$V_CXX ld=$V_LD cmake=$V_CMAKE tree=$V_TREE image=${G5_IMAGE_DIGEST:-}"; } | sha256sum | cut -c1-12
 }
 
 build_variant() {  # build_variant <variant>: Geant4, DD4hep and, for the threaded gate, DD4hep with the seeding patch
-    local v="$1" key tar t0 rc
-    variant "$v"
+    local v="$1" key tar t0 rc t
     key="$(build_key "$v")"; tar="$cache/$v-$key.tar"
+    variant "$v"; t="$V_TREE"
     export G5_CXX_FLAGS="-march=x86-64 -mtune=generic${V_CXX:+ $V_CXX}" G5_LD_FLAGS="$V_LD" G5_CMAKE_EXTRA="$V_CMAKE"
     echo "variant $v key $key cxx='$G5_CXX_FLAGS' ld='$G5_LD_FLAGS' cmake='$G5_CMAKE_EXTRA'" > "$res/build_$v.status"
     if [ -f "$tar" ]; then
         tar -xf "$tar" -C /tmp/g5install && echo "build_$v rc=0 from cache $tar" >> "$res/build_$v.status"
     else
         t0=$(date +%s)
-        rm -rf "/tmp/g5src/bo-$v-g4" "/tmp/g5src/bo-$v-dd4hep" "/tmp/g5build/bo-$v-g4" "/tmp/g5build/bo-$v-dd4hep" "/tmp/g5install/bo-$v-g4" "/tmp/g5install/bo-$v-dd4hep"
-        { mkdir -p "/tmp/g5src/bo-$v-g4.x" && tar -xzf "$src/geant4.tar.gz" -C "/tmp/g5src/bo-$v-g4.x" &&
-          "$G5_REPO_DIR/stack/patch_source.sh" "/tmp/g5src/bo-$v-g4.x/geant4-v11.3.2" "/tmp/g5src/bo-$v-g4" "${g4_patches[@]}" &&
-          rm -rf "/tmp/g5src/bo-$v-g4.x" &&
-          "$G5_REPO_DIR/stack/patch_source.sh" "$src/DD4hep" "/tmp/g5src/bo-$v-dd4hep" "${dd_patches[@]}" &&
-          inimage "$G5_REPO_DIR/stack/build_geant4.sh" "/tmp/g5src/bo-$v-g4" "/tmp/g5build/bo-$v-g4" "/tmp/g5install/bo-$v-g4" &&
-          G5_G4_PREFIX="/tmp/g5install/bo-$v-g4" inimage "$G5_REPO_DIR/stack/build_dd4hep.sh" "/tmp/g5src/bo-$v-dd4hep" "/tmp/g5build/bo-$v-dd4hep" "/tmp/g5install/bo-$v-dd4hep"
+        rm -rf "/tmp/g5src/bo-$t-g4" "/tmp/g5src/bo-$t-dd4hep" "/tmp/g5build/bo-$t-g4" "/tmp/g5build/bo-$t-dd4hep" "/tmp/g5install/bo-$v-g4" "/tmp/g5install/bo-$v-dd4hep"
+        if [ -n "$V_PROFILE" ]; then
+            mkdir -p /tmp/g5build && tar -xf "${G5_PROFILE_TAR:?variant $v needs G5_PROFILE_TAR}" -C /tmp/g5build || exit 1
+        fi
+        { mkdir -p "/tmp/g5src/bo-$t-g4.x" && tar -xzf "$src/geant4.tar.gz" -C "/tmp/g5src/bo-$t-g4.x" &&
+          "$G5_REPO_DIR/stack/patch_source.sh" "/tmp/g5src/bo-$t-g4.x/geant4-v11.3.2" "/tmp/g5src/bo-$t-g4" "${g4_patches[@]}" &&
+          rm -rf "/tmp/g5src/bo-$t-g4.x" &&
+          "$G5_REPO_DIR/stack/patch_source.sh" "$src/DD4hep" "/tmp/g5src/bo-$t-dd4hep" "${dd_patches[@]}" &&
+          inimage "$G5_REPO_DIR/stack/build_geant4.sh" "/tmp/g5src/bo-$t-g4" "/tmp/g5build/bo-$t-g4" "/tmp/g5install/bo-$v-g4" &&
+          G5_G4_PREFIX="/tmp/g5install/bo-$v-g4" inimage "$G5_REPO_DIR/stack/build_dd4hep.sh" "/tmp/g5src/bo-$t-dd4hep" "/tmp/g5build/bo-$t-dd4hep" "/tmp/g5install/bo-$v-dd4hep"
         } > "$res/build_$v.log" 2>&1
         rc=$?
         echo "build_$v rc=$rc wall_s=$(( $(date +%s) - t0 ))" >> "$res/build_$v.status"
         [ "$rc" = 0 ] && tar -cf "$tar.tmp.$(hostname).$$" -C /tmp/g5install "bo-$v-g4" "bo-$v-dd4hep" && mv "$tar.tmp.$(hostname).$$" "$tar"
-        [ "${G5_KEEP_BUILD_DIR:-0}" = 1 ] || rm -rf "/tmp/g5build/bo-$v-g4" "/tmp/g5build/bo-$v-dd4hep"
+        [ "${G5_KEEP_BUILD_DIR:-0}" = 1 ] || rm -rf "/tmp/g5build/bo-$t-g4" "/tmp/g5build/bo-$t-dd4hep"
     fi
     if [ "$mt" = 1 ] && grep -q "rc=0" "$res/build_$v.status"; then
         tar="$cache/$v-$key-mt.tar"
@@ -81,14 +85,14 @@ build_variant() {  # build_variant <variant>: Geant4, DD4hep and, for the thread
             tar -xf "$tar" -C /tmp/g5install && echo "build_mt_$v rc=0 from cache $tar" >> "$res/build_$v.status"
         else
             t0=$(date +%s)
-            rm -rf "/tmp/g5src/bo-$v-dd4hepmt" "/tmp/g5build/bo-$v-dd4hepmt" "/tmp/g5install/bo-$v-dd4hepmt"
-            { "$G5_REPO_DIR/stack/patch_source.sh" "$src/DD4hep" "/tmp/g5src/bo-$v-dd4hepmt" "${mt_patches[@]}" &&
-              G5_G4_PREFIX="/tmp/g5install/bo-$v-g4" inimage "$G5_REPO_DIR/stack/build_dd4hep.sh" "/tmp/g5src/bo-$v-dd4hepmt" "/tmp/g5build/bo-$v-dd4hepmt" "/tmp/g5install/bo-$v-dd4hepmt"
+            rm -rf "/tmp/g5src/bo-$t-dd4hepmt" "/tmp/g5build/bo-$t-dd4hepmt" "/tmp/g5install/bo-$v-dd4hepmt"
+            { "$G5_REPO_DIR/stack/patch_source.sh" "$src/DD4hep" "/tmp/g5src/bo-$t-dd4hepmt" "${mt_patches[@]}" &&
+              G5_G4_PREFIX="/tmp/g5install/bo-$v-g4" inimage "$G5_REPO_DIR/stack/build_dd4hep.sh" "/tmp/g5src/bo-$t-dd4hepmt" "/tmp/g5build/bo-$t-dd4hepmt" "/tmp/g5install/bo-$v-dd4hepmt"
             } > "$res/build_mt_$v.log" 2>&1
             rc=$?
             echo "build_mt_$v rc=$rc wall_s=$(( $(date +%s) - t0 ))" >> "$res/build_$v.status"
             [ "$rc" = 0 ] && tar -cf "$tar.tmp.$(hostname).$$" -C /tmp/g5install "bo-$v-dd4hepmt" && mv "$tar.tmp.$(hostname).$$" "$tar"
-            rm -rf "/tmp/g5build/bo-$v-dd4hepmt"
+            rm -rf "/tmp/g5build/bo-$t-dd4hepmt"
         fi
     fi
 }
@@ -111,6 +115,7 @@ done
 
 pool_env() {  # pool_env <variant> [mt]: env assignments of a pool
     variant "$1"; local b="${V_BUILD_OF:-$1}"
+    [ -n "$V_PRELOAD_G4" ] && V_PRELOAD="$(ls /tmp/g5install/bo-$b-g4/lib/libG4*.so | paste -sd:)${V_PRELOAD:+:$V_PRELOAD}"
     echo "G5_G4_PREFIX=/tmp/g5install/bo-$b-g4 G5_DD4HEP_PREFIX=/tmp/g5install/bo-$b-dd4hep${2:-} G5_PRELOAD='$V_PRELOAD' G5_RUN_ENV='$V_RUN_ENV'"
 }
 digest_pool() {  # digest_pool <pool dir> <tag>
@@ -139,6 +144,30 @@ sys.exit(0 if ok else 1)
 PY
     done
 }
+
+if [ -n "${G5_PGO_TRAIN:-}" ]; then
+    # Training run of an instrumented build (the role's only variant, built in this job with
+    # G5_KEEP_BUILD_DIR=1): 32 one-thread processes x G5_PGO_EVENTS golden events from event
+    # 512 on, so disjoint from the events of the gate and the timing screen (0 to 255). The
+    # profile files (.gcda, written into the build directories) go into one tar file.
+    v="${vars[0]}"; variant "$v"; t="$V_TREE"
+    [ -d "/tmp/g5build/bo-$t-g4" ] || { stamp "no build directory: the instrumented build must be made in this job"; exit 1; }
+    stamp "training run of $v"
+    cl="$(seq -s, 0 2 62),$(seq -s, 64 2 126)"
+    ( eval "export $(pool_env "$v")"
+      bench throughput --input "$G5_INPUT" --result "$res/train_pool_$v.json" --out-dir "$scr/train_$v" \
+        --procs 32 --threads 1 --events-per-proc "${G5_PGO_EVENTS:-4}" --first-event 512 --seed 5001 --pin compact --core-list "$cl" \
+        --label "PGO training $v" > "$res/train_pool_$v.log" 2>&1 )
+    python3 -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1]))["pool"]["all_ok"] is True else 1)' "$res/train_pool_$v.json" \
+        || { stamp "training run failed"; exit 1; }
+    ptar="$cache/profile-$v-$(build_key "$v")-${SLURM_JOB_ID:-nojob}.tar"
+    ( cd /tmp/g5build && find "bo-$t-g4" "bo-$t-dd4hep" -name '*.gcda' > "$res/profile_files.txt" &&
+      tar -cf "$ptar.tmp" -T "$res/profile_files.txt" && mv "$ptar.tmp" "$ptar" )
+    echo "profile $ptar files $(wc -l < "$res/profile_files.txt") sha256 $(sha256sum "$ptar" | cut -d' ' -f1)" | tee "$res/profile.txt"
+    gzip -f "$res/profile_files.txt"
+    stamp "role $role done"
+    exit 0
+fi
 
 if [ -n "${G5_LONGRUN_OF:-}" ]; then
     # 4. Long run of one variant, alone on the node.
