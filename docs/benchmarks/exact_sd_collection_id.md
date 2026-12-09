@@ -9,13 +9,16 @@ applied to DD4hep `a3fdbc43` (the `colliderml` fork) by `stack/patch_source.sh`.
 
 | Quantity | Value | Where from |
 |---|---|---|
-| Bit identity against the image build, 256 golden events, one thread, all 37 collections | identical, 0 of 256 events differ | jobs 62884802 and 62885738 |
-| Bit identity at 16 x 8 threads, candidate against control, both with the per-event seeding patch of issue 10 | identical, 0 of 256 events differ | job 62892183 |
-| CPU time of the event loop, patched over unpatched DD4hep (both from source), paired by worker | 0.998 (log ratio -0.0018, standard error 0.0018) | job 62885738, 32 workers x 8 events |
-| The same, paired by event | log ratio -0.0019, standard error 0.0007 | 224 events |
-| Allocation calls, golden events 2 and 3, one thread | 22.31 million unpatched, 10.63 million patched (-52%) | job 62888074 |
-| Long run, 16 x 8, 1,024 events per worker, first start to last exit | 13,735 events per node-hour, 262 node-ms per event | job 62888074 |
-| Stock image build, the same long run on another node of the same job | 14,089 events per node-hour, 256 node-ms per event | job 62888074 |
+| Bit identity against the image build, 256 golden events, one thread, all 37 collections | identical, 0 of 256 events differ | job 62906408 |
+| Bit identity at 16 x 8 threads, candidate against control, both with the per-event seeding patch of issue 10 | identical, 0 of 256 events differ | job 62906408 |
+| CPU time of the event loop, patched over unpatched DD4hep (both from source), paired by worker | 0.989 (log ratio -0.011, standard error 0.0019) | job 62906408, 32 workers x 8 events |
+| The same, paired by event | log ratio -0.011, standard error 0.0008 | 224 events |
+| Allocation calls, golden events 2 and 3, one thread | 22.31 million unpatched, 10.63 million patched (-52%) | job 62907997 |
+| Long run, 16 x 8, 1,024 events per worker, first start to last exit | 14,032 events per node-hour, 257 node-ms per event | job 62907997 |
+| Stock image build, the same long run on another node of the same job | 13,965 events per node-hour, 258 node-ms per event | job 62907997 |
+
+These figures are for the patch as it is after review. The sections from "Physics gate" to "Long run" describe the
+first version of the patch and its jobs; "After review" repeats every measurement on the present patch.
 
 ## Where the cost was
 
@@ -106,15 +109,42 @@ What the patch does measurably is remove half of the allocation calls: 11.7 mill
 (one thread, the allocation counter of the telemetry work, run as the difference of a 4-event and a 2-event run so
 that start-up cancels). The telemetry attributed 53% of the calls to this lookup; we measure 52%.
 
+## After review
+
+The patch changed in review: the ids are now appended as each collection is registered (see "The change"). Every
+measurement was repeated on the present patch file (checksum in `patch.sha256` of each job).
+
+| Check | Job | Result |
+|---|---|---|
+| One thread, image vs candidate, image vs control, control vs candidate | 62906408 | identical, 256 events, 37 collections |
+| 16 x 8 threads on the seeding patch, control vs candidate | 62906408 | identical, 256 events, 37 collections |
+
+| Pair (job 62906408) | Loop CPU ratio | Log ratio by worker (s.e.) | Log ratio by event (s.e.) |
+|---|---|---|---|
+| control over image | 0.995 | -0.0048 (0.0017) | -0.0051 (0.0007) |
+| candidate over control | 0.989 | -0.0114 (0.0019) | -0.0107 (0.0008) |
+| candidate over image | 0.984 | -0.0162 (0.0017) | -0.0158 (0.0007) |
+
+| Build (job 62907997) | Events per node-hour, outer | node-ms per event | In the event loops | CPU-s per event (loop) | Peak RSS, node (GiB) |
+|---|---|---|---|---|---|
+| stock, image build | 13,965 | 257.8 | 14,315 | 31.04 | 91.9 |
+| collection-id patch | 14,032 | 256.5 | 14,485 | 30.79 | 91.9 |
+
+The paired figure is now a 1.1% saving, where the first version gave 0.2%. The code that runs at every hit is the
+same in both versions, so we do not read this as a change of the patch. Pools on one node differ by up to about 1%, and the telemetry put the lookup at 0.9% of the loop. A saving of about 1% is plausible and not
+established. The long run is 0.5% faster than stock outer and 1.2% in the loop, inside the node-to-node spread.
+
+The allocation count of golden events 2 and 3 repeats: 22.31 million calls unpatched, 10.63 million patched.
+
 ## Upstream
 
 DD4hep: the change is in upstream code (`Geant4SensDetAction`). Geant4 could make the same lookup cheap for every
 user, for example by comparing the two parts of the name without building strings in `G4HCtable`, or by caching the
-id in `G4VSensitiveDetector`. Nothing has been sent.
+id in `G4VSensitiveDetector`. Nothing has been sent, and decision 0006 limits pull requests to the forks we own.
 
 ## What was not checked
 
-- Whether the CPU saving is above zero: it is below what the paired timing and the long run can resolve.
+- The size of the CPU saving: two paired measurements give 0.2% and 1.1%, both at or below what the method resolves.
 - Other DDG4 sensitive actions that do not go through `collection()`; the reference steering uses only ones that do.
 - Bit identity beyond the first 256 golden events.
 - Whether fewer allocations lower the memory or the time of multithreaded runs, where all threads share the allocator.
