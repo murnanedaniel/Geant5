@@ -8,9 +8,12 @@ calo_config() {
     case "$1" in
     stock) CALO_BUILD=stock; CALO_STEERING="" ;;
     combined) CALO_STEERING="" ;;
+    gg) CALO_STEERING="--ui /process/em/UseGeneralProcess~true" ;;         # ~ stands for a space in a UI command
+    twm) CALO_STEERING="--ui /process/em/transportationWithMsc~Enabled" ;;
     hepem) CALO_STEERING="--hepem" ;;                                  # e-, e+, gamma on G4HepEm everywhere
     hepem_wdt) CALO_STEERING="--hepem $wdt" ;;
     hepem_nomsteps) CALO_STEERING="--hepem --hepem-no-multiple-steps" ;;
+    hepem_nomsteps_wdt) CALO_STEERING="--hepem --hepem-no-multiple-steps $wdt" ;;
     hepem_e) CALO_STEERING="--hepem --hepem-particles electrons" ;;    # gamma stays on the Geant4 processes
     hepem_g) CALO_STEERING="--hepem --hepem-particles gamma" ;;        # e-, e+ stay on the Geant4 processes
     hepem_g_wdt) CALO_STEERING="--hepem --hepem-particles gamma $wdt" ;;
