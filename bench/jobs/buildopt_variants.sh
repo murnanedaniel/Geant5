@@ -9,11 +9,13 @@
 #               profile-guided build must share them: GCC finds the profile by these paths)
 #   V_PROFILE   1: the build needs the profile tar file G5_PROFILE_TAR
 #   V_PRELOAD_G4  1: the run preloads the Geant4 libraries of the build
+#   V_G4_TAR    a Geant4 install prefix made outside the build (post-link layout), as a tar
+#               file holding bo-<variant>-g4; the DD4hep is that of V_BUILD_OF
 # No variant here changes -march, -ffp-contract or the math flags, so the arithmetic of
 # every build is that of the image build. Every variant carries the exact patches of
 # stack/patches (the reference `combined` is that build with the image's flags).
 variant() {
-    V_CXX=""; V_LD=""; V_CMAKE=""; V_BUILD_OF=""; V_PRELOAD=""; V_RUN_ENV=""; V_TREE="$1"; V_PROFILE=""; V_PRELOAD_G4=""
+    V_CXX=""; V_LD=""; V_CMAKE=""; V_BUILD_OF=""; V_PRELOAD=""; V_RUN_ENV=""; V_TREE="$1"; V_PROFILE=""; V_PRELOAD_G4=""; V_G4_TAR=""
     local nointerp="-fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt"
     case "$1" in
     combined) ;;
@@ -33,6 +35,12 @@ variant() {
     # variant preloads them.
     lto-link-tls) V_CXX="$nointerp"; V_LD="-Wl,-Bsymbolic-functions"; V_CMAKE="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DGEANT4_BUILD_TLS_MODEL=initial-exec -DDD4HEP_IGNORE_GEANT4_TLS=True" ;;
     lto-link-tlsp) V_BUILD_OF=lto-link-tls; V_PRELOAD_G4=1 ;;
+    # (c) post-link layout with BOLT. bolt-base is lto-link linked with relocations kept and
+    # without GCC's split of functions into hot and cold parts, which BOLT cannot rewrite.
+    # bolt is bolt-base with its Geant4 libraries rewritten by llvm-bolt from the profile of
+    # an instrumented training run (G5_BOLT_TRAIN in buildopt_role.sh).
+    bolt-base) V_CXX="$nointerp -fno-reorder-blocks-and-partition"; V_LD="-Wl,-Bsymbolic-functions -Wl,--emit-relocs"; V_CMAKE="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON" ;;
+    bolt) V_BUILD_OF=bolt-base; V_G4_TAR="${G5_BOLT_G4_TAR:?variant bolt needs G5_BOLT_G4_TAR}" ;;
     # (e) another allocator under the combined build: the TBB allocator that the image ships
     tbbmalloc) V_BUILD_OF=combined; V_PRELOAD=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2 ;;
     *) echo "unknown variant $1" >&2; return 1 ;;
