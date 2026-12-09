@@ -24,6 +24,7 @@ nav:
   - "Exact speedup: cross-section cache": benchmarks/exact_xs_cache.md
   - "Exact speedups: the three together": benchmarks/exact_combined.md
   - Build-level speedups: benchmarks/build_level.md
+  - Hit order and heap addresses: benchmarks/hit_order.md
   - Reproducibility with threads: benchmarks/reproducibility.md
   - Chain after Geant4: benchmarks/chain.md
   - Generation on the whole node: benchmarks/generation_packed.md

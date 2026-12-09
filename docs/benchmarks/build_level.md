@@ -101,7 +101,7 @@ What the screen says:
 - The TBB allocator is 3.6% faster and lowers the summed peak RSS of the pool from 62.3 to 58.7 GiB, and it fails
   the bitwise gate. The events differ in the four endcap tracker collections and their particle links only. For
   the image build under the same allocator (job 62922744) a comparison without regard to order finds the same
-  hits in every event; that is written up on its own page.
+  hits in every event ([hit order](hit_order.md)).
 - `-march=znver3` gives no gain here. As the compiler does it the output differs in all 256 events, as expected. The
   pairs still have the same input events and seeds, but the simulated tracks diverge, so the timing error is
   larger. Without the fusing the output is identical in the one-thread gate and the build is 1.7% slower.
