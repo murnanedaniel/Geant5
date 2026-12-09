@@ -55,7 +55,7 @@ The member changes the layout of `Geant4SensDetActionSequence`, so DD4hep and th
 
 ## Physics gate
 
-The gate and the timing are the ones of the truth-handler page ([exact_truth_handler.md](exact_truth_handler.md)):
+The gate and the timing are the ones of the truth-handler page (`docs/benchmarks/exact_truth_handler.md`, PR 27):
 three pools side by side (image build, unpatched control, candidate), each 32 one-thread processes x 8 golden events,
 fingerprints of all collections compared event by event.
 
