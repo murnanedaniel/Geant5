@@ -134,7 +134,7 @@ The paired figure is now a 1.1% saving, where the first version gave 0.2%. The c
 same in both versions, so we do not read this as a change of the patch. Pools on one node differ by up to about 1%, and the telemetry put the lookup at 0.9% of the loop. A saving of about 1% is plausible and not
 established. The long run is 0.5% faster than stock outer and 1.2% in the loop, inside the node-to-node spread.
 
-The allocation count of golden events 2 and 3 repeats: 22.31 million calls unpatched, 10.63 million patched.
+The allocation count repeats the first one (table at the top).
 
 ## Upstream
 
