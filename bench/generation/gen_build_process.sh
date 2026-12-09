@@ -5,6 +5,7 @@
 #
 #   gen_build_process.sh output <work dir> <tarball with the cards to copy>
 #   gen_build_process.sh grids  <work dir> <result tarball>
+#   gen_build_process.sh libs   <work dir> -      (repair of lib/ of a process written before fix_libs)
 #
 # output: writes the process with MadGraph, copies the cards of an existing build (so that the two builds
 #         differ in nothing but the libraries), adds -mcmodel=medium as the production stage does, and
@@ -25,7 +26,32 @@ export HOME="$work"
 mark() { echo "$(date +%s) $(date +%FT%T) $*" | tee -a "$work/timeline.txt"; }
 stamp() { while IFS= read -r line; do echo "$(date +%s.%N) $line"; done; }
 
+# With output_dependencies = external the process links CutTools and IREGI in the MadGraph installation.
+# The image has no compiled IREGI: MadGraph compiles it on first use into the container's own layer, which
+# is gone when the container exits. So the libraries are copied into the process (lib/), and IREGI is
+# compiled in the work directory when the installation has none.
+fix_libs() {
+    local l t
+    for l in madgraph_process/lib/*; do
+        [ -L "$l" ] || continue
+        t="$(readlink "$l")"
+        if [ ! -e "$t" ] && [ "$(basename "$l")" = libiregi.a ]; then
+            rm -rf IREGI_build && cp -r "$mg/vendor/IREGI" IREGI_build && chmod -R u+w IREGI_build
+            ( cd IREGI_build/src && make clean -f makefile_ML5_lib; make -f makefile_ML5_lib ) > iregi_build.log 2>&1   # serial: Fortran modules
+            t="$work/IREGI_build/src/libiregi.a"
+            mark "IREGI compiled in the work directory"
+        fi
+        [ -e "$t" ] || { mark "library $l has no target $t"; return 1; }
+        rm "$l" && cp "$t" "$l" || return 1
+    done
+    mark "libraries in lib/: $(ls madgraph_process/lib | tr '\n' ' ')"
+}
+
 case "$stage" in
+libs)
+    [ -d madgraph_process/lib ] || { echo "no process in $work" >&2; exit 2; }
+    fix_libs || exit 1
+    ;;
 output)
     rm -rf madgraph_process cards_src
     cat > proc.mg5 <<EOF
@@ -61,6 +87,7 @@ EOF
     for c in run_card.dat shower_card.dat param_card.dat FKS_params.dat MadLoopParams.dat; do
         cp cards_src/*/Cards/$c madgraph_process/Cards/$c
     done
+    fix_libs || exit 1
     # As the production stage: -mcmodel=medium after -fno-automatic in make_opts, if not there.
     grep -q -- "-mcmodel=medium" madgraph_process/Source/make_opts || \
         sed -i 's/^FFLAGS+= -fno-automatic$/&\nFFLAGS+= -mcmodel=medium/' madgraph_process/Source/make_opts
