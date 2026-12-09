@@ -11,7 +11,7 @@ export G5_GIT_COMMIT="$(git -C "$repo" rev-parse HEAD)$(git -C "$repo" status --
 nodes=($(scontrol show hostnames "$SLURM_NODELIST"))
 echo "job $SLURM_JOB_ID on ${nodes[*]}, commit $G5_GIT_COMMIT, results $res"
 i=0
-for arm in cur nohelix none; do
+for arm in ${G5_R01_ARMS:-cur nohelix none}; do
     srun -N1 -n1 -c 256 --cpu-bind=none -w "${nodes[$i]}" --overlap \
         bash "$repo/bench/jobs/r01_role.sh" "$arm" "$res" > "$res/role_r01_$arm.log" 2>&1 &
     i=$((i + 1))

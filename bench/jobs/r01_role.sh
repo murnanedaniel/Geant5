@@ -8,11 +8,15 @@
 #            particle to the perigee under the writer's lock
 #   nohelix  write_helix_parameters false: the same ROOT writer without the propagation (the perigee columns
 #            that the later stages read are then not filled)
+#   fix      the v23 configuration with the perigees computed before the writer takes its lock
+#            (stack/patches/acts/particle-writer-perigee-outside-lock.patch), as a library to preload
+#            (G5_R01_PRELOAD, made by bench/jobs/r01_writer_build.sh)
 #   none     output_particles_root false: no particles.root (the bound for any writer)
 # The cur node also runs Pandora (16 runs x 8 slices, without the merge). Every node then runs the tables and
 # packaging of its arm, the other two on links to cur's Pandora outputs, to record what the later stages do
 # without the perigees. Fingerprints of every arm's outputs at the end, without the Geant4 input and the large
 # EDM4hep files that tracking and Pandora write (sim_with_tracks.root, reco_parts/).
+# G5_R01_PANDORA=<runs dir>: Pandora outputs of an earlier job for the arms other than cur (default: cur of this job).
 arm="${1:?arm}"; res="${2:?result dir}/r01"
 mkdir -p "/tmp/g5_g4data_$USER" && touch "/tmp/g5_g4data_$USER/.complete"
 source "$(dirname "${BASH_SOURCE[0]}")/node_setup.sh"
@@ -23,14 +27,14 @@ base="$G5_SCRATCH/$SLURM_JOB_ID/r01"
 mkdir -p "$res"
 export PYTHONWARNINGS=ignore
 export G5_MOUNTS="$G5_MOUNTS:$G5_CML_MOUNTS"
-EV=1024
+EV=1024; EXTRA=""
 cfg() { local s="$1" d="$2" o="$3"; shift 3; python3 "$here/make_config.py" "$s" --runs-dir "$d" --events-per-run $EV --out "$o" "$@" > /dev/null; }
 stage() {  # stage <tag> <stage> <runs dir> <config> <units> <concurrency>
     local tag="$1" s="$2" d="$3" c="$4" u="$5" k="$6"
     local ev=$EV; [ "$s" = package ] && ev=1000
     stamp "stage $s ($tag)"
     python3 "$here/stage.py" "$s" --runs-dir "$d" --config "$c" --units "$u" --concurrency "$k" \
-        --events-per-unit $ev --work "$res/work_$tag" --result "$res/$tag.json" --label "$tag" | tail -1
+        --events-per-unit $ev --work "$res/work_$tag" --result "$res/$tag.json" --label "$tag" --podman-extra "$EXTRA" | tail -1
 }
 digi() {  # digi <arm> [--set ...]
     local arm="$1"; shift
@@ -42,8 +46,8 @@ digi() {  # digi <arm> [--set ...]
 later() {  # later <arm>: tables and packaging on the arm's tracking outputs and cur's Pandora outputs
     local arm="$1" d="$base/$arm/runs"
     if [ "$arm" != cur ]; then
-        until [ -f "$res/pandora_cur.json" ]; do sleep 10; done
-        for i in $(seq 0 15); do ln -sfn "$base/cur/runs/$i/reco_parts" "$d/$i/reco_parts"; done
+        [ -n "${G5_R01_PANDORA:-}" ] || until [ -f "$res/pandora_cur.json" ]; do sleep 10; done
+        for i in $(seq 0 15); do ln -sfn "${G5_R01_PANDORA:-$base/cur/runs}/$i/reco_parts" "$d/$i/reco_parts"; done
     fi
     cfg tables "$d" "$res/cfg_tables_$arm.yaml"
     stage "tables_$arm" tables "$d" "$res/cfg_tables_$arm.yaml" 0-15 16
@@ -64,6 +68,7 @@ fingerprint() {  # fingerprint <arm>
 }
 case "$arm" in
 cur)     digi cur ;;
+fix)     EXTRA="-e LD_PRELOAD=${G5_R01_PRELOAD:?}"; digi fix; EXTRA="" ;;
 nohelix) digi nohelix --set write_helix_parameters=false ;;
 none)    digi none --set output_particles_root=false ;;
 *)       echo "unknown arm $arm"; exit 2 ;;
