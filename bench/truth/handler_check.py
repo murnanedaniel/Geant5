@@ -25,7 +25,7 @@ OTHER = ["MuonBarrelHits", "MuonEndcapHits", "ECalBarrelCollectionContributions"
          "HCalBarrelCollectionContributions", "HCalEndcapCollectionContributions"]
 P = "MCParticles/MCParticles."
 COLS = ["PDG", "generatorStatus", "vertex.x", "vertex.y", "vertex.z", "momentum.x", "momentum.y", "momentum.z",
-        "parents_begin", "parents_end"]
+        "parents_begin", "parents_end", "endpoint.x", "endpoint.y", "endpoint.z"]
 
 
 def load(path):
@@ -47,10 +47,12 @@ def one(pair):
     a, b = load(pair[0]), load(pair[1])
     c = collections.Counter()
     seen = set()
+    at = {}
+    for i in range(len(b["n"])):
+        at.setdefault(int(b["n"][i][0]), i)
     for e in range(len(a["n"])):
         ev = int(a["n"][e][0])
-        if ev != int(b["n"][e][0]):
-            raise RuntimeError("event order differs in %s" % pair[0])
+        f = at[ev]  # a threaded run stores the events in completion order
         if ev in seen:
             continue
         seen.add(ev)
@@ -72,7 +74,7 @@ def one(pair):
                     break
                 j = int(par[pb[j]])
             tgt[path] = tgt[j]
-        ka, kb = key(a, e), key(b, e)
+        ka, kb = key(a, e), key(b, f)
         c["events"] += 1
         c["particles stock"] += n
         c["particles expected"] += int(keep.sum())
@@ -80,8 +82,22 @@ def one(pair):
         sa, sb = collections.Counter(ka[keep].tolist()), collections.Counter(kb.tolist())
         c["expected, not in handler"] += sum((sa - sb).values())
         c["in handler, not expected"] += sum((sb - sa).values())
+        # The extra particles in the stock record: where they were born, and which hits they made there.
+        extra = set((sb - sa).keys())
+        direct = {}
         for name in INNER + OTHER:
-            x, y = a[name][e], b[name][e]
+            direct.setdefault("inner" if name in INNER else "muon" if name.startswith("Muon") else "calo", set()).update(
+                a[name][e][a[name][e] >= 0].tolist())
+        rend = np.hypot(a["endpoint.x"][e], a["endpoint.y"][e])
+        for i, k in enumerate(ka.tolist()):
+            if k in extra:
+                c["extra, in stock record"] += 1
+                c["extra, born outside"] += int(not (r[i] <= 1250 and abs(a["vertex.z"][e][i]) <= 3200))
+                c["extra, ends inside"] += int(rend[i] <= 1250 and abs(a["endpoint.z"][e][i]) <= 3200)
+                for d in direct:
+                    c["extra, %s hits" % d] += int(i in direct[d])
+        for name in INNER + OTHER:
+            x, y = a[name][e], b[name][f]
             if len(x) != len(y):
                 raise RuntimeError("event %d: %s has %d and %d links" % (ev, name, len(x), len(y)))
             ok = x >= 0
@@ -89,7 +105,9 @@ def one(pair):
             c["unlinked " + name] += int((~ok).sum())
             t = tgt[x[ok]]
             good = (t >= 0) & (y[ok] >= 0)
-            c["different " + name] += int((~good).sum()) + int(np.sum(ka[t[good]] != kb[y[ok][good]]))
+            bad = ka[t[good]] != kb[y[ok][good]]
+            c["different " + name] += int((~good).sum()) + int(np.sum(bad))
+            c["different, link to an extra particle"] += sum(1 for k in kb[y[ok][good][bad]].tolist() if k in extra)
             c["moved " + name] += int(np.sum(t != x[ok]))
     return c
 
@@ -108,8 +126,9 @@ def main():
         for c in ex.map(one, pairs):
             tot.update(c)
     for k in ("events", "particles stock", "particles expected", "particles handler", "expected, not in handler",
-              "in handler, not expected"):
-        print("%-28s %d" % (k, tot[k]))
+              "in handler, not expected", "extra, in stock record", "extra, born outside", "extra, ends inside",
+              "extra, inner hits", "extra, muon hits", "extra, calo hits", "different, link to an extra particle"):
+        print("%-38s %d" % (k, tot[k]))
     print("%-36s %10s %10s %10s" % ("link", "links", "moved", "different"))
     for n in INNER + OTHER:
         print("%-36s %10d %10d %10d" % (n, tot["links " + n], tot["moved " + n], tot["different " + n]))

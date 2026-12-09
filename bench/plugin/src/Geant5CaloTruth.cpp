@@ -21,6 +21,8 @@
 
 #include <cmath>
 #include <string>
+#include <unordered_map>
+#include <unordered_set>
 
 namespace dd4hep::sim {
 
@@ -29,7 +31,11 @@ class G5CaloTruthHandler : public Geant4UserParticleHandler {
   double m_entryR{1250.}, m_entryZ{3200.};
   std::string m_caloBorn{"none"};
   int m_mode{-1};
-  bool m_watch{false}, m_entered{false};  // the current track: born outside the cylinder, seen inside it
+  // By track id, for the event in flight: tracks born outside the cylinder that were seen inside it, and the reason
+  // bits of suspended tracks. Geant4ParticleHandler does not call begin() when a suspended track comes back, so
+  // nothing here relies on it.
+  std::unordered_set<int> m_entered;
+  std::unordered_map<int, int> m_suspended;
 
   bool inTracker(double r, double z) const {
     const double zmin = (m_zMin == -1e100) ? -m_zMax : m_zMin;
@@ -48,6 +54,8 @@ public:
   }
 
   void begin(const G4Event*) override {
+    m_entered.clear();
+    m_suspended.clear();
     if (m_mode >= 0) return;
     if (m_caloBorn == "all") m_mode = 0;
     else if (m_caloBorn == "backscatter") m_mode = 1;
@@ -55,23 +63,30 @@ public:
     else except("CaloBorn must be all, backscatter or none, not '%s'", m_caloBorn.c_str());
     always("CaloBorn=%s, entry cylinder r %g mm, |z| %g mm", m_caloBorn.c_str(), m_entryR, m_entryZ);
   }
-  void begin(const G4Track*, Particle& p) override {
-    m_watch = m_mode == 1 && !beforeCalo(std::hypot(p.vsx, p.vsy), p.vsz);
-    m_entered = false;
-  }
-  void step(const G4Step* s, G4SteppingManager*, Particle&) override {
-    if (!m_watch) return;
+  void begin(const G4Track* t, Particle& p) override { Geant4UserParticleHandler::begin(t, p); }
+  // Every inner tracker volume lies inside the cylinder, so a track with a hit there has a step that ends inside.
+  void step(const G4Step* s, G4SteppingManager*, Particle& p) override {
+    if (m_mode != 1 || beforeCalo(std::sqrt(p.vsx * p.vsx + p.vsy * p.vsy), p.vsz)) return;
     const G4ThreeVector& x = s->GetPostStepPoint()->GetPosition();
-    if (beforeCalo(x.perp(), x.z())) {
-      m_entered = true;
-      m_watch = false;
-    }
+    if (beforeCalo(x.perp(), x.z())) m_entered.insert(s->GetTrack()->GetTrackID());
   }
   void end(const G4Event*) override {}
 
-  void end(const G4Track*, Particle& p) override {
+  void end(const G4Track* track, Particle& p) override {
     dd4hep::detail::ReferenceBitMask<int> reason(p.reason), status(p.status);
     if (reason.isSet(G4PARTICLE_PRIMARY) || reason.isSet(G4PARTICLE_KEEP_ALWAYS)) return;
+    if (m_mode > 0) {
+      // end() is also called when a track is suspended. The decision waits for the last call; until then the
+      // track has no record, and its reason bits are kept here.
+      const int id = track->GetTrackID();
+      if (track->GetTrackStatus() == fSuspend) {
+        m_suspended[id] |= p.reason;
+        p.reason = 0;
+        return;
+      }
+      if (!m_suspended.empty())
+        if (auto it = m_suspended.find(id); it != m_suspended.end()) p.reason |= it->second;
+    }
 
     const double rp = std::sqrt(p.vsx * p.vsx + p.vsy * p.vsy), re = std::sqrt(p.vex * p.vex + p.vey * p.vey);
     const bool born = inTracker(rp, p.vsz), ended = inTracker(re, p.vez);
@@ -85,7 +100,7 @@ public:
     else if (endedInCalo) keep = (energetic && caloHit) || trackerHit;
     else keep = trackerHit;
     if (keep && m_mode > 0 && !beforeCalo(rp, p.vsz))
-      keep = m_mode == 1 && trackerHit && m_entered;
+      keep = m_mode == 1 && trackerHit && m_entered.count(track->GetTrackID());
     if (!keep) p.reason = 0;
 
     // Status bits as in setSimulatorStatus of DD4hep's Geant4UserParticleHandlerHelper.
