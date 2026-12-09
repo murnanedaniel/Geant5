@@ -11,7 +11,7 @@ shift 4
 mkdir -p "/tmp/g5_g4data_$USER" && touch "/tmp/g5_g4data_$USER/.complete"
 source "$(dirname "${BASH_SOURCE[0]}")/../jobs/node_setup.sh"
 here="$G5_REPO_DIR/bench/chain"
-host="$(hostname)"
+host="g${G5_REF_GROUP:-$(hostname)}"   # names the result files of this node; the group index makes a restart resume
 d="$chain/runs"
 n=$#
 ev="${G5_REF_EVENTS:-1280}"
@@ -21,7 +21,7 @@ us=(); for r in "$@"; do us+=($((r - off))); done
 units="$(IFS=,; echo "${us[*]}")"
 mkdir -p "$res" "$sums" "$d"
 export PYTHONWARNINGS=ignore
-stamp "reference chain on $host: $n runs ($units), commit $G5_GIT_COMMIT"
+stamp "reference chain on $(hostname) as $host: $n runs ($units), commit $G5_GIT_COMMIT"
 for r in "$@"; do
     mkdir -p "$d/$((r - off))"
     ln -sfn "$g4/run_$r/edm4hep.root" "$d/$((r - off))/edm4hep.root"
