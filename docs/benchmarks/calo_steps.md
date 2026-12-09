@@ -115,7 +115,8 @@ inflated.
 Neutrons are untouched by G4HepEm and become the largest share of what is left.
 
 Neutrons by global time, for issue 19 (`--profile-time`, `bench/telemetry/time_table.py`, `combined`). Neutrons
-take 24.9% of the stepping time. FTFP_BERT already stops them at 10 us. No neutron cut was tested here.
+take 24.9% of the stepping time. FTFP_BERT already stops them at 10 us. No neutron cut was tested here;
+decision 0010 has since set a 25 ns limit, in retarded time, while this table is in global time.
 
 | Global time | Share of stepping time, neutrons | Share of all energy deposits |
 |---|---|---|
@@ -126,6 +127,9 @@ take 24.9% of the stepping time. FTFP_BERT already stops them at 10 us. No neutr
 | after 10 us | 0.01% | 0.1% |
 
 ## Physics gate
+
+These gates were run before [decision 0010](../decisions/0010-readout-window.md), which removes hits and particles
+past 25 ns from both samples. No variant was gated again with that window, and the verdicts below are for all hits.
 
 The gate is `bench/gate/physics_gate.py` against the 102,400-event reference ([page](physics_gate.md)). A test
 uses the same generator events and seeds as the reference, and every quantity must lie within 0.1% at two standard
@@ -296,8 +300,6 @@ is mostly gone, and about 4 to 5% is left from neutrons.
 - `bench/gate/reference_g4.sh`: `G5_STEERING_ARGS`, part of the configuration hash.
 - `bench/plugin`: the time table (`--profile-time`) and the slab trace; `bench/telemetry/time_table.py` and
   `slab_bound.py`.
-- `bench/chain/stage.py` and `stack/run_in_image.sh`: up to 3 container starts when podman ends with exit 126 and
-  "pasta failed", which happened three times when many containers started at once.
 
 ## Cost
 
