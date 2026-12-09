@@ -118,7 +118,7 @@ copy), and prelinking.
 ## LTO with link options: long run
 
 Job 62923237 ran the long run of four builds at once, one node each. The fourth is the profile-guided build,
-which is not part of this change.
+which has its own section below.
 
 | Build (job 62923237) | Events per node-hour, outer | node-ms per event | In the event loops | CPU-s per event (loop) | Peak of the summed worker RSS (GiB) |
 |---|---|---|---|---|---|
@@ -142,6 +142,57 @@ The combined build is bit-identical to the image build with one thread ([page](e
 run itself gives the throughput. It is not an identity check: without the seeding patch a run with threads is
 not reproducible (issue 10).
 
+## Profile-guided build: long run
+
+The profile-guided build is LTO with link options compiled with the profile of a training run. Job 62922401
+built the instrumented variant and ran it on golden events 512 to 575, in one-thread processes. The profile is
+3,545 files in one tar file, with the checksum in `profile.txt` of that job. Job 62922672 built with it
+and ran both gates against LTO with link options. Job 62923237 ran the long run on a fourth node, next to the
+three builds of the table above.
+
+| Build (job 62923237) | Events per node-hour, outer | node-ms per event | In the event loops | CPU-s per event (loop) | Peak of the summed worker RSS (GiB) |
+|---|---|---|---|---|---|
+| combined exact build | 14,715 | 244.7 | 15,228 | 29.23 | 99.7 |
+| LTO with link options | 16,039 | 224.5 | 16,430 | 27.05 | 98.2 |
+| profile-guided | 18,337 | 196.3 | 18,768 | 23.74 | 99.2 |
+
+| Profile-guided against | node-ms per event | CPU per event in the loop |
+|---|---|---|
+| LTO with link options | -12.5% | -12.3% |
+| combined exact build | -19.8% | -18.8% |
+| stock image build | -25.3% | -24.1% |
+
+In the screen the profile-guided build used 10.2% less loop CPU than LTO with link options (log ratio -0.1074,
+standard error 0.0017), on events the training did not see. In the long run it used 12.3% less, on one pair of
+nodes. Every worker of the long run simulates all 1,024 golden events, and 64 of them are the training events. The summed peak RSS is within 1 GiB of the combined build.
+
+Identity against LTO with link options, 256 golden events and 37 collections:
+
+| Check | Job | Result |
+|---|---|---|
+| One thread | 62922672 | identical |
+| 16 x 8 threads, both sides on the seeding patch; profile-guided Geant4, DD4hep without profile | 62922672 | identical |
+
+In the threaded gate the Geant4 is the profile-guided one and the DD4hep is built without the profile: the
+seeding patch changes the DD4hep source, and the profile belongs to the unpatched source.
+
+What a profile-guided build asks of the recipe:
+
+- GCC finds the profile of an object file by its path and checks it against the source. Here the instrumented
+  build and the final build use the same source and build directories (`/tmp/g5src/bo-pgo-*` and
+  `/tmp/g5build/bo-pgo-*`), the same compiler and the same patches, and the profile is unpacked into the build
+  directory first. GCC can also relocate a profile (`-fprofile-prefix-path`), which we did not try. The recipe
+  must check the checksum of the profile and that the files land next to the objects of both packages: with
+  `-Wno-missing-profile` a build without any profile also succeeds.
+- The profile is an input of the build, to be kept with its checksum. A new training run can give another
+  profile and another binary. The gates here hold for this profile; a new one needs the two gates again (job
+  62922672 built and gated in 15 minutes on one node).
+- A change of the Geant4 or DD4hep source makes the profile stale for the changed functions.
+  `-Wno-error=coverage-mismatch` turns the mismatch into a warning. We did not build or time with a stale
+  profile, so the training should be repeated after a source change.
+- The training sample is the golden unit ([page](golden_unit.md)). Bit identity and performance on other
+  samples are not measured.
+
 ## Change to the sw recipe
 
 Nothing here is a new package. For the image, the Geant4 and DD4hep packages of the sw recipe would get:
@@ -149,6 +200,10 @@ Nothing here is a new package. For the image, the Geant4 and DD4hep packages of 
 - `CMAKE_INTERPROCEDURAL_OPTIMIZATION=ON`;
 - `-fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt` in the C++ flags;
 - `-Wl,-Bsymbolic-functions` in the shared and module linker flags.
+
+For the profile-guided build the recipe adds `-fprofile-use -fprofile-correction -Wno-missing-profile
+-Wno-error=coverage-mismatch` and unpacks the profile into the build directory first, with the conditions of the
+section above.
 
 `stack/build_geant4.sh` and `stack/build_dd4hep.sh` take these as `G5_CXX_FLAGS`, `G5_LD_FLAGS` and
 `G5_CMAKE_EXTRA`; unset, they build as the image does. With `-Bsymbolic-functions` a library calls its own
