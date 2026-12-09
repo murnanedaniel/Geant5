@@ -8,13 +8,32 @@
 #   benchplugin libGeant5Bench.so (bench/plugin)
 #   calo_stack.sh <log dir>
 # Needs G5_SOURCES (stack/fetch_sources.sh) and G5_HEPEM_SRC. Does nothing if the stack is there.
+# G5_CALO_PGO_TARS="<tar> <tar>": also unpacks the profile-guided build of
+# bench/jobs/buildopt_role.sh (bo-pgo-g4 and bo-pgo-dd4hepmt, from its build cache) and builds
+# G4HepEm and the two plugins against it under /tmp/g5install/wp4pgo, with the image's flags
+# (the profile holds no counts for G4HepEm). Configurations named pgo-<name> run on it.
 logs="${1:?log dir}"
 source "$(dirname "${BASH_SOURCE[0]}")/node_setup.sh"
 P=/tmp/g5install/wp4
 h="$(hostname)"
-[ -f "$P/.complete" ] && { stamp "stack already built in $P"; exit 0; }
-src="${G5_SOURCES:?set G5_SOURCES}"
+pgo_stack() {
+    local Q=/tmp/g5install/wp4pgo t
+    [ -f "$Q/.complete" ] && return 0
+    mkdir -p "$Q" "$logs"
+    for t in $G5_CALO_PGO_TARS; do tar -xf "$t" -C /tmp/g5install || return 1; done
+    [ -d /tmp/g5install/bo-pgo-g4 ] && [ -d /tmp/g5install/bo-pgo-dd4hepmt ] || return 1
+    G5_BUILD_JOBS=64 G5_G4_PREFIX=/tmp/g5install/bo-pgo-g4 G5_DD4HEP_PREFIX=/tmp/g5install/bo-pgo-dd4hepmt \
+        inimage "$G5_REPO_DIR/bench/hepem/build.sh" "$G5_HEPEM_SRC" /tmp/g5build/wp4pgo-hepem "$Q" > "$logs/build_pgo_hepem_$h.log" 2>&1 || return 1
+    G5_G4_PREFIX=/tmp/g5install/bo-pgo-g4 G5_DD4HEP_PREFIX=/tmp/g5install/bo-pgo-dd4hepmt \
+        inimage "$G5_REPO_DIR/bench/plugin/build.sh" "$Q/benchplugin" > "$logs/build_pgo_benchplugin_$h.log" 2>&1 || return 1
+    sha256sum $G5_CALO_PGO_TARS > "$logs/pgo_tars_$h.txt"
+    touch "$Q/.complete"
+}
 : "${G5_HEPEM_SRC:?set G5_HEPEM_SRC to a G4HepEm checkout}"
+if [ -n "${G5_CALO_PGO_TARS:-}" ]; then pgo_stack & pgo_pid=$!; fi
+pgo_done() { [ -z "${pgo_pid:-}" ] || wait "$pgo_pid" || { stamp "profile-guided stack failed"; exit 1; }; }
+[ -f "$P/.complete" ] && { pgo_done; stamp "stack already built in $P"; exit 0; }
+src="${G5_SOURCES:?set G5_SOURCES}"
 mkdir -p /tmp/g5src /tmp/g5build "$P" "$logs"
 export G5_BUILD_JOBS=128 G5_DD4HEP_PATCHES=0
 t0=$(date +%s)
@@ -39,4 +58,5 @@ G5_G4_PREFIX="$P/geant4" G5_DD4HEP_PREFIX="$P/dd4hep" inimage "$G5_REPO_DIR/benc
 } > "$logs/stack_inputs_$h.txt"
 gzip -f "$logs"/build_*_"$h".log
 touch "$P/.complete"
+pgo_done
 stamp "stack built in $(( $(date +%s) - t0 )) s"

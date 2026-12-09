@@ -1,0 +1,1095 @@
+{
+ "info": {
+  "mode": "equivalence",
+  "paired": true,
+  "threshold": 0.001,
+  "reference_events": 102400,
+  "test_events": 10240,
+  "test_produced_by": "job 62921743 (hepem_g_wdt)",
+  "reference_files_sha256": {
+   "../gate/summaries/reference_102400.parquet": "37d0fb11f3c678313aeda65116ebb22b4ad25aa39312f01c22ead6d0b610da1b"
+  },
+  "test_files_sha256": {
+   "runs/calo_grid/62921743/summaries_hepem_g_wdt/run_1000.parquet": "96e2bc845384e6669a1281e950bcffc6750cf9cf3cb7675b48db737e82583f7a",
+   "runs/calo_grid/62921743/summaries_hepem_g_wdt/run_1002.parquet": "f8fc09cc96b881693fe9452d90213f6c93937924932e8411bab92f0330605ee4",
+   "runs/calo_grid/62921743/summaries_hepem_g_wdt/run_1004.parquet": "9466b39f1fcbc2810ea26448853ec06ccc590020161381e29f91e59eaf75a124",
+   "runs/calo_grid/62921743/summaries_hepem_g_wdt/run_1006.parquet": "17489a72c7f45e5befbf6e1eb2f328506afdefa1fcd845179eeb5f28c2ea9e99",
+   "runs/calo_grid/62921743/summaries_hepem_g_wdt/run_1008.parquet": "43b8b1337a7543fa6ff6bdf6199fed6cc82eef2aa825ea823aa83160ed4ca1d8",
+   "runs/calo_grid/62921743/summaries_hepem_g_wdt/run_1010.parquet": "98dc4cae8d53353fc3f05b67cc9b87d6d9c35cd5cf2c13c5f396702724664dc8",
+   "runs/calo_grid/62921743/summaries_hepem_g_wdt/run_1012.parquet": "354efa5f38ca88cb02689c6218ff6a7d87075826f7a0aaef28e3c4c5d2920e34",
+   "runs/calo_grid/62921743/summaries_hepem_g_wdt/run_1014.parquet": "c810dd17220f317d4d1ff38a0ae89424ee89fbac68aefd863049317622837514"
+  },
+  "matched_events": 10240,
+  "subset_events": 10240,
+  "quantities": 66,
+  "quantities_of_the_full_list": 66,
+  "alpha": 0.05,
+  "familywise_z": 3.367847180032709,
+  "identical": 0,
+  "pass": 2,
+  "fail": 0,
+  "unresolved": 64,
+  "fail_stands_familywise": 0,
+  "resolvable": 4,
+  "pass_probability_at_least_0.9_at_zero_shift": 2,
+  "all_identical": false
+ },
+ "quantities": [
+  {
+   "quantity": "tracker_simhits",
+   "kind": "mean",
+   "reference": 4259.5455078125,
+   "test": 4256.304296875,
+   "rel_diff": -0.0007609288201183069,
+   "std_err": 0.0011561303010194383,
+   "two_se": 0.0023122606020388767,
+   "interval": [
+    -0.003073189422157184,
+    0.0015513317819205697
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_simhit_de",
+   "kind": "mean",
+   "reference": 0.6497307814874095,
+   "test": 0.6485772959345516,
+   "rel_diff": -0.0017753284679190354,
+   "std_err": 0.001892092981663839,
+   "two_se": 0.003784185963327678,
+   "interval": [
+    -0.0055595144312467135,
+    0.0020088574954086422
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_simhits_det0",
+   "kind": "mean",
+   "reference": 244.55244140625,
+   "test": 243.65185546875,
+   "rel_diff": -0.0036825882102070693,
+   "std_err": 0.0025096173937122998,
+   "two_se": 0.0050192347874245995,
+   "interval": [
+    -0.00870182299763167,
+    0.0013366465772175302
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_simhits_det1",
+   "kind": "mean",
+   "reference": 821.58095703125,
+   "test": 820.4357421875,
+   "rel_diff": -0.001393916002980712,
+   "std_err": 0.0014107552135179111,
+   "two_se": 0.0028215104270358222,
+   "interval": [
+    -0.004215426430016534,
+    0.0014275944240551102
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_simhits_det2",
+   "kind": "mean",
+   "reference": 245.45234375,
+   "test": 245.369921875,
+   "rel_diff": -0.0003357958361317246,
+   "std_err": 0.0025619769978650147,
+   "two_se": 0.005123953995730029,
+   "interval": [
+    -0.005459749831861754,
+    0.004788158159598305
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_simhits_det3",
+   "kind": "mean",
+   "reference": 360.14326171875,
+   "test": 359.28720703125,
+   "rel_diff": -0.0023769837686663724,
+   "std_err": 0.002334913365351386,
+   "two_se": 0.004669826730702772,
+   "interval": [
+    -0.007046810499369144,
+    0.0022928429620363996
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_simhits_det4",
+   "kind": "mean",
+   "reference": 983.30087890625,
+   "test": 983.14443359375,
+   "rel_diff": -0.00015910217905426113,
+   "std_err": 0.0020159960758544286,
+   "two_se": 0.004031992151708857,
+   "interval": [
+    -0.0041910943307631185,
+    0.003872889972654596
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_simhits_det5",
+   "kind": "mean",
+   "reference": 363.13876953125,
+   "test": 362.057421875,
+   "rel_diff": -0.0029777808016638475,
+   "std_err": 0.0023615589913375426,
+   "two_se": 0.004723117982675085,
+   "interval": [
+    -0.007700898784338933,
+    0.0017453371810112377
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_simhits_det6",
+   "kind": "mean",
+   "reference": 301.42431640625,
+   "test": 301.62841796875,
+   "rel_diff": 0.0006771237467945966,
+   "std_err": 0.002438650271888279,
+   "two_se": 0.004877300543776558,
+   "interval": [
+    -0.004200176796981961,
+    0.0055544242905711545
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_simhits_det7",
+   "kind": "mean",
+   "reference": 637.4345703125,
+   "test": 639.0677734375,
+   "rel_diff": 0.0025621502206875143,
+   "std_err": 0.002216583813176205,
+   "two_se": 0.00443316762635241,
+   "interval": [
+    -0.0018710174056648958,
+    0.006995317847039924
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_simhits_det8",
+   "kind": "mean",
+   "reference": 302.51796875,
+   "test": 301.6615234375,
+   "rel_diff": -0.0028310560064872176,
+   "std_err": 0.002465786296354889,
+   "two_se": 0.004931572592709778,
+   "interval": [
+    -0.007762628599196996,
+    0.0021005165862225607
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_hits",
+   "kind": "mean",
+   "reference": 4041.9517578125,
+   "test": 4034.416796875,
+   "rel_diff": -0.0018641887357849578,
+   "std_err": 0.0011419967075759273,
+   "two_se": 0.0022839934151518545,
+   "interval": [
+    -0.004148182150936812,
+    0.0004198046793668967
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_hit_channels",
+   "kind": "mean",
+   "reference": 19877.46220703125,
+   "test": 19900.09296875,
+   "rel_diff": 0.0011385136333320945,
+   "std_err": 0.0015411714624270591,
+   "two_se": 0.0030823429248541183,
+   "interval": [
+    -0.0019438292915220238,
+    0.004220856558186213
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_hits_det0",
+   "kind": "mean",
+   "reference": 240.2046875,
+   "test": 239.289453125,
+   "rel_diff": -0.0038102269548757717,
+   "std_err": 0.0024897541279972207,
+   "two_se": 0.0049795082559944415,
+   "interval": [
+    -0.008789735210870214,
+    0.0011692813011186698
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_hits_det1",
+   "kind": "mean",
+   "reference": 798.8150390625,
+   "test": 797.5296875,
+   "rel_diff": -0.0016090728136621717,
+   "std_err": 0.001386316488916255,
+   "two_se": 0.00277263297783251,
+   "interval": [
+    -0.004381705791494682,
+    0.0011635601641703382
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_hits_det2",
+   "kind": "mean",
+   "reference": 241.08994140625,
+   "test": 240.95302734375,
+   "rel_diff": -0.0005678962038043036,
+   "std_err": 0.0025409683862513445,
+   "two_se": 0.005081936772502689,
+   "interval": [
+    -0.005649832976306992,
+    0.004514040568698386
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_hits_det3",
+   "kind": "mean",
+   "reference": 345.5958984375,
+   "test": 344.56240234375,
+   "rel_diff": -0.0029904755768879396,
+   "std_err": 0.002314248090284284,
+   "two_se": 0.004628496180568568,
+   "interval": [
+    -0.007618971757456508,
+    0.0016380206036806285
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_hits_det4",
+   "kind": "mean",
+   "reference": 932.05830078125,
+   "test": 930.89892578125,
+   "rel_diff": -0.001243886781575968,
+   "std_err": 0.002008378112676656,
+   "two_se": 0.004016756225353312,
+   "interval": [
+    -0.005260643006929281,
+    0.002772869443777344
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_hits_det5",
+   "kind": "mean",
+   "reference": 348.3392578125,
+   "test": 346.91259765625,
+   "rel_diff": -0.0040956054313520665,
+   "std_err": 0.002336535444865362,
+   "two_se": 0.004673070889730724,
+   "interval": [
+    -0.00876867632108279,
+    0.0005774654583786572
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_hits_det6",
+   "kind": "mean",
+   "reference": 280.44794921875,
+   "test": 280.1490234375,
+   "rel_diff": -0.0010658868502435414,
+   "std_err": 0.0023993264086541737,
+   "two_se": 0.004798652817308347,
+   "interval": [
+    -0.005864539667551889,
+    0.0037327659670648057
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_hits_det7",
+   "kind": "mean",
+   "reference": 574.04912109375,
+   "test": 574.00869140625,
+   "rel_diff": -7.042896855758798e-05,
+   "std_err": 0.0021817255722571785,
+   "two_se": 0.004363451144514357,
+   "interval": [
+    -0.004433880113071945,
+    0.004293022175956769
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_hits_det8",
+   "kind": "mean",
+   "reference": 281.3515625,
+   "test": 280.11298828125,
+   "rel_diff": -0.004402229750367882,
+   "std_err": 0.0024262150052233177,
+   "two_se": 0.004852430010446635,
+   "interval": [
+    -0.009254659760814517,
+    0.00045020026007875323
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracks",
+   "kind": "mean",
+   "reference": 62.13154296875,
+   "test": 62.12490234375,
+   "rel_diff": -0.00010688009153958626,
+   "std_err": 0.0005769501324962711,
+   "two_se": 0.0011539002649925423,
+   "interval": [
+    -0.0012607803565321284,
+    0.001047020173452956
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracks_hits",
+   "kind": "mean",
+   "reference": 800.1095703125,
+   "test": 799.9556640625,
+   "rel_diff": -0.00019235646680224795,
+   "std_err": 0.0005976384620178687,
+   "two_se": 0.0011952769240357374,
+   "interval": [
+    -0.0013876333908379853,
+    0.0010029204572334894
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracks_matched",
+   "kind": "mean",
+   "reference": 61.49833984375,
+   "test": 61.49658203125,
+   "rel_diff": -2.8583088656847482e-05,
+   "std_err": 0.0005957032672285652,
+   "two_se": 0.0011914065344571304,
+   "interval": [
+    -0.0012199896231139778,
+    0.0011628234458002829
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracks_matched_prompt",
+   "kind": "mean",
+   "reference": 50.91318359375,
+   "test": 50.93427734375,
+   "rel_diff": 0.00041430821078311053,
+   "std_err": 0.0005997214795497323,
+   "two_se": 0.0011994429590994646,
+   "interval": [
+    -0.000785134748316354,
+    0.001613751169882575
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "truth_tracks",
+   "kind": "mean",
+   "reference": 50.0744140625,
+   "test": 50.105859375,
+   "rel_diff": 0.0006279716515655288,
+   "std_err": 0.0004973434495443751,
+   "two_se": 0.0009946868990887501,
+   "interval": [
+    -0.0003667152475232213,
+    0.001622658550654279
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.00852360789705231
+  },
+  {
+   "quantity": "truth_tracks_hits",
+   "kind": "mean",
+   "reference": 663.365625,
+   "test": 663.8154296875,
+   "rel_diff": 0.0006780645100505128,
+   "std_err": 0.0005288268736605886,
+   "two_se": 0.0010576537473211771,
+   "interval": [
+    -0.0003795892372706643,
+    0.00173571825737169
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "particles",
+   "kind": "mean",
+   "reference": 7242.46904296875,
+   "test": 7240.14453125,
+   "rel_diff": -0.0003209556996320941,
+   "std_err": 0.0014983426376821902,
+   "two_se": 0.0029966852753643804,
+   "interval": [
+    -0.0033176409749964744,
+    0.0026757295757322865
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_cells",
+   "kind": "mean",
+   "reference": 31162.9412109375,
+   "test": 31111.178515625,
+   "rel_diff": -0.001661033692619888,
+   "std_err": 0.000713003422705253,
+   "two_se": 0.001426006845410506,
+   "interval": [
+    -0.0030870405380303938,
+    -0.00023502684720938202
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_energy",
+   "kind": "mean",
+   "reference": 1000.4679642858507,
+   "test": 999.2820098645825,
+   "rel_diff": -0.001185399696545765,
+   "std_err": 0.0005829074835603981,
+   "two_se": 0.0011658149671207963,
+   "interval": [
+    -0.0023512146636665613,
+    -1.9584729424968784e-05
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_energy_det9",
+   "kind": "mean",
+   "reference": 199.76346427764423,
+   "test": 198.939632132617,
+   "rel_diff": -0.004124038136834792,
+   "std_err": 0.002441388054029208,
+   "two_se": 0.004882776108058416,
+   "interval": [
+    -0.009006814244893208,
+    0.0007587379712236239
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_energy_det10",
+   "kind": "mean",
+   "reference": 356.64512776684785,
+   "test": 355.9983034649771,
+   "rel_diff": -0.0018136356044477309,
+   "std_err": 0.001065919630898587,
+   "two_se": 0.002131839261797174,
+   "interval": [
+    -0.003945474866244905,
+    0.0003182036573494433
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_energy_det11",
+   "kind": "mean",
+   "reference": 200.75576721819792,
+   "test": 200.31664000061332,
+   "rel_diff": -0.002187370373810077,
+   "std_err": 0.0025006614491030026,
+   "two_se": 0.005001322898206005,
+   "interval": [
+    -0.007188693272016083,
+    0.002813952524395928
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_energy_det12",
+   "kind": "mean",
+   "reference": 93.59743937303702,
+   "test": 93.82801493650713,
+   "rel_diff": 0.002463481533411845,
+   "std_err": 0.002383804002006438,
+   "two_se": 0.004767608004012876,
+   "interval": [
+    -0.0023041264706010313,
+    0.0072310895374247215
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_energy_det13",
+   "kind": "mean",
+   "reference": 55.608744038829535,
+   "test": 55.76110325501422,
+   "rel_diff": 0.002739842785844941,
+   "std_err": 0.002853974113109874,
+   "two_se": 0.005707948226219748,
+   "interval": [
+    -0.002968105440374807,
+    0.00844779101206469
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_energy_det14",
+   "kind": "mean",
+   "reference": 94.09742161129407,
+   "test": 94.43831607485382,
+   "rel_diff": 0.0036227821944786777,
+   "std_err": 0.002471260997134242,
+   "two_se": 0.004942521994268484,
+   "interval": [
+    -0.001319739799789806,
+    0.008565304188747161
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_cells_det9",
+   "kind": "mean",
+   "reference": 7309.5962890625,
+   "test": 7298.31279296875,
+   "rel_diff": -0.0015436551688406577,
+   "std_err": 0.0018858987212797035,
+   "two_se": 0.003771797442559407,
+   "interval": [
+    -0.005315452611400064,
+    0.0022281422737187493
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_cells_det10",
+   "kind": "mean",
+   "reference": 13785.21708984375,
+   "test": 13770.16640625,
+   "rel_diff": -0.0010917988085105271,
+   "std_err": 0.0009295683257800999,
+   "two_se": 0.0018591366515601998,
+   "interval": [
+    -0.002950935460070727,
+    0.0007673378430496727
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_cells_det11",
+   "kind": "mean",
+   "reference": 7352.71357421875,
+   "test": 7324.26171875,
+   "rel_diff": -0.0038695721221227203,
+   "std_err": 0.0019177306914903523,
+   "two_se": 0.0038354613829807045,
+   "interval": [
+    -0.007705033505103424,
+    -3.411073914201578e-05
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_cells_det12",
+   "kind": "mean",
+   "reference": 1022.9078125,
+   "test": 1023.78193359375,
+   "rel_diff": 0.0008545453295674945,
+   "std_err": 0.0018892299104340652,
+   "two_se": 0.0037784598208681305,
+   "interval": [
+    -0.002923914491300636,
+    0.004633005150435625
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_cells_det13",
+   "kind": "mean",
+   "reference": 665.3607421875,
+   "test": 666.24736328125,
+   "rel_diff": 0.0013325419393321691,
+   "std_err": 0.0022739662566357744,
+   "two_se": 0.004547932513271549,
+   "interval": [
+    -0.00321539057393938,
+    0.005880474452603718
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_cells_det14",
+   "kind": "mean",
+   "reference": 1027.145703125,
+   "test": 1028.40830078125,
+   "rel_diff": 0.0012292293609453798,
+   "std_err": 0.0019390546706380667,
+   "two_se": 0.0038781093412761335,
+   "interval": [
+    -0.002648879980330754,
+    0.005107338702221513
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_clusters",
+   "kind": "mean",
+   "reference": 267.07197265625,
+   "test": 266.70791015625,
+   "rel_diff": -0.0013631625077655592,
+   "std_err": 0.0009218376392327989,
+   "two_se": 0.0018436752784655977,
+   "interval": [
+    -0.003206837786231157,
+    0.0004805127707000385
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_cluster_energy",
+   "kind": "mean",
+   "reference": 1345.8919974518453,
+   "test": 1345.0983399080815,
+   "rel_diff": -0.0005896888793948364,
+   "std_err": 0.00045948533311367893,
+   "two_se": 0.0009189706662273579,
+   "interval": [
+    -0.0015086595456221942,
+    0.0003292817868325215
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.13997947003751543
+  },
+  {
+   "quantity": "pfos",
+   "kind": "mean",
+   "reference": 269.6359375,
+   "test": 269.27412109375,
+   "rel_diff": -0.0013418701142165071,
+   "std_err": 0.0009146151972797902,
+   "two_se": 0.0018292303945595804,
+   "interval": [
+    -0.0031711005087760877,
+    0.00048736028034307324
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "pfo_energy",
+   "kind": "mean",
+   "reference": 1375.573494182877,
+   "test": 1374.3423531573712,
+   "rel_diff": -0.0008950019978664794,
+   "std_err": 0.0010364793379876512,
+   "two_se": 0.0020729586759753024,
+   "interval": [
+    -0.002967960673841782,
+    0.001177956678108823
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "pfos_charged",
+   "kind": "mean",
+   "reference": 61.80556640625,
+   "test": 61.79609375,
+   "rel_diff": -0.0001532654225307181,
+   "std_err": 0.0005866969995704817,
+   "two_se": 0.0011733939991409633,
+   "interval": [
+    -0.0013266594216716815,
+    0.0010201285766102451
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "pfo_energy_charged",
+   "kind": "mean",
+   "reference": 650.887460326316,
+   "test": 649.7352169689432,
+   "rel_diff": -0.0017702651035790453,
+   "std_err": 0.002327192651568022,
+   "two_se": 0.004654385303136044,
+   "interval": [
+    -0.006424650406715089,
+    0.002884120199556998
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "pfos_photon",
+   "kind": "mean",
+   "reference": 135.412109375,
+   "test": 135.26708984375,
+   "rel_diff": -0.0010709495031082778,
+   "std_err": 0.001314816511021287,
+   "two_se": 0.002629633022042574,
+   "interval": [
+    -0.0037005825251508516,
+    0.0015586835189342963
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "pfo_energy_photon",
+   "kind": "mean",
+   "reference": 349.9792307530712,
+   "test": 349.92354084397755,
+   "rel_diff": -0.00015912346848072305,
+   "std_err": 0.002043261090261058,
+   "two_se": 0.004086522180522116,
+   "interval": [
+    -0.004245645649002839,
+    0.003927398712041393
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "pfos_neutral_hadron",
+   "kind": "mean",
+   "reference": 72.41826171875,
+   "test": 72.2109375,
+   "rel_diff": -0.0028628720688600013,
+   "std_err": 0.00174305314803174,
+   "two_se": 0.00348610629606348,
+   "interval": [
+    -0.006348978364923481,
+    0.0006232342272034785
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "pfo_energy_neutral_hadron",
+   "kind": "mean",
+   "reference": 374.7068031034898,
+   "test": 374.68359534445045,
+   "rel_diff": -6.193578244942523e-05,
+   "std_err": 0.0022850668213299954,
+   "two_se": 0.004570133642659991,
+   "interval": [
+    -0.004632069425109416,
+    0.004508197860210565
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "hits_per_track",
+   "kind": "ratio",
+   "reference": 12.87767101993471,
+   "test": 12.876570165634691,
+   "rel_diff": -8.548551196208186e-05,
+   "std_err": 0.00024906918044427165,
+   "two_se": 0.0004981383608885433,
+   "interval": [
+    -0.0005836238728506251,
+    0.00041265284892646147
+   ],
+   "verdict": "pass",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.9560899829688767
+  },
+  {
+   "quantity": "matched_fraction",
+   "kind": "ratio",
+   "reference": 0.9898086689184836,
+   "test": 0.9898861762546785,
+   "rel_diff": 7.830537216805239e-05,
+   "std_err": 0.00018040095409253262,
+   "two_se": 0.00036080190818506524,
+   "interval": [
+    -0.00028249653601701287,
+    0.0004391072803531176
+   ],
+   "verdict": "pass",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.9996047091067006
+  },
+  {
+   "quantity": "res_abs_d0",
+   "kind": "ratio",
+   "reference": 0.044253736153587235,
+   "test": 0.044293910423376916,
+   "rel_diff": 0.0009078164530617622,
+   "std_err": 0.0026560965045556335,
+   "two_se": 0.005312193009111267,
+   "interval": [
+    -0.004404376556049505,
+    0.006220009462173029
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "res_abs_z0",
+   "kind": "ratio",
+   "reference": 0.13162517409936647,
+   "test": 0.13154626384305518,
+   "rel_diff": -0.0005995073271600932,
+   "std_err": 0.003426498662079415,
+   "two_se": 0.00685299732415883,
+   "interval": [
+    -0.007452504651318924,
+    0.006253489996998737
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "res_abs_phi",
+   "kind": "ratio",
+   "reference": 0.001630622674341191,
+   "test": 0.001628313093307176,
+   "rel_diff": -0.0014163798102145944,
+   "std_err": 0.00219751746101561,
+   "two_se": 0.00439503492203122,
+   "interval": [
+    -0.005811414732245815,
+    0.002978655111816626
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "res_abs_theta",
+   "kind": "ratio",
+   "reference": 0.00053290095977497,
+   "test": 0.000531373846371426,
+   "rel_diff": -0.002865660824084227,
+   "std_err": 0.0027590837135928075,
+   "two_se": 0.005518167427185615,
+   "interval": [
+    -0.008383828251269841,
+    0.002652506603101388
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "res_abs_qop_rel",
+   "kind": "ratio",
+   "reference": 0.01142557169511705,
+   "test": 0.01139865783081621,
+   "rel_diff": -0.00235558141150533,
+   "std_err": 0.004480008711228586,
+   "two_se": 0.008960017422457172,
+   "interval": [
+    -0.011315598833962503,
+    0.006604436010951842
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "energy_per_pfo",
+   "kind": "ratio",
+   "reference": 5.101595532616557,
+   "test": 5.10387833622854,
+   "rel_diff": 0.00044746856103907367,
+   "std_err": 0.0013148938980990675,
+   "two_se": 0.002629787796198135,
+   "interval": [
+    -0.0021823192351590613,
+    0.0030772563572372086
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "bias_d0",
+   "kind": "bias / mean abs residual",
+   "reference": -1.4886904870993304e-05,
+   "test": -0.00011352080783795832,
+   "rel_diff": -0.002228826570137394,
+   "std_err": 0.0034669036476466138,
+   "two_se": 0.0069338072952932275,
+   "interval": [
+    -0.009162633865430621,
+    0.004704980725155834
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "bias_z0",
+   "kind": "bias / mean abs residual",
+   "reference": -0.0003978569797410544,
+   "test": 0.00020097766696474631,
+   "rel_diff": 0.004549544954476022,
+   "std_err": 0.004758181347133324,
+   "two_se": 0.009516362694266648,
+   "interval": [
+    -0.0049668177397906264,
+    0.01406590764874267
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "bias_phi",
+   "kind": "bias / mean abs residual",
+   "reference": 1.0070537066371153e-05,
+   "test": 1.4693748231263934e-05,
+   "rel_diff": 0.002835242780345039,
+   "std_err": 0.002613691541590121,
+   "two_se": 0.005227383083180242,
+   "interval": [
+    -0.0023921403028352027,
+    0.008062625863525281
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "bias_theta",
+   "kind": "bias / mean abs residual",
+   "reference": -3.692731409260976e-07,
+   "test": 1.5984321919310641e-06,
+   "rel_diff": 0.003692440962553477,
+   "std_err": 0.003479727416449224,
+   "two_se": 0.006959454832898448,
+   "interval": [
+    -0.0032670138703449706,
+    0.010651895795451925
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "bias_qop_rel",
+   "kind": "bias / mean abs residual",
+   "reference": 0.0023370386699513306,
+   "test": 0.0023574056182963403,
+   "rel_diff": 0.0017825758647782952,
+   "std_err": 0.0049451791133731365,
+   "two_se": 0.009890358226746273,
+   "interval": [
+    -0.008107782361967977,
+    0.011672934091524569
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  }
+ ]
+}

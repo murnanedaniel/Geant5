@@ -6,7 +6,8 @@
 #   screen:<a>,<b>,<c>         three pools side by side on interleaved cores, each 32 one-thread processes x 8
 #                              golden events (seeds 1001 + worker), and the paired CPU time of b and c against a
 #   profile:<a>,<b>            two such pools with the step profiler and its time table
-# Configurations: the names of bench/jobs/calo_configs.sh.
+# Configurations: the names of bench/jobs/calo_configs.sh; pgo-<name> is that configuration on the
+# profile-guided build (G5_CALO_PGO_TARS, see calo_stack.sh) in place of the combined one.
 roles="${1:?roles}"
 res="${2:?result dir}"
 here="$(dirname "${BASH_SOURCE[0]}")"
@@ -19,8 +20,12 @@ mkdir -p "$res" "$scr"; cd "$scr"
 
 source "$here/calo_configs.sh"
 config() {  # sets the build variables and the array `extra` for a configuration of calo_configs.sh
-    calo_config "$1" || exit 2
+    calo_config "${1#pgo-}" || exit 2
     if [ "$CALO_BUILD" = stock ]; then export G5_G4_PREFIX= G5_DD4HEP_PREFIX=
+    elif [ "$1" != "${1#pgo-}" ]; then
+        local Q=/tmp/g5install/wp4pgo
+        export G5_G4_PREFIX=/tmp/g5install/bo-pgo-g4 G5_DD4HEP_PREFIX=/tmp/g5install/bo-pgo-dd4hepmt
+        export G5_PLUGIN_PATH="$Q/benchplugin:$Q/plugin:$Q/g4hepem/lib"
     else export G5_G4_PREFIX="$P/geant4" G5_DD4HEP_PREFIX="$P/dd4hep"; fi
     extra=()
     for x in $CALO_STEERING; do extra+=("--steering-arg=$x"); done
