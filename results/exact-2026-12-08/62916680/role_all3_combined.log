@@ -1,0 +1,22 @@
+[10:15:55 nid200004] role geant4:geant4/hadronic-xs-material-cache.patch, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62916680/hadronic-xs-material-cache-all3, commit 572130e5f6215df789ee589fe248563c6249abce
+DD4hep base patches: none
+DD4hep candidate patches: /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/Geant5_run8/stack/patches/dd4hep/truth-handler-path-compression.patch /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/Geant5_run8/stack/patches/dd4hep/sd-collection-id-cache.patch
+build_candidate rc=0 wall_s=143
+build_control rc=0 wall_s=143
+[10:18:21 nid200004] DD4hep against each Geant4 (base patches; candidate patches: truth-handler-path-compression.patch,sd-collection-id-cache.patch)
+build_mt_dd4hep_candidate rc=0 wall_s=82
+build_mt_dd4hep_control rc=0 wall_s=86
+[10:20:09 nid200004] gate: image, control, candidate side by side
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62916680/hadronic-xs-material-cache-all3/fingerprint_image.json
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62916680/hadronic-xs-material-cache-all3/fingerprint_control.json
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62916680/hadronic-xs-material-cache-all3/fingerprint_candidate.json
+image vs candidate: BIT-IDENTICAL
+image vs control: BIT-IDENTICAL
+control vs candidate: BIT-IDENTICAL
+[10:26:33 nid200004] long run hadronic-xs-material-cache-all3
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62916680/hadronic-xs-material-cache-all3/throughput_16x8_longrun_hadronic-xs-material-cache-all3.json
+throughput 16x8: 15332.7 events/node-hour steady, 14930.2 outer, peak node 99.59 GB, worker peak 6900.7 MB
+[11:32:33 nid200004] allocation count
+control allocs_2_events 398204628 allocs_4_events 420518921 allocs_events_2_3 22314293
+candidate allocs_2_events 373715138 allocs_4_events 382179569 allocs_events_2_3 8464431
+[11:34:42 nid200004] role geant4:geant4/hadronic-xs-material-cache.patch done

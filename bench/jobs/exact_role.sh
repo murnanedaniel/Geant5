@@ -83,6 +83,22 @@ all) for p in "$G5_REPO_DIR"/stack/patches/dd4hep/*.patch; do
 *) for n in $G5_DD4HEP_BASE; do base_dd4hep+=("$G5_REPO_DIR/stack/patches/dd4hep/$n"); done ;;
 esac
 echo "DD4hep base patches: ${base_dd4hep[*]:-none}" | tee "$res/base_patches.txt"
+# G5_DD4HEP_EXTRA (comma-separated names in stack/patches/dd4hep, geant4 roles only): DD4hep
+# patches that only the candidate side receives. The role then tests a combined candidate,
+# the patched Geant4 with a DD4hep carrying these patches, against unpatched Geant4 and DD4hep.
+extra_dd4hep=()
+for n in ${G5_DD4HEP_EXTRA//,/ }; do extra_dd4hep+=("$G5_REPO_DIR/stack/patches/dd4hep/$n"); done
+if [ "${#extra_dd4hep[@]}" != 0 ]; then
+    [ "$kind" = geant4 ] || { echo "G5_DD4HEP_EXTRA needs a geant4 role" >&2; exit 2; }
+    for p in "${extra_dd4hep[@]}"; do
+        [ -f "$p" ] || { echo "no patch $p" >&2; exit 2; }
+        # A candidate patch among the base patches would also reach the control.
+        for q in "${base_dd4hep[@]}"; do
+            [ "$(basename "$p")" != "$(basename "$q")" ] || { echo "$(basename "$p") is in G5_DD4HEP_BASE and G5_DD4HEP_EXTRA (give G5_DD4HEP_BASE as none or a list)" >&2; exit 2; }
+        done
+    done
+    echo "DD4hep candidate patches: ${extra_dd4hep[*]}" | tee -a "$res/base_patches.txt"
+fi
 case "$kind" in
 dd4hep)
     pristine="$src/DD4hep"
@@ -94,9 +110,10 @@ geant4)
 *) echo "unknown kind $kind" >&2; exit 2 ;;
 esac
 # The inputs of the gate: the pristine source, the base patches in the order applied, the candidate.
-{ if [ "$kind" = dd4hep ]; then echo "source dd4hep $(git -C "$pristine" rev-parse HEAD 2>/dev/null || echo unknown)"
-  else echo "source geant4 $(sha256sum "$src/geant4.tar.gz" | cut -d' ' -f1)"; fi
+{ echo "source dd4hep $(git -C "$src/DD4hep" rev-parse HEAD 2>/dev/null || echo unknown)"
+  [ "$kind" = geant4 ] && echo "source geant4 $(sha256sum "$src/geant4.tar.gz" | cut -d' ' -f1)"
   for p in "${base_dd4hep[@]}"; do echo "base $(sha256sum "$p" | cut -d" " -f1) $(basename "$p")"; done
+  for p in "${extra_dd4hep[@]}"; do echo "candidate-dd4hep $(sha256sum "$p" | cut -d" " -f1) $(basename "$p")"; done
   echo "candidate $(cut -d' ' -f1 "$res/patch.sha256") $(basename "$patchfile")"
 } > "$res/gate_inputs.txt"
 for b in control candidate; do
@@ -105,9 +122,11 @@ for b in control candidate; do
     base=()
     [ "$kind" = dd4hep ] && base=("${base_dd4hep[@]}")
     if [ "$b" = candidate ]; then
-        "$G5_REPO_DIR/stack/patch_source.sh" "$pristine" "$tree" "${base[@]}" "$patchfile" > "$res/patch_apply.log" 2>&1
+        "$G5_REPO_DIR/stack/patch_source.sh" "$pristine" "$tree" "${base[@]}" "$patchfile" > "$res/patch_apply.log" 2>&1 \
+            || { stamp "patches did not apply to the candidate"; exit 1; }
     else
-        "$G5_REPO_DIR/stack/patch_source.sh" "$pristine" "$tree" "${base[@]}" > "$res/patch_apply_control.log" 2>&1
+        "$G5_REPO_DIR/stack/patch_source.sh" "$pristine" "$tree" "${base[@]}" > "$res/patch_apply_control.log" 2>&1 \
+            || { stamp "patches did not apply to the control"; exit 1; }
     fi
     ( t0=$(date +%s)
       inimage "$builder" "$tree" "/tmp/g5build/$kind-$name-$b" "/tmp/g5install/$kind-$name-$b" > "$res/build_$b.log" 2>&1
@@ -118,10 +137,39 @@ cat "$res"/build_*.status
 gzip -f "$res"/build_*.log
 grep -q "rc=0" "$res/build_control.status" && grep -q "rc=0" "$res/build_candidate.status" || { stamp "build failed"; exit 1; }
 
+# For a Geant4 role: a DD4hep built against each Geant4, with the base patches on both sides
+# and the G5_DD4HEP_EXTRA patches on the candidate side.
+dd4hep_pair_built=0
+dd4hep_pair() {
+    [ "$dd4hep_pair_built" = 1 ] && return 0
+    stamp "DD4hep against each Geant4 (base patches; candidate patches: ${G5_DD4HEP_EXTRA:-none})"
+    for b in control candidate; do
+        tree="/tmp/g5src/dd4hep-base-$name-$b"
+        rm -rf "$tree"
+        if [ "$b" = candidate ]; then
+            "$G5_REPO_DIR/stack/patch_source.sh" "$src/DD4hep" "$tree" "${base_dd4hep[@]}" "${extra_dd4hep[@]}" > "$res/patch_apply_dd4hep_$b.log" 2>&1 \
+                || { stamp "patches did not apply to the candidate DD4hep"; exit 1; }
+        else
+            "$G5_REPO_DIR/stack/patch_source.sh" "$src/DD4hep" "$tree" "${base_dd4hep[@]}" > "$res/patch_apply_dd4hep_$b.log" 2>&1 \
+                || { stamp "patches did not apply to the control DD4hep"; exit 1; }
+        fi
+        ( t0=$(date +%s)
+          G5_G4_PREFIX="/tmp/g5install/$kind-$name-$b" inimage "$G5_REPO_DIR/stack/build_dd4hep.sh" "$tree" \
+              "/tmp/g5build/dd4hep-base-$name-$b" "/tmp/g5install/dd4hep-base-$name-$b" > "$res/build_mt_dd4hep_$b.log" 2>&1
+          echo "build_mt_dd4hep_$b rc=$? wall_s=$(( $(date +%s) - t0 ))" > "$res/build_mt_dd4hep_$b.status" ) &
+    done
+    wait
+    cat "$res"/build_mt_dd4hep_*.status; gzip -f "$res"/build_mt_dd4hep_*.log
+    grep -q "rc=0" "$res/build_mt_dd4hep_control.status" && grep -q "rc=0" "$res/build_mt_dd4hep_candidate.status" || { stamp "DD4hep build failed"; exit 1; }
+    dd4hep_pair_built=1
+}
+[ "${#extra_dd4hep[@]}" != 0 ] && dd4hep_pair
+
 build_env() {  # build_env <image|control|candidate>: prints env assignments for that build
     case "$1" in
     image) echo "G5_G4_PREFIX= G5_DD4HEP_PREFIX=" ;;
     *) if [ "$kind" = dd4hep ]; then echo "G5_G4_PREFIX= G5_DD4HEP_PREFIX=/tmp/g5install/$kind-$name-$1"
+       elif [ "${#extra_dd4hep[@]}" != 0 ]; then echo "G5_G4_PREFIX=/tmp/g5install/$kind-$name-$1 G5_DD4HEP_PREFIX=/tmp/g5install/dd4hep-base-$name-$1"
        else echo "G5_G4_PREFIX=/tmp/g5install/$kind-$name-$1 G5_DD4HEP_PREFIX="; fi ;;
     esac
 }
@@ -130,7 +178,9 @@ build_env() {  # build_env <image|control|candidate>: prints env assignments for
 # core over both sockets (pool b gets the cores c of 0-47 and 64-111 with c mod 3 = b), so
 # that each has the same share of every socket and core complex. With contiguous blocks the
 # pool alone on the second socket ran at a higher clock (job 62884802).
-if [ "${G5_GATE:-1}" = 0 ]; then
+if [ "${G5_GATE:-1}" = 0 ] && [ -z "${G5_GATE_FROM:-}" ] && [ "${G5_LONGRUN:-1}" = 0 ]; then
+    stamp "no one-thread gate in this role"
+elif [ "${G5_GATE:-1}" = 0 ]; then
     from="${G5_GATE_FROM:?set G5_GATE_FROM with G5_GATE=0}/$pname"
     # The earlier gate counts only for the same patch file.
     if [ "$(cut -d' ' -f1 "$from/patch.sha256")" != "$(cut -d' ' -f1 "$res/patch.sha256")" ]; then
@@ -164,25 +214,25 @@ for pair in "image candidate" "image control" "control candidate"; do
     inimage python3 "$gate/bitwise.py" compare "$res/fingerprint_$1.json" "$res/fingerprint_$2.json" \
         --json "$res/bitwise_$1_vs_$2.json" | tail -1 | sed "s/^/$1 vs $2: /" | tee -a "$res/gate_summary.txt"
 done
+# The gate counts only if every worker of every pool ended well and all 256 events were compared.
+if ! python3 - "$res" <<'PY'
+import json, sys
+res = sys.argv[1]
+ok = all(json.load(open("%s/gate_pool_%s.json" % (res, b)))["pool"]["all_ok"] for b in ("image", "control", "candidate"))
+ok = ok and all(json.load(open("%s/bitwise_%s.json" % (res, p)))["events_compared"] == 256
+                for p in ("image_vs_candidate", "image_vs_control", "control_vs_candidate"))
+sys.exit(0 if ok else 1)
+PY
+then
+    stamp "gate incomplete: a worker failed or fewer than 256 events were compared"
+    echo "gate incomplete" >> "$res/gate_summary.txt"
+fi
 
 fi
 
 # 2b. Threaded gate (G5_MT_GATE=1).
 if [ "${G5_MT_GATE:-0}" = 1 ]; then
-    if [ "$kind" = geant4 ]; then
-        stamp "threaded gate: DD4hep with the base patches against each Geant4"
-        for b in control candidate; do
-            tree="/tmp/g5src/dd4hep-base-$name-$b"
-            rm -rf "$tree"
-            "$G5_REPO_DIR/stack/patch_source.sh" "$src/DD4hep" "$tree" "${base_dd4hep[@]}" > /dev/null
-            ( t0=$(date +%s)
-              G5_G4_PREFIX="/tmp/g5install/$kind-$name-$b" inimage "$G5_REPO_DIR/stack/build_dd4hep.sh" "$tree" \
-                  "/tmp/g5build/dd4hep-base-$name-$b" "/tmp/g5install/dd4hep-base-$name-$b" > "$res/build_mt_dd4hep_$b.log" 2>&1
-              echo "build_mt_dd4hep_$b rc=$? wall_s=$(( $(date +%s) - t0 ))" > "$res/build_mt_dd4hep_$b.status" ) &
-        done
-        wait
-        cat "$res"/build_mt_dd4hep_*.status; gzip -f "$res"/build_mt_dd4hep_*.log
-    fi
+    [ "$kind" = geant4 ] && dd4hep_pair
     mt_env() {
         if [ "$kind" = dd4hep ]; then build_env "$1"
         else echo "G5_G4_PREFIX=/tmp/g5install/$kind-$name-$1 G5_DD4HEP_PREFIX=/tmp/g5install/dd4hep-base-$name-$1"; fi
@@ -202,15 +252,28 @@ if [ "${G5_MT_GATE:-0}" = 1 ]; then
     inimage python3 "$gate/bitwise.py" compare "$res/fingerprint_mt_control.json" "$res/fingerprint_mt_candidate.json" \
         --json "$res/bitwise_mt_control_vs_candidate.json" | tail -1 | sed "s/^/16x8 control vs candidate: /" \
         | tee "$res/mt_gate_summary.txt"
+    # The same completeness rule as for the one-thread gate.
+    if ! python3 - "$res" <<'PY'
+import json, sys
+res = sys.argv[1]
+ok = all(json.load(open("%s/mt_pool_%s.json" % (res, b)))["pool"]["all_ok"] for b in ("control", "candidate"))
+ok = ok and json.load(open("%s/bitwise_mt_control_vs_candidate.json" % res))["events_compared"] == 256
+sys.exit(0 if ok else 1)
+PY
+    then
+        stamp "threaded gate incomplete: a worker failed or fewer than 256 events were compared"
+        echo "gate incomplete" >> "$res/mt_gate_summary.txt"
+    fi
 fi
 
 # 3. Long run, only with the gate passed.
 if [ "${G5_LONGRUN:-1}" = 0 ]; then
     stamp "long run skipped (G5_LONGRUN=0)"
 elif grep -q "control vs candidate: BIT-IDENTICAL" "$res/gate_summary.txt" &&
+     ! grep -q "gate incomplete" "$res/gate_summary.txt" &&
      # without base patches the control must also reproduce the image build
      { [ "${#base_dd4hep[@]}" != 0 ] || grep -q "image vs control: BIT-IDENTICAL" "$res/gate_summary.txt"; } &&
-     { [ "${G5_MT_GATE:-0}" != 1 ] || grep -q "BIT-IDENTICAL" "$res/mt_gate_summary.txt"; }; then
+     { [ "${G5_MT_GATE:-0}" != 1 ] || { grep -q "BIT-IDENTICAL" "$res/mt_gate_summary.txt" && ! grep -q "gate incomplete" "$res/mt_gate_summary.txt"; }; }; then
     eval "export $(build_env candidate)"
     longrun "$name"
 else
