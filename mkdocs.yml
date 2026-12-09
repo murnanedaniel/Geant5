@@ -20,6 +20,7 @@ nav:
   - Telemetry: benchmarks/telemetry.md
   - Free-calorimeter floor: benchmarks/free_calorimeter.md
   - "Exact speedup: truth handler": benchmarks/exact_truth_handler.md
+  - "Exact speedup: collection id": benchmarks/exact_sd_collection_id.md
   - Reproducibility with threads: benchmarks/reproducibility.md
   - Chain after Geant4: benchmarks/chain.md
   - Generation on the whole node: benchmarks/generation_packed.md

@@ -1,0 +1,21 @@
+{
+ "reference": "sd-collection-id-cache/plugin_gate_image",
+ "candidate": "sd-collection-id-cache/plugin_gate_control",
+ "workers": 32,
+ "loop": {
+  "pairs": 32,
+  "reference_s": 7816.946,
+  "candidate_s": 7768.424,
+  "ratio_of_sums": 0.99379,
+  "mean_log_ratio": -0.00645,
+  "stderr_log_ratio": 0.00101
+ },
+ "event": {
+  "pairs": 224,
+  "reference_s": 6804.07,
+  "candidate_s": 6763.344,
+  "ratio_of_sums": 0.99401,
+  "mean_log_ratio": -0.00634,
+  "stderr_log_ratio": 0.00041
+ }
+}
