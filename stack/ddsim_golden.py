@@ -54,6 +54,13 @@ def parse_args(argv=None):
     ap.add_argument("--gun-multiplicity", type=int, default=1)
     ap.add_argument("--dump-maps", default=None, help="write the list of loaded shared objects to this file")
     ap.add_argument("--ui", action="append", default=[], help="extra Geant4 UI command at configure time")
+    ap.add_argument("--em-stop", choices=["all", "calo"], default=None,
+                    help="stop e-, e+ and gamma: all of them, or those that enter or are born in the four calorimeter "
+                         "regions (G5EmBankStackAction, G5EmBankStepAction of bench/plugin)")
+    ap.add_argument("--em-bank", action="store_true",
+                    help="with --em-stop: write the stopped particles to files in the directory of --bench-json")
+    ap.add_argument("--em-retarded-time", type=float, default=0.0, metavar="NS",
+                    help="with --em-bank: leave out particles later than this retarded time")
     ap.add_argument("--celeritas", action="store_true",
                     help="e-, e+ and gamma offloaded to Celeritas (CelerPhysics of the Celeritas DDG4 plugin)")
     ap.add_argument("--celer-max-tracks", type=int, default=262144, help="with --celeritas: track slots per stream")
@@ -140,6 +147,15 @@ def build(a):
         # DDSim appends (without duplicates) on every assignment, so the actions set above stay first.
         sim.action.track = track
         sim.action.step = step
+    if a.em_stop:
+        import ctypes
+        ctypes.CDLL("libGeant5Bench.so", mode=ctypes.RTLD_GLOBAL)
+        props = {"RetardedTime": a.em_retarded_time,
+                 "BankDir": os.path.dirname(os.path.abspath(a.bench_json)) if a.em_bank else ""}
+        if a.em_stop == "calo":
+            props["Regions"] = ["ECalBarrelRegion", "ECalEndcapRegion", "HCalBarrelRegion", "HCalEndcapRegion"]
+            sim.action.step = ("G5EmBankStepAction/G5EmBankStep", props)
+        sim.action.stack = ("G5EmBankStackAction/G5EmBankStack", props)
     if a.celeritas:
         import ctypes
         ctypes.CDLL("libCelerPhysics.so", mode=ctypes.RTLD_GLOBAL)
