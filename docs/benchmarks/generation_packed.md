@@ -12,11 +12,13 @@ ledger convention.
 | Release 1, one run per node, outside the image | 411 | 8,759 | 3% | not recorded |
 | Release 1 procedure, inside the image | 563 | 6,396 | 3% | 22.2 GiB |
 | 16 runs per node, channels split at `nevt_job = 50`, inside the image | **49.6** | 72,639 | 71% | 163.7 GiB |
+| the same layout on four nodes at once, one wave of runs each | 51.2 | 70,249 | 71% | 160.4 GiB |
 
 The best layout is 11.4 times cheaper than the Release 1 procedure in the image. Against Release 1 outside the
 image it is 8.3 times cheaper. It is still above the budget of 36 node-ms for the whole chain.
 It is also above the projection of 25 node-ms. That projection was made for the Release 1 process, and the process in
-the image costs 35% more CPU per event (section "Levers"). For this layout the cross-section is +0.90% ± 0.59% from Release 1.
+the image costs 35% more CPU per event (section "Levers"), because it was built without the faster loop library
+(section "Follow-ups"). Four nodes at once give 51.2, with 46.8 to 60.4 between nodes. For this layout the cross-section is +0.90% ± 0.59% from Release 1.
 The shapes agree within the errors, which do not reach the 0.1% of the handbook. The row is accepted under
 decision 0007 (section "Physics check" and the [physics gate](physics_gate.md)).
 
@@ -92,7 +94,8 @@ baselines and from every layout here.
 The image itself costs more. The Release 1 procedure gives 563 node-ms per event in the image and 411 outside it. Its
 CPU per event is 4.3 thread-seconds, against 3.2 in Release 1. The two builds differ in their integration grids, in
 their Fortran options (`-mcmodel=medium` in the image build) and in the environment. We did not test which of these
-costs the 35%; the cause is unresolved, so 563 is the baseline for the packed rows.
+costs the 35%. A later comparison did: the image process reduces its loop amplitudes with CutTools, the Release 1
+process with Ninja (section "Follow-ups"). 563 stays the baseline for the packed rows.
 
 Many runs side by side give a factor 8.7 against the same procedure in the image. The node is still 59% idle. Each run
 spends its last channel jobs, the event collection and the shower on one or a few cores. One run took twice the median,
@@ -123,8 +126,161 @@ end of the 37th run it gave 54 node-ms per event. From the node CPU counters ove
 the CPU per event was 9.7 thread-seconds. Peak summed RSS was 208 GiB, and the node had 279 GiB in use.
 
 We posit a floor near 38 node-ms per event for this process on this node, however well it is packed: 256 threads
-at 9.7 thread-seconds per event. A density job with the split (`bench/generation/levers_c.plan`) was queued and did not
-start before the CPU partition went down.
+at 9.7 thread-seconds per event. A density job ran the next day (section "Follow-ups").
+
+## Follow-ups: the cost of the image process, node-to-node spread, packing density
+
+The smoke test is job 62908295 (debug, one node). The measurement is job 62910565 (interactive, four nodes,
+3 h 28 min). Plan:
+`bench/generation/followups.plan`, run by `bench/jobs/generation_followup_job.sh`. Files:
+`results/generation-followups-2026-12-09/`. Together they used 14.2 node-hours.
+
+### Why the image process costs more CPU
+
+The image process computes its loop amplitudes with CutTools. The Release 1 process uses Ninja, which is several
+times faster on this process. Nearly all of the extra CPU is there.
+
+What the two builds contain (`results/generation-followups-2026-12-09/build_comparison/`):
+
+| | Release 1 process | Image process |
+|---|---|---|
+| MadGraph5_aMC@NLO | 3.5.8 | 3.5.9 |
+| Compiler | GCC 11.3 | GCC 13.3 |
+| Fortran options | `-O` | `-O -mcmodel=medium` |
+| Process, model, PDF, cards | same definition and cards (section "Setup") | |
+| Pythia 8 for the shower | 8.313 | 8.313 |
+| Loop reduction libraries linked | CutTools, IREGI, Ninja, OneLOop, COLLIER | CutTools, IREGI |
+| Reduction used per loop point (channel logs) | Ninja, COLLIER as the fallback | CutTools, quadruple precision as the fallback |
+
+The reason is one line of the MadGraph configuration in the image: `output_dependencies = internal`. With that
+setting MadGraph leaves out every reduction library it cannot copy into the process, and says so when it writes the
+process. Ninja and COLLIER are installed in the image and their paths are configured. We wrote a small NLO process
+(g g > t t~) in `sw:pr-9` twice: with the image default the link line is `-lcts -liregi`, and with
+`set output_dependencies external` it also has `-lninja -lavh_olo -lgolem -lcollier`
+(`make_opts_pr9_default.txt`, `make_opts_pr9_external.txt`).
+
+Time per task, summed over the channel logs by `bench/generation/gen_mint_times.py`. First the two grid steps
+that each build ran once, on the same random numbers. Then one run of 7,000 requested events of each build on the
+same node, by `bench/generation/gen_timing.sh`. The Release 1 process runs in the Release 1 environment, then the
+image process in the image, with the same cards and seed and all threads of the node offered:
+
+| | Release 1 | Image | Ratio |
+|---|---|---|---|
+| Grid step 1, all tasks (CPU s) | 669,335 | 942,303 | 1.41 |
+| Grid step 1, loop amplitudes | 116,719 | 440,075 | 3.77 |
+| Grid step 2, all tasks | 611,666 | 711,629 | 1.16 |
+| Grid step 2, loop amplitudes | 20,519 | 101,324 | 4.94 |
+| Event generation, 7,000 events, all tasks | 9,365 | 14,299 | 1.53 |
+| Event generation, loop amplitudes | 858 | 5,529 | 6.44 |
+| Event generation, every other task | 8,507 | 8,770 | 1.03 |
+| Loop points in event generation | 17,943 | 17,714 | |
+| of those redone in quadruple precision | 0 | 79 | |
+| CPU of the whole run per event out (`/usr/bin/time`) | 2.90 s | 4.44 s | 1.53 |
+
+In the timing pair the image run needs 4,934 more CPU seconds in its channel jobs. Loop amplitudes are 4,671 of
+them, 95%. Every other task together is 3% slower, which is where the compiler, `-mcmodel=medium` and the
+container would show. The ratio of the whole run is 1.53 in this pair and was 1.35 between the two 17,500-event runs
+of section "Levers", which had other seeds and other nodes. We did not find out why the two ratios differ.
+
+We did not rebuild the process with Ninja: writing, compiling and integrating it took about seven hours on one node
+when it was last done. The size of the gain is therefore an estimate. Suppose the loop amplitudes of the image process
+cost what they cost in Release 1. The run of the table would then need 9,628 CPU seconds in its channel jobs, a
+third less than now.
+The fix belongs in the image recipe (`output_dependencies = external` in the MadGraph configuration) or in the
+process card (`set output_dependencies external`), followed by a new build of the process and its grids.
+
+### Node-to-node spread
+
+The ledger layout (16 runs side by side, 16 cores each, 17,500 requested events per run, `nevt_job = 50`) on four
+nodes at once, each with its own seeds. One wave of 16 runs per node, where the ledger row refilled its slots for
+2.5 h. Every run produced at least 7,964 events.
+
+| Node | Events out | Wall | node-ms per event | Busy | CPU per event | Run wall, mean | Run wall, longest | Peak RSS |
+|---|---|---|---|---|---|---|---|---|
+| nid200005 | 129,322 | 6,155 s | 47.6 | 76% | 9.23 s | 5,390 s | 6,131 s | 154.9 GiB |
+| nid200006 | 130,295 | 6,536 s | 50.2 | 72% | 9.19 s | 5,362 s | 6,502 s | 154.6 GiB |
+| nid200007 | 129,505 | 7,825 s | 60.4 | 60% | 9.29 s | 5,541 s | 7,797 s | 156.9 GiB |
+| nid200008 | 129,414 | 6,058 s | 46.8 | 79% | 9.43 s | 5,426 s | 6,023 s | 160.4 GiB |
+| all four | 518,536 | 26,573 s | **51.2** | 71% | | | | |
+
+The four nodes together give 51.2 node-ms per event (70,249 events per node-hour), against 49.6 for the one node
+of the ledger row. The spread is 46.8 to 60.4. CPU per event differs by 2.6% between the nodes and the mean run
+wall by 3%, so the nodes and the shared file systems are not what separates them: each run works in node memory and
+starts 8 s after the container. The spread is the wait for the slowest run. On nid200007 one run of 16 finished
+1,600 s after the next slowest.
+
+Where the wait comes from: a run has about 580 channel jobs. In every run the last three jobs or fewer are still
+running long after the others, for a median of 6 to 8 minutes and up to 48 minutes (the run above). While all
+runs are in their parallel phase the node has 240 to 247 threads busy. After the first run ends, about
+20 threads are busy until the last run ends. We did not identify which channel jobs these are.
+
+### Packing density
+
+One wave per node, 7,000 requested events per run (17,500 did not fit the rest of the job), `nevt_job = 50` unless
+marked. Every run produced at least 3,129 events. These rows compare layouts at this run size and are not ledger
+rows.
+
+| Layout | Events out | Wall | node-ms per event | Busy | Busy threads while all runs are active | CPU per event | Peak RSS | Node memory in use |
+|---|---|---|---|---|---|---|---|---|
+| 16 runs of 16 cores (the ledger layout at this run size) | 52,056 | 4,086 s | 78.5 | 45% | 219 | 9.00 s | 138.1 GiB | 177 GiB |
+| 16 runs of 16 cores, no split | 51,972 | 3,755 s | 72.3 | 43% | 172 | 7.88 s | 152.8 GiB | 192 GiB |
+| 24 runs of 16 cores | 78,254 | 4,868 s | 62.2 | 56% | 241 | 8.97 s | 187.7 GiB | 238 GiB |
+| 32 runs of 8 cores | 103,471 | 6,259 s | **60.5** | 61% | 253 | 9.44 s | 153.8 GiB | 213 GiB |
+
+More runs per node help at equal run size. The layout with 32 runs costs 23% less per event than the ledger
+layout, with the same memory. No layout reached 90% busy over the whole measurement. The two denser layouts have the node full while all runs
+are active (241 and 253 threads). Every layout then waits 1,500 to 2,700 s for the last jobs of its slowest runs, as above.
+That wait does not shrink with the run size, so it weighs more on the short runs of this table than on the full
+runs of the ledger layout. The ledger layout with full runs costs no more than the best layout here.
+
+The floor of 38 node-ms per event is not reached. With the node full, the measured CPU per event
+corresponds to 36 to 37 node-ms. What remains above that is the end-of-run wait. Two things would reduce it and
+neither is measured here: more slots than the cores can serve, refilled over a long window, so that the cores
+left idle by runs in their last jobs are used by other runs; and the loop library above, which shortens every job.
+
+### Can two generator samples be paired? (issue 39)
+
+By inspection of MadGraph and of the events kept in job 62910565 (`bench/generation/gen_lhe_match.py`,
+`pair_match/` in the results):
+
+- Release 1 process against image process, same seed (the 7,000-event pair above). The number of events per
+  channel is drawn in Python from the seed and the channel cross-sections, and the grids of the two builds agree
+  to five to eight digits in the channels we read. No parton-level event is identical. Of the 7,000 events, 4,501 agree to
+  three significant digits in all momenta. At four digits 3,726 agree, at five 2,332. So about two thirds of the
+  events are the same event up to numerical differences, and the rest differ. Events can be matched at parton level, with a
+  tolerance. They are not exact pairs.
+- The same parton-level events through both showers. Both environments have Pythia 8.313 and the same shower
+  card, and the shower reads the events in file order with one seed. Showering one LHE file in both environments
+  would pair the shower and everything after it, event by event. This is the cheapest exact pairing and we did not
+  run it.
+- Release 1 grids in the image process. The grid files are data and both builds have the same 498 channels, so
+  the copy is possible. With CutTools in one build and Ninja in the other the loop amplitudes still differ in the
+  last digits, so we expect matched events as in the first point and no identical ones. Not tried.
+- Split against unsplit in the same image, same seeds (next section): 2,149 of 7,000 parton-level events are
+  identical per run, 31%. Channels that are not split give the same events; split channels do not.
+- After the shower no pairing survives in any of these cases unless the event lists are identical, because one
+  differing event shifts the random numbers of every later event.
+
+### Split against unsplit (issue 39)
+
+The earlier cross-section of the split layout was above Release 1 and above the unsplit layout, each time by
+about 1.5 standard errors (section "Physics check"). Two new samples:
+
+| Comparison | Sample | FxFx cross-section | Events after merging |
+|---|---|---|---|
+| Split, 64 new runs of 17,500 (the four nodes above), against Release 1 (199 runs) | unpaired | -0.22% ± 0.55% | -0.01% ± 0.11% |
+| Split, all 96 runs, against Release 1 | unpaired | +0.16% ± 0.45% | -0.01% ± 0.10% |
+| Split, all 96 runs, against unsplit (26 runs) | unpaired | +0.62% ± 0.83% | |
+| Split against unsplit, 16 runs of 7,000 each, the same 16 seeds | paired by seed | -1.84% ± 1.17% | +0.16% ± 0.34% |
+
+The sign is not reproduced. The new split runs are 0.4 standard errors below Release 1. In the paired
+sample the split layout is 1.6 standard errors below the unsplit one. With all split runs together the layout
+is 0.4 standard errors from Release 1.
+
+We also ran the gate tool on the paired samples (`bench/gate/physics_gate.py --weighted --mode generation`, unsplit
+as the reference, about 52,000 events on each side). The 15 per-event quantities are all within two standard
+errors. The largest is in the lowest pT bin of the particle count, at -1.07% ± 0.79%. The tool treats
+the samples as unpaired. The standard errors are 0.5% to 2.7% (`pair_match/gate_split_vs_unsplit.json`).
 
 ## Physics check
 
@@ -169,11 +325,16 @@ Signed NLO weights make the errors larger than the event counts suggest.
 
 ## What was not checked
 
-- One node per lever, one long run each. The spread between nodes is not measured.
-- Why the image build costs 35% more CPU per event. A process compiled in `pr-9` itself was not built.
+- The ledger row is one node. Four nodes at once give 51.2 node-ms per event with a spread of 46.8 to 60.4, one
+  wave each (section "Follow-ups").
+- A process built with Ninja in the image. The saving of a third of the CPU is an estimate from the time per task.
+- Why the extra CPU of the image process is 53% in the timing pair and 35% in the full runs of section "Levers".
+- Which channel jobs run long at the end of every run, and whether the loop library is the reason.
+- More slots than cores with a long refill window, and the denser layouts at 17,500 events per run.
+- The exact pairings of issue 39 (one LHE file through both showers, Release 1 grids in the image process).
 - The ledger row runs a process compiled in `sw:pr-8` in `sw:pr-9`. The case that this is the same code rests on the
   linkage and the Spack hashes. We did not rebuild it.
-- Other values of `nevt_job`, and more runs per node with the full run size.
+- Other values of `nevt_job`.
 - The cause of the `Too many open files` failure and of the shower-split failure. Neither is reported upstream.
 - We do not resolve the 0.1% of the handbook gate on jets and top pT (above).
 - The reference files are Release 1 output after its splitting step, in HepMC3. The new samples are read as MadGraph

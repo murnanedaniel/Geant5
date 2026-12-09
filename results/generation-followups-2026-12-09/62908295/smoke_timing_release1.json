@@ -1,0 +1,61 @@
+{
+ "schema": "geant5-bench/1",
+ "measurement": "generation",
+ "slurm_job_id": "62908295",
+ "git_commit": "f0d21e6307d2cbb0e3815c597bfc24938d465d87",
+ "image_digest": null,
+ "environment": "source /cvmfs/sft.cern.ch/lcg/views/setupViews.sh LCG_107 x86_64-el8-gcc11-opt",
+ "host": "nid004521",
+ "generator": "MadGraph5_aMC@NLO 3.5.8, FxFx p p > t t~ + 0,1,2 j [QCD], Pythia 8 shower via the MadGraph interface",
+ "process_tarball": "/global/cfs/cdirs/m4958/data/ColliderML/simulation/hard_scatter/ttbar/v1/madgraph_process.tgz",
+ "command": "bin/generate_events -oxf --name run_build",
+ "cards": [
+  " 500 = nevents ! Number of unweighted events requested ",
+  " 0.001 = req_acc ! Required accuracy (-1=auto determined from nevents)",
+  " sum = event_norm       ! average/sum/bias. Normalization of the weight in the LHEF",
+  " 52000003 = iseed       ! rnd seed (0=assigned automatically=default))",
+  " 7000.0   = ebeam1  ! beam 1 energy in GeV",
+  "  PYTHIA8   = parton_shower",
+  " 3        = ickkw",
+  " 20.0 = ptj       ! Min jet transverse momentum",
+  "nevents      = 500 # N evts to shower (< 0 = all)",
+  "nsplit_jobs  = 1 # N jobs to run in parallel (< 100!!)",
+  "rnd_seed     = 52000003 # 1st random seed (0 = default)",
+  "Qcut       = 40.0 # Merging scale for FxFx",
+  "njmax      = -1 # Maximal multiplicity in the merging (fxFx)."
+ ],
+ "logical_cpus": 256,
+ "events_requested": 500,
+ "events_lhe": 500,
+ "events_out": 229,
+ "survival": 0.458,
+ "stage_tarball_wall_s": 45.3,
+ "wall_s": 189.6,
+ "user_cpu_s": 723.18,
+ "sys_cpu_s": 27.26,
+ "max_rss_mb_largest_process": 444.9,
+ "phases": {
+  "matrix_elements": {
+   "wall_s": 149.5,
+   "node_cpu_s": 565.3,
+   "utilisation": 0.0148
+  },
+  "shower": {
+   "wall_s": 7.7,
+   "node_cpu_s": 3.6,
+   "utilisation": 0.0018
+  },
+  "whole_run": {
+   "wall_s": 189.6,
+   "node_cpu_s": 772.8,
+   "utilisation": 0.0159
+  }
+ },
+ "hepmc_bytes_per_event_compressed": 39853.3,
+ "node_ms_per_event": 827.86,
+ "events_per_node_hour": 4348.6,
+ "cpu_s_per_event": 3.375,
+ "cpu_s_per_event_time_v": 3.277,
+ "node_ms_per_event_with_staging": 1025.68,
+ "events_per_node_hour_with_staging": 3509.9
+}
