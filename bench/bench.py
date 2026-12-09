@@ -807,7 +807,7 @@ def main(argv=None):
     if getattr(args, "kill_calo", False):
         STEERING_EXTRA.append("--kill-calo")
     if getattr(args, "suspend_test", 0):
-        STEERING_EXTRA += ["--suspend-test", str(args.suspend_test)]
+        STEERING_EXTRA.extend(["--suspend-test", str(args.suspend_test)])
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     return args.fn(args)
 
