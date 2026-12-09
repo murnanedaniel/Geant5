@@ -5,34 +5,52 @@
 # first event and runs with seed <id>. With the DD4hep seeding patch (G5_DD4HEP_PREFIX) the random stream of an
 # event depends on the seed and the position of the event in its file only, so any run can be repeated alone.
 #
-# A run counts as done only if its marker names this seed, event count, thread count and commit, and ddsim
-# reported that number of events. Such a run is skipped, so the script can be started again after a time limit.
-# Any other marker is stale: the run is made again. The exit code is the number of runs that are not done.
+# A run is done only if (1) ddsim ended with code 0, (2) the output file holds the requested number of events,
+# counted in the file itself, and (3) its marker names this seed, event count, thread count, commit, the SHA-256
+# of the input file and the DD4hep build. A run that is done is skipped, so the script can be started again
+# after a time limit. Any other marker is stale: the run is made again. The exit code is the number of runs
+# that are not done.
 in="${1:?input dir}"; out="${2:?output dir}"; threads="${3:?threads}"; events="${4:?events}"
 shift 4
 source "$(dirname "${BASH_SOURCE[0]}")/../jobs/node_setup.sh"
 mkdir -p "$out"
-stamp "reference Geant4: runs $*, $threads threads each, dd4hep ${G5_DD4HEP_PREFIX:-image}, commit $G5_GIT_COMMIT"
+if [ -n "${G5_DD4HEP_PREFIX:-}" ]; then
+    dd="$(cat "$G5_DD4HEP_PREFIX"/lib/libDDCore.so "$G5_DD4HEP_PREFIX"/lib/libDDG4.so | sha256sum | cut -c1-16)" || exit 3
+else
+    dd=image
+fi
+stamp "reference Geant4: runs $*, $threads threads each, dd4hep $dd (${G5_DD4HEP_PREFIX:-image}), commit $G5_GIT_COMMIT"
 t0=$(date +%s.%N)
 inimage bash -c '
-in=$1; out=$2; threads=$3; events=$4; shift 4
-mark="seed=%s events=$events threads=$threads commit=$G5_GIT_COMMIT"
+in=$1; out=$2; threads=$3; events=$4; dd=$5; shift 5
+count() {  # events in an output file, counted in the file; -1 if it cannot be read
+    python3 -c "
+import sys, ROOT
+ROOT.gErrorIgnoreLevel = ROOT.kFatal
+f = ROOT.TFile.Open(sys.argv[1])
+t = f.Get(\"events\") if f and not f.IsZombie() else None
+print(\"G5_EVENTS_IN_FILE\", int(t.GetEntries()) if t else -1)" "$1" 2>/dev/null | grep G5_EVENTS_IN_FILE | tail -1 | cut -d" " -f2
+}
 pids=(); ids=()
 for r in "$@"; do
-    d=$out/run_$r
-    want=$(printf "$mark" $r)
-    if [ -f $d/.done ] && [ "$(cat $d/.done)" = "$want" ] && [ -s $d/edm4hep.root ]; then continue; fi
-    mkdir -p $d
-    rm -f $d/.done $d/run.json
     (
+        d=$out/run_$r
+        sha=$(sha256sum $in/$r.hepmc 2>/dev/null | cut -c1-64)
+        [ -n "$sha" ] || { echo "run $r: no input file $in/$r.hepmc"; rm -f $d/.done; exit 91; }
+        want="seed=$r events=$events threads=$threads commit=$G5_GIT_COMMIT input_sha256=$sha dd4hep=$dd"
+        if [ -f $d/.done ] && [ "$(cat $d/.done)" = "$want" ] && [ "$(count $d/edm4hep.root)" = "$events" ]; then
+            echo "run $r: done before, skipped"; exit 0
+        fi
+        mkdir -p $d
+        rm -f $d/.done $d/run.json
         t=$(date +%s.%N)
         python3 $G5_REPO/stack/ddsim_golden.py --input $in/$r.hepmc --output $d/edm4hep.root \
             --events $events --threads $threads --seed $r > $d/ddsim.log 2>&1
         rc=$?
-        got=$(grep -o "G5_DDSIM_DONE rc=0 .* events=[0-9]*" $d/ddsim.log | tail -1 | sed "s/.*events=//")
+        got=$(count $d/edm4hep.root)
         [ $rc -eq 0 ] && [ "$got" != "$events" ] && rc=90
-        printf "{\"run\": %s, \"seed\": %s, \"events\": %s, \"events_done\": \"%s\", \"threads\": %s, \"rc\": %s, \"t_start\": %s, \"t_end\": %s, \"host\": \"%s\", \"commit\": \"%s\"}\n" \
-            $r $r $events "$got" $threads $rc $t $(date +%s.%N) "$G5_HOST" "$G5_GIT_COMMIT" > $d/run.json
+        printf "{\"run\": %s, \"seed\": %s, \"events\": %s, \"events_in_file\": \"%s\", \"threads\": %s, \"rc\": %s, \"t_start\": %s, \"t_end\": %s, \"host\": \"%s\", \"commit\": \"%s\", \"input_sha256\": \"%s\", \"dd4hep\": \"%s\"}\n" \
+            $r $r $events "$got" $threads $rc $t $(date +%s.%N) "$G5_HOST" "$G5_GIT_COMMIT" "$sha" "$dd" > $d/run.json
         [ $rc -eq 0 ] && echo "$want" > $d/.done
         exit $rc
     ) &
@@ -43,7 +61,7 @@ for i in "${!pids[@]}"; do
     wait ${pids[$i]}; rc=$?
     [ $rc -eq 0 ] || { echo "run ${ids[$i]} failed with code $rc"; bad=$((bad + 1)); }
 done
-exit $bad' g5 "$in" "$out" "$threads" "$events" "$@"
+exit $bad' g5 "$in" "$out" "$threads" "$events" "$dd" "$@"
 bad=$?
 echo "{\"host\": \"$(hostname)\", \"runs\": \"$*\", \"failed\": $bad, \"t_start\": $t0, \"t_end\": $(date +%s.%N)}" > "$out/node_$(hostname).json"
 stamp "reference Geant4 done, $bad runs failed"

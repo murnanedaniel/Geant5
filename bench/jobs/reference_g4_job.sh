@@ -5,7 +5,7 @@
 #   salloc -A $G5_ACCOUNT -C cpu -q interactive -N 4 -t 03:00:00 --exclusive -J g5-gate-g4 bash bench/jobs/reference_g4_job.sh
 # G5_REF_THREADS (12) threads per run, G5_REF_EVENTS (1280) events per run, G5_REF_TAG (ref) names the sample.
 # The job succeeds only if every node step ends with code 0 and every requested run has a record made in this
-# commit with code 0 and the requested number of events.
+# commit with code 0 and the requested number of events, counted in the output file.
 set -uo pipefail
 : "${G5_WORK:?source bench/jobs/env_perlmutter.sh first}" "${G5_REF_INPUT:?}" "${G5_REF_RUNS:?}"
 repo="${G5_REPO_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
@@ -34,7 +34,7 @@ for p in "${pids[@]}"; do wait "$p" || bad=$((bad + 1)); done
 ok=0
 for r in "${runs[@]}"; do
     j="$out/run_$r/run.json"
-    if [ -f "$out/run_$r/.done" ] && grep -q "\"rc\": 0," "$j" 2>/dev/null && grep -q "\"events_done\": \"$ev\"" "$j" \
+    if [ -f "$out/run_$r/.done" ] && grep -q "\"rc\": 0," "$j" 2>/dev/null && grep -q "\"events_in_file\": \"$ev\"" "$j" \
         && grep -q "\"commit\": \"$G5_GIT_COMMIT\"" "$j"; then ok=$((ok + 1)); else echo "run $r is not done"; fi
 done
 echo "$ok of ${#runs[@]} requested runs done, $bad node steps failed"

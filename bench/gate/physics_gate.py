@@ -9,14 +9,18 @@ REF and TEST are per-event summaries (files or directories of *.parquet) of benc
 bench/gate/gen_event_summary.py with --weighted.
 
 Coverage. Nothing is dropped silently.
-  paired (default)  events are named by (run, gen_event). --subset (or --subset-file, lines "run first last")
-                    declares the generator events of the test. The test must hold exactly those events, each
-                    once, and the reference must hold every one of them.
-  unpaired          --unpaired, or --weighted for generator samples. --expect-ref-events and
-                    --expect-test-events declare the two sample sizes.
-Every quantity of the reference (or of --only) must exist in the test and give a finite result. A missing
-column, a missing value, a reference mean that is not clearly away from zero, an unstable sum of signed weights
-or an empty selection is an error (exit code 3).
+  paired (default)  events are named by (run, gen_file, gen_event). --subset (or --subset-file, lines
+                    "run first last") declares the generator events of the test. The test must hold exactly
+                    those events, each once, and the reference must hold every one of them, read from the
+                    same generator file.
+  unpaired          --unpaired, or --weighted for generator samples. --expect-ref-events, --expect-test-events,
+                    --expect-ref-runs and --expect-test-runs declare the two samples. A repeated event, or a
+                    run whose rows copy another run, is an error.
+The list of quantities is fixed in this file (DOWNSTREAM, RATIOS, BIASES, GENERATION, PER_RUN) and does not
+depend on what the reference holds: a quantity that is missing from the reference or the test is an error.
+--only selects fewer and is refused for a generation verdict. A missing or non-finite value anywhere, a divisor
+(reference value, weight sum, track count or residual width) within five standard errors of zero, a reversed
+subset range or an empty selection is an error (exit code 3).
 
 Estimate. For a quantity with value R in the reference and T in the test the tool gives the relative shift
 d = T / R - 1 and its standard error s. Each event enters through its influence on the estimate: x - mean for
@@ -33,14 +37,23 @@ Verdict, --mode equivalence (default), threshold L (0.1%):
     fail         the interval d +- 2 s lies wholly beyond +L or wholly beyond -L
     unresolved   everything else
 "All quantities pass" needs no correction for the number of quantities: each one has to pass on its own. A
-fail is one test out of K, so the tool also says whether it stands with the interval widened to the
-family-wise level --alpha (0.05) over the K quantities (Bonferroni).
-A quantity can pass only if 2 s < L: the column "2 se" is what the sample resolves.
+fail is one test out of K, so a fail "stands" only if it holds with the interval widened to the family-wise
+level --alpha (0.05) over the K quantities (Bonferroni).
+Power. A quantity can pass only if 2 s < L. With no true shift it passes with probability 2 Phi(L / s - 2) - 1,
+which the tool gives per quantity. The target is 90%, reached for s <= L / 3.64.
 
-Verdict, --mode generation (decision 0007): a quantity is "within" if |d| <= 2 s and "beyond" otherwise. The
-change is accepted if no quantity is beyond. The sample sizes and standard errors are printed with the result.
+Verdict, --mode generation (decision 0007), for generator summaries only: a quantity is "within" if
+|d| <= 2 s and "beyond" otherwise. The verdict needs all 17 quantities: the 15 of the summaries and the two
+per-run ones given with --extra. accepted: all 17 within. not accepted: one beyond. incomplete: none beyond
+and a per-run quantity missing.
 
-Exit code: 0 all pass (or accepted), 1 a fail (or a quantity beyond), 2 unresolved and no fail, 3 invalid input.
+Exit code
+    0  all pass / accepted
+    1  a fail that stands at the family-wise level / not accepted
+    2  no fail, some unresolved / incomplete
+    3  invalid input
+    4  fails, none of which stands at the family-wise level
+With --only the exit code is never 0: a part of the list is not a pass of the gate.
 """
 import argparse
 import glob
@@ -53,7 +66,19 @@ import sys
 import numpy as np
 import pandas as pd
 
-KEYS = ("run", "event_id", "gen_event", "event")
+KEYS = ("run", "event_id", "gen_event", "gen_file", "event")
+_T, _C = range(0, 9), range(9, 15)
+DOWNSTREAM = (
+    ["tracker_simhits", "tracker_simhit_de"] + ["tracker_simhits_det%d" % i for i in _T]
+    + ["tracker_hits", "tracker_hit_channels"] + ["tracker_hits_det%d" % i for i in _T]
+    + ["tracks", "tracks_hits", "tracks_matched", "tracks_matched_prompt", "truth_tracks", "truth_tracks_hits",
+       "particles", "calo_cells", "calo_energy"]
+    + ["calo_energy_det%d" % i for i in _C] + ["calo_cells_det%d" % i for i in _C]
+    + ["calo_clusters", "calo_cluster_energy", "pfos", "pfo_energy", "pfos_charged", "pfo_energy_charged",
+       "pfos_photon", "pfo_energy_photon", "pfos_neutral_hadron", "pfo_energy_neutral_hadron"])
+GENERATION = ["stable", "central", "central_sumpt", "pt_1_2", "pt_2_5", "pt_5_10", "pt_10_20", "pt_20_50",
+              "pt_50_inf", "eta_0_0.5", "eta_0.5_1", "eta_1_1.5", "eta_1.5_2.5", "eta_2.5_4", "eta_4_inf"]
+PER_RUN = ["cross_section_per_run", "merging_survival_per_run"]
 RATIOS = [  # name, numerator, denominator
     ("hits_per_track", "tracks_hits", "tracks"),
     ("matched_fraction", "tracks_matched", "tracks"),
@@ -85,7 +110,12 @@ def load(paths):
         files += sorted(glob.glob(os.path.join(p, "*.parquet"))) if os.path.isdir(p) else [p]
     if not files:
         die("no summary files in %s" % paths)
-    return pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
+    df = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
+    num = df.select_dtypes("number")
+    bad = [c for c in num.columns if not np.isfinite(num[c].to_numpy(float)).all()]
+    if bad or df.isna().any().any():
+        die("%s: missing or non-finite values in %s" % (paths, bad or list(df.columns[df.isna().any()])))
+    return df
 
 
 def parse_subset(a):
@@ -100,6 +130,9 @@ def parse_subset(a):
             r, span = part.split(":")
             lo, hi = span.split("-")
             items.append((int(r), int(lo), int(hi)))
+    for r, lo, hi in items:
+        if lo < 0 or hi < lo:
+            die("subset range %d:%d-%d is reversed or negative" % (r, lo, hi))
     if not items:
         die("a paired test needs --subset or --subset-file: the generator events the test is made of")
     keys = set()
@@ -144,6 +177,9 @@ def ratio_inf(df, num, den):
 def shift(theta_r, f_r, theta_t, f_t, scale, f_scale, paired):
     """d = (theta_t - theta_r) / scale and its standard error. scale is a reference quantity with influence
     f_scale; for a relative shift scale is theta_r itself."""
+    se_scale = f_scale.std(ddof=1) / math.sqrt(len(f_scale))
+    if not np.isfinite(scale) or not abs(scale) >= MIN_SIGNIFICANCE * se_scale or scale == 0:
+        raise Invalid("divisor %.4g with standard error %.2g is not clearly away from zero" % (scale, se_scale))
     d = (theta_t - theta_r) / scale
     # d(d) = f_t / scale - f_r / scale - d f_scale / scale
     ref_part = (f_r + d * f_scale) / scale
@@ -171,17 +207,29 @@ def main():
                     help="generator summaries (gen_event_summary.py): unpaired weighted means sum(w x) / sum(w)")
     ap.add_argument("--expect-ref-events", type=int, default=None)
     ap.add_argument("--expect-test-events", type=int, default=None)
+    ap.add_argument("--expect-ref-runs", type=int, default=None)
+    ap.add_argument("--expect-test-runs", type=int, default=None)
     ap.add_argument("--mode", choices=["equivalence", "generation"], default="equivalence")
     ap.add_argument("--threshold", type=float, default=0.001)
     ap.add_argument("--alpha", type=float, default=0.05, help="family-wise level for the statement that a fail stands")
     ap.add_argument("--only", nargs="*", default=None, help="quantities to test (default: all)")
     ap.add_argument("--extra", action="append", default=[], metavar="NAME:DIFF:SE",
-                    help="a quantity measured elsewhere (relative difference and its standard error), "
-                         "for example the per-run cross-section; it takes part in the verdict")
+                    help="with --weighted: a per-run quantity measured elsewhere (relative difference and its "
+                         "standard error). NAME is cross_section_per_run or merging_survival_per_run")
     ap.add_argument("--result", default=None)
     a = ap.parse_args()
     ref, test = load(a.ref), load(a.test)
     paired = not (a.unpaired or a.weighted)
+    for name, df in (("reference", ref), ("test", test)):
+        if a.weighted != ("w" in df.columns):
+            die("%s: --weighted is for generator summaries (column w), and only for them" % name)
+    if a.mode == "generation":
+        if not a.weighted:
+            die("--mode generation is the rule of decision 0007 for generator summaries: use --weighted")
+        if a.only is not None:
+            die("--mode generation needs the full list of quantities: --only is refused")
+    if a.extra and not a.weighted:
+        die("--extra is for the per-run quantities of a generation test")
     info = {"mode": a.mode, "paired": paired, "threshold": a.threshold, "reference_events": len(ref),
             "test_events": len(test)}
 
@@ -190,7 +238,10 @@ def main():
             if "gen_event" not in df.columns:
                 die("%s has no gen_event column: make the summaries with event_summary.py --hepmc" % name)
         want = parse_subset(a)
-        on = ["run", "gen_event"]
+        for name, df in (("reference", ref), ("test", test)):
+            if "gen_file" not in df.columns:
+                die("%s has no gen_file column: make the summaries again with event_summary.py --hepmc" % name)
+        on = ["run", "gen_file", "gen_event"]
         if a.average_test_replicas:
             n = test.groupby(on).size()
             if n.nunique() != 1:
@@ -198,8 +249,8 @@ def main():
             info["test_replicas"] = int(n.iloc[0])
             test = test.drop(columns=[c for c in ("event_id",) if c in test.columns]).groupby(on, as_index=False).mean()
         for name, df in (("reference", ref), ("test", test)):
-            if df.duplicated(on).any():
-                die("%s: %d rows repeat an event" % (name, int(df.duplicated(on).sum())))
+            if df.duplicated(["run", "gen_event"]).any():
+                die("%s: %d rows repeat an event of a run" % (name, int(df.duplicated(["run", "gen_event"]).sum())))
         have = set(zip(test.run.astype(int), test.gen_event.astype(int)))
         if have != want:
             die("test does not hold the declared subset: %d declared events missing, %d events not declared"
@@ -207,11 +258,16 @@ def main():
         inref = set(zip(ref.run.astype(int), ref.gen_event.astype(int)))
         if want - inref:
             die("%d declared events are not in the reference" % len(want - inref))
+        files_ref = set(zip(ref.run.astype(int), ref.gen_file))
+        other = set(zip(test.run.astype(int), test.gen_file)) - files_ref
+        if other:
+            die("runs %s of the test were read from another generator file than in the reference"
+                % sorted({r for r, _ in other}))
         info["reference_events"] = len(ref)
         ref = test[on].merge(ref, on=on, how="left", validate="one_to_one").reset_index(drop=True)
         test = test.reset_index(drop=True)
-        if not ((ref.run.to_numpy() == test.run.to_numpy()).all()
-                and (ref.gen_event.to_numpy() == test.gen_event.to_numpy()).all()):
+        if ref.isna().any().any() or not ((ref.run.to_numpy() == test.run.to_numpy()).all()
+                                          and (ref.gen_event.to_numpy() == test.gen_event.to_numpy()).all()):
             die("internal: reference and test rows are not aligned")
         info["matched_events"] = len(test)
         info["subset_events"] = len(want)
@@ -221,25 +277,35 @@ def main():
         if len(ref) != a.expect_ref_events or len(test) != a.expect_test_events:
             die("reference has %d events (declared %d), test has %d (declared %d)"
                 % (len(ref), a.expect_ref_events, len(test), a.expect_test_events))
+        if a.expect_ref_runs is None or a.expect_test_runs is None:
+            die("an unpaired test needs --expect-ref-runs and --expect-test-runs")
+        ev = "event" if a.weighted else "event_id"
+        for name, df, runs in (("reference", ref, a.expect_ref_runs), ("test", test, a.expect_test_runs)):
+            if "run" not in df.columns or ev not in df.columns:
+                die("%s has no run and %s columns" % (name, ev))
+            if df.run.nunique() != runs:
+                die("%s has %d runs, declared %d" % (name, df.run.nunique(), runs))
+            if df.duplicated(["run", ev]).any():
+                die("%s: %d rows repeat an event of a run" % (name, int(df.duplicated(["run", ev]).sum())))
+            copies = df.drop(columns=["run"]).duplicated()
+            if copies.any():
+                die("%s: %d rows are copies of rows of another run" % (name, int(copies.sum())))
+        info["reference_runs"], info["test_runs"] = a.expect_ref_runs, a.expect_test_runs
 
-    # the quantities, from the reference
-    plan = []
+    # the quantities: a fixed list, whatever the reference holds
     if a.weighted:
-        if "w" not in ref.columns:
-            die("--weighted needs generator summaries with a column w")
-        plan += [(c[2:], "ratio", (c, "w")) for c in ref.columns if c.startswith("w_")]
+        plan = [(q, "ratio", ("w_" + q, "w")) for q in GENERATION]
     else:
-        plan += [(c, "mean", (c,)) for c in ref.columns if c not in KEYS and not c.startswith("res_")]
-        plan += [(n, "ratio", (num, den)) for n, num, den in RATIOS if num in ref.columns and den in ref.columns]
-        plan += [(n, "bias", (num, den, w)) for n, num, den, w in BIASES if num in ref.columns and w in ref.columns]
+        plan = [(c, "mean", (c,)) for c in DOWNSTREAM]
+        plan += [(n, "ratio", (num, den)) for n, num, den in RATIOS]
+        plan += [(n, "bias", (num, den, w)) for n, num, den, w in BIASES]
+    full = len(plan) + (len(PER_RUN) if a.weighted else 0)
     if a.only is not None:
         known = {p[0] for p in plan}
         unknown = [q for q in a.only if q not in known]
         if unknown or not a.only:
             die("--only selects nothing or names quantities that do not exist: %s" % unknown)
         plan = [p for p in plan if p[0] in a.only]
-    if not plan and not a.extra:
-        die("no quantity selected")
 
     rows, bad = [], []
     for name, kind, cols in plan:
@@ -247,13 +313,10 @@ def main():
             if kind == "mean":
                 tr, fr = mean_inf(ref, cols[0])
                 tt, ft = mean_inf(test, cols[0])
-                stable(column(ref, cols[0]), "reference " + name)
                 d, s = shift(tr, fr, tt, ft, tr, fr, paired)
             elif kind == "ratio":
                 tr, fr = ratio_inf(ref, *cols)
                 tt, ft = ratio_inf(test, *cols)
-                if tr == 0:
-                    raise Invalid("reference ratio is zero")
                 d, s = shift(tr, fr, tt, ft, tr, fr, paired)
             else:
                 tr, fr = ratio_inf(ref, cols[0], cols[1])
@@ -266,14 +329,19 @@ def main():
             rows.append({"quantity": name, "kind": kind, "reference": float(tr), "test": float(tt), "rel_diff": d, "std_err": s})
         except Invalid as e:
             bad.append("%s: %s" % (name, e))
+    given = set()
     for x in a.extra:
         try:
             n, d, s = x.split(":")
+            if n not in PER_RUN or n in given:
+                raise ValueError
+            given.add(n)
             d, s = float(d), float(s)
             if not (np.isfinite(d) and np.isfinite(s) and s >= 0):
                 raise ValueError
         except ValueError:
-            die("--extra %r is not NAME:DIFF:SE with a finite difference and a non-negative standard error" % x)
+            die("--extra %r is not NAME:DIFF:SE with one of the names %s, each once, a finite difference "
+                "and a non-negative standard error" % (x, PER_RUN))
         rows.append({"quantity": n, "kind": "given", "reference": None, "test": None, "rel_diff": d, "std_err": s})
     if bad:
         for b in bad:
@@ -281,39 +349,51 @@ def main():
         die("%d of %d quantities gave no valid result" % (len(bad), len(plan)))
 
     L, K = a.threshold, len(rows)
-    zf = statistics.NormalDist().inv_cdf(1 - a.alpha / (2 * K))
-    info.update({"quantities": K, "alpha": a.alpha, "familywise_z": zf})
+    nd = statistics.NormalDist()
+    zf = nd.inv_cdf(1 - a.alpha / (2 * K))
+    info.update({"quantities": K, "quantities_of_the_full_list": full, "alpha": a.alpha, "familywise_z": zf})
     for x in rows:
         d, s = x["rel_diff"], x["std_err"]
         x["two_se"] = 2 * s
+        x["interval"] = [d - 2 * s, d + 2 * s]
         if a.mode == "generation":
             x["verdict"] = "within" if abs(d) <= 2 * s else "beyond"
         else:
             x["verdict"] = "pass" if abs(d) + 2 * s < L else "fail" if abs(d) - 2 * s > L else "unresolved"
             x["fail_stands_familywise"] = bool(abs(d) - zf * s > L)
+            x["pass_probability_at_zero_shift"] = 1.0 if s == 0 else max(0.0, 2 * nd.cdf(L / s - 2) - 1)
     names = ("within", "beyond") if a.mode == "generation" else ("pass", "fail", "unresolved")
     n = {v: sum(x["verdict"] == v for x in rows) for v in names}
     info.update(n)
     head = "reference %d events, test %d events, " % (info["reference_events"], info["test_events"])
-    print(head + ("paired on %d events" % info["matched_events"] if paired else "unpaired"))
+    print(head + ("paired on %d events" % info["matched_events"] if paired else
+                  "unpaired, %d and %d runs" % (info["reference_runs"], info["test_runs"])))
     print("%-28s %14s %14s %11s %11s %11s  %s" % ("quantity", "reference", "test", "diff %", "std err %", "2 se %", "verdict"))
     for x in rows:
         r = "%14s %14s" % ("", "") if x["reference"] is None else "%14.6g %14.6g" % (x["reference"], x["test"])
         print("%-28s %s %+11.4f %11.4f %11.4f  %s" % (x["quantity"], r, 100 * x["rel_diff"], 100 * x["std_err"],
               100 * x["two_se"], x["verdict"]))
+    if K != full:
+        print("%d of the %d quantities of the full list were tested" % (K, full))
     if a.mode == "generation":
-        info["accepted"] = n["beyond"] == 0
-        print("generation rule (two standard errors): %d within, %d beyond: %s"
-              % (n["within"], n["beyond"], "accepted" if info["accepted"] else "not accepted"))
-        code = 0 if info["accepted"] else 1
+        result = "not accepted" if n["beyond"] else "accepted" if K == full else "incomplete"
+        info["result"] = result
+        info["missing"] = [q for q in PER_RUN if q not in given]
+        print("generation rule (two standard errors): %d within, %d beyond, %d of %d quantities: %s"
+              % (n["within"], n["beyond"], K, full, result))
+        code = {"accepted": 0, "not accepted": 1, "incomplete": 2}[result]
     else:
         stands = sum(x["verdict"] == "fail" and x["fail_stands_familywise"] for x in rows)
         info["fail_stands_familywise"] = stands
         can = sum(x["two_se"] < L for x in rows)
+        p90 = sum(x["pass_probability_at_zero_shift"] >= 0.9 for x in rows)
         info["resolvable"] = can
-        print("threshold %.3g%%: %d pass, %d fail (%d stand at family-wise %.2g over %d quantities), %d unresolved; "
-              "%d of %d have 2 se below the threshold" % (100 * L, n["pass"], n["fail"], stands, a.alpha, K, n["unresolved"], can, K))
-        code = 1 if n["fail"] else 2 if n["unresolved"] else 0
+        info["pass_probability_at_least_0.9_at_zero_shift"] = p90
+        print("threshold %.3g%%: %d pass, %d fail (%d stand at family-wise %.2g over %d quantities), %d unresolved"
+              % (100 * L, n["pass"], n["fail"], stands, a.alpha, K, n["unresolved"]))
+        print("power: %d of %d have 2 se below the threshold; %d of %d would pass with probability 0.9 at zero true shift"
+              % (can, K, p90, K))
+        code = 1 if stands else 4 if n["fail"] else 2 if n["unresolved"] or K != full else 0
     if a.result:
         with open(a.result, "w") as f:
             json.dump({"info": info, "quantities": rows}, f, indent=1)

@@ -14,8 +14,11 @@ and the standard error of a relative difference at --events events
 With common seeds the paired variance is 2 within^2 (1 - c), with c the correlation between the two simulations
 of an event. The paired figure above is an upper limit only if c is not negative, which is assumed and not
 measured here.
+The last field is the probability that a paired test with other seeds passes at 0.1% when there is no true
+shift: 2 Phi(0.001 / s - 2) - 1. The target of the page is 0.9.
 """
 import argparse
+from statistics import NormalDist
 import glob
 import json
 import os
@@ -34,7 +37,7 @@ def main():
     for p in a.paths:
         files += sorted(glob.glob(os.path.join(p, "*.parquet"))) if os.path.isdir(p) else [p]
     d = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
-    key = ["run", "gen_event"]
+    key = ["run", "gen_file", "gen_event"]
     reps = d.groupby(key).size()
     if reps.nunique() != 1 or reps.iloc[0] < 2:
         raise SystemExit("every generator event needs the same number of replicas, at least 2 (found %d to %d)" % (reps.min(), reps.max()))
@@ -43,7 +46,7 @@ def main():
     print("%d rows, %d generator events, %d to %d replicas each" % (len(d), len(reps), reps.min(), reps.max()))
     print("%-28s %12s %10s %10s %12s %12s" % ("quantity", "mean", "between %", "within %", "paired se %", "unpaired se %"))
     for c in d.columns:
-        if c in ("run", "event_id", "gen_event") or c.startswith("res_"):
+        if c in ("run", "event_id", "gen_event", "gen_file") or c.startswith("res_"):
             continue
         g = d.groupby(key)[c]
         m = d[c].mean()
@@ -52,6 +55,8 @@ def main():
         row = {"quantity": c, "mean": float(m), "between": between / m, "within": within / m,
                "paired_std_err": float(np.sqrt(2) * within / m / np.sqrt(a.events)),
                "unpaired_std_err": float(np.sqrt(2 * (between ** 2 + within ** 2)) / m / np.sqrt(a.events))}
+        # probability that d +- 2 s lies inside +-0.1% when there is no true shift
+        row["pass_probability_at_zero_shift"] = max(0.0, 2 * NormalDist().cdf(0.001 / row["paired_std_err"] - 2) - 1)
         rows.append(row)
         print("%-28s %12.6g %10.2f %10.2f %12.4f %12.4f" % (c, m, 100 * row["between"], 100 * row["within"],
               100 * row["paired_std_err"], 100 * row["unpaired_std_err"]))

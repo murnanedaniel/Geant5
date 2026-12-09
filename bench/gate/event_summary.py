@@ -12,8 +12,11 @@ Naming an event. event_id is the position of the event in the simulation output,
 changes from run to run. With --hepmc every event is traced back to its position in the generator file
 (gen_event, from 0): the particles of the truth record are looked up, by PDG code and momentum, among the
 particles of every generator event. One generator event must hold at least three of them and at least twice as
-many as any other, and no generator event may be used twice, or the tool stops. The summary then names an event by (run, gen_event), where run stands for the generator
-file. Without --hepmc there is no gen_event column and the summary cannot be used in a paired test.
+many as any other, and no generator event may be used twice, or the tool stops. An event with fewer than three
+particles stops the tool as well. The summary also carries gen_file, the first 16 hex digits of the SHA-256 of
+the generator file. An event is named by (run, gen_file, gen_event): the run number is given by the caller, and
+gen_file ties the position to the file that was read, so two files under one run number never pair.
+Without --hepmc there are no such columns and the summary cannot be used in a paired test.
 
 Residuals: a reconstructed track is matched to the particle named in majority_particle_id, and its five
 parameters are compared with those of the particle. phi, theta and q/p are taken at the vertex of the particle.
@@ -23,6 +26,7 @@ the vertex. Each absolute residual is clipped (CLIP below), so that a few mismat
 import argparse
 import glob
 import gzip
+import hashlib
 import os
 
 import numpy as np
@@ -79,6 +83,14 @@ def f32(x):
     return float(np.float32(x))
 
 
+def file_id(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 24), b""):
+            h.update(block)
+    return h.hexdigest()[:16]
+
+
 def gen_ordinals(t, hepmc, need=3):
     """Position in the generator file of every event of the particles table t (sorted by event_id)."""
     op = gzip.open if hepmc.endswith(".gz") else open
@@ -121,7 +133,7 @@ def gen_ordinals(t, hepmc, need=3):
         if m == 0:
             raise SystemExit("event at row %d has no particle: it cannot be traced to a generator event" % i)
         rank = sorted(votes.items(), key=lambda kv: -kv[1])
-        if not rank or rank[0][1] < min(need, m) or (len(rank) > 1 and 2 * rank[1][1] > rank[0][1]):
+        if not rank or rank[0][1] < need or (len(rank) > 1 and 2 * rank[1][1] > rank[0][1]):
             raise SystemExit("event at row %d is not traced to one generator event of %s: votes %s"
                              % (i, hepmc, rank[:3]))
         out[i] = rank[0][0]
@@ -202,6 +214,7 @@ def summarise(run_dir, run, hepmc=None):
         o = {"event_id": t.column("event_id").to_numpy(), "particles": counts}
         if hepmc:
             o["gen_event"] = gen_ordinals(t, hepmc)
+            o["gen_file"] = file_id(hepmc)
         tabs["particles"] = pd.DataFrame(o)
     t = read(run_dir, "calo_cells", ["event_id", "detector", "energy"])
     if t is not None:

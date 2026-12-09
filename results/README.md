@@ -111,5 +111,5 @@ times of every Geant4 run, `chain_62911058/` the stage records per node. `refere
 | `gate_stock_dd4hep_golden1024.json` | the stock DD4hep replicas against the reference |
 
 The gate files were written again on 2026-12-09 with the tool as it is after the review of the pull request:
-events named by generator file and position, declared coverage, interval verdicts. No new jobs were needed. The per-event summary
+events named by generator file and position, declared coverage, a fixed list of quantities, interval verdicts. No new jobs were needed. The per-event summary
 and the full outputs are not in the repository, and the full outputs are not kept (addendum to decision 0005).

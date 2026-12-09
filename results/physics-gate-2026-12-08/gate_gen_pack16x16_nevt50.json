@@ -5,14 +5,18 @@
   "threshold": 0.001,
   "reference_events": 102400,
   "test_events": 259268,
+  "reference_runs": 80,
+  "test_runs": 32,
   "quantities": 17,
+  "quantities_of_the_full_list": 17,
   "alpha": 0.05,
   "familywise_z": 2.973819901220312,
   "pass": 0,
   "fail": 0,
   "unresolved": 17,
   "fail_stands_familywise": 0,
-  "resolvable": 0
+  "resolvable": 0,
+  "pass_probability_at_least_0.9_at_zero_shift": 0
  },
  "quantities": [
   {
@@ -23,8 +27,13 @@
    "rel_diff": -0.0006160387633209365,
    "std_err": 0.0029433915144347084,
    "two_se": 0.005886783028869417,
+   "interval": [
+    -0.006502821792190353,
+    0.005270744265548481
+   ],
    "verdict": "unresolved",
-   "fail_stands_familywise": false
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
   },
   {
    "quantity": "central",
@@ -34,8 +43,13 @@
    "rel_diff": 0.0009700807051002343,
    "std_err": 0.004215516870136872,
    "two_se": 0.008431033740273744,
+   "interval": [
+    -0.00746095303517351,
+    0.00940111444537398
+   ],
    "verdict": "unresolved",
-   "fail_stands_familywise": false
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
   },
   {
    "quantity": "central_sumpt",
@@ -45,8 +59,13 @@
    "rel_diff": 0.0011600992770352129,
    "std_err": 0.005783329432774273,
    "two_se": 0.011566658865548547,
+   "interval": [
+    -0.010406559588513335,
+    0.012726758142583759
+   ],
    "verdict": "unresolved",
-   "fail_stands_familywise": false
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
   },
   {
    "quantity": "pt_1_2",
@@ -56,8 +75,13 @@
    "rel_diff": 0.003606044701468048,
    "std_err": 0.0047265849670933505,
    "two_se": 0.009453169934186701,
+   "interval": [
+    -0.005847125232718653,
+    0.013059214635654749
+   ],
    "verdict": "unresolved",
-   "fail_stands_familywise": false
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
   },
   {
    "quantity": "pt_2_5",
@@ -67,8 +91,13 @@
    "rel_diff": -0.0011175734580103638,
    "std_err": 0.004836660231246898,
    "two_se": 0.009673320462493796,
+   "interval": [
+    -0.01079089392050416,
+    0.008555747004483432
+   ],
    "verdict": "unresolved",
-   "fail_stands_familywise": false
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
   },
   {
    "quantity": "pt_5_10",
@@ -78,8 +107,13 @@
    "rel_diff": 0.0008295939342930966,
    "std_err": 0.0056405622331030985,
    "two_se": 0.011281124466206197,
+   "interval": [
+    -0.010451530531913101,
+    0.012110718400499293
+   ],
    "verdict": "unresolved",
-   "fail_stands_familywise": false
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
   },
   {
    "quantity": "pt_10_20",
@@ -89,8 +123,13 @@
    "rel_diff": -0.0005902975992981079,
    "std_err": 0.007067371360693247,
    "two_se": 0.014134742721386494,
+   "interval": [
+    -0.014725040320684602,
+    0.013544445122088387
+   ],
    "verdict": "unresolved",
-   "fail_stands_familywise": false
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
   },
   {
    "quantity": "pt_20_50",
@@ -100,8 +139,13 @@
    "rel_diff": -0.003614809432625619,
    "std_err": 0.009764585334091138,
    "two_se": 0.019529170668182275,
+   "interval": [
+    -0.023143980100807895,
+    0.015914361235556656
+   ],
    "verdict": "unresolved",
-   "fail_stands_familywise": false
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
   },
   {
    "quantity": "pt_50_inf",
@@ -111,8 +155,13 @@
    "rel_diff": 0.010712433303774173,
    "std_err": 0.016490541387475424,
    "two_se": 0.03298108277495085,
+   "interval": [
+    -0.022268649471176676,
+    0.04369351607872502
+   ],
    "verdict": "unresolved",
-   "fail_stands_familywise": false
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
   },
   {
    "quantity": "eta_0_0.5",
@@ -122,8 +171,13 @@
    "rel_diff": 0.007168226136447533,
    "std_err": 0.008818667565973859,
    "two_se": 0.017637335131947717,
+   "interval": [
+    -0.010469108995500184,
+    0.02480556126839525
+   ],
    "verdict": "unresolved",
-   "fail_stands_familywise": false
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
   },
   {
    "quantity": "eta_0.5_1",
@@ -133,8 +187,13 @@
    "rel_diff": -0.009731237071179807,
    "std_err": 0.007642893264821011,
    "two_se": 0.015285786529642022,
+   "interval": [
+    -0.02501702360082183,
+    0.005554549458462215
+   ],
    "verdict": "unresolved",
-   "fail_stands_familywise": false
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
   },
   {
    "quantity": "eta_1_1.5",
@@ -144,8 +203,13 @@
    "rel_diff": -0.0008823642498575743,
    "std_err": 0.008212908440645535,
    "two_se": 0.01642581688129107,
+   "interval": [
+    -0.017308181131148646,
+    0.015543452631433497
+   ],
    "verdict": "unresolved",
-   "fail_stands_familywise": false
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
   },
   {
    "quantity": "eta_1.5_2.5",
@@ -155,8 +219,13 @@
    "rel_diff": 0.0060607104523367865,
    "std_err": 0.008364824661405338,
    "two_se": 0.016729649322810677,
+   "interval": [
+    -0.01066893887047389,
+    0.022790359775147463
+   ],
    "verdict": "unresolved",
-   "fail_stands_familywise": false
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
   },
   {
    "quantity": "eta_2.5_4",
@@ -166,8 +235,13 @@
    "rel_diff": -0.0018714609681293904,
    "std_err": 0.011151535323066656,
    "two_se": 0.02230307064613331,
+   "interval": [
+    -0.024174531614262702,
+    0.02043160967800392
+   ],
    "verdict": "unresolved",
-   "fail_stands_familywise": false
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
   },
   {
    "quantity": "eta_4_inf",
@@ -177,8 +251,13 @@
    "rel_diff": -0.0009695453084261623,
    "std_err": 0.013903060842333614,
    "two_se": 0.02780612168466723,
+   "interval": [
+    -0.02877566699309339,
+    0.026836576376241067
+   ],
    "verdict": "unresolved",
-   "fail_stands_familywise": false
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
   },
   {
    "quantity": "cross_section_per_run",
@@ -188,8 +267,13 @@
    "rel_diff": 0.009,
    "std_err": 0.0059,
    "two_se": 0.0118,
+   "interval": [
+    -0.0028000000000000004,
+    0.0208
+   ],
    "verdict": "unresolved",
-   "fail_stands_familywise": false
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
   },
   {
    "quantity": "merging_survival_per_run",
@@ -199,8 +283,13 @@
    "rel_diff": -0.0001,
    "std_err": 0.0017,
    "two_se": 0.0034,
+   "interval": [
+    -0.0034999999999999996,
+    0.0033
+   ],
    "verdict": "unresolved",
-   "fail_stands_familywise": false
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
   }
  ]
 }
