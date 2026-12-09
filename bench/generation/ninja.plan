@@ -1,5 +1,5 @@
 # The process rebuilt in the image with the loop libraries linked (bench/generation/gen_build_process.sh)
-# against the present image process, two nodes of one job (bench/jobs/generation_followup_job.sh).
+# against the present image process, and the chunk-size study; three nodes of one job (bench/jobs/generation_followup_job.sh).
 # Plan lines as in followups.plan, plus:
 #   <node index> <seconds needed> timing2 <label> <events> <seed>   two image processes, one run each
 #   #tarball <label> <path>         process tarball of a pack step (default: G5_GEN_TARBALL)
@@ -17,3 +17,19 @@
 0 4200 timing2 timing2_ev7000 7000 51000003
 #tarball timing2_ev7000_a $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
 #tarball timing2_ev7000_b $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr8.tgz
+#
+# Third node, fixed cost per chunk (channel job) of event generation with the present process: the same 16
+# seeds at three chunk sizes, the ledger layout at 6,000 requested events per run, one wave each, one after the
+# other on the same node. The number of events per channel follows from the seed alone, so the three packs
+# generate the same number of events per channel and differ in the number of channel jobs. Run CPU against
+# the number of channel jobs gives the fixed cost per job; the kept channel logs (with the events of each job)
+# give the CPU of each job against its events. The parton-level events are kept to see which events the three
+# chunk sizes share.
+2 4800 pack chunk25_ev6000 16 16 6000 71000003 600 25 1 16
+2 4200 pack chunk50_ev6000 16 16 6000 71000003 600 50 1 16
+2 4200 pack chunk200_ev6000 16 16 6000 71000003 600 200 1 16
+#tarball chunk25_ev6000 $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr8.tgz
+#tarball chunk50_ev6000 $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr8.tgz
+#tarball chunk200_ev6000 $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr8.tgz
+#keep_logs chunk25_ev6000 chunk50_ev6000 chunk200_ev6000
+#keep_lhe chunk25_ev6000 chunk50_ev6000 chunk200_ev6000
