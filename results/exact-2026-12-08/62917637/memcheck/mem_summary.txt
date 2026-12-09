@@ -1,0 +1,5 @@
+pool all_ok events peak_sum_worker_rss_gib worker_peak_rss_mib...
+control True 512 18.93 4681.1 4813.4 4857.6 5049.1
+truth True 512 20.26 5107.7 5218.6 5345.4 5417.1
+truth-noadopt True 512 19.1 4759.9 4905.3 4972.4 5063.7
+all3 True 512 20.24 5104.2 5159.8 5332.7 5466.0

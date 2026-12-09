@@ -1,0 +1,13 @@
+[11:50:13 nid005531] role memcheck, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62917637/memcheck, commit 2990c2e455803086c8da345ca7ad099d9d2e8b82
+build_all3 rc=0 wall_s=76
+build_control rc=0 wall_s=82
+build_geant4 rc=0 wall_s=161
+build_truth-noadopt rc=0 wall_s=82
+build_truth rc=0 wall_s=82
+[11:54:34 nid005531] four pools side by side, 4 x 8 x 128 events each
+pool all_ok events peak_sum_worker_rss_gib worker_peak_rss_mib...
+control True 512 18.93 4681.1 4813.4 4857.6 5049.1
+truth True 512 20.26 5107.7 5218.6 5345.4 5417.1
+truth-noadopt True 512 19.1 4759.9 4905.3 4972.4 5063.7
+all3 True 512 20.24 5104.2 5159.8 5332.7 5466.0
+[12:04:41 nid005531] role memcheck done
