@@ -89,6 +89,33 @@ Per node: the result file (`<label>.json`), and in `<label>/` the node samples, 
 FxFx cross-sections and merging survivals of the Release 1 production job 43808127. The HepMC output itself (about
 40 kB per event) stays on `$PSCRATCH`.
 
+## physics-gate-2026-12-08
+
+The reference sample of the physics gate and its first uses (`docs/benchmarks/physics_gate.md`).
+
+| Job | QOS, nodes | Content |
+|---|---|---|
+| 62908101 | interactive, 4 | Geant4 for the 80 reference runs, 102,400 events |
+| 62910945 | interactive, 4 | chain, stopped after a minute (seed replay of the v23 config) |
+| 62911058 | debug, 8 | tracking, Pandora, tables and summaries of the 80 runs |
+| 62911514 | debug, 1 | the tables of run 1040 again |
+
+`reference_runs.txt` and `input_SHA256SUMS` name the generator files, `reference_g4_runs.json` the seed, host and
+times of every Geant4 run, `chain_62911058/` the stage records per node. `reference_means.json` and
+`power_replicas.json` hold the means and what the sample resolves.
+
+| File | Content |
+|---|---|
+| `gate_gen_*.json` | the generation layouts of job 62883241 against Release 1, 0.1% rule |
+| `gate_gen_*_rule0007.json` | the same under the rule of decision 0007 |
+| `gate_stock_dd4hep_golden1024.json` | the stock DD4hep replicas against the reference |
+| `gate_chain_determinism_golden1024.json` | the chain run twice on one Geant4 file: identical |
+
+The gate files were written again on 2026-12-09 with the tool as it is after the review of the pull request:
+events named by generator file and position, declared coverage, a fixed list of quantities, interval verdicts.
+No new jobs were needed. The per-event summary and the full outputs are not in the repository, and the full
+outputs are not kept (addendum to decision 0005).
+
 ## exact-2026-12-08
 
 WP2 exact speedups (`docs/benchmarks/exact_*.md`), from `bench/jobs/exact_job.sh`. Each job directory has one
