@@ -75,7 +75,7 @@ detector plugin includes this header, so the image's DD4hep runs on the rebuilt 
 
 ## Physics gate
 
-The gate and the timing are the ones of the truth-handler page ([exact_truth_handler.md](exact_truth_handler.md)):
+The gate and the timing are the ones of the truth-handler page (`docs/benchmarks/exact_truth_handler.md`, PR 27):
 three pools side by side (image build, unpatched Geant4 from source, patched Geant4), each 32 one-thread processes x 8
 golden events, fingerprints of all collections compared event by event.
 
