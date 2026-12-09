@@ -87,3 +87,20 @@ Per node: the result file (`<label>.json`), and in `<label>/` the node samples, 
 `compare_ev4375.json`; `compare_ev17500.json` pools three layouts that share seeds and is kept only as a record) and the per-run
 FxFx cross-sections and merging survivals of the Release 1 production job 43808127. The HepMC output itself (about
 40 kB per event) stays on `$PSCRATCH`.
+
+## physics-gate-2026-12-08
+
+The reference sample of the physics gate and its first uses (`docs/benchmarks/physics_gate.md`).
+
+| Job | QOS, nodes | Content |
+|---|---|---|
+| 62908101 | interactive, 4 | Geant4 for the 80 reference runs, 102,400 events |
+| 62910945 | interactive, 4 | chain, stopped after a minute (seed replay of the v23 config) |
+| 62911058 | debug, 8 | tracking, Pandora, tables and summaries of the 80 runs |
+| 62911514 | debug, 1 | the tables of run 1040 again |
+
+`reference_runs.txt` and `input_SHA256SUMS` name the generator files, `reference_g4_runs.json` the seed, host and
+times of every Geant4 run, `chain_62911058/` the stage records per node. `reference_means.json` and
+`power_replicas.json` hold the means and what the sample resolves. `gate_gen_*.json` are the generation layouts of
+job 62883241 against Release 1, and `gate_stock_dd4hep_golden1024.json` the stock DD4hep replicas against the
+reference. The per-event summary (29 MB) and the full outputs are not in the repository.

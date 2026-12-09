@@ -1,0 +1,674 @@
+{
+ "info": {
+  "reference_events": 101120,
+  "test_events": 1024,
+  "paired": true,
+  "threshold": 0.001,
+  "matched_events": 1024,
+  "pass": 1,
+  "fail": 0,
+  "unresolved": 65
+ },
+ "quantities": [
+  {
+   "quantity": "tracker_simhits",
+   "kind": "mean",
+   "reference": 4249.3125,
+   "test": 4246.744934082031,
+   "rel_diff": -0.0006042309004030064,
+   "std_err": 0.002632824457875388,
+   "resolves": 0.005265648915750776,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "tracker_simhit_de",
+   "kind": "mean",
+   "reference": 0.6503095090626851,
+   "test": 0.6488161115909674,
+   "rel_diff": -0.0022964410806019415,
+   "std_err": 0.004512744865898212,
+   "resolves": 0.009025489731796423,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "tracker_simhits_det0",
+   "kind": "mean",
+   "reference": 241.455078125,
+   "test": 242.80975341796875,
+   "rel_diff": 0.00561046511627907,
+   "std_err": 0.0060707701616919876,
+   "resolves": 0.012141540323383975,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "tracker_simhits_det1",
+   "kind": "mean",
+   "reference": 818.3203125,
+   "test": 817.5808715820312,
+   "rel_diff": -0.0009036081674542938,
+   "std_err": 0.0033750565592263115,
+   "resolves": 0.006750113118452623,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "tracker_simhits_det2",
+   "kind": "mean",
+   "reference": 242.912109375,
+   "test": 241.50537109375,
+   "rel_diff": -0.005791141021620796,
+   "std_err": 0.006122366891037511,
+   "resolves": 0.012244733782075022,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "tracker_simhits_det3",
+   "kind": "mean",
+   "reference": 361.5107421875,
+   "test": 360.034423828125,
+   "rel_diff": -0.0040837468630719066,
+   "std_err": 0.005186156246546382,
+   "resolves": 0.010372312493092764,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "tracker_simhits_det4",
+   "kind": "mean",
+   "reference": 981.1259765625,
+   "test": 982.9260864257812,
+   "rel_diff": 0.0018347387657476613,
+   "std_err": 0.004636651883301579,
+   "resolves": 0.009273303766603158,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "tracker_simhits_det5",
+   "kind": "mean",
+   "reference": 362.5771484375,
+   "test": 362.18438720703125,
+   "rel_diff": -0.0010832487159252206,
+   "std_err": 0.005865931740244283,
+   "resolves": 0.011731863480488566,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "tracker_simhits_det6",
+   "kind": "mean",
+   "reference": 303.3046875,
+   "test": 301.7386474609375,
+   "rel_diff": -0.005163256961079772,
+   "std_err": 0.005435778530340998,
+   "resolves": 0.010871557060681996,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "tracker_simhits_det7",
+   "kind": "mean",
+   "reference": 632.990234375,
+   "test": 634.358642578125,
+   "rel_diff": 0.002161815662884807,
+   "std_err": 0.0050735717854056344,
+   "resolves": 0.010147143570811269,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "tracker_simhits_det8",
+   "kind": "mean",
+   "reference": 305.1162109375,
+   "test": 303.60675048828125,
+   "rel_diff": -0.004947165686742052,
+   "std_err": 0.005968002055666634,
+   "resolves": 0.011936004111333267,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "tracker_hits",
+   "kind": "mean",
+   "reference": 4032.0732421875,
+   "test": 4029.5357055664062,
+   "rel_diff": -0.000629337928325199,
+   "std_err": 0.0026032511174811815,
+   "resolves": 0.005206502234962363,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "tracker_hit_channels",
+   "kind": "mean",
+   "reference": 19826.79296875,
+   "test": 19826.921142578125,
+   "rel_diff": 6.464677788637889e-06,
+   "std_err": 0.0036334803878087106,
+   "resolves": 0.007266960775617421,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "tracker_hits_det0",
+   "kind": "mean",
+   "reference": 237.0087890625,
+   "test": 238.51666259765625,
+   "rel_diff": 0.006362099655125527,
+   "std_err": 0.00600462595432626,
+   "resolves": 0.01200925190865252,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "tracker_hits_det1",
+   "kind": "mean",
+   "reference": 795.490234375,
+   "test": 795.0306396484375,
+   "rel_diff": -0.0005777503062920614,
+   "std_err": 0.0033105197613591112,
+   "resolves": 0.0066210395227182224,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "tracker_hits_det2",
+   "kind": "mean",
+   "reference": 238.60546875,
+   "test": 237.25445556640625,
+   "rel_diff": -0.0056621216214003895,
+   "std_err": 0.006055700828179163,
+   "resolves": 0.012111401656358326,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "tracker_hits_det3",
+   "kind": "mean",
+   "reference": 346.837890625,
+   "test": 345.531982421875,
+   "rel_diff": -0.0037651832121679686,
+   "std_err": 0.0051656661135791905,
+   "resolves": 0.010331332227158381,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "tracker_hits_det4",
+   "kind": "mean",
+   "reference": 930.369140625,
+   "test": 931.7595825195312,
+   "rel_diff": 0.0014945056040844003,
+   "std_err": 0.00462785469434727,
+   "resolves": 0.00925570938869454,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "tracker_hits_det5",
+   "kind": "mean",
+   "reference": 347.8076171875,
+   "test": 347.3388671875,
+   "rel_diff": -0.001347727815136668,
+   "std_err": 0.005802180491557934,
+   "resolves": 0.011604360983115868,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "tracker_hits_det6",
+   "kind": "mean",
+   "reference": 282.091796875,
+   "test": 280.70489501953125,
+   "rel_diff": -0.004916491265725502,
+   "std_err": 0.005332219966061285,
+   "resolves": 0.01066443993212257,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "tracker_hits_det7",
+   "kind": "mean",
+   "reference": 569.9833984375,
+   "test": 570.9879150390625,
+   "rel_diff": 0.001762361157037537,
+   "std_err": 0.005015947026353059,
+   "resolves": 0.010031894052706119,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "tracker_hits_det8",
+   "kind": "mean",
+   "reference": 283.87890625,
+   "test": 282.41070556640625,
+   "rel_diff": -0.005171925955994661,
+   "std_err": 0.005877391000303959,
+   "resolves": 0.011754782000607918,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "tracks",
+   "kind": "mean",
+   "reference": 62.0927734375,
+   "test": 62.11846923828125,
+   "rel_diff": 0.00041382916817388297,
+   "std_err": 0.001310256140858495,
+   "resolves": 0.00262051228171699,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "tracks_hits",
+   "kind": "mean",
+   "reference": 799.166015625,
+   "test": 799.3901977539062,
+   "rel_diff": 0.00028052009785591915,
+   "std_err": 0.001344238372970132,
+   "resolves": 0.002688476745940264,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "tracks_matched",
+   "kind": "mean",
+   "reference": 61.43359375,
+   "test": 61.4949951171875,
+   "rel_diff": 0.0009994754244293253,
+   "std_err": 0.001372668635308216,
+   "resolves": 0.002745337270616432,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "tracks_matched_prompt",
+   "kind": "mean",
+   "reference": 50.810546875,
+   "test": 50.8775634765625,
+   "rel_diff": 0.00131895060541995,
+   "std_err": 0.0013468260270907274,
+   "resolves": 0.002693652054181455,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "truth_tracks",
+   "kind": "mean",
+   "reference": 49.9599609375,
+   "test": 49.98297119140625,
+   "rel_diff": 0.0004605738970660099,
+   "std_err": 0.0011630774947890324,
+   "resolves": 0.002326154989578065,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "truth_tracks_hits",
+   "kind": "mean",
+   "reference": 661.8525390625,
+   "test": 661.5817260742188,
+   "rel_diff": -0.00040917420769413505,
+   "std_err": 0.0012633316125127394,
+   "resolves": 0.002526663225025479,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "particles",
+   "kind": "mean",
+   "reference": 7266.1181640625,
+   "test": 7282.063781738281,
+   "rel_diff": 0.0021945167028313266,
+   "std_err": 0.002997894762703972,
+   "resolves": 0.005995789525407944,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "calo_cells",
+   "kind": "mean",
+   "reference": 31114.07421875,
+   "test": 31086.255310058594,
+   "rel_diff": -0.0008940940519657816,
+   "std_err": 0.0015716715871033917,
+   "resolves": 0.0031433431742067834,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "calo_energy",
+   "kind": "mean",
+   "reference": 998.1505042092646,
+   "test": 997.9231074904815,
+   "rel_diff": -0.00022781806733971724,
+   "std_err": 0.0013639650867531639,
+   "resolves": 0.0027279301735063277,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "calo_energy_det9",
+   "kind": "mean",
+   "reference": 202.90229895919163,
+   "test": 202.7487213877826,
+   "rel_diff": -0.0007569040478930075,
+   "std_err": 0.005274280991846788,
+   "resolves": 0.010548561983693576,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "calo_energy_det10",
+   "kind": "mean",
+   "reference": 351.69174135863034,
+   "test": 352.0219541145733,
+   "rel_diff": 0.0009389266710309335,
+   "std_err": 0.0024346777854839675,
+   "resolves": 0.004869355570967935,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "calo_energy_det11",
+   "kind": "mean",
+   "reference": 200.81579506499713,
+   "test": 200.23334944978797,
+   "rel_diff": -0.002900397426510412,
+   "std_err": 0.005928583857229605,
+   "resolves": 0.01185716771445921,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "calo_energy_det12",
+   "kind": "mean",
+   "reference": 92.98780890871421,
+   "test": 93.21299651349432,
+   "rel_diff": 0.002421689546434729,
+   "std_err": 0.005299101065821425,
+   "resolves": 0.01059820213164285,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "calo_energy_det13",
+   "kind": "mean",
+   "reference": 54.94362634191566,
+   "test": 54.77381442378123,
+   "rel_diff": -0.0030906572689193114,
+   "std_err": 0.0062274341933365365,
+   "resolves": 0.012454868386673073,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "calo_energy_det14",
+   "kind": "mean",
+   "reference": 94.8092335758156,
+   "test": 94.93227160106204,
+   "rel_diff": 0.0012977430636864613,
+   "std_err": 0.005611717504995517,
+   "resolves": 0.011223435009991034,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "calo_cells_det9",
+   "kind": "mean",
+   "reference": 7374.1630859375,
+   "test": 7365.776428222656,
+   "rel_diff": -0.001137302988434996,
+   "std_err": 0.004023676481524242,
+   "resolves": 0.008047352963048484,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "calo_cells_det10",
+   "kind": "mean",
+   "reference": 13673.7607421875,
+   "test": 13658.784484863281,
+   "rel_diff": -0.0010952551830172568,
+   "std_err": 0.0021120929562687433,
+   "resolves": 0.004224185912537487,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "calo_cells_det11",
+   "kind": "mean",
+   "reference": 7363.6796875,
+   "test": 7357.620422363281,
+   "rel_diff": -0.000822858325438093,
+   "std_err": 0.004542562100532241,
+   "resolves": 0.009085124201064483,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "calo_cells_det12",
+   "kind": "mean",
+   "reference": 1013.8125,
+   "test": 1016.2130737304688,
+   "rel_diff": 0.0023678675597990258,
+   "std_err": 0.00427798195993539,
+   "resolves": 0.00855596391987078,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "calo_cells_det13",
+   "kind": "mean",
+   "reference": 657.5771484375,
+   "test": 656.3877563476562,
+   "rel_diff": -0.0018087491219394112,
+   "std_err": 0.004981946724943398,
+   "resolves": 0.009963893449886796,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "calo_cells_det14",
+   "kind": "mean",
+   "reference": 1031.0810546875,
+   "test": 1031.47314453125,
+   "rel_diff": 0.0003802706314576157,
+   "std_err": 0.0042100657173662,
+   "resolves": 0.0084201314347324,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "calo_clusters",
+   "kind": "mean",
+   "reference": 266.04296875,
+   "test": 266.675537109375,
+   "rel_diff": 0.0023776924545200933,
+   "std_err": 0.0021893105823221734,
+   "resolves": 0.004378621164644347,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "calo_cluster_energy",
+   "kind": "mean",
+   "reference": 1342.0655824330843,
+   "test": 1342.1772529295258,
+   "rel_diff": 8.320792806491531e-05,
+   "std_err": 0.0011526451194571099,
+   "resolves": 0.0023052902389142198,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "pfos",
+   "kind": "mean",
+   "reference": 268.6240234375,
+   "test": 269.2559814453125,
+   "rel_diff": 0.0023525744262390437,
+   "std_err": 0.0021749760344652713,
+   "resolves": 0.0043499520689305425,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "pfo_energy",
+   "kind": "mean",
+   "reference": 1371.2635877750163,
+   "test": 1370.0956195764998,
+   "rel_diff": -0.0008517459436166024,
+   "std_err": 0.002407563466273494,
+   "resolves": 0.004815126932546988,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "pfos_charged",
+   "kind": "mean",
+   "reference": 61.7705078125,
+   "test": 61.79144287109375,
+   "rel_diff": 0.00033891673122223454,
+   "std_err": 0.001334138304538483,
+   "resolves": 0.002668276609076966,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "pfo_energy_charged",
+   "kind": "mean",
+   "reference": 651.6219811025076,
+   "test": 649.541763594425,
+   "rel_diff": -0.0031923685333066247,
+   "std_err": 0.005475352713814002,
+   "resolves": 0.010950705427628004,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "pfos_photon",
+   "kind": "mean",
+   "reference": 134.935546875,
+   "test": 135.28271484375,
+   "rel_diff": 0.0025728429371661816,
+   "std_err": 0.003145803878247388,
+   "resolves": 0.006291607756494776,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "pfo_energy_photon",
+   "kind": "mean",
+   "reference": 348.376289946189,
+   "test": 349.62332288664993,
+   "rel_diff": 0.003579557439610944,
+   "std_err": 0.004881725494923517,
+   "resolves": 0.009763450989847034,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "pfos_neutral_hadron",
+   "kind": "mean",
+   "reference": 71.91796875,
+   "test": 72.18182373046875,
+   "rel_diff": 0.0036688324914453314,
+   "std_err": 0.003984955188291384,
+   "resolves": 0.007969910376582769,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "pfo_energy_neutral_hadron",
+   "kind": "mean",
+   "reference": 371.2653167263197,
+   "test": 370.93053309542483,
+   "rel_diff": -0.0009017368868357761,
+   "std_err": 0.005859259171371257,
+   "resolves": 0.011718518342742514,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "hits_per_track",
+   "kind": "ratio",
+   "reference": 12.870515703883113,
+   "test": 12.868800657136484,
+   "rel_diff": -0.0001332539259566158,
+   "std_err": 0.000621342582076096,
+   "resolves": 0.001242685164152192,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "matched_fraction",
+   "kind": "ratio",
+   "reference": 0.9893839548306937,
+   "test": 0.9899631441544035,
+   "rel_diff": 0.00058540399900544,
+   "std_err": 0.00040667898758270246,
+   "resolves": 0.0008133579751654049,
+   "verdict": "pass"
+  },
+  {
+   "quantity": "res_abs_d0",
+   "kind": "ratio",
+   "reference": 0.04484454398568503,
+   "test": 0.04457091931681638,
+   "rel_diff": -0.0061016267431773345,
+   "std_err": 0.0062170615071073495,
+   "resolves": 0.012434123014214699,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "res_abs_z0",
+   "kind": "ratio",
+   "reference": 0.13310408755428424,
+   "test": 0.13267985473396698,
+   "rel_diff": -0.003187226088336611,
+   "std_err": 0.008392889270200782,
+   "resolves": 0.016785778540401565,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "res_abs_phi",
+   "kind": "ratio",
+   "reference": 0.0016441916483373113,
+   "test": 0.0016337323569907876,
+   "rel_diff": -0.006361357787640313,
+   "std_err": 0.005063509223684109,
+   "resolves": 0.010127018447368219,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "res_abs_theta",
+   "kind": "ratio",
+   "reference": 0.0005375942138647892,
+   "test": 0.0005331472757260108,
+   "rel_diff": -0.008271923365411972,
+   "std_err": 0.006577635665757703,
+   "resolves": 0.013155271331515407,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "res_abs_qop_rel",
+   "kind": "ratio",
+   "reference": 0.011339136297532847,
+   "test": 0.011376673439190339,
+   "rel_diff": 0.003310405719848279,
+   "std_err": 0.010627564030482869,
+   "resolves": 0.021255128060965738,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "energy_per_pfo",
+   "kind": "ratio",
+   "reference": 5.104769001027432,
+   "test": 5.088450077216852,
+   "rel_diff": -0.0031967996607279794,
+   "std_err": 0.003074695488134972,
+   "resolves": 0.006149390976269944,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "bias_d0",
+   "kind": "bias / mean abs residual",
+   "reference": -0.0001845189824831538,
+   "test": -1.5252539535759444e-05,
+   "rel_diff": 0.003774515869788451,
+   "std_err": 0.008371087179138193,
+   "resolves": 0.016742174358276386,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "bias_z0",
+   "kind": "bias / mean abs residual",
+   "reference": -0.0005930733588469927,
+   "test": 0.0001349545210657876,
+   "rel_diff": 0.0054696132424623435,
+   "std_err": 0.01129963120254585,
+   "resolves": 0.0225992624050917,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "bias_phi",
+   "kind": "bias / mean abs residual",
+   "reference": 7.042648237676968e-06,
+   "test": 5.0050072113348376e-06,
+   "rel_diff": -0.0012392965433212697,
+   "std_err": 0.006124272546061755,
+   "resolves": 0.01224854509212351,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "bias_theta",
+   "kind": "bias / mean abs residual",
+   "reference": -6.7731720182971e-06,
+   "test": -1.2428047232644556e-06,
+   "rel_diff": 0.010287252266490339,
+   "std_err": 0.007896288547958796,
+   "resolves": 0.015792577095917592,
+   "verdict": "unresolved"
+  },
+  {
+   "quantity": "bias_qop_rel",
+   "kind": "bias / mean abs residual",
+   "reference": 0.00220452138004417,
+   "test": 0.0023161312824453053,
+   "rel_diff": 0.009842892745316011,
+   "std_err": 0.01198022904241187,
+   "resolves": 0.02396045808482374,
+   "verdict": "unresolved"
+  }
+ ]
+}
