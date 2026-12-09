@@ -134,6 +134,7 @@ def cpu_topology():
 
 
 CORE_OFFSET = 0  # --core-offset: leave the first cores to another measurement on the same node
+CORE_LIST = None  # --core-list: the physical cores to pin to, in order, instead of a contiguous block
 
 
 def pin_sets(n_procs, threads, policy):
@@ -142,7 +143,8 @@ def pin_sets(n_procs, threads, policy):
     layout fits on physical cores, both hardware threads of each core once it does not."""
     if policy == "none":
         return [None] * n_procs
-    cores = cpu_topology()[CORE_OFFSET:]
+    cores = cpu_topology()
+    cores = [cores[i] for i in CORE_LIST] if CORE_LIST else cores[CORE_OFFSET:]
     total = n_procs * threads
     sets = []
     if total <= len(cores):
@@ -711,6 +713,13 @@ def main(argv=None):
                        help="kill test (issue 1): every worker stops tracks at the calorimeter envelopes")
         p.add_argument("--core-offset", type=int, default=0,
                        help="skip this many physical cores when pinning, to share a node between measurements")
+        p.add_argument("--suspend-test", type=int, default=0,
+                       help="suspend every N-th secondary track once (G5SuspendTestAction of bench/plugin), "
+                            "a test of truth bookkeeping for resumed tracks, not a physics run")
+        p.add_argument("--core-list", default=None,
+                       type=lambda t: [int(x) for x in t.split(",")],
+                       help="comma-separated physical cores to pin to (with --pin compact), for pools that share "
+                            "a node evenly across sockets and core complexes")
 
     p = sub.add_parser("throughput")
     common(p)
@@ -792,10 +801,13 @@ def main(argv=None):
     if os.path.isdir(args.out_dir):
         shutil.rmtree(args.out_dir)
     sys.path.insert(0, HERE)
-    global CORE_OFFSET
+    global CORE_OFFSET, CORE_LIST
     CORE_OFFSET = args.core_offset
+    CORE_LIST = args.core_list
     if getattr(args, "kill_calo", False):
         STEERING_EXTRA.append("--kill-calo")
+    if getattr(args, "suspend_test", 0):
+        STEERING_EXTRA.extend(["--suspend-test", str(args.suspend_test)])
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     return args.fn(args)
 

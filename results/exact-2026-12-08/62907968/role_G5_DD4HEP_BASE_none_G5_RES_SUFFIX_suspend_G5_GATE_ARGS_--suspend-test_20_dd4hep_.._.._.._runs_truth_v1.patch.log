@@ -1,0 +1,8 @@
+[06:32:37 nid006179] role dd4hep:../../../runs/truth_v1.patch, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62907968/truth_v1-suspend, commit 3173d8fcaf43c796a4ee680506203bc11c2dbbcf
+DD4hep base patches: none
+build_candidate rc=0 wall_s=77
+build_control rc=0 wall_s=82
+[06:36:05 nid006179] gate: image, control, candidate side by side
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62907968/truth_v1-suspend/fingerprint_image.json
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62907968/truth_v1-suspend/fingerprint_control.json
+[2026-12-09T06:43:45.275] error: *** STEP 62907968.1 ON nid006179 CANCELLED AT 2026-12-09T06:43:45 DUE TO TIME LIMIT ***

@@ -1,0 +1,58 @@
+[05:44:17 nid200040] role dd4hep:dd4hep/truth-handler-path-compression.patch, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62906408/truth-handler-path-compression-suspend, commit 55ecdd6961fdfe65b2cdd97e255ae0c9f82d10e5
+DD4hep base patches: none
+build_candidate rc=0 wall_s=72
+build_control rc=0 wall_s=65
+[05:47:55 nid200040] gate: image, control, candidate side by side
+grep: /pscratch/sd/d/danieltm/geant5_wp2/62906408/truth-handler-path-compression-suspend/gate_image/w000/log.txt: No such file or directory
+ls: cannot access '/pscratch/sd/d/danieltm/geant5_wp2/62906408/truth-handler-path-compression-suspend/gate_image/*/edm4hep.root': No such file or directory
+ls: cannot access '/pscratch/sd/d/danieltm/geant5_wp2/62906408/truth-handler-path-compression-suspend/gate_image/*/edm4hep.root.fp.json': No such file or directory
+usage: bitwise.py merge [-h] -o OUT fingerprints [fingerprints ...]
+bitwise.py merge: error: the following arguments are required: fingerprints
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62906408/truth-handler-path-compression-suspend/gate_image/*//bench.json': No such file or directory
+grep: /pscratch/sd/d/danieltm/geant5_wp2/62906408/truth-handler-path-compression-suspend/gate_control/w000/log.txt: No such file or directory
+ls: cannot access '/pscratch/sd/d/danieltm/geant5_wp2/62906408/truth-handler-path-compression-suspend/gate_control/*/edm4hep.root': No such file or directory
+ls: cannot access '/pscratch/sd/d/danieltm/geant5_wp2/62906408/truth-handler-path-compression-suspend/gate_control/*/edm4hep.root.fp.json': No such file or directory
+usage: bitwise.py merge [-h] -o OUT fingerprints [fingerprints ...]
+bitwise.py merge: error: the following arguments are required: fingerprints
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62906408/truth-handler-path-compression-suspend/gate_control/*//bench.json': No such file or directory
+grep: /pscratch/sd/d/danieltm/geant5_wp2/62906408/truth-handler-path-compression-suspend/gate_candidate/w000/log.txt: No such file or directory
+ls: cannot access '/pscratch/sd/d/danieltm/geant5_wp2/62906408/truth-handler-path-compression-suspend/gate_candidate/*/edm4hep.root': No such file or directory
+ls: cannot access '/pscratch/sd/d/danieltm/geant5_wp2/62906408/truth-handler-path-compression-suspend/gate_candidate/*/edm4hep.root.fp.json': No such file or directory
+usage: bitwise.py merge [-h] -o OUT fingerprints [fingerprints ...]
+bitwise.py merge: error: the following arguments are required: fingerprints
+cp: cannot stat '/pscratch/sd/d/danieltm/geant5_wp2/62906408/truth-handler-path-compression-suspend/gate_candidate/*//bench.json': No such file or directory
+Traceback (most recent call last):
+  File "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/Geant5_run4/bench/gate/bitwise.py", line 222, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/Geant5_run4/bench/gate/bitwise.py", line 211, in main
+    rep = compare(load(a.reference), load(a.candidate))
+                  ~~~~^^^^^^^^^^^^^
+  File "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/Geant5_run4/bench/gate/bitwise.py", line 141, in load
+    with open(path) as f:
+         ~~~~^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62906408/truth-handler-path-compression-suspend/fingerprint_image.json'
+Traceback (most recent call last):
+  File "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/Geant5_run4/bench/gate/bitwise.py", line 222, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/Geant5_run4/bench/gate/bitwise.py", line 211, in main
+    rep = compare(load(a.reference), load(a.candidate))
+                  ~~~~^^^^^^^^^^^^^
+  File "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/Geant5_run4/bench/gate/bitwise.py", line 141, in load
+    with open(path) as f:
+         ~~~~^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62906408/truth-handler-path-compression-suspend/fingerprint_image.json'
+Traceback (most recent call last):
+  File "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/Geant5_run4/bench/gate/bitwise.py", line 222, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/Geant5_run4/bench/gate/bitwise.py", line 211, in main
+    rep = compare(load(a.reference), load(a.candidate))
+                  ~~~~^^^^^^^^^^^^^
+  File "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/Geant5_run4/bench/gate/bitwise.py", line 141, in load
+    with open(path) as f:
+         ~~~~^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62906408/truth-handler-path-compression-suspend/fingerprint_control.json'
+[05:48:34 nid200040] long run skipped (G5_LONGRUN=0)
+[05:48:34 nid200040] role dd4hep:dd4hep/truth-handler-path-compression.patch done

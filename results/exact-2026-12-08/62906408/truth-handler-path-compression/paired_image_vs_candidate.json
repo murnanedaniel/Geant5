@@ -1,0 +1,21 @@
+{
+ "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62906408/truth-handler-path-compression/plugin_gate_image",
+ "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62906408/truth-handler-path-compression/plugin_gate_candidate",
+ "workers": 32,
+ "loop": {
+  "pairs": 32,
+  "reference_s": 7425.883,
+  "candidate_s": 7126.896,
+  "ratio_of_sums": 0.95974,
+  "mean_log_ratio": -0.04138,
+  "stderr_log_ratio": 0.00153
+ },
+ "event": {
+  "pairs": 224,
+  "reference_s": 6479.086,
+  "candidate_s": 6224.613,
+  "ratio_of_sums": 0.96072,
+  "mean_log_ratio": -0.03803,
+  "stderr_log_ratio": 0.00089
+ }
+}

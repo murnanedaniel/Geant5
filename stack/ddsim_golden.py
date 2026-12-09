@@ -18,6 +18,7 @@ Benchmark hooks (off by default, so the default run is the unmodified reference)
   --profile-steps       also attach the stepping and tracking profiler (slows the run)
   --tag-log DIR         write the step context log for the call-graph profile (bench/telemetry)
   --kill-calo           kill test (issue 1): stop every track entering the ECal or HCal envelope
+  --suspend-test N      suspend every N-th secondary track once (test of the truth handler with resumed tracks)
 Other test modes:
   --gun PARTICLE        particle gun in place of the HepMC3 input (single-particle battery)
 """
@@ -44,6 +45,9 @@ def parse_args(argv=None):
     ap.add_argument("--tag-log", default=None, help="directory for the step context log of bench/telemetry")
     ap.add_argument("--kill-calo", action="store_true",
                     help="stop every track that enters a calorimeter envelope (G5KillCaloAction of bench/plugin)")
+    ap.add_argument("--suspend-test", type=int, default=0, metavar="N",
+                    help="test of truth bookkeeping: suspend every N-th secondary track once with fSuspendAndWait "
+                         "(G5SuspendTestAction of bench/plugin); not a physics run")
     ap.add_argument("--gun", default=None, help="particle name, for example e-, gamma, pi+, neutron, mu-, geantino")
     ap.add_argument("--gun-energy", type=float, default=10.0, help="GeV")
     ap.add_argument("--gun-eta", type=float, nargs=2, default=[-3.0, 3.0], metavar=("MIN", "MAX"))
@@ -94,7 +98,7 @@ def build(a):
     sim.printLevel = a.print_level
     sim.ui.commandsConfigure = ["/run/verbose 0", "/event/verbose 0", "/tracking/verbose 0"] + list(a.ui)
 
-    if a.bench_json or a.kill_calo:
+    if a.bench_json or a.kill_calo or a.suspend_test:
         # Load the plugin library here, in the main thread. Left to the plugin service, the
         # first load happens inside the worker threads and the run can hang before the
         # first event.
@@ -103,6 +107,8 @@ def build(a):
     if a.kill_calo:
         # First in the stepping sequence. Setting sim.action.step again appends.
         sim.action.step = ("G5KillCaloAction/G5KillCalo", {})
+    if a.suspend_test:
+        sim.action.step = ("G5SuspendTestAction/G5SuspendTest", {"Every": a.suspend_test})
     if a.bench_json:
         sim.action.run = ("G5BenchRunAction/G5Run", {"OutputJson": a.bench_json})
         sim.action.event = ("G5BenchEventAction/G5Event", {})
