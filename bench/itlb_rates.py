@@ -25,7 +25,7 @@ print("window %.1f-%.1f s" % (lo, hi), dict(c))
 print({k: round(min(v), 1) for k, v in run.items()})
 g = lambda k: next(v for n, v in c.items() if k in n)
 i, cy = g("instructions"), g("cycles")
-h, m = g("tlb_hit"), g("tlb_miss_l2_tlb_miss") if any("l2_tlb_miss" in k for k in c) else 0
+h, m = g("tlb_hit"), g("l2_tlb_miss")  # a missing counter is an error
 print("IPC %.2f, L1 iTLB miss L2 hit per 1000 instr %.3f, walks per 1000 instr %.4f" % (i / cy, 1000 * h / i, 1000 * m / i))
 print("cycle share at 7 cycles per L2 hit and 30 per walk: %.2f%% + %.2f%%" % (100 * 7 * h / cy, 100 * 30 * m / cy))
 print("fetch stalled %.1f%%" % (100 * g("ic_fetch_stall") / cy))

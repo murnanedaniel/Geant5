@@ -4,7 +4,7 @@ WP2, idea P14 of the [register](../ideas.md), for [decision 0009](../decisions/0
 on 2026-12-09 on Perlmutter CPU nodes with the golden ttbar events at pileup 0. The decision asks what such a
 record saves on the CPU. Whether the dataset adopts it is a later decision.
 
-On the CPU it saves no measurable Geant4 time. It removes 73% of the particles and 10% of the Geant4 output, and
+On this workload the screens resolve no saving of Geant4 CPU. It removes 73% of the particles and 10% of the Geant4 output, and
 it makes the published truth tables about half as large.
 
 ## Definition
@@ -65,8 +65,9 @@ particle links of every hit collection, and the `producedBySecondary` bit of hit
 tracker collections and their links to particles keep their content. Hit positions, times and energies are identical in both.
 
 The stages after Geant4 were then run on the output of the handler (job 62936159, the same 256 events). The list
-of what differs is that of the offline projection with inner tracker hits kept. Every fitted quantity of the truth
-tracks is identical, and the vertex matching too.
+of what differs is that of the offline projection with inner tracker hits kept. Every fitted quantity of the published truth
+tracks is identical, and so are the classification, contamination and match ratio of the vertices. The truth
+vertex number changes, and with it the truth residuals in the ACTS vertex performance file.
 
 | 256 events, MB | Stock | `backscatter` |
 |---|---|---|
@@ -75,14 +76,14 @@ tracks is identical, and the vertex matching too.
 | Published reco tables | 409 | 369 |
 
 Tracking used 1.99 CPU-s per event in place of 2.43 with this record. The two arms shared the node, so this is
-indicative. The particle writer takes most of the tracking time (R01 in the register), and it has fewer particles to
-propagate.
+indicative. The particle writer takes most of the tracking time (R01 in the register) and has fewer particles to
+propagate. We expect that to be the reason, and did not isolate it.
 
 ## Cost on the CPU
 
 | Against the stock handler | `backscatter` | `none` |
 |---|---|---|
-| Event CPU, one thread, 256 paired events, log ratio | -0.0004 (0.0013) | -0.0029 (0.0006) |
+| Event CPU, one thread, 224 pairs of events, log ratio | -0.0004 (0.0013) | -0.0029 (0.0006) |
 | The same for the control with the stock rule | -0.0020 (0.0007) | |
 | Loop CPU-s per event at 16 x 8, two pools each (stock 22.36, 22.17) | 22.26, 22.26 | 22.24, 22.13 |
 | Summed peak RSS at 16 x 8, GiB (stock 71.0, 71.9) | 70.6, 70.6 | 69.5, 71.6 |
@@ -107,6 +108,7 @@ The register expected more, because truth and end-of-event work are 11% of Geant
 
 The cost is one entry per track in a map from track to recorded ancestor, whether or not the track has a record.
 A shorter record leaves that map as it is. The time is open to X19, dense arrays in place of the map, which would
-keep the output bit-identical. These functions bound that idea at about 3.4% on this build. The profile lists self time, so
-allocator calls made by the handler are not in this figure.
+keep the output bit-identical. The three `Geant4ParticleHandler` functions have 3.4% self time. That is the size of the
+target, and no bound on the gain: part of it is other work, and the allocator and tree calls made from them are not
+in it.
 
