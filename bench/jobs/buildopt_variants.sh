@@ -12,13 +12,16 @@
 #   V_G4_TAR    a Geant4 install prefix made outside the build (post-link layout), as a tar
 #               file holding bo-<variant>-g4; the DD4hep is that of V_BUILD_OF
 # No variant here changes -march, -ffp-contract or the math flags, so the arithmetic of
-# every build is that of the image build. Every variant carries the exact patches of
+# every build is that of the image build. Every variant but `image` carries the exact patches of
 # stack/patches (the reference `combined` is that build with the image's flags).
 variant() {
-    V_CXX=""; V_LD=""; V_CMAKE=""; V_BUILD_OF=""; V_PRELOAD=""; V_RUN_ENV=""; V_TREE="$1"; V_PROFILE=""; V_PRELOAD_G4=""; V_G4_TAR=""
+    V_CXX=""; V_LD=""; V_CMAKE=""; V_BUILD_OF=""; V_PRELOAD=""; V_RUN_ENV=""; V_TREE="$1"; V_PROFILE=""; V_PRELOAD_G4=""; V_G4_TAR=""; V_IMAGE=""
     local nointerp="-fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt"
     case "$1" in
     combined) ;;
+    # the image build as shipped (no exact patches), and the same under the TBB allocator
+    image) V_IMAGE=1 ;;
+    image-tbbmalloc) V_IMAGE=1; V_PRELOAD=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2 ;;
     # (a) link-time optimisation inside each shared library
     lto) V_CMAKE="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON" ;;
     # (d) calls inside a library bound at link time, calls between libraries without PLT stubs

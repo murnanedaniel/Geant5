@@ -12,7 +12,7 @@
 #      and timed against it (bench/paired_timing.py)
 #   3. G5_MT_GATE=1: threaded gate, the pools at 16 processes x 8 threads x 16 events, on
 #      DD4hep builds that also carry the per-event seeding patch
-#   4. G5_LONGRUN=<variant>: instead of 2 and 3, the long run of the ledger convention
+#   4. G5_LONGRUN_OF=<variant>: instead of 2 and 3, the long run of the ledger convention
 #      (16 x 8, 1,024 events per process, seed 3001) of that one variant
 # G5_GATE=0 skips step 2.
 role="${1:?role}"
@@ -102,9 +102,10 @@ build_variant() {  # build_variant <variant>: Geant4, DD4hep and, for the thread
 builds=()
 for v in "${vars[@]}"; do
     variant "$v"; b="${V_BUILD_OF:-$v}"
+    [ -n "$V_IMAGE" ] && continue
     [[ " ${builds[*]} " == *" $b "* ]] || builds+=("$b")
 done
-export G5_BUILD_JOBS=$(( 256 / ${#builds[@]} )) G5_DD4HEP_PATCHES=0
+export G5_BUILD_JOBS=$(( 256 / (${#builds[@]} > 0 ? ${#builds[@]} : 1) )) G5_DD4HEP_PATCHES=0
 stamp "builds: ${builds[*]}"
 for b in "${builds[@]}"; do ( build_variant "$b" ) & done
 wait
@@ -126,6 +127,7 @@ done
 pool_env() {  # pool_env <variant> [mt]: env assignments of a pool
     variant "$1"; local b="${V_BUILD_OF:-$1}" g="${V_BUILD_OF:-$1}"
     [ -n "$V_G4_TAR" ] && g="$1"
+    [ -n "$V_IMAGE" ] && { echo "G5_G4_PREFIX= G5_DD4HEP_PREFIX= G5_PRELOAD='$V_PRELOAD' G5_RUN_ENV='$V_RUN_ENV'"; return; }
     [ -n "$V_PRELOAD_G4" ] && V_PRELOAD="$(ls /tmp/g5install/bo-$b-g4/lib/libG4*.so | paste -sd:)${V_PRELOAD:+:$V_PRELOAD}"
     echo "G5_G4_PREFIX=/tmp/g5install/bo-$g-g4 G5_DD4HEP_PREFIX=/tmp/g5install/bo-$b-dd4hep${2:-} G5_PRELOAD='$V_PRELOAD' G5_RUN_ENV='$V_RUN_ENV'"
 }
@@ -136,7 +138,7 @@ digest_pool() {  # digest_pool <pool dir> <tag>
         python3 $1/bitwise.py merge $(ls "$0"/*/edm4hep.root.fp.json | sort) -o "$3/fingerprint_$2.json"
     ' "$1" "$gate" "$2" "$res"
     mkdir -p "$res/plugin_$2" && for d in "$1"/*/; do cp "$d/bench.json" "$res/plugin_$2/$(basename "$d").json"; done
-    rm -f "$1"/*/edm4hep.root
+    [ "${G5_UNORDERED:-0}" = 1 ] || rm -f "$1"/*/edm4hep.root
 }
 # compare_all <prefix> <summary file>: every candidate against the reference; the comparison
 # counts only if all workers of both pools ended well and 256 events were compared.
@@ -261,6 +263,15 @@ if [ "${G5_GATE:-1}" != 0 ]; then
         digest_pool "$scr/gate_$v" "gate_$v"
     done
     compare_all gate_ "$res/gate_summary.txt"
+    # G5_UNORDERED=1: also compare the tracker hits without regard to their order.
+    if [ "${G5_UNORDERED:-0}" = 1 ]; then
+        for v in "${vars[@]:1}"; do
+            inimage python3 "$gate/unordered.py" "$scr/gate_${vars[0]}" "$scr/gate_$v" --json "$res/unordered_${vars[0]}_vs_$v.json" \
+                > "$res/unordered_${vars[0]}_vs_$v.txt" 2>&1
+            echo "== unordered ${vars[0]} vs $v"; cat "$res/unordered_${vars[0]}_vs_$v.txt"
+        done
+        rm -f "$scr"/gate_*/*/edm4hep.root
+    fi
     for v in "${vars[@]:1}"; do
         inimage python3 "$G5_REPO_DIR/bench/paired_timing.py" "$res/plugin_gate_${vars[0]}" "$res/plugin_gate_$v" \
             --json "$res/paired_${vars[0]}_vs_$v.json" > "$res/paired_${vars[0]}_vs_$v.txt" 2>&1
