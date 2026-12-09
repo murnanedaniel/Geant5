@@ -51,6 +51,7 @@ build_key() {  # build_key <variant>
       sha256sum "${g4_patches[@]}" "${mt_patches[@]}" "$G5_REPO_DIR/stack/build_geant4.sh" "$G5_REPO_DIR/stack/build_dd4hep.sh" | cut -d' ' -f1
       [ -n "$V_PROFILE" ] && sha256sum "${G5_PROFILE_TAR:?variant $1 needs G5_PROFILE_TAR}" | cut -d' ' -f1
       [ "$V_TREE" = "$1" ] || echo "tree=$V_TREE"
+      [ -z "$V_DD_PATCH" ] || sha256sum "$G5_REPO_DIR/$V_DD_PATCH" | cut -d' ' -f1
       echo "cxx=$V_CXX ld=$V_LD cmake=$V_CMAKE image=${G5_IMAGE_DIGEST:-}"; } | sha256sum | cut -c1-12
 }
 
@@ -58,6 +59,7 @@ build_variant() {  # build_variant <variant>: Geant4, DD4hep and, for the thread
     local v="$1" key tar t0 rc t
     key="$(build_key "$v")"; tar="$cache/$v-$key.tar"
     variant "$v"; t="$V_TREE"
+    local extra=(); [ -z "$V_DD_PATCH" ] || extra=("$G5_REPO_DIR/$V_DD_PATCH")
     export G5_CXX_FLAGS="-march=x86-64 -mtune=generic${V_CXX:+ $V_CXX}" G5_LD_FLAGS="$V_LD" G5_CMAKE_EXTRA="$V_CMAKE"
     echo "variant $v key $key cxx='$G5_CXX_FLAGS' ld='$G5_LD_FLAGS' cmake='$G5_CMAKE_EXTRA'" > "$res/build_$v.status"
     if [ -f "$tar" ]; then
@@ -71,7 +73,7 @@ build_variant() {  # build_variant <variant>: Geant4, DD4hep and, for the thread
         { mkdir -p "/tmp/g5src/bo-$t-g4.x" && tar -xzf "$src/geant4.tar.gz" -C "/tmp/g5src/bo-$t-g4.x" &&
           "$G5_REPO_DIR/stack/patch_source.sh" "/tmp/g5src/bo-$t-g4.x/geant4-v11.3.2" "/tmp/g5src/bo-$t-g4" "${g4_patches[@]}" &&
           rm -rf "/tmp/g5src/bo-$t-g4.x" &&
-          "$G5_REPO_DIR/stack/patch_source.sh" "$src/DD4hep" "/tmp/g5src/bo-$t-dd4hep" "${dd_patches[@]}" &&
+          "$G5_REPO_DIR/stack/patch_source.sh" "$src/DD4hep" "/tmp/g5src/bo-$t-dd4hep" "${dd_patches[@]}" "${extra[@]}" &&
           inimage "$G5_REPO_DIR/stack/build_geant4.sh" "/tmp/g5src/bo-$t-g4" "/tmp/g5build/bo-$t-g4" "/tmp/g5install/bo-$v-g4" &&
           G5_G4_PREFIX="/tmp/g5install/bo-$v-g4" inimage "$G5_REPO_DIR/stack/build_dd4hep.sh" "/tmp/g5src/bo-$t-dd4hep" "/tmp/g5build/bo-$t-dd4hep" "/tmp/g5install/bo-$v-dd4hep"
         } > "$res/build_$v.log" 2>&1
@@ -87,7 +89,7 @@ build_variant() {  # build_variant <variant>: Geant4, DD4hep and, for the thread
         else
             t0=$(date +%s)
             rm -rf "/tmp/g5src/bo-$t-dd4hepmt" "/tmp/g5build/bo-$t-dd4hepmt" "/tmp/g5install/bo-$v-dd4hepmt"
-            { "$G5_REPO_DIR/stack/patch_source.sh" "$src/DD4hep" "/tmp/g5src/bo-$t-dd4hepmt" "${mt_patches[@]}" &&
+            { "$G5_REPO_DIR/stack/patch_source.sh" "$src/DD4hep" "/tmp/g5src/bo-$t-dd4hepmt" "${mt_patches[@]}" "${extra[@]}" &&
               G5_G4_PREFIX="/tmp/g5install/bo-$v-g4" inimage "$G5_REPO_DIR/stack/build_dd4hep.sh" "/tmp/g5src/bo-$t-dd4hepmt" "/tmp/g5build/bo-$t-dd4hepmt" "/tmp/g5install/bo-$v-dd4hepmt"
             } > "$res/build_mt_$v.log" 2>&1
             rc=$?
