@@ -35,9 +35,24 @@ sampler=$!
 t0=$(date +%s.%N)
 "$repo/stack/run_in_image.sh" bash "$repo/bench/generation/gen_pack.sh" "$1" "$local" "$2" "${@:3}" > "$out/pack.log" 2>&1
 rc=$?
+# The container runtime sometimes fails to start (job 62932659: "pasta failed with exit code 1", the network
+# set-up). If no run directory was made, the start is tried once more; the time of the failed start stays in
+# the measured window.
+if [ "$rc" != 0 ] && ! ls -d "$out"/run_* > /dev/null 2>&1; then
+    cp "$out/pack.log" "$out/pack.log.failed_start"; sleep 5
+    "$repo/stack/run_in_image.sh" bash "$repo/bench/generation/gen_pack.sh" "$1" "$local" "$2" "${@:3}" > "$out/pack.log" 2>&1
+    rc=$?
+fi
 t1=$(date +%s.%N)
 kill "$sampler" 2>/dev/null; wait "$sampler" 2>/dev/null
 rm -rf "$local"
 echo "{\"t0\": $t0, \"t1\": $t1, \"rc\": $rc}" > "$out/node.json"
 python3 "$here/gen_summary.py" --label "$label" --out-dir "$out" --result "$result" --tarball "$tarball" \
     --args "$*"
+# Nonzero when the container failed or no run ended well, so that the job script records the step as failed.
+python3 - "$result" "$rc" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+bad = sys.argv[2] != "0" or not d.get("runs_ok") or bool(d.get("runs_failed"))
+sys.exit(1 if bad else 0)
+PY
