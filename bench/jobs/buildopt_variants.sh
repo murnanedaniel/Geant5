@@ -44,6 +44,11 @@ variant() {
     # an instrumented training run (G5_BOLT_TRAIN in buildopt_role.sh).
     bolt-base) V_CXX="$nointerp -fno-reorder-blocks-and-partition"; V_LD="-Wl,-Bsymbolic-functions -Wl,--emit-relocs"; V_CMAKE="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON" ;;
     bolt) V_BUILD_OF=bolt-base; V_G4_TAR="${G5_BOLT_G4_TAR:?variant bolt needs G5_BOLT_G4_TAR}" ;;
+    # The same on top of the profile-guided build (the profile of pgo-gen applies: the two
+    # flags added here do not change what the instrumented build counts).
+    pgo-bolt-base) V_TREE=pgo; V_PROFILE=1; V_LD="-Wl,-Bsymbolic-functions -Wl,--emit-relocs"; V_CMAKE="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON"
+         V_CXX="$nointerp -fno-reorder-blocks-and-partition -fprofile-use -fprofile-correction -Wno-missing-profile -Wno-error=coverage-mismatch" ;;
+    pgo-bolt) V_BUILD_OF=pgo-bolt-base; V_G4_TAR="${G5_PGO_BOLT_G4_TAR:?variant pgo-bolt needs G5_PGO_BOLT_G4_TAR}" ;;
     # (e) another allocator under the combined build: the TBB allocator that the image ships
     tbbmalloc) V_BUILD_OF=combined; V_PRELOAD=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2 ;;
     *) echo "unknown variant $1" >&2; return 1 ;;

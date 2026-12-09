@@ -187,26 +187,27 @@ if [ -n "${G5_BOLT_TRAIN:-}" ]; then
     # Post-link layout of the Geant4 libraries of the role's only variant with llvm-bolt
     # (G5_BOLT_TAR, from boltbuild_role.sh): instrumented copies, a training run on them
     # (the same events as the PGO training, 512 on), then the rewrite from the profile. The
-    # result is a Geant4 prefix bo-bolt-g4 in one tar file. A library that llvm-bolt cannot
+    # result is a Geant4 prefix bo-<name>-g4 for a variant <name>-base, in one tar file. A library that llvm-bolt cannot
     # instrument or rewrite stays as built, and bolt_libs.txt says which.
-    v="${vars[0]}"
+    v="${vars[0]}"; o="${v%-base}"
+    [ "$o" != "$v" ] || { stamp "the BOLT step needs a variant named <name>-base"; exit 1; }
     mkdir -p /tmp/g5bolt/tool /tmp/g5bolt/prof /tmp/g5bolt/log && tar -xf "${G5_BOLT_TAR:?}" -C /tmp/g5bolt/tool || exit 1
-    rm -rf /tmp/g5install/bo-bolt-inst-g4 /tmp/g5install/bo-bolt-g4
-    cp -a "/tmp/g5install/bo-$v-g4" /tmp/g5install/bo-bolt-inst-g4
-    cp -a "/tmp/g5install/bo-$v-g4" /tmp/g5install/bo-bolt-g4
+    rm -rf /tmp/g5install/bo-$o-inst-g4 /tmp/g5install/bo-$o-g4
+    cp -a "/tmp/g5install/bo-$v-g4" /tmp/g5install/bo-$o-inst-g4
+    cp -a "/tmp/g5install/bo-$v-g4" /tmp/g5install/bo-$o-g4
     stamp "llvm-bolt: instrumenting the Geant4 libraries of $v"
     inimage bash -c '
         cd /tmp/g5install/bo-$0-g4/lib
         for f in libG4*.so; do
             ( /tmp/g5bolt/tool/bin/llvm-bolt "$f" -instrument -instrumentation-file=/tmp/g5bolt/prof/$f \
-                  -instrumentation-file-append-pid -o /tmp/g5install/bo-bolt-inst-g4/lib/$f.new > /tmp/g5bolt/log/instr_$f.log 2>&1 \
-              && mv /tmp/g5install/bo-bolt-inst-g4/lib/$f.new /tmp/g5install/bo-bolt-inst-g4/lib/$f \
+                  -instrumentation-file-append-pid -o /tmp/g5install/bo-$1-inst-g4/lib/$f.new > /tmp/g5bolt/log/instr_$f.log 2>&1 \
+              && mv /tmp/g5install/bo-$1-inst-g4/lib/$f.new /tmp/g5install/bo-$1-inst-g4/lib/$f \
               && echo "$f instrumented" || echo "$f not instrumented" ) &
-        done; wait' "$v" | sort | tee "$res/bolt_instrumented.txt"
+        done; wait' "$v" "$o" | sort | tee "$res/bolt_instrumented.txt"
     grep -q " instrumented" "$res/bolt_instrumented.txt" || { stamp "no library instrumented"; tar -czf "$res/bolt_logs.tar.gz" -C /tmp/g5bolt log; exit 1; }
     stamp "training run on the instrumented libraries"
     cl="$(seq -s, 0 2 62),$(seq -s, 64 2 126)"
-    ( eval "export $(pool_env "$v")"; export G5_G4_PREFIX=/tmp/g5install/bo-bolt-inst-g4
+    ( eval "export $(pool_env "$v")"; export G5_G4_PREFIX=/tmp/g5install/bo-$o-inst-g4
       bench throughput --input "$G5_INPUT" --result "$res/train_pool_bolt.json" --out-dir "$scr/train_bolt" \
         --procs 32 --threads 1 --events-per-proc "${G5_PGO_EVENTS:-2}" --first-event 512 --seed 5001 --pin compact --core-list "$cl" \
         --label "BOLT training $v" > "$res/train_pool_bolt.log" 2>&1 )
@@ -219,15 +220,15 @@ if [ -n "${G5_BOLT_TRAIN:-}" ]; then
         for f in libG4*.so; do
             ( ls /tmp/g5bolt/prof/$f.*.fdata > /dev/null 2>&1 || { echo "$f no profile"; exit 0; }
               /tmp/g5bolt/tool/bin/merge-fdata /tmp/g5bolt/prof/$f.*.fdata > /tmp/g5bolt/prof/$f.merged 2> /tmp/g5bolt/log/merge_$f.log \
-              && /tmp/g5bolt/tool/bin/llvm-bolt "$f" -data=/tmp/g5bolt/prof/$f.merged -o /tmp/g5install/bo-bolt-g4/lib/$f.new \
+              && /tmp/g5bolt/tool/bin/llvm-bolt "$f" -data=/tmp/g5bolt/prof/$f.merged -o /tmp/g5install/bo-$1-g4/lib/$f.new \
                   -reorder-blocks=ext-tsp -reorder-functions=hfsort -split-functions -split-all-cold -dyno-stats > /tmp/g5bolt/log/opt_$f.log 2>&1 \
-              && mv /tmp/g5install/bo-bolt-g4/lib/$f.new /tmp/g5install/bo-bolt-g4/lib/$f \
+              && mv /tmp/g5install/bo-$1-g4/lib/$f.new /tmp/g5install/bo-$1-g4/lib/$f \
               && echo "$f rewritten" || echo "$f not rewritten" ) &
-        done; wait' "$v" | sort | tee "$res/bolt_libs.txt"
+        done; wait' "$v" "$o" | sort | tee "$res/bolt_libs.txt"
     tar -czf "$res/bolt_logs.tar.gz" -C /tmp/g5bolt log
-    rm -f /tmp/g5install/bo-bolt-g4/lib/*.new
-    btar="$cache/bolt-g4-$(build_key "$v")-${SLURM_JOB_ID:-nojob}.tar"
-    tar -cf "$btar.tmp" -C /tmp/g5install bo-bolt-g4 && mv "$btar.tmp" "$btar"
+    rm -f /tmp/g5install/bo-$o-g4/lib/*.new
+    btar="$cache/$o-g4-$(build_key "$v")-${SLURM_JOB_ID:-nojob}.tar"
+    tar -cf "$btar.tmp" -C /tmp/g5install "bo-$o-g4" && mv "$btar.tmp" "$btar"
     echo "bolt $btar rewritten $(grep -c " rewritten" "$res/bolt_libs.txt") sha256 $(sha256sum "$btar" | cut -d' ' -f1)" | tee "$res/bolt.txt"
     stamp "role $role done"
     exit 0
