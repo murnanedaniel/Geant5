@@ -50,7 +50,8 @@ build_key() {  # build_key <variant>
     { git -C "$src/DD4hep" rev-parse HEAD; sha256sum "$src/geant4.tar.gz" | cut -d' ' -f1
       sha256sum "${g4_patches[@]}" "${mt_patches[@]}" "$G5_REPO_DIR/stack/build_geant4.sh" "$G5_REPO_DIR/stack/build_dd4hep.sh" | cut -d' ' -f1
       [ -n "$V_PROFILE" ] && sha256sum "${G5_PROFILE_TAR:?variant $1 needs G5_PROFILE_TAR}" | cut -d' ' -f1
-      echo "cxx=$V_CXX ld=$V_LD cmake=$V_CMAKE tree=$V_TREE image=${G5_IMAGE_DIGEST:-}"; } | sha256sum | cut -c1-12
+      [ "$V_TREE" = "$1" ] || echo "tree=$V_TREE"
+      echo "cxx=$V_CXX ld=$V_LD cmake=$V_CMAKE image=${G5_IMAGE_DIGEST:-}"; } | sha256sum | cut -c1-12
 }
 
 build_variant() {  # build_variant <variant>: Geant4, DD4hep and, for the threaded gate, DD4hep with the seeding patch
