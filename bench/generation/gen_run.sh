@@ -52,14 +52,16 @@ setkey collier "$(ls -d $sp/collier-*/lib | head -1)"
 # the directory above the run's out dir. The value goes on the line after "#NAME" of Cards/MadLoopParams.dat.
 mlp="$(dirname "$out")/MLPARAMS"
 if [ -f "$mlp" ]; then
-    python3 - "$proc/Cards/MadLoopParams.dat" "$mlp" <<'PY' || exit 3
+    # Both the card and the copy the executables read (with -x MadGraph does not rewrite the copy at launch).
+    python3 - "$mlp" "$proc/Cards/MadLoopParams.dat" "$proc/SubProcesses/MadLoopParams.dat" <<'PY' || exit 3
 import sys
-card, req = sys.argv[1], dict(l.strip().split("=", 1) for l in open(sys.argv[2]) if "=" in l)
-lines = open(card).read().split("\n")
-for k, v in req.items():
-    i = lines.index("#" + k)
-    lines[i + 1] = v
-open(card, "w").write("\n".join(lines))
+req = dict(l.strip().split("=", 1) for l in open(sys.argv[1]) if "=" in l)
+for card in sys.argv[2:]:
+    lines = open(card).read().split("\n")
+    for k, v in req.items():
+        i = lines.index("#" + k)
+        lines[i + 1] = v
+    open(card, "w").write("\n".join(lines))
 PY
 fi
 { grep -E "= (nevents|iseed|event_norm|ptj|ickkw|parton_shower|ebeam1|req_acc|nevt_job)\b" "$proc/Cards/run_card.dat"
@@ -72,7 +74,7 @@ t_gen0=$(now)
     | while IFS= read -r line; do echo "$(date +%s.%N) $line"; done > "$out/mg.log"
 rc=${PIPESTATUS[0]}
 t_gen1=$(now)
-# The MadLoop settings in force (MadGraph writes SubProcesses/MadLoopParams.dat from the card at launch).
+# The MadLoop settings in force (SubProcesses/MadLoopParams.dat, read by the executables).
 for k in MLReductionLib MLStabThres CTStabThres NRotations_DP NRotations_QP; do
     echo "MadLoop in force: $k = $(sed -n "/^#$k\$/{n;p}" "$proc/SubProcesses/MadLoopParams.dat" 2>/dev/null)"
 done >> "$out/cards_used.txt"
