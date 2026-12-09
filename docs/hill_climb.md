@@ -20,8 +20,9 @@ other rows are imported from earlier ColliderML studies, with the timing convent
 | Event generation (MadGraph NLO + Pythia) | 411 | measured | 8,759 events per node-hour, tarball staging included; the node is 3% busy |
 | Event generation, 16 runs per node, channels split (pinned image) | 49.6 | measured, accepted under decision 0007 | 72,639 events per node-hour, long run, start-up and the wait for the last run included; the node is 71% busy |
 | Geant4, as shipped | 258 | measured | 13,963 events per node-hour, 16 x 8 threads, long run, start-up and exit included |
-| Geant4, as shipped (earlier figure) | 552 | imported | 6,517 events per node-hour in a run of 32 events per process, see issue #12 |
-| Geant4, first optimisation round | 165 | imported | 21,846 events per node-hour; a short run as well, and not yet shown equivalent to stock |
+| Geant4, three exact speedups together | 241 | measured, bit-identical to stock | 14,930 events per node-hour, long run; stock in the same job 258.2 ([combined](benchmarks/exact_combined.md)) |
+| Geant4, as shipped (earlier figure) | 552 | withdrawn | 6,517 events per node-hour in a run of 32 events per process, see issue #12 |
+| Geant4, first optimisation round | 165 | withdrawn | 21,846 events per node-hour; a short run as well, and not yet shown equivalent to stock |
 | Digitisation and tracking | 57.5 | measured | v23 layout, 16 runs x 16 threads on CFS; 16% of the cores busy, 7.9 node-ms of CPU; not yet in the ledger (identity check pending) ([chain](benchmarks/chain.md)) |
 | Pandora particle flow | 48.9 | measured | v23 layout; 80% of it is merging the slice files; 7.4 node-ms of CPU |
 | Reco tables | 38.3 | measured | v23 layout; waits on CFS; 2.1 node-ms of CPU |
@@ -34,11 +35,19 @@ them. With the node filled and the intermediate files off CFS, outputs identical
 ([chain](benchmarks/chain.md), step 2), all on scratch. Tracking is 16.9 and Pandora 7.0. Tables and packaging are 7.5
 and 8.0. Their CPU work is 16.3 node-ms at low packing. The earlier last line of this table ("about 330, 9 times over budget, before
 generation") rested on the imported optimisation row, which failed the physics gate and was measured on a short run.
-What replaces it is a decision for the ledger's owner (issue #12).
+Both imported Geant4 rows are withdrawn (issue #12).
 
 With generation packed on the node ([generation on the whole node](benchmarks/generation_packed.md)), the
 measured chain is 467 node-ms per event with the stages after Geant4 as production runs them, 13 times the budget.
-With those stages packed it is 347, 9.6 times the budget. The packed generation row is accepted under decision 0007, at two standard errors.
+With those stages packed it is 347, 9.6 times the budget. With the three exact Geant4 speedups, which leave the
+output bit-identical, it is 330, 9.2 times the budget.
+
+| Packed chain today | node-ms per event |
+|---|---|
+| Generation | 49.6 |
+| Geant4 with the three exact speedups | 241.1 |
+| Stages after Geant4 | 39.4 |
+| Total | 330.1 | The packed generation row is accepted under decision 0007, at two standard errors.
 
 Disk: 1.76 MB per event as written today, about 1.0 MB as a lossless compact copy.
 
