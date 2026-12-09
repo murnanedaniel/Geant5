@@ -19,3 +19,8 @@
 # Step 2, fourth node: the Release 1 process in its own environment and the image process in the image, one
 # run each, the same cards and seed, with the time per task of every channel job kept.
 3 5400 timing timing_ev7000 7000 51000003
+# Issue 39, after the timing on the fourth node: the unsplit counterpart of pack16x16_ev7000_nevt50 with the
+# same seeds. The parton-level events of both are kept, for bench/generation/gen_lhe_match.py. In job
+# 62910565 these two settings were given by hand (after_timing.plan in the result directory, KEEP_LHE files).
+#after_timing 3000 pack pair16x16_ev7000_unsplit 16 16 7000 43000003 600 -1 1 16
+#keep_lhe pack16x16_ev7000_nevt50 pair16x16_ev7000_unsplit

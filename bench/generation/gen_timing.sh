@@ -18,6 +18,9 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 r1="${G5_GEN_R1_TARBALL:-/global/cfs/cdirs/m4958/data/ColliderML/simulation/hard_scatter/ttbar/v1/madgraph_process.tgz}"
 work="/tmp/g5tim_${USER}_${SLURM_JOB_ID:-nojob}_$$"
 mkdir -p "$res" "$out" "$work"
+res="$(cd "$res" && pwd)"
+out="$(cd "$out" && pwd)"
+fail=0
 
 # Release 1 build, Release 1 environment.
 bash "$here/gen_ttbar_release1.sh" "$r1" "$work/r1" "$res/${label}_release1.json" "$events" "$seed" \
@@ -26,6 +29,8 @@ proc="$(dirname "$(dirname "$(ls "$work"/r1/process/*/bin/generate_events | head
 ( cd "$proc" && find SubProcesses -path '*/G*' -name '*log*.txt' | tar -czf "$res/${label}_release1_channel_logs.tgz" -T - )
 cp "$work/r1/mg.log" "$res/${label}_release1_mg.log" 2>/dev/null
 cp "$proc/Events/run_build/events.lhe.gz" "$res/${label}_release1_events.lhe.gz" 2>/dev/null
+[ -s "$res/${label}_release1_channel_logs.tgz" ] && [ -s "$res/${label}_release1.json" ] \
+    || { echo "timing $label: the Release 1 run left no result or no channel logs" >&2; fail=1; }
 rm -rf "$work"
 
 # Image build, pinned image: one run with all cores.
@@ -36,7 +41,8 @@ cp "$out/${label}_image/run_0/time.txt" "$res/${label}_image_time.txt" 2>/dev/nu
 cp "$out/${label}_image/run_0/events.lhe.gz" "$res/${label}_image_events.lhe.gz" 2>/dev/null
 
 python3 "$here/gen_mint_times.py" "release1=$res/${label}_release1_channel_logs.tgz" \
-    "image=$res/${label}_image_channel_logs.tgz" --json "$res/${label}_tasks.json" > "$res/${label}_tasks.txt" 2>&1
+    "image=$res/${label}_image_channel_logs.tgz" --json "$res/${label}_tasks.json" --require log_MINT2.txt \
+    > "$res/${label}_tasks.txt" 2>&1 || { echo "timing $label: no time per task for event generation" >&2; fail=1; }
 
 # Optional steps after the timing, on the same node: lines "<seconds needed> pack <label> <slots> <cores>
 # <events> <first seed> <window> <nevt_job> <shower_jobs> <max runs>" in <result dir>/after_timing.plan. A line
@@ -51,3 +57,4 @@ if [ -f "$res/after_timing.plan" ]; then
         echo "$(date +%T) done $lab rc=$?"
     done
 fi
+exit $fail

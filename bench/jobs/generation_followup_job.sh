@@ -37,15 +37,27 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
         timing) read -r events seed <<< "$rest"
                 bash "$gen/gen_timing.sh" "$label" "$res" "$tarball" "$outroot" "$events" "$seed" ;;
         esac
-        echo "$(date +%T) $(hostname) done $label rc=$?"
+        rc=$?
+        echo "$(date +%T) $(hostname) done $label rc=$rc"
+        [ "$rc" = 0 ] || echo "$label $rc" >> "$res/FAILED"
     done
 }
 export -f node_steps
 export end gen plan res tarball outroot
 
+# Plan lines "#keep_lhe <label> ..." name the packs whose parton-level events are kept, and lines
+# "#after_timing <seconds needed> pack <label> ..." are steps that follow the timing on its node.
+for lab in $(sed -n 's/^#keep_lhe //p' "$gen/$plan"); do mkdir -p "$outroot/$lab" && touch "$outroot/$lab/KEEP_LHE"; done
+sed -n 's/^#after_timing //p' "$gen/$plan" > "$res/after_timing.plan"
+[ -s "$res/after_timing.plan" ] || rm -f "$res/after_timing.plan"
+rm -f "$res/FAILED"
+
 mapfile -t nodes < <(scontrol show hostnames "$SLURM_JOB_NODELIST")
 for k in "${!nodes[@]}"; do
     srun -N1 -n1 -w "${nodes[$k]}" --overlap bash -c "node_steps $k" > "$res/node_$k.log" 2>&1 &
 done
-wait
-echo "done"
+rc=0
+for p in $(jobs -p); do wait "$p" || rc=1; done
+if [ -s "$res/FAILED" ]; then echo "failed steps:"; cat "$res/FAILED"; rc=1; fi
+echo "done rc=$rc"
+exit $rc

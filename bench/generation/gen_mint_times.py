@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Time per task of a MadGraph5_aMC@NLO process, summed over its channel logs.
 
-    gen_mint_times.py <label>=<dir or .tgz> [<label>=<dir or .tgz> ...] [--json out.json]
+    gen_mint_times.py <label>=<dir or .tgz> [<label>=<dir or .tgz> ...] [--json out.json] [--require log_MINT2.txt]
 
 Every channel job of an NLO run ends its log with a table "Time spent in <task> : <seconds>"
 and with the MadLoop statistics (loop points tried, reduction tool per point, points redone in
@@ -29,7 +29,8 @@ def logs(src):
     else:
         with tarfile.open(src) as t:
             for m in t:
-                if m.isfile() and os.path.basename(m.name).startswith("log_MINT") and m.name.endswith(".txt"):
+                if (m.isfile() and os.path.basename(m.name).startswith("log_MINT") and m.name.endswith(".txt")
+                        and "/G" in os.path.dirname("/" + m.name)):
                     yield os.path.basename(m.name), io.TextIOWrapper(t.extractfile(m), errors="replace").read()
 
 
@@ -37,16 +38,17 @@ def collect(src):
     out = {}
     for name, text in logs(src):
         d = out.setdefault(name, {"files": 0, "time_s": collections.Counter(), "unit": collections.Counter(),
-                                  "loop_points": 0, "quadruple": 0})
+                                  "loop_points": 0, "quadruple": 0, "incomplete": 0})
+        if "Time spent in Total" not in text:
+            d["incomplete"] += 1  # a job that did not reach its summary: counted, not summed
+            continue
         d["files"] += 1
         for m in re.finditer(r"Time spent in (\w+)\s*:\s*([-0-9.Ee+]+)", text):
             d["time_s"][m.group(1)] += float(m.group(2))
         for m in re.finditer(r"#Unit\s+(\d+)\s+=\s+(\d+)", text):
             d["unit"][m.group(1)] += int(m.group(2))
-        m = re.search(r"Total points tried:\s+(\d+)", text)
-        d["loop_points"] += int(m.group(1)) if m else 0
-        m = re.search(r"Quadruple precision used:\s+(\d+)", text)
-        d["quadruple"] += int(m.group(1)) if m else 0
+        d["loop_points"] += sum(int(x) for x in re.findall(r"Total points tried:\s+(\d+)", text))
+        d["quadruple"] += sum(int(x) for x in re.findall(r"Quadruple precision used:\s+(\d+)", text))
     return out
 
 
@@ -63,8 +65,8 @@ def main():
         for lab in labels:
             d = res[lab].get(n)
             if d:
-                print(f"  {lab}: {d['files']} logs, {d['loop_points']} loop points, {d['quadruple']} in quadruple "
-                      f"precision, reduction codes {dict(d['unit'])}")
+                print(f"  {lab}: {d['files']} logs, {d['incomplete']} without a summary, {d['loop_points']} loop points, "
+                      f"{d['quadruple']} in quadruple precision, reduction codes {dict(d['unit'])}")
         tasks = sorted({k for lab in labels for k in res[lab].get(n, {}).get("time_s", {})},
                        key=lambda k: -max(res[lab].get(n, {}).get("time_s", {}).get(k, 0) for lab in labels))
         print("  " + "task".ljust(22) + "".join(lab.rjust(14) for lab in labels) + ("   ratio" if len(labels) == 2 else ""))
@@ -76,6 +78,11 @@ def main():
             if len(labels) == 2 and v[0] > 0:
                 line += f"   {v[1] / v[0]:5.2f}"
             print(line)
+    if "--require" in sys.argv:
+        need = sys.argv[sys.argv.index("--require") + 1]
+        missing = [lab for lab in labels if not res[lab].get(need, {}).get("files")]
+        if missing:
+            sys.exit(f"no complete {need} in: {', '.join(missing)}")
     if "--json" in sys.argv:
         with open(sys.argv[sys.argv.index("--json") + 1], "w") as f:
             json.dump(res, f, indent=1)
