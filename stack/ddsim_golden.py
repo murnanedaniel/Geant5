@@ -54,6 +54,14 @@ def parse_args(argv=None):
     ap.add_argument("--gun-multiplicity", type=int, default=1)
     ap.add_argument("--dump-maps", default=None, help="write the list of loaded shared objects to this file")
     ap.add_argument("--ui", action="append", default=[], help="extra Geant4 UI command at configure time")
+    ap.add_argument("--celeritas", action="store_true",
+                    help="e-, e+ and gamma offloaded to Celeritas (CelerPhysics of the Celeritas DDG4 plugin)")
+    ap.add_argument("--celer-max-tracks", type=int, default=262144, help="with --celeritas: track slots per stream")
+    ap.add_argument("--celer-init-capacity", type=int, default=8388608, help="with --celeritas: initialiser capacity")
+    ap.add_argument("--celer-field-map", default=None, help="with --celeritas: covfie field map file")
+    ap.add_argument("--celer-field-type", default="rz", choices=["rz", "cartesian"])
+    ap.add_argument("--celer-ignore", action="append", default=None, metavar="PROCESS",
+                    help="with --celeritas: Geant4 process Celeritas may ignore (default CoulombScat)")
     return ap.parse_args(argv)
 
 
@@ -129,6 +137,22 @@ def build(a):
         # DDSim appends (without duplicates) on every assignment, so the actions set above stay first.
         sim.action.track = track
         sim.action.step = step
+    if a.celeritas:
+        import ctypes
+        ctypes.CDLL("libCelerPhysics.so", mode=ctypes.RTLD_GLOBAL)
+
+        def setup_celeritas(kernel):
+            from DDG4 import PhysicsList
+            ph = PhysicsList(kernel, str("CelerPhysics"))
+            ph.MaxNumTracks = a.celer_max_tracks
+            ph.InitCapacity = a.celer_init_capacity
+            ph.IgnoreProcesses = a.celer_ignore if a.celer_ignore is not None else ["CoulombScat"]
+            if a.celer_field_map:
+                ph.FieldMapFile = a.celer_field_map
+                ph.FieldMapType = a.celer_field_type
+            kernel.physicsList().adopt(ph)
+
+        sim.physics.setupUserPhysics(setup_celeritas)
     return sim
 
 

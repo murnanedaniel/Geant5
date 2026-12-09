@@ -1,0 +1,49 @@
+diff --git a/src/accel/TrackingManager.cc b/src/accel/TrackingManager.cc
+index b501fac..9e2a6dd 100644
+--- a/src/accel/TrackingManager.cc
++++ b/src/accel/TrackingManager.cc
+@@ -6,9 +6,11 @@
+ //---------------------------------------------------------------------------//
+ #include "TrackingManager.hh"
+ 
++#include <G4EventManager.hh>
+ #include <G4ProcessManager.hh>
+ #include <G4ProcessVector.hh>
+ #include <G4Track.hh>
++#include <G4UserTrackingAction.hh>
+ 
+ #include "corecel/Assert.hh"
+ #include "corecel/cont/Range.hh"
+@@ -144,6 +146,15 @@ void TrackingManager::HandOverOneTrack(G4Track* track)
+         validated_ = true;
+     }
+ 
++    // Geant5 patch: tell the user tracking action (the DD4hep truth record) about a
++    // track before it leaves Geant4, since Geant4 makes no such call for a track
++    // with a custom tracking manager.
++    if (auto* uta = G4EventManager::GetEventManager()->GetUserTrackingAction())
++    {
++        uta->PreUserTrackingAction(track);
++        uta->PostUserTrackingAction(track);
++    }
++
+     if (*transport_)
+     {
+         // Offload this track to Celeritas for transport
+diff --git a/src/celeritas/ext/GeantTrackReconstruction.cc b/src/celeritas/ext/GeantTrackReconstruction.cc
+index 569a6ce..ba67bbb 100644
+--- a/src/celeritas/ext/GeantTrackReconstruction.cc
++++ b/src/celeritas/ext/GeantTrackReconstruction.cc
+@@ -275,9 +275,9 @@ G4Track& GeantTrackReconstruction::view(ParticleId particle_id,
+     // Check that the primary was acquired in the current event
+     auto const& data = this->acquired(primary_id);
+     G4Track& track = this->view(particle_id);
+-    track.SetTrackID(geant_track_id(track_id));
+-    track.SetParentID(generation == 1 ? data.track_id()
+-                                      : geant_track_id(parent_id));
++    // Geant5 patch: a hit of a track created by Celeritas carries the identity of
++    // the offloaded Geant4 track it descends from, which the DD4hep truth record knows.
++    data.restore(track);
+     track.SetUserInformation(nullptr);
+     track.SetCreatorProcess(placeholder_);
+     return track;
