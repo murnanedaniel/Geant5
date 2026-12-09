@@ -15,6 +15,7 @@ Run it inside the image:
 
 Benchmark hooks (off by default, so the default run is the unmodified reference):
   --bench-json FILE     attach the event timing action of bench/plugin
+  --census FILE         field and navigation census of bench/plugin (slows the run)
   --profile-steps       also attach the stepping and tracking profiler (slows the run)
   --tag-log DIR         write the step context log for the call-graph profile (bench/telemetry)
   --kill-calo           kill test (issue 1): stop every track entering the ECal or HCal envelope
@@ -43,6 +44,11 @@ def parse_args(argv=None):
     ap.add_argument("--bench-json", default=None)
     ap.add_argument("--profile-steps", action="store_true")
     ap.add_argument("--tag-log", default=None, help="directory for the step context log of bench/telemetry")
+    ap.add_argument("--census", default=None, metavar="JSON",
+                    help="field and navigation census of bench/plugin (G5Census*Action); slows the run")
+    ap.add_argument("--null-field", default=None, metavar="PREFIXES",
+                    help="comma-separated name prefixes of world daughters that get a field manager without a field "
+                         "(G5NullFieldRunAction of bench/plugin); refused per volume if its surface sees a field")
     ap.add_argument("--kill-calo", action="store_true",
                     help="stop every track that enters a calorimeter envelope (G5KillCaloAction of bench/plugin)")
     ap.add_argument("--suspend-test", type=int, default=0, metavar="N",
@@ -98,7 +104,7 @@ def build(a):
     sim.printLevel = a.print_level
     sim.ui.commandsConfigure = ["/run/verbose 0", "/event/verbose 0", "/tracking/verbose 0"] + list(a.ui)
 
-    if a.bench_json or a.kill_calo or a.suspend_test:
+    if a.bench_json or a.kill_calo or a.suspend_test or a.census or a.null_field:
         # Load the plugin library here, in the main thread. Left to the plugin service, the
         # first load happens inside the worker threads and the run can hang before the
         # first event.
@@ -115,6 +121,12 @@ def build(a):
         if a.profile_steps:
             sim.action.track = ("G5BenchTrackAction/G5Track", {})
             sim.action.step = ("G5BenchStepAction/G5Step", {})
+    if a.null_field:
+        sim.action.run = ("G5NullFieldRunAction/G5NullField", {"Prefixes": [p for p in a.null_field.split(",") if p]})
+    if a.census:
+        sim.action.run = ("G5CensusRunAction/G5CensusRun", {"OutputJson": os.path.abspath(a.census)})
+        sim.action.event = ("G5CensusEventAction/G5CensusEvent", {})
+        sim.action.step = ("G5CensusStepAction/G5CensusStep", {})
     if a.tag_log:
         if not a.bench_json:
             raise SystemExit("--tag-log needs --bench-json (the event loop time stamps come from there)")

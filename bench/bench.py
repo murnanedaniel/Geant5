@@ -711,6 +711,9 @@ def main(argv=None):
         p.add_argument("--keep-output", action="store_true", help="keep the EDM4hep files")
         p.add_argument("--kill-calo", action="store_true",
                        help="kill test (issue 1): every worker stops tracks at the calorimeter envelopes")
+        p.add_argument("--null-field", default=None, metavar="PREFIXES",
+                       help="world daughters (name prefixes, comma-separated) propagated without the field "
+                            "(G5NullFieldRunAction of bench/plugin)")
         p.add_argument("--core-offset", type=int, default=0,
                        help="skip this many physical cores when pinning, to share a node between measurements")
         p.add_argument("--suspend-test", type=int, default=0,
@@ -806,6 +809,8 @@ def main(argv=None):
     CORE_LIST = args.core_list
     if getattr(args, "kill_calo", False):
         STEERING_EXTRA.append("--kill-calo")
+    if getattr(args, "null_field", None):
+        STEERING_EXTRA.extend(["--null-field", args.null_field])
     if getattr(args, "suspend_test", 0):
         STEERING_EXTRA.extend(["--suspend-test", str(args.suspend_test)])
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
