@@ -30,10 +30,16 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
             continue
         fi
         echo "$(date +%T) $(hostname) start $kind $label ($left s left)"
+        tb="$(sed -n "s|^#tarball $label ||p" "$gen/$plan" | head -1)"
+        tb="$(eval echo "${tb:-$tarball}")"
         case "$kind" in
         pack)   read -r slots cores events seed window nevt shower maxr <<< "$rest"
-                bash "$gen/gen_node.sh" "$label" "$res/$label.json" "$tarball" "$outroot/$label" \
+                bash "$gen/gen_node.sh" "$label" "$res/$label.json" "$tb" "$outroot/$label" \
                     "$slots" "$cores" "$events" "$seed" "$window" "$nevt" "$shower" "$maxr" > "$res/$label.log" 2>&1 ;;
+        timing2) read -r events seed <<< "$rest"   # two image processes: "#tarball <label>_a|_b <path>"
+                ta="$(eval echo "$(sed -n "s|^#tarball ${label}_a ||p" "$gen/$plan" | head -1)")"
+                tbb="$(eval echo "$(sed -n "s|^#tarball ${label}_b ||p" "$gen/$plan" | head -1)")"
+                bash "$gen/gen_timing_image.sh" "$label" "$res" "$ta" "$tbb" "$outroot" "$events" "$seed" ;;
         timing) read -r events seed <<< "$rest"
                 bash "$gen/gen_timing.sh" "$label" "$res" "$tarball" "$outroot" "$events" "$seed" ;;
         esac
@@ -48,6 +54,7 @@ export end gen plan res tarball outroot
 # Plan lines "#keep_lhe <label> ..." name the packs whose parton-level events are kept, and lines
 # "#after_timing <seconds needed> pack <label> ..." are steps that follow the timing on its node.
 for lab in $(sed -n 's/^#keep_lhe //p' "$gen/$plan"); do mkdir -p "$outroot/$lab" && touch "$outroot/$lab/KEEP_LHE"; done
+for lab in $(sed -n 's/^#keep_logs //p' "$gen/$plan"); do mkdir -p "$outroot/$lab" && touch "$outroot/$lab/KEEP_LOGS"; done
 sed -n 's/^#after_timing //p' "$gen/$plan" > "$res/after_timing.plan"
 [ -s "$res/after_timing.plan" ] || rm -f "$res/after_timing.plan"
 rm -f "$res/FAILED"

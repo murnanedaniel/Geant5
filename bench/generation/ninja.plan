@@ -1,0 +1,19 @@
+# The process rebuilt in the image with the loop libraries linked (bench/generation/gen_build_process.sh)
+# against the present image process, two nodes of one job (bench/jobs/generation_followup_job.sh).
+# Plan lines as in followups.plan, plus:
+#   <node index> <seconds needed> timing2 <label> <events> <seed>   two image processes, one run each
+#   #tarball <label> <path>         process tarball of a pack step (default: G5_GEN_TARBALL)
+#   #tarball <label>_a|_b <path>    the two processes of a timing2 step
+#   #keep_logs <labels>             keep the event-generation log of every channel job of these packs
+#
+# Ledger layout, one wave, the same seeds on both nodes: 16 runs, 16 cores each, 17,500 events, nevt_job 50.
+0 7500 pack ninja16x16_nevt50 16 16 17500 61000003 600 50 1 16
+1 7500 pack present16x16_nevt50 16 16 17500 61000003 600 50 1 16
+#tarball ninja16x16_nevt50 $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball present16x16_nevt50 $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr8.tgz
+#keep_logs ninja16x16_nevt50 present16x16_nevt50
+# Timing pair after the pack of node 0: one run each with all cores, 7,000 events, the seed of the earlier
+# pair (job 62910565). a is the rebuilt process, b the present one.
+0 4200 timing2 timing2_ev7000 7000 51000003
+#tarball timing2_ev7000_a $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball timing2_ev7000_b $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr8.tgz
