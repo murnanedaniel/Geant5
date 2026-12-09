@@ -56,7 +56,7 @@ EOF
     grep -q -- "-lninja" madgraph_process/Source/make_opts || { mark "Ninja is not on the link line"; exit 1; }
     # Cards of the existing build: run, shower, parameters, FKS and MadLoop settings.
     mkdir cards_src
-    tar -xzf "$arg" -C cards_src --wildcards '*/Cards/run_card.dat' '*/Cards/shower_card.dat' '*/Cards/param_card.dat' \
+    tar -xzf "$arg" -C cards_src --no-same-owner --wildcards '*/Cards/run_card.dat' '*/Cards/shower_card.dat' '*/Cards/param_card.dat' \
         '*/Cards/FKS_params.dat' '*/Cards/MadLoopParams.dat'
     for c in run_card.dat shower_card.dat param_card.dat FKS_params.dat MadLoopParams.dat; do
         cp cards_src/*/Cards/$c madgraph_process/Cards/$c
