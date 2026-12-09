@@ -375,4 +375,12 @@ for v in $(echo "${G5_ITLB_STAT:-}" | tr , " "); do
     for d in "$scr/itlb_$v"/*/; do cp "$d/bench.json" "$out/plugin/$(basename "$d").json"; done
     rm -f "$scr/itlb_$v"/*/edm4hep.root
 done
+# 7. G5_PERF_OF=<v1>,<v2>,...: function-level profile (bench/perf_profile.sh, 64 events on 16 cores) of each variant, side by side.
+i=0
+for v in $(echo "${G5_PERF_OF:-}" | tr , " "); do
+    ( eval "export $(pool_env "$v")"; export G5_PERF_CORE=$((i * 16)) G5_PERF_DIR="perf_$v"
+      bash "$G5_REPO_DIR/bench/perf_profile.sh" "$res/perf_$v" 64 16 > "$res/perf_$v.log" 2>&1 ) &
+    i=$((i + 1))
+done
+wait
 stamp "role $role done"
