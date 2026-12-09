@@ -3,8 +3,10 @@
 // The keep rule is that of Geant4FullTruthParticleHandler of the colliderml DD4hep fork, with one more rule in
 // front for particles that Geant4 made outside the entry cylinder (r <= CaloEntry_Rmax, |z| <= CaloEntry_Zmax):
 //   CaloBorn = "all"          no further rule: the record of the fork's handler
-//   CaloBorn = "backscatter"  kept only if it left a hit in a tracker-type detector and ended inside the cylinder
-//                             (the rule of DD4hep's Geant4TCUserParticleHandler for back-scattered particles)
+//   CaloBorn = "backscatter"  kept only if it left a hit in a tracker-type detector and came into the cylinder. The
+//                             muon system is tracker-type too, hence the second condition. DD4hep's
+//                             Geant4TCUserParticleHandler asks instead that the particle ends in the cylinder,
+//                             which moves the hits of particles that cross the tracker and leave it again.
 //   CaloBorn = "none"         not kept
 // The hits of a particle that is not kept go to its nearest kept ancestor (Geant4ParticleHandler does this).
 // Particles of the generator record are always kept.
@@ -14,6 +16,7 @@
 #include <DDG4/Geant4UserParticleHandler.h>
 
 #include <G4Event.hh>
+#include <G4Step.hh>
 #include <G4Track.hh>
 
 #include <cmath>
@@ -26,6 +29,7 @@ class G5CaloTruthHandler : public Geant4UserParticleHandler {
   double m_entryR{1250.}, m_entryZ{3200.};
   std::string m_caloBorn{"none"};
   int m_mode{-1};
+  bool m_watch{false}, m_entered{false};  // the current track: born outside the cylinder, seen inside it
 
   bool inTracker(double r, double z) const {
     const double zmin = (m_zMin == -1e100) ? -m_zMax : m_zMin;
@@ -51,7 +55,18 @@ public:
     else except("CaloBorn must be all, backscatter or none, not '%s'", m_caloBorn.c_str());
     always("CaloBorn=%s, entry cylinder r %g mm, |z| %g mm", m_caloBorn.c_str(), m_entryR, m_entryZ);
   }
-  void begin(const G4Track* t, Particle& p) override { Geant4UserParticleHandler::begin(t, p); }
+  void begin(const G4Track*, Particle& p) override {
+    m_watch = m_mode == 1 && !beforeCalo(std::hypot(p.vsx, p.vsy), p.vsz);
+    m_entered = false;
+  }
+  void step(const G4Step* s, G4SteppingManager*, Particle&) override {
+    if (!m_watch) return;
+    const G4ThreeVector& x = s->GetPostStepPoint()->GetPosition();
+    if (beforeCalo(x.perp(), x.z())) {
+      m_entered = true;
+      m_watch = false;
+    }
+  }
   void end(const G4Event*) override {}
 
   void end(const G4Track*, Particle& p) override {
@@ -70,7 +85,7 @@ public:
     else if (endedInCalo) keep = (energetic && caloHit) || trackerHit;
     else keep = trackerHit;
     if (keep && m_mode > 0 && !beforeCalo(rp, p.vsz))
-      keep = m_mode == 1 && trackerHit && beforeCalo(re, p.vez);
+      keep = m_mode == 1 && trackerHit && m_entered;
     if (!keep) p.reason = 0;
 
     // Status bits as in setSimulatorStatus of DD4hep's Geant4UserParticleHandlerHelper.
