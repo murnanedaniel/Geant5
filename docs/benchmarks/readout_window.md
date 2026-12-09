@@ -73,7 +73,26 @@ The reference and the candidate of a gate pass the same program with the same se
 
 ## Is the limit exact inside the window?
 
-@@PROOF@@
+Two modes share every random number of the early tracks. With the limit, late tracks are stopped. With
+`--late-defer` they are put aside and followed after all others, so nothing is left out. Whatever the window keeps
+must be the same in both. We ran 16 golden events in each mode, one thread, with the window applied to both
+(`bench/window/same_window.py`; job 62936092 and login node):
+
+| Inside the window, 16 events | Number | Only with the limit | Only with late tracks followed |
+|---|---|---|---|
+| tracker hits | 51,072 | 0 | 0 |
+| muon hits | 26,212 | 0 | 0 |
+| calorimeter cells | 494,389 | 0 | 0 |
+| calorimeter contributions, with their particle | 2,941,770 | 1 | 1 |
+| truth particles | 85,133 | 0 | 1 |
+
+Hits, cells and energies are bit-identical in all 16 events. In one event a particle stays in the second mode for a
+contribution of one of its secondaries, as described under the keep rule, and that contribution is linked to it
+instead of its parent. The end points of 236 particles differ, since the limit ends those tracks earlier.
+
+This comparison has a blind spot. Both modes act on the same tracks at the same step, so a fault in the choice of
+what is stopped would be the same on both sides. An earlier version of the limit had such a fault
+([neutron page](neutrons.md)). The comparison with the stock reference below covers it.
 
 ## Gate
 
