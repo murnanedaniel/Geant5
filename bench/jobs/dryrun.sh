@@ -8,7 +8,7 @@
 # script, the input, the Geant4 data source, the plugin library and the actions it declares,
 # the stock reference fingerprint, and that the steering accepts the options. Then one
 # container run of ddsim_golden.py with those options on one 10 GeV mu- (charged, so the
-# field is used), with a 90 s limit, reading the Geant4 data from G5_G4DATA_DRY (a directory;
+# field is used), with a limit of G5_DRY_TIMEOUT (90) s, reading the Geant4 data from G5_G4DATA_DRY (a directory;
 # default $G5_WORK/cache/g4data) so nothing is staged on the login node.
 # Exit code 0 only if everything passed.
 set -uo pipefail
@@ -38,7 +38,7 @@ mkdir -p "${G5_SCRATCH:-/nonexistent}" 2>/dev/null && ok "scratch $G5_SCRATCH" |
 d="$(mktemp -d "$G5_SCRATCH/dryrun.XXXXXX")"
 t0=$(date +%s)
 G5_G4DATA="${G5_G4DATA_DRY:-$G5_WORK/cache/g4data}" G5_MOUNTS="$G5_WORK:$G5_SCRATCH${G5_EXTRA_MOUNTS:+:$G5_EXTRA_MOUNTS}" \
-    timeout 90 "$repo/stack/run_in_image.sh" python3 "$repo/stack/ddsim_golden.py" --gun mu- --gun-energy 10 \
+    timeout "${G5_DRY_TIMEOUT:-90}" "$repo/stack/run_in_image.sh" python3 "$repo/stack/ddsim_golden.py" --gun mu- --gun-energy 10 \
     --output "$d/edm4hep.root" --events 1 --threads 1 --seed 1001 "$@" > "$d/run.log" 2>&1
 rc=$?
 dt=$(( $(date +%s) - t0 ))
