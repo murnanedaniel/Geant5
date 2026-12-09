@@ -88,10 +88,10 @@ propagate.
 | Summed peak RSS at 16 x 8, GiB (stock 71.0, 71.9) | 70.6, 70.6 | 69.5, 71.6 |
 | Geant4 output, MB per event (stock 6.07) | 5.48 | 5.47 |
 
-The pools at 16 x 8 ran one after the other on one node in two jobs, in opposite order, with 1,024 events each (62933674
-and 62934404). The first of the two, and the gate of `none` (62933672), used an earlier form of the `backscatter`
-rule that asked the particle to end inside the cylinder. The paired timing in the first row (62934558) has the final
-form. The
+The pools at 16 x 8 ran one after the other on one node, with 1,024 events each. Two jobs ran them in opposite
+order (62933674 and 62934404). The first job, and the gate of `none` (62933672), had an earlier form of the
+`backscatter` rule that asked the particle to end inside the cylinder. The paired timing in the first row has the
+final form (62934558). The
 control does the same work as the stock handler and still differs by three standard errors, so differences of 0.2%
 are not resolved here. These are screens, and no ledger row is added.
 
