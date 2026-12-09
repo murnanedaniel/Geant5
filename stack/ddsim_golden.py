@@ -55,6 +55,15 @@ def parse_args(argv=None):
     ap.add_argument("--suspend-test", type=int, default=0, metavar="N",
                     help="test of truth bookkeeping: suspend every N-th secondary track once with fSuspendAndWait "
                          "(G5SuspendTestAction of bench/plugin); not a physics run")
+    ap.add_argument("--neutron-time", type=float, default=0.0, metavar="NS",
+                    help="stop neutrons later than this global time (G5TimeCutAction of bench/plugin; stock FTFP_BERT "
+                         "stops them at 10000 ns with G4NeutronKiller)")
+    ap.add_argument("--neutron-ekin", type=float, default=0.0, metavar="MEV",
+                    help="stop neutrons below this kinetic energy (G5TimeCutAction)")
+    ap.add_argument("--all-time", type=float, default=0.0, metavar="NS",
+                    help="stop every track later than this global time, with the secondaries of that step (G5TimeCutAction)")
+    ap.add_argument("--time-cut-region", action="append", default=[], metavar="REGION",
+                    help="apply the three cuts above only in this detector region (repeatable)")
     ap.add_argument("--gun", default=None, help="particle name, for example e-, gamma, pi+, neutron, mu-, geantino")
     ap.add_argument("--gun-energy", type=float, default=10.0, help="GeV")
     ap.add_argument("--gun-eta", type=float, nargs=2, default=[-3.0, 3.0], metavar=("MIN", "MAX"))
@@ -148,9 +157,12 @@ def build(a):
     elif a.hepem_region or a.hepem_particles != "all" or a.hepem_no_multiple_steps:
         raise SystemExit("--hepem-region, --hepem-particles and --hepem-no-multiple-steps need --hepem")
     if a.ui_prerun:
-        sim.ui.commandsPreRun = list(a.ui_prerun)
+        sim.ui.commandsPreRun = [c.replace("~", " ") for c in a.ui_prerun]
 
-    if a.bench_json or a.kill_calo or a.suspend_test:
+    time_cut = a.neutron_time > 0 or a.neutron_ekin > 0 or a.all_time > 0
+    if a.time_cut_region and not time_cut:
+        raise SystemExit("--time-cut-region needs --neutron-time, --neutron-ekin or --all-time")
+    if a.bench_json or a.kill_calo or a.suspend_test or time_cut:
         # Load the plugin library here, in the main thread. Left to the plugin service, the
         # first load happens inside the worker threads and the run can hang before the
         # first event.
@@ -163,6 +175,11 @@ def build(a):
     if a.kill_calo:
         # First in the stepping sequence. Setting sim.action.step again appends.
         sim.action.step = ("G5KillCaloAction/G5KillCalo", {})
+    if time_cut:
+        props = {"NeutronTime": a.neutron_time, "NeutronEkin": a.neutron_ekin, "AllTime": a.all_time}
+        if a.time_cut_region:
+            props["Regions"] = list(a.time_cut_region)
+        sim.action.step = ("G5TimeCutAction/G5TimeCut", props)
     if a.suspend_test:
         sim.action.step = ("G5SuspendTestAction/G5SuspendTest", {"Every": a.suspend_test})
     if a.bench_json:

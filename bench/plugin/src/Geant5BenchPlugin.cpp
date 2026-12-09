@@ -8,6 +8,8 @@
 //   G5KillCaloAction    kill test (issue 1): stops every track that enters a calorimeter
 //                       envelope, and counts what was stopped and what reached the muon system
 //   G5SuspendTestAction test of truth bookkeeping: suspends every N-th secondary once (fSuspendAndWait)
+//   G5TimeCutAction     neutron study (docs/benchmarks/neutrons.md): stops neutrons, or all tracks, after a
+//                       global time, and neutrons below a kinetic energy
 //
 // How time is attributed. The stepping action reads the CPU time-stamp counter when it
 // is entered and when it returns. The time between the return of the previous call and
@@ -33,6 +35,8 @@
 #include <G4Event.hh>
 #include <G4LogicalVolume.hh>
 #include <G4Material.hh>
+#include <G4Neutron.hh>
+#include <G4Region.hh>
 #include <G4ParticleDefinition.hh>
 #include <G4PrimaryVertex.hh>
 #include <G4Run.hh>
@@ -607,6 +611,60 @@ namespace dd4hep {
       }
     };
 
+    // Neutron study (docs/benchmarks/neutrons.md). A track is stopped at the end of the first step whose
+    // post-step point meets a condition:
+    //   NeutronTime (ns)  a neutron later than this global time. This is what G4NeutronKiller does with
+    //                     /physics_engine/neutron/timeLimit (stock FTFP_BERT: 10 microseconds).
+    //   NeutronEkin (MeV) a neutron below this kinetic energy (/physics_engine/neutron/energyLimit).
+    //   AllTime (ns)      any track later than this global time, together with the secondaries of that step.
+    // A value of 0 switches a condition off. With Regions set, a track is stopped only where the post-step
+    // volume belongs to one of these detector regions. The kinetic energy of a stopped track is not deposited.
+    class G5TimeCutAction : public Geant4SteppingAction {
+      double m_neutronTime{0}, m_neutronEkin{0}, m_allTime{0};
+      std::vector<std::string> m_regions;
+      const G4ParticleDefinition* m_neutron{nullptr};
+      struct Totals { std::atomic<long> neutrons{0}, others{0}; std::atomic<double> ekin{0}; };
+      static Totals& totals() { static Totals t; return t; }
+
+    public:
+      G5TimeCutAction(Geant4Context* ctx, const std::string& name) : Geant4SteppingAction(ctx, name) {
+        declareProperty("NeutronTime", m_neutronTime);
+        declareProperty("NeutronEkin", m_neutronEkin);
+        declareProperty("AllTime", m_allTime);
+        declareProperty("Regions", m_regions);
+      }
+      ~G5TimeCutAction() override {
+        std::printf("G5_TIME_CUT neutron_time_ns=%g neutron_ekin_mev=%g all_time_ns=%g regions=%zu stopped_neutrons=%ld "
+                    "stopped_others=%ld stopped_ekin_mev=%.6g\n", m_neutronTime, m_neutronEkin, m_allTime, m_regions.size(),
+                    totals().neutrons.load(), totals().others.load(), totals().ekin.load());
+      }
+      void operator()(const G4Step* step, G4SteppingManager*) override {
+        G4Track* track = step->GetTrack();
+        if (track->GetTrackStatus() != fAlive) return;
+        const G4StepPoint* post = step->GetPostStepPoint();
+        const double t = post->GetGlobalTime();
+        if (!m_neutron) m_neutron = G4Neutron::Definition();
+        const bool neutron = track->GetDefinition() == m_neutron;
+        const bool all = m_allTime > 0 && t > m_allTime;
+        if (!all && !(neutron && ((m_neutronTime > 0 && t > m_neutronTime) ||
+                                  (m_neutronEkin > 0 && post->GetKineticEnergy() < m_neutronEkin))))
+          return;
+        if (!m_regions.empty()) {
+          const G4VPhysicalVolume* pv = post->GetPhysicalVolume();
+          const G4Region* region = pv ? pv->GetLogicalVolume()->GetRegion() : nullptr;
+          if (!region) return;
+          bool in = false;
+          for (const auto& r : m_regions)
+            if (region->GetName() == r) in = true;
+          if (!in) return;
+        }
+        track->SetTrackStatus(all ? fKillTrackAndSecondaries : fStopAndKill);
+        (neutron ? totals().neutrons : totals().others).fetch_add(1, std::memory_order_relaxed);
+        double e = totals().ekin.load(std::memory_order_relaxed);
+        while (!totals().ekin.compare_exchange_weak(e, e + post->GetKineticEnergy(), std::memory_order_relaxed)) {}
+      }
+    };
+
     // Test of truth bookkeeping with resumed tracks, not a physics run: every N-th secondary
     // track (track id divisible by N) is suspended with fSuspendAndWait after its first step,
     // once. Geant4 then tracks all other tracks, its own secondaries among them, before it
@@ -659,3 +717,4 @@ DECLARE_GEANT4ACTION(G5BenchStepAction)
 DECLARE_GEANT4ACTION(G5BenchRunAction)
 DECLARE_GEANT4ACTION(G5KillCaloAction)
 DECLARE_GEANT4ACTION(G5SuspendTestAction)
+DECLARE_GEANT4ACTION(G5TimeCutAction)
