@@ -66,7 +66,7 @@ EOF
         sed -i 's/^FFLAGS+= -fno-automatic$/&\nFFLAGS+= -mcmodel=medium/' madgraph_process/Source/make_opts
     grep -n "mcmodel" madgraph_process/Source/make_opts | tee -a timeline.txt
     mark "compile start"
-    ( cd madgraph_process && ./bin/aMCatNLO "compile MC -f" ) 2>&1 | stamp > mg_compile.log
+    ( cd madgraph_process && ./bin/aMCatNLO compile MC -f ) 2>&1 | stamp > mg_compile.log
     mark "compile end rc=${PIPESTATUS[0]}"
     n=$(ls madgraph_process/SubProcesses/P*/madevent_mintMC 2>/dev/null | wc -l)
     d=$(ls -d madgraph_process/SubProcesses/P*/ | wc -l)
