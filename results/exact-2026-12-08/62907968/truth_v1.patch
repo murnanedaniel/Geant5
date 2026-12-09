@@ -1,0 +1,84 @@
+diff --git a/DDG4/src/Geant4Particle.cpp b/DDG4/src/Geant4Particle.cpp
+index 98450189..f6e5abc0 100644
+--- a/DDG4/src/Geant4Particle.cpp
++++ b/DDG4/src/Geant4Particle.cpp
+@@ -521,8 +521,8 @@ void Geant4ParticleMap::dump()  const  {
+ /// Adopt particle maps
+ void Geant4ParticleMap::adopt(ParticleMap& pm, TrackEquivalents& equiv)    {
+   clear();
+-  particleMap = pm;
+-  equivalentTracks = equiv;
++  particleMap = std::move(pm);
++  equivalentTracks = std::move(equiv);
+   pm.clear();
+   equiv.clear();
+   //dump();
+diff --git a/DDG4/src/Geant4ParticleHandler.cpp b/DDG4/src/Geant4ParticleHandler.cpp
+index aaf5ea66..54bc5834 100644
+--- a/DDG4/src/Geant4ParticleHandler.cpp
++++ b/DDG4/src/Geant4ParticleHandler.cpp
+@@ -381,7 +381,6 @@ void Geant4ParticleHandler::end(const G4Track* track)   {
+     // We will not store them on the record, but have to memorise the
+     // track identifier in order to restore the history for the created hits.
+     int pid = m_currTrack.g4Parent;
+-    m_equivalentTracks[g4_id] = pid;
+     // Need to find the last stored particle and OR this particle's mask
+     // with the mask of the last stored particle
+     auto iend = m_equivalentTracks.end(), iequiv=m_equivalentTracks.end();
+@@ -390,10 +389,18 @@ void Geant4ParticleHandler::end(const G4Track* track)   {
+       if (iequiv=m_equivalentTracks.find(pid); iequiv == iend) break;  // ERROR
+       pid = (*iequiv).second;
+     }
+-    if ( ip != m_particleMap.end() )
++    if ( ip != m_particleMap.end() )  {
+       (*ip).second->reason |= track_reason;
+-    else
++      // Store the stored ancestor itself instead of the direct parent (path compression).
++      // Without suspended tracks every ancestor has finished tracking, so the tracks
++      // skipped here never enter the particle map, and the chain walks of later tracks
++      // and of rebaseSimulatedTracks end on the same particle.
++      m_equivalentTracks[g4_id] = m_haveSuspended ? m_currTrack.g4Parent : pid;
++    }
++    else  {
++      m_equivalentTracks[g4_id] = m_currTrack.g4Parent;
+       ph.dumpWithVertex(outputLevel()+3,name(),"FATAL: No real particle parent present");
++    }
+   }
+ 
+   if(track->GetTrackStatus() == fSuspend) {
+@@ -462,7 +469,7 @@ void Geant4ParticleHandler::endEvent(const G4Event* event)  {
+ /// Rebase the simulated tracks, so that they fit to the generator particles
+ void Geant4ParticleHandler::rebaseSimulatedTracks(int )   {
+   /// No we have to update the map of equivalent tracks and assign the 'equivalentTrack' entry
+-  TrackEquivalents equivalents, orgParticles;
++  TrackEquivalents equivalents;
+   ParticleMap      finalParticles;
+   ParticleMap::const_iterator ipar, iend, i;
+   int count;
+@@ -474,7 +481,6 @@ void Geant4ParticleHandler::rebaseSimulatedTracks(int )   {
+   //       It is assumed the mapping is ZERO based without holes.
+   for(count = 0, iend=pm.end(), i=pm.begin(); i!=iend; ++i)  {
+     Particle* p = (*i).second;
+-    orgParticles[p->id] = p->id;
+     finalParticles[p->id] = p;
+     if ( p->id > count ) count = p->id;
+     if ( (p->reason&G4PARTICLE_PRIMARY) != G4PARTICLE_PRIMARY )  {
+@@ -485,8 +491,6 @@ void Geant4ParticleHandler::rebaseSimulatedTracks(int )   {
+   for(++count, iend=m_particleMap.end(), i=m_particleMap.begin(); i!=iend; ++i)  {
+     Particle* p = (*i).second;
+     if ( (p->reason&G4PARTICLE_PRIMARY) != G4PARTICLE_PRIMARY )  {
+-      //if ( orgParticles.find(p->id) == orgParticles.end() )  {
+-      orgParticles[p->id] = count;
+       finalParticles[count] = p;
+       p->id = count;
+       ++count;
+@@ -505,7 +509,8 @@ void Geant4ParticleHandler::rebaseSimulatedTracks(int )   {
+     TrackEquivalents::mapped_type equiv = (*ie).second;
+     if ( ipar != m_particleMap.end() )   {
+       Geant4ParticleHandle p = (*ipar).second;
+-      equivalents[(*ie).first] = p->id;  // requires (1) to be filled properly!
++      // Keys arrive in ascending order: insert at the end.
++      equivalents.emplace_hint(equivalents.end(), (*ie).first, p->id);  // requires (1) to be filled properly!
+       const G4ParticleDefinition* def = p.definition();
+       int pdg = int(std::abs(def->GetPDGEncoding())+0.1);
+       if ( pdg != 0 && pdg<36 && !(pdg > 10 && pdg < 17) && pdg != 22 )  {

@@ -88,3 +88,24 @@ Per node: the result file (`<label>.json`), and in `<label>/` the node samples, 
 `compare_ev4375.json`; `compare_ev17500.json` pools three layouts that share seeds and is kept only as a record) and the per-run
 FxFx cross-sections and merging survivals of the Release 1 production job 43808127. The HepMC output itself (about
 40 kB per event) stays on `$PSCRATCH`.
+
+## exact-2026-12-08
+
+WP2 exact speedups (`docs/benchmarks/exact_*.md`), from `bench/jobs/exact_job.sh`. Each job directory has one
+subdirectory per candidate patch. The jobs ran at the commits tagged `exact-<job id>`.
+
+| Job | QOS, nodes | Content |
+|---|---|---|
+| 62884802 | debug, 3 | builds, one-thread gate (256 events); its paired timing is confounded by pinning (see the pages) |
+| 62885738 | debug, 3 | builds, one-thread gate repeated, paired timing with interleaved pools |
+| 62888074 | interactive, 4 | long runs (16 x 8, 1,024 events per worker) of the stock image build and the first version of each candidate; allocation counts |
+| 62892183 | debug, 3 | threaded gate (16 x 8) on DD4hep with the per-event seeding patch |
+| 62906408 | interactive, 4 | the patches after review: one-thread gate with paired timing, threaded gate; its cross-section patch had two wrong names in its allow-list and is not used |
+| 62907968 | debug, 2 | suspend test of the truth handler, present patch and first version; candidate fingerprints made after the time limit (`digest_note.txt`) |
+| 62907997 | interactive, 4 | long runs of the stock image build and each patch after review; gate and paired timing of the cross-section patch with the allow-list by name; allocation counts |
+| 62909064 | debug, 1 | threaded gate of the cross-section patch with the allow-list by name |
+| 62910750 | debug, 1 | one-thread gate and paired timing of the cross-section patch with the allow-list by exact type (the present patch) |
+| 62910923 | debug, 1 | threaded gate of the present cross-section patch |
+| 62911001 | interactive, 2 | long runs of the stock image build and the present cross-section patch |
+
+`plugin_files.tar.gz` holds the per-worker files of the benchmark plugin; `bench/paired_timing.py` reads them.
