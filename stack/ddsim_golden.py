@@ -62,6 +62,9 @@ def parse_args(argv=None):
                     help="stop neutrons below this kinetic energy (G5TimeCutAction)")
     ap.add_argument("--all-time", type=float, default=0.0, metavar="NS",
                     help="stop every track later than this global time, with the secondaries of that step (G5TimeCutAction)")
+    ap.add_argument("--neutron-general", action="store_true",
+                    help="the neutron's elastic, inelastic and capture processes under one G4NeutronGeneralProcess "
+                         "(G5NeutronGeneralPhysics of bench/plugin)")
     ap.add_argument("--time-cut-region", action="append", default=[], metavar="REGION",
                     help="apply the three cuts above only in this detector region (repeatable)")
     ap.add_argument("--gun", default=None, help="particle name, for example e-, gamma, pi+, neutron, mu-, geantino")
@@ -156,13 +159,24 @@ def build(a):
             sim.action.step = ("G5HepEmRegionAction/G5HepEmRegion", {})
     elif a.hepem_region or a.hepem_particles != "all" or a.hepem_no_multiple_steps:
         raise SystemExit("--hepem-region, --hepem-particles and --hepem-no-multiple-steps need --hepem")
+    if a.neutron_general:
+        if a.hepem:
+            raise SystemExit("--neutron-general and --hepem both set the user physics; combine them in one callback first")
+
+        def setup_neutron_general(kernel):
+            from DDG4 import PhysicsList
+            ph = PhysicsList(kernel, "Geant4PhysicsList/G5NeutronGeneral")
+            ph.addPhysicsConstructor(str("G5NeutronGeneralPhysics"))
+            kernel.physicsList().adopt(ph)
+
+        sim.physics.setupUserPhysics(setup_neutron_general)
     if a.ui_prerun:
         sim.ui.commandsPreRun = [c.replace("~", " ") for c in a.ui_prerun]
 
     time_cut = a.neutron_time > 0 or a.neutron_ekin > 0 or a.all_time > 0
     if a.time_cut_region and not time_cut:
         raise SystemExit("--time-cut-region needs --neutron-time, --neutron-ekin or --all-time")
-    if a.bench_json or a.kill_calo or a.suspend_test or time_cut:
+    if a.bench_json or a.kill_calo or a.suspend_test or time_cut or a.neutron_general:
         # Load the plugin library here, in the main thread. Left to the plugin service, the
         # first load happens inside the worker threads and the run can hang before the
         # first event.
