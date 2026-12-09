@@ -63,7 +63,7 @@ fingerprint() {  # fingerprint <arm>
             files+=("$f")
         done
     done
-    inimage python3 "$here/fingerprint.py" make "${files[@]}" "$base/$arm/parquet" \
+    inimage python3 "$here/fingerprint.py" make "${files[@]}" $([ -d "$base/$arm/parquet" ] && echo "$base/$arm/parquet") \
         --root "$base/$arm" -o "$res/fp_$arm.json.gz" --workers 128 2>&1 | tail -2
 }
 case "$arm" in
@@ -71,6 +71,16 @@ cur)     digi cur ;;
 fix)     EXTRA="-e LD_PRELOAD=${G5_R01_PRELOAD:?}"; digi fix; EXTRA="" ;;
 nohelix) digi nohelix --set write_helix_parameters=false ;;
 none)    digi none --set output_particles_root=false ;;
+cur-*x*|fix-*x*)
+    # Tracking only, at another layout: <cur|fix>-<runs>x<threads per run>; runs 16 and above are replicas with other
+    # digitisation seeds. The fingerprints cover runs 0 to 15, for comparison with the 16 x 16 layout.
+    [[ "$arm" = fix-* ]] && EXTRA="-e LD_PRELOAD=${G5_R01_PRELOAD:?}"
+    lay="${arm#*-}"; n="${lay%x*}"; d="$base/$arm/runs"
+    bash "$here/link_runs.sh" "$gold" "$d" "$n"
+    cfg digi "$d" "$res/cfg_digi_$arm.yaml" --set threads="${lay#*x}"
+    stage "digi_$arm" digi "$d" "$res/cfg_digi_$arm.yaml" 0-$((n - 1)) "$n"
+    fingerprint "$arm"
+    stamp "r01 $arm done"; exit 0 ;;
 *)       echo "unknown arm $arm"; exit 2 ;;
 esac
 if [ "$arm" = cur ]; then
