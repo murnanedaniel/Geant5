@@ -1,3 +1,11 @@
+#!/usr/bin/env python3
+"""Check the event numbers of the rewritten inputs of an order-chain check (bench/jobs/order_chain.sh).
+
+    check_event_numbers.py <scratch order_chain dir>     (in the image: uproot)
+
+Run w of each arm must hold events 8w to 8w+7, once each, in order. Used afterwards on job 62927008, whose
+rewrite log did not yet print the event range.
+"""
 import sys, glob, uproot
 bad = 0
 for arm in ("ref", "cand"):
