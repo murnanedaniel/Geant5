@@ -27,9 +27,9 @@ stamp "order chain: every event once, in event order (bench/chain/unique_events.
 for arm in ref cand; do
     pool="$oc_ref"; [ "$arm" = cand ] && pool="$oc_cand"
     for w in $(seq 0 $oc_last); do mkdir -p "$oc_base/$arm/runs/$w"; done
-    seq 0 $oc_last | inimage xargs -P 32 -I{} sh -c \
-        "python3 $oc_here/unique_events.py $pool/w\$(printf %03d {})/edm4hep.root $oc_base/$arm/runs/{}/edm4hep.root 2>/dev/null | tail -1" \
-        > "$oc_res/unique_$arm.txt" 2>&1
+    inimage bash -c 'for w in $(seq 0 $3); do
+            python3 "$0/unique_events.py" "$1/w$(printf %03d $w)/edm4hep.root" "$2/runs/$w/edm4hep.root" 2>/dev/null | tail -1 &
+        done; wait' "$oc_here" "$pool" "$oc_base/$arm" "$oc_last" > "$oc_res/unique_$arm.txt" 2>&1
     echo "$arm: $(grep -c ": $oc_ev events of" "$oc_res/unique_$arm.txt") of $oc_n files with $oc_ev events"
 done
 # The two arms of a stage run side by side; nothing is timed here.
