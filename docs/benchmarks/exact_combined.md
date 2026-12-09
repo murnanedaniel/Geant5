@@ -52,7 +52,8 @@ patches act on separate code, the log ratios of the single patches add.
 | the three together, measured | -0.0696 (0.0014) | 62916680 |
 
 The measured saving is 6.7% of the loop CPU time and the sum of the single ones is 6.6%. They agree within the
-errors, so we see no overlap and no extra gain between the patches. By event (224 pairs) the measured log ratio is
+errors: the difference of the log ratios is 0.0014 with a standard error of 0.0029. An interaction between the
+patches smaller than that is not excluded. By event (224 pairs) the measured log ratio is
 -0.0664 (0.0010). The control of this job is 0.6% slower than the image build in the same comparison, so against
 the image build the candidate saves 6.1%; differences of that size between pools are the floor of the method.
 
@@ -80,7 +81,7 @@ event in the loop. That is one pair of long runs on two nodes; single pairs have
 single-patch jobs. The paired figure above is the measure of the effect, and the long run is the ledger figure.
 
 The node peak memory is 8.7% higher than stock. The truth-handler patch alone showed 7 to 8% in two long runs
-([page](exact_truth_handler.md)), so we attribute the increase to that patch, with the same reservation: no
+([page](exact_truth_handler.md)), so the increase is consistent with that patch. It is not isolated here either: no
 control build ran on the same node.
 
 ## What was not checked
