@@ -1,5 +1,5 @@
 # The process rebuilt in the image with the loop libraries linked (bench/generation/gen_build_process.sh)
-# against the present image process, and the chunk-size study; three nodes of one job (bench/jobs/generation_followup_job.sh).
+# against the present image process, the chunk-size study and screens; four nodes of one job (bench/jobs/generation_followup_job.sh).
 # Plan lines as in followups.plan, plus:
 #   <node index> <seconds needed> timing2 <label> <events> <seed>   two image processes, one run each
 #   #tarball <label> <path>         process tarball of a pack step (default: G5_GEN_TARBALL)
@@ -33,3 +33,24 @@
 #tarball chunk200_ev6000 $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr8.tgz
 #keep_logs chunk25_ev6000 chunk50_ev6000 chunk200_ev6000
 #keep_lhe chunk25_ev6000 chunk50_ev6000 chunk200_ev6000
+#
+# Fourth node, screens on the rebuilt process: one run each with all cores, 7,000 requested events, the seed of
+# the timing pair, channel logs and parton-level events kept. Against timing2_ev7000_a (the rebuilt process
+# with its default settings): COLLIER first in the loop library order; looser and tighter stability thresholds
+# for the quadruple-precision rescue (default 1.0e-3); the process recompiled at -O3 for this CPU, without and
+# with link-time optimisation (the image default is -O).
+3 2400 pack screen_collier 1 256 7000 51000003 60 -1 1 1
+3 2400 pack screen_thres1e-2 1 256 7000 51000003 60 -1 1 1
+3 2400 pack screen_thres1e-4 1 256 7000 51000003 60 -1 1 1
+3 2400 pack screen_o3 1 256 7000 51000003 60 -1 1 1
+3 2400 pack screen_o3lto 1 256 7000 51000003 60 -1 1 1
+#tarball screen_collier $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball screen_thres1e-2 $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball screen_thres1e-4 $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball screen_o3 $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja_o3.tgz
+#tarball screen_o3lto $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja_o3lto.tgz
+#mlparams screen_collier MLReductionLib=7|6|1
+#mlparams screen_thres1e-2 MLStabThres=1.0e-2
+#mlparams screen_thres1e-4 MLStabThres=1.0e-4
+#keep_logs screen_collier screen_thres1e-2 screen_thres1e-4 screen_o3 screen_o3lto
+#keep_lhe screen_collier screen_thres1e-2 screen_thres1e-4 screen_o3 screen_o3lto
