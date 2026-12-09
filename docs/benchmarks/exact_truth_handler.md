@@ -186,7 +186,12 @@ from different nodes and differ by less than the 1% we see between pools. The lo
 stock run of the same job, outer, and 2.9% in the loop, as in the first long run.
 
 The node peak memory is again higher with the patch, by 7.8% (table above). The first long run gave 6.6%. Two long runs on different nodes agree, which points at the patch. Both compare against the stock image on
-another node, so the patch is not isolated as the cause. The difference is about 0.45 GiB per worker.
+another node. The difference is about 0.45 GiB per worker.
+
+Job 62917637 then compared the patch with a control on one node ([combined page](exact_combined.md), section
+"Where the memory goes"). The patch raises the peak memory per process by 8.7%, with an error of 2.1%. The rise
+follows the change of `Geant4ParticleMap::adopt` from a copy to a move: without that hunk the build is within the
+error of the control.
 
 ## Upstream
 
@@ -201,5 +206,5 @@ decision 0006 limits pull requests to the forks we own.
 - Suspension in physics runs: the reference steering with `FTFP_BERT` never suspends a track, as far as we know; the
   suspend test above covers the path with a test action. We did not count the end statuses of the golden events.
 - Bit identity beyond the first 256 golden events.
-- Memory: whether the patch causes the 7 to 8% higher node peak RSS of the two long runs (no control build on the
-  same node was measured), and which change it would be.
+- Memory: why the adopt change costs memory, and the gate and timing of the patch without it
+  ([combined page](exact_combined.md)).

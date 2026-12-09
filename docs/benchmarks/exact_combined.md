@@ -9,7 +9,7 @@ WP2. Measured on 2026-12-09 in the pinned image on Perlmutter CPU nodes. The thr
 
 The candidate is Geant4 11.3.2 rebuilt with the cross-section patch and DD4hep `a3fdbc43` rebuilt against it
 with the two DD4hep patches. The control is both rebuilt from the same sources without the patches. Result files
-are in `results/exact-2026-12-08/62916679/` and `62916680/`.
+are in `results/exact-2026-12-08/62916679/`, `62916680/` and `62917637/`.
 
 ## The numbers
 
@@ -21,6 +21,8 @@ are in `results/exact-2026-12-08/62916679/` and `62916680/`.
 | Long run, 16 x 8, 1,024 events per worker, first start to last exit | 14,930 events per node-hour, 241 node-ms per event | job 62916680 |
 | Stock image build, the same long run on another node of the same job | 13,945 events per node-hour, 258 node-ms per event | job 62916680 |
 | Allocation calls, golden events 2 and 3, one thread | 22.31 million unpatched, 8.46 million patched (-62%) | job 62916680 |
+| Bit identity with every 20th secondary suspended once, against the image build and the control | identical, 0 of 256 events differ | job 62917637 |
+| Peak memory per process, 4 x 8 threads, 128 events per process, against a control on the same node | +8.6% (standard error 2.3%) | job 62917637 |
 
 ## Physics gate
 
@@ -37,6 +39,24 @@ Geant4 role only.
 | 16 x 8 threads on the seeding patch, control vs candidate | 62916679 | identical, 256 events, 37 collections |
 
 The checksums of the three patch files in `gate_inputs.txt` are those of the single-patch gates.
+
+### Suspended tracks
+
+The reference steering never suspends a track, and the truth-handler patch changes the code that follows a
+suspended track. Job 62917637 repeated the one-thread gate on the combined build with the suspend test of the
+[truth-handler page](exact_truth_handler.md): `bench.py --suspend-test 20` suspends every 20th secondary once in
+all three pools.
+
+| Check, every 20th secondary suspended | Job | Result |
+|---|---|---|
+| One thread, image vs candidate | 62917637 | identical, 256 events, 37 collections |
+| One thread, image vs control | 62917637 | identical |
+| One thread, control vs candidate | 62917637 | identical |
+
+Each pool suspended 7,077,944 tracks in its 32 workers, and the count of every worker is the same in the three
+pools (`suspend_counts.txt`). The job built both sides and ran the gate itself, so the checks of
+`exact_role.sh` applied: all 32 workers of each pool ended without error, each comparison covers 256 events, and
+`gate_inputs.txt` holds the source identities and the three patch checksums. The test was not run with threads.
 
 ## Do the savings add up?
 
@@ -81,12 +101,56 @@ event in the loop. That is one pair of long runs on two nodes; single pairs have
 single-patch jobs. The paired figure above is the measure of the effect, and the long run is the ledger figure.
 
 The node peak memory is 8.7% higher than stock. The truth-handler patch alone showed 7 to 8% in two long runs
-([page](exact_truth_handler.md)), so the increase is consistent with that patch. It is not isolated here either: no
-control build ran on the same node.
+([page](exact_truth_handler.md)). The stock run was on another node, so the next section repeats the comparison
+on one node.
+
+## Where the memory goes
+
+Job 62917637 ran four builds side by side on one node (`bench/jobs/memcheck_role.sh`). Each build ran as 4
+processes x 8 threads. Every process simulated the same 128 golden events with the same seed. The processes of
+the four builds share the node by interleaved cores. The builds are:
+
+- control: DD4hep rebuilt without patches, on the Geant4 of the image;
+- truth handler: control plus `truth-handler-path-compression.patch`;
+- truth handler without the adopt change: the same patch without its hunk in `Geant4Particle.cpp`
+  (`bench/jobs/memtest/truth-handler-no-adopt-move.patch`);
+- the three patches: the combined build of this page.
+
+| Build | Peak RSS of the 4 processes (MiB) | Mean (MiB) | Against control | Peak of the summed RSS (GiB) |
+|---|---|---|---|---|
+| control | 4,681, 4,813, 4,858, 5,049 | 4,850 | | 18.93 |
+| truth handler | 5,108, 5,219, 5,345, 5,417 | 5,272 | +8.7% (2.1%) | 20.26 |
+| truth handler without the adopt change | 4,760, 4,905, 4,972, 5,064 | 4,925 | +1.5% (2.1%) | 19.10 |
+| the three patches | 5,104, 5,160, 5,333, 5,466 | 5,266 | +8.6% (2.3%) | 20.24 |
+
+The errors in brackets come from the spread of the four processes of each build, which run the same events. The
+node as a whole used 80.7 GiB above its level before the run, against 78.5 GiB for the sum of the four pool peaks,
+so the per-process figures account for the node figure.
+
+The rise is in the truth-handler patch: the combined build shows the same figure as that patch alone, so the
+collection-id and cross-section patches add nothing measurable. Within the patch the rise follows one hunk,
+the change of `Geant4ParticleMap::adopt` from copying the particle map and the track equivalents to moving
+them. Without that hunk the build is within the error of the control: +75 MiB with an error of 100 MiB. It is
+347 MiB below the full patch, with an error of 94 MiB. The equivalence table with path compression and the other changes of the
+patch are therefore not where the memory goes.
+
+We did not measure why a move costs memory. A reading consistent with the result: the handler fills the map node
+by node during tracking, between short-lived allocations of the same thread. The copy puts the event's map into
+one fresh block at the end of tracking and frees the scattered nodes, so the allocator can reuse those regions
+for the next event. The move keeps the scattered nodes alive until the event is written, which holds the regions
+around them. A heap profile would test this.
+
+Dropping the hunk would give back the memory. Its cost in time is not measured: the build without the hunk has no
+gate and no paired timing, and the timing of this job is not paired. This is one run per build, with four
+processes each. The runs are short, 128 events per process. The long run at 1,024 events per worker shows the
+same relative rise against a stock run on another node.
 
 ## What was not checked
 
 - Bit identity beyond the first 256 golden events.
-- The memory increase on one node with a control build.
+- Why the adopt change costs memory (no heap profile), and bit identity and timing of the truth-handler patch
+  without it.
+- The memory comparison with a control at the production layout of 16 x 8 and 1,024 events per worker.
 - Physics lists other than `FTFP_BERT`.
-- Runs that suspend tracks. The suspend test of the truth-handler patch was not repeated for the combined build.
+- Suspended tracks with threads, and suspension by a physics process: the suspend test uses a test action at one
+  thread.
