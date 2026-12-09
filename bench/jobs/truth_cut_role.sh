@@ -12,6 +12,7 @@
 #   4. fingerprints of every output (bench/chain/fingerprint.py) and a list of what differs, file type by file
 #      type and column by column (bench/truth/cut_report.py). Nothing here is a pass or fail: the cut changes
 #      the truth by construction, and the report says where.
+# G5_TRUTH_CUT_ARGS: options of the tool, for example --keep-tracker-hits.
 # Needs G5_CML_REPO, G5_CML_SETUP and G5_CML_MOUNTS as the chain measurements (docs/benchmarks/chain.md), and the
 # tool built by bench/truth/build.sh at G5_TRUTH_CUT_BIN.
 res="${1:?result dir}/truth_cut"
@@ -34,9 +35,9 @@ for w in $(seq 0 $last); do
 done
 t0=$(date +%s)
 inimage bash -c 'pids=(); for w in $(seq 0 $3); do
-        "$0" "$1/ref/runs/$w/edm4hep.root" "$1/cut/runs/$w/edm4hep.root" --json "$2/cut_stats/$w.json" > "$2/cut_stats/$w.log" 2>&1 &
+        "$0" "$1/ref/runs/$w/edm4hep.root" "$1/cut/runs/$w/edm4hep.root" $4 --json "$2/cut_stats/$w.json" > "$2/cut_stats/$w.log" 2>&1 &
         pids+=($!)
-    done; rc=0; for p in "${pids[@]}"; do wait $p || rc=1; done; exit $rc' "$G5_TRUTH_CUT_BIN" "$base" "$res" "$last" \
+    done; rc=0; for p in "${pids[@]}"; do wait $p || rc=1; done; exit $rc' "$G5_TRUTH_CUT_BIN" "$base" "$res" "$last" "${G5_TRUTH_CUT_ARGS:-}" \
     || { stamp "truth cut failed"; exit 1; }
 stamp "truth cut done in $(( $(date +%s) - t0 )) s (32 files at once)"
 du -sb "$base/ref/runs"/*/edm4hep.root "$base/cut/runs"/*/edm4hep.root > "$res/geant4_file_sizes.txt"

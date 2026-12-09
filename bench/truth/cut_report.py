@@ -41,8 +41,8 @@ def main():
     moved = collections.Counter()
     for f in sorted(glob.glob(os.path.join(d, "cut_stats", "*.json"))):
         s = json.load(open(f))
-        for k in ("events", "particles_in", "particles_out", "born_in_calo"):
-            tot[k] += s[k]
+        for k in ("events", "particles_in", "particles_out", "born_in_calo", "kept_for_tracker_hit"):
+            tot[k] += s.get(k, 0)
         for r, v in s["born_by_region"].items():
             tot["born_" + r] += v
         for c, (nl, nm) in s["links"].items():
@@ -52,6 +52,7 @@ def main():
     print("events %d; MCParticles %d -> %d (%.1f%% kept); dropped as born in a calorimeter region %d, as descendants %d" % (
         tot["events"], tot["particles_in"], tot["particles_out"], 100.0 * tot["particles_out"] / max(1, tot["particles_in"]),
         tot["born_in_calo"], tot["particles_in"] - tot["particles_out"] - tot["born_in_calo"]))
+    print("kept for a tracker hit although born in a calorimeter region or below a dropped particle: %d" % tot["kept_for_tracker_hit"])
     print("born in: " + ", ".join("%s %d" % (k[5:], v) for k, v in sorted(tot.items()) if k.startswith("born_") and k != "born_in_calo"))
     print("%-36s %12s %12s %8s" % ("links to a particle", "links", "moved", "share"))
     for c in sorted(links):
