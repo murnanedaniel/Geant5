@@ -8,9 +8,10 @@
 # file, used to trace every event to its position in that file.
 #
 # A stage is skipped only if its record lists exactly the units of this call, all of them succeeded, and it was
-# made from the same upstream: the Geant4 markers of the runs (seed, events, commit, input file, DD4hep build),
-# size and time of each Geant4 output file, the commit of this repository and the options of the chain. A
-# restart with another run assignment, another Geant4 output or another commit does not reuse it. The script stops at the first stage that fails. Every
+# made from the same upstream: the Geant4 markers of the runs (seed, events, commit, input file, DD4hep build,
+# configuration), size and time of each Geant4 output file, the commit of this repository, the state of the
+# ColliderML repository (commit and uncommitted changes), its setup script, and the configuration file written
+# for the stage. A restart with another run assignment, Geant4 output, commit or configuration does not reuse it. The script stops at the first stage that fails. Every
 # summary is written again and checked for the number of events. The exit code is 0 only if all of that holds.
 g4="${1:?g4 dir}"; chain="${2:?chain dir}"; res="${3:?result dir}"; sums="${4:?summary dir}"; input="${5:?input dir}"
 shift 5
@@ -36,7 +37,11 @@ done
 up="$( { for r in "$@"; do
             cat "$g4/run_$r/.done" 2>/dev/null || echo "no marker for run $r"
             stat -L -c "%s %Y" "$g4/run_$r/edm4hep.root"
-        done; echo "commit=$G5_GIT_COMMIT events=$ev threads=$threads offset=$off units=$units"; } | sha256sum | cut -c1-32)"
+        done; echo "commit=$G5_GIT_COMMIT events=$ev threads=$threads offset=$off units=$units"
+        echo "cml=$(git -C "$G5_CML_REPO" rev-parse HEAD 2>/dev/null || echo unknown)"
+        git -C "$G5_CML_REPO" status --porcelain 2>/dev/null | sha256sum
+        git -C "$G5_CML_REPO" diff HEAD 2>/dev/null | sha256sum
+        echo "setup=$G5_CML_SETUP"; sha256sum < "$G5_CML_SETUP"; } | sha256sum | cut -c1-32)"
 same_units() {  # the record $1 is a complete success for exactly these units
     python3 - "$1" "$units" <<'PY'
 import json, sys
@@ -54,12 +59,13 @@ PY
 stage() {  # stage <stage> [make_config options]
     local s="$1"; shift
     local rec="$res/${s}_$host.json"
-    if [ -f "$rec" ] && same_units "$rec" && [ "$(cat "$rec.upstream" 2>/dev/null)" = "$up" ]; then
-        stamp "stage $s: a record for exactly these units and this upstream exists, skipped"; return
+    python3 "$here/make_config.py" "$s" --runs-dir "$d" --events-per-run "$ev" --runs "$n" \
+        --out "$res/cfg_${s}_$host.yaml" "$@" > /dev/null || { stamp "stage $s: no configuration"; exit 4; }
+    local key="$up $(sha256sum < "$res/cfg_${s}_$host.yaml" | cut -c1-32)"
+    if [ -f "$rec" ] && same_units "$rec" && [ "$(cat "$rec.upstream" 2>/dev/null)" = "$key" ]; then
+        stamp "stage $s: a record for exactly these units, this upstream and this configuration exists, skipped"; return
     fi
     rm -f "$rec" "$rec.upstream"
-    python3 "$here/make_config.py" "$s" --runs-dir "$d" --events-per-run "$ev" --runs "$n" \
-        --out "$res/cfg_${s}_$host.yaml" "$@" > /dev/null
     stamp "stage $s: $n runs at once"
     python3 "$here/stage.py" "$s" --runs-dir "$d" --config "$res/cfg_${s}_$host.yaml" --units "$units" \
         --concurrency "$n" --events-per-unit "$ev" --work "$res/work_${s}_$host" --result "$rec" \
@@ -71,7 +77,7 @@ stage() {  # stage <stage> [make_config options]
         stamp "stage $s failed"
         exit 4
     fi
-    echo "$up" > "$rec.upstream"
+    echo "$key" > "$rec.upstream"
 }
 stage digi --set threads="$threads"
 stage pandora --set work_root="$G5_SCRATCH/ref/pwork/$host" --set merge_slices=false --set processes=8

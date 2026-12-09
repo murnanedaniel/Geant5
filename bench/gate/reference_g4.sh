@@ -7,7 +7,8 @@
 #
 # A run is done only if (1) ddsim ended with code 0, (2) the output file holds the requested number of events,
 # counted in the file itself, and (3) its marker names this seed, event count, thread count, commit, the SHA-256
-# of the input file and the DD4hep build. A run that is done is skipped, so the script can be started again
+# of the input file, the DD4hep build and the configuration: a hash of the geometry files next to G5_ODD_COMPACT
+# and of the settings G5_ODD_COMPACT, G5_G4_PREFIX and G5_PLUGIN_PATH. A run that is done is skipped, so the script can be started again
 # after a time limit. Any other marker is stale: the run is made again. The exit code is the number of runs
 # that are not done.
 in="${1:?input dir}"; out="${2:?output dir}"; threads="${3:?threads}"; events="${4:?events}"
@@ -31,13 +32,17 @@ f = ROOT.TFile.Open(sys.argv[1])
 t = f.Get(\"events\") if f and not f.IsZombie() else None
 print(\"G5_EVENTS_IN_FILE\", int(t.GetEntries()) if t else -1)" "$1" 2>/dev/null | grep G5_EVENTS_IN_FILE | tail -1 | cut -d" " -f2
 }
+compact=${G5_ODD_COMPACT:-/opt/odd/xml/OpenDataDetector.xml}
+[ -s "$compact" ] || { echo "no geometry file $compact"; exit 99; }
+cfg=$( { echo "compact=$compact g4=${G5_G4_PREFIX:-image} plugins=${G5_PLUGIN_PATH:-none}"
+         for x in $(ls "$(dirname "$compact")"/*.xml | sort); do sha256sum < "$x"; done; } | sha256sum | cut -c1-16)
 pids=(); ids=()
 for r in "$@"; do
     (
         d=$out/run_$r
         sha=$(sha256sum $in/$r.hepmc 2>/dev/null | cut -c1-64)
         [ -n "$sha" ] || { echo "run $r: no input file $in/$r.hepmc"; rm -f $d/.done; exit 91; }
-        want="seed=$r events=$events threads=$threads commit=$G5_GIT_COMMIT input_sha256=$sha dd4hep=$dd"
+        want="seed=$r events=$events threads=$threads commit=$G5_GIT_COMMIT input_sha256=$sha dd4hep=$dd config=$cfg"
         if [ -f $d/.done ] && [ "$(cat $d/.done)" = "$want" ] && [ "$(count $d/edm4hep.root)" = "$events" ]; then
             echo "run $r: done before, skipped"; exit 0
         fi
@@ -49,8 +54,8 @@ for r in "$@"; do
         rc=$?
         got=$(count $d/edm4hep.root)
         [ $rc -eq 0 ] && [ "$got" != "$events" ] && rc=90
-        printf "{\"run\": %s, \"seed\": %s, \"events\": %s, \"events_in_file\": \"%s\", \"threads\": %s, \"rc\": %s, \"t_start\": %s, \"t_end\": %s, \"host\": \"%s\", \"commit\": \"%s\", \"input_sha256\": \"%s\", \"dd4hep\": \"%s\"}\n" \
-            $r $r $events "$got" $threads $rc $t $(date +%s.%N) "$G5_HOST" "$G5_GIT_COMMIT" "$sha" "$dd" > $d/run.json
+        printf "{\"run\": %s, \"seed\": %s, \"events\": %s, \"events_in_file\": \"%s\", \"threads\": %s, \"rc\": %s, \"t_start\": %s, \"t_end\": %s, \"host\": \"%s\", \"commit\": \"%s\", \"input_sha256\": \"%s\", \"dd4hep\": \"%s\", \"config\": \"%s\"}\n" \
+            $r $r $events "$got" $threads $rc $t $(date +%s.%N) "$G5_HOST" "$G5_GIT_COMMIT" "$sha" "$dd" "$cfg" > $d/run.json
         [ $rc -eq 0 ] && echo "$want" > $d/.done
         exit $rc
     ) &

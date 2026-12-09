@@ -15,7 +15,9 @@ Coverage. Nothing is dropped silently.
                     same generator file.
   unpaired          --unpaired, or --weighted for generator samples. --expect-ref-events, --expect-test-events,
                     --expect-ref-runs and --expect-test-runs declare the two samples. A repeated event, or a
-                    run whose rows copy another run, is an error.
+                    run that holds the same events and values as another run of either sample, is an error.
+A file may be given once: the same content twice, on one side or on both, is an error. A paired test that equals
+the reference in every value is an error too.
 The list of quantities is fixed in this file (DOWNSTREAM, RATIOS, BIASES, GENERATION, PER_RUN) and does not
 depend on what the reference holds: a quantity that is missing from the reference or the test is an error.
 --only selects fewer and is refused for a generation verdict. A missing or non-finite value anywhere, a divisor
@@ -38,7 +40,7 @@ Verdict, --mode equivalence (default), threshold L (0.1%):
     unresolved   everything else
 "All quantities pass" needs no correction for the number of quantities: each one has to pass on its own. A
 fail is one test out of K, so a fail "stands" only if it holds with the interval widened to the family-wise
-level --alpha (0.05) over the K quantities (Bonferroni).
+level --alpha (0.05) over the full list of quantities (Bonferroni), also when --only selects fewer.
 Power. A quantity can pass only if 2 s < L. With no true shift it passes with probability 2 Phi(L / s - 2) - 1,
 which the tool gives per quantity. The target is 90%, reached for s <= L / 3.64.
 
@@ -57,6 +59,7 @@ With --only the exit code is never 0: a part of the list is not a pass of the ga
 """
 import argparse
 import glob
+import hashlib
 import json
 import math
 import os
@@ -95,6 +98,18 @@ BIASES = [("bias_" + k, "res_sum_" + k, den, "res_abs_" + k) for k, den in (
 MIN_SIGNIFICANCE = 5.0   # a mean used as a scale or a denominator must be this many standard errors from zero
 
 
+SEEN = {}   # SHA-256 of every input file -> path
+
+
+def run_prints(df, order):
+    """One fingerprint per run from all its values (not the run number), to find a run that copies another."""
+    out = {}
+    for run, g in df.groupby("run"):
+        v = g.drop(columns=["run"]).sort_values(order).reset_index(drop=True)
+        out[run] = hashlib.sha256(pd.util.hash_pandas_object(v, index=False).to_numpy().tobytes()).hexdigest()
+    return out
+
+
 class Invalid(Exception):
     pass
 
@@ -110,6 +125,11 @@ def load(paths):
         files += sorted(glob.glob(os.path.join(p, "*.parquet"))) if os.path.isdir(p) else [p]
     if not files:
         die("no summary files in %s" % paths)
+    for f in files:
+        h = hashlib.sha256(open(f, "rb").read()).hexdigest()
+        if h in SEEN:
+            die("%s has the same content as %s: a file may be given once, on one side" % (f, SEEN[h]))
+        SEEN[h] = f
     df = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
     num = df.select_dtypes("number")
     bad = [c for c in num.columns if not np.isfinite(num[c].to_numpy(float)).all()]
@@ -218,6 +238,10 @@ def main():
                          "standard error). NAME is cross_section_per_run or merging_survival_per_run")
     ap.add_argument("--result", default=None)
     a = ap.parse_args()
+    if not (math.isfinite(a.threshold) and a.threshold > 0):
+        die("--threshold must be finite and positive")
+    if not 0 < a.alpha < 1:
+        die("--alpha must be between 0 and 1")
     ref, test = load(a.ref), load(a.test)
     paired = not (a.unpaired or a.weighted)
     for name, df in (("reference", ref), ("test", test)):
@@ -269,6 +293,10 @@ def main():
         if ref.isna().any().any() or not ((ref.run.to_numpy() == test.run.to_numpy()).all()
                                           and (ref.gen_event.to_numpy() == test.gen_event.to_numpy()).all()):
             die("internal: reference and test rows are not aligned")
+        num = [c for c in test.select_dtypes("number").columns if c not in KEYS and c in ref.columns]
+        if all(np.array_equal(test[c].to_numpy(), ref[c].to_numpy()) for c in num):
+            die("the test equals the reference in every value: the reference was given as the test, "
+                "or the change is bit-identical and needs no gate")
         info["matched_events"] = len(test)
         info["subset_events"] = len(want)
     else:
@@ -287,9 +315,13 @@ def main():
                 die("%s has %d runs, declared %d" % (name, df.run.nunique(), runs))
             if df.duplicated(["run", ev]).any():
                 die("%s: %d rows repeat an event of a run" % (name, int(df.duplicated(["run", ev]).sum())))
-            copies = df.drop(columns=["run"]).duplicated()
-            if copies.any():
-                die("%s: %d rows are copies of rows of another run" % (name, int(copies.sum())))
+        prints = {}
+        for name, df in (("reference", ref), ("test", test)):
+            for run, h in run_prints(df, ev).items():
+                if h in prints:
+                    die("run %s of the %s holds the same events and values as run %s of the %s"
+                        % (run, name, prints[h][1], prints[h][0]))
+                prints[h] = (name, run)
         info["reference_runs"], info["test_runs"] = a.expect_ref_runs, a.expect_test_runs
 
     # the quantities: a fixed list, whatever the reference holds
@@ -350,7 +382,8 @@ def main():
 
     L, K = a.threshold, len(rows)
     nd = statistics.NormalDist()
-    zf = nd.inv_cdf(1 - a.alpha / (2 * K))
+    # the family is the full list, also with --only: the same measurement gets the same statement
+    zf = nd.inv_cdf(1 - a.alpha / (2 * full))
     info.update({"quantities": K, "quantities_of_the_full_list": full, "alpha": a.alpha, "familywise_z": zf})
     for x in rows:
         d, s = x["rel_diff"], x["std_err"]
@@ -390,7 +423,7 @@ def main():
         info["resolvable"] = can
         info["pass_probability_at_least_0.9_at_zero_shift"] = p90
         print("threshold %.3g%%: %d pass, %d fail (%d stand at family-wise %.2g over %d quantities), %d unresolved"
-              % (100 * L, n["pass"], n["fail"], stands, a.alpha, K, n["unresolved"]))
+              % (100 * L, n["pass"], n["fail"], stands, a.alpha, full, n["unresolved"]))
         print("power: %d of %d have 2 se below the threshold; %d of %d would pass with probability 0.9 at zero true shift"
               % (can, K, p90, K))
         code = 1 if stands else 4 if n["fail"] else 2 if n["unresolved"] or K != full else 0

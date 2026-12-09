@@ -3,7 +3,8 @@
 
     gen_event_summary.py <events.hepmc or .hepmc.gz> --run <id> -o summary.parquet
 
-Reads HepMC3 or HepMC2 text. For every event: the first weight w, and w times each of
+Reads HepMC3 or HepMC2 text. The momentum unit is taken from the U record (GEV or MEV) and momenta are converted
+to GeV before any cut. A file without a U record ahead of its first particle stops the tool. For every event: the first weight w, and w times each of
   stable           number of final-state particles (status 1)
   central          those with pT > 1 GeV and |eta| < 2.5
   central_sumpt    their summed pT in GeV
@@ -20,6 +21,7 @@ import os
 import numpy as np
 import pandas as pd
 
+UNITS = {"GEV": 1.0, "MEV": 1e-3}
 PT = [1, 2, 5, 10, 20, 50, 1e9]
 ETA = [0, 0.5, 1.0, 1.5, 2.5, 4.0, 1e9]
 
@@ -37,16 +39,19 @@ def events(path):
     acc = None
     npt, neta = len(PT) - 1, len(ETA) - 1
     v2 = False
+    unit = None   # factor to GeV, from the U record
     with op(path, "rt") as f:
         for line in f:
             c = line[0]
             if c == "P":
+                if unit is None:
+                    raise SystemExit("%s: a particle before any U record: the momentum unit is not known" % path)
                 p = line.split()
                 # HepMC3: P id vertex pdg px py pz e m status. HepMC2: P barcode pdg px py pz e m status ...
                 o = 3 if v2 else 4
                 if p[o + 5] != "1":
                     continue
-                px, py, pz = float(p[o]), float(p[o + 1]), float(p[o + 2])
+                px, py, pz = unit * float(p[o]), unit * float(p[o + 1]), unit * float(p[o + 2])
                 pt = math.hypot(px, py)
                 acc[0] += 1
                 if pt <= 1.0:
@@ -75,6 +80,11 @@ def events(path):
                     w = float(e[k + 1]) if int(e[k]) > 0 else 1.0
             elif c == "W" and acc is not None and w is None:
                 w = float(line.split()[1])
+            elif c == "U" and line[1] == " ":
+                u = line.split()[1].upper()
+                if u not in UNITS:
+                    raise SystemExit("%s: momentum unit %r is not GEV or MEV" % (path, u))
+                unit = UNITS[u]
             elif c == "H" and "IO_GenEvent" in line:
                 v2 = True
     if acc is not None:

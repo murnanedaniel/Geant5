@@ -44,6 +44,7 @@ Fixed on 2026-12-08. A change to this list is a decision of its own.
 Subdetectors carry the detector codes of the ColliderML tables. The tracker has codes 0 to 8. The calorimeters
 have codes 9 to 14. Residuals: a track is matched to the particle in `majority_particle_id`. phi, theta and q/p are
 compared at the vertex of the particle. d0 and z0 are compared for particles made within 1 mm of the beam line.
+A residual that is not a finite number stops the summary tool: a missing track parameter is invalid input.
 Each absolute residual is clipped:
 
 | d0 | z0 | phi | theta | q/p |
@@ -60,6 +61,7 @@ Each absolute residual is clipped:
 | `bench/gate/gen_event_summary.py` | the same for a generator file (HepMC2 or HepMC3 text) |
 | `bench/gate/physics_gate.py` | reference against test: difference, standard error, verdict per quantity |
 | `bench/gate/gate_power.py` | what a paired test resolves, from replicas of the same generator events |
+| `bench/gate/test_gate.py` | tests of these tools on small made-up samples, run in CI |
 
 Naming an event. The chain numbers events by their position in the simulation output, and with threads that order
 changes from run to run. In the 16 golden replicas of [chain.md](chain.md) about half of the events of a run have
@@ -81,7 +83,10 @@ and so does a run whose rows copy those of another run. The list of quantities i
 follow what the reference holds: a stage that is missing from the reference or from the test is an error. Any
 missing value in a summary is an error, before replicas are averaged. A divisor within five standard errors of
 zero is an error too. This covers a reference value, a sum of signed weights, a track count and a residual
-width. A misspelled or empty `--only` stops the tool. Nothing is filled with zero. The summary tool also stops
+width. A file may be given once: the same content twice, on one side or on both, is an error. So is a paired
+test that equals the reference in every value, and an unpaired run that holds the same events and values as
+another run of either sample. `--threshold` must be finite and positive. A misspelled or empty `--only` stops the
+tool. Nothing is filled with zero. The summary tool also stops
 if the tables of a run do not hold the same events, or if the run has another number of events than declared.
 
 Estimate. For a quantity with value R in the reference and T in the test, `physics_gate.py` prints the relative
@@ -101,8 +106,9 @@ Verdict at the limit L = 0.1% (`--mode equivalence`, the default):
 - unresolved: everything else.
 
 Many quantities: "all pass" needs no correction, because every quantity has to pass on its own. A fail is one
-test out of K. A fail stands only if it holds with the interval widened to a family-wise level of 5% over the K
-quantities (Bonferroni). For 66 quantities the widened interval is 3.4 standard errors.
+test out of K. A fail stands only if it holds with the interval widened to a family-wise level of 5% over the
+full list of quantities (Bonferroni), also when `--only` selects fewer. For 66 quantities the widened interval is
+3.4 standard errors.
 
 Power. A quantity can pass only if 2 s is below L. With no true shift it passes with probability
 2 Phi(L / s - 2) - 1. The target is a probability of 90% at zero true shift, which needs s below L / 3.64, or
@@ -133,7 +139,12 @@ passes on the others. Each of these stops with an error and no verdict:
 - a reference and a test that both lack the calorimeter and particle-flow columns;
 - an unpaired reference in which one run is a copy of another;
 - a reference with one generator bin whose weighted mean is near zero;
-- `--mode generation` with `--only`, or on downstream summaries.
+- `--mode generation` with `--only`, or on downstream summaries;
+- the reference given as the test, a replica file given twice, a run copied under another number;
+- a threshold that is infinite, negative or zero.
+
+`bench/gate/test_gate.py` holds these cases and runs in CI. It also checks that a generator file in MeV gives the
+same summary as the same file in GeV, and that a residual that is not a number stops the summary tool.
 
 A generation test without the per-run quantities gives "incomplete". The Geant4 script was tried on a login node
 without starting ddsim. A stale marker with a missing input file gave a failed run. A valid marker with 1,280
@@ -144,9 +155,10 @@ and 62886018, the scratch run from job 62908101.
 
 Job scripts. Each script waits for every child by its process id and counts the failures. A Geant4 run counts only
 if the requested number of events is counted in its output file, and if its marker names the seed, the event
-count, the thread count, the commit, the SHA-256 of the input file and the DD4hep build. A chain stage is skipped
-only if its record lists exactly the units of the call, all with code 0, and was made from the same Geant4
-markers and output files at the same commit. Summaries are written to a directory of the job, each checked for its event count. The job ends with
+count, the thread count, the commit, the SHA-256 of the input file, the DD4hep build and a hash of the geometry
+files and build settings. A chain stage is skipped only if its record lists exactly the units of the call, all
+with code 0, and was made from the same Geant4 markers and output files, at the same commit, with the same state
+of the ColliderML repository and the same configuration file of the stage. Summaries are written to a directory of the job, each checked for its event count. The job ends with
 code 0 only if every requested run id has its output from that job.
 
 ## The reference sample
@@ -232,6 +244,9 @@ A MadGraph run draws its events from its seed, its integration grids and the way
 The build in the image has its own grids, and the packed layout cuts the channels differently. No event of the new
 sample is the same event as one in Release 1. The comparison is between two independent samples, and the events
 carry signed weights: 34% are negative, which leaves about a tenth of the statistical weight.
+
+The generator summary reads the momentum unit from the `U` record of the file and converts to GeV before any
+cut. All 80 reference files and all files of job 62883241 are in GeV, so the summaries did not change.
 
 Reference: the 102,400 Release 1 events. Test: the 259,268 events of the ledger layout (16 runs per node,
 `nevt_job = 50`, job 62883241). Weighted means per event, `physics_gate.py --weighted --mode generation`. The

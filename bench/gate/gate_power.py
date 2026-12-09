@@ -56,7 +56,8 @@ def main():
                "paired_std_err": float(np.sqrt(2) * within / m / np.sqrt(a.events)),
                "unpaired_std_err": float(np.sqrt(2 * (between ** 2 + within ** 2)) / m / np.sqrt(a.events))}
         # probability that d +- 2 s lies inside +-0.1% when there is no true shift
-        row["pass_probability_at_zero_shift"] = max(0.0, 2 * NormalDist().cdf(0.001 / row["paired_std_err"] - 2) - 1)
+        row["pass_probability_at_zero_shift"] = (1.0 if row["paired_std_err"] == 0 else
+                                                 max(0.0, 2 * NormalDist().cdf(0.001 / row["paired_std_err"] - 2) - 1))
         rows.append(row)
         print("%-28s %12.6g %10.2f %10.2f %12.4f %12.4f" % (c, m, 100 * row["between"], 100 * row["within"],
               100 * row["paired_std_err"], 100 * row["unpaired_std_err"]))

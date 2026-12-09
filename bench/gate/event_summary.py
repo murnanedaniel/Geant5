@@ -79,6 +79,15 @@ def frame(t, cols):
     return pd.DataFrame(d)
 
 
+def clipped(v, clip, what):
+    """Absolute and signed residuals, clipped. A residual that is not finite is invalid input: a missing track
+    parameter must not turn into a number."""
+    bad = ~np.isfinite(v)
+    if bad.any():
+        raise SystemExit("%s: %d matched tracks have no finite value" % (what, int(bad.sum())))
+    return np.minimum(np.abs(v), clip), np.clip(v, -clip, clip)
+
+
 def f32(x):
     return float(np.float32(x))
 
@@ -203,10 +212,10 @@ def summarise(run_dir, run, hepmc=None):
                 o["tracks_matched"] = np.bincount(r, minlength=n)
                 o["tracks_matched_prompt"] = np.bincount(r[prompt], minlength=n)
                 for k, v in res.items():
-                    v = np.nan_to_num(np.asarray(v, dtype=float), nan=CLIP[k], posinf=CLIP[k], neginf=-CLIP[k])
-                    sel = prompt if k in ("d0", "z0") else np.ones(len(v), bool)
-                    o["res_abs_" + k] = np.bincount(r[sel], weights=np.minimum(np.abs(v[sel]), CLIP[k]), minlength=n)
-                    o["res_sum_" + k] = np.bincount(r[sel], weights=np.clip(v[sel], -CLIP[k], CLIP[k]), minlength=n)
+                    sel = prompt if k in ("d0", "z0") else np.ones(len(m), bool)
+                    a, sg = clipped(np.asarray(v, dtype=float)[sel], CLIP[k], "%s: residual %s" % (run_dir, k))
+                    o["res_abs_" + k] = np.bincount(r[sel], weights=a, minlength=n)
+                    o["res_sum_" + k] = np.bincount(r[sel], weights=sg, minlength=n)
         tabs[name] = pd.DataFrame(o)
     t = read(run_dir, "particles", ["event_id", "pdg_id", "px", "py", "pz"])
     if t is not None:
