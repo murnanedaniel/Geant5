@@ -9,6 +9,7 @@
 #               profile-guided build must share them: GCC finds the profile by these paths)
 #   V_PROFILE   1: the build needs the profile tar file G5_PROFILE_TAR
 #   V_PRELOAD_G4  1: the run preloads the Geant4 libraries of the build
+#   V_DD_PATCH  one more DD4hep patch, path in the repository
 #   V_G4_TAR    a Geant4 install prefix made outside the build (post-link layout), as a tar
 #               file holding bo-<variant>-g4; the DD4hep is that of V_BUILD_OF
 # No variant but the two znver3 ones changes -march, -ffp-contract or the math flags. Whether
@@ -16,7 +17,7 @@
 # Every variant but `image` and `image-tbbmalloc` carries the exact patches of stack/patches
 # (the reference `combined` is that build with the image's flags).
 variant() {
-    V_CXX=""; V_LD=""; V_CMAKE=""; V_BUILD_OF=""; V_PRELOAD=""; V_RUN_ENV=""; V_TREE="$1"; V_PROFILE=""; V_PRELOAD_G4=""; V_G4_TAR=""; V_IMAGE=""
+    V_CXX=""; V_LD=""; V_CMAKE=""; V_BUILD_OF=""; V_PRELOAD=""; V_RUN_ENV=""; V_TREE="$1"; V_PROFILE=""; V_PRELOAD_G4=""; V_G4_TAR=""; V_IMAGE=""; V_DD_PATCH=""
     local nointerp="-fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt"
     case "$1" in
     combined) ;;
@@ -61,6 +62,10 @@ variant() {
     # instructions are allowed.
     znver3) V_CXX="$nointerp -march=znver3 -mtune=znver3"; V_LD="-Wl,-Bsymbolic-functions"; V_CMAKE="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON" ;;
     znver3-nofma) V_CXX="$nointerp -march=znver3 -mtune=znver3 -ffp-contract=off"; V_LD="-Wl,-Bsymbolic-functions"; V_CMAKE="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON" ;;
+    # Test of the hit-order finding (docs/benchmarks/hit_order.md): the combined build with the
+    # Geant4 sensitive detectors created in name order, and the same under the TBB allocator.
+    sdorder) V_DD_PATCH=bench/jobs/ordertest/sd-construction-by-name.patch ;;
+    sdorder-tbbmalloc) V_BUILD_OF=sdorder; V_PRELOAD=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2 ;;
     # (e) another allocator under the combined build: the TBB allocator that the image ships
     tbbmalloc) V_BUILD_OF=combined; V_PRELOAD=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2 ;;
     *) echo "unknown variant $1" >&2; return 1 ;;
