@@ -67,17 +67,28 @@ if [ -z "${G5_GIT_COMMIT:-}" ] && command -v git >/dev/null 2>&1; then
 fi
 
 read -r -a run_args <<< "${G5_RUN_ARGS:-}"
-# The network helper of a container can fail at start when many containers start at once: the
-# runtime then ends with code 126 and "pasta failed" on its error output, and the command has
-# not run. Only that case is tried again, up to three starts in all.
-err="$(mktemp "${TMPDIR:-/tmp}/g5run.XXXXXX")"
-trap 'rm -f "$err"' EXIT
+# A container can fail to start when many containers start at once on a node (its network helper
+# fails with "pasta failed"); the runtime then ends with code 126 and nothing has run. The first
+# thing the command does inside the container is to create a marker file in a directory mounted
+# for that purpose. A start that ends with 126 and left no marker is tried again, up to three
+# starts in all. A command that ran and itself ended with 126 has made the marker and is not rerun.
+# The runtime runs in the background so that TERM or INT sent to this script reaches it.
+markdir="$(mktemp -d "${TMPDIR:-/tmp}/g5start.XXXXXX")"
+pid=""
+trap 'rm -rf "$markdir"' EXIT
+trap '[ -n "$pid" ] && kill -TERM "$pid" 2>/dev/null' TERM INT
 for attempt in 1 2 3; do
-    # stdout goes straight through (fd 3); stderr goes through tee, which the pipeline waits for.
-    { "$runtime" run --rm "${run_args[@]}" --entrypoint bash "${mounts[@]}" "${envs[@]}" -w "$PWD" "$image" \
-        -c 'source "$G5_REPO/stack/env.sh" && exec "$@"' g5 "$@" 2>&1 1>&3 3>&- | tee "$err" >&2; } 3>&1 \
-        && rc=0 || rc=${PIPESTATUS[0]}
-    if [ "$rc" = 126 ] && grep -q "pasta failed" "$err" && [ "$attempt" -lt 3 ]; then
+    "$runtime" run --rm "${run_args[@]}" --entrypoint bash "${mounts[@]}" -v "$markdir:/g5start" "${envs[@]}" -w "$PWD" "$image" \
+        -c ': > /g5start/started && source "$G5_REPO/stack/env.sh" && exec "$@"' g5 "$@" <&0 &
+    pid=$!
+    rc=0
+    # wait returns early (status above 128) when a trapped signal arrives; wait again for the real status.
+    while :; do
+        wait "$pid" && rc=0 || rc=$?
+        kill -0 "$pid" 2>/dev/null || break
+    done
+    pid=""
+    if [ "$rc" = 126 ] && [ ! -e "$markdir/started" ] && [ "$attempt" -lt 3 ]; then
         echo "container did not start (attempt $attempt), starting it again" >&2
         sleep $((attempt * 2))
         continue

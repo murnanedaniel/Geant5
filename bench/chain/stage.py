@@ -140,16 +140,12 @@ class Monitor(threading.Thread):
 START_ATTEMPTS = 3
 
 
-def container_did_not_start(rc, log_path):
-    """podman-hpc ends with code 126 and "pasta failed" when the network helper of a container fails at start
-    (seen when many containers start at once). Nothing of the unit has run then."""
-    if rc != 126:
-        return False
-    try:
-        with open(log_path, errors="replace") as f:
-            return "pasta failed" in f.read(65536)
-    except OSError:
-        return False
+def container_did_not_start(rc, marker):
+    """podman-hpc ends with code 126 when a container cannot start, for example when its network helper fails
+    ("pasta failed", seen when many containers start at once). The first thing a unit's command does inside the
+    container is to create `marker`; if it is missing, nothing of the unit has run and the unit can start again.
+    A command that ran and itself ended with 126 has made the marker, so it is not run again."""
+    return rc == 126 and not os.path.exists(marker)
 
 
 def main():
@@ -224,17 +220,18 @@ def main():
             u = pending.pop(0)
             attempts[u] = attempts.get(u, 0) + 1
             log = open(os.path.join(a.work, "units", "%d.log" % u), "w")
+            marker = os.path.join(a.work, "units", "%d.started%d" % (u, attempts[u]))
             cmd = (["podman-hpc", "run", "--rm"] + mounts + a.podman_extra.split()
-                   + ["--entrypoint", "/bin/bash", image, "-c", inner_command(a, u)])
+                   + ["--entrypoint", "/bin/bash", image, "-c", ": > %s && %s" % (marker, inner_command(a, u))])
             records[u] = {"unit": u, "container_start": time.time(), "container_attempts": attempts[u]}
-            running[u] = (subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT), log)
+            running[u] = (subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT), log, marker)
         time.sleep(0.5)
         for u in list(running):
-            p, log = running[u]
+            p, log, marker = running[u]
             if p.poll() is not None:
                 log.close()
                 del running[u]
-                if container_did_not_start(p.returncode, log.name) and attempts[u] < START_ATTEMPTS:
+                if container_did_not_start(p.returncode, marker) and attempts[u] < START_ATTEMPTS:
                     # The unit never ran: keep the log of the failed start and start it again.
                     os.replace(log.name, "%s.start%d" % (log.name, attempts[u]))
                     pending.insert(0, u)
