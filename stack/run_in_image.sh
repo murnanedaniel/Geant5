@@ -67,5 +67,19 @@ if [ -z "${G5_GIT_COMMIT:-}" ] && command -v git >/dev/null 2>&1; then
 fi
 
 read -r -a run_args <<< "${G5_RUN_ARGS:-}"
-exec "$runtime" run --rm "${run_args[@]}" --entrypoint bash "${mounts[@]}" "${envs[@]}" -w "$PWD" "$image" \
-    -c 'source "$G5_REPO/stack/env.sh" && exec "$@"' g5 "$@"
+# The network helper of a container can fail at start when many containers start at once: the
+# runtime then ends with code 126 and "pasta failed" on its error output, and the command has
+# not run. Only that case is tried again, up to three starts in all.
+err="$(mktemp "${TMPDIR:-/tmp}/g5run.XXXXXX")"
+trap 'rm -f "$err"' EXIT
+for attempt in 1 2 3; do
+    rc=0
+    "$runtime" run --rm "${run_args[@]}" --entrypoint bash "${mounts[@]}" "${envs[@]}" -w "$PWD" "$image" \
+        -c 'source "$G5_REPO/stack/env.sh" && exec "$@"' g5 "$@" 2> >(tee "$err" >&2) || rc=$?
+    if [ "$rc" = 126 ] && grep -q "pasta failed" "$err" && [ "$attempt" -lt 3 ]; then
+        echo "container did not start (attempt $attempt), starting it again" >&2
+        sleep $((attempt * 2))
+        continue
+    fi
+    exit "$rc"
+done
