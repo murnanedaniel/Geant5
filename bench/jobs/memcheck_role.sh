@@ -69,14 +69,22 @@ for t in control truth truth-noadopt all3; do
 done
 wait
 for t in control truth truth-noadopt all3; do grep -h "G5_LIBS" "$scr/pool_$t/w000/log.txt" | head -1 > "$res/libs_$t.txt"; done
-python3 - "$res" <<'PY' | tee "$res/mem_summary.txt"
+python3 - "$res" "$n" > "$res/mem_summary.txt" <<'PY'
 import json, sys
-res = sys.argv[1]
+res, n = sys.argv[1], int(sys.argv[2])
+bad = []
 print("pool all_ok events peak_sum_worker_rss_gib worker_peak_rss_mib...")
 for t in ("control", "truth", "truth-noadopt", "all3"):
     j = json.load(open("%s/mem_pool_%s.json" % (res, t)))
     p = j["pool"]
     w = sorted(x["peak_rss_mb"] for x in j["workers"])
     print(t, p["all_ok"], p["total_events"], p["peak_sum_worker_rss_gb"], " ".join("%.1f" % x for x in w))
+    if not (p["all_ok"] is True and len(w) == 4 and p["total_events"] == 4 * n):
+        bad.append(t)
+if bad:
+    print("memcheck incomplete: " + " ".join(bad))
+    sys.exit(1)
 PY
+rc=$?; cat "$res/mem_summary.txt"
+[ "$rc" = 0 ] || { stamp "memcheck incomplete"; exit 1; }
 stamp "role memcheck done"
