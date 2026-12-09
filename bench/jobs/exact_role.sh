@@ -125,10 +125,16 @@ build_env() {  # build_env <image|control|candidate>: prints env assignments for
 # that each has the same share of every socket and core complex. With contiguous blocks the
 # pool alone on the second socket ran at a higher clock (job 62884802).
 if [ "${G5_GATE:-1}" = 0 ]; then
-    cp "${G5_GATE_FROM:?set G5_GATE_FROM with G5_GATE=0}/$pname/gate_summary.txt" "$res/gate_summary.txt"
+    from="${G5_GATE_FROM:?set G5_GATE_FROM with G5_GATE=0}/$pname"
+    # The earlier gate counts only for the same patch file.
+    if [ "$(cut -d' ' -f1 "$from/patch.sha256")" != "$(cut -d' ' -f1 "$res/patch.sha256")" ]; then
+        stamp "gate of $from is for another patch file: no reuse"; exit 1
+    fi
+    cp "$from/gate_summary.txt" "$res/gate_summary.txt"
     echo "gate taken from $G5_GATE_FROM/$pname" | tee "$res/gate_from.txt"
 else
 stamp "gate: image, control, candidate side by side"
+rm -f "$res/gate_summary.txt"
 k=0
 for b in image control candidate; do
     cl="$(for c in $(seq 0 47) $(seq 64 111); do [ $((c % 3)) = $k ] && printf "%s," $c; done)"; cl="${cl%,}"
@@ -188,7 +194,8 @@ fi
 # 3. Long run, only with the gate passed.
 if [ "${G5_LONGRUN:-1}" = 0 ]; then
     stamp "long run skipped (G5_LONGRUN=0)"
-elif grep -q "control vs candidate: BIT-IDENTICAL" "$res/gate_summary.txt"; then
+elif grep -q "control vs candidate: BIT-IDENTICAL" "$res/gate_summary.txt" &&
+     { [ "${G5_MT_GATE:-0}" != 1 ] || grep -q "BIT-IDENTICAL" "$res/mt_gate_summary.txt"; }; then
     eval "export $(build_env candidate)"
     longrun "$name"
 else
