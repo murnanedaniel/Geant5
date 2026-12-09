@@ -1,0 +1,81 @@
+[18:14:35 nid004434] role build:sdorder,sdorder-tbbmalloc,combined, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62924947/build-sdorder_sdorder-tbbmalloc_combined, commit 2f6e15938a83c34e8ebba78f92a9e8455e0a9ec5
+[18:14:35 nid004434] builds: sdorder combined
+variant combined key 7682c1e3752d cxx='-march=x86-64 -mtune=generic' ld='' cmake=''
+build_combined rc=0 from cache /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/builds/combined-7682c1e3752d.tar
+variant sdorder key 06fcf2cc7e01 cxx='-march=x86-64 -mtune=generic' ld='' cmake=''
+build_sdorder rc=0 wall_s=221
+[18:18:25 nid004434] gate: sdorder sdorder-tbbmalloc combined side by side
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62924947/build-sdorder_sdorder-tbbmalloc_combined/fingerprint_gate_sdorder.json
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62924947/build-sdorder_sdorder-tbbmalloc_combined/fingerprint_gate_sdorder-tbbmalloc.json
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62924947/build-sdorder_sdorder-tbbmalloc_combined/fingerprint_gate_combined.json
+sdorder vs sdorder-tbbmalloc: BIT-IDENTICAL
+sdorder vs combined: DIFFERENT
+== unordered sdorder vs sdorder-tbbmalloc
+workers 32, events 256
+collection events hits differ_ordered differ_sorted differ_ordered_and_rotated
+LongStripBarrelReadout 256 164208 0 0 0
+LongStripEndcapReadout 256 151846 0 0 0
+MuonBarrelHits 256 30360 0 0 0
+MuonEndcapHits 256 818412 0 0 0
+PixelBarrelReadout 256 207473 0 0 0
+PixelEndcapReadout 256 122710 0 0 0
+ShortStripBarrelReadout 256 246434 0 0 0
+ShortStripEndcapReadout 256 178658 0 0 0
+SAME HITS
+== unordered sdorder vs combined
+workers 32, events 256
+collection events hits differ_ordered differ_sorted differ_ordered_and_rotated
+LongStripBarrelReadout 256 164208 0 0 0
+LongStripEndcapReadout 256 151846 0 0 0
+MuonBarrelHits 256 30360 0 0 0
+MuonEndcapHits 256 818412 254 0 254
+PixelBarrelReadout 256 207473 0 0 0
+PixelEndcapReadout 256 122710 0 0 0
+ShortStripBarrelReadout 256 246434 0 0 0
+ShortStripEndcapReadout 256 178658 0 0 0
+SAME HITS
+== sdorder vs sdorder-tbbmalloc
+{
+ "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62924947/build-sdorder_sdorder-tbbmalloc_combined/plugin_gate_sdorder",
+ "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62924947/build-sdorder_sdorder-tbbmalloc_combined/plugin_gate_sdorder-tbbmalloc",
+ "workers": 32,
+ "loop": {
+  "pairs": 32,
+  "reference_s": 6899.679,
+  "candidate_s": 6661.196,
+  "ratio_of_sums": 0.96544,
+  "mean_log_ratio": -0.03524,
+  "stderr_log_ratio": 0.0035
+ },
+ "event": {
+  "pairs": 224,
+  "reference_s": 6024.254,
+  "candidate_s": 5818.453,
+  "ratio_of_sums": 0.96584,
+  "mean_log_ratio": -0.03578,
+  "stderr_log_ratio": 0.0014
+ }
+}
+== sdorder vs combined
+{
+ "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62924947/build-sdorder_sdorder-tbbmalloc_combined/plugin_gate_sdorder",
+ "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62924947/build-sdorder_sdorder-tbbmalloc_combined/plugin_gate_combined",
+ "workers": 32,
+ "loop": {
+  "pairs": 32,
+  "reference_s": 6899.679,
+  "candidate_s": 6905.871,
+  "ratio_of_sums": 1.0009,
+  "mean_log_ratio": 0.00099,
+  "stderr_log_ratio": 0.00137
+ },
+ "event": {
+  "pairs": 224,
+  "reference_s": 6024.254,
+  "candidate_s": 6029.325,
+  "ratio_of_sums": 1.00084,
+  "mean_log_ratio": 0.00122,
+  "stderr_log_ratio": 0.00056
+ }
+}
+[18:26:44 nid004434] role build:sdorder,sdorder-tbbmalloc,combined done

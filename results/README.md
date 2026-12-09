@@ -175,5 +175,6 @@ pools, fingerprints, comparisons and paired timings of the variants named in it.
 | 62923936 | debug, 1 | BOLT on the profile-guided build: instrumented run and rewrite |
 | 62924166 | debug, 2 | profile-guided with BOLT and with TLS preloaded, both gates |
 | 62924497 | debug, 1 | `-march=znver3` with and without FMA contraction |
+| 62924947 | debug, 1 | sensitive detectors created in name order, under glibc and the TBB allocator, against the combined build (`docs/benchmarks/hit_order.md`) |
 
 `llvm-bolt` was built in job 62922691 (debug, 1 node; no result files beyond its log).
