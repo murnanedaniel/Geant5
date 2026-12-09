@@ -18,7 +18,7 @@ echo "job ${SLURM_JOB_ID:-nojob} on $(hostname), stage $stage, commit $(git -C "
   done ) > "$res/build_${stage}_samples.txt" &
 sampler=$!
 export G5_G4DATA="${G5_G4DATA:-/tmp}"
-export G5_MOUNTS="$work:$(dirname "$tarball")"
+export G5_MOUNTS="$(dirname "$work"):$(dirname "$tarball")"
 cd "$work" && "$repo/stack/run_in_image.sh" bash "$repo/bench/generation/gen_build_process.sh" "$stage" "$work" "$tarball" \
     "${@:5}" > "$res/build_${stage}.log" 2>&1
 rc=$?
