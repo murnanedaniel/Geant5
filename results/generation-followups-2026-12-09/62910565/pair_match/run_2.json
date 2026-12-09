@@ -1,0 +1,20 @@
+{
+ "a": {
+  "file": "/pscratch/sd/d/danieltm/geant5_gen/runs/62910565/pair16x16_ev7000_unsplit/run_2/events.lhe.gz",
+  "events": 7000,
+  "sum_weights": 1870.7874784000164
+ },
+ "b": {
+  "file": "/pscratch/sd/d/danieltm/geant5_gen/runs/62910565/pack16x16_ev7000_nevt50/run_2/events.lhe.gz",
+  "events": 7000,
+  "sum_weights": 1816.994867200015
+ },
+ "digits": 0,
+ "shared_events": 2201,
+ "shared_fraction_of_a": 0.31442857142857145,
+ "shared_fraction_of_b": 0.31442857142857145,
+ "sum_weights_shared_a": 533.443394399998,
+ "sum_weights_shared_b": 533.443394399998,
+ "sum_weights_only_a": 1337.3440840000185,
+ "sum_weights_only_b": 1283.551472800017
+}

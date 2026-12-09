@@ -1,0 +1,63 @@
+{
+ "schema": "geant5-bench/1",
+ "measurement": "generation_packed",
+ "label": "timing_ev7000_image",
+ "slurm_job_id": "62910565",
+ "git_commit": "79df08e550775b572b29b1626a3760f729120a97-dirty",
+ "image": "ghcr.io/opendatadetector/sw:pr-9 (digest in stack/image.env)",
+ "host": "nid200008",
+ "generator": "MadGraph5_aMC@NLO 3.5.9 (image), FxFx p p > t t~ + 0,1,2 j [QCD], Pythia 8.313 shower",
+ "process_tarball": "/pscratch/sd/d/danieltm/geant5_gen/process/ttbar_fxfx_pr8.tgz",
+ "driver_args": "/pscratch/sd/d/danieltm/geant5_gen/process/ttbar_fxfx_pr8.tgz /pscratch/sd/d/danieltm/geant5_gen/runs/62910565/timing_ev7000_image 1 256 7000 51000003 600 -1 1 1",
+ "logical_cpus": 256,
+ "runs_started": 1,
+ "runs_ok": 1,
+ "runs_failed": [],
+ "events_requested": 7000,
+ "events_out": 3251,
+ "survival": 0.4644,
+ "wall_s": 1590.8,
+ "node_cpu_s": 14573.4,
+ "utilisation": 0.0358,
+ "peak_rss_gib_per_node": 21.01,
+ "peak_node_memory_used_gib": 47.54,
+ "peak_node_local_files_gib": 3.03,
+ "memory_note": "peak_rss_gib_per_node: largest 5 s sample of the summed RSS of all processes of the user on the node (shared pages counted once per process). peak_node_memory_used_gib: MemTotal - MemAvailable, includes the node-local work area in memory-backed /tmp.",
+ "events_per_node_hour": 7357.2,
+ "node_ms_per_event": 489.32,
+ "in_loop_wall_s": 1579.5,
+ "events_per_node_hour_in_loop": 7409.9,
+ "cpu_s_per_event": 4.483,
+ "start_to_first_run_s": 7.5,
+ "last_run_to_exit_s": 3.8,
+ "run_wall_s": {
+  "mean": 1583.7,
+  "min": 1583.7,
+  "max": 1583.7
+ },
+ "phase_wall_s_mean": {
+  "staging": 1.1,
+  "matrix_elements": 1511.3,
+  "collect_and_prepare": 25.8,
+  "shower": 40.7
+ },
+ "max_rss_mb_largest_process": 1074.0,
+ "hepmc_bytes_per_event_compressed": 40994.8,
+ "runs": [
+  {
+   "dir": "run_0",
+   "seed": 51000003,
+   "rc": 0,
+   "events_out": 3251,
+   "t_start": 1796810414.0276198,
+   "t_end": 1796811997.7475808,
+   "fxfx_xs_pb_as_printed": [
+    0.2282
+   ],
+   "lhe_xs_pb": [
+    1845.0,
+    8.0
+   ]
+  }
+ ]
+}

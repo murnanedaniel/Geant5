@@ -89,6 +89,22 @@ Per node: the result file (`<label>.json`), and in `<label>/` the node samples, 
 FxFx cross-sections and merging survivals of the Release 1 production job 43808127. The HepMC output itself (about
 40 kB per event) stays on `$PSCRATCH`.
 
+## generation-followups-2026-12-09
+
+Follow-ups of the packed generation (issue #14) and the pairing questions of issue #39, discussed in
+`docs/benchmarks/generation_packed.md`, section "Follow-ups".
+
+| Job | QOS, nodes | Content |
+|---|---|---|
+| 62908295 | debug, 1 | smoke test of the follow-up job: one timing pair of 500 events, one pack of 4 runs |
+| 62910565 | interactive, 4 | the ledger layout on four nodes at once; three layouts at 7,000 events per run; the Release 1 process and the image process on one node with the time per task; split against unsplit with the same 16 seeds |
+
+`build_comparison/` holds the build options and process cards of the two processes, the options MadGraph writes in
+`sw:pr-9` with and without `output_dependencies = external`, and the time per task of the two grid steps.
+`62910565/pair_match/` holds the parton-level event matching per seed and the gate result of split against
+unsplit. The channel logs of the timing pair (15 MB), the LHE files and the HepMC output stay on disk outside the
+repository.
+
 ## physics-gate-2026-12-08
 
 The reference sample of the physics gate and its first uses (`docs/benchmarks/physics_gate.md`).

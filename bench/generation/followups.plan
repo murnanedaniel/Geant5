@@ -1,0 +1,26 @@
+# Follow-ups of issue 14 (bench/jobs/generation_followup_job.sh). One line is one step of one node:
+#   <node index> <seconds the step needs> pack <label> <slots> <cores per run> <events per run> <first seed>
+#                                              <launch window s> <nevt_job> <shower_jobs> <max runs>
+#   <node index> <seconds the step needs> timing <label> <events> <seed>
+# The steps of a node run one after the other. A step is skipped when the job has less time left than it
+# needs. With max runs equal to the slots, a pack is one wave of runs.
+#
+# Step 1, node-to-node spread: the ledger layout (16 runs, 16 cores each, 17,500 events, nevt_job 50) on four
+# nodes at once, one wave, each node with its own seeds.
+0 7500 pack spread16x16_nevt50_a 16 16 17500 31000003 600 50 1 16
+1 7500 pack spread16x16_nevt50_b 16 16 17500 32000003 600 50 1 16
+2 7500 pack spread16x16_nevt50_c 16 16 17500 33000003 600 50 1 16
+3 7500 pack spread16x16_nevt50_d 16 16 17500 34000003 600 50 1 16
+# Step 2, packing density at a run size that fits the rest of a 4 h job (7,000 events per run, one wave):
+# the ledger layout as the control, 32 runs of 8 cores (256 processes), 24 runs of 16 cores (384 processes).
+0 6000 pack dense32x8_ev7000_nevt50 32 8 7000 41000003 600 50 1 32
+1 5400 pack dense24x16_ev7000_nevt50 24 16 7000 42000003 600 50 1 24
+2 4500 pack pack16x16_ev7000_nevt50 16 16 7000 43000003 600 50 1 16
+# Step 2, fourth node: the Release 1 process in its own environment and the image process in the image, one
+# run each, the same cards and seed, with the time per task of every channel job kept.
+3 5400 timing timing_ev7000 7000 51000003
+# Issue 39, after the timing on the fourth node: the unsplit counterpart of pack16x16_ev7000_nevt50 with the
+# same seeds. The parton-level events of both are kept, for bench/generation/gen_lhe_match.py. In job
+# 62910565 these two settings were given by hand (after_timing.plan in the result directory, KEEP_LHE files).
+#after_timing 3000 pack pair16x16_ev7000_unsplit 16 16 7000 43000003 600 -1 1 16
+#keep_lhe pack16x16_ev7000_nevt50 pair16x16_ev7000_unsplit

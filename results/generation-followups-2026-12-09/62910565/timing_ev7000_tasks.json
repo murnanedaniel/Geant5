@@ -1,0 +1,202 @@
+{
+ "release1": {
+  "log_MINT1.txt": {
+   "files": 498,
+   "time_s": {
+    "Born": 2840.3576726818974,
+    "PS_Generation": 1545.0583678999997,
+    "Reals_evaluation": 217706.56826434194,
+    "MCsubtraction": 16674.54705404099,
+    "Counter_terms": 111153.62204144904,
+    "Integrated_CT": 55278.75474548301,
+    "Virtuals": 20519.25419684299,
+    "FxFx_cluster": 28792.14457018703,
+    "Nbody_prefactor": 144452.37346262293,
+    "N1body_prefactor": 162.8052766807999,
+    "Adding_alphas_pdf": 1207.264038413001,
+    "Reweight_scale": 0.0,
+    "Reweight_pdf": 0.0,
+    "Filling_plots": 0.0,
+    "Applying_cuts": 2318.449799229003,
+    "Sum_ident_contr": 207.18409008349997,
+    "Pick_unwgt": 0.0,
+    "Write_events": 0.0,
+    "AlphaS_dependencies": 641.5977716840005,
+    "Other_tasks": 8165.882043530007,
+    "Total": 611665.8704915699
+   },
+   "unit": {
+    "6": 314012,
+    "7": 548,
+    "1": 1
+   },
+   "loop_points": 314561,
+   "quadruple": 0
+  },
+  "log_MINT0.txt": {
+   "files": 498,
+   "time_s": {
+    "Born": 2800.5698570469995,
+    "PS_Generation": 1959.9435629399995,
+    "Reals_evaluation": 186658.52688272618,
+    "MCsubtraction": 16115.019141106004,
+    "Counter_terms": 103223.70641117504,
+    "Integrated_CT": 50279.57279894204,
+    "Virtuals": 116719.32837542004,
+    "FxFx_cluster": 36269.101574995,
+    "Nbody_prefactor": 139422.65946257292,
+    "N1body_prefactor": 194.0223625935,
+    "Adding_alphas_pdf": 1702.8836158120012,
+    "Reweight_scale": 0.0,
+    "Reweight_pdf": 0.0,
+    "Filling_plots": 0.0,
+    "Applying_cuts": 2917.3831222930003,
+    "Sum_ident_contr": 308.5599268376,
+    "Pick_unwgt": 0.0,
+    "Write_events": 0.0,
+    "AlphaS_dependencies": 802.4030477583999,
+    "Other_tasks": 9961.76118748299,
+    "Total": 669335.4467920607
+   },
+   "unit": {
+    "6": 1785895,
+    "7": 2647,
+    "8": 3,
+    "1": 1
+   },
+   "loop_points": 1788546,
+   "quadruple": 3
+  },
+  "log_MINT2.txt": {
+   "files": 270,
+   "time_s": {
+    "Born": 36.57935477045161,
+    "PS_Generation": 18.736987492653988,
+    "Reals_evaluation": 3259.7584813401677,
+    "MCsubtraction": 218.47464115735193,
+    "Counter_terms": 1505.3669567943737,
+    "Integrated_CT": 759.5446767714926,
+    "Virtuals": 858.3900226599997,
+    "FxFx_cluster": 453.3918615185051,
+    "Nbody_prefactor": 1944.4833055765396,
+    "N1body_prefactor": 2.832949935793921,
+    "Adding_alphas_pdf": 12.091289803001201,
+    "Reweight_scale": 0.0,
+    "Reweight_pdf": 0.0,
+    "Filling_plots": 0.0,
+    "Applying_cuts": 32.86208023899291,
+    "Sum_ident_contr": 2.066433108950978,
+    "Pick_unwgt": 0.010907292366157997,
+    "Write_events": 19.066224245999983,
+    "AlphaS_dependencies": 8.434311687388204,
+    "Other_tasks": 232.93216160799994,
+    "Total": 9365.022580750008
+   },
+   "unit": {
+    "6": 17919,
+    "7": 24
+   },
+   "loop_points": 17943,
+   "quadruple": 0
+  }
+ },
+ "image": {
+  "log_MINT1.txt": {
+   "files": 498,
+   "time_s": {
+    "Born": 3012.7433998289007,
+    "PS_Generation": 1640.5079544379994,
+    "Reals_evaluation": 222538.08770917196,
+    "MCsubtraction": 17184.223348721993,
+    "Counter_terms": 115218.12810443694,
+    "Integrated_CT": 58421.04580564001,
+    "Virtuals": 101323.751510194,
+    "FxFx_cluster": 29047.647928233968,
+    "Nbody_prefactor": 147838.68232753992,
+    "N1body_prefactor": 230.0257538366,
+    "Adding_alphas_pdf": 1247.7024467479996,
+    "Reweight_scale": 0.0,
+    "Reweight_pdf": 0.0,
+    "Filling_plots": 0.0,
+    "Applying_cuts": 2720.3738988089995,
+    "Sum_ident_contr": 218.33433288970002,
+    "Pick_unwgt": 0.0,
+    "Write_events": 0.0,
+    "AlphaS_dependencies": 809.4135344800004,
+    "Other_tasks": 10178.735977399998,
+    "Total": 711629.40462652
+   },
+   "unit": {
+    "1": 304527,
+    "9": 1655
+   },
+   "loop_points": 306182,
+   "quadruple": 1655
+  },
+  "log_MINT0.txt": {
+   "files": 498,
+   "time_s": {
+    "Born": 2593.613458636703,
+    "PS_Generation": 1977.4479077490012,
+    "Reals_evaluation": 164321.447869995,
+    "MCsubtraction": 14711.01336662099,
+    "Counter_terms": 93762.46767671798,
+    "Integrated_CT": 45543.50883297,
+    "Virtuals": 440074.7913319429,
+    "FxFx_cluster": 34598.27407548997,
+    "Nbody_prefactor": 126362.59714355803,
+    "N1body_prefactor": 265.5996955392002,
+    "Adding_alphas_pdf": 1665.7335921160002,
+    "Reweight_scale": 0.0,
+    "Reweight_pdf": 0.0,
+    "Filling_plots": 0.0,
+    "Applying_cuts": 3269.128138799001,
+    "Sum_ident_contr": 307.0308190048003,
+    "Pick_unwgt": 0.0,
+    "Write_events": 0.0,
+    "AlphaS_dependencies": 970.585270668001,
+    "Other_tasks": 11880.116573957002,
+    "Total": 942303.34966904
+   },
+   "unit": {
+    "1": 1774714,
+    "9": 7196,
+    "0": 1
+   },
+   "loop_points": 1781911,
+   "quadruple": 7197
+  },
+  "log_MINT2.txt": {
+   "files": 269,
+   "time_s": {
+    "Born": 39.1301631186712,
+    "PS_Generation": 19.07177032822201,
+    "Reals_evaluation": 3340.0899496286384,
+    "MCsubtraction": 226.02578691526597,
+    "Counter_terms": 1571.815566452422,
+    "Integrated_CT": 808.4232775305542,
+    "Virtuals": 5528.9390543966,
+    "FxFx_cluster": 460.13231772216426,
+    "Nbody_prefactor": 2002.2044091942787,
+    "N1body_prefactor": 2.869543873736259,
+    "Adding_alphas_pdf": 12.523887902853595,
+    "Reweight_scale": 0.0,
+    "Reweight_pdf": 0.0,
+    "Filling_plots": 0.0,
+    "Applying_cuts": 32.449350179046405,
+    "Sum_ident_contr": 1.99668417907494,
+    "Pick_unwgt": 0.011049933731177996,
+    "Write_events": 19.01212725919999,
+    "AlphaS_dependencies": 8.476687878940602,
+    "Other_tasks": 226.26519079089994,
+    "Total": 14299.436585983995
+   },
+   "unit": {
+    "1": 17635,
+    "9": 79
+   },
+   "loop_points": 17714,
+   "quadruple": 79
+  }
+ }
+}

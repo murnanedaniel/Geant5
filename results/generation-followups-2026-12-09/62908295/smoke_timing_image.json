@@ -1,0 +1,63 @@
+{
+ "schema": "geant5-bench/1",
+ "measurement": "generation_packed",
+ "label": "smoke_timing_image",
+ "slurm_job_id": "62908295",
+ "git_commit": "f0d21e6307d2cbb0e3815c597bfc24938d465d87-dirty",
+ "image": "ghcr.io/opendatadetector/sw:pr-9 (digest in stack/image.env)",
+ "host": "nid004521",
+ "generator": "MadGraph5_aMC@NLO 3.5.9 (image), FxFx p p > t t~ + 0,1,2 j [QCD], Pythia 8.313 shower",
+ "process_tarball": "/pscratch/sd/d/danieltm/geant5_gen/process/ttbar_fxfx_pr8.tgz",
+ "driver_args": "/pscratch/sd/d/danieltm/geant5_gen/process/ttbar_fxfx_pr8.tgz /pscratch/sd/d/danieltm/geant5_gen/runs/62908295/smoke_timing_image 1 256 500 52000003 600 -1 1 1",
+ "logical_cpus": 256,
+ "runs_started": 1,
+ "runs_ok": 1,
+ "runs_failed": [],
+ "events_requested": 500,
+ "events_out": 236,
+ "survival": 0.472,
+ "wall_s": 192.9,
+ "node_cpu_s": 1014.1,
+ "utilisation": 0.0205,
+ "peak_rss_gib_per_node": 3.76,
+ "peak_node_memory_used_gib": 28.78,
+ "peak_node_local_files_gib": 2.47,
+ "memory_note": "peak_rss_gib_per_node: largest 5 s sample of the summed RSS of all processes of the user on the node (shared pages counted once per process). peak_node_memory_used_gib: MemTotal - MemAvailable, includes the node-local work area in memory-backed /tmp.",
+ "events_per_node_hour": 4404.5,
+ "node_ms_per_event": 817.34,
+ "in_loop_wall_s": 181.0,
+ "events_per_node_hour_in_loop": 4692.9,
+ "cpu_s_per_event": 4.297,
+ "start_to_first_run_s": 10.6,
+ "last_run_to_exit_s": 1.2,
+ "run_wall_s": {
+  "mean": 182.9,
+  "min": 182.9,
+  "max": 182.9
+ },
+ "phase_wall_s_mean": {
+  "staging": 1.0,
+  "matrix_elements": 158.5,
+  "collect_and_prepare": 17.6,
+  "shower": 3.2
+ },
+ "max_rss_mb_largest_process": 1073.8,
+ "hepmc_bytes_per_event_compressed": 41383.5,
+ "runs": [
+  {
+   "dir": "run_0",
+   "seed": 52000003,
+   "rc": 0,
+   "events_out": 236,
+   "t_start": 1796799015.3297656,
+   "t_end": 1796799198.2164752,
+   "fxfx_xs_pb_as_printed": [
+    3.431
+   ],
+   "lhe_xs_pb": [
+    1710.0,
+    7.7
+   ]
+  }
+ ]
+}

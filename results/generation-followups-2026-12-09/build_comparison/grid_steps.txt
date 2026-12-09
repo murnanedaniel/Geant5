@@ -1,0 +1,40 @@
+== log_MINT0.txt
+  release1: 498 logs, 1788546 loop points, 3 in quadruple precision, reduction codes {'6': 1785895, '7': 2647, '8': 3, '1': 1}
+  image: 498 logs, 1781911 loop points, 7197 in quadruple precision, reduction codes {'1': 1774714, '9': 7196, '0': 1}
+  task                        release1         image   ratio
+  Total                         669335        942303    1.41
+  Virtuals                      116719        440075    3.77
+  Reals_evaluation              186659        164321    0.88
+  Nbody_prefactor               139423        126363    0.91
+  Counter_terms                 103224         93762    0.91
+  Integrated_CT                  50280         45544    0.91
+  FxFx_cluster                   36269         34598    0.95
+  MCsubtraction                  16115         14711    0.91
+  Other_tasks                     9962         11880    1.19
+  Applying_cuts                   2917          3269    1.12
+  Born                            2801          2594    0.93
+  PS_Generation                   1960          1977    1.01
+  Adding_alphas_pdf               1703          1666    0.98
+  AlphaS_dependencies              802           971    1.21
+  Sum_ident_contr                  309           307    1.00
+  N1body_prefactor                 194           266    1.37
+== log_MINT1.txt
+  release1: 498 logs, 314561 loop points, 0 in quadruple precision, reduction codes {'6': 314012, '7': 548, '1': 1}
+  image: 498 logs, 306182 loop points, 1655 in quadruple precision, reduction codes {'1': 304527, '9': 1655}
+  task                        release1         image   ratio
+  Total                         611666        711629    1.16
+  Reals_evaluation              217707        222538    1.02
+  Nbody_prefactor               144452        147839    1.02
+  Counter_terms                 111154        115218    1.04
+  Virtuals                       20519        101324    4.94
+  Integrated_CT                  55279         58421    1.06
+  FxFx_cluster                   28792         29048    1.01
+  MCsubtraction                  16675         17184    1.03
+  Other_tasks                     8166         10179    1.25
+  Born                            2840          3013    1.06
+  Applying_cuts                   2318          2720    1.17
+  PS_Generation                   1545          1641    1.06
+  Adding_alphas_pdf               1207          1248    1.03
+  AlphaS_dependencies              642           809    1.26
+  N1body_prefactor                 163           230    1.41
+  Sum_ident_contr                  207           218    1.05
