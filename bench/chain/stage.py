@@ -26,7 +26,6 @@ import datetime
 import glob
 import json
 import os
-import shlex
 import socket
 import subprocess
 import sys
@@ -226,7 +225,7 @@ def main():
                 os.remove(marker)  # left by an earlier invocation on the same work directory
             # Nothing of the unit runs if the marker cannot be made: the unit then ends with 1, not 126.
             cmd = (["podman-hpc", "run", "--rm"] + mounts + a.podman_extra.split()
-                   + ["--entrypoint", "/bin/bash", image, "-c", ': > %s || exit 1; %s' % (shlex.quote(marker), inner_command(a, u))])
+                   + ["--entrypoint", "/bin/bash", image, "-c", ': > "$1" || exit 1; ' + inner_command(a, u), "g5unit", marker])
             records[u] = {"unit": u, "container_start": time.time(), "container_attempts": attempts[u]}
             running[u] = (subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT), log, marker)
         time.sleep(0.5)
