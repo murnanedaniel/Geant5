@@ -71,6 +71,10 @@ for f in "$ev"/events_PYTHIA8_0*.hepmc*; do
     mv "$f" "$out/events_$i.hepmc.gz"
     i=$((i + 1))
 done
+# Optional: keep the per-channel logs of the run (time per task, loop reduction statistics).
+if [ "${G5_GEN_KEEP_LOGS:-0}" = 1 ]; then
+    ( cd "$proc" && find SubProcesses -path '*/G*' -name '*log*.txt' | tar -czf "$out/channel_logs.tgz" -T - )
+fi
 cd "$out" && rm -rf "$work"
 t_end=$(now)
 
