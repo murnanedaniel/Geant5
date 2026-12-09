@@ -714,6 +714,8 @@ def main(argv=None):
         p.add_argument("--null-field", default=None, metavar="PREFIXES",
                        help="world daughters (name prefixes, comma-separated) propagated without the field "
                             "(G5NullFieldRunAction of bench/plugin)")
+        p.add_argument("--uniform-field", default=None, metavar="STEPPER:PREFIXES",
+                       help="world daughters with a constant field of their own (G5UniformFieldRunAction of bench/plugin)")
         p.add_argument("--core-offset", type=int, default=0,
                        help="skip this many physical cores when pinning, to share a node between measurements")
         p.add_argument("--suspend-test", type=int, default=0,
@@ -811,6 +813,8 @@ def main(argv=None):
         STEERING_EXTRA.append("--kill-calo")
     if getattr(args, "null_field", None):
         STEERING_EXTRA.extend(["--null-field", args.null_field])
+    if getattr(args, "uniform_field", None):
+        STEERING_EXTRA.extend(["--uniform-field", args.uniform_field])
     if getattr(args, "suspend_test", 0):
         STEERING_EXTRA.extend(["--suspend-test", str(args.suspend_test)])
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))

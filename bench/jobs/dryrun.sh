@@ -44,7 +44,7 @@ rc=$?
 dt=$(( $(date +%s) - t0 ))
 if [ "$rc" = 0 ] && grep -q "G5_DDSIM_DONE rc=" "$d/run.log"; then
     ok "one-event container run in ${dt} s with: $*"
-    grep -h "G5_NULLFIELD\|G5_DDSIM_DONE" "$d/run.log" | sed 's/^/     /'
+    grep -h "G5_NULLFIELD\|G5_UNIFORM\|G5_DDSIM_DONE" "$d/run.log" | sed 's/^/     /'
 else
     bad "one-event container run rc=$rc after ${dt} s; log $d/run.log"
     tail -15 "$d/run.log" | sed 's/^/     /'
