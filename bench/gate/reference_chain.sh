@@ -15,6 +15,10 @@
 # again. The key does not see untracked files of the ColliderML repository (issue 40). Use
 # G5_REUSE=1 only to resume the same production. The script stops at the first stage that fails. Every summary
 # is written again and checked for the number of events. The exit code is 0 only if all of that holds.
+#
+# G5_WINDOW=<ns>: the readout window of decision 0010 (docs/benchmarks/readout_window.md). Every Geant4 output is
+# passed through bench/window/readout_window (G5_WINDOW_BIN) into the chain directory, in place of the link, so
+# that no later stage sees an item past the window. A gate needs the same value for both samples.
 g4="${1:?g4 dir}"; chain="${2:?chain dir}"; res="${3:?result dir}"; sums="${4:?summary dir}"; input="${5:?input dir}"
 shift 5
 mkdir -p "/tmp/g5_g4data_$USER" && touch "/tmp/g5_g4data_$USER/.complete"
@@ -34,12 +38,33 @@ stamp "reference chain on $(hostname) as $host: $n runs (units $units), commit $
 for r in "$@"; do
     [ -s "$g4/run_$r/edm4hep.root" ] || { stamp "no Geant4 output for run $r"; exit 3; }
     mkdir -p "$d/$((r - off))"
-    ln -sfn "$g4/run_$r/edm4hep.root" "$d/$((r - off))/edm4hep.root"
+    [ -n "${G5_WINDOW:-}" ] || ln -sfn "$g4/run_$r/edm4hep.root" "$d/$((r - off))/edm4hep.root"
 done
+if [ -n "${G5_WINDOW:-}" ]; then
+    : "${G5_WINDOW_BIN:?G5_WINDOW needs G5_WINDOW_BIN, the program built by bench/window/build.sh}"
+    stamp "readout window $G5_WINDOW ns: $n runs at once"
+    t0=$(date +%s.%N)
+    pids=()
+    for r in "$@"; do
+        u="$d/$((r - off))"
+        rm -f "$u/edm4hep.root" "$u/window.json"   # never write through a link of an earlier chain
+        ( inimage "$G5_WINDOW_BIN" "$g4/run_$r/edm4hep.root" "$u/edm4hep.tmp.root" --window "$G5_WINDOW" --stats "$u/window.json" \
+              > "$res/window_$r.log" 2>&1 && mv "$u/edm4hep.tmp.root" "$u/edm4hep.root" ) &
+        pids+=($!)
+    done
+    for p in "${pids[@]}"; do wait "$p" || { stamp "readout window failed"; exit 3; }; done
+    python3 - "$res/window_$host.json" "$ev" "$t0" $(for r in "$@"; do echo "$d/$((r - off))/window.json"; done) <<'PY' || { stamp "readout window: wrong event count"; exit 3; }
+import json, sys, time
+runs = [json.load(open(f)) for f in sys.argv[4:]]
+json.dump({"wall_s": time.time() - float(sys.argv[3]), "runs": runs}, open(sys.argv[1], "w"), indent=1)
+sys.exit(0 if all(r["events"] == int(sys.argv[2]) for r in runs) else 1)
+PY
+fi
 up="$( { for r in "$@"; do
             cat "$g4/run_$r/.done" 2>/dev/null || echo "no marker for run $r"
             stat -L -c "%s %Y" "$g4/run_$r/edm4hep.root"
         done; echo "commit=$G5_GIT_COMMIT events=$ev threads=$threads offset=$off units=$units"
+        [ -z "${G5_WINDOW:-}" ] || echo "window=$G5_WINDOW $(sha256sum < "$G5_WINDOW_BIN")"
         echo "cml=$(git -C "$G5_CML_REPO" rev-parse HEAD 2>/dev/null || echo unknown)"
         git -C "$G5_CML_REPO" status --porcelain 2>/dev/null | sha256sum
         git -C "$G5_CML_REPO" diff HEAD 2>/dev/null | sha256sum

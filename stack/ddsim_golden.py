@@ -19,6 +19,8 @@ Benchmark hooks (off by default, so the default run is the unmodified reference)
   --tag-log DIR         write the step context log for the call-graph profile (bench/telemetry)
   --kill-calo           kill test (issue 1): stop every track entering the ECal or HCal envelope
   --suspend-test N      suspend every N-th secondary track once (test of the truth handler with resumed tracks)
+Time limit for the readout window of decision 0010 (off by default):
+  --late-limit NS       stop every track past this retarded time
 Other test modes:
   --gun PARTICLE        particle gun in place of the HepMC3 input (single-particle battery)
 """
@@ -45,6 +47,11 @@ def parse_args(argv=None):
     ap.add_argument("--tag-log", default=None, help="directory for the step context log of bench/telemetry")
     ap.add_argument("--kill-calo", action="store_true",
                     help="stop every track that enters a calorimeter envelope (G5KillCaloAction of bench/plugin)")
+    ap.add_argument("--late-limit", type=float, default=0.0, metavar="NS",
+                    help="stop every track whose retarded time t - |x|/c is past this (G5WindowStepAction and "
+                         "G5WindowStackAction of bench/plugin; docs/benchmarks/readout_window.md)")
+    ap.add_argument("--late-defer", action="store_true",
+                    help="test mode of --late-limit: track those tracks after all others instead of stopping them")
     ap.add_argument("--suspend-test", type=int, default=0, metavar="N",
                     help="test of truth bookkeeping: suspend every N-th secondary track once with fSuspendAndWait "
                          "(G5SuspendTestAction of bench/plugin); not a physics run")
@@ -98,7 +105,9 @@ def build(a):
     sim.printLevel = a.print_level
     sim.ui.commandsConfigure = ["/run/verbose 0", "/event/verbose 0", "/tracking/verbose 0"] + list(a.ui)
 
-    if a.bench_json or a.kill_calo or a.suspend_test:
+    if a.late_defer and not a.late_limit > 0:
+        raise SystemExit("--late-defer needs --late-limit")
+    if a.bench_json or a.kill_calo or a.suspend_test or a.late_limit > 0:
         # Load the plugin library here, in the main thread. Left to the plugin service, the
         # first load happens inside the worker threads and the run can hang before the
         # first event.
@@ -107,6 +116,11 @@ def build(a):
     if a.kill_calo:
         # First in the stepping sequence. Setting sim.action.step again appends.
         sim.action.step = ("G5KillCaloAction/G5KillCalo", {})
+    if a.late_limit > 0:
+        # The property is in the units of Geant4, in which 1 ns is 1.
+        late = {"Limit": a.late_limit, "Defer": int(a.late_defer)}
+        sim.action.step = ("G5WindowStepAction/G5WindowStep", late)
+        sim.action.stack = ("G5WindowStackAction/G5WindowStack", late)
     if a.suspend_test:
         sim.action.step = ("G5SuspendTestAction/G5SuspendTest", {"Every": a.suspend_test})
     if a.bench_json:
