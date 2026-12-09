@@ -7,6 +7,7 @@
 //   G5BenchRunAction    writes everything to one JSON file at the end of the run
 //   G5KillCaloAction    kill test (issue 1): stops every track that enters a calorimeter
 //                       envelope, and counts what was stopped and what reached the muon system
+//   G5SuspendTestAction test of truth bookkeeping: suspends every N-th secondary once (fSuspendAndWait)
 //
 // How time is attributed. The stepping action reads the CPU time-stamp counter when it
 // is entered and when it returns. The time between the return of the previous call and
@@ -44,6 +45,7 @@
 #include <G4VSensitiveDetector.hh>
 #include <G4TouchableHistory.hh>
 
+#include <atomic>
 #include <chrono>
 #include <dlfcn.h>
 #include <cmath>
@@ -551,6 +553,31 @@ namespace dd4hep {
       }
     };
 
+    // Test of truth bookkeeping with resumed tracks, not a physics run: every N-th secondary
+    // track (track id divisible by N) is suspended with fSuspendAndWait after its first step,
+    // once. Geant4 then tracks all other tracks, its own secondaries among them, before it
+    // resumes the track. A resumed track continues its step count, so the first-step
+    // condition suspends each track at most once.
+    class G5SuspendTestAction : public Geant4SteppingAction {
+      int m_every{50};
+      static std::atomic<long>& suspended() { static std::atomic<long> n{0}; return n; }
+
+    public:
+      G5SuspendTestAction(Geant4Context* ctx, const std::string& name) : Geant4SteppingAction(ctx, name) {
+        declareProperty("Every", m_every);
+      }
+      ~G5SuspendTestAction() override {
+        std::printf("G5_SUSPEND_TEST every=%d suspended=%ld\n", m_every, suspended().load());
+      }
+      void operator()(const G4Step* step, G4SteppingManager*) override {
+        G4Track* track = step->GetTrack();
+        if (m_every <= 0 || track->GetParentID() == 0 || track->GetCurrentStepNumber() != 1) return;
+        if (track->GetTrackStatus() != fAlive || track->GetTrackID() % m_every != 0) return;
+        track->SetTrackStatus(fSuspendAndWait);
+        ++suspended();
+      }
+    };
+
     class G5BenchRunAction : public Geant4RunAction {
       std::string m_output;
 
@@ -577,3 +604,4 @@ DECLARE_GEANT4ACTION(G5BenchTrackAction)
 DECLARE_GEANT4ACTION(G5BenchStepAction)
 DECLARE_GEANT4ACTION(G5BenchRunAction)
 DECLARE_GEANT4ACTION(G5KillCaloAction)
+DECLARE_GEANT4ACTION(G5SuspendTestAction)

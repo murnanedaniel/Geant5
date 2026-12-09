@@ -1,0 +1,11 @@
+[18:12:17 nid200104] role dd4hep:dd4hep/truth-handler-path-compression.patch, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62888074/truth-handler-path-compression, commit 3c2c5c47f29d518d5952bb2dbf0262a8fe7470cb
+build_candidate rc=0 wall_s=55
+build_control rc=0 wall_s=61
+gate taken from /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62885738/truth-handler-path-compression
+[18:14:06 nid200104] long run truth-handler-path-compression
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62888074/truth-handler-path-compression/throughput_16x8_longrun_truth-handler-path-compression.json
+throughput 16x8: 14847.3 events/node-hour steady, 14491.9 outer, peak node 97.77 GB, worker peak 6620.6 MB
+[19:22:25 nid200104] allocation count
+control allocs_2_events 398204273 allocs_4_events 420517974 allocs_events_2_3 22313701
+candidate allocs_2_events 394364572 allocs_4_events 414508423 allocs_events_2_3 20143851
+[19:24:35 nid200104] role dd4hep:dd4hep/truth-handler-path-compression.patch done
