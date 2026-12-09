@@ -29,5 +29,7 @@ for arm in cand ref; do
     stamp "window and chain: $arm"
     G5_REF_GROUP="${arm}_$h" bash "$G5_REPO_DIR/bench/gate/reference_chain.sh" "$g4" "$out/${arm}_chain" "$res/chain_$arm" \
         "$res/summaries_$arm" "$G5_REF_INPUT" "$@" > "$res/chain_${arm}_$h.log" 2>&1 || { stamp "chain $arm failed"; tail -5 "$res/chain_${arm}_$h.log"; exit 1; }
+    # The summaries exist: the windowed copy and Pandora's input are the two large files, made again by this script.
+    for r in "$@"; do rm -f "$out/${arm}_chain/runs/$((r - 1000))"/{edm4hep,sim_with_tracks}.root; done
 done
 stamp "done: $*"
