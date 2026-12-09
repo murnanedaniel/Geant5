@@ -262,8 +262,8 @@ is mostly gone, and about 4 to 5% is left from neutrons.
 | Job | What | Node-hours |
 |---|---|---|
 | 62917968 | long runs, screens, profile | 5.4 |
-| 62918934, 62920975 and reruns | `hepem_wdt` gate at 80 runs | 7.2 |
-| 62920399 | `hepem` Geant4 stage at 80 runs | 5.7 |
+| 62918934, 62920394, 62920975 | `hepem_wdt` gate at 80 runs, with chain reruns | 7.2 |
+| 62920399 | `hepem` Geant4 stage at 80 runs, cancelled before the gate | 5.7 |
 | 62921743, 62924976 | diagnosis grid at 8 runs | 10.3 |
 | 62924954, 62926964 | timing screens | 0.7 |
 | 62926880 | 24-run stage | 2.75 |
