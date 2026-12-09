@@ -1,0 +1,9 @@
+[08:25:57 nid200071] role geant4:geant4/hadronic-xs-material-cache.patch, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62911001/hadronic-xs-material-cache, commit 5e29e506013b8e8077c3b8783de76689d59932d0
+DD4hep base patches: none
+build_candidate rc=0 wall_s=145
+build_control rc=0 wall_s=145
+gate taken from /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62910750/hadronic-xs-material-cache
+[08:28:25 nid200071] long run hadronic-xs-material-cache
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62911001/hadronic-xs-material-cache/throughput_16x8_longrun_hadronic-xs-material-cache.json
+throughput 16x8: 14682.2 events/node-hour steady, 14287.2 outer, peak node 91.96 GB, worker peak 6116.0 MB
+[09:37:35 nid200071] role geant4:geant4/hadronic-xs-material-cache.patch done

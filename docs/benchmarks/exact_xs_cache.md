@@ -8,13 +8,13 @@ applied to Geant4 11.3.2 by `stack/patch_source.sh`. Result files are in `result
 
 | Quantity | Value | Where from |
 |---|---|---|
-| Bit identity against the image build, 256 golden events, one thread, all 37 collections | identical, 0 of 256 events differ | job 62907997 |
-| Bit identity at 16 x 8 threads, candidate against control, both with the per-event seeding patch of issue 10 | identical, 0 of 256 events differ | job 62909064 |
-| CPU time of the event loop, patched over unpatched Geant4 (both from source), paired by worker | 0.984 (log ratio -0.017, standard error 0.0015) | job 62907997, 32 workers x 8 events |
-| The same, paired by event | 0.984 (log ratio -0.018, standard error 0.0008) | 224 events |
-| The same, patched over the image build | 0.983 | |
-| Long run, 16 x 8, 1,024 events per worker, first start to last exit | 14,367 events per node-hour, 251 node-ms per event | job 62907997 |
-| Stock image build, the same long run on another node of the same job | 13,965 events per node-hour, 258 node-ms per event | job 62907997 |
+| Bit identity against the image build, 256 golden events, one thread, all 37 collections | identical, 0 of 256 events differ | job 62910750 |
+| Bit identity at 16 x 8 threads, candidate against control, both with the per-event seeding patch of issue 10 | identical, 0 of 256 events differ | job 62910923 |
+| CPU time of the event loop, patched over unpatched Geant4 (both from source), paired by worker | 0.980 (log ratio -0.020, standard error 0.0012) | job 62910750, 32 workers x 8 events |
+| The same, paired by event | 0.980 (log ratio -0.020, standard error 0.0006) | 224 events |
+| Loop CPU ratio of the patched build over the image build, by worker | 0.976 | job 62910750 |
+| Long run, 16 x 8, 1,024 events per worker, first start to last exit | 14,287 events per node-hour, 252 node-ms per event | job 62911001 |
+| Stock image build, the same long run on another node of the same job | 14,103 events per node-hour, 255 node-ms per event | job 62911001 |
 
 These figures are for the patch as it is after review. The sections from "Physics gate" to "Long run" describe the
 first version of the patch and its jobs; "After review" repeats every measurement on the present patch.
@@ -65,7 +65,8 @@ hold for all of them: with Doppler broadening, `G4ParticleHPElasticData::GetCros
 so a reused value would skip random draws and change the stream (review by Astra; the first version of the patch
 cached every data set). The table is therefore used only when every data set of the store is on an allow-list, set
 in `ResetMaterialCache` whenever the list of data sets changes: `G4NeutronInelasticXS`, `G4NeutronElasticXS` and
-`G4NeutronCaptureXS`, the three neutron data sets of `FTFP_BERT`. We read their source in Geant4 11.3.2: tabulated
+`G4NeutronCaptureXS`, the three neutron data sets of `FTFP_BERT`. The exact type of each data set is compared
+(`typeid`), so a derived class or another class with the same name is not cached. We read their source in Geant4 11.3.2: tabulated
 element cross sections, no random numbers, no dependence on the direction or on earlier calls; the isotope choice
 is drawn afresh in `SelectIsotope`. Stores with any other data set compute as before. The gate checks the outcome.
 
@@ -130,33 +131,40 @@ shell and not `ddsim`); the patch does not allocate per step, so it was not repe
 ## After review
 
 The patch changed in review: the table is used only for stores whose data sets are all on an allow-list (see "The
-change"). Every measurement was repeated on the present patch file (checksum in `patch.sha256` of each job).
+change"). The allow-list went through three builds, and each is a different patch file.
 
-The first build of the allow-list (job 62906408) named two of the three data sets by their process names,
-`nInelastic` and `nCapture`. Geant4 11.3.2 names them `G4NeutronInelasticXS` and `G4NeutronCaptureXS`
-(`Default_Name()` in their headers). That build was bit-identical and saved nothing: the paired log ratio was
-+0.0017 with a standard error of 0.0016. We corrected the names, and the figures below are for the corrected patch.
+| Allow-list | Jobs | One-thread and threaded gate | Paired log ratio by worker (s.e.) |
+|---|---|---|---|
+| by name, with two wrong names (`nInelastic`, `nCapture` are process names) | 62906408 | identical | +0.0017 (0.0016) |
+| by name, `Default_Name()` of the three classes in Geant4 11.3.2 | 62907997, 62909064 | identical | -0.0167 (0.0015) |
+| by exact type (`typeid`), the present patch | 62910750, 62910923 | identical | -0.0203 (0.0012) |
+
+With the wrong names the table was almost never used, and the build saved nothing. Astra then asked for the exact
+type in place of the name, so that a class of another kind with one of the three names is not cached. The figures
+below are for the present patch (checksum `f7071455...` in `patch.sha256` of the three jobs).
 
 | Check | Job | Result |
 |---|---|---|
-| One thread, image vs candidate, image vs control, control vs candidate | 62907997 | identical, 256 events, 37 collections |
-| 16 x 8 threads on the seeding patch, control vs candidate | 62909064 | identical, 256 events, 37 collections |
+| One thread, image vs candidate, image vs control, control vs candidate | 62910750 | identical, 256 events, 37 collections |
+| 16 x 8 threads on the seeding patch, control vs candidate | 62910923 | identical, 256 events, 37 collections |
 
-| Pair (job 62907997) | Loop CPU ratio | Log ratio by worker (s.e.) | Log ratio by event (s.e.) |
+| Pair (job 62910750) | Loop CPU ratio | Log ratio by worker (s.e.) | Log ratio by event (s.e.) |
 |---|---|---|---|
-| control over image | 0.999 | -0.0006 (0.0014) | -0.0005 (0.0006) |
-| candidate over control | 0.984 | -0.0167 (0.0015) | -0.0179 (0.0008) |
-| candidate over image | 0.983 | -0.0173 (0.0016) | -0.0184 (0.0007) |
+| control over image | 0.996 | -0.0040 (0.0012) | -0.0075 (0.0009) |
+| candidate over control | 0.980 | -0.0203 (0.0012) | -0.0200 (0.0006) |
+| candidate over image | 0.976 | -0.0243 (0.0013) | -0.0275 (0.0008) |
 
-| Build (job 62907997) | Events per node-hour, outer | node-ms per event | In the event loops | CPU-s per event (loop) | Peak RSS, node (GiB) |
+| Build (job 62911001) | Events per node-hour, outer | node-ms per event | In the event loops | CPU-s per event (loop) | Peak RSS, node (GiB) |
 |---|---|---|---|---|---|
-| stock, image build | 13,965 | 257.8 | 14,315 | 31.04 | 91.9 |
-| cross-section cache patch | 14,367 | 250.6 | 14,793 | 30.20 | 91.8 |
+| stock, image build | 14,103 | 255.3 | 14,525 | 30.71 | 92.3 |
+| cross-section cache patch | 14,287 | 252.0 | 14,682 | 30.38 | 92.0 |
 
-The paired saving is 1.7% against the unpatched control, the same as with the first version, which cached every
-store. So the three neutron stores carried the saving. The long run is 2.9% faster than the stock run of the same
-job, outer, and 3.3% in the loop. That is more than the paired figure, and one pair of long runs on two nodes does
-not resolve the difference.
+The paired saving is 2.0% against the unpatched control. The two earlier measurements of a working table gave 1.7%,
+on other nodes, and the three agree within the 1% we see between pools. The restricted table saves as much as the
+first version, which cached every store; the timings do not say which store contributes what. The long run is
+1.3% faster than the stock run of the same job, outer, and 1.1% less CPU per event in the loop. The long run of the
+second build (job 62907997) was 2.9% faster than its stock run; single pairs of long runs on two nodes scatter by
+that much.
 
 ## Upstream
 
@@ -171,5 +179,5 @@ pull requests to the forks we own.
   reading of its source.
 - Neutral hadrons other than the neutron (K0L, anti-neutron, hyperons) use other data sets and are not cached.
 - Bit identity beyond the first 256 golden events.
-- Memory: one entry per material and process per thread. The node peak in the long run after review is 91.8 GiB against 91.9
+- Memory: one entry per material and process per thread. The node peak in the long run after review is 92.0 GiB against 92.3
   for stock; no separate measurement.
