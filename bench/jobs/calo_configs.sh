@@ -26,7 +26,13 @@ calo_config() {
     all_t*) CALO_STEERING="--all-time ${1#all_t}" ;;                    # all_t100: every track stopped after 100 ns
     n_e*) CALO_STEERING="--neutron-ekin ${1#n_e}" ;;                    # n_e0.01: neutrons stopped below 10 keV
     ngen) CALO_STEERING="--neutron-general" ;;                          # one G4NeutronGeneralProcess, no cut changed
+    stock_ngen) CALO_BUILD=stock; CALO_STEERING="--neutron-general" ;;   # the same on the stock build (no cross-section cache)
     nwdt) CALO_STEERING="--neutron-woodcock ECalBarrelRegion --neutron-woodcock ECalEndcapRegion" ;;   # Woodcock tracking of neutrons in the ECals
+    defer*) CALO_STEERING="--defer-retarded ${1#defer}" ;;        # defer50: late tracks after the prompt ones
+    drop*) CALO_STEERING="--defer-retarded ${1#drop} --defer-drop" ;;   # drop50: the same prompt transport, late tracks dropped
+    shadow) CALO_STEERING="--shadow-retarded" ;;   # counts what retarded-time rules would remove; changes nothing
+    rt*_c*) x=${1#rt}; CALO_STEERING="--retarded-time ${x%_c*} --calo-retarded-time ${x#*_c}" ;;   # e.g. rt50_c10.5
+    rt*) CALO_STEERING="--retarded-time ${1#rt}" ;;   # every track at retarded time t - |x|/c
     ncalo_t*) CALO_STEERING="--neutron-time ${1#ncalo_t} --time-cut-region ECalBarrelRegion --time-cut-region ECalEndcapRegion --time-cut-region HCalBarrelRegion --time-cut-region HCalEndcapRegion" ;;
     *) echo "unknown configuration $1" >&2; return 2 ;;
     esac

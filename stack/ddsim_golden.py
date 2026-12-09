@@ -62,6 +62,18 @@ def parse_args(argv=None):
                     help="stop neutrons below this kinetic energy (G5TimeCutAction)")
     ap.add_argument("--all-time", type=float, default=0.0, metavar="NS",
                     help="stop every track later than this global time, with the secondaries of that step (G5TimeCutAction)")
+    ap.add_argument("--retarded-time", type=float, default=0.0, metavar="NS",
+                    help="stop every track whose retarded time t - |x|/c is later than this, with the secondaries of "
+                         "that step (G5TimeCutAction)")
+    ap.add_argument("--calo-retarded-time", type=float, default=0.0, metavar="NS",
+                    help="with --retarded-time: the limit inside the four calorimeter regions instead")
+    ap.add_argument("--defer-retarded", type=float, default=0.0, metavar="NS",
+                    help="tracks past this retarded time go to the waiting stack, after all prompt tracks "
+                         "(G5DeferStepAction, G5DeferStackAction)")
+    ap.add_argument("--defer-drop", action="store_true",
+                    help="with --defer-retarded: drop those tracks instead (same prompt transport)")
+    ap.add_argument("--shadow-retarded", action="store_true",
+                    help="count what retarded-time rules would remove, on unmodified transport (G5RetardedShadowAction)")
     ap.add_argument("--neutron-general", action="store_true",
                     help="the neutron's elastic, inelastic and capture processes under one G4NeutronGeneralProcess "
                          "(G5NeutronGeneralPhysics of bench/plugin)")
@@ -178,10 +190,10 @@ def build(a):
     if a.ui_prerun:
         sim.ui.commandsPreRun = [c.replace("~", " ") for c in a.ui_prerun]
 
-    time_cut = a.neutron_time > 0 or a.neutron_ekin > 0 or a.all_time > 0
+    time_cut = a.neutron_time > 0 or a.neutron_ekin > 0 or a.all_time > 0 or a.retarded_time > 0
     if a.time_cut_region and not time_cut:
         raise SystemExit("--time-cut-region needs --neutron-time, --neutron-ekin or --all-time")
-    if a.bench_json or a.kill_calo or a.suspend_test or time_cut or a.neutron_general or a.neutron_woodcock:
+    if a.bench_json or a.kill_calo or a.suspend_test or time_cut or a.neutron_general or a.neutron_woodcock or a.shadow_retarded or a.defer_retarded > 0:
         # Load the plugin library here, in the main thread. Left to the plugin service, the
         # first load happens inside the worker threads and the run can hang before the
         # first event.
@@ -200,7 +212,18 @@ def build(a):
         props = {"NeutronTime": a.neutron_time, "NeutronEkin": a.neutron_ekin, "AllTime": a.all_time}
         if a.time_cut_region:
             props["Regions"] = list(a.time_cut_region)
+        if a.retarded_time > 0:
+            props["RetardedTime"] = a.retarded_time
+            if a.calo_retarded_time > 0:
+                props["CaloRetardedTime"] = a.calo_retarded_time
+                props["CaloRegions"] = ["ECalBarrelRegion", "ECalEndcapRegion", "HCalBarrelRegion", "HCalEndcapRegion"]
         sim.action.step = ("G5TimeCutAction/G5TimeCut", props)
+    if a.shadow_retarded:
+        sim.action.step = ("G5RetardedShadowAction/G5Shadow", {})
+    if a.defer_retarded > 0:
+        props = {"Limit": a.defer_retarded, "Mode": 1 if a.defer_drop else 0}
+        sim.action.step = ("G5DeferStepAction/G5DeferStep", props)
+        sim.action.stack = ("G5DeferStackAction/G5DeferStack", props)
     if a.suspend_test:
         sim.action.step = ("G5SuspendTestAction/G5SuspendTest", {"Every": a.suspend_test})
     if a.bench_json:

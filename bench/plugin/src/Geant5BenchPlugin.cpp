@@ -37,6 +37,12 @@
 #include <G4Material.hh>
 #include <G4Neutron.hh>
 #include <G4Region.hh>
+#include <DDG4/Geant4StackingAction.h>
+#include <G4StackManager.hh>
+#include <cfloat>
+#include <set>
+#include <G4RegionStore.hh>
+#include <G4EventManager.hh>
 #include <G4ParticleDefinition.hh>
 #include <G4PrimaryVertex.hh>
 #include <G4Run.hh>
@@ -617,11 +623,16 @@ namespace dd4hep {
     //                     /physics_engine/neutron/timeLimit (stock FTFP_BERT: 10 microseconds).
     //   NeutronEkin (MeV) a neutron below this kinetic energy (/physics_engine/neutron/energyLimit).
     //   AllTime (ns)      any track later than this global time, together with the secondaries of that step.
+    //   RetardedTime (ns) any track whose retarded time t - |x|/c at the post-step point is later than this,
+    //                     with the secondaries of that step. The retarded time is the time after a particle
+    //                     flying straight from the origin at the speed of light would reach x; it never
+    //                     decreases along a track or from a track to its secondaries.
+    //   CaloRetardedTime (ns) with CaloRegions: the retarded-time limit inside these regions instead.
     // A value of 0 switches a condition off. With Regions set, a track is stopped only where the post-step
     // volume belongs to one of these detector regions. The kinetic energy of a stopped track is not deposited.
     class G5TimeCutAction : public Geant4SteppingAction {
-      double m_neutronTime{0}, m_neutronEkin{0}, m_allTime{0};
-      std::vector<std::string> m_regions;
+      double m_neutronTime{0}, m_neutronEkin{0}, m_allTime{0}, m_retarded{0}, m_caloRetarded{0};
+      std::vector<std::string> m_regions, m_caloRegions;
       const G4ParticleDefinition* m_neutron{nullptr};
       struct Totals { std::atomic<long> neutrons{0}, others{0}; std::atomic<double> ekin{0}; };
       static Totals& totals() { static Totals t; return t; }
@@ -632,6 +643,17 @@ namespace dd4hep {
         declareProperty("NeutronEkin", m_neutronEkin);
         declareProperty("AllTime", m_allTime);
         declareProperty("Regions", m_regions);
+        declareProperty("RetardedTime", m_retarded);
+        declareProperty("CaloRetardedTime", m_caloRetarded);
+        declareProperty("CaloRegions", m_caloRegions);
+      }
+      static bool named(const G4StepPoint* p, const std::vector<std::string>& names) {
+        const G4VPhysicalVolume* pv = p->GetPhysicalVolume();
+        const G4Region* region = pv ? pv->GetLogicalVolume()->GetRegion() : nullptr;
+        if (!region) return false;
+        for (const auto& r : names)
+          if (region->GetName() == r) return true;
+        return false;
       }
       ~G5TimeCutAction() override {
         std::printf("G5_TIME_CUT neutron_time_ns=%g neutron_ekin_mev=%g all_time_ns=%g regions=%zu stopped_neutrons=%ld "
@@ -645,7 +667,11 @@ namespace dd4hep {
         const double t = post->GetGlobalTime();
         if (!m_neutron) m_neutron = G4Neutron::Definition();
         const bool neutron = track->GetDefinition() == m_neutron;
-        const bool all = m_allTime > 0 && t > m_allTime;
+        bool all = m_allTime > 0 && t > m_allTime;
+        if (!all && m_retarded > 0) {
+          const double limit = (!m_caloRegions.empty() && named(post, m_caloRegions)) ? m_caloRetarded : m_retarded;
+          all = t - post->GetPosition().mag() / CLHEP::c_light > limit;
+        }
         if (!all && !(neutron && ((m_neutronTime > 0 && t > m_neutronTime) ||
                                   (m_neutronEkin > 0 && post->GetKineticEnergy() < m_neutronEkin))))
           return;
@@ -662,6 +688,193 @@ namespace dd4hep {
         (neutron ? totals().neutrons : totals().others).fetch_add(1, std::memory_order_relaxed);
         double e = totals().ekin.load(std::memory_order_relaxed);
         while (!totals().ekin.compare_exchange_weak(e, e + post->GetKineticEnergy(), std::memory_order_relaxed)) {}
+      }
+    };
+
+    // Shadow of retarded-time rules on unmodified transport (docs/benchmarks/neutrons.md). It changes nothing.
+    // For each rule it marks where the rule would stop a track (the post-step point of the first step past the
+    // rule's limit, as G5TimeCutAction does it with RetardedTime), marks the secondaries of that step and of
+    // every later step, follows the marked tracks and their descendants, and counts:
+    //   the energy deposits in sensitive volumes after the marks, and among them those that the readout would
+    //   accept under its own time rule: tracker, t - r/c below each window (25, 50, 100, 150 ns) and with no
+    //   window; calorimeter, DDCaloDigi with SimpleTimingCut, -1 < t - (r/300 mm/ns - 0.1 ns) < 10 ns;
+    //   the CPU time of the steps after the marks (time stamp counter between successive steps).
+    // t and r are the time and position DD4hep gives a hit contribution: post-step time, step mid-point.
+    // Rules: G<W>, every track at retarded time W; R<W>, W outside the calorimeter regions and Wc inside;
+    // C, Wc inside the calorimeter regions only.
+    class G5RetardedShadowAction : public Geant4SteppingAction {
+    public:
+      static constexpr int kRules = 9, kCols = 9;
+      // Columns: tracker hits accepted with no window, within 25, 50, 100, 150 ns; calorimeter contributions
+      // accepted (count, energy MeV); calorimeter contributions all (count, energy MeV).
+    private:
+      double m_caloWindow{10.5};
+      std::vector<std::string> m_caloRegions{"ECalBarrelRegion", "ECalEndcapRegion", "HCalBarrelRegion", "HCalEndcapRegion"};
+      double m_limit[kRules][2];  // [rule][0 outside, 1 inside calorimeter regions]
+      const char* m_ruleName[kRules] = {"G25", "G50", "G100", "G150", "R25", "R50", "R100", "R150", "C"};
+      struct Totals {
+        std::atomic<double> total[kCols]{}, lost[kRules][kCols]{};
+        std::atomic<unsigned long long> ticks{0}, lostTicks[kRules]{}, neutronTicks{0}, lostNeutronTicks[kRules]{};
+        std::atomic<long> steps{0}, lostSteps[kRules]{}, lostTracks[kRules]{};
+      };
+      static Totals& totals() { static Totals t; return t; }
+      static void add(std::atomic<double>& a, double v) {
+        double e = a.load(std::memory_order_relaxed);
+        while (!a.compare_exchange_weak(e, e + v, std::memory_order_relaxed)) {}
+      }
+      // Per thread: the marks of the current track and of secondaries not yet tracked.
+      struct ThreadState {
+        const G4Track* current{nullptr};
+        uint16_t flags{0};
+        std::unordered_map<const G4Track*, uint16_t> pending;
+        int event{-1};
+        unsigned long long last{0};
+        std::set<const G4Region*> calo;
+        bool init{false};
+      };
+      static ThreadState& ts() { static thread_local ThreadState s; return s; }
+
+    public:
+      G5RetardedShadowAction(Geant4Context* ctx, const std::string& name) : Geant4SteppingAction(ctx, name) {
+        declareProperty("CaloWindow", m_caloWindow);
+        declareProperty("CaloRegions", m_caloRegions);
+      }
+      ~G5RetardedShadowAction() override {
+        const Totals& t = totals();
+        std::printf("G5_SHADOW_TOTAL steps=%ld ticks=%llu neutron_ticks=%llu calo_window=%g", t.steps.load(), t.ticks.load(),
+                    t.neutronTicks.load(), m_caloWindow);
+        for (int c = 0; c < kCols; ++c) std::printf(" c%d=%.9g", c, t.total[c].load());
+        std::printf("\n");
+        for (int r = 0; r < kRules; ++r) {
+          std::printf("G5_SHADOW rule=%s lost_steps=%ld lost_tracks=%ld lost_ticks=%llu lost_neutron_ticks=%llu", m_ruleName[r],
+                      t.lostSteps[r].load(), t.lostTracks[r].load(), t.lostTicks[r].load(), t.lostNeutronTicks[r].load());
+          for (int c = 0; c < kCols; ++c) std::printf(" c%d=%.9g", c, t.lost[r][c].load());
+          std::printf("\n");
+        }
+      }
+      void operator()(const G4Step* step, G4SteppingManager*) override {
+        ThreadState& s = ts();
+        Totals& t = totals();
+        const unsigned long long now = __rdtsc();
+        const unsigned long long dt = s.last ? now - s.last : 0;
+        s.last = now;
+        if (!s.init) {
+          s.init = true;
+          for (const auto& n : m_caloRegions)
+            if (const G4Region* reg = G4RegionStore::GetInstance()->GetRegion(n, false)) s.calo.insert(reg);
+          const double w[4] = {25, 50, 100, 150};
+          for (int i = 0; i < 4; ++i) {
+            m_limit[i][0] = m_limit[i][1] = w[i];
+            m_limit[4 + i][0] = w[i]; m_limit[4 + i][1] = m_caloWindow;
+          }
+          m_limit[8][0] = DBL_MAX; m_limit[8][1] = m_caloWindow;
+        }
+        const G4Event* ev = G4EventManager::GetEventManager()->GetConstCurrentEvent();
+        const int evid = ev ? ev->GetEventID() : -1;
+        if (evid != s.event) { s.event = evid; s.pending.clear(); s.current = nullptr; }
+        const G4Track* track = step->GetTrack();
+        if (track != s.current || track->GetCurrentStepNumber() == 1) {
+          s.current = track;
+          auto it = s.pending.find(track);
+          s.flags = it == s.pending.end() ? 0 : it->second;
+          if (it != s.pending.end()) s.pending.erase(it);
+          for (int r = 0; r < kRules; ++r)
+            if (s.flags & (1u << r)) t.lostTracks[r].fetch_add(1, std::memory_order_relaxed);
+        }
+        const bool neutron = track->GetDefinition() == G4Neutron::Definition();
+        const uint16_t before = s.flags;
+        t.steps.fetch_add(1, std::memory_order_relaxed);
+        t.ticks.fetch_add(dt, std::memory_order_relaxed);
+        if (neutron) t.neutronTicks.fetch_add(dt, std::memory_order_relaxed);
+        // Deposit and its acceptance.
+        const G4StepPoint* pre = step->GetPreStepPoint();
+        const G4StepPoint* post = step->GetPostStepPoint();
+        double cols[kCols] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
+        const double edep = step->GetTotalEnergyDeposit();
+        const G4VPhysicalVolume* prePV = pre->GetPhysicalVolume();
+        if (edep > 0 && prePV && prePV->GetLogicalVolume()->GetSensitiveDetector()) {
+          const double tns = post->GetGlobalTime() / CLHEP::ns;
+          const double rmm = (0.5 * (pre->GetPosition() + post->GetPosition())).mag() / CLHEP::mm;
+          if (s.calo.count(prePV->GetLogicalVolume()->GetRegion())) {
+            const double tc = tns - (rmm / 300.0 - 0.1);
+            if (tc > -1.0 && tc < 10.0) { cols[5] = 1; cols[6] = edep / CLHEP::MeV; }
+            cols[7] = 1; cols[8] = edep / CLHEP::MeV;
+          } else {
+            const double tr = tns - rmm / (CLHEP::c_light / (CLHEP::mm / CLHEP::ns));
+            cols[0] = 1;
+            const double w[4] = {25, 50, 100, 150};
+            for (int i = 0; i < 4; ++i) cols[1 + i] = tr < w[i] ? 1 : 0;
+          }
+          for (int c = 0; c < kCols; ++c)
+            if (cols[c] != 0) add(t.total[c], cols[c]);
+        }
+        for (int r = 0; r < kRules; ++r) {
+          if (!(before & (1u << r))) continue;
+          t.lostSteps[r].fetch_add(1, std::memory_order_relaxed);
+          t.lostTicks[r].fetch_add(dt, std::memory_order_relaxed);
+          if (neutron) t.lostNeutronTicks[r].fetch_add(dt, std::memory_order_relaxed);
+          for (int c = 0; c < kCols; ++c)
+            if (cols[c] != 0) add(t.lost[r][c], cols[c]);
+        }
+        // Marks set at this post-step point.
+        const G4VPhysicalVolume* postPV = post->GetPhysicalVolume();
+        const G4VPhysicalVolume* where = postPV ? postPV : prePV;
+        const bool inCalo = where && s.calo.count(where->GetLogicalVolume()->GetRegion());
+        const double tret = (post->GetGlobalTime() - post->GetPosition().mag() / CLHEP::c_light) / CLHEP::ns;
+        uint16_t after = before;
+        for (int r = 0; r < kRules; ++r)
+          if (tret > m_limit[r][inCalo ? 1 : 0]) after |= uint16_t(1u << r);
+        s.flags = after;
+        if (after)
+          if (const std::vector<const G4Track*>* sec = step->GetSecondaryInCurrentStep())
+            for (const G4Track* x : *sec) s.pending[x] = after;
+      }
+    };
+
+    // Deferral of late tracks (docs/benchmarks/neutrons.md). A track whose retarded time t - |x|/c passes
+    // Limit (ns) is, with Mode 0, suspended to the waiting stack and tracked after every prompt track of the
+    // event; with Mode 1, stopped. New tracks born past the limit go to the waiting stack (Mode 0) or are
+    // dropped (Mode 1). Prompt transport is the same in both modes, random numbers included, so the prompt
+    // hits of the two modes are the same; Mode 0 then tracks the late part, Mode 1 does not.
+    // G5DeferStepAction and G5DeferStackAction must be given the same Limit and Mode.
+    struct DeferCounts { std::atomic<long> deferred{0}, born{0}; };
+    inline DeferCounts& deferCounts() { static DeferCounts c; return c; }
+    inline double retardedNs(const G4ThreeVector& x, double t) { return (t - x.mag() / CLHEP::c_light) / CLHEP::ns; }
+
+    class G5DeferStepAction : public Geant4SteppingAction {
+      double m_limit{0};
+      int m_mode{0};
+    public:
+      G5DeferStepAction(Geant4Context* ctx, const std::string& name) : Geant4SteppingAction(ctx, name) {
+        declareProperty("Limit", m_limit);
+        declareProperty("Mode", m_mode);
+      }
+      ~G5DeferStepAction() override {
+        std::printf("G5_DEFER limit_ns=%g mode=%d stopped_tracks=%ld late_new_tracks=%ld\n", m_limit, m_mode,
+                    deferCounts().deferred.load(), deferCounts().born.load());
+      }
+      void operator()(const G4Step* step, G4SteppingManager*) override {
+        G4Track* track = step->GetTrack();
+        if (track->GetTrackStatus() != fAlive) return;
+        const G4StepPoint* post = step->GetPostStepPoint();
+        if (retardedNs(post->GetPosition(), post->GetGlobalTime()) <= m_limit) return;
+        track->SetTrackStatus(m_mode == 0 ? fSuspendAndWait : fStopAndKill);
+        deferCounts().deferred.fetch_add(1, std::memory_order_relaxed);
+      }
+    };
+
+    class G5DeferStackAction : public Geant4StackingAction {
+      double m_limit{0};
+      int m_mode{0};
+    public:
+      G5DeferStackAction(Geant4Context* ctx, const std::string& name) : Geant4StackingAction(ctx, name) {
+        declareProperty("Limit", m_limit);
+        declareProperty("Mode", m_mode);
+      }
+      TrackClassification classifyNewTrack(G4StackManager*, const G4Track* track) override {
+        if (retardedNs(track->GetPosition(), track->GetGlobalTime()) <= m_limit) return TrackClassification();
+        if (track->GetTrackStatus() != fSuspendAndWait) deferCounts().born.fetch_add(1, std::memory_order_relaxed);
+        return TrackClassification(m_mode == 0 ? fWaiting : fKill);
       }
     };
 
@@ -718,3 +931,6 @@ DECLARE_GEANT4ACTION(G5BenchRunAction)
 DECLARE_GEANT4ACTION(G5KillCaloAction)
 DECLARE_GEANT4ACTION(G5SuspendTestAction)
 DECLARE_GEANT4ACTION(G5TimeCutAction)
+DECLARE_GEANT4ACTION(G5RetardedShadowAction)
+DECLARE_GEANT4ACTION(G5DeferStepAction)
+DECLARE_GEANT4ACTION(G5DeferStackAction)
