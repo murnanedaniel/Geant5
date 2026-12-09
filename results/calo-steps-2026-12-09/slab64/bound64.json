@@ -1,0 +1,656 @@
+{
+ "dirs": [
+  "/pscratch/sd/d/danieltm/geant5_wp4/slab64/trace"
+ ],
+ "all_steps": {
+  "gamma": {
+   "steps": 374843334,
+   "boundary": 337595785,
+   "change_container": 993829
+  },
+  "neutron": {
+   "steps": 215179799,
+   "boundary": 201425503,
+   "change_container": 853438
+  },
+  "e-": {
+   "steps": 137767574,
+   "boundary": 16585291,
+   "change_container": 49596
+  },
+  "e+": {
+   "steps": 32813931,
+   "boundary": 8505566,
+   "change_container": 18260
+  },
+  "other": {
+   "steps": 14722227,
+   "boundary": 12039876,
+   "change_container": 52694
+  }
+ },
+ "containers": {
+  "0:1:0": {
+   "name": "stave_outer_1 1",
+   "axis": 1,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    262960,
+    2395,
+    368339
+   ],
+   "share_on_planes": 0.995958,
+   "boundary_steps": 501471,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  },
+  "0:1:1": {
+   "name": "stave_outer_0 0",
+   "axis": 1,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    241702,
+    2111,
+    332842
+   ],
+   "share_on_planes": 0.99575,
+   "boundary_steps": 409424,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  },
+  "0:1:10": {
+   "name": "stave_outer_5 5",
+   "axis": 2,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    328631,
+    482574,
+    1476
+   ],
+   "share_on_planes": 0.997863,
+   "boundary_steps": 513713,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  },
+  "0:1:11": {
+   "name": "stave_outer_0 0",
+   "axis": 2,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    410299,
+    719428,
+    1789
+   ],
+   "share_on_planes": 0.998223,
+   "boundary_steps": 794401,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  },
+  "0:1:12": {
+   "name": "stave_outer_14 14",
+   "axis": 1,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    266763,
+    1790,
+    348837
+   ],
+   "share_on_planes": 0.996664,
+   "boundary_steps": 424110,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  },
+  "0:1:13": {
+   "name": "stave_outer_11 11",
+   "axis": 1,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    257669,
+    2636,
+    347856
+   ],
+   "share_on_planes": 0.994781,
+   "boundary_steps": 435735,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  },
+  "0:1:14": {
+   "name": "stave_outer_4 4",
+   "axis": 2,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    393510,
+    651138,
+    1506
+   ],
+   "share_on_planes": 0.998417,
+   "boundary_steps": 709567,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  },
+  "0:1:15": {
+   "name": "stave_outer_7 7",
+   "axis": 1,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    258518,
+    2230,
+    401529
+   ],
+   "share_on_planes": 0.996529,
+   "boundary_steps": 535798,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  },
+  "0:1:16": {
+   "name": "stave_outer_9 9",
+   "axis": 1,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    315092,
+    3045,
+    449119
+   ],
+   "share_on_planes": 0.996146,
+   "boundary_steps": 695160,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  },
+  "0:1:17": {
+   "name": "stave_outer_6 6",
+   "axis": 2,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    345444,
+    524300,
+    1516
+   ],
+   "share_on_planes": 0.997987,
+   "boundary_steps": 565382,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  },
+  "0:1:18": {
+   "name": "stave_outer_11 11",
+   "axis": 2,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    338500,
+    503400,
+    1455
+   ],
+   "share_on_planes": 0.998027,
+   "boundary_steps": 544293,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  },
+  "0:1:19": {
+   "name": "stave_outer_10 10",
+   "axis": 1,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    301277,
+    3546,
+    447359
+   ],
+   "share_on_planes": 0.995632,
+   "boundary_steps": 728994,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  },
+  "0:1:2": {
+   "name": "stave_outer_2 2",
+   "axis": 2,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    347117,
+    528059,
+    1670
+   ],
+   "share_on_planes": 0.997698,
+   "boundary_steps": 562124,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  },
+  "0:1:20": {
+   "name": "stave_outer_14 14",
+   "axis": 2,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    405115,
+    697750,
+    1751
+   ],
+   "share_on_planes": 0.998231,
+   "boundary_steps": 777648,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  },
+  "0:1:21": {
+   "name": "stave_outer_10 10",
+   "axis": 2,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    333849,
+    497287,
+    1323
+   ],
+   "share_on_planes": 0.998214,
+   "boundary_steps": 529552,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  },
+  "0:1:22": {
+   "name": "stave_outer_8 8",
+   "axis": 1,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    252525,
+    2055,
+    341309
+   ],
+   "share_on_planes": 0.995949,
+   "boundary_steps": 415216,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  },
+  "0:1:23": {
+   "name": "stave_outer_12 12",
+   "axis": 2,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    359577,
+    555059,
+    1462
+   ],
+   "share_on_planes": 0.998229,
+   "boundary_steps": 612647,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  },
+  "0:1:24": {
+   "name": "stave_outer_5 5",
+   "axis": 1,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    273383,
+    2166,
+    385244
+   ],
+   "share_on_planes": 0.996416,
+   "boundary_steps": 500492,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  },
+  "0:1:25": {
+   "name": "stave_outer_7 7",
+   "axis": 2,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    370595,
+    592114,
+    1615
+   ],
+   "share_on_planes": 0.998112,
+   "boundary_steps": 656745,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  },
+  "0:1:26": {
+   "name": "stave_outer_13 13",
+   "axis": 2,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    358967,
+    561522,
+    1583
+   ],
+   "share_on_planes": 0.998022,
+   "boundary_steps": 608336,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  },
+  "0:1:27": {
+   "name": "stave_outer_9 9",
+   "axis": 2,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    346152,
+    525050,
+    1431
+   ],
+   "share_on_planes": 0.998154,
+   "boundary_steps": 569484,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  },
+  "0:1:28": {
+   "name": "stave_outer_12 12",
+   "axis": 1,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    262795,
+    1968,
+    385636
+   ],
+   "share_on_planes": 0.996854,
+   "boundary_steps": 506113,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  },
+  "0:1:29": {
+   "name": "stave_outer_8 8",
+   "axis": 2,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    378941,
+    618884,
+    1585
+   ],
+   "share_on_planes": 0.998212,
+   "boundary_steps": 676083,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  },
+  "0:1:3": {
+   "name": "stave_outer_15 15",
+   "axis": 2,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    347944,
+    528127,
+    1699
+   ],
+   "share_on_planes": 0.99764,
+   "boundary_steps": 560636,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  },
+  "0:1:30": {
+   "name": "stave_outer_6 6",
+   "axis": 1,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    271593,
+    2335,
+    433928
+   ],
+   "share_on_planes": 0.997129,
+   "boundary_steps": 682317,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  },
+  "0:1:31": {
+   "name": "stave_outer_13 13",
+   "axis": 1,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    245429,
+    1895,
+    321982
+   ],
+   "share_on_planes": 0.996099,
+   "boundary_steps": 389397,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  },
+  "0:1:4": {
+   "name": "stave_outer_1 1",
+   "axis": 2,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    363269,
+    562303,
+    1739
+   ],
+   "share_on_planes": 0.997773,
+   "boundary_steps": 610630,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  },
+  "0:1:5": {
+   "name": "stave_outer_3 3",
+   "axis": 1,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    259085,
+    2236,
+    363536
+   ],
+   "share_on_planes": 0.995961,
+   "boundary_steps": 462509,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  },
+  "0:1:6": {
+   "name": "stave_outer_3 3",
+   "axis": 2,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    312349,
+    442503,
+    1649
+   ],
+   "share_on_planes": 0.997281,
+   "boundary_steps": 468146,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  },
+  "0:1:7": {
+   "name": "stave_outer_15 15",
+   "axis": 1,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    258453,
+    1734,
+    343656
+   ],
+   "share_on_planes": 0.996862,
+   "boundary_steps": 431126,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  },
+  "0:1:8": {
+   "name": "stave_outer_2 2",
+   "axis": 1,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    266062,
+    2146,
+    375240
+   ],
+   "share_on_planes": 0.996468,
+   "boundary_steps": 501169,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  },
+  "0:1:9": {
+   "name": "stave_outer_4 4",
+   "axis": 1,
+   "n_planes": 383,
+   "distinct_per_axis": [
+    270116,
+    2371,
+    392910
+   ],
+   "share_on_planes": 0.996305,
+   "boundary_steps": 541229,
+   "plane_span_mm": [
+    -119.3,
+    120.45
+   ]
+  }
+ },
+ "prediction": {
+  "gamma": {
+   "sampled_steps": 11725481,
+   "boundary_inside_container": 10532844,
+   "boundary_predicted_exactly": 10502054,
+   "physics_steps": 1161704,
+   "physics_predicted_exactly": 1161704,
+   "steps_leaving_container": 30933,
+   "share_predicted_exactly": 0.994736,
+   "share_leaving_container": 0.002638
+  },
+  "neutron": {
+   "sampled_steps": 6687966,
+   "boundary_inside_container": 6236424,
+   "boundary_predicted_exactly": 6215678,
+   "physics_steps": 425166,
+   "physics_predicted_exactly": 425163,
+   "steps_leaving_container": 26376,
+   "share_predicted_exactly": 0.992954,
+   "share_leaving_container": 0.003944
+  },
+  "e-": {
+   "sampled_steps": 4295147,
+   "boundary_inside_container": 513232,
+   "boundary_predicted_exactly": 308860,
+   "physics_steps": 3780451,
+   "physics_predicted_exactly": 3743735,
+   "steps_leaving_container": 1464,
+   "share_predicted_exactly": 0.943529,
+   "share_leaving_container": 0.000341
+  },
+  "e+": {
+   "sampled_steps": 1031381,
+   "boundary_inside_container": 264585,
+   "boundary_predicted_exactly": 176261,
+   "physics_steps": 766163,
+   "physics_predicted_exactly": 755376,
+   "steps_leaving_container": 633,
+   "share_predicted_exactly": 0.903291,
+   "share_leaving_container": 0.000614
+  },
+  "other": {
+   "sampled_steps": 458604,
+   "boundary_inside_container": 372562,
+   "boundary_predicted_exactly": 368993,
+   "physics_steps": 84379,
+   "physics_predicted_exactly": 84350,
+   "steps_leaving_container": 1663,
+   "share_predicted_exactly": 0.988528,
+   "share_leaving_container": 0.003626
+  }
+ },
+ "boundary_misses_by_particle": {
+  "gamma": 30790,
+  "neutron": 20746,
+  "e-": 204372,
+  "e+": 88324,
+  "other": 3569
+ },
+ "boundary_miss_pred_minus_actual_mm_quantiles": {
+  "0.01": -4.734219285252975,
+  "0.1": -0.05557080209135461,
+  "0.5": -0.0037846309121234295,
+  "0.9": 2.413312396825194,
+  "0.99": 32.784510843540595
+ },
+ "boundary_misses_with_no_plane_ahead": 262,
+ "flights": {
+  "gamma": {
+   "flights": 1171418,
+   "median_boundaries": 3.0,
+   "mean_boundaries": 9.017939796042063,
+   "quantiles": {
+    "0.1": 0.0,
+    "0.25": 0.0,
+    "0.75": 8.0,
+    "0.9": 24.0,
+    "0.99": 88.0
+   },
+   "share_flights_with_no_boundary": 0.43116291537265095
+  },
+  "neutron": {
+   "flights": 430498,
+   "median_boundaries": 8.0,
+   "mean_boundaries": 14.547802777248675,
+   "quantiles": {
+    "0.1": 0.0,
+    "0.25": 1.0,
+    "0.75": 17.0,
+    "0.9": 38.0,
+    "0.99": 111.0
+   },
+   "share_flights_with_no_boundary": 0.21413339899372355
+  }
+ },
+ "physics_step_processes": {
+  "gamma": {
+   "phot": 533699,
+   "compt": 513897,
+   "conv": 58175,
+   "Rayl": 55678,
+   "photonNuclear": 255
+  },
+  "neutron": {
+   "hadElastic": 397307,
+   "neutronInelastic": 16373,
+   "nCapture": 11110,
+   "nKiller": 376
+  }
+ }
+}
