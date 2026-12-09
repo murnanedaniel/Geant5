@@ -1,0 +1,8 @@
+[06:32:46 nid004419] role dd4hep:dd4hep/truth-handler-path-compression.patch, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62907968/truth-handler-path-compression-suspend, commit 3173d8fcaf43c796a4ee680506203bc11c2dbbcf
+DD4hep base patches: none
+build_candidate rc=0 wall_s=75
+build_control rc=0 wall_s=79
+[06:36:12 nid004419] gate: image, control, candidate side by side
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62907968/truth-handler-path-compression-suspend/fingerprint_image.json
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62907968/truth-handler-path-compression-suspend/fingerprint_control.json
+[2026-12-09T06:43:45.274] error: *** STEP 62907968.2 ON nid004419 CANCELLED AT 2026-12-09T06:43:45 DUE TO TIME LIMIT ***

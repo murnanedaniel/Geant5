@@ -17,3 +17,9 @@ difference is measured event by event. The power of each comparison is stated wi
 
 The reference is produced once and reused. Ledger rows marked "pending" in the physics gate column, starting with
 packed generation, are tested against it.
+
+## Addendum, 2026-12-09
+
+The reference is produced with the DD4hep per-event seeding patch (issue 10), with the seed set to the run number,
+so that any run can be produced again alone. Only the per-event summaries are stored. The full Geant4 outputs are
+not kept, because they can be produced again from the generator files and the seeds.
