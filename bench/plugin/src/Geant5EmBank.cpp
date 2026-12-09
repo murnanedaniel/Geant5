@@ -1,7 +1,8 @@
 // Two-pass study of EM transport on GPUs (docs/benchmarks/gpu_two_pass.md), host side.
 //
 // The actions stop e-, e+ and gamma so that another program can transport them:
-//   Regions empty   every e-, e+ and gamma, before its first step (the host with no EM transport).
+//   Regions empty   every e-, e+ and gamma, before its first step (the host with no EM transport). A primary
+//                   is stopped after its first step, because the DD4hep truth record needs it tracked.
 //   Regions set     those that enter one of these detector regions, at the boundary step, and those born
 //                   inside one, before their first step. EM transport elsewhere is untouched.
 // With BankDir set, each stopped particle is written to a binary file, one file per thread. Record (80 bytes,
@@ -130,7 +131,9 @@ namespace dd4hep {
       }
       TrackClassification classifyNewTrack(G4StackManager*, const G4Track* t) override {
         if (!Rule::em(t) || t->GetCurrentStepNumber() > 0) return TrackClassification();
-        if (!m_rule.regions.empty()) {
+        if (m_rule.regions.empty()) {
+          if (t->GetParentID() == 0) return TrackClassification();
+        } else {
           const G4VTouchable* touch = t->GetTouchable();
           if (!touch || !m_rule.inside(touch->GetVolume())) return TrackClassification();
         }
@@ -151,7 +154,7 @@ namespace dd4hep {
         G4Track* t = step->GetTrack();
         if (t->GetTrackStatus() != fAlive || !Rule::em(t)) return;
         const G4StepPoint* post = step->GetPostStepPoint();
-        if (!m_rule.inside(post->GetPhysicalVolume())) return;
+        if (!m_rule.regions.empty() && !m_rule.inside(post->GetPhysicalVolume())) return;
         const int flag = m_rule.inside(step->GetPreStepPoint()->GetPhysicalVolume()) ? 2 : 1;
         m_rule.take(t, post->GetPosition(), post->GetMomentumDirection(), post->GetGlobalTime(), post->GetKineticEnergy(), flag);
         t->SetTrackStatus(fStopAndKill);

@@ -154,7 +154,7 @@ def build(a):
                  "BankDir": os.path.dirname(os.path.abspath(a.bench_json)) if a.em_bank else ""}
         if a.em_stop == "calo":
             props["Regions"] = ["ECalBarrelRegion", "ECalEndcapRegion", "HCalBarrelRegion", "HCalEndcapRegion"]
-            sim.action.step = ("G5EmBankStepAction/G5EmBankStep", props)
+        sim.action.step = ("G5EmBankStepAction/G5EmBankStep", props)
         sim.action.stack = ("G5EmBankStackAction/G5EmBankStack", props)
     if a.celeritas:
         import ctypes
