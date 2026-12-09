@@ -716,6 +716,9 @@ def main(argv=None):
         p.add_argument("--suspend-test", type=int, default=0,
                        help="suspend every N-th secondary track once (G5SuspendTestAction of bench/plugin), "
                             "a test of truth bookkeeping for resumed tracks, not a physics run")
+        p.add_argument("--steering-arg", action="append", default=[], metavar="ARG",
+                       help="extra argument for stack/ddsim_golden.py in every worker (repeatable), "
+                            "for example --steering-arg=--hepem")
         p.add_argument("--core-list", default=None,
                        type=lambda t: [int(x) for x in t.split(",")],
                        help="comma-separated physical cores to pin to (with --pin compact), for pools that share "
@@ -808,6 +811,7 @@ def main(argv=None):
         STEERING_EXTRA.append("--kill-calo")
     if getattr(args, "suspend_test", 0):
         STEERING_EXTRA.extend(["--suspend-test", str(args.suspend_test)])
+    STEERING_EXTRA.extend(getattr(args, "steering_arg", []))
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     return args.fn(args)
 

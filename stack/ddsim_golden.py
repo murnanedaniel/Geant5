@@ -21,6 +21,11 @@ Benchmark hooks (off by default, so the default run is the unmodified reference)
   --suspend-test N      suspend every N-th secondary track once (test of the truth handler with resumed tracks)
 Other test modes:
   --gun PARTICLE        particle gun in place of the HepMC3 input (single-particle battery)
+Physics configurations under test (docs/benchmarks/calo_steps.md), off by default:
+  --hepem               e-, e+ and gamma tracked by the G4HepEm tracking manager (bench/hepem)
+  --woodcock REGION     with --hepem: Woodcock tracking of photons in this detector region (repeatable)
+  --ui COMMAND          extra Geant4 UI command at configure time, for example
+                        "/process/em/UseGeneralProcess true"
 """
 import argparse
 import os
@@ -42,6 +47,8 @@ def parse_args(argv=None):
     ap.add_argument("--no-vertex-smearing", action="store_true")
     ap.add_argument("--bench-json", default=None)
     ap.add_argument("--profile-steps", action="store_true")
+    ap.add_argument("--profile-time", action="store_true",
+                    help="with --profile-steps: a second table of steps by region, particle, global time and energy")
     ap.add_argument("--tag-log", default=None, help="directory for the step context log of bench/telemetry")
     ap.add_argument("--kill-calo", action="store_true",
                     help="stop every track that enters a calorimeter envelope (G5KillCaloAction of bench/plugin)")
@@ -54,6 +61,13 @@ def parse_args(argv=None):
     ap.add_argument("--gun-multiplicity", type=int, default=1)
     ap.add_argument("--dump-maps", default=None, help="write the list of loaded shared objects to this file")
     ap.add_argument("--ui", action="append", default=[], help="extra Geant4 UI command at configure time")
+    ap.add_argument("--hepem", action="store_true",
+                    help="e-, e+ and gamma through the G4HepEm tracking manager (G5HepEmTrackingPhysics of bench/hepem)")
+    ap.add_argument("--woodcock", action="append", default=[], metavar="REGION",
+                    help="with --hepem: Woodcock tracking of photons in this detector region")
+    ap.add_argument("--hepem-verbose", type=int, default=0, help="verbosity of the G4HepEm tracking manager")
+    ap.add_argument("--woodcock-energy-limit", type=float, default=None, metavar="MEV",
+                    help="with --woodcock: photon energy below which Woodcock tracking is off (G4HepEm default 0.2)")
     return ap.parse_args(argv)
 
 
@@ -98,12 +112,35 @@ def build(a):
     sim.printLevel = a.print_level
     sim.ui.commandsConfigure = ["/run/verbose 0", "/event/verbose 0", "/tracking/verbose 0"] + list(a.ui)
 
+    if a.woodcock and not a.hepem:
+        raise SystemExit("--woodcock needs --hepem")
+    if a.hepem:
+        import ctypes
+        lib = ctypes.CDLL("libGeant5HepEm.so", mode=ctypes.RTLD_GLOBAL)
+        lib.g5_hepem_verbose(a.hepem_verbose)
+        for region in a.woodcock:
+            lib.g5_hepem_woodcock_region(region.encode())
+        if a.woodcock_energy_limit is not None:
+            lib.g5_hepem_woodcock_energy_limit(ctypes.c_double(a.woodcock_energy_limit))
+
+        def setup_hepem(kernel):
+            from DDG4 import PhysicsList
+            ph = PhysicsList(kernel, "Geant4PhysicsList/G5HepEm")
+            ph.addPhysicsConstructor(str("G5HepEmTrackingPhysics"))
+            kernel.physicsList().adopt(ph)
+
+        sim.physics.setupUserPhysics(setup_hepem)
+
     if a.bench_json or a.kill_calo or a.suspend_test:
         # Load the plugin library here, in the main thread. Left to the plugin service, the
         # first load happens inside the worker threads and the run can hang before the
         # first event.
         import ctypes
-        ctypes.CDLL("libGeant5Bench.so", mode=ctypes.RTLD_GLOBAL)
+        benchlib = ctypes.CDLL("libGeant5Bench.so", mode=ctypes.RTLD_GLOBAL)
+        if a.profile_time:
+            if not a.profile_steps:
+                raise SystemExit("--profile-time needs --profile-steps")
+            benchlib.g5_bench_time_profile(1)
     if a.kill_calo:
         # First in the stepping sequence. Setting sim.action.step again appends.
         sim.action.step = ("G5KillCaloAction/G5KillCalo", {})
