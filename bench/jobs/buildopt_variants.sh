@@ -31,7 +31,7 @@ variant() {
     # (d) thread-local storage of Geant4 with the initial-exec model on top of lto-link (the image
     # has global-dynamic). Libraries with this model may fail to load with dlopen; the second
     # variant preloads them.
-    lto-link-tls) V_CXX="$nointerp"; V_LD="-Wl,-Bsymbolic-functions"; V_CMAKE="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DGEANT4_BUILD_TLS_MODEL=initial-exec" ;;
+    lto-link-tls) V_CXX="$nointerp"; V_LD="-Wl,-Bsymbolic-functions"; V_CMAKE="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DGEANT4_BUILD_TLS_MODEL=initial-exec -DDD4HEP_IGNORE_GEANT4_TLS=True" ;;
     lto-link-tlsp) V_BUILD_OF=lto-link-tls; V_PRELOAD_G4=1 ;;
     # (e) another allocator under the combined build: the TBB allocator that the image ships
     tbbmalloc) V_BUILD_OF=combined; V_PRELOAD=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2 ;;
