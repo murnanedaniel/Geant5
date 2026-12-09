@@ -8,13 +8,16 @@ applied to Geant4 11.3.2 by `stack/patch_source.sh`. Result files are in `result
 
 | Quantity | Value | Where from |
 |---|---|---|
-| Bit identity against the image build, 256 golden events, one thread, all 37 collections | identical, 0 of 256 events differ | jobs 62884802 and 62885738 |
-| Bit identity at 16 x 8 threads, candidate against control, both with the per-event seeding patch of issue 10 | identical, 0 of 256 events differ | job 62892183 |
-| CPU time of the event loop, patched over unpatched Geant4 (both from source), paired by worker | 0.983 (log ratio -0.017, standard error 0.0018) | job 62885738, 32 workers x 8 events |
-| The same, paired by event | 0.984 (log ratio -0.017, standard error 0.0008) | 224 events |
-| The same, patched over the image build | 0.987 | |
-| Long run, 16 x 8, 1,024 events per worker, first start to last exit | 14,235 events per node-hour, 253 node-ms per event | job 62888074 |
-| Stock image build, the same long run on another node of the same job | 14,089 events per node-hour, 256 node-ms per event | job 62888074 |
+| Bit identity against the image build, 256 golden events, one thread, all 37 collections | identical, 0 of 256 events differ | job 62907997 |
+| Bit identity at 16 x 8 threads, candidate against control, both with the per-event seeding patch of issue 10 | identical, 0 of 256 events differ | job 62909064 |
+| CPU time of the event loop, patched over unpatched Geant4 (both from source), paired by worker | 0.984 (log ratio -0.017, standard error 0.0015) | job 62907997, 32 workers x 8 events |
+| The same, paired by event | 0.984 (log ratio -0.018, standard error 0.0008) | 224 events |
+| The same, patched over the image build | 0.983 | |
+| Long run, 16 x 8, 1,024 events per worker, first start to last exit | 14,367 events per node-hour, 251 node-ms per event | job 62907997 |
+| Stock image build, the same long run on another node of the same job | 13,965 events per node-hour, 258 node-ms per event | job 62907997 |
+
+These figures are for the patch as it is after review. The sections from "Physics gate" to "Long run" describe the
+first version of the patch and its jobs; "After review" repeats every measurement on the present patch.
 
 ## Why the same cross section was computed again
 
@@ -124,9 +127,41 @@ ran 2.5% slower than stock. The paired timing is the measure of the effect; the 
 The allocation count of this job did not work for the Geant4 candidate (3,091 calls per run, which is the launching
 shell and not `ddsim`); the patch does not allocate per step, so it was not repeated.
 
+## After review
+
+The patch changed in review: the table is used only for stores whose data sets are all on an allow-list (see "The
+change"). Every measurement was repeated on the present patch file (checksum in `patch.sha256` of each job).
+
+The first build of the allow-list (job 62906408) named two of the three data sets by their process names,
+`nInelastic` and `nCapture`. Geant4 11.3.2 names them `G4NeutronInelasticXS` and `G4NeutronCaptureXS`
+(`Default_Name()` in their headers). That build was bit-identical and saved nothing: the paired log ratio was
++0.0017 with a standard error of 0.0016. We corrected the names, and the figures below are for the corrected patch.
+
+| Check | Job | Result |
+|---|---|---|
+| One thread, image vs candidate, image vs control, control vs candidate | 62907997 | identical, 256 events, 37 collections |
+| 16 x 8 threads on the seeding patch, control vs candidate | 62909064 | identical, 256 events, 37 collections |
+
+| Pair (job 62907997) | Loop CPU ratio | Log ratio by worker (s.e.) | Log ratio by event (s.e.) |
+|---|---|---|---|
+| control over image | 0.999 | -0.0006 (0.0014) | -0.0005 (0.0006) |
+| candidate over control | 0.984 | -0.0167 (0.0015) | -0.0179 (0.0008) |
+| candidate over image | 0.983 | -0.0173 (0.0016) | -0.0184 (0.0007) |
+
+| Build (job 62907997) | Events per node-hour, outer | node-ms per event | In the event loops | CPU-s per event (loop) | Peak RSS, node (GiB) |
+|---|---|---|---|---|---|
+| stock, image build | 13,965 | 257.8 | 14,315 | 31.04 | 91.9 |
+| cross-section cache patch | 14,367 | 250.6 | 14,793 | 30.20 | 91.8 |
+
+The paired saving is 1.7% against the unpatched control, the same as with the first version, which cached every
+store. So the three neutron stores carried the saving. The long run is 2.9% faster than the stock run of the same
+job, outer, and 3.3% in the loop. That is more than the paired figure, and one pair of long runs on two nodes does
+not resolve the difference.
+
 ## Upstream
 
-Geant4 (hadronic cross sections, `G4CrossSectionDataStore`). Nothing has been sent.
+Geant4 (hadronic cross sections, `G4CrossSectionDataStore`). Nothing has been sent, and decision 0006 limits
+pull requests to the forks we own.
 
 ## What was not checked
 
@@ -136,5 +171,5 @@ Geant4 (hadronic cross sections, `G4CrossSectionDataStore`). Nothing has been se
   reading of its source.
 - Neutral hadrons other than the neutron (K0L, anti-neutron, hyperons) use other data sets and are not cached.
 - Bit identity beyond the first 256 golden events.
-- Memory: one entry per material and process per thread. The node peak in the long run is 91.5 GiB against 91.7
+- Memory: one entry per material and process per thread. The node peak in the long run after review is 91.8 GiB against 91.9
   for stock; no separate measurement.
