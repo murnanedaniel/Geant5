@@ -38,6 +38,11 @@ variant() {
     # variant preloads them.
     lto-link-tls) V_CXX="$nointerp"; V_LD="-Wl,-Bsymbolic-functions"; V_CMAKE="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DGEANT4_BUILD_TLS_MODEL=initial-exec -DDD4HEP_IGNORE_GEANT4_TLS=True" ;;
     lto-link-tlsp) V_BUILD_OF=lto-link-tls; V_PRELOAD_G4=1 ;;
+    # The same on top of the profile-guided build.
+    pgo-tls) V_TREE=pgo; V_PROFILE=1; V_LD="-Wl,-Bsymbolic-functions"
+         V_CMAKE="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DGEANT4_BUILD_TLS_MODEL=initial-exec -DDD4HEP_IGNORE_GEANT4_TLS=True"
+         V_CXX="$nointerp -fprofile-use -fprofile-correction -Wno-missing-profile -Wno-error=coverage-mismatch" ;;
+    pgo-tlsp) V_BUILD_OF=pgo-tls; V_PRELOAD_G4=1 ;;
     # (c) post-link layout with BOLT. bolt-base is lto-link linked with relocations kept and
     # without GCC's split of functions into hot and cold parts, which BOLT cannot rewrite.
     # bolt is bolt-base with its Geant4 libraries rewritten by llvm-bolt from the profile of
