@@ -198,9 +198,8 @@ Shares of single models, inclusive, of the 665,645 anchored samples:
 | Fermi break-up (`G4FermiBreakUp*`) | 3 | under 0.01% |
 
 The Compton row is the sampling of the final state only. Steps limited by Compton scattering are 2.3% of stepping
-time in the step profile below, and most of that is the step itself: step lengths, navigation, the field. A faster
-Compton or Fermi break-up kernel, as in Jha et al. (`docs/literature/README.md`, entry 2), would change the event
-loop by about 0.3% here.
+time in the step profile below; that time is the whole step, with its step lengths, navigation and field. A faster
+Compton or Fermi break-up kernel, as in Jha et al. (`docs/literature/README.md`, entry 2), acts on the 0.3% only.
 
 With four threads the phase shares agree with the one-thread run under the same instruments to within 0.6 points
 (`phases.four_threads`; flame graph in `results/telemetry-2026-12-08/flame_4threads.svg`).
@@ -395,7 +394,7 @@ groups of subdetectors.
 
 What the table adds to the one-dimensional splits:
 
-1. Four cells are 27.2% of the stepping time and 55.0% of the steps: photons and neutrons that cross a volume
+1. Four cells are 27.3% of the stepping time and 55.0% of the steps: photons and neutrons that cross a volume
    boundary in the two ECals. Each such step is cheap (0.8 to 1.2 microseconds) and there are 8.7 million of them
    per event.
 2. Electrons and positrons limited by multiple scattering or ionisation in the ECals are another 20.4%.
@@ -414,7 +413,7 @@ What the table adds to the one-dimensional splits:
 
 ## 6. Output writers
 
-Inside ddsim the output is written by the EDM4hep output action (`Geant4Output2EDM4hep`). ROOT and podio have no
+Inside ddsim the output is written at the end of each event by the output action (`Geant4OutputAction::end`, which calls `Geant4Output2EDM4hep`). ROOT and podio have no
 frame pointers, so the compression and streaming below that action lose their stacks and are counted among the
 unanchored samples. Of the 676,238 event-loop samples of the call graph run:
 
@@ -427,11 +426,11 @@ unanchored samples. Of the 676,238 event-loop samples of the call graph run:
 | sum | 5,855 | 0.87% |
 | upper bound: the output action and every unanchored sample outside CLHEP and `libm` | 8,977 | 1.33% |
 
-The event loop of that run was on a CPU for 338.19 s of its 338.53 s of wall time, so waiting on the file system is
-at most 0.1% of the wall time. The output went to scratch. The file is closed after the event loop; that time is in
+The event loop of that run was on a CPU for 338.19 s of its 338.53 s of wall time. Time off the CPU, from any cause, is 0.1% of the wall time, so waiting on the file system is
+at most that. The output went to scratch. The file is closed after the event loop; that time is in
 the 31 s of start-up and exit and is not split here.
 
-After Geant4 the writers cost more than in it. These figures are from `docs/benchmarks/chain.md`:
+For comparison, the writers of the stages after Geant4, from `docs/benchmarks/chain.md`:
 
 | Stage | Writer | Cost |
 |---|---|---|
