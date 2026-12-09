@@ -6,7 +6,8 @@
 Every channel job of an NLO run ends its log with a table "Time spent in <task> : <seconds>"
 and with the MadLoop statistics (loop points tried, reduction tool per point, points redone in
 quadruple precision). This script sums both over all logs of one process, per log file name
-(log_MINT0.txt and log_MINT1.txt are the two grid steps, log.txt is event generation), and
+(log_MINT0.txt and log_MINT1.txt are the two grid steps, log_MINT2.txt is event generation; log.txt is a copy
+of the last step of each channel and is skipped), and
 prints the labels side by side. Reduction tool codes ("Unit return code"): 1 CutTools, 6 Ninja,
 7 COLLIER, 9 CutTools in quadruple precision.
 """
@@ -23,12 +24,12 @@ def logs(src):
     if os.path.isdir(src):
         for root, _, files in os.walk(src):
             for f in files:
-                if "log" in f and f.endswith(".txt") and "/G" in root:
+                if f.startswith("log_MINT") and f.endswith(".txt") and "/G" in root:
                     yield f, open(os.path.join(root, f), errors="replace").read()
     else:
         with tarfile.open(src) as t:
             for m in t:
-                if m.isfile() and "log" in os.path.basename(m.name) and m.name.endswith(".txt"):
+                if m.isfile() and os.path.basename(m.name).startswith("log_MINT") and m.name.endswith(".txt"):
                     yield os.path.basename(m.name), io.TextIOWrapper(t.extractfile(m), errors="replace").read()
 
 
