@@ -8,7 +8,10 @@
 # A run is done only if (1) ddsim ended with code 0, (2) the output file holds the requested number of events,
 # counted in the file itself, and (3) its marker names this seed, event count, thread count, commit, the SHA-256
 # of the input file, the DD4hep build and the configuration: a hash of the geometry files next to G5_ODD_COMPACT
-# and of the settings G5_ODD_COMPACT, G5_G4_PREFIX and G5_PLUGIN_PATH.
+# and of the settings G5_ODD_COMPACT, G5_G4_PREFIX, G5_PLUGIN_PATH and G5_STEERING_ARGS.
+#
+# G5_STEERING_ARGS: extra options of stack/ddsim_golden.py for a test sample, split at spaces (for example
+# "--hepem --woodcock ECalBarrelRegion"). Empty for the reference.
 #
 # By default every run is made again: a fresh production never skips work. With G5_REUSE=1 a run that is done
 # is skipped, so the script can be started again after a time limit. The marker does not see everything: a
@@ -37,7 +40,7 @@ print(\"G5_EVENTS_IN_FILE\", int(t.GetEntries()) if t else -1)" "$1" 2>/dev/null
 }
 compact=${G5_ODD_COMPACT:-/opt/odd/xml/OpenDataDetector.xml}
 [ -s "$compact" ] || { echo "no geometry file $compact"; exit 99; }
-cfg=$( { echo "compact=$compact g4=${G5_G4_PREFIX:-image} plugins=${G5_PLUGIN_PATH:-none}"
+cfg=$( { echo "compact=$compact g4=${G5_G4_PREFIX:-image} plugins=${G5_PLUGIN_PATH:-none}${G5_STEERING_ARGS:+ steering=$G5_STEERING_ARGS}"
          for x in $(ls "$(dirname "$compact")"/*.xml | sort); do sha256sum < "$x"; done; } | sha256sum | cut -c1-16)
 pids=(); ids=()
 for r in "$@"; do
@@ -53,7 +56,7 @@ for r in "$@"; do
         rm -f $d/.done $d/run.json
         t=$(date +%s.%N)
         python3 $G5_REPO/stack/ddsim_golden.py --input $in/$r.hepmc --output $d/edm4hep.root \
-            --events $events --threads $threads --seed $r > $d/ddsim.log 2>&1
+            --events $events --threads $threads --seed $r ${G5_STEERING_ARGS:-} > $d/ddsim.log 2>&1
         rc=$?
         got=$(count $d/edm4hep.root)
         [ $rc -eq 0 ] && [ "$got" != "$events" ] && rc=90
