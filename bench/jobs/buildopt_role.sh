@@ -105,7 +105,8 @@ for v in "${vars[@]}"; do
     [ -n "$V_IMAGE" ] && continue
     [[ " ${builds[*]} " == *" $b "* ]] || builds+=("$b")
 done
-export G5_BUILD_JOBS=$(( 256 / (${#builds[@]} > 0 ? ${#builds[@]} : 1) )) G5_DD4HEP_PATCHES=0
+# At most 128 jobs per build: one build with 256 ran out of file descriptors (job 62923165).
+export G5_BUILD_JOBS=$(( ${#builds[@]} > 1 ? 256 / ${#builds[@]} : 128 )) G5_DD4HEP_PATCHES=0
 stamp "builds: ${builds[*]}"
 for b in "${builds[@]}"; do ( build_variant "$b" ) & done
 wait
