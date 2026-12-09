@@ -32,11 +32,16 @@
 #include <G4VProcess.hh>
 #include <G4VTouchable.hh>
 
+#include <G4DynamicParticle.hh>
+
 #include <atomic>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
 #include <unistd.h>
 #include <vector>
 
@@ -161,9 +166,61 @@ namespace dd4hep {
       }
     };
 
+    // Second pass: puts the particles of a sorted bank file into the event. The event generator supplies one
+    // particle that does nothing (a geantino); when it is done, the particles of PerEvent physics events of the
+    // bank are pushed on the stack: G4 event n gets the bank events FirstEvent + n * PerEvent and following.
+    // File (bench/gpu/sort_bank.py): int64 number of events N, int64 offsets[N + 1], then the records.
+    class G5EmBankSourceAction : public Geant4StackingAction {
+      std::string m_file;
+      int m_perEvent{1}, m_first{0};
+      int m_done{-1};
+      static const char* mapped(const std::string& name) {
+        static const char* base = [&] {
+          const int fd = ::open(name.c_str(), O_RDONLY);
+          struct stat st;
+          if (fd < 0 || ::fstat(fd, &st) != 0) { std::perror(name.c_str()); std::abort(); }
+          void* p = ::mmap(nullptr, st.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
+          if (p == MAP_FAILED) { std::perror("mmap"); std::abort(); }
+          return static_cast<const char*>(p);
+        }();
+        return base;
+      }
+    public:
+      G5EmBankSourceAction(Geant4Context* ctx, const std::string& name) : Geant4StackingAction(ctx, name) {
+        declareProperty("File", m_file);
+        declareProperty("PerEvent", m_perEvent);
+        declareProperty("FirstEvent", m_first);
+      }
+      void prepare(G4StackManager*) override { m_done = -1; }
+      void newStage(G4StackManager* stack) override {
+        const int ev = G4EventManager::GetEventManager()->GetConstCurrentEvent()->GetEventID();
+        if (m_done == ev) return;
+        m_done = ev;
+        const char* base = mapped(m_file);
+        const int64_t* head = reinterpret_cast<const int64_t*>(base);
+        const int64_t n = head[0], lo = m_first + int64_t(ev) * m_perEvent, hi = lo + m_perEvent;
+        if (hi > n) { std::printf("G5_EM_SOURCE bank has %ld events, event %ld asked for\n", long(n), long(hi)); std::abort(); }
+        const Record* rec = reinterpret_cast<const Record*>(base + 8 * (n + 2));
+        int id = 1000000000;  // out of the range Geant4 gives to secondaries
+        for (int64_t i = head[1 + lo]; i < head[1 + hi]; ++i) {
+          const Record& r = rec[i];
+          const G4ParticleDefinition* d = r.pdg == 22 ? static_cast<const G4ParticleDefinition*>(G4Gamma::Definition())
+                                        : r.pdg == 11 ? static_cast<const G4ParticleDefinition*>(G4Electron::Definition())
+                                                      : static_cast<const G4ParticleDefinition*>(G4Positron::Definition());
+          auto* dyn = new G4DynamicParticle(d, G4ThreeVector(r.dx, r.dy, r.dz).unit(), r.ekin * CLHEP::MeV);
+          auto* t = new G4Track(dyn, r.time * CLHEP::ns, G4ThreeVector(r.x, r.y, r.z) * CLHEP::mm);
+          t->SetTrackID(++id);
+          t->SetParentID(1);
+          t->SetWeight(r.weight);
+          stack->PushOneTrack(t);
+        }
+      }
+    };
+
   }  // namespace sim
 }  // namespace dd4hep
 
 using namespace dd4hep::sim;
 DECLARE_GEANT4ACTION(G5EmBankStackAction)
 DECLARE_GEANT4ACTION(G5EmBankStepAction)
+DECLARE_GEANT4ACTION(G5EmBankSourceAction)

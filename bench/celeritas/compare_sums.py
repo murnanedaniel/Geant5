@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Per-event hit counts and energy sums of two pools of EDM4hep files, joined on the event number.
 
-    compare_sums.py <pool dir A (reference)> <pool dir B>
+    compare_sums.py <pool dir A (reference)> <pool dir B> [--by-worker]
 
 Each pool directory holds <worker>/edm4hep.root. Events are matched by EventHeader.eventNumber;
 a duplicate or unmatched event stops the comparison. The error of a relative difference is a
-bootstrap over the matched events of mean(B) / mean(A) - 1.
+bootstrap over the matched events of mean(B) / mean(A) - 1. --by-worker: the event number is counted within a
+worker (second-pass runs on a bank), so events are matched by worker directory and number; the file name may be
+out.edm4hep.root.
 """
 import glob
 import sys
@@ -14,17 +16,19 @@ import numpy as np
 import uproot
 
 
-def load(pool):
+def load(pool, by_worker=False):
     out = {}
-    for path in sorted(glob.glob(pool + "/*/edm4hep.root")):
+    for path in sorted(glob.glob(pool + "/*/*edm4hep.root")):
         tree = uproot.open(path)["events"]
         keys = [k for k in tree.keys() if k.endswith(".energy") or k.endswith(".eDep")
                 or k == "MCParticles/MCParticles.PDG"]
         arrs = tree.arrays(keys + ["EventHeader/EventHeader.eventNumber"], library="np")
         ids = [int(x[0]) for x in arrs["EventHeader/EventHeader.eventNumber"]]
         for i, ev in enumerate(ids):
+            if by_worker:
+                ev = (path.split("/")[-2], ev)
             if ev in out:
-                raise SystemExit("duplicate event number %d in %s" % (ev, pool))
+                raise SystemExit("duplicate event number %s in %s" % (ev, pool))
             row = out[ev] = {}
             for k in keys:
                 c = k.split("/")[0]
@@ -35,7 +39,8 @@ def load(pool):
 
 
 def main():
-    a, b = load(sys.argv[1]), load(sys.argv[2])
+    by = "--by-worker" in sys.argv
+    a, b = load(sys.argv[1], by), load(sys.argv[2], by)
     if set(a) != set(b):
         raise SystemExit("event sets differ: %d only in A, %d only in B" % (len(set(a) - set(b)), len(set(b) - set(a))))
     ids = sorted(a)

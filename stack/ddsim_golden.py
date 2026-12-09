@@ -61,6 +61,10 @@ def parse_args(argv=None):
                     help="with --em-stop: write the stopped particles to files in the directory of --bench-json")
     ap.add_argument("--em-retarded-time", type=float, default=0.0, metavar="NS",
                     help="with --em-bank: leave out particles later than this retarded time")
+    ap.add_argument("--em-source", default=None, metavar="FILE",
+                    help="second pass: transport the particles of this bank (G5EmBankSourceAction); use with --gun geantino")
+    ap.add_argument("--em-source-per-event", type=int, default=1, help="physics events of the bank per Geant4 event")
+    ap.add_argument("--em-source-first", type=int, default=0, help="first physics event of the bank")
     ap.add_argument("--celeritas", action="store_true",
                     help="e-, e+ and gamma offloaded to Celeritas (CelerPhysics of the Celeritas DDG4 plugin)")
     ap.add_argument("--celer-max-tracks", type=int, default=262144, help="with --celeritas: track slots per stream")
@@ -156,6 +160,11 @@ def build(a):
             props["Regions"] = ["ECalBarrelRegion", "ECalEndcapRegion", "HCalBarrelRegion", "HCalEndcapRegion"]
         sim.action.step = ("G5EmBankStepAction/G5EmBankStep", props)
         sim.action.stack = ("G5EmBankStackAction/G5EmBankStack", props)
+    if a.em_source:
+        import ctypes
+        ctypes.CDLL("libGeant5Bench.so", mode=ctypes.RTLD_GLOBAL)
+        sim.action.stack = ("G5EmBankSourceAction/G5EmBankSource",
+                            {"File": a.em_source, "PerEvent": a.em_source_per_event, "FirstEvent": a.em_source_first})
     if a.celeritas:
         import ctypes
         ctypes.CDLL("libCelerPhysics.so", mode=ctypes.RTLD_GLOBAL)
