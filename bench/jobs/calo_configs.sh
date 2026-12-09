@@ -17,6 +17,8 @@ calo_config() {
     hepem_e) CALO_STEERING="--hepem --hepem-particles electrons" ;;    # gamma stays on the Geant4 processes
     hepem_g) CALO_STEERING="--hepem --hepem-particles gamma" ;;        # e-, e+ stay on the Geant4 processes
     hepem_g_wdt) CALO_STEERING="--hepem --hepem-particles gamma $wdt" ;;
+    # The hepem_calo* configurations are kept as a record of what was submitted. ddsim_golden.py refuses
+    # them now: tracks that entered a region were not handed to G4HepEm (docs/benchmarks/calo_steps.md).
     hepem_calo) CALO_STEERING="--hepem $calo" ;;                       # G4HepEm inside the four calorimeter regions only
     hepem_calo_wdt) CALO_STEERING="--hepem $calo $wdt" ;;
     hepem_calo_e) CALO_STEERING="--hepem --hepem-particles electrons $calo" ;;

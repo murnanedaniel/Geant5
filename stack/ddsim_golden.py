@@ -125,6 +125,15 @@ def build(a):
 
     if a.woodcock and not a.hepem:
         raise SystemExit("--woodcock needs --hepem")
+    if a.hepem_region:
+        raise SystemExit("--hepem-region does not work: a track that enters a region crashes when G4HepEm resumes it, and "
+                         "before that was seen such tracks stayed with Geant4 (docs/benchmarks/calo_steps.md)")
+    if a.hepem and a.suspend_test:
+        raise SystemExit("--suspend-test does not work with --hepem: G4HepEm ends a suspended track")
+    if a.profile_steps and not a.bench_json:
+        raise SystemExit("--profile-steps needs --bench-json")
+    if a.profile_time and not a.profile_steps:
+        raise SystemExit("--profile-time needs --profile-steps")
     if a.hepem:
         import ctypes
         lib = ctypes.CDLL("libGeant5HepEm.so", mode=ctypes.RTLD_GLOBAL)
@@ -151,7 +160,7 @@ def build(a):
     elif a.hepem_region or a.hepem_particles != "all" or a.hepem_no_multiple_steps:
         raise SystemExit("--hepem-region, --hepem-particles and --hepem-no-multiple-steps need --hepem")
     if a.ui_prerun:
-        sim.ui.commandsPreRun = list(a.ui_prerun)
+        sim.ui.commandsPreRun = [c.replace("~", " ") for c in a.ui_prerun]
 
     if a.bench_json or a.kill_calo or a.suspend_test or a.slab_trace:
         # Load the plugin library here, in the main thread. Left to the plugin service, the
@@ -160,8 +169,6 @@ def build(a):
         import ctypes
         benchlib = ctypes.CDLL("libGeant5Bench.so", mode=ctypes.RTLD_GLOBAL)
         if a.profile_time:
-            if not a.profile_steps:
-                raise SystemExit("--profile-time needs --profile-steps")
             benchlib.g5_bench_time_profile(1)
     if a.kill_calo:
         # First in the stepping sequence. Setting sim.action.step again appends.

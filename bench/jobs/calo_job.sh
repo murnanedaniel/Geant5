@@ -16,11 +16,12 @@ if ! srun -N1 -n1 env G5_G4DATA=/tmp "$repo/stack/run_in_image.sh" true > "$res/
 fi
 echo "job $SLURM_JOB_ID on $SLURM_NODELIST, commit $G5_GIT_COMMIT, results $res"
 nodes=($(scontrol show hostnames "$SLURM_NODELIST"))
-i=0
+i=0; pids=(); bad=0
 for roles in ${G5_ROLES:?set G5_ROLES}; do
     srun -N1 -n1 -c 256 --cpu-bind=none -w "${nodes[$i]}" --overlap \
         bash "$repo/bench/jobs/calo_role.sh" "$roles" "$res" > "$res/node_$i.log" 2>&1 &
-    i=$((i + 1))
+    pids+=($!); i=$((i + 1))
 done
-wait
-echo "done"
+for p in "${pids[@]}"; do wait "$p" || bad=$((bad + 1)); done
+echo "done, $bad nodes failed"
+[ "$bad" -eq 0 ]

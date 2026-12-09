@@ -1,4 +1,4 @@
-# Calorimeter stepping: G4HepEm, Woodcock tracking and a slab bound
+# Calorimeter stepping: G4HepEm, Woodcock tracking and a slab estimate
 
 WP4. Measured on 2026-12-09 in the pinned image on Perlmutter CPU nodes. Geant4 is 241 of the 330 node-ms per
 event of the chain, and most of its steps are in the calorimeters. This page tests changes to how those steps are
@@ -6,7 +6,7 @@ made, against the physics gate of [decision 0005](../decisions/0005-physics-gate
 `results/calo-steps-2026-12-09/`.
 
 No change on this page is accepted. The closest is G4HepEm for photons only, with Woodcock tracking in the two ECal
-regions (`hepem_g_wdt` below). On the full reference it leaves the calorimeter quantities unchanged within the gate,
+regions (`hepem_g_wdt` below). On the full reference the total calorimeter cells and energy pass the gate,
 but the simulated hits of two long-strip tracker detectors move by about 0.25%, so it does not pass.
 
 ## The candidates
@@ -21,7 +21,7 @@ but the simulated hits of two long-strip tracker detectors move by about 0.25%, 
 | `hepem_wdt` | `hepem` with Woodcock tracking of photons in the two ECal regions | combined |
 | `hepem_nomsteps`, `hepem_nomsteps_wdt` | the same with G4HepEm's combined MSC and transportation step off | combined |
 | `hepem_e`, `hepem_g`, `hepem_g_wdt` | G4HepEm for e-/e+ only, or for photons only (with or without Woodcock) | combined |
-| `hepem_calo`, `hepem_calo_wdt`, `hepem_calo_e`, `hepem_calo_g_wdt` | G4HepEm inside the four calorimeter regions only, stock EM elsewhere | combined |
+| `hepem_calo`, `hepem_calo_wdt`, `hepem_calo_e`, `hepem_calo_g_wdt` | meant: G4HepEm inside the four calorimeter regions only. What ran: only particles born inside them (see below) | combined |
 | `pgo-<name>` | that configuration on the profile-guided build of [WP2](build_level.md) | profile-guided |
 
 The configurations are in `bench/jobs/calo_configs.sh`. G4HepEm is the tag `20261120` (commit `9127109`), built
@@ -35,11 +35,11 @@ with `-DG4HepEm_EARLY_TRACKING_EXIT=ON` by `bench/hepem/build.sh`. No G4HepEm so
 1. DD4hep registers every slice and layer of a calorimeter as a root volume of its region (435 root volumes for
    the two ECal regions). G4HepEm's Woodcock tracking works inside one root volume at a time, so with these roots
    it was a no-op. The plugin keeps only the outermost root volume of each region.
-2. For the configurations with regions (`hepem_calo*`), a subclass of the tracking manager hands a track either to
-   G4HepEm or to the stock Geant4 tracking, by region. Geant4 does not build process tables for a particle that has
+2. For the configurations with regions (`hepem_calo*`), a subclass of the tracking manager was meant to hand a
+   track either to G4HepEm or to the stock Geant4 tracking, by region. It did not do so for tracks that enter a region
+   (see the diagnosis grid). Geant4 does not build process tables for a particle that has
    a tracking manager, so the subclass builds them itself.
-3. G4HepEm calls the user's pre-tracking action only at step 0. A track that Geant4 stops at a region boundary is
-   suspended and re-stacked, so DD4hep's record of truth particles keeps the whole track.
+3. G4HepEm calls the user's pre-tracking action only at step 0, so the subclass calls it when a track resumes.
 
 ## Speed
 
@@ -112,7 +112,7 @@ inflated.
 | neutron stepping time | 6.59 s | 6.75 s |
 | e+ stepping time | 1.96 s | 1.45 s |
 
-Neutrons are untouched by G4HepEm and become the largest share of what is left.
+G4HepEm does not track neutrons. They come close to the largest share of what is left, just behind e-.
 
 Neutrons by global time, for issue 19 (`--profile-time`, `bench/telemetry/time_table.py`, `combined`). Neutrons
 take 24.9% of the stepping time. FTFP_BERT already stops them at 10 us. No neutron cut was tested here;
@@ -184,10 +184,12 @@ What the grid shows:
    (`hepem_g`) does not.
 2. Inside the electrons, they follow G4HepEm's combined MSC and transportation step. With it off
    (`hepem_nomsteps`), tracker_hit_channels goes from +2.46% to +0.16%. calo_cells goes from -2.08% to -0.23%.
-3. Restricting G4HepEm to the calorimeters (`hepem_calo*`) removes the tracker shifts but keeps the calo_cells
-   shift, and adds a particles shift of about -0.9% (fewer truth particles). The cause of the particles shift was
-   not tested; the hand-over between stock and G4HepEm tracking at the region boundary is the first suspect. This
-   variant was dropped.
+3. The calorimeter-only variants (`hepem_calo*`) show no tracker shifts. With electrons in G4HepEm they keep the calo_cells
+   shift and add a particles shift of about -0.9%. These four variants did not run as meant, so no conclusion is drawn
+   from them or from their timings. A test with a 10 GeV gun after the fact showed why: none of the 1,926 tracks that
+   entered a region in the photon run was handed to G4HepEm, nor any of the 1,267 in the electron run. They stayed with
+   stock Geant4, and only particles born inside the regions used G4HepEm. With the hand-over corrected, G4HepEm
+   crashes on a track that resumes, so the option is now refused.
 
 The settings that differ in models (MSC above 100 MeV, Rayleigh, photoelectric) are not separable in this grid.
 A variant without Rayleigh in the stock physics could not be built under DD4hep (the UI command fails at that
@@ -236,8 +238,8 @@ is real. This variant also hands the photons in the tracker to G4HepEm, which ha
 photoelectric model; no run isolates either. The digitised hits of the same detectors are unresolved at +0.10%
 (0.08) and -0.01% (0.07).
 
-A full pass was out of reach at this size in any case. With no true shift, only 12 of the 66 quantities would pass
-with a probability of 0.9, so a variant that is not bit-identical leaves many quantities unresolved.
+A full pass was out of reach for this variant at this size. With no true shift, only 12 of the 66 quantities would pass
+with a probability of 0.9. A variant that keeps more of the reference's random numbers has smaller errors.
 
 The first 8 and 24 runs are part of the 80, so the three stages are not independent tests. The job is marked FAILED
 in Slurm because each node compared its own 14 runs with the number of summaries in a folder shared by four nodes.
@@ -251,15 +253,14 @@ All 56 summaries are complete, with 1,280 events each, and the check is fixed in
 | Transportation with MSC (`twm`) | +0.046 (0.004) | slower |
 | Neutron general process | no switch in FTFP_BERT of 11.3.2 | cannot be enabled |
 | G4HepEm for e-/e+ with its combined step (`hepem`, `hepem_wdt`, `hepem_e`) | gate at 8 and 80 runs | tracker and calo_cells shifts of 1 to 2.5% |
-| G4HepEm in the calorimeters only (`hepem_calo*`) | gate at 8 runs | calo_cells -2%, particles -0.9% |
+| G4HepEm in the calorimeters only (`hepem_calo*`) | not measured: the hand-over did not work | no conclusion |
 | G4HepEm for e-/e+ without the combined step (`hepem_nomsteps_wdt`) | gate at 24 runs | calo_energy +0.22% |
 | G4HepEm for photons only with Woodcock tracking (`hepem_g_wdt`) | gate at 80 runs | long-strip simulated hits about +0.25% |
-| Photons only, calorimeters only (`hepem_calo_g_wdt`) | -0.063 (0.005) | about 40% less gain than `hepem_g_wdt`; no failure at 8 runs. Not taken further, but it keeps stock photons in the tracker, where `hepem_g_wdt` fails |
 | Native Geant4 photon Woodcock tracking | not in Geant4 11.3.2 (no such code or command) | exists in the ATLAS fork only; superseded by the analytic free flight of WP10 |
 
-## Slab navigator bound
+## Slab navigator estimate
 
-Before any navigator is written, a 64-event shadow trace of the ECal steps measures what a navigator that knows the
+Before any navigator is written, a 64-event shadow trace of the ECal steps estimates what a navigator that knows the
 ECal is a stack of parallel planes could save (job 62932022, image build, 64 threads). The stepping action
 `G5SlabTraceAction` (`bench/plugin/src/Geant5SlabTrace.cpp`, `--slab-trace` of `stack/ddsim_golden.py`) counts every
 ECal step and records every step of one track in 32. `bench/telemetry/slab_bound.py` reads the trace. The container
@@ -267,33 +268,36 @@ of a step is the volume below the ECal envelope, a stave.
 
 | Question | Answer |
 |---|---|
-| Are the staves lateral stacks of uniform layers? | yes: all 32 have 383 inner planes (48 layers of 8 slices); 99.5% to 99.8% of the boundary points inside a stave are on them |
-| Steps predicted exactly by a slab navigator, photons | 99.47% |
-| Steps predicted exactly by a slab navigator, neutrons | 99.30% |
+| Are the staves lateral stacks of uniform layers? | yes: all 32 have 383 inner planes (48 layers of 8 slices); 99.4% to 99.8% of the boundary points inside a stave are on them |
+| Photon steps whose length the planes predict | 99.48% |
+| Neutron steps whose length the planes predict | 99.31% |
 | Steps that leave their stave (all particles) | 0.25% of 775 million ECal steps |
 | Share of steps that end on a boundary | photons 90%, neutrons 94% |
 | Boundaries per neutral flight between interactions, median | photons 3 (43% of flights cross none), neutrons 8 |
-| Same, 90th percentile | photons 24, neutrons 38 |
+| Same, 90th percentile | photons 24, neutrons 37 |
 
-A step is predicted exactly if it ends on the next plane along its direction, or ends by physics before that plane.
+A step counts as predicted if it ends on the next plane along its direction, or ends by physics before that plane.
+The slice and material it ends in were not checked. The planes were taken from the 32 events with an even number, and
+the prediction scored on the other 32.
 The planes are read from the boundary points of the same trace. They were not compared with the geometry description. Electron steps are
 predicted less often (94% of e-); field and multiple scattering both bend them, and the trace does not separate the two.
 
-The bound uses the `combined` step profile and the call-graph shares of the [telemetry page](telemetry.md). The
+The estimate uses the `combined` step profile and the call-graph shares of the [telemetry page](telemetry.md). The
 navigation shares are whole-detector figures; shares for the ECal alone were not measured.
 
 | | Photons | Neutrons |
 |---|---|---|
 | ECal share of stepping time | 18.0% | 15.9% |
 | navigation share of the particle's time | 43% | 23% |
-| at most, of the event loop | 7.7% | 3.7% |
+| navigation in the ECal, of the stepping time | 7.7% | 3.7% |
 
-Together that is about 11%, if slab navigation cost nothing. With photon Woodcock tracking in place, the photon part
-is mostly gone, and about 4 to 5% is left from neutrons.
+Together that is about 11% of the stepping time, if slab navigation cost nothing. This is an estimate and not an upper
+bound: the navigation share in the ECal may be higher than in the whole detector. With photon Woodcock tracking in
+place the photon part is mostly gone.
 
 ## Tools added
 
-- `bench/hepem`: the G4HepEm plugin and its build; options `--hepem`, `--woodcock`, `--hepem-region`,
+- `bench/hepem`: the G4HepEm plugin and its build; options `--hepem`, `--woodcock`, `--hepem-region` (refused),
   `--hepem-particles`, `--hepem-no-multiple-steps` of `stack/ddsim_golden.py`.
 - `bench/jobs/calo_*.sh`: stack build, roles (long run, screens, profile) and the staged gate grid, with per-node run
   lists for a full-size confirmation; `G5_CALO_PGO_TARS` runs configurations on the profile-guided build.

@@ -109,7 +109,12 @@ namespace {
         return;
       }
       G4EventManager* em = G4EventManager::GetEventManager();
-      const G4TouchableHandle& touchable = track->GetTouchableHandle();
+      // A track suspended at the border by G5HepEmRegionAction still has the volume it came from
+      // as its touchable; the volume it enters is the next touchable (Geant4 makes it the current
+      // one at the start of the next step).
+      if (track->GetTrackStatus() == fSuspend && track->GetNextTouchableHandle())
+        track->SetTouchableHandle(track->GetNextTouchableHandle());
+      const G4TouchableHandle touchable = track->GetTouchableHandle();
       if (!touchable || !inHepEmRegions(touchable->GetVolume())) {
         native(em, track);
         return;
@@ -212,7 +217,12 @@ public:
     static std::once_flag once;
     std::call_once(once, [&s] {
       for (const auto& name : s.woodcockRegions)
-        if (G4Region* region = G4RegionStore::GetInstance()->GetRegion(name, false)) keepOutermostRoots(region);
+        if (G4Region* region = G4RegionStore::GetInstance()->GetRegion(name, false)) {
+          keepOutermostRoots(region);
+        } else {
+          std::cerr << "G5HepEmTrackingPhysics: no Woodcock region " << name << std::endl;
+          std::abort();
+        }
       for (const auto& name : s.hepemRegionNames) {
         const G4Region* region = G4RegionStore::GetInstance()->GetRegion(name, false);
         if (region == nullptr) {

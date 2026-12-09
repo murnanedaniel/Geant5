@@ -16,9 +16,18 @@ logs="${1:?log dir}"
 source "$(dirname "${BASH_SOURCE[0]}")/node_setup.sh"
 P=/tmp/g5install/wp4
 h="$(hostname)"
+# What a stack is built from. A stack left on this node by another version is built again.
+src="${G5_SOURCES:?set G5_SOURCES}"
+: "${G5_HEPEM_SRC:?set G5_HEPEM_SRC to a G4HepEm checkout}"
+key="$( { cd "$G5_REPO_DIR" && cat stack/patches/geant4/*.patch stack/patches/dd4hep/*.patch stack/*.sh stack/image.env \
+              bench/hepem/build.sh bench/hepem/CMakeLists.txt bench/hepem/src/* bench/plugin/build.sh bench/plugin/CMakeLists.txt bench/plugin/src/*
+          sha256sum < "$src/geant4.tar.gz"; git -C "$src/DD4hep" rev-parse HEAD; git -C "$G5_HEPEM_SRC" rev-parse HEAD; } | sha256sum | cut -c1-16)"
+built() { [ -f "$1/.complete" ] && [ "$(cat "$1/.complete")" = "$2" ]; }
 pgo_stack() {
     local Q=/tmp/g5install/wp4pgo t
-    [ -f "$Q/.complete" ] && return 0
+    local qkey="$key $(sha256sum $G5_CALO_PGO_TARS | cut -c1-16 | paste -sd' ')"
+    built "$Q" "$qkey" && return 0
+    rm -rf "$Q" /tmp/g5build/wp4pgo-hepem /tmp/g5install/bo-pgo-g4 /tmp/g5install/bo-pgo-dd4hepmt
     mkdir -p "$Q" "$logs"
     for t in $G5_CALO_PGO_TARS; do tar -xf "$t" -C /tmp/g5install || return 1; done
     [ -d /tmp/g5install/bo-pgo-g4 ] && [ -d /tmp/g5install/bo-pgo-dd4hepmt ] || return 1
@@ -27,13 +36,12 @@ pgo_stack() {
     G5_G4_PREFIX=/tmp/g5install/bo-pgo-g4 G5_DD4HEP_PREFIX=/tmp/g5install/bo-pgo-dd4hepmt \
         inimage "$G5_REPO_DIR/bench/plugin/build.sh" "$Q/benchplugin" > "$logs/build_pgo_benchplugin_$h.log" 2>&1 || return 1
     sha256sum $G5_CALO_PGO_TARS > "$logs/pgo_tars_$h.txt"
-    touch "$Q/.complete"
+    echo "$qkey" > "$Q/.complete"
 }
-: "${G5_HEPEM_SRC:?set G5_HEPEM_SRC to a G4HepEm checkout}"
 if [ -n "${G5_CALO_PGO_TARS:-}" ]; then pgo_stack & pgo_pid=$!; fi
 pgo_done() { [ -z "${pgo_pid:-}" ] || wait "$pgo_pid" || { stamp "profile-guided stack failed"; exit 1; }; }
-[ -f "$P/.complete" ] && { pgo_done; stamp "stack already built in $P"; exit 0; }
-src="${G5_SOURCES:?set G5_SOURCES}"
+built "$P" "$key" && { pgo_done; stamp "stack already built in $P"; exit 0; }
+rm -rf "$P" /tmp/g5build/wp4-geant4 /tmp/g5build/wp4-dd4hep /tmp/g5build/wp4-hepem
 mkdir -p /tmp/g5src /tmp/g5build "$P" "$logs"
 export G5_BUILD_JOBS=128 G5_DD4HEP_PATCHES=0
 t0=$(date +%s)
@@ -57,6 +65,6 @@ G5_G4_PREFIX="$P/geant4" G5_DD4HEP_PREFIX="$P/dd4hep" inimage "$G5_REPO_DIR/benc
   sha256sum "$G5_REPO_DIR"/stack/patches/geant4/*.patch "$G5_REPO_DIR"/stack/patches/dd4hep/*.patch | sed "s|$G5_REPO_DIR/||"
 } > "$logs/stack_inputs_$h.txt"
 gzip -f "$logs"/build_*_"$h".log
-touch "$P/.complete"
+echo "$key" > "$P/.complete"
 pgo_done
 stamp "stack built in $(( $(date +%s) - t0 )) s"

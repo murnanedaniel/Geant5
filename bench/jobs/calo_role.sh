@@ -8,8 +8,9 @@
 #   profile:<a>,<b>            two such pools with the step profiler and its time table
 # Configurations: the names of bench/jobs/calo_configs.sh; pgo-<name> is that configuration on the
 # profile-guided build (G5_CALO_PGO_TARS, see calo_stack.sh) in place of the combined one.
+# Results go into a directory per node: the screens of every node are numbered from 1.
 roles="${1:?roles}"
-res="${2:?result dir}"
+res="${2:?result dir}/$(hostname)"
 here="$(dirname "${BASH_SOURCE[0]}")"
 source "$here/node_setup.sh"
 P=/tmp/g5install/wp4
@@ -33,16 +34,17 @@ config() {  # sets the build variables and the array `extra` for a configuration
 
 pools() {  # pools <name> <extra bench option or ''> <config>...: side by side on interleaved cores
     local name="$1" opt="$2"; shift 2
-    local n=$# k=0
+    local n=$# k=0 pids=() p
     for c in "$@"; do
         cl="$(for x in $(seq 0 47) $(seq 64 111); do [ $((x % n)) = $k ] && printf "%s," $x; done)"; cl="${cl%,}"
         ( config "$c"
           bench throughput --input "$G5_INPUT" --result "$res/${name}_pool_$c.json" --out-dir "$scr/${name}_$c" \
               --procs 32 --threads 1 --events-per-proc 8 --seed 1001 --pin compact --core-list "$cl" $opt "${extra[@]}" \
               --label "$name pool $c" > "$res/${name}_pool_$c.log" 2>&1 ) &
+        pids+=($!)
         k=$((k + 1))
     done
-    wait
+    for p in "${pids[@]}"; do wait "$p" || { stamp "a pool of $name failed"; exit 1; }; done
     for c in "$@"; do
         mkdir -p "$res/plugin_${name}_$c"
         for d in "$scr/${name}_$c"/*/; do cp "$d/bench.json" "$res/plugin_${name}_$c/$(basename "$d").json" 2>/dev/null; done
@@ -59,7 +61,7 @@ for role in "${list[@]}"; do
         stamp "long run $arg"
         ( config "$arg"
           bench throughput --input "$G5_INPUT" --result "$res/throughput_16x8_longrun_$arg.json" --out-dir "$scr/longrun_$arg" \
-              --procs 16 --threads 8 --events-per-proc 1024 --same-events --seed 3001 "${extra[@]}" --label "$arg 16x8 long run" )
+              --procs 16 --threads 8 --events-per-proc 1024 --same-events --seed 3001 "${extra[@]}" --label "$arg 16x8 long run" ) || { stamp "long run $arg failed"; exit 1; }
         mkdir -p "$res/plugin_longrun_$arg"
         for d in "$scr/longrun_$arg"/*/; do cp "$d/bench.json" "$res/plugin_longrun_$arg/$(basename "$d").json"; done
         grep -h "G5_LIBS" "$scr/longrun_$arg/w000/log.txt" | head -1 > "$res/libs_longrun_$arg.txt" ;;

@@ -75,6 +75,18 @@ namespace {
     Counter counts[5];
     std::vector<SlabRecord> buffer;
   };
+  // A trace with missing records would look like a smaller sample: stop the run.
+  [[noreturn]] void traceFailed(const char* what) {
+    std::perror(what);
+    std::fprintf(stderr, "G5SlabTraceAction: the trace cannot be written\n");
+    std::abort();
+  }
+  void writeRecords(FILE* out, std::vector<SlabRecord>& buffer) {
+    if (!buffer.empty() && std::fwrite(buffer.data(), sizeof(SlabRecord), buffer.size(), out) != buffer.size())
+      traceFailed("write");
+    buffer.clear();
+  }
+
   struct Shared {
     std::mutex mtx;
     std::map<std::pair<const G4VPhysicalVolume*, int>, int> containers;
@@ -92,10 +104,9 @@ namespace {
       if (done || states.empty()) return;
       done = true;
       for (ThreadState* t : states) {
-        if (t->out && !t->buffer.empty()) std::fwrite(t->buffer.data(), sizeof(SlabRecord), t->buffer.size(), t->out);
-        if (t->out) std::fclose(t->out);
+        writeRecords(t->out, t->buffer);
+        if (std::fclose(t->out) != 0) traceFailed("close");
         t->out = nullptr;
-        t->buffer.clear();
         for (int i = 0; i < 5; ++i) {
           counts[i].steps += t->counts[i].steps;
           counts[i].boundary += t->counts[i].boundary;
@@ -145,7 +156,7 @@ namespace dd4hep {
           char name[512];
           std::snprintf(name, sizeof(name), "%s/slab_%d_%ld.bin", m_outDir.c_str(), int(getpid()), long(gettid()));
           t_state->out = std::fopen(name, "wb");
-          if (!t_state->out) std::fprintf(stderr, "G5SlabTraceAction: cannot open %s\n", name);
+          if (!t_state->out) traceFailed(name);
           Shared& s = shared();
           std::lock_guard<std::mutex> lk(s.mtx);
           s.states.push_back(t_state);
@@ -204,8 +215,7 @@ namespace dd4hep {
 
       // Called from the thread that owns ts, while the run is going.
       static void flush(ThreadState& ts) {
-        if (ts.out && !ts.buffer.empty()) std::fwrite(ts.buffer.data(), sizeof(SlabRecord), ts.buffer.size(), ts.out);
-        ts.buffer.clear();
+        writeRecords(ts.out, ts.buffer);
       }
 
     public:

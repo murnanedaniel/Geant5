@@ -18,6 +18,7 @@ starts in an ECal region, with its start point and direction in the frame of its
      - it ends by physics or a step limit and the next plane is farther than the step.
    Steps that leave the container (lateral faces, the envelope) are counted apart: a slab
    navigator needs the distance to the container's own faces for them.
+   This compares step lengths. It does not check the slice or material the step ends in.
 3. How many boundaries does a neutral flight cross? A flight is the stretch of a gamma or
    neutron track between two physics steps (or the start or end of the track) inside the ECal;
    the count is its number of boundary-limited steps.
@@ -98,9 +99,12 @@ def main():
     # post container id is per process too; "same" compares ids of one process, which is valid.
 
     # 1. stacking axis and plane set per container name
+    # The planes come from the events with an even number only (learn); the prediction is scored on the
+    # events with an odd number, whose boundary points did not go into the planes.
+    learn = r["event"] % 2 == 0
     cont = {}
     for name in np.unique(pre_name):
-        m = (pre_name == name) & boundary & same
+        m = (pre_name == name) & boundary & same & learn
         if m.sum() < 20:
             continue
         q = r["post"][m]
@@ -137,7 +141,10 @@ def main():
         pred[m] = d
         hit_plane[m] = nxt
     length = r["length"].astype(np.float64)
-    known = np.isin(pre_name, list(cont))
+    known = np.isin(pre_name, list(cont)) & ~learn
+    out["scored_steps"] = int(known.sum())
+    out["odd_event_steps_in_containers_without_planes"] = int((~learn & ~np.isin(pre_name, list(cont))).sum())
+    out["physics_steps_with_no_plane_ahead"] = int((known & ~boundary & ~np.isfinite(pred)).sum())
     inner_b = boundary & same & known
     exact_b = inner_b & (np.abs(pred - length) <= a.tol + 1e-6 * length)
     phys = ~boundary & known
@@ -177,13 +184,15 @@ def main():
         b = boundary[m]
         # a flight ends at a physics step or at a change of track; leaving the ECal also ends it
         new_track = np.r_[True, key[1:] != key[:-1]]
-        end = ~b | np.r_[new_track[1:], True]
+        left = b & (r["post_c"][m] == -1)
+        end = ~b | left | np.r_[new_track[1:], True]
         fid = np.cumsum(np.r_[True, end[:-1]]) - 1
         nb = np.bincount(fid, weights=b.astype(float))
         flights[PARTICLES[pi]] = {"flights": int(len(nb)), "median_boundaries": float(np.median(nb)),
                                   "mean_boundaries": float(nb.mean()),
                                   "quantiles": {q: float(np.quantile(nb, q)) for q in (0.1, 0.25, 0.75, 0.9, 0.99)},
-                                  "share_flights_with_no_boundary": float((nb == 0).mean())}
+                                  "share_flights_with_no_boundary": float((nb == 0).mean()),
+                                  "flights_that_leave_the_ecal": int(left.sum())}
     out["flights"] = flights
 
     # processes that end the physics steps of neutrals
