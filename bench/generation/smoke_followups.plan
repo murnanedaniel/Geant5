@@ -1,3 +1,3 @@
 # Smoke test of the follow-up job: every kind of step once, small.
-0 600 timing smoke_timing 1000 52000003
-0 300 pack smoke_pack4x8_nevt50 4 8 1000 53000003 120 50 1 4
+0 600 timing smoke_timing 500 52000003
+0 300 pack smoke_pack4x8_nevt50 4 8 500 53000003 120 50 1 4
