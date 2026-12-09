@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# Build of the golden process (FxFx ttbar + 0,1,2 jets at NLO) inside the pinned image, with the loop
+# reduction libraries of the image linked in (output_dependencies = external: Ninja, COLLIER). The image
+# default is `internal`, which leaves them out (docs/benchmarks/generation_packed.md).
+#
+#   gen_build_process.sh output <work dir> <tarball with the cards to copy>
+#   gen_build_process.sh grids  <work dir> <result tarball>
+#
+# output: writes the process with MadGraph, copies the cards of an existing build (so that the two builds
+#         differ in nothing but the libraries), adds -mcmodel=medium as the production stage does, and
+#         compiles. About an hour and a half; uses the cores of the node for the compilation.
+# grids:  the grid and envelope run of the production stage, `bin/generate_events -f --name run_build`
+#         with nevents = 0. Two steps; the second ends with four channel jobs of about eight hours each
+#         on one core, so this stage does not fit a 4 h job. Then the process is packed.
+# Both stages write a time-stamped log and a line per phase to <work dir>/timeline.txt. The work directory
+# should be on a file system that survives the job, so that a stage that runs out of time leaves its state.
+set -uo pipefail
+stage="${1:?output|grids}"
+work="${2:?work dir}"
+arg="${3:?cards tarball (output) or result tarball (grids)}"
+sp=/spack/opt/spack/linux-x86_64
+mg="$(ls -d $sp/madgraph5amc-* | head -1)"
+mkdir -p "$work" && cd "$work" || exit 2
+export HOME="$work"
+mark() { echo "$(date +%s) $(date +%FT%T) $*" | tee -a "$work/timeline.txt"; }
+stamp() { while IFS= read -r line; do echo "$(date +%s.%N) $line"; done; }
+
+case "$stage" in
+output)
+    rm -rf madgraph_process cards_src
+    cat > proc.mg5 <<EOF
+set auto_update 0
+set output_dependencies external
+set fortran_compiler gfortran -mcmodel=medium
+import model sm-no_b_mass
+define p = g u c d s u~ c~ d~ s~
+define j = g u c d s u~ c~ d~ s~
+define l+ = e+ mu+
+define l- = e- mu-
+define vl = ve vm vt
+define vl~ = ve~ vm~ vt~
+define p = 21 2 4 1 3 -2 -4 -1 -3 5 -5 # pass to 5 flavors
+define j = p
+import model loop_sm-no_b_mass
+generate p p > t t~ [QCD]
+add process p p > t t~ j [QCD]
+add process p p > t t~ j j [QCD]
+output madgraph_process -f
+exit
+EOF
+    mark "output start (MadGraph $mg)"
+    "$mg/bin/mg5_aMC" proc.mg5 2>&1 | stamp > mg_output.log
+    mark "output end rc=${PIPESTATUS[0]}"
+    [ -x madgraph_process/bin/generate_events ] || { mark "no process written"; exit 1; }
+    grep -n "^libcuttools" madgraph_process/Source/make_opts | tee -a timeline.txt
+    grep -q -- "-lninja" madgraph_process/Source/make_opts || { mark "Ninja is not on the link line"; exit 1; }
+    # Cards of the existing build: run, shower, parameters, FKS and MadLoop settings.
+    mkdir cards_src
+    tar -xzf "$arg" -C cards_src --wildcards '*/Cards/run_card.dat' '*/Cards/shower_card.dat' '*/Cards/param_card.dat' \
+        '*/Cards/FKS_params.dat' '*/Cards/MadLoopParams.dat'
+    for c in run_card.dat shower_card.dat param_card.dat FKS_params.dat MadLoopParams.dat; do
+        cp cards_src/*/Cards/$c madgraph_process/Cards/$c
+    done
+    # As the production stage: -mcmodel=medium after -fno-automatic in make_opts, if not there.
+    grep -q -- "-mcmodel=medium" madgraph_process/Source/make_opts || \
+        sed -i 's/^FFLAGS+= -fno-automatic$/&\nFFLAGS+= -mcmodel=medium/' madgraph_process/Source/make_opts
+    grep -n "mcmodel" madgraph_process/Source/make_opts | tee -a timeline.txt
+    mark "compile start"
+    ( cd madgraph_process && ./bin/aMCatNLO "compile MC -f" ) 2>&1 | stamp > mg_compile.log
+    mark "compile end rc=${PIPESTATUS[0]}"
+    n=$(ls madgraph_process/SubProcesses/P*/madevent_mintMC 2>/dev/null | wc -l)
+    d=$(ls -d madgraph_process/SubProcesses/P*/ | wc -l)
+    mark "executables $n of $d subprocess directories"
+    [ "$n" = "$d" ] || exit 1
+    ;;
+grids)
+    [ -x madgraph_process/bin/generate_events ] || { echo "no process in $work" >&2; exit 2; }
+    mark "grids start"
+    ( cd madgraph_process && ./bin/generate_events -f --name run_build ) 2>&1 | stamp > mg_grids.log
+    rc=${PIPESTATUS[0]}
+    mark "grids end rc=$rc"
+    n=$(ls madgraph_process/SubProcesses/P*/GF*/mint_grids 2>/dev/null | wc -l)
+    mark "channels with grids: $n"
+    grep -q "Total cross section" madgraph_process/Events/run_build/summary.txt 2>/dev/null || { mark "no summary"; exit 1; }
+    mark "pack start"
+    tar -czf "$arg.part" madgraph_process && mv "$arg.part" "$arg"
+    mark "pack end $(stat -c %s "$arg") bytes"
+    ;;
+*) echo "unknown stage $stage" >&2; exit 2 ;;
+esac
