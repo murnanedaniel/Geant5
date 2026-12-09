@@ -360,4 +360,19 @@ for v in $(echo "${G5_TIMED_POOLS:-}" | tr , " "); do
     mkdir -p "$res/plugin_timed_${i}_$v" && for d in "$scr/timed_$i"/*/; do cp "$d/bench.json" "$res/plugin_timed_${i}_$v/$(basename "$d").json"; done
     rm -f "$scr/timed_$i"/*/edm4hep.root
 done
+# 6. G5_ITLB_STAT=<v1>,<v2>,...: instruction TLB and fetch counters of a full node (16 x 8 x 16 events), for the idea of
+# library text on huge pages (S04). perf counts user time of the whole run, initialisation included; the
+# per-second series (-I 1000) is cut to the event loop with the start stamp and bench.json.
+for v in $(echo "${G5_ITLB_STAT:-}" | tr , " "); do
+    out="$res/itlb_$v"; mkdir -p "$out/plugin"
+    stamp "instruction TLB counters: $v"
+    python3 -c 'import time; print(time.clock_gettime(time.CLOCK_MONOTONIC))' > "$out/start_monotonic.txt"
+    ( eval "export $(pool_env "$v")"
+      perf stat -x , -I 1000 -e "task-clock,cycles:u,instructions:u,bp_l1_tlb_miss_l2_tlb_hit:u,bp_l1_tlb_miss_l2_tlb_miss:u,ic_fetch_stall.ic_stall_any:u" -o "$out/stat.csv" -- \
+        "$G5_REPO_DIR/stack/run_in_image.sh" python3 "$G5_REPO_DIR/bench/bench.py" throughput --input "$G5_INPUT" \
+        --result "$out/throughput.json" --out-dir "$scr/itlb_$v" \
+        --procs 16 --threads 8 --events-per-proc 16 --label "16x8 under perf stat, $v" > "$out/run.log" 2>&1 )
+    for d in "$scr/itlb_$v"/*/; do cp "$d/bench.json" "$out/plugin/$(basename "$d").json"; done
+    rm -f "$scr/itlb_$v"/*/edm4hep.root
+done
 stamp "role $role done"
