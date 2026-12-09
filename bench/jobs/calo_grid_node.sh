@@ -3,7 +3,8 @@
 # few reference runs, Geant4 for all of them at once and then the chain and the summaries.
 #   calo_grid_node.sh <result dir> <threads per run> <configuration>...
 # A configuration is a name of bench/jobs/calo_configs.sh. "chain:<name>" skips Geant4 and takes the outputs
-# of an earlier job in $G5_SCRATCH/wp4_<name>/g4. Runs: G5_GRID_RUNS (run ids, space separated), generator
+# of an earlier job in $G5_SCRATCH/wp4_<name>/g4. Runs: G5_GRID_RUNS (run ids, space separated; a node of
+# a full-size confirmation gets its own share of the runs from bench/jobs/calo_grid_job.sh), generator
 # files in G5_REF_INPUT. Outputs in $G5_SCRATCH/wp4g_<name>/, summaries in <result dir>/summaries_<name>/.
 res="${1:?result dir}"; threads="${2:?threads}"; shift 2
 here="$(dirname "${BASH_SOURCE[0]}")"
@@ -31,7 +32,7 @@ stamp "Geant4 stage done: $(grep -h "reference Geant4 done" "$res"/g4_*.log 2>/d
 bad=0
 for i in "${!names[@]}"; do
     c="${names[$i]}"
-    ( export G5_REF_GROUP="$c"
+    ( export G5_REF_GROUP="${c}_$(hostname)"   # a configuration can be spread over several nodes
       bash "$G5_REPO_DIR/bench/gate/reference_chain.sh" "${g4dirs[$i]}" "$G5_SCRATCH/wp4g_$c/chain" "$res/chain_$c" \
           "$res/summaries_$c" "$G5_REF_INPUT" $G5_GRID_RUNS ) > "$res/chain_$c.log" 2>&1 &
 done
