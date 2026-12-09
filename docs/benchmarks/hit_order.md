@@ -135,7 +135,10 @@ order.
 
 The two files that differ carry the Geant4 collections through. What differs in them is what differs in the
 input: `MuonEndcapHits` and its particle links, the wall-clock time stamp of the event header and the run
-metadata string. No branch that a stage computes differs, and the muon hits are not in the published tables.
+metadata string. `bench/chain/order_verdict.py` checks every differing item of every file against that list, the
+file inventory of both arms, and that every stage ended well for every run. Job 62927008 passes it. The event
+numbers of all 64 rewritten inputs are those expected for each run (checked afterwards from the files). The
+tracks in the two files agree, and the muon hits are not in the published tables.
 Of the 160 parquet tables that tracking writes per arm, 95 are not byte-identical and agree in content. The
 tracking stage writes rows in completion order, as [the chain page](chain.md) describes.
 
@@ -143,9 +146,12 @@ Two earlier attempts of this check failed for reasons that have nothing to do wi
 notes on the method:
 
 - Job 62925996 used the threaded pools. A threaded run stores events in completion order, and tracking numbers
-  and seeds events by entry. Every output differed, the truth particles included.
+  and seeds events by entry. 298 of 362 files differed, the published truth particle table among them.
 - Job 62926680 used the one-thread pools as written. The serial run manager stores every event twice (issue 5).
-  All 480 tracking files were identical; the tables stage stopped on the repeated event numbers.
+  The 480 standalone tracking files were identical. The tracks inside `sim_with_tracks.root` and
+  `reco_edm4hep.root` differed; with two entries per event number the fingerprint cannot put entries in a common
+  order, and we draw no conclusion about the stages from this run. The tables stage stopped with `EventHeader.eventNumber is not
+  unique; cannot map events`.
 
 `bench/chain/unique_events.py` now rewrites each input with every event once, in event-number order, for both
 arms.
@@ -162,7 +168,10 @@ Geant4 libraries preloaded, the name-order patch, and the TBB allocator preloade
 | `nameorder` against the combined exact build | 16 x 8 threads, seeding patch | different | same hits; `MuonEndcapHits` in 254 events |
 | full stack against profile-guided with TLS preload | one thread | different | same hits; `MuonEndcapHits` in 254 events |
 
-With the patch in place the allocator and the build options leave the output bit for bit as it is. The timing
+With the patch in place, the full stack against the name order on the combined build is bit-identical at 16 x 8
+on these 256 events. With one thread the two name-ordered profile-guided variants each differ from the
+profile-guided build in `MuonEndcapHits` and its links only, in the same 254 events; they were not compared
+with each other directly. The timing
 of this stack is on [the build-level page](build_level.md).
 
 ## What was not checked

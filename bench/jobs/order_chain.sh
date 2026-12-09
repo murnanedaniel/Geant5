@@ -7,12 +7,16 @@
 # stores every event twice, so each file is first rewritten with every event once in the order
 # of the event numbers (bench/chain/unique_events.py). Each worker's file is then one run. Both arms run the v23 stages with the same configuration and
 # seeds: tracking, Pandora, tables, packaging (bench/chain/stage.py). The outputs are then
-# fingerprinted in event order (bench/chain/fingerprint.py) and compared column by column.
+# fingerprinted in event order (bench/chain/fingerprint.py), and bench/chain/order_verdict.py checks the inputs,
+# every stage, the inventory and every differing item against the allow list. The verdict is in
+# <result dir>/order_chain/verdict.txt, and the script returns its status.
 # Needs G5_CML_REPO, G5_CML_SETUP and G5_CML_MOUNTS as the chain measurements (docs/benchmarks/chain.md).
 oc_ref="$1"; oc_cand="$2"; oc_res="$3/order_chain"
 : "${G5_CML_REPO:?}" "${G5_CML_SETUP:?}" "${G5_CML_MOUNTS:?}"
 oc_here="$G5_REPO_DIR/bench/chain"
-oc_base="$G5_SCRATCH/$SLURM_JOB_ID/order_chain"
+oc_base="$G5_SCRATCH/$SLURM_JOB_ID/order_chain_$(basename "$oc_ref")_$(basename "$oc_cand")"
+[ -e "$oc_base" ] && { stamp "order chain: $oc_base exists"; return 2; }
+echo "reference $oc_ref, candidate $oc_cand" > "$3/order_chain_arms.txt"
 oc_ev="${G5_ORDER_CHAIN_EVENTS:-8}"; oc_n="${G5_ORDER_CHAIN_RUNS:-32}"; oc_last=$((oc_n - 1))
 mkdir -p "$oc_res"
 export PYTHONWARNINGS=ignore
@@ -27,9 +31,11 @@ stamp "order chain: every event once, in event order (bench/chain/unique_events.
 for arm in ref cand; do
     pool="$oc_ref"; [ "$arm" = cand ] && pool="$oc_cand"
     for w in $(seq 0 $oc_last); do mkdir -p "$oc_base/$arm/runs/$w"; done
-    inimage bash -c 'for w in $(seq 0 $3); do
-            python3 "$0/unique_events.py" "$1/w$(printf %03d $w)/edm4hep.root" "$2/runs/$w/edm4hep.root" 2>/dev/null | tail -1 &
-        done; wait' "$oc_here" "$pool" "$oc_base/$arm" "$oc_last" > "$oc_res/unique_$arm.txt" 2>&1
+    inimage bash -c 'set -o pipefail; pids=(); for w in $(seq 0 $3); do
+            python3 "$0/unique_events.py" "$1/w$(printf %03d $w)/edm4hep.root" "$2/runs/$w/edm4hep.root" 2>"$2/unique_$w.err" | tail -1 &
+            pids+=($!)
+        done; rc=0; for p in "${pids[@]}"; do wait $p || rc=1; done; exit $rc' "$oc_here" "$pool" "$oc_base/$arm" "$oc_last" > "$oc_res/unique_$arm.txt" 2>&1 \
+        || { stamp "order chain: input rewrite failed ($arm)"; return 1; }
     echo "$arm: $(grep -c ": $oc_ev events of" "$oc_res/unique_$arm.txt") of $oc_n files with $oc_ev events"
 done
 # The two arms of a stage run side by side; nothing is timed here.
@@ -49,20 +55,9 @@ for arm in ref cand; do
 done
 inimage python3 "$oc_here/fingerprint.py" compare "$oc_res/fp_ref.json.gz" "$oc_res/fp_cand.json.gz" \
     --json "$oc_res/compare.json" > "$oc_res/compare.txt" 2>&1
-echo "order chain rc=$?" >> "$oc_res/compare.txt"
-# The Geant4 files themselves differ by construction (the order under test): the verdict on the
-# stages is the comparison without them.
-inimage python3 - "$oc_res/compare.json" >> "$oc_res/compare.txt" <<'PY'
-import json, sys
-r = json.load(open(sys.argv[1]))
-inp = [d for d in r["differences"] if d["file"].endswith("/edm4hep.root")]
-out = [d for d in r["differences"] if not d["file"].endswith("/edm4hep.root")]
-print("Geant4 files that differ (the input): %d" % len(inp))
-for d in inp[:2]:
-    print("   ", d["file"], d["n_items"], d["items"])
-print("stage outputs: %d files compared, %d differ, missing %d, extra %d" % (
-    r["files_compared"] - len(inp), len(out), len(r["missing_in_candidate"]), len(r["extra_in_candidate"])))
-for d in out:
-    print("   ", d["file"], d["n_items"], d["items"])
-PY
-cat "$oc_res/compare.txt"
+# The Geant4 files differ by construction (the order under test), so the comparison above fails;
+# the verdict on the stages is order_verdict.py.
+inimage python3 "$oc_here/order_verdict.py" "$oc_res" --runs "$oc_n" --events "$oc_ev" --json "$oc_res/verdict.json" > "$oc_res/verdict.txt" 2>&1
+oc_rc=$?
+cat "$oc_res/verdict.txt"
+return $oc_rc

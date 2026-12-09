@@ -48,7 +48,7 @@ With those stages packed it is 347, 9.6 times the budget. The packed generation 
 decision 0007, at two standard errors. With the three exact Geant4 speedups it is 330. With Geant4 and DD4hep also
 built with link-time optimisation and profile guidance it is 285, 7.9 times the budget. Geant4 output is
 bit-identical to stock through all of these on the gate events. With `initial-exec` TLS, the name-order patch
-and the TBB allocator on top it is 274, 7.6 times the budget; the output then holds the same hits as stock with
+and the TBB allocator on top it is 274.5, 7.6 times the budget; the output then holds the same hits as stock with
 one collection in another order, which decision 0008 accepts.
 
 | Packed chain today | node-ms per event |

@@ -235,30 +235,32 @@ Long run, job 62928027, one build per node:
 
 | Full stack against | node-ms per event | CPU per event in the loop |
 |---|---|---|
-| profile-guided, same job | -6.1% | -6.9% |
+| profile-guided, same job | -6.0% | -6.9% |
 | combined exact build, same job | -22.8% | -23.6% |
 | stock image build, job 62923237 | -29.4% | -28.8% |
 
-The memory drop is larger than in the one-thread screen (57.8 against 62.1 GiB for 32 processes). With eight
-threads per process glibc keeps several arenas per process, and the TBB allocator does not; we have not measured
-the split. The node's used memory falls by the same 37 GiB, so it is not an artefact of how RSS is summed. The
-role does not record `LD_PRELOAD` in the run log. The allocator was in the same preload list as the Geant4
-libraries, without which the `initial-exec` build does not start, and the screen of the same variant shows its
-timing and memory.
+Against the profile-guided build of the same job the summed worker RSS falls by 35.3 GiB and the node's used
+memory by 36.9 GiB, so the drop is not an artefact of how RSS is summed. The long run changes TLS, name order and
+allocator together. In the one-thread screen the TBB allocator alone lowered the summed RSS from 61.6 to 57.8 GiB
+for 32 processes; why the drop is larger with eight threads per process is not measured (glibc keeps several
+arenas per process, which is one candidate). The role did not record the effective `LD_PRELOAD` or the loaded
+libraries of a worker. The allocator was configured in the same preload list as the Geant4 libraries, which the
+`initial-exec` build needs in order to start, but that does not show that the proxy loaded.
 
 The name-order patch changes one DD4hep source file. The profile of job 62922401 belongs to the unpatched file,
-and GCC warns about a coverage mismatch for the functions of that file only: `constructSensitives`, the
-constructor and destructor, and the static initialiser. These run once per thread at start-up. The screen still
-shows +0.5% for the name order on the profile-guided build, at four standard errors, and +0.1% (0.14%) on the
-combined build. We did not retrain the profile with the patch; a retrained profile would settle whether the
-0.5% is the stale profile or a change of code layout.
+and GCC warns about a coverage mismatch for four functions of that file only: `constructSensitives`, the
+constructor, the destructor and the static initialiser. `constructSensitives` is called when the sensitive
+detectors are built, before the event loop. The screen shows +0.5% for the name order on the profile-guided
+build, at four standard errors, and +0.1% (0.14%) on the combined build. We did not retrain the profile with the
+patch. A retrained profile would show whether the cost persists; it would not by itself separate a stale
+profile from a change of code layout, since retraining can move code too.
 
 Another allocator: the image has no jemalloc or tcmalloc, and we did not download either. The counts of
-allocation calls bound what one could add. With the exact patches two golden events make 8.46 million
+allocation calls give a scenario for the size of such a gain. With the exact patches two golden events make 8.46 million
 calls, about 4.2 million per event. The TBB allocator already caches per thread, as jemalloc and tcmalloc do.
 Suppose another allocator saved 10 ns per call against it. That is about 0.04 s per event, 0.2% of the loop
-CPU of the full stack. We
-do not ask for either in the recipe on that estimate.
+CPU of the full stack. Effects of
+contention and memory locality are outside this estimate. We do not ask for either in the recipe on it.
 
 ## Change to the sw recipe
 

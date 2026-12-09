@@ -30,7 +30,7 @@ def main():
         for frame in reader.get(cat):
             writer.write_frame(frame, cat)
     writer._writer.finish()
-    print("%s: %d events of %d entries" % (dst, len(first), len(events)))
+    print("%s: %d events of %d entries, events %d-%d" % (dst, len(first), len(events), min(first), max(first)))
 
 
 if __name__ == "__main__":

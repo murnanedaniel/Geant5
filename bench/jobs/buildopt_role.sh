@@ -304,7 +304,10 @@ if [ "${G5_GATE:-1}" != 0 ]; then
             echo "== unordered ${vars[0]} vs $v"; cat "$res/unordered_${vars[0]}_vs_$v.txt"
         done
         # G5_ORDER_CHAIN=1: the stages after Geant4 on the outputs of the first two variants.
-        [ "${G5_ORDER_CHAIN:-0}" = 1 ] && source "$G5_REPO_DIR/bench/jobs/order_chain.sh" "$scr/gate_${vars[0]}" "$scr/gate_${vars[1]}" "$res"
+        if [ "${G5_ORDER_CHAIN:-0}" = 1 ]; then
+            source "$G5_REPO_DIR/bench/jobs/order_chain.sh" "$scr/gate_${vars[0]}" "$scr/gate_${vars[1]}" "$res"
+            echo "order chain ${vars[0]} vs ${vars[1]}: rc=$?" | tee -a "$res/gate_summary.txt"
+        fi
         rm -f "$scr"/gate_*/*/edm4hep.root
     fi
     for v in "${vars[@]:1}"; do
