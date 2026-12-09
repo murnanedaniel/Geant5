@@ -35,6 +35,8 @@ Shares of Geant4 CPU on the stock build, from [telemetry](benchmarks/telemetry.m
 | Truth and end-of-event work | 11% |
 | Other hadrons | 7% |
 
+Shares are rounded and do not sum to 100%.
+
 Photons and neutrons stepping on boundaries in the two ECals are 27% of stepping time and 55% of steps.
 
 ## Sources opened for this page
@@ -133,7 +135,7 @@ reviewer are unverified here unless a source key is given.
 | X01 | Lean tracking manager for neutrons: same processes, same random-number order, no generic stepping-manager overhead | own; H shows the mechanism for e-, e+ and photons | neutrons are 26%; if a fifth to a third of it is stepping overhead, 5% to 8% | bit (target) | call-graph share of `G4SteppingManager` and touchable handling inside neutron steps; then a prototype on 256 events | 1 debug node, then 1 to 2 weeks | new |
 | X02 | The same for photons with the stock photon processes | own; H | photons 21%; 4% to 6% | bit (target) | as X01 | with X01 | new |
 | X03 | No safety computation for neutral particles at boundaries | own | none at the end point: Astra reads the 11.3.2 transportation source as already skipping that call for neutral particles (source not opened by us). Safety work inside the navigator remains, see X23 | bit | read the source in the image | analysis | likely void |
-| X04 | Zero-field manager on volumes that lie wholly outside the field, endcaps checked (field is zero beyond r = 1200 mm) | own, Astra, Carbon; A (3% at ATLAS); F | charged steps in the calorimeters skip the field propagator; 2% to 5% | content (rounding) | attach a null field manager to the calorimeter and muon volumes, screen and gate on 256 events | 1 debug node | new |
+| X04 | Zero-field manager on volumes that lie wholly outside the field, endcaps checked (field is zero beyond r = 1200 mm) | own, Astra, Carbon; A (3% at ATLAS); F | charged steps in the calorimeters skip the field propagator; 2% to 5% | gate until identical content is shown | attach a null field manager to the calorimeter and muon volumes, screen and gate on 256 events | 1 debug node | new |
 | X05 | Voxel density (smartless) per ECal volume | own; G3 gives per-volume voxel statistics | 1% to 4% | bit expected | sweep three values on the two ECal envelopes | 1 debug node | new |
 | X06 | Flatter ECal volume tree, the same boundaries | A (5 to 6% for the ATLAS endcap) | 2% to 6% | content | count tree depth and relocation cost per step; prototype one module | 1 week | new |
 | X07 | Replica or parameterised placement of repeating ECal layers; the slices inside a layer differ and keep their boundaries (Astra) | own | 1% to 3% | content, only if touchables and readout ids are unchanged | one stave as replicas, navigation benchmark | 1 week | new |
@@ -141,7 +143,7 @@ reviewer are unverified here unless a source key is given.
 | X09 | VecGeom solids inside Geant4 | A (2 to 7%, CPU dependent) | 1% to 4% | gate (rounding) | Geant4 built with VecGeom solids, screen | 2 days | new |
 | X10 | Track stack ordered by particle type | Carbon; summary (an older talk reports 4 to 5% on a CMS test) | 2% to 4% | gate (random-number order changes) | check that the option still exists in 11.3.2, screen | 1 debug node | new |
 | X11 | End-of-event and truth bookkeeping: profile the 11% that has no track | own | 2% to 5% | bit | call graph of the non-track time on the profile-guided build | analysis | new |
-| X12 | Kill tracks that leave the detector envelope | own | under 2% | content if no hit can follow | stepping share in the world volume from telemetry | analysis | new |
+| X12 | Kill tracks that leave the detector envelope | own | under 2%; Neon expects about zero (one step to the world boundary) | content if no hit can follow | stepping share in the world volume from telemetry | analysis | new |
 | X13 | Field stepper and accuracy settings in the tracker | F | under 2%: the tracker is 13.6 of 196 node-ms | gate | screen of two settings | 1 debug node | new |
 | X14 | User step limits: confirm none are set in ECal or tracker volumes | own | unknown, likely none | bit or gate | read the geometry and the run log | analysis | new |
 | X15 | Faster math library for log and exp | own | 1% to 2% | gate (rounding) | function share first | analysis | new |
@@ -149,11 +151,12 @@ reviewer are unverified here unless a source key is given.
 | X17 | Predict the next ECal daughter from the current slice and the ray direction; the stock solid still computes the crossing | Astra | boundary steps of neutrals are 27% of stepping time; a third of that, 3% to 8% | bit (target) | shadow the predictor on stock tracks: hit rate, solid calls avoided, any disagreement | 1 debug node | new |
 | X18 | Exact laminate stepping for photons and neutrons: integrate each process's interaction depth through the known slice stack of a module and take one step to the interaction or the module exit. Neutrals lose no energy in flight, so this is the same sampling law with the same random draws and no null collisions | Neon, Astra; own check: Geant4 keeps the remaining interaction lengths across boundary steps | photons and neutrons on ECal boundaries are 27% of stepping time and 55% of steps; removing 60% to 80% of that would give 27 to 36 node-ms; Astra budgets 8 to 18 for both species until a replay is done | gate: a hadronic process redraws its interaction depth when its cross section passes through zero, and DD4hep stores the midpoint and length of the depositing step (Astra, sources not opened by us) | shadow mode on recorded neutral tracks in one barrel module: predicted against stock interaction point, process and layer; then a prototype tracking manager on 256 events | 1 debug node, then 2 to 3 weeks | new |
 | X19 | Truth reduction as dense arrays indexed by track id, ancestors resolved once per event | Astra | 40% of the 11% truth and end-of-event share, 4.4% | bit (target) | log keep, parent and mark operations of a few events, replay old and new reducers | 1 week | new |
-| X20 | Separate immutable track-start work from per-track state for EM tracks | Astra | the 10 points between 56% and 66% are track set-up; a third of it, 3% | bit (target) | instruction count from track creation to the end of the first step | 1 debug node | new |
+| X20 | Separate immutable track-start work from per-track state for EM tracks | Astra | conditional: the 10 points between 56% and 66% come from first-step attribution and do not isolate reusable set-up; a third of it, 3% | bit (target) | instruction count from track creation to the end of the first step | 1 debug node | new |
 | X21 | Dense cell index for calorimeter hit lookup, same insertion order | Astra | about 2%, if lookups are near a million per event | bit (target) | replay the (cell, contribution) stream | 3 days | new |
 | X22 | Cache deterministic Bertini target set-up across collisions | Astra | a quarter of Bertini's 7%, 1.75% | bit (target) | replay captured Bertini calls, compare final states and random-number state | 1 week | new |
 | X23 | One-dimensional slab navigator for the slice stacks, plugged into Geant4 navigation: exact distances and safeties for every particle from the layer table, the stock navigator at edges | Carbon | Carbon: 18%, counting neutral Transportation in the calorimeters and the safety calls of electron multiple scattering (11.7% of stepping time is electron scattering in the ECals); we take 8% to 15% | bit (target), else content | compare its distance and safety with the stock navigator on recorded steps of one module, to the last bit | 1 debug node, then 2 weeks | new |
 | X24 | No DDG4 stepping-action dispatch on steps in passive volumes, where no action has work to do | Carbon | Carbon: 5.5%, from 14 million passive steps per event at an assumed 200 cycles each; we take 1% to 3% until the share is measured | bit | call-graph share of the stepping-action sequence on the profile-guided build | analysis | new |
+| X25 | Lean tracking manager for e- and e+ with the stock models and tables, one shared energy-bin lookup per step | Neon | Neon: 5% to 9%; e- and e+ are 35% of stepping time | bit (target) | call-graph share of the generic stepping manager for charged tracks | analysis | new |
 
 ### Geant4: physics-equivalent or physics-changing transport on the CPU
 
@@ -178,7 +181,7 @@ reviewer are unverified here unless a source key is given.
 | P17 | Causal pruning in retarded time: tau = t - r/c never decreases along a track or to its descendants, so a track can be stopped once no descendant can reach any readout inside its window | Neon and Carbon, independently; this is the exact form of P01 and P12 | 21% to 27% of Geant4 with windows of 10 ns (calorimeter, as today) and about 25 ns (tracker), 41 to 53 node-ms; measured upper anchor: all-track limit 50 ns is 0.787 | definition (tracker window), then gate: a stopped branch changes the random-number sequence of its siblings, and the muon system has no window (Astra) | stepping action with the bound, 10,240 paired events, compare hits inside the windows with `window_compare.py` | 1 debug node | new (WP6 has the tools) |
 | P18 | Merge contiguous passive ECal sub-slices (glue, PCB, air) into one volume of an averaged material; absorber and silicon unchanged | Neon, Carbon | Neon: 10% to 16% by removing a third to a half of ECal boundary crossings; we expect the gate to be the obstacle | gate | slice list per layer from the geometry; one merged variant, 8-run gate | 3 days | new |
 | P19 | Stop an electron deep inside an absorber plate once neither it nor any photon it can emit can reach the plate surface | Neon, Carbon | Neon: 4% to 7%; the photon condition makes the safe energy low in tungsten, so expect less | gate | energy and depth spectrum of electron steps in absorber from telemetry | analysis | new |
-| P20 | G4HepEm for e- and e+ in the calorimeter regions only, with the multiple-scattering parameters of the stock list, and photons on P02 | Carbon | Carbon: 9.5% on top of P02, from our measured 19% less the 10% of photons | gate | after P02 and the G4HepEm gate: one screen | 1 debug node | new |
+| P20 | G4HepEm for e- and e+ in the calorimeter regions only, with the multiple-scattering parameters of the stock list, and photons on P02 | Carbon | reviewer estimate, Carbon: 9.5% on top of P02. Our P03 and P04 differ by 7.4 points of baseline time, and neither measures the increment over P02 | gate | after P02 and the G4HepEm gate: one screen | 1 debug node | new |
 
 ### Geant4 with GPUs
 
@@ -194,7 +197,7 @@ reviewer are unverified here unless a source key is given.
 | U08 | Deferred pass for neutrons below 20 MeV with EM for their secondaries | own; K | up to 15% beyond U01, if U07 exists | gate | after U01 and U07 | - | parked |
 | U09 | Host side of a GPU node built with every exact speedup, plus P01 | own | host is 43% of CPU on 64 cores; 20% to 35% of the host share | as its parts | long run after WP5 tuning | 1 GPU node | new |
 | U10 | VecGeom surface model on the GPU | summary (similar or slightly slower than solids in full runs so far) | none expected yet | - | none | - | parked |
-| U11 | Reconstruction on the same GPU node (traccc) | T | at pileup 0 the CPU is expected to win (summary: GPU ahead only above pileup 140) | - | none | - | rejected for PU0 |
+| U11 | Reconstruction on the same GPU node (traccc) | T | at pileup 0 the CPU is expected to win (the crossover depends on GPU and precision; T uses pileup 140 for its thread-scaling test) | - | none | - | rejected for PU0 |
 | U12 | Neutron flights on the GPU, hadronic collisions on the CPU | Astra; S | neutron Transportation is 16.5% of stepping time, about 27 node-ms; a device cost of 11 would save 16 | gate | replay recorded neutron states to the next collision or exit, price the service | 2 weeks | new |
 | U13 | Nested ORANGE description of the calorimeters (staves, layers, slab universes) in place of thousands of sibling volumes | Neon (the cause of the 50-fold slowness is Neon's guess, unverified) | faster GPU geometry than VecGeom solids, if the guess holds | content | ask upstream; convert one stave | 1 week | new |
 | U14 | Score calorimeter contributions on the GPU: compact records of event, cell, ancestor, time and deposit, summed in the stock order on the host | Astra | removes the rebuilding of host step objects; also separates a scoring fault from a transport fault for the 3% to 4% cell deficit | gate | replay the same device steps through both scorers | 1 week | new |
@@ -236,30 +239,32 @@ reviewer are unverified here unless a source key is given.
 | R10 | Parquet row groups, encodings and compression chosen per column | Astra | 6% of the after stage | bit for content | write the same batches with three row-group sizes and two codecs | 1 debug node | new |
 | R11 | Pandora: arena allocation per event and flat grids in place of tree containers | Carbon (profile shares from memory, unverified) | Carbon: 14% of the after stage; we take 3% to 10% | bit, if the hit ordering is kept | profile Pandora by function on 256 events | analysis | new |
 | R12 | Tracking on a GPU with about a hundred events joined into one frame per launch | Carbon; T | Carbon: 22% of the after stage; the frame must keep events separable in seeding | gate | traccc on joined ODD events against per-event CPU time | 1 GPU debug node | new |
+| R13 | Geant4, digitisation, tracking, Pandora and tables in one process, with a calorimeter sensitive detector that writes into a flat cell array | Neon | Neon: 12 to 20 node-ms over both stages | bit for content, if cell ids and order of contributions are kept | price the serialisation and the DDG4 hit path first (with R04 and X21) | analysis | new |
 
 ## Ranking
 
 We rank by expected saving in node-ms per event, times our chance that the idea passes its tier, divided by the
 cost of its decisive test. The chances are judgments, ours and the reviewers', written down so that they can be
-argued with. Savings overlap and must not be added. The overlap is largest among the ideas that act on boundary
+argued with. The ranking is ordinal: the costs in the last column are not in one
+unit, so the score is not reproducible to a number. Savings overlap and must not be added. The overlap is largest among the ideas that act on boundary
 steps in the calorimeters: P02, X01 to X03, X17, X18 and X23.
 
-| Rank | Id | Saving if it works (node-ms) | Chance | Decisive test |
+| Rank | Id | Saving if it works (node-ms) | Chance | First decisive step, and the cost to reach the tier decision |
 |---|---|---|---|---|
-| 1 | S01 fill 256 threads | 5 to 27 | 0.6 | one long run, 3 node-hours |
-| 2 | P17 and P01, time pruning with a tracker window | 25 to 53 | 0.4, including the PI ruling | one debug node |
+| 1 | S01 fill 256 threads | 9 to 24 | 0.6 | one long run per layout, 3 node-hours; nothing more |
+| 2 | P17 causal pruning with a window for every readout | 41 to 53 (Neon, Carbon) | 0.4, including the PI ruling | mark-and-follow on stock transport, one debug node; a week to the gate |
 | 3 | P14 with R02, truth to the calorimeter entry | 9 to 17 in Geant4, 5 to 12 after it | 0.5, including the PI ruling | one debug node |
 | 4 | R01 serial particle writer | 5 to 10 | 0.9 | one debug node |
-| 5 | P02 native Woodcock for photons | 16 | 0.6 | one debug node, then an 8-run gate |
-| 6 | X18 and X23, exact stepping through the slice stacks | 8 to 36 | 0.35 | shadow trace on one debug node |
+| 5 | P02 native Woodcock for photons | 12 to 16 | 0.5 | check the command in the image; a port of the ATLAS patch if it is missing, weeks |
+| 6 | X18 and X23, exact stepping through the slice stacks | 8 to 36 | 0.35 | shadow trace on one debug node; a prototype is weeks |
 | 7 | N09 with N10 and N12, fixed work in generation | 5 to 13, more if the reviewers are right | 0.75 | one debug node |
 | 8 | U01 deferred EM offload | 45 to 100 | 0.2 | one CPU and one GPU debug node |
 | 9 | X19 with X11, dense truth reduction | 9 | 0.8 | call graph, then replay |
 | 10 | X17 next-daughter predictor | 6 to 16 | 0.6 | the shadow trace of X18 |
-| 11 | X01, X02 lean stepping for neutrals | 9 to 14 | 0.6 | call-graph share first |
+| 11 | X01, X02 lean stepping for neutrals | 18 to 27 before overlap with X18 and P17 | 0.6 | call-graph share first; a prototype is weeks |
 | 12 | N02 POWHEG | 20 to 35 | 0.3, including the PI ruling | split of generation cost |
 | 13 | X04 zero-field manager | 4 to 10 | 0.6 | count field calls by volume |
-| 14 | X20 track-start work | 6 | 0.7 | instruction counts |
+| 14 | X20 track-start work | up to 6, conditional on the reusable share | 0.5 | instruction counts of the reusable set-up |
 | 15 | S15 Geant4 build switches | 1 to 4 | 0.8 | one debug node |
 
 Ideas that a track is already running are left out of the ranking: N01 (Ninja), P03 and P04 (G4HepEm), P12 and
@@ -275,7 +280,7 @@ Every ledger row is at 16 processes of 8 threads, so half of the hardware thread
 [baseline](benchmarks/baseline.md) layout table has estimates for layouts on all 256 threads from short runs.
 Without the end-of-run tail they give 14% more events. At production run length the estimate for the layout of 64 processes with 4 threads
 is 14,616 events per node-hour. The ledger layout gives 13,945 on the stock build. Only 16 x 8 has a long run.
-The output is unchanged, since events are seeded one by one. Memory is the limit to watch: 64 x 4 used 171 GiB in
+The two figures save about 9 and 24 node-ms of Geant4. The output is unchanged, since events are seeded one by one. Memory is the limit to watch: 64 x 4 used 171 GiB in
 the short runs. No other test in the register costs less.
 
 ### P17: causal pruning in retarded time
@@ -288,7 +293,10 @@ could still reach cannot change any digitised hit, and can be stopped. The calor
 25 ns. Our measured anchor is the all-track limit at 50 ns, a ratio of 0.787. The idea needs the PI to define the
 window. It removes late truth particles and late calorimeter truth contributions.
 
-Astra's second-round objections stand until tested. Each readout must be closed under its own timestamp
+Neon's second-round example shows why every readout counts: a neutron at the ECal inner face at 15 ns is past
+the calorimeter window, but a capture photon can reach the outer tracker 0.5 ns later. Neon puts the earliest
+safe stop at the ECal face near 25 ns when the tracker window is also 25 ns. Neon expects 21% to 25% only if the muon system
+also gets a window of 50 ns or less. Astra's second-round objections stand until tested. Each readout must be closed under its own timestamp
 convention, including the cell-centre correction of the calorimeter digitisation. The muon system has no window
 today, and a calorimeter track can send a daughter back to the tracker. A stopped branch also shifts the random
 numbers of its siblings, so the tier is definition plus gate. Astra's test comes before any timing claim: mark
@@ -314,11 +322,14 @@ fed from the EDM4hep file or from ACTS directly, the output is unchanged. All th
 ### P02: native Woodcock tracking for photons
 
 ATLAS runs Woodcock tracking on top of `G4GammaGeneralProcess` in its EM endcap and reports 17.5% for ttbar events
-(source A). It keeps the stock photon models. G4HepEm brings its own photoelectric model and has no Rayleigh
+(source A). ATLAS used a patched Geant4 for this, so the command
+is not by itself evidence of a stock 11.3.2 feature (Astra, from the ATLAS implementation report on CDS, which
+we could not open). It keeps the stock photon models. G4HepEm brings its own photoelectric model and has no Rayleigh
 scattering, which may be behind the shift of -0.09% in its photon-only variant. Our photon Transportation in the
 two ECals is 14.9% of stepping time, and the G4HepEm photon variant with Woodcock tracking gave 10%. WP4 screened
 the general process alone, at a ratio of 1.002, and never with Woodcock tracking. Whether the command exists in
-11.3.2 must be checked in the image first.
+11.3.2 must be checked in the image first. Neon states that it does not, from memory, and expects 6% to 8% if it is
+written on the stock models.
 
 ### X18 and X23: exact stepping through the slice stacks
 
@@ -327,18 +338,21 @@ carries each process's remaining interaction depth across boundary steps without
 calorimeter module, the slices along a straight line follow from the module's layer table. X18 subtracts the depth
 slice by slice in a small loop, with no navigator call and no stepping-manager pass, and takes a single step to the
 interaction point or the module exit. The sampling law and the random draws are those of stock, and there are no
-null collisions. Rounding differs in the last bits, so the tier is content, to be confirmed by the gate.
+null collisions. Rounding differs in the last bits. With the two effects Astra found (below), the tier is gate.
 
 X23 is Carbon's variant one level lower: a slab navigator that returns the same distances and safeties as the
 stock navigator for every particle, electrons included, and leaves the stepping loop alone. It could be
 bit-identical, and it also covers the safety calls of electron multiple scattering.
 
-Photons and neutrons on ECal boundaries are 27% of stepping time and 55% of all steps. Open points for X18: module
+Photons and neutrons on ECal boundaries are 27% of stepping time and 55% of all steps. Stepping is about
+167 node-ms of the 196.3, so the bucket is about 45 node-ms. Open points for X18: module
 edges and cracks need a fallback to stock stepping; the neutron time limit is checked once per step in stock and
 must be applied inside the jump; any user action that counts steps changes. Astra's second-round reading of the sources adds two more: a hadronic process redraws its interaction depth
 when its cross section passes through zero, and DD4hep stores the midpoint and length of a depositing step, so
 one long step can write another hit. On that reading the tier is gate. All three reviewers proposed a form of
-this idea. A shadow trace is the first test: for recorded neutral tracks, compare the predicted interaction point,
+this idea. Neon adds two checks before any prototype: that the ODD ECal modules are laterally uniform stacks, and that the
+median neutral flight crosses five or more boundaries. Neon also expects P17 to remove most of the neutron part,
+leaving 18 to 22 node-ms, mostly photons. A shadow trace is the first test: for recorded neutral tracks, compare the predicted interaction point,
 process and layer with stock.
 
 ### N09 with N10 and N12: fixed work in generation
@@ -358,13 +372,14 @@ is born in or enters a calorimeter and writes it to a file. GPU nodes then run C
 of thousands of events at once. Source C states that standalone runs mix events in one track array and reach peak
 throughput with fewer tracks. All three reviewers arrived at the same split.
 
-The CPU pass is about 43% of today's CPU, 85 node-ms. By Astra's arithmetic the GPU pass must cost under 107 GPU
-node-ms per event to break even. Each factor of ten over a CPU node on EM is worth about 100 node-ms.
+The CPU pass is about 43% of today's CPU, 85 node-ms. At equal node-hour prices the GPU pass and its overheads
+must cost under 111 node-ms per event to break even against 196.3. Each factor of ten over a CPU node on EM is worth about 100 node-ms.
 
 What breaks: Celeritas has no photonuclear process, so hadrons and neutrons from EM showers are lost, as in the
 in-process route. Hits need the DD4hep cell id computed from position after the fact. Truth stops at the stopped
 particle. The ECal cell deficit of 3% to 4% seen in-process must be understood first. The pricing test needs no
-integration: record 256 events, replay them. Astra adds that backscatter, re-entry and hadrons made in EM showers
+integration: record 256 events, replay them. Neon sets a harder target: under 25 GPU node-ms per event, so that
+the GPU pass costs less than a CPU node that already has X18 and S01. Astra adds that backscatter, re-entry and hadrons made in EM showers
 need an owner and a return path, and that the 43% host share was measured for offload everywhere and is
 optimistic for calorimeter-only offload.
 
@@ -398,7 +413,8 @@ PI ruling. The first step costs nothing: split the 49.6 node-ms into matrix elem
 The ODD field is zero beyond r = 1200 mm, but a global field manager may send every charged step through the field
 propagator. A null field manager on the calorimeter and muon volumes gives straight steps. ATLAS reports about 3%
 from switching the field off in its LAr calorimeter. Astra's first check is to count field evaluations and
-chord-finder calls by volume. If stock already takes the straight path, the idea ends there.
+chord-finder calls by volume. If stock already takes the straight path, the idea ends there. A radial cut does not show that the field is
+zero in every endcap volume; the field map must be checked over each selected volume and its daughters.
 
 ### X20: track-start work
 
@@ -414,6 +430,10 @@ usable if DD4hep truth does not read trajectories. Both are a rebuild and one pa
 build, drops out of the top 15: at 256 processes each has about 2 GiB.
 
 ## What we expect to fail
+
+The reviewers' second round marks several more rows as overstated by a factor of two or more: X09, X10, X22,
+N03, N13, N14, R03, R08 and R09 (Neon), and X03 and X07 (Astra). The rows keep our estimates and are ranked below
+the top 15.
 
 | Idea | Why |
 |---|---|
@@ -442,15 +462,19 @@ generation cost of 3. Both assumptions are unverified.
 Astra's second-round verdict is that no route on this list reaches 36. Its optimistic CPU case is 146 node-ms, of which transport is 108. Its floor with a working split GPU route is
 about 105, or 29,200 node-hours for the full sample.
 
+Neon's second-round floors, from the list alone, are 108 node-ms on the CPU and 68 with the GPU route, both with
+POWHEG at about 1.5 node-ms for generation. With its five missing ideas the GPU route reaches about 46. Neon's
+generation cost for POWHEG is from memory and unverified.
+
 ## Test briefs for the top 8
 
 | Idea | Track | Job |
 |---|---|---|
 | S01 | WP2, build-level | One interactive job of 3 nodes on the profile-guided build with TLS preload, one layout per node: 16 x 8, 32 x 8, 64 x 4. Scale events per worker so that each layout runs the same wall time and no worker has fewer than 1,024 events in total per process. Report events per node-hour, peak memory, and the bitwise gate at each layout. |
-| P17 | WP6, neutrons | Add a stepping action that stops a track when tau = t - r/c is past the calorimeter window and no descendant moving at c could reach the tracker envelope inside the tracker window, with a margin for the vertex spread. Three tracker windows on one debug node for timing. Then 8 runs with `window_compare.py` and the gate restricted to hits inside the windows. Report the saving, and the truth particles and calorimeter truth contributions removed. |
-| P14, R02 | WP2 | First project the stock truth of 256 events to "stops at the calorimeter entry" offline and run tracking, Pandora and the tables on it; list every consumer that breaks. Then ddsim with a particle handler that records no particle born in a calorimeter and puts the entering particle's id on their hits. Time Geant4 and the tracking stage against stock on one debug node. |
-| R01 | WP2 (it ran the chain checks) | Tracking on the same 16 input files with the current writer, with the writer removed, and with a minimal columnar writer, in two layouts. Time to the final flush. Check which later stage reads `particles.root` and whether the tables can come from the EDM4hep file. |
+| P17 | WP6, neutrons | First, on unmodified transport of 256 events, mark every track that the rule would stop (tau = t - r/c past the calorimeter window, and no descendant at c could reach the tracker or the muon system inside their windows, with a margin for the vertex spread), and follow every descendant to the hits it makes, using each readout's own timestamp convention. Report accepted contributions below the marks (target zero) and CPU below the marks. Only then add the stepping action; time three tracker windows on one debug node, and run 8 runs with `window_compare.py` and the gate on hits inside the windows, muon hits included. Report the truth particles and calorimeter truth contributions removed. |
+| P14, R02 | WP2 | First project the stock truth of 256 events to "stops at the calorimeter entry" offline and run tracking, Pandora and the tables on it; list every consumer that breaks. Then ddsim with a particle handler that keeps ancestry across calorimeter exits and re-entries (a shower particle that leaves the calorimeter and makes a daughter outside it), and puts the id of the particle that entered on every calorimeter hit below it. Compare its truth links and hit ancestor ids with the offline projection before timing it. Time Geant4 and the tracking stage against stock on one debug node. |
+| R01 | WP2 (it ran the chain checks) | Tracking on the same 16 input files with the current writer, with the writer removed, and with a minimal columnar writer, in two layouts. Time through to the final tables at the production layout, and fingerprint the published tables; the removed-writer run is a timing bound only. Check which later stage reads `particles.root` and whether the tables can come from the EDM4hep file. |
 | P02 | WP4, calorimeter steps | Check in the image that `/process/em/useWoodcockTracking` exists in 11.3.2. Screen `G4GammaGeneralProcess` with Woodcock tracking in the two ECal regions against the profile-guided build on one debug node. If it saves more than 3%, run the 8-run gate. |
 | X18, X23, X17 | WP4 | Shadow trace on 64 events. For every photon and neutron inside an ECal module, record entry point, direction, the interaction depth left per process, and the stock interaction point and volume. For electron steps, record the distance and safety the stock navigator returned. Offline, predict the interaction point from the layer table (X18), the distances and safeties (X23) and the next volume from the adjacency (X17). Report the fraction predicted exactly, the errors, and the share of steps inside modules against edges and cracks. |
 | N09, N10, N12 | Generation | After the Ninja measurement: three chunk sizes on one node, fit time against events. Read the run card for reweighting switches. Build the occupancy timeline of one production node from its logs. Split the 49.6 node-ms into matrix elements, shower and I/O. |
-| U01 | WP5, GPU | On one CPU debug node, a stacking action that writes and stops every e-, e+ and photon born in or entering the four calorimeter regions, for 256 events; time the CPU pass. On one GPU debug node, `celer-sim` on those records, all events in one run, field off. Report GPU node-ms per event against the break-even of 107, and the calorimeter cell sums against stock and against the in-process run. |
+| U01 | WP5, GPU | On one CPU debug node, a stacking action for EM particles born in the four calorimeter regions and a boundary-crossing hook for those that enter them, which write and stop the track; record particles that leave the calorimeters so that they can return to the CPU, for 256 events; time the CPU pass. On one GPU debug node, `celer-sim` on those records, all events in one run, field off. Report GPU node-ms per event against the break-even of 107, and per-event, per-cell hits against stock and against the in-process run. |
