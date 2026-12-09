@@ -443,7 +443,8 @@ namespace {
     // Shadow mode: called after every stock step while a prediction is pending.
     void compare(const G4Track* track) {
       ShadowTotals& t = shadowTotals();
-      const bool boundary = track->GetTrackStatus() == fAlive && track->GetStep()->GetPostStepPoint()->GetStepStatus() == fGeomBoundary;
+      // The step status, not the track status: the readout window stops a track at the end of a boundary step.
+      const bool boundary = track->GetStep()->GetPostStepPoint()->GetStepStatus() == fGeomBoundary;
       if (m_pred.arrived) {                             // one step after the arrival
         std::lock_guard<std::mutex> lk(t.mtx);
         if (m_pred.interacts) t.interaction[m_kind] += boundary;
