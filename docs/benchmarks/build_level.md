@@ -23,8 +23,8 @@ libraries.
 | Huge pages on the compute nodes | transparent huge pages `always` for anonymous memory; none for library text |
 
 No candidate below changes `-march`, `-ffp-contract` or the math flags, except the two labelled `znver3`. Without
-FMA instructions in the target the compiler cannot fuse a multiply with an add, so the arithmetic of every other
-candidate is that of the image build.
+FMA instructions in the target the compiler cannot fuse a multiply with an add, which is the usual way a rebuild
+changes rounding, so identical output is expected and the gates test it.
 
 ## Method
 
@@ -80,8 +80,8 @@ The candidates:
 - BOLT: `llvm-bolt` 18.1.8, built in the image from the LLVM source (`bench/jobs/boltbuild_role.sh`). The base is
   the build relinked with `-Wl,--emit-relocs` and compiled with `-fno-reorder-blocks-and-partition`. The Geant4
   libraries are instrumented, run on the training events, and rewritten with `-reorder-blocks=ext-tsp
-  -reorder-functions=hfsort -split-functions -split-all-cold`. Of 31 libraries 26 were rewritten; the run never
-  entered the other five.
+  -reorder-functions=hfsort -split-functions -split-all-cold`. All 31 libraries were instrumented and 26 were
+  rewritten. For the other five the training run wrote no profile file (`bolt_libs.txt`), and they stay as built.
 - TBB allocator: `libtbbmalloc_proxy.so.2` of the image in `LD_PRELOAD`, under the combined build.
 - `znver3`: LTO with link options for the instruction set of the nodes, once as the compiler does it and once
   with the fusing of multiply and add forbidden.
@@ -92,20 +92,24 @@ What the screen says:
   save alone. GCC does not optimise across the exported functions of a shared library while they may be
   interposed, so LTO has little to work on until interposition is switched off.
 - Profile guidance saves a further 10% and is the largest single step.
-- BOLT saves 4% on LTO with link options and under 1% on the profile-guided build. The profile-guided compiler
+- BOLT, base build and rewrite together, saves 4.2% against LTO with link options and 0.8% against the
+  profile-guided build. The rewrite alone, against its own base, is 3.6% and 1.2%. The profile-guided compiler
   already lays the code out by the same kind of profile, so the extra tool is not worth carrying.
-- The `initial-exec` model only loads when the Geant4 libraries are preloaded: the libraries are opened with
-  `dlopen` and the static TLS block has no room for them. Preloaded, it saves 2 to 3% and passes both gates. The
+- The `initial-exec` model only loads when the Geant4 libraries are preloaded. Loaded the usual way, every
+  worker stops with `libG4particles.so: cannot allocate memory in static TLS block`. Preloaded, it saves 2 to 3% and passes both gates. The
   model and the preloading are not separated in this test.
 - The TBB allocator is 3.6% faster and lowers the summed peak RSS of the pool from 62.3 to 58.7 GiB, and it fails
-  the bitwise gate. The difference is the order of hits in the endcap collections only,
-  which is written up on its own page.
-- `-march=znver3` gives no gain here. As the compiler does it the output differs, as expected, and the timing
-  pairs are no longer the same events. Without the fusing the output is identical and the build is 1.7% slower.
+  the bitwise gate. The events differ in the four endcap tracker collections and their particle links only. For
+  the image build under the same allocator (job 62922744) a comparison without regard to order finds the same
+  hits in every event; that is written up on its own page.
+- `-march=znver3` gives no gain here. As the compiler does it the output differs in all 256 events, as expected. The
+  pairs still have the same input events and seeds, but the simulated tracks diverge, so the timing error is
+  larger. Without the fusing the output is identical in the one-thread gate and the build is 1.7% slower.
 
 The first job (62921184) reached its time limit on the node of the two LTO pools after the fingerprints were
-written. Their comparisons were made afterwards on the login node from the files of the job, and job 62922401
-repeated the gate inside the job.
+written. Their comparisons were made afterwards on the login node from the files of the job (`offline_*` in its
+result directory; 256 events compared in each), and job 62922401 repeated the gate inside the job. LTO alone has
+the offline comparison only.
 
 Not tried: huge pages for library text (the image has no tool to remap it, and anonymous memory has them
 already), static Geant4 libraries (DD4hep loads Geant4 from several plugin libraries, which would each carry a
@@ -113,9 +117,10 @@ copy), and prelinking.
 
 ## LTO with link options: long run
 
-Job 62923237 ran the long run of four builds at once, one node each.
+Job 62923237 ran the long run of four builds at once, one node each. The fourth is the profile-guided build,
+which has its own section below.
 
-| Build (job 62923237) | Events per node-hour, outer | node-ms per event | In the event loops | CPU-s per event (loop) | Peak RSS, node (GiB) |
+| Build (job 62923237) | Events per node-hour, outer | node-ms per event | In the event loops | CPU-s per event (loop) | Peak of the summed worker RSS (GiB) |
 |---|---|---|---|---|---|
 | stock, image build | 13,692 | 262.9 | 14,249 | 31.26 | 91.0 |
 | combined exact build | 14,715 | 244.7 | 15,228 | 29.23 | 99.7 |
@@ -124,8 +129,7 @@ Job 62923237 ran the long run of four builds at once, one node each.
 LTO with link options needs 8.3% fewer node-ms per event than the combined build of the same job, and 7.5% less
 CPU per event in the loop. Against the stock run of the same job it is 14.6% fewer node-ms. This is one long run
 per build on separate nodes; single pairs have scattered by 1 to 3% in the exact jobs. The two screens (5.9% and
-6.6% of loop CPU) are the measure of the effect, and the long run is the ledger figure. The peak memory is that
-of the combined build.
+6.6% of loop CPU) are the measure of the effect, and the long run is the ledger figure. The summed peak RSS is 1.5 GiB below that of the combined build.
 
 Identity against the combined build, 256 golden events and 37 collections:
 
@@ -134,7 +138,9 @@ Identity against the combined build, 256 golden events and 37 collections:
 | One thread | 62921184, 62922401 | identical |
 | 16 x 8 threads, both sides on the seeding patch | 62922401 | identical |
 
-The combined build is bit-identical to the image build ([page](exact_combined.md)).
+The combined build is bit-identical to the image build with one thread ([page](exact_combined.md)). The long
+run itself gives the throughput. It is not an identity check: without the seeding patch a run with threads is
+not reproducible (issue 10).
 
 ## Profile-guided build: long run
 
@@ -144,7 +150,7 @@ built the instrumented variant and ran it on golden events 512 to 575, in one-th
 and ran both gates against LTO with link options. Job 62923237 ran the long run on a fourth node, next to the
 three builds of the table above.
 
-| Build (job 62923237) | Events per node-hour, outer | node-ms per event | In the event loops | CPU-s per event (loop) | Peak RSS, node (GiB) |
+| Build (job 62923237) | Events per node-hour, outer | node-ms per event | In the event loops | CPU-s per event (loop) | Peak of the summed worker RSS (GiB) |
 |---|---|---|---|---|---|
 | combined exact build | 14,715 | 244.7 | 15,228 | 29.23 | 99.7 |
 | LTO with link options | 16,039 | 224.5 | 16,430 | 27.05 | 98.2 |
@@ -158,7 +164,7 @@ three builds of the table above.
 
 The screen gave 10.2% of loop CPU against LTO with link options (log ratio -0.1074, standard error 0.0017) on
 events the training did not see. The long run gives 12.3%, on one pair of nodes. The long run simulates all
-1,024 golden events, and 64 of them are the training events. The peak memory is unchanged.
+1,024 golden events, and 64 of them are the training events. The summed peak RSS is within 1 GiB of the combined build.
 
 Identity against LTO with link options, 256 golden events and 37 collections:
 

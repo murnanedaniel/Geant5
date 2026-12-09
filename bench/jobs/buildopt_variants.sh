@@ -11,9 +11,10 @@
 #   V_PRELOAD_G4  1: the run preloads the Geant4 libraries of the build
 #   V_G4_TAR    a Geant4 install prefix made outside the build (post-link layout), as a tar
 #               file holding bo-<variant>-g4; the DD4hep is that of V_BUILD_OF
-# No variant but the two znver3 ones changes -march, -ffp-contract or the math flags, so the
-# arithmetic of every other build is that of the image build. Every variant but `image` carries the exact patches of
-# stack/patches (the reference `combined` is that build with the image's flags).
+# No variant but the two znver3 ones changes -march, -ffp-contract or the math flags. Whether
+# the output of a variant is that of the reference is what the gates of buildopt_role.sh test.
+# Every variant but `image` and `image-tbbmalloc` carries the exact patches of stack/patches
+# (the reference `combined` is that build with the image's flags).
 variant() {
     V_CXX=""; V_LD=""; V_CMAKE=""; V_BUILD_OF=""; V_PRELOAD=""; V_RUN_ENV=""; V_TREE="$1"; V_PROFILE=""; V_PRELOAD_G4=""; V_G4_TAR=""; V_IMAGE=""
     local nointerp="-fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt"
@@ -56,8 +57,8 @@ variant() {
     pgo-bolt) V_BUILD_OF=pgo-bolt-base; V_G4_TAR="${G5_PGO_BOLT_G4_TAR:?variant pgo-bolt needs G5_PGO_BOLT_G4_TAR}" ;;
     # (f) the instruction set of the nodes (AMD Milan), on top of lto-link. znver3 lets the compiler
     # fuse multiply and add (FMA), which changes rounding: expected not to be bit-identical.
-    # znver3-nofma forbids the fusing (-ffp-contract=off), so that the arithmetic stays that of
-    # the image build while the wider vector instructions are allowed.
+    # znver3-nofma forbids the fusing by the compiler (-ffp-contract=off) while the wider vector
+    # instructions are allowed.
     znver3) V_CXX="$nointerp -march=znver3 -mtune=znver3"; V_LD="-Wl,-Bsymbolic-functions"; V_CMAKE="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON" ;;
     znver3-nofma) V_CXX="$nointerp -march=znver3 -mtune=znver3 -ffp-contract=off"; V_LD="-Wl,-Bsymbolic-functions"; V_CMAKE="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON" ;;
     # (e) another allocator under the combined build: the TBB allocator that the image ships

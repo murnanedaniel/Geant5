@@ -43,22 +43,31 @@ for p in "$G5_REPO_DIR"/stack/patches/dd4hep/*.patch; do
     [ "$(basename "$p")" = 0001-event-seed-per-thread.patch ] || dd_patches+=("$p")
 done
 mt="${G5_MT_GATE:-0}"
+if [ "$mt" = 1 ]; then
+    # The image build has no DD4hep with the seeding patch: it cannot be a side of the threaded gate.
+    for v in "${vars[@]}"; do variant "$v"; [ -z "$V_IMAGE" ] || { stamp "variant $v cannot be in the threaded gate"; exit 2; }; done
+fi
 
-# The identity of a build: sources, patches, build scripts and the variant's recipe.
+# The identity of a build: sources, patches, build scripts, image, flags and the variant's recipe.
+base_flags="-march=x86-64 -mtune=generic"
+image_digest="$(sed -n 's/^G5_IMAGE_DIGEST=//p' "$G5_REPO_DIR/stack/image.env")"
+[ -n "$image_digest" ] || { stamp "no image digest in stack/image.env"; exit 1; }
 build_key() {  # build_key <variant>
     variant "$1"
     { git -C "$src/DD4hep" rev-parse HEAD; sha256sum "$src/geant4.tar.gz" | cut -d' ' -f1
-      sha256sum "${g4_patches[@]}" "${mt_patches[@]}" "$G5_REPO_DIR/stack/build_geant4.sh" "$G5_REPO_DIR/stack/build_dd4hep.sh" | cut -d' ' -f1
+      sha256sum "${g4_patches[@]}" "${mt_patches[@]}" "$G5_REPO_DIR/stack/build_geant4.sh" "$G5_REPO_DIR/stack/build_dd4hep.sh" \
+          "$G5_REPO_DIR/stack/patch_source.sh" | cut -d' ' -f1
+      echo "base=$base_flags c=${G5_C_FLAGS:-} image=$image_digest"
       [ -n "$V_PROFILE" ] && sha256sum "${G5_PROFILE_TAR:?variant $1 needs G5_PROFILE_TAR}" | cut -d' ' -f1
       [ "$V_TREE" = "$1" ] || echo "tree=$V_TREE"
-      echo "cxx=$V_CXX ld=$V_LD cmake=$V_CMAKE image=${G5_IMAGE_DIGEST:-}"; } | sha256sum | cut -c1-12
+      echo "cxx=$V_CXX ld=$V_LD cmake=$V_CMAKE"; } | sha256sum | cut -c1-12
 }
 
 build_variant() {  # build_variant <variant>: Geant4, DD4hep and, for the threaded gate, DD4hep with the seeding patch
     local v="$1" key tar t0 rc t
     key="$(build_key "$v")"; tar="$cache/$v-$key.tar"
     variant "$v"; t="$V_TREE"
-    export G5_CXX_FLAGS="-march=x86-64 -mtune=generic${V_CXX:+ $V_CXX}" G5_LD_FLAGS="$V_LD" G5_CMAKE_EXTRA="$V_CMAKE"
+    export G5_CXX_FLAGS="$base_flags${V_CXX:+ $V_CXX}" G5_LD_FLAGS="$V_LD" G5_CMAKE_EXTRA="$V_CMAKE"
     echo "variant $v key $key cxx='$G5_CXX_FLAGS' ld='$G5_LD_FLAGS' cmake='$G5_CMAKE_EXTRA'" > "$res/build_$v.status"
     if [ -f "$tar" ]; then
         tar -xf "$tar" -C /tmp/g5install && echo "build_$v rc=0 from cache $tar" >> "$res/build_$v.status"
@@ -108,7 +117,8 @@ done
 # At most 128 jobs per build: one build with 256 ran out of file descriptors (job 62923165).
 export G5_BUILD_JOBS=$(( ${#builds[@]} > 1 ? 256 / ${#builds[@]} : 128 )) G5_DD4HEP_PATCHES=0
 stamp "builds: ${builds[*]}"
-for b in "${builds[@]}"; do ( build_variant "$b" ) & done
+# Variants that share source and build directories (V_TREE) are built one after the other.
+for b in "${builds[@]}"; do ( variant "$b"; exec 9> "/tmp/g5build/bo-$V_TREE.lock"; flock 9; build_variant "$b" ) & done
 wait
 cat "$res"/build_*.status
 for f in "$res"/build_*.log; do [ -f "$f" ] && gzip -f "$f"; done
@@ -141,21 +151,31 @@ digest_pool() {  # digest_pool <pool dir> <tag>
     mkdir -p "$res/plugin_$2" && for d in "$1"/*/; do cp "$d/bench.json" "$res/plugin_$2/$(basename "$d").json"; done
     [ "${G5_UNORDERED:-0}" = 1 ] || rm -f "$1"/*/edm4hep.root
 }
-# compare_all <prefix> <summary file>: every candidate against the reference; the comparison
-# counts only if all workers of both pools ended well and 256 events were compared.
+# compare_all <prefix> <summary file> <workers per pool>: every candidate against the reference.
+# A verdict is written only if all workers of both pools ended well and 256 events were
+# compared; otherwise the line says "gate incomplete".
 compare_all() {
-    local ref="${vars[0]}" v
+    local ref="${vars[0]}" v verdict
     rm -f "$2"
     for v in "${vars[@]:1}"; do
-        inimage python3 "$gate/bitwise.py" compare "$res/fingerprint_$1$ref.json" "$res/fingerprint_$1$v.json" \
-            --json "$res/bitwise_$1${ref}_vs_$v.json" | tail -1 | sed "s/^/$ref vs $v: /" | tee -a "$2"
-        python3 - "$res" "$1" "$ref" "$v" <<'PY' || { stamp "gate incomplete for $v"; echo "$ref vs $v: gate incomplete" >> "$2"; }
+        verdict="$(inimage python3 "$gate/bitwise.py" compare "$res/fingerprint_$1$ref.json" "$res/fingerprint_$1$v.json" \
+            --json "$res/bitwise_$1${ref}_vs_$v.json" | tail -1)"
+        if python3 - "$res" "$1" "$ref" "$v" "$3" <<'PY'
 import json, sys
-res, pre, ref, v = sys.argv[1:5]
-ok = all(json.load(open("%s/%spool_%s.json" % (res, pre, b)))["pool"]["all_ok"] is True for b in (ref, v))
+res, pre, ref, v, workers = sys.argv[1:6]
+ok = True
+for b in (ref, v):
+    p = json.load(open("%s/%spool_%s.json" % (res, pre, b)))["pool"]
+    ok = ok and p["all_ok"] is True and p["n_workers"] == int(workers) and p["total_events"] == 256
 ok = ok and json.load(open("%s/bitwise_%s%s_vs_%s.json" % (res, pre, ref, v)))["events_compared"] == 256
 sys.exit(0 if ok else 1)
 PY
+        then
+            echo "$ref vs $v: $verdict" | tee -a "$2"
+        else
+            stamp "gate incomplete for $v"
+            echo "$ref vs $v: gate incomplete" | tee -a "$2"
+        fi
     done
 }
 
@@ -191,6 +211,7 @@ if [ -n "${G5_BOLT_TRAIN:-}" ]; then
     # instrument or rewrite stays as built, and bolt_libs.txt says which.
     v="${vars[0]}"; o="${v%-base}"
     [ "$o" != "$v" ] || { stamp "the BOLT step needs a variant named <name>-base"; exit 1; }
+    rm -rf /tmp/g5bolt/prof /tmp/g5bolt/log
     mkdir -p /tmp/g5bolt/tool /tmp/g5bolt/prof /tmp/g5bolt/log && tar -xf "${G5_BOLT_TAR:?}" -C /tmp/g5bolt/tool || exit 1
     rm -rf /tmp/g5install/bo-$o-inst-g4 /tmp/g5install/bo-$o-g4
     cp -a "/tmp/g5install/bo-$v-g4" /tmp/g5install/bo-$o-inst-g4
@@ -204,7 +225,7 @@ if [ -n "${G5_BOLT_TRAIN:-}" ]; then
               && mv /tmp/g5install/bo-$1-inst-g4/lib/$f.new /tmp/g5install/bo-$1-inst-g4/lib/$f \
               && echo "$f instrumented" || echo "$f not instrumented" ) &
         done; wait' "$v" "$o" | sort | tee "$res/bolt_instrumented.txt"
-    grep -q " instrumented" "$res/bolt_instrumented.txt" || { stamp "no library instrumented"; tar -czf "$res/bolt_logs.tar.gz" -C /tmp/g5bolt log; exit 1; }
+    grep -q "^[^ ]* instrumented$" "$res/bolt_instrumented.txt" || { stamp "no library instrumented"; tar -czf "$res/bolt_logs.tar.gz" -C /tmp/g5bolt log; exit 1; }
     stamp "training run on the instrumented libraries"
     cl="$(seq -s, 0 2 62),$(seq -s, 64 2 126)"
     ( eval "export $(pool_env "$v")"; export G5_G4_PREFIX=/tmp/g5install/bo-$o-inst-g4
@@ -229,19 +250,25 @@ if [ -n "${G5_BOLT_TRAIN:-}" ]; then
     rm -f /tmp/g5install/bo-$o-g4/lib/*.new
     btar="$cache/$o-g4-$(build_key "$v")-${SLURM_JOB_ID:-nojob}.tar"
     tar -cf "$btar.tmp" -C /tmp/g5install "bo-$o-g4" && mv "$btar.tmp" "$btar"
-    echo "bolt $btar rewritten $(grep -c " rewritten" "$res/bolt_libs.txt") sha256 $(sha256sum "$btar" | cut -d' ' -f1)" | tee "$res/bolt.txt"
+    echo "bolt $btar rewritten $(grep -c "^[^ ]* rewritten$" "$res/bolt_libs.txt") sha256 $(sha256sum "$btar" | cut -d' ' -f1)" | tee "$res/bolt.txt"
     stamp "role $role done"
     exit 0
 fi
 
 if [ -n "${G5_LONGRUN_OF:-}" ]; then
     # 4. Long run of one variant, alone on the node.
+    [[ " ${vars[*]} " == *" $G5_LONGRUN_OF "* ]] || { stamp "$G5_LONGRUN_OF is not a variant of this role"; exit 1; }
     stamp "long run $G5_LONGRUN_OF"
     eval "export $(pool_env "$G5_LONGRUN_OF")"
     bench throughput --input "$G5_INPUT" --result "$res/throughput_16x8_longrun_$G5_LONGRUN_OF.json" --out-dir "$scr/longrun" \
         --procs 16 --threads 8 --events-per-proc 1024 --same-events --seed 3001 --label "$G5_LONGRUN_OF 16x8 long run"
     grep -h "G5_LIBS" "$scr/longrun/w000/log.txt" | head -1 > "$res/libs_longrun_$G5_LONGRUN_OF.txt"
     mkdir -p "$res/plugin_longrun_$G5_LONGRUN_OF" && for d in "$scr/longrun"/*/; do cp "$d/bench.json" "$res/plugin_longrun_$G5_LONGRUN_OF/$(basename "$d").json"; done
+    python3 - "$res/throughput_16x8_longrun_$G5_LONGRUN_OF.json" <<'PY' || { stamp "long run incomplete"; exit 1; }
+import json, sys
+p = json.load(open(sys.argv[1]))["pool"]
+sys.exit(0 if p["all_ok"] is True and p["n_workers"] == 16 and p["total_events"] == 16 * 1024 else 1)
+PY
     stamp "role $role done"
     exit 0
 fi
@@ -264,7 +291,7 @@ if [ "${G5_GATE:-1}" != 0 ]; then
         grep -h "G5_LIBS" "$scr/gate_$v/w000/log.txt" | head -1 > "$res/libs_gate_$v.txt"
         digest_pool "$scr/gate_$v" "gate_$v"
     done
-    compare_all gate_ "$res/gate_summary.txt"
+    compare_all gate_ "$res/gate_summary.txt" 32
     # G5_UNORDERED=1: also compare the tracker hits without regard to their order.
     if [ "${G5_UNORDERED:-0}" = 1 ]; then
         for v in "${vars[@]:1}"; do
@@ -275,6 +302,7 @@ if [ "${G5_GATE:-1}" != 0 ]; then
         rm -f "$scr"/gate_*/*/edm4hep.root
     fi
     for v in "${vars[@]:1}"; do
+        grep -q "^${vars[0]} vs $v: gate incomplete" "$res/gate_summary.txt" && continue
         inimage python3 "$G5_REPO_DIR/bench/paired_timing.py" "$res/plugin_gate_${vars[0]}" "$res/plugin_gate_$v" \
             --json "$res/paired_${vars[0]}_vs_$v.json" > "$res/paired_${vars[0]}_vs_$v.txt" 2>&1
         echo "== ${vars[0]} vs $v"; cat "$res/paired_${vars[0]}_vs_$v.txt"
@@ -295,6 +323,6 @@ if [ "$mt" = 1 ]; then
         grep -h "G5_LIBS" "$scr/mt_$v/w000/log.txt" | head -1 > "$res/libs_mt_$v.txt"
         digest_pool "$scr/mt_$v" "mt_$v"
     done
-    compare_all mt_ "$res/mt_gate_summary.txt"
+    compare_all mt_ "$res/mt_gate_summary.txt" 16
 fi
 stamp "role $role done"

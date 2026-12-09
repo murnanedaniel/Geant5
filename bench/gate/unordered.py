@@ -16,7 +16,11 @@ same seed. For every event and every tracker-hit collection the hits are compare
 A collection that differs ordered and agrees sorted holds the same hits in another order.
 This tool does not look at the other collections; bitwise.py says whether they agree.
 
-Exit code: 0 if every collection agrees after sorting, 1 otherwise.
+Both pools must hold the same workers, every pair of files the same events and every
+collection the same fields; anything else is an error (exit code 2). Hits are sorted
+by the bit patterns of their fields, so that signed zeros and NaN have a fixed place.
+
+Exit code: 0 if every collection agrees after sorting, 1 if not, 2 if the pools do not match.
 """
 import argparse
 import glob
@@ -51,6 +55,8 @@ def event_rows(cols, i):
 
 
 def same(ra, rb, perm_a=None, perm_b=None):
+    if [n for n, _ in ra] != [n for n, _ in rb] or any(x.dtype != y.dtype for (_, x), (_, y) in zip(ra, rb)):
+        raise SystemExit("unordered.py: the two files do not store the same fields")
     for (_, x), (_, y) in zip(ra, rb):
         if len(x) != len(y):
             return False
@@ -64,7 +70,9 @@ def same(ra, rb, perm_a=None, perm_b=None):
 def order(rows):
     import numpy as np
     # lexsort sorts by the last key first: cell id is the primary key
-    return np.lexsort([c for _, c in reversed(rows)])
+    def bits(c):
+        return c.view("u%d" % c.dtype.itemsize) if c.dtype.kind == "f" else c
+    return np.lexsort([bits(c) for _, c in reversed(rows)])
 
 
 def rotated(ra, rb):
@@ -88,18 +96,31 @@ def main(argv=None):
     ap.add_argument("--json")
     a = ap.parse_args(argv)
     workers = sorted(os.path.basename(os.path.dirname(p)) for p in glob.glob(os.path.join(a.reference, "*", "edm4hep.root")))
-    rep = {"reference": a.reference, "candidate": a.candidate, "workers": 0, "events_compared": 0, "collections": {}}
+    others = sorted(os.path.basename(os.path.dirname(p)) for p in glob.glob(os.path.join(a.candidate, "*", "edm4hep.root")))
+    if not workers or workers != others:
+        print("unordered.py: the pools do not hold the same workers", file=sys.stderr)
+        return 2
+    rep = {"reference": a.reference, "candidate": a.candidate, "workers": 0, "events_compared": 0, "duplicate_entries": 0, "collections": {}}
     for w in workers:
         pc = os.path.join(a.candidate, w, "edm4hep.root")
-        if not os.path.exists(pc):
-            continue
         with uproot.open(os.path.join(a.reference, w, "edm4hep.root")) as fa, uproot.open(pc) as fb:
             ta, tb = fa["events"], fb["events"]
             ea = ta["EventHeader/EventHeader.eventNumber"].array(library="np")
             eb = tb["EventHeader/EventHeader.eventNumber"].array(library="np")
-            ia = {int(x[0]): i for i, x in enumerate(ea)}
-            ib = {int(x[0]): i for i, x in enumerate(eb)}
-            common = sorted(set(ia) & set(ib))
+            # An event stored more than once: the first copy is used, as in bitwise.py.
+            ia, ib = {}, {}
+            for i, x in enumerate(ea):
+                ia.setdefault(int(x[0]), i)
+            for i, x in enumerate(eb):
+                ib.setdefault(int(x[0]), i)
+            rep["duplicate_entries"] += len(ea) - len(ia) + len(eb) - len(ib)
+            if set(ia) != set(ib) or not ia:
+                print("unordered.py: %s does not hold the same events in both pools" % w, file=sys.stderr)
+                return 2
+            if tracker_collections(ta) != tracker_collections(tb):
+                print("unordered.py: %s does not hold the same collections in both pools" % w, file=sys.stderr)
+                return 2
+            common = sorted(ia)
             rep["workers"] += 1
             rep["events_compared"] += len(common)
             for coll in tracker_collections(ta):
@@ -121,7 +142,7 @@ def main(argv=None):
     if a.json:
         with open(a.json, "w") as f:
             json.dump(rep, f, indent=1)
-    print("workers %d, events %d" % (rep["workers"], rep["events_compared"]))
+    print("workers %d, events %d, duplicate entries %d" % (rep["workers"], rep["events_compared"], rep["duplicate_entries"]))
     print("collection events hits differ_ordered differ_sorted differ_ordered_and_rotated")
     for k, c in sorted(rep["collections"].items()):
         print(k, c["events"], c["hits"], c["differ_ordered"], c["differ_sorted"], c["differ_ordered_and_rotated"])
