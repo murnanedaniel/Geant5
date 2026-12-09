@@ -148,7 +148,7 @@ reviewer are unverified here unless a source key is given.
 | X14 | User step limits: confirm none are set in ECal or tracker volumes | own | unknown, likely none | bit or gate | read the geometry and the run log | analysis | new |
 | X15 | Faster math library for log and exp | own | 1% to 2% | gate (rounding) | function share first | analysis | new |
 | X16 | Sub-event parallelism to keep cores busy on long events | G3, G4 | small on a packed node | content | none planned | - | parked |
-| X17 | Predict the next ECal daughter from the current slice and the ray direction; the stock solid still computes the crossing | Astra | boundary steps of neutrals are 27% of stepping time; a third of that, 3% to 8% | bit (target) | shadow the predictor on stock tracks: hit rate, solid calls avoided, any disagreement | 1 debug node | new |
+| X17 | Predict the next ECal daughter from the current slice and the ray direction; the stock solid still computes the crossing; Carbon expects under 1.5%, since the voxels along the slice axis already give the next slice by index | Astra | boundary steps of neutrals are 27% of stepping time; a third of that, 3% to 8% | bit (target) | shadow the predictor on stock tracks: hit rate, solid calls avoided, any disagreement | 1 debug node | new |
 | X18 | Exact laminate stepping for photons and neutrons: integrate each process's interaction depth through the known slice stack of a module and take one step to the interaction or the module exit. Neutrals lose no energy in flight, so this is the same sampling law with the same random draws and no null collisions | Neon, Astra; own check: Geant4 keeps the remaining interaction lengths across boundary steps | photons and neutrons on ECal boundaries are 27% of stepping time and 55% of steps; removing 60% to 80% of that would give 27 to 36 node-ms; Astra budgets 8 to 18 for both species until a replay is done | gate: a hadronic process redraws its interaction depth when its cross section passes through zero, and DD4hep stores the midpoint and length of the depositing step (Astra, sources not opened by us) | shadow mode on recorded neutral tracks in one barrel module: predicted against stock interaction point, process and layer; then a prototype tracking manager on 256 events | 1 debug node, then 2 to 3 weeks | new |
 | X19 | Truth reduction as dense arrays indexed by track id, ancestors resolved once per event | Astra | 40% of the 11% truth and end-of-event share, 4.4% | bit (target) | log keep, parent and mark operations of a few events, replay old and new reducers | 1 week | new |
 | X20 | Separate immutable track-start work from per-track state for EM tracks | Astra | conditional: the 10 points between 56% and 66% come from first-step attribution and do not isolate reusable set-up; a third of it, 3% | bit (target) | instruction count from track creation to the end of the first step | 1 debug node | new |
@@ -157,6 +157,7 @@ reviewer are unverified here unless a source key is given.
 | X23 | One-dimensional slab navigator for the slice stacks, plugged into Geant4 navigation: exact distances and safeties for every particle from the layer table, the stock navigator at edges | Carbon | Carbon: 18%, counting neutral Transportation in the calorimeters and the safety calls of electron multiple scattering (11.7% of stepping time is electron scattering in the ECals); we take 8% to 15% | bit (target), else content | compare its distance and safety with the stock navigator on recorded steps of one module, to the last bit | 1 debug node, then 2 weeks | new |
 | X24 | No DDG4 stepping-action dispatch on steps in passive volumes, where no action has work to do | Carbon | Carbon: 5.5%, from 14 million passive steps per event at an assumed 200 cycles each; we take 1% to 3% until the share is measured | bit | call-graph share of the stepping-action sequence on the profile-guided build | analysis | new |
 | X25 | Lean tracking manager for e- and e+ with the stock models and tables, one shared energy-bin lookup per step | Neon | Neon: 5% to 9%; e- and e+ are 35% of stepping time | bit (target) | call-graph share of the generic stepping manager for charged tracks | analysis | new |
+| X26 | Dense index from each sensitive placement to its static volume id at run start, and in-window cell sums inside ddsim | Carbon | Carbon: 6 to 9 node-ms over Geant4 and digitisation | bit on digitised cells (target) | call-graph share of the DD4hep volume-manager walk and segmentation per hit | analysis | new |
 
 ### Geant4: physics-equivalent or physics-changing transport on the CPU
 
@@ -182,6 +183,7 @@ reviewer are unverified here unless a source key is given.
 | P18 | Merge contiguous passive ECal sub-slices (glue, PCB, air) into one volume of an averaged material; absorber and silicon unchanged | Neon, Carbon | Neon: 10% to 16% by removing a third to a half of ECal boundary crossings; we expect the gate to be the obstacle | gate | slice list per layer from the geometry; one merged variant, 8-run gate | 3 days | new |
 | P19 | Stop an electron deep inside an absorber plate once neither it nor any photon it can emit can reach the plate surface | Neon, Carbon | Neon: 4% to 7%; the photon condition makes the safe energy low in tungsten, so expect less | gate | energy and depth spectrum of electron steps in absorber from telemetry | analysis | new |
 | P20 | G4HepEm for e- and e+ in the calorimeter regions only, with the multiple-scattering parameters of the stock list, and photons on P02 | Carbon | reviewer estimate, Carbon: 9.5% on top of P02. Our P03 and P04 differ by 7.4 points of baseline time, and neither measures the increment over P02 | gate | after P02 and the G4HepEm gate: one screen | 1 debug node | new |
+| P21 | G4HepEm only for e- and e+ above a few MeV in the calorimeters, stock tracking below and in the tracker, photons on P02; aims to remove the electron part of the -0.20% shift of P04 | Carbon | Carbon: 14% to 16% with P02; it attributes -0.09% of the shift to photons and the rest to low-energy electrons at W-Si boundaries, unmeasured | gate | after P02: one screen at two energy thresholds | 1 debug node | new |
 
 ### Geant4 with GPUs
 
@@ -222,6 +224,7 @@ reviewer are unverified here unless a source key is given.
 | N14 | Skip matrix-element evaluations that a proven upper bound shows the unweighting would reject | Astra | 13% of generation at a 15% chance | bit (target) | rejection fraction and bound cost on recorded trials | 1 week | parked |
 | N15 | Two-stage unweighting: reject trials against a cheap exact bound or surrogate first, evaluate the loop amplitude only for survivors, correct with a second unweighting | Neon, Carbon; Astra cites [arXiv:2109.11964](https://arxiv.org/abs/2109.11964) (not opened) | Neon: 40% to 60% of generation; depends on how many loop evaluations aMC@NLO already skips | gen | count loop evaluations per accepted event in one run | analysis | new |
 | N16 | Vary the packing of generation at fixed chunk length: count busy cores inside the 16 runs during integration, unweighting and showering | Astra | up to 12 node-ms if half the cores idle for half the time | bit | sweep runs and inner workers at fixed events and seeds | 1 debug node | new |
+| N17 | Fewer quadruple-precision stability rescues in MadLoop (a double-precision retry first), and PDF values shared across counterterms with the same x1, x2 and Q2 | Carbon (rescue costs from memory, unverified) | Carbon: 20% to 35% of matrix-element time after Ninja | gen | count rescues and their time in one chunk | analysis | new |
 
 ### Stages after Geant4
 
@@ -428,6 +431,23 @@ Astra points to two stock build options. With verbose code compiled in, transpor
 counter and checks on every step, and we take 15.3 million steps per event. Trajectory storage is a second switch,
 usable if DD4hep truth does not read trajectories. Both are a rebuild and one paired run. S02, the sequential
 build, drops out of the top 15: at 256 processes each has about 2 GiB.
+
+## Second round: what each reviewer would bet on
+
+| Reviewer | Bets, in order | Floor it gives for the chain (node-ms) |
+|---|---|---|
+| Astra | P01 with a tracker window, N01, R01 | 146 on the CPU, about 105 with a split GPU route |
+| Neon | N02, P17, P14 | 108 on the CPU, 68 with the GPU route, about 46 with its missing ideas |
+| Carbon | P17, N09, P14 | 92 to 120 on the CPU, 78 to 95 with its missing ideas |
+
+All three say that no combination on the list reaches 36. Each floor rests on gains that are unmeasured here,
+and Neon's and Carbon's generation figures are from memory. The bets agree on time pruning with a tracker window
+and on truth at the calorimeter entry, which both need a PI ruling. Carbon and Astra rate N02 as a change of
+sample, which Neon does not.
+
+Carbon's second-round tier objections match Astra's: X04, X06, X07, X08 and X18 are gate, since a change in the
+transform chain or in the stepping moves grazing intersections and with them the random-number stream. Carbon
+also expects X01, X02, X03, X15, X17, X20, X21 and P05 to give under a third of our estimates.
 
 ## What we expect to fail
 
