@@ -107,5 +107,7 @@ subdirectory per candidate patch. The jobs ran at the commits tagged `exact-<job
 | 62910750 | debug, 1 | one-thread gate and paired timing of the cross-section patch with the allow-list by exact type (the present patch) |
 | 62910923 | debug, 1 | threaded gate of the present cross-section patch |
 | 62911001 | interactive, 2 | long runs of the stock image build and the present cross-section patch |
+| 62916679 | debug, 1 | the three patches together: threaded gate (16 x 8) on the seeding patch |
+| 62916680 | interactive, 2 | the three patches together: one-thread gate, paired timing, long run, allocation count; long run of the stock image build |
 
 `plugin_files.tar.gz` holds the per-worker files of the benchmark plugin; `bench/paired_timing.py` reads them.

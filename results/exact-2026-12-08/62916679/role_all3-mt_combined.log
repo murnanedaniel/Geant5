@@ -1,0 +1,15 @@
+[10:15:56 nid005704] role geant4:geant4/hadronic-xs-material-cache.patch, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62916679/hadronic-xs-material-cache-all3-mt, commit 572130e5f6215df789ee589fe248563c6249abce
+DD4hep base patches: /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/Geant5_run8/stack/patches/dd4hep/0001-event-seed-per-thread.patch
+DD4hep candidate patches: /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/Geant5_run8/stack/patches/dd4hep/truth-handler-path-compression.patch /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/Geant5_run8/stack/patches/dd4hep/sd-collection-id-cache.patch
+build_candidate rc=0 wall_s=142
+build_control rc=0 wall_s=141
+[10:18:21 nid005704] DD4hep against each Geant4 (base patches; candidate patches: truth-handler-path-compression.patch,sd-collection-id-cache.patch)
+build_mt_dd4hep_candidate rc=0 wall_s=86
+build_mt_dd4hep_control rc=0 wall_s=86
+[10:20:14 nid005704] no one-thread gate in this role
+[10:20:14 nid005704] threaded gate: control and candidate, 16 x 8 x 16 events each, side by side
+16 files, 256 events, 0 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62916679/hadronic-xs-material-cache-all3-mt/fingerprint_mt_control.json
+16 files, 256 events, 0 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62916679/hadronic-xs-material-cache-all3-mt/fingerprint_mt_candidate.json
+16x8 control vs candidate: BIT-IDENTICAL
+[10:23:57 nid005704] long run skipped (G5_LONGRUN=0)
+[10:23:57 nid005704] role geant4:geant4/hadronic-xs-material-cache.patch done
