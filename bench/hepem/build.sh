@@ -16,7 +16,7 @@ dest="${3:?install dir}"
 flags="${G5_CXX_FLAGS:--march=x86-64 -mtune=generic}"
 mkdir -p "$work" "$dest"
 cmake -S "$src" -B "$work/g4hepem" -G Ninja -DCMAKE_INSTALL_PREFIX="$dest/g4hepem" -DCMAKE_BUILD_TYPE=Release \
-    -DCMAKE_CXX_STANDARD=20 -DCMAKE_CXX_FLAGS="$flags" -DBUILD_TESTING=OFF > "$work/cmake_g4hepem.log" 2>&1 \
+    -DCMAKE_CXX_STANDARD=20 -DCMAKE_CXX_FLAGS="$flags" -DBUILD_TESTING=OFF -DG4HepEm_EARLY_TRACKING_EXIT=ON > "$work/cmake_g4hepem.log" 2>&1 \
     || { cat "$work/cmake_g4hepem.log"; exit 1; }
 cmake --build "$work/g4hepem" -j "${G5_BUILD_JOBS:-16}"
 cmake --install "$work/g4hepem" > /dev/null

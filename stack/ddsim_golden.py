@@ -65,6 +65,14 @@ def parse_args(argv=None):
                     help="e-, e+ and gamma through the G4HepEm tracking manager (G5HepEmTrackingPhysics of bench/hepem)")
     ap.add_argument("--woodcock", action="append", default=[], metavar="REGION",
                     help="with --hepem: Woodcock tracking of photons in this detector region")
+    ap.add_argument("--hepem-region", action="append", default=[], metavar="REGION",
+                    help="with --hepem: G4HepEm only inside this detector region, Geant4 processes elsewhere (repeatable)")
+    ap.add_argument("--hepem-particles", choices=["all", "electrons", "gamma"], default="all",
+                    help="with --hepem: the particles G4HepEm takes (electrons: e- and e+)")
+    ap.add_argument("--hepem-no-multiple-steps", action="store_true",
+                    help="with --hepem: G4HepEm's combined multiple-scattering and transportation step off")
+    ap.add_argument("--ui-prerun", action="append", default=[],
+                    help="extra Geant4 UI command before the run starts, for example \"/process/inactivate Rayl\"")
     ap.add_argument("--hepem-verbose", type=int, default=0, help="verbosity of the G4HepEm tracking manager")
     ap.add_argument("--woodcock-energy-limit", type=float, default=None, metavar="MEV",
                     help="with --woodcock: photon energy below which Woodcock tracking is off (G4HepEm default 0.2)")
@@ -118,6 +126,10 @@ def build(a):
         import ctypes
         lib = ctypes.CDLL("libGeant5HepEm.so", mode=ctypes.RTLD_GLOBAL)
         lib.g5_hepem_verbose(a.hepem_verbose)
+        lib.g5_hepem_particles(int(a.hepem_particles != "gamma"), int(a.hepem_particles != "electrons"))
+        lib.g5_hepem_multiple_steps(int(not a.hepem_no_multiple_steps))
+        for region in a.hepem_region:
+            lib.g5_hepem_region(region.encode())
         for region in a.woodcock:
             lib.g5_hepem_woodcock_region(region.encode())
         if a.woodcock_energy_limit is not None:
@@ -130,6 +142,13 @@ def build(a):
             kernel.physicsList().adopt(ph)
 
         sim.physics.setupUserPhysics(setup_hepem)
+        if a.hepem_region:
+            # Suspends a Geant4-tracked e-, e+ or gamma that enters a G4HepEm region (bench/hepem).
+            sim.action.step = ("G5HepEmRegionAction/G5HepEmRegion", {})
+    elif a.hepem_region or a.hepem_particles != "all" or a.hepem_no_multiple_steps:
+        raise SystemExit("--hepem-region, --hepem-particles and --hepem-no-multiple-steps need --hepem")
+    if a.ui_prerun:
+        sim.ui.commandsPreRun = list(a.ui_prerun)
 
     if a.bench_json or a.kill_calo or a.suspend_test:
         # Load the plugin library here, in the main thread. Left to the plugin service, the

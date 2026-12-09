@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# One node of a staged gate grid (docs/benchmarks/calo_steps.md): several configurations, each on the same
+# few reference runs, Geant4 for all of them at once and then the chain and the summaries.
+#   calo_grid_node.sh <result dir> <threads per run> <configuration>...
+# A configuration is a name of bench/jobs/calo_configs.sh. "chain:<name>" skips Geant4 and takes the outputs
+# of an earlier job in $G5_SCRATCH/wp4_<name>/g4. Runs: G5_GRID_RUNS (run ids, space separated), generator
+# files in G5_REF_INPUT. Outputs in $G5_SCRATCH/wp4g_<name>/, summaries in <result dir>/summaries_<name>/.
+res="${1:?result dir}"; threads="${2:?threads}"; shift 2
+here="$(dirname "${BASH_SOURCE[0]}")"
+source "$here/node_setup.sh"
+source "$here/calo_configs.sh"
+: "${G5_GRID_RUNS:?}" "${G5_REF_INPUT:?}"
+P=/tmp/g5install/wp4
+bash "$here/calo_stack.sh" "$res/stack" || exit 1
+ev="${G5_REF_EVENTS:-1280}"
+names=(); g4dirs=()
+for c in "$@"; do
+    if [[ "$c" == chain:* ]]; then
+        names+=("${c#chain:}"); g4dirs+=("$G5_SCRATCH/wp4_${c#chain:}/g4")
+        continue
+    fi
+    names+=("$c"); g4dirs+=("$G5_SCRATCH/wp4g_$c/g4")
+    ( calo_config "$c" || exit 2
+      export G5_PLUGIN_PATH="$P/benchplugin:$P/plugin:$P/g4hepem/lib" G5_STEERING_ARGS="$CALO_STEERING"
+      if [ "$CALO_BUILD" = combined ]; then export G5_G4_PREFIX="$P/geant4" G5_DD4HEP_PREFIX="$P/dd4hep"; fi
+      bash "$G5_REPO_DIR/bench/gate/reference_g4.sh" "$G5_REF_INPUT" "$G5_SCRATCH/wp4g_$c/g4" "$threads" "$ev" $G5_GRID_RUNS
+    ) > "$res/g4_$c.log" 2>&1 &
+done
+wait
+stamp "Geant4 stage done: $(grep -h "reference Geant4 done" "$res"/g4_*.log 2>/dev/null | wc -l) configurations reported"
+bad=0
+for i in "${!names[@]}"; do
+    c="${names[$i]}"
+    ( export G5_REF_GROUP="$c"
+      bash "$G5_REPO_DIR/bench/gate/reference_chain.sh" "${g4dirs[$i]}" "$G5_SCRATCH/wp4g_$c/chain" "$res/chain_$c" \
+          "$res/summaries_$c" "$G5_REF_INPUT" $G5_GRID_RUNS ) > "$res/chain_$c.log" 2>&1 &
+done
+wait
+for c in "${names[@]}"; do
+    n=$(ls "$res/summaries_$c"/run_*.parquet 2>/dev/null | wc -l)
+    stamp "configuration $c: $n summaries"
+    [ "$n" -eq "$(echo $G5_GRID_RUNS | wc -w)" ] || bad=$((bad + 1))
+done
+exit "$bad"
