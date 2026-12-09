@@ -303,11 +303,7 @@ if [ "${G5_GATE:-1}" != 0 ]; then
                 > "$res/unordered_${vars[0]}_vs_$v.txt" 2>&1
             echo "== unordered ${vars[0]} vs $v"; cat "$res/unordered_${vars[0]}_vs_$v.txt"
         done
-        # G5_ORDER_CHAIN=1: the stages after Geant4 on the outputs of the first two variants. The
-        # one-thread pools are used: their files hold the events in the same entry order in both
-        # variants. Threaded runs write events in completion order, and the tracking stage numbers
-        # and seeds events by entry, so two threaded pools differ downstream for that reason alone
-        # (job 62925996).
+        # G5_ORDER_CHAIN=1: the stages after Geant4 on the outputs of the first two variants.
         [ "${G5_ORDER_CHAIN:-0}" = 1 ] && source "$G5_REPO_DIR/bench/jobs/order_chain.sh" "$scr/gate_${vars[0]}" "$scr/gate_${vars[1]}" "$res"
         rm -f "$scr"/gate_*/*/edm4hep.root
     fi

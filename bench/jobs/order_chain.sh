@@ -3,8 +3,9 @@
 # of some collections in another order (PI decision 0008, docs/benchmarks/hit_order.md).
 #   order_chain.sh <reference pool> <candidate pool> <result dir>     (sourced by buildopt_role.sh)
 # A pool is <pool>/w000 ... w031, one edm4hep.root each (the one-thread gate of buildopt_role.sh:
-# 8 events per file, each stored twice by the serial run manager, so 16 entries; both arms hold
-# the same entries in the same order). Each worker's file is one run. Both arms run the v23 stages with the same configuration and
+# 8 events per file). The stages number and seed events by entry, and the serial run manager
+# stores every event twice, so each file is first rewritten with every event once in the order
+# of the event numbers (bench/chain/unique_events.py). Each worker's file is then one run. Both arms run the v23 stages with the same configuration and
 # seeds: tracking, Pandora, tables, packaging (bench/chain/stage.py). The outputs are then
 # fingerprinted in event order (bench/chain/fingerprint.py) and compared column by column.
 # Needs G5_CML_REPO, G5_CML_SETUP and G5_CML_MOUNTS as the chain measurements (docs/benchmarks/chain.md).
@@ -12,7 +13,7 @@ oc_ref="$1"; oc_cand="$2"; oc_res="$3/order_chain"
 : "${G5_CML_REPO:?}" "${G5_CML_SETUP:?}" "${G5_CML_MOUNTS:?}"
 oc_here="$G5_REPO_DIR/bench/chain"
 oc_base="$G5_SCRATCH/$SLURM_JOB_ID/order_chain"
-oc_ev="${G5_ORDER_CHAIN_EVENTS:-16}"; oc_n="${G5_ORDER_CHAIN_RUNS:-32}"; oc_last=$((oc_n - 1))
+oc_ev="${G5_ORDER_CHAIN_EVENTS:-8}"; oc_n="${G5_ORDER_CHAIN_RUNS:-32}"; oc_last=$((oc_n - 1))
 mkdir -p "$oc_res"
 export PYTHONWARNINGS=ignore
 oc_stage() {  # oc_stage <arm> <stage> <units> <concurrency> [make_config options]
@@ -22,12 +23,14 @@ oc_stage() {  # oc_stage <arm> <stage> <units> <concurrency> [make_config option
     python3 "$oc_here/stage.py" "$s" --runs-dir "$d" --config "$oc_res/cfg_${s}_$arm.yaml" --units "$u" --concurrency "$k" \
         --events-per-unit "$oc_ev" --work "$oc_res/work_${s}_$arm" --result "$oc_res/${s}_$arm.json" --label "${s}_$arm" | tail -1
 }
+stamp "order chain: every event once, in event order (bench/chain/unique_events.py)"
 for arm in ref cand; do
     pool="$oc_ref"; [ "$arm" = cand ] && pool="$oc_cand"
-    for w in $(seq 0 $oc_last); do
-        mkdir -p "$oc_base/$arm/runs/$w"
-        ln -sfn "$pool/$(printf "w%03d" "$w")/edm4hep.root" "$oc_base/$arm/runs/$w/edm4hep.root"
-    done
+    for w in $(seq 0 $oc_last); do mkdir -p "$oc_base/$arm/runs/$w"; done
+    seq 0 $oc_last | inimage xargs -P 32 -I{} sh -c \
+        "python3 $oc_here/unique_events.py $pool/w\$(printf %03d {})/edm4hep.root $oc_base/$arm/runs/{}/edm4hep.root 2>/dev/null | tail -1" \
+        > "$oc_res/unique_$arm.txt" 2>&1
+    echo "$arm: $(grep -c ": $oc_ev events of" "$oc_res/unique_$arm.txt") of $oc_n files with $oc_ev events"
 done
 # The two arms of a stage run side by side; nothing is timed here.
 stamp "order chain: tracking"
