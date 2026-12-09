@@ -26,6 +26,7 @@ calo_config() {
     all_t*) CALO_STEERING="--all-time ${1#all_t}" ;;                    # all_t100: every track stopped after 100 ns
     n_e*) CALO_STEERING="--neutron-ekin ${1#n_e}" ;;                    # n_e0.01: neutrons stopped below 10 keV
     ngen) CALO_STEERING="--neutron-general" ;;                          # one G4NeutronGeneralProcess, no cut changed
+    nwdt) CALO_STEERING="--neutron-woodcock ECalBarrelRegion --neutron-woodcock ECalEndcapRegion" ;;   # Woodcock tracking of neutrons in the ECals
     ncalo_t*) CALO_STEERING="--neutron-time ${1#ncalo_t} --time-cut-region ECalBarrelRegion --time-cut-region ECalEndcapRegion --time-cut-region HCalBarrelRegion --time-cut-region HCalEndcapRegion" ;;
     *) echo "unknown configuration $1" >&2; return 2 ;;
     esac

@@ -65,6 +65,8 @@ def parse_args(argv=None):
     ap.add_argument("--neutron-general", action="store_true",
                     help="the neutron's elastic, inelastic and capture processes under one G4NeutronGeneralProcess "
                          "(G5NeutronGeneralPhysics of bench/plugin)")
+    ap.add_argument("--neutron-woodcock", action="append", default=[], metavar="REGION",
+                    help="Woodcock tracking of neutrons inside this detector region (G5NeutronWoodcockPhysics; repeatable)")
     ap.add_argument("--time-cut-region", action="append", default=[], metavar="REGION",
                     help="apply the three cuts above only in this detector region (repeatable)")
     ap.add_argument("--gun", default=None, help="particle name, for example e-, gamma, pi+, neutron, mu-, geantino")
@@ -159,29 +161,34 @@ def build(a):
             sim.action.step = ("G5HepEmRegionAction/G5HepEmRegion", {})
     elif a.hepem_region or a.hepem_particles != "all" or a.hepem_no_multiple_steps:
         raise SystemExit("--hepem-region, --hepem-particles and --hepem-no-multiple-steps need --hepem")
-    if a.neutron_general:
+    if a.neutron_general or a.neutron_woodcock:
         if a.hepem:
-            raise SystemExit("--neutron-general and --hepem both set the user physics; combine them in one callback first")
+            raise SystemExit("--neutron-general/--neutron-woodcock and --hepem both set the user physics; combine them first")
+        if a.neutron_general and a.neutron_woodcock:
+            raise SystemExit("--neutron-general and --neutron-woodcock are not combined yet")
+        constructor = "G5NeutronGeneralPhysics" if a.neutron_general else "G5NeutronWoodcockPhysics"
 
-        def setup_neutron_general(kernel):
+        def setup_neutron(kernel):
             from DDG4 import PhysicsList
-            ph = PhysicsList(kernel, "Geant4PhysicsList/G5NeutronGeneral")
-            ph.addPhysicsConstructor(str("G5NeutronGeneralPhysics"))
+            ph = PhysicsList(kernel, "Geant4PhysicsList/G5Neutron")
+            ph.addPhysicsConstructor(str(constructor))
             kernel.physicsList().adopt(ph)
 
-        sim.physics.setupUserPhysics(setup_neutron_general)
+        sim.physics.setupUserPhysics(setup_neutron)
     if a.ui_prerun:
         sim.ui.commandsPreRun = [c.replace("~", " ") for c in a.ui_prerun]
 
     time_cut = a.neutron_time > 0 or a.neutron_ekin > 0 or a.all_time > 0
     if a.time_cut_region and not time_cut:
         raise SystemExit("--time-cut-region needs --neutron-time, --neutron-ekin or --all-time")
-    if a.bench_json or a.kill_calo or a.suspend_test or time_cut or a.neutron_general:
+    if a.bench_json or a.kill_calo or a.suspend_test or time_cut or a.neutron_general or a.neutron_woodcock:
         # Load the plugin library here, in the main thread. Left to the plugin service, the
         # first load happens inside the worker threads and the run can hang before the
         # first event.
         import ctypes
         benchlib = ctypes.CDLL("libGeant5Bench.so", mode=ctypes.RTLD_GLOBAL)
+        for region in a.neutron_woodcock:
+            benchlib.g5_neutron_woodcock_region(region.encode())
         if a.profile_time:
             if not a.profile_steps:
                 raise SystemExit("--profile-time needs --profile-steps")
