@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# WP8 step 2: the whole packed chain after Geant4, old against new, on the same golden events. Three nodes of one job:
+#   node 0  new: tracking, Pandora, tables and packaging of 64 runs x 1,024 events, one stage after the other
+#   node 1  old: tracking 64 runs x 4 threads, then Pandora 16 runs x 8 slices       (the best packed layouts of
+#   node 2  old: tables of 48 runs, then packaging of 17 chunks, on WP3's scratch     bench/chain, jobs 62891067
+#           chain (the two parts of the old chain run side by side to fit the limit)  and 62892009)
+# New code: G5_CML_NEW, a checkout of ColliderML-Production with image/event_io built in G5_EVENT_IO.
+# Column hashes of every table of runs 0-15 and of every published chunk 0-15 are compared with WP3's reference.
+#   wp8_chain_role.sh <result dir>          (G5_DRYRUN=1 G5_NODE=<0|1|2>: no stage is started)
+res="${1:?result dir}"; node="${G5_NODE:-${SLURM_PROCID:-0}}"
+mkdir -p "/tmp/g5_g4data_$USER" && touch "/tmp/g5_g4data_$USER/.complete"
+source "$(dirname "${BASH_SOURCE[0]}")/node_setup.sh"
+: "${G5_CML_REPO:?}" "${G5_CML_NEW:?}" "${G5_EVENT_IO:?}" "${G5_SRC:?}"
+here="$G5_REPO_DIR/bench/chain"; mkdir -p "$res"; export PYTHONWARNINGS=ignore
+S="$G5_SCRATCH/chain_$SLURM_JOB_ID"; EV=1024; N=64; MNT="$G5_CML_MOUNTS"
+export G5_MOUNTS="$G5_MOUNTS:$G5_CML_MOUNTS"
+cfg() { local s="$1" d="$2" o="$3"; shift 3
+        python3 "$here/make_config.py" "$s" --runs-dir "$d" --events-per-run $EV --out "$o" "$@" > /dev/null; }
+stage() {  # stage <tag> <stage> <runs dir> <units> <concurrency>
+    local tag="$1" s="$2" d="$3" u="$4" k="$5" ev=$EV; [ "$s" = package ] && ev=1000
+    stamp "stage $tag"
+    if [ -n "${G5_DRYRUN:-}" ]; then echo "would run $s units $u, $k at once, config $(wc -l < "$res/cfg_$tag.yaml") lines, $(ls "$d" | wc -l) runs"; return; fi
+    python3 "$here/stage.py" "$s" --runs-dir "$d" --config "$res/cfg_$tag.yaml" --units "$u" --concurrency "$k" \
+        --events-per-unit $ev --work "$res/work_$tag" --result "$res/$tag.json" --label "$tag" --mounts "$MNT" \
+        | tail -1 | cut -c1-200; stamp "stage $tag rc=${PIPESTATUS[0]}"; }
+compare() {  # compare <tag> <root> <reference fingerprint> <dirs...>
+    local tag="$1" root="$2" ref="$3"; shift 3
+    [ -n "${G5_DRYRUN:-}" ] && { ls -l "$ref" | cut -c1-200; return; }
+    inimage python3 "$here/fingerprint.py" make "$@" --root "$root" -o "$res/fp_$tag.json.gz" --workers 100 2>&1 | tail -1
+    inimage python3 "$here/fingerprint.py" compare "$ref" "$res/fp_$tag.json.gz" --json "$res/cmp_$tag.json" 2>&1 | tail -6; }
+REF="$G5_WORK/../wp3/runs/chain"
+case "$node" in
+0)  export G5_CML_REPO="$G5_CML_NEW"
+    d="$S/new/runs"; bash "$here/link_runs.sh" "$G5_SRC/golden/runs" "$d" $N
+    cfg digi "$d" "$res/cfg_new_digi.yaml" --set threads=4 --set output_sim_with_tracks=false \
+        --set output_event_tracks=true --set "event_io_dir=$G5_EVENT_IO"
+    cfg pandora "$d" "$res/cfg_new_pandora.yaml" --set processes=2 --set merge_slices=false --set "work_root=$S/new/pwork" \
+        --set input_name=edm4hep.root --set event_tracks=true --set "event_io_dir=$G5_EVENT_IO"
+    cfg tables "$d" "$res/cfg_new_tables.yaml"
+    cfg package "$d" "$res/cfg_new_package.yaml" --set release_events=$((EV * N))
+    stage new_digi digi "$d" 0-$((N - 1)) $N
+    stage new_pandora pandora "$d" 0-$((N - 1)) $N
+    stage new_tables tables "$d" 0-$((N - 1)) $N
+    stage new_package package "$d" 0-64 65     # 65,000 of the 65,536 events; the last chunk holds 536
+    f=(); for i in $(seq 0 15); do for t in calo_cells calo_clusters pfos particles_full generator_particles; do f+=("$d/$i/$t"); done; done
+    compare new_tables "$d" "$REF/62886018/fp_tables_ref.json.gz" "${f[@]}"
+    # chunks 0-15 hold the same events as the reference; the reference's chunk 16 stops at its 16,384 events
+    mkdir -p "$S/new/same"; for p in "$S/new/parquet"/*/*; do q="$S/new/same/${p#$S/new/}"; mkdir -p "$q"
+        for f in "$p"/*.events000* "$p"/*.events001[0-5]*; do [ -f "$f" ] && ln -f "$f" "$q/"; done; done
+    compare new_package "$S/new/same" "$REF/62886018/fp_package_ref.json.gz" "$S/new/same/parquet" ;;
+1)  d="$S/old/runs"; bash "$here/link_runs.sh" "$G5_SRC/golden/runs" "$d" $N
+    cfg digi "$d" "$res/cfg_old_digi.yaml" --set threads=4
+    cfg pandora "$d" "$res/cfg_old_pandora.yaml" --set processes=8 --set merge_slices=false --set "work_root=$S/old/pwork"
+    stage old_digi digi "$d" 0-$((N - 1)) $N
+    stage old_pandora pandora "$d" 0-15 16 ;;
+2)  d="$S/old2/runs"; bash "$here/link_stage.sh" "$G5_SRC/chain_nm16/runs" "$d" 48
+    # the tables of the linked run are replaced, not written through the links
+    for i in $(seq 0 47); do for t in calo_cells calo_clusters pfos particles_full generator_particles; do rm -f "$d/$i/$t"; done; done
+    cfg tables "$d" "$res/cfg_old_tables.yaml"
+    stage old_tables tables "$d" 0-47 48
+    cfg package "$G5_SRC/chain_nm16/runs" "$res/cfg_old_package.yaml" --set "parquet_dir=$S/old2/parquet"
+    stage old_package package "$G5_SRC/chain_nm16/runs" 0-16 17 ;;
+esac
+stamp "node $node done"
