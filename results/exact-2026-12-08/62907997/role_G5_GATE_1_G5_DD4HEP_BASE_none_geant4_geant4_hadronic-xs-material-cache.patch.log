@@ -1,0 +1,18 @@
+[06:33:17 nid200008] role geant4:geant4/hadronic-xs-material-cache.patch, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62907997/hadronic-xs-material-cache, commit 1131d7c8bd6be3db7e49e1395b932c6338295fc1
+DD4hep base patches: none
+build_candidate rc=0 wall_s=295
+build_control rc=0 wall_s=292
+[06:38:22 nid200008] gate: image, control, candidate side by side
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62907997/hadronic-xs-material-cache/fingerprint_image.json
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62907997/hadronic-xs-material-cache/fingerprint_control.json
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62907997/hadronic-xs-material-cache/fingerprint_candidate.json
+image vs candidate: BIT-IDENTICAL
+image vs control: BIT-IDENTICAL
+control vs candidate: BIT-IDENTICAL
+[06:48:51 nid200008] long run hadronic-xs-material-cache
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62907997/hadronic-xs-material-cache/throughput_16x8_longrun_hadronic-xs-material-cache.json
+throughput 16x8: 14792.9 events/node-hour steady, 14367.4 outer, peak node 91.8 GB, worker peak 6120.5 MB
+[07:57:36 nid200008] allocation count
+control allocs_2_events 3098 allocs_4_events 3098 allocs_events_2_3 0
+candidate allocs_2_events 3098 allocs_4_events 3098 allocs_events_2_3 0
+[07:59:43 nid200008] role geant4:geant4/hadronic-xs-material-cache.patch done

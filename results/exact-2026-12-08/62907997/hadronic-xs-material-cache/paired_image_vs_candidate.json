@@ -1,0 +1,21 @@
+{
+ "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62907997/hadronic-xs-material-cache/plugin_gate_image",
+ "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62907997/hadronic-xs-material-cache/plugin_gate_candidate",
+ "workers": 32,
+ "loop": {
+  "pairs": 32,
+  "reference_s": 7387.361,
+  "candidate_s": 7262.498,
+  "ratio_of_sums": 0.9831,
+  "mean_log_ratio": -0.0173,
+  "stderr_log_ratio": 0.00162
+ },
+ "event": {
+  "pairs": 224,
+  "reference_s": 6446.949,
+  "candidate_s": 6336.317,
+  "ratio_of_sums": 0.98284,
+  "mean_log_ratio": -0.01838,
+  "stderr_log_ratio": 0.00073
+ }
+}
