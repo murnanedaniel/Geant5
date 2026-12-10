@@ -76,7 +76,7 @@ they give at most about a third of the deficit.
 
 The failures in matching and q/p have a likely cause, but a test of it does not reproduce their size. Particles born in the calorimeters can scatter back into the tracker and leave
 hits there. The second pass does not store them, and their hits go to the particle that entered the calorimeter. We took such particles out of
-the truth of stock Geant4, with all hits unchanged (jobs 62949847, 62950837 and 62951573, 2,560 events):
+the truth of stock Geant4 in 2,560 events, with all hits unchanged. The outputs are in `results/gpu-two-pass-2026-12-09/isolate`:
 
 | Taken out of the truth, difference in % | Tracks matched | q/p residual | Stored particles |
 |---|---|---|---|
