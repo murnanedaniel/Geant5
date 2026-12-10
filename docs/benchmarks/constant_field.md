@@ -63,6 +63,8 @@ The time is from job 62961364, with 1,024 golden events per pool. Both sides hav
 
 From the eight pairs the error of the mean CPU saving is 0.15 points. The two nodes differ by more than this, so the error is larger than that. Two nodes are too few to say how large. A single node could have given the other answer to
 the 1% question. The node time is too noisy to decide.
+The timing uses the official build, which has no [seed per event](reproducibility.md) in threaded runs. So the pools have the same input events but other random numbers, and this is part of the spread. The
+identity tests use the build with the seed per event.
 
 The [ranking](what_is_left.md) gave 3.3% as the upper bound and 1.5% to 2% as the estimate, so the estimate was too high. The stepper does the same operations as before, and only the question for the field and the
 calls around it are gone. The official figure does not change until this option is part of a timed long run.
