@@ -45,7 +45,7 @@ def main():
     assert rc == 0 and all(set(c) == {"same"} for c in o["columns"].values()), log
     # One particle more in the reference: ids move, nothing else.
     rc, o, log = run(sample(True), sample(False))
-    assert rc == 0 and o["particles"] == {"ref": 1, "cand": 0, "events": 1, "end_differs": 0}, log
+    assert rc == 0 and o["particles"] == {"ref": 1, "cand": 0, "events": 1, "end_differs": 0, "ambiguous": 0, "merged_cells": 0}, log
     assert o["columns"]["tracks/majority_particle_id"] == {"same": 1, "renumbered": 1}, log
     assert o["columns"]["tracks/d0"] == {"same": 2}, log
     assert o["columns"]["particles/daughter_ids"] == {"same": 1, "moved": 1}, log
@@ -78,6 +78,23 @@ def main():
     assert rc == 0 and o["columns"]["calo_cells/contrib_energies"] == {"same": 1, "moved": 1}, log
     assert run(ref, cells(sample(False), [[0], [1]], [[3.1], [4.0]]))[0] == 1
     assert run(ref, cells(sample(False), [[1], [1]], [[3.0], [4.0]]))[0] == 1
+    assert o["particles"]["merged_cells"] == 1
+    # Only a sum of deposits may be off by a rounding: not the energy of a particle that nothing joined, and not one that only moved.
+    near = 4.0 * (1 + 5e-7)
+    assert run(ref, cells(sample(False), [[0], [1]], [[3.0], [near]]))[0] == 1
+    assert run(cells(sample(True), [[1], [2]], [[4.0], [4.0]]), cells(sample(False), [[0], [1]], [[near], [4.0]]))[0] == 1
+    # An entry more than energies, and a particle named twice in a cell.
+    assert run(ref, cells(sample(False), [[0], [1, 0]], [[3.0], [4.0]]))[0] == 1
+    assert run(ref, cells(sample(False), [[0, 0], [1]], [[1.0, 2.0], [4.0]]))[0] == 1
+    # An id that names no particle, also where the number means one in the reference.
+    b = sample(False)
+    b["reco/tracks"][1]["majority_particle_id"] = [2, 0]
+    c = sample(True)
+    c["reco/tracks"][1]["majority_particle_id"] = [2, 0]
+    assert run(c, b)[0] == 1
+    # 0.0 and -0.0 are not the same bits.
+    a, b = cells(sample(False), [[0], [1]], [[0.0], [4.0]]), cells(sample(False), [[0], [1]], [[-0.0], [4.0]])
+    assert run(a, b)[0] == 1
     # A daughter of the particle that the candidate lacks becomes a daughter of its parent.
     a, b = sample(True), sample(False)
     a["truth/particles"][1].update(parent_ids=[[], [0], [1]], daughter_ids=[[1], [2], []])

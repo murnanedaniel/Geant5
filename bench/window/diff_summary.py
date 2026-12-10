@@ -12,9 +12,9 @@ from collections import defaultdict
 REASONS = {
     "renumbered": "a particle recorded only for a late hit: the particle ids shift",
     "subset": "a particle recorded only for a late hit: its row is missing, all other rows are the same",
-    "moved": "link moved from such a particle to its nearest relative",
-    "vertex": "number of a truth vertex: it counts the particles before it, so it is lower",
-    "stopped": "end of a particle: where the limit stopped it",
+    "moved": "link of such a particle: now to its nearest relative",
+    "vertex": "number of a truth vertex: lower by at most the number of missing particles (a bound)",
+    "stopped": "end of a particle: allowed to differ, not checked one by one",
     "DIFFERENT": "OPEN: no checked reason",
 }
 
@@ -39,6 +39,8 @@ def main(files):
         sys.exit("a column is missing in a part of the events")
     print("%d events; particles only in the reference %d, only in the candidate %d; particles with another end %d\n"
           % (events, particles["ref"], particles["cand"], particles["end_differs"]))
+    print("%d cells in which deposits became one entry; %d groups of particles with the same birth of which the candidate lacks some\n"
+          % (particles["merged_cells"], particles["ambiguous"]))
     tables = defaultdict(dict)
     for c, kinds in columns.items():
         t, col = c.split("/", 1)

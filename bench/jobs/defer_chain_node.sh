@@ -51,12 +51,15 @@ for truth in ${G5_DEFER_TRUTH:-birth keep}; do
         done; python3 $0/bitwise.py compare "$1/fp_defer_$2.json" "$1/fp_limit_$2.json" --json "$3/geant4_window.json"' \
         "$G5_REPO_DIR/bench/gate" "$w" "$truth" "$r" > "$r/geant4_window.txt" 2>&1
     tail -n 1 "$r/geant4_window.txt"
+    # The particles differ by construction, so the comparison has to exist and to hold all events and no more; its verdict is read by hand.
+    python3 -c 'import json, sys; d = json.load(open(sys.argv[1])); sys.exit(not (d["events_compared"] == int(sys.argv[2]) and not d["events_only_in_reference"] and not d["events_only_in_candidate"]))' \
+        "$r/geant4_window.json" "$nev" || { stamp "Geant4 files: no complete comparison"; bad=1; }
     ( export G5_ORDER_CHAIN_EVENTS="$per" G5_ORDER_CHAIN_RUNS="$procs"; source "$here/order_chain.sh" "$w/defer_$truth" "$w/limit_$truth" "$r" ) > "$r/chain.log" 2>&1
     stamp "chain $truth: $(grep -h "verdict" "$r/chain.log" | tail -1)"
     c="$w/order_chain_defer_${truth}_limit_$truth"
     inimage python3 "$G5_REPO_DIR/bench/window/table_diff.py" "$c/ref/parquet" "$c/cand/parquet" --events "$nev" --workers 64 --json "$r/table_diff.json" > "$r/table_diff.txt" 2>&1
     rc=$?; [ -z "${G5_DEFER_KEEP:-}" ] || { mkdir -p "$G5_DEFER_KEEP/$truth/defer" "$G5_DEFER_KEEP/$truth/limit"
         cp -r "$c/ref/parquet" "$G5_DEFER_KEEP/$truth/defer/"; cp -r "$c/cand/parquet" "$G5_DEFER_KEEP/$truth/limit/"; }
-    stamp "published tables $truth: rc=$rc $(tail -1 "$r/table_diff.txt")"; [ $rc = 2 ] && bad=1
+    stamp "published tables $truth: rc=$rc $(tail -1 "$r/table_diff.txt")"; [ $rc = 0 ] || bad=1
 done
 stamp "node done"; exit $bad
