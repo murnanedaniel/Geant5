@@ -37,6 +37,7 @@ nav:
   - Particle writer in tracking: benchmarks/particle_writer.md
   - Perigee in the particle writer: benchmarks/perigee.md
   - Generation on the whole node: benchmarks/generation_packed.md
+  - Where the CPU of generation goes: benchmarks/generation_profile.md
   - "Integrating out steps": benchmarks/integrate_out.md
   - Physics gate: benchmarks/physics_gate.md
   - Readout window: benchmarks/readout_window.md

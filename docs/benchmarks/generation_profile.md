@@ -6,7 +6,13 @@ Only changes that keep every event are measured here. The table of targets also 
 
 ## Result
 
-@@RESULT@@
+- The channel jobs of MadGraph hold 99.3% of the CPU. Tree-level matrix elements are most of it, and the loops are 10%.
+- Wider vector instructions without fused multiply-add (`-O3 -march=znver3 -ffp-contract=off`) keep every parton event of the
+  `-O3` build. They save 4.6% of the node time on the node where both builds completed.
+- With half as many runs again on the node, the same build saves another 2.5% on average over two nodes. The cost is then
+  26.4 node-ms per event.
+- The channel weight computes the same Born matrix element twice for part of the points. Copying the repeated ones is the next
+  exact change to measure.
 
 ## Correction to the first profile
 
@@ -89,18 +95,66 @@ copies such repeated evaluations is the next change to measure (branch `wp3/gene
 
 ## Wider vector instructions without fused multiply-add
 
-@@VEC@@
+Fused multiply-add changes the last digits of the events, and the build with it did not pass the gate
+([compiler options](generation_packed.md#compiler-options)). `-ffp-contract=off` switches it off and keeps the wider vector
+instructions. Plan: `bench/generation/o3vec.plan`.
+
+| Job, node | Build | Events out | node-ms per event | CPU of the channel jobs |
+|---|---|---|---|---|
+| 62960686, nid200037 | `-O3` | 129,730 | 28.84 | 851,517 s |
+| 62960686, nid200037 | `-O3`, wider vectors | 129,730 | 27.50 | 807,260 s |
+| 62960686, nid200038 | `-O3` | shower failed | no figure | 830,319 s |
+| 62960686, nid200038 | `-O3`, wider vectors | 129,586 | 26.73 | 785,725 s |
+| 62950091, nid200031 | wider vectors | 129,820 | 26.53 | |
+| 62950091, nid200031 | wider vectors and fused multiply-add | 129,958 | 23.35 | |
+
+The CPU is lower by 5.2% on the first node and by 5.4% on the second. The ledger row is the mean of the two nodes of job
+62960686, 27.1 node-ms per event.
+
+### Identity
+
+On nid200037 all 280,000 parton records are identical as printed, optional weights included, and the 16 runs
+are equal after merging (summaries at four digits). In job 62950091 another 280,000 records are identical to those of the
+default build with the same seeds. The `<init>` blocks with the cross-sections are identical too. So this build needs no gate of its own.
+
+### One failed pack
+
+On nid200038 the last pack, with `-O3`, generated its parton events, and then the shower ended after
+0.2 s in all 16 runs. The event files and the error messages were deleted with the node-local directory, so we do not know
+the cause. Its 9,275 channel jobs have the same logs as those of the other build, apart from times, so the generation itself was sound. The
+`-O3` process of the first node, built by the same script, showered normally. No records of this pack could be compared.
+
+### Against the build with fused multiply-add
+
+Without fused multiply-add the build costs 13.6% more than with it. That is beyond the limit of 8% set in the
+[plan for a second measurement](generation_packed.md#plan-for-a-second-measurement-of--marchznver3). This second
+measurement has not been made. It is on hold.
 
 ## More runs than slots
 
-@@DENSE@@
+At the end of a run some cores of its slot are idle, and at the end of a wave whole slots are empty. Together this is 2.4
+node-ms per event. More runs than 16 fill these threads, and every run stays exactly the same.
+
+We first estimated the gain with a model. It replays the recorded CPU of every channel job of the 48 `-O3` runs and shares the
+node between the running jobs. It finds -2.0% for 24 runs. Even 32 runs give only -2.6%. The gain is small because
+a hardware thread on a full node runs at about 0.43 of its speed on a nearly idle one. So an idle thread costs much less than its share.
+
+The measurement has 24 runs of 16 cores, with the build without fused multiply-add:
+
+| Node | 16 runs | 24 runs | Change | Busy, 16 and 24 runs | Peak RSS, 24 runs |
+|---|---|---|---|---|---|
+| nid200037 | 27.50 | 26.72 | -2.8% | 89%, 92% | 97.6 GiB |
+| nid200038 | 26.73 | 26.11 | -2.3% | 89%, 92% | 97.8 GiB |
+
+This agrees with the model. The 16 seeds that both layouts share gave the same 280,000 parton records on each node, and the same
+merged events. A wave takes about 5,100 s in place of 3,500 s.
 
 ## Ranked targets
 
 | Target | Expected saving, node-ms per event | Events | State |
 |---|---|---|---|
 | Fewer negative weights (folding, MC@NLO-Delta) | up to a factor of 3 in events needed | change | needs a ruling of the PI |
-| Fused multiply-add (`-march=znver3`) | 3 to 4 | change in the last digits | 16 of 17 gate quantities, on hold |
+| Fused multiply-add (`-march=znver3`) | about 3 | change in the last digits | 16 of 17 gate quantities, on hold |
 | Repeated Born evaluations copied | 3 to 4 | same | prototype, identical in tests on single channels |
 | Larger chunks of 200 events | up to 10% of the CPU | change | needs the gate, the reason is unknown |
 | Loop matrix elements | at most 2.8 | depends | no exact idea yet |
@@ -126,4 +180,5 @@ support the statement that only rounding changes. Whether that replaces the gate
 - The profile holds user-space samples of one node per build.
 - The model for more slots uses the recorded CPU of the jobs of job 62945517 and one assumption on the throughput of hardware
   threads.
-@@MISS@@
+- The gain of the wider vectors in node time rests on one node with both builds complete. The CPU is from two.
+- The order of the packs differs between the nodes, but a drift of a node during the job would still enter each comparison.
