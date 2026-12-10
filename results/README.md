@@ -152,5 +152,61 @@ subdirectory per candidate patch. The jobs ran at the commits tagged `exact-<job
 | 62911001 | interactive, 2 | long runs of the stock image build and the present cross-section patch |
 | 62916679 | debug, 1 | the three patches together: threaded gate (16 x 8) on the seeding patch |
 | 62916680 | interactive, 2 | the three patches together: one-thread gate, paired timing, long run, allocation count; long run of the stock image build |
+| 62917637 | debug, 2 | the three patches together: one-thread gate with the suspend test; memory check of four builds on one node (control, truth handler, truth handler without the adopt change, the three patches) |
 
 `plugin_files.tar.gz` holds the per-worker files of the benchmark plugin; `bench/paired_timing.py` reads them.
+
+## build-level-2026-12-09
+
+Build-level candidates on the combined exact build (`docs/benchmarks/build_level.md`), from
+`bench/jobs/buildopt_role.sh`. One directory per job, one `build-<variants>` directory per node, with the gate
+pools, fingerprints, comparisons and paired timings of the variants named in it.
+
+| Job | QOS, nodes | Content |
+|---|---|---|
+| 62921184 | debug, 2 | screen and one-thread gate: LTO, link options, LTO with link options, TBB allocator; the LTO node reached the time limit after its fingerprints |
+| 62922401 | debug, 3 | one-thread and threaded gate of link options and LTO with link options; instrumented build and training run for the profile; first TLS build (failed in the DD4hep configure) |
+| 62922672 | debug, 2 | profile-guided build, both gates; TLS `initial-exec` with and without preloading |
+| 62922744 | debug, 1 | stock image build against the same under the TBB allocator, with the order-insensitive comparison |
+| 62923165 | debug, 1 | BOLT base build, failed (too many open files at 256 build jobs) |
+| 62923237 | interactive, 4 | long runs: stock, combined, LTO with link options, profile-guided |
+| 62923253 | debug, 2 | BOLT on LTO with link options: instrumented run and rewrite; TLS preloaded, both gates |
+| 62923594 | debug, 2 | BOLT, both gates (the second node did not start: log file name too long) |
+| 62923936 | debug, 1 | BOLT on the profile-guided build: instrumented run and rewrite |
+| 62924166 | debug, 2 | profile-guided with BOLT and with TLS preloaded, both gates |
+| 62924497 | debug, 1 | `-march=znver3` with and without FMA contraction |
+| 62924947 | debug, 1 | sensitive detectors created in name order, under glibc and the TBB allocator, against the combined build (`docs/benchmarks/hit_order.md`) |
+
+`llvm-bolt` was built in job 62922691 (debug, 1 node; no result files beyond its log).
+
+## calo-steps-2026-12-09
+
+The calorimeter stepping study (`docs/benchmarks/calo_steps.md`): G4HepEm variants, their gates, the timing screens
+and the slab trace. `gate/` holds the gate results (`gate8_<variant>`, `gate24_<variant>`, `gate80_<variant>`; the
+`subset_<n>.txt` files list the paired reference runs) and `grid_table.py`, which tabulates them.
+
+| Job | QOS, nodes | What |
+|---|---|---|
+| 62917968 | interactive, 4 | long runs of `stock`, `combined`, `hepem`, `hepem_wdt`; screens; step profile and time table |
+| 62918934 | interactive, 4 | `hepem_wdt` gate at 80 runs: Geant4 stage and part of the chain (container starts failed) |
+| 62920394, 62920975 | debug, 1 | the missing chain stages of 62918934 (62920394 failed the same way) |
+| 62920399 | interactive, 4 | `hepem` at 80 runs: the Geant4 stage, then cancelled when the 8-run grid had failed it; no gate |
+| 62921743 | interactive, 4 | diagnosis grid at 8 runs, with the `combined` control |
+| 62924954 | debug, 1 | timing screens of the grid variants |
+| 62924976 | interactive, 1 | `hepem_nomsteps_wdt` at 8 runs |
+| 62926880 | interactive, 1 | runs 1016 to 1046 of `hepem_nomsteps_wdt` and `hepem_g_wdt` (24-run gate) |
+| 62926964 | debug, 1 | timing screens on the profile-guided build of WP2 |
+| 62931561 | interactive, 4 | runs 1048 to 1158 of `hepem_g_wdt` (80-run gate); marked FAILED by a wrong count in the node script, all 56 summaries complete |
+| 62932022 | debug, 1 | 64-event shadow trace of the ECal steps (`slab64/`) |
+
+## after-geant4-2026-12-09
+
+Page: `docs/benchmarks/after_geant4.md`. Job scripts: `bench/jobs/wp8_*.sh`.
+
+| Job | Queue, nodes | Content |
+|---|---|---|
+| 62932391 | debug, 1 | profile of the four stages and test of the output location |
+| 62936079 | debug, 3 | earlier layouts against the changed chain; changed packaging ran out of memory, then the time limit |
+| 62938091 | debug, 1 | tables and packaging again, written over those of 62936079, with both comparisons |
+| 62941025 | debug, 1 | tables and packaging of runs 0 to 15 with the fixed code, and the page cache test; outputs in node-local memory; `empty_collection.json` is from a login node |
+| 62938932 | debug, 2 | the changed chain on one node with 64 distinct inputs; the second node with the particle writer of R01; time limit reached after all stages |

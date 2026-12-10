@@ -1,0 +1,2 @@
+variant pgo-gen key 0bd551e9ec26 cxx='-march=x86-64 -mtune=generic -fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt -fprofile-generate -fprofile-update=atomic' ld='-Wl,-Bsymbolic-functions' cmake='-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON'
+build_pgo-gen rc=0 wall_s=328

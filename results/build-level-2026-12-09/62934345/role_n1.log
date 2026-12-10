@@ -1,0 +1,11 @@
+[23:08:02 nid007014] role build:pgo-tlsp, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62934345/build-s01-16x16, commit 59147fea8a3d6913ccbfae8ea65752bbc3c0c792
+[23:08:03 nid007014] builds: pgo-tls
+variant pgo-tls key 834c97d584cb cxx='-march=x86-64 -mtune=generic -fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt -fprofile-use -fprofile-correction -Wno-missing-profile -Wno-error=coverage-mismatch' ld='-Wl,-Bsymbolic-functions' cmake='-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DGEANT4_BUILD_TLS_MODEL=initial-exec -DDD4HEP_IGNORE_GEANT4_TLS=True'
+build_pgo-tls rc=0 from cache /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/builds/pgo-tls-834c97d584cb.tar
+build_mt_pgo-tls rc=0 from cache /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/builds/pgo-tls-834c97d584cb-mt.tar
+[23:08:09 nid007014] layout gate pgo-tlsp 16x16: 16 x 16 x 16 events
+16 files, 256 events, 0 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62934345/build-s01-16x16/fingerprint_layoutgate_16x16.json
+[23:10:26 nid007014] long run pgo-tlsp 16x16: 16 x 16 x 1024 events
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62934345/build-s01-16x16/throughput_16x16_longrun_pgo-tlsp_16x16.json
+throughput 16x16: 21563.5 events/node-hour steady, 20914.3 outer, peak node 155.95 GB, worker peak 10432.5 MB
+[23:57:36 nid007014] role build:pgo-tlsp done

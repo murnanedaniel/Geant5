@@ -1,0 +1,55 @@
+[23:02:42 nid005098] role build:pgo-tlsp,pgo-tlsp-truth-back,pgo-tlsp-truth-all, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62934558/build-truthgate2, commit b6b771e0e4c5eab50bc8f189ec2b4790a51c140a
+[23:02:42 nid005098] builds: pgo-tls
+variant pgo-tls key 834c97d584cb cxx='-march=x86-64 -mtune=generic -fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt -fprofile-use -fprofile-correction -Wno-missing-profile -Wno-error=coverage-mismatch' ld='-Wl,-Bsymbolic-functions' cmake='-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DGEANT4_BUILD_TLS_MODEL=initial-exec -DDD4HEP_IGNORE_GEANT4_TLS=True'
+build_pgo-tls rc=0 from cache /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/builds/pgo-tls-834c97d584cb.tar
+[23:02:48 nid005098] gate: pgo-tlsp pgo-tlsp-truth-back pgo-tlsp-truth-all side by side
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62934558/build-truthgate2/fingerprint_gate_pgo-tlsp.json
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62934558/build-truthgate2/fingerprint_gate_pgo-tlsp-truth-back.json
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62934558/build-truthgate2/fingerprint_gate_pgo-tlsp-truth-all.json
+pgo-tlsp vs pgo-tlsp-truth-back: DIFFERENT
+pgo-tlsp vs pgo-tlsp-truth-all: BIT-IDENTICAL
+== pgo-tlsp vs pgo-tlsp-truth-back
+{
+ "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62934558/build-truthgate2/plugin_gate_pgo-tlsp",
+ "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62934558/build-truthgate2/plugin_gate_pgo-tlsp-truth-back",
+ "workers": 32,
+ "loop": {
+  "pairs": 32,
+  "reference_s": 5638.902,
+  "candidate_s": 5636.763,
+  "ratio_of_sums": 0.99962,
+  "mean_log_ratio": -0.0002,
+  "stderr_log_ratio": 0.00339
+ },
+ "event": {
+  "pairs": 224,
+  "reference_s": 4925.654,
+  "candidate_s": 4925.482,
+  "ratio_of_sums": 0.99997,
+  "mean_log_ratio": -0.00036,
+  "stderr_log_ratio": 0.00125
+ }
+}
+== pgo-tlsp vs pgo-tlsp-truth-all
+{
+ "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62934558/build-truthgate2/plugin_gate_pgo-tlsp",
+ "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62934558/build-truthgate2/plugin_gate_pgo-tlsp-truth-all",
+ "workers": 32,
+ "loop": {
+  "pairs": 32,
+  "reference_s": 5638.902,
+  "candidate_s": 5625.164,
+  "ratio_of_sums": 0.99756,
+  "mean_log_ratio": -0.00254,
+  "stderr_log_ratio": 0.00334
+ },
+ "event": {
+  "pairs": 224,
+  "reference_s": 4925.654,
+  "candidate_s": 4916.261,
+  "ratio_of_sums": 0.99809,
+  "mean_log_ratio": -0.00236,
+  "stderr_log_ratio": 0.0012
+ }
+}
+[23:08:42 nid005098] role build:pgo-tlsp,pgo-tlsp-truth-back,pgo-tlsp-truth-all done

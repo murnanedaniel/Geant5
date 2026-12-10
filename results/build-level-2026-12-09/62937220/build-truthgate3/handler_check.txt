@@ -1,0 +1,54 @@
+== gate
+events                                 256
+particles stock                        1977832
+particles expected                     535132
+particles handler                      535164
+expected, not in handler               0
+in handler, not expected               32
+extra, in stock record                 0
+extra, born outside                    0
+extra, ends inside                     0
+extra, inner hits                      0
+extra, muon hits                       0
+extra, calo hits                       0
+different, link to an extra particle   437
+link                                      links      moved  different
+PixelBarrelReadout                       207473          0          0
+PixelEndcapReadout                       122710          0          0
+ShortStripBarrelReadout                  246434          0          0
+ShortStripEndcapReadout                  178658          0          0
+LongStripBarrelReadout                   164208          0          0
+LongStripEndcapReadout                   151846          0          0
+MuonBarrelHits                            30360      27979          9
+MuonEndcapHits                           818412     794463        193
+ECalBarrelCollectionContributions      28933823   21948371          0
+ECalEndcapCollectionContributions      30952741   26422147         21
+HCalBarrelCollectionContributions       4053928    2691742          0
+HCalEndcapCollectionContributions       9948546    7801106        214
+== mt
+events                                 256
+particles stock                        1955338
+particles expected                     532270
+particles handler                      532311
+expected, not in handler               0
+in handler, not expected               41
+extra, in stock record                 1
+extra, born outside                    1
+extra, ends inside                     0
+extra, inner hits                      0
+extra, muon hits                       1
+extra, calo hits                       1
+different, link to an extra particle   514
+link                                      links      moved  different
+PixelBarrelReadout                       210818          0          0
+PixelEndcapReadout                       122645          0          0
+ShortStripBarrelReadout                  249582          0          0
+ShortStripEndcapReadout                  178728          0          0
+LongStripBarrelReadout                   162896          0          0
+LongStripEndcapReadout                   150948          0          0
+MuonBarrelHits                            30927      28595         17
+MuonEndcapHits                           791894     769101        234
+ECalBarrelCollectionContributions      29156985   22155318          0
+ECalEndcapCollectionContributions      31192889   26645101        101
+HCalBarrelCollectionContributions       4012260    2663133          0
+HCalEndcapCollectionContributions       9899787    7788032        162

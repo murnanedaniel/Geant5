@@ -1,0 +1,7 @@
+[23:14:44 nid005639] stage old_digi
+{"schema": "geant5-chain-stage/1", "stage": "digi", "label": "old_digi", "date_utc": "2026-12-09T23:32:41Z", "slurm_job_id": "62936079", "host": "nid005639", "git_commit": "2d5a27d4277374cea182f737b8d
+[23:32:41 nid005639] stage old_digi rc=1
+[23:32:41 nid005639] stage old_pandora
+{"schema": "geant5-chain-stage/1", "stage": "pandora", "label": "old_pandora", "date_utc": "2026-12-09T23:34:42Z", "slurm_job_id": "62936079", "host": "nid005639", "git_commit": "2d5a27d4277374cea182f
+[23:34:42 nid005639] stage old_pandora rc=0
+[23:34:42 nid005639] node 1 done

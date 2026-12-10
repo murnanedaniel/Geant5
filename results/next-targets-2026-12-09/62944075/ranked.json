@@ -1,0 +1,301 @@
+{
+ "samples": 342930,
+ "header": "parts=64 read=343965 used=342930 cut=3227 window_s=90.373 workers=16",
+ "rows": [
+  {
+   "row": "hadronic: Bertini cascade",
+   "share": 0.09676901991660106,
+   "stat_error": 0.0005312090086462614
+  },
+  {
+   "row": "e-, e+: multiple scattering, scattering",
+   "share": 0.09231621613740414,
+   "stat_error": 0.0005188433537545733
+  },
+  {
+   "row": "stepping loop itself",
+   "share": 0.069387338523897,
+   "stat_error": 0.00044981856431670913
+  },
+  {
+   "row": "navigation: locate and touchables",
+   "share": 0.06916863499839618,
+   "stat_error": 0.00044910910817201074
+  },
+  {
+   "row": "navigation: ComputeStep",
+   "share": 0.05781063190738635,
+   "stat_error": 0.00041058314642430596
+  },
+  {
+   "row": "truth handler: start and end of every track",
+   "share": 0.052996238299361384,
+   "stat_error": 0.00039311515114280875
+  },
+  {
+   "row": "charged: energy loss along the step, fluctuations",
+   "share": 0.04420727262123465,
+   "stat_error": 0.00035904106311192106
+  },
+  {
+   "row": "charged: energy loss, step length",
+   "share": 0.04397107281369376,
+   "stat_error": 0.0003580805988304602
+  },
+  {
+   "row": "e-, e+: multiple scattering, step limit",
+   "share": 0.04224477298574053,
+   "stat_error": 0.00035098111603453777
+  },
+  {
+   "row": "slab walk: geometry and bookkeeping",
+   "share": 0.040346426384393314,
+   "stat_error": 0.0003430044837729592
+  },
+  {
+   "row": "slab walk: cross sections and processes",
+   "share": 0.03230396873997609,
+   "stat_error": 0.00030692000806076296
+  },
+  {
+   "row": "transportation, other",
+   "share": 0.02893593444726329,
+   "stat_error": 0.0002904798530541587
+  },
+  {
+   "row": "field propagation: integration",
+   "share": 0.026763479427288368,
+   "stat_error": 0.0002793627821887263
+  },
+  {
+   "row": "photons: interactions",
+   "share": 0.025185897996675706,
+   "stat_error": 0.000271004174255116
+  },
+  {
+   "row": "hadronic: cross sections",
+   "share": 0.023821187997550522,
+   "stat_error": 0.0002635596781675169
+  },
+  {
+   "row": "hits: sensitive detectors",
+   "share": 0.02349750677980929,
+   "stat_error": 0.00026176293532441326
+  },
+  {
+   "row": "charged: energy loss along the step, other",
+   "share": 0.021753710669815997,
+   "stat_error": 0.0002518627461194901
+  },
+  {
+   "row": "hadronic: other final states",
+   "share": 0.020645612807278453,
+   "stat_error": 0.00024536417307278606
+  },
+  {
+   "row": "truth handler: end of event",
+   "share": 0.019878692444522207,
+   "stat_error": 0.00024076378797384908
+  },
+  {
+   "row": "navigation: safety for multiple scattering",
+   "share": 0.017306738984632433,
+   "stat_error": 0.00022464920300657756
+  },
+  {
+   "row": "charged: delta electrons and bremsstrahlung",
+   "share": 0.016029510395707578,
+   "stat_error": 0.000216200845992593
+  },
+  {
+   "row": "field propagation: field value",
+   "share": 0.014880587875076547,
+   "stat_error": 0.00020830865015817788
+  },
+  {
+   "row": "track start and end",
+   "share": 0.014559822704341994,
+   "stat_error": 0.0002060512737518387
+  },
+  {
+   "row": "user stepping actions",
+   "share": 0.014139911935380398,
+   "stat_error": 0.00020305823764096097
+  },
+  {
+   "row": "event loop and track loop",
+   "share": 0.013909544221852857,
+   "stat_error": 0.00020139733064861057
+  },
+  {
+   "row": "other electromagnetic processes",
+   "share": 0.013346747149564051,
+   "stat_error": 0.00019728087103003934
+  },
+  {
+   "row": "output",
+   "share": 0.011582538710524014,
+   "stat_error": 0.00018378037799654425
+  },
+  {
+   "row": "no event-loop frame",
+   "share": 0.009410083690549092,
+   "stat_error": 0.00016565097759570506
+  },
+  {
+   "row": "field propagation: navigation",
+   "share": 0.009197212259061616,
+   "stat_error": 0.00016376661221939137
+  },
+  {
+   "row": "other user actions",
+   "share": 0.008392383285218557,
+   "stat_error": 0.0001564371572157777
+  },
+  {
+   "row": "navigation: safety, other",
+   "share": 0.008278657451958125,
+   "stat_error": 0.00015537359583305303
+  },
+  {
+   "row": "photons: step length",
+   "share": 0.007780013413816231,
+   "stat_error": 0.00015062166121534957
+  },
+  {
+   "row": "step limiter and user cuts",
+   "share": 0.005345114163240312,
+   "stat_error": 0.00012484632215675295
+  },
+  {
+   "row": "stacking",
+   "share": 0.0029539556177645586,
+   "stat_error": 9.281095537188084e-05
+  },
+  {
+   "row": "decay",
+   "share": 0.0008835622430233576,
+   "stat_error": 5.075932460131576e-05
+  }
+ ],
+ "cross_cut": [
+  {
+   "kind": "random numbers",
+   "share": 0.04027935730323973
+  },
+  {
+   "kind": "libc and C++ runtime",
+   "share": 0.026471874726620593
+  },
+  {
+   "kind": "libm (log, exp, pow, ...)",
+   "share": 0.02627066748315983
+  },
+  {
+   "kind": "allocation and free",
+   "share": 0.013641267897238504
+  }
+ ],
+ "self": [
+  {
+   "function": "G4SteppingManager::Stepping@libG4tracking.so",
+   "share": 0.05353570699559677
+  },
+  {
+   "function": "dd4hep::sim::Geant4ParticleHandler::end@libDDG4.so.1.32",
+   "share": 0.04025019683317295
+  },
+  {
+   "function": "G4UrbanMscModel::SampleCosineTheta@libG4processes.so",
+   "share": 0.037599510104102875
+  },
+  {
+   "function": "G4Navigator::LocateGlobalPointAndSetup@libG4geometry.so",
+   "share": 0.03266264252179745
+  },
+  {
+   "function": "G4VoxelNavigation::ComputeStep@libG4geometry.so",
+   "share": 0.031169626454378443
+  },
+  {
+   "function": "G4UrbanFluctuation::SampleGlandz@libG4processes.so",
+   "share": 0.026716822675181523
+  },
+  {
+   "function": "[unknown]@libm.so.6",
+   "share": 0.02519464613769574
+  },
+  {
+   "function": "G4VEnergyLossProcess::AlongStepDoIt@libG4processes.so",
+   "share": 0.019811623363368617
+  },
+  {
+   "function": "(anonymous namespace)::G5SlabWalkManager::walk@libGeant5Bench.so",
+   "share": 0.016536902574869505
+  },
+  {
+   "function": "G4UrbanMscModel::ComputeTruePathLengthLimit@libG4processes.so",
+   "share": 0.0150438865074505
+  },
+  {
+   "function": "G4TouchableHistory::GetVolume@libG4geometry.so",
+   "share": 0.014924328580176713
+  },
+  {
+   "function": "G4VEnergyLossProcess::ComputeLambdaForScaledEnergy@libG4processes.so",
+   "share": 0.014341119178841163
+  },
+  {
+   "function": "G4UrbanMscModel::SampleScattering@libG4processes.so",
+   "share": 0.013667512320298603
+  },
+  {
+   "function": "G4GammaGeneralProcess::TotalCrossSectionPerVolume@libG4physicslists.so",
+   "share": 0.013480885311871227
+  },
+  {
+   "function": "G4VEnergyLossProcess::PostStepGetPhysicalInteractionLength@libG4processes.so",
+   "share": 0.013238853410316975
+  },
+  {
+   "function": "G4VEnergyLossProcess::AlongStepGetPhysicalInteractionLength@libG4processes.so",
+   "share": 0.012646895867961392
+  },
+  {
+   "function": "G4Transportation::AlongStepGetPhysicalInteractionLength@libG4processes.so",
+   "share": 0.012019945761525676
+  },
+  {
+   "function": "G4ClassicalRK4::DumbStepper@libG4geometry.so",
+   "share": 0.011325926573936372
+  },
+  {
+   "function": "G4Navigator::ComputeStep@libG4geometry.so",
+   "share": 0.01127635377482285
+  },
+  {
+   "function": "CLHEP::MixMaxRng::flatArray@libCLHEP-2.4.7.2.so",
+   "share": 0.011022657685241886
+  },
+  {
+   "function": "G4NormalNavigation::ComputeStep@libG4geometry.so",
+   "share": 0.010465692706966435
+  },
+  {
+   "function": "G4UrbanMscModel::ComputeGeomPathLength@libG4processes.so",
+   "share": 0.010252821275478961
+  },
+  {
+   "function": "dd4hep::sim::Geant4ParticleHandler::rebaseSimulatedTracks@libDDG4.so.1.32",
+   "share": 0.009445076254629224
+  },
+  {
+   "function": "G4NucleiModel::generateInteractionPartners@libG4processes.so",
+   "share": 0.00930802204531537
+  },
+  {
+   "function": "G4SafetyCalculator::SafetyInCurrentVolume@libG4geometry.so",
+   "share": 0.009165135741988161
+  }
+ ]
+}

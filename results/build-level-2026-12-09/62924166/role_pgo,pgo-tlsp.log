@@ -1,0 +1,39 @@
+[17:37:12 nid005487] role build:pgo,pgo-tlsp, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62924166/build-pgo_pgo-tlsp, commit a7c85a47816ea367b3acfaaf998278f4a6601cf7
+[17:37:12 nid005487] builds: pgo pgo-tls
+variant pgo key 930bd813d016 cxx='-march=x86-64 -mtune=generic -fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt -fprofile-use -fprofile-correction -Wno-missing-profile -Wno-error=coverage-mismatch' ld='-Wl,-Bsymbolic-functions' cmake='-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON'
+build_pgo rc=0 from cache /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/builds/pgo-930bd813d016.tar
+build_mt_pgo rc=0 from cache /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/builds/pgo-930bd813d016-mt.tar
+variant pgo-tls key bb82925ba173 cxx='-march=x86-64 -mtune=generic -fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt -fprofile-use -fprofile-correction -Wno-missing-profile -Wno-error=coverage-mismatch' ld='-Wl,-Bsymbolic-functions' cmake='-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DGEANT4_BUILD_TLS_MODEL=initial-exec -DDD4HEP_IGNORE_GEANT4_TLS=True'
+build_pgo-tls rc=0 wall_s=205
+build_mt_pgo-tls rc=0 wall_s=81
+[17:42:05 nid005487] gate: pgo pgo-tlsp side by side
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62924166/build-pgo_pgo-tlsp/fingerprint_gate_pgo.json
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62924166/build-pgo_pgo-tlsp/fingerprint_gate_pgo-tlsp.json
+pgo vs pgo-tlsp: BIT-IDENTICAL
+== pgo vs pgo-tlsp
+{
+ "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62924166/build-pgo_pgo-tlsp/plugin_gate_pgo",
+ "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62924166/build-pgo_pgo-tlsp/plugin_gate_pgo-tlsp",
+ "workers": 32,
+ "loop": {
+  "pairs": 32,
+  "reference_s": 5737.384,
+  "candidate_s": 5542.21,
+  "ratio_of_sums": 0.96598,
+  "mean_log_ratio": -0.03474,
+  "stderr_log_ratio": 0.00121
+ },
+ "event": {
+  "pairs": 224,
+  "reference_s": 5010.92,
+  "candidate_s": 4842.288,
+  "ratio_of_sums": 0.96635,
+  "mean_log_ratio": -0.03415,
+  "stderr_log_ratio": 0.00064
+ }
+}
+[17:47:04 nid005487] threaded gate: pgo pgo-tlsp, 16 x 8 x 16 events each, side by side
+16 files, 256 events, 0 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62924166/build-pgo_pgo-tlsp/fingerprint_mt_pgo.json
+16 files, 256 events, 0 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62924166/build-pgo_pgo-tlsp/fingerprint_mt_pgo-tlsp.json
+pgo vs pgo-tlsp: BIT-IDENTICAL
+[17:50:04 nid005487] role build:pgo,pgo-tlsp done

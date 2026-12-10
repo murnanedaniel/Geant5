@@ -1,0 +1,21 @@
+{
+ "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62922744/build-image_image-tbbmalloc/plugin_gate_image",
+ "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62922744/build-image_image-tbbmalloc/plugin_gate_image-tbbmalloc",
+ "workers": 32,
+ "loop": {
+  "pairs": 32,
+  "reference_s": 7233.98,
+  "candidate_s": 6926.524,
+  "ratio_of_sums": 0.9575,
+  "mean_log_ratio": -0.04338,
+  "stderr_log_ratio": 0.00126
+ },
+ "event": {
+  "pairs": 224,
+  "reference_s": 6309.595,
+  "candidate_s": 6046.852,
+  "ratio_of_sums": 0.95836,
+  "mean_log_ratio": -0.04182,
+  "stderr_log_ratio": 0.00078
+ }
+}

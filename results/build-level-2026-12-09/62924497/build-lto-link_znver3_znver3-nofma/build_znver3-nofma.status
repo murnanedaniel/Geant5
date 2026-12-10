@@ -1,0 +1,2 @@
+variant znver3-nofma key 56504b6e765e cxx='-march=x86-64 -mtune=generic -fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt -march=znver3 -mtune=znver3 -ffp-contract=off' ld='-Wl,-Bsymbolic-functions' cmake='-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON'
+build_znver3-nofma rc=0 wall_s=234

@@ -1,0 +1,7 @@
+[16:10:32 nid005090] role build:pgo-gen, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62922401/build-pgo-gen, commit 77ea372ab9fcf2ad18d142676e2e1941f2c19b53
+[16:10:32 nid005090] builds: pgo-gen
+variant pgo-gen key 0bd551e9ec26 cxx='-march=x86-64 -mtune=generic -fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt -fprofile-generate -fprofile-update=atomic' ld='-Wl,-Bsymbolic-functions' cmake='-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON'
+build_pgo-gen rc=0 wall_s=328
+[16:16:10 nid005090] training run of pgo-gen
+profile /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/builds/profile-pgo-gen-0bd551e9ec26-62922401.tar files 3545 sha256 265eb6ce6dcde3b07f5ac38c5c8a0c11f869e8e0ce902c2309a72d9b2bd6c6d3
+[16:21:41 nid005090] role build:pgo-gen done

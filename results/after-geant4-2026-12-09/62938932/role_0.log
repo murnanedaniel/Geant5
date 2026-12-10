@@ -1,0 +1,16 @@
+[00:45:54 nid005090] stage new_digi
+{"schema": "geant5-chain-stage/1", "stage": "digi", "label": "new_digi", "date_utc": "2026-12-10T00:56:17Z", "slurm_job_id": "62938932", "host": "nid005090", "git_commit": "d6feff2ae33622fc7037bdc246b
+[00:56:17 nid005090] stage new_digi rc=0
+[00:56:18 nid005090] stage new_pandora
+{"schema": "geant5-chain-stage/1", "stage": "pandora", "label": "new_pandora", "date_utc": "2026-12-10T01:01:47Z", "slurm_job_id": "62938932", "host": "nid005090", "git_commit": "d6feff2ae33622fc7037b
+[01:01:48 nid005090] stage new_pandora rc=0
+[01:01:48 nid005090] stage new_tables
+{"schema": "geant5-chain-stage/1", "stage": "tables", "label": "new_tables", "date_utc": "2026-12-10T01:08:51Z", "slurm_job_id": "62938932", "host": "nid005090", "git_commit": "d6feff2ae33622fc7037bdc
+[01:08:55 nid005090] stage new_tables rc=0
+[01:08:55 nid005090] stage new_package
+{"schema": "geant5-chain-stage/1", "stage": "package", "label": "new_package", "date_utc": "2026-12-10T01:14:26Z", "slurm_job_id": "62938932", "host": "nid005090", "git_commit": "d6feff2ae33622fc7037b
+[01:14:26 nid005090] stage new_package rc=0
+fingerprinted 80 files, 0 errors, 0 unreadable branches -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/runs/62938932/fp_new_tables.json.gz
+identical: 80 of 80 files, 1440 items, 0 unreadable; parquet byte-identical 0 of 80; missing 0, extra 0
+fingerprinted 160 files, 0 errors, 0 unreadable branches -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/runs/62938932/fp_new_package.json.gz
+[2026-12-10T01:15:42.467] error: *** STEP 62938932.0 ON nid005090 CANCELLED AT 2026-12-10T01:15:42 DUE TO TIME LIMIT ***

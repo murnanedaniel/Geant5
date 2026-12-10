@@ -1,0 +1,7 @@
+[23:15:04 nid005640] stage old_tables
+{"schema": "geant5-chain-stage/1", "stage": "tables", "label": "old_tables", "date_utc": "2026-12-09T23:20:21Z", "slurm_job_id": "62936079", "host": "nid005640", "git_commit": "2d5a27d4277374cea182f73
+[23:20:21 nid005640] stage old_tables rc=1
+[23:20:22 nid005640] stage old_package
+{"schema": "geant5-chain-stage/1", "stage": "package", "label": "old_package", "date_utc": "2026-12-09T23:22:40Z", "slurm_job_id": "62936079", "host": "nid005640", "git_commit": "2d5a27d4277374cea182f
+[23:22:41 nid005640] stage old_package rc=0
+[23:22:41 nid005640] node 2 done

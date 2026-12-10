@@ -11,6 +11,7 @@ endif()
 
 dd4hep_set_compiler_flags()
 dd4hep_add_plugin(Geant5Bench NOINSTALL
-  SOURCES src/Geant5BenchPlugin.cpp src/Geant5Telemetry.cpp
+  SOURCES src/Geant5BenchPlugin.cpp src/Geant5Telemetry.cpp src/Geant5CaloTruth.cpp src/Geant5SlabTrace.cpp
+          src/Geant5Window.cpp src/Geant5SlabWalk.cpp src/Geant5RangeCensus.cpp
   USES DD4hep::DDG4 ${Geant4_LIBRARIES}
 )

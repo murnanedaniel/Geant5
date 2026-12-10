@@ -1,0 +1,222 @@
+{
+ "events": 64,
+ "p": {
+  "rate": 0.31355,
+  "size": 0.01825,
+  "kind": 0.0007,
+  "first": 0.97415
+ },
+ "classes": {
+  "gamma:same_low": {
+   "walk": [
+    1712097,
+    176
+   ],
+   "nudge": [
+    1738033,
+    80
+   ]
+  },
+  "gamma:same_high": {
+   "walk": [
+    88852,
+    168
+   ],
+   "nudge": [
+    32040,
+    137
+   ]
+  },
+  "gamma:new_low": {
+   "walk": [
+    5403,
+    2
+   ],
+   "nudge": [
+    61937,
+    9
+   ]
+  },
+  "gamma:new_high": {
+   "walk": [
+    1587640,
+    29
+   ],
+   "nudge": [
+    1166502,
+    40
+   ]
+  },
+  "neutron:same_low": {
+   "walk": [
+    314819,
+    1
+   ],
+   "nudge": [
+    234645,
+    0
+   ]
+  },
+  "neutron:same_high": {
+   "walk": [
+    605,
+    1
+   ],
+   "nudge": [
+    128,
+    0
+   ]
+  },
+  "neutron:new_low": {
+   "walk": [
+    30499,
+    0
+   ],
+   "nudge": [
+    57376,
+    0
+   ]
+  },
+  "neutron:new_high": {
+   "walk": [
+    88231,
+    0
+   ],
+   "nudge": [
+    30034,
+    0
+   ]
+  }
+ },
+ "jumps": {
+  "walk": 377,
+  "nudge": 266
+ },
+ "expected_at_common_rate": {
+  "walk": 393.25997467327596,
+  "nudge": 249.740025326724
+ },
+ "mean_log10_size": {
+  "walk": 2.652379440742516,
+  "nudge": 2.796089424754312
+ },
+ "kinds": {
+  "gamma:new_high Transportation": [
+   1,
+   6
+  ],
+  "gamma:new_high compt": [
+   19,
+   19
+  ],
+  "gamma:new_high conv": [
+   0,
+   1
+  ],
+  "gamma:new_high phot": [
+   9,
+   14
+  ],
+  "gamma:new_low Rayl": [
+   0,
+   1
+  ],
+  "gamma:new_low Transportation": [
+   0,
+   2
+  ],
+  "gamma:new_low compt": [
+   1,
+   4
+  ],
+  "gamma:new_low phot": [
+   1,
+   2
+  ],
+  "gamma:same_high Rayl": [
+   3,
+   5
+  ],
+  "gamma:same_high Transportation": [
+   3,
+   5
+  ],
+  "gamma:same_high compt": [
+   143,
+   113
+  ],
+  "gamma:same_high phot": [
+   19,
+   14
+  ],
+  "gamma:same_low Rayl": [
+   5,
+   2
+  ],
+  "gamma:same_low Transportation": [
+   3,
+   2
+  ],
+  "gamma:same_low compt": [
+   160,
+   69
+  ],
+  "gamma:same_low phot": [
+   8,
+   7
+  ],
+  "neutron:same_high hadElastic": [
+   1,
+   0
+  ],
+  "neutron:same_low neutronInelastic": [
+   1,
+   0
+  ]
+ },
+ "first": {
+  "gamma:Rayl": [
+   1,
+   2
+  ],
+  "gamma:Transportation": [
+   5,
+   6
+  ],
+  "gamma:compt": [
+   33,
+   35
+  ],
+  "gamma:conv": [
+   5,
+   4
+  ],
+  "gamma:phot": [
+   19,
+   17
+  ],
+  "neutron:Transportation": [
+   8,
+   7
+  ],
+  "neutron:hadElastic": [
+   41,
+   45
+  ],
+  "neutron:neutronInelastic": [
+   14,
+   12
+  ]
+ },
+ "fresh": {
+  "walk": {
+   "points": 16641,
+   "largest_mm": 9.820553259487497e-09
+  },
+  "nudge": {
+   "points": 97,
+   "largest_mm": 5.9117155615240335e-12
+  }
+ },
+ "verdict": "DIFFERENT"
+}

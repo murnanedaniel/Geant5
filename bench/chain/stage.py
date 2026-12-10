@@ -26,6 +26,7 @@ import datetime
 import glob
 import json
 import os
+import shlex
 import socket
 import subprocess
 import sys
@@ -57,8 +58,22 @@ def parse_units(s):
     return out
 
 
+def profiled(cmd, unit):
+    """With G5_CPROFILE_DIR set, run the stage's Python script under cProfile, one profile per unit."""
+    d = os.environ.get("G5_CPROFILE_DIR")
+    if not d:
+        return cmd
+    for script in ("convert_reco_tables.py", "package_native_parquet.py", "pandora_reco.py", "digi_and_reco.py"):
+        cmd = cmd.replace("python3 %s" % script, "python3 -m cProfile -o %s/%s.prof %s" % (d, unit, script))
+    return cmd
+
+
 def inner_command(a, unit):
     """The command of one unit inside the image. `unit` is an int, or a shell word such as "$1"."""
+    return profiled(_inner_command(a, unit), unit)
+
+
+def _inner_command(a, unit):
     repo = a.cml_repo
     unit = str(unit)
     wrap = "python3 %s %s/units/%s.cpu.json" % (os.path.join(HERE, "cpu_wrap.py"), a.work, unit)
@@ -137,6 +152,17 @@ class Monitor(threading.Thread):
             time.sleep(self.period)
 
 
+START_ATTEMPTS = 3
+
+
+def container_did_not_start(rc, marker):
+    """podman-hpc ends with code 126 when a container cannot start, for example when its network helper fails
+    ("pasta failed", seen when many containers start at once). The first thing a unit's command does inside the
+    container is to create `marker`; if it is missing, nothing of the unit has run and the unit can start again.
+    A command that ran and itself ended with 126 has made the marker, so it is not run again."""
+    return rc == 126 and not os.path.exists(marker)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("stage", choices=["digi", "pandora", "tables", "package"])
@@ -152,6 +178,8 @@ def main():
     ap.add_argument("--cml-repo", default=os.environ.get("G5_CML_REPO"))
     ap.add_argument("--cml-setup", default=os.environ.get("G5_CML_SETUP"))
     ap.add_argument("--mounts", default=os.environ.get("G5_CML_MOUNTS", ""))
+    ap.add_argument("--network", default="host",
+                    help="podman network; the default user network failed to start ('pasta') in 2 of 112 containers")
     ap.add_argument("--podman-extra", default="", help="extra podman-hpc run arguments, e.g. '-v /tmp:/tmp'")
     ap.add_argument("--no-cache", action="store_true",
                     help="do not mount the cache directory (the harness of the first measurements, jobs 62883038 "
@@ -184,6 +212,7 @@ def main():
     pending = list(units)
     running = {}
     records = {}
+    attempts = {}
     if a.one_container:
         # One container; inside it a small scheduler keeps at most K units running, each with its own log.
         lines = ["run_unit() { ( %s ) > %s/units/$1.log 2>&1; }" % (inner_command(a, "@U@").replace("@U@", "$1"), a.work)]
@@ -192,7 +221,7 @@ def main():
         script = os.path.join(a.work, "one_container.sh")
         open(script, "w").write("\n".join(lines) + "\n")
         log = open(os.path.join(a.work, "units", "container.log"), "w")
-        cmd = (["podman-hpc", "run", "--rm"] + mounts + a.podman_extra.split()
+        cmd = (["podman-hpc", "run", "--rm", "--network", a.network] + mounts + a.podman_extra.split()
                + ["--entrypoint", "/bin/bash", image, script])
         for u in units:
             records[u] = {"unit": u, "container_start": t0}
@@ -206,19 +235,29 @@ def main():
     while pending or running:
         while pending and len(running) < a.concurrency:
             u = pending.pop(0)
+            attempts[u] = attempts.get(u, 0) + 1
             log = open(os.path.join(a.work, "units", "%d.log" % u), "w")
-            cmd = (["podman-hpc", "run", "--rm"] + mounts + a.podman_extra.split()
-                   + ["--entrypoint", "/bin/bash", image, "-c", inner_command(a, u)])
-            records[u] = {"unit": u, "container_start": time.time()}
-            running[u] = (subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT), log)
+            marker = os.path.join(a.work, "units", "%d.started%d" % (u, attempts[u]))
+            if os.path.exists(marker):
+                os.remove(marker)  # left by an earlier invocation on the same work directory
+            # Nothing of the unit runs if the marker cannot be made: the unit then ends with 1, not 126.
+            cmd = (["podman-hpc", "run", "--rm", "--network", a.network] + mounts + a.podman_extra.split()
+                   + ["--entrypoint", "/bin/bash", image, "-c", ': > %s || exit 1; %s' % (shlex.quote(marker), inner_command(a, u))])
+            records[u] = {"unit": u, "container_start": time.time(), "container_attempts": attempts[u]}
+            running[u] = (subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT), log, marker)
         time.sleep(0.5)
         for u in list(running):
-            p, log = running[u]
+            p, log, marker = running[u]
             if p.poll() is not None:
                 log.close()
+                del running[u]
+                if container_did_not_start(p.returncode, marker) and attempts[u] < START_ATTEMPTS:
+                    # The unit never ran: keep the log of the failed start and start it again.
+                    os.replace(log.name, "%s.start%d" % (log.name, attempts[u]))
+                    pending.insert(0, u)
+                    continue
                 records[u]["container_end"] = time.time()
                 records[u]["rc_container"] = p.returncode
-                del running[u]
     t1 = time.time()
     mon.stop = True
     mon.join(5)

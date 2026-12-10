@@ -1,0 +1,35 @@
+--- a/DDG4/plugins/Geant4DetectorSensitivesConstruction.cpp	2026-12-09 10:13:03.016077876 -0800
++++ b/DDG4/plugins/Geant4DetectorSensitivesConstruction.cpp	2026-12-09 10:13:03.932068944 -0800
+@@ -13,6 +13,9 @@
+ //==========================================================================
+ 
+ // Framework include files
++#include <map>
++#include <set>
++#include <string>
+ #include <DDG4/Geant4DetectorConstruction.h>
+ 
+ /// Namespace for the AIDA detector description toolkit
+@@ -84,13 +87,18 @@
+   const Geant4Kernel& kernel = context()->kernel();
+   const auto&         types  = kernel.sensitiveDetectorTypes();
+   const std::string&  dflt   = kernel.defaultSensitiveDetectorType();
+-  for( const auto& iv : p->sensitives )  {
+-    SensitiveDetector sd = iv.first;
+-    std::string nam  = sd.name();
++  // The map is ordered by the address of the SensitiveDetector objects. Create the Geant4
++  // sensitive detectors in the order of their names, so that the order does not depend on
++  // where the heap placed the objects.
++  std::map<std::string, const std::set<const TGeoVolume*>*> by_name;
++  for( const auto& entry : p->sensitives )
++    by_name.emplace(entry.first.name(), &entry.second);
++  for( const auto& iv : by_name )  {
++    std::string nam  = iv.first;
+     auto        iter = types.find(nam);
+     std::string typ  = (iter != types.end()) ? (*iter).second : dflt;
+     G4VSensitiveDetector* g4sd = this->createSensitiveDetector(typ, nam);
+-    for( const TGeoVolume* vol : iv.second )  {
++    for( const TGeoVolume* vol : *iv.second )  {
+       G4LogicalVolume* g4v = p->g4Volumes[vol];
+       if( !g4v )  {
+         except("ConstructSDandField: Failed to access G4LogicalVolume for SD %s of type %s.",

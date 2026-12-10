@@ -1,0 +1,2 @@
+variant lto key 8a103f175d46 cxx='-march=x86-64 -mtune=generic' ld='' cmake='-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON'
+build_lto rc=0 wall_s=570

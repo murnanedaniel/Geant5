@@ -1,0 +1,17 @@
+[11:50:17 nid004143] role geant4:geant4/hadronic-xs-material-cache.patch, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62917637/hadronic-xs-material-cache-all3-suspend, commit 2990c2e455803086c8da345ca7ad099d9d2e8b82
+DD4hep base patches: none
+DD4hep candidate patches: /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/Geant5_run9/stack/patches/dd4hep/truth-handler-path-compression.patch /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/Geant5_run9/stack/patches/dd4hep/sd-collection-id-cache.patch
+build_candidate rc=0 wall_s=143
+build_control rc=0 wall_s=141
+[11:52:44 nid004143] DD4hep against each Geant4 (base patches; candidate patches: truth-handler-path-compression.patch,sd-collection-id-cache.patch)
+build_mt_dd4hep_candidate rc=0 wall_s=86
+build_mt_dd4hep_control rc=0 wall_s=82
+[11:54:52 nid004143] gate: image, control, candidate side by side
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62917637/hadronic-xs-material-cache-all3-suspend/fingerprint_image.json
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62917637/hadronic-xs-material-cache-all3-suspend/fingerprint_control.json
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62917637/hadronic-xs-material-cache-all3-suspend/fingerprint_candidate.json
+image vs candidate: BIT-IDENTICAL
+image vs control: BIT-IDENTICAL
+control vs candidate: BIT-IDENTICAL
+[12:01:54 nid004143] long run skipped (G5_LONGRUN=0)
+[12:01:54 nid004143] role geant4:geant4/hadronic-xs-material-cache.patch done
