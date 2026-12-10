@@ -7,13 +7,13 @@ measurement. Research runs are not capped.
 
 | Stage | node-ms per event today |
 |---|---|
-| Generation | 30.9 |
-| Geant4 | 143.9 |
+| Generation | 28.3 |
+| Geant4 | 142.1 |
 | Stages after Geant4 | 25.1 |
-| Chain | 199.9 |
+| Chain | 195.5 |
 | Budget | 36 |
 
-These are the figures of the [hill climb](hill_climb.md) on 2026-12-09. One percent of Geant4 is 1.44 node-ms, 0.72% of the
+These are the figures of the [hill climb](hill_climb.md) on 2026-12-10. One percent of Geant4 is 1.42 node-ms, 0.73% of the
 chain. Many gains below were estimated on the earlier chain of 285.3 node-ms (stage by stage in the table of the section
 "Can any combination reach 36?"). We marked the node-ms figures that rest on it.
 
@@ -158,7 +158,7 @@ reviewer are unverified here unless a source key is given.
 | X22 | Cache deterministic Bertini target set-up across collisions | Astra | a quarter of Bertini's 7%, 1.75% | bit (target) | replay captured Bertini calls, compare final states and random-number state | 1 week | new; bound 0.3% ([page](benchmarks/next_targets.md)) |
 | X23 | One-dimensional slab navigator for the slice stacks, plugged into Geant4 navigation: exact distances and safeties for every particle from the layer table, the stock navigator at edges | Carbon | Carbon: 18%, counting neutral Transportation in the calorimeters and the safety calls of electron multiple scattering (11.7% of stepping time is electron scattering in the ECals); we take 8% to 15% | bit (target), else content | compare its distance and safety with the stock navigator on recorded steps of one module, to the last bit | 1 debug node, then 2 weeks | bound 3.2% for e- and e+ in the ECals in the official configuration ([page](benchmarks/electron_step.md)); after X34 |
 | X24 | No DDG4 stepping-action dispatch on steps in passive volumes, where no action has work to do | Carbon | Carbon: 5.5%, from 14 million passive steps per event at an assumed 200 cycles each; we take 1% to 3% until the share is measured | bit | call-graph share of the stepping-action sequence on the profile-guided build | analysis | new; bound 1.4% ([page](benchmarks/next_targets.md)) |
-| X25 | Lean tracking manager for e- and e+ with the stock models and tables, one shared energy-bin lookup per step | Neon | Neon: 5% to 9%; e- and e+ are 35% of stepping time | bit (target) | call-graph share of the generic stepping manager for charged tracks | analysis | measured, stage one (WP10): 2.8 ± 0.6% of the node time in the official configuration, 0 of 4,096 events differ ([page](benchmarks/electron_step.md)) |
+| X25 | Lean tracking manager for e- and e+ with the stock models and tables, one shared energy-bin lookup per step | Neon | Neon: 5% to 9%; e- and e+ are 35% of stepping time | bit (target) | call-graph share of the generic stepping manager for charged tracks | analysis | measured, stage one (WP10): 2% of the CPU time in the official configuration, 0.4% of the node time in one long run (2.8 ± 0.6% in short pools), 0 of 4,096 events differ ([page](benchmarks/electron_step.md)) |
 | X26 | Dense index from each sensitive placement to its static volume id at run start, and in-window cell sums inside ddsim | Carbon | Carbon: 6 to 9 node-ms over Geant4 and digitisation | bit on digitised cells (target) | call-graph share of the DD4hep volume-manager walk and segmentation per hit | analysis | new; volume id bound 0.5% ([page](benchmarks/next_targets.md)) |
 | X27 | Photon cross section kept per material inside one walk; the photoelectric part restored with it | own (WP10) | bound 1.2%; 0.5% to 0.7% | bit (target) | compare every cached value with a fresh one on 16 events | 2 days | new ([page](benchmarks/next_targets.md)) |
 | X28 | Slab walk extended to the HCal stacks, and to the muon layers if they are slab stacks | own (WP10) | bound 1.9% in the HCal, 0.7% more in the muon endcaps; 1% to 1.5% | bit (target) | the geometry check of the walk on the HCal stacks, then 256 golden events | 3 days | next in line ([page](benchmarks/next_targets.md)) |
@@ -386,7 +386,7 @@ of thousands of events at once. Source C states that standalone runs mix events 
 throughput with fewer tracks. All three reviewers arrived at the same split.
 
 At the earlier figure of 196.3 the CPU pass was about 43% of the CPU, 85 node-ms. At equal node-hour prices the GPU pass and
-its overheads had to cost under 111 node-ms per event to break even. Today the break-even is 143.9 minus the cost of the CPU
+its overheads had to cost under 111 node-ms per event to break even. Today the break-even is 142.1 minus the cost of the CPU
 pass, which nobody has timed on the current stack. With EM at 110 node-ms, a GPU node ten times as fast as a CPU node would
 have saved 99, and the next factor of ten another 10.
 
@@ -484,10 +484,10 @@ overstates. We made it from the earlier figures in the third column and haven't 
 
 | Stage | Today | Earlier figure | Optimistic, from the earlier figure | With | Already in today's figure |
 |---|---|---|---|---|---|
-| Generation | 30.9 | 49.6 | about 15 | N01, N09 | N01 |
+| Generation | 28.3 | 49.6 | about 15 | N01, N09 | N01 |
 | After Geant4 | 25.1 | 39.4 | about 15 | R01, R02, R03 | none of these; other changes ([page](benchmarks/after_geant4.md)) |
-| Geant4 on CPU nodes | 143.9 | 196.3 | about 95 | P17, P14, S01 and one of the boundary-step ideas | S01 and the slab walk (X18) |
-| Chain | 199.9 | 285.3 | about 125 | | |
+| Geant4 on CPU nodes | 142.1 | 196.3 | about 95 | P17, P14, S01 and one of the boundary-step ideas | S01 and the slab walk (X18) |
+| Chain | 195.5 | 285.3 | about 125 | | |
 
 Neon's route below that takes the EM showers off the CPU nodes at a price near 10 GPU node-ms per event (U01). Nobody
 has measured that price for this detector. Neon's own budget reaches 32 node-ms by assuming that price and a

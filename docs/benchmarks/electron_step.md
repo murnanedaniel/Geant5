@@ -5,7 +5,8 @@ gives them a tracking manager of their own (`G5ElectronManagerPhysics` in `bench
 same order, with the same random numbers, and leaves out the calls whose result is known beforehand. The output was bit-identical to
 the same run without it in every comparison below.
 
-In the official configuration, which has the slab walk but no time limit and no null field, it saves 2.8 ± 0.6% of the Geant4 node time.
+In the official configuration, which has the slab walk but no time limit and no null field, it saves about 2% of the Geant4 CPU time. The node time
+fell by 2.8 ± 0.6% in short pools, but only by 0.4% in the one long run.
 This is stage one of X25 in the [idea register](../ideas.md). Result files are in `results/electron-step-2026-12-09/`.
 
 ## What is left out
@@ -59,6 +60,8 @@ secondaries and the random engine). Whole events are compared in all collections
 | Whole events, 16 x 16 | limit, walk and null field | 256 events | 0 | 62945739 |
 | Whole events, 16 x 16 | limit, walk and null field | 4,096 events | 0 | 62946113, 62947052 |
 | Whole events, 16 x 16 | walk (official) | 4,096 events | 0 | 62947131 |
+| Every e- and e+ step, one thread, job script as committed | walk (official) | 2 events, 7,989,515 steps | 0 | 62949122 |
+| Whole events, one thread and 16 x 16, job script as committed | walk (official) | 16 events each | 0 | 62949122 |
 | Every step and the whole event, every 20th secondary suspended once | none | 1 event, 26,401 suspended tracks | 0 | login node |
 
 The 4,096 events are not among the golden events. Each of the two rows excludes a rate of differing events above 0.073% at 95%.
@@ -85,7 +88,26 @@ left out:
 
 The errors are one standard error of the change, from the spread of the four pools. They do not include a difference between nodes.
 
-LONGRUN
+The long run has 1,024 events per worker. One pool without the option and one with it ran on the same node (job 62948023):
+
+| Walk (official) on both sides, per event | Without | With | Change |
+|---|---|---|---|
+| Node time, with start-up (ledger) | 142.7 node-ms | 142.1 node-ms | -0.4% |
+| Node time, without start-up | 138.3 node-ms | 137.2 node-ms | -0.8% |
+| CPU time of the event loop | 34.06 s | 33.41 s | -1.9% |
+
+The CPU saving agrees with the short pools. Most of it did not become node time: the threads were busy for 96.2% of the event
+loop without the option and for 95.1% with it. We do not know the reason. With one pool each the long run gives no error for the change.
+
+Three long runs of the official configuration without the option, start-up included:
+
+| Job | Node-ms per event |
+|---|---|
+| 62943469 | 143.9 |
+| 62946725 | 140.0 |
+| 62948023 | 142.7 |
+
+They differ by up to 2.8%, so only the two pools of one job can be compared with each other.
 
 ## Where e- and e+ spend the time now
 
