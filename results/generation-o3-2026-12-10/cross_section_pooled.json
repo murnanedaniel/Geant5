@@ -1,0 +1,69 @@
+{
+ "release1": {
+  "runs": 199,
+  "xs": 0.0888296984924623,
+  "se": 0.00021532487863212623
+ },
+ "samples": {
+  "present image build": {
+   "runs": 311,
+   "seeds": 311,
+   "requested_events": 3245125,
+   "xs": 0.088945,
+   "se": 0.000232,
+   "diff_percent": 0.13,
+   "diff_se_percent": 0.356,
+   "z": 0.37
+  },
+  "present image build, 17,500 only": {
+   "runs": 124,
+   "seeds": 124,
+   "requested_events": 2170000,
+   "xs": 0.088904,
+   "se": 0.000287,
+   "diff_percent": 0.084,
+   "diff_se_percent": 0.404,
+   "z": 0.21
+  },
+  "Ninja build": {
+   "runs": 80,
+   "seeds": 80,
+   "requested_events": 1232000,
+   "xs": 0.089544,
+   "se": 0.000337,
+   "diff_percent": 0.804,
+   "diff_se_percent": 0.451,
+   "z": 1.78
+  },
+  "Ninja build, 17,500 only": {
+   "runs": 64,
+   "seeds": 64,
+   "requested_events": 1120000,
+   "xs": 0.089566,
+   "se": 0.000358,
+   "diff_percent": 0.829,
+   "diff_se_percent": 0.472,
+   "z": 1.76
+  },
+  "all builds": {
+   "runs": 391,
+   "seeds": 359,
+   "requested_events": 4477125,
+   "xs": 0.08911,
+   "se": 0.000199,
+   "diff_percent": 0.315,
+   "diff_se_percent": 0.331,
+   "z": 0.95
+  },
+  "all builds, 17,500 only": {
+   "runs": 188,
+   "seeds": 172,
+   "requested_events": 3290000,
+   "xs": 0.089129,
+   "se": 0.000234,
+   "diff_percent": 0.337,
+   "diff_se_percent": 0.359,
+   "z": 0.94
+  }
+ }
+}

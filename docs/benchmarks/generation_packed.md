@@ -15,10 +15,16 @@ ledger convention.
 | the same layout on four nodes at once, one wave of runs each | 51.2 | 70,249 | 71% | 160.4 GiB |
 | the same layout, process rebuilt with the Ninja loop library | **30.9** | 116,566 | 90% | 72.6 GiB |
 | the present process in the same job, on another node | 47.8 | 75,315 | 75% | 170.1 GiB |
+| the Ninja process recompiled at `-O3`, three nodes | **28.3** | 127,116 | 89% | 75.0 GiB |
+| the Ninja process in the same job, on the same nodes | 30.9 | 116,477 | 90% | 74.4 GiB |
 
 The process rebuilt with Ninja costs 35% less than the present process in the same job, on another node (section "The process
 rebuilt with Ninja"). It is accepted under decision 0007: all 17 gate quantities are within two standard errors of the
 Release 1 reference.
+
+At `-O3` the Ninja process costs 8.4% less on the same nodes and gives the same events (section "Compiler options"). It is
+accepted under decision 0007. With `-march=znver3` added it costs 24.5 node-ms and is not accepted, because the
+cross-section is beyond two standard errors.
 
 With the present process the best layout is 11.4 times cheaper than the Release 1 procedure in the image. Against
 Release 1 outside the image it is 8.3 times cheaper. Four nodes at once give 51.2, with 46.8 to 60.4 between nodes.
@@ -461,6 +467,98 @@ MadGraph has two settings against this. We ran neither.
 
 POWHEG hvq is another generator with another definition of the sample. It is noted here only as an option for the PI.
 
+## Compiler options
+
+Job 62945517, three nodes, 3 h 19 min. The plan is `bench/generation/o3.plan`, the files are in
+`results/generation-o3-2026-12-10/`.
+
+MadGraph compiles a process with `-O`. We recompiled the Ninja process with two other sets of options for its Fortran and C++
+code. The grids, the cards and the libraries from outside the process (Ninja, CutTools, LHAPDF, Pythia) are unchanged.
+Every node ran the three builds one after the other with the same 16 seeds, in another order on each node. So each
+comparison is made on one node.
+
+| Build | node-ms per event, mean | node 1 | node 2 | node 3 | Against the default, same node | CPU per event | Gate |
+|---|---|---|---|---|---|---|---|
+| `-O` (default) | 30.9 | 30.3 | 31.0 | 31.5 | | 7.09 s | accepted |
+| `-O3` | **28.3** | 27.8 | 28.4 | 28.8 | -8.4% | 6.49 s | accepted |
+| `-O3 -march=znver3` | 24.5 | 23.4 | 24.7 | 25.5 | -20.8% | 5.37 s | **not accepted** |
+
+### Same events
+
+| Against the default build, 48 runs | `-O3` | `-O3 -march=znver3` |
+|---|---|---|
+| Parton events | 840,000 | 840,000 |
+| identical as printed | 840,000 | 2,781 |
+| shared at five digits | 840,000 | 839,972 |
+| Events after merging (default build 389,546) | 389,546 | 389,446 |
+| Runs with equal events after merging, summaries at four digits | 48 | 2 |
+
+`-O3` keeps every event. `-march=znver3` allows fused multiply-add and wider vector instructions, and the last digits change.
+The shower uses one random sequence per run. After the first event with another shower history, the rest of the run
+is showered with other random numbers. So we cannot count which events change their acceptance, only the net change of -100.
+
+### Physics gate
+
+The test samples are the 48 runs of each build, the reference is the 102,400 Release 1 events.
+
+| Build | Test events | Quantities within | Cross-section per run | Verdict |
+|---|---|---|---|---|
+| `-O` | 389,546 | 17 of 17 | +0.91% ± 0.53% | accepted |
+| `-O3` | 389,546 | 17 of 17 | +0.91% ± 0.53% | accepted |
+| `-O3 -march=znver3` | 389,446 | 16 of 17 | +1.16% ± 0.53% | not accepted |
+
+The cross-section of the znver3 build is 2.2 standard errors from Release 1. Here the three nodes are averaged with their
+inverse variances. Weighted by events the value is +1.09% ± 0.53%, also beyond. Run by run, the znver3 build
+differs from the default build by +0.08% ± 0.20%. So most of the offset is already in the default build with these
+seeds. The verdict stands.
+
+### The cross-section of the image builds
+
+All runs in the image with at least 4,375 requested events, each seed counted once per build
+(`bench/gate/gen_pooled_xs.py`), against 199 runs of Release 1:
+
+| Runs | Number | Requested events | Difference from Release 1 | In standard errors |
+|---|---|---|---|---|
+| Present build (CutTools) | 311 | 3,245,125 | +0.13% ± 0.36% | 0.4 |
+| Ninja build, `-O` and `-O3` | 80 | 1,232,000 | +0.80% ± 0.45% | 1.8 |
+| Both builds | 391 | 4,477,125 | +0.32% ± 0.33% | 1.0 |
+
+The errors contain 0.25% from Release 1. The present build shows no offset, so an offset is not common to the builds made in
+the image. For the Ninja build the question is open. The offset was +0.28% ± 0.80% in the first 16 runs. The integral of the absolute weights, which sets the weight of every
+event, is known to 0.09% in each build and differs by 0.07% between them, so it cannot explain 0.8%. The cross-sections of
+the grid step go the other way: 1853 pb for Ninja and 1863 pb for the present build, each ± 8 pb. More runs of the Ninja build
+would decide it.
+
+### How often the rule rejects a good build
+
+Decision 0007 compares 17 quantities at two standard errors each. We computed how often a build with exactly the reference
+physics has at least one quantity beyond, with the correlations between the quantities taken from the runs
+(`bench/gate/gen_false_rejection.py`):
+
+| Test runs | Rejected, normal distribution with the correlations | Rejected, runs drawn with replacement |
+|---|---|---|
+| 16 | 43% | 43% |
+| 48 | 44% | 43% |
+| 96 | 43% | 44% |
+
+More events do not lower this rate, because the standard errors shrink along with the limit. A limit of 2.9 standard errors
+would reject 5% of the good builds. The price is that a real shift must be larger to be found.
+The rule is the PI's, and all verdicts on this page use it as it stands. This concerns the rejections only.
+
+### Plan for a second measurement of `-march=znver3`
+
+Written on 2026-12-10, before any of its runs. First we measure `-march=znver3` without fused multiply-add
+(`-ffp-contract=off`). If its events are identical to the default build, it needs no gate. The second measurement is made
+only if that build loses most of the gain. Its terms are:
+
+- 48 new runs with `-O3 -march=znver3` in the layout of `bench/generation/o3.plan`. The 16 seeds of a node start at 91000003
+  on the first node, and at 92000003 and 93000003 on the others.
+- All 17 quantities, two standard errors, the same reference.
+- The verdict is taken on all 96 runs together. The new runs alone are shown but do not decide, because judging only a new
+  sample after a failure would favour a pass.
+- The per-run quantities are averaged with the requested events as weights (`gen_per_run.py --combine events`).
+- No third sample. The result is reported as a measurement, and whether the build counts as accepted is the decision of the PI.
+
 ## Physics check
 
 `bench/generation/gen_observables.cc` (HepMC3 and FastJet from the image) computes per event: the number of anti-kt
@@ -506,7 +604,9 @@ Signed NLO weights make the errors larger than the event counts suggest.
 
 - The ledger row is one node. Four nodes at once give 51.2 node-ms per event with a spread of 46.8 to 60.4, one
   wave each (section "Follow-ups").
-- The process rebuilt with Ninja on more than one node at the full run size. Its row is one wave on one node.
+- Whether the Ninja build has a cross-section offset of its own (section "Compiler options"). It is +0.80% ± 0.45% now.
+- Which part of the gain of `-march=znver3` comes from fused multiply-add and which from the vector instructions.
+- Other compiler options in the libraries outside the process.
 - The script changes made after review (failure status of the steps, the paired step in the plan) were checked on
   the stored outputs and for syntax, and were not run in a new job.
 - Why the extra CPU of the image process is 53% in the timing pair and 35% in the full runs of section "Levers".
