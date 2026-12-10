@@ -111,6 +111,10 @@ def main():
         a["truth/particles"][0][c] = [0.0, 0.0]
     rc, o, log = run(a, a)
     assert rc == 0 and (o["particles"]["twins"], o["particles"]["ambiguous"], o["particles"]["twins_missing"]) == (1, 0, 0), log
+    # Births that differ only in the bits of a NaN are not the same birth.
+    a, b = sample(False), sample(False)
+    a["truth/particles"][1]["time"], b["truth/particles"][1]["time"] = [0.0, NAN1[0]], [0.0, NAN2[0]]
+    assert run(a, a)[0] == 0 and run(a, b)[0] == 1
     # A missing energy, the same in both arms.
     b = cells(sample(False), [[0], [1]], [[None], [4.0]])
     assert run(b, b)[0] == 2

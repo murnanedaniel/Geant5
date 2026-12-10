@@ -26,9 +26,9 @@ Two statements are needed for the limit, and they rest on different evidence:
 ## Statement 1: what is identical
 
 We compared all 198 columns of the published tables, event by event, by type and by stored bits. We did this for the golden
-events (job 62949656) and for 4,096 new ones (job 62951803). The table holds for both. Job 62957226 repeated the comparison on
+events (job 62949656) and for 4,096 new ones (job 62951803). The table holds for both. Job @@JOB4@@ repeated the comparison on
 the stored tables with the current version of the tool. That version first checks in each sample alone that every id names a
-particle of its event or is negative ("none"), and that the deposits of a cell are complete.
+particle of its event or stands for "none" (a negative number, or from 2^63 in an unsigned column), and that the deposits of a cell are complete.
 
 | Table | Columns the same in every event | Columns that differ | Reason |
 |---|---|---|---|
@@ -73,7 +73,7 @@ the event and the number of entries of every difference except the missing rows,
 | number of a truth vertex | other: it is lower by at most the number of missing particles | the exact number |
 
 Most of the particles that are only in the reference are there because of a late hit, through the truth rule of decision 0010.
-`readout_window --keep-rule` removes the particles recorded for a late hit from both samples, and almost all of them leave:
+`readout_window --keep-rule` removes the particles recorded for a late hit from both samples. The number of particles that are only in the reference then falls from 12,360 to 20:
 
 | 256 golden events | Rule of decision 0010 | `--keep-rule` |
 |---|---|---|

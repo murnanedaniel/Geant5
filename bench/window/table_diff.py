@@ -143,8 +143,13 @@ class Match:
     def __init__(self, x, y):
         waiting, self.merged = defaultdict(list), 0
         # Birth values by their bits, as everywhere else.
-        bits = lambda v: struct.pack("d", v) if isinstance(v, float) else v
-        keys = [[tuple(bits(v) for v in k) for k in zip(*[val(t, c) for c in BIRTH])] for t in (x, y)]
+        def stored(t, c):  # the bytes of every value, at the width of the file
+            a = pc.list_flatten(t[c])
+            if a.null_count:
+                raise Incomparable("a birth value is missing")
+            a = np.asarray(a)
+            return [a[i:i + 1].tobytes() for i in range(len(a))]
+        keys = [list(zip(*[stored(t, c) for c in BIRTH])) for t in (x, y)]
         ids = [val(t, "particle_id") for t in (x, y)]
         for i in ids:
             if len(set(i)) != len(i):
@@ -311,8 +316,11 @@ def main():
     ap.add_argument("--json")
     ap.add_argument("--show", type=int, default=100)
     ap.add_argument("--workers", type=int, default=1)
+    ap.add_argument("--tables", type=int, help="the number of tables that both arms have to hold")
     a = ap.parse_args()
     A, B = tables(a.ref), tables(a.cand)
+    if a.tables is not None and len(A) != a.tables:
+        raise Incomparable("%d tables, not %d" % (len(A), a.tables))
     if set(A) != set(B):
         raise Incomparable("the arms hold other tables: %s" % sorted(set(A) ^ set(B)))
     for name in A:
