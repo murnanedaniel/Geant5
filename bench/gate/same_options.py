@@ -4,7 +4,8 @@
   python3 bench/gate/same_options.py <log lines of run 1> <log lines of run 2> --tested electron_manager
 
 Each input holds the lines with G5_ markers of all workers of a run (logs_*.txt of the job scripts). The options are read from
-what the workers printed, not from what the job asked for. Every worker of a run must have printed the same. Exits with 0 only if
+what the workers printed, not from what the job asked for. Every worker of a run must have printed the same: the job scripts keep the
+directory of the worker in front of each line (w3/log.txt:G5_...), and without it only the totals can be checked. Exits with 0 only if
 the tested option differs and all others are equal: the time limit, the volumes with a null field, the particles with the slab
 walk, the mode of the electron manager, and the events and threads per worker. An option that prints none of these lines is not seen
 here; the job scripts therefore also compare the option strings of two runs that they start themselves.
@@ -17,9 +18,21 @@ import sys
 
 def options(path):
     """Options of a run, from the marker lines of its workers."""
-    text = open(path).read().splitlines()
+    lines = [re.match(r"(?:(\S+/log\.txt):)?(.*)", l).groups() for l in open(path).read().splitlines()]
+    text = [l for _, l in lines]
+    printed = {}
+    for worker, l in lines:
+        m = re.match(r"G5_(WINDOW|DDSIM_DONE|SLAB_WALK \w+ tracks|ELECTRON_MANAGER \S+ mode|NULLFIELD \S+ \S+)", l)
+        if m:
+            printed.setdefault(worker, []).append(m[0].replace("G5_WINDOW", "time limit"))
+    if None in printed and len(printed) > 1:
+        sys.exit("%s: some lines have no worker" % path)
+    if len({tuple(sorted(v)) for v in printed.values()}) > 1:
+        sys.exit("%s: the workers did not print the same lines" % path)
     done = [re.search(r"rc=(\S+) .*events=(\d+) threads=(\d+)", l) for l in text if l.startswith("G5_DDSIM_DONE")]
     n = len(done)
+    if None not in printed and len(printed) != n:
+        sys.exit("%s: lines of %d workers, %d finished" % (path, len(printed), n))
     if not n or None in done or any(m[1] != "0" for m in done):
         sys.exit("%s: no finished worker, or one that failed" % path)
 
@@ -66,6 +79,8 @@ def main():
         sys.exit("REFUSED: the runs also differ in " + ", ".join("%s (%s, %s)" % (k, a[k], b[k]) for k in other))
     if not differ:
         sys.exit("REFUSED: the tested option %s is the same in both runs" % o.tested)
+    if o.tested == "electron_manager" and len(differ) != 2:
+        sys.exit("REFUSED: the electron manager differs for one of e- and e+ only")
     print("OPTIONS: only %s differs" % ", ".join(differ))
 
 

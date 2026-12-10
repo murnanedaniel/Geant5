@@ -47,18 +47,21 @@ import json, os, re, sys
 d, n, out = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 tot, ok = {}, True
 for c in ("full", "plain"):
-    t = tot[c] = {"events": 0, "steps": 0, "differ": {}}
+    t = tot[c] = {"events": 0, "steps": 0, "differ": {}, "kinds": set()}
     for i in range(n):
         p = "%s/steps_%s_%d.json" % (d, c, i)
         if not os.path.exists(p): ok = False; print("missing", p); continue
         r = json.load(open(p)); ok = ok and r["equal"]; t["events"] += 1
         for f, x in r["files"].items():
             t["steps"] += x["steps"][0]
+            if x["steps"][0]: t["kinds"].add(os.path.basename(f).split("_")[0])
             for k, v in x["differ"].items(): t["differ"][k] = t["differ"].get(k, 0) + v
             if "first" in x: print(c, i, f, x["first"])
         for m in ("stock", "lean"):   # the mode that ran is the mode asked for
             log = open("%s/%s_%s_%d.log" % (d, c, m, i)).read()
             if not re.search(r"G5_ELECTRON_MANAGER e- mode=%s " % m, log) or "G5_DDSIM_DONE rc=0" not in log: ok = False; print("not confirmed", c, m, i)
+    if t["steps"] == 0 or len(t["kinds"]) != 2: ok = False; print("not both e- and e+ compared", c, sorted(t["kinds"]))
+    t["kinds"] = sorted(t["kinds"])
     print(c, json.dumps(t))
 json.dump({"equal": ok, "totals": tot}, open(out, "w"), indent=1)
 sys.exit(0 if ok else 1)
@@ -73,11 +76,11 @@ pool() { # pool <tag> <procs> <threads> <events> <bench.py options>
     local t="$1" p="$2" w="$3" n="$4"; shift 4; stamp "pool $t: $p x $w x $n"
     G5_PRELOAD="$preload" bench throughput --input "$G5_INPUT" --result "$res/pool_$t.json" --out-dir "$scr/$t" --procs "$p" --threads "$w" --events-per-proc "$n" \
         --seed 1001 --keep-output "${opts[@]}" "$@" > "$res/pool_$t.log" 2>&1
-    grep -h "G5_WINDOW\|G5_NULLFIELD\|G5_SLAB_WALK [gn].*tracks\|G5_ELECTRON_MANAGER\|G5_DDSIM_DONE" "$scr/$t"/w*/log.txt > "$res/logs_$t.txt"
+    (cd "$scr/$t" && grep -H "G5_WINDOW\|G5_NULLFIELD\|G5_SLAB_WALK [gn].*tracks\|G5_ELECTRON_MANAGER\|G5_DDSIM_DONE" w*/log.txt) > "$res/logs_$t.txt"
     [ "$(grep -c "G5_DDSIM_DONE rc=0" "$res/logs_$t.txt")" = "$p" ] || { stamp "pool $t: a worker failed"; exit 1; }
     [ "$(grep -c "G5_ELECTRON_MANAGER e- mode=lean" "$res/logs_$t.txt")" = "$([[ "$*" = *electron-manager* ]] && echo "$p" || echo 0)" ] || { stamp "pool $t: manager not as asked"; exit 1; }
-    inimage bash -c 'ls "$0"/*/edm4hep.root | xargs -P 32 -I{} sh -c "python3 $1/bitwise.py fingerprint {} -o {}.fp.json > /dev/null"
-        python3 $1/bitwise.py merge "$0"/*/edm4hep.root.fp.json -o "$2"' "$scr/$t" "$here/bench/gate" "$scr/fp_$t.json" \
+    inimage bash -c 'set -o pipefail; ls "$0"/*/edm4hep.root | xargs -P 32 -I{} sh -c "python3 $1/bitwise.py fingerprint {} -o {}.fp.json > /dev/null" \
+        && python3 $1/bitwise.py merge "$0"/*/edm4hep.root.fp.json -o "$2"' "$scr/$t" "$here/bench/gate" "$scr/fp_$t.json" \
         && [ -s "$scr/fp_$t.json" ] || { stamp "pool $t: no fingerprint"; exit 1; }
     rm -f "$scr/$t"/*/edm4hep.root
 }
@@ -90,6 +93,8 @@ for k in one mt; do
     python3 "$here/bench/gate/same_options.py" "$res/logs_${k}_ref.txt" "$res/logs_${k}_lean.txt" --tested electron_manager > "$res/options_$k.txt" 2>&1 \
         || { tail -1 "$res/options_$k.txt"; stamp "$k: NOT COMPARED"; bad=1; continue; }
     inimage python3 "$here/bench/gate/bitwise.py" compare "$scr/fp_${k}_ref.json" "$scr/fp_${k}_lean.json" --json "$res/bitwise_$k.json" > "$res/bitwise_$k.txt" 2>&1 || bad=1
+    want=$([ $k = one ] && echo $((w1 * e1)) || echo $((wm * em)))
+    python3 -c 'import json,sys; sys.exit(json.load(open(sys.argv[1]))["events_compared"] != int(sys.argv[2]))' "$res/bitwise_$k.json" "$want" || { stamp "$k: not all $want events compared"; bad=1; }
     stamp "$k: events $(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["events_compared"])' "$res/bitwise_$k.json") $(tail -1 "$res/bitwise_$k.txt")"
 done
 stamp "job done"; exit $bad

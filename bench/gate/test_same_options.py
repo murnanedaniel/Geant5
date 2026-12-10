@@ -40,6 +40,21 @@ cases = [
     ("failed worker", run(ref, [lean[0], [l.replace("rc=0", "rc=1") for l in lean[1]]]), False),
     ("no line about the limit", run(ref, [[DONE] + WALK + LEAN] * 2), False),
 ]
+
+
+def tag(workers):
+    return [["w%d/log.txt:%s" % (i, l) for l in w] for i, w in enumerate(workers)]
+
+
+moved = tag(lean)
+moved[1] = [l for l in moved[1] if "MANAGER" not in l]
+moved[0] += [l for l in moved[0] if "MANAGER" in l]
+cases += [
+    ("lines with the worker", run(tag(ref), tag(lean)), True),
+    ("one worker printed the lines of two", run(tag(ref), moved), False),
+    ("only one of e- and e+", run(ref, [w + LEAN[:1] for w in ref]), False),
+    ("some lines without a worker", run(tag(ref), [tag(lean)[0], lean[1]]), False),
+]
 bad = [name for name, got, want in cases if got != want]
 print("%d cases, wrong: %s" % (len(cases), bad or "none"))
 sys.exit(1 if bad else 0)
