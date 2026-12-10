@@ -37,7 +37,7 @@ Result of the second run (job 62961730):
 | left out: lines beyond the side of the next layer | 43 | 5,447 |
 
 The last row has the same number of lines as failed in the first run, with the same random points. So the HCal is a stack of slabs in the sense of the walk, and the walk can be extended to it. Whether it saves time is open. Our estimate
-is 1% to 1.5% of the event loop. The test used the stock libraries of the image and the same geometry as production.
+is 1% to 1.5% of the event loop. The run printed one stack each for barrel and endcap in both regions. The job does not judge the numbers by itself, they are read against the table of criteria. The test used the stock libraries of the image and the same geometry as production.
 
 ## Two values per instruction (X37)
 
@@ -63,5 +63,5 @@ Result of job 62960863, 256 threads on one node, three repeats:
 | loop, 8 numbers | 14.6 ns | 16.4 ns | no saving |
 
 No bit differs, in 3 x 1.02 billion function values and in all results. The pairs save a quarter of the time of the functions, but some of the functions need the result of another one, and the processor already works on independent calls
-at the same time. The loop does not gain, because the sum has to be made in order. The saving is at most 0.6%, below the 1.0% we asked for, so we stop here. The inputs are made up, so
-the numbers are for the functions and not for Geant4 itself.
+at the same time. The loop does not gain, because the sum has to be made in order. With every step of e- and e+ counted as a call, the saving is 0.6%, below the 1.0% we asked for, so we stop here. The inputs are made up, so
+the time per call is that of the replay. We did not measure it inside Geant4.

@@ -117,6 +117,7 @@ namespace {
 int main(int argc, char** argv) {
   const int threads = argc > 1 ? std::atoi(argv[1]) : 1;
   const long calls = argc > 2 ? std::atol(argv[2]) : 1000000;
+  if (threads < 1 || calls < 1) { std::fprintf(stderr, "usage: pair_replay <threads> <calls per thread>, both at least 1\n"); return 2; }
   constexpr int kBlock = 1024, kKinds = 2, kLens = 6, lens[kLens] = {1, 2, 4, 8, 16, 32};
   std::barrier sync(threads);
   struct Res { double t[kKinds][2] = {}, g[kLens][2] = {}; long bad = 0, badpair = 0; };

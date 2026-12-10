@@ -23,6 +23,9 @@ the track come from the functions of Geant4. Cases that end with a warning in th
 The first version left every call with a second trial to the stock driver. In the check of 1,024 events this was 50% of the calls, because the first trial often fails the accuracy test. Their first trial
 was wasted, so the loops were added before any timing. All criteria apply to this second version.
 
+What the shortened calls do not keep are the counters of the stock driver, which only serve its printout, and the last points inside the stock stepper. Geant4 reads those points only right after a step of the stock
+stepper. The start-up test leaves the charge and momentum of its last made-up track in the equation of motion, and `G4Transportation` sets them again before each step in the field.
+
 At the start, 40,000 made-up calls are compared with the stock driver, a third of them within 10 mm of the edge. The run stops if one bit differs.
 
 ## Criteria, written before the first run
@@ -42,7 +45,7 @@ One differing call or event stops the change until it is understood.
 
 | Test | Job | Result |
 |---|---|---|
-| check mode, 1,024 golden events | 62961341 | 364 million calls start in the region, all shortened, none differs. 165 million needed the loop |
+| check mode, 1,024 golden events | 62961341 | 364 million calls start in the region, all shortened, none differs. In 165 million of them the chord was accepted and the error was too large, so they went on to the loop for the accuracy |
 | field value wrong by one unit in the last place | 62961341 | stopped at the start, 12,368 of 40,000 made-up calls differ |
 | other field, stepper or driver | 62961341 | all 6 cases as expected |
 | 256 golden events | 62961341 | 0 differ |
@@ -56,9 +59,9 @@ The time is from job 62961364, with 1,024 golden events per pool. Both sides hav
 |---|---|---|---|---|
 | nid005974 | 27.06, 27.13, 27.09, 27.13 | 26.76, 26.68, 26.70, 26.63 | 1.50% | 1.2% |
 | nid006054 | 27.12, 27.16, 27.20, 27.18 | 26.94, 26.89, 26.94, 26.96 | 0.87% | 0.7% |
-| both | | | 1.19% | 1.0 ± 0.5% |
+| both | | | 1.18% | 1.0 ± 0.5% |
 
-From the eight pairs the error of the mean CPU saving is 0.15 points. The two nodes differ by more than this, so the true error is nearer to 0.3 points, and a single node could have given the other answer to
+From the eight pairs the error of the mean CPU saving is 0.15 points. The two nodes differ by more than this, so the error is larger than that. Two nodes are too few to say how large. A single node could have given the other answer to
 the 1% question. The node time is too noisy to decide.
 
 The [ranking](what_is_left.md) gave 3.3% as the upper bound and 1.5% to 2% as the estimate, so the estimate was too high. The stepper does the same operations as before, and only the question for the field and the
