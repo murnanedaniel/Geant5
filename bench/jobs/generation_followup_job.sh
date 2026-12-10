@@ -30,24 +30,53 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
             continue
         fi
         echo "$(date +%T) $(hostname) start $kind $label ($left s left)"
+        tb="$(sed -n "s|^#tarball $label ||p" "$gen/$plan" | head -1)"
+        tb="$(eval echo "${tb:-$tarball}")"
         case "$kind" in
         pack)   read -r slots cores events seed window nevt shower maxr <<< "$rest"
-                bash "$gen/gen_node.sh" "$label" "$res/$label.json" "$tarball" "$outroot/$label" \
+                bash "$gen/gen_node.sh" "$label" "$res/$label.json" "$tb" "$outroot/$label" \
                     "$slots" "$cores" "$events" "$seed" "$window" "$nevt" "$shower" "$maxr" > "$res/$label.log" 2>&1 ;;
+        timing2) read -r events seed <<< "$rest"   # two image processes: "#tarball <label>_a|_b <path>"
+                ta="$(eval echo "$(sed -n "s|^#tarball ${label}_a ||p" "$gen/$plan" | head -1)")"
+                tbb="$(eval echo "$(sed -n "s|^#tarball ${label}_b ||p" "$gen/$plan" | head -1)")"
+                bash "$gen/gen_timing_image.sh" "$label" "$res" "$ta" "$tbb" "$outroot" "$events" "$seed" ;;
+        flags)  # recompile the process of "#tarball <label>" with the flags in <rest>, in the node's /tmp:
+                # result /tmp/g5flags_$USER/<label>.tgz, for later steps of the same node
+                fd="/tmp/g5flags_$USER"; mkdir -p "$fd/base"
+                [ -d "$fd/base/madgraph_process" ] || tar -xzf "$tb" -C "$fd/base"
+                printf 'exec bash "%s" flags "%s" "%s" "%s"\n' "$gen/gen_build_process.sh" "$fd/base" \
+                    "$fd/$label.tgz" "$rest" > "$fd/$label.sh"
+                ( cd "$fd" && G5_G4DATA=/tmp G5_MOUNTS="$fd" "$repo/stack/run_in_image.sh" bash "$fd/$label.sh" ) \
+                    > "$res/$label.log" 2>&1 < /dev/null
+                rc=$?; cp "$fd/base_$label/mg_compile.log" "$res/${label}_compile.log" 2>/dev/null
+                rm -rf "$fd/base_$label"; ( exit $rc ) ;;
         timing) read -r events seed <<< "$rest"
                 bash "$gen/gen_timing.sh" "$label" "$res" "$tarball" "$outroot" "$events" "$seed" ;;
         esac
         rc=$?
+        # "#summarise <labels>": per-event summaries for the physics gate (bench/gate/gen_event_summary.py) in
+        # $res/summaries/<label>, after the timed step. The HepMC file of a run is dropped once its summary holds as
+        # many events as the run wrote; seed, cards and process reproduce it.
+        if [ "$rc" = 0 ] && sed -n 's/^#summarise //p' "$gen/$plan" | tr ' ' '\n' | grep -qx "$label"; then
+            bash "$gen/gen_summarise.sh" "$outroot/$label" "$res/summaries/$label" "$idx" > "$res/${label}_summaries.log" 2>&1 < /dev/null \
+                || echo "$label summaries" >> "$res/FAILED"
+        fi
         echo "$(date +%T) $(hostname) done $label rc=$rc"
         [ "$rc" = 0 ] || echo "$label $rc" >> "$res/FAILED"
     done
 }
 export -f node_steps
-export end gen plan res tarball outroot
+export end gen plan res tarball outroot repo
 
 # Plan lines "#keep_lhe <label> ..." name the packs whose parton-level events are kept, and lines
 # "#after_timing <seconds needed> pack <label> ..." are steps that follow the timing on its node.
 for lab in $(sed -n 's/^#keep_lhe //p' "$gen/$plan"); do mkdir -p "$outroot/$lab" && touch "$outroot/$lab/KEEP_LHE"; done
+for lab in $(sed -n 's/^#keep_logs //p' "$gen/$plan"); do mkdir -p "$outroot/$lab" && touch "$outroot/$lab/KEEP_LOGS"; done
+# Plan lines "#mlparams <label> NAME=VALUE ..." set MadLoop parameters for the runs of a pack (or of one side of a
+# timing2 step, label <label>_a or <label>_b).
+sed -n 's/^#mlparams //p' "$gen/$plan" | while read -r lab kv; do
+    mkdir -p "$outroot/$lab" && tr ' ' '\n' <<< "$kv" > "$outroot/$lab/MLPARAMS"
+done
 sed -n 's/^#after_timing //p' "$gen/$plan" > "$res/after_timing.plan"
 [ -s "$res/after_timing.plan" ] || rm -f "$res/after_timing.plan"
 rm -f "$res/FAILED"

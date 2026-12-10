@@ -1,0 +1,256 @@
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=87932 born_late=7379
+G5_ALLOCATOR pid=116 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=114.411 user_s=109.890 sys_s=2.220 events=8 threads=1
+G5_SLAB_WALK gamma tracks=2456316 geant4_steps=10030533 walks=1893466 planes_crossed=29776732 located_in_other_volume=0 stopped_at_window=75
+G5_SLAB_WALK neutron tracks=183851 geant4_steps=1377019 walks=320070 planes_crossed=7909651 located_in_other_volume=0 stopped_at_window=30121
+G5_ENGINE getTheEngine=164389789 flat=216177047 flatArray=48944942 in_arrays=182080520 iterate=13509239 gaussq=36082580
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=74784 born_late=5893
+G5_ALLOCATOR pid=117 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=108.130 user_s=103.670 sys_s=2.290 events=8 threads=1
+G5_SLAB_WALK gamma tracks=2278155 geant4_steps=8700419 walks=1903057 planes_crossed=29589269 located_in_other_volume=0 stopped_at_window=56
+G5_SLAB_WALK neutron tracks=155781 geant4_steps=1154847 walks=282990 planes_crossed=6945261 located_in_other_volume=0 stopped_at_window=26402
+G5_ENGINE getTheEngine=149023654 flat=199424140 flatArray=47039251 in_arrays=174726270 iterate=12461875 gaussq=35090561
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=92132 born_late=7694
+G5_ALLOCATOR pid=118 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=127.781 user_s=123.240 sys_s=2.330 events=8 threads=1
+G5_SLAB_WALK gamma tracks=3038679 geant4_steps=12458425 walks=2380751 planes_crossed=36608805 located_in_other_volume=0 stopped_at_window=52
+G5_SLAB_WALK neutron tracks=189489 geant4_steps=1424987 walks=329715 planes_crossed=8135009 located_in_other_volume=0 stopped_at_window=31078
+G5_ENGINE getTheEngine=197033302 flat=261250635 flatArray=61116517 in_arrays=226293939 iterate=16326615 gaussq=45111880
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=120374 born_late=9758
+G5_ALLOCATOR pid=119 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=148.832 user_s=144.260 sys_s=2.360 events=8 threads=1
+G5_SLAB_WALK gamma tracks=3629345 geant4_steps=14609619 walks=2882153 planes_crossed=44381063 located_in_other_volume=0 stopped_at_window=89
+G5_SLAB_WALK neutron tracks=250669 geant4_steps=1850749 walks=454384 planes_crossed=11198555 located_in_other_volume=0 stopped_at_window=42679
+G5_ENGINE getTheEngine=238752484 flat=316893444 flatArray=73517908 in_arrays=272797525 iterate=19807094 gaussq=54488844
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=103590 born_late=8529
+G5_ALLOCATOR pid=120 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=139.539 user_s=134.980 sys_s=2.350 events=8 threads=1
+G5_SLAB_WALK gamma tracks=3481796 geant4_steps=16162571 walks=2363347 planes_crossed=36949705 located_in_other_volume=0 stopped_at_window=67
+G5_SLAB_WALK neutron tracks=210875 geant4_steps=1619928 walks=343515 planes_crossed=8451120 located_in_other_volume=0 stopped_at_window=32432
+G5_ENGINE getTheEngine=215915802 flat=283842495 flatArray=66428978 in_arrays=245312274 iterate=17742143 gaussq=47743100
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=98898 born_late=8230
+G5_ALLOCATOR pid=121 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=133.389 user_s=128.880 sys_s=2.310 events=8 threads=1
+G5_SLAB_WALK gamma tracks=3137396 geant4_steps=11786627 walks=2619564 planes_crossed=41310777 located_in_other_volume=0 stopped_at_window=57
+G5_SLAB_WALK neutron tracks=206359 geant4_steps=1563008 walks=353829 planes_crossed=8680276 located_in_other_volume=0 stopped_at_window=33181
+G5_ENGINE getTheEngine=203204499 flat=271625402 flatArray=64377752 in_arrays=238904719 iterate=16976575 gaussq=47996010
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=106584 born_late=9093
+G5_ALLOCATOR pid=122 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=137.363 user_s=132.890 sys_s=2.250 events=8 threads=1
+G5_SLAB_WALK gamma tracks=3300926 geant4_steps=14791220 walks=2364309 planes_crossed=37619088 located_in_other_volume=0 stopped_at_window=52
+G5_SLAB_WALK neutron tracks=217514 geant4_steps=1692785 walks=352169 planes_crossed=8633918 located_in_other_volume=0 stopped_at_window=33074
+G5_ENGINE getTheEngine=211255726 flat=277510973 flatArray=63988958 in_arrays=236898673 iterate=17343765 gaussq=46346586
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=76733 born_late=6442
+G5_ALLOCATOR pid=123 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=114.558 user_s=110.040 sys_s=2.300 events=8 threads=1
+G5_SLAB_WALK gamma tracks=2482480 geant4_steps=9008629 walks=2202829 planes_crossed=34364377 located_in_other_volume=0 stopped_at_window=60
+G5_SLAB_WALK neutron tracks=158642 geant4_steps=1160172 walks=298084 planes_crossed=7343367 located_in_other_volume=0 stopped_at_window=28233
+G5_ENGINE getTheEngine=161107270 flat=218695622 flatArray=53109334 in_arrays=197195698 iterate=13668583 gaussq=40078224
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=120685 born_late=10260
+G5_ALLOCATOR pid=124 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=154.320 user_s=149.510 sys_s=2.440 events=8 threads=1
+G5_SLAB_WALK gamma tracks=4043516 geant4_steps=15808453 walks=3093376 planes_crossed=48644304 located_in_other_volume=0 stopped_at_window=78
+G5_SLAB_WALK neutron tracks=252157 geant4_steps=1947320 walks=412267 planes_crossed=10147004 located_in_other_volume=0 stopped_at_window=39005
+G5_ENGINE getTheEngine=257264993 flat=340460399 flatArray=79631491 in_arrays=295071301 iterate=21277780 gaussq=58606794
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=69947 born_late=6049
+G5_ALLOCATOR pid=125 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=102.607 user_s=98.160 sys_s=2.240 events=8 threads=1
+G5_SLAB_WALK gamma tracks=2114595 geant4_steps=9258717 walks=1554565 planes_crossed=24389058 located_in_other_volume=0 stopped_at_window=51
+G5_SLAB_WALK neutron tracks=143405 geant4_steps=1102314 walks=234503 planes_crossed=5794515 located_in_other_volume=0 stopped_at_window=22169
+G5_ENGINE getTheEngine=137297806 flat=181366713 flatArray=41903968 in_arrays=155412743 iterate=11332914 gaussq=30549041
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=74722 born_late=6178
+G5_ALLOCATOR pid=126 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=107.685 user_s=103.330 sys_s=2.150 events=8 threads=1
+G5_SLAB_WALK gamma tracks=2270572 geant4_steps=8358611 walks=1935755 planes_crossed=29597238 located_in_other_volume=0 stopped_at_window=66
+G5_SLAB_WALK neutron tracks=156148 geant4_steps=1142192 walks=290765 planes_crossed=7119783 located_in_other_volume=0 stopped_at_window=27242
+G5_ENGINE getTheEngine=148930437 flat=199492976 flatArray=47110828 in_arrays=175017328 iterate=12470630 gaussq=35309567
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=95809 born_late=8190
+G5_ALLOCATOR pid=127 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=124.087 user_s=119.600 sys_s=2.290 events=8 threads=1
+G5_SLAB_WALK gamma tracks=2845315 geant4_steps=12280130 walks=2106275 planes_crossed=33263416 located_in_other_volume=0 stopped_at_window=62
+G5_SLAB_WALK neutron tracks=198555 geant4_steps=1547546 walks=329404 planes_crossed=8096951 located_in_other_volume=0 stopped_at_window=30697
+G5_ENGINE getTheEngine=184836769 flat=243003729 flatArray=55772720 in_arrays=206713665 iterate=15188126 gaussq=40674189
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=77154 born_late=6355
+G5_ALLOCATOR pid=128 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=120.177 user_s=115.710 sys_s=2.240 events=8 threads=1
+G5_SLAB_WALK gamma tracks=2680025 geant4_steps=11619357 walks=2178215 planes_crossed=34070068 located_in_other_volume=0 stopped_at_window=39
+G5_SLAB_WALK neutron tracks=155787 geant4_steps=1164804 walks=281420 planes_crossed=6955125 located_in_other_volume=0 stopped_at_window=26541
+G5_ENGINE getTheEngine=172026083 flat=231087331 flatArray=55742284 in_arrays=206074779 iterate=14445989 gaussq=41058835
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=81192 born_late=6484
+G5_ALLOCATOR pid=129 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=119.049 user_s=114.560 sys_s=2.270 events=8 threads=1
+G5_SLAB_WALK gamma tracks=2698305 geant4_steps=10274036 walks=2220627 planes_crossed=35005511 located_in_other_volume=0 stopped_at_window=37
+G5_SLAB_WALK neutron tracks=168994 geant4_steps=1265966 walks=298233 planes_crossed=7327329 located_in_other_volume=0 stopped_at_window=28295
+G5_ENGINE getTheEngine=175816684 flat=234704308 flatArray=55291744 in_arrays=205044836 iterate=14668059 gaussq=41142230
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=93332 born_late=7788
+G5_ALLOCATOR pid=130 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=134.042 user_s=129.400 sys_s=2.450 events=8 threads=1
+G5_SLAB_WALK gamma tracks=3278709 geant4_steps=13601092 walks=2557690 planes_crossed=40431930 located_in_other_volume=0 stopped_at_window=45
+G5_SLAB_WALK neutron tracks=191536 geant4_steps=1451143 walks=332529 planes_crossed=8140814 located_in_other_volume=0 stopped_at_window=30940
+G5_ENGINE getTheEngine=204374370 flat=273216773 flatArray=65764423 in_arrays=243252810 iterate=17072516 gaussq=48351313
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=101571 born_late=8600
+G5_ALLOCATOR pid=131 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=141.445 user_s=137.020 sys_s=2.330 events=8 threads=1
+G5_SLAB_WALK gamma tracks=3545995 geant4_steps=13996150 walks=2834850 planes_crossed=44453970 located_in_other_volume=0 stopped_at_window=61
+G5_SLAB_WALK neutron tracks=210002 geant4_steps=1621430 walks=347192 planes_crossed=8516319 located_in_other_volume=0 stopped_at_window=32691
+G5_ENGINE getTheEngine=221668167 flat=297663267 flatArray=72045738 in_arrays=266768952 iterate=18606488 gaussq=53245050
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=97226 born_late=8126
+G5_ALLOCATOR pid=132 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=131.552 user_s=127.010 sys_s=2.320 events=8 threads=1
+G5_SLAB_WALK gamma tracks=3094066 geant4_steps=14644039 walks=2192256 planes_crossed=34430948 located_in_other_volume=0 stopped_at_window=81
+G5_SLAB_WALK neutron tracks=195863 geant4_steps=1516687 walks=318744 planes_crossed=7780677 located_in_other_volume=0 stopped_at_window=29596
+G5_ENGINE getTheEngine=197146804 flat=259608370 flatArray=60474198 in_arrays=223515482 iterate=16228076 gaussq=43628604
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=93079 born_late=7947
+G5_ALLOCATOR pid=133 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=133.837 user_s=129.360 sys_s=2.300 events=8 threads=1
+G5_SLAB_WALK gamma tracks=3192167 geant4_steps=13557882 walks=2510328 planes_crossed=40105009 located_in_other_volume=0 stopped_at_window=65
+G5_SLAB_WALK neutron tracks=189338 geant4_steps=1424804 walks=333173 planes_crossed=8201402 located_in_other_volume=0 stopped_at_window=31258
+G5_ENGINE getTheEngine=201722896 flat=269968655 flatArray=64883174 in_arrays=239996687 iterate=16870063 gaussq=47765159
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=95841 born_late=8150
+G5_ALLOCATOR pid=134 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=132.540 user_s=127.990 sys_s=2.380 events=8 threads=1
+G5_SLAB_WALK gamma tracks=3214229 geant4_steps=16255762 walks=2071156 planes_crossed=32286246 located_in_other_volume=0 stopped_at_window=69
+G5_SLAB_WALK neutron tracks=189611 geant4_steps=1487455 walks=283529 planes_crossed=6972142 located_in_other_volume=0 stopped_at_window=26601
+G5_ENGINE getTheEngine=199651555 flat=261188219 flatArray=60785169 in_arrays=224088641 iterate=16325265 gaussq=43106411
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=86480 born_late=7112
+G5_ALLOCATOR pid=135 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=122.796 user_s=118.270 sys_s=2.390 events=8 threads=1
+G5_SLAB_WALK gamma tracks=2779932 geant4_steps=10722920 walks=2323234 planes_crossed=35303755 located_in_other_volume=0 stopped_at_window=70
+G5_SLAB_WALK neutron tracks=178373 geant4_steps=1319634 walks=314721 planes_crossed=7764125 located_in_other_volume=0 stopped_at_window=29543
+G5_ENGINE getTheEngine=179151457 flat=240630463 flatArray=57622745 in_arrays=213617127 iterate=15042975 gaussq=42936647
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=77867 born_late=6480
+G5_ALLOCATOR pid=136 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=113.077 user_s=108.710 sys_s=2.180 events=8 threads=1
+G5_SLAB_WALK gamma tracks=2405338 geant4_steps=9974246 walks=1947239 planes_crossed=30290592 located_in_other_volume=0 stopped_at_window=64
+G5_SLAB_WALK neutron tracks=159683 geant4_steps=1162683 walks=307637 planes_crossed=7563180 located_in_other_volume=0 stopped_at_window=28894
+G5_ENGINE getTheEngine=157698790 flat=210774500 flatArray=49500343 in_arrays=183658820 iterate=13169464 gaussq=36700819
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=92384 born_late=7594
+G5_ALLOCATOR pid=137 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=126.885 user_s=122.460 sys_s=2.270 events=8 threads=1
+G5_SLAB_WALK gamma tracks=2857619 geant4_steps=12485838 walks=2165721 planes_crossed=33878671 located_in_other_volume=0 stopped_at_window=62
+G5_SLAB_WALK neutron tracks=190285 geant4_steps=1408701 walks=339614 planes_crossed=8310685 located_in_other_volume=0 stopped_at_window=31742
+G5_ENGINE getTheEngine=184652408 flat=244380515 flatArray=57049982 in_arrays=211324946 iterate=15274777 gaussq=41647004
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=99395 born_late=8441
+G5_ALLOCATOR pid=138 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=130.799 user_s=126.340 sys_s=2.310 events=8 threads=1
+G5_SLAB_WALK gamma tracks=3015873 geant4_steps=13308847 walks=2194541 planes_crossed=34217163 located_in_other_volume=0 stopped_at_window=68
+G5_SLAB_WALK neutron tracks=205387 geant4_steps=1611944 walks=328860 planes_crossed=8073787 located_in_other_volume=0 stopped_at_window=30979
+G5_ENGINE getTheEngine=194976286 flat=257009294 flatArray=59147714 in_arrays=219195314 iterate=16067100 gaussq=43084893
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=86287 born_late=7285
+G5_ALLOCATOR pid=139 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=130.776 user_s=126.300 sys_s=2.310 events=8 threads=1
+G5_SLAB_WALK gamma tracks=3182903 geant4_steps=11815613 walks=2659425 planes_crossed=41638329 located_in_other_volume=0 stopped_at_window=80
+G5_SLAB_WALK neutron tracks=179154 geant4_steps=1361889 walks=306230 planes_crossed=7509015 located_in_other_volume=0 stopped_at_window=28968
+G5_ENGINE getTheEngine=196342464 flat=265411138 flatArray=65389334 in_arrays=242154316 iterate=16589154 gaussq=48618170
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=105940 born_late=8915
+G5_ALLOCATOR pid=140 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=139.604 user_s=135.190 sys_s=2.260 events=8 threads=1
+G5_SLAB_WALK gamma tracks=3427987 geant4_steps=13749288 walks=2626929 planes_crossed=41166984 located_in_other_volume=0 stopped_at_window=62
+G5_SLAB_WALK neutron tracks=220956 geant4_steps=1708253 walks=361634 planes_crossed=8888121 located_in_other_volume=0 stopped_at_window=34209
+G5_ENGINE getTheEngine=221145143 flat=291883898 flatArray=67773683 in_arrays=251084636 iterate=18245064 gaussq=49796892
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=94744 born_late=7916
+G5_ALLOCATOR pid=141 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=134.464 user_s=129.980 sys_s=2.360 events=8 threads=1
+G5_SLAB_WALK gamma tracks=3242048 geant4_steps=11660663 walks=2797815 planes_crossed=43365176 located_in_other_volume=0 stopped_at_window=64
+G5_SLAB_WALK neutron tracks=198246 geant4_steps=1481443 walks=341178 planes_crossed=8394737 located_in_other_volume=0 stopped_at_window=32322
+G5_ENGINE getTheEngine=205153796 flat=277456935 flatArray=67588599 in_arrays=250728111 iterate=17341399 gaussq=50680803
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=101172 born_late=8203
+G5_ALLOCATOR pid=142 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=137.825 user_s=133.420 sys_s=2.270 events=8 threads=1
+G5_SLAB_WALK gamma tracks=3373293 geant4_steps=13303538 walks=2665873 planes_crossed=41846614 located_in_other_volume=0 stopped_at_window=53
+G5_SLAB_WALK neutron tracks=209093 geant4_steps=1568489 walks=366468 planes_crossed=8975338 located_in_other_volume=0 stopped_at_window=34242
+G5_ENGINE getTheEngine=213998470 flat=285658828 flatArray=67952314 in_arrays=251755139 iterate=17851734 gaussq=50158546
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=97989 born_late=8633
+G5_ALLOCATOR pid=143 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=135.111 user_s=130.740 sys_s=2.260 events=8 threads=1
+G5_SLAB_WALK gamma tracks=3325228 geant4_steps=14060171 walks=2470903 planes_crossed=39233649 located_in_other_volume=0 stopped_at_window=64
+G5_SLAB_WALK neutron tracks=201220 geant4_steps=1580834 walks=317860 planes_crossed=7782345 located_in_other_volume=0 stopped_at_window=29804
+G5_ENGINE getTheEngine=207310691 flat=275644669 flatArray=65663668 in_arrays=242875394 iterate=17231975 gaussq=47832344
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=88130 born_late=7595
+G5_ALLOCATOR pid=144 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=121.806 user_s=117.320 sys_s=2.350 events=8 threads=1
+G5_SLAB_WALK gamma tracks=2802679 geant4_steps=11835427 walks=2126736 planes_crossed=33308786 located_in_other_volume=0 stopped_at_window=53
+G5_SLAB_WALK neutron tracks=182142 geant4_steps=1407305 walks=302177 planes_crossed=7441490 located_in_other_volume=0 stopped_at_window=28643
+G5_ENGINE getTheEngine=179384329 flat=237840448 flatArray=55690599 in_arrays=206353249 iterate=14861247 gaussq=40762048
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=106391 born_late=9177
+G5_ALLOCATOR pid=145 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=148.119 user_s=143.670 sys_s=2.320 events=8 threads=1
+G5_SLAB_WALK gamma tracks=3903442 geant4_steps=15251753 walks=3068255 planes_crossed=48687314 located_in_other_volume=0 stopped_at_window=100
+G5_SLAB_WALK neutron tracks=221090 geant4_steps=1734567 walks=353475 planes_crossed=8600657 located_in_other_volume=0 stopped_at_window=33066
+G5_ENGINE getTheEngine=243395809 flat=324350654 flatArray=77771585 in_arrays=287723570 iterate=20270023 gaussq=57202293
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=113543 born_late=9667
+G5_ALLOCATOR pid=146 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=148.590 user_s=144.120 sys_s=2.350 events=8 threads=1
+G5_SLAB_WALK gamma tracks=3940314 geant4_steps=15392578 walks=3004176 planes_crossed=47165304 located_in_other_volume=0 stopped_at_window=58
+G5_SLAB_WALK neutron tracks=237641 geant4_steps=1840706 walks=385446 planes_crossed=9449479 located_in_other_volume=0 stopped_at_window=35951
+G5_ENGINE getTheEngine=243458036 flat=323330968 flatArray=76983956 in_arrays=285223862 iterate=20205285 gaussq=56556677
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_WINDOW limit_ns=25.5 actions=1 stopped=125979 born_late=10660
+G5_ALLOCATOR pid=147 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.
+G5_DDSIM_DONE rc=0 wall_s=152.529 user_s=148.070 sys_s=2.360 events=8 threads=1
+G5_SLAB_WALK gamma tracks=4097997 geant4_steps=18792131 walks=2599316 planes_crossed=40615831 located_in_other_volume=0 stopped_at_window=72
+G5_SLAB_WALK neutron tracks=261547 geant4_steps=2068088 walks=400156 planes_crossed=9805666 located_in_other_volume=0 stopped_at_window=37600
+G5_ENGINE getTheEngine=254269239 flat=329101147 flatArray=74638181 in_arrays=275939646 iterate=20571176 gaussq=53121891

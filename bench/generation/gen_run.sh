@@ -48,15 +48,36 @@ setkey pythia8_path "$(ls -d $sp/pythia8-* | head -1)"
 setkey fastjet "$(ls $sp/fastjet-*/bin/fastjet-config | head -1)"
 setkey ninja "$(ls -d $sp/gosam-contrib-*/lib | head -1)"
 setkey collier "$(ls -d $sp/collier-*/lib | head -1)"
+# Optional MadLoop settings (loop library order, stability thresholds): lines NAME=VALUE in a file MLPARAMS in
+# the directory above the run's out dir. The value goes on the line after "#NAME" of Cards/MadLoopParams.dat.
+mlp="$(dirname "$out")/MLPARAMS"
+if [ -f "$mlp" ]; then
+    # Both the card and the copy the executables read (with -x MadGraph does not rewrite the copy at launch).
+    python3 - "$mlp" "$proc/Cards/MadLoopParams.dat" "$proc/SubProcesses/MadLoopParams.dat" <<'PY' || exit 3
+import sys
+req = dict(l.strip().split("=", 1) for l in open(sys.argv[1]) if "=" in l)
+for card in sys.argv[2:]:
+    lines = open(card).read().split("\n")
+    for k, v in req.items():
+        i = lines.index("#" + k)
+        lines[i + 1] = v
+    open(card, "w").write("\n".join(lines))
+PY
+fi
 { grep -E "= (nevents|iseed|event_norm|ptj|ickkw|parton_shower|ebeam1|req_acc|nevt_job)\b" "$proc/Cards/run_card.dat"
   grep -E "^(nevents|rnd_seed|Qcut|njmax|nsplit_jobs|time_shower_me_corrections)\b" "$proc/Cards/shower_card.dat"
-  grep -E "^(run_mode|nb_core|mg5_path|pythia8_path|fastjet) =" "$cfg"; } > "$out/cards_used.txt"
+  grep -E "^(run_mode|nb_core|mg5_path|pythia8_path|fastjet) =" "$cfg"
+  [ -f "$mlp" ] && sed 's/^/MadLoop request: /' "$mlp"; } > "$out/cards_used.txt"
 
 t_gen0=$(now)
 ( cd "$proc" && /usr/bin/time -v -o "$out/time.txt" ./bin/generate_events -oxf --name run_build ) 2>&1 \
     | while IFS= read -r line; do echo "$(date +%s.%N) $line"; done > "$out/mg.log"
 rc=${PIPESTATUS[0]}
 t_gen1=$(now)
+# The MadLoop settings in force (SubProcesses/MadLoopParams.dat, read by the executables).
+for k in MLReductionLib MLStabThres CTStabThres NRotations_DP NRotations_QP; do
+    echo "MadLoop in force: $k = $(sed -n "/^#$k\$/{n;p}" "$proc/SubProcesses/MadLoopParams.dat" 2>/dev/null)"
+done >> "$out/cards_used.txt"
 
 ev="$proc/Events/run_build"
 n_lhe=$(zcat "$ev"/events.lhe.gz 2>/dev/null | grep -c "<event")
@@ -73,7 +94,12 @@ for f in "$ev"/events_PYTHIA8_0*.hepmc*; do
 done
 # Optional: keep the per-channel logs of the run (time per task, loop reduction statistics).
 if [ "${G5_GEN_KEEP_LOGS:-0}" = 1 ]; then
-    ( cd "$proc" && find SubProcesses -path '*/G*' -name '*log*.txt' | tar -czf "$out/channel_logs.tgz" -T - )
+    ( cd "$proc" && find SubProcesses -path '*/G*' \( -name '*log*.txt' -o -name nevts \) | tar -czf "$out/channel_logs.tgz" -T - )
+fi
+# Optional: the event-generation logs only (time per channel job), asked for by a file KEEP_LOGS in the
+# directory above the run's out dir.
+if [ -e "$(dirname "$out")/KEEP_LOGS" ] && [ ! -e "$out/channel_logs.tgz" ]; then
+    ( cd "$proc" && ls SubProcesses/P*/G*/log_MINT2.txt SubProcesses/P*/G*/nevts 2>/dev/null | tar -czf "$out/channel_logs.tgz" -T - )
 fi
 # Optional: keep the parton-level events (LHE) too, to match events between two runs of the same seed.
 # Asked for by G5_GEN_KEEP_LOGS or by a file KEEP_LHE in the directory above the run's out dir.
