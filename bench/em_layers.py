@@ -226,7 +226,7 @@ def main():
         return extract(*a.args)
     out = compare(*a.args) if a.mode == "compare" else response(a.args[0], a.args[1], a.args[2:])
     if a.json:
-        json.dump(out, open(a.json, "w"), indent=1)
+        json.dump(out, open(a.json, "w"), indent=1, default=float)
 
 
 if __name__ == "__main__":

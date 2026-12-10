@@ -11,7 +11,8 @@
 //     apply       1: production cuts also for the secondaries of the photon processes (and annihilation), everywhere
 //     *_cut       range cut in mm of e-, e+ and gamma in the plates; the proton cut stays
 //     msc_type    step limit of the multiple scattering of e- and e+ in the HCal plates: -1 no own model, 0 minimal, 1 use safety
-//     msc_factor  its range factor
+//     msc_factor  its range factor. The own model was meant for energies below 100 MeV. The thread report shows that Geant4 also uses it above,
+//                 in place of WentzelVI, so these arms change two things
 //     emin        MeV: an e- below this energy stops in a plate and leaves its energy there. e+ are left out, because they
 //                 would not annihilate
 //     born        1: the limit emin acts only on secondary electrons when they are made (G5EmSettingsStackAction), so a stopped one costs no

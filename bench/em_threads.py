@@ -26,14 +26,15 @@ for a, b, want, why in (("ref_1", "ref_n", True, "reference, 1 thread and many")
 
 
 def control(text):
-    """The text of the reference with the step limit that msc2 asks for: type 0 in the steel of the HCal, for e- and e+, below 100 MeV, nothing else."""
+    """What msc2 does to the text of the reference, for e- and e+ in the steel of the HCal and nowhere else: one Urban model with step limit type 0.
+    It was meant to act below 100 MeV only. Geant4 uses it above that too, in place of WentzelVI (found with this check, docs/benchmarks/em_settings.md)."""
     out, found = [], 0
     for item in text.split():
         if item.startswith(("e-:HCal/Steel235=", "e+:HCal/Steel235=")):
             first, rest = item.split(";", 1)
             assert "=from0.01:UrbanMsc,type=1," in first and rest.startswith("from101:"), item
             found += 1
-            item = first.replace(",type=1,", ",type=0,") + ";" + rest
+            item = first.replace(",type=1,", ",type=0,")
         out.append(item)
     assert found == 2, "the steel of the HCal is not in the report for both charges"
     return " ".join(out)
@@ -50,7 +51,7 @@ for x in sorted(logs):
     n = 1 if x.endswith("_1") else many
     say(ids == (list(range(n)) if n > 1 else [-1]), "%s: report of every thread, %d" % (x, n))
     want = {control(t) for t in ref} if x.startswith("msc2") else ref
-    say(set(m) == want, "%s: on every thread, charge, calorimeter, material and energy the models %s" % (x, "with type 0 in the HCal steel alone" if x.startswith("msc2") else "of the reference"))
+    say(set(m) == want, "%s: on every thread, charge, calorimeter, material and energy the models %s" % (x, "of the reference, but one Urban model with type 0 in the HCal steel" if x.startswith("msc2") else "of the reference"))
     if x.startswith("born2"):
         say(len(dropped) == len(m) and min(dropped) > 0 and sum(dropped) == total[0], "%s: %d threads dropped %d electrons, from %d to %d each" % (x, len(dropped), sum(dropped), min(dropped), max(dropped)))
 drops = [re.findall(r"stopped_when_made=(\d+)", logs[x]) for x in ("born2_1", "born2_n", "born2_n_lean")]

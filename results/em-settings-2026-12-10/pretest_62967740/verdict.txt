@@ -1,0 +1,30 @@
+ok    reference, 1 thread and many: identical
+ok    born2, 1 thread and many: identical
+ok    plate regions with today's values, many threads: identical
+ok    lean loop and zero-field driver, reference: identical
+ok    lean loop and zero-field driver, born2: identical
+ok    born2 against the reference, has to differ: different
+ok    msc2 against the reference, has to differ: different
+ok    reference: one set of scattering models on 16 threads
+ok    born2_1: report of every thread, 1
+ok    born2_1: on every thread, charge, calorimeter, material and energy the models of the reference
+ok    born2_1: 1 threads dropped 14564940 electrons, from 14564940 to 14564940 each
+ok    born2_n: report of every thread, 16
+ok    born2_n: on every thread, charge, calorimeter, material and energy the models of the reference
+ok    born2_n: 16 threads dropped 14564940 electrons, from 594730 to 1341724 each
+ok    born2_n_lean: report of every thread, 16
+ok    born2_n_lean: on every thread, charge, calorimeter, material and energy the models of the reference
+ok    born2_n_lean: 16 threads dropped 14564940 electrons, from 594730 to 1462176 each
+ok    msc2_n_lean: report of every thread, 16
+ok    msc2_n_lean: on every thread, charge, calorimeter, material and energy the models of the reference, but one Urban model with type 0 in the HCal steel
+ok    ref_1: report of every thread, 1
+ok    ref_1: on every thread, charge, calorimeter, material and energy the models of the reference
+ok    ref_n: report of every thread, 16
+ok    ref_n: on every thread, charge, calorimeter, material and energy the models of the reference
+ok    ref_n_lean: report of every thread, 16
+ok    ref_n_lean: on every thread, charge, calorimeter, material and energy the models of the reference
+ok    split_n: report of every thread, 16
+ok    split_n: on every thread, charge, calorimeter, material and energy the models of the reference
+ok    electrons dropped with 1 thread, many, and many with the lean loop: [['14564940'], ['14564940'], ['14564940']]
+ok    no stop from the plate checks
+ALL AS EXPECTED

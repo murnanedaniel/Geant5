@@ -1,0 +1,505 @@
+{
+ "events": 1280,
+ "calorimeters": {
+  "ECalBarrel": {
+   "energy": [
+    0.0,
+    0.0
+   ],
+   "cells": [
+    0.0,
+    0.0
+   ],
+   "cells above threshold": [
+    0.0,
+    0.0
+   ],
+   "scale factor": 1.0,
+   "cells above threshold, rescaled": [
+    2.2309083869131996e-05,
+    3.629417403387415e-05
+   ],
+   "energy per cell above threshold, rescaled": [
+    -2.2309078906435076e-05,
+    3.6294173368965846e-05
+   ],
+   "energy above threshold": [
+    0.0,
+    0.0
+   ],
+   "cells below threshold": [
+    0.0,
+    0.0
+   ],
+   "cells in layer 1 below twice the threshold": [
+    0.0,
+    0.0
+   ],
+   "energy in those": [
+    0.0,
+    0.0
+   ],
+   "energy layer 1": [
+    0.0,
+    0.0
+   ],
+   "share of energy layer 1": [
+    0.0,
+    0.0
+   ],
+   "cells above threshold layer 1": [
+    0.0,
+    0.0
+   ],
+   "energy above threshold layer 1": [
+    0.0,
+    0.0
+   ],
+   "energy layers 2-5": [
+    0.0,
+    0.0
+   ],
+   "share of energy layers 2-5": [
+    0.0,
+    0.0
+   ],
+   "cells above threshold layers 2-5": [
+    0.0,
+    0.0
+   ],
+   "energy above threshold layers 2-5": [
+    0.0,
+    0.0
+   ],
+   "energy layers 6-10": [
+    0.0,
+    0.0
+   ],
+   "share of energy layers 6-10": [
+    0.0,
+    0.0
+   ],
+   "cells above threshold layers 6-10": [
+    0.0,
+    0.0
+   ],
+   "energy above threshold layers 6-10": [
+    0.0,
+    0.0
+   ],
+   "energy layers 11-20": [
+    0.0,
+    0.0
+   ],
+   "share of energy layers 11-20": [
+    0.0,
+    0.0
+   ],
+   "cells above threshold layers 11-20": [
+    0.0,
+    0.0
+   ],
+   "energy above threshold layers 11-20": [
+    0.0,
+    0.0
+   ],
+   "energy layers 21-": [
+    0.0,
+    0.0
+   ],
+   "share of energy layers 21-": [
+    0.0,
+    0.0
+   ],
+   "cells above threshold layers 21-": [
+    0.0,
+    0.0
+   ],
+   "energy above threshold layers 21-": [
+    0.0,
+    0.0
+   ],
+   "energy of the cells below threshold": [
+    0.0,
+    0.0
+   ],
+   "failed": [],
+   "energy below threshold, % of the reference": 0.34791362913355606
+  },
+  "ECalEndcap": {
+   "energy": [
+    0.0,
+    0.0
+   ],
+   "cells": [
+    0.0,
+    0.0
+   ],
+   "cells above threshold": [
+    0.0,
+    0.0
+   ],
+   "scale factor": 1.0,
+   "cells above threshold, rescaled": [
+    6.274905492986704e-05,
+    4.7049410006448616e-05
+   ],
+   "energy per cell above threshold, rescaled": [
+    -6.274901555025636e-05,
+    4.70494103025076e-05
+   ],
+   "energy above threshold": [
+    0.0,
+    0.0
+   ],
+   "cells below threshold": [
+    0.0,
+    0.0
+   ],
+   "cells in layer 1 below twice the threshold": [
+    0.0,
+    0.0
+   ],
+   "energy in those": [
+    0.0,
+    0.0
+   ],
+   "energy layer 1": [
+    0.0,
+    0.0
+   ],
+   "share of energy layer 1": [
+    0.0,
+    0.0
+   ],
+   "cells above threshold layer 1": [
+    0.0,
+    0.0
+   ],
+   "energy above threshold layer 1": [
+    0.0,
+    0.0
+   ],
+   "energy layers 2-5": [
+    0.0,
+    0.0
+   ],
+   "share of energy layers 2-5": [
+    0.0,
+    0.0
+   ],
+   "cells above threshold layers 2-5": [
+    0.0,
+    0.0
+   ],
+   "energy above threshold layers 2-5": [
+    0.0,
+    0.0
+   ],
+   "energy layers 6-10": [
+    0.0,
+    0.0
+   ],
+   "share of energy layers 6-10": [
+    0.0,
+    0.0
+   ],
+   "cells above threshold layers 6-10": [
+    0.0,
+    0.0
+   ],
+   "energy above threshold layers 6-10": [
+    0.0,
+    0.0
+   ],
+   "energy layers 11-20": [
+    0.0,
+    0.0
+   ],
+   "share of energy layers 11-20": [
+    0.0,
+    0.0
+   ],
+   "cells above threshold layers 11-20": [
+    0.0,
+    0.0
+   ],
+   "energy above threshold layers 11-20": [
+    0.0,
+    0.0
+   ],
+   "energy layers 21-": [
+    0.0,
+    0.0
+   ],
+   "share of energy layers 21-": [
+    0.0,
+    0.0
+   ],
+   "cells above threshold layers 21-": [
+    0.0,
+    0.0
+   ],
+   "energy above threshold layers 21-": [
+    0.0,
+    0.0
+   ],
+   "energy of the cells below threshold": [
+    0.0,
+    0.0
+   ],
+   "failed": [],
+   "energy below threshold, % of the reference": 0.29368309192829845
+  },
+  "HCalBarrel": {
+   "energy": [
+    0.0,
+    0.0
+   ],
+   "cells": [
+    0.0,
+    0.0
+   ],
+   "cells above threshold": [
+    0.0,
+    0.0
+   ],
+   "scale factor": 1.0,
+   "cells above threshold, rescaled": [
+    0.0,
+    0.0
+   ],
+   "energy per cell above threshold, rescaled": [
+    0.0,
+    0.0
+   ],
+   "energy above threshold": [
+    0.0,
+    0.0
+   ],
+   "cells below threshold": [
+    0.0,
+    0.0
+   ],
+   "cells in layer 1 below twice the threshold": [
+    0.0,
+    0.0
+   ],
+   "energy in those": [
+    0.0,
+    0.0
+   ],
+   "energy layer 1": [
+    0.0,
+    0.0
+   ],
+   "share of energy layer 1": [
+    0.0,
+    0.0
+   ],
+   "cells above threshold layer 1": [
+    0.0,
+    0.0
+   ],
+   "energy above threshold layer 1": [
+    0.0,
+    0.0
+   ],
+   "energy layers 2-5": [
+    0.0,
+    0.0
+   ],
+   "share of energy layers 2-5": [
+    0.0,
+    0.0
+   ],
+   "cells above threshold layers 2-5": [
+    0.0,
+    0.0
+   ],
+   "energy above threshold layers 2-5": [
+    0.0,
+    0.0
+   ],
+   "energy layers 6-10": [
+    0.0,
+    0.0
+   ],
+   "share of energy layers 6-10": [
+    0.0,
+    0.0
+   ],
+   "cells above threshold layers 6-10": [
+    0.0,
+    0.0
+   ],
+   "energy above threshold layers 6-10": [
+    0.0,
+    0.0
+   ],
+   "energy layers 11-20": [
+    0.0,
+    0.0
+   ],
+   "share of energy layers 11-20": [
+    0.0,
+    0.0
+   ],
+   "cells above threshold layers 11-20": [
+    0.0,
+    0.0
+   ],
+   "energy above threshold layers 11-20": [
+    0.0,
+    0.0
+   ],
+   "energy layers 21-": [
+    0.0,
+    0.0
+   ],
+   "share of energy layers 21-": [
+    0.0,
+    0.0
+   ],
+   "cells above threshold layers 21-": [
+    0.0,
+    0.0
+   ],
+   "energy above threshold layers 21-": [
+    0.0,
+    0.0
+   ],
+   "energy of the cells below threshold": [
+    0.0,
+    0.0
+   ],
+   "failed": [],
+   "energy below threshold, % of the reference": 3.689706853771979
+  },
+  "HCalEndcap": {
+   "energy": [
+    0.0,
+    0.0
+   ],
+   "cells": [
+    0.0,
+    0.0
+   ],
+   "cells above threshold": [
+    0.0,
+    0.0
+   ],
+   "scale factor": 1.0,
+   "cells above threshold, rescaled": [
+    0.0,
+    0.0
+   ],
+   "energy per cell above threshold, rescaled": [
+    0.0,
+    0.0
+   ],
+   "energy above threshold": [
+    0.0,
+    0.0
+   ],
+   "cells below threshold": [
+    0.0,
+    0.0
+   ],
+   "cells in layer 1 below twice the threshold": [
+    0.0,
+    0.0
+   ],
+   "energy in those": [
+    0.0,
+    0.0
+   ],
+   "energy layer 1": [
+    0.0,
+    0.0
+   ],
+   "share of energy layer 1": [
+    0.0,
+    0.0
+   ],
+   "cells above threshold layer 1": [
+    0.0,
+    0.0
+   ],
+   "energy above threshold layer 1": [
+    0.0,
+    0.0
+   ],
+   "energy layers 2-5": [
+    0.0,
+    0.0
+   ],
+   "share of energy layers 2-5": [
+    0.0,
+    0.0
+   ],
+   "cells above threshold layers 2-5": [
+    0.0,
+    0.0
+   ],
+   "energy above threshold layers 2-5": [
+    0.0,
+    0.0
+   ],
+   "energy layers 6-10": [
+    0.0,
+    0.0
+   ],
+   "share of energy layers 6-10": [
+    0.0,
+    0.0
+   ],
+   "cells above threshold layers 6-10": [
+    0.0,
+    0.0
+   ],
+   "energy above threshold layers 6-10": [
+    0.0,
+    0.0
+   ],
+   "energy layers 11-20": [
+    0.0,
+    0.0
+   ],
+   "share of energy layers 11-20": [
+    0.0,
+    0.0
+   ],
+   "cells above threshold layers 11-20": [
+    0.0,
+    0.0
+   ],
+   "energy above threshold layers 11-20": [
+    0.0,
+    0.0
+   ],
+   "energy layers 21-": [
+    0.0,
+    0.0
+   ],
+   "share of energy layers 21-": [
+    0.0,
+    0.0
+   ],
+   "cells above threshold layers 21-": [
+    0.0,
+    0.0
+   ],
+   "energy above threshold layers 21-": [
+    0.0,
+    0.0
+   ],
+   "energy of the cells below threshold": [
+    0.0,
+    0.0
+   ],
+   "failed": [],
+   "energy below threshold, % of the reference": 2.699588378634765
+  }
+ }
+}

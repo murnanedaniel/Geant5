@@ -29,7 +29,7 @@ processes, so they aren't yet a saving in node time.
 
 - The most we saw is 20%, with `strong`, at a cost of 6% of the sampled energy.
 - The largest single saving comes from cuts on the photon processes. We think the lost energy is that of electrons made in a plate that would have reached the silicon, but no run isolates this.
-- The step limit of multiple scattering has nothing to give. With range factor 0.2 it limits 10,800 steps per event in the steel plates instead of 30,700, so it did act. But these are 1% of the electron steps.
+- The step limit of multiple scattering gave no saving, in arms that also changed the model above 100 MeV (see the settings below). With range factor 0.2 it limits 10,800 steps per event in the steel plates instead of 30,700, so it did act. But these are 1% of the electron steps.
 - `split`, the test with the values of today, is bit-identical on the 256 events, at a CPU ratio of 1.000 ± 0.001.
 - `own_msc` has a CPU ratio of 1.003 ± 0.003 and no shift beyond three errors.
 
@@ -140,7 +140,8 @@ So a photon that scatters or is absorbed in a plate can still make an electron o
 The plates are tungsten of 1.9 mm in the ECal and steel of 30 mm in the HCal. Positrons are not stopped by the floor, because they would not annihilate.
 The detector description has no region for the plates alone, so `bench/plugin/src/Geant5EmSettings.cpp` makes one for each kind.
 
-`own_msc` is not bit-identical, although Geant4 prints the same parameters for both models. We did not find the reason.
+The arms with a model of their own (`msc1`, `msc2`, `own_msc`, `strong`) changed more than planned. The second Urban model was meant for energies below 100 MeV. A check added later shows that Geant4 also uses it above
+100 MeV in the steel plates, in place of the WentzelVI model. That probably explains why `own_msc` is not bit-identical. We did not repeat these arms with a corrected model.
 
 ## Criteria
 
@@ -196,7 +197,7 @@ quantities after the chain, so the loss of cells below the digitisation threshol
 | Question | Check | Result |
 |---|---|---|
 | Do the plate regions lose a setting of the regions they come from? | the plugin now stops if a source region has limits, a field, fast simulation, a stepping action or cuts of its own, and checks all 168 plates on every thread | no such setting today, all plates in place (job 62966758) |
-| Is the scattering model in effect on the worker threads? | every thread prints the model that Geant4 selects in each calorimeter material and its parameters | the same on all 16 threads, in the reference and in `born2`; the control `msc2` shows its other step limit in the steel only |
+| Is the scattering model in effect on the worker threads? | every thread prints the model that Geant4 selects in each calorimeter material and its parameters | the same on all 16 threads, in the reference and in `born2`; the control `msc2` differs in the steel only, and showed a fault of the P09 arms |
 | Does a worker drop the same electrons as a one-thread run? | 32 events with the same random numbers per event, with 1 and with 16 threads, all fields compared | bit-identical, and as many electrons dropped, 14.6 million |
 
 With 16 threads the plate regions alone also give the same bits as the reference, and so do the lean electron loop and the zero-field driver with `born2`. The gate leaves those two
