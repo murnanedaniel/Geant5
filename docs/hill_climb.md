@@ -19,6 +19,7 @@ other rows are imported from earlier ColliderML studies, with the timing convent
 |---|---|---|---|
 | Event generation (MadGraph NLO + Pythia) | 411 | measured | 8,759 events per node-hour, tarball staging included; the node is 3% busy |
 | Event generation, 16 runs per node, channels split (pinned image) | 49.6 | measured, accepted under decision 0007 | 72,639 events per node-hour, long run, start-up and the wait for the last run included; the node is 71% busy |
+| Event generation, the same layout with the process rebuilt with Ninja | 30.9 | measured, accepted under decision 0007 (17 of 17 quantities within two standard errors; not resolved at 0.1%) | 116,566 events per node-hour, one wave on one node, 73 GiB summed RSS; the earlier process in the same job on another node 47.8 ([generation on the whole node](benchmarks/generation_packed.md)) |
 | Geant4, as shipped | 258 | measured | 13,963 events per node-hour, 16 x 8 threads, long run, start-up and exit included |
 | Geant4, three exact speedups together | 241 | measured, bit-identical to stock | 14,930 events per node-hour, long run; stock in the same job 258.2 ([combined](benchmarks/exact_combined.md)) |
 | Geant4, exact speedups with link-time optimisation and profile guidance | 196 | measured, bit-identical to stock on the gate events | 18,337 events per node-hour, long run; combined exact build in the same job 244.7 ([build](benchmarks/build_level.md)) |
@@ -56,14 +57,15 @@ bit-identical to stock through all of these on the gate events. With `initial-ex
 and the TBB allocator on top it is 274.5, 7.6 times the budget; the output then holds the same hits as stock with
 one collection in another order, which decision 0008 accepts. With the changed stages after Geant4 it is 260.2.
 Geant4 on all hardware threads brings it to 239.2, 6.6 times the budget. With the slab walk of photons and neutrons, which
-keeps the output bit-identical, it is 218.6, 6.1 times the budget.
+keeps the output bit-identical, it is 218.6, 6.1 times the budget. With the generator rebuilt with Ninja it is 199.9,
+5.6 times the budget.
 
 | Packed chain today | node-ms per event |
 |---|---|
-| Generation | 49.6 |
+| Generation, process rebuilt with Ninja | 30.9 |
 | Geant4: three exact speedups, link-time optimisation, profile guidance, TLS preload, name order, TBB allocator, 16 x 16 threads, slab walk | 143.9 |
 | Stages after Geant4, changed code | 25.1 |
-| Total | 218.6 |
+| Total | 199.9 |
 
 The stages after Geant4 were timed in one job (62938932), as one chain on one node. The pauses between stages are
 left out; with them it is 26.1. The timings are from before a fix for calorimeter collections that are empty in the
