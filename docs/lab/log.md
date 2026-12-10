@@ -44,6 +44,11 @@ Research node-hours since the restart: about 3. The running total is kept here.
 | Slab walk in the ECal, timing screen | 62937065 | 13.1% of Geant4 CPU; 8-run gate 0 fail, with a small shift in calorimeter cells under study |
 | Photon-only G4HepEm with Woodcock tracking | 62931561 | Not accepted: 2 of 66 quantities fail at 80 runs |
 | Null field in the calorimeters | 62934587, 62936337 | 9.8% of Geant4 CPU; both gates invalid because the option did not reach the container; rerun as 62938086 |
+| Geant4 on all hardware threads, 16 x 16 | 62937844 | 164.5 node-ms per event against 186.2, bit-identical |
+| Slab walk of photons and neutrons, bit-identical version | 62943469 | 143.9 node-ms per event against 164.9; 0 of 256 events differ |
+| Generation, process rebuilt with Ninja | 62941020 | 30.9 node-ms per event against 47.8; accepted under decision 0007 |
+| Chain total, end of the day | | 199.9 node-ms per event, 5.6 times the budget |
+| Slab walk, 25.5 ns limit and null field together | 62943469 | 94.6 node-ms per event against 164.9; limit and null field not accepted, not in the total |
 | Two passes, calorimeter showers on GPUs, screen | | 83.8 node-ms per event against 151.0; physics gate not passed |
 
 Scratch passed its quota today, at 248%. Several agents had removed outputs of their own jobs without asking the PI.
