@@ -56,6 +56,27 @@ that. In one event the draws of stock and walk agree for the first 208,835 photo
 we shifted the start of every photon and neutron in stock Geant4 by one part in 2^52: that run differs after 24,067
 points. The walk therefore has to pass the statistical gate.
 
+### Test against nudged stock: different by the rule set before
+
+We ran 64 further events alone in three ways: stock, walk, and stock with the nudge (job 62940264). We follow how far the
+positions are apart while the random draws are still the same, and compare the jumps of that distance. The rule is in
+`bench/telemetry/slab_walk_jumps.py` and was committed before the job. The walk counts as different if one p value is below
+0.0125.
+
+| Test | p value |
+|---|---|
+| rate of jumps | 0.31 |
+| size of jumps | 0.018 |
+| kind of jump | 0.0007 |
+| first process that differs | 0.97 |
+
+The kind of jump differs, so the walk did not pass this test. The excess is in one class: the same photon, from below 1e-9 mm
+to above 1e-7 mm in a flight that ends in a Compton scatter. There are 160 of these for the walk and 69 for the nudge.
+
+The absolute check passed. A flight of the walk that starts exactly where that of stock starts ends within 9.8e-9 mm of it,
+and the limit was 1e-7 mm. The cause of the excess is open. The records do not hold how many flights started at each
+distance, so a larger rounding error in the walk than in the nudge is not separated from a defect.
+
 ### Time
 
 Both arms use the stack of PR 55 with the time limit on tracks (job 62937065). They run the same 256 events on one node,
