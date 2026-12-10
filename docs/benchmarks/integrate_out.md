@@ -148,6 +148,19 @@ candidate run and off in every reference run. In the 256 events with one thread 
 
 The window limit stopped 3,067,415 tracks, with the walk and without it. The image build and the full stack give the same counts.
 
+A rare case can be missed in 256 events. In another speedup a process was wrongly left out. A test of every step in 16 events did
+not show it, and in whole events it changed 4 of 256. So we also ran the merged walk (plugin built from `main` at `bc8c796`) on 4,096 events that are not
+among the 1,024 golden events. This is the full stack at 16 processes x 16, with against without the walk of photons and neutrons
+(`bench/jobs/large_identity_node.sh`, job 62945839):
+
+| Time limit | Events | Events that differ | Planes crossed, photons | Planes crossed, neutrons | Tracks stopped at the limit by the walk |
+|---|---|---|---|---|---|
+| none | 4,096 | 0 | 22,655,758,933 | 12,843,431,766 | 0 |
+| 25.5 ns | 4,096 | 0 | 20,090,775,714 | 4,335,475,405 | 16,622,470 |
+
+Each row excludes a rate of differing events above 0.073% at 95%, which is one event in 1,370.
+The rows use the same generated events, so they do not count as 8,192.
+
 We ran the same tests before the checks of the assumptions were added (jobs 62942751 and 62942752). All comparisons were identical there too.
 
 The identity holds for builds without fused multiply-add. A build for `znver3` that fuses has to be tested again.
