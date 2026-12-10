@@ -4,12 +4,13 @@ Work package 5, 2026-12-09. Follow-up of [GPU transport: first measurements](gpu
 golden event cost if a CPU node transports everything but the electromagnetic showers in the calorimeters, and a GPU
 node transports those showers afterwards from a file?
 
-Short answer: 83.8 node-ms per event in a screen, 35.3 on the CPU node and 48.5 on the GPU node, calorimeter hits
-returned to DD4hep. Geant4 alone on the CPU node takes 151.0 under the same time limit
-([decision 0010](../decisions/0010-readout-window.md)). Without the limit it takes 192.4. The output does not pass the gate. On the
-same showers the ECal has 1.0% fewer cells than Geant4 and the HCal 6 to 7% fewer. Most of the HCal part comes from
-photonuclear interactions, which our device setup does not have. The merge of the two outputs is not written. No
-ledger row: no run has 1,024 events per worker.
+Short answer: 83.8 node-ms per event as the sum of two screens, 35.3 on the CPU node and 48.5 on the GPU node, with
+hits returned to DD4hep. Geant4 alone on the CPU node takes 151.0 under the same time limit
+([decision 0010](../decisions/0010-readout-window.md)). Without the limit it takes 192.5. The two routes do not yet
+make the same event. The second pass has no photonuclear interactions and no field, and it does not apply the time
+limit again. On the same showers the ECal has 1.0% fewer cells than Geant4 and the HCal 6 to 7% fewer. The merge of
+the two outputs is not written, and the stages after Geant4 were not run on them. No ledger row: no run has 1,024
+events per worker.
 
 ## 1. First pass: the host floor
 
@@ -19,7 +20,7 @@ processes x 8 threads.
 
 | Variant | node-ms per event | CPU-s per event |
 |---|---|---|
-| control (two nodes) | 192.4, 192.3 | 22.6, 22.2 |
+| control (one on each node) | 192.5, 192.3 | 22.6, 22.2 |
 | 25 ns retarded-time limit | 151.0 | 17.3 |
 | calorimeter EM stopped, written to the bank | 65.5 | 8.0 |
 | calorimeter EM stopped, written, 25 ns limit | **35.3** | 4.6 |
@@ -38,7 +39,7 @@ tracks with t - r/c above 25 ns stop, and such particles are left out of the ban
 
 ## 2. What is in the bank
 
-Per event, from 192 events, with the limit:
+Per event, with the limit, from a sample of 192 events (41,140 particles per event):
 
 | | Particles | Energy |
 |---|---|---|
@@ -48,7 +49,7 @@ Per event, from 192 events, with the limit:
 | of which from hadronic inelastic scattering and capture | 77% of all | 5% of all |
 
 A bank of entering particles alone would miss 46% of the energy. More than half of the particles are below 1 MeV and
-carry 1% of the energy. The mean over the whole bank is 42,157 particles per event, or 3.4 MB.
+carry 1% of the energy. The mean over the whole bank of 1,024 events is 42,157 particles, or 3.4 MB.
 Without the limit the bank holds 75,659 particles per event.
 
 ## 3. Second pass on one GPU node
@@ -58,23 +59,25 @@ VecGeom 2.2.1 transports them without magnetic field (the ODD calorimeters lie o
 has 4 A100 and 64 cores. Hits are returned to the DD4hep sensitive detectors unless stated. Geant4 on this node is the
 image's build. The profile-guided one was not tried here.
 
-| Processes x threads | Physics events per Geant4 event | Events | node-ms per event | Host CPU-s per event |
-|---|---|---|---|---|
-| 4 x 8 | 1 | 256 | 56.1 | 1.6 |
-| 8 x 8 | 1 | 256 | **48.5** | 2.8 |
-| 16 x 8 | 1 | 256 | 40.3 | 4.6 |
-| 8 x 4 | 8 | 1,024 | 49.0 | 1.4 |
-| 4 x 4 | 8 | 1,024 | 86.8 | 1.3 |
-| 4 x 2 | 32 | 1,024 | 167.1 | 1.3 |
-| 4 x 4, no hits returned | 8 | 1,024 | 32.0 | 0.5 |
+| Processes x threads | Physics events per Geant4 event | Events | node-ms, steady | node-ms, longest loop | Host CPU-s per event |
+|---|---|---|---|---|---|
+| 4 x 8 | 1 | 256 | 56.1 | 65.5 | 1.6 |
+| 8 x 8 | 1 | 256 | **48.5** | 54.9 | 2.8 |
+| 16 x 8 | 1 | 256 | 40.3 | 56.1 | 4.6 |
+| 8 x 4 | 8 | 1,024 | 49.0 | 52.9 | 1.4 |
+| 4 x 4 | 8 | 1,024 | 86.8 | 94.1 | 1.3 |
+| 4 x 2 | 32 | 1,024 | 167.1 | 168.5 | 1.3 |
+| 4 x 4, no hits returned | 8 | 1,024 | 32.0 | 33.1 | 0.5 |
 
-- The 16 x 8 row has two events per thread. By its longest loop it gives 56.1, so we do not use it. That measure
-  gives 54.9 for the 8 x 8 row.
-- Larger batches do not help here. With few host threads the GPUs wait, and the sampled utilisation drops to 20 to 30%.
-  The host spends about 1.3 CPU-s per event on handing over the particles and rebuilding the hits, and 0.8 s of that
-  goes away when no hits are returned.
-- Without hits the sampled utilisation is near 100%, so about 32 node-ms (128 GPU-ms) per event is the cost of the
-  device at this setting.
+The steady rate leaves out the first event of each thread and the idle tail. The longest loop includes both. The 8 x 8
+row has four events per thread, so its steady figure is uncertain by about the gap between the two columns. The
+16 x 8 row has two events per thread and we do not use it.
+
+- The largest batches ran with few host threads. The GPUs then wait, and the sampled utilisation drops to 20 to 30%.
+  Batch size and layout changed together, so their effects are not separated.
+- Returning no hits cuts the host time from 1.3 to 0.5 CPU-s per event, measured in one layout.
+- Without hits the sampled utilisation is near 100% and the rate is 32 node-ms per event. That is 128 ms of
+  allocated GPU per event, and it still includes the replay of the bank on the host.
 - The charged-particle step takes 23% of the kernel time and the photon step 21%. Boundary crossing adds 18%.
 
 The Geant4 twin of this pass, the same particles on a CPU node with the image's build, takes 16.7 CPU-s per event.
@@ -85,13 +88,14 @@ The Geant4 twin of this pass, the same particles on a CPU node with the image's 
 |---|---|---|---|
 | Geant4 alone, 25 ns limit | 151.0 | | 151.0 |
 | two passes, measured (8 x 8) | 35.3 | 48.5 | **83.8** |
-| two passes, if returning hits cost nothing | 35.3 | 32.0 | 67.3 |
+| two passes, with the run that returns no hits | 35.3 | 32.0 | 67.3 |
 
-The sum is 1.8 times below Geant4 with the same limit. The GPU pass had to stay under 115.7 node-ms to win. With
-generation and the stages after Geant4 (49.6 and 39.4) the chain would be near 173 node-ms. It would be near 240 with
+The sum is 1.8 times below Geant4 with the limit (1.7 times with the longest loop of the second pass). It is a ratio of
+two screens with different physics in the calorimeters, and sorting, moving and merging the bank are not in it. The GPU pass had to stay under 115.7 node-ms to win. With
+generation and the stages after Geant4 (49.6 and 39.4) the chain is projected near 173 node-ms. It would be near 240 with
 the limit alone. The target is 36.
 
-Doing both at once on the GPU node is slower. These runs restrict Celeritas to the calorimeter regions in the 8 x 8
+Doing both at once on the GPU node gave much higher figures, in runs that also differ in other ways. These runs restrict Celeritas to the calorimeter regions in the 8 x 8
 layout, without a time limit and on the image's Geant4:
 
 | Run | node-ms per event | Wall time of the slowest process |
@@ -108,7 +112,7 @@ errors, except for the muon barrel count at -11.9 (3.6)%.
 The first page found 3 to 4% fewer ECal cells than Geant4. The table compares single photons and electrons of 10 GeV
 in the ECal barrel with the Geant4 run named in the row. Each setting has 800 showers, the first and last rows 400.
 
-| Setting | Photons | Electrons |
+| Setting, cells above zero energy | Photons | Electrons |
 |---|---|---|
 | as on the first page, against stock Geant4 | -7.9% | -8.9% |
 | Urban multiple scattering at all energies, both sides | -2.1% | -2.1% |
@@ -120,7 +124,7 @@ WentzelVI and single Coulomb scattering. In this setup Celeritas 0.7.1 builds on
 it up to 100 MeV, and we told the plugin to ignore Coulomb scattering. That leaves charged particles above 100 MeV
 without any scattering. The shower core is then too narrow, with 11 to 13% more energy close to the axis (5 mm). With
 `/process/msc/EnergyLimit 10 TeV` the Urban model covers all energies on both sides. Geant4 itself moves by -0.3 to
--0.4 (0.1)% in ECal cells under that change, which a gate has to judge separately. We varied the step limit and the
+-0.4 (0.1)% in ECal cells under that change on the bank of section 6, which a gate has to judge separately. We varied the step limit and the
 lateral displacement on both sides, and the rest of the deficit stays.
 
 ## 6. Output of the second pass against Geant4
@@ -137,19 +141,34 @@ last column takes Geant4 without photonuclear processes as the reference.
 | HCal barrel cells | -0.19 (0.42)% | -6.56 (0.38)% | -7.36 (0.38)% | -0.86 (0.37)% |
 | HCal endcap cells | +0.10 (0.37)% | -5.14 (0.33)% | -5.92 (0.33)% | -0.82 (0.18)% |
 
-The photonuclear processes explain the HCal cells within about 1%. A difference of 0.3 to 0.8% remains in the ECal
-with no cause found. The gate allows 0.1% downstream. We did not run the stages after Geant4 on this output.
+Switching off the photonuclear processes in Geant4 gives 87 to 89% of the HCal cell difference. A difference of 0.3
+to 0.9% remains in all calorimeters with no cause found. Against Geant4 with its stock scattering the ECal cells are
+1.2 and 1.4% low. The HCal barrel energy is 2.1 (0.6)% low. In the endcap it is 0.8 (0.3)% low.
+
+The bank particles also leave hits outside the calorimeters, and these differ much more:
+
+| Quantity | Celeritas against Geant4 |
+|---|---|
+| long strip hits, barrel and endcap | +163%, +199% |
+| short strip hits, barrel and endcap | +71%, +90% |
+| short strip energy, barrel and endcap | -28%, -34% |
+| pixel endcap hits | -56% |
+| muon endcap hits | +40% |
+| particles in the truth record | -82% |
+
+These are hits of the second pass only. The share of them in a full event was not worked out. The physics gate tests
+0.1% after the later stages. With these differences the output is not qualified, and that test was not run.
 
 ## 7. What breaks, and what is open
 
 | Topic | State |
 |---|---|
-| Photonuclear interactions | Missing on the device. Celeritas 0.7.1 has a gamma-nuclear process that we have not switched on. The neutrons it makes would have to go back to a CPU pass. |
-| Tracker and muon hits | Particles that leave the calorimeters backwards meet no field in this pass. The DD4hep tracker action closes a hit when a step of another track arrives, and steps from the device arrive mixed. From reading the code we expect more hits from this, and muon endcap hit counts are 40% high. A detector action that sums per track id is the proposed fix. |
-| Truth | A hit of the second pass names a bank particle. The bank keeps the event, track and parent ids of the first pass. The join is not written. |
+| Photonuclear interactions | Missing on the device. The gamma-nuclear process of Celeritas 0.7.1 only selects the interaction and leaves the final state to Geant4 ("onload" in its source). A second pass would need that hand-back, and its neutrons need host transport. |
+| Tracker and muon hits | Particles that leave the calorimeters meet no field in this pass, which can explain missing energy in the strips. The DD4hep tracker action closes a hit when a step of another track arrives, and steps from the device arrive mixed, which can explain extra hits. Neither was separated by a test. |
+| Truth | Track id 1,000,000,000 + k of the second pass is the k-th bank record of that event, and the record keeps the ids of the first pass. The join through the DD4hep truth record was not written or tested. |
 | More than one physics event per Geant4 event | The hits of the batch are merged, so those rows are timing only. |
 | Seeding | We did not test whether the output of an event depends on the events around it on the device. |
-| Time limit | The second pass starts from particles inside the limit and does not apply it again. |
+| Time limit | The second pass starts from particles inside the limit and does not stop them when they pass it. The Geant4 control does. |
 | Order of hits | Free within a collection ([decision 0008](../decisions/0008-hit-order.md)). |
 | Standalone `celer-sim` | It stops with a memory fault on this geometry, on host and device, for our bank and for events that the plugin transports. We did not find the cause and used the plugin instead. |
 | Disk | 1 billion events would be 3.4 PB of bank. A CPU node writes about 95 MB/s. A heterogeneous Slurm job that streams the bank from CPU nodes to GPU nodes, about 3 to 4, would avoid the disk. Not tried. |
@@ -165,9 +184,13 @@ Cost: 1.9 node-hours for the jobs of this page, 3.9 for the GPU track so far.
 git -C <work folder>/src/celeritas apply stack/patches/celeritas-0.7.1-ddg4-truth.patch
 stack/run_in_image.sh env G5_WP5=<work folder> stack/build_celeritas_vecgeom2.sh   # VecGeom v2.2.1 in src/VecGeom2
 stack/run_in_image.sh bench/plugin/build.sh <plugin dir>
-# first pass: bench.py throughput with --steering-arg=--em-stop=calo --steering-arg=--em-bank
-python3 bench/gpu/sort_bank.py <pool dir> all.bank
-# second pass: ddsim_golden.py --em-source all.bank --gun geantino --celeritas --ui '/process/msc/EnergyLimit 10 TeV'
+# first pass, bench.py throughput with these steering arguments:
+#   --retarded-time=25 --em-stop=calo --em-bank --em-retarded-time=25
+python3 bench/gpu/sort_bank.py <pool dir> all.bank 64      # 64 events per worker
+# second pass, with G5_RUN_ENV="G5_CELER_NO_FIELD=1 G5_CELER_GDML=0":
+#   ddsim_golden.py --em-source all.bank --gun geantino --celeritas --celer-field-map <map>
+#                   --ui '/process/msc/EnergyLimit 10 TeV'
+python3 bench/gpu/two_rate.py 1 <layout dir> 8 32          # 8 processes, 32 Geant4 events each
 python3 bench/celeritas/compare_sums.py <Geant4 pool> <Celeritas pool> --by-worker
 ```
 

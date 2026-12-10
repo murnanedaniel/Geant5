@@ -8,7 +8,7 @@
 // With BankDir set, each stopped particle is written to a binary file, one file per thread. Record (80 bytes,
 // little endian): int32 event, track, parent, pdg; int16 creator process type, subtype; int32 flag (0 born
 // inside, 1 entered, 2 found inside after a step); double x, y, z (mm), time (ns), kinetic energy (MeV);
-// float direction x, y, z; float weight. track is 0 for a particle born inside (Geant4 has not numbered it).
+// float direction x, y, z; float weight.
 // RetardedTime (ns, 0: off): a particle with t - |x|/c later than this is stopped and not written.
 // A stopped particle leaves no energy deposit and, if it was never tracked, no truth record.
 #include <DDG4/Factories.h>
@@ -92,6 +92,8 @@ namespace dd4hep {
           if (!r) return false;
           static thread_local const G4Region* lastIn = nullptr;
           static thread_local const G4Region* lastOut = nullptr;
+          static thread_local const Rule* owner = nullptr;
+          if (owner != this) { owner = this; lastIn = lastOut = nullptr; }
           if (r == lastIn) return true;
           if (r == lastOut) return false;
           for (const auto& n : regions)
@@ -169,18 +171,28 @@ namespace dd4hep {
     // Second pass: puts the particles of a sorted bank file into the event. The event generator supplies one
     // particle that does nothing (a geantino); when it is done, the particles of PerEvent physics events of the
     // bank are pushed on the stack: G4 event n gets the bank events FirstEvent + n * PerEvent and following.
-    // File (bench/gpu/sort_bank.py): int64 number of events N, int64 offsets[N + 1], then the records.
+    // File (bench/gpu/sort_bank.py): int64 number of events N, int64 offsets[N + 1], then the records. One file per
+    // process. The particles get the track ids 1000000001, 1000000002, ... in the order of the file, so track id
+    // 1000000000 + k of G4 event n is record offsets[FirstEvent + n * PerEvent] + k - 1 of the bank.
     class G5EmBankSourceAction : public Geant4StackingAction {
       std::string m_file;
       int m_perEvent{1}, m_first{0};
       int m_done{-1};
       static const char* mapped(const std::string& name) {
+        static const std::string first = name;
+        if (name != first) { std::printf("G5_EM_SOURCE one bank file per process\n"); std::abort(); }
         static const char* base = [&] {
           const int fd = ::open(name.c_str(), O_RDONLY);
           struct stat st;
           if (fd < 0 || ::fstat(fd, &st) != 0) { std::perror(name.c_str()); std::abort(); }
           void* p = ::mmap(nullptr, st.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
           if (p == MAP_FAILED) { std::perror("mmap"); std::abort(); }
+          const int64_t* h = static_cast<const int64_t*>(p);
+          if (st.st_size < 16 || h[0] < 1 || st.st_size < 8 * (h[0] + 2) ||
+              st.st_size != 8 * (h[0] + 2) + int64_t(sizeof(Record)) * h[1 + h[0]]) {
+            std::printf("G5_EM_SOURCE %s is not a complete bank file\n", name.c_str());
+            std::abort();
+          }
           return static_cast<const char*>(p);
         }();
         return base;
@@ -199,11 +211,15 @@ namespace dd4hep {
         const char* base = mapped(m_file);
         const int64_t* head = reinterpret_cast<const int64_t*>(base);
         const int64_t n = head[0], lo = m_first + int64_t(ev) * m_perEvent, hi = lo + m_perEvent;
-        if (hi > n) { std::printf("G5_EM_SOURCE bank has %ld events, event %ld asked for\n", long(n), long(hi)); std::abort(); }
+        if (m_perEvent < 1 || lo < 0 || hi > n) {
+          std::printf("G5_EM_SOURCE bank has %ld events, events %ld to %ld asked for\n", long(n), long(lo), long(hi) - 1);
+          std::abort();
+        }
         const Record* rec = reinterpret_cast<const Record*>(base + 8 * (n + 2));
         int id = 1000000000;  // out of the range Geant4 gives to secondaries
         for (int64_t i = head[1 + lo]; i < head[1 + hi]; ++i) {
           const Record& r = rec[i];
+          if (r.pdg != 22 && r.pdg != 11 && r.pdg != -11) { std::printf("G5_EM_SOURCE pdg %d\n", r.pdg); std::abort(); }
           const G4ParticleDefinition* d = r.pdg == 22 ? static_cast<const G4ParticleDefinition*>(G4Gamma::Definition())
                                         : r.pdg == 11 ? static_cast<const G4ParticleDefinition*>(G4Electron::Definition())
                                                       : static_cast<const G4ParticleDefinition*>(G4Positron::Definition());
