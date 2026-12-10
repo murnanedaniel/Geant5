@@ -6,10 +6,11 @@
 Per event, in seconds of thread time, mean over the workers:
   all    threads x time of the event loop
   cpu    CPU time of the event loop
-  wait   time between the ends of two events of a thread without CPU: locks, input and output, or the thread not scheduled
-  ends   the rest: the wait for the last events of the worker, and the start of the first event of each thread
+  wait   time without CPU after the first event of a thread, inside or between events: locks, input and output, or the thread not
+         scheduled
+  ends   the rest: start of the loop, first event of each thread, and the wait for the last events of the worker
 The files have no CPU time per event. The first event of each thread is counted with the mean CPU time of the events, so `wait` and
-`ends` are estimates. Use it for runs with many events per thread only.
+`ends` are estimates: if first events use more CPU, `wait` is too small and `ends` too large. Use it for runs with many events per thread only.
 """
 import json
 import statistics
