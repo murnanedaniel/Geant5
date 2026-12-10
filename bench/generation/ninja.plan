@@ -12,11 +12,12 @@
 #tarball ninja16x16_nevt50 $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
 #tarball present16x16_nevt50 $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr8.tgz
 #keep_logs ninja16x16_nevt50 present16x16_nevt50
-# Timing pair after the pack of node 0: one run each with all cores, 7,000 events, the seed of the earlier
-# pair (job 62910565). a is the rebuilt process, b the present one.
-0 4200 timing2 timing2_ev7000 7000 51000003
-#tarball timing2_ev7000_a $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
-#tarball timing2_ev7000_b $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr8.tgz
+# Then the two processes change nodes, at 7,000 requested events per run, to separate the node from the process.
+0 5000 pack present16x16_ev7000 16 16 7000 62000003 600 50 1 16
+1 5000 pack ninja16x16_ev7000 16 16 7000 62000003 600 50 1 16
+#tarball present16x16_ev7000 $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr8.tgz
+#tarball ninja16x16_ev7000 $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#keep_logs present16x16_ev7000 ninja16x16_ev7000
 #
 # Third node, fixed cost per chunk (channel job) of event generation with the present process: the same 16
 # seeds at three chunk sizes, the ledger layout at 6,000 requested events per run, one wave each, one after the
@@ -34,23 +35,24 @@
 #keep_logs chunk25_ev6000 chunk50_ev6000 chunk200_ev6000
 #keep_lhe chunk25_ev6000 chunk50_ev6000 chunk200_ev6000
 #
-# Fourth node, screens on the rebuilt process: one run each with all cores, 7,000 requested events, the seed of
-# the timing pair, channel logs and parton-level events kept. Against timing2_ev7000_a (the rebuilt process
-# with its default settings): COLLIER first in the loop library order; looser and tighter stability thresholds
-# for the quadruple-precision rescue (default 1.0e-3); the process recompiled at -O3 for this CPU, without and
-# with link-time optimisation (the image default is -O).
-3 2400 pack screen_collier 1 256 7000 51000003 60 -1 1 1
-3 2400 pack screen_thres1e-2 1 256 7000 51000003 60 -1 1 1
-3 2400 pack screen_thres1e-4 1 256 7000 51000003 60 -1 1 1
-3 2400 pack screen_o3 1 256 7000 51000003 60 -1 1 1
-3 2400 pack screen_o3lto 1 256 7000 51000003 60 -1 1 1
+# Fourth node, one run each with all cores, 7,000 requested events, the seed of the earlier pair (job 62910565),
+# channel logs and parton-level events kept: the rebuilt process (a) against the present one (b), COLLIER first
+# in the loop library order, and the rebuilt process recompiled at -O3 for this CPU without and with link-time
+# optimisation (the MadGraph default is -O). The recompiled copies are made on the node, in its /tmp. No screen of
+# the rescue threshold: in the grid steps the rebuilt process used quadruple precision for 2 of 2.1 million points.
+3 1200 flags o3 -O3 -march=znver3
+3 1200 flags o3lto -O3 -march=znver3 -flto=4 -ffat-lto-objects
+3 4200 timing2 timing2_ev7000 7000 51000003
+3 2400 pack screen_collier 1 256 7000 51000003 600 -1 1 1
+3 2400 pack screen_o3 1 256 7000 51000003 600 -1 1 1
+3 2400 pack screen_o3lto 1 256 7000 51000003 600 -1 1 1
+#tarball o3 $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball o3lto $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball timing2_ev7000_a $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball timing2_ev7000_b $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr8.tgz
 #tarball screen_collier $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
-#tarball screen_thres1e-2 $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
-#tarball screen_thres1e-4 $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
-#tarball screen_o3 $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja_o3.tgz
-#tarball screen_o3lto $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja_o3lto.tgz
+#tarball screen_o3 /tmp/g5flags_$USER/o3.tgz
+#tarball screen_o3lto /tmp/g5flags_$USER/o3lto.tgz
 #mlparams screen_collier MLReductionLib=7|6|1
-#mlparams screen_thres1e-2 MLStabThres=1.0e-2
-#mlparams screen_thres1e-4 MLStabThres=1.0e-4
-#keep_logs screen_collier screen_thres1e-2 screen_thres1e-4 screen_o3 screen_o3lto
-#keep_lhe screen_collier screen_thres1e-2 screen_thres1e-4 screen_o3 screen_o3lto
+#keep_logs screen_collier screen_o3 screen_o3lto
+#keep_lhe screen_collier screen_o3 screen_o3lto

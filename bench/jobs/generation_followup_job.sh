@@ -40,6 +40,16 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
                 ta="$(eval echo "$(sed -n "s|^#tarball ${label}_a ||p" "$gen/$plan" | head -1)")"
                 tbb="$(eval echo "$(sed -n "s|^#tarball ${label}_b ||p" "$gen/$plan" | head -1)")"
                 bash "$gen/gen_timing_image.sh" "$label" "$res" "$ta" "$tbb" "$outroot" "$events" "$seed" ;;
+        flags)  # recompile the process of "#tarball <label>" with the flags in <rest>, in the node's /tmp:
+                # result /tmp/g5flags_$USER/<label>.tgz, for later steps of the same node
+                fd="/tmp/g5flags_$USER"; mkdir -p "$fd/base"
+                [ -d "$fd/base/madgraph_process" ] || tar -xzf "$tb" -C "$fd/base"
+                printf 'exec bash "%s" flags "%s" "%s" "%s"\n' "$gen/gen_build_process.sh" "$fd/base" \
+                    "$fd/$label.tgz" "$rest" > "$fd/$label.sh"
+                ( cd "$fd" && G5_G4DATA=/tmp G5_MOUNTS="$fd" "$repo/stack/run_in_image.sh" bash "$fd/$label.sh" ) \
+                    > "$res/$label.log" 2>&1 < /dev/null
+                rc=$?; cp "$fd/base_$label/mg_compile.log" "$res/${label}_compile.log" 2>/dev/null
+                rm -rf "$fd/base_$label"; ( exit $rc ) ;;
         timing) read -r events seed <<< "$rest"
                 bash "$gen/gen_timing.sh" "$label" "$res" "$tarball" "$outroot" "$events" "$seed" ;;
         esac
@@ -49,7 +59,7 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
     done
 }
 export -f node_steps
-export end gen plan res tarball outroot
+export end gen plan res tarball outroot repo
 
 # Plan lines "#keep_lhe <label> ..." name the packs whose parton-level events are kept, and lines
 # "#after_timing <seconds needed> pack <label> ..." are steps that follow the timing on its node.

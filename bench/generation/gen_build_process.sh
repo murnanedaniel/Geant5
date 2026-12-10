@@ -133,15 +133,18 @@ flags)
         mark "strip of madevent_mintMC removed"
     fi
     n0=$(ls madgraph_process/SubProcesses/P*/GF*/mint_grids | wc -l)
+    # make does not rebuild an object when only the flags change: remove what was compiled in the process. The
+    # two copied loop libraries stay.
+    find madgraph_process -type f \( -name '*.o' -o -name '*.a' -o -name madevent_mintMC \) \
+        ! -name libcts.a ! -name libiregi.a -delete
+    nd=$(wc -w < madgraph_process/SubProcesses/subproc.mg)
     mark "compile start"
     ( cd madgraph_process && ./bin/aMCatNLO compile MC -f ) 2>&1 | stamp > mg_compile.log
     mark "compile end rc=${PIPESTATUS[0]}"
     n=$(ls madgraph_process/SubProcesses/P*/madevent_mintMC 2>/dev/null | wc -l)
     n1=$(ls madgraph_process/SubProcesses/P*/GF*/mint_grids | wc -l)
     mark "executables $n, channels with grids $n1 (before $n0)"
-    [ "$n" = 28 ] && [ "$n1" = "$n0" ] || exit 1
-    find_new=$(ls -t madgraph_process/SubProcesses/P0_gg_ttxgg/*.o | head -1)
-    mark "newest object $(stat -c %y "$find_new")"
+    [ "$n" = "$nd" ] && [ "$n1" = "$n0" ] || exit 1
     tar -czf "$arg.part" madgraph_process && mv "$arg.part" "$arg"
     mark "pack end $(stat -c %s "$arg") bytes"
     ;;
