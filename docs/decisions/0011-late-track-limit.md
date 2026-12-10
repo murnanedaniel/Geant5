@@ -23,8 +23,9 @@ this record and the dataset card are adopted.
 
 ## Decision
 
-1. New ttbar productions in the Open Data Detector run Geant4 with `--late-limit 25.5 --late-finish hit` and `--readout-window 25`. A track past 25.5 ns is
-   stopped. If it still has open tracker or muon hits from before the limit, it is stopped at the first step past the limit after which DD4hep has closed all of them. `--late-defer` stays off.
+1. New ttbar productions in the Open Data Detector run Geant4 with `--late-limit 25.5 --late-finish hit` and `--readout-window 25`. A track is
+   stopped at the end of the first step whose end point lies past 25.5 ns and after which all its protected hits are closed. Protected are the tracker and muon hits that it started
+   in a step from before the limit or in the step that crosses it. `--late-defer` stays off.
 2. The readout window includes its edge: a retarded time of exactly 25 ns is kept.
 3. Some truth particles are recorded by stock Geant4 only because of a hit that the stop prevents. They leave the dataset, and this loss is accepted.
 4. The gate outcome of 19 pass, 0 fail and 47 unresolved is accepted and carried over from the limit alone to the limit with the rule. This
@@ -85,7 +86,7 @@ means of that sample.
 
 | Question | Evidence | Configuration | Result |
 |---|---|---|---|
-| Does the limit change a hit inside the window? | 1,024 events of stock Geant4, each hit compared with what the rule leaves of it | rule `hit` | no hit differs in energy, time, position or path length |
+| Does the limit change a hit inside the window? | 1,024 events of stock Geant4, each hit compared with what the rule leaves of it | rule `hit` | no tracker or muon hit inside the window is changed, added or lost. Energy, time, position and path length are compared, on fixed stock events |
 | Does stopping late tracks change the published tables? | [test value by value](../benchmarks/late_track_test.md), 4,352 events, against late tracks tracked last | limit alone | every reconstructed value is the same. The differing columns hold truth particles or their links |
 | Do the distributions agree with stock Geant4? | gate of 80 runs | limit alone | see above |
 | How much more has to be tracked? | the same 1,024 events | rule `hit` | 280,814 steps more in 11.6 billion (0.0024%) |

@@ -11,8 +11,9 @@ are retarded times t - r/c. Here t is the global time of the simulation, r the d
 
 ## Which particles Geant4 followed
 
-A particle born later than 25.5 ns, at its own place and time, wasn't followed. A particle that passed 25.5 ns was followed to the end of that step and then
-stopped. If it still had open tracker or muon hits from before, or from that step, it was followed until all of them were closed. A new hit past 25.5 ns didn't extend this. The energy that a stopped particle
+A particle born later than 25.5 ns, at its own place and time, wasn't followed. After each step the simulation looked at the end
+point. The particle was stopped there if this point was past 25.5 ns and all its protected hits were closed. Protected are the tracker and muon hits that began in a step from before
+25.5 ns or in the step that crossed it. A new hit past 25.5 ns isn't protected. The energy that a stopped particle
 still had isn't deposited.
 
 ## Hits
@@ -20,7 +21,7 @@ still had isn't deposited.
 A tracker hit, a muon hit or a calorimeter contribution is kept when its stored time, minus the distance to its stored position divided by c, is at most 25 ns. For a contribution the position is the centre of the cell.
 
 A tracker or muon hit is merged from the steps of one particle above 1 keV. Its time is the mean over the steps, weighted with the energy, and its position is half way
-between the first and the last point. If the particle leaves the sensor in a step below 1 keV, the hit stays open. It goes on if the particle comes back and no other hit of the same detector was started in between. Parts of a kept hit can therefore lie past the window.
+between the first and the last point. If the particle leaves the sensor in a step below 1 keV, the hit stays open. A later step above 1 keV of the same particle in that sensor is added to it only if the simulation still holds this hit open. A hit that the particle started elsewhere in the same detector closes it. In rare cases the later step is in a copy of the sensor elsewhere in the detector, and the hit then joins deposits of two sensors. Parts of a kept hit can therefore lie past the window.
 The rule on open hits is there to keep such hits whole. We tested it on 1,024 fixed events of a simulation without the limit. No tracker or muon hit inside the window was changed, added or lost. Energy,
 stored time, position and path length agreed at the precision of the file. The reconstructed tables hold no muon hits.
 
@@ -30,7 +31,7 @@ All generator particles born at 25 ns or earlier are kept. A particle made in th
 records it for its energy or for a hit it made, and the hit can be late if it belongs to a track that was completing an earlier one.
 
 Compared with a simulation without the limit, some particles are missing, because the only hit they would be recorded for is one that the stop prevents. An earlier test of 80 runs, with the limit but without the rule on open hits, had about 49 of them per event.
-Another 306 per event were born past the window. To make a sample without the limit comparable, first remove the particles born past 25 ns. Generator particles that are left stay. Of the recorded particles made in the simulation, keep one only in these cases:
+Another 306 per event were born past the window. To make a sample without the limit comparable, first remove the particles born past 25 ns. Generator particles that are left stay. Of the recorded particles made in the simulation, keep one only in these cases. This is the option `--keep-rule` of the window tool (`bench/window/readout_window` of the Geant5 repository):
 
 - it made a tracker or muon hit inside the window
 - it was born in the tracker volume (cylindrical radius at most 1,080 mm, |z| at most 3,030 mm), and it has a calorimeter contribution inside the window or more than 100 MeV
@@ -58,13 +59,13 @@ entry of its own, and two entries can name the same ancestor. The published tabl
 
 <!-- Keep one of the next two paragraphs. Version A: SimpleTimingCutAllContributions on. Version B: off, or a digitiser without this property. -->
 
-Version A, with `SimpleTimingCutAllContributions` on. The digitisation has its own window, from -1 to 10 ns. It uses the global time of a contribution minus a correction for the flight time, r/(300 mm/ns) - 0.1 ns.
-It adds the energy of every contribution with a corrected time inside this window, and the earliest of them gives the time of the hit. A cell without such a contribution gives no hit. A hit also has to pass
-the energy threshold. Digitised energies therefore differ from the sums of the simulated cells. They can also differ from Release 1, which was made before this property existed.
+Version A, with `SimpleTimingCutAllContributions` on. The digitisation has its own window. A time is inside if it lies between -1 and 10 ns, without the edges. It is the global time minus a correction for the flight time, r/(300 mm/ns) - 0.1 ns.
+The energies of all contributions inside are added, and the earliest of them gives the time of the hit. A cell without a contribution inside gives no hit. The hit is kept if its digitised energy is above the threshold and its final corrected time is inside the window.
+Digitised energies can therefore differ from the sums of the simulated cells. They can also differ from Release 1, which was made before this property existed.
 
-Version B, with it off. The digitisation has its own window, from -1 to 10 ns. It uses the global time of a contribution minus a correction for the flight time, r/(300 mm/ns) - 0.1 ns. It starts with the time and the energy of the first stored
-contribution, whatever its time is. It adds the energy of each other contribution with a corrected time inside this window, and the earliest time counts. The hit is kept if this corrected time is inside the window and the energy passes the
-threshold. The energy of a hit can therefore hold one late deposit. Digitised energies differ from the sums of the simulated cells, and both can differ from Release 1.
+Version B, with it off. The digitisation has its own window. A time is inside if it lies between -1 and 10 ns, without the edges. It is the global time minus a correction for the flight time, r/(300 mm/ns) - 0.1 ns. The energy and the time of the first stored
+contribution are always taken, whatever its time is. The energy of each other contribution inside is added. The time of the hit is the earliest among the first contribution and the added ones. The hit is kept if its digitised energy is above the threshold and its final corrected time is inside the window.
+So the energy of a hit can hold one late deposit, and a first contribution that is too early can remove the hit. Digitised energies can differ from the sums of the simulated cells, and both can differ from Release 1.
 
 ## Validation
 
@@ -75,6 +76,6 @@ The limit was compared with stock Geant4 in 80 runs with 102,400 pairs of events
 | 19 | 0 | 47 |
 
 Unresolved means that the interval of the quantity doesn't decide the criterion. This comparison removed the particles recorded for a late hit from both samples. It was made before the rule that completes open hits was added. The
-unresolved quantities were accepted because nothing that happens to a particle past the limit can cause something inside the window, and because the one known exception, the hits merged across the limit, passed its own test.
+unresolved quantities were accepted because the retarded time doesn't decrease along the path of a particle. Two effects of the simulation aren't covered by this. The end point of a step can move back a little by multiple scattering, and 0.0004 ns was seen at the limit, which is 0.5 ns wider than the window. A late deposit can also change a hit that began earlier. These hits passed the test on fixed events described above.
 
 The dataset isn't suited to studies of late neutrons or of delayed signals.
