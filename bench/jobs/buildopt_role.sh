@@ -153,7 +153,6 @@ digest_pool() {  # digest_pool <pool dir> <tag>
         python3 $1/bitwise.py merge $(ls "$0"/*/edm4hep.root.fp.json | sort) -o "$3/fingerprint_$2.json"
     ' "$1" "$gate" "$2" "$res"
     mkdir -p "$res/plugin_$2" && for d in "$1"/*/; do cp "$d/bench.json" "$res/plugin_$2/$(basename "$d").json"; done
-    [ "${G5_UNORDERED:-0}" = 1 ] || rm -f "$1"/*/edm4hep.root
 }
 # compare_all <prefix> <summary file> <workers per pool>: every candidate against the reference.
 # A verdict is written only if all workers of both pools ended well and 256 events were
@@ -310,7 +309,6 @@ if [ "${G5_GATE:-1}" != 0 ]; then
             source "$G5_REPO_DIR/bench/jobs/order_chain.sh" "$scr/gate_${vars[0]}" "$scr/gate_${vars[1]}" "$res"
             echo "order chain ${vars[0]} vs ${vars[1]}: rc=$?" | tee -a "$res/gate_summary.txt"
         fi
-        rm -f "$scr"/gate_*/*/edm4hep.root
     fi
     for v in "${vars[@]:1}"; do
         grep -q "^${vars[0]} vs $v: gate incomplete" "$res/gate_summary.txt" && continue
@@ -342,7 +340,6 @@ if [ "$mt" = 1 ]; then
                 > "$res/mt_unordered_${vars[0]}_vs_$v.txt" 2>&1
             echo "== threaded gate, unordered: ${vars[0]} vs $v"; cat "$res/mt_unordered_${vars[0]}_vs_$v.txt"
         done
-        rm -f "$scr"/mt_*/*/edm4hep.root
     fi
 fi
 stamp "role $role done"
