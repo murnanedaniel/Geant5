@@ -1,0 +1,280 @@
+#!/usr/bin/env python3
+"""Compare every column of the published tables of two chains, when the reference records more truth particles.
+
+    table_diff.py <ref parquet dir> <cand parquet dir> --events E [--json out.json] [--show K] [--workers W]
+
+The directories are those of the packaging stage: every table below them is compared. Both arms have to hold the same
+events in the same order. Particle ids number the particles of an event, so one particle more in one arm changes ids
+everywhere. The tool matches the particles of an event by their birth (PDG code, time, vertex and momentum, all exact,
+in the order of the table) and translates the ids of the candidate. Every column of every event falls in one class:
+  same       the stored values are the same, and ids mean the same particles
+  renumbered a column of particle ids: the same after the translation
+  subset     a column of the particle table: the same for the particles that both arms have
+  moved      the same after every particle that only the reference has is replaced by its nearest relative that both have:
+             the ancestor for hits, deposits and parents (by generation, then the lowest id), the descendants for daughters,
+             which are compared as a set. Deposits of one particle in one cell are one entry, so they are added up first.
+             For the number of a truth vertex: lower by at most the number of particles that the candidate lacks.
+  stopped    end point, end momentum and simulator status. With a time limit the end is where the track was stopped. The
+             status may differ only for a particle whose end differs or for a daughter of one. The file holds no end time, so
+             the tool does not prove that a track was past the limit. It counts the particles.
+  DIFFERENT  anything else. Each one is listed with its table, column and event.
+Exit code 0 if nothing is DIFFERENT and no particle is only in the candidate, 1 otherwise, 2 if the tables cannot be compared.
+"""
+import argparse
+import glob
+import json
+import math
+import os
+import sys
+from collections import defaultdict
+from concurrent.futures import ProcessPoolExecutor
+
+import pyarrow.parquet as pq
+
+PARTICLE_TABLES = ("particles", "generator_particles")
+ID_COLUMNS = {"particle_id", "particle_ids", "majority_particle_id", "contrib_particle_ids", "parent_id"}
+RELATIVES = {"parent_ids", "daughter_ids"}
+DEPOSITS = ("contrib_particle_ids", "contrib_energies")
+BIRTH = ["pdg_id", "time", "vx", "vy", "vz", "px", "py", "pz"]
+END = ["endpoint_x", "endpoint_y", "endpoint_z", "endpoint_px", "endpoint_py", "endpoint_pz"]
+MISSING = -10**9
+KINDS = ["same", "renumbered", "subset", "moved", "stopped", "DIFFERENT"]
+
+
+class Incomparable(Exception):
+    pass
+
+
+def tables(d):
+    """{table name: file} of a packaged dataset of one chunk."""
+    out = {}
+    for f in sorted(glob.glob(os.path.join(d, "**", "*.parquet"), recursive=True)):
+        name = os.path.basename(os.path.dirname(f))
+        if name in out:
+            raise Incomparable("two files of table %s in %s: pack the events as one chunk" % (name, d))
+        out[name] = f
+    if "particles" not in out:
+        raise Incomparable("no particles table in %s" % d)
+    return out
+
+
+def events(path, lo, hi):
+    """Rows lo to hi-1 of a file one by one, as {column: array of length 1}: one event each."""
+    k = 0
+    for batch in pq.ParquetFile(path).iter_batches(batch_size=4):
+        for i in range(batch.num_rows):
+            if lo <= k < hi:
+                yield {c: batch.column(j).slice(i, 1) for j, c in enumerate(batch.schema.names)}
+            k += 1
+        if k >= hi:
+            return
+
+
+def val(row, col):
+    return row[col][0].as_py()
+
+
+def equal(a, b):
+    """Equal values, with NaN equal to NaN. Floats are compared exactly."""
+    if isinstance(a, list) or isinstance(b, list):
+        return isinstance(a, list) and isinstance(b, list) and len(a) == len(b) and all(equal(x, y) for x, y in zip(a, b))
+    return a == b or (a != a and b != b)
+
+
+def nested(x, f):
+    return [nested(y, f) for y in x] if isinstance(x, list) else f(x)
+
+
+class Match:
+    """The particles of one event in the two arms."""
+
+    def __init__(self, x, y):
+        waiting = defaultdict(list)
+        keys = [list(zip(*[val(t, c) for c in BIRTH])) for t in (x, y)]
+        ids = [val(t, "particle_id") for t in (x, y)]
+        for k, p in zip(keys[0], ids[0]):
+            waiting[k].append(p)
+        self.to, self.only_cand = {}, set()
+        for k, p in zip(keys[1], ids[1]):
+            if waiting[k]:
+                self.to[p] = waiting[k].pop(0)
+            else:
+                self.only_cand.add(p)
+        self.only_ref = {p for v in waiting.values() for p in v}
+        self.trivial = not self.only_ref and not self.only_cand and all(p == q for p, q in self.to.items())
+        self.parents = dict(zip(ids[0], val(x, "parent_ids"))) if self.only_ref else {}
+        self.daughters = dict(zip(ids[0], val(x, "daughter_ids"))) if self.only_ref else {}
+        # Particles of the reference whose end differs, and their daughters.
+        self.ended = set()
+        if all(c in x for c in END):
+            at = {self.to.get(p): k for k, p in enumerate(ids[1])}
+            u, v = [val(x, c) for c in END], [val(y, c) for c in END]
+            for k, p in enumerate(ids[0]):
+                if p in at and any(not equal(a[k], b[at[p]]) for a, b in zip(u, v)):
+                    self.ended.add(p)
+            down = dict(zip(ids[0], val(x, "daughter_ids")))
+            self.touched = self.ended | {d for p in self.ended for d in down[p]}
+
+    def conv(self, p):
+        return self.to.get(p, MISSING if p in self.only_cand else p)
+
+    def up(self, p):
+        """The nearest ancestor that both arms have."""
+        level, seen = {p}, set()
+        while level:
+            good = [q for q in level if q not in self.only_ref]
+            if good:
+                return min(good)
+            seen |= level
+            level = {q for k in level for q in self.parents.get(k, [])} - seen
+        return -1
+
+    def down(self, p):
+        """The nearest descendants that both arms have."""
+        if p not in self.only_ref:
+            return {p}
+        return set().union(*[self.down(q) for q in self.daughters.get(p, [])])
+
+
+def deposits(ids, energies, f):
+    """{particle: energy} of every cell."""
+    out = []
+    for pp, ee in zip(ids, energies):
+        d = defaultdict(float)
+        for p, e in zip(pp, ee):
+            d[f(p)] += e
+        out.append(d)
+    return out
+
+
+def classify(name, col, x, y, m):
+    """(class, u, v): u and v are the values that were compared, after the translation."""
+    particles, linked = name in PARTICLE_TABLES, col in ID_COLUMNS or col in RELATIVES
+    stored = x[col].equals(y[col])
+    if stored and (m.trivial or not (particles or linked)):
+        return "same", None, None
+    u, v = val(x, col), val(y, col)
+    stored = stored or equal(u, v)
+    if stored and (m.trivial or not (particles or linked)):
+        return "same", u, v
+    if particles:
+        rows = [p for p in val(x, "particle_id") if p not in m.only_ref]
+        u = [q for p, q in zip(val(x, "particle_id"), u) if p not in m.only_ref]
+        v = [q for p, q in zip(val(y, "particle_id"), v) if p not in m.only_cand]
+    if linked:
+        # The ids mean other particles in the two arms, so equal numbers prove nothing: compare after the translation.
+        v = nested(v, m.conv)
+        if equal(u, v):
+            return ("same" if stored else "renumbered"), u, v
+    elif particles and equal(u, v):
+        return ("same" if stored else "subset"), u, v
+    moved = False
+    if col == "daughter_ids" and particles:
+        moved = all(set().union(*[m.down(q) for q in a]) == set(b) and len(set(b)) == len(b) for a, b in zip(u, v))
+    elif col in DEPOSITS:
+        a = deposits(val(x, DEPOSITS[0]), val(x, DEPOSITS[1]), m.up)
+        b = deposits(val(y, DEPOSITS[0]), val(y, DEPOSITS[1]), m.conv)
+        moved = len(a) == len(b) and all(p.keys() == q.keys() and all(math.isclose(p[k], q[k], rel_tol=1e-6) for k in p) for p, q in zip(a, b))
+    elif col == "parent_ids":
+        moved = all(sorted({m.up(q) for q in a}) == sorted(b) for a, b in zip(u, v))
+    elif linked:
+        moved = equal(nested(u, m.up), v)
+    elif col == "truth_vertex_secondary":
+        moved = len(u) == len(v) and all(0 <= a - b <= len(m.only_ref) for a, b in zip(u, v))
+    if moved:
+        return "moved", u, v
+    if name == "particles" and len(u) == len(v):
+        if col in END:
+            return "stopped", u, v
+        if col == "simulator_status" and all(p in m.touched for p, a, b in zip(rows, u, v) if a != b):
+            return "stopped", u, v
+    return "DIFFERENT", u, v
+
+
+def chunk(A, B, lo, hi):
+    """Events lo to hi-1 of every table."""
+    maps, count, listed = {}, {}, []
+    extra = {"ref": 0, "cand": 0, "events": 0, "end_differs": 0}
+    for x, y in zip(events(A["particles"], lo, hi), events(B["particles"], lo, hi)):
+        m = maps[val(x, "event_id")] = Match(x, y)
+        extra["ref"] += len(m.only_ref)
+        extra["cand"] += len(m.only_cand)
+        extra["events"] += bool(m.only_ref or m.only_cand)
+        extra["end_differs"] += len(m.ended)
+    for name in sorted(A):
+        n = 0
+        for x, y in zip(events(A[name], lo, hi), events(B[name], lo, hi)):
+            e = val(x, "event_id")
+            if e != val(y, "event_id") or e not in maps:
+                raise Incomparable("table %s, row %d: other events" % (name, lo + n))
+            n += 1
+            for col in x:
+                if col == "event_id":
+                    continue
+                what, u, v = classify(name, col, x, y, maps[e])
+                c = count.setdefault(name + "/" + col, {})
+                c[what] = c.get(what, 0) + 1
+                if what in ("DIFFERENT", "moved"):
+                    size = lambda w: len(w) if isinstance(w, list) else 1
+                    item = {"class": what, "table": name, "column": col, "event": e, "rows_ref": size(u), "rows_cand": size(v)}
+                    if isinstance(u, list) and isinstance(v, list) and len(u) == len(v):
+                        bad = [k for k in range(len(u)) if not equal(u[k], v[k])]
+                        item.update(entries=len(bad), first=[{"row": k, "ref": str(u[k])[:200], "cand": str(v[k])[:200]} for k in bad[:3]])
+                    listed.append(item)
+        if n != hi - lo:
+            raise Incomparable("table %s: %d of %d events from row %d" % (name, n, hi - lo, lo))
+    return extra, count, listed
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("ref")
+    ap.add_argument("cand")
+    ap.add_argument("--events", type=int, required=True)
+    ap.add_argument("--json")
+    ap.add_argument("--show", type=int, default=100)
+    ap.add_argument("--workers", type=int, default=1)
+    a = ap.parse_args()
+    A, B = tables(a.ref), tables(a.cand)
+    if set(A) != set(B):
+        raise Incomparable("the arms hold other tables: %s" % sorted(set(A) ^ set(B)))
+    for name in A:
+        if pq.read_schema(A[name]).names != pq.read_schema(B[name]).names:
+            raise Incomparable("table %s: other columns" % name)
+        if not a.events == pq.read_metadata(A[name]).num_rows == pq.read_metadata(B[name]).num_rows:
+            raise Incomparable("table %s does not hold %d events in both arms" % (name, a.events))
+    step = max(1, math.ceil(a.events / a.workers))
+    parts = [(lo, min(lo + step, a.events)) for lo in range(0, a.events, step)]
+    if a.workers > 1:
+        with ProcessPoolExecutor(a.workers) as ex:
+            res = list(ex.map(chunk, *zip(*[(A, B, lo, hi) for lo, hi in parts])))
+    else:
+        res = [chunk(A, B, lo, hi) for lo, hi in parts]
+    extra, count, listed = {}, {}, []
+    for e, c, l in res:
+        for k, v in e.items():
+            extra[k] = extra.get(k, 0) + v
+        for col, d in c.items():
+            for k, v in d.items():
+                count.setdefault(col, {})[k] = count.get(col, {}).get(k, 0) + v
+        listed += l
+    bad = [x for x in listed if x["class"] == "DIFFERENT"]
+    print("%d events; particles only in ref %d, only in cand %d, in %d events; particles with another end %d"
+          % (a.events, extra["ref"], extra["cand"], extra["events"], extra["end_differs"]))
+    print("%-45s" % "table/column" + "".join("%12s" % k for k in KINDS))
+    for col, c in count.items():
+        print("%-45s" % col + "".join("%12d" % c.get(k, 0) for k in KINDS))
+    for item in bad[: a.show]:
+        print("DIFFERENT", json.dumps(item))
+    print("%d columns, the same in all events %d, %d column-events DIFFERENT" % (len(count), sum(1 for c in count.values() if set(c) == {"same"}), len(bad)))
+    if a.json:
+        json.dump({"events": a.events, "particles": extra, "columns": count, "listed": listed}, open(a.json, "w"), indent=1)
+    return 1 if bad or extra["cand"] or not count else 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except Incomparable as err:
+        print(err)
+        sys.exit(2)
