@@ -291,6 +291,22 @@ node, so differences of 2% between the full layouts do not rank them. Fewer even
 start-up in the outer rate. The run with
 8 threads per process is 0.9% below the run of the same build in job 62924836.
 
+### The full stack at 16 x 16
+
+Job 62937844 ran the same comparison with the full stack of the section above, which adds the name-order patch and the TBB allocator. One node per layout, 1,024
+events per process.
+
+| Layout, full stack | Events per node-hour, outer | node-ms per event | In the event loops | CPU-s per event (loop) | Peak of the summed worker RSS (GiB) | Peak node memory in use (GiB) |
+|---|---|---|---|---|---|---|
+| 16 x 8 | 19,329 | 186.2 | 19,920 | 22.31 | 64.7 | 99.3 |
+| 16 x 16 | 21,890 | 164.5 | 22,472 | 39.36 | 84.4 | 118.9 |
+
+The observed gain is 13.3%, close to the one without the two additions, with one run per layout. Node time per event falls by 11.7%.
+The second thread per core adds 20 GiB to the summed RSS here, against 56 GiB on the build without the additions. Name order and
+allocator changed together, so this does not separate them. The run with 8 threads per process agrees with job 62928027 to
+0.4%. The job recorded the preload list it asked for, with the allocator in it. Whether the workers loaded the
+library was not checked.
+
 The baseline page estimated 14% for hyperthreading from short runs on the stock build.
 
 ### Same events at every layout
@@ -306,6 +322,8 @@ All 37 collections are compared bit for bit.
 | 16 x 16 | 256 | 0 |
 | 32 x 8 | 128 | 0 |
 | 64 x 4 | 64 | 0 |
+
+The full stack has the same gate between its two layouts: all 256 events are bit-identical.
 
 The long runs use the DD4hep without the seeding patch, as all long runs on this page do. Their random streams depend
 on which thread takes which event (issue #10), so they are not compared event by event.
