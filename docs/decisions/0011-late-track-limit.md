@@ -57,13 +57,14 @@ The simulation of the CMS Phase-2 tracker has a similar cut by default. We read 
 | CMS outer tracker, defaults ([1](https://github.com/cms-sw/cmssw/blob/CMSSW_14_0_1/SimTracker/SiPhase2Digitizer/python/phase2TrackerDigitizer_cfi.py#L111-L112), [2](https://github.com/cms-sw/cmssw/blob/CMSSW_14_0_1/SimTracker/SiPhase2Digitizer/python/phase2TrackerDigitizer_cfi.py#L151-L152), [3](https://github.com/cms-sw/cmssw/blob/CMSSW_14_0_1/SimTracker/SiPhase2Digitizer/python/phase2TrackerDigitizer_cfi.py#L190-L191)) | -12.5 | 12.5 | 25 |
 | this decision, all detectors | none | 25 | |
 
-Both upper edges of CMS are earlier than ours, so our window keeps some hits that the CMS simulation drops. These are the defaults of one release of a simulation and not a measurement on a detector.
+For the same corrected time, our window accepts values above both upper edges of CMS, up to and including 25 ns. The stored hits of the two simulations can be defined differently. These are the defaults of one release of a simulation and not a measurement on a detector.
 
 ### What stays unrealistic
 
 - The edge is sharp. In a detector it is smeared, because the pulse has a shape, and the time at which it crosses the threshold depends on the charge (time walk). Hits close to 25 ns would be read out in one slot or the next.
-- Late hits of earlier collisions are missing. In a running collider the late hits of the previous collisions fall into the slot of this one. In an ideal sequence of filled crossings with the same pileup, as many simulated hits arrive on average
-  from earlier crossings as leave for later ones. With the window alone this incoming part is missing, so a sample at pileup 200 has too few simulated tracker hits.
+- Late hits of earlier collisions are missing. In a running collider the late hits of the previous collisions fall into the slot of this one. Away from the edges of a bunch train, assume that the filled crossings are statistically equivalent and that each simulated hit belongs to exactly one slot. Then
+  as many hits arrive on average from earlier crossings as this crossing loses to later ones. An overlay of collisions from the same crossing alone
+  leaves this incoming part out, so at pileup 200 it has fewer simulated hits on average than this ideal case.
 - All detectors have the same window. This is a convention of the dataset. A real muon system or calorimeter has its own readout, and the calorimeter digitisation here keeps its tighter window.
 
 The size of the second point, for simulated hits of ttbar events without the limit:
@@ -74,7 +75,7 @@ The size of the second point, for simulated hits of ttbar events without the lim
 | 80 runs of the gate, lowest and highest run | | | 8.3 to 8.7% |
 
 We haven't measured this share for the minimum-bias events that make up pileup. The shares are before the digitisation, so the loss of digitised hits at pileup 200 isn't known either. A sample without the window
-has these late hits, but attached to the collision that made them. A detector would read them out with a later one.
+has these late hits with the collision that made them. In the ideal case they belong to later slots. In a detector the assignment depends on the response of the channel.
 
 We recommend adding the late hits of earlier collisions before a production at pileup 200. This isn't done ([issue 105](https://github.com/murnanedaniel/Geant5/issues/105)). Three things have to be settled for it:
 
@@ -93,7 +94,8 @@ removes most particles that were recorded only for a late hit. The stages after 
 
 - It is for events that are used alone or overlaid within the same crossing. For pileup from earlier crossings the window comes after the overlay, as described above. The tool can't do this today.
 - It can't be applied to the published tables.
-- A hit that began inside the window keeps the late parts that stock Geant4 added to it. With the rule `hit` the limit leaves these hits unchanged too.
+- It keeps a merged hit if its stored corrected time is at most 25 ns, and such a hit can contain later deposits. Calorimeter contributions are cut one by one. With the rule `hit`, a track finishes a protected hit before it is stopped, but the hit can still
+  be past the window. The [test on fixed events](#conditions-before-the-switch) showed that the hits inside the window stay the same with this rule.
 - Which particles are recorded, their ancestors and their end points can still differ from a sample made with the limit.
 - The rule for the truth particles is an approximation, described in the [text for the dataset card](../dataset_card_late_limit.md).
 
@@ -103,14 +105,14 @@ The [shadow run](../benchmarks/neutrons.md) of 256 events gives the share of the
 
 | Limit | Step CPU past the limit | State |
 |---|---|---|
-| none | 0 | the late hits stay attached to the collision that made them, and Geant4 saves nothing |
+| none | 0 | the late hits stay with the collision that made them, and Geant4 saves nothing |
 | 150 ns | 15.0% | offered to the PI for decision 0010 |
 | 100 ns | 17.2% | offered to the PI for this decision. The saving was only estimated, at about two thirds of that at 25 ns. It was never timed |
 | 50 ns | 20.9% | neither built with the rule of this decision nor timed |
-| 25 ns | 24.9% | chosen |
+| 25 ns | 24.9% | chosen as the edge of the window. Geant4 runs with `--late-limit 25.5 --late-finish hit` |
 
-We chose 25 ns for three reasons. It is one nominal spacing of the crossings, so it has a counterpart in the readout. It isn't tighter than the default upper edges in the CMS simulation. And it has the largest share of step CPU past the limit of the four, with no
-accepted deposit lost in the shadow run. A longer window would also have kept more late hits, but attached to the wrong collision.
+We chose 25 ns for three reasons. It is one nominal spacing of the crossings, so it has a counterpart in the readout. It isn't tighter than the default upper edges in the CMS simulation. And it has the largest share of step CPU past the limit of the four. The
+shadow run lost no deposit inside the tracker window or inside the 10 ns window of the calorimeter digitisation. A longer window would have kept more late hits of the collision that made them. In the ideal case these belong to later slots.
 
 The PI was asked: "25 ns as written, or a 100 ns limit that we would first have to test and time?" The answer is the one at the top of this page.
 
