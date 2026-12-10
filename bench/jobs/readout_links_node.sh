@@ -26,7 +26,8 @@ pool() { # pool <name> <procs> <threads> <events per process> <options>
         --seed 1001 --keep-output "$@" > "$res/pool_$t.log" 2>&1
     (cd "$scr/$t" && grep -H "G5_READOUT\|G5_LIBS\|G5_DDSIM_DONE\|DD4hep links track\|out_of_range\|map::at" w*/log.txt | cut -c1-600) > "$res/logs_$t.txt"
     local ok; ok="$(grep -c "G5_DDSIM_DONE rc=0" "$res/logs_$t.txt")"
-    [ "$ok" = "$p" ] || { stamp "pool $t: $ok of $p workers ended well"; tail -qn 3 "$scr/$t"/w*/log.txt | cut -c1-300 | sort | uniq -c | sort -rn | head -5; }
+    [ "$ok" = "$p" ] || { stamp "pool $t: $ok of $p workers ended well"; tail -qn 3 "$scr/$t"/w*/log.txt | cut -c1-300 | sort | uniq -c | sort -rn | head -5
+        for w in "$scr/$t"/w*; do grep -q "G5_DDSIM_DONE rc=0" "$w/log.txt" || tail -c 6000 "$w/log.txt" > "$res/failed_${t}_${w##*/}.txt"; done; }
 }
 same() { # same <full pool> <window pool> <window>: prints the number of identical, different and missing files
     inimage bash -c '
@@ -36,16 +37,22 @@ same() { # same <full pool> <window pool> <window>: prints the number of identic
         export -f one; export G="$3" B="$4"
         for w in "$0"/w*; do basename "$w"; done | xargs -P 32 -I{} bash -c "echo {} \$(one $0/{} $1/{} $2)" | sort' \
         "$scr/$1" "$scr/$2" "$3" "$G5_WINDOW_BIN" "$here/bench/gate/bitwise.py" > "$res/same_$2.txt"
+    # what differs, and what the tool said, for every file that is not identical
+    for w in $(grep -v " BIT-IDENTICAL" "$res/same_$2.txt" | cut -d' ' -f1); do
+        for f in cmp tool; do [ -s "$scr/$2/$w/$f.txt" ] && tail -c 4000 "$scr/$2/$w/$f.txt" > "$res/${f}_$2_$w.txt"; done
+    done
     echo "window $3 ns, $2: $(cut -d' ' -f2 "$res/same_$2.txt" | sort | uniq -c | tr -s ' \n' ' ')"
 }
+if [ "$single" != 0 ]; then
 stamp "single events"
 pool full "$single" 1 1 & for w in $windows; do pool "w$w" "$single" 1 1 --readout-window "$w" & done
 [ -z "${K_OLD_PLUGIN:-}" ] || { export G5_EXTRA_MOUNTS="${G5_EXTRA_MOUNTS:+$G5_EXTRA_MOUNTS:}$K_OLD_PLUGIN"; G5_PLUGIN_PATH="$K_OLD_PLUGIN" pool old25 "$single" 1 1 --readout-window 25 & }
 wait
 for w in $windows; do same full "w$w" "$w"; [ "$(grep -c " BIT-IDENTICAL" "$res/same_w$w.txt")" = "$single" ] || failed=1; done
 [ -z "${K_OLD_PLUGIN:-}" ] || { echo "without the correction:"; same full old25 25; }
+fi
 stamp "16 x 16, window $wide ns"
 pool full16 16 16 16; pool win16 16 16 16 --readout-window "$wide"
 same full16 win16 "$wide"; [ "$(grep -c " BIT-IDENTICAL" "$res/same_win16.txt")" = 16 ] || failed=1
-grep -h "G5_READOUT " "$res"/logs_w*.txt | grep -o "window_ns=[0-9.]*\|particles_reattached=[1-9][0-9]*\|[a-z_]*relinked=[1-9][0-9]*" | sed 's/=[1-9][0-9]*$/ above 0/' | sort | uniq -c
+grep -h "G5_READOUT " "$res"/logs_w*.txt 2>/dev/null | grep -o "window_ns=[0-9.]*\|particles_reattached=[1-9][0-9]*\|[a-z_]*relinked=[1-9][0-9]*" | sed 's/=[1-9][0-9]*$/ above 0/' | sort | uniq -c
 stamp "node done, failed=$failed"; exit $failed
