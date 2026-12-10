@@ -5,7 +5,7 @@
 # do not share the page cache), that one is linked.
 #   bench/chain/link_runs.sh <golden runs dir> <new runs dir> <number of runs>
 set -euo pipefail
-g="${1:?golden runs dir}"; d="${2:?new runs dir}"; n="${3:?runs}"
+g="$(realpath "${1:?golden runs dir}")"; d="${2:?new runs dir}"; n="${3:?runs}"
 for i in $(seq 0 $((n - 1))); do
     mkdir -p "$d/$i"
     j=$i; [ -e "$g/$i/edm4hep.root" ] || j=$((i % 16))

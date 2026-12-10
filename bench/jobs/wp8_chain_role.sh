@@ -37,7 +37,7 @@ case "$node" in
 0|3)  export G5_CML_REPO="$G5_CML_NEW"
     # node-local: Gaudi opens its configuration database (SQLite) in the plugin directory, and SQLite cannot lock
     # files on CFS from a compute node ("disk I/O error", all units of job 62936079's first Pandora attempt)
-    io="/tmp/g5_event_io"; rm -rf "$io"; cp -r "$G5_EVENT_IO" "$io"; G5_EVENT_IO="$io"; MNT="$MNT:$io"
+    io="$(mktemp -d "/tmp/g5_event_io.XXXXXX")"; cp -r "$G5_EVENT_IO/." "$io/"; G5_EVENT_IO="$io"; MNT="$MNT:$io"
     A=new; DX=""      # node 3: the same with the particle writer of idea R01 (bench/jobs/r01_writer_build.sh)
     if [ "$node" = 3 ]; then A=r01; DX="-e LD_PRELOAD=${G5_R01_PRELOAD:?}"; [ -f "$G5_R01_PRELOAD" ] || exit 2; fi
     d="$S/$A/runs"; bash "$here/link_runs.sh" "${G5_GOLDEN_RUNS:-$G5_SRC/golden/runs}" "$d" $N

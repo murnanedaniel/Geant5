@@ -1,6 +1,7 @@
 # The stages after Geant4 with one copy of the event
 
-We measured the four stages after Geant4 as one packed chain on one node: 25.1 node-ms per event (job 62938932).
+We measured the four stages after Geant4 as one packed chain on one node. The stage times sum to 25.1 node-ms per
+event (job 62938932).
 The earlier layouts of the same stages sum to 39.0 (job 62936079). The published files are byte-identical to the
 reference in all the chunks we compared.
 
@@ -12,12 +13,12 @@ reference in all the chunks we compared.
 | Packaging | 8.4 | 4.9 | 1.9 |
 | Sum | 39.0 | 25.1 | 16.9 |
 
-All figures are outer node-ms per event (first container start to last container exit). The sum of the second column
-leaves out the pauses between stages. With those pauses the node needs 26.1.
+All figures are outer node-ms per event (first container start to last container exit), and we summed them before
+rounding. The sums leave out the pauses between stages. With those pauses the one-node chain takes 26.1.
 
 The last column isn't a result for the chain. Its tracking, tables and packaging were measured with 64 runs on 16
 distinct Geant4 files, so four runs shared the cached pages of one file. The tables and packaging also started on a
-fresh node. The second column has 64 distinct files, 48 of them copies. The earlier layouts were measured with shared
+fresh node. The one-node chain has 64 distinct files, 48 of them copies. The earlier layouts were measured with shared
 files too, in two separate parts of the chain. One tracking run and one tables run of that arm didn't start (the
 container failed), and their events are left out.
 
@@ -37,9 +38,12 @@ The pipeline changes are on the branch `perf/after-g4-io` of ColliderML-Producti
 ## Identity
 
 - Tables: all columns of the 80 files of runs 0 to 15 have the hashes of the reference.
-- Published files: 160 of 160 are byte-identical. The reference holds 10 more files, its last chunk of 384 events. That
+- Published files: 160 of 160 are byte-identical (SHA-256 of the whole file, and every column). The reference holds 10 more files, its last chunk of 384 events. That
   chunk has 1,000 events in the 64-run release, so we left it out of the comparison.
 - Runs 16 to 63 repeat the same Geant4 events with other digitisation seeds. We didn't compare them.
+- After these jobs a review found a fault in the new tables code. Cells of a detector collection that is empty in the
+  first 64 events of a file got the id 0 in `calo_clusters`. The compared runs don't have this case. We fixed it and
+  added a test. Run 9 is identical with the fixed code. The timings above are from before the fix.
 
 ## What isn't understood yet
 
