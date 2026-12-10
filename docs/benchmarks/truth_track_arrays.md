@@ -69,15 +69,29 @@ The summed memory of the workers was about 4 GiB lower with the patch on both bu
 Long runs for the ledger: full stack with the slab walk, without the time limit, 16 x 16 threads, 1,024 events per process. The times
 include the start, the exit and the wait for the last process.
 
-| Node, order | Reference, node-ms per event | Patched, node-ms per event | Change | Change in the event loop |
-|---|---|---|---|---|
-| job 62947752, reference first | 142.9 | 134.7 | -5.8% | -5.3% |
-| job 62947753, patched first | 147.2 | 134.7 | -8.5% | -5.3% |
+| Job and pool | Build | Node time, node-ms per event | Event loop, node-ms per event | CPU time, s per event | Waiting, s of thread time per event |
+|---|---|---|---|---|---|
+| 62947752, first | reference | 142.9 | 138.9 | 34.08 | 0.25 |
+| 62947752, second | patched | 134.7 | 131.5 | 32.60 | 0.09 |
+| 62947753, first | patched | 134.7 | 131.4 | 32.44 | 0.09 |
+| 62947753, second | reference | 147.2 | 138.8 | 33.57 | 0.88 |
 
-The two reference runs have the same rate in the event loop. In the second one the processes ended over 208 s, in the first one
-over 70 s, and the ledger figure includes this wait. We take 5.3% as the gain of the patch. The CPU time per event
-is 4.4% and 3.4% lower. The chain total does not include the patch yet ([hill climb](../hill_climb.md)). The event files of these runs were
-written to the memory of the node.
+| Patched over reference | Node time | Event loop | CPU time |
+|---|---|---|---|
+| job 62947752, reference first | 0.942 | 0.947 | 0.956 |
+| job 62947753, patched first | 0.915 | 0.947 | 0.966 |
+
+The CPU time is 3.4% to 4.4% lower, and this is the gain that we ascribe to the patch. The node time falls by more, because the
+threads of the reference waited longer.
+
+Waiting is the time of an event without CPU time, from the times that the benchmark plugin keeps for every event. In the last pool 5 of the 16
+processes waited more than 1 s per event. The longest was 2.5 s per event. In the other three pools no process reached 1 s. The waits last for the whole run,
+and all 16 threads of such a process wait about equally. We do not know the cause. No patched process waited more than 0.21 s, but
+two pools are too few to say that the patch prevents the waits. The [lean step loop](electron_step.md) page has a run with such
+processes too, without this patch.
+
+The chain total does not include the patch yet ([hill climb](../hill_climb.md)). The event files of these runs were written to the
+memory of the node.
 
 The [profile of the production stack](next_targets.md) puts the handler at 7.7% of the event loop. It expected
 3% to 5% from this change.
