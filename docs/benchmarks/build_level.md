@@ -111,8 +111,15 @@ written. Their comparisons were made afterwards on the login node from the files
 result directory; 256 events compared in each), and job 62922401 repeated the gate inside the job. LTO alone has
 the offline comparison only.
 
-Not tried: huge pages for library text (the image has no tool to remap it, and anonymous memory has them
-already), static Geant4 libraries (DD4hep loads Geant4 from several plugin libraries, which would each carry a
+Huge pages for library text have low priority on this build. The compute nodes offer no direct route: file-backed huge
+pages are not in the kernel configuration and the hugetlbfs pool is empty. What remains is a preload library that
+copies the text to anonymous memory. Job 62934404 counted instruction TLB misses in the event loops of a full node
+(16 x 8, profile-guided build with TLS preload). There are 0.68 misses served by the second level and 0.006 page walks per 1,000
+instructions. At an assumed 7 and 30 cycles each, that is 0.8% of the cycles. This is an estimate of the cost, and the
+part that huge pages would remove is not measured. The counts are in
+`results/build-level-2026-12-09/62934404/`, the rates from `bench/itlb_rates.py`.
+
+Not tried: static Geant4 libraries (DD4hep loads Geant4 from several plugin libraries, which would each carry a
 copy), and prelinking.
 
 ## LTO with link options: long run

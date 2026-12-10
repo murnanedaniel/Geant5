@@ -119,6 +119,22 @@ def build(a):
     sim.part.userParticleHandler = "Geant4FullTruthParticleHandler"
     sim.part.minimalKineticEnergy = 0.1 * GeV
     sim.part.keepAllParticles = False
+    if os.environ.get("G5_CALO_TRUTH"):
+        # Truth record that stops at the calorimeter entry: "all" (control), "backscatter" or "none"
+        # (bench/plugin/src/Geant5CaloTruth.cpp). Needs --bench-json, which loads the plugin library.
+        if not a.bench_json:
+            raise SystemExit("G5_CALO_TRUTH needs --bench-json")
+        from DDSim.Helper.ParticleHandler import ParticleHandler
+
+        def calo_truth_handler(self, part, kernel, DDG4):
+            user = DDG4.Action(kernel, "G5CaloTruthHandler/UserParticleHandler")
+            user.TrackingVolume_Zmax = DDG4.tracker_region_zmax
+            user.TrackingVolume_Rmax = DDG4.tracker_region_rmax
+            user.TrackingVolume_Zmin = str(-float(DDG4.tracker_region_zmax))
+            user.CaloBorn = os.environ["G5_CALO_TRUTH"]
+            part.adopt(user)
+
+        ParticleHandler.setupUserParticleHandler = calo_truth_handler
 
     sim.printLevel = a.print_level
     sim.ui.commandsConfigure = ["/run/verbose 0", "/event/verbose 0", "/tracking/verbose 0"] + [c.replace("~", " ") for c in a.ui]

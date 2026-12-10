@@ -1,0 +1,11 @@
+DIFFERENT: 259 of 746 files, 56036 items, 0 unreadable; parquet byte-identical 99 of 330; missing 0, extra 0
+   parquet/reco/calo_cells/hard_scatter.ttbar.v23.reco.calo_cells.events0000000-0000255.parquet 2 ['col:contrib_energies', 'col:contrib_particle_ids']
+   parquet/reco/tracker_hits/hard_scatter.ttbar.v23.reco.tracker_hits.events0000000-0000255.parquet 1 ['col:particle_ids']
+   parquet/reco/tracks/hard_scatter.ttbar.v23.reco.tracks.events0000000-0000255.parquet 1 ['col:majority_particle_id']
+   parquet/reco/truth_tracks/hard_scatter.ttbar.v23.reco.truth_tracks.events0000000-0000255.parquet 1 ['col:majority_particle_id']
+   parquet/reco/vertices/hard_scatter.ttbar.v23.reco.vertices.events0000000-0000255.parquet 1 ['col:truth_vertex_secondary']
+   parquet/truth/particles/hard_scatter.ttbar.v23.truth.particles.events0000000-0000255.parquet 29 ['col:charge', 'col:color_a', 'col:color_b', 'col:daughter_ids', 'col:endpoint_px']
+   parquet/truth/tracker_simhits/hard_scatter.ttbar.v23.truth.tracker_simhits.events0000000-0000255.parquet 1 ['col:particle_id']
+   runs/0/calo_cells/calo_cells_000000-000008.parquet 2 ['col:contrib_energies', 'col:contrib_particle_ids']
+   runs/0/edm4hep.root 56 ['events:MCParticles', 'events:MCParticles/MCParticles.PDG', 'events:MCParticles/MCParticles.charge', 'events:MCParticles/MCParticles.daughters_begin', 'events:MCParticles/MCParticles.daughters_end']
+   runs/0/measurements.root 3 ['measurements:particles_generation', 'measurements:particles_sub_particle', 'measurements:particles_vertex_secondary']

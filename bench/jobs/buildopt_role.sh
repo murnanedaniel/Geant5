@@ -14,7 +14,11 @@
 #      DD4hep builds that also carry the per-event seeding patch
 #   4. G5_LONGRUN_OF=<variant>: instead of 2 and 3, the long run of the ledger convention
 #      (16 x 8, 1,024 events per process, seed 3001) of that one variant
-# G5_GATE=0 skips step 2.
+#   5. G5_TIMED_POOLS=<v1>,<v2>,...: pools at the production layout (16 x 8), one after the other,
+#      alone on the node, every one on the same events (G5_TIMED_EVENTS per process, default 64). The
+#      variants must run on a build of the role. Screens for changes of the output or the memory, which
+#      the one-thread pools do not price well: a serial run stores every event twice (issue 5).
+# G5_GATE=0 skips step 2. G5_KEEP_GATE_OUTPUT=1 keeps the files of step 2 on scratch.
 role="${1:?role}"
 res="${2:?result dir}"
 source "$(dirname "${BASH_SOURCE[0]}")/node_setup.sh"
@@ -153,7 +157,8 @@ digest_pool() {  # digest_pool <pool dir> <tag>
         python3 $1/bitwise.py merge $(ls "$0"/*/edm4hep.root.fp.json | sort) -o "$3/fingerprint_$2.json"
     ' "$1" "$gate" "$2" "$res"
     mkdir -p "$res/plugin_$2" && for d in "$1"/*/; do cp "$d/bench.json" "$res/plugin_$2/$(basename "$d").json"; done
-    [ "${G5_UNORDERED:-0}" = 1 ] || rm -f "$1"/*/edm4hep.root
+    stat -c '%s %n' "$1"/*/edm4hep.root > "$res/output_bytes_$2.txt"
+    [ "${G5_UNORDERED:-0}" = 1 ] || [ "${G5_KEEP_GATE_OUTPUT:-0}" = 1 ] || rm -f "$1"/*/edm4hep.root
 }
 # compare_all <prefix> <summary file> <workers per pool>: every candidate against the reference.
 # A verdict is written only if all workers of both pools ended well and 256 events were
@@ -308,7 +313,7 @@ if [ "${G5_GATE:-1}" != 0 ]; then
             source "$G5_REPO_DIR/bench/jobs/order_chain.sh" "$scr/gate_${vars[0]}" "$scr/gate_${vars[1]}" "$res"
             echo "order chain ${vars[0]} vs ${vars[1]}: rc=$?" | tee -a "$res/gate_summary.txt"
         fi
-        rm -f "$scr"/gate_*/*/edm4hep.root
+        [ "${G5_KEEP_GATE_OUTPUT:-0}" = 1 ] || rm -f "$scr"/gate_*/*/edm4hep.root
     fi
     for v in "${vars[@]:1}"; do
         grep -q "^${vars[0]} vs $v: gate incomplete" "$res/gate_summary.txt" && continue
@@ -343,4 +348,39 @@ if [ "$mt" = 1 ]; then
         rm -f "$scr"/mt_*/*/edm4hep.root
     fi
 fi
+# 5. Pools at the production layout, one after the other.
+i=0
+for v in $(echo "${G5_TIMED_POOLS:-}" | tr , " "); do
+    i=$((i + 1)); ev="${G5_TIMED_EVENTS:-64}"
+    stamp "timed pool $i: $v, 16 x 8 x $ev"
+    ( eval "export $(pool_env "$v")"
+      bench throughput --input "$G5_INPUT" --result "$res/timed_pool_${i}_$v.json" --out-dir "$scr/timed_$i" \
+        --procs 16 --threads 8 --events-per-proc "$ev" --same-events --seed 3001 --label "timed pool $i $v" > "$res/timed_pool_${i}_$v.log" 2>&1 )
+    grep -h "G5_LIBS" "$scr/timed_$i/w000/log.txt" | head -1 > "$res/libs_timed_${i}_$v.txt"
+    mkdir -p "$res/plugin_timed_${i}_$v" && for d in "$scr/timed_$i"/*/; do cp "$d/bench.json" "$res/plugin_timed_${i}_$v/$(basename "$d").json"; done
+    rm -f "$scr/timed_$i"/*/edm4hep.root
+done
+# 6. G5_ITLB_STAT=<v1>,<v2>,...: instruction TLB and fetch counters of a full node (16 x 8 x 16 events), for the idea of
+# library text on huge pages (S04). perf counts user time of the whole run, initialisation included; the
+# per-second series (-I 1000) is cut to the event loop with the start stamp and bench.json.
+for v in $(echo "${G5_ITLB_STAT:-}" | tr , " "); do
+    out="$res/itlb_$v"; mkdir -p "$out/plugin"
+    stamp "instruction TLB counters: $v"
+    python3 -c 'import time; print(time.clock_gettime(time.CLOCK_MONOTONIC))' > "$out/start_monotonic.txt"
+    ( eval "export $(pool_env "$v")"
+      perf stat -x , -I 1000 -e "task-clock,cycles:u,instructions:u,bp_l1_tlb_miss_l2_tlb_hit:u,bp_l1_tlb_miss_l2_tlb_miss:u,ic_fetch_stall.ic_stall_any:u" -o "$out/stat.csv" -- \
+        "$G5_REPO_DIR/stack/run_in_image.sh" python3 "$G5_REPO_DIR/bench/bench.py" throughput --input "$G5_INPUT" \
+        --result "$out/throughput.json" --out-dir "$scr/itlb_$v" \
+        --procs 16 --threads 8 --events-per-proc 16 --label "16x8 under perf stat, $v" > "$out/run.log" 2>&1 )
+    for d in "$scr/itlb_$v"/*/; do cp "$d/bench.json" "$out/plugin/$(basename "$d").json"; done
+    rm -f "$scr/itlb_$v"/*/edm4hep.root
+done
+# 7. G5_PERF_OF=<v1>,<v2>,...: function-level profile (bench/perf_profile.sh, 64 events on 16 cores) of each variant, side by side.
+i=0
+for v in $(echo "${G5_PERF_OF:-}" | tr , " "); do
+    ( eval "export $(pool_env "$v")"; export G5_PERF_CORE=$((i * 16)) G5_PERF_DIR="perf_$v"
+      bash "$G5_REPO_DIR/bench/perf_profile.sh" "$res/perf_$v" 64 16 > "$res/perf_$v.log" 2>&1 ) &
+    i=$((i + 1))
+done
+wait
 stamp "role $role done"

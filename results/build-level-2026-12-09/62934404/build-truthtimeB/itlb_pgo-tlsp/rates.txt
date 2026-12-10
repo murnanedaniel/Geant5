@@ -1,0 +1,5 @@
+window 44.3-91.3 s {'task-clock:u': 4978590.4399999995, 'cycles:u': 14845543126587.0, 'instructions:u': 24244281568424.0, 'bp_l1_tlb_miss_l2_tlb_hit:u': 16591189865.0, 'bp_l1_tlb_miss_l2_tlb_miss:u': 138176708.0, 'ic_fetch_stall.ic_stall_any:u': 8170632167770.0}
+{'task-clock:u': 100.0, 'cycles:u': 100.0, 'instructions:u': 100.0, 'bp_l1_tlb_miss_l2_tlb_hit:u': 100.0, 'bp_l1_tlb_miss_l2_tlb_miss:u': 100.0, 'ic_fetch_stall.ic_stall_any:u': 100.0}
+IPC 1.63, L1 iTLB miss L2 hit per 1000 instr 0.684, walks per 1000 instr 0.0057
+cycle share at 7 cycles per L2 hit and 30 per walk: 0.78% + 0.03%
+fetch stalled 55.0%

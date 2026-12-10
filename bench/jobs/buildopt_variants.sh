@@ -47,6 +47,12 @@ variant() {
          V_CMAKE="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DGEANT4_BUILD_TLS_MODEL=initial-exec -DDD4HEP_IGNORE_GEANT4_TLS=True"
          V_CXX="$nointerp -fprofile-use -fprofile-correction -Wno-missing-profile -Wno-error=coverage-mismatch" ;;
     pgo-tlsp) V_BUILD_OF=pgo-tls; V_PRELOAD_G4=1 ;;
+    # Truth record that stops at the calorimeter entry (decision 0009), on that build: the handler of
+    # bench/plugin/src/Geant5CaloTruth.cpp with the stock rule (control), with back-scattered particles
+    # that left a tracker hit, and without any particle born at or beyond the calorimeters.
+    pgo-tlsp-truth-all) V_BUILD_OF=pgo-tls; V_PRELOAD_G4=1; V_RUN_ENV="G5_CALO_TRUTH=all" ;;
+    pgo-tlsp-truth-back) V_BUILD_OF=pgo-tls; V_PRELOAD_G4=1; V_RUN_ENV="G5_CALO_TRUTH=backscatter" ;;
+    pgo-tlsp-truth-none) V_BUILD_OF=pgo-tls; V_PRELOAD_G4=1; V_RUN_ENV="G5_CALO_TRUTH=none" ;;
     # (c) post-link layout with BOLT. bolt-base is lto-link linked with relocations kept and
     # without GCC's split of functions into hot and cold parts, which BOLT cannot rewrite.
     # bolt is bolt-base with its Geant4 libraries rewritten by llvm-bolt from the profile of
