@@ -23,6 +23,20 @@ for a, b, want, why in (("ref_1", "ref_n", True, "reference, 1 thread and many")
                         ("ref_n", "born2_n", False, "born2 against the reference, has to differ"), ("ref_n", "msc2_n_lean", False, "msc2 against the reference, has to differ")):
     rep = compare(load(os.path.join(top, a + ".json")), load(os.path.join(top, b + ".json")))
     say(rep["identical"] == want, "%s: %s" % (why, "identical" if rep["identical"] else "different"))
+
+
+def control(text):
+    """The text of the reference with the step limit that msc2 asks for: type 0 in the steel of the HCal, for e- and e+, below 100 MeV, nothing else."""
+    out = []
+    for item in text.split():
+        if item.startswith(("e-:HCal/Steel235=", "e+:HCal/Steel235=")):
+            first, rest = item.split(";", 1)
+            assert ",type=1," in first
+            item = first.replace(",type=1,", ",type=0,") + ";" + rest
+        out.append(item)
+    return " ".join(out)
+
+
 logs = {x[:-4]: open(os.path.join(top, x), errors="replace").read() for x in os.listdir(top) if x.endswith(".log")}
 models = lambda s: [x.split(" ", 2)[2] for x in re.findall(r"^G5_EM_THREAD (id=\S+ plates=\S+ .*)$", s, re.M)]
 ref = set(models(logs["ref_n"]))
@@ -30,7 +44,11 @@ say(len(ref) == 1, "reference: one set of scattering models on %d threads" % len
 for x in sorted(logs):
     m, dropped = models(logs[x]), [int(v) for v in re.findall(r"^G5_EM_THREAD_END id=\S+ dropped=(\d+)$", logs[x], re.M)]
     total = [int(v) for v in re.findall(r"stopped_when_made=(\d+)", logs[x])]
-    say(len(m) > 0 and (set(m) == ref) == (not x.startswith("msc2")), "%s: models on %d threads, %s the reference" % (x, len(m), "as in" if set(m) == ref else "not as in"))
+    ids = sorted(int(v) for v in re.findall(r"^G5_EM_THREAD id=(\S+) ", logs[x], re.M))
+    n = 1 if x.endswith("_1") else len(models(logs["ref_n"]))
+    say(ids == (list(range(n)) if n > 1 else [-1]), "%s: report of every thread, %d" % (x, n))
+    want = {control(t) for t in ref} if x.startswith("msc2") else ref
+    say(set(m) == want, "%s: on every thread, charge, calorimeter, material and energy the models %s" % (x, "with type 0 in the HCal steel alone" if x.startswith("msc2") else "of the reference"))
     if x.startswith("born2"):
         say(len(dropped) == len(m) and min(dropped) > 0 and sum(dropped) == total[0], "%s: %d threads dropped %d electrons, from %d to %d each" % (x, len(dropped), sum(dropped), min(dropped), max(dropped)))
 say(not any("G4Exception : g5p" in s for s in logs.values()), "no stop from the plate checks")

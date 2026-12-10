@@ -4,6 +4,7 @@
 // The regions of the detector description (ECalBarrelRegion, ...) hold whole calorimeters, silicon and scintillator included.
 // So the absorber slices get regions of their own: every logical volume without daughters, made of TungstenDens24 in a region
 // ECal* or of Steel235 in a region HCal*, becomes a root volume of G5AbsorberECal or G5AbsorberHCal. All other volumes keep their region.
+// One geometry per process: the regions are made once, and a run with another geometry stops (checkPlates).
 // With all values left at those of today the output should be bit-identical, which is the control of the job.
 //
 //   g5_em_settings(apply, ecal_cut, hcal_cut, msc_type, msc_factor, emin, born)
@@ -37,6 +38,7 @@
 #include <G4Positron.hh>
 #include <G4Region.hh>
 #include <G4RegionStore.hh>
+#include <G4RunManagerKernel.hh>
 #include <G4SystemOfUnits.hh>
 #include <G4Track.hh>
 #include <G4Threading.hh>
@@ -47,6 +49,7 @@
 #include <G4VMultipleScattering.hh>
 #include <G4VPhysicalVolume.hh>
 #include <G4VPhysicsConstructor.hh>
+#include <G4VUserPhysicsList.hh>
 
 #include <atomic>
 #include <cstdio>
@@ -105,7 +108,7 @@ namespace {
           msc = m;
         }
       if (msc == nullptr) fatal("g5p006", "no process of multiple scattering");
-      std::map<std::string, std::string> found;        // material in a plate or not -> models by energy
+      std::map<std::string, std::string> found;        // calorimeter and material -> models by energy. Plate regions count to their calorimeter
       for (const G4Region* r : *G4RegionStore::GetInstance()) {
         const std::string& n = r->GetName();
         const bool plate = r == g_plates[0] || r == g_plates[1];
@@ -115,13 +118,17 @@ namespace {
           const G4MaterialCutsCouple* c = t->GetMaterialCutsCouple(*it, r->GetProductionCuts());
           if (!c || !c->IsUsed()) continue;
           std::string models;
-          for (double e : {0.01, 0.1, 1., 10., 99.}) {
+          std::string last;
+          for (double e : {0.01, 0.1, 1., 10., 99., 101., 10000.}) {   // MeV; the models change at 100 MeV
             auto* m = dynamic_cast<G4VMscModel*>(Msc::select(*msc, e * CLHEP::MeV, c->GetIndex()));
             if (m == nullptr) fatal("g5p006", "no model of multiple scattering in " + n);
             const std::string s = MscModel::text(*m);
-            if (models.find(s) == std::string::npos) models += (models.empty() ? "" : "|") + s;
+            char from[32];
+            std::snprintf(from, sizeof from, "%sfrom%g:", models.empty() ? "" : ";", e);
+            if (s != last) models += from + s;
+            last = s;
           }
-          std::string& old = found[(*it)->GetName()];
+          std::string& old = found[(r == g_plates[0] ? kPrefix[0] : r == g_plates[1] ? kPrefix[1] : n.substr(0, 4)) + ("/" + (*it)->GetName())];
           if (old.find(models) == std::string::npos) old += (old.empty() ? "" : "|") + models;
         }
       }
@@ -133,6 +140,8 @@ namespace {
   // The plates of this geometry are those that regions() moved, every one is in its region, and the actions hold the same region.
   void checkPlates() {
     for (int k = 0; k < 2; ++k) {
+      if (g_plates[k] == nullptr || g_plates[k] != G4RegionStore::GetInstance()->GetRegion(kRegion[k], false))
+        fatal("g5p007", "another geometry than that of the set-up");
       std::size_t n = 0;
       for (const G4LogicalVolume* lv : *G4LogicalVolumeStore::GetInstance()) {
         const G4Region* r = lv->GetRegion();
@@ -140,7 +149,12 @@ namespace {
         if (r == g_plates[k]) ++n;
         else if (r->GetName().rfind(kPrefix[k], 0) == 0 && lv->GetNoDaughters() == 0) fatal("g5p007", "a plate is outside the plate region: " + lv->GetName());
       }
-      if (g_plates[k] == nullptr || n != g_nplates[k] || g_plates[k]->GetNumberOfRootVolumes() != n || g_plates[k] != G4RegionStore::GetInstance()->GetRegion(kRegion[k], false))
+      for (const auto& name : g_from[k]) {
+        const G4Region* from = G4RegionStore::GetInstance()->GetRegion(name, false);
+        if (from == nullptr || from->GetProductionCuts() == nullptr || from->GetProductionCuts()->GetProductionCut("proton") != g_plates[k]->GetProductionCuts()->GetProductionCut("proton"))
+          fatal("g5p007", "the proton cut of the plates is not that of " + name);
+      }
+      if (n != g_nplates[k] || g_plates[k]->GetNumberOfRootVolumes() != n)
         fatal("g5p007", std::string("the plates are not those of the set-up: ") + kRegion[k]);
     }
   }
@@ -158,7 +172,7 @@ namespace {
       if (plates.empty()) G4Exception("G5EmSettings", "g5p001", FatalException, "no absorber plate found");
       auto* region = new G4Region(kRegion[k]);
       auto* cuts = new G4ProductionCuts();
-      cuts->SetProductionCut(0.7 * mm);
+      cuts->SetProductionCut(G4RunManagerKernel::GetRunManagerKernel()->GetPhysicsList()->GetDefaultCutValue());   // protons; compared with the source region at run start
       for (const char* p : {"gamma", "e-", "e+"}) cuts->SetProductionCut(s.cut[k] * mm, p);
       region->SetProductionCuts(cuts);
       g_plates[k] = region;

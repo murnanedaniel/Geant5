@@ -27,32 +27,34 @@ def write(path, events, cells, keep, seed, scale):
 with tempfile.TemporaryDirectory() as t:
     f = lambda x: os.path.join(t, x + ".npz")
     for name, keep in (("ref", 1.0), ("same", 1.0), ("loss", 0.5)):     # loss: half of the deposits below 100 keV are missing
-        write(f("s_" + name), 60, 300, keep, 1, 400e-6)
+        write(f("s_" + name), 100, 300, keep, 1, 400e-6)
         write(f("p_" + name), 1200, 40, keep, 2, 200e-6)
     same = compare((f("s_ref"), f("s_same")), (f("p_ref"), f("p_same")), 20)
-    assert all(v[0] == 0 and v[1] == 0 for v in same["shifts"].values()) and 50 < same["crossings"] <= 60
+    assert all(v[0] == 0 and v[1] == 0 for v in same["shifts"].values()) and 50 < same["crossings"] <= 65
     loss = compare((f("s_ref"), f("s_loss")), (f("p_ref"), f("p_loss")), 20)["shifts"]
     # The same by hand: one dictionary per crossing.
-    n = np.random.default_rng(1).poisson(20, 60)
+    rng = np.random.default_rng(1)
+    n, mix = rng.poisson(20, 100), rng.permutation(100)
+    use = same["crossings"]
     for c in HCAL:
         total = []
         for x in ("ref", "loss"):
             sig, pu = np.load(f("s_" + x)), np.load(f("p_" + x))
             at = [np.concatenate([[0], np.cumsum(d["n_" + c])]) for d in (sig, pu)]
             count, k0, alone = 0, 0, []
-            for k in range(60):
+            for k in mix:
                 cell = {}
                 for i, e in zip(sig["id_" + c][at[0][k]:at[0][k + 1]].tolist(), sig["e_" + c][at[0][k]:at[0][k + 1]].tolist()):
                     cell[i] = cell.get(i, 0.0) + e
                 alone.append(sum(v > 250e-6 for v in cell.values()))
-            for k in range(58):
+            for k in range(use):
                 cell = {}
-                for d, o, lo, hi in ((sig, at[0], k, k + 1), (pu, at[1], k0, k0 + n[k])):
+                for d, o, lo, hi in ((sig, at[0], mix[k], mix[k] + 1), (pu, at[1], k0, k0 + n[k])):
                     for i, e in zip(d["id_" + c][o[lo]:o[hi]].tolist(), d["e_" + c][o[lo]:o[hi]].tolist()):
                         cell[i] = cell.get(i, 0.0) + e
                 k0 += n[k]
                 count += sum(v > 250e-6 for v in cell.values())
-            total.append((count - sum(alone[:58])) / 58 + sum(alone) / 60)
+            total.append((count - sum(alone[:use])) / use + sum(alone) / 100)
         m, e, _ = loss[c + ", with pileup, cells above threshold"]
         assert abs(m - 100 * (total[1] / total[0] - 1)) < 1e-9, (m, total)
         # The loss lies below the threshold in one collision, and reaches the cells above it with pileup.

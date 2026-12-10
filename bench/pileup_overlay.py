@@ -31,7 +31,9 @@ def extract_part(part):
     t = uproot.open(path)["events"]
     read = lambda branch: t[branch].array(entry_start=start, entry_stop=stop)
     number = ak.to_numpy(ak.flatten(read("EventHeader/EventHeader.eventNumber")))
-    _, first = np.unique(number, return_index=True)
+    if len(np.unique(number)) != len(number):
+        sys.exit("%s: an event number comes twice" % path)
+    first = np.argsort(number)
     out = [number[first]]
     for name in HCAL:
         ids, es = (read("%sCollection/%sCollection.%s" % (name, name, v))[first] for v in ("cellID", "energy"))
@@ -68,6 +70,10 @@ class Sample:
     """The events of several files, in the order given."""
     def __init__(self, spec):
         f = [np.load(p) for p in spec.split(",")]
+        # The name of a file without its arm says which input it is: pileup_12_born2.npz -> pileup_12.
+        self.source = [os.path.basename(p).rsplit("_", 1)[0] for p in spec.split(",")]
+        if len(set(self.source)) != len(self.source):
+            sys.exit("a file comes twice in " + spec[:200])
         self.key = np.concatenate([np.stack([np.full(len(x["number"]), i), x["worker"], x["number"]], 1) for i, x in enumerate(f)])
         self.cells = {}
         for c in HCAL:
@@ -93,26 +99,32 @@ QUANTITIES = ["cells above threshold", "energy above threshold", "cells below th
 def compare(signal, pileup, mu, crossings=None, seed=1):
     s, p = ([Sample(x) for x in pair] for pair in (signal, pileup))
     for what, (a, b) in (("signal", s), ("pileup", p)):
-        if a.key.shape != b.key.shape or not (a.key == b.key).all():
+        if a.source != b.source or a.key.shape != b.key.shape or not (a.key == b.key).all():
             sys.exit("the two arms do not have the same %s events" % what)
-    n = np.random.default_rng(seed).poisson(mu, len(s[0].key))
+    rng = np.random.default_rng(seed)
+    n = rng.poisson(mu, len(s[0].key))
+    mix = rng.permutation(len(n))            # the signal events in an order that does not depend on their files, the same in both arms
     edge = np.concatenate([[0], np.cumsum(n)])
     use = int(np.searchsorted(edge, len(p[0].key), side="right")) - 1
     use = min(use, len(s[0].key), crossings or use)
+    if use < 20 or 0 < len(mix) - use < 20:
+        sys.exit("%d crossings and %d signal events left over: too few for an error" % (use, len(mix) - use))
     out = {"crossings": use, "mu": mu, "pileup_events": int(edge[use]), "signal_events": len(s[0].key), "shifts": {}, "spread_per_crossing": {}}
     print("%d crossings with %.1f pileup events on average, %d of %d pileup events used, %d signal events"
           % (use, edge[use] / max(use, 1), edge[use], len(p[0].key), len(s[0].key)))
     for c in HCAL:
-        alone = np.array([[numbers(*s[arm].slice(c, k, k + 1)) for k in range(len(s[0].key))] for arm in (0, 1)], dtype=float)   # arm, signal event, quantity
+        alone = np.array([[numbers(*s[arm].slice(c, k, k + 1)) for k in mix] for arm in (0, 1)], dtype=float)   # arm, signal event, quantity
         full = np.zeros((2, use, 4))                                                                                         # arm, crossing, quantity
         for arm in (0, 1):
             for k in range(use):
-                i0, e0 = s[arm].slice(c, k, k + 1)
+                i0, e0 = s[arm].slice(c, mix[k], mix[k] + 1)
                 i1, e1 = p[arm].slice(c, edge[k], edge[k + 1])
                 full[arm, k] = numbers(np.concatenate([i0, i1]), np.concatenate([e0, e1]))
         for level, label in enumerate(("signal alone", "with pileup")):
             for q, name in enumerate(QUANTITIES):
                 a, b = alone[0, :, q], alone[1, :, q]
+                if not a.mean() > 0 or not b.mean() > 0:
+                    sys.exit("%s, %s: nothing to compare" % (c, name))
                 if level == 0:
                     ma, mb = a.mean(), b.mean()
                     err = np.std(b / mb - a / ma, ddof=1) / math.sqrt(len(a))
@@ -120,7 +132,9 @@ def compare(signal, pileup, mu, crossings=None, seed=1):
                     da, db = full[0, :, q] - a[:use], full[1, :, q] - b[:use]
                     ma, mb = da.mean() + a.mean(), db.mean() + b.mean()
                     d, x = db / mb - da / ma, b / mb - a / ma
-                    err = math.sqrt(max(0.0, np.var(d, ddof=1) / use + np.var(x, ddof=1) / len(x) + 2 * np.cov(d, x[:use])[0, 1] / len(x)))
+                    # Two independent groups: the signal events in a crossing, and those left over.
+                    m = len(x)
+                    err = math.sqrt(np.var(d + x[:use] * use / m, ddof=1) / use + (np.var(x[use:], ddof=1) * (m - use) / m ** 2 if m > use else 0.0))
                     out["spread_per_crossing"]["%s, %s" % (c, name)] = [100 * float(np.std(d, ddof=1)), 100 * float(np.std(x, ddof=1))]
                 r = mb / ma
                 err *= 100 * r
