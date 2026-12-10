@@ -86,17 +86,19 @@ the cached pages between stages ([repeat](benchmarks/chain_repeat.md)).
 
 The Geant4 figure is the mean of two long runs with pinned processes, one on each node ([pinning](benchmarks/thread_waits.md#long-pools)). Unpinned
 pools in the same jobs gave 121.0 and 120.2. The earlier figure of 122.2 is from the unpinned [stacked run](benchmarks/stacked_total.md).
-All 16 x 16 node times before this one were unpinned, so part of the step from 122.2 is the mode of running. The
+The earlier official figures at 16 x 16 were unpinned, so part of the step from 122.2 is the mode of running. The
 stacked run also has the build with the slab walk alone. Earlier long runs of that build gave 143.9, 140.0 and 142.7
 ([table](benchmarks/electron_step.md#time)). Without the walk, two gave 164.9 and 164.5. With 8 threads per process it measured 186.2 in job 62937844. In job
 62928027 it measured 185.5, next to 240.3 for the combined exact build. The profile was trained on 64 golden events outside the gate events.
 
-The official configuration runs with this command, with the build with the track arrays in `G5_G4_PREFIX` and `G5_DD4HEP_PREFIX`:
+The official configuration runs with this command, with the build with the track arrays in `G5_G4_PREFIX` and `G5_DD4HEP_PREFIX`
+and the plugin of `bench/plugin` in `G5_PLUGIN_PATH`. The measured runs read the golden file `ttbar_pu0_1024.hepmc3`, and their plugin was built
+from main at `a4305ff`:
 
 ```bash
 G5_PRELOAD="<Geant4 libraries of the build>:<libtbbmalloc_proxy.so.2>" stack/run_in_image.sh python3 bench/bench.py throughput \
     --input <events> --result pool.json --out-dir <node-local directory> --procs 16 --threads 16 \
-    --events-per-proc 1024 --same-events --pin compact --slab-walk both \
+    --events-per-proc 1024 --same-events --seed 3001 --pin compact --slab-walk both \
     --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on
 ```
 

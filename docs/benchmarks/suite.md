@@ -65,8 +65,8 @@ Throughput is measured with all workers of a layout started together on one node
 - *Peak RSS per worker*: `ru_maxrss` of the worker process. *Per node*: the largest sum of worker RSS seen by a
   one-second sampler, and next to it the largest drop in `MemAvailable`.
 
-By default (`--pin auto`) each worker of `throughput`, `memory` and `packing` has its own cores if the layout uses every hardware thread
-of the node. Other layouts are not pinned. `--pin none` and `--pin compact` set it by hand ([pinning](thread_waits.md#the-default)). Results from before
+By default (`--pin auto`) each worker of `throughput`, `memory` and `packing` has its own cores if the layout has several workers, uses every hardware
+thread of the node and gives whole cores to each worker. Other layouts are not pinned. `--pin none` and `--pin compact` set it by hand ([pinning](thread_waits.md#the-default)). Results from before
 2026-12-10 without `--pin` were not pinned.
 
 Worker `w` of a layout gets its own input file, cut from the golden file, and runs with seed `seed + w`. Geant4

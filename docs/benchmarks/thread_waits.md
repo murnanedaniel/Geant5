@@ -73,7 +73,7 @@ arrays, lean step loop and zero-field driver. One pool of each arm ran on each o
 |---|---|---|---|---|---|---|
 | 62957581, first | unpinned | 121.0 | 117.8 | 29.02 | 0.11 | 0.23 |
 | 62957581, second | cores | 118.5 | 114.9 | 28.41 | 0.08 | 0.09 |
-| 62957583, first | cores | 118.5 | 114.3 | 28.17 | 0.08 | 0.09 |
+| 62957583, first | cores | 118.4 | 114.3 | 28.16 | 0.08 | 0.09 |
 | 62957583, second | unpinned | 120.2 | 116.7 | 28.78 | 0.11 | 0.23 |
 
 | Pinned to cores over unpinned | Node time | Event loop | CPU time |
@@ -86,7 +86,7 @@ Geant4 takes 118.5 node-ms per event with pinned processes, the mean of the two 
 These long pools confirm the gain in time. They do not confirm that pinning prevents long waits, because no pool of these two jobs
 had a process above 1 s.
 
-The official figure before this one, 122.2, and all earlier 16 x 16 node times were unpinned. Part of the step to 118.5 is therefore the
+The official figure before this one, 122.2, and the earlier official figures at 16 x 16 were unpinned. Part of the step to 118.5 is therefore the
 mode of running and not faster code.
 
 ## Identity
@@ -102,9 +102,9 @@ Pinned pools with the three changes and the same plugin were compared with unpin
 ## The default
 
 `--pin auto` is now the default of `bench.py` for `throughput`, `memory` and `packing`. It pins each process to its own cores if the
-pool has several processes, uses every hardware thread and gives whole cores to each process. Any other pool is left to the kernel as
+pool has several processes, uses every hardware thread of the node and gives whole cores to each process. Any other pool is left to the kernel as
 before, for two reasons. Some job scripts run two smaller pools at the same time on one node, and pinning would put both on the same
-cores. Also, only pools of 16 x 16 threads were measured. The result file records which of the two was used. `--pin none` gives the earlier behaviour.
+cores. Full pools that run at the same time need `--pin none`, as in the threaded gate of `buildopt_role.sh`. Also, only pools of 16 x 16 threads were measured. The result file records which of the two was used. `--pin none` gives the earlier behaviour.
 
 A comparison with those earlier node times needs `--pin none`.
 
@@ -114,7 +114,7 @@ A comparison with those earlier node times needs `--pin none`.
   pinning is not excluded.
 - Binding the memory adds nothing that these pools can show. With the cores pinned, each process already has all of its anonymous
   memory in its own domain.
-- Pinned pools have 1.9% to 2.7% less node time, on both nodes and in both orders. Their CPU time is about 1.5% lower. Part of this
+- Pinned short pools have 1.9% to 2.7% less node time, on both nodes and in both orders. Their CPU time is about 1.5% lower. Part of this
   gain can come from better cache and memory locality, apart from the waiting.
 - The unpinned arm had a process above 1 s in 1 of 16 pools. Earlier pools of this layout had one more often (table above), so short pools may show it less.
 

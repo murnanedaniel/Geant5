@@ -165,12 +165,15 @@ def pin_sets(n_procs, threads, policy):
 
 def resolve_pin(n_procs, threads, policy):
     """'auto' is 'compact' for a pool of several processes that uses every hardware thread of the node, with whole cores
-    per process, and 'none' for any other pool: smaller pools may share the node with another one. Other policies stay."""
+    per process, and 'none' for any other pool: smaller pools may share the node with another one. Other policies stay.
+    If this process may not use every CPU of the node, 'auto' is 'none'. Pools that run at the same time need --pin none."""
     if policy != "auto":
         return policy
     cores = cpu_topology()
-    fills = n_procs > 1 and n_procs * threads == sum(len(c) for c in cores) and len(cores) % n_procs == 0
-    return "compact" if fills and not CORE_LIST and not CORE_OFFSET else "none"
+    total = sum(len(c) for c in cores)
+    if n_procs < 2 or n_procs * threads != total or total != os.cpu_count() or len({len(c) for c in cores}) != 1 or CORE_LIST or CORE_OFFSET:
+        return "none"
+    return "compact" if all(s and len(s) == threads for s in pin_sets(n_procs, threads, "compact")) else "none"
 
 
 def numa_node(cpus):
