@@ -360,8 +360,9 @@ writer then asked for particles by their old numbers. No run of #79 used that DD
 | the production options on the DD4hep without the track arrays | 16 of 16 finish | 62953980 |
 | 16 single events, window alone | all 16 stop with a range error in the writer | 62953980 |
 
-By the source a wrong link can also pass without an error, when a particle with the old number still exists. We did not
-see such a file: all of these runs stopped.
+With the old plugin a wrong link can also pass without an error, by the source: a particle with the old number can still
+exist. We did not see such a file, since all of these runs stopped. It stays possible for any file made with the old plugin
+on that DD4hep.
 
 The action now takes both maps out of the record, calls `clear()` of DD4hep, which empties the private copy, and puts the
 renumbered maps back. For every track that owns a kept hit it then compares the answer of DD4hep with the new map and stops
@@ -381,7 +382,8 @@ With the correction, on the DD4hep with the track arrays (job 62953980):
 The three files that differ hold four events with a tracker or muon hit that moved to another particle, in `MuonEndcapHits` and
 `ShortStripBarrelReadout`. This is the case of the flag `producedBySecondary` in the table above, and it did happen here. We
 did not confirm that the flag is the only field that differs. The tool stops on the same three inputs with the same message. On the DD4hep without the track arrays the same
-three files differ and the same three stop (job 62957022). In a process with several threads the stop ends in a crash
+three files differ and the same three stop (job 62957022). So what we see at 0.02 ns is not from the correction and not from the
+track arrays. In a process with several threads the stop ends in a crash
 after the message. No particle was re-attached in any of these runs, so that branch stays untested.
 
 `bench/jobs/readout_links_node.sh` runs the narrow windows, and `G5_IN_JOB_STACK=pgo-tlsp-name-tracks` selects this DD4hep
