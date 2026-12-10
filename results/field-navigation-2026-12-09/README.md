@@ -15,3 +15,6 @@
 - `62938086/`: gate of the null field on the profile-guided build, 8 runs, 10,240 events, without the 25 ns window:
   0 fail, 2 pass, 64 unresolved at 0.1%. All 32 threads of every run stated the null field, and
   `hits_differ.json` counts the events whose simulated quantities differ from the stock reference.
+- `62943520/`: the production stack (pgo-tlsp-name-tbbmalloc) with the 25.5 ns track limit: as is (0), with the null
+  field (1), with the null field and the helix (2). 32 paired one-thread workers with 8 golden events each, all
+  options stated in every log.
