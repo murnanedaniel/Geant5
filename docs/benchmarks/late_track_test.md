@@ -25,9 +25,10 @@ Two statements are needed for the limit, and they rest on different evidence:
 
 ## Statement 1: what is identical
 
-We compared all 198 columns of the published tables, event by event. The comparison is exact, by type and by bits. We did this for the golden
-events (job 62949656) and for 4,096 new ones (job 62951803). The table holds for both.
-The final comparison ran on the stored tables of these jobs (job 62952647).
+We compared all 198 columns of the published tables, event by event, by type and by stored bits. We did this for the golden
+events (job 62949656) and for 4,096 new ones (job 62951803). The table holds for both. Job 62952840 repeated the comparison on
+the stored tables with the current version of the tool. That version first checks in each sample alone that every id names a
+particle of its event, and that the deposits of a cell are complete.
 
 | Table | Columns the same in every event | Columns that differ | Reason |
 |---|---|---|---|
@@ -40,7 +41,7 @@ The final comparison ran on the stored tables of these jobs (job 62952647).
 | `tracker_simhits` | 14 | 1 | ids shift: `particle_id` |
 | `calo_cells` | 7 | 2 | link moved to an ancestor: `contrib_particle_ids`, `contrib_energies` |
 | `vertices` | 21 | 1 | other: `truth_vertex_secondary`, the number of a truth vertex |
-| `particles` | 0 | 29 | 19 columns: the row of a particle recorded only for a late hit is missing, and all other rows are the same (ids shift in `particle_id`). 3 columns: link moved (`parent_id`, `parent_ids`, `daughter_ids`). 7 columns: other, the end of a particle, see below for what is checked (`endpoint_*`, `simulator_status`) |
+| `particles` | 0 | 29 | 19 columns: the rows of particles that are only in the reference are missing, and all other rows are the same (ids shift in `particle_id`). 3 columns: link moved (`parent_id`, `parent_ids`, `daughter_ids`). 7 columns: other, the end of a particle, see below for what is checked (`endpoint_*`, `simulator_status`) |
 | all | 162 | 36 | every difference belongs to one of these classes |
 
 So every reconstructed value is identical in all 4,352 events: hits, cells, clusters, tracks, vertices and particle-flow
@@ -51,8 +52,9 @@ objects. The columns that differ hold truth particles or links to them.
 | particles only in the reference | 12,360 | 201,267 |
 | particles only with the limit | 0 | 0 |
 | cells with a link that moved | 482 | 7,221 |
-| cells with other entries of energy, because links moved | 54 | 940 |
-| of these, deposits that became one entry | 31 | 581 |
+| cells with a different list of energies | 54 | 940 |
+| of these, cells with fewer entries than in the reference | 31 | 581 |
+| groups of particles with the same birth values | 17,631 | 284,819 |
 | particles with another parent | 277 | 4,367 |
 | particles with another end | 5,202 | 83,206 |
 | vertices with another truth number | 5 | 107 |
@@ -64,14 +66,14 @@ the event and the number of entries of every difference except the missing rows,
 
 | Reason | What the tool checks | What it doesn't |
 |---|---|---|
-| a particle recorded only for a late hit | it is in the reference only. All other particles have the same birth values in both samples | why it is missing. The comparison with `--keep-rule` below supports the late hit as the reason for all but 20 of them in the golden events |
-| ids shift | every id names the same particle after a translation from one sample to the other | particles with exactly the same birth values are matched in the order of the table |
-| link moved | the deposit, parent or daughter belonged to such a particle and now points to the nearest relative that both samples have. Energies are exact. Only where two deposits became one entry is their sum compared, to one part in a million | |
+| particle only in the reference | the limit sample doesn't have it. All other particles have the same birth values in both samples | why it is missing. The comparison with `--keep-rule` below supports the late hit as the reason for all but 20 of them in the golden events |
+| ids shift | every id names the same particle after a translation from one sample to the other | particles with exactly the same birth values are matched in the order of the table. The table above counts them. In the 16 events we looked at, all of them are copies in the generator record. The limit sample lacks none of them |
+| link moved | the deposit, parent or daughter belonged to such a particle and now points to the nearest relative that both samples have. Energies are exact. Only where two deposits became one entry is their sum compared, to one part in a million. This is about eight steps of the last bit of a stored energy | |
 | end of a particle | other: the status differs only for particles with another end and their daughters | whether the track was late. The file has no end time |
 | number of a truth vertex | other: it is lower by at most the number of missing particles | the exact number |
 
-The particles recorded only for a late hit come from the truth rule of decision 0010. With `readout_window --keep-rule` on both
-samples almost all of them leave:
+Most of the particles that are only in the reference are there because of a late hit, through the truth rule of decision 0010.
+`readout_window --keep-rule` removes the particles recorded for a late hit from both samples, and almost all of them leave:
 
 | 256 golden events | Rule of decision 0010 | `--keep-rule` |
 |---|---|---|
@@ -95,9 +97,10 @@ In one event a single hit of the muon endcap differs. We ran its file again to p
 | path length (mm) | 2.49 | 2.33 |
 
 A likely reason is a track that crosses 25.5 ns while its hit is open. DD4hep closes the hit only when another track makes a
-step in the same detector. The track that was put aside last is the first to resume. If no other track has made a step in that
+step in the same detector (first row below). The track that was put aside last is the first to resume. If no other track has made a step in that
 detector, the old hit goes on as in stock Geant4, and only the limit cuts it. We didn't trace the steps of this track, so this
-stays a hypothesis. The code allows it:
+stays a hypothesis. The separate measurement in stock Geant4 closes a hit at every change of track, so it can't test this
+case. The code allows it:
 
 | Step of the argument | Source |
 |---|---|
@@ -109,7 +112,7 @@ stays a hypothesis. The code allows it:
 
 - The order of tracks in the reference is not that of stock Geant4. This is statement 2.
 - DD4hep closes a tracker hit when another track makes a step in between. A track that is put aside starts a new hit when it
-  resumes, so a hit with steps on both sides of 25.5 ns is cut in both samples, with rare exceptions like the one above. We measured this in stock Geant4 on 1,024
+  resumes, so a hit with steps on both sides of 25.5 ns is cut in both samples, with rare exceptions (the one above may be such a case). We measured this in stock Geant4 on 1,024
   events: no tracker hit inside the window changes. In the muon system 17 hits change and 14 are added
   ([readout window](readout_window.md)). The published tables hold no muon hits.
 - A fault in the choice of late tracks would be the same in both samples. Only the gate compares with stock Geant4, and 47 of
@@ -134,7 +137,7 @@ are below `source/` of Geant4 and `DDG4/` of DD4hep.
 |---|---|---|
 | last momentum and cross section per isotope, CHIPS elastic | `processes/hadronic/cross_sections/src/G4ChipsProtonElasticXS.cc` 197 to 203 | no: used only for exactly the same momentum |
 | CHIPS tables, filled up to the highest momentum so far | same file 266 to 270, 567 to 597 | no: a table entry depends on its own position only (line 580) |
-| CHIPS threshold of an isotope, set at the first call if the cross section is zero | same file 218 to 229 | open in principle. If the first call for an isotope gives zero, all lower momenta give zero as well. Later calls don't change the stored threshold (lines 233 to 237). The test below never met a zero |
+| CHIPS threshold of an isotope, set at the first call if the cross section is zero | same file 218 to 229 | open in principle. If the first call for an isotope gives zero, all lower momenta give zero as well. After a zero, a new isotope can also take over the threshold of the isotope before it, because line 229 stores the last value. Later calls don't change the stored threshold (lines 233 to 237). Without a zero the threshold stays at 0. The test below never met a zero |
 | last element and energy, electronuclear | `G4ElectroNuclearCrossSection.cc` 2269, 2301 | no: used only for exactly the same element and energy |
 | last momentum, quasi-elastic | `processes/hadronic/models/quasi_elastic/src/G4QuasiElRatios.cc` 167, 614, 650 | no: exact match. FTFP_BERT doesn't switch this channel on (`G4HadronPhysicsFTFP_BERT.cc` 90) |
 
@@ -154,7 +157,7 @@ does the sampled momentum transfer. No CHIPS cross section in the test is zero, 
 
 A track that resumes passes through the same resets in the middle of its path, which stock Geant4 doesn't do. Its
 interaction lengths are sampled again, its looper counter starts at zero, and the field integration starts with a new step
-estimate. So the rest of a late track isn't the same as in stock Geant4. All of that lies past 25.5 ns, and the retarded time
+estimate. The first step is also marked as the first one in its volume. So the rest of a late track isn't the same as in stock Geant4. All of that lies past 25.5 ns, and the retarded time
 doesn't decrease along a track or to its secondaries. It can therefore reach the window only through a hit that is still open,
 or through the truth record.
 
@@ -167,8 +170,9 @@ or through the truth record.
 | truth record | `src/Geant4ParticleHandler.cpp` 211 to 228, 399 to 405 | a track that resumes continues its old record |
 | ids of particles, order of hits and contributions | order of tracking | follow the order of the tracks. Tracks before the limit keep their order among themselves |
 
-So we found no physics process that depends on the order of the tracks beyond the random sequence, and one DD4hep action that
-does. This comes from reading the code and from the test of the remembered cross sections. It isn't a proof for all of
+In the code paths listed above we found no physics process that depends on the order of the tracks beyond the random sequence,
+apart from the open CHIPS threshold. One DD4hep action does depend on it. The resets of a resumed track are a separate point and
+concern only the part of the track past the limit. This comes from reading the code and from the test of the remembered cross sections. It isn't a proof for all of
 Geant4. The gate of 80 runs checks the limit against stock Geant4 as a whole. A comparison of stock Geant4 with late tracks
 last would test this statement alone, and we haven't done it.
 
@@ -177,6 +181,6 @@ last would test this statement alone, and we haven't done it.
 | Claim | Evidence |
 |---|---|
 | with late tracks last, stopping them leaves every reconstructed value unchanged | identical values on 4,352 events |
-| the truth columns that differ do so for the reasons above | a check of every differing entry, apart from the end of a particle |
+| the truth columns that differ fall in the classes above | a check of every differing entry, apart from the end of a particle. Why a particle is missing is tested only as a whole, with `--keep-rule` |
 | late tracks last gives the distributions of stock Geant4 inside the window | the argument on this page. The gate of 80 runs checks it only together with the first claim |
 | hits cut at 25.5 ns | the separate measurement in stock Geant4 |
