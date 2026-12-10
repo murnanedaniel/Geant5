@@ -36,8 +36,9 @@ the callers or in the particles.
 - Most time goes into many cheap steps. e-, e+ and photons in the calorimeters make 81% of the steps, each at less than the mean cost,
   and take 58% of the event loop.
 - Four of the five candidates touch 16.5% of the event loop together, which is their upper bound. For the fifth, the walk in the HCal, we estimate 2.1% as the most it can save.
-  The 18.6% used below is the sum of the two, so part of it is an estimate. We expect 5% to 8.5% from all five together, also an estimate.
-- This would take Geant4 from 122.2 to about 112 to 116 node-ms per event. Even the full 18.6% would leave about 100. The goal for the whole
+  The 18.6% used below is the sum of the two, so part of it is an estimate. We had expected 5% to 8.5% from all five together.
+- Three of the five are tested by now. One of them saves time, 1.2%. With the estimates for the two that are open, the five give about 3% to 4%.
+- This would take Geant4 from 122.2 to about 117 to 119 node-ms per event. Even the full 18.6% would leave about 100. The goal for the whole
   chain is 36, so exact changes of this kind do not reach it.
 
 ## Ten largest pieces, without the user actions
@@ -87,6 +88,8 @@ most others.
 
 ## Five candidates
 
+The bounds and the expected savings in this table are from before the tests. The results are in the next section.
+
 | Candidate | Where | Upper bound | Expected, our estimate | Effort |
 |---|---|---|---|---|
 | 1. Constant field in the tracker | plugin | 3.3 | 1.5 to 2 | 1 week |
@@ -116,14 +119,20 @@ most others.
 - Candidate 1 is built, off by default. The [constant field](constant_field.md) is bit-identical and saves 1.2% of the event-loop CPU time on average, less than the 1.5% to 2% estimated here.
 - Candidate 5 is stopped. A [replay](short_tests.md) with two values per instruction saves about 0.6% of an event for the scattering angle and nothing for the fluctuation loop.
   We had asked for 1.0%. The 7.1% in the table is the whole time of these functions, and most of it cannot go this way.
-- For candidate 2 the [geometry check](short_tests.md) passed: the HCal is a stack of slabs as the walk needs it. The walk is not extended yet.
-- With these two results the five give 4% to 6% together. Measured against the official figure, that would be 115 to 118 node-ms per event, with the event loop at 96% of the node time.
+- Candidate 2 is stopped. The [walk in the HCal](hcal_walk.md) is bit-identical, but it saves 0.2% of the event-loop CPU time, below the criterion of 1%. The walks there cross two or three planes each, against more than 15 in the ECal.
 
-## Order
+| Candidate | Expected before | Now | Kind |
+|---|---|---|---|
+| 1. Constant field | 1.5 to 2 | 1.2 | measured on two nodes |
+| 2. Walk in the HCal | 1 to 1.5 | 0 | stopped, 0.2 measured |
+| 3. Propagator in zero field | 1 to 1.5 | 1 to 1.5 | estimate, still open |
+| 4. Voxel search in the tracker | 0.7 to 1.5 | 0.7 to 1.5 | estimate, still open |
+| 5. Scattering angle and fluctuations | 1 to 2 | 0 | stopped, 0.6 in the replay |
+| All, % of the event loop | 5 to 8.5 | 2.9 to 4.2 | one measurement and two estimates |
 
-We would start with the constant field, because its check exists. The short tests for the HCal walk and for the scattering angle can run beside it.
+All three tests gave less than expected, so the two open estimates may be too high as well. Their upper bounds are 3.3% and 2.7%.
 
-Not among the five: the lean loop for photons and neutrons (2.1%) shares its steps with candidate 2 and is worth a new look after it. In the Bertini cascade we found no large
+Not among the five: the lean loop for photons and neutrons (2.1%) is not tried. A part of it are the HCal steps of candidate 2. In the Bertini cascade we found no large
 repeated calculation, and 5% in many small functions is a long list of small patches.
 
 ## Against 122.2
@@ -133,7 +142,7 @@ Without the limit and the window, against the official figure:
 | | Node-ms per event | Kind |
 |---|---|---|
 | Geant4 today, official | 122.2 | measured ([page](stacked_total.md)) |
-| with the expected savings | 112 to 116 | estimate |
+| with the savings as of now | 117 to 119 | one measurement and two estimates |
 | with the full 18.6% | 100 | four bounds and one estimate |
 
 The shares were measured with the limit and the window. Without them neutrons take more time, and we expect the share of the five candidates to be smaller, so this table is probably on the
@@ -144,7 +153,7 @@ With the limit and the window, a projection. No run has timed this configuration
 | | Node-ms per event | Kind |
 |---|---|---|
 | Geant4 today | about 98 | 113.0 for the full stack with limit and window ([hill climb](../hill_climb.md)), times the ratio 0.864 of the three exact changes, which was measured without them. We have not checked that it also holds with them |
-| with the expected savings | 90 to 93 | estimate on top of the projection |
+| with the savings as of now | 94 to 95 | estimate on top of the projection |
 
 The limit and the window are not accepted, and the official figure does not contain them.
 

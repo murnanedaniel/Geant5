@@ -1,0 +1,7 @@
+stage                         outer |  start    cpu   wait teardown   tail | b.pre b.run b.end iowait | sys share of cpu
+full.json                      4.63 |   0.25   1.94   2.10     0.03   0.31 |  0.10  1.82  0.07   0.03 | 67%
+full2.json                     4.37 |   0.25   1.84   2.00     0.01   0.27 |  0.10  1.79  0.02   0.03 | 67%
+fullnomadv.json                2.01 |   0.25   0.77   0.83     0.01   0.16 |  0.10  1.19  0.01   0.01 | 17%
+fullnothp.json                 2.01 |   0.25   0.76   0.87     0.01   0.12 |  0.10  1.37  0.01   0.01 | 17%
+fullnobalance.json             4.63 |   0.25   1.95   2.12     0.01   0.31 |  0.10  1.86  0.08   0.04 | 69%
+fullpin.json                   4.04 |   0.25   1.68   1.85     0.01   0.25 |  0.10  1.70  0.04   0.04 | 66%
