@@ -32,3 +32,9 @@
   Gain for the gate: none. 22 means have 2 se below 0.1% at 102,400 events with and without sorting. The estimate of
   `order_gain.py`, 23 of 58 with a clear gain for the particle-flow energy, was wrong: 20 of 7,680 events carry most of
   that variance, and the sorted samples have such events too. The two gate files are for this comparison only, not a verdict.
+- `gate-null-80/`: the planned gate of the null field, 80 runs, 102,400 paired events, 25 ns window with the keep rule.
+  Candidate: production stack, 25.5 ns limit, null field. Reference: stock Geant4 (summaries of job 62936784).
+  0 fail, 21 pass, 45 unresolved at 0.1% (`gate.txt`). Batches: 62943494 (b00), 62945134 (b01, b03 to b13) and 62946672
+  (b02r). The first attempt at batch 2 was rejected by a check that was too strict, and its repeat is used; the simulated
+  quantities of the two are equal in every event. `options_active_*.json`: the option in all threads of all 80 runs.
+  `null_against_limit_only`: a later, secondary comparison with the limit-only sample of job 62936784, not a verdict.
