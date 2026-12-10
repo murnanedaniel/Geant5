@@ -293,9 +293,10 @@ exact build and without the cost of the new actions.
 Main has since moved the stack to 16 processes x 16 threads, at 164.5 node-ms per event
 ([hill climb](../hill_climb.md)). The limit was not timed in that layout.
 
-The window itself is one more step in the chain. One process takes about 0.22 s per event on the output of the limited
-run, with nine processes on a node. If all 128 cores did this work it would be about 1.8 node-ms per event. That
-figure is an estimate: we did not measure a full node.
+As a separate step after Geant4 the window takes 4.6 node-ms per event, 3.6 of it CPU. That was measured with 128
+processes on a full node ([next targets after Geant4](after_geant4_targets.md)). Each process had only 128 events, so
+start-up weighs more than in production. The input files were from before the limit and hold more late hits. An earlier version of this page
+estimated 1.8 from nine processes on a node.
 
 ## What changes in the dataset
 
