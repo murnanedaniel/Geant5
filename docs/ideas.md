@@ -9,11 +9,11 @@ measurement. Research runs are not capped.
 |---|---|
 | Generation | 28.3 |
 | Geant4 | 143.9 |
-| Stages after Geant4 | 25.1 |
-| Chain | 197.3 |
+| Stages after Geant4 | 14.4 |
+| Chain | 186.6 |
 | Budget | 36 |
 
-These are the figures of the [hill climb](hill_climb.md) on 2026-12-10. One percent of Geant4 is 1.44 node-ms, 0.73% of the
+These are the figures of the [hill climb](hill_climb.md) on 2026-12-10. One percent of Geant4 is 1.44 node-ms, 0.77% of the
 chain. Many gains below were estimated on the earlier chain of 285.3 node-ms (stage by stage in the table of the section
 "Can any combination reach 36?"). We marked the node-ms figures that rest on it.
 
@@ -137,9 +137,9 @@ reviewer are unverified here unless a source key is given.
 | X01 | Lean tracking manager for neutrons: same processes, same random-number order, no generic stepping-manager overhead | own; H shows the mechanism for e-, e+ and photons | neutrons are 26%; if a fifth to a third of it is stepping overhead, 5% to 8% | bit (target) | call-graph share of `G4SteppingManager` and touchable handling inside neutron steps; then a prototype on 256 events | 1 debug node, then 1 to 2 weeks | new; walk covers the ECals; the rest is X28 ([page](benchmarks/next_targets.md)) |
 | X02 | The same for photons with the stock photon processes | own; H | photons 21%; 4% to 6% | bit (target) | as X01 | with X01 | new; walk covers the ECals; the rest is X28 and X29 ([page](benchmarks/next_targets.md)) |
 | X03 | No safety computation for neutral particles at boundaries | own | none at the end point: Astra reads the 11.3.2 transportation source as already skipping that call for neutral particles (source not opened by us). Safety work inside the navigator remains, see X23 | bit | read the source in the image | analysis | likely void |
-| X04 | Zero-field manager on volumes that lie wholly outside the field, endcaps checked (field is zero beyond r = 1200 mm) | own, Astra, Carbon; A (3% at ATLAS); F | charged steps in the calorimeters skip the field propagator; 2% to 5% | gate until identical content is shown | attach a null field manager to the calorimeter and muon volumes, screen and gate on 256 events | 1 debug node | new |
+| X04 | Zero-field manager on volumes that lie wholly outside the field, endcaps checked (field is zero beyond r = 1200 mm) | own, Astra, Carbon; A (3% at ATLAS); F | charged steps in the calorimeters skip the field propagator; 2% to 5% | gate until identical content is shown | attach a null field manager to the calorimeter and muon volumes, screen and gate on 256 events | 1 debug node | measured, not accepted: 13% in a long run, 45 of 66 gate quantities unresolved ([page](benchmarks/field_navigation.md)) |
 | X05 | Voxel density (smartless) per ECal volume | own; G3 gives per-volume voxel statistics | 1% to 4% | bit expected | sweep three values on the two ECal envelopes | 1 debug node | new |
-| X06 | Flatter ECal volume tree, the same boundaries | A (5 to 6% for the ATLAS endcap) | 2% to 6% | content | count tree depth and relocation cost per step; prototype one module | 1 week | new |
+| X06 | Flatter ECal volume tree, the same boundaries | A (5 to 6% for the ATLAS endcap) | 2% to 6% | content | count tree depth and relocation cost per step; prototype one module | 1 week | new; bound from the profile: at most 1.9% ([page](benchmarks/field_navigation.md#fewer-volume-levels-in-the-calorimeters)) |
 | X07 | Replica or parameterised placement of repeating ECal layers; the slices inside a layer differ and keep their boundaries (Astra) | own | 1% to 3% | content, only if touchables and readout ids are unchanged | one stave as replicas, navigation benchmark | 1 week | new |
 | X08 | Simpler solids for the ECal slices where the shape allows | own | 1% to 4% | content | list solid types by step cost from telemetry | analysis | new |
 | X09 | VecGeom solids inside Geant4 | A (2 to 7%, CPU dependent) | 1% to 4% | gate (rounding) | Geant4 built with VecGeom solids, screen | 2 days | new |
@@ -167,7 +167,7 @@ reviewer are unverified here unless a source key is given.
 | X31 | Skip hadronic cross sections of e- and e+ where they are zero, with the same random draws | own (WP10) | bound 1.1%; 0.5% to 1% | bit (target) | count calls that return zero | 3 days | new ([page](benchmarks/next_targets.md)) |
 | X32 | Bertini particle type from a pointer table instead of a chain of `Definition()` calls | own (WP10) | bound 0.7%; 0.5% | bit (target) | patch, 256 golden events | 1 day | new ([page](benchmarks/next_targets.md)) |
 | X33 | Safety computed once per point and shared by Transportation and multiple scattering | own (WP10) | bound 2.3%; under 1% | bit (target) | count calls at an unchanged point | 1 day | new ([page](benchmarks/next_targets.md)) |
-| X34 | Field integration in exactly zero field: the Runge-Kutta stepper evaluates the direction once instead of 11 times and makes the same floating-point operations on the position | own (WP10) | bound 12.0% (propagator in the calorimeters and the muon system); field value and stepper are 6.5%; 4% to 5% | bit (target) | stepper against stock on the steps of 16 events, then whole events | 1 debug node | proposed ([page](benchmarks/electron_step.md)) |
+| X34 | Field integration in exactly zero field: the Runge-Kutta stepper evaluates the direction once instead of 11 times and makes the same floating-point operations on the position | own (WP10) | bound 12.0% (propagator in the calorimeters and the muon system); field value and stepper are 6.5%; 4% to 5% | bit | stepper against stock on the steps of 16 events, then whole events | 1 debug node | measured (WP10): 8.4 ± 0.4% of the CPU time in the official configuration (short pools, earlier version), 6.6% in one long run on top of X25 (final version), 0 of 4,096 events differ ([page](benchmarks/zero_field_steps.md)) |
 
 ### Geant4: physics-equivalent or physics-changing transport on the CPU
 
@@ -240,7 +240,7 @@ reviewer are unverified here unless a source key is given.
 
 | Id | Idea | Source | Expected gain | Tier | Cheapest decisive test | Cost | Status |
 |---|---|---|---|---|---|---|---|
-| R01 | Remove or replace the serial ROOT particle writer in tracking | own ([chain](benchmarks/chain.md): 89% of thread time, 6.1 of 6.8 thread-s per event) | tracking is packed at 64 runs to hide it; a parallel or absent writer frees most of the earlier 16 node-ms of tracking | bit for the published tables | Astra's version: the current writer, a null sink and a minimal Arrow sink on the same files, timed to the final flush | 1 debug node | measured: the time goes into the perigee propagation under the lock; with that moved outside, tracking goes from 40.0 to 23.1 node-ms at the production layout, same content; the packed gain needs a repeat ([page](benchmarks/particle_writer.md)) |
+| R01 | Remove or replace the serial ROOT particle writer in tracking | own ([chain](benchmarks/chain.md): 89% of thread time, 6.1 of 6.8 thread-s per event) | tracking is packed at 64 runs to hide it; a parallel or absent writer frees most of the earlier 16 node-ms of tracking | bit for the published tables | Astra's version: the current writer, a null sink and a minimal Arrow sink on the same files, timed to the final flush | 1 debug node | measured: the time goes into the perigee propagation under the lock; with that moved outside, tracking goes from 40.0 to 23.1 node-ms at the production layout, same content; the packed gain needs a repeat ([page](benchmarks/particle_writer.md)). A cheaper perigee with Arrow on the system allocator: 4.35 node-ms against 8.21 on a packed node, same content ([page](benchmarks/perigee.md)) |
 | R02 | With P14, far fewer truth particles to write and convert | decision 0009 | tracking, tables and storage all scale with the particle count | definition | with P14 | with P14 | new |
 | R03 | LTO and PGO for ACTS, Pandora and the k4 stack | own; P | 0.6 to 1.2 node-ms if the gain is 10% to 20% of the 5.9 node-ms of CPU in this code ([profile](benchmarks/after_geant4_targets.md)); the gain is not measured | bit expected | rebuild is in the sw recipe; estimate from function shares first | recipe | new |
 | R04 | One process from digitisation to tables, no intermediate files | own | I/O share of the 25.1 | bit for content | measure read and write time per stage | analysis | new |
@@ -485,9 +485,9 @@ overstates. We made it from the earlier figures in the third column and haven't 
 | Stage | Today | Earlier figure | Optimistic, from the earlier figure | With | Already in today's figure |
 |---|---|---|---|---|---|
 | Generation | 28.3 | 49.6 | about 15 | N01, N09 | N01 |
-| After Geant4 | 25.1 | 39.4 | about 15 | R01, R02, R03 | none of these; other changes ([page](benchmarks/after_geant4.md)) |
+| After Geant4 | 14.4 | 39.4 | about 15 | R01, R02, R03 | R01 as a cheaper perigee ([page](benchmarks/chain_repeat.md)) |
 | Geant4 on CPU nodes | 143.9 | 196.3 | about 95 | P17, P14, S01 and one of the boundary-step ideas | S01 and the slab walk (X18) |
-| Chain | 197.3 | 285.3 | about 125 | | |
+| Chain | 186.6 | 285.3 | about 125 | | |
 
 Neon's route below that takes the EM showers off the CPU nodes at a price near 10 GPU node-ms per event (U01). Nobody
 has measured that price for this detector. Neon's own budget reaches 32 node-ms by assuming that price and a

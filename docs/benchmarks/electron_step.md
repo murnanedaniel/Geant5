@@ -111,7 +111,8 @@ The threads were busy for 96.2% of the event loop without the option and for 95.
 
 Start and end of the loop take the same share in both pools, so the extra wait is in between, and most of it in a part of the workers. Five workers with the option waited for
 more than 1 s per event. Six waited for about 0.2 s, as most workers did without the option. The slowest configuration of the table also has workers above 1 s, and
-the fastest has none. Over these five pools the wait did not grow as the CPU time per event fell. The pair with and without the option alone went the other way. The stored times can
+the fastest has none. Over these five pools the wait did not grow as the CPU time per event fell. The pair with and without the option alone went the other way. In a later pair with the
+[zero-field driver](zero_field_steps.md#time-of-whole-events) the long waits were in the slower pool. The stored times can
 not tell a lock from a thread that did not get a core. The times of each event would show more, but they were not kept.
 
 In the short pools with 64 events per worker, the threads are busy for only 80% of the loop. Each thread has only four events, so the first and the last events weigh more in their node time.

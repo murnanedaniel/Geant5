@@ -15,6 +15,7 @@ Run it inside the image:
 
 Benchmark hooks (off by default, so the default run is the unmodified reference):
   --bench-json FILE     attach the event timing action of bench/plugin
+  --census FILE         field and navigation census of bench/plugin (slows the run)
   --profile-steps       also attach the stepping and tracking profiler (slows the run)
   --tag-log DIR         write the step context log for the call-graph profile (bench/telemetry)
   --kill-calo           kill test (issue 1): stop every track entering the ECal or HCal envelope
@@ -54,6 +55,14 @@ def parse_args(argv=None):
     ap.add_argument("--profile-time", action="store_true",
                     help="with --profile-steps: a second table of steps by region, particle, global time and energy")
     ap.add_argument("--tag-log", default=None, help="directory for the step context log of bench/telemetry")
+    ap.add_argument("--census", default=None, metavar="JSON",
+                    help="field and navigation census of bench/plugin (G5Census*Action); slows the run")
+    ap.add_argument("--null-field", default=None, metavar="PREFIXES",
+                    help="comma-separated name prefixes of world daughters that get a field manager without a field "
+                         "(G5NullFieldRunAction of bench/plugin); refused per volume if its surface sees a field")
+    ap.add_argument("--uniform-field", default=None, metavar="STEPPER:PREFIXES",
+                    help="world daughters that get a constant field and the stepper rk4, helix or dopri, for example "
+                         "helix:Pixels,PST,ShortStrips,LongStrips (G5UniformFieldRunAction of bench/plugin)")
     ap.add_argument("--kill-calo", action="store_true",
                     help="stop every track that enters a calorimeter envelope (G5KillCaloAction of bench/plugin)")
     ap.add_argument("--late-limit", type=float, default=0.0, metavar="NS",
@@ -67,6 +76,11 @@ def parse_args(argv=None):
                          "predicted and compared with the stock run (shadow), track starts shifted by a rounding error (nudge)")
     ap.add_argument("--slab-walk-log", default=None, metavar="DIR",
                     help="test of --slab-walk: write every interaction point and the state of the random engine")
+    ap.add_argument("--zero-field", choices=["on", "check"], default=None,
+                    help="shorten the field integration where the field is exactly zero, with the same bits (docs/ideas.md, X34); "
+                         "check: the stock code answers, the shortened code runs next to it and is compared")
+    ap.add_argument("--zero-field-study", default=None, metavar="EVERY,MAX",
+                    help="study: compare a shortened field integration in zero field with the stock one, record and replay (X34)")
     ap.add_argument("--electron-manager", choices=["lean", "stock"], default=None,
                     help="e- and e+ with the step loop of G5ElectronManagerPhysics of bench/plugin (docs/ideas.md, X25); "
                          "stock is a test: the same manager with the step of Geant4")
@@ -113,6 +127,14 @@ def parse_args(argv=None):
     ap.add_argument("--woodcock-energy-limit", type=float, default=None, metavar="MEV",
                     help="with --woodcock: photon energy below which Woodcock tracking is off (G4HepEm default 0.2)")
     return ap.parse_args(argv)
+
+
+def volume_prefixes(option, text):
+    """The comma-separated name prefixes of an option; an empty one would match every volume or none."""
+    names = [p.strip() for p in text.split(",")]
+    if not all(names):
+        raise SystemExit("%s: empty name in the list of volumes '%s'" % (option, text))
+    return names
 
 
 def build(a):
@@ -220,7 +242,9 @@ def build(a):
     if a.slab_walk and (a.hepem or a.suspend_test):
         raise SystemExit("--slab-walk is not tested with --hepem or --suspend-test")
     if (a.bench_json or a.kill_calo or a.suspend_test or a.slab_trace or a.late_limit > 0 or a.late_observe > 0
-            or a.slab_walk or a.range_census or a.electron_manager or a.readout_window > 0 or a.time_output):
+            or a.slab_walk or a.range_census or a.electron_manager or a.zero_field or a.zero_field_study
+            or a.readout_window > 0 or a.time_output
+            or a.census or a.null_field is not None or a.uniform_field is not None):
         # Load the plugin library here, in the main thread. Left to the plugin service, the
         # first load happens inside the worker threads and the run can hang before the
         # first event.
@@ -261,6 +285,13 @@ def build(a):
             kernel.physicsList().adopt(ph)
 
         sim.physics.setupUserPhysics(setup_electron_manager)
+    if a.zero_field and a.zero_field_study:
+        raise SystemExit("--zero-field and --zero-field-study both replace the integration driver")
+    if a.zero_field:
+        sim.action.run = ("G5ZeroFieldRunAction/G5ZeroField", {"Check": int(a.zero_field == "check")})
+    if a.zero_field_study:
+        every, most = (int(v) for v in a.zero_field_study.split(","))
+        sim.action.run = ("G5ZeroFieldStudyRunAction/G5ZeroFieldStudy", {"RecordEvery": every, "RecordMax": most})
     if a.kill_calo:
         # First in the stepping sequence. Setting sim.action.step again appends.
         sim.action.step = ("G5KillCaloAction/G5KillCalo", {})
@@ -291,6 +322,19 @@ def build(a):
         if a.profile_steps:
             sim.action.track = ("G5BenchTrackAction/G5Track", {})
             sim.action.step = ("G5BenchStepAction/G5Step", {})
+    if a.null_field is not None:
+        sim.action.run = ("G5NullFieldRunAction/G5NullField", {"Prefixes": volume_prefixes("--null-field", a.null_field)})
+    if a.uniform_field is not None:
+        stepper, _, prefixes = a.uniform_field.partition(":")
+        if stepper not in ("rk4", "helix", "dopri"):
+            raise SystemExit("--uniform-field needs STEPPER:PREFIXES with the stepper rk4, helix or dopri, not " + a.uniform_field)
+        sim.action.run = ("G5UniformFieldRunAction/G5UniformField",
+                          {"Stepper": stepper, "Prefixes": volume_prefixes("--uniform-field", prefixes),
+                           "MinStep": float(sim.field.min_chord_step), "DeltaChord": float(sim.field.delta_chord)})
+    if a.census:
+        sim.action.run = ("G5CensusRunAction/G5CensusRun", {"OutputJson": os.path.abspath(a.census)})
+        sim.action.event = ("G5CensusEventAction/G5CensusEvent", {})
+        sim.action.step = ("G5CensusStepAction/G5CensusStep", {})
     if a.tag_log:
         if not a.bench_json:
             raise SystemExit("--tag-log needs --bench-json (the event loop time stamps come from there)")

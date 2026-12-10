@@ -6,7 +6,8 @@ WP2, idea R01 of the [register](../ideas.md). Measured on 2026-12-09 on Perlmutt
 A tracking run spends 89% of its thread time in `RootParticleWriter`, which one thread at a time can enter. Nearly all
 of that is not writing. For every charged particle the writer propagates the truth helix to the beam line, while it
 holds its lock. With that propagation moved in front of the lock, tracking takes 42% less node time at 16 runs per node.
-The compared output has the same content. On a packed node the gain is not established yet.
+The compared output has the same content. On a packed node the gain is not established yet. A later change makes the
+propagation itself cheaper, and is faster on a packed node too when Arrow uses the system allocator ([perigee](perigee.md)).
 
 ## Cost of the writer
 

@@ -9,8 +9,8 @@ and 7. Target 1 is a difference between jobs, and target 7 assumes a gain. The s
 
 | Rank | Target | Size | What the size is |
 |---|---|---|---|
-| 1 | Tables and packaging run as fast in the chain as in separate jobs | 6.5 | 10.9 in the chain against 2.5 and 1.9 in job 62938091, which had shared input files and a fresh node. 4.4 of it is start-up, container ends and idle tails |
-| 2 | The perigee of every charged particle in the ROOT particle writer | 3.3 | all CPU of the writer. Tracking also waits for 1.8, and we don't know how much of that is the writer's lock |
+| 1 | Tables and packaging run as fast in the chain as in separate jobs | 6.5 | about 1 of this was left in the [repeat](chain_repeat.md) with the cache drop (3.6 and 1.8). 10.9 in the chain against 2.5 and 1.9 in job 62938091, which had shared input files and a fresh node. 4.4 of it is start-up, container ends and idle tails |
+| 2 | The perigee of every charged particle in the ROOT particle writer | 3.3 | built, see [the perigee page](perigee.md). All CPU of the writer. Tracking also waits for 1.8, and we don't know how much of that is the writer's lock |
 | 3 | The readout window inside the Geant4 job, with no extra file | 4.6 (on top of the 25.1) | the whole step, measured here at 128 events per run |
 | 4 | One process up to the tables, no intermediate files (R04) | 3.2 | start-up, container ends and idle tails of three stages (2.4), and the CPU for the event files that tracking and Pandora read and write (0.8). With packaging in the same process it would be about 8 |
 | 5 | Pandora's cone clustering | 0.8 | its CPU |
@@ -109,8 +109,7 @@ Imports and opening files happen once per run. At 1,024 events per run their sha
 The packaged particle table needs `perigee_d0` and `perigee_z0`, so the values have to stay. The writer gets them from a
 numerical propagation with field look-ups for each charged particle, while it holds a lock.
 [R01](particle_writer.md) moved this work out of the lock. That doesn't reduce the CPU, and its gain on a full
-node isn't established. A cheaper calculation would. In a uniform field the track is a helix and the perigee has a closed form. This won't
-be bit-identical, so it needs the physics gate, and particles born outside the uniform field need a separate check.
+node isn't established. A cheaper calculation would. We have since built one that keeps the outputs, see [the perigee page](perigee.md).
 
 ## Limits of the profile
 
