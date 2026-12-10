@@ -21,6 +21,11 @@ Benchmark hooks (off by default, so the default run is the unmodified reference)
   --suspend-test N      suspend every N-th secondary track once (test of the truth handler with resumed tracks)
 Other test modes:
   --gun PARTICLE        particle gun in place of the HepMC3 input (single-particle battery)
+Physics configurations under test (docs/benchmarks/calo_steps.md), off by default:
+  --hepem               e-, e+ and gamma tracked by the G4HepEm tracking manager (bench/hepem)
+  --woodcock REGION     with --hepem: Woodcock tracking of photons in this detector region (repeatable)
+  --ui COMMAND          extra Geant4 UI command at configure time, for example
+                        "/process/em/UseGeneralProcess true" (a ~ is read as a space)
 """
 import argparse
 import os
@@ -42,6 +47,8 @@ def parse_args(argv=None):
     ap.add_argument("--no-vertex-smearing", action="store_true")
     ap.add_argument("--bench-json", default=None)
     ap.add_argument("--profile-steps", action="store_true")
+    ap.add_argument("--profile-time", action="store_true",
+                    help="with --profile-steps: a second table of steps by region, particle, global time and energy")
     ap.add_argument("--tag-log", default=None, help="directory for the step context log of bench/telemetry")
     ap.add_argument("--kill-calo", action="store_true",
                     help="stop every track that enters a calorimeter envelope (G5KillCaloAction of bench/plugin)")
@@ -54,6 +61,24 @@ def parse_args(argv=None):
     ap.add_argument("--gun-multiplicity", type=int, default=1)
     ap.add_argument("--dump-maps", default=None, help="write the list of loaded shared objects to this file")
     ap.add_argument("--ui", action="append", default=[], help="extra Geant4 UI command at configure time")
+    ap.add_argument("--hepem", action="store_true",
+                    help="e-, e+ and gamma through the G4HepEm tracking manager (G5HepEmTrackingPhysics of bench/hepem)")
+    ap.add_argument("--woodcock", action="append", default=[], metavar="REGION",
+                    help="with --hepem: Woodcock tracking of photons in this detector region")
+    ap.add_argument("--hepem-region", action="append", default=[], metavar="REGION",
+                    help="with --hepem: G4HepEm only inside this detector region, Geant4 processes elsewhere (repeatable)")
+    ap.add_argument("--hepem-particles", choices=["all", "electrons", "gamma"], default="all",
+                    help="with --hepem: the particles G4HepEm takes (electrons: e- and e+)")
+    ap.add_argument("--hepem-no-multiple-steps", action="store_true",
+                    help="with --hepem: G4HepEm's combined multiple-scattering and transportation step off")
+    ap.add_argument("--ui-prerun", action="append", default=[],
+                    help="extra Geant4 UI command before the run starts, for example \"/process/inactivate Rayl\"")
+    ap.add_argument("--slab-trace", default=None, metavar="DIR",
+                    help="shadow trace of the ECal steps for the slab navigator bound (bench/plugin, G5SlabTraceAction)")
+    ap.add_argument("--slab-trace-every", type=int, default=32, metavar="N", help="trace the steps of every N-th track id")
+    ap.add_argument("--hepem-verbose", type=int, default=0, help="verbosity of the G4HepEm tracking manager")
+    ap.add_argument("--woodcock-energy-limit", type=float, default=None, metavar="MEV",
+                    help="with --woodcock: photon energy below which Woodcock tracking is off (G4HepEm default 0.2)")
     return ap.parse_args(argv)
 
 
@@ -96,17 +121,61 @@ def build(a):
     sim.part.keepAllParticles = False
 
     sim.printLevel = a.print_level
-    sim.ui.commandsConfigure = ["/run/verbose 0", "/event/verbose 0", "/tracking/verbose 0"] + list(a.ui)
+    sim.ui.commandsConfigure = ["/run/verbose 0", "/event/verbose 0", "/tracking/verbose 0"] + [c.replace("~", " ") for c in a.ui]
 
-    if a.bench_json or a.kill_calo or a.suspend_test:
+    if a.woodcock and not a.hepem:
+        raise SystemExit("--woodcock needs --hepem")
+    if a.hepem_region:
+        raise SystemExit("--hepem-region does not work: a track that enters a region crashes when G4HepEm resumes it, and "
+                         "before that was seen such tracks stayed with Geant4 (docs/benchmarks/calo_steps.md)")
+    if a.hepem and a.suspend_test:
+        raise SystemExit("--suspend-test does not work with --hepem: G4HepEm ends a suspended track")
+    if a.profile_steps and not a.bench_json:
+        raise SystemExit("--profile-steps needs --bench-json")
+    if a.profile_time and not a.profile_steps:
+        raise SystemExit("--profile-time needs --profile-steps")
+    if a.hepem:
+        import ctypes
+        lib = ctypes.CDLL("libGeant5HepEm.so", mode=ctypes.RTLD_GLOBAL)
+        lib.g5_hepem_verbose(a.hepem_verbose)
+        lib.g5_hepem_particles(int(a.hepem_particles != "gamma"), int(a.hepem_particles != "electrons"))
+        lib.g5_hepem_multiple_steps(int(not a.hepem_no_multiple_steps))
+        for region in a.hepem_region:
+            lib.g5_hepem_region(region.encode())
+        for region in a.woodcock:
+            lib.g5_hepem_woodcock_region(region.encode())
+        if a.woodcock_energy_limit is not None:
+            lib.g5_hepem_woodcock_energy_limit(ctypes.c_double(a.woodcock_energy_limit))
+
+        def setup_hepem(kernel):
+            from DDG4 import PhysicsList
+            ph = PhysicsList(kernel, "Geant4PhysicsList/G5HepEm")
+            ph.addPhysicsConstructor(str("G5HepEmTrackingPhysics"))
+            kernel.physicsList().adopt(ph)
+
+        sim.physics.setupUserPhysics(setup_hepem)
+        if a.hepem_region:
+            # Suspends a Geant4-tracked e-, e+ or gamma that enters a G4HepEm region (bench/hepem).
+            sim.action.step = ("G5HepEmRegionAction/G5HepEmRegion", {})
+    elif a.hepem_region or a.hepem_particles != "all" or a.hepem_no_multiple_steps:
+        raise SystemExit("--hepem-region, --hepem-particles and --hepem-no-multiple-steps need --hepem")
+    if a.ui_prerun:
+        sim.ui.commandsPreRun = [c.replace("~", " ") for c in a.ui_prerun]
+
+    if a.bench_json or a.kill_calo or a.suspend_test or a.slab_trace:
         # Load the plugin library here, in the main thread. Left to the plugin service, the
         # first load happens inside the worker threads and the run can hang before the
         # first event.
         import ctypes
-        ctypes.CDLL("libGeant5Bench.so", mode=ctypes.RTLD_GLOBAL)
+        benchlib = ctypes.CDLL("libGeant5Bench.so", mode=ctypes.RTLD_GLOBAL)
+        if a.profile_time:
+            benchlib.g5_bench_time_profile(1)
     if a.kill_calo:
         # First in the stepping sequence. Setting sim.action.step again appends.
         sim.action.step = ("G5KillCaloAction/G5KillCalo", {})
+    if a.slab_trace:
+        os.makedirs(a.slab_trace, exist_ok=True)
+        sim.action.step = ("G5SlabTraceAction/G5SlabTrace", {"OutDir": os.path.abspath(a.slab_trace), "SampleEvery": a.slab_trace_every})
     if a.suspend_test:
         sim.action.step = ("G5SuspendTestAction/G5SuspendTest", {"Every": a.suspend_test})
     if a.bench_json:
