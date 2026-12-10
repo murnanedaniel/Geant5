@@ -64,7 +64,8 @@ One number is close to a fail:
 - The lost cells are below the digitisation threshold. Above it, the HCal endcap differs by -0.06 ± 0.08%. So the published cells should not see it, but only the gate can show that.
 
 The errors came out a little smaller than planned (0.029% on the energy sum instead of 0.033%). `born2` goes to the 80-run gate.
-Single electrons at 50 GeV shift by -0.05 ± 0.03% in the barrel, and the resolution does not change within its error of 1% to 2%.
+In the single particles the response of `born2` agrees with today's within two and a half errors at all eight points, for 50 GeV electrons to better than 0.1%. The widths agree within two and a half
+errors as well.
 
 ### Could a new calibration repair the cuts on photon processes?
 
