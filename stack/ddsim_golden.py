@@ -71,8 +71,6 @@ def parse_args(argv=None):
     ap.add_argument("--slab-walk", choices=["gamma", "neutron", "both"], default=None,
                     help="photons and/or neutrons cross the ECal slabs without a Geant4 step per plane "
                          "(G5SlabWalkPhysics of bench/plugin; docs/benchmarks/integrate_out.md)")
-    ap.add_argument("--hcal-walk", choices=["on"], default=None,
-                    help="the walk of --slab-walk also in the HCal, with the same bits (docs/benchmarks/hcal_walk.md)")
     ap.add_argument("--slab-walk-mode", choices=["walk", "off", "shadow", "nudge"], default="walk",
                     help="tests of --slab-walk with the same tracking manager and stock transport: no walk (off), every walk "
                          "predicted and compared with the stock run (shadow), track starts shifted by a rounding error (nudge)")
@@ -272,8 +270,6 @@ def build(a):
         benchlib = ctypes.CDLL("libGeant5Bench.so", mode=ctypes.RTLD_GLOBAL)
         if a.profile_time:
             benchlib.g5_bench_time_profile(1)
-    if a.hcal_walk and not a.slab_walk:
-        raise SystemExit("--hcal-walk needs --slab-walk")
     if (a.slab_walk_mode != "walk" or a.slab_walk_log) and not a.slab_walk:
         raise SystemExit("--slab-walk-mode and --slab-walk-log need --slab-walk")
     if a.slab_walk:
@@ -283,8 +279,6 @@ def build(a):
             os.makedirs(a.slab_walk_log, exist_ok=True)
         benchlib.g5_slab_walk(int(a.slab_walk != "neutron"), int(a.slab_walk != "gamma"), ctypes.c_double(a.late_limit),
                               ["off", "walk", "shadow", "nudge"].index(a.slab_walk_mode), a.slab_walk_log.encode() if a.slab_walk_log else None)
-
-        benchlib.g5_slab_walk_hcal(int(a.hcal_walk is not None))
 
         def setup_slab_walk(kernel):
             from DDG4 import PhysicsList

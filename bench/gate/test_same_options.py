@@ -58,7 +58,6 @@ cases += [
 READ = "G5_READOUT window_ns=25 events=%d particles_in=9 particles_out=8"
 ZERO = ["G5_ZERO_FIELD mode=on threads=16 calls=9 outside=8 shortened=7 differ=0"]
 CONST = ["G5_CONSTANT_FIELD mode=on threads=16 calls=9 one_step=6 loop=1 stock=2 points_outside=3 shortened=7 differ=0"]
-HCAL = ["G5_HCAL_WALK mode=on gamma_planes=9 neutron_planes=0"]
 zero = [w + ZERO for w in ref]
 cases += [
     ("zero field on one side", run(ref, zero, "zero_field"), True),
@@ -71,10 +70,6 @@ cases += [
     ("constant field differs untested", run(ref, [w + ZERO + CONST for w in ref], "zero_field"), False),
     ("constant field never used", run(ref, [w + [CONST[0].replace("shortened=7", "shortened=0")] for w in ref], "constant_field"), False),
     ("constant field in check mode", run(ref, [w + [CONST[0].replace("mode=on", "mode=check")] for w in ref], "constant_field"), False),
-    ("hcal walk tested", run(zero, [w + HCAL for w in zero], "hcal_walk"), True),
-    ("hcal walk differs untested", run(ref, [w + ZERO + HCAL for w in ref], "zero_field"), False),
-    ("hcal walk never used", run(ref, [w + [HCAL[0].replace("=9", "=0")] for w in ref], "hcal_walk"), False),
-    ("hcal walk in one worker", run(ref, [ref[0] + HCAL, ref[1]], "hcal_walk"), False),
     ("readout window on both sides", run([w + [READ % (i + 1)] for i, w in enumerate(ref)], [w + ZERO + [READ % 5] for w in ref], "zero_field"), True),
     ("readout window on one side", run(ref, [w + ZERO + [READ % 5] for w in ref], "zero_field"), False),
     ("another readout window", run([w + [READ % 5] for w in ref], [w + ZERO + [(READ % 5).replace("=25 ", "=30 ")] for w in ref], "zero_field"), False),

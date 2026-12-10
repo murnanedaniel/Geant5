@@ -17,13 +17,11 @@ opts="${E_OPTIONS:---slab-walk both}"; echo "options of all arms: $opts"
 E_ARM_lean="--steering-arg=--electron-manager --steering-arg=lean" E_TESTED_lean=electron_manager
 E_ARM_zero="--steering-arg=--zero-field --steering-arg=on" E_TESTED_zero=zero_field
 E_ARM_constant="--steering-arg=--constant-field --steering-arg=on" E_TESTED_constant=constant_field
-E_ARM_hcal="--steering-arg=--hcal-walk --steering-arg=on" E_TESTED_hcal=hcal_walk
 E_ARM_null="--steering-arg=--null-field --steering-arg=${E_NULL:-ECalBarrel,ECalEndcap,HCalBarrel,HCalEndcap,MuonSpectrometer}" E_TESTED_null=null_field
 E_ARM_both="$E_ARM_zero $E_ARM_null" E_TESTED_both="zero_field null_field"
 # What every worker of the arm has to print, and no worker of the first pool (patterns, one per line).
 E_MARK_lean="G5_ELECTRON_MANAGER e- mode=lean" E_MARK_zero="G5_ZERO_FIELD mode=on .*shortened=[1-9]" E_MARK_null="G5_NULLFIELD set "
 E_MARK_constant="G5_CONSTANT_FIELD mode=on .*shortened=[1-9]"
-E_MARK_hcal="G5_HCAL_WALK mode=on gamma_planes=[1-9]"
 E_MARK_both="$E_MARK_zero"$'\n'"$E_MARK_null"
 workers_with() { grep -- "$1" "$2" | cut -d: -f1 | sort -u | wc -l; }   # pattern, logs of a pool
 order="${E_ORDER:-ref lean lean ref ref lean lean ref}"; [ "${order%% *}" = ref ] || { echo "E_ORDER has to start with ref"; exit 2; }
@@ -32,7 +30,7 @@ for a in $order; do
     k=$((k + 1)); t="${k}_$a"; x=(); [ "$a" = ref ] || { o="E_ARM_$a"; read -r -a x <<< "${!o:?}"; }
     bench throughput --input "$G5_INPUT" --result "$res/pool_$t.json" --out-dir "$scr/$t" --procs "${E_PROCS:-16}" --threads "${E_THREADS:-16}" --events-per-proc "${E_POOL_EVENTS:-64}" \
         --same-events --seed 3001 $opts "${x[@]}" > "$res/pool_$t.log" 2>&1
-    (cd "$scr/$t" && grep -H "G5_WINDOW\|G5_NULLFIELD\|G5_SLAB_WALK [gn].*tracks\|G5_ELECTRON_MANAGER\|G5_ZERO_FIELD\|G5_CONSTANT_FIELD mode\|G5_HCAL_WALK\|G5_ALLOCATOR\|G5_DDSIM_DONE" w*/log.txt) | cut -c1-300 > "$res/logs_$t.txt"
+    (cd "$scr/$t" && grep -H "G5_WINDOW\|G5_NULLFIELD\|G5_SLAB_WALK [gn].*tracks\|G5_ELECTRON_MANAGER\|G5_ZERO_FIELD\|G5_CONSTANT_FIELD mode\|G5_ALLOCATOR\|G5_DDSIM_DONE" w*/log.txt) | cut -c1-300 > "$res/logs_$t.txt"
     # Every pool is complete and has the same options as the first one, but for what its arm adds. Else the job ends here: its time
     # would not be comparable.
     python3 -c 'import json,sys; sys.exit(not json.load(open(sys.argv[1]))["pool"]["all_ok"])' "$res/pool_$t.json" || { stamp "pool $t failed"; exit 1; }

@@ -52,10 +52,6 @@ def options(path):
     for kind in ("gamma", "neutron"):
         walk = [re.search(r"planes_crossed=(\d+)", l)[1] != "0" for l in text if l.startswith("G5_SLAB_WALK %s tracks=" % kind)]
         o["slab_walk " + kind] = bool(each("slab_walk " + kind, walk))
-    hcal = [l for l in text if l.startswith("G5_HCAL_WALK ")]
-    if any(not re.search(r"_planes=[1-9]", l) for l in hcal):
-        sys.exit("%s: the walk crossed no plane in the HCal" % path)
-    o["hcal_walk"] = each("hcal_walk", [re.search(r"mode=(\w+)", l)[1] for l in hcal])
     for kind in ("e-", "e+"):
         o["electron_manager " + kind] = each("electron_manager", [re.search(r"mode=(\w+)", l)[1] for l in text if l.startswith("G5_ELECTRON_MANAGER %s mode=" % kind)])
     zero = [l for l in text if l.startswith("G5_ZERO_FIELD mode=")]
@@ -85,7 +81,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("a")
     ap.add_argument("b")
-    ap.add_argument("--tested", required=True, nargs="+", choices=["time_limit", "slab_walk", "electron_manager", "zero_field", "constant_field", "hcal_walk", "readout_window", "null_field", "nothing"],
+    ap.add_argument("--tested", required=True, nargs="+", choices=["time_limit", "slab_walk", "electron_manager", "zero_field", "constant_field", "readout_window", "null_field", "nothing"],
                     help="several: all of them have to differ; nothing: two runs of the same configuration")
     o = ap.parse_args()
     a, b = options(o.a), options(o.b)
