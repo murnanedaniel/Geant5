@@ -655,7 +655,7 @@ namespace dd4hep {
         nav.SetWorldVolume(G4TransportationManager::GetTransportationManager()->GetNavigatorForTracking()->GetWorldVolume());
         std::uint64_t x = 88172645463325252ULL;
         auto u = [&x] { x ^= x << 13; x ^= x >> 7; x ^= x << 17; return double(x >> 11) * 0x1p-53; };
-        long region = 0, inside = 0, planes = 0, wrong = 0, far = 0, side = 0, outer = 0;
+        long region = 0, inside = 0, planes = 0, wrong = 0, far = 0, side = 0, outer = 0, nextSide = 0;
         double worst = 0;
         std::map<std::string, long> elsewhere;
         for (int i = 0; i < m_points; ++i) {
@@ -681,6 +681,10 @@ namespace dd4hep {
           if (std::abs(std::abs(e[st.axis]) - half) > 1e-9 || std::abs(e[st.w]) > sl.h - kSide || std::abs(e[st.u]) > sl.a + sl.b * e[st.w] - kSide) { ++side; continue; }
           const int next = e[st.axis] > 0 ? k + 1 : k - 1;
           if (next < 0 || next >= int(st.slabs.size())) { ++outer; continue; }
+          // As the walk does: the point has to be inside the sides of the next slab too, because the layers have different widths.
+          const Slab& after = st.slabs[next];
+          const G4ThreeVector q = e + sl.slice->GetTranslation() + sl.layer->GetTranslation() - after.layer->GetTranslation() - after.slice->GetTranslation();
+          if (std::abs(q[st.w]) > after.h - kSide || std::abs(q[st.u]) > after.a + after.b * q[st.w] - kSide) { ++nextSide; continue; }
           ++planes;
           double safety = 0;
           const double step = nav.ComputeStep(p, dir, 1e9, safety);
@@ -688,11 +692,11 @@ namespace dd4hep {
           const G4VPhysicalVolume* to = nav.LocateGlobalPointAndSetup(p + step * dir, &dir, true);
           worst = std::max(worst, std::abs(step - d));
           far += std::abs(step - d) > 1e-9;
-          wrong += !to || to->GetLogicalVolume() != st.slabs[next].lv;
+          if (!to || to->GetLogicalVolume() != after.lv) { ++wrong; ++elsewhere[std::string("after a plane: ") + (to ? to->GetLogicalVolume()->GetName() : "nothing")]; }
         }
         for (const auto& [name, n] : elsewhere) std::printf("G5_SLAB_CHECK not in a slab: %s %ld points\n", name.c_str(), n);
-        std::printf("G5_SLAB_CHECK region=%s staves=%zu slabs=%zu problems=%zu points=%ld in_slab=%ld side=%ld end_of_stack=%ld plane_exits=%ld "
-                    "wrong_neighbour=%ld distance_off=%ld worst_distance=%.3g\n", m_prefix.c_str(), geo.stacks.size(), slabs, geo.problems.size(), region, inside, side, outer,
+        std::printf("G5_SLAB_CHECK region=%s staves=%zu slabs=%zu problems=%zu points=%ld in_slab=%ld side=%ld side_of_next=%ld end_of_stack=%ld plane_exits=%ld "
+                    "wrong_neighbour=%ld distance_off=%ld worst_distance=%.3g\n", m_prefix.c_str(), geo.stacks.size(), slabs, geo.problems.size(), region, inside, side, nextSide, outer,
                     planes, wrong, far, worst);
       }
     };
