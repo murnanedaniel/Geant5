@@ -9,6 +9,25 @@ configuration we would run, with the late limit and the readout window:
 
 Only changes with bit-identical output are considered. Nothing on this page is implemented.
 
+## Limit of this measurement
+
+Most samples are missing from the shares: 75% in the pass without the step log and 64% in the pass with it have no event-loop frame, because their call
+stack could not be followed. Earlier profiles had 1% to 26%. Whole threads are lost, 192 of 256 in the first pass and 160 in the second, and we do not know the cause.
+The shares come from the other threads. Every worker simulates the same events, so a lost thread should look like a kept one. Two tests agree with that:
+
+| Test | Pass | Lost threads | Kept threads |
+|---|---|---|---|
+| Samples per thread, a measure of its CPU time | without step log | 1,332 ± 10 | 1,324 ± 18 |
+| | with step log | 1,400 ± 12 | 1,387 ± 16 |
+
+| Innermost functions, lost against kept | Half the summed difference | From counting alone |
+|---|---|---|
+| without step log | 2.9 points | 2.9 |
+| with step log | 4.9 points | 2.5 |
+
+The innermost function is known for both groups. With the step log the largest differences are in functions that the log itself calls. These tests do not prove that the lost
+threads are a random subset, but we see no sign of a bias.
+
 ## Result
 
 - The work is spread out. The largest piece, the Bertini cascade, holds 9.9% of the event loop, and the ten largest hold 62%.
@@ -96,27 +115,32 @@ repeated calculation, and 5% in many small functions is a long list of small pat
 
 ## Against 122.2
 
+Without the limit and the window, against the official figure:
+
 | | Node-ms per event | Kind |
 |---|---|---|
-| Official, without limit and window | 122.2 | measured ([page](stacked_total.md)) |
+| Geant4 today, official | 122.2 | measured ([page](stacked_total.md)) |
 | with the expected savings | 112 to 116 | estimate |
 | with all five bounds | 99 | upper limit of the saving |
-| Official with limit and window | about 98 | estimate from two separate measurements |
-| with the expected savings | 89 to 93 | estimate |
 
-The shares were measured with the limit and the window. Without them neutrons have a larger share and the five candidates a smaller one, so the first block is on the
-optimistic side. The event loop is 96% of the node time, which is included. For the second block we take 113.0 for the full stack with limit and window
-([hill climb](../hill_climb.md)) and the ratio 0.864 of the three exact changes. The limit and the window are not accepted, and the official figure does not contain them.
+The shares were measured with the limit and the window. Without them neutrons have a larger share and the five candidates a smaller one, so this table is on the
+optimistic side. The event loop is 96% of the node time, which is included.
+
+With the limit and the window, a projection. No run has timed this configuration:
+
+| | Node-ms per event | Kind |
+|---|---|---|
+| Geant4 today | about 98 | 113.0 for the full stack with limit and window ([hill climb](../hill_climb.md)), times the ratio 0.864 of the three exact changes |
+| with the expected savings | 89 to 93 | estimate on top of the projection |
+
+The limit and the window are not accepted, and the official figure does not contain them.
 
 After these candidates the remaining time is mostly the physics of e- and e+ in the ECals. With bit-identical output we see no change that removes a large part of it.
 
 ## How sure the shares are
 
-- In both call-stack passes many samples could not be followed up to the event loop: 75% without and 64% with the step log. Earlier profiles had 1% to 26%. The loss covers whole
-  threads: in the first pass 192 of 256 lose every stack. The others lose almost none. We do not know the cause.
-- The shares use the remaining samples, 84,686 and 130,239. All workers simulate the same events, so a lost thread should look like a kept one. The innermost function is known
-  for both groups. In the pass without the step log the summed difference of the two distributions is 2.9 points, as expected from counting alone. With the step log the
-  largest differences are in functions of the log itself.
+The lost samples are described at the top of the page. In addition:
+
 - The counting error of a share is at most 0.1 points.
 - Only user-space CPU time in the event loop is covered. Start-up, waiting and kernel time are outside.
 - The pools use 64 events per worker, the same in each worker.
