@@ -57,7 +57,7 @@ cases += [
 ]
 READ = "G5_READOUT window_ns=25 events=%d particles_in=9 particles_out=8"
 ZERO = ["G5_ZERO_FIELD mode=on threads=16 calls=9 outside=8 shortened=7 differ=0"]
-CONST = ["G5_CONSTANT_FIELD mode=on threads=16 calls=9 chord=1 error=0 initial_step=0 no_step=0 points_outside=3 shortened=7 differ=0"]
+CONST = ["G5_CONSTANT_FIELD mode=on threads=16 calls=9 one_step=6 loop=1 stock=2 points_outside=3 shortened=7 differ=0"]
 zero = [w + ZERO for w in ref]
 cases += [
     ("zero field on one side", run(ref, zero, "zero_field"), True),
