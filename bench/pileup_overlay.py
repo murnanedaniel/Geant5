@@ -55,7 +55,11 @@ def extract(top, out):
     where = np.concatenate([np.full(len(p[0]), files.index(c[0])) for c, p in zip(todo, parts)])
     number = np.concatenate([p[0] for p in parts])
     order = np.lexsort((number, where))
-    d = {"worker": where[order].astype(np.int32), "number": number[order].astype(np.int64)}
+    # The number in the name of the worker directory (w007), so that a missing worker cannot shift the others.
+    worker = np.array([int("".join(x for x in os.path.basename(os.path.dirname(os.path.abspath(f))) if x.isdigit()) or 0) if len(files) > 1 else 0 for f in files])
+    if len(set(worker)) != len(files):
+        sys.exit("two worker directories with the same number in " + top)
+    d = {"worker": worker[where[order]].astype(np.int32), "number": number[order].astype(np.int64)}
     if len({(a, b) for a, b in zip(d["worker"], d["number"])}) != len(number):
         sys.exit("an event number comes twice")
     for c, name in enumerate(HCAL):
@@ -107,6 +111,8 @@ def compare(signal, pileup, mu, crossings=None, seed=1):
     edge = np.concatenate([[0], np.cumsum(n)])
     use = int(np.searchsorted(edge, len(p[0].key), side="right")) - 1
     use = min(use, len(s[0].key), crossings or use)
+    if crossings and use < crossings:
+        sys.exit("only %d crossings, not %d" % (use, crossings))
     if use < 20 or 0 < len(mix) - use < 20:
         sys.exit("%d crossings and %d signal events left over: too few for an error" % (use, len(mix) - use))
     out = {"crossings": use, "mu": mu, "pileup_events": int(edge[use]), "signal_events": len(s[0].key), "shifts": {}, "spread_per_crossing": {}}
@@ -151,7 +157,7 @@ def main():
     ap.add_argument("--signal", nargs=2)
     ap.add_argument("--pileup", nargs=2)
     ap.add_argument("--mu", type=float, default=200)
-    ap.add_argument("--crossings", type=int)
+    ap.add_argument("--crossings", type=int, help="exactly this many; an error if the events do not suffice")
     ap.add_argument("--json")
     a = ap.parse_args()
     if a.mode == "extract":

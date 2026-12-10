@@ -254,8 +254,8 @@ We run 4,000 crossings, look, and go on to 8,000 if nothing has failed. That is 
 So in the barrel a shift of 0.1% can stay unseen. That is a limit of the result. The sample of 10 million pileup events would allow 0.1% for the barrel too, for about 120 node-hours. With four quantities and two
 looks there are several chances to fail by accident, and we did not calibrate the combined rate.
 
-In the 49 crossings the reference against itself differs by 2.9 errors for the barrel cells, where the true shift is zero. It may be chance. So the first 1,000 crossings are repeated with other random numbers
-for the reference. If one of the four quantities of this control is beyond three errors, the comparison is not used until the reason is found.
+In the 49 crossings the reference against itself differs by 2.9 errors for the barrel cells, where the true shift is zero. It may be chance. So there is a control: for 1,000 crossings, the reference is compared with the reference
+simulated again with other random numbers, on the same generated events. `born2` is not in it, and its true shift is zero. If one of the four quantities of this control is beyond three errors, the comparison is not used until the reason is found.
 
 ## Events for the physics screen
 

@@ -20,4 +20,4 @@ for x in "ref_1 1 ref" "ref_n $many ref" "split_n $many split" "born2_1 1 born2"
 for x in "ref_n_lean $many ref" "born2_n_lean $many born2" "msc2_n_lean $many msc2"; do set -- $x; run $1 $2 "${arm[$3]}" "$gate $lean" & pids+=($!); done
 for p in "${pids[@]}"; do wait "$p"; done
 for x in ref_1 ref_n split_n born2_1 born2_n ref_n_lean born2_n_lean msc2_n_lean; do grep -E "G5_EM_|G4Exception :|G5_SLAB_WALK [gn].*tracks|G5_ELECTRON_MANAGER" "$G5_SCRATCH/$x/log.txt" > "$res/$x.log"; done
-inimage python3 "$here/bench/em_threads.py" "$res" | tee "$res/verdict.txt"
+inimage python3 "$here/bench/em_threads.py" "$res" "$many" | tee "$res/verdict.txt"
