@@ -3,6 +3,7 @@
 
   em_screen.py extract <pool dir> <out.csv>     one row per event from the Geant4 files of a pool (w*/edm4hep.root); needs uproot
   em_screen.py report <result dir> <reference> <arm> [<arm> ...] [--json out.json]
+  em_screen.py physics <result dir> <reference> <arm> [<arm> ...] [--json out.json]     <result dir>/run_*/events_<arm>.csv, all runs together
 
 The report reads, per arm, plugin_<arm>/w*.json (times), steps_<arm>/w*.json (step tables) and events_<arm>.csv. Pairs are formed by worker and
 event number. Shifts are ratios of sums with the standard error of the paired difference. One-thread files hold every event twice (issue 5):
@@ -136,15 +137,31 @@ def report(res, ref, arms):
     return out
 
 
+def physics(res, ref, arms):
+    runs = sorted(glob.glob(os.path.join(res, "run_*")))
+    side = {a: {(os.path.basename(r),) + k: v for r in runs for k, v in events(os.path.join(r, "events_%s.csv" % a)).items()} for a in [ref] + arms}
+    out = {}
+    print("%d runs, %d events" % (len(runs), len(side[ref])))
+    for a in arms:
+        if sorted(side[a]) != sorted(side[ref]):
+            sys.exit(a + ": other events than the reference")
+        q = {k: shift(side[ref], side[a], k) for k in next(iter(side[ref].values()))}
+        out[a] = {"events": len(side[ref]), "shifts": q, "failed": [k for k, (m, se) in q.items() if abs(m) - 3 * se > 0.1]}
+        print("\n" + a)
+        for k, (m, se) in q.items():
+            print("  %-20s %+8.3f +- %.3f %%%s" % (k, m, se, "   clearly outside 0.1%" if k in out[a]["failed"] else ""))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=["extract", "report"])
+    ap.add_argument("mode", choices=["extract", "report", "physics"])
     ap.add_argument("args", nargs="+")
     ap.add_argument("--json")
     a = ap.parse_args()
     if a.mode == "extract":
         return extract(*a.args)
-    out = report(a.args[0], a.args[1], a.args[2:])
+    out = (report if a.mode == "report" else physics)(a.args[0], a.args[1], a.args[2:])
     if a.json:
         json.dump(out, open(a.json, "w"), indent=1)
 

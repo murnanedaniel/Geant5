@@ -8,26 +8,9 @@ res="${1:?result dir}"; here="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd
 procs="${G5_SCREEN_PROCS:-32}" nev="${G5_SCREEN_EVENTS:-8}"; [ -s "${G5_INPUT:?}" ] || exit 2
 source "$here/bench/jobs/node_setup.sh"
 [ -z "${G5_SCREEN_G4DATA:-}" ] || export G5_G4DATA="$G5_SCREEN_G4DATA"   # dry run: with G5_NO_G4DATA=1, no copy to /tmp
-declare -A arm=(
-    [ref]="print" [split]="ecal_cut=0.7" [own_msc]="msc_type=1,msc_factor=0.04"
-    [apply]="apply=1" [apply_small]="apply=1,cut=0.1" [apply_cut1]="apply=1,ecal_cut=1,hcal_cut=3"
-    [cut1]="ecal_cut=1,hcal_cut=3" [cut2]="ecal_cut=2,hcal_cut=10" [msc1]="msc_type=1,msc_factor=0.2" [msc2]="msc_type=0"
-    [floor1]="emin=0.1" [floor2]="emin=0.3" [strong]="apply=1,ecal_cut=2,hcal_cut=10,msc_type=0,emin=0.3")
+source "$here/bench/jobs/em_screen_arms.sh"
 groups=("apply apply_cut1 apply_small" "cut1 cut2 split" "msc1 msc2 own_msc" "floor1 floor2 strong")
-exact=(--late-limit 25.5 --readout-window 25 --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on)
-if [ -z "${G5_PLUGIN_PATH:-}" ]; then   # built against the image, as for every build of Geant4
-    export G5_PLUGIN_PATH="$G5_SCRATCH/plugin"; mkdir -p "$G5_PLUGIN_PATH"
-    inimage bash "$here/bench/plugin/build.sh" "$G5_PLUGIN_PATH" > "$res/build_plugin.log" 2>&1 || { tail "$res/build_plugin.log"; exit 3; }
-fi
-preload=""
-if [ -n "${G5_SCREEN_TAR:-}" ]; then
-    b="$(tar -tf "$G5_SCREEN_TAR" | cut -d/ -f1 | sort -u | sed -n 's/-g4$//p')"
-    # The builds carry their path: they have to be in /tmp/g5install.
-    mkdir -p /tmp/g5install; [ -d "/tmp/g5install/$b-g4" ] || tar -xf "$G5_SCREEN_TAR" -C /tmp/g5install || exit 3
-    export G5_G4_PREFIX="/tmp/g5install/$b-g4" G5_DD4HEP_PREFIX="/tmp/g5install/$b-dd4hep"
-    preload="$(ls "$G5_G4_PREFIX"/lib/libG4*.so | paste -sd:):/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2"
-fi
-{ git -C "$here" rev-parse HEAD; git -C "$here" status --short; sha256sum "$G5_PLUGIN_PATH"/*.so "$G5_INPUT" ${G5_SCREEN_TAR:+"$G5_SCREEN_TAR"}; } > "$res/code.txt"
+source "$here/bench/jobs/em_screen_build.sh" "$res"
 
 pool() {  # pool <group> <arm> <slot> <timing|steps> <events>
     local g="$1" a="$2" k="$3" kind="$4" n="$5" cl s=(); cl="$(seq -s, "$k" 4 "${G5_SCREEN_LAST_CORE:-127}")"; [ "$kind" = timing ] || s=(--steering-arg=--profile-steps)
