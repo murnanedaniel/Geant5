@@ -65,8 +65,8 @@ each of its 5.7 million calls needs one direct `flat()`, more than the 4.1 milli
 - Patch `stack/patches/clhep/engine-pointer-per-thread.patch`: each thread keeps the pointer to its engine. In the image,
   `getTheEngine()` goes through a guarded static object and a thread-local lookup in the system loader on every call. The
   engine, its state and the sequence are unchanged. The measured build set the pointer after the old engine was released. The
-  patch in the repository sets it before, so that an engine that asks for the current one while it is destroyed gets the
-  new one, as in the image. This touches only the change of an engine, not the lookup. On this version we ran the ten checks
+  patch in the repository sets it before. A lookup from the destructor of the old engine then returns the new one, as in the
+  image. The lookup itself is the same in both versions. On this version we ran the ten checks
   of `bench/telemetry/test_engine_pointer.cpp`, with the same output as the image's CLHEP, and two golden events, bit-identical
   with one thread and with two. The screen was not repeated.
 
