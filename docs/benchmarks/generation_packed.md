@@ -488,12 +488,12 @@ comparison is made on one node.
 | Against the default build, 48 runs | `-O3` | `-O3 -march=znver3` |
 |---|---|---|
 | Parton events | 840,000 | 840,000 |
-| identical as printed | 840,000 | 2,781 |
+| whole event record identical as printed, optional weights included | 840,000 | 2,781 |
 | shared at five digits | 840,000 | 839,972 |
 | Events after merging (default build 389,546) | 389,546 | 389,446 |
 | Runs with equal events after merging, summaries at four digits | 48 | 2 |
 
-`-O3` keeps every event. `-march=znver3` allows fused multiply-add and wider vector instructions, and the last digits change.
+`-O3` keeps every parton event. After merging we compared the summaries only, because the HepMC files are not kept. `-march=znver3` allows fused multiply-add and wider vector instructions, and the last digits change.
 The shower uses one random sequence per run. After the first event with another shower history, the rest of the run
 is showered with other random numbers. So we cannot count which events change their acceptance, only the net change of -100.
 
@@ -519,15 +519,16 @@ All runs in the image with at least 4,375 requested events, each seed counted on
 
 | Runs | Number | Requested events | Difference from Release 1 | In standard errors |
 |---|---|---|---|---|
-| Present build (CutTools) | 311 | 3,245,125 | +0.13% ± 0.36% | 0.4 |
-| Ninja build, `-O` and `-O3` | 80 | 1,232,000 | +0.80% ± 0.45% | 1.8 |
-| Both builds | 391 | 4,477,125 | +0.32% ± 0.33% | 1.0 |
+| Present build (CutTools) | 312 | 3,252,125 | +0.14% ± 0.36% | 0.4 |
+| Ninja build, `-O` and `-O3` | 81 | 1,239,000 | +0.82% ± 0.45% | 1.8 |
+| Both builds | 393 | 4,491,125 | +0.32% ± 0.33% | 1.0 |
 
-The errors contain 0.25% from Release 1. The present build shows no offset, so an offset is not common to the builds made in
-the image. For the Ninja build the question is open. The offset was +0.28% ± 0.80% in the first 16 runs. The integral of the absolute weights, which sets the weight of every
-event, is known to 0.09% in each build and differs by 0.07% between them, so it cannot explain 0.8%. The cross-sections of
-the grid step go the other way: 1853 pb for Ninja and 1863 pb for the present build, each ± 8 pb. More runs of the Ninja build
-would decide it.
+The errors contain 0.24% from Release 1. The two builds differ directly by 0.68% ± 0.44%, with the seeds they share treated as
+one. So no offset is established, neither for the image builds together nor for the Ninja build. The pooled value does not
+stay near +1%. An offset of the Ninja build alone remains possible: it was +0.28% ± 0.80% in the first 16 runs. The integral of
+the absolute weights, which sets the weight of every event, is known to 0.09% in each build and differs by 0.07% between
+them, so it cannot explain 0.8%. The cross-sections of the grid step go the other way: 1853 pb for Ninja and 1863 pb for the
+present build, each ± 8 pb. More runs of the Ninja build would decide it.
 
 ### How often the rule rejects a good build
 
@@ -535,27 +536,31 @@ Decision 0007 compares 17 quantities at two standard errors each. We computed ho
 physics has at least one quantity beyond, with the correlations between the quantities taken from the runs
 (`bench/gate/gen_false_rejection.py`):
 
-| Test runs | Rejected, normal distribution with the correlations | Rejected, runs drawn with replacement |
-|---|---|---|
-| 16 | 43% | 43% |
-| 48 | 44% | 43% |
-| 96 | 43% | 44% |
+| Test runs | Normal distribution with the correlations | Gate replayed on drawn runs, inverse-variance weights | The same, weights by events |
+|---|---|---|---|
+| 16 | 43% | 45% | 45% |
+| 48 | 44% | 45% | 43% |
+| 96 | 43% | 45% | 42% |
 
-More events do not lower this rate, because the standard errors shrink along with the limit. A limit of 2.9 standard errors
-would reject 5% of the good builds. The price is that a real shift must be larger to be found.
+These are estimates. The first takes the correlations within one run and leaves out the small overlap between the Release 1 runs
+behind the per-run values and those behind the other 15. The second replays the gate, with its errors, on runs drawn with replacement.
+More events do not lower the rate, because the standard errors shrink along with the limit. A limit of about 2.9 to 3.0
+standard errors would reject 5% of the good builds. The price is that a real shift must be larger to be found.
 The rule is the PI's, and all verdicts on this page use it as it stands. This concerns the rejections only.
 
 ### Plan for a second measurement of `-march=znver3`
 
 Written on 2026-12-10, before any of its runs. First we measure `-march=znver3` without fused multiply-add
 (`-ffp-contract=off`). If its events are identical to the default build, it needs no gate. The second measurement is made
-only if that build loses most of the gain. Its terms are:
+only if that build loses most of the gain. We set this at more than 8% above the cost of `-march=znver3` on the same node,
+which is half of the gain over `-O3`. The terms are:
 
 - 48 new runs with `-O3 -march=znver3` in the layout of `bench/generation/o3.plan`. The first seed is 91000003 on the first node.
-  Each further node adds one million.
+  Each further node adds one million. The seeds are checked against this list, and the runs get their own numbers
+  (`G5_ID_OFFSET=10` for `gen_summarise.sh`).
 - All 17 quantities, two standard errors, the same reference.
 - The verdict is taken on all 96 runs together. The new runs alone are shown but do not decide, because judging only a new
-  sample after a failure would favour a pass.
+  sample after a failure would favour a pass. The failure of the first 48 runs stays on the page.
 - The per-run quantities are averaged with the requested events as weights (`gen_per_run.py --combine events`).
 - No third sample. The result is reported as a measurement, and whether the build counts as accepted is the decision of the PI.
 
@@ -604,7 +609,7 @@ Signed NLO weights make the errors larger than the event counts suggest.
 
 - The ledger row is one node. Four nodes at once give 51.2 node-ms per event with a spread of 46.8 to 60.4, one
   wave each (section "Follow-ups").
-- Whether the Ninja build has a cross-section offset of its own (section "Compiler options"). It is +0.80% ± 0.45% now.
+- Whether the Ninja build has a cross-section offset of its own (section "Compiler options"). It is +0.82% ± 0.45% now.
 - Which part of the gain of `-march=znver3` comes from fused multiply-add and which from the vector instructions.
 - Other compiler options in the libraries outside the process.
 - The script changes made after review (failure status of the steps, the paired step in the plan) were checked on

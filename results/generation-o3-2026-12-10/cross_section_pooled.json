@@ -6,14 +6,14 @@
  },
  "samples": {
   "present image build": {
-   "runs": 311,
-   "seeds": 311,
-   "requested_events": 3245125,
-   "xs": 0.088945,
-   "se": 0.000232,
-   "diff_percent": 0.13,
+   "runs": 312,
+   "seeds": 312,
+   "requested_events": 3252125,
+   "xs": 0.08895,
+   "se": 0.000231,
+   "diff_percent": 0.136,
    "diff_se_percent": 0.356,
-   "z": 0.37
+   "z": 0.38
   },
   "present image build, 17,500 only": {
    "runs": 124,
@@ -26,14 +26,14 @@
    "z": 0.21
   },
   "Ninja build": {
-   "runs": 80,
-   "seeds": 80,
-   "requested_events": 1232000,
-   "xs": 0.089544,
-   "se": 0.000337,
-   "diff_percent": 0.804,
-   "diff_se_percent": 0.451,
-   "z": 1.78
+   "runs": 81,
+   "seeds": 81,
+   "requested_events": 1239000,
+   "xs": 0.089559,
+   "se": 0.000336,
+   "diff_percent": 0.821,
+   "diff_se_percent": 0.45,
+   "z": 1.82
   },
   "Ninja build, 17,500 only": {
    "runs": 64,
@@ -46,14 +46,14 @@
    "z": 1.76
   },
   "all builds": {
-   "runs": 391,
-   "seeds": 359,
-   "requested_events": 4477125,
-   "xs": 0.08911,
+   "runs": 393,
+   "seeds": 360,
+   "requested_events": 4491125,
+   "xs": 0.089118,
    "se": 0.000199,
-   "diff_percent": 0.315,
-   "diff_se_percent": 0.331,
-   "z": 0.95
+   "diff_percent": 0.325,
+   "diff_se_percent": 0.33,
+   "z": 0.98
   },
   "all builds, 17,500 only": {
    "runs": 188,
@@ -65,5 +65,39 @@
    "diff_se_percent": 0.359,
    "z": 0.94
   }
+ },
+ "min_events": 4375,
+ "packs": {
+  "present image build": [
+   "62883241/release1_inimage",
+   "62883241/pack16x16_nevt50",
+   "62883241/pack16x16",
+   "62910565/spread16x16_nevt50_a",
+   "62910565/spread16x16_nevt50_b",
+   "62910565/spread16x16_nevt50_c",
+   "62910565/spread16x16_nevt50_d",
+   "62941020/present16x16_nevt50",
+   "62941020/present16x16_ev7000",
+   "62910565/pack16x16_ev7000_nevt50",
+   "62910565/dense24x16_ev7000_nevt50",
+   "62910565/dense32x8_ev7000_nevt50",
+   "62941020/timing2_ev7000_b",
+   "62941020/chunk50_ev6000",
+   "62883241/pack16x16_ev4375",
+   "62883241/probe_dense40x8_ev4375"
+  ],
+  "Ninja build": [
+   "62941020/ninja16x16_nevt50",
+   "62945517/ninja_n0",
+   "62945517/ninja_n1",
+   "62945517/ninja_n2",
+   "62941020/ninja16x16_ev7000",
+   "62941020/timing2_ev7000_a"
+  ]
+ },
+ "second_minus_first": {
+  "diff_percent": 0.684,
+  "se_percent": 0.437,
+  "shared_seeds": 33
  }
 }

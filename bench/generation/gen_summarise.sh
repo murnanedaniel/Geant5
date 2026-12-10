@@ -2,7 +2,7 @@
 # Physics-gate summaries of all runs of a pack, and the HepMC files dropped where the summary is complete.
 #   gen_summarise.sh <pack dir> <summary dir> <id offset>      run id = 1000 * (offset + 1) + run number
 set -uo pipefail
-pack="${1:?pack dir}"; sum="${2:?summary dir}"; off="${3:?offset}"
+pack="${1:?pack dir}"; sum="${2:?summary dir}"; off="$((${3:?offset} + ${G5_ID_OFFSET:-0}))"   # G5_ID_OFFSET: other run ids for a sample that is added to an earlier one
 gate="$(cd "$(dirname "${BASH_SOURCE[0]}")/../gate" && pwd)"
 export PY="${G5_ANALYSIS_PYTHON:-/global/common/software/nersc/pe/conda-envs/26.11.0/python-3.13/nersc-python/bin/python}"
 export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 gate pack sum off
