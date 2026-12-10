@@ -46,13 +46,13 @@ start, the exit and the wait for the last process.
 
 - Waiting is the time of an event without CPU time, mean over the 16 processes. The largest value of one process is 0.59 s. No pool
   has a process above 1 s, so the node times are not distorted by waiting as in the
-  [long runs of the track arrays](truth_track_arrays.md).
+  [long runs of the track arrays](truth_track_arrays.md). The values of every process are in `waiting.txt` of the result files.
 
 | Change | CPU time saved when measured alone |
 |---|---|
 | track arrays (X19) | 3.4% to 4.4% |
 | lean step loop (X25) | 1.9% |
-| zero-field driver (X34) | 6.6% |
+| zero-field driver (X34), with the lean step loop on both sides | 6.6% |
 | product of the three | 11.5% to 12.4% |
 | all three together, this run | 14.8% |
 
@@ -68,4 +68,4 @@ Geant4 takes 122.2 node-ms per event with the three changes, the mean of the two
 - The profile of the profile-guided build is from before the three changes.
 - The processes were not pinned. Pinned short pools had 2.0% to 2.7% less node time in a separate study, which this figure does not include.
 - The chain total with this figure is 164.9 node-ms per event. It is a sum of separate measurements ([hill climb](../hill_climb.md)).
-- One pool per side and node. The two nodes differ by 1.7% for the side with all changes and by 0.8% for the reference.
+- One pool per side and node, so there is no estimate of the spread between pools on one node. The two nodes differ by 1.7% for the side with all changes and by 0.8% for the reference.
