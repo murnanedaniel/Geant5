@@ -44,6 +44,7 @@ nav:
   - Lean step loop for electrons: benchmarks/electron_step.md
   - Field and navigation: benchmarks/field_navigation.md
   - Integration in zero field: benchmarks/zero_field_steps.md
+  - Waiting threads and pinning: benchmarks/thread_waits.md
   - Next targets after Geant4: benchmarks/after_geant4_targets.md
   - Idea register: ideas.md
   - Literature: literature/README.md

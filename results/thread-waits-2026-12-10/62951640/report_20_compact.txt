@@ -1,0 +1,23 @@
+worker  wait  delay  sleep | cpu   per event: vol   invol  minor faults  system s | main reasons of the sleeping threads
+w000    0.03   0.01   0.02 |  30.2             4654      76          8626     0.122 | S futex_wait_queue call=202: 873
+w001    0.05   0.01   0.04 |  30.4             4486     122          8244     0.118 | S futex_wait_queue call=202: 853; D ipclower_tx_request call=0: 1
+w002    0.05   0.01   0.04 |  30.2             4528     215          9623     0.117 | S futex_wait_queue call=202: 906; S 0 call=running: 2; D ipclower_tx_request call=0: 1
+w003    0.10   0.01   0.09 |  30.3             4368      89          9043     0.110 | S futex_wait_queue call=202: 975
+w004    0.04   0.01   0.03 |  30.4             4381     500          8457     0.112 | S futex_wait_queue call=202: 936
+w005    0.05   0.00   0.05 |  30.4             4383     112          8748     0.110 | S futex_wait_queue call=202: 979; S 0 call=running: 3
+w006    0.05   0.01   0.04 |  30.1             4418     261          8157     0.116 | S futex_wait_queue call=202: 1047; Z 0 call=?: 1; S 0 call=running: 1
+w007    0.10   0.04   0.06 |  29.7             4341     407          9807     0.116 | S futex_wait_queue call=202: 1034; S 0 call=running: 2
+w008    0.02   0.00   0.02 |  30.5             3893      82          8541     0.100 | S futex_wait_queue call=202: 958; S 0 call=running: 1; D ipclower_tx_request call=21: 1
+w009    0.05   0.00   0.05 |  29.7             3890      55          8318     0.100 | S futex_wait_queue call=202: 1016; Z 0 call=?: 1; D 0 call=0: 1
+w010    0.05   0.01   0.04 |  30.1             3944     190          9836     0.102 | S futex_wait_queue call=202: 848; S 0 call=running: 1
+w011    0.06   0.01   0.06 |  29.6             3970      68          8871     0.098 | S futex_wait_queue call=202: 1049; D 0 call=0: 1
+w012    0.03   0.01   0.02 |  30.0             3797     264          8406     0.103 | S futex_wait_queue call=202: 942; S 0 call=running: 1
+w013    0.06   0.01   0.05 |  30.4             3715      80          7821     0.094 | S futex_wait_queue call=202: 965; D 0 call=0: 1
+w014    0.05   0.02   0.03 |  30.3             3833     243          9064     0.103 | S futex_wait_queue call=202: 874; D dvsipc_wait_for_response call=0: 1
+w015    0.09   0.01   0.07 |  29.6             3803     351          8794     0.102 | S futex_wait_queue call=202: 1077; S 0 call=running: 1
+mean    0.06   0.01   largest wait 0.10, workers above 1 s: 0
+load: runnable threads 255.0, runnable threads beyond one per hardware thread 0.3, hardware threads in use 254.7, cores in use 128.0
+vmstat, change: numa_hint_faults 2200583, numa_hint_faults_local 2199365, numa_hit 8448581, numa_huge_pte_updates 10595, numa_local 8448581, numa_pages_migrated 1218, numa_pte_updates 9283044, pgfault 9607847, pgmajfault 19, pgmigrate_success 1218, thp_deferred_split_page 14, thp_fault_alloc 11232, thp_split_pmd 14
+least free memory of a domain, GiB: node0 53.4 node1 51.9 node2 53.9 node3 54.4 node4 54.4 node5 52.3 node6 54.3 node7 52.7
+largest share of the anonymous memory in one domain: w000:N0 100% w001:N0 100% w002:N1 100% w003:N1 100% w004:N2 100% w005:N2 100% w006:N3 100% w007:N3 100% w008:N4 100% w009:N4 100% w010:N5 100% w011:N5 100% w012:N6 100% w013:N6 100% w014:N7 100% w015:N7 100%
+NUMA balancing of the kernel: 1

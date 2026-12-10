@@ -1,0 +1,25 @@
+[10:12:26 nid006621] 01_none node_ms=189.7 loop=147.2 cpu_s=31.16 mean    0.21   0.16   largest wait 0.84, workers above 1 s: 0
+[10:15:45 nid006621] 02_compact node_ms=185.4 loop=145.9 cpu_s=30.85 mean    0.07   0.01   largest wait 0.14, workers above 1 s: 0
+[10:19:11 nid006621] 03_compact-mem node_ms=186.4 loop=144.3 cpu_s=30.63 mean    0.12   0.01   largest wait 0.18, workers above 1 s: 0
+[10:22:45 nid006621] 04_none node_ms=192.5 loop=148.7 cpu_s=31.32 mean    0.33   0.21   largest wait 0.92, workers above 1 s: 0
+[10:26:12 nid006621] 05_compact node_ms=185.0 loop=146.7 cpu_s=30.77 mean    0.11   0.01   largest wait 0.14, workers above 1 s: 0
+[10:29:39 nid006621] 06_compact-mem node_ms=186.5 loop=142.6 cpu_s=30.80 mean    0.13   0.01   largest wait 0.18, workers above 1 s: 0
+[10:33:12 nid006621] 07_none node_ms=190.9 loop=149.4 cpu_s=31.37 mean    0.26   0.14   largest wait 0.59, workers above 1 s: 0
+[10:36:39 nid006621] 08_compact node_ms=187.4 loop=144.2 cpu_s=30.82 mean    0.13   0.01   largest wait 0.17, workers above 1 s: 0
+[10:40:06 nid006621] 09_compact-mem node_ms=185.7 loop=143.4 cpu_s=30.82 mean    0.16   0.01   largest wait 0.20, workers above 1 s: 0
+[10:43:40 nid006621] 10_none node_ms=192.9 loop=148.1 cpu_s=31.06 mean    0.54   0.41   largest wait 1.39, workers above 1 s: 4
+[10:47:09 nid006621] 11_compact node_ms=185.8 loop=142.5 cpu_s=30.64 mean    0.13   0.01   largest wait 0.15, workers above 1 s: 0
+[10:50:38 nid006621] 12_compact-mem node_ms=187.0 loop=145.5 cpu_s=30.59 mean    0.13   0.01   largest wait 0.17, workers above 1 s: 0
+[10:54:09 nid006621] 13_none node_ms=190.9 loop=148.9 cpu_s=31.35 mean    0.31   0.19   largest wait 0.76, workers above 1 s: 0
+[10:57:37 nid006621] 14_compact node_ms=188.2 loop=145.3 cpu_s=30.80 mean    0.13   0.01   largest wait 0.17, workers above 1 s: 0
+[11:00:59 nid006621] 15_compact-mem node_ms=182.7 loop=142.2 cpu_s=30.84 mean    0.06   0.01   largest wait 0.13, workers above 1 s: 0
+[11:04:20 nid006621] 16_none node_ms=190.3 loop=148.8 cpu_s=31.32 mean    0.25   0.19   largest wait 0.67, workers above 1 s: 0
+[11:07:34 nid006621] 17_compact node_ms=183.3 loop=146.1 cpu_s=30.79 mean    0.05   0.01   largest wait 0.08, workers above 1 s: 0
+[11:10:47 nid006621] 18_compact-mem node_ms=181.7 loop=143.6 cpu_s=30.77 mean    0.07   0.01   largest wait 0.10, workers above 1 s: 0
+[11:14:05 nid006621] 19_none node_ms=187.0 loop=147.7 cpu_s=31.42 mean    0.09   0.04   largest wait 0.20, workers above 1 s: 0
+[11:17:21 nid006621] 20_compact node_ms=183.5 loop=145.9 cpu_s=30.79 mean    0.06   0.01   largest wait 0.10, workers above 1 s: 0
+[11:20:36 nid006621] 21_compact-mem node_ms=184.3 loop=144.0 cpu_s=30.65 mean    0.05   0.01   largest wait 0.09, workers above 1 s: 0
+[11:23:56 nid006621] 22_none node_ms=189.4 loop=148.1 cpu_s=31.16 mean    0.13   0.08   largest wait 0.33, workers above 1 s: 0
+[11:27:12 nid006621] 23_compact node_ms=184.7 loop=144.1 cpu_s=30.77 mean    0.06   0.01   largest wait 0.10, workers above 1 s: 0
+[11:30:30 nid006621] 24_compact-mem node_ms=187.6 loop=145.8 cpu_s=30.84 mean    0.06   0.01   largest wait 0.11, workers above 1 s: 0
+[11:30:30 nid006621] node done
