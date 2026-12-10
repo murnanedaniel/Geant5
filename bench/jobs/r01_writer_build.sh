@@ -2,7 +2,10 @@
 # The particle writer of the ACTS fork with the perigees computed outside its lock, as a library to preload
 # (idea R01). The image's ACTS is not rebuilt: the library holds the same class, and the dynamic linker takes
 # its functions in place of those of libActsExamplesIoRoot.so.
-#   r01_writer_build.sh <out dir>     (host with podman-hpc and network; needs the chain image of bench/chain/stage.py)
+#   r01_writer_build.sh <out dir> [<patch name>]     (host with podman-hpc and network; needs the chain image of
+#                                                    bench/chain/stage.py)
+# <patch name> is a file of stack/patches/acts without .patch, by default particle-writer-perigee-outside-lock;
+# particle-writer-direct-perigee keeps the lock and shortens the propagation.
 # Source: murnanedaniel/acts at the commit the image was built from, plus stack/patches/acts.
 set -euo pipefail
 if [ "${1:-}" = --inside ]; then
@@ -25,6 +28,6 @@ for f in Examples/Io/Root/include/ActsExamples/Io/Root/RootParticleWriter.hpp Ex
     mkdir -p "$out/$(dirname "$f")"
     curl -fsSL "https://raw.githubusercontent.com/murnanedaniel/acts/$commit/$f" -o "$out/$f"
 done
-patch -d "$out" -p1 < "$here/../../stack/patches/acts/particle-writer-perigee-outside-lock.patch"
+patch -d "$out" -p1 < "$here/../../stack/patches/acts/${2:-particle-writer-perigee-outside-lock}.patch"
 podman-hpc run --rm -v "$out:$out" -v "$here:$here" --entrypoint /bin/bash "$image" "$here/r01_writer_build.sh" --inside "$out"
 ls -l "$out/libRootParticleWriter.so"
