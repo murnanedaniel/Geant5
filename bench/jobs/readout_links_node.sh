@@ -15,14 +15,18 @@ b="$(tar -tf "$G5_PROD_TAR" | cut -d/ -f1 | sort -u | sed -n 's/-g4$//p')"; mkdi
 [ -d /tmp/g5install/$b-g4 ] || tar -xf "$G5_PROD_TAR" -C /tmp/g5install || exit 1
 [ -d /tmp/g5install/$b-dd4hepmt ] || tar -xf "$G5_PROD_MT_TAR" -C /tmp/g5install || exit 1
 export G5_G4_PREFIX=/tmp/g5install/$b-g4 G5_DD4HEP_PREFIX=/tmp/g5install/$b-dd4hepmt
+tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
+preload="$(ls $G5_G4_PREFIX/lib/libG4*.so | paste -sd:):$tbb"   # only for the simulation
 { git -C "$here" rev-parse HEAD; git -C "$here" status --short; sha256sum "$G5_PLUGIN_PATH"/*.so "$G5_PROD_TAR" "$G5_PROD_MT_TAR" "$G5_WINDOW_BIN"; } > "$res/code.txt"
 scr="$(mktemp -d /tmp/g5links.XXXXXX)"; failed=0; single="${K_SINGLE:-16}"; windows="${K_WINDOWS:-0.02 0.1 0.5 2 8 25}"; wide="${K_WIDE:-0.02}"
 
 pool() { # pool <name> <procs> <threads> <events per process> <options>
     local t="$1" p="$2" j="$3" e="$4"; shift 4
-    bench throughput --input "$G5_INPUT" --result "$res/pool_$t.json" --out-dir "$scr/$t" --procs "$p" --threads "$j" --events-per-proc "$e" \
+    G5_PRELOAD="$preload" bench throughput --input "$G5_INPUT" --result "$res/pool_$t.json" --out-dir "$scr/$t" --procs "$p" --threads "$j" --events-per-proc "$e" \
         --seed 1001 --keep-output "$@" > "$res/pool_$t.log" 2>&1
     (cd "$scr/$t" && grep -H "G5_READOUT\|G5_LIBS\|G5_DDSIM_DONE\|DD4hep links track\|out_of_range\|map::at" w*/log.txt | cut -c1-600) > "$res/logs_$t.txt"
+    local ok; ok="$(grep -c "G5_DDSIM_DONE rc=0" "$res/logs_$t.txt")"
+    [ "$ok" = "$p" ] || { stamp "pool $t: $ok of $p workers ended well"; tail -qn 3 "$scr/$t"/w*/log.txt | cut -c1-300 | sort | uniq -c | sort -rn | head -5; }
 }
 same() { # same <full pool> <window pool> <window>: prints the number of identical, different and missing files
     inimage bash -c '
