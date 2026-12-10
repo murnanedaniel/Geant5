@@ -602,6 +602,20 @@ extern "C" void g5_slab_walk(int gamma, int neutron, double late_ns, int mode, c
   s.gamma = gamma; s.neutron = neutron; s.late = late_ns * CLHEP::ns; s.mode = mode; s.log = log ? log : "";
 }
 
+// The slab of a logical volume for other parts of the plugin (Geant5ElectronManager.cpp, mode Shadow). Changes nothing.
+struct G5SlabInfo { int axis, u, w; double half, a, b, h; const G4LogicalVolume *below, *above; };
+bool g5_slab_info(const G4LogicalVolume* lv, G5SlabInfo& info) {
+  const Geometry& geo = geometry();
+  const std::size_t id = lv->GetInstanceID();
+  if (id >= geo.of.size() || geo.of[id].first < 0) return false;
+  const Stack& st = geo.stacks[geo.of[id].first];
+  const int k = geo.of[id].second;
+  const Slab& s = st.slabs[k];
+  info = {st.axis, st.u, st.w, 0.5 * (s.hi - s.lo), s.a, s.b, s.h, k > 0 ? st.slabs[k - 1].lv : nullptr,
+          k + 1 < int(st.slabs.size()) ? st.slabs[k + 1].lv : nullptr};
+  return true;
+}
+
 class G5SlabWalkPhysics : public G4VPhysicsConstructor {
 public:
   G5SlabWalkPhysics() : G4VPhysicsConstructor("G5SlabWalk") {}
