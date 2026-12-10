@@ -313,7 +313,7 @@ the job and again in the evaluation, and without its pass there is no verdict. F
 | Where | Candidate | Reference |
 |---|---|---|
 | log of Geant4 | `G5_WINDOW limit_ns=25.5` with the numbers of stopped tracks and of late births above zero | no limit, clean end |
-| tracker hits past 25 ns in the output of Geant4, before the window | below 1% | above 3% |
+| tracker and muon hits past 25 ns in the output of Geant4, before the window | below 1% | above 3% |
 | window and truth rule in the counters of the tool | as asked for | as asked for |
 
 The stepping action records the limit it used, so the log line does not repeat the option. The second row does not
@@ -322,7 +322,7 @@ candidate among them.
 
 All 80 runs pass. The candidate logs show more than 15 million stopped tracks in every run.
 
-| Share of tracker hits past 25 ns, lowest and highest run | % |
+| Share of tracker and muon hits past 25 ns, lowest and highest run | % |
 |---|---|
 | candidate | 0.17 to 0.19 |
 | reference | 8.3 to 8.7 |

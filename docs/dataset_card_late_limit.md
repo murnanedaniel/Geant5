@@ -9,6 +9,20 @@ keeps the one that applies to its digitiser.
 This dataset differs from Release 1 in its definition. It has a readout window, and Geant4 stopped late tracks. Unless said otherwise, times below
 are retarded times t - r/c. Here t is the global time of the simulation, r the distance from the detector origin and c the speed of light.
 
+## The readout window and how realistic it is
+
+Tracker hits, muon hits and calorimeter contributions past 25 ns aren't in this dataset. Collisions at the LHC are 25 ns apart, and the readout of a tracker assigns each hit to one slot of that length. A hit in a later slot normally isn't read out
+with this collision. The window stands for this assignment. It doesn't assume that a tracker measures the time of a hit. The simulation of the CMS Phase-2 tracker makes a similar cut, with upper edges at 20 ns for the inner pixels and 12.5 ns for the
+outer tracker (defaults of CMSSW_14_0_1).
+
+Three things differ from a detector or need care:
+
+- The edge is sharp. In a detector it is smeared by the charge of the signal and by time walk.
+- Late hits of earlier collisions aren't added. In a running collider they replace on average the hits that the window removes. In ttbar events without the limit, 10.9% of the simulated tracker hits and 4.8% of the muon hits
+  are past 25 ns. If events of this dataset are combined to pileup 200, the result has too few hits. The missing hits can't be recovered from this dataset, because Geant4 stopped most tracks that make them.
+- Use the same window for all samples that are combined or trained on together, the pileup included. Otherwise the samples can be told apart by their late hits in a training. The window tool of the Geant5 repository applies it to Geant4 output in
+  EDM4hep format. It can't be applied to published tables such as those of Release 1. After it, the truth particles can still differ a little.
+
 ## Which particles Geant4 followed
 
 A particle born later than 25.5 ns, at its own place and time, wasn't followed. After each step the simulation looked at the end
