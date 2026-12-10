@@ -53,7 +53,8 @@ for x in sorted(logs):
     want = {control(t) for t in ref} if x.startswith("msc2") else ref
     say(set(m) == want, "%s: on every thread, charge, calorimeter, material and energy the models %s" % (x, "of the reference, but one Urban model with type 0 in the HCal steel" if x.startswith("msc2") else "of the reference"))
     if x.startswith("born2"):
-        say(len(dropped) == len(m) and min(dropped) > 0 and sum(dropped) == total[0], "%s: %d threads dropped %d electrons, from %d to %d each" % (x, len(dropped), sum(dropped), min(dropped), max(dropped)))
+        ends = sorted(int(v) for v in re.findall(r"^G5_EM_THREAD_END id=(\S+) ", logs[x], re.M))
+        say(ends == ids and len(dropped) == len(m) and min(dropped) > 0 and sum(dropped) == total[0], "%s: %d threads dropped %d electrons, from %d to %d each" % (x, len(dropped), sum(dropped), min(dropped), max(dropped)))
 drops = [re.findall(r"stopped_when_made=(\d+)", logs[x]) for x in ("born2_1", "born2_n", "born2_n_lean")]
 say(drops[0] == drops[1] == drops[2] and len(drops[0]) == 1, "electrons dropped with 1 thread, many, and many with the lean loop: %s" % drops)
 say(not any("G4Exception : g5p" in s for s in logs.values()), "no stop from the plate checks")

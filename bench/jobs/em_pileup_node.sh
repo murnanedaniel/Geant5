@@ -17,7 +17,7 @@ for x in "$@"; do
         [ ! -e "$k.ok" ] || { stamp "$kind $name $a was done before"; continue; }
         t0=$(date +%s)
         G5_PRELOAD="$preload" bench throughput --input "$G5_SCRATCH/$name.hepmc3" --result "$k.json" --out-dir "$o" --procs "$procs" --threads "$thr" --events-per-proc "$nev" \
-            --seed "$s" --pin compact --keep-output "${exact[@]}" --steering-arg=--em-settings --steering-arg="${arm[$a]}" --label "$a" > "$k.log" 2>&1
+            --seed "$s" --pin compact --keep-output "${exact[@]}" --steering-arg=--em-settings --steering-arg="${arm[$a]}" --label "$a" > "$k.log" 2>&1 || { stamp "$name $a: the pool failed"; tail -3 "$k.log"; exit 1; }
         (cd "$o" && grep -HE "G5_(WINDOW|READOUT|EM_SETTINGS|EM_THREAD_END|DDSIM_DONE)" w*/log.txt) | cut -c1-200 | gzip > "$k.logs.gz"
         ok="$(zgrep -c "G5_DDSIM_DONE rc=0" "$k.logs.gz")"; [ "$ok" = "$procs" ] || { stamp "$name $a: $ok of $procs ended well"; tail -3 "$k.log"; exit 1; }
         t1=$(date +%s)

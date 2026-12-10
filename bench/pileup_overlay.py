@@ -56,7 +56,9 @@ def extract(top, out):
     number = np.concatenate([p[0] for p in parts])
     order = np.lexsort((number, where))
     # The number in the name of the worker directory (w007), so that a missing worker cannot shift the others.
-    worker = np.array([int("".join(x for x in os.path.basename(os.path.dirname(os.path.abspath(f))) if x.isdigit()) or 0) if len(files) > 1 else 0 for f in files])
+    # A single file outside a worker directory (a run of the gate) has the number 0: the name of the output tells the runs apart.
+    parents = [os.path.basename(os.path.dirname(os.path.abspath(f))) for f in files]
+    worker = np.array([int(p[1:]) if p[0] == "w" and p[1:].isdigit() else 0 for p in parents])
     if len(set(worker)) != len(files):
         sys.exit("two worker directories with the same number in " + top)
     d = {"worker": worker[where[order]].astype(np.int32), "number": number[order].astype(np.int64)}
