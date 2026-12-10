@@ -1,0 +1,40 @@
+/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/install/comb/libGeant5Bench.so
+[10:34:31 nid004212] pool 1000_ref: 16 x 16, 256 events, options: --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --late-limit 25.5 --readout-window 25
+[10:35:55 nid004212] pool 1000_ref: a worker failed
+[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7fd3749300c0 Mem:0x15 Code:00000001
+[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7fd3749300c0 Mem:0x15 Code:00000001
+[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7f07851300c0 Mem:0x18 Code:00000001
+[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7f07851300c0 Mem:0x12 Code:00000001
+[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7f07851300c0 Mem:0x15 Code:00000001
+[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7f339ef300c0 Mem:0x7f332826b370 Code:00000002
+[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7faa2f5300c0 Mem:0x15 Code:00000001
+[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7f3a1d3300c0 Mem:0x15 Code:00000001
+[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7f3a1d3300c0 Mem:0x15 Code:00000001
+[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7f0781b300c0 Mem:0x15 Code:00000001
+[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7f577d3300c0 Mem:0x18 Code:00000001
+[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7fc5e55300c0 Mem:0x1 Code:00000001
+[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7fc5e55300c0 Mem:(nil) Code:00000001
+[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7fb54bd300c0 Mem:0x18 Code:00000001
+[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7fb54bd300c0 Mem:0x12 Code:00000001
+[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7f0bfa9300c0 Mem:0x7f093a837700 Code:00000001
+[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7f0bfa9300c0 Mem:0x7f0937195700 Code:00000001
+[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7f0bfa9300c0 Mem:0x7f093dab6700 Code:00000001
+[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7f52925300c0 Mem:0x15 Code:00000001
+[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7fb8ce5300c0 Mem:0x18 Code:00000001
+[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7ff963d300c0 Mem:0x18 Code:00000001
+G4WT7 > €þ¾½t[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7f75389300c0 Mem:(nil) Code:00000001
+[10:37:10 nid004212] pool 1002_ref: 16 x 16, 1024 events, options: --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --late-limit 25.5 --readout-window 25
+[10:38:09 nid004212] pool 1002_ref: a worker failed
+[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7f60af7300c0 Mem:0x15 Code:00000001
+[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7f1c0c9300c0 Mem:0x15 Code:00000001
+G4WT14 > G4Track (0x7f1b92baad18) - track ID = 707538, parent ID = 707529
+[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7f1c0c9300c0 Mem:0x15 Code:00000001
+[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7fa9833300c0 Mem:0x18 Code:00000001
+[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7f56b4b300c0 Mem:0x15 Code:00000001
+[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7f86c81300c0 Mem:0x15 Code:00000001
+G4WT0 >  Particle type : gamma - creator process : annihil, creator model : model_Annihilation
+G4WT0 >  Kinetic energy : 510.999 keV - Momentum direction : (-0.465264,-0.227194,0.855519)
+G4WT1 > €>æ}AG4WT5 > €>æ}A[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7f41f57300c0 Mem:0x1 Code:00000001
+[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7fb0483300c0 Mem:0x7faf0ef9dc80 Code:00000001
+[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7f4a3d7300c0 Mem:0x15 Code:00000001
+[FATAL] (SignalHandler) Handle signal: 11 [SIGSEGV] Old action:0x7f6cc55300c0 Mem:(nil) Code:00000001

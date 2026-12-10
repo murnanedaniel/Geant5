@@ -55,6 +55,7 @@ cases += [
     ("only one of e- and e+", run(ref, [w + LEAN[:1] for w in ref]), False),
     ("some lines without a worker", run(tag(ref), [tag(lean)[0], lean[1]]), False),
 ]
+READ = "G5_READOUT window_ns=25 events=%d particles_in=9 particles_out=8"
 ZERO = ["G5_ZERO_FIELD mode=on threads=16 calls=9 outside=8 shortened=7 differ=0"]
 zero = [w + ZERO for w in ref]
 cases += [
@@ -64,6 +65,10 @@ cases += [
     ("zero-field check with a difference", run(ref, [w + [ZERO[0].replace("differ=0", "differ=2")] for w in ref], "zero_field"), False),
     ("zero field in check mode", run(ref, [w + [ZERO[0].replace("mode=on", "mode=check")] for w in ref], "zero_field"), False),
     ("zero field without a count", run(ref, [w + [ZERO[0].replace("shortened=7 ", "")] for w in ref], "zero_field"), False),
+    ("readout window on both sides", run([w + [READ % (i + 1)] for i, w in enumerate(ref)], [w + ZERO + [READ % 5] for w in ref], "zero_field"), True),
+    ("readout window on one side", run(ref, [w + ZERO + [READ % 5] for w in ref], "zero_field"), False),
+    ("another readout window", run([w + [READ % 5] for w in ref], [w + ZERO + [(READ % 5).replace("=25 ", "=30 ")] for w in ref], "zero_field"), False),
+    ("readout window without events", run([w + [READ % 0] for w in ref], [w + ZERO + [READ % 0] for w in ref], "zero_field"), False),
     ("two tested options", run(ref, [w + NULL for w in zero], "zero_field null_field"), True),
     ("one of two tested options equal", run(ref, zero, "zero_field null_field"), False),
     ("nothing tested, equal", run(ref, ref, "nothing"), True),

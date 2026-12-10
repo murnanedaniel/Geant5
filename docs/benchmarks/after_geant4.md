@@ -2,6 +2,7 @@
 
 We measured the four stages after Geant4 as one packed chain on one node. The stage times sum to 25.1 node-ms per
 event (job 62938932).
+A [repeat](chain_repeat.md) with a new particle writer and the cache drop gave 14.4.
 The earlier layouts of the same stages sum to 39.0 (job 62936079). The published files are byte-identical to the
 reference in all the chunks we compared.
 

@@ -150,6 +150,8 @@ So the fix belongs upstream, after a rebase onto upstream DD4hep and a decision 
 
 ## What is not covered
 
+The stages after Geant4 need their events in a fixed order as well: see [event order](event_order.md).
+
 The guarantee above was tested on one path: a single HepMC3 input file with the golden steering. These paths were
 not run:
 

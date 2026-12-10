@@ -29,8 +29,10 @@ nav:
   - Hit order and heap addresses: benchmarks/hit_order.md
   - Truth to the calorimeter entry: benchmarks/calo_truth.md
   - Reproducibility with threads: benchmarks/reproducibility.md
+  - Event order before digitisation: benchmarks/event_order.md
   - Chain after Geant4: benchmarks/chain.md
   - Chain after Geant4 with one copy of the event: benchmarks/after_geant4.md
+  - Chain after Geant4, repeated: benchmarks/chain_repeat.md
   - Particle writer in tracking: benchmarks/particle_writer.md
   - Perigee in the particle writer: benchmarks/perigee.md
   - Generation on the whole node: benchmarks/generation_packed.md
@@ -44,6 +46,8 @@ nav:
   - Lean step loop for electrons: benchmarks/electron_step.md
   - Field and navigation: benchmarks/field_navigation.md
   - Integration in zero field: benchmarks/zero_field_steps.md
+  - "Stacked run: three exact changes": benchmarks/stacked_total.md
+  - Waiting threads and pinning: benchmarks/thread_waits.md
   - Next targets after Geant4: benchmarks/after_geant4_targets.md
   - Idea register: ideas.md
   - Literature: literature/README.md

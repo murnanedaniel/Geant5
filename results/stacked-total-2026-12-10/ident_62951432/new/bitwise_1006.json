@@ -1,0 +1,21 @@
+{
+ "identical": true,
+ "events_compared": 1024,
+ "events_differing": 0,
+ "first_differing_events": [],
+ "events_only_in_reference": 0,
+ "events_only_in_candidate": 0,
+ "collections_compared": 37,
+ "differing_events_by_collection": {},
+ "max_differing_events_by_kind": {},
+ "duplicate_entries": [
+  0,
+  0
+ ],
+ "duplicate_copies_differing_by_collection": [
+  {},
+  {}
+ ],
+ "reference": "/tmp/g5_stack_danieltm/total.SUwrmR/fp_1006_ref.json",
+ "candidate": "/tmp/g5_stack_danieltm/total.SUwrmR/fp_1006_all.json"
+}

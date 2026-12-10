@@ -175,6 +175,64 @@ per object. The shift of the neutral hadrons does not come from them at all. It 
 The pairs are chosen by the size of the same difference that is then averaged. That pulls the first two shifts towards zero, so the
 second table does not show that they are zero.
 
+### The same shifts without badly measured tracks
+
+This is also a diagnostic made after the result, and it changes no verdict. We chose the cut from one stock run (1026), before the script was first applied to a null-field table: a charged object is left out of
+both samples when its track has a relative momentum uncertainty above 0.10. The uncertainty is that of the ACTS fit, `err_eQOP_fit / |eQOP_fit|`
+in `tracksummary_ambi.root`.
+
+The tables of the 80 runs were not kept, so this uses the earlier gate on 8 runs (job 62938086). That sample has no time limit and no window, and it
+does not show the shifts of the 80 runs.
+
+| 8 runs | Stock | Null field |
+|---|---|---|
+| charged objects | 632,889 | 632,698 |
+| left out by the cut | 688 | 705 |
+| their share of the charged energy | 1.9% | 2.4% |
+
+| Shift (%) | All objects | Without those above the cut |
+|---|---|---|
+| particle-flow energy | +0.195 ± 0.156 | -0.017 ± 0.063 |
+| energy per particle-flow object | +0.225 ± 0.174 | +0.013 ± 0.102 |
+| energy of neutral hadrons | -0.006 ± 0.234 | -0.006 ± 0.234 |
+
+The errors treat the mean of the reference as fixed, so they are approximate.
+
+The cut removes one object in a thousand and makes the error of the particle-flow energy 2.5 times smaller. With these errors the 8 runs cannot test a shift of 0.1%.
+The neutral hadrons are not affected, because only charged objects are left out.
+
+Leaving objects out of a sum is not a cut in the reconstruction. If Pandora refuses such a track, most of its energy comes back as neutral objects (Release 2 study,
+`testbed/v23_plan/r10/trackcut/REPORT.md` of colliderml-release-2). So these numbers do not predict a gate with that cut switched on.
+
+### Which stored quantities mark these objects
+
+This is a study of the stock sample alone, also made after the result. It is no criterion of the gate. In run 1026 every charged object has one track, and its energy is within 2% of
+the fitted momentum of that track. In the 80 stock runs we counted the charged objects whose energy is
+above the true momentum of the matched particle by more than a given amount (job 62951512, `flags_80_runs.json`). The sample has 6.29 million charged objects. The 1% without a matched particle are in neither count.
+
+| Too high by more than | 100 GeV | 300 GeV | 1 TeV | Good objects marked |
+|---|---|---|---|---|
+| objects | 710 | 227 | 83 | |
+| relative momentum uncertainty above 0.10 | 596 | 225 | 83 | 0.066% |
+| relative momentum uncertainty above 0.15 | 473 | 210 | 83 | 0.018% |
+| fewer than 10 measurements | 452 | 173 | 72 | 6.7% |
+| chi2 per degree of freedom above 3 | 14 | 7 | 7 | 0.062% |
+| at least one hole | 123 | 40 | 15 | 6.9% |
+| clusters hold less than 0.3 of the energy | 335 | 166 | 80 | 7.7% |
+
+A good object is above 1 GeV and within 20% of the true momentum (5.94 million objects). The momentum uncertainty is the only one of these quantities that marks most of the objects and few good ones. Chi2 and holes do not.
+
+| Too high by more than | 100 GeV | 300 GeV | 1 TeV |
+|---|---|---|---|
+| missed by a cut at 0.15 | 237 | 17 | 0 |
+| of these, true 1/p more than five fitted standard deviations above the fitted one | 116 | 13 | 0 |
+
+For these the fitted uncertainty is far too small. The comparison needs the truth, so it is no test that a user could apply. The summed excess of the 710 objects is 4.3 GeV per event of the sample. The mean particle-flow energy is 1,371 GeV.
+
+The Release 2 study has the rate of such events and the effect of the cut in Pandora on 10,240 events. It counts 33 events with a bad charged object above 300 GeV. A cut at 0.15 leaves 2 of them.
+Its cost is 0.018% of good tracks above 1 GeV of transverse momentum. The last column here has the same value with another definition of good. The packaged v23 track tables are reported to hold the covariance, chi2 and hole counts, so a
+user can apply this cut. We did not open a packaged file ourselves. The tables of a single run used here do not hold them.
+
 ### Were the options on?
 
 A test sample whose option never reaches Geant4 is stock, and the gate would pass it. This happened to our first attempt at the gate (job
@@ -263,8 +321,8 @@ We did not build a flatter geometry for this.
 
 - The null field and the slab walk together have no physics gate. The long run above is a timing only.
 - The null field and the zero-field driver together have no physics gate either. They run together on 32 events.
-- The field was not sampled inside the envelopes, only on their surface. The action now also refuses a volume that is placed elsewhere too. The gate ran before that test was added. On the ODD the test
-  refuses nothing: all nine envelopes are set in every thread (job 62952741).
+- The field was not sampled inside the envelopes, only on their surface. The action now also refuses a volume that is placed elsewhere too. The gate ran before that test was added. On the ODD no volume is
+  refused: all nine envelopes are set in every thread (job 62952741).
 - The tables of muon hits are not part of the gate.
 
 Result files: `results/field-navigation-2026-12-09/`. Its README lists each job.

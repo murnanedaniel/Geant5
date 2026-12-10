@@ -1,0 +1,32 @@
+[12:54:14 nid004352] 16 x 16, window 0.02 ns
+[12:57:37 nid004352] pool win16: 13 of 16 workers ended well
+     13 G5_WINDOW off
+      3 **************************************************** 
+      3 
+      1 G5_READOUT window_ns=0.02 events=16 particles_in=96071 particles_out=43531 particles_reattached=0 tracker_hits_in=91752 tracker_hits_out=19388 cells_in=801560 cells_out=202023 contributions_in=3826541 contributions_out=1464946 tracker_hits_relinked=0 contributions_relinked=13 lost_links=0 fi
+      1 G5_READOUT window_ns=0.02 events=16 particles_in=90488 particles_out=50433 particles_reattached=0 tracker_hits_in=88101 tracker_hits_out=21576 cells_in=784437 cells_out=218671 contributions_in=3701620 contributions_out=1674775 tracker_hits_relinked=2 contributions_relinked=98 lost_links=0 fi
+tail: cannot open '/tmp/g5links.JYmiZ1/win16/w015/cmp.txt' for reading: No such file or directory
+tail: cannot open '/tmp/g5links.JYmiZ1/win16/w001/cmp.txt' for reading: No such file or directory
+tail: cannot open '/tmp/g5links.JYmiZ1/win16/w002/cmp.txt' for reading: No such file or directory
+window 0.02 ns, win16:  10 BIT-IDENTICAL 6 DIFFERENT 
+     13 contributions_relinked above 0
+      3 tracker_hits_relinked above 0
+     13 window_ns=0.02
+[12:57:55 nid004352] node done, failed=1
+pgo-tls-name-tracks-5dfb0389dbec rc=1
+[12:58:08 nid004352] 16 x 16, window 0.02 ns
+[13:01:38 nid004352] pool win16: 13 of 16 workers ended well
+     13 G5_WINDOW off
+      3 
+      2 **************************************************** 
+      1 G5_READOUT window_ns=0.02 events=16 particles_in=96071 particles_out=43531 particles_reattached=0 tracker_hits_in=91752 tracker_hits_out=19388 cells_in=801560 cells_out=202023 contributions_in=3826541 contributions_out=1464946 tracker_hits_relinked=0 contributions_relinked=13 lost_links=0 fi
+      1 G5_READOUT window_ns=0.02 events=16 particles_in=90488 particles_out=50433 particles_reattached=0 tracker_hits_in=88101 tracker_hits_out=21576 cells_in=784437 cells_out=218671 contributions_in=3701620 contributions_out=1674775 tracker_hits_relinked=2 contributions_relinked=98 lost_links=0 fi
+tail: cannot open '/tmp/g5links.PejOWY/win16/w015/cmp.txt' for reading: No such file or directory
+tail: cannot open '/tmp/g5links.PejOWY/win16/w001/cmp.txt' for reading: No such file or directory
+tail: cannot open '/tmp/g5links.PejOWY/win16/w002/cmp.txt' for reading: No such file or directory
+window 0.02 ns, win16:  10 BIT-IDENTICAL 6 DIFFERENT 
+     13 contributions_relinked above 0
+      3 tracker_hits_relinked above 0
+     13 window_ns=0.02
+[13:01:52 nid004352] node done, failed=1
+pgo-tls-name-89643cfb8210 rc=1
