@@ -5,6 +5,7 @@
 #    the random stream and the primary vertex of the same event of the reference. The build comes from G5_BUILD_CACHE.
 # 2. The window (G5_WINDOW, G5_WINDOW_BIN) and the chain after Geant4 for the candidate and for the reference, whose
 #    Geant4 output is taken from G5_WINDOW_REF_G4.
+# 3. bench/gate/options_active.py: the options of the variant were active in every run; if not, the script fails.
 # Outputs: $G5_SCRATCH/window_gate/{cand_g4,cand_chain,ref_chain}; summaries in <result dir>/summaries_{cand,ref}.
 res="${1:?result dir}"; v="${2:?variant}"; shift 2
 here="$(dirname "${BASH_SOURCE[0]}")"
@@ -32,4 +33,9 @@ for arm in cand ref; do
     # The summaries exist: the windowed copy and Pandora's input are the two large files, made again by this script.
     for r in "$@"; do rm -f "$out/${arm}_chain/runs/$((r - 1000))"/{edm4hep,sim_with_tracks}.root; done
 done
+# A candidate whose options never reached Geant4 is stock and would pass: look in its logs, files and summaries.
+G5_G4DATA="${G5_G4DATA:-/tmp}" G5_MOUNTS="$G5_MOUNTS:$(dirname "$G5_WINDOW_REF_G4")" inimage python3 "$G5_REPO_DIR/bench/gate/options_active.py" \
+    --g4 "$out/cand_g4" --ref-g4 "$G5_WINDOW_REF_G4" --runs "$@" --walk "${V_WALK:-none}" --limit "${V_LATE:?}" \
+    --ref-summaries "$res/summaries_ref" --test-summaries "$res/summaries_cand" --json "$res/options_active_$h.json" \
+    > "$res/options_active_$h.txt" 2>&1 || { stamp "options of the candidate not confirmed"; tail -5 "$res/options_active_$h.txt"; exit 1; }
 stamp "done: $*"
