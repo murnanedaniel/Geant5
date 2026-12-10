@@ -4,14 +4,14 @@
 # The window and the digitisation stage run for both samples at once in node-local /tmp (memory), and only the
 # summaries, the counters (window.json) and the results of the checks are kept. Pandora does not run: the cells and
 # the particle-flow objects do not depend on the truth rule. Environment as bench/jobs/window_gate_node.sh.
-# G5_OBSERVE_INPUT=<hepmc3> G5_OBSERVE_SKIP=<n> G5_OBSERVE_EVENTS=<n>: also run stock Geant4 with --late-observe.
+# G5_OBSERVE_EVENTS=<n>: also run stock Geant4 with --late-observe on the first n events of the first run id.
 res="${1:?result dir}"; g4c="${2:?cand g4}"; g4r="${3:?ref g4}"; ev="${4:?events}"; shift 4
 source "$(dirname "${BASH_SOURCE[0]}")/node_setup.sh"
 : "${G5_WINDOW:?}" "${G5_WINDOW_BIN:?}" "${G5_REF_INPUT:?}"
 t=/tmp/g5window; h="$(hostname)"; mkdir -p "$res" "$t"; n=0
 export G5_REF_STAGES=digi G5_REF_EVENTS="$ev" G5_CML_MOUNTS="$G5_CML_MOUNTS:$t" G5_WINDOW_TRUTH="${G5_WINDOW_TRUTH:-birth}"
-if [ -n "${G5_OBSERVE_INPUT:-}" ]; then
-    inimage python3 "$G5_REPO_DIR/stack/ddsim_golden.py" --input "$G5_OBSERVE_INPUT" --output "$t/observe/edm4hep.root" --skip "$G5_OBSERVE_SKIP" \
+if [ -n "${G5_OBSERVE_EVENTS:-}" ]; then
+    inimage python3 "$G5_REPO_DIR/stack/ddsim_golden.py" --input "$G5_REF_INPUT/$1.hepmc" --output "$t/observe/edm4hep.root" --seed "$1" \
         --events "$G5_OBSERVE_EVENTS" --threads "${G5_OBSERVE_THREADS:-64}" --late-observe 25.5 > "$res/observe_$h.log" 2>&1 &
 fi
 pids=()
