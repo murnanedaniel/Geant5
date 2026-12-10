@@ -277,7 +277,7 @@ not pinned to cores, as in the other long runs.
 | 64 x 4 | 256 | 20,592 | 174.8 | 21,588 | 41.46 | 239.3 | 266.6 |
 
 The three layouts that fill the node agree in the loop to 0.5%, so the choice between them is about memory and start-up.
-With 16 processes, going from 8 to 16 threads gives 13.5% more events per node-hour. The summed RSS grows by
+The 16 x 16 layout gives 13.5% more events per node-hour than the present one. The summed RSS grows by
 55.5 GiB. That layout needed the least memory of the three in this job. It is also the only one with the 1,024 events per
 process that the ledger convention asks for, so it has the ledger row. Each layout ran once, on its own
 node, so differences of 2% between the full layouts do not rank them. Fewer events per process also raise the share of
