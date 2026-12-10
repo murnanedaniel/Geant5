@@ -171,6 +171,12 @@ def main(argv=None):
     g4 = sorted({os.path.dirname(p) for p in libs if os.path.basename(p).startswith("libG4processes")})
     dd = sorted({os.path.dirname(p) for p in libs if os.path.basename(p).startswith("libDDG4.so")})
     print("G5_LIBS geant4=%s dd4hep=%s" % (",".join(g4), ",".join(dd)), flush=True)
+    # Every log states whether the limit on late tracks acted (bench/window/limit_check.py).
+    if a.late_limit > 0:
+        import ctypes
+        ctypes.CDLL("libGeant5Bench.so").g5_window_report()
+    else:
+        print("G5_WINDOW off", flush=True)
     u = os.times()
     print("G5_DDSIM_DONE rc=%s wall_s=%.3f user_s=%.3f sys_s=%.3f events=%d threads=%d"
           % (rc, wall, u.user, u.system, a.events, a.threads), flush=True)

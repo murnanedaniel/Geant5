@@ -10,6 +10,7 @@ res="${1:?result dir}"; v="${2:?variant}"; shift 2
 here="$(dirname "${BASH_SOURCE[0]}")"
 source "$here/node_setup.sh"
 source "$here/buildopt_variants.sh"
+export G5_GIT_COMMIT="$(git -C "$G5_REPO_DIR" rev-parse HEAD)$(git -C "$G5_REPO_DIR" status --porcelain | head -1 | sed 's/.*/-dirty/')"
 : "${G5_WINDOW:?}" "${G5_WINDOW_BIN:?}" "${G5_WINDOW_REF_G4:?}" "${G5_REF_INPUT:?}" "${G5_BUILD_CACHE:?}"
 variant "$v" || exit 2
 b="${V_BUILD_OF:-$v}"; key="${G5_WINDOW_BUILD_KEY:?key of the build in G5_BUILD_CACHE}"
@@ -32,4 +33,7 @@ for arm in cand ref; do
     # The summaries exist: the windowed copy and Pandora's input are the two large files, made again by this script.
     for r in "$@"; do rm -f "$out/${arm}_chain/runs/$((r - 1000))"/{edm4hep,sim_with_tracks}.root; done
 done
+python3 "$G5_REPO_DIR/bench/window/limit_check.py" --limit "${V_LATE:-0}" --cand-g4 "$out/cand_g4" --ref-g4 "$G5_WINDOW_REF_G4" \
+    --cand-chain "$out/cand_chain/runs" --ref-chain "$out/ref_chain/runs" --runs "$@" > "$res/limit_check_$h-$1.txt" \
+    || { stamp "limit check failed"; cat "$res/limit_check_$h-$1.txt"; exit 1; }
 stamp "done: $*"

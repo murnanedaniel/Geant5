@@ -26,7 +26,8 @@
 namespace dd4hep {
   namespace sim {
     namespace {
-      std::atomic<long> g_stopped{0}, g_born{0};
+      std::atomic<long> g_stopped{0}, g_born{0}, g_steps{0};
+      std::atomic<double> g_limit{0};  // the limit an action really used, set in its first call
       // t - |x|/c > limit, without a square root for the bulk of the steps (t <= limit is enough to pass).
       inline bool late(double t, const G4ThreeVector& x, double limit) {
         const double d = t - limit;
@@ -37,16 +38,19 @@ namespace dd4hep {
     class G5WindowStepAction : public Geant4SteppingAction {
       double m_limit{0};
       int m_defer{0};
+      bool m_seen{false};
 
     public:
       G5WindowStepAction(Geant4Context* ctx, const std::string& name) : Geant4SteppingAction(ctx, name) {
         declareProperty("Limit", m_limit);
         declareProperty("Defer", m_defer);
       }
-      ~G5WindowStepAction() override {
-        std::printf("G5_WINDOW limit_ns=%g defer=%d stopped=%ld born_late=%ld\n", m_limit, m_defer, g_stopped.load(), g_born.load());
-      }
       void operator()(const G4Step* step, G4SteppingManager*) override {
+        if (!m_seen) {
+          m_seen = true;
+          g_limit.store(m_limit);
+          g_steps.fetch_add(1);
+        }
         const G4StepPoint* post = step->GetPostStepPoint();
         if (!late(post->GetGlobalTime(), post->GetPosition(), m_limit)) return;
         G4Track* track = step->GetTrack();
@@ -80,6 +84,14 @@ namespace dd4hep {
       }
     };
   }
+}
+// The record of the limit in the log of a run, called by stack/ddsim_golden.py after the event loop. The actions of
+// worker threads are not destroyed in every run, so a message from a destructor can be missing. limit_ns is the value
+// the stepping action used, not the option; actions is the number of stepping actions that saw a step (one per thread).
+extern "C" void g5_window_report() {
+  using namespace dd4hep::sim;
+  std::printf("G5_WINDOW limit_ns=%g actions=%ld stopped=%ld born_late=%ld\n", g_limit.load(), g_steps.load(), g_stopped.load(), g_born.load());
+  std::fflush(stdout);
 }
 using namespace dd4hep::sim;
 DECLARE_GEANT4ACTION(G5WindowStepAction)
