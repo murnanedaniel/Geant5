@@ -1,0 +1,56 @@
+model cap128 100, 256 110
+   16 slots x 16 cores, 16 runs: 26.50 node-ms,  3420 s, +0.0%
+   16 slots x 16 cores, 32 runs: 26.48 node-ms,  6851 s, -0.1%
+   16 slots x 16 cores, 64 runs: 26.37 node-ms, 13684 s, -0.5%
+   18 slots x 16 cores, 18 runs: 26.34 node-ms,  3824 s, -0.6%
+   20 slots x 16 cores, 20 runs: 26.19 node-ms,  4226 s, -1.2%
+   20 slots x 16 cores, 40 runs: 26.20 node-ms,  8480 s, -1.1%
+   24 slots x 16 cores, 24 runs: 25.97 node-ms,  5037 s, -2.0%
+   24 slots x 16 cores, 48 runs: 26.08 node-ms, 10139 s, -1.6%
+   24 slots x 16 cores, 96 runs: 25.89 node-ms, 20176 s, -2.3%
+   32 slots x  8 cores, 32 runs: 25.82 node-ms,  6679 s, -2.6%
+   32 slots x 16 cores, 32 runs: 25.80 node-ms,  6674 s, -2.6%
+   32 slots x 16 cores, 64 runs: 25.78 node-ms, 13375 s, -2.7%
+   40 slots x  8 cores, 40 runs: 25.81 node-ms,  8352 s, -2.6%
+model cap128 90, 256 110
+   16 slots x 16 cores, 16 runs: 26.53 node-ms,  3425 s, +0.0%
+   16 slots x 16 cores, 32 runs: 26.53 node-ms,  6864 s, -0.0%
+   16 slots x 16 cores, 64 runs: 26.45 node-ms, 13722 s, -0.3%
+   18 slots x 16 cores, 18 runs: 26.37 node-ms,  3827 s, -0.6%
+   20 slots x 16 cores, 20 runs: 26.21 node-ms,  4229 s, -1.2%
+   20 slots x 16 cores, 40 runs: 26.23 node-ms,  8491 s, -1.1%
+   24 slots x 16 cores, 24 runs: 25.99 node-ms,  5039 s, -2.1%
+   24 slots x 16 cores, 48 runs: 26.10 node-ms, 10147 s, -1.6%
+   24 slots x 16 cores, 96 runs: 25.92 node-ms, 20197 s, -2.3%
+   32 slots x  8 cores, 32 runs: 25.85 node-ms,  6687 s, -2.6%
+   32 slots x 16 cores, 32 runs: 25.81 node-ms,  6676 s, -2.7%
+   32 slots x 16 cores, 64 runs: 25.79 node-ms, 13381 s, -2.8%
+   40 slots x  8 cores, 40 runs: 25.83 node-ms,  8359 s, -2.7%
+model cap128 110, 256 110
+   16 slots x 16 cores, 16 runs: 26.47 node-ms,  3416 s, +0.0%
+   16 slots x 16 cores, 32 runs: 26.44 node-ms,  6840 s, -0.1%
+   16 slots x 16 cores, 64 runs: 26.31 node-ms, 13652 s, -0.6%
+   18 slots x 16 cores, 18 runs: 26.32 node-ms,  3821 s, -0.5%
+   20 slots x 16 cores, 20 runs: 26.18 node-ms,  4224 s, -1.1%
+   20 slots x 16 cores, 40 runs: 26.17 node-ms,  8471 s, -1.1%
+   24 slots x 16 cores, 24 runs: 25.97 node-ms,  5035 s, -1.9%
+   24 slots x 16 cores, 48 runs: 26.06 node-ms, 10133 s, -1.5%
+   24 slots x 16 cores, 96 runs: 25.87 node-ms, 20160 s, -2.3%
+   32 slots x  8 cores, 32 runs: 25.79 node-ms,  6672 s, -2.5%
+   32 slots x 16 cores, 32 runs: 25.79 node-ms,  6672 s, -2.5%
+   32 slots x 16 cores, 64 runs: 25.77 node-ms, 13369 s, -2.6%
+   40 slots x  8 cores, 40 runs: 25.79 node-ms,  8347 s, -2.6%
+model cap128 80, 256 120
+   16 slots x 16 cores, 16 runs: 26.65 node-ms,  3439 s, +0.0%
+   16 slots x 16 cores, 32 runs: 26.68 node-ms,  6902 s, +0.1%
+   16 slots x 16 cores, 64 runs: 26.63 node-ms, 13817 s, -0.1%
+   18 slots x 16 cores, 18 runs: 26.45 node-ms,  3839 s, -0.7%
+   20 slots x 16 cores, 20 runs: 26.27 node-ms,  4240 s, -1.4%
+   20 slots x 16 cores, 40 runs: 26.33 node-ms,  8523 s, -1.2%
+   24 slots x 16 cores, 24 runs: 26.03 node-ms,  5048 s, -2.3%
+   24 slots x 16 cores, 48 runs: 26.17 node-ms, 10173 s, -1.8%
+   24 slots x 16 cores, 96 runs: 25.99 node-ms, 20252 s, -2.5%
+   32 slots x  8 cores, 32 runs: 25.94 node-ms,  6709 s, -2.7%
+   32 slots x 16 cores, 32 runs: 25.85 node-ms,  6686 s, -3.0%
+   32 slots x 16 cores, 64 runs: 25.83 node-ms, 13402 s, -3.1%
+   40 slots x  8 cores, 40 runs: 25.90 node-ms,  8381 s, -2.8%

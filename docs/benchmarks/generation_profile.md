@@ -135,8 +135,9 @@ measurement has not been made. It is on hold.
 At the end of a run some cores of its slot are idle, and at the end of a wave whole slots are empty. Together this is 2.4
 node-ms per event. More runs than 16 fill these threads, and every run stays exactly the same.
 
-We first estimated the gain with a model. It replays the recorded CPU of every channel job of the 48 `-O3` runs and shares the
-node between the running jobs. It finds -2.0% for 24 runs. Even 32 runs give only -2.6%. The gain is small because
+We first estimated the gain with a model (`bench/generation/gen_packing_model.py`). It replays the recorded CPU of every channel job of the 48 `-O3` runs and shares the
+node between the running jobs. It finds -2.0% for 24 runs. Even 32 runs give only -2.6%. Other assumptions on the throughput of hardware threads move both by at most 0.4
+points. The model puts the cost of 16 runs at 26.5 node-ms, below the measured 28.3, so only its changes are used. The gain is small because
 a hardware thread on a full node runs at about 0.43 of its speed on a nearly idle one. So an idle thread costs much less than its share.
 
 The measurement has 24 runs of 16 cores, with the build without fused multiply-add:

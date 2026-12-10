@@ -117,7 +117,7 @@ Where the CPU of event generation goes, and two exact changes, discussed in `doc
 `prof_*` are the sample counts per function, their groups and the pack results. The counts hold no sampling period, so shares between
 programs are wrong in them (see the page). `split_*.json` is the node-time split, `identical*.json` the comparison record by record
 (`bench/generation/gen_identical.py`), and `generation_phase.json` the CPU of the channel jobs. The shower of all runs of `o3_n1` failed, so
-that file has no events.
+that file has no events. `packing_model.txt` is the output of `bench/generation/gen_packing_model.py` for four assumptions.
 
 ## generation-o3-2026-12-10
 
