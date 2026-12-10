@@ -58,14 +58,14 @@ pool() { # pool <tag> <arm> <bench.py arguments>
     python3 -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1]))["pool"]["all_ok"] is True else 1)' "$res/$tag.json" \
         || { stamp "pool $tag failed"; return 1; }
     # The pool must have run on the CLHEP of its arm, and on no other.
-    case "$arm" in ref*) grep -q "^/spack/.*$so" "$res/clhep_$tag.txt" && ! grep -q g5install "$res/clhep_$tag.txt" ;;
-        *) grep -q "/tmp/g5install/clhep-$arm" "$res/clhep_$tag.txt" && ! grep -q "^/spack/.*/$so" "$res/clhep_$tag.txt" ;; esac \
+    case "$arm" in ref*) [ "$(grep -c . "$res/clhep_$tag.txt")" = 1 ] && grep -q "^/spack/.*/$so\$" "$res/clhep_$tag.txt" ;;
+        *) [ "$(cat "$res/clhep_$tag.txt")" = "$(preload "$arm" | cut -d: -f1)" ] ;; esac \
         || { stamp "pool $tag: unexpected CLHEP: $(cat "$res/clhep_$tag.txt")"; return 1; }
     stamp "pool $tag: arm $arm, $(grep -c "G5_DDSIM_DONE rc=0" "$res/logs_$tag.txt") workers ended well"
 }
 digest() { # digest <tag>: fingerprint of every event and collection
     inimage bash -c 'set -e; ls "$0"/*/edm4hep.root | xargs -P 32 -I{} sh -c "python3 $1/bitwise.py fingerprint {} -o {}.fp.json >/dev/null"
-        python3 $1/bitwise.py merge $(ls "$0"/*/edm4hep.root.fp.json | sort) -o "$2"' "$scr/$1" "$gate" "$res/fingerprint_$1.json"
+        python3 $1/bitwise.py merge $(ls "$0"/*/edm4hep.root.fp.json | sort) -o "$2"' "$scr/$1" "$gate" "$res/fingerprint_$1.json" || return 1
     stat -c '%s %n' "$scr/$1"/*/edm4hep.root > "$res/output_bytes_$1.txt"
 }
 compare() { # compare <reference tag> <candidate tag> <events>
@@ -73,6 +73,7 @@ compare() { # compare <reference tag> <candidate tag> <events>
     python3 -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1]))["events_compared"] == int(sys.argv[2]) else 1)' \
         "$res/bitwise_$1_vs_$2.json" "$3" || v="gate incomplete"
     echo "$1 vs $2: $v" | tee -a "$res/identity.txt"
+    [ "$v" = BIT-IDENTICAL ]
 }
 cores() { seq "$1" 4 $((${C_CORES:-128} - 1)) | paste -sd,; }  # every fourth core of both sockets
 sp="${C_SERIAL_PROCS:-32}"; se="${C_SERIAL_EVENTS:-8}"; arms="${C_SCREEN:-ref flags patched ref2}"
@@ -83,12 +84,14 @@ count)
     extra_preload="$scr/libcount_engine.so" pool count ref --procs "$sp" --threads 1 --events-per-proc "$se" --seed 1001 --pin compact --core-list "$(cores 0)" || exit 1
     grep G5_ENGINE "$res/logs_count.txt" | head -3 ;;
 build)
-    sum="$({ cat "$here"/stack/patches/clhep/*.patch "$here/stack/build_clhep.sh"; echo "$base"; } | sha256sum | cut -c1-12)"; tarf="$cache/clhep-$sum.tar"
+    sum="$({ cat "$here"/stack/patches/clhep/*.patch "$here/stack/build_clhep.sh"; echo "$base $G5_PROD_TAR $sp ${C_TRAIN_EVENTS:-2}"
+        sed -n 's/^G5_IMAGE_DIGEST=//p' "$here/stack/image.env"; (cd "$src" && tar --sort=name --mtime=@0 --owner=0 --group=0 -cf - .); } | sha256sum | cut -c1-12)"; tarf="$cache/clhep-$sum.tar"
     if [ -f "$tarf" ]; then tar -xf "$tarf" -C /tmp/g5install || exit 1; echo "from $tarf" >> "$res/code.txt"; else
         for a in flags patched; do clhep_build $a gen || { stamp "build $a gen failed"; exit 1; }; done
-        k=0; for a in flags patched; do
+        k=0; pids=""; for a in flags patched; do
             pool "train_$a" "$a-gen" --procs "$sp" --threads 1 --events-per-proc "${C_TRAIN_EVENTS:-2}" --first-event 512 --seed 5001 --pin compact --core-list "$(cores $k)" &
-            k=$((k + 1)); done; wait
+            pids="$pids $!"; k=$((k + 1)); done
+        for p in $pids; do wait "$p" || { stamp "training failed"; exit 1; }; done
         for a in flags patched; do
             t="clhep-$a"; [ "$(grep -c "G5_DDSIM_DONE rc=0" "$res/logs_train_$a.txt")" = "$sp" ] || { stamp "training $a failed"; exit 1; }
             # GCC looks for the profile of an object at its own path: the second build uses the same directory, empty
@@ -97,6 +100,7 @@ build)
             ( cd "/tmp/g5build/$t.gen" && find . -name '*.gcda' | sort > "$res/profile_files_$a.txt" && tar -cf "$scr/profile_$a.tar" -T "$res/profile_files_$a.txt" ) || exit 1
             tar -xf "$scr/profile_$a.tar" -C "/tmp/g5build/$t" && clhep_build $a use || { stamp "build $a use failed"; exit 1; }
             echo "$a: $(wc -l < "$res/profile_files_$a.txt") profile files, sha256 $(sha256sum "$scr/profile_$a.tar" | cut -c1-12); profile missing for $(grep -o "/CLHEP.dir/[^ ]*gcda" "$res/build_${a}_use.log" | sort -u | wc -l) objects of the library" | tee -a "$res/code.txt"
+            ! grep -q "/CLHEP.dir/[^ ]*gcda.*not found" "$res/build_${a}_use.log" || { stamp "$a: objects without a profile"; exit 1; }
             cp "$scr/profile_$a.tar" "$cache/profile-$a-$sum.tar"
         done
         tar -cf "$tarf.tmp" -C /tmp/g5install clhep-flags-use clhep-patched-use && mv "$tarf.tmp" "$tarf"
@@ -108,23 +112,25 @@ build)
         stamp "$a: $(wc -l < "$res/undefined_$a.txt") undefined CLHEP symbols"; [ ! -s "$res/undefined_$a.txt" ] || exit 1
     done ;;
 screen)
-    k=0; for a in $arms; do
+    k=0; pids=""; for a in $arms; do
         pool "screen_$a" "$a" --procs "$sp" --threads 1 --events-per-proc "$se" --seed 1001 --pin compact --core-list "$(cores $k)" --keep-output &
-        k=$((k + 1)); done; wait
+        pids="$pids $!"; k=$((k + 1)); done
+    for p in $pids; do wait "$p" || { stamp "screen failed"; exit 1; }; done
     for a in $arms; do
         [ "$(grep -c "G5_DDSIM_DONE rc=0" "$res/logs_screen_$a.txt")" = "$sp" ] || { stamp "screen $a failed"; exit 1; }
         digest "screen_$a" || exit 1; done
     for a in $arms; do [ "$a" = ref ] && continue
-        compare screen_ref "screen_$a" $((sp * se))
+        compare screen_ref "screen_$a" $((sp * se)) || differ=1
         python3 "$G5_PROD_DIR/bench/paired_timing.py" "$res/plugin_screen_ref" "$res/plugin_screen_$a" --json "$res/timing_$a.json" > /dev/null || exit 1
         python3 -c 'import json,sys; t=json.load(open(sys.argv[1]))["loop"]; print(sys.argv[2], "against ref: log ratio", t["mean_log_ratio"], "+-", t["stderr_log_ratio"], "pairs", t["pairs"])' "$res/timing_$a.json" "$a" | tee -a "$res/timing.txt"
-    done ;;
+    done
+    [ -z "${differ:-}" ] || { stamp "screen: output differs"; exit 1; } ;;
 gate)
     g="${C_GATE_ARM:?}"; gp="${C_GATE_PROCS:-16}"; gt="${C_GATE_THREADS:-16}"; ge="${C_GATE_EVENTS:-16}"
     dd="$G5_DD4HEP_PREFIX"; export G5_DD4HEP_PREFIX="/tmp/g5install/$b-dd4hepmt"
     for a in ref "$g"; do pool "gate_$a" "$a" --procs "$gp" --threads "$gt" --events-per-proc "$ge" --seed 1001 --keep-output && digest "gate_$a" || exit 1; done
     export G5_DD4HEP_PREFIX="$dd"
-    compare gate_ref "gate_$g" $((gp * ge)) ;;
+    compare gate_ref "gate_$g" $((gp * ge)) || { stamp "gate: output differs"; exit 1; } ;;
 pools)
     n=0; for a in $(echo "${C_POOLS:?}" | tr + ' '); do n=$((n + 1))
         pool "pool${n}_$a" "$a" --procs "${C_POOL_PROCS:-16}" --threads "${C_POOL_THREADS:-16}" --events-per-proc "${C_POOL_EVENTS:-128}" --same-events --seed 3001 || exit 1; done ;;

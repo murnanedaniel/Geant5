@@ -6,26 +6,26 @@
  
 +    // The engine of this thread, or null before its first use. getTheEngine() is called for
 +    // every random number, and this pointer spares it the lookup of the defaults object.
-+    // Every change of defaults::theEngine sets it.
++    // Every change of defaults::theEngine sets it first: the change can destroy the old engine.
 +    static CLHEP_THREAD_LOCAL HepRandomEngine* theCurrentEngine = nullptr;
 +
      struct defaults {
  
        defaults()
-@@ -53,10 +58,12 @@
+@@ -52,10 +57,12 @@
+       defaults const& operator=(defaults const&) = delete;
  
        void  resetEngine( HepRandomEngine * newEngine ) {
++        theCurrentEngine = newEngine;
          theEngine.reset( newEngine );
-+        theCurrentEngine = theEngine.get();
        }
  
        void  resetEngine( HepRandomEngine & newEngine ) {
++        theCurrentEngine = &newEngine;
          theEngine.reset( &newEngine, do_nothing_deleter() );
-+        theCurrentEngine = theEngine.get();
        }
  
-       bool  ensureInitialized()  {
-@@ -269,12 +276,14 @@
+@@ -269,12 +276,15 @@
  
  HepRandomEngine * HepRandom::getTheEngine()
  {
@@ -36,8 +36,10 @@
  
  void HepRandom::setTheEngine (HepRandomEngine* theNewEngine)
  {
-   theDefaults().theEngine.reset( theNewEngine, do_nothing_deleter() );
+-  theDefaults().theEngine.reset( theNewEngine, do_nothing_deleter() );
++  defaults& d = theDefaults();
 +  theCurrentEngine = theNewEngine;
++  d.theEngine.reset( theNewEngine, do_nothing_deleter() );
  }
  
  void HepRandom::saveEngineStatus( const char filename[] )
