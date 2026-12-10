@@ -43,6 +43,6 @@ Result of job 62960863, 256 threads on one node, three repeats:
 | angle, path above 0.01 mean free paths | 228 ns | 168 ns | 0.59% |
 | loop, 8 numbers | 14.6 ns | 16.4 ns | no saving |
 
-No bit differs, in 3 x 1.02 billion function values and in all results. The pairs save a quarter of the time of the functions, but only half of the calls can be paired, and the processor already works on independent calls
+No bit differs, in 3 x 1.02 billion function values and in all results. The pairs save a quarter of the time of the functions, but some of the functions need the result of another one, and the processor already works on independent calls
 at the same time. The loop does not gain, because the sum has to be made in order. The saving is at most 0.6%, below the 1.0% we asked for, so we stop here. The inputs are made up, so
 the numbers are for the functions and not for Geant4 itself.
