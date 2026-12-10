@@ -4,31 +4,32 @@ Work package 5, 2026-12-09. Follow-up of [GPU transport: first measurements](gpu
 golden event cost if a CPU node transports everything but the electromagnetic showers in the calorimeters, and a GPU
 node transports those showers afterwards from a file?
 
-Short answer: about 91 node-ms per event is our estimate with start-up and the merge of the outputs included, against
-about 111 for Geant4 alone with the same time limit and the slab walk of work package 10. The output of the second pass
-does not meet the physics limit yet.
+Short answer: about 92 node-ms per event is our projection with start-up and the merge of the outputs included, against
+about 111 for Geant4 alone. All rows of the table stop tracks at a retarded time of 25.5 ns, except where stated. The output of
+the second pass is not qualified.
 
 | Route | node-ms per event | |
 |---|---|---|
-| two passes, event loops only | 75.0 | 26.0 on the CPU node, 49.0 on the GPU node |
-| two passes with start-up, idle tails and merge | 91 | estimate from separate jobs (section 5) |
-| Geant4 alone, time limit, slab walk, 16 threads per process | 108.8 | steady part, job 62943452. Pools of work package 10 gave 116.2 |
-| the same with start-up | 111 | 2.2 for start and exit at 1,024 events per process |
-| Geant4 alone, time limit, 8 threads per process, no walk | 141.6 | long run |
+| two passes, event loops only | 74.1 | 26.0 on the CPU node, 48.1 on the GPU node |
+| the same, tracker and muon steps delivered track by track | 92.5 | 26.0 and 66.5. The physics of section 8 comes from this GPU run |
+| two passes with start-up and merge, first variant | 92 | projection from separate jobs to 1,024 events per process (section 5) |
+| Geant4 alone, slab walk, 16 threads per process | 108.8 | steady part, job 62943452. Pools of work package 10 gave 116.2 |
+| the same with start-up | 111 | the same projection |
+| Geant4 alone, 8 threads per process, no walk | 141.6 | long run |
 
 The slab walk leaves the Geant4 output bit-identical. Both routes use it here. The first version of this page gave a gain
 of 1.8 times. It compared event loops alone with a slower Geant4.
 
-State of the physics: the gate of the project (0.1% after the later stages) was not run. The measured differences to Geant4
-in the second pass are already larger than that. The ECal endcap energy is low by 0.41 (0.09)%, and the cells are low in all
-calorimeters (section 8). This output would fail.
+State of the physics: the gate of the project (0.1% after the later stages) was not run. On merged whole events, with the first pass
+in common, the ECal endcap energy is 0.41 (0.09)% below that of Geant4 in both passes. The cells are low in all calorimeters (section 8).
+Shifts of this size before the later stages are the reason for concern.
 
-The merge of the two outputs works. Geant4 split in two agrees with unsplit Geant4 on 256 events, within errors of
-0.6 to 3% for most hit quantities. There is no ledger row, because the second pass has no run with 1,024 events per
-process.
+The merge of the two outputs works. For Geant4 split in two, the hit quantities agree with unsplit Geant4 within 2.3 standard errors on
+256 events. The truth record has 9.8 (0.8)% fewer particles. There is no ledger row, because the second pass has no run with 1,024
+events per process.
 
 A correction: earlier text here let the hits look like the difference between 48.5 and 32.0 node-ms. Those two runs also
-differ in the size of the batch. In the same layout the hits cost 6.7 node-ms (section 3).
+differ in the size of the batch. In the 8 x 8 layout with one event per batch the hits cost 6.7 node-ms (section 3).
 
 ## 1. First pass: the host floor
 
@@ -112,21 +113,22 @@ with one event per batch, 8 x 8, gives:
 | hits copied to the host and dropped there | 43.6 |
 | no hits | 39.6, 39.7 |
 
-So the hits cost 6.7: 4.0 to select and copy them, 2.7 to process them on the host. The rest is transport.
+So the hits cost 6.7 in this layout: 4.0 to select and copy them, 2.7 to process them on the host. The rest is transport, the start
+of the batches and other work of the event loop.
 
 Much of the transport time goes to iterations that carry few tracks. Iterations with fewer than 10,000 tracks take 38% of
-the time for 6% of the steps. An iteration costs about 0.8 to 1 ms plus 9 ns per track with one stream per GPU. Larger batches
-help, as long as no hits return:
+the time for 6% of the steps (`fac_62943697/fac.txt`). With one stream per GPU and large batches an iteration costs
+about 1 ms plus 9 ns per track. Larger batches help when no hits return:
 
-| Events per batch, one stream per GPU, no hits | Time in step iterations, node-ms per event |
-|---|---|
-| 1 | 142 |
-| 8 | 40.3 |
-| 32 | 28.4 |
-| very large, from the cost per track | about 21 |
+| Events per batch, 4 processes x 1 thread, no hits | Event loop, steady | Step iterations only |
+|---|---|---|
+| 1 | 151.9 | 142 |
+| 8 | 49.4 | 40.3 |
+| 32 | 38.9 | 28.4 |
+| very large, from the cost per track | | about 21 |
 
-With hits on the host the same batches are slower (86.8 and 167.1 in the table above), because few host threads then process
-the hits of many events.
+The loop also holds the start of the batch, 7.7 to 9.4 node-ms on one host thread. With hits the cost grows with the batch. The 4 x 4 rows of the first
+table differ by 54.8 for that reason: few host threads process the hits of many events.
 
 An event takes 9.3 million steps on the device. 6.2 million are photon steps, and 5.2 million of those only cross a boundary. With
 8 events per batch the kernels take 164 ms of one GPU per event:
@@ -148,10 +150,10 @@ An event takes 9.3 million steps on the device. 6.2 million are photon steps, an
 | tracks sorted by action | 56.3 |
 | no multiple scattering, a bound and not an option | 41.4 |
 
-Several processes per GPU under MPS gave no result: the processes hung at the start.
+Several processes per GPU under MPS gave no result. All processes ran into the time limit of 240 s without an event loop.
 
-A slab walk for photons on the device would replace 4.5 of the 9.3 million steps. Their kernels take 53 of the 164 ms, which
-is the most it can save. It is not written.
+A slab walk for photons on the device would replace 4.5 of the 9.3 million steps. By share of steps, 53 ms of one GPU belong to them, or
+13 node-ms in this layout. That figure leaves out the cost of the walk and any change in the number of iterations. No such walk exists yet.
 
 The Geant4 twin of this pass, the same particles on a CPU node with the image's build, takes 16.7 CPU-s per event.
 
@@ -161,7 +163,7 @@ The Geant4 twin of this pass, the same particles on a CPU node with the image's 
 |---|---|---|---|
 | Geant4 alone, 25 ns limit | 151.0 | | 151.0 |
 | two passes, first pass at 16 x 8 | 35.3 | 48.5 | 83.8 |
-| two passes, first pass at 16 x 16 with the slab walk, second pass on 1,024 events | 26.0 | 49.0 | **75.0** |
+| two passes, limit of 25.5 ns in both, first pass at 16 x 16 with the slab walk | 26.0 | 48.1 | **74.1** |
 
 The figures are steady event-loop rates. The next section adds what they leave out.
 
@@ -183,19 +185,20 @@ errors, except for the muon barrel count at -11.9 (3.6)%.
 |---|---|---|
 | first pass, event loop, with the bank written | 26.0 | measured at 16 x 16 with the slab walk |
 | first pass, start and exit | 2.0 | 33 s per process, spread over 1,024 events per process |
-| second pass, event loop to the last event | 54.5 | measured on 1,024 events. Includes reading the bank, returning hits, writing EDM4hep |
+| second pass, event loop to the last event | 55.1 | measured on 256 events with the device limit. Includes reading the bank, returning hits, writing EDM4hep. 1,024 events without the limit gave 54.5 |
 | second pass, start-up | 6.4 | 52 s per process, spread over 1,024 events per process. The run itself had 128 |
 | sorting the bank | below 0.1 | 2 CPU-s per 1,024 events, if packed on a node. 5.5 if the node does nothing else |
 | merge of the two outputs | 2.0 | 0.26 CPU-s per event, if packed on 128 cores. The window and the truth cut that follow apply to both routes |
-| **sum** | **91** | estimate from separate jobs |
-| device time limit | 0 | 48.1 with it and 49.0 without, in separate jobs |
-| photonuclear hand-back, optional | 11 | 58.7 and 59.8 with it. The interaction rate was twice too high in those runs |
+| **sum** | **92** | projection from separate jobs |
+| tracker and muon steps track by track, optional | 18 | 66.5 against 48.0 in separate jobs, both with splines. Cause open |
+| photonuclear hand-back, optional | 11 | 58.7 and 59.8 with it. Its signals at 15 MeV were twice those of Geant4 (section 7) |
 
 | Topic | What was measured |
 |---|---|
 | GPU utilisation | 94 to 95% in the samples above zero, 51 to 56% over the whole run. The difference is mostly start-up |
 | Events per bank | one physics event per Geant4 event, because a batch mixes the hits of its events |
-| Time limit | the first pass used 25.0 ns, the second none. Later runs use 25.5 ns in both, as the CPU-only reference does |
+| Time limit | 25.5 ns in all rows of the sum. The runs of sections 1 to 3 used 25.0 ns in the first pass and, unless stated, no limit in the second |
+| Idle tail | the first-pass figure is its steady rate. Including start and tail, the pools of 512 events per process gave 30.5 and 30.9 for the first pass and 115.1 for Geant4 alone |
 | Waiting for the bank | not included. The two passes ran in separate jobs |
 
 Geant4 alone with the slab walk ran at 108.8 node-ms steady on 8,192 events in job 62943452. The 141.6 is the long run without
@@ -298,7 +301,7 @@ sample the interaction and Geant4 make the products. In these runs it lowered th
 We trace this to the cross section of tungsten. `G4GammaNuclearXS` of Geant4 11.3 does not use its data file for tungsten and
 takes the CHIPS parametrisation. Celeritas 0.7.1 reads the file. Our first correction failed in jobs 62943489 and 62943560. The
 data file of hydrogen starts at energy zero, and the correction built a logarithmic grid from it. The script has a fix that was not
-built or tested. The hand-back is on hold: it costs 11 node-ms, and inside the window the effect is below our errors.
+built or tested. The hand-back is on hold: it costs 11 node-ms, and the cell counts inside the window did not resolve a change.
 
 The bank particles also leave hits outside the calorimeters, and these differ much more:
 
@@ -317,7 +320,7 @@ These are hits of the second pass only. The share of them in a full event was no
 ## 8. The merge of the two outputs
 
 `bench/merge/merge_passes` adds the second-pass contributions to the first-pass cells by cell ID, appends the tracker
-hits and keeps the truth record of the first pass. Each bank record carries the index of its truth owner, and hits of the
+hits and keeps the truth record of the first pass. The truth cut that follows keeps particles with hits, so later counts depend on the hits of both passes. Each bank record carries the index of its truth owner, and hits of the
 second pass point to that owner. The readout window and the truth cut follow as for a normal file.
 
 Test: the same 256 golden events in one Geant4 pass, and split in two Geant4 passes and merged (job 62940067). Three of the
@@ -372,28 +375,30 @@ host and delivered them track by track. Same events, splines on the device:
 | long strips, barrel and endcap | +0.69 (0.24)%, +0.52 (0.37)% | +0.89 (0.29)%, +0.69 (0.38)% |
 | muon barrel and endcap | -1.4 (2.3)%, +0.2 (1.4)% | -13.2 (2.4)%, -1.3 (1.3)% |
 
-The split hits are gone. The short strips of the endcap and the muon barrel still differ, with no cause found. This run took 66.5
-node-ms per event against 48.0 for the run with mixed steps. We do not know why yet.
+The large excesses in the strips and the muon endcap are gone from the mean counts. The short strips of the endcap and the muon barrel
+still differ, with no cause found. This run took 66.5 node-ms per event. The run with splines and mixed steps took 48.0 in the same
+layout (job 62941406). Whether the order of delivery costs the difference was not tested.
 
 ## 9. What breaks, and what is open
 
 | Topic | State |
 |---|---|
-| Photonuclear interactions | Without the hand-back they are missing. Inside the window the effect is below the errors of 128 events, see section 7. Electronuclear interactions are not handed back. |
-| Tracker and muon hits | Particles that leave the calorimeters meet no field in this pass, which can explain missing energy in the strips. Not separated by a test. Split hits are cured by delivery track by track, at a cost (section 8). |
+| Photonuclear interactions | Without the hand-back they are missing. In the cell counts inside the window no change was resolved with 128 events, see section 7. Electronuclear interactions are not handed back. |
+| Tracker and muon hits | Particles that leave the calorimeters meet no field in this pass, which can explain missing energy in the strips. Not separated by a test. Delivery track by track removes most of the extra hits (section 8). |
 | Truth | Joined, with the difference of section 8. |
 | More than one physics event per Geant4 event | The hits of the batch are merged, so those rows are timing only. |
 | Seeding | We did not test whether the output of an event depends on the events around it on the device. |
-| Time limit | On the device since job 62941406. The runs of section 3 before that do not stop particles that pass the limit. |
+| Time limit | The second pass stops late particles only in runs marked with the device limit or with 25.5 ns in both passes. |
 | Order of hits | Free within a collection ([decision 0008](../decisions/0008-hit-order.md)). |
 | Standalone `celer-sim` | It stops with a memory fault on this geometry, on host and device, for our bank and for events that the plugin transports. We did not find the cause and used the plugin instead. |
-| Disk | 1 billion events would be 3.4 PB of bank. A CPU node writes about 95 MB/s. A heterogeneous Slurm job that streams the bank from CPU nodes to GPU nodes, about 3 to 4, would avoid the disk. Not tried. |
+| Disk | 1 billion events would be 3.4 PB of bank. At 26.0 node-ms per event a CPU node produces about 130 MB/s of bank on average. A heterogeneous Slurm job that streams the bank from CPU nodes to GPU nodes, about 1 to 2, would avoid the disk. Not tried. |
 
-Next step: sum the calorimeter cells on the device and return finished cells, with 32 events per batch. The measurements above
-predict about 33 node-ms per event for it. We continue with the GPU route only if it runs at 35 or less with hits, on 256
-events or more, with the cells of the host path.
+Next step: sum the calorimeter cells on the device and return finished cells, with 32 events per batch. We continue
+with the GPU route only if that runs at 35 node-ms per event or less with hits, on 256 events or more, and with the cells of the host path.
+The target is open: step iterations and batch starts of the run without hits already sum to 36.1, so the start of the batches has to overlap
+with the transport.
 
-Cost: 7.3 node-hours for the GPU track so far.
+Cost: 7.3 node-hours for the GPU track, up to job 62943697.
 
 ## Reproduce
 
