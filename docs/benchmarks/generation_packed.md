@@ -551,8 +551,8 @@ Written on 2026-12-10, before any of its runs. First we measure `-march=znver3` 
 (`-ffp-contract=off`). If its events are identical to the default build, it needs no gate. The second measurement is made
 only if that build loses most of the gain. Its terms are:
 
-- 48 new runs with `-O3 -march=znver3` in the layout of `bench/generation/o3.plan`. The 16 seeds of a node start at 91000003
-  on the first node, and at 92000003 and 93000003 on the others.
+- 48 new runs with `-O3 -march=znver3` in the layout of `bench/generation/o3.plan`. The first seed is 91000003 on the first node.
+  Each further node adds one million.
 - All 17 quantities, two standard errors, the same reference.
 - The verdict is taken on all 96 runs together. The new runs alone are shown but do not decide, because judging only a new
   sample after a failure would favour a pass.
