@@ -2,8 +2,9 @@
 // (docs/benchmarks/constant_field.md). Used by Geant5ZeroFieldDriver.cpp.
 //
 // The operations are those of G4IntegrationDriver, G4MagErrorStepper, G4ClassicalRK4 and G4Mag_UsualEqRhs for six variables, in the same
-// order. Only the value of the field is not asked again: for a point inside the constant region it is the known vector, and for every
-// other point the field object of Geant4 is asked. So a step may cross the edge of the region. Calls in which the stock code makes a second trial are left to it.
+// order, with the loops around them. Only the value of the field is not asked again: for a point inside the constant region it is the known vector, and for every
+// other point the field object of Geant4 is asked. So a step may cross the edge of the region. The
+// step sizes, the errors and the state of the track come from the functions of Geant4. Cases that end with a warning there are left to the stock driver.
 #pragma once
 #include "Geant5ZeroField.h"
 
@@ -17,7 +18,7 @@ namespace {
     bool holds(const double* x) const { return x[0] * x[0] + x[1] * x[1] < r2 && x[2] > zlo && x[2] < zhi; }
   } g_constant;
 
-  enum Trial { tDone, tChord, tError, tInitial, tNotPositive, kNTrial };
+  enum Trial { tDone, tLoop, tOther, kNTrial };   // done in one step, done with the loop for the accuracy, left to the stock driver
 
   struct Rk4 {
     const G4Mag_EqRhs* const eq;
@@ -67,43 +68,107 @@ namespace {
     }
   };
 
-  // G4ChordFinderDelegate::AdvanceChordLimitedImpl, if the first trial step is accepted
-  inline Trial constantChord(Rk4& rk, G4FieldTrack& t, double stepMax, double eps, double chord, double& est, double& ret) {
-    double y[G4FieldTrack::ncompSVEC], out[G4FieldTrack::ncompSVEC], d[6], mid[6], err[6];
-    const double h = std::min(stepMax, 0.999 * est);
-    if (!(h > 0.0)) return tNotPositive;
-    t.DumpToArray(y);
-    rk.rhs(y, d);
-    std::memcpy(out + 6, y + 6, sizeof out - 6 * sizeof(double));
-    rk.step(y, d, h, mid, out, err);
-    const double dist = distChord(mid, y, out);
-    if (!(dist < chord)) return tChord;
-    if (!(field_utils::absoluteError(out, err, h) < eps * h)) return tError;
-    if (dist > 0.0) {
-      const double e = h * std::sqrt(chord / dist);
-      if (e > 0.0) est = e;
+  // The step size functions of the stock driver are protected, so they are called through member pointers of a derived class.
+  struct Sizes : Stock {
+    using Stock::GrowStepSize2;
+    using Stock::ShrinkStepSize2;
+    static double shrink(const Stock* s, double h, double e2) { return (s->*(&Sizes::ShrinkStepSize2))(h, e2); }
+    static double grow(const Stock* s, double h, double e2) { return (s->*(&Sizes::GrowStepSize2))(h, e2); }
+  };
+
+  struct Path { double y[G4FieldTrack::ncompSVEC], length; };
+
+  // The loop of G4IntegrationDriver::AccurateAdvance and OneGoodStep. d is the derivative at the start. tOther: a case that ends with a warning
+  // in the stock code, or a step of zero, is left to it, and nothing has changed.
+  inline Trial accurateLoop(Rk4& rk, Stock* s, Path& p, double* d, double total, double eps, double first, double hmin, bool& good) {
+    const double start = p.length, end = start + total, small = std::min(eps * total, s->GetSmallestFraction() * start);
+    double h = first > CLHEP::perMillion * total && first < total ? first : total;
+    double mid[6], out[6], err[6];
+    for (int n = 0, most = s->GetMaxNoSteps(); n < most; ++n) {
+      if (n) rk.rhs(p.y, d);
+      double did = h, next;
+      if (h > hmin) {
+        double e2 = DBL_MAX;
+        for (int i = 0;; ++i) {
+          if (i == 100) return tOther;
+          rk.step(p.y, d, did, mid, out, err);
+          e2 = field_utils::relativeError2(p.y, err, std::max(did, hmin), eps);
+          if (e2 <= 1.0) break;
+          did = Sizes::shrink(s, did, e2);
+          if (p.length + did == p.length) return tOther;
+        }
+        next = Sizes::grow(s, did, e2);
+      } else {
+        if (!(h > 0.0)) return tOther;
+        rk.step(p.y, d, h, mid, out, err);
+        const double e = field_utils::absoluteError(out, err, h) / h;
+        next = s->ComputeNewStepSize(e / eps, h);
+      }
+      p.length += did;
+      std::memcpy(p.y, out, sizeof out);
+      if (h < small || p.length >= end) break;
+      h = std::max(next, hmin);
+      if (p.length + h > end) h = end - p.length;
     }
-    const double length = t.GetCurveLength() + h;
-    t.LoadFromArray(out, 6);
-    t.SetCurveLength(length);
-    ret = h;
+    good = p.length >= end;
     return tDone;
   }
 
-  // G4IntegrationDriver::AccurateAdvance, if one step does it
-  inline Trial constantAccurate(Rk4& rk, G4FieldTrack& t, double h, double eps, double hinitial, double hmin, double& ret) {
-    if (!(h > 0.0)) return tNotPositive;
-    if (hinitial > 0.0) return tInitial;
-    double y[G4FieldTrack::ncompSVEC], out[G4FieldTrack::ncompSVEC], d[6], mid[6], err[6];
-    t.DumpToArray(y);
-    rk.rhs(y, d);
-    std::memcpy(out + 6, y + 6, sizeof out - 6 * sizeof(double));
-    rk.step(y, d, h, mid, out, err);
-    if (h > hmin && !(field_utils::relativeError2(y, err, h, eps) <= 1.0)) return tError;
-    const double length = t.GetCurveLength() + h;
-    t.LoadFromArray(out, 6);
-    t.SetCurveLength(length);
-    ret = 1;
+  inline void store(G4FieldTrack& t, const Path& p) {
+    t.LoadFromArray(p.y, 6);
+    t.SetCurveLength(p.length);
+  }
+
+  // G4ChordFinderDelegate::AdvanceChordLimitedImpl with FindNextChord and NewStep
+  inline Trial constantChord(Rk4& rk, Stock* s, G4FieldTrack& t, double stepMax, double eps, double chord, double hmin, double& est, double& ret) {
+    Path p;
+    double d[6], mid[6], err[6], out[G4FieldTrack::ncompSVEC];
+    double h = std::min(stepMax, 0.999 * est), unconstrained = 0.0, dist;
+    if (!(h > 0.0)) return tOther;
+    t.DumpToArray(p.y);
+    p.length = t.GetCurveLength();
+    rk.rhs(p.y, d);
+    for (int n = 1;; ++n) {
+      if (n == 75) return tOther;
+      rk.step(p.y, d, h, mid, out, err);
+      dist = distChord(mid, p.y, out);
+      if (dist > 0.0) unconstrained = h * std::sqrt(chord / dist);
+      if (dist < chord) break;
+      const double next = s->GetFractionNextEstimate() * unconstrained;
+      if (!(next > 0.001 * h && next <= h)) return tOther;
+      h = std::min(next, s->GetFractionLast() * h);
+    }
+    const double dy = field_utils::absoluteError(out, err, h);
+    if (dy < eps * h) {
+      std::memcpy(p.y, out, 6 * sizeof(double));
+      p.length += h;
+      store(t, p);
+      ret = h;
+    } else {
+      const double relative = dy / (eps * h), start = p.length;
+      bool good;
+      const Trial w = accurateLoop(rk, s, p, d, h, eps, relative > 1 ? s->ComputeNewStepSize(relative, h) : 0, hmin, good);
+      if (w != tDone) return w;
+      store(t, p);
+      ret = good ? h : p.length - start;
+    }
+    if (unconstrained > 0.0) est = unconstrained;
+    return dy < eps * h ? tDone : tLoop;
+  }
+
+  // G4IntegrationDriver::AccurateAdvance
+  inline Trial constantAccurate(Rk4& rk, Stock* s, G4FieldTrack& t, double h, double eps, double first, double hmin, double& ret) {
+    if (!(h > 0.0)) return tOther;
+    Path p;
+    double d[6];
+    t.DumpToArray(p.y);
+    p.length = t.GetCurveLength();
+    rk.rhs(p.y, d);
+    bool good;
+    const Trial w = accurateLoop(rk, s, p, d, h, eps, first, hmin, good);
+    if (w != tDone) return w;
+    store(t, p);
+    ret = good;
     return tDone;
   }
 

@@ -15,8 +15,11 @@ are strict. At the inner radius itself, and outside up to the outer radius, it a
 
 ## What is computed
 
-All operations of the stock code on position and momentum, in the same order, for a call in which the first trial step is accepted. The last functions of each call, which set the state of the track and
-test the error, are those of Geant4. All other calls go to the stock driver. These are calls with a second trial step and those where the locator passes a first step.
+All operations of the stock code on position and momentum, in the same order, with the loops that repeat a trial step for the chord or for the accuracy. The step sizes, the errors and the state of
+the track come from the functions of Geant4. Cases that end with a warning in the stock code are left to it.
+
+The first version left every call with a second trial to the stock driver. In the check of 1,024 events this was 50% of the calls, because the first trial often fails the accuracy test. Their first trial
+was wasted, so the loops were added before any timing. All criteria apply to this second version.
 
 At the start, 40,000 made-up calls are compared with the stock driver, a third of them within 10 mm of the edge. The run stops if one bit differs.
 

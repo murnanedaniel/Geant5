@@ -41,9 +41,9 @@ namespace {
     std::atomic<int> threads{0}, zero{0}, constant{0};   // the modes: 0 off, 1 on, 2 check
     ~Total() {
       if (threads && constant)
-        std::printf("G5_CONSTANT_FIELD mode=%s threads=%d calls=%llu chord=%llu error=%llu initial_step=%llu no_step=%llu points_outside=%llu shortened=%llu differ=%llu\n",
-                    constant == 2 ? "check" : "on", threads.load(), cCalls.load(), cTrial[tChord].load(), cTrial[tError].load(), cTrial[tInitial].load(),
-                    cTrial[tNotPositive].load(), cAsked.load(), cShortened.load(), cDiffer.load());
+        std::printf("G5_CONSTANT_FIELD mode=%s threads=%d calls=%llu one_step=%llu loop=%llu stock=%llu points_outside=%llu shortened=%llu differ=%llu\n",
+                    constant == 2 ? "check" : "on", threads.load(), cCalls.load(), cTrial[tDone].load(), cTrial[tLoop].load(), cTrial[tOther].load(),
+                    cAsked.load(), cShortened.load(), cDiffer.load());
       if (threads && zero)
         std::printf("G5_ZERO_FIELD mode=%s threads=%d calls=%llu outside=%llu shortened=%llu differ=%llu\n", zero == 2 ? "check" : "on",
                     threads.load(), calls.load(), outside.load(), shortened.load(), differ.load());
@@ -78,12 +78,12 @@ namespace {
     // A call that starts in the constant field. False if the stock driver has to answer.
     bool shortened_(bool chord, G4FieldTrack& t, double h, double eps, double extra, double& est, double& ret) {
       Rk4 rk(eq);
-      const Trial w = chord ? constantChord(rk, t, h, eps, extra, est, ret) : constantAccurate(rk, t, h, eps, extra, hmin, ret);
+      const Trial w = chord ? constantChord(rk, s, t, h, eps, extra, hmin, est, ret) : constantAccurate(rk, s, t, h, eps, extra, hmin, ret);
       ++cCalls;
       ++cTrial[w];
       cAsked += rk.asked;
-      cShortened += w == tDone;
-      return w == tDone;
+      cShortened += w != tOther;
+      return w != tOther;
     }
     double constantBoth(bool chord, G4FieldTrack& t, double h, double eps, double extra) {
       G4FieldTrack t2(t);
@@ -129,7 +129,7 @@ namespace {
         ++inside;
         if (constant == 2) return constantBoth(false, t, h, eps, hinitial) != 0;
         double e = 0, r;
-        return shortened_(false, t, h, eps, hinitial, e, r) ? true : s->AccurateAdvance(t, h, eps, hinitial);
+        return shortened_(false, t, h, eps, hinitial, e, r) ? r != 0 : s->AccurateAdvance(t, h, eps, hinitial);
       }
       if (!zero) return s->AccurateAdvance(t, h, eps, hinitial);
       if (check) return both(false, t, h, eps, hinitial) != 0;
@@ -269,16 +269,16 @@ namespace {
       if (i % 6 == 3) z = u() < 0.5 ? c.zlo + 10 * u() * u() : c.zhi - 10 * u() * u();
       const double e = std::pow(10., 6 * u() - 2), p = std::sqrt(e * (e + 2 * m)), q = i % 4 < 2 ? -1. : 1.;
       const double turn = p / (0.299792458 * std::fabs(c.b[2] / CLHEP::tesla));                // mm, the radius of the track across the field
-      const double h = std::min(std::pow(10., 5 * u() - 2), std::sqrt(4 * chord * turn) * u()), eps = std::clamp(0.01 / h, 5e-5, 1e-3);
+      const double h = std::min(std::pow(10., 5 * u() - 2), std::sqrt(4 * chord * turn) * 2 * u()), eps = std::clamp(0.01 / h, 5e-5, 1e-3);
       G4FieldTrack t(G4ThreeVector(r * std::cos(phi), r * std::sin(phi), z), 0., G4ThreeVector(sn * std::cos(psi), sn * std::sin(psi), ct), e, m, q, G4ThreeVector());
       s->GetEquationOfMotion()->SetChargeMomentumMass(G4ChargeState(q, 0.5, 0., 0., 0.), t.GetMomentum().mag(), m);
       if (!d.inConstant(t)) continue;
       s->SetLastStepEstimateUnc(i % 5 ? DBL_MAX : 2 * h);
-      if (i % 3 == 2) d.AccurateAdvance(t, h, eps, 0.);
+      if (i % 3 == 2) d.AccurateAdvance(t, h, i % 7 ? eps : 1e-8, i % 4 ? 0. : h * u());
       else d.AdvanceChordLimited(t, h, eps, chord);
     }
     s->SetLastStepEstimateUnc(keep);
-    return d.cShortened < 20000 || d.cAsked < 1000 ? -1 : int(d.cDiffer);
+    return d.cShortened < 35000 || d.cTrial[tLoop] < 1000 || d.cAsked < 1000 ? -1 : int(d.cDiffer);
   }
 }  // namespace
 
