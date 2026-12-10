@@ -11,7 +11,7 @@
 # G5_CHAIN_ARMS="0 3": which of these the nodes of the job run (default "0 1 2").
 #   wp8_chain_role.sh <result dir>          (G5_DRYRUN=1 G5_NODE=<0|1|2>: no stage is started)
 res="${1:?result dir}"; arms=(${G5_CHAIN_ARMS:-0 1 2}); node="${G5_NODE:-${arms[${SLURM_PROCID:-0}]}}"
-mkdir -p "/tmp/g5_g4data_$USER" && touch "/tmp/g5_g4data_$USER/.complete"
+export G5_NO_G4DATA=1; mkdir -p "/tmp/g5_g4data_$USER"     # mounted by the image wrapper
 source "$(dirname "${BASH_SOURCE[0]}")/node_setup.sh"
 : "${G5_CML_REPO:?}" "${G5_CML_NEW:?}" "${G5_EVENT_IO:?}" "${G5_SRC:?}"
 here="$G5_REPO_DIR/bench/chain"; mkdir -p "$res"; export PYTHONWARNINGS=ignore

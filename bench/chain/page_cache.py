@@ -2,7 +2,8 @@
 """Fill or drop the node's page cache for the files of run directories (no privileges needed).
 
     page_cache.py drop <dir>...    write dirty pages back and release the cached pages of every file
-    page_cache.py fill <file>...   read these files one after the other until less than 8 GiB of memory is free
+    page_cache.py fill <file>...   read these files, 64 at a time, until about 8 GiB of memory are free (the file
+                                   system client may limit its cache to less, see the printed sizes)
 Symbolic links to files are followed, as the stages follow them.
 """
 import os

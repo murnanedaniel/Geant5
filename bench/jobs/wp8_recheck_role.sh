@@ -4,10 +4,11 @@
 # and only hashes, timings and logs are kept. Inputs are read from an earlier chain on scratch, nothing is written there.
 #   wp8_recheck_role.sh <result dir>     (G5_DRYRUN=1: no stage is started)
 res="${1:?result dir}"
-mkdir -p "/tmp/g5_g4data_$USER" && touch "/tmp/g5_g4data_$USER/.complete"
+export G5_NO_G4DATA=1; mkdir -p "/tmp/g5_g4data_$USER"     # mounted by the image wrapper
 source "$(dirname "${BASH_SOURCE[0]}")/node_setup.sh"
 : "${G5_CML_NEW:?}" "${G5_CHAIN_DIR:?scratch directory of the chain to read}" "${G5_CACHE_FILES:?files to fill the cache with}"
 export G5_CML_REPO="$G5_CML_NEW" PYTHONWARNINGS=ignore
+failed=0
 here="$G5_REPO_DIR/bench/chain"; mkdir -p "$res"; git -C "$G5_CML_NEW" log -1 --format='pipeline code: %H' | tee "$res/pipeline_commit.txt"
 git -C "$G5_CML_NEW" status --porcelain | tee -a "$res/pipeline_commit.txt"
 T="$(mktemp -d /tmp/g5_wp8.XXXXXX)"; trap 'rm -rf "$T"' EXIT
@@ -21,14 +22,15 @@ stage() {  # stage <tag> <stage> <runs dir> <units> <concurrency> <events per un
     python3 "$here/stage.py" "$2" --runs-dir "$3" --config "$res/cfg_$1.yaml" --units "$4" --concurrency "$5" --events-per-unit "$6" \
         --work "$res/work_$1" --result "$res/$1.json" --label "$1" --mounts "$G5_CML_MOUNTS:$T" \
         --podman-extra "-e ARROW_DEFAULT_MEMORY_POOL=system -e OMP_NUM_THREADS=2 -e ARROW_IO_THREADS=2" | tail -1 | cut -c1-120
-    stamp "stage $1 rc=${PIPESTATUS[0]}, /tmp $(df -h --output=used /tmp | tail -1)"; }
+    local rc=${PIPESTATUS[0]}; [ "$rc" = 0 ] || failed=1
+    stamp "stage $1 rc=$rc, /tmp $(df -h --output=used /tmp | tail -1)"; }
 cfg() { local s="$1" d="$2" o="$3"; shift 3; python3 "$here/make_config.py" "$s" --runs-dir "$d" --events-per-run 1024 --out "$o" "$@" > /dev/null; }
 compare() {  # compare <tag> <root> <dirs...>
     [ -n "${G5_DRYRUN:-}" ] && { echo "would compare $1"; return; }
     local tag="$1" root="$2"; shift 2
     inimage python3 "$here/fingerprint.py" make "$@" --root "$root" -o "$res/fp_$tag.json.gz" --workers 64 2>&1 | tail -1
     inimage python3 "$here/fingerprint.py" compare "$G5_WORK/../wp3/runs/chain/62886018/fp_${tag}_ref.json.gz" "$res/fp_$tag.json.gz" \
-        --json "$res/cmp_$tag.json" 2>&1 | tail -3; }
+        --json "$res/cmp_$tag.json" 2>&1 | tail -3; [ "${PIPESTATUS[0]}" = 0 ] || failed=1; }
 # 1. identity, runs 0-15 and all 17 chunks of the 16,384-event release the reference holds
 d="$T/id/runs"; link "$d" 16
 cfg tables "$d" "$res/cfg_tables.yaml"; cfg package "$d" "$res/cfg_package.yaml"
@@ -42,11 +44,11 @@ for a in drop1 full drop2; do
     d="$T/$a/runs"; link "$d" 48; cfg tables "$d" "$res/cfg_cache_$a.yaml"
     if [ -n "${G5_DRYRUN:-}" ]; then echo "would prepare the cache ($a), $(ls $G5_CACHE_FILES | wc -l) files to fill it"; else
         # drop always; the inputs are then read from scratch in every arm
-        python3 "$here/page_cache.py" drop "$d" $G5_CACHE_FILES | tee -a "$res/page_cache.txt"
-        [ "$a" = full ] && python3 "$here/page_cache.py" fill $G5_CACHE_FILES | tee -a "$res/page_cache.txt"; fi
+        python3 "$here/page_cache.py" drop "$d" $G5_CACHE_FILES | tee -a "$res/page_cache.txt" || failed=1
+        if [ "$a" = full ]; then python3 "$here/page_cache.py" fill $G5_CACHE_FILES | tee -a "$res/page_cache.txt" || failed=1; fi; fi
     grep -E "^(allocstall|pgscan_direct |pgsteal_direct )" /proc/vmstat | sed "s/^/$a before /" >> "$res/vmstat.txt"
     stage cache_$a tables "$d" 0-47 48 1024
     grep -E "^(allocstall|pgscan_direct |pgsteal_direct )" /proc/vmstat | sed "s/^/$a after /" >> "$res/vmstat.txt"
     rm -rf "$T/$a"
 done
-stamp "recheck done"
+stamp "recheck done, failed=$failed"; exit $failed

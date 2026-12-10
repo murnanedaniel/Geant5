@@ -47,8 +47,8 @@ The pipeline changes are in
   added a test. The timings above are from before the fix.
 
 We repeated the comparison with the fixed code (pipeline commit 9bb5c21, job 62941025) for runs 0 to 15, packaged as the
-release of the reference. All columns of the 80 table files are identical. All 170 published files are byte-identical,
-the last chunk included.
+release of the reference. All columns of the 80 table files are identical. All 170 published files are byte-identical
+(SHA-256 of the whole file), the last chunk included.
 
 We also made four files for the case of the fault, from the first Pandora slice of run 0 (128 events). In each file one
 calorimeter collection is empty in events 0 to 63. The table counts the cluster hits that got the id 0.
@@ -64,23 +64,24 @@ The faulty counts are all hits of that collection after event 63. With the fixed
 `calo_clusters` and `calo_cells` is identical to the original code's. The script is
 `bench/chain/empty_collection_case.py`.
 
-## A full page cache slows the tables
+## A large page cache slows the tables
 
-In the one-node chain the tables runs paused at the same time, many of them for about two minutes. Our hypothesis was
-that the earlier stages had filled the page cache. We tested it in job 62941025 with 48 tables runs at once, three times on
+In the one-node chain the tables runs paused at the same time, many of them for about two minutes. Our hypothesis is
+that the cached file pages of the earlier stages cause them. We tested the effect of such a cache in job 62941025 with 48 tables runs at once, three times on
 the same node. The inputs came from scratch each time, and the outputs went to node-local memory.
 
 | Page cache before the stage | Outer node-ms per event | User time per run (s) | System time per run (s) |
 |---|---|---|---|
 | dropped | 2.15 | 71 | 10 |
-| filled with files the stage doesn't read | 4.05 | 77 | 89 |
+| 219 GiB of files the stage doesn't read | 4.05 | 77 | 89 |
 | dropped again | 2.13 | 70 | 10 |
 
 The kernel counted 2.5 million pages of direct reclaim in the second case, and at most 4,490 in the others. That is, the
-processes wait while the kernel frees pages for them. Dropping the cached pages of the chain's files takes 1 to 15 s
-(`bench/chain/page_cache.py`) and needs no privileges.
+processes wait while the kernel frees pages for them. The node still had 253 GiB of free memory when that stage
+started, so we don't know yet why the kernel had to free pages. We haven't shown that this caused the pauses in the
+chain. Dropping the cached pages took 1 to 15 s per step (`bench/chain/page_cache.py`) and needs no privileges.
 
-The chain script can now do this before each stage (`G5_DROP_CACHE=1`). We haven't measured the chain with it, because
+The chain script can now do this before Pandora, the tables and packaging (`G5_DROP_CACHE=1`). We haven't measured the chain with it, because
 its outputs need space on scratch. These three figures are for 48 runs with outputs in memory, so they don't replace
 the 6.0 of the chain. We didn't test packaging, which showed pauses as well.
 
