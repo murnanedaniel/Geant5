@@ -369,7 +369,7 @@ if [ "$mt" = 1 ]; then
     for v in "${vars[@]}"; do
         ( run_opts "$v"; eval "export $(pool_env "$v" mt)"
           bench throughput "${opts[@]}" --input "$G5_INPUT" --result "$res/mt_pool_$v.json" --out-dir "$scr/mt_$v" \
-            --procs 16 --threads "$mtt" --events-per-proc 16 --seed 1001 --keep-output \
+            --procs 16 --threads "$mtt" --events-per-proc 16 --seed 1001 --pin none --keep-output \
             --label "threaded gate pool $v" > "$res/mt_pool_$v.log" 2>&1 ) &
     done
     wait

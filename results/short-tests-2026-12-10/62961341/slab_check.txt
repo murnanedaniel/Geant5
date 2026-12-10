@@ -1,0 +1,6 @@
+G5_SLAB_CHECK not in a slab: stave_inner 15011 points
+G5_SLAB_CHECK not in a slab: stave_outer 6365 points
+G5_SLAB_CHECK region=HCal staves=2 slabs=288 problems=0 points=2434871 in_slab=2413495 side=115426 end_of_stack=16111 plane_exits=2281958 wrong_neighbour=5447 distance_off=0 worst_distance=0
+G5_SLAB_CHECK not in a slab: stave_inner 143 points
+G5_SLAB_CHECK not in a slab: stave_outer 343 points
+G5_SLAB_CHECK region=ECal staves=2 slabs=768 problems=0 points=117697 in_slab=117211 side=797 end_of_stack=629 plane_exits=115785 wrong_neighbour=43 distance_off=0 worst_distance=0

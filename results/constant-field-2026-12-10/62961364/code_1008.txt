@@ -1,0 +1,7 @@
+5abb7973e177210fa25283cdea0944fb9b3a6ad1
+566c714e224fbc5f03d83286bbe1e5676a8419028f0e40450a59f246b510abe8  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/install/cf3/libGeant5Bench.so
+3c4680eff169cc9e01dc747f6587b2d4ee671f5b8bf603c19dc82cd509319aa9  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/builds/pgo-tls-name-89643cfb8210.tar
+18714c5406471cfd2c2f42e9baf58ae9491a02924ae787f37d599495d6886802  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/builds/pgo-tls-name-89643cfb8210-mt.tar
+75430203c12d9a183d465aec2d0c5844d2cb64b7b756b287ffee38db53768111  /pscratch/sd/d/danieltm/geant5_gate/ref/input/1008.hepmc
+ref: --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on
+cand: --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on --steering-arg=--constant-field --steering-arg=on

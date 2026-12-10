@@ -1,0 +1,210 @@
+{
+ "samples": 607,
+ "seconds": 304.63589882850647,
+ "states": [
+  [
+   "other S futex_wait_queue",
+   387670
+  ],
+  [
+   "main R ",
+   31842
+  ],
+  [
+   "other I cl_sync_io_wait",
+   1644
+  ],
+  [
+   "main S futex_wait_queue",
+   1475
+  ],
+  [
+   "other R ",
+   1265
+  ],
+  [
+   "main D migration_entry_wait_on_locked",
+   159
+  ],
+  [
+   "other I 0",
+   104
+  ],
+  [
+   "main S request_wait_answer",
+   82
+  ],
+  [
+   "main S 0",
+   75
+  ],
+  [
+   "other D migration_entry_wait_on_locked",
+   60
+  ],
+  [
+   "main D folio_wait_bit_common",
+   40
+  ],
+  [
+   "other S 0",
+   34
+  ],
+  [
+   "main D balance_dirty_pages",
+   32
+  ],
+  [
+   "main D dvsipc_wait_for_response",
+   11
+  ],
+  [
+   "main D 0",
+   9
+  ],
+  [
+   "other D folio_wait_bit_common",
+   9
+  ],
+  [
+   "main D stop_two_cpus",
+   2
+  ],
+  [
+   "main D ipclower_tx_request",
+   2
+  ],
+  [
+   "main D fuse_set_nowrite",
+   1
+  ],
+  [
+   "main D do_madvise",
+   1
+  ],
+  [
+   "other S request_wait_answer",
+   1
+  ],
+  [
+   "other I futex_wait_queue",
+   1
+  ],
+  [
+   "main I cl_sync_io_wait",
+   1
+  ]
+ ],
+ "threads_running": {
+  "1": 31795,
+  "0": 1281,
+  "2": 656
+ },
+ "thread_totals_columns": [
+  "user_s",
+  "sys_s",
+  "run_queue_s",
+  "minflt",
+  "majflt"
+ ],
+ "thread_totals": {
+  "main": [
+   5210.19,
+   10426.64,
+   341.27,
+   20566540,
+   34477
+  ],
+  "other": [
+   102.87,
+   486.44,
+   11.92,
+   17805095,
+   298
+  ]
+ },
+ "threads": 1216,
+ "wchan_unreadable": 0,
+ "vmstat": {
+  "nr_free_pages": 27549255,
+  "nr_zone_inactive_anon": 26026417,
+  "nr_zone_active_anon": 160761,
+  "nr_zone_inactive_file": -52476042,
+  "nr_zone_active_file": 1551590,
+  "nr_zone_unevictable": 104,
+  "nr_mlock": 104,
+  "numa_hit": 142393368,
+  "numa_miss": 295192,
+  "numa_foreign": 295415,
+  "numa_local": 142391373,
+  "numa_other": 297187,
+  "nr_inactive_anon": 26026417,
+  "nr_active_anon": 160761,
+  "nr_inactive_file": -52476042,
+  "nr_active_file": 1551590,
+  "nr_unevictable": 104,
+  "nr_slab_reclaimable": 910989,
+  "nr_slab_unreclaimable": -4278984,
+  "workingset_nodes": 138437,
+  "workingset_refault_file": 343026,
+  "workingset_activate_file": 73238,
+  "workingset_restore_file": 2998,
+  "nr_anon_pages": 375319,
+  "nr_mapped": 206,
+  "nr_file_pages": -25112829,
+  "nr_shmem": 25811934,
+  "nr_anon_transparent_hugepages": 39,
+  "nr_dirtied": 129395,
+  "nr_written": 129395,
+  "nr_kernel_stack": 8992,
+  "nr_page_table_pages": 1959,
+  "nr_dirty_threshold": -4673898,
+  "nr_dirty_background_threshold": -2334095,
+  "pgpgin": 79208,
+  "pgalloc_dma32": 564928,
+  "pgalloc_normal": 221087254,
+  "allocstall_movable": 14521,
+  "pgfree": 356458564,
+  "pgactivate": 11653440,
+  "pgdeactivate": 273826,
+  "pgfault": 52011363,
+  "pgmajfault": 45549,
+  "pgrefill": 319985,
+  "pgreuse": 3796086,
+  "pgsteal_kswapd": 3704728,
+  "pgsteal_direct": 3258481,
+  "pgscan_kswapd": 4033019,
+  "pgscan_direct": 3318133,
+  "pgscan_file": 7351152,
+  "pgsteal_file": 6963209,
+  "slabs_scanned": 90944640,
+  "pageoutrun": 25,
+  "numa_pte_updates": 115121910,
+  "numa_huge_pte_updates": 190252,
+  "numa_hint_faults": 14540281,
+  "numa_hint_faults_local": 10228200,
+  "numa_pages_migrated": 11219766,
+  "pgmigrate_success": 81907666,
+  "pgmigrate_fail": 683298809,
+  "thp_migration_success": 15383,
+  "thp_migration_fail": 30481,
+  "compact_migrate_scanned": 8401071658,
+  "compact_free_scanned": 6320834158,
+  "compact_isolated": 873344832,
+  "compact_stall": 71381,
+  "compact_fail": 63192,
+  "compact_success": 8189,
+  "compact_daemon_wake": 26,
+  "compact_daemon_migrate_scanned": 512672692,
+  "compact_daemon_free_scanned": 232674510,
+  "unevictable_pgs_culled": 48957,
+  "unevictable_pgs_rescued": 48886,
+  "unevictable_pgs_mlocked": 48957,
+  "unevictable_pgs_munlocked": 21,
+  "unevictable_pgs_stranded": 48865,
+  "thp_fault_alloc": 130906,
+  "thp_fault_fallback": 44748,
+  "thp_deferred_split_page": 6086,
+  "thp_split_pmd": 6960
+ }
+}

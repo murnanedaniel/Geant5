@@ -1,0 +1,19 @@
+[15:42:04 nid004171] arm p2, 2 processes per run
+page cache drop: 128 files in 0.0 s; before: free 492 GiB, page cache 1 GiB; after: free 492 GiB, page cache 1 GiB
+{"schema": "geant5-chain-stage/1", "stage": "pandora", "label": "p2", "date_utc": "2026-12-10T15:44:08Z", "slurm_job_id": "62961271", "host": "nid004171", "git_commit": "3807c5a33b25119c5f11ffab849ef3
+[15:44:08 nid004171] arm p2 rc=0,   29G in /tmp
+[15:44:08 nid004171] arm p3, 3 processes per run
+page cache drop: 128 files in 14.9 s; before: free 283 GiB, page cache 187 GiB; after: free 418 GiB, page cache 64 GiB
+{"schema": "geant5-chain-stage/1", "stage": "pandora", "label": "p3", "date_utc": "2026-12-10T15:46:30Z", "slurm_job_id": "62961271", "host": "nid004171", "git_commit": "3807c5a33b25119c5f11ffab849ef3
+[15:46:30 nid004171] arm p3 rc=0,   57G in /tmp
+p3 against p2: 64 of 64 runs identical, 24576 events, 127 branches each
+[15:47:00 nid004171] arm p2b, 2 processes per run
+page cache drop: 128 files in 4.0 s; before: free 397 GiB, page cache 84 GiB; after: free 434 GiB, page cache 52 GiB
+{"schema": "geant5-chain-stage/1", "stage": "pandora", "label": "p2b", "date_utc": "2026-12-10T15:49:09Z", "slurm_job_id": "62961271", "host": "nid004171", "git_commit": "3807c5a33b25119c5f11ffab849ef
+[15:49:09 nid004171] arm p2b rc=0,   57G in /tmp
+p2b against p2: 64 of 64 runs identical, 24576 events, 127 branches each
+stage                         outer |  start    cpu   wait teardown   tail | b.pre b.run b.end iowait | sys share of cpu
+p2b.json                       5.02 |   0.23   4.08   0.38     0.05   0.29 |  0.06  4.20  0.08   0.04 | 6%
+p2.json                        4.95 |   0.23   4.01   0.38     0.03   0.31 |  0.06  4.11  0.05   0.04 | 6%
+p3.json                        5.06 |   0.22   6.10  -1.49     0.03   0.20 |  0.06  6.49  0.03   0.04 | 8%
+[15:49:39 nid004171] Pandora done, failed=0

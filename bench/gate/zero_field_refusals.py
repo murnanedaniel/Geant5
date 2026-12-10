@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Does --zero-field stop a run that is not the one its code repeats? Run inside the image, with G5_PLUGIN_PATH set.
+"""Do --zero-field and --constant-field stop a run that is not the one its code repeats? Run inside the image, with G5_PLUGIN_PATH set.
 
   python3 bench/gate/zero_field_refusals.py <HepMC input> <scratch dir>
 
@@ -33,13 +33,13 @@ def worker(stepper, driver, argv):
     build = g.build
 
     def changed(a):
-        a.zero_field = None
+        a.zero_field = a.constant_field = None
         sim = build(a)
         if stepper:
             sim.field.stepper = stepper
         if driver:
             sim.action.run = ("G5ZeroFieldOtherDriverAction/G5ZeroFieldOtherDriver", {})
-        sim.action.run = ("G5ZeroFieldRunAction/G5ZeroField", {"Check": 0})
+        sim.action.run = ("G5ZeroFieldRunAction/G5ZeroField", {"Check": 0, "Constant": 1})
         return sim
 
     if stepper or driver:
@@ -64,7 +64,7 @@ def main():
             assert text.count("</fields>") == 1
             open(compact, "w").write(text.replace("</fields>", field + "</fields>"))
         cmd = [sys.executable, os.path.abspath(__file__), "--worker", stepper or "", str(int(driver)), "--input", source, "--output", os.path.join(d, "out.root"),
-               "--events", "1", "--threads", str(threads), "--seed", "1001", "--slab-walk", "both", "--zero-field", "on", "--compact", compact]
+               "--events", "1", "--threads", str(threads), "--seed", "1001", "--slab-walk", "both", "--zero-field", "on", "--constant-field", "on", "--compact", compact]
         runs.append((name, message, d, subprocess.Popen(cmd, stdout=open(os.path.join(d, "log.txt"), "w"), stderr=subprocess.STDOUT)))
     bad = 0
     for name, message, d, p in runs:
@@ -73,8 +73,9 @@ def main():
         finished = "G5_DDSIM_DONE rc=0" in log
         refused = re.search(r"G5_ZERO_FIELD REFUSED: (.*)", log)
         used = re.search(r"G5_ZERO_FIELD mode=on .*shortened=([1-9]\d*) differ=0", log)
+        constant = re.search(r"G5_CONSTANT_FIELD mode=on .*shortened=([1-9]\d*) differ=0", log)
         if message is None:
-            ok = rc == 0 and finished and bool(used) and not refused
+            ok = rc == 0 and finished and bool(used) and bool(constant) and not refused
         else:
             ok = rc != 0 and not finished and not used and bool(refused) and message in refused[1]
         bad += not ok

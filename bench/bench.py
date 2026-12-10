@@ -135,11 +135,12 @@ def cpu_topology():
 
 
 CORE_OFFSET = 0  # --core-offset: leave the first cores to another measurement on the same node
+PIN_HELP = "auto: each process on its own cores if the pool uses every hardware thread, else left to the kernel"
 CORE_LIST = None  # --core-list: the physical cores to pin to, in order, instead of a contiguous block
 
 
 def pin_sets(n_procs, threads, policy):
-    """CPU sets per worker. 'none' leaves scheduling to the kernel, as production does.
+    """CPU sets per worker. 'none' leaves scheduling to the kernel.
     'compact' gives each worker its own block of cores: one logical CPU per thread while the
     layout fits on physical cores, both hardware threads of each core once it does not."""
     if policy == "none":
@@ -162,11 +163,26 @@ def pin_sets(n_procs, threads, policy):
     return sets
 
 
+def resolve_pin(n_procs, threads, policy):
+    """'auto' is 'compact' for a pool of several processes that uses every hardware thread of the node, with whole cores
+    per process, and 'none' for any other pool: smaller pools may share the node with another one. Other policies stay.
+    If this process may not use every CPU of the node, 'auto' is 'none'. Pools that run at the same time need --pin none."""
+    if policy != "auto":
+        return policy
+    cores = cpu_topology()
+    total = sum(len(c) for c in cores)
+    if n_procs < 2 or n_procs * threads != total or total != os.cpu_count() or len({len(c) for c in cores}) != 1 or CORE_LIST or CORE_OFFSET:
+        return "none"
+    return "compact" if all(s and len(s) == threads for s in pin_sets(n_procs, threads, "compact")) else "none"
+
+
 def numa_node(cpus):
     """The one NUMA domain that has all the CPUs. An error if they are in several."""
     nodes = {int(d[4:]) for c in cpus for d in os.listdir("/sys/devices/system/cpu/cpu%d" % c) if d.startswith("node") and d[4:].isdigit()}
     if len(nodes) != 1:
         raise SystemExit("--pin compact-mem: the CPUs of one worker are in NUMA domains %s" % sorted(nodes))
+    if max(nodes) > 63 or os.uname().machine != "x86_64":   # bind_memory: one 64-bit mask, system call number of x86-64
+        raise SystemExit("--pin compact-mem needs x86-64 and a NUMA domain below 64")
     return nodes.pop()
 
 
@@ -468,10 +484,11 @@ def cmd_throughput(args, measurement="throughput", keep_series=False):
                          "processes x events per process a multiple of N")
     check_events(args, first + (max(rotate, args.events_per_proc) if same else args.procs * args.events_per_proc))
     res = metadata(measurement, args)
+    pin = resolve_pin(args.procs, args.threads, args.pin)
     res["layout"] = {"procs": args.procs, "threads": args.threads, "events_per_proc": args.events_per_proc,
-                     "pin": args.pin, "seed": args.seed, "same_events": same, "first_event": first,
+                     "pin": pin, "seed": args.seed, "same_events": same, "first_event": first,
                      "rotate_events": rotate, "same_seed": bool(getattr(args, "same_seed", False))}
-    specs = layout_specs(args, args.procs, args.threads, args.events_per_proc, args.pin, first_event=first,
+    specs = layout_specs(args, args.procs, args.threads, args.events_per_proc, pin, first_event=first,
                          same_events=getattr(args, "same_events", False), rotate=rotate,
                          same_seed=getattr(args, "same_seed", False))
     out = run_pool(specs, args.out_dir, keep_output=args.keep_output, keep_series=keep_series)
@@ -583,9 +600,10 @@ def cmd_packing(args):
         p, t = (int(x) for x in lay.lower().split("x"))
         per = args.total_events // p
         check_events(args, p * per)
-        specs = layout_specs(args, p, t, per, args.pin, tag_prefix="P%03dT%03d_" % (p, t))
+        pin = resolve_pin(p, t, args.pin)
+        specs = layout_specs(args, p, t, per, pin, tag_prefix="P%03dT%03d_" % (p, t))
         out = run_pool(specs, args.out_dir, keep_output=False)
-        pt = {"procs": p, "threads": t, "events_per_proc": per, "pin": args.pin, "pool": out["pool"],
+        pt = {"procs": p, "threads": t, "events_per_proc": per, "pin": pin, "pool": out["pool"],
               "workers": out["workers"]}
         points.append(pt)
         res["points"] = points
@@ -774,7 +792,7 @@ def main(argv=None):
     p.add_argument("--procs", type=int, default=16)
     p.add_argument("--threads", type=int, default=8)
     p.add_argument("--events-per-proc", type=int, default=64)
-    p.add_argument("--pin", choices=["none", "compact", "compact-mem"], default="none")
+    p.add_argument("--pin", choices=["auto", "none", "compact", "compact-mem"], default="auto", help=PIN_HELP)
     p.add_argument("--same-events", action="store_true",
                    help="every process simulates the same input events with its own seed; for long runs "
                         "on a short input file")
@@ -791,7 +809,7 @@ def main(argv=None):
     p.add_argument("--procs", type=int, default=16)
     p.add_argument("--threads", type=int, default=8)
     p.add_argument("--events-per-proc", type=int, default=16)
-    p.add_argument("--pin", choices=["none", "compact", "compact-mem"], default="none")
+    p.add_argument("--pin", choices=["auto", "none", "compact", "compact-mem"], default="auto", help=PIN_HELP)
     p.set_defaults(fn=cmd_memory)
 
     p = sub.add_parser("single-thread")
@@ -820,7 +838,7 @@ def main(argv=None):
     p.add_argument("--layouts", type=lambda s: s.split(","),
                    default="1x256,4x64,16x16,32x8,64x4,128x2,16x8,32x4,64x2,128x1".split(","))
     p.add_argument("--total-events", type=int, default=1024)
-    p.add_argument("--pin", choices=["none", "compact", "compact-mem"], default="none")
+    p.add_argument("--pin", choices=["auto", "none", "compact", "compact-mem"], default="auto", help=PIN_HELP)
     p.set_defaults(fn=cmd_packing)
 
     p = sub.add_parser("single-particle")
