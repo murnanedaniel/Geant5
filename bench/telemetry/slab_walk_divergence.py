@@ -22,11 +22,40 @@ import statistics
 STEPS = (1e-9, 1e-8, 1e-6, 1e-4, 1e-2, 1.0)    # mm: where the position difference first passes each of these
 
 
+FLOOR, FACTOR = 1e-9, 100.0   # a jump: from d to more than FACTOR * max(d, FLOOR). FLOOR is above the rounding of both arms.
+
+
+class Jumps:
+    """Counts the points and lists the jumps of the position difference, in four classes: the point follows another
+    point of the same track ("same", the flight that the walk makes) or is the first of a track ("new", compared with
+    the largest difference so far); the difference before was below FLOOR ("low") or above it ("high").
+    A point without any difference cannot jump, and the two arms have very different numbers of them: they are counted
+    as "equal" only. "fresh": the point before on the same track was exactly equal and this one is not, so the flight
+    itself made the difference."""
+    def __init__(self):
+        self.points, self.found, self.of, self.top, self.fresh = collections.Counter(), [], {}, 0.0, 0.0
+
+    def add(self, n, u, d):
+        old = self.of.get(u[1])
+        pre = self.top if old is None else old
+        c = ("new" if old is None else "same") + ("_low" if pre < FLOOR else "_high")
+        if d == 0.0 and (old is None or old == 0.0):
+            c = "equal"
+        elif old == 0.0:
+            c, self.fresh = "fresh", max(self.fresh, d)
+        self.points[c] += 1
+        if d > FACTOR * max(pre, FLOOR):
+            self.found.append({"class": c, "point": n, "track": int(u[1]), "process": u[2], "from_mm": pre, "to_mm": d})
+        self.of[u[1]] = d
+        self.top = max(self.top, d)
+
+
 def first_difference(a, b, before=20, after=5):
     """Walk both logs to the first line with another track, volume or engine state. Returns the numbers of the json
     file, with the lines around the first difference of both runs and the first line above each value of STEPS."""
-    r = {"equal_points": 0, "max_dpos_mm": 0.0, "jump": 0.0, "jump_point": None, "passes_mm": {}, "stock": None, "walk": None, "context": None}
-    last, open_rows = collections.deque(maxlen=before), []
+    r = {"equal_points": 0, "max_dpos_mm": 0.0, "max_fresh_mm": 0.0, "jump": 0.0, "jump_point": None, "passes_mm": {}, "stock": None, "walk": None, "context": None}
+    last, open_rows, jumps = collections.deque(maxlen=before), [], Jumps()
+    r["points"], r["jumps"] = jumps.points, jumps.found
     with open(a) as f, open(b) as g:
         for x, y in itertools.zip_longest(f, g, fillvalue=""):
             u, v = x.split(), y.split()
@@ -50,6 +79,8 @@ def first_difference(a, b, before=20, after=5):
                 r["passes_mm"].update({t: {"point": row["point"], "see": new[0]} for t in new[1:]})
             if d > 1e-9 and d / max(r["max_dpos_mm"], 1e-12) > r["jump"]:
                 r["jump"], r["jump_point"] = d / max(r["max_dpos_mm"], 1e-12), r["equal_points"]
+            jumps.add(r["equal_points"], u, d)
+            r["max_fresh_mm"] = jumps.fresh
             r["max_dpos_mm"] = max(r["max_dpos_mm"], d)
             r["equal_points"] += 1
             last.append((x.strip(), y.strip()))
