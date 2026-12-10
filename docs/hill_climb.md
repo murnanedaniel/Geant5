@@ -53,7 +53,7 @@ built with link-time optimisation and profile guidance it is 285, 7.9 times the 
 bit-identical to stock through all of these on the gate events. With `initial-exec` TLS, the name-order patch
 and the TBB allocator on top it is 274.5, 7.6 times the budget; the output then holds the same hits as stock with
 one collection in another order, which decision 0008 accepts. With the changed stages after Geant4 it is 260.2.
-Geant4 at 16 x 16 threads brings it to 239.2, 6.6 times the budget.
+Geant4 on all hardware threads brings it to 239.2, 6.6 times the budget.
 
 | Packed chain today | node-ms per event |
 |---|---|
@@ -69,8 +69,8 @@ first 64 events of a file ([after Geant4](benchmarks/after_geant4.md)).
 A changed particle writer is left out. In this chain, at 64 runs per node, it made tracking slower, 12.1 against 9.5
 node-ms ([particle writer](benchmarks/particle_writer.md)).
 
-The Geant4 figure is from job 62937844, where the same build at 16 x 8 threads measured 186.2. In job 62928027 that
-build measured 185.5, next to 240.3 for the combined exact build. The profile was trained on 64 golden events outside the gate events.
+The Geant4 figure is from job 62937844, one run. With 8 threads per process the same build measured 186.2 there. In job
+62928027 it measured 185.5, next to 240.3 for the combined exact build. The profile was trained on 64 golden events outside the gate events.
 
 Disk: 1.76 MB per event as written today, about 1.0 MB as a lossless compact copy.
 

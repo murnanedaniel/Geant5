@@ -301,9 +301,11 @@ events per process.
 | 16 x 8 | 19,329 | 186.2 | 19,920 | 22.31 | 64.7 | 99.3 |
 | 16 x 16 | 21,890 | 164.5 | 22,472 | 39.36 | 84.4 | 118.9 |
 
-The gain is 13.3%, close to the one without the two additions. With the TBB allocator the second thread per core
-takes 20 GiB more, where it took 56 GiB before. The 16 x 8 run is 0.4% below the one in job 62928027. The workers
-recorded the allocator library in their `LD_PRELOAD`.
+The observed gain is 13.3%, close to the one without the two additions, with one run per layout. Node time per event falls by 11.7%.
+The second thread per core adds 20 GiB to the summed RSS here, against 56 GiB on the build without the additions. Name order and
+allocator changed together, so this does not separate them. The run with 8 threads per process agrees with job 62928027 to
+0.4%. The job recorded the preload list it asked for, with the allocator in it. Whether the workers loaded the
+library was not checked.
 
 The baseline page estimated 14% for hyperthreading from short runs on the stock build.
 
