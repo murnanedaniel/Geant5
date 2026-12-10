@@ -1,7 +1,9 @@
 // Time limit on tracks for the readout window of decision 0010 (docs/benchmarks/readout_window.md).
 //
-// The retarded time of a point is t - |x| / c, with x from the detector origin. It never decreases along a track
-// or from a track to its secondaries, so a track past the limit cannot contribute inside the window any more.
+// The retarded time of a point is t - |x| / c, with x from the detector origin. It does not decrease along the path of a
+// particle or from it to its secondaries, so a track past the limit cannot contribute inside the window any more. The end
+// points of Geant4 steps can fall back a little, because multiple scattering moves them after the time is computed. The
+// largest fall seen at the limit is 0.0004 ns, and the limit is 0.5 ns wider than the window.
 //
 //   G5WindowStepAction   a track is stopped at the end of the step that takes it past Limit (ns)
 //   G5WindowStackAction  a track born past Limit is dropped before its first step

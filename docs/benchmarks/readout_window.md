@@ -58,8 +58,8 @@ deposits in the barrel ECal, less than 0.004 ns inside the edge. Their particles
 ## The limit in Geant4
 
 `stack/ddsim_golden.py --late-limit 25.5` stops a track at the end of the step that takes it past the limit, and
-drops a track born past it before its first step (`bench/plugin/src/Geant5Window.cpp`). Retarded time does not
-decrease along a track or from a track to its secondaries. The energy of a stopped track is not deposited.
+drops a track born past it before its first step (`bench/plugin/src/Geant5Window.cpp`). Along the real path of a particle, and from it
+to its secondaries, the retarded time does not decrease. The end point of a step in Geant4 can fall back by a very small amount ([measured below](#steps-that-return-inside-the-limit)). The energy of a stopped track is not deposited.
 
 The limit is 0.5 ns wider than the window, because Geant4 uses the position of the step and the window uses the stored
 position of the hit.
@@ -104,7 +104,8 @@ the hit writer in two points. DD4hep takes the start time once, from the first s
 of that step. And DD4hep closes a hit in the sensitive detector, which sees only steps above 1 keV.
 
 `--hit-record` of `stack/ddsim_golden.py` follows these rules. It changes nothing and writes every tracker and muon hit twice. The
-first version has all steps, and the second only those up to the step that takes the track past 25.5 ns. The second is what a run with the limit stores.
+first version has all steps, and the second only those up to the step that takes the track past 25.5 ns. The second is the hit
+that the limit would leave of this track. A separate run with the limit draws other random numbers, so its later tracks differ.
 `bench/window/hit_record_check.py` reads the record.
 
 We fixed these criteria on 2026-12-10, before the run:
@@ -193,7 +194,8 @@ one gives the same 48 affected hits as before.
 | muon system, affected | 27 | 0 | 0 | below 0.1% |
 | verdict | fail | fail | pass | |
 
-With the rule `hit`, every hit inside the window has the bits of stock Geant4. The rule `visit` repairs the muon hits only.
+With the rule `hit`, every recorded hit inside the window keeps the bits of the stock run in energy, time, position and path length. The other fields (cell id, momentum,
+flags and the link to the particle) aren't part of this comparison. The rule `visit` repairs the muon hits only.
 
 We replayed the track of each of the 21 tracker hits and printed its steps (job 62960581, `bench/window/hit_trace.py`). All 21 have the same cause.
 The track enters a sensor more than once, and it leaves the sensor in a step of less than 1 keV. DD4hep doesn't see that step and leaves the hit open. When the track comes back, its new deposits go into the old hit.
@@ -215,12 +217,13 @@ The rules in a run with the limit, 1,024 events each:
 | their added steps | 4,299 | 261,579 |
 
 The cost of the rule `hit` is small. In the stock run it adds 280,814 steps to 11.6 billion. Neutrons make 72% of them, and one is
-followed to 223 microseconds. All hits and deposits of such a track past the window are removed by the window, as before.
+followed to 223 microseconds. Hits and deposits of such a track past the window are removed as before. The exception is a late deposit that belongs to a hit whose stored time is inside the window, and this is
+the part that the rule keeps.
 
 #### Steps that return inside the limit
 
 Three steps ended inside the limit although their track was past it before. All belong to one electron in an absorber plate of a calorimeter,
-where nothing is recorded. It was past the limit by 0.00002 ns and fell back by up to 0.0004 ns. Geant4 computes the time from the
+where nothing is recorded. It was past the limit by 0.00002 ns, crossed back once, and its next end points were up to 0.0004 ns below the limit. Geant4 computes the time from the
 straight length of a step, and multiple scattering then moves the end point sideways. So the retarded time of a charged particle can fall by about
 the size of this shift divided by c. The distance between the limit and the window, 0.5 ns, is a thousand times larger. The limit stops this track at its first step past it.
 

@@ -2,7 +2,7 @@
 //
 //   G5HitRecordAction   changes nothing. It repeats how Geant4TrackerWeightedSD of DD4hep merges the steps of a track to
 //                       a hit, and writes every hit twice: with all its steps, and with the steps up to and including the one that
-//                       takes the track past Limit (ns). The second is the hit that a run with the limit stores.
+//                       takes the track past Limit (ns). The second is what the limit leaves of this track's hit.
 //
 // bench/window/hit_record_check.py compares the first one with the hits in the file of the same run. Without that check
 // the record proves nothing.
@@ -259,7 +259,8 @@ namespace dd4hep {
     };
   }
 }
-// returned: steps of a track that end inside the limit although the track was past it before. Causality says zero.
+// returned: steps of a track that end inside the limit although the track was past it before. Multiple scattering moves an end point after the
+// time is computed, so a few are possible (docs/benchmarks/readout_window.md).
 extern "C" void g5_hit_record_report() {
   using namespace dd4hep::sim;
   std::printf("G5_HIT_RECORD hits=%ld returned=%ld\n", g_hitsWritten.load(), g_returned.load());
