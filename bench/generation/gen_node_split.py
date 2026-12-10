@@ -35,6 +35,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("node_dir")
 ap.add_argument("--json")
 ap.add_argument("--png")
+ap.add_argument("--slots", type=int, help="runs side by side, when not 256 / cores")
 ap.add_argument("--grid-quad", type=int)
 ap.add_argument("--grid-loop", type=int)
 a = ap.parse_args()
@@ -72,7 +73,7 @@ for d in sorted(glob.glob(os.path.join(a.node_dir, "run_*")), key=lambda p: int(
 
 ok = [r for r in runs if r.get("rc") == 0 and r.get("events_out")]
 cores = ok[0]["cores"]
-slots = 256 // cores
+slots = a.slots or 256 // cores
 # The time of a failed run, or of a slot that was never used, would be counted as an empty slot.
 if len(ok) != len(runs) or len(ok) < slots:
     raise SystemExit("%d runs, %d of them good, %d slots: no split for a pack with failed runs or unused slots" % (len(runs), len(ok), slots))
