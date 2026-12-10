@@ -13,7 +13,8 @@ Only changes with bit-identical output are considered. Nothing on this page is i
 
 Most samples are missing from the shares: 75% in the pass without the step log and 64% in the pass with it have no event-loop frame, because their call
 stack could not be followed. Earlier profiles had 1% to 26%. Whole threads are lost, 192 of 256 in the first pass and 160 in the second, and we do not know the cause.
-The shares come from the other threads. Every worker simulates the same events, so a lost thread should look like a kept one. Two tests agree with that:
+The threads with and without loss are listed in `cut_by_thread_*.txt`. The other threads lose 0.1% and 2.2% of their samples.
+The shares come from what is left. Every worker simulates the same events, so a lost thread should look like a kept one. Two tests agree with that:
 
 | Test | Pass | Lost threads | Kept threads |
 |---|---|---|---|
@@ -25,19 +26,21 @@ The shares come from the other threads. Every worker simulates the same events, 
 | without step log | 2.9 points | 2.9 |
 | with step log | 4.9 points | 2.5 |
 
-The innermost function is known for both groups. With the step log the largest differences are in functions that the log itself calls. These tests do not prove that the lost
-threads are a random subset, but we see no sign of a bias.
+The innermost function is known for both groups. With the step log the difference is larger than from counting alone. The largest differences are in thread-local storage, clock and file functions,
+which the log uses, and such samples are rarely followed up to the event loop. The tests do not prove that the lost threads are a random subset. They would not show a bias in
+the callers or in the particles.
 
 ## Result
 
-- The work is spread out. The largest piece, the Bertini cascade, holds 9.9% of the event loop, and the ten largest hold 62%.
+- The work is spread out. The largest piece, the Bertini cascade, holds 9.9% of the event loop, and the ten largest without the user actions hold 62%.
 - The number of steps matters more than the cost of a single step. e-, e+ and photons in the calorimeters make 81% of the steps, each at less than the mean cost,
   and take 58% of the event loop.
-- Five candidates have upper bounds that add up to 19.5%. They do not overlap. We expect 5% to 9% from all five together, which is an estimate.
-- This would take Geant4 from 122.2 to about 112 to 116 node-ms per event. Even the full bounds would leave about 99. The goal for the whole
+- Four of the five candidates touch 16.5% of the event loop together, which is their upper bound. For the fifth, the walk in the HCal, we estimate 2.1% as the most it can save.
+  We expect 5% to 8.5% from all five together, which is an estimate.
+- This would take Geant4 from 122.2 to about 112 to 116 node-ms per event. Even the full 18.6% would leave about 100. The goal for the whole
   chain is 36, so exact changes of this kind do not reach it.
 
-## Ten largest pieces
+## Ten largest pieces, without the user actions
 
 Shares are % of the event-loop CPU time. ECal, HCal and tracker columns split the same share. The last columns say where a bit-identical change could be made.
 
@@ -60,7 +63,8 @@ All 32 pieces are in `results/what-is-left-2026-12-10/62959784/rank_left.txt`.
 
 ## Steps or cost per step
 
-There are 4.88 million steps per event. Cost is the share of the event loop divided by the share of steps, so 1 is the mean step of a track.
+There are 4.88 million steps per event. Cost is the share of the event loop divided by the share of steps, without the time outside tracks, so 1 is the mean step of a track. The steps were counted in a separate pass
+with 32 events per worker, 512 in all.
 
 | Particle and region | % of steps | % of event loop | Cost |
 |---|---|---|---|
@@ -69,7 +73,7 @@ There are 4.88 million steps per event. Cost is the share of the event loop divi
 | e-, e+ in the HCal | 10.8 | 7.2 | 0.7 |
 | photon in the ECals | 10.7 | 9.3 | 0.9 |
 | photon in the tracker | 3.4 | 3.2 | 1.0 |
-| charged hadrons and others in the ECals | 2.5 | 4.9 | 2.1 |
+| other particles in the ECals | 2.5 | 4.9 | 2.1 |
 | photon in the muon system | 2.3 | 1.0 | 0.5 |
 | neutron in the HCal | 2.3 | 4.7 | 2.3 |
 | e-, e+ in the tracker | 1.4 | 4.6 | 3.5 |
@@ -77,7 +81,7 @@ There are 4.88 million steps per event. Cost is the share of the event loop divi
 | all others | 5.6 | 8.1 | - |
 | no track (truth record, window, output, start of tracks) | - | 8.1 | - |
 
-Two groups have a high cost per step: neutrons in the ECals, where the cascade dominates, and charged particles in the tracker, where the field
+Two groups have a high cost per step: neutrons in the ECals, where the cascade dominates, and particles other than photons and neutrons in the tracker, where the field
 integration does. Together they have 3.3% of the steps and 14% of the event loop. Elsewhere only fewer steps would give a large change, and for charged particles the
 physics models set the steps. Of the e- and e+ steps in the ECals, 15% end at a volume boundary. Multiple scattering, ionisation and bremsstrahlung limit
 most others.
@@ -87,18 +91,18 @@ most others.
 | Candidate | Where | Upper bound | Expected, our estimate | Effort |
 |---|---|---|---|---|
 | 1. Constant field in the tracker | plugin | 3.3 | 1.5 to 2 | 1 week |
-| 2. Walk in the HCal and the muon system | plugin | 2.1 + 1.0 | 1 to 2 | 1 to 2 weeks |
+| 2. Walk in the HCal | plugin | 2.1 (estimate) | 1 to 1.5 | 1 to 2 weeks |
 | 3. Propagator in zero field | source patch | 3.3 | 1 to 1.5 | 1 week |
 | 4. Voxel search for neutral particles in the tracker | plugin | 2.7 | 0.7 to 1.5 | 1 to 2 weeks |
 | 5. Scattering angle and fluctuations | source patch | 7.1 | 1 to 2 | 1 to 2 weeks |
-| Sum | | 19.5 | 5 to 9 | 5 to 8 weeks |
+| All | | 18.6 | 5 to 8.5 | 5 to 8 weeks |
 
 1. Inside the solenoid the field is one constant vector, but each trial step asks for it 11 times through DD4hep. The driver of the zero-field
    shortcut can use the known value where the whole step stays inside, with the operations of the stepper unchanged. The calls for the value take 1.45% and the stepper
    1.1%. The comparison code and the refusals of the [zero-field study](zero_field_steps.md) can be reused.
-2. Photons and neutrons make 301,000 boundary steps per event in the HCal and 112,000 in the muon system, with no walk there. The bound takes a
-   boundary step at the mean cost of a step without its interaction. The walk needs stacks of flat layers, and we have not checked whether these volumes are such stacks. The geometry check of
-   the walk answers this first, in less than a day. If it fails, the candidate falls away.
+2. Photons and neutrons make 301,000 boundary steps per event in the HCal, where the walk is not used. The 2.1% takes a
+   boundary step at the mean cost of a step in the HCal without its interaction, so it is an estimate and no strict bound. The walk needs stacks of flat layers. The ODD code builds the HCal with the same
+   constructors as the ECals, and a geometry check has to confirm it. The muon system has another 1.0%, but its chambers are drift tubes, so the walk does not apply there.
 3. In zero field the functions of the propagator and the locator still take 3.3%, much of it for copies of the track state. An earlier count gave 0.42% for what an interface of
    Geant4 can reach, and that version was dropped. `G4PropagatorInField::ComputeStep` is not virtual, so more than that needs a patch in our own build. The kept state
    for short and zero steps has to stay the same.
@@ -121,37 +125,37 @@ Without the limit and the window, against the official figure:
 |---|---|---|
 | Geant4 today, official | 122.2 | measured ([page](stacked_total.md)) |
 | with the expected savings | 112 to 116 | estimate |
-| with all five bounds | 99 | upper limit of the saving |
+| with the full 18.6% | 100 | most that the five can give |
 
-The shares were measured with the limit and the window. Without them neutrons have a larger share and the five candidates a smaller one, so this table is on the
+The shares were measured with the limit and the window. Without them neutrons take more time, and we expect the share of the five candidates to be smaller, so this table is probably on the
 optimistic side. The event loop is 96% of the node time, which is included.
 
 With the limit and the window, a projection. No run has timed this configuration:
 
 | | Node-ms per event | Kind |
 |---|---|---|
-| Geant4 today | about 98 | 113.0 for the full stack with limit and window ([hill climb](../hill_climb.md)), times the ratio 0.864 of the three exact changes |
-| with the expected savings | 89 to 93 | estimate on top of the projection |
+| Geant4 today | about 98 | 113.0 for the full stack with limit and window ([hill climb](../hill_climb.md)), times the ratio 0.864 of the three exact changes, which was measured without them |
+| with the expected savings | 90 to 93 | estimate on top of the projection |
 
 The limit and the window are not accepted, and the official figure does not contain them.
 
-After these candidates the remaining time is mostly the physics of e- and e+ in the ECals. With bit-identical output we see no change that removes a large part of it.
+e- and e+ in the ECals stay the largest part, 37% of the event loop today. With bit-identical output we see no change that removes a large part of it.
 
 ## How sure the shares are
 
 The lost samples are described at the top of the page. In addition:
 
-- The counting error of a share is at most 0.1 points.
+- The counting error of a share is at most 0.15 points, if the samples are independent.
 - Only user-space CPU time in the event loop is covered. Start-up, waiting and kernel time are outside.
 - The pools use 64 events per worker, the same in each worker.
 - The split by particle and region needs the step log, which adds about 2 points to the user actions.
 
 ## Reproduce
 
-`bench/jobs/profile_stack_node.sh` with `P_OPTIONS` as in `code.txt` makes the passes. `bench/telemetry/rank_left.py` makes all tables:
+`bench/jobs/profile_stack_node.sh` with `P_OPTIONS` as in `code.txt` makes the passes. `bench/telemetry/rank_left.py` makes the tables and the bounds. Its output is stored as `rank_left.txt`:
 
 ```
-python3 bench/telemetry/rank_left.py stacks_ctx.tsv.gz --cg stacks_cg.tsv.gz --steps plugin_steps/w*.json
+python3 bench/telemetry/rank_left.py stacks_ctx.tsv.gz --cg stacks_cg.tsv.gz --steps plugin_steps/w*.json --top 40 --leaves 6
 ```
 
 The step counts by region, particle and process are in `steps.csv`. The job used 0.22 node-hours.

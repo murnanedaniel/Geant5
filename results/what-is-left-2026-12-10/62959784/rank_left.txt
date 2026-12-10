@@ -1,6 +1,6 @@
-  lost against kept: half the summed difference 4.9 points, largest +0.93 (__tls_get_addr@ld-linux-x86-64.so.2)
+  lost against kept: half the summed difference 4.9 points (2.5 expected from counting), largest +0.93 (__tls_get_addr@ld-linux-x86-64.so.2)
 stacks_ctx.tsv.gz: 357191 samples, 63.54% without an event-loop frame
-  lost against kept: half the summed difference 2.9 points, largest -0.10 ((anonymous namespace)::G5SlabWalkManager::walk@libGeant5Bench.so)
+  lost against kept: half the summed difference 2.9 points (2.9 expected from counting), largest -0.10 ((anonymous namespace)::G5SlabWalkManager::walk@libGeant5Bench.so)
 stacks_cg.tsv.gz: 340615 samples, 75.14% without an event-loop frame
 
 work, % of the event loop (pass with the step log | pass without); then by volume type; then by particle
@@ -115,27 +115,27 @@ step limiter and user cuts                         pecialCuts::PostStepGetPhysic
 decay                                              G4Decay::PostStepGetPhysicalInteractionLength 0.06, G4Decay::StartTracking 0.01, CLHEP::HepRandom::getTheEngine 0.01, G4Log 0.00, rml::internal::internalPoolMalloc 0.00, G4VDecayChannel::CheckAndFillParent 0.00
 hadronic: neutron capture                          G4PhotonEvaporation::GenerateGamma 0.00, G4PhotonEvaporation::BreakUpChain 0.00, G4PhotonEvaporation::InitialiseLevelManager 0.00, CLHEP::MixMaxRng::flat 0.00, rml::internal::internalPoolMalloc 0.00, G4DynamicParticle::operator new 0.00
 
-512 events, 4.878 million steps per event. cost: the share of the event loop divided by the share of steps, 1 = average step
-particle   volume type          k steps/ev  % steps  % timer   % loop   cost
-e-/e+      ECal                     2345.6    48.09    39.61    36.95   0.84
-photon     HCal                      580.1    11.89     4.75     4.53   0.41
-e-/e+      HCal                      526.2    10.79     8.08     7.24   0.73
-photon     ECal                      520.4    10.67    10.85     9.28   0.95
-photon     tracker                   164.8     3.38     3.34     3.24   1.04
-other      ECal                      121.6     2.49     5.28     4.89   2.14
-photon     muon system               113.7     2.33     1.00     0.99   0.46
-neutron    HCal                      109.7     2.25     4.84     4.65   2.25
-e-/e+      world and solenoid         69.2     1.42     2.10     1.77   1.36
-e-/e+      tracker                    69.0     1.41     5.09     4.56   3.51
-other      HCal                       56.7     1.16     2.33     2.14   2.01
-neutron    ECal                       53.1     1.09     8.22     7.48   7.48
-photon     world and solenoid         38.7     0.79     0.72     0.70   0.96
-other      tracker                    36.8     0.75     1.95     1.80   2.59
-e-/e+      muon system                30.6     0.63     0.65     0.61   1.05
-other      world and solenoid         14.3     0.29     0.51     0.42   1.57
-neutron    tracker                    11.4     0.23     0.28     0.24   1.14
-other      muon system                 8.7     0.18     0.13     0.14   0.86
-neutron    world and solenoid          6.0     0.12     0.26     0.24   2.08
+512 events, 4.878 million steps per event. cost: the share of the time with a track divided by the share of steps, 1 = average step
+particle   volume type          k steps/ev k boundary  % steps  % timer   % loop   cost
+e-/e+      ECal                     2345.6      359.5    48.09    39.61    36.95   0.84
+photon     HCal                      580.1      232.9    11.89     4.75     4.53   0.41
+e-/e+      HCal                      526.2       12.9    10.79     8.08     7.24   0.73
+photon     ECal                      520.4       25.2    10.67    10.85     9.28   0.95
+photon     tracker                   164.8      161.3     3.38     3.34     3.24   1.04
+other      ECal                      121.6       92.3     2.49     5.28     4.89   2.14
+photon     muon system               113.7      111.4     2.33     1.00     0.99   0.46
+neutron    HCal                      109.7       68.6     2.25     4.84     4.65   2.25
+e-/e+      world and solenoid         69.2        2.7     1.42     2.10     1.77   1.36
+e-/e+      tracker                    69.0       17.0     1.41     5.09     4.56   3.51
+other      HCal                       56.7       17.2     1.16     2.33     2.14   2.01
+neutron    ECal                       53.1       12.2     1.09     8.22     7.48   7.48
+photon     world and solenoid         38.7       28.7     0.79     0.72     0.70   0.96
+other      tracker                    36.8       24.9     0.75     1.95     1.80   2.59
+e-/e+      muon system                30.6        5.5     0.63     0.65     0.61   1.05
+other      world and solenoid         14.3        1.7     0.29     0.51     0.42   1.57
+neutron    tracker                    11.4       11.3     0.23     0.28     0.24   1.14
+other      muon system                 8.7        7.0     0.18     0.13     0.14   0.86
+neutron    world and solenoid          6.0        5.2     0.12     0.26     0.24   2.08
 
 upper bounds, % of the event loop
 constant field: driver with stepper and field value, field region        3.33
@@ -144,5 +144,19 @@ zero field: own code of propagator, locator, track copies                3.29
 voxel search: distance to the boundary, neutral, tracker and world       2.73
   of it G4VoxelNavigation::ComputeStep itself                            2.09
 angle and fluctuation sampling: own code                                 7.13
+all of these together, every sample once                                16.49   of it photons and neutrons in the HCal 0.02
+
+other numbers
+angle sampling: own code                                                 4.49
+fluctuation sampling: own code                                           2.64
+field region: stepper and equation of motion without the field value     1.09
+field region: driver without the field value                             1.88
+Bertini: partner search with all it calls                                3.48
+Bertini: balance checks with all they call                               0.88
+Bertini: particle types (G4InuclElementaryParticle)                      0.87
+step loop, photons and neutrons                                          2.12
+relocation and touchables, photons and neutrons in the HCal              0.97
+
+estimate, not a bound
 walk: boundary steps of photons and neutrons, HCal                       2.09
 walk: boundary steps of photons and neutrons, muon system                0.97

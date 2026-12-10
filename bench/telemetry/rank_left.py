@@ -68,6 +68,17 @@ BOUNDS = [  # name, particles, volume types, rule for the stack or the piece of 
     ("  of it G4VoxelNavigation::ComputeStep itself", NEUTRAL, FIELD, r"VoxelNavigation::ComputeStep[^;]*$"),
     ("angle and fluctuation sampling: own code", None, None, r"(UrbanMscModel::(SampleCosineTheta|ComputeTheta0)|UrbanFluctuation::)[^;]*$"),
 ]
+OTHER = [  # further numbers of the page
+    ("angle sampling: own code", None, None, r"UrbanMscModel::(SampleCosineTheta|ComputeTheta0)[^;]*$"),
+    ("fluctuation sampling: own code", None, None, r"UrbanFluctuation::[^;]*$"),
+    ("field region: stepper and equation of motion without the field value", None, FIELD, r"(ClassicalRK4|MagErrorStepper|UsualEqRhs)(?!.*GetFieldValue)"),
+    ("field region: driver without the field value", None, FIELD, r"IntegrationDriver(?!.*GetFieldValue)"),
+    ("Bertini: partner search with all it calls", None, None, r"CascadeInterface::.*NucleiModel::generateInteractionPartners"),
+    ("Bertini: balance checks with all they call", None, None, r"CascadeInterface::.*CheckBalance"),
+    ("Bertini: particle types (G4InuclElementaryParticle)", None, None, r"CascadeInterface::.*(InuclElementaryParticle|InuclParticleNames)"),
+    ("step loop, photons and neutrons", NEUTRAL, None, "work=step loop"),
+    ("relocation and touchables, photons and neutrons in the HCal", NEUTRAL, ("HCal",), "work=transport: relocation and touchables"),
+]
 INTERACTION = re.compile(r"interactions|final states|Bertini|elastic|capture|hits")
 TYPES = [("tracker", r"Pixels|Strips|PST|BeamPipe"), ("ECal", r"ECal"), ("HCal", r"HCal"), ("muon system", r"Muon")]
 
@@ -97,8 +108,9 @@ def lost_against_kept(rows):
     x, y = sum(a.values()), sum(b.values())
     if x and y:
         d = {k: 100 * (a[k] / x - b[k] / y) for k in set(a) | set(b)}
+        chance = sum(50 * math.sqrt(2 / math.pi * (a[k] + b[k]) / (x + y) * (1 / x + 1 / y)) for k in d)
         k = max(d, key=lambda q: abs(d[q]))
-        print("  lost against kept: half the summed difference %.1f points, largest %+.2f (%s)" % (sum(map(abs, d.values())) / 2, d[k], k))
+        print("  lost against kept: half the summed difference %.1f points (%.1f expected from counting), largest %+.2f (%s)" % (sum(map(abs, d.values())) / 2, chance, d[k], k))
 
 
 def good(path):
@@ -109,6 +121,12 @@ def good(path):
     n = sum(r[0] for r in rows)
     print("%s: %d samples, %.2f%% without an event-loop frame" % (os.path.basename(path), all_, 100 * (all_ - n) / all_))
     return rows, n
+
+
+def show(rows, total, name, ps, vs, rule):
+    hit = (lambda st: work(st) == rule[5:]) if rule.startswith("work=") else re.compile(rule).search
+    n = sum(r[0] for r in rows if (ps is None or particle(r[1]) in ps) and (vs is None or volume_type(r[2]) in vs) and hit(r[3]))
+    print("%-70s %6.2f" % (name, 100 * n / total))
 
 
 def main():
@@ -156,18 +174,28 @@ def main():
                 move[p, v] += n * (d["processes"][pr] == "Transportation")
         tot, tt = sum(S.values()), sum(K.values())
         inside = sum(n for (p, _v), n in PV.items() if p != "no track")
-        print("\n%d events, %.3f million steps per event. cost: the share of the event loop divided by the share of steps, 1 = average step" % (ev, tot / ev / 1e6))
-        print("%-10s %-20s %10s %8s %8s %8s %6s" % ("particle", "volume type", "k steps/ev", "% steps", "% timer", "% loop", "cost"))
+        print("\n%d events, %.3f million steps per event. cost: the share of the time with a track divided by the share of steps, 1 = average step" % (ev, tot / ev / 1e6))
+        print("%-10s %-20s %10s %10s %8s %8s %8s %6s" % ("particle", "volume type", "k steps/ev", "k boundary", "% steps", "% timer", "% loop", "cost"))
         for (p, v), n in S.most_common():
             if n / tot > 0.001:
-                print("%-10s %-20s %10.1f %8.2f %8.2f %8.2f %6.2f" % (p, v, n / ev / 1e3, 100 * n / tot, 100 * K[p, v] / tt, 100 * PV[p, v] / T, (PV[p, v] / inside) / (n / tot)))
+                print("%-10s %-20s %10.1f %10.1f %8.2f %8.2f %8.2f %6.2f" % (p, v, n / ev / 1e3, move[p, v] / ev / 1e3, 100 * n / tot, 100 * K[p, v] / tt, 100 * PV[p, v] / T, (PV[p, v] / inside) / (n / tot)))
     print("\nupper bounds, % of the event loop")
+    union, walkcell = 0, 0
+    top = [(p_, v_, re.compile(r) if not r.startswith("work=") else r[5:]) for n_, p_, v_, r in BOUNDS if n_[0] != " "]
+    for n, p, s, st in rows:
+        p, v = particle(p), volume_type(s)
+        if any((a_ is None or p in a_) and (b_ is None or v in b_) and (work(st) == r if isinstance(r, str) else r.search(st)) for a_, b_, r in top):
+            union += n
+            walkcell += n * (p in NEUTRAL and v == "HCal")
     for name, ps_, vs_, rule in BOUNDS:
-        hit = (lambda st: work(st) == rule[5:]) if rule.startswith("work=") else re.compile(rule).search
-        n = sum(r[0] for r in rows if (ps_ is None or particle(r[1]) in ps_) and (vs_ is None or volume_type(r[2]) in vs_) and hit(r[3]))
-        print("%-70s %6.2f" % (name, 100 * n / T))
+        show(rows, T, name, ps_, vs_, rule)
+    print("%-70s %6.2f   of it photons and neutrons in the HCal %.2f" % ("all of these together, every sample once", 100 * union / T, 100 * walkcell / T))
+    print("\nother numbers")
+    for row in OTHER:
+        show(rows, T, *row)
     if a.steps:
         # a walk can replace the steps that end at a boundary; their cost is taken as that of the mean step without its interaction
+        print("\nestimate, not a bound")
         for v in ("HCal", "muon system"):
             x = sum(sum(n for (w, q, u), n in cell.items() if (q, u) == (p, v) and not INTERACTION.search(w)) * move[p, v] / S[p, v] for p in NEUTRAL)
             print("%-70s %6.2f" % ("walk: boundary steps of photons and neutrons, " + v, 100 * x / T))
