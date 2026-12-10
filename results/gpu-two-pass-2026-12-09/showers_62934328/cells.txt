@@ -1,0 +1,31 @@
+/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/cache/pydeps/awkward/_nplikes/array_module.py:374: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  result.shape = shape
+/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp5/deficit2.py:24: RuntimeWarning: invalid value encountered in divide
+  if ref is None: ref=(M,S); print('thresholds MeV',[x*1e3 for x in edges[:-1]]); print('g4 values',np.round(M,2)); print('rel err %',np.round(100*S/M,2)); continue
+== gamma
+thresholds MeV [0.0, 0.001, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0]
+g4 values [2.6730e+02 3.7239e+02 3.7111e+02 3.6478e+02 3.5862e+02 3.4222e+02
+ 3.1968e+02 2.5071e+02 1.3134e+02 6.4180e+01 0.0000e+00 2.5000e-01]
+rel err % [ 0.18  0.3   0.3   0.3   0.3   0.31  0.32  0.32  0.35  0.4    nan 27.84]
+g4u     E -0.18% cells>thr % [-0.5 -0.5 -0.5 -0.5 -0.4 -0.5 -0.3 -0.4 -0.3] zeroE cells 0.0 HCal 0.251
+celu    E -0.38% cells>thr % [-2.6 -2.4 -2.3 -2.2 -2.  -1.9 -1.8 -2.2 -2.2] zeroE cells 0.0 HCal 0.105
+g4un    E -11.39% cells>thr % [-11.1 -11.1 -11.1 -11.2 -11.5 -11.6 -12.1 -13.7 -12.4] zeroE cells 0.0 HCal 0.195
+celun   E -11.65% cells>thr % [-12.9 -12.8 -12.7 -12.7 -12.7 -12.8 -13.  -14.5 -12.7] zeroE cells 0.0 HCal 0.062
+g4um    E -9.56% cells>thr % [-10.1 -10.2 -10.3 -10.4 -10.4 -10.3  -9.4  -8.5  -9.4] zeroE cells 0.0 HCal 0.181
+celum   E -9.58% cells>thr % [-11.6 -11.5 -11.5 -11.4 -11.2 -11.1 -10.4  -9.   -9.9] zeroE cells 0.0 HCal 0.082
+g4up    E -0.32% cells>thr % [-0.4 -0.4 -0.4 -0.3 -0.4 -0.4 -0.4 -0.6 -1.5] zeroE cells 0.0 HCal 0.2
+celup   E -0.93% cells>thr % [-2.1 -1.9 -1.8 -1.7 -1.5 -1.5 -1.6 -2.4 -3. ] zeroE cells 0.0 HCal 0.106
+== e-
+thresholds MeV [0.0, 0.001, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0]
+g4 values [2.6482e+02 3.9210e+02 3.9083e+02 3.8440e+02 3.7814e+02 3.6130e+02
+ 3.3814e+02 2.6437e+02 1.3659e+02 6.4610e+01 0.0000e+00 8.0000e-02]
+rel err % [ 0.17  0.32  0.32  0.33  0.33  0.33  0.34  0.35  0.35  0.38   nan 18.49]
+g4u     E +0.06% cells>thr % [-0.6 -0.6 -0.5 -0.5 -0.6 -0.5 -0.5 -0.1  0.7] zeroE cells 0.0 HCal 0.097
+celu    E -0.36% cells>thr % [-2.7 -2.6 -2.5 -2.5 -2.2 -2.1 -2.1 -2.  -1. ] zeroE cells 0.0 HCal 0.06
+g4un    E -11.15% cells>thr % [-10.8 -10.8 -10.9 -11.  -11.2 -11.4 -12.  -13.4 -11.5] zeroE cells 0.0 HCal 0.076
+celun   E -11.23% cells>thr % [-13.1 -12.9 -12.9 -12.8 -12.9 -13.  -13.4 -14.4 -11.9] zeroE cells 0.0 HCal 0.056
+g4um    E -9.37% cells>thr % [-9.7 -9.7 -9.8 -9.8 -9.8 -9.6 -9.2 -8.2 -8.5] zeroE cells 0.0 HCal 0.127
+celum   E -9.36% cells>thr % [-11.5 -11.4 -11.4 -11.3 -11.1 -10.8 -10.3  -8.8  -8.7] zeroE cells 0.0 HCal 0.053
+g4up    E +0.28% cells>thr % [ 0.1  0.2  0.2  0.2  0.3  0.2  0.3  0.1 -0.1] zeroE cells 0.0 HCal 0.106
+celup   E -0.36% cells>thr % [-2.  -1.9 -1.7 -1.6 -1.5 -1.5 -1.4 -1.8 -1.8] zeroE cells 0.0 HCal 0.066

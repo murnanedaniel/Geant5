@@ -1,0 +1,14 @@
+rc=0 wall=42 warm
+rc=0 wall=61 g4_gamma
+rc=0 wall=62 g4b_gamma
+rc=0 wall=215 celnf_gamma
+rc=0 wall=218 celreg_gamma
+rc=0 wall=223 celz_gamma
+rc=0 wall=224 cel_gamma
+rc=0 wall=61 g4_e-
+rc=0 wall=62 g4b_e-
+rc=0 wall=215 celnf_e-
+rc=0 wall=217 celreg_e-
+rc=0 wall=228 celz_e-
+rc=0 wall=228 cel_e-
+done
