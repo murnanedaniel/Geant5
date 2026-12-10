@@ -111,8 +111,15 @@ written. Their comparisons were made afterwards on the login node from the files
 result directory; 256 events compared in each), and job 62922401 repeated the gate inside the job. LTO alone has
 the offline comparison only.
 
-Not tried: huge pages for library text (the image has no tool to remap it, and anonymous memory has them
-already), static Geant4 libraries (DD4hep loads Geant4 from several plugin libraries, which would each carry a
+Huge pages for library text have low priority on this build. The compute nodes offer no direct route: file-backed huge
+pages are not in the kernel configuration and the hugetlbfs pool is empty. What remains is a preload library that
+copies the text to anonymous memory. Job 62934404 counted instruction TLB misses in the event loops of a full node
+(16 x 8, profile-guided build with TLS preload). There are 0.68 misses served by the second level and 0.006 page walks per 1,000
+instructions. At an assumed 7 and 30 cycles each, that is 0.8% of the cycles. This is an estimate of the cost, and the
+part that huge pages would remove is not measured. The counts are in
+`results/build-level-2026-12-09/62934404/`, the rates from `bench/itlb_rates.py`.
+
+Not tried: static Geant4 libraries (DD4hep loads Geant4 from several plugin libraries, which would each carry a
 copy), and prelinking.
 
 ## LTO with link options: long run
@@ -261,6 +268,47 @@ calls, about 4.2 million per event. The TBB allocator already caches per thread,
 Suppose another allocator saved 10 ns per call against it. That is about 0.04 s per event, 0.2% of the loop
 CPU of the full stack. Effects of
 contention and memory locality are outside this estimate. We do not ask for either in the recipe on it.
+
+## Thread layouts: long run
+
+All long runs above use 16 processes of 8 threads, which leaves half of the hardware threads idle. Job 62934345
+ran the profile-guided build with `initial-exec` TLS at four layouts, one per node. Every layout runs each of the
+first 1,024 golden events 16 times, so the events per process fall as the number of processes grows. The processes are
+not pinned to cores, as in the other long runs.
+
+| Layout (processes x threads) | Events per process | Events per node-hour, outer | node-ms per event | In the event loops | CPU-s per event (loop) | Peak of the summed worker RSS (GiB) | Peak node memory in use (GiB) |
+|---|---|---|---|---|---|---|---|
+| 16 x 8 | 1,024 | 18,422 | 195.4 | 19,017 | 23.35 | 100.4 | 134.1 |
+| 16 x 16 | 1,024 | 20,914 | 172.1 | 21,564 | 41.12 | 156.0 | 198.1 |
+| 32 x 8 | 512 | 20,980 | 171.6 | 21,494 | 41.42 | 186.2 | 219.9 |
+| 64 x 4 | 256 | 20,592 | 174.8 | 21,588 | 41.46 | 239.3 | 266.6 |
+
+The three layouts that fill the node agree in the loop to 0.5%, so the choice between them is about memory and start-up.
+The 16 x 16 layout gives 13.5% more events per node-hour than the present one. The summed RSS grows by
+55.5 GiB. That layout needed the least memory of the three in this job. It is also the only one with the 1,024 events per
+process that the ledger convention asks for, so it has the ledger row. Each layout ran once, on its own
+node, so differences of 2% between the full layouts do not rank them. Fewer events per process also raise the share of
+start-up in the outer rate. The run with
+8 threads per process is 0.9% below the run of the same build in job 62924836.
+
+The baseline page estimated 14% for hyperthreading from short runs on the stock build.
+
+### Same events at every layout
+
+Before the long run each node simulated golden events 0 to 255 at its layout, with the per-event seeding patch and
+the same seed in all processes. The seed of an event then follows from its index in the input file of its process. The
+two layouts with 16 processes cut the input the same way, so every event can be compared. The other two cut it into
+shorter files, so only part of the events have the same seed. We compare those with `bench/gate/by_event_number.py`.
+All 37 collections are compared bit for bit.
+
+| Layout against 16 x 8 | Events with the same seed | Events that differ |
+|---|---|---|
+| 16 x 16 | 256 | 0 |
+| 32 x 8 | 128 | 0 |
+| 64 x 4 | 64 | 0 |
+
+The long runs use the DD4hep without the seeding patch, as all long runs on this page do. Their random streams depend
+on which thread takes which event (issue #10), so they are not compared event by event.
 
 ## Change to the sw recipe
 

@@ -1,0 +1,21 @@
+{
+ "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp4/runs/calo/62926964/plugin_screen1_pgo-combined",
+ "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp4/runs/calo/62926964/plugin_screen1_pgo-hepem_g_wdt",
+ "workers": 32,
+ "loop": {
+  "pairs": 32,
+  "reference_s": 5848.144,
+  "candidate_s": 5331.9,
+  "ratio_of_sums": 0.91173,
+  "mean_log_ratio": -0.09275,
+  "stderr_log_ratio": 0.00411
+ },
+ "event": {
+  "pairs": 224,
+  "reference_s": 5105.715,
+  "candidate_s": 4665.523,
+  "ratio_of_sums": 0.91378,
+  "mean_log_ratio": -0.08976,
+  "stderr_log_ratio": 0.00446
+ }
+}

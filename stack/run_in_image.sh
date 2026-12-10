@@ -57,7 +57,7 @@ done
 envs=(-e "G5_REPO=$repo" -e "G5_HOST=$(hostname)" -e "G5_IMAGE_DIGEST=$G5_IMAGE_DIGEST"
       -e "G5_IMAGE=${G5_IMAGE_REPO}:${G5_IMAGE_TAG}")
 for v in SLURM_JOB_ID SLURM_JOB_NAME SLURM_NODELIST G5_SKIP_DIGEST_CHECK G5_G4_PREFIX G5_DD4HEP_PREFIX G5_PLUGIN_PATH \
-         G5_PYDEPS G5_ODD_COMPACT G5_GIT_COMMIT G5_CXX_FLAGS G5_C_FLAGS G5_LD_FLAGS G5_CMAKE_EXTRA G5_PRELOAD G5_RUN_ENV G5_BUILD_JOBS G5_MALLOC_OUT G5_MALLOC_SAMPLE G5_TAG_LOG G5_DD4HEP_PATCHES; do
+         G5_PYDEPS G5_ODD_COMPACT G5_GIT_COMMIT G5_CXX_FLAGS G5_C_FLAGS G5_LD_FLAGS G5_CMAKE_EXTRA G5_PRELOAD G5_RUN_ENV G5_BUILD_JOBS G5_MALLOC_OUT G5_MALLOC_SAMPLE G5_TAG_LOG G5_DD4HEP_PATCHES G5_STEERING_ARGS; do
     [ -n "${!v:-}" ] && envs+=(-e "$v=${!v}")
 done
 if [ -z "${G5_GIT_COMMIT:-}" ] && command -v git >/dev/null 2>&1; then
@@ -67,5 +67,46 @@ if [ -z "${G5_GIT_COMMIT:-}" ] && command -v git >/dev/null 2>&1; then
 fi
 
 read -r -a run_args <<< "${G5_RUN_ARGS:-}"
-exec "$runtime" run --rm "${run_args[@]}" --entrypoint bash "${mounts[@]}" "${envs[@]}" -w "$PWD" "$image" \
-    -c 'source "$G5_REPO/stack/env.sh" && exec "$@"' g5 "$@"
+# A container can fail to start when many containers start at once on a node (its network helper
+# fails with "pasta failed"); the runtime then ends with code 126 and nothing has run. The first
+# thing the command does inside the container is to create a marker file in a directory mounted
+# for that purpose. A start that ends with 126 and left no marker is tried again, up to three
+# starts in all. A command that ran and itself ended with 126 has made the marker and is not rerun.
+# The marker directory is on this node's /tmp: the runtime must be local (podman-hpc, podman, or a
+# local docker daemon).
+# The runtime runs in the background so that TERM or INT sent to this script reaches it (as TERM); a
+# signal that arrives between starts ends the script with no further start.
+markdir="$(mktemp -d "${TMPDIR:-/tmp}/g5start.XXXXXX")"
+chmod 0777 "$markdir"  # writable by the container user under any --user
+pid=""; sig=""; interrupted=0
+trap 'rm -rf "$markdir"' EXIT
+# The runtime gets TERM for either signal: a background command of a non-interactive bash ignores INT.
+on_signal() {
+    sig="$1"; interrupted=1
+    [ -n "$pid" ] && kill -TERM "$pid" 2>/dev/null
+    return 0
+}
+trap 'on_signal TERM' TERM
+trap 'on_signal INT' INT
+signal_status() { [ "$sig" = INT ] && echo 130 || echo 143; }
+for attempt in 1 2 3; do
+    [ -z "$sig" ] || exit "$(signal_status)"
+    "$runtime" run --rm "${run_args[@]}" --entrypoint bash "${mounts[@]}" -v "$markdir:/g5start" "${envs[@]}" -w "$PWD" "$image" \
+        -c ': > /g5start/started || exit 1; source "$G5_REPO/stack/env.sh" && exec "$@"' g5 "$@" <&0 &
+    pid=$!
+    [ -z "$sig" ] || kill -TERM "$pid" 2>/dev/null || true  # a signal that came before pid was set
+    # A trapped signal ends wait early; wait again for the runtime's own status (bash keeps it).
+    while :; do
+        interrupted=0
+        wait "$pid" && rc=0 || rc=$?
+        [ "$interrupted" = 1 ] || break
+    done
+    pid=""
+    if [ "$rc" = 126 ] && [ ! -e "$markdir/started" ] && [ -z "$sig" ] && [ "$attempt" -lt 3 ]; then
+        echo "container did not start (attempt $attempt), starting it again" >&2
+        sleep $((attempt * 2)) &
+        wait $! || true
+        continue
+    fi
+    exit "$rc"
+done

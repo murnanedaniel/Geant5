@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # WP8 step 2: the whole packed chain after Geant4, old against new, on the same golden events. Three nodes of one job:
 #   node 0  new: tracking, Pandora, tables and packaging of 64 runs x 1,024 events, one stage after the other
+#   node 3  as node 0 with the particle writer of idea R01 preloaded in tracking (G5_R01_PRELOAD)
 #   node 1  old: tracking 64 runs x 4 threads, then Pandora 16 runs x 8 slices       (the best packed layouts of
 #   node 2  old: tables of 48 runs, then packaging of 17 chunks, on WP3's scratch     bench/chain, jobs 62891067
 #           chain (the two parts of the old chain run side by side to fit the limit)  and 62892009)
 # New code: G5_CML_NEW, a checkout of ColliderML-Production with image/event_io built in G5_EVENT_IO.
 # Column hashes of every table of runs 0-15 and of every published chunk 0-15 are compared with WP3's reference.
 # G5_STAGES="tables package" G5_CHAIN_DIR=<scratch chain of an earlier job> repeats only those stages of node 0.
+# G5_CHAIN_ARMS="0 3": which of these the nodes of the job run (default "0 1 2").
 #   wp8_chain_role.sh <result dir>          (G5_DRYRUN=1 G5_NODE=<0|1|2>: no stage is started)
-res="${1:?result dir}"; node="${G5_NODE:-${SLURM_PROCID:-0}}"
+res="${1:?result dir}"; arms=(${G5_CHAIN_ARMS:-0 1 2}); node="${G5_NODE:-${arms[${SLURM_PROCID:-0}]}}"
 mkdir -p "/tmp/g5_g4data_$USER" && touch "/tmp/g5_g4data_$USER/.complete"
 source "$(dirname "${BASH_SOURCE[0]}")/node_setup.sh"
 : "${G5_CML_REPO:?}" "${G5_CML_NEW:?}" "${G5_EVENT_IO:?}" "${G5_SRC:?}"
@@ -31,31 +33,35 @@ compare() {  # compare <tag> <root> <reference fingerprint> <dirs...>
     inimage python3 "$here/fingerprint.py" compare "$ref" "$res/fp_$tag.json.gz" --json "$res/cmp_$tag.json" 2>&1 | tail -6; }
 REF="$G5_WORK/../wp3/runs/chain"
 case "$node" in
-0)  export G5_CML_REPO="$G5_CML_NEW"
+0|3)  export G5_CML_REPO="$G5_CML_NEW"
     # node-local: Gaudi opens its configuration database (SQLite) in the plugin directory, and SQLite cannot lock
     # files on CFS from a compute node ("disk I/O error", all units of job 62936079's first Pandora attempt)
     io="/tmp/g5_event_io"; rm -rf "$io"; cp -r "$G5_EVENT_IO" "$io"; G5_EVENT_IO="$io"; MNT="$MNT:$io"
-    d="$S/new/runs"; bash "$here/link_runs.sh" "${G5_GOLDEN_RUNS:-$G5_SRC/golden/runs}" "$d" $N
-    cfg digi "$d" "$res/cfg_new_digi.yaml" --set threads=4 --set output_sim_with_tracks=false \
+    A=new; DX=""      # node 3: the same with the particle writer of idea R01 (bench/jobs/r01_writer_build.sh)
+    if [ "$node" = 3 ]; then A=r01; DX="-e LD_PRELOAD=${G5_R01_PRELOAD:?}"; [ -f "$G5_R01_PRELOAD" ] || exit 2; fi
+    d="$S/$A/runs"; bash "$here/link_runs.sh" "${G5_GOLDEN_RUNS:-$G5_SRC/golden/runs}" "$d" $N
+    cfg digi "$d" "$res/cfg_${A}_digi.yaml" --set threads=4 --set output_sim_with_tracks=false \
         --set output_event_tracks=true --set "event_io_dir=$G5_EVENT_IO"
-    cfg pandora "$d" "$res/cfg_new_pandora.yaml" --set processes=2 --set merge_slices=false --set "work_root=$S/new/pwork" \
+    cfg pandora "$d" "$res/cfg_${A}_pandora.yaml" --set processes=2 --set merge_slices=false --set "work_root=$S/$A/pwork" \
         --set input_name=edm4hep.root --set event_tracks=true --set "event_io_dir=$G5_EVENT_IO"
-    cfg tables "$d" "$res/cfg_new_tables.yaml"
-    cfg package "$d" "$res/cfg_new_package.yaml" --set release_events=$((EV * N))
+    cfg tables "$d" "$res/cfg_${A}_tables.yaml"
+    cfg package "$d" "$res/cfg_${A}_package.yaml" --set release_events=$((EV * N))
     want() { [[ " ${G5_STAGES:-digi pandora tables package} " = *" $1 "* ]]; }
-    if want digi; then stage new_digi digi "$d" 0-$((N - 1)) $N; fi
-    if want pandora; then stage new_pandora pandora "$d" 0-$((N - 1)) $N; fi
+    X="$DX"
+    if want digi; then stage ${A}_digi digi "$d" 0-$((N - 1)) $N; fi
+    X=""
+    if want pandora; then stage ${A}_pandora pandora "$d" 0-$((N - 1)) $N; fi
     # Arrow: glibc's allocator, which the scripts tell to keep freed memory, and 2 threads instead of one per core
     X="-e ARROW_DEFAULT_MEMORY_POOL=system -e OMP_NUM_THREADS=2 -e ARROW_IO_THREADS=2"
-    if want tables; then stage new_tables tables "$d" 0-$((N - 1)) $N; fi
+    if want tables; then stage ${A}_tables tables "$d" 0-$((N - 1)) $N; fi
     # 66 chunks of 1,000 events hold the 65,536 events; the last one holds 536
-    if want package; then stage new_package package "$d" 0-65 "${G5_PACKAGE_AT_ONCE:-66}"; fi
+    if want package; then stage ${A}_package package "$d" 0-65 "${G5_PACKAGE_AT_ONCE:-66}"; fi
     f=(); for i in $(seq 0 15); do for t in calo_cells calo_clusters pfos particles_full generator_particles; do f+=("$d/$i/$t"); done; done
-    compare new_tables "$d" "$REF/62886018/fp_tables_ref.json.gz" "${f[@]}"
+    compare ${A}_tables "$d" "$REF/62886018/fp_tables_ref.json.gz" "${f[@]}"
     # chunks 0-15 hold the same events as the reference; the reference's chunk 16 stops at its 16,384 events
-    mkdir -p "$S/new/same"; for p in "$S/new/parquet"/*/*; do q="$S/new/same/${p#$S/new/}"; mkdir -p "$q"
+    mkdir -p "$S/$A/same"; for p in "$S/$A/parquet"/*/*; do q="$S/$A/same/${p#$S/$A/}"; mkdir -p "$q"
         for f in "$p"/*.events000* "$p"/*.events001[0-5]*; do [ -f "$f" ] && ln -f "$f" "$q/"; done; done
-    compare new_package "$S/new/same" "$REF/62886018/fp_package_ref.json.gz" "$S/new/same/parquet" ;;
+    compare ${A}_package "$S/$A/same" "$REF/62886018/fp_package_ref.json.gz" "$S/$A/same/parquet" ;;
 1)  d="$S/old/runs"; bash "$here/link_runs.sh" "${G5_GOLDEN_RUNS:-$G5_SRC/golden/runs}" "$d" $N
     cfg digi "$d" "$res/cfg_old_digi.yaml" --set threads=4
     cfg pandora "$d" "$res/cfg_old_pandora.yaml" --set processes=8 --set merge_slices=false --set "work_root=$S/old/pwork"

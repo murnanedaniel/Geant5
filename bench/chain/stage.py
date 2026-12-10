@@ -26,6 +26,7 @@ import datetime
 import glob
 import json
 import os
+import shlex
 import socket
 import subprocess
 import sys
@@ -151,6 +152,17 @@ class Monitor(threading.Thread):
             time.sleep(self.period)
 
 
+START_ATTEMPTS = 3
+
+
+def container_did_not_start(rc, marker):
+    """podman-hpc ends with code 126 when a container cannot start, for example when its network helper fails
+    ("pasta failed", seen when many containers start at once). The first thing a unit's command does inside the
+    container is to create `marker`; if it is missing, nothing of the unit has run and the unit can start again.
+    A command that ran and itself ended with 126 has made the marker, so it is not run again."""
+    return rc == 126 and not os.path.exists(marker)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("stage", choices=["digi", "pandora", "tables", "package"])
@@ -200,6 +212,7 @@ def main():
     pending = list(units)
     running = {}
     records = {}
+    attempts = {}
     if a.one_container:
         # One container; inside it a small scheduler keeps at most K units running, each with its own log.
         lines = ["run_unit() { ( %s ) > %s/units/$1.log 2>&1; }" % (inner_command(a, "@U@").replace("@U@", "$1"), a.work)]
@@ -222,19 +235,29 @@ def main():
     while pending or running:
         while pending and len(running) < a.concurrency:
             u = pending.pop(0)
+            attempts[u] = attempts.get(u, 0) + 1
             log = open(os.path.join(a.work, "units", "%d.log" % u), "w")
+            marker = os.path.join(a.work, "units", "%d.started%d" % (u, attempts[u]))
+            if os.path.exists(marker):
+                os.remove(marker)  # left by an earlier invocation on the same work directory
+            # Nothing of the unit runs if the marker cannot be made: the unit then ends with 1, not 126.
             cmd = (["podman-hpc", "run", "--rm", "--network", a.network] + mounts + a.podman_extra.split()
-                   + ["--entrypoint", "/bin/bash", image, "-c", inner_command(a, u)])
-            records[u] = {"unit": u, "container_start": time.time()}
-            running[u] = (subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT), log)
+                   + ["--entrypoint", "/bin/bash", image, "-c", ': > %s || exit 1; %s' % (shlex.quote(marker), inner_command(a, u))])
+            records[u] = {"unit": u, "container_start": time.time(), "container_attempts": attempts[u]}
+            running[u] = (subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT), log, marker)
         time.sleep(0.5)
         for u in list(running):
-            p, log = running[u]
+            p, log, marker = running[u]
             if p.poll() is not None:
                 log.close()
+                del running[u]
+                if container_did_not_start(p.returncode, marker) and attempts[u] < START_ATTEMPTS:
+                    # The unit never ran: keep the log of the failed start and start it again.
+                    os.replace(log.name, "%s.start%d" % (log.name, attempts[u]))
+                    pending.insert(0, u)
+                    continue
                 records[u]["container_end"] = time.time()
                 records[u]["rc_container"] = p.returncode
-                del running[u]
     t1 = time.time()
     mon.stop = True
     mon.join(5)

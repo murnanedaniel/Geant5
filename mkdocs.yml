@@ -25,10 +25,12 @@ nav:
   - "Exact speedups: the three together": benchmarks/exact_combined.md
   - Build-level speedups: benchmarks/build_level.md
   - Hit order and heap addresses: benchmarks/hit_order.md
+  - Truth to the calorimeter entry: benchmarks/calo_truth.md
   - Reproducibility with threads: benchmarks/reproducibility.md
   - Chain after Geant4: benchmarks/chain.md
   - Generation on the whole node: benchmarks/generation_packed.md
   - Physics gate: benchmarks/physics_gate.md
+  - Calorimeter stepping (G4HepEm): benchmarks/calo_steps.md
   - Idea register: ideas.md
   - Literature: literature/README.md
   - Decisions:
@@ -41,3 +43,4 @@ nav:
       - "0007 Generation acceptance": decisions/0007-generation-acceptance.md
       - "0008 Hit order": decisions/0008-hit-order.md
       - "0009 Scope of shortcuts": decisions/0009-scope-of-shortcuts.md
+      - "0010 Readout window": decisions/0010-readout-window.md
