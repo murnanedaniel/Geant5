@@ -71,6 +71,23 @@ this implementation more than the setting. Three arms therefore apply the limit 
 | P16 | `born2` | below 0.3 MeV |
 | P16 with P08 | `born2_cut2` | `born2` with the cuts of `cut2` |
 
+What happens to a dropped electron:
+
+- Its energy. Geant4 removes the track before its first step, and no code records its energy. With the energy limit of Geant4 the energy is deposited in the plate. The output is the
+  same in both cases, because the plates are not read out: what is deposited there is not written today either. A sum over all deposits that includes the plates would be too low.
+- The signal it would have made. An electron made close to the surface of a plate can leave it and reach the silicon or the scintillator. That part is lost. It is the main risk of this setting.
+- Bremsstrahlung. A dropped electron radiates no photons, and none are added in their place.
+- Positrons are never dropped, at any energy. They are tracked until they annihilate, and the two photons are made as today.
+- Primary particles are never dropped, nor are electrons made in any other material.
+
+More quantities for the drop arms, committed before their physics run, per calorimeter:
+
+- energy and cells above the digitisation threshold, in five groups of layers that start with layer 1 alone. A plate lies in front of every sensitive layer, so each layer is next to one.
+  The threshold is 50 keV in the ECal and 250 keV in the HCal.
+- cells of low energy in layer 1, below twice the threshold, and their energy. This is where electrons scattered back from the next plate would be seen.
+
+These are about 50 more numbers per arm. With three errors one of them would often fail by chance, so for them the stop rule asks for four errors. The rule for the first list stays.
+
 ## Events for the physics screen
 
 The random numbers of two arms part after the first changed interaction, so the events are equal only in their generated particles. From the 80-run gate of the null field, where this is also the
