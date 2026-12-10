@@ -1,0 +1,112 @@
+== sorted by cumulative
+Wed Dec  9 22:18:27 2026    /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/runs/62932391/work_tab_prof/prof/0.prof
+
+         178844423 function calls (176956346 primitive calls) in 241.919 seconds
+
+   Ordered by: cumulative time
+   List reduced from 5417 to 45 due to restriction <45>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+1122/1121    0.017    0.000  247.038    0.220 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/python-3.13.5-dgpreqvimp5sp7wglvcgutepogj3pnps/lib/python3.13/asyncio/base_events.py:1962(_run_once)
+    970/1    0.007    0.000  236.166  236.166 {built-in method builtins.exec}
+      2/1    0.000    0.000  236.166  236.166 convert_reco_tables.py:1(<module>)
+      2/1    0.000    0.000  236.166  236.166 convert_reco_tables.py:355(main)
+      2/1    0.001    0.000  236.164  236.164 convert_reco_tables.py:264(convert_run)
+      2/1    4.801    2.401  183.289  183.289 convert_reco_tables.py:218(_convert_sources)
+      9/8   11.246    1.250  113.498   14.187 /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cml/scripts/postprocessing/convert_calo_digi.py:148(convert_file)
+    83874    0.108    0.000   85.546    0.001 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-uproot-5.6.3-j3i2c4ipmgpcdjujjloqamadvzbfjgiw/lib/python3.13/site-packages/uproot/source/futures.py:100(submit)
+      9/8    1.008    0.112   84.649   10.581 /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cml/scripts/postprocessing/convert_calo_digi.py:85(process_events)
+301234/41973    2.270    0.000   69.377    0.002 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-uproot-5.6.3-j3i2c4ipmgpcdjujjloqamadvzbfjgiw/lib/python3.13/site-packages/uproot/model.py:754(read)
+    41937    0.131    0.000   62.839    0.001 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-uproot-5.6.3-j3i2c4ipmgpcdjujjloqamadvzbfjgiw/lib/python3.13/site-packages/uproot/behaviors/TBranch.py:3109(chunk_to_basket)
+        1    0.588    0.588   52.868   52.868 convert_reco_tables.py:315(truth_tables)
+        1    1.991    1.991   52.251   52.251 /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cml/scripts/postprocessing/convert_particles_full.py:212(convert_run)
+        8    1.252    0.157   46.282    5.785 /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cml/scripts/postprocessing/convert_pfos.py:141(convert_file)
+    41937    0.570    0.000   41.942    0.001 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-uproot-5.6.3-j3i2c4ipmgpcdjujjloqamadvzbfjgiw/lib/python3.13/site-packages/uproot/models/TBasket.py:214(read_members)
+     2048    0.002    0.000   40.500    0.020 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-awkward-2.8.5-ybulxjrtg4rgj7lzawatp7mjxvmx3omt/lib/python3.13/site-packages/awkward/highlevel.py:536(to_list)
+     2048    0.098    0.000   40.497    0.020 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-awkward-2.8.5-ybulxjrtg4rgj7lzawatp7mjxvmx3omt/lib/python3.13/site-packages/awkward/contents/content.py:1185(to_list)
+     2048   36.943    0.018   40.074    0.020 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-awkward-2.8.5-ybulxjrtg4rgj7lzawatp7mjxvmx3omt/lib/python3.13/site-packages/awkward/contents/listoffsetarray.py:2268(_to_list)
+        8   21.482    2.685   39.864    4.983 /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cml/scripts/postprocessing/convert_pfos.py:82(process_chunk)
+     2048   15.782    0.008   27.099    0.013 /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cml/scripts/postprocessing/convert_particles_full.py:122(_links)
+       29   22.419    0.773   22.419    0.773 /opt/reco-pylibs/pyarrow/parquet/core.py:1200(write_table)
+    27843    0.179    0.000   20.810    0.001 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-uproot-5.6.3-j3i2c4ipmgpcdjujjloqamadvzbfjgiw/lib/python3.13/site-packages/uproot/compression.py:365(decompress)
+    37/35    0.275    0.007   19.424    0.555 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-uproot-5.6.3-j3i2c4ipmgpcdjujjloqamadvzbfjgiw/lib/python3.13/site-packages/uproot/behaviors/TBranch.py:3044(_ranges_or_baskets_to_arrays)
+   149584    0.874    0.000   18.460    0.000 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-awkward-2.8.5-ybulxjrtg4rgj7lzawatp7mjxvmx3omt/lib/python3.13/site-packages/awkward/highlevel.py:675(__getitem__)
+    20/19    0.026    0.001   17.663    0.930 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-uproot-5.6.3-j3i2c4ipmgpcdjujjloqamadvzbfjgiw/lib/python3.13/site-packages/uproot/behaviors/TBranch.py:731(arrays)
+       36    0.000    0.000   13.267    0.369 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-uproot-5.6.3-j3i2c4ipmgpcdjujjloqamadvzbfjgiw/lib/python3.13/site-packages/uproot/reading.py:2072(__getitem__)
+       36    0.001    0.000   13.267    0.369 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-uproot-5.6.3-j3i2c4ipmgpcdjujjloqamadvzbfjgiw/lib/python3.13/site-packages/uproot/reading.py:2459(get)
+ 28656/36    0.090    0.000   13.198    0.367 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-uproot-5.6.3-j3i2c4ipmgpcdjujjloqamadvzbfjgiw/lib/python3.13/site-packages/uproot/model.py:1288(read)
+       36    0.001    0.000   13.181    0.366 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-uproot-5.6.3-j3i2c4ipmgpcdjujjloqamadvzbfjgiw/lib/python3.13/site-packages/uproot/models/TTree.py:687(read_members)
+ 16607562   13.165    0.000   13.165    0.000 {method 'tolist' of 'numpy.ndarray' objects}
+28741/121    0.137    0.000   13.146    0.109 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-uproot-5.6.3-j3i2c4ipmgpcdjujjloqamadvzbfjgiw/lib/python3.13/site-packages/uproot/models/TObjArray.py:30(read_members)
+86253/17061    0.334    0.000   13.139    0.001 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-uproot-5.6.3-j3i2c4ipmgpcdjujjloqamadvzbfjgiw/lib/python3.13/site-packages/uproot/deserialization.py:187(read_object_any)
+14309/2664    0.145    0.000   12.731    0.005 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-uproot-5.6.3-j3i2c4ipmgpcdjujjloqamadvzbfjgiw/lib/python3.13/site-packages/uproot/models/TBranch.py:745(read_members)
+        5    0.000    0.000   12.329    2.466 /opt/reco-pylibs/pyarrow/parquet/core.py:2017(write_table)
+14310/2665    0.238    0.000   12.039    0.005 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-uproot-5.6.3-j3i2c4ipmgpcdjujjloqamadvzbfjgiw/lib/python3.13/site-packages/uproot/models/TBranch.py:436(read_members)
+    32768    0.072    0.000   11.379    0.000 /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cml/scripts/postprocessing/convert_calo_digi.py:104(<lambda>)
+176808/85640    0.902    0.000   10.086    0.000 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-awkward-2.8.5-ybulxjrtg4rgj7lzawatp7mjxvmx3omt/lib/python3.13/site-packages/awkward/_dispatch.py:38(dispatch)
+     6147    0.018    0.000    9.902    0.002 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-numpy-2.3.3-6vwpzi57apxzrkjzrmxjkw7ohgw323m4/lib/python3.13/site-packages/numpy/lib/_arraysetops_impl.py:145(unique)
+     6147    1.637    0.000    9.878    0.002 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-numpy-2.3.3-6vwpzi57apxzrkjzrmxjkw7ohgw323m4/lib/python3.13/site-packages/numpy/lib/_arraysetops_impl.py:348(_unique1d)
+        1    0.319    0.319    9.230    9.230 /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cml/scripts/postprocessing/convert_particles_full.py:159(acts_columns)
+     4096    1.045    0.000    8.819    0.002 /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cml/scripts/postprocessing/convert_calo_digi.py:65(merge_per_particle)
+ 16419980    8.817    0.000    8.817    0.000 {method 'astype' of 'numpy.ndarray' objects}
+   314942    2.016    0.000    8.774    0.000 {built-in method numpy.asarray}
+329924/170116    0.161    0.000    8.591    0.000 {built-in method builtins.next}
+     6144    7.927    0.001    7.927    0.001 {method 'argsort' of 'numpy.ndarray' objects}
+
+
+== sorted by tottime
+Wed Dec  9 22:18:27 2026    /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/runs/62932391/work_tab_prof/prof/0.prof
+
+         178844423 function calls (176956346 primitive calls) in 241.919 seconds
+
+   Ordered by: internal time
+   List reduced from 5417 to 45 due to restriction <45>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     2048   36.943    0.018   40.074    0.020 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-awkward-2.8.5-ybulxjrtg4rgj7lzawatp7mjxvmx3omt/lib/python3.13/site-packages/awkward/contents/listoffsetarray.py:2268(_to_list)
+       29   22.419    0.773   22.419    0.773 /opt/reco-pylibs/pyarrow/parquet/core.py:1200(write_table)
+        8   21.482    2.685   39.864    4.983 /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cml/scripts/postprocessing/convert_pfos.py:82(process_chunk)
+     2048   15.782    0.008   27.099    0.013 /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cml/scripts/postprocessing/convert_particles_full.py:122(_links)
+ 16607562   13.165    0.000   13.165    0.000 {method 'tolist' of 'numpy.ndarray' objects}
+      9/8   11.246    1.250  113.498   14.187 /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cml/scripts/postprocessing/convert_calo_digi.py:148(convert_file)
+ 16419980    8.817    0.000    8.817    0.000 {method 'astype' of 'numpy.ndarray' objects}
+     6144    7.927    0.001    7.927    0.001 {method 'argsort' of 'numpy.ndarray' objects}
+    27843    5.679    0.000    5.679    0.000 {built-in method zlib.decompress}
+ 33994568    5.512    0.000    5.512    0.000 {method 'get' of 'dict' objects}
+      2/1    4.801    2.401  183.289  183.289 convert_reco_tables.py:218(_convert_sources)
+13919/3426    4.095    0.000    2.465    0.001 {method 'read' of '_io.BufferedReader' objects}
+9843319/9490903    2.304    0.000    5.394    0.000 {built-in method builtins.isinstance}
+301234/41973    2.270    0.000   69.377    0.002 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-uproot-5.6.3-j3i2c4ipmgpcdjujjloqamadvzbfjgiw/lib/python3.13/site-packages/uproot/model.py:754(read)
+        3    2.109    0.703    2.109    0.703 /opt/reco-pylibs/pyarrow/compute.py:468(take)
+     2048    2.079    0.001    4.186    0.002 {built-in method numpy.fromiter}
+       30    2.044    0.068    2.044    0.068 /opt/reco-pylibs/pyarrow/parquet/core.py:1540(read)
+   314942    2.016    0.000    8.774    0.000 {built-in method numpy.asarray}
+        1    1.991    1.991   52.251   52.251 /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cml/scripts/postprocessing/convert_particles_full.py:212(convert_run)
+     6147    1.637    0.000    9.878    0.002 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-numpy-2.3.3-6vwpzi57apxzrkjzrmxjkw7ohgw323m4/lib/python3.13/site-packages/numpy/lib/_arraysetops_impl.py:348(_unique1d)
+      667    1.361    0.002    1.572    0.002 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-uproot-5.6.3-j3i2c4ipmgpcdjujjloqamadvzbfjgiw/lib/python3.13/site-packages/uproot/interpretation/jagged.py:222(final_array)
+        8    1.252    0.157   46.282    5.785 /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cml/scripts/postprocessing/convert_pfos.py:141(convert_file)
+  9672295    1.156    0.000    1.156    0.000 /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cml/scripts/postprocessing/convert_particles_full.py:135(<genexpr>)
+   497688    1.127    0.000    4.502    0.000 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-awkward-2.8.5-ybulxjrtg4rgj7lzawatp7mjxvmx3omt/lib/python3.13/site-packages/awkward/_backends/dispatch.py:74(backend_of_obj)
+    14336    1.095    0.000    1.095    0.000 {method 'repeat' of 'numpy.ndarray' objects}
+     4096    1.045    0.000    8.819    0.002 /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cml/scripts/postprocessing/convert_calo_digi.py:65(merge_per_particle)
+      9/8    1.008    0.112   84.649   10.581 /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cml/scripts/postprocessing/convert_calo_digi.py:85(process_events)
+  1062687    0.985    0.000    3.040    0.000 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-uproot-5.6.3-j3i2c4ipmgpcdjujjloqamadvzbfjgiw/lib/python3.13/site-packages/uproot/source/chunk.py:421(get)
+   251592    0.955    0.000    3.269    0.000 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-awkward-2.8.5-ybulxjrtg4rgj7lzawatp7mjxvmx3omt/lib/python3.13/site-packages/awkward/_errors.py:204(__init__)
+  9672295    0.950    0.000    0.950    0.000 /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cml/scripts/postprocessing/convert_particles_full.py:136(<genexpr>)
+176808/85640    0.902    0.000   10.086    0.000 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-awkward-2.8.5-ybulxjrtg4rgj7lzawatp7mjxvmx3omt/lib/python3.13/site-packages/awkward/_dispatch.py:38(dispatch)
+  1015600    0.884    0.000    1.056    0.000 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-awkward-2.8.5-ybulxjrtg4rgj7lzawatp7mjxvmx3omt/lib/python3.13/site-packages/awkward/highlevel.py:1300(__setattr__)
+   149584    0.874    0.000   18.460    0.000 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-awkward-2.8.5-ybulxjrtg4rgj7lzawatp7mjxvmx3omt/lib/python3.13/site-packages/awkward/highlevel.py:675(__getitem__)
+  1742073    0.840    0.000    1.891    0.000 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/python-3.13.5-dgpreqvimp5sp7wglvcgutepogj3pnps/lib/python3.13/typing.py:2104(__instancecheck__)
+     2048    0.825    0.000    1.039    0.001 /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cml/scripts/postprocessing/utils/particle_id_map.py:82(rank_within)
+  2903107    0.813    0.000    0.940    0.000 {built-in method _abc._abc_instancecheck}
+   149584    0.796    0.000    4.428    0.000 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-awkward-2.8.5-ybulxjrtg4rgj7lzawatp7mjxvmx3omt/lib/python3.13/site-packages/awkward/_errors.py:288(__init__)
+      433    0.749    0.002    0.749    0.002 {built-in method builtins.compile}
+   309918    0.749    0.000    1.636    0.000 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-uproot-5.6.3-j3i2c4ipmgpcdjujjloqamadvzbfjgiw/lib/python3.13/site-packages/uproot/model.py:173(classname_decode)
+  2674090    0.743    0.000    1.676    0.000 {built-in method builtins.issubclass}
+  2903107    0.693    0.000    1.633    0.000 <frozen abc>:117(__instancecheck__)
+  1062833    0.621    0.000    0.910    0.000 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-uproot-5.6.3-j3i2c4ipmgpcdjujjloqamadvzbfjgiw/lib/python3.13/site-packages/uproot/source/chunk.py:368(__contains__)
+   185016    0.593    0.000    3.607    0.000 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-awkward-2.8.5-ybulxjrtg4rgj7lzawatp7mjxvmx3omt/lib/python3.13/site-packages/awkward/_layout.py:214(wrap_layout)
+        1    0.588    0.588   52.868   52.868 convert_reco_tables.py:315(truth_tables)
+    41937    0.570    0.000   41.942    0.001 /opt/spack/opt/spack/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/__spack_path_placeholder__/linux-x86_64/py-uproot-5.6.3-j3i2c4ipmgpcdjujjloqamadvzbfjgiw/lib/python3.13/site-packages/uproot/models/TBasket.py:214(read_members)
+
+

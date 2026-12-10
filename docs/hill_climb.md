@@ -33,6 +33,7 @@ other rows are imported from earlier ColliderML studies, with the timing convent
 | Pandora particle flow | 48.9 | measured | v23 layout; 80% of it is merging the slice files; 7.4 node-ms of CPU |
 | Reco tables | 38.3 | measured | v23 layout; waits on CFS; 2.1 node-ms of CPU |
 | Packaging | 14.8 | measured | v23 layout; 1.3 node-ms of CPU |
+| The four stages after Geant4, changed code, one chain on one node | 25.1 | measured, published files byte-identical to the reference | 9.5, 4.7, 6.0 and 4.9 node-ms; the earlier packed layouts sum to 39.0 in a job of the same day ([page](benchmarks/after_geant4.md)) |
 | Digitisation and tracking, Pandora, tables and packaging | 69, 47, 49 | withdrawn | the imported rows; replaced by the four measured rows |
 
 Generation, Geant4 and the four stages after it, all measured, sum to 828 node-ms per event, 23 times the budget,
@@ -50,14 +51,22 @@ decision 0007, at two standard errors. With the three exact Geant4 speedups it i
 built with link-time optimisation and profile guidance it is 285, 7.9 times the budget. Geant4 output is
 bit-identical to stock through all of these on the gate events. With `initial-exec` TLS, the name-order patch
 and the TBB allocator on top it is 274.5, 7.6 times the budget; the output then holds the same hits as stock with
-one collection in another order, which decision 0008 accepts.
+one collection in another order, which decision 0008 accepts. With the changed stages after Geant4 it is 260.2, 7.2
+times the budget.
 
 | Packed chain today | node-ms per event |
 |---|---|
 | Generation | 49.6 |
 | Geant4: three exact speedups, link-time optimisation, profile guidance, TLS preload, name order, TBB allocator | 185.5 |
-| Stages after Geant4 | 39.4 |
-| Total | 274.5 |
+| Stages after Geant4, changed code | 25.1 |
+| Total | 260.2 |
+
+The stages after Geant4 were timed in one job (62938932), as one chain on one node. The pauses between stages are
+left out; with them it is 26.1. The timings are from before a fix for calorimeter collections that are empty in the
+first 64 events of a file ([after Geant4](benchmarks/after_geant4.md)).
+
+A changed particle writer is left out. In this chain, at 64 runs per node, it made tracking slower, 12.1 against 9.5
+node-ms ([particle writer](benchmarks/particle_writer.md)).
 
 The Geant4 figure is from job 62928027, where the profile-guided build alone measured 197.5 and the combined
 exact build 240.3 on neighbouring nodes. The profile was trained on 64 golden events outside the gate events.
