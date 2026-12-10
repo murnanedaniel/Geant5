@@ -81,12 +81,13 @@ arrays, lean step loop and zero-field driver. One pool of each arm ran on each o
 | 62957581, unpinned first | 0.979 | 0.975 | 0.979 |
 | 62957583, pinned first | 0.986 | 0.980 | 0.979 |
 
-Geant4 takes 118.5 node-ms per event with pinned processes, the mean of the two nodes.
+Geant4 takes 118.5 node-ms per event with pinned processes, the mean of the two nodes. This is without the limit on late tracks. The official figure now
+includes it ([hill climb](../hill_climb.md)).
 
 These long pools confirm the gain in time. They do not confirm that pinning prevents long waits, because no pool of these two jobs
 had a process above 1 s.
 
-The official figure before this one, 122.2, and the earlier official figures at 16 x 16 were unpinned. Part of the step to 118.5 is therefore the
+The earlier official figures at 16 x 16, the last of them 122.2, were unpinned. Part of the step to the pinned figure is therefore the
 mode of running and not faster code.
 
 ## Identity

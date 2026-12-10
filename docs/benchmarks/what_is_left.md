@@ -38,7 +38,7 @@ the callers or in the particles.
 - Four of the five candidates touch 16.5% of the event loop together, which is their upper bound. For the fifth, the walk in the HCal, we estimated 2.1% as the most it can save before the test.
   The 18.6% used below is the sum of the two, so part of it is an estimate. We had expected 5% to 8.5% from all five together.
 - Three of the five are tested by now. One of them met its criterion of 1%, with 1.2%. With the estimates for the two that are open, the five give about 3% to 4%.
-- This would take Geant4 from 122.2 to about 117 to 119 node-ms per event. Even the full 18.6% would leave about 100. The goal for the whole
+- From 122.2, the official figure at that time, we projected 117 to 119 node-ms per event for this. Even the full 18.6% would leave about 100. The goal for the whole
   chain is 36, so exact changes of this kind do not reach it.
 
 ## Ten largest pieces, without the user actions
@@ -137,25 +137,25 @@ repeated calculation, and 5% in many small functions is a long list of small pat
 
 ## Against 122.2
 
-Without the limit and the window, against the official figure:
+Without the limit and the window, against the official figure at the time of this page:
 
 | | Node-ms per event | Kind |
 |---|---|---|
-| Geant4 today, official | 122.2 | measured ([page](stacked_total.md)) |
+| Geant4, official at that time | 122.2 | measured ([page](stacked_total.md)) |
 | with the savings as of now | 117 to 119 | one measurement and two estimates |
 | with the full 18.6% | 100 | four bounds and one estimate |
 
 The shares were measured with the limit and the window. Without them neutrons take more time, and we expect the share of the five candidates to be smaller, so this table is probably on the
 optimistic side. The event loop is 96% of the node time, which is included.
 
-With the limit and the window, a projection. No run has timed this configuration:
+With the limit and the window, a projection from before this configuration was timed:
 
 | | Node-ms per event | Kind |
 |---|---|---|
-| Geant4 today | about 98 | 113.0 for the full stack with limit and window ([hill climb](../hill_climb.md)), times the ratio 0.864 of the three exact changes, which was measured without them. We have not checked that it also holds with them |
+| Geant4 | about 98 | 113.0 for the full stack with limit and window ([hill climb](../hill_climb.md)), times the ratio 0.864 of the three exact changes, which was measured without them. We have not checked that it also holds with them |
 | with the savings as of now | 94 to 95 | estimate on top of the projection |
 
-The limit and the window are not accepted, and the official figure does not contain them.
+Both have been accepted since (decision [0011](../decisions/0011-late-track-limit.md)), with a rule that completes open hits. This configuration is now [measured](window_timing.md) at 93.8 node-ms per event, which is the official figure. The projection above was about 4% too high.
 
 e- and e+ in the ECals stay the largest part, 37% of the event loop today. With bit-identical output we see no change that removes a large part of it.
 

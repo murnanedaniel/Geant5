@@ -259,3 +259,4 @@ the events are unbiased. Whether it can stand in for the gate is a ruling for th
 - The node-time gain of the build without fused multiply-add rests on one node with both builds complete. The CPU is from two.
 - The order of the packs differs between the nodes, but a drift of a node during the job would still enter each comparison.
 - Seven earlier packs had overlapping downloads of the PDF set and completed. We did not check whether their set was complete.
+- The in-loop rates of the ledger rows can't be recomputed to the last digit. The pack results hold the loop time rounded to 0.1 s.

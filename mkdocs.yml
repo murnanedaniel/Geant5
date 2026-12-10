@@ -57,6 +57,7 @@ nav:
   - "Stacked run: three exact changes": benchmarks/stacked_total.md
   - Waiting threads and pinning: benchmarks/thread_waits.md
   - Next targets after Geant4: benchmarks/after_geant4_targets.md
+  - Dataset card text for the late limit: dataset_card_late_limit.md
   - Idea register: ideas.md
   - Literature: literature/README.md
   - Decisions:
@@ -70,3 +71,4 @@ nav:
       - "0008 Hit order": decisions/0008-hit-order.md
       - "0009 Scope of shortcuts": decisions/0009-scope-of-shortcuts.md
       - "0010 Readout window": decisions/0010-readout-window.md
+      - "0011 Limit on late tracks": decisions/0011-late-track-limit.md
