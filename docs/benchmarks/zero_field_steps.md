@@ -3,6 +3,7 @@
 The magnetic field of the detector is exactly zero in the calorimeters and the muon system, and Geant4 integrates the motion of charged particles
 there all the same. The option `--zero-field on` shortens this integration and is off by default (X34 in the [idea register](../ideas.md)).
 In 4,391,040,951 shortened calls from 1,024 golden events no result differed from stock Geant4. In a replay a call took 9% of the stock time.
+Whole events need 7% to 8% less CPU time, with bit-identical output.
 
 The study used the profile-guided build with the slab walk and the lean e-/e+ loop, at 16 x 16 on one node (job 62948274). The code is
 `bench/plugin/src/Geant5ZeroFieldStudy.cpp`.
@@ -130,6 +131,7 @@ With the option against the same run without it, all collections compared bit fo
 | walk and lean e-/e+ step, final version | 256 golden events, 16 x 16 | 0 | 62949487 |
 | every 20th secondary suspended once, lean e-/e+ step, final version | 16 events, one thread | 0 | 62949487 |
 | walk (official), final version, against the stored run without the option of job 62948901 | 4,096 new events, 16 x 16 | 0 | 62949488 |
+| walk (official), plugin built after the merge with the readout window (#79) | 256 golden events, 16 x 16 | 0 | 62952106 |
 
 The walk can not be combined with the suspension test. Each row with 4,096 events excludes a rate of differing events above 0.073% at 95%, if the events are independent and
 alike the production. All three use the same generated events. The counters in the logs show the shortened code in use in every worker with the option and in none without it.
@@ -151,7 +153,27 @@ The errors are from the scatter of the pools on this node. Another node or other
 This is slightly more than the estimates from the replay and the profile. Both use the ratio measured with warm caches and come from runs with the lean e-/e+ step. This
 run is without it. We did not test which of the two explains the difference.
 
-The plugin of this job was the version before the bounds on positions, steps and momenta. LONGTIMING
+The plugin of this job was the version before the bounds on positions, steps and momenta.
+
+The final version was timed in a long run with 1,024 events per worker, one pool without and one with the option on the same node (job 62948939). Both
+pools have the lean e-/e+ step as well, so this is not the official configuration.
+
+| Per event | Off | On | Change |
+|---|---|---|---|
+| Node time with start-up (ledger) | 144.3 node-ms | 128.9 node-ms | -10.7% |
+| Node time without start-up | 134.3 node-ms | 123.9 node-ms | -7.8% |
+| CPU time of the event loop | 32.51 s | 30.36 s | -6.6% |
+
+The CPU time is the figure to use. The change of node time is too large, because three workers of the pool without the option waited long in the
+loop, and the ledger counts the time until the last worker ends. Estimated split of the thread time (`bench/thread_time.py`), in seconds per event:
+
+| Pool | CPU | Wait in the loop | Start and end of the loop | Largest wait of one worker |
+|---|---|---|---|---|
+| Off | 32.51 | 0.82 | 1.09 | 3.18 |
+| On | 30.36 | 0.34 | 1.01 | 0.63 |
+
+In the long run of the [lean step](electron_step.md#time) the long waits were in the pool with the option. Here they are in the pool without it. So they do not follow
+the faster code. We do not know their cause. With one pool each there is no error for these changes.
 
 ## Against the null field
 
