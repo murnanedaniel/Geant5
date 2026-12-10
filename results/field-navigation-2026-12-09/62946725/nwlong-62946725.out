@@ -1,0 +1,7 @@
+[07:06:23 nid007120] pool walk
+walk: 16 of 16 processes ended well, null field in 0 threads (want 0), walks in 16 process logs
+[07:44:54 nid007120] pool walknull
+walknull: 16 of 16 processes ended well, null field in 256 threads (want 256), walks in 16 process logs
+walk all_ok True events 16384 node-ms per event with start-up 140.0 steady 136.26
+walknull all_ok True events 16384 node-ms per event with start-up 121.6 steady 117.72
+[08:18:25 nid007120] ended, bad=0

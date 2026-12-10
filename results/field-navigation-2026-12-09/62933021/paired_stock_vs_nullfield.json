@@ -1,0 +1,21 @@
+{
+ "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/nullfield-image/plugin_stock",
+ "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/nullfield-image/plugin_nullfield",
+ "workers": 32,
+ "loop": {
+  "pairs": 32,
+  "reference_s": 7760.6,
+  "candidate_s": 7020.561,
+  "ratio_of_sums": 0.90464,
+  "mean_log_ratio": -0.10107,
+  "stderr_log_ratio": 0.004
+ },
+ "event": {
+  "pairs": 224,
+  "reference_s": 6751.712,
+  "candidate_s": 6109.763,
+  "ratio_of_sums": 0.90492,
+  "mean_log_ratio": -0.10167,
+  "stderr_log_ratio": 0.00427
+ }
+}
