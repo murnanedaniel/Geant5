@@ -9,7 +9,8 @@
 #        windowed file: nothing may change.
 # long   the long run of the ledger convention at 16 x 16 with the limit and the slab walk, without (a) and with (b)
 #        the window, one after the other in the order given. The time in the output action is in counts_longrun_*.txt.
-# Geant4 output stays in /tmp of the node. G5_WINDOW_BIN is the readout_window binary.
+# Geant4 output stays in /tmp of the node. G5_WINDOW_BIN is the readout_window binary. It and G5_PLUGIN_PATH have to lie
+# below a directory of G5_EXTRA_MOUNTS, because G5_SCRATCH is set to /tmp here.
 set -uo pipefail
 res="${1:?result dir}"; steps="${2:?limit, nolimit or long}"; order="${3:-ab}"
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
