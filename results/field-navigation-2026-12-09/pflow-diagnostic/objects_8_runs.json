@@ -1,0 +1,54 @@
+{
+ "cut_relative_uncertainty": 0.1,
+ "runs": [
+  1000,
+  1002,
+  1004,
+  1006,
+  1008,
+  1010,
+  1012,
+  1014
+ ],
+ "events": 10240,
+ "objects": {
+  "test": {
+   "charged_objects": 632698,
+   "left_out": 705,
+   "energy_share_left_out_percent": 2.3854042964618993
+  },
+  "ref": {
+   "charged_objects": 632889,
+   "left_out": 688,
+   "energy_share_left_out_percent": 1.9472874021484652
+  }
+ },
+ "all_objects": {
+  "pfo_energy": {
+   "shift_percent": 0.19547196679904583,
+   "stderr_percent": 0.15620755241148923
+  },
+  "pfo_energy_neutral_hadron": {
+   "shift_percent": -0.005829058629439698,
+   "stderr_percent": 0.2342643381351596
+  },
+  "energy_per_pfo": {
+   "shift_percent": 0.22458389009545274,
+   "stderr_percent": 0.17413414479023626
+  }
+ },
+ "without_objects_above_cut": {
+  "pfo_energy": {
+   "shift_percent": -0.016882995182582877,
+   "stderr_percent": 0.06333947600264046
+  },
+  "pfo_energy_neutral_hadron": {
+   "shift_percent": -0.005829058629439698,
+   "stderr_percent": 0.2342643381351596
+  },
+  "energy_per_pfo": {
+   "shift_percent": 0.012790584829826968,
+   "stderr_percent": 0.10166750286935206
+  }
+ }
+}
