@@ -215,11 +215,13 @@ The log keeps the first 12 unequal cases of each kind per worker, so these are e
   difference is 0.95 mm.
 - Next volume: no case was logged. We do not know the cause.
 
-The Geant4 source offers a reason for most of it. We have not tested it. Between the navigator and `G4Transportation` sits the
+Two differences stay open: the 0.0046 mm in the distance, and the next volume at the 10,309 exits outside the classes.
+
+The Geant4 source offers a reason for most of the rest. We have not tested it. Between the navigator and `G4Transportation` sits the
 propagator. It asks the navigator along the chord between two computed points, and the direction and length of that chord
 are rounded again. If the chord is shorter than what is left of the last safety, `G4VIntersectionLocator::IntersectChord`
-does not ask the navigator at all and returns that remainder, which is smaller than the true safety. So the test compared
-with the answer of the propagator, and a fair test of a navigator has to compare inside `G4Navigator`. That would be a new test
+does not ask the navigator at all and returns that remainder, which is smaller than the true safety. So the point of comparison
+was downstream of the propagator, and a fair test of a navigator has to compare inside `G4Navigator`. That would be a new test
 with its own criteria. It can not turn this result into a pass.
 
 ### What a slab navigator could save
@@ -234,7 +236,7 @@ The 3.25% by function, for e- and e+ in the ECals (profile 62953993):
 | distance functions of the solids | 0.2 | stays, for the same bits |
 
 The replaced part still has to transform the point, find the distances and keep the state that Geant4 reads later. If half
-of the 1.9% goes, the saving is about 1%. That half is a guess and not a measurement.
+of the 1.9% goes, the saving is about 1%. This is an estimate, and the half in it is a guess. X23 is parked.
 
 In the same profile the propagator's own function and the intersection locator in the zero-field volumes take 2.4%
 together, as before X34 (`bench/telemetry/propagator_rest.py`).
