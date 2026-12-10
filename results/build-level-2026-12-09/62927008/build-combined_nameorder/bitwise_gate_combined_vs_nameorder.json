@@ -1,0 +1,48 @@
+{
+ "identical": false,
+ "events_compared": 256,
+ "events_differing": 254,
+ "first_differing_events": [
+  "0:0",
+  "0:1",
+  "0:2",
+  "0:3",
+  "0:4",
+  "0:5",
+  "0:6",
+  "0:7",
+  "1:8",
+  "1:9",
+  "1:10",
+  "1:11",
+  "1:12",
+  "1:13",
+  "1:14",
+  "1:15",
+  "2:16",
+  "2:17",
+  "2:18",
+  "2:19"
+ ],
+ "events_only_in_reference": 0,
+ "events_only_in_candidate": 0,
+ "collections_compared": 37,
+ "differing_events_by_collection": {
+  "MuonEndcapHits": 254,
+  "_MuonEndcapHits_particle": 254
+ },
+ "max_differing_events_by_kind": {
+  "tracker hits": 254,
+  "links": 254
+ },
+ "duplicate_entries": [
+  256,
+  256
+ ],
+ "duplicate_copies_differing_by_collection": [
+  {},
+  {}
+ ],
+ "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62927008/build-combined_nameorder/fingerprint_gate_combined.json",
+ "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62927008/build-combined_nameorder/fingerprint_gate_nameorder.json"
+}

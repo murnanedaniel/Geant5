@@ -1,0 +1,21 @@
+{
+ "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62927634/build-pgo-tlsp_pgo-tlsp-name_pgo-tlsp-name-tbbmalloc/plugin_gate_pgo-tlsp",
+ "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62927634/build-pgo-tlsp_pgo-tlsp-name_pgo-tlsp-name-tbbmalloc/plugin_gate_pgo-tlsp-name",
+ "workers": 32,
+ "loop": {
+  "pairs": 32,
+  "reference_s": 5614.331,
+  "candidate_s": 5641.852,
+  "ratio_of_sums": 1.0049,
+  "mean_log_ratio": 0.00517,
+  "stderr_log_ratio": 0.00127
+ },
+ "event": {
+  "pairs": 224,
+  "reference_s": 4905.261,
+  "candidate_s": 4929.269,
+  "ratio_of_sums": 1.00489,
+  "mean_log_ratio": 0.00531,
+  "stderr_log_ratio": 0.00052
+ }
+}

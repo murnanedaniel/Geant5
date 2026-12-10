@@ -1,0 +1,65 @@
+{
+ "reference": "/pscratch/sd/d/danieltm/geant5_wp2/62927634/build-nameorder_pgo-tlsp-name-tbbmalloc_combined/mt_nameorder",
+ "candidate": "/pscratch/sd/d/danieltm/geant5_wp2/62927634/build-nameorder_pgo-tlsp-name-tbbmalloc_combined/mt_combined",
+ "workers": 16,
+ "events_compared": 256,
+ "collections": {
+  "LongStripBarrelReadout": {
+   "events": 256,
+   "hits": 162896,
+   "differ_ordered": 0,
+   "differ_sorted": 0,
+   "differ_ordered_and_rotated": 0
+  },
+  "LongStripEndcapReadout": {
+   "events": 256,
+   "hits": 150948,
+   "differ_ordered": 0,
+   "differ_sorted": 0,
+   "differ_ordered_and_rotated": 0
+  },
+  "MuonBarrelHits": {
+   "events": 256,
+   "hits": 30927,
+   "differ_ordered": 0,
+   "differ_sorted": 0,
+   "differ_ordered_and_rotated": 0
+  },
+  "MuonEndcapHits": {
+   "events": 256,
+   "hits": 791894,
+   "differ_ordered": 254,
+   "differ_sorted": 0,
+   "differ_ordered_and_rotated": 254
+  },
+  "PixelBarrelReadout": {
+   "events": 256,
+   "hits": 210818,
+   "differ_ordered": 0,
+   "differ_sorted": 0,
+   "differ_ordered_and_rotated": 0
+  },
+  "PixelEndcapReadout": {
+   "events": 256,
+   "hits": 122645,
+   "differ_ordered": 0,
+   "differ_sorted": 0,
+   "differ_ordered_and_rotated": 0
+  },
+  "ShortStripBarrelReadout": {
+   "events": 256,
+   "hits": 249582,
+   "differ_ordered": 0,
+   "differ_sorted": 0,
+   "differ_ordered_and_rotated": 0
+  },
+  "ShortStripEndcapReadout": {
+   "events": 256,
+   "hits": 178728,
+   "differ_ordered": 0,
+   "differ_sorted": 0,
+   "differ_ordered_and_rotated": 0
+  }
+ },
+ "same_hits_everywhere": true
+}

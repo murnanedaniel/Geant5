@@ -1,0 +1,170 @@
+{
+ "schema": "geant5-chain-stage/1",
+ "stage": "package",
+ "label": "package_ref",
+ "date_utc": "2026-12-09T18:58:47Z",
+ "slurm_job_id": "62925996",
+ "host": "nid004200",
+ "git_commit": "6a13b9092ad1f9ba6d7b01ea45be45dbb15db221",
+ "image": "localhost/colliderml/sw:pr-8-vtxlinks-20261121b",
+ "cml_repo": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cml",
+ "cml_commit": "8e27d4c3dfddd14c4b2ff91989fbce837ba5d9a3",
+ "config": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62925996/build-combined_nameorder/order_chain/cfg_package_ref.yaml",
+ "runs_dir": "/pscratch/sd/d/danieltm/geant5_wp2/62925996/order_chain/ref/runs",
+ "podman_extra": "",
+ "cache_dir": "/global/cfs/cdirs/m4958/usr/danieltm/ColliderML/software/colliderml-prod-container/.cache",
+ "one_container": false,
+ "units": 1,
+ "units_ok": 1,
+ "concurrency": 1,
+ "events_per_unit": 16,
+ "events_total": 16,
+ "wall_s_first_start_to_last_exit": 60.59,
+ "events_per_node_hour_outer": 950.6,
+ "node_ms_per_event_outer": 3787.161,
+ "events_per_node_hour_in_process": 1229.7,
+ "node_ms_per_event_in_process": 2927.473,
+ "cpu_s_per_event": 3.6439,
+ "cpu_node_ms_per_event": 28.468,
+ "node_busy_cpu_s_per_event": 11.0706,
+ "node_busy_cpu_node_ms_per_event": 86.489,
+ "node_busy_core_fraction": 0.0114,
+ "node_busy_fraction_of_128_cores": 0.0228,
+ "node_iowait_s_per_event": 0.1419,
+ "process_wall_s_mean": 46.8,
+ "process_wall_s_max": 46.8,
+ "container_overhead_s_mean": 13.7,
+ "peak_rss_gib_per_unit_max": 2.02,
+ "peak_rss_gib_per_node": 3.97,
+ "peak_node_used_gib": 3.47,
+ "peak_shmem_gib": 0.1,
+ "per_unit": [
+  {
+   "unit": 0,
+   "container_start": 1796842666.2725425,
+   "container_end": 1796842726.8526273,
+   "rc_container": 0,
+   "rc": 0,
+   "start": 1796842679.7996652,
+   "end": 1796842726.6392303,
+   "wall_s": 46.83956503868103,
+   "user_s": 53.552758,
+   "sys_s": 4.7500350000000005,
+   "maxrss_kb": 2120568
+  }
+ ],
+ "series_columns": [
+  "t",
+  "busy_jiffies",
+  "iowait_jiffies",
+  "user_rss_kb",
+  "node_used_kb",
+  "shmem_kb"
+ ],
+ "series": [
+  [
+   1796842666.2588263,
+   775287531,
+   125818,
+   347852,
+   46397476,
+   3842336
+  ],
+  [
+   1796842671.3612247,
+   775289948,
+   125931,
+   824124,
+   46152528,
+   3865344
+  ],
+  [
+   1796842676.462269,
+   775291173,
+   125979,
+   1009684,
+   46345924,
+   3916436
+  ],
+  [
+   1796842681.5664256,
+   775294775,
+   126039,
+   2037300,
+   47214488,
+   3947940
+  ],
+  [
+   1796842686.6683118,
+   775296057,
+   126043,
+   2739460,
+   48029920,
+   3948180
+  ],
+  [
+   1796842691.764346,
+   775297236,
+   126044,
+   2897940,
+   48255796,
+   3948188
+  ],
+  [
+   1796842696.857074,
+   775298419,
+   126044,
+   2735992,
+   48167256,
+   3948196
+  ],
+  [
+   1796842701.9467742,
+   775299576,
+   126044,
+   2682756,
+   48105472,
+   3948200
+  ],
+  [
+   1796842707.0378397,
+   775300774,
+   126044,
+   2914456,
+   48381084,
+   3948204
+  ],
+  [
+   1796842712.1333435,
+   775301975,
+   126044,
+   3071032,
+   48698124,
+   3948204
+  ],
+  [
+   1796842717.2212834,
+   775303015,
+   126044,
+   3963960,
+   49559212,
+   3948204
+  ],
+  [
+   1796842722.311377,
+   775304167,
+   126044,
+   4289500,
+   49868940,
+   3948212
+  ]
+ ],
+ "series_base": [
+  1796842666.2404904,
+  775287527,
+  125818,
+  347852,
+  46400648,
+  3842340
+ ]
+}

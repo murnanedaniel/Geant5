@@ -1,0 +1,8 @@
+[20:35:48 nid006924] role build:pgo-tlsp-name-tbbmalloc, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62928027/build-pgo-tlsp-name-tbbmalloc, commit 764f0a742ab56b5e9b1ebc0100b679b90cd1556a
+[20:35:48 nid006924] builds: pgo-tls-name
+variant pgo-tls-name key 8a581309f950 cxx='-march=x86-64 -mtune=generic -fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt -fprofile-use -fprofile-correction -Wno-missing-profile -Wno-error=coverage-mismatch' ld='-Wl,-Bsymbolic-functions' cmake='-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DGEANT4_BUILD_TLS_MODEL=initial-exec -DDD4HEP_IGNORE_GEANT4_TLS=True'
+build_pgo-tls-name rc=0 from cache /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/builds/pgo-tls-name-8a581309f950.tar
+[20:36:11 nid006924] long run pgo-tlsp-name-tbbmalloc
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62928027/build-pgo-tlsp-name-tbbmalloc/throughput_16x8_longrun_pgo-tlsp-name-tbbmalloc.json
+throughput 16x8: 20004.0 events/node-hour steady, 19402.6 outer, peak node 65.34 GB, worker peak 4699.8 MB
+[21:27:21 nid006924] role build:pgo-tlsp-name-tbbmalloc done

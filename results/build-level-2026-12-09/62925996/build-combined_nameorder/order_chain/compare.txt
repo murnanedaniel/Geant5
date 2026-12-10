@@ -1,0 +1,12 @@
+DIFFERENT: 64 of 362 files, 22564 items, 0 unreadable; parquet byte-identical 0 of 170; missing 0, extra 0
+   parquet/reco/calo_cells/hard_scatter.ttbar.v23.reco.calo_cells.events0000000-0000255.parquet 9 ['col:cell_id', 'col:contrib_energies', 'col:contrib_particle_ids', 'col:detector', 'col:energy']
+   parquet/reco/calo_clusters/hard_scatter.ttbar.v23.reco.calo_clusters.events0000000-0000255.parquet 6 ['col:cell_ids', 'col:cluster_id', 'col:energy', 'col:x', 'col:y']
+   parquet/reco/pfos/hard_scatter.ttbar.v23.reco.pfos.events0000000-0000255.parquet 10 ['col:charge', 'col:cluster_ids', 'col:energy', 'col:goodness_of_pid', 'col:pdg']
+   parquet/reco/tracker_hits/hard_scatter.ttbar.v23.reco.tracker_hits.events0000000-0000255.parquet 24 ['col:detector', 'col:eta_angle', 'col:global_eta', 'col:global_phi', 'col:layer_id']
+   parquet/reco/tracks/hard_scatter.ttbar.v23.reco.tracks.events0000000-0000255.parquet 31 ['col:chi2', 'col:cov_d0_d0', 'col:cov_d0_phi', 'col:cov_d0_qop', 'col:cov_d0_theta']
+   parquet/reco/truth_tracks/hard_scatter.ttbar.v23.reco.truth_tracks.events0000000-0000255.parquet 31 ['col:chi2', 'col:cov_d0_d0', 'col:cov_d0_phi', 'col:cov_d0_qop', 'col:cov_d0_theta']
+   parquet/reco/vertices/hard_scatter.ttbar.v23.reco.vertices.events0000000-0000255.parquet 22 ['col:classification', 'col:contamination', 'col:cov_xx', 'col:cov_xy', 'col:cov_xz']
+   parquet/truth/generator_particles/hard_scatter.ttbar.v23.truth.generator_particles.events0000000-0000255.parquet 21 ['col:charge', 'col:color_a', 'col:color_b', 'col:daughter_ids', 'col:endpoint_x']
+   parquet/truth/particles/hard_scatter.ttbar.v23.truth.particles.events0000000-0000255.parquet 29 ['col:charge', 'col:color_a', 'col:color_b', 'col:daughter_ids', 'col:endpoint_px']
+   parquet/truth/tracker_simhits/hard_scatter.ttbar.v23.truth.tracker_simhits.events0000000-0000255.parquet 15 ['col:dE', 'col:detector', 'col:hit_index', 'col:layer_id', 'col:particle_id']
+order chain rc=1
