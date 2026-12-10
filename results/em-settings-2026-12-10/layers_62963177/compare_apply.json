@@ -1,0 +1,422 @@
+{
+ "events": 256,
+ "calorimeters": {
+  "ECalBarrel": {
+   "energy": [
+    -2.002065651768281,
+    0.6667742552678326
+   ],
+   "cells": [
+    -3.9137403892789635,
+    0.5715312385914147
+   ],
+   "cells above threshold": [
+    -3.296923562129228,
+    0.5711640222512278
+   ],
+   "scale factor": 1.0204296719628194,
+   "cells above threshold, rescaled": [
+    -3.165539170012721,
+    0.5499750171792462
+   ],
+   "energy per cell above threshold, rescaled": [
+    3.3094776304884777,
+    0.590409472200689
+   ],
+   "energy above threshold": [
+    -1.9733200182497357,
+    0.6672564278276267
+   ],
+   "cells below threshold": [
+    -9.69324144370699,
+    0.7252940314463088
+   ],
+   "cells in layer 1 below twice the threshold": [
+    -12.458001768346595,
+    1.4527314794980972
+   ],
+   "energy in those": [
+    -11.938977164333387,
+    1.6729564484469308
+   ],
+   "energy layer 1": [
+    -3.4741268462117447,
+    1.609917687567496
+   ],
+   "share of energy layer 1": [
+    -1.5021349217551494,
+    1.7172534720022687
+   ],
+   "cells above threshold layer 1": [
+    -2.6471598181118217,
+    1.1127029529776213
+   ],
+   "energy layers 2-5": [
+    -1.478998997413905,
+    1.259370005971223
+   ],
+   "share of energy layers 2-5": [
+    0.533752734517523,
+    1.2575941511920996
+   ],
+   "cells above threshold layers 2-5": [
+    -2.641017654556188,
+    0.9286184366515128
+   ],
+   "energy layers 6-10": [
+    -2.3691932901255264,
+    1.0689572689354432
+   ],
+   "share of energy layers 6-10": [
+    -0.3746279355773541,
+    0.9665068768884942
+   ],
+   "cells above threshold layers 6-10": [
+    -4.110942163335441,
+    0.7903263917576111
+   ],
+   "energy layers 11-20": [
+    -2.4152701373875485,
+    1.3695970854869728
+   ],
+   "share of energy layers 11-20": [
+    -0.42164611771404736,
+    1.1221409308064918
+   ],
+   "cells above threshold layers 11-20": [
+    -3.664954511164076,
+    0.846510927011325
+   ],
+   "energy layers 21-": [
+    -1.513816637352805,
+    1.6379640170317893
+   ],
+   "share of energy layers 21-": [
+    0.4982237816161472,
+    1.4468739970735913
+   ],
+   "cells above threshold layers 21-": [
+    -2.851430810796929,
+    1.1277367700584893
+   ],
+   "failed": [
+    "cells",
+    "cells above threshold",
+    "cells in layer 1 below twice the threshold",
+    "energy in those",
+    "cells above threshold layers 6-10",
+    "cells above threshold layers 11-20"
+   ],
+   "energy below threshold, % of the reference": 0.35270910949689593
+  },
+  "ECalEndcap": {
+   "energy": [
+    -1.2128739317307402,
+    1.112200814653557
+   ],
+   "cells": [
+    -3.683286388683815,
+    0.8216280780725365
+   ],
+   "cells above threshold": [
+    -2.9847925345070747,
+    0.8214202190655793
+   ],
+   "scale factor": 1.0122776517548708,
+   "cells above threshold, rescaled": [
+    -2.913540449273111,
+    0.8429724803494102
+   ],
+   "energy per cell above threshold, rescaled": [
+    3.039197934753668,
+    0.9009936290293762
+   ],
+   "energy above threshold": [
+    -1.1813586141590782,
+    1.113365343554886
+   ],
+   "cells below threshold": [
+    -11.275343438779329,
+    0.9224435625053494
+   ],
+   "cells in layer 1 below twice the threshold": [
+    -12.365813377374069,
+    2.4437651613510205
+   ],
+   "energy in those": [
+    -11.65883651805405,
+    2.7753649173799313
+   ],
+   "energy layer 1": [
+    2.587912238965129,
+    2.369161483527431
+   ],
+   "share of energy layer 1": [
+    3.8474508996944046,
+    2.533804114349828
+   ],
+   "cells above threshold layer 1": [
+    -0.5260307882726023,
+    1.4574379667058783
+   ],
+   "energy layers 2-5": [
+    0.29371473779959967,
+    1.3667750756078019
+   ],
+   "share of energy layers 2-5": [
+    1.525086040552659,
+    1.5061821812973077
+   ],
+   "cells above threshold layers 2-5": [
+    -0.2549796773623436,
+    1.1261104038067367
+   ],
+   "energy layers 6-10": [
+    1.198905920283111,
+    1.2568344552252675
+   ],
+   "share of energy layers 6-10": [
+    2.4413908451462962,
+    1.2932615061219106
+   ],
+   "cells above threshold layers 6-10": [
+    -1.2818638300088336,
+    1.0228696500542678
+   ],
+   "energy layers 11-20": [
+    -0.08741699003715908,
+    1.343352177013105
+   ],
+   "share of energy layers 11-20": [
+    1.1392749100888055,
+    0.9606834903120228
+   ],
+   "cells above threshold layers 11-20": [
+    -2.565445267095834,
+    0.9636019469602621
+   ],
+   "energy layers 21-": [
+    -3.2519880490437414,
+    1.8637704829349655
+   ],
+   "share of energy layers 21-": [
+    -2.064149650333802,
+    1.147569250683935
+   ],
+   "cells above threshold layers 21-": [
+    -4.219993784339127,
+    1.051874715794303
+   ],
+   "failed": [
+    "cells",
+    "cells in layer 1 below twice the threshold",
+    "energy in those"
+   ],
+   "energy below threshold, % of the reference": 0.3004579984765776
+  },
+  "HCalBarrel": {
+   "energy": [
+    -1.5364721219448874,
+    1.7294254138288014
+   ],
+   "cells": [
+    -2.8301861957674923,
+    1.196952236676722
+   ],
+   "cells above threshold": [
+    -1.861177302852035,
+    1.2758310469127347
+   ],
+   "scale factor": 1.015604479699811,
+   "cells above threshold, rescaled": [
+    -1.3904400416505536,
+    0.8789665762208766
+   ],
+   "energy per cell above threshold, rescaled": [
+    1.5665892691949512,
+    0.9496543181740482
+   ],
+   "energy above threshold": [
+    -1.4535381962059946,
+    1.7622266193283038
+   ],
+   "cells below threshold": [
+    -4.091997212205689,
+    1.1763509001100536
+   ],
+   "cells in layer 1 below twice the threshold": [
+    -2.9302370710566294,
+    1.477934933887531
+   ],
+   "energy in those": [
+    -2.2362363943625008,
+    1.6127334336655978
+   ],
+   "energy layer 1": [
+    -0.2672672951525845,
+    2.638064652590726
+   ],
+   "share of energy layer 1": [
+    1.2890101077468685,
+    2.682672641190047
+   ],
+   "cells above threshold layer 1": [
+    -0.10349694213580563,
+    1.5717160560303185
+   ],
+   "energy layers 2-5": [
+    -1.0996362791288683,
+    2.351570231989626
+   ],
+   "share of energy layers 2-5": [
+    0.44365243885737815,
+    1.6541812835671283
+   ],
+   "cells above threshold layers 2-5": [
+    -1.4243209303904103,
+    1.4776265542824076
+   ],
+   "energy layers 6-10": [
+    -2.375120130650832,
+    3.0197026150742827
+   ],
+   "share of energy layers 6-10": [
+    -0.8517346745330889,
+    2.589084527451798
+   ],
+   "cells above threshold layers 6-10": [
+    -0.9425443052263227,
+    1.9637511491524042
+   ],
+   "energy layers 11-20": [
+    0.4174756975871441,
+    4.59054671628428
+   ],
+   "share of energy layers 11-20": [
+    1.9844381586164195,
+    3.9556785964021666
+   ],
+   "cells above threshold layers 11-20": [
+    -3.874533143048009,
+    3.365596333453131
+   ],
+   "energy layers 21-": [
+    -14.781311440815081,
+    9.899922038189438
+   ],
+   "share of energy layers 21-": [
+    -13.451518145148755,
+    9.661858164781487
+   ],
+   "cells above threshold layers 21-": [
+    -10.942463819272852,
+    7.756719542604449
+   ],
+   "failed": [],
+   "energy below threshold, % of the reference": 3.7059034381610845
+  },
+  "HCalEndcap": {
+   "energy": [
+    -0.7484590378993072,
+    1.216467535653453
+   ],
+   "cells": [
+    -1.6968812981368653,
+    0.7429505371911679
+   ],
+   "cells above threshold": [
+    -0.7268075365732707,
+    0.7957969328783777
+   ],
+   "scale factor": 1.0075410319139035,
+   "cells above threshold, rescaled": [
+    -0.5369454949285535,
+    0.5856959875105686
+   ],
+   "energy per cell above threshold, rescaled": [
+    0.6261443609000272,
+    0.6111940626001925
+   ],
+   "energy above threshold": [
+    -0.6857058251892978,
+    1.235681752708275
+   ],
+   "cells below threshold": [
+    -3.1069026968079783,
+    0.7208400558018208
+   ],
+   "cells in layer 1 below twice the threshold": [
+    -5.947935559586048,
+    1.320624342269136
+   ],
+   "energy in those": [
+    -5.356744068629737,
+    1.4903870149580354
+   ],
+   "energy layer 1": [
+    -1.064805469143748,
+    2.361789760372187
+   ],
+   "share of energy layer 1": [
+    -0.31873200977831084,
+    2.7339422773935222
+   ],
+   "cells above threshold layer 1": [
+    -3.215916059140156,
+    1.2863359081282881
+   ],
+   "energy layers 2-5": [
+    -0.39251627564409475,
+    2.0912947459962075
+   ],
+   "share of energy layers 2-5": [
+    0.3586269379848961,
+    1.820851699865037
+   ],
+   "cells above threshold layers 2-5": [
+    -0.8355556793415819,
+    1.1483898384107365
+   ],
+   "energy layers 6-10": [
+    -0.8872471240022328,
+    2.8168071512876107
+   ],
+   "share of energy layers 6-10": [
+    -0.13983469148949323,
+    2.277511726114759
+   ],
+   "cells above threshold layers 6-10": [
+    -0.37169837565491637,
+    1.402329544778134
+   ],
+   "energy layers 11-20": [
+    0.7632919550296657,
+    2.3702171704578694
+   ],
+   "share of energy layers 11-20": [
+    1.5231511554125499,
+    1.9982832635243195
+   ],
+   "cells above threshold layers 11-20": [
+    -0.25245753677312077,
+    1.6978853401109004
+   ],
+   "energy layers 21-": [
+    -2.4363193662454763,
+    2.6157012804832775
+   ],
+   "share of energy layers 21-": [
+    -1.700588536948433,
+    2.3601996712935094
+   ],
+   "cells above threshold layers 21-": [
+    -0.675454178133883,
+    1.9151682196880078
+   ],
+   "failed": [
+    "cells in layer 1 below twice the threshold"
+   ],
+   "energy below threshold, % of the reference": 2.633670913703967
+  }
+ }
+}
