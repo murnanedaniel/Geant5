@@ -10,25 +10,25 @@ Nothing on this page is switched on.
 
 | Idea | Arm | CPU time | Steps | Energy sum, shift in % | Outcome |
 |---|---|---|---|---|---|
-| P07 | `apply` | 0.857 ± 0.003 | 0.772 | -1.43 ± 0.31 | fails on energy and cells |
+| P07 | `apply` | 0.857 ± 0.002 | 0.772 | -1.43 ± 0.30 | fails on energy and cells |
 | P07 | `apply_small` | 1.022 ± 0.004 | 0.983 | +0.58 ± 0.33 | slower |
-| P07 with P08 | `apply_cut1` | 0.828 ± 0.004 | 0.740 | -2.71 ± 0.30 | fails |
+| P07 with P08 | `apply_cut1` | 0.828 ± 0.003 | 0.740 | -2.71 ± 0.28 | fails |
 | P08 | `cut1` | 0.991 ± 0.003 | 0.988 | -0.19 ± 0.29 | saves less than 3% |
 | P08 | `cut2` | 0.974 ± 0.004 | 0.971 | -0.62 ± 0.31 | saves less than 3% |
 | P09 | `msc1` | 1.000 ± 0.004 | 0.998 | -0.23 ± 0.32 | no saving |
 | P09 | `msc2` | 0.999 ± 0.003 | 1.003 | -0.10 ± 0.30 | no saving |
 | P16 | `floor1` | 1.006 ± 0.004 | 0.989 | +0.35 ± 0.30 | no saving |
 | P16 | `floor2` | 0.989 ± 0.003 | 0.976 | +0.08 ± 0.29 | saves less than 3% |
-| P16, added later | `born1` | 0.978 ± 0.004 | 0.952 | +0.05 ± 0.32 | saves less than 3% |
-| P16, added later | `born2` | 0.949 ± 0.004 | 0.901 | +0.07 ± 0.30 | not failed with 30,720 events, goes to the gate |
+| P16, added later | `born1` | 0.978 ± 0.003 | 0.952 | +0.05 ± 0.32 | saves less than 3% |
+| P16, added later | `born2` | 0.949 ± 0.004 | 0.901 | +0.07 ± 0.30 | not failed by the rule set before, one open point, see below |
 | P16 with P08, added later | `born2_cut2` | 0.930 ± 0.003 | 0.864 | -0.47 ± 0.29 | fails with 10,240 events |
-| all | `strong` | 0.797 ± 0.004 | 0.687 | -5.95 ± 0.35 | fails |
+| all | `strong` | 0.797 ± 0.003 | 0.687 | -5.95 ± 0.30 | fails |
 
 Every row has 256 golden events, against a reference on the same node (jobs 62961587 and 62962861). The arms are explained below. The ratios are CPU time of the event loop in one-thread
 processes, so they aren't yet a saving in node time.
 
-- The whole class can save about 20% at most with these values, and that costs 6% of the sampled energy.
-- The largest single saving comes from cuts on the photon processes. It also removes real signal: electrons made in a plate that would have reached the silicon.
+- The most we saw is 20%, with `strong`, at a cost of 6% of the sampled energy.
+- The largest single saving comes from cuts on the photon processes. We think the lost energy is that of electrons made in a plate that would have reached the silicon, but no run isolates this.
 - The step limit of multiple scattering has nothing to give. With range factor 0.2 it limits 10,800 steps per event in the steel plates instead of 30,700, so it did act. But these are 1% of the electron steps.
 - `split`, the test with the values of today, is bit-identical on the 256 events, at a CPU ratio of 1.000 ± 0.001.
 - `own_msc` has a CPU ratio of 1.003 ± 0.003 and no shift beyond three errors.
@@ -40,32 +40,41 @@ Shifts in %, jobs 62964074 and 62964849. The look at 20,480 events is in the res
 | Quantity | `born2_cut2`, 10,240 events | `born2`, 10,240 events | `born2`, 30,720 events |
 |---|---|---|---|
 | energy | -0.71 ± 0.05 | +0.043 ± 0.051 | +0.006 ± 0.029 |
-| energy ECalBarrel | -0.71 ± 0.11 | -0.192 ± 0.106 | -0.081 ± 0.062 |
-| energy ECalEndcap | -1.05 ± 0.17 | +0.194 ± 0.176 | +0.108 ± 0.099 |
-| energy HCalBarrel | -0.89 ± 0.29 | +0.402 ± 0.289 | +0.079 ± 0.168 |
+| energy ECalBarrel | -0.71 ± 0.10 | -0.192 ± 0.106 | -0.081 ± 0.062 |
+| energy ECalEndcap | -1.05 ± 0.17 | +0.194 ± 0.177 | +0.108 ± 0.099 |
+| energy HCalBarrel | -0.89 ± 0.28 | +0.402 ± 0.289 | +0.079 ± 0.168 |
 | energy HCalEndcap | +0.04 ± 0.19 | +0.074 ± 0.194 | -0.057 ± 0.110 |
 | cells | -0.35 ± 0.06 | +0.028 ± 0.064 | -0.008 ± 0.037 |
-| cells ECalBarrel | -0.20 ± 0.09 | -0.116 ± 0.093 | -0.057 ± 0.054 |
-| cells ECalEndcap | -0.41 ± 0.14 | +0.175 ± 0.134 | +0.118 ± 0.078 |
-| cells HCalBarrel | -0.93 ± 0.19 | +0.093 ± 0.192 | -0.118 ± 0.112 |
+| cells ECalBarrel | -0.20 ± 0.09 | -0.116 ± 0.092 | -0.057 ± 0.054 |
+| cells ECalEndcap | -0.41 ± 0.14 | +0.175 ± 0.135 | +0.118 ± 0.078 |
+| cells HCalBarrel | -0.93 ± 0.19 | +0.093 ± 0.192 | -0.118 ± 0.111 |
 | cells HCalEndcap | -0.48 ± 0.12 | -0.033 ± 0.123 | -0.286 ± 0.071 |
 | energy per cell | -0.37 ± 0.04 | +0.015 ± 0.042 | +0.015 ± 0.024 |
 | HCal share | +0.55 ± 0.19 | +0.105 ± 0.195 | -0.033 ± 0.111 |
 | tracker hits | -0.01 ± 0.11 | -0.037 ± 0.112 | -0.115 ± 0.065 |
-| particles | -0.12 ± 0.14 | +0.069 ± 0.142 | +0.031 ± 0.081 |
+| particles | -0.12 ± 0.14 | +0.069 ± 0.143 | +0.031 ± 0.081 |
 
 `born2_cut2` fails: the energy sum is off by seven times the limit, at 14 errors. We stopped it after the first look.
 
-`born2` has not failed after the last look, in this list or in the layers. That isn't a pass. The energy sum agrees with today's to 0.03%, but single calorimeters are less precise than the limit.
-One number is close to a fail:
+`born2` has not failed the rule after the last look, in this list or in the layers we could test. That isn't a pass: the energy sum agrees with today's with an error of 0.03%, but single calorimeters are less precise than the limit.
 
-- The HCal endcap has 0.29% fewer cells, four errors from zero. The stop rule asks for a shift of 0.1% plus three errors, so it is just inside.
-- We think this loss is real. Low-energy cells in layer 1 drop in both HCal parts, by 0.4% and 0.5% at three to four errors.
-- The lost cells are below the digitisation threshold. Above it, the HCal endcap differs by -0.06 ± 0.08%. So the published cells should not see it, but only the gate can show that.
+The open point is the HCal. Its endcap has 0.29% fewer cells, just inside the rule (0.1% plus three errors). We then split the cells at the digitisation threshold of 250 keV:
 
-The errors came out a little smaller than planned (0.029% on the energy sum instead of 0.033%). `born2` goes to the 80-run gate.
-In the single particles the response of `born2` agrees with today's within two and a half errors at all eight points, for 50 GeV electrons to better than 0.1%. The widths agree within two and a half
-errors as well.
+| Cells, `born2`, 30,720 events, shift in % | below the threshold | above the threshold |
+|---|---|---|
+| HCal barrel | -0.38 ± 0.11 | +0.08 ± 0.12 |
+| HCal endcap | -0.62 ± 0.07 | -0.06 ± 0.08 |
+
+- The loss in the endcap is real, and clearly outside 0.1%. About 40% of the HCal cells in the Geant4 output are below the threshold.
+- We added this split after we had seen the data, so it isn't part of the stop rule. If cells below the threshold have to be kept to 0.1%, `born2` fails.
+- Above the threshold we see no shift, at an error of 0.1%. The published cells have passed the digitisation, and the 80-run gate counts those. It would not show the loss below the threshold.
+
+One committed quantity is missing: the energy above the threshold in each group of layers. The tables hold the energy of all cells per group, and the energy above the threshold only per calorimeter, where `born2` has no
+shift beyond two errors. The Geant4 files were on the nodes and are gone, so this needs new runs. Below the threshold lies 0.3% of the energy in the ECal and about 3% in the HCal.
+
+The gate for `born2` is prepared but not started, until it is decided whether the loss below the threshold is acceptable.
+
+In the single particles the response of `born2` agrees with today's within two and a half errors at all eight points. The widths agree within two errors.
 
 ### Could a new calibration repair the cuts on photon processes?
 
@@ -74,18 +83,18 @@ show it best: 8,000 per point, summed over both calorimeters with one fixed weig
 
 | Particle | Shift in the barrel, % | after the factors from ttbar, % | Shift in the endcap, % | after the factors from ttbar, % |
 |---|---|---|---|---|
-| e-, 5 GeV | -2.96 ± 0.10 | -0.97 | -2.75 ± 0.10 | -1.56 |
-| e-, 50 GeV | -2.73 ± 0.03 | -0.74 | -2.76 ± 0.04 | -1.58 |
-| pi+, 10 GeV | -1.04 ± 0.26 | +0.76 | -0.74 ± 0.30 | +0.23 |
-| pi+, 50 GeV | -0.98 ± 0.13 | +0.76 | -0.90 ± 0.14 | +0.02 |
+| e-, 5 GeV | -2.96 ± 0.10 | -0.97 ± 0.10 | -2.75 ± 0.11 | -1.56 ± 0.12 |
+| e-, 50 GeV | -2.73 ± 0.04 | -0.74 ± 0.04 | -2.76 ± 0.04 | -1.58 ± 0.04 |
+| pi+, 10 GeV | -1.04 ± 0.29 | +0.76 ± 0.29 | -0.74 ± 0.31 | +0.23 ± 0.31 |
+| pi+, 50 GeV | -0.98 ± 0.13 | +0.76 ± 0.13 | -0.90 ± 0.14 | +0.02 ± 0.14 |
 
 - Electrons lose almost three times as much as pions. So a factor taken from ttbar events is a compromise. In the barrel it fits neither, in the endcap only the pions.
 - Factors set on 50 GeV electrons and pions match those two points by construction. The points at lower energy then agree within two errors, except for electrons in the barrel (-0.23 ± 0.10%).
-- The cells do not come back. After the ttbar factor the ECal barrel still has 3.2 ± 0.6% fewer cells above threshold, and the energy per cell is too high by about as much. The endcap
+- The cells do not come back. After the ttbar factor the ECal barrel still has 3.2 ± 0.5% fewer cells above threshold, and the energy per cell is too high by about as much. The endcap
   agrees with this.
 - In layer 1 of the ECal, cells below twice the threshold drop by about 12%.
-- We see no clear change of the resolution. The pion widths agree within 1%. The electrons in the barrel are 2% wider, at two errors. At 50 GeV in the endcap
-  they are 4% narrower, at three errors, and we have no explanation for that.
+- We see no clear change of the resolution, measured as the width of the central 98% of the events. All widths agree within two errors, and those errors are 1% to 2%. A change in the tails would not show.
+- The errors in the table do not include those of the factors themselves.
 - The share of energy in each group of layers doesn't move beyond two errors, but with 256 events those errors are 1% to 3% in the ECal. This says little.
 
 So a recalibrated production would keep the energy scale only with factors fitted to single particles, and would still have about 3% fewer ECal cells. Whether particle flow and the trained models
@@ -124,7 +133,7 @@ So a photon that scatters or is absorbed in a plate can still make an electron o
 | P09 | `msc2` | step limit "minimal" in the steel plates |
 | P16 | `floor1` | electrons below 0.1 MeV stop in both kinds of plates and leave their energy there |
 | P16 | `floor2` | below 0.3 MeV |
-| all | `strong` | `apply`, `cut2`, `msc2` and `floor2` together, as the upper limit of this class |
+| all | `strong` | `apply`, `cut2`, `msc2` and `floor2` together, as the strongest combination we tried |
 | test | `split` | plates in regions of their own with the values of today, must be bit-identical |
 | test | `own_msc` | second Urban model for the steel plates with the values of today |
 
@@ -151,7 +160,7 @@ The detector description has no region for the plates alone, so `bench/plugin/sr
 
 Committed on 2026-12-10 after job 62961587 and before the runs of these arms. The criteria are the same.
 
-`floor1` and `floor2` use the energy limit of Geant4, which needs one step to stop an electron: 511,000 such steps per event at 0.3 MeV. They measure
+`floor1` and `floor2` use the energy limit of Geant4, which needs one step to stop an electron: 511,000 such steps per event at 0.3 MeV. We think they measure
 this implementation more than the setting. Three arms therefore apply the limit when a secondary electron is made, at no step. Electrons that slow down below the limit are tracked to the end as today.
 
 | Idea | Arm | Value |
@@ -196,7 +205,9 @@ rule needs a shift beyond 0.1% by three errors, so it answers a shift of about 0
 
 - The energy of a cell is what Geant4 gives, before digitisation and without its time window. No track or particle-flow object was made.
 - The single particles of `born2_cut2` are missing: job 62963177 reached its time limit in this last arm. All other arms are complete.
-- The files of the one-thread runs hold every event twice (issue 5). We use one copy and check that the two agree.
+- The files of the one-thread runs hold every event twice (issue 5). We use one copy. For the tables here only the event totals of the two were compared, the script now compares every cell.
+- The reference ran on the same cores of the node in every job. A fixed difference between cores would enter the cost ratios. `split` shows none at 0.1%, for the cores it had.
+- The errors of the first version of this page came from a less suitable formula. They were recomputed, and no decision changed.
 - Only two values of each setting were tried.
 
 ## Reproduce
@@ -204,7 +215,7 @@ rule needs a shift beyond 0.1% by three errors, so it answers a shift of about 0
 | Step | Script |
 |---|---|
 | Arms and values | `bench/jobs/em_screen_arms.sh` |
-| Cost screen, one group of four arms per node | `bench/jobs/em_screen_node.sh`, `bench/em_screen.py report` |
+| Cost screen, one group of four arms per node, the drop arms with `G5_SCREEN_GROUPS=4` | `bench/jobs/em_screen_node.sh`, `bench/em_screen.py report` |
 | Physics screen, one or more input files per node | `bench/jobs/em_physics_node.sh`, `bench/em_screen.py physics` |
 | Layers and single particles | `bench/jobs/em_layers_node.sh`, `bench/em_layers.py` |
 | Recalibration | `results/em-settings-2026-12-10/layers_62963177/recalibration.py` |

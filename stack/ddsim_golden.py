@@ -307,6 +307,8 @@ def build(a):
             kernel.physicsList().adopt(ph)
 
         sim.physics.setupUserPhysics(setup_electron_manager)
+    if a.em_settings and a.slab_check:
+        raise SystemExit("--em-settings and --slab-check both need the run action")
     if a.em_settings:
         em = {"apply": 0, "ecal_cut": 0.7, "hcal_cut": 0.7, "msc_type": -1, "msc_factor": 0.04, "emin": 0.0, "born": 0, "cut": 0.0}
         if a.em_settings != "print":
@@ -320,8 +322,9 @@ def build(a):
             if em["cut"] > 0:
                 from g4units import mm
                 sim.physics.rangecut = em["cut"] * mm
-                if "ecal_cut" not in a.em_settings and "hcal_cut" not in a.em_settings:
-                    em["ecal_cut"] = em["hcal_cut"] = em["cut"]
+                for key in ("ecal_cut", "hcal_cut"):
+                    if key not in a.em_settings:
+                        em[key] = em["cut"]
             benchlib.g5_em_settings(em["apply"], ctypes.c_double(em["ecal_cut"]), ctypes.c_double(em["hcal_cut"]), em["msc_type"],
                                     ctypes.c_double(em["msc_factor"]), ctypes.c_double(em["emin"]), em["born"])
 

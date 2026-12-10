@@ -149,7 +149,8 @@ namespace dd4hep::sim {   // mm and keV have other values in here: CLHEP:: is ne
   public:
     G5EmSettingsStackAction(Geant4Context* c, const std::string& n) : Geant4StackingAction(c, n) {}
     TrackClassification classifyNewTrack(G4StackManager*, const G4Track* t) override {
-      if (t->GetParentID() == 0 || t->GetDefinition() != G4Electron::Definition() || t->GetKineticEnergy() >= settings().emin * CLHEP::MeV) return TrackClassification();
+      // A track that was suspended is classified again: only one that has made no step is "just made".
+      if (t->GetCurrentStepNumber() != 0 || t->GetParentID() == 0 || t->GetDefinition() != G4Electron::Definition() || t->GetKineticEnergy() >= settings().emin * CLHEP::MeV) return TrackClassification();
       const G4VPhysicalVolume* v = t->GetVolume();
       const G4Region* r = v ? v->GetLogicalVolume()->GetRegion() : nullptr;
       if (r == nullptr || (r != g_plates[0] && r != g_plates[1])) return TrackClassification();

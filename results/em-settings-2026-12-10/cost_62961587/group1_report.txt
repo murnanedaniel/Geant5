@@ -2,12 +2,12 @@ reference ref: 12.15 CPU-s per event, 5.04 million steps per event
 
 cut1: CPU 0.991 +- 0.003, steps 0.988
   steps   ECal e 0.992, ECal gamma 0.991, ECal other 1.012, HCal e 0.949, HCal gamma 0.987, HCal other 0.991, rest e 0.992, rest gamma 1.001, rest other 1.016
-  shift % energy -0.19(0.29), energy ECalBarrel +0.00(0.71), energy ECalEndcap -0.54(0.91), energy HCalBarrel -1.77(1.85), energy HCalEndcap +0.60(1.02), cells -0.07(0.38), cells ECalBarrel +0.27(0.63), cells ECalEndcap -0.30(0.79), cells HCalBarrel -1.47(1.25), cells HCalEndcap +0.07(0.75), energy per cell -0.12(0.24), HCal share +0.26(1.03), tracker hits -0.30(0.67), particles +0.12(0.90)
+  shift % energy -0.19(0.29), energy ECalBarrel +0.00(0.71), energy ECalEndcap -0.54(0.91), energy HCalBarrel -1.77(1.83), energy HCalEndcap +0.60(1.01), cells -0.07(0.38), cells ECalBarrel +0.27(0.63), cells ECalEndcap -0.30(0.78), cells HCalBarrel -1.47(1.24), cells HCalEndcap +0.07(0.75), energy per cell -0.12(0.24), HCal share +0.26(1.03), tracker hits -0.30(0.67), particles +0.12(0.90)
   clearly outside 0.1%: none
 
 cut2: CPU 0.974 +- 0.004, steps 0.971
   steps   ECal e 0.970, ECal gamma 0.960, ECal other 1.014, HCal e 0.925, HCal gamma 0.977, HCal other 0.990, rest e 1.005, rest gamma 1.005, rest other 1.021
-  shift % energy -0.62(0.31), energy ECalBarrel +0.43(0.64), energy ECalEndcap -0.75(1.02), energy HCalBarrel -4.04(1.77), energy HCalEndcap -1.28(1.13), cells -0.06(0.40), cells ECalBarrel +0.76(0.60), cells ECalEndcap -0.26(0.84), cells HCalBarrel -2.52(1.21), cells HCalEndcap -1.52(0.76), energy per cell -0.55(0.29), HCal share -1.29(1.08), tracker hits -0.64(0.70), particles -0.66(0.80)
+  shift % energy -0.62(0.31), energy ECalBarrel +0.43(0.64), energy ECalEndcap -0.75(1.02), energy HCalBarrel -4.04(1.72), energy HCalEndcap -1.28(1.11), cells -0.06(0.40), cells ECalBarrel +0.76(0.60), cells ECalEndcap -0.26(0.83), cells HCalBarrel -2.52(1.20), cells HCalEndcap -1.52(0.75), energy per cell -0.55(0.29), HCal share -1.29(1.07), tracker hits -0.64(0.70), particles -0.66(0.79)
   clearly outside 0.1%: none
 
 split: CPU 1.000 +- 0.001, steps 1.000

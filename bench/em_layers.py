@@ -29,14 +29,18 @@ def extract_file(path):
     import uproot
     t = uproot.open(path)["events"]
     number = ak.to_numpy(ak.flatten(t["EventHeader/EventHeader.eventNumber"].array()))
-    _, first = np.unique(number, return_index=True)
+    _, first, copies = np.unique(number, return_index=True, return_counts=True)
     n = len(first)
+    last = len(number) - 1 - np.unique(number[::-1], return_index=True)[1]
     energy, cells, above = (np.zeros((n, 4, LAYERS)) for _ in range(3))
     low = np.zeros((n, 4, 2))                            # cells and energy below twice the threshold in layer 1
     scaled_n, scaled_e = np.zeros((n, 4, len(SCALES))), np.zeros((n, 4, len(SCALES)))
     for c, name in enumerate(CALO):
         ids = t["%sCollection/%sCollection.cellID" % (name, name)].array()[first]
         es = t["%sCollection/%sCollection.energy" % (name, name)].array()[first]
+        if copies.max() > 1 and not (ak.all(ids == t["%sCollection/%sCollection.cellID" % (name, name)].array()[last])
+                                     and ak.all(es == t["%sCollection/%sCollection.energy" % (name, name)].array()[last])):
+            sys.exit("%s: the copies of an event differ" % path)
         ev = np.repeat(np.arange(n), ak.to_numpy(ak.num(es)))
         e = ak.to_numpy(ak.flatten(es)).astype(float)
         layer = ((ak.to_numpy(ak.flatten(ids)) >> np.uint64(16)) & np.uint64(63)).astype(int)
@@ -69,7 +73,7 @@ def load(spec):
     """One or several files, separated by commas, as one sample."""
     files = [np.load(f) for f in spec.split(",")]
     d = {k: np.concatenate([f[k] for f in files]) for k in files[0].files if k != "key"}
-    d["key"] = np.concatenate([np.array(["%d/%s" % (i, k) for k in f["key"]]) for i, f in enumerate(files)])
+    d["key"] = np.concatenate([np.array(["%s/%s" % (os.path.basename(os.path.dirname(os.path.abspath(p))), k) for k in f["key"]]) for p, f in zip(spec.split(","), files)])
     return d
 
 
@@ -84,6 +88,27 @@ def shift(a, b, da=None, db=None):
     return 100 * (r - 1), 100 * r * float(np.std(yb - ya, ddof=1)) / math.sqrt(n)
 
 
+def resampled(statistic, n, times=400):
+    """Standard deviation of a statistic over samples of the paired events drawn with replacement."""
+    rng = np.random.default_rng(1)
+    return np.std([statistic(rng.integers(0, n, n)) for _ in range(times)], axis=0, ddof=1)
+
+
+def rescaled(a, b, c):
+    """Shifts after the calorimeter of b has the energy of a: cells above threshold, and energy per such cell. The errors include the factor."""
+    ea, eb, one = a["energy"][:, c].sum(1), b["energy"][:, c].sum(1), int(np.argmin(abs(SCALES - 1)))
+    if not SCALES[0] < ea.sum() / eb.sum() < SCALES[-1]:
+        return (float("nan"),) * 2, (float("nan"),) * 2
+
+    def numbers(i):
+        s = ea[i].sum() / eb[i].sum()
+        n, e = (np.interp(s, SCALES, b[k][i, c].sum(0)) for k in ("scaled_n", "scaled_e"))
+        n0, e0 = (a[k][i, c, one].sum() for k in ("scaled_n", "scaled_e"))
+        return np.array([100 * (n / n0 - 1), 100 * (e / n / (e0 / n0) - 1)])
+    value, error = numbers(slice(None)), resampled(numbers, len(ea))
+    return (value[0], error[0]), (value[1], error[1])
+
+
 def compare(ref, arm):
     a, b = load(ref), load(arm)
     if list(a["key"]) != list(b["key"]):
@@ -95,12 +120,13 @@ def compare(ref, arm):
         ea, eb = a["energy"][:, c].sum(1), b["energy"][:, c].sum(1)
         na, nb = a["above"][:, c].sum(1), b["above"][:, c].sum(1)
         s = ea.sum() / eb.sum()
-        rn = np.array([np.interp(s, SCALES, row) for row in b["scaled_n"][:, c]])
-        re = np.array([np.interp(s, SCALES, row) for row in b["scaled_e"][:, c]])
+        cells, per_cell = rescaled(a, b, c)
+        below = [d["cells"][:, c].sum(1) - d["above"][:, c].sum(1) for d in (a, b)]
         one = int(np.argmin(abs(SCALES - 1)))
         q = {"energy": shift(ea, eb), "cells": shift(a["cells"][:, c].sum(1), b["cells"][:, c].sum(1)), "cells above threshold": shift(na, nb),
-             "scale factor": float(s), "cells above threshold, rescaled": shift(na, rn),
-             "energy per cell above threshold, rescaled": shift(a["scaled_e"][:, c, one], re, na, rn),
+             "scale factor": float(s), "cells above threshold, rescaled": cells,
+             "energy per cell above threshold, rescaled": per_cell,
+             "energy above threshold": shift(a["scaled_e"][:, c, one], b["scaled_e"][:, c, one]), "cells below threshold": shift(*below),
              "cells in layer 1 below twice the threshold": shift(a["low"][:, c, 0], b["low"][:, c, 0]),
              "energy in those": shift(a["low"][:, c, 1], b["low"][:, c, 1])}
         for label, lo, hi in GROUPS:
@@ -108,42 +134,56 @@ def compare(ref, arm):
             q["energy " + label] = shift(x, y)
             q["share of energy " + label] = shift(x, y, ea, eb)      # unchanged by a scale factor
             q["cells above threshold " + label] = shift(a["above"][:, c, lo:hi + 1].sum(1), b["above"][:, c, lo:hi + 1].sum(1))
+        # The committed list. Cells and energy split at the threshold were added after the data were seen: printed, not in the stop rule.
+        tested = [k for k in q if "share" not in k and "rescaled" not in k and k not in ("scale factor", "cells below threshold", "energy above threshold")]
+        q["failed"] = [k for k in tested if out["events"] >= 256 and abs(q[k][0]) - 4 * q[k][1] > 0.1]
+        q["energy below threshold, % of the reference"] = float(100 * (1 - a["scaled_e"][:, c, one].sum() / ea.sum()))
         out["calorimeters"][name] = q
         print("\n%s, scale factor %.4f" % (name, s))
+        print("  energy below threshold in the reference: %.2f%%" % q["energy below threshold, % of the reference"])
         for k, v in q.items():
-            if k != "scale factor":
-                print("  %-46s %s%s" % (k, f(v), "   clearly outside 0.1% (four errors)" if out["events"] >= 256 and abs(v[0]) - 4 * v[1] > 0.1 else ""))
+            if isinstance(v, tuple):
+                print("  %-46s %s%s" % (k, f(v), "   clearly outside 0.1% (four errors)" if k in q["failed"] else ""))
     return out
 
 
 def spread(x):
-    """Mean and relative width of the central 98% around the median, with errors."""
+    """Mean and relative width of the central 98% of the events. Changes in the outer 2% are not seen."""
     lo, hi = np.quantile(x, [0.01, 0.99])
     y = x[(x >= lo) & (x <= hi)]
-    m, s, n = y.mean(), y.std(ddof=1), len(y)
-    k = ((y - m) ** 4).mean() / s ** 4
-    return m, s / math.sqrt(n), s / m, s / m * math.sqrt(max(k - 1, 0) / (4 * n))
+    return y.mean(), y.std(ddof=1) / y.mean()
 
 
 def response(top, ref, arms):
-    """Response and width of single particles. The two calorimeters are combined with one weight, fitted on pions of the reference and kept for all arms."""
+    """Response and width of single particles. The two calorimeters are combined with one weight, fitted on pions of the reference and kept for all arms.
+    Errors from samples of the paired events with replacement, the cut on the central 98% repeated each time. The weight is fixed."""
     points = sorted({os.path.basename(p).split(".")[0] for p in glob.glob(os.path.join(top, "gun_*.%s.npz" % ref))})
-    data = {(p, x): np.load(os.path.join(top, "%s.%s.npz" % (p, x)))["energy"].sum(2) for p in points for x in [ref] + arms}
+    files = {(p, x): np.load(os.path.join(top, "%s.%s.npz" % (p, x))) for p in points for x in [ref] + arms}
+    for (p, x), f in files.items():
+        if list(f["key"]) != list(files[p, ref]["key"]):
+            sys.exit("%s %s: not the same events as the reference" % (p, x))
+    data = {k: f["energy"].sum(2) for k, f in files.items()}
     out = {}
     for end, (ie, ih) in {"b": (0, 2), "e": (1, 3)}.items():
         mine = [p for p in points if p.endswith("_" + end)]
+        pions = [data[p, ref] for p in mine if "pi" in p]
         if not mine:
             continue
-        pions = [data[p, ref] for p in mine if "pi" in p]
-        best = min(np.linspace(0.2, 3, 281), key=lambda w: sum(spread(d[:, ie] + w * d[:, ih])[2] for d in pions)) if pions else 1.0
+        best = min(np.linspace(0.2, 3, 281), key=lambda w: sum(spread(d[:, ie] + w * d[:, ih])[1] for d in pions)) if pions else 1.0
         print("\n%s: weight of the HCal %.2f" % ("barrel" if end == "b" else "endcap", best))
         for p in mine:
-            r = {x: spread(data[p, x][:, ie] + best * data[p, x][:, ih]) for x in [ref] + arms}
+            x0 = data[p, ref][:, ie] + best * data[p, ref][:, ih]
             for x in arms:
-                shift_, err = 100 * (r[x][0] / r[ref][0] - 1), 100 * math.hypot(r[x][1] / r[x][0], r[ref][1] / r[ref][0])
-                wide, werr = r[x][2] / r[ref][2], math.hypot(r[x][3] / r[x][2], r[ref][3] / r[ref][2]) * r[x][2] / r[ref][2]
-                out["%s %s" % (p, x)] = {"events": len(data[p, x]), "response_shift": [shift_, err], "width_reference": r[ref][2], "width_ratio": [wide, werr]}
-                print("  %-16s %-10s response %+.2f(%.2f) %%, width %.4f -> %.4f, ratio %.3f(%.3f), %d events" % (p, x, shift_, err, r[ref][2], r[x][2], wide, werr, len(data[p, x])))
+                x1 = data[p, x][:, ie] + best * data[p, x][:, ih]
+
+                def numbers(i):
+                    (m0, w0), (m1, w1) = spread(x0[i]), spread(x1[i])
+                    return np.array([100 * (m1 / m0 - 1), w1 / w0])
+                v, e = numbers(slice(None)), resampled(numbers, len(x0))
+                out["%s %s" % (p, x)] = {"events": len(x0), "response_shift": [v[0], e[0]], "width_reference": spread(x0)[1], "width_ratio": [v[1], e[1]],
+                                         "correlation": float(np.corrcoef(x0, x1)[0, 1])}
+                print("  %-12s %-10s response %+.2f(%.2f) %%, width %.4f, ratio %.3f(%.3f), correlation of the pairs %+.2f, %d events"
+                      % (p, x, v[0], e[0], spread(x0)[1], v[1], e[1], out["%s %s" % (p, x)]["correlation"], len(x0)))
     return out
 
 

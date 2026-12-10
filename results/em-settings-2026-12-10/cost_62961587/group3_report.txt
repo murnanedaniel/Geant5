@@ -2,15 +2,15 @@ reference ref: 12.04 CPU-s per event, 5.04 million steps per event
 
 floor1: CPU 1.006 +- 0.004, steps 0.989
   steps   ECal e 0.969, ECal gamma 0.982, ECal other 1.005, HCal e 1.025, HCal gamma 1.029, HCal other 1.006, rest e 0.992, rest gamma 0.987, rest other 1.003
-  shift % energy +0.35(0.30), energy ECalBarrel +0.19(0.69), energy ECalEndcap +0.32(1.18), energy HCalBarrel -1.98(1.71), energy HCalEndcap +1.39(1.30), cells -0.11(0.40), cells ECalBarrel -0.24(0.60), cells ECalEndcap -0.09(0.87), cells HCalBarrel -0.60(1.17), cells HCalEndcap +0.45(0.72), energy per cell +0.47(0.27), HCal share +0.28(1.21), tracker hits -0.93(0.72), particles +0.97(0.86)
+  shift % energy +0.35(0.30), energy ECalBarrel +0.19(0.69), energy ECalEndcap +0.32(1.18), energy HCalBarrel -1.98(1.69), energy HCalEndcap +1.39(1.29), cells -0.11(0.40), cells ECalBarrel -0.24(0.60), cells ECalEndcap -0.09(0.87), cells HCalBarrel -0.60(1.17), cells HCalEndcap +0.45(0.72), energy per cell +0.47(0.27), HCal share +0.28(1.21), tracker hits -0.93(0.71), particles +0.97(0.86)
   clearly outside 0.1%: none
 
 floor2: CPU 0.989 +- 0.003, steps 0.976
   steps   ECal e 0.942, ECal gamma 0.999, ECal other 1.008, HCal e 0.998, HCal gamma 1.012, HCal other 0.991, rest e 1.016, rest gamma 1.022, rest other 1.012
-  shift % energy +0.08(0.29), energy ECalBarrel +0.48(0.68), energy ECalEndcap +0.42(1.06), energy HCalBarrel -1.01(1.78), energy HCalEndcap -0.99(1.20), cells +0.07(0.39), cells ECalBarrel +0.44(0.61), cells ECalEndcap +0.38(0.85), cells HCalBarrel -1.79(1.25), cells HCalEndcap -1.81(0.80), energy per cell +0.01(0.27), HCal share -1.07(1.16), tracker hits -1.01(0.70), particles -0.60(0.84)
+  shift % energy +0.08(0.29), energy ECalBarrel +0.48(0.68), energy ECalEndcap +0.42(1.06), energy HCalBarrel -1.01(1.77), energy HCalEndcap -0.99(1.20), cells +0.07(0.39), cells ECalBarrel +0.44(0.61), cells ECalEndcap +0.38(0.85), cells HCalBarrel -1.79(1.24), cells HCalEndcap -1.81(0.78), energy per cell +0.01(0.27), HCal share -1.07(1.14), tracker hits -1.01(0.69), particles -0.60(0.84)
   clearly outside 0.1%: none
 
-strong: CPU 0.797 +- 0.004, steps 0.687
+strong: CPU 0.797 +- 0.003, steps 0.687
   steps   ECal e 0.569, ECal gamma 0.904, ECal other 1.004, HCal e 0.282, HCal gamma 0.920, HCal other 0.989, rest e 0.860, rest gamma 0.963, rest other 1.006
-  shift % energy -5.95(0.35), energy ECalBarrel -6.58(0.67), energy ECalEndcap -7.61(1.10), energy HCalBarrel -4.41(1.82), energy HCalEndcap -1.97(1.12), cells -7.51(0.46), cells ECalBarrel -7.93(0.63), cells ECalEndcap -7.96(0.94), cells HCalBarrel -4.39(1.16), cells HCalEndcap -5.28(0.79), energy per cell +1.69(0.28), HCal share +3.64(1.19), tracker hits -2.13(0.69), particles -4.88(0.96)
+  shift % energy -5.95(0.30), energy ECalBarrel -6.58(0.62), energy ECalEndcap -7.61(1.00), energy HCalBarrel -4.41(1.76), energy HCalEndcap -1.97(1.12), cells -7.51(0.41), cells ECalBarrel -7.93(0.56), cells ECalEndcap -7.96(0.85), cells HCalBarrel -4.39(1.13), cells HCalEndcap -5.28(0.74), energy per cell +1.69(0.29), HCal share +3.64(1.23), tracker hits -2.13(0.68), particles -4.88(0.87)
   clearly outside 0.1%: energy, energy ECalBarrel, energy ECalEndcap, cells, cells ECalBarrel, cells ECalEndcap, cells HCalBarrel, cells HCalEndcap, energy per cell, particles

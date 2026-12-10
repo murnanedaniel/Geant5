@@ -75,21 +75,14 @@ def events(path):
 
 
 def shift(ref, cand, q):
-    """Relative shift in % of sum(a)/sum(b) and its standard error, from paired events."""
+    """Relative shift in % of sum(a)/sum(b) and its standard error, from paired events (first order in the event sums)."""
     keys = sorted(ref)
-    s = [sum(side[k][q][i] for k in keys) for side in (ref, cand) for i in (0, 1)]
-    r = [s[0] / s[1], s[2] / s[3]]
     n = len(keys)
-    # Linear term of the ratio for each event; with a denominator of one it is the plain difference of sums.
-    plain = all(ref[k][q][1] == 1 for k in keys[:2])
-    d = []
-    for k in keys:
-        (a0, b0), (a1, b1) = ref[k][q], cand[k][q]
-        x0, x1 = (a0 / s[0] * n, a1 / s[0] * n) if plain else (n * (a0 - r[0] * b0) / s[0], n * (a1 - r[1] * b1) / s[2])
-        d.append(x1 - x0)
+    mean = [sum(side[k][q][i] for k in keys) / n for side in (ref, cand) for i in (0, 1)]
+    r = (mean[2] / mean[3]) / (mean[0] / mean[1])
+    d = [cand[k][q][0] / mean[2] - cand[k][q][1] / mean[3] - ref[k][q][0] / mean[0] + ref[k][q][1] / mean[1] for k in keys]
     m = sum(d) / n
-    se = math.sqrt(sum((x - m) ** 2 for x in d) / (n - 1) / n)
-    return 100 * (r[1] / r[0] - 1), 100 * se
+    return 100 * (r - 1), 100 * r * math.sqrt(sum((x - m) ** 2 for x in d) / (n - 1) / n)
 
 
 GROUPS = [("ECal", ("ECal",)), ("HCal", ("HCal",)), ("rest", ("",))]
@@ -125,7 +118,7 @@ def report(res, ref, arms):
         e1 = events(os.path.join(res, "events_%s.csv" % arm))
         if sorted(e1) != sorted(e0):
             sys.exit(arm + ": other events than the reference")
-        o = out[arm] = {"cpu_ratio": c["ratio_of_sums"], "cpu_error": c["stderr_log_ratio"], "events": len(e0), "step_events": nstep,
+        o = out[arm] = {"cpu_ratio": c["ratio_of_sums"], "cpu_error": c["ratio_of_sums"] * c["stderr_log_ratio"], "events": len(e0), "step_events": nstep,
                         "steps_ratio": sum(s1.values()) / sum(s0.values()),
                         "steps": {"%s %s" % k: [s0.get(k, 0), s1.get(k, 0)] for k in sorted(set(s0) | set(s1))}}
         o["shifts"] = {q: shift(e0, e1, q) for q in next(iter(e0.values()))}
@@ -146,7 +139,7 @@ def physics(res, ref, arms):
         if sorted(side[a]) != sorted(side[ref]):
             sys.exit(a + ": other events than the reference")
         q = {k: shift(side[ref], side[a], k) for k in next(iter(side[ref].values()))}
-        out[a] = {"events": len(side[ref]), "shifts": q, "failed": [k for k, (m, se) in q.items() if abs(m) - 3 * se > 0.1]}
+        out[a] = {"events": len(side[ref]), "shifts": q, "failed": [k for k, (m, se) in q.items() if len(side[ref]) >= 256 and abs(m) - 3 * se > 0.1]}
         print("\n" + a)
         for k, (m, se) in q.items():
             print("  %-20s %+8.3f +- %.3f %%%s" % (k, m, se, "   clearly outside 0.1%" if k in out[a]["failed"] else ""))

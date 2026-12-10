@@ -1,11 +1,14 @@
 256 events; shifts in % (error)
 
 ECalBarrel, scale factor 0.9933
+  energy below threshold in the reference: 0.35%
   energy                                         +0.67(0.78)
   cells                                          +0.52(0.69)
   cells above threshold                          +0.52(0.68)
-  cells above threshold, rescaled                +0.47(0.68)
-  energy per cell above threshold, rescaled      -0.47(0.29)
+  cells above threshold, rescaled                +0.47(0.59)
+  energy per cell above threshold, rescaled      -0.47(0.59)
+  energy above threshold                         +0.67(0.78)
+  cells below threshold                          +0.55(0.89)
   cells in layer 1 below twice the threshold     +0.42(1.66)
   energy in those                                +0.97(1.97)
   energy layer 1                                 -0.81(1.62)
@@ -25,11 +28,14 @@ ECalBarrel, scale factor 0.9933
   cells above threshold layers 21-               +0.38(1.23)
 
 ECalEndcap, scale factor 1.0066
+  energy below threshold in the reference: 0.30%
   energy                                         -0.66(1.04)
   cells                                          -0.63(0.84)
   cells above threshold                          -0.60(0.83)
-  cells above threshold, rescaled                -0.55(0.83)
-  energy per cell above threshold, rescaled      +0.56(0.61)
+  cells above threshold, rescaled                -0.55(0.76)
+  energy per cell above threshold, rescaled      +0.56(0.77)
+  energy above threshold                         -0.66(1.04)
+  cells below threshold                          -1.02(1.02)
   cells in layer 1 below twice the threshold     -3.32(2.84)
   energy in those                                -3.27(3.17)
   energy layer 1                                 +0.44(2.32)
@@ -49,11 +55,14 @@ ECalEndcap, scale factor 1.0066
   cells above threshold layers 21-               -0.90(1.11)
 
 HCalBarrel, scale factor 1.0078
+  energy below threshold in the reference: 3.71%
   energy                                         -0.77(1.88)
   cells                                          -0.92(1.21)
   cells above threshold                          -0.32(1.28)
-  cells above threshold, rescaled                -0.09(1.28)
-  energy per cell above threshold, rescaled      +0.16(1.05)
+  cells above threshold, rescaled                -0.09(0.83)
+  energy per cell above threshold, rescaled      +0.16(0.87)
+  energy above threshold                         -0.74(1.92)
+  cells below threshold                          -1.70(1.21)
   cells in layer 1 below twice the threshold     -0.61(1.39)
   energy in those                                -0.40(1.50)
   energy layer 1                                 +1.89(2.48)
@@ -73,11 +82,14 @@ HCalBarrel, scale factor 1.0078
   cells above threshold layers 21-               -8.75(7.14)
 
 HCalEndcap, scale factor 0.9936
+  energy below threshold in the reference: 2.63%
   energy                                         +0.64(1.15)
   cells                                          -0.57(0.74)
   cells above threshold                          -0.05(0.77)
-  cells above threshold, rescaled                -0.22(0.77)
-  energy per cell above threshold, rescaled      +0.25(0.80)
+  cells above threshold, rescaled                -0.22(0.60)
+  energy per cell above threshold, rescaled      +0.25(0.62)
+  energy above threshold                         +0.70(1.16)
+  cells below threshold                          -1.32(0.75)
   cells in layer 1 below twice the threshold     -4.00(1.44)
   energy in those                                -3.26(1.47)
   energy layer 1                                 -2.23(3.03)

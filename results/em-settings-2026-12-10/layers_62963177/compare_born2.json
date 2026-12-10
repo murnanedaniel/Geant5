@@ -17,11 +17,19 @@
    "scale factor": 0.9933314437017944,
    "cells above threshold, rescaled": [
     0.4689753008023434,
-    0.6789968230782788
+    0.5876486897114378
    ],
    "energy per cell above threshold, rescaled": [
-    -0.4700841841887793,
-    0.2911185152525551
+    -0.4700841841888237,
+    0.5858309334694759
+   ],
+   "energy above threshold": [
+    0.6717210907936089,
+    0.7808172323304062
+   ],
+   "cells below threshold": [
+    0.5544148933348092,
+    0.8941783771833784
    ],
    "cells in layer 1 below twice the threshold": [
     0.42440318302388036,
@@ -90,7 +98,9 @@
    "cells above threshold layers 21-": [
     0.38103586409969914,
     1.2252346166327015
-   ]
+   ],
+   "failed": [],
+   "energy below threshold, % of the reference": 0.35270910949689593
   },
   "ECalEndcap": {
    "energy": [
@@ -108,11 +118,19 @@
    "scale factor": 1.006628204582641,
    "cells above threshold, rescaled": [
     -0.5497323063284099,
-    0.8319068980804196
+    0.7586914323814156
    ],
    "energy per cell above threshold, rescaled": [
-    0.5563342620302114,
-    0.6100742779863841
+    0.5563342620302558,
+    0.7705194232792576
+   ],
+   "energy above threshold": [
+    -0.6582165310589305,
+    1.0406411955793824
+   ],
+   "cells below threshold": [
+    -1.0150638541184698,
+    1.0202295929343155
    ],
    "cells in layer 1 below twice the threshold": [
     -3.3236994219653204,
@@ -181,7 +199,9 @@
    "cells above threshold layers 21-": [
     -0.9046550336418435,
     1.111260944484663
-   ]
+   ],
+   "failed": [],
+   "energy below threshold, % of the reference": 0.3004579984765776
   },
   "HCalBarrel": {
    "energy": [
@@ -198,12 +218,20 @@
    ],
    "scale factor": 1.0077580140424063,
    "cells above threshold, rescaled": [
-    -0.09361359264996594,
-    1.2836380807432088
+    -0.09361359264997704,
+    0.8261029431298136
    ],
    "energy per cell above threshold, rescaled": [
-    0.16056017152970004,
-    1.0479011249054988
+    0.16056017152967783,
+    0.8689392106780086
+   ],
+   "energy above threshold": [
+    -0.7363756633263496,
+    1.9176322298657948
+   ],
+   "cells below threshold": [
+    -1.6999484864095082,
+    1.2061341652566508
    ],
    "cells in layer 1 below twice the threshold": [
     -0.6080403635305154,
@@ -272,7 +300,9 @@
    "cells above threshold layers 21-": [
     -8.753971055418287,
     7.135068362288277
-   ]
+   ],
+   "failed": [],
+   "energy below threshold, % of the reference": 3.7059034381610845
   },
   "HCalEndcap": {
    "energy": [
@@ -289,12 +319,20 @@
    ],
    "scale factor": 0.9935914842007445,
    "cells above threshold, rescaled": [
-    -0.22265341871414712,
-    0.7736062006849678
+    -0.22265341871416933,
+    0.6013412545644862
    ],
    "energy per cell above threshold, rescaled": [
-    0.253929532263264,
-    0.8011948148235083
+    0.2539295322632862,
+    0.6248187841923508
+   ],
+   "energy above threshold": [
+    0.6959050842672232,
+    1.1616448384071805
+   ],
+   "cells below threshold": [
+    -1.3161235410324434,
+    0.7481491857623085
    ],
    "cells in layer 1 below twice the threshold": [
     -4.000853515416624,
@@ -363,7 +401,9 @@
    "cells above threshold layers 21-": [
     2.7170639851796574,
     2.141468298626585
-   ]
+   ],
+   "failed": [],
+   "energy below threshold, % of the reference": 2.633670913703967
   }
  }
 }
