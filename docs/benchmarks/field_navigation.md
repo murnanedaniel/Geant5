@@ -185,7 +185,7 @@ A test sample whose option never reaches Geant4 is stock, and the gate would pas
 | the same, stock | 2,930,745 of 35,935,632 |
 
 The job itself only looked for the line of the barrel ECal. We checked the other envelopes afterwards in the stored logs of all 80 runs
-(`null_field_lines_80_runs.json`), and the tool now asks for every one. That events differ from stock does not show that the null field was on, since the limit changes them as well.
+(`null_field_lines_80_runs.json`), and the check now covers every one. That events differ from stock does not show that the null field was on, since the limit changes them as well.
 The log lines do.
 
 Hit times in this section and the next are retarded times, the global time minus the time of flight of light from the origin. The hit counts are from the first 64 events of each run. `limit_check.py` and `check_outputs.py` also pass for every batch.
