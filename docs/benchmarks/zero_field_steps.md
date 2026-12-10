@@ -1,0 +1,97 @@
+# Field integration where the field is zero
+
+The magnetic field of the detector is exactly zero in the calorimeters and the muon system, and Geant4 integrates the motion of charged particles
+there all the same. In this first study we tested if the integration can be shortened with the very same bits (X34 in the [idea register](../ideas.md)).
+It can. In 4,391,040,951 calls from 1,024 golden events no result differed, and a call took 9% of the time. The estimated saving is 6% to 8% of
+the event loop. No production code exists yet.
+
+We used the profile-guided build with the slab walk and the lean e-/e+ loop, at 16 x 16 on one node (job 62948274). The code is
+`bench/plugin/src/Geant5ZeroFieldStudy.cpp`.
+
+## What Geant4 computes
+
+We read Geant4 11.3.2 and DD4hep. The run uses `G4ClassicalRK4` in `G4IntegrationDriver<G4MagIntegratorStepper>`, which the job
+printed. `G4PropagatorInField` and the intersection locator reach the integration only through two calls of this driver.
+
+`AdvanceChordLimited`, for each part of a step:
+
+1. Trial step h = min(requested length, 0.999 x kept estimate).
+2. Direction u = p x (1/sqrt(p.p)), then the stepper with two half steps and one full step. This takes 11 field values and 11 directions. With zero
+   field the momentum change is a zero, so all 11 directions have the same bits.
+3. For each coordinate, with w = u + u + 2(u + u): middle m = y + ((h/2)/6) w, two half steps a = m + ((h/2)/6) w, one step b = y + (h/6) w, error e = a - b,
+   end point a + e/15.
+4. Distance d of the middle from the chord. It is only rounding noise, but it enters the kept estimate,
+   h sqrt(0.25 mm / d). If d is zero the old estimate stays.
+5. The step is accepted if d is below 0.25 mm and |e| below epsilon h.
+6. The end state: kinetic energy again from the momentum, direction again from the momentum, both times and the polarization set to zero, length plus h.
+
+`AccurateAdvance`, called by the intersection locator: the same steps 2, 3 and 6 in one go, without the distance and the estimate.
+
+## What can be left out
+
+| Quantity | Shortened code |
+|---|---|
+| 11 field values, 11 directions | no field value, one direction. It also serves as the direction of the end state, which is the same expression |
+| End position | all operations of step 3 in the same order. With the straight line y + h u, 87% of the calls give other bits |
+| Distance from the chord, kept estimate | all operations |
+| Momentum, charge, mass | unchanged |
+| Kinetic energy, length, times, polarization | all operations of step 6 |
+| Test of the error | compared without the square root if the result is certain, else the stock code |
+| Safety, intersections with the geometry, epsilon, zero-step and looping counters, last step length | not touched: the propagator and the locator stay as they are and get the same input |
+| Work arrays of the stepper, counters of calls and trials | not reproduced. In the code that this run uses, the arrays are written before they are read, and the counters are only printed |
+
+The stock code answers the call if a momentum component is zero (the sign of the zero could change), if the step is so short that the error
+test is not certain, or if the locator passes a first step.
+
+The builds have no fused multiply-add: we found no such instruction in the production `libG4geometry`, `libDDG4` and `libDDCore`. In a build with it
+the compiler chooses which operations to fuse, and the identity would have to be shown again.
+
+## How the code knows that the field is zero
+
+The field is one solenoid with 3 T inside r = 1160 mm. A shell with 0.5 T follows up to r = 1200 mm. Both end at |z| = 3000 mm. DD4hep adds nothing outside, so the value is an exact zero.
+The study reads these numbers from the field object and refuses any other type of field.
+
+A zero at the start point is not enough, because the trial step can reach into the field before the geometry stops it. All points at which the stock
+code asks for the field lie on the line from the start point, no further than h. The shortened code is therefore used only in one of these cases,
+each with a margin of 0.001 mm:
+
+- The start point is further than h from the cylinder, in r or in |z|.
+- The start point is outside in r and the direction does not reduce r, or the same in |z|.
+
+The volume does not matter. Near the edge of the field the stock code answers: 0.1% of the calls that start outside. In all shortened calls
+the field was also read at the start, the middle and the end, and it was zero every time.
+
+## Comparison
+
+Each call in the events was answered by the stock driver, and the shortened code got the same input and kept state. We compared 18 values bit for bit: position,
+momentum, direction, kinetic energy, length, both times, polarization, kept estimate and return value.
+
+| Calls | `AdvanceChordLimited` | `AccurateAdvance` |
+|---|---|---|
+| All | 4,177,160,256 | 616,273,401 |
+| Start outside the field | 3,885,556,328 | 519,453,150 |
+| Shortened | 3,872,031,516 | 519,009,435 |
+| Differing | 0 | 0 |
+
+They belong to 4,030,009,342 calls of the propagator, inside and outside the field. A sample of 17,920,000 calls was kept in memory and replayed after the last event. Again none
+differed.
+
+## Time
+
+| Replayed call, without the copy of the input | Stock | Shortened | Ratio |
+|---|---|---|---|
+| `AdvanceChordLimited` | 484 ns | 45 ns | 0.094 |
+| `AccurateAdvance` | 463 ns | 29 ns | 0.062 |
+| Weighted with the calls in the events | | | 0.090 |
+
+Two estimates of the saving:
+
+- From the [profile](electron_step.md): stepper, field value, chord finder and driver take 8.6% of the event loop in these volumes. The ratio gives 7.8%.
+- From the replay: 1.9 s of the 30.0 s CPU time per event, or 6.3%. The replay runs with warm caches, so a call in the event can cost more.
+
+The whole propagator in these volumes takes 12.0%. The rest of it, 3.4%, is not shortened here.
+
+## Not shown
+
+No event has been simulated with the shortened code in use. The propagator and the locator are unchanged code with the same input, so we expect identical events,
+and the test on whole events has to confirm it.
