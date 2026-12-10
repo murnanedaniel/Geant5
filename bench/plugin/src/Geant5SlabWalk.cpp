@@ -1,4 +1,5 @@
 // Slab walk of photons and neutrons through the ECal staves (docs/benchmarks/integrate_out.md).
+// --hcal-walk on adds the staves of the HCal (X28, docs/benchmarks/hcal_walk.md). They have to pass the same checks.
 //
 // Inside an ECal stave the material changes only at parallel planes. A neutral particle flies straight, so the
 // crossings can be computed from the plane positions, without navigation and without a Geant4 step per plane.
@@ -102,7 +103,7 @@ namespace {
   // Shadow predicts every walk from the state of the stock run and compares it with what the stock run does;
   // Nudge shifts the start of every track in x by one part in 2^52, the size of a rounding error.
   enum Mode { Off = 0, Walk = 1, Shadow = 2, Nudge = 3 };
-  struct Settings { bool gamma = false, neutron = false; int mode = Walk; double late = 0; std::string log; };
+  struct Settings { bool gamma = false, neutron = false, hcal = false; int mode = Walk; double late = 0; std::string log; };
   Settings& settings() { static Settings s; return s; }
 
   struct Slab {
@@ -115,6 +116,7 @@ namespace {
   struct Stack {
     int axis = 2, u = 0, w = 1;  // normal and the two lateral axes
     std::vector<Slab> slabs;
+    bool hcal = false;
   };
   constexpr double kSide = 1e-6 * CLHEP::mm;   // margin to the side of a layer
   constexpr double kMinCos = 1e-3;
@@ -186,9 +188,10 @@ namespace {
         }
         std::printf("G5_SLAB_WALK stave=%s region=%s axis=%d slabs=%zu from=%.6f to=%.6f mm\n", stave->GetName().c_str(),
                     region->GetName().c_str(), st.axis, st.slabs.size(), st.slabs.front().lo, st.slabs.back().hi);
+        st.hcal = prefix == "HCal";
         stacks.push_back(st);
       }
-      if (stacks.empty()) fail("no " + prefix + " stave found");
+      if (std::none_of(stacks.begin(), stacks.end(), [&](const Stack& s) { return s.hcal == (prefix == "HCal"); })) fail("no " + prefix + " stave found");
       // A slab is recognised by its logical volume: it and its layer must have no other placement.
       std::map<const G4LogicalVolume*, int> placed;
       for (const G4VPhysicalVolume* pv : *G4PhysicalVolumeStore::GetInstance()) ++placed[pv->GetLogicalVolume()];
@@ -200,12 +203,15 @@ namespace {
   const Geometry& geometry() {
     static Geometry g;
     static std::once_flag once;
-    std::call_once(once, [] { g.build(); });
+    std::call_once(once, [] {
+      g.build();
+      if (settings().hcal) g.build("HCal");
+    });
     return g;
   }
 
   struct Counters {
-    std::atomic<long> tracks[2]{}, steps[2]{}, walks[2]{}, planes[2]{}, late[2]{};
+    std::atomic<long> tracks[2]{}, steps[2]{}, walks[2]{}, planes[2]{}, late[2]{}, hcal[2]{};
     std::atomic<bool> used{false};
     ~Counters() {
       if (!used) return;
@@ -214,6 +220,8 @@ namespace {
         std::printf("G5_SLAB_WALK %s tracks=%ld geant4_steps=%ld walks=%ld planes_crossed=%ld "
                     "stopped_at_window=%ld\n", name[i], tracks[i].load(), steps[i].load(), walks[i].load(), planes[i].load(),
                     late[i].load());
+      if (settings().hcal)
+        std::printf("G5_HCAL_WALK mode=%s gamma_planes=%ld neutron_planes=%ld\n", settings().mode == Walk ? "on" : "test", hcal[0].load(), hcal[1].load());
     }
   };
   Counters& counters() { static Counters c; return c; }
@@ -269,6 +277,7 @@ namespace {
       Reason reason = Other;
       State at;                       // engine and counters on entry of the slab, before its processes are asked
     } m_pred;
+    long m_hcal = 0;                  // planes of the HCal crossed by this track (shadow: predicted)
     int m_until = 0;                  // shadow: no new prediction before this step number
 
     State state() const {
@@ -313,6 +322,7 @@ namespace {
       pm->StartTracking(track);
       m_pred.planes = 0;
       m_until = 0;
+      m_hcal = 0;
       long steps = 0, walks = 0, planes = 0;
       while (track->GetTrackStatus() == fAlive || track->GetTrackStatus() == fStopButAlive) {
         if (track->GetTrackStatus() == fAlive) {
@@ -336,6 +346,7 @@ namespace {
       c.steps[m_kind].fetch_add(steps, std::memory_order_relaxed);
       c.walks[m_kind].fetch_add(walks, std::memory_order_relaxed);
       c.planes[m_kind].fetch_add(planes, std::memory_order_relaxed);
+      if (m_hcal) c.hcal[m_kind].fetch_add(m_hcal, std::memory_order_relaxed);
       switch (track->GetTrackStatus()) {
       case fStopButAlive:
       case fSuspend:
@@ -496,6 +507,7 @@ namespace {
         if (!shadow) track->AddTrackLength(path);
         m.set(track);                  // for the processes: the time limit of neutrons reads the global time
       }
+      if (st.hcal) m_hcal += n;
       if (shadow) {
         restore(before);
         start.set(track);
@@ -601,6 +613,9 @@ extern "C" void g5_slab_walk(int gamma, int neutron, double late_ns, int mode, c
   Settings& s = settings();
   s.gamma = gamma; s.neutron = neutron; s.late = late_ns * CLHEP::ns; s.mode = mode; s.log = log ? log : "";
 }
+
+// Before the run, with g5_slab_walk: the staves of the HCal too.
+extern "C" void g5_slab_walk_hcal(int on) { settings().hcal = on; }
 
 // The slab of a logical volume for other parts of the plugin (Geant5ElectronManager.cpp, mode Shadow). Changes nothing.
 struct G5SlabInfo { int axis, u, w; double half, a, b, h; const G4LogicalVolume *below, *above; };
