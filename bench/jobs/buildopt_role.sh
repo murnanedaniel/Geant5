@@ -155,6 +155,8 @@ run_opts() {  # run_opts <variant>: options of bench/bench.py that belong to a v
     variant "$1"; opts=()
     [ -z "$V_LATE" ] || opts+=(--late-limit "$V_LATE")
     [ -z "$V_WALK" ] || opts+=(--slab-walk "$V_WALK")
+    [ -z "$V_READOUT" ] || opts+=(--readout-window "$V_READOUT")
+    [ "${G5_TIME_OUTPUT:-0}" = 0 ] || opts+=(--steering-arg=--time-output)   # time of the output action, for every variant
 }
 digest_pool() {  # digest_pool <pool dir> <tag>
     inimage bash -c '
@@ -163,7 +165,7 @@ digest_pool() {  # digest_pool <pool dir> <tag>
         python3 $1/bitwise.py merge $(ls "$0"/*/edm4hep.root.fp.json | sort) -o "$3/fingerprint_$2.json"
     ' "$1" "$gate" "$2" "$res"
     mkdir -p "$res/plugin_$2" && for d in "$1"/*/; do cp "$d/bench.json" "$res/plugin_$2/$(basename "$d").json"; done
-    grep -H "^G5_WINDOW \|^G5_SLAB_WALK [gn][a-z]* tracks" "$1"/*/log.txt | sed "s#$1/##" > "$res/counts_$2.txt"   # what the options did
+    grep -H "^G5_WINDOW \|^G5_READOUT \|^G5_SLAB_WALK [gn][a-z]* tracks" "$1"/*/log.txt | sed "s#$1/##" > "$res/counts_$2.txt"   # what the options did
     [ -s "$res/counts_$2.txt" ] || rm "$res/counts_$2.txt"
     stat -c '%s %n' "$1"/*/edm4hep.root > "$res/output_bytes_$2.txt"
     [ "${G5_UNORDERED:-0}" = 1 ] || [ "${G5_KEEP_GATE_OUTPUT:-0}" = 1 ] || rm -f "$1"/*/edm4hep.root
@@ -305,6 +307,8 @@ PY
     bench throughput "${opts[@]}" --input "$G5_INPUT" --result "$res/throughput_${lay}_longrun_$G5_LONGRUN_OF$sfx.json" --out-dir "$scr/longrun" \
         --procs "$lp" --threads "$lt" --events-per-proc "$ev" --same-events "${rot[@]}" --seed 3001 --label "$G5_LONGRUN_OF $lay long run"
     { grep -h "G5_LIBS" "$scr/longrun/w000/log.txt" | head -1; echo "G5_PRELOAD=${G5_PRELOAD:-}"; } > "$res/libs_longrun_$G5_LONGRUN_OF$sfx.txt"
+    grep -H "^G5_WINDOW \|^G5_READOUT \|^G5_DDSIM_DONE \|^G5_SLAB_WALK [gn][a-z]* tracks" "$scr/longrun"/*/log.txt | sed "s#$scr/longrun/##" \
+        > "$res/counts_longrun_$G5_LONGRUN_OF$sfx.txt"   # what the options did
     mkdir -p "$res/plugin_longrun_$G5_LONGRUN_OF$sfx" && for d in "$scr/longrun"/*/; do cp "$d/bench.json" "$res/plugin_longrun_$G5_LONGRUN_OF$sfx/$(basename "$d").json"; done
     python3 - "$res/throughput_${lay}_longrun_$G5_LONGRUN_OF$sfx.json" "$lp" <<'PY' || { stamp "long run incomplete"; exit 1; }
 import json, sys
@@ -395,6 +399,7 @@ for v in $(echo "${G5_TIMED_POOLS:-}" | tr , " "); do
         --procs "${tl%x*}" --threads "${tl#*x}" --events-per-proc "$ev" --same-events --seed 3001 --label "timed pool $i $v" > "$res/timed_pool_${i}_$v.log" 2>&1 )
     grep -h "G5_LIBS" "$scr/timed_$i/w000/log.txt" | head -1 > "$res/libs_timed_${i}_$v.txt"
     mkdir -p "$res/plugin_timed_${i}_$v" && for d in "$scr/timed_$i"/*/; do cp "$d/bench.json" "$res/plugin_timed_${i}_$v/$(basename "$d").json"; done
+    grep -HE "^(G5_WINDOW|G5_SLAB_WALK|G5_ALLOCATOR|G5_DDSIM_DONE)" "$scr/timed_$i"/*/log.txt | sed "s#$scr/timed_$i/##" > "$res/options_timed_${i}_$v.txt"
     rm -f "$scr/timed_$i"/*/edm4hep.root
 done
 # 6. G5_ITLB_STAT=<v1>,<v2>,...: instruction TLB and fetch counters of a full node (16 x 8 x 16 events), for the idea of

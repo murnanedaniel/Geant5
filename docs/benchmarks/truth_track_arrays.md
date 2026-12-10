@@ -37,6 +37,7 @@ The one-thread rows on the image's Geant4 also agree with the unchanged image.
 | full stack | 16 x 16 | stock record | 0 | 62946771 |
 | full stack, 25.5 ns limit, slab walk | 1 | stock record | 0 | 62946771 |
 | full stack, 25.5 ns limit, slab walk | 16 x 16 | stock record | 0 | 62946771 |
+| full stack, slab walk (the configuration of the ledger) | 16 x 16 | stock record | 0 | 62947752 |
 
 - The suspended runs have 7.08 million suspensions each.
 - The check build (`-DDDG4_CHECK_TRACK_RECORD`) keeps the two maps in parallel. It compares them with the records after every event, and
@@ -62,8 +63,35 @@ patch, reference:
 | full stack | 160.3 and 159.4 | 152.9 and 153.6 | -4.1% |
 | full stack, 25.5 ns limit, slab walk | 108.3 and 108.9 | 102.8 and 103.6 | -5.0% |
 
-These are times in the event loop. There is no long run with 1,024 events per process yet, so the ledger has no row for the patch.
+These are times in the event loop.
 The summed memory of the workers was about 4 GiB lower with the patch on both builds.
+
+Long runs for the ledger: full stack with the slab walk, without the time limit, 16 x 16 threads, 1,024 events per process. The times
+include the start, the exit and the wait for the last process.
+
+| Job and pool | Build | Node time, node-ms per event | Event loop, node-ms per event | CPU time, s per event | Waiting, s of thread time per event |
+|---|---|---|---|---|---|
+| 62947752, first | reference | 142.9 | 138.9 | 34.08 | 0.25 |
+| 62947752, second | patched | 134.7 | 131.5 | 32.60 | 0.09 |
+| 62947753, first | patched | 134.7 | 131.4 | 32.44 | 0.09 |
+| 62947753, second | reference | 147.2 | 138.8 | 33.57 | 0.88 |
+
+| Patched over reference | Node time | Event loop | CPU time |
+|---|---|---|---|
+| job 62947752, reference first | 0.942 | 0.947 | 0.956 |
+| job 62947753, patched first | 0.915 | 0.947 | 0.966 |
+
+The CPU time is 3.4% to 4.4% lower, and this is the gain that we ascribe to the patch. The node time falls by more, because the
+threads of the reference waited longer.
+
+Waiting is the time of an event without CPU time, from the times that the benchmark plugin keeps for every event. In the last pool 5 of the 16
+processes waited more than 1 s per event. The longest was 2.5 s per event. In the other three pools no process reached 1 s. The waits last for the whole run,
+and all 16 threads of such a process wait about equally. We do not know the cause. No patched process waited more than 0.21 s, but
+two pools are too few to say that the patch prevents the waits. The [lean step loop](electron_step.md) page has a run with such
+processes too, without this patch.
+
+The chain total does not include the patch yet ([hill climb](../hill_climb.md)). The event files of these runs were written to the
+memory of the node.
 
 The [profile of the production stack](next_targets.md) puts the handler at 7.7% of the event loop. It expected
 3% to 5% from this change.
