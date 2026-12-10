@@ -14,7 +14,7 @@
 # if every stage ended well, all comparisons passed and the result files are there; otherwise it is kept and the job
 # stops. Only the folder that this job made is removed. The job does not start while the folder of another such job exists.
 # G5_MAX_TOTAL_GB, if set, limits the output of this and of other jobs together: the folders chain_repeat_* and numpy_pages_*
-# on scratch. Before each stage, what they hold plus what the stage writes according to the manifest must be within it.
+# on scratch. It is an estimate made before writing: another job can write after it. Before each stage, what they hold plus what the stage writes according to the manifest must be within it.
 # After every stage the files are checked against the sizes in G5_MANIFEST (bench/chain/check_written.py), so that a
 # refused write counts as a failure.
 # Compared, content and (published files) bytes: tables of runs 0-15 and chunks 0-15 with WP3's reference, and all 66
@@ -23,7 +23,7 @@ res="${1:?result dir}"; export G5_NO_G4DATA=1; mkdir -p "/tmp/g5_g4data_$USER" "
 source "$(dirname "${BASH_SOURCE[0]}")/node_setup.sh"
 : "${G5_CML_NEW:?}" "${G5_EVENT_IO:?}" "${G5_GOLDEN_RUNS:?}" "${G5_WRITER_LIB:?}" "${G5_MAX_GB:?most GB on scratch}" "${G5_MANIFEST:?}"
 export G5_CML_REPO="$G5_CML_NEW" PYTHONWARNINGS=ignore
-here="$G5_REPO_DIR/bench/chain"; EV=1024; N=64; EXPECT_GB=455; arms="${G5_ARMS:-new ref}"; dry="${G5_DRYRUN:-}"
+here="$G5_REPO_DIR/bench/chain"; EV=1024; N=64; EXPECT_GB="$(python3 -c 'import json, math, sys; print(math.ceil(sum(json.load(open(sys.argv[1])).values()) / 1e9))' "$G5_MANIFEST")"; arms="${G5_ARMS:-new ref}"; dry="${G5_DRYRUN:-}"
 REF="$G5_WORK/../wp3/runs/chain/62886018"; TABLES="calo_cells calo_clusters pfos particles_full generator_particles"
 S="$G5_SCRATCH/chain_repeat_${SLURM_JOB_ID:-dry}"
 die() { stamp "FAILED: $*"; exit 1; }
@@ -45,14 +45,14 @@ probe() {  # can we still write 4 GB here?
         { cat "$T/probe"; die "cannot write to scratch"; }
     tail -1 "$T/probe"; unlink "$S/probe"; }
 held() { python3 - "${@:-$S}" <<'P'
-import os, sys
+import math, os, sys
 seen, s = set(), 0
 for r, _, f in (w for d in sys.argv[1:] for w in os.walk(d)):
     for x in f:
         st = os.lstat(os.path.join(r, x))
         if st.st_ino not in seen:
             seen.add(st.st_ino); s += st.st_size
-print(round(s / 1e9))
+print(math.ceil(s / 1e9))
 P
 }
 room() {  # room <stage>: stop before writing if the total would go above the limit
@@ -73,7 +73,7 @@ stage() {  # stage <arm> <stage> <units> <concurrency> <events per unit> [podman
     local tag="$1_$2" d="$S/$1/runs"; stamp "stage $tag"; room "$2"
     if [ -n "$dry" ]; then echo "would run units $3, $4 at once, podman options: ${6:-none}; $(wc -l < "$res/cfg_$tag.yaml") config lines"; return; fi
     if [ "$1" = nodrop ]; then grep -E "^(MemFree|Cached)" /proc/meminfo | sed "s/^/before $tag, no drop: /" | tee -a "$res/page_cache.txt"
-    else python3 "$here/page_cache.py" drop "$d" | tee -a "$res/page_cache.txt"; fi
+    else python3 "$here/page_cache.py" drop "$d" | tee -a "$res/page_cache.txt"; [ "${PIPESTATUS[0]}" = 0 ] || die "cache drop before $tag"; fi
     python3 "$here/stage.py" "$2" --runs-dir "$d" --config "$res/cfg_$tag.yaml" --units "$3" --concurrency "$4" --events-per-unit "$5" \
         --work "$res/work_$tag" --result "$res/$tag.json" --label "$tag" --mounts "$MNT" --podman-extra "${6:-}" > "$T/$tag.out" 2>&1
     local rc=$?; [ $rc = 0 ] || { tail -5 "$T/$tag.out"; die "stage $tag, output kept in $S"; }
@@ -84,7 +84,7 @@ stage() {  # stage <arm> <stage> <units> <concurrency> <events per unit> [podman
 compare() {  # compare <tag> <reference> <candidate>
     inimage python3 "$here/fingerprint.py" compare "$2" "$3" --json "$res/cmp_$1.json" > "$T/cmp" 2>&1; local rc=$?
     echo "$1: $(tail -1 "$T/cmp")"; [ $rc = 0 ] || { tail -6 "$T/cmp"; die "comparison $1, output kept in $S"; }; }
-make() { inimage python3 "$here/fingerprint.py" make "${@:3}" --root "$2" -o "$res/fp_$1.json.gz" --workers 100 2>&1 | tail -1; [ -s "$res/fp_$1.json.gz" ] || die "fingerprint $1"; }
+make() { local f="$res/fp_$1.json.gz"; [ ! -e "$f" ] || die "$f exists already"; inimage python3 "$here/fingerprint.py" make "${@:3}" --root "$2" -o "$res/fp_$1.json.gz" --workers 100 2>&1 | tail -1; [ "${PIPESTATUS[0]}" = 0 ] && [ -s "$f" ] || die "fingerprint $1"; }
 
 first=""
 for a in $arms; do

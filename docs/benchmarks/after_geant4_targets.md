@@ -15,7 +15,7 @@ clustering.
 |---|---|---|---|
 | 1 | One process up to the tables, no intermediate files (R04) | 2.1 | start-up, container ends and idle tails of three stages (1.3), and the CPU for the event files (0.8, from the older profile) |
 | 2 | numpy without huge pages in the tables (done) | 1.6 | 3.65 in the chain against 2.01 in job 62961264, which wrote to memory. In the chain the tables now take [1.94](tables_waiting.md#the-two-changes), with part of target 7 |
-| 3 | Packaging outside its CPU | 1.1 | start-up, waiting, container ends and idle tail. Without the cache drop packaging took 2.25 in the latest chain, with twice the system time |
+| 3 | Packaging outside its CPU | 1.1 | start-up, waiting, container ends and idle tail. In the latest chain packaging took 2.25, with twice the system time and for a reason we don't know |
 | 4 | Pandora's cone clustering | 0.8 | its CPU |
 | 5 | The set-up script in the containers | 0.7 | from the older profile |
 | 6 | Pandora and the tables of a run in one container, without waiting for the other runs | 0.65 | Pandora's idle tail (0.39) and container end, and the tables' start-up (0.25). Part of target 1 |

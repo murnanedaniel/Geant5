@@ -106,26 +106,29 @@ Outer node-ms per event of the 65,536:
 | Packaging | 2.25 | 1.79 | 1.79, 1.79 |
 | Sum | 13.48 | 14.41 | 13.95, 14.87 |
 
-The tables gain 1.7, and the other three stages together lose 0.8. The system time of the tables falls from 93 and 133 s per run to 19 s. That is
-the range of the separate jobs, so the setting also works in the chain.
+The tables gain 1.7, and the other three stages together lose 0.8. The system time of the tables is 19 s per run, against 92.6 and 132.5 s
+in the two jobs. This agrees with the [separate test](tables_waiting.md#the-two-changes) of the numpy setting, where it fell from 242 to 17 s.
+The chain alone doesn't isolate the setting, because the grouping, the encoding and the cache drop changed too.
 
-Packaging takes 0.5 longer than with the cache drop. Its system time is 36 s per chunk against 17 and 18 s, with about the same user time.
-In the separate job it was 1.7 with and without the drop, but there it wrote to the node's memory. So writing to scratch with a full page cache
-may be the reason. With one run we can't tell. It is also far from the 4.89 of job 62938932, which didn't drop the cached pages
-either. So the missing drop alone doesn't explain that figure.
+Packaging takes 0.46 longer than in the two jobs. Its system time is 36 s per chunk against 17 and 18 s, with about the same user time.
+We don't know why. The cached pages, the new encoding of its input and the state of scratch all differ. numpy's request for huge
+pages is still on in packaging. Right before the stage the node had 88 GiB in the page cache and 387 GiB free, so the cache wasn't full.
+Job 62938932 didn't drop the cached pages either, and its packaging took 4.89.
 
 The second arm was not run. It is the same chain with the cache drop. The node was needed for another sample, so we ended the job after the first
-arm, its checks and its clean-up. Slurm shows the job as failed because of this planned stop (`planned_stop.sh` in the results folder).
+arm, its checks and its clean-up. Slurm shows the job as failed because of this planned stop (`planned_stop.sh` in the results folder). During the run we
+put that script in the place of `bench/chain/link_runs.sh` in the job's own copy of the repository. Only the start of an arm calls it, so the first arm didn't use it.
 
 Checks of the arm:
 
-- All 660 published files have the checksums of job 62938932.
+- All 660 published files have the checksums of job 62938932 (`published_reference_sha256.txt`).
 - The published files of the first 16 chunks are also byte-identical to the reference of WP3.
 - The tables of runs 0 to 15 have the same content as the reference in all 80 files. Their bytes differ, because the encoding changed.
-- The output files have the expected sizes and complete ends, and the logs hold no write errors.
+- `bench/chain/check_written.py` found no problem in any stage. It compares each file's size with the expected one, within 3% or 64 KiB, checks that the file
+  has its proper end, and searches the logs of the runs for known write errors.
 
 Limits: this is one chain on one node, and the two earlier chains differ by 0.9, as much as the gain in the sum. The gain in the tables is larger
-than the 0.6 between their two earlier values. The comparison is between jobs on different nodes. The particle writer is
+than the 0.6 between their two earlier values. The comparison is between jobs on different nodes, and the Geant4 input is 16 files and 48 copies of them. The particle writer is
 still a preloaded library. The changes to the tables are on a branch of the pipeline and not merged.
 
 Results: `results/chain-no-drop-2026-12-10`.

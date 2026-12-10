@@ -71,7 +71,7 @@ keeps the output bit-identical, it is 218.6, 6.1 times the budget. With the gene
 With the new particle writer and the system allocator in tracking, and the cached pages dropped before each stage after Geant4, it is 186.6, 5.2 times the budget.
 With the track arrays of the truth handler, the lean step loop for e- and e+ and the zero-field driver, all bit-identical, it is 164.9,
 4.6 times the budget. With each Geant4 process pinned to its own cores it is 161.2, 4.5 times the budget. Pinning is a mode of running, and the
-code is the same. With the faster tables it is 160.3.
+code is the same. With the single run of the stages after Geant4 with faster tables, the sum is 160.3.
 
 | Packed chain today | node-ms per event |
 |---|---|

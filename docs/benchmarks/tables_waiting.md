@@ -38,9 +38,9 @@ The counters and the arms point to the allocation of requested huge pages. They 
 between reclaim, compaction and other kernel work. The node also keeps a history: each arm started with somewhat less free
 memory than the one before. The repeated arm was slow again, so the order doesn't explain the fast ones.
 
-In the chain the system time is 93 to 132 s per run, also with the cached pages dropped before the stage. The tables logs
+In the chain the system time was 92.6 and 132.5 s per run, also with the cached pages dropped before the stage. The tables logs
 place the extra time in the truth tables. With the setting in the chain the system time is 19 s
-per run, which supports that it is the same slow state.
+per run, which agrees with this, although other things changed as well.
 
 ## The two changes
 
@@ -49,26 +49,29 @@ per run, which supports that it is the same slow state.
    and without dictionaries.
 
 We tested them on one node with 64 runs of 1,024 events. The tables went to scratch, and the published files to the node's memory.
-Before each arm the page cache was filled with other files, as in the chain. In one arm it was dropped again.
+Before each arm the cached pages of the runs were dropped.
+Then 219 GiB of other files were read into the page cache, except in the arm marked "unfilled cache". That arm also dropped the pages before packaging.
+Packaging ran with numpy's request for huge pages in the first arm and without it in the others. The arms are in the order in which they ran,
+and the times are per event of the 65,536.
 
 | Arm | Job | Tables | System (s per run) | Packaging |
 |---|---|---|---|---|
-| Without the changes | 62962602 | 5.80 | 242 | 1.65 |
-| First change | 62962602 | 2.01 | 17 | 1.75 |
-| First change, cache dropped before each stage | 62962602 | 2.04 | 16 | 1.68 |
-| First change | 62964420 | 2.03 | 17 | 1.76 |
-| Both | 62964420 | 1.84 | 16 | 1.60 |
-| Both, repeated | 62964420 | 1.89 | 17 | 1.77 |
+| Without the changes | 62962602 | 5.80 | 242 | 1.66 |
+| First change | 62962602 | 2.01 | 17 | 1.76 |
+| First change, unfilled cache | 62962602 | 2.04 | 16 | 1.70 |
+| Both | 62964420 | 1.84 | 16 | 1.62 |
+| First change | 62964420 | 2.03 | 17 | 1.78 |
+| Both, repeated | 62964420 | 1.89 | 17 | 1.78 |
 
-The first change explains nearly all of the gain. With it, dropping the cached pages makes no difference here. The second change
-saves about 0.16 in the tables. Packaging shows no clear gain from either. We didn't add the setting to packaging.
+The first change explains nearly all of the gain. With it, the tables took about the same time with a filled and an unfilled cache, in one arm each. The second change
+saves about 0.16 in the tables, within one job and for grouping and encoding together. Packaging shows no clear gain in these arms, from its own setting or from the new tables. So the pipeline change leaves packaging as it is.
 
-All 660 published files are identical to the reference in every arm. With the first change alone the 320 tables of the runs are identical too. The second changes
-their bytes but not their content, and they grow from 105.7 to 107.8 GB.
+All 660 published files are identical to the reference in every arm. Without the second change the 320 tables of the runs are identical too. The second
+changes their bytes, so in these jobs only their number was checked. Their content was compared in the chain for runs 0 to 15, all 80 files, and is the same. The tables grow from 105.7 to 107.8 GB.
 
 In the [chain](chain_repeat.md#faster-tables-no-cache-drop), both changes together give 1.94 in one run on one node.
 
-Job 62964053 stopped after one arm, because the sizes in its check were those of the old encoding. Its times (1.94 and 1.72) are
+Job 62964053 stopped after one arm, because the sizes in its check were those of the old encoding. Its times (1.94 and 1.74) are
 not in the table. Job script: `bench/jobs/numpy_pages_role.sh`. Results: `results/tables-pages-2026-12-10/`.
 
 ## Tried without a gain
@@ -83,7 +86,7 @@ not in the table. Job script: `bench/jobs/numpy_pages_role.sh`. Results: `result
 With two processes a run uses 1.4 cores on average, but its CPU rises from 101 to 154 s. The first 8 runs alone on a node
 need 58 s each. This suggests that the runs slow each other down. Only this one split was tested.
 
-## Checks
+## Checks of jobs 62960794, 62961264 and 62961271
 
 - Every arm of 64 runs wrote the 320 expected tables with equal checksums. For runs 0 to 2 they also match the files of the
   first chain. The list is compared by path and checksum (`bench/chain/sha_tree.py`).
