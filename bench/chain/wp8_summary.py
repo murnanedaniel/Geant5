@@ -7,7 +7,7 @@ import sys
 d = sys.argv[1]
 tot = {}
 print("%-12s %5s %6s %8s %9s %9s %9s %7s %8s" % ("stage", "units", "ok", "events", "outer", "in proc", "cpu", "busy", "RSS GiB"))
-for arm in ("old", "new"):
+for arm in ("old", "new", "r01"):
     for s in ("digi", "pandora", "tables", "package"):
         f = os.path.join(d, "%s_%s.json" % (arm, s))
         if not os.path.exists(f):
