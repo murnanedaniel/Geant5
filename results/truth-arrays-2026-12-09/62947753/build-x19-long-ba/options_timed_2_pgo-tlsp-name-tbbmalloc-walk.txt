@@ -1,0 +1,128 @@
+w000/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w000/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w000/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w000/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w000/log.txt:G5_WINDOW off
+w000/log.txt:G5_DDSIM_DONE rc=0 wall_s=2410.452 user_s=34732.180 sys_s=32.740 events=1024 threads=16
+w000/log.txt:G5_SLAB_WALK gamma tracks=461037090 geant4_steps=1948933888 walks=364507359 planes_crossed=5668416782 stopped_at_window=0
+w000/log.txt:G5_SLAB_WALK neutron tracks=28678222 geant4_steps=1115600861 walks=182538646 planes_crossed=3206895184 stopped_at_window=0
+w001/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w001/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w001/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w001/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w001/log.txt:G5_WINDOW off
+w001/log.txt:G5_DDSIM_DONE rc=0 wall_s=2321.608 user_s=35108.390 sys_s=34.620 events=1024 threads=16
+w001/log.txt:G5_SLAB_WALK gamma tracks=461438825 geant4_steps=1949292846 walks=365468505 planes_crossed=5684031794 stopped_at_window=0
+w001/log.txt:G5_SLAB_WALK neutron tracks=28651877 geant4_steps=1113214155 walks=182692711 planes_crossed=3210299740 stopped_at_window=0
+w002/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w002/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w002/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w002/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w002/log.txt:G5_WINDOW off
+w002/log.txt:G5_DDSIM_DONE rc=0 wall_s=2379.881 user_s=34301.950 sys_s=41.060 events=1024 threads=16
+w002/log.txt:G5_SLAB_WALK gamma tracks=461478148 geant4_steps=1952826136 walks=364709429 planes_crossed=5671273836 stopped_at_window=0
+w002/log.txt:G5_SLAB_WALK neutron tracks=28604040 geant4_steps=1112835324 walks=181677868 planes_crossed=3191654587 stopped_at_window=0
+w003/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w003/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w003/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w003/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w003/log.txt:G5_WINDOW off
+w003/log.txt:G5_DDSIM_DONE rc=0 wall_s=2216.301 user_s=33750.370 sys_s=26.980 events=1024 threads=16
+w003/log.txt:G5_SLAB_WALK gamma tracks=460955451 geant4_steps=1949083639 walks=364522048 planes_crossed=5668658650 stopped_at_window=0
+w003/log.txt:G5_SLAB_WALK neutron tracks=28645021 geant4_steps=1113292968 walks=182246887 planes_crossed=3202515162 stopped_at_window=0
+w004/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w004/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w004/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w004/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w004/log.txt:G5_WINDOW off
+w004/log.txt:G5_DDSIM_DONE rc=0 wall_s=2345.010 user_s=35007.350 sys_s=33.180 events=1024 threads=16
+w004/log.txt:G5_SLAB_WALK gamma tracks=461011169 geant4_steps=1947702854 walks=364954598 planes_crossed=5672631985 stopped_at_window=0
+w004/log.txt:G5_SLAB_WALK neutron tracks=28714793 geant4_steps=1116374142 walks=182792582 planes_crossed=3211140962 stopped_at_window=0
+w005/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w005/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w005/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w005/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w005/log.txt:G5_WINDOW off
+w005/log.txt:G5_DDSIM_DONE rc=0 wall_s=2390.798 user_s=34191.900 sys_s=30.080 events=1024 threads=16
+w005/log.txt:G5_SLAB_WALK gamma tracks=460336092 geant4_steps=1944532148 walks=364383337 planes_crossed=5663849490 stopped_at_window=0
+w005/log.txt:G5_SLAB_WALK neutron tracks=28654155 geant4_steps=1113276498 walks=182715728 planes_crossed=3210108927 stopped_at_window=0
+w006/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w006/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w006/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w006/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w006/log.txt:G5_WINDOW off
+w006/log.txt:G5_DDSIM_DONE rc=0 wall_s=2249.299 user_s=34144.570 sys_s=32.700 events=1024 threads=16
+w006/log.txt:G5_SLAB_WALK gamma tracks=460944279 geant4_steps=1950480823 walks=364596610 planes_crossed=5668500621 stopped_at_window=0
+w006/log.txt:G5_SLAB_WALK neutron tracks=28626914 geant4_steps=1113866107 walks=181773340 planes_crossed=3193501106 stopped_at_window=0
+w007/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w007/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w007/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w007/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w007/log.txt:G5_WINDOW off
+w007/log.txt:G5_DDSIM_DONE rc=0 wall_s=2253.966 user_s=34095.480 sys_s=26.640 events=1024 threads=16
+w007/log.txt:G5_SLAB_WALK gamma tracks=461399366 geant4_steps=1945739666 walks=366637240 planes_crossed=5702677824 stopped_at_window=0
+w007/log.txt:G5_SLAB_WALK neutron tracks=28712156 geant4_steps=1115026454 walks=183584631 planes_crossed=3225486041 stopped_at_window=0
+w008/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w008/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w008/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w008/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w008/log.txt:G5_WINDOW off
+w008/log.txt:G5_DDSIM_DONE rc=0 wall_s=2345.911 user_s=34373.320 sys_s=31.840 events=1024 threads=16
+w008/log.txt:G5_SLAB_WALK gamma tracks=460927786 geant4_steps=1945241908 walks=364660598 planes_crossed=5671088508 stopped_at_window=0
+w008/log.txt:G5_SLAB_WALK neutron tracks=28605143 geant4_steps=1110769723 walks=182577882 planes_crossed=3207844955 stopped_at_window=0
+w009/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w009/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w009/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w009/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w009/log.txt:G5_WINDOW off
+w009/log.txt:G5_DDSIM_DONE rc=0 wall_s=2360.335 user_s=34992.410 sys_s=38.340 events=1024 threads=16
+w009/log.txt:G5_SLAB_WALK gamma tracks=460184339 geant4_steps=1944454618 walks=364683548 planes_crossed=5670702421 stopped_at_window=0
+w009/log.txt:G5_SLAB_WALK neutron tracks=28705740 geant4_steps=1115613938 walks=182769983 planes_crossed=3211419786 stopped_at_window=0
+w010/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w010/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w010/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w010/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w010/log.txt:G5_WINDOW off
+w010/log.txt:G5_DDSIM_DONE rc=0 wall_s=2349.875 user_s=35183.930 sys_s=32.970 events=1024 threads=16
+w010/log.txt:G5_SLAB_WALK gamma tracks=460551809 geant4_steps=1945411012 walks=364348656 planes_crossed=5665457656 stopped_at_window=0
+w010/log.txt:G5_SLAB_WALK neutron tracks=28672450 geant4_steps=1114493391 walks=182354756 planes_crossed=3204415085 stopped_at_window=0
+w011/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w011/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w011/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w011/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w011/log.txt:G5_WINDOW off
+w011/log.txt:G5_DDSIM_DONE rc=0 wall_s=2236.430 user_s=34025.570 sys_s=31.660 events=1024 threads=16
+w011/log.txt:G5_SLAB_WALK gamma tracks=461041259 geant4_steps=1949108227 walks=364961505 planes_crossed=5675087292 stopped_at_window=0
+w011/log.txt:G5_SLAB_WALK neutron tracks=28573322 geant4_steps=1110446101 walks=181720581 planes_crossed=3192584355 stopped_at_window=0
+w012/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w012/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w012/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w012/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w012/log.txt:G5_WINDOW off
+w012/log.txt:G5_DDSIM_DONE rc=0 wall_s=2246.212 user_s=34002.540 sys_s=44.320 events=1024 threads=16
+w012/log.txt:G5_SLAB_WALK gamma tracks=460259211 geant4_steps=1942478206 walks=365517900 planes_crossed=5683983388 stopped_at_window=0
+w012/log.txt:G5_SLAB_WALK neutron tracks=28746017 geant4_steps=1116372720 walks=183752359 planes_crossed=3228552032 stopped_at_window=0
+w013/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w013/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w013/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w013/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w013/log.txt:G5_WINDOW off
+w013/log.txt:G5_DDSIM_DONE rc=0 wall_s=2258.184 user_s=33968.560 sys_s=34.500 events=1024 threads=16
+w013/log.txt:G5_SLAB_WALK gamma tracks=460510181 geant4_steps=1949938257 walks=363490290 planes_crossed=5652794183 stopped_at_window=0
+w013/log.txt:G5_SLAB_WALK neutron tracks=28568190 geant4_steps=1112360005 walks=180802403 planes_crossed=3176636840 stopped_at_window=0
+w014/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w014/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w014/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w014/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w014/log.txt:G5_WINDOW off
+w014/log.txt:G5_DDSIM_DONE rc=0 wall_s=2388.208 user_s=34472.850 sys_s=32.460 events=1024 threads=16
+w014/log.txt:G5_SLAB_WALK gamma tracks=460902513 geant4_steps=1947667705 walks=364938059 planes_crossed=5676281834 stopped_at_window=0
+w014/log.txt:G5_SLAB_WALK neutron tracks=28675788 geant4_steps=1113558126 walks=183031182 planes_crossed=3216507554 stopped_at_window=0
+w015/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w015/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w015/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w015/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w015/log.txt:G5_WINDOW off
+w015/log.txt:G5_DDSIM_DONE rc=0 wall_s=2202.333 user_s=33176.220 sys_s=29.190 events=1024 threads=16
+w015/log.txt:G5_SLAB_WALK gamma tracks=460918987 geant4_steps=1947218944 walks=365024688 planes_crossed=5677997363 stopped_at_window=0
+w015/log.txt:G5_SLAB_WALK neutron tracks=28640627 geant4_steps=1113121581 walks=182226873 planes_crossed=3201452173 stopped_at_window=0

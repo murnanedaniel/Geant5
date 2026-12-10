@@ -49,7 +49,7 @@ case "$node" in
     # G5_DROP_CACHE=1: release the cached file pages of this chain before Pandora, tables and packaging
     dropc() { [ -z "${G5_DROP_CACHE:-}" ] || [ -n "${G5_DRYRUN:-}" ] || python3 "$here/page_cache.py" drop "$d"; }
     want() { [[ " ${G5_STAGES:-digi pandora tables package} " = *" $1 "* ]]; }
-    X="$DX"
+    X="$DX ${G5_DIGI_EXTRA:-}"     # e.g. "-e ARROW_DEFAULT_MEMORY_POOL=system -e LD_PRELOAD=<writer library>"
     if want digi; then stage ${A}_digi digi "$d" 0-$((N - 1)) $N; fi
     X=""
     if want pandora; then dropc; stage ${A}_pandora pandora "$d" 0-$((N - 1)) $N; fi

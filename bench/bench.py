@@ -739,6 +739,8 @@ def main(argv=None):
                        help="skip this many physical cores when pinning, to share a node between measurements")
         p.add_argument("--late-limit", type=float, default=0.0, metavar="NS",
                        help="stop tracks past this retarded time (--late-limit of stack/ddsim_golden.py)")
+        p.add_argument("--readout-window", type=float, default=0.0, metavar="NS",
+                       help="write only what is inside the readout window (--readout-window of stack/ddsim_golden.py)")
         p.add_argument("--slab-walk", choices=["gamma", "neutron", "both"], default=None,
                        help="neutral particles cross the ECal slabs without a step per plane (--slab-walk of stack/ddsim_golden.py)")
         p.add_argument("--suspend-test", type=int, default=0,
@@ -843,6 +845,8 @@ def main(argv=None):
         STEERING_EXTRA.append("--kill-calo")
     if getattr(args, "late_limit", 0):
         STEERING_EXTRA.extend(["--late-limit", str(args.late_limit)])
+    if getattr(args, "readout_window", 0):
+        STEERING_EXTRA.extend(["--readout-window", str(args.readout_window)])
     if getattr(args, "slab_walk", None):
         STEERING_EXTRA.extend(["--slab-walk", args.slab_walk])
     if getattr(args, "suspend_test", 0):
