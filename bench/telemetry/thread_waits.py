@@ -60,9 +60,9 @@ def thread_counters(pid):
     for tid in map(int, os.listdir("/proc/%d/task" % pid)):
         f, base = stat_fields(pid, tid), "/proc/%d/task/%d/" % (pid, tid)
         sched, status = text(base + "schedstat").split(), text(base + "status")
-        if f is None or len(sched) != 3:
-            continue
         vol, inv = re.search(r"^voluntary_ctxt_switches:\s*(\d+)", status, re.M), re.search(r"nonvoluntary_ctxt_switches:\s*(\d+)", status)
+        if f is None or len(sched) != 3 or len(f) < 37 or not vol or not inv:   # the thread ended between two reads
+            continue
         rows[tid] = [int(sched[0]), int(sched[1]), int(sched[2]), int(vol.group(1)), int(inv.group(1)), int(f[7]), int(f[9]), int(f[11]), int(f[12]), int(f[36])]
     return rows
 

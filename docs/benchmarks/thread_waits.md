@@ -9,12 +9,14 @@ and whether pinning removes it. Result files are in `results/thread-waits-2026-1
 
 ## Earlier pools
 
-Waiting of a process is its time in the event loop without CPU time, summed over threads and divided by the events.
+Waiting of a process is its time in the event loop without CPU time, summed over threads and divided by the events. The table
+counts the pools of `earlier_pools.txt` with at least 1,024 events per process. Shorter pools are left out, because their start
+weighs on the waiting per event.
 
 | Layout | Pools | Pools with a process above 1 s |
 |---|---|---|
-| 16 x 8 threads | 17 | 0 |
-| 16 x 16 threads | 62 | 13 |
+| 16 x 8 threads | 19 | 0 |
+| 16 x 16 threads | 12 | 4 |
 
 The affected pools include first pools of a job, pools with output on Lustre and pools of the build with track arrays. The node
 had about 26 GiB in use before each pool, so a full `/tmp` is not the cause.
@@ -50,20 +52,26 @@ Node time includes the start, which is about a quarter of these short pools.
 
 - The long waits are run-queue delay: threads that are runnable and have no hardware thread. In the affected unpinned pool, four
   processes have a delay of 1.0 to 1.3 s per event.
-- Sleep is about 0.1 s per event in every arm, almost all of it in futex waits. Waits in the Lustre client are under 0.3% of the
-  samples of sleeping threads.
-- Unpinned, about 4 runnable threads are beyond one per hardware thread at any time, while other hardware threads are idle.
-  Pinned, it is 0.2.
+- The rest of the waiting, about 0.1 s per event in every arm, is a residual: waiting minus the sampled delay. Of all sleeping threads
+  that the sampler saw, helper threads included, almost all were in futex waits. Waits in the Lustre client are under 0.3% of
+  these samples.
+- The delay is the change of the second field of `schedstat` between the first and the last sample of a thread. It misses threads
+  that start or end between samples, and it can include time outside the event loop.
+- In the affected unpinned pool, about 4 runnable threads were beyond one per hardware thread. Over all unpinned pools it is 1.9 on
+  the first node and 1.0 on the second, and 0.2 when pinned. The sampler reads the threads one after the other, so this is an
+  estimate.
 - Unpinned, up to 17 of the threads of one process ran in more than one NUMA domain. Pinned, none did.
 - The kernel has NUMA balancing on. In the affected unpinned pool it moved about 910,000 pages, and about 1,600 in a pinned pool.
-- Every NUMA domain kept more than 51 GiB free in all arms, so memory pressure is not the cause.
+- Every NUMA domain kept more than 49 GiB free in all arms, so memory pressure is not the cause.
 
 ## Reading
 
-- Pinning each process to its own cores removes the long waits. None of the 32 pinned pools has a process above 1 s.
+- No pinned pool has a process above 1 s, and one unpinned pool has (table above). With so few affected pools, a rare case with
+  pinning is not excluded.
 - Binding the memory adds nothing that these pools can show. With the cores pinned, each process already has all of its anonymous
   memory in its own domain.
-- Pinned pools have 2.0% to 2.7% less node time, on both nodes and in both orders. Their CPU time is about 1.5% lower.
+- Pinned pools have 1.9% to 2.7% less node time, on both nodes and in both orders. Their CPU time is about 1.5% lower. Part of this
+  gain can come from better cache and memory locality, apart from the waiting.
 - The unpinned arm had a process above 1 s in 1 of 16 pools. Earlier pools of this layout had one more often (table above), so short pools may show it less.
 
 ## Limits
@@ -71,4 +79,6 @@ Node time includes the start, which is about a quarter of these short pools.
 - The pools are short. A long pinned pool against an unpinned one, in the official configuration, has to confirm the gain before
   `--pin compact` becomes the default.
 - The output of pinned and unpinned pools was not compared. Pinning changes where threads run and no input of the simulation.
-- The sampler ran next to every pool, in all arms alike. It reads `/proc` once per second.
+- The sampler ran next to every pool, in all arms alike. It reads the state of the threads once per second, their counters every 20 s and `numa_maps` of
+  every process once per minute. It was not checked that it disturbs pinned and unpinned pools equally.
+- The arm pinned to cores always ran in the middle of a round.
