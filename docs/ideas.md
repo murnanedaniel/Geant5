@@ -8,12 +8,12 @@ measurement. Research runs are not capped.
 | Stage | node-ms per event today |
 |---|---|
 | Generation | 28.3 |
-| Geant4 | 134.7 |
+| Geant4 | 143.9 |
 | Stages after Geant4 | 25.1 |
-| Chain | 188.1 |
+| Chain | 197.3 |
 | Budget | 36 |
 
-These are the figures of the [hill climb](hill_climb.md) on 2026-12-10. One percent of Geant4 is 1.35 node-ms, 0.72% of the
+These are the figures of the [hill climb](hill_climb.md) on 2026-12-10. One percent of Geant4 is 1.44 node-ms, 0.73% of the
 chain. Many gains below were estimated on the earlier chain of 285.3 node-ms (stage by stage in the table of the section
 "Can any combination reach 36?"). We marked the node-ms figures that rest on it.
 
@@ -152,7 +152,7 @@ reviewer are unverified here unless a source key is given.
 | X16 | Sub-event parallelism to keep cores busy on long events | G3, G4 | small on a packed node | content | none planned | - | parked |
 | X17 | Predict the next ECal daughter from the current slice and the ray direction; the stock solid still computes the crossing; Carbon expects under 1.5%, since the voxels along the slice axis already give the next slice by index | Astra | boundary steps of neutrals are 27% of stepping time; a third of that, 3% to 8% | bit (target) | shadow the predictor on stock tracks: hit rate, solid calls avoided, any disagreement | 1 debug node | new |
 | X18 | Exact laminate stepping for photons and neutrons: integrate each process's interaction depth through the known slice stack of a module and take one step to the interaction or the module exit. Neutrals lose no energy in flight, so this is the same sampling law with the same random draws and no null collisions | Neon, Astra; own check: Geant4 keeps the remaining interaction lengths across boundary steps | photons and neutrons on ECal boundaries are 27% of stepping time and 55% of steps; removing 60% to 80% of that would give 27 to 36 of the earlier 196 node-ms; Astra budgets 8 to 18 for both species until a replay is done | gate: a hadronic process redraws its interaction depth when its cross section passes through zero, and DD4hep stores the midpoint and length of the depositing step (Astra, sources not opened by us) | shadow mode on recorded neutral tracks in one barrel module: predicted against stock interaction point, process and layer; then a prototype tracking manager on 256 events | 1 debug node, then 2 to 3 weeks | measured: bit-identical on 256 events, 12% less Geant4 CPU on the full stack with the time limit ([page](benchmarks/integrate_out.md)) |
-| X19 | Truth reduction as dense arrays indexed by track id, ancestors resolved once per event | Astra | 40% of the 11% truth and end-of-event share, 4.4% | bit (target) | log keep, parent and mark operations of a few events, replay old and new reducers | 1 week | done (WP2), bit-identical: the event loop takes 4.7% to 5.8% less CPU time on the production stack ([page](benchmarks/truth_track_arrays.md)); long run 134.7 node-ms per event; before: three truth functions have 3.4% self time in the loop of the profile-guided build ([page](benchmarks/calo_truth.md)); bound 7.3%, expected 3% to 5%; recommended first ([page](benchmarks/next_targets.md)) |
+| X19 | Truth reduction as dense arrays indexed by track id, ancestors resolved once per event | Astra | 40% of the 11% truth and end-of-event share, 4.4% | bit (target) | log keep, parent and mark operations of a few events, replay old and new reducers | 1 week | done (WP2), bit-identical: the event loop takes 4.7% to 5.8% less CPU time on the production stack ([page](benchmarks/truth_track_arrays.md)); in two long runs the event loop is 5.3% faster; not in the total yet; before: three truth functions have 3.4% self time in the loop of the profile-guided build ([page](benchmarks/calo_truth.md)); bound 7.3%, expected 3% to 5%; recommended first ([page](benchmarks/next_targets.md)) |
 | X20 | Separate immutable track-start work from per-track state for EM tracks | Astra | conditional: the 10 points between 56% and 66% come from first-step attribution and do not isolate reusable set-up; a third of it, 3% | bit (target) | instruction count from track creation to the end of the first step | 1 debug node | new; bound about 3% (start of tracking and first-step set-up) ([page](benchmarks/next_targets.md)) |
 | X21 | Dense cell index for calorimeter hit lookup, same insertion order | Astra | about 2%, if lookups are near a million per event | bit (target) | replay the (cell, contribution) stream | 3 days | new; bound 2.4%, all of hit making ([page](benchmarks/next_targets.md)) |
 | X22 | Cache deterministic Bertini target set-up across collisions | Astra | a quarter of Bertini's 7%, 1.75% | bit (target) | replay captured Bertini calls, compare final states and random-number state | 1 week | new; bound 0.3% ([page](benchmarks/next_targets.md)) |
@@ -385,7 +385,7 @@ of thousands of events at once. Source C states that standalone runs mix events 
 throughput with fewer tracks. All three reviewers arrived at the same split.
 
 At the earlier figure of 196.3 the CPU pass was about 43% of the CPU, 85 node-ms. At equal node-hour prices the GPU pass and
-its overheads had to cost under 111 node-ms per event to break even. Today the break-even is 134.7 minus the cost of the CPU
+its overheads had to cost under 111 node-ms per event to break even. Today the break-even is 143.9 minus the cost of the CPU
 pass, which nobody has timed on the current stack. With EM at 110 node-ms, a GPU node ten times as fast as a CPU node would
 have saved 99, and the next factor of ten another 10.
 
@@ -485,8 +485,8 @@ overstates. We made it from the earlier figures in the third column and haven't 
 |---|---|---|---|---|---|
 | Generation | 28.3 | 49.6 | about 15 | N01, N09 | N01 |
 | After Geant4 | 25.1 | 39.4 | about 15 | R01, R02, R03 | none of these; other changes ([page](benchmarks/after_geant4.md)) |
-| Geant4 on CPU nodes | 134.7 | 196.3 | about 95 | P17, P14, S01 and one of the boundary-step ideas | S01, the slab walk (X18) and X19 |
-| Chain | 188.1 | 285.3 | about 125 | | |
+| Geant4 on CPU nodes | 143.9 | 196.3 | about 95 | P17, P14, S01 and one of the boundary-step ideas | S01 and the slab walk (X18) |
+| Chain | 197.3 | 285.3 | about 125 | | |
 
 Neon's route below that takes the EM showers off the CPU nodes at a price near 10 GPU node-ms per event (U01). Nobody
 has measured that price for this detector. Neon's own budget reaches 32 node-ms by assuming that price and a

@@ -75,7 +75,8 @@ include the start, the exit and the wait for the last process.
 | job 62947753, patched first | 147.2 | 134.7 | -8.5% | -5.3% |
 
 The two reference runs have the same rate in the event loop. In the second one the processes ended over 208 s, in the first one
-over 70 s, and the ledger figure includes this wait. We take 5.3% as the gain of the patch. The event files of these runs were
+over 70 s, and the ledger figure includes this wait. We take 5.3% as the gain of the patch. The CPU time per event
+is 4.4% and 3.4% lower. The chain total does not include the patch yet ([hill climb](../hill_climb.md)). The event files of these runs were
 written to the memory of the node.
 
 The [profile of the production stack](next_targets.md) puts the handler at 7.7% of the event loop. It expected
