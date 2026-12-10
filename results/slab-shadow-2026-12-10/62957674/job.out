@@ -1,0 +1,84 @@
+/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/install/shadow1/libGeant5Bench.so
+[13:18:30 nid004970] lean: 16 of 16 workers ended well
+16 files, 256 events, 0 duplicate entries -> /tmp/g5wp10shadow/fp_lean.json
+[13:20:08 nid004970] shadow: 16 of 16 workers ended well
+16 files, 256 events, 0 duplicate entries -> /tmp/g5wp10shadow/fp_shadow.json
+[13:20:21 nid004970] lean against shadow: BIT-IDENTICAL
+{'steps_in_ecal': 687272654, 'in_slab': 686836999} {'worst_safety': 0.948, 'worst_distance': 0.00455, 'worst_end': 0.00454}
+class 0 {'steps': 428792481, 'safety_equal': 297317522, 'safety_differs': 131474959, 'limited_by_geometry': 41074622, 'distance_equal': 3056, 'distance_differs': 41071566, 'end_equal': 15250266, 'end_differs': 25824356, 'plane_exits': 40943157, 'next_equal': 40871227, 'next_differs': 10309, 'no_neighbour': 61621}
+class 1 {'steps': 155658291, 'safety_equal': 154386920, 'safety_differs': 1271371, 'limited_by_geometry': 2716232, 'distance_equal': 423, 'distance_differs': 2715809, 'end_equal': 1183352, 'end_differs': 1532880, 'plane_exits': 2711664, 'next_equal': 2707944, 'next_differs': 287, 'no_neighbour': 3433}
+class 4 {'steps': 45, 'safety_equal': 35, 'safety_differs': 10, 'limited_by_geometry': 36, 'distance_equal': 9, 'distance_differs': 27, 'end_equal': 36, 'end_differs': 0, 'plane_exits': 36, 'next_equal': 36, 'next_differs': 0, 'no_neighbour': 0}
+class 5 {'steps': 1, 'safety_equal': 1, 'safety_differs': 0, 'limited_by_geometry': 0, 'distance_equal': 0, 'distance_differs': 0, 'end_equal': 0, 'end_differs': 0, 'plane_exits': 0, 'next_equal': 0, 'next_differs': 0, 'no_neighbour': 0}
+class 6 {'steps': 102386181, 'safety_equal': 86180072, 'safety_differs': 16206109, 'limited_by_geometry': 58611361, 'distance_equal': 2372374, 'distance_differs': 56238987, 'end_equal': 41843512, 'end_differs': 16767849, 'plane_exits': 58552063, 'next_equal': 58518813, 'next_differs': 116, 'no_neighbour': 33134}
+      1 G5_SLAB_SHADOW_MISS safety class=6 navigator=0.80486996246412967 slab=0.80486996246412978 difference=-1.11e-16 other=5.5511151231257827e-17
+      1 G5_SLAB_SHADOW_MISS safety class=6 navigator=0.7884852066241147 slab=0.78848520662411481 difference=-1.11e-16 other=5.5511151231257827e-17
+      1 G5_SLAB_SHADOW_MISS safety class=6 navigator=0.76295421592146384 slab=0.76295421592146395 difference=-1.11e-16 other=5.5511151231257827e-17
+      1 G5_SLAB_SHADOW_MISS safety class=6 navigator=0.17892800770050526 slab=0.17892800770068717 difference=-1.82e-13 other=1.8189616479702408e-13
+      1 G5_SLAB_SHADOW_MISS safety class=6 navigator=0.16120051925357753 slab=0.16120051925375944 difference=-1.82e-13 other=1.8189616479702408e-13
+      1 G5_SLAB_SHADOW_MISS safety class=6 navigator=0.16088767565845435 slab=0.16088767565863626 difference=-1.82e-13 other=1.8189616479702408e-13
+      1 G5_SLAB_SHADOW_MISS safety class=6 navigator=0.15927294242754059 slab=0.1592729424277225 difference=-1.82e-13 other=1.8189616479702408e-13
+      1 G5_SLAB_SHADOW_MISS safety class=6 navigator=0.15301522536878578 slab=0.15301522536896767 difference=-1.82e-13 other=1.8189616479702408e-13
+      1 G5_SLAB_SHADOW_MISS safety class=6 navigator=0.15076159393019764 slab=0.15076159393037952 difference=-1.82e-13 other=1.8189616479702408e-13
+      1 G5_SLAB_SHADOW_MISS safety class=6 navigator=0.15006018402907706 slab=0.15006018402925897 difference=-1.82e-13 other=1.8189616479702408e-13
+      1 G5_SLAB_SHADOW_MISS safety class=1 navigator=0.00032896703693963462 slab=0.00032896703712148915 difference=-1.82e-13 other=5.5226012773301747e-05
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=1.4980721918669982e-05 slab=1.4980722100524514e-05 difference=-1.82e-13 other=1.3445703143544208e-05
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.91868200308228909 slab=0.91875111517238106 difference=-6.91e-05 other=0.91875111517238106
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.91376041019749754 slab=0.91396201287188883 difference=-0.000202 other=0.91396201287188883
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.83288301542295451 slab=0.87916073435799258 difference=-0.0463 other=0.87916073435799258
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.78561563304836324 slab=0.78747824092552032 difference=-0.00186 other=0.78747824092552032
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.78138917096363414 slab=0.79619350305729308 difference=-0.0148 other=0.79619350305729308
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.74350925101642973 slab=0.87241381484427616 difference=-0.129 other=0.87241381484427616
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.72771031548594223 slab=0.77629343360144953 difference=-0.0486 other=0.77629343360144953
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.60270697101573589 slab=0.73439186234095355 difference=-0.132 other=0.73439186234095355
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.60058621621013109 slab=0.60058621621031294 difference=-1.82e-13 other=0.57405583183499398
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.5956565277445629 slab=0.69077516875649958 difference=-0.0951 other=0.69077516875649958
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.59209702805100006 slab=0.64063076770044058 difference=-0.0485 other=0.64063076770044058
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.57254281841225274 slab=0.59911178418014965 difference=-0.0266 other=0.59911178418014965
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.5722550992344424 slab=0.59806521318996597 difference=-0.0258 other=0.59806521318996597
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.52708179021700452 slab=0.52708179021718637 difference=-1.82e-13 other=0.49081383270113288
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.52617143220281615 slab=0.53400606467148459 difference=-0.00783 other=0.53400606467148459
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.52163188892673307 slab=0.53280959708235964 difference=-0.0112 other=0.53280959708235964
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.49451833332167511 slab=0.64882483948595104 difference=-0.154 other=0.64882483948595104
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.48013342879586673 slab=0.5615845162503319 difference=-0.0815 other=0.5615845162503319
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.4716533750319179 slab=0.51573347881430887 difference=-0.0441 other=0.51573347881430887
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.43354335960070983 slab=0.52626854422528591 difference=-0.0927 other=0.52626854422528591
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.41177499822068436 slab=0.65499562691202295 difference=-0.243 other=0.65499562691202295
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.38623530523839955 slab=0.61940516019258207 difference=-0.233 other=0.61940516019258207
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.3620769621360736 slab=0.74693392651461177 difference=-0.385 other=0.74693392651461177
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.32840234311246769 slab=0.32840234311246774 difference=-5.55e-17 other=0.3264178056992933
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.32440444284937286 slab=0.74150484946194406 difference=-0.417 other=0.74150484946194406
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.32411863779057376 slab=0.62411694695392728 difference=-0.3 other=0.62411694695392728
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.32402251273314425 slab=0.33630971148950262 difference=-0.0123 other=0.33630971148950262
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.31482764057524798 slab=0.55646329403971317 difference=-0.242 other=0.55646329403971317
+[13:20:21 nid004970] review scripts
+[13:20:36 nid004970] single events
+[13:21:42 nid004970] pool w0.02: 14 of 16 workers ended well
+     14 G5_WINDOW off
+      2 Geant4Kernel     FATAL +++ Exception while simulating:a hit in the window has no kept ancestor
+      2 G5_READOUT window_ns=0.02 events=1 particles_in=0 particles_out=0 particles_reattached=0 tracker_hits_in=0 tracker_hits_out=0 cells_in=0 cells_out=0 contributions_in=0 contributions_out=0 tracker_hits_relinked=0 contributions_relinked=0 lost_links=0 filter_s=0.000 output_s=0.000
+      1 G5_READOUT window_ns=0.02 events=1 particles_in=7578 particles_out=0 particles_reattached=0 tracker_hits_in=5005 tracker_hits_out=0 cells_in=55041 cells_out=0 contributions_in=381475 contributions_out=0 tracker_hits_relinked=0 contributions_relinked=0 lost_links=0 filter_s=0.180 output_s=0.033
+      1 G5_READOUT window_ns=0.02 events=1 particles_in=6805 particles_out=4524 particles_reattached=0 tracker_hits_in=5039 tracker_hits_out=1052 cells_in=64765 cells_out=20491 contributions_in=368611 contributions_out=208038 tracker_hits_relinked=0 contributions_relinked=0 lost_links=0 filter_s=0.100 outpu
+window 0.02 ns, w0.02:  14 BIT-IDENTICAL 2 NOT-COMPARED:job-stopped,tool-stopped 
+grep: /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/runs/shadow_62957674/links/same_ww015.txt: No such file or directory
+window 25 ns, w25:  16 BIT-IDENTICAL 
+[13:22:04 nid004970] 16 x 16, window 0.02 ns
+[13:25:23 nid004970] pool win16: 13 of 16 workers ended well
+     13 G5_WINDOW off
+      3 **************************************************** 
+      3 
+      1 G5_READOUT window_ns=0.02 events=16 particles_in=96071 particles_out=43531 particles_reattached=0 tracker_hits_in=91752 tracker_hits_out=19388 cells_in=801560 cells_out=202023 contributions_in=3826541 contributions_out=1464946 tracker_hits_relinked=0 contributions_relinked=13 lost_links=0 filter_s=1
+      1 G5_READOUT window_ns=0.02 events=16 particles_in=90488 particles_out=50433 particles_reattached=0 tracker_hits_in=88101 tracker_hits_out=21576 cells_in=784437 cells_out=218671 contributions_in=3701620 contributions_out=1674775 tracker_hits_relinked=2 contributions_relinked=98 lost_links=0 filter_s=1
+window 0.02 ns, win16:  10 BIT-IDENTICAL 3 DIFFERENT 3 NOT-COMPARED:job-stopped,tool-stopped 
+     19 contributions_relinked above 0
+      3 tracker_hits_relinked above 0
+     29 window_ns=0.02
+     16 window_ns above 0
+[13:25:37 nid004970] node done, failed=1
+links rc=1
+[13:25:50 nid004970] pool 1000_ref: 16 x 16, 256 events, options: --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --late-limit 25.5 --readout-window 25
+16 files, 256 events, 0 duplicate entries -> /tmp/g5wp10zi/large.PcUUJu/fp_1000_ref.json
+[13:27:21 nid004970] pool 1000_cand: 16 x 16, 256 events, options: --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --late-limit 25.5 --readout-window 25 --steering-arg=--zero-field --steering-arg=on
+16 files, 256 events, 0 duplicate entries -> /tmp/g5wp10zi/large.PcUUJu/fp_1000_cand.json
+[13:28:50 nid004970] 1000: events 256 differing 0 only in one run 0 BIT-IDENTICAL
+[13:28:50 nid004970] node done, all identical
+identity rc=0
