@@ -3,7 +3,7 @@
 
     hit_record_check.py <run dir> [more dirs ...] --events E [--limit-on] [--json out.json]
 
-A run dir holds one run of one thread: record/hits_0.bin, edm4hep.root (the file of the same run) and windowed.root (that file after
+The file may hold an event twice; then both copies are compared and the event is counted once. A run dir holds one run of one thread: record/hits_0.bin, edm4hep.root (the file of the same run) and windowed.root (that file after
 bench/window/readout_window --window 25). E is the number of events in each.
 
 First the record has to reproduce the file. In every event and collection the hits with all their steps must have the
@@ -19,6 +19,7 @@ past the limit and have less energy without the later steps. Exit code 1 otherwi
 --limit-on: the run had --late-limit 25.5. Then no hit may have a step past the limit. This tests the record itself.
 """
 import argparse
+import itertools
 import json
 import sys
 
@@ -77,8 +78,11 @@ def check_run(d, events, limit_on, tot, hits):
     if sorted(record) != list(range(events)):
         raise Invalid("%s: the record holds the events %s" % (d, sorted(record)))
     full, part = [uproot.open(d + "/" + f)["events"] for f in ("edm4hep.root", "windowed.root")]
-    if not full.num_entries == part.num_entries == events:
-        raise Invalid("%s: %d and %d events in the files" % (d, full.num_entries, part.num_entries))
+    # DD4hep can write an event twice (bench/chain/unique_events.py). Every copy is compared.
+    numbers = [np.concatenate(t["EventHeader/EventHeader.eventNumber"].array(library="np")).tolist() for t in (full, part)]
+    if numbers[0] != numbers[1] or sorted(set(numbers[0])) != list(range(events)):
+        raise Invalid("%s: events %s and %s in the files" % (d, numbers[0], numbers[1]))
+    entries = numbers[0]
     cols = collections(full)
     if not cols or cols != collections(part):
         raise Invalid("%s: no tracker collections, or others after the window" % d)
@@ -90,17 +94,26 @@ def check_run(d, events, limit_on, tot, hits):
         read = lambda tree: {v: tree["%s/%s.%s" % (col, col, b)].array(library="np") for b, v in FIELDS}
         f, w = read(full), read(part)
         kind = "muon" if col.lower().startswith("muon") else "tracker"
-        for e in range(events):
+        for k_entry, e in enumerate(entries):
             names, rows = record[e]
-            r = rows[rows[:, 0] == (names.index(col) if col in names else -9)]
-            s, c = stored(r), stored(r, "_cut")
+            # Two detectors can share a collection (the two muon endcaps). The record doesn't know which one the file holds first,
+            # so both orders are tried, and one of them has to agree in every bit.
+            groups = [rows[rows[:, 0] == k] for k, n in enumerate(names) if n == col]
+            for order in itertools.permutations(groups):
+                r = np.concatenate(list(order) + [rows[:0]])
+                s = stored(r)
+                if all(same(s[v], np.asarray(f[v][k_entry])) for v in s):
+                    break
+            c = stored(r, "_cut")
             for v in s:
-                if not same(s[v], np.asarray(f[v][e])):
-                    raise Invalid("%s, event %d, %s: %s of %d recorded and %d written hits differs" % (d, e, col, v, len(r), len(f[v][e])))
+                if not same(s[v], np.asarray(f[v][k_entry])):
+                    raise Invalid("%s, event %d, %s: %s of %d recorded and %d written hits differs" % (d, e, col, v, len(r), len(f[v][k_entry])))
             i = inside(s)
             for v in s:
-                if not same(s[v][i], np.asarray(w[v][e])):
+                if not same(s[v][i], np.asarray(w[v][k_entry])):
                     raise Invalid("%s, event %d, %s: other hits inside the window" % (d, e, col))
+            if e in entries[:k_entry]:
+                continue  # a second copy: compared, counted once
             n, m = r[:, K["n"]], r[:, K["n_cut"]]
             j = inside(c) & (m > 0)
             later = n > m
