@@ -6,13 +6,14 @@
 #           chain (the two parts of the old chain run side by side to fit the limit)  and 62892009)
 # New code: G5_CML_NEW, a checkout of ColliderML-Production with image/event_io built in G5_EVENT_IO.
 # Column hashes of every table of runs 0-15 and of every published chunk 0-15 are compared with WP3's reference.
+# G5_STAGES="tables package" G5_CHAIN_DIR=<scratch chain of an earlier job> repeats only those stages of node 0.
 #   wp8_chain_role.sh <result dir>          (G5_DRYRUN=1 G5_NODE=<0|1|2>: no stage is started)
 res="${1:?result dir}"; node="${G5_NODE:-${SLURM_PROCID:-0}}"
 mkdir -p "/tmp/g5_g4data_$USER" && touch "/tmp/g5_g4data_$USER/.complete"
 source "$(dirname "${BASH_SOURCE[0]}")/node_setup.sh"
 : "${G5_CML_REPO:?}" "${G5_CML_NEW:?}" "${G5_EVENT_IO:?}" "${G5_SRC:?}"
 here="$G5_REPO_DIR/bench/chain"; mkdir -p "$res"; export PYTHONWARNINGS=ignore
-S="$G5_SCRATCH/chain_$SLURM_JOB_ID"; EV=1024; N=64; MNT="$G5_CML_MOUNTS"
+S="${G5_CHAIN_DIR:-$G5_SCRATCH/chain_$SLURM_JOB_ID}"; EV=1024; N=64; MNT="$G5_CML_MOUNTS"
 export G5_MOUNTS="$G5_MOUNTS:$G5_CML_MOUNTS"
 cfg() { local s="$1" d="$2" o="$3"; shift 3
         python3 "$here/make_config.py" "$s" --runs-dir "$d" --events-per-run $EV --out "$o" "$@" > /dev/null; }
@@ -21,7 +22,7 @@ stage() {  # stage <tag> <stage> <runs dir> <units> <concurrency>
     stamp "stage $tag"
     if [ -n "${G5_DRYRUN:-}" ]; then echo "would run $s units $u, $k at once, config $(wc -l < "$res/cfg_$tag.yaml") lines, $(ls "$d" | wc -l) runs"; return; fi
     python3 "$here/stage.py" "$s" --runs-dir "$d" --config "$res/cfg_$tag.yaml" --units "$u" --concurrency "$k" \
-        --events-per-unit $ev --work "$res/work_$tag" --result "$res/$tag.json" --label "$tag" --mounts "$MNT" \
+        --events-per-unit $ev --work "$res/work_$tag" --result "$res/$tag.json" --label "$tag" --mounts "$MNT" --podman-extra "${X:-}" \
         | tail -1 | cut -c1-200; stamp "stage $tag rc=${PIPESTATUS[0]}"; }
 compare() {  # compare <tag> <root> <reference fingerprint> <dirs...>
     local tag="$1" root="$2" ref="$3"; shift 3
@@ -31,6 +32,9 @@ compare() {  # compare <tag> <root> <reference fingerprint> <dirs...>
 REF="$G5_WORK/../wp3/runs/chain"
 case "$node" in
 0)  export G5_CML_REPO="$G5_CML_NEW"
+    # node-local: Gaudi opens its configuration database (SQLite) in the plugin directory, and SQLite cannot lock
+    # files on CFS from a compute node ("disk I/O error", all units of job 62936079's first Pandora attempt)
+    io="/tmp/g5_event_io"; rm -rf "$io"; cp -r "$G5_EVENT_IO" "$io"; G5_EVENT_IO="$io"; MNT="$MNT:$io"
     d="$S/new/runs"; bash "$here/link_runs.sh" "$G5_SRC/golden/runs" "$d" $N
     cfg digi "$d" "$res/cfg_new_digi.yaml" --set threads=4 --set output_sim_with_tracks=false \
         --set output_event_tracks=true --set "event_io_dir=$G5_EVENT_IO"
@@ -38,10 +42,14 @@ case "$node" in
         --set input_name=edm4hep.root --set event_tracks=true --set "event_io_dir=$G5_EVENT_IO"
     cfg tables "$d" "$res/cfg_new_tables.yaml"
     cfg package "$d" "$res/cfg_new_package.yaml" --set release_events=$((EV * N))
-    stage new_digi digi "$d" 0-$((N - 1)) $N
-    stage new_pandora pandora "$d" 0-$((N - 1)) $N
-    stage new_tables tables "$d" 0-$((N - 1)) $N
-    stage new_package package "$d" 0-64 65     # 65,000 of the 65,536 events; the last chunk holds 536
+    want() { [[ " ${G5_STAGES:-digi pandora tables package} " = *" $1 "* ]]; }
+    if want digi; then stage new_digi digi "$d" 0-$((N - 1)) $N; fi
+    if want pandora; then stage new_pandora pandora "$d" 0-$((N - 1)) $N; fi
+    # Arrow: glibc's allocator, which the scripts tell to keep freed memory, and 2 threads instead of one per core
+    X="-e ARROW_DEFAULT_MEMORY_POOL=system -e OMP_NUM_THREADS=2 -e ARROW_IO_THREADS=2"
+    if want tables; then stage new_tables tables "$d" 0-$((N - 1)) $N; fi
+    # 66 chunks of 1,000 events hold the 65,536 events; the last one holds 536
+    if want package; then stage new_package package "$d" 0-65 "${G5_PACKAGE_AT_ONCE:-66}"; fi
     f=(); for i in $(seq 0 15); do for t in calo_cells calo_clusters pfos particles_full generator_particles; do f+=("$d/$i/$t"); done; done
     compare new_tables "$d" "$REF/62886018/fp_tables_ref.json.gz" "${f[@]}"
     # chunks 0-15 hold the same events as the reference; the reference's chunk 16 stops at its 16,384 events

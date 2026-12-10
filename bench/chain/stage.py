@@ -166,6 +166,8 @@ def main():
     ap.add_argument("--cml-repo", default=os.environ.get("G5_CML_REPO"))
     ap.add_argument("--cml-setup", default=os.environ.get("G5_CML_SETUP"))
     ap.add_argument("--mounts", default=os.environ.get("G5_CML_MOUNTS", ""))
+    ap.add_argument("--network", default="host",
+                    help="podman network; the default user network failed to start ('pasta') in 2 of 112 containers")
     ap.add_argument("--podman-extra", default="", help="extra podman-hpc run arguments, e.g. '-v /tmp:/tmp'")
     ap.add_argument("--no-cache", action="store_true",
                     help="do not mount the cache directory (the harness of the first measurements, jobs 62883038 "
@@ -206,7 +208,7 @@ def main():
         script = os.path.join(a.work, "one_container.sh")
         open(script, "w").write("\n".join(lines) + "\n")
         log = open(os.path.join(a.work, "units", "container.log"), "w")
-        cmd = (["podman-hpc", "run", "--rm"] + mounts + a.podman_extra.split()
+        cmd = (["podman-hpc", "run", "--rm", "--network", a.network] + mounts + a.podman_extra.split()
                + ["--entrypoint", "/bin/bash", image, script])
         for u in units:
             records[u] = {"unit": u, "container_start": t0}
@@ -221,7 +223,7 @@ def main():
         while pending and len(running) < a.concurrency:
             u = pending.pop(0)
             log = open(os.path.join(a.work, "units", "%d.log" % u), "w")
-            cmd = (["podman-hpc", "run", "--rm"] + mounts + a.podman_extra.split()
+            cmd = (["podman-hpc", "run", "--rm", "--network", a.network] + mounts + a.podman_extra.split()
                    + ["--entrypoint", "/bin/bash", image, "-c", inner_command(a, u)])
             records[u] = {"unit": u, "container_start": time.time()}
             running[u] = (subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT), log)
