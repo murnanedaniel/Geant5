@@ -1,0 +1,643 @@
+{
+ "schema": "geant5-perf/1",
+ "source": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62935811/build-truthperf/perf_pgo-tlsp/perf_flat.txt",
+ "percent_resolved_in_table": 98.29,
+ "by_category": [
+  {
+   "category": "navigation",
+   "percent": 25.63
+  },
+  {
+   "category": "EM physics",
+   "percent": 18.07
+  },
+  {
+   "category": "hadronic physics",
+   "percent": 9.56
+  },
+  {
+   "category": "stepping and tracking kernel",
+   "percent": 8.91
+  },
+  {
+   "category": "DD4hep actions and hits",
+   "percent": 7.04
+  },
+  {
+   "category": "field propagation",
+   "percent": 6.4
+  },
+  {
+   "category": "field evaluation (DD4hep)",
+   "percent": 5.14
+  },
+  {
+   "category": "random numbers and CLHEP",
+   "percent": 3.86
+  },
+  {
+   "category": "transportation process",
+   "percent": 3.78
+  },
+  {
+   "category": "solids",
+   "percent": 2.32
+  },
+  {
+   "category": "particles and materials",
+   "percent": 1.83
+  },
+  {
+   "category": "libm",
+   "percent": 1.73
+  },
+  {
+   "category": "libc (malloc, memcpy)",
+   "percent": 1.68
+  },
+  {
+   "category": "math, tables and utilities",
+   "percent": 1.09
+  },
+  {
+   "category": "C++ runtime",
+   "percent": 0.87
+  },
+  {
+   "category": "output and ROOT I/O",
+   "percent": 0.58
+  },
+  {
+   "category": "physics lists",
+   "percent": 0.58
+  },
+  {
+   "category": "process management",
+   "percent": 0.55
+  },
+  {
+   "category": "decay",
+   "percent": 0.2
+  },
+  {
+   "category": "thread-local storage access",
+   "percent": 0.08
+  },
+  {
+   "category": "kernel and unresolved",
+   "percent": 0.08
+  },
+  {
+   "category": "other physics (unplaced)",
+   "percent": 0.01
+  }
+ ],
+ "by_class": [
+  {
+   "class_or_dso": "G4Navigator",
+   "category": "navigation",
+   "percent": 11.65
+  },
+  {
+   "class_or_dso": "G4SteppingManager",
+   "category": "stepping and tracking kernel",
+   "percent": 6.63
+  },
+  {
+   "class_or_dso": "libDDG4.so.1.32",
+   "category": "DD4hep actions and hits",
+   "percent": 6.11
+  },
+  {
+   "class_or_dso": "G4UrbanMscModel",
+   "category": "EM physics",
+   "percent": 5.96
+  },
+  {
+   "class_or_dso": "G4VoxelNavigation",
+   "category": "navigation",
+   "percent": 4.93
+  },
+  {
+   "class_or_dso": "G4VEnergyLossProcess",
+   "category": "EM physics",
+   "percent": 4.19
+  },
+  {
+   "class_or_dso": "libCLHEP-2.4.7.2.so",
+   "category": "random numbers and CLHEP",
+   "percent": 3.86
+  },
+  {
+   "class_or_dso": "G4ClassicalRK4",
+   "category": "field propagation",
+   "percent": 3.85
+  },
+  {
+   "class_or_dso": "G4Transportation",
+   "category": "transportation process",
+   "percent": 3.49
+  },
+  {
+   "class_or_dso": "G4TouchableHistory",
+   "category": "navigation",
+   "percent": 3.09
+  },
+  {
+   "class_or_dso": "libDDCore.so.1.32",
+   "category": "field evaluation (DD4hep)",
+   "percent": 2.77
+  },
+  {
+   "class_or_dso": "libDDG4.so.1.32",
+   "category": "field evaluation (DD4hep)",
+   "percent": 2.37
+  },
+  {
+   "class_or_dso": "G4GammaGeneralProcess",
+   "category": "EM physics",
+   "percent": 2.27
+  },
+  {
+   "class_or_dso": "G4NormalNavigation",
+   "category": "navigation",
+   "percent": 1.91
+  },
+  {
+   "class_or_dso": "G4UrbanFluctuation",
+   "category": "EM physics",
+   "percent": 1.89
+  },
+  {
+   "class_or_dso": "libm.so.6",
+   "category": "libm",
+   "percent": 1.73
+  },
+  {
+   "class_or_dso": "libc.so.6",
+   "category": "libc (malloc, memcpy)",
+   "percent": 1.68
+  },
+  {
+   "class_or_dso": "G4ChordFinderDelegate",
+   "category": "field propagation",
+   "percent": 1.57
+  },
+  {
+   "class_or_dso": "G4HadronicProcess",
+   "category": "hadronic physics",
+   "percent": 1.51
+  },
+  {
+   "class_or_dso": "G4NucleiModel",
+   "category": "hadronic physics",
+   "percent": 1.47
+  },
+  {
+   "class_or_dso": "G4PropagatorInField",
+   "category": "navigation",
+   "percent": 1.45
+  },
+  {
+   "class_or_dso": "G4Box",
+   "category": "solids",
+   "percent": 0.95
+  },
+  {
+   "class_or_dso": "G4CrossSectionDataStore",
+   "category": "hadronic physics",
+   "percent": 0.89
+  },
+  {
+   "class_or_dso": "libstdc++.so.6",
+   "category": "C++ runtime",
+   "percent": 0.87
+  },
+  {
+   "class_or_dso": "G4VMultipleScattering",
+   "category": "EM physics",
+   "percent": 0.85
+  },
+  {
+   "class_or_dso": "G4ParticleChangeForTransport",
+   "category": "stepping and tracking kernel",
+   "percent": 0.76
+  },
+  {
+   "class_or_dso": "G4NeutronCaptureXS",
+   "category": "hadronic physics",
+   "percent": 0.72
+  },
+  {
+   "class_or_dso": "libDDG4Plugins.so.1.32",
+   "category": "DD4hep actions and hits",
+   "percent": 0.69
+  },
+  {
+   "class_or_dso": "G4VoxelSafety",
+   "category": "navigation",
+   "percent": 0.66
+  },
+  {
+   "class_or_dso": "G4NeutronInelasticXS",
+   "category": "hadronic physics",
+   "percent": 0.64
+  },
+  {
+   "class_or_dso": "G4LogicalVolume",
+   "category": "navigation",
+   "percent": 0.62
+  },
+  {
+   "class_or_dso": "G4DynamicParticle",
+   "category": "particles and materials",
+   "percent": 0.6
+  },
+  {
+   "class_or_dso": "G4UserSpecialCuts",
+   "category": "physics lists",
+   "percent": 0.58
+  },
+  {
+   "class_or_dso": "G4VEmProcess",
+   "category": "EM physics",
+   "percent": 0.56
+  },
+  {
+   "class_or_dso": "G4LivermorePhotoElectricModel",
+   "category": "EM physics",
+   "percent": 0.55
+  },
+  {
+   "class_or_dso": "G4PhysicsVector",
+   "category": "math, tables and utilities",
+   "percent": 0.54
+  },
+  {
+   "class_or_dso": "G4Trd",
+   "category": "solids",
+   "percent": 0.52
+  },
+  {
+   "class_or_dso": "G4NeutronElasticXS",
+   "category": "hadronic physics",
+   "percent": 0.52
+  },
+  {
+   "class_or_dso": "G4ProcessManager",
+   "category": "process management",
+   "percent": 0.5
+  },
+  {
+   "class_or_dso": "G4WentzelVIModel",
+   "category": "EM physics",
+   "percent": 0.4
+  },
+  {
+   "class_or_dso": "G4LorentzConvertor",
+   "category": "hadronic physics",
+   "percent": 0.37
+  },
+  {
+   "class_or_dso": "G4IntegrationDriver",
+   "category": "field propagation",
+   "percent": 0.35
+  },
+  {
+   "class_or_dso": "G4PolyhedraSide",
+   "category": "solids",
+   "percent": 0.35
+  },
+  {
+   "class_or_dso": "G4SeltzerBergerModel",
+   "category": "EM physics",
+   "percent": 0.35
+  },
+  {
+   "class_or_dso": "G4ElementaryParticleCollider",
+   "category": "hadronic physics",
+   "percent": 0.34
+  },
+  {
+   "class_or_dso": "G4CascadeFunctions",
+   "category": "hadronic physics",
+   "percent": 0.32
+  },
+  {
+   "class_or_dso": "G4Tubs",
+   "category": "solids",
+   "percent": 0.32
+  },
+  {
+   "class_or_dso": "G4KleinNishinaCompton",
+   "category": "EM physics",
+   "percent": 0.32
+  },
+  {
+   "class_or_dso": "G4Region",
+   "category": "navigation",
+   "percent": 0.3
+  },
+  {
+   "class_or_dso": "G4VMscModel",
+   "category": "EM physics",
+   "percent": 0.27
+  },
+  {
+   "class_or_dso": "G4FieldTrack",
+   "category": "field propagation",
+   "percent": 0.26
+  },
+  {
+   "class_or_dso": "G4SafetyCalculator",
+   "category": "navigation",
+   "percent": 0.26
+  },
+  {
+   "class_or_dso": "G4ParticleChangeForLoss",
+   "category": "stepping and tracking kernel",
+   "percent": 0.26
+  },
+  {
+   "class_or_dso": "libz.so.1.3.1.zlib-ng",
+   "category": "output and ROOT I/O",
+   "percent": 0.26
+  },
+  {
+   "class_or_dso": "G4EventManager",
+   "category": "stepping and tracking kernel",
+   "percent": 0.25
+  },
+  {
+   "class_or_dso": "G4IonTable",
+   "category": "particles and materials",
+   "percent": 0.25
+  },
+  {
+   "class_or_dso": "G4StepLimiter",
+   "category": "transportation process",
+   "percent": 0.24
+  },
+  {
+   "class_or_dso": "G4StepPoint",
+   "category": "stepping and tracking kernel",
+   "percent": 0.24
+  },
+  {
+   "class_or_dso": "libDDCore.so.1.32",
+   "category": "DD4hep actions and hits",
+   "percent": 0.23
+  },
+  {
+   "class_or_dso": "libedm4hep.so",
+   "category": "output and ROOT I/O",
+   "percent": 0.22
+  }
+ ],
+ "top_symbols": [
+  {
+   "percent": 9.59,
+   "dso": "libG4geometry.so",
+   "symbol": "G4Navigator::LocateGlobalPointAndSetup(CLHEP::Hep3Vector const&, CLHEP::Hep3Vector const*, bool, bool)                                                                                                  ",
+   "category": "navigation"
+  },
+  {
+   "percent": 4.77,
+   "dso": "libG4geometry.so",
+   "symbol": "G4VoxelNavigation::ComputeStep(CLHEP::Hep3Vector const&, CLHEP::Hep3Vector const&, double, double&, G4NavigationHistory&, bool&, CLHEP::Hep3Vector&, bool&, bool&, G4VPhysicalVolume**, int&)           ",
+   "category": "navigation"
+  },
+  {
+   "percent": 4.26,
+   "dso": "libG4tracking.so",
+   "symbol": "G4SteppingManager::Stepping()                                                                                                                                                                           ",
+   "category": "stepping and tracking kernel"
+  },
+  {
+   "percent": 3.85,
+   "dso": "libG4geometry.so",
+   "symbol": "G4ClassicalRK4::DumbStepper(double const*, double const*, double, double*)                                                                                                                              ",
+   "category": "field propagation"
+  },
+  {
+   "percent": 2.77,
+   "dso": "libDDCore.so.1.32",
+   "symbol": "dd4hep::OverlayedField::magneticField(ROOT::Math::DisplacementVector3D<ROOT::Math::Cartesian3D<double>, ROOT::Math::DefaultCoordinateSystemTag> const&, double*) const                                  ",
+   "category": "field evaluation (DD4hep)"
+  },
+  {
+   "percent": 2.76,
+   "dso": "libG4processes.so",
+   "symbol": "G4UrbanMscModel::SampleCosineTheta(double, double)                                                                                                                                                      ",
+   "category": "EM physics"
+  },
+  {
+   "percent": 2.68,
+   "dso": "libDDG4.so.1.32",
+   "symbol": "dd4hep::sim::Geant4ParticleHandler::end(G4Track const*)                                                                                                                                                 ",
+   "category": "DD4hep actions and hits"
+  },
+  {
+   "percent": 2.37,
+   "dso": "libDDG4.so.1.32",
+   "symbol": "dd4hep::sim::Geant4Field::GetFieldValue(double const*, double*) const                                                                                                                                   ",
+   "category": "field evaluation (DD4hep)"
+  },
+  {
+   "percent": 1.91,
+   "dso": "libG4geometry.so",
+   "symbol": "G4NormalNavigation::ComputeStep(CLHEP::Hep3Vector const&, CLHEP::Hep3Vector const&, double, double&, G4NavigationHistory&, bool&, CLHEP::Hep3Vector&, bool&, bool&, G4VPhysicalVolume**, int&)          ",
+   "category": "navigation"
+  },
+  {
+   "percent": 1.91,
+   "dso": "libG4geometry.so",
+   "symbol": "G4TouchableHistory::GetVolume(int) const                                                                                                                                                                ",
+   "category": "navigation"
+  },
+  {
+   "percent": 1.89,
+   "dso": "libG4processes.so",
+   "symbol": "G4UrbanFluctuation::SampleGlandz(CLHEP::HepRandomEngine*, G4Material const*, double)                                                                                                                    ",
+   "category": "EM physics"
+  },
+  {
+   "percent": 1.8,
+   "dso": "libG4tracking.so",
+   "symbol": "G4SteppingManager::Stepping() [clone .cold]                                                                                                                                                             ",
+   "category": "stepping and tracking kernel"
+  },
+  {
+   "percent": 1.57,
+   "dso": "libG4geometry.so",
+   "symbol": "G4ChordFinderDelegate<G4IntegrationDriver<G4MagIntegratorStepper> >::FindNextChord(G4FieldTrack const&, double, double, double, G4FieldTrack&, double&, double&)                                        ",
+   "category": "field propagation"
+  },
+  {
+   "percent": 1.53,
+   "dso": "libG4geometry.so",
+   "symbol": "G4Navigator::ComputeStep(CLHEP::Hep3Vector const&, CLHEP::Hep3Vector const&, double, double&)                                                                                                           ",
+   "category": "navigation"
+  },
+  {
+   "percent": 1.41,
+   "dso": "libG4physicslists.so",
+   "symbol": "G4GammaGeneralProcess::TotalCrossSectionPerVolume()                                                                                                                                                     ",
+   "category": "EM physics"
+  },
+  {
+   "percent": 1.26,
+   "dso": "libG4processes.so",
+   "symbol": "G4Transportation::PostStepDoIt(G4Track const&, G4Step const&)                                                                                                                                           ",
+   "category": "transportation process"
+  },
+  {
+   "percent": 1.26,
+   "dso": "libG4processes.so",
+   "symbol": "G4VEnergyLossProcess::AlongStepDoIt(G4Track const&, G4Step const&)                                                                                                                                      ",
+   "category": "EM physics"
+  },
+  {
+   "percent": 1.19,
+   "dso": "libG4processes.so",
+   "symbol": "G4Transportation::AlongStepGetPhysicalInteractionLength(G4Track const&, double, double, double&, G4GPILSelection*)                                                                                      ",
+   "category": "transportation process"
+  },
+  {
+   "percent": 1.17,
+   "dso": "libDDG4.so.1.32",
+   "symbol": "dd4hep::sim::Geant4UserSteppingAction::UserSteppingAction(G4Step const*)                                                                                                                                ",
+   "category": "DD4hep actions and hits"
+  },
+  {
+   "percent": 1.05,
+   "dso": "libG4processes.so",
+   "symbol": "G4UrbanMscModel::ComputeTruePathLengthLimit(G4Track const&, double&)                                                                                                                                    ",
+   "category": "EM physics"
+  },
+  {
+   "percent": 1.04,
+   "dso": "libG4processes.so",
+   "symbol": "G4VEnergyLossProcess::ComputeLambdaForScaledEnergy(double, G4Track const&)                                                                                                                              ",
+   "category": "EM physics"
+  },
+  {
+   "percent": 1.0,
+   "dso": "libG4geometry.so",
+   "symbol": "G4TouchableHistory::G4TouchableHistory(G4NavigationHistory const&)                                                                                                                                      ",
+   "category": "navigation"
+  },
+  {
+   "percent": 0.99,
+   "dso": "libG4processes.so",
+   "symbol": "G4UrbanMscModel::SampleScattering(CLHEP::Hep3Vector const&, double)                                                                                                                                     ",
+   "category": "EM physics"
+  },
+  {
+   "percent": 0.96,
+   "dso": "libG4geometry.so",
+   "symbol": "G4PropagatorInField::ComputeStep(G4FieldTrack&, double, double&, G4VPhysicalVolume*, bool) [clone .cold]                                                                                                ",
+   "category": "navigation"
+  },
+  {
+   "percent": 0.89,
+   "dso": "libG4processes.so",
+   "symbol": "G4Transportation::AlongStepDoIt(G4Track const&, G4Step const&)                                                                                                                                          ",
+   "category": "transportation process"
+  },
+  {
+   "percent": 0.87,
+   "dso": "libG4processes.so",
+   "symbol": "G4CrossSectionDataStore::ComputeCrossSection(G4DynamicParticle const*, G4Material const*)                                                                                                               ",
+   "category": "hadronic physics"
+  },
+  {
+   "percent": 0.86,
+   "dso": "libG4processes.so",
+   "symbol": "G4VEnergyLossProcess::AlongStepGetPhysicalInteractionLength(G4Track const&, double, double, double&, G4GPILSelection*)                                                                                  ",
+   "category": "EM physics"
+  },
+  {
+   "percent": 0.81,
+   "dso": "libG4processes.so",
+   "symbol": "G4NucleiModel::generateInteractionPartners(G4CascadParticle&)                                                                                                                                           ",
+   "category": "hadronic physics"
+  },
+  {
+   "percent": 0.81,
+   "dso": "libG4processes.so",
+   "symbol": "G4UrbanMscModel::ComputeGeomPathLength(double)                                                                                                                                                          ",
+   "category": "EM physics"
+  },
+  {
+   "percent": 0.81,
+   "dso": "libG4processes.so",
+   "symbol": "G4VEnergyLossProcess::PostStepGetPhysicalInteractionLength(G4Track const&, double, G4ForceCondition*)                                                                                                   ",
+   "category": "EM physics"
+  },
+  {
+   "percent": 0.73,
+   "dso": "libG4processes.so",
+   "symbol": "G4HadronicProcess::PostStepGetPhysicalInteractionLength(G4Track const&, double, G4ForceCondition*)                                                                                                      ",
+   "category": "hadronic physics"
+  },
+  {
+   "percent": 0.71,
+   "dso": "libG4processes.so",
+   "symbol": "G4HadronicProcess::UpdateCrossSectionAndMFP(double)                                                                                                                                                     ",
+   "category": "hadronic physics"
+  },
+  {
+   "percent": 0.7,
+   "dso": "libCLHEP-2.4.7.2.so",
+   "symbol": "CLHEP::MixMaxRng::flatArray(int, double*)                                                                                                                                                               ",
+   "category": "random numbers and CLHEP"
+  },
+  {
+   "percent": 0.66,
+   "dso": "libG4processes.so",
+   "symbol": "G4NeutronCaptureXS::GetElementCrossSection(G4DynamicParticle const*, int, G4Material const*)                                                                                                            ",
+   "category": "hadronic physics"
+  },
+  {
+   "percent": 0.65,
+   "dso": "libDDG4.so.1.32",
+   "symbol": "dd4hep::sim::Geant4ParticleHandler::rebaseSimulatedTracks(int)                                                                                                                                          ",
+   "category": "DD4hep actions and hits"
+  },
+  {
+   "percent": 0.63,
+   "dso": "libG4geometry.so",
+   "symbol": "G4VoxelSafety::SafetyForVoxelHeader(G4SmartVoxelHeader const*, CLHEP::Hep3Vector const&, double, G4VPhysicalVolume const&, double, double)                                                              ",
+   "category": "navigation"
+  },
+  {
+   "percent": 0.58,
+   "dso": "libG4physicslists.so",
+   "symbol": "G4UserSpecialCuts::PostStepGetPhysicalInteractionLength(G4Track const&, double, G4ForceCondition*)                                                                                                      ",
+   "category": "physics lists"
+  },
+  {
+   "percent": 0.58,
+   "dso": "libG4processes.so",
+   "symbol": "G4VMultipleScattering::AlongStepDoIt(G4Track const&, G4Step const&)                                                                                                                                     ",
+   "category": "EM physics"
+  },
+  {
+   "percent": 0.57,
+   "dso": "libG4processes.so",
+   "symbol": "G4NeutronInelasticXS::GetElementCrossSection(G4DynamicParticle const*, int, G4Material const*)                                                                                                          ",
+   "category": "hadronic physics"
+  },
+  {
+   "percent": 0.54,
+   "dso": "libCLHEP-2.4.7.2.so",
+   "symbol": "CLHEP::RandGaussQ::transformQuick(double)                                                                                                                                                               ",
+   "category": "random numbers and CLHEP"
+  }
+ ],
+ "slurm_job_id": "62935811",
+ "git_commit": "c9bcd33e758517dc2bdae3163caab9edbe7d4d8f",
+ "image_digest": null,
+ "host": null
+}
