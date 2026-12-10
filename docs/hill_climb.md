@@ -38,8 +38,9 @@ other rows are imported from earlier ColliderML studies, with the timing convent
 | Geant4, the full stack with the slab walk and the track records of the truth handler in an array, without the lean step loop | 134.7 | measured, bit-identical to the same build without the change (256 events at 16 x 16 in this configuration; one thread and 16 x 16 on two more); the total below takes the change from the stacked run | 26,727 events per node-hour, long run, 83 GiB summed RSS; 134.7 on a second node; the same build without the change 142.9 and 147.2 on the same nodes ([track arrays](benchmarks/truth_track_arrays.md)) |
 | Geant4, the full stack with the slab walk, the track arrays, the lean step loop and the zero-field driver together | 122.2 | measured, bit-identical to the same build with the slab walk alone (256 golden and 4,096 new events at 16 x 16 on the seeding patch) | 29,455 events per node-hour, mean of two long runs on two nodes (121.2 and 123.2), 84 GiB summed RSS; processes not pinned; the build with the slab walk alone in the same jobs 140.9 and 142.1 ([stacked run](benchmarks/stacked_total.md)) |
 | Geant4, the same four changes with each process pinned to its own cores | 118.5 | measured, bit-identical to the unpinned build with the slab walk alone (256 golden and 1,024 new events at 16 x 16 on the seeding patch) | 30,389 events per node-hour, mean of two long runs on two nodes, 84 GiB summed RSS; unpinned in the same jobs 121.0 and 120.2 ([pinning](benchmarks/thread_waits.md#long-pools)) |
-| Geant4, the full stack at 16 x 8 threads with every track stopped after 25.5 ns of retarded time, for the 25 ns readout window | 141.6 | measured; in the gate of decision 0010 the truth particles fail (-0.71%) and 47 of 66 quantities stay unresolved at 0.1%; not accepted and not in the total below | 25,427 events per node-hour, long run; the same build without the limit in the same job 183.5; the window as a separate step adds 4.6 node-ms, measured with 128 events per process, so start-up weighs too much ([readout window](benchmarks/readout_window.md)) |
-| Geant4, the full stack at 16 x 16 threads with the slab walk, the 25.5 ns limit and the 25 ns readout window inside the job | 113.0 | measured, two nodes; the window is bit-identical to the separate tool (256 events); timed before a check was added that costs about 0.15 more; the limit is not accepted (row above), so this is not in the total below | 31,857 events per node-hour, long run, 74 GiB summed RSS; the same without the window 112.1 in the same job ([readout window](benchmarks/readout_window.md)) |
+| Geant4, the same with late tracks stopped after 25.5 ns, their open hits completed, and the 25 ns readout window | 93.8 | measured, accepted under decision [0011](decisions/0011-late-track-limit.md) (19 pass, 0 fail, 47 unresolved in the gate of the limit alone). The output is no longer identical to stock | 38,362 events per node-hour, mean of two long runs on two nodes, 76 GiB summed RSS; the row above repeated in the same jobs 118.6 ([timing](benchmarks/window_timing.md)) |
+| Geant4, the full stack at 16 x 8 threads with every track stopped after 25.5 ns of retarded time, for the 25 ns readout window | 141.6 | measured; in the gate of decision 0010 the truth particles fail (-0.71%) and 47 of 66 quantities stay unresolved at 0.1%; not in the total below. Accepted later in another form (row above) | 25,427 events per node-hour, long run; the same build without the limit in the same job 183.5; the window as a separate step adds 4.6 node-ms, measured with 128 events per process, so start-up weighs too much ([readout window](benchmarks/readout_window.md)) |
+| Geant4, the full stack at 16 x 16 threads with the slab walk, the 25.5 ns limit and the 25 ns readout window inside the job | 113.0 | measured, two nodes; the window is bit-identical to the separate tool (256 events); timed before a check was added that costs about 0.15 more; without the rule for open hits that decision 0011 asks for, so this is not in the total below | 31,857 events per node-hour, long run, 74 GiB summed RSS; the same without the window 112.1 in the same job ([readout window](benchmarks/readout_window.md)) |
 | Geant4, as shipped (earlier figure) | 552 | withdrawn | 6,517 events per node-hour in a run of 32 events per process, see issue #12 |
 | Geant4, first optimisation round | 165 | withdrawn | 21,846 events per node-hour; a short run as well, and not yet shown equivalent to stock |
 | Digitisation and tracking | 57.5 | measured | v23 layout, 16 runs x 16 threads on CFS; 16% of the cores busy, 7.9 node-ms of CPU; not yet in the ledger (identity check pending) ([chain](benchmarks/chain.md)) |
@@ -75,13 +76,17 @@ With the track arrays of the truth handler, the lean step loop for e- and e+ and
 4.6 times the budget. With each Geant4 process pinned to its own cores it is 161.2, 4.5 times the budget. Pinning is a mode of running, and the
 code is the same. With the single run of the stages after Geant4 with faster tables, the sum is 160.3.
 With the generator compiled with `-march=znver3` without fused multiply-add and 24 runs per node, it is 158.4, 4.4 times the budget.
+With late tracks stopped and the readout window applied (decision [0011](decisions/0011-late-track-limit.md)) it is 133.7, 3.7 times the budget.
+
+This last step is of another kind. Up to 158.4, the output of Geant4 holds the same hits as stock Geant4. From 133.7 on it isn't identical to stock any more: late hits and late truth particles are missing by definition, and stopped tracks change the
+random numbers of later ones. The stages after Geant4 were timed on files without the window, and so was the test that found all 660 published files identical. Both still have to be repeated with the window. The files of Geant4 are 21% smaller with it.
 
 | Packed chain today | node-ms per event |
 |---|---|
 | Generation, process rebuilt with Ninja, `-O3 -march=znver3` without fused multiply-add, 24 runs per node | 26.4 |
-| Geant4: three exact speedups, link-time optimisation, profile guidance, TLS preload, name order, TBB allocator, 16 x 16 threads, slab walk, track arrays, lean step loop, zero-field driver, pinned processes | 118.5 |
-| Stages after Geant4, changed code, new particle writer, faster tables | 13.5 |
-| Total (sum of separate measurements) | 158.4 |
+| Geant4: three exact speedups, link-time optimisation, profile guidance, TLS preload, name order, TBB allocator, 16 x 16 threads, slab walk, track arrays, lean step loop, zero-field driver, pinned processes, limit on late tracks with the 25 ns readout window | 93.8 |
+| Stages after Geant4, changed code, new particle writer, faster tables; timed without the window | 13.5 |
+| Total (sum of separate measurements) | 133.7 |
 
 The stages after Geant4 were timed in job 62967900, as one chain on one node without dropping cached pages. The exact sum is 13.48. Only one such run
 exists, and two earlier chains differed by 0.9 from each other. A second arm with the cache drop was not run in that job.
@@ -91,23 +96,27 @@ The same jobs gave 20.6 without the new writer and allocator, and the published 
 left out, the cache drop included. About 6 of the step from 25.1 comes from the writer and allocator, and the rest was already there in the reference chain of these jobs. The writer is a preloaded library until the tracking image holds it. The figure of 25.1 is from job 62938932, which didn't drop
 the cached pages between stages ([repeat](benchmarks/chain_repeat.md)).
 
-The Geant4 figure is the mean of two long runs with pinned processes, one on each node ([pinning](benchmarks/thread_waits.md#long-pools)). Unpinned
-pools in the same jobs gave 121.0 and 120.2. The earlier figure of 122.2 is from the unpinned [stacked run](benchmarks/stacked_total.md).
+The Geant4 figure is the mean of two long runs with pinned processes, one on each node, which gave 94.7 and 93.0 ([timing](benchmarks/window_timing.md)). Without the limit and the window the same jobs gave 118.6. The official figure
+before this one was 118.5, from two other nodes ([pinning](benchmarks/thread_waits.md#long-pools)). Unpinned
+pools in the jobs of that page gave 121.0 and 120.2. The earlier figure of 122.2 is from the unpinned [stacked run](benchmarks/stacked_total.md).
 The earlier official figures at 16 x 16 were unpinned, so part of the step from 122.2 is the mode of running. The
 stacked run also has the build with the slab walk alone. Earlier long runs of that build gave 143.9, 140.0 and 142.7
 ([table](benchmarks/electron_step.md#time)). Without the walk, two gave 164.9 and 164.5. With 8 threads per process it measured 186.2 in job 62937844. In job
 62928027 it measured 185.5, next to 240.3 for the combined exact build. The profile was trained on 64 golden events outside the gate events.
 
 The official configuration runs with this command, with the build with the track arrays in `G5_G4_PREFIX` and `G5_DD4HEP_PREFIX`
-and the plugin of `bench/plugin` in `G5_PLUGIN_PATH`. The measured runs read the golden file `ttbar_pu0_1024.hepmc3`, and their plugin was built
-from main at `a4305ff`:
+and the plugin of `bench/plugin` in `G5_PLUGIN_PATH`. The measured runs read the golden file `ttbar_pu0_1024.hepmc3`, and their plugin has the code
+of `3727cc3`:
 
 ```bash
 G5_PRELOAD="<Geant4 libraries of the build>:<libtbbmalloc_proxy.so.2>" stack/run_in_image.sh python3 bench/bench.py throughput \
     --input <events> --result pool.json --out-dir <node-local directory> --procs 16 --threads 16 \
     --events-per-proc 1024 --same-events --seed 3001 --pin compact --slab-walk both \
-    --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on
+    --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on \
+    --late-limit 25.5 --readout-window 25 --steering-arg=--late-finish --steering-arg=hit
 ```
+
+The last line of options is the limit and the window. Without it the output has the same hits as stock, and the time is 118.5.
 
 `--pin compact` gives each process 8 cores with both hardware threads. The default, `--pin auto`, does the same for this layout.
 

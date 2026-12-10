@@ -90,14 +90,15 @@ means of that sample.
 | Does stopping late tracks change the published tables? | [test value by value](../benchmarks/late_track_test.md), 4,352 events, against late tracks tracked last | limit alone | every reconstructed value is the same. The differing columns hold truth particles or their links |
 | Do the distributions agree with stock Geant4? | gate of 80 runs | limit alone | see above |
 | How much more has to be tracked? | the same 1,024 events | rule `hit` | 280,814 steps more in 11.6 billion (0.0024%) |
-| What does it save? | [long run](../benchmarks/readout_window.md), one node per build | limit alone, earlier build | 183.5 to 141.6 node-ms per event. The rule `hit` isn't timed yet |
+| What does it save? | [long run](../benchmarks/readout_window.md), one node per build | limit alone, earlier build | 183.5 to 141.6 node-ms per event |
+| What does it save in the configuration of this decision? | [timing on two nodes](../benchmarks/window_timing.md), added after the decision | limit, rule `hit` and window on all exact options | 118.6 to 93.8 node-ms per event |
 
 ## What stays unknown
 
 - Late tracks last against the order of stock Geant4 was not compared directly. The decision doesn't rest on it, because the
   production never puts a track aside.
 - The share of added steps says how small the change is. It isn't a bound on a shift of a distribution.
-- The time per event with the rule `hit` isn't measured yet.
+- The stages after Geant4 haven't been timed on files with the window. The test that found all 660 published files identical was made without it.
 - The end of a particle can't be checked one by one, because the file has no end time.
 - Why a single particle is missing isn't known. In the value by value test with the limit alone, 20 particles are only in the reference. This is for the 256 golden events, after the particles recorded for a late hit are
   removed from both samples.

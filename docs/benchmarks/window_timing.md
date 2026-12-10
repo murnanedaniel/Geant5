@@ -1,7 +1,7 @@
 # Late-track limit and readout window on top of all exact options: time and output size
 
-WP2, measured on 2026-12-10. This is a measurement. The limit on late tracks and the readout window are not accepted, so these figures
-are not in the chain total of the [hill climb](../hill_climb.md).
+WP2, measured on 2026-12-10. The limit with the rule for late hits (arm finish) and the readout window have since been accepted in decision
+[0011](../decisions/0011-late-track-limit.md). The figure of that arm is the official one in the [hill climb](../hill_climb.md).
 
 | Arm | Options |
 |---|---|

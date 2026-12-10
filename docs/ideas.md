@@ -7,13 +7,13 @@ measurement. Research runs are not capped.
 
 | Stage | node-ms per event today |
 |---|---|
-| Generation | 28.3 |
-| Geant4 | 118.5 |
+| Generation | 26.4 |
+| Geant4, with the limit on late tracks | 93.8 |
 | Stages after Geant4 | 13.5 |
-| Chain | 160.3 |
+| Chain | 133.7 |
 | Budget | 36 |
 
-These are the figures of the [hill climb](hill_climb.md) on 2026-12-10. One percent of Geant4 is 1.18 node-ms, 0.74% of the
+These are the figures of the [hill climb](hill_climb.md) on 2026-12-10. One percent of Geant4 is 0.94 node-ms, 0.70% of the
 chain. Many gains below were estimated on the earlier chain of 285.3 node-ms (stage by stage in the table of the section
 "Can any combination reach 36?"). We marked the node-ms figures that rest on it.
 
@@ -389,7 +389,7 @@ of thousands of events at once. Source C states that standalone runs mix events 
 throughput with fewer tracks. All three reviewers arrived at the same split.
 
 At the earlier figure of 196.3 the CPU pass was about 43% of the CPU, 85 node-ms. At equal node-hour prices the GPU pass and
-its overheads had to cost under 111 node-ms per event to break even. Today the break-even is 118.5 minus the cost of the CPU
+its overheads had to cost under 111 node-ms per event to break even. Today the break-even is 93.8 minus the cost of the CPU
 pass, which nobody has timed on the current stack. With EM at 110 node-ms, a GPU node ten times as fast as a CPU node would
 have saved 99, and the next factor of ten another 10.
 
@@ -483,14 +483,15 @@ the top 15.
 ## Can any combination reach 36?
 
 Nothing measured so far reaches it. The optimistic column takes the high end of each estimate; the ideas overlap, so it
-overstates. We made it from the earlier figures in the third column and haven't derived it again.
+overstates. We made it from the earlier figures in the third column and haven't derived it again. The Geant4 row has since reached its
+optimistic value, with other changes than the ones listed there.
 
 | Stage | Today | Earlier figure | Optimistic, from the earlier figure | With | Already in today's figure |
 |---|---|---|---|---|---|
-| Generation | 28.3 | 49.6 | about 15 | N01, N09 | N01 |
+| Generation | 26.4 | 49.6 | about 15 | N01, N09 | N01 |
 | After Geant4 | 13.5 | 39.4 | about 15 | R01, R02, R03 | R01 as a cheaper perigee, faster tables ([page](benchmarks/chain_repeat.md)) |
-| Geant4 on CPU nodes | 118.5 | 196.3 | about 95 | P17, P14, S01 and one of the boundary-step ideas | S01, the slab walk (X18), X19, X25, X34 and pinning |
-| Chain | 160.3 | 285.3 | about 125 | | |
+| Geant4 on CPU nodes | 93.8 | 196.3 | about 95 | P17, P14, S01 and one of the boundary-step ideas | S01, P17, the slab walk (X18), X19, X25, X34 and pinning |
+| Chain | 133.7 | 285.3 | about 125 | | |
 
 Neon's route below that takes the EM showers off the CPU nodes at a price near 10 GPU node-ms per event (U01). Nobody
 has measured that price for this detector. Neon's own budget reaches 32 node-ms by assuming that price and a
