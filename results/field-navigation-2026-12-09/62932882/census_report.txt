@@ -1,0 +1,64 @@
+events 16
+field calls per event 48,423,664: zero field 75.6%, outside r<1200 |z|<3000 75.6%
+
+subdetector                    steps/ev charged/ev  B=0 chg   calls/ev  calls B=0 calls/chg  bound
+AV_3134!ECal_3#3!ECalBarrel_  5,468,411  1,174,261   100.0% 14,968,930 14,968,930     12.75  75.1%
+AV_3134!ECal_3#3!ECalEndcap_  3,028,928    742,751   100.0%  9,536,362  9,536,362     12.84  73.5%
+AV_3134!ECal_3#3!ECalEndcap_  1,626,312    366,086   100.0%  4,712,216  4,712,216     12.87  75.1%
+AV_3135!HCal_4#4!HCalEndcap_    662,682    231,240   100.0%  2,591,317  2,591,317     11.21  30.1%
+AV_3135!HCal_4#4!HCalBarrel_    559,775    160,095   100.0%  1,780,472  1,780,472     11.12  33.0%
+AV_3135!HCal_4#4!HCalEndcap_    518,079    182,035   100.0%  2,042,034  2,042,034     11.22  30.1%
+AV_3133!OpenDataTracker_0#0!    211,677     25,835     4.7%  3,193,068     35,126    123.59  87.5%
+AV_3133!OpenDataTracker_0#0!    178,143     48,701     2.6%  5,038,645     63,141    103.46  79.8%
+none                            109,182     62,189    87.4%  1,995,660    722,303     32.09  44.4%
+MuonSpectrometerEndCapP_6        57,450     11,910   100.0%    156,302    156,302     13.12  81.9%
+AV_3133!OpenDataTracker_0#0!     46,112     24,338     0.0%  1,989,553          0     81.75  72.2%
+Solenoid_2                       44,980     18,039     0.5%    223,512      3,365     12.39  22.2%
+MuonSpectrometerEndCapN_7        43,520      9,974   100.0%    132,679    132,679     13.30  80.5%
+MuonSpectrometerBarrel_5         32,670      1,327   100.0%     15,755     15,755     11.88  95.5%
+AV_3133!OpenDataTracker_0#0!      2,558      1,071     0.0%     21,681          0     20.24  64.6%
+BeamPipe_1                        2,183      1,393    19.9%     25,480      3,594     18.29  53.0%
+field calls charged to steps whose pre-step point has B=0: 75.9%
+
+depth of the touchable history at the post-step point of boundary steps (share per subdetector)
+  AV_3134!ECal_3#3!ECalBarrel_ mean  5.0  5:100%
+  AV_3134!ECal_3#3!ECalEndcap_ mean  5.0  5:99%
+  AV_3134!ECal_3#3!ECalEndcap_ mean  5.0  5:99%
+  AV_3135!HCal_4#4!HCalEndcap_ mean  4.7  2:7%, 5:91%
+  AV_3135!HCal_4#4!HCalBarrel_ mean  4.8  3:3%, 5:95%
+  AV_3135!HCal_4#4!HCalEndcap_ mean  4.7  0:2%, 2:7%, 5:90%
+  AV_3133!OpenDataTracker_0#0! mean  3.5  0:3%, 2:14%, 3:27%, 4:36%, 5:19%
+  AV_3133!OpenDataTracker_0#0! mean  3.4  2:20%, 3:35%, 4:25%, 5:18%
+  none                         mean  3.4  1:25%, 2:21%, 5:54%
+  MuonSpectrometerEndCapP_6    mean  3.4  1:4%, 2:9%, 3:27%, 4:59%
+
+mothers with the most boundary crossings (per event)
+       250,348  daughters     8  layer10
+       249,885  daughters     8  layer11
+       249,281  daughters     8  layer9
+       248,649  daughters     8  layer12
+       246,977  daughters     4  layer8
+       245,812  daughters     8  layer13
+       241,790  daughters     8  layer14
+       241,529  daughters     4  layer7
+       235,816  daughters     8  layer15
+       232,628  daughters     4  layer6
+       229,141  daughters     8  layer16
+       222,144  daughters     8  layer17
+       220,100  daughters     4  layer5
+       214,577  daughters     8  layer18
+       209,290  daughters     4  layer4
+
+logical volumes 89784; max depth 6; with voxels 780; field managers: Counter({'none': 89784})
+  daughters  7356 depth  2 voxels True  smartless 2.0 G4Tubs     LongStripEndcapN
+  daughters  7356 depth  2 voxels True  smartless 2.0 G4Tubs     LongStripEndcapP
+  daughters  4525 depth  3 voxels True  smartless 2.0 G4Tubs     PixelBarrel3
+  daughters  3726 depth  2 voxels True  smartless 2.0 G4Tubs     ShortStripEndcapN
+  daughters  3726 depth  2 voxels True  smartless 2.0 G4Tubs     ShortStripEndcapP
+  daughters  3017 depth  3 voxels True  smartless 2.0 G4Tubs     PixelBarrel2
+  daughters  3012 depth  2 voxels True  smartless 2.0 G4Tubs     LongStripBarrel
+  daughters  2506 depth  2 voxels True  smartless 2.0 G4Tubs     ShortStripBarrel
+  daughters  2083 depth  2 voxels True  smartless 2.0 G4Tubs     PixelEndcapN
+  daughters  2083 depth  2 voxels True  smartless 2.0 G4Tubs     PixelEndcapP
+  daughters  1857 depth  3 voxels True  smartless 2.0 G4Tubs     PixelBarrel1
+  daughters  1512 depth  2 voxels True  smartless 2.0 G4Tubs     PixelBarrel

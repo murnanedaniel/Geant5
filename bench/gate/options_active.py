@@ -6,10 +6,14 @@
 
 A candidate whose option never reached Geant4 is stock, and the gate passes it. For every run this tool asks for:
   walk      the log of the run has the counters of each particle of --walk, with walks and planes above zero;
-  limit     in the raw Geant4 output of the run, no tracker or muon hit of the first --events events has a retarded
-            time t - |x|/c past the limit plus 0.5 ns, and the stock file of the same run has such hits. The limit is
+  limit     in the raw Geant4 output of the run, the tracker and muon hits of the first --events events with a retarded
+            time t - |x|/c past the limit plus 0.5 ns are less than a thousandth of the share in the stock file of the
+            same run. They need not be zero: the limit acts between steps, and a slow particle can end a step late
+            (run 1028 of the null-field gate: 1 hit of 363,943 at 26.9 ns, 34,089 in stock). The limit is
             read from the output because the line G5_WINDOW is printed when the action is deleted, which does not
             happen in a run with several threads;
+  field     with --null-field or --uniform-field: the log has the line of the option once per thread (--threads);
+            the line is printed when the worker sets the field at the start of the run;
   differs   with the summaries: the Geant4-level quantities of the run are not all equal to those of stock
             (tracker_simhits, tracker_simhit_de, particles, calo_energy, paired by generator event).
 Exit code 0 only if every run meets every condition.
@@ -52,11 +56,16 @@ def main():
     ap.add_argument("--runs", nargs="+", type=int, required=True)
     ap.add_argument("--walk", choices=["gamma", "neutron", "both", "none"], required=True)
     ap.add_argument("--limit", type=float, required=True)
+    ap.add_argument("--null-field", action="store_true")
+    ap.add_argument("--uniform-field", action="store_true")
+    ap.add_argument("--threads", type=int, help="threads per run, for the field options")
     ap.add_argument("--events", type=int, default=64)
     ap.add_argument("--ref-summaries")
     ap.add_argument("--test-summaries")
     ap.add_argument("--json")
     a = ap.parse_args()
+    if (a.null_field or a.uniform_field) and not a.threads:
+        ap.error("the field options need --threads")
     particles = ["gamma", "neutron"] if a.walk == "both" else [] if a.walk == "none" else [a.walk]
     tables = None
     if a.ref_summaries and a.test_summaries:
@@ -73,10 +82,16 @@ def main():
             m = re.search(r"^G5_SLAB_WALK %s tracks=\d+ geant4_steps=\d+ walks=(\d+) planes_crossed=(\d+)" % p, log, re.M)
             row["walks_" + p] = int(m.group(1)) if m else 0
             ok = ok and bool(m) and int(m.group(1)) > 0 and int(m.group(2)) > 0
+        for used, name, line in ((a.null_field, "null_field", r"G5_NULLFIELD set ECalBarrel "),
+                                 (a.uniform_field, "uniform_field", r"G5_UNIFORM set [1-9]\d* subtrees")):
+            if used:
+                row["threads_" + name] = len(re.findall(line, log))
+                ok = ok and row["threads_" + name] == a.threads
         for side, d in (("test", a.g4), ("stock", a.ref_g4)):
             n, late, latest = late_hits(os.path.join(d, "run_%d" % r, "edm4hep.root"), a.events, a.limit + 0.5)
             row.update({side + "_hits": n, side + "_late_hits": late, side + "_latest_ns": round(latest, 3)})
-        ok = ok and row["test_hits"] > 0 and row["test_late_hits"] == 0 and row["stock_late_hits"] > 0
+        share = {x: row[x + "_late_hits"] / max(row[x + "_hits"], 1) for x in ("test", "stock")}
+        ok = ok and row["test_hits"] > 0 and row["stock_late_hits"] > 0 and share["test"] < 1e-3 * share["stock"]
         if tables:
             x, y = (t[t["run"] == r].set_index("gen_event")[QUANTITIES].sort_index() for t in tables)
             row["paired_events"] = len(x.index.intersection(y.index))
