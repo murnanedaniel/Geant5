@@ -125,10 +125,10 @@ With the option against the same run without it, all collections compared bit fo
 | every 20th secondary suspended once, lean e-/e+ step | 16 events, one thread | 0 | 62948900 |
 | walk and lean e-/e+ step, final version | 256 golden events, 16 x 16 | 0 | 62949487 |
 | every 20th secondary suspended once, lean e-/e+ step, final version | 16 events, one thread | 0 | 62949487 |
-FINAL4K
+| walk (official), final version, against the stored run without the option of job 62948901 | 4,096 new events, 16 x 16 | 0 | 62949488 |
 
 The walk can not be combined with the suspension test. Each row with 4,096 events excludes a rate of differing events above 0.073% at 95%, if the events are independent and
-alike the production. Both rows use the same generated events. The counters in the logs show the shortened code in use in every worker with the option and in none without it.
+alike the production. All three use the same generated events. The counters in the logs show the shortened code in use in every worker with the option and in none without it.
 
 After the first runs we added the bounds on positions, steps and momenta and two checks at the start. The rows with "final version" are with the code as it is now.
 
