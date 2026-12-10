@@ -1,0 +1,21 @@
+# Second half of born.plan, whose job was ended early to free the interactive slot: each node has the build with copied Born evaluations
+# and one other build with the same seeds. The order of the builds is the reverse of the order in born.plan. The PDF set is installed once per pack.
+0 900 flags o3 -O3
+0 900 flags born -O3
+1 900 flags born -O3
+1 900 flags bornvec -O3 -march=znver3 -ffp-contract=off
+0 4000 pack born_r0 16 16 17500 88000003 600 50 1 16
+0 4200 pack o3_r0 16 16 17500 88000003 600 50 1 16
+1 4000 pack born_r1 16 16 17500 87000003 600 50 1 16
+1 4000 pack bornvec_r1 16 16 17500 87000003 600 50 1 16
+#borncache born bornvec
+#tarball o3 $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball born $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball bornvec $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball o3_r0 /tmp/g5flags_$USER/o3.tgz
+#tarball born_r0 /tmp/g5flags_$USER/born.tgz
+#tarball born_r1 /tmp/g5flags_$USER/born.tgz
+#tarball bornvec_r1 /tmp/g5flags_$USER/bornvec.tgz
+#keep_logs o3_r0 born_r0 born_r1 bornvec_r1
+#keep_lhe o3_r0 born_r0 born_r1 bornvec_r1
+#summarise o3_r0 born_r0 born_r1 bornvec_r1
