@@ -119,7 +119,7 @@ index d1760231d..16352454b 100644
    m_outputTree->Fill();
 diff --git a/Examples/Io/Root/src/TruthPerigee.hpp b/Examples/Io/Root/src/TruthPerigee.hpp
 new file mode 100644
-index 000000000..413ba61d1
+index 000000000..82f0c0180
 --- /dev/null
 +++ b/Examples/Io/Root/src/TruthPerigee.hpp
 @@ -0,0 +1,271 @@
@@ -272,12 +272,12 @@ index 000000000..413ba61d1
 +/// Propagate to the perigee surface: the stepping loop of
 +/// Acts::Propagator<SympyStepper, VoidNavigator> with the aborters
 +/// SurfaceReached and PathLimitReached, written out for a line along z. The
-+/// steps are those of SympyStepper::step, with the same step sizes, so the
-+/// result is the same in every bit.
++/// steps are those of SympyStepper::step, with the same step sizes.
 +///
 +/// Two things are left out. The line is intersected once per step and not
 +/// twice. And a particle that has left the field for good is not followed until
-+/// its coordinates overflow.
++/// its coordinates overflow. Its angles can then differ from those of the full
++/// propagation in the last bits of the double.
 +template <typename options_t>
 +std::optional<PerigeeResult> propagateToPerigee(
 +    const Acts::Propagator<Acts::SympyStepper>& propagator,
