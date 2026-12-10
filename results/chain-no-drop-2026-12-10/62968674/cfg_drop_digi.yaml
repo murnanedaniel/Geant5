@@ -1,0 +1,61 @@
+campaign: hard_scatter
+dataset: ttbar
+version: v23
+stage: digitization
+common:
+  container: localhost/colliderml/sw:pr-8-vtxlinks-20261121b
+  container_tarball: /global/cfs/cdirs/m4958/usr/danieltm/ColliderML/images/sw_pr8_vtxlinks_20261121b.tar
+  cache_dir: /global/cfs/cdirs/m4958/usr/danieltm/ColliderML/software/colliderml-prod-container/.cache
+  output_base_dir: /pscratch/sd/d/danieltm/geant5_wp8/chain_repeat_62968674/drop
+job_config:
+  n_runs: 1000
+  runs_per_node: 8
+  time_limit: 02:00:00
+  qos: interactive
+  execution_mode: interactive
+validation_config:
+  enabled: false
+events: 1024
+threads: 4
+parquet_events_per_shard: 1280
+odd_geo_dir: /opt/odd
+digi_config: /opt/odd/config/odd-digi-geometric-config.json
+output_parquet_arrow: true
+digi: true
+reco: true
+seeding_bfield_tesla: 3.0
+seeding_require_detector_match: true
+seed_min_pt_gev: 0.65
+seed_sigma_scattering: 7.5
+vertexing: true
+vertexing_write_track_info: true
+vertexing_track_links: true
+output_tracker_surfaces: true
+digitization_seed_replay_required: true
+digitization_seed_replay:
+- runs:
+  - 0
+  - 999
+  seed_string: ttbar_v20_run{run}
+num_seeds_per_spm: 40
+output_sim_with_tracks: false
+output_particles_root: true
+output_measurements_root: true
+ambi_root_output: true
+ambi_finding_performance: true
+ambi_fitting_performance: true
+write_helix_parameters: true
+performance_metrics: true
+truth_tracking: true
+truth_tracking_fitter: kf
+truth_tracking_prefit: gx2f
+truth_tracking_root_summary: true
+output_event_tracks: true
+event_io_dir: /tmp/g5wp8chain.2n4VVN/io
+_geant5:
+  source: /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/cml_tables3/configs_production/hard_scatter/ttbar/v23/digitization_config.yaml
+  set:
+  - threads=4
+  - output_sim_with_tracks=false
+  - output_event_tracks=true
+  - event_io_dir=/tmp/g5wp8chain.2n4VVN/io

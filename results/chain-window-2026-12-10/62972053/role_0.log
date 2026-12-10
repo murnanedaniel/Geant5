@@ -1,0 +1,90 @@
+pipeline code: b76e46931f27ecd9098312baf450e6231780de5c tables: describe the cost of huge pages more exactly
+pipeline code: 9bb5c215c543e9daa915d0b6f94190cc919ebc36 tables: look up the detector collections in every chunk, check that indices stay inside their event; Pandora: require the same events in both inputs
+584e8fb8ada1276462d95b9884206bb7e5b8c9c1a7cb47e091fa780b771d166a  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/perigee/built/libRootParticleWriter.so
+97b4c9609a81d4b4b99a5e6f773e798247fedf3189dcb9dd5bd049cbc7708284  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/plugin_finish_3727cc3/libGeant5Bench.so
+d6efb2673f866b0f3f80f70c388cf22f8c59794c35f94bb9cd3d5257b7822d8b  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/builds/pgo-tls-name-tracks-5dfb0389dbec.tar
+a38a3e5cf80fc775f837b22826379060157b190761fe3449703dd83198a310bf  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/data/golden/ttbar_pu0_1024.hepmc3
+Geant4 steering: 76da112e80d4c360c94655508c5848fd5c8a4d93
+[20:22:36 nid005004] Geant4
+ARM as asked
+Geant4 files: 16, events in each: [1024]
+[20:48:37 nid005004] input in /tmp/g5window.NOB8X6/in: 82 GB
+arm new: 1 GB held on scratch, up to 457 GB to write, limit 570
+[20:48:39 nid005004] stage new_digi
+stage digi: 1024 files and 64 logs checked, 0 problems
+new_digi.json                  4.16 |   0.39   4.09  -0.43     0.08   0.04 |  0.27  4.12  0.01   0.02 | 3%
+[20:53:15 nid005004] stage new_pandora
+stage pandora: 128 files and 64 logs checked, 0 problems
+new_pandora.json               4.60 |   0.14   3.66   0.47     0.01   0.31 |  0.03  3.72  0.01   0.02 | 3%
+[20:58:19 nid005004] stage new_tables
+stage tables: 320 files and 64 logs checked, 0 problems
+new_tables.json                1.68 |   0.27   0.60   0.64     0.01   0.16 |  0.09  0.77  0.01   0.01 | 14%
+[21:00:11 nid005004] stage new_package
+stage package: 660 files and 66 logs checked, 0 problems
+new_package.json               1.87 |   0.33   0.72   0.61     0.02   0.18 |  0.13  0.93  0.03   0.02 | 32%
+[21:02:16 nid005004] check new
+new: reco/calo_cells: 66 files, 65536 rows, 65536 events
+new: reco/calo_clusters: 66 files, 65536 rows, 65536 events
+new: reco/pfos: 66 files, 65536 rows, 65536 events
+new: reco/tracker_hits: 66 files, 65536 rows, 65536 events
+new: reco/tracks: 66 files, 65536 rows, 65536 events
+new: reco/truth_tracks: 66 files, 65536 rows, 65536 events
+new: reco/vertices: 66 files, 65536 rows, 65536 events
+new: truth/generator_particles: 66 files, 65536 rows, 65536 events
+new: truth/particles: 66 files, 65536 rows, 65536 events
+new: truth/tracker_simhits: 66 files, 65536 rows, 65536 events
+new: 440 GB written
+arm ref: 1 GB held on scratch, up to 455 GB to write, limit 570
+[21:03:33 nid005004] stage ref_digi
+stage digi: 1024 files and 64 logs checked, 0 problems
+ref_digi.json                 10.04 |   0.34   8.20   1.39     0.06   0.05 |  0.23  7.14  0.01   0.11 | 25%
+[21:14:33 nid005004] stage ref_pandora
+stage pandora: 128 files and 64 logs checked, 0 problems
+ref_pandora.json               4.27 |   0.09   3.67   0.18     0.01   0.33 |  0.02  3.72  0.02   0.02 | 2%
+[21:19:14 nid005004] stage ref_tables
+stage tables: 320 files and 64 logs checked, 0 problems
+ref_tables.json                4.34 |   0.25   1.90   2.00     0.02   0.16 |  0.10  1.73  0.00   0.02 | 65%
+[21:24:00 nid005004] stage ref_package
+stage package: 660 files and 66 logs checked, 0 problems
+ref_package.json               1.71 |   0.30   0.69   0.58     0.02   0.13 |  0.15  1.02  0.03   0.01 | 23%
+[21:25:55 nid005004] check ref
+ref: reco/calo_cells: 66 files, 65536 rows, 65536 events
+ref: reco/calo_clusters: 66 files, 65536 rows, 65536 events
+ref: reco/pfos: 66 files, 65536 rows, 65536 events
+ref: reco/tracker_hits: 66 files, 65536 rows, 65536 events
+ref: reco/tracks: 66 files, 65536 rows, 65536 events
+ref: reco/truth_tracks: 66 files, 65536 rows, 65536 events
+ref: reco/vertices: 66 files, 65536 rows, 65536 events
+ref: truth/generator_particles: 66 files, 65536 rows, 65536 events
+ref: truth/particles: 66 files, 65536 rows, 65536 events
+ref: truth/tracker_simhits: 66 files, 65536 rows, 65536 events
+ref: 438 GB written
+changed against unchanged stages: 660 of 660 files identical to the reference, 660 expected
+[21:27:27 nid005004] input in /tmp/g5window.NOB8X6/in: 104 GB
+arm nowindow: 1 GB held on scratch, up to 457 GB to write, limit 570
+[21:27:28 nid005004] stage nowindow_digi
+stage digi: 1024 files and 64 logs checked, 0 problems
+nowindow_digi.json             4.28 |   0.37   4.44  -0.63     0.05   0.05 |  0.29  4.47  0.01   0.02 | 3%
+[21:32:10 nid005004] stage nowindow_pandora
+stage pandora: 128 files and 64 logs checked, 0 problems
+nowindow_pandora.json          4.60 |   0.09   3.91   0.18     0.01   0.43 |  0.02  3.92  0.06   0.02 | 3%
+[21:37:13 nid005004] stage nowindow_tables
+stage tables: 320 files and 64 logs checked, 0 problems
+nowindow_tables.json           1.72 |   0.25   0.63   0.70     0.01   0.14 |  0.10  0.80  0.03   0.01 | 17%
+[21:39:08 nid005004] stage nowindow_package
+stage package: 660 files and 66 logs checked, 0 problems
+nowindow_package.json          2.18 |   0.32   0.86   0.77     0.01   0.22 |  0.14  1.08  0.02   0.03 | 40%
+[21:41:34 nid005004] check nowindow
+nowindow: reco/calo_cells: 66 files, 65536 rows, 65536 events
+nowindow: reco/calo_clusters: 66 files, 65536 rows, 65536 events
+nowindow: reco/pfos: 66 files, 65536 rows, 65536 events
+nowindow: reco/tracker_hits: 66 files, 65536 rows, 65536 events
+nowindow: reco/tracks: 66 files, 65536 rows, 65536 events
+nowindow: reco/truth_tracks: 66 files, 65536 rows, 65536 events
+nowindow: reco/vertices: 66 files, 65536 rows, 65536 events
+nowindow: truth/generator_particles: 66 files, 65536 rows, 65536 events
+nowindow: truth/particles: 66 files, 65536 rows, 65536 events
+nowindow: truth/tracker_simhits: 66 files, 65536 rows, 65536 events
+nowindow: 457 GB written
+files without window against the earlier chain: 660 of 660 files identical to the reference, 660 expected
+[21:42:51 nid005004] job done

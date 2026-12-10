@@ -1,0 +1,40 @@
+campaign: hard_scatter
+dataset: ttbar
+version: v23
+stage: pandora_reco
+common:
+  container: ghcr.io/opendatadetector/sw:pr-8
+  container_tarball: /global/cfs/cdirs/m4958/usr/danieltm/ColliderML/stress_mu200/sw_pr8_image.tar
+  cache_dir: /global/cfs/cdirs/m4958/usr/danieltm/ColliderML/software/colliderml-prod-container/.cache
+  output_base_dir: /pscratch/sd/d/danieltm/geant5_wp8/chain_repeat_62968674/drop
+  stage_containers:
+    pandora_reco:
+      container: ghcr.io/opendatadetector/colliderml-reco:20261127
+job_config:
+  n_runs: 1000
+  runs_per_node: 8
+  time_limit: 01:00:00
+  qos: interactive
+  execution_mode: interactive
+validation_config:
+  enabled: false
+events: -1
+processes: 2
+input_name: edm4hep.root
+track_collection: ActsTracks
+max_track_sigma_pop: 999
+preload_jemalloc: true
+work_root: /pscratch/sd/d/danieltm/geant5_wp8/chain_repeat_62968674/drop/pwork
+reset_randgauss_per_event: true
+merge_slices: false
+event_tracks: true
+event_io_dir: /tmp/g5wp8chain.2n4VVN/io
+_geant5:
+  source: /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/cml_tables3/configs_production/hard_scatter/ttbar/v23/pandora_reco_config.yaml
+  set:
+  - processes=2
+  - merge_slices=false
+  - work_root=/pscratch/sd/d/danieltm/geant5_wp8/chain_repeat_62968674/drop/pwork
+  - input_name=edm4hep.root
+  - event_tracks=true
+  - event_io_dir=/tmp/g5wp8chain.2n4VVN/io
