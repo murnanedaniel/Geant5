@@ -483,8 +483,7 @@ the top 15.
 ## Can any combination reach 36?
 
 Nothing measured so far reaches it. The optimistic column takes the high end of each estimate; the ideas overlap, so it
-overstates. We made it from the earlier figures in the third column and haven't derived it again. The Geant4 row has since reached its
-optimistic value, with other changes than the ones listed there.
+overstates. We made it from the earlier figures in the third column and haven't derived it again. Geant4 has since reached its optimistic value.
 
 | Stage | Today | Earlier figure | Optimistic, from the earlier figure | With | Already in today's figure |
 |---|---|---|---|---|---|
