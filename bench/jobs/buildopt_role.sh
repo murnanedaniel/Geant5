@@ -43,8 +43,8 @@ stamp "role $role, results in $res, commit $G5_GIT_COMMIT"
 g4_patches=("$G5_REPO_DIR"/stack/patches/geant4/*.patch)
 dd_patches=(); mt_patches=()
 for p in "$G5_REPO_DIR"/stack/patches/dd4hep/*.patch; do
-    # The name-order patch is a candidate here (variants with V_DD_PATCH), not part of the reference.
-    [ "$(basename "$p")" = sd-construction-by-name.patch ] && continue
+    # These patches are candidates here (variants with V_DD_PATCH), not part of the reference.
+    case "$(basename "$p")" in sd-construction-by-name.patch|truth-handler-track-arrays.patch) continue ;; esac
     mt_patches+=("$p")
     [ "$(basename "$p")" = 0001-event-seed-per-thread.patch ] || dd_patches+=("$p")
 done
@@ -67,7 +67,7 @@ build_key() {  # build_key <variant>
       echo "base=$base_flags c=${G5_C_FLAGS:-} image=$image_digest"
       [ -n "$V_PROFILE" ] && sha256sum "${G5_PROFILE_TAR:?variant $1 needs G5_PROFILE_TAR}" | cut -d' ' -f1
       [ "$V_TREE" = "$1" ] || echo "tree=$V_TREE"
-      [ -z "$V_DD_PATCH" ] || sha256sum "$G5_REPO_DIR/$V_DD_PATCH" | cut -d' ' -f1
+      for p in $V_DD_PATCH; do sha256sum "$G5_REPO_DIR/$p" | cut -d' ' -f1; done
       echo "cxx=$V_CXX ld=$V_LD cmake=$V_CMAKE"; } | sha256sum | cut -c1-12
 }
 
@@ -75,7 +75,7 @@ build_variant() {  # build_variant <variant>: Geant4, DD4hep and, for the thread
     local v="$1" key tar t0 rc t
     key="$(build_key "$v")"; tar="$cache/$v-$key.tar"
     variant "$v"; t="$V_TREE"
-    local extra=(); [ -z "$V_DD_PATCH" ] || extra=("$G5_REPO_DIR/$V_DD_PATCH")
+    local extra=() p; for p in $V_DD_PATCH; do extra+=("$G5_REPO_DIR/$p"); done
     export G5_CXX_FLAGS="$base_flags${V_CXX:+ $V_CXX}" G5_LD_FLAGS="$V_LD" G5_CMAKE_EXTRA="$V_CMAKE"
     echo "variant $v key $key cxx='$G5_CXX_FLAGS' ld='$G5_LD_FLAGS' cmake='$G5_CMAKE_EXTRA'" > "$res/build_$v.status"
     if [ -f "$tar" ]; then

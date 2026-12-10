@@ -62,7 +62,7 @@ for v in SLURM_JOB_ID SLURM_JOB_NAME SLURM_NODELIST G5_SKIP_DIGEST_CHECK G5_G4_P
 done
 if [ -z "${G5_GIT_COMMIT:-}" ] && command -v git >/dev/null 2>&1; then
     c="$(git -C "$repo" rev-parse HEAD 2>/dev/null || true)"
-    d="$(git -C "$repo" status --porcelain 2>/dev/null | head -1)"
+    d="$(git -C "$repo" status --porcelain 2>/dev/null | sed -n 1p)"
     [ -n "$c" ] && envs+=(-e "G5_GIT_COMMIT=${c}${d:+-dirty}")
 fi
 
