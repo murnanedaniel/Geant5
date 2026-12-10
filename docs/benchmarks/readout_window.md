@@ -12,43 +12,47 @@ The retarded time of a point is `t - |x| / c`, with `x` from the detector origin
 
 | Item | Time | Position | Kept when |
 |---|---|---|---|
-| tracker or muon hit | stored hit time, the energy-weighted mean of the merged steps | stored hit position, the same mean | retarded time at most 25 ns |
+| tracker or muon hit | stored hit time, the energy-weighted mean of the merged steps | stored hit position, half way between the start and the end of the merged steps | retarded time at most 25 ns |
 | calorimeter contribution | stored time, the end of the step | the cell, since the file stores no step position | retarded time at most 25 ns |
 | calorimeter cell | | | it keeps at least one contribution; its energy is the sum of those kept |
-| truth particle | birth time | birth vertex | retarded time at most 25 ns, and the keep rule below |
+| truth particle | birth time | birth vertex | retarded time at most 25 ns |
 
 The calorimeter digitisation still applies its own 10 ns window to what is left.
 
-### Particles that were kept for a late hit
+### Particles recorded for a late hit
 
-DD4hep writes a truth particle when it has enough energy or when it made a hit. Some particles born inside the
-window are in the file only because of a hit past it. With the hit gone they have no reason to stay, and a
-simulation that stops late tracks would not have written them. The tool therefore applies the keep rule of DD4hep
-again, with the hits inside the window:
+DD4hep writes a truth particle when it has enough energy or when it made a hit. Some particles born inside the window
+are in the file only because of a hit past it. Decision 0010 removes particles born after the window, so these stay:
+that is the default of the tool.
 
-| Particle made in the simulation | Kept when |
+A simulation that stops late tracks never makes the late hit, and does not write such a particle. The two samples of
+the gate therefore differ in their truth record by construction. `--keep-rule` removes these particles from the
+reference as well. It applies the rule of DD4hep again, with the hits inside the window. It is not part of
+decision 0010, and we give its gate as a separate comparison.
+
+| Particle made in the simulation | Kept by `--keep-rule` when |
 |---|---|
 | any | it made a tracker or muon hit inside the window itself |
 | born in the tracker volume (r at most 1,080 mm, \|z\| at most 3,030 mm) | it has a calorimeter contribution inside the window, or more than 100 MeV |
 | born outside that volume | it has a calorimeter contribution inside the window and more than 100 MeV |
 
-Generator particles born inside the window always stay. This second step follows from applying the window to the
-hits, but decision 0010 does not spell it out. `--birth-only` switches it off.
-
-The file does not say whether a contribution is the particle's own or comes from a secondary that was not written.
-The tool counts both, so a few particles stay that the simulation would have left out. The proof below gives their
-number.
+Generator particles born inside the window always stay. The file does not say whether a contribution is the particle's
+own or comes from a secondary that was not written. The tool counts both.
 
 ### Links
 
 - A kept particle whose parents were all removed is linked to the nearest kept ancestors.
-- A kept hit or contribution of a removed particle goes to the nearest kept ancestor, as DD4hep does for particles
-  it does not write.
-- The retarded time does not decrease from parent to child, so a hit inside the window cannot belong to a particle
-  born past it. The tool counts such hits (`hits_of_late_particles`).
+- A kept hit or contribution of a removed particle goes to the nearest kept ancestor, counted in generations. Of
+  several at the same distance it is the first in the record.
 - A kept hit without a kept ancestor stops the tool with an error.
 - End points, end times and status bits of the particles are copied unchanged. The end of a particle can therefore
   lie past the window.
+
+The retarded time does not decrease from parent to child. A contribution is placed at the centre of its cell, though,
+so it can lie just inside the window while its particle was born just past it. `--trace` prints these cases.
+In the 160 Geant4 files of the gate there are five, one in the reference and four in the candidate. All are energy
+deposits of at most 0.8 MeV in the barrel ECal, less than 0.006 ns from the edge, by particles born at 25.001 to
+25.005 ns.
 
 `bench/window/test_readout_window.py` tests each of these rules on small events.
 
@@ -56,43 +60,87 @@ number.
 
 `stack/ddsim_golden.py --late-limit 25.5` stops a track at the end of the step that takes it past the limit, and
 drops a track born past it before its first step (`bench/plugin/src/Geant5Window.cpp`). Retarded time does not
-decrease along a track or from a track to its secondaries, so such a track cannot contribute inside the limit any
-more. The limit is 0.5 ns wider than the window, because the window uses the cell position and Geant4 the position
-of the step. The margin covers the distance between the two. The energy of a stopped track is
-not deposited.
+decrease along a track or from a track to its secondaries. The energy of a stopped track is not deposited.
+
+The limit is 0.5 ns wider than the window, because Geant4 uses the position of the step and the window uses the stored
+position of the hit.
+
+**Calorimeter.** DD4hep looks up the cell at the middle of the step, and stores the time of its end. If a step starts
+past the limit, every point on it has a retarded time past the limit as well. The stored value can only be lower by
+the distance from that point to the centre of the cell. We checked 2,000 stored cells per calorimeter against the
+geometry: each one lies on a node of the grid, in the middle of the sensitive layer.
+
+| Calorimeter | Cell (mm) | Sensitive layer (mm) | Largest distance to the centre (mm) | In time (ns) |
+|---|---|---|---|---|
+| ECal | 5.1 x 5.1 | 0.5 | 3.6 | 0.012 |
+| HCal | 30 x 30 | 3.0 | 21.3 | 0.071 |
+
+The margin is seven times the larger one.
+
+**Tracker and muon system.** DD4hep merges the steps of one track in one sensor to one hit. It stores the
+energy-weighted mean time and the point half way between the start and the end. A hit can therefore have steps on both
+sides of the limit, and the limit then changes its energy, time and position. No bound on the cell covers this, so we
+measured it, as described below.
 
 ## Use
 
 | Where | How |
 |---|---|
 | production chain and gate | `G5_WINDOW=25 G5_WINDOW_BIN=<program>` for `bench/gate/reference_chain.sh`: every Geant4 file passes the window before the tracking starts |
+| truth rule | `G5_WINDOW_TRUTH=birth` (default) or `keep-rule` |
 | Geant4 | `--late-limit 25.5` for `stack/ddsim_golden.py` or `bench/bench.py`; `G5_STEERING_ARGS` for the gate sample |
 | build | `bench/window/build.sh <dir>` in the image |
 
 The reference and the candidate of a gate pass the same program with the same setting.
 
-## Is the limit exact inside the window?
+### Late tracks stopped against late tracks deferred
 
 Two modes share every random number of the early tracks. With the limit, late tracks are stopped. With
-`--late-defer` they are put aside and followed after all others, so nothing is left out. Whatever the window keeps
-must be the same in both. We ran 16 golden events in each mode, one thread, with the window applied to both
-(`bench/window/same_window.py`; job 62936092 and login node):
+`--late-defer` they are put aside and followed after all others. We ran 16 golden events in each mode, one thread,
+with the window applied to both (`bench/window/same_window.py`; job 62936092 and login node). The comparison covers
+every stored field and relation of the hits, cells, contributions and particles. It leaves out the order of the items
+and the event header, which holds a time stamp.
 
-| Inside the window, 16 events | Number | Only with the limit | Only with late tracks followed |
+| Inside the window, 16 events | Number with the limit | Only with the limit | Only with late tracks deferred |
 |---|---|---|---|
-| tracker hits | 51,072 | 0 | 0 |
-| muon hits | 26,212 | 0 | 0 |
-| calorimeter cells | 494,389 | 0 | 0 |
-| calorimeter contributions, with their particle | 2,941,770 | 1 | 1 |
-| truth particles | 85,133 | 0 | 1 |
+| tracker hits, with momentum, path length, flags and particle | 51,072 | 0 | 0 |
+| muon hits, same fields | 26,212 | 0 | 0 |
+| calorimeter cells, with energy and position | 494,389 | 0 | 0 |
+| calorimeter contributions, with their particle | 2,941,770 | 98 | 98 |
+| truth particles | 85,136 | 0 | 670 |
 
-Hits, cells and energies are bit-identical in all 16 events. In one event a particle stays in the second mode for a
-contribution of one of its secondaries, as described under the keep rule, and that contribution is linked to it
-instead of its parent. The end points of 236 particles differ, since the limit ends those tracks earlier.
+The 670 particles, 42 per event, are the ones recorded for a late hit. The 98 contributions have the same cell, energy
+and time on both sides. Their particle differs, because it is one of those 670 in the second mode and its nearest
+recorded ancestor with the limit. Lists of parents and daughters differ for the same reason. With `--keep-rule` on
+both sides, one particle and one contribution link are left.
 
-This comparison has a blind spot. Both modes act on the same tracks at the same step, so a fault in the choice of
-what is stopped would be the same on both sides. An earlier version of the limit had such a fault
-([neutron page](neutrons.md)). The comparison with the stock reference below covers it.
+The limit ends some tracks earlier by construction. End point, end momentum or simulator status differ for 237 of the
+particles in both samples.
+
+### Hits with steps on both sides of the limit
+
+The comparison above has a blind spot. DD4hep closes a hit when the next step belongs to another track. A deferred
+track therefore starts a new hit when it resumes, where stock Geant4 would have continued the old one. Both modes cut
+such a hit at the same step. `--late-observe 25.5` changes nothing in stock transport and prints each hit that the
+limit would cut, with its values before and after. We ran it on 1,024 events (job 62944037).
+
+| 1,024 events of stock Geant4 | Tracker | Muon system |
+|---|---|---|
+| hits with steps on both sides of the limit | 5 | 373 |
+| of these, inside the window with all steps and when cut | 0 | 17 |
+| inside the window only when cut | 0 | 14 |
+| inside the window only with all steps | 0 | 0 |
+
+No tracker hit inside the window changes. In the muon system the limit changes 17 hits and adds 14, out of about 1.7
+million. The changed hits lose 6% of their energy in the median and 35% at most. Their time moves by 0.07 ns in the
+median and 1.4 ns at most. So the limit is exact inside the window for the tracker in this sample, and not for the
+muon system. The chain after Geant4 makes no table of muon hits.
+
+A hit that starts past the limit could also have a stored time inside the window, since its position is a mean. None
+does: the lowest value is 25.5004 ns.
+
+A fault in the choice of what is stopped would be the same in both modes of the first test. An earlier version of the
+limit had such a fault ([neutron page](neutrons.md)). The comparison with the stock reference below covers it.
 
 ## Gate
 
@@ -106,6 +154,7 @@ the job and again in the evaluation, and without its pass there is no verdict. F
 |---|---|---|
 | log of Geant4 | `G5_WINDOW limit_ns=25.5` with the numbers of stopped tracks and of late births above zero | no limit, clean end |
 | tracker hits past 25 ns in the output of Geant4, before the window | below 1% | above 3% |
+| window and truth rule in the counters of the tool | as asked for | as asked for |
 
 The stepping action records the limit it used, so the log line does not repeat the option. The second row does not
 depend on the log at all. `bench/window/test_limit_check.py` tests each way to fail, the plain build as a
@@ -118,15 +167,17 @@ All 80 runs pass. The candidate logs show more than 15 million stopped tracks in
 | candidate | 0.17 to 0.19 |
 | reference | 8.3 to 8.7 |
 
-The first eight runs were made before
-the log line existed. We repeated them with it (job 62938181): every count after the window is equal in all eight, and 48
-events compared bit by bit are identical.
+The first eight runs were made before the log line existed, so the evidence is 72 original logs and 8 repeats with the
+line (job 62938181). Every count after the window is equal in the eight pairs, and 48 events compared bit by bit, from
+two of the runs, are identical.
 
 ### Are the files complete?
 
-`bench/gate/check_outputs.py` reads every table of every run in full, counts the events at each stage and searches the
+`bench/gate/check_outputs.py` asks for each table by name, reads every one in full, counts the events at each stage and searches the
 logs for write errors. A failed write would otherwise look like a shift in the physics. Both samples pass for
-all 80 runs. `bench/gate/test_check_outputs.py` damages a small sample in eight ways and finds each one.
+all 80 runs. A summary now carries the SHA-256 of the tables it was made from, and the check compares them, so a summary of another
+production cannot pass. RECHECK_HERE `bench/gate/test_check_outputs.py` damages a small sample in eleven ways, and the
+check fails each time.
 
 ### Result on 80 runs
 
@@ -163,21 +214,21 @@ are expected beyond two. The largest unresolved shifts are 0.20%, in the mean re
 intervals of 0.22% and 0.30%.
 
 A limit that stops too much shows first just below the edge of the window, so we look there as well
-(`bench/window/edge_hist.py`). Tracker simhits per event:
+(`bench/window/edge_hist.py`). The events are paired by their position in the generator file. Tracker simhits per event:
 
 | Retarded time (ns) | Reference | With the limit | Shift (%) | Standard error (%) |
 |---|---|---|---|---|
-| 0 to 5 | 3,058.9 | 3,059.1 | +0.01 | 0.12 |
-| 5 to 10 | 318.0 | 318.1 | +0.03 | 0.15 |
-| 10 to 15 | 181.8 | 181.8 | +0.01 | 0.16 |
-| 15 to 20 | 120.3 | 120.4 | +0.08 | 0.17 |
-| 20 to 22 | 39.4 | 39.4 | -0.03 | 0.20 |
-| 22 to 23 | 18.1 | 18.0 | -0.16 | 0.24 |
-| 23 to 24 | 16.4 | 16.4 | +0.01 | 0.25 |
-| 24 to 24.5 | 7.66 | 7.66 | +0.11 | 0.29 |
-| 24.5 to 25 | 7.35 | 7.39 | +0.50 | 0.29 |
+| 0 to 5 | 3,058.9 | 3,059.1 | +0.01 | 0.03 |
+| 5 to 10 | 318.0 | 318.1 | +0.03 | 0.08 |
+| 10 to 15 | 181.8 | 181.8 | +0.01 | 0.10 |
+| 15 to 20 | 120.3 | 120.4 | +0.08 | 0.11 |
+| 20 to 22 | 39.4 | 39.4 | -0.03 | 0.15 |
+| 22 to 23 | 18.1 | 18.0 | -0.16 | 0.20 |
+| 23 to 24 | 16.4 | 16.4 | +0.01 | 0.20 |
+| 24 to 24.5 | 7.66 | 7.66 | +0.11 | 0.25 |
+| 24.5 to 25 | 7.35 | 7.39 | +0.50 | 0.26 |
 
-There is no deficit below the edge. The last bin is 1.7 standard errors high.
+There is no deficit below the edge. The last bin is 1.9 standard errors high.
 
 Muon hits are not a quantity of the gate. Tracker and muon hits together, counted by the window tool on all 80 runs,
 are 6,593.2 per event in the reference and 6,592.4 with the limit.

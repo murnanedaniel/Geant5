@@ -3,7 +3,7 @@
 #   window_truth_node.sh <result dir> <cand g4 dir> <ref g4 dir> <events per run> <run id>...
 # The window and the digitisation stage run for both samples at once in node-local /tmp (memory), and only the
 # summaries, the counters (window.json) and the results of the checks are kept. Pandora does not run: the cells and
-# the particle-flow objects do not depend on the truth rule. Environment as bench/jobs/window_gate_node.sh.
+# the particle-flow objects do not depend on the truth rule. At most 5 runs per node: 10 ran out of memory. Environment as bench/jobs/window_gate_node.sh.
 # G5_OBSERVE_EVENTS=<n>: also run stock Geant4 with --late-observe on the first n events of the first run id.
 res="${1:?result dir}"; g4c="${2:?cand g4}"; g4r="${3:?ref g4}"; ev="${4:?events}"; shift 4
 source "$(dirname "${BASH_SOURCE[0]}")/node_setup.sh"

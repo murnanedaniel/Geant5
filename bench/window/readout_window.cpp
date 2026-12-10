@@ -2,6 +2,7 @@
 //
 //   readout_window <in.root> <out.root> [--window NS] [--keep-rule] [--trace] [--stats out.json]
 //   An output name of "none" writes no file: counters and trace only.
+//   The statistics file holds the counters, and the number of particles kept in every event in file order.
 //
 // Retarded time of a point: t - |x| / c, with x from the detector origin and c = 299.792458 mm/ns. An item
 // belongs to the dataset when its retarded time is at most the window (25 ns):
@@ -249,6 +250,7 @@ int main(int argc, char** argv) try {
   }
   if (out.empty() || in == out) throw std::runtime_error("usage: readout_window <in.root> <out.root> [--window NS] [--keep-rule] [--trace] [--stats FILE]");
   if (!(window > 0)) throw std::runtime_error("the window must be positive");
+  std::vector<long> perEvent;  // particles kept, in the order of the file
   podio::ROOTReader reader;
   reader.openFile(in);
   std::unique_ptr<podio::ROOTWriter> writer;
@@ -262,6 +264,7 @@ int main(int argc, char** argv) try {
         const podio::Frame g = apply(f, window, keepRule);
         if (writer) writer->writeFrame(g, c);
         ++n["events"];
+        perEvent.push_back(long(g.get<edm4hep::MCParticleCollection>("MCParticles").size()));
       } else if (writer) writer->writeFrame(f, c);
     }
   }
@@ -273,11 +276,14 @@ int main(int argc, char** argv) try {
                         "hits_with_several_ancestors", "hits_owner_changed"})
     json += ", \"" + std::string(k) + "\": " + std::to_string(n[k]);
   json += "}";
+  std::string list;
+  for (long k : perEvent) list += (list.empty() ? "" : ", ") + std::to_string(k);
+  const std::string full = json.substr(0, json.size() - 1) + ", \"particles_per_event\": [" + list + "]}";
   std::cout << "G5_READOUT_WINDOW " << json << std::endl;
   if (!stats.empty()) {
     FILE* f = std::fopen(stats.c_str(), "w");
     if (!f) throw std::runtime_error("cannot write " + stats);
-    std::fprintf(f, "%s\n", json.c_str());
+    std::fprintf(f, "%s\n", full.c_str());
     if (std::fclose(f) != 0) throw std::runtime_error("cannot write " + stats);
   }
   return 0;
