@@ -76,9 +76,14 @@ def parse_args(argv=None):
                          "predicted and compared with the stock run (shadow), track starts shifted by a rounding error (nudge)")
     ap.add_argument("--slab-walk-log", default=None, metavar="DIR",
                     help="test of --slab-walk: write every interaction point and the state of the random engine")
+    ap.add_argument("--slab-check", default=None, metavar="REGION",
+                    help="test: are the staves of the regions that start with this name stacks of slabs that the walk could cross (X28)")
     ap.add_argument("--zero-field", choices=["on", "check"], default=None,
                     help="shorten the field integration where the field is exactly zero, with the same bits (docs/ideas.md, X34); "
                          "check: the stock code answers, the shortened code runs next to it and is compared")
+    ap.add_argument("--constant-field", choices=["on", "check"], default=None,
+                    help="do not ask DD4hep for the field inside the solenoid, where it is constant, with the same bits (docs/ideas.md, X35); "
+                         "check: as for --zero-field")
     ap.add_argument("--zero-field-study", default=None, metavar="EVERY,MAX",
                     help="study: compare a shortened field integration in zero field with the stock one, record and replay (X34)")
     ap.add_argument("--electron-manager", choices=["lean", "stock", "shadow"], default=None,
@@ -255,7 +260,7 @@ def build(a):
     if a.slab_walk and (a.hepem or a.suspend_test):
         raise SystemExit("--slab-walk is not tested with --hepem or --suspend-test")
     if (a.bench_json or a.kill_calo or a.suspend_test or a.slab_trace or a.late_limit > 0 or a.late_observe > 0
-            or a.slab_walk or a.range_census or a.electron_manager or a.zero_field or a.zero_field_study
+            or a.slab_walk or a.range_census or a.electron_manager or a.zero_field or a.slab_check or a.constant_field or a.zero_field_study
             or a.readout_window > 0 or a.time_output or a.hit_record
             or a.census or a.null_field is not None or a.uniform_field is not None):
         # Load the plugin library here, in the main thread. Left to the plugin service, the
@@ -298,10 +303,14 @@ def build(a):
             kernel.physicsList().adopt(ph)
 
         sim.physics.setupUserPhysics(setup_electron_manager)
-    if a.zero_field and a.zero_field_study:
-        raise SystemExit("--zero-field and --zero-field-study both replace the integration driver")
-    if a.zero_field:
-        sim.action.run = ("G5ZeroFieldRunAction/G5ZeroField", {"Check": int(a.zero_field == "check")})
+    if a.slab_check:
+        sim.action.run = ("G5SlabCheckRunAction/G5SlabCheck", {"Prefix": a.slab_check})
+    if (a.zero_field or a.constant_field) and a.zero_field_study:
+        raise SystemExit("--zero-field, --constant-field and --zero-field-study replace the integration driver")
+    if a.zero_field or a.constant_field:
+        sim.action.run = ("G5ZeroFieldRunAction/G5ZeroField",
+                          {"Zero": int(a.zero_field is not None), "Check": int(a.zero_field == "check"),
+                           "Constant": {None: 0, "on": 1, "check": 2}[a.constant_field]})
     if a.zero_field_study:
         every, most = (int(v) for v in a.zero_field_study.split(","))
         sim.action.run = ("G5ZeroFieldStudyRunAction/G5ZeroFieldStudy", {"RecordEvery": every, "RecordMax": most})

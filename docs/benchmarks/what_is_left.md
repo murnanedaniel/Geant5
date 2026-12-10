@@ -7,7 +7,7 @@ configuration we would run, with the late limit and the readout window:
 - slab walk, lean e-/e+ step and zero-field shortcut
 - 25.5 ns limit and 25 ns readout window in the job
 
-Only changes with bit-identical output are considered. Nothing on this page is implemented.
+Only changes with bit-identical output are considered. The shares and estimates are from before any of the candidates was tried. What the tests gave is under [Tested since](#tested-since).
 
 ## Limit of this measurement
 
@@ -110,6 +110,16 @@ most others.
 5. `G4UrbanMscModel::SampleCosineTheta` takes 3.9% and evaluates up to ten exponentials and logarithms, several of them independent of each other. The fluctuation model
    has a loop with one division per random number. Two values per instruction with the same operations should give the same bits, which a test has to confirm. How much this saves is the least certain
    number in the table. A replay of recorded calls would tell in a day.
+
+## Tested since
+
+- Candidate 1 is built, off by default. The [constant field](constant_field.md) is bit-identical and saves 1.2% of the event-loop CPU time on average, less than the 1.5% to 2% estimated here.
+- Candidate 5 is stopped. A [replay](short_tests.md) with two values per instruction saves about 0.6% of an event for the scattering angle and nothing for the fluctuation loop.
+  We had asked for 1.0%. The 7.1% in the table is the whole time of these functions, and most of it cannot go this way.
+- For candidate 2 the [geometry check](short_tests.md) passed: the HCal is a stack of slabs as the walk needs it. The walk is not extended yet.
+- With these two results the five give 4% to 6% together. Measured against the official figure, that would be 115 to 118 node-ms per event, with the event loop at 96% of the node time.
+
+## Order
 
 We would start with the constant field, because its check exists. The short tests for the HCal walk and for the scattering angle can run beside it.
 

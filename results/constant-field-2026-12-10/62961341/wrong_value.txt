@@ -1,0 +1,15 @@
+G5_CONSTANT_FIELD_DIFFER accurate px stock 0x1.96a91cac36e0cp+0 shortened 0x1.96a91cac36e0bp+0 step 0x1.702082691292p+1
+G5_CONSTANT_FIELD_DIFFER accurate ux stock 0x1.4da307dcffe64p-1 shortened 0x1.4da307dcffe63p-1 step 0x1.702082691292p+1
+G5_CONSTANT_FIELD_DIFFER chord ekin stock 0x1.7976b831f5899p-5 shortened 0x1.7976b831f5897p-5 step 0x1.b3256ffc7c6abp-2
+G5_CONSTANT_FIELD_DIFFER chord px stock 0x1.13fd11160efd3p-3 shortened 0x1.13fd11160efd2p-3 step 0x1.b3256ffc7c6abp-2
+G5_CONSTANT_FIELD_DIFFER chord py stock 0x1.280e047246bf8p-3 shortened 0x1.280e047246bf7p-3 step 0x1.b3256ffc7c6abp-2
+G5_CONSTANT_FIELD_DIFFER chord py stock -0x1.8a45a1d3a6858p-4 shortened -0x1.8a45a1d3a6856p-4 step 0x1.26dc2e4d29ebcp-3
+G5_CONSTANT_FIELD_DIFFER chord uy stock -0x1.7fcb0131d28c8p-4 shortened -0x1.7fcb0131d28c6p-4 step 0x1.26dc2e4d29ebcp-3
+G5_CONSTANT_FIELD_DIFFER chord uz stock 0x1.d130575fb67d3p-2 shortened 0x1.d130575fb67d4p-2 step 0x1.b3256ffc7c6abp-2
+G5_CONSTANT_FIELD region r < 1159.999 mm, -2999.9989999999998 < z < 2999.9989999999998 mm, B = (0x0p+0, 0x0p+0, 0x1.89374bc6a7efap-9), 1226100 points agree
+G5_SLAB_WALK gamma tracks=0 geant4_steps=0 walks=0 planes_crossed=0 stopped_at_window=0
+G5_SLAB_WALK neutron tracks=0 geant4_steps=0 walks=0 planes_crossed=0 stopped_at_window=0
+G5_ZERO_FIELD no fused multiply-add in /tmp/g5install/bo-pgo-tls-name-tracks-g4/lib/libG4geometry.so /tmp/g5wp10cf/broken/libGeant5Bench.so
+G5_ZERO_FIELD REFUSED: 12368 of 40000 made-up calls in the constant field differ from the stock driver
+G5_ZEROFIELD solenoid inner 3 T r 1160 mm, outer 0.5 T r 1200 mm, z -3000 to 3000 mm
+rc=133
