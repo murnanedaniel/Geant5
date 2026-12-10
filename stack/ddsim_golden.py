@@ -93,6 +93,15 @@ def parse_args(argv=None):
                     help="with --range-census: check the random engine for every N-th neutral track id")
     ap.add_argument("--late-observe", type=float, default=0.0, metavar="NS",
                     help="change nothing, but print every tracker hit that --late-limit NS would cut short")
+    ap.add_argument("--late-finish", default=None, choices=["visit", "hit"],
+                    help="with --late-limit: a track past the limit first completes its tracker and muon hits from before it. visit: until it "
+                         "leaves the sensor. hit: until DD4hep closes the hit (Geant5Window.cpp)")
+    ap.add_argument("--hit-record-trace", default=None, metavar="EVENT,TRACK", help="with --hit-record: print every step of this track")
+    ap.add_argument("--hit-record-rules", action="store_true",
+                    help="with --hit-record in stock transport: also record DIR_visit and DIR_hit, for the two rules of --late-finish")
+    ap.add_argument("--hit-record", default=None, metavar="DIR",
+                    help="change nothing, but write every tracker and muon hit with all its steps and with those up to 25.5 ns "
+                         "(G5HitRecordAction of bench/plugin, read by bench/window/hit_record_check.py)")
     ap.add_argument("--late-defer", action="store_true",
                     help="test mode of --late-limit: track those tracks after all others instead of stopping them")
     ap.add_argument("--readout-window", type=float, default=0.0, metavar="NS",
@@ -198,6 +207,10 @@ def build(a):
         raise SystemExit("--late-observe measures stock transport: not with --late-limit")
     if a.late_defer and not a.late_limit > 0:
         raise SystemExit("--late-defer needs --late-limit")
+    if a.late_finish and (a.late_defer or not a.late_limit > 0):
+        raise SystemExit("--late-finish needs --late-limit, without --late-defer")
+    if a.hit_record_rules and (a.late_limit > 0 or not a.hit_record):
+        raise SystemExit("--hit-record-rules needs --hit-record, without --late-limit")
     if a.late_limit > 0 and a.hepem:
         raise SystemExit("--late-limit was not tested with --hepem: G4HepEm steps its tracks outside the stepping action")
     if a.woodcock and not a.hepem:
@@ -243,7 +256,7 @@ def build(a):
         raise SystemExit("--slab-walk is not tested with --hepem or --suspend-test")
     if (a.bench_json or a.kill_calo or a.suspend_test or a.slab_trace or a.late_limit > 0 or a.late_observe > 0
             or a.slab_walk or a.range_census or a.electron_manager or a.zero_field or a.zero_field_study
-            or a.readout_window > 0 or a.time_output
+            or a.readout_window > 0 or a.time_output or a.hit_record
             or a.census or a.null_field is not None or a.uniform_field is not None):
         # Load the plugin library here, in the main thread. Left to the plugin service, the
         # first load happens inside the worker threads and the run can hang before the
@@ -295,10 +308,18 @@ def build(a):
     if a.kill_calo:
         # First in the stepping sequence. Setting sim.action.step again appends.
         sim.action.step = ("G5KillCaloAction/G5KillCalo", {})
+    if a.hit_record:
+        # Before the action of --late-limit, which changes the status of the track.
+        finish = {None: 0, "visit": 1, "hit": 2}
+        for rule in ([None, "visit", "hit"] if a.hit_record_rules else [a.late_finish]):
+            out = os.path.abspath(a.hit_record) + ("_" + rule if a.hit_record_rules and rule else "")
+            os.makedirs(out, exist_ok=True)
+            sim.action.step = ("G5HitRecordAction/G5HitRecord%d" % finish[rule], {"Limit": a.late_limit or 25.5, "OutDir": out, "Finish": finish[rule],
+                                **dict(zip(("TraceEvent", "TraceTrack"), (int(v) for v in a.hit_record_trace.split(",")) if a.hit_record_trace else ()))})
     if a.late_limit > 0:
         # The property is in the units of Geant4, in which 1 ns is 1.
         late = {"Limit": a.late_limit, "Defer": int(a.late_defer)}
-        sim.action.step = ("G5WindowStepAction/G5WindowStep", late)
+        sim.action.step = ("G5WindowStepAction/G5WindowStep", dict(late, Finish={None: 0, "visit": 1, "hit": 2}[a.late_finish]))
         sim.action.stack = ("G5WindowStackAction/G5WindowStack", late)
     if a.readout_window > 0 and 0 < a.late_limit < a.readout_window:
         raise SystemExit("--late-limit must not be below --readout-window")
@@ -386,6 +407,9 @@ def main(argv=None):
     if a.readout_window > 0 or a.time_output:
         import ctypes
         ctypes.CDLL("libGeant5Bench.so").g5_readout_report()
+    if a.hit_record:
+        import ctypes
+        ctypes.CDLL("libGeant5Bench.so").g5_hit_record_report()
     if a.late_observe > 0:
         import ctypes
         ctypes.CDLL("libGeant5Bench.so").g5_window_observe_report()

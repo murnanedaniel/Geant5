@@ -58,8 +58,8 @@ deposits in the barrel ECal, less than 0.004 ns inside the edge. Their particles
 ## The limit in Geant4
 
 `stack/ddsim_golden.py --late-limit 25.5` stops a track at the end of the step that takes it past the limit, and
-drops a track born past it before its first step (`bench/plugin/src/Geant5Window.cpp`). Retarded time does not
-decrease along a track or from a track to its secondaries. The energy of a stopped track is not deposited.
+drops a track born past it before its first step (`bench/plugin/src/Geant5Window.cpp`). Along the real path of a particle, and from it
+to its secondaries, the retarded time does not decrease. The end point of a step in Geant4 can fall back by a very small amount ([measured below](#steps-that-return-inside-the-limit)). The energy of a stopped track is not deposited.
 
 The limit is 0.5 ns wider than the window, because Geant4 uses the position of the step and the window uses the stored
 position of the hit.
@@ -96,6 +96,158 @@ measured it, as described below.
 | build | `bench/window/build.sh <dir>` in the image |
 
 The reference and the candidate of a gate pass the same program with the same setting.
+
+### Merged hits: criteria fixed before the run
+
+The external review of the limit asks for a new measurement of the merged hits. The earlier one below (`--late-observe`) doesn't follow
+the hit writer in two points. DD4hep takes the start time once, from the first step, and Geant4 has already moved it to the end
+of that step. And DD4hep closes a hit in the sensitive detector, which sees only steps above 1 keV.
+
+`--hit-record` of `stack/ddsim_golden.py` follows these rules. It changes nothing and writes every tracker and muon hit twice. The
+first version has all steps, and the second only those up to the step that takes the track past 25.5 ns. The second is the hit
+that the limit would leave of this track. A separate run with the limit draws other random numbers, so its later tracks differ.
+`bench/window/hit_record_check.py` reads the record.
+
+We fixed these criteria on 2026-12-10, before the run:
+
+| Question | Pass when |
+|---|---|
+| Does the measurement count? | with all steps, every hit has the energy, time, position and path length of the file of the same run, bit by bit. The hits inside 25 ns are those of `readout_window` |
+| Tracker, 1,024 events of stock Geant4 | no hit inside the window is changed, added or lost |
+| Muon system, same events | fewer than 0.1% of the hits inside the window are changed, added or lost |
+| Reason | every one of these hits has steps past the limit and loses energy without them |
+
+Hits that start past the limit are included. If the first row fails, the measurement doesn't count. If another row fails, the limit
+isn't accepted. In a second run with the limit on, no recorded hit may have a step past the limit. This tests the record itself.
+
+### Merged hits: result
+
+Job 62957226 ran the 1,024 golden events in stock Geant4 with the record, 128 processes of one thread. The measurement counts: in every event the
+recorded hits have the bits of the file, before and after the window. Two detectors share the collection of the muon endcap, and
+the check takes the one order of the two in which all bits agree.
+
+| 1,024 events of stock Geant4 | Tracker | Muon system | Criterion |
+|---|---|---|---|
+| hits inside the window | 3,859,245 | 2,963,149 | |
+| hits with steps on both sides of the limit | 32 | 367 | |
+| inside the window both ways, changed | 16 | 20 | |
+| inside only when cut (added) | 5 | 7 | |
+| inside only with all steps (lost) | 0 | 0 | |
+| affected, share of the hits inside | 0.00054% | 0.00091% | tracker 0, muon below 0.1% |
+| verdict | fail | pass | |
+| largest energy change of a changed hit | 550 keV (81%) | 1,512 keV (49%) | |
+| largest time change of a changed hit | 4.5 ns | 0.9 ns | |
+| hits that start past the limit | 465,274 | 145,924 | |
+| lowest stored time of those (ns) | 25.5002 | 25.5014 | |
+
+The tracker fails the criterion: 21 hits inside the window are affected, about one in 50 events. All 48 affected hits have steps past the
+limit and lose energy without them, so truncation explains each one. No hit is lost, and no hit that starts past the limit lies inside the window.
+
+Of the 21 tracker hits, 19 are from electrons or positrons and 2 from neutrons. 18 are in the strip endcaps, 2 in the strip barrel and 1 in the
+pixel endcap. In a typical one an electron
+leaves the sensor before 25 ns, turns around in the field and comes back past the limit ([details](#finishing-a-hit-result)).
+The changed hits lose 59% of their energy in the median, and their time moves by 1.5 ns.
+
+The earlier measurement below found 5 such tracker hits and none inside the window. It closed a hit at every change of track and used another
+start time, so its numbers for the tracker are replaced by these.
+
+In a run with the limit on (128 events), no recorded hit has a step past the limit, as it has to be. In one of the 128 stock processes, 3 steps
+end inside the limit although their track was past it before. [A later run](#steps-that-return-inside-the-limit) explains them.
+
+### Finishing a hit: rules and criteria fixed before the run
+
+With `--late-finish` a track past the limit first completes its hits. The option is off by default. There are two rules, because a
+hit of DD4hep can outlast the visit to a sensor. DD4hep closes a hit only in a step above 1 keV. A track that leaves with a smaller
+step and comes back to the same sensor continues the old hit.
+
+| Rule | A track past the limit is stopped |
+|---|---|
+| `visit` | at the first step that leaves the sensor in which it has a step above 1 keV from before the limit |
+| `hit` | when DD4hep has closed all its hits that began before the limit |
+
+Particles born in the added steps are dropped, as before. `--hit-record-rules` records both rules in the same stock run as the limit without them.
+
+We fixed the following on 2026-12-10, before the run. The criteria for the hits are those of the section above, and the events are the same
+1,024. Each rule is judged alone.
+
+| Question | Pass when |
+|---|---|
+| Does the measurement count? | as above: every hit with all steps has the bits of the file |
+| Tracker | no hit inside the window is changed, added or lost |
+| Muon system | fewer than 0.1% of the hits inside the window are changed, added or lost |
+| Reason | every one of these hits has steps past the limit and loses energy without them |
+| Does the run with the limit follow the rule? | in 1,024 events with the limit and the rule, no track makes a step after its stop by the rule, none ends alive before it, and at least one track is kept past the limit. The number of stopped tracks is the same in the action and in the record |
+
+We also report the number of tracks that are kept, their added steps, and the steps that end inside the limit although the track was past it before. The two
+neutrons among the 21 hits are traced step by step.
+
+Result files: `results/hit-record-2026-12-10/62957226`.
+
+### Finishing a hit: result
+
+Job 62960231 ran the same 1,024 events in stock Geant4 with three records at once. The measurement counts for all three, and the first
+one gives the same 48 affected hits as before.
+
+| Hits inside the window, 1,024 events of stock Geant4 | Limit alone | Rule `visit` | Rule `hit` | Criterion |
+|---|---|---|---|---|
+| tracker, affected | 21 | 21 | 0 | 0 |
+| muon system, affected | 27 | 0 | 0 | below 0.1% |
+| verdict | fail | fail | pass | |
+
+With the rule `hit`, every recorded hit inside the window keeps the bits of the stock run in energy, time, position and path length. The other fields (cell id, momentum,
+flags and the link to the particle) aren't part of this comparison. The rule `visit` repairs the muon hits only.
+
+We replayed the track of each of the 21 tracker hits and printed its steps (job 62960581, `bench/window/hit_trace.py`). All 21 have the same cause.
+The track enters a sensor more than once, and it leaves the sensor in a step of less than 1 keV. DD4hep doesn't see that step and leaves the hit open. When the track comes back, its new deposits go into the old hit.
+The 19 electrons and positrons turn around in the field and come back to the same sensor. They enter it up to 97 mm away from the first point.
+The time in between is up to 13 ns. A track that is stopped when it leaves the sensor can't make the second part, so the rule `visit` changes nothing for them.
+
+One of the two neutrons comes back to the same sensor. The other one makes its second deposit 0.7 m away, in a sensor of another stave. DD4hep compares the placed
+volume only, and the staves share it. Stock Geant4 therefore stores one hit with deposits of two sensors, 681 ns apart.
+The rule `hit` keeps these properties of stock Geant4. They belong to the hit writer and not to the limit.
+
+The rules in a run with the limit, 1,024 events each:
+
+| | Rule `visit` | Rule `hit` |
+|---|---|---|
+| tracks stopped, the same in the action and in the record | 12,512,018 | 12,495,401 |
+| steps after the stop of the rule | 0 | 0 |
+| tracks that end alive before it | 0 | 0 |
+| tracks kept past the limit | 434 | 1,903 |
+| their added steps | 4,299 | 261,579 |
+
+The cost of the rule `hit` is small. In the stock run it adds 280,814 steps to 11.6 billion. Neutrons make 72% of them, and one is
+followed to 223 microseconds. Hits and deposits of such a track past the window are removed as before. The exception is a late deposit that belongs to a hit whose stored time is inside the window, and this is
+the part that the rule keeps.
+
+#### Steps that return inside the limit
+
+Three steps ended inside the limit although their track was past it before. All belong to one electron in an absorber plate of a calorimeter,
+where nothing is recorded. It was past the limit by 0.00002 ns, crossed back once, and its next end points were up to 0.0004 ns below the limit. Geant4 computes the time from the
+straight length of a step, and multiple scattering then moves the end point sideways. So the retarded time of a charged particle can fall by about
+the size of this shift divided by c. The distance between the limit and the window, 0.5 ns, is a thousand times larger. The limit stops this track at its first step past it.
+
+### Output of the production configuration
+
+`bench/window/production_check.py` reads a Geant4 file made with the limit and the window in the job. We ran it on the 256 golden events of job 62953980.
+That job had the slab walk, the lean electron step and the truth arrays with the corrected window action.
+
+| 256 events | Result |
+|---|---|
+| log of every process | limit 25.5 ns, 3.06 million stopped tracks and 256,218 late births in all, window 25 ns, clean end |
+| tracker hits removed by the window | 0.17%, so late tracks were stopped and not tracked last |
+| 1.74 million hits and 59.3 million contributions | all inside 25 ns, each with one particle of its event |
+| 1.86 million particles | all born inside 25 ns. All 2.32 million parent and daughter links name a particle of the event |
+| 9.33 million cells | each has contributions, and its energy is their sum at the precision of the file |
+
+All checks pass. On a stock file without the window the same program reports late hits, late particles and cells with another sum, so the checks can fail.
+
+The program now also compares the collection id of each link with the table of ids in the file. All 65.7 million links of these events carry the
+id of the particles. With the id of another collection put in its place, the check fails.
+
+Job 62959729 repeated this for the same events with the rules `visit` and `hit` in the production configuration, with 16 threads per process. It used the slab
+walk, the lean electron step, the zero-field shortcut, the truth arrays and the window in the job. Both pass all checks. The stops agree
+with the record in all 16 processes, so the rules also work with the slab walk and the lean electron step.
 
 ### Late tracks stopped against late tracks deferred
 
