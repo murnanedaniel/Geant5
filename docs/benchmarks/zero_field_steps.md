@@ -91,7 +91,38 @@ Two estimates of the saving:
 
 The whole propagator in these volumes takes 12.0%. The rest of it, 3.4%, is not shortened here.
 
-## Not shown
+## The option
 
-No event has been simulated with the shortened code in use. The propagator and the locator are unchanged code with the same input, so we expect identical events,
-and the test on whole events has to confirm it.
+`--zero-field on` uses the shortened code (`Geant5ZeroFieldDriver.cpp` in `bench/plugin`). A driver stands in front of the stock driver of each thread and passes on
+every call that it does not cover. The kept estimate stays in the stock driver, so the two can follow each other in any order. With `--zero-field check`
+the stock driver answers, and the shortened code is compared with it.
+
+The run stops at its start in these cases:
+
+- The field has anything but solenoids with a constant value.
+- The driver, the stepper or the equation of motion is another one.
+- The libraries with the stock code contain fused multiply-add instructions. The start-up code scans them as loaded.
+- One of 20,000 made-up calls gives other bits than the stock driver.
+
+We tested the last two. The scan finds such instructions in the mathematics library of the system and none in the production Geant4. A plugin built with the
+plain straight line stops, because 17,314 of the calls differ (job 62948561).
+
+## Whole events
+
+IDENTITY
+
+## Time of whole events
+
+TIMING
+
+## What is left of the propagator
+
+In the profile, the part that is not shortened is 3.4% of the event loop:
+
+| Part | % of the event loop | Can it go with the same bits? |
+|---|---|---|
+| Navigation along the step | 1.1 | no, it finds the next volume |
+| The propagator's own function | 1.9 | in part: it copies the state of the track several times per call |
+| Intersection locator | 0.5 | most of it: each call fills ten work copies of the track, which are only needed when the path bends |
+
+The bound is 2.4%. The locator can be exchanged through an interface of Geant4. The propagator's function can not, so it would need a change in Geant4.

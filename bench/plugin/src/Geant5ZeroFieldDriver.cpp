@@ -5,7 +5,7 @@
 // The run action puts a driver in front of the integration driver of the global chord finder of each thread. The propagator and
 // the intersection locator stay as they are. The step estimate that Geant4 keeps between calls stays in the stock driver, so
 // that stock and shortened calls can follow each other in any order. The run stops at its start if
-//  - the field is not made of solenoids with a constant value, or the driver and the stepper are not the expected ones,
+//  - the field is not one solenoid with constant values, or the driver, the stepper or the equation is not the expected one,
 //  - the library of the driver or the stepper has fused multiply-add instructions: the compiler then chooses which operations to
 //    fuse, and the bits could differ,
 //  - one of 20,000 made-up calls in zero field gives other bits than the stock driver.
@@ -14,6 +14,7 @@
 
 #include <DDG4/Factories.h>
 #include <DDG4/Geant4Context.h>
+#include <DDG4/Geant4Field.h>
 #include <DDG4/Geant4RunAction.h>
 
 #include <G4FieldManager.hh>
@@ -203,12 +204,14 @@ namespace dd4hep {
         if (std::string(typeid(*s->GetStepper()).name()) != "14G4ClassicalRK4" || s->GetStepper()->GetNumberOfVariables() != 6 ||
             std::string(typeid(*s->GetEquationOfMotion()).name()) != "16G4Mag_UsualEqRhs" || s->GetFirstFraction() != 0.999)
           refuse("the stepper, the equation of motion or the first fraction is not the one this code repeats");
+        const auto* field = s->GetEquationOfMotion()->GetFieldObj();
+        if (!field || field != fm->GetDetectorField() || typeid(*field) != typeid(Geant4Field)) refuse("the field of Geant4 is not the one of DD4hep");
         {
           static std::mutex mtx;
           static bool first = true;
           std::lock_guard<std::mutex> lk(mtx);
           if (first) {
-            if (!region(context()->detectorDescription(), true)) refuse("the field is not made of solenoids with a constant value");
+            if (!region(context()->detectorDescription(), true)) refuse("the field is not one solenoid with constant values");
             if (const auto why = builds(s); !why.empty()) refuse(why);
             const int bad = selfTest(s, m_finder->GetDeltaChord());
             if (bad) refuse(bad < 0 ? "the start-up test did not reach the shortened code" : std::to_string(bad) + " of 20000 made-up calls differ from the stock driver");

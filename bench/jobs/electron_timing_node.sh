@@ -16,7 +16,7 @@ opts="${E_OPTIONS:---slab-walk both}"; echo "options of all arms: $opts"
 # An arm <name> of E_ORDER adds the options E_ARM_<name>, which change what E_TESTED_<name> says (names of same_options.py).
 E_ARM_lean="--steering-arg=--electron-manager --steering-arg=lean" E_TESTED_lean=electron_manager
 E_ARM_zero="--steering-arg=--zero-field --steering-arg=on" E_TESTED_zero=zero_field
-E_ARM_null="--null-field ${E_NULL:-ECalBarrel,ECalEndcap,HCalBarrel,HCalEndcap,MuonSpectrometer}" E_TESTED_null=null_field
+E_ARM_null="--steering-arg=--null-field --steering-arg=${E_NULL:-ECalBarrel,ECalEndcap,HCalBarrel,HCalEndcap,MuonSpectrometer}" E_TESTED_null=null_field
 E_ARM_both="$E_ARM_zero $E_ARM_null" E_TESTED_both="zero_field null_field"
 order="${E_ORDER:-ref lean lean ref ref lean lean ref}"; [ "${order%% *}" = ref ] || { echo "E_ORDER has to start with ref"; exit 2; }
 k=0

@@ -10,6 +10,7 @@
 #include <DDG4/Geant4RunAction.h>
 
 #include <G4FieldManager.hh>
+#include <G4MagIntegratorDriver.hh>
 #include <G4TransportationManager.hh>
 
 #include <chrono>
@@ -193,7 +194,19 @@ namespace dd4hep {
         m_driver = nullptr;
       }
     };
+
+    // For bench/jobs/zero_field_refusals.sh: the older driver of Geant4 in place of the one that --zero-field expects.
+    class G5ZeroFieldOtherDriverAction : public Geant4RunAction {
+    public:
+      G5ZeroFieldOtherDriverAction(Geant4Context* c, const std::string& n) : Geant4RunAction(c, n) {}
+      void begin(const G4Run*) override {
+        auto* finder = G4TransportationManager::GetTransportationManager()->GetFieldManager()->GetChordFinder();
+        finder->SetIntegrationDriver(new G4MagInt_Driver(0.01, finder->GetIntegrationDriver()->GetStepper(), 6));
+        std::printf("G5_ZEROFIELD test: the driver is G4MagInt_Driver\n");
+      }
+    };
   }  // namespace sim
 }  // namespace dd4hep
 using namespace dd4hep::sim;
 DECLARE_GEANT4ACTION(G5ZeroFieldStudyRunAction)
+DECLARE_GEANT4ACTION(G5ZeroFieldOtherDriverAction)

@@ -23,6 +23,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <typeinfo>
 
 namespace {
   using Stock = G4IntegrationDriver<G4MagIntegratorStepper>;
@@ -149,23 +150,20 @@ namespace {
   }
   const char* const valueName[kN] = {"x", "y", "z", "px", "py", "pz", "ux", "uy", "uz", "ekin", "length", "labtime", "propertime", "sx", "sy", "sz", "kept_estimate", "return"};
 
-  // The region from the field description itself. Anything but solenoids with a constant value: refuse.
+  // The region from the field description itself. Anything but one solenoid with constant values: refuse.
   inline bool region(dd4hep::Detector& d, bool print = true) {
     auto f = d.field();
     if (!f.isValid()) return false;
     auto* o = f.data<dd4hep::OverlayedField::Object>();
-    if (!o || o->electric_components.size() || o->magnetic_components.empty()) return false;
-    Region g;
-    for (auto& c : o->magnetic_components) {
-      auto* s = dynamic_cast<dd4hep::SolenoidField*>(c.data<dd4hep::CartesianField::Object>());
-      if (!s) return false;
-      const double mm = dd4hep::mm;
-      if (print) std::printf("G5_ZEROFIELD solenoid inner %g T r %.17g mm, outer %g T r %.17g mm, z %.17g to %.17g mm\n", s->innerField / dd4hep::tesla,
+    if (!o || o->electric_components.size() || o->magnetic_components.size() != 1) return false;
+    auto* s = dynamic_cast<dd4hep::SolenoidField*>(o->magnetic_components[0].data<dd4hep::CartesianField::Object>());
+    if (!s || typeid(*s) != typeid(dd4hep::SolenoidField)) return false;
+    const double mm = dd4hep::mm;
+    if (print)
+      std::printf("G5_ZEROFIELD solenoid inner %g T r %.17g mm, outer %g T r %.17g mm, z %.17g to %.17g mm\n", s->innerField / dd4hep::tesla,
                   s->innerRadius / mm, s->outerField / dd4hep::tesla, s->outerRadius / mm, s->minZ / mm, s->maxZ / mm);
-      g.r = std::max({g.r, s->outerRadius / mm, s->innerRadius / mm});
-      g.z = std::max({g.z, std::fabs(s->minZ) / mm, std::fabs(s->maxZ) / mm});
-    }
-    g_region = g;
-    return true;
+    g_region.r = std::max(s->outerRadius, s->innerRadius) / mm;
+    g_region.z = std::max(std::fabs(s->minZ), std::fabs(s->maxZ)) / mm;
+    return g_region.r > 0 && g_region.z > 0;
   }
 }  // namespace
