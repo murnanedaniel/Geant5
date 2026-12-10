@@ -35,6 +35,7 @@
 // deposit is not supported.
 
 #include <DDG4/Factories.h>
+#include <DDG4/Geant4RunAction.h>
 
 #include <CLHEP/Units/PhysicalConstants.h>
 #include <CLHEP/Units/SystemOfUnits.h>
@@ -57,6 +58,8 @@
 #include <G4Track.hh>
 #include <G4TrackingManager.hh>
 #include <G4TouchableHistory.hh>
+#include <G4Navigator.hh>
+#include <G4TransportationManager.hh>
 #include <G4Trd.hh>
 #include <G4UserLimits.hh>
 #include <G4UserTrackingAction.hh>
@@ -121,7 +124,9 @@ namespace {
     std::vector<Stack> stacks;
     std::vector<std::pair<int, int>> of;       // logical volume instance -> stack, slab
 
-    void fail(const std::string& what) { G4Exception("G5SlabWalk", "g5s001", FatalException, what.c_str()); }
+    bool soft = false;                         // the geometry check collects the problems instead of stopping
+    std::map<std::string, int> problems;
+    void fail(const std::string& what) { if (soft) { ++problems[what]; return; } G4Exception("G5SlabWalk", "g5s001", FatalException, what.c_str()); }
 
     static bool sides(const G4VSolid* solid, int axis, double& half, double& a, double& b, double& h) {
       if (auto* box = dynamic_cast<const G4Box*>(solid)) {
@@ -141,12 +146,12 @@ namespace {
       return false;
     }
 
-    void build() {
+    void build(const std::string& prefix = "ECal") {
       for (const G4LogicalVolume* stave : *G4LogicalVolumeStore::GetInstance()) {
         const G4Region* region = stave->GetRegion();
-        if (!region || region->GetName().rfind("ECal", 0) != 0 || stave->GetName().find("stave_inner") == std::string::npos) continue;
+        if (!region || region->GetName().rfind(prefix, 0) != 0 || stave->GetName().find("stave_inner") == std::string::npos) continue;
         const std::size_t n = stave->GetNoDaughters();
-        if (n < 2) fail("ECal stave without layers");
+        if (n < 2) { fail("ECal stave without layers"); continue; }
         Stack st;
         const G4ThreeVector d = stave->GetDaughter(1)->GetTranslation() - stave->GetDaughter(0)->GetTranslation();
         st.axis = std::abs(d.z()) > std::abs(d.y()) ? 2 : 1;
@@ -169,6 +174,7 @@ namespace {
             st.slabs.push_back(s);
           }
         }
+        if (st.slabs.empty()) { fail("stave without slices"); continue; }
         std::sort(st.slabs.begin(), st.slabs.end(), [](const Slab& x, const Slab& y) { return x.lo < y.lo; });
         const int is = int(stacks.size());
         for (int k = 0; k < int(st.slabs.size()); ++k) {
@@ -182,7 +188,7 @@ namespace {
                     region->GetName().c_str(), st.axis, st.slabs.size(), st.slabs.front().lo, st.slabs.back().hi);
         stacks.push_back(st);
       }
-      if (stacks.empty()) fail("no ECal stave found");
+      if (stacks.empty()) fail("no " + prefix + " stave found");
       // A slab is recognised by its logical volume: it and its layer must have no other placement.
       std::map<const G4LogicalVolume*, int> placed;
       for (const G4VPhysicalVolume* pv : *G4PhysicalVolumeStore::GetInstance()) ++placed[pv->GetLogicalVolume()];
@@ -608,3 +614,75 @@ public:
 };
 
 DECLARE_GEANT4_PHYSICS(G5SlabWalkPhysics)
+
+// --slab-check: are the staves of other regions (Prefix) stacks that the walk could cross (docs/benchmarks/short_tests.md, X28)? The
+// checks of the walk, then random points: is a point of the region in a slab, and does the navigator of Geant4 reach the neighbour
+// of the table, at the distance of the solid, if the straight line leaves through a plane away from the sides?
+namespace dd4hep {
+  namespace sim {
+    class G5SlabCheckRunAction : public Geant4RunAction {
+      std::string m_prefix = "HCal";
+      int m_points = 20000000;
+
+    public:
+      G5SlabCheckRunAction(Geant4Context* c, const std::string& n) : Geant4RunAction(c, n) { declareProperty("Prefix", m_prefix); declareProperty("Points", m_points); }
+      void begin(const G4Run*) override {
+        static std::once_flag once;
+        std::call_once(once, [this] { check(); });
+      }
+      void check() const {
+        Geometry geo;
+        geo.soft = true;
+        geo.build(m_prefix);
+        std::size_t slabs = 0;
+        for (const Stack& st : geo.stacks) slabs += st.slabs.size();
+        for (const auto& [what, n] : geo.problems) std::printf("G5_SLAB_CHECK problem: %s (%d times)\n", what.c_str(), n);
+        G4Navigator nav;
+        nav.SetWorldVolume(G4TransportationManager::GetTransportationManager()->GetNavigatorForTracking()->GetWorldVolume());
+        std::uint64_t x = 88172645463325252ULL;
+        auto u = [&x] { x ^= x << 13; x ^= x >> 7; x ^= x << 17; return double(x >> 11) * 0x1p-53; };
+        long region = 0, inside = 0, planes = 0, wrong = 0, far = 0, side = 0, outer = 0;
+        double worst = 0;
+        std::map<std::string, long> elsewhere;
+        for (int i = 0; i < m_points; ++i) {
+          const G4ThreeVector p(14000 * (u() - 0.5), 14000 * (u() - 0.5), 14000 * (u() - 0.5));
+          const double c = 2 * u() - 1, s = std::sqrt(1 - c * c), phi = 6.283185 * u();
+          const G4ThreeVector dir(s * std::cos(phi), s * std::sin(phi), c);
+          const G4VPhysicalVolume* pv = nav.LocateGlobalPointAndSetup(p, nullptr, false);
+          if (!pv) continue;
+          const G4LogicalVolume* lv = pv->GetLogicalVolume();
+          if (!lv->GetRegion() || lv->GetRegion()->GetName().rfind(m_prefix, 0) != 0) continue;
+          ++region;
+          const std::size_t id = lv->GetInstanceID();
+          if (id >= geo.of.size() || geo.of[id].first < 0) { ++elsewhere[lv->GetName()]; continue; }
+          ++inside;
+          const Stack& st = geo.stacks[geo.of[id].first];
+          const int k = geo.of[id].second;
+          const Slab& sl = st.slabs[k];
+          const G4AffineTransform& tf = nav.GetGlobalToLocalTransform();
+          const G4ThreeVector lp = tf.TransformPoint(p), ld = tf.TransformAxis(dir);
+          const double d = sl.solid->DistanceToOut(lp, ld);
+          const G4ThreeVector e = lp + d * ld;
+          const double half = 0.5 * (sl.hi - sl.lo);
+          if (std::abs(std::abs(e[st.axis]) - half) > 1e-9 || std::abs(e[st.w]) > sl.h - kSide || std::abs(e[st.u]) > sl.a + sl.b * e[st.w] - kSide) { ++side; continue; }
+          const int next = e[st.axis] > 0 ? k + 1 : k - 1;
+          if (next < 0 || next >= int(st.slabs.size())) { ++outer; continue; }
+          ++planes;
+          double safety = 0;
+          const double step = nav.ComputeStep(p, dir, 1e9, safety);
+          nav.SetGeometricallyLimitedStep();
+          const G4VPhysicalVolume* to = nav.LocateGlobalPointAndSetup(p + step * dir, &dir, true);
+          worst = std::max(worst, std::abs(step - d));
+          far += std::abs(step - d) > 1e-9;
+          wrong += !to || to->GetLogicalVolume() != st.slabs[next].lv;
+        }
+        for (const auto& [name, n] : elsewhere) std::printf("G5_SLAB_CHECK not in a slab: %s %ld points\n", name.c_str(), n);
+        std::printf("G5_SLAB_CHECK region=%s staves=%zu slabs=%zu problems=%zu points=%ld in_slab=%ld side=%ld end_of_stack=%ld plane_exits=%ld "
+                    "wrong_neighbour=%ld distance_off=%ld worst_distance=%.3g\n", m_prefix.c_str(), geo.stacks.size(), slabs, geo.problems.size(), region, inside, side, outer,
+                    planes, wrong, far, worst);
+      }
+    };
+  }  // namespace sim
+}  // namespace dd4hep
+using dd4hep::sim::G5SlabCheckRunAction;
+DECLARE_GEANT4ACTION(G5SlabCheckRunAction)

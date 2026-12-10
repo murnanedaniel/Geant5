@@ -35,7 +35,7 @@ pool() {  # pool <tag> <ref|all> <DD4hep suffix> <bench.py arguments>
     G5_G4_PREFIX="/tmp/g5install/$b-g4" G5_DD4HEP_PREFIX="$dd" G5_PRELOAD="$preload" bench throughput --result "$res/pool_$tag.json" \
         --out-dir "$scr/$tag" --procs "$procs" --threads "$thr" "${opts[@]}" "$@" --label "stacked run $tag" > "$res/pool_$tag.log" 2>&1
     mkdir -p "$res/workers_$tag"; for d in "$scr/$tag"/w*/; do cp "$d/bench.json" "$res/workers_$tag/$(basename "$d").json"; done   # times of every event
-    (cd "$scr/$tag" && grep -HE "G5_(WINDOW|NULLFIELD|SLAB_WALK [gn].*tracks|ELECTRON_MANAGER|ZERO_FIELD|LIBS|DDSIM_DONE)" w*/log.txt) | cut -c1-300 > "$res/logs_$tag.txt"
+    (cd "$scr/$tag" && grep -HE "G5_(WINDOW|NULLFIELD|SLAB_WALK [gn].*tracks|ELECTRON_MANAGER|ZERO_FIELD|CONSTANT_FIELD mode|LIBS|DDSIM_DONE)" w*/log.txt) | cut -c1-300 > "$res/logs_$tag.txt"
     python3 -c 'import json,sys; sys.exit(json.load(open(sys.argv[1]))["pool"]["all_ok"] is not True)' "$res/pool_$tag.json" \
         || { tail -qn 3 "$scr/$tag"/w*/log.txt | head -40; stop "pool $tag failed"; }
     [ "$(grep -c "G5_LIBS geant4=/tmp/g5install/$b-g4/lib dd4hep=$dd/lib" "$res/logs_$tag.txt")" = "$procs" ] || stop "pool $tag: not the libraries of $b"

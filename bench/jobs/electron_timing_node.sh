@@ -28,7 +28,7 @@ for a in $order; do
     k=$((k + 1)); t="${k}_$a"; x=(); [ "$a" = ref ] || { o="E_ARM_$a"; read -r -a x <<< "${!o:?}"; }
     bench throughput --input "$G5_INPUT" --result "$res/pool_$t.json" --out-dir "$scr/$t" --procs "${E_PROCS:-16}" --threads "${E_THREADS:-16}" --events-per-proc "${E_POOL_EVENTS:-64}" \
         --same-events --seed 3001 $opts "${x[@]}" > "$res/pool_$t.log" 2>&1
-    (cd "$scr/$t" && grep -H "G5_WINDOW\|G5_NULLFIELD\|G5_SLAB_WALK [gn].*tracks\|G5_ELECTRON_MANAGER\|G5_ZERO_FIELD\|G5_ALLOCATOR\|G5_DDSIM_DONE" w*/log.txt) | cut -c1-300 > "$res/logs_$t.txt"
+    (cd "$scr/$t" && grep -H "G5_WINDOW\|G5_NULLFIELD\|G5_SLAB_WALK [gn].*tracks\|G5_ELECTRON_MANAGER\|G5_ZERO_FIELD\|G5_CONSTANT_FIELD mode\|G5_ALLOCATOR\|G5_DDSIM_DONE" w*/log.txt) | cut -c1-300 > "$res/logs_$t.txt"
     # Every pool is complete and has the same options as the first one, but for what its arm adds. Else the job ends here: its time
     # would not be comparable.
     python3 -c 'import json,sys; sys.exit(not json.load(open(sys.argv[1]))["pool"]["all_ok"])' "$res/pool_$t.json" || { stamp "pool $t failed"; exit 1; }
