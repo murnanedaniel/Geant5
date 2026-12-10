@@ -51,17 +51,23 @@ decision 0007, at two standard errors. With the three exact Geant4 speedups it i
 built with link-time optimisation and profile guidance it is 285, 7.9 times the budget. Geant4 output is
 bit-identical to stock through all of these on the gate events. With `initial-exec` TLS, the name-order patch
 and the TBB allocator on top it is 274.5, 7.6 times the budget; the output then holds the same hits as stock with
-one collection in another order, which decision 0008 accepts.
+one collection in another order, which decision 0008 accepts. With the changed stages after Geant4 it is 260.2, 7.2
+times the budget.
 
 | Packed chain today | node-ms per event |
 |---|---|
 | Generation | 49.6 |
 | Geant4: three exact speedups, link-time optimisation, profile guidance, TLS preload, name order, TBB allocator | 185.5 |
-| Stages after Geant4 | 39.4 |
-| Total | 274.5 |
+| Stages after Geant4, changed code | 25.1 |
+| Total | 260.2 |
 
-A changed particle writer gave 13.8 node-ms for tracking in its best single run, against 16.9 in this total. It is
-left out until the packed comparison is repeated ([particle writer](benchmarks/particle_writer.md)).
+The stages after Geant4 were timed in one job (62938932), as one chain on one node. The pauses between stages are
+left out; with them it is 26.1. The timings are from before a fix for calorimeter collections that are empty in the
+first 64 events of a file ([after Geant4](benchmarks/after_geant4.md)).
+
+A changed particle writer is left out. In this chain, at 64 runs per node, it made tracking slower, 12.1 against 9.5
+node-ms ([particle writer](benchmarks/particle_writer.md)).
+
 The Geant4 figure is from job 62928027, where the profile-guided build alone measured 197.5 and the combined
 exact build 240.3 on neighbouring nodes. The profile was trained on 64 golden events outside the gate events.
 
