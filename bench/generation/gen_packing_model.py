@@ -15,6 +15,8 @@ for b in ('o3_n0','o3_n1','o3_n2'):
         with tarfile.open(d+'channel_logs.tgz') as t:
             g=lambda f: sorted(m.name.rsplit('/',1)[0] for m in t if m.name.endswith(f)); logs=g('log_MINT2.txt')
             if not logs or len(set(logs))!=len(logs) or logs!=g('/nevts'): sys.exit('channel without a log, or twice, in '+d)   # nevts: the events asked of a channel job
+            n=max(int(x) for x in re.findall(r'Completed:\s*(\d+)',open(d+'mg.log',errors='replace').read()))
+            assert len(logs)==n, '%d channel logs, MadGraph ran %d jobs in %s'%(len(logs),n,d)
             assert r['events_out']>0 and r['rc']==0, d
             for m in t:
                 if m.name.endswith('log_MINT2.txt'):
@@ -22,7 +24,8 @@ for b in ('o3_n0','o3_n1','o3_n2'):
                     if not w or not c: sys.exit('no time in %s of %s'%(m.name,d))
                     J.append((m.mtime-int(w[-1]),float(c[-1])))
         assert 0.98*(r['time_v']['user_s']+r['time_v']['sys_s']) < sum(c for _,c in J), 'channel jobs missing in '+d   # their timers hold 99.5% of the CPU of a run
-        J.sort(); m=r['marks']; runs.append(([c for _,c in J],m['shower_start']-m['me_end'],m['run_complete']-m['shower_start'],r['events_out']))
+        J.sort(); m=r['marks']; assert m['me_start']<m['me_end']<m['shower_start']<m['run_complete'] and min(c for _,c in J)>=0, d
+        runs.append(([c for _,c in J],m['shower_start']-m['me_end'],m['run_complete']-m['shower_start'],r['events_out']))
 def state_left(state): return [k for k in state if state[k]['jobs'] or state[k]['left']]
 def node(slots,cores,nrun,cap,smt,first=0):
     """cap: throughput in full-speed threads at 128 busy threads, smt: the same at 256."""

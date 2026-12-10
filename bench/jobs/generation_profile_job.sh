@@ -36,7 +36,7 @@ rc=$?; stamp "pack rc=$rc, perf data $(stat -c %s "$scr/perf.data") bytes"
 for k in "$out"/pack/run_*; do mkdir -p "$res/runs/$(basename "$k")"; cp "$k"/{run.json,time.txt} "$res/runs/$(basename "$k")/" || exit 1; done
 cp "$out/pack/node_samples.txt" "$out/pack/node.json" "$res/" || exit 1
 # Objects by path: the process executables from the template, everything else from the image.
-perf script -i "$scr/perf.data" --show-mmap-events -F comm,time,ip 2>/dev/null | grep -o ' r-xp .*\| --xp .*' | sed 's/^ ..xp //; s/^ --xp //' | sort -u > "$scr/dsos.txt"
+perf script -i "$scr/perf.data" --show-mmap-events -F comm,time,ip 2>/dev/null | grep -o ' r-xp .*\| --xp .*' | sed 's/^ ..xp //; s/^ --xp //' | sort -u > "$scr/dsos.txt" || { stamp "no list of mapped files"; exit 1; }
 grep "/SubProcesses/" "$scr/dsos.txt" | while read -r d; do
     s="$(ls -d "$scr"/tpl/*/SubProcesses)/${d#*/SubProcesses/}"; [ -f "$s" ] && mkdir -p "$scr/symfs$(dirname "$d")" && ln -sf "$s" "$scr/symfs$d"; done
 [ "$(find "$scr/symfs" -name madevent_mintMC | wc -l)" -ge 1 ] && ! grep "/SubProcesses/.*madevent_mintMC" "$scr/dsos.txt" | while read -r d; do [ -e "$scr/symfs$d" ] || echo "$d"; done | grep . \
@@ -56,7 +56,7 @@ P
 [ -n "${hi:-}" ] || { stamp "no window in which every run generates events"; exit 1; }
 stamp "window $lo $hi"
 perf script -i "$scr/perf.data" --symfs "$scr/symfs" --ns -F comm,time,ip,sym,dso 2> "$res/perf_script.err" | python3 "$gen/gen_fold_perf.py" --lo "$lo" --hi "$hi" --out "$res/counts.tsv" || { stamp "profile not folded"; exit 1; }
-perf report -i "$scr/perf.data" --stats 2>/dev/null | grep -i "lost\|sample" > "$res/perf_stats.txt"   # lost samples and their total
+perf report -i "$scr/perf.data" --stats > "$res/perf_stats.txt" 2>/dev/null || { stamp "perf report failed"; exit 1; }   # lost samples and their total
 grep -qi "SAMPLE events" "$res/perf_stats.txt" || { stamp "no sample statistics"; exit 1; }
 gzip -f "$res/counts.tsv" "$res/perf_script.err" || exit 1
 # Per-event summaries, then the HepMC file of a run is dropped. A run whose summary is not complete keeps its file.

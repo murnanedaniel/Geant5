@@ -23,8 +23,8 @@ w_eta_0_0.5 w_eta_0.5_1 w_eta_1_1.5 w_eta_1.5_2.5 w_eta_2.5_4 w_eta_4_inf""".spl
 
 def read(p):
     s = gzip.open(p, "rt").read()
-    ev = re.findall(r"<event[ >].*?</event>", s, re.S)
-    if not len(ev) == len(re.findall(r"<event[ >]", s)) == s.count("</event>") or not s.rstrip().endswith("</LesHouchesEvents>"): raise ValueError("broken LHE file " + p)
+    ev = re.findall(r"<event\b.*?</event>", s, re.S)
+    if not len(ev) == len(re.findall(r"<event\b", s)) == s.count("</event>") or not s.rstrip().endswith("</LesHouchesEvents>"): raise ValueError("broken LHE file " + p)
     return ev, re.findall(r"<init>.*?</init>", s, re.S)
 
 def one(t):
@@ -48,6 +48,7 @@ def compare(da, db, k, sa, sb, seed):
 
 if __name__ == "__main__":
     if os.path.exists(a.out): os.remove(a.out)
+    if not all(d for x in a.pairs + a.summaries for d in (x.split(":") if x.count(":") == 1 else [""])): sys.exit("every pair is <dir a>:<dir b>")
     if len(a.seeds) != len(a.pairs): sys.exit("one seed per pair of node dirs")
     jobs, missing = [], []
     if a.summaries and len(a.summaries) != len(a.pairs): sys.exit("one pair of summaries per pair of node dirs")
