@@ -91,6 +91,7 @@ measured it, as described below.
 |---|---|
 | production chain and gate | `G5_WINDOW=25 G5_WINDOW_BIN=<program>` for `bench/gate/reference_chain.sh`: every Geant4 file passes the window before the tracking starts |
 | truth rule | `G5_WINDOW_TRUTH=birth` (default) or `keep-rule` |
+| event order | `G5_EVENT_ORDER=1`: the same pass also sorts the events by number ([event order](event_order.md)), off by default |
 | Geant4 | `--late-limit 25.5` for `stack/ddsim_golden.py` or `bench/bench.py`; `G5_STEERING_ARGS` for the gate sample |
 | build | `bench/window/build.sh <dir>` in the image |
 

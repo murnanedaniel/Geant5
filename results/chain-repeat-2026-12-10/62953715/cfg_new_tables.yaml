@@ -1,0 +1,34 @@
+campaign: hard_scatter
+dataset: ttbar
+version: v23
+stage: reco_tables
+common:
+  container: ghcr.io/opendatadetector/sw:pr-8
+  container_tarball: /global/cfs/cdirs/m4958/usr/danieltm/ColliderML/stress_mu200/sw_pr8_image.tar
+  cache_dir: /global/cfs/cdirs/m4958/usr/danieltm/ColliderML/software/colliderml-prod-container/.cache
+  output_base_dir: /pscratch/sd/d/danieltm/geant5_wp8/chain_repeat_62953715/new
+  stage_containers:
+    reco_tables:
+      container: localhost/colliderml/reco:20261106
+      container_tarball: /global/cfs/cdirs/m4958/usr/danieltm/ColliderML/images/colliderml_reco_20261106.tar
+job_config:
+  n_runs: 1000
+  runs_per_node: 8
+  time_limit: 00:30:00
+  qos: interactive
+  execution_mode: interactive
+validation_config:
+  enabled: false
+events: -1
+objects:
+- calo_cells
+- calo_clusters
+- pfos
+sim_input_name: edm4hep.root
+truth_tables:
+  particles_full: true
+  generator_particles: hard_scatter
+  native_particles: particles
+_geant5:
+  source: /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/cml/configs_production/hard_scatter/ttbar/v23/reco_tables_config.yaml
+  set: []

@@ -1,0 +1,62 @@
+9bb5c215c543e9daa915d0b6f94190cc919ebc36
+584e8fb8ada1276462d95b9884206bb7e5b8c9c1a7cb47e091fa780b771d166a  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/perigee/built/libRootParticleWriter.so
+arms: new ref
+4294967296 bytes (4.3 GB, 4.0 GiB) copied, 4.62026 s, 930 MB/s
+[10:04:05 nid200113] stage new_digi
+page cache drop: 64 files in 0.0 s; before: free 482 GiB, page cache 1 GiB; after: free 483 GiB, page cache 1 GiB
+stage digi: 1024 files and 64 logs checked, 0 problems
+new_digi.json                  4.30 |   0.37   4.53  -0.68     0.04   0.05 |  0.28  4.62  0.01   0.02 | 5%
+new_digi: 139 GB on scratch
+[10:08:49 nid200113] stage new_pandora
+page cache drop: 1280 files in 16.5 s; before: free 322 GiB, page cache 156 GiB; after: free 467 GiB, page cache 23 GiB
+stage pandora: 128 files and 64 logs checked, 0 problems
+new_pandora.json               4.49 |   0.08   3.96   0.19     0.01   0.25 |  0.02  4.12  0.01   0.02 | 4%
+new_pandora: 221 GB on scratch
+[10:14:02 nid200113] stage new_tables
+page cache drop: 1472 files in 13.6 s; before: free 334 GiB, page cache 144 GiB; after: free 451 GiB, page cache 37 GiB
+stage tables: 320 files and 64 logs checked, 0 problems
+new_tables.json                3.37 |   0.25   1.43   1.57     0.07   0.04 |  0.10  1.67  0.00   0.01 | 49%
+new_tables: 327 GB on scratch
+[10:18:04 nid200113] stage new_package
+page cache drop: 1792 files in 5.2 s; before: free 408 GiB, page cache 72 GiB; after: free 454 GiB, page cache 31 GiB
+stage package: 660 files and 66 logs checked, 0 problems
+new_package.json               1.78 |   0.37   0.67   0.63     0.02   0.09 |  0.11  1.05  0.01   0.01 | 20%
+new_package: 455 GB on scratch
+[10:20:14 nid200113] compare new
+fingerprinted 80 files, 0 errors, 0 unreadable branches -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/runs/62952257/fp_new_tables.json.gz
+new_tables: identical: 80 of 80 files, 1440 items, 0 unreadable; parquet byte-identical 0 of 80; missing 0, extra 0
+fingerprinted 660 files, 0 errors, 0 unreadable branches -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/runs/62952257/fp_new_package.json.gz
+new_package_0-15: identical: 160 of 160 files, 3648 items, 0 unreadable; parquet byte-identical 160 of 160; missing 0, extra 0
+cmp_new_package_0-15.json byte-identical 160 of 160
+[10:22:16 nid200113] all comparisons of new passed, removing /pscratch/sd/d/danieltm/geant5_wp8/chain_repeat_62952257/new (455 GB)
+4294967296 bytes (4.3 GB, 4.0 GiB) copied, 4.66335 s, 921 MB/s
+[10:22:29 nid200113] stage ref_digi
+page cache drop: 64 files in 0.0 s; before: free 448 GiB, page cache 33 GiB; after: free 448 GiB, page cache 33 GiB
+stage digi: 1024 files and 64 logs checked, 0 problems
+ref_digi.json                 11.33 |   0.38  10.47   0.35     0.06   0.07 |  0.23  8.65  0.00   0.14 | 35%
+ref_digi: 139 GB on scratch
+[10:34:58 nid200113] stage ref_pandora
+page cache drop: 1280 files in 4.3 s; before: free 411 GiB, page cache 67 GiB; after: free 448 GiB, page cache 33 GiB
+stage pandora: 128 files and 64 logs checked, 0 problems
+ref_pandora.json               4.82 |   0.15   3.97   0.34     0.01   0.35 |  0.02  4.08  0.05   0.02 | 4%
+ref_pandora: 221 GB on scratch
+[10:40:24 nid200113] stage ref_tables
+page cache drop: 1472 files in 13.1 s; before: free 322 GiB, page cache 146 GiB; after: free 434 GiB, page cache 44 GiB
+stage tables: 320 files and 64 logs checked, 0 problems
+ref_tables.json                4.69 |   0.35   1.92   2.08     0.04   0.30 |  0.09  1.96  0.01   0.02 | 63%
+ref_tables: 327 GB on scratch
+[10:45:52 nid200113] stage ref_package
+page cache drop: 1792 files in 4.9 s; before: free 385 GiB, page cache 82 GiB; after: free 429 GiB, page cache 43 GiB
+stage package: 660 files and 66 logs checked, 0 problems
+ref_package.json               1.79 |   0.40   0.67   0.61     0.02   0.10 |  0.13  1.00  0.01   0.01 | 20%
+ref_package: 455 GB on scratch
+[10:48:01 nid200113] compare ref
+fingerprinted 80 files, 0 errors, 0 unreadable branches -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/runs/62952257/fp_ref_tables.json.gz
+ref_tables: identical: 80 of 80 files, 1440 items, 0 unreadable; parquet byte-identical 0 of 80; missing 0, extra 0
+fingerprinted 660 files, 0 errors, 0 unreadable branches -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/runs/62952257/fp_ref_package.json.gz
+ref_package_0-15: identical: 160 of 160 files, 3648 items, 0 unreadable; parquet byte-identical 160 of 160; missing 0, extra 0
+ref_package_all: identical: 660 of 660 files, 15048 items, 0 unreadable; parquet byte-identical 660 of 660; missing 0, extra 0
+cmp_ref_package_0-15.json byte-identical 160 of 160
+cmp_ref_package_all.json byte-identical 660 of 660
+[10:49:47 nid200113] all comparisons of ref passed, removing /pscratch/sd/d/danieltm/geant5_wp8/chain_repeat_62952257/ref (455 GB)
+[10:49:54 nid200113] job done

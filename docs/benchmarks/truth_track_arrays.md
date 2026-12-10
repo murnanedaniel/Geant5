@@ -90,7 +90,7 @@ and all 16 threads of such a process wait about equally. We do not know the caus
 two pools are too few to say that the patch prevents the waits. The [lean step loop](electron_step.md) page has a run with such
 processes too, without this patch.
 
-The chain total does not include the patch yet ([hill climb](../hill_climb.md)). The event files of these runs were written to the
+The chain total includes the patch since the [stacked run](stacked_total.md). The event files of these runs were written to the
 memory of the node.
 
 The [profile of the production stack](next_targets.md) puts the handler at 7.7% of the event loop. It expected
