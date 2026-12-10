@@ -11,6 +11,9 @@ long as the Geant4 batch. The sampled GPU utilisation was 100% for most of the e
 tracker hit counts are 23% to 89% higher and the truth record holds 65% fewer particles. No ledger row: no run
 has 1,024 events per worker.
 
+The CPU figures on this page are those of 9 December. Later changes brought Geant4 on the CPU node to 93.8 node-ms per event, with a time limit
+and a readout window that these GPU runs did not have ([hill climb](../hill_climb.md)). The ratios below were not redone for that build.
+
 ## 1. The bound
 
 Shares of Geant4 CPU time on the stock build, from the [telemetry](telemetry.md) page:
@@ -42,7 +45,7 @@ cores as well, or their cost per core to fall.
 Celeritas 0.7.1 (tag of 2026-12-07) has a DDG4 plugin (`src/ddceler`, action `CelerPhysics`) and a ddsim example.
 AdePT 0.4.3 needs VecCore, VecGeom 2.2.1 and G4HepEm, and its README names no DD4hep integration. AdePT uses the
 G4HepEm physics. The calorimeter work package traced our G4HepEm gate failure to its combined multiple-scattering
-and transportation step (its page is not merged yet). Celeritas offers Urban, WentzelVI, or Urban below 100 MeV with
+and transportation step ([calorimeter steps](calo_steps.md)). Celeritas offers Urban, WentzelVI, or Urban below 100 MeV with
 WentzelVI above (`MscModelSelection` in `celeritas/ext/GeantPhysicsOptions.hh`). Our runs let Celeritas ignore
 `CoulombScat`, as the plugin's example does, and its log reports "Omitting coulomb_scat". Which multiple-scattering
 model was active in our runs was not dumped.

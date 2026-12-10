@@ -11,9 +11,10 @@ GPU speed has stopped.**
 |---|---|
 | Physics gate, 66 quantities, 10,240 paired events | 16 fail, 49 unresolved, 1 pass |
 | Second pass in the gate runs, with field | 36.2 node-ms per event, against a limit of 35 |
-| Whole route | 81 node-ms per event as a sum of parts measured in separate jobs, or 71 as a projection to long processes |
+| Whole route: both passes and the merge, without generation and the stages after Geant4 | 81 node-ms per event as a sum of parts measured in separate jobs, or 71 as a projection to long processes |
 | Geant4 alone, same time limit, slab walk and null field | 94.6 node-ms per event with start-up, long run of job 62943469. Readout window and truth cut are not included |
-| Target of the project | 36 node-ms per event |
+| Geant4 alone in the [official total](../hill_climb.md), measured after this study | 93.8 node-ms per event, with the 25.5 ns limit and the 25 ns readout window |
+| Target of the project, all stages together | 36 node-ms per event |
 
 ## A. The physics gate
 
@@ -169,9 +170,22 @@ The first pass in the last three rows includes the changes of the CPU route that
 These three gains are scaled from shares of steps and stepping time. None was measured in a first pass.
 
 The route would be taken up again if this estimate put it at least 1.5 times below the CPU route, and both groups of failures had a cause with a
-fix. The central estimate stays below 1.5 times, so the first condition is
+fix. Against the projected CPU route the central estimate stays below 1.5 times, so the first condition is
 not met. Only the row with every assumption favourable reaches it. The second condition is not met either: the calorimeter deficit has no known
 cause (section A).
+
+**Update, 10 December.** Geant4 alone with the time limit and the readout window has since been [timed](window_timing.md) at 93.8 node-ms per event, above the
+projected 85 to 90.
+
+| Route | Below the measured CPU route |
+|---|---|
+| today | 1.33 times |
+| with the walk, unfavourable | 1.46 times |
+| with the walk, central | 1.53 times |
+| with the walk, every assumption favourable | 1.67 times |
+
+The central estimate is then just above the first condition. It remains a projection without the cost of a physics fix, set against a measurement.
+The second condition is not met, so the route stays stopped.
 
 ## C. What was found on the way
 
