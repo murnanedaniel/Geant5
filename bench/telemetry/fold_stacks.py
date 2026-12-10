@@ -94,7 +94,7 @@ def main():
                 v = cache[key] = (fn, (fn + "@" + dso).replace("\t", " ").replace(";", ","))
             names.append(v)
         root = next((i for i, (f, _) in enumerate(names) if ROOT.match(f)), None)   # innermost frame first
-        stack = [v for _, v in (names if root is None else names[:root])][::-1]
+        stack = [v for _, v in (names if root is None else names[:root])][::-1] or ["[event loop]"]
         by_thread[tid][0] += 1
         if root is None:
             cut += 1

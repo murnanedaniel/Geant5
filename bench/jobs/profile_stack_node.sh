@@ -12,13 +12,14 @@
 res="${1:?result dir}"; here="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 G5_REPO_DIR="${G5_PROD_DIR:?}"; source "$G5_PROD_DIR/bench/jobs/node_setup.sh"
 procs="${P_PROCS:-16}"; thr="${P_THREADS:-16}"; ev="${P_EVENTS:-64}"; freq="${P_FREQ:-17}"; dump="${P_DUMP:-16384}"; par="${P_PAR:-64}"
-scr="$G5_SCRATCH/prof"; mkdir -p "$res" "$scr" /tmp/g5install
+scr="$(mktemp -d "$G5_SCRATCH/prof.XXXXXX")"; mkdir -p "$res" "$scr" /tmp/g5install
 b=bo-pgo-tls-name; tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
 [ -d "/tmp/g5install/$b-g4" ] || tar -xf "${G5_PROD_TAR:?}" -C /tmp/g5install || exit 1
 export G5_G4_PREFIX=/tmp/g5install/$b-g4 G5_DD4HEP_PREFIX=/tmp/g5install/$b-dd4hep
 export G5_PRELOAD="$(ls $G5_G4_PREFIX/lib/libG4*.so | paste -sd:):$tbb"
 # The size of the perf buffers is limited per user: take the largest that works.
-for mm in 256 128 64 32; do perf record -e cycles:u -F 17 --call-graph "dwarf,$dump" -m $mm -o "$scr/try.data" -- true > "$scr/try.log" 2>&1 && break; done
+for mm in 256 128 64 32; do perf record -e cycles:u -F 17 --call-graph "dwarf,$dump" -m $mm -o "$scr/try.data" -- true > "$scr/try.log" 2>&1 && break; mm=0; done
+[ $mm != 0 ] || { cat "$scr/try.log"; stamp "perf does not work here"; exit 1; }
 # The step log names threads by the ids the process sees: they must be those of the host, as in the perf data.
 export G5_RUN_ARGS="--pid=host --network=host"
 arm=(--late-limit 25.5 --slab-walk both --null-field ECalBarrel,ECalEndcap,HCalBarrel,HCalEndcap,MuonSpectrometer)
@@ -29,7 +30,8 @@ pool() { # pool <tag> <events> <bench.py options>
         --out-dir "$scr/$tag" --procs "$procs" --threads "$thr" --events-per-proc "$n" --same-events --seed 3001 "${arm[@]}" "$@" > "$scr/$tag.log" 2>&1
     cp "$scr/$tag.json" "$res/pool_$tag.json"
     grep -h "G5_WINDOW\|G5_SLAB_WALK [gn].*tracks\|G5_ALLOCATOR\|G5_LIBS\|G5_DDSIM_DONE" "$scr/$tag"/w*/log.txt | cut -c1-300 > "$res/logs_$tag.txt"
-    stamp "pool $tag: $(grep -c "G5_DDSIM_DONE rc=0" "$res/logs_$tag.txt") of $procs workers ended well"
+    local ok; ok="$(grep -c "G5_DDSIM_DONE rc=0" "$res/logs_$tag.txt")"; stamp "pool $tag: $ok of $procs workers ended well"
+    [ "$ok" = "$procs" ] || exit 1
 }
 folded() { # folded <tag> [tag log dir]: unwind in slices of time, in parallel
     local tag="$1" d="$scr/fold_$1" w; mkdir -p "$d"
@@ -49,6 +51,7 @@ P
           python3 "$here/bench/telemetry/fold_stacks.py" --plugin-json "$scr/$tag/w*/bench.json" ${2:+--tags "$2"} --out "$d/part_$i.tsv.gz" > "$d/part_$i.txt" ) &
         i=$((i + 1))
     done; wait
+    [ "$(cat "$d"/part_*.txt | grep -c "^part")" = "$par" ] || { stamp "unwind $tag: a part is missing"; exit 1; }
     grep -h "^part" "$d"/part_*.txt > "$res/fold_$tag.txt"
     awk '/^thread/ {n[$2] += $3; c[$2] += $4} END {for (t in n) print t, n[t], c[t]}' "$d"/part_*.txt | sort -n > "$res/cut_by_thread_$tag.txt"
     sed 's/0x[0-9a-f]*/X/g; s/[0-9][0-9]*/N/g' "$d"/err_*.txt | sort | uniq -c | sort -rn | head -20 > "$res/unwind_messages_$tag.txt"

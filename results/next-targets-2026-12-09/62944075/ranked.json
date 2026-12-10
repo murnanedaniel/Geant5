@@ -28,9 +28,9 @@
    "stat_error": 0.00041058314642430596
   },
   {
-   "row": "truth handler: end of every track",
-   "share": 0.056880412912256144,
-   "stat_error": 0.0004072664457224273
+   "row": "truth handler: start and end of every track",
+   "share": 0.052996238299361384,
+   "stat_error": 0.00039311515114280875
   },
   {
    "row": "charged: energy loss along the step, fluctuations",
@@ -148,6 +148,11 @@
    "stat_error": 0.00016376661221939137
   },
   {
+   "row": "other user actions",
+   "share": 0.008392383285218557,
+   "stat_error": 0.0001564371572157777
+  },
+  {
    "row": "navigation: safety, other",
    "share": 0.008278657451958125,
    "stat_error": 0.00015537359583305303
@@ -161,11 +166,6 @@
    "row": "step limiter and user cuts",
    "share": 0.005345114163240312,
    "stat_error": 0.00012484632215675295
-  },
-  {
-   "row": "other user actions",
-   "share": 0.004508208672323798,
-   "stat_error": 0.00011465665442706966
   },
   {
    "row": "stacking",

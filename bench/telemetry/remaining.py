@@ -16,12 +16,12 @@ import re
 
 RULES = [
     ("no event-loop frame", r"^\[cut\]"),
-    ("truth handler: end of every track", r"ParticleHandler::(end|begin)@|TrackingAction"),
+    ("truth handler: start and end of every track", r"ParticleHandler::(end|begin)@"),
     ("truth handler: end of event", r"ParticleHandler::"),
     ("output", r"OutputAction|EDM4hep"),
     ("hits: sensitive detectors", r"SensDet|Sensitive|ProcessHits"),
     ("user stepping actions", r"SteppingAction|G5Window|G5.*StepAction"),
-    ("other user actions", r"EventAction|StackingAction|RunAction|Geant4.*Action"),
+    ("other user actions", r"TrackingAction|EventAction|StackingAction|RunAction|Geant4.*Action"),
     ("slab walk: cross sections and processes", r"SlabWalkManager::walk@.*;.*(GetPhysicalInteractionLength|CrossSection)"),
     ("slab walk: geometry and bookkeeping", r"SlabWalkManager::walk@"),
     ("field propagation: field value", r"PropagatorInField::.*GetFieldValue"),
@@ -55,7 +55,7 @@ RULES = [(n, re.compile(r)) for n, r in RULES]
 CROSS = [(n, re.compile(r)) for n, r in [
     ("random numbers", r"MixMax|HepRandom|RandGauss|RandFlat|G4Random"),
     ("libm (log, exp, pow, ...)", r"@libm"),
-    ("allocation and free", r"tbbmalloc|operator (new|delete)|@libc\.so.*(alloc|free)"),
+    ("allocation and free", r"tbbmalloc|operator (new|delete)|(alloc|free)[^@]*@libc\.so"),
     ("libc and C++ runtime", r"@libc\.so|@libstdc"),
 ]]
 
