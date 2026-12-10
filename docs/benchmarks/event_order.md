@@ -39,7 +39,7 @@ no hit, no cell, no order inside a collection.
 
 ## Evidence
 
-The six runs 1024, 1026, 1028, 1030, 1032 and 1034 of the gate, 1,280 events each, with the candidate of the null-field gate. Both attempts ran Geant4
+Six runs of the gate (the even numbers from 1024 to 1034) with the candidate of the null-field gate. Each has 1,280 events. Both attempts ran Geant4
 again, on different nodes.
 
 | Check | Job | Result |
@@ -83,7 +83,7 @@ We did not time a full node, so input, output and memory under load are not in t
 ## What it does not do
 
 - It did not help the one gate we tried, of a change that alters the simulated events: the null field
-  against stock on these runs. Scaled from the standard errors of this batch to 102,400 events, the same 22 of 66 mean quantities have two standard errors below 0.1%
+  against stock on these runs. We scaled the standard errors of this batch to the full gate. The same 22 of 66 mean quantities then have two standard errors below 0.1%,
   with the sort and without it. Other changes were not tried.
 - It is not part of `--readout-window`, the window [inside the Geant4 job](readout_window.md#the-window-inside-the-geant4-job).
   With that option the separate pass is gone, and the sort needs a pass of its own.
