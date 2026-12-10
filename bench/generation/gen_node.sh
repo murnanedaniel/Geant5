@@ -35,14 +35,6 @@ sampler=$!
 t0=$(date +%s.%N)
 "$repo/stack/run_in_image.sh" bash "$repo/bench/generation/gen_pack.sh" "$1" "$local" "$2" "${@:3}" > "$out/pack.log" 2>&1
 rc=$?
-# The container runtime sometimes fails to start (job 62932659: "pasta failed with exit code 1", the network
-# set-up). If no run directory was made, the start is tried once more; the time of the failed start stays in
-# the measured window.
-if [ "$rc" != 0 ] && ! ls -d "$out"/run_* > /dev/null 2>&1; then
-    cp "$out/pack.log" "$out/pack.log.failed_start"; sleep 5
-    "$repo/stack/run_in_image.sh" bash "$repo/bench/generation/gen_pack.sh" "$1" "$local" "$2" "${@:3}" > "$out/pack.log" 2>&1
-    rc=$?
-fi
 t1=$(date +%s.%N)
 kill "$sampler" 2>/dev/null; wait "$sampler" 2>/dev/null
 rm -rf "$local"

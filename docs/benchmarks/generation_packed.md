@@ -13,14 +13,18 @@ ledger convention.
 | Release 1 procedure, inside the image | 563 | 6,396 | 3% | 22.2 GiB |
 | 16 runs per node, channels split at `nevt_job = 50`, inside the image | **49.6** | 72,639 | 71% | 163.7 GiB |
 | the same layout on four nodes at once, one wave of runs each | 51.2 | 70,249 | 71% | 160.4 GiB |
+| the same layout, process rebuilt with the Ninja loop library | **30.9** | 116,564 | 90% | 72.6 GiB |
+| the present process in the same job, on another node | 47.8 | 75,315 | 75% | 170.1 GiB |
 
-The best layout is 11.4 times cheaper than the Release 1 procedure in the image. Against Release 1 outside the
-image it is 8.3 times cheaper. It is still above the budget of 36 node-ms for the whole chain.
-It is also above the projection of 25 node-ms. That projection was made for the Release 1 process, and the process in
-the image costs 35% more CPU per event (section "Levers"). The extra CPU is in the loop amplitudes, which the image
-process reduces with another library (section "Follow-ups"). Four nodes at once give 51.2, with 46.8 to 60.4 between nodes. For this layout the cross-section is +0.90% ± 0.59% from Release 1.
-The shapes agree within the errors, which do not reach the 0.1% of the handbook. The row is accepted under
-decision 0007 (section "Physics check" and the [physics gate](physics_gate.md)).
+The process rebuilt with Ninja costs 35% less than the present process in the same job (section "The process
+rebuilt with Ninja"). It is accepted under decision 0007: all 17 gate quantities are within two standard errors of the
+Release 1 reference.
+
+With the present process the best layout is 11.4 times cheaper than the Release 1 procedure in the image. Against
+Release 1 outside the image it is 8.3 times cheaper. Four nodes at once give 51.2, with 46.8 to 60.4 between nodes.
+For this layout the cross-section is +0.90% ± 0.59% from Release 1. The shapes agree within the errors, which do not
+reach the 0.1% of the handbook. This row too is accepted under decision 0007 (section "Physics check" and the
+[physics gate](physics_gate.md)).
 
 ## Setup
 
@@ -184,10 +188,9 @@ options, environment and grids, and any of these can act on the loop amplitudes 
 workload point by point: they have 270 and 269 channel jobs and 1% apart in loop points. The ratio of the whole run is 1.53 in this pair and was 1.35 between the two 17,500-event runs
 of section "Levers", which had other seeds and other nodes. We did not find out why the two ratios differ.
 
-We did not rebuild the process with Ninja: writing, compiling and integrating it took about seven hours on one node
-when it was last done. The size of the gain, and that the library is its cause, are therefore untested. Suppose the loop amplitudes of the image process
-cost what they cost in Release 1. The run of the table would then need 9,628 CPU seconds in its channel jobs, a
-third less than now.
+Suppose the loop amplitudes of the image process cost what they cost in Release 1. The run of the table would then
+need 9,628 CPU seconds in its channel jobs, a third less. The process has since been rebuilt with Ninja, and needs
+9,634 (section "The process rebuilt with Ninja").
 The fix belongs in the image recipe (`output_dependencies = external` in the MadGraph configuration) or in the
 process card (`set output_dependencies external`), followed by a new build of the process and its grids.
 
@@ -240,8 +243,8 @@ weighs more on the short runs of this table. The ledger layout with full runs co
 The floor of 38 node-ms per event is not reached. On the four nodes with the ledger layout the CPU per event,
 spread over all threads of the node, is 36 to 37 node-ms. What remains above that is mostly the end-of-run wait.
 One untested way to reduce it is more slots than the cores can serve, refilled over a long window, so that the
-cores left idle by runs in their last jobs are used by other runs. Whether a faster loop library shortens the
-last jobs is also untested.
+cores left idle by runs in their last jobs are used by other runs. The faster loop library also shortens the last
+jobs (section "The process rebuilt with Ninja").
 
 ### Can two generator samples be paired? (issue 39)
 
@@ -291,6 +294,159 @@ as the reference, about 52,000 events on each side). The 15 per-event quantities
 errors. The largest is in the lowest pT bin of the particle count, at -1.07% ± 0.79%. The tool treats
 the samples as unpaired. The standard errors are 0.5% to 2.7% (`pair_match/gate_split_vs_unsplit.json`).
 
+## The process rebuilt with Ninja
+
+The build is jobs 62917694 and 62918896. The measurement is job 62941020 on four nodes. The plan is
+`bench/generation/ninja.plan`, the files are in `results/generation-ninja-2026-12-09/`.
+
+### The build
+
+`bench/generation/gen_build_process.sh` writes the process in `sw:pr-9` from the process card of the present build with
+`set output_dependencies external` added. The run, shower, parameter, FKS and MadLoop cards are copied from the present
+build and are byte-identical.
+
+| Stage | Wall | Use of the node |
+|---|---|---|
+| MadGraph writes the process | 51 min | one thread |
+| Compilation, 28 subprocess directories | 6 min | parallel |
+| Grid step 1, 498 channels | 3.0 h | 63 threads on average |
+| Grid step 2, 498 channels | 8.4 h | 49 threads on average at first, 5 in the last hours |
+
+The second grid step ends with five channels of `P0_gg_ttxgg`, one thread each. So the build does not fit a 4 h
+interactive job, and more cores do not help. MadGraph has no way to resume a grid step with the missing channels only.
+`bench/generation/gen_resume_grids.py` adds one. In a test on the present process it gave back a removed channel with
+identical grids. It was not needed for this build.
+
+The image has no compiled IREGI. MadGraph then compiles it into the container's own file system, and the link fails in
+the next container. The build script copies CutTools and IREGI into the process instead.
+
+| | Ninja build | Present build |
+|---|---|---|
+| Cross-section from the grids | 1853 ± 8 pb | 1863 ± 8 pb |
+| Grid step 1, CPU of all tasks | 679,231 s | 942,303 s |
+| Grid step 1, CPU of the loop amplitudes | 112,860 s | 440,075 s |
+| Grid step 1, points in quadruple precision | 2 of 1,783,193 | 7,197 of 1,781,911 |
+
+Change for the image recipe, for the next image: `output_dependencies = external` in
+`input/mg5_configuration.txt` of MadGraph, and IREGI compiled in the MadGraph installation.
+
+### Cost
+
+All rows are from job 62941020, one wave of 16 runs of 16 cores with `nevt_job = 50`. After the runs of 17,500
+requested events the two processes changed nodes. In each pair the seeds are the same.
+
+| Process | Requested per run | Node | Events out | node-ms per event | CPU per event | Busy | Peak RSS |
+|---|---|---|---|---|---|---|---|
+| Ninja | 17,500 | nid200037 | 129,850 | **30.9** | 7.15 s | 90% | 72.6 GiB |
+| present | 17,500 | nid200038 | 129,800 | 47.8 | 9.19 s | 75% | 170.1 GiB |
+| Ninja | 7,000 | nid200038 | 51,804 | 38.7 | 6.88 s | 69% | 61.1 GiB |
+| present | 7,000 | nid200037 | 51,930 | 74.8 | 8.81 s | 46% | 127.7 GiB |
+
+CPU per event is lower by 22% on average over the paired seeds of the first two rows. Single seeds range from 18% to
+28%. The rest of the gain is a shorter wait at the end. Peak RSS is a sum over processes.
+
+`bench/generation/gen_node_split.py` splits the node time by what each of the 16 slots does, from the time stamps of
+the run logs:
+
+| node-ms per event | Ninja | Present |
+|---|---|---|
+| Event generation, all cores of the slot in use | 27.4 | 34.4 |
+| Event generation, end of the run with idle cores | 1.6 | 5.4 |
+| Shower and merging | 0.8 | 0.8 |
+| Collection of events, staging, shower set-up, copy | 0.3 | 0.3 |
+| Slot empty | 0.8 | 6.9 |
+
+The shower runs on one core while its slot holds 16. We made the same split for the four
+nodes of job 62910565 (files in `node_split/`). The first row is nearly constant there, at 34.6 to 35.3 node-ms. The
+empty slots vary far more. So the spread between those nodes is the
+wait for the last runs.
+
+One run with all cores of nid200040 for each process, 7,000 requested events, the seed of the earlier pair:
+
+| CPU seconds in the channel jobs | Ninja | Present |
+|---|---|---|
+| All tasks | 9,634 | 14,295 |
+| Loop amplitudes | 797 | 5,532 |
+| Every other task | 8,837 | 8,763 |
+| Loop points | 16,831 | 17,714 |
+| of those in quadruple precision | 0 | 79 |
+
+The two builds have the same cards, compiler options and code version, and differ in the libraries, the image they were
+compiled in and the grids. The whole difference is in the loop amplitudes. We take this as confirmation that the library
+is the cause of the extra CPU. No screen of the threshold for quadruple precision was run: with Ninja it has nothing to save.
+
+COLLIER as the first library in place of Ninja (`MLReductionLib = 7|6|1`) gives the same 7,000 parton-level events, as
+printed, at the same CPU (3.01 s per event in both).
+
+### Physics gate
+
+The sample is the 129,850 events of the 16 runs of the ledger row. The reference is the 102,400 Release 1 events of
+the [physics gate](physics_gate.md). All 17 quantities are within two standard errors, so the process is accepted
+under decision 0007 (`gate_gen_ninja16x16_nevt50_rule0007.json`).
+
+| Quantity | Difference | Standard error |
+|---|---|---|
+| Particles with pT of 20 to 50 GeV, the largest in standard errors (1.8) | -2.00% | 1.10% |
+| Central particles | -0.01% | 0.48% |
+| Cross-section per run | +0.28% | 0.80% |
+| Merging survival per run | +0.16% | 0.26% |
+
+The standard errors of the 17 quantities are 0.26% to 1.9%. Differences below that are not resolved.
+
+A first call of the tool gave "not accepted". We had averaged the printed cross-sections of runs of 7,000 and 17,500
+events, and MadGraph's normalisation goes as one over the number of requested events. `bench/gate/gen_per_run.py` now
+scales them. The present process shows the same scaling.
+
+### Chunk size and the fixed cost of a channel job
+
+Present process, 16 runs of 6,000 requested events with the same 16 seeds, three values of `nevt_job` one after the other
+on nid200039:
+
+| `nevt_job` | Channel jobs per run | CPU per run | Longest channel job, mean over runs |
+|---|---|---|---|
+| 25 | 428 | 25,142 s | 1,352 s |
+| 50 | 329 | 25,029 s | 1,556 s |
+| 200 | 268 | 22,388 s | 2,331 s |
+
+- Fixed cost. Going to the smallest chunk, the CPU grows by 1.2 ± 3.5 s per extra job, consistent with zero. One-event
+  jobs spend 0.1 to 0.4 s outside the physics tasks. Over a full run the larger value adds up to about 0.3% of the CPU. A
+  process that stays alive between chunks has little to save.
+- Larger chunks. At 200 the CPU is 10% lower, mostly in five channels of `P0_gg_ttxgg` (listed in `chunk_fit.json`). The
+  number of jobs does not explain it, and we do not know the reason.
+- Same events. In the one seed compared, about half of the events are shared between neighbouring chunk sizes, and 26%
+  between the smallest and the largest (`match/`). A change of chunk size therefore needs the gate.
+- End of the run. The longest jobs are those same `P0_gg_ttxgg` channels. Halving the chunk from 50 to 25 shortens
+  the longest job by 13%. Ninja shortens it from 2,631 s to 1,226 s at 17,500 events. A time limit per channel would drop
+  events of chosen channels and bias the sample.
+
+Per-run set-up: the run card reweights for the scales (`reweight_scale = True`, nine variations), not for the PDF
+(`reweight_PDF = False`), and stores no reweighting information. The reweighting step takes about 30 s of a run of more
+than an hour.
+
+### Negative weights
+
+| Sample | Events | Negative weights | Effective share of the events |
+|---|---|---|---|
+| Parton level before merging, Ninja, one run | 7,000 | 40.8% | 3.4% |
+| After shower and merging, Ninja | 129,850 | 33.9% | 10.3% |
+| After shower and merging, Release 1 reference | 102,400 | 34.2% | 10.0% |
+
+All weights of a sample have the same size, so the effective share is (1 - 2f)² for a negative fraction f. A billion
+generated events have the statistical power of about 100 million events of one sign, for a quantity whose spread
+does not depend on the sign. Per effective event the generation costs about 300 node-ms. The rest of the chain
+pays the same factor of ten.
+
+MadGraph has two settings against this. We ran neither.
+
+- MC@NLO-Delta (`mcatnlo_delta`, Pythia 8 only) is a modified matching prescription
+  ([arXiv:2002.12716](https://arxiv.org/abs/2002.12716)). Its authors find predictions consistent with MC@NLO within the
+  typical matching systematics. So it changes the physics definition of the sample and needs a ruling by the PI. We did not check whether it can be combined with FxFx merging.
+- Folding (`folding`, now 1, 1, 1) averages several points of the radiation variables in one event. To our
+  understanding the prediction stays the same and only the distribution of the weights changes, at more CPU per event. It
+  needs new grids, and we have not verified that statement. It should have a ruling too, as the events differ.
+
+POWHEG hvq is another generator with another definition of the sample. It is noted here only as an option for the PI.
+
 ## Physics check
 
 `bench/generation/gen_observables.cc` (HepMC3 and FastJet from the image) computes per event: the number of anti-kt
@@ -336,17 +492,17 @@ Signed NLO weights make the errors larger than the event counts suggest.
 
 - The ledger row is one node. Four nodes at once give 51.2 node-ms per event with a spread of 46.8 to 60.4, one
   wave each (section "Follow-ups").
-- A process built with Ninja in the image. The saving of a third of the CPU is an estimate from the time per task,
-  and the library as the cause of the extra CPU is not isolated.
+- The process rebuilt with Ninja on more than one node at the full run size. Its row is one wave on one node.
 - The script changes made after review (failure status of the steps, the paired step in the plan) were checked on
   the stored outputs and for syntax, and were not run in a new job.
 - Why the extra CPU of the image process is 53% in the timing pair and 35% in the full runs of section "Levers".
-- Which channel jobs run long at the end of every run, and whether the loop library is the reason.
 - More slots than cores with a long refill window, and the denser layouts at 17,500 events per run.
 - The exact pairings of issue 39 (one LHE file through both showers, Release 1 grids in the image process).
 - The ledger row runs a process compiled in `sw:pr-8` in `sw:pr-9`. The case that this is the same code rests on the
   linkage and the Spack hashes. We did not rebuild it.
-- Other values of `nevt_job`.
+- Other values of `nevt_job` with the rebuilt process. With the present process three values were compared, without
+  a gate test between them.
+- Why 200 events per channel job cost 10% less CPU than 50.
 - The cause of the `Too many open files` failure and of the shower-split failure. Neither is reported upstream.
 - We do not resolve the 0.1% of the handbook gate on jets and top pT (above).
 - The reference files are Release 1 output after its splitting step, in HepMC3. The new samples are read as MadGraph
