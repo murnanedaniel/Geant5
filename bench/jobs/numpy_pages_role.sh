@@ -54,8 +54,8 @@ for a in ${G5_PAGE_ARMS:-old new newdrop}; do
     stage "${a}_package" package "0-$((chunks - 1))" "$chunks" 1000 "$p" || ok=0
     stamp "compare $a"
     if [ -n "${G5_MANIFEST:-}" ]; then
-        python3 "$here/check_written.py" check "$S/$a" tables --manifest "$G5_MANIFEST" --logs "$res/work_${a}_tables" \
-            --tolerance "$(case "$a" in enc*) echo 0.15 ;; *) echo 0.03 ;; esac)" || ok=0; fi
+        python3 "$here/check_written.py" check "$S/$a" tables --logs "$res/work_${a}_tables" \
+            --manifest "$(case "$a" in enc*) echo "${G5_MANIFEST_ENC:?}" ;; *) echo "$G5_MANIFEST" ;; esac)" || ok=0; fi
     python3 "$here/sha_tree.py" make "$d" -o "$res/sha_${a}_tables.txt" --only "${TAB// /,}" || ok=0
     python3 "$here/sha_tree.py" make "$T/$a/parquet" -o "$res/sha_${a}_published.txt" || ok=0
     case "$a" in enc*) [ "$(wc -l < "$res/sha_${a}_tables.txt")" = $((5 * runs)) ] || ok=0 ;;

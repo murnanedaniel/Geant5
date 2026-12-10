@@ -6,7 +6,6 @@
 #   drop    as new (another name, for a job that runs both)
 # One arm after the other, in the order of G5_ARMS (default "new ref"; a second job swaps it). In all arms except nodrop the
 # cached pages of the chain's files are dropped before every stage. The pipeline code is G5_CML_NEW in all arms.
-# G5_TABLES_TOLERANCE: allowed size difference of the run tables from the manifest, for code that encodes them differently.
 # G5_SHA_PUBLISHED: checksums of all published files of an earlier chain; every one must be the same.
 #   chain_repeat_role.sh <result dir>      (a role of bench/jobs/wp8_job.sh, one node; G5_DRYRUN=1: no stage is started)
 #
@@ -62,8 +61,7 @@ stage() {  # stage <arm> <stage> <units> <concurrency> <events per unit> [podman
     python3 "$here/stage.py" "$2" --runs-dir "$d" --config "$res/cfg_$tag.yaml" --units "$3" --concurrency "$4" --events-per-unit "$5" \
         --work "$res/work_$tag" --result "$res/$tag.json" --label "$tag" --mounts "$MNT" --podman-extra "${6:-}" > "$T/$tag.out" 2>&1
     local rc=$?; [ $rc = 0 ] || { tail -5 "$T/$tag.out"; die "stage $tag, output kept in $S"; }
-    python3 "$here/check_written.py" check "$S/$1" "$2" --manifest "$G5_MANIFEST" --logs "$res/work_$tag" \
-        --tolerance "$([ "$2" = tables ] && echo "${G5_TABLES_TOLERANCE:-0.03}" || echo 0.03)" || die "output of stage $tag, kept in $S"
+    python3 "$here/check_written.py" check "$S/$1" "$2" --manifest "$G5_MANIFEST" --logs "$res/work_$tag" || die "output of stage $tag, kept in $S"
     python3 "$here/stage_split.py" "$res/$tag.json" | tee -a "$res/split.txt" | tail -1
     local gb; gb="$(held)"; echo "$tag: $gb GB on scratch" | tee -a "$res/scratch.txt"
     [ "$gb" -le "$G5_MAX_GB" ] || die "$gb GB on scratch is over the limit of $G5_MAX_GB, output kept in $S"; }
