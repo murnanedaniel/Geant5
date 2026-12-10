@@ -153,6 +153,27 @@ run is without it. We did not test which of the two explains the difference.
 
 The plugin of this job was the version before the bounds on positions, steps and momenta. LONGTIMING
 
+## Against the null field
+
+The null field removes the field from the calorimeters and the muon system. It saves more time, but it changes the hits. We timed both in one job, with the walk
+and the lean e-/e+ step in all arms, three pools per arm on one node (job 62949489). Start-up is left out.
+
+| Per event | Node time | CPU time |
+|---|---|---|
+| Neither | 144.2 node-ms | 29.64 s |
+| Zero-field driver | 130.6 node-ms | 27.37 s |
+| Null field | 124.9 node-ms | 25.45 s |
+| Both | 123.3 node-ms | 25.71 s |
+
+| Change | Node time | CPU time |
+|---|---|---|
+| Zero-field driver | -9.4 ± 0.7% | -7.6 ± 0.9% |
+| Null field | -13.4 ± 0.5% | -14.1 ± 1.2% |
+| Null field on top of the zero-field driver | -5.6 ± 0.7% | -6.1 ± 0.3% |
+
+The driver gives more than half of the saving of the null field with the same bits. These are pools with 64 events per worker. The difference at
+full length is not measured.
+
 ## What is left of the propagator
 
 In the profile, the part that is not shortened is 3.4% of the event loop:
