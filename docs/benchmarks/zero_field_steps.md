@@ -120,12 +120,13 @@ With the option against the same run without it, all collections compared bit fo
 | walk and lean e-/e+ step | 4,096 new events, 16 x 16 | 0 | 62948902 |
 | every 20th secondary suspended once | 16 events, one thread | 0 | 62948900 |
 | every 20th secondary suspended once, lean e-/e+ step | 16 events, one thread | 0 | 62948900 |
+| walk and lean e-/e+ step, final version | 256 golden events, 16 x 16 | 0 | 62949122 |
 
 The walk can not be combined with the suspension test. Each row with 4,096 events excludes a rate of differing events above 0.073% at 95%, if the events are independent and
 alike the production. Both rows use the same generated events. The counters in the logs show the shortened code in use in every worker with the option and in none without it.
 
-After these runs we made the check of the field at the start stricter. The integration code is the same, and 256 golden events at 16 x 16 with the
-lean step on both sides were again identical (job 62949122).
+After these runs we made the check of the field at the start stricter. The integration code is the same. The last row of the table is with
+the final version.
 
 ## Time of whole events
 
