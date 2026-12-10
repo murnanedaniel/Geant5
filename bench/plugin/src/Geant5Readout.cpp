@@ -21,6 +21,11 @@
 //                        particle is marked. The tool keeps the flag of the input. (tracker_hits_relinked)
 //   daughter order       DD4hep keeps daughters in a sorted set, where the tool appends. (particles_reattached)
 //
+// The track links are in Geant4ParticleMap::equivalentTracks, and stack/patches/dd4hep/truth-handler-track-arrays.patch adds a
+// private array with the same links that particleID() reads first. Both maps are therefore taken out, the object is cleared,
+// which empties the array as well, and the new maps are put back. Then particleID() finds the new links in either version.
+// The check in relinked() stops the run if it does not.
+//
 // The action has to run after Geant4ParticleHandler, which fills the particle map in an end-of-event callback, and before
 // the output action. DDSim adds the event actions of the steering file before its output action, and the event
 // sequence of DD4hep calls the callbacks before the actions.
@@ -92,7 +97,7 @@ namespace dd4hep {
       }
 
       // Who owns the hits of a Geant4 track after the filter. A track that is not in the record is UNKNOWN.
-      enum Owner : char { UNKNOWN = 0, KEPT, MOVED, NOBODY };
+      enum Owner : char { UNKNOWN = 0, KEPT, MOVED, NOBODY, CHECKED = 8 };  // CHECKED is added to KEPT or MOVED
 
       // Removes the late particles and fills the owner of every track.
       void filterParticles(Geant4ParticleMap& map, Counts& n, std::vector<char>& owner) const {
@@ -159,18 +164,32 @@ namespace dd4hep {
           p->daughters = std::move(daughters[to[id]]);
           kept.emplace_hint(kept.end(), to[id], p);
         }
+        // Nothing that DD4hep derived from the old links may stay, see the head of this file. The map is empty in clear(),
+        // because clear() releases the particles it holds.
+        Geant4ParticleMap::TrackEquivalents tracks;
+        tracks.swap(map.equivalentTracks);
+        all.clear();
+        map.clear();
         all.swap(kept);
+        map.equivalentTracks.swap(tracks);
       }
 
-      // Every hit that stays needs an owner that stays. The tool stops in the same two cases.
-      bool relinked(const std::vector<char>& owner, int track) const {
+      // Every hit that stays needs an owner that stays. The tool stops in the same two cases. The output action asks
+      // particleID() for the owner, so for the first hit of every track its answer has to be the link in the new map.
+      bool relinked(const Geant4ParticleMap& map, std::vector<char>& owner, int track) const {
         const char o = track < 0 || track >= int(owner.size()) ? char(UNKNOWN) : owner[track];
+        if (o & CHECKED) return o == (MOVED | CHECKED);
         if (o == UNKNOWN) except("a hit in the window belongs to track %d, which is not in the truth record", track);
         if (o == NOBODY) except("a hit in the window has no kept ancestor");
+        const auto link = map.equivalentTracks.find(track);
+        if (link == map.equivalentTracks.end() || !map.particleMap.count(link->second)) except("track %d has no particle after the filter", track);
+        if (const int id = map.particleID(track); id != link->second)
+          except("DD4hep links track %d to particle %d, the filtered record to %d", track, id, link->second);
+        owner[track] = char(o | CHECKED);
         return o == MOVED;
       }
 
-      void filterTracker(Geant4HitCollection& coll, Counts& n, const std::vector<char>& owner) const {
+      void filterTracker(Geant4HitCollection& coll, Counts& n, const Geant4ParticleMap& map, std::vector<char>& owner) const {
         std::vector<Geant4Tracker::Hit*> hits = coll.releaseHits<Geant4Tracker::Hit>();
         coll.clear();
         n.trackerIn += long(hits.size());
@@ -178,13 +197,13 @@ namespace dd4hep {
           const double t = float(h->truth.time / CLHEP::ns);
           const auto& x = h->position;
           if (retarded(t, x.x() / CLHEP::mm, x.y() / CLHEP::mm, x.z() / CLHEP::mm) > m_window) { delete h; continue; }
-          n.trackerRelinked += relinked(owner, h->truth.trackID);
+          n.trackerRelinked += relinked(map, owner, h->truth.trackID);
           coll.add(h);
           ++n.trackerOut;
         }
       }
 
-      void filterCells(Geant4HitCollection& coll, Counts& n, const std::vector<char>& owner) const {
+      void filterCells(Geant4HitCollection& coll, Counts& n, const Geant4ParticleMap& map, std::vector<char>& owner) const {
         std::vector<Geant4Calorimeter::Hit*> hits = coll.releaseHits<Geant4Calorimeter::Hit>();
         coll.clear();
         n.cellsIn += long(hits.size());
@@ -196,7 +215,7 @@ namespace dd4hep {
           for (std::size_t i = 0; i < h->truth.size(); ++i) {
             auto& c = h->truth[i];
             if (retarded(float(c.time / CLHEP::ns), x, y, z) > m_window) continue;
-            n.contribRelinked += relinked(owner, c.trackID);
+            n.contribRelinked += relinked(map, owner, c.trackID);
             sum += float(c.deposit / CLHEP::GeV);
             if (kept != i) h->truth[kept] = c;
             ++kept;
@@ -231,8 +250,8 @@ namespace dd4hep {
             if (!hce->GetHC(i)) continue;
             auto* coll = dynamic_cast<Geant4HitCollection*>(hce->GetHC(i));
             if (!coll) except("collection %d is not one of DD4hep", i);
-            if (coll->type().type() == typeid(Geant4Tracker::Hit)) filterTracker(*coll, n, owner);
-            else if (coll->type().type() == typeid(Geant4Calorimeter::Hit)) filterCells(*coll, n, owner);
+            if (coll->type().type() == typeid(Geant4Tracker::Hit)) filterTracker(*coll, n, *map, owner);
+            else if (coll->type().type() == typeid(Geant4Calorimeter::Hit)) filterCells(*coll, n, *map, owner);
             else except("collection %s has a type this action does not know", coll->GetName().c_str());
           }
           const long v[12] = {n.particlesIn, n.particlesOut, n.reattached, n.trackerIn, n.trackerOut, n.cellsIn, n.cellsOut,
