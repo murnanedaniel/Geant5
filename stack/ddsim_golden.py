@@ -66,6 +66,11 @@ def parse_args(argv=None):
                          "predicted and compared with the stock run (shadow), track starts shifted by a rounding error (nudge)")
     ap.add_argument("--slab-walk-log", default=None, metavar="DIR",
                     help="test of --slab-walk: write every interaction point and the state of the random engine")
+    ap.add_argument("--electron-manager", choices=["lean", "stock"], default=None,
+                    help="e- and e+ with the step loop of G5ElectronManagerPhysics of bench/plugin (docs/ideas.md, X25); "
+                         "stock is a test: the same manager with the step of Geant4")
+    ap.add_argument("--electron-trace", default=None, metavar="DIR",
+                    help="test of --electron-manager: write length, safety, next volume and a hash of the state for every step")
     ap.add_argument("--range-census", default=None, metavar="DIR",
                     help="shadow census of electron range rejection and of random numbers at neutral boundary steps "
                          "(G5RangeCensusAction of bench/plugin)")
@@ -210,7 +215,7 @@ def build(a):
     if a.slab_walk and (a.hepem or a.suspend_test):
         raise SystemExit("--slab-walk is not tested with --hepem or --suspend-test")
     if (a.bench_json or a.kill_calo or a.suspend_test or a.slab_trace or a.late_limit > 0 or a.late_observe > 0
-            or a.slab_walk or a.range_census):
+            or a.slab_walk or a.range_census or a.electron_manager):
         # Load the plugin library here, in the main thread. Left to the plugin service, the
         # first load happens inside the worker threads and the run can hang before the
         # first event.
@@ -235,6 +240,22 @@ def build(a):
             kernel.physicsList().adopt(ph)
 
         sim.physics.setupUserPhysics(setup_slab_walk)
+    if a.electron_trace and not a.electron_manager:
+        raise SystemExit("--electron-trace needs --electron-manager")
+    if a.electron_manager:
+        if a.hepem:
+            raise SystemExit("--electron-manager and --hepem both replace the tracking of e- and e+")
+        if a.electron_trace:
+            os.makedirs(a.electron_trace, exist_ok=True)
+        benchlib.g5_electron_manager(int(a.electron_manager == "lean"), a.electron_trace.encode() if a.electron_trace else None)
+
+        def setup_electron_manager(kernel):
+            from DDG4 import PhysicsList
+            ph = PhysicsList(kernel, "Geant4PhysicsList/G5ElectronManager")
+            ph.addPhysicsConstructor(str("G5ElectronManagerPhysics"))
+            kernel.physicsList().adopt(ph)
+
+        sim.physics.setupUserPhysics(setup_electron_manager)
     if a.kill_calo:
         # First in the stepping sequence. Setting sim.action.step again appends.
         sim.action.step = ("G5KillCaloAction/G5KillCalo", {})

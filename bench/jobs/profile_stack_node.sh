@@ -3,7 +3,7 @@
 #   profile_stack_node.sh <result dir>
 # The build is the profile-guided one of the production stack, unchanged: perf copies a piece of the stack with every
 # sample and unwinds it later from the unwind tables, so no frame pointers are needed. Three pools at 16 x 16, all with the
-# 25.5 ns limit, the slab walk and the null field:
+# options P_OPTIONS (default: the 25.5 ns limit, the slab walk and the null field):
 #   cg     perf with call stacks
 #   ctx    the same, with the step context log (particle and subdetector of every sample)
 #   steps  step profile of the plugin: steps and time by subdetector, material, particle, process and energy
@@ -22,14 +22,14 @@ for mm in 256 128 64 32; do perf record -e cycles:u -F 17 --call-graph "dwarf,$d
 [ $mm != 0 ] || { cat "$scr/try.log"; stamp "perf does not work here"; exit 1; }
 # The step log names threads by the ids the process sees: they must be those of the host, as in the perf data.
 export G5_RUN_ARGS="--pid=host --network=host"
-arm=(--late-limit 25.5 --slab-walk both --null-field ECalBarrel,ECalEndcap,HCalBarrel,HCalEndcap,MuonSpectrometer)
-{ git -C "$G5_PROD_DIR" rev-parse HEAD; git -C "$here" rev-parse HEAD; sha256sum "$G5_PLUGIN_PATH"/*.so "${G5_PROD_TAR:-/dev/null}"; echo "procs=$procs threads=$thr events=$ev freq=$freq dump=$dump buffer_pages=$mm"; perf version; } > "$res/code.txt"
+read -r -a arm <<< "${P_OPTIONS:---late-limit 25.5 --slab-walk both --null-field ECalBarrel,ECalEndcap,HCalBarrel,HCalEndcap,MuonSpectrometer}"
+{ git -C "$G5_PROD_DIR" rev-parse HEAD; git -C "$here" rev-parse HEAD; sha256sum "$G5_PLUGIN_PATH"/*.so "${G5_PROD_TAR:-/dev/null}"; echo "procs=$procs threads=$thr events=$ev freq=$freq dump=$dump buffer_pages=$mm options=${arm[*]}"; perf version; } > "$res/code.txt"
 pool() { # pool <tag> <events> <bench.py options>
     local tag="$1" n="$2"; shift 2; stamp "pool $tag: $procs x $thr x $n"
     "${rec[@]}" "$G5_PROD_DIR/stack/run_in_image.sh" python3 "$G5_PROD_DIR/bench/bench.py" throughput --input "$G5_INPUT" --result "$scr/$tag.json" \
         --out-dir "$scr/$tag" --procs "$procs" --threads "$thr" --events-per-proc "$n" --same-events --seed 3001 "${arm[@]}" "$@" > "$scr/$tag.log" 2>&1
     cp "$scr/$tag.json" "$res/pool_$tag.json"
-    grep -h "G5_WINDOW\|G5_SLAB_WALK [gn].*tracks\|G5_ALLOCATOR\|G5_LIBS\|G5_DDSIM_DONE" "$scr/$tag"/w*/log.txt | cut -c1-300 > "$res/logs_$tag.txt"
+    grep -h "G5_WINDOW\|G5_SLAB_WALK [gn].*tracks\|G5_ELECTRON_MANAGER\|G5_NULLFIELD\|G5_ALLOCATOR\|G5_LIBS\|G5_DDSIM_DONE" "$scr/$tag"/w*/log.txt | cut -c1-300 > "$res/logs_$tag.txt"
     local ok; ok="$(grep -c "G5_DDSIM_DONE rc=0" "$res/logs_$tag.txt")"; stamp "pool $tag: $ok of $procs workers ended well"
     [ "$ok" = "$procs" ] || exit 1
 }
