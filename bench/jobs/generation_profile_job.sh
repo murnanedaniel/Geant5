@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# One node: which functions hold the CPU of a fully packed generation node. User-space cycles, flat (no call stacks).
+#   generation_profile_job.sh <process tarball> <result dir> [FFLAGS, "" = profile the tarball as it is]
+# With FFLAGS the process is first recompiled with them and with the symbols of madevent_mintMC kept.
+# PROF_SLOTS, PROF_CORES, PROF_EVENTS, PROF_SEED, PROF_FREQ: layout and sampling rate per hardware thread.
+# The perf data stay in /tmp. The HepMC files go to $PROF_OUT and
+# are replaced by per-event summaries at the end. The run is not a timing row: perf is running.
+set -uo pipefail
+tarball="${1:?process tarball}"; res="${2:?result dir}"; ff="${3:-}"
+repo="${G5_REPO_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"; gen="$repo/bench/generation"
+slots="${PROF_SLOTS:-16}"; cores="${PROF_CORES:-16}"; events="${PROF_EVENTS:-17500}"; seed="${PROF_SEED:-84000003}"; freq="${PROF_FREQ:-5}"
+scr="$(mktemp -d /tmp/g5genprof.XXXXXX)"; out="${PROF_OUT:?dir for the run outputs}"; mkdir -p "$res" "$out" "$scr/g4" "$scr/symfs" "$scr/tpl"
+trap 'rm -rf "$scr"' EXIT
+export G5_G4DATA="$scr/g4"
+stamp() { echo "$(date +%T) $(hostname) $*"; }
+cd "$scr" || exit 1
+tar --no-same-owner -xzf "$tarball" -C "$scr/tpl" || exit 1
+if [ -n "$ff" ]; then
+    stamp "compile $ff"
+    G5_MOUNTS="$scr" "$repo/stack/run_in_image.sh" env G5_NOSTRIP=1 bash "$gen/gen_build_process.sh" flags "$scr/tpl" "$scr/prof.tgz" "$ff" > "$res/compile.log" 2>&1 \
+        || { stamp "compile failed"; tail -5 "$res/compile.log"; exit 1; }
+    tarball="$scr/prof.tgz"; rm -rf "$scr/tpl" "$scr/tpl_prof"; mkdir "$scr/tpl"; tar --no-same-owner -xzf "$tarball" -C "$scr/tpl" || exit 1
+fi
+exe="$(ls "$scr"/tpl/*/SubProcesses/P0_gg_ttx*/madevent_mintMC | head -1)"
+stamp "symbols in $(basename "$(dirname "$exe")"): $(nm "$exe" 2>/dev/null | wc -l)"
+[ -z "$ff" ] || [ "$(nm "$exe" 2>/dev/null | wc -l)" -gt 1000 ] || { stamp "no symbols"; exit 1; }
+for mm in 256 128 64 32 16; do perf record -e cycles:u -F "$freq" -m $mm -o "$scr/try.data" -- true > "$scr/try.log" 2>&1 && break; mm=0; done
+[ $mm != 0 ] || { cat "$scr/try.log"; stamp "perf does not work here"; exit 1; }
+off="$(python3 -c 'import time; print("%.6f" % (time.time() - time.monotonic()))')"   # perf clock to the run marks
+stamp "pack $slots x $cores x $events, $freq Hz, $mm buffer pages"
+perf record -e cycles:u -F "$freq" -k CLOCK_MONOTONIC -m $mm -o "$scr/perf.data" -- \
+    bash "$gen/gen_node.sh" profile "$res/pack.json" "$tarball" "$out/pack" "$slots" "$cores" "$events" "$seed" 60 50 1 "$slots" > "$res/perf_record.log" 2>&1
+stamp "pack rc=$?, perf data $(stat -c %s "$scr/perf.data") bytes"
+for k in "$out"/pack/run_*; do mkdir -p "$res/runs/$(basename "$k")"; cp "$k"/{run.json,time.txt} "$res/runs/$(basename "$k")/"; done
+cp "$out/pack/node_samples.txt" "$out/pack/node.json" "$res/"
+# Objects by path: the process executables from the template, everything else from the image.
+perf script -i "$scr/perf.data" --show-mmap-events -F comm,time,ip 2>/dev/null | grep -o ' r-xp .*\| --xp .*' | sed 's/^ ..xp //; s/^ --xp //' | sort -u > "$scr/dsos.txt"
+grep "/SubProcesses/" "$scr/dsos.txt" | while read -r d; do
+    s="$(ls -d "$scr"/tpl/*/SubProcesses)/${d#*/SubProcesses/}"; [ -f "$s" ] && mkdir -p "$scr/symfs$(dirname "$d")" && ln -sf "$s" "$scr/symfs$d"; done
+grep "^/" "$scr/dsos.txt" | grep -v "/SubProcesses/" > "$scr/libs.txt"
+G5_MOUNTS="$scr" "$repo/stack/run_in_image.sh" bash "$repo/bench/telemetry/make_symfs.sh" "$scr/libs.txt" "$scr/symfs"
+read -r lo hi < <(python3 - "$res/runs" "$off" <<'P'
+import glob, json, sys
+m = [json.load(open(f))["marks"] for f in glob.glob(sys.argv[1] + "/run_*/run.json")]; o = float(sys.argv[2])
+print(max(x["me_start"] for x in m) - o, min(x["me_end"] for x in m) - o)
+P
+)
+stamp "window $lo $hi"
+perf script -i "$scr/perf.data" --symfs "$scr/symfs" --ns -F comm,time,ip,sym,dso 2> "$res/perf_script.err" | python3 "$gen/gen_fold_perf.py" --lo "$lo" --hi "$hi" --out "$res/counts.tsv" || exit 1
+gzip -f "$res/counts.tsv"; head -c 2000 "$res/perf_script.err" > "$scr/e" && mv "$scr/e" "$res/perf_script.err"
+# Per-event summaries, then the HepMC file of a run is dropped. A run whose summary is not complete keeps its file.
+bash "$gen/gen_summarise.sh" "$out/pack" "$res/summaries" "${PROF_ID:-0}" > "$res/summaries.log" 2>&1 < /dev/null || stamp "summaries incomplete"
+stamp "job done"
