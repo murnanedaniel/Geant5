@@ -80,9 +80,11 @@ def check_run(d, events, limit_on, tot, hits):
     full, part = [uproot.open(d + "/" + f)["events"] for f in ("edm4hep.root", "windowed.root")]
     # DD4hep can write an event twice (bench/chain/unique_events.py). Every copy is compared.
     numbers = [np.concatenate(t["EventHeader/EventHeader.eventNumber"].array(library="np")).tolist() for t in (full, part)]
-    if numbers[0] != numbers[1] or sorted(set(numbers[0])) != list(range(events)):
+    # The file numbers its events as the generator did, the record counts from 0. One thread: the same order.
+    first = list(dict.fromkeys(numbers[0]))
+    if numbers[0] != numbers[1] or len(first) != events:
         raise Invalid("%s: events %s and %s in the files" % (d, numbers[0], numbers[1]))
-    entries = numbers[0]
+    entries = [first.index(n) for n in numbers[0]]
     cols = collections(full)
     if not cols or cols != collections(part):
         raise Invalid("%s: no tracker collections, or others after the window" % d)
