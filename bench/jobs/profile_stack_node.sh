@@ -13,7 +13,8 @@ res="${1:?result dir}"; here="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd
 G5_REPO_DIR="${G5_PROD_DIR:?}"; source "$G5_PROD_DIR/bench/jobs/node_setup.sh"
 procs="${P_PROCS:-16}"; thr="${P_THREADS:-16}"; ev="${P_EVENTS:-64}"; freq="${P_FREQ:-17}"; dump="${P_DUMP:-16384}"; par="${P_PAR:-64}"
 scr="$(mktemp -d "$G5_SCRATCH/prof.XXXXXX")"; mkdir -p "$res" "$scr" /tmp/g5install
-b=bo-pgo-tls-name; tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
+b="$(tar -tf "${G5_PROD_TAR:?}" | cut -d/ -f1 | sort -u | sed -n 's/-g4$//p')"; [ -n "$b" ] || { echo "no Geant4 in $G5_PROD_TAR"; exit 2; }
+tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
 [ -d "/tmp/g5install/$b-g4" ] || tar -xf "${G5_PROD_TAR:?}" -C /tmp/g5install || exit 1
 export G5_G4_PREFIX=/tmp/g5install/$b-g4 G5_DD4HEP_PREFIX=/tmp/g5install/$b-dd4hep
 export G5_PRELOAD="$(ls $G5_G4_PREFIX/lib/libG4*.so | paste -sd:):$tbb"
@@ -29,7 +30,7 @@ pool() { # pool <tag> <events> <bench.py options>
     "${rec[@]}" "$G5_PROD_DIR/stack/run_in_image.sh" python3 "$G5_PROD_DIR/bench/bench.py" throughput --input "$G5_INPUT" --result "$scr/$tag.json" \
         --out-dir "$scr/$tag" --procs "$procs" --threads "$thr" --events-per-proc "$n" --same-events --seed 3001 "${arm[@]}" "$@" > "$scr/$tag.log" 2>&1
     cp "$scr/$tag.json" "$res/pool_$tag.json"
-    grep -h "G5_WINDOW\|G5_SLAB_WALK [gn].*tracks\|G5_ELECTRON_MANAGER\|G5_NULLFIELD\|G5_ALLOCATOR\|G5_LIBS\|G5_DDSIM_DONE" "$scr/$tag"/w*/log.txt | cut -c1-300 > "$res/logs_$tag.txt"
+    grep -h "G5_WINDOW\|G5_SLAB_WALK [gn].*tracks\|G5_ELECTRON_MANAGER\|G5_ZERO_FIELD\|G5_NULLFIELD\|G5_ALLOCATOR\|G5_LIBS\|G5_DDSIM_DONE" "$scr/$tag"/w*/log.txt | cut -c1-300 > "$res/logs_$tag.txt"
     local ok; ok="$(grep -c "G5_DDSIM_DONE rc=0" "$res/logs_$tag.txt")"; stamp "pool $tag: $ok of $procs workers ended well"
     [ "$ok" = "$procs" ] || exit 1
 }
