@@ -9,6 +9,9 @@
 #   notrim       glibc keeps all freed memory
 #   huge         glibc takes its memory in pages of 2 MiB (GLIBC_TUNABLES=glibc.malloc.hugetlb=2)
 #   nothp, pin, nobalance   no huge pages; each run on one NUMA domain; no page migration by the kernel
+#   full*        the page cache holds files the stage doesn't read (G5_CACHE_FILES, from a list), as after the earlier stages of
+#                a chain: alone (full, full2), and with one setting each: fullnomadv (numpy doesn't ask for huge pages),
+#                fullnothp, fullnobalance, fullpin
 #   split        two processes per run: reconstructed tables, and truth tables
 #   tables_wait_role.sh <result dir>     G5_RUNS, G5_ARMS, G5_EVENTS, G5_TMP: for a small test on a login node
 res="${1:?result dir}"
@@ -29,7 +32,11 @@ arm() {  # arm <name> <runs at once> <drop|keep> <container options>
     case " ${G5_ARMS:-base huge notrim split few warm base2} " in *" $a "*) ;; *) return ;; esac
     stamp "arm $a"; link "$d" "$n"
     python3 "$here/make_config.py" tables --runs-dir "$d" --events-per-run "$events" --out "$res/cfg_$a.yaml" > /dev/null || failed=1
-    [ "$cache" = drop ] && python3 "$here/page_cache.py" drop "$d" | tee -a "$res/page_cache.txt"
+    [ "$cache" = keep ] || python3 "$here/page_cache.py" drop "$d" | tee -a "$res/page_cache.txt"
+    if [ "$cache" = fill ]; then    # the same start for each of these arms: dropped, then filled
+        xargs python3 "$here/page_cache.py" drop < "$G5_CACHE_FILES" | tee -a "$res/page_cache.txt"
+        xargs python3 "$here/page_cache.py" fill < "$G5_CACHE_FILES" | tee -a "$res/page_cache.txt"; fi
+    { echo "== $a"; grep -E "MemFree|FilePages|AnonPages|AnonHuge" /sys/devices/system/node/node*/meminfo; grep Normal /proc/buddyinfo; } >> "$res/memory_before.txt"
     mkdir -p "$res/phases_$a"; rm -f "$T/stop"
     python3 "$here/../telemetry/thread_states.py" "$res/threads_$a.json" convert_ "$T/stop" 0.5 & local s=$!
     G5_PHASES_DIR="$res/phases_$a" python3 "$here/stage.py" tables --runs-dir "$d" --config "$res/cfg_$a.yaml" --units "0-$((n - 1))" \
@@ -52,9 +59,15 @@ arm pin       "$runs" drop "-e G5_NUMA=pin"
 arm nobalance "$runs" drop "-e G5_NUMA=nobalance"
 arm nothp     "$runs" drop "-e G5_THP=off"
 arm base3  "$runs" drop ""
-for a in huge notrim split few warm base2 pin nobalance nothp base3; do [ -f "$res/sha_$a.txt" ] && [ -f "$res/sha_base.txt" ] || continue
-    echo "$a: $(comm -12 "$res/sha_base.txt" "$res/sha_$a.txt" | wc -l) of $(wc -l < "$res/sha_$a.txt") files identical to base" | tee -a "$res/identity.txt"; done
-python3 "$here/stage_split.py" $(for a in base base2 base3 warm few notrim huge split pin nobalance nothp; do ls "$res/$a.json" 2>/dev/null; done) | tee "$res/split.txt"
+arm full          "$runs" fill ""
+arm fullnomadv    "$runs" fill "-e NUMPY_MADVISE_HUGEPAGE=0"
+arm fullnothp     "$runs" fill "-e G5_THP=off"
+arm fullnobalance "$runs" fill "-e G5_NUMA=nobalance"
+arm full2         "$runs" fill ""
+arm fullpin       "$runs" fill "-e G5_NUMA=pin"
+for a in huge notrim split few warm base2 pin nobalance nothp base3 full fullnomadv fullnothp fullnobalance full2 fullpin; do ref="${G5_SHA_REF:-$res/sha_base.txt}"; [ -f "$res/sha_$a.txt" ] && [ -f "$ref" ] || continue
+    echo "$a: $(comm -12 "$ref" "$res/sha_$a.txt" | wc -l) of $(wc -l < "$res/sha_$a.txt") files identical to base" | tee -a "$res/identity.txt"; done
+python3 "$here/stage_split.py" $(for a in base base2 base3 warm few notrim huge split pin nobalance nothp full full2 fullnomadv fullnothp fullnobalance fullpin; do ls "$res/$a.json" 2>/dev/null; done) | tee "$res/split.txt"
 stamp "tables done, failed=$failed"; rm -rf "$T"
 if [ -n "${G5_THEN:-}" ]; then bash "$(dirname "${BASH_SOURCE[0]}")/$G5_THEN" "$res" || failed=1; fi     # another role on the same node
 stamp "done, failed=$failed"; exit $failed
