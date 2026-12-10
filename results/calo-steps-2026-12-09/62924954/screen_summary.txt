@@ -1,0 +1,126 @@
+screen1 hepem_g_wdt vs combined: {
+screen1 hepem_g_wdt vs combined:  "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp4/runs/calo/62924954/plugin_screen1_combined",
+screen1 hepem_g_wdt vs combined:  "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp4/runs/calo/62924954/plugin_screen1_hepem_g_wdt",
+screen1 hepem_g_wdt vs combined:  "workers": 32,
+screen1 hepem_g_wdt vs combined:  "loop": {
+screen1 hepem_g_wdt vs combined:   "pairs": 32,
+screen1 hepem_g_wdt vs combined:   "reference_s": 6870.674,
+screen1 hepem_g_wdt vs combined:   "candidate_s": 6163.31,
+screen1 hepem_g_wdt vs combined:   "ratio_of_sums": 0.89705,
+screen1 hepem_g_wdt vs combined:   "mean_log_ratio": -0.10918,
+screen1 hepem_g_wdt vs combined:   "stderr_log_ratio": 0.00419
+screen1 hepem_g_wdt vs combined:  },
+screen1 hepem_g_wdt vs combined:  "event": {
+screen1 hepem_g_wdt vs combined:   "pairs": 224,
+screen1 hepem_g_wdt vs combined:   "reference_s": 5996.349,
+screen1 hepem_g_wdt vs combined:   "candidate_s": 5391.286,
+screen1 hepem_g_wdt vs combined:   "ratio_of_sums": 0.89909,
+screen1 hepem_g_wdt vs combined:   "mean_log_ratio": -0.10623,
+screen1 hepem_g_wdt vs combined:   "stderr_log_ratio": 0.00459
+screen1 hepem_g_wdt vs combined:  }
+screen1 hepem_g_wdt vs combined: }
+screen1 hepem_calo_g_wdt vs combined: {
+screen1 hepem_calo_g_wdt vs combined:  "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp4/runs/calo/62924954/plugin_screen1_combined",
+screen1 hepem_calo_g_wdt vs combined:  "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp4/runs/calo/62924954/plugin_screen1_hepem_calo_g_wdt",
+screen1 hepem_calo_g_wdt vs combined:  "workers": 32,
+screen1 hepem_calo_g_wdt vs combined:  "loop": {
+screen1 hepem_calo_g_wdt vs combined:   "pairs": 32,
+screen1 hepem_calo_g_wdt vs combined:   "reference_s": 6870.674,
+screen1 hepem_calo_g_wdt vs combined:   "candidate_s": 6454.075,
+screen1 hepem_calo_g_wdt vs combined:   "ratio_of_sums": 0.93937,
+screen1 hepem_calo_g_wdt vs combined:   "mean_log_ratio": -0.06294,
+screen1 hepem_calo_g_wdt vs combined:   "stderr_log_ratio": 0.00455
+screen1 hepem_calo_g_wdt vs combined:  },
+screen1 hepem_calo_g_wdt vs combined:  "event": {
+screen1 hepem_calo_g_wdt vs combined:   "pairs": 224,
+screen1 hepem_calo_g_wdt vs combined:   "reference_s": 5996.349,
+screen1 hepem_calo_g_wdt vs combined:   "candidate_s": 5640.1,
+screen1 hepem_calo_g_wdt vs combined:   "ratio_of_sums": 0.94059,
+screen1 hepem_calo_g_wdt vs combined:   "mean_log_ratio": -0.06325,
+screen1 hepem_calo_g_wdt vs combined:   "stderr_log_ratio": 0.00424
+screen1 hepem_calo_g_wdt vs combined:  }
+screen1 hepem_calo_g_wdt vs combined: }
+screen2 hepem_nomsteps vs combined: {
+screen2 hepem_nomsteps vs combined:  "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp4/runs/calo/62924954/plugin_screen2_combined",
+screen2 hepem_nomsteps vs combined:  "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp4/runs/calo/62924954/plugin_screen2_hepem_nomsteps",
+screen2 hepem_nomsteps vs combined:  "workers": 32,
+screen2 hepem_nomsteps vs combined:  "loop": {
+screen2 hepem_nomsteps vs combined:   "pairs": 32,
+screen2 hepem_nomsteps vs combined:   "reference_s": 6830.611,
+screen2 hepem_nomsteps vs combined:   "candidate_s": 5926.534,
+screen2 hepem_nomsteps vs combined:   "ratio_of_sums": 0.86764,
+screen2 hepem_nomsteps vs combined:   "mean_log_ratio": -0.14287,
+screen2 hepem_nomsteps vs combined:   "stderr_log_ratio": 0.00397
+screen2 hepem_nomsteps vs combined:  },
+screen2 hepem_nomsteps vs combined:  "event": {
+screen2 hepem_nomsteps vs combined:   "pairs": 224,
+screen2 hepem_nomsteps vs combined:   "reference_s": 5957.811,
+screen2 hepem_nomsteps vs combined:   "candidate_s": 5178.017,
+screen2 hepem_nomsteps vs combined:   "ratio_of_sums": 0.86911,
+screen2 hepem_nomsteps vs combined:   "mean_log_ratio": -0.13834,
+screen2 hepem_nomsteps vs combined:   "stderr_log_ratio": 0.00435
+screen2 hepem_nomsteps vs combined:  }
+screen2 hepem_nomsteps vs combined: }
+screen2 hepem_nomsteps_wdt vs combined: {
+screen2 hepem_nomsteps_wdt vs combined:  "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp4/runs/calo/62924954/plugin_screen2_combined",
+screen2 hepem_nomsteps_wdt vs combined:  "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp4/runs/calo/62924954/plugin_screen2_hepem_nomsteps_wdt",
+screen2 hepem_nomsteps_wdt vs combined:  "workers": 32,
+screen2 hepem_nomsteps_wdt vs combined:  "loop": {
+screen2 hepem_nomsteps_wdt vs combined:   "pairs": 32,
+screen2 hepem_nomsteps_wdt vs combined:   "reference_s": 6830.611,
+screen2 hepem_nomsteps_wdt vs combined:   "candidate_s": 5527.015,
+screen2 hepem_nomsteps_wdt vs combined:   "ratio_of_sums": 0.80915,
+screen2 hepem_nomsteps_wdt vs combined:   "mean_log_ratio": -0.21161,
+screen2 hepem_nomsteps_wdt vs combined:   "stderr_log_ratio": 0.00509
+screen2 hepem_nomsteps_wdt vs combined:  },
+screen2 hepem_nomsteps_wdt vs combined:  "event": {
+screen2 hepem_nomsteps_wdt vs combined:   "pairs": 224,
+screen2 hepem_nomsteps_wdt vs combined:   "reference_s": 5957.811,
+screen2 hepem_nomsteps_wdt vs combined:   "candidate_s": 4833.98,
+screen2 hepem_nomsteps_wdt vs combined:   "ratio_of_sums": 0.81137,
+screen2 hepem_nomsteps_wdt vs combined:   "mean_log_ratio": -0.20537,
+screen2 hepem_nomsteps_wdt vs combined:   "stderr_log_ratio": 0.00462
+screen2 hepem_nomsteps_wdt vs combined:  }
+screen2 hepem_nomsteps_wdt vs combined: }
+screen3 hepem_g vs combined: {
+screen3 hepem_g vs combined:  "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp4/runs/calo/62924954/plugin_screen3_combined",
+screen3 hepem_g vs combined:  "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp4/runs/calo/62924954/plugin_screen3_hepem_g",
+screen3 hepem_g vs combined:  "workers": 32,
+screen3 hepem_g vs combined:  "loop": {
+screen3 hepem_g vs combined:   "pairs": 32,
+screen3 hepem_g vs combined:   "reference_s": 6834.042,
+screen3 hepem_g vs combined:   "candidate_s": 6570.802,
+screen3 hepem_g vs combined:   "ratio_of_sums": 0.96148,
+screen3 hepem_g vs combined:   "mean_log_ratio": -0.0393,
+screen3 hepem_g vs combined:   "stderr_log_ratio": 0.00403
+screen3 hepem_g vs combined:  },
+screen3 hepem_g vs combined:  "event": {
+screen3 hepem_g vs combined:   "pairs": 224,
+screen3 hepem_g vs combined:   "reference_s": 5963.656,
+screen3 hepem_g vs combined:   "candidate_s": 5740.917,
+screen3 hepem_g vs combined:   "ratio_of_sums": 0.96265,
+screen3 hepem_g vs combined:   "mean_log_ratio": -0.03892,
+screen3 hepem_g vs combined:   "stderr_log_ratio": 0.00428
+screen3 hepem_g vs combined:  }
+screen3 hepem_g vs combined: }
+screen3 hepem_calo_wdt vs combined: {
+screen3 hepem_calo_wdt vs combined:  "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp4/runs/calo/62924954/plugin_screen3_combined",
+screen3 hepem_calo_wdt vs combined:  "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp4/runs/calo/62924954/plugin_screen3_hepem_calo_wdt",
+screen3 hepem_calo_wdt vs combined:  "workers": 32,
+screen3 hepem_calo_wdt vs combined:  "loop": {
+screen3 hepem_calo_wdt vs combined:   "pairs": 32,
+screen3 hepem_calo_wdt vs combined:   "reference_s": 6834.042,
+screen3 hepem_calo_wdt vs combined:   "candidate_s": 5657.738,
+screen3 hepem_calo_wdt vs combined:   "ratio_of_sums": 0.82788,
+screen3 hepem_calo_wdt vs combined:   "mean_log_ratio": -0.18931,
+screen3 hepem_calo_wdt vs combined:   "stderr_log_ratio": 0.00536
+screen3 hepem_calo_wdt vs combined:  },
+screen3 hepem_calo_wdt vs combined:  "event": {
+screen3 hepem_calo_wdt vs combined:   "pairs": 224,
+screen3 hepem_calo_wdt vs combined:   "reference_s": 5963.656,
+screen3 hepem_calo_wdt vs combined:   "candidate_s": 4946.571,
+screen3 hepem_calo_wdt vs combined:   "ratio_of_sums": 0.82945,
+screen3 hepem_calo_wdt vs combined:   "mean_log_ratio": -0.18666,
+screen3 hepem_calo_wdt vs combined:   "stderr_log_ratio": 0.00469
+screen3 hepem_calo_wdt vs combined:  }
+screen3 hepem_calo_wdt vs combined: }

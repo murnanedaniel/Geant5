@@ -1,0 +1,34 @@
+[22:39:14 nid006363] role build:pgo-tlsp,pgo-tlsp-truth-all, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62933674/build-truthtimeA, commit da0b7a6053f5f6d47ab8872b7e2f50489b0fb97b
+[22:39:14 nid006363] builds: pgo-tls
+variant pgo-tls key 834c97d584cb cxx='-march=x86-64 -mtune=generic -fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt -fprofile-use -fprofile-correction -Wno-missing-profile -Wno-error=coverage-mismatch' ld='-Wl,-Bsymbolic-functions' cmake='-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DGEANT4_BUILD_TLS_MODEL=initial-exec -DDD4HEP_IGNORE_GEANT4_TLS=True'
+build_pgo-tls rc=0 wall_s=205
+[22:42:47 nid006363] gate: pgo-tlsp pgo-tlsp-truth-all side by side
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62933674/build-truthtimeA/fingerprint_gate_pgo-tlsp.json
+32 files, 256 events, 256 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62933674/build-truthtimeA/fingerprint_gate_pgo-tlsp-truth-all.json
+pgo-tlsp vs pgo-tlsp-truth-all: BIT-IDENTICAL
+== pgo-tlsp vs pgo-tlsp-truth-all
+{
+ "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62933674/build-truthtimeA/plugin_gate_pgo-tlsp",
+ "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62933674/build-truthtimeA/plugin_gate_pgo-tlsp-truth-all",
+ "workers": 32,
+ "loop": {
+  "pairs": 32,
+  "reference_s": 5545.392,
+  "candidate_s": 5534.683,
+  "ratio_of_sums": 0.99807,
+  "mean_log_ratio": -0.00202,
+  "stderr_log_ratio": 0.00172
+ },
+ "event": {
+  "pairs": 224,
+  "reference_s": 4844.885,
+  "candidate_s": 4835.156,
+  "ratio_of_sums": 0.99799,
+  "mean_log_ratio": -0.00198,
+  "stderr_log_ratio": 0.00067
+ }
+}
+[22:47:44 nid006363] timed pool 1: pgo-tlsp, 16 x 8 x 64
+[22:51:52 nid006363] timed pool 2: pgo-tlsp-truth-back, 16 x 8 x 64
+[22:55:59 nid006363] timed pool 3: pgo-tlsp-truth-none, 16 x 8 x 64
+[23:00:08 nid006363] role build:pgo-tlsp,pgo-tlsp-truth-all done
