@@ -6,6 +6,7 @@
 Log: a limit of 25.5 ns with stopped tracks and late births, a readout window of 25 ns, a clean end.
 File, for every event (retarded time t - |x|/c from the detector origin):
   - every tracker hit, muon hit and calorimeter contribution lies inside 25 ns and has exactly one particle of the event;
+  - every one of these links carries the collection id that the file gives for MCParticles;
   - every particle is born inside 25 ns, and its parents and daughters are particles of the event;
   - every calorimeter cell has contributions, and its energy is their sum, rounded to the precision of the file;
   - fewer than 1% of the tracker hits were removed by the window. With late tracks tracked last instead of stopped it is about 8%.
@@ -42,8 +43,17 @@ def check(d, tot, bad):
         tot["tracker_hits_in"] += int(r[2]); tot["tracker_hits_out"] += int(r[3])
     if m:
         tot["stopped"] += int(m[2]); tot["born_late"] += int(m[3])
-    t = uproot.open(d + "/edm4hep.root")["events"]
+    f = uproot.open(d + "/edm4hep.root")
+    t = f["events"]
     get = lambda b: t[b].array()
+    info = "events___CollectionTypeInfo/events___CollectionTypeInfo."
+    ids = dict(zip(*[f["podio_metadata"][info + x].array()[0].tolist() for x in ("name", "collectionID")]))
+    fail("collection ids that are not unique", int(len(set(ids.values())) != len(ids)))
+
+    def links(branch, what):
+        cid = get("%s/%s.collectionID" % (branch, branch))
+        fail("%s with the id of another collection" % what, int(ak.sum(cid != ids["MCParticles"])))
+        tot["links_with_checked_id"] += int(ak.sum(ak.num(cid)))
     top = [k for k in t.keys() if "/" not in k]
     n = ak.num(get("MCParticles/MCParticles.PDG"))
     tot["events"] += len(n); tot["particles"] += int(ak.sum(n))
@@ -51,9 +61,8 @@ def check(d, tot, bad):
     fail("particles born past the window", int(ak.sum(late)))
     for rel in ("parents", "daughters"):
         idx = get("_MCParticles_%s/_MCParticles_%s.index" % (rel, rel))
-        cid = get("_MCParticles_%s/_MCParticles_%s.collectionID" % (rel, rel))
         fail("%s that are no particle of the event" % rel, int(ak.sum((idx < 0) | (idx >= n))))
-        fail("%s in another collection" % rel, int(ak.sum(ak.num(ak.run_lengths(ak.sort(cid))) > 1)))
+        links("_MCParticles_" + rel, rel)
         b, e = [get("MCParticles/MCParticles.%s_%s" % (rel, x)) for x in ("begin", "end")]
         fail("%s ranges outside the list" % rel, int(ak.sum((b > e) | (e > ak.num(idx)))))
         tot[rel] += int(ak.sum(ak.num(idx)))
@@ -62,6 +71,7 @@ def check(d, tot, bad):
         if kind == "vector<edm4hep::SimTrackerHitData>":
             p = get("_%s_particle/_%s_particle.index" % (col, col))
             x = tau(get("%s/%s.time" % (col, col)), *[get("%s/%s.position.%s" % (col, col, a)) for a in "xyz"])
+            links("_%s_particle" % col, "%s: hits" % col)
             fail("%s: hits without one particle each" % col, int(ak.sum(ak.num(p) != ak.num(x))))
             fail("%s: hits of no particle of the event" % col, int(ak.sum((p < 0) | (p >= n))))
             fail("%s: hits past the window" % col, int(ak.sum(x > WINDOW)))
@@ -73,6 +83,7 @@ def check(d, tot, bad):
             b, en = [get("%s/%s.contributions_%s" % (col, col, s)) for s in ("begin", "end")]
             cell = get("%s/%s.energy" % (col, col))
             pos = [get("%s/%s.position.%s" % (col, col, a)) for a in "xyz"]
+            links("_%s_particle" % cc, "%s: contributions" % col)
             fail("%s: contributions without one particle each" % col, int(ak.sum(ak.num(p) != ak.num(e))))
             fail("%s: contributions of no particle of the event" % col, int(ak.sum((p < 0) | (p >= n))))
             # Every contribution belongs to exactly one cell: the ranges are consecutive and cover the list.
@@ -101,7 +112,7 @@ def main():
     ap.add_argument("dirs", nargs="+")
     ap.add_argument("--json")
     a = ap.parse_args()
-    tot = dict.fromkeys(["events", "particles", "parents", "daughters", "tracker_and_muon_hits", "cells", "contributions", "tracker_hits_in", "tracker_hits_out", "stopped", "born_late"], 0)
+    tot = dict.fromkeys(["events", "particles", "parents", "daughters", "tracker_and_muon_hits", "cells", "contributions", "links_with_checked_id", "tracker_hits_in", "tracker_hits_out", "stopped", "born_late"], 0)
     bad = []
     for d in a.dirs:
         check(d, tot, bad)

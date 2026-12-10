@@ -158,10 +158,17 @@ namespace dd4hep {
                       tau(pre->GetGlobalTime(), pre->GetPosition()) - m_limit, end - m_limit, end > m_limit, post->GetGlobalTime(), post->GetPosition().mag(),
                       step->GetStepLength(), step->GetTotalEnergyDeposit() / CLHEP::keV);
         }
-        if (event >= 0 && event == m_traceEvent && id == m_traceTrack)
-          std::printf("G5_TRACE step=%d volume=%s id=%d sensitive=%d edep_kev=%.6g tau_start=%.4f tau_end=%.4f e_mev=%.6g r_mm=%.3f step_mm=%.4g gone=%d\n", track->GetCurrentStepNumber(),
-                      pre->GetPhysicalVolume()->GetName().c_str(), pre->GetPhysicalVolume()->GetInstanceID(), pre->GetSensitiveDetector() != nullptr, step->GetTotalEnergyDeposit() / CLHEP::keV,
-                      tau(pre->GetGlobalTime(), pre->GetPosition()), end, post->GetKineticEnergy(), post->GetPosition().mag(), step->GetStepLength(), m_gone);
+        if (event >= 0 && event == m_traceEvent && id == m_traceTrack) {
+          // The copy numbers from the sensor up to the world name the sensor itself; its placed volume (id) can be in the detector many times.
+          std::string copies;
+          const G4VTouchable* touch = pre->GetTouchable();
+          for (int i = 0; i <= touch->GetHistoryDepth(); ++i) copies += (i ? "." : "") + std::to_string(touch->GetReplicaNumber(i));
+          const G4ThreeVector& x = post->GetPosition();
+          std::printf("G5_TRACE finish=%d event=%d track=%d pdg=%d step=%d volume=%s id=%d copies=%s sensitive=%d edep_kev=%.6g tau_start=%.4f tau_end=%.4f e_mev=%.6g x=%.3f y=%.3f z=%.3f step_mm=%.4g gone=%d\n",
+                      m_finish, event, id, m_pdg, track->GetCurrentStepNumber(), pre->GetPhysicalVolume()->GetName().c_str(), pre->GetPhysicalVolume()->GetInstanceID(), copies.c_str(),
+                      pre->GetSensitiveDetector() != nullptr, step->GetTotalEnergyDeposit() / CLHEP::keV, tau(pre->GetGlobalTime(), pre->GetPosition()), end, post->GetKineticEnergy(),
+                      x.x(), x.y(), x.z(), step->GetStepLength(), m_gone);
+        }
         m_alive = track->GetTrackStatus() == fAlive;
         if (m_gone) ++m_after;
         if (!m_gone) {
