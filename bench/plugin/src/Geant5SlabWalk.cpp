@@ -16,11 +16,16 @@
 // So every interaction, hit, stopped track and exit is still made by Geant4. That step calls the same functions
 // again with a previous step of 0, which changes no counter and draws nothing.
 //
-// Positions and times are the start of the walk plus one path length, not a sum over steps: equal to the stock
-// values up to rounding. Steps left out are not seen by the stepping actions; in the stock run they deposit
-// nothing. The number of steps of a track differs.
+// The walk repeats the floating-point operations of the Geant4 steps it replaces, in their order, so that whole events
+// are equal bit for bit. In each slab: the point in the frame of the slab (the composed transform of the navigation
+// history), DistanceToOut of the solid of the slab, x + length * direction, the local time plus length / velocity, the
+// global time plus the difference of the local times, the proper time and the length of the track. The step number of
+// the track, its vertex and its first touchable are kept as in the stock run. What differs is the number of calls of
+// the stepping actions and sensitive detectors: the steps left out deposit nothing.
 //
-// Not used for a track at less than 1e-3 to the planes (cosine to the normal), where one slab is a long flight.
+// Geant4 also gets each case in which the walk could take another decision: a slab shorter than kShort (Geant4 counts
+// steps of length zero), the end of a slab within kSide of the side of a layer, and a track at less than 1e-3 to the
+// planes (cosine to the normal), where one slab is a long flight.
 
 #include <DDG4/Factories.h>
 
@@ -43,6 +48,7 @@
 #include <G4SteppingManager.hh>
 #include <G4Track.hh>
 #include <G4TrackingManager.hh>
+#include <G4TouchableHistory.hh>
 #include <G4Trd.hh>
 #include <G4UserTrackingAction.hh>
 #include <G4VPhysicalVolume.hh>
@@ -56,6 +62,7 @@
 #include <atomic>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <mutex>
 #include <string>
 #include <unistd.h>
@@ -89,6 +96,8 @@ namespace {
     const G4LogicalVolume* lv;
     double lo, hi;             // along the normal, in the frame of the stave
     double a, b, h;            // sides: |u| < a + b * w and |w| < h
+    G4VPhysicalVolume *layer, *slice;
+    const G4VSolid* solid;
   };
   struct Stack {
     int axis = 2, u = 0, w = 1;  // normal and the two lateral axes
@@ -96,6 +105,7 @@ namespace {
   };
   constexpr double kSide = 1e-6 * CLHEP::mm;   // margin to the side of a layer
   constexpr double kMinCos = 1e-3;
+  constexpr double kShort = 1e-8 * CLHEP::mm;  // ten times the surface tolerance of Geant4
 
   struct Geometry {
     std::vector<Stack> stacks;
@@ -132,17 +142,17 @@ namespace {
         st.axis = std::abs(d.z()) > std::abs(d.y()) ? 2 : 1;
         st.w = st.axis == 1 ? 2 : 1;
         for (std::size_t i = 0; i < n; ++i) {
-          const G4VPhysicalVolume* layer = stave->GetDaughter(i);
+          G4VPhysicalVolume* layer = stave->GetDaughter(i);
           const G4LogicalVolume* llv = layer->GetLogicalVolume();
           if (layer->GetRotation() && !layer->GetRotation()->isIdentity()) fail("rotated layer");
           for (std::size_t j = 0; j < llv->GetNoDaughters(); ++j) {
-            const G4VPhysicalVolume* slice = llv->GetDaughter(j);
+            G4VPhysicalVolume* slice = llv->GetDaughter(j);
             if (slice->GetRotation() && !slice->GetRotation()->isIdentity()) fail("rotated slice");
             const G4LogicalVolume* slv = slice->GetLogicalVolume();
             if (slv->GetNoDaughters()) fail("slice with daughters");
             const G4ThreeVector t = layer->GetTranslation() + slice->GetTranslation();
             if (std::abs(t[st.u]) > 1e-9 || std::abs(t[st.w]) > 1e-9) fail("slice off the axis of the stave");
-            Slab s{slv, 0, 0, 0, 0, 0};
+            Slab s{slv, 0, 0, 0, 0, 0, layer, slice, slv->GetSolid()};
             double half = 0;
             if (!sides(slv->GetSolid(), st.axis, half, s.a, s.b, s.h)) fail("unexpected solid " + slv->GetSolid()->GetEntityType());
             s.lo = t[st.axis] - half; s.hi = t[st.axis] + half;
@@ -186,17 +196,25 @@ namespace {
   };
   Counters& counters() { static Counters c; return c; }
 
+  // Shadow mode: every number of the prediction is compared bit for bit with the stock run.
+  enum { kPos, kDir, kEnergy, kGlobal, kLocal, kProper, kLength, kVelocity, kPrevious, kLeft, kMeanPath, kEngine, kVolume, kTransform, kFields };
+  const char* const kField[kFields] = {"position", "direction", "energy", "global_time", "local_time", "proper_time", "track_length", "velocity",
+                                       "previous_step", "counter", "mean_free_path", "engine", "volume", "transform"};
   struct ShadowTotals {
     std::mutex mtx;
-    long walks[2] = {}, planes[2] = {}, notCrossed[2] = {}, volume[2] = {}, engine[2] = {}, interaction[2] = {}, interactions[2] = {}, sides[2] = {}, sideMissed[2] = {};
-    double pos[2] = {}, time[2] = {}, left[2] = {};
+    long walks[2] = {}, planes[2] = {}, notCrossed[2] = {}, differ[2][kFields] = {};
+    long next[2][4] = {}, nextMissed[2][4] = {};   // what the step after the walk does, by reason: see Reason
+    double pos[2] = {}, time[2] = {};
     ~ShadowTotals() {
       const char* name[2] = {"gamma", "neutron"};
-      for (int i = 0; i < 2; ++i)
-        if (walks[i])
-          std::printf("G5_SLAB_SHADOW %s walks=%ld planes=%ld stock_interacted_before=%ld other_volume=%ld other_engine_state=%ld "
-                      "interactions_predicted=%ld not_there=%ld side_exits_predicted=%ld not_there=%ld max_dpos_mm=%.3g max_dtime_ns=%.3g max_dcounter=%.3g\n", name[i], walks[i],
-                      planes[i], notCrossed[i], volume[i], engine[i], interactions[i], interaction[i], sides[i], sideMissed[i], pos[i], time[i], left[i]);
+      const char* reason[4] = {"other", "interaction", "side_exit", "window"};
+      for (int i = 0; i < 2; ++i) {
+        if (!walks[i]) continue;
+        std::printf("G5_SLAB_SHADOW %s walks=%ld planes=%ld stock_not_there=%ld max_dpos_mm=%.3g max_dtime_ns=%.3g", name[i], walks[i], planes[i], notCrossed[i], pos[i], time[i]);
+        for (int f = 0; f < kFields; ++f) std::printf(" differ_%s=%ld", kField[f], differ[i][f]);
+        for (int q = 0; q < 4; ++q) std::printf(" next_%s=%ld missed=%ld", reason[q], next[i][q], nextMissed[i][q]);
+        std::printf("\n");
+      }
     }
   };
   ShadowTotals& shadowTotals() { static ShadowTotals t; return t; }
@@ -204,18 +222,29 @@ namespace {
   class G5SlabWalkManager : public G4VTrackingManager {
     const int m_kind;                       // 0 photon, 1 neutron
     std::vector<G4VProcess*> m_proc;        // the discrete processes asked in the walk, in the order of Geant4
+    G4VProcess* m_transport = nullptr;
     bool m_ready = false;
     FILE* m_log = nullptr;
 
     struct State { std::vector<unsigned long> engine; std::vector<double> left, length; };
+    enum Reason { Other = 0, Interaction = 1, SideExit = 2, Window = 3 };
+    // All that a Geant4 step across a plane changes.
+    struct Motion {
+      G4ThreeVector x;
+      double global, local, proper, length, previous;
+      // Not the length of the track, which can only be added to.
+      void set(G4Track* t) const {
+        t->SetPosition(x); t->SetGlobalTime(global); t->SetLocalTime(local); t->SetProperTime(proper);
+      }
+    };
     struct Prediction {
       int planes = 0;                 // 0: none pending
       const G4LogicalVolume* lv = nullptr;
-      G4ThreeVector pos;
-      double time = 0;
-      bool sideExit = false;          // an interaction was proposed, but past the side of the slab
-      bool arrived = false;           // the stock run has reached this slab; the interaction is still to be checked
-      bool interacts = false;         // stopped because a process proposed an interaction in this slab
+      Motion m;
+      G4ThreeVector dir, shift;       // shift: translation of the frame of the slab
+      double energy = 0, velocity = 0;
+      bool arrived = false;           // the stock run has reached this slab; its next step is still to be checked
+      Reason reason = Other;
       State at;                       // engine and counters on entry of the slab, before its processes are asked
     } m_pred;
     int m_until = 0;                  // shadow: no new prediction before this step number
@@ -275,7 +304,7 @@ namespace {
         track->IncrementCurrentStepNumber();
         sm->Stepping();
         ++steps;
-        if (mode == Shadow && m_pred.planes) compare(track);
+        if (mode == Shadow && m_pred.planes) compare(track, sm);
         if (m_log) log(em, track);
       }
       pm->EndTracking();
@@ -329,7 +358,7 @@ namespace {
       for (G4int i = 0; i < G4int(v->size()); ++i) {
         G4VProcess* p = (*v)[i];
         if (p == nullptr) continue;
-        if (p->GetProcessType() == fTransportation) continue;  // proposes no length in PostStep
+        if (p->GetProcessType() == fTransportation) { m_transport = p; continue; }  // proposes no length in PostStep
         // A step limit depends on the volume of the track, which the walk does not change: not supported.
         if (p->GetProcessType() == fGeneral && p->GetProcessSubType() == 401)
           G4Exception("G5SlabWalk", "g5s002", FatalException, "step limiter on a neutral particle");
@@ -359,21 +388,23 @@ namespace {
       const Stack& st = geo.stacks[geo.of[id].first];
       int k = geo.of[id].second;
       const G4NavigationHistory* h = touch->GetHistory();
-      const G4AffineTransform& toStave = h->GetTransform(h->GetDepth() - 2);
-      const G4ThreeVector pos = track->GetPosition(), dir = track->GetMomentumDirection();
-      const G4ThreeVector d = toStave.TransformAxis(dir);
-      const double dn = d[st.axis];
-      if (std::abs(dn) < kMinCos) return 0;
-      const G4ThreeVector p = toStave.TransformPoint(pos);
+      const G4ThreeVector dir = track->GetMomentumDirection();
+      G4AffineTransform tf = h->GetTopTransform();           // of the slab; the rotation is that of the stave
+      const G4ThreeVector d = tf.TransformAxis(dir);
+      if (std::abs(d[st.axis]) < kMinCos) return 0;
+      const G4ThreeVector stave = h->GetTransform(h->GetDepth() - 2).NetTranslation();
 
-      const int dk = dn > 0 ? 1 : -1, nk = int(st.slabs.size());
-      const double v = track->GetVelocity(), t0 = track->GetGlobalTime(), limit = settings().late;
+      const int dk = d[st.axis] > 0 ? 1 : -1, nk = int(st.slabs.size());
+      const double limit = settings().late, velocity = sm->GetStep()->GetPostStepPoint()->GetVelocity();
+      const double lorentz = track->GetDynamicParticle()->GetMass() / track->GetTotalEnergy();
       G4StepPoint* pre = sm->GetStep()->GetPreStepPoint();
-      double s = 0, prev = sm->GetfPreviousStepSize();
+      Motion m{track->GetPosition(), track->GetGlobalTime(), track->GetLocalTime(), track->GetProperTime(), track->GetTrackLength(), sm->GetfPreviousStepSize()};
+      const Motion start = m;
+      G4ThreeVector p = tf.TransformPoint(m.x);
       int n = 0;
       const bool shadow = settings().mode == Shadow;
       State before, entry;
-      bool interacts = false, sideExit = false;
+      Reason reason = Other;
       const G4Material* mat0 = pre->GetMaterial();
       const G4MaterialCutsCouple* couple0 = pre->GetMaterialCutsCouple();
       if (shadow) before = state();
@@ -385,55 +416,77 @@ namespace {
         pre->SetMaterialCutsCouple(slab.lv->GetMaterialCutsCouple());
         double length = DBL_MAX;
         G4ForceCondition condition;
-        for (G4VProcess* proc : m_proc) length = std::min(length, proc->PostStepGPIL(*track, prev, &condition));
-        prev = 0;
+        for (G4VProcess* proc : m_proc) length = std::min(length, proc->PostStepGPIL(*track, m.previous, &condition));
         const int next = k + dk;
         if (next < 0 || next >= nk) break;
-        const double end = ((dk > 0 ? slab.hi : slab.lo) - p[st.axis]) / dn;
-        const double path = std::max(end - s, 0.0);
+        // G4NormalNavigation::ComputeStep for a volume without daughters
+        G4bool valid;
+        G4ThreeVector normal;
+        const double path = slab.solid->DistanceToOut(p, d, true, &valid, &normal);
         if (length <= path) {
-          // The track can still leave through the side of the slab before it interacts. The Geant4 step decides;
-          // the shadow mode counts the two cases apart.
-          const double at = s + length;
-          interacts = std::abs(p[st.u] + at * d[st.u]) < slab.a + slab.b * (p[st.w] + at * d[st.w]) && std::abs(p[st.w] + at * d[st.w]) < slab.h;
-          sideExit = !interacts;
+          // The track can still leave through the side of the slab: then path is the way to the side. So this is an
+          // interaction unless the two are equal. Geant4 decides.
+          reason = length < path ? Interaction : Other;
           break;
         }
-        const double u = std::abs(p[st.u] + end * d[st.u]), w = p[st.w] + end * d[st.w];
+        if (!(path > kShort)) break;
+        // G4Transportation and G4ParticleChangeForTransport
+        Motion e;
+        e.x = m.x + path * dir;
+        const double dt = path / velocity, local = m.local + dt;
+        e.global = m.global + (local - m.local);
+        e.local = m.local + (local - m.local);
+        e.proper = m.proper + dt * lorentz;
+        e.length = m.length + path;
+        e.previous = path;
+        // G4AffineTransform::InverseProduct for the layer, then for the slice
         const Slab& after = st.slabs[next];
-        if (u > slab.a + slab.b * w - kSide || std::abs(w) > slab.h - kSide) break;
+        const G4ThreeVector shift = (stave - after.layer->GetTranslation()) - after.slice->GetTranslation();
+        tf.SetNetTranslation(shift);
+        const G4ThreeVector q = tf.TransformPoint(e.x);
+        const double u = std::abs(q[st.u]), w = q[st.w];
+        if (u > slab.a + slab.b * w - kSide || std::abs(w) > slab.h - kSide) { reason = SideExit; break; }
         if (u > after.a + after.b * w - kSide || std::abs(w) > after.h - kSide) break;
-        if (limit > 0 && late(t0 + end / v, pos + end * dir, limit)) {
+        if (limit > 0 && late(e.global, e.x, limit)) {
           if (!shadow) counters().late[m_kind].fetch_add(1, std::memory_order_relaxed);
+          reason = Window;
           break;
         }
-        s = std::max(end, s);
-        prev = path;
+        m = e;
+        p = q;
         k = next;
         ++n;
-        track->SetGlobalTime(t0 + s / v);  // read by the neutron time limit of the physics list
+        if (!shadow) track->AddTrackLength(path);
+        m.set(track);                  // for the processes: the time limit of neutrons reads the global time
       }
       if (shadow) {
         restore(before);
-        track->SetGlobalTime(t0);
+        start.set(track);
         pre->SetMaterial(const_cast<G4Material*>(mat0));
         pre->SetMaterialCutsCouple(couple0);
-        m_pred.planes = n; m_pred.lv = st.slabs[k].lv; m_pred.pos = pos + s * dir; m_pred.time = t0 + s / v;
-        m_pred.interacts = interacts; m_pred.sideExit = sideExit; m_pred.arrived = false; m_pred.at = entry;
+        m_pred.planes = n; m_pred.lv = st.slabs[k].lv; m_pred.m = m; m_pred.dir = dir; m_pred.energy = track->GetKineticEnergy();
+        m_pred.shift = (stave - st.slabs[k].layer->GetTranslation()) - st.slabs[k].slice->GetTranslation();
+        m_pred.velocity = velocity; m_pred.reason = reason; m_pred.arrived = false; m_pred.at = entry;
         return 0;
       }
       if (n == 0) {
         previousStep(*sm) = 0;
         return 0;
       }
-      track->SetPosition(pos + s * dir);
-      track->SetLocalTime(track->GetLocalTime() + s / v);
-      if (const double m = track->GetDynamicParticle()->GetMass(); m > 0)
-        track->SetProperTime(track->GetProperTime() + s / v * m / track->GetTotalEnergy());
-      track->AddTrackLength(s);
-      track->SetTouchableHandle(track->GetNextTouchableHandle());
+      // The touchable of the slab, as the navigator builds it.
+      G4NavigationHistory to(*h);
+      to.BackLevel(2);
+      to.NewLevel(st.slabs[k].layer, kNormal, st.slabs[k].layer->GetCopyNo());
+      to.NewLevel(st.slabs[k].slice, kNormal, st.slabs[k].slice->GetCopyNo());
+      track->SetTouchableHandle(G4TouchableHandle(new G4TouchableHistory(to)));
+      // SetInitialStep writes the vertex at step number 0 and the first touchable of a primary: the step number comes
+      // first, the touchable is put back.
+      const G4TouchableHandle origin = track->GetOriginTouchableHandle();
+      for (int i = 0; i < n; ++i) track->IncrementCurrentStepNumber();
       sm->SetInitialStep(track);
+      track->SetOriginTouchableHandle(origin);
       sm->GetStep()->GetPostStepPoint()->SetStepStatus(fGeomBoundary);
+      sm->GetStep()->GetPostStepPoint()->SetProcessDefinedStep(m_transport);
       sm->GetStep()->GetPreStepPoint()->SetStepStatus(fGeomBoundary);
       if (track->GetVolume() == nullptr || track->GetVolume()->GetLogicalVolume() != st.slabs[k].lv)
         counters().relocated[m_kind].fetch_add(1, std::memory_order_relaxed);
@@ -441,40 +494,55 @@ namespace {
     }
 
     // Shadow mode: called after every stock step while a prediction is pending.
-    void compare(const G4Track* track) {
+    void compare(const G4Track* track, G4SteppingManager* sm) {
       ShadowTotals& t = shadowTotals();
-      // The step status, not the track status: the readout window stops a track at the end of a boundary step.
-      const bool boundary = track->GetStep()->GetPostStepPoint()->GetStepStatus() == fGeomBoundary;
-      if (m_pred.arrived) {                             // one step after the arrival
+      const bool boundary = track->GetStep()->GetPostStepPoint()->GetStepStatus() == fGeomBoundary, alive = track->GetTrackStatus() == fAlive;
+      if (m_pred.arrived) {                             // the step after the arrival
+        // The window ends the track at the far plane. A neutron is also stopped by the time limit of its physics list.
+        const bool ok = m_pred.reason == Interaction ? !boundary : m_pred.reason == SideExit ? boundary : m_pred.reason == Window ? boundary && !alive : true;
         std::lock_guard<std::mutex> lk(t.mtx);
-        if (m_pred.interacts) t.interaction[m_kind] += boundary;
-        else t.sideMissed[m_kind] += !boundary;
+        ++t.next[m_kind][m_pred.reason];
+        t.nextMissed[m_kind][m_pred.reason] += !ok;
         m_pred.planes = 0;
         return;
       }
-      const int left = m_until - track->GetCurrentStepNumber();
-      if (left > 0 || !boundary) {                      // on the way
-        if (boundary) return;
+      if (!boundary || !alive) {                        // the stock run does not get there
         std::lock_guard<std::mutex> lk(t.mtx);
         ++t.walks[m_kind]; ++t.notCrossed[m_kind];
         m_pred.planes = 0; m_until = 0;
         return;
       }
-      {                                                 // the entry of the slab where the walk stopped
-        const State now = state();
-        const G4VPhysicalVolume* pv = track->GetNextVolume();
-        std::lock_guard<std::mutex> lk(t.mtx);
-        ++t.walks[m_kind];
-        t.planes[m_kind] += m_pred.planes;
-        t.volume[m_kind] += !pv || pv->GetLogicalVolume() != m_pred.lv;
-        t.engine[m_kind] += now.engine != m_pred.at.engine;
-        t.pos[m_kind] = std::max(t.pos[m_kind], (track->GetPosition() - m_pred.pos).mag());
-        t.time[m_kind] = std::max(t.time[m_kind], std::abs(track->GetGlobalTime() - m_pred.time));
-        for (std::size_t i = 0; i < m_proc.size(); ++i)
-          t.left[m_kind] = std::max(t.left[m_kind], std::abs(now.left[i] - m_pred.at.left[i]));
-        if (m_pred.interacts || m_pred.sideExit) { ++(m_pred.interacts ? t.interactions : t.sides)[m_kind]; m_pred.arrived = true; m_until += 1; }   // look at one more step
-        else m_pred.planes = 0;
+      if (track->GetCurrentStepNumber() < m_until) return;
+      const State now = state();
+      const G4VTouchable* touch = track->GetNextTouchable();
+      const Motion& m = m_pred.m;
+      const auto differ = [](double a, double b) { return std::memcmp(&a, &b, sizeof a) != 0; };
+      const auto differ3 = [&](const G4ThreeVector& a, const G4ThreeVector& b) { return differ(a.x(), b.x()) || differ(a.y(), b.y()) || differ(a.z(), b.z()); };
+      bool f[kFields] = {};
+      f[kPos] = differ3(track->GetPosition(), m.x);
+      f[kDir] = differ3(track->GetMomentumDirection(), m_pred.dir);
+      f[kEnergy] = differ(track->GetKineticEnergy(), m_pred.energy);
+      f[kGlobal] = differ(track->GetGlobalTime(), m.global);
+      f[kLocal] = differ(track->GetLocalTime(), m.local);
+      f[kProper] = differ(track->GetProperTime(), m.proper);
+      f[kLength] = differ(track->GetTrackLength(), m.length);
+      f[kVelocity] = differ(track->GetVelocity(), m_pred.velocity);
+      f[kPrevious] = differ(sm->GetfPreviousStepSize(), m.previous);
+      for (std::size_t i = 0; i < m_proc.size(); ++i) {
+        f[kLeft] |= differ(now.left[i], m_pred.at.left[i]);
+        f[kMeanPath] |= differ(now.length[i], m_pred.at.length[i]);
       }
+      f[kEngine] = now.engine != m_pred.at.engine;
+      f[kVolume] = !touch || !touch->GetVolume() || touch->GetVolume()->GetLogicalVolume() != m_pred.lv;
+      f[kTransform] = !touch || differ3(touch->GetHistory()->GetTopTransform().NetTranslation(), m_pred.shift);
+      std::lock_guard<std::mutex> lk(t.mtx);
+      ++t.walks[m_kind];
+      t.planes[m_kind] += m_pred.planes;
+      for (int i = 0; i < kFields; ++i) t.differ[m_kind][i] += f[i];
+      t.pos[m_kind] = std::max(t.pos[m_kind], (track->GetPosition() - m.x).mag());
+      t.time[m_kind] = std::max(t.time[m_kind], std::abs(track->GetGlobalTime() - m.global));
+      m_pred.arrived = true;
+      m_until += 1;                                     // look at one more step
     }
 
     // Test: every step that is not a boundary crossing, and the state of the random engine after it.
