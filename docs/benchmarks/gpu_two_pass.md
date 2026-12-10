@@ -4,23 +4,25 @@ Work package 5, 2026-12-09. Follow-up of [GPU transport: first measurements](gpu
 golden event cost if a CPU node transports everything but the electromagnetic showers in the calorimeters, and a GPU
 node transports those showers afterwards from a file?
 
-Short answer: about 98 node-ms per event is our estimate with start-up included. The event loops alone sum to 84.3.
-The merge of the outputs and the time limit on the device are not in the 98 (section 5).
+Short answer: about 100 node-ms per event is our estimate with start-up and the merge of the outputs included. The event
+loops alone sum to 84.3.
 
 | Route | node-ms per event | |
 |---|---|---|
 | two passes, event loops only | 84.3 | 35.3 on the CPU node, 49.0 on the GPU node |
-| two passes with start-up and idle tails | 98 | estimate from separate jobs |
+| two passes with start-up, idle tails and merge | 100 | estimate from separate jobs (section 5) |
 | Geant4 alone, time limit, 8 threads per process | 141.6 | long run |
-| Geant4 alone, time limit, 16 threads per process | about 125 | projected |
+| Geant4 alone, time limit, 16 threads per process | 131.5 | steady part, work package 10 |
+| the same with the slab walk | 116.2 | steady part, work package 10 |
 
-The gain is then 1.3 to 1.4 times. The first version of this page gave 1.8, from the event loops alone.
+The slab walk of work package 10 leaves the Geant4 output bit-identical. Against it the two passes save about 14%, or
+somewhat more because 116.2 leaves out start-up. The first pass does not use the walk yet. The first version of this page gave a gain of 1.8 times. It compared event
+loops alone with a slower Geant4.
 
 The merge of the two outputs works. Geant4 split in two agrees with unsplit Geant4 on 256 events, within errors of
-0.6 to 3% for most hit quantities (section 8). With Celeritas in the second pass the ECal has about 1% fewer cells than
-Geant4. The HCal cells agree within 1% once the readout window of
-[decision 0010](../decisions/0010-readout-window.md) is applied. The stages after Geant4 and the physics gate were not
-run. There is no ledger row, because the second pass has no run with 1,024 events per process.
+0.6 to 3% for most hit quantities (section 8). With Celeritas in the second pass, whole events have 0.4 to 0.6% fewer
+calorimeter cells than with Geant4 in the second pass. The stages after Geant4 and the physics gate were not run. There
+is no ledger row, because the second pass has no run with 1,024 events per process.
 
 ## 1. First pass: the host floor
 
@@ -126,9 +128,10 @@ errors, except for the muon barrel count at -11.9 (3.6)%.
 | second pass, event loop to the last event | 54.5 | measured on 1,024 events. Includes reading the bank, returning hits, writing EDM4hep |
 | second pass, start-up | 6.4 | 52 s per process, spread over 1,024 events per process. The run itself had 128 |
 | sorting the bank | below 0.1 | 2 CPU-s per 1,024 events, if packed on a node. 5.5 if the node does nothing else |
-| **sum** | **98** | estimate from separate jobs |
-| device time limit and photonuclear hand-back | up to 10.8 | one run had both, so their shares are unknown |
-| merge of the two outputs | not timed | the window and the truth cut that follow apply to both routes |
+| merge of the two outputs | 2.0 | 0.26 CPU-s per event, if packed on 128 cores. The window and the truth cut that follow apply to both routes |
+| **sum** | **100** | estimate from separate jobs |
+| device time limit | 0 | 48.1 with it and 49.0 without, in separate jobs |
+| photonuclear hand-back, optional | 11 | 58.7 and 59.8 with it. The interaction rate was twice too high in those runs |
 
 | Topic | What was measured |
 |---|---|
@@ -137,8 +140,8 @@ errors, except for the muon barrel count at -11.9 (3.6)%.
 | Time limit | the first pass used 25.0 ns, the second none. Later runs use 25.5 ns in both, as the CPU-only reference does |
 | Waiting for the bank | not included. The two passes ran in separate jobs |
 
-The comparison figure of 141.6 node-ms is Geant4 alone on the full build stack with the time limit (job 62936784). Without the limit, 16 threads per process give 13% more events on this build. The projection applies that gain to
-the run with the limit.
+The comparison figure of 141.6 node-ms is Geant4 alone on the full build stack with the time limit (job 62936784). The
+two figures with 16 threads are from work package 10 and not yet on its page.
 
 ## 6. The ECal cell deficit
 
@@ -179,8 +182,14 @@ Two effects remain. The energy difference needs multiple scattering. The cell di
 | 1 GeV | -0.51 (0.22)% |
 | 3 GeV | -1.59 (0.29)% |
 
-The cause is open. One candidate is the interpolation of the physics tables. Geant4 reads its tables
-of 7 points per decade with splines, and Celeritas reads the same points linearly by default.
+The cause is open. We tested one candidate, the interpolation of the physics tables. Geant4 reads its tables of 7 points
+per decade with splines, and Celeritas reads the same points linearly by default. With splines in Celeritas the cells
+hardly move (job 62941406):
+
+| Photons of 10 GeV | Cells, linear | Cells, spline |
+|---|---|---|
+| all processes | -1.02 (0.17)% | -0.99 (0.17)% |
+| no multiple scattering | -1.63 (0.26)% | -1.44 (0.26)% |
 
 ## 7. Output of the second pass against Geant4
 
@@ -211,9 +220,16 @@ Inside the 25 ns window the HCal difference is much smaller. The next table comp
 | HCal endcap | -0.72 (0.28)% | -0.66 (0.29)% |
 
 Our reading is that most photonuclear hits in the HCal come from neutrons after the window. The hand-back lets the device
-sample the interaction and Geant4 make the products. It lowers the ECal energy by a further 0.5 to 0.6%. Switching the
-process off in Geant4 moves that energy by 0.1 to 0.3%, so the hand-back or the device limit may have a
-fault. We do not use it until that is clear.
+sample the interaction and Geant4 make the products. In these runs it lowered the ECal energy by a further
+0.5 to 0.6%, which is too much. With photons of 15 MeV its photonuclear signals are twice those of Geant4:
+
+| Photons of 15 MeV, per event | Geant4 | Celeritas with the hand-back |
+|---|---|---|
+| ECal barrel energy after 25 ns | 1.40 (0.06) MeV | 2.85 (0.10) MeV |
+| HCal barrel cells | 0.74 (0.11) | 1.67 (0.17) |
+
+We trace this to the cross section of tungsten. `G4GammaNuclearXS` of Geant4 11.3 does not use its data file for tungsten and
+takes the CHIPS parametrisation. Celeritas 0.7.1 reads the file. A correction is built and its test is queued.
 
 The bank particles also leave hits outside the calorimeters, and these differ much more:
 
@@ -254,6 +270,26 @@ show whether that matters. The sample cannot show shifts below about 1%.
 
 The first pass gives a different bank when it is repeated with the same seed and 8 threads (10,551,245 and 10,565,289
 particles for these events). Both passes of one sample therefore have to use the same bank file.
+
+### Celeritas in the second pass
+
+The same first pass and the same bank, merged with a second pass by Celeritas (job 62941406, time limit on the device, no
+hand-back). The reference is the merged Geant4 output above, so the two samples share the first pass. Errors are paired.
+
+| Quantity, whole events | Energy | Cells or hits |
+|---|---|---|
+| ECal barrel | -0.06 (0.07)% | -0.45 (0.06)% |
+| ECal endcap | -0.38 (0.11)% | -0.60 (0.07)% |
+| HCal barrel | -0.10 (0.19)% | -0.36 (0.17)% |
+| HCal endcap | -0.13 (0.13)% | -0.38 (0.10)% |
+| pixel barrel | +0.03 (0.02)% | +0.10 (0.04)% |
+| pixel endcap | -0.30 (0.07)% | -0.33 (0.06)% |
+| short strips, barrel and endcap | -0.23 (0.11)%, -2.62 (0.26)% | +4.0 (0.3)%, +11.3 (0.8)% |
+| long strips, barrel and endcap | +0.84 (0.26)%, +0.26 (0.36)% | +24.0 (1.0)%, +41.4 (1.6)% |
+| muon endcap | +0.79 (1.29)% | +33.5 (2.0)% |
+
+The strip and muon hit counts are the largest difference. Their energies differ much less, which points to hits that are
+split in pieces. The gate tests 0.1%, so this output would not pass.
 
 ## 9. What breaks, and what is open
 

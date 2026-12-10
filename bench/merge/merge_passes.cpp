@@ -1,6 +1,6 @@
 // One Geant4 output file from the two passes of docs/benchmarks/gpu_two_pass.md.
 //
-//   merge_passes <first.root> <out.root> --bank-event B [--per-event K] [--second-first F] [--stats out.json] <second.root>...
+//   merge_passes <first.root> <out.root> --bank-event B [--per-event K] [--second-first F] [--stats out.json] <second.root>[@offset]...
 //
 // <first.root>    output of the first pass, made with --em-stop calo --em-bank.
 // <second.root>   output of the second pass on the sorted bank, made with --em-owner-truth.
@@ -174,18 +174,22 @@ int main(int argc, char** argv) try {
     else second.push_back(a);
   }
   if (second.empty() || bankEvent < 0 || perEvent < 1)
-    throw std::runtime_error("usage: merge_passes <first.root> <out.root> --bank-event B [--per-event K] [--second-first F] [--stats FILE] <second.root>...");
+    throw std::runtime_error("usage: merge_passes <first.root> <out.root> --bank-event B [--per-event K] [--second-first F] [--stats FILE] <second.root>[@offset]...");
 
   // Where each Geant4 event of the second pass is: event number to file and entry.
   std::vector<std::unique_ptr<podio::ROOTReader>> readers;
   std::map<long, std::pair<std::size_t, unsigned>> where;
-  for (const auto& s : second) {
+  for (const auto& arg : second) {
+    // <file>@<offset>: the events of this file count from <offset> (several second-pass processes in one merge)
+    const auto at = arg.rfind('@');
+    const bool hasOffset = at != std::string::npos && at + 1 < arg.size() && arg.find_first_not_of("0123456789", at + 1) == std::string::npos;
+    const long offset = hasOffset ? std::stol(arg.substr(at + 1)) : 0;
     readers.push_back(std::make_unique<podio::ROOTReader>());
-    readers.back()->openFile(s);
+    readers.back()->openFile(hasOffset ? arg.substr(0, at) : arg);
     const unsigned entries = readers.back()->getEntries("events");
     for (unsigned i = 0; i < entries; ++i) {
       const podio::Frame f(readers.back()->readEntry("events", i, {"EventHeader"}));
-      if (!where.emplace(eventNumber(f), std::make_pair(readers.size() - 1, i)).second)
+      if (!where.emplace(offset + eventNumber(f), std::make_pair(readers.size() - 1, i)).second)
         throw std::runtime_error("second pass holds an event twice");
     }
   }
