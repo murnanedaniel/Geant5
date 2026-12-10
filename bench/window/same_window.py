@@ -4,10 +4,17 @@
   same_window.py <a.root> <b.root> [--json out.json]
 
 Events are paired on the event number (the first entry of a number counts: one-thread ddsim writes every event
-twice). Compared as multisets, on the stored values bit by bit: truth particles (PDG code, birth time, vertex,
-momentum, generator status, first parent), tracker and muon hits (cell, energy, time, position, particle),
-calorimeter contributions (cell, energy, time, particle) and cells (cell, energy). End points are compared apart:
-a time limit changes them by construction. Exit code 0 only if all but the end points agree in every event.
+twice). Every item is compared as a member of a multiset, on the stored values bit by bit:
+  particles                PDG code, birth time, vertex, momentum, generator status, charge, mass, spin
+  particle parents         the particle with all its parents
+  particle daughters       the particle with all its daughters
+  tracker and muon hits    cell, energy, time, path length, quality flags, position, momentum, particle
+  calorimeter cells        cell, energy, position
+  contributions            cell, PDG code, energy, time, step position, particle
+  end of the track         end point, momentum there, simulator status. Apart: a time limit changes it by construction
+A particle named by a link counts with the fields of the first line. Not compared: the order of the items, and the
+event header, which holds a time stamp. A branch of these collections that is not read here is an error.
+Exit code 0 only if everything but "end of the track" agrees in every event.
 """
 import argparse
 import json
@@ -35,16 +42,34 @@ def rows(*cols):
     return list(zip(*[np.asarray(c).tolist() for c in cols]))
 
 
+V3 = ("x", "y", "z")
+BIRTH = ["PDG", "time", *("vertex." + x for x in V3), *("momentum." + x for x in V3), "generatorStatus", "charge", "mass", *("spin." + x for x in V3)]
+END = [*("endpoint." + x for x in V3), *("momentumAtEndpoint." + x for x in V3), "simulatorStatus"]
+HIT = ["cellID", "eDep", "time", "pathLength", "quality", *("position." + x for x in V3), *("momentum." + x for x in V3)]
+CELL = ["cellID", "energy", *("position." + x for x in V3)]
+PART = ["PDG", "energy", "time", *("stepPosition." + x for x in V3)]
+
+
+def fields(t, c, names, links=()):
+    """The names that the file has. Stops at a stored field that neither `names` nor `links` covers."""
+    have = {k.split("/")[1][len(c) + 1:] for k in t.keys() if k.startswith(c + "/")}
+    left = have - set(names) - {x + y for x in links for y in ("_begin", "_end")}
+    if left or not set(names) <= have:
+        raise SystemExit("%s: fields not covered %s, fields missing %s" % (c, sorted(left), sorted(set(names) - have)))
+    return names
+
+
 def event(t, i):
     out = {}
     m = "MCParticles/MCParticles."
-    v = [get(t, m + x, i) for x in ("PDG", "time", "vertex.x", "vertex.y", "vertex.z", "momentum.x", "momentum.y", "momentum.z", "generatorStatus")]
-    key = rows(*v)
-    b, e = get(t, m + "parents_begin", i), get(t, m + "parents_end", i)
-    par = get(t, "_MCParticles_parents/_MCParticles_parents.index", i)
-    out["particles"] = Counter((k, key[par[x]] if y > x else None) for k, x, y in zip(key, b, e))
-    end = rows(*[get(t, m + x, i) for x in ("endpoint.x", "endpoint.y", "endpoint.z")])
-    out["end points"] = Counter(zip(key, end))
+    fields(t, "MCParticles", BIRTH + END, ("parents", "daughters"))
+    key = rows(*[get(t, m + x, i) for x in BIRTH])
+    out["particles"] = Counter(key)
+    out["end of the track"] = Counter(zip(key, rows(*[get(t, m + x, i) for x in END])))
+    for link in ("parents", "daughters"):
+        b, e = get(t, m + link + "_begin", i), get(t, m + link + "_end", i)
+        to = get(t, f"_MCParticles_{link}/_MCParticles_{link}.index", i)
+        out["particle " + link] = Counter((k, tuple(sorted(key[o] for o in to[x:y]))) for k, x, y in zip(key, b, e))
     names = sorted({k.split("/")[0] for k in t.keys()})
     for c in names:
         if c.startswith("_") or c == "MCParticles":
@@ -52,21 +77,17 @@ def event(t, i):
         p = f"{c}/{c}."
         if p + "eDep" in t:
             own = get(t, f"_{c}_particle/_{c}_particle.index", i)
-            h = rows(*[get(t, p + x, i) for x in ("cellID", "eDep", "time", "position.x", "position.y", "position.z")])
+            h = rows(*[get(t, p + x, i) for x in fields(t, c, HIT)])
             out[c] = Counter((x, key[o]) for x, o in zip(h, own))
         elif p + "contributions_begin" in t:
-            q = f"{c}Contributions/{c}Contributions."
-            cell, en = get(t, p + "cellID", i), get(t, p + "energy", i)
+            q = f"{c}Contributions"
+            h = rows(*[get(t, p + x, i) for x in fields(t, c, CELL, ("contributions",))])
             b, e = get(t, p + "contributions_begin", i), get(t, p + "contributions_end", i)
             idx = get(t, f"_{c}_contributions/_{c}_contributions.index", i)
-            own = get(t, f"_{c}Contributions_particle/_{c}Contributions_particle.index", i)
-            ce, ct = get(t, q + "energy", i).tolist(), get(t, q + "time", i).tolist()
-            cc = Counter()
-            for cid, x, y in zip(cell.tolist(), b, e):
-                for j in idx[x:y]:
-                    cc[(cid, ce[j], ct[j], key[own[j]])] += 1
-            out[c + " contributions"] = cc
-            out[c + " cells"] = Counter(rows(cell, en))
+            own = get(t, f"_{q}_particle/_{q}_particle.index", i)
+            part = rows(*[get(t, f"{q}/{q}.{x}", i) for x in fields(t, q, PART)])
+            out[c + " contributions"] = Counter((cell[0], part[j], key[own[j]]) for cell, x, y in zip(h, b, e) for j in idx[x:y])
+            out[c + " cells"] = Counter(h)
     return out
 
 
@@ -100,7 +121,7 @@ def main():
             for side, o in (("a", oa), ("b", ob)):
                 for item in list(o)[: a.show]:
                     print("only", side, "event", e, c, item)
-    same = all(s["only_a"] == s["only_b"] == 0 for c, s in tot.items() if c != "end points")
+    same = all(s["only_a"] == s["only_b"] == 0 for c, s in tot.items() if c != "end of the track")
     for c, s in sorted(tot.items()):
         print(f"{c:40s} a={s['a']:9d} b={s['b']:9d} only_a={s['only_a']:7d} only_b={s['only_b']:7d} events_differ={s['events_differ']}")
     print(f"{len(todo)} events:", "identical inside the window" if same else "DIFFERENT inside the window")

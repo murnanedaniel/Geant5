@@ -21,6 +21,7 @@ Benchmark hooks (off by default, so the default run is the unmodified reference)
   --suspend-test N      suspend every N-th secondary track once (test of the truth handler with resumed tracks)
 Time limit for the readout window of decision 0010 (off by default):
   --late-limit NS       stop every track past this retarded time
+  --late-observe NS     stop nothing, but print every tracker hit that the limit would cut short
 Other test modes:
   --gun PARTICLE        particle gun in place of the HepMC3 input (single-particle battery)
 Physics configurations under test (docs/benchmarks/calo_steps.md), off by default:
@@ -57,6 +58,8 @@ def parse_args(argv=None):
     ap.add_argument("--late-limit", type=float, default=0.0, metavar="NS",
                     help="stop every track whose retarded time t - |x|/c is past this (G5WindowStepAction and "
                          "G5WindowStackAction of bench/plugin; docs/benchmarks/readout_window.md)")
+    ap.add_argument("--late-observe", type=float, default=0.0, metavar="NS",
+                    help="change nothing, but print every tracker hit that --late-limit NS would cut short")
     ap.add_argument("--late-defer", action="store_true",
                     help="test mode of --late-limit: track those tracks after all others instead of stopping them")
     ap.add_argument("--suspend-test", type=int, default=0, metavar="N",
@@ -146,6 +149,8 @@ def build(a):
     sim.printLevel = a.print_level
     sim.ui.commandsConfigure = ["/run/verbose 0", "/event/verbose 0", "/tracking/verbose 0"] + [c.replace("~", " ") for c in a.ui]
 
+    if a.late_observe > 0 and a.late_limit > 0:
+        raise SystemExit("--late-observe measures stock transport: not with --late-limit")
     if a.late_defer and not a.late_limit > 0:
         raise SystemExit("--late-defer needs --late-limit")
     if a.late_limit > 0 and a.hepem:
@@ -189,7 +194,7 @@ def build(a):
     if a.ui_prerun:
         sim.ui.commandsPreRun = [c.replace("~", " ") for c in a.ui_prerun]
 
-    if a.bench_json or a.kill_calo or a.suspend_test or a.slab_trace or a.late_limit > 0:
+    if a.bench_json or a.kill_calo or a.suspend_test or a.slab_trace or a.late_limit > 0 or a.late_observe > 0:
         # Load the plugin library here, in the main thread. Left to the plugin service, the
         # first load happens inside the worker threads and the run can hang before the
         # first event.
@@ -205,6 +210,8 @@ def build(a):
         late = {"Limit": a.late_limit, "Defer": int(a.late_defer)}
         sim.action.step = ("G5WindowStepAction/G5WindowStep", late)
         sim.action.stack = ("G5WindowStackAction/G5WindowStack", late)
+    if a.late_observe > 0:
+        sim.action.step = ("G5WindowObserveAction/G5WindowObserve", {"Limit": a.late_observe})
     if a.slab_trace:
         os.makedirs(a.slab_trace, exist_ok=True)
         sim.action.step = ("G5SlabTraceAction/G5SlabTrace", {"OutDir": os.path.abspath(a.slab_trace), "SampleEvery": a.slab_trace_every})
@@ -264,6 +271,9 @@ def main(argv=None):
         ctypes.CDLL("libGeant5Bench.so").g5_window_report()
     else:
         print("G5_WINDOW off", flush=True)
+    if a.late_observe > 0:
+        import ctypes
+        ctypes.CDLL("libGeant5Bench.so").g5_window_observe_report()
     u = os.times()
     print("G5_DDSIM_DONE rc=%s wall_s=%.3f user_s=%.3f sys_s=%.3f events=%d threads=%d"
           % (rc, wall, u.user, u.system, a.events, a.threads), flush=True)

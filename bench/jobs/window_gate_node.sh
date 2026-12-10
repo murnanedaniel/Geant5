@@ -31,7 +31,7 @@ for arm in cand ref; do
     G5_REF_GROUP="${arm}_$h" bash "$G5_REPO_DIR/bench/gate/reference_chain.sh" "$g4" "$out/${arm}_chain" "$res/chain_$arm" \
         "$res/summaries_$arm" "$G5_REF_INPUT" "$@" > "$res/chain_${arm}_$h.log" 2>&1 || { stamp "chain $arm failed"; tail -5 "$res/chain_${arm}_$h.log"; exit 1; }
 done
-python3 "$G5_REPO_DIR/bench/window/limit_check.py" --limit "${V_LATE:-0}" --cand-g4 "$out/cand_g4" --ref-g4 "$G5_WINDOW_REF_G4" \
+python3 "$G5_REPO_DIR/bench/window/limit_check.py" --limit "${V_LATE:-0}" --window "$G5_WINDOW" --truth "${G5_WINDOW_TRUTH:-birth}" --cand-g4 "$out/cand_g4" --ref-g4 "$G5_WINDOW_REF_G4" \
     --cand-chain "$out/cand_chain/runs" --ref-chain "$out/ref_chain/runs" --runs "$@" > "$res/limit_check_$h-$1.txt" \
     || { stamp "limit check failed"; cat "$res/limit_check_$h-$1.txt"; exit 1; }
 stamp "done: $*"

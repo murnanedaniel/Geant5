@@ -151,15 +151,25 @@ def test_keep_rule_uses_the_hits_inside_the_window():
                  (500, 6, [1], 0.2)]        # 110 child of 101: kept, linked to 100
     hits = [(600, 40, 1), (600, 6, 2), (600, 7, 5, True), (600, 8, 9)]
     cells = [(1500, [(7, 1.0, 4), (8, 1.0, 7), (9, 1.0, 8)])]
-    f, s = run("keep", particles, hits, cells)
+    f, s = run("keep", particles, hits, cells, args=("--keep-rule",))
     m = f.get("MCParticles")
     assert [p.getPDG() for p in m] == [100, 102, 103, 104, 107, 109, 110], [p.getPDG() for p in m]
     assert s["particles_unsupported"] == 4 and s["particles_late"] == 0 and s["hits_of_late_particles"] == 0
     assert [h.getParticle().getPDG() for h in f.get("Pixel")] == [102, 100, 109]
     assert [c.getParticle().getPDG() for c in f.get("ECal")[0].getContributions()] == [104, 107, 100]
     assert [q.getPDG() for q in m[6].getParents()] == [100]
-    f, s = run("birth", particles, hits, cells, args=("--birth-only",))
+    f, s = run("birth", particles, hits, cells)  # the default, decision 0010: birth only
     assert len(f.get("MCParticles")) == 11 and s["particles_unsupported"] == 0
+
+
+def test_nearest_ancestor_is_counted_in_generations():
+    # 104 is late; its parents are 101 (late, child of 100) and 102 (kept). The parent 102 is nearer than the
+    # grandparent 100, although 100 comes first in the record. 105 has the kept grandparents 102 and 100, at the
+    # same distance: the first in the record is taken.
+    particles = [(0, 0, []), (500, 30, [0]), (500, 5, []), (500, 30, [2]), (500, 31, [1, 2]), (500, 31, [3, 1])]
+    f, s = run("near", particles, [(600, 6, 4), (600, 7, 5)])
+    assert [h.getParticle().getPDG() for h in f.get("Pixel")] == [102, 100]
+    assert s["hits_relinked"] == 2 and s["hits_owner_changed"] == 1 and s["hits_with_several_ancestors"] == 2
 
 
 def test_parameters_and_other_categories_are_copied():
