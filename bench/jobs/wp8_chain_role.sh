@@ -8,11 +8,10 @@
 # New code: G5_CML_NEW, a checkout of ColliderML-Production with image/event_io built in G5_EVENT_IO.
 # Column hashes of every table of runs 0-15 and of every published chunk 0-15 are compared with WP3's reference.
 # G5_STAGES="tables package" G5_CHAIN_DIR=<scratch chain of an earlier job> repeats only those stages of node 0.
-#   node 4  tables and packaging of an earlier chain with the page cache full and after dropping it
 # G5_CHAIN_ARMS="0 3": which of these the nodes of the job run (default "0 1 2").
 #   wp8_chain_role.sh <result dir>          (G5_DRYRUN=1 G5_NODE=<0|1|2>: no stage is started)
 res="${1:?result dir}"; arms=(${G5_CHAIN_ARMS:-0 1 2}); node="${G5_NODE:-${arms[${SLURM_PROCID:-0}]}}"
-mkdir -p "/tmp/g5_g4data_$USER" && touch "/tmp/g5_g4data_$USER/.complete"
+export G5_NO_G4DATA=1; mkdir -p "/tmp/g5_g4data_$USER"     # mounted by the image wrapper
 source "$(dirname "${BASH_SOURCE[0]}")/node_setup.sh"
 : "${G5_CML_REPO:?}" "${G5_CML_NEW:?}" "${G5_EVENT_IO:?}" "${G5_SRC:?}"
 here="$G5_REPO_DIR/bench/chain"; mkdir -p "$res"; export PYTHONWARNINGS=ignore
@@ -47,16 +46,18 @@ case "$node" in
         --set input_name=edm4hep.root --set event_tracks=true --set "event_io_dir=$G5_EVENT_IO"
     cfg tables "$d" "$res/cfg_${A}_tables.yaml"
     cfg package "$d" "$res/cfg_${A}_package.yaml" --set release_events=$((EV * N))
+    # G5_DROP_CACHE=1: release the cached file pages of this chain before Pandora, tables and packaging
+    dropc() { [ -z "${G5_DROP_CACHE:-}" ] || [ -n "${G5_DRYRUN:-}" ] || python3 "$here/page_cache.py" drop "$d"; }
     want() { [[ " ${G5_STAGES:-digi pandora tables package} " = *" $1 "* ]]; }
     X="$DX"
     if want digi; then stage ${A}_digi digi "$d" 0-$((N - 1)) $N; fi
     X=""
-    if want pandora; then stage ${A}_pandora pandora "$d" 0-$((N - 1)) $N; fi
+    if want pandora; then dropc; stage ${A}_pandora pandora "$d" 0-$((N - 1)) $N; fi
     # Arrow: glibc's allocator, which the scripts tell to keep freed memory, and 2 threads instead of one per core
     X="-e ARROW_DEFAULT_MEMORY_POOL=system -e OMP_NUM_THREADS=2 -e ARROW_IO_THREADS=2"
-    if want tables; then stage ${A}_tables tables "$d" 0-$((N - 1)) $N; fi
+    if want tables; then dropc; stage ${A}_tables tables "$d" 0-$((N - 1)) $N; fi
     # 66 chunks of 1,000 events hold the 65,536 events; the last one holds 536
-    if want package; then stage ${A}_package package "$d" 0-65 "${G5_PACKAGE_AT_ONCE:-66}"; fi
+    if want package; then dropc; stage ${A}_package package "$d" 0-65 "${G5_PACKAGE_AT_ONCE:-66}"; fi
     f=(); for i in $(seq 0 15); do for t in calo_cells calo_clusters pfos particles_full generator_particles; do f+=("$d/$i/$t"); done; done
     compare ${A}_tables "$d" "$REF/62886018/fp_tables_ref.json.gz" "${f[@]}"
     # chunks 0-15 hold the same events as the reference; the reference's chunk 16 stops at its 16,384 events
@@ -75,15 +76,5 @@ case "$node" in
     stage old_tables tables "$d" 0-47 48
     cfg package "$G5_SRC/chain_nm16/runs" "$res/cfg_old_package.yaml" --set "parquet_dir=$S/old2/parquet"
     stage old_package package "$G5_SRC/chain_nm16/runs" 0-16 17 ;;
-4)  # tables and packaging of an earlier chain (G5_CHAIN_DIR), with the page cache full and after dropping it
-    # (it writes the tables and published files of that chain again, about 230 GB, over the existing ones)
-    [ "${G5_OVERWRITE_OK:-}" = "$S" ] || { echo "set G5_OVERWRITE_OK=$S to write over that chain's outputs"; exit 2; }
-    export G5_CML_REPO="$G5_CML_NEW"; d="$S/new/runs"; X="-e ARROW_DEFAULT_MEMORY_POOL=system -e OMP_NUM_THREADS=2 -e ARROW_IO_THREADS=2"
-    pc() { if [ -n "${G5_DRYRUN:-}" ]; then echo "would $1 the cache of $(ls -d "$d"/* | wc -l) runs"; else python3 "$here/page_cache.py" "$1" "$d"; fi; }
-    for t in full_tables drop_tables drop_package full_package; do
-        s="${t#*_}"; cfg "$s" "$d" "$res/cfg_$t.yaml" $([ "$s" = package ] && echo --set "release_events=$((EV * N))")
-        pc fill; case "$t" in drop_*) pc drop ;; esac
-        if [ "$s" = tables ]; then stage $t tables "$d" 0-$((N - 1)) $N; else stage $t package "$d" 0-65 66; fi
-    done ;;
 esac
 stamp "node $node done"

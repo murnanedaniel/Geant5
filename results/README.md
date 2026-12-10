@@ -208,4 +208,5 @@ Page: `docs/benchmarks/after_geant4.md`. Job scripts: `bench/jobs/wp8_*.sh`.
 | 62932391 | debug, 1 | profile of the four stages and test of the output location |
 | 62936079 | debug, 3 | earlier layouts against the changed chain; changed packaging ran out of memory, then the time limit |
 | 62938091 | debug, 1 | tables and packaging again, written over those of 62936079, with both comparisons |
+| 62941025 | debug, 1 | tables and packaging of runs 0 to 15 with the fixed code, and the page cache test; outputs in node-local memory; `empty_collection.json` is from a login node |
 | 62938932 | debug, 2 | the changed chain on one node with 64 distinct inputs; the second node with the particle writer of R01; time limit reached after all stages |

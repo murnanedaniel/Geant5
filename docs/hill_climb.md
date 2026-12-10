@@ -64,7 +64,8 @@ Geant4 on all hardware threads brings it to 239.2, 6.6 times the budget.
 
 The stages after Geant4 were timed in one job (62938932), as one chain on one node. The pauses between stages are
 left out; with them it is 26.1. The timings are from before a fix for calorimeter collections that are empty in the
-first 64 events of a file ([after Geant4](benchmarks/after_geant4.md)).
+first 64 events of a file ([after Geant4](benchmarks/after_geant4.md)). The published files of runs 0 to
+15 are byte-identical with the fixed code.
 
 A changed particle writer is left out. In this chain, at 64 runs per node, it made tracking slower, 12.1 against 9.5
 node-ms ([particle writer](benchmarks/particle_writer.md)).
