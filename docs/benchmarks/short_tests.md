@@ -19,3 +19,18 @@ a navigator of its own.
 The same test on the ECal, where the walk is in use, is the control and has to pass first.
 
 If one line fails, the walk is not extended to the HCal in this form. The test measures no time.
+
+## Two values per instruction (X37)
+
+`G4UrbanMscModel::SampleCosineTheta` evaluates up to ten exponentials and logarithms, and the fluctuation model has a loop with one division per random number. Pairs of independent
+values can share an instruction without a changed bit. `bench/telemetry/pair_replay.cpp` measures what this gives before we touch Geant4. It has the exponentials and logarithms of one sampled angle, with
+the dependencies between them, and the division loop. The inputs are made up and cover the range of the model. It runs on 256 threads, with the compiler flags of the production build.
+
+The time saved per call is multiplied by all 3.04 million steps of e- and e+ per event. This is the most it can give, because not every step samples an angle or an ionisation loss.
+
+| Quantity | Passes if |
+|---|---|
+| results in pairs against one by one | no bit differs |
+| the larger saving of the two angle cases plus the saving of the loop at 8 numbers | at least 1.0% of 122.2 node-ms per event |
+
+If it passes, the next step is the same comparison with recorded calls. Below 1.0% we stop, because the true saving is smaller than this limit.
