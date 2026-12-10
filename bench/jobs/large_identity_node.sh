@@ -46,7 +46,7 @@ cand_opts="$(words $L_CAND)"
 if [ ${#cand_opts} -gt ${#ref_opts} ]; then left="${cand_opts#"$ref_opts"}"; else left="${ref_opts#"$cand_opts"}"; fi
 case "$L_TESTED" in
 electron_manager) only='^--steering-arg=--electron-manager --steering-arg=lean$' ;;
-zero_field) only='^--steering-arg=--zero-field --steering-arg=(on|check)$' ;;
+zero_field) only='^--steering-arg=--zero-field --steering-arg=on$' ;;
 time_limit) only='^--late-limit [0-9.]+$' ;; slab_walk) only='^--slab-walk [a-z]+$' ;; null_field) only='^--null-field [A-Za-z,]+$' ;;
 *) refuse "unknown tested option $L_TESTED" ;;
 esac

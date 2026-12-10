@@ -3,7 +3,8 @@
 The magnetic field of the detector is exactly zero in the calorimeters and the muon system, and Geant4 integrates the motion of charged particles
 there all the same. The option `--zero-field on` shortens this integration and is off by default (X34 in the [idea register](../ideas.md)).
 In 4,391,040,951 shortened calls from 1,024 golden events no result differed from stock Geant4. In a replay a call took 9% of the stock time.
-Whole events need 7% to 8% less CPU time, with bit-identical output.
+Whole events need 8.4 ± 0.4% less CPU time in the official configuration (short pools, earlier version of the driver). On top of the lean e-/e+ step
+one long run gave 6.6% (final version). The output was bit-identical in every comparison below.
 
 The study used the profile-guided build with the slab walk and the lean e-/e+ loop, at 16 x 16 on one node (job 62948274). The code is
 `bench/plugin/src/Geant5ZeroFieldStudy.cpp`.
@@ -112,7 +113,7 @@ The run stops at its start in these cases:
   that they are Geant4 11.3.2.
 - One of 20,000 made-up calls gives other bits than the stock driver.
 
-We tested all of these but another equation of motion and a field object that disagrees with the solenoid. With one event per case, a second solenoid, a constant field on top, another stepper and another driver all stopped the run, and the normal
+We did not test another equation of motion, a field object that disagrees with the solenoid, or a run on a Geant4 library with fused multiply-add. With one event per case, a second solenoid, a constant field on top, another stepper and another driver all stopped the run, and the normal
 configuration finished (`bench/gate/zero_field_refusals.py`, job 62949487). The scan finds such instructions in the mathematics library of the system and none in the production Geant4. A plugin built with the
 plain straight line stops, because 17,314 of the calls differ (job 62948561).
 
@@ -153,9 +154,9 @@ The errors are from the scatter of the pools on this node. Another node or other
 This is slightly more than the estimates from the replay and the profile. Both use the ratio measured with warm caches and come from runs with the lean e-/e+ step. This
 run is without it. We did not test which of the two explains the difference.
 
-The plugin of this job was the version before the bounds on positions, steps and momenta.
+The plugin of this job was the version before the bounds on positions, steps and momenta. The official configuration was not timed with the final version.
 
-The final version was timed in a long run with 1,024 events per worker, one pool without and one with the option on the same node (job 62948939). Both
+The final version, built before the merge with the readout window, was timed in a long run with 1,024 events per worker, one pool without and one with the option on the same node (job 62948939). Both
 pools have the lean e-/e+ step as well, so this is not the official configuration.
 
 | Per event | Off | On | Change |
@@ -164,21 +165,21 @@ pools have the lean e-/e+ step as well, so this is not the official configuratio
 | Node time without start-up | 134.3 node-ms | 123.9 node-ms | -7.8% |
 | CPU time of the event loop | 32.51 s | 30.36 s | -6.6% |
 
-The CPU time is the figure to use. The change of node time is too large, because three workers of the pool without the option waited long in the
-loop, and the ledger counts the time until the last worker ends. Estimated split of the thread time (`bench/thread_time.py`), in seconds per event:
+For the effect of the driver we use the CPU time. The change of node time is what this pair measured, but the two pools did not wait alike: three workers of the pool
+without the option waited about 3 s per event in the loop, and the same three ended last. The saving of node time is therefore not resolved. Estimated split of the thread time (`bench/thread_time.py`), in seconds per event:
 
 | Pool | CPU | Wait in the loop | Start and end of the loop | Largest wait of one worker |
 |---|---|---|---|---|
 | Off | 32.51 | 0.82 | 1.09 | 3.18 |
 | On | 30.36 | 0.34 | 1.01 | 0.63 |
 
-In the long run of the [lean step](electron_step.md#time) the long waits were in the pool with the option. Here they are in the pool without it. So they do not follow
-the faster code. We do not know their cause. With one pool each there is no error for these changes.
+In the long run of the [lean step](electron_step.md#time) the long waits were in the pool with the option. Here they are in the pool without it. We do not know their cause.
+With one pool each we have no estimate of the difference between runs.
 
 ## Against the null field
 
 The null field removes the field from the calorimeters and the muon system. It saves more time, but it changes the hits. We timed both in one job, with the walk
-and the lean e-/e+ step in all arms, three pools per arm on one node (job 62949489). Start-up is left out.
+and the lean e-/e+ step in all arms, three pools per arm on one node (job 62949489, final version of the driver). Start-up is left out. The errors are from the scatter of the three pools.
 
 | Per event | Node time | CPU time |
 |---|---|---|
@@ -193,7 +194,7 @@ and the lean e-/e+ step in all arms, three pools per arm on one node (job 629494
 | Null field | -13.4 ± 0.5% | -14.1 ± 1.2% |
 | Null field on top of the zero-field driver | -5.6 ± 0.7% | -6.1 ± 0.3% |
 
-The driver gives more than half of the saving of the null field with the same bits. These are pools with 64 events per worker. The difference at
+In this job the driver alone gave about half of the CPU saving of the null field alone, with the same bits. These are pools with 64 events per worker. The difference at
 full length is not measured.
 
 ## What is left of the propagator

@@ -18,6 +18,10 @@ E_ARM_lean="--steering-arg=--electron-manager --steering-arg=lean" E_TESTED_lean
 E_ARM_zero="--steering-arg=--zero-field --steering-arg=on" E_TESTED_zero=zero_field
 E_ARM_null="--steering-arg=--null-field --steering-arg=${E_NULL:-ECalBarrel,ECalEndcap,HCalBarrel,HCalEndcap,MuonSpectrometer}" E_TESTED_null=null_field
 E_ARM_both="$E_ARM_zero $E_ARM_null" E_TESTED_both="zero_field null_field"
+# What every worker of the arm has to print, and no worker of the first pool (patterns, one per line).
+E_MARK_lean="G5_ELECTRON_MANAGER e- mode=lean" E_MARK_zero="G5_ZERO_FIELD mode=on .*shortened=[1-9]" E_MARK_null="G5_NULLFIELD set "
+E_MARK_both="$E_MARK_zero"$'\n'"$E_MARK_null"
+workers_with() { grep -- "$1" "$2" | cut -d: -f1 | sort -u | wc -l; }   # pattern, logs of a pool
 order="${E_ORDER:-ref lean lean ref ref lean lean ref}"; [ "${order%% *}" = ref ] || { echo "E_ORDER has to start with ref"; exit 2; }
 k=0
 for a in $order; do
@@ -32,6 +36,10 @@ for a in $order; do
     python3 "$here/bench/gate/same_options.py" "$res/logs_1_ref.txt" "$res/logs_$t.txt" --tested $tested > "$res/options_$t.txt" 2>&1 \
         || { tail -1 "$res/options_$t.txt"; stamp "pool $t: NOT COMPARABLE"; exit 1; }
     tail -1 "$res/options_$t.txt"
+    [ "$a" = ref ] || { m="E_MARK_$a"; while read -r mark; do
+        on="$(workers_with "$mark" "$res/logs_$t.txt")" off="$(workers_with "$mark" "$res/logs_1_ref.txt")"
+        [ "$on $off" = "${E_PROCS:-16} 0" ] || { stamp "pool $t: '$mark' in $on workers, in $off of the first pool"; exit 1; }
+    done <<< "${!m:?}"; }
     stamp "$t $(python3 -c 'import json,sys; p=json.load(open(sys.argv[1]))["pool"]; print("ok=%s node_ms=%.2f cpu_s=%.3f" % (p["all_ok"], p["node_ms_per_event_steady"], p["cpu_s_per_event_loop"]))' "$res/pool_$t.json")"
 done
 stamp "job done"
