@@ -162,7 +162,7 @@ stored particles in an array of pointers. At present both are `std::map`. The en
 the event 2.0%. In the function that ends a track, at least 57 of 91 samples of a small test run sit in loops that descend
 these trees. The particle record and the order of its entries do not depend on the container.
 
-- The bound is 7.7%. We expect 4% to 5.5%, about 4 to 5 node-ms per event. The work is about one week.
+- The bound is 7.7%. We expect about 4 to 5 node-ms per event from it. The work is about one week.
 - Risk: suspended tracks, and code that reads the public map type of `Geant4ParticleMap`. We keep that type at the interface.
 - Identity test: all collections bit-identical on 256 golden events with one thread and at 16 x 16, on the plain build and
   on the stack, then with every 20th secondary suspended once, as for the path compression
@@ -181,7 +181,7 @@ removes the work around them. The parts of the bound are:
 | Stepping actions | 0.9 |
 | Step limiter and user cuts | 0.4 |
 
-- The bound is about 11%. We expect 3% to 5.5%, about 3 to 5 node-ms per event. The work is two to three weeks.
+- The bound is about 11%. We expect about 3 to 5 node-ms per event from it. The work is two to three weeks.
 - Build it in two stages: first the loop with the stock navigator, then the slab distances and safeties from the layer table
   of the walk. Stop after the first stage if it gives less than 1%.
 - Risk: the safety enters the step limit of multiple scattering, so the slab safety has to equal the stock value to the last
