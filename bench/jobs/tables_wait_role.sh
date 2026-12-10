@@ -66,7 +66,7 @@ arm fullnobalance "$runs" fill "-e G5_NUMA=nobalance"
 arm full2         "$runs" fill ""
 arm fullpin       "$runs" fill "-e G5_NUMA=pin"
 for a in huge notrim split few warm base2 pin nobalance nothp base3 full fullnomadv fullnothp fullnobalance full2 fullpin; do ref="${G5_SHA_REF:-$res/sha_base.txt}"; [ -f "$res/sha_$a.txt" ] && [ -f "$ref" ] || continue
-    echo "$a: $(comm -12 "$ref" "$res/sha_$a.txt" | wc -l) of $(wc -l < "$res/sha_$a.txt") files identical to base" | tee -a "$res/identity.txt"; done
+    echo "$a: $(grep -cxFf "$ref" "$res/sha_$a.txt") of $(wc -l < "$res/sha_$a.txt") files identical to base" | tee -a "$res/identity.txt"; done
 python3 "$here/stage_split.py" $(for a in base base2 base3 warm few notrim huge split pin nobalance nothp full full2 fullnomadv fullnothp fullnobalance fullpin; do ls "$res/$a.json" 2>/dev/null; done) | tee "$res/split.txt"
 stamp "tables done, failed=$failed"; rm -rf "$T"
 if [ -n "${G5_THEN:-}" ]; then bash "$(dirname "${BASH_SOURCE[0]}")/$G5_THEN" "$res" || failed=1; fi     # another role on the same node

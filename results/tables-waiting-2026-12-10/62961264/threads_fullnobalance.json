@@ -1,0 +1,213 @@
+{
+ "samples": 604,
+ "seconds": 304.7226037979126,
+ "states": [
+  [
+   "other S futex_wait_queue",
+   349081
+  ],
+  [
+   "main R ",
+   31901
+  ],
+  [
+   "other I cl_sync_io_wait",
+   1585
+  ],
+  [
+   "main S futex_wait_queue",
+   1367
+  ],
+  [
+   "other R ",
+   1258
+  ],
+  [
+   "main D migration_entry_wait_on_locked",
+   274
+  ],
+  [
+   "other I 0",
+   97
+  ],
+  [
+   "main S request_wait_answer",
+   72
+  ],
+  [
+   "main S 0",
+   60
+  ],
+  [
+   "other D migration_entry_wait_on_locked",
+   56
+  ],
+  [
+   "main D folio_wait_bit_common",
+   40
+  ],
+  [
+   "other S 0",
+   38
+  ],
+  [
+   "main D balance_dirty_pages",
+   23
+  ],
+  [
+   "main D 0",
+   11
+  ],
+  [
+   "main D reclaim_throttle",
+   10
+  ],
+  [
+   "main D dvsipc_wait_for_response",
+   6
+  ],
+  [
+   "other D folio_wait_bit_common",
+   4
+  ],
+  [
+   "main D ipclower_tx_request",
+   3
+  ],
+  [
+   "main D do_madvise",
+   2
+  ],
+  [
+   "other D vm_mmap_pgoff",
+   2
+  ],
+  [
+   "main D fuse_set_nowrite",
+   1
+  ],
+  [
+   "main Z 0",
+   1
+  ],
+  [
+   "main S hrtimer_nanosleep",
+   1
+  ]
+ ],
+ "threads_running": {
+  "0": 1299,
+  "1": 31784,
+  "2": 686,
+  "3": 1
+ },
+ "thread_totals_columns": [
+  "user_s",
+  "sys_s",
+  "run_queue_s",
+  "minflt",
+  "majflt"
+ ],
+ "thread_totals": {
+  "main": [
+   4968.68,
+   10783.06,
+   343.34,
+   7918516,
+   35336
+  ],
+  "other": [
+   100.71,
+   494.45,
+   12.57,
+   14945543,
+   354
+  ]
+ },
+ "threads": 1216,
+ "wchan_unreadable": 0,
+ "vmstat": {
+  "nr_free_pages": 27325935,
+  "nr_zone_inactive_anon": 26060804,
+  "nr_zone_active_anon": 150092,
+  "nr_zone_inactive_file": -53009063,
+  "nr_zone_active_file": 2268586,
+  "nr_zone_unevictable": 96,
+  "nr_mlock": 96,
+  "numa_hit": 139190057,
+  "numa_miss": 673313,
+  "numa_foreign": 673313,
+  "numa_local": 139188446,
+  "numa_other": 674924,
+  "nr_inactive_anon": 26060804,
+  "nr_active_anon": 150092,
+  "nr_inactive_file": -53009063,
+  "nr_active_file": 2268586,
+  "nr_unevictable": 96,
+  "nr_slab_reclaimable": 719303,
+  "nr_slab_unreclaimable": -4148199,
+  "workingset_nodes": 169896,
+  "workingset_refault_file": 291848,
+  "workingset_activate_file": 55837,
+  "workingset_restore_file": 2932,
+  "nr_anon_pages": 397794,
+  "nr_mapped": -139,
+  "nr_file_pages": -24929212,
+  "nr_shmem": 25811640,
+  "nr_anon_transparent_hugepages": 36,
+  "nr_dirtied": 129280,
+  "nr_written": 129280,
+  "nr_kernel_stack": 8992,
+  "nr_page_table_pages": 2532,
+  "nr_dirty_threshold": -4681765,
+  "nr_dirty_background_threshold": -2338024,
+  "pgpgin": 79046,
+  "pgalloc_dma32": 688431,
+  "pgalloc_normal": 212455416,
+  "allocstall_movable": 17096,
+  "pgfree": 357989091,
+  "pgactivate": 10850433,
+  "pgdeactivate": 301205,
+  "pgfault": 36468019,
+  "pgmajfault": 46178,
+  "pgrefill": 330364,
+  "pgreuse": 2567461,
+  "pgsteal_kswapd": 4325847,
+  "pgsteal_direct": 3595773,
+  "pgscan_kswapd": 4657249,
+  "pgscan_direct": 3673616,
+  "pgscan_file": 8330865,
+  "pgsteal_file": 7921620,
+  "slabs_scanned": 107300712,
+  "kswapd_low_wmark_hit_quickly": 1,
+  "pageoutrun": 34,
+  "numa_pte_updates": 2771495,
+  "numa_huge_pte_updates": 34,
+  "numa_hint_faults": 2295569,
+  "numa_hint_faults_local": 609799,
+  "numa_pages_migrated": 1695582,
+  "pgmigrate_success": 79916164,
+  "pgmigrate_fail": 821036235,
+  "thp_migration_success": 21,
+  "thp_migration_fail": 3,
+  "compact_migrate_scanned": 14539002199,
+  "compact_free_scanned": 6838543661,
+  "compact_isolated": 1073268639,
+  "compact_stall": 78456,
+  "compact_fail": 67759,
+  "compact_success": 10697,
+  "compact_daemon_wake": 38,
+  "compact_daemon_migrate_scanned": 655904866,
+  "compact_daemon_free_scanned": 236774022,
+  "unevictable_pgs_culled": 34029,
+  "unevictable_pgs_rescued": 33933,
+  "unevictable_pgs_mlocked": 34029,
+  "unevictable_pgs_munlocked": 6144,
+  "unevictable_pgs_stranded": 27789,
+  "thp_fault_alloc": 135034,
+  "thp_fault_fallback": 40979,
+  "thp_split_page": 256,
+  "thp_deferred_split_page": 5996,
+  "thp_split_pmd": 6886
+ }
+}

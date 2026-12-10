@@ -1,0 +1,244 @@
+{
+ "samples": 275,
+ "seconds": 137.6301338672638,
+ "states": [
+  [
+   "other S futex_wait_queue",
+   157724
+  ],
+  [
+   "main R ",
+   11787
+  ],
+  [
+   "other R ",
+   2521
+  ],
+  [
+   "main S futex_wait_queue",
+   2182
+  ],
+  [
+   "other I cl_sync_io_wait",
+   1408
+  ],
+  [
+   "other D vm_mmap_pgoff",
+   345
+  ],
+  [
+   "other D lock_mm_and_find_vma",
+   272
+  ],
+  [
+   "other D __vm_munmap",
+   175
+  ],
+  [
+   "other I 0",
+   137
+  ],
+  [
+   "main D lock_mm_and_find_vma",
+   127
+  ],
+  [
+   "main S 0",
+   100
+  ],
+  [
+   "main D migration_entry_wait_on_locked",
+   76
+  ],
+  [
+   "main S request_wait_answer",
+   55
+  ],
+  [
+   "main D balance_dirty_pages",
+   40
+  ],
+  [
+   "other S 0",
+   38
+  ],
+  [
+   "main D folio_wait_bit_common",
+   35
+  ],
+  [
+   "other D folio_wait_bit_common",
+   29
+  ],
+  [
+   "other D do_mprotect_pkey",
+   24
+  ],
+  [
+   "other D migration_entry_wait_on_locked",
+   20
+  ],
+  [
+   "main D 0",
+   12
+  ],
+  [
+   "other I futex_wait_queue",
+   7
+  ],
+  [
+   "main D ipclower_tx_request",
+   6
+  ],
+  [
+   "other S cl_sync_io_wait",
+   5
+  ],
+  [
+   "main D dvsipc_wait_for_response",
+   4
+  ],
+  [
+   "main D vm_mmap_pgoff",
+   3
+  ],
+  [
+   "main S folio_wait_bit_common",
+   1
+  ],
+  [
+   "main I wait_woken",
+   1
+  ],
+  [
+   "other D 0",
+   1
+  ],
+  [
+   "main D stop_two_cpus",
+   1
+  ],
+  [
+   "other D vma_expand",
+   1
+  ],
+  [
+   "main Z 0",
+   1
+  ]
+ ],
+ "threads_running": {
+  "0": 967,
+  "1": 12621,
+  "2": 840,
+  "3": 2
+ },
+ "thread_totals_columns": [
+  "user_s",
+  "sys_s",
+  "run_queue_s",
+  "minflt",
+  "majflt"
+ ],
+ "thread_totals": {
+  "main": [
+   5176.77,
+   484.8,
+   215.98,
+   8262160,
+   33304
+  ],
+  "other": [
+   111.38,
+   1057.83,
+   41.13,
+   34104477,
+   210
+  ]
+ },
+ "threads": 1216,
+ "wchan_unreadable": 0,
+ "vmstat": {
+  "nr_free_pages": -34561923,
+  "nr_zone_inactive_anon": 25852274,
+  "nr_zone_active_anon": 150195,
+  "nr_zone_inactive_file": 5954121,
+  "nr_zone_active_file": 1828918,
+  "nr_zone_unevictable": 2230,
+  "nr_mlock": 2230,
+  "numa_hit": 144907363,
+  "numa_miss": 5538202,
+  "numa_foreign": 5538065,
+  "numa_local": 144903217,
+  "numa_other": 5541147,
+  "nr_inactive_anon": 25852274,
+  "nr_active_anon": 150195,
+  "nr_inactive_file": 5954121,
+  "nr_active_file": 1828918,
+  "nr_unevictable": 2230,
+  "nr_slab_reclaimable": 633317,
+  "nr_slab_unreclaimable": 756057,
+  "workingset_nodes": 88696,
+  "workingset_refault_file": 48732,
+  "workingset_activate_file": 26557,
+  "nr_anon_pages": 192764,
+  "nr_mapped": 12,
+  "nr_file_pages": 33594683,
+  "nr_shmem": 25811643,
+  "nr_anon_transparent_hugepages": 19,
+  "nr_dirtied": 129280,
+  "nr_written": 129280,
+  "nr_kernel_stack": 2400,
+  "nr_page_table_pages": 1037,
+  "nr_dirty_threshold": -5354469,
+  "nr_dirty_background_threshold": -2673966,
+  "pgpgin": 73786,
+  "pgalloc_dma32": 1452545,
+  "pgalloc_normal": 250274492,
+  "allocstall_movable": 498,
+  "pgfree": 244962353,
+  "pgactivate": 11899837,
+  "pgdeactivate": 44633,
+  "pgfault": 54492820,
+  "pgmajfault": 43399,
+  "pgrefill": 47005,
+  "pgreuse": 2803944,
+  "pgsteal_kswapd": 4620174,
+  "pgsteal_direct": 247187,
+  "pgscan_kswapd": 4768503,
+  "pgscan_direct": 264289,
+  "pgscan_file": 5032792,
+  "pgsteal_file": 4867361,
+  "slabs_scanned": 55931265,
+  "kswapd_low_wmark_hit_quickly": 1968,
+  "kswapd_high_wmark_hit_quickly": 13,
+  "pageoutrun": 2108,
+  "numa_pte_updates": 11359004,
+  "numa_huge_pte_updates": 3716,
+  "numa_hint_faults": 7956595,
+  "numa_hint_faults_local": 5270100,
+  "numa_pages_migrated": 2480499,
+  "pgmigrate_success": 29268413,
+  "pgmigrate_fail": 48242280,
+  "thp_migration_success": 238,
+  "thp_migration_fail": 66,
+  "compact_migrate_scanned": 659871563,
+  "compact_free_scanned": 1931188830,
+  "compact_isolated": 103664261,
+  "compact_stall": 1871,
+  "compact_fail": 507,
+  "compact_success": 1364,
+  "compact_daemon_wake": 447,
+  "compact_daemon_migrate_scanned": 484606028,
+  "compact_daemon_free_scanned": 771191091,
+  "htlb_buddy_alloc_success": 163273,
+  "unevictable_pgs_culled": 24613,
+  "unevictable_pgs_rescued": 22383,
+  "unevictable_pgs_mlocked": 24613,
+  "unevictable_pgs_stranded": 22383,
+  "thp_fault_alloc": 23995,
+  "thp_fault_fallback": 61477,
+  "thp_deferred_split_page": 566,
+  "thp_split_pmd": 1442
+ }
+}
