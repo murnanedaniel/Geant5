@@ -87,6 +87,7 @@ echo "DD4hep base patches: ${base_dd4hep[*]:-none}" | tee "$res/base_patches.txt
 # patches that only the candidate side receives. The role then tests a combined candidate,
 # the patched Geant4 with a DD4hep carrying these patches, against unpatched Geant4 and DD4hep.
 extra_dd4hep=()
+G5_DD4HEP_EXTRA="${G5_DD4HEP_EXTRA:-}"
 for n in ${G5_DD4HEP_EXTRA//,/ }; do extra_dd4hep+=("$G5_REPO_DIR/stack/patches/dd4hep/$n"); done
 if [ "${#extra_dd4hep[@]}" != 0 ]; then
     [ "$kind" = geant4 ] || { echo "G5_DD4HEP_EXTRA needs a geant4 role" >&2; exit 2; }
