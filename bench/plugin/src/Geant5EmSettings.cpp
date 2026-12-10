@@ -6,18 +6,21 @@
 // ECal* or of Steel235 in a region HCal*, becomes a root volume of G5AbsorberECal or G5AbsorberHCal. All other volumes keep their region.
 // With all values left at those of today the output should be bit-identical, which is the control of the job.
 //
-//   g5_em_settings(apply, ecal_cut, hcal_cut, msc_type, msc_factor, emin)
+//   g5_em_settings(apply, ecal_cut, hcal_cut, msc_type, msc_factor, emin, born)
 //     apply       1: production cuts also for the secondaries of the photon processes (and annihilation), everywhere
 //     *_cut       range cut in mm of e-, e+ and gamma in the plates; the proton cut stays
 //     msc_type    step limit of the multiple scattering of e- and e+ in the HCal plates: -1 no own model, 0 minimal, 1 use safety
 //     msc_factor  its range factor
 //     emin        MeV: an e- below this energy stops in a plate and leaves its energy there. e+ are left out, because they
 //                 would not annihilate
+//     born        1: the limit emin acts only on secondary electrons when they are made (G5EmSettingsStackAction), so a stopped one costs no
+//                 step. G4UserSpecialCuts needs one step for each. The energy is lost either way: the plates are not read out
 //
 // G5EmSettingsRunAction prints, once per process, the cuts of every region and material in use and the parameters in effect.
 
 #include <DDG4/Factories.h>
 #include <DDG4/Geant4RunAction.h>
+#include <DDG4/Geant4StackingAction.h>
 
 #include <G4Electron.hh>
 #include <G4EmConfigurator.hh>
@@ -35,15 +38,17 @@
 #include <G4Track.hh>
 #include <G4UrbanMscModel.hh>
 #include <G4UserLimits.hh>
+#include <G4VPhysicalVolume.hh>
 #include <G4VPhysicsConstructor.hh>
 
+#include <atomic>
 #include <cstdio>
 #include <mutex>
 #include <string>
 #include <vector>
 
 namespace {
-  struct Settings { int apply = 0; double cut[2] = {0.7, 0.7}; int mscType = -1; double mscFactor = 0.04, emin = 0; };
+  struct Settings { int apply = 0; double cut[2] = {0.7, 0.7}; int mscType = -1; double mscFactor = 0.04, emin = 0; bool born = false; };
   Settings& settings() { static Settings s; return s; }
   const char* const kRegion[2] = {"G5AbsorberECal", "G5AbsorberHCal"};
   const char* const kPrefix[2] = {"ECal", "HCal"};
@@ -55,6 +60,9 @@ namespace {
     explicit ElectronFloor(double e) : emin(e) {}
     G4double GetUserMinEkine(const G4Track& t) override { return t.GetDefinition() == G4Electron::Definition() ? emin : 0.; }
   };
+
+  const G4Region* g_plates[2] = {nullptr, nullptr};   // set once by the master, before the first event
+  std::atomic<long> g_killed{0};
 
   void regions() {
     const Settings& s = settings();
@@ -70,7 +78,8 @@ namespace {
       cuts->SetProductionCut(0.7 * mm);
       for (const char* p : {"gamma", "e-", "e+"}) cuts->SetProductionCut(s.cut[k] * mm, p);
       region->SetProductionCuts(cuts);
-      auto* floor = s.emin > 0 ? new ElectronFloor(s.emin * MeV) : nullptr;
+      g_plates[k] = region;
+      auto* floor = s.emin > 0 && !s.born ? new ElectronFloor(s.emin * MeV) : nullptr;
       for (G4LogicalVolume* lv : plates) {
         if (lv->GetUserLimits()) G4Exception("G5EmSettings", "g5p002", FatalException, "an absorber plate has limits already");
         if (floor) lv->SetUserLimits(floor);
@@ -82,8 +91,8 @@ namespace {
   }
 }
 
-extern "C" void g5_em_settings(int apply, double ecal_cut, double hcal_cut, int msc_type, double msc_factor, double emin) {
-  settings() = Settings{apply, {ecal_cut, hcal_cut}, msc_type, msc_factor, emin};
+extern "C" void g5_em_settings(int apply, double ecal_cut, double hcal_cut, int msc_type, double msc_factor, double emin, int born) {
+  settings() = Settings{apply, {ecal_cut, hcal_cut}, msc_type, msc_factor, emin, born != 0};
 }
 
 class G5EmSettingsPhysics : public G4VPhysicsConstructor {
@@ -115,9 +124,9 @@ namespace dd4hep::sim {   // mm and keV have other values in here: CLHEP:: is ne
       std::call_once(once, [] {
         const Settings& s = settings();
         const G4EmParameters* p = G4EmParameters::Instance();
-        std::printf("G5_EM_SETTINGS apply_cuts=%d lowest_electron_keV=%g msc_type=%d msc_factor=%g own_cuts_mm=%g,%g hcal_msc=%d,%g electron_floor_MeV=%g\n",
+        std::printf("G5_EM_SETTINGS apply_cuts=%d lowest_electron_keV=%g msc_type=%d msc_factor=%g own_cuts_mm=%g,%g hcal_msc=%d,%g electron_floor_MeV=%g,%s\n",
                     int(p->ApplyCuts()), p->LowestElectronEnergy() / CLHEP::keV, int(p->MscStepLimitType()), p->MscRangeFactor(), s.cut[0], s.cut[1],
-                    s.mscType, s.mscFactor, s.emin);
+                    s.mscType, s.mscFactor, s.emin, s.born ? "when made" : "in tracking");
         const G4ProductionCutsTable* t = G4ProductionCutsTable::GetProductionCutsTable();
         for (const G4Region* r : *G4RegionStore::GetInstance()) {
           if (!r->GetProductionCuts()) continue;
@@ -135,8 +144,27 @@ namespace dd4hep::sim {   // mm and keV have other values in here: CLHEP:: is ne
       });
     }
   };
+
+  class G5EmSettingsStackAction : public Geant4StackingAction {
+  public:
+    G5EmSettingsStackAction(Geant4Context* c, const std::string& n) : Geant4StackingAction(c, n) {}
+    TrackClassification classifyNewTrack(G4StackManager*, const G4Track* t) override {
+      if (t->GetParentID() == 0 || t->GetDefinition() != G4Electron::Definition() || t->GetKineticEnergy() >= settings().emin * CLHEP::MeV) return TrackClassification();
+      const G4VPhysicalVolume* v = t->GetVolume();
+      const G4Region* r = v ? v->GetLogicalVolume()->GetRegion() : nullptr;
+      if (r == nullptr || (r != g_plates[0] && r != g_plates[1])) return TrackClassification();
+      g_killed.fetch_add(1, std::memory_order_relaxed);
+      return TrackClassification(fKill);
+    }
+  };
+}
+
+extern "C" void g5_em_settings_report() {
+  std::printf("G5_EM_SETTINGS stopped_when_made=%ld\n", g_killed.load());
+  std::fflush(stdout);
 }
 
 DECLARE_GEANT4_PHYSICS(G5EmSettingsPhysics)
 using namespace dd4hep::sim;
 DECLARE_GEANT4ACTION(G5EmSettingsRunAction)
+DECLARE_GEANT4ACTION(G5EmSettingsStackAction)

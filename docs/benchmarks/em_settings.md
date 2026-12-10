@@ -58,6 +58,19 @@ The detector description has no region for the plates alone, so `bench/plugin/sr
    for the 256 events of the cost screen.
 4. Only a setting that has not failed after the last look goes to the 80-run gate. Not failing here is not a pass.
 
+## Added after the cost screen
+
+Committed on 2026-12-10 after job 62961587 and before the runs of these arms. The criteria are the same.
+
+`floor1` and `floor2` use the energy limit of Geant4, which needs one step to stop an electron: 511,000 such steps per event at 0.3 MeV. They measure
+this implementation more than the setting. Three arms therefore apply the limit when a secondary electron is made, at no step. Electrons that slow down below the limit are tracked to the end as today.
+
+| Idea | Arm | Value |
+|---|---|---|
+| P16 | `born1` | secondary electrons made in a plate below 0.1 MeV are not tracked |
+| P16 | `born2` | below 0.3 MeV |
+| P16 with P08 | `born2_cut2` | `born2` with the cuts of `cut2` |
+
 ## Events for the physics screen
 
 The random numbers of two arms part after the first changed interaction, so the events are equal only in their generated particles. From the 80-run gate of the null field, where this is also the

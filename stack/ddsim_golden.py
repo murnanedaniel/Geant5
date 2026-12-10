@@ -109,7 +109,7 @@ def parse_args(argv=None):
     ap.add_argument("--dump-maps", default=None, help="write the list of loaded shared objects to this file")
     ap.add_argument("--em-settings", default=None, metavar="K=V,...",
                     help="standard EM settings under test (docs/benchmarks/em_settings.md): apply, ecal_cut, hcal_cut (mm), "
-                         "msc_type, msc_factor, emin (MeV) for the absorber plates, and cut (mm) for all regions; \"print\" "
+                         "msc_type, msc_factor, emin (MeV), born for the absorber plates, and cut (mm) for all regions; \"print\" "
                          "changes nothing and prints the cuts in use")
     ap.add_argument("--ui", action="append", default=[], help="extra Geant4 UI command at configure time")
     ap.add_argument("--hepem", action="store_true",
@@ -290,7 +290,7 @@ def build(a):
 
         sim.physics.setupUserPhysics(setup_electron_manager)
     if a.em_settings:
-        em = {"apply": 0, "ecal_cut": 0.7, "hcal_cut": 0.7, "msc_type": -1, "msc_factor": 0.04, "emin": 0.0, "cut": 0.0}
+        em = {"apply": 0, "ecal_cut": 0.7, "hcal_cut": 0.7, "msc_type": -1, "msc_factor": 0.04, "emin": 0.0, "born": 0, "cut": 0.0}
         if a.em_settings != "print":
             if a.hepem:
                 raise SystemExit("--em-settings was not tested with --hepem")
@@ -305,7 +305,7 @@ def build(a):
                 if "ecal_cut" not in a.em_settings and "hcal_cut" not in a.em_settings:
                     em["ecal_cut"] = em["hcal_cut"] = em["cut"]
             benchlib.g5_em_settings(em["apply"], ctypes.c_double(em["ecal_cut"]), ctypes.c_double(em["hcal_cut"]), em["msc_type"],
-                                    ctypes.c_double(em["msc_factor"]), ctypes.c_double(em["emin"]))
+                                    ctypes.c_double(em["msc_factor"]), ctypes.c_double(em["emin"]), em["born"])
 
             def setup_em_settings(kernel):
                 from DDG4 import PhysicsList
@@ -315,6 +315,8 @@ def build(a):
 
             sim.physics.setupUserPhysics(setup_em_settings)
         sim.action.run = ("G5EmSettingsRunAction/G5EmSettingsRun", {})
+        if em["born"]:
+            sim.action.stack = ("G5EmSettingsStackAction/G5EmSettingsStack", {})
     if a.zero_field and a.zero_field_study:
         raise SystemExit("--zero-field and --zero-field-study both replace the integration driver")
     if a.zero_field:
@@ -407,6 +409,9 @@ def main(argv=None):
     g4 = sorted({os.path.dirname(p) for p in libs if os.path.basename(p).startswith("libG4processes")})
     dd = sorted({os.path.dirname(p) for p in libs if os.path.basename(p).startswith("libDDG4.so")})
     print("G5_LIBS geant4=%s dd4hep=%s" % (",".join(g4), ",".join(dd)), flush=True)
+    if a.em_settings and a.em_settings != "print":
+        import ctypes
+        ctypes.CDLL("libGeant5Bench.so").g5_em_settings_report()
     # Every log states whether the limit on late tracks acted (bench/window/limit_check.py).
     if a.late_limit > 0:
         import ctypes

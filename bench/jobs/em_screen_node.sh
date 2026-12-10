@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One node: cost of the EM settings of docs/benchmarks/em_settings.md, and their first physics numbers.
 #   em_screen_node.sh <result dir>        with G5_SCREEN_TAR, G5_INPUT and the site environment set
-# Four groups of the reference and three arms. The four arms of a group run at the same time on interleaved cores, 32 one-thread processes x 8 golden
+# Groups of the reference and three arms. The four arms of a group run at the same time on interleaved cores, 32 one-thread processes x 8 golden
 # events each, then again x 4 events with the step table. Event files stay in G5_SCRATCH, which should be in the node's /tmp.
 # Dry run on a login node: G5_SCREEN_PROCS=1 G5_SCREEN_EVENTS=1 G5_SCREEN_GROUPS=0, with a small G5_SCRATCH; G5_PLUGIN_PATH skips the build.
 res="${1:?result dir}"; here="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"; mkdir -p "$res" "${G5_SCRATCH:?}"
@@ -9,7 +9,7 @@ procs="${G5_SCREEN_PROCS:-32}" nev="${G5_SCREEN_EVENTS:-8}"; [ -s "${G5_INPUT:?}
 source "$here/bench/jobs/node_setup.sh"
 [ -z "${G5_SCREEN_G4DATA:-}" ] || export G5_G4DATA="$G5_SCREEN_G4DATA"   # dry run: with G5_NO_G4DATA=1, no copy to /tmp
 source "$here/bench/jobs/em_screen_arms.sh"
-groups=("apply apply_cut1 apply_small" "cut1 cut2 split" "msc1 msc2 own_msc" "floor1 floor2 strong")
+groups=("apply apply_cut1 apply_small" "cut1 cut2 split" "msc1 msc2 own_msc" "floor1 floor2 strong" "born1 born2 born2_cut2")
 source "$here/bench/jobs/em_screen_build.sh" "$res"
 
 pool() {  # pool <group> <arm> <slot> <timing|steps> <events>
