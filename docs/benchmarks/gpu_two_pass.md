@@ -11,15 +11,15 @@ GPU speed has stopped.**
 |---|---|
 | Physics gate, 66 quantities, 10,240 paired events | 16 fail, 49 unresolved, 1 pass |
 | Second pass in the gate runs, with field | 36.2 node-ms per event, against a limit of 35 |
-| Whole route as measured | 81 node-ms per event, or 71 projected to long processes |
-| Geant4 alone, same time limit, slab walk and null field | 94.6 node-ms per event with start-up (job 62943469) |
+| Whole route | 81 node-ms per event as a sum of parts measured in separate jobs, or 71 as a projection to long processes |
+| Geant4 alone, same time limit, slab walk and null field | 94.6 node-ms per event with start-up, long run of job 62943469. Readout window and truth cut are not included |
 | Target of the project | 36 node-ms per event |
 
 ## A. The physics gate
 
 The samples are 8 runs of 1,280 events, with even run numbers from 1000 on. Seeds and generated events are those of the Geant4 reference, so events
-are paired. Both sides have the 25 ns readout window of [decision 0010](../decisions/0010-readout-window.md). The [gate](physics_gate.md) tests every quantity after digitisation and reconstruction against
-0.1%.
+are paired. Both sides have the 25 ns readout window of [decision 0010](../decisions/0010-readout-window.md). The [gate](physics_gate.md) covers simulated hits, digitised and reconstructed quantities, and the stored particles. The limit is
+0.1%. A quantity fails if its interval of 2 standard errors lies outside the limit, and it is unresolved if the interval crosses the limit.
 
 To separate the two changes, the second pass was run twice from the same records (job 62947462): by Geant4 on the CPU, and by Celeritas
 on the GPU.
@@ -30,7 +30,7 @@ on the GPU.
 | GPU against Geant4, second pass from the same records | the GPU | 24 | 26 | 16 |
 | GPU second pass against Geant4 in one pass | both | 16 | 49 | 1 |
 
-Differences in %, with standard errors. Bold fails the gate.
+Differences in %, with one standard error in brackets. Bold fails the gate. Plain numbers pass or are unresolved.
 
 | Quantity | Split | GPU | Both |
 |---|---|---|---|
@@ -44,15 +44,15 @@ Differences in %, with standard errors. Bold fails the gate.
 | cluster energy | +0.04 (0.05) | **-0.36 (0.01)** | **-0.33 (0.05)** |
 | neutral hadrons | -0.25 (0.17) | **-0.36 (0.08)** | **-0.61 (0.17)** |
 | neutral hadron energy | -0.17 (0.23) | **-0.88 (0.14)** | **-1.05 (0.23)** |
-| short strip endcap hits, detector 3 | +0.08 (0.24) | **+0.22 (0.06)** | +0.30 (0.24) |
-| short strip endcap hits, detector 5 | -0.24 (0.24) | **+0.34 (0.05)** | +0.10 (0.25) |
+| simulated short strip endcap hits, detector 3 | +0.08 (0.24) | **+0.22 (0.06)** | +0.30 (0.24) |
+| simulated short strip endcap hits, detector 5 | -0.24 (0.24) | **+0.34 (0.05)** | +0.10 (0.25) |
 | tracks | -0.08 (0.06) | +0.00 (0.01) | -0.07 (0.06) |
 | tracks matched to a particle | **-0.46 (0.06)** | -0.01 (0.01) | **-0.47 (0.06)** |
 | q/p residual | **-2.21 (0.44)** | -0.13 (0.13) | **-2.34 (0.44)** |
 | stored particles | **-44.8 (0.2)** | 0.00 (0.00) | **-44.8 (0.2)** |
 
 **The HCal is low on the GPU, by 0.36 to 0.46% in cells, although the last column does not show it.** In these events the split lies
-high by a similar amount, within 2.4 standard errors of zero, and the two cancel.
+high, within 2.4 standard errors of zero. That hides the deficit of the GPU in the barrel and detector 12, and part of it in detector 14.
 
 The split fails only in quantities that use the stored particles. Its hit and calorimeter quantities are mostly unresolved, with errors of
 0.1 to 0.3%, so this sample does not show that the split is safe at 0.1%.
@@ -71,8 +71,8 @@ the Geant4 second pass without them (job 62950837, 2,560 events, the same record
 | calorimeter energy, all | +0.15 (0.01) | -0.36 (0.01) |
 | neutral hadron energy | -0.20 (0.29) | -0.99 (0.28) |
 
-In the ECal the missing processes shift Geant4 the other way. Against Geant4 without them the GPU is lower still, by 0.76 to 0.85% in ECal cells. In the HCal
-they give at most about a third of the deficit.
+In the ECal the missing processes shift Geant4 the other way, so they cannot be the only cause there. Against Geant4 without them the GPU is lower still, by 0.76 to 0.85% in ECal cells. In the HCal
+they give about a third of the barrel cell deficit and less in the endcaps, with large errors.
 
 The failures in matching and q/p have a likely cause, but a test of it does not reproduce their size. Particles born in the calorimeters can scatter back into the tracker and leave
 hits there. The second pass does not store them, and their hits go to the particle that entered the calorimeter. We took such particles out of
@@ -85,16 +85,17 @@ the truth of stock Geant4 in 2,560 events, with all hits unchanged. The outputs 
 | e-, e+ and gamma born in a calorimeter, with their products | -0.83 (0.02) | -3.09 (0.23) | -57.4 (0.2) |
 | the split, same events | -0.42 (0.12) | -1.11 (0.88) | -44.8 (0.3) |
 
-The loss of these particles alone makes the same quantities fail. The last test was meant to copy the split. It removes more particles than the split
-does and gives twice the shift in matched tracks. We did not find the reason. A fix would be to store such particles in the second pass. It was not
-written.
+The loss of these particles alone makes matching quantities fail, so the link between hits and stored particles is a way to these failures. The last test was
+meant to copy the split. It removes more particles than the split does and gives twice the shift in matched tracks. We did not find the reason. The q/p
+shift of the split is unresolved in these events, and fails in the full sample. A fix would be to store such particles in the second pass and keep the
+links of their hits. It was not written or tested.
 
-The same gate with the calorimeter contributions of every cell sorted by time in both samples, as a test: 7, 24 and 18 fail. The digitiser
+The same gate with the calorimeter contributions of every cell sorted by time in both samples, as a test: 7, 24 and 18 fail. The two new failures in the last column are the cells and the energy of detector 14. Sorting stock Geant4 alone makes 8 quantities fail. The digitiser
 counts the first stored contribution of a cell without its time cut (section C), so the stored order matters.
 
-Without magnetic field on the GPU, the GPU column fails in 38 quantities instead of 24. The short strips of the endcaps are then 2.6% low. That
-run exists in the sorted form. The result for "both", without field and with contributions as stored, comes from an
-earlier gate run (job 62946269). In that run 25 quantities fail and 1 passes.
+Without magnetic field on the GPU, the GPU column fails in 38 quantities instead of 24, with the contributions sorted in both cases. The short
+strips of the endcaps are then 2.6% low. This chain was run only in the sorted form. The result for "both", without field and with contributions as stored, comes from an
+earlier gate run (job 62946269). In that run 25 quantities fail, 40 are unresolved and 1 passes.
 
 ## B. Cost
 
@@ -104,7 +105,7 @@ earlier gate run (job 62946269). In that run 25 quantities fail and 1 passes.
 | second pass, whole event loop with field | 36.2 | gate runs, 4 processes x 4 threads, 1,280 events per process (job 62947462) |
 | second pass, start-up and exit | 9.0 | 46 s per process in the same runs. With 8,192 events per process it would be 1.4 |
 | merge, readout window and truth cut | 4.7 | 128 processes on one CPU node (job 62945360). About half of it is the merge. A Geant4-only route has no merge |
-| **sum** | **81** | 71 with 1,024 events per process in the first pass and 8,192 in the second, a projection |
+| **sum** | **81** | from separate jobs, no run of the whole route was timed. With 1,024 events per process in the first pass and 8,192 in the second we project 71 |
 
 The field is needed for the tracker hits of particles that leave the calorimeters. It costs 6 to 7 node-ms:
 
@@ -134,15 +135,27 @@ per plane. Steps on the device, in millions per event, and GPU time from the ker
 | boundary crossing | 5.2 |
 | pre-step | 1.1 |
 
-The 4.49 million photon steps hold 32% of the kernel time. We apply that share to the steady rate without field, 27.0 node-ms. The arithmetic of
-the walk costs 0.1 to 1.1. The saving is then 7.7 to 8.7 node-ms. A further 2.4 is possible if the number of step iterations halves. That part is a guess.
+By the average cost per step, the 4.49 million photon steps hold 32% of the kernel time. How much of that is saved depends on the cost of launching the step
+iterations, which is 7.2 of the 27.0 node-ms of the steady rate without field:
 
-| Route, node-ms per event | First pass | Second pass | Its start-up | Merge | Sum |
-|---|---|---|---|---|---|
-| long processes, today | 28.4 | 36.2 | 1.4 | 4.7 | 71 |
-| with the walk, unfavourable | 27.1 | 28.5 | 9.0 | 4.7 | 69 |
-| with the walk, central | 26.1 | 28.0 | 1.4 | 4.7 | **60** |
-| with the walk, every assumption favourable | 25.0 | 25.1 | 1.4 | 4.7 | 56 |
+| Assumption | Saving, node-ms |
+|---|---|
+| launches stay as they are, the share applies to the rest | 5.3 |
+| the share applies to everything | 8.7 |
+| the number of iterations also halves, a guess | 11.1 |
+
+The arithmetic of the walk, 0.1 to 1.1, is taken off in each row. The saving is then subtracted from the 36.2 of the gate runs.
+
+Every row of the next table is a projection to long processes. The last column compares with a CPU route at 85 to 90 node-ms, itself a projection.
+
+| Route, node-ms per event | First pass | Second pass | Its start-up | Merge | Sum | Below the CPU route |
+|---|---|---|---|---|---|---|
+| today | 28.4 | 36.2 | 1.4 | 4.7 | 71 | 1.20 to 1.27 times |
+| with the walk, unfavourable | 27.1 | 30.9 | 1.4 | 4.7 | 64 | 1.33 to 1.40 times |
+| with the walk, central | 26.1 | 29.2 | 1.4 | 4.7 | **61** | 1.38 to 1.47 times |
+| with the walk, every assumption favourable | 25.0 | 25.1 | 1.4 | 4.7 | 56 | 1.51 to 1.60 times |
+
+No row contains the cost of a fix for the physics.
 
 The first pass in the last three rows includes the changes of the CPU route that also apply to it:
 
@@ -156,30 +169,32 @@ The first pass in the last three rows includes the changes of the CPU route that
 These three gains are scaled from shares of steps and stepping time. None was measured in a first pass.
 
 The route would be taken up again if this estimate put it at least 1.5 times below the CPU route, and both groups of failures had a cause with a
-fix. The CPU route is likely to reach 85 to 90 node-ms. The central estimate is 1.4 to 1.5 times below that, so the first condition is
-not met. Only the row with every assumption favourable reaches it, at 1.5 to 1.6. The second condition is not met either: the calorimeter deficit has no known
+fix. The central estimate stays below 1.5 times, so the first condition is
+not met. Only the row with every assumption favourable reaches it. The second condition is not met either: the calorimeter deficit has no known
 cause (section A).
 
 ## C. What was found on the way
 
 | Finding | Effect | State |
 |---|---|---|
-| Tracker and muon hits depended on the number of events in a batch | strip hits +4 to +41% in section 8 | fixed in the plugin. 1 and 32 events per batch now agree within 2.3 standard errors (job 62945722) |
-| No magnetic field in the second pass | short strips of the endcaps -2.6%, long strips +1.0 to +1.3% | field switched on, 6 to 7 node-ms. +0.22 and +0.34% remain in the short strips of the endcaps |
+| Tracker and muon hits depended on the number of events in a batch | strip hits +4 to +41% in section 8 | fixed in the plugin. 1 and 32 events per batch now agree within 2.3 standard errors (job 62945722), with errors of up to 1.2% |
+| No magnetic field in the second pass | short strips of the endcaps -2.6%, long strips +1.0 to +1.3% | field switched on, 6 to 7 node-ms. The simulated short strip hits of the endcaps are then +0.22 and +0.34% against Geant4, which still fails |
 | Celeritas 0.7.1 can pair the cross sections of a compound with the wrong elements | wrong bremsstrahlung spectrum in the readout board of the ECal | fixed in our patch. It moves the ECal barrel cells by -0.01 (0.01)%, so it does not explain the deficit |
 | The digitiser counts the first stored contribution of a cell without its time cut | see below | not changed. This is a property of the production chain |
 
 The digitiser is `DDCaloDigi.cc` of k4GaudiPandora, commit `1f04be1`. The HCal rule starts at line 682, the ECal rule at line 378. We sorted the
 contributions of 256 stock events by time, with the random smearing of the digitiser off:
 
-| Collection | Cells whose first contribution is late | Digitised cells that count one | Energy |
+| Collection | Share of all cells with a late first contribution | Share of digitised cells that count one | Digitised energy, sorted against stored |
 |---|---|---|---|
 | ECal barrel | 22.7% | 0.08% | -0.007% |
 | ECal endcap | 15.3% | 0.11% | -0.009% |
 | HCal barrel | 87.8% | 17.4% | -0.42% |
 | HCal endcap | 80.7% | 23.6% | -0.48% |
 
-The second pass therefore returns separate sums for contributions inside and after the 10 ns cut. The merge tool puts those inside the cut first.
+The cut of the digitiser is -1 to 10 ns after the time of flight, shorter than the readout window of 25 ns. The second pass therefore returns separate sums
+for contributions inside and after the 10 ns cut. The merge tool puts those inside the cut first. This is not the order of Geant4, and a control with
+sums alone moved the HCal cells by -0.36 to -0.41% (job 62946389). Cells without any contribution inside the cut are not digitised.
 
 We also checked the ECal deficit without transport. None of these checks shows a cause.
 
