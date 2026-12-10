@@ -33,5 +33,10 @@ drops = [
 ]
 bad += [name for name, log, want in drops if dropped_electrons(log, 0.3) != want]
 cases += drops
+TWO = ASK % "0.3,when made" + "G5_EM_THREAD id=0 plates=96,72 e-:Steel235=A\nG5_EM_THREAD id=1 plates=96,72 e-:Steel235=%s\n" + "G5_EM_THREAD_END id=0 dropped=5\nG5_EM_THREAD_END id=1 dropped=%d\n" + COUNT % 12
+each = [("two threads", TWO % ("A", 7), 12), ("one thread idle", TWO % ("A", 0), 0), ("another model on one thread", TWO % ("B", 7), 0),
+        ("the sum is another", TWO % ("A", 6), 0), ("no lines of the threads", ASK % "0.3,when made" + COUNT % 12, 0)]
+bad += [name for name, log, want in each if dropped_electrons(log, 0.3, 2) != want]
+cases += each
 print("%d cases, wrong: %s" % (len(cases), bad or "none"))
 sys.exit(1 if bad else 0)

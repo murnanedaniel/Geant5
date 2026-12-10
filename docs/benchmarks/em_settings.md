@@ -20,7 +20,7 @@ Nothing on this page is switched on.
 | P16 | `floor1` | 1.006 ± 0.004 | 0.989 | +0.35 ± 0.30 | no saving |
 | P16 | `floor2` | 0.989 ± 0.003 | 0.976 | +0.08 ± 0.29 | saves less than 3% |
 | P16, added later | `born1` | 0.978 ± 0.003 | 0.952 | +0.05 ± 0.32 | saves less than 3% |
-| P16, added later | `born2` | 0.949 ± 0.004 | 0.901 | +0.07 ± 0.30 | not failed by the rule set before, one open point, see below |
+| P16, added later | `born2` | 0.949 ± 0.004 | 0.901 | +0.07 ± 0.30 | not failed by the rule set before, one open point, gate run planned |
 | P16 with P08, added later | `born2_cut2` | 0.930 ± 0.003 | 0.864 | -0.47 ± 0.29 | fails with 10,240 events |
 | all | `strong` | 0.797 ± 0.003 | 0.687 | -5.95 ± 0.30 | fails |
 
@@ -70,9 +70,9 @@ The open point is the HCal. Its endcap has 0.29% fewer cells, just inside the ru
 - Above the threshold we see no shift, at an error of 0.1%. The published cells have passed the digitisation, and the 80-run gate counts those. It would not show the loss below the threshold.
 
 One committed quantity is missing: the energy above the threshold in each group of layers. The tables hold the energy of all cells per group, and the energy above the threshold only per calorimeter, where `born2` has no
-shift beyond two errors. The Geant4 files were on the nodes and are gone, so this needs new runs. Below the threshold lies 0.3% of the energy in the ECal and about 3% in the HCal.
+shift beyond two errors. The Geant4 files were on the nodes and are gone, so it is measured in the gate run. Below the threshold lies 0.3% of the energy in the ECal and about 3% in the HCal.
 
-The gate for `born2` is prepared but not started, until it is decided whether the loss below the threshold is acceptable.
+The 80-run gate is run as a measurement ([plan](#the-gate-run-of-the-drop-limit)). Whether the loss below the threshold is acceptable is decided separately.
 
 In the single particles the response of `born2` agrees with today's within two and a half errors at all eight points. The widths agree within two errors.
 
@@ -185,6 +185,69 @@ More quantities for the drop arms, committed before their physics run, per calor
 - cells of low energy in layer 1, below twice the threshold, and their energy. This is where electrons scattered back from the next plate would be seen.
 
 These are about 50 more numbers per arm. With three errors one of them would often fail by chance, so for them the stop rule asks for four errors. The rule for the first list stays.
+
+## The gate run of the drop limit
+
+Committed on 2026-12-10, before any event of this section was simulated with `born2`. The 80-run gate is run as a measurement. Nothing is switched on, whatever it shows. Decision 0003 asks about
+quantities after the chain, so the loss of cells below the digitisation threshold does not stop the gate. Whether that loss is acceptable is the PI's decision.
+
+### Two checks of the code before it
+
+| Question | Check | Result |
+|---|---|---|
+| Do the plate regions lose a setting of the regions they come from? | the plugin now stops if a source region has limits, a field, fast simulation, a stepping action or cuts of its own, and checks all 168 plates on every thread | no such setting today, all plates in place (job 62966758) |
+| Is the scattering model in effect on the worker threads? | every thread prints the model that Geant4 selects in each calorimeter material and its parameters | the same on all 16 threads, in the reference and in `born2`; the control `msc2` shows its other step limit in the steel only |
+| Does a worker drop the same electrons as a one-thread run? | 32 events with the same random numbers per event, with 1 and with 16 threads, all fields compared | bit-identical, the same 14.6 million electrons dropped |
+
+With 16 threads the plate regions alone also give the same bits as the reference, and so do the lean electron loop and the zero-field driver with `born2`. So the gate options, which leave those two
+out, stand for both.
+
+DD4hep also attaches an information object to every region. The plate regions don't have it. Its class is private to one file of DD4hep, which never reads it.
+
+### What is measured
+
+1. The gate: 80 runs of 1,280 events, the list of quantities and the 0.1% rule of the [physics gate](physics_gate.md), 25 ns window on both sides. The reference is the stock one.
+2. The committed check that was missing: energy above the digitisation threshold in five groups of layers, on the same 102,400 pairs. It keeps its stop rule: a shift that lies outside 0.1% by four errors fails.
+3. The loss below the threshold, as a number of cells and as energy. This was found after seeing the data. It is reported next to the verdict and is not part of it.
+4. HCal cells at pileup 200.
+
+The expected errors of the layer check, from the spread seen in the physics screen:
+
+| Energy in the group of layers, expected error in % | ECal barrel | ECal endcap | HCal barrel | HCal endcap |
+|---|---|---|---|---|
+| layer 1 | 0.08 | 0.12 | 0.13 | 0.13 |
+| layers 2 to 5 | 0.06 | 0.07 | 0.12 | 0.11 |
+| layers 6 to 10 | 0.05 | 0.07 | 0.17 | 0.13 |
+| layers 11 to 20 | 0.06 | 0.07 | 0.27 | 0.14 |
+| layers 21 and up | 0.08 | 0.10 | 0.58 | 0.15 |
+
+So this check can see a shift of 0.3% to 0.7% in most groups, and 2.4% in the last one of the HCal barrel. It can't show agreement to 0.1% in any of them.
+
+### Pileup 200
+
+With pileup the small deposits of several collisions add up in one cell before the threshold is applied. A loss below the threshold can then move cells above it. `bench/pileup_overlay.py` builds the crossings from
+single collisions: one ttbar event and a Poisson number of minimum-bias events with mean 200, deposits summed per cell, then the threshold of 250 keV.
+
+- Both sides get the same events in every crossing, with the same vertices, and no event is used twice. So the crossings are independent and the error comes from their paired differences.
+- `born2` is used for the signal and for the pileup.
+- The quantities are cells and energy above the threshold, for barrel and endcap. They use the 0.1% rule at three errors. Below the threshold both are reported only.
+- The digitiser's own 10 ns window, its smearing and noise are left out.
+
+We measured the noise with the reference against itself with other random numbers, 49 crossings, without any `born2` event. Expected errors with all signal events of the gate:
+
+| HCal quantity above the threshold | 4,000 crossings | 8,000 crossings | Crossings for an error of 0.033% |
+|---|---|---|---|
+| cells, endcap | 0.022% | 0.016% | 1,800 |
+| energy, endcap | 0.033% | 0.023% | 4,000 |
+| cells, barrel | 0.067% | 0.048% | 18,000 |
+| energy, barrel | 0.093% | 0.067% | 41,000 |
+
+We run 4,000 crossings, look, and go on to 8,000 if nothing has failed. That is 1.6 million pileup events per side. In the endcap a shift of 0.1% is then seen at three errors. In the barrel it is not: the smallest
+shift seen at three errors is 0.14% for the cells and 0.20% for the energy. That is a limit of the result, not a pass. The sample of 10 million pileup events would allow 0.1% for the barrel too, for about
+120 node-hours.
+
+In the 49 crossings the reference against itself differs by 2.9 errors for the barrel cells, where the true shift is zero. It may be chance. So the first 1,000 crossings are repeated with other random numbers
+for the reference. If one of the four quantities of this control is beyond three errors, the comparison is not used until the reason is found.
 
 ## Events for the physics screen
 

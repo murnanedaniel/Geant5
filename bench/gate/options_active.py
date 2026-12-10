@@ -59,10 +59,15 @@ def null_field_lines(log, prefixes, threads):
     return found, good and not re.search(r"G5_NULLFIELD (skip|no )", log)
 
 
-def dropped_electrons(log, below):
-    """Electrons dropped at creation, 0 if the log does not show this limit in both places (docs/benchmarks/em_settings.md)."""
+def dropped_electrons(log, below, threads=None):
+    """Electrons dropped at creation, 0 if the log does not show this limit in both places (docs/benchmarks/em_settings.md).
+    With threads: also 0 unless every one of them dropped some and all have the same scattering models."""
     asked = re.findall(r"^G5_EM_SETTINGS apply_cuts=.* electron_floor_MeV=(\S+),when made$", log, re.M)
     count = re.findall(r"^G5_EM_SETTINGS stopped_when_made=(\d+)$", log, re.M)
+    each = [int(x) for x in re.findall(r"^G5_EM_THREAD_END id=\S+ dropped=(\d+)$", log, re.M)]
+    models = re.findall(r"^G5_EM_THREAD id=\S+ (plates=\S+ .*)$", log, re.M)
+    if threads and (len(each) != threads or min(each) == 0 or len(models) != threads or len(set(models)) != 1 or sum(each) != sum(map(int, count))):
+        return 0
     return int(count[0]) if len(asked) == len(count) == 1 and float(asked[0]) == below else 0
 
 
@@ -105,7 +110,7 @@ def main():
             row["null_field_lines"] = found
             ok = ok and every
         if a.dropped_below:
-            row["electrons_dropped"] = dropped_electrons(log, a.dropped_below)
+            row["electrons_dropped"] = dropped_electrons(log, a.dropped_below, a.threads)
             ok = ok and row["electrons_dropped"] > 0
         if a.uniform_field:
             row["threads_uniform_field"] = len(re.findall(r"G5_UNIFORM set [1-9]\d* subtrees", log))

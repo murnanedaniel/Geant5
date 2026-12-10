@@ -39,7 +39,12 @@ with tempfile.TemporaryDirectory() as t:
         for x in ("ref", "loss"):
             sig, pu = np.load(f("s_" + x)), np.load(f("p_" + x))
             at = [np.concatenate([[0], np.cumsum(d["n_" + c])]) for d in (sig, pu)]
-            count, k0 = 0, 0
+            count, k0, alone = 0, 0, []
+            for k in range(60):
+                cell = {}
+                for i, e in zip(sig["id_" + c][at[0][k]:at[0][k + 1]].tolist(), sig["e_" + c][at[0][k]:at[0][k + 1]].tolist()):
+                    cell[i] = cell.get(i, 0.0) + e
+                alone.append(sum(v > 250e-6 for v in cell.values()))
             for k in range(58):
                 cell = {}
                 for d, o, lo, hi in ((sig, at[0], k, k + 1), (pu, at[1], k0, k0 + n[k])):
@@ -47,7 +52,7 @@ with tempfile.TemporaryDirectory() as t:
                         cell[i] = cell.get(i, 0.0) + e
                 k0 += n[k]
                 count += sum(v > 250e-6 for v in cell.values())
-            total.append(count)
+            total.append((count - sum(alone[:58])) / 58 + sum(alone) / 60)
         m, e, _ = loss[c + ", with pileup, cells above threshold"]
         assert abs(m - 100 * (total[1] / total[0] - 1)) < 1e-9, (m, total)
         # The loss lies below the threshold in one collision, and reaches the cells above it with pileup.

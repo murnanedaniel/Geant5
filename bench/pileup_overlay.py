@@ -8,6 +8,8 @@ extract keeps the cells of the two HCal collections of every event: cell number 
 compare builds bunch crossings: one signal event and a Poisson number of pileup events, deposits of one cell summed over the collisions, then
 the threshold of the digitisation (250 keV). Both arms get the same events in every crossing. No pileup event and no signal event is used twice in an
 arm, so the crossings are independent, and the error of a shift comes from their paired differences.
+Signal events that are left over are used too: the value with pileup is the mean over the crossings of (with pileup - signal alone) plus the mean of
+signal alone over all signal events. This has the same expectation as the plain mean and takes the noise of the ttbar event out of it.
 The sum uses the energy after the 25 ns window. The 10 ns window of the digitiser, its smearing and the electronics noise are not applied.
 """
 import argparse
@@ -97,23 +99,33 @@ def compare(signal, pileup, mu, crossings=None, seed=1):
     edge = np.concatenate([[0], np.cumsum(n)])
     use = int(np.searchsorted(edge, len(p[0].key), side="right")) - 1
     use = min(use, len(s[0].key), crossings or use)
-    out = {"crossings": use, "mu": mu, "pileup_events": int(edge[use]), "signal_events": use, "shifts": {}}
-    print("%d crossings with %.1f pileup events on average, %d of %d pileup events and %d of %d signal events used"
-          % (use, edge[use] / max(use, 1), edge[use], len(p[0].key), use, len(s[0].key)))
+    out = {"crossings": use, "mu": mu, "pileup_events": int(edge[use]), "signal_events": len(s[0].key), "shifts": {}, "spread_per_crossing": {}}
+    print("%d crossings with %.1f pileup events on average, %d of %d pileup events used, %d signal events"
+          % (use, edge[use] / max(use, 1), edge[use], len(p[0].key), len(s[0].key)))
     for c in HCAL:
-        x = np.zeros((2, 2, use, 4))     # pileup 0 or mu, arm, crossing, quantity
+        alone = np.array([[numbers(*s[arm].slice(c, k, k + 1)) for k in range(len(s[0].key))] for arm in (0, 1)], dtype=float)   # arm, signal event, quantity
+        full = np.zeros((2, use, 4))                                                                                         # arm, crossing, quantity
         for arm in (0, 1):
             for k in range(use):
                 i0, e0 = s[arm].slice(c, k, k + 1)
                 i1, e1 = p[arm].slice(c, edge[k], edge[k + 1])
-                x[0, arm, k] = numbers(i0, e0)
-                x[1, arm, k] = numbers(np.concatenate([i0, i1]), np.concatenate([e0, e1]))
+                full[arm, k] = numbers(np.concatenate([i0, i1]), np.concatenate([e0, e1]))
         for level, label in enumerate(("signal alone", "with pileup")):
             for q, name in enumerate(QUANTITIES):
-                a, b = x[level, 0, :, q], x[level, 1, :, q]
-                r = b.mean() / a.mean()
-                err = 100 * r * np.std(b / b.mean() - a / a.mean(), ddof=1) / math.sqrt(use)
-                out["shifts"]["%s, %s, %s" % (c, label, name)] = [100 * (r - 1), err, a.mean()]
+                a, b = alone[0, :, q], alone[1, :, q]
+                if level == 0:
+                    ma, mb = a.mean(), b.mean()
+                    err = np.std(b / mb - a / ma, ddof=1) / math.sqrt(len(a))
+                else:
+                    da, db = full[0, :, q] - a[:use], full[1, :, q] - b[:use]
+                    ma, mb = da.mean() + a.mean(), db.mean() + b.mean()
+                    d, x = db / mb - da / ma, b / mb - a / ma
+                    err = math.sqrt(max(0.0, np.var(d, ddof=1) / use + np.var(x, ddof=1) / len(x) + 2 * np.cov(d, x[:use])[0, 1] / len(x)))
+                    out["spread_per_crossing"]["%s, %s" % (c, name)] = [100 * float(np.std(d, ddof=1)), 100 * float(np.std(x, ddof=1))]
+                r = mb / ma
+                err *= 100 * r
+                a = np.array(ma)
+                out["shifts"]["%s, %s, %s" % (c, label, name)] = [100 * (r - 1), err, float(ma)]
                 print("  %-11s %-13s %-37s %+.3f +- %.3f %%   mean of the reference %.5g" % (c, label, name, 100 * (r - 1), err, a.mean()))
     return out
 
