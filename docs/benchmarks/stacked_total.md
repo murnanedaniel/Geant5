@@ -11,7 +11,7 @@ the same nodes. Result files are in `results/stacked-total-2026-12-10/`, the job
 | reference | full stack (`pgo-tls-name`) | `--slab-walk both` |
 | all | full stack with the track arrays (`pgo-tls-name-tracks`) | `--slab-walk both --electron-manager lean --zero-field on` |
 
-Both sides have no limit on late tracks and no null field. The processes are not pinned.
+Both sides have no limit on late tracks and no null field. The processes were not pinned in this run.
 
 ## Identity
 
@@ -62,8 +62,10 @@ Geant4 takes 122.2 node-ms per event with the three changes, the mean of the two
 
 ## What was timed
 
-- The benchmark plugin is the one of `wp10/zero-field-study` at `baf1f6b`, from before that branch was merged with main. The plugin of
+- The benchmark plugin is zf4, the one of `wp10/zero-field-study` at `baf1f6b`, from before that branch was merged with main. The plugin of
   main has the same zero-field and step-loop source and one more file for the readout window. It was not timed here. On 256 golden
   events its output with the zero-field driver is bit-identical to the output without (job 62952106, [zero-field page](zero_field_steps.md)).
 - The profile of the profile-guided build is from before the three changes.
+- The processes were not pinned. Pinned short pools had 2.0% to 2.7% less node time in a separate study, which this figure does not include.
+- The chain total with this figure is 164.9 node-ms per event. It is a sum of separate measurements ([hill climb](../hill_climb.md)).
 - One pool per side and node. The two nodes differ by 1.7% for the side with all changes and by 0.8% for the reference.

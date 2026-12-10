@@ -9,11 +9,11 @@ measurement. Research runs are not capped.
 |---|---|
 | Generation | 28.3 |
 | Geant4 | 122.2 |
-| Stages after Geant4 | 25.1 |
-| Chain | 175.6 |
+| Stages after Geant4 | 14.4 |
+| Chain | 164.9 |
 | Budget | 36 |
 
-These are the figures of the [hill climb](hill_climb.md) on 2026-12-10. One percent of Geant4 is 1.22 node-ms, 0.70% of the
+These are the figures of the [hill climb](hill_climb.md) on 2026-12-10. One percent of Geant4 is 1.22 node-ms, 0.74% of the
 chain. Many gains below were estimated on the earlier chain of 285.3 node-ms (stage by stage in the table of the section
 "Can any combination reach 36?"). We marked the node-ms figures that rest on it.
 
@@ -485,9 +485,9 @@ overstates. We made it from the earlier figures in the third column and haven't 
 | Stage | Today | Earlier figure | Optimistic, from the earlier figure | With | Already in today's figure |
 |---|---|---|---|---|---|
 | Generation | 28.3 | 49.6 | about 15 | N01, N09 | N01 |
-| After Geant4 | 25.1 | 39.4 | about 15 | R01, R02, R03 | none of these; other changes ([page](benchmarks/after_geant4.md)) |
+| After Geant4 | 14.4 | 39.4 | about 15 | R01, R02, R03 | R01 as a cheaper perigee ([page](benchmarks/chain_repeat.md)) |
 | Geant4 on CPU nodes | 122.2 | 196.3 | about 95 | P17, P14, S01 and one of the boundary-step ideas | S01, the slab walk (X18), X19, X25 and X34 |
-| Chain | 175.6 | 285.3 | about 125 | | |
+| Chain | 164.9 | 285.3 | about 125 | | |
 
 Neon's route below that takes the EM showers off the CPU nodes at a price near 10 GPU node-ms per event (U01). Nobody
 has measured that price for this detector. Neon's own budget reaches 32 node-ms by assuming that price and a
