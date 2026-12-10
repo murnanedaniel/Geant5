@@ -64,11 +64,13 @@ P
     stamp "unwind $tag done"
 }
 rec=(perf record -e cycles:u -F "$freq" -k CLOCK_MONOTONIC --call-graph "dwarf,$dump" -m "$mm" -o "$scr/perf_cg.data" --)
-pool cg "$ev" --steering-arg=--dump-maps --steering-arg="$scr/maps.txt"
-folded cg
+passes=" ${P_PASSES:-cg ctx steps} "
+[[ $passes = *" cg "* ]] && { pool cg "$ev" --steering-arg=--dump-maps --steering-arg="$scr/maps.txt"
+folded cg; }
 rec=(perf record -e cycles:u -F "$freq" -k CLOCK_MONOTONIC --call-graph "dwarf,$dump" -m "$mm" -o "$scr/perf_ctx.data" --)
-mkdir -p "$scr/tags"; pool ctx "$ev" --steering-arg=--tag-log --steering-arg="$scr/tags"
-folded ctx "$scr/tags"
+[[ $passes = *" ctx "* ]] && { mkdir -p "$scr/tags"; pool ctx "$ev" --steering-arg=--dump-maps --steering-arg="$scr/maps.txt" --steering-arg=--tag-log --steering-arg="$scr/tags"
+folded ctx "$scr/tags"; }
+[[ $passes = *" steps "* ]] || { stamp "job done"; exit 0; }
 rec=(env); pool steps "${P_STEP_EVENTS:-32}" --steering-arg=--profile-steps
 mkdir -p "$res/plugin_steps"; for w in "$scr"/steps/w*/; do cp "$w/bench.json" "$res/plugin_steps/$(basename "$w").json"; done
 ls -l "$res" | awk '{s += $5} END {printf "result files: %.1f MB\n", s / 1e6}'

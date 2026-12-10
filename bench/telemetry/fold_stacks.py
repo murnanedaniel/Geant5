@@ -10,13 +10,14 @@ leaf. A frame is <function>@<library> without arguments and without the suffixes
 G4EventManager or G4WorkerRunManager are cut; a stack that reaches neither starts with [cut].
 """
 import argparse
-import bisect
 import collections
 import glob
 import gzip
 import json
+import mmap
 import os
 import re
+import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -24,6 +25,34 @@ import calltree  # noqa: E402
 
 CLONE = re.compile(r"\.(lto_priv|part|constprop|isra|cold|localalias)(\.\d+)?")
 ROOT = re.compile(r"^G4(Worker|MT|Task|WorkerTask)?RunManager::(DoEventLoop|DoWork|ProcessOneEvent)$|^G4EventManager::ProcessOneEvent$")
+
+
+def key_at(log, t):
+    """Key of the last record at or before t: 16-byte records (time, key), sorted, in a file shared by all readers."""
+    lo, hi = 0, len(log) // 16
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if struct.unpack_from("<q", log, 16 * mid)[0] <= t:
+            lo = mid + 1
+        else:
+            hi = mid
+    return struct.unpack_from("<q", log, 16 * (lo - 1) + 8)[0] & 0xffffffff if lo else 0xffffffff
+
+
+def open_logs(tag_dir):
+    """The names, and the log of every thread mapped into memory instead of read: one log has tens of MB."""
+    pnames, vnames, logs = {}, {}, {}
+    for nf in glob.glob(os.path.join(tag_dir, "names_*.txt")):
+        pid = int(re.search(r"names_(\d+)", nf).group(1))
+        for line in open(nf):
+            kind, i, name = line.rstrip("\n").split(" ", 2)
+            (pnames if kind == "P" else vnames)[(pid, int(i))] = name
+    for bf in glob.glob(os.path.join(tag_dir, "tags_*_*.bin")):
+        pid, tid = map(int, re.search(r"tags_(\d+)_(\d+)\.bin", bf).groups())
+        if os.path.getsize(bf) >= 16:
+            with open(bf, "rb") as f:
+                logs[tid] = (pid, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ))
+    return logs, pnames, vnames
 
 
 def main():
@@ -35,16 +64,15 @@ def main():
     loops = [json.load(open(p)) for p in glob.glob(a.plugin_json)]
     lo = int(1e9 * max(d["first_begin_monotonic_s"] for d in loops))
     hi = int(1e9 * min(d["last_end_monotonic_s"] for d in loops))
-    logs, pnames, vnames = calltree.load_tags(a.tags) if a.tags else ({}, {}, {})
+    logs, pnames, vnames = open_logs(a.tags) if a.tags else ({}, {}, {})
     cache, counts = {}, collections.Counter()
     read = used = cut = 0
 
     def context(tid, t):
         if tid not in logs:
             return "-", "-"
-        pid, ts, keys = logs[tid]
-        i = bisect.bisect_right(ts, t) - 1
-        k = keys[i] & 0xffffffff if i >= 0 else 0xffffffff
+        pid, log = logs[tid]
+        k = key_at(log, t)
         if k == 0xffffffff:
             return "no track", "no track"
         return (calltree.particle_class(pnames.get((pid, k >> 16), "unknown")),
