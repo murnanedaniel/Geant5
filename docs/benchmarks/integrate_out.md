@@ -2,7 +2,8 @@
 
 WP10, measured on 2026-12-09. Two ideas to remove Geant4 steps without a change to the physics model: neutral
 particles that cross the ECal slabs without a step per plane (the slab walk), and electrons that are stopped where
-they cannot leave a passive layer (range rejection). We built the first. We dropped the second after a census.
+they cannot leave a passive layer (range rejection). We built the first, and its output
+is bit-identical to stock Geant4. We dropped the second after a census.
 Result files are in `results/integrate-out-2026-12-09/`.
 
 ## The slab walk
@@ -34,30 +35,87 @@ walk asks the processes slice by slice, so it repeats these draws in the same or
 386 photon and 1,801 neutron draws without a reason. That was an error in the census: it compared the engine across
 flights that left the calorimeter, interacted outside and came back.
 
-### Same interactions as stock, flight by flight
+### Same arithmetic as stock
 
-In the shadow mode Geant4 runs without the walk. For each flight the walk is computed from the state of the run, the state
-is restored, and the prediction is compared with what Geant4 then does. The output of this mode is bit-identical to
-stock on two events. Eight events with the 25 ns limit:
+The first version of the walk added one path length where Geant4 sums over steps. Positions then differed by rounding, at
+most 3.4e-10 mm, and a shower amplifies that until whole events differ. The present version repeats the floating-point
+operations of the Geant4 steps it replaces, in their order:
 
-| | Photons | Neutrons |
+| Quantity | Operation at every plane |
+|---|---|
+| Point in the frame of the slice | composed transform of the navigation history: stave, minus layer, minus slice |
+| Path in the slice | `DistanceToOut` of the solid of the slice (box or trapezoid) |
+| Position | x + path * direction |
+| Local and global time | path over velocity added to the local time; the difference of the local times added to the global time |
+| Proper time, track length | one addition each |
+| Interaction-length counters | the calls of the processes themselves, with that path as the previous step |
+
+The test of the window limit uses the same position and time as the stepping action, so a track stops at the same step.
+The vertex, the first touchable and the step number of the track are also kept. The first version changed them.
+
+Three cases always go back to Geant4: a slice shorter than 1e-8 mm, the end of a slice within 1e-6 mm of the side of a
+layer, and tracks almost parallel to the planes (cosine to the normal below 1e-3).
+
+In the shadow mode Geant4 makes all its steps. For each flight the walk is computed first, the state is restored, and the
+prediction is compared with what Geant4 then does. Every number is compared bit by bit: position, direction, energy,
+global, local and proper time, track length, velocity, previous step, interaction-length counters, mean free paths, state of
+the random engine, volume and transform. Golden events 0 to 7, image build (job 62942751):
+
+| | Photons | Neutrons | Photons, 25.5 ns limit | Neutrons, 25.5 ns limit |
+|---|---|---|---|---|
+| Walks | 2,228,776 | 1,314,883 | 1,893,816 | 315,053 |
+| Planes crossed | 34,615,513 | 23,176,147 | 29,809,605 | 7,782,014 |
+| Walks with a difference in any number | 0 | 0 | 0 | 0 |
+| Interactions predicted / not found | 2,125,212 / 0 | 1,222,581 / 0 | 1,820,713 / 0 | 258,430 / 0 |
+| Side exits predicted / not found | 49,473 / 0 | 34,636 / 0 | 35,500 / 0 | 11,970 / 0 |
+| Stops at the limit predicted / not found | | | 43 / 0 | 26,669 / 0 |
+
+### Whole events
+
+Whole events with the walk are bit-identical to the same build without it, in all 37 collections and in the stored order
+(`bench/gate/bitwise.py`). For each event of the first row we tested the walk of photons, of neutrons and of both.
+
+| Build | Threads | Time limit | Events | Events that differ | Job |
+|---|---|---|---|---|---|
+| image | 1 | none and 25.5 ns | 8 | 0 | 62942751 |
+| image | 1 | none | 256 | 0 | 62942752 |
+| image | 1 | 25.5 ns | 256 | 0 | 62942752 |
+| combined | 16 processes x 16 | 25.5 ns | 256 | 0 | 62942752 |
+| full stack | 1 | none | 256 | 0 | 62942752 |
+| full stack | 1 | 25.5 ns | 256 | 0 | 62942752 |
+| full stack | 16 processes x 16 | none | 256 | 0 | 62942752 |
+| full stack | 16 processes x 16 | 25.5 ns | 256 | 0 | 62942752 |
+
+The full stack is the profile-guided build of PR 55. With the limit we also tested it with the photon walk alone. The
+combined build takes the place of the image build in the threaded test, because the image has no DD4hep with a seed per event.
+
+A walk that is switched off by mistake would also be identical. In the first job the Geant4 steps and the planes crossed were
+counted in every run. In the second job the logs stayed on the nodes, and the evidence is the CPU time: 6 to 16%
+below the reference in every pool with the walk.
+
+The identity holds for builds without fused multiply-add. A build for `znver3` that fuses has to be tested again.
+
+### What depends on the number of steps
+
+The walk leaves out calls of the stepping actions and sensitive detectors. We looked for their users in DD4hep and in
+the plugin of this repository.
+
+| User | Effect of the walk | In the output |
 |---|---|---|
-| Walks | 1,870,544 | 309,539 |
-| Planes crossed | 29,451,361 | 7,623,700 |
-| Another volume, or another state of the random engine, at the end of the walk | 0 | 0 |
-| Interactions predicted / not in the predicted slice | 1,796,951 / 0 | 252,336 / 0 |
-| Side exits predicted / not found | 3,729 / 0 | 916 / 0 |
-| Largest difference of position | 3.4e-10 mm | 1.8e-10 mm |
+| Hits of the calorimeter | none: the filter `edep0` of DDSim rejects steps without a deposit before the hit is made | yes, identical |
+| Step count of the truth handler (`Geant4Particle::steps`) | smaller | no: the EDM4hep writer does not read it |
+| Flag "has secondaries" of the truth handler | none: the steps left out have no secondaries | yes, identical |
+| Step number of the Geant4 track | none: the walk advances it | no |
+| Flags for the first and last step in a volume | can differ | no: only test actions of DD4hep read them |
+| Counts and profiles of the benchmark plugin (`--bench-json`, range census) | fewer steps | only in their own files |
+| Geant4 count of zero-length steps | none: such a step is left to Geant4 | no |
 
-### Whole events are not bit-identical
+A new stepping action or a calorimeter without an energy filter has to be checked against this table before use.
 
-The walk adds one path length where Geant4 sums over steps, so positions differ by rounding, and a shower amplifies
-that. In one event the draws of stock and walk agree for the first 208,835 photon points and then differ. As a control
-we shifted the start of every photon and neutron in stock Geant4 by one part in 2^52: that run differs after 24,067
-points. The walk therefore has to pass the statistical gate.
+### The first version failed its statistical test
 
-### Test against nudged stock: different by the rule set before
-
+Whole events of the first version differed from stock, so it needed a statistical test. As a control we shifted the start of
+every photon and neutron in stock Geant4 by one part in 2^52.
 We ran 64 further events alone in three ways: stock, walk, and stock with the nudge (job 62940264). We follow how far the
 positions are apart while the random draws are still the same, and compare the jumps of that distance. The rule is in
 `bench/telemetry/slab_walk_jumps.py` and was committed before the job. The walk counts as different if one p value is below
@@ -73,72 +131,46 @@ positions are apart while the random draws are still the same, and compare the j
 The kind of jump differs, so the walk did not pass this test. The excess is in one class: the same photon, from below 1e-9 mm
 to above 1e-7 mm in a flight that ends in a Compton scatter. There are 160 of these for the walk and 69 for the nudge.
 
-The absolute check passed. A flight of the walk that starts exactly where that of stock starts ends within 9.8e-9 mm of it,
-and the limit was 1e-7 mm. The cause of the excess is open. The records do not hold how many flights started at each
-distance, so a larger rounding error in the walk than in the nudge is not separated from a defect.
+The absolute check passed: a flight of the walk that starts exactly where that of stock starts ended within 9.8e-9 mm of it,
+and the limit was 1e-7 mm. Only the position was required to agree: the direction may already have differed. We did not find the cause of the excess. The present version replaces this
+test: it has no rounding difference that a test would have to judge. The code of the first version is commit `b199a57`.
 
 ### Time
 
-Both arms use the stack of PR 55 with the time limit on tracks (job 62937065). They run the same 256 events on one node,
-with one thread per process. The ratio is the CPU time of the event loop over that of the stack with the limit only.
+The reference is the same build without the walk, in the same job (62942752). The one-thread rows are the CPU time of the event
+loop for 256 events, 8 per process.
 
-| Walk | CPU time ratio | Mean log ratio |
+| Build | Walk | CPU time ratio | Mean log ratio |
+|---|---|---|---|
+| full stack, 25.5 ns limit | photons | 0.902 | -0.104 ± 0.002 |
+| full stack, 25.5 ns limit | both | 0.877 | -0.132 ± 0.002 |
+| full stack, no limit | both | 0.860 | -0.152 ± 0.002 |
+| image, 25.5 ns limit | both | 0.858 | -0.154 ± 0.002 |
+| image, no limit | both | 0.845 | -0.169 ± 0.002 |
+
+With 16 processes of 16 threads on a whole node we ran four pools of 1,024 events one after the other, in the order limit,
+walk, walk, limit:
+
+| Full stack, 25.5 ns limit | CPU s per event | Node-ms per event, steady |
 |---|---|---|
-| photons | 0.896 | -0.110 ± 0.003 |
-| photons and neutrons | 0.869 | -0.142 ± 0.004 |
-| both, against photons only | 0.970 | -0.032 ± 0.003 |
+| without walk | 27.09, 27.10 | 130.8, 132.2 |
+| with walk | 23.74, 23.71 | 115.8, 116.6 |
 
-This is a screen of 8 events per
-process. We have no long run with a full node yet, so these ratios are not node-milliseconds per event.
+The walk saves 12.4% of the CPU time and 11.6% of the node time. The first version saved 13.1% in its own one-thread screen, so
+the exact arithmetic costs about 0.8 points. These pools are short. The ledger needs a long run.
 
-### Gate on 8 runs
+### Statistical gate of the first version
 
-The candidate has both walks and the limit, the reference is stock Geant4. The readout window is applied to both after
-Geant4. The sample has 10,240 events (jobs 62937543 and 62938030).
+The first version with the limit also ran through the gate against stock on 8 runs (jobs 62937543 and 62938030). No quantity
+failed, 2 passed and 64 were unresolved. Two quantities moved by about 2 standard errors against the limit alone:
 
-| Verdict at the threshold of decision 0003 | Quantities |
+| Quantity | Shift |
 |---|---|
-| fail | 0 |
-| pass | 2 |
-| unresolved | 64 |
+| calorimeter cells | -0.14 ± 0.07% |
+| photon PFOs | -0.25 ± 0.12% |
 
-Only 4 quantities have the precision to pass with this sample. This is not a pass of the gate.
-
-A candidate that ran without its options would be stock and would look good here. `bench/gate/options_active.py`
-therefore checks every run, and the gate job fails without it. In all 8 runs:
-
-- The logs count at least 397 million photon walks and 54 million neutron walks.
-- In the first 64 events no tracker hit is later than the limit by more than 0.5 ns. The same events of stock have more
-  than 33,000 such hits.
-- The Geant4-level quantities differ from stock in at least 1,278 of 1,280 events.
-
-### Walk against limit only
-
-The readout window study has the same 8 runs with the limit and without the walk (job 62936784). That separates the two
-changes:
-
-| Comparison | Quantities beyond 2 s.e. (of 66) | Calorimeter cells | Calorimeter energy | Photon PFOs |
-|---|---|---|---|---|
-| walk and limit, against stock | 4 | -0.11 ± 0.07% | -0.04 ± 0.06% | -0.28 ± 0.13% |
-| limit only, against stock | 0 | +0.03 ± 0.07% | +0.06 ± 0.06% | -0.04 ± 0.13% |
-| walk and limit, against limit only | 6 | -0.14 ± 0.07% | -0.11 ± 0.06% | -0.25 ± 0.12% |
-
-The shifts of about 2 standard errors come with the walk. The 66 quantities are correlated, so 6 of them can be one
-fluctuation. A small bias is not excluded at this size of sample.
-
-### Rule for the next 72 runs
-
-Written on 2026-12-09, before any of these runs was made. The first 8 runs suggested the question, so the answer comes
-from the 72 new runs alone.
-
-- The quantities are `calo_cells` and `pfos_photon`, walk and limit against limit only, paired by event. The other 64 are
-  reported and do not enter this decision.
-- A shift is found if it is more than 2.24 standard errors from zero. This is a two-sided 5% for the pair of tests.
-- The interval is the shift ± 2.24 standard errors. Inside ±0.1% the walk is acceptable for this quantity, also
-  if a shift is found, and the page states the shift. Completely outside ±0.1% the walk fails. Anything else is unresolved.
-- The precision expected from the first 8 runs is 0.023% for the cells and 0.040% for the photon PFOs.
-- The usual 66 quantities against stock are evaluated for the 72 runs and for all 80, in separate tables. The
-  values of these two quantities for all 80 runs carry the selection of the first 8 and are marked so.
+We had set a rule for 72 more runs to decide on these two. Those runs were not made, because
+a walk that is identical to stock has no shift to measure.
 
 ## Range rejection of electrons: dropped
 
