@@ -13,10 +13,10 @@ ledger convention.
 | Release 1 procedure, inside the image | 563 | 6,396 | 3% | 22.2 GiB |
 | 16 runs per node, channels split at `nevt_job = 50`, inside the image | **49.6** | 72,639 | 71% | 163.7 GiB |
 | the same layout on four nodes at once, one wave of runs each | 51.2 | 70,249 | 71% | 160.4 GiB |
-| the same layout, process rebuilt with the Ninja loop library | **30.9** | 116,564 | 90% | 72.6 GiB |
+| the same layout, process rebuilt with the Ninja loop library | **30.9** | 116,566 | 90% | 72.6 GiB |
 | the present process in the same job, on another node | 47.8 | 75,315 | 75% | 170.1 GiB |
 
-The process rebuilt with Ninja costs 35% less than the present process in the same job (section "The process
+The process rebuilt with Ninja costs 35% less than the present process in the same job, on another node (section "The process
 rebuilt with Ninja"). It is accepted under decision 0007: all 17 gate quantities are within two standard errors of the
 Release 1 reference.
 
@@ -372,8 +372,10 @@ One run with all cores of nid200040 for each process, 7,000 requested events, th
 | of those in quadruple precision | 0 | 79 |
 
 The two builds have the same cards, compiler options and code version, and differ in the libraries, the image they were
-compiled in and the grids. The whole difference is in the loop amplitudes. We take this as confirmation that the library
-is the cause of the extra CPU. No screen of the threshold for quadruple precision was run: with Ninja it has nothing to save.
+compiled in and the grids. The whole difference is in the loop amplitudes, the only task in which the reduction library
+runs. This is strong evidence that the library is the cause of the extra CPU. It is not a test of the library alone,
+because the grids changed too. No screen of the threshold for quadruple precision was run: with Ninja no loop point of
+this run needed it.
 
 COLLIER as the first library in place of Ninja (`MLReductionLib = 7|6|1`) gives the same 7,000 parton-level events, as
 printed, at the same CPU (3.01 s per event in both).
@@ -393,9 +395,19 @@ under decision 0007 (`gate_gen_ninja16x16_nevt50_rule0007.json`).
 
 The standard errors of the 17 quantities are 0.26% to 1.9%. Differences below that are not resolved.
 
-A first call of the tool gave "not accepted". We had averaged the printed cross-sections of runs of 7,000 and 17,500
-events, and MadGraph's normalisation goes as one over the number of requested events. `bench/gate/gen_per_run.py` now
-scales them. The present process shows the same scaling.
+The gate was called three times:
+
+| Call | Test sample | Cross-section per run | Other 16 quantities | Verdict |
+|---|---|---|---|---|
+| 1, wrong input | 32 runs of both sizes, 181,654 events | +10.35% ± 0.78% | within | not accepted |
+| 2 | 16 runs of 17,500 requested events, 129,850 events | +0.28% ± 0.80% | within | accepted |
+| 3 | the 32 runs of call 1 | +0.36% ± 0.68% | within | accepted |
+
+In the first call we had averaged the printed cross-sections of runs of two sizes. MadGraph's normalisation goes as one
+over the number of requested events, so the smaller runs print a value 2.5 times larger. `bench/gate/gen_per_run.py` now
+scales them. The present process shows the same scaling. The second call uses only the runs of the ledger row, where the
+scale factor is one. All three results are in the results directory. The reference values of the two per-run quantities come
+from the 199 runs of the Release 1 production.
 
 ### Chunk size and the fixed cost of a channel job
 
@@ -408,11 +420,12 @@ on nid200039:
 | 50 | 329 | 25,029 s | 1,556 s |
 | 200 | 268 | 22,388 s | 2,331 s |
 
-- Fixed cost. Going to the smallest chunk, the CPU grows by 1.2 ± 3.5 s per extra job, consistent with zero. One-event
-  jobs spend 0.1 to 0.4 s outside the physics tasks. Over a full run the larger value adds up to about 0.3% of the CPU. A
-  process that stays alive between chunks has little to save.
-- Larger chunks. At 200 the CPU is 10% lower, mostly in five channels of `P0_gg_ttxgg` (listed in `chunk_fit.json`). The
-  number of jobs does not explain it, and we do not know the reason.
+- Fixed cost. From the middle to the smallest chunk the CPU grows by 1.2 ± 3.5 s per extra job. This is consistent with
+  zero, and it also allows several seconds. A probe of single one-event jobs on a login node gave 0.1 to 0.4 s outside the
+  physics tasks, without a loop amplitude in them. The larger value would be about 0.3% of the CPU of a full run. We
+  did not measure what a process that stays alive between chunks would save.
+- Larger chunks. At 200 the CPU is 10% lower than at 50. Five channels of `P0_gg_ttxgg` hold 85% of that difference (time per
+  channel in `chunk_fit.json`). The number of jobs does not explain it, and we do not know the reason.
 - Same events. In the one seed compared, about half of the events are shared between neighbouring chunk sizes, and 26%
   between the smallest and the largest (`match/`). A change of chunk size therefore needs the gate.
 - End of the run. The longest jobs are those same `P0_gg_ttxgg` channels. Halving the chunk from 50 to 25 shortens
@@ -431,10 +444,11 @@ than an hour.
 | After shower and merging, Ninja | 129,850 | 33.9% | 10.3% |
 | After shower and merging, Release 1 reference | 102,400 | 34.2% | 10.0% |
 
-All weights of a sample have the same size, so the effective share is (1 - 2f)² for a negative fraction f. A billion
-generated events have the statistical power of about 100 million events of one sign, for a quantity whose spread
-does not depend on the sign. Per effective event the generation costs about 300 node-ms. The rest of the chain
-pays the same factor of ten.
+All weights of a sample have the same absolute value (checked event by event in the two merged samples), so the
+effective share is (1 - 2f)² for a negative fraction f. For the total rate, a billion generated events have the statistical
+power of about 100 million events of one sign. Per effective event the generation costs about 300 node-ms. For another
+quantity the factor depends on the share of negative weights in the selected events. The later stages process every
+event, so the same factor applies to their cost.
 
 MadGraph has two settings against this. We ran neither.
 

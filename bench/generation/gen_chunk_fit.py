@@ -30,10 +30,13 @@ for lab in a.labels:
                     c = re.findall(r"Time spent in Total\s*:\s*([-0-9.Ee+]+)", s); w = re.findall(r"Time in seconds:\s*(\d+)", s)
                     if c and w:
                         j.update(cpu=float(c[-1]), wall=int(w[-1]), end=m.mtime)
-        jobs = {k: j for k, j in jobs.items() if "cpu" in j and j.get("n")}
+        jobs = {k: j for k, j in jobs.items() if j.get("n")}   # channels without events have no job
+        if r["rc"] or r["seed"] in runs or any("cpu" not in j for j in jobs.values()) or sum(j["n"] for j in jobs.values()) != r["events_requested"]:
+            raise SystemExit("%s: failed run, repeated seed, job without a timer or events missing" % f)
         runs[r["seed"]] = dict(jobs=jobs, cpu=r["time_v"]["user_s"] + r["time_v"]["sys_s"], out=r["events_out"],
                                end=r["marks"]["me_end"], start=r["marks"]["me_start"])
     packs[lab] = runs
+    if set(runs) != set(packs[a.labels[0]]): raise SystemExit("%s: other seeds than %s" % (lab, a.labels[0]))
     n = len(runs); J = [x["jobs"] for x in runs.values()]
     last = collections.Counter(max(j, key=lambda k: j[k]["end"]).rsplit("_", 1)[0] if 0 else max(j, key=lambda k: j[k]["end"]) for j in J)
     # within-pack fit: cpu = a + b_channel * n
@@ -68,7 +71,13 @@ for i in range(len(labs)):
             if len(d) > 1:
                 m = sum(d) / len(d); pairs["%s - %s, %s CPU" % (labs[i], labs[k], what)] = dict(
                     s_per_extra_job=round(m, 3), se=round(math.sqrt(sum((y - m) ** 2 for y in d) / (len(d) - 1) / len(d)), 3), seeds=len(d))
-out = dict(packs=res, between_packs=pairs)
+# CPU per run by channel (jobs of one channel added), and the channels that change most from the first to the last pack.
+by = {l: collections.Counter() for l in labs}
+for l in labs:
+    for x in packs[l].values():
+        for k, y in x["jobs"].items(): by[l][re.sub(r"_\d+$", "", k)] += y["cpu"] / len(packs[l])
+chan = {k: {l: round(by[l][k], 1) for l in labs} for k in sorted(set().union(*by.values()), key=lambda k: -abs(by[labs[0]][k] - by[labs[-1]][k]))[:12]}
+out = dict(packs=res, between_packs=pairs, cpu_per_run_by_channel=chan)
 if a.json: json.dump(out, open(a.json, "w"), indent=1)
 for l, d in res.items(): print(l, {k: round(v, 3) if isinstance(v, float) else v for k, v in d.items()})
 for l, d in pairs.items(): print(l, d)

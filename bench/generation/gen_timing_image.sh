@@ -14,8 +14,10 @@ fail=0
 for side in a b; do
     [ "$side" = a ] && t="$ta" || t="$tb"
     [ -s "$t" ] || { echo "timing $label: no tarball $t" >&2; exit 2; }
+    rm -f "$res/${label}_$side"[._]*   # nothing of an earlier attempt may pass the checks below
     G5_RUN_ARGS="-e G5_GEN_KEEP_LOGS=1" bash "$here/gen_node.sh" "${label}_$side" "$res/${label}_$side.json" "$t" \
-        "$out/${label}_$side" 1 "$(nproc)" "$events" "$seed" 600 -1 1 1 > "$res/${label}_$side.log" 2>&1
+        "$out/${label}_$side" 1 "$(nproc)" "$events" "$seed" 600 -1 1 1 > "$res/${label}_$side.log" 2>&1 \
+        || { echo "timing $label: side $side failed" >&2; fail=1; }
     for f in channel_logs.tgz time.txt run.json events.lhe.gz; do
         cp "$out/${label}_$side/run_0/$f" "$res/${label}_${side}_$f" 2>/dev/null
     done

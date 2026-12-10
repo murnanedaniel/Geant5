@@ -94,7 +94,7 @@ for f in "$ev"/events_PYTHIA8_0*.hepmc*; do
 done
 # Optional: keep the per-channel logs of the run (time per task, loop reduction statistics).
 if [ "${G5_GEN_KEEP_LOGS:-0}" = 1 ]; then
-    ( cd "$proc" && find SubProcesses -path '*/G*' -name '*log*.txt' | tar -czf "$out/channel_logs.tgz" -T - )
+    ( cd "$proc" && find SubProcesses -path '*/G*' \( -name '*log*.txt' -o -name nevts \) | tar -czf "$out/channel_logs.tgz" -T - )
 fi
 # Optional: the event-generation logs only (time per channel job), asked for by a file KEEP_LOGS in the
 # directory above the run's out dir.

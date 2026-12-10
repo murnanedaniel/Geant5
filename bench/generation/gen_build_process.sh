@@ -83,9 +83,10 @@ EOF
     # Cards of the existing build: run, shower, parameters, FKS and MadLoop settings.
     mkdir cards_src
     tar -xzf "$arg" -C cards_src --no-same-owner --wildcards '*/Cards/run_card.dat' '*/Cards/shower_card.dat' '*/Cards/param_card.dat' \
-        '*/Cards/FKS_params.dat' '*/Cards/MadLoopParams.dat'
+        '*/Cards/FKS_params.dat' '*/Cards/MadLoopParams.dat' || { mark "cards not extracted"; exit 1; }
     for c in run_card.dat shower_card.dat param_card.dat FKS_params.dat MadLoopParams.dat; do
-        cp cards_src/*/Cards/$c madgraph_process/Cards/$c
+        cp cards_src/*/Cards/$c madgraph_process/Cards/$c && cmp cards_src/*/Cards/$c madgraph_process/Cards/$c \
+            || { mark "card $c not copied"; exit 1; }
     done
     fix_libs || exit 1
     # As the production stage: -mcmodel=medium after -fno-automatic in make_opts, if not there.
@@ -102,15 +103,17 @@ EOF
     ;;
 grids)
     [ -x madgraph_process/bin/generate_events ] || { echo "no process in $work" >&2; exit 2; }
+    rm -f madgraph_process/Events/run_build/summary.txt   # a summary of an earlier attempt must not pass the check
     mark "grids start"
     ( cd madgraph_process && ./bin/generate_events -f --name run_build ) 2>&1 | stamp > mg_grids.log
     rc=${PIPESTATUS[0]}
     mark "grids end rc=$rc"
     n=$(ls madgraph_process/SubProcesses/P*/GF*/mint_grids 2>/dev/null | wc -l)
     mark "channels with grids: $n"
+    [ "$rc" = 0 ] || exit 1
     grep -q "Total cross section" madgraph_process/Events/run_build/summary.txt 2>/dev/null || { mark "no summary"; exit 1; }
     mark "pack start"
-    tar -czf "$arg.part" madgraph_process && mv "$arg.part" "$arg"
+    { tar -czf "$arg.part" madgraph_process && mv "$arg.part" "$arg"; } || { mark "pack failed"; exit 1; }
     mark "pack end $(stat -c %s "$arg") bytes"
     ;;
 flags)
@@ -145,7 +148,7 @@ flags)
     n1=$(ls madgraph_process/SubProcesses/P*/GF*/mint_grids | wc -l)
     mark "executables $n, channels with grids $n1 (before $n0)"
     [ "$n" = "$nd" ] && [ "$n1" = "$n0" ] || exit 1
-    tar -czf "$arg.part" madgraph_process && mv "$arg.part" "$arg"
+    { tar -czf "$arg.part" madgraph_process && mv "$arg.part" "$arg"; } || { mark "pack failed"; exit 1; }
     mark "pack end $(stat -c %s "$arg") bytes"
     ;;
 *) echo "unknown stage $stage" >&2; exit 2 ;;

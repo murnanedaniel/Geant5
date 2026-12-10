@@ -11,9 +11,11 @@ one() {
     local k=$1 r="$pack/run_$1" o="$sum/run_$1.parquet" want got
     [ -s "$r/events_0.hepmc.gz" ] || { echo "run $k: no HepMC file"; return 1; }
     want=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["events_out"])' "$r/run.json")
-    got=$("$PY" -I "$gate/gen_event_summary.py" "$r/events_0.hepmc.gz" --run $((1000 * (off + 1) + k)) -o "$o" | grep -o '[0-9]* events' | cut -d' ' -f1)
+    "$PY" -I "$gate/gen_event_summary.py" "$r/events_0.hepmc.gz" --run $((1000 * (off + 1) + k)) -o "$sum/part_$k.parquet" || return 1
+    # The count comes from the file read back, and the summary gets its name before the HepMC file is dropped.
+    got=$("$PY" -I -c 'import sys, pandas as pd; print(len(pd.read_parquet(sys.argv[1])))' "$sum/part_$k.parquet") || return 1
     echo "run $k: $got of $want events"
-    [ -n "$want" ] && [ "$got" = "$want" ] && rm "$r/events_0.hepmc.gz"
+    [ -n "$want" ] && [ "$got" = "$want" ] && mv "$sum/part_$k.parquet" "$o" && rm "$r/events_0.hepmc.gz"
 }
 export -f one
 ls -d "$pack"/run_* | sed 's/.*run_//' | xargs -P 16 -I{} bash -c 'one {}'

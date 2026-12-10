@@ -212,5 +212,67 @@
    "se": 7.767,
    "seeds": 16
   }
+ },
+ "cpu_per_run_by_channel": {
+  "P0_gg_ttxgg/GF81.0": {
+   "chunk25_ev6000": 2394.0,
+   "chunk50_ev6000": 2260.4,
+   "chunk200_ev6000": 1546.5
+  },
+  "P0_gg_ttxgg/GF63.0": {
+   "chunk25_ev6000": 2557.4,
+   "chunk50_ev6000": 2318.0,
+   "chunk200_ev6000": 1782.1
+  },
+  "P0_gg_ttxgg/GF62.0": {
+   "chunk25_ev6000": 2514.0,
+   "chunk50_ev6000": 2043.6,
+   "chunk200_ev6000": 1881.5
+  },
+  "P0_gg_ttxgg/GF80.0": {
+   "chunk25_ev6000": 2397.5,
+   "chunk50_ev6000": 2112.9,
+   "chunk200_ev6000": 1774.5
+  },
+  "P0_gg_ttxgg/GF79.0": {
+   "chunk25_ev6000": 2572.7,
+   "chunk50_ev6000": 2507.9,
+   "chunk200_ev6000": 2025.5
+  },
+  "P0_gg_ttxgg/GF43.0": {
+   "chunk25_ev6000": 329.8,
+   "chunk50_ev6000": 516.9,
+   "chunk200_ev6000": 488.8
+  },
+  "P0_gg_ttxgg/GF33.0": {
+   "chunk25_ev6000": 394.7,
+   "chunk50_ev6000": 259.2,
+   "chunk200_ev6000": 248.2
+  },
+  "P0_gg_ttxgg/GF51.0": {
+   "chunk25_ev6000": 231.2,
+   "chunk50_ev6000": 311.5,
+   "chunk200_ev6000": 355.2
+  },
+  "P0_gg_ttxgg/GF68.0": {
+   "chunk25_ev6000": 278.8,
+   "chunk50_ev6000": 435.4,
+   "chunk200_ev6000": 401.8
+  },
+  "P0_gg_ttxgg/GF56.0": {
+   "chunk25_ev6000": 345.4,
+   "chunk50_ev6000": 463.2,
+   "chunk200_ev6000": 468.1
+  },
+  "P0_gg_ttxgg/GF116.0": {
+   "chunk25_ev6000": 304.5,
+   "chunk50_ev6000": 423.8,
+   "chunk200_ev6000": 415.5
+  },
+  "P0_gg_ttxgg/GF25.0": {
+   "chunk25_ev6000": 414.2,
+   "chunk50_ev6000": 552.5,
+   "chunk200_ev6000": 524.0
+  }
  }
 }

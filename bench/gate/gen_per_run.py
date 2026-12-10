@@ -14,11 +14,15 @@ ap.add_argument("--ref-xs", default="0.08883:0.00022"); ap.add_argument("--ref-s
 a = ap.parse_args()
 def ms(v):
     m = sum(v) / len(v); return m, math.sqrt(sum((x - m) ** 2 for x in v) / (len(v) - 1) / len(v))
-xs, sv, n, k = [], [], 0, 0
+xs, sv, n, k, seen = [], [], 0, 0, set()
 for p in a.packs:
     r = [json.load(open(f)) for f in sorted(glob.glob(p + "/run_*/run.json"))]
     r = [x for x in r if x["rc"] == 0 and x["events_out"]]
     if len({x["events_requested"] for x in r}) != 1: sys.exit("%s: runs of different sizes in one pack" % p)
+    if len(r) < 8: sys.exit("%s: %d runs are too few for a standard error" % (p, len(r)))
+    new = {(x["seed"], x["events_requested"], x["t_start"]) for x in r}
+    if len(new) != len(r) or new & seen: sys.exit("%s: a run is given twice" % p)
+    seen |= new
     n += sum(x["events_out"] for x in r); k += len(r)
     xs.append(ms([x["fxfx_xs_pb_as_printed"][0] * x["events_requested"] / 17500.0 for x in r]))
     sv.append(ms([x["events_out"] / x["events_requested"] for x in r]))

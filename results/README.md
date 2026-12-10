@@ -120,7 +120,9 @@ section "The process rebuilt with Ninja".
 
 `build/` holds the process card, the link line, the stage times and the time per task of the grid steps. `node_split/`
 holds the node time by part for the nodes of jobs 62883241, 62910565 and 62941020. `62941020/match/` holds the
-parton-level event matching. `gate_gen_ninja16x16_nevt50_rule0007.json` is the gate result. Job 62941020 also timed
+parton-level event matching. `62941020/cpu_by_seed.json` holds the CPU of the paired seeds. `gate_gen_ninja16x16_nevt50_rule0007.json` is the gate
+result of the ledger row. `gate_gen_ninja_both_sizes_rule0007.json` adds the runs of 7,000 events, and
+`gate_first_call_wrong_xs_input.json` is the first call, with a wrong cross-section input. Job 62941020 also timed
 compiler options, which are not part of this study. Process tarball, channel logs, LHE and HepMC files stay outside the repository.
 
 ## physics-gate-2026-12-08

@@ -71,9 +71,11 @@ for d in sorted(glob.glob(os.path.join(a.node_dir, "run_*")), key=lambda p: int(
     runs.append(r)
 
 ok = [r for r in runs if r.get("rc") == 0 and r.get("events_out")]
-slots = max(1, round(sum(r["t_end"] - r["t_start"] for r in ok) / max(1.0, t1 - t0) + 0.5))
 cores = ok[0]["cores"]
-slots = 256 // cores if cores else slots
+slots = 256 // cores
+# The time of a failed run, or of a slot that was never used, would be counted as an empty slot.
+if len(ok) != len(runs) or len(ok) < slots:
+    raise SystemExit("%d runs, %d of them good, %d slots: no split for a pack with failed runs or unused slots" % (len(runs), len(ok), slots))
 n_out = sum(r["events_out"] for r in ok)
 
 
