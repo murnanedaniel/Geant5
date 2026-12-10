@@ -99,17 +99,33 @@ the stock driver answers, and the shortened code is compared with it.
 
 The run stops at its start in these cases:
 
-- The field has anything but solenoids with a constant value.
+- The field is anything but one solenoid with constant values.
 - The driver, the stepper or the equation of motion is another one.
 - The libraries with the stock code contain fused multiply-add instructions. The start-up code scans them as loaded.
 - One of 20,000 made-up calls gives other bits than the stock driver.
 
-We tested the last two. The scan finds such instructions in the mathematics library of the system and none in the production Geant4. A plugin built with the
+We tested all of these but another equation of motion. With one event per case, a second solenoid, a constant field on top, another stepper and another driver all stopped the run, and the normal
+configuration finished (`bench/gate/zero_field_refusals.py`, job 62949122). The scan finds such instructions in the mathematics library of the system and none in the production Geant4. A plugin built with the
 plain straight line stops, because 17,314 of the calls differ (job 62948561).
 
 ## Whole events
 
-IDENTITY
+With the option against the same run without it, all collections compared bit for bit (`bench/gate/bitwise.py`):
+
+| Options on both sides | Sample | Differing events | Job |
+|---|---|---|---|
+| walk (official) | 256 golden events, one thread | 0 | 62948900 |
+| walk (official) | 256 golden events, 16 x 16 | 0 | 62948900 |
+| walk (official) | 4,096 new events, 16 x 16 | 0 | 62948901 |
+| walk and lean e-/e+ step | 4,096 new events, 16 x 16 | 0 | 62948902 |
+| every 20th secondary suspended once | 16 events, one thread | 0 | 62948900 |
+| every 20th secondary suspended once, lean e-/e+ step | 16 events, one thread | 0 | 62948900 |
+
+The walk can not be combined with the suspension test. Each row with 4,096 events excludes a rate of differing events above 0.073% at 95%, if the events are independent and
+alike the production. Both rows use the same generated events. The counters in the logs show the shortened code in use in every worker with the option and in none without it.
+
+After these runs we made the check of the field at the start stricter. The integration code is the same, and 256 golden events at 16 x 16 with the
+lean step on both sides were again identical (job 62949122).
 
 ## Time of whole events
 
