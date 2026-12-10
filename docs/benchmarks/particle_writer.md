@@ -52,6 +52,9 @@ are sorted by number, with the current writer in the same job and with the one i
 byte-identical; the other 80 are tracking tables with rows in completion order. ROOT files are compared by their trees, so
 histograms are not covered.
 
+Pandora reads `sim_with_tracks.root`, the EDM4hep file of the tracking stage. Job 62938992 compared it between the two
+writers for runs 0, 5, 10 and 15 of this job. All branches of the four files have the same content.
+
 ## Packed node
 
 The chain fills the node by running 64 tracking runs of 4 threads at once. Jobs 62937610 and 62938218 ran the
@@ -84,9 +87,8 @@ order. The [chain page](chain.md) describes this.
 
 ## What was not checked
 
-- `sim_with_tracks.root`, the EDM4hep file that tracking hands to Pandora, is not in the fingerprints. The particle
-  writer does not touch it.
-- Pandora did not run on the output of the changed writer, and the tables and packaging ran only on that of the
+- `sim_with_tracks.root` of the other 12 runs, and of the packed layouts.
+- Pandora did not run on the output of the changed writer. Its input is the same for the four runs above. Also, the tables and packaging ran only on that of the
   production layout.
 - Pileup 200, where an event has many more particles.
 - Each layout ran once.

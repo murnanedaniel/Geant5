@@ -1,0 +1,37 @@
+[00:57:10 nid004213] run 0 cur
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  result.shape = shape
+fingerprinted 1 files, 0 errors, 0 unreadable branches -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62938992/fp_sim_cur_0.json.gz
+[00:58:02 nid004213] run 0 fix
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  result.shape = shape
+fingerprinted 1 files, 0 errors, 0 unreadable branches -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62938992/fp_sim_fix_0.json.gz
+identical: 1 of 1 files, 355 items, 0 unreadable; parquet byte-identical 0 of 0; missing 0, extra 0
+[00:58:49 nid004213] run 5 cur
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  result.shape = shape
+fingerprinted 1 files, 0 errors, 0 unreadable branches -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62938992/fp_sim_cur_5.json.gz
+[00:59:41 nid004213] run 5 fix
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  result.shape = shape
+fingerprinted 1 files, 0 errors, 0 unreadable branches -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62938992/fp_sim_fix_5.json.gz
+identical: 1 of 1 files, 323 items, 0 unreadable; parquet byte-identical 0 of 0; missing 0, extra 0
+[01:00:43 nid004213] run 10 cur
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  result.shape = shape
+fingerprinted 1 files, 0 errors, 0 unreadable branches -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62938992/fp_sim_cur_10.json.gz
+[01:01:41 nid004213] run 10 fix
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  result.shape = shape
+fingerprinted 1 files, 0 errors, 0 unreadable branches -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62938992/fp_sim_fix_10.json.gz
+identical: 1 of 1 files, 323 items, 0 unreadable; parquet byte-identical 0 of 0; missing 0, extra 0
+[01:03:39 nid004213] run 15 cur
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  result.shape = shape
+fingerprinted 1 files, 0 errors, 0 unreadable branches -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62938992/fp_sim_cur_15.json.gz
+[01:04:21 nid004213] run 15 fix
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  result.shape = shape
+fingerprinted 1 files, 0 errors, 0 unreadable branches -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62938992/fp_sim_fix_15.json.gz
+identical: 1 of 1 files, 323 items, 0 unreadable; parquet byte-identical 0 of 0; missing 0, extra 0
+[01:06:00 nid004213] done
