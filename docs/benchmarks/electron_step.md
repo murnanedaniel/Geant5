@@ -2,7 +2,8 @@
 
 e- and e+ make 62% of the Geant4 steps of the production stack ([next targets](next_targets.md)). The option `--electron-manager lean`
 gives them a tracking manager of their own (`G5ElectronManagerPhysics` in `bench/plugin`). It calls the same Geant4 processes in the
-same order, with the same random numbers, and leaves out the calls whose result is known beforehand. The output is bit-identical.
+same order, with the same random numbers, and leaves out the calls whose result is known beforehand. The output was bit-identical to
+the same run without it in every comparison below.
 
 In the official configuration, which has the slab walk but no time limit and no null field, it saves 2.8 ± 0.6% of the Geant4 node time.
 This is stage one of X25 in the [idea register](../ideas.md). Result files are in `results/electron-step-2026-12-09/`.
@@ -14,20 +15,24 @@ We read the code of Geant4 11.3.2 for each of them:
 
 | Left out | Condition | Why the result is the same |
 |---|---|---|
-| Discrete step length of multiple scattering | always | it returns the largest number and changes nothing |
-| Discrete step length of Transportation | always | the same. Transportation still acts after every step |
+| Discrete step length of multiple scattering | always | it only returns the largest number |
+| Discrete step length of Transportation | always | the same. Its request to act after every step is kept: the loop always calls it |
 | `StepLimiter`, `UserSpecialCut` | the volume has no user limits | both read only these limits and return the largest number without them |
-| `CoulombScat` (single scattering) | below the energy at which its models start, 100 MeV | it checks the energy at every call, returns the largest number and clears its counter, without a random number |
+| `CoulombScat` (single scattering) | below the energy at which its models start, 100 MeV | it returns the largest number without a random number. It also selects a model and clears its counter, and the next track starts with a cleared counter |
 | `electronNuclear`, `positronNuclear` | the track started below 100 MeV, or the process itself has returned the largest number below 100 MeV | see below |
-| Second update of the track at the end of the step | always | nothing changes between the two updates |
+| Second update of the track at the end of the step | always | between the two updates only the status of the track changes, and the loop sets it |
 | Verbose output, regional stepping actions | always | not used here. The run stops if a region has a stepping action |
 
-A process that is left out stays out until the end of the track, because the energy of an e- or e+ does not rise along it. The
-run stops with an error if it does. The counters of all processes are cleared at the start of the next track. Steps of particles
+A process that is left out because of the energy stays out until the end of the track, because the energy of an e- or e+ does not
+rise along it. The run stops with an error if such a process is out and the energy is back at its limit. The counters of all processes are cleared at the start of the next track. Steps of particles
 at rest use the code of Geant4.
 
-The loop checks its assumptions at the start of the run: the order of the processes, that Transportation is the last to limit the step and
-the first to act, that no discrete process is forced, and that the nuclear cross section is zero below 100 MeV in every material.
+The loop checks its assumptions when the first track arrives: the order of the processes, that Transportation is the last to limit the
+step and the first to act, and that the nuclear cross section of every material is zero at six energies from 0.1 to 100 MeV. It stops
+the run if any other discrete process asks to act at every step.
+
+The loop does not update the copies of the current process and volume that the stepping manager of Geant4 keeps. The step and
+the track are complete. A user action that reads these copies would need a change.
 
 ### The nuclear process
 
@@ -57,12 +62,16 @@ secondaries and the random engine). Whole events are compared in all collections
 | Every step and the whole event, every 20th secondary suspended once | none | 1 event, 26,401 suspended tracks | 0 | login node |
 
 The 4,096 events are not among the golden events. Each of the two rows excludes a rate of differing events above 0.073% at 95%.
-They use the same generated events. The official row matters most: without the null field, e- and e+ in the calorimeters go through the
+This takes the events as independent and alike the production. Both rows use the same generated events. The official row matters most: without the null field, e- and e+ in the calorimeters go through the
 field propagator.
 
 The first comparison on 4,096 events was not valid: we had set the lean run with the null field against a run without it, and
 the null field is not bit-identical. Since then `bench/gate/same_options.py` reads the options of both runs from the lines that their
-workers print. The job scripts do not compare two runs that differ in anything but the tested option.
+workers print, and the job scripts stop if anything but the tested option differs. In the job 62947132 this check only printed its
+result: the four lean pools passed it, and the four pools without the loop have the same options in their logs.
+
+In the step comparison both sides use our tracking manager, one with the step of Geant4 and one with the lean step. Only the
+comparisons of whole events are against Geant4's own tracking.
 
 ## Time
 
@@ -74,7 +83,7 @@ left out:
 | walk (official) | 148.74 | 144.62 | -2.8 ± 0.6% | -2.1 ± 0.4% | 62947132 |
 | limit, walk and null field | 97.73 | 95.03 | -2.8 ± 0.1% | -2.7 ± 0.2% | 62946111 |
 
-The errors are the standard errors of the two means.
+The errors are one standard error of the change, from the spread of the four pools. They do not include a difference between nodes.
 
 LONGRUN
 
