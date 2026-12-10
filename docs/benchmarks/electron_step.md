@@ -163,5 +163,93 @@ names of the functions in its stack, so the shares are estimates and not strict 
 earlier count. We have not found the reason for that difference of 0.2.
 
 3.25% is the size of the target and not the expected saving. A slab navigator still has to compute the distance to the next plane and the safety, and
-Geant4 still needs the touchable of the new volume. In the same profile the propagator's own function and the intersection locator in the zero-field volumes take 2.4%
+Geant4 still needs the touchable of the new volume.
+
+### Shadow test for a slab navigator: criteria
+
+These criteria were written before the run. `--electron-manager shadow` is the lean loop plus a comparison that changes
+nothing. For every step of a moving e- or e+ that starts in an ECal slab it computes three things without the navigator: the safety and the
+distance to the boundary from the solid of the slab, and the next volume from the slab table. It compares them with what
+`G4Transportation` got from the navigator, bit for bit. The sample is the 256 golden events at 16 x 16 with the slab walk, the
+zero-field shortcut and the truth arrays.
+
+| Quantity | Passes if |
+|---|---|
+| output of the run with the comparison against the lean run | bit-identical in all 256 events. If it is not, the comparison disturbs the run and the counts below are only indicative |
+| steps in the ECals that start in a slab of the table | at least 95%. Below that the target shrinks by the same factor |
+| safety returned by the step | equal bits, or all unequal cases are in classes known before the step starts (first step of a track, step after a boundary, start on a surface) |
+| distance, for steps limited by the geometry | the same rule |
+| end point of such a step against start + distance x direction | the same rule |
+| next volume after an exit through a plane, away from the sides | the neighbour of the table in every case |
+
+A slab navigator can only be bit-identical if every unequal case can be recognised beforehand and given to the stock navigator.
+So one unequal case outside the three classes stops X23 in this form until it is understood. If more than 20% of the steps
+are in classes that need the stock navigator, the target shrinks accordingly and we compare again with the propagator
+bookkeeping. The test does not cover the safety calls that multiple scattering makes on its own, and it measures no time.
+
+### Shadow test: result
+
+Four of the six criteria fail (job 62957674), so X23 in this form stops here. The criteria and the classes are as written before the run (commit `13dbd1d` of
+[PR 92](https://github.com/murnanedaniel/Geant5/pull/92)). The comparison is with the values that `G4Transportation` returned. Those of the navigator itself were not recorded.
+
+| Criterion | Result | Verdict |
+|---|---|---|
+| output with the comparison against the lean run | 256 of 256 events bit-identical | passes |
+| steps in the ECals that start in a slab of the table | 686.8 of 687.3 million, 99.94% | passes |
+| safety returned by the step | 131 million unequal cases outside the three classes | fails |
+| distance, for steps limited by the geometry | 41 million | fails |
+| end point of such a step | 26 million | fails |
+| next volume after an exit through a plane | 10,712 of 102.1 million are not the neighbour of the table | fails |
+
+Unequal cases by class, in million. The distance and the end point are compared only for steps limited by the geometry:
+
+| Class of the step | Steps | Safety unequal | Limited by geometry | Distance unequal | End point unequal |
+|---|---|---|---|---|---|
+| none of the three classes | 428.79 | 131.47 | 41.07 | 41.07 | 25.82 |
+| first step of a track | 155.66 | 1.27 | 2.72 | 2.72 | 1.53 |
+| after a boundary, start on a surface | 102.39 | 16.21 | 58.61 | 56.24 | 16.77 |
+| all | 686.84 | 148.95 | 102.40 | 100.03 | 44.13 |
+
+46 more steps start on a surface without a boundary before them. For the next volume, 10,309 of the unequal cases are in none of the three
+classes. Another 98,188 exits through the first or last plane of the stack have no neighbour in the table and are not in the 102.1 million.
+
+The exits are those that the solid of the slab predicts. "Limited by geometry" counts the steps that Transportation made shorter than the other processes proposed.
+A second run on the same events (job 62959983) gave the same counts and recorded more: in every one of these steps, and in no other, Transportation ended on a volume boundary.
+So the tracks of these 10,712 exits did cross a boundary, but the volume behind it has another logical volume than the neighbour of the table. Two placements of the same logical volume
+count as equal here.
+
+The log keeps the first 12 unequal cases of each kind per worker, so these are examples and not a fair sample:
+
+- Distance and end point: all logged differences are below 2e-12 mm. Over all classes the largest difference of the distance is about 0.0046 mm. The largest
+  separation of the two end points is also about 0.0046 mm. We do not know the cause.
+- Safety: in no unequal case of the run is the value of Transportation the larger one. Many logged examples differ by more than 0.01 mm. The largest
+  difference over all classes is 0.95 mm.
+- Next volume: no case was logged. We do not know the cause.
+
+Two differences stay open: the 0.0046 mm in the distance, and the next volume at the 10,309 exits outside the classes.
+
+The Geant4 source offers a possible reason for the rest. It is a hypothesis, and no step was recorded that tests it. Between the navigator and `G4Transportation` sits the
+propagator. It asks the navigator along the chord between two computed points, and the direction and length of that chord
+are rounded again. If the chord is shorter than what is left of the last safety, `G4VIntersectionLocator::IntersectChord`
+does not ask the navigator at all and returns that remainder, which is smaller than the true safety. So the point of comparison
+was downstream of the propagator, and a fair test of a navigator has to compare inside `G4Navigator`. That would be a new test
+with its own criteria. It can not turn this result into a pass.
+
+### What a slab navigator could save
+
+The 3.25% by function, for e- and e+ in the ECals (profile 62953993):
+
+| Part | % of the event loop | With a slab navigator |
+|---|---|---|
+| `G4Navigator` locate with set-up, its step and safety functions, `G4NormalNavigation`, `G4SafetyCalculator` | 1.9 | replaced by shorter code |
+| reading the volume from the touchable, making touchables | 0.5 | stays |
+| `G4SafetyHelper`, relocation within a volume | 0.6 | stays |
+| distance functions of the solids | 0.2 | stays, for the same bits |
+
+The replaced part still has to transform the point, find the distances and keep the state that Geant4 reads later. If half
+of the 1.9% goes, the saving is about 1%. This is an estimate, and the half in it is a guess. The three classes hold 37.6% of the
+steps in slabs, above the 20% of the criteria, so a navigator that leaves them to Geant4 would save less. We have no time per class and
+give no number for that. X23 is parked.
+
+In the same profile the propagator's own function and the intersection locator in the zero-field volumes take 2.4%
 together, as before X34 (`bench/telemetry/propagator_rest.py`).
