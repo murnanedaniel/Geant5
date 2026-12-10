@@ -1,0 +1,20 @@
+g4 rc=0
+/pscratch/sd/d/danieltm/geant5_wp6/window_gate/cand_g4_log/run_1000/ddsim.log:G5_WINDOW limit_ns=25.5 actions=64 stopped=15567241 born_late=1301775
+/pscratch/sd/d/danieltm/geant5_wp6/window_gate/cand_g4_log/run_1002/ddsim.log:G5_WINDOW limit_ns=25.5 actions=64 stopped=15755698 born_late=1314621
+/pscratch/sd/d/danieltm/geant5_wp6/window_gate/cand_g4_log/run_1004/ddsim.log:G5_WINDOW limit_ns=25.5 actions=64 stopped=15581570 born_late=1301298
+/pscratch/sd/d/danieltm/geant5_wp6/window_gate/cand_g4_log/run_1006/ddsim.log:G5_WINDOW limit_ns=25.5 actions=64 stopped=15667695 born_late=1312694
+g4 rc=0
+/pscratch/sd/d/danieltm/geant5_wp6/window_gate/cand_g4_log/run_1008/ddsim.log:G5_WINDOW limit_ns=25.5 actions=64 stopped=15715793 born_late=1311408
+/pscratch/sd/d/danieltm/geant5_wp6/window_gate/cand_g4_log/run_1010/ddsim.log:G5_WINDOW limit_ns=25.5 actions=64 stopped=15407249 born_late=1289600
+/pscratch/sd/d/danieltm/geant5_wp6/window_gate/cand_g4_log/run_1012/ddsim.log:G5_WINDOW limit_ns=25.5 actions=64 stopped=15518706 born_late=1301181
+/pscratch/sd/d/danieltm/geant5_wp6/window_gate/cand_g4_log/run_1014/ddsim.log:G5_WINDOW limit_ns=25.5 actions=64 stopped=15762774 born_late=1315449
+run 1004: window counts equal
+run 1002: window counts equal
+run 1006: window counts equal
+run 1000: window counts equal
+run 1010: window counts equal
+run 1012: window counts equal
+run 1008: window counts equal
+run 1014: window counts equal
+[2026-12-10T00:56:30.407] error: *** STEP 62938181.0 ON nid006839 CANCELLED AT 2026-12-10T00:56:30 DUE TO TIME LIMIT ***
+[2026-12-10T00:56:30.407] error: *** JOB 62938181 ON nid006839 CANCELLED AT 2026-12-10T00:56:30 DUE TO TIME LIMIT ***

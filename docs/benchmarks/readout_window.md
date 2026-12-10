@@ -111,7 +111,79 @@ The stepping action records the limit it used, so the log line does not repeat t
 depend on the log at all. `bench/window/test_limit_check.py` tests each way to fail, the plain build as a
 candidate among them.
 
-@@GATE@@
+All 80 runs pass. The candidate logs show more than 15 million stopped tracks in every run.
+
+| Share of tracker hits past 25 ns, lowest and highest run | % |
+|---|---|
+| candidate | 0.17 to 0.19 |
+| reference | 8.3 to 8.7 |
+
+The first eight runs were made before
+the log line existed. We repeated them with it (job 62938181): every count after the window is equal in all eight, and 48
+events compared bit by bit are identical.
+
+### Are the files complete?
+
+`bench/gate/check_outputs.py` reads every table of every run in full, counts the events at each stage and searches the
+logs for write errors. A failed write would otherwise look like a shift in the physics. Both samples pass for
+all 80 runs. `bench/gate/test_check_outputs.py` damages a small sample in eight ways and finds each one.
+
+### Result on 80 runs
+
+The test sample has the events and seeds of the reference and runs on the full stack with the limit. Both samples
+pass the window and then the chain (job 62936784, 102,400 paired events).
+
+| Verdict at 0.1% | Quantities |
+|---|---|
+| pass | 19 |
+| fail | 0 |
+| unresolved | 47 |
+
+No quantity fails, and not every quantity passes. Unresolved means that the interval of two standard errors reaches
+beyond 0.1%. The sample is too small for most of them: 23 of the 66 have an interval that fits inside the threshold
+at all. The stopped tracks change the random numbers of everything that follows in the event, so the two samples
+fluctuate separately and the pairing does not help as much as for an exact change.
+
+| Quantity | Shift (%) | Two standard errors (%) | Verdict |
+|---|---|---|---|
+| tracker simhits | +0.011 | 0.071 | pass |
+| tracker measurements | +0.010 | 0.070 | pass |
+| tracks | +0.006 | 0.036 | pass |
+| hits on truth tracks | -0.034 | 0.033 | pass |
+| truth particles | -0.004 | 0.090 | pass |
+| calorimeter cells | +0.013 | 0.045 | pass |
+| calorimeter energy | +0.014 | 0.037 | pass |
+| cluster energy | +0.006 | 0.029 | pass |
+| particle-flow objects | +0.039 | 0.058 | pass |
+| particle-flow energy | +0.014 | 0.112 | unresolved |
+| energy of neutral hadrons | -0.057 | 0.149 | unresolved |
+
+Hits on truth tracks have the largest shift in units of its standard error, 2.03. Among 66 quantities about three
+are expected beyond two. The largest unresolved shifts are 0.20%, in the mean residuals of theta and z0, with
+intervals of 0.22% and 0.30%.
+
+A limit that stops too much shows first just below the edge of the window, so we look there as well
+(`bench/window/edge_hist.py`). Tracker simhits per event:
+
+| Retarded time (ns) | Reference | With the limit | Shift (%) | Standard error (%) |
+|---|---|---|---|---|
+| 0 to 5 | 3,058.9 | 3,059.1 | +0.01 | 0.12 |
+| 5 to 10 | 318.0 | 318.1 | +0.03 | 0.15 |
+| 10 to 15 | 181.8 | 181.8 | +0.01 | 0.16 |
+| 15 to 20 | 120.3 | 120.4 | +0.08 | 0.17 |
+| 20 to 22 | 39.4 | 39.4 | -0.03 | 0.20 |
+| 22 to 23 | 18.1 | 18.0 | -0.16 | 0.24 |
+| 23 to 24 | 16.4 | 16.4 | +0.01 | 0.25 |
+| 24 to 24.5 | 7.66 | 7.66 | +0.11 | 0.29 |
+| 24.5 to 25 | 7.35 | 7.39 | +0.50 | 0.29 |
+
+There is no deficit below the edge. The last bin is 1.7 standard errors high.
+
+Muon hits are not a quantity of the gate. Tracker and muon hits together, counted by the window tool on all 80 runs,
+are 6,593.2 per event in the reference and 6,592.4 with the limit.
+
+Whether 47 unresolved quantities are acceptable for this change is open. The case for it is the exactness test, which
+does not depend on the size of the sample, together with the absence of any failure here.
 
 ## Time
 
@@ -142,8 +214,28 @@ value of the full stack from job 62928027 is 185.5.
 The shadow run of the [neutron page](neutrons.md) put 24.9% of the step CPU past a limit of 25 ns, on the combined
 exact build and without the cost of the new actions.
 
-@@FILTER@@
+Main has since moved the stack to 16 processes x 16 threads, at 164.5 node-ms per event
+([hill climb](../hill_climb.md)). The limit was not timed in that layout.
+
+The window itself is one more step in the chain. One process takes about 0.22 s per event on the output of the limited
+run, with nine processes on a node. If all 128 cores did this work it would be about 1.8 node-ms per event. That
+figure is an estimate: we did not measure a full node.
 
 ## What changes in the dataset
 
-@@DATASET@@
+Means per event over the 80 reference runs, before and after the window:
+
+| Per event | Geant4 output | After the window | Change |
+|---|---|---|---|
+| truth particles | 7,613 | 7,257 | -4.7% |
+| tracker and muon hits | 7,204 | 6,593 | -8.5% |
+| calorimeter cells with a deposit | 58,917 | 37,217 | -36.8% |
+| calorimeter contributions | 299,407 | 241,182 | -19.4% |
+
+Of the 356 particles that leave, 306 are born past the window and 49 fall under the keep rule. The cells are those of
+the simulation. The calorimeter digitisation ignored most of the late ones already, because of its 10 ns window.
+
+Datasets made this way differ in definition from Release 1, and their documentation has to say so
+(decision 0010).
+
+Result files: `results/readout-window-2026-12-09/`.
