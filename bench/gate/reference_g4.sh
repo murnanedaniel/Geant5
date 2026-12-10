@@ -27,6 +27,11 @@ else
     dd=image
 fi
 stamp "reference Geant4: reuse=${G5_REUSE:-0}, runs $*, $threads threads each, dd4hep $dd (${G5_DD4HEP_PREFIX:-image}), commit $G5_GIT_COMMIT"
+# The marker of a run records these options, so the steering arguments must not change them.
+for x in ${G5_STEERING_ARGS:-}; do
+    case "$x" in --inp*|--o*|--ev*|--th*|--see*|--sk*|--gun*|--com*)
+        stamp "G5_STEERING_ARGS must not set $x"; exit 3 ;; esac
+done
 t0=$(date +%s.%N)
 inimage bash -c '
 in=$1; out=$2; threads=$3; events=$4; dd=$5; reuse=$6; shift 6

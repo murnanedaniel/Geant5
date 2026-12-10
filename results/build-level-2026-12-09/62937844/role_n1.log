@@ -1,0 +1,11 @@
+[00:50:33 nid004760] role build:pgo-tlsp-name-tbbmalloc, results in /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62937844/build-s01full-16x16, commit 3f28023b011a0073a15ab30194a9737034aa84e7
+[00:50:34 nid004760] builds: pgo-tls-name
+variant pgo-tls-name key 89643cfb8210 cxx='-march=x86-64 -mtune=generic -fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt -fprofile-use -fprofile-correction -Wno-missing-profile -Wno-error=coverage-mismatch' ld='-Wl,-Bsymbolic-functions' cmake='-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DGEANT4_BUILD_TLS_MODEL=initial-exec -DDD4HEP_IGNORE_GEANT4_TLS=True'
+build_pgo-tls-name rc=0 wall_s=293
+build_mt_pgo-tls-name rc=0 wall_s=138
+[00:58:43 nid004760] layout gate pgo-tlsp-name-tbbmalloc 16x16: 16 x 16 x 16 events
+16 files, 256 events, 0 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62937844/build-s01full-16x16/fingerprint_layoutgate_16x16.json
+[01:01:30 nid004760] long run pgo-tlsp-name-tbbmalloc 16x16: 16 x 16 x 1024 events
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62937844/build-s01full-16x16/throughput_16x16_longrun_pgo-tlsp-name-tbbmalloc_16x16.json
+throughput 16x16: 22471.8 events/node-hour steady, 21890.5 outer, peak node 84.35 GB, worker peak 5547.1 MB
+[01:46:56 nid004760] role build:pgo-tlsp-name-tbbmalloc done

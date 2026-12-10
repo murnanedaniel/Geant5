@@ -1,0 +1,21 @@
+total 1946152
+-rw-r--r-- 1 danieltm m4958       1146 Dec  9 14:10 digi_provenance.json
+lrwxrwxrwx 1 danieltm m4958         61 Dec  9 14:09 edm4hep.root -> /pscratch/sd/d/danieltm/geant5_wp3/golden/runs/0/edm4hep.root
+-rw-r--r-- 1 danieltm m4958  168038212 Dec  9 14:12 measurements.root
+drwxr-sr-x 2 danieltm m4958       4096 Dec  9 14:12 particles
+-rw-r--r-- 1 danieltm m4958  200523818 Dec  9 14:12 particles.root
+-rw-r--r-- 1 danieltm m4958      78175 Dec  9 14:13 performance_finding_ambi.root
+-rw-r--r-- 1 danieltm m4958    1369201 Dec  9 14:12 performance_fitting_ambi.root
+-rw-r--r-- 1 danieltm m4958      12125 Dec  9 14:12 performance_measurements.root
+-rw-r--r-- 1 danieltm m4958    2100049 Dec  9 14:12 performance_vertexing.root
+-rw-r--r-- 1 danieltm m4958 1603884328 Dec  9 14:13 sim_with_tracks.root
+-rw-r--r-- 1 danieltm m4958       2164 Dec  9 14:12 timing.csv
+-rw-r--r-- 1 danieltm m4958        275 Dec  9 14:13 timing_summary.txt
+drwxr-sr-x 2 danieltm m4958       4096 Dec  9 14:12 tracker_hits
+drwxr-sr-x 2 danieltm m4958       4096 Dec  9 14:12 tracker_simhits
+-rw-r--r-- 1 danieltm m4958    3600770 Dec  9 14:10 tracker_surfaces.csv
+drwxr-sr-x 2 danieltm m4958       4096 Dec  9 14:12 tracks
+-rw-r--r-- 1 danieltm m4958    6470396 Dec  9 14:12 tracksummary_ambi.root
+-rw-r--r-- 1 danieltm m4958    5410713 Dec  9 14:12 tracksummary_truth.root
+drwxr-sr-x 2 danieltm m4958       4096 Dec  9 14:12 truth_tracks
+-rw-r--r-- 1 danieltm m4958    1263244 Dec  9 14:12 vertex_track_links.csv

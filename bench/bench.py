@@ -403,7 +403,7 @@ def run_pool(specs, out_dir, keep_output=False, keep_series=False, log=print):
 
 
 def layout_specs(args, n_procs, threads, events_per_proc, pin, seed=None, profile=False, first_event=0,
-                 same_events=False, tag_prefix="w"):
+                 same_events=False, tag_prefix="w", rotate=0, same_seed=False):
     sets = pin_sets(n_procs, threads, pin)
     specs = []
     for w in range(n_procs):
@@ -411,12 +411,19 @@ def layout_specs(args, n_procs, threads, events_per_proc, pin, seed=None, profil
             "tag": "%s%03d" % (tag_prefix, w),
             "input": os.path.abspath(args.input),
             "events": events_per_proc,
-            "skip": first_event if same_events else first_event + w * events_per_proc,
+            # With same_events and rotate N, worker w starts at first + (w x events) mod N, so that
+            # layouts with fewer events per process still cover the same N events equally often.
+            "skip": ((first_event + (w * events_per_proc) % rotate if rotate else first_event) if same_events
+                     else first_event + w * events_per_proc),
             "threads": threads,
             # Worker w runs with seed + w. Geant4 numbers the events of every process from
             # zero. If the event seed follows from the run seed and that number, one seed
             # for all workers would give them the same random streams.
-            "seed": (args.seed if seed is None else seed) + w,
+            # same_seed: every worker gets the base seed. With the per-event seeding patch the
+            # stream of an event then depends only on its index in the input file of its process.
+            # Pools that cut the input differently share only the events with the same index in both
+            # cuts (bench/gate/by_event_number.py --events-per-file).
+            "seed": (args.seed if seed is None else seed) + (0 if same_seed else w),
             "cpus": sets[w],
             "profile": profile,
         })
@@ -434,12 +441,19 @@ def check_events(args, need):
 def cmd_throughput(args, measurement="throughput", keep_series=False):
     same = getattr(args, "same_events", False)
     first = getattr(args, "first_event", 0)
-    check_events(args, first + (args.events_per_proc if same else args.procs * args.events_per_proc))
+    rotate = getattr(args, "rotate_events", 0) or 0
+    if rotate and (rotate < 0 or args.events_per_proc < 1 or not same or rotate % args.events_per_proc
+                   or (args.procs * args.events_per_proc) % rotate):
+        raise SystemExit("--rotate-events N needs --same-events, N a positive multiple of --events-per-proc, and "
+                         "processes x events per process a multiple of N")
+    check_events(args, first + (max(rotate, args.events_per_proc) if same else args.procs * args.events_per_proc))
     res = metadata(measurement, args)
     res["layout"] = {"procs": args.procs, "threads": args.threads, "events_per_proc": args.events_per_proc,
-                     "pin": args.pin, "seed": args.seed, "same_events": same, "first_event": first}
+                     "pin": args.pin, "seed": args.seed, "same_events": same, "first_event": first,
+                     "rotate_events": rotate, "same_seed": bool(getattr(args, "same_seed", False))}
     specs = layout_specs(args, args.procs, args.threads, args.events_per_proc, args.pin, first_event=first,
-                         same_events=getattr(args, "same_events", False))
+                         same_events=getattr(args, "same_events", False), rotate=rotate,
+                         same_seed=getattr(args, "same_seed", False))
     out = run_pool(specs, args.out_dir, keep_output=args.keep_output, keep_series=keep_series)
     res.update(out)
     write_result(args, res)
@@ -718,6 +732,9 @@ def main(argv=None):
         p.add_argument("--suspend-test", type=int, default=0,
                        help="suspend every N-th secondary track once (G5SuspendTestAction of bench/plugin), "
                             "a test of truth bookkeeping for resumed tracks, not a physics run")
+        p.add_argument("--steering-arg", action="append", default=[], metavar="ARG",
+                       help="extra argument for stack/ddsim_golden.py in every worker (repeatable), "
+                            "for example --steering-arg=--hepem")
         p.add_argument("--core-list", default=None,
                        type=lambda t: [int(x) for x in t.split(",")],
                        help="comma-separated physical cores to pin to (with --pin compact), for pools that share "
@@ -734,6 +751,10 @@ def main(argv=None):
                         "on a short input file")
     p.add_argument("--first-event", type=int, default=0,
                    help="first input event (with --same-events: every process starts here)")
+    p.add_argument("--rotate-events", type=int, default=0, metavar="N",
+                   help="with --same-events: worker w starts at first + (w x events per process) mod N")
+    p.add_argument("--same-seed", action="store_true",
+                   help="every worker gets --seed (default: seed + worker index)")
     p.set_defaults(fn=cmd_throughput)
 
     p = sub.add_parser("memory")
@@ -812,6 +833,7 @@ def main(argv=None):
         STEERING_EXTRA.extend(["--late-limit", str(args.late_limit)])
     if getattr(args, "suspend_test", 0):
         STEERING_EXTRA.extend(["--suspend-test", str(args.suspend_test)])
+    STEERING_EXTRA.extend(getattr(args, "steering_arg", []))
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     return args.fn(args)
 

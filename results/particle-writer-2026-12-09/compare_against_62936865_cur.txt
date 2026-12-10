@@ -1,0 +1,11 @@
+Reference: fp_cur.json.gz of job 62936865 (current writer, 16 x 16). The packed arms ran tracking only, so the 250 files of the
+tables and packaging are missing there; all files that exist are identical in content.
+62936865/fix identical: 490 of 490 files, 12628 items, 0 unreadable; parquet byte-identical 250 of 330; missing 0, extra 0
+62937610/cur-64x4 DIFFERENT: 240 of 240 files, 7312 items, 0 unreadable; parquet byte-identical 0 of 80; missing 250, extra 0
+62937610/fix-64x4 DIFFERENT: 240 of 240 files, 7312 items, 0 unreadable; parquet byte-identical 0 of 80; missing 250, extra 0
+62937610/fix-32x16 DIFFERENT: 240 of 240 files, 7312 items, 0 unreadable; parquet byte-identical 0 of 80; missing 250, extra 0
+62937610/fix-32x8 DIFFERENT: 240 of 240 files, 7312 items, 0 unreadable; parquet byte-identical 0 of 80; missing 250, extra 0
+62938218/fix-32x4 DIFFERENT: 240 of 240 files, 7312 items, 0 unreadable; parquet byte-identical 0 of 80; missing 250, extra 0
+62938218/fix-40x8 DIFFERENT: 240 of 240 files, 7312 items, 0 unreadable; parquet byte-identical 0 of 80; missing 250, extra 0
+62938218/fix-48x4 DIFFERENT: 240 of 240 files, 7312 items, 0 unreadable; parquet byte-identical 0 of 80; missing 250, extra 0
+62938218/fix-48x8 DIFFERENT: 240 of 240 files, 7312 items, 0 unreadable; parquet byte-identical 0 of 80; missing 250, extra 0

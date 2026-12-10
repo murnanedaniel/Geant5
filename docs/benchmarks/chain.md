@@ -222,7 +222,8 @@ reference on its own.
 
 ### Stage by stage
 
-Tracking. A run is held at about 0.74 s per event by its serial writer, so the node fills only with more runs. Packed
+Tracking. A run is held at about 0.74 s per event by its serial writer, so the node fills only with more runs. The [particle writer page](particle_writer.md) removes most
+of the serial part. Packed
 runs are slower. In the packed node a run takes 918 s, or 0.90 s per event, as the runs share the node. Memory per run
 falls with fewer threads. A run holds 9.2 GiB with 16 threads. With 4 threads it holds 4.7 GiB. With 2 threads it holds 3.8 GiB. The packed node, 64 runs of 4
 threads, holds 301 GiB. It keeps 68% of its cores busy. The outer time falls from 57.5 to 16.0 node-ms. The CPU per event rises with

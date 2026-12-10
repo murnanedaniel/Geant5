@@ -14,7 +14,11 @@
 #      DD4hep builds that also carry the per-event seeding patch
 #   4. G5_LONGRUN_OF=<variant>: instead of 2 and 3, the long run of the ledger convention
 #      (16 x 8, 1,024 events per process, seed 3001) of that one variant
-# G5_GATE=0 skips step 2.
+#   5. G5_TIMED_POOLS=<v1>,<v2>,...: pools at the production layout (16 x 8), one after the other,
+#      alone on the node, every one on the same events (G5_TIMED_EVENTS per process, default 64). The
+#      variants must run on a build of the role. Screens for changes of the output or the memory, which
+#      the one-thread pools do not price well: a serial run stores every event twice (issue 5).
+# G5_GATE=0 skips step 2. G5_KEEP_GATE_OUTPUT=1 keeps the files of step 2 on scratch.
 role="${1:?role}"
 res="${2:?result dir}"
 source "$(dirname "${BASH_SOURCE[0]}")/node_setup.sh"
@@ -45,6 +49,7 @@ for p in "$G5_REPO_DIR"/stack/patches/dd4hep/*.patch; do
     [ "$(basename "$p")" = 0001-event-seed-per-thread.patch ] || dd_patches+=("$p")
 done
 mt="${G5_MT_GATE:-0}"
+[ "${G5_LAYOUT_GATE:-0}" = 1 ] && mt=1   # the layout gate runs on the DD4hep with the seeding patch
 if [ "$mt" = 1 ]; then
     # The image build has no DD4hep with the seeding patch: it cannot be a side of the threaded gate.
     for v in "${vars[@]}"; do variant "$v"; [ -z "$V_IMAGE" ] || { stamp "variant $v cannot be in the threaded gate"; exit 2; }; done
@@ -153,7 +158,8 @@ digest_pool() {  # digest_pool <pool dir> <tag>
         python3 $1/bitwise.py merge $(ls "$0"/*/edm4hep.root.fp.json | sort) -o "$3/fingerprint_$2.json"
     ' "$1" "$gate" "$2" "$res"
     mkdir -p "$res/plugin_$2" && for d in "$1"/*/; do cp "$d/bench.json" "$res/plugin_$2/$(basename "$d").json"; done
-    [ "${G5_UNORDERED:-0}" = 1 ] || rm -f "$1"/*/edm4hep.root
+    stat -c '%s %n' "$1"/*/edm4hep.root > "$res/output_bytes_$2.txt"
+    [ "${G5_UNORDERED:-0}" = 1 ] || [ "${G5_KEEP_GATE_OUTPUT:-0}" = 1 ] || rm -f "$1"/*/edm4hep.root
 }
 # compare_all <prefix> <summary file> <workers per pool>: every candidate against the reference.
 # A verdict is written only if all workers of both pools ended well and 256 events were
@@ -261,18 +267,45 @@ fi
 
 if [ -n "${G5_LONGRUN_OF:-}" ]; then
     # 4. Long run of one variant, alone on the node.
+    # G5_LAYOUT=<processes>x<threads> (default 16x8): another layout of the node. Every layout runs
+    # 16,384 events: each process runs 16,384 / processes events, and with fewer than 1,024 per
+    # process the processes start at staggered points of the golden file (--rotate-events), so
+    # that each golden event is simulated 16 times in every layout.
+    # G5_LAYOUT_GATE=1: first a threaded gate pool at the layout, golden events 0 to 255 split over
+    # the processes, every worker with the same seed and DD4hep with the seeding patch, so that the
+    # fingerprints of two layouts can be compared event by event (bench/gate/by_event_number.py).
     [[ " ${vars[*]} " == *" $G5_LONGRUN_OF "* ]] || { stamp "$G5_LONGRUN_OF is not a variant of this role"; exit 1; }
-    stamp "long run $G5_LONGRUN_OF"
-    eval "export $(pool_env "$G5_LONGRUN_OF")"
-    variant "$G5_LONGRUN_OF"; late=(); [ -z "$V_LATE" ] || late=(--late-limit "$V_LATE")
-    bench throughput "${late[@]}" --input "$G5_INPUT" --result "$res/throughput_16x8_longrun_$G5_LONGRUN_OF.json" --out-dir "$scr/longrun" \
-        --procs 16 --threads 8 --events-per-proc 1024 --same-events --seed 3001 --label "$G5_LONGRUN_OF 16x8 long run"
-    grep -h "G5_LIBS" "$scr/longrun/w000/log.txt" | head -1 > "$res/libs_longrun_$G5_LONGRUN_OF.txt"
-    mkdir -p "$res/plugin_longrun_$G5_LONGRUN_OF" && for d in "$scr/longrun"/*/; do cp "$d/bench.json" "$res/plugin_longrun_$G5_LONGRUN_OF/$(basename "$d").json"; done
-    python3 - "$res/throughput_16x8_longrun_$G5_LONGRUN_OF.json" <<'PY' || { stamp "long run incomplete"; exit 1; }
+    lay="${G5_LAYOUT:-16x8}"; lp="${lay%x*}"; lt="${lay#*x}"
+    [[ "$lay" =~ ^[1-9][0-9]*x[1-9][0-9]*$ ]] && [ $((16384 % lp)) = 0 ] && [ $((256 % lp)) = 0 ] || { stamp "bad layout $lay"; exit 2; }
+    sfx=""; [ "$lay" = 16x8 ] || sfx="_$lay"
+    if [ "${G5_LAYOUT_GATE:-0}" = 1 ]; then
+        stamp "layout gate $G5_LONGRUN_OF $lay: $lp x $lt x $((256 / lp)) events"
+        ( eval "export $(pool_env "$G5_LONGRUN_OF" mt)"
+          variant "$G5_LONGRUN_OF"; late=(); [ -z "$V_LATE" ] || late=(--late-limit "$V_LATE")
+          bench throughput "${late[@]}" --input "$G5_INPUT" --result "$res/layoutgate_pool_$lay.json" --out-dir "$scr/layoutgate_$lay" \
+            --procs "$lp" --threads "$lt" --events-per-proc $((256 / lp)) --seed 1001 --same-seed --keep-output \
+            --label "layout gate $G5_LONGRUN_OF $lay" > "$res/layoutgate_pool_$lay.log" 2>&1 )
+        digest_pool "$scr/layoutgate_$lay" "layoutgate_$lay"
+        python3 - "$res/layoutgate_pool_$lay.json" "$res/fingerprint_layoutgate_$lay.json" "$lp" <<'PY' || { stamp "layout gate incomplete"; exit 1; }
 import json, sys
 p = json.load(open(sys.argv[1]))["pool"]
-sys.exit(0 if p["all_ok"] is True and p["n_workers"] == 16 and p["total_events"] == 16 * 1024 else 1)
+ev = [int(k.split(":")[1]) for k in json.load(open(sys.argv[2]))["events"]]
+sys.exit(0 if p["all_ok"] is True and p["n_workers"] == int(sys.argv[3]) and sorted(ev) == list(range(256)) else 1)
+PY
+    fi
+    ev=$((16384 / lp)); rot=(); [ "$ev" -lt 1024 ] && rot=(--rotate-events 1024)
+    stamp "long run $G5_LONGRUN_OF $lay: $lp x $lt x $ev events"
+    eval "export $(pool_env "$G5_LONGRUN_OF")"
+    variant "$G5_LONGRUN_OF"; late=(); [ -z "$V_LATE" ] || late=(--late-limit "$V_LATE")
+    bench throughput "${late[@]}" --input "$G5_INPUT" --result "$res/throughput_${lay}_longrun_$G5_LONGRUN_OF$sfx.json" --out-dir "$scr/longrun" \
+        --procs "$lp" --threads "$lt" --events-per-proc "$ev" --same-events "${rot[@]}" --seed 3001 --label "$G5_LONGRUN_OF $lay long run"
+    { grep -h "G5_LIBS" "$scr/longrun/w000/log.txt" | head -1; echo "G5_PRELOAD=${G5_PRELOAD:-}"; } > "$res/libs_longrun_$G5_LONGRUN_OF$sfx.txt"
+    mkdir -p "$res/plugin_longrun_$G5_LONGRUN_OF$sfx" && for d in "$scr/longrun"/*/; do cp "$d/bench.json" "$res/plugin_longrun_$G5_LONGRUN_OF$sfx/$(basename "$d").json"; done
+    python3 - "$res/throughput_${lay}_longrun_$G5_LONGRUN_OF$sfx.json" "$lp" <<'PY' || { stamp "long run incomplete"; exit 1; }
+import json, sys
+p = json.load(open(sys.argv[1]))["pool"]
+n = int(sys.argv[2])
+sys.exit(0 if p["all_ok"] is True and p["n_workers"] == n and p["total_events"] == 16384 else 1)
 PY
     stamp "role $role done"
     exit 0
@@ -310,7 +343,7 @@ if [ "${G5_GATE:-1}" != 0 ]; then
             source "$G5_REPO_DIR/bench/jobs/order_chain.sh" "$scr/gate_${vars[0]}" "$scr/gate_${vars[1]}" "$res"
             echo "order chain ${vars[0]} vs ${vars[1]}: rc=$?" | tee -a "$res/gate_summary.txt"
         fi
-        rm -f "$scr"/gate_*/*/edm4hep.root
+        [ "${G5_KEEP_GATE_OUTPUT:-0}" = 1 ] || rm -f "$scr"/gate_*/*/edm4hep.root
     fi
     for v in "${vars[@]:1}"; do
         grep -q "^${vars[0]} vs $v: gate incomplete" "$res/gate_summary.txt" && continue
@@ -345,4 +378,39 @@ if [ "$mt" = 1 ]; then
         rm -f "$scr"/mt_*/*/edm4hep.root
     fi
 fi
+# 5. Pools at the production layout, one after the other.
+i=0
+for v in $(echo "${G5_TIMED_POOLS:-}" | tr , " "); do
+    i=$((i + 1)); ev="${G5_TIMED_EVENTS:-64}"
+    stamp "timed pool $i: $v, 16 x 8 x $ev"
+    ( eval "export $(pool_env "$v")"
+      bench throughput --input "$G5_INPUT" --result "$res/timed_pool_${i}_$v.json" --out-dir "$scr/timed_$i" \
+        --procs 16 --threads 8 --events-per-proc "$ev" --same-events --seed 3001 --label "timed pool $i $v" > "$res/timed_pool_${i}_$v.log" 2>&1 )
+    grep -h "G5_LIBS" "$scr/timed_$i/w000/log.txt" | head -1 > "$res/libs_timed_${i}_$v.txt"
+    mkdir -p "$res/plugin_timed_${i}_$v" && for d in "$scr/timed_$i"/*/; do cp "$d/bench.json" "$res/plugin_timed_${i}_$v/$(basename "$d").json"; done
+    rm -f "$scr/timed_$i"/*/edm4hep.root
+done
+# 6. G5_ITLB_STAT=<v1>,<v2>,...: instruction TLB and fetch counters of a full node (16 x 8 x 16 events), for the idea of
+# library text on huge pages (S04). perf counts user time of the whole run, initialisation included; the
+# per-second series (-I 1000) is cut to the event loop with the start stamp and bench.json.
+for v in $(echo "${G5_ITLB_STAT:-}" | tr , " "); do
+    out="$res/itlb_$v"; mkdir -p "$out/plugin"
+    stamp "instruction TLB counters: $v"
+    python3 -c 'import time; print(time.clock_gettime(time.CLOCK_MONOTONIC))' > "$out/start_monotonic.txt"
+    ( eval "export $(pool_env "$v")"
+      perf stat -x , -I 1000 -e "task-clock,cycles:u,instructions:u,bp_l1_tlb_miss_l2_tlb_hit:u,bp_l1_tlb_miss_l2_tlb_miss:u,ic_fetch_stall.ic_stall_any:u" -o "$out/stat.csv" -- \
+        "$G5_REPO_DIR/stack/run_in_image.sh" python3 "$G5_REPO_DIR/bench/bench.py" throughput --input "$G5_INPUT" \
+        --result "$out/throughput.json" --out-dir "$scr/itlb_$v" \
+        --procs 16 --threads 8 --events-per-proc 16 --label "16x8 under perf stat, $v" > "$out/run.log" 2>&1 )
+    for d in "$scr/itlb_$v"/*/; do cp "$d/bench.json" "$out/plugin/$(basename "$d").json"; done
+    rm -f "$scr/itlb_$v"/*/edm4hep.root
+done
+# 7. G5_PERF_OF=<v1>,<v2>,...: function-level profile (bench/perf_profile.sh, 64 events on 16 cores) of each variant, side by side.
+i=0
+for v in $(echo "${G5_PERF_OF:-}" | tr , " "); do
+    ( eval "export $(pool_env "$v")"; export G5_PERF_CORE=$((i * 16)) G5_PERF_DIR="perf_$v"
+      bash "$G5_REPO_DIR/bench/perf_profile.sh" "$res/perf_$v" 64 16 > "$res/perf_$v.log" 2>&1 ) &
+    i=$((i + 1))
+done
+wait
 stamp "role $role done"

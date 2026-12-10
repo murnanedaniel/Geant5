@@ -8,7 +8,8 @@ export G5_GIT_COMMIT="${G5_GIT_COMMIT:-$(git -C "$G5_REPO_DIR" rev-parse HEAD)$(
 # Geant4 datasets: about 2 GB, copied once per node to memory-backed /tmp so that start-up
 # does not depend on the shared file system.
 export G5_G4DATA="/tmp/g5_g4data_$USER"
-if [ ! -f "$G5_G4DATA/.complete" ]; then
+# G5_NO_G4DATA=1: a job that runs no Geant4.
+if [ -z "${G5_NO_G4DATA:-}" ] && [ ! -f "$G5_G4DATA/.complete" ]; then
     mkdir -p "$G5_G4DATA"
     if [ -f "$G5_G4DATA_SRC" ]; then
         # One tar file: seconds. A directory of small files on a shared file system: minutes.
