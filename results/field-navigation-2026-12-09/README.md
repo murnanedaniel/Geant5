@@ -18,3 +18,6 @@
 - `62943520/`: the production stack (pgo-tlsp-name-tbbmalloc) with the 25.5 ns track limit: as is (0), with the null
   field (1), with the null field and the helix (2). 32 paired one-thread workers with 8 golden events each, all
   options stated in every log.
+- `62938086/check_outputs.json`: bench/gate/check_outputs.py without its test of window.json, which this gate did not
+  have: passed, 160 tables of two samples read in full.
+- `62943494/`: node test of the gate with the 25 ns window, null field on the production stack, 6 runs.
