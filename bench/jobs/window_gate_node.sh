@@ -30,8 +30,6 @@ for arm in cand ref; do
     stamp "window and chain: $arm"
     G5_REF_GROUP="${arm}_$h" bash "$G5_REPO_DIR/bench/gate/reference_chain.sh" "$g4" "$out/${arm}_chain" "$res/chain_$arm" \
         "$res/summaries_$arm" "$G5_REF_INPUT" "$@" > "$res/chain_${arm}_$h.log" 2>&1 || { stamp "chain $arm failed"; tail -5 "$res/chain_${arm}_$h.log"; exit 1; }
-    # The summaries exist: the windowed copy and Pandora's input are the two large files, made again by this script.
-    for r in "$@"; do rm -f "$out/${arm}_chain/runs/$((r - 1000))"/{edm4hep,sim_with_tracks}.root; done
 done
 # A candidate whose options never reached Geant4 is stock and would pass: look in its logs, files and summaries.
 G5_G4DATA="${G5_G4DATA:-/tmp}" G5_MOUNTS="$G5_MOUNTS:$(dirname "$G5_WINDOW_REF_G4")" inimage python3 "$G5_REPO_DIR/bench/gate/options_active.py" \

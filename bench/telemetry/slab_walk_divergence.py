@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """First difference between stock and slab walk, event by event, from --slab-walk-log of runs of one event each.
 
-  slab_walk_divergence.py <dir> --events N [--json out.json]      # <dir>/off_<i>/ and <dir>/walk_<i>/
+  slab_walk_divergence.py <dir> --events 0 1 2 ... [--json out.json]      # <dir>/off_<i>/ and <dir>/walk_<i>/
 
 Up to the first difference both runs have drawn the same random numbers (the engine state is in every line), so the
 only differences are those of rounding. If rounding is the cause of the first difference, the positions of the points
@@ -36,11 +36,11 @@ def first_difference(a, b, window=2000):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("dir")
-    ap.add_argument("--events", type=int, required=True)
+    ap.add_argument("--events", type=int, nargs="+", required=True, help="event numbers")
     ap.add_argument("--json")
     a = ap.parse_args()
     out = []
-    for i in range(a.events):
+    for i in a.events:
         row = {"event": i}
         for p in ("gamma", "neutron"):
             x, y = (os.path.join(a.dir, "%s_%d" % (m, i), p + "_0.txt") for m in ("off", "walk"))
