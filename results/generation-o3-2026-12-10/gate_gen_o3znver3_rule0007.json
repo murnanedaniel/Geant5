@@ -1,0 +1,392 @@
+{
+ "info": {
+  "mode": "generation",
+  "paired": false,
+  "threshold": 0.001,
+  "reference_events": 102400,
+  "test_events": 389446,
+  "test_produced_by": "job 62945517, build o3znver3 on three nodes",
+  "reference_files_sha256": {
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1000.parquet": "2e90c179e871a3ca2c0424567ce55fd1c99e3d28cc081717bae9e0d4548e0689",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1002.parquet": "eb72f94039d42ba9fd7b506715b832005ee69ee36dda24947bf9f4afadbe0a85",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1004.parquet": "c3a4195d67a493d8b9107d11b50806598ad783e006aaa9f8cdcbd96f82fac702",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1006.parquet": "b3388ee1df26e46ac85f5e1a63041ba7a26472443c307d46a10803006d6c9050",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1008.parquet": "10c1c622b434dc4842df1d03adaad5e6ffd5257a4d426abd449561f88df0bd30",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1010.parquet": "8417161dea852604c6fbe152186816eb6c4a791e57e76f120e635e9d9d06052d",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1012.parquet": "0949d0a3aa04790e2c616677b9c92aa5251abbce93d2efb1f5215b84e60cb3dc",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1014.parquet": "0f6722605e55a88785234b948bfbc0943bc8e0da89bfa163c2109413604cd65c",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1016.parquet": "a67476e9ccbc4896eebdd99b50173ab71f97c9278d40d657a75b74707201f816",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1018.parquet": "ffa605657990240903adfbca34f8b79f7799966ac7a1b5bc78f5049a4c407cbb",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1020.parquet": "2bb20000c3323f93cd288196db866dbcff627f5d8e066868a3d7f56e44691b8e",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1022.parquet": "594ec606a01780bd6fd34633ae88803a2253d24fc68fdcd00d948396c574f98e",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1024.parquet": "de781b4712501faf85f8db0a9f9d48d12aa9986a981f07522c100d7e16830cbe",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1026.parquet": "e7a84c0551c5626eea4a6a3f9256c20cd46ce5aeaee38badecd2f1bc63674ed8",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1028.parquet": "369c8e906a73676668995e024b11a75f207058a8a1cc78258c64cd76d736ada4",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1030.parquet": "88b8e8f1ba4c12d104907b2fb7742611e4b95a005928c1422c42c0937854cea3",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1032.parquet": "d7a0e095591f389fb1c99fade886a09c9a1bd1167cf5c606e06d0e31836349c9",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1034.parquet": "673f9bd8c231aad8024b4a1aed33bf5edaeaff344447d84909d86e6de6a09a74",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1036.parquet": "badb08a67bdcd7ad9ef86676a35a97bf5a6b2bd463bbfe039b3060451da905a7",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1038.parquet": "0b84a6a3b90623a63bdb9c8f99a67a8d91d1972f6a84fef81bb2d5e587db596f",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1040.parquet": "8bfe1e2134a2dba9adcbde5f660a93e2435e82e73d75c7c0fc939f26340af3b6",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1042.parquet": "d49ebf3de6da96c91bb58a18a329a92131d57284f75646184d950249a65e1b5f",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1044.parquet": "a3ff021b5157c4df0bb86a457576d872bc35442bcfd701176ccea6e84b9ef1b4",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1046.parquet": "296cff2e7897efc0f4999c9239178c89851d3ccb3e4c4c79d51ae176e510a3f4",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1048.parquet": "f2569da4ace2b308eb6e7c6a86763ee42e91c8661997dc2f3f5531d98d6b385d",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1050.parquet": "6c1367b516d4687d9f5288c0346478a57e500f575f4f92519734eaedade8c977",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1052.parquet": "c919d858971b2c9c8199a838cc10a6746aa16e2824d731dce9b751988ce56964",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1054.parquet": "2d23b6ad075f15d462acf91e13ca80514aa2951bce79ff9553ba3080bc30169f",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1056.parquet": "138eb1321025f70e809b1fa7d2c25a10ebeb7637864cd9c68e9b5b2b5e8f2ad5",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1058.parquet": "eb17e45ef0d92dc6a439f08360a5501b599d1bb8e7c7edd104416e655fa12135",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1060.parquet": "8935db3b47b7b63cca57b89fd1540cbfcd8f551aa37e7d456dfcdeddb4221232",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1062.parquet": "1f90bbb9bda3e77a0bb6fd1fe5ffbbdb5c63a02de8bb32302f109518dd22ce76",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1064.parquet": "5f247569a87459e236001c9b7d53daa5cc7c3c7c4676ca6c6b4c05a3c3297205",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1066.parquet": "5671f9020490008ecd9c38ed8182de94d48707a8f76ad67781696f119b53c35c",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1068.parquet": "cc8374509e4a3b4af5f5edcdca99945e0b8eb554d7ebf30aa98b6d2a2eb0912c",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1070.parquet": "c8bd0076df31986b6921a3c67a027733a9ac9f53fcd2752728dbbaec64d3b022",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1072.parquet": "333b61e216b080c1b1f5a31c2800ceecd422a65ed313c6c2f507d320fbf94cdf",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1074.parquet": "37de5ae2d5d9a51b2e379e7e48885d04e15e9119767154ea46bafafa7e36ad5e",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1076.parquet": "5c3ec9e4bf07d2375c6d527233be223fc12024be4b4a8868129c109be8a1e622",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1078.parquet": "eb495edc62227fdc2d6fa770bbf83c9e57b0d478f19636373dbbc4b3fc2a4aaf",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1080.parquet": "9d7b818b85b658d9380b1a86458e7bea2a0e54453313c0504d121ba3fb0cf333",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1082.parquet": "de15bdc465c3e11aaacca0796c406ba8c0a93c9a158bd0a30e2d9fb4a6dc586f",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1084.parquet": "bcd86174d2211f6239ef4f52e3b8334a15033d0a52e34bacfe923366a3162074",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1086.parquet": "6e47e4a48ab98f87c10cb454bd008c3de968afcf8414a6523f612bac7fd86f1b",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1088.parquet": "ce55acb9c383e4e56826c1533078838d18c5ace48cf61a4b518bfb9e0d081c67",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1090.parquet": "0160ddf2c65bc8b021fbf6e7df8408a3a4302274a8d63f9aa84670ebc294b4bd",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1092.parquet": "e74391233e6ead27802e445627623821831d12aeb684159bd62c62bdfeafc99c",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1094.parquet": "8d49afcb3bfb9dce3720ec8ca3849c8698ca2ef32971fe9e7e39f27e95b2c2be",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1096.parquet": "3c3778ac86264a2ee372fae10420d2ce6e762459967b09da78562f4d05e18233",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1098.parquet": "40dd76e5f847019a40603e1f64e4368f6a627aa929a095428cfee30b83605929",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1100.parquet": "60328a41c6ae7330380ef9e0f9cdc7095885c8d02eb1f07d8282090063a35612",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1102.parquet": "8b2e652eaae8b4da3a61f11f40455ea0b13c2f86f8b9c4f0fa0e4b7e5137dbd0",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1104.parquet": "d0ee8a66634f96491d8e32bcedeac630f2fd11802b1f873c9cc5114fed7f53bd",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1106.parquet": "76af5174cbfea7946dfd4cbc046145b50de7da68e43426c35854b33228e47ad1",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1108.parquet": "283d156f0bd0a453e11fcdf3fab0f50fe05d82dd15723ba721e245ec0687efe1",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1110.parquet": "1d143c995897b5f66e38bdb9507b4fcc54f8eedacbe9f5bb2b0890cee69fe83b",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1112.parquet": "44e31dbb892336ab211c154996b052c99fb3c5ff57b8a2a2b7b892dccee8895c",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1114.parquet": "0b88ab68fae31afc31a1cfb96e6fe5fade5536c5bdb26c25bf3e2a9667361d2e",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1116.parquet": "6aea08041ccbde4dd5efd0a0a38906967eb244d3faf97d0396469b21f342facf",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1118.parquet": "f397a49f9aebe66b45ee33aa8f9f026b1de91f6509394914de1bccb130ee283b",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1120.parquet": "d6373c3be0953663d5c1513db5aa9f04c2853c612d0086d588076c20fb256a8d",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1122.parquet": "0a32c0ba7fbd1a5c84fa1b2ee7a390d970e761fd3026089912d487e0d020901d",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1124.parquet": "a76ec94ae73246a3d9fd9227d32c32cccee247534c682a19f87313ae792234c9",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1126.parquet": "4c590eb367a335dd47bf7a49a71cf549cbf5058267b10a3c78ea779a7e171a1e",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1128.parquet": "64bc6931f72ceda0175d71fb9ead522d92cc5a5bf404679e103c216ab13fbf4e",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1130.parquet": "0afbb852b1097693cb6f3193380a1e3861fea570d608f659b556cbd6612b6898",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1132.parquet": "6d364d6ed3157f28755936042d1d665ed0653794040f557c4fc7f841495ffc26",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1134.parquet": "9cd1c142ee83bfb74cd642a0e34013176a6378917479c9a027cbaf70ea8165aa",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1136.parquet": "43a8895888ba4845538a8b5560f90f91dafcd3039e95702980c32a9af1a762d7",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1138.parquet": "dc57ef056e981d72a3ca9841f53c386ef22f072b5b3c2cbf70ae4f42cd4c5a0c",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1140.parquet": "d816d65b4c49881a7b41956b74658c4efdc297d7bf37a9b965f869bb1aee9da6",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1142.parquet": "d1e669fd3712f10ca8a45b9e02b103485a2f1b600ce3b883f74223774d5ae7bf",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1144.parquet": "cb4723122f5082aa007e37d4f8727ebc3df2344dae9454370596522422fe36b6",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1146.parquet": "7b148d100a1d5b89c25845adde80cd6fbc3b622e52a1314f0ef040b118cfe5c1",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1148.parquet": "3b61b1e6b8405e185bb93d0e847d549bac27f31c3c7a3ad589d41b659596f2cd",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1150.parquet": "5595ead7479ac597435178188f59fafc59f7b1338de98d9872a9d4953e0406c7",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1152.parquet": "3dbbb331d885cb72fbb6c6eb507fc8f9c5d765dc03221db358de6f27857f3af2",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1154.parquet": "280341364d236da2d694eb202e6b9373338f0bd044a5c306dc32db3a0f8260e9",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1156.parquet": "290df4ed6dcafa275899a39f5c82938e1f0218f7cc0676c41d7d2bd2f1f5bb3a",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/../gate/gen_sum/ref/run_1158.parquet": "9619518467c0690850db929a85029617c1cc3b32d8f9a7b4ae6d33f49bdac13c"
+  },
+  "test_files_sha256": {
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n0_run_0.parquet": "fc95ea05f97dbaa90392df536f3bd31f368999790d9228b148e0a46c44c65eb5",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n0_run_1.parquet": "709ec87a2dcb361db03c2e31ebf4a2d2b3a9e678751e5b68376702081c9593de",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n0_run_10.parquet": "bd070221f1f35cb7016e8a0c5d94f02c84f5d46c75bb3227df863d040341db5b",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n0_run_11.parquet": "a712c6c524840a59acc72f6649d909dd69c4db03468d38d5e423d723514df166",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n0_run_12.parquet": "10b9d7cb383689a5b905904c2369247bc6ced1eb86acf5fb1ff149b675085c2b",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n0_run_13.parquet": "5fe906781ae842d4a575b93ca746a2aa9444eedf44dd55ad63dece1332f4ea2c",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n0_run_14.parquet": "7dd26ea5b4b57bcf877a10ba1eea118b6491d1fe4176b40b968aecfe81092255",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n0_run_15.parquet": "0d6d7e736546ff66f23f4334d26cd843ac0d7fb07ff773a44b2e0ac3f7acb900",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n0_run_2.parquet": "b178ae32e29cab5cff17103c548243be4bda251339017725a14ccf3aef945370",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n0_run_3.parquet": "306f8f8ed10eaff8684f05af62a0d7ca31f20a7a2500862d67dc1c9d88766a2b",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n0_run_4.parquet": "b28e917180b354eceda9a8b2c88ebed461267d4e0bd08c07fe78bdc4ba84cfe9",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n0_run_5.parquet": "99d3bb8e37cf54b4efa775e05c08ff0706dad2555bdca9629a1c9ef92e1df274",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n0_run_6.parquet": "6be7a4a698093e0c2c8079fb8e8fc331c9a8a8cf0ad49c58e95855293f96e0df",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n0_run_7.parquet": "d231a5ceca4eef57b377282d740033f452b5acb8f807cffe913e5dab82145bbf",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n0_run_8.parquet": "b4f6fea1e9f68dfadf2ce5e360c2f5083f1c650776a06af4a15216473c2a4163",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n0_run_9.parquet": "a38523411f8c224a3d3210b183895553e8626ee489f92c287cc706188f9c4690",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n1_run_0.parquet": "8b149d31d1233ba0b15156c411e65a346ca23713d6be39edddfe3a31adcf1d9e",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n1_run_1.parquet": "542389edfec92bf0937e00e466559aebf116743435574a8bae0127fe78bcfe7c",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n1_run_10.parquet": "09e419afbd34ec9c74a5f211fb565763b789e7e538e51a9148117166592ad56b",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n1_run_11.parquet": "09498ac389b88e3e28ff7ad3d7e9fd11937f43841a27674515ff4d8f264b8fa4",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n1_run_12.parquet": "efec0bec9f1b6c3282a61717192c0f7ffc264bb4d6139a6d90fcf7921fb3878e",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n1_run_13.parquet": "3362ccabf56550ecb41b4e1530cc4e42aa1f2b699930dd684eb982f60743e482",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n1_run_14.parquet": "53ea71e51d60b596f8104518bd1439a3d298354b273fe5adcbaefe8757ab0d62",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n1_run_15.parquet": "eb258807387aaa6ff45cc9c7e4bc48959fe0b4096b0a0464d5e06329c48674ae",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n1_run_2.parquet": "b4576c63824107496a55c594f01373501b8b457d6ae27f9963b3581b60d520f6",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n1_run_3.parquet": "d2d8f46426ec604feb5ee4305223023d98ee861d0dc2314fef54bc36a6bd4f7f",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n1_run_4.parquet": "3f29002c5d92725676d2824a610635c7ca702adbda25f6d25917a5fcd44b4eb4",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n1_run_5.parquet": "85ab94f4215afd41dcf63fc7f3e057a636c13d6c1e806930e491130aa27d857f",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n1_run_6.parquet": "fc5a9db2fa557d717b9150f80c0365fe85346447342a834841ed9bcf251ef6be",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n1_run_7.parquet": "b9ac1de9ec937ef2905d9fc5a79c0879a0d18962ec13c77841df8135429417a9",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n1_run_8.parquet": "97e49e3e93719954336fcbb135b42b352df851dcd755e281142ecbd3b6165565",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n1_run_9.parquet": "e21e2c39011cb2783b1da6068a33b22fde833978c8f0bf7f820e05c658475232",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n2_run_0.parquet": "8648f9b2ad574b221b3d169cbf0190840291ae9f32012d75f40fe0116bf8b941",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n2_run_1.parquet": "93d7f1d2044f59361d3e215612a73e7f50a9bd5fee9756f15f153658f03bacfa",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n2_run_10.parquet": "f3e0ef1e671f6440767d4b6ba66ae26f14c9269bba0f5ff751864226e9b95dad",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n2_run_11.parquet": "fc181396f1f4a4206cf812f3a294006bac0c3c121bee8986a27230c05a8c457a",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n2_run_12.parquet": "5e7ab3710f47fc08a56b6f6684202712cf224be0a6444c64a516bb186e866119",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n2_run_13.parquet": "e2cbb013475ceb031a4344243caabe5a98757f0e654bccb5cd735bea09b6146c",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n2_run_14.parquet": "882d8a2de2552b6eca7fd4bfba6a636f44943a14797ac7654dd6df53a5b96491",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n2_run_15.parquet": "9597c97c5ed7c59c2c8b627f868a64dcebeb610e4638ef93f476e527a0a8b4c9",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n2_run_2.parquet": "c0d5d9322029f7b3334bd4a67404c4b12b65744106730b65156a61be61d98c40",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n2_run_3.parquet": "497664ec8f4cfe6e1c4fce4e85c453a2690a63b22d3ceffee2cd4a43fcce772f",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n2_run_4.parquet": "016bd5baaee416063293c2757ced3275ce237ac643d9c00743dd487e6e875f38",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n2_run_5.parquet": "8685a5dfd96ded6e7291690ada04bbede296103ef228258899dd56d970ea38a4",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n2_run_6.parquet": "5a893e4c4ab6559f2e06bbe81454c09354d224c04f8239d7f0e326b5ca19a083",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n2_run_7.parquet": "4e30f0b4a7798d6743a42a9dd377ccdf0a12bbca78aad6eec4585be2d0199f41",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n2_run_8.parquet": "15af445436d289f857a2ef61a974e6cd465cfa98d7d1f3966d887df9216a04b5",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/gen_sum/62945517/o3znver3/o3znver3_n2_run_9.parquet": "ff2aa66cfa98056b5de96b15617973735c6dfd7a618043aafdb2c2ed10d82bd1"
+  },
+  "reference_runs": 80,
+  "test_runs": 48,
+  "quantities": 17,
+  "quantities_of_the_full_list": 17,
+  "alpha": 0.05,
+  "familywise_z": 2.9738199012203106,
+  "within": 16,
+  "beyond": 1,
+  "result": "not accepted",
+  "missing": []
+ },
+ "quantities": [
+  {
+   "quantity": "stable",
+   "kind": "ratio",
+   "reference": 249.16150715342866,
+   "test": 249.28003583326085,
+   "rel_diff": 0.0004757102378547093,
+   "std_err": 0.0028059028000886467,
+   "two_se": 0.005611805600177293,
+   "interval": [
+    -0.005136095362322584,
+    0.006087515838032003
+   ],
+   "verdict": "within"
+  },
+  {
+   "quantity": "central",
+   "kind": "ratio",
+   "reference": 80.61211149481991,
+   "test": 80.82269497692822,
+   "rel_diff": 0.00261230574665988,
+   "std_err": 0.00402485844924045,
+   "two_se": 0.0080497168984809,
+   "interval": [
+    -0.005437411151821019,
+    0.01066202264514078
+   ],
+   "verdict": "within"
+  },
+  {
+   "quantity": "central_sumpt",
+   "kind": "ratio",
+   "reference": 478.6706428327003,
+   "test": 479.9977761328691,
+   "rel_diff": 0.0027725395740064787,
+   "std_err": 0.00553209155076393,
+   "two_se": 0.01106418310152786,
+   "interval": [
+    -0.008291643527521382,
+    0.01383672267553434
+   ],
+   "verdict": "within"
+  },
+  {
+   "quantity": "pt_1_2",
+   "kind": "ratio",
+   "reference": 29.137456832757763,
+   "test": 29.213834881041286,
+   "rel_diff": 0.0026213011218485975,
+   "std_err": 0.004505335444875547,
+   "two_se": 0.009010670889751094,
+   "interval": [
+    -0.006389369767902497,
+    0.01163197201159969
+   ],
+   "verdict": "within"
+  },
+  {
+   "quantity": "pt_2_5",
+   "kind": "ratio",
+   "reference": 27.98122224962999,
+   "test": 28.01655618537089,
+   "rel_diff": 0.0012627731349858567,
+   "std_err": 0.0046179106045113666,
+   "two_se": 0.009235821209022733,
+   "interval": [
+    -0.007973048074036877,
+    0.010498594344008589
+   ],
+   "verdict": "within"
+  },
+  {
+   "quantity": "pt_5_10",
+   "kind": "ratio",
+   "reference": 12.722280463739514,
+   "test": 12.806828633832652,
+   "rel_diff": 0.006645677269426117,
+   "std_err": 0.0053994154016437385,
+   "two_se": 0.010798830803287477,
+   "interval": [
+    -0.00415315353386136,
+    0.017444508072713593
+   ],
+   "verdict": "within"
+  },
+  {
+   "quantity": "pt_10_20",
+   "kind": "ratio",
+   "reference": 6.679298223976319,
+   "test": 6.713208474648938,
+   "rel_diff": 0.005076918193425382,
+   "std_err": 0.006769873421836285,
+   "two_se": 0.01353974684367257,
+   "interval": [
+    -0.008462828650247188,
+    0.01861666503709795
+   ],
+   "verdict": "within"
+  },
+  {
+   "quantity": "pt_20_50",
+   "kind": "ratio",
+   "reference": 3.2138011840157867,
+   "test": 3.1909115416811105,
+   "rel_diff": -0.007122295694120896,
+   "std_err": 0.00928964923336524,
+   "two_se": 0.01857929846673048,
+   "interval": [
+    -0.02570159416085138,
+    0.011457002772609585
+   ],
+   "verdict": "within"
+  },
+  {
+   "quantity": "pt_50_inf",
+   "kind": "ratio",
+   "reference": 0.8780525407005425,
+   "test": 0.8813552603533283,
+   "rel_diff": 0.0037614146075482043,
+   "std_err": 0.0156790724831262,
+   "two_se": 0.0313581449662524,
+   "interval": [
+    -0.027596730358704198,
+    0.035119559573800606
+   ],
+   "verdict": "within"
+  },
+  {
+   "quantity": "eta_0_0.5",
+   "kind": "ratio",
+   "reference": 21.763166008880116,
+   "test": 21.811221415216803,
+   "rel_diff": 0.002208107327632315,
+   "std_err": 0.008378892230079978,
+   "two_se": 0.016757784460159957,
+   "interval": [
+    -0.014549677132527642,
+    0.01896589178779227
+   ],
+   "verdict": "within"
+  },
+  {
+   "quantity": "eta_0.5_1",
+   "kind": "ratio",
+   "reference": 20.108226443019237,
+   "test": 20.08910843884046,
+   "rel_diff": -0.0009507553653701689,
+   "std_err": 0.007330970440578623,
+   "two_se": 0.014661940881157246,
+   "interval": [
+    -0.015612696246527415,
+    0.013711185515787077
+   ],
+   "verdict": "within"
+  },
+  {
+   "quantity": "eta_1_1.5",
+   "kind": "ratio",
+   "reference": 16.84000370004933,
+   "test": 16.859129690281502,
+   "rel_diff": 0.0011357473889460317,
+   "std_err": 0.00783508734112336,
+   "two_se": 0.01567017468224672,
+   "interval": [
+    -0.014534427293300688,
+    0.01680592207119275
+   ],
+   "verdict": "within"
+  },
+  {
+   "quantity": "eta_1.5_2.5",
+   "kind": "ratio",
+   "reference": 21.90071534287123,
+   "test": 22.06323543258945,
+   "rel_diff": 0.007420766270592253,
+   "std_err": 0.007988743009983933,
+   "two_se": 0.015977486019967867,
+   "interval": [
+    -0.008556719749375614,
+    0.02339825229056012
+   ],
+   "verdict": "within"
+  },
+  {
+   "quantity": "eta_2.5_4",
+   "kind": "ratio",
+   "reference": 11.620714109521458,
+   "test": 11.634011545009397,
+   "rel_diff": 0.001144287292726996,
+   "std_err": 0.010650346886543509,
+   "two_se": 0.021300693773087017,
+   "interval": [
+    -0.02015640648036002,
+    0.022444981065814013
+   ],
+   "verdict": "within"
+  },
+  {
+   "quantity": "eta_4_inf",
+   "kind": "ratio",
+   "reference": 3.12080661075481,
+   "test": 3.082019727927333,
+   "rel_diff": -0.012428480090310931,
+   "std_err": 0.013111007950718883,
+   "two_se": 0.026222015901437766,
+   "interval": [
+    -0.0386504959917487,
+    0.013793535811126835
+   ],
+   "verdict": "within"
+  },
+  {
+   "quantity": "cross_section_per_run",
+   "kind": "given",
+   "reference": null,
+   "test": null,
+   "rel_diff": 0.01161,
+   "std_err": 0.00527,
+   "two_se": 0.01054,
+   "interval": [
+    0.0010699999999999998,
+    0.022150000000000003
+   ],
+   "verdict": "beyond"
+  },
+  {
+   "quantity": "merging_survival_per_run",
+   "kind": "given",
+   "reference": null,
+   "test": null,
+   "rel_diff": 0.00086,
+   "std_err": 0.00112,
+   "two_se": 0.00224,
+   "interval": [
+    -0.0013799999999999997,
+    0.0031
+   ],
+   "verdict": "within"
+  }
+ ]
+}

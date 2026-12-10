@@ -105,6 +105,19 @@ Follow-ups of the packed generation (issue #14) and the pairing questions of iss
 unsplit. The channel logs of the timing pair (15 MB), the LHE files and the HepMC output stay on disk outside the
 repository.
 
+## generation-o3-2026-12-10
+
+Compiler options of the Ninja process, discussed in `docs/benchmarks/generation_packed.md`, section "Compiler options".
+
+| Job | QOS, nodes | Content |
+|---|---|---|
+| 62945517 | interactive, 3 | the default build, `-O3` and `-O3 -march=znver3` on every node with the same seeds |
+
+`62945517/` holds the result file and the node-time split of every pack, and the events compared run by run
+(`events_paired.json`). `gate_gen_*_rule0007.json` are the gate results of the 48 runs of each build,
+`cross_section_pooled.json` the cross-section of all image runs, and `false_rejection.json` the rate at which the rule of
+decision 0007 rejects a good build.
+
 ## generation-ninja-2026-12-09
 
 The golden process rebuilt in the image with the Ninja loop library, discussed in `docs/benchmarks/generation_packed.md`,
