@@ -24,6 +24,21 @@ change, and both regions are tested again.
 
 If one line fails, the walk is not extended to the HCal in this form. The test measures no time.
 
+Result of the second run (job 62961730):
+
+| Quantity | ECal, control | HCal |
+|---|---|---|
+| staves, slabs | 2, 768 | 2, 288 |
+| problems found by the checks of the walk | 0 | 0 |
+| points in a slab | 99.6% | 99.1% |
+| lines that leave through a plane | 115,742 | 2,276,511 |
+| of these, another volume than the table | 0 | 0 |
+| of these, another distance | 0 | 0 |
+| left out: lines beyond the side of the next layer | 43 | 5,447 |
+
+The last row has the same number of lines as failed in the first run, with the same random points. So the HCal is a stack of slabs in the sense of the walk, and the walk can be extended to it. Whether it saves time is open. Our estimate
+is 1% to 1.5% of the event loop. The test used the stock libraries of the image and the same geometry as production.
+
 ## Two values per instruction (X37)
 
 `G4UrbanMscModel::SampleCosineTheta` evaluates up to ten exponentials and logarithms, and the fluctuation model has a loop with one division per random number. Pairs of independent

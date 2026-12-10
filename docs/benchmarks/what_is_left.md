@@ -115,6 +115,7 @@ most others.
 
 - Candidate 5 is stopped. A [replay](short_tests.md) with two values per instruction saves at most 0.6% of an event for the scattering angle and nothing for the fluctuation loop.
   We had asked for 1.0%. The 7.1% in the table is the whole time of these functions, and most of it cannot go this way.
+- For candidate 2 the [geometry check](short_tests.md) passed: the HCal is a stack of slabs as the walk needs it. The walk is not extended yet.
 - Without candidate 5 the estimate for the other four is 4% to 6.5%. Measured against the official figure, that would be 115 to 118 node-ms per event.
 
 ## Order

@@ -1,0 +1,7 @@
+normal                     ok  rc=0 finished=True shortened=5184523 refused: -
+second solenoid            ok  rc=133 finished=False shortened=- refused: the field is not one solenoid with constant values
+constant field on top      ok  rc=133 finished=False shortened=- refused: the field is not one solenoid with constant values
+other stepper              ok  rc=133 finished=False shortened=- refused: the stepper, the equation of motion or the first fraction is not the one this code repeats
+other driver               ok  rc=133 finished=False shortened=- refused: no global chord finder with G4IntegrationDriver<G4MagIntegratorStepper>
+other stepper, 4 threads   ok  rc=133 finished=False shortened=- refused: the stepper, the equation of motion or the first fraction is not the one this code repeats
+6 cases, 0 wrong
