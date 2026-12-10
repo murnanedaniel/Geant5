@@ -6,7 +6,7 @@ WP2, idea R01 of the [register](../ideas.md). Measured on 2026-12-09 on Perlmutt
 A tracking run spends 89% of its thread time in `RootParticleWriter`, which one thread at a time can enter. Nearly all
 of that is not writing. For every charged particle the writer propagates the truth helix to the beam line, while it
 holds its lock. With that propagation moved in front of the lock, tracking takes 42% less node time at 16 runs per node.
-On a packed node the best layout goes from 17.0 to 13.8 node-ms per event. The output is identical.
+The compared output has the same content. On a packed node the gain is not established yet.
 
 ## Cost of the writer
 
@@ -18,8 +18,10 @@ Job 62932746 ran tracking at the production layout, 16 runs of 16 threads, with 
 | same writer without the helix propagation | 22.4 | 0.62 | fail |
 | no `particles.root` | 22.5 | 0.61 | fail |
 
-Writing the file costs nothing that this comparison resolves, so we did not write a columnar writer. The propagation is
-38% of the CPU of the stage. The reco tables and the packaging read `perigee_d0` and `perigee_z0` from
+Without the propagation the stage is as fast as without the file, so the rest of the writer shows no cost in this
+comparison. It has one run per configuration, and the second one also leaves out the eleven perigee columns. We put a columnar writer
+aside on it; that would need a test with the same columns in both. The propagation with its columns is 38% of the CPU
+of the stage. The reco tables and the packaging read `perigee_d0` and `perigee_z0` from
 `particles.root`, so the file and the propagation are needed as the chain is today.
 
 ## The change
@@ -27,7 +29,9 @@ Writing the file costs nothing that this comparison resolves, so we did not writ
 `stack/patches/acts/particle-writer-perigee-outside-lock.patch` is against the ACTS fork at the commit of the
 tracking image. `writeT` first computes the perigee parameters of all particles of the event into a local vector, then
 takes the lock and fills the tree. The computation reads the configuration, the event context and the particle, and no
-other state of the writer. Formulas and order are unchanged.
+other state of the writer. Formulas and the order of particles in an event are unchanged. Events may enter the tree in another
+order, as between any two threaded runs. The field provider and the logger are now used by several threads at once. The DD4hep
+solenoid field and the default ACTS logger that we run allow this.
 
 For the measurement the patched class is a library in `LD_PRELOAD`, built by `bench/jobs/r01_writer_build.sh`. The
 image's ACTS is not rebuilt.
@@ -43,8 +47,10 @@ Job 62936865, one node each. Pandora ran once, on the node of the current writer
 | Packaging, 17 chunks | 7.7 | 8.0 |
 
 The CPU of tracking is 1.00 and 1.06 s per event, and the summed peak memory is 148 GiB in both. The fingerprints cover
-the tracking outputs except the large EDM4hep file, the tables and the published files. All 490 files are identical, with
-the current writer in the same job and with the one in job 62932746.
+the tracking outputs except the large EDM4hep file, the tables and the published files. All 490 files agree in content once events
+are sorted by number, with the current writer in the same job and with the one in job 62932746. Of the 330 parquet files 250 are also
+byte-identical; the other 80 are tracking tables with rows in completion order. ROOT files are compared by their trees, so
+histograms are not covered.
 
 ## Packed node
 
@@ -63,17 +69,18 @@ are replicas with other digitisation seeds, as on the chain page.
 | changed, 48 x 8 | 16.6 | 2.56 | 103% | 303 |
 | changed, 64 x 4 | 17.5 | 2.84 | 106% | 286 |
 
-At 64 runs the node is already full and the change gives nothing. The CPU per event rises steeply once the cores are full,
-so fewer runs are faster. The best layout of this scan is 48 runs of 4 threads. It takes 19% less node time than the
-current writer at 64 runs, and 65 GiB less memory. The layouts between 14 and 15 node-ms are one run each and
-close together, so the choice among them is not firm. The gain at a packed node is 3 node-ms. At the production
-layout it is 17, because there the lock leaves the node idle.
+Both writers ran at 64 runs of 4 threads, the present layout. There the change gives nothing, since the node is already
+full. With the changed writer fewer runs are faster, because the CPU per event rises steeply once the cores are full.
+The fastest run of the scan is at 48 x 4. It needs 65 GiB less memory than the current writer at the present
+layout, and the ledger has it as an observed row.
+
+This does not establish a packed gain. The 13.8 is the best of seven single runs, and the current writer did not run at 48 x 4. A repeat of both writers
+at both layouts on several nodes would settle it. Each such pool writes about 0.4 to 0.5 TB to scratch, which is
+over its quota now, so the repeat waits. Until then the chain total keeps the 16.9 node-ms of the chain page.
 
 The tracking files of the 16 golden runs, 240 in all, are identical in content to those of the current writer at the
 production layout. This holds for every row of the table. The parquet files of the tracking stage differ in their bytes, since threaded runs write rows in completion
 order. The [chain page](chain.md) describes this.
-
-With this row in place of the 16.9 node-ms of the chain page, the stages after Geant4 sum to 36.3 node-ms per event.
 
 ## What was not checked
 
