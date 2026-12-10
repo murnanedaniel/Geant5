@@ -7,7 +7,7 @@ configuration we would run, with the late limit and the readout window:
 - slab walk, lean e-/e+ step and zero-field shortcut
 - 25.5 ns limit and 25 ns readout window in the job
 
-Only changes with bit-identical output are considered. Nothing on this page is implemented.
+Only changes with bit-identical output are considered. The shares and estimates are from before any of the candidates was tried. What the tests gave is under [Tested since](#tested-since).
 
 ## Limit of this measurement
 
@@ -33,10 +33,10 @@ the callers or in the particles.
 ## Result
 
 - The work is spread out. The largest piece, the Bertini cascade, holds 9.9% of the event loop, and the ten largest without the user actions hold 62%.
-- The number of steps matters more than the cost of a single step. e-, e+ and photons in the calorimeters make 81% of the steps, each at less than the mean cost,
+- Most time goes into many cheap steps. e-, e+ and photons in the calorimeters make 81% of the steps, each at less than the mean cost,
   and take 58% of the event loop.
 - Four of the five candidates touch 16.5% of the event loop together, which is their upper bound. For the fifth, the walk in the HCal, we estimate 2.1% as the most it can save.
-  We expect 5% to 8.5% from all five together, which is an estimate.
+  The 18.6% used below is the sum of the two, so part of it is an estimate. We expect 5% to 8.5% from all five together, also an estimate.
 - This would take Geant4 from 122.2 to about 112 to 116 node-ms per event. Even the full 18.6% would leave about 100. The goal for the whole
   chain is 36, so exact changes of this kind do not reach it.
 
@@ -46,11 +46,11 @@ Shares are % of the event-loop CPU time. ECal, HCal and tracker columns split th
 
 | Piece of work | Share | ECal | HCal | Tracker | Mostly | Where an exact change is possible | Upper bound | Effort |
 |---|---|---|---|---|---|---|---|---|
-| Bertini cascade | 9.9 | 5.8 | 4.0 | 0.0 | neutrons | source patch. The time is spread over many small functions. The partner search has 3.5, the two balance checks 0.9, type lookups 0.9 | 5.3 | 2 weeks |
+| Bertini cascade | 9.9 | 5.8 | 4.0 | 0.0 | neutrons | source patch. The time is spread over many small functions. The partner search has 3.5, the two balance checks 0.9, type lookups 0.9 | 5.2 | 2 weeks |
 | Multiple scattering: scattering | 9.7 | 8.1 | 1.0 | 0.3 | e-, e+ | source patch: same formulas, several exponentials and logarithms per instruction | 4.5 | 1 to 2 weeks |
 | Field: integration and propagator | 7.5 | 4.1 | 0.9 | 2.0 | e-, e+ | plugin for the integration, source patch for the propagator | 5.2 | see candidates |
 | Step loop | 6.8 | 3.8 | 1.7 | 0.3 | e-, e+, photons | plugin: lean loop also for photons and neutrons outside the walk. For e- and e+ it is done | 2.1 | 1 week |
-| Relocation and touchables | 6.4 | 2.5 | 1.3 | 0.8 | e-, e+, photons | plugin, where a walk replaces the step. Elsewhere the next volume is needed | 1.4 | in the HCal walk |
+| Relocation and touchables | 6.4 | 2.5 | 1.3 | 0.8 | e-, e+, photons | plugin, where a walk replaces the step. Elsewhere the next volume is needed | 1.0 | in the HCal walk |
 | Distance to the boundary | 4.7 | 0.6 | 0.6 | 2.9 | photons | plugin: own voxel search | 2.7 | 1 to 2 weeks |
 | Multiple scattering: step limit | 4.5 | 3.5 | 0.8 | 0.1 | e-, e+ | source patch. We found no repeated work | not set | - |
 | Ionisation, bremsstrahlung: step length | 4.5 | 3.1 | 1.0 | 0.2 | e-, e+ | source patch: one table lookup for both processes | not set | - |
@@ -58,7 +58,7 @@ Shares are % of the event-loop CPU time. ECal, HCal and tracker columns split th
 | Slab walk: geometry | 3.8 | 3.6 | 0.2 | 0.0 | photons | plugin, it is our own code. We found no repeated work | not set | - |
 
 The shares are from the pass with the step log, and the pass without it agrees within 0.5 points for these rows. The user actions are 2.1% in the pass without the log.
-At most 1.1% could go there, by calling our own stepping actions directly from the loops. In the pass with the log they are 4.4%, because its own actions are in that number.
+In the pass with the log they are 4.4%, because its own actions are in that number.
 All 32 pieces are in `results/what-is-left-2026-12-10/62959784/rank_left.txt`.
 
 ## Steps or cost per step
@@ -82,8 +82,7 @@ with 32 events per worker, 512 in all.
 | no track (truth record, window, output, start of tracks) | - | 8.1 | - |
 
 Two groups have a high cost per step: neutrons in the ECals, where the cascade dominates, and particles other than photons and neutrons in the tracker, where the field
-integration does. Together they have 3.3% of the steps and 14% of the event loop. Elsewhere only fewer steps would give a large change, and for charged particles the
-physics models set the steps. Of the e- and e+ steps in the ECals, 15% end at a volume boundary. Multiple scattering, ionisation and bremsstrahlung limit
+integration does. Together they have 3.3% of the steps and 14% of the event loop. For charged particles the physics models set most steps. Of the e- and e+ steps in the ECals, 15% end at a volume boundary. Multiple scattering, ionisation and bremsstrahlung limit
 most others.
 
 ## Five candidates
@@ -101,7 +100,7 @@ most others.
    shortcut can use the known value where the whole step stays inside, with the operations of the stepper unchanged. The calls for the value take 1.45% and the stepper
    1.1%. The comparison code and the refusals of the [zero-field study](zero_field_steps.md) can be reused.
 2. Photons and neutrons make 301,000 boundary steps per event in the HCal, where the walk is not used. The 2.1% takes a
-   boundary step at the mean cost of a step in the HCal without its interaction, so it is an estimate and no strict bound. The walk needs stacks of flat layers. The ODD code builds the HCal with the same
+   boundary step at the mean cost of a step in the HCal without its interaction, so it is an estimate and no strict bound. Some discrete electromagnetic interactions are still in that mean cost. The walk needs stacks of flat layers. The ODD code builds the HCal with the same
    constructors as the ECals, and a geometry check has to confirm it. The muon system has another 1.0%, but its chambers are drift tubes, so the walk does not apply there.
 3. In zero field the functions of the propagator and the locator still take 3.3%, much of it for copies of the track state. An earlier count gave 0.42% for what an interface of
    Geant4 can reach, and that version was dropped. `G4PropagatorInField::ComputeStep` is not virtual, so more than that needs a patch in our own build. The kept state
@@ -109,8 +108,16 @@ most others.
 4. `G4VoxelNavigation` computes the transformation of every candidate volume again in each call. `G4Navigator` accepts another voxel navigation, so
    prepared transformations are possible without a patch. Charged particles would keep the stock code, because their step limit reads the safety.
 5. `G4UrbanMscModel::SampleCosineTheta` takes 3.9% and evaluates up to ten exponentials and logarithms, several of them independent of each other. The fluctuation model
-   has a loop with one division per random number. Two values per instruction with the same operations give the same bits. How much this saves is the least certain
+   has a loop with one division per random number. Two values per instruction with the same operations should give the same bits, which a test has to confirm. How much this saves is the least certain
    number in the table. A replay of recorded calls would tell in a day.
+
+## Tested since
+
+- Candidate 5 is stopped. A [replay](short_tests.md) with two values per instruction saves at most 0.6% of an event for the scattering angle and nothing for the fluctuation loop.
+  We had asked for 1.0%. The 7.1% in the table is the whole time of these functions, and most of it cannot go this way.
+- Without candidate 5 the estimate for the other four is 4% to 6.5%. Against the official figure this gives 115 to 118 node-ms per event.
+
+## Order
 
 We would start with the constant field, because its check exists. The short tests for the HCal walk and for the scattering angle can run beside it.
 
@@ -125,7 +132,7 @@ Without the limit and the window, against the official figure:
 |---|---|---|
 | Geant4 today, official | 122.2 | measured ([page](stacked_total.md)) |
 | with the expected savings | 112 to 116 | estimate |
-| with the full 18.6% | 100 | most that the five can give |
+| with the full 18.6% | 100 | four bounds and one estimate |
 
 The shares were measured with the limit and the window. Without them neutrons take more time, and we expect the share of the five candidates to be smaller, so this table is probably on the
 optimistic side. The event loop is 96% of the node time, which is included.
@@ -134,7 +141,7 @@ With the limit and the window, a projection. No run has timed this configuration
 
 | | Node-ms per event | Kind |
 |---|---|---|
-| Geant4 today | about 98 | 113.0 for the full stack with limit and window ([hill climb](../hill_climb.md)), times the ratio 0.864 of the three exact changes, which was measured without them |
+| Geant4 today | about 98 | 113.0 for the full stack with limit and window ([hill climb](../hill_climb.md)), times the ratio 0.864 of the three exact changes, which was measured without them. We have not checked that it also holds with them |
 | with the expected savings | 90 to 93 | estimate on top of the projection |
 
 The limit and the window are not accepted, and the official figure does not contain them.
@@ -158,4 +165,4 @@ The lost samples are described at the top of the page. In addition:
 python3 bench/telemetry/rank_left.py stacks_ctx.tsv.gz --cg stacks_cg.tsv.gz --steps plugin_steps/w*.json --top 40 --leaves 6
 ```
 
-The step counts by region, particle and process are in `steps.csv`. The job used 0.22 node-hours.
+The step counts by region, particle and process are in `steps.csv`. The job used 0.22 node-hours (`sacct`).
