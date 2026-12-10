@@ -44,7 +44,9 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
                 # result /tmp/g5flags_$USER/<label>.tgz, for later steps of the same node
                 fd="/tmp/g5flags_$USER"; mkdir -p "$fd/base"
                 [ -d "$fd/base/madgraph_process" ] || tar -xzf "$tb" -C "$fd/base"
-                printf 'exec bash "%s" flags "%s" "%s" "%s"\n' "$gen/gen_build_process.sh" "$fd/base" \
+                # "#borncache <labels>" applies bench/generation/gen_born_cache.py to these builds.
+                bc=0; sed -n 's/^#borncache //p' "$gen/$plan" | tr ' ' '\n' | grep -qx "$label" && bc=1
+                printf 'export G5_BORN_CACHE='"$bc"'; exec bash "%s" flags "%s" "%s" "%s"\n' "$gen/gen_build_process.sh" "$fd/base" \
                     "$fd/$label.tgz" "$rest" > "$fd/$label.sh"
                 ( cd "$fd" && G5_G4DATA=/tmp G5_MOUNTS="$fd" "$repo/stack/run_in_image.sh" bash "$fd/$label.sh" ) \
                     > "$res/$label.log" 2>&1 < /dev/null

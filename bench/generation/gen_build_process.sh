@@ -19,6 +19,7 @@ set -uo pipefail
 stage="${1:?output|grids}"
 work="${2:?work dir}"
 arg="${3:?cards tarball (output) or result tarball (grids)}"
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 sp=/spack/opt/spack/linux-x86_64
 mg="$(ls -d $sp/madgraph5amc-* | head -1)"
 mkdir -p "$work" && cd "$work" || exit 2
@@ -134,6 +135,11 @@ flags)
     if [ "${G5_NOSTRIP:-0}" = 1 ]; then
         sed -i 's/^\tstrip madevent_mintMC$/\ttrue/' madgraph_process/SubProcesses/makefile_fks_dir
         mark "strip of madevent_mintMC removed"
+    fi
+    # G5_BORN_CACHE=1 applies gen_born_cache.py (repeated Born evaluations are copied) before the compilation.
+    if [ "${G5_BORN_CACHE:-0}" = 1 ]; then
+        python3 "$here/gen_born_cache.py" madgraph_process || { mark "Born cache not applied"; exit 1; }
+        mark "Born cache applied, MadGraph $(grep -o '"madgraph": "[^"]*"' madgraph_process/born_cache.json)"
     fi
     n0=$(ls madgraph_process/SubProcesses/P*/GF*/mint_grids | wc -l)
     # make does not rebuild an object when only the flags change: remove what was compiled in the process. The
