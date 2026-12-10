@@ -1,0 +1,12 @@
+5c41fdeb678013d6058c77e701b319fbb5038b06
+ M docs/benchmarks/electron_step.md
+ M docs/benchmarks/readout_window.md
+ M docs/benchmarks/zero_field_steps.md
+ M docs/ideas.md
+?? results/combination-2026-12-10/
+7f945b9b1e7323fbe916d77017ddd7e77153122ec6d69a46fd3cd29a1cb5c7f0  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/install/comb3/libGeant5Bench.so
+d6efb2673f866b0f3f80f70c388cf22f8c59794c35f94bb9cd3d5257b7822d8b  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/builds/pgo-tls-name-tracks-5dfb0389dbec.tar
+4314d80e4cc5e670636eca5a060b7641efd54e2adae4fdadc39e502052bdc87f  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/builds/pgo-tls-name-tracks-5dfb0389dbec-mt.tar
+a38a3e5cf80fc775f837b22826379060157b190761fe3449703dd83198a310bf  /tmp/g5wp10zi/1000.hepmc3
+ref: --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --late-limit 25.5 --readout-window 25
+cand: --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --late-limit 25.5 --readout-window 25 --steering-arg=--zero-field --steering-arg=on

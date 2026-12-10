@@ -1,0 +1,7 @@
+f41308084fa5684a76b92d33ec549ead493c7c06
+319a20c39b5306b61019be00495dd41434cd9f36f4497fd9b465437c1a4e323d  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/install/comb2/libGeant5Bench.so
+d6efb2673f866b0f3f80f70c388cf22f8c59794c35f94bb9cd3d5257b7822d8b  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/builds/pgo-tls-name-tracks-5dfb0389dbec.tar
+4314d80e4cc5e670636eca5a060b7641efd54e2adae4fdadc39e502052bdc87f  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/builds/pgo-tls-name-tracks-5dfb0389dbec-mt.tar
+a38a3e5cf80fc775f837b22826379060157b190761fe3449703dd83198a310bf  /tmp/g5wp10zi/1000.hepmc3
+ref: --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --late-limit 25.5 --readout-window 25
+cand: --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --late-limit 25.5 --readout-window 25 --steering-arg=--zero-field --steering-arg=on

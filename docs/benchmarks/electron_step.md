@@ -144,3 +144,23 @@ fault. The innermost function is known in both groups, and its shares agree with
 
 The magnetic field is exactly zero in these volumes, and the propagator integrates all the same. This is the target of the
 next stage, in the idea register as X34.
+
+## Navigation in the ECals after X34
+
+A slab navigator (X23) could at most remove the navigation inside the ECals. We profiled again with the slab walk, the lean
+loop, the zero-field shortcut and the truth arrays (job 62953993, 463,669 samples, of which 120,307 without outer frames are
+left out). `bench/telemetry/navigation_share.py` gives, in % of the event loop:
+
+| Particle | All its steps in the ECals | Navigation | Parts |
+|---|---|---|---|
+| e- and e+ | 30.4 | 3.25 ± 0.03 | locate 1.33, safety 1.04, step 0.89 |
+| photon | 8.2 | 1.57 | 0.79 of it inside the slab walk |
+| neutron | 12.2 | 0.92 | 0.47 of it inside the slab walk |
+| others | 4.2 | 0.40 | |
+
+The uncertainty is that of the sample count alone. The same script gives 2.99 for e- and e+ on the profile before X34 (job 62947216), where the table above has 3.2 from an
+earlier count. We have not found the reason for that difference of 0.2.
+
+3.25% is a bound and not an estimate. A slab navigator still has to compute the distance to the next plane and the safety, and
+Geant4 still needs the touchable of the new volume. In the same profile the propagator's own function and the intersection locator in the zero-field volumes take 2.4%
+together, as before X34.
