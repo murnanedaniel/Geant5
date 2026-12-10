@@ -40,7 +40,7 @@ def main():
     if a.events_per_file:
         both = [n for n in both if n % a.events_per_file[0] == n % a.events_per_file[1]]
     diff = [n for n in both if r[n] != c[n]]
-    res = {"reference": a.reference, "candidate": a.candidate, "events_compared": len(both),
+    res = {"reference": a.reference, "candidate": a.candidate, "events_per_file": a.events_per_file, "events_compared": len(both),
            "events_differing": len(diff), "first_differing_events": diff[:10],
            "events_only_in_reference": len(set(r) - set(c)), "events_only_in_candidate": len(set(c) - set(r)),
            "collections_per_event": sorted({len(r[n]) for n in both} | {len(c[n]) for n in both})}

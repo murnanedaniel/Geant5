@@ -1,0 +1,17 @@
+{
+ "reference": "build-s01-16x8/fingerprint_layoutgate_16x8.json",
+ "candidate": "build-s01-32x8/fingerprint_layoutgate_32x8.json",
+ "events_per_file": [
+  16,
+  8
+ ],
+ "events_compared": 128,
+ "events_differing": 0,
+ "first_differing_events": [],
+ "events_only_in_reference": 0,
+ "events_only_in_candidate": 0,
+ "collections_per_event": [
+  37
+ ],
+ "identical": true
+}
