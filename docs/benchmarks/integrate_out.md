@@ -77,7 +77,7 @@ same check.
 In the shadow mode Geant4 makes all its steps. For each flight the walk is computed first, the state is restored, and the
 prediction is compared with what Geant4 then does. Every number is compared bit by bit: position, direction, energy,
 global, local and proper time, track length, velocity, previous step, interaction-length counters, mean free paths, state of
-the random engine, volume and transform. Golden events 0 to 7, image build (job 62942751):
+the random engine, volume and transform. Golden events 0 to 7, image build (job 62943620):
 
 | | Photons | Neutrons | Photons, 25.5 ns limit | Neutrons, 25.5 ns limit |
 |---|---|---|---|---|
@@ -97,21 +97,29 @@ Whole events with the walk are bit-identical to the same build without it, in al
 
 | Build | Threads | Time limit | Events | Events that differ | Job |
 |---|---|---|---|---|---|
-| image | 1 | none and 25.5 ns | 8 | 0 | 62942751 |
-| image | 1 | none | 256 | 0 | 62942752 |
-| image | 1 | 25.5 ns | 256 | 0 | 62942752 |
-| combined | 16 processes x 16 | 25.5 ns | 256 | 0 | 62942752 |
-| full stack | 1 | none | 256 | 0 | 62942752 |
-| full stack | 1 | 25.5 ns | 256 | 0 | 62942752 |
-| full stack | 16 processes x 16 | none | 256 | 0 | 62942752 |
-| full stack | 16 processes x 16 | 25.5 ns | 256 | 0 | 62942752 |
+| image | 1 | none and 25.5 ns | 8 | 0 | 62943620 |
+| image | 1 | none | 256 | 0 | 62943622 |
+| image | 1 | 25.5 ns | 256 | 0 | 62943622 |
+| combined | 16 processes x 16 | 25.5 ns | 256 | 0 | 62943622 |
+| full stack | 1 | none | 256 | 0 | 62943622 |
+| full stack | 1 | 25.5 ns | 256 | 0 | 62943622 |
+| full stack | 16 processes x 16 | none | 256 | 0 | 62943622 |
+| full stack | 16 processes x 16 | 25.5 ns | 256 | 0 | 62943622 |
 
 The full stack is the profile-guided build of PR 55. With the limit we also tested it with the photon walk alone. The
 combined build takes the place of the image build in the threaded test, because the image has no DD4hep with a seed per event.
 
-A walk that is switched off by mistake would also be identical. In the first job the Geant4 steps and the planes crossed were
-counted in every run. In the second job the logs stayed on the nodes, and the evidence is the CPU time: 6 to 16%
-below the reference in every pool with the walk.
+A walk that is switched off by mistake would also be identical, so the jobs save the counts of every run. The walk was on in every
+candidate run and off in every reference run. In the 256 events with one thread and the limit:
+
+| | Photons | Neutrons |
+|---|---|---|
+| Walks | 76,691,398 | 10,723,983 |
+| Planes crossed | 1,200,079,264 | 263,464,089 |
+
+The window limit stopped 3,067,415 tracks, with the walk and without it. The image build and the full stack give the same counts.
+
+We ran the same tests before the checks of the assumptions were added (jobs 62942751 and 62942752). All comparisons were identical there too.
 
 The identity holds for builds without fused multiply-add. A build for `znver3` that fuses has to be tested again.
 
@@ -157,19 +165,21 @@ test: it has no rounding difference that a test would have to judge. The code of
 
 ### Time
 
-The reference is the same build without the walk, in the same job (62942752). The one-thread rows are the CPU time of the event
-loop for 256 events, 8 per process.
+The reference is the same build without the walk, in the same job. The ratios are for the CPU time of the event loop,
+with one thread and 256 events. We measured them in two jobs.
 
-| Build | Walk | CPU time ratio | Mean log ratio |
+| Build | Walk | Job 62942752 | Job 62943622 |
 |---|---|---|---|
-| full stack, 25.5 ns limit | photons | 0.902 | -0.104 ± 0.002 |
-| full stack, 25.5 ns limit | both | 0.877 | -0.132 ± 0.002 |
-| full stack, no limit | both | 0.860 | -0.152 ± 0.002 |
-| image, 25.5 ns limit | both | 0.858 | -0.154 ± 0.002 |
-| image, no limit | both | 0.845 | -0.169 ± 0.002 |
+| full stack, 25.5 ns limit | photons | 0.902 | 0.899 |
+| full stack, 25.5 ns limit | both | 0.877 | 0.874 |
+| full stack, no limit | both | 0.860 | 0.859 |
+| image, 25.5 ns limit | both | 0.858 | 0.846 |
+| image, no limit | both | 0.845 | 0.849 |
 
-With 16 processes of 16 threads on a whole node we ran four pools of 1,024 events one after the other, in the order limit,
-walk, walk, limit:
+The standard error of the mean log ratio is 0.002 to 0.003 in each job. The two jobs differ by up to 1.2 points, so the error within one job is too small.
+
+With 16 processes of 16 threads on a whole node we ran four pools one after the other, in the order limit,
+walk, walk, limit. Each pool has 1,024 events (job 62942752):
 
 | Full stack, 25.5 ns limit | CPU s per event | Node-ms per event, steady |
 |---|---|---|

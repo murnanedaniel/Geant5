@@ -5,7 +5,7 @@
 # (shadow mode, bit by bit), and whole events of the walk against stock, with and without the 25.5 ns limit.
 source /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/env_walk.sh
 EV="$(seq -s " " ${FIRST:-0} ${1:-7})"; D=/tmp/g5wp10_ex8_${SLURM_JOB_ID:-${DRY:-dry}}; res=$G5_RESULTS/exact8_${SLURM_JOB_ID:-${DRY:-dry}}; mkdir -p $D $res
-cd $G5_REPO_DIR; export G5_PLUGIN_PATH=$W/wp10/install/exact2; { git rev-parse HEAD; git status --short; sha256sum $G5_PLUGIN_PATH/*.so; } | tee $res/code.txt
+cd $G5_REPO_DIR; export G5_PLUGIN_PATH=$W/wp10/install/exact4; { git rev-parse HEAD; git status --short; sha256sum $G5_PLUGIN_PATH/*.so; } | tee $res/code.txt
 if [ -z "${DRY:-}" ]; then source bench/jobs/node_setup.sh; set +u; else export G5_G4DATA=$W/wp0/cache/g4data G5_MOUNTS="$G5_WORK:$G5_SCRATCH:$G5_EXTRA_MOUNTS:/tmp"; fi
 $G5_ANALYSIS_PYTHON - $D $G5_INPUT $EV <<'P' || exit 1
 import sys
