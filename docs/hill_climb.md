@@ -31,7 +31,7 @@ other rows are imported from earlier ColliderML studies, with the timing convent
 | Geant4, profile-guided build with `initial-exec` TLS, at 16 x 16 threads | 172.1 | measured, bit-identical to the same build at 16 x 8 (256 events on the seeding patch) | 20,914 events per node-hour, long run, 156 GiB summed RSS; the same build at 16 x 8 in the same job 195.4 ([build level](benchmarks/build_level.md)) |
 | Geant4, the full stack (name order, TBB allocator) at 16 x 16 threads | 164.5 | measured, bit-identical to the same build at 16 x 8 (256 events on the seeding patch), which has the same hits as stock under decision 0008 | 21,890 events per node-hour, long run, 84 GiB summed RSS; the same build at 16 x 8 in the same job 186.2 ([build level](benchmarks/build_level.md)) |
 | Geant4, the full stack at 16 x 16 threads with the slab walk of photons and neutrons | 143.9 | measured, bit-identical to the same build without the walk (256 events, one thread and 16 x 16 on the seeding patch) | 25,016 events per node-hour, long run, 85 GiB summed RSS; the same build without the walk in the same job 164.9 ([slab walk](benchmarks/integrate_out.md)) |
-| Geant4, the same with the lean step loop for e- and e+ | 142.1 | measured, bit-identical to the same build without the loop (4,096 new events, 16 x 16 on the seeding patch) | 25,327 events per node-hour, long run, 85 GiB summed RSS; without the loop in the same job 142.7 ([lean step](benchmarks/electron_step.md)) |
+| Geant4, the same with the lean step loop for e- and e+ | 142.1 | measured, bit-identical to the same build without the loop (4,096 new events, 16 x 16 on the seeding patch) | 25,327 events per node-hour, long run, 85 GiB summed RSS; without the loop in the same job 142.7, CPU time 1.9% less. The saving of node time is unresolved, so the row is not in the total below ([lean step](benchmarks/electron_step.md)) |
 | Geant4, the full stack at 16 x 8 threads with every track stopped after 25.5 ns of retarded time, for the 25 ns readout window | 141.6 | measured; in the gate of decision 0010 the truth particles fail (-0.71%) and 47 of 66 quantities stay unresolved at 0.1%; not accepted and not in the total below | 25,427 events per node-hour, long run; the same build without the limit in the same job 183.5; not timed at 16 x 16 ([readout window](benchmarks/readout_window.md)) |
 | Geant4, as shipped (earlier figure) | 552 | withdrawn | 6,517 events per node-hour in a run of 32 events per process, see issue #12 |
 | Geant4, first optimisation round | 165 | withdrawn | 21,846 events per node-hour; a short run as well, and not yet shown equivalent to stock |
@@ -61,15 +61,13 @@ one collection in another order, which decision 0008 accepts. With the changed s
 Geant4 on all hardware threads brings it to 239.2, 6.6 times the budget. With the slab walk of photons and neutrons, which
 keeps the output bit-identical, it is 218.6, 6.1 times the budget. With the generator rebuilt with Ninja it is 199.9,
 5.6 times the budget. With that generator compiled at `-O3`, which keeps its events, it is 197.3, 5.5 times the budget.
-With the lean step loop for e- and e+ it is 195.5, 5.4 times the budget. Only 0.6 node-ms of this last change was measured within one job. The rest is the
-difference between two long runs of the same configuration.
 
 | Packed chain today | node-ms per event |
 |---|---|
 | Generation, process rebuilt with Ninja, `-O3` | 28.3 |
-| Geant4: three exact speedups, link-time optimisation, profile guidance, TLS preload, name order, TBB allocator, 16 x 16 threads, slab walk, lean step loop for e- and e+ | 142.1 |
+| Geant4: three exact speedups, link-time optimisation, profile guidance, TLS preload, name order, TBB allocator, 16 x 16 threads, slab walk | 143.9 |
 | Stages after Geant4, changed code | 25.1 |
-| Total | 195.5 |
+| Total | 197.3 |
 
 The stages after Geant4 were timed in one job (62938932), as one chain on one node. The pauses between stages are
 left out; with them it is 26.1. The timings are from before a fix for calorimeter collections that are empty in the
@@ -79,8 +77,8 @@ first 64 events of a file ([after Geant4](benchmarks/after_geant4.md)). The publ
 A changed particle writer is left out. In this chain, at 64 runs per node, it made tracking slower, 12.1 against 9.5
 node-ms ([particle writer](benchmarks/particle_writer.md)).
 
-The Geant4 figure is from job 62948023, one run. Without the lean step loop, three long runs gave 140.0 to 143.9
-([table](benchmarks/electron_step.md#time)). Without the walk as well, two gave 164.9 and 164.5. With 8 threads per process it measured 186.2 in job 62937844. In job
+The Geant4 figure is from job 62943469, one run. Two more long runs of the same configuration gave 140.0 and 142.7
+([table](benchmarks/electron_step.md#time)). Without the walk, two gave 164.9 and 164.5. With 8 threads per process it measured 186.2 in job 62937844. In job
 62928027 it measured 185.5, next to 240.3 for the combined exact build. The profile was trained on 64 golden events outside the gate events.
 
 Disk: 1.76 MB per event as written today, about 1.0 MB as a lossless compact copy.

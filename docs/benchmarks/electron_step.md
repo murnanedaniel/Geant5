@@ -5,8 +5,8 @@ gives them a tracking manager of their own (`G5ElectronManagerPhysics` in `bench
 same order, with the same random numbers, and leaves out the calls whose result is known beforehand. The output was bit-identical to
 the same run without it in every comparison below.
 
-In the official configuration, which has the slab walk but no time limit and no null field, it saves about 2% of the Geant4 CPU time. The node time
-fell by 2.8 ± 0.6% in short pools, but only by 0.4% in the one long run.
+In the official configuration, which has the slab walk but no time limit and no null field, it saves about 2% of the Geant4 CPU time. The saving of
+node time is unresolved at full length: 0.4% in one pair of long pools, against 2.8 ± 0.6% in short pools.
 This is stage one of X25 in the [idea register](../ideas.md). Result files are in `results/electron-step-2026-12-09/`.
 
 ## What is left out
@@ -96,8 +96,25 @@ The long run has 1,024 events per worker. One pool without the option and one wi
 | Node time, without start-up | 138.3 node-ms | 137.2 node-ms | -0.8% |
 | CPU time of the event loop | 34.06 s | 33.41 s | -1.9% |
 
-The CPU saving agrees with the short pools. Most of it did not become node time: the threads were busy for 96.2% of the event
-loop without the option and for 95.1% with it. We do not know the reason. With one pool each the long run gives no error for the change.
+The CPU saving agrees with the short pools. The saving of node time is unresolved: with one pool each, the long run gives no error for the change.
+
+The threads were busy for 96.2% of the event loop without the option and for 95.1% with it. We split the rest with the stored times of each worker
+(`bench/thread_time.py`), in seconds of thread time per event:
+
+| Long run | CPU | Wait between events | Ends of the run | Largest wait of one worker |
+|---|---|---|---|---|
+| Without the option (62948023) | 34.06 | 0.25 | 1.11 | 0.37 |
+| With the option (62948023) | 33.41 | 0.65 | 1.06 | 1.73 |
+| No walk (62943469) | 38.56 | 0.68 | 1.33 | 1.76 |
+| Walk (62943469) | 33.68 | 0.50 | 1.06 | 1.04 |
+| Walk, limit and null field (62943469) | 22.24 | 0.25 | 0.74 | 0.46 |
+
+The end of the run is not the cause, it takes the same share in both pools. The extra wait is in the loop, and in a part of the workers. Five of them waited for
+more than 1 s per event. Six waited for about 0.2 s, as in the pool without the option. The slowest configuration of the table has such workers as well, and
+the fastest has none. So we see no sign that the wait grows when the steps get faster. The stored times can not tell a lock from a thread that did not get a core.
+
+In the short pools with 64 events per worker, the threads are busy for only 80% of the loop, because each worker waits long for its last events. Their node time
+therefore depends on single long events.
 
 Three long runs of the official configuration without the option, start-up included:
 
