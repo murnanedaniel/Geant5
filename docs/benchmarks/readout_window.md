@@ -329,7 +329,7 @@ The order of the contributions matters, because the calorimeter digitiser takes 
 
 On the 256 golden events we compared the events with those of the same Geant4 run followed by the tool. `bench/gate/bitwise.py`
 compares the bytes of every stored field in 37 collections, links and order included. It leaves out the time stamp of the event
-header and the generator parameters. All events are bit-identical (job 62948802). The ROOT
+header and the generator parameters. All events are bit-identical (job 62950592). The ROOT
 files themselves differ slightly in size.
 
 | Full stack with the slab walk | 32 processes, one thread | 16 processes x 16 threads |
@@ -337,10 +337,11 @@ files themselves differ slightly in size.
 | with the 25.5 ns limit | identical | identical |
 | without a limit | identical | identical |
 
-When the tool runs again on the windowed file, nothing changes.
+When the tool runs again on the windowed file, nothing changes. The long runs below used an earlier version of the action. It
+passed the same tests (jobs 62948802 and 62948574) and didn't check the owner of every hit yet.
 
 At 25 ns no hit lost its particle in these events. To test that part we also used narrower windows, down to 0.02 ns, on 16
-events with the image build (job 62948574). At 0.02 ns up to 129 contributions per event move to an ancestor. All 96
+events with the image build (same job). At 0.02 ns up to 129 contributions per event move to an ancestor. All 96
 comparisons are bit-identical. No tracker hit moved to another particle and no particle was re-attached, even in the narrowest
 window. So those two branches are not tested here.
 
@@ -359,8 +360,9 @@ resolve a cost. Most of that spread is the wait for the last process. Without
 start-up and this wait the means are 105.4 and 105.5. The CPU time is 0.3% lower with the window, which is also
 within the spread.
 
-The action also measures its own time, 0.05 thread-seconds per event. If all 256 threads of the node are busy, that is about
-0.2 node-ms. This is an estimate from the thread time. The 4.6 of the separate step is a measured wall time that includes the
+The action also measures its own time. In the long runs it was 0.053 thread-seconds per event. If all 256 threads of the node are
+busy, that is about 0.2 node-ms. With the owner check it takes 1.6 to 1.8 times as long on the golden events, so we expect
+about 0.35 node-ms for the current version. This is an estimate from the thread time. The 4.6 of the separate step is a measured wall time that includes the
 start-up of its processes and the reading and writing of the file.
 
 | Per event, 16 x 16 threads | Without the window | With it |
