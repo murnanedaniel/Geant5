@@ -34,6 +34,7 @@
 #include <G4Event.hh>
 #include <G4HCofThisEvent.hh>
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -90,8 +91,11 @@ namespace dd4hep {
         return -1;
       }
 
-      // Removes the late particles. orphan[track] is 1 for a Geant4 track whose particle was removed.
-      void filterParticles(Geant4ParticleMap& map, Counts& n, std::vector<char>& orphan) const {
+      // Who owns the hits of a Geant4 track after the filter. A track that is not in the record is UNKNOWN.
+      enum Owner : char { UNKNOWN = 0, KEPT, MOVED, NOBODY };
+
+      // Removes the late particles and fills the owner of every track.
+      void filterParticles(Geant4ParticleMap& map, Counts& n, std::vector<char>& owner) const {
         Particles& all = map.particleMap;
         n.particlesIn += long(all.size());
         std::vector<int> to(all.empty() ? 0 : std::size_t(all.rbegin()->first) + 1, -1);  // new id, -1 if removed
@@ -99,13 +103,20 @@ namespace dd4hep {
         for (const auto& [id, p] : all) {
           if (id < 0) except("a particle with a negative id");
           const double t = float(p->time / CLHEP::ns);
-          if (retarded(t, p->vsx / CLHEP::mm, p->vsy / CLHEP::mm, p->vsz / CLHEP::mm) <= m_window) to[id] = next++;
+          // As in the tool: only a particle that is past the window leaves, so one without a valid time stays.
+          if (!(retarded(t, p->vsx / CLHEP::mm, p->vsy / CLHEP::mm, p->vsz / CLHEP::mm) > m_window)) to[id] = next++;
         }
         n.particlesOut += next;
-        if (next == int(all.size()) && next == int(to.size())) return;
+        // The tracks come in increasing order, so the last one gives the size.
+        if (!map.equivalentTracks.empty()) owner.assign(std::size_t(std::max(0, map.equivalentTracks.rbegin()->first)) + 1, UNKNOWN);
+        auto known = [&](int q) { return q >= 0 && q < int(to.size()) && all.count(q); };
+        if (next == int(all.size()) && next == int(to.size())) {
+          for (const auto& [track, id] : map.equivalentTracks)
+            if (track >= 0 && known(id)) owner[track] = KEPT;
+          return;
+        }
         // Links, in the old ids of the map and the new ids of the sets.
         std::map<int, std::set<int>> parents, daughters;
-        auto known = [&](int q) { return q >= 0 && q < int(to.size()) && all.count(q); };
         for (const auto& [id, p] : all) {
           if (to[id] < 0) continue;
           std::set<int>&up = parents[id], &down = daughters[to[id]];
@@ -129,14 +140,15 @@ namespace dd4hep {
         // Tracks of removed particles.
         std::map<int, int> heir;
         for (auto& [track, id] : map.equivalentTracks) {
-          if (id < 0 || id >= int(to.size())) continue;
-          if (to[id] >= 0) { id = to[id]; continue; }
+          if (!known(id)) continue;
+          if (to[id] >= 0) {
+            id = to[id];
+            if (track >= 0) owner[track] = KEPT;
+            continue;
+          }
           auto h = heir.find(id);
           if (h == heir.end()) h = heir.emplace(id, nearestKept(all, to, id)).first;
-          if (track >= 0) {
-            if (track >= int(orphan.size())) orphan.resize(std::size_t(track) + 1, 0);
-            orphan[track] = h->second < 0 ? 2 : 1;
-          }
+          if (track >= 0) owner[track] = h->second < 0 ? NOBODY : MOVED;
           id = h->second;
         }
         Particles kept;
@@ -150,13 +162,15 @@ namespace dd4hep {
         all.swap(kept);
       }
 
-      bool relinked(const std::vector<char>& orphan, int track) const {
-        if (track < 0 || track >= int(orphan.size()) || !orphan[track]) return false;
-        if (orphan[track] == 2) except("a hit in the window has no kept ancestor");
-        return true;
+      // Every hit that stays needs an owner that stays. The tool stops in the same two cases.
+      bool relinked(const std::vector<char>& owner, int track) const {
+        const char o = track < 0 || track >= int(owner.size()) ? char(UNKNOWN) : owner[track];
+        if (o == UNKNOWN) except("a hit in the window belongs to track %d, which is not in the truth record", track);
+        if (o == NOBODY) except("a hit in the window has no kept ancestor");
+        return o == MOVED;
       }
 
-      void filterTracker(Geant4HitCollection& coll, Counts& n, const std::vector<char>& orphan) const {
+      void filterTracker(Geant4HitCollection& coll, Counts& n, const std::vector<char>& owner) const {
         std::vector<Geant4Tracker::Hit*> hits = coll.releaseHits<Geant4Tracker::Hit>();
         coll.clear();
         n.trackerIn += long(hits.size());
@@ -164,13 +178,13 @@ namespace dd4hep {
           const double t = float(h->truth.time / CLHEP::ns);
           const auto& x = h->position;
           if (retarded(t, x.x() / CLHEP::mm, x.y() / CLHEP::mm, x.z() / CLHEP::mm) > m_window) { delete h; continue; }
-          n.trackerRelinked += relinked(orphan, h->truth.trackID);
+          n.trackerRelinked += relinked(owner, h->truth.trackID);
           coll.add(h);
           ++n.trackerOut;
         }
       }
 
-      void filterCells(Geant4HitCollection& coll, Counts& n, const std::vector<char>& orphan) const {
+      void filterCells(Geant4HitCollection& coll, Counts& n, const std::vector<char>& owner) const {
         std::vector<Geant4Calorimeter::Hit*> hits = coll.releaseHits<Geant4Calorimeter::Hit>();
         coll.clear();
         n.cellsIn += long(hits.size());
@@ -182,7 +196,7 @@ namespace dd4hep {
           for (std::size_t i = 0; i < h->truth.size(); ++i) {
             auto& c = h->truth[i];
             if (retarded(float(c.time / CLHEP::ns), x, y, z) > m_window) continue;
-            n.contribRelinked += relinked(orphan, c.trackID);
+            n.contribRelinked += relinked(owner, c.trackID);
             sum += float(c.deposit / CLHEP::GeV);
             if (kept != i) h->truth[kept] = c;
             ++kept;
@@ -206,17 +220,19 @@ namespace dd4hep {
         const auto t0 = std::chrono::steady_clock::now();
         if (g_events.fetch_add(1) == 0) g_window.store(m_window);
         G4HCofThisEvent* hce = event->GetHCofThisEvent();
-        if (m_window > 0 && hce) {
+        if (m_window > 0) {
           auto* map = context()->event().extension<Geant4ParticleMap>(false);
           if (!map || !map->isValid()) except("no truth record at the end of the event");
           Counts n;
-          std::vector<char> orphan;
-          filterParticles(*map, n, orphan);
-          for (int i = 0; i < int(hce->GetNumberOfCollections()); ++i) {
+          std::vector<char> owner;
+          filterParticles(*map, n, owner);
+          // GetNumberOfCollections counts the filled slots only, so the loop runs over all of them.
+          for (int i = 0; i < (hce ? int(hce->GetCapacity()) : 0); ++i) {
+            if (!hce->GetHC(i)) continue;
             auto* coll = dynamic_cast<Geant4HitCollection*>(hce->GetHC(i));
             if (!coll) except("collection %d is not one of DD4hep", i);
-            if (coll->type().type() == typeid(Geant4Tracker::Hit)) filterTracker(*coll, n, orphan);
-            else if (coll->type().type() == typeid(Geant4Calorimeter::Hit)) filterCells(*coll, n, orphan);
+            if (coll->type().type() == typeid(Geant4Tracker::Hit)) filterTracker(*coll, n, owner);
+            else if (coll->type().type() == typeid(Geant4Calorimeter::Hit)) filterCells(*coll, n, owner);
             else except("collection %s has a type this action does not know", coll->GetName().c_str());
           }
           const long v[12] = {n.particlesIn, n.particlesOut, n.reattached, n.trackerIn, n.trackerOut, n.cellsIn, n.cellsOut,
