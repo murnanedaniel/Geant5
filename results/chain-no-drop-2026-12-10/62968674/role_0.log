@@ -1,0 +1,38 @@
+7ae555f3ab1b7e12ba3f823964c4d33ab6a22828
+584e8fb8ada1276462d95b9884206bb7e5b8c9c1a7cb47e091fa780b771d166a  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/perigee/built/libRootParticleWriter.so
+arms: drop
+arm: 108 GB held, 457 GB to write, 565 in total, limit 570
+4294967296 bytes (4.3 GB, 4.0 GiB) copied, 4.56747 s, 940 MB/s
+[19:28:57 nid005041] stage drop_digi
+before digi: 108 GB held in 2 folders, 139 GB to write, limit 570
+page cache drop: 64 files in 0.0 s; before: free 493 GiB, page cache 1 GiB; after: free 493 GiB, page cache 1 GiB
+stage digi: 1024 files and 64 logs checked, 0 problems
+drop_digi.json                 4.75 |   0.60   4.56  -0.55     0.02   0.12 |  0.27  4.87  0.00   0.02 | 5%
+drop_digi: 139 GB on scratch
+[19:34:14 nid005041] stage drop_pandora
+before pandora: 247 GB held in 2 folders, 82 GB to write, limit 570
+page cache drop: 1280 files in 5.4 s; before: free 410 GiB, page cache 75 GiB; after: free 461 GiB, page cache 29 GiB
+stage pandora: 128 files and 64 logs checked, 0 problems
+drop_pandora.json              4.61 |   0.12   3.96   0.25     0.01   0.27 |  0.03  4.11  0.04   0.01 | 4%
+drop_pandora: 221 GB on scratch
+[19:39:26 nid005041] stage drop_tables
+before tables: 329 GB held in 2 folders, 108 GB to write, limit 570
+page cache drop: 1472 files in 10.6 s; before: free 355 GiB, page cache 124 GiB; after: free 450 GiB, page cache 38 GiB
+stage tables: 320 files and 64 logs checked, 0 problems
+drop_tables.json               1.86 |   0.29   0.64   0.74     0.01   0.18 |  0.12  0.97  0.01   0.01 | 18%
+drop_tables: 329 GB on scratch
+[19:41:50 nid005041] stage drop_package
+before package: 436 GB held in 2 folders, 129 GB to write, limit 570
+page cache drop: 1792 files in 9.6 s; before: free 352 GiB, page cache 122 GiB; after: free 439 GiB, page cache 43 GiB
+stage package: 660 files and 66 logs checked, 0 problems
+drop_package.json              2.03 |   0.43   0.66   0.64     0.17   0.13 |  0.17  1.08  0.01   0.01 | 20%
+drop_package: 457 GB on scratch
+[19:45:23 nid005041] compare drop
+fingerprinted 80 files, 0 errors, 0 unreadable branches -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/runs/62968674/fp_drop_tables.json.gz
+drop_tables: identical: 80 of 80 files, 1440 items, 0 unreadable; parquet byte-identical 0 of 80; missing 0, extra 0
+drop published: 660 of 660 files identical to the reference, 660 expected
+fingerprinted 660 files, 0 errors, 0 unreadable branches -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/runs/62968674/fp_drop_package.json.gz
+drop_package_0-15: identical: 160 of 160 files, 3648 items, 0 unreadable; parquet byte-identical 160 of 160; missing 0, extra 0
+cmp_drop_package_0-15.json byte-identical 160 of 160
+[19:47:49 nid005041] all comparisons of drop passed, removing /pscratch/sd/d/danieltm/geant5_wp8/chain_repeat_62968674/drop (457 GB)
+[19:47:58 nid005041] job done

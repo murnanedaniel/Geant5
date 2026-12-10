@@ -58,7 +58,7 @@ differences between the arms are therefore partly statistical.
 | finish | 4.97 | 76.3 |
 
 The output is 21% smaller with the window, and the rule doesn't change its size. This is the EDM4hep file of Geant4 and not the
-published data. The stages after Geant4 were not timed with the smaller files.
+published data. The stages after Geant4 were timed with the smaller files later, on [another page](after_geant4_window.md).
 
 ## The rule together with the exact options
 
