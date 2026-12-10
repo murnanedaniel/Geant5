@@ -1,0 +1,11 @@
+workers 32, events 256, duplicate entries 512
+collection events hits differ_ordered differ_sorted differ_ordered_and_rotated
+LongStripBarrelReadout 256 164208 256 256 0
+LongStripEndcapReadout 256 151846 256 256 0
+MuonBarrelHits 256 30360 255 255 0
+MuonEndcapHits 256 818412 256 256 0
+PixelBarrelReadout 256 207473 256 256 0
+PixelEndcapReadout 256 122710 256 256 0
+ShortStripBarrelReadout 256 246434 256 256 0
+ShortStripEndcapReadout 256 178658 256 256 0
+DIFFERENT HITS
