@@ -33,7 +33,8 @@ container failed), and their events are left out.
    Reading the event numbers of one Geant4 file took 622 MB before the change and 0.9 MB after it.
 5. Packaging reads only the row groups of its own events. The table scripts keep freed memory in the process.
 
-The pipeline changes are on the branch `perf/after-g4-io` of ColliderML-Production. The branch is local until we agree on the repository for its pull request.
+The pipeline changes are in
+[ColliderML-Production pull request 69](https://github.com/OpenDataDetector/ColliderML-Production/pull/69).
 
 ## Identity
 
@@ -43,15 +44,45 @@ The pipeline changes are on the branch `perf/after-g4-io` of ColliderML-Producti
 - Runs 16 to 63 repeat the same Geant4 events with other digitisation seeds. We didn't compare them.
 - After these jobs a review found a fault in the new tables code. Cells of a detector collection that is empty in the
   first 64 events of a file got the id 0 in `calo_clusters`. The compared runs don't have this case. We fixed it and
-  added a test. Run 9 is identical with the fixed code. The timings above are from before the fix.
+  added a test. The timings above are from before the fix.
 
-## What isn't understood yet
+We repeated the comparison with the fixed code (pipeline commit 9bb5c21, job 62941025) for runs 0 to 15, packaged as the
+release of the reference. All columns of the 80 table files are identical. All 170 published files are byte-identical,
+the last chunk included.
 
-In the one-node chain the tables runs paused at the same time, many of them for about two minutes. Their system time
-was about 220 s per run, more than twice the user time. In packaging the processes took about 60 s inside containers
-that lasted more than 190 s. Our hypothesis is
-that the page cache is full: the Geant4 files alone are 414 GB on a node of 503 GiB. We haven't tested it. The test
-(`bench/jobs/wp8_chain_role.sh`, node 4) writes about 230 GB, and scratch is over its quota.
+We also made four files for the case of the fault, from the first Pandora slice of run 0 (128 events). In each file one
+calorimeter collection is empty in events 0 to 63. The table counts the cluster hits that got the id 0.
+
+| Emptied collection | Original code | Faulty code | Fixed code |
+|---|---|---|---|
+| ECal barrel | 0 | 797,060 | 0 |
+| ECal endcap | 0 | 811,925 | 0 |
+| HCal barrel | 0 | 38,625 | 0 |
+| HCal endcap | 0 | 110,132 | 0 |
+
+The faulty counts are all hits of that collection after event 63. With the fixed code every column of `pfos`,
+`calo_clusters` and `calo_cells` is identical to the original code's. The script is
+`bench/chain/empty_collection_case.py`.
+
+## A full page cache slows the tables
+
+In the one-node chain the tables runs paused at the same time, many of them for about two minutes. Our hypothesis was
+that the earlier stages had filled the page cache. We tested it in job 62941025 with 48 tables runs at once, three times on
+the same node. The inputs came from scratch each time, and the outputs went to node-local memory.
+
+| Page cache before the stage | Outer node-ms per event | User time per run (s) | System time per run (s) |
+|---|---|---|---|
+| dropped | 2.15 | 71 | 10 |
+| filled with files the stage doesn't read | 4.05 | 77 | 89 |
+| dropped again | 2.13 | 70 | 10 |
+
+The kernel counted 2.5 million pages of direct reclaim in the second case, and at most 4,490 in the others. That is, the
+processes wait while the kernel frees pages for them. Dropping the cached pages of the chain's files takes 1 to 15 s
+(`bench/chain/page_cache.py`) and needs no privileges.
+
+The chain script can now do this before each stage (`G5_DROP_CACHE=1`). We haven't measured the chain with it, because
+its outputs need space on scratch. These three figures are for 48 runs with outputs in memory, so they don't replace
+the 6.0 of the chain. We didn't test packaging, which showed pauses as well.
 
 ## Tried without a gain
 

@@ -46,16 +46,18 @@ case "$node" in
         --set input_name=edm4hep.root --set event_tracks=true --set "event_io_dir=$G5_EVENT_IO"
     cfg tables "$d" "$res/cfg_${A}_tables.yaml"
     cfg package "$d" "$res/cfg_${A}_package.yaml" --set release_events=$((EV * N))
+    # G5_DROP_CACHE=1: release the cached file pages of this chain before Pandora, tables and packaging
+    dropc() { [ -z "${G5_DROP_CACHE:-}" ] || [ -n "${G5_DRYRUN:-}" ] || python3 "$here/page_cache.py" drop "$d"; }
     want() { [[ " ${G5_STAGES:-digi pandora tables package} " = *" $1 "* ]]; }
     X="$DX"
     if want digi; then stage ${A}_digi digi "$d" 0-$((N - 1)) $N; fi
     X=""
-    if want pandora; then stage ${A}_pandora pandora "$d" 0-$((N - 1)) $N; fi
+    if want pandora; then dropc; stage ${A}_pandora pandora "$d" 0-$((N - 1)) $N; fi
     # Arrow: glibc's allocator, which the scripts tell to keep freed memory, and 2 threads instead of one per core
     X="-e ARROW_DEFAULT_MEMORY_POOL=system -e OMP_NUM_THREADS=2 -e ARROW_IO_THREADS=2"
-    if want tables; then stage ${A}_tables tables "$d" 0-$((N - 1)) $N; fi
+    if want tables; then dropc; stage ${A}_tables tables "$d" 0-$((N - 1)) $N; fi
     # 66 chunks of 1,000 events hold the 65,536 events; the last one holds 536
-    if want package; then stage ${A}_package package "$d" 0-65 "${G5_PACKAGE_AT_ONCE:-66}"; fi
+    if want package; then dropc; stage ${A}_package package "$d" 0-65 "${G5_PACKAGE_AT_ONCE:-66}"; fi
     f=(); for i in $(seq 0 15); do for t in calo_cells calo_clusters pfos particles_full generator_particles; do f+=("$d/$i/$t"); done; done
     compare ${A}_tables "$d" "$REF/62886018/fp_tables_ref.json.gz" "${f[@]}"
     # chunks 0-15 hold the same events as the reference; the reference's chunk 16 stops at its 16,384 events
