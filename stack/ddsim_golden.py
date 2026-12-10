@@ -58,6 +58,19 @@ def parse_args(argv=None):
     ap.add_argument("--late-limit", type=float, default=0.0, metavar="NS",
                     help="stop every track whose retarded time t - |x|/c is past this (G5WindowStepAction and "
                          "G5WindowStackAction of bench/plugin; docs/benchmarks/readout_window.md)")
+    ap.add_argument("--slab-walk", choices=["gamma", "neutron", "both"], default=None,
+                    help="photons and/or neutrons cross the ECal slabs without a Geant4 step per plane "
+                         "(G5SlabWalkPhysics of bench/plugin; docs/benchmarks/integrate_out.md)")
+    ap.add_argument("--slab-walk-mode", choices=["walk", "off", "shadow", "nudge"], default="walk",
+                    help="tests of --slab-walk with the same tracking manager and stock transport: no walk (off), every walk "
+                         "predicted and compared with the stock run (shadow), track starts shifted by a rounding error (nudge)")
+    ap.add_argument("--slab-walk-log", default=None, metavar="DIR",
+                    help="test of --slab-walk: write every interaction point and the state of the random engine")
+    ap.add_argument("--range-census", default=None, metavar="DIR",
+                    help="shadow census of electron range rejection and of random numbers at neutral boundary steps "
+                         "(G5RangeCensusAction of bench/plugin)")
+    ap.add_argument("--range-census-rng-every", type=int, default=16, metavar="N",
+                    help="with --range-census: check the random engine for every N-th neutral track id")
     ap.add_argument("--late-observe", type=float, default=0.0, metavar="NS",
                     help="change nothing, but print every tracker hit that --late-limit NS would cut short")
     ap.add_argument("--late-defer", action="store_true",
@@ -194,7 +207,10 @@ def build(a):
     if a.ui_prerun:
         sim.ui.commandsPreRun = [c.replace("~", " ") for c in a.ui_prerun]
 
-    if a.bench_json or a.kill_calo or a.suspend_test or a.slab_trace or a.late_limit > 0 or a.late_observe > 0:
+    if a.slab_walk and (a.hepem or a.suspend_test):
+        raise SystemExit("--slab-walk is not tested with --hepem or --suspend-test")
+    if (a.bench_json or a.kill_calo or a.suspend_test or a.slab_trace or a.late_limit > 0 or a.late_observe > 0
+            or a.slab_walk or a.range_census):
         # Load the plugin library here, in the main thread. Left to the plugin service, the
         # first load happens inside the worker threads and the run can hang before the
         # first event.
@@ -202,6 +218,23 @@ def build(a):
         benchlib = ctypes.CDLL("libGeant5Bench.so", mode=ctypes.RTLD_GLOBAL)
         if a.profile_time:
             benchlib.g5_bench_time_profile(1)
+    if (a.slab_walk_mode != "walk" or a.slab_walk_log) and not a.slab_walk:
+        raise SystemExit("--slab-walk-mode and --slab-walk-log need --slab-walk")
+    if a.slab_walk:
+        if a.late_defer:
+            raise SystemExit("--slab-walk stops the walk at the window; --late-defer is not supported with it")
+        if a.slab_walk_log:
+            os.makedirs(a.slab_walk_log, exist_ok=True)
+        benchlib.g5_slab_walk(int(a.slab_walk != "neutron"), int(a.slab_walk != "gamma"), ctypes.c_double(a.late_limit),
+                              ["off", "walk", "shadow", "nudge"].index(a.slab_walk_mode), a.slab_walk_log.encode() if a.slab_walk_log else None)
+
+        def setup_slab_walk(kernel):
+            from DDG4 import PhysicsList
+            ph = PhysicsList(kernel, "Geant4PhysicsList/G5SlabWalk")
+            ph.addPhysicsConstructor(str("G5SlabWalkPhysics"))
+            kernel.physicsList().adopt(ph)
+
+        sim.physics.setupUserPhysics(setup_slab_walk)
     if a.kill_calo:
         # First in the stepping sequence. Setting sim.action.step again appends.
         sim.action.step = ("G5KillCaloAction/G5KillCalo", {})
@@ -210,6 +243,10 @@ def build(a):
         late = {"Limit": a.late_limit, "Defer": int(a.late_defer)}
         sim.action.step = ("G5WindowStepAction/G5WindowStep", late)
         sim.action.stack = ("G5WindowStackAction/G5WindowStack", late)
+    if a.range_census:
+        os.makedirs(a.range_census, exist_ok=True)
+        sim.action.step = ("G5RangeCensusAction/G5RangeCensus",
+                           {"OutDir": os.path.abspath(a.range_census), "RngSampleEvery": a.range_census_rng_every})
     if a.late_observe > 0:
         sim.action.step = ("G5WindowObserveAction/G5WindowObserve", {"Limit": a.late_observe})
     if a.slab_trace:

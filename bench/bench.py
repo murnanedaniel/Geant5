@@ -729,6 +729,8 @@ def main(argv=None):
                        help="skip this many physical cores when pinning, to share a node between measurements")
         p.add_argument("--late-limit", type=float, default=0.0, metavar="NS",
                        help="stop tracks past this retarded time (--late-limit of stack/ddsim_golden.py)")
+        p.add_argument("--slab-walk", choices=["gamma", "neutron", "both"], default=None,
+                       help="neutral particles cross the ECal slabs without a step per plane (--slab-walk of stack/ddsim_golden.py)")
         p.add_argument("--suspend-test", type=int, default=0,
                        help="suspend every N-th secondary track once (G5SuspendTestAction of bench/plugin), "
                             "a test of truth bookkeeping for resumed tracks, not a physics run")
@@ -831,6 +833,8 @@ def main(argv=None):
         STEERING_EXTRA.append("--kill-calo")
     if getattr(args, "late_limit", 0):
         STEERING_EXTRA.extend(["--late-limit", str(args.late_limit)])
+    if getattr(args, "slab_walk", None):
+        STEERING_EXTRA.extend(["--slab-walk", args.slab_walk])
     if getattr(args, "suspend_test", 0):
         STEERING_EXTRA.extend(["--suspend-test", str(args.suspend_test)])
     STEERING_EXTRA.extend(getattr(args, "steering_arg", []))

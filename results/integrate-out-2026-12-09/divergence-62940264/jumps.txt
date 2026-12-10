@@ -1,0 +1,15 @@
+class                 points walk   jumps points nudge   jumps
+gamma:same_low            1712097     176      1738033      80
+gamma:same_high             88852     168        32040     137
+gamma:new_low                5403       2        61937       9
+gamma:new_high            1587640      29      1166502      40
+neutron:same_low           314819       1       234645       0
+neutron:same_high             605       1          128       0
+neutron:new_low             30499       0        57376       0
+neutron:new_high            88231       0        30034       0
+jumps 377 walk, 266 nudge | expected at the common rate 393.3, 249.7 | mean log10 size 2.65, 2.80
+kinds (walk, nudge): gamma:new_high Transportation 1, 6, gamma:new_high compt 19, 19, gamma:new_high conv 0, 1, gamma:new_high phot 9, 14, gamma:new_low Rayl 0, 1, gamma:new_low Transportation 0, 2, gamma:new_low compt 1, 4, gamma:new_low phot 1, 2, gamma:same_high Rayl 3, 5, gamma:same_high Transportation 3, 5, gamma:same_high compt 143, 113, gamma:same_high phot 19, 14, gamma:same_low Rayl 5, 2, gamma:same_low Transportation 3, 2, gamma:same_low compt 160, 69, gamma:same_low phot 8, 7, neutron:same_high hadElastic 1, 0, neutron:same_low neutronInelastic 1, 0
+first (walk, nudge): gamma:Rayl 1, 2, gamma:Transportation 5, 6, gamma:compt 33, 35, gamma:conv 5, 4, gamma:phot 19, 17, neutron:Transportation 8, 7, neutron:hadElastic 41, 45, neutron:neutronInelastic 14, 12
+p values: rate 0.3135, size 0.0182, kind 0.0007, first 0.9741
+fresh points: walk 16641, largest difference 9.8e-09 mm | nudge 97, 5.9e-12 mm
+DIFFERENT
