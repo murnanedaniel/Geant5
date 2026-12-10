@@ -12,3 +12,6 @@
 - `62940065/`: null field against null field with the uniform-field helix in the tracker, profile-guided
   build, 32 paired one-thread workers with 8 golden events each. Both changes are stated in the log of every
   worker that used them. No physics gate of the helix has been run.
+- `62938086/`: gate of the null field on the profile-guided build, 8 runs, 10,240 events, without the 25 ns window:
+  0 fail, 2 pass, 64 unresolved at 0.1%. All 32 threads of every run stated the null field, and
+  `hits_differ.json` counts the events whose simulated quantities differ from the stock reference.
