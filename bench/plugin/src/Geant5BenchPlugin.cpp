@@ -134,6 +134,22 @@ namespace {
     return b < 1 ? 1 : (b > kNumEnergyBins - 1 ? kNumEnergyBins - 1 : b);
   }
 
+  // Time bins: decades of pre-step global time, 1 ns to 1 s. Filled only with the time
+  // profile on (g5_bench_time_profile), in a table of its own keyed by region, particle,
+  // time bin and energy bin.
+  constexpr int kNumTimeBins = 11;
+  const char* const kTimeBinNames[kNumTimeBins] = {
+      "<1ns", "1-10ns", "10-100ns", "0.1-1us", "1-10us", "10-100us",
+      "0.1-1ms", "1-10ms", "10-100ms", "0.1-1s", ">1s"};
+
+  inline int timeBin(double t_ns) {
+    if (!(t_ns >= 1.0)) return 0;
+    int b = int(std::floor(std::log10(t_ns))) + 1;
+    return b > kNumTimeBins - 1 ? kNumTimeBins - 1 : b;
+  }
+
+  std::atomic<bool> g_timeProfile{false};
+
   struct Names {
     std::vector<std::string> list;
     std::unordered_map<std::string, uint32_t> ids;
@@ -152,6 +168,7 @@ namespace {
     std::string output;
     Names regions, particles, processes;
     std::unordered_map<uint64_t, Cell> cells;
+    std::unordered_map<uint64_t, Cell> timeCells;
     std::unordered_map<uint64_t, TrackCell> tracks;
     // Kill test: key (volume name id << 32 | particle id), separate maps for tracks stopped at a
     // calorimeter envelope and for tracks that entered the muon system.
@@ -176,6 +193,7 @@ namespace {
 
   struct ThreadState {
     std::unordered_map<uint64_t, Cell> cells;
+    std::unordered_map<uint64_t, Cell> timeCells;
     std::unordered_map<uint64_t, TrackCell> tracks;
     std::unordered_map<uint64_t, uint32_t> volumeCache;
     std::unordered_map<const G4VProcess*, uint32_t> processCache;
@@ -324,6 +342,22 @@ namespace {
                    (unsigned long long)c.ticks, c.length_mm, c.edep_mev, ++n < cells.size() ? "," : "");
     }
     std::fprintf(f, "  ],\n");
+    if (g_timeProfile.load()) {
+      std::fprintf(f, "  \"time_bins\": [");
+      for (int i = 0; i < kNumTimeBins; ++i) std::fprintf(f, "%s\"%s\"", i ? ", " : "", kTimeBinNames[i]);
+      std::fprintf(f, "],\n");
+      std::fprintf(f, "  \"time_cells_columns\": [\"region\", \"particle\", \"time_bin\", \"energy_bin\", \"steps\", \"ticks\", \"length_mm\", \"edep_mev\"],\n");
+      std::fprintf(f, "  \"time_cells\": [\n");
+      n = 0;
+      for (const auto& kv : timeCells) {
+        const uint64_t k = kv.first;
+        const Cell& c = kv.second;
+        std::fprintf(f, "    [%u, %u, %u, %u, %llu, %llu, %.6g, %.6g]%s\n", unsigned(k >> 32), unsigned((k >> 16) & 0xffff),
+                     unsigned((k >> 4) & 0xfff), unsigned(k & 0xf), (unsigned long long)c.steps,
+                     (unsigned long long)c.ticks, c.length_mm, c.edep_mev, ++n < timeCells.size() ? "," : "");
+      }
+      std::fprintf(f, "  ],\n");
+    }
     // Columns: particle, creator process, tracks, summed kinetic energy at creation
     std::fprintf(f, "  \"track_cells_columns\": [\"particle\", \"creator_process\", \"tracks\", \"ekin_mev\"],\n");
     std::fprintf(f, "  \"track_cells\": [\n");
@@ -352,6 +386,9 @@ namespace {
   }
 
 }  // namespace
+
+// Switches the time table on; called by stack/ddsim_golden.py (--profile-time) before the run.
+extern "C" void g5_bench_time_profile(int on) { g_timeProfile.store(on != 0); }
 
 namespace dd4hep {
   namespace sim {
@@ -418,6 +455,14 @@ namespace dd4hep {
           c.edep_mev += kv.second.edep_mev;
         }
         ts.cells.clear();
+        for (const auto& kv : ts.timeCells) {
+          Cell& c = g.timeCells[kv.first];
+          c.steps += kv.second.steps;
+          c.ticks += kv.second.ticks;
+          c.length_mm += kv.second.length_mm;
+          c.edep_mev += kv.second.edep_mev;
+        }
+        ts.timeCells.clear();
         for (const auto& kv : ts.tracks) {
           TrackCell& c = g.tracks[kv.first];
           c.tracks += kv.second.tracks;
@@ -477,6 +522,15 @@ namespace dd4hep {
         c.ticks += dt;
         c.length_mm += step->GetStepLength();
         c.edep_mev += edep;
+        if (g_timeProfile.load(std::memory_order_relaxed)) {
+          const uint64_t key = (uint64_t(region) << 32) | (uint64_t(part & 0xffff) << 16) |
+                               (uint64_t(timeBin(pre->GetGlobalTime())) << 4) | uint64_t(energyBin(pre->GetKineticEnergy()));
+          Cell& t = ts.timeCells[key];
+          ++t.steps;
+          t.ticks += dt;
+          t.length_mm += step->GetStepLength();
+          t.edep_mev += edep;
+        }
         ++ts.evSteps;
         ts.evTicks += dt;
         ts.evEdep += edep;
