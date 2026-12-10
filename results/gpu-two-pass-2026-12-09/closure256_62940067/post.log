@@ -1,0 +1,29 @@
+merge_passes: no second pass for bank event 391
+merge_passes: no second pass for bank event 131
+merge_passes: no second pass for bank event 261
+failed merge 3
+failed merge 2
+failed merge 1
+G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 64, "particles_in": 431731, "particles_out": 431368, "particles_late": 323, "particles_unsupported": 40, "particles_reattached": 5, "tracker_hits_in": 399129, "tracker_hits_out": 398494, "cells_in": 2217009, "cells_out": 2211132, "contributions_in": 14017860, "contributions_out": 14005556, "hits_relinked": 12, "hits_of_late_particles": 0}
+G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 64, "particles_in": 490016, "particles_out": 489615, "particles_late": 361, "particles_unsupported": 40, "particles_reattached": 4, "tracker_hits_in": 484841, "tracker_hits_out": 484082, "cells_in": 2205369, "cells_out": 2199487, "contributions_in": 13923868, "contributions_out": 13911083, "hits_relinked": 0, "hits_of_late_particles": 0}
+G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 64, "particles_in": 500747, "particles_out": 500292, "particles_late": 413, "particles_unsupported": 42, "particles_reattached": 9, "tracker_hits_in": 504550, "tracker_hits_out": 503726, "cells_in": 2228696, "cells_out": 2222856, "contributions_in": 14055938, "contributions_out": 14043516, "hits_relinked": 1, "hits_of_late_particles": 0}
+G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 64, "particles_in": 442339, "particles_out": 441779, "particles_late": 501, "particles_unsupported": 59, "particles_reattached": 7, "tracker_hits_in": 414063, "tracker_hits_out": 413202, "cells_in": 2240811, "cells_out": 2234879, "contributions_in": 14156962, "contributions_out": 14144551, "hits_relinked": 2, "hits_of_late_particles": 0}
+G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 64, "particles_in": 456455, "particles_out": 456087, "particles_late": 321, "particles_unsupported": 47, "particles_reattached": 4, "tracker_hits_in": 435557, "tracker_hits_out": 434896, "cells_in": 2374305, "cells_out": 2368076, "contributions_in": 14693108, "contributions_out": 14679890, "hits_relinked": 0, "hits_of_late_particles": 0}
+G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 64, "particles_in": 453651, "particles_out": 453129, "particles_late": 468, "particles_unsupported": 54, "particles_reattached": 6, "tracker_hits_in": 430109, "tracker_hits_out": 429227, "cells_in": 2377200, "cells_out": 2370885, "contributions_in": 14597216, "contributions_out": 14584238, "hits_relinked": 5, "hits_of_late_particles": 0}
+G5_MERGE {"events": 64, "tracker_hits_first": 282953.000000, "tracker_hits_second": 146455.000000, "cells_first": 816737.000000, "cells_shared": 91804.000000, "cells_new": 1534340.000000, "contributions_second": 13474827.000000, "energy_first_gev": 539.486190, "energy_second_gev": 1077.408350}
+G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 64, "particles_in": 496123, "particles_out": 495645, "particles_late": 441, "particles_unsupported": 37, "particles_reattached": 5, "tracker_hits_in": 432383, "tracker_hits_out": 431535, "cells_in": 2540341, "cells_out": 2533377, "contributions_in": 16715819, "contributions_out": 16700717, "hits_relinked": 0, "hits_of_late_particles": 0}
+G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 64, "particles_in": 495088, "particles_out": 494563, "particles_late": 481, "particles_unsupported": 44, "particles_reattached": 5, "tracker_hits_in": 433539, "tracker_hits_out": 432657, "cells_in": 2563345, "cells_out": 2556384, "contributions_in": 16800125, "contributions_out": 16785032, "hits_relinked": 1, "hits_of_late_particles": 0}
+/pscratch/sd/d/danieltm/geant5_wp5/closure256_62940067/out/ref_b/w001/edm4hep.root: events 64, particles 431368 -> 132800, born in a calorimeter region 214446
+/pscratch/sd/d/danieltm/geant5_wp5/closure256_62940067/out/ref_b/w002/edm4hep.root: events 64, particles 489615 -> 135690, born in a calorimeter region 221087
+/pscratch/sd/d/danieltm/geant5_wp5/closure256_62940067/out/ref/w002/edm4hep.root: events 64, particles 500292 -> 135686, born in a calorimeter region 220020
+/pscratch/sd/d/danieltm/geant5_wp5/closure256_62940067/out/ref/w001/edm4hep.root: events 64, particles 441779 -> 133299, born in a calorimeter region 216407
+/pscratch/sd/d/danieltm/geant5_wp5/closure256_62940067/out/ref/w000/edm4hep.root: events 64, particles 456087 -> 142146, born in a calorimeter region 221913
+/pscratch/sd/d/danieltm/geant5_wp5/closure256_62940067/out/ref_b/w000/edm4hep.root: events 64, particles 453129 -> 144502, born in a calorimeter region 219760
+/pscratch/sd/d/danieltm/geant5_wp5/closure256_62940067/out/ref_b/w003/edm4hep.root: events 64, particles 495645 -> 138949, born in a calorimeter region 260803
+/pscratch/sd/d/danieltm/geant5_wp5/closure256_62940067/out/ref/w003/edm4hep.root: events 64, particles 494563 -> 139872, born in a calorimeter region 259718
+G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 64, "particles_in": 274094, "particles_out": 263358, "particles_late": 274, "particles_unsupported": 10462, "particles_reattached": 7541, "tracker_hits_in": 429408, "tracker_hits_out": 428690, "cells_in": 2351077, "cells_out": 2344935, "contributions_in": 14523747, "contributions_out": 14510800, "hits_relinked": 1907, "hits_of_late_particles": 0}
+/pscratch/sd/d/danieltm/geant5_wp5/closure256_62940067/out/merged/w000/edm4hep.root: events 64, particles 263358 -> 127663, born in a calorimeter region 113720
+
+real	0m43.572s
+user	0m0.843s
+sys	0m0.818s
