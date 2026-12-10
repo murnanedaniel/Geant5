@@ -1,0 +1,20 @@
+{
+ "a": {
+  "file": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/ninja/full/timing2_ev7000_a_events.lhe.gz",
+  "events": 7000,
+  "sum_weights": 1919.9016419999998
+ },
+ "b": {
+  "file": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/ninja/full/timing2_ev7000_b_events.lhe.gz",
+  "events": 7000,
+  "sum_weights": 2002.2805280000198
+ },
+ "digits": 5,
+ "shared_events": 2400,
+ "shared_fraction_of_a": 0.34285714285714286,
+ "shared_fraction_of_b": 0.34285714285714286,
+ "sum_weights_shared_a": 1064.6183560000013,
+ "sum_weights_shared_b": 1063.8983104000115,
+ "sum_weights_only_a": 855.2832859999986,
+ "sum_weights_only_b": 938.3822176000084
+}

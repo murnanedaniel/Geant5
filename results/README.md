@@ -105,6 +105,26 @@ Follow-ups of the packed generation (issue #14) and the pairing questions of iss
 unsplit. The channel logs of the timing pair (15 MB), the LHE files and the HepMC output stay on disk outside the
 repository.
 
+## generation-ninja-2026-12-09
+
+The golden process rebuilt in the image with the Ninja loop library, discussed in `docs/benchmarks/generation_packed.md`,
+section "The process rebuilt with Ninja".
+
+| Job | QOS, nodes | Content |
+|---|---|---|
+| 62917694 | interactive, 1 | MadGraph writes the process, compilation |
+| 62917708 | regular, 1 | grid run, failed after 2 min (IREGI not in the new container) |
+| 62918896 | regular, 1 | grid run, 498 channels, 11 h 27 min |
+| 62931213, 62932304, 62932659 | debug, 1 | smoke tests of the measurement scripts; the last one did not start its container |
+| 62941020 | interactive, 4 | Ninja against the present process in the ledger layout, with the processes changing nodes; three chunk sizes; single runs of both processes and of COLLIER |
+
+`build/` holds the process card, the link line, the stage times and the time per task of the grid steps. `node_split/`
+holds the node time by part for the nodes of jobs 62883241, 62910565 and 62941020. `62941020/match/` holds the
+parton-level event matching. `62941020/cpu_by_seed.json` holds the CPU of the paired seeds. `gate_gen_ninja16x16_nevt50_rule0007.json` is the gate
+result of the ledger row. `gate_gen_ninja_both_sizes_rule0007.json` adds the runs of 7,000 events, and
+`gate_first_call_wrong_xs_input.json` is the first call, with a wrong cross-section input. Job 62941020 also timed
+compiler options, which are not part of this study. Process tarball, channel logs, LHE and HepMC files stay outside the repository.
+
 ## physics-gate-2026-12-08
 
 The reference sample of the physics gate and its first uses (`docs/benchmarks/physics_gate.md`).

@@ -1,0 +1,20 @@
+{
+ "a": {
+  "file": "/pscratch/sd/d/danieltm/geant5_gen/runs/62941020/chunk25_ev6000/run_0/events.lhe.gz",
+  "events": 6000,
+  "sum_weights": 1642.1688180000028
+ },
+ "b": {
+  "file": "/pscratch/sd/d/danieltm/geant5_gen/runs/62941020/chunk50_ev6000/run_0/events.lhe.gz",
+  "events": 6000,
+  "sum_weights": 1931.5532427999972
+ },
+ "digits": 0,
+ "shared_events": 3308,
+ "shared_fraction_of_a": 0.5513333333333333,
+ "shared_fraction_of_b": 0.5513333333333333,
+ "sum_weights_shared_a": 875.1260580000023,
+ "sum_weights_shared_b": 875.1261081999978,
+ "sum_weights_only_a": 767.0427600000005,
+ "sum_weights_only_b": 1056.4271345999994
+}
