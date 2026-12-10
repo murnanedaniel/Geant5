@@ -27,7 +27,7 @@ for arm in $T_ORDER; do
     wait $s || { bad=1; stamp "pool $t: the sampler failed: $(tail -1 "$res/waits_$t.log")"; }
     mkdir -p "$res/workers_$t"; for d in "$scr/$t"/w*/; do cp "$d/bench.json" "$res/workers_$t/$(basename "$d").json"; done
     python3 "$here/bench/telemetry/thread_waits.py" report "$res/waits_$t.json.gz" "$res/pool_$t.json" "$res/workers_$t" > "$res/report_$t.txt" 2>&1 || { bad=1; stamp "pool $t: no report"; }
-    (cd "$scr/$t" && grep -HE "G5_(WINDOW|NULLFIELD|SLAB_WALK [gn].*tracks|ELECTRON_MANAGER|ZERO_FIELD|LIBS|DDSIM_DONE)" w*/log.txt) | cut -c1-300 > "$res/logs_$t.txt"
+    (cd "$scr/$t" && grep -HE "G5_(WINDOW|NULLFIELD|SLAB_WALK [gn].*tracks|ELECTRON_MANAGER|ZERO_FIELD|CONSTANT_FIELD mode|LIBS|DDSIM_DONE)" w*/log.txt) | cut -c1-300 > "$res/logs_$t.txt"
     if [ -n "${first:-}" ]; then   # every pool has to run with the options of the first
         python3 "$here/bench/gate/same_options.py" "$res/logs_$first.txt" "$res/logs_$t.txt" --tested nothing > "$res/options_$t.txt" 2>&1 \
             || { tail -1 "$res/options_$t.txt"; stamp "pools $first and $t do not have the same options"; exit 1; }

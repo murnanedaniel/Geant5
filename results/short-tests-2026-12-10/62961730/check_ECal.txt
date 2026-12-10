@@ -1,0 +1,9 @@
+G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+G5_SLAB_CHECK not in a slab: stave_inner 143 points
+G5_SLAB_CHECK not in a slab: stave_outer 343 points
+G5_SLAB_CHECK region=ECal staves=2 slabs=768 problems=0 points=117697 in_slab=117211 side=797 side_of_next=43 end_of_stack=629 plane_exits=115742 wrong_neighbour=0 distance_off=0 worst_distance=0
+G5_LIBS geant4=/spack/opt/spack/linux-x86_64/geant4-11.3.2-hfy6wczucvksuopqv2qnpid7fqrf2z2n/lib dd4hep=/spack/opt/spack/linux-x86_64/dd4hep-git.a3fdbc4302494ee6dad3e3da460ec42b2b61c99f_master-j3gx6mnzj2v63xxpmazojqbrczearpt6/lib
+G5_WINDOW off
+G5_DDSIM_DONE rc=0 wall_s=73.507 user_s=70.340 sys_s=1.150 events=1 threads=1
+rc=0

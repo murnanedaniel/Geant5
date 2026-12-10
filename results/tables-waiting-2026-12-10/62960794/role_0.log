@@ -1,0 +1,35 @@
+pipeline code: 9bb5c215c543e9daa915d0b6f94190cc919ebc36
+[14:56:57 nid004197] arm base
+page cache drop: 1216 files in 0.1 s; before: free 492 GiB, page cache 1 GiB; after: free 492 GiB, page cache 1 GiB
+{"schema": "geant5-chain-stage/1", "stage": "tables", "label": "base", "date_utc": "2026-12-10T14:59:24Z", "slurm_job_id": "62960794", "host": "nid004197", "git_commit": "1fffc34ffaa4d09077c5627c62414
+[14:59:40 nid004197] arm base rc=0, 320 tables,   99G in /tmp
+[14:59:54 nid004197] arm huge
+page cache drop: 1216 files in 0.1 s; before: free 474 GiB, page cache 9 GiB; after: free 474 GiB, page cache 9 GiB
+{"schema": "geant5-chain-stage/1", "stage": "tables", "label": "huge", "date_utc": "2026-12-10T15:02:33Z", "slurm_job_id": "62960794", "host": "nid004197", "git_commit": "1fffc34ffaa4d09077c5627c62414
+[15:02:49 nid004197] arm huge rc=0, 320 tables,   99G in /tmp
+[15:03:03 nid004197] arm notrim
+page cache drop: 1216 files in 3.7 s; before: free 441 GiB, page cache 39 GiB; after: free 477 GiB, page cache 6 GiB
+{"schema": "geant5-chain-stage/1", "stage": "tables", "label": "notrim", "date_utc": "2026-12-10T15:05:46Z", "slurm_job_id": "62960794", "host": "nid004197", "git_commit": "1fffc34ffaa4d09077c5627c624
+[15:06:02 nid004197] arm notrim rc=0, 320 tables,   99G in /tmp
+[15:06:16 nid004197] arm split
+page cache drop: 1216 files in 0.2 s; before: free 477 GiB, page cache 4 GiB; after: free 477 GiB, page cache 4 GiB
+{"schema": "geant5-chain-stage/1", "stage": "tables", "label": "split", "date_utc": "2026-12-10T15:08:51Z", "slurm_job_id": "62960794", "host": "nid004197", "git_commit": "1fffc34ffaa4d09077c5627c6241
+[15:09:07 nid004197] arm split rc=0, 320 tables,   99G in /tmp
+[15:09:21 nid004197] arm few
+page cache drop: 152 files in 0.8 s; before: free 394 GiB, page cache 76 GiB; after: free 401 GiB, page cache 70 GiB
+{"schema": "geant5-chain-stage/1", "stage": "tables", "label": "few", "date_utc": "2026-12-10T15:10:39Z", "slurm_job_id": "62960794", "host": "nid004197", "git_commit": "1fffc34ffaa4d09077c5627c62414c
+[15:10:43 nid004197] arm few rc=0, 40 tables,   13G in /tmp
+huge: 320 of 320 files identical to base
+notrim: 320 of 320 files identical to base
+split: 320 of 320 files identical to base
+comm: file 1 is not in sorted order
+comm: file 2 is not in sorted order
+comm: input is not in sorted order
+few: 6 of 40 files identical to base
+stage                         outer |  start    cpu   wait teardown   tail | b.pre b.run b.end iowait | sys share of cpu
+base.json                      1.98 |   0.25   0.77   0.83     0.03   0.09 |  0.10  0.98  0.01   0.01 | 17%
+few.json                       8.96 |   1.45   0.44   6.75     0.06   0.25 |  0.08  0.54  0.00   0.01 | 11%
+notrim.json                    2.09 |   0.26   0.85   0.91     0.04   0.04 |  0.10  1.15  0.00   0.01 | 24%
+huge.json                      2.09 |   0.25   0.82   0.91     0.01   0.10 |  0.10  0.98  0.02   0.02 | 22%
+split.json                     2.08 |   0.25   1.18   0.45     0.01   0.19 |  0.10  1.49  0.01   0.03 | 25%
+[15:10:45 nid004197] done, failed=0

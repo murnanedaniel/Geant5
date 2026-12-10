@@ -2,13 +2,18 @@
 // (docs/ideas.md, X34; docs/benchmarks/zero_field_steps.md). --zero-field check: the stock driver answers every call, the
 // shortened code runs next to it, and the results are compared bit for bit.
 //
+// --constant-field on and check do the same inside the solenoid, where the field is one constant vector (X35, docs/benchmarks/constant_field.md,
+// Geant5ConstantField.h). The two options are independent, and one driver serves both.
+//
 // The run action puts a driver in front of the integration driver of the global chord finder of each thread. The propagator and
 // the intersection locator stay as they are. The step estimate that Geant4 keeps between calls stays in the stock driver, so
 // that stock and shortened calls can follow each other in any order. The run stops at its start if
 //  - the field is not one solenoid with constant values, or the field object of Geant4 is not zero right outside it, or the driver, the stepper or the equation is not the expected one,
 //  - the library of the driver or the stepper has fused multiply-add instructions: the compiler then chooses which operations to
 //    fuse, and the bits could differ,
-//  - one of 20,000 made-up calls in zero field gives other bits than the stock driver.
+//  - one of 20,000 made-up calls in zero field gives other bits than the stock driver,
+//  - for the constant field: the field object is not the same at 1.2 million points of the region, or one of 40,000 made-up calls that start in it gives other bits.
+#include "Geant5ConstantField.h"
 #include "Geant5FusedScan.h"
 #include "Geant5ZeroField.h"
 
@@ -32,10 +37,15 @@
 namespace {
   struct Total {
     std::atomic<unsigned long long> calls{0}, outside{0}, shortened{0}, differ{0};
-    std::atomic<int> threads{0}, check{0};
+    std::atomic<unsigned long long> cCalls{0}, cShortened{0}, cDiffer{0}, cAsked{0}, cTrial[kNTrial]{};
+    std::atomic<int> threads{0}, zero{0}, constant{0};   // the modes: 0 off, 1 on, 2 check
     ~Total() {
-      if (threads)
-        std::printf("G5_ZERO_FIELD mode=%s threads=%d calls=%llu outside=%llu shortened=%llu differ=%llu\n", check ? "check" : "on",
+      if (threads && constant)
+        std::printf("G5_CONSTANT_FIELD mode=%s threads=%d calls=%llu one_step=%llu loop=%llu stock=%llu points_outside=%llu shortened=%llu differ=%llu\n",
+                    constant == 2 ? "check" : "on", threads.load(), cCalls.load(), cTrial[tDone].load(), cTrial[tLoop].load(), cTrial[tOther].load(),
+                    cAsked.load(), cShortened.load(), cDiffer.load());
+      if (threads && zero)
+        std::printf("G5_ZERO_FIELD mode=%s threads=%d calls=%llu outside=%llu shortened=%llu differ=%llu\n", zero == 2 ? "check" : "on",
                     threads.load(), calls.load(), outside.load(), shortened.load(), differ.load());
     }
   };
@@ -51,13 +61,56 @@ namespace {
   class ZeroDriver final : public G4VIntegrationDriver {
   public:
     Stock* const s;
+    const int zero, constant;   // 0 off, 1 on, 2 check
     const bool check;
     const double hmin;
+    const G4Mag_EqRhs* const eq;
+    unsigned long long cCalls = 0, cShortened = 0, cDiffer = 0, cAsked = 0, cTrial[kNTrial] = {};
     unsigned long long calls = 0, inside = 0, shortened = 0, differ = 0;
-    ZeroDriver(Stock* stock, bool c) : s(stock), check(c), hmin(stock->GetMinimumStep()) {}
+    ZeroDriver(Stock* stock, int z, int c) : s(stock), zero(z), constant(c), check(z == 2), hmin(stock->GetMinimumStep()),
+                                             eq(static_cast<const G4Mag_EqRhs*>(stock->GetEquationOfMotion())) {}
+
+    bool inConstant(const G4FieldTrack& t) const {
+      const G4ThreeVector x = t.GetPosition();
+      const double y[3] = {x.x(), x.y(), x.z()};
+      return g_constant.holds(y);
+    }
+    // A call that starts in the constant field. False if the stock driver has to answer.
+    bool shortened_(bool chord, G4FieldTrack& t, double h, double eps, double extra, double& est, double& ret) {
+      Rk4 rk(eq);
+      const Trial w = chord ? constantChord(rk, s, t, h, eps, extra, hmin, est, ret) : constantAccurate(rk, s, t, h, eps, extra, hmin, ret);
+      ++cCalls;
+      ++cTrial[w];
+      cAsked += rk.asked;
+      cShortened += w != tOther;
+      return w != tOther;
+    }
+    double constantBoth(bool chord, G4FieldTrack& t, double h, double eps, double extra) {
+      G4FieldTrack t2(t);
+      double est = s->GetLastStepEstimateUnc(), ret2 = 0, a[kN], b[kN];
+      const bool done = shortened_(chord, t2, h, eps, extra, est, ret2);
+      const double ret = chord ? s->AdvanceChordLimited(t, h, eps, extra) : double(s->AccurateAdvance(t, h, eps, extra));
+      if (!done) return ret;
+      values(t, s->GetLastStepEstimateUnc(), ret, a);
+      values(t2, est, ret2, b);
+      if (std::memcmp(a, b, sizeof a) || t.GetCharge() != t2.GetCharge() || t.GetRestMass() != t2.GetRestMass())
+        if (cDiffer++ < 3)
+          for (int i = 0; i < kN; ++i)
+            if (std::memcmp(a + i, b + i, sizeof(double))) std::printf("G5_CONSTANT_FIELD_DIFFER %s %s stock %a shortened %a step %a\n", chord ? "chord" : "accurate", valueName[i], a[i], b[i], h);
+      return ret;
+    }
 
     G4double AdvanceChordLimited(G4FieldTrack& t, G4double h, G4double eps, G4double chord) override {
       ++calls;
+      if (constant && inConstant(t)) {
+        ++inside;
+        if (constant == 2) return constantBoth(true, t, h, eps, chord);
+        double e = s->GetLastStepEstimateUnc(), r;
+        if (!shortened_(true, t, h, eps, chord, e, r)) return s->AdvanceChordLimited(t, h, eps, chord);
+        s->SetLastStepEstimateUnc(e);
+        return r;
+      }
+      if (!zero) return s->AdvanceChordLimited(t, h, eps, chord);
       if (check) return both(true, t, h, eps, chord);
       const double old = s->GetLastStepEstimateUnc();
       double est = old, ret;
@@ -72,6 +125,13 @@ namespace {
     }
     G4bool AccurateAdvance(G4FieldTrack& t, G4double h, G4double eps, G4double hinitial) override {
       ++calls;
+      if (constant && inConstant(t)) {
+        ++inside;
+        if (constant == 2) return constantBoth(false, t, h, eps, hinitial) != 0;
+        double e = 0, r;
+        return shortened_(false, t, h, eps, hinitial, e, r) ? r != 0 : s->AccurateAdvance(t, h, eps, hinitial);
+      }
+      if (!zero) return s->AccurateAdvance(t, h, eps, hinitial);
       if (check) return both(false, t, h, eps, hinitial) != 0;
       double ret;
       const Why w = shortAccurate(t, h, eps, hinitial, hmin, ret);
@@ -178,7 +238,7 @@ namespace {
   // Made-up calls outside the field: 0 if all bits agree with the stock driver.
   int selfTest(Stock* s, double chord) {
     const double keep = s->GetLastStepEstimateUnc();
-    ZeroDriver d(s, true);
+    ZeroDriver d(s, 2, 0);
     std::uint64_t x = 88172645463325252ULL;  // its own generator: the run keeps its random numbers
     auto u = [&x] { x ^= x << 13; x ^= x >> 7; x ^= x << 17; return double(x >> 11) * 0x1p-53; };
     const G4ChargeState charge(-1., 0.5, 0., 0., 0.);
@@ -194,12 +254,38 @@ namespace {
     s->SetLastStepEstimateUnc(keep);
     return d.shortened < 19000 ? -1 : int(d.differ);
   }
+
+  // Made-up calls that start in the constant field, a third of them within 10 mm of its edge: 0 if all bits agree with the stock driver.
+  int constantTest(Stock* s, double chord) {
+    const double keep = s->GetLastStepEstimateUnc();
+    ZeroDriver d(s, 0, 2);
+    std::uint64_t x = 88172645463325252ULL;
+    auto u = [&x] { x ^= x << 13; x ^= x >> 7; x ^= x << 17; return double(x >> 11) * 0x1p-53; };
+    const Constant& c = g_constant;
+    for (int i = 0; i < 40000; ++i) {
+      const double phi = 6.283185 * u(), ct = 2 * u() - 1, sn = std::sqrt(1 - ct * ct), psi = 6.283185 * u(), m = i % 2 ? 0.51099891 : 139.57;
+      double r = c.r * std::sqrt(u()), z = c.zlo + (c.zhi - c.zlo) * u();
+      if (i % 6 == 0) r = c.r - 10 * u() * u();
+      if (i % 6 == 3) z = u() < 0.5 ? c.zlo + 10 * u() * u() : c.zhi - 10 * u() * u();
+      const double e = std::pow(10., 6 * u() - 2), p = std::sqrt(e * (e + 2 * m)), q = i % 4 < 2 ? -1. : 1.;
+      const double turn = p / (0.299792458 * std::fabs(c.b[2] / CLHEP::tesla));                // mm, the radius of the track across the field
+      const double h = std::min(std::pow(10., 5 * u() - 2), std::sqrt(4 * chord * turn) * 2 * u()), eps = std::clamp(0.01 / h, 5e-5, 1e-3);
+      G4FieldTrack t(G4ThreeVector(r * std::cos(phi), r * std::sin(phi), z), 0., G4ThreeVector(sn * std::cos(psi), sn * std::sin(psi), ct), e, m, q, G4ThreeVector());
+      s->GetEquationOfMotion()->SetChargeMomentumMass(G4ChargeState(q, 0.5, 0., 0., 0.), t.GetMomentum().mag(), m);
+      if (!d.inConstant(t)) continue;
+      s->SetLastStepEstimateUnc(i % 5 ? DBL_MAX : 2 * h);
+      if (i % 3 == 2) d.AccurateAdvance(t, h, i % 7 ? eps : 1e-8, i % 4 ? 0. : h * u());
+      else d.AdvanceChordLimited(t, h, eps, chord);
+    }
+    s->SetLastStepEstimateUnc(keep);
+    return d.cShortened < 35000 || d.cTrial[tLoop] < 1000 || d.cAsked < 1000 ? -1 : int(d.cDiffer);
+  }
 }  // namespace
 
 namespace dd4hep {
   namespace sim {
     class G5ZeroFieldRunAction : public Geant4RunAction {
-      int m_check = 0;
+      int m_zero = 1, m_check = 0, m_constant = 0;
       ZeroDriver* m_driver = nullptr;
       G4ChordFinder* m_finder = nullptr;
 
@@ -211,7 +297,7 @@ namespace dd4hep {
       }
 
     public:
-      G5ZeroFieldRunAction(Geant4Context* c, const std::string& n) : Geant4RunAction(c, n) { declareProperty("Check", m_check); }
+      G5ZeroFieldRunAction(Geant4Context* c, const std::string& n) : Geant4RunAction(c, n) { declareProperty("Zero", m_zero); declareProperty("Check", m_check); declareProperty("Constant", m_constant); }
 
       void begin(const G4Run*) override {
         auto* fm = G4TransportationManager::GetTransportationManager()->GetFieldManager();
@@ -231,13 +317,19 @@ namespace dd4hep {
             if (!region(context()->detectorDescription(), true)) refuse("the field is not one solenoid with constant values");
             if (!fieldAgrees(field)) refuse("the field object of Geant4 does not agree with the solenoid");
             if (const auto why = builds(s); !why.empty()) refuse(why);
-            const int bad = selfTest(s, m_finder->GetDeltaChord());
+            if (m_constant) {
+              if (const char* why = constantRegion(context()->detectorDescription(), field)) refuse(why);
+              const int n = constantTest(s, m_finder->GetDeltaChord());
+              if (n) refuse(n < 0 ? "the start-up test did not reach the shortened code of the constant field" : std::to_string(n) + " of 40000 made-up calls in the constant field differ from the stock driver");
+            }
+            const int bad = m_zero ? selfTest(s, m_finder->GetDeltaChord()) : 0;
             if (bad) refuse(bad < 0 ? "the start-up test did not reach the shortened code" : std::to_string(bad) + " of 20000 made-up calls differ from the stock driver");
             first = false;
-            total().check = m_check;
+            total().zero = m_zero ? 1 + (m_check != 0) : 0;
+            total().constant = m_constant;
           }
         }
-        m_driver = new ZeroDriver(s, m_check != 0);
+        m_driver = new ZeroDriver(s, m_zero ? 1 + (m_check != 0) : 0, m_constant);
         m_finder->SetIntegrationDriver(m_driver);
       }
       void end(const G4Run*) override {
@@ -249,6 +341,11 @@ namespace dd4hep {
         t.outside += m_driver->calls - m_driver->inside;
         t.shortened += m_driver->shortened;
         t.differ += m_driver->differ;
+        t.cCalls += m_driver->cCalls;
+        t.cShortened += m_driver->cShortened;
+        t.cDiffer += m_driver->cDiffer;
+        t.cAsked += m_driver->cAsked;
+        for (int i = 0; i < kNTrial; ++i) t.cTrial[i] += m_driver->cTrial[i];
         delete m_driver;
         m_driver = nullptr;
       }

@@ -1,5 +1,8 @@
 # The chain after Geant4, repeated with the new particle writer
 
+The latest run of this chain, with faster tables and without dropping cached pages, takes 13.5 node-ms per event. It is one run on
+one node ([last section](#faster-tables-no-cache-drop)). The sections before it describe the two jobs of 14.4.
+
 We ran the four stages after Geant4 again as one chain on one node. With the new particle writer and the system
 allocator in tracking they take 14.4 node-ms per event. Without these two changes they took 20.6 in the same jobs.
 All published files are byte-identical between the two.
@@ -76,7 +79,7 @@ is none. We didn't run a chain without the drop in these jobs, so a one-off in t
 - After every stage, each output file was compared in size with job 62938932 and checked for a complete end, and the logs were searched for
   write errors (`bench/chain/check_written.py`). No problem was found.
 
-## Limits
+## Limits of the two jobs
 
 - The new writer runs as a preloaded library. The image doesn't hold it yet ([ACTS fork pull request 4](https://github.com/murnanedaniel/acts/pull/4)).
 - Two jobs, so two chains per variant.
@@ -86,3 +89,46 @@ is none. We didn't run a chain without the drop in these jobs, so a one-off in t
 - Runs of 1,024 events; production runs have 1,280. Only ttbar without pileup.
 
 Job script: `bench/jobs/chain_repeat_role.sh`. Results: `results/chain-repeat-2026-12-10`.
+
+## Faster tables, no cache drop
+
+Job 62967900 ran the chain again with two changes to the tables: numpy doesn't ask for huge pages, and the tables of the runs are written faster
+([tables page](tables_waiting.md#the-two-changes)). Tracking has the new writer and allocator as before. The cached pages were not dropped
+between the stages. Before the job we had fixed this arm as the new figure.
+
+Outer node-ms per event of the 65,536:
+
+| Stage | Job 62967900 | Mean of the two jobs | Their values |
+|---|---|---|---|
+| Digitisation and tracking | 4.47 | 4.32 | 4.30, 4.34 |
+| Pandora | 4.82 | 4.65 | 4.49, 4.81 |
+| Tables | 1.94 | 3.65 | 3.37, 3.92 |
+| Packaging | 2.25 | 1.79 | 1.79, 1.79 |
+| Sum | 13.48 | 14.41 | 13.95, 14.87 |
+
+The tables gain 1.7, and the other three stages together lose 0.8. The system time of the tables is 19 s per run, against 92.6 and 132.5 s
+in the two jobs. This agrees with the [separate test](tables_waiting.md#the-two-changes) of the numpy setting, where it fell from 242 to 17 s.
+The chain alone doesn't isolate the setting, because the grouping, the encoding and the cache drop changed too.
+
+Packaging takes 0.46 longer than in the two jobs. Its system time is 36 s per chunk against 17 and 18 s, with about the same user time.
+We don't know why. The cached pages, the new encoding of its input and the state of scratch all differ. numpy's request for huge
+pages is still on in packaging. Right before the stage the node had 88 GiB in the page cache and 387 GiB free, so the cache wasn't full.
+Job 62938932 didn't drop the cached pages either, and its packaging took 4.89.
+
+The second arm was not run. It is the same chain with the cache drop. The node was needed for another sample, so we ended the job after the first
+arm, its checks and its clean-up. Slurm shows the job as failed because of this planned stop (`planned_stop.sh` in the results folder). During the run we
+put that script in the place of `bench/chain/link_runs.sh` in the job's own copy of the repository. Only the start of an arm calls it, so the first arm didn't use it.
+
+Checks of the arm:
+
+- All 660 published files have the checksums of job 62938932 (`published_reference_sha256.txt`).
+- The published files of the first 16 chunks are also byte-identical to the reference of WP3.
+- The tables of runs 0 to 15 have the same content as the reference in all 80 files. Their bytes differ, because the encoding changed.
+- `bench/chain/check_written.py` found no problem in any stage. It compares each file's size with the expected one, within 3% or 64 KiB, checks that the file
+  has its proper end, and searches the logs of the runs for known write errors.
+
+Limits: this is one chain on one node, and the two earlier chains differ by 0.9, as much as the gain in the sum. The gain in the tables is larger
+than the 0.6 between their two earlier values. The comparison is between jobs on different nodes, and the Geant4 input is 16 files and 48 copies of them. The particle writer is
+still a preloaded library. The changes to the tables are on a branch of the pipeline and not merged.
+
+Results: `results/chain-no-drop-2026-12-10`.

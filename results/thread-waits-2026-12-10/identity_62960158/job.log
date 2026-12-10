@@ -1,0 +1,17 @@
+[14:49:01 nid004152] pool ttbar_pu0_1024_ref: ref, 16 x 16, options: --slab-walk both --pin none
+16 files, 256 events, 0 duplicate entries -> /tmp/g5_pinident_danieltm/total.m9vc6U/fp_ttbar_pu0_1024_ref.json
+[14:50:48 nid004152] pool ttbar_pu0_1024_all: all, 16 x 16, options: --slab-walk both --pin none --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on --pin auto
+OPTIONS: only electron_manager e+, electron_manager e-, zero_field differs
+16 files, 256 events, 0 duplicate entries -> /tmp/g5_pinident_danieltm/total.m9vc6U/fp_ttbar_pu0_1024_all.json
+events 256 differing 0 collections 37
+[14:52:28 nid004152] ttbar_pu0_1024: BIT-IDENTICAL
+[14:52:28 nid004152] node done, all identical
+[14:52:50 nid004152] pool 1002_ref: ref, 16 x 16, options: --slab-walk both --pin none
+16 files, 1024 events, 0 duplicate entries -> /tmp/g5_pinident_danieltm/total.DRLOzC/fp_1002_ref.json
+[14:56:36 nid004152] pool 1002_all: all, 16 x 16, options: --slab-walk both --pin none --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on --pin auto
+OPTIONS: only electron_manager e+, electron_manager e-, zero_field differs
+16 files, 1024 events, 0 duplicate entries -> /tmp/g5_pinident_danieltm/total.DRLOzC/fp_1002_all.json
+events 1024 differing 0 collections 37
+[14:59:58 nid004152] 1002: BIT-IDENTICAL
+[14:59:58 nid004152] node done, all identical
+done, bad=0

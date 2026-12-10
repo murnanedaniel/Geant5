@@ -15,6 +15,7 @@ A candidate whose option never reached Geant4 is stock, and the gate passes it. 
   field     with --null-field PREFIXES: for every prefix the log has the same number of "set" lines from each thread
             (a positive multiple of --threads) and no volume was skipped. With --uniform-field: one line per thread.
             The lines are printed when a worker sets the field at the start of the run; they do not name the thread;
+  dropped   with --dropped-below MEV: the log has this limit and a count of dropped electrons above zero;
   differs   with the summaries: the Geant4-level quantities of the run are not all equal to those of stock
             (tracker_simhits, tracker_simhit_de, particles, calo_energy, paired by generator event).
 Exit code 0 only if every run meets every condition.
@@ -58,6 +59,18 @@ def null_field_lines(log, prefixes, threads):
     return found, good and not re.search(r"G5_NULLFIELD (skip|no )", log)
 
 
+def dropped_electrons(log, below, threads=None):
+    """Electrons dropped at creation, 0 if the log does not show this limit in both places (docs/benchmarks/em_settings.md).
+    With threads: also 0 unless every one of them dropped some and all have the same scattering models."""
+    asked = re.findall(r"^G5_EM_SETTINGS apply_cuts=.* electron_floor_MeV=(\S+),when made$", log, re.M)
+    count = re.findall(r"^G5_EM_SETTINGS stopped_when_made=(\d+)$", log, re.M)
+    each = [int(x) for x in re.findall(r"^G5_EM_THREAD_END id=\S+ dropped=(\d+)$", log, re.M)]
+    models = re.findall(r"^G5_EM_THREAD id=\S+ (plates=\S+ .*)$", log, re.M)
+    if threads and (len(each) != threads or min(each) == 0 or len(models) != threads or len(set(models)) != 1 or sum(each) != sum(map(int, count))):
+        return 0
+    return int(count[0]) if len(asked) == len(count) == 1 and float(asked[0]) == below else 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--g4", required=True)
@@ -67,6 +80,7 @@ def main():
     ap.add_argument("--limit", type=float, required=True)
     ap.add_argument("--null-field", metavar="PREFIXES", help="the prefixes given to Geant4, comma-separated")
     ap.add_argument("--uniform-field", action="store_true")
+    ap.add_argument("--dropped-below", type=float, metavar="MEV", help="limit of --em-settings emin=MEV,born=1")
     ap.add_argument("--threads", type=int, help="threads per run, for the field options")
     ap.add_argument("--events", type=int, default=64)
     ap.add_argument("--ref-summaries")
@@ -92,9 +106,12 @@ def main():
             row["walks_" + p] = int(m.group(1)) if m else 0
             ok = ok and bool(m) and int(m.group(1)) > 0 and int(m.group(2)) > 0
         if a.null_field:
-            found, good = null_field_lines(log, a.null_field, a.threads)
+            found, every = null_field_lines(log, a.null_field, a.threads)
             row["null_field_lines"] = found
-            ok = ok and good
+            ok = ok and every
+        if a.dropped_below:
+            row["electrons_dropped"] = dropped_electrons(log, a.dropped_below, a.threads)
+            ok = ok and row["electrons_dropped"] > 0
         if a.uniform_field:
             row["threads_uniform_field"] = len(re.findall(r"G5_UNIFORM set [1-9]\d* subtrees", log))
             ok = ok and row["threads_uniform_field"] == a.threads

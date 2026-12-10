@@ -1,0 +1,80 @@
+w000/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-tracks-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-tracks-dd4hepmt/lib
+w000/log.txt:G5_WINDOW limit_ns=25.5 actions=16 stopped=778362 born_late=67940
+w000/log.txt:G5_WINDOW_FINISH rule=2 tracks=122 steps=15492
+w000/log.txt:G5_READOUT window_ns=25 events=64 particles_in=489160 particles_out=488794 particles_reattached=0 tracker_hits_in=460860 tracker_hits_out=460137 cells_in=2434164 cells_out=2427652 contributions_in=15695115 contributions_out=15681194 tracker_hits_relinked=0 contributions_relinked=0 lost_
+w000/log.txt:G5_DDSIM_DONE rc=0 wall_s=164.417 user_s=1846.770 sys_s=11.590 events=64 threads=16
+w001/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-tracks-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-tracks-dd4hepmt/lib
+w001/log.txt:G5_WINDOW limit_ns=25.5 actions=16 stopped=769503 born_late=70768
+w001/log.txt:G5_WINDOW_FINISH rule=2 tracks=129 steps=20214
+w001/log.txt:G5_READOUT window_ns=25 events=64 particles_in=470094 particles_out=469660 particles_reattached=0 tracker_hits_in=424166 tracker_hits_out=423357 cells_in=2364212 cells_out=2357896 contributions_in=15200463 contributions_out=15187160 tracker_hits_relinked=0 contributions_relinked=0 lost_
+w001/log.txt:G5_DDSIM_DONE rc=0 wall_s=178.917 user_s=1768.300 sys_s=11.290 events=64 threads=16
+w002/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-tracks-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-tracks-dd4hepmt/lib
+w002/log.txt:G5_WINDOW limit_ns=25.5 actions=16 stopped=757122 born_late=67042
+w002/log.txt:G5_WINDOW_FINISH rule=2 tracks=119 steps=16059
+w002/log.txt:G5_READOUT window_ns=25 events=64 particles_in=458431 particles_out=457931 particles_reattached=0 tracker_hits_in=415922 tracker_hits_out=414943 cells_in=2357006 cells_out=2350756 contributions_in=14889593 contributions_out=14876245 tracker_hits_relinked=0 contributions_relinked=0 lost_
+w002/log.txt:G5_DDSIM_DONE rc=0 wall_s=170.385 user_s=1769.690 sys_s=11.170 events=64 threads=16
+w003/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-tracks-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-tracks-dd4hepmt/lib
+w003/log.txt:G5_WINDOW limit_ns=25.5 actions=16 stopped=801858 born_late=69970
+w003/log.txt:G5_WINDOW_FINISH rule=2 tracks=113 steps=13991
+w003/log.txt:G5_READOUT window_ns=25 events=64 particles_in=495636 particles_out=495234 particles_reattached=0 tracker_hits_in=450818 tracker_hits_out=450037 cells_in=2418789 cells_out=2412173 contributions_in=15448941 contributions_out=15435289 tracker_hits_relinked=0 contributions_relinked=0 lost_
+w003/log.txt:G5_DDSIM_DONE rc=0 wall_s=167.969 user_s=1789.920 sys_s=11.020 events=64 threads=16
+w004/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-tracks-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-tracks-dd4hepmt/lib
+w004/log.txt:G5_WINDOW limit_ns=25.5 actions=16 stopped=751148 born_late=68256
+w004/log.txt:G5_WINDOW_FINISH rule=2 tracks=133 steps=21054
+w004/log.txt:G5_READOUT window_ns=25 events=64 particles_in=444349 particles_out=443919 particles_reattached=0 tracker_hits_in=415018 tracker_hits_out=414161 cells_in=2361294 cells_out=2355193 contributions_in=14773754 contributions_out=14760703 tracker_hits_relinked=0 contributions_relinked=0 lost_
+w004/log.txt:G5_DDSIM_DONE rc=0 wall_s=158.934 user_s=1713.280 sys_s=11.150 events=64 threads=16
+w005/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-tracks-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-tracks-dd4hepmt/lib
+w005/log.txt:G5_WINDOW limit_ns=25.5 actions=16 stopped=770346 born_late=69722
+w005/log.txt:G5_WINDOW_FINISH rule=2 tracks=126 steps=19242
+w005/log.txt:G5_READOUT window_ns=25 events=64 particles_in=451535 particles_out=451187 particles_reattached=0 tracker_hits_in=410154 tracker_hits_out=409474 cells_in=2325781 cells_out=2319412 contributions_in=14743550 contributions_out=14729960 tracker_hits_relinked=0 contributions_relinked=0 lost_
+w005/log.txt:G5_DDSIM_DONE rc=0 wall_s=159.111 user_s=1726.180 sys_s=11.210 events=64 threads=16
+w006/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-tracks-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-tracks-dd4hepmt/lib
+w006/log.txt:G5_WINDOW limit_ns=25.5 actions=16 stopped=808185 born_late=74222
+w006/log.txt:G5_WINDOW_FINISH rule=2 tracks=132 steps=17651
+w006/log.txt:G5_READOUT window_ns=25 events=64 particles_in=520772 particles_out=520472 particles_reattached=0 tracker_hits_in=507001 tracker_hits_out=506300 cells_in=2434280 cells_out=2427637 contributions_in=15341770 contributions_out=15327324 tracker_hits_relinked=0 contributions_relinked=0 lost_
+w006/log.txt:G5_DDSIM_DONE rc=0 wall_s=160.806 user_s=1858.110 sys_s=11.230 events=64 threads=16
+w007/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-tracks-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-tracks-dd4hepmt/lib
+w007/log.txt:G5_WINDOW limit_ns=25.5 actions=16 stopped=789870 born_late=67570
+w007/log.txt:G5_WINDOW_FINISH rule=2 tracks=114 steps=19931
+w007/log.txt:G5_READOUT window_ns=25 events=64 particles_in=444138 particles_out=443705 particles_reattached=0 tracker_hits_in=400146 tracker_hits_out=399132 cells_in=2418966 cells_out=2412393 contributions_in=15556425 contributions_out=15542321 tracker_hits_relinked=0 contributions_relinked=0 lost_
+w007/log.txt:G5_DDSIM_DONE rc=0 wall_s=169.511 user_s=1798.920 sys_s=10.950 events=64 threads=16
+w008/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-tracks-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-tracks-dd4hepmt/lib
+w008/log.txt:G5_WINDOW limit_ns=25.5 actions=16 stopped=793699 born_late=69488
+w008/log.txt:G5_WINDOW_FINISH rule=2 tracks=132 steps=20038
+w008/log.txt:G5_READOUT window_ns=25 events=64 particles_in=467879 particles_out=467566 particles_reattached=0 tracker_hits_in=426557 tracker_hits_out=425883 cells_in=2435469 cells_out=2428966 contributions_in=15661870 contributions_out=15647857 tracker_hits_relinked=0 contributions_relinked=0 lost_
+w008/log.txt:G5_DDSIM_DONE rc=0 wall_s=163.186 user_s=1812.810 sys_s=11.860 events=64 threads=16
+w009/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-tracks-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-tracks-dd4hepmt/lib
+w009/log.txt:G5_WINDOW limit_ns=25.5 actions=16 stopped=820147 born_late=74288
+w009/log.txt:G5_WINDOW_FINISH rule=2 tracks=133 steps=15888
+w009/log.txt:G5_READOUT window_ns=25 events=64 particles_in=517719 particles_out=517319 particles_reattached=0 tracker_hits_in=468927 tracker_hits_out=468090 cells_in=2529792 cells_out=2523076 contributions_in=17002026 contributions_out=16987361 tracker_hits_relinked=0 contributions_relinked=0 lost_
+w009/log.txt:G5_DDSIM_DONE rc=0 wall_s=169.451 user_s=1917.090 sys_s=11.340 events=64 threads=16
+w010/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-tracks-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-tracks-dd4hepmt/lib
+w010/log.txt:G5_WINDOW limit_ns=25.5 actions=16 stopped=771333 born_late=68367
+w010/log.txt:G5_WINDOW_FINISH rule=2 tracks=109 steps=12307
+w010/log.txt:G5_READOUT window_ns=25 events=64 particles_in=435722 particles_out=435353 particles_reattached=0 tracker_hits_in=392507 tracker_hits_out=391726 cells_in=2400325 cells_out=2394030 contributions_in=15277043 contributions_out=15263819 tracker_hits_relinked=0 contributions_relinked=0 lost_
+w010/log.txt:G5_DDSIM_DONE rc=0 wall_s=161.334 user_s=1760.950 sys_s=11.170 events=64 threads=16
+w011/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-tracks-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-tracks-dd4hepmt/lib
+w011/log.txt:G5_WINDOW limit_ns=25.5 actions=16 stopped=799079 born_late=72447
+w011/log.txt:G5_WINDOW_FINISH rule=2 tracks=126 steps=18542
+w011/log.txt:G5_READOUT window_ns=25 events=64 particles_in=464224 particles_out=463750 particles_reattached=0 tracker_hits_in=398729 tracker_hits_out=397852 cells_in=2411536 cells_out=2404977 contributions_in=16246816 contributions_out=16232745 tracker_hits_relinked=0 contributions_relinked=0 lost_
+w011/log.txt:G5_DDSIM_DONE rc=0 wall_s=160.510 user_s=1829.210 sys_s=11.430 events=64 threads=16
+w012/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-tracks-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-tracks-dd4hepmt/lib
+w012/log.txt:G5_WINDOW limit_ns=25.5 actions=16 stopped=749600 born_late=64649
+w012/log.txt:G5_WINDOW_FINISH rule=2 tracks=101 steps=9831
+w012/log.txt:G5_READOUT window_ns=25 events=64 particles_in=451815 particles_out=451437 particles_reattached=0 tracker_hits_in=406021 tracker_hits_out=405305 cells_in=2308561 cells_out=2302346 contributions_in=15047470 contributions_out=15034474 tracker_hits_relinked=0 contributions_relinked=0 lost_
+w012/log.txt:G5_DDSIM_DONE rc=0 wall_s=168.909 user_s=1717.330 sys_s=10.950 events=64 threads=16
+w013/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-tracks-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-tracks-dd4hepmt/lib
+w013/log.txt:G5_WINDOW limit_ns=25.5 actions=16 stopped=767761 born_late=70218
+w013/log.txt:G5_WINDOW_FINISH rule=2 tracks=134 steps=21599
+w013/log.txt:G5_READOUT window_ns=25 events=64 particles_in=469367 particles_out=468943 particles_reattached=0 tracker_hits_in=437792 tracker_hits_out=436946 cells_in=2389716 cells_out=2383435 contributions_in=15323297 contributions_out=15309940 tracker_hits_relinked=0 contributions_relinked=0 lost_
+w013/log.txt:G5_DDSIM_DONE rc=0 wall_s=154.173 user_s=1730.600 sys_s=11.420 events=64 threads=16
+w014/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-tracks-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-tracks-dd4hepmt/lib
+w014/log.txt:G5_WINDOW limit_ns=25.5 actions=16 stopped=735416 born_late=65900
+w014/log.txt:G5_WINDOW_FINISH rule=2 tracks=136 steps=15192
+w014/log.txt:G5_READOUT window_ns=25 events=64 particles_in=522928 particles_out=522486 particles_reattached=0 tracker_hits_in=530547 tracker_hits_out=529739 cells_in=2246985 cells_out=2240941 contributions_in=14379265 contributions_out=14366901 tracker_hits_relinked=0 contributions_relinked=0 lost_
+w014/log.txt:G5_DDSIM_DONE rc=0 wall_s=154.928 user_s=1714.290 sys_s=11.000 events=64 threads=16
+w015/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-tracks-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-tracks-dd4hepmt/lib
+w015/log.txt:G5_WINDOW limit_ns=25.5 actions=16 stopped=847942 born_late=74648
+w015/log.txt:G5_WINDOW_FINISH rule=2 tracks=127 steps=16459
+w015/log.txt:G5_READOUT window_ns=25 events=64 particles_in=534339 particles_out=533835 particles_reattached=0 tracker_hits_in=500987 tracker_hits_out=500079 cells_in=2576258 cells_out=2569496 contributions_in=16780502 contributions_out=16765688 tracker_hits_relinked=0 contributions_relinked=0 lost_
+w015/log.txt:G5_DDSIM_DONE rc=0 wall_s=169.135 user_s=1915.710 sys_s=11.330 events=64 threads=16

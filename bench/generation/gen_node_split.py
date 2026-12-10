@@ -35,6 +35,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("node_dir")
 ap.add_argument("--json")
 ap.add_argument("--png")
+ap.add_argument("--slots", type=int, help="runs side by side, when not 256 / cores")
 ap.add_argument("--grid-quad", type=int)
 ap.add_argument("--grid-loop", type=int)
 a = ap.parse_args()
@@ -71,9 +72,13 @@ for d in sorted(glob.glob(os.path.join(a.node_dir, "run_*")), key=lambda p: int(
     runs.append(r)
 
 ok = [r for r in runs if r.get("rc") == 0 and r.get("events_out")]
+if not ok: raise SystemExit("no good run in " + a.node_dir)
 cores = ok[0]["cores"]
-slots = 256 // cores
+if a.slots is not None and a.slots < 1: raise SystemExit("--slots must be positive")
+slots = a.slots or 256 // cores
 # The time of a failed run, or of a slot that was never used, would be counted as an empty slot.
+side = max(sum(x["marks"]["me_start"] <= r["marks"]["me_start"] < x["marks"]["run_complete"] for x in ok) for r in ok)
+if side != slots: raise SystemExit("%d runs side by side in the run logs, %d slots: give --slots" % (side, slots))
 if len(ok) != len(runs) or len(ok) < slots:
     raise SystemExit("%d runs, %d of them good, %d slots: no split for a pack with failed runs or unused slots" % (len(runs), len(ok), slots))
 n_out = sum(r["events_out"] for r in ok)
@@ -143,6 +148,7 @@ res = {
     "node_ms_per_event_by_part": nms,
     "share_by_part": {p: round(node_s[p] / (t1 - t0), 4) for p in parts},
     "thread_seconds_by_part": {p: round(v) for p, v in thread_s.items()},
+    "threads_busy_note": "channel jobs and showers running, from the run logs; more than 256 when the slots ask for more than the node has",
     "threads_busy_mean": round(sum(thread_s.values()) / (t1 - t0), 1),
     "tail": {"runs": len(tails),
              "tail_s_mean": round(sum(x["tail_s"] for x in tails) / len(tails), 1) if tails else None,

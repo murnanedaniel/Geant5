@@ -1,0 +1,16 @@
+76da112e80d4c360c94655508c5848fd5c8a4d93
+97b4c9609a81d4b4b99a5e6f773e798247fedf3189dcb9dd5bd049cbc7708284  libGeant5Bench.so
+[15:12:59 nid004143] pool limit_stock:  --late-limit 25.5 --readout-window 25
+16 files, 1024 events, 0 duplicate entries -> /tmp/g5_fincomb_danieltm/fincomb.FjKHfU/fp_limit_stock.json
+[15:16:12 nid004143] pool limit_exact: --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on --late-limit 25.5 --readout-window 25
+16 files, 1024 events, 0 duplicate entries -> /tmp/g5_fincomb_danieltm/fincomb.FjKHfU/fp_limit_exact.json
+[15:18:51 nid004143] pool rule_stock:  --late-limit 25.5 --readout-window 25 --steering-arg=--late-finish --steering-arg=hit
+16 files, 1024 events, 0 duplicate entries -> /tmp/g5_fincomb_danieltm/fincomb.FjKHfU/fp_rule_stock.json
+[15:22:07 nid004143] pool rule_exact: --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on --late-limit 25.5 --readout-window 25 --steering-arg=--late-finish --steering-arg=hit
+16 files, 1024 events, 0 duplicate entries -> /tmp/g5_fincomb_danieltm/fincomb.FjKHfU/fp_rule_exact.json
+[15:24:45 nid004143] limit_stock and limit_exact: events 1024 differing 0 collections 37
+[15:24:49 nid004143] rule_stock and rule_exact: events 1024 differing 0 collections 37
+[15:24:53 nid004143] limit_exact and rule_exact: events 1024 differing 830 collections 37
+[15:24:53 nid004143] rule_stock: 1986 tracks finished, 273490 steps
+[15:24:53 nid004143] rule_exact: 1986 tracks finished, 273490 steps
+COMBINATION PASSES counts [(1986, 273490)] [(1986, 273490)]
