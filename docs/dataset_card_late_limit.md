@@ -9,6 +9,26 @@ keeps the one that applies to its digitiser.
 This dataset differs from Release 1 in its definition. It has a readout window, and Geant4 stopped late tracks. Unless said otherwise, times below
 are retarded times t - r/c. Here t is the global time of the simulation, r the distance from the detector origin and c the speed of light.
 
+## The readout window and how realistic it is
+
+Tracker hits, muon hits and calorimeter contributions aren't in this dataset if their stored time, corrected for the distance from the origin, is past 25 ns. A hit that is kept can contain later deposits, and calorimeter contributions are cut one by one. Bunches at the LHC nominally cross every 25 ns, and a clocked tracker can assign a signal to one of these crossings without a
+precise time for each hit. A hit in a later slot normally isn't read out with this collision. The window is an approximation of this assignment. It doesn't assume that a tracker measures the time of a hit. The simulation of the CMS Phase-2 tracker has a
+similar cut by default, with upper edges at 20 ns for the inner pixels and 12.5 ns for the outer tracker (CMSSW_14_0_1).
+
+Three things differ from a detector or need care:
+
+- The edge is sharp. In a detector it is smeared by the shape of the pulse and by time walk, which depends on the charge. The same window for all detectors is a convention of this dataset.
+- Late hits of earlier collisions aren't added. Away from the edges of a bunch train, assume that the filled crossings are statistically equivalent and that each simulated hit belongs to exactly one slot. Then as many hits arrive on average from earlier crossings as this crossing loses to later ones.
+  An overlay of collisions from the same crossing alone leaves this incoming part out.
+  In ttbar events without the limit, 10.9% of the simulated tracker hits and 4.8% of the muon hits are past 25 ns. The share for minimum-bias events and the effect on digitised hits at pileup 200 haven't been measured.
+- Use the same window for all samples that are used or trained on together, pileup from the same crossing included. Otherwise the samples can be told apart by their late hits in a training.
+
+For pileup from earlier crossings, this dataset can't supply the missing late hits. They have to come from events made without the limit and saved before the window. Their times are shifted to the collision that is read out, and the window is
+applied after that, with a lower edge as well.
+
+The window tool of the Geant5 repository applies the window to single events in the EDM4hep output of Geant4. It can't be applied to published tables such as those of Release 1. The recorded particles, their ancestors and their end points can still
+differ afterwards.
+
 ## Which particles Geant4 followed
 
 A particle born later than 25.5 ns, at its own place and time, wasn't followed. After each step the simulation looked at the end
