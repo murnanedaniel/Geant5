@@ -21,3 +21,6 @@
 - `62938086/check_outputs.json`: bench/gate/check_outputs.py without its test of window.json, which this gate did not
   have: passed, 160 tables of two samples read in full.
 - `62943494/`: node test of the gate with the 25 ns window, null field on the production stack, 6 runs.
+- `62946725/`: null field on the slab walk without a time limit, long run: 16 x 16 threads, 1,024 events per process,
+  start-up included, one pool after the other on one node. 140.0 node-ms per event with the walk, 121.6 with the walk
+  and the null field. The null field was stated by 0 and 256 of 256 threads. One pool per arm.
