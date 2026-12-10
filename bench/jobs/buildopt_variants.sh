@@ -97,6 +97,7 @@ variant() {
     pgo-tls-name-tracks) V_TREE=pgo; V_PROFILE=1; V_LD="-Wl,-Bsymbolic-functions"; V_DD_PATCH="$nameorder $tracks"
          V_CMAKE="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DGEANT4_BUILD_TLS_MODEL=initial-exec -DDD4HEP_IGNORE_GEANT4_TLS=True"
          V_CXX="$nointerp -fprofile-use -fprofile-correction -Wno-missing-profile -Wno-error=coverage-mismatch" ;;
+    pgo-tlsp-name-tracks-tbbmalloc-walk) V_BUILD_OF=pgo-tls-name-tracks; V_PRELOAD_G4=1; V_PRELOAD=$tbb; V_WALK=both ;;
     pgo-tlsp-name-tracks-tbbmalloc-w25-walk) V_BUILD_OF=pgo-tls-name-tracks; V_PRELOAD_G4=1; V_PRELOAD=$tbb; V_LATE=25.5; V_WALK=both ;;
     pgo-tlsp-name-tracks-tbbmalloc) V_BUILD_OF=pgo-tls-name-tracks; V_PRELOAD_G4=1; V_PRELOAD=$tbb ;;
     # The full stack with the time limit of the 25 ns readout window (decision 0010,
