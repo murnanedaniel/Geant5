@@ -1,0 +1,23 @@
+{
+ "totals": {
+  "events": 64,
+  "particles": 479001,
+  "parents": 587980,
+  "daughters": 587980,
+  "tracker_and_muon_hits": 474357,
+  "cells": 2208031,
+  "contributions": 13963933,
+  "tracker_hits_in": 475089,
+  "tracker_hits_out": 474357,
+  "stopped": 723387,
+  "born_late": 61010,
+  "tracker_hits_removed_by_the_window_percent": 0.15407639410720542
+ },
+ "failures": [],
+ "dirs": [
+  "/pscratch/sd/d/danieltm/geant5_wp10/fix_62953980/1000_cand/w008",
+  "/pscratch/sd/d/danieltm/geant5_wp10/fix_62953980/1000_cand/w009",
+  "/pscratch/sd/d/danieltm/geant5_wp10/fix_62953980/1000_cand/w010",
+  "/pscratch/sd/d/danieltm/geant5_wp10/fix_62953980/1000_cand/w011"
+ ]
+}

@@ -34,6 +34,7 @@ pool() { # pool <name> <procs> <threads> <events per process> <options>
         for w in "$scr/$t"/w*; do grep -q "G5_DDSIM_DONE rc=0" "$w/log.txt" || tail -c 6000 "$w/log.txt" > "$res/failed_${t}_${w##*/}.txt"; done; }
 }
 same() { # same <full pool> <window pool> <window>: prints the number of identical, different and missing files
+    local w f   # the caller loops over w
     inimage bash -c '
         # A file counts as identical or different only if both simulations and the tool ended well.
         one() { grep -q "G5_DDSIM_DONE rc=0" "$1/log.txt" || { echo FULL-RUN-FAILED; return; }

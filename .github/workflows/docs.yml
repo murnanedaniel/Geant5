@@ -24,3 +24,4 @@ jobs:
           python3 bench/test_pin.py
           python3 bench/gate/test_options_active.py
           python3 bench/window/test_limit_check.py
+          python3 bench/window/test_table_diff.py
