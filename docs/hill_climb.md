@@ -46,6 +46,7 @@ other rows are imported from earlier ColliderML studies, with the timing convent
 | Packaging | 14.8 | measured | v23 layout; 1.3 node-ms of CPU |
 | The four stages after Geant4, changed code, one chain on one node | 25.1 | measured, published files byte-identical to the reference | 9.5, 4.7, 6.0 and 4.9 node-ms; the earlier packed layouts sum to 39.0 in a job of the same day ([page](benchmarks/after_geant4.md)) |
 | The four stages after Geant4, new particle writer and system allocator in tracking, cached pages dropped before each stage | 14.4 | measured; published files byte-identical to the reference in the first 16 chunks, and in all 66 chunks to the same chain without the two changes | 4.3, 4.7, 3.6 and 1.8 node-ms, mean of two jobs; 20.6 without the two changes in the same jobs; the writer is a preloaded library until the image holds it ([page](benchmarks/chain_repeat.md)) |
+| The four stages after Geant4, the same with faster tables and without the cache drop | 13.5 | measured, one run on one node; all 660 published files byte-identical to the earlier chain | 4.5, 4.8, 1.9 and 2.3 node-ms; the writer is a preloaded library until the image holds it ([page](benchmarks/chain_repeat.md#faster-tables-no-cache-drop)) |
 | Digitisation and tracking, Pandora, tables and packaging | 69, 47, 49 | withdrawn | the imported rows; replaced by the four measured rows |
 
 Generation, Geant4 and the four stages after it, all measured, sum to 828 node-ms per event, 23 times the budget,
@@ -70,18 +71,21 @@ keeps the output bit-identical, it is 218.6, 6.1 times the budget. With the gene
 With the new particle writer and the system allocator in tracking, and the cached pages dropped before each stage after Geant4, it is 186.6, 5.2 times the budget.
 With the track arrays of the truth handler, the lean step loop for e- and e+ and the zero-field driver, all bit-identical, it is 164.9,
 4.6 times the budget. With each Geant4 process pinned to its own cores it is 161.2, 4.5 times the budget. Pinning is a mode of running, and the
-code is the same.
+code is the same. With the single run of the stages after Geant4 with faster tables, the sum is 160.3.
 
 | Packed chain today | node-ms per event |
 |---|---|
 | Generation, process rebuilt with Ninja, `-O3` | 28.3 |
 | Geant4: three exact speedups, link-time optimisation, profile guidance, TLS preload, name order, TBB allocator, 16 x 16 threads, slab walk, track arrays, lean step loop, zero-field driver, pinned processes | 118.5 |
-| Stages after Geant4, changed code, new particle writer | 14.4 |
-| Total (sum of separate measurements) | 161.2 |
+| Stages after Geant4, changed code, new particle writer, faster tables | 13.5 |
+| Total (sum of separate measurements) | 160.3 |
 
-The stages after Geant4 were timed in two jobs (62952257 and 62953715), each as one chain on one node, and 14.4 is their mean (13.95 and 14.87).
+The stages after Geant4 were timed in job 62967900, as one chain on one node without dropping cached pages. The exact sum is 13.48. Only one such run
+exists, and two earlier chains differed by 0.9 from each other. A second arm with the cache drop was not run in that job.
+
+The earlier figure of 14.4 is the mean of two jobs, 62952257 and 62953715. They gave 13.95 and 14.87.
 The same jobs gave 20.6 without the new writer and allocator, and the published files are byte-identical. The time between stages is
-left out, the cache drop included. About 6 of the step from 25.1 comes from the writer and allocator, and the rest was already there in the reference chain of these jobs. The writer is a preloaded library until the tracking image holds it. The earlier figure of 25.1 is from job 62938932, which didn't drop
+left out, the cache drop included. About 6 of the step from 25.1 comes from the writer and allocator, and the rest was already there in the reference chain of these jobs. The writer is a preloaded library until the tracking image holds it. The figure of 25.1 is from job 62938932, which didn't drop
 the cached pages between stages ([repeat](benchmarks/chain_repeat.md)).
 
 The Geant4 figure is the mean of two long runs with pinned processes, one on each node ([pinning](benchmarks/thread_waits.md#long-pools)). Unpinned
