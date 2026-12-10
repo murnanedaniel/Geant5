@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# One node: is the output of two runs of the same build bit-identical on many events that were not used before?
+#   large_identity_node.sh <result dir> <hepmc file> ...
+# For every file, L_EVENTS events (default 1,024) at 16 processes x 16 threads, on the DD4hep with a seed per event:
+#   L_REF   options of the reference (words), or fp:<dir> for the fingerprints that an earlier job wrote
+#   L_CAND  options of the candidate
+#   L_MARK  a pattern that every worker of the candidate prints at its end and no worker of the reference prints: the
+#           option that is tested was on and off as asked
+# Only the fingerprints (bench/gate/bitwise.py) are kept; event files stay in /tmp and go away with the next pool.
+# G5_PROD_TAR, G5_PROD_MT_TAR: the profile-guided build, and its DD4hep with the seeding patch.
+res="${1:?result dir}"; shift; here="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"; mkdir -p "$res"
+source "$here/bench/jobs/node_setup.sh"
+: "${G5_PLUGIN_PATH:?}" "${L_REF?}" "${L_CAND:?}" "${L_MARK:?}"
+scr="$(mktemp -d "$G5_SCRATCH/large.XXXXXX")"; mkdir -p /tmp/g5install
+procs="${L_PROCS:-16}" thr="${L_THREADS:-16}" n="${L_EVENTS:-1024}"
+b=bo-pgo-tls-name; tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
+[ -d /tmp/g5install/$b-g4 ] || { tar -xf "${G5_PROD_TAR:?}" -C /tmp/g5install && tar -xf "${G5_PROD_MT_TAR:?}" -C /tmp/g5install; } || exit 1
+export G5_G4_PREFIX=/tmp/g5install/$b-g4 G5_DD4HEP_PREFIX=/tmp/g5install/$b-dd4hepmt
+preload="$(ls $G5_G4_PREFIX/lib/libG4*.so | paste -sd:):$tbb"   # only for the simulation
+{ git -C "$here" rev-parse HEAD; git -C "$here" status --short; sha256sum "$G5_PLUGIN_PATH"/*.so "$G5_PROD_TAR" "$G5_PROD_MT_TAR"; echo "ref: $L_REF"; echo "cand: $L_CAND"; } > "$res/code_$(hostname).txt"
+
+pool() { # pool <ref|cand> <file tag> <input> <seed> <options>
+    local t="$2_$1" kind="$1" in="$3" seed="$4"; shift 4; stamp "pool $t: $procs x $thr, $n events, options: $*"
+    G5_PRELOAD="$preload" bench throughput --input "$in" --result "$scr/pool_$t.json" --out-dir "$scr/$t" --procs "$procs" --threads "$thr" \
+        --events-per-proc $((n / procs)) --seed "$seed" --keep-output "$@" > "$scr/pool_$t.log" 2>&1
+    grep -h "G5_WINDOW\|G5_NULLFIELD\|G5_SLAB_WALK [gn].*tracks\|G5_ELECTRON_MANAGER\|G5_DDSIM_DONE" "$scr/$t"/w*/log.txt > "$res/logs_$t.txt"
+    [ "$(grep -c "G5_DDSIM_DONE rc=0" "$res/logs_$t.txt")" = "$procs" ] || { stamp "pool $t: a worker failed"; tail -qn 3 "$scr/$t"/w*/log.txt | head -40; exit 1; }
+    local on; on="$(grep -l -- "$L_MARK" "$scr/$t"/w*/log.txt | wc -l)"
+    [ "$on" = "$([ "$kind" = cand ] && echo "$procs" || echo 0)" ] || { stamp "pool $t: the tested option was on in $on workers"; exit 1; }
+    inimage bash -c 'ls "$0"/*/edm4hep.root | xargs -P 16 -I{} sh -c "python3 $1/bitwise.py fingerprint {} -o {}.fp.json > /dev/null"
+        python3 $1/bitwise.py merge "$0"/*/edm4hep.root.fp.json -o "$2"' "$scr/$t" "$here/bench/gate" "$scr/fp_$t.json" \
+        && [ -s "$scr/fp_$t.json" ] || { stamp "pool $t: no fingerprint"; exit 1; }
+    gzip -c "$scr/fp_$t.json" > "$res/fp_$t.json.gz"
+    rm -f "$scr/$t"/*/edm4hep.root
+}
+bad=0
+for f in "$@"; do
+    k="$(basename "$f")"; k="${k%%.*}"; ln -sf "$f" "$scr/$k.hepmc3"; seed=$((k * 100 + 1))
+    case "$L_REF" in
+    fp:*) gunzip -c "${L_REF#fp:}/fp_${k}_cand.json.gz" > "$scr/fp_${k}_ref.json" || exit 1 ;;
+    *) pool ref "$k" "$scr/$k.hepmc3" "$seed" $L_REF ;;
+    esac
+    pool cand "$k" "$scr/$k.hepmc3" "$seed" $L_CAND
+    inimage python3 "$here/bench/gate/bitwise.py" compare "$scr/fp_${k}_ref.json" "$scr/fp_${k}_cand.json" --json "$res/bitwise_$k.json" > "$res/bitwise_$k.txt" 2>&1 || bad=1
+    stamp "$k: $(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print("events", d["events_compared"], "differing", d["events_differing"], "only in one run", d["events_only_in_reference"]+d["events_only_in_candidate"])' "$res/bitwise_$k.json") $(tail -1 "$res/bitwise_$k.txt")"
+done
+stamp "node done"; exit $bad
