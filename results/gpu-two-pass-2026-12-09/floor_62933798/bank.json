@@ -1,0 +1,25 @@
+{
+ "events": 1024,
+ "events_per_worker": 64,
+ "workers": [
+  "/pscratch/sd/d/danieltm/geant5_wp5/floor_62933798/calo25/w000/",
+  "/pscratch/sd/d/danieltm/geant5_wp5/floor_62933798/calo25/w001/",
+  "/pscratch/sd/d/danieltm/geant5_wp5/floor_62933798/calo25/w002/",
+  "/pscratch/sd/d/danieltm/geant5_wp5/floor_62933798/calo25/w003/",
+  "/pscratch/sd/d/danieltm/geant5_wp5/floor_62933798/calo25/w004/",
+  "/pscratch/sd/d/danieltm/geant5_wp5/floor_62933798/calo25/w005/",
+  "/pscratch/sd/d/danieltm/geant5_wp5/floor_62933798/calo25/w006/",
+  "/pscratch/sd/d/danieltm/geant5_wp5/floor_62933798/calo25/w007/",
+  "/pscratch/sd/d/danieltm/geant5_wp5/floor_62933798/calo25/w008/",
+  "/pscratch/sd/d/danieltm/geant5_wp5/floor_62933798/calo25/w009/",
+  "/pscratch/sd/d/danieltm/geant5_wp5/floor_62933798/calo25/w010/",
+  "/pscratch/sd/d/danieltm/geant5_wp5/floor_62933798/calo25/w011/",
+  "/pscratch/sd/d/danieltm/geant5_wp5/floor_62933798/calo25/w012/",
+  "/pscratch/sd/d/danieltm/geant5_wp5/floor_62933798/calo25/w013/",
+  "/pscratch/sd/d/danieltm/geant5_wp5/floor_62933798/calo25/w014/",
+  "/pscratch/sd/d/danieltm/geant5_wp5/floor_62933798/calo25/w015/"
+ ],
+ "particles": 43169101,
+ "empty_events": 0,
+ "left_out_zero_energy_by_pdg": {}
+}

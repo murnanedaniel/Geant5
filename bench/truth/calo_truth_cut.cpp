@@ -1,6 +1,6 @@
 // Offline cut of the Geant4 truth record at the calorimeter entry (decision 0009, first step).
 //
-//   calo_truth_cut <in edm4hep.root> <out edm4hep.root> [--json stats.json] [--keep-tracker-hits]
+//   calo_truth_cut <in edm4hep.root> <out edm4hep.root> [--json stats.json] [--keep-tracker-hits] [--em-only]
 //
 // A particle is dropped from MCParticles when it is born inside one of the four calorimeter regions of the
 // Open Data Detector (ECal barrel and endcaps, HCal barrel and endcaps), or when any ancestor was dropped.
@@ -10,6 +10,8 @@
 // it was born, with its nearest kept ancestor as parent. This follows the rule of DD4hep's
 // Geant4TCUserParticleHandler, which keeps back-scattered particles that made a tracker hit (that handler also
 // asks that the particle ends in the tracking volume, which this tool does not).
+// With --em-only a particle born in a calorimeter is dropped only if it is an electron, positron or photon, or if a
+// parent of it is one. This is what the two passes of docs/benchmarks/gpu_two_pass.md lose.
 // Everything else is copied: the other fields of every hit, the hit order, the event header, the frame
 // parameters and the other categories of the file.
 //
@@ -75,11 +77,12 @@ int main(int argc, char** argv) {
   }
   const std::string in = argv[1], out = argv[2];
   std::string json;
-  bool keepTracker = false;
+  bool keepTracker = false, emOnly = false;
   for (int i = 3; i < argc; ++i) {
     const std::string a = argv[i];
     if (a == "--json" && i + 1 < argc) json = argv[++i];
     else if (a == "--keep-tracker-hits") keepTracker = true;
+    else if (a == "--em-only") emOnly = true;
     else {
       std::fprintf(stderr, "unknown argument %s\n", a.c_str());
       return 2;
@@ -112,7 +115,12 @@ int main(int argc, char** argv) {
         const auto p = mc[i];
         bool k = true;
         if (p.getGeneratorStatus() == 0) {  // made by Geant4
-          if (region(p.getVertex()) >= 0) k = false;
+          if (region(p.getVertex()) >= 0) {
+            const auto em = [](int pdg) { return pdg == 11 || pdg == -11 || pdg == 22; };
+            bool drop = !emOnly || em(p.getPDG());
+            for (const auto& par : p.getParents()) drop = drop || em(par.getPDG());
+            if (drop) k = false;
+          }
           for (const auto& par : p.getParents())
             if (!keep[par.getObjectID().index]) k = false;
           if (!k && trackerHit[i]) {

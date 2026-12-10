@@ -25,6 +25,8 @@ nav:
   - "Exact speedup: cross-section cache": benchmarks/exact_xs_cache.md
   - "Exact speedups: the three together": benchmarks/exact_combined.md
   - Build-level speedups: benchmarks/build_level.md
+  - "GPU transport: first measurements": benchmarks/gpu_transport.md
+  - "GPU transport: two passes": benchmarks/gpu_two_pass.md
   - CLHEP with the build flags of the stack: benchmarks/clhep.md
   - Hit order and heap addresses: benchmarks/hit_order.md
   - Truth to the calorimeter entry: benchmarks/calo_truth.md

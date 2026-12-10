@@ -1,0 +1,26 @@
+matched events 256
+ECalBarrelCollection:E             A       9.3943 B       9.3744 diff   -0.21% +- 0.06
+ECalBarrelCollection:n             A   15315.1250 B   15260.6211 diff   -0.36% +- 0.06
+ECalEndcapCollection:E             A       9.8453 B       9.8038 diff   -0.42% +- 0.08
+ECalEndcapCollection:n             A   15631.1680 B   15568.2891 diff   -0.40% +- 0.07
+HCalBarrelCollection:E             A       1.4378 B       1.4330 diff   -0.34% +- 0.19
+HCalBarrelCollection:n             A    1459.5195 B    1459.8867 diff   +0.03% +- 0.16
+HCalEndcapCollection:E             A       5.1327 B       5.1084 diff   -0.47% +- 0.12
+HCalEndcapCollection:n             A    3983.8594 B    3976.1523 diff   -0.19% +- 0.10
+LongStripBarrelReadout:E           A       0.0953 B       0.0953 diff   +0.03% +- 0.25
+LongStripBarrelReadout:n           A     524.7812 B     524.7891 diff   +0.00% +- 0.27
+LongStripEndcapReadout:E           A       0.0807 B       0.0803 diff   -0.54% +- 0.35
+LongStripEndcapReadout:n           A     499.2305 B     497.9688 diff   -0.25% +- 0.35
+MCParticles:n                      A    1941.3164 B    1941.1484 diff   -0.01% +- 0.04
+MuonBarrelHits:E                   A       0.0006 B       0.0006 diff   -6.44% +- 2.18
+MuonBarrelHits:n                   A      76.8438 B      71.9102 diff   -6.42% +- 2.13
+MuonEndcapHits:E                   A       0.0231 B       0.0228 diff   -1.52% +- 0.79
+MuonEndcapHits:n                   A    3024.1641 B    2980.3203 diff   -1.45% +- 0.81
+PixelBarrelReadout:E               A       0.1058 B       0.1058 diff   +0.03% +- 0.03
+PixelBarrelReadout:n               A     768.2188 B     768.3711 diff   +0.02% +- 0.04
+PixelEndcapReadout:E               A       0.0305 B       0.0305 diff   -0.01% +- 0.08
+PixelEndcapReadout:n               A     466.8672 B     466.6211 diff   -0.05% +- 0.06
+ShortStripBarrelReadout:E          A       0.1462 B       0.1464 diff   +0.20% +- 0.14
+ShortStripBarrelReadout:n          A     834.6250 B     835.0625 diff   +0.05% +- 0.16
+ShortStripEndcapReadout:E          A       0.0983 B       0.0984 diff   +0.11% +- 0.26
+ShortStripEndcapReadout:n          A     634.6484 B     635.8008 diff   +0.18% +- 0.27

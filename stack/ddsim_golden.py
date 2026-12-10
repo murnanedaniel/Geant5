@@ -144,6 +144,31 @@ def parse_args(argv=None):
     ap.add_argument("--hepem-verbose", type=int, default=0, help="verbosity of the G4HepEm tracking manager")
     ap.add_argument("--woodcock-energy-limit", type=float, default=None, metavar="MEV",
                     help="with --woodcock: photon energy below which Woodcock tracking is off (G4HepEm default 0.2)")
+    ap.add_argument("--step-dump", default=None, metavar="PREFIX", help="absolute path: write every Geant4 step to <PREFIX>steps_<n>.bin, for single particles")
+    ap.add_argument("--em-stop", choices=["all", "calo"], default=None,
+                    help="stop e-, e+ and gamma: all of them, or those that enter or are born in the four calorimeter "
+                         "regions (G5EmBankStackAction, G5EmBankStepAction of bench/plugin)")
+    ap.add_argument("--em-bank", action="store_true",
+                    help="with --em-stop: write the stopped particles to files in the directory of --bench-json")
+    ap.add_argument("--em-retarded-time", type=float, default=0.0, metavar="NS",
+                    help="with --em-bank: leave out particles later than this retarded time")
+    ap.add_argument("--em-source", default=None, metavar="FILE",
+                    help="second pass: transport the particles of this bank (G5EmBankSourceAction); use with --gun geantino")
+    ap.add_argument("--em-source-per-event", type=int, default=1, help="physics events of the bank per Geant4 event")
+    ap.add_argument("--em-source-first", type=int, default=0, help="first physics event of the bank")
+    ap.add_argument("--em-owner-truth", action="store_true",
+                    help="with --em-source: link every hit to the truth particle of the first pass (bench/merge)")
+    ap.add_argument("--celeritas", action="store_true",
+                    help="e-, e+ and gamma offloaded to Celeritas (CelerPhysics of the Celeritas DDG4 plugin)")
+    ap.add_argument("--celer-max-tracks", type=int, default=262144, help="with --celeritas: track slots per stream")
+    ap.add_argument("--celer-init-capacity", type=int, default=8388608, help="with --celeritas: initialiser capacity")
+    ap.add_argument("--celer-field-map", default=None, help="with --celeritas: covfie field map file")
+    ap.add_argument("--celer-field-type", default="rz", choices=["rz", "cartesian"])
+    ap.add_argument("--celer-region", action="append", default=[], metavar="REGION",
+                    help="with --celeritas: offload only tracks that enter this detector region (repeatable); "
+                         "Geant4 tracks e-, e+ and gamma elsewhere")
+    ap.add_argument("--celer-ignore", action="append", default=None, metavar="PROCESS",
+                    help="with --celeritas: Geant4 process Celeritas may ignore (default CoulombScat)")
     return ap.parse_args(argv)
 
 
@@ -263,7 +288,7 @@ def build(a):
 
     if a.slab_walk and (a.hepem or a.suspend_test):
         raise SystemExit("--slab-walk is not tested with --hepem or --suspend-test")
-    if (a.bench_json or a.kill_calo or a.suspend_test or a.slab_trace or a.late_limit > 0 or a.late_observe > 0
+    if (a.bench_json or a.kill_calo or a.suspend_test or a.slab_trace or a.step_dump or a.late_limit > 0 or a.late_observe > 0
             or a.slab_walk or a.em_settings or a.range_census or a.electron_manager or a.zero_field or a.slab_check or a.constant_field or a.zero_field_study
             or a.readout_window > 0 or a.time_output or a.hit_record
             or a.census or a.null_field is not None or a.uniform_field is not None):
@@ -414,6 +439,47 @@ def build(a):
         # DDSim appends (without duplicates) on every assignment, so the actions set above stay first.
         sim.action.track = track
         sim.action.step = step
+    if a.step_dump:
+        sim.action.step = ("G5StepDumpAction/G5StepDump", {"Prefix": a.step_dump})
+    if a.em_stop:
+        import ctypes
+        ctypes.CDLL("libGeant5Bench.so", mode=ctypes.RTLD_GLOBAL)
+        props = {"RetardedTime": a.em_retarded_time,
+                 "BankDir": os.path.dirname(os.path.abspath(a.bench_json)) if a.em_bank else ""}
+        if a.em_stop == "calo":
+            props["Regions"] = ["ECalBarrelRegion", "ECalEndcapRegion", "HCalBarrelRegion", "HCalEndcapRegion"]
+        sim.action.step = ("G5EmBankStepAction/G5EmBankStep", props)
+        sim.action.stack = ("G5EmBankStackAction/G5EmBankStack", props)
+    if a.em_source:
+        import ctypes
+        ctypes.CDLL("libGeant5Bench.so", mode=ctypes.RTLD_GLOBAL)
+        sim.action.stack = ("G5EmBankSourceAction/G5EmBankSource",
+                            {"File": a.em_source, "PerEvent": a.em_source_per_event, "FirstEvent": a.em_source_first,
+                             "OwnerTruth": a.em_owner_truth})
+    if a.celeritas:
+        import ctypes
+        ctypes.CDLL("libCelerPhysics.so", mode=ctypes.RTLD_GLOBAL)
+
+        def setup_celeritas(kernel):
+            from DDG4 import PhysicsList
+            ph = PhysicsList(kernel, str("CelerPhysics"))
+            ph.MaxNumTracks = a.celer_max_tracks
+            ph.InitCapacity = a.celer_init_capacity
+            ph.IgnoreProcesses = a.celer_ignore if a.celer_ignore is not None else ["CoulombScat"]
+            if a.celer_field_map:
+                ph.FieldMapFile = a.celer_field_map
+                ph.FieldMapType = a.celer_field_type
+            if a.celer_region:
+                from DDG4 import DetectorConstruction
+                ph.Regions = list(a.celer_region)
+                dc = DetectorConstruction(kernel, str("CelerRegions/CelerRegions"))
+                dc.Regions = list(a.celer_region)
+                kernel.detectorConstruction().add(dc)
+            kernel.physicsList().adopt(ph)
+
+        sim.physics.setupUserPhysics(setup_celeritas)
+        if a.celer_region:
+            sim.action.run = ("CelerRegionRun/CelerRegionRun", {})
     return sim
 
 

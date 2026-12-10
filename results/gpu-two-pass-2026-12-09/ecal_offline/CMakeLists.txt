@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.16)
+project(sbcmp CXX)
+find_package(Geant4 REQUIRED)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_BUILD_TYPE Release)
+include(${Geant4_USE_FILE})
+add_executable(sbcmp sbcmp.cc)
+target_link_libraries(sbcmp ${Geant4_LIBRARIES})
