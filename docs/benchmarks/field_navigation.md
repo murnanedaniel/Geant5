@@ -226,8 +226,8 @@ A good object is within 20% of the true momentum. The momentum uncertainty is th
 
 For about half of the objects that the cut misses, the fit gives no sign of the error. The objects above 100 GeV add 4.3 GeV to the mean particle-flow energy per event, which is 0.3% of it.
 
-The Release 2 study has the rate of such events and the effect of the cut in Pandora on 10,240 events. A cut at 0.15 takes the events with a bad charged object above 300 GeV from 33 to 2.
-Its cost of 0.018% of good tracks agrees with the last column here. The packaged v23 track tables are reported to hold the covariance, chi2 and hole counts, so a
+The Release 2 study has the rate of such events and the effect of the cut in Pandora on 10,240 events. With a cut at 0.15, the events with a bad charged object above 300 GeV fall from 33 to 2.
+Its cost in good tracks, 0.018%, agrees with the last column here. The packaged v23 track tables are reported to hold the covariance, chi2 and hole counts, so a
 user can apply this cut. We did not open a packaged file ourselves. The tables of a single run used here do not hold them.
 
 ### Were the options on?
