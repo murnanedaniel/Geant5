@@ -19,6 +19,8 @@ export G5_G4_PREFIX=/tmp/g5install/$b-g4 G5_DD4HEP_PREFIX=/tmp/g5install/$b-dd4h
 export G5_PRELOAD="$(ls $G5_G4_PREFIX/lib/libG4*.so | paste -sd:):$tbb"
 # The size of the perf buffers is limited per user: take the largest that works.
 for mm in 256 128 64 32; do perf record -e cycles:u -F 17 --call-graph "dwarf,$dump" -m $mm -o "$scr/try.data" -- true > "$scr/try.log" 2>&1 && break; done
+# The step log names threads by the ids the process sees: they must be those of the host, as in the perf data.
+export G5_RUN_ARGS="--pid=host --network=host"
 arm=(--late-limit 25.5 --slab-walk both --null-field ECalBarrel,ECalEndcap,HCalBarrel,HCalEndcap,MuonSpectrometer)
 { git -C "$G5_PROD_DIR" rev-parse HEAD; git -C "$here" rev-parse HEAD; sha256sum "$G5_PLUGIN_PATH"/*.so "${G5_PROD_TAR:-/dev/null}"; echo "procs=$procs threads=$thr events=$ev freq=$freq dump=$dump buffer_pages=$mm"; perf version; } > "$res/code.txt"
 pool() { # pool <tag> <events> <bench.py options>
@@ -47,19 +49,22 @@ P
           python3 "$here/bench/telemetry/fold_stacks.py" --plugin-json "$scr/$tag/w*/bench.json" ${2:+--tags "$2"} --out "$d/part_$i.tsv.gz" > "$d/part_$i.txt" ) &
         i=$((i + 1))
     done; wait
-    cat "$d"/part_*.txt > "$res/fold_$tag.txt"
-    python3 - "$d" "$res/stacks_$tag.tsv.gz" <<'P'
+    grep -h "^part" "$d"/part_*.txt > "$res/fold_$tag.txt"
+    awk '/^thread/ {n[$2] += $3; c[$2] += $4} END {for (t in n) print t, n[t], c[t]}' "$d"/part_*.txt | sort -n > "$res/cut_by_thread_$tag.txt"
+    sed 's/0x[0-9a-f]*/X/g; s/[0-9][0-9]*/N/g' "$d"/err_*.txt | sort | uniq -c | sort -rn | head -20 > "$res/unwind_messages_$tag.txt"
+    python3 - "$d" "$res/stacks_$tag.tsv.gz" ${2:+tags} <<'P' || exit 1
 import collections, glob, gzip, sys
 c, head = collections.Counter(), []
 for p in sorted(glob.glob(sys.argv[1] + "/part_*.tsv.gz")):
     for l in gzip.open(p, "rt"):
         if l[0] == "#": head.append(l); continue
         n, k = l.rstrip("\n").split("\t", 1); c[k] += int(n)
-tot = [sum(int(h.split(w + "=")[1].split()[0]) for h in head) for w in ("read", "used", "cut")]
+tot = [sum(int(h.split(w + "=")[1].split()[0]) for h in head) for w in ("read", "used", "cut", "joined")]
 with gzip.open(sys.argv[2], "wt") as f:
-    f.write("# parts=%d read=%d used=%d cut=%d %s" % (len(head), *tot, head[0].split()[-2] + " " + head[0].split()[-1] + "\n"))
+    f.write("# parts=%d read=%d used=%d cut=%d joined=%d %s" % (len(head), *tot, head[0].split()[-2] + " " + head[0].split()[-1] + "\n"))
     for k, n in c.most_common(): f.write("%d\t%s\n" % (n, k))
-print("samples in the window %d, without a root frame %d, distinct stacks %d" % (tot[1], tot[2], len(c)))
+print("samples in the window %d, without a root frame %d, joined to the step log %d, distinct stacks %d" % (tot[1], tot[2], tot[3], len(c)))
+if len(sys.argv) > 3 and tot[3] < 0.9 * tot[1]: sys.exit("samples not joined to the step log")
 P
     stamp "unwind $tag done"
 }

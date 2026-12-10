@@ -66,7 +66,8 @@ def main():
     hi = int(1e9 * min(d["last_end_monotonic_s"] for d in loops))
     logs, pnames, vnames = open_logs(a.tags) if a.tags else ({}, {}, {})
     cache, counts = {}, collections.Counter()
-    read = used = cut = 0
+    read = used = cut = joined = 0
+    by_thread = collections.defaultdict(lambda: [0, 0])
 
     def context(tid, t):
         if tid not in logs:
@@ -94,15 +95,20 @@ def main():
             names.append(v)
         root = next((i for i, (f, _) in enumerate(names) if ROOT.match(f)), None)   # innermost frame first
         stack = [v for _, v in (names if root is None else names[:root])][::-1]
+        by_thread[tid][0] += 1
         if root is None:
             cut += 1
+            by_thread[tid][1] += 1
             stack.insert(0, "[cut]")
+        joined += tid in logs
         counts[context(tid, t) + (";".join(stack),)] += 1
     with gzip.open(a.out, "wt") as f:
-        f.write("# read=%d used=%d cut=%d window_s=%.3f workers=%d\n" % (read, used, cut, (hi - lo) * 1e-9, len(loops)))
+        f.write("# read=%d used=%d cut=%d joined=%d window_s=%.3f workers=%d\n" % (read, used, cut, joined, (hi - lo) * 1e-9, len(loops)))
         for (p, s, st), n in counts.most_common():
             f.write("%d\t%s\t%s\t%s\n" % (n, p, s, st))
-    print("%s: read %d, in the window %d, without a root frame %d" % (os.path.basename(a.out), read, used, cut))
+    print("%s: read %d, in the window %d, without a root frame %d, joined to the step log %d" % (os.path.basename(a.out), read, used, cut, joined))
+    for tid, (n, c) in sorted(by_thread.items()):
+        print("thread %d %d %d" % (tid, n, c))
 
 
 if __name__ == "__main__":
