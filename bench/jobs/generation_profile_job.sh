@@ -39,19 +39,25 @@ cp "$out/pack/node_samples.txt" "$out/pack/node.json" "$res/" || exit 1
 perf script -i "$scr/perf.data" --show-mmap-events -F comm,time,ip 2>/dev/null | grep -o ' r-xp .*\| --xp .*' | sed 's/^ ..xp //; s/^ --xp //' | sort -u > "$scr/dsos.txt"
 grep "/SubProcesses/" "$scr/dsos.txt" | while read -r d; do
     s="$(ls -d "$scr"/tpl/*/SubProcesses)/${d#*/SubProcesses/}"; [ -f "$s" ] && mkdir -p "$scr/symfs$(dirname "$d")" && ln -sf "$s" "$scr/symfs$d"; done
+[ "$(find "$scr/symfs" -name madevent_mintMC | wc -l)" -ge 1 ] && ! grep "/SubProcesses/.*madevent_mintMC" "$scr/dsos.txt" | while read -r d; do [ -e "$scr/symfs$d" ] || echo "$d"; done | grep . \
+    || { stamp "channel programs without symbols"; exit 1; }
 grep "^/" "$scr/dsos.txt" | grep -v "/SubProcesses/" > "$scr/libs.txt"
 G5_MOUNTS="$scr" "$repo/stack/run_in_image.sh" bash "$repo/bench/telemetry/make_symfs.sh" "$scr/libs.txt" "$scr/symfs" || { stamp "no symbols of the image"; exit 1; }
 read -r lo hi < <(python3 - "$res/runs" "$off" "$slots" <<'P'
-import glob, json, sys
-m = [json.load(open(f))["marks"] for f in glob.glob(sys.argv[1] + "/run_*/run.json")]; o = float(sys.argv[2])
+import json, sys
+o = float(sys.argv[2]); m = []
+for k in range(int(sys.argv[3])):
+    r = json.load(open("%s/run_%d/run.json" % (sys.argv[1], k))); x = r["marks"]; m.append(x)
+    if r["rc"] or not r["events_out"] > 0 or not 0 < x["me_start"] < x["me_end"] < x["shower_start"] < x["run_complete"] < float("inf"): sys.exit("run %d not complete" % k)
 lo, hi = max(x["me_start"] for x in m) - o, min(x["me_end"] for x in m) - o
-if len(m) == int(sys.argv[3]) and lo < hi: print(lo, hi)
+if lo < hi: print(lo, hi)
 P
 )
 [ -n "${hi:-}" ] || { stamp "no window in which every run generates events"; exit 1; }
 stamp "window $lo $hi"
 perf script -i "$scr/perf.data" --symfs "$scr/symfs" --ns -F comm,time,ip,sym,dso 2> "$res/perf_script.err" | python3 "$gen/gen_fold_perf.py" --lo "$lo" --hi "$hi" --out "$res/counts.tsv" || { stamp "profile not folded"; exit 1; }
 perf report -i "$scr/perf.data" --stats 2>/dev/null | grep -i "lost\|sample" > "$res/perf_stats.txt"   # lost samples and their total
+grep -qi "SAMPLE events" "$res/perf_stats.txt" || { stamp "no sample statistics"; exit 1; }
 gzip -f "$res/counts.tsv" "$res/perf_script.err" || exit 1
 # Per-event summaries, then the HepMC file of a run is dropped. A run whose summary is not complete keeps its file.
 bash "$gen/gen_summarise.sh" "$out/pack" "$res/summaries" "${PROF_ID:-0}" > "$res/summaries.log" 2>&1 < /dev/null || { stamp "summaries incomplete"; exit 1; }

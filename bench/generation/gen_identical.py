@@ -10,17 +10,22 @@
 
 A node dir is the out dir of one gen_node.sh call with run_<k>/events.lhe.gz (plan line #keep_lhe). Compared for every run: the seed, the number of records, every <event> record in order as printed (optional weights
 included), and the <init> block with the cross-sections. With --summaries (one pair per node pair, in the same order) also
-the event summaries after shower and merging (gen_event_summary.py), all columns in row order, at 1e-4 * |a| + 1e-9; columns
-with whole numbers (ids, counts) must be equal. The result file is written in any case, unreadable files included. The exit code is 1 when a run is missing or anything differs.
+the event summaries after shower and merging (gen_event_summary.py), all columns in row order, at 1e-4 * |a| + 1e-9; the event
+numbers must be equal. The result file is written in any case, unreadable files included. The exit code is 1 when a run is missing or anything differs.
 """
 import argparse, glob, gzip, json, os, re, sys
 from concurrent.futures import ProcessPoolExecutor
-ap = argparse.ArgumentParser(); ap.add_argument("out"); ap.add_argument("pairs", nargs="+"); ap.add_argument("--summaries", nargs="*", default=[]); ap.add_argument("--extra-b", type=int, default=0); ap.add_argument("--runs", type=int, default=16); ap.add_argument("--seeds", type=int, nargs="+", required=True); ap.add_argument("--events", type=int, default=17500)
+ap = argparse.ArgumentParser(); ap.add_argument("out"); ap.add_argument("pairs", nargs="+"); ap.add_argument("--summaries", nargs="+", default=[]); ap.add_argument("--extra-b", type=int, default=0); ap.add_argument("--runs", type=int, default=16); ap.add_argument("--seeds", type=int, nargs="+", required=True); ap.add_argument("--events", type=int, default=17500)
 a = ap.parse_args()
+if min(a.runs, a.events) < 1 or a.extra_b < 0: ap.error("runs and events must be positive")
+COLUMNS = """run event w w_stable w_central w_central_sumpt w_pt_1_2 w_pt_2_5 w_pt_5_10 w_pt_10_20 w_pt_20_50 w_pt_50_inf
+w_eta_0_0.5 w_eta_0.5_1 w_eta_1_1.5 w_eta_1.5_2.5 w_eta_2.5_4 w_eta_4_inf""".split()   # gen_event_summary.py
 
 def read(p):
     s = gzip.open(p, "rt").read()
-    return re.findall(r"<event[ >].*?</event>", s, re.S), re.findall(r"<init>.*?</init>", s, re.S)
+    ev = re.findall(r"<event[ >].*?</event>", s, re.S)
+    if not len(ev) == len(re.findall(r"<event[ >]", s)) == s.count("</event>") or not s.rstrip().endswith("</LesHouchesEvents>"): raise ValueError("broken LHE file " + p)
+    return ev, re.findall(r"<init>.*?</init>", s, re.S)
 
 def one(t):
     try: return compare(*t)
@@ -36,8 +41,8 @@ def compare(da, db, k, sa, sb, seed):
         import numpy as np, pandas as pd
         p, q = (pd.read_parquet("%s/run_%d.parquet" % (d, k)) for d in (sa, sb))
         c = [n for n in p if n != "run"]   # the run number differs between packs by construction
-        ok = len(p) == R[0]["events_out"] > 0 and len(q) == R[1]["events_out"] and list(p) == list(q) and len(c) == 17 and {"event", "w", "w_stable", "w_central"} <= set(c)
-        if ok: x, y = p[c].to_numpy(float), q[c].to_numpy(float); ok = bool(np.isfinite(x).all() and np.isfinite(y).all() and (abs(x - y) <= np.where((x == np.rint(x)).all(0) & (y == np.rint(y)).all(0), 0, 1e-4 * abs(x) + 1e-9)).all())
+        ok = len(p) == len(q) == R[0]["events_out"] == R[1]["events_out"] > 0 and list(p) == list(q) == COLUMNS and p["event"].dtype.kind == q["event"].dtype.kind == "i" and bool((p["event"].to_numpy() == q["event"].to_numpy()).all())
+        if ok: x, y = p[c].to_numpy(float), q[c].to_numpy(float); ok = bool(np.isfinite(x).all() and np.isfinite(y).all() and (abs(x - y) <= 1e-4 * abs(x) + 1e-9).all())
         r.update(merged_a=len(p), merged_b=len(q), merged_columns=len(c), merged_equal=ok)
     return r
 

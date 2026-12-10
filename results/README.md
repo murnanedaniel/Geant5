@@ -289,3 +289,21 @@ Page: `docs/benchmarks/chain_repeat.md`. Job script: `bench/jobs/chain_repeat_ro
 |---|---|---|
 | 62952257 | interactive, 1 | the chain after Geant4 with the new particle writer and allocator (`new`), then without (`ref`) |
 | 62953715 | interactive, 1 | the same in the other order |
+
+## tables-pages-2026-12-10
+
+Page: `docs/benchmarks/tables_waiting.md`. Job script: `bench/jobs/numpy_pages_role.sh`.
+
+| Job | Queue, nodes | Content |
+|---|---|---|
+| 62962602 | debug, 1 | tables and packaging without the numpy setting (`old`), with it (`new`), and with it and the cache drop (`newdrop`) |
+| 62964053 | debug, 1 | both changes to the tables (`enc`); stopped after this arm by a size check with the sizes of the old encoding |
+| 62964420 | debug, 1 | both changes (`enc`), the numpy setting alone (`new`), both again (`enc2`) |
+
+## chain-no-drop-2026-12-10
+
+Page: `docs/benchmarks/chain_repeat.md`, last section. Job script: `bench/jobs/chain_repeat_role.sh`.
+
+| Job | Queue, nodes | Content |
+|---|---|---|
+| 62967900 | interactive, 1 | the chain with both changes to the tables and without the cache drop (`nodrop`). The arm with the drop was not run. Slurm shows the job as failed because of the planned stop after the first arm (`planned_stop.sh`) |

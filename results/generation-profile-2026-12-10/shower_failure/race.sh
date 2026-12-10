@@ -5,6 +5,7 @@
 [ -e /run/.containerenv ] && [ -n "${G5_REPO:-}" ] || { echo "only inside the container of stack/run_in_image.sh" >&2; exit 2; }
 src="$(cd "${1:?dir}" && pwd)" || exit 2
 w="$(mktemp -d)" && cd "$w" && cp -r "$src"/{tar,x,srv.py,small.lhe} . || exit 2
+[ "$(ls -d /spack/opt/spack/linux-x86_64/lhapdf-* | wc -l)" = 1 ] || exit 2
 L=$(ls -d /spack/opt/spack/linux-x86_64/lhapdf-*); S=NNPDF23_nlo_as_0119_qed; D=$L/share/LHAPDF
 mkdir ref; tar xzf tar/$S.tar.gz -C ref; R=$(cd ref/$S && cat * | sha256sum)
 python3 srv.py tar 4 & srv=$!; sleep 1

@@ -13,6 +13,9 @@ for b in ('o3_n0','o3_n1','o3_n2'):
     for k in range(16):
         d='%s%s/run_%d/'%(O,b,k); r=json.load(open(d+'run.json')); J=[]
         with tarfile.open(d+'channel_logs.tgz') as t:
+            g=lambda f: sorted(m.name.rsplit('/',1)[0] for m in t if m.name.endswith(f)); logs=g('log_MINT2.txt')
+            if not logs or len(set(logs))!=len(logs) or logs!=g('/nevts'): sys.exit('channel without a log, or twice, in '+d)   # nevts: the events asked of a channel job
+            assert r['events_out']>0 and r['rc']==0, d
             for m in t:
                 if m.name.endswith('log_MINT2.txt'):
                     x=t.extractfile(m).read().decode(errors='replace'); w=re.findall(r'Time in seconds:\s*(\d+)',x); c=re.findall(r'Time spent in Total\s*:\s*([-0-9.Ee+]+)',x)
