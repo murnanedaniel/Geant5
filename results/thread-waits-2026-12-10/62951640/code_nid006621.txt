@@ -1,0 +1,16 @@
+e0fc42d3023cfb55a939141e90ff658f1a34522b
+79f368e29888ea0fa928f91439d5058178460a54f2cdfb4f05dbbb63e359419f  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/../wp10/install/zf4/libGeant5Bench.so
+3c4680eff169cc9e01dc747f6587b2d4ee671f5b8bf603c19dc82cd509319aa9  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/builds/pgo-tls-name-89643cfb8210.tar
+options: --slab-walk both
+order: none compact compact-mem none compact compact-mem none compact compact-mem none compact compact-mem none compact compact-mem none compact compact-mem none compact compact-mem none compact compact-mem
+Model name:                              AMD EPYC 7763 64-Core Processor
+NUMA node(s):                            8
+NUMA node0 CPU(s):                       0-15,128-143
+NUMA node1 CPU(s):                       16-31,144-159
+NUMA node2 CPU(s):                       32-47,160-175
+NUMA node3 CPU(s):                       48-63,176-191
+NUMA node4 CPU(s):                       64-79,192-207
+NUMA node5 CPU(s):                       80-95,208-223
+NUMA node6 CPU(s):                       96-111,224-239
+NUMA node7 CPU(s):                       112-127,240-255
+numa_balancing 1
