@@ -167,7 +167,8 @@ except SystemExit as e:
 end = clock()
 book(stack[0][0], stack[0][1], end)
 if second:
-    rc = rc or os.waitstatus_to_exitcode(os.waitpid(second, 0)[1])
+    child = os.waitstatus_to_exitcode(os.waitpid(second, 0)[1])
+    rc = rc or child
 json.dump({"rc": rc, "import_s": t_import, "start": T0, "end": time.time(), "phases": phases, "peak_rss": peaks,
            "maxrss_kb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
            "total": dict(zip(FIELDS, (b - a for a, b in zip(start, end))))}, open(out_path, "w"), indent=1)
