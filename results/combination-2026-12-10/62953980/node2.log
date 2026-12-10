@@ -1,0 +1,13 @@
+[11:03:49 nid004863] pool 1000_ref: 16 x 16, 256 events, options: --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --late-limit 25.5 --readout-window 25
+16 files, 256 events, 0 duplicate entries -> /tmp/g5wp10zi/large.AVnxZV/fp_1000_ref.json
+[11:05:23 nid004863] pool 1000_cand: 16 x 16, 256 events, options: --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --late-limit 25.5 --readout-window 25 --steering-arg=--zero-field --steering-arg=on
+16 files, 256 events, 0 duplicate entries -> /tmp/g5wp10zi/large.AVnxZV/fp_1000_cand.json
+[11:06:54 nid004863] 1000: events 256 differing 0 only in one run 0 BIT-IDENTICAL
+[11:06:54 nid004863] node done, all identical
+[11:07:03 nid004863] pool 1002_ref: 16 x 16, 1024 events, options: --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --late-limit 25.5 --readout-window 25
+16 files, 1024 events, 0 duplicate entries -> /tmp/g5wp10zi/large.3sbXaL/fp_1002_ref.json
+[11:10:03 nid004863] pool 1002_cand: 16 x 16, 1024 events, options: --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --late-limit 25.5 --readout-window 25 --steering-arg=--zero-field --steering-arg=on
+16 files, 1024 events, 0 duplicate entries -> /tmp/g5wp10zi/large.3sbXaL/fp_1002_cand.json
+[11:12:54 nid004863] 1002: events 1024 differing 0 only in one run 0 BIT-IDENTICAL
+[11:12:54 nid004863] node done, all identical
+role 2 done, bad=0

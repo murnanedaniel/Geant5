@@ -133,6 +133,9 @@ With the option against the same run without it, all collections compared bit fo
 | every 20th secondary suspended once, lean e-/e+ step, final version | 16 events, one thread | 0 | 62949487 |
 | walk (official), final version, against the stored run without the option of job 62948901 | 4,096 new events, 16 x 16 | 0 | 62949488 |
 | walk (official), plugin built after the merge with the readout window (#79) | 256 golden events, 16 x 16 | 0 | 62952106 |
+| walk, lean e-/e+ step, truth arrays, 25.5 ns limit and the 25 ns window in the job | 256 golden events, 16 x 16 | 0 | 62953980 |
+| the same | 1,024 new events, 16 x 16 | 0 | 62953980 |
+| the same, plugin built after the merge of main at 2934ac8 | 256 golden events, 16 x 16 | 0 | 62957182 |
 
 The walk can not be combined with the suspension test. Each row with 4,096 events excludes a rate of differing events above 0.073% at 95%, if the events are independent and
 alike the production. All three use the same generated events. The counters in the logs show the shortened code in use in every worker with the option and in none without it.

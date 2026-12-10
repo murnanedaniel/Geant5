@@ -113,6 +113,9 @@ variant() {
     # The same with the 25 ns readout window applied before the event is written (bench/jobs/readout_in_job_node.sh).
     pgo-tlsp-name-tbbmalloc-w25-walk-in25) V_BUILD_OF=pgo-tls-name; V_PRELOAD_G4=1; V_PRELOAD=$tbb; V_LATE=25.5; V_WALK=both; V_READOUT=25 ;;
     pgo-tlsp-name-tbbmalloc-walk-in25) V_BUILD_OF=pgo-tls-name; V_PRELOAD_G4=1; V_PRELOAD=$tbb; V_WALK=both; V_READOUT=25 ;;
+    # And both on the DD4hep whose truth handler keeps track arrays (idea X19).
+    pgo-tlsp-name-tracks-tbbmalloc-w25-walk-in25) V_BUILD_OF=pgo-tls-name-tracks; V_PRELOAD_G4=1; V_PRELOAD=$tbb; V_LATE=25.5; V_WALK=both; V_READOUT=25 ;;
+    pgo-tlsp-name-tracks-tbbmalloc-walk-in25) V_BUILD_OF=pgo-tls-name-tracks; V_PRELOAD_G4=1; V_PRELOAD=$tbb; V_WALK=both; V_READOUT=25 ;;
     # The walk on the image build and on the combined build, without and with the time limit.
     image-walk) V_IMAGE=1; V_WALK=both ;;
     image-w25) V_IMAGE=1; V_LATE=25.5 ;;
