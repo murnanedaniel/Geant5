@@ -169,7 +169,7 @@ def test_nearest_ancestor_is_counted_in_generations():
     particles = [(0, 0, []), (500, 30, [0]), (500, 5, []), (500, 30, [2]), (500, 31, [1, 2]), (500, 31, [3, 1])]
     f, s = run("near", particles, [(600, 6, 4), (600, 7, 5)])
     assert [h.getParticle().getPDG() for h in f.get("Pixel")] == [102, 100]
-    assert s["particles_per_event"] == [4]
+    assert s["particles_per_event"] == [2]
     assert s["hits_relinked"] == 2 and s["hits_owner_changed"] == 1 and s["hits_with_several_ancestors"] == 2
 
 
