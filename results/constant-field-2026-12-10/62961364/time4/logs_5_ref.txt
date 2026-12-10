@@ -1,0 +1,160 @@
+w000/log.txt:G5_ZERO_FIELD no fused multiply-add in /tmp/g5install/bo-pgo-tls-name-g4/lib/libG4geometry.so /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/install/cf3/libGeant5Bench.so
+w000/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w000/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w000/log.txt:G5_WINDOW off
+w000/log.txt:G5_DDSIM_DONE rc=0 wall_s=168.282 user_s=1794.600 sys_s=11.720 events=64 threads=16
+w000/log.txt:G5_ZERO_FIELD mode=on threads=16 calls=285723791 outside=261591223 shortened=260721384 differ=0
+w000/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=69283349 steps=188672865 steps_at_rest=0 step_lengths_asked=406681065 left_out=725356125
+w000/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=2431197 steps=38858053 steps_at_rest=2224608 step_lengths_asked=119545822 left_out=136888293
+w000/log.txt:G5_SLAB_WALK gamma tracks=27143446 geant4_steps=114248708 walks=21907530 planes_crossed=340143575 stopped_at_window=0
+w000/log.txt:G5_SLAB_WALK neutron tracks=1748487 geant4_steps=67458175 walks=11460038 planes_crossed=201448975 stopped_at_window=0
+w001/log.txt:G5_ZERO_FIELD no fused multiply-add in /tmp/g5install/bo-pgo-tls-name-g4/lib/libG4geometry.so /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/install/cf3/libGeant5Bench.so
+w001/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w001/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w001/log.txt:G5_WINDOW off
+w001/log.txt:G5_DDSIM_DONE rc=0 wall_s=172.333 user_s=1791.610 sys_s=11.630 events=64 threads=16
+w001/log.txt:G5_ZERO_FIELD mode=on threads=16 calls=283683379 outside=259778854 shortened=258920498 differ=0
+w001/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=69351425 steps=187508454 steps_at_rest=0 step_lengths_asked=403985172 left_out=721065552
+w001/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=2413702 steps=38470045 steps_at_rest=2207285 step_lengths_asked=118308726 left_out=135530594
+w001/log.txt:G5_SLAB_WALK gamma tracks=27014806 geant4_steps=115726949 walks=21530533 planes_crossed=333750074 stopped_at_window=0
+w001/log.txt:G5_SLAB_WALK neutron tracks=1727875 geant4_steps=66643594 walks=11243193 planes_crossed=197609705 stopped_at_window=0
+w002/log.txt:G5_ZERO_FIELD no fused multiply-add in /tmp/g5install/bo-pgo-tls-name-g4/lib/libG4geometry.so /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/install/cf3/libGeant5Bench.so
+w002/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w002/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w002/log.txt:G5_WINDOW off
+w002/log.txt:G5_DDSIM_DONE rc=0 wall_s=166.818 user_s=1785.750 sys_s=11.210 events=64 threads=16
+w002/log.txt:G5_ZERO_FIELD mode=on threads=16 calls=282692445 outside=258472858 shortened=257607622 differ=0
+w002/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=69397375 steps=186882344 steps_at_rest=0 step_lengths_asked=402606393 left_out=718687671
+w002/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=2405849 steps=38141513 steps_at_rest=2200519 step_lengths_asked=117246880 left_out=134340078
+w002/log.txt:G5_SLAB_WALK gamma tracks=26989601 geant4_steps=115684516 walks=21362628 planes_crossed=331279400 stopped_at_window=0
+w002/log.txt:G5_SLAB_WALK neutron tracks=1750956 geant4_steps=67779504 walks=11337871 planes_crossed=199229558 stopped_at_window=0
+w003/log.txt:G5_ZERO_FIELD no fused multiply-add in /tmp/g5install/bo-pgo-tls-name-g4/lib/libG4geometry.so /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/install/cf3/libGeant5Bench.so
+w003/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w003/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w003/log.txt:G5_WINDOW off
+w003/log.txt:G5_DDSIM_DONE rc=0 wall_s=162.619 user_s=1770.330 sys_s=11.580 events=64 threads=16
+w003/log.txt:G5_ZERO_FIELD mode=on threads=16 calls=283629001 outside=259546246 shortened=258685985 differ=0
+w003/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=69487713 steps=187560570 steps_at_rest=0 step_lengths_asked=404105489 left_out=721257931
+w003/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=2426105 steps=38461417 steps_at_rest=2219087 step_lengths_asked=118220131 left_out=135476179
+w003/log.txt:G5_SLAB_WALK gamma tracks=27122020 geant4_steps=114937528 walks=21589755 planes_crossed=334685125 stopped_at_window=0
+w003/log.txt:G5_SLAB_WALK neutron tracks=1732963 geant4_steps=66794991 walks=11329639 planes_crossed=199116331 stopped_at_window=0
+w004/log.txt:G5_ZERO_FIELD no fused multiply-add in /tmp/g5install/bo-pgo-tls-name-g4/lib/libG4geometry.so /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/install/cf3/libGeant5Bench.so
+w004/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w004/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w004/log.txt:G5_WINDOW off
+w004/log.txt:G5_DDSIM_DONE rc=0 wall_s=170.530 user_s=1759.770 sys_s=11.530 events=64 threads=16
+w004/log.txt:G5_ZERO_FIELD mode=on threads=16 calls=283564413 outside=259353426 shortened=258490014 differ=0
+w004/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=69392060 steps=187367395 steps_at_rest=0 step_lengths_asked=403700024 left_out=720504346
+w004/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=2420696 steps=38470931 steps_at_rest=2214209 step_lengths_asked=118307846 left_out=135489208
+w004/log.txt:G5_SLAB_WALK gamma tracks=27084160 geant4_steps=114905966 walks=21593255 planes_crossed=334704664 stopped_at_window=0
+w004/log.txt:G5_SLAB_WALK neutron tracks=1738997 geant4_steps=67209705 walks=11316891 planes_crossed=198835492 stopped_at_window=0
+w005/log.txt:G5_ZERO_FIELD no fused multiply-add in /tmp/g5install/bo-pgo-tls-name-g4/lib/libG4geometry.so /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/install/cf3/libGeant5Bench.so
+w005/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w005/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w005/log.txt:G5_WINDOW off
+w005/log.txt:G5_DDSIM_DONE rc=0 wall_s=167.814 user_s=1801.620 sys_s=11.220 events=64 threads=16
+w005/log.txt:G5_ZERO_FIELD mode=on threads=16 calls=285323017 outside=260258531 shortened=259395073 differ=0
+w005/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=69441507 steps=188087040 steps_at_rest=0 step_lengths_asked=405233423 left_out=723288817
+w005/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=2424938 steps=38684341 steps_at_rest=2218075 step_lengths_asked=118972262 left_out=136291600
+w005/log.txt:G5_SLAB_WALK gamma tracks=27084622 geant4_steps=115789632 walks=21642320 planes_crossed=335201491 stopped_at_window=0
+w005/log.txt:G5_SLAB_WALK neutron tracks=1723921 geant4_steps=66668351 walks=11292776 planes_crossed=198440070 stopped_at_window=0
+w006/log.txt:G5_ZERO_FIELD no fused multiply-add in /tmp/g5install/bo-pgo-tls-name-g4/lib/libG4geometry.so /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/install/cf3/libGeant5Bench.so
+w006/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w006/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w006/log.txt:G5_WINDOW off
+w006/log.txt:G5_DDSIM_DONE rc=0 wall_s=162.629 user_s=1773.490 sys_s=11.850 events=64 threads=16
+w006/log.txt:G5_ZERO_FIELD mode=on threads=16 calls=284948440 outside=260730169 shortened=259857643 differ=0
+w006/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=70054499 steps=188499467 steps_at_rest=0 step_lengths_asked=406088457 left_out=724908345
+w006/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=2434520 steps=38569242 steps_at_rest=2226462 step_lengths_asked=118540363 left_out=135859097
+w006/log.txt:G5_SLAB_WALK gamma tracks=27284490 geant4_steps=116375642 walks=21635360 planes_crossed=335219045 stopped_at_window=0
+w006/log.txt:G5_SLAB_WALK neutron tracks=1758331 geant4_steps=67805521 walks=11539307 planes_crossed=202956375 stopped_at_window=0
+w007/log.txt:G5_ZERO_FIELD no fused multiply-add in /tmp/g5install/bo-pgo-tls-name-g4/lib/libG4geometry.so /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/install/cf3/libGeant5Bench.so
+w007/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w007/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w007/log.txt:G5_WINDOW off
+w007/log.txt:G5_DDSIM_DONE rc=0 wall_s=163.291 user_s=1775.130 sys_s=12.000 events=64 threads=16
+w007/log.txt:G5_ZERO_FIELD mode=on threads=16 calls=283378743 outside=258500149 shortened=257638864 differ=0
+w007/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=69323675 steps=186947965 steps_at_rest=0 step_lengths_asked=402768690 left_out=718919100
+w007/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=2409762 steps=38338228 steps_at_rest=2203665 step_lengths_asked=117885377 left_out=135056564
+w007/log.txt:G5_SLAB_WALK gamma tracks=26990064 geant4_steps=115355662 walks=21449784 planes_crossed=332662244 stopped_at_window=0
+w007/log.txt:G5_SLAB_WALK neutron tracks=1728651 geant4_steps=67047335 walks=11225643 planes_crossed=197319409 stopped_at_window=0
+w008/log.txt:G5_ZERO_FIELD no fused multiply-add in /tmp/g5install/bo-pgo-tls-name-g4/lib/libG4geometry.so /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/install/cf3/libGeant5Bench.so
+w008/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w008/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w008/log.txt:G5_WINDOW off
+w008/log.txt:G5_DDSIM_DONE rc=0 wall_s=163.865 user_s=1768.980 sys_s=11.430 events=64 threads=16
+w008/log.txt:G5_ZERO_FIELD mode=on threads=16 calls=285134031 outside=260171433 shortened=259296147 differ=0
+w008/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=69992202 steps=188087365 steps_at_rest=0 step_lengths_asked=405129579 left_out=723394611
+w008/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=2416586 steps=38287025 steps_at_rest=2210823 step_lengths_asked=117700387 left_out=134833027
+w008/log.txt:G5_SLAB_WALK gamma tracks=27135326 geant4_steps=116625992 walks=21511890 planes_crossed=333176115 stopped_at_window=0
+w008/log.txt:G5_SLAB_WALK neutron tracks=1779837 geant4_steps=68777686 walks=11545340 planes_crossed=202934621 stopped_at_window=0
+w009/log.txt:G5_ZERO_FIELD no fused multiply-add in /tmp/g5install/bo-pgo-tls-name-g4/lib/libG4geometry.so /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/install/cf3/libGeant5Bench.so
+w009/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w009/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w009/log.txt:G5_WINDOW off
+w009/log.txt:G5_DDSIM_DONE rc=0 wall_s=156.033 user_s=1695.900 sys_s=11.210 events=64 threads=16
+w009/log.txt:G5_ZERO_FIELD mode=on threads=16 calls=279876846 outside=256399264 shortened=255546114 differ=0
+w009/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=69506855 steps=185585853 steps_at_rest=0 step_lengths_asked=399692714 left_out=713822404
+w009/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=2400441 steps=37838447 steps_at_rest=2194104 step_lengths_asked=116247136 left_out=133263265
+w009/log.txt:G5_SLAB_WALK gamma tracks=26932489 geant4_steps=115835125 walks=21055871 planes_crossed=326381082 stopped_at_window=0
+w009/log.txt:G5_SLAB_WALK neutron tracks=1720998 geant4_steps=66490383 walks=11113330 planes_crossed=195356073 stopped_at_window=0
+w010/log.txt:G5_ZERO_FIELD no fused multiply-add in /tmp/g5install/bo-pgo-tls-name-g4/lib/libG4geometry.so /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/install/cf3/libGeant5Bench.so
+w010/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w010/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w010/log.txt:G5_WINDOW off
+w010/log.txt:G5_DDSIM_DONE rc=0 wall_s=168.933 user_s=1744.180 sys_s=11.380 events=64 threads=16
+w010/log.txt:G5_ZERO_FIELD mode=on threads=16 calls=282392611 outside=258209020 shortened=257346036 differ=0
+w010/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=69542409 steps=186762600 steps_at_rest=0 step_lengths_asked=402259271 left_out=718316329
+w010/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=2404008 steps=38078266 steps_at_rest=2199128 step_lengths_asked=117021546 left_out=134132420
+w010/log.txt:G5_SLAB_WALK gamma tracks=26980495 geant4_steps=116415200 walks=21308659 planes_crossed=330033214 stopped_at_window=0
+w010/log.txt:G5_SLAB_WALK neutron tracks=1752128 geant4_steps=67878008 walks=11262907 planes_crossed=198083685 stopped_at_window=0
+w011/log.txt:G5_ZERO_FIELD no fused multiply-add in /tmp/g5install/bo-pgo-tls-name-g4/lib/libG4geometry.so /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/install/cf3/libGeant5Bench.so
+w011/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w011/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w011/log.txt:G5_WINDOW off
+w011/log.txt:G5_DDSIM_DONE rc=0 wall_s=168.824 user_s=1757.750 sys_s=11.030 events=64 threads=16
+w011/log.txt:G5_ZERO_FIELD mode=on threads=16 calls=282953104 outside=258434683 shortened=257569497 differ=0
+w011/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=68838708 steps=186685001 steps_at_rest=0 step_lengths_asked=402303175 left_out=717806831
+w011/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=2402587 steps=38196826 steps_at_rest=2198165 step_lengths_asked=117432934 left_out=134557693
+w011/log.txt:G5_SLAB_WALK gamma tracks=26884173 geant4_steps=113393378 walks=21575596 planes_crossed=334259188 stopped_at_window=0
+w011/log.txt:G5_SLAB_WALK neutron tracks=1744907 geant4_steps=67288600 walks=11396972 planes_crossed=200464484 stopped_at_window=0
+w012/log.txt:G5_ZERO_FIELD no fused multiply-add in /tmp/g5install/bo-pgo-tls-name-g4/lib/libG4geometry.so /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/install/cf3/libGeant5Bench.so
+w012/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w012/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w012/log.txt:G5_WINDOW off
+w012/log.txt:G5_DDSIM_DONE rc=0 wall_s=161.998 user_s=1752.630 sys_s=11.440 events=64 threads=16
+w012/log.txt:G5_ZERO_FIELD mode=on threads=16 calls=285597968 outside=261162758 shortened=260301057 differ=0
+w012/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=69684887 steps=188553711 steps_at_rest=0 step_lengths_asked=406282907 left_out=725039359
+w012/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=2431536 steps=38782990 steps_at_rest=2223784 step_lengths_asked=119289375 left_out=136625067
+w012/log.txt:G5_SLAB_WALK gamma tracks=27187298 geant4_steps=115849703 walks=21692365 planes_crossed=336227532 stopped_at_window=0
+w012/log.txt:G5_SLAB_WALK neutron tracks=1737783 geant4_steps=67344769 walks=11209478 planes_crossed=196970496 stopped_at_window=0
+w013/log.txt:G5_ZERO_FIELD no fused multiply-add in /tmp/g5install/bo-pgo-tls-name-g4/lib/libG4geometry.so /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/install/cf3/libGeant5Bench.so
+w013/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w013/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w013/log.txt:G5_WINDOW off
+w013/log.txt:G5_DDSIM_DONE rc=0 wall_s=164.647 user_s=1734.010 sys_s=11.660 events=64 threads=16
+w013/log.txt:G5_ZERO_FIELD mode=on threads=16 calls=283560056 outside=259632521 shortened=258775130 differ=0
+w013/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=69428948 steps=187534655 steps_at_rest=0 step_lengths_asked=404058196 left_out=721149734
+w013/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=2418203 steps=38458513 steps_at_rest=2212134 step_lengths_asked=118252747 left_out=135471906
+w013/log.txt:G5_SLAB_WALK gamma tracks=27055845 geant4_steps=115463161 walks=21524252 planes_crossed=333848774 stopped_at_window=0
+w013/log.txt:G5_SLAB_WALK neutron tracks=1732584 geant4_steps=67068430 walks=11208131 planes_crossed=197020571 stopped_at_window=0
+w014/log.txt:G5_ZERO_FIELD no fused multiply-add in /tmp/g5install/bo-pgo-tls-name-g4/lib/libG4geometry.so /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/install/cf3/libGeant5Bench.so
+w014/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w014/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w014/log.txt:G5_WINDOW off
+w014/log.txt:G5_DDSIM_DONE rc=0 wall_s=159.976 user_s=1761.310 sys_s=11.730 events=64 threads=16
+w014/log.txt:G5_ZERO_FIELD mode=on threads=16 calls=284487048 outside=260315685 shortened=259449848 differ=0
+w014/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=69747654 steps=188090083 steps_at_rest=0 step_lengths_asked=405203907 left_out=723336591
+w014/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=2426475 steps=38467314 steps_at_rest=2218346 step_lengths_asked=118245932 left_out=135496844
+w014/log.txt:G5_SLAB_WALK gamma tracks=27160944 geant4_steps=116318587 walks=21557803 planes_crossed=334318394 stopped_at_window=0
+w014/log.txt:G5_SLAB_WALK neutron tracks=1743207 geant4_steps=67313185 walks=11382198 planes_crossed=200121494 stopped_at_window=0
+w015/log.txt:G5_ZERO_FIELD no fused multiply-add in /tmp/g5install/bo-pgo-tls-name-g4/lib/libG4geometry.so /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/install/cf3/libGeant5Bench.so
+w015/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w015/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w015/log.txt:G5_WINDOW off
+w015/log.txt:G5_DDSIM_DONE rc=0 wall_s=164.109 user_s=1775.080 sys_s=11.710 events=64 threads=16
+w015/log.txt:G5_ZERO_FIELD mode=on threads=16 calls=286942569 outside=262312139 shortened=261435787 differ=0
+w015/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=69482421 steps=189266282 steps_at_rest=0 step_lengths_asked=407907135 left_out=727690557
+w015/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=2436626 steps=38942760 steps_at_rest=2228769 step_lengths_asked=119775353 left_out=137222584
+w015/log.txt:G5_SLAB_WALK gamma tracks=27225146 geant4_steps=114857638 walks=21999383 planes_crossed=341271661 stopped_at_window=0
+w015/log.txt:G5_SLAB_WALK neutron tracks=1756145 geant4_steps=67643367 walks=11587855 planes_crossed=203596229 stopped_at_window=0

@@ -1,0 +1,54 @@
+pipeline code: bcdbb04a9443e67394a1c6533982b000cc4e23d9 tables: numpy doesn't ask for huge pages
+pipeline code: 7ae555f3ab1b7e12ba3f823964c4d33ab6a22828 tables: stable sort for the contributions, run tables with LZ4 and without dictionaries
+page cache drop: 1344 files in 0.1 s; before: free 493 GiB, page cache 1 GiB; after: free 493 GiB, page cache 1 GiB
+page cache drop: 320 files in 0.1 s; before: free 493 GiB, page cache 1 GiB; after: free 493 GiB, page cache 1 GiB
+page cache fill: 320 files in 11.6 s; before: free 493 GiB, page cache 1 GiB; after: free 276 GiB, page cache 199 GiB
+[17:09:01 nid004972] stage enc_tables
+{"schema": "geant5-chain-stage/1", "stage": "tables", "label": "enc_tables", "date_utc": "2026-12-10
+[17:11:04 nid004972] stage enc_tables rc=0
+[17:11:04 nid004972] stage enc_package
+{"schema": "geant5-chain-stage/1", "stage": "package", "label": "enc_package", "date_utc": "2026-12-
+[17:12:51 nid004972] stage enc_package rc=0
+[17:12:51 nid004972] compare enc
+stage tables: 320 files and 64 logs checked, 0 problems
+320 files
+660 files
+enc_published: 660 of 660 files identical to the reference, 660 expected
+[17:13:45 nid004972] arm enc passed, its files removed
+page cache drop: 1344 files in 1.3 s; before: free 462 GiB, page cache 21 GiB; after: free 474 GiB, page cache 11 GiB
+page cache drop: 320 files in 0.1 s; before: free 474 GiB, page cache 11 GiB; after: free 474 GiB, page cache 11 GiB
+page cache fill: 320 files in 11.4 s; before: free 474 GiB, page cache 11 GiB; after: free 236 GiB, page cache 230 GiB
+[17:14:26 nid004972] stage new_tables
+{"schema": "geant5-chain-stage/1", "stage": "tables", "label": "new_tables", "date_utc": "2026-12-10
+[17:16:41 nid004972] stage new_tables rc=0
+[17:16:42 nid004972] stage new_package
+{"schema": "geant5-chain-stage/1", "stage": "package", "label": "new_package", "date_utc": "2026-12-
+[17:18:40 nid004972] stage new_package rc=0
+[17:18:41 nid004972] compare new
+stage tables: 320 files and 64 logs checked, 0 problems
+320 files
+660 files
+new_tables: 320 of 320 files identical to the reference, 320 expected
+new_published: 660 of 660 files identical to the reference, 660 expected
+[17:19:38 nid004972] arm new passed, its files removed
+page cache drop: 1344 files in 1.2 s; before: free 453 GiB, page cache 25 GiB; after: free 463 GiB, page cache 15 GiB
+page cache drop: 320 files in 0.1 s; before: free 464 GiB, page cache 15 GiB; after: free 464 GiB, page cache 15 GiB
+page cache fill: 320 files in 11.5 s; before: free 464 GiB, page cache 15 GiB; after: free 232 GiB, page cache 229 GiB
+[17:21:10 nid004972] stage enc2_tables
+{"schema": "geant5-chain-stage/1", "stage": "tables", "label": "enc2_tables", "date_utc": "2026-12-1
+[17:23:17 nid004972] stage enc2_tables rc=0
+[17:23:17 nid004972] stage enc2_package
+{"schema": "geant5-chain-stage/1", "stage": "package", "label": "enc2_package", "date_utc": "2026-12
+[17:25:16 nid004972] stage enc2_package rc=0
+[17:25:16 nid004972] compare enc2
+stage tables: 320 files and 64 logs checked, 0 problems
+320 files
+660 files
+enc2_published: 660 of 660 files identical to the reference, 660 expected
+[17:26:13 nid004972] arm enc2 passed, its files removed
+stage                         outer |  start    cpu   wait teardown   tail | b.pre b.run b.end iowait | sys share of cpu
+new_package.json               1.76 |   0.36   0.70   0.59     0.01   0.11 |  0.14  1.02  0.00   0.01 | 21%
+new_tables.json                2.03 |   0.26   0.75   0.88     0.01   0.13 |  0.09  1.09  0.01   0.01 | 17%
+enc_package.json               1.60 |   0.29   0.69   0.51     0.01   0.10 |  0.15  0.90  0.00   0.01 | 21%
+enc_tables.json                1.84 |   0.25   0.65   0.77     0.01   0.17 |  0.10  1.23  0.01   0.01 | 19%
+[17:26:13 nid004972] done, failed=0

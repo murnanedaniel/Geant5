@@ -1,0 +1,10 @@
+samples 463669, without a root frame 120307
+e-/e+    all steps in the ECals 30.43  navigation  3.25 +- 0.03  locate 1.33  safety 1.04  step 0.89
+         G4SafetyCalculator::SafetyInCurrentVolume 0.61, G4Navigator::LocateGlobalPointAndSetup 0.51, G4TouchableHistory::GetVolume 0.42, G4Navigator::ComputeStep 0.37, G4NormalNavigation::ComputeStep 0.35
+gamma    all steps in the ECals  8.20  navigation  1.57 +- 0.02  inside the slab walk 0.79  locate 0.48  step 0.27  other 0.04
+         G4TouchableHistory::GetVolume 0.24, G4Trd::DistanceToOut 0.22, G4Navigator::LocateGlobalPointAndSetup 0.18, G4Box::DistanceToOut 0.17, G4NavigationHistory::G4NavigationHistory 0.13
+neutron  all steps in the ECals 12.17  navigation  0.92 +- 0.02  inside the slab walk 0.47  locate 0.31  step 0.12  other 0.02
+         G4TouchableHistory::GetVolume 0.14, G4Box::DistanceToOut 0.13, G4Navigator::LocateGlobalPointAndSetup 0.13, G4Trd::DistanceToOut 0.11, G4NavigationHistory::G4NavigationHistory 0.06
+other    all steps in the ECals  4.15  navigation  0.40 +- 0.01  locate 0.27  step 0.12  safety 0.01
+         G4Navigator::LocateGlobalPointAndSetup 0.17, G4TouchableHistory::GetVolume 0.05, G4Navigator::ComputeStep 0.04, G4NormalNavigation::ComputeStep 0.04, G4TouchableHistory::G4TouchableHistory 0.03
+all      navigation 6.14

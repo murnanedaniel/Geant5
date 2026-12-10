@@ -1,0 +1,20 @@
+ECalBarrel_0#0                             steps by depth {5: 0.998}
+ECalEndcap_endcap_0#0                      steps by depth {2: 0.003, 5: 0.997}
+ECalEndcap_endcap_1#1                      steps by depth {2: 0.003, 5: 0.997}
+HCalBarrel_0#0                             steps by depth {3: 0.01, 5: 0.99}
+HCalEndcap_endcap_0#0                      steps by depth {2: 0.022, 5: 0.978}
+HCalEndcap_endcap_1#1                      steps by depth {2: 0.023, 5: 0.977}
+
+% of event-loop CPU    ECalBarrel  ECalEndcap  HCalBarrel  HCalEndcap  start
+navigation              2.64       2.59       0.56       1.74       0.00
+locate                  0.47       0.51       0.16       0.45       0.00
+touchable               0.10       0.10       0.04       0.10       0.00
+volume                  0.27       0.27       0.06       0.18       0.23
+mother                  0.02       0.00       0.01       0.00       0.00
+start                   0.00       0.00       0.00       0.00       0.91
+walk history            0.21       0.18       0.01       0.02       0.00
+walk translation        0.17       0.16       0.00       0.00       0.00
+
+all work that touches the hierarchy          4.61%
+bound, every part falls with the level count 1.89%
+bound, locating saves at layer ends only     1.08%

@@ -21,6 +21,10 @@
 # that no later stage sees an item past the window. A gate needs the same value for both samples.
 #
 # G5_WINDOW_TRUTH=birth (default, the rule of decision 0010) or keep-rule (readout_window --keep-rule).
+# G5_EVENT_ORDER=1: the events go into the chain in the order of their event numbers (readout_window --event-order;
+# with G5_WINDOW unset, no item is cut). The tracking stage seeds an event by its position in the file, so with
+# this option two attempts, or two samples, use the same random numbers for the same generator event whatever the
+# order in which Geant4 stored the events.
 # G5_REF_STAGES: the stages to run, default "digi pandora tables". "digi" is enough for the tracking and truth tables.
 g4="${1:?g4 dir}"; chain="${2:?chain dir}"; res="${3:?result dir}"; sums="${4:?summary dir}"; input="${5:?input dir}"
 shift 5
@@ -28,6 +32,12 @@ case "${G5_WINDOW_TRUTH:-birth}" in
     birth) truth=() ;;
     keep-rule) truth=(--keep-rule) ;;
     *) echo "G5_WINDOW_TRUTH is birth or keep-rule"; exit 2 ;;
+esac
+pass=(); [ -z "${G5_WINDOW:-}" ] || pass=(--window "$G5_WINDOW" "${truth[@]}")
+case "${G5_EVENT_ORDER:-0}" in
+    0) ;;
+    1) pass+=(--event-order); [ -n "${G5_WINDOW:-}" ] || pass+=(--no-window) ;;
+    *) echo "G5_EVENT_ORDER is 0 or 1"; exit 2 ;;
 esac
 stages="${G5_REF_STAGES:-digi pandora tables}"
 case "$stages" in digi | "digi pandora tables") ;; *) echo "G5_REF_STAGES: 'digi' or 'digi pandora tables'"; exit 2 ;; esac
@@ -48,17 +58,17 @@ stamp "reference chain on $(hostname) as $host: $n runs (units $units), commit $
 for r in "$@"; do
     [ -s "$g4/run_$r/edm4hep.root" ] || { stamp "no Geant4 output for run $r"; exit 3; }
     mkdir -p "$d/$((r - off))"
-    [ -n "${G5_WINDOW:-}" ] || ln -sfn "$g4/run_$r/edm4hep.root" "$d/$((r - off))/edm4hep.root"
+    [ ${#pass[@]} -gt 0 ] || ln -sfn "$g4/run_$r/edm4hep.root" "$d/$((r - off))/edm4hep.root"
 done
-if [ -n "${G5_WINDOW:-}" ]; then
-    : "${G5_WINDOW_BIN:?G5_WINDOW needs G5_WINDOW_BIN, the program built by bench/window/build.sh}"
-    stamp "readout window $G5_WINDOW ns: $n runs at once"
+if [ ${#pass[@]} -gt 0 ]; then
+    : "${G5_WINDOW_BIN:?G5_WINDOW and G5_EVENT_ORDER need G5_WINDOW_BIN, the program built by bench/window/build.sh}"
+    stamp "readout window program (${pass[*]}): $n runs at once"
     t0=$(date +%s.%N)
     pids=()
     for r in "$@"; do
         u="$d/$((r - off))"
         rm -f "$u/edm4hep.root" "$u/window.json"   # never write through a link of an earlier chain
-        ( inimage "$G5_WINDOW_BIN" "$g4/run_$r/edm4hep.root" "$u/edm4hep.tmp.root" --window "$G5_WINDOW" "${truth[@]}" --stats "$u/window.json" \
+        ( inimage "$G5_WINDOW_BIN" "$g4/run_$r/edm4hep.root" "$u/edm4hep.tmp.root" "${pass[@]}" --stats "$u/window.json" \
               > "$res/window_$r.log" 2>&1 && mv "$u/edm4hep.tmp.root" "$u/edm4hep.root" ) &
         pids+=($!)
     done
@@ -74,6 +84,7 @@ up="$( { for r in "$@"; do
             cat "$g4/run_$r/.done" 2>/dev/null || echo "no marker for run $r"
             stat -L -c "%s %Y" "$g4/run_$r/edm4hep.root"
         done; echo "commit=$G5_GIT_COMMIT events=$ev threads=$threads offset=$off units=$units"
+        [ "${G5_EVENT_ORDER:-0}" = 0 ] || echo "event order $(sha256sum < "$G5_WINDOW_BIN")"
         [ -z "${G5_WINDOW:-}" ] || echo "window=$G5_WINDOW truth=${G5_WINDOW_TRUTH:-birth} $(sha256sum < "$G5_WINDOW_BIN")"
         echo "cml=$(git -C "$G5_CML_REPO" rev-parse HEAD 2>/dev/null || echo unknown)"
         git -C "$G5_CML_REPO" status --porcelain 2>/dev/null | sha256sum

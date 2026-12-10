@@ -50,6 +50,9 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
                     > "$res/$label.log" 2>&1 < /dev/null
                 rc=$?; cp "$fd/base_$label/mg_compile.log" "$res/${label}_compile.log" 2>/dev/null
                 rm -rf "$fd/base_$label"; ( exit $rc ) ;;
+        profile) # profile by function of the process of "#tarball <label>", recompiled with the flags in <rest>
+                PROF_ID="$idx" PROF_OUT="$outroot/$label" bash "$repo/bench/jobs/generation_profile_job.sh" "$tb" "$res/$label" "$rest" \
+                    > "$res/$label.log" 2>&1 < /dev/null ;;
         timing) read -r events seed <<< "$rest"
                 bash "$gen/gen_timing.sh" "$label" "$res" "$tarball" "$outroot" "$events" "$seed" ;;
         esac

@@ -1,0 +1,8 @@
+/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/install/comb3/libGeant5Bench.so
+[13:03:56 nid004352] pool 1000_ref: 16 x 16, 256 events, options: --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --late-limit 25.5 --readout-window 25
+16 files, 256 events, 0 duplicate entries -> /tmp/g5wp10zi/large.miREHm/fp_1000_ref.json
+[13:05:27 nid004352] pool 1000_cand: 16 x 16, 256 events, options: --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --late-limit 25.5 --readout-window 25 --steering-arg=--zero-field --steering-arg=on
+16 files, 256 events, 0 duplicate entries -> /tmp/g5wp10zi/large.miREHm/fp_1000_cand.json
+[13:06:55 nid004352] 1000: events 256 differing 0 only in one run 0 BIT-IDENTICAL
+[13:06:55 nid004352] node done, all identical
+rc=0

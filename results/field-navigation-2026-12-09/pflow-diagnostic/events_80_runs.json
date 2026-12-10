@@ -1,0 +1,31 @@
+{
+ "events": 102400,
+ "outlier_events": 267,
+ "pfo_energy": {
+  "shift_percent": -0.10509485524322024,
+  "stderr_percent": 0.04647551557665823,
+  "from_outlier_events": -0.07874264967418848,
+  "from_other_events": -0.02635220556903174,
+  "variance_share_of_outlier_events": 0.8816036432341663,
+  "shift_without_them": -0.02642109651404394,
+  "stderr_without_them": 0.016031570215503516
+ },
+ "pfo_energy_neutral_hadron": {
+  "shift_percent": -0.19236536638556495,
+  "stderr_percent": 0.0743787433662474,
+  "from_outlier_events": 0.009448332888856426,
+  "from_other_events": -0.20181369927442133,
+  "variance_share_of_outlier_events": 0.024886287156320547,
+  "shift_without_them": -0.20234128837594847,
+  "stderr_without_them": 0.07363941045049711
+ },
+ "energy_per_pfo": {
+  "shift_percent": -0.11503203565406263,
+  "stderr_percent": 0.05275693922068954,
+  "from_outlier_events": -0.07819187372188065,
+  "from_other_events": -0.036840161932181995,
+  "variance_share_of_outlier_events": 0.6807747951132336,
+  "shift_without_them": -0.036936470894377293,
+  "stderr_without_them": 0.0298846058925748
+ }
+}

@@ -18,7 +18,7 @@ def run(a, b, tested="electron_manager"):
     with tempfile.TemporaryDirectory() as d:
         for n, workers in (("a", a), ("b", b)):
             open(os.path.join(d, n), "w").write("\n".join(l for w in workers for l in w) + "\n")
-        return subprocess.run([sys.executable, TOOL, os.path.join(d, "a"), os.path.join(d, "b"), "--tested", tested],
+        return subprocess.run([sys.executable, TOOL, os.path.join(d, "a"), os.path.join(d, "b"), "--tested"] + tested.split(),
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
 
 
@@ -54,6 +54,30 @@ cases += [
     ("one worker printed the lines of two", run(tag(ref), moved), False),
     ("only one of e- and e+", run(ref, [w + LEAN[:1] for w in ref]), False),
     ("some lines without a worker", run(tag(ref), [tag(lean)[0], lean[1]]), False),
+]
+READ = "G5_READOUT window_ns=25 events=%d particles_in=9 particles_out=8"
+ZERO = ["G5_ZERO_FIELD mode=on threads=16 calls=9 outside=8 shortened=7 differ=0"]
+CONST = ["G5_CONSTANT_FIELD mode=on threads=16 calls=9 one_step=6 loop=1 stock=2 points_outside=3 shortened=7 differ=0"]
+zero = [w + ZERO for w in ref]
+cases += [
+    ("zero field on one side", run(ref, zero, "zero_field"), True),
+    ("zero field differs untested", run(ref, [w + ZERO for w in lean]), False),
+    ("zero field never used", run(ref, [w + [ZERO[0].replace("shortened=7", "shortened=0")] for w in ref], "zero_field"), False),
+    ("zero-field check with a difference", run(ref, [w + [ZERO[0].replace("differ=0", "differ=2")] for w in ref], "zero_field"), False),
+    ("zero field in check mode", run(ref, [w + [ZERO[0].replace("mode=on", "mode=check")] for w in ref], "zero_field"), False),
+    ("zero field without a count", run(ref, [w + [ZERO[0].replace("shortened=7 ", "")] for w in ref], "zero_field"), False),
+    ("constant field tested", run(zero, [w + CONST for w in zero], "constant_field"), True),
+    ("constant field differs untested", run(ref, [w + ZERO + CONST for w in ref], "zero_field"), False),
+    ("constant field never used", run(ref, [w + [CONST[0].replace("shortened=7", "shortened=0")] for w in ref], "constant_field"), False),
+    ("constant field in check mode", run(ref, [w + [CONST[0].replace("mode=on", "mode=check")] for w in ref], "constant_field"), False),
+    ("readout window on both sides", run([w + [READ % (i + 1)] for i, w in enumerate(ref)], [w + ZERO + [READ % 5] for w in ref], "zero_field"), True),
+    ("readout window on one side", run(ref, [w + ZERO + [READ % 5] for w in ref], "zero_field"), False),
+    ("another readout window", run([w + [READ % 5] for w in ref], [w + ZERO + [(READ % 5).replace("=25 ", "=30 ")] for w in ref], "zero_field"), False),
+    ("readout window without events", run([w + [READ % 0] for w in ref], [w + ZERO + [READ % 0] for w in ref], "zero_field"), False),
+    ("two tested options", run(ref, [w + NULL for w in zero], "zero_field null_field"), True),
+    ("one of two tested options equal", run(ref, zero, "zero_field null_field"), False),
+    ("nothing tested, equal", run(ref, ref, "nothing"), True),
+    ("nothing tested, one option differs", run(ref, zero, "nothing"), False),
 ]
 bad = [name for name, got, want in cases if got != want]
 print("%d cases, wrong: %s" % (len(cases), bad or "none"))

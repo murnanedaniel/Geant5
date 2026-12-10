@@ -1,0 +1,16 @@
+{
+ "reference": "/tmp/g5wp8chain.RkgEmY/ref16.json.gz",
+ "candidate": "/tmp/g5wp8chain.RkgEmY/new16.json.gz",
+ "only": null,
+ "missing_in_candidate": [],
+ "extra_in_candidate": [],
+ "files_compared": 160,
+ "files_identical": 160,
+ "items_compared": 3648,
+ "differences": [],
+ "unreadable_items": 0,
+ "parquet_files_byte_identical": 160,
+ "parquet_files": 160,
+ "identical": true,
+ "summary": "identical: 160 of 160 files, 3648 items, 0 unreadable; parquet byte-identical 160 of 160; missing 0, extra 0"
+}

@@ -1,0 +1,52 @@
+pipeline code: 9bb5c215c543e9daa915d0b6f94190cc919ebc36
+[15:26:09 nid004143] arm full
+page cache drop: 1216 files in 0.1 s; before: free 491 GiB, page cache 1 GiB; after: free 491 GiB, page cache 1 GiB
+page cache drop: 320 files in 0.1 s; before: free 491 GiB, page cache 1 GiB; after: free 491 GiB, page cache 1 GiB
+page cache fill: 320 files in 11.6 s; before: free 491 GiB, page cache 1 GiB; after: free 254 GiB, page cache 220 GiB
+{"schema": "geant5-chain-stage/1", "stage": "tables", "label": "full", "date_utc": "2026-12-10T15:31:43Z", "slurm_job_id": "62961264", "host": "nid004143", "git_commit": "3807c5a33b25119c5f11ffab849ef
+[15:31:58 nid004143] arm full rc=0, 320 tables,   99G in /tmp
+[15:32:13 nid004143] arm fullnomadv
+page cache drop: 1216 files in 2.0 s; before: free 459 GiB, page cache 26 GiB; after: free 477 GiB, page cache 9 GiB
+page cache drop: 320 files in 0.1 s; before: free 477 GiB, page cache 9 GiB; after: free 477 GiB, page cache 9 GiB
+page cache fill: 320 files in 11.8 s; before: free 477 GiB, page cache 9 GiB; after: free 240 GiB, page cache 228 GiB
+{"schema": "geant5-chain-stage/1", "stage": "tables", "label": "fullnomadv", "date_utc": "2026-12-10T15:34:56Z", "slurm_job_id": "62961264", "host": "nid004143", "git_commit": "3807c5a33b25119c5f11ffa
+[15:35:12 nid004143] arm fullnomadv rc=0, 320 tables,   99G in /tmp
+[15:35:27 nid004143] arm fullnothp
+page cache drop: 1216 files in 1.6 s; before: free 455 GiB, page cache 24 GiB; after: free 470 GiB, page cache 11 GiB
+page cache drop: 320 files in 0.1 s; before: free 470 GiB, page cache 11 GiB; after: free 470 GiB, page cache 11 GiB
+page cache fill: 320 files in 11.8 s; before: free 470 GiB, page cache 11 GiB; after: free 234 GiB, page cache 230 GiB
+{"schema": "geant5-chain-stage/1", "stage": "tables", "label": "fullnothp", "date_utc": "2026-12-10T15:38:11Z", "slurm_job_id": "62961264", "host": "nid004143", "git_commit": "3807c5a33b25119c5f11ffab
+[15:38:27 nid004143] arm fullnothp rc=0, 320 tables,   99G in /tmp
+[15:38:41 nid004143] arm fullnobalance
+page cache drop: 1216 files in 0.6 s; before: free 454 GiB, page cache 22 GiB; after: free 459 GiB, page cache 17 GiB
+page cache drop: 320 files in 0.1 s; before: free 459 GiB, page cache 17 GiB; after: free 459 GiB, page cache 17 GiB
+page cache fill: 320 files in 11.5 s; before: free 459 GiB, page cache 17 GiB; after: free 223 GiB, page cache 236 GiB
+{"schema": "geant5-chain-stage/1", "stage": "tables", "label": "fullnobalance", "date_utc": "2026-12-10T15:44:16Z", "slurm_job_id": "62961264", "host": "nid004143", "git_commit": "3807c5a33b25119c5f11
+[15:44:32 nid004143] arm fullnobalance rc=0, 320 tables,   99G in /tmp
+[15:44:46 nid004143] arm full2
+page cache drop: 1216 files in 3.1 s; before: free 426 GiB, page cache 43 GiB; after: free 454 GiB, page cache 18 GiB
+page cache drop: 320 files in 0.1 s; before: free 454 GiB, page cache 18 GiB; after: free 454 GiB, page cache 18 GiB
+page cache fill: 320 files in 11.7 s; before: free 454 GiB, page cache 18 GiB; after: free 218 GiB, page cache 237 GiB
+{"schema": "geant5-chain-stage/1", "stage": "tables", "label": "full2", "date_utc": "2026-12-10T15:50:07Z", "slurm_job_id": "62961264", "host": "nid004143", "git_commit": "3807c5a33b25119c5f11ffab849e
+[15:50:23 nid004143] arm full2 rc=0, 320 tables,   99G in /tmp
+[15:50:37 nid004143] arm fullpin
+page cache drop: 1216 files in 5.0 s; before: free 403 GiB, page cache 60 GiB; after: free 447 GiB, page cache 20 GiB
+page cache drop: 320 files in 0.1 s; before: free 447 GiB, page cache 20 GiB; after: free 448 GiB, page cache 20 GiB
+page cache fill: 320 files in 11.6 s; before: free 448 GiB, page cache 20 GiB; after: free 211 GiB, page cache 239 GiB
+{"schema": "geant5-chain-stage/1", "stage": "tables", "label": "fullpin", "date_utc": "2026-12-10T15:55:38Z", "slurm_job_id": "62961264", "host": "nid004143", "git_commit": "3807c5a33b25119c5f11ffab84
+[15:55:54 nid004143] arm fullpin rc=0, 320 tables,   99G in /tmp
+full: 320 of 320 files identical to base
+fullnomadv: 320 of 320 files identical to base
+fullnothp: 320 of 320 files identical to base
+fullnobalance: 320 of 320 files identical to base
+full2: 320 of 320 files identical to base
+fullpin: 320 of 320 files identical to base
+stage                         outer |  start    cpu   wait teardown   tail | b.pre b.run b.end iowait | sys share of cpu
+full.json                      4.63 |   0.25   1.94   2.10     0.03   0.31 |  0.10  1.82  0.07   0.03 | 67%
+full2.json                     4.37 |   0.25   1.84   2.00     0.01   0.27 |  0.10  1.79  0.02   0.03 | 67%
+fullnomadv.json                2.01 |   0.25   0.77   0.83     0.01   0.16 |  0.10  1.19  0.01   0.01 | 17%
+fullnothp.json                 2.01 |   0.25   0.76   0.87     0.01   0.12 |  0.10  1.37  0.01   0.01 | 17%
+fullnobalance.json             4.63 |   0.25   1.95   2.12     0.01   0.31 |  0.10  1.86  0.08   0.04 | 69%
+fullpin.json                   4.04 |   0.25   1.68   1.85     0.01   0.25 |  0.10  1.70  0.04   0.04 | 66%
+[15:56:08 nid004143] tables done, failed=0
+[15:56:08 nid004143] done, failed=0

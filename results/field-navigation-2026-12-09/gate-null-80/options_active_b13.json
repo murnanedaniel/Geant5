@@ -1,0 +1,38 @@
+[
+ {
+  "run": 1156,
+  "threads_null_field": 128,
+  "test_hits": 316896,
+  "test_late_hits": 0,
+  "test_latest_ns": 25.828,
+  "stock_hits": 461753,
+  "stock_late_hits": 38197,
+  "stock_latest_ns": 26378.865,
+  "paired_events": 1280,
+  "events_differing": {
+   "tracker_simhits": 1278,
+   "tracker_simhit_de": 1280,
+   "particles": 1279,
+   "calo_energy": 1280
+  },
+  "ok": true
+ },
+ {
+  "run": 1158,
+  "threads_null_field": 128,
+  "test_hits": 338395,
+  "test_late_hits": 0,
+  "test_latest_ns": 25.585,
+  "stock_hits": 449300,
+  "stock_late_hits": 34074,
+  "stock_latest_ns": 53858.595,
+  "paired_events": 1280,
+  "events_differing": {
+   "tracker_simhits": 1280,
+   "tracker_simhit_de": 1280,
+   "particles": 1279,
+   "calo_energy": 1280
+  },
+  "ok": true
+ }
+]

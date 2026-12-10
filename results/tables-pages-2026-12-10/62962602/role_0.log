@@ -1,0 +1,57 @@
+pipeline code: bcdbb04a9443e67394a1c6533982b000cc4e23d9
+page cache drop: 1344 files in 0.2 s; before: free 491 GiB, page cache 1 GiB; after: free 491 GiB, page cache 1 GiB
+page cache drop: 320 files in 0.1 s; before: free 491 GiB, page cache 1 GiB; after: free 490 GiB, page cache 1 GiB
+page cache fill: 320 files in 11.4 s; before: free 490 GiB, page cache 1 GiB; after: free 254 GiB, page cache 220 GiB
+[16:08:43 nid004431] stage old_tables
+{"schema": "geant5-chain-stage/1", "stage": "tables", "label": "old_tables", "date_utc": "2026-12-10
+[16:15:04 nid004431] stage old_tables rc=0
+[16:15:05 nid004431] stage old_package
+{"schema": "geant5-chain-stage/1", "stage": "package", "label": "old_package", "date_utc": "2026-12-
+[16:16:55 nid004431] stage old_package rc=0
+[16:16:55 nid004431] compare old
+stage tables: 320 files and 64 logs checked, 0 problems
+320 files
+660 files
+old_tables: 320 of 320 files identical to the reference, 320 expected
+old_published: 660 of 660 files identical to the reference, 660 expected
+[16:17:49 nid004431] arm old passed, its files removed
+page cache drop: 1344 files in 1.2 s; before: free 455 GiB, page cache 27 GiB; after: free 466 GiB, page cache 17 GiB
+page cache drop: 320 files in 0.1 s; before: free 466 GiB, page cache 17 GiB; after: free 466 GiB, page cache 17 GiB
+page cache fill: 320 files in 11.4 s; before: free 467 GiB, page cache 17 GiB; after: free 229 GiB, page cache 236 GiB
+[16:18:21 nid004431] stage new_tables
+{"schema": "geant5-chain-stage/1", "stage": "tables", "label": "new_tables", "date_utc": "2026-12-10
+[16:20:35 nid004431] stage new_tables rc=0
+[16:20:35 nid004431] stage new_package
+{"schema": "geant5-chain-stage/1", "stage": "package", "label": "new_package", "date_utc": "2026-12-
+[16:22:33 nid004431] stage new_package rc=0
+[16:22:33 nid004431] compare new
+stage tables: 320 files and 64 logs checked, 0 problems
+320 files
+660 files
+new_tables: 320 of 320 files identical to the reference, 320 expected
+new_published: 660 of 660 files identical to the reference, 660 expected
+[16:23:29 nid004431] arm new passed, its files removed
+page cache drop: 1344 files in 0.9 s; before: free 449 GiB, page cache 27 GiB; after: free 456 GiB, page cache 20 GiB
+page cache drop: 320 files in 0.1 s; before: free 456 GiB, page cache 20 GiB; after: free 456 GiB, page cache 20 GiB
+[16:24:54 nid004431] stage newdrop_tables
+{"schema": "geant5-chain-stage/1", "stage": "tables", "label": "newdrop_tables", "date_utc": "2026-1
+[16:27:11 nid004431] stage newdrop_tables rc=0
+page cache drop: 1728 files in 11.4 s; before: free 343 GiB, page cache 119 GiB; after: free 448 GiB, page cache 24 GiB
+[16:27:23 nid004431] stage newdrop_package
+{"schema": "geant5-chain-stage/1", "stage": "package", "label": "newdrop_package", "date_utc": "2026
+[16:29:16 nid004431] stage newdrop_package rc=0
+[16:29:16 nid004431] compare newdrop
+stage tables: 320 files and 64 logs checked, 0 problems
+320 files
+660 files
+newdrop_tables: 320 of 320 files identical to the reference, 320 expected
+newdrop_published: 660 of 660 files identical to the reference, 660 expected
+[16:30:10 nid004431] arm newdrop passed, its files removed
+stage                         outer |  start    cpu   wait teardown   tail | b.pre b.run b.end iowait | sys share of cpu
+old_package.json               1.65 |   0.29   0.68   0.54     0.01   0.13 |  0.15  0.84  0.01   0.01 | 19%
+old_tables.json                5.80 |   0.25   2.46   2.66     0.02   0.41 |  0.10  2.33  0.03   0.04 | 75%
+new_package.json               1.75 |   0.35   0.69   0.55     0.01   0.16 |  0.12  0.97  0.01   0.01 | 21%
+new_tables.json                2.01 |   0.25   0.76   0.84     0.03   0.13 |  0.10  1.26  0.01   0.01 | 17%
+newdrop_package.json           1.68 |   0.35   0.67   0.54     0.01   0.12 |  0.12  0.96  0.02   0.01 | 19%
+newdrop_tables.json            2.04 |   0.30   0.73   0.80     0.01   0.20 |  0.12  0.95  0.03   0.01 | 16%
+[16:30:10 nid004431] done, failed=0

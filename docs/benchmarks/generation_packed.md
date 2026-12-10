@@ -550,6 +550,9 @@ The rule is the PI's, and all verdicts on this page use it as it stands. This co
 
 ### Plan for a second measurement of `-march=znver3`
 
+State on 2026-12-10: the first step is done, the second measurement is on hold and has no runs
+([result](generation_profile.md#build-without-fused-multiply-add)).
+
 Written on 2026-12-10, before any of its runs. First we measure `-march=znver3` without fused multiply-add
 (`-ffp-contract=off`). If its events are identical to the default build, it needs no gate. The second measurement is made
 only if that build loses most of the gain. We set this at more than 8% above the cost of `-march=znver3` on the same node,

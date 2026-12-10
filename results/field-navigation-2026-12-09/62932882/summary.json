@@ -1,0 +1,421 @@
+{
+ "events": 16,
+ "field_calls": {
+  "zero": 585549656,
+  "nonzero": 189228964,
+  "inside_r1200_z3000": 189229783,
+  "outside": 585548837
+ },
+ "subdets": [
+  {
+   "subdet": "AV_3134!ECal_3#3!ECalBarrel_0#0",
+   "steps_per_event": 5468410.5625,
+   "charged_steps_per_event": 1174260.9375,
+   "charged_bzero_share": 1.0,
+   "field_calls_per_event": 14968929.5625,
+   "field_calls_bzero_per_event": 14968929.5625,
+   "calls_per_charged_step": 12.74753258365967,
+   "boundary_share": 0.7510560455472385,
+   "gamma": 2398533.8125,
+   "neutron": 1827072.125,
+   "e": 1123671.5625
+  },
+  {
+   "subdet": "AV_3134!ECal_3#3!ECalEndcap_endcap_1#1",
+   "steps_per_event": 3028927.5625,
+   "charged_steps_per_event": 742751.3125,
+   "charged_bzero_share": 1.0,
+   "field_calls_per_event": 9536361.8125,
+   "field_calls_bzero_per_event": 9536361.8125,
+   "calls_per_charged_step": 12.839239260852871,
+   "boundary_share": 0.7347946852723719,
+   "gamma": 1640261.25,
+   "neutron": 625509.875,
+   "e": 718544.5625
+  },
+  {
+   "subdet": "AV_3134!ECal_3#3!ECalEndcap_endcap_0#0",
+   "steps_per_event": 1626312.125,
+   "charged_steps_per_event": 366085.75,
+   "charged_bzero_share": 1.0,
+   "field_calls_per_event": 4712215.75,
+   "field_calls_bzero_per_event": 4712215.75,
+   "calls_per_charged_step": 12.871890670423527,
+   "boundary_share": 0.75149350559014,
+   "gamma": 793226.6875,
+   "neutron": 453389.625,
+   "e": 348001.625
+  },
+  {
+   "subdet": "AV_3135!HCal_4#4!HCalEndcap_endcap_1#1",
+   "steps_per_event": 662681.8125,
+   "charged_steps_per_event": 231239.8125,
+   "charged_bzero_share": 1.0,
+   "field_calls_per_event": 2591317.4375,
+   "field_calls_bzero_per_event": 2591317.4375,
+   "calls_per_charged_step": 11.206190705158091,
+   "boundary_share": 0.30089091587978356,
+   "gamma": 241784.25,
+   "neutron": 178702.9375,
+   "e": 213385.5
+  },
+  {
+   "subdet": "AV_3135!HCal_4#4!HCalBarrel_0#0",
+   "steps_per_event": 559775.0,
+   "charged_steps_per_event": 160094.75,
+   "charged_bzero_share": 1.0,
+   "field_calls_per_event": 1780472.375,
+   "field_calls_bzero_per_event": 1780472.375,
+   "calls_per_charged_step": 11.121366409579327,
+   "boundary_share": 0.3295535036398553,
+   "gamma": 163937.4375,
+   "neutron": 202985.3125,
+   "e": 143654.0
+  },
+  {
+   "subdet": "AV_3135!HCal_4#4!HCalEndcap_endcap_0#0",
+   "steps_per_event": 518078.875,
+   "charged_steps_per_event": 182035.125,
+   "charged_bzero_share": 1.0,
+   "field_calls_per_event": 2042033.5,
+   "field_calls_bzero_per_event": 2042033.5,
+   "calls_per_charged_step": 11.217799312083313,
+   "boundary_share": 0.3014374500407877,
+   "gamma": 189821.5625,
+   "neutron": 137705.4375,
+   "e": 167935.6875
+  },
+  {
+   "subdet": "AV_3133!OpenDataTracker_0#0!LongStrips_3#3",
+   "steps_per_event": 211677.3125,
+   "charged_steps_per_event": 25835.1875,
+   "charged_bzero_share": 0.0470845237720841,
+   "field_calls_per_event": 3193067.5,
+   "field_calls_bzero_per_event": 35125.6875,
+   "calls_per_charged_step": 123.59374206206168,
+   "boundary_share": 0.875084333848957,
+   "gamma": 99216.8125,
+   "neutron": 83492.75,
+   "e": 18944.6875
+  },
+  {
+   "subdet": "AV_3133!OpenDataTracker_0#0!ShortStrips_2#2",
+   "steps_per_event": 178142.9375,
+   "charged_steps_per_event": 48700.875,
+   "charged_bzero_share": 0.02631754562931364,
+   "field_calls_per_event": 5038645.4375,
+   "field_calls_bzero_per_event": 63140.9375,
+   "calls_per_charged_step": 103.46108642811859,
+   "boundary_share": 0.7980750710367062,
+   "gamma": 78425.5,
+   "neutron": 48588.3125,
+   "e": 33947.125
+  },
+  {
+   "subdet": "none",
+   "steps_per_event": 109181.5,
+   "charged_steps_per_event": 62189.0,
+   "charged_bzero_share": 0.8744944845551464,
+   "field_calls_per_event": 1995660.3125,
+   "field_calls_bzero_per_event": 722303.0625,
+   "calls_per_charged_step": 32.09024606441654,
+   "boundary_share": 0.4437290200262865,
+   "gamma": 25275.125,
+   "neutron": 19902.5625,
+   "e": 48309.0
+  },
+  {
+   "subdet": "MuonSpectrometerEndCapP_6",
+   "steps_per_event": 57449.625,
+   "charged_steps_per_event": 11910.3125,
+   "charged_bzero_share": 1.0,
+   "field_calls_per_event": 156301.75,
+   "field_calls_bzero_per_event": 156301.75,
+   "calls_per_charged_step": 13.123228294807546,
+   "boundary_share": 0.8188162672950433,
+   "gamma": 38655.3125,
+   "neutron": 3967.125,
+   "e": 10407.125
+  },
+  {
+   "subdet": "AV_3133!OpenDataTracker_0#0!Pixels_0#0",
+   "steps_per_event": 46111.9375,
+   "charged_steps_per_event": 24338.1875,
+   "charged_bzero_share": 0.0,
+   "field_calls_per_event": 1989552.875,
+   "field_calls_bzero_per_event": 0.0,
+   "calls_per_charged_step": 81.74613968275165,
+   "boundary_share": 0.72223705629372,
+   "gamma": 15593.1875,
+   "neutron": 5120.125,
+   "e": 14025.4375
+  },
+  {
+   "subdet": "Solenoid_2",
+   "steps_per_event": 44979.625,
+   "charged_steps_per_event": 18039.125,
+   "charged_bzero_share": 0.005491535759079224,
+   "field_calls_per_event": 223511.5625,
+   "field_calls_bzero_per_event": 3365.1875,
+   "calls_per_charged_step": 12.390377166298254,
+   "boundary_share": 0.2221269630415994,
+   "gamma": 16262.6875,
+   "neutron": 10516.0,
+   "e": 16184.125
+  },
+  {
+   "subdet": "MuonSpectrometerEndCapN_7",
+   "steps_per_event": 43519.9375,
+   "charged_steps_per_event": 9974.3125,
+   "charged_bzero_share": 1.0,
+   "field_calls_per_event": 132678.5625,
+   "field_calls_bzero_per_event": 132678.5625,
+   "calls_per_charged_step": 13.302025828847853,
+   "boundary_share": 0.8053894838428939,
+   "gamma": 27102.75,
+   "neutron": 3255.1875,
+   "e": 8657.125
+  },
+  {
+   "subdet": "MuonSpectrometerBarrel_5",
+   "steps_per_event": 32670.1875,
+   "charged_steps_per_event": 1326.6875,
+   "charged_bzero_share": 1.0,
+   "field_calls_per_event": 15754.75,
+   "field_calls_bzero_per_event": 15754.75,
+   "calls_per_charged_step": 11.875253215244735,
+   "boundary_share": 0.9548403265209299,
+   "gamma": 7306.8125,
+   "neutron": 2129.8125,
+   "e": 1167.4375
+  },
+  {
+   "subdet": "AV_3133!OpenDataTracker_0#0!PST_1#1",
+   "steps_per_event": 2557.75,
+   "charged_steps_per_event": 1071.3125,
+   "charged_bzero_share": 0.0,
+   "field_calls_per_event": 21680.9375,
+   "field_calls_bzero_per_event": 0.0,
+   "calls_per_charged_step": 20.23773408785952,
+   "boundary_share": 0.6455869416479327,
+   "gamma": 895.8125,
+   "neutron": 557.1875,
+   "e": 786.75
+  },
+  {
+   "subdet": "BeamPipe_1",
+   "steps_per_event": 2183.4375,
+   "charged_steps_per_event": 1393.125,
+   "charged_bzero_share": 0.1991027366532077,
+   "field_calls_per_event": 25479.625,
+   "field_calls_bzero_per_event": 3593.5625,
+   "calls_per_charged_step": 18.28954688200987,
+   "boundary_share": 0.5297266351796193,
+   "gamma": 557.6875,
+   "neutron": 199.5,
+   "e": 1122.4375
+  }
+ ],
+ "mothers": [
+  [
+   "layer10",
+   4005576
+  ],
+  [
+   "layer11",
+   3998157
+  ],
+  [
+   "layer9",
+   3988491
+  ],
+  [
+   "layer12",
+   3978387
+  ],
+  [
+   "layer8",
+   3951630
+  ],
+  [
+   "layer13",
+   3932988
+  ],
+  [
+   "layer14",
+   3868632
+  ],
+  [
+   "layer7",
+   3864470
+  ],
+  [
+   "layer15",
+   3773055
+  ],
+  [
+   "layer6",
+   3722046
+  ],
+  [
+   "layer16",
+   3666249
+  ],
+  [
+   "layer17",
+   3554310
+  ],
+  [
+   "layer5",
+   3521608
+  ],
+  [
+   "layer18",
+   3433239
+  ],
+  [
+   "layer4",
+   3348646
+  ],
+  [
+   "layer19",
+   3312708
+  ],
+  [
+   "layer20",
+   3187249
+  ],
+  [
+   "layer3",
+   3117067
+  ],
+  [
+   "layer21",
+   3065270
+  ],
+  [
+   "layer22",
+   2942256
+  ],
+  [
+   "layer2",
+   2939978
+  ],
+  [
+   "layer23",
+   2822756
+  ],
+  [
+   "layer1",
+   2805077
+  ],
+  [
+   "layer24",
+   2719287
+  ],
+  [
+   "layer25",
+   2620825
+  ],
+  [
+   "layer26",
+   2522424
+  ],
+  [
+   "layer27",
+   2435643
+  ],
+  [
+   "layer28",
+   2357787
+  ],
+  [
+   "layer29",
+   2275482
+  ],
+  [
+   "layer30",
+   2204796
+  ],
+  [
+   "layer31",
+   2148289
+  ],
+  [
+   "layer32",
+   2089493
+  ],
+  [
+   "layer33",
+   2036872
+  ],
+  [
+   "layer34",
+   1978879
+  ],
+  [
+   "layer35",
+   1913061
+  ],
+  [
+   "layer36",
+   1867019
+  ],
+  [
+   "layer37",
+   1780609
+  ],
+  [
+   "layer38",
+   1742771
+  ],
+  [
+   "layer39",
+   1710532
+  ],
+  [
+   "layer40",
+   1671332
+  ],
+  [
+   "layer41",
+   1639197
+  ],
+  [
+   "layer42",
+   1597600
+  ],
+  [
+   "layer43",
+   1555531
+  ],
+  [
+   "layer44",
+   1518956
+  ],
+  [
+   "layer45",
+   1482953
+  ],
+  [
+   "layer46",
+   1446529
+  ],
+  [
+   "layer48",
+   1444505
+  ],
+  [
+   "layer47",
+   1411840
+  ],
+  [
+   "none",
+   795764
+  ],
+  [
+   "LongStripBarrelStaveModules",
+   570178
+  ]
+ ]
+}

@@ -1,0 +1,6 @@
+76da112e80d4c360c94655508c5848fd5c8a4d93
+97b4c9609a81d4b4b99a5e6f773e798247fedf3189dcb9dd5bd049cbc7708284  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/plugin_finish_3727cc3/libGeant5Bench.so
+d6efb2673f866b0f3f80f70c388cf22f8c59794c35f94bb9cd3d5257b7822d8b  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/builds/pgo-tls-name-tracks-5dfb0389dbec.tar
+a38a3e5cf80fc775f837b22826379060157b190761fe3449703dd83198a310bf  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/data/golden/ttbar_pu0_1024.hepmc3
+base: --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on
+order: finish window plain, finish rule: hit

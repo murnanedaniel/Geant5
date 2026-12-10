@@ -1,0 +1,2 @@
+{"run 1": {"workers": 16, "events, threads": ["1", "1"], "time_limit": "off", "slab_walk gamma": false, "slab_walk neutron": false, "electron_manager e-": null, "electron_manager e+": null, "zero_field": null, "null_field": []}, "run 2": {"workers": 16, "events, threads": ["1", "1"], "time_limit": "off", "slab_walk gamma": false, "slab_walk neutron": false, "electron_manager e-": null, "electron_manager e+": null, "zero_field": "on", "null_field": []}, "differ": ["zero_field"]}
+OPTIONS: only zero_field differs

@@ -106,6 +106,19 @@ fi
 if [ "${G5_GEN_KEEP_LOGS:-0}" = 1 ] || [ -e "$(dirname "$out")/KEEP_LHE" ]; then
     cp "$ev/events.lhe.gz" "$out/events.lhe.gz" 2>/dev/null
 fi
+# A run without merged events keeps its shower logs, the parton events and the state of the node, and ends with an
+# error. MadGraph itself exits with 0 when the shower fails.
+failed=0
+if [ "$rc" != 0 ] || [ "$n_out" = 0 ]; then
+    failed=1; [ "$rc" != 0 ] || rc=4
+    mkdir -p "$out/failed"
+    for f in "$proc"/*.log "$proc"/MCatNLO/RUN_PYTHIA8_*/{mcatnlo_run*.log,Pythia8.cmd,shower.sh,shower_card.dat}; do
+        [ -f "$f" ] && cp "$f" "$out/failed/"
+    done
+    { df -h "$work"; free -g; ls -laL "$proc"/MCatNLO/RUN_PYTHIA8_* "$ev"; ls /spack/opt/spack/linux-x86_64/lhapdf-*/share/LHAPDF; } > "$out/failed/node_state.txt" 2>&1
+    if [ -f "$ev/events.lhe.gz" ]; then cp "$ev/events.lhe.gz" "$out/events.lhe.gz"
+    elif [ -f "$ev/events.lhe" ]; then gzip -c "$ev/events.lhe" > "$out/events.lhe.gz"; fi
+fi
 cd "$out" && rm -rf "$work"
 t_end=$(now)
 
@@ -149,4 +162,5 @@ res = {"seed": $seed, "events_requested": $events, "cores": $cores, "nevt_job": 
        "lhe_xs_pb": xs, "time_v": tt, "host": "${G5_HOST:-$(hostname)}"}
 json.dump(res, open(sys.argv[1], "w"))
 PY
+[ "$failed" = 0 ] || { echo "no merged events, logs in $out/failed" >&2; exit 4; }
 exit 0

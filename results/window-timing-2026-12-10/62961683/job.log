@@ -1,0 +1,10 @@
+[17:06:05 nid005512] pool 1_plain: --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on 
+[17:38:56 nid005512] 1_plain node_ms=119.1 loop=115.4 cpu_s=28.53 output_mb=6.322 rss_gb=83.8
+[17:38:56 nid005512] pool 2_window: --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on --late-limit 25.5 --readout-window 25
+[18:04:34 nid005512] plain and window: OPTIONS: only readout_window, time_limit differs
+[18:04:35 nid005512] 2_window node_ms=92.6 loop=89.4 cpu_s=22.03 output_mb=4.967 rss_gb=75.7
+[18:04:35 nid005512] pool 3_finish: --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on --late-limit 25.5 --readout-window 25 --steering-arg=--late-finish --steering-arg=hit
+[18:30:44 nid005512] plain and finish: OPTIONS: only readout_window, time_limit differs
+[18:30:45 nid005512] window and finish: OPTIONS: all equal
+[18:30:45 nid005512] 3_finish node_ms=94.7 loop=90.3 cpu_s=22.33 output_mb=4.968 rss_gb=76.2
+[18:30:45 nid005512] node done

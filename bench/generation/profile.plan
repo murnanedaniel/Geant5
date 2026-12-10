@@ -1,0 +1,18 @@
+# Node 0: profile by function of the rebuilt process at -O3 and at -O3 -march=znver3, fully packed, the same seeds.
+# Node 1: -march=znver3 without fused multiply-add (-ffp-contract=off) against -march=znver3, in the ledger layout with
+# the seeds of ninja_n0 of job 62945517. Without fused operations the events may stay identical to those of the default build.
+0 5000 profile prof_o3 -O3
+0 4600 profile prof_o3znver3 -O3 -march=znver3
+1 1200 flags o3nofma -O3 -march=znver3 -ffp-contract=off
+1 1200 flags o3znver3 -O3 -march=znver3
+1 4000 pack o3nofma_p 16 16 17500 81000003 600 50 1 16
+1 3700 pack o3znver3_p 16 16 17500 81000003 600 50 1 16
+#tarball prof_o3 $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball prof_o3znver3 $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball o3nofma $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball o3znver3 $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball o3nofma_p /tmp/g5flags_$USER/o3nofma.tgz
+#tarball o3znver3_p /tmp/g5flags_$USER/o3znver3.tgz
+#keep_logs o3nofma_p o3znver3_p
+#keep_lhe o3nofma_p o3znver3_p
+#summarise o3nofma_p o3znver3_p

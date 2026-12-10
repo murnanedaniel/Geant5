@@ -1,0 +1,80 @@
+w000/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-dd4hep/lib
+w000/log.txt:G5_WINDOW off
+w000/log.txt:G5_DDSIM_DONE rc=0 wall_s=2303.871 user_s=34611.050 sys_s=27.640 events=1024 threads=16
+w000/log.txt:G5_SLAB_WALK gamma tracks=460464825 geant4_steps=1945966798 walks=364657851 planes_crossed=5669271564 stopped_at_window=0
+w000/log.txt:G5_SLAB_WALK neutron tracks=28682781 geant4_steps=1115194986 walks=182406289 planes_crossed=3205056065 stopped_at_window=0
+w001/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-dd4hep/lib
+w001/log.txt:G5_WINDOW off
+w001/log.txt:G5_DDSIM_DONE rc=0 wall_s=2248.389 user_s=33938.320 sys_s=29.370 events=1024 threads=16
+w001/log.txt:G5_SLAB_WALK gamma tracks=461261613 geant4_steps=1949298043 walks=365290624 planes_crossed=5679679530 stopped_at_window=0
+w001/log.txt:G5_SLAB_WALK neutron tracks=28608695 geant4_steps=1112316536 walks=182139974 planes_crossed=3199824237 stopped_at_window=0
+w002/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-dd4hep/lib
+w002/log.txt:G5_WINDOW off
+w002/log.txt:G5_DDSIM_DONE rc=0 wall_s=2290.266 user_s=34647.940 sys_s=33.540 events=1024 threads=16
+w002/log.txt:G5_SLAB_WALK gamma tracks=461219313 geant4_steps=1951054967 walks=364920195 planes_crossed=5673892436 stopped_at_window=0
+w002/log.txt:G5_SLAB_WALK neutron tracks=28593810 geant4_steps=1110672547 walks=182177871 planes_crossed=3200883929 stopped_at_window=0
+w003/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-dd4hep/lib
+w003/log.txt:G5_WINDOW off
+w003/log.txt:G5_DDSIM_DONE rc=0 wall_s=2251.883 user_s=33929.170 sys_s=38.420 events=1024 threads=16
+w003/log.txt:G5_SLAB_WALK gamma tracks=460558924 geant4_steps=1952414715 walks=362861160 planes_crossed=5642915547 stopped_at_window=0
+w003/log.txt:G5_SLAB_WALK neutron tracks=28620368 geant4_steps=1113448728 walks=181601645 planes_crossed=3191478885 stopped_at_window=0
+w004/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-dd4hep/lib
+w004/log.txt:G5_WINDOW off
+w004/log.txt:G5_DDSIM_DONE rc=0 wall_s=2237.488 user_s=33876.380 sys_s=25.430 events=1024 threads=16
+w004/log.txt:G5_SLAB_WALK gamma tracks=460656039 geant4_steps=1948164122 walks=364619042 planes_crossed=5668656488 stopped_at_window=0
+w004/log.txt:G5_SLAB_WALK neutron tracks=28681313 geant4_steps=1115264181 walks=182692544 planes_crossed=3210062786 stopped_at_window=0
+w005/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-dd4hep/lib
+w005/log.txt:G5_WINDOW off
+w005/log.txt:G5_DDSIM_DONE rc=0 wall_s=2271.799 user_s=34108.970 sys_s=28.130 events=1024 threads=16
+w005/log.txt:G5_SLAB_WALK gamma tracks=461136808 geant4_steps=1949505591 walks=365347454 planes_crossed=5681033770 stopped_at_window=0
+w005/log.txt:G5_SLAB_WALK neutron tracks=28727177 geant4_steps=1115977913 walks=183239235 planes_crossed=3218903501 stopped_at_window=0
+w006/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-dd4hep/lib
+w006/log.txt:G5_WINDOW off
+w006/log.txt:G5_DDSIM_DONE rc=0 wall_s=2290.365 user_s=34571.350 sys_s=33.750 events=1024 threads=16
+w006/log.txt:G5_SLAB_WALK gamma tracks=459682149 geant4_steps=1948576212 walks=362057126 planes_crossed=5626242580 stopped_at_window=0
+w006/log.txt:G5_SLAB_WALK neutron tracks=28628936 geant4_steps=1113166994 walks=181927839 planes_crossed=3196613624 stopped_at_window=0
+w007/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-dd4hep/lib
+w007/log.txt:G5_WINDOW off
+w007/log.txt:G5_DDSIM_DONE rc=0 wall_s=2250.193 user_s=33982.750 sys_s=37.840 events=1024 threads=16
+w007/log.txt:G5_SLAB_WALK gamma tracks=461027679 geant4_steps=1950284658 walks=364544902 planes_crossed=5670520847 stopped_at_window=0
+w007/log.txt:G5_SLAB_WALK neutron tracks=28643638 geant4_steps=1113748120 walks=182346694 planes_crossed=3203655737 stopped_at_window=0
+w008/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-dd4hep/lib
+w008/log.txt:G5_WINDOW off
+w008/log.txt:G5_DDSIM_DONE rc=0 wall_s=2236.868 user_s=33880.340 sys_s=52.610 events=1024 threads=16
+w008/log.txt:G5_SLAB_WALK gamma tracks=461437313 geant4_steps=1951755088 walks=365120991 planes_crossed=5677187028 stopped_at_window=0
+w008/log.txt:G5_SLAB_WALK neutron tracks=28705224 geant4_steps=1114664911 walks=182999343 planes_crossed=3214386680 stopped_at_window=0
+w009/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-dd4hep/lib
+w009/log.txt:G5_WINDOW off
+w009/log.txt:G5_DDSIM_DONE rc=0 wall_s=2246.475 user_s=34019.330 sys_s=28.540 events=1024 threads=16
+w009/log.txt:G5_SLAB_WALK gamma tracks=460800027 geant4_steps=1947731974 walks=365129557 planes_crossed=5679766261 stopped_at_window=0
+w009/log.txt:G5_SLAB_WALK neutron tracks=28640522 geant4_steps=1112837733 walks=182819816 planes_crossed=3212397569 stopped_at_window=0
+w010/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-dd4hep/lib
+w010/log.txt:G5_WINDOW off
+w010/log.txt:G5_DDSIM_DONE rc=0 wall_s=2307.339 user_s=34656.630 sys_s=60.030 events=1024 threads=16
+w010/log.txt:G5_SLAB_WALK gamma tracks=461044924 geant4_steps=1948785107 walks=365142069 planes_crossed=5677164368 stopped_at_window=0
+w010/log.txt:G5_SLAB_WALK neutron tracks=28661364 geant4_steps=1113039725 walks=182843527 planes_crossed=3212129638 stopped_at_window=0
+w011/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-dd4hep/lib
+w011/log.txt:G5_WINDOW off
+w011/log.txt:G5_DDSIM_DONE rc=0 wall_s=2294.547 user_s=34614.590 sys_s=33.280 events=1024 threads=16
+w011/log.txt:G5_SLAB_WALK gamma tracks=461363590 geant4_steps=1950110446 walks=364676534 planes_crossed=5669421284 stopped_at_window=0
+w011/log.txt:G5_SLAB_WALK neutron tracks=28540382 geant4_steps=1108394447 walks=181959394 planes_crossed=3197180681 stopped_at_window=0
+w012/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-dd4hep/lib
+w012/log.txt:G5_WINDOW off
+w012/log.txt:G5_DDSIM_DONE rc=0 wall_s=2241.761 user_s=34060.390 sys_s=30.710 events=1024 threads=16
+w012/log.txt:G5_SLAB_WALK gamma tracks=460144320 geant4_steps=1943540579 walks=364024493 planes_crossed=5659516566 stopped_at_window=0
+w012/log.txt:G5_SLAB_WALK neutron tracks=28662534 geant4_steps=1113642352 walks=182458198 planes_crossed=3206184758 stopped_at_window=0
+w013/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-dd4hep/lib
+w013/log.txt:G5_WINDOW off
+w013/log.txt:G5_DDSIM_DONE rc=0 wall_s=2280.106 user_s=34613.300 sys_s=42.500 events=1024 threads=16
+w013/log.txt:G5_SLAB_WALK gamma tracks=461207012 geant4_steps=1950834838 walks=364544855 planes_crossed=5667130591 stopped_at_window=0
+w013/log.txt:G5_SLAB_WALK neutron tracks=28553788 geant4_steps=1110719896 walks=181335443 planes_crossed=3185870501 stopped_at_window=0
+w014/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-dd4hep/lib
+w014/log.txt:G5_WINDOW off
+w014/log.txt:G5_DDSIM_DONE rc=0 wall_s=2302.698 user_s=34672.880 sys_s=30.750 events=1024 threads=16
+w014/log.txt:G5_SLAB_WALK gamma tracks=460198068 geant4_steps=1944156857 walks=363896042 planes_crossed=5659108811 stopped_at_window=0
+w014/log.txt:G5_SLAB_WALK neutron tracks=28746524 geant4_steps=1117713224 walks=182701654 planes_crossed=3210045358 stopped_at_window=0
+w015/log.txt:G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-dd4hep/lib
+w015/log.txt:G5_WINDOW off
+w015/log.txt:G5_DDSIM_DONE rc=0 wall_s=2300.981 user_s=34649.560 sys_s=31.730 events=1024 threads=16
+w015/log.txt:G5_SLAB_WALK gamma tracks=460859297 geant4_steps=1948533664 walks=364443459 planes_crossed=5669040720 stopped_at_window=0
+w015/log.txt:G5_SLAB_WALK neutron tracks=28647724 geant4_steps=1113869561 walks=182153256 planes_crossed=3200403065 stopped_at_window=0

@@ -1,0 +1,41 @@
+pipeline code: bcdbb04a9443e67394a1c6533982b000cc4e23d9 tables: numpy doesn't ask for huge pages
+pipeline code: 7ae555f3ab1b7e12ba3f823964c4d33ab6a22828 tables: stable sort for the contributions, run tables with LZ4 and without dictionaries
+page cache drop: 1344 files in 0.1 s; before: free 492 GiB, page cache 1 GiB; after: free 492 GiB, page cache 1 GiB
+page cache drop: 320 files in 0.1 s; before: free 493 GiB, page cache 1 GiB; after: free 493 GiB, page cache 1 GiB
+page cache fill: 320 files in 11.4 s; before: free 493 GiB, page cache 1 GiB; after: free 254 GiB, page cache 220 GiB
+[17:01:45 nid006685] stage enc_tables
+{"schema": "geant5-chain-stage/1", "stage": "tables", "label": "enc_tables", "date_utc": "2026-12-10
+[17:03:55 nid006685] stage enc_tables rc=0
+[17:03:55 nid006685] stage enc_package
+{"schema": "geant5-chain-stage/1", "stage": "package", "label": "enc_package", "date_utc": "2026-12-
+[17:05:51 nid006685] stage enc_package rc=0
+[17:05:51 nid006685] compare enc
+stage tables: 320 files and 64 logs checked, 64 problems
+  runs/0/pfos/pfos_000000-001024.parquet: 5065605 bytes, expected about 7004039
+  runs/1/pfos/pfos_000000-001024.parquet: 5058501 bytes, expected about 6997544
+  runs/10/pfos/pfos_000000-001024.parquet: 5061673 bytes, expected about 7000043
+  runs/11/pfos/pfos_000000-001024.parquet: 5070593 bytes, expected about 7010005
+  runs/12/pfos/pfos_000000-001024.parquet: 5068625 bytes, expected about 7016391
+  runs/13/pfos/pfos_000000-001024.parquet: 5062368 bytes, expected about 7001170
+  runs/14/pfos/pfos_000000-001024.parquet: 5062692 bytes, expected about 7005887
+  runs/15/pfos/pfos_000000-001024.parquet: 5063866 bytes, expected about 7002491
+  runs/16/pfos/pfos_000000-001024.parquet: 5066058 bytes, expected about 7002040
+  runs/17/pfos/pfos_000000-001024.parquet: 5058341 bytes, expected about 7002492
+  runs/18/pfos/pfos_000000-001024.parquet: 5037809 bytes, expected about 6963249
+  runs/19/pfos/pfos_000000-001024.parquet: 5058873 bytes, expected about 6989853
+  runs/2/pfos/pfos_000000-001024.parquet: 5036426 bytes, expected about 6961677
+  runs/20/pfos/pfos_000000-001024.parquet: 5064638 bytes, expected about 6995884
+  runs/21/pfos/pfos_000000-001024.parquet: 5069828 bytes, expected about 7002948
+  runs/22/pfos/pfos_000000-001024.parquet: 5071376 bytes, expected about 7017359
+  runs/23/pfos/pfos_000000-001024.parquet: 5056775 bytes, expected about 6988884
+  runs/24/pfos/pfos_000000-001024.parquet: 5054395 bytes, expected about 6996461
+  runs/25/pfos/pfos_000000-001024.parquet: 5057579 bytes, expected about 6990936
+  runs/26/pfos/pfos_000000-001024.parquet: 5060178 bytes, expected about 6994036
+320 files
+660 files
+enc_published: 660 of 660 files identical to the reference, 660 expected
+[17:06:19 nid006685] arm enc FAILED a check, files kept in /pscratch/sd/d/danieltm/geant5_wp8/numpy_pages_62964053/enc
+stage                         outer |  start    cpu   wait teardown   tail | b.pre b.run b.end iowait | sys share of cpu
+enc_package.json               1.72 |   0.32   0.69   0.59     0.01   0.11 |  0.13  0.86  0.02   0.01 | 21%
+enc_tables.json                1.94 |   0.31   0.64   0.76     0.03   0.19 |  0.11  1.05  0.06   0.01 | 20%
+[17:06:20 nid006685] done, failed=1

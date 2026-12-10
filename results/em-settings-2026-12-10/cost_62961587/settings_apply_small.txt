@@ -1,0 +1,32 @@
+     32 G5_EM_COUPLE region=DefaultRegionForTheWorld material=Air range_mm=0.1,0.1,0.1 energy_keV=0.99,0.99,0.99
+     32 G5_EM_COUPLE region=DefaultRegionForTheWorld material=Al range_mm=0.1,0.1,0.1 energy_keV=2.342,131.2,128.7
+     32 G5_EM_COUPLE region=DefaultRegionForTheWorld material=Aluminum range_mm=0.1,0.1,0.1 energy_keV=2.342,131.2,128.7
+     32 G5_EM_COUPLE region=DefaultRegionForTheWorld material=ArCO2 range_mm=0.1,0.1,0.1 energy_keV=0.99,0.99,0.99
+     32 G5_EM_COUPLE region=DefaultRegionForTheWorld material=Beryllium range_mm=0.1,0.1,0.1 energy_keV=1.049,109,107.4
+     32 G5_EM_COUPLE region=DefaultRegionForTheWorld material=CarbonFiber range_mm=0.1,0.1,0.1 energy_keV=1.201,104,102.4
+     32 G5_EM_COUPLE region=DefaultRegionForTheWorld material=CarbonFoam range_mm=0.1,0.1,0.1 energy_keV=0.99,36.56,36.21
+     32 G5_EM_COUPLE region=DefaultRegionForTheWorld material=Cu range_mm=0.1,0.1,0.1 energy_keV=7.325,250.5,243.2
+     32 G5_EM_COUPLE region=DefaultRegionForTheWorld material=Kapton range_mm=0.1,0.1,0.1 energy_keV=1.211,99.27,97.8
+     32 G5_EM_COUPLE region=DefaultRegionForTheWorld material=Silicon range_mm=0.1,0.1,0.1 energy_keV=2.32,121.8,119.6
+     32 G5_EM_COUPLE region=DefaultRegionForTheWorld material=Ti range_mm=0.1,0.1,0.1 energy_keV=4.134,167.6,163.7
+     32 G5_EM_COUPLE region=ECalBarrelRegion material=Air range_mm=0.1,0.1,0.1 energy_keV=0.99,0.99,0.99
+     32 G5_EM_COUPLE region=ECalBarrelRegion material=G10 range_mm=0.1,0.1,0.1 energy_keV=1.699,105.4,103.8
+     32 G5_EM_COUPLE region=ECalBarrelRegion material=GroundOrHVMix range_mm=0.1,0.1,0.1 energy_keV=5.107,182.6,178.3
+     32 G5_EM_COUPLE region=ECalBarrelRegion material=Silicon range_mm=0.1,0.1,0.1 energy_keV=2.32,121.8,119.6
+     32 G5_EM_COUPLE region=ECalBarrelRegion material=siPCBMix range_mm=0.1,0.1,0.1 energy_keV=4.999,179.7,175.4
+     32 G5_EM_COUPLE region=ECalEndcapRegion material=Air range_mm=0.1,0.1,0.1 energy_keV=0.99,0.99,0.99
+     32 G5_EM_COUPLE region=ECalEndcapRegion material=G10 range_mm=0.1,0.1,0.1 energy_keV=1.699,105.4,103.8
+     32 G5_EM_COUPLE region=ECalEndcapRegion material=GroundOrHVMix range_mm=0.1,0.1,0.1 energy_keV=5.107,182.6,178.3
+     32 G5_EM_COUPLE region=ECalEndcapRegion material=Silicon range_mm=0.1,0.1,0.1 energy_keV=2.32,121.8,119.6
+     32 G5_EM_COUPLE region=ECalEndcapRegion material=siPCBMix range_mm=0.1,0.1,0.1 energy_keV=4.999,179.7,175.4
+     32 G5_EM_COUPLE region=G5AbsorberECal material=TungstenDens24 range_mm=0.1,0.1,0.1 energy_keV=32.89,338.5,325.6
+     32 G5_EM_COUPLE region=G5AbsorberHCal material=Steel235 range_mm=0.1,0.1,0.1 energy_keV=6.264,235.3,228.8
+     32 G5_EM_COUPLE region=HCalBarrelRegion material=Air range_mm=0.1,0.1,0.1 energy_keV=0.99,0.99,0.99
+     32 G5_EM_COUPLE region=HCalBarrelRegion material=Polystyrene range_mm=0.1,0.1,0.1 energy_keV=1.001,86.31,85.16
+     32 G5_EM_COUPLE region=HCalBarrelRegion material=siPCBMix range_mm=0.1,0.1,0.1 energy_keV=4.999,179.7,175.4
+     32 G5_EM_COUPLE region=HCalEndcapRegion material=Air range_mm=0.1,0.1,0.1 energy_keV=0.99,0.99,0.99
+     32 G5_EM_COUPLE region=HCalEndcapRegion material=Polystyrene range_mm=0.1,0.1,0.1 energy_keV=1.001,86.31,85.16
+     32 G5_EM_COUPLE region=HCalEndcapRegion material=siPCBMix range_mm=0.1,0.1,0.1 energy_keV=4.999,179.7,175.4
+     32 G5_EM_SETTINGS apply_cuts=1 lowest_electron_keV=1 msc_type=1 msc_factor=0.04 own_cuts_mm=0.1,0.1 hcal_msc=-1,0.04 electron_floor_MeV=0
+     32 G5_EM_SETTINGS region=G5AbsorberECal material=TungstenDens24 plates=96
+     32 G5_EM_SETTINGS region=G5AbsorberHCal material=Steel235 plates=72

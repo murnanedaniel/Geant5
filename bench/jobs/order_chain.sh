@@ -46,7 +46,9 @@ for arm in ref cand; do oc_stage $arm pandora 0-$oc_last $oc_n --set processes=1
 stamp "order chain: tables"
 for arm in ref cand; do oc_stage $arm tables 0-$oc_last $oc_n & done; wait
 stamp "order chain: packaging"
-for arm in ref cand; do oc_stage $arm package 0 1 & done; wait
+# The packaging writes chunks of 1,000 events and only chunk 0 is made here, so it has to hold all events.
+oc_chunk=(); [ $((oc_ev * oc_n)) -le 1000 ] || oc_chunk=(--set chunk_size=$((oc_ev * oc_n)))
+for arm in ref cand; do oc_stage $arm package 0 1 "${oc_chunk[@]}" & done; wait
 stamp "order chain: fingerprints"
 for arm in ref cand; do
     G5_MOUNTS="$G5_MOUNTS:$G5_CML_MOUNTS" inimage python3 "$oc_here/fingerprint.py" make \

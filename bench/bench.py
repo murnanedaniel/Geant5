@@ -21,6 +21,7 @@ Output sizes, the bit-identity comparison and the equivalence report are separat
 bench/output_size.py, bench/gate/bitwise.py, bench/gate/equivalence.py.
 """
 import argparse
+import ctypes
 import datetime
 import hashlib
 import json
@@ -134,15 +135,17 @@ def cpu_topology():
 
 
 CORE_OFFSET = 0  # --core-offset: leave the first cores to another measurement on the same node
+PIN_HELP = "auto: each process on its own cores if the pool uses every hardware thread, else left to the kernel"
 CORE_LIST = None  # --core-list: the physical cores to pin to, in order, instead of a contiguous block
 
 
 def pin_sets(n_procs, threads, policy):
-    """CPU sets per worker. 'none' leaves scheduling to the kernel, as production does.
+    """CPU sets per worker. 'none' leaves scheduling to the kernel.
     'compact' gives each worker its own block of cores: one logical CPU per thread while the
     layout fits on physical cores, both hardware threads of each core once it does not."""
     if policy == "none":
         return [None] * n_procs
+    # 'compact-mem' has the CPU sets of 'compact'; the memory is bound in run_pool.
     cores = cpu_topology()
     cores = [cores[i] for i in CORE_LIST] if CORE_LIST else cores[CORE_OFFSET:]
     total = n_procs * threads
@@ -158,6 +161,37 @@ def pin_sets(n_procs, threads, policy):
                 s.update(cores[c])
             sets.append(s or None)
     return sets
+
+
+def resolve_pin(n_procs, threads, policy):
+    """'auto' is 'compact' for a pool of several processes that uses every hardware thread of the node, with whole cores
+    per process, and 'none' for any other pool: smaller pools may share the node with another one. Other policies stay.
+    If this process may not use every CPU of the node, 'auto' is 'none'. Pools that run at the same time need --pin none."""
+    if policy != "auto":
+        return policy
+    cores = cpu_topology()
+    total = sum(len(c) for c in cores)
+    if n_procs < 2 or n_procs * threads != total or total != os.cpu_count() or len({len(c) for c in cores}) != 1 or CORE_LIST or CORE_OFFSET:
+        return "none"
+    return "compact" if all(s and len(s) == threads for s in pin_sets(n_procs, threads, "compact")) else "none"
+
+
+def numa_node(cpus):
+    """The one NUMA domain that has all the CPUs. An error if they are in several."""
+    nodes = {int(d[4:]) for c in cpus for d in os.listdir("/sys/devices/system/cpu/cpu%d" % c) if d.startswith("node") and d[4:].isdigit()}
+    if len(nodes) != 1:
+        raise SystemExit("--pin compact-mem: the CPUs of one worker are in NUMA domains %s" % sorted(nodes))
+    if max(nodes) > 63 or os.uname().machine != "x86_64":   # bind_memory: one 64-bit mask, system call number of x86-64
+        raise SystemExit("--pin compact-mem needs x86-64 and a NUMA domain below 64")
+    return nodes.pop()
+
+
+def bind_memory(node):
+    """Memory of this process only from one NUMA domain: set_mempolicy(MPOL_BIND), x86-64. Kept through exec."""
+    libc = ctypes.CDLL(None, use_errno=True)
+    mask = ctypes.c_ulong(1 << node)
+    if libc.syscall(238, 2, ctypes.byref(mask), 65) != 0:
+        raise OSError(ctypes.get_errno(), "set_mempolicy")
 
 
 # ----------------------------------------------------------------------------- worker pool
@@ -292,9 +326,11 @@ def run_pool(specs, out_dir, keep_output=False, keep_series=False, log=print):
         cpus = spec.get("cpus")
         logf = open(os.path.join(wdir, "log.txt"), "w")
 
-        def pre(cpus=cpus):
+        def pre(cpus=cpus, node=spec.get("mem_node")):
             if cpus:
                 os.sched_setaffinity(0, cpus)
+            if node is not None:
+                bind_memory(node)
         env = None
         n_gpu = int(os.environ.get("G5_WORKER_GPUS", "0"))
         if n_gpu > 0:
@@ -333,7 +369,7 @@ def run_pool(specs, out_dir, keep_output=False, keep_series=False, log=print):
         spec = w["spec"]
         res = {"tag": tag, "rc": w["rc"], "events": spec["events"], "threads": spec["threads"],
                "seed": spec["seed"], "first_event": spec.get("first_event", spec.get("skip", 0)),
-               "cpus": sorted(spec["cpus"]) if spec.get("cpus") else None,
+               "cpus": sorted(spec["cpus"]) if spec.get("cpus") else None, "mem_node": spec.get("mem_node"),
                "wall_s": round(w["end"] - w["start"], 3),
                "user_cpu_s": round(w["ru"].ru_utime, 3), "sys_cpu_s": round(w["ru"].ru_stime, 3),
                "peak_rss_mb": round(w["ru"].ru_maxrss / 1024.0, 1),
@@ -434,7 +470,7 @@ def layout_specs(args, n_procs, threads, events_per_proc, pin, seed=None, profil
             # Pools that cut the input differently share only the events with the same index in both
             # cuts (bench/gate/by_event_number.py --events-per-file).
             "seed": (args.seed if seed is None else seed) + (0 if same_seed else w),
-            "cpus": sets[w],
+            "cpus": sets[w], "mem_node": numa_node(sets[w]) if pin == "compact-mem" else None,
             "profile": profile,
         })
     return specs
@@ -458,10 +494,11 @@ def cmd_throughput(args, measurement="throughput", keep_series=False):
                          "processes x events per process a multiple of N")
     check_events(args, first + (max(rotate, args.events_per_proc) if same else args.procs * args.events_per_proc))
     res = metadata(measurement, args)
+    pin = resolve_pin(args.procs, args.threads, args.pin)
     res["layout"] = {"procs": args.procs, "threads": args.threads, "events_per_proc": args.events_per_proc,
-                     "pin": args.pin, "seed": args.seed, "same_events": same, "first_event": first,
+                     "pin": pin, "seed": args.seed, "same_events": same, "first_event": first,
                      "rotate_events": rotate, "same_seed": bool(getattr(args, "same_seed", False))}
-    specs = layout_specs(args, args.procs, args.threads, args.events_per_proc, args.pin, first_event=first,
+    specs = layout_specs(args, args.procs, args.threads, args.events_per_proc, pin, first_event=first,
                          same_events=getattr(args, "same_events", False), rotate=rotate,
                          same_seed=getattr(args, "same_seed", False))
     out = run_pool(specs, args.out_dir, keep_output=args.keep_output, keep_series=keep_series)
@@ -573,9 +610,10 @@ def cmd_packing(args):
         p, t = (int(x) for x in lay.lower().split("x"))
         per = args.total_events // p
         check_events(args, p * per)
-        specs = layout_specs(args, p, t, per, args.pin, tag_prefix="P%03dT%03d_" % (p, t))
+        pin = resolve_pin(p, t, args.pin)
+        specs = layout_specs(args, p, t, per, pin, tag_prefix="P%03dT%03d_" % (p, t))
         out = run_pool(specs, args.out_dir, keep_output=False)
-        pt = {"procs": p, "threads": t, "events_per_proc": per, "pin": args.pin, "pool": out["pool"],
+        pt = {"procs": p, "threads": t, "events_per_proc": per, "pin": pin, "pool": out["pool"],
               "workers": out["workers"]}
         points.append(pt)
         res["points"] = points
@@ -735,6 +773,11 @@ def main(argv=None):
         p.add_argument("--keep-output", action="store_true", help="keep the EDM4hep files")
         p.add_argument("--kill-calo", action="store_true",
                        help="kill test (issue 1): every worker stops tracks at the calorimeter envelopes")
+        p.add_argument("--null-field", default=None, metavar="PREFIXES",
+                       help="world daughters (name prefixes, comma-separated) propagated without the field "
+                            "(G5NullFieldRunAction of bench/plugin)")
+        p.add_argument("--uniform-field", default=None, metavar="STEPPER:PREFIXES",
+                       help="world daughters with a constant field of their own (G5UniformFieldRunAction of bench/plugin)")
         p.add_argument("--core-offset", type=int, default=0,
                        help="skip this many physical cores when pinning, to share a node between measurements")
         p.add_argument("--late-limit", type=float, default=0.0, metavar="NS",
@@ -759,7 +802,7 @@ def main(argv=None):
     p.add_argument("--procs", type=int, default=16)
     p.add_argument("--threads", type=int, default=8)
     p.add_argument("--events-per-proc", type=int, default=64)
-    p.add_argument("--pin", choices=["none", "compact"], default="none")
+    p.add_argument("--pin", choices=["auto", "none", "compact", "compact-mem"], default="auto", help=PIN_HELP)
     p.add_argument("--same-events", action="store_true",
                    help="every process simulates the same input events with its own seed; for long runs "
                         "on a short input file")
@@ -776,7 +819,7 @@ def main(argv=None):
     p.add_argument("--procs", type=int, default=16)
     p.add_argument("--threads", type=int, default=8)
     p.add_argument("--events-per-proc", type=int, default=16)
-    p.add_argument("--pin", choices=["none", "compact"], default="none")
+    p.add_argument("--pin", choices=["auto", "none", "compact", "compact-mem"], default="auto", help=PIN_HELP)
     p.set_defaults(fn=cmd_memory)
 
     p = sub.add_parser("single-thread")
@@ -797,7 +840,7 @@ def main(argv=None):
     p.add_argument("--threads", type=lambda s: [int(x) for x in s.split(",")], default=[1, 2, 4, 8, 16, 32, 64, 128, 256])
     p.add_argument("--events-per-thread", type=int, default=4)
     p.add_argument("--min-events", type=int, default=16)
-    p.add_argument("--pin", choices=["none", "compact"], default="none")
+    p.add_argument("--pin", choices=["none", "compact", "compact-mem"], default="none")
     p.set_defaults(fn=cmd_thread_scaling)
 
     p = sub.add_parser("packing")
@@ -805,7 +848,7 @@ def main(argv=None):
     p.add_argument("--layouts", type=lambda s: s.split(","),
                    default="1x256,4x64,16x16,32x8,64x4,128x2,16x8,32x4,64x2,128x1".split(","))
     p.add_argument("--total-events", type=int, default=1024)
-    p.add_argument("--pin", choices=["none", "compact"], default="none")
+    p.add_argument("--pin", choices=["auto", "none", "compact", "compact-mem"], default="auto", help=PIN_HELP)
     p.set_defaults(fn=cmd_packing)
 
     p = sub.add_parser("single-particle")
@@ -849,6 +892,10 @@ def main(argv=None):
         STEERING_EXTRA.extend(["--readout-window", str(args.readout_window)])
     if getattr(args, "slab_walk", None):
         STEERING_EXTRA.extend(["--slab-walk", args.slab_walk])
+    if getattr(args, "null_field", None) is not None:
+        STEERING_EXTRA.extend(["--null-field", args.null_field])
+    if getattr(args, "uniform_field", None) is not None:
+        STEERING_EXTRA.extend(["--uniform-field", args.uniform_field])
     if getattr(args, "suspend_test", 0):
         STEERING_EXTRA.extend(["--suspend-test", str(args.suspend_test)])
     STEERING_EXTRA.extend(getattr(args, "steering_arg", []))

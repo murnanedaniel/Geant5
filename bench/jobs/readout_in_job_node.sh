@@ -9,6 +9,7 @@
 #        windowed file: nothing may change.
 # long   the long run of the ledger convention at 16 x 16 with the limit and the slab walk, without (a) and with (b)
 #        the window, one after the other in the order given. The time in the output action is in counts_longrun_*.txt.
+# G5_IN_JOB_STACK=pgo-tlsp-name-tracks: the same on the DD4hep with the track arrays of idea X19.
 # Geant4 output stays in /tmp of the node. G5_WINDOW_BIN is the readout_window binary. It and G5_PLUGIN_PATH have to lie
 # below a directory of G5_EXTRA_MOUNTS, because G5_SCRATCH is set to /tmp here.
 set -uo pipefail
@@ -17,7 +18,8 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 : "${G5_WINDOW_BIN:?path of the readout_window binary}"
 export G5_SCRATCH="/tmp/g5readout"; mkdir -p "$G5_SCRATCH" "$res"
 out="$G5_SCRATCH/${SLURM_JOB_ID:-nojob}"
-a=pgo-tlsp-name-tbbmalloc-w25-walk
+stack="${G5_IN_JOB_STACK:-pgo-tlsp-name}"
+a=$stack-tbbmalloc-w25-walk
 source "$here/node_setup.sh"
 
 failed=0
@@ -66,7 +68,7 @@ PY
 
 for lab in limit nolimit; do
     [[ ",$steps," == *,$lab,* ]] || continue
-    pair="$a"; [ "$lab" = limit ] || pair=pgo-tlsp-name-tbbmalloc-walk
+    pair="$a"; [ "$lab" = limit ] || pair=$stack-tbbmalloc-walk
     G5_MT_GATE=1 G5_MT_THREADS=16 G5_KEEP_GATE_OUTPUT=1 G5_RES_SUFFIX="gate_$lab" \
         "$here/buildopt_role.sh" "build:$pair,$pair-in25" "$res" > "$res/gate_$lab.log" 2>&1
     rc=$?; stamp "gate $lab rc=$rc"; [ $rc = 0 ] || bad "gate $lab"

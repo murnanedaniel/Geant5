@@ -59,7 +59,12 @@ def parse_units(s):
 
 
 def profiled(cmd, unit):
-    """With G5_CPROFILE_DIR set, run the stage's Python script under cProfile, one profile per unit."""
+    """With G5_CPROFILE_DIR set, run the stage's Python script under cProfile, one profile per unit.
+    With G5_PHASES_DIR set, run the tables stage under tables_phases.py, one record per unit."""
+    d = os.environ.get("G5_PHASES_DIR")
+    if d:
+        return cmd.replace("python3 convert_reco_tables.py", "python3 %s/tables_phases.py %s/%s.json convert_reco_tables.py"
+                           % (HERE, d, unit))
     d = os.environ.get("G5_CPROFILE_DIR")
     if not d:
         return cmd

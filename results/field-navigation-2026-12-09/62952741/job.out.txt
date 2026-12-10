@@ -1,0 +1,27 @@
+snap_main 1e24ac274f74a1d5711be7f0a5790dc563b4564f
+snap_merge 5ec001a07423529c281b0ad7c2cf8b683e6921f5
+[10:34:50 nid004220] plugin main built, 0 warnings
+[10:35:08 nid004220] plugin merge built, 0 warnings
+7dde334eedda7d51c0e2ca2276e75ddde9352b0d2b3578119b3a41107d164609  /tmp/g5mergeid/plugin_main/libGeant5Bench.so
+2bd8e548b8e7565779b923f53da83521131a01a32932031a627318473806f0a0  /tmp/g5mergeid/plugin_merge/libGeant5Bench.so
+[10:37:34 nid004220] pool stack_main: 64 of 64 processes ended well
+[10:37:34 nid004220] pool stack_merge: 64 of 64 processes ended well
+64 files, 256 events, 256 duplicate entries -> /tmp/g5mergeid/fp_stack_main.json
+64 files, 256 events, 256 duplicate entries -> /tmp/g5mergeid/fp_stack_merge.json
+OPTIONS: all equal
+0
+[10:40:06 nid004220] stack: events 256, BIT-IDENTICAL
+[10:43:25 nid004220] pool plain_merge: 64 of 64 processes ended well
+[10:43:26 nid004220] pool plain_main: 64 of 64 processes ended well
+64 files, 256 events, 256 duplicate entries -> /tmp/g5mergeid/fp_plain_main.json
+64 files, 256 events, 256 duplicate entries -> /tmp/g5mergeid/fp_plain_merge.json
+OPTIONS: all equal
+0
+[10:45:51 nid004220] plain: events 256, BIT-IDENTICAL
+[10:47:10 nid004220] pool null: 4 of 4 processes ended well
+[10:47:38 nid004220] pool nullhelix: 4 of 4 processes ended well
+logs_null.txt null field {'ECalBarrel': 16, 'ECalEndcap': 32, 'HCalBarrel': 16, 'HCalEndcap': 32, 'MuonSpectrometer': 48} in every one of 16 threads: True
+['G5_NULLFIELD done: 9 placements set, 0 skipped']
+logs_nullhelix.txt null field {'ECalBarrel': 16, 'ECalEndcap': 32, 'HCalBarrel': 16, 'HCalEndcap': 32, 'MuonSpectrometer': 48} in every one of 16 threads: True
+['G5_NULLFIELD done: 9 placements set, 0 skipped', 'G5_UNIFORM set 94 subtrees, stepper helix, B (0 0 3) T, max r 1140.0 mm, max |z| 2999.9 mm; 20 subtrees refused (shared with volumes outside), 10 placements not uniform']
+[10:47:38 nid004220] ended, bad=0

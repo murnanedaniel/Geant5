@@ -1,0 +1,192 @@
+w000/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w000/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w000/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalEndcapRegion axis=1 slabs=144 from=-918.000000 to=918.000000 mm
+w000/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalBarrelRegion axis=2 slabs=144 from=-918.000000 to=918.000000 mm
+w000/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w000/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w000/log.txt:G5_DDSIM_DONE rc=0 wall_s=80.560 user_s=587.700 sys_s=10.600 events=16 threads=16
+w000/log.txt:G5_SLAB_SHADOW gamma walks=5748743 planes=72116215 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=144673 missed=0 next_interaction=5452575 missed=0 next_side_exit=151495 missed=0 next_window=0 missed=0
+w000/log.txt:G5_SLAB_SHADOW neutron walks=4026820 planes=46921620 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=156727 missed=0 next_interaction=3759823 missed=0 next_side_exit=110270 missed=0 next_window=0 missed=0
+w000/log.txt:G5_SLAB_WALK gamma tracks=5437582 geant4_steps=91287529 walks=0 planes_crossed=0 stopped_at_window=0
+w000/log.txt:G5_SLAB_WALK neutron tracks=374441 geant4_steps=58044149 walks=0 planes_crossed=0 stopped_at_window=0
+w000/log.txt:G5_HCAL_WALK mode=test gamma_planes=3285818 neutron_planes=3272384
+w001/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w001/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w001/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalEndcapRegion axis=1 slabs=144 from=-918.000000 to=918.000000 mm
+w001/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalBarrelRegion axis=2 slabs=144 from=-918.000000 to=918.000000 mm
+w001/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w001/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w001/log.txt:G5_DDSIM_DONE rc=0 wall_s=98.396 user_s=750.980 sys_s=11.820 events=16 threads=16
+w001/log.txt:G5_SLAB_SHADOW gamma walks=7889882 planes=97985227 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=188646 missed=0 next_interaction=7504319 missed=0 next_side_exit=196917 missed=0 next_window=0 missed=0
+w001/log.txt:G5_SLAB_SHADOW neutron walks=5270126 planes=61534180 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=207882 missed=0 next_interaction=4922406 missed=0 next_side_exit=139838 missed=0 next_window=0 missed=0
+w001/log.txt:G5_SLAB_WALK gamma tracks=7549848 geant4_steps=125680127 walks=0 planes_crossed=0 stopped_at_window=0
+w001/log.txt:G5_SLAB_WALK neutron tracks=490442 geant4_steps=75988697 walks=0 planes_crossed=0 stopped_at_window=0
+w001/log.txt:G5_HCAL_WALK mode=test gamma_planes=4527391 neutron_planes=4277556
+w002/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w002/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w002/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalEndcapRegion axis=1 slabs=144 from=-918.000000 to=918.000000 mm
+w002/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalBarrelRegion axis=2 slabs=144 from=-918.000000 to=918.000000 mm
+w002/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w002/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w002/log.txt:G5_DDSIM_DONE rc=0 wall_s=105.904 user_s=746.790 sys_s=11.570 events=16 threads=16
+w002/log.txt:G5_SLAB_SHADOW gamma walks=7873873 planes=96082487 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=183437 missed=0 next_interaction=7449228 missed=0 next_side_exit=241208 missed=0 next_window=0 missed=0
+w002/log.txt:G5_SLAB_SHADOW neutron walks=5046026 planes=58015494 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=196273 missed=0 next_interaction=4700666 missed=0 next_side_exit=149087 missed=0 next_window=0 missed=0
+w002/log.txt:G5_SLAB_WALK gamma tracks=7546634 geant4_steps=124204189 walks=0 planes_crossed=0 stopped_at_window=0
+w002/log.txt:G5_SLAB_WALK neutron tracks=472227 geant4_steps=72133503 walks=0 planes_crossed=0 stopped_at_window=0
+w002/log.txt:G5_HCAL_WALK mode=test gamma_planes=5164011 neutron_planes=4221734
+w003/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w003/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w003/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalEndcapRegion axis=1 slabs=144 from=-918.000000 to=918.000000 mm
+w003/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalBarrelRegion axis=2 slabs=144 from=-918.000000 to=918.000000 mm
+w003/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w003/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w003/log.txt:G5_DDSIM_DONE rc=0 wall_s=110.428 user_s=672.580 sys_s=11.450 events=16 threads=16
+w003/log.txt:G5_SLAB_SHADOW gamma walks=6906606 planes=86296364 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=152759 missed=0 next_interaction=6559418 missed=0 next_side_exit=194429 missed=0 next_window=0 missed=0
+w003/log.txt:G5_SLAB_SHADOW neutron walks=4494162 planes=51340181 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=169610 missed=0 next_interaction=4192657 missed=0 next_side_exit=131895 missed=0 next_window=0 missed=0
+w003/log.txt:G5_SLAB_WALK gamma tracks=6588892 geant4_steps=110737433 walks=0 planes_crossed=0 stopped_at_window=0
+w003/log.txt:G5_SLAB_WALK neutron tracks=420026 geant4_steps=63908343 walks=0 planes_crossed=0 stopped_at_window=0
+w003/log.txt:G5_HCAL_WALK mode=test gamma_planes=4225728 neutron_planes=3794406
+w004/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w004/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w004/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalEndcapRegion axis=1 slabs=144 from=-918.000000 to=918.000000 mm
+w004/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalBarrelRegion axis=2 slabs=144 from=-918.000000 to=918.000000 mm
+w004/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w004/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w004/log.txt:G5_DDSIM_DONE rc=0 wall_s=110.495 user_s=675.940 sys_s=11.510 events=16 threads=16
+w004/log.txt:G5_SLAB_SHADOW gamma walks=7315628 planes=90621102 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=172281 missed=0 next_interaction=6966400 missed=0 next_side_exit=176947 missed=0 next_window=0 missed=0
+w004/log.txt:G5_SLAB_SHADOW neutron walks=4795932 planes=54049889 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=183261 missed=0 next_interaction=4476340 missed=0 next_side_exit=136331 missed=0 next_window=0 missed=0
+w004/log.txt:G5_SLAB_WALK gamma tracks=6998582 geant4_steps=115083372 walks=0 planes_crossed=0 stopped_at_window=0
+w004/log.txt:G5_SLAB_WALK neutron tracks=449261 geant4_steps=67349551 walks=0 planes_crossed=0 stopped_at_window=0
+w004/log.txt:G5_HCAL_WALK mode=test gamma_planes=4547060 neutron_planes=4162162
+w005/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w005/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w005/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalEndcapRegion axis=1 slabs=144 from=-918.000000 to=918.000000 mm
+w005/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalBarrelRegion axis=2 slabs=144 from=-918.000000 to=918.000000 mm
+w005/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w005/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w005/log.txt:G5_DDSIM_DONE rc=0 wall_s=84.471 user_s=576.330 sys_s=10.850 events=16 threads=16
+w005/log.txt:G5_SLAB_SHADOW gamma walks=5955307 planes=70981348 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=144688 missed=0 next_interaction=5649441 missed=0 next_side_exit=161178 missed=0 next_window=0 missed=0
+w005/log.txt:G5_SLAB_SHADOW neutron walks=4112685 planes=45927910 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=155649 missed=0 next_interaction=3839848 missed=0 next_side_exit=117188 missed=0 next_window=0 missed=0
+w005/log.txt:G5_SLAB_WALK gamma tracks=5734785 geant4_steps=91541167 walks=0 planes_crossed=0 stopped_at_window=0
+w005/log.txt:G5_SLAB_WALK neutron tracks=386275 geant4_steps=57425092 walks=0 planes_crossed=0 stopped_at_window=0
+w005/log.txt:G5_HCAL_WALK mode=test gamma_planes=4123301 neutron_planes=3633201
+w006/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w006/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w006/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalEndcapRegion axis=1 slabs=144 from=-918.000000 to=918.000000 mm
+w006/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalBarrelRegion axis=2 slabs=144 from=-918.000000 to=918.000000 mm
+w006/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w006/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w006/log.txt:G5_DDSIM_DONE rc=0 wall_s=86.520 user_s=589.420 sys_s=10.870 events=16 threads=16
+w006/log.txt:G5_SLAB_SHADOW gamma walks=6200373 planes=77320242 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=145616 missed=0 next_interaction=5882729 missed=0 next_side_exit=172028 missed=0 next_window=0 missed=0
+w006/log.txt:G5_SLAB_SHADOW neutron walks=3914789 planes=44473593 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=150305 missed=0 next_interaction=3656533 missed=0 next_side_exit=107951 missed=0 next_window=0 missed=0
+w006/log.txt:G5_SLAB_WALK gamma tracks=5925737 geant4_steps=99552704 walks=0 planes_crossed=0 stopped_at_window=0
+w006/log.txt:G5_SLAB_WALK neutron tracks=366892 geant4_steps=55396490 walks=0 planes_crossed=0 stopped_at_window=0
+w006/log.txt:G5_HCAL_WALK mode=test gamma_planes=3715476 neutron_planes=3340744
+w007/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w007/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w007/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalEndcapRegion axis=1 slabs=144 from=-918.000000 to=918.000000 mm
+w007/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalBarrelRegion axis=2 slabs=144 from=-918.000000 to=918.000000 mm
+w007/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w007/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w007/log.txt:G5_DDSIM_DONE rc=0 wall_s=98.034 user_s=751.840 sys_s=11.070 events=16 threads=16
+w007/log.txt:G5_SLAB_SHADOW gamma walks=7958820 planes=99507324 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=175481 missed=0 next_interaction=7563589 missed=0 next_side_exit=219750 missed=0 next_window=0 missed=0
+w007/log.txt:G5_SLAB_SHADOW neutron walks=4941589 planes=56454929 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=190801 missed=0 next_interaction=4602011 missed=0 next_side_exit=148777 missed=0 next_window=0 missed=0
+w007/log.txt:G5_SLAB_WALK gamma tracks=7593166 geant4_steps=126803268 walks=0 planes_crossed=0 stopped_at_window=0
+w007/log.txt:G5_SLAB_WALK neutron tracks=460785 geant4_steps=70152131 walks=0 planes_crossed=0 stopped_at_window=0
+w007/log.txt:G5_HCAL_WALK mode=test gamma_planes=4748082 neutron_planes=4167640
+w008/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w008/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w008/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalEndcapRegion axis=1 slabs=144 from=-918.000000 to=918.000000 mm
+w008/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalBarrelRegion axis=2 slabs=144 from=-918.000000 to=918.000000 mm
+w008/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w008/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w008/log.txt:G5_DDSIM_DONE rc=0 wall_s=94.376 user_s=671.580 sys_s=11.000 events=16 threads=16
+w008/log.txt:G5_SLAB_SHADOW gamma walks=7371714 planes=90434197 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=167677 missed=0 next_interaction=6964748 missed=0 next_side_exit=239289 missed=0 next_window=0 missed=0
+w008/log.txt:G5_SLAB_SHADOW neutron walks=4717018 planes=53278120 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=178671 missed=0 next_interaction=4389780 missed=0 next_side_exit=148567 missed=0 next_window=0 missed=0
+w008/log.txt:G5_SLAB_WALK gamma tracks=7064559 geant4_steps=117792587 walks=0 planes_crossed=0 stopped_at_window=0
+w008/log.txt:G5_SLAB_WALK neutron tracks=441122 geant4_steps=66525355 walks=0 planes_crossed=0 stopped_at_window=0
+w008/log.txt:G5_HCAL_WALK mode=test gamma_planes=4824038 neutron_planes=4043037
+w009/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w009/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w009/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalEndcapRegion axis=1 slabs=144 from=-918.000000 to=918.000000 mm
+w009/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalBarrelRegion axis=2 slabs=144 from=-918.000000 to=918.000000 mm
+w009/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w009/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w009/log.txt:G5_DDSIM_DONE rc=0 wall_s=101.862 user_s=660.230 sys_s=10.530 events=16 threads=16
+w009/log.txt:G5_SLAB_SHADOW gamma walks=7035360 planes=82502757 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=168545 missed=0 next_interaction=6644683 missed=0 next_side_exit=222132 missed=0 next_window=0 missed=0
+w009/log.txt:G5_SLAB_SHADOW neutron walks=4239197 planes=47186110 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=160380 missed=0 next_interaction=3948893 missed=0 next_side_exit=129924 missed=0 next_window=0 missed=0
+w009/log.txt:G5_SLAB_WALK gamma tracks=6846483 geant4_steps=109542297 walks=0 planes_crossed=0 stopped_at_window=0
+w009/log.txt:G5_SLAB_WALK neutron tracks=399758 geant4_steps=59148480 walks=0 planes_crossed=0 stopped_at_window=0
+w009/log.txt:G5_HCAL_WALK mode=test gamma_planes=5146067 neutron_planes=3742546
+w010/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w010/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w010/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalEndcapRegion axis=1 slabs=144 from=-918.000000 to=918.000000 mm
+w010/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalBarrelRegion axis=2 slabs=144 from=-918.000000 to=918.000000 mm
+w010/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w010/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w010/log.txt:G5_DDSIM_DONE rc=0 wall_s=81.474 user_s=629.420 sys_s=10.690 events=16 threads=16
+w010/log.txt:G5_SLAB_SHADOW gamma walks=6205466 planes=76262458 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=138915 missed=0 next_interaction=5881643 missed=0 next_side_exit=184908 missed=0 next_window=0 missed=0
+w010/log.txt:G5_SLAB_SHADOW neutron walks=3976059 planes=47638448 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=156935 missed=0 next_interaction=3709409 missed=0 next_side_exit=109715 missed=0 next_window=0 missed=0
+w010/log.txt:G5_SLAB_WALK gamma tracks=5943656 geant4_steps=98285581 walks=0 planes_crossed=0 stopped_at_window=0
+w010/log.txt:G5_SLAB_WALK neutron tracks=368515 geant4_steps=58674270 walks=0 planes_crossed=0 stopped_at_window=0
+w010/log.txt:G5_HCAL_WALK mode=test gamma_planes=3948143 neutron_planes=3057541
+w011/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w011/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w011/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalEndcapRegion axis=1 slabs=144 from=-918.000000 to=918.000000 mm
+w011/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalBarrelRegion axis=2 slabs=144 from=-918.000000 to=918.000000 mm
+w011/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w011/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w011/log.txt:G5_DDSIM_DONE rc=0 wall_s=97.098 user_s=691.110 sys_s=11.110 events=16 threads=16
+w011/log.txt:G5_SLAB_SHADOW gamma walks=7414130 planes=92224764 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=162008 missed=0 next_interaction=7031858 missed=0 next_side_exit=220264 missed=0 next_window=0 missed=0
+w011/log.txt:G5_SLAB_SHADOW neutron walks=4699366 planes=54158515 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=183550 missed=0 next_interaction=4375835 missed=0 next_side_exit=139981 missed=0 next_window=0 missed=0
+w011/log.txt:G5_SLAB_WALK gamma tracks=7056966 geant4_steps=117553391 walks=0 planes_crossed=0 stopped_at_window=0
+w011/log.txt:G5_SLAB_WALK neutron tracks=437378 geant4_steps=67171109 walks=0 planes_crossed=0 stopped_at_window=0
+w011/log.txt:G5_HCAL_WALK mode=test gamma_planes=4478819 neutron_planes=3885283
+w012/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w012/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w012/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalEndcapRegion axis=1 slabs=144 from=-918.000000 to=918.000000 mm
+w012/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalBarrelRegion axis=2 slabs=144 from=-918.000000 to=918.000000 mm
+w012/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w012/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w012/log.txt:G5_DDSIM_DONE rc=0 wall_s=95.915 user_s=791.590 sys_s=11.250 events=16 threads=16
+w012/log.txt:G5_SLAB_SHADOW gamma walks=8005626 planes=101536104 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=180399 missed=0 next_interaction=7628788 missed=0 next_side_exit=196439 missed=0 next_window=0 missed=0
+w012/log.txt:G5_SLAB_SHADOW neutron walks=5065024 planes=58586958 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=197454 missed=0 next_interaction=4728862 missed=0 next_side_exit=138708 missed=0 next_window=0 missed=0
+w012/log.txt:G5_SLAB_WALK gamma tracks=7602861 geant4_steps=127703117 walks=0 planes_crossed=0 stopped_at_window=0
+w012/log.txt:G5_SLAB_WALK neutron tracks=472052 geant4_steps=72654191 walks=0 planes_crossed=0 stopped_at_window=0
+w012/log.txt:G5_HCAL_WALK mode=test gamma_planes=4424030 neutron_planes=4189785
+w013/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w013/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w013/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalEndcapRegion axis=1 slabs=144 from=-918.000000 to=918.000000 mm
+w013/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalBarrelRegion axis=2 slabs=144 from=-918.000000 to=918.000000 mm
+w013/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w013/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w013/log.txt:G5_DDSIM_DONE rc=0 wall_s=98.838 user_s=761.880 sys_s=11.290 events=16 threads=16
+w013/log.txt:G5_SLAB_SHADOW gamma walks=7809714 planes=95920212 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=178301 missed=0 next_interaction=7417645 missed=0 next_side_exit=213768 missed=0 next_window=0 missed=0
+w013/log.txt:G5_SLAB_SHADOW neutron walks=4921511 planes=53347592 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=183008 missed=0 next_interaction=4588662 missed=0 next_side_exit=149841 missed=0 next_window=0 missed=0
+w013/log.txt:G5_SLAB_WALK gamma tracks=7504200 geant4_steps=123433877 walks=0 planes_crossed=0 stopped_at_window=0
+w013/log.txt:G5_SLAB_WALK neutron tracks=463830 geant4_steps=67098322 walks=0 planes_crossed=0 stopped_at_window=0
+w013/log.txt:G5_HCAL_WALK mode=test gamma_planes=5173080 neutron_planes=4533755
+w014/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w014/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w014/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalEndcapRegion axis=1 slabs=144 from=-918.000000 to=918.000000 mm
+w014/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalBarrelRegion axis=2 slabs=144 from=-918.000000 to=918.000000 mm
+w014/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w014/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w014/log.txt:G5_DDSIM_DONE rc=0 wall_s=105.500 user_s=702.240 sys_s=10.810 events=16 threads=16
+w014/log.txt:G5_SLAB_SHADOW gamma walks=7888511 planes=96828839 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=169473 missed=0 next_interaction=7456273 missed=0 next_side_exit=262765 missed=0 next_window=0 missed=0
+w014/log.txt:G5_SLAB_SHADOW neutron walks=4572063 planes=49788242 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=168310 missed=0 next_interaction=4262435 missed=0 next_side_exit=141318 missed=0 next_window=0 missed=0
+w014/log.txt:G5_SLAB_WALK gamma tracks=7529419 geant4_steps=123268028 walks=0 planes_crossed=0 stopped_at_window=0
+w014/log.txt:G5_SLAB_WALK neutron tracks=431552 geant4_steps=62794504 walks=0 planes_crossed=0 stopped_at_window=0
+w014/log.txt:G5_HCAL_WALK mode=test gamma_planes=5242592 neutron_planes=4206954
+w015/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+w015/log.txt:G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+w015/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalEndcapRegion axis=1 slabs=144 from=-918.000000 to=918.000000 mm
+w015/log.txt:G5_SLAB_WALK stave=stave_inner region=HCalBarrelRegion axis=2 slabs=144 from=-918.000000 to=918.000000 mm
+w015/log.txt:G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+w015/log.txt:G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+w015/log.txt:G5_DDSIM_DONE rc=0 wall_s=108.674 user_s=826.140 sys_s=11.510 events=16 threads=16
+w015/log.txt:G5_SLAB_SHADOW gamma walks=9472332 planes=114613429 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=223136 missed=0 next_interaction=8975753 missed=0 next_side_exit=273443 missed=0 next_window=0 missed=0
+w015/log.txt:G5_SLAB_SHADOW neutron walks=6051551 planes=66381824 stock_not_there=0 max_dpos_mm=0 max_dtime_ns=0 differ_position=0 differ_direction=0 differ_energy=0 differ_global_time=0 differ_local_time=0 differ_proper_time=0 differ_track_length=0 differ_velocity=0 differ_previous_step=0 differ_counter=0 differ_mean_free_path=0 differ_engine=0 differ_volume=0 differ_transform=0 next_other=224238 missed=0 next_interaction=5644135 missed=0 next_side_exit=183178 missed=0 next_window=0 missed=0
+w015/log.txt:G5_SLAB_WALK gamma tracks=9080544 geant4_steps=146421262 walks=0 planes_crossed=0 stopped_at_window=0
+w015/log.txt:G5_SLAB_WALK neutron tracks=568873 geant4_steps=83231180 walks=0 planes_crossed=0 stopped_at_window=0
+w015/log.txt:G5_HCAL_WALK mode=test gamma_planes=6488696 neutron_planes=5496643
