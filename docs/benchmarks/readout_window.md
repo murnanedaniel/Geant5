@@ -96,11 +96,50 @@ what is stopped would be the same on both sides. An earlier version of the limit
 
 ## Gate
 
+### Was the limit on?
+
+A gate compares two samples and does not say how they were made. If the option never reaches Geant4, the candidate
+is the plain build and no quantity fails. `bench/window/limit_check.py` therefore runs before a verdict is read, in
+the job and again in the evaluation, and without its pass there is no verdict. For every run it needs:
+
+| Where | Candidate | Reference |
+|---|---|---|
+| log of Geant4 | `G5_WINDOW limit_ns=25.5` with the numbers of stopped tracks and of late births above zero | no limit, clean end |
+| tracker hits past 25 ns in the output of Geant4, before the window | below 1% | above 3% |
+
+The stepping action records the limit it used, so the log line does not repeat the option. The second row does not
+depend on the log at all. `bench/window/test_limit_check.py` tests each way to fail, the plain build as a
+candidate among them.
+
 @@GATE@@
 
 ## Time
 
-@@TIME@@
+Build: the full stack of the [build-level page](build_level.md), with and without `--late-limit 25.5`. The cost of
+the stepping and stacking actions is included in every number.
+
+Paired one-thread screen, 32 processes x 8 golden events, job 62936092. The CPU of the event loop is 0.783 of the
+full stack, over 224 paired events (log ratio -0.253, standard error 0.005).
+
+Long run, 16 processes x 8 threads x 1,024 events, one build per node, job 62936784:
+
+| Build | Events per node-hour, outer | node-ms per event | CPU-s per event (loop) | Peak of the summed worker RSS (GiB) | Output (MB per event) |
+|---|---|---|---|---|---|
+| full stack | 19,620 | 183.5 | 22.20 | 65.5 | 6.33 |
+| full stack with the limit | 25,427 | 141.6 | 16.95 | 59.9 | 4.98 |
+
+| With the limit against without, same job | Change |
+|---|---|
+| node-ms per event | -22.8% |
+| CPU per event in the loop | -23.6% |
+
+It is one run per build on one node each, so the difference between two nodes is part of the result. The ledger
+value of the full stack from job 62928027 is 185.5.
+
+The shadow run of the [neutron page](neutrons.md) put 24.9% of the step CPU past a limit of 25 ns, on the combined
+exact build and without the cost of the new actions.
+
+@@FILTER@@
 
 ## What changes in the dataset
 
