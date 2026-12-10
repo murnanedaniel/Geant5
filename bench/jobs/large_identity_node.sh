@@ -16,7 +16,8 @@ scr="$(mktemp -d "$G5_SCRATCH/large.XXXXXX")"; mkdir -p /tmp/g5install
 procs="${L_PROCS:-16}" thr="${L_THREADS:-16}" n="${L_EVENTS:-1024}"
 [ $((n % procs)) = 0 ] || { echo "L_EVENTS is not a multiple of L_PROCS"; exit 2; }
 b=bo-pgo-tls-name; tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
-[ -d /tmp/g5install/$b-g4 ] || { tar -xf "${G5_PROD_TAR:?}" -C /tmp/g5install && tar -xf "${G5_PROD_MT_TAR:?}" -C /tmp/g5install; } || exit 1
+[ -d /tmp/g5install/$b-g4 ] || tar -xf "${G5_PROD_TAR:?}" -C /tmp/g5install || exit 1
+[ -d /tmp/g5install/$b-dd4hepmt ] || tar -xf "${G5_PROD_MT_TAR:?}" -C /tmp/g5install || exit 1
 export G5_G4_PREFIX=/tmp/g5install/$b-g4 G5_DD4HEP_PREFIX=/tmp/g5install/$b-dd4hepmt
 preload="$(ls $G5_G4_PREFIX/lib/libG4*.so | paste -sd:):$tbb"   # only for the simulation
 { git -C "$here" rev-parse HEAD; git -C "$here" status --short; sha256sum "$G5_PLUGIN_PATH"/*.so "$G5_PROD_TAR" "$G5_PROD_MT_TAR" "$@"; echo "ref: $L_REF"; echo "cand: $L_CAND"; } > "$res/code_$(hostname).txt"

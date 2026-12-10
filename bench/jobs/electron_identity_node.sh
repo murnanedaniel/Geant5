@@ -12,7 +12,8 @@ source "$here/bench/jobs/node_setup.sh"
 : "${G5_PLUGIN_PATH:?}"
 scr="$(mktemp -d "$G5_SCRATCH/electron.XXXXXX")"; mkdir -p /tmp/g5install
 N="${E_EVENTS:-16}"; b=bo-pgo-tls-name; tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
-[ -d /tmp/g5install/$b-g4 ] || { tar -xf "${G5_PROD_TAR:?}" -C /tmp/g5install && tar -xf "${G5_PROD_MT_TAR:?}" -C /tmp/g5install; } || exit 1
+[ -d /tmp/g5install/$b-g4 ] || tar -xf "${G5_PROD_TAR:?}" -C /tmp/g5install || exit 1
+[ -d /tmp/g5install/$b-dd4hepmt ] || tar -xf "${G5_PROD_MT_TAR:?}" -C /tmp/g5install || exit 1
 ls -d /tmp/g5install/$b-*
 export G5_G4_PREFIX=/tmp/g5install/$b-g4 G5_DD4HEP_PREFIX=/tmp/g5install/$b-dd4hep
 # Only for the simulation: preloaded into other programs of the image, the Geant4 libraries break them.
