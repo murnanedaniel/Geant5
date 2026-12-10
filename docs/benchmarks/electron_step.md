@@ -163,5 +163,27 @@ names of the functions in its stack, so the shares are estimates and not strict 
 earlier count. We have not found the reason for that difference of 0.2.
 
 3.25% is the size of the target and not the expected saving. A slab navigator still has to compute the distance to the next plane and the safety, and
-Geant4 still needs the touchable of the new volume. In the same profile the propagator's own function and the intersection locator in the zero-field volumes take 2.4%
+Geant4 still needs the touchable of the new volume. ### Shadow test for a slab navigator: criteria
+
+These criteria were written before the run. `--electron-manager shadow` is the lean loop plus a comparison that changes
+nothing. For every e- and e+ step that starts in an ECal slab it computes three things without the navigator: the safety and the
+distance to the boundary from the solid of the slab, and the next volume from the slab table. It compares them with what
+`G4Transportation` got from the navigator, bit for bit. The sample is the 256 golden events at 16 x 16 with the slab walk, the
+zero-field shortcut and the truth arrays.
+
+| Quantity | Passes if |
+|---|---|
+| output of the run with the comparison against the lean run | bit-identical in all 256 events. If it is not, the comparison disturbs the run and the counts below are only indicative |
+| steps in the ECals that start in a slab of the table | at least 95%. Below that the target shrinks by the same factor |
+| safety returned by the step | equal bits, or all unequal cases are in classes known before the step starts (first step of a track, step after a boundary, start on a surface) |
+| distance, for steps limited by the geometry | the same rule |
+| end point of such a step against start + distance x direction | the same rule |
+| next volume after an exit through a plane, away from the sides | the neighbour of the table in every case |
+
+A slab navigator can only be bit-identical if every unequal case can be recognised beforehand and given to the stock navigator.
+So one unequal case outside the three classes stops X23 in this form until it is understood. If more than 20% of the steps
+are in classes that need the stock navigator, the target shrinks accordingly and we compare again with the propagator
+bookkeeping. The test does not cover the safety calls that multiple scattering makes on its own, and it measures no time.
+
+In the same profile the propagator's own function and the intersection locator in the zero-field volumes take 2.4%
 together, as before X34 (`bench/telemetry/propagator_rest.py`).
