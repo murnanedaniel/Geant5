@@ -36,6 +36,7 @@
   "finish": 116,
   "slot_empty": 0
  },
+ "threads_busy_note": "channel jobs and showers running, from the run logs; more than 256 when the slots ask for more than the node has",
  "threads_busy_mean": 229.8,
  "tail": {
   "runs": 16,

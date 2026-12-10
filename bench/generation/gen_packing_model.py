@@ -18,7 +18,7 @@ for b in ('o3_n0','o3_n1','o3_n2'):
                     x=t.extractfile(m).read().decode(errors='replace'); w=re.findall(r'Time in seconds:\s*(\d+)',x); c=re.findall(r'Time spent in Total\s*:\s*([-0-9.Ee+]+)',x)
                     if not w or not c: sys.exit('no time in %s of %s'%(m.name,d))
                     J.append((m.mtime-int(w[-1]),float(c[-1])))
-        assert J, d
+        assert 0.98*(r['time_v']['user_s']+r['time_v']['sys_s']) < sum(c for _,c in J), 'channel jobs missing in '+d   # their timers hold 99.5% of the CPU of a run
         J.sort(); m=r['marks']; runs.append(([c for _,c in J],m['shower_start']-m['me_end'],m['run_complete']-m['shower_start'],r['events_out']))
 def state_left(state): return [k for k in state if state[k]['jobs'] or state[k]['left']]
 def node(slots,cores,nrun,cap,smt,first=0):
@@ -26,7 +26,7 @@ def node(slots,cores,nrun,cap,smt,first=0):
     full=smt/256.0
     def rate(n): return 1.0 if n<=0 else (min(1.0,cap/ n) if n<=128 else (cap+(smt-cap)*(min(n,256)-128)/128.)/n)
     order=[(first+i)%48 for i in range(nrun)]
-    q=list(range(nrun)); ev=sum(runs[i][3] for i in order); v=0.0; t=0.0; H=[]; n=0; state={}; timers=[]; c=0
+    done=0; q=list(range(nrun)); ev=sum(runs[i][3] for i in order); v=0.0; t=0.0; H=[]; n=0; state={}; timers=[]; c=0
     def push(run,work,kind):
         nonlocal n,c; heapq.heappush(H,(v+work,c,run,kind)); c+=1; n+=1
     def start(slot,k): state[k]=dict(slot=slot,jobs=list(runs[order[k]][0][::-1]),left=0)
@@ -42,8 +42,10 @@ def node(slots,cores,nrun,cap,smt,first=0):
             if s['jobs']: fill(k)
             elif s['left']==0: push(k,runs[order[k]][1],'collect')     # serial parts ran on a nearly idle node
         elif kind=='collect': push(k,runs[order[k]][2],'shower')
-        elif q: kk=q.pop(0); start(s['slot'],kk); fill(kk)
-    assert not state_left(state), 'unfinished runs'
+        else:
+            done+=1
+            if q: kk=q.pop(0); start(s['slot'],kk); fill(kk)
+    assert done==nrun and not state_left(state), 'unfinished runs'
     return (t+20)*1000/ev,t
 if __name__=='__main__':
     for cap,smt in ((100,110),(90,110),(110,110),(80,120)):

@@ -31,11 +31,13 @@ tar --no-same-owner -xzf "$tarball" -C "$local/template"
 tpl="$(dirname "$(dirname "$(ls "$local"/template/*/bin/generate_events | head -1)")")"
 # The PDF set of the shower (gen_node.sh has checked the file). It is installed before any run starts.
 source "$here/pdfset.env"
-pdfdir="$(ls -d /spack/opt/spack/linux-x86_64/lhapdf-*/share/LHAPDF | head -1)"
-if [ ! -d "$pdfdir/$G5_PDFSET_NAME" ]; then
-    tar --no-same-owner -xzf "$local/pdfset.tar.gz" -C "$local" && mv "$local/$G5_PDFSET_NAME" "$pdfdir/" \
-        || { echo "PDF set not installed in $pdfdir" >&2; exit 3; }
-fi
+# An image that already has the set must hold the same files.
+dirs=(/spack/opt/spack/linux-x86_64/lhapdf-*/share/LHAPDF); pdfdir="${dirs[0]}"
+[ "${#dirs[@]}" = 1 ] && [ -d "$pdfdir" ] || { echo "not one LHAPDF data directory: ${dirs[*]}" >&2; exit 3; }
+tar --no-same-owner -xzf "$local/pdfset.tar.gz" -C "$local" || { echo "PDF set not unpacked" >&2; exit 3; }
+[ -d "$pdfdir/$G5_PDFSET_NAME" ] || cp -r "$local/$G5_PDFSET_NAME" "$pdfdir/"
+diff -r "$local/$G5_PDFSET_NAME" "$pdfdir/$G5_PDFSET_NAME" || { echo "PDF set in $pdfdir is not the one of the checked file" >&2; exit 3; }
+rm -rf "$local/$G5_PDFSET_NAME"
 echo "PDF set $G5_PDFSET_NAME in $pdfdir, $(ls "$pdfdir/$G5_PDFSET_NAME" | wc -l) files"
 echo "{\"t_pack_start\": $t0, \"t_template_ready\": $(date +%s.%N)}" > "$out/pack.json"
 

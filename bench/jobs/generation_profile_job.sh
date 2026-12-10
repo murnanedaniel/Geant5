@@ -9,6 +9,7 @@ set -uo pipefail
 tarball="${1:?process tarball}"; res="${2:?result dir}"; ff="${3:-}"
 repo="${G5_REPO_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"; gen="$repo/bench/generation"
 slots="${PROF_SLOTS:-16}"; cores="${PROF_CORES:-16}"; events="${PROF_EVENTS:-17500}"; seed="${PROF_SEED:-84000003}"; freq="${PROF_FREQ:-5}"
+[ ! -e "$res/runs" ] || { echo "$res holds an earlier profile" >&2; exit 2; }
 scr="$(mktemp -d /tmp/g5genprof.XXXXXX)"; out="${PROF_OUT:?dir for the run outputs}"; mkdir -p "$res" "$out" "$scr/g4" "$scr/symfs" "$scr/tpl"
 trap 'rm -rf "$scr"' EXIT
 export G5_G4DATA="$scr/g4"
@@ -32,25 +33,26 @@ perf record -e cycles:u -F "$freq" -k CLOCK_MONOTONIC -m $mm -o "$scr/perf.data"
     bash "$gen/gen_node.sh" profile "$res/pack.json" "$tarball" "$out/pack" "$slots" "$cores" "$events" "$seed" 60 50 1 "$slots" > "$res/perf_record.log" 2>&1
 rc=$?; stamp "pack rc=$rc, perf data $(stat -c %s "$scr/perf.data") bytes"
 [ "$rc" = 0 ] && python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(d["runs_failed"]!=[] or d["runs_ok"]!=int(sys.argv[2]))' "$res/pack.json" "$slots" || { stamp "pack incomplete, no profile"; exit 1; }
-for k in "$out"/pack/run_*; do mkdir -p "$res/runs/$(basename "$k")"; cp "$k"/{run.json,time.txt} "$res/runs/$(basename "$k")/"; done
-cp "$out/pack/node_samples.txt" "$out/pack/node.json" "$res/"
+for k in "$out"/pack/run_*; do mkdir -p "$res/runs/$(basename "$k")"; cp "$k"/{run.json,time.txt} "$res/runs/$(basename "$k")/" || exit 1; done
+cp "$out/pack/node_samples.txt" "$out/pack/node.json" "$res/" || exit 1
 # Objects by path: the process executables from the template, everything else from the image.
 perf script -i "$scr/perf.data" --show-mmap-events -F comm,time,ip 2>/dev/null | grep -o ' r-xp .*\| --xp .*' | sed 's/^ ..xp //; s/^ --xp //' | sort -u > "$scr/dsos.txt"
 grep "/SubProcesses/" "$scr/dsos.txt" | while read -r d; do
     s="$(ls -d "$scr"/tpl/*/SubProcesses)/${d#*/SubProcesses/}"; [ -f "$s" ] && mkdir -p "$scr/symfs$(dirname "$d")" && ln -sf "$s" "$scr/symfs$d"; done
 grep "^/" "$scr/dsos.txt" | grep -v "/SubProcesses/" > "$scr/libs.txt"
-G5_MOUNTS="$scr" "$repo/stack/run_in_image.sh" bash "$repo/bench/telemetry/make_symfs.sh" "$scr/libs.txt" "$scr/symfs"
-read -r lo hi < <(python3 - "$res/runs" "$off" <<'P'
+G5_MOUNTS="$scr" "$repo/stack/run_in_image.sh" bash "$repo/bench/telemetry/make_symfs.sh" "$scr/libs.txt" "$scr/symfs" || { stamp "no symbols of the image"; exit 1; }
+read -r lo hi < <(python3 - "$res/runs" "$off" "$slots" <<'P'
 import glob, json, sys
 m = [json.load(open(f))["marks"] for f in glob.glob(sys.argv[1] + "/run_*/run.json")]; o = float(sys.argv[2])
 lo, hi = max(x["me_start"] for x in m) - o, min(x["me_end"] for x in m) - o
-if lo < hi: print(lo, hi)
+if len(m) == int(sys.argv[3]) and lo < hi: print(lo, hi)
 P
 )
 [ -n "${hi:-}" ] || { stamp "no window in which every run generates events"; exit 1; }
 stamp "window $lo $hi"
 perf script -i "$scr/perf.data" --symfs "$scr/symfs" --ns -F comm,time,ip,sym,dso 2> "$res/perf_script.err" | python3 "$gen/gen_fold_perf.py" --lo "$lo" --hi "$hi" --out "$res/counts.tsv" || { stamp "profile not folded"; exit 1; }
-gzip -f "$res/counts.tsv"; head -c 2000 "$res/perf_script.err" > "$scr/e" && mv "$scr/e" "$res/perf_script.err"
+perf report -i "$scr/perf.data" --stats 2>/dev/null | grep -i "lost\|sample" > "$res/perf_stats.txt"   # lost samples and their total
+gzip -f "$res/counts.tsv" "$res/perf_script.err" || exit 1
 # Per-event summaries, then the HepMC file of a run is dropped. A run whose summary is not complete keeps its file.
 bash "$gen/gen_summarise.sh" "$out/pack" "$res/summaries" "${PROF_ID:-0}" > "$res/summaries.log" 2>&1 < /dev/null || { stamp "summaries incomplete"; exit 1; }
 stamp "job done"

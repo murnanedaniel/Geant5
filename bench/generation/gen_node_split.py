@@ -77,6 +77,8 @@ cores = ok[0]["cores"]
 if a.slots is not None and a.slots < 1: raise SystemExit("--slots must be positive")
 slots = a.slots or 256 // cores
 # The time of a failed run, or of a slot that was never used, would be counted as an empty slot.
+side = max(sum(x["marks"]["me_start"] <= r["marks"]["me_start"] < x["marks"]["run_complete"] for x in ok) for r in ok)
+if side != slots: raise SystemExit("%d runs side by side in the run logs, %d slots: give --slots" % (side, slots))
 if len(ok) != len(runs) or len(ok) < slots:
     raise SystemExit("%d runs, %d of them good, %d slots: no split for a pack with failed runs or unused slots" % (len(runs), len(ok), slots))
 n_out = sum(r["events_out"] for r in ok)

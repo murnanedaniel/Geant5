@@ -2,6 +2,7 @@
  "source": "samples=6508248 unparsed=0 window=3366.2 s",
  "samples_window": 6037353,
  "samples_madevent": 4369720,
+ "unresolved_share": 0.060567267467938446,
  "share": {
   "helicity amplitudes": 0.5515918640095933,
   "Born and colour-linked Born": 0.17987033494136925,
@@ -9,7 +10,7 @@
   "loop reduction (Ninja)": 0.0553966844557546,
   "loop coefficients": 0.036774896332030425,
   "C library, loader, Fortran runtime": 0.026058420219144476,
-  "no symbol": 0.0252942980328259,
+  "object without a name": 0.0252942980328259,
   "clustering and scales": 0.02291771555156852,
   "mathematical library": 0.015709244528253525,
   "other": 0.008510385104766437
@@ -105,7 +106,7 @@
    "b_sf_013_": 2,
    "b_sf_015_": 1
   },
-  "no symbol": {
+  "object without a name": {
    "[unknown]": 110529
   },
   "loop reduction (Ninja)": {
