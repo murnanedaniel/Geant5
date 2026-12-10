@@ -1,0 +1,233 @@
+{
+ "schema": "geant5-chain-stage/1",
+ "stage": "pandora",
+ "label": "pan",
+ "date_utc": "2026-12-09T22:15:26Z",
+ "slurm_job_id": "62932391",
+ "host": "nid004338",
+ "git_commit": "2e6423be9799c16f26a332c402f9fc0d85da0c81",
+ "image": "ghcr.io/opendatadetector/colliderml-reco:20261127",
+ "cml_repo": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cml",
+ "cml_commit": "8e27d4c3dfddd14c4b2ff91989fbce837ba5d9a3",
+ "config": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/runs/62932391/cfg_pan.yaml",
+ "runs_dir": "/pscratch/sd/d/danieltm/geant5_wp8/prof_62932391/pan/runs",
+ "podman_extra": "",
+ "cache_dir": "/global/cfs/cdirs/m4958/usr/danieltm/ColliderML/software/colliderml-prod-container/.cache",
+ "one_container": false,
+ "units": 4,
+ "units_ok": 4,
+ "concurrency": 4,
+ "events_per_unit": 256,
+ "events_total": 1024,
+ "wall_s_first_start_to_last_exit": 72.68,
+ "events_per_node_hour_outer": 50721.9,
+ "node_ms_per_event_outer": 70.975,
+ "events_per_node_hour_in_process": 53992.4,
+ "node_ms_per_event_in_process": 66.676,
+ "cpu_s_per_event": 0.4751,
+ "cpu_node_ms_per_event": 3.712,
+ "node_busy_cpu_s_per_event": 0.9929,
+ "node_busy_cpu_node_ms_per_event": 7.757,
+ "node_busy_core_fraction": 0.0546,
+ "node_busy_fraction_of_128_cores": 0.1093,
+ "node_iowait_s_per_event": 0.0252,
+ "process_wall_s_mean": 68.3,
+ "process_wall_s_max": 69.0,
+ "container_overhead_s_mean": 3.6,
+ "peak_rss_gib_per_unit_max": 2.38,
+ "peak_rss_gib_per_node": 34.38,
+ "peak_node_used_gib": 34.25,
+ "peak_shmem_gib": 0.12,
+ "per_unit": [
+  {
+   "unit": 0,
+   "container_start": 1796854452.4984982,
+   "container_end": 1796854524.6628592,
+   "rc_container": 0,
+   "rc": 0,
+   "start": 1796854455.6476288,
+   "end": 1796854524.305577,
+   "wall_s": 68.65794825553894,
+   "user_s": 111.354185,
+   "sys_s": 11.01862,
+   "maxrss_kb": 2485440
+  },
+  {
+   "unit": 1,
+   "container_start": 1796854452.5123322,
+   "container_end": 1796854524.1604552,
+   "rc_container": 0,
+   "rc": 0,
+   "start": 1796854455.5748954,
+   "end": 1796854523.5859344,
+   "wall_s": 68.01103901863098,
+   "user_s": 112.839213,
+   "sys_s": 9.917625,
+   "maxrss_kb": 2496896
+  },
+  {
+   "unit": 2,
+   "container_start": 1796854452.5369792,
+   "container_end": 1796854523.654649,
+   "rc_container": 0,
+   "rc": 0,
+   "start": 1796854455.6085835,
+   "end": 1796854523.003483,
+   "wall_s": 67.39489960670471,
+   "user_s": 109.697317,
+   "sys_s": 10.483477,
+   "maxrss_kb": 2381360
+  },
+  {
+   "unit": 3,
+   "container_start": 1796854452.5592737,
+   "container_end": 1796854525.165465,
+   "rc_container": 0,
+   "rc": 0,
+   "start": 1796854455.5806005,
+   "end": 1796854524.6217084,
+   "wall_s": 69.04110789299011,
+   "user_s": 111.079829,
+   "sys_s": 10.08999,
+   "maxrss_kb": 2373468
+  }
+ ],
+ "series_columns": [
+  "t",
+  "busy_jiffies",
+  "iowait_jiffies",
+  "user_rss_kb",
+  "node_used_kb",
+  "shmem_kb"
+ ],
+ "series": [
+  [
+   1796854452.4877365,
+   259501879,
+   15023,
+   427472,
+   44979072,
+   805608
+  ],
+  [
+   1796854457.6151474,
+   259508230,
+   15959,
+   2752556,
+   45317172,
+   818192
+  ],
+  [
+   1796854462.735883,
+   259514605,
+   16652,
+   10677468,
+   49635612,
+   869164
+  ],
+  [
+   1796854467.8473158,
+   259522864,
+   17530,
+   21146220,
+   60057136,
+   915832
+  ],
+  [
+   1796854472.960343,
+   259533951,
+   17576,
+   27526808,
+   68884676,
+   929588
+  ],
+  [
+   1796854478.061304,
+   259540524,
+   17580,
+   27849840,
+   69711828,
+   929588
+  ],
+  [
+   1796854483.159374,
+   259547643,
+   17583,
+   32905956,
+   74976952,
+   929592
+  ],
+  [
+   1796854488.268353,
+   259555167,
+   17585,
+   29226132,
+   72020536,
+   929592
+  ],
+  [
+   1796854493.366901,
+   259562051,
+   17586,
+   31049544,
+   74012096,
+   929592
+  ],
+  [
+   1796854498.4712064,
+   259569479,
+   17589,
+   34993676,
+   78458944,
+   929592
+  ],
+  [
+   1796854503.5790803,
+   259575990,
+   17591,
+   31679072,
+   75428880,
+   929592
+  ],
+  [
+   1796854508.6866753,
+   259583081,
+   17594,
+   31040184,
+   75036600,
+   929592
+  ],
+  [
+   1796854513.799187,
+   259590354,
+   17596,
+   34456084,
+   78860292,
+   929592
+  ],
+  [
+   1796854518.9085345,
+   259596853,
+   17605,
+   24275576,
+   70320340,
+   929592
+  ],
+  [
+   1796854524.0144958,
+   259602459,
+   17606,
+   16320188,
+   62875388,
+   928976
+  ]
+ ],
+ "series_base": [
+  1796854452.4665687,
+  259501872,
+  15023,
+  427472,
+  44979600,
+  805604
+ ]
+}

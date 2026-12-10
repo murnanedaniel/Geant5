@@ -58,8 +58,22 @@ def parse_units(s):
     return out
 
 
+def profiled(cmd, unit):
+    """With G5_CPROFILE_DIR set, run the stage's Python script under cProfile, one profile per unit."""
+    d = os.environ.get("G5_CPROFILE_DIR")
+    if not d:
+        return cmd
+    for script in ("convert_reco_tables.py", "package_native_parquet.py", "pandora_reco.py", "digi_and_reco.py"):
+        cmd = cmd.replace("python3 %s" % script, "python3 -m cProfile -o %s/%s.prof %s" % (d, unit, script))
+    return cmd
+
+
 def inner_command(a, unit):
     """The command of one unit inside the image. `unit` is an int, or a shell word such as "$1"."""
+    return profiled(_inner_command(a, unit), unit)
+
+
+def _inner_command(a, unit):
     repo = a.cml_repo
     unit = str(unit)
     wrap = "python3 %s %s/units/%s.cpu.json" % (os.path.join(HERE, "cpu_wrap.py"), a.work, unit)
@@ -164,6 +178,8 @@ def main():
     ap.add_argument("--cml-repo", default=os.environ.get("G5_CML_REPO"))
     ap.add_argument("--cml-setup", default=os.environ.get("G5_CML_SETUP"))
     ap.add_argument("--mounts", default=os.environ.get("G5_CML_MOUNTS", ""))
+    ap.add_argument("--network", default="host",
+                    help="podman network; the default user network failed to start ('pasta') in 2 of 112 containers")
     ap.add_argument("--podman-extra", default="", help="extra podman-hpc run arguments, e.g. '-v /tmp:/tmp'")
     ap.add_argument("--no-cache", action="store_true",
                     help="do not mount the cache directory (the harness of the first measurements, jobs 62883038 "
@@ -205,7 +221,7 @@ def main():
         script = os.path.join(a.work, "one_container.sh")
         open(script, "w").write("\n".join(lines) + "\n")
         log = open(os.path.join(a.work, "units", "container.log"), "w")
-        cmd = (["podman-hpc", "run", "--rm"] + mounts + a.podman_extra.split()
+        cmd = (["podman-hpc", "run", "--rm", "--network", a.network] + mounts + a.podman_extra.split()
                + ["--entrypoint", "/bin/bash", image, script])
         for u in units:
             records[u] = {"unit": u, "container_start": t0}
@@ -225,7 +241,7 @@ def main():
             if os.path.exists(marker):
                 os.remove(marker)  # left by an earlier invocation on the same work directory
             # Nothing of the unit runs if the marker cannot be made: the unit then ends with 1, not 126.
-            cmd = (["podman-hpc", "run", "--rm"] + mounts + a.podman_extra.split()
+            cmd = (["podman-hpc", "run", "--rm", "--network", a.network] + mounts + a.podman_extra.split()
                    + ["--entrypoint", "/bin/bash", image, "-c", ': > %s || exit 1; %s' % (shlex.quote(marker), inner_command(a, u))])
             records[u] = {"unit": u, "container_start": time.time(), "container_attempts": attempts[u]}
             running[u] = (subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT), log, marker)

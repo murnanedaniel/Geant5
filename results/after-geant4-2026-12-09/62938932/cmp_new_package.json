@@ -1,0 +1,27 @@
+{
+ "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/../wp3/runs/chain/62886018/fp_package_ref.json.gz",
+ "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/runs/62938932/fp_new_package.json.gz",
+ "only": null,
+ "missing_in_candidate": [
+  "parquet/reco/calo_cells/hard_scatter.ttbar.v23.reco.calo_cells.events0016000-0016383.parquet",
+  "parquet/reco/calo_clusters/hard_scatter.ttbar.v23.reco.calo_clusters.events0016000-0016383.parquet",
+  "parquet/reco/pfos/hard_scatter.ttbar.v23.reco.pfos.events0016000-0016383.parquet",
+  "parquet/reco/tracker_hits/hard_scatter.ttbar.v23.reco.tracker_hits.events0016000-0016383.parquet",
+  "parquet/reco/tracks/hard_scatter.ttbar.v23.reco.tracks.events0016000-0016383.parquet",
+  "parquet/reco/truth_tracks/hard_scatter.ttbar.v23.reco.truth_tracks.events0016000-0016383.parquet",
+  "parquet/reco/vertices/hard_scatter.ttbar.v23.reco.vertices.events0016000-0016383.parquet",
+  "parquet/truth/generator_particles/hard_scatter.ttbar.v23.truth.generator_particles.events0016000-0016383.parquet",
+  "parquet/truth/particles/hard_scatter.ttbar.v23.truth.particles.events0016000-0016383.parquet",
+  "parquet/truth/tracker_simhits/hard_scatter.ttbar.v23.truth.tracker_simhits.events0016000-0016383.parquet"
+ ],
+ "extra_in_candidate": [],
+ "files_compared": 160,
+ "files_identical": 160,
+ "items_compared": 3648,
+ "differences": [],
+ "unreadable_items": 0,
+ "parquet_files_byte_identical": 160,
+ "parquet_files": 160,
+ "identical": false,
+ "summary": "DIFFERENT: 160 of 160 files, 3648 items, 0 unreadable; parquet byte-identical 160 of 160; missing 10, extra 0"
+}

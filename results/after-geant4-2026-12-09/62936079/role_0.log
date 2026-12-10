@@ -1,0 +1,11 @@
+[23:14:44 nid004334] stage new_digi
+{"schema": "geant5-chain-stage/1", "stage": "digi", "label": "new_digi", "date_utc": "2026-12-09T23:23:18Z", "slurm_job_id": "62936079", "host": "nid004334", "git_commit": "2d5a27d4277374cea182f737b8d
+[23:23:19 nid004334] stage new_digi rc=0
+[23:23:19 nid004334] stage new_pandora
+{"schema": "geant5-chain-stage/1", "stage": "pandora", "label": "new_pandora", "date_utc": "2026-12-09T23:23:42Z", "slurm_job_id": "62936079", "host": "nid004334", "git_commit": "2d5a27d4277374cea182f
+[23:23:43 nid004334] stage new_pandora rc=1
+[23:23:43 nid004334] stage new_tables
+{"schema": "geant5-chain-stage/1", "stage": "tables", "label": "new_tables", "date_utc": "2026-12-09T23:24:11Z", "slurm_job_id": "62936079", "host": "nid004334", "git_commit": "2d5a27d4277374cea182f73
+[23:24:11 nid004334] stage new_tables rc=1
+[23:24:11 nid004334] stage new_package
+[2026-12-09T23:44:41.811] error: *** STEP 62936079.0 ON nid004334 CANCELLED AT 2026-12-09T23:44:41 DUE TO TIME LIMIT ***
