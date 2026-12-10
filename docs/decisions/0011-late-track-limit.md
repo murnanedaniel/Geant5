@@ -1,0 +1,108 @@
+# 0011: Geant4 stops late tracks in new productions
+
+Status: accepted on 2026-12-10, with the [text for the dataset card](../dataset_card_late_limit.md). Decided by: Daniel Murnane (PI).
+The PI's answer: "Let's go with the 25ns window, but very explicitly document the choice, as with all others".
+
+## Context
+
+Decision [0010](0010-readout-window.md) sets a readout window of 25 ns and allows Geant4 to stop tracks past it. It also says that a
+limit is accepted only if it passes the physics gate at full size. The limit didn't pass it in that sense. The gate was run with the limit
+alone (`--late-limit 25.5`), before the rule for unfinished hits existed:
+
+| Gate of 80 runs, 102,400 paired events, limit alone | Pass | Fail | Unresolved at 0.1% |
+|---|---|---|---|
+| truth rule of decision 0010 | 18 | 1 | 47 |
+| particles recorded for a late hit removed from both samples | 19 | 0 | 47 |
+
+The one failure is the number of truth particles. Some particles are born inside the window but are recorded only because of a later
+hit, and they disappear when late tracks are stopped.
+
+The PI was asked on 2026-12-10 about this loss and about the unresolved quantities, and answered "If astra is on board, I'm on board." Astra is
+the external reviewer. It asked for three conditions, and the first one failed for the limit alone. Its vote is now a yes for the limit with the rule `hit`, once
+this record and the dataset card are adopted.
+
+## Decision
+
+1. New ttbar productions in the Open Data Detector run Geant4 with `--late-limit 25.5 --late-finish hit` and `--readout-window 25`. A track is
+   stopped at the end of the first step whose end point lies past 25.5 ns and after which all its protected hits are closed. Protected are the tracker and muon hits that it started
+   in a step from before the limit or in the step that crosses it. `--late-defer` stays off.
+2. The readout window includes its edge: a retarded time of exactly 25 ns is kept.
+3. Some truth particles are recorded by stock Geant4 only because of a hit that the stop prevents. They leave the dataset, and this loss is accepted.
+4. The gate outcome of 19 pass, 0 fail and 47 unresolved is accepted and carried over from the limit alone to the limit with the rule. This
+   replaces the last condition of decision 0010 for this change only.
+
+5. By accepting this decision the PI also adopts the [text for the dataset card](../dataset_card_late_limit.md). The first new ttbar dataset made with these options
+   has to carry it on its card when it is released, and so does every later one. A production without it isn't covered by this decision.
+
+Existing datasets don't change. Other processes and other detectors aren't covered.
+
+## Why the unresolved quantities are accepted
+
+The retarded time t - r/c doesn't decrease along the path of a particle, or from it to its secondaries. So what happens past 25.5 ns
+can't cause anything inside 25 ns. This also holds for tracks at rest, for curved and inward-going tracks, and for the spread of the primary vertex. Two things
+in the simulation need more than this argument.
+
+The first is the end point of a step. Geant4 can advance the time with the straight length of the step before multiple scattering moves the end point. The retarded time can fall back a little.
+At the limit this was seen for one electron in an absorber plate in 1,024 events, by 0.0004 ns. This is one observation and not a bound. The limit is 0.5 ns wider than the window.
+
+The second is the merged hit. DD4hep can add a late deposit to a hit that began earlier, and this changes a hit inside the window. The limit
+alone shortened 48 such hits in 1,024 events. Of these, 36 stayed inside the window with other values, and 12 came into it. With the rule `hit` the same test finds no affected hit, and this is why the review carries the gate over.
+
+What remains is the sequence of random numbers, which differs for the other tracks. Unresolved means that the interval of a quantity doesn't decide the criterion of 0.1%. A
+larger sample wasn't asked for. The widest intervals, all measured with the limit alone, are:
+
+| Quantity | Shift (%) | Two standard errors (%) |
+|---|---|---|
+| mean residual of z0, relative to the mean absolute residual | +0.200 | 0.303 |
+| the same for q/p | +0.187 | 0.315 |
+| the same for theta | +0.200 | 0.220 |
+| calorimeter energy, detector 11 | +0.130 | 0.153 |
+| tracker simhits from 24.5 to 25 ns (not a gate quantity) | +0.50 | 0.52 |
+
+The largest end point of an interval in the gate is 0.503%, for z0. It holds for that quantity alone and isn't a bound on all quantities together. The interval
+of the last row is outside the gate and reaches 1.02%.
+
+## Conditions before the switch
+
+| Condition of the review | State |
+|---|---|
+| 1. Merged hits near the window, on 1,024 events with the rules of the hit writer. No tracker hit and fewer than 0.1% of the muon hits inside the window may be affected ([criteria and results](../benchmarks/readout_window.md)) | limit alone: failed with 21 tracker hits and 27 muon hits. Rule `visit`: failed with 21 tracker hits. Rule `hit`: passed with none in either system (job 62960231). In 1,024 events with the limit, the action and the record agree on 12,495,401 stops. No track made a step after its stop, and none ended alive before it |
+| 2. This record and the text for the dataset card | met: the PI accepted both on 2026-12-10. No production with the limit exists yet, so the text is kept in this repository and is required on the first card |
+| 3. Output of the production configuration: the limit and the window are on, every link resolves, and every cell has the sum of its contributions | passed with the rule `hit` on 256 golden events (job 62959729). The collection ids are right for all parents, daughters and owners of hits and contributions |
+
+The run of condition 3 had the window inside the Geant4 job and the truth record in arrays. An earlier version crashed with this combination, and the run used the [corrected one](../benchmarks/readout_window.md).
+
+## What users lose
+
+| Per event, mean of the 80 runs of the gate, limit alone | Stock Geant4, all times | With the limit |
+|---|---|---|
+| truth particles | 7,613 | 7,258 |
+| tracker and muon hits | 7,204 | 6,592 |
+
+Of the particles that leave, 306 per event are born past the window. The other 49 are born inside it and recorded only for a late hit. These are
+means of that sample.
+
+## Evidence
+
+| Question | Evidence | Configuration | Result |
+|---|---|---|---|
+| Does the limit change a hit inside the window? | 1,024 events of stock Geant4, each hit compared with what the rule leaves of it | rule `hit` | no tracker or muon hit inside the window is changed, added or lost. Energy, time, position and path length are compared, on fixed stock events |
+| Does stopping late tracks change the published tables? | [test value by value](../benchmarks/late_track_test.md), 4,352 events, against late tracks tracked last | limit alone | every reconstructed value is the same. The differing columns hold truth particles or their links |
+| Do the distributions agree with stock Geant4? | gate of 80 runs | limit alone | see above |
+| How much more has to be tracked? | the same 1,024 events | rule `hit` | 280,814 steps more in 11.6 billion (0.0024%) |
+| What does it save? | [long run](../benchmarks/readout_window.md), one node per build | limit alone, earlier build | 183.5 to 141.6 node-ms per event. The rule `hit` isn't timed yet |
+
+## What stays unknown
+
+- Late tracks last against the order of stock Geant4 was not compared directly. The decision doesn't rest on it, because the
+  production never puts a track aside.
+- The share of added steps says how small the change is. It isn't a bound on a shift of a distribution.
+- The time per event with the rule `hit` isn't measured yet.
+- The end of a particle can't be checked one by one, because the file has no end time.
+- Why a single particle is missing isn't known. In the value by value test with the limit alone, 20 particles are only in the reference. This is for the 256 golden events, after the particles recorded for a late hit are
+  removed from both samples.
+
+## What would change our mind
+
+A use of the dataset that needs late hits or late particles, a quantity of the gate that fails in a larger sample, or a reconstructed
+value that differs in the test value by value.
