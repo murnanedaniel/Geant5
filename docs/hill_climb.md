@@ -21,6 +21,8 @@ other rows are imported from earlier ColliderML studies, with the timing convent
 | Event generation, 16 runs per node, channels split (pinned image) | 49.6 | measured, accepted under decision 0007 | 72,639 events per node-hour, long run, start-up and the wait for the last run included; the node is 71% busy |
 | Event generation, the same layout with the process rebuilt with Ninja | 30.9 | measured, accepted under decision 0007 (17 of 17 quantities within two standard errors; not resolved at 0.1%) | 116,566 events per node-hour, one wave on one node, 73 GiB summed RSS; the earlier process in the same job on another node 47.8 ([generation on the whole node](benchmarks/generation_packed.md)) |
 | Event generation, the process rebuilt with Ninja and compiled at `-O3` | 28.3 | measured, the same events as the default build (840,000 parton events identical as printed), accepted under decision 0007 (17 of 17) | 127,116 events per node-hour, three nodes, one wave each, 75 GiB summed RSS; the default build on the same nodes 30.9 ([generation on the whole node](benchmarks/generation_packed.md)) |
+| Event generation, the same with `-march=znver3` and no fused multiply-add | 27.1 | measured, identical where compared: 280,000 parton records as printed against the `-O3` build on one node, and another 280,000 against the default build. On the other node the `-O3` reference lost its shower, consistent with a damaged download of a PDF set | 132,752 events per node-hour, two nodes, one wave each, 70 GiB summed RSS; the `-O3` build on the first node 28.8 against 27.5 ([profile](benchmarks/generation_profile.md#build-without-fused-multiply-add)) |
+| Event generation, the same build with 24 runs per node | 26.4 | measured, 560,000 parton records identical as printed in the 32 runs whose seeds both layouts share. The extra 8 runs per node have no counterpart | 136,274 events per node-hour, the same two nodes, one wave each, 98 GiB summed RSS ([profile](benchmarks/generation_profile.md#24-concurrent-runs)) |
 | Geant4, as shipped | 258 | measured | 13,963 events per node-hour, 16 x 8 threads, long run, start-up and exit included |
 | Geant4, three exact speedups together | 241 | measured, bit-identical to stock | 14,930 events per node-hour, long run; stock in the same job 258.2 ([combined](benchmarks/exact_combined.md)) |
 | Geant4, exact speedups with link-time optimisation and profile guidance | 196 | measured, bit-identical to stock on the gate events | 18,337 events per node-hour, long run; combined exact build in the same job 244.7 ([build](benchmarks/build_level.md)) |
@@ -72,13 +74,14 @@ With the new particle writer and the system allocator in tracking, and the cache
 With the track arrays of the truth handler, the lean step loop for e- and e+ and the zero-field driver, all bit-identical, it is 164.9,
 4.6 times the budget. With each Geant4 process pinned to its own cores it is 161.2, 4.5 times the budget. Pinning is a mode of running, and the
 code is the same. With the single run of the stages after Geant4 with faster tables, the sum is 160.3.
+With the generator compiled with `-march=znver3` without fused multiply-add and 24 runs per node, it is 158.4, 4.4 times the budget.
 
 | Packed chain today | node-ms per event |
 |---|---|
-| Generation, process rebuilt with Ninja, `-O3` | 28.3 |
+| Generation, process rebuilt with Ninja, `-O3 -march=znver3` without fused multiply-add, 24 runs per node | 26.4 |
 | Geant4: three exact speedups, link-time optimisation, profile guidance, TLS preload, name order, TBB allocator, 16 x 16 threads, slab walk, track arrays, lean step loop, zero-field driver, pinned processes | 118.5 |
 | Stages after Geant4, changed code, new particle writer, faster tables | 13.5 |
-| Total (sum of separate measurements) | 160.3 |
+| Total (sum of separate measurements) | 158.4 |
 
 The stages after Geant4 were timed in job 62967900, as one chain on one node without dropping cached pages. The exact sum is 13.48. Only one such run
 exists, and two earlier chains differed by 0.9 from each other. A second arm with the cache drop was not run in that job.

@@ -16,6 +16,13 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo="$(cd "$here/../.." && pwd)"
 local="/tmp/g5gen_${USER}_${SLURM_JOB_ID:-nojob}_$$"
 mkdir -p "$out" "$local" "$(dirname "$result")"
+# One copy of the PDF set of the shower for all runs of the pack, from local storage and checked. Without it every run
+# would let MadGraph download it into the container, and two downloads at once can leave a damaged set
+# (docs/benchmarks/generation_profile.md).
+source "$here/pdfset.env"
+pdf="${G5_PDFSET_DIR:?directory with $G5_PDFSET_NAME.tar.gz, see bench/generation/fetch_pdfset.sh}/$G5_PDFSET_NAME.tar.gz"
+cp "$pdf" "$local/pdfset.tar.gz" && echo "$G5_PDFSET_SHA256  $local/pdfset.tar.gz" | sha256sum -c --quiet - \
+    || { echo "PDF set $pdf is missing or has another checksum" >&2; rm -rf "$local"; exit 2; }
 export G5_G4DATA="${G5_G4DATA:-$local}"   # generation needs no Geant4 data; the mount must exist
 export G5_MOUNTS="$(dirname "$tarball"):$out:$local"
 export G5_GIT_COMMIT="${G5_GIT_COMMIT:-$(git -C "$repo" rev-parse HEAD)$(git -C "$repo" status --porcelain | head -1 | sed 's/.*/-dirty/')}"

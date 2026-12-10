@@ -105,6 +105,24 @@ Follow-ups of the packed generation (issue #14) and the pairing questions of iss
 unsplit. The channel logs of the timing pair (15 MB), the LHE files and the HepMC output stay on disk outside the
 repository.
 
+## generation-profile-2026-12-10
+
+Where the CPU of event generation goes, and two changes that keep the parton events we compared, discussed in `docs/benchmarks/generation_profile.md`.
+
+| Job | QOS, nodes | Content |
+|---|---|---|
+| 62950091 | interactive, 2 | profile of `-O3` and `-O3 -march=znver3` on one node; the build without fused multiply-add next to the one with it on the other |
+| 62960686 | interactive, 2 | `-O3`, the build without fused multiply-add, and the same with 24 runs per node, with the same seeds within a node and other seeds on the second |
+
+`prof_*` are the sample counts per function, their groups (`bench/generation/gen_profile_groups.py`) and the pack results. The counts hold no
+sampling period, so shares between programs are wrong in them (see the page). `task_timers_62945517.json` has MadGraph's own timers of job 62945517
+(`bench/generation/gen_task_timers.py`). `split_*.json` is the node-time split, `identical*.json` the comparison record by record
+(`bench/generation/gen_identical.py`), and `generation_phase.json` the CPU of the channel jobs. The shower of all runs of `o3_n1` failed, so
+that file has no events. `shower_failure/` has the evidence for the cause: the shower times of that pack, the downloads of the PDF set in all packs
+(`bench/generation/gen_pdf_downloads.py`), and two sweeps of the reproduction in the image with its scripts.
+`born_pairs_62961166.txt` has the pairs of single channel jobs with (b) and without (a) copied Born evaluations: the checksum of the event file
+and the CPU per task. `packing_model.txt` is the output of `bench/generation/gen_packing_model.py` for four assumptions.
+
 ## generation-o3-2026-12-10
 
 Compiler options of the Ninja process, discussed in `docs/benchmarks/generation_packed.md`, section "Compiler options".
