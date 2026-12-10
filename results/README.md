@@ -230,3 +230,13 @@ Page: `docs/benchmarks/after_geant4.md`. Job scripts: `bench/jobs/wp8_*.sh`.
 | 62938091 | debug, 1 | tables and packaging again, written over those of 62936079, with both comparisons |
 | 62941025 | debug, 1 | tables and packaging of runs 0 to 15 with the fixed code, and the page cache test; outputs in node-local memory; `empty_collection.json` is from a login node |
 | 62938932 | debug, 2 | the changed chain on one node with 64 distinct inputs; the second node with the particle writer of R01; time limit reached after all stages |
+
+## clhep-2026-12-09
+
+CLHEP rebuilt with the flags of the stack, discussed in `docs/benchmarks/clhep.md`.
+
+| Job | QOS, nodes | Content |
+|---|---|---|
+| 62945241 | debug, 1 | engine calls per event (`logs_count.txt`), identity and paired CPU time of three arms against the stack |
+
+`plugin_files.tar.gz` holds the per-worker files that `bench/paired_timing.py` reads.
