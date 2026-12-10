@@ -147,7 +147,7 @@ next stage, in the idea register as X34.
 
 ## Navigation in the ECals after X34
 
-A slab navigator (X23) could at most remove the navigation inside the ECals. We profiled again with the slab walk, the lean
+A slab navigator (X23) could remove part of the navigation inside the ECals. We profiled again with the slab walk, the lean
 loop, the zero-field shortcut and the truth arrays (job 62953993, 463,669 samples, of which 120,307 without outer frames are
 left out). `bench/telemetry/navigation_share.py` gives, in % of the event loop:
 
@@ -158,9 +158,10 @@ left out). `bench/telemetry/navigation_share.py` gives, in % of the event loop:
 | neutron | 12.2 | 0.92 | 0.47 of it inside the slab walk |
 | others | 4.2 | 0.40 | |
 
-The uncertainty is that of the sample count alone. The same script gives 2.99 for e- and e+ on the profile before X34 (job 62947216), where the table above has 3.2 from an
+The uncertainty is that of the sample count alone. The 26% of the samples without outer frames are not in these shares, and a sample counts as navigation by the
+names of the functions in its stack, so the shares are estimates and not strict bounds. The same script gives 2.99 for e- and e+ on the profile before X34 (job 62947216), where the table above has 3.2 from an
 earlier count. We have not found the reason for that difference of 0.2.
 
-3.25% is a bound and not an estimate. A slab navigator still has to compute the distance to the next plane and the safety, and
+3.25% is the size of the target and not the expected saving. A slab navigator still has to compute the distance to the next plane and the safety, and
 Geant4 still needs the touchable of the new volume. In the same profile the propagator's own function and the intersection locator in the zero-field volumes take 2.4%
-together, as before X34.
+together, as before X34 (`bench/telemetry/propagator_rest.py`).

@@ -15,7 +15,8 @@ procs="${P_PROCS:-16}"; thr="${P_THREADS:-16}"; ev="${P_EVENTS:-64}"; freq="${P_
 scr="$(mktemp -d "$G5_SCRATCH/prof.XXXXXX")"; mkdir -p "$res" "$scr" /tmp/g5install
 b="$(tar -tf "${G5_PROD_TAR:?}" | cut -d/ -f1 | sort -u | sed -n 's/-g4$//p')"; [ -n "$b" ] || { echo "no Geant4 in $G5_PROD_TAR"; exit 2; }
 tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
-[ -d "/tmp/g5install/$b-g4" ] || tar -xf "${G5_PROD_TAR:?}" -C /tmp/g5install || exit 1
+sum="$(sha256sum "${G5_PROD_TAR:?}" | cut -d' ' -f1)"   # a directory left by another tar file of the same name is replaced
+[ "$(cat "/tmp/g5install/$b-g4/.tar_sha256" 2>/dev/null)" = "$sum" ] || { rm -rf "/tmp/g5install/$b-g4" "/tmp/g5install/$b-dd4hep"; tar -xf "$G5_PROD_TAR" -C /tmp/g5install && echo "$sum" > "/tmp/g5install/$b-g4/.tar_sha256" || exit 1; }
 export G5_G4_PREFIX=/tmp/g5install/$b-g4 G5_DD4HEP_PREFIX=/tmp/g5install/$b-dd4hep
 export G5_PRELOAD="$(ls $G5_G4_PREFIX/lib/libG4*.so | paste -sd:):$tbb"
 # The size of the perf buffers is limited per user: take the largest that works.

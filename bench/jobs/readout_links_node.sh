@@ -12,8 +12,12 @@ set -uo pipefail
 res="${1:?result dir}"; here="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"; mkdir -p "$res"
 source "$here/bench/jobs/node_setup.sh"; : "${G5_WINDOW_BIN:?}" "${G5_PLUGIN_PATH:?}" "${G5_PROD_TAR:?}" "${G5_PROD_MT_TAR:?}"
 b="$(tar -tf "$G5_PROD_TAR" | cut -d/ -f1 | sort -u | sed -n 's/-g4$//p')"; mkdir -p /tmp/g5install
-[ -d /tmp/g5install/$b-g4 ] || tar -xf "$G5_PROD_TAR" -C /tmp/g5install || exit 1
-[ -d /tmp/g5install/$b-dd4hepmt ] || tar -xf "$G5_PROD_MT_TAR" -C /tmp/g5install || exit 1
+unpack() { # unpack <tar> <directory it holds>: a directory left by another tar file of the same name is replaced
+    local sum; sum="$(sha256sum "$1" | cut -d' ' -f1)"
+    [ "$(cat "/tmp/g5install/$2/.tar_sha256" 2>/dev/null)" = "$sum" ] && return 0
+    rm -rf "/tmp/g5install/$2" && tar -xf "$1" -C /tmp/g5install && echo "$sum" > "/tmp/g5install/$2/.tar_sha256"
+}
+unpack "$G5_PROD_TAR" "$b-g4" && unpack "$G5_PROD_MT_TAR" "$b-dd4hepmt" || exit 1
 export G5_G4_PREFIX=/tmp/g5install/$b-g4 G5_DD4HEP_PREFIX=/tmp/g5install/$b-dd4hepmt
 tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
 preload="$(ls $G5_G4_PREFIX/lib/libG4*.so | paste -sd:):$tbb"   # only for the simulation
@@ -31,14 +35,18 @@ pool() { # pool <name> <procs> <threads> <events per process> <options>
 }
 same() { # same <full pool> <window pool> <window>: prints the number of identical, different and missing files
     inimage bash -c '
-        one() { [ -s "$2/edm4hep.root" ] || { echo MISSING; return; }
-                "$G" "$1/edm4hep.root" "$2/tool.root" --window "$3" > "$2/tool.txt" 2>&1 && python3 "$B" compare "$2/tool.root" "$2/edm4hep.root" > "$2/cmp.txt" 2>&1
-                [ "$(tail -1 "$2/cmp.txt")" = BIT-IDENTICAL ] && echo BIT-IDENTICAL || echo DIFFERENT; rm -f "$2/tool.root"; }
+        # A file counts as identical or different only if both simulations and the tool ended well.
+        one() { grep -q "G5_DDSIM_DONE rc=0" "$1/log.txt" || { echo FULL-RUN-FAILED; return; }
+                local job=ended; grep -q "G5_DDSIM_DONE rc=0" "$2/log.txt" || job=stopped
+                "$G" "$1/edm4hep.root" "$2/tool.root" --window "$3" > "$2/tool.txt" 2>&1 && tool=ended || tool=stopped
+                if [ "$job" = stopped ] || [ "$tool" = stopped ]; then echo "NOT-COMPARED:job-$job,tool-$tool"; rm -f "$2/tool.root"; return; fi
+                python3 "$B" compare "$2/tool.root" "$2/edm4hep.root" > "$2/cmp.txt" 2>&1; rc=$?
+                if [ $rc = 0 ] && [ "$(tail -1 "$2/cmp.txt")" = BIT-IDENTICAL ]; then echo BIT-IDENTICAL; else echo DIFFERENT; fi; rm -f "$2/tool.root"; }
         export -f one; export G="$3" B="$4"
         for w in "$0"/w*; do basename "$w"; done | xargs -P 32 -I{} bash -c "echo {} \$(one $0/{} $1/{} $2)" | sort' \
         "$scr/$1" "$scr/$2" "$3" "$G5_WINDOW_BIN" "$here/bench/gate/bitwise.py" > "$res/same_$2.txt"
     # what differs, and what the tool said, for every file that is not identical
-    for w in $(grep -v " BIT-IDENTICAL" "$res/same_$2.txt" | cut -d' ' -f1); do
+    for w in $(grep -v " BIT-IDENTICAL$" "$res/same_$2.txt" | cut -d' ' -f1); do
         for f in cmp tool; do [ -s "$scr/$2/$w/$f.txt" ] && tail -c 4000 "$scr/$2/$w/$f.txt" > "$res/${f}_$2_$w.txt"; done
     done
     echo "window $3 ns, $2: $(cut -d' ' -f2 "$res/same_$2.txt" | sort | uniq -c | tr -s ' \n' ' ')"
@@ -48,11 +56,11 @@ stamp "single events"
 pool full "$single" 1 1 & for w in $windows; do pool "w$w" "$single" 1 1 --readout-window "$w" & done
 [ -z "${K_OLD_PLUGIN:-}" ] || { export G5_EXTRA_MOUNTS="${G5_EXTRA_MOUNTS:+$G5_EXTRA_MOUNTS:}$K_OLD_PLUGIN"; G5_PLUGIN_PATH="$K_OLD_PLUGIN" pool old25 "$single" 1 1 --readout-window 25 & }
 wait
-for w in $windows; do same full "w$w" "$w"; [ "$(grep -c " BIT-IDENTICAL" "$res/same_w$w.txt")" = "$single" ] || failed=1; done
+for w in $windows; do same full "w$w" "$w"; [ "$(grep -c " BIT-IDENTICAL$" "$res/same_w$w.txt")" = "$single" ] || failed=1; done
 [ -z "${K_OLD_PLUGIN:-}" ] || { echo "without the correction:"; same full old25 25; }
 fi
 stamp "16 x 16, window $wide ns"
 pool full16 16 16 16; pool win16 16 16 16 --readout-window "$wide"
-same full16 win16 "$wide"; [ "$(grep -c " BIT-IDENTICAL" "$res/same_win16.txt")" = 16 ] || failed=1
+same full16 win16 "$wide"; [ "$(grep -c " BIT-IDENTICAL$" "$res/same_win16.txt")" = 16 ] || failed=1
 grep -h "G5_READOUT " "$res"/logs_w*.txt 2>/dev/null | grep -o "window_ns=[0-9.]*\|particles_reattached=[1-9][0-9]*\|[a-z_]*relinked=[1-9][0-9]*" | sed 's/=[1-9][0-9]*$/ above 0/' | sort | uniq -c
 stamp "node done, failed=$failed"; exit $failed

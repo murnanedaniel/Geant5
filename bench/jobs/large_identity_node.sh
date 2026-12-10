@@ -19,8 +19,12 @@ procs="${L_PROCS:-16}" thr="${L_THREADS:-16}" n="${L_EVENTS:-1024}"
 [ $((n % procs)) = 0 ] || { echo "L_EVENTS is not a multiple of L_PROCS"; exit 2; }
 b="$(tar -tf "${G5_PROD_TAR:?}" | cut -d/ -f1 | sort -u | sed -n 's/-g4$//p')"; [ -n "$b" ] || { echo "no Geant4 in $G5_PROD_TAR"; exit 2; }
 tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
-[ -d /tmp/g5install/$b-g4 ] || tar -xf "${G5_PROD_TAR:?}" -C /tmp/g5install || exit 1
-[ -d /tmp/g5install/$b-dd4hepmt ] || tar -xf "${G5_PROD_MT_TAR:?}" -C /tmp/g5install || exit 1
+unpack() { # unpack <tar> <directory it holds>: a directory left by another tar file of the same name is replaced
+    local sum; sum="$(sha256sum "$1" | cut -d' ' -f1)"
+    [ "$(cat "/tmp/g5install/$2/.tar_sha256" 2>/dev/null)" = "$sum" ] && return 0
+    rm -rf "/tmp/g5install/$2" && tar -xf "$1" -C /tmp/g5install && echo "$sum" > "/tmp/g5install/$2/.tar_sha256"
+}
+unpack "${G5_PROD_TAR:?}" "$b-g4" && unpack "${G5_PROD_MT_TAR:?}" "$b-dd4hepmt" || exit 1
 export G5_G4_PREFIX=/tmp/g5install/$b-g4 G5_DD4HEP_PREFIX=/tmp/g5install/$b-dd4hepmt
 preload="$(ls $G5_G4_PREFIX/lib/libG4*.so | paste -sd:):$tbb"   # only for the simulation
 { git -C "$here" rev-parse HEAD; git -C "$here" status --short; sha256sum "$G5_PLUGIN_PATH"/*.so "$G5_PROD_TAR" "$G5_PROD_MT_TAR" "$@"; echo "ref: $L_REF"; echo "cand: $L_CAND"; } > "$res/code_$(hostname).txt"
@@ -61,6 +65,11 @@ pool() { # pool <ref|cand> <file tag> <input> <seed> <options>
     (cd "$scr/$t" && grep -H "G5_WINDOW\|G5_NULLFIELD\|G5_SLAB_WALK [gn].*tracks\|G5_ELECTRON_MANAGER\|G5_ZERO_FIELD\|G5_READOUT\|G5_LIBS\|G5_DDSIM_DONE" w*/log.txt) > "$res/logs_$t.txt"
     [ "$(grep -c "G5_DDSIM_DONE rc=0" "$res/logs_$t.txt")" = "$procs" ] || { stamp "pool $t: a worker failed"; tail -qn 3 "$scr/$t"/w*/log.txt | head -40; exit 1; }
     [ "$(grep -c "G5_LIBS geant4=$G5_G4_PREFIX/lib dd4hep=$G5_DD4HEP_PREFIX/lib" "$res/logs_$t.txt")" = "$procs" ] || { stamp "pool $t: not the libraries of $b"; exit 1; }
+    # With the readout window every worker has to report that window and all its events: equal logs on both sides are not enough.
+    local win; win="$(echo " $* " | sed -n 's/.* --readout-window \([0-9.]*\) .*/\1/p')"
+    if [ -n "$win" ]; then
+        [ "$(grep -c "G5_READOUT window_ns=$win events=$((n / procs)) " "$res/logs_$t.txt")" = "$procs" ] || { stamp "pool $t: not every worker applied the $win ns window to its $((n / procs)) events"; exit 1; }
+    fi
     local on; on="$(grep -l -- "$L_MARK" "$scr/$t"/w*/log.txt | wc -l)"
     [ "$on" = "$([ "$kind" = cand ] && echo "$procs" || echo 0)" ] || { stamp "pool $t: the tested option was on in $on workers"; exit 1; }
     inimage bash -c 'set -o pipefail; ls "$0"/*/edm4hep.root | xargs -P 16 -I{} sh -c "python3 $1/bitwise.py fingerprint {} -o {}.fp.json > /dev/null" \

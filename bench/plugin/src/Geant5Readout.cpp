@@ -24,7 +24,10 @@
 // The track links are in Geant4ParticleMap::equivalentTracks, and stack/patches/dd4hep/truth-handler-track-arrays.patch adds a
 // private array with the same links that particleID() reads first. Both maps are therefore taken out, the object is cleared,
 // which empties the array as well, and the new maps are put back. Then particleID() finds the new links in either version.
-// The check in relinked() stops the run if it does not.
+// The check in relinked() stops the run if it does not. It compares the library with the new map, not the renumbering itself:
+// that is tested against bench/window/readout_window. A track with a negative identifier (DD4hep uses them for postponed
+// tracks) has no owner here, so a kept hit of such a track stops the run. A stop leaves the hits of the collection in work
+// unreleased; the run ends there.
 //
 // The action has to run after Geant4ParticleHandler, which fills the particle map in an end-of-event callback, and before
 // the output action. DDSim adds the event actions of the steering file before its output action, and the event
