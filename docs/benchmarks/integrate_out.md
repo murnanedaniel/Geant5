@@ -187,7 +187,17 @@ walk, walk, limit. Each pool has 1,024 events (job 62942752):
 | with walk | 23.74, 23.71 | 115.8, 116.6 |
 
 The walk saves 12.4% of the CPU time and 11.6% of the node time. The first version saved 13.1% in its own one-thread screen, so
-the exact arithmetic costs about 0.8 points. These pools are short. The ledger needs a long run.
+the exact arithmetic costs about 0.8 points. These pools are short.
+
+The ledger row comes from long runs without the limit, at 16 x 16 and 1,024 events per worker. The two runs were on two nodes of
+one job (62943469). The start and the end of the processes are included:
+
+| Full stack, no limit | Node-ms per event | Events per node-hour |
+|---|---|---|
+| without walk | 164.9 | 21,826 |
+| with walk | 143.9 | 25,016 |
+
+That is 12.8% less node time. In the short pools of the same job, where every node ran both, it is 13.4 ± 0.3%.
 
 ### Statistical gate of the first version
 

@@ -27,6 +27,7 @@ import argparse
 import glob
 import gzip
 import hashlib
+import json
 import os
 
 import numpy as np
@@ -36,6 +37,21 @@ import pyarrow.parquet as pq
 
 CLIP = {"d0": 0.5, "z0": 2.0, "phi": 0.01, "theta": 0.01, "qop_rel": 0.5}   # mm, mm, rad, rad, fraction
 PROMPT_R = 1.0   # mm
+
+
+READS = ("tracker_simhits", "tracker_hits", "tracks", "truth_tracks", "particles", "calo_cells", "calo_clusters", "pfos")
+
+
+def table_hashes(run_dir):
+    """SHA-256 of every file of the tables that summarise() reads, by its path in the run directory."""
+    out = {}
+    for f in sorted(f for t in READS for f in glob.glob(os.path.join(run_dir, t, "*.parquet"))):
+        h = hashlib.sha256()
+        with open(f, "rb") as x:
+            for block in iter(lambda: x.read(1 << 24), b""):
+                h.update(block)
+        out[os.path.relpath(f, run_dir)] = h.hexdigest()
+    return out
 
 
 def read(run_dir, table, columns):
@@ -277,12 +293,16 @@ def main():
     ap.add_argument("--hepmc", default=None, help="the generator file of this run (HepMC2 or HepMC3 text)")
     ap.add_argument("--expect-events", type=int, default=None, help="stop unless the run has this many events")
     a = ap.parse_args()
+    inputs = table_hashes(a.run_dir)
     df = summarise(a.run_dir, a.run, a.hepmc)
     if a.expect_events is not None and len(df) != a.expect_events:
         raise SystemExit("%s: %d events, expected %d" % (a.run_dir, len(df), a.expect_events))
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     tmp = a.out + ".tmp%d" % os.getpid()
-    df.to_parquet(tmp, index=False)
+    t = pa.Table.from_pandas(df, preserve_index=False)
+    # What the summary was made from: bench/gate/check_outputs.py compares it with the tables of the run.
+    t = t.replace_schema_metadata({**(t.schema.metadata or {}), b"g5_inputs": json.dumps(inputs).encode()})
+    pq.write_table(t, tmp)
     os.replace(tmp, a.out)
     print("%s: %d events, %d columns" % (a.out, len(df), df.shape[1]))
 

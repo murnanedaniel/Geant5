@@ -1,0 +1,6 @@
+run 1000 candidate limit_ns=25.5 stopped=15567241 born_late=1301775 late_hits=0.187% late_particles=0.092% | reference late_hits=8.481% late_particles=4.057%
+run 1002 candidate limit_ns=25.5 stopped=15755698 born_late=1314621 late_hits=0.180% late_particles=0.086% | reference late_hits=8.402% late_particles=3.975%
+run 1004 candidate limit_ns=25.5 stopped=15581570 born_late=1301298 late_hits=0.185% late_particles=0.090% | reference late_hits=8.444% late_particles=4.027%
+run 1006 candidate limit_ns=25.5 stopped=15667695 born_late=1312694 late_hits=0.179% late_particles=0.084% | reference late_hits=8.452% late_particles=3.984%
+run 1008 candidate limit_ns=25.5 stopped=15715793 born_late=1311408 late_hits=0.179% late_particles=0.086% | reference late_hits=8.612% late_particles=4.072%
+limit check: passed for 5 runs, window 25 ns, truth rule birth

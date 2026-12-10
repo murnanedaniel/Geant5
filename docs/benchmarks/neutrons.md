@@ -9,8 +9,9 @@ repository (commit `ab9263d`); result files are in `results/neutrons-2026-12-09/
 
 No limit on neutrons alone passes the gate without a readout window, since each one removes late tracker hits. With the
 25 ns window of decision 0010 a single limit on the retarded time of every track takes the place of a neutron setting.
-It reduces Geant4 from 183.5 to 141.6 node-ms per event on the full build stack, and no quantity of the gate fails on
-102,400 events ([readout window](readout_window.md)). 47 of the 66 quantities stay unresolved at 0.1%.
+It reduces Geant4 from 183.5 to 141.6 node-ms per event on the full build stack. On 102,400 events one quantity of
+the gate fails: 0.71% of the truth particles are missing, those recorded only for a late hit. 47 of the 66 quantities
+stay unresolved at 0.1% ([readout window](readout_window.md)).
 
 ## Time saved by limits on neutrons alone
 
