@@ -118,6 +118,56 @@ We fixed these criteria on 2026-12-10, before the run:
 Hits that start past the limit are included. If the first row fails, the measurement doesn't count. If another row fails, the limit
 isn't accepted. In a second run with the limit on, no recorded hit may have a step past the limit. This tests the record itself.
 
+### Merged hits: result
+
+Job 62957226 ran the 1,024 golden events in stock Geant4 with the record, 128 processes of one thread. The measurement counts: in every event the
+recorded hits have the bits of the file, before and after the window. Two detectors share the collection of the muon endcap, and
+the check takes the one order of the two in which all bits agree.
+
+| 1,024 events of stock Geant4 | Tracker | Muon system | Criterion |
+|---|---|---|---|
+| hits inside the window | 3,859,245 | 2,963,149 | |
+| hits with steps on both sides of the limit | 32 | 367 | |
+| inside the window both ways, changed | 16 | 20 | |
+| inside only when cut (added) | 5 | 7 | |
+| inside only with all steps (lost) | 0 | 0 | |
+| affected, share of the hits inside | 0.00054% | 0.00091% | tracker 0, muon below 0.1% |
+| verdict | fail | pass | |
+| largest energy change of a changed hit | 550 keV (81%) | 1,512 keV (49%) | |
+| largest time change of a changed hit | 4.5 ns | 0.9 ns | |
+| hits that start past the limit | 465,274 | 145,924 | |
+| lowest stored time of those (ns) | 25.5002 | 25.5014 | |
+
+The tracker fails the criterion: 21 hits inside the window are affected, about one in 50 events. All 48 affected hits have steps past the
+limit and lose energy without them, so truncation explains each one. No hit is lost, and no hit that starts past the limit lies inside the window.
+
+Of the 21 tracker hits, 19 are from electrons or positrons and 2 from neutrons. 18 are in the strip endcaps, 2 in the strip barrel and 1 in the
+pixel endcap. A typical one is an electron that stays in one sensor for several ns. It enters shortly before 25 ns and has 10 to 20 more steps past the limit.
+The changed hits lose 59% of their energy in the median, and their time moves by 1.5 ns.
+
+The earlier measurement below found 5 such tracker hits and none inside the window. It closed a hit at every change of track and used another
+start time, so its numbers for the tracker are replaced by these.
+
+In a run with the limit on (128 events), no recorded hit has a step past the limit, as it has to be. In one of the 128 stock processes, 3 steps
+end inside the limit although their track was past it before. Rounding at the limit for a particle that moves radially at the speed of light could do this. We didn't look at these steps.
+
+Result files: `results/hit-record-2026-12-10/62957226`.
+
+### Output of the production configuration
+
+`bench/window/production_check.py` reads a Geant4 file made with the limit and the window in the job. We ran it on the 256 golden events of job 62953980.
+That job had the slab walk, the lean electron step and the truth arrays with the corrected window action.
+
+| 256 events | Result |
+|---|---|
+| log of every process | limit 25.5 ns, 3.06 million stopped tracks and 256,218 late births in all, window 25 ns, clean end |
+| tracker hits removed by the window | 0.17%, so late tracks were stopped and not tracked last |
+| 1.74 million hits and 59.3 million contributions | all inside 25 ns, each with one particle of its event |
+| 1.86 million particles | all born inside 25 ns. All 2.32 million parent and daughter links name a particle of the event |
+| 9.33 million cells | each has contributions, and its energy is their sum at the precision of the file |
+
+All checks pass. On a stock file without the window the same program reports late hits, late particles and cells with another sum, so the checks can fail.
+
 ### Late tracks stopped against late tracks deferred
 
 Two modes share every random number of the early tracks. With the limit, late tracks are stopped. With
