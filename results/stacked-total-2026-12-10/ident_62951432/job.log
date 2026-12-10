@@ -1,0 +1,41 @@
+[09:30:43 nid004179] pool 1004_ref: ref, 16 x 16, options: --slab-walk both
+[09:30:44 nid004214] pool 1006_ref: ref, 16 x 16, options: --slab-walk both
+[09:30:45 nid004148] pool ttbar_pu0_1024_ref: ref, 16 x 16, options: --slab-walk both
+[09:30:48 nid004297] pool 1008_ref: ref, 16 x 16, options: --slab-walk both
+16 files, 256 events, 0 duplicate entries -> /tmp/g5_stack_danieltm/total.0tUfG2/fp_ttbar_pu0_1024_ref.json
+[09:32:34 nid004148] pool ttbar_pu0_1024_all: all, 16 x 16, options: --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on
+OPTIONS: only electron_manager e+, electron_manager e-, zero_field differs
+16 files, 256 events, 0 duplicate entries -> /tmp/g5_stack_danieltm/total.0tUfG2/fp_ttbar_pu0_1024_all.json
+events 256 differing 0 collections 37
+[09:34:12 nid004148] ttbar_pu0_1024: BIT-IDENTICAL
+[09:34:12 nid004148] node done, all identical
+16 files, 1024 events, 0 duplicate entries -> /tmp/g5_stack_danieltm/total.EnJY9g/fp_1004_ref.json
+[09:34:22 nid004179] pool 1004_all: all, 16 x 16, options: --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on
+[09:34:33 nid004148] pool 1002_ref: ref, 16 x 16, options: --slab-walk both
+16 files, 1024 events, 0 duplicate entries -> /tmp/g5_stack_danieltm/total.1Iftq4/fp_1008_ref.json
+16 files, 1024 events, 0 duplicate entries -> /tmp/g5_stack_danieltm/total.SUwrmR/fp_1006_ref.json
+[09:34:45 nid004297] pool 1008_all: all, 16 x 16, options: --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on
+[09:34:46 nid004214] pool 1006_all: all, 16 x 16, options: --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on
+OPTIONS: only electron_manager e+, electron_manager e-, zero_field differs
+16 files, 1024 events, 0 duplicate entries -> /tmp/g5_stack_danieltm/total.EnJY9g/fp_1004_all.json
+events 1024 differing 0 collections 37
+[09:37:38 nid004179] 1004: BIT-IDENTICAL
+[09:37:38 nid004179] node done, all identical
+OPTIONS: only electron_manager e+, electron_manager e-, zero_field differs
+16 files, 1024 events, 0 duplicate entries -> /tmp/g5_stack_danieltm/total.1Iftq4/fp_1008_all.json
+OPTIONS: only electron_manager e+, electron_manager e-, zero_field differs
+events 1024 differing 0 collections 37
+[09:38:08 nid004297] 1008: BIT-IDENTICAL
+[09:38:08 nid004297] node done, all identical
+16 files, 1024 events, 0 duplicate entries -> /tmp/g5_stack_danieltm/total.SUwrmR/fp_1006_all.json
+events 1024 differing 0 collections 37
+[09:38:19 nid004214] 1006: BIT-IDENTICAL
+[09:38:19 nid004214] node done, all identical
+16 files, 1024 events, 0 duplicate entries -> /tmp/g5_stack_danieltm/total.lMp3O1/fp_1002_ref.json
+[09:38:30 nid004148] pool 1002_all: all, 16 x 16, options: --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on
+OPTIONS: only electron_manager e+, electron_manager e-, zero_field differs
+16 files, 1024 events, 0 duplicate entries -> /tmp/g5_stack_danieltm/total.lMp3O1/fp_1002_all.json
+events 1024 differing 0 collections 37
+[09:41:59 nid004148] 1002: BIT-IDENTICAL
+[09:41:59 nid004148] node done, all identical
+all nodes done, bad=0
