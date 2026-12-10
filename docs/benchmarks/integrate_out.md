@@ -70,12 +70,41 @@ error if one fails.
 | The processes can be asked twice in the slice where the walk stops | the second call has a previous step of 0: no draw, and no change of the counter |
 | No action suspends or changes a track on a step without a deposit | such a step is not made |
 
-For the fifth row we read the code of the processes in the list of this run: `GammaGeneralProc` and `UserSpecialCut` for photons,
-`nCapture`, `neutronInelastic`, `hadElastic`, `nKiller`, `Decay` and `UserSpecialCut` for neutrons. Another physics list needs the
-same check.
+### Process by process
+
+The walk leaves no discrete process of the particle out, and it keeps no cross section of its own. In every slice it calls the
+step-length function of each of them, with the material of that slice. Two things differ from the Geant4 steps. In the slice where
+the walk stops, the functions are called a second time, with the same material and energy and a previous step of 0. And
+Transportation is not asked for a discrete step length. We read the code of Geant4 11.3.2 for every process in the list of this run
+(the run prints the list):
+
+| Process | What its step length depends on | What it keeps between calls | Why the second call changes nothing |
+|---|---|---|---|
+| `GammaGeneralProc` (photoelectric, Compton, conversion, Rayleigh and photonuclear together, and muon pairs if they are switched on) | the total cross section for the material and its production cuts (the cuts couple) and the energy, from tables | the cross section of the last couple and energy. It is computed again when either changes | neither changes, so the value is kept. The counter loses 0 / mean free path, and a counter that is set draws nothing |
+| `nCapture`, `neutronInelastic`, `hadElastic` | the cross section for the material and the energy, taken at every call | the cross section of the last particle, material and energy, and its parts per element | the kept value is returned, and the data sets are not called. As for photons, no draw and no change of the counter |
+| `Decay` (neutron) | the momentum and the counter that is drawn at the start of the track. If the decay time was assigned before, the momentum and the proper time | the counter, the mean free path and the remaining life time | the counter changes only for a previous step above 0, and the other two get the same values again. The walk sets the proper time in every slice |
+| `nKiller` | the global time and the energy | nothing | the walk sets the global time in every slice |
+| `UserSpecialCut` | the user limits of the volume | nothing | the run stops if a slice limits the track length, the time or the energy |
+| Transportation, discrete part | nothing: it returns the largest number | a flag that is set to the same value in every call | not called by the walk |
+
+Cases in which a process is not active, or starts to be:
+
+- A process with a cross section of zero returns the largest number and clears its counter, and it draws
+  again in the next material where the cross section is positive. This happens inside the functions that the walk calls, slice
+  by slice, so the draw comes at the same place.
+- `GammaGeneralProc` itself decides which interactions are possible at an energy, for example no conversion below its threshold. The walk does not treat any energy in a special way. Geant4 chooses the kind of interaction in the step
+  that follows the walk, with the couple and the energy of the last call.
+- For charged particles `G4HadronicProcess` can keep a cross section until the energy has
+  dropped by a factor 0.8. This rule is off for particles without charge: the neutron processes take the cross section at every call.
+  The photonuclear reaction is not a process of its own here. The energy of a photon or neutron does not change during a walk either.
+- The list has no fission process. One that is added would be called like the others.
+
+A process list other than this one needs the same check.
+
 
 In the shadow mode Geant4 makes all its steps. For each flight the walk is computed first, the state is restored, and the
-prediction is compared with what Geant4 then does. Every number is compared bit by bit: position, direction, energy,
+prediction is compared with what Geant4 then does. The restored state is the motion, the random engine and the counters of the
+processes. The cross sections that the processes keep are not restored: Geant4 computes them again from the same material and energy. Every number is compared bit by bit: position, direction, energy,
 global, local and proper time, track length, velocity, previous step, interaction-length counters, mean free paths, state of
 the random engine, volume and transform. Golden events 0 to 7, image build (job 62943620):
 
@@ -118,6 +147,19 @@ candidate run and off in every reference run. In the 256 events with one thread 
 | Planes crossed | 1,200,079,264 | 263,464,089 |
 
 The window limit stopped 3,067,415 tracks, with the walk and without it. The image build and the full stack give the same counts.
+
+A rare case can be missed in 256 events. In another speedup a process was wrongly left out. A test of every step in 16 events did
+not show it, and in whole events it changed 4 of 256. So we also ran the merged walk (plugin built from `main` at `bc8c796`) on 4,096 events that are not
+among the 1,024 golden events. This is the full stack at 16 processes x 16, with against without the walk of photons and neutrons
+(`bench/jobs/large_identity_node.sh`, job 62945839):
+
+| Time limit | Events | Events that differ | Planes crossed, photons | Planes crossed, neutrons | Tracks that the walk gave to Geant4 at the limit |
+|---|---|---|---|---|---|
+| none | 4,096 | 0 | 22,655,758,933 | 12,843,431,766 | 0 |
+| 25.5 ns | 4,096 | 0 | 20,090,775,714 | 4,335,475,405 | 16,622,470 |
+
+Each row excludes a rate of differing events above 0.073% at 95%, which is one event in 1,370.
+The rows use the same generated events, so they do not count as 8,192.
 
 We ran the same tests before the checks of the assumptions were added (jobs 62942751 and 62942752). All comparisons were identical there too.
 
@@ -187,7 +229,17 @@ walk, walk, limit. Each pool has 1,024 events (job 62942752):
 | with walk | 23.74, 23.71 | 115.8, 116.6 |
 
 The walk saves 12.4% of the CPU time and 11.6% of the node time. The first version saved 13.1% in its own one-thread screen, so
-the exact arithmetic costs about 0.8 points. These pools are short. The ledger needs a long run.
+the exact arithmetic costs about 0.8 points. These pools are short.
+
+The ledger row comes from long runs without the limit, at 16 x 16 and 1,024 events per worker. The two runs were on two nodes of
+one job (62943469). The start and the end of the processes are included:
+
+| Full stack, no limit | Node-ms per event | Events per node-hour |
+|---|---|---|
+| without walk | 164.9 | 21,826 |
+| with walk | 143.9 | 25,016 |
+
+That is 12.8% less node time. In the short pools of the same job, where every node ran both, it is 13.4 ± 0.3%.
 
 ### Statistical gate of the first version
 

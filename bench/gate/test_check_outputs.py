@@ -8,7 +8,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_outputs as co
 
 N, RUNS = 40, [1000, 1002, 1004, 1006, 1008]
-TABLES = ["tracker_simhits", "tracker_hits", "tracks", "truth_tracks", "particles", "calo_cells", "calo_clusters", "pfos", "generator_particles"]
+TABLES = ["tracker_simhits", "tracker_hits", "tracks", "truth_tracks", "particles", "calo_cells", "calo_clusters", "pfos", "particles_full", "generator_particles"]
+
+
+def save(df, summary, run_dir):
+    x = pa.table({k: np.asarray(v) for k, v in df.items()})
+    pq.write_table(x.replace_schema_metadata({b"g5_inputs": json.dumps(co.event_summary.table_hashes(run_dir)).encode()}), summary)
 
 
 def make(t):
@@ -26,7 +31,7 @@ def make(t):
             for c in TABLES:
                 os.makedirs(d + "/" + c)
                 pq.write_table(pa.table({"event_id": np.arange(N), "x": rng.random(N)}), "%s/%s/%s.parquet" % (d, c, c))
-            pq.write_table(pa.table({"gen_event": np.arange(N), **{c: v + rng.integers(-9, 10, N) for c, v in base.items()}}), "%s/run_%d.parquet" % (s, r))
+            save({"gen_event": np.arange(N), **{c: v + rng.integers(-9, 10, N) for c, v in base.items()}}, "%s/run_%d.parquet" % (s, r), d)
 
 
 def run(damage=None):
@@ -60,17 +65,32 @@ def low(t):  # complete file, half of the hits missing in one run
     f = t + "/cand_sum/run_1004.parquet"
     x = pq.read_table(f).to_pandas()
     x["tracker_simhits"] //= 2
-    pq.write_table(pa.Table.from_pandas(x), f)
+    save(x, f, t + "/cand/4")
 
 
 def empties(t):
     f = t + "/cand_sum/run_1004.parquet"
     x = pq.read_table(f).to_pandas()
     x.loc[0, "calo_cells"] = 0
-    pq.write_table(pa.Table.from_pandas(x), f)
+    save(x, f, t + "/cand/4")
 
 
-TESTS = {"cut": cut, "zeros": zeros, "short": short, "low": low, "empties": empties,
+def other_production(t):  # the same generator events, the summary of another production of them
+    f = t + "/cand/4/tracks/tracks.parquet"
+    pq.write_table(pa.table({"event_id": np.arange(N), "x": np.zeros(N)}), f)
+
+
+def other_directory(t):  # nine directories are there, but not the one that is needed
+    shutil.move(t + "/cand/4/pfos", t + "/cand/4/something")
+
+
+def no_record(t):
+    f = t + "/cand_sum/run_1004.parquet"
+    pq.write_table(pq.read_table(f).replace_schema_metadata(None), f)
+
+
+TESTS = {"other production": other_production, "other directory": other_directory, "no record": no_record,
+         "cut": cut, "zeros": zeros, "short": short, "low": low, "empties": empties,
          "log": lambda t: open(t + "/cand_g4/run_1004/ddsim.log", "a").write("SysError in <TFile::WriteBuffer>: No space left on device\n"),
          "window": lambda t: json.dump({"events": N - 1}, open(t + "/cand/4/window.json", "w")),
          "missing": lambda t: shutil.rmtree(t + "/cand/4/pfos")}

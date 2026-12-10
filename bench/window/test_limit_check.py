@@ -8,15 +8,15 @@ GOOD = "G5_WINDOW limit_ns=25.5 actions=64 stopped=9 born_late=3\nG5_DDSIM_DONE 
 OFF = "G5_DDSIM_DONE rc=0 x\n"
 
 
-def run(cand=GOOD, ref=OFF, cand_out=999, ref_out=920, extra=()):
+def run(cand=GOOD, ref=OFF, cand_out=999, ref_out=920, extra=(), cset={}, rset={}):
     with tempfile.TemporaryDirectory() as t, contextlib.redirect_stdout(io.StringIO()):
-        for arm, log, out in (("cand", cand, cand_out), ("ref", ref, ref_out)):
+        for arm, log, out, change in (("cand", cand, cand_out, cset), ("ref", ref, ref_out, rset)):
             os.makedirs("%s/%s_g4/run_1000" % (t, arm)), os.makedirs("%s/%s/0" % (t, arm))
             open("%s/%s_g4/run_1000/ddsim.log" % (t, arm), "w").write(log)
-            json.dump({"tracker_hits_in": 1000, "tracker_hits_out": out, "particles_in": 100, "particles_late": 1},
-                      open("%s/%s/0/window.json" % (t, arm), "w"))
+            d = {"tracker_hits_in": 1000, "tracker_hits_out": out, "particles_in": 100, "particles_late": 1, "window_ns": 25.0, "keep_rule": False, **change}
+            json.dump({k: v for k, v in d.items() if v is not None}, open("%s/%s/0/window.json" % (t, arm), "w"))
         return limit_check.main(["--limit", "25.5", "--cand-g4", t + "/cand_g4", "--ref-g4", t + "/ref_g4", "--cand-chain",
-                                 t + "/cand", "--ref-chain", t + "/ref", "--runs", "1000", *extra])
+                                 t + "/cand", "--ref-chain", t + "/ref", "--window", "25", "--truth", "birth", "--runs", "1000", *extra])
 
 
 assert run() == 0
@@ -29,4 +29,10 @@ assert run(ref=GOOD) == 1                                             # the limi
 assert run(ref_out=999) == 1
 assert run(cand=OFF, extra=["--no-log-line"]) == 0
 assert run(cand=OFF, cand_out=920, extra=["--no-log-line"]) == 1      # the plain build as a candidate still fails
-print("limit_check: 10 tests pass")
+for arm in ("cset", "rset"):                                          # another window or truth rule, in either sample
+    assert run(**{arm: {"window_ns": 50.0}}) == 1
+    assert run(**{arm: {"keep_rule": True}}) == 1
+    assert run(**{arm: {"window_ns": None}}) == 1
+    assert run(**{arm: {"keep_rule": None}}) == 1
+assert run(cset={"keep_rule": True}, rset={"keep_rule": True}) == 1   # equal, but not the rule asked for
+print("limit_check: 19 tests pass")
