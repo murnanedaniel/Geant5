@@ -12,6 +12,7 @@
 #   V_DD_PATCH  more DD4hep patches, paths in the repository separated by spaces
 #   V_LATE      stop tracks past this retarded time in ns (--late-limit of bench/bench.py): changes the
 #               output past the readout window: the reference of a bitwise gate needs the same limit
+#   V_READOUT   write only what is inside this readout window in ns (--readout-window of bench/bench.py)
 #   V_WALK      gamma, neutron or both: --slab-walk of bench/bench.py (docs/benchmarks/integrate_out.md)
 #   V_G4_TAR    a Geant4 install prefix made outside the build (post-link layout), as a tar
 #               file holding bo-<variant>-g4; the DD4hep is that of V_BUILD_OF
@@ -20,7 +21,7 @@
 # Every variant but `image` and `image-tbbmalloc` carries the exact patches of stack/patches
 # (the reference `combined` is that build with the image's flags).
 variant() {
-    V_LATE=""; V_WALK=""
+    V_LATE=""; V_WALK=""; V_READOUT=""
     V_CXX=""; V_LD=""; V_CMAKE=""; V_BUILD_OF=""; V_PRELOAD=""; V_RUN_ENV=""; V_TREE="$1"; V_PROFILE=""; V_PRELOAD_G4=""; V_G4_TAR=""; V_IMAGE=""; V_DD_PATCH=""
     local nointerp="-fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt"
     local tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
@@ -106,6 +107,9 @@ variant() {
     # The same with photons, or photons and neutrons, crossing the ECal slabs without a Geant4 step per plane.
     pgo-tlsp-name-tbbmalloc-w25-walkg) V_BUILD_OF=pgo-tls-name; V_PRELOAD_G4=1; V_PRELOAD=$tbb; V_LATE=25.5; V_WALK=gamma ;;
     pgo-tlsp-name-tbbmalloc-w25-walk) V_BUILD_OF=pgo-tls-name; V_PRELOAD_G4=1; V_PRELOAD=$tbb; V_LATE=25.5; V_WALK=both ;;
+    # The same with the 25 ns readout window applied before the event is written (bench/jobs/readout_in_job_node.sh).
+    pgo-tlsp-name-tbbmalloc-w25-walk-in25) V_BUILD_OF=pgo-tls-name; V_PRELOAD_G4=1; V_PRELOAD=$tbb; V_LATE=25.5; V_WALK=both; V_READOUT=25 ;;
+    pgo-tlsp-name-tbbmalloc-walk-in25) V_BUILD_OF=pgo-tls-name; V_PRELOAD_G4=1; V_PRELOAD=$tbb; V_WALK=both; V_READOUT=25 ;;
     # The walk on the image build and on the combined build, without and with the time limit.
     image-walk) V_IMAGE=1; V_WALK=both ;;
     image-w25) V_IMAGE=1; V_LATE=25.5 ;;

@@ -102,7 +102,8 @@ Two modes share every random number of the early tracks. With the limit, late tr
 `--late-defer` they are put aside and followed after all others. We ran 16 golden events in each mode, one thread,
 with the window applied to both (`bench/window/same_window.py`; job 62936092 and login node). The comparison covers
 every stored field and relation of the hits, cells, contributions and particles. It leaves out the order of the items
-and the event header, which holds a time stamp.
+and the event header, which holds a time stamp. A particle that a hit points to is named by its birth values, so the tool
+can't tell apart two particles with the same ones.
 
 | Inside the window, 16 events | Number with the limit | Only with the limit | Only with late tracks deferred |
 |---|---|---|---|
@@ -290,12 +291,92 @@ value of the full stack from job 62928027 is 185.5.
 The shadow run of the [neutron page](neutrons.md) put 24.9% of the step CPU past a limit of 25 ns, on the combined
 exact build and without the cost of the new actions.
 
-Main has since moved the stack to 16 processes x 16 threads, at 164.5 node-ms per event
-([hill climb](../hill_climb.md)). The limit was not timed in that layout.
+As a separate step after Geant4 the window takes 4.6 node-ms per event, 3.6 of it CPU. That was measured with 128
+processes on a full node ([next targets after Geant4](after_geant4_targets.md)). Each process had only 128 events, so
+start-up weighs more than in production. The input files were from before the limit and hold more late hits. An earlier version of this page
+estimated 1.8 from nine processes on a node.
 
-The window itself is one more step in the chain. One process takes about 0.22 s per event on the output of the limited
-run, with nine processes on a node. If all 128 cores did this work it would be about 1.8 node-ms per event. That
-figure is an estimate: we did not measure a full node.
+## The window inside the Geant4 job
+
+`--readout-window 25` of `stack/ddsim_golden.py` applies the same rule at the end of each event, in memory, before DD4hep
+writes the event. No separate step is needed. The code is `bench/plugin/src/Geant5Readout.cpp`, and DD4hep itself isn't patched.
+DDSim adds its output action after the actions of the steering file, so the writer only sees what is left.
+
+### What is the same
+
+Every time and every calorimeter energy is first rounded to the precision of the file, and then compared with 25 ns. So
+all decisions are those of the tool.
+
+| Item | Same as the tool? |
+|---|---|
+| tracker hit merged from several steps | yes: the merged hit is already complete at the end of the event |
+| contributions on both sides of the window in one cell | yes: late ones are removed, the others keep their order, and the energy is summed again |
+| hit or contribution of a removed particle | yes: it goes to the same nearest kept ancestor |
+| tracker hit cut short by the 25.5 ns limit | not affected: the limit acts during tracking, before either version of the window |
+| flag `producedBySecondary` of a tracker hit whose particle is removed | no: DD4hep sets it when it writes, the tool keeps the old value. This didn't happen in any test |
+| order in the daughter list of an ancestor that receives a particle whose parents were all removed | no: sorted here, appended by the tool. This didn't happen in any test |
+
+The log line `G5_READOUT` counts how often each exception could have occurred: the relinked tracker hits and the re-attached
+particles. A hit in the window without a kept particle stops the run, as it stops the tool.
+
+Both versions follow the rule of the section "Links" for a hit just inside the window whose particle was born just past it.
+The hit stays and goes to the ancestor. Decision 0010 says that the hits of late particles leave, so it doesn't cover this
+case exactly. In the gate it concerned five deposits in 160 files.
+
+The order of the contributions matters, because the calorimeter digitiser takes the time from the first one that it stores.
+
+### Check
+
+On the 256 golden events we compared the events with those of the same Geant4 run followed by the tool. `bench/gate/bitwise.py`
+compares the bytes of every stored field in 37 collections, links and order included. It leaves out the time stamp of the event
+header and the generator parameters. All events are bit-identical (job 62950592). The ROOT
+files themselves differ slightly in size.
+
+| Full stack with the slab walk | 32 processes, one thread | 16 processes x 16 threads |
+|---|---|---|
+| with the 25.5 ns limit | identical | identical |
+| without a limit | identical | identical |
+
+When the tool runs again on the windowed file, nothing changes. The long runs below used an earlier version of the action. It
+passed the same tests (jobs 62948802 and 62948574) and didn't check the owner of every hit yet.
+
+At 25 ns no hit lost its particle in these events. To test that part we also used narrower windows, down to 0.02 ns, on 16
+events with the image build (same job). At 0.02 ns up to 129 contributions per event move to an ancestor. All 96
+comparisons are bit-identical. No tracker hit moved to another particle and no particle was re-attached, even in the narrowest
+window. So those two branches are not tested here.
+
+### Cost
+
+We ran the long run of the ledger at 16 x 16 threads, with the limit and the slab walk. Both variants ran on both nodes, in opposite
+order. Start-up and exit are included:
+
+| Node-ms per event | Node 1 | Node 2 | Mean |
+|---|---|---|---|
+| without the window | 111.42 | 112.82 | 112.1 |
+| with the window in the job | 114.46 | 111.55 | 113.0 |
+
+The difference has opposite signs on the two nodes: 3.0 slower on the first, 1.3 faster on the second. So the two pairs don't
+resolve a cost. Most of that spread is the wait for the last process. Without
+start-up and this wait the means are 105.4 and 105.5. The CPU time is 0.3% lower with the window, which is also
+within the spread.
+
+The action also measures its own time. In the long runs it was 0.053 thread-seconds per event. If all 256 threads of the node are
+busy, that is about 0.2 node-ms. With the owner check it takes 1.6 to 1.8 times as long on the golden events, so we expect
+about 0.35 node-ms for the current version. This is an estimate from the thread time. The 4.6 of the separate step is a measured wall time that includes the
+start-up of its processes and the reading and writing of the file.
+
+| Per event, 16 x 16 threads | Without the window | With it |
+|---|---|---|
+| output action, thread-seconds, with the limit | 0.298 | 0.296 |
+| file, MB, with the limit | 4.97 | 4.97 |
+| file, MB, without a limit (256 events) | 6.19 | 4.88 |
+
+The time of the output action includes the wait for its lock. With the limit we see no saving in it, since the limit has already
+stopped the tracks that make late hits. It
+removes 0.2% of the tracker hits and 0.3% of the cells. Without the limit the file is 21% smaller.
+
+These runs also time the limit at 16 x 16 threads for the first time. With the limit and the walk together the stack takes 112.1 node-ms. The
+run with the walk alone took 143.9 in an [earlier job](integrate_out.md).
 
 ## What changes in the dataset
 
