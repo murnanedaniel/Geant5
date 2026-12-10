@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 """Are the files of a gate complete? A failed write would otherwise look like a physics shift.
 
-    check_outputs.py --runs 1000 1002 ... --events 1280 --arm NAME:G4_DIR:CHAIN_RUNS_DIR:SUMMARY_DIR [--arm ...] [--logs DIR ...]
+    check_outputs.py --runs 1000 1002 ... --events 1280 --arm NAME:G4_DIR:CHAIN_RUNS_DIR:SUMMARY_DIR [--arm ...]
+                     [--tables NAME ...] [--recompute] [--logs DIR ...]
 
 For every run of every arm, from the files themselves and not from return codes:
   Geant4        ddsim.log ends with rc=0 and holds no write error; the output exists and is not empty
   window        window.json counts the requested events, read from the Geant4 file to its end
-  tables        every parquet table can be read in full, and holds each event once; the same events in every table
-  Pandora       pandora_slices.json counts the requested events at its input and output
-  summary       one row per event, no missing value
+  tables        every table of --tables is there, by name (default: all that the chain writes). Every parquet table can be read in full, and holds each event once; the same events in every table
+  Pandora       (if pfos is among the tables) pandora_slices.json counts the requested events at its input and output
+  summary       one row per event, no missing value, and made from these tables: the SHA-256 of each table, which
+                event_summary.py writes into the summary, is that of the file. For summaries made before that,
+                --recompute makes the summary again from the tables and compares every value but the generator
+                names, which need the generator file.
   empty events  events without a simhit, a calorimeter cell or a particle: the same number in all arms of a run
   outliers      the mean of a run against the same run of the first arm, per quantity: a run more than 6 standard
                 errors from the mean of the other runs is reported (a truncated column would show here)
@@ -18,10 +22,32 @@ Exit code 0 only if nothing is found.
 import argparse, glob, json, os, re, sys
 import numpy as np
 import pyarrow.parquet as pq
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import event_summary
 
 ERR = re.compile(r"no space left|quota exceeded|write error|error writing|input/output error|WriteBuffer|SysError|basket's WriteBuffer failed|"
                  r"probably not closed|Truncated|ArrowIOError|short write", re.I)
 WATCH = ["tracker_simhits", "tracker_hits", "tracks", "particles", "calo_cells", "calo_energy", "pfos", "pfo_energy"]
+
+
+TABLES = ["tracker_simhits", "tracker_hits", "tracks", "truth_tracks", "particles", "calo_cells", "calo_clusters", "pfos", "particles_full",
+          "generator_particles"]
+
+
+def from_tables(summary, d, recompute):
+    """None if the summary was made from the tables in d, else what is wrong."""
+    meta = pq.read_schema(summary).metadata or {}
+    if b"g5_inputs" in meta:
+        want, have = json.loads(meta[b"g5_inputs"]), event_summary.table_hashes(d)
+        return None if want and want == have else "made from other tables: %s" % sorted(k for k in {*want, *have} if want.get(k) != have.get(k))[:5]
+    if not recompute:
+        return "no record of its tables, and no --recompute"
+    s = pq.read_table(summary).to_pandas().sort_values("event_id").reset_index(drop=True)
+    x = event_summary.summarise(d, int(s["run"][0]))
+    if set(s) - {"gen_event", "gen_file"} != set(x):
+        return "other columns than its tables give"
+    off = [c for c in x if not np.array_equal(x[c].to_numpy(), s[c].to_numpy())]
+    return "other values than its tables give: %s" % off[:5] if off else None
 
 
 def scan(path, bad):
@@ -37,10 +63,14 @@ def main(argv=None):
     ap.add_argument("--runs", type=int, nargs="+", required=True)
     ap.add_argument("--events", type=int, required=True)
     ap.add_argument("--arm", action="append", required=True)
+    ap.add_argument("--tables", nargs="+", default=TABLES)
+    ap.add_argument("--recompute", action="store_true")
     ap.add_argument("--logs", nargs="*", default=[])
     ap.add_argument("--json")
     a = ap.parse_args(argv)
     bad, sums, empty, files = [], {}, {}, 0
+    calo = "calo_cells" in a.tables
+    watch = [c for c in WATCH if calo or not c.startswith(("calo", "pfo"))]
     arms = [x.split(":") for x in a.arm]
     for name, g4, chain, summ in arms:
         for r in a.runs:
@@ -55,16 +85,14 @@ def main(argv=None):
                 w = json.load(open(d + "/window.json"))
                 if w["events"] != a.events:
                     bad.append("%s: %d events through the window" % (tag, w["events"]))
-                p = json.load(open(d + "/pandora_slices.json"))
-                if not p["n_input_entries"] == p["n_events"] == a.events:
+                p = json.load(open(d + "/pandora_slices.json")) if "pfos" in a.tables else None
+                if p and not p["n_input_entries"] == p["n_events"] == a.events:
                     bad.append("%s: Pandora %s of %s events" % (tag, p["n_events"], p["n_input_entries"]))
                 ids = None
-                tables = sorted(glob.glob(d + "/*/*.parquet"))
-                if len({os.path.dirname(t) for t in tables}) < 9:
-                    bad.append("%s: only %d tables" % (tag, len(tables)))
-                for t in tables:
-                    if os.path.basename(os.path.dirname(t)) == "reco_parts":
-                        continue
+                missing = [t for t in a.tables if not glob.glob("%s/%s/*.parquet" % (d, t))]
+                if missing:
+                    bad.append("%s: no table %s" % (tag, ", ".join(missing)))
+                for t in sorted(f for x in a.tables for f in glob.glob("%s/%s/*.parquet" % (d, x))):
                     f = pq.ParquetFile(t)
                     ev = []
                     for g in range(f.num_row_groups):      # every column chunk is decoded, so a cut file raises
@@ -78,11 +106,14 @@ def main(argv=None):
                         bad.append("%s: %s holds other events" % (tag, os.path.basename(t)))
                     else:
                         ids = ev
+                wrong = from_tables("%s/run_%d.parquet" % (summ, r), d, a.recompute)
+                if wrong:
+                    bad.append("%s: summary %s" % (tag, wrong))
                 s = pq.read_table("%s/run_%d.parquet" % (summ, r)).to_pandas().sort_values("gen_event").reset_index(drop=True)
-                if len(s) != a.events or s["gen_event"].nunique() != a.events or s[WATCH].isna().any().any():
+                if len(s) != a.events or s["gen_event"].nunique() != a.events or s[watch].isna().any().any():
                     bad.append("%s: summary has %d rows, %d events, or missing values" % (tag, len(s), s["gen_event"].nunique()))
                 sums[name, r] = s
-                empty[name, r] = [int((s[c] == 0).sum()) for c in ("tracker_simhits", "calo_cells", "particles")]
+                empty[name, r] = [int((s[c] == 0).sum()) for c in ("tracker_simhits", "calo_cells", "particles") if c in watch]
             except Exception as e:  # a file that cannot be read is a finding, whatever the reason
                 bad.append("%s: %s: %s" % (tag, type(e).__name__, str(e)[:200]))
     first = arms[0][0]
@@ -94,7 +125,7 @@ def main(argv=None):
             if not sums[first, r]["gen_event"].equals(sums[name, r]["gen_event"]):
                 bad.append("run %d: %s and %s hold different generator events" % (r, first, name))
         worst = (0, None, None)
-        for c in WATCH:
+        for c in watch:
             d = {r: (sums[name, r][c].astype(float) - sums[first, r][c].astype(float)) for r in both if len(sums[name, r]) == len(sums[first, r])}
             m = {r: x.mean() for r, x in d.items()}
             se = {r: x.std(ddof=1) / len(x)**.5 for r, x in d.items()}

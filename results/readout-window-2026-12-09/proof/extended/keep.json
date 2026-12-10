@@ -1,0 +1,147 @@
+{
+ "events": 16,
+ "a": "late tracks followed after all others",
+ "b": "limit",
+ "collections": {
+  "particles": {
+   "a": 85134,
+   "b": 85133,
+   "only_a": 1,
+   "only_b": 0,
+   "events_differ": 1
+  },
+  "end of the track": {
+   "a": 85134,
+   "b": 85133,
+   "only_a": 236,
+   "only_b": 235,
+   "events_differ": 16
+  },
+  "particle parents": {
+   "a": 85134,
+   "b": 85133,
+   "only_a": 1,
+   "only_b": 0,
+   "events_differ": 1
+  },
+  "particle daughters": {
+   "a": 85134,
+   "b": 85133,
+   "only_a": 2,
+   "only_b": 1,
+   "events_differ": 1
+  },
+  "ECalBarrelCollection contributions": {
+   "a": 1328800,
+   "b": 1328800,
+   "only_a": 0,
+   "only_b": 0,
+   "events_differ": 0
+  },
+  "ECalBarrelCollection cells": {
+   "a": 223346,
+   "b": 223346,
+   "only_a": 0,
+   "only_b": 0,
+   "events_differ": 0
+  },
+  "ECalEndcapCollection contributions": {
+   "a": 1367292,
+   "b": 1367292,
+   "only_a": 1,
+   "only_b": 1,
+   "events_differ": 1
+  },
+  "ECalEndcapCollection cells": {
+   "a": 201966,
+   "b": 201966,
+   "only_a": 0,
+   "only_b": 0,
+   "events_differ": 0
+  },
+  "HCalBarrelCollection contributions": {
+   "a": 69023,
+   "b": 69023,
+   "only_a": 0,
+   "only_b": 0,
+   "events_differ": 0
+  },
+  "HCalBarrelCollection cells": {
+   "a": 23130,
+   "b": 23130,
+   "only_a": 0,
+   "only_b": 0,
+   "events_differ": 0
+  },
+  "HCalEndcapCollection contributions": {
+   "a": 176655,
+   "b": 176655,
+   "only_a": 0,
+   "only_b": 0,
+   "events_differ": 0
+  },
+  "HCalEndcapCollection cells": {
+   "a": 45947,
+   "b": 45947,
+   "only_a": 0,
+   "only_b": 0,
+   "events_differ": 0
+  },
+  "LongStripBarrelReadout": {
+   "a": 7031,
+   "b": 7031,
+   "only_a": 0,
+   "only_b": 0,
+   "events_differ": 0
+  },
+  "LongStripEndcapReadout": {
+   "a": 6799,
+   "b": 6799,
+   "only_a": 0,
+   "only_b": 0,
+   "events_differ": 0
+  },
+  "MuonBarrelHits": {
+   "a": 421,
+   "b": 421,
+   "only_a": 0,
+   "only_b": 0,
+   "events_differ": 0
+  },
+  "MuonEndcapHits": {
+   "a": 25791,
+   "b": 25791,
+   "only_a": 0,
+   "only_b": 0,
+   "events_differ": 0
+  },
+  "PixelBarrelReadout": {
+   "a": 10898,
+   "b": 10898,
+   "only_a": 0,
+   "only_b": 0,
+   "events_differ": 0
+  },
+  "PixelEndcapReadout": {
+   "a": 6473,
+   "b": 6473,
+   "only_a": 0,
+   "only_b": 0,
+   "events_differ": 0
+  },
+  "ShortStripBarrelReadout": {
+   "a": 11603,
+   "b": 11603,
+   "only_a": 0,
+   "only_b": 0,
+   "events_differ": 0
+  },
+  "ShortStripEndcapReadout": {
+   "a": 8268,
+   "b": 8268,
+   "only_a": 0,
+   "only_b": 0,
+   "events_differ": 0
+  }
+ }
+}

@@ -1,0 +1,10 @@
+G5_SLAB_WALK stave=stave_inner region=ECalEndcapRegion axis=1 slabs=384 from=-121.200000 to=121.200000 mm
+G5_SLAB_WALK stave=stave_inner region=ECalBarrelRegion axis=2 slabs=384 from=-121.200000 to=121.200000 mm
+G5_SLAB_WALK gamma processes: UserSpecialCut(7,402) GammaGeneralProc(2,16)
+G5_SLAB_WALK neutron processes: UserSpecialCut(7,402) nKiller(7,403) nCapture(4,131) neutronInelastic(4,121) hadElastic(4,111) Decay(6,201)
+G5_LIBS geant4=/tmp/g5install/bo-pgo-tls-name-g4/lib dd4hep=/tmp/g5install/bo-pgo-tls-name-dd4hep/lib
+G5_WINDOW off
+G5_ALLOCATOR pid=116 maps=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14 malloc=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14
+G5_DDSIM_DONE rc=0 wall_s=2249.911 user_s=34344.870 sys_s=42.580 events=1024 threads=16
+G5_SLAB_WALK gamma tracks=461828007 geant4_steps=1954389222 walks=365315205 planes_crossed=5680451782 located_in_other_volume=0 stopped_at_window=0
+G5_SLAB_WALK neutron tracks=28635223 geant4_steps=1112641803 walks=182320763 planes_crossed=3202927774 located_in_other_volume=0 stopped_at_window=0

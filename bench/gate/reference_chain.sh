@@ -19,8 +19,18 @@
 # G5_WINDOW=<ns>: the readout window of decision 0010 (docs/benchmarks/readout_window.md). Every Geant4 output is
 # passed through bench/window/readout_window (G5_WINDOW_BIN) into the chain directory, in place of the link, so
 # that no later stage sees an item past the window. A gate needs the same value for both samples.
+#
+# G5_WINDOW_TRUTH=birth (default, the rule of decision 0010) or keep-rule (readout_window --keep-rule).
+# G5_REF_STAGES: the stages to run, default "digi pandora tables". "digi" is enough for the tracking and truth tables.
 g4="${1:?g4 dir}"; chain="${2:?chain dir}"; res="${3:?result dir}"; sums="${4:?summary dir}"; input="${5:?input dir}"
 shift 5
+case "${G5_WINDOW_TRUTH:-birth}" in
+    birth) truth=() ;;
+    keep-rule) truth=(--keep-rule) ;;
+    *) echo "G5_WINDOW_TRUTH is birth or keep-rule"; exit 2 ;;
+esac
+stages="${G5_REF_STAGES:-digi pandora tables}"
+case "$stages" in digi | "digi pandora tables") ;; *) echo "G5_REF_STAGES: 'digi' or 'digi pandora tables'"; exit 2 ;; esac
 mkdir -p "/tmp/g5_g4data_$USER" && touch "/tmp/g5_g4data_$USER/.complete"
 source "$(dirname "${BASH_SOURCE[0]}")/../jobs/node_setup.sh"
 here="$G5_REPO_DIR/bench/chain"
@@ -48,7 +58,7 @@ if [ -n "${G5_WINDOW:-}" ]; then
     for r in "$@"; do
         u="$d/$((r - off))"
         rm -f "$u/edm4hep.root" "$u/window.json"   # never write through a link of an earlier chain
-        ( inimage "$G5_WINDOW_BIN" "$g4/run_$r/edm4hep.root" "$u/edm4hep.tmp.root" --window "$G5_WINDOW" --stats "$u/window.json" \
+        ( inimage "$G5_WINDOW_BIN" "$g4/run_$r/edm4hep.root" "$u/edm4hep.tmp.root" --window "$G5_WINDOW" "${truth[@]}" --stats "$u/window.json" \
               > "$res/window_$r.log" 2>&1 && mv "$u/edm4hep.tmp.root" "$u/edm4hep.root" ) &
         pids+=($!)
     done
@@ -64,7 +74,7 @@ up="$( { for r in "$@"; do
             cat "$g4/run_$r/.done" 2>/dev/null || echo "no marker for run $r"
             stat -L -c "%s %Y" "$g4/run_$r/edm4hep.root"
         done; echo "commit=$G5_GIT_COMMIT events=$ev threads=$threads offset=$off units=$units"
-        [ -z "${G5_WINDOW:-}" ] || echo "window=$G5_WINDOW $(sha256sum < "$G5_WINDOW_BIN")"
+        [ -z "${G5_WINDOW:-}" ] || echo "window=$G5_WINDOW truth=${G5_WINDOW_TRUTH:-birth} $(sha256sum < "$G5_WINDOW_BIN")"
         echo "cml=$(git -C "$G5_CML_REPO" rev-parse HEAD 2>/dev/null || echo unknown)"
         git -C "$G5_CML_REPO" status --porcelain 2>/dev/null | sha256sum
         git -C "$G5_CML_REPO" diff HEAD 2>/dev/null | sha256sum
@@ -112,8 +122,8 @@ stage() {  # stage <stage> [make_config options]
 prev=start
 reuse_ok="${G5_REUSE:-0}"
 stage digi --set threads="$threads"
-stage pandora --set work_root="$G5_SCRATCH/ref/pwork/$host" --set merge_slices=false --set processes=8
-stage tables
+[ "$stages" = digi ] || stage pandora --set work_root="$G5_SCRATCH/ref/pwork/$host" --set merge_slices=false --set processes=8
+[ "$stages" = digi ] || stage tables
 stamp "summaries"
 pids=(); ids=()
 for r in "$@"; do
