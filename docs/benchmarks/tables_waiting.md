@@ -1,6 +1,8 @@
 # Why the tables stage waits
 
-Tables take 3.65 node-ms per event in the [repeated chain](chain_repeat.md), and 1.7 of it is waiting. That is the part of the
+With the [two changes](#the-two-changes) that came out of this study, the tables take 1.94 node-ms per event in the chain.
+
+Before, they took 3.65 in the [repeated chain](chain_repeat.md), and 1.7 of it was waiting. That is the part of the
 run time that its CPU time, spread over two cores per run, doesn't cover. We measured two causes.
 
 1. A run uses about one core, and 64 runs share 128 cores. In the chain it was 0.95 to 0.96 CPU-seconds per second. The main
@@ -37,8 +39,37 @@ between reclaim, compaction and other kernel work. The node also keeps a history
 memory than the one before. The repeated arm was slow again, so the order doesn't explain the fast ones.
 
 In the chain the system time is 93 to 132 s per run, also with the cached pages dropped before the stage. The tables logs
-place the extra time in the truth tables. We haven't run the chain with the setting. That is, the chain's slow state being the same
-one is an inference from the same kind of time in the same kind of step.
+place the extra time in the truth tables. With the setting in the chain the system time is 19 s
+per run, which supports that it is the same slow state.
+
+## The two changes
+
+1. The tables script sets `NUMPY_MADVISE_HUGEPAGE=0` before it imports numpy. A value that is already set stays.
+2. The contributions are grouped with a stable sort. The tables of the runs, which packaging reads, are written with LZ4
+   and without dictionaries.
+
+We tested them on one node with 64 runs of 1,024 events. The tables went to scratch, and the published files to the node's memory.
+Before each arm the page cache was filled with other files, as in the chain. In one arm it was dropped again.
+
+| Arm | Job | Tables | System (s per run) | Packaging |
+|---|---|---|---|---|
+| Without the changes | 62962602 | 5.80 | 242 | 1.65 |
+| First change | 62962602 | 2.01 | 17 | 1.75 |
+| First change, cache dropped before each stage | 62962602 | 2.04 | 16 | 1.68 |
+| First change | 62964420 | 2.03 | 17 | 1.76 |
+| Both | 62964420 | 1.84 | 16 | 1.60 |
+| Both, repeated | 62964420 | 1.89 | 17 | 1.77 |
+
+The first change explains nearly all of the gain. With it, dropping the cached pages makes no difference here. The second change
+saves about 0.16 in the tables. Packaging shows no clear gain from either. We didn't add the setting to packaging.
+
+All 660 published files are identical to the reference in every arm. With the first change alone the 320 tables of the runs are identical too. The second changes
+their bytes but not their content, and they grow from 105.7 to 107.8 GB.
+
+In the [chain](chain_repeat.md#faster-tables-no-cache-drop), both changes together give 1.94 in one run on one node.
+
+Job 62964053 stopped after one arm, because the sizes in its check were those of the old encoding. Its times (1.94 and 1.72) are
+not in the table. Job script: `bench/jobs/numpy_pages_role.sh`. Results: `results/tables-pages-2026-12-10/`.
 
 ## Tried without a gain
 
@@ -60,7 +91,7 @@ need 58 s each. This suggests that the runs slow each other down. Only this one 
 - The phase clock and the thread sampler ran in all arms, so the times include their cost.
 - Pandora's clusters, particles and cells are identical for 2 and 3 processes, in 24,576 events.
 - Job 62961264 reached its time limit during the clean-up, after all arms and comparisons had ended.
-- These arms wrote to memory and not to scratch, so 2.01 isn't a chain figure.
+- These arms wrote to memory and not to scratch, so 2.01 isn't a chain figure. The chain gave 1.94 later, with the second change as well.
 
 Scripts: `bench/jobs/tables_wait_role.sh`, `bench/jobs/pandora_processes_role.sh`, `bench/chain/tables_phases.py` and
 `bench/telemetry/thread_states.py`. Results: `results/tables-waiting-2026-12-10/`.

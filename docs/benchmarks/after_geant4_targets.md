@@ -1,7 +1,7 @@
 # Next targets after Geant4
 
-The stages after Geant4 take 14.4 node-ms per event in the [repeated chain](chain_repeat.md). The largest target in a single
-stage is probably a [numpy setting](tables_waiting.md) in the tables. Its gain in the chain isn't measured yet.
+The stages after Geant4 take 13.5 node-ms per event in the [latest chain](chain_repeat.md#faster-tables-no-cache-drop), one run on one node.
+The list below was made from the two chains of 14.4 before it. Target 2, the numpy setting in the tables, is done since then.
 
 All figures are node-ms per event. The sizes are upper bounds: what we'd gain if the named part took no time at all. The numpy
 setting is a difference between jobs instead. The two smaller CPU targets (tables, profile guidance) and the Gaudi histograms
@@ -14,12 +14,12 @@ clustering.
 | Rank | Target | Size | What the size is |
 |---|---|---|---|
 | 1 | One process up to the tables, no intermediate files (R04) | 2.1 | start-up, container ends and idle tails of three stages (1.3), and the CPU for the event files (0.8, from the older profile) |
-| 2 | numpy without huge pages in the tables | 1.6 | 3.65 in the chain against 2.01 in job 62961264, which wrote to memory. Within that job the setting saves 2.4 to 2.6 |
-| 3 | Packaging outside its CPU | 1.1 | start-up, waiting, container ends and idle tail. It uses numpy too, and we haven't tested target 2 there |
+| 2 | numpy without huge pages in the tables (done) | 1.6 | 3.65 in the chain against 2.01 in job 62961264, which wrote to memory. In the chain the tables now take [1.94](tables_waiting.md#the-two-changes), with part of target 7 |
+| 3 | Packaging outside its CPU | 1.1 | start-up, waiting, container ends and idle tail. Without the cache drop packaging took 2.25 in the latest chain, with twice the system time |
 | 4 | Pandora's cone clustering | 0.8 | its CPU |
 | 5 | The set-up script in the containers | 0.7 | from the older profile |
 | 6 | Pandora and the tables of a run in one container, without waiting for the other runs | 0.65 | Pandora's idle tail (0.39) and container end, and the tables' start-up (0.25). Part of target 1 |
-| 7 | Less CPU in the tables and packaging: contributions, encoding of the intermediate files | 0.3 | 0.13 and 0.10 in the tables, 0.07 in packaging, from a test on one process |
+| 7 | Less CPU in the tables and packaging: contributions, encoding of the intermediate files | 0.3 | 0.13 and 0.10 in the tables, 0.07 in packaging, from a test on one process. Done in part: the tables gained about 0.16, and packaging showed no clear gain |
 | 8 | Profile-guided build of PandoraSDK and LCContent (R03) | 0.2 | 10% of the code's 2.2, the gain Geant4 had from [the same step](build_level.md). These libraries already have link-time optimisation |
 | 9 | Histogram fits and performance files of tracking | 0.2 | their CPU, from the older profile |
 | 10 | Histograms that Gaudi keeps in Pandora | 0.03 | assumes a fixed cost per process, as they are written once at its end. The earlier 0.25 came from processes of 64 events, and production-like ones have 512 |
@@ -29,7 +29,7 @@ Geant4 job.
 
 ## The repeated chain
 
-These are means of two jobs with the new particle writer. Each ran 64 runs of 1,024 events on one node. Waiting is negative for
+These are from before the changes to the tables. They are means of two jobs with the new particle writer. Each ran 64 runs of 1,024 events on one node. Waiting is negative for
 tracking, because its 256 threads use both hardware threads of a core.
 
 | Stage | Outer | Start-up | CPU | Waiting | Container end | Idle tail |
