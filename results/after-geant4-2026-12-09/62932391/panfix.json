@@ -1,0 +1,119 @@
+{
+ "schema": "geant5-chain-stage/1",
+ "stage": "pandora",
+ "label": "panfix",
+ "date_utc": "2026-12-09T22:14:33Z",
+ "slurm_job_id": "62932391",
+ "host": "nid004338",
+ "git_commit": "2e6423be9799c16f26a332c402f9fc0d85da0c81",
+ "image": "ghcr.io/opendatadetector/colliderml-reco:20261127",
+ "cml_repo": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp3/cml",
+ "cml_commit": "8e27d4c3dfddd14c4b2ff91989fbce837ba5d9a3",
+ "config": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/runs/62932391/cfg_panfix.yaml",
+ "runs_dir": "/pscratch/sd/d/danieltm/geant5_wp8/prof_62932391/panfix/runs",
+ "podman_extra": "",
+ "cache_dir": "/global/cfs/cdirs/m4958/usr/danieltm/ColliderML/software/colliderml-prod-container/.cache",
+ "one_container": false,
+ "units": 2,
+ "units_ok": 2,
+ "concurrency": 2,
+ "events_per_unit": 8,
+ "events_total": 16,
+ "wall_s_first_start_to_last_exit": 19.57,
+ "events_per_node_hour_outer": 2943.4,
+ "node_ms_per_event_outer": 1223.059,
+ "events_per_node_hour_in_process": 3595.8,
+ "node_ms_per_event_in_process": 1001.155,
+ "cpu_s_per_event": 1.5767,
+ "cpu_node_ms_per_event": 12.318,
+ "node_busy_cpu_s_per_event": 20.0919,
+ "node_busy_cpu_node_ms_per_event": 156.968,
+ "node_busy_core_fraction": 0.0642,
+ "node_busy_fraction_of_128_cores": 0.1283,
+ "node_iowait_s_per_event": 1.5956,
+ "process_wall_s_mean": 16.0,
+ "process_wall_s_max": 16.1,
+ "container_overhead_s_mean": 3.5,
+ "peak_rss_gib_per_unit_max": 1.98,
+ "peak_rss_gib_per_node": 25.85,
+ "peak_node_used_gib": 21.57,
+ "peak_shmem_gib": 0.12,
+ "per_unit": [
+  {
+   "unit": 0,
+   "container_start": 1796854452.4978836,
+   "container_end": 1796854472.0526843,
+   "rc_container": 0,
+   "rc": 0,
+   "start": 1796854455.5748034,
+   "end": 1796854471.6291032,
+   "wall_s": 16.05429983139038,
+   "user_s": 9.817284,
+   "sys_s": 2.774575,
+   "maxrss_kb": 2053556
+  },
+  {
+   "unit": 1,
+   "container_start": 1796854452.5173159,
+   "container_end": 1796854472.055491,
+   "rc_container": 0,
+   "rc": 0,
+   "start": 1796854455.643294,
+   "end": 1796854471.625957,
+   "wall_s": 15.982662916183472,
+   "user_s": 9.767469,
+   "sys_s": 2.867492,
+   "maxrss_kb": 2079096
+  }
+ ],
+ "series_columns": [
+  "t",
+  "busy_jiffies",
+  "iowait_jiffies",
+  "user_rss_kb",
+  "node_used_kb",
+  "shmem_kb"
+ ],
+ "series": [
+  [
+   1796854452.4874818,
+   259501879,
+   15023,
+   427472,
+   44979072,
+   805608
+  ],
+  [
+   1796854457.6133046,
+   259508224,
+   15957,
+   2750508,
+   45317424,
+   818192
+  ],
+  [
+   1796854462.744564,
+   259514617,
+   16653,
+   10835228,
+   49839820,
+   869164
+  ],
+  [
+   1796854467.8777895,
+   259522905,
+   17531,
+   21141704,
+   60068800,
+   915832
+  ]
+ ],
+ "series_base": [
+  1796854452.4667482,
+  259501872,
+  15023,
+  427472,
+  44979600,
+  805604
+ ]
+}

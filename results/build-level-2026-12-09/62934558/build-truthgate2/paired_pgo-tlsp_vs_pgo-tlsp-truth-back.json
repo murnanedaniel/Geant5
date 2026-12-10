@@ -1,0 +1,21 @@
+{
+ "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62934558/build-truthgate2/plugin_gate_pgo-tlsp",
+ "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62934558/build-truthgate2/plugin_gate_pgo-tlsp-truth-back",
+ "workers": 32,
+ "loop": {
+  "pairs": 32,
+  "reference_s": 5638.902,
+  "candidate_s": 5636.763,
+  "ratio_of_sums": 0.99962,
+  "mean_log_ratio": -0.0002,
+  "stderr_log_ratio": 0.00339
+ },
+ "event": {
+  "pairs": 224,
+  "reference_s": 4925.654,
+  "candidate_s": 4925.482,
+  "ratio_of_sums": 0.99997,
+  "mean_log_ratio": -0.00036,
+  "stderr_log_ratio": 0.00125
+ }
+}

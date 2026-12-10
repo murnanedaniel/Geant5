@@ -33,3 +33,19 @@ reference of 100k events with common random numbers; no pull requests go to offi
 Geant4 ledger rows are withdrawn (issue 12).
 
 Research node-hours since the restart: about 3. The running total is kept here.
+
+## 2026-12-09
+
+| Item | Job | Result |
+|---|---|---|
+| Stages after Geant4, changed code, one packed chain | 62938932 | 25.1 node-ms per event against 39.0 for the earlier layouts the same day; published files of runs 0 to 15 byte-identical |
+| Chain total | | 260.2 node-ms per event, 7.2 times the budget (274.5 before) |
+| 25 ns limit, long run on the full build stack | 62936784 | 141.6 node-ms per event against 183.5; 8-run gate 0 fail, 80 runs in progress, not in the total |
+| Slab walk in the ECal, timing screen | 62937065 | 13.1% of Geant4 CPU; 8-run gate 0 fail, with a small shift in calorimeter cells under study |
+| Photon-only G4HepEm with Woodcock tracking | 62931561 | Not accepted: 2 of 66 quantities fail at 80 runs |
+| Null field in the calorimeters | 62934587, 62936337 | 9.8% of Geant4 CPU; both gates invalid because the option did not reach the container; rerun as 62938086 |
+| Two passes, calorimeter showers on GPUs, screen | | 83.8 node-ms per event against 151.0; physics gate not passed |
+
+Scratch passed its quota today, at 248%. Several agents had removed outputs of their own jobs without asking the PI.
+Rule since then: output of a finished job is deleted only with the PI's approval, and new gates keep their event data
+in node-local space.

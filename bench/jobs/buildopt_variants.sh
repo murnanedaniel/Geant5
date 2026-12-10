@@ -11,7 +11,7 @@
 #   V_PRELOAD_G4  1: the run preloads the Geant4 libraries of the build
 #   V_DD_PATCH  one more DD4hep patch, path in the repository
 #   V_LATE      stop tracks past this retarded time in ns (--late-limit of bench/bench.py): changes the
-#               output past the readout window, so the bit-by-bit gate does not apply
+#               output past the readout window: the reference of a bitwise gate needs the same limit
 #   V_WALK      gamma, neutron or both: --slab-walk of bench/bench.py (docs/benchmarks/integrate_out.md)
 #   V_G4_TAR    a Geant4 install prefix made outside the build (post-link layout), as a tar
 #               file holding bo-<variant>-g4; the DD4hep is that of V_BUILD_OF
@@ -51,6 +51,12 @@ variant() {
          V_CMAKE="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DGEANT4_BUILD_TLS_MODEL=initial-exec -DDD4HEP_IGNORE_GEANT4_TLS=True"
          V_CXX="$nointerp -fprofile-use -fprofile-correction -Wno-missing-profile -Wno-error=coverage-mismatch" ;;
     pgo-tlsp) V_BUILD_OF=pgo-tls; V_PRELOAD_G4=1 ;;
+    # Truth record that stops at the calorimeter entry (decision 0009), on that build: the handler of
+    # bench/plugin/src/Geant5CaloTruth.cpp with the stock rule (control), with back-scattered particles
+    # that left a tracker hit, and without any particle born at or beyond the calorimeters.
+    pgo-tlsp-truth-all) V_BUILD_OF=pgo-tls; V_PRELOAD_G4=1; V_RUN_ENV="G5_CALO_TRUTH=all" ;;
+    pgo-tlsp-truth-back) V_BUILD_OF=pgo-tls; V_PRELOAD_G4=1; V_RUN_ENV="G5_CALO_TRUTH=backscatter" ;;
+    pgo-tlsp-truth-none) V_BUILD_OF=pgo-tls; V_PRELOAD_G4=1; V_RUN_ENV="G5_CALO_TRUTH=none" ;;
     # (c) post-link layout with BOLT. bolt-base is lto-link linked with relocations kept and
     # without GCC's split of functions into hot and cold parts, which BOLT cannot rewrite.
     # bolt is bolt-base with its Geant4 libraries rewritten by llvm-bolt from the profile of
@@ -91,6 +97,14 @@ variant() {
     # The same with photons, or photons and neutrons, crossing the ECal slabs without a Geant4 step per plane.
     pgo-tlsp-name-tbbmalloc-w25-walkg) V_BUILD_OF=pgo-tls-name; V_PRELOAD_G4=1; V_PRELOAD=$tbb; V_LATE=25.5; V_WALK=gamma ;;
     pgo-tlsp-name-tbbmalloc-w25-walk) V_BUILD_OF=pgo-tls-name; V_PRELOAD_G4=1; V_PRELOAD=$tbb; V_LATE=25.5; V_WALK=both ;;
+    # The walk on the image build and on the combined build, without and with the time limit.
+    image-walk) V_IMAGE=1; V_WALK=both ;;
+    image-w25) V_IMAGE=1; V_LATE=25.5 ;;
+    image-w25-walk) V_IMAGE=1; V_LATE=25.5; V_WALK=both ;;
+    combined-w25) V_BUILD_OF=combined; V_LATE=25.5 ;;
+    combined-walk) V_BUILD_OF=combined; V_WALK=both ;;
+    combined-w25-walk) V_BUILD_OF=combined; V_LATE=25.5; V_WALK=both ;;
+    pgo-tlsp-name-tbbmalloc-walk) V_BUILD_OF=pgo-tls-name; V_PRELOAD_G4=1; V_PRELOAD=$tbb; V_WALK=both ;;
     # (e) another allocator under the combined build: the TBB allocator that the image ships
     tbbmalloc) V_BUILD_OF=combined; V_PRELOAD=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2 ;;
     *) echo "unknown variant $1" >&2; return 1 ;;

@@ -1,0 +1,100 @@
+{
+ "original": {
+  "digiECalBarrelCollection": {
+   "pfos": [],
+   "calo_clusters": [],
+   "calo_cells": [],
+   "cluster_hits": 2737976,
+   "id_0": 0
+  },
+  "digiECalEndcapCollection": {
+   "pfos": [],
+   "calo_clusters": [],
+   "calo_cells": [],
+   "cluster_hits": 2810075,
+   "id_0": 0
+  },
+  "digiHCalBarrelCollection": {
+   "pfos": [],
+   "calo_clusters": [],
+   "calo_cells": [],
+   "cluster_hits": 3595903,
+   "id_0": 0
+  },
+  "digiHCalEndcapCollection": {
+   "pfos": [],
+   "calo_clusters": [],
+   "calo_cells": [],
+   "cluster_hits": 3529114,
+   "id_0": 0
+  }
+ },
+ "faulty": {
+  "digiECalBarrelCollection": {
+   "pfos": [],
+   "calo_clusters": [
+    "cell_ids"
+   ],
+   "calo_cells": [],
+   "cluster_hits": 2737976,
+   "id_0": 797060
+  },
+  "digiECalEndcapCollection": {
+   "pfos": [],
+   "calo_clusters": [
+    "cell_ids"
+   ],
+   "calo_cells": [],
+   "cluster_hits": 2810075,
+   "id_0": 811925
+  },
+  "digiHCalBarrelCollection": {
+   "pfos": [],
+   "calo_clusters": [
+    "cell_ids"
+   ],
+   "calo_cells": [],
+   "cluster_hits": 3595903,
+   "id_0": 38625
+  },
+  "digiHCalEndcapCollection": {
+   "pfos": [],
+   "calo_clusters": [
+    "cell_ids"
+   ],
+   "calo_cells": [],
+   "cluster_hits": 3529114,
+   "id_0": 110132
+  }
+ },
+ "fixed": {
+  "digiECalBarrelCollection": {
+   "pfos": [],
+   "calo_clusters": [],
+   "calo_cells": [],
+   "cluster_hits": 2737976,
+   "id_0": 0
+  },
+  "digiECalEndcapCollection": {
+   "pfos": [],
+   "calo_clusters": [],
+   "calo_cells": [],
+   "cluster_hits": 2810075,
+   "id_0": 0
+  },
+  "digiHCalBarrelCollection": {
+   "pfos": [],
+   "calo_clusters": [],
+   "calo_cells": [],
+   "cluster_hits": 3595903,
+   "id_0": 0
+  },
+  "digiHCalEndcapCollection": {
+   "pfos": [],
+   "calo_clusters": [],
+   "calo_cells": [],
+   "cluster_hits": 3529114,
+   "id_0": 0
+  }
+ }
+}

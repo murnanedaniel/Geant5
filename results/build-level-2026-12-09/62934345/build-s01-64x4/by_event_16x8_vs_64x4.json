@@ -1,0 +1,18 @@
+{
+ "reference": "../runs/exact/62934345/build-s01-16x8/fingerprint_layoutgate_16x8.json",
+ "candidate": "../runs/exact/62934345/build-s01-64x4/fingerprint_layoutgate_64x4.json",
+ "events_per_file": [
+  16,
+  4
+ ],
+ "events_compared": 64,
+ "events_skipped_other_seed": 192,
+ "events_differing": 0,
+ "first_differing_events": [],
+ "events_only_in_reference": 0,
+ "events_only_in_candidate": 0,
+ "collections_per_event": [
+  37
+ ],
+ "identical": true
+}

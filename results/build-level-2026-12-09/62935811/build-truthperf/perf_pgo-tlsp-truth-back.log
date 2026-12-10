@@ -1,0 +1,56 @@
+[23:10:39 nid004170] perf record: 64 events, 16 threads, cpus 16-31
+[ perf record: Woken up 396 times to write data ]
+[ perf record: Captured and wrote 108.726 MB /pscratch/sd/d/danieltm/geant5_wp2/62935811/perf_pgo-tlsp-truth-back/perf.data (2843415 samples) ]
+[23:13:14 nid004170] copy shared objects out of the image
+169M	/pscratch/sd/d/danieltm/geant5_wp2/62935811/perf_pgo-tlsp-truth-back/symfs
+[23:13:22 nid004170] perf report for the event loop, time window 78743.068,78850.981
+ 25.03%  navigation
+ 18.23%  EM physics
+  9.53%  hadronic physics
+  8.94%  stepping and tracking kernel
+  6.86%  DD4hep actions and hits
+  6.51%  field propagation
+  5.16%  field evaluation (DD4hep)
+  3.89%  random numbers and CLHEP
+  3.81%  transportation process
+  2.35%  solids
+  1.89%  libm
+  1.86%  particles and materials
+  1.75%  libc (malloc, memcpy)
+  1.09%  math, tables and utilities
+  0.85%  C++ runtime
+  0.62%  physics lists
+  0.55%  process management
+  0.52%  output and ROOT I/O
+  0.21%  decay
+  0.20%  benchmark plugin
+  0.07%  thread-local storage access
+  0.04%  kernel and unresolved
+  0.02%  other physics (unplaced)
+-- classes
+ 11.69%  G4Navigator                              navigation
+  6.66%  G4SteppingManager                        stepping and tracking kernel
+  6.07%  G4UrbanMscModel                          EM physics
+  5.98%  libDDG4.so.1.32                          DD4hep actions and hits
+  4.23%  G4VoxelNavigation                        navigation
+  4.21%  G4VEnergyLossProcess                     EM physics
+  3.89%  libCLHEP-2.4.7.2.so                      random numbers and CLHEP
+  3.84%  G4ClassicalRK4                           field propagation
+  3.55%  G4Transportation                         transportation process
+  3.13%  G4TouchableHistory                       navigation
+  2.73%  libDDCore.so.1.32                        field evaluation (DD4hep)
+  2.43%  libDDG4.so.1.32                          field evaluation (DD4hep)
+  2.23%  G4GammaGeneralProcess                    EM physics
+  1.96%  G4NormalNavigation                       navigation
+  1.96%  G4UrbanFluctuation                       EM physics
+  1.89%  libm.so.6                                libm
+  1.75%  libc.so.6                                libc (malloc, memcpy)
+  1.64%  G4ChordFinderDelegate                    field propagation
+  1.51%  G4PropagatorInField                      navigation
+  1.50%  G4HadronicProcess                        hadronic physics
+  1.48%  G4NucleiModel                            hadronic physics
+  0.96%  G4Box                                    solids
+  0.87%  G4CrossSectionDataStore                  hadronic physics
+  0.87%  G4VMultipleScattering                    EM physics
+  0.85%  libstdc++.so.6                           C++ runtime
+[23:14:22 nid004170] perf done

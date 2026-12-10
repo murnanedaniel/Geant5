@@ -1,0 +1,16 @@
+particles        rows 256 -> 256  columns 30
+tracker_simhits  rows 256 -> 256  columns 16
+tracker_hits     rows 256 -> 256  columns 25
+tracks           rows 256 -> 256  columns 32
+truth_tracks     rows 256 -> 256  columns 32
+calo_cells       rows 256 -> 256  columns 10
+vertices         rows 256 -> 256  columns 23
+truth_tracks schema ['event_id', 'd0', 'z0', 'phi', 'theta', 'qop', 'majority_particle_id', 'hit_ids', 'track_id', 't', 'hit_outlier', 'cov_d0_d0']
+truth_tracks n_measurements  n 12639 -> 12493  mean 13.228 -> 13.114
+truth_tracks n_holes         n 12639 -> 12493  mean 0.020 -> 0.041
+truth_tracks chi2            n 12639 -> 12493  mean 446.691 -> 3817.667
+truth_tracks ndf             n 12639 -> 12493  mean 23.079 -> 22.913
+cell contributions 12455698 -> 8334390 energy sum 6312.1044921875 6312.1044921875
+vertices classification 339 339 differ 5
+vertices contamination 339 339 differ 155
+vertices truth_match_ratio 339 339 differ 155

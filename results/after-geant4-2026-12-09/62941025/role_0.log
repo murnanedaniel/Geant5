@@ -1,0 +1,25 @@
+pipeline code: 9bb5c215c543e9daa915d0b6f94190cc919ebc36
+[01:58:30 nid004170] stage tables
+{"schema": "geant5-chain-stage/1", "stage": "tables", "label": "tables", "date_utc": "2026-12-10T01:59:48Z", "slurm_job_
+[01:59:48 nid004170] stage tables rc=0, /tmp   25G
+fingerprinted 80 files, 0 errors, 0 unreadable branches -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/runs/62941025/fp_tables.json.gz
+identical: 80 of 80 files, 1440 items, 0 unreadable; parquet byte-identical 0 of 80; missing 0, extra 0
+[02:00:14 nid004170] stage package
+{"schema": "geant5-chain-stage/1", "stage": "package", "label": "package", "date_utc": "2026-12-10T02:01:23Z", "slurm_jo
+[02:01:23 nid004170] stage package rc=0, /tmp   55G
+fingerprinted 170 files, 0 errors, 0 unreadable branches -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/runs/62941025/fp_package.json.gz
+identical: 170 of 170 files, 3876 items, 0 unreadable; parquet byte-identical 170 of 170; missing 0, extra 0
+page cache drop: 975 files in 4.6 s; before: free 413 GiB, page cache 66 GiB; after: free 486 GiB, page cache 3 GiB
+[02:02:14 nid004170] stage cache_drop1
+{"schema": "geant5-chain-stage/1", "stage": "tables", "label": "cache_drop1", "date_utc": "2026-12-10T02:04:00Z", "slurm
+[02:04:00 nid004170] stage cache_drop1 rc=0, /tmp   74G
+page cache drop: 975 files in 15.4 s; before: free 341 GiB, page cache 134 GiB; after: free 478 GiB, page cache 10 GiB
+page cache fill: 63 files in 20.9 s; before: free 478 GiB, page cache 10 GiB; after: free 253 GiB, page cache 219 GiB
+[02:05:01 nid004170] stage cache_full
+{"schema": "geant5-chain-stage/1", "stage": "tables", "label": "cache_full", "date_utc": "2026-12-10T02:08:21Z", "slurm_
+[02:08:21 nid004170] stage cache_full rc=0, /tmp   74G
+page cache drop: 975 files in 1.3 s; before: free 458 GiB, page cache 26 GiB; after: free 477 GiB, page cache 10 GiB
+[02:08:48 nid004170] stage cache_drop2
+{"schema": "geant5-chain-stage/1", "stage": "tables", "label": "cache_drop2", "date_utc": "2026-12-10T02:10:33Z", "slurm
+[02:10:34 nid004170] stage cache_drop2 rc=0, /tmp   74G
+[02:10:43 nid004170] recheck done
