@@ -1,7 +1,7 @@
 # 0011: Geant4 stops late tracks in new productions
 
-Status: pending. Not in force until the PI accepts this record with the [text for the dataset card](../dataset_card_late_limit.md). Date of the PI's answer: 2026-12-10. Decided by:
-Daniel Murnane (PI).
+Status: accepted on 2026-12-10, with the [text for the dataset card](../dataset_card_late_limit.md). Decided by: Daniel Murnane (PI).
+The PI's answer: "Let's go with the 25ns window, but very explicitly document the choice, as with all others".
 
 ## Context
 
@@ -67,7 +67,7 @@ of the last row is outside the gate and reaches 1.02%.
 | Condition of the review | State |
 |---|---|
 | 1. Merged hits near the window, on 1,024 events with the rules of the hit writer. No tracker hit and fewer than 0.1% of the muon hits inside the window may be affected ([criteria and results](../benchmarks/readout_window.md)) | limit alone: failed with 21 tracker hits and 27 muon hits. Rule `visit`: failed with 21 tracker hits. Rule `hit`: passed with none in either system (job 62960231). In 1,024 events with the limit, the action and the record agree on 12,495,401 stops. No track made a step after its stop, and none ended alive before it |
-| 2. This record and the text for the dataset card | open until the PI accepts both. No production with the limit exists yet, so the text is kept in this repository and is required on the first card |
+| 2. This record and the text for the dataset card | met: the PI accepted both on 2026-12-10. No production with the limit exists yet, so the text is kept in this repository and is required on the first card |
 | 3. Output of the production configuration: the limit and the window are on, every link resolves, and every cell has the sum of its contributions | passed with the rule `hit` on 256 golden events (job 62959729). The collection ids are right for all parents, daughters and owners of hits and contributions |
 
 The run of condition 3 had the window inside the Geant4 job and the truth record in arrays. An earlier version crashed with this combination, and the run used the [corrected one](../benchmarks/readout_window.md).
