@@ -13,6 +13,8 @@
 # arm is expected to need more, and it stops after a stage that exceeds it. An arm's own output is removed at its end,
 # if every stage ended well, all comparisons passed and the result files are there; otherwise it is kept and the job
 # stops. Only the folder that this job made is removed. The job does not start while the folder of another such job exists.
+# G5_MAX_TOTAL_GB, if set, limits the output of this and of other jobs together: the folders chain_repeat_* and numpy_pages_*
+# on scratch. Before each stage, what they hold plus what the stage writes according to the manifest must be within it.
 # After every stage the files are checked against the sizes in G5_MANIFEST (bench/chain/check_written.py), so that a
 # refused write counts as a failure.
 # Compared, content and (published files) bytes: tables of runs 0-15 and chunks 0-15 with WP3's reference, and all 66
@@ -42,10 +44,10 @@ probe() {  # can we still write 4 GB here?
     dd if=/dev/zero of="$S/probe" bs=64M count=64 conv=fsync 2> "$T/probe" && [ "$(stat -c %s "$S/probe")" = 4294967296 ] ||
         { cat "$T/probe"; die "cannot write to scratch"; }
     tail -1 "$T/probe"; unlink "$S/probe"; }
-held() { python3 - "$S" <<'P'
+held() { python3 - "${@:-$S}" <<'P'
 import os, sys
 seen, s = set(), 0
-for r, _, f in os.walk(sys.argv[1]):
+for r, _, f in (w for d in sys.argv[1:] for w in os.walk(d)):
     for x in f:
         st = os.lstat(os.path.join(r, x))
         if st.st_ino not in seen:
@@ -53,8 +55,22 @@ for r, _, f in os.walk(sys.argv[1]):
 print(round(s / 1e9))
 P
 }
+room() {  # room <stage>: stop before writing if the total would go above the limit
+    [ -n "${G5_MAX_TOTAL_GB:-}" ] || return 0
+    local d=() o now new; for o in "$G5_SCRATCH"/chain_repeat_* "$G5_SCRATCH"/numpy_pages_*; do [ -d "$o" ] && d+=("$o"); done
+    now="$(held "${d[@]}")"
+    new="$(python3 - "$here" "$G5_MANIFEST" "$1" <<'P'
+import json, math, sys
+sys.path.insert(0, sys.argv[1])
+from check_written import stage_of
+print(math.ceil(sum(n for f, n in json.load(open(sys.argv[2])).items() if stage_of(f) == sys.argv[3]) / 1e9))
+P
+)"
+    [ -n "$now" ] && [ -n "$new" ] && [ "$new" -gt 0 ] || die "can't tell how much stage $1 will write"
+    echo "before $1: $now GB held in ${#d[@]} folders, $new GB to write, limit $G5_MAX_TOTAL_GB" | tee -a "$res/scratch.txt"
+    [ $((now + new)) -le "$G5_MAX_TOTAL_GB" ] || die "stage $1 would bring the total to $((now + new)) GB, nothing written, output so far kept in $S"; }
 stage() {  # stage <arm> <stage> <units> <concurrency> <events per unit> [podman options]
-    local tag="$1_$2" d="$S/$1/runs"; stamp "stage $tag"
+    local tag="$1_$2" d="$S/$1/runs"; stamp "stage $tag"; room "$2"
     if [ -n "$dry" ]; then echo "would run units $3, $4 at once, podman options: ${6:-none}; $(wc -l < "$res/cfg_$tag.yaml") config lines"; return; fi
     if [ "$1" = nodrop ]; then grep -E "^(MemFree|Cached)" /proc/meminfo | sed "s/^/before $tag, no drop: /" | tee -a "$res/page_cache.txt"
     else python3 "$here/page_cache.py" drop "$d" | tee -a "$res/page_cache.txt"; fi
@@ -81,6 +97,13 @@ for a in $arms; do
         --set event_tracks=true --set "event_io_dir=$T/io"
     cfg tables; cfg package
     arrow="-e ARROW_DEFAULT_MEMORY_POOL=system -e OMP_NUM_THREADS=2 -e ARROW_IO_THREADS=2"
+    if [ -n "${G5_MAX_TOTAL_GB:-}" ]; then    # the whole arm must fit, before its first file
+        python3 - "$G5_MANIFEST" "$(held $(ls -d "$G5_SCRATCH"/chain_repeat_* "$G5_SCRATCH"/numpy_pages_* 2> /dev/null))" "$G5_MAX_TOTAL_GB" <<'P' || die "arm $a doesn't fit"
+import json, math, sys
+new, now, most = math.ceil(sum(json.load(open(sys.argv[1])).values()) / 1e9), int(sys.argv[2]), int(sys.argv[3])
+print("arm: %d GB held, %d GB to write, %d in total, limit %d" % (now, new, now + new, most)); sys.exit(now + new > most)
+P
+    fi
     [ -n "$dry" ] || probe
     stage "$a" digi 0-$((N - 1)) $N $EV "$x"
     stage "$a" pandora 0-$((N - 1)) $N $EV
