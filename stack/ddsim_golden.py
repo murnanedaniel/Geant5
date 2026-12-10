@@ -84,6 +84,9 @@ def parse_args(argv=None):
                     help="with --range-census: check the random engine for every N-th neutral track id")
     ap.add_argument("--late-observe", type=float, default=0.0, metavar="NS",
                     help="change nothing, but print every tracker hit that --late-limit NS would cut short")
+    ap.add_argument("--hit-record", default=None, metavar="DIR",
+                    help="change nothing, but write every tracker and muon hit with all its steps and with those up to 25.5 ns "
+                         "(G5HitRecordAction of bench/plugin, read by bench/window/hit_record_check.py)")
     ap.add_argument("--late-defer", action="store_true",
                     help="test mode of --late-limit: track those tracks after all others instead of stopping them")
     ap.add_argument("--readout-window", type=float, default=0.0, metavar="NS",
@@ -226,7 +229,7 @@ def build(a):
         raise SystemExit("--slab-walk is not tested with --hepem or --suspend-test")
     if (a.bench_json or a.kill_calo or a.suspend_test or a.slab_trace or a.late_limit > 0 or a.late_observe > 0
             or a.slab_walk or a.range_census or a.electron_manager or a.zero_field or a.zero_field_study
-            or a.readout_window > 0 or a.time_output):
+            or a.readout_window > 0 or a.time_output or a.hit_record):
         # Load the plugin library here, in the main thread. Left to the plugin service, the
         # first load happens inside the worker threads and the run can hang before the
         # first event.
@@ -277,6 +280,10 @@ def build(a):
     if a.kill_calo:
         # First in the stepping sequence. Setting sim.action.step again appends.
         sim.action.step = ("G5KillCaloAction/G5KillCalo", {})
+    if a.hit_record:
+        # Before the action of --late-limit, which changes the status of the track.
+        os.makedirs(a.hit_record, exist_ok=True)
+        sim.action.step = ("G5HitRecordAction/G5HitRecord", {"Limit": a.late_limit or 25.5, "OutDir": os.path.abspath(a.hit_record)})
     if a.late_limit > 0:
         # The property is in the units of Geant4, in which 1 ns is 1.
         late = {"Limit": a.late_limit, "Defer": int(a.late_defer)}
@@ -355,6 +362,9 @@ def main(argv=None):
     if a.readout_window > 0 or a.time_output:
         import ctypes
         ctypes.CDLL("libGeant5Bench.so").g5_readout_report()
+    if a.hit_record:
+        import ctypes
+        ctypes.CDLL("libGeant5Bench.so").g5_hit_record_report()
     if a.late_observe > 0:
         import ctypes
         ctypes.CDLL("libGeant5Bench.so").g5_window_observe_report()

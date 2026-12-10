@@ -96,6 +96,28 @@ measured it, as described below.
 
 The reference and the candidate of a gate pass the same program with the same setting.
 
+### Merged hits: criteria fixed before the run
+
+The external review of the limit asks for a new measurement of the merged hits. The earlier one below (`--late-observe`) doesn't follow
+the hit writer in two points. DD4hep takes the start time once, from the first step, and Geant4 has already moved it to the end
+of that step. And DD4hep closes a hit in the sensitive detector, which sees only steps above 1 keV.
+
+`--hit-record` of `stack/ddsim_golden.py` follows these rules. It changes nothing and writes every tracker and muon hit twice. The
+first version has all steps, and the second only those up to the step that takes the track past 25.5 ns. The second is what a run with the limit stores.
+`bench/window/hit_record_check.py` reads the record.
+
+We fixed these criteria on 2026-12-10, before the run:
+
+| Question | Pass when |
+|---|---|
+| Does the measurement count? | with all steps, every hit has the energy, time, position and path length of the file of the same run, bit by bit. The hits inside 25 ns are those of `readout_window` |
+| Tracker, 1,024 events of stock Geant4 | no hit inside the window is changed, added or lost |
+| Muon system, same events | fewer than 0.1% of the hits inside the window are changed, added or lost |
+| Reason | every one of these hits has steps past the limit and loses energy without them |
+
+Hits that start past the limit are included. If the first row fails, the measurement doesn't count. If another row fails, the limit
+isn't accepted. In a second run with the limit on, no recorded hit may have a step past the limit. This tests the record itself.
+
 ### Late tracks stopped against late tracks deferred
 
 Two modes share every random number of the early tracks. With the limit, late tracks are stopped. With
