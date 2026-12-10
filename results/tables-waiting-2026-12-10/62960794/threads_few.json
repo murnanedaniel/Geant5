@@ -1,0 +1,138 @@
+{
+ "samples": 149,
+ "seconds": 74.57353901863098,
+ "states": [
+  [
+   "other S futex_wait_queue",
+   10341
+  ],
+  [
+   "main R ",
+   844
+  ],
+  [
+   "other I cl_sync_io_wait",
+   117
+  ],
+  [
+   "other R ",
+   93
+  ],
+  [
+   "main S futex_wait_queue",
+   78
+  ],
+  [
+   "other I 0",
+   9
+  ],
+  [
+   "main S request_wait_answer",
+   8
+  ],
+  [
+   "main D dvsipc_wait_for_response",
+   4
+  ],
+  [
+   "main S 0",
+   4
+  ],
+  [
+   "other S 0",
+   3
+  ],
+  [
+   "main D folio_wait_bit_common",
+   2
+  ],
+  [
+   "main D 0",
+   1
+  ],
+  [
+   "other I futex_wait_queue",
+   1
+  ]
+ ],
+ "threads_running": {
+  "0": 63,
+  "1": 819,
+  "2": 59
+ },
+ "thread_totals_columns": [
+  "user_s",
+  "sys_s",
+  "run_queue_s",
+  "minflt",
+  "majflt"
+ ],
+ "thread_totals": {
+  "main": [
+   399.08,
+   16.69,
+   4.18,
+   1047966,
+   4153
+  ],
+  "other": [
+   9.53,
+   33.9,
+   0.35,
+   15067,
+   28
+  ]
+ },
+ "threads": 152,
+ "wchan_unreadable": 0,
+ "vmstat": {
+  "nr_free_pages": -11128996,
+  "nr_zone_inactive_anon": 3206080,
+  "nr_zone_active_anon": 19790,
+  "nr_zone_inactive_file": 5859934,
+  "nr_zone_active_file": 1803734,
+  "nr_zone_unevictable": 17,
+  "nr_mlock": 17,
+  "numa_hit": 14189715,
+  "numa_local": 14189667,
+  "numa_other": 48,
+  "nr_inactive_anon": 3206080,
+  "nr_active_anon": 19790,
+  "nr_inactive_file": 5859934,
+  "nr_active_file": 1803734,
+  "nr_unevictable": 17,
+  "nr_slab_reclaimable": 2901,
+  "nr_slab_unreclaimable": 585985,
+  "workingset_nodes": -9,
+  "workingset_refault_file": 548,
+  "nr_anon_pages": 364,
+  "nr_mapped": 95,
+  "nr_file_pages": 10889358,
+  "nr_shmem": 3225814,
+  "nr_dirtied": 16160,
+  "nr_written": 16160,
+  "nr_kernel_stack": 800,
+  "nr_page_table_pages": 278,
+  "nr_dirty_threshold": -692897,
+  "nr_dirty_background_threshold": -346025,
+  "pgpgin": 9242,
+  "pgalloc_normal": 26215048,
+  "pgfree": 14740293,
+  "pgactivate": 1896247,
+  "pgfault": 2389349,
+  "pgmajfault": 5366,
+  "pgreuse": 181199,
+  "numa_pte_updates": 2425404,
+  "numa_huge_pte_updates": 3043,
+  "numa_hint_faults": 845354,
+  "numa_hint_faults_local": 661851,
+  "numa_pages_migrated": 219073,
+  "pgmigrate_success": 219073,
+  "thp_migration_success": 175,
+  "unevictable_pgs_culled": 17,
+  "unevictable_pgs_mlocked": 17,
+  "thp_fault_alloc": 22145,
+  "thp_deferred_split_page": 971,
+  "thp_split_pmd": 1074
+ }
+}
