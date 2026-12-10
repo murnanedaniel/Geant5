@@ -50,4 +50,6 @@ arm base2  "$runs" drop ""
 for a in huge notrim split few warm base2; do [ -f "$res/sha_$a.txt" ] && [ -f "$res/sha_base.txt" ] || continue
     echo "$a: $(comm -12 "$res/sha_base.txt" "$res/sha_$a.txt" | wc -l) of $(wc -l < "$res/sha_$a.txt") files identical to base" | tee -a "$res/identity.txt"; done
 python3 "$here/stage_split.py" $(for a in base base2 warm few notrim huge split; do ls "$res/$a.json" 2>/dev/null; done) | tee "$res/split.txt"
+stamp "tables done, failed=$failed"; rm -rf "$T"
+if [ -n "${G5_THEN:-}" ]; then bash "$(dirname "${BASH_SOURCE[0]}")/$G5_THEN" "$res" || failed=1; fi     # another role on the same node
 stamp "done, failed=$failed"; exit $failed
