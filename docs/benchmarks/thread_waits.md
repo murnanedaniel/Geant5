@@ -89,7 +89,16 @@ had a process above 1 s.
 The official figure before this one, 122.2, and all earlier 16 x 16 node times were unpinned. Part of the step to 118.5 is therefore the
 mode of running and not faster code.
 
-IDENTITY_SECTION
+## Identity
+
+Pinned pools with the three changes and the same plugin were compared with unpinned pools of the build with the slab walk alone, at
+16 x 16 threads on the DD4hep with a seed per event (job 62960158). The pinned pools used `--pin auto`.
+
+| Events | Compared | Differ | Collections |
+|---|---|---|---|
+| golden events 0 to 255 | 256 | 0 | 37 |
+| new events, file 1002 | 1,024 | 0 | 37 |
+
 ## The default
 
 `--pin auto` is now the default of `bench.py` for `throughput`, `memory` and `packing`. It pins each process to its own cores if the
@@ -112,8 +121,9 @@ A comparison with those earlier node times needs `--pin none`.
 ## Limits
 
 - The long run has one pool per arm and node.
-- The plugin of the long run was built from main at `a4305ff`. The readout window of the plugin changed after that (#90). These pools
-  don't use the readout window.
+- The plugin of the long run was built from main at `a4305ff`. Main has changed the plugin since then: the
+  readout window (#90), a counting mode of the lean step loop (#92) and a rule for late tracks (#94). The plugin with these changes was
+  not timed here.
 - The sampler ran next to every pool, in all arms alike. It reads the state of the threads once per second, their counters every 20 s and `numa_maps` of
   every process once per minute. It was not checked that it disturbs pinned and unpinned pools equally.
 - The arm pinned to cores always ran in the middle of a round.
