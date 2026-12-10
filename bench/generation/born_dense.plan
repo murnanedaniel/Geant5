@@ -1,0 +1,20 @@
+# 24 runs per node: the official layout (-O3 -march=znver3 -ffp-contract=off) and the same build with copied Born evaluations,
+# with the same seeds on a node and the packs in opposite order on the two nodes.
+0 900 flags vec -O3 -march=znver3 -ffp-contract=off
+0 900 flags bornvec -O3 -march=znver3 -ffp-contract=off
+1 900 flags vec -O3 -march=znver3 -ffp-contract=off
+1 900 flags bornvec -O3 -march=znver3 -ffp-contract=off
+0 6000 pack vec24_n0 24 16 17500 89000003 600 50 1 24
+0 5400 pack bornvec24_n0 24 16 17500 89000003 600 50 1 24
+1 5400 pack bornvec24_n1 24 16 17500 90000003 600 50 1 24
+1 6000 pack vec24_n1 24 16 17500 90000003 600 50 1 24
+#borncache bornvec
+#tarball vec $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball bornvec $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball vec24_n0 /tmp/g5flags_$USER/vec.tgz
+#tarball vec24_n1 /tmp/g5flags_$USER/vec.tgz
+#tarball bornvec24_n0 /tmp/g5flags_$USER/bornvec.tgz
+#tarball bornvec24_n1 /tmp/g5flags_$USER/bornvec.tgz
+#keep_logs vec24_n0 vec24_n1 bornvec24_n0 bornvec24_n1
+#keep_lhe vec24_n0 vec24_n1 bornvec24_n0 bornvec24_n1
+#summarise vec24_n0 vec24_n1 bornvec24_n0 bornvec24_n1
