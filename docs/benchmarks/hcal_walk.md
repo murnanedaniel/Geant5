@@ -16,7 +16,7 @@ The steps it can replace are those of photons and neutrons that end at a boundar
 | both | 301.5 | - | 2.28 |
 
 So in this configuration the walk can save at most 2.3%. The true saving is smaller. The walk still asks the processes for each slab, and steps that leave the side of a layer stay. The time includes the cost of counting the steps. The
-steps were recorded with the 25.5 ns limit and the 25 ns window, and the timing below is without them. Then there are 553,000 such steps per event, most of the additional ones from late neutrons. In the ECal the walk replaces 5.6 million planes per event, 19 times as many.
+steps were recorded with the 25.5 ns limit and the 25 ns window, and the timing below is without them. Without them the walk replaced 553,000 steps per event, so there the bound is higher. With the same limit and window the walk replaces 5.6 million steps per event in the ECal.
 
 `python3 bench/telemetry/boundary_time.py HCal plugin_steps/w*.json` makes the table.
 
@@ -62,8 +62,8 @@ The counters of the walk in the 4,096 new events show that the walks in the HCal
 | walks per event, thousand | 116 | 121 | - | - |
 | planes per event, thousand | 295 | 258 | - | - |
 
-The steps left out are exactly the planes crossed. Every walk has a fixed cost. At its start the track is moved into the frame of the slab, and at its end the touchable is built and Geant4 locates the track again. In the last slab the
-processes are asked twice, once by the walk and once by the Geant4 step. Steps in the HCal that end in the same slab pay for this second question without any plane crossed. In the ECal 15 planes share the
-fixed cost, in the HCal two or three. The steel plates are 30 mm thick, so most photons and neutrons interact after a few slabs.
+The steps left out are exactly the planes crossed. Every walk has a fixed cost. At its start the track is moved into the frame of the slab, and after at least one plane the touchable is built and Geant4 locates the track again. In the last slab the
+processes are asked twice, once by the walk and once by the Geant4 step. Steps in the HCal that end in the same slab pay for the start and for this second question, without any plane crossed. In the ECal 15 planes share the
+fixed cost, in the HCal two or three. The steel plates there are 30 mm thick, which is a likely reason for the short walks. We did not count why they end.
 
 This fits the small saving, but we did not measure the fixed cost by itself.

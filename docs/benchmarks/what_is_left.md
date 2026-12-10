@@ -35,9 +35,9 @@ the callers or in the particles.
 - The work is spread out. The largest piece, the Bertini cascade, holds 9.9% of the event loop, and the ten largest without the user actions hold 62%.
 - Most time goes into many cheap steps. e-, e+ and photons in the calorimeters make 81% of the steps, each at less than the mean cost,
   and take 58% of the event loop.
-- Four of the five candidates touch 16.5% of the event loop together, which is their upper bound. For the fifth, the walk in the HCal, we estimate 2.1% as the most it can save.
+- Four of the five candidates touch 16.5% of the event loop together, which is their upper bound. For the fifth, the walk in the HCal, we estimated 2.1% as the most it can save before the test.
   The 18.6% used below is the sum of the two, so part of it is an estimate. We had expected 5% to 8.5% from all five together.
-- Three of the five are tested by now. One of them saves time, 1.2%. With the estimates for the two that are open, the five give about 3% to 4%.
+- Three of the five are tested by now. One of them met its criterion of 1%, with 1.2%. With the estimates for the two that are open, the five give about 3% to 4%.
 - This would take Geant4 from 122.2 to about 117 to 119 node-ms per event. Even the full 18.6% would leave about 100. The goal for the whole
   chain is 36, so exact changes of this kind do not reach it.
 
@@ -104,7 +104,7 @@ The bounds and the expected savings in this table are from before the tests. The
    1.1%. The comparison code and the refusals of the [zero-field study](zero_field_steps.md) can be reused.
 2. Photons and neutrons make 301,000 boundary steps per event in the HCal, where the walk is not used. The 2.1% takes a
    boundary step at the mean cost of a step in the HCal without its interaction, so it is an estimate and no strict bound. Some discrete electromagnetic interactions are still in that mean cost. The walk needs stacks of flat layers. The ODD code builds the HCal with the same
-   constructors as the ECals, and a geometry check has to confirm it. The muon system has another 1.0%, but its chambers are drift tubes, so the walk does not apply there.
+   constructors as the ECals, and a [geometry check](short_tests.md) has confirmed it since. A later count of the time gave 2.3% for these steps ([page](hcal_walk.md)). The muon system has another 1.0%, but its chambers are drift tubes, so the walk does not apply there.
 3. In zero field the functions of the propagator and the locator still take 3.3%, much of it for copies of the track state. An earlier count gave 0.42% for what an interface of
    Geant4 can reach, and that version was dropped. `G4PropagatorInField::ComputeStep` is not virtual, so more than that needs a patch in our own build. The kept state
    for short and zero steps has to stay the same.
