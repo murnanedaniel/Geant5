@@ -1,0 +1,21 @@
+{
+ "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/nullfield-gate/plugin_pgo",
+ "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/nullfield-gate/plugin_nullfield",
+ "workers": 32,
+ "loop": {
+  "pairs": 32,
+  "reference_s": 6077.395,
+  "candidate_s": 5484.28,
+  "ratio_of_sums": 0.90241,
+  "mean_log_ratio": -0.10402,
+  "stderr_log_ratio": 0.00464
+ },
+ "event": {
+  "pairs": 224,
+  "reference_s": 5295.945,
+  "candidate_s": 4791.677,
+  "ratio_of_sums": 0.90478,
+  "mean_log_ratio": -0.10114,
+  "stderr_log_ratio": 0.00434
+ }
+}

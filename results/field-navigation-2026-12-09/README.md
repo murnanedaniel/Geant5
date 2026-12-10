@@ -1,0 +1,11 @@
+# Field and navigation results, 2026-12-09
+
+- `62934587/paired_pgo_vs_nullfield.json`, `62936337/paired_pgo_vs_nullfield.json`: the null field
+  on the profile-guided build, 32 paired one-thread workers with 8 golden events each. The log of
+  every null-field worker states that the null field was set.
+- `62934587/gate_plain_build_not_nullfield.*`: **not a test of the null field.** The option did not
+  reach the container (`G5_STEERING_ARGS` was missing from the list in `stack/run_in_image.sh`), so
+  all 8 runs are the plain profile-guided build against the reference. It shows how far the chain
+  after Geant4 moves the 66 quantities when the simulated hits are the same: 14 are unresolved at 0.1%.
+- Job 62936337 was cancelled for the same fault. 30 of the 32 workers of its helix arm had aborted
+  (GeomNav0003), so no helix timing from that job is kept.

@@ -7,7 +7,8 @@
 // and the stepper named by "Stepper":
 //   rk4    G4ClassicalRK4, the stepper of the production configuration: same algorithm,
 //          cheaper field
-//   helix  G4ExactHelixStepper: the analytic solution in a uniform field
+//   helix  G4ExactHelixStepper: the analytic solution in a uniform field, with the chord
+//          distance of G5HelixStepper below
 //   dopri  G4DormandPrince745: embedded fifth-order method, fewer field calls per step
 // The accuracy parameters are copied from the global field manager. The minimum step and the
 // chord distance are properties, with the ddsim defaults.
@@ -49,6 +50,24 @@
 namespace dd4hep {
   namespace sim {
 
+    // For a step of more than one turn G4ExactHelixStepper gives the helix diameter as chord
+    // distance, whatever the step. If the diameter is just above the allowed chord distance, the
+    // chord search then shortens the step by about 2% per trial, ends after 75 trials without a
+    // valid step, and Geant4 aborts in G4PropagatorInField (GeomNav0003). Here the distance grows
+    // with the square of the angle beyond one turn, so the search reaches one turn in a few
+    // trials. A helix whose diameter is within the allowed distance is not changed.
+    class G5HelixStepper : public G4ExactHelixStepper {
+      double m_deltaChord;
+
+    public:
+      G5HelixStepper(G4Mag_EqRhs* eq, double deltaChord) : G4ExactHelixStepper(eq), m_deltaChord(deltaChord) {}
+      G4double DistChord() const override {
+        const double d = G4ExactHelixStepper::DistChord();
+        const double turns = GetAngCurve() / CLHEP::twopi;
+        return (turns > 1.0 && d >= m_deltaChord) ? d * turns * turns : d;
+      }
+    };
+
     class G5UniformFieldRunAction : public Geant4RunAction {
       std::vector<std::string> m_prefixes;
       std::string m_stepper = "rk4";
@@ -62,7 +81,7 @@ namespace dd4hep {
         auto* eq = new G4Mag_UsualEqRhs(field);
         G4MagIntegratorStepper* st = nullptr;
         if (m_stepper == "rk4") st = new G4ClassicalRK4(eq);
-        else if (m_stepper == "helix") st = new G4ExactHelixStepper(eq);
+        else if (m_stepper == "helix") st = new G5HelixStepper(eq, m_deltaChord);
         else if (m_stepper == "dopri") st = new G4DormandPrince745(eq);
         else throw std::runtime_error("G5UniformFieldRunAction: unknown Stepper " + m_stepper);
         auto* chord = new G4ChordFinder(field, m_minStep, st);

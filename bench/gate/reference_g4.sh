@@ -28,6 +28,9 @@ else
 fi
 stamp "reference Geant4: reuse=${G5_REUSE:-0}, runs $*, $threads threads each, dd4hep $dd (${G5_DD4HEP_PREFIX:-image}), commit $G5_GIT_COMMIT"
 t0=$(date +%s.%N)
+# The container gets a fixed list of variables (stack/run_in_image.sh): check that this one is in it.
+seen="$(inimage bash -c 'printf "%s" "${G5_STEERING_ARGS:-}"' | tail -1)"
+[ "$seen" = "${G5_STEERING_ARGS:-}" ] || { echo "G5_STEERING_ARGS does not reach the container: '$seen'"; exit 98; }
 inimage bash -c '
 in=$1; out=$2; threads=$3; events=$4; dd=$5; reuse=$6; shift 6
 count() {  # events in an output file, counted in the file; -1 if it cannot be read
