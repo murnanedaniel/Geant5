@@ -1,0 +1,112 @@
+{
+ "runs": 64,
+ "mean_per_run": {
+  "rest": {
+   "wall_s": 0.20552367329446497,
+   "user_s": 0.08455034374999792,
+   "sys_s": 0.05069060937500105,
+   "main_cpu_s": 0.13418382812501006,
+   "minflt": 9305.890625,
+   "majflt": 1.0,
+   "rss_gain": 196608.0,
+   "switch_wait": 86.03125,
+   "switch_preempt": 798.203125
+  },
+  "open ROOT": {
+   "wall_s": 1.9206042523023825,
+   "user_s": 1.5990347187499994,
+   "sys_s": 0.1884971093749997,
+   "main_cpu_s": 1.7693971875,
+   "minflt": 22296.703125,
+   "majflt": 0.015625,
+   "rss_gain": 27419520.0,
+   "switch_wait": 221.359375,
+   "switch_preempt": 11630.328125,
+   "calls": 10.0
+  },
+  "read ROOT": {
+   "wall_s": 23.115721236737045,
+   "user_s": 11.99219198437499,
+   "sys_s": 7.570614390624998,
+   "main_cpu_s": 12.575369046874998,
+   "minflt": 52551.9375,
+   "majflt": 1.0,
+   "rss_gain": 417789760.0,
+   "switch_wait": 22717.6875,
+   "switch_preempt": 119514.90625,
+   "calls": 51.0
+  },
+  "cells: rest": {
+   "wall_s": 18.921227330822603,
+   "user_s": 16.937492421875,
+   "sys_s": 0.8085116718750004,
+   "main_cpu_s": 17.746006406249997,
+   "minflt": 30317.3125,
+   "majflt": 0.234375,
+   "rss_gain": 227160576.0,
+   "switch_wait": 11.3125,
+   "switch_preempt": 116269.296875,
+   "calls": 16.0
+  },
+  "cells: merge contributions": {
+   "wall_s": 44.393616824332184,
+   "user_s": 29.818752203124987,
+   "sys_s": 12.048406374999995,
+   "main_cpu_s": 41.86716770312501,
+   "minflt": 15394.328125,
+   "majflt": 1.046875,
+   "rss_gain": 2882164416.0,
+   "switch_wait": 8.625,
+   "switch_preempt": 200851.421875,
+   "calls": 64.0
+  },
+  "concat tables": {
+   "wall_s": 0.003350419406160654,
+   "user_s": 0.002360234375000936,
+   "sys_s": 0.0010755624999999047,
+   "main_cpu_s": 0.003435984374995815,
+   "minflt": 671.65625,
+   "majflt": 0.0,
+   "rss_gain": 0.0,
+   "switch_wait": 0.03125,
+   "switch_preempt": 12.859375,
+   "calls": 9.0
+  },
+  "clusters and PFOs": {
+   "wall_s": 2.9223669664006593,
+   "user_s": 2.6939362500000046,
+   "sys_s": 0.06896948437500026,
+   "main_cpu_s": 2.762900843749997,
+   "minflt": 3031.421875,
+   "majflt": 1.0,
+   "rss_gain": 0.0,
+   "switch_wait": 3.640625,
+   "switch_preempt": 11382.453125,
+   "calls": 16.0
+  },
+  "write Parquet": {
+   "wall_s": 10.438531733376749,
+   "user_s": 9.79697421875,
+   "sys_s": 0.5366560156250001,
+   "main_cpu_s": 10.333630578125,
+   "minflt": 3232.890625,
+   "majflt": 0.0,
+   "rss_gain": 2555904.0,
+   "switch_wait": 0.515625,
+   "switch_preempt": 18315.1875,
+   "calls": 3.0
+  },
+  "read Parquet": {
+   "wall_s": 0.021410004515473702,
+   "user_s": 0.012333203125000747,
+   "sys_s": 0.008733218750000327,
+   "main_cpu_s": 0.015740640624998914,
+   "minflt": 1519.90625,
+   "majflt": 0.0,
+   "rss_gain": 14262976.0,
+   "switch_wait": 78.171875,
+   "switch_preempt": 13.25,
+   "calls": 3.0
+  }
+ }
+}

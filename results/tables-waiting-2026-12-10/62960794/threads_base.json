@@ -1,0 +1,207 @@
+{
+ "samples": 260,
+ "seconds": 131.0831162929535,
+ "states": [
+  [
+   "other S futex_wait_queue",
+   143949
+  ],
+  [
+   "main R ",
+   12084
+  ],
+  [
+   "other R ",
+   1317
+  ],
+  [
+   "other I cl_sync_io_wait",
+   1235
+  ],
+  [
+   "main S futex_wait_queue",
+   993
+  ],
+  [
+   "other I 0",
+   109
+  ],
+  [
+   "main S 0",
+   68
+  ],
+  [
+   "main S request_wait_answer",
+   66
+  ],
+  [
+   "main D folio_wait_bit_common",
+   35
+  ],
+  [
+   "other S 0",
+   32
+  ],
+  [
+   "main D balance_dirty_pages",
+   26
+  ],
+  [
+   "main D migration_entry_wait_on_locked",
+   25
+  ],
+  [
+   "main D ipclower_tx_request",
+   13
+  ],
+  [
+   "main D 0",
+   11
+  ],
+  [
+   "other D migration_entry_wait_on_locked",
+   7
+  ],
+  [
+   "main D dvsipc_wait_for_response",
+   4
+  ],
+  [
+   "other I futex_wait_queue",
+   3
+  ],
+  [
+   "main S hrtimer_nanosleep",
+   3
+  ],
+  [
+   "main S folio_wait_bit_common",
+   1
+  ],
+  [
+   "other D folio_wait_bit_common",
+   1
+  ],
+  [
+   "other S cl_sync_io_wait",
+   1
+  ],
+  [
+   "main I 0",
+   1
+  ]
+ ],
+ "threads_running": {
+  "0": 686,
+  "1": 11885,
+  "2": 758
+ },
+ "thread_totals_columns": [
+  "user_s",
+  "sys_s",
+  "run_queue_s",
+  "minflt",
+  "majflt"
+ ],
+ "thread_totals": {
+  "main": [
+   5275.08,
+   590.21,
+   228.61,
+   12884016,
+   33330
+  ],
+  "other": [
+   118.03,
+   478.7,
+   23.81,
+   14730453,
+   227
+  ]
+ },
+ "threads": 1216,
+ "wchan_unreadable": 0,
+ "vmstat": {
+  "nr_free_pages": -30772556,
+  "nr_zone_inactive_anon": 25934807,
+  "nr_zone_active_anon": 157981,
+  "nr_zone_inactive_file": 2058372,
+  "nr_zone_active_file": 142050,
+  "nr_zone_unevictable": 125,
+  "nr_mlock": 125,
+  "numa_hit": 128059620,
+  "numa_miss": 6111786,
+  "numa_foreign": 6119169,
+  "numa_local": 128051210,
+  "numa_other": 6120047,
+  "nr_inactive_anon": 25934807,
+  "nr_active_anon": 157981,
+  "nr_inactive_file": 2058372,
+  "nr_active_file": 142050,
+  "nr_unevictable": 125,
+  "nr_slab_reclaimable": 1041481,
+  "nr_slab_unreclaimable": 129520,
+  "workingset_nodes": 44765,
+  "workingset_refault_file": 84414,
+  "workingset_activate_file": 39350,
+  "nr_anon_pages": 280847,
+  "nr_mapped": 424,
+  "nr_file_pages": 28012352,
+  "nr_shmem": 25811931,
+  "nr_anon_transparent_hugepages": 26,
+  "nr_dirtied": 129339,
+  "nr_written": 129339,
+  "nr_kernel_stack": 8608,
+  "nr_page_table_pages": 1461,
+  "nr_dirty_threshold": -5713032,
+  "nr_dirty_background_threshold": -2853028,
+  "pgpgin": 82216,
+  "pgpgout": 8,
+  "pgalloc_dma32": 613251,
+  "pgalloc_normal": 215784657,
+  "allocstall_movable": 288,
+  "pgfree": 206994121,
+  "pgactivate": 12065148,
+  "pgdeactivate": 123534,
+  "pgfault": 41421133,
+  "pgmajfault": 43832,
+  "pgrefill": 155357,
+  "pgreuse": 3609885,
+  "pgsteal_kswapd": 2877934,
+  "pgsteal_direct": 154630,
+  "pgscan_kswapd": 3112627,
+  "pgscan_direct": 170706,
+  "pgscan_file": 3283333,
+  "pgsteal_file": 3032564,
+  "slabs_scanned": 41362304,
+  "kswapd_low_wmark_hit_quickly": 7,
+  "kswapd_high_wmark_hit_quickly": 9,
+  "pageoutrun": 65,
+  "numa_pte_updates": 52029414,
+  "numa_huge_pte_updates": 78247,
+  "numa_hint_faults": 11284547,
+  "numa_hint_faults_local": 7507665,
+  "numa_pages_migrated": 5815106,
+  "pgmigrate_success": 25200074,
+  "pgmigrate_fail": 18298485,
+  "thp_migration_success": 5063,
+  "thp_migration_fail": 707,
+  "compact_migrate_scanned": 173194125,
+  "compact_free_scanned": 846756746,
+  "compact_isolated": 57550432,
+  "compact_stall": 12664,
+  "compact_fail": 12039,
+  "compact_success": 625,
+  "compact_daemon_wake": 47,
+  "compact_daemon_migrate_scanned": 112211247,
+  "compact_daemon_free_scanned": 310528567,
+  "unevictable_pgs_culled": 35467,
+  "unevictable_pgs_rescued": 35342,
+  "unevictable_pgs_mlocked": 35467,
+  "unevictable_pgs_stranded": 35342,
+  "thp_fault_alloc": 144737,
+  "thp_fault_fallback": 31014,
+  "thp_deferred_split_page": 7229,
+  "thp_split_pmd": 8098
+ }
+}

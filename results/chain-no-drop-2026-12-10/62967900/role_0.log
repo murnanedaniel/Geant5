@@ -1,0 +1,43 @@
+7ae555f3ab1b7e12ba3f823964c4d33ab6a22828
+584e8fb8ada1276462d95b9884206bb7e5b8c9c1a7cb47e091fa780b771d166a  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/perigee/built/libRootParticleWriter.so
+arms: nodrop drop
+arm: 108 GB held, 457 GB to write, 565 in total, limit 570
+4294967296 bytes (4.3 GB, 4.0 GiB) copied, 4.63875 s, 926 MB/s
+[18:33:57 nid200042] stage nodrop_digi
+before digi: 108 GB held in 2 folders, 139 GB to write, limit 570
+before nodrop_digi, no drop: MemFree:        514391796 kB
+before nodrop_digi, no drop: Cached:           887812 kB
+stage digi: 1024 files and 64 logs checked, 0 problems
+nodrop_digi.json               4.47 |   0.40   4.57  -0.63     0.03   0.11 |  0.27  5.03  0.01   0.02 | 5%
+nodrop_digi: 139 GB on scratch
+[18:38:54 nid200042] stage nodrop_pandora
+before pandora: 247 GB held in 2 folders, 82 GB to write, limit 570
+before nodrop_pandora, no drop: MemFree:        390697148 kB
+before nodrop_pandora, no drop: Cached:         114686864 kB
+stage pandora: 128 files and 64 logs checked, 0 problems
+nodrop_pandora.json            4.82 |   0.10   4.02   0.20     0.01   0.49 |  0.02  4.24  0.08   0.02 | 4%
+nodrop_pandora: 221 GB on scratch
+[18:44:14 nid200042] stage nodrop_tables
+before tables: 329 GB held in 2 folders, 108 GB to write, limit 570
+before nodrop_tables, no drop: MemFree:        331879788 kB
+before nodrop_tables, no drop: Cached:         166835160 kB
+stage tables: 320 files and 64 logs checked, 0 problems
+nodrop_tables.json             1.94 |   0.26   0.67   0.76     0.01   0.23 |  0.09  0.98  0.05   0.01 | 22%
+nodrop_tables: 329 GB on scratch
+[18:46:25 nid200042] stage nodrop_package
+before package: 436 GB held in 2 folders, 129 GB to write, limit 570
+before nodrop_package, no drop: MemFree:        406067008 kB
+before nodrop_package, no drop: Cached:         91734880 kB
+stage package: 660 files and 66 logs checked, 0 problems
+nodrop_package.json            2.23 |   0.43   0.80   0.76     0.01   0.24 |  0.15  1.13  0.04   0.03 | 35%
+nodrop_package: 457 GB on scratch
+[18:48:58 nid200042] compare nodrop
+fingerprinted 80 files, 0 errors, 0 unreadable branches -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/runs/62967900/fp_nodrop_tables.json.gz
+nodrop_tables: identical: 80 of 80 files, 1440 items, 0 unreadable; parquet byte-identical 0 of 80; missing 0, extra 0
+nodrop published: 660 of 660 files identical to the reference, 660 expected
+fingerprinted 660 files, 0 errors, 0 unreadable branches -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/runs/62967900/fp_nodrop_package.json.gz
+nodrop_package_0-15: identical: 160 of 160 files, 3648 items, 0 unreadable; parquet byte-identical 160 of 160; missing 0, extra 0
+cmp_nodrop_package_0-15.json byte-identical 160 of 160
+[18:50:42 nid200042] all comparisons of nodrop passed, removing /pscratch/sd/d/danieltm/geant5_wp8/chain_repeat_62967900/nodrop (457 GB)
+planned stop before arm drop, nothing written
+[18:50:48 nid200042] FAILED: links

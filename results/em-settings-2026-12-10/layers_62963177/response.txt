@@ -1,0 +1,20 @@
+
+barrel: weight of the HCal 2.05
+  gun_em_50_b  apply      response -2.73(0.04) %, width 0.0209, ratio 1.022(0.011), correlation of the pairs -0.03, 8000 events
+  gun_em_50_b  born2      response -0.05(0.03) %, width 0.0209, ratio 0.995(0.012), correlation of the pairs +0.00, 8000 events
+  gun_em_5_b   apply      response -2.96(0.10) %, width 0.0638, ratio 1.019(0.012), correlation of the pairs +0.02, 8000 events
+  gun_em_5_b   born2      response -0.10(0.11) %, width 0.0638, ratio 0.999(0.012), correlation of the pairs -0.01, 8000 events
+  gun_pip_10_b apply      response -1.04(0.29) %, width 0.1651, ratio 1.001(0.015), correlation of the pairs +0.07, 8000 events
+  gun_pip_10_b born2      response -0.16(0.28) %, width 0.1651, ratio 1.006(0.016), correlation of the pairs +0.05, 8000 events
+  gun_pip_50_b apply      response -0.98(0.13) %, width 0.0809, ratio 1.001(0.013), correlation of the pairs +0.12, 8000 events
+  gun_pip_50_b born2      response -0.03(0.14) %, width 0.0809, ratio 1.017(0.014), correlation of the pairs +0.09, 8000 events
+
+endcap: weight of the HCal 1.98
+  gun_em_50_e  apply      response -2.76(0.04) %, width 0.0225, ratio 0.957(0.023), correlation of the pairs +0.01, 8000 events
+  gun_em_50_e  born2      response -0.05(0.04) %, width 0.0225, ratio 1.044(0.031), correlation of the pairs -0.01, 8000 events
+  gun_em_5_e   apply      response -2.75(0.11) %, width 0.0650, ratio 1.011(0.012), correlation of the pairs -0.01, 8000 events
+  gun_em_5_e   born2      response +0.16(0.11) %, width 0.0650, ratio 1.009(0.012), correlation of the pairs -0.01, 8000 events
+  gun_pip_10_e apply      response -0.74(0.31) %, width 0.1860, ratio 1.010(0.016), correlation of the pairs +0.16, 8000 events
+  gun_pip_10_e born2      response -0.69(0.29) %, width 0.1860, ratio 0.980(0.015), correlation of the pairs +0.18, 8000 events
+  gun_pip_50_e apply      response -0.90(0.14) %, width 0.0848, ratio 1.004(0.014), correlation of the pairs +0.22, 8000 events
+  gun_pip_50_e born2      response -0.07(0.14) %, width 0.0848, ratio 1.008(0.013), correlation of the pairs +0.23, 8000 events

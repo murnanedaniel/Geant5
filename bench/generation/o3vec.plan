@@ -1,0 +1,24 @@
+# -O3 -march=znver3 -ffp-contract=off (wider vector instructions, no fused multiply-add) against -O3, in the ledger layout,
+# and the same build with 24 slots of 16 cores on the 256 hardware threads. Two nodes, each with its own seeds, the three packs
+# in opposite order. The 16 runs of the ledger layout and the first 16 of the dense one have the same seeds on a node.
+0 900 flags o3 -O3
+0 900 flags o3vec -O3 -march=znver3 -ffp-contract=off
+0 4000 pack o3_n0 16 16 17500 85000003 600 50 1 16
+0 3800 pack o3vec_n0 16 16 17500 85000003 600 50 1 16
+0 5400 pack dense_n0 24 16 17500 85000003 600 50 1 24
+1 900 flags o3 -O3
+1 900 flags o3vec -O3 -march=znver3 -ffp-contract=off
+1 5400 pack dense_n1 24 16 17500 86000003 600 50 1 24
+1 3800 pack o3vec_n1 16 16 17500 86000003 600 50 1 16
+1 4000 pack o3_n1 16 16 17500 86000003 600 50 1 16
+#tarball o3 $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball o3vec $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball o3_n0 /tmp/g5flags_$USER/o3.tgz
+#tarball o3_n1 /tmp/g5flags_$USER/o3.tgz
+#tarball o3vec_n0 /tmp/g5flags_$USER/o3vec.tgz
+#tarball o3vec_n1 /tmp/g5flags_$USER/o3vec.tgz
+#tarball dense_n0 /tmp/g5flags_$USER/o3vec.tgz
+#tarball dense_n1 /tmp/g5flags_$USER/o3vec.tgz
+#keep_logs o3_n0 o3_n1 o3vec_n0 o3vec_n1 dense_n0 dense_n1
+#keep_lhe o3_n0 o3_n1 o3vec_n0 o3vec_n1 dense_n0 dense_n1
+#summarise o3_n0 o3_n1 o3vec_n0 o3vec_n1 dense_n0 dense_n1

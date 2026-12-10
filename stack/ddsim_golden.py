@@ -76,9 +76,14 @@ def parse_args(argv=None):
                          "predicted and compared with the stock run (shadow), track starts shifted by a rounding error (nudge)")
     ap.add_argument("--slab-walk-log", default=None, metavar="DIR",
                     help="test of --slab-walk: write every interaction point and the state of the random engine")
+    ap.add_argument("--slab-check", default=None, metavar="REGION",
+                    help="test: are the staves of the regions that start with this name stacks of slabs that the walk could cross (X28)")
     ap.add_argument("--zero-field", choices=["on", "check"], default=None,
                     help="shorten the field integration where the field is exactly zero, with the same bits (docs/ideas.md, X34); "
                          "check: the stock code answers, the shortened code runs next to it and is compared")
+    ap.add_argument("--constant-field", choices=["on", "check"], default=None,
+                    help="do not ask DD4hep for the field inside the solenoid, where it is constant, with the same bits (docs/ideas.md, X35); "
+                         "check: as for --zero-field")
     ap.add_argument("--zero-field-study", default=None, metavar="EVERY,MAX",
                     help="study: compare a shortened field integration in zero field with the stock one, record and replay (X34)")
     ap.add_argument("--electron-manager", choices=["lean", "stock", "shadow"], default=None,
@@ -116,6 +121,10 @@ def parse_args(argv=None):
     ap.add_argument("--gun-eta", type=float, nargs=2, default=[-3.0, 3.0], metavar=("MIN", "MAX"))
     ap.add_argument("--gun-multiplicity", type=int, default=1)
     ap.add_argument("--dump-maps", default=None, help="write the list of loaded shared objects to this file")
+    ap.add_argument("--em-settings", default=None, metavar="K=V,...",
+                    help="standard EM settings under test (docs/benchmarks/em_settings.md): apply, ecal_cut, hcal_cut (mm), "
+                         "msc_type, msc_factor, emin (MeV), born for the absorber plates, and cut (mm) for all regions; \"print\" "
+                         "changes nothing and prints the cuts in use")
     ap.add_argument("--ui", action="append", default=[], help="extra Geant4 UI command at configure time")
     ap.add_argument("--hepem", action="store_true",
                     help="e-, e+ and gamma through the G4HepEm tracking manager (G5HepEmTrackingPhysics of bench/hepem)")
@@ -255,7 +264,7 @@ def build(a):
     if a.slab_walk and (a.hepem or a.suspend_test):
         raise SystemExit("--slab-walk is not tested with --hepem or --suspend-test")
     if (a.bench_json or a.kill_calo or a.suspend_test or a.slab_trace or a.late_limit > 0 or a.late_observe > 0
-            or a.slab_walk or a.range_census or a.electron_manager or a.zero_field or a.zero_field_study
+            or a.slab_walk or a.em_settings or a.range_census or a.electron_manager or a.zero_field or a.slab_check or a.constant_field or a.zero_field_study
             or a.readout_window > 0 or a.time_output or a.hit_record
             or a.census or a.null_field is not None or a.uniform_field is not None):
         # Load the plugin library here, in the main thread. Left to the plugin service, the
@@ -298,10 +307,45 @@ def build(a):
             kernel.physicsList().adopt(ph)
 
         sim.physics.setupUserPhysics(setup_electron_manager)
-    if a.zero_field and a.zero_field_study:
-        raise SystemExit("--zero-field and --zero-field-study both replace the integration driver")
-    if a.zero_field:
-        sim.action.run = ("G5ZeroFieldRunAction/G5ZeroField", {"Check": int(a.zero_field == "check")})
+    if a.em_settings and a.slab_check:
+        raise SystemExit("--em-settings and --slab-check both need the run action")
+    if a.em_settings:
+        em = {"apply": 0, "ecal_cut": 0.7, "hcal_cut": 0.7, "msc_type": -1, "msc_factor": 0.04, "emin": 0.0, "born": 0, "cut": 0.0}
+        if a.em_settings != "print":
+            if a.hepem:
+                raise SystemExit("--em-settings was not tested with --hepem")
+            for item in a.em_settings.split(","):
+                key, _, value = item.partition("=")
+                if key not in em:
+                    raise SystemExit("--em-settings: unknown key " + key)
+                em[key] = type(em[key])(value)
+            if em["cut"] > 0:
+                from g4units import mm
+                sim.physics.rangecut = em["cut"] * mm
+                for key in ("ecal_cut", "hcal_cut"):
+                    if key not in a.em_settings:
+                        em[key] = em["cut"]
+            benchlib.g5_em_settings(em["apply"], ctypes.c_double(em["ecal_cut"]), ctypes.c_double(em["hcal_cut"]), em["msc_type"],
+                                    ctypes.c_double(em["msc_factor"]), ctypes.c_double(em["emin"]), em["born"])
+
+            def setup_em_settings(kernel):
+                from DDG4 import PhysicsList
+                ph = PhysicsList(kernel, "Geant4PhysicsList/G5EmSettings")
+                ph.addPhysicsConstructor(str("G5EmSettingsPhysics"))
+                kernel.physicsList().adopt(ph)
+
+            sim.physics.setupUserPhysics(setup_em_settings)
+        sim.action.run = ("G5EmSettingsRunAction/G5EmSettingsRun", {})
+        if em["born"]:
+            sim.action.stack = ("G5EmSettingsStackAction/G5EmSettingsStack", {})
+    if a.slab_check:
+        sim.action.run = ("G5SlabCheckRunAction/G5SlabCheck", {"Prefix": a.slab_check})
+    if (a.zero_field or a.constant_field) and a.zero_field_study:
+        raise SystemExit("--zero-field, --constant-field and --zero-field-study replace the integration driver")
+    if a.zero_field or a.constant_field:
+        sim.action.run = ("G5ZeroFieldRunAction/G5ZeroField",
+                          {"Zero": int(a.zero_field is not None), "Check": int(a.zero_field == "check"),
+                           "Constant": {None: 0, "on": 1, "check": 2}[a.constant_field]})
     if a.zero_field_study:
         every, most = (int(v) for v in a.zero_field_study.split(","))
         sim.action.run = ("G5ZeroFieldStudyRunAction/G5ZeroFieldStudy", {"RecordEvery": every, "RecordMax": most})
@@ -398,6 +442,9 @@ def main(argv=None):
     g4 = sorted({os.path.dirname(p) for p in libs if os.path.basename(p).startswith("libG4processes")})
     dd = sorted({os.path.dirname(p) for p in libs if os.path.basename(p).startswith("libDDG4.so")})
     print("G5_LIBS geant4=%s dd4hep=%s" % (",".join(g4), ",".join(dd)), flush=True)
+    if a.em_settings and a.em_settings != "print":
+        import ctypes
+        ctypes.CDLL("libGeant5Bench.so").g5_em_settings_report()
     # Every log states whether the limit on late tracks acted (bench/window/limit_check.py).
     if a.late_limit > 0:
         import ctypes

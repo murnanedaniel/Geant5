@@ -1,0 +1,136 @@
+{
+ "runs": 64,
+ "mean_per_run": {
+  "rest": {
+   "wall_s": 0.007110823593393434,
+   "user_s": 0.004742156250000606,
+   "sys_s": 0.0038242812499998486,
+   "main_cpu_s": 0.008565031249999978,
+   "minflt": 722.984375,
+   "majflt": 0.0,
+   "rss_gain": 196608.0,
+   "switch_wait": 0.015625,
+   "switch_preempt": 58.59375
+  },
+  "truth: event loop": {
+   "wall_s": 3.2324115202400208,
+   "user_s": 2.093869828124997,
+   "sys_s": 0.584009765625,
+   "main_cpu_s": 2.6777913593750005,
+   "minflt": 61296.859375,
+   "majflt": 2.0,
+   "rss_gain": 468001600.0,
+   "switch_wait": 22.03125,
+   "switch_preempt": 25476.109375,
+   "calls": 1.0
+  },
+  "open ROOT": {
+   "wall_s": 0.5328345170169086,
+   "user_s": 0.441451921875,
+   "sys_s": 0.05455393750000004,
+   "main_cpu_s": 0.4889858593750001,
+   "minflt": 5931.828125,
+   "majflt": 1.03125,
+   "rss_gain": 10410432.0,
+   "switch_wait": 64.265625,
+   "switch_preempt": 4187.5625,
+   "calls": 3.0
+  },
+  "particle map: rest": {
+   "wall_s": 1.0097480217118573,
+   "user_s": 0.8573609062499976,
+   "sys_s": 0.19109218750000012,
+   "main_cpu_s": 1.047691406249998,
+   "minflt": 5933.234375,
+   "majflt": 3.0,
+   "rss_gain": 110484416.0,
+   "switch_wait": 3.875,
+   "switch_preempt": 9908.46875,
+   "calls": 1.0
+  },
+  "read Parquet": {
+   "wall_s": 1.429353943858132,
+   "user_s": 1.66559846875,
+   "sys_s": 0.860102640625,
+   "main_cpu_s": 0.042809546875000014,
+   "minflt": 2670.984375,
+   "majflt": 49.03125,
+   "rss_gain": 1141024960.0,
+   "switch_wait": 144.875,
+   "switch_preempt": 17001.453125,
+   "calls": 1.0
+  },
+  "concat tables": {
+   "wall_s": 0.00026320979532101774,
+   "user_s": 0.00013189062500000917,
+   "sys_s": 0.00012951562499998858,
+   "main_cpu_s": 0.0002572031249999996,
+   "minflt": 5.265625,
+   "majflt": 0.0,
+   "rss_gain": 0.0,
+   "switch_wait": 0.03125,
+   "switch_preempt": 1.890625,
+   "calls": 1.0
+  },
+  "read ROOT": {
+   "wall_s": 16.980420512823912,
+   "user_s": 8.001898015625002,
+   "sys_s": 6.53011303125,
+   "main_cpu_s": 11.226192765625003,
+   "minflt": 188776.40625,
+   "majflt": 0.0,
+   "rss_gain": 1485617088.0,
+   "switch_wait": 23370.90625,
+   "switch_preempt": 118621.4375,
+   "calls": 33.0
+  },
+  "particle map: match": {
+   "wall_s": 10.766446949351575,
+   "user_s": 9.130131984375003,
+   "sys_s": 0.764102765625,
+   "main_cpu_s": 9.894900796875001,
+   "minflt": 7443.75,
+   "majflt": 3.71875,
+   "rss_gain": 97612608.0,
+   "switch_wait": 6.40625,
+   "switch_preempt": 93566.796875,
+   "calls": 1024.0
+  },
+  "truth: interactions": {
+   "wall_s": 3.1197805926012734,
+   "user_s": 2.2741758750000023,
+   "sys_s": 0.4856470937499995,
+   "main_cpu_s": 2.7598409062499982,
+   "minflt": 38457.140625,
+   "majflt": 0.0,
+   "rss_gain": 318552512.0,
+   "switch_wait": 9.65625,
+   "switch_preempt": 27894.71875,
+   "calls": 1024.0
+  },
+  "truth: join columns": {
+   "wall_s": 9.238309597065836,
+   "user_s": 1.9456208437500004,
+   "sys_s": 6.502308312500001,
+   "main_cpu_s": 8.447958453125,
+   "minflt": 16435.78125,
+   "majflt": 0.0,
+   "rss_gain": 1152310080.0,
+   "switch_wait": 7.015625,
+   "switch_preempt": 11815.421875,
+   "calls": 52.0
+  },
+  "write Parquet": {
+   "wall_s": 14.574229932159142,
+   "user_s": 12.409021328125002,
+   "sys_s": 0.791127609375,
+   "main_cpu_s": 13.200149562499995,
+   "minflt": 12067.796875,
+   "majflt": 2.0625,
+   "rss_gain": 60546304.0,
+   "switch_wait": 91.40625,
+   "switch_preempt": 57746.296875,
+   "calls": 2.0
+  }
+ }
+}

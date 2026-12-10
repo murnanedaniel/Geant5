@@ -1,0 +1,293 @@
+{
+ "schema": "geant5-chain-stage/1",
+ "stage": "tables",
+ "label": "few",
+ "date_utc": "2026-12-10T15:10:39Z",
+ "slurm_job_id": "62960794",
+ "host": "nid004197",
+ "git_commit": "1fffc34ffaa4d09077c5627c62414c9414959993",
+ "image": "localhost/colliderml/reco:20261106",
+ "cml_repo": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/cml",
+ "cml_commit": "9bb5c215c543e9daa915d0b6f94190cc919ebc36",
+ "config": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/runs/62960794/cfg_few.yaml",
+ "runs_dir": "/tmp/g5_wait.ZPoM2s/few/runs",
+ "podman_extra": "-e ARROW_DEFAULT_MEMORY_POOL=system -e OMP_NUM_THREADS=2 -e ARROW_IO_THREADS=2 ",
+ "cache_dir": "/global/cfs/cdirs/m4958/usr/danieltm/ColliderML/software/colliderml-prod-container/.cache",
+ "one_container": false,
+ "units": 8,
+ "units_ok": 8,
+ "concurrency": 8,
+ "events_per_unit": 1024,
+ "events_total": 8192,
+ "wall_s_first_start_to_last_exit": 73.43,
+ "events_per_node_hour_outer": 401646.1,
+ "node_ms_per_event_outer": 8.963,
+ "events_per_node_hour_in_process": 500401.6,
+ "node_ms_per_event_in_process": 7.194,
+ "cpu_s_per_event": 0.0565,
+ "cpu_node_ms_per_event": 0.441,
+ "node_busy_cpu_s_per_event": 0.0798,
+ "node_busy_cpu_node_ms_per_event": 0.623,
+ "node_busy_core_fraction": 0.0348,
+ "node_busy_fraction_of_128_cores": 0.0696,
+ "node_iowait_s_per_event": 0.0009,
+ "process_wall_s_mean": 58.9,
+ "process_wall_s_max": 61.2,
+ "container_overhead_s_mean": 12.3,
+ "peak_rss_gib_per_unit_max": 5.39,
+ "peak_rss_gib_per_node": 43.73,
+ "peak_node_used_gib": 54.62,
+ "peak_shmem_gib": 12.32,
+ "per_unit": [
+  {
+   "unit": 0,
+   "container_start": 1796915365.318108,
+   "container_attempts": 1,
+   "container_end": 1796915437.213713,
+   "rc_container": 0,
+   "rc": 0,
+   "start": 1796915377.7502859,
+   "end": 1796915436.7372563,
+   "wall_s": 58.9869704246521,
+   "user_s": 51.844766,
+   "sys_s": 6.781567,
+   "maxrss_kb": 5589068
+  },
+  {
+   "unit": 1,
+   "container_start": 1796915365.3558068,
+   "container_attempts": 1,
+   "container_end": 1796915435.1847157,
+   "rc_container": 0,
+   "rc": 0,
+   "start": 1796915377.2307503,
+   "end": 1796915434.7175777,
+   "wall_s": 57.48682737350464,
+   "user_s": 50.507075,
+   "sys_s": 6.600901,
+   "maxrss_kb": 5600456
+  },
+  {
+   "unit": 2,
+   "container_start": 1796915365.4286797,
+   "container_attempts": 1,
+   "container_end": 1796915438.7191975,
+   "rc_container": 0,
+   "rc": 0,
+   "start": 1796915376.940781,
+   "end": 1796915438.1280665,
+   "wall_s": 61.18728542327881,
+   "user_s": 52.54612,
+   "sys_s": 6.312242,
+   "maxrss_kb": 5652168
+  },
+  {
+   "unit": 3,
+   "container_start": 1796915365.5046496,
+   "container_attempts": 1,
+   "container_end": 1796915437.2155538,
+   "rc_container": 0,
+   "rc": 0,
+   "start": 1796915377.0965102,
+   "end": 1796915436.6777365,
+   "wall_s": 59.58122634887695,
+   "user_s": 51.935304,
+   "sys_s": 6.26516,
+   "maxrss_kb": 5597240
+  },
+  {
+   "unit": 4,
+   "container_start": 1796915365.5203364,
+   "container_attempts": 1,
+   "container_end": 1796915436.190684,
+   "rc_container": 0,
+   "rc": 0,
+   "start": 1796915377.288566,
+   "end": 1796915435.7392247,
+   "wall_s": 58.450658559799194,
+   "user_s": 51.446447,
+   "sys_s": 6.477644,
+   "maxrss_kb": 5520072
+  },
+  {
+   "unit": 5,
+   "container_start": 1796915365.556294,
+   "container_attempts": 1,
+   "container_end": 1796915434.6822338,
+   "rc_container": 0,
+   "rc": 0,
+   "start": 1796915377.1334279,
+   "end": 1796915434.345453,
+   "wall_s": 57.21202516555786,
+   "user_s": 50.230101,
+   "sys_s": 5.979774,
+   "maxrss_kb": 5544760
+  },
+  {
+   "unit": 6,
+   "container_start": 1796915365.5713897,
+   "container_attempts": 1,
+   "container_end": 1796915435.6878633,
+   "rc_container": 0,
+   "rc": 0,
+   "start": 1796915377.2326832,
+   "end": 1796915435.0623336,
+   "wall_s": 57.82965040206909,
+   "user_s": 50.84485,
+   "sys_s": 6.388045,
+   "maxrss_kb": 5556444
+  },
+  {
+   "unit": 7,
+   "container_start": 1796915365.587097,
+   "container_attempts": 1,
+   "container_end": 1796915438.7206345,
+   "rc_container": 0,
+   "rc": 0,
+   "start": 1796915377.2254472,
+   "end": 1796915437.9712832,
+   "wall_s": 60.74583601951599,
+   "user_s": 51.308867,
+   "sys_s": 6.994678,
+   "maxrss_kb": 5565356
+  }
+ ],
+ "series_columns": [
+  "t",
+  "busy_jiffies",
+  "iowait_jiffies",
+  "user_rss_kb",
+  "node_used_kb",
+  "shmem_kb"
+ ],
+ "series": [
+  [
+   1796915365.2956486,
+   1755095223,
+   1577727,
+   1795532,
+   49599384,
+   762156
+  ],
+  [
+   1796915370.43154,
+   1755099152,
+   1577989,
+   3245524,
+   50117328,
+   764016
+  ],
+  [
+   1796915375.5611794,
+   1755103212,
+   1578076,
+   3807952,
+   50687296,
+   764016
+  ],
+  [
+   1796915380.6911035,
+   1755107450,
+   1578442,
+   4793836,
+   51341640,
+   828432
+  ],
+  [
+   1796915385.832667,
+   1755111753,
+   1578446,
+   14691616,
+   61203512,
+   828432
+  ],
+  [
+   1796915390.9778857,
+   1755116686,
+   1578447,
+   18980320,
+   65780744,
+   828432
+  ],
+  [
+   1796915396.1127384,
+   1755121638,
+   1578447,
+   23166172,
+   70083360,
+   828432
+  ],
+  [
+   1796915401.244456,
+   1755126557,
+   1578447,
+   27794492,
+   74940652,
+   828432
+  ],
+  [
+   1796915406.3923235,
+   1755131478,
+   1578447,
+   31739528,
+   79105372,
+   828460
+  ],
+  [
+   1796915411.515288,
+   1755135947,
+   1578452,
+   32404948,
+   82801524,
+   3847384
+  ],
+  [
+   1796915416.6195762,
+   1755140431,
+   1578457,
+   36371604,
+   91830872,
+   8871864
+  ],
+  [
+   1796915421.7466075,
+   1755145492,
+   1578463,
+   41494600,
+   97622952,
+   9392248
+  ],
+  [
+   1796915426.8952358,
+   1755150939,
+   1578463,
+   41799476,
+   98040112,
+   9392248
+  ],
+  [
+   1796915432.0450988,
+   1755156713,
+   1578463,
+   46102344,
+   103619836,
+   10565392
+  ],
+  [
+   1796915437.1660693,
+   1755160187,
+   1578466,
+   13422748,
+   74696708,
+   13577632
+  ]
+ ],
+ "series_base": [
+  1796915365.2729995,
+  1755095218,
+  1577727,
+  1795532,
+  49598880,
+  762156
+ ]
+}

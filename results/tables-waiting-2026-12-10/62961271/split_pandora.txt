@@ -1,0 +1,4 @@
+stage                         outer |  start    cpu   wait teardown   tail | b.pre b.run b.end iowait | sys share of cpu
+p2b.json                       5.02 |   0.23   4.08   0.38     0.05   0.29 |  0.06  4.20  0.08   0.04 | 6%
+p2.json                        4.95 |   0.23   4.01   0.38     0.03   0.31 |  0.06  4.11  0.05   0.04 | 6%
+p3.json                        5.06 |   0.22   6.10  -1.49     0.03   0.20 |  0.06  6.49  0.03   0.04 | 8%

@@ -1,0 +1,172 @@
+{
+ "runs": 64,
+ "mean_per_run": {
+  "rest": {
+   "wall_s": 0.13936256870442776,
+   "user_s": 0.06933645312499409,
+   "sys_s": 0.028796156250001006,
+   "main_cpu_s": 0.09602725000000004,
+   "minflt": 6415.796875,
+   "majflt": 4.984375,
+   "rss_gain": 14425984.0,
+   "switch_wait": 105.703125,
+   "switch_preempt": 385.734375
+  },
+  "open ROOT": {
+   "wall_s": 1.9787816724368668,
+   "user_s": 1.7120139531250007,
+   "sys_s": 0.12322178124999945,
+   "main_cpu_s": 1.8153035468749974,
+   "minflt": 32215.4375,
+   "majflt": 1.734375,
+   "rss_gain": 30902208.0,
+   "switch_wait": 276.078125,
+   "switch_preempt": 8369.84375,
+   "calls": 13.0
+  },
+  "read ROOT": {
+   "wall_s": 24.597669064655634,
+   "user_s": 15.138006921874997,
+   "sys_s": 5.632368906250005,
+   "main_cpu_s": 13.656773531250014,
+   "minflt": 79695.796875,
+   "majflt": 1.140625,
+   "rss_gain": 455161152.0,
+   "switch_wait": 40768.984375,
+   "switch_preempt": 105527.828125,
+   "calls": 84.0
+  },
+  "cells: rest": {
+   "wall_s": 9.746836027829204,
+   "user_s": 9.038505953125,
+   "sys_s": 0.31125357812499715,
+   "main_cpu_s": 9.349668703125005,
+   "minflt": 43055.0625,
+   "majflt": 6.125,
+   "rss_gain": 227186112.0,
+   "switch_wait": 22.46875,
+   "switch_preempt": 40908.375,
+   "calls": 16.0
+  },
+  "cells: merge contributions": {
+   "wall_s": 175.6860392082798,
+   "user_s": 22.228557453125,
+   "sys_s": 148.89723918750002,
+   "main_cpu_s": 171.12589014062502,
+   "minflt": 120164.5625,
+   "majflt": 4.234375,
+   "rss_gain": 2872349504.0,
+   "switch_wait": 98.75,
+   "switch_preempt": 129460.21875,
+   "calls": 64.0
+  },
+  "concat tables": {
+   "wall_s": 0.001901525406537985,
+   "user_s": 0.0017551093749994529,
+   "sys_s": 0.0003962500000012012,
+   "main_cpu_s": 0.002051093749998567,
+   "minflt": 160.25,
+   "majflt": 0.125,
+   "rss_gain": 0.0,
+   "switch_wait": 1.75,
+   "switch_preempt": 5.84375,
+   "calls": 10.0
+  },
+  "clusters and PFOs": {
+   "wall_s": 1.6014437146864111,
+   "user_s": 1.5264656718750016,
+   "sys_s": 0.010674656250000185,
+   "main_cpu_s": 1.5371409062499872,
+   "minflt": 3480.4375,
+   "majflt": 0.125,
+   "rss_gain": 0.0,
+   "switch_wait": 4.25,
+   "switch_preempt": 5132.984375,
+   "calls": 16.0
+  },
+  "write Parquet": {
+   "wall_s": 17.52254046235805,
+   "user_s": 16.877368468750003,
+   "sys_s": 0.2249949531250004,
+   "main_cpu_s": 17.102364078125,
+   "minflt": 30637.078125,
+   "majflt": 16.171875,
+   "rss_gain": 67290240.0,
+   "switch_wait": 34.765625,
+   "switch_preempt": 66010.359375,
+   "calls": 5.0
+  },
+  "read Parquet": {
+   "wall_s": 1.2701235953742298,
+   "user_s": 1.4643205625000009,
+   "sys_s": 0.5566695937500012,
+   "main_cpu_s": 0.02707987500000275,
+   "minflt": 146194.84375,
+   "majflt": 44.203125,
+   "rss_gain": 1123947392.0,
+   "switch_wait": 318.703125,
+   "switch_preempt": 6312.375,
+   "calls": 6.0
+  },
+  "truth: event loop": {
+   "wall_s": 0.9414475458696643,
+   "user_s": 0.8610206718750112,
+   "sys_s": 0.03961904687500639,
+   "main_cpu_s": 0.9006465781249484,
+   "minflt": 9397.203125,
+   "majflt": 2.203125,
+   "rss_gain": 32768.0,
+   "switch_wait": 1.8125,
+   "switch_preempt": 6932.03125,
+   "calls": 1.0
+  },
+  "particle map: rest": {
+   "wall_s": 0.28228309540349983,
+   "user_s": 0.2799120937499744,
+   "sys_s": 0.0037837343749926866,
+   "main_cpu_s": 0.2829898906250423,
+   "minflt": 2455.828125,
+   "majflt": 1.046875,
+   "rss_gain": 32768.0,
+   "switch_wait": 6.4375,
+   "switch_preempt": 1850.921875,
+   "calls": 1.0
+  },
+  "particle map: match": {
+   "wall_s": 6.210521788630217,
+   "user_s": 5.913420546875025,
+   "sys_s": 0.01266639062500241,
+   "main_cpu_s": 5.926124796874948,
+   "minflt": 2750.9375,
+   "majflt": 0.578125,
+   "rss_gain": 0.0,
+   "switch_wait": 6.25,
+   "switch_preempt": 35352.609375,
+   "calls": 1024.0
+  },
+  "truth: interactions": {
+   "wall_s": 1.5760539241788365,
+   "user_s": 1.469255874999996,
+   "sys_s": 0.04334065625000583,
+   "main_cpu_s": 1.5125736093750706,
+   "minflt": 4561.125,
+   "majflt": 0.03125,
+   "rss_gain": 0.0,
+   "switch_wait": 0.46875,
+   "switch_preempt": 12036.984375,
+   "calls": 1024.0
+  },
+  "truth: join columns": {
+   "wall_s": 5.604815398718301,
+   "user_s": 0.3943211093749921,
+   "sys_s": 5.043542421874989,
+   "main_cpu_s": 5.437873218749999,
+   "minflt": 26154.734375,
+   "majflt": 0.1875,
+   "rss_gain": 683684608.0,
+   "switch_wait": 0.90625,
+   "switch_preempt": 6646.5625,
+   "calls": 52.0
+  }
+ }
+}
