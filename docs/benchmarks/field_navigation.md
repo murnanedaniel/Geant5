@@ -229,7 +229,7 @@ A good object is above 1 GeV and within 20% of the true momentum (5.94 million o
 
 For these the fitted uncertainty is far too small. The comparison needs the truth, so it is no test that a user could apply. The summed excess of the 710 objects is 4.3 GeV per event of the sample. The mean particle-flow energy is 1,371 GeV.
 
-The Release 2 study has the rate of such events and the effect of the cut in Pandora on 10,240 events. A cut at 0.15 removes all but 2 of the 33 events with a bad charged object above 300 GeV.
+The Release 2 study has the rate of such events and the effect of the cut in Pandora on 10,240 events. It counts 33 events with a bad charged object above 300 GeV. A cut at 0.15 leaves 2 of them.
 Its cost is 0.018% of good tracks above 1 GeV of transverse momentum. The last column here has the same value with another definition of good. The packaged v23 track tables are reported to hold the covariance, chi2 and hole counts, so a
 user can apply this cut. We did not open a packaged file ourselves. The tables of a single run used here do not hold them.
 
