@@ -1,0 +1,901 @@
+{
+ "node_dir": "/pscratch/sd/d/danieltm/geant5_gen/runs/62945517/o3_n2",
+ "slots": 16,
+ "cores_per_slot": 16,
+ "runs": 16,
+ "events_out": 130103,
+ "wall_s": 3744.2,
+ "node_ms_per_event": 28.78,
+ "node_ms_per_event_by_part": {
+  "staging": 0.03,
+  "me_full": 25.16,
+  "me_tail": 1.36,
+  "collect": 0.14,
+  "shower_prepare": 0.07,
+  "shower": 0.82,
+  "finish": 0.06,
+  "slot_empty": 1.14
+ },
+ "share_by_part": {
+  "staging": 0.0009,
+  "me_full": 0.8744,
+  "me_tail": 0.0473,
+  "collect": 0.0048,
+  "shower_prepare": 0.0024,
+  "shower": 0.0285,
+  "finish": 0.002,
+  "slot_empty": 0.0397
+ },
+ "thread_seconds_by_part": {
+  "staging": 0,
+  "me_full": 838138,
+  "me_tail": 14975,
+  "collect": 287,
+  "shower_prepare": 141,
+  "shower": 1708,
+  "finish": 117,
+  "slot_empty": 0
+ },
+ "threads_busy_mean": 228.5,
+ "tail": {
+  "runs": 16,
+  "tail_s_mean": 179.1,
+  "tail_s_max": 237.1,
+  "per_run": [
+   {
+    "run": "run_0",
+    "tail_s": 158.4,
+    "me_s": 3469.0,
+    "jobs_total": 586
+   },
+   {
+    "run": "run_1",
+    "tail_s": 237.1,
+    "me_s": 3439.9,
+    "jobs_total": 583
+   },
+   {
+    "run": "run_2",
+    "tail_s": 136.0,
+    "me_s": 3463.5,
+    "jobs_total": 588
+   },
+   {
+    "run": "run_3",
+    "tail_s": 204.4,
+    "me_s": 3530.4,
+    "jobs_total": 570
+   },
+   {
+    "run": "run_4",
+    "tail_s": 187.4,
+    "me_s": 3469.0,
+    "jobs_total": 587
+   },
+   {
+    "run": "run_5",
+    "tail_s": 143.7,
+    "me_s": 3450.0,
+    "jobs_total": 573
+   },
+   {
+    "run": "run_6",
+    "tail_s": 151.0,
+    "me_s": 3476.3,
+    "jobs_total": 589
+   },
+   {
+    "run": "run_7",
+    "tail_s": 212.1,
+    "me_s": 3404.4,
+    "jobs_total": 573
+   },
+   {
+    "run": "run_8",
+    "tail_s": 175.6,
+    "me_s": 3427.5,
+    "jobs_total": 581
+   },
+   {
+    "run": "run_9",
+    "tail_s": 218.7,
+    "me_s": 3584.5,
+    "jobs_total": 575
+   },
+   {
+    "run": "run_10",
+    "tail_s": 124.0,
+    "me_s": 3467.5,
+    "jobs_total": 587
+   },
+   {
+    "run": "run_11",
+    "tail_s": 209.6,
+    "me_s": 3416.0,
+    "jobs_total": 579
+   },
+   {
+    "run": "run_12",
+    "tail_s": 159.1,
+    "me_s": 3398.1,
+    "jobs_total": 581
+   },
+   {
+    "run": "run_13",
+    "tail_s": 231.7,
+    "me_s": 3405.7,
+    "jobs_total": 580
+   },
+   {
+    "run": "run_14",
+    "tail_s": 165.9,
+    "me_s": 3415.1,
+    "jobs_total": 590
+   },
+   {
+    "run": "run_15",
+    "tail_s": 151.6,
+    "me_s": 3401.5,
+    "jobs_total": 578
+   }
+  ]
+ },
+ "timeline_60s": [
+  [
+   0.0,
+   {
+    "staging": 0.0,
+    "me_full": 149.46,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   60.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   120.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   180.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   240.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   300.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   360.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   420.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   480.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   540.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   600.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   660.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   720.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   780.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   840.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   900.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   960.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   1020.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   1080.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   1140.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   1200.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   1260.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   1320.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   1380.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   1440.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   1500.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   1560.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   1620.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   1680.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   1740.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   1800.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   1860.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   1920.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   1980.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   2040.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   2100.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   2160.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   2220.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   2280.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   2340.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   2400.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   2460.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   2520.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   2580.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   2640.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   2700.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   2760.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   2820.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   2880.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   2940.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   3000.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   3060.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   3120.0,
+   {
+    "staging": 0.0,
+    "me_full": 256.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   3180.0,
+   {
+    "staging": 0.0,
+    "me_full": 234.56,
+    "me_tail": 18.33,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   3240.0,
+   {
+    "staging": 0.0,
+    "me_full": 173.39,
+    "me_tail": 58.12,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   3300.0,
+   {
+    "staging": 0.0,
+    "me_full": 78.42,
+    "me_tail": 96.85,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   3360.0,
+   {
+    "staging": 0.0,
+    "me_full": 14.0,
+    "me_tail": 58.37,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.0,
+    "finish": 0.0
+   }
+  ],
+  [
+   3420.0,
+   {
+    "staging": 0.0,
+    "me_full": 5.43,
+    "me_tail": 15.32,
+    "collect": 2.86,
+    "shower_prepare": 1.19,
+    "shower": 0.98,
+    "finish": 0.0
+   }
+  ],
+  [
+   3480.0,
+   {
+    "staging": 0.0,
+    "me_full": 1.25,
+    "me_tail": 1.85,
+    "collect": 1.41,
+    "shower_prepare": 0.89,
+    "shower": 11.01,
+    "finish": 0.0
+   }
+  ],
+  [
+   3540.0,
+   {
+    "staging": 0.0,
+    "me_full": 0.4,
+    "me_tail": 0.74,
+    "collect": 0.27,
+    "shower_prepare": 0.14,
+    "shower": 11.95,
+    "finish": 1.01
+   }
+  ],
+  [
+   3600.0,
+   {
+    "staging": 0.0,
+    "me_full": 0.06,
+    "me_tail": 0.01,
+    "collect": 0.26,
+    "shower_prepare": 0.14,
+    "shower": 3.0,
+    "finish": 0.7
+   }
+  ],
+  [
+   3660.0,
+   {
+    "staging": 0.0,
+    "me_full": 0.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 1.26,
+    "finish": 0.12
+   }
+  ],
+  [
+   3720.0,
+   {
+    "staging": 0.0,
+    "me_full": 0.0,
+    "me_tail": 0.0,
+    "collect": 0.0,
+    "shower_prepare": 0.0,
+    "shower": 0.27,
+    "finish": 0.12
+   }
+  ]
+ ]
+}

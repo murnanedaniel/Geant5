@@ -37,6 +37,7 @@ The one-thread rows on the image's Geant4 also agree with the unchanged image.
 | full stack | 16 x 16 | stock record | 0 | 62946771 |
 | full stack, 25.5 ns limit, slab walk | 1 | stock record | 0 | 62946771 |
 | full stack, 25.5 ns limit, slab walk | 16 x 16 | stock record | 0 | 62946771 |
+| full stack, slab walk (the configuration of the ledger) | 16 x 16 | stock record | 0 | 62947752 |
 
 - The suspended runs have 7.08 million suspensions each.
 - The check build (`-DDDG4_CHECK_TRACK_RECORD`) keeps the two maps in parallel. It compares them with the records after every event, and
@@ -62,8 +63,20 @@ patch, reference:
 | full stack | 160.3 and 159.4 | 152.9 and 153.6 | -4.1% |
 | full stack, 25.5 ns limit, slab walk | 108.3 and 108.9 | 102.8 and 103.6 | -5.0% |
 
-These are times in the event loop. There is no long run with 1,024 events per process yet, so the ledger has no row for the patch.
+These are times in the event loop.
 The summed memory of the workers was about 4 GiB lower with the patch on both builds.
+
+Long runs for the ledger: full stack with the slab walk, without the time limit, 16 x 16 threads, 1,024 events per process. The times
+include the start, the exit and the wait for the last process.
+
+| Node, order | Reference, node-ms per event | Patched, node-ms per event | Change | Change in the event loop |
+|---|---|---|---|---|
+| job 62947752, reference first | 142.9 | 134.7 | -5.8% | -5.3% |
+| job 62947753, patched first | 147.2 | 134.7 | -8.5% | -5.3% |
+
+The two reference runs have the same rate in the event loop. In the second one the processes ended over 208 s, in the first one
+over 70 s, and the ledger figure includes this wait. We take 5.3% as the gain of the patch. The event files of these runs were
+written to the memory of the node.
 
 The [profile of the production stack](next_targets.md) puts the handler at 7.7% of the event loop. It expected
 3% to 5% from this change.

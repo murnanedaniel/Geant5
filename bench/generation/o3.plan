@@ -1,0 +1,33 @@
+# The rebuilt process (Ninja, MadGraph's default -O) against the same process recompiled at -O3 and at -O3 for this CPU
+# (-march=znver3, which allows fused multiply-add), in the ledger layout. Three nodes of one job. Every node runs
+# the three builds one after the other with the same seeds, in another order on each node, so every comparison is
+# within a node and the place in the job cancels over the nodes. The recompiled copies are made on each node first.
+0 1200 flags o3 -O3
+0 1200 flags o3znver3 -O3 -march=znver3
+0 4300 pack ninja_n0 16 16 17500 81000003 600 50 1 16
+0 4300 pack o3znver3_n0 16 16 17500 81000003 600 50 1 16
+0 4300 pack o3_n0 16 16 17500 81000003 600 50 1 16
+1 1200 flags o3 -O3
+1 1200 flags o3znver3 -O3 -march=znver3
+1 4300 pack o3znver3_n1 16 16 17500 82000003 600 50 1 16
+1 4300 pack o3_n1 16 16 17500 82000003 600 50 1 16
+1 4300 pack ninja_n1 16 16 17500 82000003 600 50 1 16
+2 1200 flags o3 -O3
+2 1200 flags o3znver3 -O3 -march=znver3
+2 4300 pack o3_n2 16 16 17500 83000003 600 50 1 16
+2 4300 pack ninja_n2 16 16 17500 83000003 600 50 1 16
+2 4300 pack o3znver3_n2 16 16 17500 83000003 600 50 1 16
+#tarball o3 $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball o3znver3 $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball ninja_n0 $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball o3znver3_n0 /tmp/g5flags_$USER/o3znver3.tgz
+#tarball o3_n0 /tmp/g5flags_$USER/o3.tgz
+#tarball o3znver3_n1 /tmp/g5flags_$USER/o3znver3.tgz
+#tarball o3_n1 /tmp/g5flags_$USER/o3.tgz
+#tarball ninja_n1 $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball o3_n2 /tmp/g5flags_$USER/o3.tgz
+#tarball ninja_n2 $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball o3znver3_n2 /tmp/g5flags_$USER/o3znver3.tgz
+#keep_logs ninja_n0 o3znver3_n0 o3_n0 o3znver3_n1 o3_n1 ninja_n1 o3_n2 ninja_n2 o3znver3_n2
+#keep_lhe ninja_n0 o3znver3_n0 o3_n0 o3znver3_n1 o3_n1 ninja_n1 o3_n2 ninja_n2 o3znver3_n2
+#summarise ninja_n0 o3znver3_n0 o3_n0 o3znver3_n1 o3_n1 ninja_n1 o3_n2 ninja_n2 o3znver3_n2
