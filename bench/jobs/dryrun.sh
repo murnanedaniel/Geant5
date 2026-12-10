@@ -50,4 +50,4 @@ else
     tail -15 "$d/run.log" | sed 's/^/     /'
 fi
 for f in "$d"/*.json; do [ -f "$f" ] && python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$f" && ok "valid JSON $(basename "$f")"; done
-[ "$fail" = 0 ] && { echo "dry run passed"; rm -rf "$d"; exit 0; } || { echo "dry run FAILED"; exit 1; }
+[ "$fail" = 0 ] && { echo "dry run passed, output kept in $d"; exit 0; } || { echo "dry run FAILED"; exit 1; }

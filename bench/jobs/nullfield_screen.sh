@@ -51,5 +51,4 @@ echo "== unordered"; tail -15 "$res/unordered_stock_vs_nullfield.txt"
 inimage python3 "$G5_REPO_DIR/bench/paired_timing.py" "$res/plugin_stock" "$res/plugin_nullfield" \
     --json "$res/paired_stock_vs_nullfield.json" > "$res/paired_stock_vs_nullfield.txt" 2>&1
 echo "== paired timing"; cat "$res/paired_stock_vs_nullfield.txt"
-rm -f "$scr"/*/*/edm4hep.root
 stamp "null-field screen ended"

@@ -40,37 +40,41 @@ export G5_PLUGIN_PATH="$plug"
 stamp "profile-guided stack ready, commit $G5_GIT_COMMIT"
 
 cd "$scr"
+arms="${G5_TIMING_ARMS:-pgo nullfield nullhelix}"
 if [ "${G5_TIMING:-1}" = 1 ]; then
 k=0
-for v in pgo nullfield nullhelix; do
+for v in $arms; do
     cl="$(for c in $(seq 0 47) $(seq 64 111); do [ $((c % 3)) = $k ] && printf "%s," $c; done)"; cl="${cl%,}"
     extra=(); [ "$v" != pgo ] && extra=(--null-field "$G5_NULL_FIELD")
     [ "$v" = nullhelix ] && extra+=(--uniform-field "$G5_UNIFORM_FIELD")
     bench throughput --input "$G5_INPUT" --result "$res/pool_$v.json" --out-dir "$scr/$v" \
-        --procs 32 --threads 1 --events-per-proc 8 --seed 1001 --pin compact --core-list "$cl" \
+        --keep-output --procs 32 --threads 1 --events-per-proc 8 --seed 1001 --pin compact --core-list "$cl" \
         ${extra[@]+"${extra[@]}"} --label "WP9 pgo pool $v" > "$res/pool_$v.log" 2>&1 &
     k=$((k + 1))
 done
 wait
-for v in pgo nullfield nullhelix; do
+for v in $arms; do
     n=$(grep -l "G5_DDSIM_DONE rc=0" "$scr/$v"/w*/log.txt | wc -l)
     [ "$n" = 32 ] || { echo "arm $v: only $n of 32 workers ended well, no timing and no gate"; exit 4; }
 done
-for v in pgo nullfield nullhelix; do
+for v in $arms; do
     mkdir -p "$res/plugin_$v" && for d in "$scr/$v"/*/; do cp "$d/bench.json" "$res/plugin_$v/$(basename "$d").json"; done
     grep -h G5_LIBS "$scr/$v/w000/log.txt" | head -1
 done
 for pair in "pgo nullfield" "pgo nullhelix" "nullfield nullhelix"; do
     set -- $pair
+    case " $arms " in *" $1 "*) ;; *) continue ;; esac
+    case " $arms " in *" $2 "*) ;; *) continue ;; esac
     inimage python3 "$G5_REPO_DIR/bench/paired_timing.py" "$res/plugin_$1" "$res/plugin_$2" \
         --json "$res/paired_$1_vs_$2.json" > "$res/paired_$1_vs_$2.txt" 2>&1
     stamp "timing $1 vs $2"; grep -E "ratio_of_sums|mean_log|stderr" "$res/paired_$1_vs_$2.txt"
 done
 grep -h "G5_UNIFORM" "$scr/nullhelix/w000/log.txt" | head -2
 fi
+[ "${G5_GATE:-1}" = 1 ] || { stamp "timing only, ended"; exit 0; }
 
 n=$(echo $G5_GRID_RUNS | wc -w)
-g4="$G5_SCRATCH/field_g4_$arm"
+g4="$G5_SCRATCH/${SLURM_JOB_ID:-nojob}/g4_$arm"
 G5_STEERING_ARGS="$steer" bash "$G5_REPO_DIR/bench/gate/reference_g4.sh" "$G5_REF_INPUT" "$g4" \
     $((256 / n)) 1280 $G5_GRID_RUNS > "$res/g4.log" 2>&1
 rc=$?; stamp "Geant4 stage rc=$rc"
@@ -81,7 +85,7 @@ for r in $G5_GRID_RUNS; do
     [ "$got" = "$want" ] || { echo "run $r: $got of $want field changes applied, no gate"; exit 6; }
 done
 stamp "field changes of arm $arm applied in all $n runs"
-G5_REF_GROUP="$arm" bash "$G5_REPO_DIR/bench/gate/reference_chain.sh" "$g4" "$G5_SCRATCH/field_chain_$arm" "$res/chain" \
+G5_REF_GROUP="$arm" bash "$G5_REPO_DIR/bench/gate/reference_chain.sh" "$g4" "$G5_SCRATCH/${SLURM_JOB_ID:-nojob}/chain_$arm" "$res/chain" \
     "$res/summaries" "$G5_REF_INPUT" $G5_GRID_RUNS > "$res/chain.log" 2>&1
 stamp "chain stage rc=$?"
 subset="$(for r in $G5_GRID_RUNS; do printf "%s:0-1279," "$r"; done)"
