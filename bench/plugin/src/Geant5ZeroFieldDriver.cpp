@@ -168,7 +168,7 @@ namespace {
       const double phi = 6.283185 * u(), c = 2 * u() - 1, sn = std::sqrt(1 - c * c), psi = 6.283185 * u(), m = i % 2 ? 0.51099891 : 139.57;
       const double h = std::pow(10., 5 * u() - 2), r = g_region.r + h + 1 + 3000 * u(), e = std::pow(10., 6 * u() - 2);
       const G4ThreeVector pos(r * std::cos(phi), r * std::sin(phi), 12000 * (u() - 0.5)), dir(sn * std::cos(psi), sn * std::sin(psi), c);
-      G4FieldTrack t(pos, dir, 0., e, m, -1., G4ThreeVector(), 0., 0.);
+      G4FieldTrack t(pos, 0., dir, e, m, -1., G4ThreeVector());
       s->GetEquationOfMotion()->SetChargeMomentumMass(charge, t.GetMomentum().mag(), m);
       if (i % 4 == 3) d.both(false, t, h, 5e-5, 0.);
       else d.both(true, t, h, std::clamp(0.01 / h, 5e-5, 1e-3), chord);
