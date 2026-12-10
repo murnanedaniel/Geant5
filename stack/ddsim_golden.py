@@ -214,13 +214,8 @@ def build(a):
 
     if a.slab_walk and (a.hepem or a.suspend_test):
         raise SystemExit("--slab-walk is not tested with --hepem or --suspend-test")
-<<<<<<< HEAD
-    if (a.bench_json or a.kill_calo or a.suspend_test or a.slab_trace or a.late_limit > 0 or a.slab_walk or a.range_census
-            or a.electron_manager):
-=======
     if (a.bench_json or a.kill_calo or a.suspend_test or a.slab_trace or a.late_limit > 0 or a.late_observe > 0
-            or a.slab_walk or a.range_census):
->>>>>>> origin/main
+            or a.slab_walk or a.range_census or a.electron_manager):
         # Load the plugin library here, in the main thread. Left to the plugin service, the
         # first load happens inside the worker threads and the run can hang before the
         # first event.
