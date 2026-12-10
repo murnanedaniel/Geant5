@@ -1,0 +1,727 @@
+{
+ "reference": "results/window/order_check/a1/fp.json.gz",
+ "candidate": "results/window/order_check/a2/fp.json.gz",
+ "only": null,
+ "missing_in_candidate": [],
+ "extra_in_candidate": [],
+ "files_compared": 180,
+ "files_identical": 120,
+ "items_compared": 32388,
+ "differences": [
+  {
+   "file": "24/edm4hep.root",
+   "items": [
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp",
+    "runs:GPStringValues"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "24/reco_parts/reco_part_000.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "24/reco_parts/reco_part_001.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "24/reco_parts/reco_part_002.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "24/reco_parts/reco_part_003.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "24/reco_parts/reco_part_004.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "24/reco_parts/reco_part_005.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "24/reco_parts/reco_part_006.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "24/reco_parts/reco_part_007.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "24/sim_with_tracks.root",
+   "items": [
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp",
+    "runs:GPStringValues"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "26/edm4hep.root",
+   "items": [
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp",
+    "meta:GPDoubleKeys",
+    "meta:GPDoubleValues",
+    "meta:GPFloatKeys",
+    "meta:GPFloatValues",
+    "meta:GPIntKeys",
+    "meta:GPIntValues",
+    "meta:GPStringKeys",
+    "meta:GPStringValues",
+    "meta:entries",
+    "runs:GPDoubleKeys",
+    "runs:GPDoubleValues",
+    "runs:GPFloatKeys",
+    "runs:GPFloatValues",
+    "runs:GPIntKeys",
+    "runs:GPIntValues",
+    "runs:GPStringKeys",
+    "runs:GPStringValues",
+    "runs:entries"
+   ],
+   "n_items": 20
+  },
+  {
+   "file": "26/reco_parts/reco_part_000.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "26/reco_parts/reco_part_001.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "26/reco_parts/reco_part_002.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "26/reco_parts/reco_part_003.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "26/reco_parts/reco_part_004.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "26/reco_parts/reco_part_005.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "26/reco_parts/reco_part_006.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "26/reco_parts/reco_part_007.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "26/sim_with_tracks.root",
+   "items": [
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp",
+    "meta:GPDoubleKeys",
+    "meta:GPDoubleValues",
+    "meta:GPFloatKeys",
+    "meta:GPFloatValues",
+    "meta:GPIntKeys",
+    "meta:GPIntValues",
+    "meta:GPStringKeys",
+    "meta:GPStringValues",
+    "meta:entries",
+    "runs:GPDoubleKeys",
+    "runs:GPDoubleValues",
+    "runs:GPFloatKeys",
+    "runs:GPFloatValues",
+    "runs:GPIntKeys",
+    "runs:GPIntValues",
+    "runs:GPStringKeys",
+    "runs:GPStringValues",
+    "runs:entries"
+   ],
+   "n_items": 20
+  },
+  {
+   "file": "28/edm4hep.root",
+   "items": [
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp",
+    "meta:GPDoubleKeys",
+    "meta:GPDoubleValues",
+    "meta:GPFloatKeys",
+    "meta:GPFloatValues",
+    "meta:GPIntKeys",
+    "meta:GPIntValues",
+    "meta:GPStringKeys",
+    "meta:GPStringValues",
+    "meta:entries",
+    "runs:GPDoubleKeys",
+    "runs:GPDoubleValues",
+    "runs:GPFloatKeys",
+    "runs:GPFloatValues",
+    "runs:GPIntKeys",
+    "runs:GPIntValues",
+    "runs:GPStringKeys",
+    "runs:GPStringValues",
+    "runs:entries"
+   ],
+   "n_items": 20
+  },
+  {
+   "file": "28/reco_parts/reco_part_000.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "28/reco_parts/reco_part_001.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "28/reco_parts/reco_part_002.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "28/reco_parts/reco_part_003.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "28/reco_parts/reco_part_004.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "28/reco_parts/reco_part_005.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "28/reco_parts/reco_part_006.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "28/reco_parts/reco_part_007.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "28/sim_with_tracks.root",
+   "items": [
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp",
+    "meta:GPDoubleKeys",
+    "meta:GPDoubleValues",
+    "meta:GPFloatKeys",
+    "meta:GPFloatValues",
+    "meta:GPIntKeys",
+    "meta:GPIntValues",
+    "meta:GPStringKeys",
+    "meta:GPStringValues",
+    "meta:entries",
+    "runs:GPDoubleKeys",
+    "runs:GPDoubleValues",
+    "runs:GPFloatKeys",
+    "runs:GPFloatValues",
+    "runs:GPIntKeys",
+    "runs:GPIntValues",
+    "runs:GPStringKeys",
+    "runs:GPStringValues",
+    "runs:entries"
+   ],
+   "n_items": 20
+  },
+  {
+   "file": "30/edm4hep.root",
+   "items": [
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp",
+    "meta:GPDoubleKeys",
+    "meta:GPDoubleValues",
+    "meta:GPFloatKeys",
+    "meta:GPFloatValues",
+    "meta:GPIntKeys",
+    "meta:GPIntValues",
+    "meta:GPStringKeys",
+    "meta:GPStringValues",
+    "meta:entries",
+    "runs:GPDoubleKeys",
+    "runs:GPDoubleValues",
+    "runs:GPFloatKeys",
+    "runs:GPFloatValues",
+    "runs:GPIntKeys",
+    "runs:GPIntValues",
+    "runs:GPStringKeys",
+    "runs:GPStringValues",
+    "runs:entries"
+   ],
+   "n_items": 20
+  },
+  {
+   "file": "30/reco_parts/reco_part_000.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "30/reco_parts/reco_part_001.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "30/reco_parts/reco_part_002.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "30/reco_parts/reco_part_003.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "30/reco_parts/reco_part_004.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "30/reco_parts/reco_part_005.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "30/reco_parts/reco_part_006.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "30/reco_parts/reco_part_007.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "30/sim_with_tracks.root",
+   "items": [
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp",
+    "meta:GPDoubleKeys",
+    "meta:GPDoubleValues",
+    "meta:GPFloatKeys",
+    "meta:GPFloatValues",
+    "meta:GPIntKeys",
+    "meta:GPIntValues",
+    "meta:GPStringKeys",
+    "meta:GPStringValues",
+    "meta:entries",
+    "runs:GPDoubleKeys",
+    "runs:GPDoubleValues",
+    "runs:GPFloatKeys",
+    "runs:GPFloatValues",
+    "runs:GPIntKeys",
+    "runs:GPIntValues",
+    "runs:GPStringKeys",
+    "runs:GPStringValues",
+    "runs:entries"
+   ],
+   "n_items": 20
+  },
+  {
+   "file": "32/edm4hep.root",
+   "items": [
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp",
+    "meta:GPDoubleKeys",
+    "meta:GPDoubleValues",
+    "meta:GPFloatKeys",
+    "meta:GPFloatValues",
+    "meta:GPIntKeys",
+    "meta:GPIntValues",
+    "meta:GPStringKeys",
+    "meta:GPStringValues",
+    "meta:entries",
+    "runs:GPDoubleKeys",
+    "runs:GPDoubleValues",
+    "runs:GPFloatKeys",
+    "runs:GPFloatValues",
+    "runs:GPIntKeys",
+    "runs:GPIntValues",
+    "runs:GPStringKeys",
+    "runs:GPStringValues",
+    "runs:entries"
+   ],
+   "n_items": 20
+  },
+  {
+   "file": "32/reco_parts/reco_part_000.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "32/reco_parts/reco_part_001.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "32/reco_parts/reco_part_002.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "32/reco_parts/reco_part_003.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "32/reco_parts/reco_part_004.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "32/reco_parts/reco_part_005.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "32/reco_parts/reco_part_006.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "32/reco_parts/reco_part_007.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "32/sim_with_tracks.root",
+   "items": [
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp",
+    "meta:GPDoubleKeys",
+    "meta:GPDoubleValues",
+    "meta:GPFloatKeys",
+    "meta:GPFloatValues",
+    "meta:GPIntKeys",
+    "meta:GPIntValues",
+    "meta:GPStringKeys",
+    "meta:GPStringValues",
+    "meta:entries",
+    "runs:GPDoubleKeys",
+    "runs:GPDoubleValues",
+    "runs:GPFloatKeys",
+    "runs:GPFloatValues",
+    "runs:GPIntKeys",
+    "runs:GPIntValues",
+    "runs:GPStringKeys",
+    "runs:GPStringValues",
+    "runs:entries"
+   ],
+   "n_items": 20
+  },
+  {
+   "file": "34/edm4hep.root",
+   "items": [
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp",
+    "meta:GPDoubleKeys",
+    "meta:GPDoubleValues",
+    "meta:GPFloatKeys",
+    "meta:GPFloatValues",
+    "meta:GPIntKeys",
+    "meta:GPIntValues",
+    "meta:GPStringKeys",
+    "meta:GPStringValues",
+    "meta:entries",
+    "runs:GPDoubleKeys",
+    "runs:GPDoubleValues",
+    "runs:GPFloatKeys",
+    "runs:GPFloatValues",
+    "runs:GPIntKeys",
+    "runs:GPIntValues",
+    "runs:GPStringKeys",
+    "runs:GPStringValues",
+    "runs:entries"
+   ],
+   "n_items": 20
+  },
+  {
+   "file": "34/reco_parts/reco_part_000.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "34/reco_parts/reco_part_001.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "34/reco_parts/reco_part_002.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "34/reco_parts/reco_part_003.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "34/reco_parts/reco_part_004.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "34/reco_parts/reco_part_005.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "34/reco_parts/reco_part_006.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "34/reco_parts/reco_part_007.root",
+   "items": [
+    "configuration_metadata:GPStringValues",
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp"
+   ],
+   "n_items": 3
+  },
+  {
+   "file": "34/sim_with_tracks.root",
+   "items": [
+    "events:EventHeader",
+    "events:EventHeader/EventHeader.timeStamp",
+    "meta:GPDoubleKeys",
+    "meta:GPDoubleValues",
+    "meta:GPFloatKeys",
+    "meta:GPFloatValues",
+    "meta:GPIntKeys",
+    "meta:GPIntValues",
+    "meta:GPStringKeys",
+    "meta:GPStringValues",
+    "meta:entries",
+    "runs:GPDoubleKeys",
+    "runs:GPDoubleValues",
+    "runs:GPFloatKeys",
+    "runs:GPFloatValues",
+    "runs:GPIntKeys",
+    "runs:GPIntValues",
+    "runs:GPStringKeys",
+    "runs:GPStringValues",
+    "runs:entries"
+   ],
+   "n_items": 20
+  }
+ ],
+ "unreadable_items": 0,
+ "parquet_files_byte_identical": 30,
+ "parquet_files": 60,
+ "identical": false,
+ "summary": "DIFFERENT: 120 of 180 files, 32388 items, 0 unreadable; parquet byte-identical 30 of 60; missing 0, extra 0"
+}
