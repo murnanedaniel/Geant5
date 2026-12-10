@@ -14,6 +14,7 @@
 # Everything but the summaries stays in /tmp of the node. G5_DEFER_KEEP=<dir> keeps a copy of the published tables.
 set -uo pipefail
 res="${1:?result dir}"; in="${2:?hepmc file}"; nev="${3:?events}"; procs="${4:-16}"; thr="${5:-16}"
+[ -z "$(ls -A "$res" 2>/dev/null | grep -v "log$")" ] || { echo "$res already holds results: take a new directory"; exit 2; }
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 : "${G5_WINDOW_BIN:?}" "${G5_BUILD_CACHE:?}" "${G5_DEFER_BUILD_KEY:?key of pgo-tls-name in G5_BUILD_CACHE}"
 [ $((nev % procs)) = 0 ] || { echo "events is not a multiple of processes"; exit 2; }
@@ -40,19 +41,20 @@ bad=0
 for truth in ${G5_DEFER_TRUTH:-birth keep}; do
     opt=""; [ "$truth" = birth ] || opt=--keep-rule
     for arm in defer limit; do
-        inimage bash -c 'ls "$0" | grep "^w0" | xargs -P 32 -I{} sh -c "mkdir -p $1/{} && $2 $0/{}/edm4hep.root $1/{}/edm4hep.root --window 25 $3 --stats $1/{}/window.json > /dev/null || echo window failed {}"' \
-            "$w/g4_$arm" "$w/${arm}_$truth" "$G5_WINDOW_BIN" "$opt"
+        inimage bash -c 'ls "$0" | grep "^w0" | xargs -P 32 -I{} sh -c "mkdir -p $1/{} && $2 $0/{}/edm4hep.root $1/{}/edm4hep.root --window 25 $3 --stats $1/{}/window.json > /dev/null || { echo window failed {}; exit 1; }"' \
+            "$w/g4_$arm" "$w/${arm}_$truth" "$G5_WINDOW_BIN" "$opt" || { stamp "window failed: $arm, $truth"; bad=1; }
     done
     r="$res/$truth"; mkdir -p "$r"
     stamp "Geant4 files inside the window, $truth"
     inimage bash -c 'for a in defer limit; do
-            ls "$1/${a}_$2"/*/edm4hep.root | xargs -P 32 -I{} sh -c "python3 $0/bitwise.py fingerprint {} -o {}.fp.json > /dev/null"
-            python3 $0/bitwise.py merge "$1/${a}_$2"/*/edm4hep.root.fp.json -o "$1/fp_${a}_$2.json"
+            ls "$1/${a}_$2"/*/edm4hep.root | xargs -P 32 -I{} sh -c "python3 $0/bitwise.py fingerprint {} -o {}.fp.json > /dev/null" || exit 3
+            python3 $0/bitwise.py merge "$1/${a}_$2"/*/edm4hep.root.fp.json -o "$1/fp_${a}_$2.json" || exit 3
         done; python3 $0/bitwise.py compare "$1/fp_defer_$2.json" "$1/fp_limit_$2.json" --json "$3/geant4_window.json"' \
         "$G5_REPO_DIR/bench/gate" "$w" "$truth" "$r" > "$r/geant4_window.txt" 2>&1
+    [ $? != 3 ] || { stamp "Geant4 files: no fingerprints"; bad=1; }
     tail -n 1 "$r/geant4_window.txt"
-    # The particles differ by construction, so the comparison has to exist and to hold all events and no more; its verdict is read by hand.
-    python3 -c 'import json, sys; d = json.load(open(sys.argv[1])); sys.exit(not (d["events_compared"] == int(sys.argv[2]) and not d["events_only_in_reference"] and not d["events_only_in_candidate"]))' \
+    # The particles differ by construction, so the comparison has to exist (the directory was empty) and to hold all events and all 37 collections; its verdict is read by hand.
+    python3 -c 'import json, sys; d = json.load(open(sys.argv[1])); sys.exit(not (d["events_compared"] == int(sys.argv[2]) and not d["events_only_in_reference"] and not d["events_only_in_candidate"] and d["collections_compared"] == 37))' \
         "$r/geant4_window.json" "$nev" || { stamp "Geant4 files: no complete comparison"; bad=1; }
     ( export G5_ORDER_CHAIN_EVENTS="$per" G5_ORDER_CHAIN_RUNS="$procs"; source "$here/order_chain.sh" "$w/defer_$truth" "$w/limit_$truth" "$r" ) > "$r/chain.log" 2>&1
     stamp "chain $truth: $(grep -h "verdict" "$r/chain.log" | tail -1)"

@@ -3,6 +3,7 @@
 import copy
 import json
 import os
+import struct
 import subprocess
 import sys
 import tempfile
@@ -10,6 +11,7 @@ import tempfile
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+NAN1, NAN2 = [list(struct.unpack("2d", struct.pack("2Q", 0x7FF8000000000000 + k, 0x3FF0000000000000))) for k in (0, 1)]
 TOOL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "table_diff.py")
 
 
@@ -45,7 +47,7 @@ def main():
     assert rc == 0 and all(set(c) == {"same"} for c in o["columns"].values()), log
     # One particle more in the reference: ids move, nothing else.
     rc, o, log = run(sample(True), sample(False))
-    assert rc == 0 and o["particles"] == {"ref": 1, "cand": 0, "events": 1, "end_differs": 0, "ambiguous": 0, "merged_cells": 0}, log
+    assert rc == 0 and o["particles"] == {"ref": 1, "cand": 0, "events": 1, "end_differs": 0, "twins": 0, "ambiguous": 0, "merged_cells": 0}, log
     assert o["columns"]["tracks/majority_particle_id"] == {"same": 1, "renumbered": 1}, log
     assert o["columns"]["tracks/d0"] == {"same": 2}, log
     assert o["columns"]["particles/daughter_ids"] == {"same": 1, "moved": 1}, log
@@ -84,14 +86,31 @@ def main():
     assert run(ref, cells(sample(False), [[0], [1]], [[3.0], [near]]))[0] == 1
     assert run(cells(sample(True), [[1], [2]], [[4.0], [4.0]]), cells(sample(False), [[0], [1]], [[near], [4.0]]))[0] == 1
     # An entry more than energies, and a particle named twice in a cell.
-    assert run(ref, cells(sample(False), [[0], [1, 0]], [[3.0], [4.0]]))[0] == 1
-    assert run(ref, cells(sample(False), [[0, 0], [1]], [[1.0, 2.0], [4.0]]))[0] == 1
+    for ids, energies in (([[0], [1, 0]], [[3.0], [4.0]]), ([[0, 0], [1]], [[1.0, 2.0], [4.0]])):
+        assert run(ref, cells(sample(False), ids, energies))[0] == 2
+        assert run(cells(sample(False), ids, energies), cells(sample(False), ids, energies))[0] == 2  # the same fault in both arms
     # An id that names no particle, also where the number means one in the reference.
     b = sample(False)
     b["reco/tracks"][1]["majority_particle_id"] = [2, 0]
     c = sample(True)
     c["reco/tracks"][1]["majority_particle_id"] = [2, 0]
-    assert run(c, b)[0] == 1
+    assert run(c, b)[0] == 2
+    assert run(b, b)[0] == 2  # the same fault in both arms
+    # The sign of a zero, with a moved link in the same cell: kept is right, lost is not.
+    zero = cells(sample(True), [[1], [2]], [[-0.0], [4.0]])
+    assert run(zero, cells(sample(False), [[0], [1]], [[-0.0], [4.0]]))[0] == 0
+    assert run(zero, cells(sample(False), [[0], [1]], [[0.0], [4.0]]))[0] == 1
+    # NaNs with other bits, and a lost sign next to a missing value.
+    for u, v in ((NAN1, NAN2), ([None, -0.0], [None, 0.0])):
+        a, b = sample(False), sample(False)
+        a["reco/tracks"][1]["d0"], b["reco/tracks"][1]["d0"] = list(u), list(v)
+        assert run(a, a)[0] == 0 and run(a, b)[0] == 1
+    # Two particles with the same birth.
+    a = sample(False)
+    for c in ("time", "vx", "vy", "vz", "px", "py", "pz"):
+        a["truth/particles"][0][c] = [0.0, 0.0]
+    rc, o, log = run(a, a)
+    assert rc == 0 and (o["particles"]["twins"], o["particles"]["ambiguous"]) == (1, 0), log
     # 0.0 and -0.0 are not the same bits.
     a, b = cells(sample(False), [[0], [1]], [[0.0], [4.0]]), cells(sample(False), [[0], [1]], [[-0.0], [4.0]])
     assert run(a, b)[0] == 1

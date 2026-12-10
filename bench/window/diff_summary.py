@@ -10,11 +10,11 @@ import sys
 from collections import defaultdict
 
 REASONS = {
-    "renumbered": "a particle recorded only for a late hit: the particle ids shift",
-    "subset": "a particle recorded only for a late hit: its row is missing, all other rows are the same",
-    "moved": "link of such a particle: now to its nearest relative",
-    "vertex": "number of a truth vertex: lower by at most the number of missing particles (a bound)",
-    "stopped": "end of a particle: allowed to differ, not checked one by one",
+    "renumbered": "particles only in the reference: the particle ids shift",
+    "subset": "particles only in the reference: their rows are missing, all other rows are the same",
+    "moved": "link to a particle only in the reference: now to its nearest relative",
+    "vertex": "truth vertex number lower by at most the number of particles only in the reference",
+    "stopped": "other end point, end momentum or status of a particle",
     "DIFFERENT": "OPEN: no checked reason",
 }
 
@@ -27,6 +27,9 @@ def main(files):
     events, particles, columns, entries = 0, defaultdict(int), defaultdict(lambda: defaultdict(int)), defaultdict(int)
     for f in files:
         d = json.load((gzip.open if f.endswith('.gz') else open)(f, 'rt'))
+        missing = [k for k in ("twins", "ambiguous", "merged_cells") if k not in d["particles"]]
+        if missing:
+            sys.exit("%s was made by an older table_diff.py and has no %s" % (f, ", ".join(missing)))
         events += d["events"]
         for k, v in d["particles"].items():
             particles[k] += v
@@ -39,8 +42,8 @@ def main(files):
         sys.exit("a column is missing in a part of the events")
     print("%d events; particles only in the reference %d, only in the candidate %d; particles with another end %d\n"
           % (events, particles["ref"], particles["cand"], particles["end_differs"]))
-    print("%d cells in which deposits became one entry; %d groups of particles with the same birth of which the candidate lacks some\n"
-          % (particles["merged_cells"], particles["ambiguous"]))
+    print("%d cells in which deposits became one entry; %d groups of particles with the same birth, of which the candidate lacks some of %d\n"
+          % (particles["merged_cells"], particles["twins"], particles["ambiguous"]))
     tables = defaultdict(dict)
     for c, kinds in columns.items():
         t, col = c.split("/", 1)
