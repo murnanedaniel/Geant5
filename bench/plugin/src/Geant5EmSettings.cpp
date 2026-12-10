@@ -16,7 +16,9 @@
 //     born        1: the limit emin acts only on secondary electrons when they are made (G5EmSettingsStackAction), so a stopped one costs no
 //                 step. G4UserSpecialCuts needs one step for each. The energy is lost either way: the plates are not read out
 //
-// G5EmSettingsRunAction prints, once per process, the cuts of every region and material in use and the parameters in effect.
+// G5EmSettingsRunAction prints, once per process, the cuts of every region and material in use and the parameters in effect. On every
+// thread it checks the plates and their region again and prints which model of multiple scattering Geant4 selects for e- and e+ in every
+// calorimeter material, with the parameters that this model object has (G5_EM_THREAD), and at the end the electrons this thread dropped.
 
 #include <DDG4/Factories.h>
 #include <DDG4/Geant4RunAction.h>
@@ -32,18 +34,25 @@
 #include <G4MaterialCutsCouple.hh>
 #include <G4ProductionCuts.hh>
 #include <G4ProductionCutsTable.hh>
+#include <G4Positron.hh>
 #include <G4Region.hh>
 #include <G4RegionStore.hh>
 #include <G4SystemOfUnits.hh>
 #include <G4Track.hh>
+#include <G4Threading.hh>
+#include <G4ProcessManager.hh>
 #include <G4UrbanMscModel.hh>
 #include <G4UserLimits.hh>
+#include <G4VMscModel.hh>
+#include <G4VMultipleScattering.hh>
 #include <G4VPhysicalVolume.hh>
 #include <G4VPhysicsConstructor.hh>
 
 #include <atomic>
 #include <cstdio>
+#include <map>
 #include <mutex>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -63,9 +72,83 @@ namespace {
 
   const G4Region* g_plates[2] = {nullptr, nullptr};   // set once by the master, before the first event
   std::atomic<long> g_killed{0};
+  thread_local long t_killed = 0;
+  std::size_t g_nplates[2] = {0, 0};
+  std::vector<std::set<std::string>> g_from(2);        // the regions the plates came from
+
+  void fatal(const char* code, const std::string& what) { G4Exception("G5EmSettings", code, FatalException, what.c_str()); }
+
+  // Protected members of Geant4 that say what is in effect, reached through pointers to members.
+  struct Msc : G4VMultipleScattering {
+    static G4VEmModel* select(G4VMultipleScattering& p, double e, std::size_t couple) { return (p.*(&Msc::SelectModel))(e, couple); }
+  };
+  struct MscModel : G4VMscModel {
+    static std::string text(const G4VMscModel& m) {
+      char s[160];
+      std::snprintf(s, sizeof s, "%s,type=%d,range=%g,safety=%g,skin=%g,lambda=%g,lateral=%d", m.GetName().c_str(), int(m.*(&MscModel::steppingAlgorithm)),
+                    m.*(&MscModel::facrange), m.*(&MscModel::facsafety), m.*(&MscModel::skin), m.*(&MscModel::lambdalimit), int(m.*(&MscModel::latDisplasment)));
+      return s;
+    }
+  };
+
+  // One text per thread: the models in the calorimeters. Two threads, or two arms, with the same text have the same scattering models.
+  std::string scattering() {
+    std::string text;
+    const G4ProductionCutsTable* t = G4ProductionCutsTable::GetProductionCutsTable();
+    for (const G4ParticleDefinition* d : {static_cast<const G4ParticleDefinition*>(G4Electron::Definition()), static_cast<const G4ParticleDefinition*>(G4Positron::Definition())}) {
+      G4VMultipleScattering* msc = nullptr;
+      const G4ProcessVector* v = d->GetProcessManager()->GetProcessList();
+      for (G4int i = 0; i < G4int(v->size()); ++i)
+        if (auto* m = dynamic_cast<G4VMultipleScattering*>((*v)[i])) {
+          if (msc) fatal("g5p006", "two processes of multiple scattering");
+          if (!d->GetProcessManager()->GetProcessActivation(i)) fatal("g5p006", "multiple scattering is not active");
+          msc = m;
+        }
+      if (msc == nullptr) fatal("g5p006", "no process of multiple scattering");
+      std::map<std::string, std::string> found;        // material in a plate or not -> models by energy
+      for (const G4Region* r : *G4RegionStore::GetInstance()) {
+        const std::string& n = r->GetName();
+        const bool plate = r == g_plates[0] || r == g_plates[1];
+        if (!r->GetProductionCuts() || (!plate && n.rfind("ECal", 0) != 0 && n.rfind("HCal", 0) != 0)) continue;
+        auto it = r->GetMaterialIterator();
+        for (std::size_t i = 0; i < r->GetNumberOfMaterials(); ++i, ++it) {
+          const G4MaterialCutsCouple* c = t->GetMaterialCutsCouple(*it, r->GetProductionCuts());
+          if (!c || !c->IsUsed()) continue;
+          std::string models;
+          for (double e : {0.01, 0.1, 1., 10., 99.}) {
+            auto* m = dynamic_cast<G4VMscModel*>(Msc::select(*msc, e * CLHEP::MeV, c->GetIndex()));
+            if (m == nullptr) fatal("g5p006", "no model of multiple scattering in " + n);
+            const std::string s = MscModel::text(*m);
+            if (models.find(s) == std::string::npos) models += (models.empty() ? "" : "|") + s;
+          }
+          std::string& old = found[(*it)->GetName()];
+          if (old.find(models) == std::string::npos) old += (old.empty() ? "" : "|") + models;
+        }
+      }
+      for (const auto& f : found) text += " " + std::string(d == G4Electron::Definition() ? "e-" : "e+") + ":" + f.first + "=" + f.second;
+    }
+    return text;
+  }
+
+  // The plates of this geometry are those that regions() moved, every one is in its region, and the actions hold the same region.
+  void checkPlates() {
+    for (int k = 0; k < 2; ++k) {
+      std::size_t n = 0;
+      for (const G4LogicalVolume* lv : *G4LogicalVolumeStore::GetInstance()) {
+        const G4Region* r = lv->GetRegion();
+        if (r == nullptr || lv->GetMaterial()->GetName() != kMaterial[k]) continue;
+        if (r == g_plates[k]) ++n;
+        else if (r->GetName().rfind(kPrefix[k], 0) == 0 && lv->GetNoDaughters() == 0) fatal("g5p007", "a plate is outside the plate region: " + lv->GetName());
+      }
+      if (g_plates[k] == nullptr || n != g_nplates[k] || g_plates[k]->GetNumberOfRootVolumes() != n || g_plates[k] != G4RegionStore::GetInstance()->GetRegion(kRegion[k], false))
+        fatal("g5p007", std::string("the plates are not those of the set-up: ") + kRegion[k]);
+    }
+  }
 
   void regions() {
     const Settings& s = settings();
+    if (!G4Threading::IsMasterThread()) fatal("g5p003", "the regions have to be made by the master thread");
+    if (G4RegionStore::GetInstance()->GetRegion(kRegion[0], false)) fatal("g5p003", "the plate regions exist already");
     for (int k = 0; k < 2; ++k) {
       std::vector<G4LogicalVolume*> plates;
       for (G4LogicalVolume* lv : *G4LogicalVolumeStore::GetInstance()) {
@@ -79,14 +162,27 @@ namespace {
       for (const char* p : {"gamma", "e-", "e+"}) cuts->SetProductionCut(s.cut[k] * mm, p);
       region->SetProductionCuts(cuts);
       g_plates[k] = region;
+      g_nplates[k] = plates.size();
       auto* floor = s.emin > 0 && !s.born ? new ElectronFloor(s.emin * MeV) : nullptr;
       for (G4LogicalVolume* lv : plates) {
         if (lv->GetUserLimits()) G4Exception("G5EmSettings", "g5p002", FatalException, "an absorber plate has limits already");
+        // A region of the detector description may hold more than cuts. None does today; if one does, the split would lose it. The user
+        // information that DD4hep attaches to every region is left behind: its class is private to Geant4Converter.cpp, which never reads it.
+        const G4Region* from = lv->GetRegion();
+        if (from->GetUserLimits() || from->GetFieldManager() || from->GetFastSimulationManager() || from->GetRegionalSteppingAction())
+          fatal("g5p004", "the region of a plate has settings that the plate region would not have: " + from->GetName());
+        if (from->GetProductionCuts() && from->GetProductionCuts() != G4ProductionCutsTable::GetProductionCutsTable()->GetDefaultProductionCuts())
+          for (const char* p : {"gamma", "e-", "e+", "proton"})
+            if (from->GetProductionCuts()->GetProductionCut(p) != G4ProductionCutsTable::GetProductionCutsTable()->GetDefaultProductionCuts()->GetProductionCut(p))
+              fatal("g5p004", "the region of a plate has cuts of its own: " + from->GetName());
+        g_from[k].insert(from->GetName());
         if (floor) lv->SetUserLimits(floor);
         lv->GetRegion()->RemoveRootLogicalVolume(lv, false);   // DD4hep makes every volume a root of its region
         region->AddRootLogicalVolume(lv);
       }
-      std::printf("G5_EM_SETTINGS region=%s material=%s plates=%zu\n", kRegion[k], kMaterial[k], plates.size());
+      std::string names;
+      for (const auto& n : g_from[k]) names += (names.empty() ? "" : ",") + n;
+      std::printf("G5_EM_SETTINGS region=%s material=%s plates=%zu from=%s\n", kRegion[k], kMaterial[k], plates.size(), names.c_str());
     }
   }
 }
@@ -142,6 +238,15 @@ namespace dd4hep::sim {   // mm and keV have other values in here: CLHEP:: is ne
         }
         std::fflush(stdout);
       });
+      if (g_plates[0] != nullptr) checkPlates();
+      if (G4Threading::IsMultithreadedApplication() && G4Threading::IsMasterThread()) return;   // the master tracks nothing
+      std::printf("G5_EM_THREAD id=%d plates=%zu,%zu%s\n", G4Threading::G4GetThreadId(), g_nplates[0], g_nplates[1], scattering().c_str());
+      std::fflush(stdout);
+    }
+    void end(const G4Run*) override {
+      if (!settings().born || (G4Threading::IsMultithreadedApplication() && G4Threading::IsMasterThread())) return;
+      std::printf("G5_EM_THREAD_END id=%d dropped=%ld\n", G4Threading::G4GetThreadId(), t_killed);
+      std::fflush(stdout);
     }
   };
 
@@ -155,6 +260,7 @@ namespace dd4hep::sim {   // mm and keV have other values in here: CLHEP:: is ne
       const G4Region* r = v ? v->GetLogicalVolume()->GetRegion() : nullptr;
       if (r == nullptr || (r != g_plates[0] && r != g_plates[1])) return TrackClassification();
       g_killed.fetch_add(1, std::memory_order_relaxed);
+      ++t_killed;
       return TrackClassification(fKill);
     }
   };

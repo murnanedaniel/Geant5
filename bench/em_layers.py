@@ -24,49 +24,74 @@ SCALES = np.linspace(0.96, 1.12, 33)        # cells above threshold are stored f
 GROUPS = [("layer 1", 1, 1), ("layers 2-5", 2, 5), ("layers 6-10", 6, 10), ("layers 11-20", 11, 20), ("layers 21-", 21, LAYERS - 1)]
 
 
-def extract_file(path):
+def chunks(path, size=160):
+    """Event ranges of a file. A one-thread file holds every event twice and is read in one piece."""
     import awkward as ak
     import uproot
+    number = ak.to_numpy(ak.flatten(uproot.open(path)["events"]["EventHeader/EventHeader.eventNumber"].array()))
+    n = len(number)
+    if len(np.unique(number)) < n:
+        return [(path, 0, n)]
+    return [(path, i, min(i + size, n)) for i in range(0, n, size)]
+
+
+def extract_part(part):
+    import awkward as ak
+    import uproot
+    path, start, stop = part
     t = uproot.open(path)["events"]
-    number = ak.to_numpy(ak.flatten(t["EventHeader/EventHeader.eventNumber"].array()))
+    read = lambda branch: t[branch].array(entry_start=start, entry_stop=stop)
+    number = ak.to_numpy(ak.flatten(read("EventHeader/EventHeader.eventNumber")))
     _, first, copies = np.unique(number, return_index=True, return_counts=True)
     n = len(first)
     last = len(number) - 1 - np.unique(number[::-1], return_index=True)[1]
-    energy, cells, above = (np.zeros((n, 4, LAYERS)) for _ in range(3))
+    energy, cells, above, above_e = (np.zeros((n, 4, LAYERS)) for _ in range(4))
     low = np.zeros((n, 4, 2))                            # cells and energy below twice the threshold in layer 1
+    below = np.zeros((n, 4, 2))                          # cells and energy at or below the threshold
     scaled_n, scaled_e = np.zeros((n, 4, len(SCALES))), np.zeros((n, 4, len(SCALES)))
     for c, name in enumerate(CALO):
-        ids = t["%sCollection/%sCollection.cellID" % (name, name)].array()[first]
-        es = t["%sCollection/%sCollection.energy" % (name, name)].array()[first]
-        if copies.max() > 1 and not (ak.all(ids == t["%sCollection/%sCollection.cellID" % (name, name)].array()[last])
-                                     and ak.all(es == t["%sCollection/%sCollection.energy" % (name, name)].array()[last])):
+        all_ids, all_es = (read("%sCollection/%sCollection.%s" % (name, name, v)) for v in ("cellID", "energy"))
+        ids, es = all_ids[first], all_es[first]
+        if copies.max() > 1 and not (ak.all(ids == all_ids[last]) and ak.all(es == all_es[last])):
             sys.exit("%s: the copies of an event differ" % path)
         ev = np.repeat(np.arange(n), ak.to_numpy(ak.num(es)))
         e = ak.to_numpy(ak.flatten(es)).astype(float)
         layer = ((ak.to_numpy(ak.flatten(ids)) >> np.uint64(16)) & np.uint64(63)).astype(int)
-        np.add.at(energy, (ev, c, layer), e)
-        np.add.at(cells, (ev, c, layer), 1)
-        np.add.at(above, (ev, c, layer), e > THRESHOLD[c])
+        if len(layer) and layer.max() >= LAYERS:
+            sys.exit("%s: layer %d" % (path, layer.max()))
+        by_layer = lambda w: np.bincount(ev * LAYERS + layer, weights=w, minlength=n * LAYERS).reshape(n, LAYERS)
+        over = e > THRESHOLD[c]
+        energy[:, c], cells[:, c], above[:, c], above_e[:, c] = by_layer(e), by_layer(None), by_layer(over * 1.0), by_layer(over * e)
         m = (layer == 1) & (e < 2 * THRESHOLD[c])
-        np.add.at(low, (ev[m], c, 0), 1)
-        np.add.at(low, (ev[m], c, 1), e[m])
+        low[:, c, 0], low[:, c, 1] = np.bincount(ev[m], minlength=n), np.bincount(ev[m], weights=e[m], minlength=n)
+        below[:, c, 0], below[:, c, 1] = np.bincount(ev[~over], minlength=n), np.bincount(ev[~over], weights=e[~over], minlength=n)
         for i, s in enumerate(SCALES):
             m = e * s > THRESHOLD[c]
             scaled_n[:, c, i] = np.bincount(ev[m], minlength=n)
             scaled_e[:, c, i] = s * np.bincount(ev[m], weights=e[m], minlength=n)
-    return number[first], energy, cells, above, low, scaled_n, scaled_e
+    return number[first], energy, cells, above, above_e, low, below, scaled_n, scaled_e
+
+
+NAMES = ("energy", "cells", "above", "above_e", "low", "below", "scaled_n", "scaled_e")
 
 
 def extract(top, out):
+    """top: a directory with */edm4hep.root, or one file. Events are sorted by file and event number."""
     from concurrent.futures import ProcessPoolExecutor
-    files = sorted(glob.glob(os.path.join(top, "*", "edm4hep.root")))
+    files = [top] if os.path.isfile(top) else sorted(glob.glob(os.path.join(top, "*", "edm4hep.root")))
     if not files:
         sys.exit("no files in " + top)
-    with ProcessPoolExecutor(min(64, len(files))) as ex:
-        parts = list(ex.map(extract_file, files))
-    key = np.concatenate([np.array(["%s/%d" % (os.path.basename(os.path.dirname(f)), k) for k in p[0]]) for f, p in zip(files, parts)])
-    arrays = [np.concatenate([p[i] for p in parts]) for i in range(1, 7)]
-    np.savez_compressed(out, key=key, **dict(zip(("energy", "cells", "above", "low", "scaled_n", "scaled_e"), arrays)))
+    with ProcessPoolExecutor(min(int(os.environ.get("G5_EXTRACT_PROCS", 64)), 64)) as ex:
+        todo = [c for f in ex.map(chunks, files) for c in f]
+        parts = list(ex.map(extract_part, todo))
+    where = np.concatenate([np.full(len(p[0]), files.index(c[0])) for c, p in zip(todo, parts)])
+    number = np.concatenate([p[0] for p in parts])
+    order = np.lexsort((number, where))
+    if len(np.unique(np.stack([where, number]), axis=1)[0]) != len(number):
+        sys.exit("an event number comes twice")
+    key = np.array(["%s/%d" % (os.path.basename(os.path.dirname(files[w])) if len(files) > 1 else "file", k) for w, k in zip(where[order], number[order])])
+    np.savez_compressed(out, key=key, **{k: np.concatenate([p[i + 1] for p in parts])[order].astype(np.float32 if "_e" not in k and k not in ("energy", "low", "below") else float)
+                                         for i, k in enumerate(NAMES)})
 
 
 def load(spec):
@@ -134,8 +159,12 @@ def compare(ref, arm):
             q["energy " + label] = shift(x, y)
             q["share of energy " + label] = shift(x, y, ea, eb)      # unchanged by a scale factor
             q["cells above threshold " + label] = shift(a["above"][:, c, lo:hi + 1].sum(1), b["above"][:, c, lo:hi + 1].sum(1))
+            if "above_e" in a and "above_e" in b:
+                q["energy above threshold " + label] = shift(a["above_e"][:, c, lo:hi + 1].sum(1), b["above_e"][:, c, lo:hi + 1].sum(1))
+        if "below" in a and "below" in b:
+            q["energy of the cells below threshold"] = shift(a["below"][:, c, 1], b["below"][:, c, 1])
         # The committed list. Cells and energy split at the threshold were added after the data were seen: printed, not in the stop rule.
-        tested = [k for k in q if "share" not in k and "rescaled" not in k and k not in ("scale factor", "cells below threshold", "energy above threshold")]
+        tested = [k for k in q if "share" not in k and "rescaled" not in k and k not in ("scale factor", "cells below threshold", "energy above threshold", "energy of the cells below threshold")]
         q["failed"] = [k for k in tested if out["events"] >= 256 and abs(q[k][0]) - 4 * q[k][1] > 0.1]
         q["energy below threshold, % of the reference"] = float(100 * (1 - a["scaled_e"][:, c, one].sum() / ea.sum()))
         out["calorimeters"][name] = q
