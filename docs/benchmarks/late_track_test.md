@@ -26,9 +26,11 @@ Two statements are needed for the limit, and they rest on different evidence:
 ## Statement 1: what is identical
 
 We compared all 198 columns of the published tables, event by event, by type and by stored bits. We did this for the golden
-events (job 62949656) and for 4,096 new ones (job 62951803). The table holds for both. Job @@JOB4@@ repeated the comparison on
+events (job 62949656) and for 4,096 new ones (job 62951803). The table holds for both. Job 62959729 repeated the comparison on
 the stored tables with the current version of the tool. That version first checks in each sample alone that every id names a
 particle of its event or stands for "none" (a negative number, or from 2^63 in an unsigned column), and that the deposits of a cell are complete.
+
+The same job ran the whole job script once more on the golden events, from Geant4 to the tables. It ended without an error, and all ten tables were there.
 
 | Table | Columns the same in every event | Columns that differ | Reason |
 |---|---|---|---|
