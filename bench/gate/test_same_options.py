@@ -18,7 +18,8 @@ def run(a, b, tested="electron_manager"):
     with tempfile.TemporaryDirectory() as d:
         for n, workers in (("a", a), ("b", b)):
             open(os.path.join(d, n), "w").write("\n".join(l for w in workers for l in w) + "\n")
-        return subprocess.run([sys.executable, TOOL, os.path.join(d, "a"), os.path.join(d, "b"), "--tested", tested], capture_output=True).returncode == 0
+        return subprocess.run([sys.executable, TOOL, os.path.join(d, "a"), os.path.join(d, "b"), "--tested", tested],
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
 
 
 ref = [[OFF, DONE] + WALK] * 2
