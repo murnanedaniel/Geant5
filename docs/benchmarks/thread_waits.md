@@ -87,7 +87,7 @@ includes it ([hill climb](../hill_climb.md)).
 These long pools confirm the gain in time. They do not confirm that pinning prevents long waits, because no pool of these two jobs
 had a process above 1 s.
 
-The official figure before 118.5, which was 122.2, and the earlier official figures at 16 x 16 were unpinned. Part of the step to 118.5 is therefore the
+The earlier official figures at 16 x 16, the last of them 122.2, were unpinned. Part of the step to the pinned figure is therefore the
 mode of running and not faster code.
 
 ## Identity

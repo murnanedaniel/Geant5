@@ -99,7 +99,7 @@ the cached pages between stages ([repeat](benchmarks/chain_repeat.md)).
 The Geant4 figure is the mean of two long runs with pinned processes, one on each node, which gave 94.7 and 93.0 ([timing](benchmarks/window_timing.md)). Without the limit and the window the same jobs gave 118.6. The official figure
 before this one was 118.5, from two other nodes ([pinning](benchmarks/thread_waits.md#long-pools)). Unpinned
 pools in the jobs of that page gave 121.0 and 120.2. The earlier figure of 122.2 is from the unpinned [stacked run](benchmarks/stacked_total.md).
-The earlier official figures at 16 x 16 were unpinned, so part of the step from 122.2 is the mode of running. The
+The run with 122.2 and the earlier ones at 16 x 16 were unpinned, so part of the step to the pinned figures is the mode of running. The
 stacked run also has the build with the slab walk alone. Earlier long runs of that build gave 143.9, 140.0 and 142.7
 ([table](benchmarks/electron_step.md#time)). Without the walk, two gave 164.9 and 164.5. With 8 threads per process it measured 186.2 in job 62937844. In job
 62928027 it measured 185.5, next to 240.3 for the combined exact build. The profile was trained on 64 golden events outside the gate events.
@@ -116,7 +116,8 @@ G5_PRELOAD="<Geant4 libraries of the build>:<libtbbmalloc_proxy.so.2>" stack/run
     --late-limit 25.5 --readout-window 25 --steering-arg=--late-finish --steering-arg=hit
 ```
 
-The last line of options is the limit and the window. Without it the output has the same hits as stock, and the time is 118.5.
+The last line of options is the limit and the window. Without it Geant4 keeps the hits of stock. The runs without it gave 118.6 node-ms per event in
+these jobs. Earlier pinned runs gave 118.5.
 
 `--pin compact` gives each process 8 cores with both hardware threads. The default, `--pin auto`, does the same for this layout.
 

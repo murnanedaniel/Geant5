@@ -38,7 +38,7 @@ the callers or in the particles.
 - Four of the five candidates touch 16.5% of the event loop together, which is their upper bound. For the fifth, the walk in the HCal, we estimated 2.1% as the most it can save before the test.
   The 18.6% used below is the sum of the two, so part of it is an estimate. We had expected 5% to 8.5% from all five together.
 - Three of the five are tested by now. One of them met its criterion of 1%, with 1.2%. With the estimates for the two that are open, the five give about 3% to 4%.
-- This would take Geant4 from 122.2 to about 117 to 119 node-ms per event. Even the full 18.6% would leave about 100. The goal for the whole
+- From 122.2, the official figure at that time, we projected 117 to 119 node-ms per event for this. Even the full 18.6% would leave about 100. The goal for the whole
   chain is 36, so exact changes of this kind do not reach it.
 
 ## Ten largest pieces, without the user actions
