@@ -66,6 +66,8 @@ def parse_args(argv=None):
                          "predicted and compared with the stock run (shadow), track starts shifted by a rounding error (nudge)")
     ap.add_argument("--slab-walk-log", default=None, metavar="DIR",
                     help="test of --slab-walk: write every interaction point and the state of the random engine")
+    ap.add_argument("--zero-field-study", default=None, metavar="EVERY,MAX",
+                    help="study: compare a shortened field integration in zero field with the stock one, record and replay (X34)")
     ap.add_argument("--electron-manager", choices=["lean", "stock"], default=None,
                     help="e- and e+ with the step loop of G5ElectronManagerPhysics of bench/plugin (docs/ideas.md, X25); "
                          "stock is a test: the same manager with the step of Geant4")
@@ -215,7 +217,7 @@ def build(a):
     if a.slab_walk and (a.hepem or a.suspend_test):
         raise SystemExit("--slab-walk is not tested with --hepem or --suspend-test")
     if (a.bench_json or a.kill_calo or a.suspend_test or a.slab_trace or a.late_limit > 0 or a.late_observe > 0
-            or a.slab_walk or a.range_census or a.electron_manager):
+            or a.slab_walk or a.range_census or a.electron_manager or a.zero_field_study):
         # Load the plugin library here, in the main thread. Left to the plugin service, the
         # first load happens inside the worker threads and the run can hang before the
         # first event.
@@ -256,6 +258,9 @@ def build(a):
             kernel.physicsList().adopt(ph)
 
         sim.physics.setupUserPhysics(setup_electron_manager)
+    if a.zero_field_study:
+        every, most = (int(v) for v in a.zero_field_study.split(","))
+        sim.action.run = ("G5ZeroFieldStudyRunAction/G5ZeroFieldStudy", {"RecordEvery": every, "RecordMax": most})
     if a.kill_calo:
         # First in the stepping sequence. Setting sim.action.step again appends.
         sim.action.step = ("G5KillCaloAction/G5KillCalo", {})
