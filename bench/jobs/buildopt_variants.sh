@@ -14,6 +14,7 @@
 #               output past the readout window: the reference of a bitwise gate needs the same limit
 #   V_READOUT   write only what is inside this readout window in ns (--readout-window of bench/bench.py)
 #   V_WALK      gamma, neutron or both: --slab-walk of bench/bench.py (docs/benchmarks/integrate_out.md)
+#   V_DROP      MeV: drop secondary electrons made in an absorber plate below this energy (docs/benchmarks/em_settings.md)
 #   V_NULL      world daughters without a field: --null-field of bench/bench.py
 #   V_UNIFORM   tracker parts with a constant field of their own: --uniform-field of bench/bench.py
 #   V_G4_TAR    a Geant4 install prefix made outside the build (post-link layout), as a tar
@@ -23,7 +24,7 @@
 # Every variant but `image` and `image-tbbmalloc` carries the exact patches of stack/patches
 # (the reference `combined` is that build with the image's flags).
 variant() {
-    V_LATE=""; V_WALK=""; V_READOUT=""; V_NULL=""; V_UNIFORM=""
+    V_LATE=""; V_WALK=""; V_READOUT=""; V_NULL=""; V_UNIFORM=""; V_DROP=""
     local nofield=ECalBarrel,ECalEndcap,HCalBarrel,HCalEndcap,MuonSpectrometer helix=helix:Pixels,PST,ShortStrips,LongStrips
     V_CXX=""; V_LD=""; V_CMAKE=""; V_BUILD_OF=""; V_PRELOAD=""; V_RUN_ENV=""; V_TREE="$1"; V_PROFILE=""; V_PRELOAD_G4=""; V_G4_TAR=""; V_IMAGE=""; V_DD_PATCH=""
     local nointerp="-fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt"
@@ -106,6 +107,7 @@ variant() {
     pgo-tlsp-name-tracks-tbbmalloc) V_BUILD_OF=pgo-tls-name-tracks; V_PRELOAD_G4=1; V_PRELOAD=$tbb ;;
     # The full stack with the time limit of the 25 ns readout window (decision 0010,
     # docs/benchmarks/readout_window.md).
+    pgo-tlsp-name-tracks-tbbmalloc-w25-walk-drop) V_BUILD_OF=pgo-tls-name-tracks; V_PRELOAD_G4=1; V_PRELOAD=$tbb; V_LATE=25.5; V_WALK=both; V_DROP=0.3 ;;
     pgo-tlsp-name-tbbmalloc-w25) V_BUILD_OF=pgo-tls-name; V_PRELOAD_G4=1; V_PRELOAD=$tbb; V_LATE=25.5 ;;
     # The same with photons, or photons and neutrons, crossing the ECal slabs without a Geant4 step per plane.
     pgo-tlsp-name-tbbmalloc-w25-walkg) V_BUILD_OF=pgo-tls-name; V_PRELOAD_G4=1; V_PRELOAD=$tbb; V_LATE=25.5; V_WALK=gamma ;;
