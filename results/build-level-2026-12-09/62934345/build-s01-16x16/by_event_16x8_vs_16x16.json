@@ -1,11 +1,12 @@
 {
- "reference": "build-s01-16x8/fingerprint_layoutgate_16x8.json",
- "candidate": "build-s01-16x16/fingerprint_layoutgate_16x16.json",
+ "reference": "../runs/exact/62934345/build-s01-16x8/fingerprint_layoutgate_16x8.json",
+ "candidate": "../runs/exact/62934345/build-s01-16x16/fingerprint_layoutgate_16x16.json",
  "events_per_file": [
   16,
   16
  ],
  "events_compared": 256,
+ "events_skipped_other_seed": 0,
  "events_differing": 0,
  "first_differing_events": [],
  "events_only_in_reference": 0,

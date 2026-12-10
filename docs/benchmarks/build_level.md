@@ -277,9 +277,11 @@ not pinned to cores, as in the other long runs.
 | 64 x 4 | 256 | 20,592 | 174.8 | 21,588 | 41.46 | 239.3 | 266.6 |
 
 The three layouts that fill the node agree in the loop to 0.5%, so the choice between them is about memory and start-up.
-Filling it with 16 processes gives 13.5% more events per node-hour than 8 threads per process, for 55.5 GiB more
-summed RSS. That layout needs the least memory of the three. It is also the only one with the 1,024 events per
-process that the ledger convention asks for, so it has the ledger row. Each layout ran once on one node. The run with
+With 16 processes, going from 8 to 16 threads gives 13.5% more events per node-hour. The summed RSS grows by
+55.5 GiB. That layout needed the least memory of the three in this job. It is also the only one with the 1,024 events per
+process that the ledger convention asks for, so it has the ledger row. Each layout ran once, on its own
+node, so differences of 2% between the full layouts do not rank them. Fewer events per process also raise the share of
+start-up in the outer rate. The run with
 8 threads per process is 0.9% below the run of the same build in job 62924836.
 
 The baseline page estimated 14% for hyperthreading from short runs on the stock build.

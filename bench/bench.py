@@ -420,8 +420,9 @@ def layout_specs(args, n_procs, threads, events_per_proc, pin, seed=None, profil
             # zero. If the event seed follows from the run seed and that number, one seed
             # for all workers would give them the same random streams.
             # same_seed: every worker gets the base seed. With the per-event seeding patch the
-            # stream of an event then depends on its index in the input only, so pools with
-            # different process counts can be compared event by event.
+            # stream of an event then depends only on its index in the input file of its process.
+            # Pools that cut the input differently share only the events with the same index in both
+            # cuts (bench/gate/by_event_number.py --events-per-file).
             "seed": (args.seed if seed is None else seed) + (0 if same_seed else w),
             "cpus": sets[w],
             "profile": profile,
@@ -441,8 +442,10 @@ def cmd_throughput(args, measurement="throughput", keep_series=False):
     same = getattr(args, "same_events", False)
     first = getattr(args, "first_event", 0)
     rotate = getattr(args, "rotate_events", 0) or 0
-    if rotate and (not same or rotate % args.events_per_proc):
-        raise SystemExit("--rotate-events needs --same-events and a multiple of --events-per-proc")
+    if rotate and (rotate < 0 or args.events_per_proc < 1 or not same or rotate % args.events_per_proc
+                   or (args.procs * args.events_per_proc) % rotate):
+        raise SystemExit("--rotate-events N needs --same-events, N a positive multiple of --events-per-proc, and "
+                         "processes x events per process a multiple of N")
     check_events(args, first + (max(rotate, args.events_per_proc) if same else args.procs * args.events_per_proc))
     res = metadata(measurement, args)
     res["layout"] = {"procs": args.procs, "threads": args.threads, "events_per_proc": args.events_per_proc,

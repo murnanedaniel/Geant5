@@ -45,6 +45,7 @@ for p in "$G5_REPO_DIR"/stack/patches/dd4hep/*.patch; do
     [ "$(basename "$p")" = 0001-event-seed-per-thread.patch ] || dd_patches+=("$p")
 done
 mt="${G5_MT_GATE:-0}"
+[ "${G5_LAYOUT_GATE:-0}" = 1 ] && mt=1   # the layout gate runs on the DD4hep with the seeding patch
 if [ "$mt" = 1 ]; then
     # The image build has no DD4hep with the seeding patch: it cannot be a side of the threaded gate.
     for v in "${vars[@]}"; do variant "$v"; [ -z "$V_IMAGE" ] || { stamp "variant $v cannot be in the threaded gate"; exit 2; }; done
@@ -267,9 +268,10 @@ if [ -n "${G5_LONGRUN_OF:-}" ]; then
     # that each golden event is simulated 16 times in every layout.
     # G5_LAYOUT_GATE=1: first a threaded gate pool at the layout, golden events 0 to 255 split over
     # the processes, every worker with the same seed and DD4hep with the seeding patch, so that the
-    # fingerprints of two layouts can be compared event by event (bitwise.py compare).
+    # fingerprints of two layouts can be compared event by event (bench/gate/by_event_number.py).
+    [[ " ${vars[*]} " == *" $G5_LONGRUN_OF "* ]] || { stamp "$G5_LONGRUN_OF is not a variant of this role"; exit 1; }
     lay="${G5_LAYOUT:-16x8}"; lp="${lay%x*}"; lt="${lay#*x}"
-    [[ "$lp" =~ ^[0-9]+$ && "$lt" =~ ^[0-9]+$ ]] && [ $((16384 % lp)) = 0 ] && [ $((256 % lp)) = 0 ] || { stamp "bad layout $lay"; exit 2; }
+    [[ "$lay" =~ ^[1-9][0-9]*x[1-9][0-9]*$ ]] && [ $((16384 % lp)) = 0 ] && [ $((256 % lp)) = 0 ] || { stamp "bad layout $lay"; exit 2; }
     sfx=""; [ "$lay" = 16x8 ] || sfx="_$lay"
     if [ "${G5_LAYOUT_GATE:-0}" = 1 ]; then
         stamp "layout gate $G5_LONGRUN_OF $lay: $lp x $lt x $((256 / lp)) events"
@@ -278,6 +280,12 @@ if [ -n "${G5_LONGRUN_OF:-}" ]; then
             --procs "$lp" --threads "$lt" --events-per-proc $((256 / lp)) --seed 1001 --same-seed --keep-output \
             --label "layout gate $G5_LONGRUN_OF $lay" > "$res/layoutgate_pool_$lay.log" 2>&1 )
         digest_pool "$scr/layoutgate_$lay" "layoutgate_$lay"
+        python3 - "$res/layoutgate_pool_$lay.json" "$res/fingerprint_layoutgate_$lay.json" "$lp" <<'PY' || { stamp "layout gate incomplete"; exit 1; }
+import json, sys
+p = json.load(open(sys.argv[1]))["pool"]
+ev = [int(k.split(":")[1]) for k in json.load(open(sys.argv[2]))["events"]]
+sys.exit(0 if p["all_ok"] is True and p["n_workers"] == int(sys.argv[3]) and sorted(ev) == list(range(256)) else 1)
+PY
     fi
     ev=$((16384 / lp)); rot=(); [ "$ev" -lt 1024 ] && rot=(--rotate-events 1024)
     stamp "long run $G5_LONGRUN_OF $lay: $lp x $lt x $ev events"
