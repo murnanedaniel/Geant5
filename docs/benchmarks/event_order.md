@@ -1,7 +1,7 @@
 # Event order before digitisation
 
-With the events sorted by number before digitisation, two attempts at the same runs give the same reconstruction in
-all 7,680 events. Without the sort, 6,323 of them differ. The sort is an option of the window program. It is
+With the events sorted by number before digitisation, two attempts at the same six runs give the same tables in
+all 7,680 events. Without the sort, the summaries of 6,323 of them differ. The sort is an option of the window program. It is
 recommended for production and is not switched on.
 
 ## Why two attempts differ
@@ -20,7 +20,8 @@ position of the event in the file.
 The ACTS lines are those of commit `5c4c1b5`. The tracking image was built from that commit with local changes, which
 we have not compared with these files. `DDCaloDigi.cc` is that of the Pandora
 image `20261127`. CLHEP can carry one Gaussian number from an event to the next. The production Pandora stage clears it
-for every event (`K4ODD_RESET_RANDGAUSS_PER_EVENT`), so the order of the events in its input has no effect.
+for every event (`K4ODD_RESET_RANDGAUSS_PER_EVENT`), which removes this one dependence on the order. We have not tested Pandora on two
+inputs that differ only in their order.
 
 ## The option
 
@@ -31,14 +32,14 @@ for every event (`K4ODD_RESET_RANDGAUSS_PER_EVENT`), so the order of the events 
 | chain after Geant4 | `G5_EVENT_ORDER=1` for `bench/gate/reference_chain.sh`, with or without `G5_WINDOW` |
 
 The program reads the event numbers first, then copies the events in the order 0 to N - 1. It stops if a number is
-missing. If an event is stored twice, as one-thread runs do, it keeps the first copy. Nothing inside an event changes:
+missing below the largest one. A missing event at the end is not seen here: the chain counts the events of every stage against the expected number.
+If an event is stored twice, as one-thread runs do, it keeps the first copy and counts the others. It does not compare the copies. `bench/gate/bitwise.py`
+does, and found them identical where we looked ([reproducibility](reproducibility.md)). The sort alone changes nothing inside an event:
 no hit, no cell, no order inside a collection.
-
-After the sort, `event_id` in the parquet tables is the position of the event in the generator file.
 
 ## Evidence
 
-Runs 1024 to 1034 of the gate, 1,280 events each, with the candidate of the null-field gate. Both attempts ran Geant4
+The six runs 1024, 1026, 1028, 1030, 1032 and 1034 of the gate, 1,280 events each, with the candidate of the null-field gate. Both attempts ran Geant4
 again, on different nodes.
 
 | Check | Job | Result |
@@ -51,7 +52,8 @@ again, on different nodes.
 | sort and window in one pass, against one after the other | 62948921 | every event bit-identical |
 
 The two attempts used the sort as a separate pass in front of the window program of the running gate. The last row
-connects that to the single pass.
+connects that to the single pass. The fourth row compares summaries per event and not full tables: a difference there is a difference,
+but the 1,357 events with equal summaries were not compared in full.
 
 ## Cost
 
@@ -67,22 +69,22 @@ on a shared node, three rounds with the order of the modes rotated. The file has
 Inside the window pass the sort adds 0.021 CPU-s per event, which is 8% of that pass. The three rounds give 0.015, 0.024 and 0.024.
 As a separate pass it costs eight times as much, because the file is read and written once more.
 
-With 128 processes on a node this would be about:
+If 128 processes on a node each kept this rate, it would be about:
 
 | Estimate from the CPU time | node-ms per event |
 |---|---|
 | sort inside the window pass | 0.16 |
 | sort as a separate pass | 1.3 |
 
-We did not time a full node.
+We did not time a full node, so input, output and memory under load are not in these numbers.
 
-`G5_EVENT_ORDER=1` for `bench/gate/reference_chain.sh` uses the single pass. It is recommended for production and is not switched on.
+`G5_EVENT_ORDER=1` for `bench/gate/reference_chain.sh` uses the single pass when `G5_WINDOW` is set, and the separate pass otherwise. It is recommended for production and is not switched on.
 
 ## What it does not do
 
-- It does not help the gate of a change that alters the simulated events. We checked the null field
-  against stock on these runs. The same 22 mean quantities would resolve to 0.1% at full size, with the sort and
-  without it.
+- It did not help the one gate we tried, of a change that alters the simulated events: the null field
+  against stock on these runs. Scaled from the standard errors of this batch to 102,400 events, the same 22 of 66 mean quantities have two standard errors below 0.1%
+  with the sort and without it. Other changes were not tried.
 - It is not part of `--readout-window`, the window [inside the Geant4 job](readout_window.md#the-window-inside-the-geant4-job).
   With that option the separate pass is gone, and the sort needs a pass of its own.
 - It changes the digitisation random numbers of a run, once. Tables made with the sort differ from tables of the same
@@ -91,5 +93,5 @@ We did not time a full node.
 
 ## Files
 
-`bench/window/readout_window.cpp`, with three tests in `bench/window/test_readout_window.py`;
+`bench/window/readout_window.cpp`, with four tests in `bench/window/test_readout_window.py`;
 `bench/gate/reference_chain.sh`; results and job scripts in `results/event-order-2026-12-10/`.

@@ -242,6 +242,12 @@ def test_event_order_refuses_a_gap_in_the_numbers():
     assert s is None and "not 0 to N - 1" in err
 
 
+def test_no_window_refuses_a_window():
+    for args in (("--window", "25", "--no-window"), ("--no-window", "--window", "25")):
+        err, s = ordered("both", [0, 1], "--event-order", *args)
+        assert s is None and "--no-window goes with none" in err, (args, err)
+
+
 if __name__ == "__main__":
     bad = 0
     for k, v in list(globals().items()):

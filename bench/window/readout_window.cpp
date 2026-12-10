@@ -34,7 +34,9 @@
 // an event by its position in the generator file and writes the events in the order in which the threads finish. The
 // tracking stage seeds its random numbers with the position in this file, so without the option the same Geant4 events
 // get other random numbers downstream in every attempt. If a number is stored twice (one-thread runs), the first copy
-// is kept and the others are counted (events_repeated). Nothing inside an event changes.
+// is kept and the others are counted (events_repeated); the copies are not compared here (bench/gate/bitwise.py does).
+// A missing number at the end of the range is not seen: the caller knows the expected number of events.
+// Nothing inside an event changes.
 // --no-window: no cut at all; every event is copied as it is. Only useful with --event-order.
 //
 // The order of the kept items is unchanged. All other collections, parameters and file categories are copied.
@@ -265,10 +267,10 @@ std::vector<unsigned> eventOrder(const std::string& file, unsigned entries) {
 int main(int argc, char** argv) try {
   std::string in, out, stats;
   double window = 25.0;
-  bool keepRule = false, sorted = false, cut = true;
+  bool keepRule = false, sorted = false, cut = true, windowGiven = false;
   for (int i = 1; i < argc; ++i) {
     const std::string a = argv[i];
-    if (a == "--window" && i + 1 < argc) window = std::stod(argv[++i]);
+    if (a == "--window" && i + 1 < argc) { window = std::stod(argv[++i]); windowGiven = true; }
     else if (a == "--stats" && i + 1 < argc) stats = argv[++i];
     else if (a == "--keep-rule") keepRule = true;
     else if (a == "--event-order") sorted = true;
@@ -279,7 +281,7 @@ int main(int argc, char** argv) try {
     else throw std::runtime_error("unexpected argument " + a);
   }
   if (out.empty() || in == out) throw std::runtime_error("usage: readout_window <in.root> <out.root> [--window NS | --no-window] [--event-order] [--keep-rule] [--trace] [--stats FILE]");
-  if (!cut && (keepRule || g_trace)) throw std::runtime_error("--no-window goes with neither --keep-rule nor --trace");
+  if (!cut && (keepRule || g_trace || windowGiven)) throw std::runtime_error("--no-window goes with none of --window, --keep-rule and --trace");
   if (!(window > 0)) throw std::runtime_error("the window must be positive");
   std::vector<long> perEvent;  // particles kept, in the order of the file
   podio::ROOTReader reader;

@@ -22,8 +22,9 @@
 #
 # G5_WINDOW_TRUTH=birth (default, the rule of decision 0010) or keep-rule (readout_window --keep-rule).
 # G5_EVENT_ORDER=1: the events go into the chain in the order of their event numbers (readout_window --event-order;
-# with G5_WINDOW unset, no item is cut). The tracking stage seeds an event by its position in the file, so only with
-# this option do two attempts, or two samples, use the same random numbers for the same generator event.
+# with G5_WINDOW unset, no item is cut). The tracking stage seeds an event by its position in the file, so with
+# this option two attempts, or two samples, use the same random numbers for the same generator event whatever the
+# order in which Geant4 stored the events.
 # G5_REF_STAGES: the stages to run, default "digi pandora tables". "digi" is enough for the tracking and truth tables.
 g4="${1:?g4 dir}"; chain="${2:?chain dir}"; res="${3:?result dir}"; sums="${4:?summary dir}"; input="${5:?input dir}"
 shift 5
