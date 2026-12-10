@@ -262,3 +262,12 @@ Page: `docs/benchmarks/perigee.md`. Job script: `bench/jobs/particle_writer_role
 |---|---|---|
 | 62949502 | interactive, 2 | tracking with the current (`base`) and the new (`direct`) particle writer, 64 runs of 1,024 events |
 | 62950219 | interactive, 2 | the same, each also with the system allocator for Arrow (`_sys`) |
+
+## chain-repeat-2026-12-10
+
+Page: `docs/benchmarks/chain_repeat.md`. Job script: `bench/jobs/chain_repeat_role.sh`.
+
+| Job | Queue, nodes | Content |
+|---|---|---|
+| 62952257 | interactive, 1 | the chain after Geant4 with the new particle writer and allocator (`new`), then without (`ref`) |
+| 62953715 | interactive, 1 | the same in the other order |
