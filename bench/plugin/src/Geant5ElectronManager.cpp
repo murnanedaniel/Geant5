@@ -5,10 +5,13 @@
 // known beforehand:
 //   - the step length of multiple scattering and of Transportation as discrete processes: always DBL_MAX, the second forced;
 //   - G4StepLimiter and G4UserSpecialCuts in a volume without user limits: both return DBL_MAX;
-//   - the electro-nuclear process up to kNuclear: G4ElectroNuclearCrossSection is exactly zero there, so the process
-//     returns DBL_MAX without a random number. The set-up checks this for every material;
+//   - the electro-nuclear process below kNuclear, where G4ElectroNuclearCrossSection is exactly zero (the set-up checks this for
+//     every material), but only once the process itself has found zero. G4HadronicProcess computes the cross section again
+//     only after a loss of energy of some size: a track that comes from above kNuclear keeps a positive value for a while
+//     below it and can still interact. A track that starts below kNuclear computes it at its first step and gets zero;
 //   - an electromagnetic process (single Coulomb scattering) below the activation limit of all its models: the same;
 //   - the second of two G4Step::UpdateTrack calls without a change in between, and the verbose and regional hooks.
+// For both processes the condition is the same: the track started below the limit, or the process has returned DBL_MAX below it.
 // The energy of an e- or e+ never rises along the track, so a process that is left out once stays out until the track ends;
 // the run stops with an error if it does not. The next track starts with fresh counters (StartTracking).
 // Steps at rest are made by the stock G4SteppingManager. The set-up stops the run with an error for a process list of another shape.
@@ -132,7 +135,8 @@ namespace {
       G4Step* step = sm->GetStep();
       track->SetStep(step);
       pm->StartTracking(track);
-      for (Discrete& d : m_discrete) d.out = false;
+      const double start = track->GetKineticEnergy();
+      for (Discrete& d : m_discrete) d.out = start < d.from;
       const bool lean = settings().mode == Lean;
       G4UserSteppingAction* action = sm->GetUserAction();
       double previous = 0;
@@ -302,13 +306,17 @@ namespace {
       const bool limits = volume->GetLogicalVolume()->GetUserLimits() != nullptr;
       for (Discrete& d : m_discrete) {
         if (d.limits && !limits) { ++m_left; continue; }
-        if (energy < d.from) { d.out = true; ++m_left; continue; }
-        if (d.out) fail("g5e006", "the energy of the track has increased");
+        if (d.out) {
+          if (energy >= d.from) fail("g5e006", "the energy of the track has increased");
+          ++m_left;
+          continue;
+        }
         ++m_asked;
         G4ForceCondition condition = NotForced;
         const double x = d.process->PostStepGPIL(*track, previous, &condition);
         if (condition != NotForced) fail("g5e007", "forced discrete process " + d.process->GetProcessName());
         if (x < length) { length = x; chosen = d.process; status = fPostStepDoItProc; }
+        else if (energy < d.from && x == DBL_MAX) d.out = true;
       }
       if (chosen) post->SetProcessDefinedStep(chosen);
 
