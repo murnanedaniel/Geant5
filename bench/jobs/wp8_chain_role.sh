@@ -8,7 +8,6 @@
 # New code: G5_CML_NEW, a checkout of ColliderML-Production with image/event_io built in G5_EVENT_IO.
 # Column hashes of every table of runs 0-15 and of every published chunk 0-15 are compared with WP3's reference.
 # G5_STAGES="tables package" G5_CHAIN_DIR=<scratch chain of an earlier job> repeats only those stages of node 0.
-#   node 4  tables and packaging of an earlier chain with the page cache full and after dropping it
 # G5_CHAIN_ARMS="0 3": which of these the nodes of the job run (default "0 1 2").
 #   wp8_chain_role.sh <result dir>          (G5_DRYRUN=1 G5_NODE=<0|1|2>: no stage is started)
 res="${1:?result dir}"; arms=(${G5_CHAIN_ARMS:-0 1 2}); node="${G5_NODE:-${arms[${SLURM_PROCID:-0}]}}"
@@ -75,15 +74,5 @@ case "$node" in
     stage old_tables tables "$d" 0-47 48
     cfg package "$G5_SRC/chain_nm16/runs" "$res/cfg_old_package.yaml" --set "parquet_dir=$S/old2/parquet"
     stage old_package package "$G5_SRC/chain_nm16/runs" 0-16 17 ;;
-4)  # tables and packaging of an earlier chain (G5_CHAIN_DIR), with the page cache full and after dropping it
-    # (it writes the tables and published files of that chain again, about 230 GB, over the existing ones)
-    [ "${G5_OVERWRITE_OK:-}" = "$S" ] || { echo "set G5_OVERWRITE_OK=$S to write over that chain's outputs"; exit 2; }
-    export G5_CML_REPO="$G5_CML_NEW"; d="$S/new/runs"; X="-e ARROW_DEFAULT_MEMORY_POOL=system -e OMP_NUM_THREADS=2 -e ARROW_IO_THREADS=2"
-    pc() { if [ -n "${G5_DRYRUN:-}" ]; then echo "would $1 the cache of $(ls -d "$d"/* | wc -l) runs"; else python3 "$here/page_cache.py" "$1" "$d"; fi; }
-    for t in full_tables drop_tables drop_package full_package; do
-        s="${t#*_}"; cfg "$s" "$d" "$res/cfg_$t.yaml" $([ "$s" = package ] && echo --set "release_events=$((EV * N))")
-        pc fill; case "$t" in drop_*) pc drop ;; esac
-        if [ "$s" = tables ]; then stage $t tables "$d" 0-$((N - 1)) $N; else stage $t package "$d" 0-65 66; fi
-    done ;;
 esac
 stamp "node $node done"
