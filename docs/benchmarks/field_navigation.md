@@ -40,6 +40,9 @@ surface of each envelope. If one of them has a field, the volume stays as it was
 The output is not identical to stock: the simulated hits differ in almost every event. We posit that a straight step and an integrated
 step in zero field differ by rounding, and that the random numbers of the shower differ after that.
 
+With the option off, the output is that of main. We compared 256 golden events of this branch with main at `1e24ac2` (job 62952741), and all are bit-identical.
+This holds for the full stack, with the limit, the slab walk, the lean electron step and the zero-field driver, and also without any of these options.
+
 ## Time
 
 Short runs: 32 pairs of one-thread processes with 8 golden events each, on one node. The ratio is the CPU time of the event loop
@@ -237,8 +240,11 @@ In the tracker the field is uniform, so a helix is an exact solution. We tried a
 | profile-guided | 0.983 | 0.004 | 62940065 |
 | full stack with the 25.5 ns limit | 0.990 | 0.004 | 62943520 |
 
-It saves 1% to 2% and changes the tracker hits, so it would need a gate of its own. We recommend leaving it out for now. No gate
-has been run.
+It saves 1% to 2% and changes the tracker hits, so it would need a gate of its own. No gate has been run.
+
+Both timings were made with a fault in the code. Of the 114 parts of the tracker that got the uniform field, 20 contain volumes that are also
+placed where the field is not uniform, and those placements got it too. The code now leaves these 20 out (job 62952741), and we have not timed it again.
+The saving of the corrected version is therefore not known. We recommend leaving the helix out for now.
 
 ## Fewer volume levels in the calorimeters
 
@@ -256,8 +262,9 @@ We did not build a flatter geometry for this.
 ## What was not checked
 
 - The null field and the slab walk together have no physics gate. The long run above is a timing only.
-- The null field and the zero-field driver together have no physics gate either.
-- The field was not sampled inside the envelopes, only on their surface. The action now also refuses a volume that is placed elsewhere too. The gate ran without that test.
+- The null field and the zero-field driver together have no physics gate either. They run together on 32 events.
+- The field was not sampled inside the envelopes, only on their surface. The action now also refuses a volume that is placed elsewhere too. The gate ran before that test was added. On the ODD the test
+  refuses nothing: all nine envelopes are set in every thread (job 62952741).
 - The tables of muon hits are not part of the gate.
 
 Result files: `results/field-navigation-2026-12-09/`. Its README lists each job.

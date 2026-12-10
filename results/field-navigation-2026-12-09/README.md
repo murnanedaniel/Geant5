@@ -43,3 +43,7 @@
   `null_field_lines_80_runs.json`: the "set" lines of every envelope in the stored logs of all 80 runs, made after the gate.
 - `pflow-diagnostic/`: made after the result of the gate, changes no verdict (`bench/pflow_outliers.py`, its cut and its share of events
   committed before it was run). `events_80_runs.json`: contribution of the 267 event pairs with the largest difference.
+- `62952741/`: this branch merged with main (`5ec001a`) against main (`1e24ac2`), null field off in both. Both plugins compiled in the image.
+  256 golden events, bit-identical with the options of the full stack and without options. Then the new code alone: null field with the zero-field
+  driver, and the helix on top of the null field, 32 events each. The helix covers 94 subtrees and refuses 20 that share volumes with the region
+  outside. The timings of jobs 62940065 and 62943520 were made before that correction, with 114 subtrees and none refused.
