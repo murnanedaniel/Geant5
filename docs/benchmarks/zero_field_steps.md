@@ -44,6 +44,10 @@ The stock code answers the call if a momentum component is zero (the sign of the
 test is not certain, or if the locator passes a first step. It also answers outside the range for which we checked the rounding: positions and
 steps of 1 km or more, and momenta that are not between 10^-15 and 10^15 MeV.
 
+Two conditions are not checked during the run. The same bits need a finite product of the charge coefficient and the inverse momentum. Geant4 uses the charge times
+299.8 as the coefficient, so with these momenta no real particle comes near the limit. The field is checked once per process, at the start of the first run. A job that changes the
+detector or its field between two runs of one process can not use the option. Our jobs have one run per process.
+
 The builds have no fused multiply-add: we found no such instruction in the production `libG4geometry`, `libDDG4` and `libDDCore`. In a build with it
 the compiler chooses which operations to fuse, and the identity would have to be shown again.
 
