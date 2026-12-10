@@ -59,6 +59,8 @@ one collection in another order, which decision 0008 accepts.
 | Stages after Geant4 | 39.4 |
 | Total | 274.5 |
 
+A changed particle writer gave 13.8 node-ms for tracking in its best single run, against 16.9 in this total. It is
+left out until the packed comparison is repeated ([particle writer](benchmarks/particle_writer.md)).
 The Geant4 figure is from job 62928027, where the profile-guided build alone measured 197.5 and the combined
 exact build 240.3 on neighbouring nodes. The profile was trained on 64 golden events outside the gate events.
 
