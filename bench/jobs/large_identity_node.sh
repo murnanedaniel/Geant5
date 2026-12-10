@@ -9,6 +9,7 @@
 #           is tested was on and off as asked. Include a count above zero, for example 'G5_SLAB_WALK gamma .*planes_crossed=[1-9]'
 #   L_TESTED  the only option that may differ (bench/gate/same_options.py). If another one differs, nothing is compared
 # Only the fingerprints (bench/gate/bitwise.py) are kept; event files stay in /tmp and go away with the next pool.
+# L_KEEP=<dir>: the event files of the candidate are copied there.
 # G5_PROD_TAR, G5_PROD_MT_TAR: a build with Geant4 (<name>-g4), and its DD4hep with the seeding patch (<name>-dd4hepmt).
 res="${1:?result dir}"; shift; here="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"; mkdir -p "$res"
 source "$here/bench/jobs/node_setup.sh"
@@ -66,6 +67,9 @@ pool() { # pool <ref|cand> <file tag> <input> <seed> <options>
         && python3 $1/bitwise.py merge "$0"/*/edm4hep.root.fp.json -o "$2"' "$scr/$t" "$here/bench/gate" "$scr/fp_$t.json" \
         && [ -s "$scr/fp_$t.json" ] || { stamp "pool $t: no fingerprint"; exit 1; }
     gzip -c "$scr/fp_$t.json" > "$res/fp_$t.json.gz"
+    if [ -n "${L_KEEP:-}" ] && [ "$kind" = cand ]; then
+        for w in "$scr/$t"/w*; do mkdir -p "$L_KEEP/$t/${w##*/}" && cp "$w/edm4hep.root" "$w/log.txt" "$L_KEEP/$t/${w##*/}/" || { stamp "pool $t: not kept"; exit 1; }; done
+    fi
     rm -f "$scr/$t"/*/edm4hep.root
 }
 bad=0
