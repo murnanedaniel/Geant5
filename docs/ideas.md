@@ -8,12 +8,12 @@ measurement. Research runs are not capped.
 | Stage | node-ms per event today |
 |---|---|
 | Generation | 28.3 |
-| Geant4 | 143.9 |
+| Geant4 | 122.2 |
 | Stages after Geant4 | 25.1 |
-| Chain | 197.3 |
+| Chain | 175.6 |
 | Budget | 36 |
 
-These are the figures of the [hill climb](hill_climb.md) on 2026-12-10. One percent of Geant4 is 1.44 node-ms, 0.73% of the
+These are the figures of the [hill climb](hill_climb.md) on 2026-12-10. One percent of Geant4 is 1.22 node-ms, 0.70% of the
 chain. Many gains below were estimated on the earlier chain of 285.3 node-ms (stage by stage in the table of the section
 "Can any combination reach 36?"). We marked the node-ms figures that rest on it.
 
@@ -386,7 +386,7 @@ of thousands of events at once. Source C states that standalone runs mix events 
 throughput with fewer tracks. All three reviewers arrived at the same split.
 
 At the earlier figure of 196.3 the CPU pass was about 43% of the CPU, 85 node-ms. At equal node-hour prices the GPU pass and
-its overheads had to cost under 111 node-ms per event to break even. Today the break-even is 143.9 minus the cost of the CPU
+its overheads had to cost under 111 node-ms per event to break even. Today the break-even is 122.2 minus the cost of the CPU
 pass, which nobody has timed on the current stack. With EM at 110 node-ms, a GPU node ten times as fast as a CPU node would
 have saved 99, and the next factor of ten another 10.
 
@@ -486,8 +486,8 @@ overstates. We made it from the earlier figures in the third column and haven't 
 |---|---|---|---|---|---|
 | Generation | 28.3 | 49.6 | about 15 | N01, N09 | N01 |
 | After Geant4 | 25.1 | 39.4 | about 15 | R01, R02, R03 | none of these; other changes ([page](benchmarks/after_geant4.md)) |
-| Geant4 on CPU nodes | 143.9 | 196.3 | about 95 | P17, P14, S01 and one of the boundary-step ideas | S01 and the slab walk (X18) |
-| Chain | 197.3 | 285.3 | about 125 | | |
+| Geant4 on CPU nodes | 122.2 | 196.3 | about 95 | P17, P14, S01 and one of the boundary-step ideas | S01, the slab walk (X18), X19, X25 and X34 |
+| Chain | 175.6 | 285.3 | about 125 | | |
 
 Neon's route below that takes the EM showers off the CPU nodes at a price near 10 GPU node-ms per event (U01). Nobody
 has measured that price for this detector. Neon's own budget reaches 32 node-ms by assuming that price and a
