@@ -35,7 +35,7 @@ case "$node" in
     # node-local: Gaudi opens its configuration database (SQLite) in the plugin directory, and SQLite cannot lock
     # files on CFS from a compute node ("disk I/O error", all units of job 62936079's first Pandora attempt)
     io="/tmp/g5_event_io"; rm -rf "$io"; cp -r "$G5_EVENT_IO" "$io"; G5_EVENT_IO="$io"; MNT="$MNT:$io"
-    d="$S/new/runs"; bash "$here/link_runs.sh" "$G5_SRC/golden/runs" "$d" $N
+    d="$S/new/runs"; bash "$here/link_runs.sh" "${G5_GOLDEN_RUNS:-$G5_SRC/golden/runs}" "$d" $N
     cfg digi "$d" "$res/cfg_new_digi.yaml" --set threads=4 --set output_sim_with_tracks=false \
         --set output_event_tracks=true --set "event_io_dir=$G5_EVENT_IO"
     cfg pandora "$d" "$res/cfg_new_pandora.yaml" --set processes=2 --set merge_slices=false --set "work_root=$S/new/pwork" \
@@ -56,7 +56,7 @@ case "$node" in
     mkdir -p "$S/new/same"; for p in "$S/new/parquet"/*/*; do q="$S/new/same/${p#$S/new/}"; mkdir -p "$q"
         for f in "$p"/*.events000* "$p"/*.events001[0-5]*; do [ -f "$f" ] && ln -f "$f" "$q/"; done; done
     compare new_package "$S/new/same" "$REF/62886018/fp_package_ref.json.gz" "$S/new/same/parquet" ;;
-1)  d="$S/old/runs"; bash "$here/link_runs.sh" "$G5_SRC/golden/runs" "$d" $N
+1)  d="$S/old/runs"; bash "$here/link_runs.sh" "${G5_GOLDEN_RUNS:-$G5_SRC/golden/runs}" "$d" $N
     cfg digi "$d" "$res/cfg_old_digi.yaml" --set threads=4
     cfg pandora "$d" "$res/cfg_old_pandora.yaml" --set processes=8 --set merge_slices=false --set "work_root=$S/old/pwork"
     stage old_digi digi "$d" 0-$((N - 1)) $N
