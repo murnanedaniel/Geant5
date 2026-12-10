@@ -1,0 +1,64 @@
+{
+ "identical": false,
+ "events_compared": 256,
+ "events_differing": 256,
+ "first_differing_events": [
+  "0:0",
+  "0:1",
+  "0:2",
+  "0:3",
+  "0:4",
+  "0:5",
+  "0:6",
+  "0:7",
+  "1:8",
+  "1:9",
+  "1:10",
+  "1:11",
+  "1:12",
+  "1:13",
+  "1:14",
+  "1:15",
+  "2:16",
+  "2:17",
+  "2:18",
+  "2:19"
+ ],
+ "events_only_in_reference": 0,
+ "events_only_in_candidate": 0,
+ "collections_compared": 37,
+ "differing_events_by_collection": {
+  "MCParticles": 256,
+  "MuonBarrelHits": 254,
+  "MuonEndcapHits": 256,
+  "_ECalBarrelCollectionContributions_particle": 256,
+  "_ECalEndcapCollectionContributions_particle": 256,
+  "_HCalBarrelCollectionContributions_particle": 256,
+  "_HCalEndcapCollectionContributions_particle": 256,
+  "_LongStripBarrelReadout_particle": 256,
+  "_LongStripEndcapReadout_particle": 256,
+  "_MCParticles_daughters": 256,
+  "_MCParticles_parents": 256,
+  "_MuonBarrelHits_particle": 254,
+  "_MuonEndcapHits_particle": 256,
+  "_PixelBarrelReadout_particle": 256,
+  "_PixelEndcapReadout_particle": 256,
+  "_ShortStripBarrelReadout_particle": 256,
+  "_ShortStripEndcapReadout_particle": 256
+ },
+ "max_differing_events_by_kind": {
+  "particles": 256,
+  "tracker hits": 256,
+  "links": 256
+ },
+ "duplicate_entries": [
+  256,
+  256
+ ],
+ "duplicate_copies_differing_by_collection": [
+  {},
+  {}
+ ],
+ "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62937220/build-truthgate3/fingerprint_gate_pgo-tlsp.json",
+ "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/runs/exact/62937220/build-truthgate3/fingerprint_gate_pgo-tlsp-truth-back.json"
+}
