@@ -1,0 +1,8 @@
+workers done 16
+chord {'propagator_steps': 4030009342, 'calls': 4177160256, 'outside': 3885556328, 'differ': 0, 'field_seen': 0, 'shortened': 3872031516, 'start_in_field_region': 291603928, 'step_may_enter_region': 4118988, 'zero_momentum_component': 10, 'tiny_step': 9405814, 'chord': 0, 'initial_step_given': 0, 'threads': 256}
+accurate {'propagator_steps': 4030009342, 'calls': 616273401, 'outside': 519453150, 'differ': 0, 'field_seen': 0, 'shortened': 519009435, 'start_in_field_region': 96820251, 'step_may_enter_region': 443711, 'zero_momentum_component': 4, 'tiny_step': 0, 'chord': 0, 'initial_step_given': 0, 'threads': 256}
+differing values {}
+replay {'records': 17920000, 'chord': 15813653, 'accurate': 2106347, 'differ_stock': 0, 'differ_short': 0, 'differ_straight_line': 15522489}
+chord ns per call: {'copy': 6.2, 'stock': 490.4, 'short': 51.5} ratio 0.0937
+accurate ns per call: {'copy': 6.8, 'stock': 470.2, 'short': 35.6} ratio 0.0620
+calls weighted: ratio 0.0901, thread-seconds stock 2122.2 short 191.2 in the run

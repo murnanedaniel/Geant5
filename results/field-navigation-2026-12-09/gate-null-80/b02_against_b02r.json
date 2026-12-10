@@ -1,0 +1,46 @@
+{
+ "quantities": [
+  "tracker_simhits",
+  "tracker_simhit_de",
+  "particles",
+  "calo_energy"
+ ],
+ "runs": [
+  {
+   "run": 1024,
+   "events": 1280,
+   "events_equal_simulated": 1280,
+   "events_equal_all": 225
+  },
+  {
+   "run": 1026,
+   "events": 1280,
+   "events_equal_simulated": 1280,
+   "events_equal_all": 194
+  },
+  {
+   "run": 1028,
+   "events": 1280,
+   "events_equal_simulated": 1280,
+   "events_equal_all": 212
+  },
+  {
+   "run": 1030,
+   "events": 1280,
+   "events_equal_simulated": 1280,
+   "events_equal_all": 254
+  },
+  {
+   "run": 1032,
+   "events": 1280,
+   "events_equal_simulated": 1280,
+   "events_equal_all": 241
+  },
+  {
+   "run": 1034,
+   "events": 1280,
+   "events_equal_simulated": 1280,
+   "events_equal_all": 231
+  }
+ ]
+}

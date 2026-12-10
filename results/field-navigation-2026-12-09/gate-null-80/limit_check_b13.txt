@@ -1,0 +1,3 @@
+run 1156 candidate limit_ns=25.5 stopped=15232718 born_late=1274794 late_hits=0.180% late_particles=0.083% | reference late_hits=8.543% late_particles=4.035%
+run 1158 candidate limit_ns=25.5 stopped=15756296 born_late=1316034 late_hits=0.182% late_particles=0.084% | reference late_hits=8.427% late_particles=3.926%
+limit check: passed for 2 runs

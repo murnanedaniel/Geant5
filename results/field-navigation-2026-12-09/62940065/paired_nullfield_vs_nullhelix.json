@@ -1,0 +1,21 @@
+{
+ "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/timing-nullhelix/plugin_nullfield",
+ "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/timing-nullhelix/plugin_nullhelix",
+ "workers": 32,
+ "loop": {
+  "pairs": 32,
+  "reference_s": 5187.273,
+  "candidate_s": 5099.785,
+  "ratio_of_sums": 0.98313,
+  "mean_log_ratio": -0.01676,
+  "stderr_log_ratio": 0.00389
+ },
+ "event": {
+  "pairs": 224,
+  "reference_s": 4538.902,
+  "candidate_s": 4452.875,
+  "ratio_of_sums": 0.98105,
+  "mean_log_ratio": -0.01988,
+  "stderr_log_ratio": 0.00396
+ }
+}

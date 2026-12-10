@@ -1,0 +1,110 @@
+[
+ {
+  "run": 1084,
+  "threads_null_field": 42,
+  "test_hits": 419482,
+  "test_late_hits": 0,
+  "test_latest_ns": 25.617,
+  "stock_hits": 485917,
+  "stock_late_hits": 38195,
+  "stock_latest_ns": 16861.903,
+  "paired_events": 1280,
+  "events_differing": {
+   "tracker_simhits": 1280,
+   "tracker_simhit_de": 1280,
+   "particles": 1280,
+   "calo_energy": 1280
+  },
+  "ok": true
+ },
+ {
+  "run": 1086,
+  "threads_null_field": 42,
+  "test_hits": 389194,
+  "test_late_hits": 0,
+  "test_latest_ns": 25.734,
+  "stock_hits": 413038,
+  "stock_late_hits": 33407,
+  "stock_latest_ns": 13581.667,
+  "paired_events": 1280,
+  "events_differing": {
+   "tracker_simhits": 1280,
+   "tracker_simhit_de": 1280,
+   "particles": 1279,
+   "calo_energy": 1280
+  },
+  "ok": true
+ },
+ {
+  "run": 1088,
+  "threads_null_field": 42,
+  "test_hits": 378363,
+  "test_late_hits": 0,
+  "test_latest_ns": 25.666,
+  "stock_hits": 428031,
+  "stock_late_hits": 37721,
+  "stock_latest_ns": 16422.069,
+  "paired_events": 1280,
+  "events_differing": {
+   "tracker_simhits": 1278,
+   "tracker_simhit_de": 1280,
+   "particles": 1278,
+   "calo_energy": 1280
+  },
+  "ok": true
+ },
+ {
+  "run": 1090,
+  "threads_null_field": 42,
+  "test_hits": 341092,
+  "test_late_hits": 0,
+  "test_latest_ns": 25.758,
+  "stock_hits": 402717,
+  "stock_late_hits": 34630,
+  "stock_latest_ns": 22404.351,
+  "paired_events": 1280,
+  "events_differing": {
+   "tracker_simhits": 1280,
+   "tracker_simhit_de": 1280,
+   "particles": 1280,
+   "calo_energy": 1280
+  },
+  "ok": true
+ },
+ {
+  "run": 1092,
+  "threads_null_field": 42,
+  "test_hits": 405653,
+  "test_late_hits": 0,
+  "test_latest_ns": 25.63,
+  "stock_hits": 448534,
+  "stock_late_hits": 37078,
+  "stock_latest_ns": 24703.555,
+  "paired_events": 1280,
+  "events_differing": {
+   "tracker_simhits": 1279,
+   "tracker_simhit_de": 1280,
+   "particles": 1280,
+   "calo_energy": 1280
+  },
+  "ok": true
+ },
+ {
+  "run": 1094,
+  "threads_null_field": 42,
+  "test_hits": 427151,
+  "test_late_hits": 0,
+  "test_latest_ns": 25.746,
+  "stock_hits": 496292,
+  "stock_late_hits": 40572,
+  "stock_latest_ns": 21015.425,
+  "paired_events": 1280,
+  "events_differing": {
+   "tracker_simhits": 1279,
+   "tracker_simhit_de": 1280,
+   "particles": 1279,
+   "calo_energy": 1280
+  },
+  "ok": true
+ }
+]
