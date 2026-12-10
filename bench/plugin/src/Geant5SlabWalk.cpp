@@ -43,6 +43,7 @@
 #include <G4SteppingManager.hh>
 #include <G4Track.hh>
 #include <G4TrackingManager.hh>
+#include <G4TransportationManager.hh>
 #include <G4Trd.hh>
 #include <G4UserTrackingAction.hh>
 #include <G4VPhysicalVolume.hh>
@@ -81,7 +82,10 @@ namespace {
   // Walk is the production mode. Off, Shadow and Nudge are tests with the tracking manager but without the walk:
   // Shadow predicts every walk from the state of the stock run and compares it with what the stock run does;
   // Nudge shifts the start of every track in x by one part in 2^52, the size of a rounding error.
-  enum Mode { Off = 0, Walk = 1, Shadow = 2, Nudge = 3 };
+  // NudgeFlight shifts every flight (start of a track and after each interaction) by kFlightNudge parts in 2^52 of each
+  // coordinate, with changing sign: a control with differences as large and as frequent as those of the walk.
+  enum Mode { Off = 0, Walk = 1, Shadow = 2, Nudge = 3, NudgeFlight = 4 };
+  constexpr double kFlightNudge = 8;
   struct Settings { bool gamma = false, neutron = false; int mode = Walk; double late = 0; std::string log; };
   Settings& settings() { static Settings s; return s; }
 
@@ -220,6 +224,47 @@ namespace {
     } m_pred;
     int m_until = 0;                  // shadow: no new prediction before this step number
 
+    // Test log: the flight from one logged point to the next. In a run with all its steps (mode Off) also how the length
+    // L of the flight depends on its start x and direction u. With the cross section sigma before and after each surface
+    // of normal n at distance s: sigma_last dL = A dx + B du, A = sum (sigma - sigma') n/(n u), B = the same times s.
+    struct Flight {
+      G4ThreeVector x, u, n;
+      double e = 0, t = 0, length = 0, minStep = DBL_MAX, minEdge = DBL_MAX;
+      int steps = 0, planes = 0;
+      bool surface = false, good = true;          // a surface is pending; all normals were valid
+      std::vector<double> sigma;                  // per process, in the step before
+      std::vector<G4ThreeVector> A, B;
+    } m_f;
+
+    void startFlight(const G4Track* track) {
+      m_f = Flight();
+      m_f.x = track->GetPosition(); m_f.u = track->GetMomentumDirection();
+      m_f.e = track->GetKineticEnergy(); m_f.t = track->GetGlobalTime();
+      m_f.sigma.assign(m_proc.size(), 0);
+      m_f.A.assign(m_proc.size(), G4ThreeVector()); m_f.B.assign(m_proc.size(), G4ThreeVector());
+    }
+    void addStep(const G4Track* track) {           // after each Geant4 step
+      const double step = track->GetStepLength();
+      for (std::size_t i = 0; i < m_proc.size(); ++i) {
+        const double len = ProcessState::length(*m_proc[i]);
+        const double sigma = len > 0 && len < DBL_MAX ? 1 / len : 0;
+        if (sigma == 0) { m_f.A[i] = m_f.B[i] = G4ThreeVector(); }   // a process with a zero cross section draws again
+        else if (m_f.surface) {
+          const double c = m_f.n.dot(m_f.u);
+          if (std::abs(c) < 1e-12) m_f.good = false;
+          else { const G4ThreeVector a = (m_f.sigma[i] - sigma) / c * m_f.n; m_f.A[i] += a; m_f.B[i] += m_f.length * a; }
+        }
+        m_f.sigma[i] = sigma;
+      }
+      m_f.length += step; m_f.minStep = std::min(m_f.minStep, step); ++m_f.steps;
+      m_f.surface = track->GetStep()->GetPostStepPoint()->GetStepStatus() == fGeomBoundary;
+      if (m_f.surface && settings().mode != Walk) {
+        G4bool valid = false;
+        m_f.n = G4TransportationManager::GetTransportationManager()->GetNavigatorForTracking()->GetGlobalExitNormal(track->GetPosition(), &valid);
+        if (!valid || m_f.n.mag2() < 0.5) m_f.good = false;
+      }
+    }
+
     State state() const {
       State s;
       s.engine = G4Random::getTheEngine()->put();
@@ -254,6 +299,7 @@ namespace {
         x.setX(x.x() * (1 + 2.220446049250313e-16));
         track->SetPosition(x);
       }
+      if (mode == NudgeFlight) nudgeFlight(track);
       sm->SetInitialStep(track);
       G4UserTrackingAction* ta = em->GetUserTrackingAction();
       if (ta) ta->PreUserTrackingAction(track);
@@ -262,11 +308,12 @@ namespace {
       pm->StartTracking(track);
       m_pred.planes = 0;
       m_until = 0;
+      if (m_log) startFlight(track);
       long steps = 0, walks = 0, planes = 0;
       while (track->GetTrackStatus() == fAlive || track->GetTrackStatus() == fStopButAlive) {
         if (track->GetTrackStatus() == fAlive) {
           if (mode == Walk) {
-            if (const int n = walk(track, sm)) { ++walks; planes += n; }
+            if (const int n = walk(track, sm)) { ++walks; planes += n; m_f.planes += n; }
           } else if (mode == Shadow && track->GetCurrentStepNumber() >= m_until) {
             walk(track, sm);
             if (m_pred.planes) m_until = track->GetCurrentStepNumber() + m_pred.planes;
@@ -276,7 +323,12 @@ namespace {
         sm->Stepping();
         ++steps;
         if (mode == Shadow && m_pred.planes) compare(track);
-        if (m_log) log(em, track);
+        if (m_log) { addStep(track); log(em, track); }
+        if (mode == NudgeFlight && track->GetTrackStatus() == fAlive && sm->GetStep()->GetPostStepPoint()->GetStepStatus() != fGeomBoundary) {
+          nudgeFlight(track);
+          sm->GetStep()->GetPostStepPoint()->SetPosition(track->GetPosition());
+          m_f.x = track->GetPosition();
+        }
       }
       pm->EndTracking();
       if (ta) ta->PostUserTrackingAction(track);
@@ -344,6 +396,13 @@ namespace {
       }
     }
 
+    static void nudgeFlight(G4Track* track) {
+      G4ThreeVector x = track->GetPosition();
+      const int h = track->GetTrackID() * 7 + track->GetCurrentStepNumber() * 13;
+      for (int i = 0; i < 3; ++i) x[i] *= 1 + ((h >> i) & 1 ? 1 : -1) * kFlightNudge * 2.220446049250313e-16;
+      track->SetPosition(x);
+    }
+
     static bool late(double t, const G4ThreeVector& x, double limit) {  // as in Geant5Window.cpp
       const double d = t - limit;
       return d > 0 && d * d * CLHEP::c_squared > x.mag2();
@@ -406,6 +465,10 @@ namespace {
         if (limit > 0 && late(t0 + end / v, pos + end * dir, limit)) {
           if (!shadow) counters().late[m_kind].fetch_add(1, std::memory_order_relaxed);
           break;
+        }
+        if (m_log) {
+          m_f.minStep = std::min(m_f.minStep, path);
+          m_f.minEdge = std::min({m_f.minEdge, slab.a + slab.b * w - u, slab.h - std::abs(w)});
         }
         s = std::max(end, s);
         prev = path;
@@ -484,9 +547,33 @@ namespace {
       unsigned long h = 1469598103934665603UL;
       for (unsigned long x : G4Random::getTheEngine()->put()) h = (h ^ x) * 1099511628211UL;
       const G4ThreeVector& x = post->GetPosition();
-      std::fprintf(m_log, "%d %d %s %d %.17g %.17g %.17g %.17g %.17g %lx\n", em->GetConstCurrentEvent()->GetEventID(), track->GetTrackID(),
+      // The columns after the engine state describe the flight that ends here (bench/telemetry/slab_walk_residual.py).
+      int q = -1;
+      for (std::size_t i = 0; i < m_proc.size(); ++i) if (m_proc[i] == post->GetProcessDefinedStep()) q = int(i);
+      if (q < 0 && m_kind == 0) for (std::size_t i = 0; i < m_proc.size(); ++i) if (m_proc[i]->GetProcessType() == fElectromagnetic) q = int(i);
+      const bool surface = post->GetStepStatus() == fGeomBoundary;
+      const G4ThreeVector A = surface || q < 0 ? G4ThreeVector() : m_f.A[q], B = surface || q < 0 ? G4ThreeVector() : m_f.B[q];
+      const double sigma = q < 0 ? 0 : m_f.sigma[q];
+      double toPlane = -1, toEdge = -1;                 // of the end point, in the slab where the last step started
+      const G4VTouchable* touch = track->GetStep()->GetPreStepPoint()->GetTouchable();
+      const G4LogicalVolume* lv = touch && touch->GetVolume() ? touch->GetVolume()->GetLogicalVolume() : nullptr;
+      const Geometry& geo = geometry();
+      if (lv && std::size_t(lv->GetInstanceID()) < geo.of.size() && geo.of[lv->GetInstanceID()].first >= 0) {
+        const Stack& st = geo.stacks[geo.of[lv->GetInstanceID()].first];
+        const Slab& slab = st.slabs[geo.of[lv->GetInstanceID()].second];
+        const G4NavigationHistory* h = touch->GetHistory();
+        const G4ThreeVector p = h->GetTransform(h->GetDepth() - 2).TransformPoint(x);
+        toPlane = std::min(p[st.axis] - slab.lo, slab.hi - p[st.axis]);
+        toEdge = std::min(slab.a + slab.b * p[st.w] - std::abs(p[st.u]), slab.h - std::abs(p[st.w]));
+      }
+      std::fprintf(m_log, "%d %d %s %d %.17g %.17g %.17g %.17g %.17g %lx", em->GetConstCurrentEvent()->GetEventID(), track->GetTrackID(),
                    post->GetProcessDefinedStep() ? post->GetProcessDefinedStep()->GetProcessName().c_str() : "none",
                    int(track->GetTrackStatus()), x.x(), x.y(), x.z(), post->GetGlobalTime(), post->GetKineticEnergy(), h);
+      std::fprintf(m_log, " %.17g %.17g %.17g %.17g %.17g %.17g %.17g %s %d %d %d %d %.10g %.10g %.10g %.10g %.10g %.10g %.10g %.10g %.10g %.10g %.4g %.4g %.4g %.4g\n",
+                   m_f.x.x(), m_f.x.y(), m_f.x.z(), m_f.u.x(), m_f.u.y(), m_f.u.z(), m_f.e, lv ? lv->GetName().c_str() : "none",
+                   m_f.steps, m_f.planes, int(surface), int(m_f.good), sigma, A.x(), A.y(), A.z(), B.x(), B.y(), B.z(), m_f.n.x(), m_f.n.y(), m_f.n.z(),
+                   m_f.minStep, m_f.minEdge, toPlane, toEdge);
+      startFlight(track);
     }
   };
 }

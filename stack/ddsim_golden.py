@@ -53,9 +53,9 @@ def parse_args(argv=None):
     ap.add_argument("--slab-walk", choices=["gamma", "neutron", "both"], default=None,
                     help="photons and/or neutrons cross the ECal slabs without a Geant4 step per plane "
                          "(G5SlabWalkPhysics of bench/plugin; docs/benchmarks/integrate_out.md)")
-    ap.add_argument("--slab-walk-mode", choices=["walk", "off", "shadow", "nudge"], default="walk",
+    ap.add_argument("--slab-walk-mode", choices=["walk", "off", "shadow", "nudge", "nudge-flight"], default="walk",
                     help="tests of --slab-walk with the same tracking manager and stock transport: no walk (off), every walk "
-                         "predicted and compared with the stock run (shadow), track starts shifted by a rounding error (nudge)")
+                         "predicted and compared with the stock run (shadow), track starts shifted by a rounding error (nudge), every flight shifted by 8 of them (nudge-flight)")
     ap.add_argument("--slab-walk-log", default=None, metavar="DIR",
                     help="test of --slab-walk: write every interaction point and the state of the random engine")
     ap.add_argument("--range-census", default=None, metavar="DIR",
@@ -134,7 +134,7 @@ def build(a):
         if a.slab_walk_log:
             os.makedirs(a.slab_walk_log, exist_ok=True)
         benchlib.g5_slab_walk(int(a.slab_walk != "neutron"), int(a.slab_walk != "gamma"), ctypes.c_double(a.late_limit),
-                              ["off", "walk", "shadow", "nudge"].index(a.slab_walk_mode), a.slab_walk_log.encode() if a.slab_walk_log else None)
+                              ["off", "walk", "shadow", "nudge", "nudge-flight"].index(a.slab_walk_mode), a.slab_walk_log.encode() if a.slab_walk_log else None)
 
         def setup_slab_walk(kernel):
             from DDG4 import PhysicsList
