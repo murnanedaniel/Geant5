@@ -118,10 +118,13 @@ candidate among them.
 Build: the full stack of the [build-level page](build_level.md), with and without `--late-limit 25.5`. The cost of
 the stepping and stacking actions is included in every number.
 
-Paired one-thread screen, 32 processes x 8 golden events, job 62936092. The CPU of the event loop is 0.783 of the
-full stack, over 224 paired events (log ratio -0.253, standard error 0.005).
+| Paired one-thread screen, job 62936092 | Value |
+|---|---|
+| paired events | 224 |
+| CPU of the event loop against the full stack, ratio of sums | 0.783 |
+| mean log ratio (standard error) | -0.253 (0.005) |
 
-Long run, 16 processes x 8 threads x 1,024 events, one build per node, job 62936784:
+Long run in the ledger layout (16 x 8 threads), one build per node, job 62936784:
 
 | Build | Events per node-hour, outer | node-ms per event | CPU-s per event (loop) | Peak of the summed worker RSS (GiB) | Output (MB per event) |
 |---|---|---|---|---|---|

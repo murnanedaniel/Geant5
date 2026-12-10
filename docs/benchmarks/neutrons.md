@@ -48,8 +48,8 @@ reference in %, with a standard error of 0.11 to 0.12:
 The tracker digitisation of the chain accepts hits at any time, so a limit that removes late hits cannot pass the
 gate without a window. Decision 0010 sets that window.
 
-The 50 and 100 ns arms were started at 80 runs and cancelled after decision 0010 (job 62930924), since neither can
-inform the choice any more. The eight complete runs of each arm are those above.
+We started the two arms at 50 and 100 ns at the full size (job 62930924) and cancelled them after decision 0010.
+The table above has the complete runs.
 
 ## One limit for all tracks
 
