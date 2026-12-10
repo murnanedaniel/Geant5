@@ -54,6 +54,13 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
                 bash "$gen/gen_timing.sh" "$label" "$res" "$tarball" "$outroot" "$events" "$seed" ;;
         esac
         rc=$?
+        # "#summarise <labels>": per-event summaries for the physics gate (bench/gate/gen_event_summary.py) in
+        # $res/summaries/<label>, after the timed step. The HepMC file of a run is dropped once its summary holds as
+        # many events as the run wrote; seed, cards and process reproduce it.
+        if [ "$rc" = 0 ] && sed -n 's/^#summarise //p' "$gen/$plan" | tr ' ' '\n' | grep -qx "$label"; then
+            bash "$gen/gen_summarise.sh" "$outroot/$label" "$res/summaries/$label" "$idx" > "$res/${label}_summaries.log" 2>&1 < /dev/null \
+                || echo "$label summaries" >> "$res/FAILED"
+        fi
         echo "$(date +%T) $(hostname) done $label rc=$rc"
         [ "$rc" = 0 ] || echo "$label $rc" >> "$res/FAILED"
     done

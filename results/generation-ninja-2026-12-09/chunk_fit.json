@@ -1,0 +1,216 @@
+{
+ "packs": {
+  "chunk25_ev6000": {
+   "runs": 16,
+   "jobs_per_run": 428.375,
+   "events_per_run": 6000.0,
+   "run_cpu_s": 25142.35875,
+   "job_cpu_s": 25000.480923406867,
+   "longest_job_wall_s_mean": 1352.4375,
+   "longest_job_wall_s_max": 2459,
+   "me_wall_s_mean": 2102.6176943928003,
+   "within_pack_intercept_s": 0.8604801291479024,
+   "last_job": [
+    [
+     "P0_gg_ttxgg/GF62.0_1",
+     2
+    ],
+    [
+     "P0_gg_ttxgg/GF25.0_1",
+     2
+    ],
+    [
+     "P0_gg_ttxgg/GF79.0_1",
+     1
+    ],
+    [
+     "P0_gg_ttxgg/GF77.0_1",
+     1
+    ],
+    [
+     "P0_gg_ttxgg/GF62.0_3",
+     1
+    ]
+   ],
+   "slowest": [
+    [
+     2459,
+     22,
+     "P0_gg_ttxgg/GF79.0_3"
+    ],
+    [
+     1594,
+     25,
+     "P0_gg_ttxgg/GF81.0_3"
+    ],
+    [
+     1564,
+     22,
+     "P0_gg_ttxgg/GF79.0_1"
+    ],
+    [
+     1469,
+     22,
+     "P0_gg_ttxgg/GF79.0_4"
+    ],
+    [
+     1458,
+     23,
+     "P0_gg_ttxgg/GF62.0_1"
+    ]
+   ]
+  },
+  "chunk50_ev6000": {
+   "runs": 16,
+   "jobs_per_run": 329.0,
+   "events_per_run": 6000.0,
+   "run_cpu_s": 25028.754999999997,
+   "job_cpu_s": 24908.053678591445,
+   "longest_job_wall_s_mean": 1555.75,
+   "longest_job_wall_s_max": 2682,
+   "me_wall_s_mean": 2442.450007468462,
+   "within_pack_intercept_s": 4.546148147114755,
+   "last_job": [
+    [
+     "P0_gg_ttxgg/GF79.0_1",
+     3
+    ],
+    [
+     "P0_gg_ttxgg/GF79.0_3",
+     3
+    ],
+    [
+     "P0_gg_ttxgg/GF79.0_2",
+     2
+    ],
+    [
+     "P0_gg_ttxgg/GF80.0_2",
+     2
+    ],
+    [
+     "P0_gg_ttxgg/GF80.0_1",
+     2
+    ]
+   ],
+   "slowest": [
+    [
+     2682,
+     37,
+     "P0_gg_ttxgg/GF79.0_3"
+    ],
+    [
+     2284,
+     38,
+     "P0_gg_ttxgg/GF79.0_2"
+    ],
+    [
+     2011,
+     37,
+     "P0_gg_ttxgg/GF79.0_1"
+    ],
+    [
+     1991,
+     37,
+     "P0_gg_ttxgg/GF79.0_2"
+    ],
+    [
+     1859,
+     39,
+     "P0_gg_ttxgg/GF79.0_3"
+    ]
+   ]
+  },
+  "chunk200_ev6000": {
+   "runs": 16,
+   "jobs_per_run": 268.3125,
+   "events_per_run": 6000.0,
+   "run_cpu_s": 22387.565625,
+   "job_cpu_s": 22280.37243960481,
+   "longest_job_wall_s_mean": 2331.3125,
+   "longest_job_wall_s_max": 3551,
+   "me_wall_s_mean": 2363.8255511671305,
+   "within_pack_intercept_s": 6.0661525560970775,
+   "last_job": [
+    [
+     "P0_gg_ttxgg/GF62.0",
+     4
+    ],
+    [
+     "P0_gg_ttxgg/GF80.0",
+     4
+    ],
+    [
+     "P0_gg_ttxgg/GF79.0",
+     4
+    ],
+    [
+     "P0_gg_ttxgg/GF63.0",
+     3
+    ],
+    [
+     "P0_gg_ttxgg/GF81.0",
+     1
+    ]
+   ],
+   "slowest": [
+    [
+     3551,
+     111,
+     "P0_gg_ttxgg/GF79.0"
+    ],
+    [
+     3460,
+     107,
+     "P0_gg_ttxgg/GF62.0"
+    ],
+    [
+     3008,
+     113,
+     "P0_gg_ttxgg/GF62.0"
+    ],
+    [
+     2799,
+     130,
+     "P0_gg_ttxgg/GF79.0"
+    ],
+    [
+     2537,
+     126,
+     "P0_gg_ttxgg/GF79.0"
+    ]
+   ]
+  }
+ },
+ "between_packs": {
+  "chunk25_ev6000 - chunk50_ev6000, run CPU": {
+   "s_per_extra_job": 1.153,
+   "se": 3.483,
+   "seeds": 16
+  },
+  "chunk25_ev6000 - chunk50_ev6000, job CPU": {
+   "s_per_extra_job": 0.94,
+   "se": 3.486,
+   "seeds": 16
+  },
+  "chunk25_ev6000 - chunk200_ev6000, run CPU": {
+   "s_per_extra_job": 17.14,
+   "se": 2.835,
+   "seeds": 16
+  },
+  "chunk25_ev6000 - chunk200_ev6000, job CPU": {
+   "s_per_extra_job": 16.923,
+   "se": 2.84,
+   "seeds": 16
+  },
+  "chunk50_ev6000 - chunk200_ev6000, run CPU": {
+   "s_per_extra_job": 43.179,
+   "se": 7.76,
+   "seeds": 16
+  },
+  "chunk50_ev6000 - chunk200_ev6000, job CPU": {
+   "s_per_extra_job": 42.956,
+   "se": 7.767,
+   "seeds": 16
+  }
+ }
+}
