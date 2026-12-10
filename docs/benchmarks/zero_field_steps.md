@@ -108,7 +108,7 @@ The run stops at its start in these cases:
 - One of 20,000 made-up calls gives other bits than the stock driver.
 
 We tested all of these but another equation of motion and a field object that disagrees with the solenoid. With one event per case, a second solenoid, a constant field on top, another stepper and another driver all stopped the run, and the normal
-configuration finished (`bench/gate/zero_field_refusals.py`, job 62949122). The scan finds such instructions in the mathematics library of the system and none in the production Geant4. A plugin built with the
+configuration finished (`bench/gate/zero_field_refusals.py`, job 62949487). The scan finds such instructions in the mathematics library of the system and none in the production Geant4. A plugin built with the
 plain straight line stops, because 17,314 of the calls differ (job 62948561).
 
 ## Whole events
@@ -123,17 +123,31 @@ With the option against the same run without it, all collections compared bit fo
 | walk and lean e-/e+ step | 4,096 new events, 16 x 16 | 0 | 62948902 |
 | every 20th secondary suspended once | 16 events, one thread | 0 | 62948900 |
 | every 20th secondary suspended once, lean e-/e+ step | 16 events, one thread | 0 | 62948900 |
-| walk and lean e-/e+ step, final version | 256 golden events, 16 x 16 | 0 | 62949122 |
+| walk and lean e-/e+ step, final version | 256 golden events, 16 x 16 | 0 | 62949487 |
+| every 20th secondary suspended once, lean e-/e+ step, final version | 16 events, one thread | 0 | 62949487 |
+FINAL4K
 
 The walk can not be combined with the suspension test. Each row with 4,096 events excludes a rate of differing events above 0.073% at 95%, if the events are independent and
 alike the production. Both rows use the same generated events. The counters in the logs show the shortened code in use in every worker with the option and in none without it.
 
-After these runs we made the check of the field at the start stricter. The integration code is the same. The last row of the table is with
-the final version.
+After the first runs we added the bounds on positions, steps and momenta and two checks at the start. The rows with "final version" are with the code as it is now.
 
 ## Time of whole events
 
-TIMING
+We ran eight pools one after the other on one node, 16 x 16 with the walk, in the order off, on, on, off and again (job 62949014). Each pool simulates
+the same 1,024 events.
+
+| Mean of four pools, per event | Off | On | Change |
+|---|---|---|---|
+| Node time without start-up | 146.9 node-ms | 135.0 node-ms | -8.1 ± 0.4% |
+| CPU time of the event loop | 30.39 s | 27.83 s | -8.4 ± 0.4% |
+
+The errors are from the scatter of the pools on this node. Another node or other events are not included.
+
+This is slightly more than the estimates from the replay and the profile. Both use the ratio measured with warm caches and come from runs with the lean e-/e+ step. This
+run is without it. We did not test which of the two explains the difference.
+
+The plugin of this job was the version before the bounds on positions, steps and momenta. LONGTIMING
 
 ## What is left of the propagator
 
