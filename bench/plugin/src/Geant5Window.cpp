@@ -10,6 +10,14 @@
 // the waiting stack and tracked after all others. Prompt transport then consumes the same random numbers with
 // Defer=0 and Defer=1, so everything inside the window must be identical in the two modes (bench/window/same_window.py).
 //
+// Finish (with Defer=0) lets a track complete its tracker and muon hits. DD4hep merges the steps of a track in a sensor to
+// one hit, so a stop in the middle changes the energy and the time of a hit inside the window.
+//   0  stop at once
+//   1  stop at the first step after which the track is no longer in the sensor where it has a counted step from before Limit
+//   2  stop when Geant4TrackerWeightedSD has closed every hit of the track from before Limit. It closes a hit only in a step that
+//      passes the energy filter of DDSim (Cut). A track that leaves with a smaller step and comes back continues the same hit.
+// Secondaries made in the added steps are born past Limit and are dropped.
+//
 // The deferral has a blind spot. DD4hep merges the steps of one track in one sensor to one tracker hit and closes the
 // hit when another track follows. A deferred track therefore starts a new hit when it resumes, where stock Geant4
 // would have continued the old one, so a hit that straddles the limit is cut in both modes. G5WindowObserveAction
@@ -29,11 +37,14 @@
 #include <G4Track.hh>
 #include <G4VPhysicalVolume.hh>
 #include <G4VSensitiveDetector.hh>
+#include <G4VSolid.hh>
+#include <G4VTouchable.hh>
 
 #include <atomic>
 #include <cmath>
 #include <cstdio>
 #include <map>
+#include <vector>
 
 namespace dd4hep {
   namespace sim {
@@ -42,6 +53,8 @@ namespace dd4hep {
       std::atomic<long> g_hits{0}, g_straddle{0}, g_lateHits{0};  // G5WindowObserveAction
       std::atomic<double> g_lowest{1e9};
       std::atomic<double> g_limit{0};  // the limit an action really used, set in its first call
+      std::atomic<long> g_finTracks{0}, g_finSteps{0};
+      std::atomic<int> g_finish{0};
       // t - |x|/c > limit, without a square root for the bulk of the steps (t <= limit is enough to pass).
       inline bool late(double t, const G4ThreeVector& x, double limit) {
         const double d = t - limit;
@@ -50,25 +63,95 @@ namespace dd4hep {
     }
 
     class G5WindowStepAction : public Geant4SteppingAction {
-      double m_limit{0};
-      int m_defer{0};
+      double m_limit{0}, m_cut{1 * CLHEP::keV};
+      int m_defer{0}, m_finish{0};
       bool m_seen{false};
+
+      // For Finish. The sensors in which the current track has an unfinished hit from before the limit.
+      struct Unfinished { const G4VSensitiveDetector* sd; const G4VPhysicalVolume* pv; };
+      std::vector<Unfinished> m_unfinished;
+      std::map<const G4VSensitiveDetector*, bool> m_tracker;
+      int m_track{-1};
+      bool m_past{false};
+
+      bool tracker(const G4VSensitiveDetector* sd) {
+        auto it = m_tracker.find(sd);
+        if (it == m_tracker.end()) {
+          const auto* a = dynamic_cast<const Geant4ActionSD*>(sd);
+          it = m_tracker.emplace(sd, a && a->sensitiveType() == "tracker").first;
+        }
+        return it->second;
+      }
+      // Does this step close the hit, by the rules of Geant4TrackerWeightedSD? started: the step is the first of the hit.
+      static bool closes(const G4Step* step, const G4VSensitiveDetector* sd, bool started) {
+        const G4StepPoint *pre = step->GetPreStepPoint(), *post = step->GetPostStepPoint();
+        if (step->GetTrack()->GetTrackStatus() != fAlive) return true;
+        const G4VPhysicalVolume* next = post->GetPhysicalVolume();
+        if (!next || next->GetLogicalVolume()->GetSensitiveDetector() != sd) return true;
+        if (started && next != pre->GetPhysicalVolume()) return true;
+        const G4ThreeVector p = pre->GetTouchableHandle()->GetHistory()->GetTopTransform().TransformPoint(post->GetPosition());
+        const EInside where = post->GetTouchableHandle()->GetSolid()->Inside(p);
+        return where == kSurface || (!started && where == kOutside);
+      }
+      // Follows the hits of the track. Returns true while one from before the limit is unfinished.
+      bool unfinished(const G4Step* step) {
+        const G4Track* track = step->GetTrack();
+        const G4StepPoint* pre = step->GetPreStepPoint();
+        if (track->GetTrackID() != m_track || track->GetCurrentStepNumber() == 1) {
+          m_track = track->GetTrackID();
+          m_past = false;  // a track born past the limit was dropped by the stacking action
+          m_unfinished.clear();
+        }
+        const G4VPhysicalVolume* pv = pre->GetPhysicalVolume();
+        const G4VSensitiveDetector* sd = pre->GetSensitiveDetector();
+        const bool counted = sd && step->GetTotalEnergyDeposit() > m_cut && step->GetControlFlag() != AvoidHitInvocation && tracker(sd);
+        if (m_finish == 1) {
+          const bool stays = step->GetPostStepPoint()->GetPhysicalVolume() == pv;
+          if (!stays || (!m_unfinished.empty() && m_unfinished[0].pv != pv)) m_unfinished.clear();
+          if (stays && counted && !m_past && m_unfinished.empty()) m_unfinished.push_back({sd, pv});
+        } else if (counted) {
+          size_t i = 0;
+          while (i < m_unfinished.size() && m_unfinished[i].sd != sd) ++i;
+          bool started = false;
+          if (i < m_unfinished.size() && m_unfinished[i].pv != pv) m_unfinished.erase(m_unfinished.begin() + i), i = m_unfinished.size();
+          if (i == m_unfinished.size()) {
+            if (m_past) return !m_unfinished.empty();  // a hit that starts past the limit
+            m_unfinished.push_back({sd, pv});
+            i = m_unfinished.size() - 1;
+            started = true;
+          }
+          if (closes(step, sd, started)) m_unfinished.erase(m_unfinished.begin() + i);
+        }
+        return !m_unfinished.empty();
+      }
 
     public:
       G5WindowStepAction(Geant4Context* ctx, const std::string& name) : Geant4SteppingAction(ctx, name) {
         declareProperty("Limit", m_limit);
         declareProperty("Defer", m_defer);
+        declareProperty("Finish", m_finish);
+        declareProperty("Cut", m_cut);
       }
       void operator()(const G4Step* step, G4SteppingManager*) override {
         if (!m_seen) {
           m_seen = true;
           g_limit.store(m_limit);
           g_steps.fetch_add(1);
+          g_finish.store(m_finish);
+          if (m_finish && m_defer) except("Finish and Defer exclude each other");
         }
+        const bool keep = m_finish && unfinished(step);
         const G4StepPoint* post = step->GetPostStepPoint();
         if (!late(post->GetGlobalTime(), post->GetPosition(), m_limit)) return;
         G4Track* track = step->GetTrack();
+        const bool crossed = !m_past;  // for Finish only
+        m_past = true;
         if (track->GetTrackStatus() != fAlive) return;
+        if (keep) {
+          if (crossed) g_finTracks.fetch_add(1, std::memory_order_relaxed);
+          g_finSteps.fetch_add(1, std::memory_order_relaxed);  // the track makes one more step
+          return;
+        }
         if (m_defer) {
           // Only at the step that crosses the limit: a resumed track runs to its end. fSuspend and not
           // fSuspendAndWait, because the truth handler of DD4hep continues the record of a track only for fSuspend.
@@ -187,6 +270,7 @@ extern "C" void g5_window_observe_report() {
 extern "C" void g5_window_report() {
   using namespace dd4hep::sim;
   std::printf("G5_WINDOW limit_ns=%g actions=%ld stopped=%ld born_late=%ld\n", g_limit.load(), g_steps.load(), g_stopped.load(), g_born.load());
+  if (g_finish.load()) std::printf("G5_WINDOW_FINISH rule=%d tracks=%ld steps=%ld\n", g_finish.load(), g_finTracks.load(), g_finSteps.load());
   std::fflush(stdout);
 }
 using namespace dd4hep::sim;

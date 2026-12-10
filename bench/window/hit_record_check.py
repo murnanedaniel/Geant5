@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Which tracker and muon hits does the time limit change? Reads the record of stack/ddsim_golden.py --hit-record.
 
-    hit_record_check.py <run dir> [more dirs ...] --events E [--limit-on] [--json out.json]
+    hit_record_check.py <run dir> [more dirs ...] --events E [--limit-on] [--record NAME] [--json out.json]
 
 The file may hold an event twice; then both copies are compared and the event is counted once. A run dir holds one run of one thread: record/hits_0.bin, edm4hep.root (the file of the same run) and windowed.root (that file after
 bench/window/readout_window --window 25). E is the number of events in each.
@@ -73,8 +73,8 @@ def collections(tree):
     return sorted(k for k in tree.keys() if "/" not in k and tree[k].typename == "vector<edm4hep::SimTrackerHitData>")
 
 
-def check_run(d, events, limit_on, tot, hits):
-    record = read_record(d + "/record/hits_0.bin")
+def check_run(d, events, limit_on, tot, hits, name="record"):
+    record = read_record(d + "/" + name + "/hits_0.bin")
     if sorted(record) != list(range(events)):
         raise Invalid("%s: the record holds the events %s" % (d, sorted(record)))
     full, part = [uproot.open(d + "/" + f)["events"] for f in ("edm4hep.root", "windowed.root")]
@@ -133,6 +133,7 @@ def check_run(d, events, limit_on, tot, hits):
                 what = "changed" if i[k] and j[k] else "added" if j[k] else "lost"
                 t[what] += 1
                 row = dict(zip(COLUMNS, r[k].tolist()))
+                row["stored_fields_differ"] = any(not same(s[v][k:k + 1], c[v][k:k + 1]) for v in s)
                 row.update(kind=kind, what=what, name=col, run=d, event=e, explained=bool(row["tau_end"] > 25.5 and row["e"] > row["e_cut"] and m[k] < n[k]))
                 hits.append(row)
 
@@ -142,12 +143,13 @@ def main():
     ap.add_argument("dirs", nargs="+")
     ap.add_argument("--events", type=int, required=True)
     ap.add_argument("--limit-on", action="store_true")
+    ap.add_argument("--record", default="record", help="the directory of the record: record_visit and record_hit hold the rules of --late-finish")
     ap.add_argument("--json")
     a = ap.parse_args()
     tot = {k: dict(hits=0, inside=0, both_sides=0, started_late=0, lowest_time_started_late=1e9, changed=0, added=0, lost=0) for k in ("tracker", "muon")}
     hits = []
     for d in a.dirs:
-        check_run(d, a.events, a.limit_on, tot, hits)
+        check_run(d, a.events, a.limit_on, tot, hits, a.record)
     if not all(t["inside"] for t in tot.values()):
         raise Invalid("no tracker or no muon hits inside the window")
     print("%d events: every hit of the record has the bits of the file, before and after the window" % (a.events * len(a.dirs)))
@@ -160,7 +162,7 @@ def main():
         print(k, json.dumps(t))
     unexplained = sum(not h["explained"] for h in hits)
     ok = tot["tracker"]["changed"] + tot["tracker"]["added"] + tot["tracker"]["lost"] == 0 and tot["muon"]["affected_percent"] < 0.1 and not unexplained
-    print("hits without the explanation: %d" % unexplained)
+    print("hits without the explanation: %d; affected hits with other stored bytes: %d of %d" % (unexplained, sum(h["stored_fields_differ"] for h in hits), len(hits)))
     print("verdict: %s" % ("PASS" if ok else "FAIL"))
     if a.json:
         json.dump({"events": a.events * len(a.dirs), "limit_on": a.limit_on, "totals": tot, "hits": hits, "pass": ok}, open(a.json, "w"), indent=1)

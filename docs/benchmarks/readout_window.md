@@ -152,6 +152,33 @@ start time, so its numbers for the tracker are replaced by these.
 In a run with the limit on (128 events), no recorded hit has a step past the limit, as it has to be. In one of the 128 stock processes, 3 steps
 end inside the limit although their track was past it before. Rounding at the limit for a particle that moves radially at the speed of light could do this. We didn't look at these steps.
 
+### Finishing a hit: rules and criteria fixed before the run
+
+With `--late-finish` a track past the limit first completes its hits. The option is off by default. There are two rules, because a
+hit of DD4hep can outlast the visit to a sensor. DD4hep closes a hit only in a step above 1 keV. A track that leaves with a smaller
+step and comes back to the same sensor continues the old hit.
+
+| Rule | A track past the limit is stopped |
+|---|---|
+| `visit` | at the first step that leaves the sensor in which it has a step above 1 keV from before the limit |
+| `hit` | when DD4hep has closed all its hits that began before the limit |
+
+Particles born in the added steps are dropped, as before. `--hit-record-rules` records both rules in the same stock run as the limit without them.
+
+We fixed the following on 2026-12-10, before the run. The criteria for the hits are those of the section above, and the events are the same
+1,024. Each rule is judged alone.
+
+| Question | Pass when |
+|---|---|
+| Does the measurement count? | as above: every hit with all steps has the bits of the file |
+| Tracker | no hit inside the window is changed, added or lost |
+| Muon system | fewer than 0.1% of the hits inside the window are changed, added or lost |
+| Reason | every one of these hits has steps past the limit and loses energy without them |
+| Does the run with the limit follow the rule? | in 1,024 events with the limit and the rule, no track makes a step after its stop by the rule, none ends alive before it, and at least one track is kept past the limit. The number of stopped tracks is the same in the action and in the record |
+
+We also report the number of tracks that are kept, their added steps, and the steps that end inside the limit although the track was past it before. The two
+neutrons among the 21 hits are traced step by step.
+
 Result files: `results/hit-record-2026-12-10/62957226`.
 
 ### Output of the production configuration
