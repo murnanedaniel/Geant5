@@ -27,7 +27,7 @@ def main(files):
     events, particles, columns, entries = 0, defaultdict(int), defaultdict(lambda: defaultdict(int)), defaultdict(int)
     for f in files:
         d = json.load((gzip.open if f.endswith('.gz') else open)(f, 'rt'))
-        missing = [k for k in ("twins", "ambiguous", "merged_cells") if k not in d["particles"]]
+        missing = [k for k in ("twins", "ambiguous", "twins_missing", "merged_cells") if k not in d["particles"]]
         if missing:
             sys.exit("%s was made by an older table_diff.py and has no %s" % (f, ", ".join(missing)))
         events += d["events"]
@@ -42,8 +42,8 @@ def main(files):
         sys.exit("a column is missing in a part of the events")
     print("%d events; particles only in the reference %d, only in the candidate %d; particles with another end %d\n"
           % (events, particles["ref"], particles["cand"], particles["end_differs"]))
-    print("%d cells in which deposits became one entry; %d groups of particles with the same birth, of which the candidate lacks some of %d\n"
-          % (particles["merged_cells"], particles["twins"], particles["ambiguous"]))
+    print("%d cells in which deposits became one entry; %d groups of particles with the same birth in the reference; the candidate lacks some members of %d and all of %d\n"
+          % (particles["merged_cells"], particles["twins"], particles["ambiguous"], particles["twins_missing"]))
     tables = defaultdict(dict)
     for c, kinds in columns.items():
         t, col = c.split("/", 1)

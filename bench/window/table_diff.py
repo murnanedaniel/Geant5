@@ -23,8 +23,8 @@ in the order of the table) and translates the ids of the candidate. Every column
 Values are compared by type and by stored bits: 0.0 differs from -0.0, and two NaNs are the same only with the same bits.
 Before that, each arm is checked alone: an id has to name a particle of its own event or be negative ("none"; for unsigned
 numbers from 2^63), and a cell has to hold as many energies as particles, each particle once. Otherwise the exit code is 2.
-Particles with the same birth are matched in the order of the table. The tool counts the groups of such particles (twins) and,
-separately, the groups of which the candidate lacks some.
+Particles with the same birth (the same bits) are matched in the order of the table. The tool counts the groups of such particles
+(twins) in the reference and, separately, the groups of which the candidate lacks some members or all.
 Exit code 0 if nothing is DIFFERENT and no particle is only in the candidate, 1 otherwise, 2 if the tables cannot be compared.
 """
 import argparse
@@ -125,9 +125,11 @@ def check_links(name, row, ids, arm):
             lost = [p for p in flat(val(row, col)) if p is None or not (p < 0 or p >= NONE or p in ids)]
             if lost:
                 raise Incomparable("%s, table %s, event %d: %s names no particle: %s" % (arm, name, val(row, "event_id"), col, lost[:3]))
-    if all(c in row for c in DEPOSITS):
+    if name == "calo_cells" or any(c in row for c in DEPOSITS):
+        if not all(c in row for c in DEPOSITS):
+            raise Incomparable("%s, table %s: no deposits" % (arm, name))
         pp, ee = [val(row, c) for c in DEPOSITS]
-        if len(pp) != len(ee) or any(len(p) != len(e) or len(set(p)) != len(p) for p, e in zip(pp, ee)):
+        if pp is None or ee is None or len(pp) != len(ee) or any(p is None or e is None or len(p) != len(e) or len(set(p)) != len(p) or None in e for p, e in zip(pp, ee)):
             raise Incomparable("%s, table %s, event %d: deposits without a particle, or a particle twice in a cell" % (arm, name, val(row, "event_id")))
 
 
@@ -140,7 +142,9 @@ class Match:
 
     def __init__(self, x, y):
         waiting, self.merged = defaultdict(list), 0
-        keys = [list(zip(*[val(t, c) for c in BIRTH])) for t in (x, y)]
+        # Birth values by their bits, as everywhere else.
+        bits = lambda v: struct.pack("d", v) if isinstance(v, float) else v
+        keys = [[tuple(bits(v) for v in k) for k in zip(*[val(t, c) for c in BIRTH])] for t in (x, y)]
         ids = [val(t, "particle_id") for t in (x, y)]
         for i in ids:
             if len(set(i)) != len(i):
@@ -159,6 +163,7 @@ class Match:
         self.ids = set(ids[0]), set(ids[1])
         self.twins = sum(1 for n in size.values() if n > 1)
         self.ambiguous = sum(1 for k, v in waiting.items() if v and size[k] > len(v))
+        self.twins_missing = sum(1 for k, v in waiting.items() if v and size[k] > 1 and size[k] == len(v))
         self.trivial = not self.only_ref and not self.only_cand and all(p == q for p, q in self.to.items())
         self.parents = dict(zip(ids[0], val(x, "parent_ids"))) if self.only_ref else {}
         self.daughters = dict(zip(ids[0], val(x, "daughter_ids"))) if self.only_ref else {}
@@ -211,7 +216,7 @@ def moved_deposits(x, y, m):
         for p, e in zip(pp, ee):
             parts[m.up(p)].append(e)
         c = dict(zip(qq, ff))
-        # Only a sum is rounded anew. The energies are 32-bit floats, so 1e-6 is about eight steps of the last bit.
+        # Only a sum is rounded anew: a relative tolerance of 1e-6 and no absolute one.
         if parts.keys() != c.keys() or not all(math.isclose(sum(d), c[k], rel_tol=1e-6) if len(d) > 1 else equal(d[0], c[k]) for k, d in parts.items()):
             return False, 0
         merged += len(qq) < len(pp)
@@ -260,7 +265,7 @@ def classify(name, col, x, y, m):
 def chunk(A, B, lo, hi):
     """Events lo to hi-1 of every table."""
     maps, count, listed = {}, {}, []
-    extra = {"ref": 0, "cand": 0, "events": 0, "end_differs": 0, "twins": 0, "ambiguous": 0, "merged_cells": 0}
+    extra = {"ref": 0, "cand": 0, "events": 0, "end_differs": 0, "twins": 0, "ambiguous": 0, "twins_missing": 0, "merged_cells": 0}
     for x, y in zip(events(A["particles"], lo, hi), events(B["particles"], lo, hi)):
         m = maps[val(x, "event_id")] = Match(x, y)
         extra["ref"] += len(m.only_ref)
@@ -269,6 +274,7 @@ def chunk(A, B, lo, hi):
         extra["end_differs"] += len(m.ended)
         extra["twins"] += m.twins
         extra["ambiguous"] += m.ambiguous
+        extra["twins_missing"] += m.twins_missing
     for name in sorted(A):
         n = 0
         for x, y in zip(events(A[name], lo, hi), events(B[name], lo, hi)):
@@ -333,8 +339,8 @@ def main():
     bad = [x for x in listed if x["class"] == "DIFFERENT"]
     print("%d events; particles only in ref %d, only in cand %d, in %d events; particles with another end %d"
           % (a.events, extra["ref"], extra["cand"], extra["events"], extra["end_differs"]))
-    print("groups of particles with the same birth: %d, of which the candidate lacks some: %d; cells in which deposits became one entry: %d"
-          % (extra["twins"], extra["ambiguous"], extra["merged_cells"]))
+    print("groups of particles with the same birth in the reference: %d, of which the candidate lacks some: %d, all: %d; cells in which deposits became one entry: %d"
+          % (extra["twins"], extra["ambiguous"], extra["twins_missing"], extra["merged_cells"]))
     print("%-45s" % "table/column" + "".join("%12s" % k for k in KINDS))
     for col, c in count.items():
         print("%-45s" % col + "".join("%12d" % c.get(k, 0) for k in KINDS))

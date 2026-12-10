@@ -26,9 +26,9 @@ Two statements are needed for the limit, and they rest on different evidence:
 ## Statement 1: what is identical
 
 We compared all 198 columns of the published tables, event by event, by type and by stored bits. We did this for the golden
-events (job 62949656) and for 4,096 new ones (job 62951803). The table holds for both. Job 62952840 repeated the comparison on
+events (job 62949656) and for 4,096 new ones (job 62951803). The table holds for both. Job 62957226 repeated the comparison on
 the stored tables with the current version of the tool. That version first checks in each sample alone that every id names a
-particle of its event, and that the deposits of a cell are complete.
+particle of its event or is negative ("none"), and that the deposits of a cell are complete.
 
 | Table | Columns the same in every event | Columns that differ | Reason |
 |---|---|---|---|
@@ -54,7 +54,7 @@ objects. The columns that differ hold truth particles or links to them.
 | cells with a link that moved | 482 | 7,221 |
 | cells with a different list of energies | 54 | 940 |
 | of these, cells with fewer entries than in the reference | 31 | 581 |
-| groups of particles with the same birth values | 17,631 | 284,819 |
+| groups of particles with the same birth values, in the reference | 17,631 | 284,819 |
 | particles with another parent | 277 | 4,367 |
 | particles with another end | 5,202 | 83,206 |
 | vertices with another truth number | 5 | 107 |
@@ -66,9 +66,9 @@ the event and the number of entries of every difference except the missing rows,
 
 | Reason | What the tool checks | What it doesn't |
 |---|---|---|
-| particle only in the reference | the limit sample doesn't have it. All other particles have the same birth values in both samples | why it is missing. The comparison with `--keep-rule` below supports the late hit as the reason for all but 20 of them in the golden events |
-| ids shift | every id names the same particle after a translation from one sample to the other | particles with exactly the same birth values are matched in the order of the table. The table above counts them. In the 16 events we looked at, all of them are copies in the generator record. The limit sample lacks none of them |
-| link moved | the deposit, parent or daughter belonged to such a particle and now points to the nearest relative that both samples have. Energies are exact. Only where two deposits became one entry is their sum compared, to one part in a million. This is about eight steps of the last bit of a stored energy | |
+| particle only in the reference | the limit sample doesn't have it. All other particles have the same birth values in both samples | why it is missing. With `--keep-rule` below, their number in the golden events drops from 12,360 to 20 |
+| ids shift | every id names the same particle after a translation from one sample to the other | particles with exactly the same birth values are matched in the order of the table, so links inside such a group agree only under this pairing. The table above counts the groups in the reference. The limit sample lacks no member of any of them. In the 16 events we looked at, all groups are copies in the generator record |
+| link moved | the deposit, parent or daughter belonged to such a particle and now points to the nearest relative that both samples have. Energies are exact. Only where two deposits became one entry is their sum compared, with a relative tolerance of one part in a million | |
 | end of a particle | other: the status differs only for particles with another end and their daughters | whether the track was late. The file has no end time |
 | number of a truth vertex | other: it is lower by at most the number of missing particles | the exact number |
 
@@ -96,7 +96,7 @@ In one event a single hit of the muon endcap differs. We ran its file again to p
 | time (ns) | 53.5795 | 53.5767 |
 | path length (mm) | 2.49 | 2.33 |
 
-A likely reason is a track that crosses 25.5 ns while its hit is open. DD4hep closes the hit only when another track makes a
+A likely reason is a track that crosses 25.5 ns while its hit is open. DD4hep closes the hit when another track makes a
 step in the same detector (first row below). The track that was put aside last is the first to resume. If no other track has made a step in that
 detector, the old hit goes on as in stock Geant4, and only the limit cuts it. We didn't trace the steps of this track, so this
 stays a hypothesis. The separate measurement in stock Geant4 closes a hit at every change of track, so it can't test this
@@ -106,7 +106,7 @@ case. The code allows it:
 |---|---|
 | a step of another track closes the hit | DD4hep, `plugins/Geant4TrackerWeightedSD.cpp` 325 to 327 |
 | the waiting tracks go to the main stack in their order | Geant4, `event/src/G4TrackStack.cc` 51 to 58 |
-| the last one on the stack is tracked first | Geant4, `event/src/G4StackManager.cc` 185 and 215 (`G4_USESMARTSTACK` isn't set in the build) |
+| the last one on the stack is tracked first | Geant4, `event/src/G4StackManager.cc` 185 and 215 (the plain stack. The option `GEANT4_USE_SMARTSTACK` is off by default, `cmake/Modules/G4OptionalComponents.cmake` 182. Our build scripts don't set it, and `geant4-config` of the image reports it as off. We didn't check the build of the test itself) |
 
 ### What this doesn't show
 
@@ -137,7 +137,7 @@ are below `source/` of Geant4 and `DDG4/` of DD4hep.
 |---|---|---|
 | last momentum and cross section per isotope, CHIPS elastic | `processes/hadronic/cross_sections/src/G4ChipsProtonElasticXS.cc` 197 to 203 | no: used only for exactly the same momentum |
 | CHIPS tables, filled up to the highest momentum so far | same file 266 to 270, 567 to 597 | no: a table entry depends on its own position only (line 580) |
-| CHIPS threshold of an isotope, set at the first call if the cross section is zero | same file 218 to 229 | open in principle. If the first call for an isotope gives zero, all lower momenta give zero as well. After a zero, a new isotope can also take over the threshold of the isotope before it, because line 229 stores the last value. Later calls don't change the stored threshold (lines 233 to 237). Without a zero the threshold stays at 0. The test below never met a zero |
+| CHIPS threshold of an isotope, set at the first call if the cross section is zero | same file 218 to 229 | open in principle. If the first call for an isotope gives zero, all lower momenta give zero as well. After a zero, a new isotope can also take over the threshold of the isotope before it, because line 229 stores the last value. Later calls don't change the stored threshold (lines 233 to 237). The constructor sets the threshold to 0 (line 95), and the only other assignments are in lines 192 to 223 of this function. So without a zero it stays at 0. The test below never met a zero |
 | last element and energy, electronuclear | `G4ElectroNuclearCrossSection.cc` 2269, 2301 | no: used only for exactly the same element and energy |
 | last momentum, quasi-elastic | `processes/hadronic/models/quasi_elastic/src/G4QuasiElRatios.cc` 167, 614, 650 | no: exact match. FTFP_BERT doesn't switch this channel on (`G4HadronPhysicsFTFP_BERT.cc` 90) |
 
