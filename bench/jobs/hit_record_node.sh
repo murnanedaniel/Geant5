@@ -64,6 +64,6 @@ if has limit; then run limit "$((procs < 16 ? procs : 16))" --late-limit 25.5; c
 for rule in visit hit; do
     has $rule || continue
     run $rule "$procs" --late-limit 25.5 --late-finish $rule; check $rule $rule --limit-on
-    python3 "$G5_REPO_DIR/bench/window/finish_counts.py" "$res/counts_$rule.txt" "$procs" > "$res/stops_$rule.txt" 2>&1; rc=$?; stamp "stops $rule: rc=$rc $(tail -n 1 "$res/stops_$rule.txt")"; [ $rc = 0 ] || bad=1
+    python3 "$G5_REPO_DIR/bench/window/finish_counts.py" "$res/counts_$rule.txt" "$procs" $rule > "$res/stops_$rule.txt" 2>&1; rc=$?; stamp "stops $rule: rc=$rc $(tail -n 1 "$res/stops_$rule.txt")"; [ $rc = 0 ] || bad=1
 done
 stamp "node done"; exit $bad
