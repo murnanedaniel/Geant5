@@ -189,7 +189,8 @@ bookkeeping. The test does not cover the safety calls that multiple scattering m
 
 ### Shadow test: result
 
-Four of the six criteria fail (job 62957674), so X23 in this form stops here. The criteria and the classes are as written before the run.
+Four of the six criteria fail (job 62957674), so X23 in this form stops here. The criteria and the classes are as written before the run (commit `13dbd1d` of
+[PR 92](https://github.com/murnanedaniel/Geant5/pull/92)). The comparison is with the values that `G4Transportation` returned. Those of the navigator itself were not recorded.
 
 | Criterion | Result | Verdict |
 |---|---|---|
@@ -210,18 +211,18 @@ Unequal cases by class, in million. The distance and the end point are compared 
 | all | 686.84 | 148.95 | 102.40 | 100.03 | 44.13 |
 
 46 more steps start on a surface without a boundary before them. For the next volume, 10,309 of the unequal cases are in none of the three
-classes. Another 98,188 exits through the first or last plane of the stack have no neighbour in the table.
+classes. Another 98,188 exits through the first or last plane of the stack have no neighbour in the table and are not in the 102.1 million.
 
 The exits are those that the solid of the slab predicts. "Limited by geometry" counts the steps that Transportation made shorter than the other processes proposed.
 A second run on the same events (job 62959983) gave the same counts and recorded more: in every one of these steps, and in no other, Transportation ended on a volume boundary.
-So the 10,712 tracks did cross a boundary, but the volume behind it has another logical volume than the neighbour of the table. Two placements of the same logical volume
+So the tracks of these 10,712 exits did cross a boundary, but the volume behind it has another logical volume than the neighbour of the table. Two placements of the same logical volume
 count as equal here.
 
 The log keeps the first 12 unequal cases of each kind per worker, so these are examples and not a fair sample:
 
-- Distance and end point: all logged differences are below 2e-12 mm. Over all classes the largest difference of the distance is 0.0046 mm, and the two end
-  points are also at most 0.0046 mm apart. We do not know the cause.
-- Safety: the value of Transportation is the smaller one in every unequal case of the run, often by more than 0.01 mm. The largest
+- Distance and end point: all logged differences are below 2e-12 mm. Over all classes the largest difference of the distance is about 0.0046 mm. The largest
+  separation of the two end points is also about 0.0046 mm. We do not know the cause.
+- Safety: in no unequal case of the run is the value of Transportation the larger one. Many logged examples differ by more than 0.01 mm. The largest
   difference over all classes is 0.95 mm.
 - Next volume: no case was logged. We do not know the cause.
 

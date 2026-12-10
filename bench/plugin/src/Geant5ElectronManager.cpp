@@ -472,7 +472,7 @@ namespace {
       else { n[DistanceBad].fetch_add(1, std::memory_order_relaxed); c.miss(1, cls, fromTransport, d0, before); }
       const G4ThreeVector e = p0 + d0 * v0;
       if (same(e.x(), end.x()) && same(e.y(), end.y()) && same(e.z(), end.z())) n[EndOk].fetch_add(1, std::memory_order_relaxed);
-      else { n[EndBad].fetch_add(1, std::memory_order_relaxed); c.miss(2, cls, (end - e).mag(), 0., d0); }   // the distance between the two end points
+      else { n[EndBad].fetch_add(1, std::memory_order_relaxed); c.miss(2, cls, (end - e).mag(), 0., d0); }   // logged as navigator=<distance between the two end points> slab=0
       const G4ThreeVector le = lp + d0 * ld;
       const double margin = 1e-6;
       if (std::abs(std::abs(le[slab.axis]) - slab.half) < 1e-9 && std::abs(le[slab.w]) < slab.h - margin && std::abs(le[slab.u]) < slab.a + slab.b * le[slab.w] - margin) {
