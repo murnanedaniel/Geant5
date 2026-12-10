@@ -3,7 +3,7 @@
 WP10, measured on 2026-12-09. Two ideas to remove Geant4 steps without a change to the physics model: neutral
 particles that cross the ECal slabs without a step per plane (the slab walk), and electrons that are stopped where
 they cannot leave a passive layer (range rejection). We built the first, and its output
-is bit-identical to stock Geant4. We dropped the second after a census.
+is bit-identical to stock Geant4 in all events we tested. We dropped the second after a census.
 Result files are in `results/integrate-out-2026-12-09/`.
 
 ## The slab walk
@@ -53,8 +53,26 @@ operations of the Geant4 steps it replaces, in their order:
 The test of the window limit uses the same position and time as the stepping action, so a track stops at the same step.
 The vertex, the first touchable and the step number of the track are also kept. The first version changed them.
 
-Three cases always go back to Geant4: a slice shorter than 1e-8 mm, the end of a slice within 1e-6 mm of the side of a
-layer, and tracks almost parallel to the planes (cosine to the normal below 1e-3).
+A slice shorter than 1e-8 mm, the end of a slice within 1e-6 mm of the side of a layer, and tracks almost parallel to the planes
+(cosine to the normal below 1e-3) go back to Geant4.
+
+### What the walk assumes
+
+The walk is exact only under these conditions. Those in the first four rows are checked in every run, and the run stops with an
+error if one fails.
+
+| Condition | Why |
+|---|---|
+| No forced process, and only transportation limits a step along its way | a forced process acts on every step |
+| The slice and layer volumes have no other placement | the walk recognises a slice by its logical volume |
+| No slice sets a maximum track length, a maximum time or a minimum energy for the particle | `G4UserSpecialCuts` reads these from the volume of the track, which the walk changes only at its end. The silicon slices of the ODD set only a maximum step of 5 mm, which needs the step limiter process, and the run stops if a photon or neutron has it |
+| After a walk Geant4 locates the slice where the walk stopped | otherwise the step would start in another volume |
+| The processes can be asked twice in the slice where the walk stops | the second call has a previous step of 0: no draw, and no change of the counter |
+| No action suspends or changes a track on a step without a deposit | such a step is not made |
+
+For the fifth row we read the code of the processes in the list of this run: `GammaGeneralProc` and `UserSpecialCut` for photons,
+`nCapture`, `neutronInelastic`, `hadElastic`, `nKiller`, `Decay` and `UserSpecialCut` for neutrons. Another physics list needs the
+same check.
 
 In the shadow mode Geant4 makes all its steps. For each flight the walk is computed first, the state is restored, and the
 prediction is compared with what Geant4 then does. Every number is compared bit by bit: position, direction, energy,
@@ -69,6 +87,8 @@ the random engine, volume and transform. Golden events 0 to 7, image build (job 
 | Interactions predicted / not found | 2,125,212 / 0 | 1,222,581 / 0 | 1,820,713 / 0 | 258,430 / 0 |
 | Side exits predicted / not found | 49,473 / 0 | 34,636 / 0 | 35,500 / 0 | 11,970 / 0 |
 | Stops at the limit predicted / not found | | | 43 / 0 | 26,669 / 0 |
+
+The shadow mode does not test how the walk hands the track back to Geant4. Whole events do.
 
 ### Whole events
 

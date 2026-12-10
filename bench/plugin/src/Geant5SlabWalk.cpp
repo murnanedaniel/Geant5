@@ -26,6 +26,13 @@
 // Geant4 also gets each case in which the walk could take another decision: a slab shorter than kShort (Geant4 counts
 // steps of length zero), the end of a slab within kSide of the side of a layer, and a track at less than 1e-3 to the
 // planes (cosine to the normal), where one slab is a long flight.
+//
+// The walk asks the processes once more than stock in the slab where it stops. This is harmless only for a process whose
+// proposal depends on the material, the energy, the global and the proper time, draws nothing when its counter is already set, and
+// changes nothing for a previous step of 0. Those of the photon and the neutron in FTFP_BERT do (docs page). The run stops
+// with an error for a forced process, a process with a limit along the step, a slab volume that limits the track
+// length, time or energy or has another placement, and a walk after which Geant4 locates another volume. An action that acts on steps without a
+// deposit is not supported.
 
 #include <DDG4/Factories.h>
 
@@ -40,6 +47,7 @@
 #include <G4Material.hh>
 #include <G4NavigationHistory.hh>
 #include <G4Neutron.hh>
+#include <G4PhysicalVolumeStore.hh>
 #include <G4ProcessManager.hh>
 #include <G4ProcessVector.hh>
 #include <G4Region.hh>
@@ -50,6 +58,7 @@
 #include <G4TrackingManager.hh>
 #include <G4TouchableHistory.hh>
 #include <G4Trd.hh>
+#include <G4UserLimits.hh>
 #include <G4UserTrackingAction.hh>
 #include <G4VPhysicalVolume.hh>
 #include <G4VPhysicsConstructor.hh>
@@ -63,6 +72,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <map>
 #include <mutex>
 #include <string>
 #include <unistd.h>
@@ -173,6 +183,12 @@ namespace {
         stacks.push_back(st);
       }
       if (stacks.empty()) fail("no ECal stave found");
+      // A slab is recognised by its logical volume: it and its layer must have no other placement.
+      std::map<const G4LogicalVolume*, int> placed;
+      for (const G4VPhysicalVolume* pv : *G4PhysicalVolumeStore::GetInstance()) ++placed[pv->GetLogicalVolume()];
+      for (const Stack& st : stacks)
+        for (const Slab& s : st.slabs)
+          if (placed[s.lv] != 1 || placed[s.layer->GetLogicalVolume()] != 1) fail("slab or layer volume placed more than once");
     }
   };
   const Geometry& geometry() {
@@ -183,15 +199,15 @@ namespace {
   }
 
   struct Counters {
-    std::atomic<long> tracks[2]{}, steps[2]{}, walks[2]{}, planes[2]{}, relocated[2]{}, late[2]{};
-    bool used = false;
+    std::atomic<long> tracks[2]{}, steps[2]{}, walks[2]{}, planes[2]{}, late[2]{};
+    std::atomic<bool> used{false};
     ~Counters() {
       if (!used) return;
       const char* name[2] = {"gamma", "neutron"};
       for (int i = 0; i < 2; ++i)
-        std::printf("G5_SLAB_WALK %s tracks=%ld geant4_steps=%ld walks=%ld planes_crossed=%ld located_in_other_volume=%ld "
+        std::printf("G5_SLAB_WALK %s tracks=%ld geant4_steps=%ld walks=%ld planes_crossed=%ld "
                     "stopped_at_window=%ld\n", name[i], tracks[i].load(), steps[i].load(), walks[i].load(), planes[i].load(),
-                    relocated[i].load(), late[i].load());
+                    late[i].load());
     }
   };
   Counters& counters() { static Counters c; return c; }
@@ -273,7 +289,7 @@ namespace {
       G4TrackingManager* tm = em->GetTrackingManager();
       G4SteppingManager* sm = tm->GetSteppingManager();
       G4ProcessManager* pm = track->GetDefinition()->GetProcessManager();
-      if (!m_ready) setup(pm);
+      if (!m_ready) setup(pm, *track);
       G4TrackVector* secondaries = tm->GimmeSecondaries();
       for (G4Track* s : *secondaries) delete s;
       secondaries->clear();
@@ -347,7 +363,7 @@ namespace {
       }
     }
 
-    void setup(G4ProcessManager* pm) {
+    void setup(G4ProcessManager* pm, const G4Track& track) {
       m_ready = true;
       geometry();
       static std::mutex mtx;
@@ -365,6 +381,17 @@ namespace {
         m_proc.push_back(p);
         names += " " + p->GetProcessName() + "(" + std::to_string(p->GetProcessType()) + "," + std::to_string(p->GetProcessSubType()) + ")";
       }
+      // G4UserSpecialCuts reads the limits from the volume of the track, which the walk changes only at its end. The maximum
+      // step acts through the step limiter alone, and the minimum range on charged particles alone.
+      for (const Stack& st : geometry().stacks)
+        for (const Slab& s : st.slabs)
+          if (G4UserLimits* l = s.lv->GetUserLimits())
+            if (l->GetUserMaxTrackLength(track) < DBL_MAX || l->GetUserMaxTime(track) < DBL_MAX || l->GetUserMinEkine(track) > 0)
+              G4Exception("G5SlabWalk", "g5s006", FatalException, "a slice limits the track length, time or energy of a neutral particle");
+      const G4ProcessVector* along = pm->GetAlongStepProcessVector(typeGPIL);
+      for (G4int i = 0; i < G4int(along->size()); ++i)
+        if ((*along)[i] && (*along)[i]->GetProcessType() != fTransportation)
+          G4Exception("G5SlabWalk", "g5s003", FatalException, "a process limits the step of a neutral particle along the step");
       if (!printed[m_kind]) std::printf("G5_SLAB_WALK %s processes:%s\n", m_kind ? "neutron" : "gamma", names.c_str());
       printed[m_kind] = true;
       if (!settings().log.empty()) {
@@ -416,7 +443,11 @@ namespace {
         pre->SetMaterialCutsCouple(slab.lv->GetMaterialCutsCouple());
         double length = DBL_MAX;
         G4ForceCondition condition;
-        for (G4VProcess* proc : m_proc) length = std::min(length, proc->PostStepGPIL(*track, m.previous, &condition));
+        for (G4VProcess* proc : m_proc) {
+          condition = NotForced;
+          length = std::min(length, proc->PostStepGPIL(*track, m.previous, &condition));
+          if (condition != NotForced) G4Exception("G5SlabWalk", "g5s004", FatalException, "forced process on a neutral particle");
+        }
         const int next = k + dk;
         if (next < 0 || next >= nk) break;
         // G4NormalNavigation::ComputeStep for a volume without daughters
@@ -489,7 +520,7 @@ namespace {
       sm->GetStep()->GetPostStepPoint()->SetProcessDefinedStep(m_transport);
       sm->GetStep()->GetPreStepPoint()->SetStepStatus(fGeomBoundary);
       if (track->GetVolume() == nullptr || track->GetVolume()->GetLogicalVolume() != st.slabs[k].lv)
-        counters().relocated[m_kind].fetch_add(1, std::memory_order_relaxed);
+        G4Exception("G5SlabWalk", "g5s005", FatalException, "Geant4 locates another volume at the end of a walk");
       return n;
     }
 

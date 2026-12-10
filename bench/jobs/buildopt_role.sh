@@ -163,6 +163,8 @@ digest_pool() {  # digest_pool <pool dir> <tag>
         python3 $1/bitwise.py merge $(ls "$0"/*/edm4hep.root.fp.json | sort) -o "$3/fingerprint_$2.json"
     ' "$1" "$gate" "$2" "$res"
     mkdir -p "$res/plugin_$2" && for d in "$1"/*/; do cp "$d/bench.json" "$res/plugin_$2/$(basename "$d").json"; done
+    grep -H "^G5_WINDOW \|^G5_SLAB_WALK [gn][a-z]* tracks" "$1"/*/log.txt | sed "s#$1/##" > "$res/counts_$2.txt"   # what the options did
+    [ -s "$res/counts_$2.txt" ] || rm "$res/counts_$2.txt"
     stat -c '%s %n' "$1"/*/edm4hep.root > "$res/output_bytes_$2.txt"
     [ "${G5_UNORDERED:-0}" = 1 ] || [ "${G5_KEEP_GATE_OUTPUT:-0}" = 1 ] || rm -f "$1"/*/edm4hep.root
 }
@@ -379,6 +381,7 @@ if [ "$mt" = 1 ]; then
                 > "$res/mt_unordered_${vars[0]}_vs_$v.txt" 2>&1
             echo "== threaded gate, unordered: ${vars[0]} vs $v"; cat "$res/mt_unordered_${vars[0]}_vs_$v.txt"
         done
+        [ "${G5_KEEP_GATE_OUTPUT:-0}" = 1 ] || rm -f "$scr"/mt_*/*/edm4hep.root
     fi
 fi
 # 5. Pools with the whole node, one after the other (G5_TIMED_LAYOUT=<processes>x<threads>, default 16x8).
@@ -392,7 +395,7 @@ for v in $(echo "${G5_TIMED_POOLS:-}" | tr , " "); do
         --procs "${tl%x*}" --threads "${tl#*x}" --events-per-proc "$ev" --same-events --seed 3001 --label "timed pool $i $v" > "$res/timed_pool_${i}_$v.log" 2>&1 )
     grep -h "G5_LIBS" "$scr/timed_$i/w000/log.txt" | head -1 > "$res/libs_timed_${i}_$v.txt"
     mkdir -p "$res/plugin_timed_${i}_$v" && for d in "$scr/timed_$i"/*/; do cp "$d/bench.json" "$res/plugin_timed_${i}_$v/$(basename "$d").json"; done
-    [ "${G5_KEEP_GATE_OUTPUT:-0}" = 1 ] || rm -f "$scr/timed_$i"/*/edm4hep.root
+    rm -f "$scr/timed_$i"/*/edm4hep.root
 done
 # 6. G5_ITLB_STAT=<v1>,<v2>,...: instruction TLB and fetch counters of a full node (16 x 8 x 16 events), for the idea of
 # library text on huge pages (S04). perf counts user time of the whole run, initialisation included; the
