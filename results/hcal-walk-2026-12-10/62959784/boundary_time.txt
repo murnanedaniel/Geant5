@@ -1,0 +1,23 @@
+512 events, 19.56 CPU s per event in the event loop
+particle step      material     k steps/ev    us/step    % CPU
+gamma    boundary  Air                66.0       1.27     0.43
+gamma    boundary  Polystyrene        51.9       1.09     0.29
+gamma    boundary  Steel235           60.8       1.56     0.48
+gamma    boundary  all               232.9       1.32     1.57
+gamma    boundary  siPCBMix           54.1       1.34     0.37
+gamma    other     Air                 0.0       1.58     0.00
+gamma    other     Polystyrene         2.7       1.58     0.02
+gamma    other     Steel235          259.2       1.60     2.13
+gamma    other     all               347.3       1.62     2.88
+gamma    other     siPCBMix           85.4       1.67     0.73
+neutron  boundary  Air                18.7       1.93     0.18
+neutron  boundary  Polystyrene        15.0       1.67     0.13
+neutron  boundary  Steel235           18.7       2.20     0.21
+neutron  boundary  all                68.6       2.02     0.71
+neutron  boundary  siPCBMix           16.2       2.25     0.19
+neutron  other     Air                 0.0      12.05     0.00
+neutron  other     Polystyrene         2.8       7.01     0.10
+neutron  other     Steel235           25.7      21.20     2.79
+neutron  other     all                41.1      18.19     3.82
+neutron  other     siPCBMix           12.6      14.52     0.94
+boundary steps together: 301.5 k per event, 2.28% of the CPU time

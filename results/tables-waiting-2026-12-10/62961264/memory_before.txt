@@ -1,0 +1,246 @@
+== full
+/sys/devices/system/node/node0/meminfo:Node 0 MemFree:        34975760 kB
+/sys/devices/system/node/node0/meminfo:Node 0 FilePages:      27222068 kB
+/sys/devices/system/node/node0/meminfo:Node 0 AnonPages:        297668 kB
+/sys/devices/system/node/node0/meminfo:Node 0 AnonHugePages:    210944 kB
+/sys/devices/system/node/node1/meminfo:Node 1 MemFree:        28720488 kB
+/sys/devices/system/node/node1/meminfo:Node 1 FilePages:      31473980 kB
+/sys/devices/system/node/node1/meminfo:Node 1 AnonPages:       1030424 kB
+/sys/devices/system/node/node1/meminfo:Node 1 AnonHugePages:    608256 kB
+/sys/devices/system/node/node2/meminfo:Node 2 MemFree:        29672312 kB
+/sys/devices/system/node/node2/meminfo:Node 2 FilePages:      32387964 kB
+/sys/devices/system/node/node2/meminfo:Node 2 AnonPages:        318800 kB
+/sys/devices/system/node/node2/meminfo:Node 2 AnonHugePages:    210944 kB
+/sys/devices/system/node/node3/meminfo:Node 3 MemFree:        32840868 kB
+/sys/devices/system/node/node3/meminfo:Node 3 FilePages:      29756612 kB
+/sys/devices/system/node/node3/meminfo:Node 3 AnonPages:        181860 kB
+/sys/devices/system/node/node3/meminfo:Node 3 AnonHugePages:    120832 kB
+/sys/devices/system/node/node4/meminfo:Node 4 MemFree:        37058052 kB
+/sys/devices/system/node/node4/meminfo:Node 4 FilePages:      25987456 kB
+/sys/devices/system/node/node4/meminfo:Node 4 AnonPages:        118636 kB
+/sys/devices/system/node/node4/meminfo:Node 4 AnonHugePages:     88064 kB
+/sys/devices/system/node/node5/meminfo:Node 5 MemFree:        32946300 kB
+/sys/devices/system/node/node5/meminfo:Node 5 FilePages:      29617696 kB
+/sys/devices/system/node/node5/meminfo:Node 5 AnonPages:        203248 kB
+/sys/devices/system/node/node5/meminfo:Node 5 AnonHugePages:    155648 kB
+/sys/devices/system/node/node6/meminfo:Node 6 MemFree:        35392136 kB
+/sys/devices/system/node/node6/meminfo:Node 6 FilePages:      27111208 kB
+/sys/devices/system/node/node6/meminfo:Node 6 AnonPages:        324576 kB
+/sys/devices/system/node/node6/meminfo:Node 6 AnonHugePages:    231424 kB
+/sys/devices/system/node/node7/meminfo:Node 7 MemFree:        35240112 kB
+/sys/devices/system/node/node7/meminfo:Node 7 FilePages:      26980152 kB
+/sys/devices/system/node/node7/meminfo:Node 7 AnonPages:        210060 kB
+/sys/devices/system/node/node7/meminfo:Node 7 AnonHugePages:    149504 kB
+Node 0, zone   Normal   4364   5927    182      2      2      1      1      1      0     15     14      4      2      1     49     93     36     14      0      0 
+Node 1, zone   Normal    130   1113    118      3      0      2      2      3      2     16     10      3      4      3      2      2      1      3      1     12 
+Node 2, zone   Normal    821   1881     68     40     31     16     19     16     18    161    298     92      9    299    163     43      2      1      0      0 
+Node 3, zone   Normal     66    208     68      2      2      3      2      1      3     36     76     29      4     65     40      5      2      2      2     11 
+Node 4, zone   Normal    182   1612    111      3      1      1      1      1      1     24      5      1      2      1      3      0      2      3      3     15 
+Node 5, zone   Normal    634   2109     38      3      3      1      2      0      2     56     12      3      0      3      2      2      1      1      2     14 
+Node 6, zone   Normal   1611   2306    113      4      3      2      1      0      2     19     70     19      3     35     46      8      3      3      2     12 
+Node 7, zone   Normal    108    515     49     10      4      2      2      3     14    526    271     66    445    299    127     36      1      2      1      0 
+== fullnomadv
+/sys/devices/system/node/node0/meminfo:Node 0 MemFree:        32714376 kB
+/sys/devices/system/node/node0/meminfo:Node 0 FilePages:      28643836 kB
+/sys/devices/system/node/node0/meminfo:Node 0 AnonPages:        506416 kB
+/sys/devices/system/node/node0/meminfo:Node 0 AnonHugePages:    221184 kB
+/sys/devices/system/node/node1/meminfo:Node 1 MemFree:        27748444 kB
+/sys/devices/system/node/node1/meminfo:Node 1 FilePages:      31629140 kB
+/sys/devices/system/node/node1/meminfo:Node 1 AnonPages:       1212216 kB
+/sys/devices/system/node/node1/meminfo:Node 1 AnonHugePages:    616448 kB
+/sys/devices/system/node/node2/meminfo:Node 2 MemFree:        26356612 kB
+/sys/devices/system/node/node2/meminfo:Node 2 FilePages:      34921016 kB
+/sys/devices/system/node/node2/meminfo:Node 2 AnonPages:        494688 kB
+/sys/devices/system/node/node2/meminfo:Node 2 AnonHugePages:    225280 kB
+/sys/devices/system/node/node3/meminfo:Node 3 MemFree:        30132284 kB
+/sys/devices/system/node/node3/meminfo:Node 3 FilePages:      31535844 kB
+/sys/devices/system/node/node3/meminfo:Node 3 AnonPages:        407312 kB
+/sys/devices/system/node/node3/meminfo:Node 3 AnonHugePages:    129024 kB
+/sys/devices/system/node/node4/meminfo:Node 4 MemFree:        37357812 kB
+/sys/devices/system/node/node4/meminfo:Node 4 FilePages:      24802368 kB
+/sys/devices/system/node/node4/meminfo:Node 4 AnonPages:        353824 kB
+/sys/devices/system/node/node4/meminfo:Node 4 AnonHugePages:    100352 kB
+/sys/devices/system/node/node5/meminfo:Node 5 MemFree:        31645020 kB
+/sys/devices/system/node/node5/meminfo:Node 5 FilePages:      30110680 kB
+/sys/devices/system/node/node5/meminfo:Node 5 AnonPages:        409708 kB
+/sys/devices/system/node/node5/meminfo:Node 5 AnonHugePages:    172032 kB
+/sys/devices/system/node/node6/meminfo:Node 6 MemFree:        32750296 kB
+/sys/devices/system/node/node6/meminfo:Node 6 FilePages:      28947960 kB
+/sys/devices/system/node/node6/meminfo:Node 6 AnonPages:        499284 kB
+/sys/devices/system/node/node6/meminfo:Node 6 AnonHugePages:    237568 kB
+/sys/devices/system/node/node7/meminfo:Node 7 MemFree:        32649636 kB
+/sys/devices/system/node/node7/meminfo:Node 7 FilePages:      28823848 kB
+/sys/devices/system/node/node7/meminfo:Node 7 AnonPages:        311240 kB
+/sys/devices/system/node/node7/meminfo:Node 7 AnonHugePages:    153600 kB
+Node 0, zone   Normal   1762   3236    871      1   1191    803    227     28      2     40     13      2    162    140     83     48     29      6      0      0 
+Node 1, zone   Normal    262   2947    647      4    568    557    158     72     23     36   1281    684    292    130     51      8      2      1      0      1 
+Node 2, zone   Normal    143   1149    731     25    220    661    193     93     52     45     10    254    179     95     60     40     17      4      2      0 
+Node 3, zone   Normal     66   1676    578      3      2    266    122     50     28     27   1140    604    226    105     59     25      3      4      3      0 
+Node 4, zone   Normal   1059   1304    645     22    521    473    104     45     23     43   1070    563    230    108     49     12      5      4      2      5 
+Node 5, zone   Normal    288   2159    620      5    176    442    122     56     25     37   1653    675    215     83     32     12     11      6      3      0 
+Node 6, zone   Normal   1014   3141    766      4    694    444     79     12      3     21   1907    994    374    117     21      2      1      1      2      1 
+Node 7, zone   Normal   1084   2580    606      2    353    550    168     69     31      8      7    263    210    137     98     45     22      8      0      0 
+== fullnothp
+/sys/devices/system/node/node0/meminfo:Node 0 MemFree:        32938372 kB
+/sys/devices/system/node/node0/meminfo:Node 0 FilePages:      28212188 kB
+/sys/devices/system/node/node0/meminfo:Node 0 AnonPages:        577740 kB
+/sys/devices/system/node/node0/meminfo:Node 0 AnonHugePages:    225280 kB
+/sys/devices/system/node/node1/meminfo:Node 1 MemFree:        29381580 kB
+/sys/devices/system/node/node1/meminfo:Node 1 FilePages:      29837544 kB
+/sys/devices/system/node/node1/meminfo:Node 1 AnonPages:       1353224 kB
+/sys/devices/system/node/node1/meminfo:Node 1 AnonHugePages:    620544 kB
+/sys/devices/system/node/node2/meminfo:Node 2 MemFree:        27801944 kB
+/sys/devices/system/node/node2/meminfo:Node 2 FilePages:      33195404 kB
+/sys/devices/system/node/node2/meminfo:Node 2 AnonPages:        547572 kB
+/sys/devices/system/node/node2/meminfo:Node 2 AnonHugePages:    231424 kB
+/sys/devices/system/node/node3/meminfo:Node 3 MemFree:        31388200 kB
+/sys/devices/system/node/node3/meminfo:Node 3 FilePages:      29892972 kB
+/sys/devices/system/node/node3/meminfo:Node 3 AnonPages:        533260 kB
+/sys/devices/system/node/node3/meminfo:Node 3 AnonHugePages:    139264 kB
+/sys/devices/system/node/node4/meminfo:Node 4 MemFree:        34300592 kB
+/sys/devices/system/node/node4/meminfo:Node 4 FilePages:      27162612 kB
+/sys/devices/system/node/node4/meminfo:Node 4 AnonPages:        535300 kB
+/sys/devices/system/node/node4/meminfo:Node 4 AnonHugePages:    102400 kB
+/sys/devices/system/node/node5/meminfo:Node 5 MemFree:        29625824 kB
+/sys/devices/system/node/node5/meminfo:Node 5 FilePages:      31522716 kB
+/sys/devices/system/node/node5/meminfo:Node 5 AnonPages:        604788 kB
+/sys/devices/system/node/node5/meminfo:Node 5 AnonHugePages:    174080 kB
+/sys/devices/system/node/node6/meminfo:Node 6 MemFree:        30973572 kB
+/sys/devices/system/node/node6/meminfo:Node 6 FilePages:      29952972 kB
+/sys/devices/system/node/node6/meminfo:Node 6 AnonPages:        613268 kB
+/sys/devices/system/node/node6/meminfo:Node 6 AnonHugePages:    243712 kB
+/sys/devices/system/node/node7/meminfo:Node 7 MemFree:        29016900 kB
+/sys/devices/system/node/node7/meminfo:Node 7 FilePages:      31717588 kB
+/sys/devices/system/node/node7/meminfo:Node 7 AnonPages:        359788 kB
+/sys/devices/system/node/node7/meminfo:Node 7 AnonHugePages:    153600 kB
+Node 0, zone   Normal    282   4734   1545   1692   2004   1016    333     90      9   3740   1667    573    203     71     31     13      5      0      0      0 
+Node 1, zone   Normal   1821   4497   1461   1342   2133    867    209     50      7   3464   1227    441    226     96     49     18      3      0      0      0 
+Node 2, zone   Normal   3690   3322    786    632   2139    674    146     35     22   1282   1243    430    206    111     52     24      2      4      0      0 
+Node 3, zone   Normal    441   3378   1247    560   2106    830    230   1554   6882   3004    943    353    137     61     32     16      7      0      0      0 
+Node 4, zone   Normal    169   1979    663   1300   1425    404     59      9    529   2531   1052    502    224     88     24     16      7      5      3      1 
+Node 5, zone   Normal    404   2880    657     42   1443    347     45      2     82   3266   1270    574    167     52     13      3     11      6      1      0 
+Node 6, zone   Normal   2619   4786   1477   1496   2041    815    225     38    523   4515   1542    537    191     91     20      6      1      3      0      0 
+Node 7, zone   Normal    393   3276   1364    842   2307   1013    313     72     13   1830   1167    452    185     69     28     16     15      6      0      0 
+== fullnobalance
+/sys/devices/system/node/node0/meminfo:Node 0 MemFree:        29360412 kB
+/sys/devices/system/node/node0/meminfo:Node 0 FilePages:      30629064 kB
+/sys/devices/system/node/node0/meminfo:Node 0 AnonPages:        761472 kB
+/sys/devices/system/node/node0/meminfo:Node 0 AnonHugePages:    233472 kB
+/sys/devices/system/node/node1/meminfo:Node 1 MemFree:        26010216 kB
+/sys/devices/system/node/node1/meminfo:Node 1 FilePages:      32245772 kB
+/sys/devices/system/node/node1/meminfo:Node 1 AnonPages:       1522396 kB
+/sys/devices/system/node/node1/meminfo:Node 1 AnonHugePages:    624640 kB
+/sys/devices/system/node/node2/meminfo:Node 2 MemFree:        26472144 kB
+/sys/devices/system/node/node2/meminfo:Node 2 FilePages:      34103252 kB
+/sys/devices/system/node/node2/meminfo:Node 2 AnonPages:        656608 kB
+/sys/devices/system/node/node2/meminfo:Node 2 AnonHugePages:    237568 kB
+/sys/devices/system/node/node3/meminfo:Node 3 MemFree:        29111656 kB
+/sys/devices/system/node/node3/meminfo:Node 3 FilePages:      31441356 kB
+/sys/devices/system/node/node3/meminfo:Node 3 AnonPages:        693260 kB
+/sys/devices/system/node/node3/meminfo:Node 3 AnonHugePages:    143360 kB
+/sys/devices/system/node/node4/meminfo:Node 4 MemFree:        31367680 kB
+/sys/devices/system/node/node4/meminfo:Node 4 FilePages:      29224524 kB
+/sys/devices/system/node/node4/meminfo:Node 4 AnonPages:        694396 kB
+/sys/devices/system/node/node4/meminfo:Node 4 AnonHugePages:    106496 kB
+/sys/devices/system/node/node5/meminfo:Node 5 MemFree:        31194108 kB
+/sys/devices/system/node/node5/meminfo:Node 5 FilePages:      29428196 kB
+/sys/devices/system/node/node5/meminfo:Node 5 AnonPages:        761828 kB
+/sys/devices/system/node/node5/meminfo:Node 5 AnonHugePages:    186368 kB
+/sys/devices/system/node/node6/meminfo:Node 6 MemFree:        30448916 kB
+/sys/devices/system/node/node6/meminfo:Node 6 FilePages:      29893524 kB
+/sys/devices/system/node/node6/meminfo:Node 6 AnonPages:        757060 kB
+/sys/devices/system/node/node6/meminfo:Node 6 AnonHugePages:    251904 kB
+/sys/devices/system/node/node7/meminfo:Node 7 MemFree:        29912672 kB
+/sys/devices/system/node/node7/meminfo:Node 7 FilePages:      30817156 kB
+/sys/devices/system/node/node7/meminfo:Node 7 AnonPages:        480524 kB
+/sys/devices/system/node/node7/meminfo:Node 7 AnonHugePages:    157696 kB
+Node 0, zone   Normal    327   4675   1225   2283   1594    442     66     12   3956   4450   1636    508    136     31      0      0      0      0      0      0 
+Node 1, zone   Normal    928   4272   1041   2375   1620    553    101     22   8048   3567   1085    237     58      9      4     17      0      0      0      0 
+Node 2, zone   Normal    235   2253    837   1776   1753    600    110     18     13   2077   1668    620    255     95     33      4      0      0      0      0 
+Node 3, zone   Normal   6231   3803   1142   2296   1863    604     71     15   1702   4215   1500    540    250     97      8      0      0      0      0      0 
+Node 4, zone   Normal   3506   2700    453   1392    674    221     25     12   6628   4052   1661    522    141     33      9      6      1      0      0      0 
+Node 5, zone   Normal   2585   2680    421   1834    760    271     40   1930   8113   3777   1363    510    179     37      1      0      0      0      0      0 
+Node 6, zone   Normal    167   3143    809   2823   1118    364     72      6   5469   4454   1718    590    165     25      1      0      0      0      0      0 
+Node 7, zone   Normal    986   2549    672   2330   1333    375     60      3   5382   4018   1519    571    180     43     10      0      0      0      0      0 
+== full2
+/sys/devices/system/node/node0/meminfo:Node 0 MemFree:        31779808 kB
+/sys/devices/system/node/node0/meminfo:Node 0 FilePages:      27888732 kB
+/sys/devices/system/node/node0/meminfo:Node 0 AnonPages:       1064548 kB
+/sys/devices/system/node/node0/meminfo:Node 0 AnonHugePages:    256000 kB
+/sys/devices/system/node/node1/meminfo:Node 1 MemFree:        25051232 kB
+/sys/devices/system/node/node1/meminfo:Node 1 FilePages:      32596852 kB
+/sys/devices/system/node/node1/meminfo:Node 1 AnonPages:       1749272 kB
+/sys/devices/system/node/node1/meminfo:Node 1 AnonHugePages:    634880 kB
+/sys/devices/system/node/node2/meminfo:Node 2 MemFree:        26344812 kB
+/sys/devices/system/node/node2/meminfo:Node 2 FilePages:      33803016 kB
+/sys/devices/system/node/node2/meminfo:Node 2 AnonPages:        765576 kB
+/sys/devices/system/node/node2/meminfo:Node 2 AnonHugePages:    243712 kB
+/sys/devices/system/node/node3/meminfo:Node 3 MemFree:        27971972 kB
+/sys/devices/system/node/node3/meminfo:Node 3 FilePages:      31850464 kB
+/sys/devices/system/node/node3/meminfo:Node 3 AnonPages:        925796 kB
+/sys/devices/system/node/node3/meminfo:Node 3 AnonHugePages:    153600 kB
+/sys/devices/system/node/node4/meminfo:Node 4 MemFree:        28213000 kB
+/sys/devices/system/node/node4/meminfo:Node 4 FilePages:      31630696 kB
+/sys/devices/system/node/node4/meminfo:Node 4 AnonPages:        906840 kB
+/sys/devices/system/node/node4/meminfo:Node 4 AnonHugePages:    116736 kB
+/sys/devices/system/node/node5/meminfo:Node 5 MemFree:        30607240 kB
+/sys/devices/system/node/node5/meminfo:Node 5 FilePages:      29317924 kB
+/sys/devices/system/node/node5/meminfo:Node 5 AnonPages:        955712 kB
+/sys/devices/system/node/node5/meminfo:Node 5 AnonHugePages:    192512 kB
+/sys/devices/system/node/node6/meminfo:Node 6 MemFree:        30186588 kB
+/sys/devices/system/node/node6/meminfo:Node 6 FilePages:      29565344 kB
+/sys/devices/system/node/node6/meminfo:Node 6 AnonPages:        899308 kB
+/sys/devices/system/node/node6/meminfo:Node 6 AnonHugePages:    241664 kB
+/sys/devices/system/node/node7/meminfo:Node 7 MemFree:        28083076 kB
+/sys/devices/system/node/node7/meminfo:Node 7 FilePages:      32036800 kB
+/sys/devices/system/node/node7/meminfo:Node 7 AnonPages:        655336 kB
+/sys/devices/system/node/node7/meminfo:Node 7 AnonHugePages:    176128 kB
+Node 0, zone   Normal    394   3361    633   1854    853    130      4      0      2     28    324   1159    542    178     55      1      0      0      0      0 
+Node 1, zone   Normal   1679   4351    901   2381   1296    399     68     17      8     23    841    591    338    164     70      7      0      0      0      0 
+Node 2, zone   Normal    179   2316    680   2348   1228    463    100     30     20     53      7    510    286    164    100     39      0      0      0      0 
+Node 3, zone   Normal    177   1186    632   2227   1004    231     19      9      4    981   1956    625    173     79     50     28      1      0      0      0 
+Node 4, zone   Normal    450   2006    434   1696    637    231     27      3      1     26    406    667    404    199     92     13      0      0      0      0 
+Node 5, zone   Normal    517   3384    801   2317   1025    408    105     41     17     23      6      1    151    125    109     64     25      3      0      0 
+Node 6, zone   Normal   2287   5052    576   2158    804    276     72     39     18    993   1587    714    306    143     61     14      0      0      0      0 
+Node 7, zone   Normal    235    851    401   1555    794    253     46      8      2     20    466    710    290    112     81     35      7      0      0      0 
+== fullpin
+/sys/devices/system/node/node0/meminfo:Node 0 MemFree:        29972888 kB
+/sys/devices/system/node/node0/meminfo:Node 0 FilePages:      28616084 kB
+/sys/devices/system/node/node0/meminfo:Node 0 AnonPages:       1304656 kB
+/sys/devices/system/node/node0/meminfo:Node 0 AnonHugePages:    272384 kB
+/sys/devices/system/node/node1/meminfo:Node 1 MemFree:        23059488 kB
+/sys/devices/system/node/node1/meminfo:Node 1 FilePages:      33903760 kB
+/sys/devices/system/node/node1/meminfo:Node 1 AnonPages:       1925104 kB
+/sys/devices/system/node/node1/meminfo:Node 1 AnonHugePages:    647168 kB
+/sys/devices/system/node/node2/meminfo:Node 2 MemFree:        26095616 kB
+/sys/devices/system/node/node2/meminfo:Node 2 FilePages:      33637516 kB
+/sys/devices/system/node/node2/meminfo:Node 2 AnonPages:        872496 kB
+/sys/devices/system/node/node2/meminfo:Node 2 AnonHugePages:    256000 kB
+/sys/devices/system/node/node3/meminfo:Node 3 MemFree:        28482676 kB
+/sys/devices/system/node/node3/meminfo:Node 3 FilePages:      30785916 kB
+/sys/devices/system/node/node3/meminfo:Node 3 AnonPages:       1161072 kB
+/sys/devices/system/node/node3/meminfo:Node 3 AnonHugePages:    172032 kB
+/sys/devices/system/node/node4/meminfo:Node 4 MemFree:        28923524 kB
+/sys/devices/system/node/node4/meminfo:Node 4 FilePages:      30365664 kB
+/sys/devices/system/node/node4/meminfo:Node 4 AnonPages:       1165696 kB
+/sys/devices/system/node/node4/meminfo:Node 4 AnonHugePages:    129024 kB
+/sys/devices/system/node/node5/meminfo:Node 5 MemFree:        28016012 kB
+/sys/devices/system/node/node5/meminfo:Node 5 FilePages:      31244904 kB
+/sys/devices/system/node/node5/meminfo:Node 5 AnonPages:       1166292 kB
+/sys/devices/system/node/node5/meminfo:Node 5 AnonHugePages:    202752 kB
+/sys/devices/system/node/node6/meminfo:Node 6 MemFree:        29064384 kB
+/sys/devices/system/node/node6/meminfo:Node 6 FilePages:      30094140 kB
+/sys/devices/system/node/node6/meminfo:Node 6 AnonPages:       1042748 kB
+/sys/devices/system/node/node6/meminfo:Node 6 AnonHugePages:    253952 kB
+/sys/devices/system/node/node7/meminfo:Node 7 MemFree:        28094688 kB
+/sys/devices/system/node/node7/meminfo:Node 7 FilePages:      31736088 kB
+/sys/devices/system/node/node7/meminfo:Node 7 AnonPages:        776784 kB
+/sys/devices/system/node/node7/meminfo:Node 7 AnonHugePages:    180224 kB
+Node 0, zone   Normal    283   2231    497   2864    841    276     31      4      0     26    794   1008    457    185     36      0      0      0      0      0 
+Node 1, zone   Normal   3630   4530    593   1769    693    164     13      0      2     22      7      1     43    170    110     43     14      0      0      0 
+Node 2, zone   Normal    185   2306    801   3163   1236    420     93     22     14     32    678    486    219     93     72     42      8      0      0      0 
+Node 3, zone   Normal   3701   2422    439   1833    734    202     24      5      0    587   1550    755    323    123     52     14      0      0      0      0 
+Node 4, zone   Normal    176   2040    384   1457    625    242     24      2      1     16      7    245    384    229    143     27      0      0      0      0 
+Node 5, zone   Normal    333   3164    923   2330   1173    389     62      4      1     23    729    794    310    101     60     23     11      0      0      0 
+Node 6, zone   Normal   1066   4209    819   2503   1234    492    122     14      3     10    274    838    466    204     74     12      0      0      0      0 
+Node 7, zone   Normal   1007   2798    643   2013    983    433     98     13      1   2251   1596    530    168     57     58     30      0      0      0      0 

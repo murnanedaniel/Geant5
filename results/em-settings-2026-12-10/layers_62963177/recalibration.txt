@@ -1,0 +1,20 @@
+barrel, factors from ttbar: ECal 1.0204, HCal 1.0156
+  em_5    response -0.97(0.10) %, width ratio 1.019
+  em_50   response -0.74(0.03) %, width ratio 1.022
+  pip_10  response +0.76(0.26) %, width ratio 1.000
+  pip_50  response +0.76(0.13) %, width ratio 1.002
+barrel, factors from 50 GeV e- and pi+: ECal 1.0281, HCal 0.9969
+  em_5    response -0.23(0.10) %, width ratio 1.019
+  em_50   response -0.00(0.03) %, width ratio 1.022
+  pip_10  response +0.29(0.26) %, width ratio 0.994
+  pip_50  response +0.00(0.13) %, width ratio 1.014
+endcap, factors from ttbar: ECal 1.0123, HCal 1.0075
+  em_5    response -1.56(0.10) %, width ratio 1.012
+  em_50   response -1.58(0.04) %, width ratio 0.960
+  pip_10  response +0.23(0.30) %, width ratio 1.009
+  pip_50  response +0.02(0.14) %, width ratio 1.006
+endcap, factors from 50 GeV e- and pi+: ECal 1.0284, HCal 0.9981
+  em_5    response -0.02(0.10) %, width ratio 1.013
+  em_50   response -0.03(0.04) %, width ratio 0.982
+  pip_10  response +0.50(0.30) %, width ratio 1.004
+  pip_50  response +0.00(0.14) %, width ratio 1.017

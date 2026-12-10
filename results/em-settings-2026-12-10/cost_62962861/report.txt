@@ -1,0 +1,16 @@
+reference ref: 11.99 CPU-s per event, 5.04 million steps per event
+
+born1: CPU 0.978 +- 0.004, steps 0.952
+  steps   ECal e 0.952, ECal gamma 0.995, ECal other 1.007, HCal e 0.751, HCal gamma 1.020, HCal other 0.996, rest e 1.005, rest gamma 1.018, rest other 0.993
+  shift % energy +0.05(0.32), energy ECalBarrel +0.12(0.63), energy ECalEndcap +0.09(1.17), energy HCalBarrel +0.34(1.72), energy HCalEndcap -0.25(1.25), cells +0.09(0.45), cells ECalBarrel +0.23(0.59), cells ECalEndcap +0.09(0.96), cells HCalBarrel +0.74(1.25), cells HCalEndcap -0.71(0.81), energy per cell -0.04(0.29), HCal share -0.17(1.23), tracker hits -0.41(0.75), particles -1.81(1.16)
+  clearly outside 0.1%: none
+
+born2: CPU 0.949 +- 0.004, steps 0.901
+  steps   ECal e 0.875, ECal gamma 1.000, ECal other 1.007, HCal e 0.609, HCal gamma 1.006, HCal other 0.996, rest e 1.033, rest gamma 1.039, rest other 1.012
+  shift % energy +0.07(0.30), energy ECalBarrel +0.67(0.78), energy ECalEndcap -0.66(1.05), energy HCalBarrel -0.77(1.89), energy HCalEndcap +0.64(1.15), cells -0.15(0.40), cells ECalBarrel +0.52(0.69), cells ECalEndcap -0.63(0.84), cells HCalBarrel -0.92(1.22), cells HCalEndcap -0.57(0.74), energy per cell +0.22(0.27), HCal share +0.25(1.07), tracker hits -1.01(0.70), particles +0.15(0.99)
+  clearly outside 0.1%: none
+
+born2_cut2: CPU 0.930 +- 0.003, steps 0.864
+  steps   ECal e 0.851, ECal gamma 0.957, ECal other 0.998, HCal e 0.544, HCal gamma 0.957, HCal other 0.989, rest e 0.972, rest gamma 0.977, rest other 0.992
+  shift % energy -0.47(0.29), energy ECalBarrel -0.22(0.69), energy ECalEndcap -0.16(1.07), energy HCalBarrel -1.37(1.72), energy HCalEndcap -1.27(1.17), cells +0.06(0.43), cells ECalBarrel +0.21(0.63), cells ECalEndcap +0.34(0.92), cells HCalBarrel -0.44(1.18), cells HCalEndcap -1.45(0.79), energy per cell -0.53(0.27), HCal share -0.83(1.18), tracker hits -0.33(0.73), particles +0.23(0.85)
+  clearly outside 0.1%: none

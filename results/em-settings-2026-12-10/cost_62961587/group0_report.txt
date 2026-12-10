@@ -1,0 +1,16 @@
+reference ref: 11.92 CPU-s per event, 5.04 million steps per event
+
+apply: CPU 0.857 +- 0.003, steps 0.772
+  steps   ECal e 0.669, ECal gamma 0.962, ECal other 0.988, HCal e 0.421, HCal gamma 1.031, HCal other 1.000, rest e 0.877, rest gamma 0.983, rest other 0.990
+  shift % energy -1.43(0.31), energy ECalBarrel -2.00(0.68), energy ECalEndcap -1.21(1.12), energy HCalBarrel -1.54(1.74), energy HCalEndcap -0.75(1.22), cells -3.53(0.40), cells ECalBarrel -3.91(0.60), cells ECalEndcap -3.68(0.86), cells HCalBarrel -2.83(1.21), cells HCalEndcap -1.70(0.75), energy per cell +2.18(0.27), HCal share +0.51(1.18), tracker hits -2.08(0.68), particles -1.98(0.99)
+  clearly outside 0.1%: energy, cells, cells ECalBarrel, cells ECalEndcap, energy per cell
+
+apply_cut1: CPU 0.828 +- 0.004, steps 0.740
+  steps   ECal e 0.639, ECal gamma 0.942, ECal other 0.995, HCal e 0.329, HCal gamma 0.989, HCal other 0.993, rest e 0.887, rest gamma 0.989, rest other 1.006
+  shift % energy -2.71(0.30), energy ECalBarrel -2.30(0.73), energy ECalEndcap -3.77(1.10), energy HCalBarrel -2.66(1.74), energy HCalEndcap -1.41(1.12), cells -4.58(0.39), cells ECalBarrel -4.41(0.61), cells ECalEndcap -5.29(0.86), cells HCalBarrel -2.84(1.13), cells HCalEndcap -3.09(0.81), energy per cell +1.96(0.30), HCal share +1.05(1.05), tracker hits -1.70(0.73), particles -3.12(0.92)
+  clearly outside 0.1%: energy, energy ECalBarrel, energy ECalEndcap, cells, cells ECalBarrel, cells ECalEndcap, cells HCalEndcap, energy per cell, particles
+
+apply_small: CPU 1.022 +- 0.004, steps 0.983
+  steps   ECal e 0.971, ECal gamma 1.147, ECal other 1.104, HCal e 0.695, HCal gamma 1.062, HCal other 1.120, rest e 1.031, rest gamma 0.985, rest other 1.049
+  shift % energy +0.58(0.33), energy ECalBarrel +1.03(0.69), energy ECalEndcap +0.67(1.22), energy HCalBarrel -1.08(1.69), energy HCalEndcap +0.04(1.29), cells +0.68(0.43), cells ECalBarrel +1.11(0.65), cells ECalEndcap +0.68(0.93), cells HCalBarrel -0.42(1.16), cells HCalEndcap -0.55(0.72), energy per cell -0.10(0.29), HCal share -0.79(1.25), tracker hits +3.95(0.76), particles +3.31(0.87)
+  clearly outside 0.1%: tracker hits, particles

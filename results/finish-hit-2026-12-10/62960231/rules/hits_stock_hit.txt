@@ -1,0 +1,5 @@
+1024 events: every hit of the record has the bits of the file, before and after the window
+tracker {"hits": 4332014, "inside": 3859245, "both_sides": 52, "started_late": 465171, "lowest_time_started_late": 25.500187809458495, "changed": 0, "added": 0, "lost": 0, "affected_percent": 0.0, "largest_energy_change_percent": 0, "largest_energy_change_kev": 0, "largest_time_change_ns": 0}
+muon {"hits": 3113837, "inside": 2963149, "both_sides": 145, "started_late": 145693, "lowest_time_started_late": 25.501417098809, "changed": 0, "added": 0, "lost": 0, "affected_percent": 0.0, "largest_energy_change_percent": 0, "largest_energy_change_kev": 0, "largest_time_change_ns": 0}
+hits without the explanation: 0; affected hits with other stored bytes: 0 of 0
+verdict: PASS
