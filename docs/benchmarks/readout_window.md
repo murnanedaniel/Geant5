@@ -147,6 +147,9 @@ does: the lowest value is 25.5004 ns.
 A fault in the choice of what is stopped would be the same in both modes of the first test. An earlier version of the
 limit had such a fault ([neutron page](neutrons.md)). The comparison with the stock reference below covers it.
 
+The same two modes were later compared through the whole chain on 4,352 events. Every reconstructed value of the published
+tables is identical ([time limit against late tracks last](late_track_test.md)).
+
 ## Gate
 
 ### Was the limit on?
