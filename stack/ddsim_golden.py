@@ -81,7 +81,7 @@ def parse_args(argv=None):
                          "check: the stock code answers, the shortened code runs next to it and is compared")
     ap.add_argument("--zero-field-study", default=None, metavar="EVERY,MAX",
                     help="study: compare a shortened field integration in zero field with the stock one, record and replay (X34)")
-    ap.add_argument("--electron-manager", choices=["lean", "stock"], default=None,
+    ap.add_argument("--electron-manager", choices=["lean", "stock", "shadow"], default=None,
                     help="e- and e+ with the step loop of G5ElectronManagerPhysics of bench/plugin (docs/ideas.md, X25); "
                          "stock is a test: the same manager with the step of Geant4")
     ap.add_argument("--electron-trace", default=None, metavar="DIR",
@@ -276,7 +276,7 @@ def build(a):
             raise SystemExit("--electron-manager and --hepem both replace the tracking of e- and e+")
         if a.electron_trace:
             os.makedirs(a.electron_trace, exist_ok=True)
-        benchlib.g5_electron_manager(int(a.electron_manager == "lean"), a.electron_trace.encode() if a.electron_trace else None)
+        benchlib.g5_electron_manager({"stock": 0, "lean": 1, "shadow": 2}[a.electron_manager], a.electron_trace.encode() if a.electron_trace else None)
 
         def setup_electron_manager(kernel):
             from DDG4 import PhysicsList
