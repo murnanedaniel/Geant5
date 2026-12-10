@@ -188,6 +188,60 @@ def test_applying_the_window_twice_changes_nothing():
     assert all(s[k + "_in"] == s[k + "_out"] for k in ("particles", "tracker_hits", "cells", "contributions"))
 
 
+def numbered(path, numbers):
+    """One event per number, written in this order; event k holds k + 1 hits, two of them in reversed time order."""
+    w = root_io.Writer(path)
+    for copy, k in enumerate(numbers):
+        f = podio.Frame()
+        hd = edm4hep.EventHeaderCollection()
+        hd.create().setEventNumber(k)
+        mc = edm4hep.MCParticleCollection()
+        mc.create().setPDG(1000 * copy + k)
+        th = edm4hep.SimTrackerHitCollection()
+        for j in range(k + 1):
+            h = th.create()
+            h.setTime(40.0 if j == 0 else 20.0 - j)
+            h.setParticle(mc[0])
+        for c, name in ((hd, "EventHeader"), (mc, "MCParticles"), (th, "Pixel")):
+            f.put(c, name)
+        f.put_parameter("note", str(k))
+        w.write_frame(f, "events")
+    w._writer.finish()
+
+
+def ordered(name, numbers, *args):
+    src, dst, st = (os.path.join(TMP, name + s) for s in (".root", "_out.root", ".json"))
+    numbered(src, numbers)
+    p = subprocess.run([TOOL, src, dst, "--stats", st, *args], capture_output=True, text=True)
+    if p.returncode:
+        return p.stderr, None
+    ordered.reader = root_io.Reader(dst)
+    ev = [(f.get("EventHeader")[0].getEventNumber(), f.get("MCParticles")[0].getPDG(), [h.getTime() for h in f.get("Pixel")], f.get_parameter("note"))
+          for f in ordered.reader.get("events")]
+    return ev, json.load(open(st))
+
+
+def test_event_order_sorts_the_events_and_nothing_inside_them():
+    ev, s = ordered("sort", [2, 0, 3, 1], "--event-order", "--no-window")
+    assert [e[0] for e in ev] == [0, 1, 2, 3] and [e[1] for e in ev] == [1000, 3001, 2, 2003], ev
+    assert ev[3][2] == [40.0, 19.0, 18.0, 17.0] and [e[3] for e in ev] == ["0", "1", "2", "3"]
+    assert s["events"] == 4 and s["events_moved"] == 4 and s["events_repeated"] == 0 and s["window_ns"] is None
+    ev, s = ordered("sortcut", [2, 0, 3, 1], "--event-order")
+    assert [e[0] for e in ev] == [0, 1, 2, 3] and ev[3][2] == [19.0, 18.0, 17.0] and s["tracker_hits_out"] == 6
+    ev, s = ordered("plain", [2, 0, 3, 1])
+    assert [e[0] for e in ev] == [2, 0, 3, 1] and s["events_moved"] == 0
+
+
+def test_event_order_keeps_the_first_copy_of_an_event():
+    ev, s = ordered("twice_stored", [1, 1, 0, 0], "--event-order", "--no-window")
+    assert [e[1] for e in ev] == [2000, 1] and s["events"] == 2 and s["events_repeated"] == 2
+
+
+def test_event_order_refuses_a_gap_in_the_numbers():
+    err, s = ordered("gap", [0, 1, 3], "--event-order")
+    assert s is None and "not 0 to N - 1" in err
+
+
 if __name__ == "__main__":
     bad = 0
     for k, v in list(globals().items()):

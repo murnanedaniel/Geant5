@@ -1,6 +1,6 @@
 // The readout window of decision 0010, applied to a Geant4 output file before any later stage.
 //
-//   readout_window <in.root> <out.root> [--window NS] [--keep-rule] [--trace] [--stats out.json]
+//   readout_window <in.root> <out.root> [--window NS | --no-window] [--event-order] [--keep-rule] [--trace] [--stats out.json]
 //   An output name of "none" writes no file: counters and trace only.
 //   The statistics file holds the counters, and the number of particles kept in every event in file order.
 //
@@ -30,6 +30,13 @@
 // time does not decrease from parent to child. A hit inside the window can still belong to a particle born past it,
 // because a contribution is placed at its cell and not at its step: such hits are counted (hits_of_late_particles)
 // and printed with --trace. A kept hit with no kept ancestor is an error.
+// --event-order: the events are written in the order of their event numbers, which must be 0 to N - 1. ddsim numbers
+// an event by its position in the generator file and writes the events in the order in which the threads finish. The
+// tracking stage seeds its random numbers with the position in this file, so without the option the same Geant4 events
+// get other random numbers downstream in every attempt. If a number is stored twice (one-thread runs), the first copy
+// is kept and the others are counted (events_repeated). Nothing inside an event changes.
+// --no-window: no cut at all; every event is copied as it is. Only useful with --event-order.
+//
 // The order of the kept items is unchanged. All other collections, parameters and file categories are copied.
 // The end point and end momentum of a particle are those of the input: with a time limit in Geant4 they are the
 // point where the track was stopped.
@@ -47,6 +54,7 @@
 #include <iostream>
 #include <map>
 #include <memory>
+#include <numeric>
 #include <set>
 #include <stdexcept>
 #include <string>
@@ -234,21 +242,44 @@ podio::Frame apply(const podio::Frame& in, double window, bool keepRule) {
   return out;
 }
 
+// The entries of the events in the order of the event numbers, each number once. The numbers must be 0 to N - 1.
+std::vector<unsigned> eventOrder(const std::string& file, unsigned entries) {
+  podio::ROOTReader reader;
+  reader.openFile(file);
+  std::map<long, unsigned> first;
+  for (unsigned i = 0; i < entries; ++i) {
+    const podio::Frame f(reader.readEntry("events", i, {"EventHeader"}));
+    const auto& header = f.get<edm4hep::EventHeaderCollection>("EventHeader");
+    if (!header.isValid() || header.size() != 1) throw std::runtime_error("--event-order needs one EventHeader per event");
+    if (!first.emplace(long(header[0].getEventNumber()), i).second) ++n["events_repeated"];
+  }
+  std::vector<unsigned> order;
+  for (const auto& [number, entry] : first) {
+    if (number != long(order.size())) throw std::runtime_error("--event-order: the event numbers are not 0 to N - 1, next is " + std::to_string(number) + " after " + std::to_string(order.size()) + " events");
+    if (entry != order.size()) ++n["events_moved"];
+    order.push_back(entry);
+  }
+  return order;
+}
+
 int main(int argc, char** argv) try {
   std::string in, out, stats;
   double window = 25.0;
-  bool keepRule = false;
+  bool keepRule = false, sorted = false, cut = true;
   for (int i = 1; i < argc; ++i) {
     const std::string a = argv[i];
     if (a == "--window" && i + 1 < argc) window = std::stod(argv[++i]);
     else if (a == "--stats" && i + 1 < argc) stats = argv[++i];
     else if (a == "--keep-rule") keepRule = true;
+    else if (a == "--event-order") sorted = true;
+    else if (a == "--no-window") cut = false;
     else if (a == "--trace") g_trace = true;
     else if (in.empty()) in = a;
     else if (out.empty()) out = a;
     else throw std::runtime_error("unexpected argument " + a);
   }
-  if (out.empty() || in == out) throw std::runtime_error("usage: readout_window <in.root> <out.root> [--window NS] [--keep-rule] [--trace] [--stats FILE]");
+  if (out.empty() || in == out) throw std::runtime_error("usage: readout_window <in.root> <out.root> [--window NS | --no-window] [--event-order] [--keep-rule] [--trace] [--stats FILE]");
+  if (!cut && (keepRule || g_trace)) throw std::runtime_error("--no-window goes with neither --keep-rule nor --trace");
   if (!(window > 0)) throw std::runtime_error("the window must be positive");
   std::vector<long> perEvent;  // particles kept, in the order of the file
   podio::ROOTReader reader;
@@ -258,10 +289,13 @@ int main(int argc, char** argv) try {
   for (const auto& cat : reader.getAvailableCategories()) {
     const std::string c(cat);
     const auto entries = reader.getEntries(c);
-    for (unsigned i = 0; i < entries; ++i) {
-      const podio::Frame f(reader.readEntry(c, i));
+    std::vector<unsigned> order(entries);
+    std::iota(order.begin(), order.end(), 0u);
+    if (c == "events" && sorted) order = eventOrder(in, unsigned(entries));
+    for (unsigned i : order) {
+      podio::Frame f(reader.readEntry(c, i));
       if (c == "events") {
-        const podio::Frame g = apply(f, window, keepRule);
+        const podio::Frame g = cut ? apply(f, window, keepRule) : std::move(f);
         if (writer) writer->writeFrame(g, c);
         ++n["events"];
         perEvent.push_back(long(g.get<edm4hep::MCParticleCollection>("MCParticles").size()));
@@ -270,8 +304,8 @@ int main(int argc, char** argv) try {
   }
   if (writer) writer->finish();
   if (n["events"] == 0) throw std::runtime_error("no events in " + in);
-  std::string json = "{\"window_ns\": " + std::to_string(window) + ", \"keep_rule\": " + (keepRule ? "true" : "false");
-  for (const char* k : {"events", "particles_in", "particles_out", "particles_late", "particles_unsupported", "particles_reattached", "tracker_hits_in", "tracker_hits_out",
+  std::string json = "{\"window_ns\": " + (cut ? std::to_string(window) : std::string("null")) + ", \"event_order\": " + (sorted ? "true" : "false") + ", \"keep_rule\": " + (keepRule ? "true" : "false");
+  for (const char* k : {"events", "events_moved", "events_repeated", "particles_in", "particles_out", "particles_late", "particles_unsupported", "particles_reattached", "tracker_hits_in", "tracker_hits_out",
                         "cells_in", "cells_out", "contributions_in", "contributions_out", "hits_relinked", "hits_of_late_particles",
                         "hits_with_several_ancestors", "hits_owner_changed"})
     json += ", \"" + std::string(k) + "\": " + std::to_string(n[k]);
