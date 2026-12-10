@@ -1,0 +1,73 @@
+C 0 stave_outer_1 1
+C 1 stave_outer_0 0
+C 2 stave_outer_2 2
+C 3 stave_outer_15 15
+C 4 stave_outer_1 1
+C 5 stave_outer_3 3
+C 6 stave_outer_3 3
+C 7 stave_outer_15 15
+C 8 stave_outer_2 2
+C 9 stave_outer_4 4
+C 10 stave_outer_5 5
+C 11 stave_outer_0 0
+C 12 stave_outer_14 14
+C 13 stave_outer_11 11
+C 14 stave_outer_4 4
+C 15 stave_outer_7 7
+C 16 stave_outer_9 9
+C 17 stave_outer_6 6
+C 18 stave_outer_11 11
+C 19 stave_outer_10 10
+C 20 stave_outer_14 14
+C 21 stave_outer_10 10
+C 22 stave_outer_8 8
+C 23 stave_outer_12 12
+C 24 stave_outer_5 5
+C 25 stave_outer_7 7
+C 26 stave_outer_13 13
+C 27 stave_outer_9 9
+C 28 stave_outer_12 12
+C 29 stave_outer_8 8
+C 30 stave_outer_6 6
+C 31 stave_outer_13 13
+P 17 CoulombScat
+P 13 Decay
+P 11 Rayl
+P 18 StepLimiter
+P 2 Transportation
+P 15 annihil
+P 34 anti_lambdaInelastic
+P 28 anti_neutronInelastic
+P 31 anti_protonInelastic
+P 5 compt
+P 8 conv
+P 32 dInelastic
+P 1 eBrem
+P 0 eIoni
+P 22 hBertiniCaptureAtRest
+P 4 hIoni
+P 26 hPairProd
+P 6 hadElastic
+P 10 ionIoni
+P 27 kaon+Inelastic
+P 29 kaon-Inelastic
+P 23 kaon0LInelastic
+P 30 kaon0SInelastic
+P 25 lambdaInelastic
+P 9 msc
+P 12 muIoni
+P 33 muMinusCaptureAtRest
+P 16 nCapture
+P 20 nKiller
+P 7 neutronInelastic
+P 3 phot
+P 24 photonNuclear
+P 19 pi+Inelastic
+P 14 pi-Inelastic
+P 21 protonInelastic
+P 35 tInelastic
+N gamma 374843334 337595785 993829
+N neutron 215179799 201425503 853438
+N e- 137767574 16585291 49596
+N e+ 32813931 8505566 18260
+N other 14722227 12039876 52694

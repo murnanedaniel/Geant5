@@ -1,0 +1,135 @@
+[12:16:02 nid200029] stack built in 238 s
+[12:16:02 nid200029] screen1: stock combined hepem_wdt
+screen1 combined vs stock: {
+screen1 combined vs stock:  "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp4/runs/calo/62917968/plugin_screen1_stock",
+screen1 combined vs stock:  "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp4/runs/calo/62917968/plugin_screen1_combined",
+screen1 combined vs stock:  "workers": 32,
+screen1 combined vs stock:  "loop": {
+screen1 combined vs stock:   "pairs": 32,
+screen1 combined vs stock:   "reference_s": 7353.067,
+screen1 combined vs stock:   "candidate_s": 6889.385,
+screen1 combined vs stock:   "ratio_of_sums": 0.93694,
+screen1 combined vs stock:   "mean_log_ratio": -0.06514,
+screen1 combined vs stock:   "stderr_log_ratio": 0.0049
+screen1 combined vs stock:  },
+screen1 combined vs stock:  "event": {
+screen1 combined vs stock:   "pairs": 224,
+screen1 combined vs stock:   "reference_s": 6411.148,
+screen1 combined vs stock:   "candidate_s": 6011.994,
+screen1 combined vs stock:   "ratio_of_sums": 0.93774,
+screen1 combined vs stock:   "mean_log_ratio": -0.06307,
+screen1 combined vs stock:   "stderr_log_ratio": 0.0042
+screen1 combined vs stock:  }
+screen1 combined vs stock: }
+screen1 hepem_wdt vs stock: {
+screen1 hepem_wdt vs stock:  "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp4/runs/calo/62917968/plugin_screen1_stock",
+screen1 hepem_wdt vs stock:  "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp4/runs/calo/62917968/plugin_screen1_hepem_wdt",
+screen1 hepem_wdt vs stock:  "workers": 32,
+screen1 hepem_wdt vs stock:  "loop": {
+screen1 hepem_wdt vs stock:   "pairs": 32,
+screen1 hepem_wdt vs stock:   "reference_s": 7353.067,
+screen1 hepem_wdt vs stock:   "candidate_s": 5290.203,
+screen1 hepem_wdt vs stock:   "ratio_of_sums": 0.71946,
+screen1 hepem_wdt vs stock:   "mean_log_ratio": -0.32909,
+screen1 hepem_wdt vs stock:   "stderr_log_ratio": 0.00409
+screen1 hepem_wdt vs stock:  },
+screen1 hepem_wdt vs stock:  "event": {
+screen1 hepem_wdt vs stock:   "pairs": 224,
+screen1 hepem_wdt vs stock:   "reference_s": 6411.148,
+screen1 hepem_wdt vs stock:   "candidate_s": 4619.812,
+screen1 hepem_wdt vs stock:   "ratio_of_sums": 0.72059,
+screen1 hepem_wdt vs stock:   "mean_log_ratio": -0.32346,
+screen1 hepem_wdt vs stock:   "stderr_log_ratio": 0.00494
+screen1 hepem_wdt vs stock:  }
+screen1 hepem_wdt vs stock: }
+[12:21:40 nid200029] screen2: combined hepem gg
+screen2 hepem vs combined: {
+screen2 hepem vs combined:  "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp4/runs/calo/62917968/plugin_screen2_combined",
+screen2 hepem vs combined:  "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp4/runs/calo/62917968/plugin_screen2_hepem",
+screen2 hepem vs combined:  "workers": 32,
+screen2 hepem vs combined:  "loop": {
+screen2 hepem vs combined:   "pairs": 32,
+screen2 hepem vs combined:   "reference_s": 6866.381,
+screen2 hepem vs combined:   "candidate_s": 5713.468,
+screen2 hepem vs combined:   "ratio_of_sums": 0.83209,
+screen2 hepem vs combined:   "mean_log_ratio": -0.18353,
+screen2 hepem vs combined:   "stderr_log_ratio": 0.00476
+screen2 hepem vs combined:  },
+screen2 hepem vs combined:  "event": {
+screen2 hepem vs combined:   "pairs": 224,
+screen2 hepem vs combined:   "reference_s": 5992.237,
+screen2 hepem vs combined:   "candidate_s": 4990.004,
+screen2 hepem vs combined:   "ratio_of_sums": 0.83274,
+screen2 hepem vs combined:   "mean_log_ratio": -0.18409,
+screen2 hepem vs combined:   "stderr_log_ratio": 0.00457
+screen2 hepem vs combined:  }
+screen2 hepem vs combined: }
+screen2 gg vs combined: {
+screen2 gg vs combined:  "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp4/runs/calo/62917968/plugin_screen2_combined",
+screen2 gg vs combined:  "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp4/runs/calo/62917968/plugin_screen2_gg",
+screen2 gg vs combined:  "workers": 32,
+screen2 gg vs combined:  "loop": {
+screen2 gg vs combined:   "pairs": 32,
+screen2 gg vs combined:   "reference_s": 6866.381,
+screen2 gg vs combined:   "candidate_s": 6877.059,
+screen2 gg vs combined:   "ratio_of_sums": 1.00156,
+screen2 gg vs combined:   "mean_log_ratio": 0.00135,
+screen2 gg vs combined:   "stderr_log_ratio": 0.00126
+screen2 gg vs combined:  },
+screen2 gg vs combined:  "event": {
+screen2 gg vs combined:   "pairs": 224,
+screen2 gg vs combined:   "reference_s": 5992.237,
+screen2 gg vs combined:   "candidate_s": 6001.386,
+screen2 gg vs combined:   "ratio_of_sums": 1.00153,
+screen2 gg vs combined:   "mean_log_ratio": 0.00121,
+screen2 gg vs combined:   "stderr_log_ratio": 0.00053
+screen2 gg vs combined:  }
+screen2 gg vs combined: }
+[12:27:00 nid200029] screen3: combined twm hepem_wdt
+screen3 twm vs combined: {
+screen3 twm vs combined:  "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp4/runs/calo/62917968/plugin_screen3_combined",
+screen3 twm vs combined:  "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp4/runs/calo/62917968/plugin_screen3_twm",
+screen3 twm vs combined:  "workers": 32,
+screen3 twm vs combined:  "loop": {
+screen3 twm vs combined:   "pairs": 32,
+screen3 twm vs combined:   "reference_s": 6865.693,
+screen3 twm vs combined:   "candidate_s": 7190.99,
+screen3 twm vs combined:   "ratio_of_sums": 1.04738,
+screen3 twm vs combined:   "mean_log_ratio": 0.04613,
+screen3 twm vs combined:   "stderr_log_ratio": 0.0043
+screen3 twm vs combined:  },
+screen3 twm vs combined:  "event": {
+screen3 twm vs combined:   "pairs": 224,
+screen3 twm vs combined:   "reference_s": 5990.868,
+screen3 twm vs combined:   "candidate_s": 6274.918,
+screen3 twm vs combined:   "ratio_of_sums": 1.04741,
+screen3 twm vs combined:   "mean_log_ratio": 0.04474,
+screen3 twm vs combined:   "stderr_log_ratio": 0.00379
+screen3 twm vs combined:  }
+screen3 twm vs combined: }
+screen3 hepem_wdt vs combined: {
+screen3 hepem_wdt vs combined:  "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp4/runs/calo/62917968/plugin_screen3_combined",
+screen3 hepem_wdt vs combined:  "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp4/runs/calo/62917968/plugin_screen3_hepem_wdt",
+screen3 hepem_wdt vs combined:  "workers": 32,
+screen3 hepem_wdt vs combined:  "loop": {
+screen3 hepem_wdt vs combined:   "pairs": 32,
+screen3 hepem_wdt vs combined:   "reference_s": 6865.693,
+screen3 hepem_wdt vs combined:   "candidate_s": 5284.295,
+screen3 hepem_wdt vs combined:   "ratio_of_sums": 0.76967,
+screen3 hepem_wdt vs combined:   "mean_log_ratio": -0.26164,
+screen3 hepem_wdt vs combined:   "stderr_log_ratio": 0.00354
+screen3 hepem_wdt vs combined:  },
+screen3 hepem_wdt vs combined:  "event": {
+screen3 hepem_wdt vs combined:   "pairs": 224,
+screen3 hepem_wdt vs combined:   "reference_s": 5990.868,
+screen3 hepem_wdt vs combined:   "candidate_s": 4615.296,
+screen3 hepem_wdt vs combined:   "ratio_of_sums": 0.77039,
+screen3 hepem_wdt vs combined:   "mean_log_ratio": -0.258,
+screen3 hepem_wdt vs combined:   "stderr_log_ratio": 0.00457
+screen3 hepem_wdt vs combined:  }
+screen3 hepem_wdt vs combined: }
+[12:32:31 nid200029] profile: combined hepem_wdt
+[12:38:28 nid200029] long run hepem
+wrote /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp4/runs/calo/62917968/throughput_16x8_longrun_hepem.json
+throughput 16x8: 18965.4 events/node-hour steady, 18446.4 outer, peak node 88.18 GB, worker peak 6005.2 MB
+[13:32:00 nid200029] roles screen:stock,combined,hepem_wdt+screen:combined,hepem,gg+screen:combined,twm,hepem_wdt+profile:combined,hepem_wdt+long:hepem done
