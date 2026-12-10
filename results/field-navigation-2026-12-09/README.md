@@ -9,3 +9,6 @@
   after Geant4 moves the 66 quantities when the simulated hits are the same: 14 are unresolved at 0.1%.
 - Job 62936337 was cancelled for the same fault. 30 of the 32 workers of its helix arm had aborted
   (GeomNav0003), so no helix timing from that job is kept.
+- `62940065/`: null field against null field with the uniform-field helix in the tracker, profile-guided
+  build, 32 paired one-thread workers with 8 golden events each. Both changes are stated in the log of every
+  worker that used them. No physics gate of the helix has been run.
