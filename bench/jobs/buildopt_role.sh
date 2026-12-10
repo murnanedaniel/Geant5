@@ -43,8 +43,8 @@ stamp "role $role, results in $res, commit $G5_GIT_COMMIT"
 g4_patches=("$G5_REPO_DIR"/stack/patches/geant4/*.patch)
 dd_patches=(); mt_patches=()
 for p in "$G5_REPO_DIR"/stack/patches/dd4hep/*.patch; do
-    # The name-order patch is a candidate here (variants with V_DD_PATCH), not part of the reference.
-    [ "$(basename "$p")" = sd-construction-by-name.patch ] && continue
+    # These patches are candidates here (variants with V_DD_PATCH), not part of the reference.
+    case "$(basename "$p")" in sd-construction-by-name.patch|truth-handler-track-arrays.patch) continue ;; esac
     mt_patches+=("$p")
     [ "$(basename "$p")" = 0001-event-seed-per-thread.patch ] || dd_patches+=("$p")
 done
@@ -67,7 +67,7 @@ build_key() {  # build_key <variant>
       echo "base=$base_flags c=${G5_C_FLAGS:-} image=$image_digest"
       [ -n "$V_PROFILE" ] && sha256sum "${G5_PROFILE_TAR:?variant $1 needs G5_PROFILE_TAR}" | cut -d' ' -f1
       [ "$V_TREE" = "$1" ] || echo "tree=$V_TREE"
-      [ -z "$V_DD_PATCH" ] || sha256sum "$G5_REPO_DIR/$V_DD_PATCH" | cut -d' ' -f1
+      for p in $V_DD_PATCH; do sha256sum "$G5_REPO_DIR/$p" | cut -d' ' -f1; done
       echo "cxx=$V_CXX ld=$V_LD cmake=$V_CMAKE"; } | sha256sum | cut -c1-12
 }
 
@@ -75,7 +75,7 @@ build_variant() {  # build_variant <variant>: Geant4, DD4hep and, for the thread
     local v="$1" key tar t0 rc t
     key="$(build_key "$v")"; tar="$cache/$v-$key.tar"
     variant "$v"; t="$V_TREE"
-    local extra=(); [ -z "$V_DD_PATCH" ] || extra=("$G5_REPO_DIR/$V_DD_PATCH")
+    local extra=() p; for p in $V_DD_PATCH; do extra+=("$G5_REPO_DIR/$p"); done
     export G5_CXX_FLAGS="$base_flags${V_CXX:+ $V_CXX}" G5_LD_FLAGS="$V_LD" G5_CMAKE_EXTRA="$V_CMAKE"
     echo "variant $v key $key cxx='$G5_CXX_FLAGS' ld='$G5_LD_FLAGS' cmake='$G5_CMAKE_EXTRA'" > "$res/build_$v.status"
     if [ -f "$tar" ]; then
@@ -151,6 +151,11 @@ pool_env() {  # pool_env <variant> [mt]: env assignments of a pool
     [ -n "$V_PRELOAD_G4" ] && V_PRELOAD="$(ls /tmp/g5install/bo-$b-g4/lib/libG4*.so | paste -sd:)${V_PRELOAD:+:$V_PRELOAD}"
     echo "G5_G4_PREFIX=/tmp/g5install/bo-$g-g4 G5_DD4HEP_PREFIX=/tmp/g5install/bo-$b-dd4hep${2:-} G5_PRELOAD='$V_PRELOAD' G5_RUN_ENV='$V_RUN_ENV'"
 }
+run_opts() {  # run_opts <variant>: options of bench/bench.py that belong to a variant
+    variant "$1"; opts=()
+    [ -z "$V_LATE" ] || opts+=(--late-limit "$V_LATE")
+    [ -z "$V_WALK" ] || opts+=(--slab-walk "$V_WALK")
+}
 digest_pool() {  # digest_pool <pool dir> <tag>
     inimage bash -c '
         set -e
@@ -158,6 +163,8 @@ digest_pool() {  # digest_pool <pool dir> <tag>
         python3 $1/bitwise.py merge $(ls "$0"/*/edm4hep.root.fp.json | sort) -o "$3/fingerprint_$2.json"
     ' "$1" "$gate" "$2" "$res"
     mkdir -p "$res/plugin_$2" && for d in "$1"/*/; do cp "$d/bench.json" "$res/plugin_$2/$(basename "$d").json"; done
+    grep -H "^G5_WINDOW \|^G5_SLAB_WALK [gn][a-z]* tracks" "$1"/*/log.txt | sed "s#$1/##" > "$res/counts_$2.txt"   # what the options did
+    [ -s "$res/counts_$2.txt" ] || rm "$res/counts_$2.txt"
     stat -c '%s %n' "$1"/*/edm4hep.root > "$res/output_bytes_$2.txt"
     [ "${G5_UNORDERED:-0}" = 1 ] || [ "${G5_KEEP_GATE_OUTPUT:-0}" = 1 ] || rm -f "$1"/*/edm4hep.root
 }
@@ -280,8 +287,8 @@ if [ -n "${G5_LONGRUN_OF:-}" ]; then
     sfx=""; [ "$lay" = 16x8 ] || sfx="_$lay"
     if [ "${G5_LAYOUT_GATE:-0}" = 1 ]; then
         stamp "layout gate $G5_LONGRUN_OF $lay: $lp x $lt x $((256 / lp)) events"
-        ( eval "export $(pool_env "$G5_LONGRUN_OF" mt)"
-          bench throughput --input "$G5_INPUT" --result "$res/layoutgate_pool_$lay.json" --out-dir "$scr/layoutgate_$lay" \
+        ( run_opts "$G5_LONGRUN_OF"; eval "export $(pool_env "$G5_LONGRUN_OF" mt)"
+          bench throughput "${opts[@]}" --input "$G5_INPUT" --result "$res/layoutgate_pool_$lay.json" --out-dir "$scr/layoutgate_$lay" \
             --procs "$lp" --threads "$lt" --events-per-proc $((256 / lp)) --seed 1001 --same-seed --keep-output \
             --label "layout gate $G5_LONGRUN_OF $lay" > "$res/layoutgate_pool_$lay.log" 2>&1 )
         digest_pool "$scr/layoutgate_$lay" "layoutgate_$lay"
@@ -294,8 +301,8 @@ PY
     fi
     ev=$((16384 / lp)); rot=(); [ "$ev" -lt 1024 ] && rot=(--rotate-events 1024)
     stamp "long run $G5_LONGRUN_OF $lay: $lp x $lt x $ev events"
-    eval "export $(pool_env "$G5_LONGRUN_OF")"
-    bench throughput --input "$G5_INPUT" --result "$res/throughput_${lay}_longrun_$G5_LONGRUN_OF$sfx.json" --out-dir "$scr/longrun" \
+    eval "export $(pool_env "$G5_LONGRUN_OF")"; run_opts "$G5_LONGRUN_OF"
+    bench throughput "${opts[@]}" --input "$G5_INPUT" --result "$res/throughput_${lay}_longrun_$G5_LONGRUN_OF$sfx.json" --out-dir "$scr/longrun" \
         --procs "$lp" --threads "$lt" --events-per-proc "$ev" --same-events "${rot[@]}" --seed 3001 --label "$G5_LONGRUN_OF $lay long run"
     { grep -h "G5_LIBS" "$scr/longrun/w000/log.txt" | head -1; echo "G5_PRELOAD=${G5_PRELOAD:-}"; } > "$res/libs_longrun_$G5_LONGRUN_OF$sfx.txt"
     mkdir -p "$res/plugin_longrun_$G5_LONGRUN_OF$sfx" && for d in "$scr/longrun"/*/; do cp "$d/bench.json" "$res/plugin_longrun_$G5_LONGRUN_OF$sfx/$(basename "$d").json"; done
@@ -316,8 +323,9 @@ if [ "${G5_GATE:-1}" != 0 ]; then
     k=0
     for v in "${vars[@]}"; do
         cl="$(for c in $(seq 0 47) $(seq 64 111); do [ $((c % 3)) = $k ] && printf "%s," $c; done)"; cl="${cl%,}"
-        ( eval "export $(pool_env "$v")"
-          bench throughput --input "$G5_INPUT" --result "$res/gate_pool_$v.json" --out-dir "$scr/gate_$v" \
+        ( run_opts "$v"
+          eval "export $(pool_env "$v")"
+          bench throughput "${opts[@]}" --input "$G5_INPUT" --result "$res/gate_pool_$v.json" --out-dir "$scr/gate_$v" \
             --procs 32 --threads 1 --events-per-proc 8 --seed 1001 --pin compact --core-list "$cl" --keep-output \
             --label "gate pool $v" > "$res/gate_pool_$v.log" 2>&1 ) &
         k=$((k + 1))
@@ -352,11 +360,12 @@ fi
 
 # 3. Threaded gate.
 if [ "$mt" = 1 ]; then
-    stamp "threaded gate: ${vars[*]}, 16 x 8 x 16 events each, side by side"
+    mtt="${G5_MT_THREADS:-8}"   # threads of each of the 16 processes
+    stamp "threaded gate: ${vars[*]}, 16 x $mtt x 16 events each, side by side"
     for v in "${vars[@]}"; do
-        ( eval "export $(pool_env "$v" mt)"
-          bench throughput --input "$G5_INPUT" --result "$res/mt_pool_$v.json" --out-dir "$scr/mt_$v" \
-            --procs 16 --threads 8 --events-per-proc 16 --seed 1001 --keep-output \
+        ( run_opts "$v"; eval "export $(pool_env "$v" mt)"
+          bench throughput "${opts[@]}" --input "$G5_INPUT" --result "$res/mt_pool_$v.json" --out-dir "$scr/mt_$v" \
+            --procs 16 --threads "$mtt" --events-per-proc 16 --seed 1001 --keep-output \
             --label "threaded gate pool $v" > "$res/mt_pool_$v.log" 2>&1 ) &
     done
     wait
@@ -372,17 +381,18 @@ if [ "$mt" = 1 ]; then
                 > "$res/mt_unordered_${vars[0]}_vs_$v.txt" 2>&1
             echo "== threaded gate, unordered: ${vars[0]} vs $v"; cat "$res/mt_unordered_${vars[0]}_vs_$v.txt"
         done
-        rm -f "$scr"/mt_*/*/edm4hep.root
+        [ "${G5_KEEP_GATE_OUTPUT:-0}" = 1 ] || rm -f "$scr"/mt_*/*/edm4hep.root
     fi
 fi
-# 5. Pools at the production layout, one after the other.
+# 5. Pools with the whole node, one after the other (G5_TIMED_LAYOUT=<processes>x<threads>, default 16x8).
+tl="${G5_TIMED_LAYOUT:-16x8}"
 i=0
 for v in $(echo "${G5_TIMED_POOLS:-}" | tr , " "); do
     i=$((i + 1)); ev="${G5_TIMED_EVENTS:-64}"
-    stamp "timed pool $i: $v, 16 x 8 x $ev"
-    ( eval "export $(pool_env "$v")"
-      bench throughput --input "$G5_INPUT" --result "$res/timed_pool_${i}_$v.json" --out-dir "$scr/timed_$i" \
-        --procs 16 --threads 8 --events-per-proc "$ev" --same-events --seed 3001 --label "timed pool $i $v" > "$res/timed_pool_${i}_$v.log" 2>&1 )
+    stamp "timed pool $i: $v, $tl x $ev"
+    ( run_opts "$v"; eval "export $(pool_env "$v")"
+      bench throughput "${opts[@]}" --input "$G5_INPUT" --result "$res/timed_pool_${i}_$v.json" --out-dir "$scr/timed_$i" \
+        --procs "${tl%x*}" --threads "${tl#*x}" --events-per-proc "$ev" --same-events --seed 3001 --label "timed pool $i $v" > "$res/timed_pool_${i}_$v.log" 2>&1 )
     grep -h "G5_LIBS" "$scr/timed_$i/w000/log.txt" | head -1 > "$res/libs_timed_${i}_$v.txt"
     mkdir -p "$res/plugin_timed_${i}_$v" && for d in "$scr/timed_$i"/*/; do cp "$d/bench.json" "$res/plugin_timed_${i}_$v/$(basename "$d").json"; done
     rm -f "$scr/timed_$i"/*/edm4hep.root

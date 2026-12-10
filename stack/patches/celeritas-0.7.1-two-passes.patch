@@ -1,0 +1,2009 @@
+diff --git a/src/accel/LocalTransporter.cc b/src/accel/LocalTransporter.cc
+index 354cb98..78342cf 100644
+--- a/src/accel/LocalTransporter.cc
++++ b/src/accel/LocalTransporter.cc
+@@ -6,7 +6,11 @@
+ //---------------------------------------------------------------------------//
+ #include "LocalTransporter.hh"
+ 
++#include <array>
+ #include <csignal>
++#include <cstdio>
++#include <cstdlib>
++#include <ctime>
+ #include <memory>
+ #include <mutex>
+ #include <string>
+@@ -21,6 +25,10 @@
+ 
+ #include "corecel/Config.hh"
+ 
++#include "geocel/vg/VecgeomData.hh"
++#include "geocel/vg/VecgeomParams.hh"
++#include "celeritas/user/CellTally.hh"
++
+ #include "corecel/Assert.hh"
+ #include "corecel/Macros.hh"
+ #include "corecel/Types.hh"
+@@ -84,6 +92,37 @@ bool not_release_build()
+ }
+ 
+ //---------------------------------------------------------------------------//
++//! Timing only: one row per step iteration, written at the end
++struct IterTrace
++{
++    std::vector<std::array<double, 8>> rows;
++    static bool on()
++    {
++        static bool const v = std::getenv("G5_CELER_TRACE") != nullptr;
++        return v;
++    }
++    static double now(clockid_t c)
++    {
++        timespec t;
++        clock_gettime(c, &t);
++        return t.tv_sec + 1e-9 * t.tv_nsec;
++    }
++    void write(int tid)
++    {
++        if (!on() || rows.empty())
++            return;
++        std::string n = std::string(std::getenv("G5_CELER_TRACE")) + "."
++                        + std::to_string(tid) + ".f64";
++        if (std::FILE* f = std::fopen(n.c_str(), "wb"))
++        {
++            std::fwrite(rows.data(), sizeof(rows[0]), rows.size(), f);
++            std::fclose(f);
++        }
++        rows.clear();
++    }
++};
++thread_local IterTrace iter_trace;
++
+ //! Trace the number of active, alive, dead, and queued tracks
+ class TrackCounters
+ {
+@@ -177,6 +216,17 @@ LocalTransporter::LocalTransporter(SetupOptions const& options,
+     {
+         hit_processor_ = hit_manager->make_local_processor(stream_id);
+         track_reconstruction_ = hit_processor_->track_reconstruction();
++        hit_processor_->find_placement(
++            [geo = params.Params()->geometry()](unsigned int nav) {
++                std::vector<VolumeInstanceId> ids;
++                for (auto pv : CellTally::placed_volumes(nav))
++                {
++                    ids.push_back(
++                        geo->host_ref()
++                            .volume_instances[id_cast<VgVolumeInstanceId>(pv)]);
++                }
++                return ids;
++            });
+     }
+     if (!track_reconstruction_)
+     {
+@@ -352,12 +402,30 @@ auto LocalTransporter::complete_step() -> StepperResult
+     CELER_EXPECT(*this);
+     CELER_EXPECT(step_->has_outstanding_result());
+ 
++    bool const tr = IterTrace::on();
++    auto wall = [tr] { return tr ? IterTrace::now(CLOCK_MONOTONIC) : 0; };
++    auto cpu = [tr] { return tr ? IterTrace::now(CLOCK_THREAD_CPUTIME_ID) : 0; };
++    double const w0 = wall(), c0 = cpu();
+     if (hit_processor_)
+     {
+         // Process hits from the previous step while this one runs
+         hit_processor_->process_copied_steps();
+     }
++    double const w1 = wall(), c1 = cpu();
+     auto result = step_->get();
++    double const w2 = wall(), c2 = cpu();
++    if (tr)
++    {
++        // end time, hit wall, hit cpu, wait wall, wait cpu, active, alive, queued
++        iter_trace.rows.push_back({w2,
++                                   w1 - w0,
++                                   c1 - c0,
++                                   w2 - w1,
++                                   c2 - c1,
++                                   double(result.active),
++                                   double(result.alive),
++                                   double(result.queued)});
++    }
+     if (hit_processor_)
+     {
+         // Hits were compacted on device during the step: enqueue their copy
+@@ -621,6 +689,10 @@ void LocalTransporter::push_impl(G4Track& g4track)
+     track.weight = gtv.weight();
+     // Generate Celeritas-specific PrimaryID and capture user info
+     track.primary_id = track_reconstruction_->acquire(g4track);
++    if (hit_processor_)
++    {
++        hit_processor_->push_owner(track.primary_id, g4track.GetTrackID());
++    }
+ 
+     CELER_VALIDATE(track.particle_id,
+                    << "cannot offload '" << gtv.particle().name()
+@@ -706,6 +778,8 @@ void LocalTransporter::flush_impl()
+     {
+         // Process hits from the final step
+         hit_processor_->process_copied_steps();
++        hit_processor_->deliver_held_steps();
++        hit_processor_->deliver_cells(event_id_);
+         auto num_hits = hit_processor_->exchange_hits();
+         if (num_hits > 0)
+         {
+@@ -793,6 +867,7 @@ void LocalTransporter::Finalize()
+         << (step_->has_outstanding_result() ? ", step in flight" : "")
+         << (transport_active_ ? ", transport incomplete" : "") << ")");
+ 
++    iter_trace.write(get_geant_thread_id());
+     std::size_t num_optical_steps{0};
+     {
+         auto msg = CELER_LOG_LOCAL(info);
+diff --git a/src/accel/SetupOptions.cc b/src/accel/SetupOptions.cc
+index c93dfde..40da222 100644
+--- a/src/accel/SetupOptions.cc
++++ b/src/accel/SetupOptions.cc
+@@ -6,6 +6,8 @@
+ //---------------------------------------------------------------------------//
+ #include "SetupOptions.hh"
+ 
++#include <cstdlib>
++
+ #include <CLHEP/Random/Random.h>
+ #include <G4ParticleDefinition.hh>
+ 
+@@ -128,7 +130,11 @@ void ProblemSetup::operator()(inp::Problem& p) const
+         p.scoring.optical_detector = so.optical->detectors;
+     }
+ 
+-    if (so.track_order != TrackOrder::size_)
++    if (char const* v = std::getenv("G5_CELER_ORDER"))
++    {
++        p.control.track_order = static_cast<TrackOrder>(std::atoi(v));
++    }
++    else if (so.track_order != TrackOrder::size_)
+     {
+         p.control.track_order = so.track_order;
+     }
+@@ -203,6 +209,7 @@ void ProblemSetup::operator()(inp::Problem& p) const
+     }();
+ 
+     p.diagnostics.timers.action = so.action_times;
++    p.diagnostics.action = std::getenv("G5_CELER_DIAG") != nullptr;
+ 
+     if (!so.slot_diagnostic_prefix.empty())
+     {
+@@ -324,6 +331,11 @@ inp::FrameworkInput to_inp(SetupOptions const& so)
+     result.system = load_system(so);
+     result.physics_import.ignore_processes = so.ignore_processes;
+     result.physics_import.data_selection.interpolation = so.interpolation;
++    if (char const* v = std::getenv("G5_CELER_SPLINE"); v && *v == '1')
++    {
++        result.physics_import.data_selection.interpolation.type
++            = InterpolationType::cubic_spline;
++    }
+ 
+     // Correctly assign DataSelection import flags when muons are present
+     auto const selection = GIDS::optical
+diff --git a/src/accel/TrackingManager.cc b/src/accel/TrackingManager.cc
+index b501fac..9e2a6dd 100644
+--- a/src/accel/TrackingManager.cc
++++ b/src/accel/TrackingManager.cc
+@@ -6,9 +6,11 @@
+ //---------------------------------------------------------------------------//
+ #include "TrackingManager.hh"
+ 
++#include <G4EventManager.hh>
+ #include <G4ProcessManager.hh>
+ #include <G4ProcessVector.hh>
+ #include <G4Track.hh>
++#include <G4UserTrackingAction.hh>
+ 
+ #include "corecel/Assert.hh"
+ #include "corecel/cont/Range.hh"
+@@ -144,6 +146,15 @@ void TrackingManager::HandOverOneTrack(G4Track* track)
+         validated_ = true;
+     }
+ 
++    // Geant5 patch: tell the user tracking action (the DD4hep truth record) about a
++    // track before it leaves Geant4, since Geant4 makes no such call for a track
++    // with a custom tracking manager.
++    if (auto* uta = G4EventManager::GetEventManager()->GetUserTrackingAction())
++    {
++        uta->PreUserTrackingAction(track);
++        uta->PostUserTrackingAction(track);
++    }
++
+     if (*transport_)
+     {
+         // Offload this track to Celeritas for transport
+diff --git a/src/celeritas/CMakeLists.txt b/src/celeritas/CMakeLists.txt
+index f454c0e..9cee48c 100644
+--- a/src/celeritas/CMakeLists.txt
++++ b/src/celeritas/CMakeLists.txt
+@@ -176,6 +176,8 @@ list(APPEND SOURCES
+   track/SortTracksAction.cc
+   track/TrackInitParams.cc
+   user/ActionTimes.cc
++  user/CellTally.cc
++  user/StepDump.cc
+   user/DetectorSteps.cc
+   user/ParticleTallyData.cc
+   user/RootStepWriterIO.json.cc
+@@ -461,6 +463,7 @@ celeritas_polysource(track/ExtendFromSecondariesAction)
+ celeritas_polysource(track/InitializeTracksAction)
+ celeritas_polysource(track/StatusChecker)
+ celeritas_polysource(user/ActionDiagnostic)
++celeritas_polysource(user/CellTally)
+ celeritas_polysource(user/DetectorSteps)
+ celeritas_polysource(user/SlotDiagnostic)
+ celeritas_polysource(user/StepDiagnostic)
+diff --git a/src/celeritas/em/model/GammaNuclearModel.cc b/src/celeritas/em/model/GammaNuclearModel.cc
+index 156f5b9..2bb0ba4 100644
+--- a/src/celeritas/em/model/GammaNuclearModel.cc
++++ b/src/celeritas/em/model/GammaNuclearModel.cc
+@@ -56,7 +56,32 @@ GammaNuclearModel::GammaNuclearModel(ActionId id,
+     {
+         AtomicNumber z = materials.get(el_id).atomic_number();
+         // Build element cross sections from G4PARTICLEXS
+-        insert_xs_iaea(load_data(z));
++        inp::Grid low = load_data(z);
++        {
++            int const zi = z.unchecked_get();
++            double const data_max = low.x.back();
++            double limit = data_max;
++            if (zi == 1 || zi == 40 || zi == 74)
++            {
++                // The hydrogen file starts at zero, which a logarithmic grid cannot
++                low = this->calc_chips_xs(
++                    z, low.x.front() > 0 ? low.x.front() : 1.0, emax);
++            }
++            else if (zi == 24 || zi == 39)
++            {
++                limit = 25;
++            }
++            else if (zi == 50 || zi == 64)
++            {
++                limit = 16;
++            }
++            while (low.x.size() > 2 && low.x.back() > limit)
++            {
++                low.x.pop_back();
++                low.y.pop_back();
++            }
++        }
++        insert_xs_iaea(low);
+ 
+         // Build element cross sections above the upper bound of G4PARTICLEXS
+         double emin = data.reals[data.xs_iaea[el_id].grid.back()];
+diff --git a/src/celeritas/em/params/UrbanMscParams.cc b/src/celeritas/em/params/UrbanMscParams.cc
+index 04685d8..8480991 100644
+--- a/src/celeritas/em/params/UrbanMscParams.cc
++++ b/src/celeritas/em/params/UrbanMscParams.cc
+@@ -6,6 +6,8 @@
+ //---------------------------------------------------------------------------//
+ #include "UrbanMscParams.hh"
+ 
++#include <cstdlib>
++
+ #include <algorithm>
+ #include <cmath>
+ #include <memory>
+@@ -41,7 +43,8 @@ std::shared_ptr<UrbanMscParams> UrbanMscParams::from_import(
+     MaterialParams const& materials,
+     ImportData const& data)
+ {
+-    if (!has_msc_model(data, ImportModelClass::urban_msc))
++    if (std::getenv("G5_CELER_NO_MSC")
++        || !has_msc_model(data, ImportModelClass::urban_msc))
+     {
+         // No Urban MSC present
+         return nullptr;
+diff --git a/src/celeritas/ext/GeantSd.cc b/src/celeritas/ext/GeantSd.cc
+index 12a256a..6047986 100644
+--- a/src/celeritas/ext/GeantSd.cc
++++ b/src/celeritas/ext/GeantSd.cc
+@@ -6,6 +6,8 @@
+ //---------------------------------------------------------------------------//
+ #include "GeantSd.hh"
+ 
++#include <cstdlib>
++
+ #include <utility>
+ #include <G4LogicalVolumeStore.hh>
+ #include <G4RunManager.hh>
+@@ -92,6 +94,23 @@ GeantSd::GeantSd(ParticleParams const& par,
+             locate_touchable_[p] = true;
+         }
+     }
++    if (char const* v = std::getenv("G5_CELER_GAMMA_NUCLEAR"); v && *v == '1')
++    {
++        // Geant5 patch: state of the photon at a gamma-nuclear interaction
++        auto& post = selection_.points[StepPoint::post];
++        post.time = post.pos = post.dir = post.energy = true;
++    }
++    if (char const* v = std::getenv("G5_CELER_CELLS"); v && *v != '0')
++    {
++        // Geant5 patch: what the cell sums need on the device
++        selection_.points[StepPoint::pre].volume_id = true;
++        selection_.points[StepPoint::pre].pos = true;
++        selection_.points[StepPoint::post].pos = true;
++        selection_.points[StepPoint::post].time = true;
++        CELER_VALIDATE(selection_.primary_id && selection_.energy_deposition
++                           && nonzero_energy_deposition_,
++                       << "cell sums need track data and nonzero deposits");
++    }
+     // Map detector volumes
+     this->setup_volumes(setup);
+ 
+diff --git a/src/celeritas/ext/GeantTrackReconstruction.cc b/src/celeritas/ext/GeantTrackReconstruction.cc
+index 569a6ce..ba67bbb 100644
+--- a/src/celeritas/ext/GeantTrackReconstruction.cc
++++ b/src/celeritas/ext/GeantTrackReconstruction.cc
+@@ -275,9 +275,9 @@ G4Track& GeantTrackReconstruction::view(ParticleId particle_id,
+     // Check that the primary was acquired in the current event
+     auto const& data = this->acquired(primary_id);
+     G4Track& track = this->view(particle_id);
+-    track.SetTrackID(geant_track_id(track_id));
+-    track.SetParentID(generation == 1 ? data.track_id()
+-                                      : geant_track_id(parent_id));
++    // Geant5 patch: a hit of a track created by Celeritas carries the identity of
++    // the offloaded Geant4 track it descends from, which the DD4hep truth record knows.
++    data.restore(track);
+     track.SetUserInformation(nullptr);
+     track.SetCreatorProcess(placeholder_);
+     return track;
+diff --git a/src/celeritas/ext/detail/GeantMicroXsCalculator.cc b/src/celeritas/ext/detail/GeantMicroXsCalculator.cc
+index 9e49260..fadf4d3 100644
+--- a/src/celeritas/ext/detail/GeantMicroXsCalculator.cc
++++ b/src/celeritas/ext/detail/GeantMicroXsCalculator.cc
+@@ -6,10 +6,16 @@
+ //---------------------------------------------------------------------------//
+ #include "GeantMicroXsCalculator.hh"
+ 
++#include <algorithm>
++#include <cstdlib>
++#include <set>
++#include <vector>
++#include <G4Element.hh>
+ #include <G4Material.hh>
+ #include <G4VEmModel.hh>
+ 
+ #include "corecel/cont/Range.hh"
++#include "corecel/io/Logger.hh"
+ #include "corecel/math/Algorithms.hh"
+ #include "celeritas/io/ImportUnits.hh"
+ 
+@@ -45,7 +51,28 @@ void GeantMicroXsCalculator::operator()(VecDouble const& energy_grid,
+ {
+     CELER_EXPECT(result_xs);
+ 
+-    auto const& elements = *material_.GetElementVector();
++    auto const& g4elements = *material_.GetElementVector();
++    std::vector<G4Element const*> elements(g4elements.begin(),
++                                           g4elements.end());
++    auto const by_index = [](G4Element const* a, G4Element const* b) {
++        return a->GetIndex() < b->GetIndex();
++    };
++    if (!std::is_sorted(elements.begin(), elements.end(), by_index))
++    {
++        static std::set<G4Material const*> seen;
++        if (seen.insert(&material_).second)
++        {
++            auto msg = CELER_LOG(warning);
++            msg << "Element order of " << material_.GetName() << ":";
++            for (auto const* e : elements)
++                msg << ' ' << e->GetName() << '=' << e->GetIndex();
++        }
++        char const* v = std::getenv("G5_CELER_ELEMENT_ORDER");
++        if (!v || *v != '0')
++        {
++            std::sort(elements.begin(), elements.end(), by_index);
++        }
++    }
+ 
+     // Resize microscopic cross sections for all elements
+     result_xs->resize(elements.size());
+diff --git a/src/celeritas/ext/detail/HitProcessor.cc b/src/celeritas/ext/detail/HitProcessor.cc
+index a76ff94..b6cccb3 100644
+--- a/src/celeritas/ext/detail/HitProcessor.cc
++++ b/src/celeritas/ext/detail/HitProcessor.cc
+@@ -6,6 +6,24 @@
+ //---------------------------------------------------------------------------//
+ #include "HitProcessor.hh"
+ 
++#include <algorithm>
++#include <cstdlib>
++#include <dlfcn.h>
++#include <numeric>
++#include <sstream>
++
++#include <G4CrossSectionDataStore.hh>
++#include <G4DynamicParticle.hh>
++#include <G4EventManager.hh>
++#include <G4Gamma.hh>
++#include <G4HadronicProcess.hh>
++#include <G4HadronicProcessStore.hh>
++#include <G4HadronicProcessType.hh>
++#include <G4Navigator.hh>
++#include <G4ParticleChange.hh>
++#include <G4SystemOfUnits.hh>
++#include <G4TransportationManager.hh>
++
+ #include <cstddef>
+ #include <exception>
+ #include <utility>
+@@ -95,6 +113,54 @@ G4StepStatus get_step_status(DetectorStepOutput const& out,
+ //---------------------------------------------------------------------------//
+ }  // namespace
+ 
++//---------------------------------------------------------------------------//
++// Geant5 patch: function of the plugin that writes the cells
++template<class F>
++F* plugin(char const* name)
++{
++    auto* f = reinterpret_cast<F*>(dlsym(RTLD_DEFAULT, name));
++    CELER_VALIDATE(f, << "no function " << name << " for the cell sums");
++    return f;
++}
++
++// Geant5 patch: append one step of an output to another output
++void hold_step(DetectorStepOutput const& out,
++               size_type i,
++               DetectorStepOutput& held)
++{
++    auto add = [i](auto const& src, auto& dst, size_type n = 1) {
++        if (!src.empty())
++        {
++            dst.insert(dst.end(), src.begin() + i * n, src.begin() + (i + 1) * n);
++        }
++    };
++    held.num_volume_levels = out.num_volume_levels;
++    for (auto sp : range(StepPoint::size_))
++    {
++        auto const& src = out.points[sp];
++        auto& dst = held.points[sp];
++        add(src.time, dst.time);
++        add(src.pos, dst.pos);
++        add(src.dir, dst.dir);
++        add(src.energy, dst.energy);
++        add(src.volume_instance_ids,
++            dst.volume_instance_ids,
++            out.num_volume_levels);
++    }
++    add(out.track_id, held.track_id);
++    add(out.detector_id, held.detector_id);
++    add(out.event_id, held.event_id);
++    add(out.parent_id, held.parent_id);
++    add(out.generation, held.generation);
++    add(out.primary_id, held.primary_id);
++    add(out.post_step_action_id, held.post_step_action_id);
++    add(out.track_step_count, held.track_step_count);
++    add(out.step_length, held.step_length);
++    add(out.weight, held.weight);
++    add(out.particle_id, held.particle_id);
++    add(out.energy_deposition, held.energy_deposition);
++}
++
+ //---------------------------------------------------------------------------//
+ /*!
+  * Construct local navigator and step data.
+@@ -175,6 +241,47 @@ HitProcessor::HitProcessor(SPConstVecLV detector_volumes,
+                        << StreamableLV{lv});
+     }
+ 
++    if (char const* v = std::getenv("G5_CELER_CELLS"); v && *v != '0')
++    {
++        std::vector<CellGrid> grids(detectors_.size());
++        auto* const grid_of
++            = plugin<int(G4LogicalVolume const*, double*)>("g5_cell_grid");
++        for (auto i : range(detectors_.size()))
++        {
++            grids[i].type = grid_of((*detector_volumes_)[i], grids[i].size);
++        }
++        char const* n = std::getenv("G5_CELER_CELL_BUFFER");
++        char const* w = std::getenv("G5_CELER_CELL_WINDOW");
++        char const* t = std::getenv("G5_CELER_CELL_DIGI");
++        cells_ = std::make_shared<CellTally>(
++            grids,
++            n ? static_cast<size_type>(std::atol(n)) : size_type{16000000},
++            w ? std::atof(w) : 25.0,
++            t ? std::atof(t) : 10.0,
++            *v == '2');
++    }
++
++    if (char const* names = std::getenv("G5_CELER_BY_TRACK"))
++    {
++        // Comma-separated parts of the names of the detectors
++        std::istringstream is{names};
++        by_track_.assign(detectors_.size(), false);
++        for (std::string part; std::getline(is, part, ',');)
++        {
++            for (auto i : range(detectors_.size()))
++            {
++                if (detectors_[i]->GetName().find(part) != std::string::npos)
++                {
++                    by_track_[i] = true;
++                }
++            }
++        }
++        CELER_LOG(info) << "Steps of "
++                        << std::count(by_track_.begin(), by_track_.end(), true)
++                        << " of " << by_track_.size()
++                        << " detector volumes are delivered track by track";
++    }
++
+     CELER_ENSURE(!detectors_.empty());
+ }
+ 
+@@ -218,6 +325,10 @@ void HitProcessor::operator()(StepStateHostRef const& states)
+  */
+ void HitProcessor::operator()(StepStateDeviceRef const& states)
+ {
++    if (cells_)
++    {
++        cells_->append(states);
++    }
+     transfer_.compact_async(states);
+ }
+ 
+@@ -279,12 +390,134 @@ void HitProcessor::operator()(DetectorStepOutput const& out) const
+ {
+     ScopedProfiling profile_this{"process-hits"};
+     trace_counter("process-hits", out.size());
++    static bool const drop = std::getenv("G5_CELER_DROP") != nullptr;
++    if (drop)
++    {
++        return;
++    }
+     for (auto i : range(out.size()))
+     {
++        auto const det = out.detector_id[i].unchecked_get();
++        if (det < by_track_.size() && by_track_[det])
++        {
++            hold_step(out, i, held_);
++            continue;
++        }
+         (*this)(out, i);
+     }
+ }
+ 
++//---------------------------------------------------------------------------//
++/*!
++ * Geant5 patch: deliver the held steps track by track, in the order of steps.
++ */
++void HitProcessor::deliver_held_steps()
++{
++    if (!held_)
++    {
++        return;
++    }
++    std::vector<size_type> order(held_.size());
++    std::iota(order.begin(), order.end(), size_type{0});
++    std::stable_sort(
++        order.begin(), order.end(), [this](size_type a, size_type b) {
++            return held_.track_id[a].unchecked_get()
++                   < held_.track_id[b].unchecked_get();
++        });
++    // Secondaries carry the Geant4 track ID of their primary, so the sensitive
++    // detector cannot see where a track ends and the next one begins. The last
++    // step of a track is therefore delivered with the status of a stopped one.
++    for (auto k : range(order.size()))
++    {
++        end_of_track_ = k + 1 == order.size()
++                        || held_.track_id[order[k]]
++                               != held_.track_id[order[k + 1]];
++        (*this)(held_, order[k]);
++    }
++    end_of_track_ = false;
++    // Keep the memory: these are page-locked vectors, and their allocation
++    // blocks the CUDA calls of all threads
++    auto clear = [](auto&... v) { (v.clear(), ...); };
++    for (auto sp : range(StepPoint::size_))
++    {
++        auto& p = held_.points[sp];
++        clear(p.time, p.pos, p.dir, p.energy, p.volume_instance_ids);
++    }
++    clear(held_.track_id,
++          held_.detector_id,
++          held_.event_id,
++          held_.parent_id,
++          held_.generation,
++          held_.primary_id,
++          held_.post_step_action_id,
++          held_.track_step_count,
++          held_.step_length,
++          held_.weight,
++          held_.particle_id,
++          held_.energy_deposition);
++}
++
++//---------------------------------------------------------------------------//
++/*!
++ * Geant5 patch: truth owner of a primary, from the bank source of the plugin.
++ */
++void HitProcessor::push_owner(PrimaryId primary, int track_id)
++{
++    if (cells_)
++    {
++        static auto* const owner_of = plugin<int(int)>("g5_owner_code");
++        cells_->push_owner(primary.unchecked_get(), owner_of(track_id));
++    }
++}
++
++//---------------------------------------------------------------------------//
++/*!
++ * Geant5 patch: sum the cells of the batch and hand them to the plugin.
++ */
++void HitProcessor::deliver_cells(int event_id)
++{
++    if (!cells_)
++    {
++        return;
++    }
++    static auto* const place
++        = plugin<int(G4VTouchable const*)>("g5_cell_place");
++    static auto* const deliver
++        = plugin<void(int, void const*, std::size_t, int const*)>(
++            "g5_cells_deliver");
++    auto const entries = cells_->finish();
++    std::vector<int> handle(entries.size());
++    unsigned int last = 0;
++    int last_handle = -1;
++    for (std::size_t i = 0; i < entries.size(); ++i)
++    {
++        unsigned int const nav = entries[i].place >> 32;
++        if (nav != last)
++        {
++            auto [it, inserted] = placements_.insert({nav, -1});
++            if (inserted)
++            {
++                CELER_ASSERT(find_placement_);
++                auto const ids = find_placement_(nav);
++                G4TouchableHistory touchable;
++                LevelTouchableUpdater update(
++                    ::celeritas::global_geant_geo().lock());
++                update(make_span(ids), &touchable);
++                it->second = place(&touchable);
++            }
++            last = nav;
++            last_handle = it->second;
++        }
++        handle[i] = last_handle;
++    }
++    if (cells_->num_early() > 0)
++    {
++        CELER_LOG_LOCAL(info) << "Cell buffer summed " << cells_->num_early()
++                              << " times before the end of a batch";
++    }
++    deliver(event_id, entries.data(), entries.size(), handle.data());
++}
++
+ //---------------------------------------------------------------------------//
+ /*!
+  * Process hits already copied into temporary CPU storage.
+@@ -307,6 +540,12 @@ void HitProcessor::operator()(DetectorStepOutput const& out, size_type i) const
+     CELER_EXPECT(!out.detector_id.empty());
+     CELER_EXPECT(i < out.size());
+ 
++    if (out.detector_id[i].unchecked_get() == detectors_.size())
++    {
++        this->finish_gamma_nuclear(out, i);
++        return;
++    }
++
+     GeantStepView step_view{*step_};
+ 
+ #define HP_ASSIGN_STEP(VAR, TRANSFORM) \
+@@ -401,10 +640,107 @@ void HitProcessor::operator()(DetectorStepOutput const& out, size_type i) const
+         g4sp->SetStepStatus(get_step_status(out, i));
+     }
+ 
++    if (track_reconstruction_)
++    {
++        step_->GetTrack()->SetTrackStatus(end_of_track_ ? fStopAndKill
++                                                        : fAlive);
++    }
++
+     // Hit sensitive detector
+     this->detector(out.detector_id[i])->Hit(step_.get());
+ }
+ 
++//---------------------------------------------------------------------------//
++/*!
++ * Geant5 patch: make the final state of a gamma-nuclear interaction.
++ *
++ * The device sampled the interaction and stopped the photon. The products go on
++ * the Geant4 stack of the current event, as children of the offloaded track.
++ */
++void HitProcessor::finish_gamma_nuclear(DetectorStepOutput const& out,
++                                        size_type i) const
++{
++    // The store finds it inside G4GammaGeneralProcess too
++    static thread_local G4HadronicProcess* process
++        = G4HadronicProcessStore::Instance()->FindProcess(G4Gamma::Gamma(),
++                                                          fHadronInelastic);
++    CELER_VALIDATE(process && process->GetProcessName() == "photonNuclear",
++                   << "Geant4 has no photonNuclear process");
++    static thread_local std::unique_ptr<G4Navigator> navigator = [] {
++        auto nav = std::make_unique<G4Navigator>();
++        nav->SetWorldVolume(G4TransportationManager::GetTransportationManager()
++                                ->GetNavigatorForTracking()
++                                ->GetWorldVolume());
++        return nav;
++    }();
++
++    auto const& post = out.points[StepPoint::post];
++    auto length = [](real_type v) {
++        return double(native_value_to<GeantStepPointView::Length>(v).value());
++    };
++    auto const& p = post.pos[i];
++    auto const& d = post.dir[i];
++    G4ThreeVector const pos(length(p[0]), length(p[1]), length(p[2]));
++    G4ThreeVector const dir = G4ThreeVector(d[0], d[1], d[2]).unit();
++    double const time
++        = native_value_to<GeantStepPointView::Time>(post.time[i]).value();
++
++    navigator->LocateGlobalPointAndSetup(pos, &dir, false, false);
++    G4TouchableHandle touchable = navigator->CreateTouchableHistory();
++    if (!touchable->GetVolume())
++    {
++        return;
++    }
++    int const parent_id
++        = track_reconstruction_
++              ->view(out.particle_id[i],
++                     out.primary_id[i],
++                     out.track_id[i],
++                     out.parent_id[i],
++                     out.generation[i])
++              .GetTrackID();
++
++    G4Track track(new G4DynamicParticle(
++                      G4Gamma::Gamma(), dir, post.energy[i].value() * CLHEP::MeV),
++                  time,
++                  pos);
++    track.SetTouchableHandle(touchable);
++    track.SetTrackID(parent_id);
++    G4Step step;
++    track.SetStep(&step);
++    step.InitializeStep(&track);
++
++    // Fills the per-element cross sections that choose the target nucleus
++    process->GetCrossSectionDataStore()->ComputeCrossSection(
++        track.GetDynamicParticle(), track.GetMaterial());
++    auto* change = dynamic_cast<G4ParticleChange*>(
++        process->PostStepDoIt(track, step));
++    CELER_ASSERT(change);
++
++    G4TrackVector products;
++    auto add = [&](G4Track* t) {
++        t->SetParentID(parent_id);
++        t->SetCreatorProcess(process);
++        t->SetTouchableHandle(touchable);
++        products.push_back(t);
++    };
++    for (int j = 0; j < change->GetNumberOfSecondaries(); ++j)
++    {
++        add(change->GetSecondary(j));
++    }
++    if (change->GetTrackStatus() == fAlive && change->GetEnergy() > 0)
++    {
++        // The model left the photon unchanged
++        add(new G4Track(new G4DynamicParticle(G4Gamma::Gamma(),
++                                              *change->GetMomentumDirection(),
++                                              change->GetEnergy()),
++                        time,
++                        pos));
++    }
++    change->Clear();
++    G4EventManager::GetEventManager()->StackTracks(&products);
++}
++
+ //---------------------------------------------------------------------------//
+ // EXPLICIT INSTANTIATION
+ //---------------------------------------------------------------------------//
+diff --git a/src/celeritas/ext/detail/HitProcessor.hh b/src/celeritas/ext/detail/HitProcessor.hh
+index b1d7a2c..29658c5 100644
+--- a/src/celeritas/ext/detail/HitProcessor.hh
++++ b/src/celeritas/ext/detail/HitProcessor.hh
+@@ -6,6 +6,11 @@
+ //---------------------------------------------------------------------------//
+ #pragma once
+ 
++#include <functional>
++#include <unordered_map>
++
++#include "celeritas/user/CellTally.hh"
++
+ #include <memory>
+ #include <string>
+ #include <utility>
+@@ -122,6 +127,16 @@ class HitProcessor
+     // Process copied device hits if the copy has completed
+     void process_copied_steps_if_ready();
+ 
++    // Geant5 patch: deliver the steps held back for tracker-type detectors
++    void deliver_held_steps();
++
++    // Geant5 patch: truth owner of a primary, and the cells of a batch
++    void push_owner(PrimaryId primary, int track_id);
++    void deliver_cells(int event_id);
++    using FindPlacement
++        = std::function<std::vector<VolumeInstanceId>(unsigned int)>;
++    void find_placement(FindPlacement f) { find_placement_ = std::move(f); }
++
+     //! Whether device-generated hit data is pending
+     bool has_pending_steps() const noexcept { return transfer_.has_pending(); }
+ 
+@@ -131,6 +146,9 @@ class HitProcessor
+     // Generate and call hits from a single detector hit
+     void operator()(DetectorStepOutput const& out, size_type i) const;
+ 
++    // Geant5 patch: finish a gamma-nuclear interaction with Geant4
++    void finish_gamma_nuclear(DetectorStepOutput const& out, size_type i) const;
++
+     // Access detector volume corresponding to an ID
+     inline G4LogicalVolume const* detector_volume(DetectorId) const;
+ 
+@@ -175,6 +193,18 @@ class HitProcessor
+     //! Whether geometry-related step status can be updated
+     bool step_post_status_{false};
+ 
++    //! Geant5 patch: detectors that need the steps of a track together
++    std::vector<bool> by_track_;
++    //! Geant5 patch: steps in those detectors since the last flush
++    mutable DetectorStepOutput held_;
++    //! Geant5 patch: the step being delivered is the last one held of its track
++    mutable bool end_of_track_{false};
++
++    //! Geant5 patch: sums per cell on the device
++    std::shared_ptr<CellTally> cells_;
++    FindPlacement find_placement_;
++    std::unordered_map<unsigned int, int> placements_;
++
+     //! Accumulated number of hits
+     size_type num_hits_{0};
+ 
+diff --git a/src/celeritas/phys/InteractionApplier.hh b/src/celeritas/phys/InteractionApplier.hh
+index 4cca6c1..f92fae6 100644
+--- a/src/celeritas/phys/InteractionApplier.hh
++++ b/src/celeritas/phys/InteractionApplier.hh
+@@ -121,6 +121,12 @@ CELER_FUNCTION void InteractionApplierBaseImpl<F>::operator()(
+     {
+         return;
+     }
++    else if (result.action == Interaction::Action::onloaded)
++    {
++        // Geant5 patch: the step gatherer sends the track to the host
++        sim.status(TrackStatus::killed);
++        return;
++    }
+ 
+     // Scattered or absorbed
+     {
+diff --git a/src/celeritas/setup/Problem.cc b/src/celeritas/setup/Problem.cc
+index 5704b32..cfaa2e7 100644
+--- a/src/celeritas/setup/Problem.cc
++++ b/src/celeritas/setup/Problem.cc
+@@ -6,6 +6,8 @@
+ //---------------------------------------------------------------------------//
+ #include "Problem.hh"
+ 
++#include <cstdlib>
++
+ #include <memory>
+ #include <optional>
+ #include <utility>
+@@ -93,6 +95,7 @@
+ #include "celeritas/user/SimpleCalo.hh"
+ #include "celeritas/user/SlotDiagnostic.hh"
+ #include "celeritas/user/StepCollector.hh"
++#include "celeritas/user/StepDump.hh"
+ #include "celeritas/user/StepData.hh"
+ #include "celeritas/user/StepDiagnostic.hh"
+ #include "celeritas/user/StepTimes.hh"
+@@ -130,6 +133,12 @@ auto build_physics_processes(inp::EmPhysics const& em,
+         }
+     }
+ 
++    // Geant5 patch: gamma-nuclear interactions, finished by Geant4 on the host
++    if (char const* v = std::getenv("G5_CELER_GAMMA_NUCLEAR"); v && *v == '1')
++    {
++        result.push_back(build_process(ImportProcessClass::gamma_nuclear));
++    }
++
+     CELER_VALIDATE(!result.empty(),
+                    << "no supported physics processes were found");
+     return result;
+@@ -680,7 +689,7 @@ ProblemLoaded problem(inp::Problem const& p, ImportData const& imported)
+             make_write_filter(p.diagnostics.mctruth->filter)));
+     }
+ 
+-    if (p.scoring.sd)
++    if (p.scoring.sd && !std::getenv("G5_CELER_STEPDUMP"))
+     {
+         result.geant_sd = std::make_shared<GeantSd>(
+             *core_params->particle(), *p.scoring.sd, num_streams);
+@@ -700,6 +709,14 @@ ProblemLoaded problem(inp::Problem const& p, ImportData const& imported)
+         core_params->output_reg()->insert(simple_calo);
+     }
+ 
++    if (char const* prefix = std::getenv("G5_CELER_STEPDUMP"))
++    {
++        CELER_VALIDATE(step_interfaces.empty(),
++                       << "the step record allows no other step interface");
++        step_interfaces.push_back(std::make_shared<StepDump>(
++            prefix, *core_params, num_streams));
++    }
++
+     if (!step_interfaces.empty())
+     {
+         // NOTE: step collector primarily *builds* the actions
+diff --git a/src/celeritas/user/CellTally.cc b/src/celeritas/user/CellTally.cc
+new file mode 100644
+index 0000000..844d673
+--- /dev/null
++++ b/src/celeritas/user/CellTally.cc
+@@ -0,0 +1,37 @@
++// Geant5 addition to Celeritas 0.7.1. SPDX-License-Identifier: (Apache-2.0 OR MIT)
++//! \file celeritas/user/CellTally.cc
++#include "CellTally.hh"
++
++#include <VecGeom/navigation/NavStateIndex.h>
++#include <VecGeom/volumes/PlacedVolume.h>
++
++#include "corecel/Assert.hh"
++
++namespace celeritas
++{
++std::vector<unsigned int> CellTally::placed_volumes(unsigned int nav_index)
++{
++    vecgeom::NavStateIndex const state(nav_index);
++    std::vector<unsigned int> result;
++    for (int lev = 0; lev <= state.GetLevel(); ++lev)
++    {
++        auto const* pv = state.At(lev);
++        CELER_ASSERT(pv);
++        result.push_back(pv->id());
++    }
++    return result;
++}
++
++void CellTally::push_owner(size_type primary, int owner)
++{
++    CELER_VALIDATE(owner >= 0 && owner < (1 << 30),
++                   << "no truth owner for primary " << primary);
++    if (owners_.empty())
++    {
++        first_primary_ = primary;
++    }
++    CELER_VALIDATE(primary == first_primary_ + owners_.size(),
++                   << "primary " << primary << " is out of order");
++    owners_.push_back(owner);
++}
++}  // namespace celeritas
+diff --git a/src/celeritas/user/CellTally.cu b/src/celeritas/user/CellTally.cu
+new file mode 100644
+index 0000000..cb2dbeb
+--- /dev/null
++++ b/src/celeritas/user/CellTally.cu
+@@ -0,0 +1,327 @@
++//------------------------------ -*- cuda -*- -------------------------------//
++// Geant5 addition to Celeritas 0.7.1. SPDX-License-Identifier: (Apache-2.0 OR MIT)
++//! \file celeritas/user/CellTally.cu
++//---------------------------------------------------------------------------//
++#include "CellTally.hh"
++
++#include <utility>
++#include <VecGeom/base/Transformation3D.h>
++#include <VecGeom/base/Vector3D.h>
++#include <VecGeom/navigation/NavStateIndex.h>
++#include <thrust/iterator/discard_iterator.h>
++#include <thrust/reduce.h>
++#include <thrust/sort.h>
++#include <thrust/transform.h>
++
++#include "corecel/Assert.hh"
++#include "corecel/data/DeviceVector.hh"
++#include "corecel/math/Atomics.hh"
++#include "corecel/sys/Device.hh"
++#include "corecel/sys/KernelLauncher.device.hh"
++#include "corecel/sys/KernelParamCalculator.device.hh"
++#include "corecel/sys/Stream.hh"
++#include "corecel/sys/Thrust.device.hh"
++#include "celeritas/Units.hh"
++
++#include "StepData.hh"
++
++namespace celeritas
++{
++namespace
++{
++//---------------------------------------------------------------------------//
++using StateRef = StepStateData<Ownership::reference, MemSpace::device>;
++
++struct AppendExecutor
++{
++    StateRef state;
++    CellGrid const* grids;
++    size_type num_grids;
++    CellEntry* entries;
++    size_type capacity;
++    size_type* counts;  // entries, entries that did not fit, indices out of range
++    double window;
++    double digi;
++    bool keep_steps;
++
++    CELER_FUNCTION void operator()(ThreadId tid)
++    {
++#if CELER_DEVICE_COMPILE
++        TrackSlotId const slot{tid.unchecked_get()};
++        auto& det = state.data.detector_id[slot];
++        if (!det || !(det.unchecked_get() < num_grids))
++            return;
++        CellGrid const grid = grids[det.unchecked_get()];
++        if (grid.type == 0)
++            return;
++
++        auto const& pre = state.data.points[StepPoint::pre];
++        auto const& post = state.data.points[StepPoint::post];
++        unsigned int const nav = pre.volume_id[slot].unchecked_get();
++        vecgeom::Transformation3D to_local;
++        vecgeom::NavStateIndex(nav).TopMatrix(to_local);
++
++        Real3 const a = pre.pos[slot], b = post.pos[slot];
++        vecgeom::Vector3D<double> const mid(0.5 * (a[0] + b[0]),
++                                            0.5 * (a[1] + b[1]),
++                                            0.5 * (a[2] + b[2]));
++        auto const local = to_local.Transform(mid);
++        int const axis = grid.type == 1 ? 1 : 2;
++        // DD4hep: bin of a position on a grid with one cell centred on zero
++        int const i = static_cast<int>(
++            floor((local[0] + 0.5 * grid.size[0]) / grid.size[0]));
++        int const j = static_cast<int>(
++            floor((local[axis] + 0.5 * grid.size[1]) / grid.size[1]));
++        if (i < -32768 || i > 32767 || j < -32768 || j > 32767)
++        {
++            atomic_add(counts + 2, size_type{1});
++            return;
++        }
++
++        // Window as in the output file: time and cell centre in single precision
++        vecgeom::Vector3D<double> center(i * grid.size[0], 0, 0);
++        center[axis] = j * grid.size[1];
++        auto const global = to_local.InverseTransform(center);
++        double r2 = 0;
++        for (int k = 0; k < 3; ++k)
++        {
++            double const mm = static_cast<float>(10 * global[k]);
++            r2 += mm * mm;
++        }
++        float const time
++            = static_cast<float>(post.time[slot] / (1e-9 * units::second));
++        // 0: inside the time cut of the calorimeter digitisation (DDCaloDigi:
++        // speed of light and offset as there), 1: later, 2: past the window
++        unsigned int const when
++            = time - sqrt(r2) / 299.792458 > window             ? 2u
++              : time - (static_cast<float>(sqrt(r2)) / 300 - 0.1) < digi ? 0u
++                                                                 : 1u;
++
++        size_type const at = atomic_add(counts, size_type{1});
++        if (at >= capacity)
++        {
++            atomic_add(counts + 1, size_type{1});
++            return;
++        }
++        CellEntry e;
++        e.place = (static_cast<std::uint64_t>(nav) << 32)
++                  | (static_cast<std::uint64_t>(static_cast<std::uint16_t>(i))
++                     << 16)
++                  | static_cast<std::uint16_t>(j);
++        e.owner = 0x80000000u
++                  | (state.data.primary_id[slot].unchecked_get() << 2)
++                  | when;
++        e.steps = 1;
++        e.energy = state.data.energy_deposition[slot].value();
++        e.time = time;
++        e.unused = 0;
++        entries[at] = e;
++        if (!keep_steps)
++        {
++            det = {};
++        }
++#else
++        (void)tid;
++#endif
++    }
++};
++
++struct SetOwner
++{
++    int const* owners;
++    size_type first;
++    __host__ __device__ CellEntry operator()(CellEntry e) const
++    {
++        if (e.owner & 0x80000000u)
++        {
++            size_type const primary = (e.owner & 0x7fffffffu) >> 2;
++            e.owner = (static_cast<std::uint32_t>(owners[primary - first]) << 2)
++                      | (e.owner & 3u);
++        }
++        return e;
++    }
++};
++
++struct KeyLess
++{
++    __host__ __device__ bool
++    operator()(CellEntry const& a, CellEntry const& b) const
++    {
++        return a.place != b.place ? a.place < b.place : a.owner < b.owner;
++    }
++};
++
++struct KeySame
++{
++    __host__ __device__ bool
++    operator()(CellEntry const& a, CellEntry const& b) const
++    {
++        return a.place == b.place && a.owner == b.owner;
++    }
++};
++
++struct Add
++{
++    __host__ __device__ CellEntry operator()(CellEntry a,
++                                             CellEntry const& b) const
++    {
++        a.steps += b.steps;
++        a.energy += b.energy;
++        a.time = a.time < b.time ? a.time : b.time;
++        return a;
++    }
++};
++}  // namespace
++
++//---------------------------------------------------------------------------//
++struct CellTally::Impl
++{
++    DeviceVector<CellGrid> grids;
++    DeviceVector<CellEntry> entries;
++    DeviceVector<CellEntry> sums;
++    DeviceVector<size_type> counts;
++    double window{0};
++    double digi{0};
++    bool keep_steps{false};
++    size_type bound{0};  //!< Upper limit of the entries in use
++    StreamId stream;
++
++    void set_count(size_type n)
++    {
++        std::vector<size_type> const now{n, 0, 0};
++        counts.copy_to_device(make_span(now));
++        bound = n;
++    }
++};
++
++CellTally::CellTally(std::vector<CellGrid> const& grids,
++                     size_type capacity,
++                     double window,
++                     double digi,
++                     bool keep_steps)
++    : impl_(new Impl)
++{
++    impl_->grids = DeviceVector<CellGrid>(grids.size());
++    impl_->grids.copy_to_device(make_span(grids));
++    impl_->entries = DeviceVector<CellEntry>(capacity);
++    impl_->sums = DeviceVector<CellEntry>(capacity);
++    impl_->counts = DeviceVector<size_type>(3);
++    impl_->set_count(0);
++    impl_->window = window;
++    impl_->digi = digi;
++    impl_->keep_steps = keep_steps;
++}
++
++CellTally::~CellTally() = default;
++
++//---------------------------------------------------------------------------//
++size_type CellTally::count()
++{
++    celeritas::device().stream(impl_->stream).sync();
++    std::vector<size_type> n(3);
++    impl_->counts.copy_to_host(make_span(n));
++    CELER_VALIDATE(n[1] == 0 && n[2] == 0,
++                   << n[1] << " deposits did not fit into the cell buffer and "
++                   << n[2] << " have a cell index out of range");
++    return n[0];
++}
++
++//---------------------------------------------------------------------------//
++//! Sum equal keys in place and return the number of entries left
++size_type CellTally::reduce()
++{
++    size_type const n = this->count();
++    if (n == 0)
++    {
++        return 0;
++    }
++    DeviceVector<int> owners(owners_.size());
++    owners.copy_to_device(make_span(std::as_const(owners_)));
++    CellEntry* first = impl_->entries.device_ref().data();
++    CellEntry* sums = impl_->sums.device_ref().data();
++    auto policy = thrust_execute_on(impl_->stream);
++    thrust::transform(policy,
++                      first,
++                      first + n,
++                      first,
++                      SetOwner{owners.device_ref().data(), first_primary_});
++    thrust::sort(policy, first, first + n, KeyLess{});
++    // The key is part of the entry: each sum carries the key of its group
++    auto end = thrust::reduce_by_key(policy,
++                                     first,
++                                     first + n,
++                                     first,
++                                     thrust::make_discard_iterator(),
++                                     sums,
++                                     KeySame{},
++                                     Add{});
++    size_type const m = end.second - sums;
++    celeritas::device().stream(impl_->stream).sync();
++    impl_->entries.swap(impl_->sums);
++    impl_->set_count(m);
++    return m;
++}
++
++//---------------------------------------------------------------------------//
++//! Move the first entries to the host and start again
++void CellTally::spill(size_type n)
++{
++    if (n > 0)
++    {
++        auto const old = spilled_.size();
++        spilled_.resize(old + n);
++        auto const err = cudaMemcpy(spilled_.data() + old,
++                                    impl_->entries.device_ref().data(),
++                                    n * sizeof(CellEntry),
++                                    cudaMemcpyDeviceToHost);
++        CELER_VALIDATE(err == cudaSuccess, << "copy of the cells failed");
++    }
++    impl_->set_count(0);
++}
++
++//---------------------------------------------------------------------------//
++void CellTally::append(StepStateDeviceRef const& state)
++{
++    impl_->stream = state.stream_id;
++    size_type const capacity = impl_->entries.size();
++    CELER_VALIDATE(2 * state.size() <= capacity,
++                   << "cell buffer of " << capacity << " entries for "
++                   << state.size() << " track slots");
++    if (impl_->bound + state.size() > capacity)
++    {
++        impl_->bound = this->count();
++        if (impl_->bound + state.size() > capacity)
++        {
++            ++num_early_;
++            if (size_type const n = this->reduce(); n > capacity / 2)
++            {
++                this->spill(n);
++            }
++        }
++    }
++    impl_->bound += state.size();
++
++    AppendExecutor execute{state,
++                           impl_->grids.device_ref().data(),
++                           static_cast<size_type>(impl_->grids.size()),
++                           impl_->entries.device_ref().data(),
++                           capacity,
++                           impl_->counts.device_ref().data(),
++                           impl_->window,
++                           impl_->digi,
++                           impl_->keep_steps};
++    static KernelLauncher<AppendExecutor> const launch("cell-append");
++    launch(state.size(), state.stream_id, execute);
++}
++
++//---------------------------------------------------------------------------//
++std::vector<CellEntry> CellTally::finish()
++{
++    if (impl_->stream && !owners_.empty())
++    {
++        this->spill(this->reduce());
++    }
++    owners_.clear();
++    return std::exchange(spilled_, {});
++}
++}  // namespace celeritas
+diff --git a/src/celeritas/user/CellTally.hh b/src/celeritas/user/CellTally.hh
+new file mode 100644
+index 0000000..6c66aad
+--- /dev/null
++++ b/src/celeritas/user/CellTally.hh
+@@ -0,0 +1,80 @@
++//------------------------------- -*- C++ -*- -------------------------------//
++// Geant5 addition to Celeritas 0.7.1. SPDX-License-Identifier: (Apache-2.0 OR MIT)
++//! \file celeritas/user/CellTally.hh
++//! Sum energy deposits per readout cell, truth owner and time window on the device.
++//---------------------------------------------------------------------------//
++#pragma once
++
++#include <cstdint>
++#include <memory>
++#include <vector>
++
++#include "corecel/Types.hh"
++
++namespace celeritas
++{
++template<Ownership W, MemSpace M>
++struct StepStateData;
++
++//! Grid of a detector in the local frame of its volumes, in cm
++struct CellGrid
++{
++    int type{0};  //!< 0: not summed, 1: XY, 2: XZ
++    double size[2]{0, 0};
++};
++
++//! One deposit, or the sum over the steps of one key
++struct CellEntry
++{
++    std::uint64_t place;  //!< Navigation index (32 bits), two grid indices (16 each)
++    std::uint32_t owner;  //!< Bits 0-1: time class; bits 2-30: owner; bit 31: still a primary
++    std::uint32_t steps;
++    double energy;  //!< [MeV]
++    float time;  //!< [ns], earliest
++    float unused;
++};
++
++class CellTally
++{
++  public:
++    using StepStateDeviceRef
++        = StepStateData<Ownership::reference, MemSpace::device>;
++
++    // Grids by detector ID, number of entries in the buffer, readout window in ns,
++    // time cut of the digitisation in ns
++    CellTally(std::vector<CellGrid> const& grids,
++              size_type capacity,
++              double window,
++              double digi,
++              bool keep_steps);
++    ~CellTally();
++
++    // Enqueue: move the deposits of this step from the selection to the buffer
++    void append(StepStateDeviceRef const& state);
++
++    // Owner of the next primary
++    void push_owner(size_type primary, int owner);
++
++    // Sum the buffer and return it. The caller merges equal keys.
++    std::vector<CellEntry> finish();
++
++    //! Times the buffer was summed or emptied before the end of a batch
++    size_type num_early() const { return num_early_; }
++
++    // Placed volumes from the world down to the volume (host)
++    static std::vector<unsigned int> placed_volumes(unsigned int nav_index);
++
++  private:
++    struct Impl;
++    std::unique_ptr<Impl> impl_;
++    std::vector<int> owners_;
++    size_type first_primary_{0};
++    size_type num_early_{0};
++    std::vector<CellEntry> spilled_;
++
++    size_type count();
++    size_type reduce();
++    void spill(size_type);
++};
++
++}  // namespace celeritas
+diff --git a/src/celeritas/user/StepCollector.cc b/src/celeritas/user/StepCollector.cc
+index 7446e52..d9fd6e4 100644
+--- a/src/celeritas/user/StepCollector.cc
++++ b/src/celeritas/user/StepCollector.cc
+@@ -56,7 +56,11 @@ StepCollector::StepCollector(SPConstCoreGeo geo,
+     CELER_EXPECT(action_registry);
+ 
+     params_ = std::make_shared<detail::StepParams>(
+-        aux_registry->next_id(), *geo, *volume, callbacks);
++        aux_registry->next_id(),
++        *geo,
++        *volume,
++        callbacks,
++        action_registry->find_action("gamma-nuclear"));
+     aux_registry->insert(params_);
+ 
+     if (this->selection().points[StepPoint::pre] || params_->has_detectors())
+diff --git a/src/celeritas/user/StepData.hh b/src/celeritas/user/StepData.hh
+index e410a9a..5db71fa 100644
+--- a/src/celeritas/user/StepData.hh
++++ b/src/celeritas/user/StepData.hh
+@@ -153,6 +153,13 @@ struct StepParamsData
+     //! Per-state volume instance size if volume_instance_ids selected
+     size_type num_volume_levels{0};
+ 
++    //! Geant5 patch: limit on t - r/c in native units of time (zero: none)
++    real_type late_limit{0};
++
++    //! Geant5 patch: interaction that Geant4 finishes, and its reserved ID
++    ActionId onload_action;
++    DetectorId onload_detector;
++
+     //// METHODS ////
+ 
+     //! Whether the data is assigned
+@@ -170,6 +177,9 @@ struct StepParamsData
+         detector = other.detector;
+         nonzero_energy_deposition = other.nonzero_energy_deposition;
+         num_volume_levels = other.num_volume_levels;
++        late_limit = other.late_limit;
++        onload_action = other.onload_action;
++        onload_detector = other.onload_detector;
+         return *this;
+     }
+ };
+diff --git a/src/celeritas/user/StepDump.cc b/src/celeritas/user/StepDump.cc
+new file mode 100644
+index 0000000..ecad825
+--- /dev/null
++++ b/src/celeritas/user/StepDump.cc
+@@ -0,0 +1,150 @@
++// Geant5 addition to Celeritas 0.7.1. SPDX-License-Identifier: (Apache-2.0 OR MIT)
++//! \file celeritas/user/StepDump.cc
++// Record (92 bytes, little endian): int32 event, track, parent, pdg, action (see <prefix>actions.txt), step number,
++// volume (see <prefix>volumes_<stream>.txt); float kinetic energy before and after, deposit (MeV), length (mm),
++// direction before [3], direction after [3], position before [3], position after [3] (mm).
++#include "StepDump.hh"
++
++#include <cstdint>
++#include <cstdlib>
++#include <fstream>
++#include <unordered_map>
++#include <VecGeom/management/GeoManager.h>
++#include <VecGeom/navigation/NavStateIndex.h>
++#include <VecGeom/volumes/LogicalVolume.h>
++#include <VecGeom/volumes/PlacedVolume.h>
++
++#include "corecel/Assert.hh"
++#include "corecel/data/CollectionStateStore.hh"
++#include "corecel/sys/ActionRegistry.hh"
++#include "celeritas/Quantities.hh"
++#include "celeritas/UnitTypes.hh"
++#include "celeritas/global/CoreParams.hh"
++#include "celeritas/phys/ParticleParams.hh"
++
++#include "StepData.hh"
++
++namespace celeritas
++{
++namespace
++{
++struct Record
++{
++    std::int32_t event, track, parent, pdg, action, step, volume;
++    float before, after, deposit, length;
++    float dir0[3], dir1[3], pos0[3], pos1[3];
++};
++static_assert(sizeof(Record) == 92);
++}  // namespace
++
++struct StepDump::Stream
++{
++    std::FILE* file{nullptr};
++    std::vector<int> pdg;
++    std::unordered_map<unsigned, int> volumes;  // by navigation index
++    std::unordered_map<std::string, int> names;
++    std::ofstream list;
++    std::vector<Record> out;
++
++    int volume(unsigned nav)
++    {
++        auto [it, fresh] = volumes.try_emplace(nav, -1);
++        if (fresh)
++        {
++            vecgeom::NavStateIndex const state(nav);
++            auto const* pv = state.Top();
++            std::string const name = pv ? pv->GetLogicalVolume()->GetName() : "outside";
++            auto [n, is_new] = names.try_emplace(name, int(names.size()));
++            if (is_new)
++                list << n->second << " " << name << std::endl;
++            it->second = n->second;
++        }
++        return it->second;
++    }
++    template<class S>
++    void write(S const& d)
++    {
++        out.clear();
++        for (auto i : range(TrackSlotId{d.track_id.size()}))
++        {
++            if (!d.track_id[i])
++                continue;
++            auto const& a = d.points[StepPoint::pre];
++            auto const& b = d.points[StepPoint::post];
++            Record r;
++            r.event = d.event_id[i].unchecked_get();
++            r.track = d.track_id[i].unchecked_get();
++            r.parent = d.parent_id[i] ? int(d.parent_id[i].unchecked_get()) : -1;
++            r.pdg = pdg[d.particle_id[i].get()];
++            r.action = d.post_step_action_id[i] ? int(d.post_step_action_id[i].get()) : -1;
++            r.step = d.track_step_count[i];
++            r.volume = a.volume_id[i] ? this->volume(a.volume_id[i].unchecked_get()) : -1;
++            r.before = a.energy[i].value();
++            r.after = b.energy[i].value();
++            r.deposit = d.energy_deposition[i].value();
++            r.length = d.step_length[i] / units::millimeter;
++            for (int k = 0; k < 3; ++k)
++            {
++                r.dir0[k] = a.dir[i][k];
++                r.dir1[k] = b.dir[i][k];
++                r.pos0[k] = a.pos[i][k] / units::millimeter;
++                r.pos1[k] = b.pos[i][k] / units::millimeter;
++            }
++            out.push_back(r);
++        }
++        CELER_VALIDATE(std::fwrite(out.data(), sizeof(Record), out.size(), file)
++                           == out.size(),
++                       << "cannot write the step record");
++    }
++};
++
++StepDump::StepDump(std::string prefix, CoreParams const& core, size_type n)
++    : prefix_(std::move(prefix))
++{
++    std::ofstream actions(prefix_ + "actions.txt");
++    auto const& reg = *core.action_reg();
++    for (auto i : range(ActionId{reg.num_actions()}))
++        actions << i.get() << " " << reg.id_to_label(i) << "\n";
++    auto const& par = *core.particle();
++    for (size_type s = 0; s < n; ++s)
++    {
++        auto st = std::make_unique<Stream>();
++        std::string const id = std::to_string(s);
++        st->file = std::fopen((prefix_ + "steps_" + id + ".bin").c_str(), "wb");
++        CELER_VALIDATE(st->file, << "cannot write " << prefix_);
++        st->list.open(prefix_ + "volumes_" + id + ".txt");
++        for (auto p : range(ParticleId{par.size()}))
++            st->pdg.push_back(par.id_to_pdg(p).get());
++        streams_.push_back(std::move(st));
++    }
++}
++
++StepDump::~StepDump()
++{
++    for (auto& s : streams_)
++        std::fclose(s->file);
++}
++
++StepSelection StepDump::selection() const
++{
++    auto s = StepSelection::all();
++    for (auto& p : s.points)
++        p.volume_instance_ids = false;
++    s.points[StepPoint::post].volume_id = false;
++    return s;
++}
++
++void StepDump::process_steps(HostStepState state)
++{
++    streams_[state.stream_id.get()]->write(state.steps.data);
++}
++
++void StepDump::process_steps(DeviceStepState state)
++{
++    auto& s = *streams_[state.stream_id.get()];
++    StepStateDataImpl<Ownership::value, MemSpace::host> host;
++    auto ref = state.steps.data;  // a reference: the assignment wants a nonconst one
++    host = ref;
++    s.write(host);
++}
++}  // namespace celeritas
+diff --git a/src/celeritas/user/StepDump.hh b/src/celeritas/user/StepDump.hh
+new file mode 100644
+index 0000000..0965fa7
+--- /dev/null
++++ b/src/celeritas/user/StepDump.hh
+@@ -0,0 +1,32 @@
++// Geant5 addition to Celeritas 0.7.1. SPDX-License-Identifier: (Apache-2.0 OR MIT)
++//! \file celeritas/user/StepDump.hh
++//! Every step of every track in a binary file (G5_CELER_STEPDUMP=<prefix>), for a comparison with Geant4.
++#pragma once
++
++#include <cstdio>
++#include <memory>
++#include <string>
++#include <vector>
++
++#include "StepInterface.hh"
++
++namespace celeritas
++{
++class CoreParams;
++
++class StepDump final : public StepInterface
++{
++  public:
++    StepDump(std::string prefix, CoreParams const& core, size_type streams);
++    ~StepDump();
++    Filters filters() const final { return {}; }
++    StepSelection selection() const final;
++    void process_steps(HostStepState) final;
++    void process_steps(DeviceStepState) final;
++
++  private:
++    struct Stream;
++    std::string prefix_;
++    std::vector<std::unique_ptr<Stream>> streams_;
++};
++}  // namespace celeritas
+diff --git a/src/celeritas/user/detail/StepGatherExecutor.hh b/src/celeritas/user/detail/StepGatherExecutor.hh
+index 9ec7ca9..b07845f 100644
+--- a/src/celeritas/user/detail/StepGatherExecutor.hh
++++ b/src/celeritas/user/detail/StepGatherExecutor.hh
+@@ -6,9 +6,12 @@
+ //---------------------------------------------------------------------------//
+ #pragma once
+ 
++#include <cmath>
++
+ #include "corecel/Assert.hh"
+ #include "corecel/Macros.hh"
+ #include "corecel/Types.hh"
++#include "celeritas/Constants.hh"
+ #include "celeritas/global/CoreTrackView.hh"
+ #include "celeritas/user/StepData.hh"
+ 
+@@ -69,6 +72,32 @@ CELER_FUNCTION void StepGatherExecutor<P>::operator()(
+         }
+     }
+ 
++    if constexpr (P == StepPoint::post)
++    {
++        // Geant5 patch: a track that Geant4 finishes, in any volume
++        auto const sim = track.sim();
++        if (this->params.onload_action && this->params.onload_detector
++            && sim.status() == TrackStatus::killed
++            && sim.post_step_action() == this->params.onload_action)
++        {
++            this->state.data.detector_id[track.track_slot_id()]
++                = this->params.onload_detector;
++            this->fill(track);
++            return;
++        }
++        if (this->params.late_limit > 0 && sim.status() == TrackStatus::alive)
++        {
++            auto const pos = track.geometry().pos();
++            real_type const r = std::sqrt(pos[0] * pos[0] + pos[1] * pos[1]
++                                          + pos[2] * pos[2]);
++            if (sim.time() - r / constants::c_light > this->params.late_limit)
++            {
++                // The status is changed after the interaction of this step
++                track.sim().status(TrackStatus::killed);
++            }
++        }
++    }
++
+     if (!this->params.detector.empty())
+     {
+         // Apply detector filter at beginning of step (volume in which we're
+@@ -147,8 +176,9 @@ CELER_FUNCTION void StepGatherExecutor<P>::fill(
+         SGL_SET_IF_SELECTED(points[P].pos, geo.pos());
+         SGL_SET_IF_SELECTED(points[P].dir, geo.dir());
+         SGL_SET_IF_SELECTED(points[P].volume_id,
+-                            geo.is_outside() ? ImplVolumeId{}
+-                                             : geo.impl_volume_id());
++                            geo.is_outside()      ? ImplVolumeId{}
++                            : P == StepPoint::pre ? ImplVolumeId{geo.nav_index()}
++                                                  : geo.impl_volume_id());
+ 
+         if (this->params.selection.points[P].volume_instance_ids)
+         {
+diff --git a/src/celeritas/user/detail/StepParams.cc b/src/celeritas/user/detail/StepParams.cc
+index c05d58c..45be618 100644
+--- a/src/celeritas/user/detail/StepParams.cc
++++ b/src/celeritas/user/detail/StepParams.cc
+@@ -6,6 +6,12 @@
+ //---------------------------------------------------------------------------//
+ #include "StepParams.hh"
+ 
++#include <cstdlib>
++#include <string>
++
++#include "celeritas/UnitTypes.hh"
++#include "celeritas/Units.hh"
++
+ #include "corecel/io/Label.hh"
+ #include "geocel/VolumeCollectionBuilder.hh"
+ #include "geocel/VolumeParams.hh"
+@@ -24,7 +30,8 @@ namespace detail
+ StepParams::StepParams(AuxId aux_id,
+                        CoreGeoParams const& geo,
+                        VolumeParams const& volume_params,
+-                       VecInterface const& callbacks)
++                       VecInterface const& callbacks,
++                       ActionId onload_action)
+     : aux_id_{aux_id}
+ {
+     CELER_EXPECT(aux_id_);
+@@ -98,6 +105,10 @@ StepParams::StepParams(AuxId aux_id,
+     mirror_ = ParamsDataStore{[&] {
+         HostVal<StepParamsData> host_data;
+         host_data.selection = selection;
++        if (char const* v = std::getenv("G5_CELER_LATE_LIMIT"))
++        {
++            host_data.late_limit = std::stod(v) * units::nanosecond;
++        }
+ 
+         if (!detector_map.empty())
+         {
+@@ -105,6 +116,11 @@ StepParams::StepParams(AuxId aux_id,
+                 = build_volume_collection<DetectorId>(geo, vol_to_det);
+             host_data.nonzero_energy_deposition = nonzero_energy_deposition;
+             CELER_ASSERT(!host_data.detector.empty());
++            if (onload_action)
++            {
++                host_data.onload_action = onload_action;
++                host_data.onload_detector = id_cast<DetectorId>(detector_map.size());
++            }
+         }
+ 
+         if (selection.points[StepPoint::pre].volume_instance_ids
+diff --git a/src/celeritas/user/detail/StepParams.hh b/src/celeritas/user/detail/StepParams.hh
+index b7f0ac7..f917d10 100644
+--- a/src/celeritas/user/detail/StepParams.hh
++++ b/src/celeritas/user/detail/StepParams.hh
+@@ -43,7 +43,8 @@ class StepParams : public AuxParams<StepParamsData, StepStateData>
+     StepParams(AuxId aux_id,
+                CoreGeoParams const& geo,
+                VolumeParams const& volume,
+-               VecInterface const& interfaces);
++               VecInterface const& interfaces,
++               ActionId onload_action = {});
+ 
+     //!@{
+     //! \name Aux interface
+diff --git a/src/ddceler/CelerPhysics.cc b/src/ddceler/CelerPhysics.cc
+index b37fbe1..bce5363 100644
+--- a/src/ddceler/CelerPhysics.cc
++++ b/src/ddceler/CelerPhysics.cc
+@@ -6,21 +6,35 @@
+ //---------------------------------------------------------------------------//
+ #include "CelerPhysics.hh"
+ 
++#include <cstdlib>
++#include <exception>
++#include <string>
+ #include <utility>
+ #include <DD4hep/Detector.h>
+ #include <DD4hep/FieldTypes.h>
+ #include <DDG4/Factories.h>
+ #include <DDG4/Geant4ActionPhase.h>
++#include <DDG4/Geant4DetectorConstruction.h>
+ #include <DDG4/Geant4Kernel.h>
++#include <DDG4/Geant4RunAction.h>
++#include <G4FastSimulationPhysics.hh>
++#include <G4Region.hh>
++#include <G4RegionStore.hh>
+ 
+ #include "corecel/Config.hh"
+ 
+ #include "corecel/Assert.hh"
++#include "corecel/cont/Range.hh"
++#include "celeritas/Types.hh"
+ #include "corecel/io/Logger.hh"
+ #include "celeritas/field/FieldDriverOptions.hh"
+ #include "celeritas/field/LoadCovfieField.hh"
+ #include "celeritas/inp/Field.hh"
+ #include "accel/AlongStepFactory.hh"
++#include "accel/FastSimulationIntegration.hh"
++#include "accel/FastSimulationModel.hh"
++#include "accel/detail/IntegrationSingleton.hh"
++#include <G4Threading.hh>
+ #include "accel/TrackingManagerIntegration.hh"
+ 
+ using TMI = celeritas::TrackingManagerIntegration;
+@@ -176,6 +190,7 @@ CelerPhysics::CelerPhysics(Geant4Context* ctxt, std::string const& name)
+     declareProperty("IgnoreProcesses", ignore_processes_);
+     declareProperty("FieldMapFile", field_map_file_);
+     declareProperty("FieldMapType", field_map_type_);
++    declareProperty("Regions", regions_);
+ }
+ 
+ //---------------------------------------------------------------------------//
+@@ -203,7 +218,17 @@ SetupOptions CelerPhysics::make_options()
+     // Get field tracking parameters from DD4hep FieldSetup action
+     // These parameters are set in the steering file (runner.field.*)
+     dd4hep::sim::Geant4Action* field_action = nullptr;
+-    if (auto* config_phase = context()->kernel().getPhase("configure"))
++    // Geant5 patch: a multithreaded ddsim has no "configure" phase and getPhase throws.
++    dd4hep::sim::Geant4ActionPhase* config_phase = nullptr;
++    try
++    {
++        config_phase = context()->kernel().getPhase("configure");
++    }
++    catch (std::exception const&)
++    {
++        config_phase = nullptr;
++    }
++    if (config_phase)
+     {
+         // Find the MagFieldTrackingSetup action in the configure phase
+         for (auto const& [action, callback] : config_phase->members())
+@@ -255,6 +280,50 @@ SetupOptions CelerPhysics::make_options()
+     // Save diagnostic file to a unique name
+     opts.output_file = "ddceler.out.json";
+     opts.geometry_output_file = "ddceler.out.gdml";
++
++    // Geant5 patch: tuning and diagnostic options from the environment
++    auto env = [](char const* name) -> std::string {
++        char const* v = std::getenv(name);
++        return v ? std::string(v) : std::string();
++    };
++    if (auto v = env("G5_CELER_ACTION_TIMES"); !v.empty())
++        opts.action_times = (v != "0");
++    if (auto v = env("G5_CELER_AUTO_FLUSH"); !v.empty())
++        opts.auto_flush = static_cast<unsigned int>(std::stoul(v));
++    if (auto v = env("G5_CELER_STACK_FACTOR"); !v.empty())
++        opts.secondary_stack_factor = std::stod(v);
++    if (auto v = env("G5_CELER_IGNORE_ZERO_EDEP"); !v.empty())
++        opts.sd.ignore_zero_deposition = (v != "0");
++    if (auto v = env("G5_CELER_SD"); !v.empty())
++        opts.sd.enabled = (v != "0");
++    if (auto v = env("G5_CELER_SD_POST"); !v.empty())
++        opts.sd.locate_touchable_post = (v != "0");
++    if (auto v = env("G5_CELER_GDML"); v == "0")
++        opts.geometry_output_file.clear();
++    if (auto v = env("G5_CELER_NO_FIELD"); !v.empty() && v != "0")
++    {
++        // No field on the device: valid where every offloaded track stays outside
++        // the field volume (the ODD calorimeters lie outside the solenoid field).
++        opts.make_along_step = UniformAlongStepFactory([] {
++            inp::UniformField input;
++            input.strength = {0, 0, 0};
++            return input;
++        });
++    }
++    if (auto v = env("G5_CELER_OFFLOAD_FILE"); !v.empty())
++        opts.offload_output_file = v;
++    if (auto v = env("G5_CELER_PHYSICS_FILE"); !v.empty())
++        opts.physics_output_file = v;
++    if (auto v = env("G5_CELER_SLOT_DIAG"); !v.empty())
++        opts.slot_diagnostic_prefix = v;
++    if (auto v = env("G5_CELER_TRACK_ORDER"); !v.empty())
++    {
++        for (auto to : range(TrackOrder::size_))
++        {
++            if (v == to_cstring(to))
++                opts.track_order = to;
++        }
++    }
+     return opts;
+ }
+ 
+@@ -262,6 +331,22 @@ SetupOptions CelerPhysics::make_options()
+ 
+ void CelerPhysics::constructPhysics(G4VModularPhysicsList* physics)
+ {
++    if (!regions_.empty())
++    {
++        // Geant5 patch: region mode. Geant4 tracks e-, e+ and gamma until they
++        // enter one of the regions, where a fast simulation model hands them over.
++        auto* fast = new G4FastSimulationPhysics();
++        fast->ActivateFastSimulation("e-");
++        fast->ActivateFastSimulation("e+");
++        fast->ActivateFastSimulation("gamma");
++        physics->RegisterPhysics(fast);
++        FastSimulationIntegration::Instance().SetOptions(this->make_options());
++        // The master thread has no DD4hep run action: start Celeritas there from
++        // the Geant4 state change, as the tracking manager integration does.
++        detail::IntegrationSingleton::instance().register_auto_hooks();
++        return;
++    }
++
+     // Register Celeritas tracking manager
+     auto& tmi = TMI::Instance();
+     physics->RegisterPhysics(new TrackingManagerConstructor(&tmi));
+@@ -270,8 +355,65 @@ void CelerPhysics::constructPhysics(G4VModularPhysicsList* physics)
+     tmi.SetOptions(this->make_options());
+ }
+ 
++//---------------------------------------------------------------------------//
++/*!
++ * Geant5 patch: attach the Celeritas fast simulation model to regions, on
++ * every thread.
++ */
++class CelerRegions final : public dd4hep::sim::Geant4DetectorConstruction
++{
++  public:
++    CelerRegions(Geant4Context* ctxt, std::string const& name)
++        : dd4hep::sim::Geant4DetectorConstruction(ctxt, name)
++    {
++        declareProperty("Regions", regions_);
++    }
++
++    void constructSensitives(
++        dd4hep::sim::Geant4DetectorConstructionContext*) final
++    {
++        for (auto const& name : regions_)
++        {
++            G4Region* region = G4RegionStore::GetInstance()->GetRegion(name);
++            CELER_VALIDATE(region, << "no Geant4 region '" << name << "'");
++            // The fast simulation manager of the region owns the model
++            new FastSimulationModel(region);
++        }
++    }
++
++  private:
++    std::vector<std::string> regions_;
++};
++
++//---------------------------------------------------------------------------//
++/*!
++ * Geant5 patch: start and end Celeritas with the run, for the region mode.
++ */
++class CelerRegionRun final : public dd4hep::sim::Geant4RunAction
++{
++  public:
++    CelerRegionRun(Geant4Context* ctxt, std::string const& name)
++        : dd4hep::sim::Geant4RunAction(ctxt, name)
++    {
++    }
++    // Workers only: the master (or the single thread of a sequential run) is
++    // handled by the state hook registered in constructPhysics.
++    void begin(G4Run const* run) final
++    {
++        if (G4Threading::IsWorkerThread())
++            FastSimulationIntegration::Instance().BeginOfRunAction(run);
++    }
++    void end(G4Run const* run) final
++    {
++        if (G4Threading::IsWorkerThread())
++            FastSimulationIntegration::Instance().EndOfRunAction(run);
++    }
++};
++
+ //---------------------------------------------------------------------------//
+ }  // namespace dd
+ }  // namespace celeritas
+ 
+ DECLARE_GEANT4ACTION_NS(celeritas::dd, CelerPhysics)
++DECLARE_GEANT4ACTION_NS(celeritas::dd, CelerRegions)
++DECLARE_GEANT4ACTION_NS(celeritas::dd, CelerRegionRun)
+diff --git a/src/ddceler/CelerPhysics.hh b/src/ddceler/CelerPhysics.hh
+index 505b93d..48ce84d 100644
+--- a/src/ddceler/CelerPhysics.hh
++++ b/src/ddceler/CelerPhysics.hh
+@@ -39,6 +39,8 @@ class CelerPhysics final : public dd4hep::sim::Geant4PhysicsList
+     std::vector<std::string> ignore_processes_;
+     std::string field_map_file_;
+     std::string field_map_type_{"cartesian"};
++    //! Geant5 patch: offload only on entry to these regions (fast simulation hook)
++    std::vector<std::string> regions_;
+ 
+     // Make options for Celeritas tracking manager
+     SetupOptions make_options();
+diff --git a/src/geocel/vg/VecgeomTrackView.hh b/src/geocel/vg/VecgeomTrackView.hh
+index 50b3cae..dbd5acb 100644
+--- a/src/geocel/vg/VecgeomTrackView.hh
++++ b/src/geocel/vg/VecgeomTrackView.hh
+@@ -192,6 +192,14 @@ class VecgeomTrackView
+ 
+     //!@{
+     //! Referenced thread-local data
++  public:
++    //! Geant5 patch: index of the placement
++    CELER_FUNCTION unsigned int nav_index() const
++    {
++        return vgstate_.GetNavIndex();
++    }
++
++  private:
+     VgNavState& vgstate_;
+     VgNavState& vgnext_;
+     Real3& pos_;

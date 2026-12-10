@@ -9,7 +9,10 @@
 #               profile-guided build must share them: GCC finds the profile by these paths)
 #   V_PROFILE   1: the build needs the profile tar file G5_PROFILE_TAR
 #   V_PRELOAD_G4  1: the run preloads the Geant4 libraries of the build
-#   V_DD_PATCH  one more DD4hep patch, path in the repository
+#   V_DD_PATCH  more DD4hep patches, paths in the repository separated by spaces
+#   V_LATE      stop tracks past this retarded time in ns (--late-limit of bench/bench.py): changes the
+#               output past the readout window: the reference of a bitwise gate needs the same limit
+#   V_WALK      gamma, neutron or both: --slab-walk of bench/bench.py (docs/benchmarks/integrate_out.md)
 #   V_G4_TAR    a Geant4 install prefix made outside the build (post-link layout), as a tar
 #               file holding bo-<variant>-g4; the DD4hep is that of V_BUILD_OF
 # No variant but the two znver3 ones changes -march, -ffp-contract or the math flags. Whether
@@ -17,10 +20,12 @@
 # Every variant but `image` and `image-tbbmalloc` carries the exact patches of stack/patches
 # (the reference `combined` is that build with the image's flags).
 variant() {
+    V_LATE=""; V_WALK=""
     V_CXX=""; V_LD=""; V_CMAKE=""; V_BUILD_OF=""; V_PRELOAD=""; V_RUN_ENV=""; V_TREE="$1"; V_PROFILE=""; V_PRELOAD_G4=""; V_G4_TAR=""; V_IMAGE=""; V_DD_PATCH=""
     local nointerp="-fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt"
     local tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
     local nameorder=stack/patches/dd4hep/sd-construction-by-name.patch
+    local tracks=stack/patches/dd4hep/truth-handler-track-arrays.patch
     case "$1" in
     combined) ;;
     # the image build as shipped (no exact patches), and the same under the TBB allocator
@@ -87,6 +92,27 @@ variant() {
          V_CXX="$nointerp -fprofile-use -fprofile-correction -Wno-missing-profile -Wno-error=coverage-mismatch" ;;
     pgo-tlsp-name) V_BUILD_OF=pgo-tls-name; V_PRELOAD_G4=1 ;;
     pgo-tlsp-name-tbbmalloc) V_BUILD_OF=pgo-tls-name; V_PRELOAD_G4=1; V_PRELOAD=$tbb ;;
+    # Idea X19: the truth handler with an array of track records, on the combined build and on the full stack
+    tracks) V_DD_PATCH=$tracks ;;
+    pgo-tls-name-tracks) V_TREE=pgo; V_PROFILE=1; V_LD="-Wl,-Bsymbolic-functions"; V_DD_PATCH="$nameorder $tracks"
+         V_CMAKE="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DGEANT4_BUILD_TLS_MODEL=initial-exec -DDD4HEP_IGNORE_GEANT4_TLS=True"
+         V_CXX="$nointerp -fprofile-use -fprofile-correction -Wno-missing-profile -Wno-error=coverage-mismatch" ;;
+    pgo-tlsp-name-tracks-tbbmalloc-w25-walk) V_BUILD_OF=pgo-tls-name-tracks; V_PRELOAD_G4=1; V_PRELOAD=$tbb; V_LATE=25.5; V_WALK=both ;;
+    pgo-tlsp-name-tracks-tbbmalloc) V_BUILD_OF=pgo-tls-name-tracks; V_PRELOAD_G4=1; V_PRELOAD=$tbb ;;
+    # The full stack with the time limit of the 25 ns readout window (decision 0010,
+    # docs/benchmarks/readout_window.md).
+    pgo-tlsp-name-tbbmalloc-w25) V_BUILD_OF=pgo-tls-name; V_PRELOAD_G4=1; V_PRELOAD=$tbb; V_LATE=25.5 ;;
+    # The same with photons, or photons and neutrons, crossing the ECal slabs without a Geant4 step per plane.
+    pgo-tlsp-name-tbbmalloc-w25-walkg) V_BUILD_OF=pgo-tls-name; V_PRELOAD_G4=1; V_PRELOAD=$tbb; V_LATE=25.5; V_WALK=gamma ;;
+    pgo-tlsp-name-tbbmalloc-w25-walk) V_BUILD_OF=pgo-tls-name; V_PRELOAD_G4=1; V_PRELOAD=$tbb; V_LATE=25.5; V_WALK=both ;;
+    # The walk on the image build and on the combined build, without and with the time limit.
+    image-walk) V_IMAGE=1; V_WALK=both ;;
+    image-w25) V_IMAGE=1; V_LATE=25.5 ;;
+    image-w25-walk) V_IMAGE=1; V_LATE=25.5; V_WALK=both ;;
+    combined-w25) V_BUILD_OF=combined; V_LATE=25.5 ;;
+    combined-walk) V_BUILD_OF=combined; V_WALK=both ;;
+    combined-w25-walk) V_BUILD_OF=combined; V_LATE=25.5; V_WALK=both ;;
+    pgo-tlsp-name-tbbmalloc-walk) V_BUILD_OF=pgo-tls-name; V_PRELOAD_G4=1; V_PRELOAD=$tbb; V_WALK=both ;;
     # (e) another allocator under the combined build: the TBB allocator that the image ships
     tbbmalloc) V_BUILD_OF=combined; V_PRELOAD=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2 ;;
     *) echo "unknown variant $1" >&2; return 1 ;;

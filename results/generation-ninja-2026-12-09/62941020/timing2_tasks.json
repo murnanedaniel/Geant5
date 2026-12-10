@@ -1,0 +1,242 @@
+{
+ "ninja": {
+  "log_MINT1.txt": {
+   "files": 498,
+   "time_s": {
+    "Born": 3040.267998547098,
+    "PS_Generation": 1680.8060802960001,
+    "Reals_evaluation": 224970.77128782897,
+    "MCsubtraction": 17428.604027482023,
+    "Counter_terms": 116544.10050857095,
+    "Integrated_CT": 59013.537289028995,
+    "Virtuals": 20050.864901127014,
+    "FxFx_cluster": 29296.87635625401,
+    "Nbody_prefactor": 149416.7750005181,
+    "N1body_prefactor": 230.9624694718,
+    "Adding_alphas_pdf": 1275.7164322390008,
+    "Reweight_scale": 0.0,
+    "Reweight_pdf": 0.0,
+    "Filling_plots": 0.0,
+    "Applying_cuts": 2767.153410014999,
+    "Sum_ident_contr": 219.97565722420012,
+    "Pick_unwgt": 0.0,
+    "Write_events": 0.0,
+    "AlphaS_dependencies": 823.2744713069993,
+    "Other_tasks": 10325.350979840017,
+    "Total": 637085.0366644306
+   },
+   "unit": {
+    "6": 301312,
+    "7": 565,
+    "1": 1
+   },
+   "loop_points": 301878,
+   "quadruple": 0,
+   "incomplete": 0
+  },
+  "log_MINT0.txt": {
+   "files": 498,
+   "time_s": {
+    "Born": 2940.863278136402,
+    "PS_Generation": 2095.9310723570015,
+    "Reals_evaluation": 189350.64231993692,
+    "MCsubtraction": 16476.084739748003,
+    "Counter_terms": 106124.38835458994,
+    "Integrated_CT": 52705.40655403102,
+    "Virtuals": 112860.4883626529,
+    "FxFx_cluster": 36142.699741057004,
+    "Nbody_prefactor": 141356.65477443082,
+    "N1body_prefactor": 272.89266543160005,
+    "Adding_alphas_pdf": 1773.0256230790003,
+    "Reweight_scale": 0.0,
+    "Reweight_pdf": 0.0,
+    "Filling_plots": 0.0,
+    "Applying_cuts": 3397.4925035510014,
+    "Sum_ident_contr": 315.03798776589963,
+    "Pick_unwgt": 0.0,
+    "Write_events": 0.0,
+    "AlphaS_dependencies": 1008.7491843260001,
+    "Other_tasks": 12410.531622307,
+    "Total": 679230.8901729799
+   },
+   "unit": {
+    "6": 1780502,
+    "7": 2686,
+    "9": 2,
+    "1": 3
+   },
+   "loop_points": 1783193,
+   "quadruple": 2,
+   "incomplete": 0
+  },
+  "log_MINT2.txt": {
+   "files": 273,
+   "time_s": {
+    "Born": 39.31563712914932,
+    "PS_Generation": 19.591228936570992,
+    "Reals_evaluation": 3365.88567452931,
+    "MCsubtraction": 229.32550719003598,
+    "Counter_terms": 1578.5541504915022,
+    "Integrated_CT": 808.7770138380723,
+    "Virtuals": 797.2662772838999,
+    "FxFx_cluster": 470.4907958291804,
+    "Nbody_prefactor": 2014.901107710785,
+    "N1body_prefactor": 2.9477476315192215,
+    "Adding_alphas_pdf": 13.017008721972804,
+    "Reweight_scale": 0.0,
+    "Reweight_pdf": 0.0,
+    "Filling_plots": 0.0,
+    "Applying_cuts": 33.195489508563696,
+    "Sum_ident_contr": 2.0431644026981806,
+    "Pick_unwgt": 0.011676251887205991,
+    "Write_events": 19.55097314839999,
+    "AlphaS_dependencies": 8.814245684187807,
+    "Other_tasks": 230.80976439000005,
+    "Total": 9634.497541199995
+   },
+   "unit": {
+    "6": 16806,
+    "7": 25
+   },
+   "loop_points": 16831,
+   "quadruple": 0,
+   "incomplete": 0
+  }
+ },
+ "present": {
+  "log_MINT1.txt": {
+   "files": 498,
+   "time_s": {
+    "Born": 3012.7433998289007,
+    "PS_Generation": 1640.5079544379994,
+    "Reals_evaluation": 222538.08770917196,
+    "MCsubtraction": 17184.223348721993,
+    "Counter_terms": 115218.12810443694,
+    "Integrated_CT": 58421.04580564001,
+    "Virtuals": 101323.751510194,
+    "FxFx_cluster": 29047.647928233968,
+    "Nbody_prefactor": 147838.68232753992,
+    "N1body_prefactor": 230.0257538366,
+    "Adding_alphas_pdf": 1247.7024467479996,
+    "Reweight_scale": 0.0,
+    "Reweight_pdf": 0.0,
+    "Filling_plots": 0.0,
+    "Applying_cuts": 2720.3738988089995,
+    "Sum_ident_contr": 218.33433288970002,
+    "Pick_unwgt": 0.0,
+    "Write_events": 0.0,
+    "AlphaS_dependencies": 809.4135344800004,
+    "Other_tasks": 10178.735977399998,
+    "Total": 711629.40462652
+   },
+   "unit": {
+    "1": 304527,
+    "9": 1655
+   },
+   "loop_points": 306182,
+   "quadruple": 1655,
+   "incomplete": 0
+  },
+  "log_MINT0.txt": {
+   "files": 498,
+   "time_s": {
+    "Born": 2593.613458636703,
+    "PS_Generation": 1977.4479077490012,
+    "Reals_evaluation": 164321.447869995,
+    "MCsubtraction": 14711.01336662099,
+    "Counter_terms": 93762.46767671798,
+    "Integrated_CT": 45543.50883297,
+    "Virtuals": 440074.7913319429,
+    "FxFx_cluster": 34598.27407548997,
+    "Nbody_prefactor": 126362.59714355803,
+    "N1body_prefactor": 265.5996955392002,
+    "Adding_alphas_pdf": 1665.7335921160002,
+    "Reweight_scale": 0.0,
+    "Reweight_pdf": 0.0,
+    "Filling_plots": 0.0,
+    "Applying_cuts": 3269.128138799001,
+    "Sum_ident_contr": 307.0308190048003,
+    "Pick_unwgt": 0.0,
+    "Write_events": 0.0,
+    "AlphaS_dependencies": 970.585270668001,
+    "Other_tasks": 11880.116573957002,
+    "Total": 942303.34966904
+   },
+   "unit": {
+    "1": 1774714,
+    "9": 7196,
+    "0": 1
+   },
+   "loop_points": 1781911,
+   "quadruple": 7197,
+   "incomplete": 0
+  },
+  "log_MINT2.txt": {
+   "files": 269,
+   "time_s": {
+    "Born": 39.0974759282461,
+    "PS_Generation": 19.234433810509003,
+    "Reals_evaluation": 3340.116863791858,
+    "MCsubtraction": 225.81694149771695,
+    "Counter_terms": 1569.4693791758673,
+    "Integrated_CT": 805.5964144742208,
+    "Virtuals": 5532.1926306456,
+    "FxFx_cluster": 460.1070167764582,
+    "Nbody_prefactor": 1999.8660541235802,
+    "N1body_prefactor": 2.8920313420188215,
+    "Adding_alphas_pdf": 12.637148425071803,
+    "Reweight_scale": 0.0,
+    "Reweight_pdf": 0.0,
+    "Filling_plots": 0.0,
+    "Applying_cuts": 32.47232906731719,
+    "Sum_ident_contr": 2.00302098626348,
+    "Pick_unwgt": 0.011158674957180004,
+    "Write_events": 19.112917423199995,
+    "AlphaS_dependencies": 8.524382547804004,
+    "Other_tasks": 225.58787562299992,
+    "Total": 14294.738456037996
+   },
+   "unit": {
+    "1": 17635,
+    "9": 79
+   },
+   "loop_points": 17714,
+   "quadruple": 79,
+   "incomplete": 0
+  }
+ },
+ "collier": {
+  "log_MINT2.txt": {
+   "files": 273,
+   "time_s": {
+    "Born": 39.346379843952036,
+    "PS_Generation": 19.641851169824005,
+    "Reals_evaluation": 3364.088881863911,
+    "MCsubtraction": 229.5029143387538,
+    "Counter_terms": 1582.3141158317087,
+    "Integrated_CT": 809.3824677316832,
+    "Virtuals": 772.8845798408001,
+    "FxFx_cluster": 471.12757439159,
+    "Nbody_prefactor": 2018.7374905839224,
+    "N1body_prefactor": 2.940697819834061,
+    "Adding_alphas_pdf": 12.980735913011289,
+    "Reweight_scale": 0.0,
+    "Reweight_pdf": 0.0,
+    "Filling_plots": 0.0,
+    "Applying_cuts": 33.15701580203305,
+    "Sum_ident_contr": 2.0292734359484,
+    "Pick_unwgt": 0.010958120228588003,
+    "Write_events": 19.519004067599997,
+    "AlphaS_dependencies": 8.751897225559802,
+    "Other_tasks": 230.3566381372001,
+    "Total": 9616.772163606003
+   },
+   "unit": {
+    "7": 16831
+   },
+   "loop_points": 16831,
+   "quadruple": 0,
+   "incomplete": 0
+  }
+ }
+}

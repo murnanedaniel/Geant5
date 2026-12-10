@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Was the option under test active in every run of a gate? Run it before physics_gate.py.
+
+  options_active.py --g4 <candidate g4 dir> --ref-g4 <stock g4 dir> --runs 1000 1002 ... --walk both --limit 25.5
+                    [--ref-summaries DIR --test-summaries DIR] [--events 64] [--json out.json]
+
+A candidate whose option never reached Geant4 is stock, and the gate passes it. For every run this tool asks for:
+  walk      the log of the run has the counters of each particle of --walk, with walks and planes above zero;
+  limit     in the raw Geant4 output of the run, no tracker or muon hit of the first --events events has a retarded
+            time t - |x|/c past the limit plus 0.5 ns, and the stock file of the same run has such hits. The limit is
+            read from the output because the line G5_WINDOW is printed when the action is deleted, which does not
+            happen in a run with several threads;
+  differs   with the summaries: the Geant4-level quantities of the run are not all equal to those of stock
+            (tracker_simhits, tracker_simhit_de, particles, calo_energy, paired by generator event).
+Exit code 0 only if every run meets every condition.
+"""
+import argparse
+import glob
+import json
+import os
+import re
+import sys
+
+C = 299.792458  # mm / ns
+QUANTITIES = ["tracker_simhits", "tracker_simhit_de", "particles", "calo_energy"]
+
+
+def late_hits(path, events, limit):
+    import awkward as ak
+    import numpy as np
+    import uproot
+    tree = uproot.open(path)["events"]
+    total, late, latest = 0, 0, 0.0
+    for name in tree.keys(recursive=False):
+        if "%s/%s.pathLength" % (name, name) not in tree or "%s/%s.time" % (name, name) not in tree:
+            continue
+        a = [ak.to_numpy(ak.flatten(tree["%s/%s.%s" % (name, name, v)].array(entry_stop=events)))
+             for v in ("time", "position.x", "position.y", "position.z")]
+        if not len(a[0]):
+            continue
+        t = a[0] - np.sqrt(a[1].astype(float) ** 2 + a[2].astype(float) ** 2 + a[3].astype(float) ** 2) / C
+        total += len(t)
+        late += int((t > limit).sum())
+        latest = max(latest, float(t.max()))
+    return total, late, latest
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--g4", required=True)
+    ap.add_argument("--ref-g4", required=True)
+    ap.add_argument("--runs", nargs="+", type=int, required=True)
+    ap.add_argument("--walk", choices=["gamma", "neutron", "both", "none"], required=True)
+    ap.add_argument("--limit", type=float, required=True)
+    ap.add_argument("--events", type=int, default=64)
+    ap.add_argument("--ref-summaries")
+    ap.add_argument("--test-summaries")
+    ap.add_argument("--json")
+    a = ap.parse_args()
+    particles = ["gamma", "neutron"] if a.walk == "both" else [] if a.walk == "none" else [a.walk]
+    tables = None
+    if a.ref_summaries and a.test_summaries:
+        import pandas as pd
+        tables = [pd.concat([pd.read_parquet(f) for f in sorted(glob.glob(os.path.join(d, "*.parquet")))])
+                  for d in (a.ref_summaries, a.test_summaries)]
+    out, good = [], True
+    for r in a.runs:
+        row = {"run": r}
+        with open(os.path.join(a.g4, "run_%d" % r, "ddsim.log"), errors="replace") as f:
+            log = f.read()
+        ok = True
+        for p in particles:
+            m = re.search(r"^G5_SLAB_WALK %s tracks=\d+ geant4_steps=\d+ walks=(\d+) planes_crossed=(\d+)" % p, log, re.M)
+            row["walks_" + p] = int(m.group(1)) if m else 0
+            ok = ok and bool(m) and int(m.group(1)) > 0 and int(m.group(2)) > 0
+        for side, d in (("test", a.g4), ("stock", a.ref_g4)):
+            n, late, latest = late_hits(os.path.join(d, "run_%d" % r, "edm4hep.root"), a.events, a.limit + 0.5)
+            row.update({side + "_hits": n, side + "_late_hits": late, side + "_latest_ns": round(latest, 3)})
+        ok = ok and row["test_hits"] > 0 and row["test_late_hits"] == 0 and row["stock_late_hits"] > 0
+        if tables:
+            x, y = (t[t["run"] == r].set_index("gen_event")[QUANTITIES].sort_index() for t in tables)
+            row["paired_events"] = len(x.index.intersection(y.index))
+            row["events_differing"] = {q: int((x[q] != y[q]).sum()) for q in QUANTITIES} if x.index.equals(y.index) else None
+            ok = ok and len(x) > 0 and row["events_differing"] is not None and min(row["events_differing"].values()) > 0
+        row["ok"] = ok
+        good = good and ok
+        out.append(row)
+        print(json.dumps(row))
+    if a.json:
+        with open(a.json, "w") as f:
+            json.dump(out, f, indent=1)
+    print("OPTIONS ACTIVE in all %d runs%s" % (len(out), "" if tables else " (summaries not compared)") if good else "OPTIONS NOT CONFIRMED")
+    return 0 if good else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

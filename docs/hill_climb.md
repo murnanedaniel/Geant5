@@ -19,6 +19,7 @@ other rows are imported from earlier ColliderML studies, with the timing convent
 |---|---|---|---|
 | Event generation (MadGraph NLO + Pythia) | 411 | measured | 8,759 events per node-hour, tarball staging included; the node is 3% busy |
 | Event generation, 16 runs per node, channels split (pinned image) | 49.6 | measured, accepted under decision 0007 | 72,639 events per node-hour, long run, start-up and the wait for the last run included; the node is 71% busy |
+| Event generation, the same layout with the process rebuilt with Ninja | 30.9 | measured, accepted under decision 0007 (17 of 17 quantities within two standard errors; not resolved at 0.1%) | 116,566 events per node-hour, one wave on one node, 73 GiB summed RSS; the earlier process in the same job on another node 47.8 ([generation on the whole node](benchmarks/generation_packed.md)) |
 | Geant4, as shipped | 258 | measured | 13,963 events per node-hour, 16 x 8 threads, long run, start-up and exit included |
 | Geant4, three exact speedups together | 241 | measured, bit-identical to stock | 14,930 events per node-hour, long run; stock in the same job 258.2 ([combined](benchmarks/exact_combined.md)) |
 | Geant4, exact speedups with link-time optimisation and profile guidance | 196 | measured, bit-identical to stock on the gate events | 18,337 events per node-hour, long run; combined exact build in the same job 244.7 ([build](benchmarks/build_level.md)) |
@@ -26,7 +27,10 @@ other rows are imported from earlier ColliderML studies, with the timing convent
 | Geant4, exact speedups, profile-guided build with LTO and link options | 196.3 | measured, bit-identical to the build with LTO and link options (256 events; one thread; and 16 x 8 on the seeding patch with the profile-guided Geant4 and a DD4hep without profile) | 18,337 events per node-hour, long run; trained on 64 golden events; combined exact build in the same job 244.7, stock 262.9 ([build level](benchmarks/build_level.md)) |
 | Geant4, profile-guided build with `initial-exec` TLS, Geant4 preloaded | 193.6 | measured, bit-identical to the profile-guided build (256 events; one thread and 16 x 8 on the seeding patch) | 18,595 events per node-hour, long run; combined exact build in the same job 245.9 ([build level](benchmarks/build_level.md)) |
 | Geant4, the same with the name-order patch and the TBB allocator | 185.5 | measured, same hits under decision 0008 (`MuonEndcapHits` reordered); stages after Geant4 identical on reordered input | 19,403 events per node-hour, long run, 65 GiB summed RSS against 101; profile-guided in the same job 197.5, combined 240.3 ([build level](benchmarks/build_level.md)) |
-| Geant4, profile-guided build with `initial-exec` TLS, at 16 x 16 threads | 172.1 | measured, bit-identical to the same build at 16 x 8 (256 events on the seeding patch) | 20,914 events per node-hour, long run, 156 GiB summed RSS; the same build at 16 x 8 in the same job 195.4; not yet run with the name-order patch and the TBB allocator ([build level](benchmarks/build_level.md)) |
+| Geant4, profile-guided build with `initial-exec` TLS, at 16 x 16 threads | 172.1 | measured, bit-identical to the same build at 16 x 8 (256 events on the seeding patch) | 20,914 events per node-hour, long run, 156 GiB summed RSS; the same build at 16 x 8 in the same job 195.4 ([build level](benchmarks/build_level.md)) |
+| Geant4, the full stack (name order, TBB allocator) at 16 x 16 threads | 164.5 | measured, bit-identical to the same build at 16 x 8 (256 events on the seeding patch), which has the same hits as stock under decision 0008 | 21,890 events per node-hour, long run, 84 GiB summed RSS; the same build at 16 x 8 in the same job 186.2 ([build level](benchmarks/build_level.md)) |
+| Geant4, the full stack at 16 x 16 threads with the slab walk of photons and neutrons | 143.9 | measured, bit-identical to the same build without the walk (256 events, one thread and 16 x 16 on the seeding patch) | 25,016 events per node-hour, long run, 85 GiB summed RSS; the same build without the walk in the same job 164.9 ([slab walk](benchmarks/integrate_out.md)) |
+| Geant4, the full stack at 16 x 8 threads with every track stopped after 25.5 ns of retarded time, for the 25 ns readout window | 141.6 | measured; in the gate of decision 0010 the truth particles fail (-0.71%) and 47 of 66 quantities stay unresolved at 0.1%; not accepted and not in the total below | 25,427 events per node-hour, long run; the same build without the limit in the same job 183.5; not timed at 16 x 16 ([readout window](benchmarks/readout_window.md)) |
 | Geant4, as shipped (earlier figure) | 552 | withdrawn | 6,517 events per node-hour in a run of 32 events per process, see issue #12 |
 | Geant4, first optimisation round | 165 | withdrawn | 21,846 events per node-hour; a short run as well, and not yet shown equivalent to stock |
 | Digitisation and tracking | 57.5 | measured | v23 layout, 16 runs x 16 threads on CFS; 16% of the cores busy, 7.9 node-ms of CPU; not yet in the ledger (identity check pending) ([chain](benchmarks/chain.md)) |
@@ -51,25 +55,29 @@ decision 0007, at two standard errors. With the three exact Geant4 speedups it i
 built with link-time optimisation and profile guidance it is 285, 7.9 times the budget. Geant4 output is
 bit-identical to stock through all of these on the gate events. With `initial-exec` TLS, the name-order patch
 and the TBB allocator on top it is 274.5, 7.6 times the budget; the output then holds the same hits as stock with
-one collection in another order, which decision 0008 accepts. With the changed stages after Geant4 it is 260.2, 7.2
-times the budget.
+one collection in another order, which decision 0008 accepts. With the changed stages after Geant4 it is 260.2.
+Geant4 on all hardware threads brings it to 239.2, 6.6 times the budget. With the slab walk of photons and neutrons, which
+keeps the output bit-identical, it is 218.6, 6.1 times the budget. With the generator rebuilt with Ninja it is 199.9,
+5.6 times the budget.
 
 | Packed chain today | node-ms per event |
 |---|---|
-| Generation | 49.6 |
-| Geant4: three exact speedups, link-time optimisation, profile guidance, TLS preload, name order, TBB allocator | 185.5 |
+| Generation, process rebuilt with Ninja | 30.9 |
+| Geant4: three exact speedups, link-time optimisation, profile guidance, TLS preload, name order, TBB allocator, 16 x 16 threads, slab walk | 143.9 |
 | Stages after Geant4, changed code | 25.1 |
-| Total | 260.2 |
+| Total | 199.9 |
 
 The stages after Geant4 were timed in one job (62938932), as one chain on one node. The pauses between stages are
 left out; with them it is 26.1. The timings are from before a fix for calorimeter collections that are empty in the
-first 64 events of a file ([after Geant4](benchmarks/after_geant4.md)).
+first 64 events of a file ([after Geant4](benchmarks/after_geant4.md)). The published files of runs 0 to
+15 are byte-identical with the fixed code.
 
 A changed particle writer is left out. In this chain, at 64 runs per node, it made tracking slower, 12.1 against 9.5
 node-ms ([particle writer](benchmarks/particle_writer.md)).
 
-The Geant4 figure is from job 62928027, where the profile-guided build alone measured 197.5 and the combined
-exact build 240.3 on neighbouring nodes. The profile was trained on 64 golden events outside the gate events.
+The Geant4 figure is from job 62943469, one run. The same build without the walk measured 164.9 there and 164.5 in job
+62937844. With 8 threads per process it measured 186.2 in job 62937844. In job
+62928027 it measured 185.5, next to 240.3 for the combined exact build. The profile was trained on 64 golden events outside the gate events.
 
 Disk: 1.76 MB per event as written today, about 1.0 MB as a lossless compact copy.
 

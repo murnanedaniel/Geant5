@@ -1,0 +1,21 @@
+{
+ "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/runs/walk/62942752/build-pgo-tlsp-name-tbbmalloc-w25_pgo-tlsp-name-tbbmalloc-w25-walkg_pgo-tlsp-name-tbbmalloc-w25-walk/plugin_gate_pgo-tlsp-name-tbbmalloc-w25",
+ "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/runs/walk/62942752/build-pgo-tlsp-name-tbbmalloc-w25_pgo-tlsp-name-tbbmalloc-w25-walkg_pgo-tlsp-name-tbbmalloc-w25-walk/plugin_gate_pgo-tlsp-name-tbbmalloc-w25-walkg",
+ "workers": 32,
+ "loop": {
+  "pairs": 32,
+  "reference_s": 4082.609,
+  "candidate_s": 3682.038,
+  "ratio_of_sums": 0.90188,
+  "mean_log_ratio": -0.10365,
+  "stderr_log_ratio": 0.00179
+ },
+ "event": {
+  "pairs": 224,
+  "reference_s": 3562.579,
+  "candidate_s": 3216.462,
+  "ratio_of_sums": 0.90285,
+  "mean_log_ratio": -0.10135,
+  "stderr_log_ratio": 0.00151
+ }
+}

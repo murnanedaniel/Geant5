@@ -19,6 +19,9 @@ Benchmark hooks (off by default, so the default run is the unmodified reference)
   --tag-log DIR         write the step context log for the call-graph profile (bench/telemetry)
   --kill-calo           kill test (issue 1): stop every track entering the ECal or HCal envelope
   --suspend-test N      suspend every N-th secondary track once (test of the truth handler with resumed tracks)
+Time limit for the readout window of decision 0010 (off by default):
+  --late-limit NS       stop every track past this retarded time
+  --late-observe NS     stop nothing, but print every tracker hit that the limit would cut short
 Other test modes:
   --gun PARTICLE        particle gun in place of the HepMC3 input (single-particle battery)
 Physics configurations under test (docs/benchmarks/calo_steps.md), off by default:
@@ -52,6 +55,26 @@ def parse_args(argv=None):
     ap.add_argument("--tag-log", default=None, help="directory for the step context log of bench/telemetry")
     ap.add_argument("--kill-calo", action="store_true",
                     help="stop every track that enters a calorimeter envelope (G5KillCaloAction of bench/plugin)")
+    ap.add_argument("--late-limit", type=float, default=0.0, metavar="NS",
+                    help="stop every track whose retarded time t - |x|/c is past this (G5WindowStepAction and "
+                         "G5WindowStackAction of bench/plugin; docs/benchmarks/readout_window.md)")
+    ap.add_argument("--slab-walk", choices=["gamma", "neutron", "both"], default=None,
+                    help="photons and/or neutrons cross the ECal slabs without a Geant4 step per plane "
+                         "(G5SlabWalkPhysics of bench/plugin; docs/benchmarks/integrate_out.md)")
+    ap.add_argument("--slab-walk-mode", choices=["walk", "off", "shadow", "nudge"], default="walk",
+                    help="tests of --slab-walk with the same tracking manager and stock transport: no walk (off), every walk "
+                         "predicted and compared with the stock run (shadow), track starts shifted by a rounding error (nudge)")
+    ap.add_argument("--slab-walk-log", default=None, metavar="DIR",
+                    help="test of --slab-walk: write every interaction point and the state of the random engine")
+    ap.add_argument("--range-census", default=None, metavar="DIR",
+                    help="shadow census of electron range rejection and of random numbers at neutral boundary steps "
+                         "(G5RangeCensusAction of bench/plugin)")
+    ap.add_argument("--range-census-rng-every", type=int, default=16, metavar="N",
+                    help="with --range-census: check the random engine for every N-th neutral track id")
+    ap.add_argument("--late-observe", type=float, default=0.0, metavar="NS",
+                    help="change nothing, but print every tracker hit that --late-limit NS would cut short")
+    ap.add_argument("--late-defer", action="store_true",
+                    help="test mode of --late-limit: track those tracks after all others instead of stopping them")
     ap.add_argument("--suspend-test", type=int, default=0, metavar="N",
                     help="test of truth bookkeeping: suspend every N-th secondary track once with fSuspendAndWait "
                          "(G5SuspendTestAction of bench/plugin); not a physics run")
@@ -79,6 +102,7 @@ def parse_args(argv=None):
     ap.add_argument("--hepem-verbose", type=int, default=0, help="verbosity of the G4HepEm tracking manager")
     ap.add_argument("--woodcock-energy-limit", type=float, default=None, metavar="MEV",
                     help="with --woodcock: photon energy below which Woodcock tracking is off (G4HepEm default 0.2)")
+    ap.add_argument("--step-dump", default=None, metavar="PREFIX", help="absolute path: write every Geant4 step to <PREFIX>steps_<n>.bin, for single particles")
     ap.add_argument("--em-stop", choices=["all", "calo"], default=None,
                     help="stop e-, e+ and gamma: all of them, or those that enter or are born in the four calorimeter "
                          "regions (G5EmBankStackAction, G5EmBankStepAction of bench/plugin)")
@@ -163,6 +187,12 @@ def build(a):
     sim.printLevel = a.print_level
     sim.ui.commandsConfigure = ["/run/verbose 0", "/event/verbose 0", "/tracking/verbose 0"] + [c.replace("~", " ") for c in a.ui]
 
+    if a.late_observe > 0 and a.late_limit > 0:
+        raise SystemExit("--late-observe measures stock transport: not with --late-limit")
+    if a.late_defer and not a.late_limit > 0:
+        raise SystemExit("--late-defer needs --late-limit")
+    if a.late_limit > 0 and a.hepem:
+        raise SystemExit("--late-limit was not tested with --hepem: G4HepEm steps its tracks outside the stepping action")
     if a.woodcock and not a.hepem:
         raise SystemExit("--woodcock needs --hepem")
     if a.hepem_region:
@@ -202,7 +232,10 @@ def build(a):
     if a.ui_prerun:
         sim.ui.commandsPreRun = [c.replace("~", " ") for c in a.ui_prerun]
 
-    if a.bench_json or a.kill_calo or a.suspend_test or a.slab_trace:
+    if a.slab_walk and (a.hepem or a.suspend_test):
+        raise SystemExit("--slab-walk is not tested with --hepem or --suspend-test")
+    if (a.bench_json or a.kill_calo or a.suspend_test or a.slab_trace or a.step_dump or a.late_limit > 0 or a.late_observe > 0
+            or a.slab_walk or a.range_census):
         # Load the plugin library here, in the main thread. Left to the plugin service, the
         # first load happens inside the worker threads and the run can hang before the
         # first event.
@@ -210,9 +243,37 @@ def build(a):
         benchlib = ctypes.CDLL("libGeant5Bench.so", mode=ctypes.RTLD_GLOBAL)
         if a.profile_time:
             benchlib.g5_bench_time_profile(1)
+    if (a.slab_walk_mode != "walk" or a.slab_walk_log) and not a.slab_walk:
+        raise SystemExit("--slab-walk-mode and --slab-walk-log need --slab-walk")
+    if a.slab_walk:
+        if a.late_defer:
+            raise SystemExit("--slab-walk stops the walk at the window; --late-defer is not supported with it")
+        if a.slab_walk_log:
+            os.makedirs(a.slab_walk_log, exist_ok=True)
+        benchlib.g5_slab_walk(int(a.slab_walk != "neutron"), int(a.slab_walk != "gamma"), ctypes.c_double(a.late_limit),
+                              ["off", "walk", "shadow", "nudge"].index(a.slab_walk_mode), a.slab_walk_log.encode() if a.slab_walk_log else None)
+
+        def setup_slab_walk(kernel):
+            from DDG4 import PhysicsList
+            ph = PhysicsList(kernel, "Geant4PhysicsList/G5SlabWalk")
+            ph.addPhysicsConstructor(str("G5SlabWalkPhysics"))
+            kernel.physicsList().adopt(ph)
+
+        sim.physics.setupUserPhysics(setup_slab_walk)
     if a.kill_calo:
         # First in the stepping sequence. Setting sim.action.step again appends.
         sim.action.step = ("G5KillCaloAction/G5KillCalo", {})
+    if a.late_limit > 0:
+        # The property is in the units of Geant4, in which 1 ns is 1.
+        late = {"Limit": a.late_limit, "Defer": int(a.late_defer)}
+        sim.action.step = ("G5WindowStepAction/G5WindowStep", late)
+        sim.action.stack = ("G5WindowStackAction/G5WindowStack", late)
+    if a.range_census:
+        os.makedirs(a.range_census, exist_ok=True)
+        sim.action.step = ("G5RangeCensusAction/G5RangeCensus",
+                           {"OutDir": os.path.abspath(a.range_census), "RngSampleEvery": a.range_census_rng_every})
+    if a.late_observe > 0:
+        sim.action.step = ("G5WindowObserveAction/G5WindowObserve", {"Limit": a.late_observe})
     if a.slab_trace:
         os.makedirs(a.slab_trace, exist_ok=True)
         sim.action.step = ("G5SlabTraceAction/G5SlabTrace", {"OutDir": os.path.abspath(a.slab_trace), "SampleEvery": a.slab_trace_every})
@@ -238,6 +299,8 @@ def build(a):
         # DDSim appends (without duplicates) on every assignment, so the actions set above stay first.
         sim.action.track = track
         sim.action.step = step
+    if a.step_dump:
+        sim.action.step = ("G5StepDumpAction/G5StepDump", {"Prefix": a.step_dump})
     if a.em_stop:
         import ctypes
         ctypes.CDLL("libGeant5Bench.so", mode=ctypes.RTLD_GLOBAL)
@@ -305,6 +368,15 @@ def main(argv=None):
     g4 = sorted({os.path.dirname(p) for p in libs if os.path.basename(p).startswith("libG4processes")})
     dd = sorted({os.path.dirname(p) for p in libs if os.path.basename(p).startswith("libDDG4.so")})
     print("G5_LIBS geant4=%s dd4hep=%s" % (",".join(g4), ",".join(dd)), flush=True)
+    # Every log states whether the limit on late tracks acted (bench/window/limit_check.py).
+    if a.late_limit > 0:
+        import ctypes
+        ctypes.CDLL("libGeant5Bench.so").g5_window_report()
+    else:
+        print("G5_WINDOW off", flush=True)
+    if a.late_observe > 0:
+        import ctypes
+        ctypes.CDLL("libGeant5Bench.so").g5_window_observe_report()
     u = os.times()
     print("G5_DDSIM_DONE rc=%s wall_s=%.3f user_s=%.3f sys_s=%.3f events=%d threads=%d"
           % (rc, wall, u.user, u.system, a.events, a.threads), flush=True)

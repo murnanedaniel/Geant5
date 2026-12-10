@@ -209,9 +209,11 @@ namespace dd4hep {
     // File (bench/gpu/sort_bank.py): int64 number of events N, int64 offsets[N + 1], then the records. One file per
     // process. The particles get the track ids 1000000001, 1000000002, ... in the order of the file, so track id
     // 1000000000 + k of G4 event n is record offsets[FirstEvent + n * PerEvent] + k - 1 of the bank.
-    // OwnerTruth: the truth record of the event is replaced by one entry per owner. Its generator status is
-    // 1 + owner + kOwners * (position of the physics event in the G4 event), and every hit of a bank particle, or of
-    // a Geant4 track that descends from one, is linked to it (bench/merge/merge_passes.cpp reads this).
+    // OwnerTruth: the truth record of the event is replaced by one entry per owner, and every hit of a bank particle,
+    // or of a Geant4 track that descends from one, is linked to it. The entry holds the owner code
+    // owner + kOwners * (position of the physics event in the G4 event), or -1 for no owner, as the x of its vertex in
+    // mm: DD4hep keeps 16 bits of the generator status, a vertex is written in double precision. The generator
+    // status is the code + 1, cut to 16 bits, as a check (bench/merge/merge_passes.cpp reads this).
     class G5EmBankSourceAction : public Geant4StackingAction {
       std::string m_file;
       int m_perEvent{1}, m_first{0};
@@ -219,6 +221,11 @@ namespace dd4hep {
       bool m_owners{false}, m_registered{false};
       static constexpr int kOwners = 1 << 20;
       std::vector<int> m_bankOwner;               // of track 1000000001 + index
+    public:
+      static const std::vector<int>*& current() { static thread_local const std::vector<int>* v = nullptr; return v; }
+      static int& bankStart() { static thread_local int v = 0; return v; }   // first event and events per Geant4 event
+      static int& bankStride() { static thread_local int v = 0; return v; }
+    private:
       std::unordered_map<int, int> m_trackOwner;  // of the other tracks
       int ownerOf(int track) const {
         const int64_t k = int64_t(track) - 1000000001;
@@ -241,7 +248,8 @@ namespace dd4hep {
         for (auto& i : index) {
           auto* p = new Geant4Particle(n);
           p->pdgID = 22;
-          p->genStatus = i.first + 1;
+          p->genStatus = (unsigned short)(i.first + 1);
+          p->vsx = i.first * CLHEP::mm;
           particles[n] = p;
           i.second = n++;
         }
@@ -293,6 +301,9 @@ namespace dd4hep {
         const int ev = G4EventManager::GetEventManager()->GetConstCurrentEvent()->GetEventID();
         if (m_done == ev) return;
         m_done = ev;
+        current() = m_owners ? &m_bankOwner : nullptr;
+        bankStart() = m_first;
+        bankStride() = m_perEvent;
         const char* base = mapped(m_file);
         const int64_t* head = reinterpret_cast<const int64_t*>(base);
         const int64_t n = head[0], lo = m_first + int64_t(ev) * m_perEvent, hi = lo + m_perEvent;
@@ -330,6 +341,16 @@ namespace dd4hep {
 
   }  // namespace sim
 }  // namespace dd4hep
+
+// For the cells summed on the device (Geant5Cells.cpp): event of the batch times 2^20 plus the truth owner
+extern "C" int g5_owner_code(int track) {
+  const auto* owners = dd4hep::sim::G5EmBankSourceAction::current();
+  const long k = long(track) - 1000000001;
+  return owners && k >= 0 && k < long(owners->size()) ? (*owners)[k] : -1;
+}
+int g5_bank_event(int g4event) {
+  return dd4hep::sim::G5EmBankSourceAction::bankStart() + g4event * dd4hep::sim::G5EmBankSourceAction::bankStride();
+}
 
 using namespace dd4hep::sim;
 DECLARE_GEANT4ACTION(G5EmBankStackAction)

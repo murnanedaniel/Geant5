@@ -2,7 +2,8 @@
 """Fill or drop the node's page cache for the files of run directories (no privileges needed).
 
     page_cache.py drop <dir>...    write dirty pages back and release the cached pages of every file
-    page_cache.py fill <dir>...    read every edm4hep.root once
+    page_cache.py fill <file>...   read these files, 64 at a time, until about 8 GiB of memory are free (the file
+                                   system client may limit its cache to less, see the printed sizes)
 Symbolic links to files are followed, as the stages follow them.
 """
 import os
@@ -25,17 +26,20 @@ def drop(path):
         os.close(fd)
 
 
+def free_gib():
+    return next(int(l.split()[1]) / 2 ** 20 for l in open("/proc/meminfo") if l.startswith("MemFree"))
+
+
 def fill(path):
-    if not path.endswith("/edm4hep.root"):
-        return
     with open(path, "rb", buffering=0) as f:
-        while f.read(1 << 24):
+        while free_gib() > 8 and f.read(1 << 26):
             pass
 
 
 def main():
     act = {"drop": drop, "fill": fill}[sys.argv[1]]
-    files = [os.path.join(p, f) for d in sys.argv[2:] for p, _, fs in os.walk(d) for f in fs]
+    files = [a for a in sys.argv[2:] if os.path.isfile(a)]
+    files += [os.path.join(p, f) for d in sys.argv[2:] for p, _, fs in os.walk(d, followlinks=True) for f in fs]
     files = [f for f in files if os.path.isfile(f)]
     t, before = time.time(), meminfo()
     with ThreadPoolExecutor(64) as ex:
