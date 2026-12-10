@@ -16,4 +16,6 @@ a navigator of its own.
 | lines that leave a slab through a plane, away from the sides: next volume | the neighbour of the table in every case |
 | the same lines: distance from the navigator against the solid of the slab | equal within 1e-9 mm in every case |
 
+The same test on the ECal, where the walk is in use, is the control and has to pass first.
+
 If one line fails, the walk is not extended to the HCal in this form. The test measures no time.

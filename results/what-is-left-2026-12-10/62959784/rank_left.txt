@@ -1,0 +1,162 @@
+  lost against kept: half the summed difference 4.9 points (2.5 expected from counting), largest +0.93 (__tls_get_addr@ld-linux-x86-64.so.2)
+stacks_ctx.tsv.gz: 357191 samples, 63.54% without an event-loop frame
+  lost against kept: half the summed difference 2.9 points (2.9 expected from counting), largest -0.10 ((anonymous namespace)::G5SlabWalkManager::walk@libGeant5Bench.so)
+stacks_cg.tsv.gz: 340615 samples, 75.14% without an event-loop frame
+
+work, % of the event loop (pass with the step log | pass without); then by volume type; then by particle
+                                                      log no log        ECal      HCal   tracker  no track world and muon syst |    e-/e+   photon  neutron    other no track
+hadronic: Bertini cascade                            9.91  10.11        5.82      3.96      0.04      0.00      0.09      0.00 |     0.00     0.01     7.95     1.96     0.00
+multiple scattering: scattering                      9.72   9.96        8.05      1.01      0.34      0.00      0.20      0.12 |     9.10     0.00     0.00     0.62     0.00
+transport in field: integration and propagator       7.45   7.48        4.14      0.90      1.95      0.00      0.39      0.08 |     6.69     0.05     0.01     0.71     0.00
+step loop                                            6.82   6.85        3.78      1.67      0.29      0.75      0.17      0.17 |     3.95     1.79     0.33     0.00     0.75
+transport: relocation and touchables                 6.41   6.74        2.52      1.34      0.83      0.91      0.32      0.50 |     2.37     2.26     0.39     0.48     0.91
+transport: distance to the boundary                  4.74   4.69        0.55      0.58      2.89      0.00      0.46      0.27 |     0.48     3.56     0.36     0.34     0.00
+multiple scattering: step limit                      4.53   4.52        3.51      0.75      0.14      0.00      0.09      0.04 |     4.16     0.00     0.00     0.37     0.00
+ionisation and bremsstrahlung: step length           4.51   4.60        3.14      1.00      0.18      0.00      0.15      0.05 |     4.13     0.00     0.00     0.38     0.00
+user actions                                         4.44   2.14        1.88      0.89      0.17      1.31      0.10      0.10 |     1.89     0.96     0.12     0.17     1.31
+ionisation and bremsstrahlung: fluctuations          4.43   4.50        3.70      0.44      0.15      0.00      0.09      0.05 |     4.19     0.00     0.00     0.24     0.00
+slab walk: geometry and bookkeeping                  3.84   4.26        3.63      0.15      0.03      0.00      0.01      0.02 |     0.00     3.12     0.72     0.00     0.00
+transport: the process itself                        3.56   3.66        2.29      0.94      0.14      0.00      0.12      0.08 |     2.46     0.78     0.11     0.21     0.00
+slab walk: cross sections                            3.29   3.46        3.29      0.00      0.00      0.00      0.00      0.00 |     0.00     2.01     1.28     0.00     0.00
+start and end of tracks, stacking                    2.73   2.82        0.72      0.40      0.09      1.45      0.05      0.02 |     0.59     0.16     0.02     0.52     1.45
+photon: interactions                                 2.50   2.56        1.53      0.93      0.01      0.00      0.03      0.01 |     0.00     2.50     0.00     0.00     0.00
+transport in field: geometry                         2.36   2.45        1.17      0.24      0.68      0.00      0.24      0.04 |     1.90     0.00     0.00     0.46     0.00
+ionisation and bremsstrahlung: mean loss             2.24   2.29        1.82      0.27      0.08      0.00      0.04      0.03 |     2.06     0.00     0.00     0.18     0.00
+hits                                                 2.22   2.33        1.80      0.28      0.08      0.01      0.00      0.04 |     1.79     0.08     0.06     0.28     0.01
+multiple scattering: safety and relocation           1.83   1.81        1.16      0.25      0.15      0.00      0.23      0.04 |     1.78     0.00     0.00     0.05     0.00
+ionisation and bremsstrahlung: secondaries           1.65   1.69        1.05      0.44      0.06      0.00      0.08      0.02 |     1.55     0.00     0.00     0.10     0.00
+truth record                                         1.58   1.58        0.00      0.00      0.00      1.58      0.00      0.00 |     0.00     0.00     0.00     0.00     1.58
+readout window and output                            1.52   1.58        0.00      0.00      0.00      1.52      0.00      0.00 |     0.00     0.00     0.00     0.00     1.52
+transport in field: field value                      1.50   1.57        0.05      0.00      1.27      0.00      0.18      0.00 |     1.38     0.00     0.00     0.12     0.00
+hadronic: other final states                         1.40   1.39        1.08      0.29      0.02      0.00      0.02      0.00 |     0.00     0.03     0.19     1.17     0.00
+hadronic: step length and cross sections             1.34   1.45        0.62      0.58      0.11      0.00      0.02      0.01 |     0.12     0.00     0.40     0.81     0.00
+other electromagnetic processes                      1.10   1.09        0.77      0.29      0.03      0.00      0.01      0.01 |     0.46     0.53     0.00     0.11     0.00
+photon: step length                                  0.83   0.81        0.07      0.57      0.10      0.00      0.03      0.06 |     0.00     0.83     0.00     0.00     0.00
+hadronic: elastic                                    0.62   0.64        0.30      0.31      0.00      0.00      0.01      0.00 |     0.00     0.00     0.61     0.02     0.00
+event loop                                           0.58   0.60        0.00      0.00      0.00      0.58      0.00      0.00 |     0.00     0.00     0.00     0.00     0.58
+step limiter and user cuts                           0.24   0.28        0.14      0.08      0.02      0.00      0.00      0.01 |     0.08     0.09     0.02     0.05     0.00
+decay                                                0.09   0.09        0.04      0.04      0.00      0.00      0.01      0.00 |     0.00     0.00     0.05     0.04     0.00
+hadronic: neutron capture                            0.01   0.01        0.01      0.00      0.00      0.00      0.00      0.00 |     0.00     0.00     0.01     0.00     0.00
+all                                                100.00              58.61     18.57      9.84      8.10      3.13      1.75 |    51.13    18.75    12.63     9.40     8.10
+
+largest cells: work, particle, volume type
+  7.72 +- 0.08  multiple scattering: scattering | e-/e+ | ECal
+  4.67 +- 0.06  hadronic: Bertini cascade | neutron | ECal
+  3.84 +- 0.05  transport in field: integration and propagator | e-/e+ | ECal
+  3.56 +- 0.05  ionisation and bremsstrahlung: fluctuations | e-/e+ | ECal
+  3.33 +- 0.05  multiple scattering: step limit | e-/e+ | ECal
+  3.19 +- 0.05  hadronic: Bertini cascade | neutron | HCal
+  2.94 +- 0.05  ionisation and bremsstrahlung: step length | e-/e+ | ECal
+  2.93 +- 0.05  slab walk: geometry and bookkeeping | photon | ECal
+  2.91 +- 0.05  step loop | e-/e+ | ECal
+  2.18 +- 0.04  transport: distance to the boundary | photon | tracker
+  2.01 +- 0.04  slab walk: cross sections | photon | ECal
+  1.85 +- 0.04  transport: relocation and touchables | e-/e+ | ECal
+  1.78 +- 0.04  transport: the process itself | e-/e+ | ECal
+  1.72 +- 0.04  ionisation and bremsstrahlung: mean loss | e-/e+ | ECal
+  1.63 +- 0.04  transport in field: integration and propagator | e-/e+ | tracker
+  1.58 +- 0.03  truth record | no track | no track
+  1.57 +- 0.03  hits | e-/e+ | ECal
+  1.53 +- 0.03  photon: interactions | photon | ECal
+  1.52 +- 0.03  readout window and output | no track | no track
+  1.45 +- 0.03  start and end of tracks, stacking | no track | no track
+  1.35 +- 0.03  user actions | e-/e+ | ECal
+  1.31 +- 0.03  user actions | no track | no track
+  1.28 +- 0.03  slab walk: cross sections | neutron | ECal
+  1.17 +- 0.03  transport in field: field value | e-/e+ | tracker
+  1.16 +- 0.03  multiple scattering: safety and relocation | e-/e+ | ECal
+  1.15 +- 0.03  hadronic: Bertini cascade | other | ECal
+  1.10 +- 0.03  transport in field: geometry | e-/e+ | ECal
+  1.04 +- 0.03  ionisation and bremsstrahlung: secondaries | e-/e+ | ECal
+  0.94 +- 0.03  hadronic: other final states | other | ECal
+  0.93 +- 0.03  photon: interactions | photon | HCal
+  0.91 +- 0.03  transport: relocation and touchables | no track | no track
+  0.90 +- 0.03  ionisation and bremsstrahlung: step length | e-/e+ | HCal
+  0.88 +- 0.03  multiple scattering: scattering | e-/e+ | HCal
+  0.80 +- 0.02  transport in field: integration and propagator | e-/e+ | HCal
+  0.80 +- 0.02  step loop | e-/e+ | HCal
+  0.77 +- 0.02  hadronic: Bertini cascade | other | HCal
+  0.76 +- 0.02  transport: relocation and touchables | photon | HCal
+  0.75 +- 0.02  step loop | no track | no track
+  0.75 +- 0.02  step loop | photon | ECal
+  0.69 +- 0.02  slab walk: geometry and bookkeeping | neutron | ECal
+
+largest functions in each piece of work, % of the event loop
+hadronic: Bertini cascade                          G4NucleiModel::generateInteractionPartners 0.94, [unknown] 0.56, CLHEP::HepLorentzVector::boost 0.48, CLHEP::operator/ 0.47, G4LorentzConvertor::toTheCenterOfMass 0.33, G4CascadeCheckBalance::collide 0.32
+multiple scattering: scattering                    G4UrbanMscModel::SampleCosineTheta 3.92, G4UrbanMscModel::SampleScattering 1.49, [unknown] 1.11, G4VMultipleScattering::AlongStepDoIt 0.91, G4UrbanMscModel::ComputeTheta0 0.57, CLHEP::MixMaxRng::flatArray 0.31
+transport in field: integration and propagator     G4PropagatorInField::ComputeStep 2.22, (anonymous namespace)::Why  1.57, G4ClassicalRK4::DumbStepper 1.12, G4MultiLevelLocator::EstimateIntersectionPoint 0.43, nDriver<G4MagIntegratorStepper>::AccurateAdvance 0.30, nDriver<G4MagIntegratorStepper> >::FindNextChord 0.26
+step loop                                           namespace)::G5ElectronManager::HandOverOneTrack 2.78, G4SteppingManager::Stepping 1.54, (anonymous namespace)::G5ElectronManager::act 0.46, G4ParticleChangeForLoss::UpdateStepForAlongStep 0.29, G4StepPoint::operator= 0.29, G4SteppingManager::GetProcessNumber 0.26
+transport: relocation and touchables               G4Navigator::LocateGlobalPointAndSetup 3.03, G4TouchableHistory::GetVolume 1.01, G4Transportation::PostStepDoIt 0.67, G4Navigator::LocateGlobalPointWithinVolume 0.50, G4TouchableHistory::G4TouchableHistory 0.28, G4LogicalVolume::GetMaterial 0.18
+transport: distance to the boundary                G4VoxelNavigation::ComputeStep 2.26, G4VoxelSafety::SafetyForVoxelHeader 0.46, G4Navigator::ComputeStep 0.45, G4NormalNavigation::ComputeStep 0.41, G4PolyhedraSide::Intersect 0.17, G4Trd::DistanceToOut 0.16
+multiple scattering: step limit                    G4UrbanMscModel::ComputeTruePathLengthLimit 1.67, G4UrbanMscModel::ComputeGeomPathLength 1.10, G4VMscModel::GetEnergy 0.43, G4WentzelVIModel::ComputeTruePathLengthLimit 0.32, cattering::AlongStepGetPhysicalInteractionLength 0.32, G4PhysicsVector::Value 0.31
+ionisation and bremsstrahlung: step length         VEnergyLossProcess::ComputeLambdaForScaledEnergy 1.48, ossProcess::PostStepGetPhysicalInteractionLength 1.40, ssProcess::AlongStepGetPhysicalInteractionLength 1.27, G4PhysicsVector::Value 0.23, CLHEP::MixMaxRng::iterate 0.03, CLHEP::HepRandom::getTheEngine 0.03
+user actions                                       im::Geant4UserSteppingAction::UserSteppingAction 1.28, Geant4UserTrackingAction::PostUserTrackingAction 0.43, (anonymous namespace)::TagThread::topId 0.36, dd4hep::sim::G5TagStepAction::operator() 0.35, (anonymous namespace)::TagThread::record 0.29, dd4hep::sim::G5TagTrackAction::begin 0.28
+ionisation and bremsstrahlung: fluctuations        G4UrbanFluctuation::SampleGlandz 2.64, CLHEP::MixMaxRng::flatArray 0.74, CLHEP::RandGaussQ::transformQuick 0.52, CLHEP::MixMaxRng::flat 0.22, CLHEP::MixMaxRng::iterate 0.21, CLHEP::HepRandom::getTheEngine 0.09
+slab walk: geometry and bookkeeping                (anonymous namespace)::G5SlabWalkManager::walk 1.63, G4VPhysicalVolume::GetTranslation 0.30, G4Trd::DistanceToOut 0.28, G4LogicalVolume::GetMaterial 0.25, G4Box::DistanceToOut 0.20, G4NavigationHistory::G4NavigationHistory 0.16
+transport: the process itself                      portation::AlongStepGetPhysicalInteractionLength 1.55, G4Transportation::AlongStepDoIt 0.89, G4FieldManagerStore::ClearAllChordFindersState 0.25, mous namespace)::ZeroDriver::GetEquationOfMotion 0.23, G4FieldTrack::G4FieldTrack 0.21, G4Transportation::StartTracking 0.17
+slab walk: cross sections                          4GammaGeneralProcess::TotalCrossSectionPerVolume 1.10, ralProcess::PostStepGetPhysicalInteractionLength 0.46, G4HadronicProcess::UpdateCrossSectionAndMFP 0.26, pecialCuts::PostStepGetPhysicalInteractionLength 0.20, G4NeutronInelasticXS::GetElementCrossSection 0.16, nicProcess::PostStepGetPhysicalInteractionLength 0.16
+start and end of tracks, stacking                  G4SteppingManager::SetInitialStep 0.50, G4ProcessManager::EndTracking 0.47, G4SteppingManager::Stepping 0.34, G4Navigator::ResetHierarchyAndLocate 0.28, G4ProcessManager::StartTracking 0.26, G4Track::~G4Track 0.10
+photon: interactions                               G4GammaGeneralProcess::PostStepDoIt 0.43, G4KleinNishinaCompton::SampleSecondaries 0.42, G4LivermorePhotoElectricModel::SampleSecondaries 0.39, [unknown] 0.21, rePhotoElectricModel::ComputeCrossSectionPerAtom 0.19, CLHEP::MixMaxRng::flat 0.14
+transport in field: geometry                       G4Navigator::ComputeStep 0.64, G4NormalNavigation::ComputeStep 0.62, G4VoxelNavigation::ComputeStep 0.46, G4Trd::DistanceToOut 0.10, G4Box::DistanceToOut 0.10, G4Navigator::GetGlobalExitNormal 0.07
+ionisation and bremsstrahlung: mean loss           G4VEnergyLossProcess::AlongStepDoIt 2.09, CLHEP::HepRandom::getTheEngine 0.14, CLHEP::RandGaussQ::transformQuick 0.00, G4BetheBlochModel::MaxSecondaryEnergy 0.00, G4BraggModel::MaxSecondaryEnergy 0.00, CLHEP::MixMaxRng::iterate 0.00
+hits                                               void dd4hep::sim:: 0.33, dd4hep::sim::Geant4VolumeManager::volumeID 0.27, rml::internal::internalPoolMalloc 0.13, dd4hep::Segmentation::cellID 0.11, __cxxabiv1::__vmi_class_type_info::__do_dyncast 0.10, G4LogicalVolume::GetSensitiveDetector 0.08
+multiple scattering: safety and relocation         G4SafetyCalculator::SafetyInCurrentVolume 0.88, G4SafetyHelper::ComputeSafety 0.34, G4SafetyHelper::ReLocateWithinVolume 0.24, G4VoxelSafety::SafetyForVoxelHeader 0.13, G4VoxelNavigation::VoxelLocate 0.04, G4Box::DistanceToOut 0.03
+ionisation and bremsstrahlung: secondaries         G4VEnergyLossProcess::PostStepDoIt 0.32, G4SeltzerBergerModel::SampleSecondaries 0.32, G4Physics2DVector::Value 0.29, G4SeltzerBergerModel::SampleEnergyTransfer 0.23, G4VEnergyLossProcess::StartTracking 0.11, [unknown] 0.08
+truth record                                       dd4hep::sim::Geant4ParticleHandler::end 0.54, dd4hep::sim::Geant4ParticleHandler::begin 0.43, std::_Rb_tree_insert_and_rebalance 0.12, dd4hep::sim::Geant4FullTruthParticleHandler::end 0.11, rml::internal::internalPoolMalloc 0.09, sim::Geant4ParticleHandler::TrackRecords::record 0.07
+readout window and output                          dd4hep::sim::G5ReadoutAction::end 0.33, deflate_quick 0.19, dd4hep::sim::Geant4ParticleMap::particleID 0.18, std::_Rb_tree_increment 0.16, quick_insert_string 0.14, rml::internal::internalPoolMalloc 0.05
+transport in field: field value                    dd4hep::OverlayedField::magneticField 0.94, dd4hep::sim::Geant4Field::GetFieldValue 0.56
+hadronic: other final states                       G4KalbachCrossSection::ComputeCrossSection 0.25, 4PreCompoundIon::ProbabilityDistributionFunction 0.23, G4GEMProbability::CalcProbability 0.18, [unknown] 0.17, G4VEmissionProbability::IntegrateProbability 0.05, CompoundNucleon::ProbabilityDistributionFunction 0.04
+hadronic: step length and cross sections           G4CrossSectionDataStore::ComputeCrossSection 0.15, nicProcess::PostStepGetPhysicalInteractionLength 0.13, G4HadronicProcess::UpdateCrossSectionAndMFP 0.12, G4UPiNuclearCrossSection::Interpolate 0.08, G4NeutronCaptureXS::GetElementCrossSection 0.07, G4NeutronInelasticXS::GetElementCrossSection 0.07
+other electromagnetic processes                    G4VEmProcess::PostStepDoIt 0.26, G4VEmProcess::ComputeIntegralLambda 0.24, VEmProcess::PostStepGetPhysicalInteractionLength 0.17, G4PairProductionRelModel::SampleSecondaries 0.10, G4VEmProcess::StartTracking 0.06, G4Track::G4Track 0.06
+photon: step length                                4GammaGeneralProcess::TotalCrossSectionPerVolume 0.37, ralProcess::PostStepGetPhysicalInteractionLength 0.23, rePhotoElectricModel::ComputeCrossSectionPerAtom 0.11, vermorePhotoElectricModel::CrossSectionPerVolume 0.03, G4GammaGeneralProcess::GetCreatorProcess 0.03, G4GammaGeneralProcess::StartTracking 0.03
+hadronic: elastic                                  [unknown] 0.16, G4HadronElasticProcess::PostStepDoIt 0.09, G4IonTable::GetIon 0.06, G4ChipsNeutronElasticXS::CalculateCrossSection 0.04, G4HadronElastic::ApplyYourself 0.03, G4ChipsNeutronElasticXS::GetExchangeT 0.02
+event loop                                         G4EventManager::DoProcessing 0.42, G4ParticleDefinition::GetTrackingManager 0.12, __TBB_malloc_safer_free 0.02, pthread_mutex_unlock 0.01, id std::_Destroy<dd4hep::sim::Geant4HitWrapper*> 0.00, aTrackAllocator 0.00
+step limiter and user cuts                         pecialCuts::PostStepGetPhysicalInteractionLength 0.14, tepLimiter::PostStepGetPhysicalInteractionLength 0.04, dd4hep::sim::Geant4UserLimits::GetUserMinEkine 0.03, ep::sim::Geant4UserLimits::GetUserMaxTrackLength 0.01, tronKiller::PostStepGetPhysicalInteractionLength 0.01, dd4hep::sim::Geant4UserLimits::GetUserMinRange 0.01
+decay                                              G4Decay::PostStepGetPhysicalInteractionLength 0.06, G4Decay::StartTracking 0.01, CLHEP::HepRandom::getTheEngine 0.01, G4Log 0.00, rml::internal::internalPoolMalloc 0.00, G4VDecayChannel::CheckAndFillParent 0.00
+hadronic: neutron capture                          G4PhotonEvaporation::GenerateGamma 0.00, G4PhotonEvaporation::BreakUpChain 0.00, G4PhotonEvaporation::InitialiseLevelManager 0.00, CLHEP::MixMaxRng::flat 0.00, rml::internal::internalPoolMalloc 0.00, G4DynamicParticle::operator new 0.00
+
+512 events, 4.878 million steps per event. cost: the share of the time with a track divided by the share of steps, 1 = average step
+particle   volume type          k steps/ev k boundary  % steps  % timer   % loop   cost
+e-/e+      ECal                     2345.6      359.5    48.09    39.61    36.95   0.84
+photon     HCal                      580.1      232.9    11.89     4.75     4.53   0.41
+e-/e+      HCal                      526.2       12.9    10.79     8.08     7.24   0.73
+photon     ECal                      520.4       25.2    10.67    10.85     9.28   0.95
+photon     tracker                   164.8      161.3     3.38     3.34     3.24   1.04
+other      ECal                      121.6       92.3     2.49     5.28     4.89   2.14
+photon     muon system               113.7      111.4     2.33     1.00     0.99   0.46
+neutron    HCal                      109.7       68.6     2.25     4.84     4.65   2.25
+e-/e+      world and solenoid         69.2        2.7     1.42     2.10     1.77   1.36
+e-/e+      tracker                    69.0       17.0     1.41     5.09     4.56   3.51
+other      HCal                       56.7       17.2     1.16     2.33     2.14   2.01
+neutron    ECal                       53.1       12.2     1.09     8.22     7.48   7.48
+photon     world and solenoid         38.7       28.7     0.79     0.72     0.70   0.96
+other      tracker                    36.8       24.9     0.75     1.95     1.80   2.59
+e-/e+      muon system                30.6        5.5     0.63     0.65     0.61   1.05
+other      world and solenoid         14.3        1.7     0.29     0.51     0.42   1.57
+neutron    tracker                    11.4       11.3     0.23     0.28     0.24   1.14
+other      muon system                 8.7        7.0     0.18     0.13     0.14   0.86
+neutron    world and solenoid          6.0        5.2     0.12     0.26     0.24   2.08
+
+upper bounds, % of the event loop
+constant field: driver with stepper and field value, field region        3.33
+  of it the field value                                                  1.45
+zero field: own code of propagator, locator, track copies                3.29
+voxel search: distance to the boundary, neutral, tracker and world       2.73
+  of it G4VoxelNavigation::ComputeStep itself                            2.09
+angle and fluctuation sampling: own code                                 7.13
+all of these together, every sample once                                16.49   of it photons and neutrons in the HCal 0.02
+
+other numbers
+angle sampling: own code                                                 4.49
+fluctuation sampling: own code                                           2.64
+field region: stepper and equation of motion without the field value     1.09
+field region: driver without the field value                             1.88
+Bertini: partner search with all it calls                                3.48
+Bertini: balance checks with all they call                               0.88
+Bertini: particle types (G4InuclElementaryParticle)                      0.87
+step loop, photons and neutrons                                          2.12
+relocation and touchables, photons and neutrons in the HCal              0.97
+
+estimate, not a bound
+walk: boundary steps of photons and neutrons, HCal                       2.09
+walk: boundary steps of photons and neutrons, muon system                0.97
