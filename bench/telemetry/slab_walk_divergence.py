@@ -9,28 +9,38 @@ just before it are already apart by much more than one rounding error. If the wa
 not, the first difference comes out of points that agree to about 1e-9 mm: this is reported as ABRUPT.
 """
 import argparse
+import collections
+import itertools
 import json
 import os
 import statistics
 
 
-def first_difference(a, b, window=2000):
-    n, recent, biggest = 0, [], 0.0
+STEPS = (1e-9, 1e-8, 1e-6, 1e-4, 1e-2, 1.0)    # mm: where the position difference first passes each of these
+
+
+def first_difference(a, b, before=20, after=5):
+    """Walk both logs to the first line with another track, volume or engine state. Returns the numbers of the json
+    file, with the lines around the first difference of both runs and the first line above each value of STEPS."""
+    r = {"equal_points": 0, "max_dpos_mm": 0.0, "passes_mm": {}, "stock": None, "walk": None, "context": None}
+    last = collections.deque(maxlen=before)
     with open(a) as f, open(b) as g:
-        for x, y in zip(f, g):
-            if x != y:
-                u, v = x.split(), y.split()
-                if u[:4] != v[:4] or u[9] != v[9]:
-                    return n, biggest, max(recent[-window:] or [0.0]), x.strip(), y.strip()
-                d = max(abs(float(p) - float(q)) for p, q in zip(u[4:7], v[4:7]))
-            else:
-                d = 0.0
-            n += 1
-            biggest = max(biggest, d)
-            recent.append(d)
-            if len(recent) > 2 * window:
-                del recent[:window]
-    return n, biggest, max(recent[-window:] or [0.0]), None, None
+        for x, y in itertools.zip_longest(f, g, fillvalue=""):
+            u, v = x.split(), y.split()
+            if not x or not y or u[:4] != v[:4] or u[9] != v[9]:     # one log ended, or another point
+                r.update(stock=x.strip() or "end of log", walk=y.strip() or "end of log")
+                r["context"] = {"first_line": r["equal_points"] - len(last),
+                                "stock": [p for p, _ in last] + [x.strip()] + [l.strip() for l in itertools.islice(f, after)],
+                                "walk": [q for _, q in last] + [y.strip()] + [l.strip() for l in itertools.islice(g, after)]}
+                return r
+            d = 0.0 if x == y else max(abs(float(p) - float(q)) for p, q in zip(u[4:7], v[4:7]))
+            for t in STEPS:
+                if d > t and str(t) not in r["passes_mm"]:
+                    r["passes_mm"][str(t)] = {"point": r["equal_points"], "dpos_mm": d, "stock": x.strip(), "walk": y.strip()}
+            r["max_dpos_mm"] = max(r["max_dpos_mm"], d)
+            r["equal_points"] += 1
+            last.append((x.strip(), y.strip()))
+    return r
 
 
 def main():
@@ -44,8 +54,7 @@ def main():
         row = {"event": i}
         for p in ("gamma", "neutron"):
             x, y = (os.path.join(a.dir, "%s_%d" % (m, i), p + "_0.txt") for m in ("off", "walk"))
-            n, biggest, before, u, v = first_difference(x, y)
-            row[p] = {"equal_points": n, "max_dpos_mm": biggest, "max_dpos_last_points_mm": before, "stock": u, "walk": v}
+            row[p] = first_difference(x, y)
         # Photons and neutrons of an event share one engine: the event has diverged when either log has.
         row["max_dpos_mm"] = max(row[p]["max_dpos_mm"] for p in ("gamma", "neutron"))
         row["diverged"] = any(row[p]["stock"] for p in ("gamma", "neutron"))
