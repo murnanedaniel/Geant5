@@ -1,6 +1,6 @@
 # The chain after Geant4, repeated with the new particle writer
 
-The latest run of this chain, with faster tables and without dropping cached pages, takes 13.5 node-ms per event. It is one run on
+The official run of this chain, on scratch with faster tables and without dropping cached pages, takes 13.5 node-ms per event. It is one run on
 one node ([last section](#faster-tables-no-cache-drop)). The sections before it describe the two jobs of 14.4.
 
 We ran the four stages after Geant4 again as one chain on one node. With the new particle writer and the system
@@ -104,7 +104,7 @@ Outer node-ms per event of the 65,536:
 | Pandora | 4.82 | 4.65 | 4.49, 4.81 |
 | Tables | 1.94 | 3.65 | 3.37, 3.92 |
 | Packaging | 2.25 | 1.79 | 1.79, 1.79 |
-| Sum | 13.48 | 14.41 | 13.95, 14.87 |
+| Sum | 13.47 | 14.41 | 13.95, 14.87 |
 
 The tables gain 1.7, and the other three stages together lose 0.8. The system time of the tables is 19 s per run, against 92.6 and 132.5 s
 in the two jobs. This agrees with the [separate test](tables_waiting.md#the-two-changes) of the numpy setting, where it fell from 242 to 17 s.
@@ -141,15 +141,17 @@ Job 62968674 ran the same chain on another node, with the cached pages dropped b
 | Pandora | 4.82 | 4.61 |
 | Tables | 1.94 | 1.86 |
 | Packaging | 2.25 | 2.05 |
-| Sum | 13.48 | 13.27 |
+| Sum | 13.47 | 13.27 |
 
-With one run each on different nodes, the drop makes no clear difference to the sum. The figure of 13.5 stays, because we had fixed that arm before the job.
+With one run each on different nodes, we can't tell whether the drop makes a difference to the sum. The figure of 13.5 stays, because we had fixed that arm before the job.
 
 In packaging the system time is 17 s per chunk with the drop and 36 s without it. The input has the same encoding in both, so the higher system time goes with the cached pages or with the
 node. It is still slower than the 1.79 of the two earlier jobs.
 
-The 2.05 runs from the first container start to the last exit, as everywhere on this page. In this one stage the node was idle for 19 s before the first container
-started. Counted with that, packaging is 2.34 and the sum 13.56. We think that a slow file operation on CFS caused it, but we didn't trace it.
+The 2.05 runs from the first container start to the last exit, as everywhere on this page. In this one stage another 19 s passed before the first container
+started, and we didn't trace why. Counted with that, packaging is 2.34 and the sum 13.56. The four cache drops took 25.6 s together, or 0.39 node-ms per event, which is in none of these sums.
+
+The sums are from unrounded times. The ledger has 13.48 for job 62967900, because it counts 0.2 s before the first container of packaging.
 
 On files with the readout window, read from memory, the chain takes 12.3 ([separate page](after_geant4_window.md)).
 

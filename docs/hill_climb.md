@@ -86,14 +86,14 @@ random numbers of later ones. The changed and unchanged stages after Geant4 writ
 |---|---|
 | Generation, process rebuilt with Ninja, `-O3 -march=znver3` without fused multiply-add, 24 runs per node | 26.4 |
 | Geant4: three exact speedups, link-time optimisation, profile guidance, TLS preload, name order, TBB allocator, 16 x 16 threads, slab walk, track arrays, lean step loop, zero-field driver, pinned processes, limit on late tracks with the 25 ns readout window | 93.8 |
-| Stages after Geant4, changed code, new particle writer, faster tables | 13.5 |
+| Stages after Geant4, changed code, new particle writer, faster tables; on files without the limit and the window, from scratch | 13.5 |
 | Total (sum of separate measurements) | 133.7 |
 
-The stages after Geant4 were timed in job 62967900, as one chain on one node without dropping cached pages. The exact sum is 13.48. Only one such run
+The stages after Geant4 were timed in job 62967900, as one chain on one node without dropping cached pages. The sum is 13.47 from unrounded times. Only one such run
 exists, and two earlier chains differed by 0.9 from each other. The same chain with the cache drop gave 13.27 later, on another node.
 
-On files with the readout window the stages take 12.3 ([page](benchmarks/after_geant4_window.md)). Files without it gave 12.8 in the same job. That job read the Geant4 files from the node's memory,
-with four runs per file, and it has one run per arm. Most of the difference between the two is in packaging, where single runs vary by about as much. So the table keeps 13.5, which was read from scratch with a separate file for every run.
+On files with the readout window the stages take 12.3 ([page](benchmarks/after_geant4_window.md)). Older files without it gave 12.8 in the same job. That job read the Geant4 files from the node's memory,
+with four runs per file, and it has one run per arm. About two thirds of the difference between the two is in packaging, and we don't know how much of that is variation between runs. The table keeps 13.5, which was read from scratch with a separate file for every run.
 
 The earlier figure of 14.4 is the mean of two jobs, 62952257 and 62953715. They gave 13.95 and 14.87.
 The same jobs gave 20.6 without the new writer and allocator, and the published files are byte-identical. The time between stages is

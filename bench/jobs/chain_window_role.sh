@@ -10,7 +10,9 @@
 #   chain_window_role.sh <result dir>      (a role of bench/jobs/wp8_job.sh, one node)
 #   G5_DRYRUN=1: one Geant4 event in one process, then configurations and checks only. G5_INSTALL, G5_TMP: instead of /tmp
 #
-# An arm's output on scratch is removed at its end if its checks passed, otherwise it is kept and the job stops. Before an arm starts,
+# An arm's output on scratch is removed at its end if its checks passed, otherwise it is kept and the job stops. Two arms don't fit on
+# scratch, so new is removed before ref runs: if the two differ, the files of ref are left, with the checksums and fingerprints of both.
+# The Geant4 files in /tmp are gone after the job, so links to them in a kept arm no longer resolve. Before an arm starts,
 # what the folders chain_window_*, chain_repeat_* and numpy_pages_* hold plus one arm must be within G5_MAX_TOTAL_GB (estimate).
 # nowindow starts only if G5_LIMIT_S leaves G5_ARM_S seconds.
 res="${1:?result dir}"; mkdir -p "$res"; dry="${G5_DRYRUN:-}"
@@ -71,9 +73,9 @@ stage() {  # stage <arm> <stage> <units> <events per unit> <manifest> <low> <hig
     grep -E "^(MemFree|Cached|Shmem):" /proc/meminfo | sed "s/^/before $tag: /" >> "$res/memory.txt"
     python3 "$here/stage.py" "$2" --runs-dir "$d" --config "$res/cfg_$tag.yaml" --units "$3" --concurrency "$n" --events-per-unit "$4" \
         --work "$res/work_$tag" --result "$res/$tag.json" --label "$tag" --mounts "$MNT" --podman-extra "${8:-}" > "$T/$tag.out" 2>&1
-    rc=$?; [ $rc = 0 ] || { tail -5 "$T/$tag.out"; die "stage $tag, output kept in $S"; }
+    rc=$?; [ $rc = 0 ] || { cp "$T/$tag.out" "$res/"; tail -5 "$T/$tag.out"; die "stage $tag, output kept in $S"; }
     python3 "$here/check_written.py" check "$S/$1" "$2" --manifest "$5" --ratio "$6" "$7" --logs "$res/work_$tag" || die "output of stage $tag, kept in $S"
-    python3 "$here/stage_split.py" "$res/$tag.json" | tee -a "$res/split.txt" | tail -1; }
+    python3 "$here/stage_split.py" "$res/$tag.json" | tee -a "$res/split.txt" | tail -1; [ "${PIPESTATUS[0]}" = 0 ] || die "times of stage $tag"; }
 
 arm() {  # arm <name> <pipeline code> <manifest> <low> <high> <changed: yes or no>
     local a="$1" d="$S/$1/runs" m="$3" x="" arrow="-e OMP_NUM_THREADS=2 -e ARROW_IO_THREADS=2" now new
@@ -82,7 +84,7 @@ arm() {  # arm <name> <pipeline code> <manifest> <low> <high> <changed: yes or n
     [ "$6" = no ] || x="-e LD_PRELOAD=$T/writer.so -e ARROW_DEFAULT_MEMORY_POOL=system"
     now="$(gb $(ls -d "$G5_SCRATCH"/chain_window_* "$G5_SCRATCH"/chain_repeat_* "$G5_SCRATCH"/numpy_pages_* 2> /dev/null))"
     new="$(python3 -c 'import json, math, sys; print(math.ceil(sum(json.load(open(sys.argv[1])).values()) / 1e9))' "$m")"
-    echo "arm $a: $now GB held on scratch, up to $new GB to write, limit $G5_MAX_TOTAL_GB" | tee -a "$res/scratch.txt"
+    echo "arm $a: $now GB held on scratch, an estimated $new GB to write, limit $G5_MAX_TOTAL_GB" | tee -a "$res/scratch.txt"
     [ $((now + new)) -le "$G5_MAX_TOTAL_GB" ] || die "arm $a doesn't fit on scratch, nothing written"
     bash "$here/link_runs.sh" "$T/in" "$d" $N || die "links"
     cfg() { python3 "$here/make_config.py" "$1" --runs-dir "$d" --events-per-run $EV --runs $N --out "$res/cfg_${a}_$1.yaml" "${@:2}" > /dev/null || die "config $1"; }
@@ -117,8 +119,10 @@ if [ "$left" -lt "${G5_ARM_S:-2100}" ]; then stamp "arm nowindow not started, $l
 else
     rm -rf "${T:?}/in" "${T:?}/g4"; mkdir "$T/in"
     if [ -n "$dry" ]; then bash "$here/link_runs.sh" "$G5_OLD_RUNS" "$T/in" $FILES; else
-        for i in $(seq 0 $((FILES - 1))); do mkdir "$T/in/$i"; cp -L "$G5_OLD_RUNS/$i/edm4hep.root" "$T/in/$i/" & done; wait
-        for i in $(seq 0 $((FILES - 1))); do [ "$(stat -c %s "$T/in/$i/edm4hep.root")" = "$(stat -L -c %s "$G5_OLD_RUNS/$i/edm4hep.root")" ] || die "copy of input $i"; done; fi
+        for i in $(seq 0 $((FILES - 1))); do mkdir "$T/in/$i"; cp -L "$G5_OLD_RUNS/$i/edm4hep.root" "$T/in/$i/" & pids[i]=$!; done
+        for i in $(seq 0 $((FILES - 1))); do wait "${pids[i]}" || die "copy of input $i"; done
+        for i in $(seq 0 $((FILES - 1))); do [ -s "$T/in/$i/edm4hep.root" ] && [ "$(stat -c %s "$T/in/$i/edm4hep.root")" = "$(stat -L -c %s "$G5_OLD_RUNS/$i/edm4hep.root")" ] || die "size of input $i"; done
+        inimage python3 "$here/geant4_events.py" "$T/in" --files "$FILES" --events "$EV" || die "events of the old inputs"; fi
     stamp "input in $T/in: $(gb "$T/in") GB"
     arm nowindow "$G5_CML_NEW" "$G5_MANIFEST" 0.97 1.03 yes
     [ -n "$dry" ] || same "files without window against the earlier chain" "$G5_SHA_OLD" "$res/sha_nowindow.txt" || die "published files of nowindow, kept in $S"

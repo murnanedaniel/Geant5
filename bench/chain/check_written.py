@@ -5,7 +5,7 @@
     check_written.py check <chain dir> <digi|pandora|tables|package> --manifest manifest.json --logs <work dir>
 
 A program can log a failed write and still end with 0. Checked are, for the stage:
-  every file of the manifest is there, and its size is within 3% and 64 kB of the manifest's (--ratio)
+  every file of the manifest is there, and its size is within 3% or 64 kB of the manifest's, whichever is more (--ratio for other limits)
   ROOT files are closed: the end recorded in the header is the size of the file
   Parquet files end with their magic bytes
   no log of a unit holds a write error
@@ -84,7 +84,7 @@ def main():
         if not os.path.isfile(p):
             return "%s: missing" % kv[0]
         n = os.path.getsize(p)
-        if not a.ratio[0] * kv[1] - 65536 <= n <= a.ratio[1] * kv[1] + 65536:
+        if not min(a.ratio[0] * kv[1], kv[1] - 65536) <= n <= max(a.ratio[1] * kv[1], kv[1] + 65536):
             return "%s: %d bytes, expected about %d" % (kv[0], n, kv[1])
         c = closed(p)
         return "%s: %s" % (kv[0], c) if c else None
