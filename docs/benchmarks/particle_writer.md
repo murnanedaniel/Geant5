@@ -53,7 +53,7 @@ byte-identical; the other 80 are tracking tables with rows in completion order. 
 histograms are not covered.
 
 Pandora reads `sim_with_tracks.root`, the EDM4hep file of the tracking stage. Job 62938992 compared it between the two
-writers for runs 0, 5, 10 and 15 of this job. All branches of the four files have the same content.
+writers for four of the 16 runs. All branches of the four files have the same content.
 
 ## Packed node
 
