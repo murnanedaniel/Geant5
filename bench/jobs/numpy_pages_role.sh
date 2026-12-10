@@ -4,6 +4,8 @@
 #   old      numpy asks for huge pages (its default), cache filled before the tables, no drop before either stage
 #   new      numpy doesn't ask, the same state
 #   newdrop  numpy doesn't ask, cached pages dropped before each stage
+#   enc, encdrop  as new and newdrop, with the pipeline code of G5_CML_ENC (faster grouping and encoding of the run tables). Its
+#            run tables hold other bytes, so only their number and the published files are compared, which contain all of them
 # The native tables and Pandora files come from an earlier chain and are only read. The published files go to the node's /tmp.
 # After each arm the checksums of all tables and of all published files are compared with references. Only if they agree are
 # the files of this arm removed from the job's own scratch directory; otherwise they are kept.
@@ -12,13 +14,13 @@ res="${1:?result dir}"
 export G5_NO_G4DATA=1
 source "$(dirname "${BASH_SOURCE[0]}")/node_setup.sh"
 : "${G5_CML_NEW:?}" "${G5_SOURCE_RUNS:?}" "${G5_CACHE_FILES:?}" "${G5_SHA_TABLES:?}" "${G5_SHA_PUBLISHED:?}"
-export G5_CML_REPO="$G5_CML_NEW" PYTHONWARNINGS=ignore
+export PYTHONWARNINGS=ignore
 here="$G5_REPO_DIR/bench/chain"; mkdir -p "$res"; failed=0
 runs="${G5_RUNS:-64}"; events="${G5_EVENTS:-1024}"; chunks="${G5_CHUNKS:-66}"
 S="$G5_SCRATCH/numpy_pages_${SLURM_JOB_ID:-dry}"; [ ! -e "$S" ] || { echo "$S exists"; exit 1; }
 mkdir -p "$S"; T="$(mktemp -d "${G5_TMP:-/tmp}/g5_pages.XXXXXX")"; trap 'rm -rf "$T"' EXIT
 TAB="calo_cells calo_clusters pfos particles_full generator_particles"
-{ git -C "$G5_CML_NEW" log -1 --format='pipeline code: %H'; git -C "$G5_CML_NEW" status --porcelain -uno; } | tee "$res/pipeline_commit.txt"
+for r in "$G5_CML_NEW" ${G5_CML_ENC:-}; do git -C "$r" log -1 --format='pipeline code: %H %s'; git -C "$r" status --porcelain -uno; done | tee "$res/pipeline_commit.txt"
 stage() {  # stage <tag> <stage> <units> <at once> <events per unit> <container options>
     local pat=convert_ rc s; [ "$2" = package ] && pat=package_native
     stamp "stage $1"; rm -f "$T/stop"
@@ -35,7 +37,8 @@ cached_files() { xargs python3 "$here/page_cache.py" "$1" < "$G5_CACHE_FILES" | 
 for a in ${G5_PAGE_ARMS:-old new newdrop}; do
     left=$((${G5_LIMIT_S:-1800} - SECONDS))
     if [ "$left" -lt "${G5_ARM_S:-560}" ]; then stamp "arm $a not started, $left s left"; failed=1; break; fi
-    d="$S/$a/runs"; ok=1
+    d="$S/$a/runs"; ok=1; export G5_CML_REPO="$G5_CML_NEW"
+    case "$a" in enc*) export G5_CML_REPO="${G5_CML_ENC:?}" ;; esac
     for i in $(seq 0 $((runs - 1))); do mkdir -p "$d/$i"; for f in "$G5_SOURCE_RUNS/$i"/*; do b="$(basename "$f")"
         case " $TAB " in *" $b "*) ;; *) case "$b" in timing*) ;; *) ln -s "$(readlink -f "$f")" "$d/$i/$b" ;; esac ;; esac; done; done
     python3 "$here/make_config.py" tables --runs-dir "$d" --events-per-run "$events" --runs "$runs" \
@@ -44,22 +47,24 @@ for a in ${G5_PAGE_ARMS:-old new newdrop}; do
         --out "$res/cfg_${a}_package.yaml" --set "parquet_dir=$T/$a/parquet" > /dev/null || ok=0
     case "$a" in old*) e="-e NUMPY_MADVISE_HUGEPAGE=1"; p="$e" ;; *) e=""; p="-e NUMPY_MADVISE_HUGEPAGE=0" ;; esac
     cache drop "$d"; cached_files drop
-    case "$a" in newdrop*) ;; *) cached_files fill ;; esac
+    case "$a" in *drop*) ;; *) cached_files fill ;; esac
     mkdir -p "$T/$a"
     stage "${a}_tables" tables "0-$((runs - 1))" "$runs" "$events" "$e" || ok=0
-    case "$a" in newdrop*) cache drop "$d" ;; esac
+    case "$a" in *drop*) cache drop "$d" ;; esac
     stage "${a}_package" package "0-$((chunks - 1))" "$chunks" 1000 "$p" || ok=0
     stamp "compare $a"
     if [ -n "${G5_MANIFEST:-}" ]; then
-        python3 "$here/check_written.py" check "$S/$a" tables --manifest "$G5_MANIFEST" --logs "$res/work_${a}_tables" || ok=0; fi
+        python3 "$here/check_written.py" check "$S/$a" tables --manifest "$G5_MANIFEST" --logs "$res/work_${a}_tables" \
+            --tolerance "$(case "$a" in enc*) echo 0.15 ;; *) echo 0.03 ;; esac)" || ok=0; fi
     python3 "$here/sha_tree.py" make "$d" -o "$res/sha_${a}_tables.txt" --only "${TAB// /,}" || ok=0
     python3 "$here/sha_tree.py" make "$T/$a/parquet" -o "$res/sha_${a}_published.txt" || ok=0
-    compare "${a}_tables" "$G5_SHA_TABLES" "$res/sha_${a}_tables.txt" $((5 * runs)) || ok=0
+    case "$a" in enc*) [ "$(wc -l < "$res/sha_${a}_tables.txt")" = $((5 * runs)) ] || ok=0 ;;
+        *) compare "${a}_tables" "$G5_SHA_TABLES" "$res/sha_${a}_tables.txt" $((5 * runs)) || ok=0 ;; esac
     compare "${a}_published" "$G5_SHA_PUBLISHED" "$res/sha_${a}_published.txt" $((10 * chunks)) || ok=0
     rm -rf "${T:?}/$a"
     if [ "$ok" = 1 ]; then rm -rf "${S:?}/$a"; stamp "arm $a passed, its files removed"
     else failed=1; stamp "arm $a FAILED a check, files kept in $S/$a"; break; fi
 done
 rmdir "$S" 2> /dev/null
-python3 "$here/stage_split.py" $(for a in old new newdrop; do ls "$res/${a}"_{tables,package}.json 2> /dev/null; done) | tee "$res/split.txt"
+python3 "$here/stage_split.py" $(for a in old new newdrop enc encdrop; do ls "$res/${a}"_{tables,package}.json 2> /dev/null; done) | tee "$res/split.txt"
 stamp "done, failed=$failed"; exit $failed
