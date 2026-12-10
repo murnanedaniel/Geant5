@@ -21,7 +21,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export G5_SCRATCH=/tmp/g5defer; mkdir -p "$G5_SCRATCH" /tmp/g5install "$res"
 source "$here/node_setup.sh"; source "$here/buildopt_variants.sh"
 export G5_CML_MOUNTS="${G5_CML_MOUNTS:?}:/tmp"
-w="$G5_SCRATCH/${SLURM_JOB_ID:-nojob}"; mkdir -p "$w"; per=$((nev / procs)); last=$((procs - 1))
+w="$G5_SCRATCH/${SLURM_JOB_ID:-nojob}"; mkdir "$w" || { echo "$w exists: a second run in the same job would read old files"; exit 2; }; per=$((nev / procs)); last=$((procs - 1))
 v=pgo-tlsp-name-tbbmalloc-w25; variant "$v"; b="$V_BUILD_OF"
 for t in "$G5_BUILD_CACHE/$b-$G5_DEFER_BUILD_KEY.tar" "$G5_BUILD_CACHE/$b-$G5_DEFER_BUILD_KEY-mt.tar"; do
     tar -xf "$t" -C /tmp/g5install || { stamp "cannot unpack $t"; exit 1; }
@@ -33,7 +33,7 @@ for arm in defer limit; do
       export G5_PRELOAD="$(ls "$G5_G4_PREFIX"/lib/libG4*.so | paste -sd:):$V_PRELOAD"
       more=(); [ "$arm" = limit ] || more=(--steering-arg=--late-defer)
       bench throughput --input "$w/${k%%.*}.hepmc3" --result "$res/pool_$arm.json" --out-dir "$w/g4_$arm" --procs "$procs" --threads "$thr" \
-          --events-per-proc "$per" --seed "${G5_DEFER_SEED:-1001}" --keep-output --late-limit "$V_LATE" "${more[@]}" > "$res/pool_$arm.log" 2>&1 )
+          --events-per-proc "$per" --seed "${G5_DEFER_SEED:-1001}" --keep-output --late-limit "$V_LATE" "${more[@]}" > "$res/pool_$arm.log" 2>&1 ) || { stamp "Geant4 failed: $arm"; exit 1; }
     grep -H "^G5_WINDOW \|^G5_DDSIM_DONE" "$w/g4_$arm"/*/log.txt | sed "s#$w/##" > "$res/counts_$arm.txt"
     [ "$(grep -c "G5_DDSIM_DONE rc=0 .* events=$per " "$res/counts_$arm.txt")" = "$procs" ] && [ "$(grep -c "limit_ns=25.5 .* stopped=[1-9]" "$res/counts_$arm.txt")" = "$procs" ] || { stamp "Geant4 failed: $arm"; exit 1; }
 done
@@ -51,15 +51,19 @@ for truth in ${G5_DEFER_TRUTH:-birth keep}; do
             python3 $0/bitwise.py merge "$1/${a}_$2"/*/edm4hep.root.fp.json -o "$1/fp_${a}_$2.json" || exit 3
         done; python3 $0/bitwise.py compare "$1/fp_defer_$2.json" "$1/fp_limit_$2.json" --json "$3/geant4_window.json"' \
         "$G5_REPO_DIR/bench/gate" "$w" "$truth" "$r" > "$r/geant4_window.txt" 2>&1
-    [ $? != 3 ] || { stamp "Geant4 files: no fingerprints"; bad=1; }
+    rc=$?; [ $rc = 0 ] || [ $rc = 1 ] || { stamp "Geant4 files: the comparison did not run (rc=$rc)"; bad=1; }  # 0 identical, 1 different
     tail -n 1 "$r/geant4_window.txt"
     # The particles differ by construction, so the comparison has to exist (the directory was empty) and to hold all events and all 37 collections; its verdict is read by hand.
     python3 -c 'import json, sys; d = json.load(open(sys.argv[1])); sys.exit(not (d["events_compared"] == int(sys.argv[2]) and not d["events_only_in_reference"] and not d["events_only_in_candidate"] and d["collections_compared"] == 37))' \
         "$r/geant4_window.json" "$nev" || { stamp "Geant4 files: no complete comparison"; bad=1; }
     ( export G5_ORDER_CHAIN_EVENTS="$per" G5_ORDER_CHAIN_RUNS="$procs"; source "$here/order_chain.sh" "$w/defer_$truth" "$w/limit_$truth" "$r" ) > "$r/chain.log" 2>&1
+    # The chain's own verdict is byte identity and fails by construction. A stage that failed leaves no table, and then table_diff.py ends with 2.
+    # Only the two verdicts on content may fail: every input, stage and file has to be there.
+    python3 -c 'import json, sys; f = json.load(open(sys.argv[1]))["failures"]; bad = [x for x in f if not (x.startswith("published tables byte-identical") or "differing items outside the allow list" in x)]; print("\n".join(bad)); sys.exit(bool(bad))' \
+        "$r/order_chain/verdict.json" || { stamp "chain $truth: a stage failed or a file is missing"; bad=1; }
     stamp "chain $truth: $(grep -h "verdict" "$r/chain.log" | tail -1)"
     c="$w/order_chain_defer_${truth}_limit_$truth"
-    inimage python3 "$G5_REPO_DIR/bench/window/table_diff.py" "$c/ref/parquet" "$c/cand/parquet" --events "$nev" --workers 64 --json "$r/table_diff.json" > "$r/table_diff.txt" 2>&1
+    inimage python3 "$G5_REPO_DIR/bench/window/table_diff.py" "$c/ref/parquet" "$c/cand/parquet" --events "$nev" --tables 10 --workers 64 --json "$r/table_diff.json" > "$r/table_diff.txt" 2>&1
     rc=$?; [ -z "${G5_DEFER_KEEP:-}" ] || { mkdir -p "$G5_DEFER_KEEP/$truth/defer" "$G5_DEFER_KEEP/$truth/limit"
         cp -r "$c/ref/parquet" "$G5_DEFER_KEEP/$truth/defer/"; cp -r "$c/cand/parquet" "$G5_DEFER_KEEP/$truth/limit/"; }
     stamp "published tables $truth: rc=$rc $(tail -1 "$r/table_diff.txt")"; [ $rc = 0 ] || bad=1

@@ -1,0 +1,17 @@
+0facab15a0171dfac558b61630569f1123b5534f
+ok   test_tracker_hits_are_cut_on_retarded_time
+ok   test_window_is_an_option
+ok   test_cell_energy_is_the_sum_inside_the_window
+ok   test_late_particles_leave_and_links_stay_consistent
+ok   test_kept_child_of_a_removed_parent_goes_to_the_nearest_kept_ancestor
+ok   test_kept_hit_of_a_removed_particle_goes_to_the_nearest_kept_ancestor
+ok   test_kept_hit_without_a_kept_ancestor_is_an_error
+ok   test_keep_rule_uses_the_hits_inside_the_window
+ok   test_nearest_ancestor_is_counted_in_generations
+ok   test_parameters_and_other_categories_are_copied
+ok   test_applying_the_window_twice_changes_nothing
+ok   test_event_order_sorts_the_events_and_nothing_inside_them
+ok   test_event_order_keeps_the_first_copy_of_an_event
+ok   test_event_order_refuses_a_gap_in_the_numbers
+ok   test_no_window_refuses_a_window
+tests rc=0

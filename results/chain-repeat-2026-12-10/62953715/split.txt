@@ -1,0 +1,16 @@
+stage                         outer |  start    cpu   wait teardown   tail | b.pre b.run b.end iowait | sys share of cpu
+ref_digi.json                  8.26 |   0.45   5.84   1.89     0.02   0.07 |  0.24  5.86  0.00   0.03 | 7%
+stage                         outer |  start    cpu   wait teardown   tail | b.pre b.run b.end iowait | sys share of cpu
+ref_pandora.json               4.53 |   0.08   3.97   0.20     0.01   0.27 |  0.02  4.12  0.05   0.02 | 4%
+stage                         outer |  start    cpu   wait teardown   tail | b.pre b.run b.end iowait | sys share of cpu
+ref_tables.json                3.99 |   0.25   1.78   1.90     0.03   0.04 |  0.10  1.83  0.00   0.01 | 58%
+stage                         outer |  start    cpu   wait teardown   tail | b.pre b.run b.end iowait | sys share of cpu
+ref_package.json               1.71 |   0.30   0.69   0.63     0.02   0.08 |  0.15  1.04  0.00   0.01 | 21%
+stage                         outer |  start    cpu   wait teardown   tail | b.pre b.run b.end iowait | sys share of cpu
+new_digi.json                  4.34 |   0.38   4.55  -0.69     0.05   0.05 |  0.28  4.72  0.01   0.02 | 5%
+stage                         outer |  start    cpu   wait teardown   tail | b.pre b.run b.end iowait | sys share of cpu
+new_pandora.json               4.81 |   0.10   3.98   0.21     0.01   0.52 |  0.02  4.13  0.07   0.02 | 4%
+stage                         outer |  start    cpu   wait teardown   tail | b.pre b.run b.end iowait | sys share of cpu
+new_tables.json                3.92 |   0.25   1.73   1.86     0.03   0.05 |  0.10  1.83  0.00   0.02 | 59%
+stage                         outer |  start    cpu   wait teardown   tail | b.pre b.run b.end iowait | sys share of cpu
+new_package.json               1.78 |   0.30   0.69   0.65     0.02   0.12 |  0.15  1.08  0.00   0.01 | 20%

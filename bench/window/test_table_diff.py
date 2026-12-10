@@ -47,7 +47,7 @@ def main():
     assert rc == 0 and all(set(c) == {"same"} for c in o["columns"].values()), log
     # One particle more in the reference: ids move, nothing else.
     rc, o, log = run(sample(True), sample(False))
-    assert rc == 0 and o["particles"] == {"ref": 1, "cand": 0, "events": 1, "end_differs": 0, "twins": 0, "ambiguous": 0, "merged_cells": 0}, log
+    assert rc == 0 and o["particles"] == {"ref": 1, "cand": 0, "events": 1, "end_differs": 0, "twins": 0, "ambiguous": 0, "twins_missing": 0, "merged_cells": 0}, log
     assert o["columns"]["tracks/majority_particle_id"] == {"same": 1, "renumbered": 1}, log
     assert o["columns"]["tracks/d0"] == {"same": 2}, log
     assert o["columns"]["particles/daughter_ids"] == {"same": 1, "moved": 1}, log
@@ -110,7 +110,14 @@ def main():
     for c in ("time", "vx", "vy", "vz", "px", "py", "pz"):
         a["truth/particles"][0][c] = [0.0, 0.0]
     rc, o, log = run(a, a)
-    assert rc == 0 and (o["particles"]["twins"], o["particles"]["ambiguous"]) == (1, 0), log
+    assert rc == 0 and (o["particles"]["twins"], o["particles"]["ambiguous"], o["particles"]["twins_missing"]) == (1, 0, 0), log
+    # Births that differ only in the bits of a NaN are not the same birth.
+    a, b = sample(False), sample(False)
+    a["truth/particles"][1]["time"], b["truth/particles"][1]["time"] = [0.0, NAN1[0]], [0.0, NAN2[0]]
+    assert run(a, a)[0] == 0 and run(a, b)[0] == 1
+    # A missing energy, the same in both arms.
+    b = cells(sample(False), [[0], [1]], [[None], [4.0]])
+    assert run(b, b)[0] == 2
     # 0.0 and -0.0 are not the same bits.
     a, b = cells(sample(False), [[0], [1]], [[0.0], [4.0]]), cells(sample(False), [[0], [1]], [[-0.0], [4.0]])
     assert run(a, b)[0] == 1

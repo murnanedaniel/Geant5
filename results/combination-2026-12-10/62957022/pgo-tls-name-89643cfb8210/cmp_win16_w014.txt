@@ -1,0 +1,28 @@
+{
+ "identical": false,
+ "events_compared": 16,
+ "events_differing": 1,
+ "first_differing_events": [
+  "234"
+ ],
+ "events_only_in_reference": 0,
+ "events_only_in_candidate": 0,
+ "collections_compared": 37,
+ "differing_events_by_collection": {
+  "MuonEndcapHits": 1
+ },
+ "max_differing_events_by_kind": {
+  "tracker hits": 1
+ },
+ "duplicate_entries": [
+  0,
+  0
+ ],
+ "duplicate_copies_differing_by_collection": [
+  {},
+  {}
+ ],
+ "reference": "/tmp/g5links.PejOWY/win16/w014/tool.root",
+ "candidate": "/tmp/g5links.PejOWY/win16/w014/edm4hep.root"
+}
+DIFFERENT

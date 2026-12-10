@@ -63,8 +63,7 @@ With `ARROW_DEFAULT_MEMORY_POOL=system` most of the system time is gone. The tab
 This may also be why the earlier change (perigees outside the lock) made the packed chain slower. We didn't
 test that one with the system allocator.
 
-The 4.35 isn't a chain result yet. In the chain, tracking took 9.47 with its outputs on scratch. The total stays as it is until
-the chain is repeated with both changes, which waits for space on scratch.
+In the chain, with outputs on scratch, tracking then took 4.30 and 4.34 ([repeat of the chain](chain_repeat.md)).
 
 ## Check of the outputs
 
@@ -83,7 +82,7 @@ the chain is repeated with both changes, which waits for space on scratch.
 - Particles close to the limit of 1,000 steps aren't stopped early, since the old code could fail there. In the replay the overflow took 253 to 258 steps,
   and the reserve is 400. This is measured for these particles and not a proven bound.
 - The new class was preloaded into the tracking image. ACTS wasn't rebuilt with it.
-- Pandora, tables and packaging didn't run on these outputs. Their inputs have the same content.
+- Pandora, tables and packaging didn't run on these outputs. They did in the [repeat of the chain](chain_repeat.md).
 - Only ttbar without pileup.
 
 To build and run: `bench/jobs/r01_writer_build.sh <dir> particle-writer-direct-perigee`, then `bench/jobs/particle_writer_role.sh` as a role

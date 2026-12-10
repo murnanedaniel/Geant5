@@ -1,0 +1,9 @@
+round 0 [--window 25] wall user sys: 326.367 320.449 4.208
+round 0 [--window 25 --event-order] wall user sys: 344.233 336.741 7.176
+round 0 [--no-window --event-order] wall user sys: 217.119 207.667 7.878
+round 1 [--window 25 --event-order] wall user sys: 352.997 343.928 7.609
+round 1 [--no-window --event-order] wall user sys: 220.522 210.458 8.251
+round 1 [--window 25] wall user sys: 322.442 315.567 5.033
+round 2 [--no-window --event-order] wall user sys: 213.174 205.213 7.822
+round 2 [--window 25] wall user sys: 321.860 316.784 4.910
+round 2 [--window 25 --event-order] wall user sys: 352.089 344.320 7.605

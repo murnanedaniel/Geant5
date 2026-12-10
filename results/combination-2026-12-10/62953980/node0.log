@@ -1,0 +1,48 @@
+[11:03:07 nid004660] single events
+[11:04:19 nid004660] pool old25: 0 of 16 workers ended well
+      1 Geant4Kernel     FATAL +++ Exception while simulating:deque::_M_range_check: __n (which is 7420)>= this->size() (which is 7321)
+      1 Geant4Kernel     FATAL +++ Exception while simulating:deque::_M_range_check: __n (which is 6654)>= this->size() (which is 6567)
+      1 Geant4Kernel     FATAL +++ Exception while simulating:deque::_M_range_check: __n (which is 5835)>= this->size() (which is 5807)
+      1 Geant4Kernel     FATAL +++ Exception while simulating:deque::_M_range_check: __n (which is 5331)>= this->size() (which is 5331)
+      1 Geant4Kernel     FATAL +++ Exception while simulating:deque::_M_range_check: __n (which is 4902)>= this->size() (which is 4900)
+[11:04:20 nid004660] pool w0.02: 14 of 16 workers ended well
+     14 G5_WINDOW off
+      2 Geant4Kernel     FATAL +++ Exception while simulating:a hit in the window has no kept ancestor
+      2 G5_READOUT window_ns=0.02 events=1 particles_in=0 particles_out=0 particles_reattached=0 tracker_hits_in=0 tracker_hits_out=0 cells_in=0 cells_out=0 contributions_in=0 contributions_out=0 tracker_hits_relinked=0 contributions_relinked=0 lost_links=0 filter_s=0.000 output_s=0.000
+      1 G5_READOUT window_ns=0.02 events=1 particles_in=7578 particles_out=0 particles_reattached=0 tracker_hits_in=5005 tracker_hits_out=0 cells_in=55041 cells_out=0 contributions_in=381475 contributions_out=0 tracker_hits_relinked=0 contributions_relinked=0 lost_links=0 filter_s=0.190 output_s=0.020
+      1 G5_READOUT window_ns=0.02 events=1 particles_in=6805 particles_out=4524 particles_reattached=0 tracker_hits_in=5039 tracker_hits_out=1052 cells_in=64765 cells_out=20491 contributions_in=368611 contributions_out=208038 tracker_hits_relinked=0 contributions_relinked=0 lost_links=0 filter_s=0.107 outpu
+tail: cannot open '/tmp/g5links.CpE3MO/w0.02/w001/cmp.txt' for reading: No such file or directory
+tail: cannot open '/tmp/g5links.CpE3MO/w0.02/w015/cmp.txt' for reading: No such file or directory
+window 0.02 ns, w0.02:  14 BIT-IDENTICAL 2 DIFFERENT 
+window 0.1 ns, w0.1:  16 BIT-IDENTICAL 
+window 0.5 ns, w0.5:  16 BIT-IDENTICAL 
+window 2 ns, w2:  16 BIT-IDENTICAL 
+window 8 ns, w8:  16 BIT-IDENTICAL 
+window 25 ns, w25:  16 BIT-IDENTICAL 
+without the correction:
+window 25 ns, old25:  16 DIFFERENT 
+[11:05:39 nid004660] 16 x 16, window 0.02 ns
+[11:08:59 nid004660] pool win16: 13 of 16 workers ended well
+     13 G5_WINDOW off
+      3 **************************************************** 
+      3 
+      1 G5_READOUT window_ns=0.02 events=16 particles_in=96071 particles_out=43531 particles_reattached=0 tracker_hits_in=91752 tracker_hits_out=19388 cells_in=801560 cells_out=202023 contributions_in=3826541 contributions_out=1464946 tracker_hits_relinked=0 contributions_relinked=13 lost_links=0 filter_s=1
+      1 G5_READOUT window_ns=0.02 events=16 particles_in=90488 particles_out=50433 particles_reattached=0 tracker_hits_in=88101 tracker_hits_out=21576 cells_in=784437 cells_out=218671 contributions_in=3701620 contributions_out=1674775 tracker_hits_relinked=2 contributions_relinked=98 lost_links=0 filter_s=1
+tail: cannot open '/tmp/g5links.CpE3MO/win16/w015/cmp.txt' for reading: No such file or directory
+tail: cannot open '/tmp/g5links.CpE3MO/win16/w001/cmp.txt' for reading: No such file or directory
+tail: cannot open '/tmp/g5links.CpE3MO/win16/w002/cmp.txt' for reading: No such file or directory
+window 0.02 ns, win16:  10 BIT-IDENTICAL 6 DIFFERENT 
+     29 contributions_relinked above 0
+      3 tracker_hits_relinked above 0
+     29 window_ns=0.02
+     16 window_ns=0.1
+     16 window_ns=0.5
+     48 window_ns above 0
+[11:09:12 nid004660] node done, failed=1
+[11:10:14 nid004660] arm old_pair (comb, pgo-tls-name-tracks, --late-limit 25.5 --readout-window 25): 0 of 16 workers ended well
+[11:11:36 nid004660] arm old_nowindow (comb, pgo-tls-name-tracks, --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --late-limit 25.5): 16 of 16 workers ended well
+[11:13:02 nid004660] arm old_notracks (comb, pgo-tls-name, --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --late-limit 25.5 --readout-window 25): 16 of 16 workers ended well
+[11:13:55 nid004660] arm control (comb2neg, pgo-tls-name-tracks, --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --late-limit 25.5 --readout-window 25): 0 of 16 workers ended well
+G5Readout        FATAL DD4hep links track 227625 to particle 1805, the filtered record to 1804
+*    DD4hep links track 227625 to particle 1805, the filtered record to 1804
+role 0 done, bad=1

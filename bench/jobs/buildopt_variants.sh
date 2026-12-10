@@ -14,6 +14,8 @@
 #               output past the readout window: the reference of a bitwise gate needs the same limit
 #   V_READOUT   write only what is inside this readout window in ns (--readout-window of bench/bench.py)
 #   V_WALK      gamma, neutron or both: --slab-walk of bench/bench.py (docs/benchmarks/integrate_out.md)
+#   V_NULL      world daughters without a field: --null-field of bench/bench.py
+#   V_UNIFORM   tracker parts with a constant field of their own: --uniform-field of bench/bench.py
 #   V_G4_TAR    a Geant4 install prefix made outside the build (post-link layout), as a tar
 #               file holding bo-<variant>-g4; the DD4hep is that of V_BUILD_OF
 # No variant but the two znver3 ones changes -march, -ffp-contract or the math flags. Whether
@@ -21,7 +23,8 @@
 # Every variant but `image` and `image-tbbmalloc` carries the exact patches of stack/patches
 # (the reference `combined` is that build with the image's flags).
 variant() {
-    V_LATE=""; V_WALK=""; V_READOUT=""
+    V_LATE=""; V_WALK=""; V_READOUT=""; V_NULL=""; V_UNIFORM=""
+    local nofield=ECalBarrel,ECalEndcap,HCalBarrel,HCalEndcap,MuonSpectrometer helix=helix:Pixels,PST,ShortStrips,LongStrips
     V_CXX=""; V_LD=""; V_CMAKE=""; V_BUILD_OF=""; V_PRELOAD=""; V_RUN_ENV=""; V_TREE="$1"; V_PROFILE=""; V_PRELOAD_G4=""; V_G4_TAR=""; V_IMAGE=""; V_DD_PATCH=""
     local nointerp="-fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt"
     local tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
@@ -110,6 +113,9 @@ variant() {
     # The same with the 25 ns readout window applied before the event is written (bench/jobs/readout_in_job_node.sh).
     pgo-tlsp-name-tbbmalloc-w25-walk-in25) V_BUILD_OF=pgo-tls-name; V_PRELOAD_G4=1; V_PRELOAD=$tbb; V_LATE=25.5; V_WALK=both; V_READOUT=25 ;;
     pgo-tlsp-name-tbbmalloc-walk-in25) V_BUILD_OF=pgo-tls-name; V_PRELOAD_G4=1; V_PRELOAD=$tbb; V_WALK=both; V_READOUT=25 ;;
+    # And both on the DD4hep whose truth handler keeps track arrays (idea X19).
+    pgo-tlsp-name-tracks-tbbmalloc-w25-walk-in25) V_BUILD_OF=pgo-tls-name-tracks; V_PRELOAD_G4=1; V_PRELOAD=$tbb; V_LATE=25.5; V_WALK=both; V_READOUT=25 ;;
+    pgo-tlsp-name-tracks-tbbmalloc-walk-in25) V_BUILD_OF=pgo-tls-name-tracks; V_PRELOAD_G4=1; V_PRELOAD=$tbb; V_WALK=both; V_READOUT=25 ;;
     # The walk on the image build and on the combined build, without and with the time limit.
     image-walk) V_IMAGE=1; V_WALK=both ;;
     image-w25) V_IMAGE=1; V_LATE=25.5 ;;
@@ -118,6 +124,10 @@ variant() {
     combined-walk) V_BUILD_OF=combined; V_WALK=both ;;
     combined-w25-walk) V_BUILD_OF=combined; V_LATE=25.5; V_WALK=both ;;
     pgo-tlsp-name-tbbmalloc-walk) V_BUILD_OF=pgo-tls-name; V_PRELOAD_G4=1; V_PRELOAD=$tbb; V_WALK=both ;;
+    # The same stack and limit without a field in the calorimeters and the muon system, and with the exact helix in the
+    # uniform tracker field on top (docs/benchmarks/field_navigation.md).
+    pgo-tlsp-name-tbbmalloc-w25-null) V_BUILD_OF=pgo-tls-name; V_PRELOAD_G4=1; V_PRELOAD=$tbb; V_LATE=25.5; V_NULL=$nofield ;;
+    pgo-tlsp-name-tbbmalloc-w25-nullhelix) V_BUILD_OF=pgo-tls-name; V_PRELOAD_G4=1; V_PRELOAD=$tbb; V_LATE=25.5; V_NULL=$nofield; V_UNIFORM=$helix ;;
     # (e) another allocator under the combined build: the TBB allocator that the image ships
     tbbmalloc) V_BUILD_OF=combined; V_PRELOAD=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2 ;;
     *) echo "unknown variant $1" >&2; return 1 ;;
