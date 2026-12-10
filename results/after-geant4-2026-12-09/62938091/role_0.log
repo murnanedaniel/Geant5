@@ -1,0 +1,11 @@
+[00:20:48 nid007043] stage new_tables
+{"schema": "geant5-chain-stage/1", "stage": "tables", "label": "new_tables", "date_utc": "2026-12-10T00:23:31Z", "slurm_job_id": "62938091", "host": "nid007043", "git_commit": "aecd227ad02fd12c2d9e4ab
+[00:23:31 nid007043] stage new_tables rc=0
+[00:23:32 nid007043] stage new_package
+{"schema": "geant5-chain-stage/1", "stage": "package", "label": "new_package", "date_utc": "2026-12-10T00:25:37Z", "slurm_job_id": "62938091", "host": "nid007043", "git_commit": "aecd227ad02fd12c2d9e4
+[00:25:37 nid007043] stage new_package rc=0
+fingerprinted 80 files, 0 errors, 0 unreadable branches -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/runs/62938091/fp_new_tables.json.gz
+identical: 80 of 80 files, 1440 items, 0 unreadable; parquet byte-identical 0 of 80; missing 0, extra 0
+fingerprinted 160 files, 0 errors, 0 unreadable branches -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/runs/62938091/fp_new_package.json.gz
+DIFFERENT: 160 of 160 files, 3648 items, 0 unreadable; parquet byte-identical 160 of 160; missing 10, extra 0
+[00:26:46 nid007043] node 0 done

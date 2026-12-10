@@ -33,6 +33,7 @@ other rows are imported from earlier ColliderML studies, with the timing convent
 | Pandora particle flow | 48.9 | measured | v23 layout; 80% of it is merging the slice files; 7.4 node-ms of CPU |
 | Reco tables | 38.3 | measured | v23 layout; waits on CFS; 2.1 node-ms of CPU |
 | Packaging | 14.8 | measured | v23 layout; 1.3 node-ms of CPU |
+| The four stages after Geant4, changed code, one chain on one node | 25.1 | measured, published files byte-identical to the reference | 9.5, 4.7, 6.0 and 4.9 node-ms; the earlier packed layouts sum to 39.0 in a job of the same day ([page](benchmarks/after_geant4.md)) |
 | Digitisation and tracking, Pandora, tables and packaging | 69, 47, 49 | withdrawn | the imported rows; replaced by the four measured rows |
 
 Generation, Geant4 and the four stages after it, all measured, sum to 828 node-ms per event, 23 times the budget,

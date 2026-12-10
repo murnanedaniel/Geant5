@@ -1,0 +1,13 @@
+[00:45:54 nid005091] stage r01_digi
+{"schema": "geant5-chain-stage/1", "stage": "digi", "label": "r01_digi", "date_utc": "2026-12-10T00:59:10Z", "slurm_job_id": "62938932", "host": "nid005091", "git_commit": "d6feff2ae33622fc7037bdc246b
+[00:59:11 nid005091] stage r01_digi rc=0
+[00:59:11 nid005091] stage r01_pandora
+{"schema": "geant5-chain-stage/1", "stage": "pandora", "label": "r01_pandora", "date_utc": "2026-12-10T01:04:20Z", "slurm_job_id": "62938932", "host": "nid005091", "git_commit": "d6feff2ae33622fc7037b
+[01:04:31 nid005091] stage r01_pandora rc=0
+[01:04:31 nid005091] stage r01_tables
+{"schema": "geant5-chain-stage/1", "stage": "tables", "label": "r01_tables", "date_utc": "2026-12-10T01:11:59Z", "slurm_job_id": "62938932", "host": "nid005091", "git_commit": "d6feff2ae33622fc7037bdc
+[01:12:08 nid005091] stage r01_tables rc=0
+[01:12:08 nid005091] stage r01_package
+{"schema": "geant5-chain-stage/1", "stage": "package", "label": "r01_package", "date_utc": "2026-12-10T01:15:08Z", "slurm_job_id": "62938932", "host": "nid005091", "git_commit": "d6feff2ae33622fc7037b
+[01:15:08 nid005091] stage r01_package rc=0
+fingerprinted 80 files, 0 errors, 0 unreadable branches -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/runs/62938932/fp_r01_tables.json.gz

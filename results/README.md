@@ -198,3 +198,14 @@ and the slab trace. `gate/` holds the gate results (`gate8_<variant>`, `gate24_<
 | 62926964 | debug, 1 | timing screens on the profile-guided build of WP2 |
 | 62931561 | interactive, 4 | runs 1048 to 1158 of `hepem_g_wdt` (80-run gate); marked FAILED by a wrong count in the node script, all 56 summaries complete |
 | 62932022 | debug, 1 | 64-event shadow trace of the ECal steps (`slab64/`) |
+
+## after-geant4-2026-12-09
+
+Page: `docs/benchmarks/after_geant4.md`. Job scripts: `bench/jobs/wp8_*.sh`.
+
+| Job | Queue, nodes | Content |
+|---|---|---|
+| 62932391 | debug, 1 | profile of the four stages and test of the output location |
+| 62936079 | debug, 3 | earlier layouts against the changed chain; changed packaging ran out of memory, then the time limit |
+| 62938091 | debug, 1 | tables and packaging again, written over those of 62936079, with both comparisons |
+| 62938932 | debug, 2 | the changed chain on one node with 64 distinct inputs; the second node with the particle writer of R01; time limit reached after all stages |

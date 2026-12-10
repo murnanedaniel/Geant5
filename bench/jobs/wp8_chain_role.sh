@@ -70,12 +70,14 @@ case "$node" in
     stage old_pandora pandora "$d" 0-15 16 ;;
 2)  d="$S/old2/runs"; bash "$here/link_stage.sh" "$G5_SRC/chain_nm16/runs" "$d" 48
     # the tables of the linked run are replaced, not written through the links
-    for i in $(seq 0 47); do for t in calo_cells calo_clusters pfos particles_full generator_particles; do rm -f "$d/$i/$t"; done; done
+    for i in $(seq 0 47); do for t in calo_cells calo_clusters pfos particles_full generator_particles; do [ ! -L "$d/$i/$t" ] || unlink "$d/$i/$t"; done; done
     cfg tables "$d" "$res/cfg_old_tables.yaml"
     stage old_tables tables "$d" 0-47 48
     cfg package "$G5_SRC/chain_nm16/runs" "$res/cfg_old_package.yaml" --set "parquet_dir=$S/old2/parquet"
     stage old_package package "$G5_SRC/chain_nm16/runs" 0-16 17 ;;
 4)  # tables and packaging of an earlier chain (G5_CHAIN_DIR), with the page cache full and after dropping it
+    # (it writes the tables and published files of that chain again, about 230 GB, over the existing ones)
+    [ "${G5_OVERWRITE_OK:-}" = "$S" ] || { echo "set G5_OVERWRITE_OK=$S to write over that chain's outputs"; exit 2; }
     export G5_CML_REPO="$G5_CML_NEW"; d="$S/new/runs"; X="-e ARROW_DEFAULT_MEMORY_POOL=system -e OMP_NUM_THREADS=2 -e ARROW_IO_THREADS=2"
     pc() { if [ -n "${G5_DRYRUN:-}" ]; then echo "would $1 the cache of $(ls -d "$d"/* | wc -l) runs"; else python3 "$here/page_cache.py" "$1" "$d"; fi; }
     for t in full_tables drop_tables drop_package full_package; do

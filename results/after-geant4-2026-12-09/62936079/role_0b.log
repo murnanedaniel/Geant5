@@ -1,0 +1,12 @@
+[23:24:44 nid004334] stage new_pandora
+{"schema": "geant5-chain-stage/1", "stage": "pandora", "label": "new_pandora", "date_utc": "2026-12-09T23:30:51Z", "slurm_job_id": "62936079", "host": "nid004334", "git_commit": "2d5a27d4277374cea182f
+[23:30:51 nid004334] stage new_pandora rc=0
+[23:30:51 nid004334] stage new_tables
+{"schema": "geant5-chain-stage/1", "stage": "tables", "label": "new_tables", "date_utc": "2026-12-09T23:36:31Z", "slurm_job_id": "62936079", "host": "nid004334", "git_commit": "2d5a27d4277374cea182f73
+[23:36:32 nid004334] stage new_tables rc=0
+[23:36:32 nid004334] stage new_package
+[2026-12-09T23:44:41.810] error: *** STEP 62936079.1 ON nid004334 CANCELLED AT 2026-12-09T23:44:41 DUE TO TIME LIMIT ***
+[2026-12-09T23:44:41.869] error: Detected 10 oom_kill events in StepId=62936079.1. Some of the step tasks have been OOM Killed.
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+srun: error: nid004334: task 0: Out Of Memory
+srun: Terminating StepId=62936079.1
