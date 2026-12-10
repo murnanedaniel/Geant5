@@ -41,3 +41,10 @@ rm -rf "$local"
 echo "{\"t0\": $t0, \"t1\": $t1, \"rc\": $rc}" > "$out/node.json"
 python3 "$here/gen_summary.py" --label "$label" --out-dir "$out" --result "$result" --tarball "$tarball" \
     --args "$*"
+# Nonzero when the container failed or no run ended well, so that the job script records the step as failed.
+python3 - "$result" "$rc" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+bad = sys.argv[2] != "0" or not d.get("runs_ok") or bool(d.get("runs_failed"))
+sys.exit(1 if bad else 0)
+PY

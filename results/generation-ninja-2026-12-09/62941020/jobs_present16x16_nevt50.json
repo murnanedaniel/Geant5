@@ -1,0 +1,65 @@
+{
+ "packs": {
+  "present16x16_nevt50": {
+   "runs": 16,
+   "jobs_per_run": 581.75,
+   "events_per_run": 17500.0,
+   "run_cpu_s": 74378.49374999998,
+   "job_cpu_s": 74120.54124891177,
+   "longest_job_wall_s_mean": 2630.5625,
+   "longest_job_wall_s_max": 3772,
+   "me_wall_s_mean": 5167.801754146814,
+   "within_pack_intercept_s": -4.335951368145828,
+   "last_job": [
+    [
+     "P0_gg_ttxgg/GF43.0_1",
+     3
+    ],
+    [
+     "P0_gg_ttxgg/GF43.0_2",
+     3
+    ],
+    [
+     "P0_gg_ttxgg/GF70.0_1",
+     2
+    ],
+    [
+     "P0_gg_ttxgg/GF25.0_1",
+     1
+    ],
+    [
+     "P0_gg_ttxgg/GF57.0_1",
+     1
+    ]
+   ],
+   "slowest": [
+    [
+     3772,
+     50,
+     "P0_gg_ttxgg/GF79.0_6"
+    ],
+    [
+     3671,
+     50,
+     "P0_gg_ttxgg/GF79.0_1"
+    ],
+    [
+     3452,
+     49,
+     "P0_gg_ttxgg/GF79.0_1"
+    ],
+    [
+     3417,
+     46,
+     "P0_gg_ttxgg/GF79.0_5"
+    ],
+    [
+     3323,
+     48,
+     "P0_gg_ttxgg/GF79.0_5"
+    ]
+   ]
+  }
+ },
+ "between_packs": {}
+}

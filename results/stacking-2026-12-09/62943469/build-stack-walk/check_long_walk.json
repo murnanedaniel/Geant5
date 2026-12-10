@@ -1,0 +1,342 @@
+{
+ "arm": "walk",
+ "workers": {
+  "w000": {
+   "walk": {
+    "gamma": {
+     "geant4_steps": 1954389222,
+     "walks": 365315205,
+     "planes_crossed": 5680451782
+    },
+    "neutron": {
+     "geant4_steps": 1112641803,
+     "walks": 182320763,
+     "planes_crossed": 3202927774
+    }
+   },
+   "allocator": [
+    [
+     "116",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14"
+    ]
+   ]
+  },
+  "w001": {
+   "walk": {
+    "gamma": {
+     "geant4_steps": 1952414653,
+     "walks": 364373312,
+     "planes_crossed": 5666503775
+    },
+    "neutron": {
+     "geant4_steps": 1112623792,
+     "walks": 182189965,
+     "planes_crossed": 3201922767
+    }
+   },
+   "allocator": [
+    [
+     "117",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14"
+    ]
+   ]
+  },
+  "w002": {
+   "walk": {
+    "gamma": {
+     "geant4_steps": 1954360569,
+     "walks": 362667110,
+     "planes_crossed": 5637021990
+    },
+    "neutron": {
+     "geant4_steps": 1112250768,
+     "walks": 181708476,
+     "planes_crossed": 3192530376
+    }
+   },
+   "allocator": [
+    [
+     "118",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14"
+    ]
+   ]
+  },
+  "w003": {
+   "walk": {
+    "gamma": {
+     "geant4_steps": 1948486698,
+     "walks": 364365867,
+     "planes_crossed": 5666129644
+    },
+    "neutron": {
+     "geant4_steps": 1118928356,
+     "walks": 183263929,
+     "planes_crossed": 3220195050
+    }
+   },
+   "allocator": [
+    [
+     "119",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14"
+    ]
+   ]
+  },
+  "w004": {
+   "walk": {
+    "gamma": {
+     "geant4_steps": 1950867921,
+     "walks": 365163993,
+     "planes_crossed": 5677704945
+    },
+    "neutron": {
+     "geant4_steps": 1114209383,
+     "walks": 182430120,
+     "planes_crossed": 3205185064
+    }
+   },
+   "allocator": [
+    [
+     "120",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14"
+    ]
+   ]
+  },
+  "w005": {
+   "walk": {
+    "gamma": {
+     "geant4_steps": 1947801657,
+     "walks": 363902422,
+     "planes_crossed": 5658268152
+    },
+    "neutron": {
+     "geant4_steps": 1109807918,
+     "walks": 181902938,
+     "planes_crossed": 3195402929
+    }
+   },
+   "allocator": [
+    [
+     "121",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14"
+    ]
+   ]
+  },
+  "w006": {
+   "walk": {
+    "gamma": {
+     "geant4_steps": 1945742357,
+     "walks": 363396166,
+     "planes_crossed": 5648891127
+    },
+    "neutron": {
+     "geant4_steps": 1114979453,
+     "walks": 182243717,
+     "planes_crossed": 3202321782
+    }
+   },
+   "allocator": [
+    [
+     "122",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14"
+    ]
+   ]
+  },
+  "w007": {
+   "walk": {
+    "gamma": {
+     "geant4_steps": 1947712485,
+     "walks": 365554569,
+     "planes_crossed": 5684599567
+    },
+    "neutron": {
+     "geant4_steps": 1114453421,
+     "walks": 182641526,
+     "planes_crossed": 3208919462
+    }
+   },
+   "allocator": [
+    [
+     "123",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14"
+    ]
+   ]
+  },
+  "w008": {
+   "walk": {
+    "gamma": {
+     "geant4_steps": 1950420886,
+     "walks": 364305945,
+     "planes_crossed": 5663272648
+    },
+    "neutron": {
+     "geant4_steps": 1112858164,
+     "walks": 181517465,
+     "planes_crossed": 3188737516
+    }
+   },
+   "allocator": [
+    [
+     "124",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14"
+    ]
+   ]
+  },
+  "w009": {
+   "walk": {
+    "gamma": {
+     "geant4_steps": 1947325652,
+     "walks": 365496308,
+     "planes_crossed": 5684229175
+    },
+    "neutron": {
+     "geant4_steps": 1112302744,
+     "walks": 182751568,
+     "planes_crossed": 3211053408
+    }
+   },
+   "allocator": [
+    [
+     "125",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14"
+    ]
+   ]
+  },
+  "w010": {
+   "walk": {
+    "gamma": {
+     "geant4_steps": 1951833475,
+     "walks": 363695131,
+     "planes_crossed": 5655366221
+    },
+    "neutron": {
+     "geant4_steps": 1113727652,
+     "walks": 182394578,
+     "planes_crossed": 3205144423
+    }
+   },
+   "allocator": [
+    [
+     "126",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14"
+    ]
+   ]
+  },
+  "w011": {
+   "walk": {
+    "gamma": {
+     "geant4_steps": 1947723937,
+     "walks": 363886128,
+     "planes_crossed": 5658354872
+    },
+    "neutron": {
+     "geant4_steps": 1111229592,
+     "walks": 181349275,
+     "planes_crossed": 3186177202
+    }
+   },
+   "allocator": [
+    [
+     "127",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14"
+    ]
+   ]
+  },
+  "w012": {
+   "walk": {
+    "gamma": {
+     "geant4_steps": 1946238053,
+     "walks": 364430678,
+     "planes_crossed": 5666262986
+    },
+    "neutron": {
+     "geant4_steps": 1115333134,
+     "walks": 182143906,
+     "planes_crossed": 3199672116
+    }
+   },
+   "allocator": [
+    [
+     "128",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14"
+    ]
+   ]
+  },
+  "w013": {
+   "walk": {
+    "gamma": {
+     "geant4_steps": 1947507581,
+     "walks": 365602329,
+     "planes_crossed": 5686795651
+    },
+    "neutron": {
+     "geant4_steps": 1110910797,
+     "walks": 182388210,
+     "planes_crossed": 3204973454
+    }
+   },
+   "allocator": [
+    [
+     "129",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14"
+    ]
+   ]
+  },
+  "w014": {
+   "walk": {
+    "gamma": {
+     "geant4_steps": 1944749273,
+     "walks": 364604132,
+     "planes_crossed": 5668811896
+    },
+    "neutron": {
+     "geant4_steps": 1115192495,
+     "walks": 182576691,
+     "planes_crossed": 3207656846
+    }
+   },
+   "allocator": [
+    [
+     "130",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14"
+    ]
+   ]
+  },
+  "w015": {
+   "walk": {
+    "gamma": {
+     "geant4_steps": 1951121413,
+     "walks": 364197434,
+     "planes_crossed": 5662169843
+    },
+    "neutron": {
+     "geant4_steps": 1113806025,
+     "walks": 182399815,
+     "planes_crossed": 3204839693
+    }
+   },
+   "allocator": [
+    [
+     "131",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14,/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14",
+     "/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14"
+    ]
+   ]
+  }
+ },
+ "bad": []
+}

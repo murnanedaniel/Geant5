@@ -1,0 +1,63 @@
+{
+ "schema": "geant5-bench/1",
+ "measurement": "generation_packed",
+ "label": "timing2_ev7000_a",
+ "slurm_job_id": "62941020",
+ "git_commit": "7a87e28583aca144f29c4cb60d73c2c21aef255e",
+ "image": "ghcr.io/opendatadetector/sw:pr-9 (digest in stack/image.env)",
+ "host": "nid200040",
+ "generator": "MadGraph5_aMC@NLO 3.5.9 (image), FxFx p p > t t~ + 0,1,2 j [QCD], Pythia 8.313 shower",
+ "process_tarball": "/pscratch/sd/d/danieltm/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz",
+ "driver_args": "/pscratch/sd/d/danieltm/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz /pscratch/sd/d/danieltm/geant5_gen/runs/62941020/timing2_ev7000_a 1 256 7000 51000003 600 -1 1 1",
+ "logical_cpus": 256,
+ "runs_started": 1,
+ "runs_ok": 1,
+ "runs_failed": [],
+ "events_requested": 7000,
+ "events_out": 3279,
+ "survival": 0.4684,
+ "wall_s": 1058.0,
+ "node_cpu_s": 9882.8,
+ "utilisation": 0.0365,
+ "peak_rss_gib_per_node": 20.86,
+ "peak_node_memory_used_gib": 51.08,
+ "peak_node_local_files_gib": 3.35,
+ "memory_note": "peak_rss_gib_per_node: largest 5 s sample of the summed RSS of all processes of the user on the node (shared pages counted once per process). peak_node_memory_used_gib: MemTotal - MemAvailable, includes the node-local work area in memory-backed /tmp.",
+ "events_per_node_hour": 11157.5,
+ "node_ms_per_event": 322.65,
+ "in_loop_wall_s": 1046.6,
+ "events_per_node_hour_in_loop": 11278.9,
+ "cpu_s_per_event": 3.014,
+ "start_to_first_run_s": 7.7,
+ "last_run_to_exit_s": 3.6,
+ "run_wall_s": {
+  "mean": 1051.0,
+  "min": 1051.0,
+  "max": 1051.0
+ },
+ "phase_wall_s_mean": {
+  "staging": 1.2,
+  "matrix_elements": 980.4,
+  "collect_and_prepare": 23.6,
+  "shower": 40.9
+ },
+ "max_rss_mb_largest_process": 476.5,
+ "hepmc_bytes_per_event_compressed": 41137.8,
+ "runs": [
+  {
+   "dir": "run_0",
+   "seed": 51000003,
+   "rc": 0,
+   "events_out": 3279,
+   "t_start": 1796868761.594178,
+   "t_end": 1796869812.6307523,
+   "fxfx_xs_pb_as_printed": [
+    0.2305
+   ],
+   "lhe_xs_pb": [
+    1839.0,
+    8.0
+   ]
+  }
+ ]
+}

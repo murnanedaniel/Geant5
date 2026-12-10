@@ -1,0 +1,21 @@
+{
+ "reference": "runs/exact/62946709/truth-handler-track-arrays-plain//plugin_gate_control",
+ "candidate": "runs/exact/62946709/truth-handler-track-arrays-plain//plugin_gate_candidate",
+ "workers": 32,
+ "loop": {
+  "pairs": 32,
+  "reference_s": 7144.546,
+  "candidate_s": 6825.591,
+  "ratio_of_sums": 0.95536,
+  "mean_log_ratio": -0.04557,
+  "stderr_log_ratio": 0.00122
+ },
+ "event": {
+  "pairs": 224,
+  "reference_s": 6237.182,
+  "candidate_s": 5960.573,
+  "ratio_of_sums": 0.95565,
+  "mean_log_ratio": -0.0445,
+  "stderr_log_ratio": 0.00079
+ }
+}

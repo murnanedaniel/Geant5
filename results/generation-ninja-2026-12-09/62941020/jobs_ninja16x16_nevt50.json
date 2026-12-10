@@ -1,0 +1,65 @@
+{
+ "packs": {
+  "ninja16x16_nevt50": {
+   "runs": 16,
+   "jobs_per_run": 581.3125,
+   "events_per_run": 17500.0,
+   "run_cpu_s": 57897.416875,
+   "job_cpu_s": 57625.709656245075,
+   "longest_job_wall_s_mean": 1225.75,
+   "longest_job_wall_s_max": 1593,
+   "me_wall_s_mean": 3762.67368735373,
+   "within_pack_intercept_s": -1.3122395442021655,
+   "last_job": [
+    [
+     "P0_gg_ttxgg/GF57.0_2",
+     5
+    ],
+    [
+     "P0_gg_ttxgg/GF43.0_2",
+     4
+    ],
+    [
+     "P0_gg_ttxgg/GF57.0_1",
+     2
+    ],
+    [
+     "P0_gg_ttxgg/GF43.0_1",
+     2
+    ],
+    [
+     "P0_gg_ttxgg/GF45.0_2",
+     1
+    ]
+   ],
+   "slowest": [
+    [
+     1593,
+     49,
+     "P0_gg_ttxgg/GF79.0_6"
+    ],
+    [
+     1518,
+     47,
+     "P0_gg_ttxgg/GF79.0_5"
+    ],
+    [
+     1492,
+     50,
+     "P0_gg_ttxgg/GF81.0_4"
+    ],
+    [
+     1406,
+     50,
+     "P0_gg_ttxgg/GF79.0_1"
+    ],
+    [
+     1342,
+     49,
+     "P0_gg_ttxgg/GF79.0_1"
+    ]
+   ]
+  }
+ },
+ "between_packs": {}
+}
