@@ -7,7 +7,7 @@ Each input holds the lines with G5_ markers of all workers of a run (logs_*.txt 
 what the workers printed, not from what the job asked for. Every worker of a run must have printed the same: the job scripts keep the
 directory of the worker in front of each line (w3/log.txt:G5_...), and without it only the totals can be checked. Exits with 0 only if
 the tested option differs and all others are equal: the time limit, the volumes with a null field, the particles with the slab
-walk, the mode of the electron manager, and the events and threads per worker. An option that prints none of these lines is not seen
+walk, the mode of the electron manager, the zero-field code, and the events and threads per worker. An option that prints none of these lines is not seen
 here; the job scripts therefore also compare the option strings of two runs that they start themselves.
 """
 import argparse
@@ -22,7 +22,7 @@ def options(path):
     text = [l for _, l in lines]
     printed = {}
     for worker, l in lines:
-        m = re.match(r"G5_(WINDOW|DDSIM_DONE|SLAB_WALK \w+ tracks|ELECTRON_MANAGER \S+ mode|NULLFIELD \S+ \S+)", l)
+        m = re.match(r"G5_(WINDOW|DDSIM_DONE|SLAB_WALK \w+ tracks|ELECTRON_MANAGER \S+ mode|ZERO_FIELD mode|NULLFIELD \S+ \S+)", l)
         if m:
             printed.setdefault(worker, []).append(m[0].replace("G5_WINDOW", "time limit"))
     if None in printed and len(printed) > 1:
@@ -54,6 +54,10 @@ def options(path):
         o["slab_walk " + kind] = bool(each("slab_walk " + kind, walk))
     for kind in ("e-", "e+"):
         o["electron_manager " + kind] = each("electron_manager", [re.search(r"mode=(\w+)", l)[1] for l in text if l.startswith("G5_ELECTRON_MANAGER %s mode=" % kind)])
+    zero = [l for l in text if l.startswith("G5_ZERO_FIELD mode=")]
+    if any(" differ=0" not in l or " shortened=0 " in l for l in zero):
+        sys.exit("%s: the zero-field code was never used, or its check found a difference" % path)
+    o["zero_field"] = each("zero_field", [re.search(r"mode=(\w+)", l)[1] for l in zero])
     null = {}
     for l in text:
         if l.startswith("G5_NULLFIELD"):
@@ -69,17 +73,22 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("a")
     ap.add_argument("b")
-    ap.add_argument("--tested", required=True, choices=["time_limit", "slab_walk", "electron_manager", "null_field"])
+    ap.add_argument("--tested", required=True, nargs="+", choices=["time_limit", "slab_walk", "electron_manager", "zero_field", "null_field", "nothing"],
+                    help="several: all of them have to differ; nothing: two runs of the same configuration")
     o = ap.parse_args()
     a, b = options(o.a), options(o.b)
     differ = sorted(k for k in a if a[k] != b[k])
-    other = [k for k in differ if k.split()[0] != o.tested]
+    other = [k for k in differ if k.split()[0] not in o.tested]
     print(json.dumps({"run 1": a, "run 2": b, "differ": differ}))
     if other:
         sys.exit("REFUSED: the runs also differ in " + ", ".join("%s (%s, %s)" % (k, a[k], b[k]) for k in other))
-    if not differ:
-        sys.exit("REFUSED: the tested option %s is the same in both runs" % o.tested)
-    if o.tested == "electron_manager" and len(differ) != 2:
+    if o.tested == ["nothing"]:
+        print("OPTIONS: all equal")
+        return
+    same = [t for t in o.tested if t not in {k.split()[0] for k in differ}]
+    if same:
+        sys.exit("REFUSED: the tested option %s is the same in both runs" % ", ".join(same))
+    if "electron_manager" in o.tested and len([k for k in differ if k.startswith("electron_manager")]) != 2:
         sys.exit("REFUSED: the electron manager differs for one of e- and e+ only")
     print("OPTIONS: only %s differs" % ", ".join(differ))
 

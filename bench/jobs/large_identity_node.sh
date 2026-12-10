@@ -42,6 +42,7 @@ cand_opts="$(words $L_CAND)"
 if [ ${#cand_opts} -gt ${#ref_opts} ]; then left="${cand_opts#"$ref_opts"}"; else left="${ref_opts#"$cand_opts"}"; fi
 case "$L_TESTED" in
 electron_manager) only='^--steering-arg=--electron-manager --steering-arg=lean$' ;;
+zero_field) only='^--steering-arg=--zero-field --steering-arg=(on|check)$' ;;
 time_limit) only='^--late-limit [0-9.]+$' ;; slab_walk) only='^--slab-walk [a-z]+$' ;; null_field) only='^--null-field [A-Za-z,]+$' ;;
 *) refuse "unknown tested option $L_TESTED" ;;
 esac
@@ -51,7 +52,7 @@ pool() { # pool <ref|cand> <file tag> <input> <seed> <options>
     local t="$2_$1" kind="$1" in="$3" seed="$4"; shift 4; stamp "pool $t: $procs x $thr, $n events, options: $*"
     G5_PRELOAD="$preload" bench throughput --input "$in" --result "$scr/pool_$t.json" --out-dir "$scr/$t" --procs "$procs" --threads "$thr" \
         --events-per-proc $((n / procs)) --seed "$seed" --keep-output "$@" > "$scr/pool_$t.log" 2>&1
-    (cd "$scr/$t" && grep -H "G5_WINDOW\|G5_NULLFIELD\|G5_SLAB_WALK [gn].*tracks\|G5_ELECTRON_MANAGER\|G5_DDSIM_DONE" w*/log.txt) > "$res/logs_$t.txt"
+    (cd "$scr/$t" && grep -H "G5_WINDOW\|G5_NULLFIELD\|G5_SLAB_WALK [gn].*tracks\|G5_ELECTRON_MANAGER\|G5_ZERO_FIELD\|G5_DDSIM_DONE" w*/log.txt) > "$res/logs_$t.txt"
     [ "$(grep -c "G5_DDSIM_DONE rc=0" "$res/logs_$t.txt")" = "$procs" ] || { stamp "pool $t: a worker failed"; tail -qn 3 "$scr/$t"/w*/log.txt | head -40; exit 1; }
     local on; on="$(grep -l -- "$L_MARK" "$scr/$t"/w*/log.txt | wc -l)"
     [ "$on" = "$([ "$kind" = cand ] && echo "$procs" || echo 0)" ] || { stamp "pool $t: the tested option was on in $on workers"; exit 1; }
