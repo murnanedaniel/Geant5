@@ -24,3 +24,11 @@
 - `62946725/`: null field on the slab walk without a time limit, long run: 16 x 16 threads, 1,024 events per process,
   start-up included, one pool after the other on one node. 140.0 node-ms per event with the walk, 121.6 with the walk
   and the null field. The null field was stated by 0 and 256 of 256 threads. One pool per arm.
+- `event-order/`: batch 2 of the null-field gate (runs 1024 to 1034, 7,680 events) with the events sorted by event
+  number before digitisation (`readout_window --event-order`, commit 8c776b9). Jobs 62948919 and 62948920, two attempts:
+  the content of all 60 parquet tables and of every event collection agrees; the time stamps and the run and
+  configuration metadata differ (`compare_a1_a2.json`). Job 62948921: the sorted stock reference; on run 1024 sorting
+  changes no event (`same_events.json`), and one pass equals two (`one_pass.json`).
+  Gain for the gate: none. 22 means have 2 se below 0.1% at 102,400 events with and without sorting. The estimate of
+  `order_gain.py`, 23 of 58 with a clear gain for the particle-flow energy, was wrong: 20 of 7,680 events carry most of
+  that variance, and the sorted samples have such events too. The two gate files are for this comparison only, not a verdict.
