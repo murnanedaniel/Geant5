@@ -102,7 +102,8 @@ Two modes share every random number of the early tracks. With the limit, late tr
 `--late-defer` they are put aside and followed after all others. We ran 16 golden events in each mode, one thread,
 with the window applied to both (`bench/window/same_window.py`; job 62936092 and login node). The comparison covers
 every stored field and relation of the hits, cells, contributions and particles. It leaves out the order of the items
-and the event header, which holds a time stamp.
+and the event header, which holds a time stamp. A particle that a hit points to is named by its birth values, so the tool
+can't tell apart two particles with the same ones.
 
 | Inside the window, 16 events | Number with the limit | Only with the limit | Only with late tracks deferred |
 |---|---|---|---|
@@ -313,16 +314,23 @@ all decisions are those of the tool.
 | hit or contribution of a removed particle | yes: it goes to the same nearest kept ancestor |
 | tracker hit cut short by the 25.5 ns limit | not affected: the limit acts during tracking, before either version of the window |
 | flag `producedBySecondary` of a tracker hit whose particle is removed | no: DD4hep sets it when it writes, the tool keeps the old value. This didn't happen in any test |
-| order of the daughters of a particle that lost all its parents | no: sorted here, appended by the tool. This didn't happen in any test |
+| order in the daughter list of an ancestor that receives a particle whose parents were all removed | no: sorted here, appended by the tool. This didn't happen in any test |
 
-The action counts both exceptions, and the log line `G5_READOUT` shows them.
+The log line `G5_READOUT` counts how often each exception could have occurred: the relinked tracker hits and the re-attached
+particles. A hit in the window without a kept particle stops the run, as it stops the tool.
+
+Both versions follow the rule of the section "Links" for a hit just inside the window whose particle was born just past it.
+The hit stays and goes to the ancestor. Decision 0010 says that the hits of late particles leave, so it doesn't cover this
+case exactly. In the gate it concerned five deposits in 160 files.
 
 The order of the contributions matters, because the calorimeter digitiser takes the time from the first one that it stores.
 
 ### Check
 
-On the 256 golden events we compared the file with that of the same Geant4 run followed by the tool. All 37 stored collections
-are bit-identical, and that includes the order of hits and of contributions (job 62948802).
+On the 256 golden events we compared the events with those of the same Geant4 run followed by the tool. `bench/gate/bitwise.py`
+compares the bytes of every stored field in 37 collections, links and order included. It leaves out the time stamp of the event
+header and the generator parameters. All events are bit-identical (job 62948802). The ROOT
+files themselves differ slightly in size.
 
 | Full stack with the slab walk | 32 processes, one thread | 16 processes x 16 threads |
 |---|---|---|
@@ -333,7 +341,8 @@ When the tool runs again on the windowed file, nothing changes.
 
 At 25 ns no hit lost its particle in these events. To test that part we also used narrower windows, down to 0.02 ns, on 16
 events with the image build (job 62948574). At 0.02 ns up to 129 contributions per event move to an ancestor. All 96
-comparisons are bit-identical.
+comparisons are bit-identical. No tracker hit moved to another particle and no particle was re-attached, even in the narrowest
+window. So those two branches are not tested here.
 
 ### Cost
 
@@ -343,14 +352,16 @@ order. Start-up and exit are included:
 | Node-ms per event | Node 1 | Node 2 | Mean |
 |---|---|---|---|
 | without the window | 111.42 | 112.82 | 112.1 |
-| with the window in the job | 111.55 | 114.46 | 113.0 |
+| with the window in the job | 114.46 | 111.55 | 113.0 |
 
-The difference is smaller than the spread between runs of the same build. Most of that spread is the wait for the last process. Without
+The difference has opposite signs on the two nodes: 3.0 slower on the first, 1.3 faster on the second. So the two pairs don't
+resolve a cost. Most of that spread is the wait for the last process. Without
 start-up and this wait the means are 105.4 and 105.5. The CPU time is 0.3% lower with the window, which is also
 within the spread.
 
-The action also measures its own time, 0.05 thread-seconds per event. With 256 threads on a node that is about 0.2 node-ms,
-against 4.6 for the separate step.
+The action also measures its own time, 0.05 thread-seconds per event. If all 256 threads of the node are busy, that is about
+0.2 node-ms. This is an estimate from the thread time. The 4.6 of the separate step is a measured wall time that includes the
+start-up of its processes and the reading and writing of the file.
 
 | Per event, 16 x 16 threads | Without the window | With it |
 |---|---|---|
@@ -358,7 +369,8 @@ against 4.6 for the separate step.
 | file, MB, with the limit | 4.97 | 4.97 |
 | file, MB, without a limit (256 events) | 6.19 | 4.88 |
 
-With the limit the window saves no write time, since the limit has already stopped the tracks that make late hits. It
+The time of the output action includes the wait for its lock. With the limit we see no saving in it, since the limit has already
+stopped the tracks that make late hits. It
 removes 0.2% of the tracker hits and 0.3% of the cells. Without the limit the file is 21% smaller.
 
 These runs also time the limit at 16 x 16 threads for the first time. With the limit and the walk together the stack takes 112.1 node-ms. The
