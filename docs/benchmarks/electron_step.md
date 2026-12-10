@@ -5,7 +5,7 @@ gives them a tracking manager of their own (`G5ElectronManagerPhysics` in `bench
 same order, with the same random numbers, and leaves out the calls whose result is known beforehand. The output was bit-identical to
 the same run without it in every comparison below.
 
-In the official configuration, which has the slab walk but no time limit and no null field, it saves about 2% of the Geant4 CPU time. The saving of
+In the official configuration of that day, with the slab walk but no time limit and no null field, it saves about 2% of the Geant4 CPU time. The saving of
 node time is unresolved at full length: one pair of long pools gave 0.4%, and short pools gave 2.8 ± 0.6% ([Time](#time)).
 This is stage one of X25 in the [idea register](../ideas.md). Result files are in `results/electron-step-2026-12-09/`.
 
