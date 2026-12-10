@@ -66,6 +66,6 @@ Geant4 takes 122.2 node-ms per event with the three changes, the mean of the two
   main has the same zero-field and step-loop source and one more file for the readout window. It was not timed here. On 256 golden
   events its output with the zero-field driver is bit-identical to the output without (job 62952106, [zero-field page](zero_field_steps.md)).
 - The profile of the profile-guided build is from before the three changes.
-- The processes were not pinned. [Pinned long pools](thread_waits.md#long-pools) take 118.5, which is now the official figure.
+- The processes were not pinned. [Pinned long pools](thread_waits.md#long-pools) take 118.5. The official figure is lower since then, because it includes the limit on late tracks ([hill climb](../hill_climb.md)).
 - The chain total with this unpinned figure was 164.9 node-ms per event. It is a sum of separate measurements ([hill climb](../hill_climb.md)).
 - One pool per side and node, so there is no estimate of the spread between pools on one node. The two nodes differ by 1.7% for the side with all changes and by 0.8% for the reference.
