@@ -48,16 +48,17 @@ With those stages packed it is 347, 9.6 times the budget. The packed generation 
 decision 0007, at two standard errors. With the three exact Geant4 speedups it is 330. With Geant4 and DD4hep also
 built with link-time optimisation and profile guidance it is 285, 7.9 times the budget. Geant4 output is
 bit-identical to stock through all of these on the gate events. With `initial-exec` TLS, the name-order patch
-and the TBB allocator on top it is 274.5, 7.6 times the budget; the output then holds the same hits as stock with
+and the TBB allocator on top it is 274.5. The changed particle writer in tracking brings it to 271.4, 7.5 times the budget; the output then holds the same hits as stock with
 one collection in another order, which decision 0008 accepts.
 
 | Packed chain today | node-ms per event |
 |---|---|
 | Generation | 49.6 |
 | Geant4: three exact speedups, link-time optimisation, profile guidance, TLS preload, name order, TBB allocator | 185.5 |
-| Stages after Geant4 | 39.4 |
-| Total | 274.5 |
+| Stages after Geant4, with the perigees of the particle writer outside its lock | 36.3 |
+| Total | 271.4 |
 
+The tracking part of the last stages fell from 16.9 to 13.8 node-ms ([particle writer](benchmarks/particle_writer.md)).
 The Geant4 figure is from job 62928027, where the profile-guided build alone measured 197.5 and the combined
 exact build 240.3 on neighbouring nodes. The profile was trained on 64 golden events outside the gate events.
 
