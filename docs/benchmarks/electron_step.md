@@ -163,10 +163,12 @@ names of the functions in its stack, so the shares are estimates and not strict 
 earlier count. We have not found the reason for that difference of 0.2.
 
 3.25% is the size of the target and not the expected saving. A slab navigator still has to compute the distance to the next plane and the safety, and
-Geant4 still needs the touchable of the new volume. ### Shadow test for a slab navigator: criteria
+Geant4 still needs the touchable of the new volume.
+
+### Shadow test for a slab navigator: criteria
 
 These criteria were written before the run. `--electron-manager shadow` is the lean loop plus a comparison that changes
-nothing. For every e- and e+ step that starts in an ECal slab it computes three things without the navigator: the safety and the
+nothing. For every step of a moving e- or e+ that starts in an ECal slab it computes three things without the navigator: the safety and the
 distance to the boundary from the solid of the slab, and the next volume from the slab table. It compares them with what
 `G4Transportation` got from the navigator, bit for bit. The sample is the 256 golden events at 16 x 16 with the slab walk, the
 zero-field shortcut and the truth arrays.
@@ -187,13 +189,15 @@ bookkeeping. The test does not cover the safety calls that multiple scattering m
 
 ### Shadow test: result
 
-Two of the four criteria fail (job 62957674), so X23 in this form stops here. The criteria and the classes are as written before the run.
+Four of the six criteria fail (job 62957674), so X23 in this form stops here. The criteria and the classes are as written before the run.
 
 | Criterion | Result | Verdict |
 |---|---|---|
 | output with the comparison against the lean run | 256 of 256 events bit-identical | passes |
 | steps in the ECals that start in a slab of the table | 686.8 of 687.3 million, 99.94% | passes |
-| safety, distance and end point | unequal cases outside the three classes | fails |
+| safety returned by the step | 131 million unequal cases outside the three classes | fails |
+| distance, for steps limited by the geometry | 41 million | fails |
+| end point of such a step | 26 million | fails |
 | next volume after an exit through a plane | 10,712 of 102.1 million are not the neighbour of the table | fails |
 
 Unequal cases by class, in million. The distance and the end point are compared only for steps limited by the geometry:
@@ -206,18 +210,24 @@ Unequal cases by class, in million. The distance and the end point are compared 
 | all | 686.84 | 148.95 | 102.40 | 100.03 | 44.13 |
 
 46 more steps start on a surface without a boundary before them. For the next volume, 10,309 of the unequal cases are in none of the three
-classes. Another 98,188 exits leave the stack through its first or last plane, where the table has no neighbour.
+classes. Another 98,188 exits through the first or last plane of the stack have no neighbour in the table.
+
+The exits are those that the solid of the slab predicts. "Limited by geometry" counts the steps that Transportation made shorter than the other processes proposed.
+A second run on the same events (job 62959983) gave the same counts and recorded more: in every one of these steps, and in no other, Transportation ended on a volume boundary.
+So the 10,712 tracks did cross a boundary, but the volume behind it has another logical volume than the neighbour of the table. Two placements of the same logical volume
+count as equal here.
 
 The log keeps the first 12 unequal cases of each kind per worker, so these are examples and not a fair sample:
 
-- Distance and end point: all logged differences are below 2e-12 mm. The largest one in the run is 0.0046 mm. We do not know its cause.
-- Safety outside the classes: the navigator's value is always the smaller one, often by more than 0.01 mm. The largest
-  difference is 0.95 mm.
+- Distance and end point: all logged differences are below 2e-12 mm. Over all classes the largest difference of the distance is 0.0046 mm, and the two end
+  points are also at most 0.0046 mm apart. We do not know the cause.
+- Safety: the value of Transportation is the smaller one in every unequal case of the run, often by more than 0.01 mm. The largest
+  difference over all classes is 0.95 mm.
 - Next volume: no case was logged. We do not know the cause.
 
 Two differences stay open: the 0.0046 mm in the distance, and the next volume at the 10,309 exits outside the classes.
 
-The Geant4 source offers a reason for most of the rest. We have not tested it. Between the navigator and `G4Transportation` sits the
+The Geant4 source offers a possible reason for the rest. It is a hypothesis, and no step was recorded that tests it. Between the navigator and `G4Transportation` sits the
 propagator. It asks the navigator along the chord between two computed points, and the direction and length of that chord
 are rounded again. If the chord is shorter than what is left of the last safety, `G4VIntersectionLocator::IntersectChord`
 does not ask the navigator at all and returns that remainder, which is smaller than the true safety. So the point of comparison
@@ -236,7 +246,9 @@ The 3.25% by function, for e- and e+ in the ECals (profile 62953993):
 | distance functions of the solids | 0.2 | stays, for the same bits |
 
 The replaced part still has to transform the point, find the distances and keep the state that Geant4 reads later. If half
-of the 1.9% goes, the saving is about 1%. This is an estimate, and the half in it is a guess. X23 is parked.
+of the 1.9% goes, the saving is about 1%. This is an estimate, and the half in it is a guess. The three classes hold 37.6% of the
+steps in slabs, above the 20% of the criteria, so a navigator that leaves them to Geant4 would save less. We have no time per class and
+give no number for that. X23 is parked.
 
 In the same profile the propagator's own function and the intersection locator in the zero-field volumes take 2.4%
 together, as before X34 (`bench/telemetry/propagator_rest.py`).

@@ -1,0 +1,55 @@
+/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/install/shadow2/libGeant5Bench.so
+[14:42:48 nid006295] old: 16 of 16 workers ended well
+16 files, 256 events, 0 duplicate entries -> /tmp/g5wp10shadow/fp_old.json
+[14:44:37 nid006295] lean: 16 of 16 workers ended well
+16 files, 256 events, 0 duplicate entries -> /tmp/g5wp10shadow/fp_lean.json
+[14:46:20 nid006295] shadow: 16 of 16 workers ended well
+16 files, 256 events, 0 duplicate entries -> /tmp/g5wp10shadow/fp_shadow.json
+[14:46:32 nid006295] lean against shadow: BIT-IDENTICAL
+[14:46:36 nid006295] lean loop of main against this one: BIT-IDENTICAL
+{'steps_in_ecal': 687272654, 'in_slab': 686836999} {'worst_safety': 0.948, 'worst_distance': 0.00455, 'worst_end': 0.00462}
+class 0 {'steps': 428792481, 'safety_equal': 297317522, 'safety_differs': 131474959, 'limited_by_geometry': 41074622, 'distance_equal': 3056, 'distance_differs': 41071566, 'end_equal': 15250266, 'end_differs': 25824356, 'plane_exits': 40943157, 'next_equal': 40871227, 'next_differs': 10309, 'no_neighbour': 61621, 'safety_navigator_larger': 0, 'limited_without_crossing': 0, 'crossing_not_limited': 0, 'next_differs_without_crossing': 0}
+class 1 {'steps': 155658291, 'safety_equal': 154386920, 'safety_differs': 1271371, 'limited_by_geometry': 2716232, 'distance_equal': 423, 'distance_differs': 2715809, 'end_equal': 1183352, 'end_differs': 1532880, 'plane_exits': 2711664, 'next_equal': 2707944, 'next_differs': 287, 'no_neighbour': 3433, 'safety_navigator_larger': 0, 'limited_without_crossing': 0, 'crossing_not_limited': 0, 'next_differs_without_crossing': 0}
+class 4 {'steps': 45, 'safety_equal': 35, 'safety_differs': 10, 'limited_by_geometry': 36, 'distance_equal': 9, 'distance_differs': 27, 'end_equal': 36, 'end_differs': 0, 'plane_exits': 36, 'next_equal': 36, 'next_differs': 0, 'no_neighbour': 0, 'safety_navigator_larger': 0, 'limited_without_crossing': 0, 'crossing_not_limited': 0, 'next_differs_without_crossing': 0}
+class 5 {'steps': 1, 'safety_equal': 1, 'safety_differs': 0, 'limited_by_geometry': 0, 'distance_equal': 0, 'distance_differs': 0, 'end_equal': 0, 'end_differs': 0, 'plane_exits': 0, 'next_equal': 0, 'next_differs': 0, 'no_neighbour': 0, 'safety_navigator_larger': 0, 'limited_without_crossing': 0, 'crossing_not_limited': 0, 'next_differs_without_crossing': 0}
+class 6 {'steps': 102386181, 'safety_equal': 86180072, 'safety_differs': 16206109, 'limited_by_geometry': 58611361, 'distance_equal': 2372374, 'distance_differs': 56238987, 'end_equal': 41843512, 'end_differs': 16767849, 'plane_exits': 58552063, 'next_equal': 58518813, 'next_differs': 116, 'no_neighbour': 33134, 'safety_navigator_larger': 0, 'limited_without_crossing': 0, 'crossing_not_limited': 0, 'next_differs_without_crossing': 0}
+      1 G5_SLAB_SHADOW_MISS safety class=6 navigator=2.6568072316578588 slab=2.6568072316579951 difference=-1.36e-13 other=1.3644640972643174e-13
+      1 G5_SLAB_SHADOW_MISS safety class=6 navigator=0.80486996246412967 slab=0.80486996246412978 difference=-1.11e-16 other=5.5511151231257827e-17
+      1 G5_SLAB_SHADOW_MISS safety class=6 navigator=0.7884852066241147 slab=0.78848520662411481 difference=-1.11e-16 other=5.5511151231257827e-17
+      1 G5_SLAB_SHADOW_MISS safety class=6 navigator=0.76295421592146384 slab=0.76295421592146395 difference=-1.11e-16 other=5.5511151231257827e-17
+      1 G5_SLAB_SHADOW_MISS safety class=6 navigator=0.28574334029703896 slab=0.28574334029722087 difference=-1.82e-13 other=0
+      1 G5_SLAB_SHADOW_MISS safety class=6 navigator=0.18649028766349252 slab=0.18649028766353801 difference=-4.55e-14 other=4.5484449540111882e-14
+      1 G5_SLAB_SHADOW_MISS safety class=6 navigator=0.18400504791285138 slab=0.18400504791289687 difference=-4.55e-14 other=4.5484449540111882e-14
+      1 G5_SLAB_SHADOW_MISS safety class=6 navigator=0.17892800770050526 slab=0.17892800770068717 difference=-1.82e-13 other=1.8189616479702408e-13
+      1 G5_SLAB_SHADOW_MISS safety class=6 navigator=0.16088767565845435 slab=0.16088767565863626 difference=-1.82e-13 other=1.8189616479702408e-13
+      1 G5_SLAB_SHADOW_MISS safety class=6 navigator=0.15927294242754059 slab=0.1592729424277225 difference=-1.82e-13 other=1.8189616479702408e-13
+      1 G5_SLAB_SHADOW_MISS safety class=6 navigator=0.15893435383172103 slab=0.15893435383190291 difference=-1.82e-13 other=1.8189616479702408e-13
+      1 G5_SLAB_SHADOW_MISS safety class=6 navigator=0.15301522536878578 slab=0.15301522536896767 difference=-1.82e-13 other=1.8189616479702408e-13
+      1 G5_SLAB_SHADOW_MISS safety class=6 navigator=0.15167122447329409 slab=0.15167122447347597 difference=-1.82e-13 other=1.8189616479702408e-13
+      1 G5_SLAB_SHADOW_MISS safety class=6 navigator=0.15076159393019764 slab=0.15076159393037952 difference=-1.82e-13 other=1.8189616479702408e-13
+      1 G5_SLAB_SHADOW_MISS safety class=6 navigator=0.15006018402907706 slab=0.15006018402925897 difference=-1.82e-13 other=1.8189616479702408e-13
+      1 G5_SLAB_SHADOW_MISS safety class=1 navigator=0.00032896703693963462 slab=0.00032896703712148915 difference=-1.82e-13 other=5.5226012773301747e-05
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=3.9997101078195628e-05 slab=8.2732189366607756e-05 difference=-4.27e-05 other=8.2732189366607756e-05
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=3.7894241844315468e-05 slab=9.1399922621304697e-05 difference=-5.35e-05 other=9.1399922621304697e-05
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=2.0810700099970878e-05 slab=2.0810700281825409e-05 difference=-1.82e-13 other=1.1404356155209072e-05
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=1.4980721918669982e-05 slab=1.4980722100524514e-05 difference=-1.82e-13 other=1.3445703143544208e-05
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.91868200308228909 slab=0.91875111517238106 difference=-6.91e-05 other=0.91875111517238106
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.91376041019749754 slab=0.91396201287188883 difference=-0.000202 other=0.91396201287188883
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.83288301542295451 slab=0.87916073435799258 difference=-0.0463 other=0.87916073435799258
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.78561563304836324 slab=0.78747824092552032 difference=-0.00186 other=0.78747824092552032
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.78138917096363414 slab=0.79619350305729308 difference=-0.0148 other=0.79619350305729308
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.74350925101642973 slab=0.87241381484427616 difference=-0.129 other=0.87241381484427616
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.72771031548594223 slab=0.77629343360144953 difference=-0.0486 other=0.77629343360144953
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.68243641730531546 slab=0.74720130469013379 difference=-0.0648 other=0.74720130469013379
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.6345130986307902 slab=0.71909281930920765 difference=-0.0846 other=0.71909281930920765
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.60058621621013109 slab=0.60058621621031294 difference=-1.82e-13 other=0.57405583183499398
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.5956565277445629 slab=0.69077516875649958 difference=-0.0951 other=0.69077516875649958
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.59209702805100006 slab=0.64063076770044058 difference=-0.0485 other=0.64063076770044058
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.57254281841225274 slab=0.59911178418014965 difference=-0.0266 other=0.59911178418014965
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.5722550992344424 slab=0.59806521318996597 difference=-0.0258 other=0.59806521318996597
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.52708179021700452 slab=0.52708179021718637 difference=-1.82e-13 other=0.49081383270113288
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.52168668519035688 slab=0.57623432219788806 difference=-0.0545 other=0.57623432219788806
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.52163188892673307 slab=0.53280959708235964 difference=-0.0112 other=0.53280959708235964
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.49451833332167511 slab=0.64882483948595104 difference=-0.154 other=0.64882483948595104
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.48013342879586673 slab=0.5615845162503319 difference=-0.0815 other=0.5615845162503319
+      1 G5_SLAB_SHADOW_MISS safety class=0 navigator=0.4716533750319179 slab=0.51573347881430887 difference=-0.0441 other=0.51573347881430887

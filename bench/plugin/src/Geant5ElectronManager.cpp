@@ -88,7 +88,7 @@ namespace {
   void fail(const char* code, const std::string& what) { G4Exception("G5ElectronManager", code, FatalException, what.c_str()); }
 
   // Shadow: per class the number of steps and of equal and unequal answers
-  enum Metric { Steps = 0, SafetyOk, SafetyBad, Limited, DistanceOk, DistanceBad, EndOk, EndBad, PlaneExit, NextOk, NextBad, NoNeighbour, NMetric };
+  enum Metric { Steps = 0, SafetyOk, SafetyBad, Limited, DistanceOk, DistanceBad, EndOk, EndBad, PlaneExit, NextOk, NextBad, NoNeighbour, SafetyAbove, NoCrossing, AlsoCrossing, NextNoCrossing, NMetric };
   struct ShadowCounts {
     std::atomic<long> n[8][NMetric]{}, ecal{0}, slab{0}, printed[3]{};
     std::atomic<double> worst[3]{};
@@ -100,7 +100,8 @@ namespace {
     }
     void report() const {
       static const char* const name[NMetric] = {"steps", "safety_equal", "safety_differs", "limited_by_geometry", "distance_equal", "distance_differs", "end_equal", "end_differs",
-                                                "plane_exits", "next_equal", "next_differs", "no_neighbour"};
+                                                "plane_exits", "next_equal", "next_differs", "no_neighbour",
+                                                "safety_navigator_larger", "limited_without_crossing", "crossing_not_limited", "next_differs_without_crossing"};
       std::printf("G5_SLAB_SHADOW steps_in_ecal=%ld in_slab=%ld worst_safety=%.3g worst_distance=%.3g worst_end=%.3g\n", ecal.load(), slab.load(), worst[0].load(), worst[1].load(), worst[2].load());
       for (int c = 0; c < 8; ++c) {
         if (!n[c][Steps]) continue;
@@ -177,7 +178,7 @@ namespace {
       pm->StartTracking(track);
       const double start = track->GetKineticEnergy();
       for (Discrete& d : m_discrete) d.out = start < d.from;
-      const bool lean = settings().mode != Stock;
+      const bool lean = settings().mode != Stock, shadow = settings().mode == Shadow;
       G4UserSteppingAction* action = sm->GetUserAction();
       double previous = 0;
       long steps = 0, rest = 0;
@@ -188,7 +189,7 @@ namespace {
         track->IncrementCurrentStepNumber();
         ++steps;
         if (lean && status == fAlive) {
-          previous = make(track, step, secondaries, action, previous);
+          previous = shadow ? make<true>(track, step, secondaries, action, previous) : make<false>(track, step, secondaries, action, previous);
         } else {
           sm->Stepping();
           rest += status == fStopButAlive;
@@ -330,7 +331,8 @@ namespace {
     }
 
     // G4SteppingManager::Stepping for a moving track. Returns the length of the step, which is the previous step of the next.
-    double make(G4Track* track, G4Step* step, G4TrackVector* secondaries, G4UserSteppingAction* action, double previous) {
+    // kShadow adds the counts of mode Shadow; without it none of that code is compiled in.
+    template <bool kShadow> double make(G4Track* track, G4Step* step, G4TrackVector* secondaries, G4UserSteppingAction* action, double previous) {
       G4StepPoint *pre = step->GetPreStepPoint(), *post = step->GetPostStepPoint();
       step->CopyPostToPreStepPoint();
       step->ResetTotalEnergyDeposit();
@@ -339,7 +341,6 @@ namespace {
       step->SetPointerToVectorOfAuxiliaryPoints(nullptr);
 
       // Shadow: what the solid of the slab gives at the start of the step
-      const bool shadow = settings().mode == Shadow;
       G5SlabInfo slab{};
       bool inSlab = false;
       int cls = 0;
@@ -347,11 +348,12 @@ namespace {
       G4AffineTransform tf;
       const G4VSolid* solid = nullptr;
       double s0 = 0, d0 = 0, fromTransport = DBL_MAX, before = DBL_MAX, safetyT = 0;
-      if (shadow) {
+      if constexpr (kShadow) {
         const G4LogicalVolume* lv = volume->GetLogicalVolume();
         const G4Region* region = lv->GetRegion();
-        if (region && region->GetName().rfind("ECal", 0) == 0) shadowCounts().ecal.fetch_add(1, std::memory_order_relaxed);
-        inSlab = g5_slab_info(lv, slab);
+        const bool ecal = region && region->GetName().rfind("ECal", 0) == 0;
+        if (ecal) shadowCounts().ecal.fetch_add(1, std::memory_order_relaxed);
+        inSlab = ecal && g5_slab_info(lv, slab);
         if (inSlab) {
           shadowCounts().slab.fetch_add(1, std::memory_order_relaxed);
           p0 = track->GetPosition(); v0 = track->GetMomentumDirection();
@@ -392,9 +394,9 @@ namespace {
       for (std::size_t i = 0; i < na; ++i) {
         G4GPILSelection selection = NotCandidateForSelection;
         G4VProcess* p = m_lengthAlong[i];
-        if (p == m_transport) before = length;
+        if constexpr (kShadow) if (p == m_transport) before = length;
         const double x = p->AlongStepGPIL(*track, previous, length, proposed, &selection);
-        if (p == m_transport) { fromTransport = x; safetyT = proposed; }
+        if constexpr (kShadow) if (p == m_transport) { fromTransport = x; safetyT = proposed; }
         if (x < length) {
           length = x;
           if (selection == CandidateForSelection) { status = fAlongStepDoItProc; post->SetProcessDefinedStep(p); }
@@ -408,7 +410,7 @@ namespace {
       for (G4VProcess* p : m_doAlong) {
         G4VParticleChange* change = p->AlongStepDoIt(*track, *step);
         change->UpdateStepForAlongStep(step);
-        if (inSlab && p == m_transport) compare(slab, cls, solid, tf, p0, v0, lp, ld, s0, d0, fromTransport, before, safetyT, post->GetPosition());
+        if constexpr (kShadow) if (inSlab && p == m_transport) compare(slab, cls, solid, tf, p0, v0, lp, ld, s0, d0, fromTransport, before, safetyT, post->GetPosition());
         collect(change, track, p, secondaries);
         track->SetTrackStatus(change->GetTrackStatus());
         change->Clear();
@@ -422,12 +424,17 @@ namespace {
 
       // Transportation acts after every step, then the process that has limited it
       act(m_transport, track, step, secondaries, endSafety, end);
-      if (inSlab && m_exit) {
+      if constexpr (kShadow) if (inSlab) {   // what Transportation did: it calls a step that ended on a boundary the last in its volume
+        const bool crossed = step->IsLastStepInVolume();
+        if (m_limited != crossed) shadowCounts().n[cls][crossed ? AlsoCrossing : NoCrossing].fetch_add(1, std::memory_order_relaxed);
+      }
+      if constexpr (kShadow) if (inSlab && m_exit) {
         std::atomic<long>* n = shadowCounts().n[cls];
         const G4LogicalVolume* want = m_exit > 0 ? slab.above : slab.below;
         const G4VPhysicalVolume* next = track->GetNextVolume();
         if (want == nullptr) n[NoNeighbour].fetch_add(1, std::memory_order_relaxed);
-        else n[next && next->GetLogicalVolume() == want ? NextOk : NextBad].fetch_add(1, std::memory_order_relaxed);
+        else if (next && next->GetLogicalVolume() == want) n[NextOk].fetch_add(1, std::memory_order_relaxed);
+        else { n[NextBad].fetch_add(1, std::memory_order_relaxed); if (!step->IsLastStepInVolume()) n[NextNoCrossing].fetch_add(1, std::memory_order_relaxed); }
       }
       if (track->GetNextVolume() == nullptr) { status = fWorldBoundary; post->SetStepStatus(status); }
       if (track->GetTrackStatus() != fStopAndKill && chosen && status == fPostStepDoItProc) act(chosen, track, step, secondaries, endSafety, end);
@@ -443,27 +450,29 @@ namespace {
     }
 
     // Shadow: the answers of Transportation against those of the solid of the slab. Sets m_exit to +1 or -1 if the step ends on a
-    // plane of the slab, away from its sides, so that the next volume can be checked after the relocation.
+    // plane of the slab, away from its sides, so that the next volume can be checked after the relocation. The exit is the one the slab
+    // predicts. limited_by_geometry counts the steps that Transportation made shorter than the proposal of the other processes.
     int m_exit = 0;
+    bool m_limited = false;
     static bool same(double a, double b) { return std::memcmp(&a, &b, 8) == 0; }
     void compare(const G5SlabInfo& slab, int cls, const G4VSolid* solid, const G4AffineTransform& tf, const G4ThreeVector& p0, const G4ThreeVector& v0,
                  const G4ThreeVector& lp, const G4ThreeVector& ld, double s0, double d0, double fromTransport, double before, double safetyT, const G4ThreeVector& end) {
       ShadowCounts& c = shadowCounts();
       std::atomic<long>* n = c.n[cls];
-      m_exit = 0;
+      m_exit = 0; m_limited = fromTransport < before;
       n[Steps].fetch_add(1, std::memory_order_relaxed);
       // G4Transportation returns the safety of the start, or that of the end plus the distance if the start safety is shorter.
       const double moved = (end - p0).mag();
       const double want = s0 < moved ? solid->DistanceToOut(tf.TransformPoint(end)) + moved : s0;
       if (same(safetyT, want)) n[SafetyOk].fetch_add(1, std::memory_order_relaxed);
-      else { n[SafetyBad].fetch_add(1, std::memory_order_relaxed); c.miss(0, cls, safetyT, want, s0); }
-      if (!(fromTransport < before)) return;
+      else { n[SafetyBad].fetch_add(1, std::memory_order_relaxed); if (safetyT > want) n[SafetyAbove].fetch_add(1, std::memory_order_relaxed); c.miss(0, cls, safetyT, want, s0); }
+      if (!m_limited) return;
       n[Limited].fetch_add(1, std::memory_order_relaxed);
       if (same(fromTransport, d0)) n[DistanceOk].fetch_add(1, std::memory_order_relaxed);
       else { n[DistanceBad].fetch_add(1, std::memory_order_relaxed); c.miss(1, cls, fromTransport, d0, before); }
       const G4ThreeVector e = p0 + d0 * v0;
       if (same(e.x(), end.x()) && same(e.y(), end.y()) && same(e.z(), end.z())) n[EndOk].fetch_add(1, std::memory_order_relaxed);
-      else { n[EndBad].fetch_add(1, std::memory_order_relaxed); c.miss(2, cls, (end - p0).mag(), d0, (end - e).mag()); }
+      else { n[EndBad].fetch_add(1, std::memory_order_relaxed); c.miss(2, cls, (end - e).mag(), 0., d0); }   // the distance between the two end points
       const G4ThreeVector le = lp + d0 * ld;
       const double margin = 1e-6;
       if (std::abs(std::abs(le[slab.axis]) - slab.half) < 1e-9 && std::abs(le[slab.w]) < slab.h - margin && std::abs(le[slab.u]) < slab.a + slab.b * le[slab.w] - margin) {
