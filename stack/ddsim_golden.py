@@ -159,6 +159,10 @@ def build(a):
     sim.printLevel = a.print_level
     sim.ui.commandsConfigure = ["/run/verbose 0", "/event/verbose 0", "/tracking/verbose 0"] + [c.replace("~", " ") for c in a.ui]
 
+    if a.late_defer and not a.late_limit > 0:
+        raise SystemExit("--late-defer needs --late-limit")
+    if a.late_limit > 0 and a.hepem:
+        raise SystemExit("--late-limit was not tested with --hepem: G4HepEm steps its tracks outside the stepping action")
     if a.woodcock and not a.hepem:
         raise SystemExit("--woodcock needs --hepem")
     if a.hepem_region:
@@ -198,8 +202,6 @@ def build(a):
     if a.ui_prerun:
         sim.ui.commandsPreRun = [c.replace("~", " ") for c in a.ui_prerun]
 
-    if a.late_defer and not a.late_limit > 0:
-        raise SystemExit("--late-defer needs --late-limit")
     if a.slab_walk and (a.hepem or a.suspend_test):
         raise SystemExit("--slab-walk is not tested with --hepem or --suspend-test")
     if (a.bench_json or a.kill_calo or a.suspend_test or a.slab_trace or a.late_limit > 0 or a.slab_walk or a.range_census):
@@ -292,6 +294,12 @@ def main(argv=None):
     g4 = sorted({os.path.dirname(p) for p in libs if os.path.basename(p).startswith("libG4processes")})
     dd = sorted({os.path.dirname(p) for p in libs if os.path.basename(p).startswith("libDDG4.so")})
     print("G5_LIBS geant4=%s dd4hep=%s" % (",".join(g4), ",".join(dd)), flush=True)
+    # Every log states whether the limit on late tracks acted (bench/window/limit_check.py).
+    if a.late_limit > 0:
+        import ctypes
+        ctypes.CDLL("libGeant5Bench.so").g5_window_report()
+    else:
+        print("G5_WINDOW off", flush=True)
     u = os.times()
     print("G5_DDSIM_DONE rc=%s wall_s=%.3f user_s=%.3f sys_s=%.3f events=%d threads=%d"
           % (rc, wall, u.user, u.system, a.events, a.threads), flush=True)

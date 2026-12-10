@@ -11,6 +11,7 @@ res="${1:?result dir}"; v="${2:?variant}"; shift 2
 here="$(dirname "${BASH_SOURCE[0]}")"
 source "$here/node_setup.sh"
 source "$here/buildopt_variants.sh"
+export G5_GIT_COMMIT="$(git -C "$G5_REPO_DIR" rev-parse HEAD)$(git -C "$G5_REPO_DIR" status --porcelain | head -1 | sed 's/.*/-dirty/')"
 : "${G5_WINDOW:?}" "${G5_WINDOW_BIN:?}" "${G5_WINDOW_REF_G4:?}" "${G5_REF_INPUT:?}" "${G5_BUILD_CACHE:?}"
 variant "$v" || exit 2
 b="${V_BUILD_OF:-$v}"; key="${G5_WINDOW_BUILD_KEY:?key of the build in G5_BUILD_CACHE}"
@@ -31,6 +32,9 @@ for arm in cand ref; do
     G5_REF_GROUP="${arm}_$h" bash "$G5_REPO_DIR/bench/gate/reference_chain.sh" "$g4" "$out/${arm}_chain" "$res/chain_$arm" \
         "$res/summaries_$arm" "$G5_REF_INPUT" "$@" > "$res/chain_${arm}_$h.log" 2>&1 || { stamp "chain $arm failed"; tail -5 "$res/chain_${arm}_$h.log"; exit 1; }
 done
+python3 "$G5_REPO_DIR/bench/window/limit_check.py" --limit "${V_LATE:-0}" --cand-g4 "$out/cand_g4" --ref-g4 "$G5_WINDOW_REF_G4" \
+    --cand-chain "$out/cand_chain/runs" --ref-chain "$out/ref_chain/runs" --runs "$@" > "$res/limit_check_$h-$1.txt" \
+    || { stamp "limit check failed"; cat "$res/limit_check_$h-$1.txt"; exit 1; }
 # A candidate whose options never reached Geant4 is stock and would pass: look in its logs, files and summaries.
 G5_G4DATA="${G5_G4DATA:-/tmp}" G5_MOUNTS="$G5_MOUNTS:$(dirname "$G5_WINDOW_REF_G4")" inimage python3 "$G5_REPO_DIR/bench/gate/options_active.py" \
     --g4 "$out/cand_g4" --ref-g4 "$G5_WINDOW_REF_G4" --runs "$@" --walk "${V_WALK:-none}" --limit "${V_LATE:?}" \

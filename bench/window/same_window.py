@@ -76,13 +76,15 @@ def main():
     ap.add_argument("b")
     ap.add_argument("--json")
     ap.add_argument("--show", type=int, default=0, help="print this many differing items per collection")
+    ap.add_argument("--events", type=int, default=0, help="compare only the first N event numbers (default: all)")
     a = ap.parse_args()
     (ta, fa), (tb, fb) = load(a.a), load(a.b)
     if set(fa) != set(fb) or not fa:
         print(f"different events: {len(fa)} and {len(fb)}")
         sys.exit(2)
+    todo = sorted(fa)[: a.events or None]
     tot = {}
-    for e in sorted(fa):
+    for e in todo:
         x, y = event(ta, fa[e]), event(tb, fb[e])
         if set(x) != set(y):
             print("different collections")
@@ -101,9 +103,9 @@ def main():
     same = all(s["only_a"] == s["only_b"] == 0 for c, s in tot.items() if c != "end points")
     for c, s in sorted(tot.items()):
         print(f"{c:40s} a={s['a']:9d} b={s['b']:9d} only_a={s['only_a']:7d} only_b={s['only_b']:7d} events_differ={s['events_differ']}")
-    print(f"{len(fa)} events:", "identical inside the window" if same else "DIFFERENT inside the window")
+    print(f"{len(todo)} events:", "identical inside the window" if same else "DIFFERENT inside the window")
     if a.json:
-        json.dump({"events": len(fa), "identical": same, "collections": tot}, open(a.json, "w"), indent=1)
+        json.dump({"events": len(todo), "identical": same, "collections": tot}, open(a.json, "w"), indent=1)
     sys.exit(0 if same else 1)
 
 

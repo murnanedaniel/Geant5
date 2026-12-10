@@ -1,0 +1,451 @@
+defer 0 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 15042, "particles_out": 14402, "particles_late": 538, "particles_unsupported": 102, "particles_reattached": 2, "tracker_hits_in": 10926, "tracker_hits_out": 10062, "cells_in": 128330, "cells_out": 82136, "contributions_in": 687768, "contributions_out": 563886, "hits_relinked": 8, "hits_of_late_particles": 0}
+drop 0 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 14438, "particles_out": 14402, "particles_late": 32, "particles_unsupported": 4, "particles_reattached": 0, "tracker_hits_in": 10102, "tracker_hits_out": 10062, "cells_in": 82348, "cells_out": 82136, "contributions_in": 564424, "contributions_out": 563886, "hits_relinked": 0, "hits_of_late_particles": 0}
+== event 0
+only a event 0 end points ((2212, 9.505902290344238, 183.53014338865208, 96.46784350255899, -2831.862497367581, -0.19544498299308477, 0.007270356244842673, 0.3887163571204501, 0), (311.4861470703852, 164.91653198722526, -914.01199237144))
+only a event 0 end points ((-11, 11.473419189453125, -317.47617772093184, -27.303061931331726, -3418.8474657280685, -0.0015832767250860455, 0.0004161197034219621, -0.02028418787992486, 0), (489.4446754549036, 412.8835795414115, 359.34964604814365))
+only a event 0 end points ((11, 1.4162074327468872, -25.952669710494153, -352.0312772279522, -95.53015057114682, -0.0173879884485556, -0.24151905212137878, -0.021104264070377646, 0), (285.64979345200896, -410.4544607261394, -738.0934619428378))
+only b event 0 end points ((2212, 9.505902290344238, 183.53014338865208, 96.46784350255899, -2831.862497367581, -0.19544498299308477, 0.007270356244842673, 0.3887163571204501, 0), (341.5259253999475, 191.48687980948688, -994.8488664723254))
+only b event 0 end points ((-11, 11.473419189453125, -317.47617772093184, -27.303061931331726, -3418.8474657280685, -0.0015832767250860455, 0.0004161197034219621, -0.02028418787992486, 0), (486.6003861280703, 415.6350440860862, -813.7866728140651))
+only b event 0 end points ((11, 1.4162074327468872, -25.952669710494153, -352.0312772279522, -95.53015057114682, -0.0173879884485556, -0.24151905212137878, -0.021104264070377646, 0), (245.5128872892769, -405.46198610336194, -718.6048483110594))
+ECalBarrelCollection cells               a=    13089 b=    13089 only_a=      0 only_b=      0 events_differ=0
+ECalBarrelCollection contributions       a=    73229 b=    73229 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection cells               a=    21679 b=    21679 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection contributions       a=   176166 b=   176166 only_a=      0 only_b=      0 events_differ=0
+HCalBarrelCollection cells               a=     1152 b=     1152 only_a=      0 only_b=      0 events_differ=0
+HCalBarrelCollection contributions       a=     3018 b=     3018 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection cells               a=     5148 b=     5148 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection contributions       a=    29530 b=    29530 only_a=      0 only_b=      0 events_differ=0
+LongStripBarrelReadout                   a=      462 b=      462 only_a=      0 only_b=      0 events_differ=0
+LongStripEndcapReadout                   a=      356 b=      356 only_a=      0 only_b=      0 events_differ=0
+MuonBarrelHits                           a=       14 b=       14 only_a=      0 only_b=      0 events_differ=0
+MuonEndcapHits                           a=     1716 b=     1716 only_a=      0 only_b=      0 events_differ=0
+PixelBarrelReadout                       a=      609 b=      609 only_a=      0 only_b=      0 events_differ=0
+PixelEndcapReadout                       a=      461 b=      461 only_a=      0 only_b=      0 events_differ=0
+ShortStripBarrelReadout                  a=      829 b=      829 only_a=      0 only_b=      0 events_differ=0
+ShortStripEndcapReadout                  a=      584 b=      584 only_a=      0 only_b=      0 events_differ=0
+end points                               a=     7201 b=     7201 only_a=     12 only_b=     12 events_differ=1
+particles                                a=     7201 b=     7201 only_a=      0 only_b=      0 events_differ=0
+1 events: identical inside the window
+defer 1 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 17328, "particles_out": 16704, "particles_late": 512, "particles_unsupported": 112, "particles_reattached": 0, "tracker_hits_in": 19390, "tracker_hits_out": 18136, "cells_in": 116176, "cells_out": 70994, "contributions_in": 502576, "contributions_out": 383920, "hits_relinked": 26, "hits_of_late_particles": 0}
+drop 1 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 16732, "particles_out": 16704, "particles_late": 26, "particles_unsupported": 2, "particles_reattached": 0, "tracker_hits_in": 18172, "tracker_hits_out": 18136, "cells_in": 71228, "cells_out": 70994, "contributions_in": 384478, "contributions_out": 383920, "hits_relinked": 0, "hits_of_late_particles": 0}
+== event 1
+only a event 1 end points ((211, -0.20885765552520752, -0.0016317816299686657, -0.006970401536867177, 41.35321628850159, -0.14704535426263887, -0.056844986985463454, 0.18015910891280446, 1), (-86.92797034437018, 26.328670604986485, 1950.2869555832012))
+only a event 1 end points ((2212, -0.20885765552520752, -0.0016317816299686657, -0.006970401536867177, 41.35321628850159, -0.3491695147279128, 0.27623669163235526, 0.327082025645644, 1), (-12.537195289525702, 600.2407756651505, 3200.1251379612213))
+only a event 1 end points ((11, 10.984957695007324, 13.808157769600053, 315.50827902187694, 3382.0498042977747, 9.664713471465716e-06, -0.0003593807161001129, 0.009609367584070317, 0), (227.1431835239279, -416.6266169383989, 488.26574035407697))
+only b event 1 end points ((211, -0.20885765552520752, -0.0016317816299686657, -0.006970401536867177, 41.35321628850159, -0.14704535426263887, -0.056844986985463454, 0.18015910891280446, 1), (-164.72188216078555, 148.96875989004621, 1885.596892747863))
+only b event 1 end points ((2212, -0.20885765552520752, -0.0016317816299686657, -0.006970401536867177, 41.35321628850159, -0.3491695147279128, 0.27623669163235526, 0.327082025645644, 1), (326.4955069871125, 642.5803854507086, 2327.682437892877))
+only b event 1 end points ((11, 10.984957695007324, 13.808157769600053, 315.50827902187694, 3382.0498042977747, 9.664713471465716e-06, -0.0003593807161001129, 0.009609367584070317, 0), (214.42131695771326, -368.4855296455763, 1722.613352893484))
+ECalBarrelCollection cells               a=    14767 b=    14767 only_a=      0 only_b=      0 events_differ=0
+ECalBarrelCollection contributions       a=    74858 b=    74858 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection cells               a=    14901 b=    14901 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection contributions       a=    93506 b=    93506 only_a=      0 only_b=      0 events_differ=0
+HCalBarrelCollection cells               a=     1653 b=     1653 only_a=      0 only_b=      0 events_differ=0
+HCalBarrelCollection contributions       a=     4324 b=     4324 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection cells               a=     4176 b=     4176 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection contributions       a=    19272 b=    19272 only_a=      0 only_b=      0 events_differ=0
+LongStripBarrelReadout                   a=      553 b=      553 only_a=      0 only_b=      0 events_differ=0
+LongStripEndcapReadout                   a=      590 b=      590 only_a=      0 only_b=      0 events_differ=0
+MuonBarrelHits                           a=       63 b=       63 only_a=      0 only_b=      0 events_differ=0
+MuonEndcapHits                           a=     4279 b=     4279 only_a=      0 only_b=      0 events_differ=0
+PixelBarrelReadout                       a=     1051 b=     1051 only_a=      0 only_b=      0 events_differ=0
+PixelEndcapReadout                       a=      662 b=      662 only_a=      0 only_b=      0 events_differ=0
+ShortStripBarrelReadout                  a=     1053 b=     1053 only_a=      0 only_b=      0 events_differ=0
+ShortStripEndcapReadout                  a=      817 b=      817 only_a=      0 only_b=      0 events_differ=0
+end points                               a=     8352 b=     8352 only_a=     23 only_b=     23 events_differ=1
+particles                                a=     8352 b=     8352 only_a=      0 only_b=      0 events_differ=0
+1 events: identical inside the window
+defer 2 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 9176, "particles_out": 8738, "particles_late": 354, "particles_unsupported": 84, "particles_reattached": 4, "tracker_hits_in": 10600, "tracker_hits_out": 9970, "cells_in": 77632, "cells_out": 49174, "contributions_in": 333368, "contributions_out": 257000, "hits_relinked": 12, "hits_of_late_particles": 0}
+drop 2 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 8738, "particles_out": 8738, "particles_late": 0, "particles_unsupported": 0, "particles_reattached": 0, "tracker_hits_in": 9970, "tracker_hits_out": 9970, "cells_in": 49310, "cells_out": 49174, "contributions_in": 257234, "contributions_out": 257000, "hits_relinked": 0, "hits_of_late_particles": 0}
+== event 2
+only a event 2 end points ((11, 11.588641166687012, -285.8709836797821, -140.15698144455854, -3339.145090786225, 0.007042246713731345, 0.00377704515886019, -0.0005439769080412441, 0), (329.13690968376375, 342.01575661694955, -333.79360702750597))
+only a event 2 end points ((-11, 17.41697120666504, -347.35084368705964, -102.11767670798045, -5289.331411614465, 0.00420620973019123, -8.096833165101487e-06, -0.055132771482309856, 0), (-3679.3239942102355, 3816.257959925496, -7637.372195598822))
+only a event 2 end points ((11, 17.63174057006836, -337.5595401887353, -115.95783476199738, -5354.293032131018, -0.0018843945347420121, 0.001019734362529644, -0.04847019413486208, 0), (7968.672452645811, -2544.556274998266, -5195.91685735891))
+only b event 2 end points ((11, 11.588641166687012, -285.8709836797821, -140.15698144455854, -3339.145090786225, 0.007042246713731345, 0.00377704515886019, -0.0005439769080412441, 0), (337.50184262976546, 285.3269747858407, -1553.1000000003582))
+only b event 2 end points ((-11, 17.41697120666504, -347.35084368705964, -102.11767670798045, -5289.331411614465, 0.00420620973019123, -8.096833165101487e-06, -0.055132771482309856, 0), (-4436.987042119633, 3436.2689073262495, -8121.806352575596))
+only b event 2 end points ((11, 17.63174057006836, -337.5595401887353, -115.95783476199738, -5354.293032131018, -0.0018843945347420121, 0.001019734362529644, -0.04847019413486208, 0), (9348.045139940468, -2678.5769941029234, -6312.795113654577))
+ECalBarrelCollection cells               a=    16640 b=    16640 only_a=      0 only_b=      0 events_differ=0
+ECalBarrelCollection contributions       a=    97787 b=    97787 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection cells               a=     5387 b=     5387 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection contributions       a=    22416 b=    22416 only_a=      0 only_b=      0 events_differ=0
+HCalBarrelCollection cells               a=     1261 b=     1261 only_a=      0 only_b=      0 events_differ=0
+HCalBarrelCollection contributions       a=     3508 b=     3508 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection cells               a=     1299 b=     1299 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection contributions       a=     4789 b=     4789 only_a=      0 only_b=      0 events_differ=0
+LongStripBarrelReadout                   a=      576 b=      576 only_a=      0 only_b=      0 events_differ=0
+LongStripEndcapReadout                   a=      477 b=      477 only_a=      0 only_b=      0 events_differ=0
+MuonBarrelHits                           a=       18 b=       18 only_a=      0 only_b=      0 events_differ=0
+MuonEndcapHits                           a=     1671 b=     1671 only_a=      0 only_b=      0 events_differ=0
+PixelBarrelReadout                       a=      682 b=      682 only_a=      0 only_b=      0 events_differ=0
+PixelEndcapReadout                       a=      357 b=      357 only_a=      0 only_b=      0 events_differ=0
+ShortStripBarrelReadout                  a=      802 b=      802 only_a=      0 only_b=      0 events_differ=0
+ShortStripEndcapReadout                  a=      402 b=      402 only_a=      0 only_b=      0 events_differ=0
+end points                               a=     4369 b=     4369 only_a=     12 only_b=     12 events_differ=1
+particles                                a=     4369 b=     4369 only_a=      0 only_b=      0 events_differ=0
+1 events: identical inside the window
+defer 3 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 10584, "particles_out": 10032, "particles_late": 500, "particles_unsupported": 52, "particles_reattached": 0, "tracker_hits_in": 9502, "tracker_hits_out": 8872, "cells_in": 95026, "cells_out": 54976, "contributions_in": 400114, "contributions_out": 296002, "hits_relinked": 10, "hits_of_late_particles": 0}
+drop 3 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 10036, "particles_out": 10032, "particles_late": 4, "particles_unsupported": 0, "particles_reattached": 0, "tracker_hits_in": 8880, "tracker_hits_out": 8872, "cells_in": 55172, "cells_out": 54976, "contributions_in": 296392, "contributions_out": 296002, "hits_relinked": 0, "hits_of_late_particles": 0}
+== event 3
+only a event 3 end points ((2212, -0.03473590314388275, -0.01226914958729291, -0.02408137373926167, -30.807027687827617, -0.4851827545432983, -0.0332460479538208, -0.2525107774468719, 1), (99.48985796675942, 182.02826429088066, -2557.5146086350146))
+only a event 3 end points ((2212, 51.284725189208984, -1457.0683211618575, 2472.288664435894, 7608.614771412781, 0.03405167207934027, 0.2454635884752646, 0.2251673074652537, 0), (-1290.4260237582798, 3324.910230838629, 8385.101472012298))
+only a event 3 end points ((11, 12.069661140441895, 435.04831301430636, -255.2651460529417, 3200.060887327116, -0.0002137152331886612, 0.00310795190900813, -0.003226350296680477, 0), (379.70539077337827, -201.78499817065594, -727.6635834173096))
+only b event 3 end points ((2212, -0.03473590314388275, -0.01226914958729291, -0.02408137373926167, -30.807027687827617, -0.4851827545432983, -0.0332460479538208, -0.2525107774468719, 1), (-302.1428256930377, 595.2865653003599, -1914.168396588178))
+only b event 3 end points ((2212, 51.284725189208984, -1457.0683211618575, 2472.288664435894, 7608.614771412781, 0.03405167207934027, 0.2454635884752646, 0.2251673074652537, 0), (-1433.626225910377, 2605.2296239943903, 7730.615631722199))
+only b event 3 end points ((11, 12.069661140441895, 435.04831301430636, -255.2651460529417, 3200.060887327116, -0.0002137152331886612, 0.00310795190900813, -0.003226350296680477, 0), (346.5861198250051, -163.98455099429444, 895.0167610638488))
+ECalBarrelCollection cells               a=     8577 b=     8577 only_a=      0 only_b=      0 events_differ=0
+ECalBarrelCollection contributions       a=    45594 b=    45594 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection cells               a=    13348 b=    13348 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection contributions       a=    81132 b=    81132 only_a=      0 only_b=      0 events_differ=0
+HCalBarrelCollection cells               a=     1373 b=     1373 only_a=      0 only_b=      0 events_differ=0
+HCalBarrelCollection contributions       a=     5213 b=     5213 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection cells               a=     4190 b=     4190 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection contributions       a=    16062 b=    16062 only_a=      0 only_b=      0 events_differ=0
+LongStripBarrelReadout                   a=      440 b=      440 only_a=      0 only_b=      0 events_differ=0
+LongStripEndcapReadout                   a=      425 b=      425 only_a=      0 only_b=      0 events_differ=0
+MuonBarrelHits                           a=       51 b=       51 only_a=      0 only_b=      0 events_differ=0
+MuonEndcapHits                           a=     1556 b=     1556 only_a=      0 only_b=      0 events_differ=0
+PixelBarrelReadout                       a=      628 b=      628 only_a=      0 only_b=      0 events_differ=0
+PixelEndcapReadout                       a=      336 b=      336 only_a=      0 only_b=      0 events_differ=0
+ShortStripBarrelReadout                  a=      573 b=      573 only_a=      0 only_b=      0 events_differ=0
+ShortStripEndcapReadout                  a=      427 b=      427 only_a=      0 only_b=      0 events_differ=0
+end points                               a=     5016 b=     5016 only_a=     11 only_b=     11 events_differ=1
+particles                                a=     5016 b=     5016 only_a=      0 only_b=      0 events_differ=0
+1 events: identical inside the window
+defer 4 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 13644, "particles_out": 13066, "particles_late": 494, "particles_unsupported": 84, "particles_reattached": 2, "tracker_hits_in": 13460, "tracker_hits_out": 12242, "cells_in": 94856, "cells_out": 60794, "contributions_in": 499592, "contributions_out": 408546, "hits_relinked": 8, "hits_of_late_particles": 0}
+drop 4 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 13092, "particles_out": 13066, "particles_late": 26, "particles_unsupported": 0, "particles_reattached": 0, "tracker_hits_in": 12280, "tracker_hits_out": 12242, "cells_in": 60926, "cells_out": 60794, "contributions_in": 408770, "contributions_out": 408546, "hits_relinked": 0, "hits_of_late_particles": 0}
+== event 4
+only a event 4 end points ((2112, 0.5397213101387024, -0.5534456864243155, -8.697110450678185, 29.999697658798716, -0.09600932143861071, -0.2643901410747751, -0.1998430799162376, 1), (1032.5336990287008, 87.25470298149023, -3225.769877022009))
+only a event 4 end points ((-13, 31.390657424926758, 336.35912158004584, -165.07796015489137, -4854.419969085968, -0.002206000001153602, 0.15626003864418794, -0.17622120506426567, 0), (99.02209239558302, 3008.9335446781324, -7537.6829362720355))
+only a event 4 end points ((2212, 19.968679428100586, 915.501423469106, -1845.1820909253252, -5427.887722272176, 0.5288551015088456, 0.04345026041166375, -0.3789387460416957, 0), (10071.484780870021, -867.2698373843755, -12000.0))
+only b event 4 end points ((2112, 0.5397213101387024, -0.5534456864243155, -8.697110450678185, 29.999697658798716, -0.09600932143861071, -0.2643901410747751, -0.1998430799162376, 1), (190.34477740849846, -289.77242830275645, -1159.25))
+only b event 4 end points ((-13, 31.390657424926758, 336.35912158004584, -165.07796015489137, -4854.419969085968, -0.002206000001153602, 0.15626003864418794, -0.17622120506426567, 0), (163.50384051962433, 1259.4678298148033, -6109.973244780388))
+only b event 4 end points ((2212, 19.968679428100586, 915.501423469106, -1845.1820909253252, -5427.887722272176, 0.5288551015088456, 0.04345026041166375, -0.3789387460416957, 0), (6961.16485924222, -1196.916664701535, -9754.040012978705))
+ECalBarrelCollection cells               a=    12351 b=    12351 only_a=      0 only_b=      0 events_differ=0
+ECalBarrelCollection contributions       a=    92731 b=    92731 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection cells               a=    14509 b=    14509 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection contributions       a=    98238 b=    98238 only_a=      0 only_b=      0 events_differ=0
+HCalBarrelCollection cells               a=      601 b=      601 only_a=      0 only_b=      0 events_differ=0
+HCalBarrelCollection contributions       a=     1472 b=     1472 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection cells               a=     2936 b=     2936 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection contributions       a=    11832 b=    11832 only_a=      0 only_b=      0 events_differ=0
+LongStripBarrelReadout                   a=      213 b=      213 only_a=      0 only_b=      0 events_differ=0
+LongStripEndcapReadout                   a=      384 b=      384 only_a=      0 only_b=      0 events_differ=0
+MuonBarrelHits                           a=       39 b=       39 only_a=      0 only_b=      0 events_differ=0
+MuonEndcapHits                           a=     3600 b=     3600 only_a=      0 only_b=      0 events_differ=0
+PixelBarrelReadout                       a=      505 b=      505 only_a=      0 only_b=      0 events_differ=0
+PixelEndcapReadout                       a=      332 b=      332 only_a=      0 only_b=      0 events_differ=0
+ShortStripBarrelReadout                  a=      522 b=      522 only_a=      0 only_b=      0 events_differ=0
+ShortStripEndcapReadout                  a=      526 b=      526 only_a=      0 only_b=      0 events_differ=0
+end points                               a=     6533 b=     6533 only_a=     17 only_b=     17 events_differ=1
+particles                                a=     6533 b=     6533 only_a=      0 only_b=      0 events_differ=0
+1 events: identical inside the window
+defer 5 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 6700, "particles_out": 6412, "particles_late": 244, "particles_unsupported": 44, "particles_reattached": 0, "tracker_hits_in": 8212, "tracker_hits_out": 7518, "cells_in": 50914, "cells_out": 32506, "contributions_in": 216878, "contributions_out": 170906, "hits_relinked": 4, "hits_of_late_particles": 0}
+drop 5 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 6422, "particles_out": 6412, "particles_late": 10, "particles_unsupported": 0, "particles_reattached": 0, "tracker_hits_in": 7548, "tracker_hits_out": 7518, "cells_in": 32560, "cells_out": 32506, "contributions_in": 170978, "contributions_out": 170906, "hits_relinked": 0, "hits_of_late_particles": 0}
+== event 5
+only a event 5 end points ((211, 0.05131697654724121, -0.003945485829134199, 0.012919529389592913, -59.13478933123103, 0.33551270719769055, -0.07365949198059268, -0.06855501654627287, 1), (154.37012022608482, -538.8048316524205, -2194.528148044472))
+only a event 5 end points ((-11, 12.392242431640625, 50.161318924706585, 355.19866786804624, -3727.1167164770045, -0.002763784468512414, -0.033983636613305154, 0.033412731332786515, 0), (-330.1108185136163, -640.6682889440897, 3206.353530262298))
+only a event 5 end points ((-211, 2.682353973388672, 24.124085112929315, -107.52951637801989, 719.9586915370298, 0.11491812433597313, -0.3524424693003114, 0.07611336891761965, 0), (-504.1476307969198, 272.3803419534151, 3229.0118459469413))
+only b event 5 end points ((211, 0.05131697654724121, -0.003945485829134199, 0.012919529389592913, -59.13478933123103, 0.33551270719769055, -0.07365949198059268, -0.06855501654627287, 1), (-179.15015303797765, -103.20283275448291, -1534.0855125041353))
+only b event 5 end points ((-11, 12.392242431640625, 50.161318924706585, 355.19866786804624, -3727.1167164770045, -0.002763784468512414, -0.033983636613305154, 0.033412731332786515, 0), (-226.12042284821072, -485.94228822196214, -435.7418643302377))
+only b event 5 end points ((-211, 2.682353973388672, 24.124085112929315, -107.52951637801989, 719.9586915370298, 0.11491812433597313, -0.3524424693003114, 0.07611336891761965, 0), (159.63959768104147, -4.1484383275367405, 2668.0065971555955))
+ECalBarrelCollection cells               a=     9851 b=     9851 only_a=      0 only_b=      0 events_differ=0
+ECalBarrelCollection contributions       a=    58668 b=    58668 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection cells               a=     4024 b=     4024 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection contributions       a=    19450 b=    19450 only_a=      0 only_b=      0 events_differ=0
+HCalBarrelCollection cells               a=     1134 b=     1134 only_a=      0 only_b=      0 events_differ=0
+HCalBarrelCollection contributions       a=     3547 b=     3547 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection cells               a=     1244 b=     1244 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection contributions       a=     3788 b=     3788 only_a=      0 only_b=      0 events_differ=0
+LongStripBarrelReadout                   a=      397 b=      397 only_a=      0 only_b=      0 events_differ=0
+LongStripEndcapReadout                   a=      261 b=      261 only_a=      0 only_b=      0 events_differ=0
+MuonBarrelHits                           a=        0 b=        0 only_a=      0 only_b=      0 events_differ=0
+MuonEndcapHits                           a=     1064 b=     1064 only_a=      0 only_b=      0 events_differ=0
+PixelBarrelReadout                       a=      552 b=      552 only_a=      0 only_b=      0 events_differ=0
+PixelEndcapReadout                       a=      390 b=      390 only_a=      0 only_b=      0 events_differ=0
+ShortStripBarrelReadout                  a=      775 b=      775 only_a=      0 only_b=      0 events_differ=0
+ShortStripEndcapReadout                  a=      320 b=      320 only_a=      0 only_b=      0 events_differ=0
+end points                               a=     3206 b=     3206 only_a=     15 only_b=     15 events_differ=1
+particles                                a=     3206 b=     3206 only_a=      0 only_b=      0 events_differ=0
+1 events: identical inside the window
+defer 6 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 12376, "particles_out": 11676, "particles_late": 572, "particles_unsupported": 128, "particles_reattached": 2, "tracker_hits_in": 10618, "tracker_hits_out": 9620, "cells_in": 131952, "cells_out": 81226, "contributions_in": 569394, "contributions_out": 429980, "hits_relinked": 22, "hits_of_late_particles": 0}
+drop 6 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 11716, "particles_out": 11674, "particles_late": 42, "particles_unsupported": 0, "particles_reattached": 0, "tracker_hits_in": 9670, "tracker_hits_out": 9620, "cells_in": 81474, "cells_out": 81226, "contributions_in": 430444, "contributions_out": 429980, "hits_relinked": 0, "hits_of_late_particles": 0}
+== event 6
+only a event 6 particles ((22, 8.61379337310791, -121.02697063455513, -169.5409591138907, 2646.033871799115, 0.0010069820779115399, -0.000699946209670064, 0.007069480564005346, 0), (-11, 0.8627220988273621, -11.325988049313946, -21.43036753770033, 329.82079277446, -0.13554330063448894, -0.2570166680752943, 3.67265723010148, 0))
+only a event 6 end points ((211, -0.16246557235717773, -0.01051242383554396, 0.0007037231901492803, 23.434244132006302, -0.04023805989120592, -0.34253419311619054, -0.04873826082385691, 1), (-97.39783462537565, 28.061566006558504, -2441.198900363102))
+only a event 6 end points ((2212, 13.825173377990723, 14.92497907470765, 375.43400514090973, 4186.39326369865, -0.02223691126202108, -0.1984654915594412, 0.6715924321305801, 0), (-530.3195735895113, -1167.811983513827, 7669.574351670857))
+only a event 6 end points ((2212, 10.738825798034668, -320.4515320445374, -450.1409727589552, 3200.799438127642, -0.1733935855978458, -0.06650863799535171, -0.365595227157916, 0), (-520.1179841551932, -399.016543996715, 1063.9603382957487))
+only b event 6 end points ((211, -0.16246557235717773, -0.01051242383554396, 0.0007037231901492803, 23.434244132006302, -0.04023805989120592, -0.34253419311619054, -0.04873826082385691, 1), (-77.95456449714926, -8.981064238540826, -1530.3686278758871))
+only b event 6 end points ((2212, 13.825173377990723, 14.92497907470765, 375.43400514090973, 4186.39326369865, -0.02223691126202108, -0.1984654915594412, 0.6715924321305801, 0), (-527.5073810145292, -1157.0444960126347, 7650.21824679927))
+only b event 6 end points ((2212, 10.738825798034668, -320.4515320445374, -450.1409727589552, 3200.799438127642, -0.1733935855978458, -0.06650863799535171, -0.365595227157916, 0), (-403.5943579234777, -300.4070722840406, 1450.5443867318363))
+only a event 6 ECalEndcapCollection contributions (18418596580350314769, 1.1857502613565885e-05, 11.174903869628906, (22, 8.61379337310791, -121.02697063455513, -169.5409591138907, 2646.033871799115, 0.0010069820779115399, -0.000699946209670064, 0.007069480564005346, 0))
+only b event 6 ECalEndcapCollection contributions (18418596580350314769, 1.1857502613565885e-05, 11.174903869628906, (-11, 0.8627220988273621, -11.325988049313946, -21.43036753770033, 329.82079277446, -0.13554330063448894, -0.2570166680752943, 3.67265723010148, 0))
+ECalBarrelCollection cells               a=    29138 b=    29138 only_a=      0 only_b=      0 events_differ=0
+ECalBarrelCollection contributions       a=   171455 b=   171455 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection cells               a=     5218 b=     5218 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection contributions       a=    24351 b=    24351 only_a=      1 only_b=      1 events_differ=1
+HCalBarrelCollection cells               a=     4485 b=     4485 only_a=      0 only_b=      0 events_differ=0
+HCalBarrelCollection contributions       a=    13817 b=    13817 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection cells               a=     1772 b=     1772 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection contributions       a=     5367 b=     5367 only_a=      0 only_b=      0 events_differ=0
+LongStripBarrelReadout                   a=      858 b=      858 only_a=      0 only_b=      0 events_differ=0
+LongStripEndcapReadout                   a=      198 b=      198 only_a=      0 only_b=      0 events_differ=0
+MuonBarrelHits                           a=       39 b=       39 only_a=      0 only_b=      0 events_differ=0
+MuonEndcapHits                           a=      991 b=      991 only_a=      0 only_b=      0 events_differ=0
+PixelBarrelReadout                       a=      915 b=      915 only_a=      0 only_b=      0 events_differ=0
+PixelEndcapReadout                       a=      436 b=      436 only_a=      0 only_b=      0 events_differ=0
+ShortStripBarrelReadout                  a=      963 b=      963 only_a=      0 only_b=      0 events_differ=0
+ShortStripEndcapReadout                  a=      410 b=      410 only_a=      0 only_b=      0 events_differ=0
+end points                               a=     5838 b=     5837 only_a=     14 only_b=     13 events_differ=1
+particles                                a=     5838 b=     5837 only_a=      1 only_b=      0 events_differ=1
+1 events: DIFFERENT inside the window
+defer 7 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 10394, "particles_out": 9928, "particles_late": 374, "particles_unsupported": 92, "particles_reattached": 2, "tracker_hits_in": 7908, "tracker_hits_out": 6990, "cells_in": 120436, "cells_out": 74732, "contributions_in": 550834, "contributions_out": 431018, "hits_relinked": 12, "hits_of_late_particles": 0}
+drop 7 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 9934, "particles_out": 9928, "particles_late": 6, "particles_unsupported": 0, "particles_reattached": 0, "tracker_hits_in": 7010, "tracker_hits_out": 6990, "cells_in": 74886, "cells_out": 74732, "contributions_in": 431454, "contributions_out": 431018, "hits_relinked": 0, "hits_of_late_particles": 0}
+== event 7
+only a event 7 end points ((211, 3.8773066997528076, 101.00655844211666, -97.27755451563935, 1318.0857173117502, -0.09270311469255643, -0.13425508422884008, 0.03886916251573969, 0), (-127.4454486064944, -120.27851493701507, 1950.6002379471788))
+only a event 7 end points ((2212, 3.8773066997528076, 101.00655844211666, -97.27755451563935, 1318.0857173117502, 0.1420016798227617, -0.03815937092169531, 0.40254073171782573, 0), (178.04931535969368, 311.4408055328384, 4634.100710546451))
+only a event 7 end points ((2212, 15.395639419555664, 77.5912073266613, 78.17873986112814, -1950.0927983629435, 0.39432924339748043, -0.1941014079088841, 0.1582766028446322, 0), (-127.83639607761079, -81.58386815023988, -1119.9181947209368))
+only b event 7 end points ((211, 3.8773066997528076, 101.00655844211666, -97.27755451563935, 1318.0857173117502, -0.09270311469255643, -0.13425508422884008, 0.03886916251573969, 0), (-176.9696127355377, 52.48067138912039, 1881.501986843058))
+only b event 7 end points ((2212, 3.8773066997528076, 101.00655844211666, -97.27755451563935, 1318.0857173117502, 0.1420016798227617, -0.03815937092169531, 0.40254073171782573, 0), (161.82559509701883, 268.3964491269282, 4498.136665086447))
+only b event 7 end points ((2212, 15.395639419555664, 77.5912073266613, 78.17873986112814, -1950.0927983629435, 0.39432924339748043, -0.1941014079088841, 0.1582766028446322, 0), (-407.53380339536, -425.93040556268977, -1337.4015017109857))
+ECalBarrelCollection cells               a=     5683 b=     5683 only_a=      0 only_b=      0 events_differ=0
+ECalBarrelCollection contributions       a=    28638 b=    28638 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection cells               a=    26654 b=    26654 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection contributions       a=   171661 b=   171661 only_a=      0 only_b=      0 events_differ=0
+HCalBarrelCollection cells               a=      276 b=      276 only_a=      0 only_b=      0 events_differ=0
+HCalBarrelCollection contributions       a=      586 b=      586 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection cells               a=     4753 b=     4753 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection contributions       a=    14624 b=    14624 only_a=      0 only_b=      0 events_differ=0
+LongStripBarrelReadout                   a=      134 b=      134 only_a=      0 only_b=      0 events_differ=0
+LongStripEndcapReadout                   a=      500 b=      500 only_a=      0 only_b=      0 events_differ=0
+MuonBarrelHits                           a=       14 b=       14 only_a=      0 only_b=      0 events_differ=0
+MuonEndcapHits                           a=     1115 b=     1115 only_a=      0 only_b=      0 events_differ=0
+PixelBarrelReadout                       a=      466 b=      466 only_a=      0 only_b=      0 events_differ=0
+PixelEndcapReadout                       a=      307 b=      307 only_a=      0 only_b=      0 events_differ=0
+ShortStripBarrelReadout                  a=      390 b=      390 only_a=      0 only_b=      0 events_differ=0
+ShortStripEndcapReadout                  a=      569 b=      569 only_a=      0 only_b=      0 events_differ=0
+end points                               a=     4964 b=     4964 only_a=     17 only_b=     17 events_differ=1
+particles                                a=     4964 b=     4964 only_a=      0 only_b=      0 events_differ=0
+1 events: identical inside the window
+defer 8 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 8716, "particles_out": 8152, "particles_late": 482, "particles_unsupported": 82, "particles_reattached": 0, "tracker_hits_in": 10432, "tracker_hits_out": 9342, "cells_in": 71374, "cells_out": 46156, "contributions_in": 328494, "contributions_out": 259046, "hits_relinked": 14, "hits_of_late_particles": 0}
+drop 8 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 8158, "particles_out": 8152, "particles_late": 6, "particles_unsupported": 0, "particles_reattached": 0, "tracker_hits_in": 9364, "tracker_hits_out": 9342, "cells_in": 46268, "cells_out": 46156, "contributions_in": 259274, "contributions_out": 259046, "hits_relinked": 0, "hits_of_late_particles": 0}
+== event 8
+only a event 8 end points ((211, 0.16142089664936066, 0.011683408389934275, -0.007050098560184121, 103.72534190218039, 0.47013823779082264, -0.12628876592122562, 0.12911259559235244, 1), (-989.9199247004545, -251.89285064807626, 3222.3106779751283))
+only a event 8 end points ((-211, 0.16142089664936066, 0.011683408389934275, -0.007050098560184121, 103.72534190218039, -0.20623078221454602, -0.19210768820576404, 0.04058889743263863, 1), (234.3682543155665, -389.23484219902525, 979.6229407259118))
+only a event 8 end points ((211, 0.16142089664936066, 0.011683408389934275, -0.007050098560184121, 103.72534190218039, 0.030394395879832913, 0.2933073122630343, 0.10987460460171389, 1), (-439.18253174699015, 297.5652153679544, 3208.3839619179853))
+only b event 8 end points ((211, 0.16142089664936066, 0.011683408389934275, -0.007050098560184121, 103.72534190218039, 0.47013823779082264, -0.12628876592122562, 0.12911259559235244, 1), (370.1027552087141, -466.2097401030781, 2709.180878488682))
+only b event 8 end points ((-211, 0.16142089664936066, 0.011683408389934275, -0.007050098560184121, 103.72534190218039, -0.20623078221454602, -0.19210768820576404, 0.04058889743263863, 1), (376.12877813206916, -188.28839324017875, 937.5846916718366))
+only b event 8 end points ((211, 0.16142089664936066, 0.011683408389934275, -0.007050098560184121, 103.72534190218039, 0.030394395879832913, 0.2933073122630343, 0.10987460460171389, 1), (6.2689482284571945, -96.8637243484946, 3045.7736069673338))
+ECalBarrelCollection cells               a=    16891 b=    16891 only_a=      0 only_b=      0 events_differ=0
+ECalBarrelCollection contributions       a=   102696 b=   102696 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection cells               a=     3539 b=     3539 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection contributions       a=    16870 b=    16870 only_a=      0 only_b=      0 events_differ=0
+HCalBarrelCollection cells               a=     1970 b=     1970 only_a=      0 only_b=      0 events_differ=0
+HCalBarrelCollection contributions       a=     7663 b=     7663 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection cells               a=      678 b=      678 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection contributions       a=     2294 b=     2294 only_a=      0 only_b=      0 events_differ=0
+LongStripBarrelReadout                   a=      719 b=      719 only_a=      0 only_b=      0 events_differ=0
+LongStripEndcapReadout                   a=      389 b=      389 only_a=      0 only_b=      0 events_differ=0
+MuonBarrelHits                           a=       28 b=       28 only_a=      0 only_b=      0 events_differ=0
+MuonEndcapHits                           a=      848 b=      848 only_a=      0 only_b=      0 events_differ=0
+PixelBarrelReadout                       a=      880 b=      880 only_a=      0 only_b=      0 events_differ=0
+PixelEndcapReadout                       a=      369 b=      369 only_a=      0 only_b=      0 events_differ=0
+ShortStripBarrelReadout                  a=     1066 b=     1066 only_a=      0 only_b=      0 events_differ=0
+ShortStripEndcapReadout                  a=      372 b=      372 only_a=      0 only_b=      0 events_differ=0
+end points                               a=     4076 b=     4076 only_a=     18 only_b=     18 events_differ=1
+particles                                a=     4076 b=     4076 only_a=      0 only_b=      0 events_differ=0
+1 events: identical inside the window
+defer 9 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 8312, "particles_out": 8020, "particles_late": 232, "particles_unsupported": 60, "particles_reattached": 0, "tracker_hits_in": 8126, "tracker_hits_out": 7426, "cells_in": 71706, "cells_out": 48150, "contributions_in": 344354, "contributions_out": 281054, "hits_relinked": 12, "hits_of_late_particles": 0}
+drop 9 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 8022, "particles_out": 8020, "particles_late": 2, "particles_unsupported": 0, "particles_reattached": 0, "tracker_hits_in": 7440, "tracker_hits_out": 7426, "cells_in": 48308, "cells_out": 48150, "contributions_in": 281340, "contributions_out": 281054, "hits_relinked": 0, "hits_of_late_particles": 0}
+== event 9
+only a event 9 end points ((-211, 0.3076401352882385, -0.02538902742717072, -0.0026982512916404744, -59.71365733217866, -0.01201827351440673, 0.010387471167811939, -0.13508677637373273, 1), (-475.3789954499718, 439.4335856504212, -12000.0))
+only a event 9 end points ((2112, 17.876266479492188, 425.96319534011167, -259.0816785891459, -5284.71334401272, -0.1848778830765116, -0.49339706441375814, -0.3193281293121571, 0), (376.5695788958957, -341.12766108629427, -5283.0))
+only a event 9 end points ((2212, 16.60789680480957, 305.62287334867733, -190.36816630300208, -4929.244057794263, -0.3380096770089554, 0.1864589301156763, -0.4748238121113618, 0), (-4476.404215042499, 2394.9564609092727, -12000.0))
+only b event 9 end points ((-211, 0.3076401352882385, -0.02538902742717072, -0.0026982512916404744, -59.71365733217866, -0.01201827351440673, 0.010387471167811939, -0.13508677637373273, 1), (-365.32783934147005, 341.9913483791272, -10027.98888990289))
+only b event 9 end points ((2112, 17.876266479492188, 425.96319534011167, -259.0816785891459, -5284.71334401272, -0.1848778830765116, -0.49339706441375814, -0.3193281293121571, 0), (397.18422571488725, -299.491935509088, -5331.036718538904))
+only b event 9 end points ((2212, 16.60789680480957, 305.62287334867733, -190.36816630300208, -4929.244057794263, -0.3380096770089554, 0.1864589301156763, -0.4748238121113618, 0), (-3764.2814911473674, 2017.813780656265, -10919.989564117172))
+ECalBarrelCollection cells               a=    16931 b=    16931 only_a=      0 only_b=      0 events_differ=0
+ECalBarrelCollection contributions       a=   109856 b=   109856 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection cells               a=     4640 b=     4640 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection contributions       a=    23048 b=    23048 only_a=      0 only_b=      0 events_differ=0
+HCalBarrelCollection cells               a=     1490 b=     1490 only_a=      0 only_b=      0 events_differ=0
+HCalBarrelCollection contributions       a=     4544 b=     4544 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection cells               a=     1014 b=     1014 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection contributions       a=     3079 b=     3079 only_a=      0 only_b=      0 events_differ=0
+LongStripBarrelReadout                   a=      439 b=      439 only_a=      0 only_b=      0 events_differ=0
+LongStripEndcapReadout                   a=      350 b=      350 only_a=      0 only_b=      0 events_differ=0
+MuonBarrelHits                           a=       14 b=       14 only_a=      0 only_b=      0 events_differ=0
+MuonEndcapHits                           a=     1045 b=     1045 only_a=      0 only_b=      0 events_differ=0
+PixelBarrelReadout                       a=      527 b=      527 only_a=      0 only_b=      0 events_differ=0
+PixelEndcapReadout                       a=      320 b=      320 only_a=      0 only_b=      0 events_differ=0
+ShortStripBarrelReadout                  a=      642 b=      642 only_a=      0 only_b=      0 events_differ=0
+ShortStripEndcapReadout                  a=      376 b=      376 only_a=      0 only_b=      0 events_differ=0
+end points                               a=     4010 b=     4010 only_a=     16 only_b=     16 events_differ=1
+particles                                a=     4010 b=     4010 only_a=      0 only_b=      0 events_differ=0
+1 events: identical inside the window
+defer 10 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 9588, "particles_out": 9056, "particles_late": 446, "particles_unsupported": 86, "particles_reattached": 0, "tracker_hits_in": 9000, "tracker_hits_out": 8270, "cells_in": 95786, "cells_out": 59932, "contributions_in": 441892, "contributions_out": 346612, "hits_relinked": 14, "hits_of_late_particles": 0}
+drop 10 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 9068, "particles_out": 9056, "particles_late": 12, "particles_unsupported": 0, "particles_reattached": 0, "tracker_hits_in": 8286, "tracker_hits_out": 8270, "cells_in": 60110, "cells_out": 59932, "contributions_in": 346954, "contributions_out": 346612, "hits_relinked": 0, "hits_of_late_particles": 0}
+== event 10
+only a event 10 end points ((-211, -0.07269870489835739, 0.011092722100150549, 0.0023779142736642883, 46.10191789503961, 0.14991807736908744, -0.21339305259287716, -0.04258349944358088, 1), (279.6821368988672, 151.7775342600023, -1383.1736769007855))
+only a event 10 end points ((2112, 12.396673202514648, -841.9578740316765, -651.5681423097681, -3230.773212421091, 0.02749553003312456, 0.004297594101362059, 0.07110230406386023, 0), (-1306.3861030006597, -329.2348525040134, -3213.466664683497))
+only a event 10 end points ((-211, 4.318393707275391, 436.25542624281724, 334.2999545944006, -1149.8925397717558, -0.24441085747673919, 0.0581497702002786, -0.004388611962250567, 0), (530.4159286962657, 45.53757220332236, -1303.0217740826993))
+only b event 10 end points ((-211, -0.07269870489835739, 0.011092722100150549, 0.0023779142736642883, 46.10191789503961, 0.14991807736908744, -0.21339305259287716, -0.04258349944358088, 1), (364.15084905823466, 165.69821356598612, -1087.6300333974239))
+only b event 10 end points ((2112, 12.396673202514648, -841.9578740316765, -651.5681423097681, -3230.773212421091, 0.02749553003312456, 0.004297594101362059, 0.07110230406386023, 0), (-982.3922877307463, -733.993326641544, -3243.0499999999997))
+only b event 10 end points ((-211, 4.318393707275391, 436.25542624281724, 334.2999545944006, -1149.8925397717558, -0.24441085747673919, 0.0581497702002786, -0.004388611962250567, 0), (240.6674191323922, 298.43118583551063, -1027.4858035614266))
+ECalBarrelCollection cells               a=    14240 b=    14240 only_a=      0 only_b=      0 events_differ=0
+ECalBarrelCollection contributions       a=    84289 b=    84289 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection cells               a=    11503 b=    11503 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection contributions       a=    76720 b=    76720 only_a=      0 only_b=      0 events_differ=0
+HCalBarrelCollection cells               a=     1241 b=     1241 only_a=      0 only_b=      0 events_differ=0
+HCalBarrelCollection contributions       a=     3526 b=     3526 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection cells               a=     2982 b=     2982 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection contributions       a=     8771 b=     8771 only_a=      0 only_b=      0 events_differ=0
+LongStripBarrelReadout                   a=      403 b=      403 only_a=      0 only_b=      0 events_differ=0
+LongStripEndcapReadout                   a=      637 b=      637 only_a=      0 only_b=      0 events_differ=0
+MuonBarrelHits                           a=        1 b=        1 only_a=      0 only_b=      0 events_differ=0
+MuonEndcapHits                           a=      631 b=      631 only_a=      0 only_b=      0 events_differ=0
+PixelBarrelReadout                       a=      679 b=      679 only_a=      0 only_b=      0 events_differ=0
+PixelEndcapReadout                       a=      411 b=      411 only_a=      0 only_b=      0 events_differ=0
+ShortStripBarrelReadout                  a=      816 b=      816 only_a=      0 only_b=      0 events_differ=0
+ShortStripEndcapReadout                  a=      557 b=      557 only_a=      0 only_b=      0 events_differ=0
+end points                               a=     4528 b=     4528 only_a=      6 only_b=      6 events_differ=1
+particles                                a=     4528 b=     4528 only_a=      0 only_b=      0 events_differ=0
+1 events: identical inside the window
+defer 11 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 20718, "particles_out": 19774, "particles_late": 814, "particles_unsupported": 130, "particles_reattached": 2, "tracker_hits_in": 20700, "tracker_hits_out": 19156, "cells_in": 163886, "cells_out": 109342, "contributions_in": 782090, "contributions_out": 636106, "hits_relinked": 22, "hits_of_late_particles": 0}
+drop 11 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 19782, "particles_out": 19774, "particles_late": 8, "particles_unsupported": 0, "particles_reattached": 0, "tracker_hits_in": 19174, "tracker_hits_out": 19156, "cells_in": 109568, "cells_out": 109342, "contributions_in": 636692, "contributions_out": 636106, "hits_relinked": 0, "hits_of_late_particles": 0}
+== event 11
+only a event 11 end points ((321, -0.13158388435840607, -0.0028772425424857698, 0.01698747588392668, -0.5696225549519374, -0.131998649973985, 0.35655697080506576, 0.11166245417834261, 1), (587.8359429228324, 275.7774658035603, 1652.3789961675902))
+only a event 11 end points ((-211, -0.13158388435840607, -0.0028772425424857698, 0.01698747588392668, -0.5696225549519374, 0.34088373880376927, 0.30335902507643103, 0.07602300453173319, 1), (-280.4577052202035, 757.9291333129795, 1024.8162182814776))
+only a event 11 end points ((-211, 9.908244132995605, 157.3498772019724, 187.84307793418859, -2943.320275262482, 0.1485891701723311, -0.10355454749458101, 0.11116802591011336, 0), (255.22113999140637, 633.9419408010144, 3213.1871101823845))
+only b event 11 end points ((321, -0.13158388435840607, -0.0028772425424857698, 0.01698747588392668, -0.5696225549519374, -0.131998649973985, 0.35655697080506576, 0.11166245417834261, 1), (297.67092492528843, 392.89063631810683, 1540.620075940654))
+only b event 11 end points ((-211, -0.13158388435840607, -0.0028772425424857698, 0.01698747588392668, -0.5696225549519374, 0.34088373880376927, 0.30335902507643103, 0.07602300453173319, 1), (-357.52159977957797, -31.98141505500826, 891.0605633547657))
+only b event 11 end points ((-211, 9.908244132995605, 157.3498772019724, 187.84307793418859, -2943.320275262482, 0.1485891701723311, -0.10355454749458101, 0.11116802591011336, 0), (332.0161959824349, 184.8384310833475, -620.7265801056122))
+ECalBarrelCollection cells               a=    20755 b=    20755 only_a=      0 only_b=      0 events_differ=0
+ECalBarrelCollection contributions       a=   139733 b=   139733 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection cells               a=    27664 b=    27664 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection contributions       a=   158987 b=   158987 only_a=      0 only_b=      0 events_differ=0
+HCalBarrelCollection cells               a=     1150 b=     1150 only_a=      0 only_b=      0 events_differ=0
+HCalBarrelCollection contributions       a=     3106 b=     3106 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection cells               a=     5102 b=     5102 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection contributions       a=    16227 b=    16227 only_a=      0 only_b=      0 events_differ=0
+LongStripBarrelReadout                   a=      459 b=      459 only_a=      0 only_b=      0 events_differ=0
+LongStripEndcapReadout                   a=      951 b=      951 only_a=      0 only_b=      0 events_differ=0
+MuonBarrelHits                           a=       31 b=       31 only_a=      0 only_b=      0 events_differ=0
+MuonEndcapHits                           a=     4210 b=     4210 only_a=      0 only_b=      0 events_differ=0
+PixelBarrelReadout                       a=     1095 b=     1095 only_a=      0 only_b=      0 events_differ=0
+PixelEndcapReadout                       a=      750 b=      750 only_a=      0 only_b=      0 events_differ=0
+ShortStripBarrelReadout                  a=      990 b=      990 only_a=      0 only_b=      0 events_differ=0
+ShortStripEndcapReadout                  a=     1092 b=     1092 only_a=      0 only_b=      0 events_differ=0
+end points                               a=     9887 b=     9887 only_a=     27 only_b=     27 events_differ=1
+particles                                a=     9887 b=     9887 only_a=      0 only_b=      0 events_differ=0
+1 events: identical inside the window
+defer 12 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 8652, "particles_out": 8142, "particles_late": 440, "particles_unsupported": 70, "particles_reattached": 2, "tracker_hits_in": 7902, "tracker_hits_out": 7032, "cells_in": 90622, "cells_out": 56908, "contributions_in": 413402, "contributions_out": 326300, "hits_relinked": 14, "hits_of_late_particles": 0}
+drop 12 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 8156, "particles_out": 8142, "particles_late": 14, "particles_unsupported": 0, "particles_reattached": 0, "tracker_hits_in": 7048, "tracker_hits_out": 7032, "cells_in": 57044, "cells_out": 56908, "contributions_in": 326514, "contributions_out": 326300, "hits_relinked": 0, "hits_of_late_particles": 0}
+== event 12
+only a event 12 end points ((211, -0.14351430535316467, -0.0028798306500809087, -0.013961006682503663, 4.518858561459803, 0.3477200765256834, 0.15289104608366913, -0.023043489204069248, 1), (33.792369866409906, -157.9963752074165, -1320.2779523050438))
+only a event 12 end points ((211, -0.14351430535316467, -0.0028793577741596105, -0.013961189128926112, 4.518858450342212, 0.3296291668163406, -0.103351251481911, -0.1026569569533302, 1), (-137.46319509190945, -1108.279958247691, -3252.1886853638844))
+only a event 12 end points ((211, 4.237400531768799, 61.39014194733413, -811.227692802126, 96.03399863682802, -0.37431002022847504, -0.06342975740828506, -0.12711996375474433, 0), (-46.731001215397285, -51.83721627754856, -2578.840296770516))
+only b event 12 end points ((211, -0.14351430535316467, -0.0028798306500809087, -0.013961006682503663, 4.518858561459803, 0.3477200765256834, 0.15289104608366913, -0.023043489204069248, 1), (369.97191812543815, -642.8065319986199, -804.6523097812315))
+only b event 12 end points ((211, -0.14351430535316467, -0.0028793577741596105, -0.013961189128926112, 4.518858450342212, 0.3296291668163406, -0.103351251481911, -0.1026569569533302, 1), (119.31199569662795, -658.3507359042086, -3063.37139411653))
+only b event 12 end points ((211, 4.237400531768799, 61.39014194733413, -811.227692802126, 96.03399863682802, -0.37431002022847504, -0.06342975740828506, -0.12711996375474433, 0), (-190.69034735025858, -107.95506415910356, -2531.447808998693))
+ECalBarrelCollection cells               a=    12148 b=    12148 only_a=      0 only_b=      0 events_differ=0
+ECalBarrelCollection contributions       a=    66595 b=    66595 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection cells               a=    12752 b=    12752 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection contributions       a=    85510 b=    85510 only_a=      0 only_b=      0 events_differ=0
+HCalBarrelCollection cells               a=      938 b=      938 only_a=      0 only_b=      0 events_differ=0
+HCalBarrelCollection contributions       a=     2227 b=     2227 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection cells               a=     2616 b=     2616 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection contributions       a=     8818 b=     8818 only_a=      0 only_b=      0 events_differ=0
+LongStripBarrelReadout                   a=      301 b=      301 only_a=      0 only_b=      0 events_differ=0
+LongStripEndcapReadout                   a=      309 b=      309 only_a=      0 only_b=      0 events_differ=0
+MuonBarrelHits                           a=       47 b=       47 only_a=      0 only_b=      0 events_differ=0
+MuonEndcapHits                           a=      731 b=      731 only_a=      0 only_b=      0 events_differ=0
+PixelBarrelReadout                       a=      677 b=      677 only_a=      0 only_b=      0 events_differ=0
+PixelEndcapReadout                       a=      343 b=      343 only_a=      0 only_b=      0 events_differ=0
+ShortStripBarrelReadout                  a=      612 b=      612 only_a=      0 only_b=      0 events_differ=0
+ShortStripEndcapReadout                  a=      496 b=      496 only_a=      0 only_b=      0 events_differ=0
+end points                               a=     4071 b=     4071 only_a=     15 only_b=     15 events_differ=1
+particles                                a=     4071 b=     4071 only_a=      0 only_b=      0 events_differ=0
+1 events: identical inside the window
+defer 13 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 5132, "particles_out": 4932, "particles_late": 156, "particles_unsupported": 44, "particles_reattached": 2, "tracker_hits_in": 4212, "tracker_hits_out": 3898, "cells_in": 56628, "cells_out": 31338, "contributions_in": 233578, "contributions_out": 169354, "hits_relinked": 2, "hits_of_late_particles": 0}
+drop 13 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 4932, "particles_out": 4932, "particles_late": 0, "particles_unsupported": 0, "particles_reattached": 0, "tracker_hits_in": 3898, "tracker_hits_out": 3898, "cells_in": 31434, "cells_out": 31338, "contributions_in": 169554, "contributions_out": 169354, "hits_relinked": 0, "hits_of_late_particles": 0}
+== event 13
+only a event 13 end points ((211, 0.11825919896364212, 0.004830458142734415, -0.013191422343718224, 31.390363167307026, 0.4853247386696834, 0.18470610677507743, -0.1458985977243129, 1), (631.5796910723071, -769.6479820750404, -2860.9186425895778))
+only a event 13 end points ((11, 11.373717308044434, -774.4674987209379, -78.87967510022901, -3200.8768849290004, -0.025139192354983676, 0.08356177681144937, 0.05736139208519491, 0), (-367.5982939477411, -204.74260095795032, 2356.048397649506))
+only a event 13 end points ((-11, 11.167325973510742, 1144.457765444925, -504.93289424838457, -3002.8072884499948, 0.002175304723617251, 0.0040459341817877465, -0.010243638011296173, 0), (-260.25280573925994, -532.6965598250163, 1602.2752299234605))
+only b event 13 end points ((211, 0.11825919896364212, 0.004830458142734415, -0.013191422343718224, 31.390363167307026, 0.4853247386696834, 0.18470610677507743, -0.1458985977243129, 1), (-216.633091946819, -316.744408429756, -2477.5829881999707))
+only b event 13 end points ((11, 11.373717308044434, -774.4674987209379, -78.87967510022901, -3200.8768849290004, -0.025139192354983676, 0.08356177681144937, 0.05736139208519491, 0), (-912.4862707065927, 260.5519541414796, -80.59077081906437))
+only b event 13 end points ((-11, 11.167325973510742, 1144.457765444925, -504.93289424838457, -3002.8072884499948, 0.002175304723617251, 0.0040459341817877465, -0.010243638011296173, 0), (-267.5374322428953, -581.3980756322454, -440.70346465173776))
+ECalBarrelCollection cells               a=     7016 b=     7016 only_a=      0 only_b=      0 events_differ=0
+ECalBarrelCollection contributions       a=    37278 b=    37278 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection cells               a=     5589 b=     5589 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection contributions       a=    37005 b=    37005 only_a=      0 only_b=      0 events_differ=0
+HCalBarrelCollection cells               a=     1208 b=     1208 only_a=      0 only_b=      0 events_differ=0
+HCalBarrelCollection contributions       a=     4231 b=     4231 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection cells               a=     1856 b=     1856 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection contributions       a=     6163 b=     6163 only_a=      0 only_b=      0 events_differ=0
+LongStripBarrelReadout                   a=      106 b=      106 only_a=      0 only_b=      0 events_differ=0
+LongStripEndcapReadout                   a=      219 b=      219 only_a=      0 only_b=      0 events_differ=0
+MuonBarrelHits                           a=        6 b=        6 only_a=      0 only_b=      0 events_differ=0
+MuonEndcapHits                           a=      868 b=      868 only_a=      0 only_b=      0 events_differ=0
+PixelBarrelReadout                       a=      236 b=      236 only_a=      0 only_b=      0 events_differ=0
+PixelEndcapReadout                       a=      152 b=      152 only_a=      0 only_b=      0 events_differ=0
+ShortStripBarrelReadout                  a=      192 b=      192 only_a=      0 only_b=      0 events_differ=0
+ShortStripEndcapReadout                  a=      170 b=      170 only_a=      0 only_b=      0 events_differ=0
+end points                               a=     2466 b=     2466 only_a=      5 only_b=      5 events_differ=1
+particles                                a=     2466 b=     2466 only_a=      0 only_b=      0 events_differ=0
+1 events: identical inside the window
+defer 14 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 13848, "particles_out": 13330, "particles_late": 428, "particles_unsupported": 90, "particles_reattached": 0, "tracker_hits_in": 9484, "tracker_hits_out": 8472, "cells_in": 116250, "cells_out": 72890, "contributions_in": 736968, "contributions_out": 618984, "hits_relinked": 8, "hits_of_late_particles": 0}
+drop 14 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 13336, "particles_out": 13330, "particles_late": 6, "particles_unsupported": 0, "particles_reattached": 0, "tracker_hits_in": 8486, "tracker_hits_out": 8472, "cells_in": 73092, "cells_out": 72890, "contributions_in": 619426, "contributions_out": 618984, "hits_relinked": 0, "hits_of_late_particles": 0}
+== event 14
+only a event 14 end points ((-211, 21.761079788208008, -55.33087558870449, -5.615771387365222, 1521.3155177212054, -0.11436626387655621, 0.09918732722481763, -0.02136121802356157, 0), (-121.35358961655082, -219.86275615606522, 989.0519366685493))
+only a event 14 end points ((11, 2.318643808364868, -40.78632891768986, 46.290467957696535, 719.3091517371503, -0.20877806033091748, 0.23682651423970152, 3.586034589241446, 0), (2970.7906108871193, 1171.77983039289, 5432.0814190053225))
+only a event 14 end points ((11, 16.627958297729492, -352.2753284300652, 78.0246798139623, 4740.805950529178, 0.0015751194222691175, -9.17219849288532e-05, -0.004304690591990146, 0), (-227.4121579803389, 167.14009145281742, -1546.7605536020387))
+only b event 14 end points ((-211, 21.761079788208008, -55.33087558870449, -5.615771387365222, 1521.3155177212054, -0.11436626387655621, 0.09918732722481763, -0.02136121802356157, 0), (-30.7074338497962, -68.52659273155996, 1202.526287597855))
+only b event 14 end points ((11, 2.318643808364868, -40.78632891768986, 46.290467957696535, 719.3091517371503, -0.20877806033091748, 0.23682651423970152, 3.586034589241446, 0), (2741.535127049539, 870.4485534272277, 5511.917632834685))
+only b event 14 end points ((11, 16.627958297729492, -352.2753284300652, 78.0246798139623, 4740.805950529178, 0.0015751194222691175, -9.17219849288532e-05, -0.004304690591990146, 0), (-263.2725903279239, 107.88438353040607, 1046.3279680798314))
+ECalBarrelCollection cells               a=     8236 b=     8236 only_a=      0 only_b=      0 events_differ=0
+ECalBarrelCollection contributions       a=    46749 b=    46749 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection cells               a=    22243 b=    22243 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection contributions       a=   238014 b=   238014 only_a=      0 only_b=      0 events_differ=0
+HCalBarrelCollection cells               a=      895 b=      895 only_a=      0 only_b=      0 events_differ=0
+HCalBarrelCollection contributions       a=     2273 b=     2273 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection cells               a=     5071 b=     5071 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection contributions       a=    22456 b=    22456 only_a=      0 only_b=      0 events_differ=0
+LongStripBarrelReadout                   a=      425 b=      425 only_a=      0 only_b=      0 events_differ=0
+LongStripEndcapReadout                   a=      349 b=      349 only_a=      0 only_b=      0 events_differ=0
+MuonBarrelHits                           a=        4 b=        4 only_a=      0 only_b=      0 events_differ=0
+MuonEndcapHits                           a=      978 b=      978 only_a=      0 only_b=      0 events_differ=0
+PixelBarrelReadout                       a=      583 b=      583 only_a=      0 only_b=      0 events_differ=0
+PixelEndcapReadout                       a=      587 b=      587 only_a=      0 only_b=      0 events_differ=0
+ShortStripBarrelReadout                  a=      584 b=      584 only_a=      0 only_b=      0 events_differ=0
+ShortStripEndcapReadout                  a=      726 b=      726 only_a=      0 only_b=      0 events_differ=0
+end points                               a=     6665 b=     6665 only_a=     17 only_b=     17 events_differ=1
+particles                                a=     6665 b=     6665 only_a=      0 only_b=      0 events_differ=0
+1 events: identical inside the window
+defer 15 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 8310, "particles_out": 7904, "particles_late": 322, "particles_unsupported": 84, "particles_reattached": 2, "tracker_hits_in": 8328, "tracker_hits_out": 7562, "cells_in": 90674, "cells_out": 57524, "contributions_in": 394844, "contributions_out": 304826, "hits_relinked": 6, "hits_of_late_particles": 0}
+drop 15 G5_READOUT_WINDOW {"window_ns": 25.000000, "keep_rule": true, "events": 2, "particles_in": 7904, "particles_out": 7904, "particles_late": 0, "particles_unsupported": 0, "particles_reattached": 0, "tracker_hits_in": 7568, "tracker_hits_out": 7562, "cells_in": 57678, "cells_out": 57524, "contributions_in": 305144, "contributions_out": 304826, "hits_relinked": 0, "hits_of_late_particles": 0}
+== event 15
+only a event 15 end points ((11, 13.539825439453125, 310.1555842867611, -522.3657828840797, -3201.160671433923, -0.06203037293814947, 0.006457564765168779, 0.08314783914867503, 0), (62.98774444727008, -494.70349530465154, 3205.888593915675))
+only a event 15 end points ((-211, 10.762345314025879, -201.456512732352, 544.0128938392444, -3203.856272396118, -0.06551561495695446, 0.0010489383458443878, 0.11373613955030074, 0), (-346.6521144031882, 476.39904168878866, -16.71894194695864))
+only a event 15 end points ((11, 15.69858169555664, -644.0854651150328, -127.67207685045703, 2947.610208001388, -0.005672976244138456, -0.001397723232337384, -0.0037781119487341405, 0), (-645.8819578718393, -117.21689040853038, 710.5935215178873))
+only b event 15 end points ((11, 13.539825439453125, 310.1555842867611, -522.3657828840797, -3201.160671433923, -0.06203037293814947, 0.006457564765168779, 0.08314783914867503, 0), (185.3186885053405, -580.5441782939819, 434.6463019377351))
+only b event 15 end points ((-211, 10.762345314025879, -201.456512732352, 544.0128938392444, -3203.856272396118, -0.06551561495695446, 0.0010489383458443878, 0.11373613955030074, 0), (-254.70392431870565, 485.67212852825037, -302.73401337887526))
+only b event 15 end points ((11, 15.69858169555664, -644.0854651150328, -127.67207685045703, 2947.610208001388, -0.005672976244138456, -0.001397723232337384, -0.0037781119487341405, 0), (-632.1086444430184, -116.17628680628697, 1203.8541463624722))
+ECalBarrelCollection cells               a=    17033 b=    17033 only_a=      0 only_b=      0 events_differ=0
+ECalBarrelCollection contributions       a=    98644 b=    98644 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection cells               a=     8316 b=     8316 only_a=      0 only_b=      0 events_differ=0
+ECalEndcapCollection contributions       a=    44218 b=    44218 only_a=      0 only_b=      0 events_differ=0
+HCalBarrelCollection cells               a=     2303 b=     2303 only_a=      0 only_b=      0 events_differ=0
+HCalBarrelCollection contributions       a=     5968 b=     5968 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection cells               a=     1110 b=     1110 only_a=      0 only_b=      0 events_differ=0
+HCalEndcapCollection contributions       a=     3583 b=     3583 only_a=      0 only_b=      0 events_differ=0
+LongStripBarrelReadout                   a=      546 b=      546 only_a=      0 only_b=      0 events_differ=0
+LongStripEndcapReadout                   a=      404 b=      404 only_a=      0 only_b=      0 events_differ=0
+MuonBarrelHits                           a=       52 b=       52 only_a=      0 only_b=      0 events_differ=0
+MuonEndcapHits                           a=      488 b=      488 only_a=      0 only_b=      0 events_differ=0
+PixelBarrelReadout                       a=      813 b=      813 only_a=      0 only_b=      0 events_differ=0
+PixelEndcapReadout                       a=      260 b=      260 only_a=      0 only_b=      0 events_differ=0
+ShortStripBarrelReadout                  a=      794 b=      794 only_a=      0 only_b=      0 events_differ=0
+ShortStripEndcapReadout                  a=      424 b=      424 only_a=      0 only_b=      0 events_differ=0
+end points                               a=     3952 b=     3952 only_a=     11 only_b=     11 events_differ=1
+particles                                a=     3952 b=     3952 only_a=      0 only_b=      0 events_differ=0
+1 events: identical inside the window
