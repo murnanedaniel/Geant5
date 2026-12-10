@@ -727,6 +727,8 @@ def main(argv=None):
                        help="kill test (issue 1): every worker stops tracks at the calorimeter envelopes")
         p.add_argument("--core-offset", type=int, default=0,
                        help="skip this many physical cores when pinning, to share a node between measurements")
+        p.add_argument("--late-limit", type=float, default=0.0, metavar="NS",
+                       help="stop tracks past this retarded time (--late-limit of stack/ddsim_golden.py)")
         p.add_argument("--suspend-test", type=int, default=0,
                        help="suspend every N-th secondary track once (G5SuspendTestAction of bench/plugin), "
                             "a test of truth bookkeeping for resumed tracks, not a physics run")
@@ -827,6 +829,8 @@ def main(argv=None):
     CORE_LIST = args.core_list
     if getattr(args, "kill_calo", False):
         STEERING_EXTRA.append("--kill-calo")
+    if getattr(args, "late_limit", 0):
+        STEERING_EXTRA.extend(["--late-limit", str(args.late_limit)])
     if getattr(args, "suspend_test", 0):
         STEERING_EXTRA.extend(["--suspend-test", str(args.suspend_test)])
     STEERING_EXTRA.extend(getattr(args, "steering_arg", []))

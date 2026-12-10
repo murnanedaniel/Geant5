@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# One node of the gate for the readout window (decision 0010, docs/benchmarks/readout_window.md).
+#   window_gate_node.sh <result dir> <variant of buildopt_variants.sh> <run id>...
+# 1. Geant4 for the runs with the variant, on its DD4hep with the per-event seeding patch, so that every event has
+#    the random stream and the primary vertex of the same event of the reference. The build comes from G5_BUILD_CACHE.
+# 2. The window (G5_WINDOW, G5_WINDOW_BIN) and the chain after Geant4 for the candidate and for the reference, whose
+#    Geant4 output is taken from G5_WINDOW_REF_G4.
+# Outputs: $G5_SCRATCH/window_gate/{cand_g4,cand_chain,ref_chain}; summaries in <result dir>/summaries_{cand,ref}.
+res="${1:?result dir}"; v="${2:?variant}"; shift 2
+here="$(dirname "${BASH_SOURCE[0]}")"
+source "$here/node_setup.sh"
+source "$here/buildopt_variants.sh"
+export G5_GIT_COMMIT="$(git -C "$G5_REPO_DIR" rev-parse HEAD)$(git -C "$G5_REPO_DIR" status --porcelain | head -1 | sed 's/.*/-dirty/')"
+: "${G5_WINDOW:?}" "${G5_WINDOW_BIN:?}" "${G5_WINDOW_REF_G4:?}" "${G5_REF_INPUT:?}" "${G5_BUILD_CACHE:?}"
+variant "$v" || exit 2
+b="${V_BUILD_OF:-$v}"; key="${G5_WINDOW_BUILD_KEY:?key of the build in G5_BUILD_CACHE}"
+out="$G5_SCRATCH/window_gate"; ev="${G5_REF_EVENTS:-1280}"; h="$(hostname)"
+mkdir -p "$res" "$out" /tmp/g5install
+for t in "$G5_BUILD_CACHE/$b-$key.tar" "$G5_BUILD_CACHE/$b-$key-mt.tar"; do
+    tar -xf "$t" -C /tmp/g5install || { stamp "cannot unpack $t"; exit 1; }
+done
+stamp "runs $*: Geant4 with $v"
+( export G5_G4_PREFIX="/tmp/g5install/bo-$b-g4" G5_DD4HEP_PREFIX="/tmp/g5install/bo-$b-dd4hepmt"
+  [ -z "$V_PRELOAD_G4" ] || V_PRELOAD="$(ls "$G5_G4_PREFIX"/lib/libG4*.so | paste -sd:)${V_PRELOAD:+:$V_PRELOAD}"
+  export G5_PRELOAD="$V_PRELOAD" G5_RUN_ENV="$V_RUN_ENV" G5_STEERING_ARGS="${V_LATE:+--late-limit $V_LATE}"
+  bash "$G5_REPO_DIR/bench/gate/reference_g4.sh" "$G5_REF_INPUT" "$out/cand_g4" "${G5_WINDOW_THREADS:-$((256 / $#))}" "$ev" "$@"
+) > "$res/g4_$h.log" 2>&1 || { stamp "Geant4 failed"; tail -5 "$res/g4_$h.log"; exit 1; }
+for arm in cand ref; do
+    g4="$out/cand_g4"; [ "$arm" = cand ] || g4="$G5_WINDOW_REF_G4"
+    stamp "window and chain: $arm"
+    G5_REF_GROUP="${arm}_$h" bash "$G5_REPO_DIR/bench/gate/reference_chain.sh" "$g4" "$out/${arm}_chain" "$res/chain_$arm" \
+        "$res/summaries_$arm" "$G5_REF_INPUT" "$@" > "$res/chain_${arm}_$h.log" 2>&1 || { stamp "chain $arm failed"; tail -5 "$res/chain_${arm}_$h.log"; exit 1; }
+done
+python3 "$G5_REPO_DIR/bench/window/limit_check.py" --limit "${V_LATE:-0}" --window "$G5_WINDOW" --truth "${G5_WINDOW_TRUTH:-birth}" --cand-g4 "$out/cand_g4" --ref-g4 "$G5_WINDOW_REF_G4" \
+    --cand-chain "$out/cand_chain/runs" --ref-chain "$out/ref_chain/runs" --runs "$@" > "$res/limit_check_$h-$1.txt" \
+    || { stamp "limit check failed"; cat "$res/limit_check_$h-$1.txt"; exit 1; }
+stamp "done: $*"

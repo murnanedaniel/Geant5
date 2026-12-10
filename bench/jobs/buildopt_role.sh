@@ -281,7 +281,8 @@ if [ -n "${G5_LONGRUN_OF:-}" ]; then
     if [ "${G5_LAYOUT_GATE:-0}" = 1 ]; then
         stamp "layout gate $G5_LONGRUN_OF $lay: $lp x $lt x $((256 / lp)) events"
         ( eval "export $(pool_env "$G5_LONGRUN_OF" mt)"
-          bench throughput --input "$G5_INPUT" --result "$res/layoutgate_pool_$lay.json" --out-dir "$scr/layoutgate_$lay" \
+          variant "$G5_LONGRUN_OF"; late=(); [ -z "$V_LATE" ] || late=(--late-limit "$V_LATE")
+          bench throughput "${late[@]}" --input "$G5_INPUT" --result "$res/layoutgate_pool_$lay.json" --out-dir "$scr/layoutgate_$lay" \
             --procs "$lp" --threads "$lt" --events-per-proc $((256 / lp)) --seed 1001 --same-seed --keep-output \
             --label "layout gate $G5_LONGRUN_OF $lay" > "$res/layoutgate_pool_$lay.log" 2>&1 )
         digest_pool "$scr/layoutgate_$lay" "layoutgate_$lay"
@@ -295,7 +296,8 @@ PY
     ev=$((16384 / lp)); rot=(); [ "$ev" -lt 1024 ] && rot=(--rotate-events 1024)
     stamp "long run $G5_LONGRUN_OF $lay: $lp x $lt x $ev events"
     eval "export $(pool_env "$G5_LONGRUN_OF")"
-    bench throughput --input "$G5_INPUT" --result "$res/throughput_${lay}_longrun_$G5_LONGRUN_OF$sfx.json" --out-dir "$scr/longrun" \
+    variant "$G5_LONGRUN_OF"; late=(); [ -z "$V_LATE" ] || late=(--late-limit "$V_LATE")
+    bench throughput "${late[@]}" --input "$G5_INPUT" --result "$res/throughput_${lay}_longrun_$G5_LONGRUN_OF$sfx.json" --out-dir "$scr/longrun" \
         --procs "$lp" --threads "$lt" --events-per-proc "$ev" --same-events "${rot[@]}" --seed 3001 --label "$G5_LONGRUN_OF $lay long run"
     { grep -h "G5_LIBS" "$scr/longrun/w000/log.txt" | head -1; echo "G5_PRELOAD=${G5_PRELOAD:-}"; } > "$res/libs_longrun_$G5_LONGRUN_OF$sfx.txt"
     mkdir -p "$res/plugin_longrun_$G5_LONGRUN_OF$sfx" && for d in "$scr/longrun"/*/; do cp "$d/bench.json" "$res/plugin_longrun_$G5_LONGRUN_OF$sfx/$(basename "$d").json"; done
@@ -316,8 +318,9 @@ if [ "${G5_GATE:-1}" != 0 ]; then
     k=0
     for v in "${vars[@]}"; do
         cl="$(for c in $(seq 0 47) $(seq 64 111); do [ $((c % 3)) = $k ] && printf "%s," $c; done)"; cl="${cl%,}"
-        ( eval "export $(pool_env "$v")"
-          bench throughput --input "$G5_INPUT" --result "$res/gate_pool_$v.json" --out-dir "$scr/gate_$v" \
+        ( variant "$v"; late=(); [ -z "$V_LATE" ] || late=(--late-limit "$V_LATE")
+          eval "export $(pool_env "$v")"
+          bench throughput "${late[@]}" --input "$G5_INPUT" --result "$res/gate_pool_$v.json" --out-dir "$scr/gate_$v" \
             --procs 32 --threads 1 --events-per-proc 8 --seed 1001 --pin compact --core-list "$cl" --keep-output \
             --label "gate pool $v" > "$res/gate_pool_$v.log" 2>&1 ) &
         k=$((k + 1))
