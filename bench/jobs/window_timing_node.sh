@@ -26,14 +26,13 @@ for arm in $T_ORDER; do
     stamp "pool $t: $T_BASE ${opts[*]}"
     G5_PRELOAD="$preload" bench throughput --input "$G5_INPUT" --result "$res/pool_$t.json" --out-dir "$scr/$t" --procs 16 --threads 16 --pin compact \
         --events-per-proc "${T_POOL_EVENTS:-1024}" --same-events --seed 3001 $T_BASE ${opts[@]+"${opts[@]}"} --label "window timing $t" > "$res/pool_$t.log" 2>&1
-    mkdir -p "$res/workers_$t"; for d in "$scr/$t"/w*/; do cp "$d/bench.json" "$res/workers_$t/$(basename "$d").json"; done
+    mkdir -p "$res/workers_$t"; for d in "$scr/$t"/w*/; do cp "$d/bench.json" "$res/workers_$t/$(basename "$d").json" || stop "pool $t: no bench.json of $(basename "$d")"; done
     (cd "$scr/$t" && grep -HE "G5_(WINDOW|READOUT|NULLFIELD|SLAB_WALK [gn].*tracks|ELECTRON_MANAGER|ZERO_FIELD|LIBS|DDSIM_DONE)" w*/log.txt) | cut -c1-300 > "$res/logs_$t.txt"
     python3 -c 'import json,sys; sys.exit(json.load(open(sys.argv[1]))["pool"]["all_ok"] is not True)' "$res/pool_$t.json" \
         || { tail -qn 3 "$scr/$t"/w*/log.txt | head -40; stop "pool $t failed"; }
     [ "$(grep -c "G5_LIBS geant4=$G5_G4_PREFIX/lib dd4hep=$G5_DD4HEP_PREFIX/lib" "$res/logs_$t.txt")" = 16 ] || stop "pool $t: not the libraries of $b"
-    n="$(grep -c "G5_WINDOW_FINISH " "$res/logs_$t.txt")"; r="$([ "${T_FINISH:-}" = hit ] && echo 2 || echo 1)"   # printed only with the rule on
-    if [ "$arm" = finish ]; then [ "$(grep -c "G5_WINDOW_FINISH rule=$r " "$res/logs_$t.txt")" = 16 ] || stop "pool $t: not all workers report the finish rule"
-    else [ "$n" = 0 ] || stop "pool $t: $n workers report a finish rule"; fi
+    w=yes r=none; [ "$arm" = plain ] && w=no; [ "$arm" = finish ] && r="$T_FINISH"   # T_BASE has to hold the exact options
+    python3 "$here/bench/gate/window_arms.py" arm "$res/logs_$t.txt" --exact yes --window "$w" --rule "$r" > "$res/arm_$t.txt" 2>&1 || stop "pool $t: $(tail -1 "$res/arm_$t.txt")"
     eval "$arm=$t"
     for pair in "plain window time_limit readout_window" "plain finish time_limit readout_window" "window finish nothing"; do
         read -r x y tested <<< "$pair"; { [ "$arm" = "$x" ] || [ "$arm" = "$y" ]; } && [ -n "${!x:-}" ] && [ -n "${!y:-}" ] || continue

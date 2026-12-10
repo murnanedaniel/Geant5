@@ -5,8 +5,9 @@
 # Four pools at 16 x 16 on the build with one seed per event (T_MT_TAR), all with the 25.5 ns limit and the 25 ns window:
 #   limit_stock   no exact options             limit_exact   with the options in T_BASE
 #   rule_stock    --late-finish T_FINISH       rule_exact    --late-finish T_FINISH and the options in T_BASE
-# The test is rule_stock against rule_exact, with equal counts of finished tracks and steps. limit_stock against limit_exact is the
-# control: a difference there is not from the rule. limit_exact against rule_exact shows whether the rule changes any event at all.
+# The job passes if the events and the counts of finished tracks and steps are equal in rule_stock and rule_exact, if the control
+# limit_stock against limit_exact is equal too, if the rule changes events (limit_exact against rule_exact), and if every pool ran
+# with the options of its arm (bench/gate/window_arms.py).
 res="${1:?result dir}" in="${2:?HepMC file}" events="${3:?events}" seed="${4:?seed}"; here="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"; mkdir -p "$res" "${G5_SCRATCH:?}"
 source "$here/bench/jobs/node_setup.sh"
 : "${G5_PLUGIN_PATH:?}" "${T_MT_TAR:?}" "${T_BASE:?}" "${T_FINISH:?visit or hit}"
@@ -33,7 +34,8 @@ for t in limit_stock limit_exact rule_stock rule_exact; do
     python3 -c 'import json,sys; sys.exit(json.load(open(sys.argv[1]))["pool"]["all_ok"] is not True)' "$res/pool_$t.json" \
         || { tail -qn 3 "$scr/$t"/w*/log.txt | head -40; stop "pool $t failed"; }
     [ "$(grep -c "G5_LIBS geant4=$G5_G4_PREFIX/lib dd4hep=$G5_DD4HEP_PREFIX/lib" "$res/logs_$t.txt")" = 16 ] || stop "pool $t: not the libraries of $b"
-    [ "$(grep -c "G5_WINDOW_FINISH rule=" "$res/logs_$t.txt")" = "$([[ $t = rule_* ]] && echo 16 || echo 0)" ] || stop "pool $t: wrong number of workers with the rule"
+    e=no r=none; [[ $t = *_exact ]] && e=yes; [[ $t = rule_* ]] && r="$T_FINISH"
+    python3 "$here/bench/gate/window_arms.py" arm "$res/logs_$t.txt" --exact "$e" --window yes --rule "$r" || stop "pool $t: not the options of its arm"
     inimage bash -c 'set -o pipefail; ls "$0"/*/edm4hep.root | xargs -P 16 -I{} sh -c "python3 $1/bitwise.py fingerprint {} -o {}.fp.json > /dev/null" \
         && python3 $1/bitwise.py merge "$0"/*/edm4hep.root.fp.json -o "$2"' "$scr/$t" "$here/bench/gate" "$scr/fp_$t.json" && [ -s "$scr/fp_$t.json" ] || stop "pool $t: no fingerprint"
     rm -rf "${scr:?}/$t"
@@ -46,12 +48,4 @@ done
 for t in rule_stock rule_exact; do
     stamp "$t: $(awk -F'tracks=| steps=' '/G5_WINDOW_FINISH/ {t += $2; s += $3} END {print t " tracks finished, " s " steps"}' "$res/logs_$t.txt")"
 done
-python3 - "$res" "$events" <<'PY'
-import json, re, sys
-res, n = sys.argv[1], int(sys.argv[2])
-d = json.load(open(res + "/bitwise_rule_stock_rule_exact.json"))
-def counts(t): return [tuple(map(sum, zip(*[map(int, m) for m in re.findall(r"G5_WINDOW_FINISH rule=\d+ tracks=(\d+) steps=(\d+)", open("%s/logs_%s.txt" % (res, t)).read())])))]
-a, b = counts("rule_stock"), counts("rule_exact")
-ok = d["events_compared"] == n and d["identical"] is True and a == b and a[0][0] > 0
-print("COMBINATION " + ("PASSES" if ok else "FAILS"), "counts", a, b); sys.exit(not ok)
-PY
+python3 "$here/bench/gate/window_arms.py" combination "$res" --events "$events" --rule "$T_FINISH"   # the verdict and the exit code of the job

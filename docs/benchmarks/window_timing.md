@@ -40,9 +40,10 @@ Node time includes the start, the exit and the wait for the last process.
 
 - The limit and the window together take 22% off the node time of Geant4. With the rule for late hits it is 21%.
 - The rule costs about 1% of CPU time. The node time of the two jobs differs too much to give its cost better than 1% to 2%.
-- The rule adds about 270 steps per event, out of about 11 million in stock Geant4. The added steps alone can't explain 1%. With the rule on, every step also does
-  some bookkeeping, which is a likely reason. We did not profile it.
-- Threads waited about 0.1 s per event in all pools, and no process waited more than 0.12 s.
+- The rule adds about 270 steps per event, out of about 11 million in stock Geant4. With the rule on,
+  every step also does some bookkeeping, which is a likely reason for the cost. We did not profile it, and the arms don't follow
+  the same tracks.
+- Threads waited about 0.1 s per event in all pools, and no process waited more than 0.12 s (`waiting.txt` of the result files).
 - The plain arm agrees with the [pinned long pools](thread_waits.md#long-pools), which gave 118.5 with an earlier plugin.
 
 The arms don't simulate identical events. A stopped track draws no more random numbers, so later tracks of the event differ. Small
@@ -72,8 +73,9 @@ the limit and the window.
 | exact options: with the rule against without it | 830 | 37 |
 
 Both sides of the first comparison count 1,986 kept tracks and 273,490 added steps. So the rule acts in the same way with the exact options.
+`bench/gate/window_arms.py` checks the options of every pool in the logs of its workers, and it gives the verdict of this comparison.
 
-In the last row most events differ, in nearly all collections. We expect this from the random numbers that the added steps draw, and did
+In the last row most events differ, in 35 of the 37 collections. We expect this from the random numbers that the added steps draw, and did
 not test it. With and without the rule, runs can then be compared by distributions only. The physics tests of the rule are on the
 [readout window](readout_window.md) page.
 
