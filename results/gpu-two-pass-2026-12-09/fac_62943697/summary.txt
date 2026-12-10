@@ -1,0 +1,12 @@
+std_8x8 processes 8 events 256 node-ms/event steady 46.3 by longest loop 54.3 cpu-s/event 2.71
+nosd_8x8 processes 8 events 256 node-ms/event steady 39.6 by longest loop 45.5 cpu-s/event 2.57
+nosd_4x1_K32 processes 4 events 512 node-ms/event steady 38.9 by longest loop 42.4 cpu-s/event 0.16
+nosd_4x1_K8 processes 4 events 256 node-ms/event steady 49.4 by longest loop 54.4 cpu-s/event 0.20
+nosd_4x1_K1 processes 4 events 64 node-ms/event steady 151.9 by longest loop 158.1 cpu-s/event 0.61
+diag_4x1_K8 processes 4 events 256 node-ms/event steady 53.5 by longest loop 59.1 cpu-s/event 0.22
+drop_8x8 processes 8 events 256 node-ms/event steady 43.6 by longest loop 49.1 cpu-s/event 2.77
+type_4x1_K8 processes 4 events 256 node-ms/event steady 58.2 by longest loop 64.2 cpu-s/event 0.24
+both_4x1_K8 processes 4 events 256 node-ms/event steady 56.3 by longest loop 61.5 cpu-s/event 0.23
+nomsc_4x1_K8 processes 4 events 256 node-ms/event steady 41.4 by longest loop 45.7 cpu-s/event 0.17
+nosd_8x8_b processes 8 events 256 node-ms/event steady 39.7 by longest loop 45.7 cpu-s/event 2.57
+std_8x8_b processes 8 events 256 node-ms/event steady 46.3 by longest loop 53.8 cpu-s/event 2.65

@@ -1,0 +1,5 @@
+nosd_4x1_K32   node-ms: loop 39.1, step iterations 28.4, batch starts 7.7, wait for device 26.0
+nosd_4x1_K8    node-ms: loop 50.3, step iterations 40.3, batch starts 8.4, wait for device 38.5
+nosd_4x1_K1    node-ms: loop 151.9, step iterations 142.0, batch starts 9.4, wait for device 129.3
+nomsc_4x1_K8   node-ms: loop 42.1, step iterations 31.9, batch starts 8.6, wait for device 30.4
+kernel total 164.1 GPU-ms, photon plane steps removed 4.49M of 9.30M; their time 53.3 GPU-ms = 13.3 node-ms = 32% of kernels
