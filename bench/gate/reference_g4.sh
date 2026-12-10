@@ -33,6 +33,9 @@ for x in ${G5_STEERING_ARGS:-}; do
         stamp "G5_STEERING_ARGS must not set $x"; exit 3 ;; esac
 done
 t0=$(date +%s.%N)
+# The container gets a fixed list of variables (stack/run_in_image.sh): check that this one is in it.
+seen="$(inimage bash -c 'printf "%s" "${G5_STEERING_ARGS:-}"' | tail -1)"
+[ "$seen" = "${G5_STEERING_ARGS:-}" ] || { echo "G5_STEERING_ARGS does not reach the container: '$seen'"; exit 98; }
 inimage bash -c '
 in=$1; out=$2; threads=$3; events=$4; dd=$5; reuse=$6; shift 6
 # A preload (G5_PRELOAD) is for ddsim only: the Geant4 libraries bring in an OpenSSL that breaks sha256sum.
