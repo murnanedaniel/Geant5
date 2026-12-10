@@ -55,7 +55,7 @@ def options(path):
     for kind in ("e-", "e+"):
         o["electron_manager " + kind] = each("electron_manager", [re.search(r"mode=(\w+)", l)[1] for l in text if l.startswith("G5_ELECTRON_MANAGER %s mode=" % kind)])
     zero = [l for l in text if l.startswith("G5_ZERO_FIELD mode=")]
-    if any(" differ=0" not in l or " shortened=0 " in l for l in zero):
+    if any(not re.search(r" shortened=[1-9]\d* differ=0$", l.strip()) for l in zero):
         sys.exit("%s: the zero-field code was never used, or its check found a difference" % path)
     o["zero_field"] = each("zero_field", [re.search(r"mode=(\w+)", l)[1] for l in zero])
     null = {}
@@ -88,6 +88,8 @@ def main():
     same = [t for t in o.tested if t not in {k.split()[0] for k in differ}]
     if same:
         sys.exit("REFUSED: the tested option %s is the same in both runs" % ", ".join(same))
+    if "zero_field" in o.tested and {a["zero_field"], b["zero_field"]} != {None, "on"}:
+        sys.exit("REFUSED: the zero-field code has to be off in one run and on in the other, not in check mode")
     if "electron_manager" in o.tested and len([k for k in differ if k.startswith("electron_manager")]) != 2:
         sys.exit("REFUSED: the electron manager differs for one of e- and e+ only")
     print("OPTIONS: only %s differs" % ", ".join(differ))

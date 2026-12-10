@@ -5,7 +5,7 @@
 // The run action puts a driver in front of the integration driver of the global chord finder of each thread. The propagator and
 // the intersection locator stay as they are. The step estimate that Geant4 keeps between calls stays in the stock driver, so
 // that stock and shortened calls can follow each other in any order. The run stops at its start if
-//  - the field is not one solenoid with constant values, or the driver, the stepper or the equation is not the expected one,
+//  - the field is not one solenoid with constant values, or the field object of Geant4 is not zero right outside it, or the driver, the stepper or the equation is not the expected one,
 //  - the library of the driver or the stepper has fused multiply-add instructions: the compiler then chooses which operations to
 //    fuse, and the bits could differ,
 //  - one of 20,000 made-up calls in zero field gives other bits than the stock driver.
@@ -158,6 +158,23 @@ namespace {
     return "";
   }
 
+  // The field object that Geant4 asks: exactly zero right outside the cylinder, not zero in its middle.
+  bool fieldAgrees(const G4Field* f) {
+    const double r = g_region.r + kMargin, z = g_region.z + kMargin;
+    auto zero = [f](double x, double y, double zz) {
+      const double p[4] = {x, y, zz, 0.};
+      double b[24] = {0.};
+      f->GetFieldValue(p, b);
+      return std::all_of(b, b + 6, [](double v) { return v == 0.; });
+    };
+    for (int i = 0; i < 100; ++i)
+      for (int k = 0; k <= 100; ++k) {
+        const double phi = 0.06283185307 * i, c = std::cos(phi), s = std::sin(phi), part = 0.01 * k;
+        if (!zero(r * c, r * s, z * (2 * part - 1)) || !zero(r * part * c, r * part * s, z) || !zero(r * part * c, r * part * s, -z)) return false;
+      }
+    return !zero(0., 0., 0.);
+  }
+
   // Made-up calls outside the field: 0 if all bits agree with the stock driver.
   int selfTest(Stock* s, double chord) {
     const double keep = s->GetLastStepEstimateUnc();
@@ -167,7 +184,7 @@ namespace {
     const G4ChargeState charge(-1., 0.5, 0., 0., 0.);
     for (int i = 0; i < 20000; ++i) {
       const double phi = 6.283185 * u(), c = 2 * u() - 1, sn = std::sqrt(1 - c * c), psi = 6.283185 * u(), m = i % 2 ? 0.51099891 : 139.57;
-      const double h = std::pow(10., 5 * u() - 2), r = g_region.r + h + 1 + 3000 * u(), e = std::pow(10., 6 * u() - 2);
+      const double h = std::pow(10., i % 4 == 3 ? 7 * u() - 4 : 5 * u() - 2), r = g_region.r + h + 1 + 3000 * u(), e = std::pow(10., 6 * u() - 2);
       const G4ThreeVector pos(r * std::cos(phi), r * std::sin(phi), 12000 * (u() - 0.5)), dir(sn * std::cos(psi), sn * std::sin(psi), c);
       G4FieldTrack t(pos, 0., dir, e, m, -1., G4ThreeVector());
       s->GetEquationOfMotion()->SetChargeMomentumMass(charge, t.GetMomentum().mag(), m);
@@ -200,7 +217,7 @@ namespace dd4hep {
         auto* fm = G4TransportationManager::GetTransportationManager()->GetFieldManager();
         m_finder = fm ? fm->GetChordFinder() : nullptr;
         auto* s = m_finder ? dynamic_cast<Stock*>(m_finder->GetIntegrationDriver()) : nullptr;
-        if (!s) refuse("no global chord finder with G4IntegrationDriver<G4MagIntegratorStepper>");
+        if (!s || typeid(*s) != typeid(Stock)) refuse("no global chord finder with G4IntegrationDriver<G4MagIntegratorStepper>");
         if (std::string(typeid(*s->GetStepper()).name()) != "14G4ClassicalRK4" || s->GetStepper()->GetNumberOfVariables() != 6 ||
             std::string(typeid(*s->GetEquationOfMotion()).name()) != "16G4Mag_UsualEqRhs" || s->GetFirstFraction() != 0.999)
           refuse("the stepper, the equation of motion or the first fraction is not the one this code repeats");
@@ -212,6 +229,7 @@ namespace dd4hep {
           std::lock_guard<std::mutex> lk(mtx);
           if (first) {
             if (!region(context()->detectorDescription(), true)) refuse("the field is not one solenoid with constant values");
+            if (!fieldAgrees(field)) refuse("the field object of Geant4 does not agree with the solenoid");
             if (const auto why = builds(s); !why.empty()) refuse(why);
             const int bad = selfTest(s, m_finder->GetDeltaChord());
             if (bad) refuse(bad < 0 ? "the start-up test did not reach the shortened code" : std::to_string(bad) + " of 20000 made-up calls differ from the stock driver");

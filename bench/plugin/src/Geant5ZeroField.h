@@ -27,11 +27,18 @@
 
 namespace {
   using Stock = G4IntegrationDriver<G4MagIntegratorStepper>;
-  enum Why { kDone, kInRegion, kMayEnter, kZeroComponent, kTinyStep, kChord, kInitial, kNWhy };
-  const char* const whyName[kNWhy] = {"shortened", "start_in_field_region", "step_may_enter_region", "zero_momentum_component", "tiny_step", "chord", "initial_step_given"};
+  enum Why { kDone, kInRegion, kMayEnter, kZeroComponent, kTinyStep, kChord, kInitial, kRange, kNWhy };
+  const char* const whyName[kNWhy] = {"shortened", "start_in_field_region", "step_may_enter_region", "zero_momentum_component", "tiny_step", "chord", "initial_step_given", "out_of_range"};
 
   struct Region { double r = 0, z = 0; } g_region;  // mm; the field is exactly zero for rho >= r or |z| >= z
   constexpr double kMargin = 1e-3;                  // mm; far above the rounding of positions and distances
+
+  // Bounds for which the two statements above hold with rounding: below 1e6 mm a position or a step is rounded by less than 1e-9 mm,
+  // far less than the margin, and with these momenta no square, inverse or force coefficient overflows or vanishes.
+  constexpr double kMaxLength = 1e6, kMinP2 = 1e-30, kMaxP2 = 1e30;  // mm, MeV^2
+  inline bool inRange(const G4ThreeVector& x, double p2, double h) {
+    return std::fabs(x.x()) < kMaxLength && std::fabs(x.y()) < kMaxLength && std::fabs(x.z()) < kMaxLength && h < kMaxLength && p2 > kMinP2 && p2 < kMaxP2;
+  }
 
   inline Why guard(const G4ThreeVector& x, const G4ThreeVector& u, double h) {
     const double rho2 = x.x() * x.x() + x.y() * x.y(), az = std::fabs(x.z()), r0 = g_region.r + kMargin, z0 = g_region.z + kMargin;
@@ -112,6 +119,7 @@ namespace {
   inline Why shortChord(G4FieldTrack& t, double stepMax, double eps, double chord, double& est, double& ret) {
     const double h = std::min(stepMax, 0.999 * est);
     const Start s(t);
+    if (!inRange(s.pos, s.p2, h)) return kRange;
     if (const Why w = guard(s.pos, s.dir, h); w != kDone) return w;
     if (!s.ok) return kZeroComponent;
     const Line<Naive> l(s.y, s.u, h);
@@ -132,6 +140,7 @@ namespace {
     if (!(h > 0.0)) return kTinyStep;
     if (hinitial > 0.0) return kInitial;
     const Start s(t);
+    if (!inRange(s.pos, s.p2, h)) return kRange;
     if (const Why w = guard(s.pos, s.dir, h); w != kDone) return w;
     if (!s.ok) return kZeroComponent;
     const Line<Naive> l(s.y, s.u, h);

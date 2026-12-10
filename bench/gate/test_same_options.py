@@ -62,6 +62,8 @@ cases += [
     ("zero field differs untested", run(ref, [w + ZERO for w in lean]), False),
     ("zero field never used", run(ref, [w + [ZERO[0].replace("shortened=7", "shortened=0")] for w in ref], "zero_field"), False),
     ("zero-field check with a difference", run(ref, [w + [ZERO[0].replace("differ=0", "differ=2")] for w in ref], "zero_field"), False),
+    ("zero field in check mode", run(ref, [w + [ZERO[0].replace("mode=on", "mode=check")] for w in ref], "zero_field"), False),
+    ("zero field without a count", run(ref, [w + [ZERO[0].replace("shortened=7 ", "")] for w in ref], "zero_field"), False),
     ("two tested options", run(ref, [w + NULL for w in zero], "zero_field null_field"), True),
     ("one of two tested options equal", run(ref, zero, "zero_field null_field"), False),
     ("nothing tested, equal", run(ref, ref, "nothing"), True),

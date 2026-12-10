@@ -1,11 +1,10 @@
 # Field integration where the field is zero
 
 The magnetic field of the detector is exactly zero in the calorimeters and the muon system, and Geant4 integrates the motion of charged particles
-there all the same. In this first study we tested if the integration can be shortened with the very same bits (X34 in the [idea register](../ideas.md)).
-It can. In 4,391,040,951 calls from 1,024 golden events no result differed, and a call took 9% of the time. The estimated saving is 6% to 8% of
-the event loop. No production code exists yet.
+there all the same. The option `--zero-field on` shortens this integration and is off by default (X34 in the [idea register](../ideas.md)).
+In 4,391,040,951 shortened calls from 1,024 golden events no result differed from stock Geant4. In a replay a call took 9% of the stock time.
 
-We used the profile-guided build with the slab walk and the lean e-/e+ loop, at 16 x 16 on one node (job 62948274). The code is
+The study used the profile-guided build with the slab walk and the lean e-/e+ loop, at 16 x 16 on one node (job 62948274). The code is
 `bench/plugin/src/Geant5ZeroFieldStudy.cpp`.
 
 ## What Geant4 computes
@@ -38,10 +37,12 @@ printed. `G4PropagatorInField` and the intersection locator reach the integratio
 | Kinetic energy, length, times, polarization | all operations of step 6 |
 | Test of the error | compared without the square root if the result is certain, else the stock code |
 | Safety, intersections with the geometry, epsilon, zero-step and looping counters, last step length | not touched: the propagator and the locator stay as they are and get the same input |
-| Work arrays of the stepper, counters of calls and trials | not reproduced. In the code that this run uses, the arrays are written before they are read, and the counters are only printed |
+| Work arrays of the stepper, counters of calls, trials and bad steps | not reproduced. Geant4 11.3.2 reads the arrays only in the driver, right after they are written, and the counters only to print them |
+| Warning about a bad step | not reproduced. It exists only in Geant4 builds with `G4DEBUG_FIELD` |
 
 The stock code answers the call if a momentum component is zero (the sign of the zero could change), if the step is so short that the error
-test is not certain, or if the locator passes a first step.
+test is not certain, or if the locator passes a first step. It also answers outside the range for which we checked the rounding: positions and
+steps of 1 km or more, and momenta that are not between 10^-15 and 10^15 MeV.
 
 The builds have no fused multiply-add: we found no such instruction in the production `libG4geometry`, `libDDG4` and `libDDCore`. In a build with it
 the compiler chooses which operations to fuse, and the identity would have to be shown again.
@@ -58,7 +59,7 @@ each with a margin of 0.001 mm:
 - The start point is further than h from the cylinder, in r or in |z|.
 - The start point is outside in r and the direction does not reduce r, or the same in |z|.
 
-The volume does not matter. Near the edge of the field the stock code answers: 0.1% of the calls that start outside. In all shortened calls
+The volume does not matter. Of the calls that start outside, the stock code answers 0.3%: 0.1% near the edge of the field and 0.2% with very short steps. In all shortened calls
 the field was also read at the start, the middle and the end, and it was zero every time.
 
 ## Comparison
@@ -84,7 +85,7 @@ differed.
 | `AccurateAdvance` | 463 ns | 29 ns | 0.062 |
 | Weighted with the calls in the events | | | 0.090 |
 
-Two estimates of the saving:
+Two estimates of the saving in whole events, both with the ratio from the replay:
 
 - From the [profile](electron_step.md): stepper, field value, chord finder and driver take 8.6% of the event loop in these volumes. The ratio gives 7.8%.
 - From the replay: 1.9 s of the 30.0 s CPU time per event, or 6.3%. The replay runs with warm caches, so a call in the event can cost more.
@@ -100,11 +101,13 @@ the stock driver answers, and the shortened code is compared with it.
 The run stops at its start in these cases:
 
 - The field is anything but one solenoid with constant values.
+- The field object that Geant4 asks is not zero at one of 30,300 points right outside this solenoid, or is zero in its middle.
 - The driver, the stepper or the equation of motion is another one.
-- The libraries with the stock code contain fused multiply-add instructions. The start-up code scans them as loaded.
+- The libraries with the stock code contain fused multiply-add instructions (FMA3). The start-up code scans them as loaded. It does not check
+  that they are Geant4 11.3.2.
 - One of 20,000 made-up calls gives other bits than the stock driver.
 
-We tested all of these but another equation of motion. With one event per case, a second solenoid, a constant field on top, another stepper and another driver all stopped the run, and the normal
+We tested all of these but another equation of motion and a field object that disagrees with the solenoid. With one event per case, a second solenoid, a constant field on top, another stepper and another driver all stopped the run, and the normal
 configuration finished (`bench/gate/zero_field_refusals.py`, job 62949122). The scan finds such instructions in the mathematics library of the system and none in the production Geant4. A plugin built with the
 plain straight line stops, because 17,314 of the calls differ (job 62948561).
 
@@ -142,4 +145,4 @@ In the profile, the part that is not shortened is 3.4% of the event loop:
 | The propagator's own function | 1.9 | in part: it copies the state of the track several times per call |
 | Intersection locator | 0.5 | most of it: each call fills ten work copies of the track, which are only needed when the path bends |
 
-The bound is 2.4%. The locator can be exchanged through an interface of Geant4. The propagator's function can not, so it would need a change in Geant4.
+At most 2.4% can go. We did not test how much of it can go with the same bits. The locator can be exchanged through an interface of Geant4. The propagator's function can not, so it would need a change in Geant4.
