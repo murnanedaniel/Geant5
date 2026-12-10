@@ -91,6 +91,7 @@ measured it, as described below.
 |---|---|
 | production chain and gate | `G5_WINDOW=25 G5_WINDOW_BIN=<program>` for `bench/gate/reference_chain.sh`: every Geant4 file passes the window before the tracking starts |
 | truth rule | `G5_WINDOW_TRUTH=birth` (default) or `keep-rule` |
+| event order | `G5_EVENT_ORDER=1`: the same pass also sorts the events by number ([event order](event_order.md)), off by default |
 | Geant4 | `--late-limit 25.5` for `stack/ddsim_golden.py` or `bench/bench.py`; `G5_STEERING_ARGS` for the gate sample |
 | build | `bench/window/build.sh <dir>` in the image |
 
@@ -313,7 +314,7 @@ all decisions are those of the tool.
 | contributions on both sides of the window in one cell | yes: late ones are removed, the others keep their order, and the energy is summed again |
 | hit or contribution of a removed particle | yes: it goes to the same nearest kept ancestor |
 | tracker hit cut short by the 25.5 ns limit | not affected: the limit acts during tracking, before either version of the window |
-| flag `producedBySecondary` of a tracker hit whose particle is removed | no: DD4hep sets it when it writes, the tool keeps the old value. This didn't happen in any test |
+| flag `producedBySecondary` of a tracker hit whose particle is removed | no: DD4hep sets it when it writes, the tool keeps the old value. Not seen at 25 ns. At 0.02 ns hits moved and their files differ, see below |
 | order in the daughter list of an ancestor that receives a particle whose parents were all removed | no: sorted here, appended by the tool. This didn't happen in any test |
 
 The log line `G5_READOUT` counts how often each exception could have occurred: the relinked tracker hits and the re-attached
@@ -344,6 +345,51 @@ At 25 ns no hit lost its particle in these events. To test that part we also use
 events with the image build (same job). At 0.02 ns up to 129 contributions per event move to an ancestor. All 96
 comparisons are bit-identical. No tracker hit moved to another particle and no particle was re-attached, even in the narrowest
 window. So those two branches are not tested here.
+
+### With the track arrays of the truth handler
+
+The DD4hep patch of idea X19 (`stack/patches/dd4hep/truth-handler-track-arrays.patch`) keeps a second, private copy of the
+links from track to particle, and the writer reads it first. The window renumbered only the public map. On that DD4hep the
+writer then asked for particles by their old numbers. No run of #79 used that DD4hep, so its tests could not show this.
+
+| Run with the old plugin on the DD4hep with the track arrays | Result | Job |
+|---|---|---|
+| production options (walk, lean e-/e+ step, 25.5 ns limit, window), 256 and 1,024 events at 16 x 16 | every pool stops with a crash | 62952722 |
+| limit and window alone, without the walk and the lean step, 16 x 16 | 0 of 16 workers finish | 62953980 |
+| the production options of the first row without the window | 16 of 16 finish | 62953980 |
+| the production options of the first row on the DD4hep without the track arrays | 16 of 16 finish | 62953980 |
+| 16 single events, window alone | 0 of 16 finish; the five log ends we kept show a range error in the writer | 62953980 |
+
+With the old plugin a wrong link can also pass without an error, by the source: a particle with the old number can still
+exist. We did not see such a file, since all of these runs stopped. It stays possible for any file made with the old plugin
+on that DD4hep.
+
+The action now takes both maps out of the record, calls `clear()` of DD4hep, which empties the private copy, and puts the
+renumbered maps back. For every track that owns a kept hit it then compares the answer of DD4hep with the new map and stops
+the run on a difference. With a plugin without the `clear()` line 0 of 16 workers finish, and the log we kept shows the message of that comparison (job 62953980).
+The comparison shows a disagreement between DD4hep and the new map. An error in the renumbering itself would pass it; the comparison with the tool below tests that. The
+comparison runs in every event. There is no separate test when the library is loaded.
+
+With the correction, on the DD4hep with the track arrays (job 62953980):
+
+| Test | Result |
+|---|---|
+| the four comparisons of the table under "Check", 256 golden events | bit-identical |
+| the tool once more on each windowed file | nothing changes |
+| 16 single events, windows of 0.1, 0.5, 2, 8 and 25 ns | 80 of 80 bit-identical |
+| 16 single events, 0.02 ns | 14 bit-identical, 2 runs (workers 1 and 15) stop: a hit without a kept particle. Nothing was compared for these two |
+| 256 events at 16 x 16, 0.02 ns | 10 of 16 files bit-identical, 3 runs stop in the same way (workers 1, 2 and 15), 3 files differ (workers 0, 11 and 14) |
+
+The three files that differ hold four events with a tracker or muon hit that moved to another particle, in `MuonEndcapHits` and
+`ShortStripBarrelReadout`. A moved hit is the case in which the flag `producedBySecondary` of the table above can differ. We did not look at which
+field differs, so we do not know whether it is this flag. The comparisons per worker are in `results/combination-2026-12-10/62957022`. The tool stops on the same three inputs with the same message. On the DD4hep without the track arrays the same
+three files differ and the same three stop (job 62957022). So what we see at 0.02 ns is not from the correction and not from the
+track arrays. In a process with several threads the stop ends in a crash
+after the message. No particle was re-attached in any worker that finished, so that branch stays untested. A track with a negative identifier would stop the run; none occurred.
+The time of the action and of the writer with the correction is not measured.
+
+`bench/jobs/readout_links_node.sh` runs the narrow windows, and `G5_IN_JOB_STACK=pgo-tlsp-name-tracks` selects this DD4hep
+in `bench/jobs/readout_in_job_node.sh`.
 
 ### Cost
 

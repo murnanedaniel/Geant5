@@ -1,0 +1,49 @@
+16 files, 256 events, 0 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/runs/fix_62953980/injob/limit_mt_tool.json
+16 files, 256 events, 0 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/runs/fix_62953980/injob/limit_mt_twice.json
+16 files, 256 events, 0 duplicate entries -> /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/runs/fix_62953980/injob/limit_mt_job.json
+== limit_mt: Geant4 and the tool against the window in the job
+{
+ "identical": true,
+ "events_compared": 256,
+ "events_differing": 0,
+ "first_differing_events": [],
+ "events_only_in_reference": 0,
+ "events_only_in_candidate": 0,
+ "collections_compared": 37,
+ "differing_events_by_collection": {},
+ "max_differing_events_by_kind": {},
+ "duplicate_entries": [
+  0,
+  0
+ ],
+ "duplicate_copies_differing_by_collection": [
+  {},
+  {}
+ ],
+ "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/runs/fix_62953980/injob/limit_mt_tool.json",
+ "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/runs/fix_62953980/injob/limit_mt_job.json"
+}
+BIT-IDENTICAL
+== limit_mt: the tool once more on the file of the job
+{
+ "identical": true,
+ "events_compared": 256,
+ "events_differing": 0,
+ "first_differing_events": [],
+ "events_only_in_reference": 0,
+ "events_only_in_candidate": 0,
+ "collections_compared": 37,
+ "differing_events_by_collection": {},
+ "max_differing_events_by_kind": {},
+ "duplicate_entries": [
+  0,
+  0
+ ],
+ "duplicate_copies_differing_by_collection": [
+  {},
+  {}
+ ],
+ "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/runs/fix_62953980/injob/limit_mt_job.json",
+ "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/runs/fix_62953980/injob/limit_mt_twice.json"
+}
+BIT-IDENTICAL
