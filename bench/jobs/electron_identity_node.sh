@@ -42,7 +42,7 @@ for i in $(seq 0 $((N - 1))); do for c in full plain; do
 done; done; wait
 R
 G5_PRELOAD="$preload" inimage bash "$scr/steps.sh" "$scr" "$N" "${opts[@]}"
-grep -H "G5_ELECTRON_MANAGER\|G5_DDSIM_DONE" "$scr"/*.log | sed "s#$scr/##" > "$res/steps_logs.txt"
+grep -H "G5_ELECTRON_MANAGER\|G5_ZERO_FIELD\|G5_DDSIM_DONE" "$scr"/*.log | sed "s#$scr/##" > "$res/steps_logs.txt"
 python3 - "$scr" "$N" "$res/steps.json" <<'P' || { stamp "STEPS DIFFER OR ARE INCOMPLETE: stop"; grep -h "g5e0\|Traceback" -A4 "$scr"/*.log | head -20; exit 1; }
 import json, os, re, sys
 d, n, out = sys.argv[1], int(sys.argv[2]), sys.argv[3]
@@ -77,7 +77,7 @@ pool() { # pool <tag> <procs> <threads> <events> <bench.py options>
     local t="$1" p="$2" w="$3" n="$4"; shift 4; stamp "pool $t: $p x $w x $n"
     G5_PRELOAD="$preload" bench throughput --input "$G5_INPUT" --result "$res/pool_$t.json" --out-dir "$scr/$t" --procs "$p" --threads "$w" --events-per-proc "$n" \
         --seed 1001 --keep-output "${opts[@]}" "$@" > "$res/pool_$t.log" 2>&1
-    (cd "$scr/$t" && grep -H "G5_WINDOW\|G5_NULLFIELD\|G5_SLAB_WALK [gn].*tracks\|G5_ELECTRON_MANAGER\|G5_DDSIM_DONE" w*/log.txt) > "$res/logs_$t.txt"
+    (cd "$scr/$t" && grep -H "G5_WINDOW\|G5_NULLFIELD\|G5_SLAB_WALK [gn].*tracks\|G5_ELECTRON_MANAGER\|G5_ZERO_FIELD\|G5_DDSIM_DONE" w*/log.txt) > "$res/logs_$t.txt"
     [ "$(grep -c "G5_DDSIM_DONE rc=0" "$res/logs_$t.txt")" = "$p" ] || { stamp "pool $t: a worker failed"; exit 1; }
     [ "$(grep -c "G5_ELECTRON_MANAGER e- mode=lean" "$res/logs_$t.txt")" = "$([[ "$*" = *electron-manager* ]] && echo "$p" || echo 0)" ] || { stamp "pool $t: manager not as asked"; exit 1; }
     inimage bash -c 'set -o pipefail; ls "$0"/*/edm4hep.root | xargs -P 32 -I{} sh -c "python3 $1/bitwise.py fingerprint {} -o {}.fp.json > /dev/null" \
