@@ -19,6 +19,10 @@ run() {  # <arm> <processes> [options]
     grep -H "^G5_HIT_RECORD\|^G5_WINDOW\|^G5_DDSIM_DONE" "$w/$arm"/*/log.txt | sed "s#$w/##" > "$res/counts_$arm.txt"
     [ "$(grep -c "G5_DDSIM_DONE rc=0 .* events=$per " "$res/counts_$arm.txt")" = "$n" ] || { stamp "Geant4 failed: $arm"; tail -n 5 "$w/$arm/000/log.txt"; bad=1; }
 }
+# First two events: does the record reproduce the file? Nothing else is read from them.
+full="$per"; per=1; run dry 2; per="$full"
+inimage python3 "$G5_REPO_DIR/bench/window/hit_record_check.py" "$w"/dry/* --events 1 > "$res/dry.txt" 2>&1; rc=$?
+stamp "dry run: rc=$rc"; [ "$bad" = 0 ] && [ $rc != 2 ] && grep -q "has the bits of the file" "$res/dry.txt" || { stamp "stopped after the dry run"; exit 2; }
 run stock "$procs"
 inimage python3 "$G5_REPO_DIR/bench/window/hit_record_check.py" "$w"/stock/* --events "$per" --json "$res/hits_stock.json" > "$res/hits_stock.txt" 2>&1; rc=$?; [ $rc = 0 ] || bad=1
 stamp "stock: rc=$rc $(tail -n 1 "$res/hits_stock.txt")"
