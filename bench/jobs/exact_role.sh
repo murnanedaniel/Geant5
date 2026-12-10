@@ -242,7 +242,7 @@ if [ "${G5_MT_GATE:-0}" = 1 ]; then
     for b in control candidate; do
         ( eval "export $(mt_env $b)"
           bench throughput --input "$G5_INPUT" --result "$res/mt_pool_$b.json" --out-dir "$scr/mt_$b" \
-            --procs 16 --threads 8 --events-per-proc 16 --seed 1001 --keep-output \
+            --procs 16 --threads 8 --events-per-proc 16 --seed 1001 --pin none --keep-output \
             --label "threaded gate pool $b, $name" > "$res/mt_pool_$b.log" 2>&1 ) &
     done
     wait
