@@ -50,28 +50,33 @@ Job 62961166 ran pairs of channel jobs with and without the patch, both at `-O3`
 
 Channels with more loop evaluations gain less, because the loops are unchanged.
 
-## On the full node
+## 16 runs per node
 
-Job 62965404 used the ledger layout with 16 runs per node. Both packs on a node have the same seeds.
+Two jobs with 16 runs of 16 cores on every node. Both packs on a node have the same seeds, and the second job has the packs in another order.
 
-| Node | Build | Events out | node-ms per event | Change |
-|---|---|---|---|---|
-| nid200074 | `-O3` | 129,297 | 28.30 | |
-| nid200074 | `-O3`, patch | 129,297 | 24.69 | -12.8% |
-| nid200075 | `-O3`, patch | 129,967 | 24.68 | |
-| nid200075 | `-O3 -march=znver3 -ffp-contract=off`, patch | 129,967 | 23.58 | -4.5% |
+| Job, node | Build | Order | Events out | node-ms per event | Change |
+|---|---|---|---|---|---|
+| 62965404, nid200074 | `-O3` | 1 | 129,297 | 28.30 | |
+| 62965404, nid200074 | `-O3`, patch | 2 | 129,297 | 24.69 | -12.8% |
+| 62969557, nid005416 | `-O3` | 2 | 129,967 | 28.40 | |
+| 62969557, nid005416 | `-O3`, patch | 1 | 129,967 | 24.80 | -12.7% |
+| 62965404, nid200075 | `-O3`, patch | 2 | 129,967 | 24.68 | |
+| 62965404, nid200075 | `-O3 -march=znver3 -ffp-contract=off`, patch | 1 | 129,967 | 23.58 | -4.5% |
+| 62969557, nid005947 | `-O3`, patch | 1 | 129,297 | 24.80 | |
+| 62969557, nid005947 | `-O3 -march=znver3 -ffp-contract=off`, patch | 2 | 129,297 | 23.80 | -4.0% |
 
-In both pairs all 280,000 parton records are identical as printed, and so are the 16 `<init>` blocks. The merged events have equal summaries
-(`id_o3_born.json`, `id_born_bornvec.json`).
+In each of the four pairs all 280,000 parton records are identical as printed, and so are the 16 `<init>` blocks. The merged events have equal
+summaries (`id_*.json`). The build with both changes also has the same 280,000 records as the `-O3` pack with the same seeds in the other job.
 
-By MadGraph's own timers the channel jobs need 13.9% less CPU with the patch at `-O3`:
+By MadGraph's own timers the patch changes the CPU of the channel jobs as follows, both builds at `-O3`:
 
-| Task | CPU with the patch |
-|---|---|
-| Counterterms | -59.3% |
-| N-body prefactor | -24.4% |
-| Real emission | +0.4% |
-| Loops | +0.6% |
-| Integrated counterterms | +0.9% |
-| FxFx clustering | +1.2% |
+| Task | Job 62965404 | Job 62969557 |
+|---|---|---|
+| All tasks | -13.9% | -14.0% |
+| Counterterms | -59.3% | -59.4% |
+| N-body prefactor | -24.4% | -24.5% |
+| Real emission | +0.4% | +0.3% |
+| Loops | +0.6% | +0.7% |
+| Integrated counterterms | +0.9% | +0.8% |
+| FxFx clustering | +1.2% | +1.2% |
 

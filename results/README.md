@@ -113,6 +113,7 @@ Copying repeated Born matrix elements, discussed in `docs/benchmarks/generation_
 |---|---|---|
 | 62961166 | debug, 1 | `pairs_62961166.txt`: pairs of single channel jobs and grid steps with (b) and without (a) the patch, with checksums and the CPU per task |
 | 62965404 | interactive, 2 | `-O3` against the same with the patch on one node, the patch at `-O3` against the patch with `-march=znver3` without fused multiply-add on the other. Ended early to free the slot, after four complete packs |
+| 62969557 | regular, 2 | the same two comparisons with the packs in another order |
 
 `login_channels.txt` is from a login node, with the number of Born calls and of copies. `id_*.json` is the comparison record by record, `split_*.json` the node-time split,
 and `task_timers.json` MadGraph's own timers.
