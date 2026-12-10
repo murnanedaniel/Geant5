@@ -69,7 +69,7 @@ saves about 0.16 in the tables, within one job and for grouping and encoding tog
 All 660 published files are identical to the reference in every arm. Without the second change the 320 tables of the runs are identical too. The second
 changes their bytes, so in these jobs only their number was checked. Their content was compared in the chain for runs 0 to 15, all 80 files, and is the same. The tables grow from 105.7 to 107.8 GB.
 
-In the [chain](chain_repeat.md#faster-tables-no-cache-drop), both changes together give 1.94 in one run on one node.
+In the [chain](chain_repeat.md#faster-tables-no-cache-drop), both changes together give 1.94 in one run on one node, and 1.86 in a run with the cache drop.
 
 Job 62964053 stopped after one arm, because the sizes in its check were those of the old encoding. Its times (1.94 and 1.74) are
 not in the table. Job script: `bench/jobs/numpy_pages_role.sh`. Results: `results/tables-pages-2026-12-10/`.

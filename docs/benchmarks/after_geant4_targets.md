@@ -1,7 +1,7 @@
 # Next targets after Geant4
 
 The stages after Geant4 take 13.5 node-ms per event in the [latest chain](chain_repeat.md#faster-tables-no-cache-drop), one run on one node.
-The list below was made from the two chains of 14.4 before it. Target 2, the numpy setting in the tables, is done since then.
+On files with the readout window, read from memory, they take [12.3](after_geant4_window.md). The list below was made from the two chains of 14.4 before it. Target 2, the numpy setting in the tables, is done since then.
 
 All figures are node-ms per event. The sizes are upper bounds: what we'd gain if the named part took no time at all. The numpy
 setting is a difference between jobs instead. The two smaller CPU targets (tables, profile guidance) and the Gaudi histograms

@@ -115,7 +115,7 @@ We don't know why. The cached pages, the new encoding of its input and the state
 pages is still on in packaging. Right before the stage the node had 88 GiB in the page cache and 387 GiB free, so the cache wasn't full.
 Job 62938932 didn't drop the cached pages either, and its packaging took 4.89.
 
-The second arm was not run. It is the same chain with the cache drop. The node was needed for another sample, so we ended the job after the first
+The second arm of the job was not run. It is the same chain with the cache drop, and we ran it later ([below](#the-arm-with-the-cache-drop)). The node was needed for another sample, so we ended the job after the first
 arm, its checks and its clean-up. Slurm shows the job as failed because of this planned stop (`planned_stop.sh` in the results folder). During the run we
 put that script in the place of `bench/chain/link_runs.sh` in the job's own copy of the repository. Only the start of an arm calls it, so the first arm didn't use it.
 
@@ -129,6 +129,28 @@ Checks of the arm:
 
 Limits: this is one chain on one node, and the two earlier chains differ by 0.9, as much as the gain in the sum. The gain in the tables is larger
 than the 0.6 between their two earlier values. The comparison is between jobs on different nodes, and the Geant4 input is 16 files and 48 copies of them. The particle writer is
-still a preloaded library. The changes to the tables are on a branch of the pipeline and not merged.
+still a preloaded library. The changes to the tables are in [pipeline pull request 70](https://github.com/OpenDataDetector/ColliderML-Production/pull/70), which isn't merged.
+
+### The arm with the cache drop
+
+Job 62968674 ran the same chain on another node, with the cached pages dropped before each stage. It wrote the same published files (660 of 660).
+
+| Stage | No drop, 62967900 | Drop, 62968674 |
+|---|---|---|
+| Digitisation and tracking | 4.47 | 4.75 |
+| Pandora | 4.82 | 4.61 |
+| Tables | 1.94 | 1.86 |
+| Packaging | 2.25 | 2.05 |
+| Sum | 13.48 | 13.27 |
+
+With one run each on different nodes, the drop makes no clear difference to the sum. The figure of 13.5 stays, because we had fixed that arm before the job.
+
+In packaging the system time is 17 s per chunk with the drop and 36 s without it. The input has the same encoding in both, so the higher system time goes with the cached pages or with the
+node. It is still slower than the 1.79 of the two earlier jobs.
+
+The 2.05 runs from the first container start to the last exit, as everywhere on this page. In this one stage the node was idle for 19 s before the first container
+started. Counted with that, packaging is 2.34 and the sum 13.56. We think that a slow file operation on CFS caused it, but we didn't trace it.
+
+On files with the readout window, read from memory, the chain takes 12.3 ([separate page](after_geant4_window.md)).
 
 Results: `results/chain-no-drop-2026-12-10`.
