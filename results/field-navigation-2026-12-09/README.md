@@ -40,3 +40,6 @@
   `null_against_limit_only`: a later, secondary comparison with the limit-only sample of job 62936784, not a verdict.
   `options_active_b02_first_attempt.json`: the check that rejected the first attempt at batch 2 under the old rule (no late hit at all).
   `b02_against_b02r.json`: both attempts event by event, all 7,680 equal in the simulated quantities.
+  `null_field_lines_80_runs.json`: the "set" lines of every envelope in the stored logs of all 80 runs, made after the gate.
+- `pflow-diagnostic/`: made after the result of the gate, changes no verdict (`bench/pflow_outliers.py`, its cut and its share of events
+  committed before it was run). `events_80_runs.json`: contribution of the 267 event pairs with the largest difference.

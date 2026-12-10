@@ -15,7 +15,10 @@
 // the volume's solid, places them in the world frame and reads the global field there. If
 // any point has a non-zero field, the volume is left unchanged and the action prints a
 // warning. The surface of an envelope is the part closest to the field, but the check is a
-// sample, not a proof.
+// sample, not a proof. A field manager belongs to a logical volume and so to all its placements.
+// A volume is therefore also left unchanged if it, or any volume below it, is placed outside the
+// accepted subtrees as well, or if a volume below it has a field manager of its own.
+// The line "G5_NULLFIELD done" ends the list of each thread.
 
 #include <DDG4/Factories.h>
 #include <DDG4/Geant4RunAction.h>
@@ -33,6 +36,7 @@
 
 #include <cmath>
 #include <cstdio>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -42,6 +46,12 @@ namespace dd4hep {
     class G5NullFieldRunAction : public Geant4RunAction {
       std::vector<std::string> m_prefixes;
       int m_samples = 20000;
+
+      using Volumes = std::set<const G4LogicalVolume*>;
+      static void markAll(const G4LogicalVolume* lv, Volumes& out) {
+        if (!out.insert(lv).second) return;
+        for (size_t i = 0; i < lv->GetNoDaughters(); ++i) markAll(lv->GetDaughter(i)->GetLogicalVolume(), out);
+      }
 
     public:
       G5NullFieldRunAction(Geant4Context* ctx, const std::string& name) : Geant4RunAction(ctx, name) {
@@ -61,7 +71,9 @@ namespace dd4hep {
         // The surface sampling draws random numbers; the engine state is restored afterwards
         // so that the run starts from the state it would have had without this action.
         const std::vector<unsigned long> engineState = G4Random::getTheEngine()->put();
-        auto* nullFm = new G4FieldManager();  // no field: linear propagation
+        std::vector<std::pair<G4LogicalVolume*, std::string>> accepted;  // placement by placement, with its message
+        Volumes outside;                                                 // every volume placed outside the accepted ones
+        size_t nset = 0, nskip = 0;
         G4LogicalVolume* wlv = world->GetLogicalVolume();
         for (size_t i = 0; i < wlv->GetNoDaughters(); ++i) {
           G4VPhysicalVolume* pv = wlv->GetDaughter(i);
@@ -71,7 +83,10 @@ namespace dd4hep {
           bool match = false;
           for (const auto& p : m_prefixes)
             if (n.rfind(p, 0) == 0) match = true;
-          if (!match) continue;
+          if (!match) {
+            markAll(pv->GetLogicalVolume(), outside);
+            continue;
+          }
           G4LogicalVolume* lv = pv->GetLogicalVolume();
           const G4AffineTransform toWorld(pv->GetRotation(), pv->GetTranslation());
           int nonzero = 0;
@@ -91,12 +106,41 @@ namespace dd4hep {
           if (nonzero) {
             std::printf("G5_NULLFIELD skip %s: %d of %d surface points have a field (max %.3g); left unchanged\n", n.c_str(),
                         nonzero, m_samples, maxB);
+            markAll(lv, outside);
+            ++nskip;
             continue;
           }
-          lv->SetFieldManager(nullFm, true);
-          std::printf("G5_NULLFIELD set %s (logical %s): %d surface points with zero field, min r %.1f mm, min |z| %.1f mm\n",
-                      n.c_str(), lv->GetName().c_str(), m_samples, minR, minAbsZ);
+          char text[256];
+          std::snprintf(text, sizeof text, "%s (logical %s): %d surface points with zero field, min r %.1f mm, min |z| %.1f mm",
+                        n.c_str(), lv->GetName().c_str(), m_samples, minR, minAbsZ);
+          accepted.emplace_back(lv, text);
         }
+        // All checks come before the first change, since a change also reaches the other placements.
+        std::vector<bool> use;
+        for (const auto& a : accepted) {
+          Volumes inside;
+          markAll(a.first, inside);
+          size_t shared = 0, managed = 0;
+          for (const auto* v : inside) {
+            shared += outside.count(v);
+            managed += v->GetFieldManager() != nullptr;
+          }
+          use.push_back(!shared && !managed);
+          if (!use.back())
+            std::printf("G5_NULLFIELD skip %s: %zu volumes also placed outside, %zu with a field manager; left unchanged\n",
+                        a.first->GetName().c_str(), shared, managed);
+        }
+        auto* nullFm = new G4FieldManager();  // no field: linear propagation
+        for (size_t i = 0; i < accepted.size(); ++i) {
+          if (!use[i]) {
+            ++nskip;
+            continue;
+          }
+          accepted[i].first->SetFieldManager(nullFm, true);
+          ++nset;
+          std::printf("G5_NULLFIELD set %s\n", accepted[i].second.c_str());
+        }
+        std::printf("G5_NULLFIELD done: %zu placements set, %zu skipped\n", nset, nskip);
         G4Random::getTheEngine()->get(engineState);
       }
     };

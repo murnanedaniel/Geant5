@@ -100,12 +100,16 @@ namespace dd4hep {
         bool haveValue = false;
         std::map<G4LogicalVolume*, std::pair<double, double>> accepted;  // subtree root: max r, max |z|
         std::set<const G4LogicalVolume*> excluded;                      // placed outside every accepted subtree
+        std::set<const G4LogicalVolume*> closed;                        // excluded with everything below
         size_t rejected = 0;
       };
 
-      static void markAll(const G4LogicalVolume* lv, std::set<const G4LogicalVolume*>& out) {
-        if (!out.insert(lv).second) return;
-        for (size_t i = 0; i < lv->GetNoDaughters(); ++i) markAll(lv->GetDaughter(i)->GetLogicalVolume(), out);
+      // Excludes a whole subtree. A volume can be in "excluded" without its daughters, so the subtrees that are done
+      // have a set of their own.
+      static void markAll(const G4LogicalVolume* lv, Survey& sv) {
+        if (!sv.closed.insert(lv).second) return;
+        sv.excluded.insert(lv);
+        for (size_t i = 0; i < lv->GetNoDaughters(); ++i) markAll(lv->GetDaughter(i)->GetLogicalVolume(), sv);
       }
       static bool anyExcluded(const G4LogicalVolume* lv, const std::set<const G4LogicalVolume*>& ex) {
         if (ex.count(lv)) return true;
@@ -141,7 +145,7 @@ namespace dd4hep {
         }
         ++sv.rejected;
         sv.excluded.insert(lv);
-        if (depth >= m_maxDepth) { markAll(lv, sv.excluded); return; }
+        if (depth >= m_maxDepth) { markAll(lv, sv); return; }
         for (size_t i = 0; i < lv->GetNoDaughters(); ++i) survey(lv->GetDaughter(i), toWorld, depth + 1, sv);
       }
 
@@ -175,7 +179,7 @@ namespace dd4hep {
           for (const auto& p : m_prefixes)
             if (n.rfind(p, 0) == 0) match = true;
           if (match) survey(pv, G4AffineTransform(), 0, sv);
-          else markAll(pv->GetLogicalVolume(), sv.excluded);
+          else markAll(pv->GetLogicalVolume(), sv);
         }
         // A logical volume can be placed both inside and outside the uniform part. A subtree is
         // used only if none of its logical volumes is also placed outside an accepted subtree.

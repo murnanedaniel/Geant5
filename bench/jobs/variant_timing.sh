@@ -38,6 +38,7 @@ for v in "$@"; do
     variant "$v"
     [ -z "$V_PRELOAD_G4" ] || V_PRELOAD="$(ls "$G5_G4_PREFIX"/lib/libG4*.so | paste -sd:)${V_PRELOAD:+:$V_PRELOAD}"
     opt=(); [ -z "$V_LATE" ] || opt+=(--late-limit "$V_LATE"); [ -z "$V_WALK" ] || opt+=(--slab-walk "$V_WALK")
+    [ -z "$V_READOUT" ] || opt+=(--readout-window "$V_READOUT")
     [ -z "$V_NULL" ] || opt+=(--null-field "$V_NULL"); [ -z "$V_UNIFORM" ] || opt+=(--uniform-field "$V_UNIFORM")
     cl="$(for c in $(seq 0 47) $(seq 64 111); do [ $((c % 3)) = $k ] && printf "%s," "$c"; done)"; cl="${cl%,}"
     G5_PRELOAD="$V_PRELOAD" G5_RUN_ENV="$V_RUN_ENV" bench throughput --input "$G5_INPUT" --result "$res/pool_$k.json" --out-dir "$scr/$k" \

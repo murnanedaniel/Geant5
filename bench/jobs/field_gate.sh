@@ -87,9 +87,12 @@ done
 stamp "field changes of arm $arm applied in all $n runs"
 G5_REF_GROUP="$arm" bash "$G5_REPO_DIR/bench/gate/reference_chain.sh" "$g4" "$G5_SCRATCH/${SLURM_JOB_ID:-nojob}/chain_$arm" "$res/chain" \
     "$res/summaries" "$G5_REF_INPUT" $G5_GRID_RUNS > "$res/chain.log" 2>&1
-stamp "chain stage rc=$?"
+rc=$?; stamp "chain stage rc=$rc"
+[ "$rc" = 0 ] || { tail -20 "$res/chain.log"; exit 7; }
 subset="$(for r in $G5_GRID_RUNS; do printf "%s:0-1279," "$r"; done)"
 "$G5_ANALYSIS_PYTHON" "$G5_REPO_DIR/bench/gate/physics_gate.py" --ref "$G5_REF_SUMMARIES" --test "$res/summaries" \
     --subset "${subset%,}" --test-produced-by "$SLURM_JOB_ID" --result "$res/gate.json" > "$res/gate.txt" 2>&1
-echo "gate exit code $?"; tail -20 "$res/gate.txt"
+rc=$?; echo "gate exit code $rc"; tail -20 "$res/gate.txt"
+# A verdict is a completed measurement, also with quantities that fail. Without the result file the gate did not run.
+[ -s "$res/gate.json" ] || { echo "no gate result"; exit 8; }
 stamp "field gate job ended"

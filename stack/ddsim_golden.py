@@ -124,6 +124,14 @@ def parse_args(argv=None):
     return ap.parse_args(argv)
 
 
+def volume_prefixes(option, text):
+    """The comma-separated name prefixes of an option; an empty one would match every volume or none."""
+    names = [p.strip() for p in text.split(",")]
+    if not all(names):
+        raise SystemExit("%s: empty name in the list of volumes '%s'" % (option, text))
+    return names
+
+
 def build(a):
     from DDSim.DD4hepSimulation import DD4hepSimulation
     from g4units import GeV
@@ -229,7 +237,7 @@ def build(a):
     if a.slab_walk and (a.hepem or a.suspend_test):
         raise SystemExit("--slab-walk is not tested with --hepem or --suspend-test")
     if (a.bench_json or a.kill_calo or a.suspend_test or a.slab_trace or a.late_limit > 0 or a.late_observe > 0
-            or a.slab_walk or a.range_census or a.electron_manager or a.readout_window > 0 or a.time_output or a.census or a.null_field or a.uniform_field):
+            or a.slab_walk or a.range_census or a.electron_manager or a.readout_window > 0 or a.time_output or a.census or a.null_field is not None or a.uniform_field is not None):
         # Load the plugin library here, in the main thread. Left to the plugin service, the
         # first load happens inside the worker threads and the run can hang before the
         # first event.
@@ -300,12 +308,14 @@ def build(a):
         if a.profile_steps:
             sim.action.track = ("G5BenchTrackAction/G5Track", {})
             sim.action.step = ("G5BenchStepAction/G5Step", {})
-    if a.null_field:
-        sim.action.run = ("G5NullFieldRunAction/G5NullField", {"Prefixes": [p for p in a.null_field.split(",") if p]})
-    if a.uniform_field:
-        stepper, prefixes = a.uniform_field.split(":", 1)
+    if a.null_field is not None:
+        sim.action.run = ("G5NullFieldRunAction/G5NullField", {"Prefixes": volume_prefixes("--null-field", a.null_field)})
+    if a.uniform_field is not None:
+        stepper, _, prefixes = a.uniform_field.partition(":")
+        if stepper not in ("rk4", "helix", "dopri"):
+            raise SystemExit("--uniform-field needs STEPPER:PREFIXES with the stepper rk4, helix or dopri, not " + a.uniform_field)
         sim.action.run = ("G5UniformFieldRunAction/G5UniformField",
-                          {"Stepper": stepper, "Prefixes": [p for p in prefixes.split(",") if p],
+                          {"Stepper": stepper, "Prefixes": volume_prefixes("--uniform-field", prefixes),
                            "MinStep": float(sim.field.min_chord_step), "DeltaChord": float(sim.field.delta_chord)})
     if a.census:
         sim.action.run = ("G5CensusRunAction/G5CensusRun", {"OutputJson": os.path.abspath(a.census)})

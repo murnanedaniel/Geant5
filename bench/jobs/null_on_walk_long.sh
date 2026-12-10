@@ -26,10 +26,10 @@ for v in walk walknull; do
     bench throughput --input "$G5_INPUT" --result "$res/long_$v.json" --out-dir "$scr/$v" --procs "$p" --threads "$t" \
         --events-per-proc "${G5_LR_EVENTS:-1024}" --same-events --seed 3001 "${opt[@]}" --label "null field on the walk: $v" > "$res/long_$v.log" 2>&1
     ok=$(grep -l "G5_DDSIM_DONE rc=0" "$scr/$v"/w*/log.txt | wc -l); n=$(cat "$scr/$v"/w*/log.txt | grep -c "G5_NULLFIELD set ECalBarrel")
-    w=$(grep -lE "^G5_SLAB_WALK gamma .*walks=[1-9]" "$scr/$v"/w*/log.txt | wc -l)
+    wg=$(grep -lE "^G5_SLAB_WALK gamma .*walks=[1-9]" "$scr/$v"/w*/log.txt | wc -l); wn=$(grep -lE "^G5_SLAB_WALK neutron .*walks=[1-9]" "$scr/$v"/w*/log.txt | wc -l)
     gzip -c "$scr/$v/w000/log.txt" > "$res/log_$v.w000.txt.gz"
-    echo "$v: $ok of $p processes ended well, null field in $n threads (want $want), walks in $w process logs"
-    [ "$ok" = "$p" ] && [ "$n" = "$want" ] || bad=1
+    echo "$v: $ok of $p processes ended well, null field in $n threads (want $want), photon walks in $wg process logs, neutron walks in $wn"
+    [ "$ok" = "$p" ] && [ "$n" = "$want" ] && [ "$wg" = "$p" ] && [ "$wn" = "$p" ] || bad=1
 done
 for v in walk walknull; do
     python3 -c 'import json,sys; d=json.load(open(sys.argv[1]))["pool"]; print(sys.argv[2], "all_ok", d["all_ok"], "events", d["total_events"], "node-ms per event with start-up %.1f" % (3.6e6 / d["events_per_node_hour_outer"]), "steady", d.get("node_ms_per_event_steady"))' "$res/long_$v.json" $v

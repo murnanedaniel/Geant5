@@ -12,7 +12,7 @@ steps. We call this the null field.
   in them.
 - A change with identical output gives more than half of the saving (see [below](#against-the-zero-field-driver)).
 
-The decision waits for the comparison with that change.
+The decision is open. A first comparison with that change is below, from short runs. There is no comparison in long runs yet.
 
 ## Where the field is called
 
@@ -76,7 +76,7 @@ events, and start-up is left out.
 | both | -14.5 ± 0.7% | -13.3 ± 0.8% |
 | null field on top of the driver | -5.6 ± 0.7% | -6.1 ± 0.3% |
 
-So the null field would add 5.6% of node time to a change that needs no physics gate. The size in a long run is not
+So on top of a change that needs no physics gate, the null field saves another 5.6% of the node time in these short runs. The size in a long run is not
 measured. These numbers come from the WP10 study, and its result files are not part of this page.
 
 ## Gate
@@ -131,7 +131,7 @@ rule.
 | energy of neutral hadrons | -0.192 | 0.074 | 2.6 |
 | energy per particle-flow object | -0.115 | 0.053 | 2.2 |
 
-If all 66 quantities were independent, about three would lie beyond two standard errors by chance. These three are the only ones. They are
+If all 66 quantities were independent, with no true shift and normal errors, about three would lie beyond two standard errors by chance. These three are the only ones. They are
 related, because the first contains the second and the third is the first divided by the number of objects. The correlation of their differences per event is
 not the same for each pair:
 
@@ -141,9 +141,36 @@ not the same for each pair:
 | particle-flow energy, energy of neutral hadrons | 0.15 |
 | energy of neutral hadrons, energy per object | 0.04 |
 
-So the first and third are close to one observation, and the neutral hadrons are mostly a second one. The calorimeter
+So the first and third move together, and the neutral hadrons move mostly on their own. The calorimeter
 energy and the cluster energy pass with shifts below 0.02%. That does not settle the question. **This gate cannot exclude a shift of about 0.1% to 0.2% in these three
 quantities.**
+
+### Where the three shifts come from
+
+This part was made after the result, as a diagnostic only. The verdicts above stay as they are.
+
+In batch 2 of the gate, 20 of 7,680 events held most of the variance of the particle-flow energy. In these events a charged particle
+has a badly measured momentum, and the particle flow takes its energy from the track. We fixed the same share for all 80
+runs before we looked at the shifts (`bench/pflow_outliers.py`). These are the 267 event pairs with the largest difference in particle-flow energy, in
+either direction.
+
+| Shift (%) | All events | Part from the 267 pairs | Part from the others |
+|---|---|---|---|
+| particle-flow energy | -0.105 | -0.079 | -0.026 |
+| energy per particle-flow object | -0.115 | -0.078 | -0.037 |
+| energy of neutral hadrons | -0.192 | +0.009 | -0.202 |
+
+| Without the 267 pairs | Shift (%) | Standard error (%) |
+|---|---|---|
+| particle-flow energy | -0.026 | 0.016 |
+| energy per particle-flow object | -0.037 | 0.030 |
+| energy of neutral hadrons | -0.202 | 0.074 |
+
+About three quarters of the shift in the particle-flow energy comes from these few events, and two thirds of the shift in the energy
+per object. The shift of the neutral hadrons does not come from them at all. It stays at 2.7 standard errors.
+
+The pairs are chosen by the size of the same difference that is then averaged. That pulls the first two shifts towards zero, so the
+second table does not show that they are zero.
 
 ### Were the options on?
 
@@ -152,16 +179,20 @@ A test sample whose option never reaches Geant4 is stock, and the gate would pas
 
 | Check, all 80 runs | Result |
 |---|---|
-| null field stated in the log | by every thread |
+| null field stated in the log for all nine envelopes | by every thread, none skipped |
 | events that differ from stock, per run and simulated quantity | at least 1,276 of 1,280 |
 | tracker and muon hits later than 26 ns, test sample | 2 of 30,886,030 |
 | the same, stock | 2,930,745 of 35,935,632 |
 
-The hit counts are from the first 64 events of each run. `limit_check.py` and `check_outputs.py` also pass for every batch.
+The job itself only looked for the line of the barrel ECal. We checked the other envelopes afterwards in the stored logs of all 80 runs
+(`null_field_lines_80_runs.json`), and the tool now asks for every one. That events differ from stock does not show that the null field was on, since the limit changes them as well.
+The log lines do.
+
+Hit times in this section and the next are retarded times, the global time minus the time of flight of light from the origin. The hit counts are from the first 64 events of each run. `limit_check.py` and `check_outputs.py` also pass for every batch.
 
 ### One check was loosened during the gate
 
-The check on late hits became less strict after the first runs. It counts the hits later than the limit plus 0.5 ns.
+The check on late hits became less strict after the first runs. It counts the hits with a retarded time past the limit plus 0.5 ns.
 
 | | Required of the test sample |
 |---|---|
@@ -177,8 +208,8 @@ Batch 2 was rejected under the old rule, because of a single hit:
 | share | 0.0003% | 8.2% |
 | largest share that the new rule allows | 0.008% | |
 
-That hit is at 26.9 ns. The limit acts between steps, so a slow particle can end a step late. If the limit were off, the share would be
-that of stock.
+That hit is at 26.9 ns. The limit acts between steps, so a slow particle can end a step late. If the limit were off, we
+would expect a share close to that of stock. We have no sample with the null field alone and the same check.
 
 We changed the rule two minutes after the rejection, on 9 December at 21:59 (commit `6f068d3`). This is what we had seen of the results by then:
 
@@ -226,7 +257,7 @@ We did not build a flatter geometry for this.
 
 - The null field and the slab walk together have no physics gate. The long run above is a timing only.
 - The null field and the zero-field driver together have no physics gate either.
-- The field was not sampled inside the envelopes, only on their surface.
+- The field was not sampled inside the envelopes, only on their surface. The action now also refuses a volume that is placed elsewhere too. The gate ran without that test.
 - The tables of muon hits are not part of the gate.
 
 Result files: `results/field-navigation-2026-12-09/`. Its README lists each job.

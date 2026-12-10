@@ -32,6 +32,10 @@ arms="cand ref" refsums="$res/summaries_ref" refchain="$out/ref_chain"
 if [ -n "${G5_WINDOW_REF_SUMMARIES:-}" ]; then
     arms=cand refsums="$G5_WINDOW_REF_SUMMARIES" refchain="${G5_WINDOW_REF_CHAIN:?chain directory of the reused reference}"
     for r in "$@"; do [ -s "$refsums/run_$r.parquet" ] || { stamp "no reference summary of run $r"; exit 1; }; done
+    # The summaries must be those of the tables that limit_check.py reads: by their hashes, or made again if they have none.
+    "$G5_ANALYSIS_PYTHON" "$G5_REPO_DIR/bench/gate/check_outputs.py" --runs "$@" --events "$ev" --recompute \
+        --arm "ref:$G5_WINDOW_REF_G4:$refchain/runs:$refsums" > "$res/check_reused_ref_$h-$1.txt" 2>&1 \
+        || { stamp "the reused reference is not consistent"; tail -5 "$res/check_reused_ref_$h-$1.txt"; exit 1; }
     stamp "reference summaries reused from $refsums"
 fi
 for arm in $arms; do
@@ -45,7 +49,7 @@ python3 "$G5_REPO_DIR/bench/window/limit_check.py" --limit "${V_LATE:-0}" --wind
     || { stamp "limit check failed"; cat "$res/limit_check_$h-$1.txt"; exit 1; }
 # A candidate whose options never reached Geant4 is stock and would pass: look in its logs, files and summaries.
 G5_G4DATA="${G5_G4DATA:-/tmp}" G5_MOUNTS="$G5_MOUNTS:$(dirname "$G5_WINDOW_REF_G4"):$refsums" inimage python3 "$G5_REPO_DIR/bench/gate/options_active.py" \
-    --g4 "$out/cand_g4" --ref-g4 "$G5_WINDOW_REF_G4" --runs "$@" --walk "${V_WALK:-none}" ${V_NULL:+--null-field} ${V_UNIFORM:+--uniform-field} --threads "${G5_WINDOW_THREADS:-$((256 / $#))}" --limit "${V_LATE:?}" \
+    --g4 "$out/cand_g4" --ref-g4 "$G5_WINDOW_REF_G4" --runs "$@" --walk "${V_WALK:-none}" ${V_NULL:+--null-field "$V_NULL"} ${V_UNIFORM:+--uniform-field} --threads "${G5_WINDOW_THREADS:-$((256 / $#))}" --limit "${V_LATE:?}" \
     --ref-summaries "$refsums" --test-summaries "$res/summaries_cand" --json "$res/options_active_$h-$1.json" \
     > "$res/options_active_$h-$1.txt" 2>&1 || { stamp "options of the candidate not confirmed"; tail -5 "$res/options_active_$h-$1.txt"; exit 1; }
 stamp "done: $*"

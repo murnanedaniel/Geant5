@@ -844,9 +844,9 @@ def main(argv=None):
         STEERING_EXTRA.extend(["--readout-window", str(args.readout_window)])
     if getattr(args, "slab_walk", None):
         STEERING_EXTRA.extend(["--slab-walk", args.slab_walk])
-    if getattr(args, "null_field", None):
+    if getattr(args, "null_field", None) is not None:
         STEERING_EXTRA.extend(["--null-field", args.null_field])
-    if getattr(args, "uniform_field", None):
+    if getattr(args, "uniform_field", None) is not None:
         STEERING_EXTRA.extend(["--uniform-field", args.uniform_field])
     if getattr(args, "suspend_test", 0):
         STEERING_EXTRA.extend(["--suspend-test", str(args.suspend_test)])
