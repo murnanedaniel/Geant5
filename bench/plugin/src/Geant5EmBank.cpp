@@ -216,7 +216,7 @@ namespace dd4hep {
       std::string m_file;
       int m_perEvent{1}, m_first{0};
       int m_done{-1};
-      bool m_owners{false};
+      bool m_owners{false}, m_registered{false};
       static constexpr int kOwners = 1 << 20;
       std::vector<int> m_bankOwner;               // of track 1000000001 + index
       std::unordered_map<int, int> m_trackOwner;  // of the other tracks
@@ -278,9 +278,13 @@ namespace dd4hep {
         declareProperty("FirstEvent", m_first);
         declareProperty("OwnerTruth", m_owners);
         trackingAction().callAtBegin(this, &G5EmBankSourceAction::beginTrack);
-        eventAction().callAtEnd(this, &G5EmBankSourceAction::endEvent);
       }
       void prepare(G4StackManager*) override {
+        if (m_owners && !m_registered) {
+          // Registered at the first event, so that it comes after the truth handler of DD4hep in the sequence.
+          m_registered = true;
+          eventAction().callAtEnd(this, &G5EmBankSourceAction::endEvent);
+        }
         m_done = -1;
         m_bankOwner.clear();
         m_trackOwner.clear();
