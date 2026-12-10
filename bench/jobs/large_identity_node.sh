@@ -9,14 +9,15 @@
 #           is tested was on and off as asked. Include a count above zero, for example 'G5_SLAB_WALK gamma .*planes_crossed=[1-9]'
 #   L_TESTED  the only option that may differ (bench/gate/same_options.py). If another one differs, nothing is compared
 # Only the fingerprints (bench/gate/bitwise.py) are kept; event files stay in /tmp and go away with the next pool.
-# G5_PROD_TAR, G5_PROD_MT_TAR: the profile-guided build, and its DD4hep with the seeding patch.
+# G5_PROD_TAR, G5_PROD_MT_TAR: a build with Geant4 (<name>-g4), and its DD4hep with the seeding patch (<name>-dd4hepmt).
 res="${1:?result dir}"; shift; here="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"; mkdir -p "$res"
 source "$here/bench/jobs/node_setup.sh"
 : "${G5_PLUGIN_PATH:?}" "${L_REF?}" "${L_CAND:?}" "${L_MARK:?}" "${L_TESTED:?}"
 scr="$(mktemp -d "$G5_SCRATCH/large.XXXXXX")"; mkdir -p /tmp/g5install
 procs="${L_PROCS:-16}" thr="${L_THREADS:-16}" n="${L_EVENTS:-1024}"
 [ $((n % procs)) = 0 ] || { echo "L_EVENTS is not a multiple of L_PROCS"; exit 2; }
-b=bo-pgo-tls-name; tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
+b="$(tar -tf "${G5_PROD_TAR:?}" | cut -d/ -f1 | sort -u | sed -n 's/-g4$//p')"; [ -n "$b" ] || { echo "no Geant4 in $G5_PROD_TAR"; exit 2; }
+tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
 [ -d /tmp/g5install/$b-g4 ] || tar -xf "${G5_PROD_TAR:?}" -C /tmp/g5install || exit 1
 [ -d /tmp/g5install/$b-dd4hepmt ] || tar -xf "${G5_PROD_MT_TAR:?}" -C /tmp/g5install || exit 1
 export G5_G4_PREFIX=/tmp/g5install/$b-g4 G5_DD4HEP_PREFIX=/tmp/g5install/$b-dd4hepmt
@@ -56,8 +57,9 @@ pool() { # pool <ref|cand> <file tag> <input> <seed> <options>
     local t="$2_$1" kind="$1" in="$3" seed="$4"; shift 4; stamp "pool $t: $procs x $thr, $n events, options: $*"
     G5_PRELOAD="$preload" bench throughput --input "$in" --result "$scr/pool_$t.json" --out-dir "$scr/$t" --procs "$procs" --threads "$thr" \
         --events-per-proc $((n / procs)) --seed "$seed" --keep-output "$@" > "$scr/pool_$t.log" 2>&1
-    (cd "$scr/$t" && grep -H "G5_WINDOW\|G5_NULLFIELD\|G5_SLAB_WALK [gn].*tracks\|G5_ELECTRON_MANAGER\|G5_ZERO_FIELD\|G5_DDSIM_DONE" w*/log.txt) > "$res/logs_$t.txt"
+    (cd "$scr/$t" && grep -H "G5_WINDOW\|G5_NULLFIELD\|G5_SLAB_WALK [gn].*tracks\|G5_ELECTRON_MANAGER\|G5_ZERO_FIELD\|G5_READOUT\|G5_LIBS\|G5_DDSIM_DONE" w*/log.txt) > "$res/logs_$t.txt"
     [ "$(grep -c "G5_DDSIM_DONE rc=0" "$res/logs_$t.txt")" = "$procs" ] || { stamp "pool $t: a worker failed"; tail -qn 3 "$scr/$t"/w*/log.txt | head -40; exit 1; }
+    [ "$(grep -c "G5_LIBS geant4=$G5_G4_PREFIX/lib dd4hep=$G5_DD4HEP_PREFIX/lib" "$res/logs_$t.txt")" = "$procs" ] || { stamp "pool $t: not the libraries of $b"; exit 1; }
     local on; on="$(grep -l -- "$L_MARK" "$scr/$t"/w*/log.txt | wc -l)"
     [ "$on" = "$([ "$kind" = cand ] && echo "$procs" || echo 0)" ] || { stamp "pool $t: the tested option was on in $on workers"; exit 1; }
     inimage bash -c 'set -o pipefail; ls "$0"/*/edm4hep.root | xargs -P 16 -I{} sh -c "python3 $1/bitwise.py fingerprint {} -o {}.fp.json > /dev/null" \
