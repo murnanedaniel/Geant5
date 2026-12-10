@@ -56,6 +56,69 @@ that. In one event the draws of stock and walk agree for the first 208,835 photo
 we shifted the start of every photon and neutron in stock Geant4 by one part in 2^52: that run differs after 24,067
 points. The walk therefore has to pass the statistical gate.
 
+### Time
+
+Both arms use the stack of PR 55 with the time limit on tracks (job 62937065). They run the same 256 events on one node,
+with one thread per process. The ratio is the CPU time of the event loop over that of the stack with the limit only.
+
+| Walk | CPU time ratio | Mean log ratio |
+|---|---|---|
+| photons | 0.896 | -0.110 ± 0.003 |
+| photons and neutrons | 0.869 | -0.142 ± 0.004 |
+| both, against photons only | 0.970 | -0.032 ± 0.003 |
+
+This is a screen of 8 events per
+process. We have no long run with a full node yet, so these ratios are not node-milliseconds per event.
+
+### Gate on 8 runs
+
+The candidate has both walks and the limit, the reference is stock Geant4. The readout window is applied to both after
+Geant4. The sample has 10,240 events (jobs 62937543 and 62938030).
+
+| Verdict at the threshold of decision 0003 | Quantities |
+|---|---|
+| fail | 0 |
+| pass | 2 |
+| unresolved | 64 |
+
+Only 4 quantities have the precision to pass with this sample. This is not a pass of the gate.
+
+A candidate that ran without its options would be stock and would look good here. `bench/gate/options_active.py`
+therefore checks every run, and the gate job fails without it. In all 8 runs:
+
+- The logs count at least 397 million photon walks and 54 million neutron walks.
+- In the first 64 events no tracker hit is later than the limit by more than 0.5 ns. The same events of stock have more
+  than 33,000 such hits.
+- The Geant4-level quantities differ from stock in at least 1,278 of 1,280 events.
+
+### Walk against limit only
+
+The readout window study has the same 8 runs with the limit and without the walk (job 62936784). That separates the two
+changes:
+
+| Comparison | Quantities beyond 2 s.e. (of 66) | Calorimeter cells | Calorimeter energy | Photon PFOs |
+|---|---|---|---|---|
+| walk and limit, against stock | 4 | -0.11 ± 0.07% | -0.04 ± 0.06% | -0.28 ± 0.13% |
+| limit only, against stock | 0 | +0.03 ± 0.07% | +0.06 ± 0.06% | -0.04 ± 0.13% |
+| walk and limit, against limit only | 6 | -0.14 ± 0.07% | -0.11 ± 0.06% | -0.25 ± 0.12% |
+
+The shifts of about 2 standard errors come with the walk. The 66 quantities are correlated, so 6 of them can be one
+fluctuation. A small bias is not excluded at this size of sample.
+
+### Rule for the next 72 runs
+
+Written on 2026-12-09, before any of these runs was made. The first 8 runs suggested the question, so the answer comes
+from the 72 new runs alone.
+
+- The quantities are `calo_cells` and `pfos_photon`, walk and limit against limit only, paired by event. The other 64 are
+  reported and do not enter this decision.
+- A shift is found if it is more than 2.24 standard errors from zero. This is a two-sided 5% for the pair of tests.
+- The interval is the shift ± 2.24 standard errors. Inside ±0.1% the walk is acceptable for this quantity, also
+  if a shift is found, and the page states the shift. Completely outside ±0.1% the walk fails. Anything else is unresolved.
+- The precision expected from the first 8 runs is 0.023% for the cells and 0.040% for the photon PFOs.
+- The usual 66 quantities against stock are evaluated for the 72 runs and for all 80, in separate tables. The
+  values of these two quantities for all 80 runs carry the selection of the first 8 and are marked so.
+
 ## Range rejection of electrons: dropped
 
 EGSnrc can stop a charged particle and deposit its energy when its range is below the distance to the nearest region
