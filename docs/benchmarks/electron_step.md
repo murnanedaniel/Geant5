@@ -1,0 +1,145 @@
+# A lean step loop for electrons and positrons
+
+e- and e+ make 62% of the Geant4 steps of the production stack ([next targets](next_targets.md)). The option `--electron-manager lean`
+gives them a tracking manager of their own (`G5ElectronManagerPhysics` in `bench/plugin`). It calls the same Geant4 processes in the
+same order, with the same random numbers, and leaves out the calls whose result is known beforehand. The output was bit-identical to
+the same run without it in every comparison below.
+
+In the official configuration, which has the slab walk but no time limit and no null field, it saves about 2% of the Geant4 CPU time. The saving of
+node time is unresolved at full length: one pair of long pools gave 0.4%, and short pools gave 2.8 ± 0.6% ([Time](#time)).
+This is stage one of X25 in the [idea register](../ideas.md). Result files are in `results/electron-step-2026-12-09/`.
+
+## What is left out
+
+Geant4 asks every process of a particle for a step length at every step. The lean loop leaves out 62% of these calls for e- and e+.
+We read the code of Geant4 11.3.2 for each of them:
+
+| Left out | Condition | Why the result is the same |
+|---|---|---|
+| Discrete step length of multiple scattering | always | it only returns the largest number |
+| Discrete step length of Transportation | always | the same. Its request to act after every step is kept: the loop always calls it |
+| `StepLimiter`, `UserSpecialCut` | the volume has no user limits | both read only these limits and return the largest number without them |
+| `CoulombScat` (single scattering) | below the energy at which its models start, 100 MeV | it returns the largest number without a random number. It also selects a model and clears its counter, and the next track starts with a cleared counter |
+| `electronNuclear`, `positronNuclear` | the track started below 100 MeV, or the process itself has returned the largest number below 100 MeV | see below |
+| Second update of the track at the end of the step | always | between the two updates only the status of the track changes, and the loop sets it |
+| Verbose output, regional stepping actions | always | not used here. The run stops if a region has a stepping action |
+
+A process that is left out because of the energy stays out until the end of the track, because the energy of an e- or e+ does not
+rise along it. The run stops with an error if such a process is out and the energy is back at its limit. The counters of all processes are cleared at the start of the next track. Steps of particles
+at rest use the code of Geant4.
+
+The loop checks its assumptions when the first track arrives: the order of the processes, that Transportation is the last to limit the
+step and the first to act, and that the nuclear cross section of every material is zero at six energies from 0.1 to 100 MeV. It stops
+the run if any other discrete process asks to act at every step.
+
+The loop does not update the copies of the current process and volume that the stepping manager of Geant4 keeps. The step and
+the track are complete. A user action that reads these copies would need a change.
+
+### The nuclear process
+
+The first version left `electronNuclear` and `positronNuclear` out at every step below 100 MeV, because their cross section is zero there.
+That was wrong. For charged particles `G4HadronicProcess` computes the cross section again only after the energy has dropped
+by a factor 0.8 or the material has changed. A track that comes from above 100 MeV can therefore keep a positive cross section
+down to about 80 MeV, and Geant4 lets it interact.
+
+Every step of 16 events agreed with that version. In whole events it changed 4 of 256 (job 62945159). In both groups of events
+that failed with one thread, `positronNuclear` proposed the length of the first step that differed (job 62945739). Now the
+process is asked until it has returned the largest number itself.
+
+## Identity
+
+A step is compared in its track, length, safety, number, next volume and a hash of the state after it (position, energies, times,
+secondaries and the random engine). Whole events are compared in all collections, bit for bit (`bench/gate/bitwise.py`).
+
+| Test of the corrected version | Options on both sides | Sample | Differences | Job |
+|---|---|---|---|---|
+| Every e- and e+ step, one thread | limit, walk and null field | 16 events, 40,525,050 steps | 0 | 62945739 |
+| Every e- and e+ step, one thread | none | 16 events, 45,234,239 steps | 0 | 62945739 |
+| Every e- and e+ step of the two groups that had failed | limit, walk and null field | 8 events, 32,841,210 steps | 0 | 62945739 |
+| Whole events, one thread | limit, walk and null field | 256 events | 0 | 62945739 |
+| Whole events, 16 x 16 | limit, walk and null field | 256 events | 0 | 62945739 |
+| Whole events, 16 x 16 | limit, walk and null field | 4,096 events | 0 | 62946113, 62947052 |
+| Whole events, 16 x 16 | walk (official) | 4,096 events | 0 | 62947131 |
+| Every e- and e+ step, one thread, job script as committed | walk (official) | 2 events, 7,989,515 steps | 0 | 62949122 |
+| Whole events, one thread and 16 x 16, job script as committed | walk (official) | 16 events each | 0 | 62949122 |
+| Every step and the whole event, every 20th secondary suspended once | none | 1 event, 26,401 suspended tracks | 0 | login node |
+
+The 4,096 events are not among the golden events. Each of the two rows excludes a rate of differing events above 0.073% at 95%.
+This takes the events as independent and alike the production. Both rows use the same generated events. The official row matters most: without the null field, e- and e+ in the calorimeters go through the
+field propagator.
+
+The first comparison on 4,096 events was not valid: we had set the lean run with the null field against a run without it, and
+the null field is not bit-identical. Since then `bench/gate/same_options.py` reads the options of both runs from the lines that their
+workers print, and the job scripts stop if anything but the tested option differs. In the job 62947132 this check only printed its
+result: the four lean pools passed it, and the four pools without the loop have the same options in their logs.
+
+In the step comparison both sides use our tracking manager, one with the step of Geant4 and one with the lean step. Only the
+comparisons of whole events are against Geant4's own tracking.
+
+## Time
+
+Four pools with and four without the lean loop, one after the other on one node, 1,024 events per pool at 16 x 16, start-up
+left out:
+
+| Options on both sides | Node-ms per event, without | With | Change of node time | Change of CPU time | Job |
+|---|---|---|---|---|---|
+| walk (official) | 148.74 | 144.62 | -2.8 ± 0.6% | -2.1 ± 0.4% | 62947132 |
+| limit, walk and null field | 97.73 | 95.03 | -2.8 ± 0.1% | -2.7 ± 0.2% | 62946111 |
+
+The errors are one standard error of the change, from the spread of the four pools. They do not include a difference between nodes.
+
+The long run has 1,024 events per worker. One pool without the option and one with it ran on the same node (job 62948023):
+
+| Walk (official) on both sides, per event | Without | With | Change |
+|---|---|---|---|
+| Node time, with start-up (ledger) | 142.7 node-ms | 142.1 node-ms | -0.4% |
+| Node time, without start-up | 138.3 node-ms | 137.2 node-ms | -0.8% |
+| CPU time of the event loop | 34.06 s | 33.41 s | -1.9% |
+
+The CPU saving agrees with the short pools. The saving of node time is unresolved: with one pool each, the long run gives no error for the change.
+
+The threads were busy for 96.2% of the event loop without the option and for 95.1% with it. We estimated the split of the rest from the stored times of each worker
+(`bench/thread_time.py`), in seconds of thread time per event. A wait can be inside an event or between two events:
+
+| Long run | CPU | Wait in the loop | Start and end of the loop | Largest wait of one worker |
+|---|---|---|---|---|
+| Without the option (62948023) | 34.06 | 0.25 | 1.11 | 0.37 |
+| With the option (62948023) | 33.41 | 0.65 | 1.06 | 1.73 |
+| No walk (62943469) | 38.56 | 0.68 | 1.33 | 1.76 |
+| Walk (62943469) | 33.68 | 0.50 | 1.06 | 1.04 |
+| Walk, limit and null field (62943469) | 22.24 | 0.25 | 0.74 | 0.46 |
+
+Start and end of the loop take the same share in both pools, so the extra wait is in between, and most of it in a part of the workers. Five workers with the option waited for
+more than 1 s per event. Six waited for about 0.2 s, as most workers did without the option. The slowest configuration of the table also has workers above 1 s, and
+the fastest has none. Over these five pools the wait did not grow as the CPU time per event fell. The pair with and without the option alone went the other way. The stored times can
+not tell a lock from a thread that did not get a core. The times of each event would show more, but they were not kept.
+
+In the short pools with 64 events per worker, the threads are busy for only 80% of the loop. Each thread has only four events, so the first and the last events weigh more in their node time.
+
+Three long runs of the official configuration without the option, start-up included:
+
+| Job | Node-ms per event |
+|---|---|
+| 62943469 | 143.9 |
+| 62946725 | 140.0 |
+| 62948023 | 142.7 |
+
+They differ by up to 2.8%, so small changes have to be measured within one job.
+
+## Where e- and e+ spend the time now
+
+The profile of the next-targets page was made with the null field. We repeated it in the official configuration with the lean
+loop (job 62947216). In 129 threads the samples lost their outer frames, and we do not know why. The shares come from the 144 threads without this
+fault. The innermost function is known in both groups, and its shares agree within 0.25 points for every function.
+
+| Group | % of the event loop |
+|---|---|
+| Field propagator in the calorimeters and the muon system, all charged particles | 12.0 |
+| of which field value | 3.2 |
+| of which Runge-Kutta stepper | 3.3 |
+| of which chord finder and driver | 2.1 |
+| of which the propagator itself, intersection locator and navigation | 3.4 |
+| Navigation of e- and e+ in the ECals, all parts | 3.2 |
+
+The magnetic field is exactly zero in these volumes, and the propagator integrates all the same. This is the target of the
+next stage, in the idea register as X34.

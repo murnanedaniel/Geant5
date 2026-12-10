@@ -22,6 +22,7 @@ Benchmark hooks (off by default, so the default run is the unmodified reference)
 Time limit for the readout window of decision 0010 (off by default):
   --late-limit NS       stop every track past this retarded time
   --late-observe NS     stop nothing, but print every tracker hit that the limit would cut short
+  --readout-window NS   write only the hits and particles inside the readout window
 Other test modes:
   --gun PARTICLE        particle gun in place of the HepMC3 input (single-particle battery)
 Physics configurations under test (docs/benchmarks/calo_steps.md), off by default:
@@ -66,6 +67,11 @@ def parse_args(argv=None):
                          "predicted and compared with the stock run (shadow), track starts shifted by a rounding error (nudge)")
     ap.add_argument("--slab-walk-log", default=None, metavar="DIR",
                     help="test of --slab-walk: write every interaction point and the state of the random engine")
+    ap.add_argument("--electron-manager", choices=["lean", "stock"], default=None,
+                    help="e- and e+ with the step loop of G5ElectronManagerPhysics of bench/plugin (docs/ideas.md, X25); "
+                         "stock is a test: the same manager with the step of Geant4")
+    ap.add_argument("--electron-trace", default=None, metavar="DIR",
+                    help="test of --electron-manager: write length, safety, next volume and a hash of the state for every step")
     ap.add_argument("--range-census", default=None, metavar="DIR",
                     help="shadow census of electron range rejection and of random numbers at neutral boundary steps "
                          "(G5RangeCensusAction of bench/plugin)")
@@ -75,6 +81,10 @@ def parse_args(argv=None):
                     help="change nothing, but print every tracker hit that --late-limit NS would cut short")
     ap.add_argument("--late-defer", action="store_true",
                     help="test mode of --late-limit: track those tracks after all others instead of stopping them")
+    ap.add_argument("--readout-window", type=float, default=0.0, metavar="NS",
+                    help="remove every hit, contribution and particle past this retarded time before the event is written "
+                         "(G5ReadoutAction of bench/plugin; same output as bench/window/readout_window)")
+    ap.add_argument("--time-output", action="store_true", help="change nothing, but time the output action (G5ReadoutAction with no window)")
     ap.add_argument("--suspend-test", type=int, default=0, metavar="N",
                     help="test of truth bookkeeping: suspend every N-th secondary track once with fSuspendAndWait "
                          "(G5SuspendTestAction of bench/plugin); not a physics run")
@@ -210,7 +220,7 @@ def build(a):
     if a.slab_walk and (a.hepem or a.suspend_test):
         raise SystemExit("--slab-walk is not tested with --hepem or --suspend-test")
     if (a.bench_json or a.kill_calo or a.suspend_test or a.slab_trace or a.late_limit > 0 or a.late_observe > 0
-            or a.slab_walk or a.range_census):
+            or a.slab_walk or a.range_census or a.electron_manager or a.readout_window > 0 or a.time_output):
         # Load the plugin library here, in the main thread. Left to the plugin service, the
         # first load happens inside the worker threads and the run can hang before the
         # first event.
@@ -235,6 +245,22 @@ def build(a):
             kernel.physicsList().adopt(ph)
 
         sim.physics.setupUserPhysics(setup_slab_walk)
+    if a.electron_trace and not a.electron_manager:
+        raise SystemExit("--electron-trace needs --electron-manager")
+    if a.electron_manager:
+        if a.hepem:
+            raise SystemExit("--electron-manager and --hepem both replace the tracking of e- and e+")
+        if a.electron_trace:
+            os.makedirs(a.electron_trace, exist_ok=True)
+        benchlib.g5_electron_manager(int(a.electron_manager == "lean"), a.electron_trace.encode() if a.electron_trace else None)
+
+        def setup_electron_manager(kernel):
+            from DDG4 import PhysicsList
+            ph = PhysicsList(kernel, "Geant4PhysicsList/G5ElectronManager")
+            ph.addPhysicsConstructor(str("G5ElectronManagerPhysics"))
+            kernel.physicsList().adopt(ph)
+
+        sim.physics.setupUserPhysics(setup_electron_manager)
     if a.kill_calo:
         # First in the stepping sequence. Setting sim.action.step again appends.
         sim.action.step = ("G5KillCaloAction/G5KillCalo", {})
@@ -243,6 +269,11 @@ def build(a):
         late = {"Limit": a.late_limit, "Defer": int(a.late_defer)}
         sim.action.step = ("G5WindowStepAction/G5WindowStep", late)
         sim.action.stack = ("G5WindowStackAction/G5WindowStack", late)
+    if a.readout_window > 0 and 0 < a.late_limit < a.readout_window:
+        raise SystemExit("--late-limit must not be below --readout-window")
+    if a.readout_window > 0 or a.time_output:
+        # DDSim adds its output action after these, so it sees the event with the late items removed.
+        sim.action.event = ("G5ReadoutAction/G5Readout", {"Window": a.readout_window})
     if a.range_census:
         os.makedirs(a.range_census, exist_ok=True)
         sim.action.step = ("G5RangeCensusAction/G5RangeCensus",
@@ -308,6 +339,9 @@ def main(argv=None):
         ctypes.CDLL("libGeant5Bench.so").g5_window_report()
     else:
         print("G5_WINDOW off", flush=True)
+    if a.readout_window > 0 or a.time_output:
+        import ctypes
+        ctypes.CDLL("libGeant5Bench.so").g5_readout_report()
     if a.late_observe > 0:
         import ctypes
         ctypes.CDLL("libGeant5Bench.so").g5_window_observe_report()

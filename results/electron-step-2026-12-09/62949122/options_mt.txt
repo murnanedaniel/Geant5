@@ -1,0 +1,2 @@
+{"run 1": {"workers": 16, "events, threads": ["1", "16"], "time_limit": "off", "slab_walk gamma": true, "slab_walk neutron": true, "electron_manager e-": null, "electron_manager e+": null, "null_field": []}, "run 2": {"workers": 16, "events, threads": ["1", "16"], "time_limit": "off", "slab_walk gamma": true, "slab_walk neutron": true, "electron_manager e-": "lean", "electron_manager e+": "lean", "null_field": []}, "differ": ["electron_manager e+", "electron_manager e-"]}
+OPTIONS: only electron_manager e+, electron_manager e- differs
