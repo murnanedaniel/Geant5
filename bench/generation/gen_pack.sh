@@ -29,13 +29,22 @@ t0=$(date +%s)
 mkdir -p "$local/template" "$out"
 tar --no-same-owner -xzf "$tarball" -C "$local/template"
 tpl="$(dirname "$(dirname "$(ls "$local"/template/*/bin/generate_events | head -1)")")"
+# The PDF set of the shower (gen_node.sh has checked the file). It is installed before any run starts.
+source "$here/pdfset.env"
+pdfdir="$(ls -d /spack/opt/spack/linux-x86_64/lhapdf-*/share/LHAPDF | head -1)"
+if [ ! -d "$pdfdir/$G5_PDFSET_NAME" ]; then
+    tar --no-same-owner -xzf "$local/pdfset.tar.gz" -C "$local" && mv "$local/$G5_PDFSET_NAME" "$pdfdir/" \
+        || { echo "PDF set not installed in $pdfdir" >&2; exit 3; }
+fi
+echo "PDF set $G5_PDFSET_NAME in $pdfdir, $(ls "$pdfdir/$G5_PDFSET_NAME" | wc -l) files"
 echo "{\"t_pack_start\": $t0, \"t_template_ready\": $(date +%s.%N)}" > "$out/pack.json"
 
 slot() {
     local s=$1 k=$1
     while [ $(( $(date +%s) - t0 )) -lt "$window" ] && [ "$k" -lt "$max_runs" ]; do
         bash "$here/gen_run.sh" "$tpl" "$local/run_$k" "$out/run_$k" "$events" $((seed0 + k)) \
-            "$cores" "$nevt_job" "$shower_jobs"
+            "$cores" "$nevt_job" "$shower_jobs" \
+            || { echo "run $k failed, see $out/run_$k/failed; slot $s starts no other run" >&2; touch "$local/failed"; return; }
         k=$((k + slots))
     done
 }
@@ -45,3 +54,4 @@ for ((s = 0; s < slots; s++)); do
 done
 wait
 rm -rf "$local/template"
+[ ! -e "$local/failed" ] || exit 4

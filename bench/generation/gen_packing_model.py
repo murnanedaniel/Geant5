@@ -3,9 +3,11 @@
 
     gen_packing_model.py <run dir of job 62945517>
 
-Assumption: cap full-speed threads of throughput at 128 busy threads and smt at 256. Four pairs are printed.
+Assumptions: the throughput of the node is cap full-speed threads at 128 busy threads and smt at 256 (four pairs are printed), the
+recorded CPU of a channel job was taken on a full node, collection and shower are one thread each, and a pack has 20 s of overhead.
+Every layout is averaged over 24 starting points in the list of the 48 runs, so all layouts see the same work.
 """
-import json,glob,tarfile,re,heapq,random,sys
+import json,tarfile,re,heapq,sys
 O=sys.argv[1].rstrip('/')+'/'; runs=[]
 for b in ('o3_n0','o3_n1','o3_n2'):
     for k in range(16):
@@ -14,13 +16,16 @@ for b in ('o3_n0','o3_n1','o3_n2'):
             for m in t:
                 if m.name.endswith('log_MINT2.txt'):
                     x=t.extractfile(m).read().decode(errors='replace'); w=re.findall(r'Time in seconds:\s*(\d+)',x); c=re.findall(r'Time spent in Total\s*:\s*([-0-9.Ee+]+)',x)
-                    if w and c: J.append((m.mtime-int(w[-1]),float(c[-1])))
+                    if not w or not c: sys.exit('no time in %s of %s'%(m.name,d))
+                    J.append((m.mtime-int(w[-1]),float(c[-1])))
+        assert J, d
         J.sort(); m=r['marks']; runs.append(([c for _,c in J],m['shower_start']-m['me_end'],m['run_complete']-m['shower_start'],r['events_out']))
-def node(slots,cores,nrun,cap,smt,seed=0):
+def state_left(state): return [k for k in state if state[k]['jobs'] or state[k]['left']]
+def node(slots,cores,nrun,cap,smt,first=0):
     """cap: throughput in full-speed threads at 128 busy threads, smt: the same at 256."""
     full=smt/256.0
     def rate(n): return 1.0 if n<=0 else (min(1.0,cap/ n) if n<=128 else (cap+(smt-cap)*(min(n,256)-128)/128.)/n)
-    rnd=random.Random(seed); order=[rnd.randrange(48) for _ in range(nrun)] if nrun>48 else list(range(nrun))
+    order=[(first+i)%48 for i in range(nrun)]
     q=list(range(nrun)); ev=sum(runs[i][3] for i in order); v=0.0; t=0.0; H=[]; n=0; state={}; timers=[]; c=0
     def push(run,work,kind):
         nonlocal n,c; heapq.heappush(H,(v+work,c,run,kind)); c+=1; n+=1
@@ -38,9 +43,12 @@ def node(slots,cores,nrun,cap,smt,seed=0):
             elif s['left']==0: push(k,runs[order[k]][1],'collect')     # serial parts ran on a nearly idle node
         elif kind=='collect': push(k,runs[order[k]][2],'shower')
         elif q: kk=q.pop(0); start(s['slot'],kk); fill(kk)
+    assert not state_left(state), 'unfinished runs'
     return (t+20)*1000/ev,t
 if __name__=='__main__':
     for cap,smt in ((100,110),(90,110),(110,110),(80,120)):
-        print('model cap128 %d, 256 %d'%(cap,smt)); base=None
-        for s,c,n in ((16,16,16),(16,16,32),(16,16,64),(18,16,18),(20,16,20),(20,16,40),(24,16,24),(24,16,48),(24,16,96),(32,8,32),(32,16,32),(32,16,64),(40,8,40)):
-            x,t=node(s,c,n,cap,smt); base=base or x; print('   %2d slots x %2d cores, %2d runs: %.2f node-ms, %5.0f s, %+.1f%%'%(s,c,n,x,t,100*(x/base-1)))
+        print('cap128 %d, 256 %d (one thread of a full node: %.2f of its speed alone)'%(cap,smt,smt/256)); base=None
+        for s,c in ((16,16),(18,16),(20,16),(24,16),(32,8),(32,16)):
+            # waves that start at traces 0, 16, 32 and so on use every one of the 48 runs equally often
+            r=[node(s,c,s,cap,smt,f) for f in range(0,48,2)]; x=sum(a for a,_ in r)/len(r); base=base or x
+            print('   %2d runs x %2d cores: %.2f node-ms, wave %5.0f s, %+.1f%%'%(s,c,x,sum(b for _,b in r)/len(r),100*(x/base-1)))

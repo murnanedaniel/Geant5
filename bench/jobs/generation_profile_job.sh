@@ -30,7 +30,8 @@ off="$(python3 -c 'import time; print("%.6f" % (time.time() - time.monotonic()))
 stamp "pack $slots x $cores x $events, $freq Hz, $mm buffer pages"
 perf record -e cycles:u -F "$freq" -k CLOCK_MONOTONIC -m $mm -o "$scr/perf.data" -- \
     bash "$gen/gen_node.sh" profile "$res/pack.json" "$tarball" "$out/pack" "$slots" "$cores" "$events" "$seed" 60 50 1 "$slots" > "$res/perf_record.log" 2>&1
-stamp "pack rc=$?, perf data $(stat -c %s "$scr/perf.data") bytes"
+rc=$?; stamp "pack rc=$rc, perf data $(stat -c %s "$scr/perf.data") bytes"
+[ "$rc" = 0 ] && python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(d["runs_failed"]!=[] or d["runs_ok"]!=int(sys.argv[2]))' "$res/pack.json" "$slots" || { stamp "pack incomplete, no profile"; exit 1; }
 for k in "$out"/pack/run_*; do mkdir -p "$res/runs/$(basename "$k")"; cp "$k"/{run.json,time.txt} "$res/runs/$(basename "$k")/"; done
 cp "$out/pack/node_samples.txt" "$out/pack/node.json" "$res/"
 # Objects by path: the process executables from the template, everything else from the image.
@@ -42,12 +43,14 @@ G5_MOUNTS="$scr" "$repo/stack/run_in_image.sh" bash "$repo/bench/telemetry/make_
 read -r lo hi < <(python3 - "$res/runs" "$off" <<'P'
 import glob, json, sys
 m = [json.load(open(f))["marks"] for f in glob.glob(sys.argv[1] + "/run_*/run.json")]; o = float(sys.argv[2])
-print(max(x["me_start"] for x in m) - o, min(x["me_end"] for x in m) - o)
+lo, hi = max(x["me_start"] for x in m) - o, min(x["me_end"] for x in m) - o
+if lo < hi: print(lo, hi)
 P
 )
+[ -n "${hi:-}" ] || { stamp "no window in which every run generates events"; exit 1; }
 stamp "window $lo $hi"
-perf script -i "$scr/perf.data" --symfs "$scr/symfs" --ns -F comm,time,ip,sym,dso 2> "$res/perf_script.err" | python3 "$gen/gen_fold_perf.py" --lo "$lo" --hi "$hi" --out "$res/counts.tsv" || exit 1
+perf script -i "$scr/perf.data" --symfs "$scr/symfs" --ns -F comm,time,ip,sym,dso 2> "$res/perf_script.err" | python3 "$gen/gen_fold_perf.py" --lo "$lo" --hi "$hi" --out "$res/counts.tsv" || { stamp "profile not folded"; exit 1; }
 gzip -f "$res/counts.tsv"; head -c 2000 "$res/perf_script.err" > "$scr/e" && mv "$scr/e" "$res/perf_script.err"
 # Per-event summaries, then the HepMC file of a run is dropped. A run whose summary is not complete keeps its file.
-bash "$gen/gen_summarise.sh" "$out/pack" "$res/summaries" "${PROF_ID:-0}" > "$res/summaries.log" 2>&1 < /dev/null || stamp "summaries incomplete"
+bash "$gen/gen_summarise.sh" "$out/pack" "$res/summaries" "${PROF_ID:-0}" > "$res/summaries.log" 2>&1 < /dev/null || { stamp "summaries incomplete"; exit 1; }
 stamp "job done"

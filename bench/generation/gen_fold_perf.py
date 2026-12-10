@@ -22,4 +22,5 @@ for l in sys.stdin:
 with open(a.out, "w") as f:
     f.write("# samples=%d unparsed=%d window=%.1f s\n" % (n, bad, a.hi - a.lo))
     for k, v in sorted(c.items(), key=lambda x: -sum(x[1])): f.write("%d\t%d\t%s\n" % (v[0], v[1], "\t".join(k)))
+if a.lo >= a.hi or not sum(v[0] for v in c.values()) or bad > 0.01 * n: sys.exit("no usable profile: window %.1f s, %d samples in it, %d of %d lines unparsed" % (a.hi - a.lo, sum(v[0] for v in c.values()), bad, n + bad))
 print("samples %d, unparsed %d, in the window %d" % (n, bad, sum(v[0] for v in c.values())))

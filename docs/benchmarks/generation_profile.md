@@ -2,17 +2,20 @@
 
 WP3, measured on 2026-12-10. The process is the golden one, rebuilt with Ninja and compiled at `-O3`
 ([generation on the whole node](generation_packed.md#compiler-options)). One node holds 16 runs of 16 cores side by side.
-Only changes that keep every event are measured here. The table of targets also names changes that need a gate or a ruling.
+The two changes measured here keep the parton events identical as printed, for the seeds we compared. The table of targets also
+names changes that need a gate or a ruling.
 
 ## Result
 
-- The channel jobs of MadGraph hold 99.3% of the CPU. Tree-level matrix elements are most of it, and the loops are 10%.
-- Wider vector instructions without fused multiply-add (`-O3 -march=znver3 -ffp-contract=off`) keep every parton event of the
-  `-O3` build. They save 4.6% of the node time on the node where both builds completed.
-- With half as many runs again on the node, the same build saves another 2.5% on average over two nodes. The cost is then
+- The channel jobs of MadGraph hold 99.3% of the CPU used. Tree-level matrix elements are most of it, and the loops are 10%.
+- The flags `-O3 -march=znver3 -ffp-contract=off` switch fused multiply-add off. All parton events we compared with the `-O3`
+  build are identical as printed. The node time is 4.6% lower on the one node where both builds completed.
+- With 24 runs on the node in place of 16, the same build costs another 2.6% less, as a mean of two nodes. That is
   26.4 node-ms per event.
+- One of the six packs lost its shower in all 16 runs, because a download of a PDF set was damaged. It was a pack of the `-O3`
+  reference. The set is now installed once per pack from a checked local file.
 - The channel weight computes the same Born matrix element twice for part of the points. Copying the repeated ones is the next
-  exact change to measure.
+  candidate.
 
 ## Correction to the first profile
 
@@ -21,51 +24,59 @@ container file system. Both are wrong. With a requested frequency `perf` adapts 
 short processes get many samples per second of CPU, and we had not recorded the periods. The CPU counters of the runs say
 something else:
 
-| Share of the CPU of the node | Three `-O3` packs of job 62945517 |
-|---|---|
-| All processes of the 16 runs | 99.8% |
-| Channel jobs of MadGraph (`madevent_mintMC`), by their own timers | 99.3% |
+| Share of the CPU time used on the node, `-O3`, job 62945517 | Node 0 | Node 1 | Node 2 |
+|---|---|---|---|
+| All processes of the 16 runs | 99.8% | 99.8% | 99.8% |
+| Channel jobs of MadGraph (`madevent_mintMC`), by their own timers | 99.3% | 99.3% | 99.3% |
+| CPU time used, of the 256 hardware threads | 90% | 89% | 89% |
 
-So no CPU is to be gained in scripts, Python or the file system. Shares between functions of `madevent_mintMC` are not
-affected, because its jobs run for minutes with a settled period. Only those are used below.
+So scripts, Python and the file system hold less than 1% of the CPU used. The time spent waiting is in the
+node-time table below. Within `madevent_mintMC` we still use the samples to rank functions, because its jobs run for minutes.
+The shares there are shares of samples, and without the recorded periods they are only close to shares of CPU.
 
 ## Ranked table by task
 
-MadGraph times its own tasks in every channel job. The sums are over all channel jobs of the 16 runs of one node.
+MadGraph times its own tasks in every channel job. The table has the mean of three nodes of job 62945517, each the sum over
+the channel jobs of 16 runs (`bench/generation/gen_task_timers.py`, `task_timers_62945517.json`).
 
 | Task | `-O3` | `-O3 -march=znver3` |
 |---|---|---|
-| Real emission matrix elements | 37.5% | 36.2% |
-| N-body prefactor | 20.8% | 19.6% |
-| Counterterms | 15.7% | 15.0% |
-| Virtual matrix elements (loops) | 9.9% | 12.0% |
-| Integrated counterterms | 7.7% | 7.6% |
+| Real emission matrix elements | 37.2% | 35.9% |
+| N-body prefactor | 20.7% | 19.4% |
+| Counterterms | 15.6% | 14.9% |
+| Virtual matrix elements (loops) | 10.5% | 12.7% |
+| Integrated counterterms | 7.7% | 7.5% |
 | FxFx clustering | 3.7% | 4.6% |
 | Shower subtraction | 2.1% | 2.0% |
-| All other tasks | 2.6% | 3.0% |
+| All other tasks | 2.5% | 3.0% |
 
 One subprocess, gg to ttbar gg, holds 89% of this CPU.
 
 ## Ranked table by function
 
-Job 62950091, `perf` at 5 Hz per thread on a full node, share of the samples inside `madevent_mintMC` at `-O3`:
+Job 62950091, one full node with `-O3`, user-space samples at a requested 5 Hz per thread. The window is the 3,366 s in which all 16 runs generate
+parton events. The table is the distribution of the 4.37 million samples inside `madevent_mintMC`. The rules from symbol to group are
+in `bench/generation/gen_profile_groups.py`, and `prof_o3_functions.json` has the symbols of every group.
 
-| Functions | Share |
+| Functions | Share of samples |
 |---|---|
-| Helicity amplitudes (HELAS routines) | 55.3% |
-| Born and colour-linked Born matrix elements, colour sums | 17.7% |
-| Real emission matrix elements, colour sums | 7.8% |
-| Loop reduction (Ninja) | 5.4% |
-| Loop coefficients | 3.8% |
-| No symbol | 2.5% |
-| Clustering and scales | 2.0% |
-| Mathematical library | 1.6% |
+| Helicity amplitudes (HELAS routines) | 55.2% |
+| Born and colour-linked Born matrix elements, colour sums | 18.0% |
+| Real emission matrix elements, diagrams and colour sums | 7.8% |
+| Loop reduction (Ninja) | 5.5% |
+| Loop coefficients | 3.7% |
 | C library, dynamic loader, Fortran runtime | 2.6% |
-| Other | 1.2% |
+| No symbol | 2.5% |
+| Clustering and scales | 2.3% |
+| Mathematical library | 1.6% |
+| Other | 0.9% |
 
-The time goes into tree-level matrix elements. The loop reduction, which held the largest saving before, is now small.
+The samples are flat, so the HELAS routines are not assigned to the Born, the real emission or the loops that call them.
+The loop reduction, which held the largest saving before, is now small.
 
 ## Node time
+
+From the run logs of the same three nodes (`results/generation-o3-2026-12-10/62945517/split_o3_n*.json`):
 
 | node-ms per event at `-O3`, mean of three nodes | |
 |---|---|
@@ -74,6 +85,8 @@ The time goes into tree-level matrix elements. The loop reduction, which held th
 | Slot empty | 0.95 |
 | Shower and merging | 0.82 |
 | Collection of events, staging, shower set-up, copy | 0.30 |
+
+Useful work goes on in the second phase too, so the 2.4 node-ms of the second and third line are an upper limit for what better packing can save.
 
 ## What the N-body prefactor timer contains
 
@@ -93,93 +106,152 @@ full. For the first singular region of a point, the counterterm call repeats the
 one for the shower subtraction. A build that
 copies such repeated evaluations is the next change to measure (branch `wp3/generation-born`).
 
-## Wider vector instructions without fused multiply-add
+## Build without fused multiply-add
 
 Fused multiply-add changes the last digits of the events, and the build with it did not pass the gate
-([compiler options](generation_packed.md#compiler-options)). `-ffp-contract=off` switches it off and keeps the wider vector
-instructions. Plan: `bench/generation/o3vec.plan`.
+([compiler options](generation_packed.md#compiler-options)). `-ffp-contract=off` switches it off and keeps the rest of
+`-march=znver3`: other instructions, among them wider vectors, and tuning for this processor. We did not measure these parts separately. Plan: `bench/generation/o3vec.plan`.
 
 | Job, node | Build | Events out | node-ms per event | CPU of the channel jobs |
 |---|---|---|---|---|
 | 62960686, nid200037 | `-O3` | 129,730 | 28.84 | 851,517 s |
-| 62960686, nid200037 | `-O3`, wider vectors | 129,730 | 27.50 | 807,260 s |
+| 62960686, nid200037 | `-O3 -march=znver3 -ffp-contract=off` | 129,730 | 27.50 | 807,260 s |
 | 62960686, nid200038 | `-O3` | shower failed | no figure | 830,319 s |
-| 62960686, nid200038 | `-O3`, wider vectors | 129,586 | 26.73 | 785,725 s |
-| 62950091, nid200031 | wider vectors | 129,820 | 26.53 | |
-| 62950091, nid200031 | wider vectors and fused multiply-add | 129,958 | 23.35 | |
+| 62960686, nid200038 | `-O3 -march=znver3 -ffp-contract=off` | 129,586 | 26.73 | 785,725 s |
+| 62950091, nid200031 | `-O3 -march=znver3 -ffp-contract=off` | 129,820 | 26.53 | |
+| 62950091, nid200031 | `-O3 -march=znver3` | 129,958 | 23.35 | |
 
-The CPU is lower by 5.2% on the first node and by 5.4% on the second. The ledger row is the mean of the two nodes of job
-62960686, 27.1 node-ms per event.
+The node time is 4.6% lower, from the first node alone. The CPU of the channel jobs is lower by 5.2% on the first node and by 5.4% on the second. The ledger row
+has both nodes of job 62960686, 27.1 node-ms per event.
+
+A worker of the ledger convention is one generation run. It starts, runs and ends by itself, and the rule of 1,024 events per worker is there to
+spread that overhead. The smallest run of the four packs in the ledger rows has 7,992 events after the shower:
+
+| Pack | Runs | Events after the shower, smallest and largest run |
+|---|---|---|
+| `o3vec_n0` | 16 | 7,992 and 8,204 |
+| `o3vec_n1` | 16 | 8,004 and 8,180 |
+| `dense_n0` | 24 | 7,992 and 8,204 |
+| `dense_n1` | 24 | 8,004 and 8,180 |
 
 ### Identity
 
-On nid200037 all 280,000 parton records are identical as printed, optional weights included, and the 16 runs
-are equal after merging (summaries at four digits). In job 62950091 another 280,000 records are identical to those of the
-default build with the same seeds. The `<init>` blocks with the cross-sections are identical too. So this build needs no gate of its own.
+`bench/generation/gen_identical.py` compares two packs run by run and fails if a run, a record or a summary is missing or different.
+
+| Compared | Parton records identical as printed | `<init>` blocks | Merged events, equal summaries |
+|---|---|---|---|
+| `-O3` and the new build, nid200037, job 62960686 | 280,000 of 280,000 | 16 of 16 | 129,730 of 129,730 |
+| Default `-O` build (nid200069, job 62945517) and the new build (job 62950091) | 280,000 of 280,000 | 16 of 16 | 129,820 of 129,820 |
+
+A record is the text of the event in the LHE file, optional weights included. The summaries hold quantities of the event after shower
+and merging, and equal means within a relative 1e-4. The `-O3` build and the default build are accepted under decision 0007. The new
+build did not have a gate with the 17 quantities of its own. Its acceptance rests on these two comparisons.
+
+On nid200038 there is no comparison of records, because the events of the `-O3` pack are lost. The logs of its 9,275 channel jobs are equal to those of the new build
+once lines with times, paths and the process id are removed. That supports the generation, but it is a weaker check.
 
 ### One failed pack
 
-On nid200038 the last pack, with `-O3`, generated its parton events, and then the shower ended after
-0.2 s in all 16 runs. The event files and the error messages were deleted with the node-local directory, so we do not know
-the cause. Its 9,275 channel jobs have the same logs as those of the other build, apart from times, so the generation itself was sound. The
-`-O3` process of the first node, built by the same script, showered normally. No records of this pack could be compared.
+On nid200038 the last pack, with `-O3`, generated its parton events. Then the shower ended after 0.2 s in all 16 runs (`shower_failure/o3_n1_showers.txt`).
+The run script deleted the error messages and the events with the node-local directory. We found the cause from the MadGraph logs that were kept and
+by reproducing it.
+
+The image has no copy of the PDF set of the shower, `NNPDF23_nlo_as_0119_qed`. So in every container the first run that reaches the shower
+downloads it from a server at CERN. The runs of a pack share the container. If a second run gets there during the download, it starts another
+installation into the same file, and a set with missing members can remain. MadGraph reports success all the same. Every later
+shower in that container then ends at the start with an unknown PDF set.
+
+- In the failed pack the download of run 4 started 3.1 s after that of run 15, which took 6.3 s.
+- Of the 52 packs on disk, 8 had overlapping downloads, and one of these failed. No pack without an overlap failed (`shower_failure/pdf_downloads.txt`).
+- In the image, with a local server that takes 4 s, we started a second installation at seven offsets. Two left a damaged set, with 1 and 73 of 102 files.
+  The shower then ended after 0.24 s. After the five complete installations it ran (`shower_failure/race.txt`). Which offsets fail differs between repetitions.
+
+The error message of the failed pack itself is gone, so this cause is inferred. Memory and node-local space were no higher than in the
+good pack before it.
+
+Two changes of the run scripts follow. `gen_node.sh` takes the set from a local file, checks its SHA-256 and gives it to the container, and `gen_pack.sh` installs it
+before any run starts (`bench/generation/pdfset.env`, `fetch_pdfset.sh`). A pack without a good copy doesn't start. And a run without
+merged events now keeps its shower logs, its parton events and the state of the node, and ends with an error (`gen_run.sh`).
+
+For the image we propose to add the set to the recipe of `sw`, so that no job needs the extra file:
+
+```
+# after the installation of LHAPDF 6.5.5, with the SHA-256 of bench/generation/pdfset.env checked
+tar -xzf NNPDF23_nlo_as_0119_qed.tar.gz -C "$(lhapdf-config --datadir)"
+```
+
+MadGraph skips the download when the directory of the set exists. It is the set that the shower card selects with `pdfcode = 1`. Other cards may need other sets.
 
 ### Against the build with fused multiply-add
 
 Without fused multiply-add the build costs 13.6% more than with it. That is beyond the limit of 8% set in the
 [plan for a second measurement](generation_packed.md#plan-for-a-second-measurement-of--marchznver3). This second
-measurement has not been made. It is on hold.
+measurement, a gate with new runs, has not been made. It is on hold.
 
-## More runs than slots
+## 24 concurrent runs
 
-At the end of a run some cores of its slot are idle, and at the end of a wave whole slots are empty. Together this is 2.4
-node-ms per event. More runs than 16 fill these threads, and every run stays exactly the same.
+At the end of a run some cores of its slot are idle, and at the end of a wave whole slots are empty. With 24 runs of 16 cores
+up to 384 jobs compete for the hardware threads and fill part of this time.
 
-We first estimated the gain with a model (`bench/generation/gen_packing_model.py`). It replays the recorded CPU of every channel job of the 48 `-O3` runs and shares the
-node between the running jobs. It finds -2.0% for 24 runs. Even 32 runs give only -2.6%. Other assumptions on the throughput of hardware threads move both by at most 0.4
-points. The model puts the cost of 16 runs at 26.5 node-ms, below the measured 28.3, so only its changes are used. The gain is small because
-a hardware thread on a full node runs at about 0.43 of its speed on a nearly idle one. So an idle thread costs much less than its share.
+We first estimated the gain with a model (`bench/generation/gen_packing_model.py`, output in `packing_model.txt`). It replays the recorded CPU of every channel
+job of the 48 `-O3` runs and shares the node between the running jobs. Every layout sees each of the 48 runs equally often. The throughput of the node
+at 128 and 256 busy threads is an assumption, and so are 20 s of overhead per pack. The range is over four assumptions:
 
-The measurement has 24 runs of 16 cores, with the build without fused multiply-add:
+| Runs on the node | Change of node-ms per event against 16 runs |
+|---|---|
+| 24 | -1.9 to -2.3% |
+| 32 | -2.6 to -3.4% |
 
-| Node | 16 runs | 24 runs | Change | Busy, 16 and 24 runs | Peak RSS, 24 runs |
+The absolute cost of 16 runs is about 5% too low in the model, so we use only its changes.
+
+The measurement has the build without fused multiply-add:
+
+| Node | 16 runs | 24 runs | Change | CPU used, 16 and 24 runs | Peak RSS, 24 runs |
 |---|---|---|---|---|---|
 | nid200037 | 27.50 | 26.72 | -2.8% | 89%, 92% | 97.6 GiB |
 | nid200038 | 26.73 | 26.11 | -2.3% | 89%, 92% | 97.8 GiB |
 
-This agrees with the model. The 16 seeds that both layouts share gave the same 280,000 parton records on each node, and the same
-merged events. A wave takes about 5,100 s in place of 3,500 s.
+The direction and the size agree with the model. Two nodes don't test it to a fraction of a point.
+
+On each node the 16 seeds that both layouts share gave 280,000 parton records identical as printed, 560,000 in all. Their 259,316 merged events have equal
+summaries (`62960686/identical_24runs.json`). The other 8 runs per node have no counterpart.
+
+A wave takes about 5,100 s in place of 3,500 s. Memory is no obstacle. The peak of 98 GiB is close to the 84 GiB of Geant4 and below the
+231 GiB or more of every later stage ([chain after Geant4](chain_repeat.md)). The node has 503 GiB.
 
 ## Ranked targets
 
-| Target | Expected saving, node-ms per event | Events | State |
-|---|---|---|---|
-| Fewer negative weights (folding, MC@NLO-Delta) | up to a factor of 3 in events needed | change | needs a ruling of the PI |
-| Fused multiply-add (`-march=znver3`) | about 3 | change in the last digits | 16 of 17 gate quantities, on hold |
-| Repeated Born evaluations copied | 3 to 4 | same | prototype, identical in tests on single channels |
-| Larger chunks of 200 events | up to 10% of the CPU | change | needs the gate, the reason is unknown |
-| Loop matrix elements | at most 2.8 | depends | no exact idea yet |
+| Target | Estimate | Source of the estimate | Events | State |
+|---|---|---|---|---|
+| Fewer negative weights (folding, MC@NLO-Delta) | effective share of the merged events now 10%; gain not measured | [negative weights](generation_packed.md#negative-weights) | change | needs a ruling of the PI |
+| Copy repeated Born evaluations | 12 to 16% less CPU in single channel jobs at `-O3` | job 62961166, branch `wp3/generation-born` | same in 24 pairs of channel jobs | candidate, full-node run in progress |
+| Fused multiply-add (`-march=znver3`) | 3.2 node-ms per event against the build without it, one node | table above | change | failed the gate with 16 of 17 quantities, on hold |
+| Chunks of 200 events per channel job in place of 50 | 10% less CPU | [open point](generation_packed.md#what-was-not-checked) | change | needs the gate, the reason is unknown |
+| Loop matrix elements | 10.5% of the CPU of the channel jobs, all of it an upper limit | task table | depends | no exact idea yet |
 
-The expected savings are estimates from the tables above.
+The estimates have different units and can't be added.
 
 ## Matrix elements compared at fixed points
 
-A gate needs dozens of node-hours of events and can't see shifts below half a percent. A direct comparison of matrix elements at fixed
-phase-space points would see relative differences of 1e-12 in seconds. What exists in the process as MadGraph writes it:
+Fused multiply-add changes more than the printed digits. With the same seeds, only 949 of 280,000 parton records are identical to the build without it. None of the
+merged summaries is equal, and 129,958 events come out in place of 129,820. A rounding difference can flip the acceptance of a point, and the
+run then takes another sequence of events. This comparison shows neither a bias nor its absence. The gate result is 16 of 17 quantities
+([compiler options](generation_packed.md#compiler-options)), which decision 0007 does not accept.
+
+A comparison of matrix elements at fixed phase-space points would be a further diagnostic. It could resolve differences far below the
+0.26% to 1.9% standard errors of the gate. What exists in the process as MadGraph writes it:
 
 - `check_sa.f` in every `V0_*` directory evaluates the Born and the loop matrix element at the points in `PS.input`. It can be used as is.
 - For the real emission there is no such driver. `test_soft_col_limits` evaluates it, but only to compare limits.
 - Counterterms, unweighting, clustering and the shower are not covered by either.
 
 So the test can show that a build computes the same matrix elements to a given precision. It can't show that
-the events are unbiased, because a change in the last digits can flip the acceptance of an event. For fused multiply-add it would
-support the statement that only rounding changes. Whether that replaces the gate is a ruling for the PI. We have not run it.
+the events are unbiased. Whether it can stand in for the gate is a ruling for the PI. We have not run it.
 
 ## What was not checked
 
 - The split by task and the split by function come from different jobs with different seeds.
-- The profile holds user-space samples of one node per build.
-- The model for more slots uses the recorded CPU of the jobs of job 62945517 and one assumption on the throughput of hardware
-  threads.
-- The gain of the wider vectors in node time rests on one node with both builds complete. The CPU is from two.
+- The profile holds user-space samples of one node per build, without the sampling periods.
+- The node-time gain of the build without fused multiply-add rests on one node with both builds complete. The CPU is from two.
 - The order of the packs differs between the nodes, but a drift of a node during the job would still enter each comparison.
+- Seven earlier packs had overlapping downloads of the PDF set and completed. We did not check whether their set was complete.
