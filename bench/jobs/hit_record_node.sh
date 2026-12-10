@@ -11,13 +11,36 @@ export G5_SCRATCH=/tmp/g5rec; mkdir -p "$G5_SCRATCH" "$res"; source "$here/node_
 w="$G5_SCRATCH/${SLURM_JOB_ID:-nojob}"; mkdir -p "$w"; cp "$in" "$w/in.hepmc3"; bad=0
 run() {  # <arm> <processes> [options]
     local arm="$1" n="$2"; shift 2; stamp "$arm: $n processes, $per events each"
+    # One input file per process, as bench.py does: ddsim of the image can't skip events of this file.
+    python3 - "$w/in.hepmc3" "$w/in_$arm" "$n" "$per" <<'PY' || { stamp "cannot cut the input"; bad=1; return; }
+import os, sys
+src, out, n, per = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
+os.makedirs(out)
+header, files, index = [], [open("%s/%03d.hepmc3" % (out, i), "w") for i in range(n)], -1
+for line in open(src):
+    if line.startswith("E "):
+        index += 1
+        if index == 0:
+            for f in files:
+                f.writelines(header)
+    if line.startswith("HepMC::Asciiv3-END") or index >= n * per:
+        break
+    if index < 0:
+        header.append(line)
+    else:
+        files[index // per].write(line)
+for f in files:
+    f.write("HepMC::Asciiv3-END_EVENT_LISTING\n")
+    f.close()
+sys.exit(index + 1 < n * per)
+PY
     inimage bash -c 'repo=$0; w=$1; arm=$2; n=$3; per=$4; win=$5; shift 5
         one() { d=$w/$arm/$(printf %03d $1); mkdir -p $d; shift
-            python3 $repo/stack/ddsim_golden.py --input $w/in.hepmc3 --skip $((10#$(basename $d) * per)) --events $per --threads 1 --seed $((1001 + 10#$(basename $d))) \
+            python3 $repo/stack/ddsim_golden.py --input $w/in_$arm/$(basename $d).hepmc3 --events $per --threads 1 --seed $((1001 + 10#$(basename $d))) \
                 --output $d/edm4hep.root --hit-record $d/record "$@" > $d/log.txt 2>&1 && $win $d/edm4hep.root $d/windowed.root --window 25 > $d/window.txt 2>&1 || echo "failed: $d"; }
         for i in $(seq 0 $((n - 1))); do one $i "$@" & done; wait' "$G5_REPO_DIR" "$w" "$arm" "$n" "$per" "$G5_WINDOW_BIN" "$@"
     grep -H "^G5_HIT_RECORD\|^G5_WINDOW\|^G5_DDSIM_DONE" "$w/$arm"/*/log.txt | sed "s#$w/##" > "$res/counts_$arm.txt"
-    [ "$(grep -c "G5_DDSIM_DONE rc=0 .* events=$per " "$res/counts_$arm.txt")" = "$n" ] || { stamp "Geant4 failed: $arm"; tail -n 5 "$w/$arm/000/log.txt"; bad=1; }
+    [ "$(grep -c "G5_DDSIM_DONE rc=0 .* events=$per " "$res/counts_$arm.txt")" = "$n" ] || { stamp "Geant4 failed: $arm"; for d in "$w/$arm"/*; do grep -q "G5_DDSIM_DONE rc=0" "$d/log.txt" || { tail -n 30 "$d/log.txt" > "$res/failed_${arm}_$(basename "$d").txt"; break; }; done; bad=1; }
 }
 # First two events: does the record reproduce the file? Nothing else is read from them.
 full="$per"; per=1; run dry 2; per="$full"
