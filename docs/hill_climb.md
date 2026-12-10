@@ -43,6 +43,7 @@ other rows are imported from earlier ColliderML studies, with the timing convent
 | Reco tables | 38.3 | measured | v23 layout; waits on CFS; 2.1 node-ms of CPU |
 | Packaging | 14.8 | measured | v23 layout; 1.3 node-ms of CPU |
 | The four stages after Geant4, changed code, one chain on one node | 25.1 | measured, published files byte-identical to the reference | 9.5, 4.7, 6.0 and 4.9 node-ms; the earlier packed layouts sum to 39.0 in a job of the same day ([page](benchmarks/after_geant4.md)) |
+| The four stages after Geant4, new particle writer and system allocator in tracking, cached pages dropped before each stage | 14.4 | measured; published files byte-identical to the reference in the first 16 chunks, and in all 66 chunks to the same chain without the two changes | 4.3, 4.7, 3.6 and 1.8 node-ms, mean of two jobs; 20.6 without the two changes in the same jobs; the writer is a preloaded library until the image holds it ([page](benchmarks/chain_repeat.md)) |
 | Digitisation and tracking, Pandora, tables and packaging | 69, 47, 49 | withdrawn | the imported rows; replaced by the four measured rows |
 
 Generation, Geant4 and the four stages after it, all measured, sum to 828 node-ms per event, 23 times the budget,
@@ -64,25 +65,23 @@ one collection in another order, which decision 0008 accepts. With the changed s
 Geant4 on all hardware threads brings it to 239.2, 6.6 times the budget. With the slab walk of photons and neutrons, which
 keeps the output bit-identical, it is 218.6, 6.1 times the budget. With the generator rebuilt with Ninja it is 199.9,
 5.6 times the budget. With that generator compiled at `-O3`, which keeps its events, it is 197.3, 5.5 times the budget.
+With the new particle writer and the system allocator in tracking, and the cached pages dropped before each stage after Geant4, it is 186.6, 5.2 times the budget.
 
 | Packed chain today | node-ms per event |
 |---|---|
 | Generation, process rebuilt with Ninja, `-O3` | 28.3 |
 | Geant4: three exact speedups, link-time optimisation, profile guidance, TLS preload, name order, TBB allocator, 16 x 16 threads, slab walk | 143.9 |
-| Stages after Geant4, changed code | 25.1 |
-| Total | 197.3 |
+| Stages after Geant4, changed code, new particle writer | 14.4 |
+| Total (sum of separate measurements) | 186.6 |
 
 The track arrays of the truth handler, the lean step loop and the zero-field driver are not in this total. The build with the slab walk has given node times between 140.0 and
 147.2 in different jobs, which is about as much as one new change saves. One run with all new changes together will set the
 next total.
 
-The stages after Geant4 were timed in one job (62938932), as one chain on one node. The pauses between stages are
-left out; with them it is 26.1. The timings are from before a fix for calorimeter collections that are empty in the
-first 64 events of a file ([after Geant4](benchmarks/after_geant4.md)). The published files of runs 0 to
-15 are byte-identical with the fixed code.
-
-A changed particle writer is left out. In this chain, at 64 runs per node, it made tracking slower, 12.1 against 9.5
-node-ms ([particle writer](benchmarks/particle_writer.md)).
+The stages after Geant4 were timed in two jobs (62952257 and 62953715), each as one chain on one node, and 14.4 is their mean (13.95 and 14.87).
+The same jobs gave 20.6 without the new writer and allocator, and the published files are byte-identical. The time between stages is
+left out, the cache drop included. About 6 of the step from 25.1 comes from the writer and allocator, and the rest was already there in the reference chain of these jobs. The writer is a preloaded library until the tracking image holds it. The earlier figure of 25.1 is from job 62938932, which didn't drop
+the cached pages between stages ([repeat](benchmarks/chain_repeat.md)).
 
 The Geant4 figure is from job 62943469, one run. Two more long runs of the same configuration gave 140.0 and 142.7
 ([table](benchmarks/electron_step.md#time)). Without the walk, two gave 164.9 and 164.5. With 8 threads per process it measured 186.2 in job 62937844. In job
