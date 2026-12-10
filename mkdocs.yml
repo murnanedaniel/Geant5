@@ -20,6 +20,7 @@ nav:
   - Telemetry: benchmarks/telemetry.md
   - Free-calorimeter floor: benchmarks/free_calorimeter.md
   - "Exact speedup: truth handler": benchmarks/exact_truth_handler.md
+  - "Exact speedup: track records in an array": benchmarks/truth_track_arrays.md
   - "Exact speedup: collection id": benchmarks/exact_sd_collection_id.md
   - "Exact speedup: cross-section cache": benchmarks/exact_xs_cache.md
   - "Exact speedups: the three together": benchmarks/exact_combined.md
@@ -40,6 +41,7 @@ nav:
   - Next exact targets: benchmarks/next_targets.md
   - Lean step loop for electrons: benchmarks/electron_step.md
   - Integration in zero field: benchmarks/zero_field_steps.md
+  - Next targets after Geant4: benchmarks/after_geant4_targets.md
   - Idea register: ideas.md
   - Literature: literature/README.md
   - Decisions:

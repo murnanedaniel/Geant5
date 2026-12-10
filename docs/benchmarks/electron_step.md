@@ -5,7 +5,8 @@ gives them a tracking manager of their own (`G5ElectronManagerPhysics` in `bench
 same order, with the same random numbers, and leaves out the calls whose result is known beforehand. The output was bit-identical to
 the same run without it in every comparison below.
 
-In the official configuration, which has the slab walk but no time limit and no null field, it saves 2.8 ± 0.6% of the Geant4 node time.
+In the official configuration, which has the slab walk but no time limit and no null field, it saves about 2% of the Geant4 CPU time. The saving of
+node time is unresolved at full length: one pair of long pools gave 0.4%, and short pools gave 2.8 ± 0.6% ([Time](#time)).
 This is stage one of X25 in the [idea register](../ideas.md). Result files are in `results/electron-step-2026-12-09/`.
 
 ## What is left out
@@ -59,6 +60,8 @@ secondaries and the random engine). Whole events are compared in all collections
 | Whole events, 16 x 16 | limit, walk and null field | 256 events | 0 | 62945739 |
 | Whole events, 16 x 16 | limit, walk and null field | 4,096 events | 0 | 62946113, 62947052 |
 | Whole events, 16 x 16 | walk (official) | 4,096 events | 0 | 62947131 |
+| Every e- and e+ step, one thread, job script as committed | walk (official) | 2 events, 7,989,515 steps | 0 | 62949122 |
+| Whole events, one thread and 16 x 16, job script as committed | walk (official) | 16 events each | 0 | 62949122 |
 | Every step and the whole event, every 20th secondary suspended once | none | 1 event, 26,401 suspended tracks | 0 | login node |
 
 The 4,096 events are not among the golden events. Each of the two rows excludes a rate of differing events above 0.073% at 95%.
@@ -85,7 +88,43 @@ left out:
 
 The errors are one standard error of the change, from the spread of the four pools. They do not include a difference between nodes.
 
-LONGRUN
+The long run has 1,024 events per worker. One pool without the option and one with it ran on the same node (job 62948023):
+
+| Walk (official) on both sides, per event | Without | With | Change |
+|---|---|---|---|
+| Node time, with start-up (ledger) | 142.7 node-ms | 142.1 node-ms | -0.4% |
+| Node time, without start-up | 138.3 node-ms | 137.2 node-ms | -0.8% |
+| CPU time of the event loop | 34.06 s | 33.41 s | -1.9% |
+
+The CPU saving agrees with the short pools. The saving of node time is unresolved: with one pool each, the long run gives no error for the change.
+
+The threads were busy for 96.2% of the event loop without the option and for 95.1% with it. We estimated the split of the rest from the stored times of each worker
+(`bench/thread_time.py`), in seconds of thread time per event. A wait can be inside an event or between two events:
+
+| Long run | CPU | Wait in the loop | Start and end of the loop | Largest wait of one worker |
+|---|---|---|---|---|
+| Without the option (62948023) | 34.06 | 0.25 | 1.11 | 0.37 |
+| With the option (62948023) | 33.41 | 0.65 | 1.06 | 1.73 |
+| No walk (62943469) | 38.56 | 0.68 | 1.33 | 1.76 |
+| Walk (62943469) | 33.68 | 0.50 | 1.06 | 1.04 |
+| Walk, limit and null field (62943469) | 22.24 | 0.25 | 0.74 | 0.46 |
+
+Start and end of the loop take the same share in both pools, so the extra wait is in between, and most of it in a part of the workers. Five workers with the option waited for
+more than 1 s per event. Six waited for about 0.2 s, as most workers did without the option. The slowest configuration of the table also has workers above 1 s, and
+the fastest has none. Over these five pools the wait did not grow as the CPU time per event fell. The pair with and without the option alone went the other way. The stored times can
+not tell a lock from a thread that did not get a core. The times of each event would show more, but they were not kept.
+
+In the short pools with 64 events per worker, the threads are busy for only 80% of the loop. Each thread has only four events, so the first and the last events weigh more in their node time.
+
+Three long runs of the official configuration without the option, start-up included:
+
+| Job | Node-ms per event |
+|---|---|
+| 62943469 | 143.9 |
+| 62946725 | 140.0 |
+| 62948023 | 142.7 |
+
+They differ by up to 2.8%, so small changes have to be measured within one job.
 
 ## Where e- and e+ spend the time now
 

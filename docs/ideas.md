@@ -7,13 +7,13 @@ measurement. Research runs are not capped.
 
 | Stage | node-ms per event today |
 |---|---|
-| Generation | 30.9 |
+| Generation | 28.3 |
 | Geant4 | 143.9 |
 | Stages after Geant4 | 25.1 |
-| Chain | 199.9 |
+| Chain | 197.3 |
 | Budget | 36 |
 
-These are the figures of the [hill climb](hill_climb.md) on 2026-12-09. One percent of Geant4 is 1.44 node-ms, 0.72% of the
+These are the figures of the [hill climb](hill_climb.md) on 2026-12-10. One percent of Geant4 is 1.44 node-ms, 0.73% of the
 chain. Many gains below were estimated on the earlier chain of 285.3 node-ms (stage by stage in the table of the section
 "Can any combination reach 36?"). We marked the node-ms figures that rest on it.
 
@@ -152,13 +152,13 @@ reviewer are unverified here unless a source key is given.
 | X16 | Sub-event parallelism to keep cores busy on long events | G3, G4 | small on a packed node | content | none planned | - | parked |
 | X17 | Predict the next ECal daughter from the current slice and the ray direction; the stock solid still computes the crossing; Carbon expects under 1.5%, since the voxels along the slice axis already give the next slice by index | Astra | boundary steps of neutrals are 27% of stepping time; a third of that, 3% to 8% | bit (target) | shadow the predictor on stock tracks: hit rate, solid calls avoided, any disagreement | 1 debug node | new |
 | X18 | Exact laminate stepping for photons and neutrons: integrate each process's interaction depth through the known slice stack of a module and take one step to the interaction or the module exit. Neutrals lose no energy in flight, so this is the same sampling law with the same random draws and no null collisions | Neon, Astra; own check: Geant4 keeps the remaining interaction lengths across boundary steps | photons and neutrons on ECal boundaries are 27% of stepping time and 55% of steps; removing 60% to 80% of that would give 27 to 36 of the earlier 196 node-ms; Astra budgets 8 to 18 for both species until a replay is done | gate: a hadronic process redraws its interaction depth when its cross section passes through zero, and DD4hep stores the midpoint and length of the depositing step (Astra, sources not opened by us) | shadow mode on recorded neutral tracks in one barrel module: predicted against stock interaction point, process and layer; then a prototype tracking manager on 256 events | 1 debug node, then 2 to 3 weeks | measured: bit-identical on 256 events, 12% less Geant4 CPU on the full stack with the time limit ([page](benchmarks/integrate_out.md)) |
-| X19 | Truth reduction as dense arrays indexed by track id, ancestors resolved once per event | Astra | 40% of the 11% truth and end-of-event share, 4.4% | bit (target) | log keep, parent and mark operations of a few events, replay old and new reducers | 1 week | in progress (WP2); three truth functions have 3.4% self time in the loop of the profile-guided build ([page](benchmarks/calo_truth.md)); bound 7.3%, expected 3% to 5%; recommended first ([page](benchmarks/next_targets.md)) |
+| X19 | Truth reduction as dense arrays indexed by track id, ancestors resolved once per event | Astra | 40% of the 11% truth and end-of-event share, 4.4% | bit (target) | log keep, parent and mark operations of a few events, replay old and new reducers | 1 week | done (WP2), bit-identical: the event loop takes 4.7% to 5.8% less CPU time on the production stack ([page](benchmarks/truth_track_arrays.md)), no long run yet; before: three truth functions have 3.4% self time in the loop of the profile-guided build ([page](benchmarks/calo_truth.md)); bound 7.3%, expected 3% to 5%; recommended first ([page](benchmarks/next_targets.md)) |
 | X20 | Separate immutable track-start work from per-track state for EM tracks | Astra | conditional: the 10 points between 56% and 66% come from first-step attribution and do not isolate reusable set-up; a third of it, 3% | bit (target) | instruction count from track creation to the end of the first step | 1 debug node | new; bound about 3% (start of tracking and first-step set-up) ([page](benchmarks/next_targets.md)) |
 | X21 | Dense cell index for calorimeter hit lookup, same insertion order | Astra | about 2%, if lookups are near a million per event | bit (target) | replay the (cell, contribution) stream | 3 days | new; bound 2.4%, all of hit making ([page](benchmarks/next_targets.md)) |
 | X22 | Cache deterministic Bertini target set-up across collisions | Astra | a quarter of Bertini's 7%, 1.75% | bit (target) | replay captured Bertini calls, compare final states and random-number state | 1 week | new; bound 0.3% ([page](benchmarks/next_targets.md)) |
 | X23 | One-dimensional slab navigator for the slice stacks, plugged into Geant4 navigation: exact distances and safeties for every particle from the layer table, the stock navigator at edges | Carbon | Carbon: 18%, counting neutral Transportation in the calorimeters and the safety calls of electron multiple scattering (11.7% of stepping time is electron scattering in the ECals); we take 8% to 15% | bit (target), else content | compare its distance and safety with the stock navigator on recorded steps of one module, to the last bit | 1 debug node, then 2 weeks | bound 3.2% for e- and e+ in the ECals in the official configuration ([page](benchmarks/electron_step.md)); after X34 |
 | X24 | No DDG4 stepping-action dispatch on steps in passive volumes, where no action has work to do | Carbon | Carbon: 5.5%, from 14 million passive steps per event at an assumed 200 cycles each; we take 1% to 3% until the share is measured | bit | call-graph share of the stepping-action sequence on the profile-guided build | analysis | new; bound 1.4% ([page](benchmarks/next_targets.md)) |
-| X25 | Lean tracking manager for e- and e+ with the stock models and tables, one shared energy-bin lookup per step | Neon | Neon: 5% to 9%; e- and e+ are 35% of stepping time | bit (target) | call-graph share of the generic stepping manager for charged tracks | analysis | measured, stage one (WP10): 2.8 ± 0.6% of the node time in the official configuration, 0 of 4,096 events differ ([page](benchmarks/electron_step.md)) |
+| X25 | Lean tracking manager for e- and e+ with the stock models and tables, one shared energy-bin lookup per step | Neon | Neon: 5% to 9%; e- and e+ are 35% of stepping time | bit (target) | call-graph share of the generic stepping manager for charged tracks | analysis | measured, stage one (WP10): about 2% of the CPU time in the official configuration; node time unresolved at full length (-0.4% in one pair of long pools, -2.8 ± 0.6% in short pools), 0 of 4,096 events differ ([page](benchmarks/electron_step.md)) |
 | X26 | Dense index from each sensitive placement to its static volume id at run start, and in-window cell sums inside ddsim | Carbon | Carbon: 6 to 9 node-ms over Geant4 and digitisation | bit on digitised cells (target) | call-graph share of the DD4hep volume-manager walk and segmentation per hit | analysis | new; volume id bound 0.5% ([page](benchmarks/next_targets.md)) |
 | X27 | Photon cross section kept per material inside one walk; the photoelectric part restored with it | own (WP10) | bound 1.2%; 0.5% to 0.7% | bit (target) | compare every cached value with a fresh one on 16 events | 2 days | new ([page](benchmarks/next_targets.md)) |
 | X28 | Slab walk extended to the HCal stacks, and to the muon layers if they are slab stacks | own (WP10) | bound 1.9% in the HCal, 0.7% more in the muon endcaps; 1% to 1.5% | bit (target) | the geometry check of the walk on the HCal stacks, then 256 golden events | 3 days | next in line ([page](benchmarks/next_targets.md)) |
@@ -242,7 +242,7 @@ reviewer are unverified here unless a source key is given.
 |---|---|---|---|---|---|---|---|
 | R01 | Remove or replace the serial ROOT particle writer in tracking | own ([chain](benchmarks/chain.md): 89% of thread time, 6.1 of 6.8 thread-s per event) | tracking is packed at 64 runs to hide it; a parallel or absent writer frees most of the earlier 16 node-ms of tracking | bit for the published tables | Astra's version: the current writer, a null sink and a minimal Arrow sink on the same files, timed to the final flush | 1 debug node | measured: the time goes into the perigee propagation under the lock; with that moved outside, tracking goes from 40.0 to 23.1 node-ms at the production layout, same content; the packed gain needs a repeat ([page](benchmarks/particle_writer.md)) |
 | R02 | With P14, far fewer truth particles to write and convert | decision 0009 | tracking, tables and storage all scale with the particle count | definition | with P14 | with P14 | new |
-| R03 | LTO and PGO for ACTS, Pandora and the k4 stack | own; P | 10% to 20% of 25.1, 2.5 to 5 node-ms; not measured | bit expected | rebuild is in the sw recipe; estimate from function shares first | recipe | new |
+| R03 | LTO and PGO for ACTS, Pandora and the k4 stack | own; P | 0.6 to 1.2 node-ms if the gain is 10% to 20% of the 5.9 node-ms of CPU in this code ([profile](benchmarks/after_geant4_targets.md)); the gain is not measured | bit expected | rebuild is in the sw recipe; estimate from function shares first | recipe | new |
 | R04 | One process from digitisation to tables, no intermediate files | own | I/O share of the 25.1 | bit for content | measure read and write time per stage | analysis | new |
 | R05 | Skip outputs nobody reads | own | small | definition (light) | list files and their readers | analysis | new |
 | R06 | Lighter compression for intermediate files | own | 5% to 10% of the after stage | bit for content | one setting, fingerprint | 1 debug node | new |
@@ -404,6 +404,8 @@ After the truth-handler patch, truth and end-of-event work are still 11%. Astra 
 for parent and retained-ancestor lookups, resolved once per event, with the stock output order kept. X11 comes
 first: a call graph of the time with no track in flight, on the profile-guided build.
 
+The result for X19 is on the [track array page](benchmarks/truth_track_arrays.md).
+
 ### X17: next-daughter predictor
 
 In a regular module the current slice and the ray direction usually determine the next volume. A precomputed
@@ -482,10 +484,10 @@ overstates. We made it from the earlier figures in the third column and haven't 
 
 | Stage | Today | Earlier figure | Optimistic, from the earlier figure | With | Already in today's figure |
 |---|---|---|---|---|---|
-| Generation | 30.9 | 49.6 | about 15 | N01, N09 | N01 |
+| Generation | 28.3 | 49.6 | about 15 | N01, N09 | N01 |
 | After Geant4 | 25.1 | 39.4 | about 15 | R01, R02, R03 | none of these; other changes ([page](benchmarks/after_geant4.md)) |
 | Geant4 on CPU nodes | 143.9 | 196.3 | about 95 | P17, P14, S01 and one of the boundary-step ideas | S01 and the slab walk (X18) |
-| Chain | 199.9 | 285.3 | about 125 | | |
+| Chain | 197.3 | 285.3 | about 125 | | |
 
 Neon's route below that takes the EM showers off the CPU nodes at a price near 10 GPU node-ms per event (U01). Nobody
 has measured that price for this detector. Neon's own budget reaches 32 node-ms by assuming that price and a
