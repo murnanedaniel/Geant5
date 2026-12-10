@@ -399,6 +399,7 @@ for v in $(echo "${G5_TIMED_POOLS:-}" | tr , " "); do
         --procs "${tl%x*}" --threads "${tl#*x}" --events-per-proc "$ev" --same-events --seed 3001 --label "timed pool $i $v" > "$res/timed_pool_${i}_$v.log" 2>&1 )
     grep -h "G5_LIBS" "$scr/timed_$i/w000/log.txt" | head -1 > "$res/libs_timed_${i}_$v.txt"
     mkdir -p "$res/plugin_timed_${i}_$v" && for d in "$scr/timed_$i"/*/; do cp "$d/bench.json" "$res/plugin_timed_${i}_$v/$(basename "$d").json"; done
+    grep -HE "^(G5_WINDOW|G5_SLAB_WALK|G5_ALLOCATOR|G5_DDSIM_DONE)" "$scr/timed_$i"/*/log.txt | sed "s#$scr/timed_$i/##" > "$res/options_timed_${i}_$v.txt"
     rm -f "$scr/timed_$i"/*/edm4hep.root
 done
 # 6. G5_ITLB_STAT=<v1>,<v2>,...: instruction TLB and fetch counters of a full node (16 x 8 x 16 events), for the idea of
