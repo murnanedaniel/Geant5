@@ -140,7 +140,7 @@ CORE_LIST = None  # --core-list: the physical cores to pin to, in order, instead
 
 
 def pin_sets(n_procs, threads, policy):
-    """CPU sets per worker. 'none' leaves scheduling to the kernel, as production does.
+    """CPU sets per worker. 'none' leaves scheduling to the kernel.
     'compact' gives each worker its own block of cores: one logical CPU per thread while the
     layout fits on physical cores, both hardware threads of each core once it does not."""
     if policy == "none":

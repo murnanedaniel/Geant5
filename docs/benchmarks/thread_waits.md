@@ -1,6 +1,6 @@
 # Waiting threads at 16 x 16, and pinning
 
-WP2, measured on 2026-12-10. A measurement, with no change of a default.
+WP2, measured on 2026-12-10. With this result `bench.py` pins pools that use every hardware thread of a node.
 
 With 16 threads per process, some pools had a few processes whose threads waited more than 1 s per event without CPU time.
 One such pool measured 147.2 node-ms per event where the same build gave 142.9 in another job. This page asks where that time goes
@@ -64,6 +64,41 @@ Node time includes the start, which is about a quarter of these short pools.
 - The kernel has NUMA balancing on. In the affected unpinned pool it moved about 910,000 pages, and about 1,600 in a pinned pool.
 - Every NUMA domain kept more than 49 GiB free in all arms, so memory pressure is not the cause.
 
+## Long pools
+
+The short pools were confirmed with 1,024 events per process in the configuration of the [stacked run](stacked_total.md): track
+arrays, lean step loop and zero-field driver. One pool of each arm ran on each of two nodes, in opposite order.
+
+| Job and pool | Arm | Node time, node-ms per event | Event loop, node-ms per event | CPU time in the loop, s per event | Waiting, s per event | Largest waiting of a process, s per event |
+|---|---|---|---|---|---|---|
+| 62957581, first | unpinned | 121.0 | 117.8 | 29.02 | 0.11 | 0.23 |
+| 62957581, second | cores | 118.5 | 114.9 | 28.41 | 0.08 | 0.09 |
+| 62957583, first | cores | 118.5 | 114.3 | 28.17 | 0.08 | 0.09 |
+| 62957583, second | unpinned | 120.2 | 116.7 | 28.78 | 0.11 | 0.23 |
+
+| Pinned to cores over unpinned | Node time | Event loop | CPU time |
+|---|---|---|---|
+| 62957581, unpinned first | 0.979 | 0.975 | 0.979 |
+| 62957583, pinned first | 0.986 | 0.980 | 0.979 |
+
+Geant4 takes 118.5 node-ms per event with pinned processes, the mean of the two nodes.
+
+These long pools confirm the gain in time. They do not confirm that pinning prevents long waits, because no pool of these two jobs
+had a process above 1 s.
+
+The official figure before this one, 122.2, and all earlier 16 x 16 node times were unpinned. Part of the step to 118.5 is therefore the
+mode of running and not faster code.
+
+IDENTITY_SECTION
+## The default
+
+`--pin auto` is now the default of `bench.py` for `throughput`, `memory` and `packing`. It pins each process to its own cores if the
+pool has several processes, uses every hardware thread and gives whole cores to each process. Any other pool is left to the kernel as
+before, for two reasons. Some job scripts run two smaller pools at the same time on one node, and pinning would put both on the same
+cores. Also, only pools of 16 x 16 threads were measured. The result file records which of the two was used. `--pin none` gives the earlier behaviour.
+
+A comparison with those earlier node times needs `--pin none`.
+
 ## Reading
 
 - No pinned pool has a process above 1 s, and one unpinned pool has (table above). With so few affected pools, a rare case with
@@ -76,9 +111,9 @@ Node time includes the start, which is about a quarter of these short pools.
 
 ## Limits
 
-- The pools are short. A long pinned pool against an unpinned one, in the official configuration, has to confirm the gain before
-  `--pin compact` becomes the default.
-- The output of pinned and unpinned pools was not compared. Pinning changes where threads run and no input of the simulation.
+- The long run has one pool per arm and node.
+- The plugin of the long run was built from main at `a4305ff`. The readout window of the plugin changed after that (#90). These pools
+  don't use the readout window.
 - The sampler ran next to every pool, in all arms alike. It reads the state of the threads once per second, their counters every 20 s and `numa_maps` of
   every process once per minute. It was not checked that it disturbs pinned and unpinned pools equally.
 - The arm pinned to cores always ran in the middle of a round.
