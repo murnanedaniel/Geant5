@@ -18,7 +18,7 @@ a navigator of its own.
 
 The same test on the ECal, where the walk is in use, is the control and has to pass first.
 
-The first run (job 62961341) did not pass, and neither did its control: 43 of 115,785 lines in the ECal and 5,447 of 2,281,958 in the HCal came to another volume. The test had left out a condition of the
+The first run (job 62961341) did not pass, and neither did its control. In the ECal 0.04% of the lines came to another volume, in the HCal 0.24%. The test had left out a condition of the
 walk. The layers have different widths, so a line can leave through a plane at a point beyond the side of the next layer, and the walk stops there. These lines are now counted by themselves. The criteria did not
 change, and both regions are tested again.
 
