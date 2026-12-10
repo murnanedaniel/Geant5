@@ -61,10 +61,21 @@ index abc1be8..1f380e9 100644
        int particleID(int track, bool throw_if_not_found=true) const;
      };
 diff --git a/DDG4/include/DDG4/Geant4ParticleHandler.h b/DDG4/include/DDG4/Geant4ParticleHandler.h
-index 31189bc..308e2d0 100644
+index 31189bc..a6355fc 100644
 --- a/DDG4/include/DDG4/Geant4ParticleHandler.h
 +++ b/DDG4/include/DDG4/Geant4ParticleHandler.h
-@@ -117,16 +117,49 @@ namespace dd4hep {
+@@ -29,6 +29,10 @@
+ #include <DDG4/Geant4GeneratorAction.h>
+ #include <DDG4/Geant4MonteCarloTruth.h>
+ 
++// C/C++ include files
++#include <memory>
++#include <vector>
++
+ // Forward declarations
+ class G4Step;
+ class G4Track;
+@@ -117,15 +121,21 @@ namespace dd4hep {
        Geant4PrimaryMap* m_primaryMap;
        /// Local buffer about the 'current' G4Track
        Particle          m_currTrack;
@@ -78,45 +89,17 @@ index 31189bc..308e2d0 100644
        bool              m_haveResumable = false;
 -      /// Map associating the G4Track identifiers with identifiers of existing MCParticles
 -      TrackEquivalents  m_equivalentTracks;
-+      /// Record of one G4Track during the event
-+      struct TrackRecord  {
-+        /// Stored particle of the track, if any
-+        Particle* particle = nullptr;
-+        /// G4Track identifier of an ancestor (of the track itself if it is stored)
-+        int       ancestor = Geant4ParticleMap::NO_EQUIVALENT;
-+      };
-+      /// Records of the tracks of the event, indexed by the G4Track identifier. Geant4 numbers the tracks of an event
-+      /// consecutively from 1, so the array has no holes worth mentioning. The memory is kept for the next event.
-+      std::vector<TrackRecord> m_tracks;
++      /// Stored particle and ancestor of every G4Track of the event, see the implementation
++      class TrackRecords;
++      /// Records of the tracks of the current event. The memory is kept for the next event.
++      std::unique_ptr<TrackRecords> m_tracks;
 +      /// G4Track identifiers of the stored particles in ascending order. Valid during the end of event only.
 +      std::vector<int>  m_storedTracks;
 +      /// Identifiers of the equivalent MCParticles after rebaseSimulatedTracks, indexed by the G4Track identifier
 +      std::vector<int>  m_equivalentIDs;
-+#ifdef DDG4_CHECK_TRACK_RECORD
-+      /// Test build: the maps which the arrays replace, kept in parallel and compared after every event
-+      ParticleMap       m_checkParticles;
-+      TrackEquivalents  m_checkEquivalents;
-+      /// Compare the arrays with the maps
-+      void checkTrackRecord(const char* tag)  const;
-+#endif
  
-+      /// Access the record of a track, extends the array if necessary
-+      TrackRecord& trackRecord(int g4_id);
-+      /// Stored particle of a track or null
-+      Particle* trackParticle(int g4_id)  const  {
-+        return g4_id >= 0 && std::size_t(g4_id) < m_tracks.size() ? m_tracks[g4_id].particle : nullptr;
-+      }
-+      /// Ancestor of a track or NO_EQUIVALENT
-+      int trackAncestor(int g4_id)  const  {
-+        return g4_id >= 0 && std::size_t(g4_id) < m_tracks.size() ? m_tracks[g4_id].ancestor : Geant4ParticleMap::NO_EQUIVALENT;
-+      }
-+      /// Set the stored particle of a track
-+      void setTrackParticle(int g4_id, Particle* particle);
-+      /// Set the ancestor of a track
-+      void setTrackAncestor(int g4_id, int ancestor);
        /// Recombine particles and associate the to parents with cleanup
        int recombineParents();
-       /// Clear particle maps
 diff --git a/DDG4/src/Geant4Particle.cpp b/DDG4/src/Geant4Particle.cpp
 index f6e5abc..f50cf4d 100644
 --- a/DDG4/src/Geant4Particle.cpp
@@ -194,10 +177,10 @@ index f6e5abc..f50cf4d 100644
             " Monte Carlo truth record looks broken!",g4_id);
    dump();
 diff --git a/DDG4/src/Geant4ParticleHandler.cpp b/DDG4/src/Geant4ParticleHandler.cpp
-index 6edfdbd..33cff8d 100644
+index 6edfdbd..a785b52 100644
 --- a/DDG4/src/Geant4ParticleHandler.cpp
 +++ b/DDG4/src/Geant4ParticleHandler.cpp
-@@ -37,6 +37,7 @@
+@@ -37,15 +37,121 @@
  
  // C/C++ include files
  #include <set>
@@ -205,82 +188,153 @@ index 6edfdbd..33cff8d 100644
  #include <algorithm>
  
  using namespace dd4hep::sim;
-@@ -112,11 +113,66 @@ bool Geant4ParticleHandler::adopt(Geant4Action* action)    {
+ using PropertyMask = dd4hep::detail::ReferenceBitMask<int>;
+ 
++/// Stored particle and ancestor of every G4Track of an event
++/**
++ *  Geant4 numbers the tracks of an event consecutively from 1. An array indexed by the
++ *  track identifier therefore has no holes worth mentioning, and a lookup is one access.
++ *
++ *  With DDG4_CHECK_TRACK_RECORD (test build) two std::map are filled in parallel
++ *  and compared with the array.
++ */
++class Geant4ParticleHandler::TrackRecords  {
++  struct Record  {
++    /// Stored particle of the track, if any
++    Particle* particle = nullptr;
++    /// G4Track identifier of an ancestor (of the track itself if it is stored)
++    int       ancestor = Geant4ParticleMap::NO_EQUIVALENT;
++  };
++  std::vector<Record> m_records;
++
++  Record& record(int g4_id)  {
++    if ( g4_id < 0 || g4_id > (1<<28) )
++      dd4hep::except("Geant4ParticleHandler","+++ Track identifier %d: the track identifiers of an event must be consecutive numbers.",g4_id);
++    if ( g4_id >= size() )
++      m_records.resize(std::size_t(g4_id) + 1);
++    return m_records[g4_id];
++  }
++
++public:
++  /// Largest track identifier plus one
++  int size()  const  {  return int(m_records.size());  }
++  /// Stored particle of a track or null
++  Particle* particle(int g4_id)  const  {
++    return g4_id >= 0 && g4_id < size() ? m_records[g4_id].particle : nullptr;
++  }
++  /// Ancestor of a track or NO_EQUIVALENT
++  int ancestor(int g4_id)  const  {
++    return g4_id >= 0 && g4_id < size() ? m_records[g4_id].ancestor : Geant4ParticleMap::NO_EQUIVALENT;
++  }
++
++#ifndef DDG4_CHECK_TRACK_RECORD
++  void setParticle(int g4_id, Particle* value)  {  record(g4_id).particle = value;  }
++  void setAncestor(int g4_id, int value)        {  record(g4_id).ancestor = value;  }
++  void clear()                                  {  m_records.clear();               }
++  void check(const char* )  const               {                                   }
++  void check(const std::vector<int>& )  const   {                                   }
++#else
++  ParticleMap      m_particles;
++  TrackEquivalents m_ancestors;
++
++  void setParticle(int g4_id, Particle* value)  {
++    record(g4_id).particle = value;
++    if ( value ) m_particles[g4_id] = value;
++    else m_particles.erase(g4_id);
++  }
++  void setAncestor(int g4_id, int value)  {
++    record(g4_id).ancestor = value;
++    m_ancestors[g4_id] = value;
++  }
++  void clear()  {
++    m_records.clear();
++    m_particles.clear();
++    m_ancestors.clear();
++  }
++  /// Compare the array with the maps
++  void check(const char* tag)  const  {
++    std::size_t particles = 0, ancestors = 0;
++    for( int i = 0; i < size(); ++i )  {
++      auto ip = m_particles.find(i);
++      auto ia = m_ancestors.find(i);
++      if ( particle(i) != (ip == m_particles.end() ? nullptr : (*ip).second) )
++        dd4hep::except("Geant4ParticleHandler","+++ Track record check %s: particle of track %d differs.",tag,i);
++      if ( ancestor(i) != (ia == m_ancestors.end() ? Geant4ParticleMap::NO_EQUIVALENT : (*ia).second) )
++        dd4hep::except("Geant4ParticleHandler","+++ Track record check %s: ancestor of track %d differs.",tag,i);
++      if ( particle(i) ) ++particles;
++      if ( ancestor(i) != Geant4ParticleMap::NO_EQUIVALENT ) ++ancestors;
++    }
++    if ( particles != m_particles.size() || ancestors != m_ancestors.size() )
++      dd4hep::except("Geant4ParticleHandler","+++ Track record check %s: number of entries differs.",tag);
++    printout(ALWAYS,"Geant4ParticleHandler","+++ Track record check %s: %ld tracks and %ld particles agree.",
++             tag,long(ancestors),long(particles));
++  }
++  /// Compare the identifiers of the equivalent particles with those from the maps, every chain followed from its start
++  void check(const std::vector<int>& equivalents)  const  {
++    long expected = 0, found = 0;
++    for( const auto& a : m_ancestors )  {
++      int g4_equiv = a.first;
++      ParticleMap::const_iterator ip;
++      while( (ip=m_particles.find(g4_equiv)) == m_particles.end() )  {
++        auto ia = m_ancestors.find(g4_equiv);
++        if ( ia == m_ancestors.end() ) break;
++        g4_equiv = (*ia).second;
++      }
++      const int id = ip == m_particles.end() ? Geant4ParticleMap::NO_EQUIVALENT : (*ip).second->id;
++      if ( equivalents.at(a.first) != id )
++        dd4hep::except("Geant4ParticleHandler","+++ Track record check: equivalent particle of track %d is %d, expected %d.",
++               a.first,equivalents[a.first],id);
++      if ( id != Geant4ParticleMap::NO_EQUIVALENT ) ++expected;
++    }
++    for( int id : equivalents )
++      if ( id != Geant4ParticleMap::NO_EQUIVALENT ) ++found;
++    if ( found != expected )
++      dd4hep::except("Geant4ParticleHandler","+++ Track record check: number of equivalent particles differs.");
++    printout(ALWAYS,"Geant4ParticleHandler","+++ Track record check after rebase: %ld equivalent particles agree.",found);
++  }
++#endif
++};
++
+ /// Standard constructor
+ Geant4ParticleHandler::Geant4ParticleHandler(Geant4Context* ctxt, const std::string& nam)
+   : Geant4GeneratorAction(ctxt,nam), Geant4MonteCarloTruth(),
+-    m_ownsParticles(false), m_userHandler(0), m_primaryMap(0)
++    m_ownsParticles(false), m_userHandler(0), m_primaryMap(0), m_tracks(new TrackRecords())
+ {
+   InstanceCount::increment(this);
+   //generatorAction().adopt(this);
+@@ -67,7 +173,7 @@ Geant4ParticleHandler::Geant4ParticleHandler(Geant4Context* ctxt, const std::str
+ /// No default constructor
+ Geant4ParticleHandler::Geant4ParticleHandler()
+   : Geant4GeneratorAction(0,""), Geant4MonteCarloTruth(),
+-    m_ownsParticles(false), m_userHandler(0), m_primaryMap(0)
++    m_ownsParticles(false), m_userHandler(0), m_primaryMap(0), m_tracks(new TrackRecords())
+ {
+   m_globalParticleID = 0;
+   declareProperty("PrintEndTracking",      m_printEndTracking = false);
+@@ -112,9 +218,13 @@ bool Geant4ParticleHandler::adopt(Geant4Action* action)    {
  void Geant4ParticleHandler::clear()  {
    detail::releaseObjects(m_particleMap);
    m_particleMap.clear();
-+  for( auto& t : m_tracks )
-+    if ( t.particle ) t.particle->release();
++  for( int i = 0; i < m_tracks->size(); ++i )
++    if ( Particle* p = m_tracks->particle(i) ) p->release();
    // m_suspendedPM should already be empty and cleared...
    assert(m_suspendedPM.empty() && "There was something wrong with the particle record treatment, please open a bug report!");
 -  m_equivalentTracks.clear();
-+  m_tracks.clear();
++  m_tracks->clear();
 +  m_storedTracks.clear();
 +  m_equivalentIDs.clear();
-+#ifdef DDG4_CHECK_TRACK_RECORD
-+  m_checkParticles.clear();
-+  m_checkEquivalents.clear();
-+#endif
-+}
-+
-+/// Access the record of a track, extends the array if necessary
-+Geant4ParticleHandler::TrackRecord& Geant4ParticleHandler::trackRecord(int g4_id)   {
-+  if ( g4_id < 0 || g4_id > (1<<28) )
-+    except("+++ Track identifier %d: the track identifiers of an event must be consecutive numbers.", g4_id);
-+  if ( std::size_t(g4_id) >= m_tracks.size() )
-+    m_tracks.resize(g4_id + 1);
-+  return m_tracks[g4_id];
-+}
-+
-+/// Set the stored particle of a track
-+void Geant4ParticleHandler::setTrackParticle(int g4_id, Particle* particle)   {
-+  trackRecord(g4_id).particle = particle;
-+#ifdef DDG4_CHECK_TRACK_RECORD
-+  if ( particle ) m_checkParticles[g4_id] = particle;
-+  else m_checkParticles.erase(g4_id);
-+#endif
-+}
-+
-+/// Set the ancestor of a track
-+void Geant4ParticleHandler::setTrackAncestor(int g4_id, int ancestor)   {
-+  trackRecord(g4_id).ancestor = ancestor;
-+#ifdef DDG4_CHECK_TRACK_RECORD
-+  m_checkEquivalents[g4_id] = ancestor;
-+#endif
  }
  
-+#ifdef DDG4_CHECK_TRACK_RECORD
-+/// Test build: compare the arrays with the maps
-+void Geant4ParticleHandler::checkTrackRecord(const char* tag)  const   {
-+  std::size_t particles = 0, ancestors = 0;
-+  for( std::size_t i = 0; i < m_tracks.size(); ++i )  {
-+    const TrackRecord& t = m_tracks[i];
-+    auto ip = m_checkParticles.find(int(i));
-+    auto ie = m_checkEquivalents.find(int(i));
-+    if ( t.particle != (ip == m_checkParticles.end() ? nullptr : (*ip).second) )
-+      except("+++ Track record check %s: particle of track %d differs.", tag, int(i));
-+    if ( t.ancestor != (ie == m_checkEquivalents.end() ? Geant4ParticleMap::NO_EQUIVALENT : (*ie).second) )
-+      except("+++ Track record check %s: ancestor of track %d differs.", tag, int(i));
-+    if ( t.particle ) ++particles;
-+    if ( t.ancestor != Geant4ParticleMap::NO_EQUIVALENT ) ++ancestors;
-+  }
-+  if ( particles != m_checkParticles.size() || ancestors != m_checkEquivalents.size() )
-+    except("+++ Track record check %s: number of entries differs.", tag);
-+  always("+++ Track record check %s: %ld tracks and %ld particles agree.", tag, long(ancestors), long(particles));
-+}
-+#endif
-+
  /// Mark a Geant4 track to be kept for later MC truth analysis
- void Geant4ParticleHandler::mark(const G4Track* track, int reason)   {
-   if ( track )   {
-@@ -212,13 +268,12 @@ void Geant4ParticleHandler::begin(const G4Track* track)   {
+@@ -212,13 +322,12 @@ void Geant4ParticleHandler::begin(const G4Track* track)   {
    // if particles are not tracked to the end, we pick up where we stopped previously
    if (m_haveSuspended) {
      //primary particles are already in the particle map, we don't have to store them in another map
 -    auto existingParticle = m_particleMap.find(h.id());
 -    if(existingParticle != m_particleMap.end()) {
 -      m_currTrack.get_data(*(existingParticle->second));
-+    if(Particle* stored = trackParticle(h.id())) {
++    if(Particle* stored = m_tracks->particle(h.id())) {
 +      m_currTrack.get_data(*stored);
        return;
      }
@@ -290,23 +344,23 @@ index 6edfdbd..33cff8d 100644
      if(existingParticle != m_suspendedPM.end()) {
        m_currTrack.get_data(*(existingParticle->second));
        // make sure we delete a suspended particle in the map, fill it back later...
-@@ -234,7 +289,7 @@ void Geant4ParticleHandler::begin(const G4Track* track)   {
+@@ -234,7 +343,7 @@ void Geant4ParticleHandler::begin(const G4Track* track)   {
        except("+++ Tracking preaction: Primary particle without generator particle!");
      }
      reason |= (G4PARTICLE_PRIMARY|G4PARTICLE_ABOVE_ENERGY_THRESHOLD);
 -    m_particleMap[h.id()] = prim_part->addRef();
-+    setTrackParticle(h.id(), prim_part->addRef());
++    m_tracks->setParticle(h.id(), prim_part->addRef());
    }
  
    if ( prim_part )   {
-@@ -360,15 +415,16 @@ void Geant4ParticleHandler::end(const G4Track* track)   {
+@@ -360,15 +469,16 @@ void Geant4ParticleHandler::end(const G4Track* track)   {
    Geant4ParticleInformation* track_info =
      dynamic_cast<Geant4ParticleInformation*>(track->GetUserInformation());
    if ( !mask.isNull() || track_info )   {
 -    m_equivalentTracks[g4_id] = g4_id;
 -    ParticleMap::iterator ip = m_particleMap.find(g4_id);
-+    setTrackAncestor(g4_id, g4_id);
-+    Particle* part = trackParticle(g4_id);
++    m_tracks->setAncestor(g4_id, g4_id);
++    Particle* part = m_tracks->particle(g4_id);
      if ( mask.isSet(G4PARTICLE_PRIMARY) )   {
 -      ph.dump2(outputLevel()-1,name(),"Add Primary",h.id(),ip!=m_particleMap.end());
 +      ph.dump2(outputLevel()-1,name(),"Add Primary",h.id(),part!=nullptr);
@@ -317,12 +371,12 @@ index 6edfdbd..33cff8d 100644
 -    else part = (*ip).second;
 +    if ( !part )  {
 +      part = new Particle();
-+      setTrackParticle(g4_id, part);
++      m_tracks->setParticle(g4_id, part);
 +    }
      if ( track_info )  {
        mask.set(G4PARTICLE_KEEP_USER);
        part->extension.reset(track_info->release());
-@@ -383,14 +439,15 @@ void Geant4ParticleHandler::end(const G4Track* track)   {
+@@ -383,14 +493,15 @@ void Geant4ParticleHandler::end(const G4Track* track)   {
      int pid = m_currTrack.g4Parent;
      // Need to find the last stored particle and OR this particle's mask
      // with the mask of the last stored particle
@@ -334,87 +388,81 @@ index 6edfdbd..33cff8d 100644
 -    }
 -    if ( ip != m_particleMap.end() )  {
 -      (*ip).second->reason |= track_reason;
-+    Particle* part = trackParticle(pid);
++    Particle* part = m_tracks->particle(pid);
 +    while( !part )  {
-+      const int next = trackAncestor(pid);
++      const int next = m_tracks->ancestor(pid);
 +      if ( next == Geant4ParticleMap::NO_EQUIVALENT ) break;  // ERROR
 +      pid  = next;
-+      part = trackParticle(pid);
++      part = m_tracks->particle(pid);
 +    }
 +    if ( part )  {
 +      part->reason |= track_reason;
        // Store the stored ancestor itself instead of the direct parent (path compression).
        // While every track of the event so far ended for good, every ancestor has finished
        // tracking, so the tracks skipped here never enter the particle map, and the chain
-@@ -398,10 +455,10 @@ void Geant4ParticleHandler::end(const G4Track* track)   {
+@@ -398,10 +509,10 @@ void Geant4ParticleHandler::end(const G4Track* track)   {
        // After a track ended with a status that lets Geant4 resume it (fSuspend,
        // fSuspendAndWait, fStopButAlive, ...) its descendants can run before it is
        // resumed and stored, so the direct parent is stored for the rest of the event.
 -      m_equivalentTracks[g4_id] = (m_haveResumable || m_haveSuspended) ? m_currTrack.g4Parent : pid;
-+      setTrackAncestor(g4_id, (m_haveResumable || m_haveSuspended) ? m_currTrack.g4Parent : pid);
++      m_tracks->setAncestor(g4_id, (m_haveResumable || m_haveSuspended) ? m_currTrack.g4Parent : pid);
      }
      else  {
 -      m_equivalentTracks[g4_id] = m_currTrack.g4Parent;
-+      setTrackAncestor(g4_id, m_currTrack.g4Parent);
++      m_tracks->setAncestor(g4_id, m_currTrack.g4Parent);
        ph.dumpWithVertex(outputLevel()+3,name(),"FATAL: No real particle parent present");
      }
    }
-@@ -413,7 +470,7 @@ void Geant4ParticleHandler::end(const G4Track* track)   {
+@@ -413,7 +524,7 @@ void Geant4ParticleHandler::end(const G4Track* track)   {
    if(track->GetTrackStatus() == fSuspend) {
      m_haveSuspended = true;
      //track is already in particle map, we pick it up from there in begin again
 -    if(m_particleMap.find(g4_id) != m_particleMap.end()) return;
-+    if(trackParticle(g4_id)) return;
++    if(m_tracks->particle(g4_id)) return;
      //track is not already stored, keep it in special map
      auto iPart = m_suspendedPM.emplace(g4_id, new Particle());
      (iPart.first->second)->get_data(m_currTrack);
-@@ -429,7 +486,11 @@ void Geant4ParticleHandler::beginEvent(const G4Event* event)  {
+@@ -429,7 +540,7 @@ void Geant4ParticleHandler::beginEvent(const G4Event* event)  {
    m_primaryMap = context()->event().extension<Geant4PrimaryMap>();
    m_globalParticleID = interaction->nextPID();
    m_particleMap.clear();
 -  m_equivalentTracks.clear();
-+  m_tracks.clear();
-+#ifdef DDG4_CHECK_TRACK_RECORD
-+  m_checkParticles.clear();
-+  m_checkEquivalents.clear();
-+#endif
++  m_tracks->clear();
    m_haveResumable = false;
    /// Call the user particle handler
    if ( m_userHandler )  {
-@@ -441,8 +502,12 @@ void Geant4ParticleHandler::beginEvent(const G4Event* event)  {
+@@ -441,8 +552,12 @@ void Geant4ParticleHandler::beginEvent(const G4Event* event)  {
  void Geant4ParticleHandler::dumpMap(const char* tag)  const  {
    const std::string& n = name();
    Geant4ParticleHandle::header4(INFO,n,tag);
 -  for(ParticleMap::const_iterator iend=m_particleMap.end(), i=m_particleMap.begin(); i!=iend; ++i)  {
 -    Geant4ParticleHandle((*i).second).dump4(INFO,n,tag);
 +  // Before rebaseSimulatedTracks the particles are in the track records, afterwards in the map
-+  for( const auto& t : m_tracks )  {
-+    if ( t.particle ) Geant4ParticleHandle(t.particle).dump4(INFO,n,tag);
++  for( int i = 0; i < m_tracks->size(); ++i )  {
++    if ( Particle* p = m_tracks->particle(i) ) Geant4ParticleHandle(p).dump4(INFO,n,tag);
 +  }
 +  for( const auto& p : m_particleMap )  {
 +    Geant4ParticleHandle(p.second).dump4(INFO,n,tag);
    }
  }
  
-@@ -450,9 +515,16 @@ void Geant4ParticleHandler::dumpMap(const char* tag)  const  {
+@@ -450,9 +565,14 @@ void Geant4ParticleHandler::dumpMap(const char* tag)  const  {
  void Geant4ParticleHandler::endEvent(const G4Event* event)  {
    int count = 0;
    int level = outputLevel();
 +  m_storedTracks.clear();
-+  for( std::size_t i = 0; i < m_tracks.size(); ++i )  {
-+    if ( m_tracks[i].particle ) m_storedTracks.push_back(int(i));
++  for( int i = 0; i < m_tracks->size(); ++i )  {
++    if ( m_tracks->particle(i) ) m_storedTracks.push_back(i);
 +  }
    do {
-+#ifdef DDG4_CHECK_TRACK_RECORD
-+    checkTrackRecord("before recombination");
-+#endif
++    m_tracks->check("before recombination");
      if ( level <= VERBOSE ) dumpMap("Particle  ");
 -    debug("+++ Iteration:%d Tracks:%d Equivalents:%d",++count,m_particleMap.size(),m_equivalentTracks.size());
-+    debug("+++ Iteration:%d Tracks:%d Equivalents:%d",++count,int(m_storedTracks.size()),int(m_tracks.size()));
++    debug("+++ Iteration:%d Tracks:%d Equivalents:%d",++count,int(m_storedTracks.size()),m_tracks->size());
    } while( recombineParents() > 0 );
  
    if ( level <= VERBOSE ) dumpMap(  "Recombined");
-@@ -469,7 +541,7 @@ void Geant4ParticleHandler::endEvent(const G4Event* event)  {
+@@ -469,7 +589,7 @@ void Geant4ParticleHandler::endEvent(const G4Event* event)  {
  
    // Now export the data to the final record.
    Geant4ParticleMap* part_map = context()->event().extension<Geant4ParticleMap>();
@@ -423,7 +471,7 @@ index 6edfdbd..33cff8d 100644
    m_primaryMap = 0;
    clear();
  }
-@@ -477,7 +549,7 @@ void Geant4ParticleHandler::endEvent(const G4Event* event)  {
+@@ -477,7 +597,7 @@ void Geant4ParticleHandler::endEvent(const G4Event* event)  {
  /// Rebase the simulated tracks, so that they fit to the generator particles
  void Geant4ParticleHandler::rebaseSimulatedTracks(int )   {
    /// No we have to update the map of equivalent tracks and assign the 'equivalentTrack' entry
@@ -432,7 +480,7 @@ index 6edfdbd..33cff8d 100644
    ParticleMap      finalParticles;
    ParticleMap::const_iterator ipar, iend, i;
    int count;
-@@ -496,43 +568,103 @@ void Geant4ParticleHandler::rebaseSimulatedTracks(int )   {
+@@ -496,43 +616,85 @@ void Geant4ParticleHandler::rebaseSimulatedTracks(int )   {
      }
    }
    // (1.1) Define the new particle mapping for the simulated tracks
@@ -440,7 +488,7 @@ index 6edfdbd..33cff8d 100644
 -    Particle* p = (*i).second;
 +  ++count;
 +  for( int g4_id : m_storedTracks )  {
-+    Particle* p = m_tracks[g4_id].particle;
++    Particle* p = m_tracks->particle(g4_id);
      if ( (p->reason&G4PARTICLE_PRIMARY) != G4PARTICLE_PRIMARY )  {
        finalParticles[count] = p;
        p->id = count;
@@ -461,25 +509,25 @@ index 6edfdbd..33cff8d 100644
 +    int pdg = int(std::abs(code)+0.1);
 +    return pdg != 0 && pdg<36 && !(pdg > 10 && pdg < 17) && pdg != 22;
 +  };
-+  const int num_tracks = int(m_tracks.size());
++  const int num_tracks = m_tracks->size();
 +  // Result of the particle type check by particle identifier. -1: to be done, bit 0 and 1: error in test 1 and 2
 +  std::vector<signed char> type_check(count, -1);
 +  // Tracks with a particle, but not seen at the end of tracking: known to descendants, but not exported
 +  std::vector<int> not_ended;
 +  m_equivalentIDs.assign(num_tracks, none);
 +  for( int track = 0; track < num_tracks; ++track )  {
-+    const TrackRecord& record = m_tracks[track];
-+    Particle* p = record.particle;
++    const int ancestor = m_tracks->ancestor(track);
++    Particle* p = m_tracks->particle(track);
 +    int id = none;
 +    if ( p )  {
 +      id = p->id;
-+      if ( record.ancestor == none )  {
++      if ( ancestor == none )  {
 +        m_equivalentIDs[track] = id;
 +        not_ended.push_back(track);
 +        continue;
        }
 -      g4_equiv = (*iequiv).second;
-     }
+-    }
 -    TrackEquivalents::mapped_type equiv = (*ie).second;
 -    if ( ipar != m_particleMap.end() )   {
 -      Geant4ParticleHandle p = (*ipar).second;
@@ -489,16 +537,17 @@ index 6edfdbd..33cff8d 100644
 -      int pdg = int(std::abs(def->GetPDGEncoding())+0.1);
 -      if ( pdg != 0 && pdg<36 && !(pdg > 10 && pdg < 17) && pdg != 22 )  {
 -        error("+++ ERROR: Geant4 particle for track:%d last known is:%d -- is gluon or quark!",equiv,g4_equiv);
-+    else if ( record.ancestor == none )  {
++    }
++    else if ( ancestor == none )  {
 +      continue;
 +    }
-+    else if ( record.ancestor >= 0 && record.ancestor < track )  {
-+      id = m_equivalentIDs[record.ancestor];
++    else if ( ancestor >= 0 && ancestor < track )  {
++      id = m_equivalentIDs[ancestor];
 +    }
 +    else  {
 +      int g4_equiv = track;
-+      while( !(p=trackParticle(g4_equiv)) )  {
-+        const int next = trackAncestor(g4_equiv);
++      while( !(p=m_tracks->particle(g4_equiv)) )  {
++        const int next = m_tracks->ancestor(g4_equiv);
 +        if ( next == none ) break;  // ERROR !! Will be handled by printout below
 +        g4_equiv = next;
        }
@@ -513,8 +562,8 @@ index 6edfdbd..33cff8d 100644
 +    }
 +    // First track of the particle or an error: follow the chain
 +    int g4_equiv = track;
-+    while( !(p=trackParticle(g4_equiv)) )  {
-+      const int next = trackAncestor(g4_equiv);
++    while( !(p=m_tracks->particle(g4_equiv)) )  {
++      const int next = m_tracks->ancestor(g4_equiv);
 +      if ( next == none ) break;
 +      g4_equiv = next;
 +    }
@@ -524,42 +573,24 @@ index 6edfdbd..33cff8d 100644
 +        type_check[id] = (wrong_type(def->GetPDGEncoding()) ? 1 : 0) | (wrong_type(p->pdgID) ? 2 : 0);
        }
 +      if ( type_check[id]&1 )
-+        error("+++ ERROR: Geant4 particle for track:%d last known is:%d -- is gluon or quark!",record.ancestor,g4_equiv);
++        error("+++ ERROR: Geant4 particle for track:%d last known is:%d -- is gluon or quark!",ancestor,g4_equiv);
 +      if ( type_check[id]&2 )
-+        error("+++ ERROR(2): Geant4 particle for track:%d last known is:%d -- is gluon or quark!",record.ancestor,g4_equiv);
++        error("+++ ERROR(2): Geant4 particle for track:%d last known is:%d -- is gluon or quark!",ancestor,g4_equiv);
      }
      else   {
 -      error("+++ No Equivalent particle for track:%d last known is:%d",equiv,g4_equiv);
-+      error("+++ No Equivalent particle for track:%d last known is:%d",record.ancestor,g4_equiv);
++      error("+++ No Equivalent particle for track:%d last known is:%d",ancestor,g4_equiv);
      }
    }
 +  for( int track : not_ended )
 +    m_equivalentIDs[track] = none;
 +
-+#ifdef DDG4_CHECK_TRACK_RECORD
-+  // Test build: the same with the maps, every chain followed from its start
-+  checkTrackRecord("before rebase");
-+  std::size_t num_equivalents = 0;
-+  for( const auto& e : m_checkEquivalents )  {
-+    int g4_equiv = e.first;
-+    while( (ipar=m_checkParticles.find(g4_equiv)) == m_checkParticles.end() )  {
-+      auto iequiv = m_checkEquivalents.find(g4_equiv);
-+      if ( iequiv == m_checkEquivalents.end() ) break;
-+      g4_equiv = (*iequiv).second;
-+    }
-+    const int expected = ipar == m_checkParticles.end() ? none : (*ipar).second->id;
-+    if ( m_equivalentIDs[e.first] != expected )
-+      except("+++ Track record check: equivalent particle of track %d is %d, expected %d.", e.first, m_equivalentIDs[e.first], expected);
-+    if ( expected != none ) ++num_equivalents;
-+  }
-+  if ( num_equivalents != std::size_t(std::count_if(m_equivalentIDs.begin(), m_equivalentIDs.end(), [](int id) { return id != none; })) )
-+    except("+++ Track record check: number of equivalent particles differs.");
-+  always("+++ Track record check after rebase: %ld equivalent particles agree.", long(num_equivalents));
-+#endif
++  m_tracks->check("before rebase");
++  m_tracks->check(m_equivalentIDs);
  
    // (3) Compute the particle's parents and daughters.
    //     Replace the original Geant4 track with the
-@@ -545,9 +677,8 @@ void Geant4ParticleHandler::rebaseSimulatedTracks(int )   {
+@@ -545,9 +707,8 @@ void Geant4ParticleHandler::rebaseSimulatedTracks(int )   {
    for( auto& part : finalParticles )  {
      auto& p = part.second;
      if ( p->g4Parent > 0 )  {
@@ -571,18 +602,18 @@ index 6edfdbd..33cff8d 100644
          if ( (ipar=finalParticles.find(equiv_id)) != finalParticles.end() )  {
            Particle* q = (*ipar).second;
            bool      prim = (p->reason&G4PARTICLE_PRIMARY) == G4PARTICLE_PRIMARY;
-@@ -596,7 +727,9 @@ void Geant4ParticleHandler::rebaseSimulatedTracks(int )   {
+@@ -596,7 +757,9 @@ void Geant4ParticleHandler::rebaseSimulatedTracks(int )   {
      }
    }
  #endif
 -  m_equivalentTracks = std::move(equivalents);
 +  // The map has taken over the references of the stored particles
-+  m_tracks.clear();
++  m_tracks->clear();
 +  m_storedTracks.clear();
    m_particleMap = std::move(finalParticles);
  }
  
-@@ -630,11 +763,13 @@ bool Geant4ParticleHandler::defaultKeepParticle(Particle& particle)   {
+@@ -630,11 +793,13 @@ bool Geant4ParticleHandler::defaultKeepParticle(Particle& particle)   {
  /// Clean the monte carlo record. Remove all unwanted stuff.
  /// This is the core of the object executed at the end of each event action.
  int Geant4ParticleHandler::recombineParents()  {
@@ -595,21 +626,21 @@ index 6edfdbd..33cff8d 100644
 -    Particle* p = (*i).second;
 +  for( auto i = m_storedTracks.rbegin(); i != m_storedTracks.rend(); ++i )  {
 +    const int g4_id = *i;
-+    Particle* p = m_tracks[g4_id].particle;
++    Particle* p = m_tracks->particle(g4_id);
      PropertyMask mask(p->reason);
      // Allow the user to force the particle handling either by
      // or the reason mask with G4PARTICLE_KEEP_USER or
-@@ -666,8 +801,7 @@ int Geant4ParticleHandler::recombineParents()  {
+@@ -666,8 +831,7 @@ int Geant4ParticleHandler::recombineParents()  {
        //continue;
      }
      else if ( mask.isSet(G4PARTICLE_KEEP_PROCESS) )  {
 -      if(ParticleMap::iterator ip = m_particleMap.find(p->g4Parent); ip != m_particleMap.end() )   {
 -        Particle* parent_part = (*ip).second;
-+      if( Particle* parent_part = trackParticle(p->g4Parent) )   {
++      if( Particle* parent_part = m_tracks->particle(p->g4Parent) )   {
          PropertyMask parent_mask(parent_part->reason);
          if ( parent_mask.isSet(G4PARTICLE_ABOVE_ENERGY_THRESHOLD) )   {
            parent_mask.set(G4PARTICLE_KEEP_PARENT);
-@@ -680,11 +814,9 @@ int Geant4ParticleHandler::recombineParents()  {
+@@ -680,11 +844,9 @@ int Geant4ParticleHandler::recombineParents()  {
  
      /// Remove this track from the list and also do the cleanup in the parent's children list
      if ( remove_me )  {
@@ -619,12 +650,12 @@ index 6edfdbd..33cff8d 100644
 -      if(ParticleMap::iterator ip = m_particleMap.find(p->g4Parent); ip != m_particleMap.end() )   {
 -        Particle* parent_part = (*ip).second;
 +      remove.push_back(g4_id);
-+      setTrackAncestor(g4_id, p->g4Parent);
-+      if( Particle* parent_part = trackParticle(p->g4Parent) )   {
++      m_tracks->setAncestor(g4_id, p->g4Parent);
++      if( Particle* parent_part = m_tracks->particle(p->g4Parent) )   {
          PropertyMask(parent_part->reason).set(mask.value());
          parent_part->steps += p->steps;
          parent_part->secondaries += p->secondaries;
-@@ -695,11 +827,14 @@ int Geant4ParticleHandler::recombineParents()  {
+@@ -695,11 +857,14 @@ int Geant4ParticleHandler::recombineParents()  {
        }
      }
    }
@@ -634,17 +665,17 @@ index 6edfdbd..33cff8d 100644
 -      m_particleMap.erase(ir);
 -    }
 +  for( auto r = remove.rbegin(); r != remove.rend(); ++r )  {
-+    m_tracks[*r].particle->release();
-+    setTrackParticle(*r, nullptr);
++    m_tracks->particle(*r)->release();
++    m_tracks->setParticle(*r, nullptr);
 +  }
 +  if ( !remove.empty() )  {
 +    m_storedTracks.erase(std::remove_if(m_storedTracks.begin(), m_storedTracks.end(),
-+                                        [this](int id) { return m_tracks[id].particle == nullptr; }),
++                                        [this](int id) { return m_tracks->particle(id) == nullptr; }),
 +                         m_storedTracks.end());
    }
    return int(remove.size());
  }
-@@ -728,8 +863,9 @@ void Geant4ParticleHandler::checkConsistency()  const   {
+@@ -728,8 +893,9 @@ void Geant4ParticleHandler::checkConsistency()  const   {
      if ( !mask.isSet(G4PARTICLE_PRIMARY) && !status.anySet(G4PARTICLE_GEN_STATUS) )  {
        bool in_map = false, in_parent_list = false;
        int  parent_id = -1;
