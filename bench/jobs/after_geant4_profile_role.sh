@@ -97,7 +97,7 @@ fold() {  # fold <tag> <loop regex> <image: sim, pandora or tables>: copy the li
     w="$(perf script -i "$data" --ns -F time 2>/dev/null | tr -d ' :' | sort -n | python3 -c "
 import sys
 t = [l.strip() for l in sys.stdin if l.strip()]; n = int(sys.argv[1]); q = [t[len(t) * i // n] for i in range(n)]
-print(' '.join('%s,%s' % (q[i], '%.9f' % (float(q[i + 1]) - 1e-6) if i + 1 < n else '') for i in range(n)))" "$PAR")"
+print(' '.join('%s,%s' % (q[i], '%.9f' % (float(q[i + 1]) - 1e-9) if i + 1 < n else '') for i in range(n)))" "$PAR")"
     stamp "unwind $tag: $(stat -c %s "$data") bytes, $(cat "$f/symfs.log")"; i=0
     for s in $w; do
         ( set -o pipefail; perf script -f -i "$data" --symfs "$f/symfs" --time "$s" --ns --no-inline -F comm,pid,tid,time,ip,sym,dso 2> "$f/err_$i.txt" |
