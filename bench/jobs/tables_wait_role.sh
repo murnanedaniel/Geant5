@@ -8,6 +8,7 @@
 #   few          8 runs at once
 #   notrim       glibc keeps all freed memory
 #   huge         glibc takes its memory in pages of 2 MiB (GLIBC_TUNABLES=glibc.malloc.hugetlb=2)
+#   nothp, pin, nobalance   no huge pages; each run on one NUMA domain; no page migration by the kernel
 #   split        two processes per run: reconstructed tables, and truth tables
 #   tables_wait_role.sh <result dir>     G5_RUNS, G5_ARMS, G5_EVENTS, G5_TMP: for a small test on a login node
 res="${1:?result dir}"
@@ -19,7 +20,7 @@ here="$G5_REPO_DIR/bench/chain"; mkdir -p "$res"; failed=0
 runs="${G5_RUNS:-64}"; events="${G5_EVENTS:-1024}"; T="$(mktemp -d "${G5_TMP:-/tmp}/g5_wait.XXXXXX")"; trap 'rm -rf "$T"' EXIT
 TAB="calo_cells calo_clusters pfos particles_full generator_particles"
 git -C "$G5_CML_NEW" log -1 --format='pipeline code: %H' | tee "$res/pipeline_commit.txt"
-{ uname -r; free -g; cat /sys/kernel/mm/transparent_hugepage/enabled /proc/sys/vm/nr_overcommit_hugepages; lscpu | grep -E "Model|NUMA|^CPU"; } > "$res/node.txt"
+{ uname -r; free -g; cat /sys/kernel/mm/transparent_hugepage/enabled /sys/kernel/mm/transparent_hugepage/defrag /proc/sys/kernel/numa_balancing /proc/sys/vm/nr_overcommit_hugepages; lscpu | grep -E "Model|NUMA|^CPU"; } > "$res/node.txt"
 link() {  # link <dir> <runs>: run directories whose inputs are links to the chain, without its tables
     local i f b; for i in $(seq 0 $(($2 - 1))); do mkdir -p "$1/$i"; for f in "$G5_SOURCE_RUNS/$i"/*; do b="$(basename "$f")"
         case " $TAB " in *" $b "*) ;; *) case "$b" in *.json|timing*) ;; *) ln -s "$(readlink -f "$f")" "$1/$i/$b" ;; esac ;; esac; done; done; }
@@ -47,9 +48,13 @@ arm split  "$runs" drop "-e G5_SPLIT=1"
 arm few    "$((runs < 8 ? runs : 8))" drop ""
 arm warm   "$runs" keep ""
 arm base2  "$runs" drop ""
-for a in huge notrim split few warm base2; do [ -f "$res/sha_$a.txt" ] && [ -f "$res/sha_base.txt" ] || continue
+arm pin       "$runs" drop "-e G5_NUMA=pin"
+arm nobalance "$runs" drop "-e G5_NUMA=nobalance"
+arm nothp     "$runs" drop "-e G5_THP=off"
+arm base3  "$runs" drop ""
+for a in huge notrim split few warm base2 pin nobalance nothp base3; do [ -f "$res/sha_$a.txt" ] && [ -f "$res/sha_base.txt" ] || continue
     echo "$a: $(comm -12 "$res/sha_base.txt" "$res/sha_$a.txt" | wc -l) of $(wc -l < "$res/sha_$a.txt") files identical to base" | tee -a "$res/identity.txt"; done
-python3 "$here/stage_split.py" $(for a in base base2 warm few notrim huge split; do ls "$res/$a.json" 2>/dev/null; done) | tee "$res/split.txt"
+python3 "$here/stage_split.py" $(for a in base base2 base3 warm few notrim huge split pin nobalance nothp; do ls "$res/$a.json" 2>/dev/null; done) | tee "$res/split.txt"
 stamp "tables done, failed=$failed"; rm -rf "$T"
 if [ -n "${G5_THEN:-}" ]; then bash "$(dirname "${BASH_SOURCE[0]}")/$G5_THEN" "$res" || failed=1; fi     # another role on the same node
 stamp "done, failed=$failed"; exit $failed

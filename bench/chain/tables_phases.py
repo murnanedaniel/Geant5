@@ -10,6 +10,10 @@ thread is the time in which the main thread didn't run.
 Test settings, for measurements only:
   G5_MALLOC=notrim    glibc never gives freed memory back (the stage's own limit is 2 GiB of free memory at the top)
   G5_MALLOC=onearena  the same, and all threads allocate from one heap
+  G5_THP=off          no transparent huge pages for this process (prctl PR_SET_THP_DISABLE)
+  G5_NUMA=pin         the run stays on the cores of NUMA domain <run> mod 8, so its memory is local
+  G5_NUMA=nobalance   memory from the nearest domain with room, under an explicit policy: the kernel doesn't sample or
+                      migrate such pages (set_mempolicy MPOL_PREFERRED without a node, "local allocation")
   G5_SPLIT=1          the truth tables are written by a second process of the same run, at the same time
 """
 import ctypes
@@ -109,6 +113,26 @@ def stage():
     return cpf
 
 
+def kernel_settings():
+    libc = ctypes.CDLL(None, use_errno=True)
+    done = []
+    if os.environ.get("G5_THP") == "off":
+        done.append("thp off rc=%d" % libc.prctl(41, 1, 0, 0, 0))
+    numa = os.environ.get("G5_NUMA", "")
+    if numa == "pin":
+        domain = int(sys.argv[sys.argv.index("--output-subdir") + 1]) % 8
+        cpus = open("/sys/devices/system/node/node%d/cpulist" % domain).read().strip().split(",")
+        cpus = {c for r in cpus for c in range(int(r.split("-")[0]), int(r.split("-")[-1]) + 1)}
+        os.sched_setaffinity(0, cpus)
+        done.append("pinned to domain %d, %d hardware threads" % (domain, len(os.sched_getaffinity(0))))
+    elif numa == "nobalance":
+        rc = libc.syscall(238, 1, None, 0)              # x86-64 set_mempolicy(MPOL_PREFERRED, NULL, 0)
+        done.append("local allocation rc=%d errno=%d" % (rc, ctypes.get_errno()))
+    if done:
+        print("kernel settings: " + ", ".join(done), flush=True)
+
+
+kernel_settings()
 cpf = stage()
 t_import = time.time() - T0
 second = None
