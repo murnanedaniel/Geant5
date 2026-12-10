@@ -65,7 +65,7 @@ This is one run per build, one after the other on one node, so we have no measur
 
 ### Against the zero-field driver
 
-WP10 shortens the integration in zero field and keeps every bit of the output. Both changes were timed in one job, 62949489, with
+The [zero-field driver](zero_field_steps.md) shortens the integration in zero field and keeps every bit of the output. Both changes were timed in one job, 62949489, with
 three runs per build on one node. All builds have the slab walk and the lean electron step, and no time limit. Each process had only 64
 events, and start-up is left out.
 
@@ -77,7 +77,7 @@ events, and start-up is left out.
 | null field on top of the driver | -5.6 ± 0.7% | -6.1 ± 0.3% |
 
 So on top of a change that needs no physics gate, the null field saves another 5.6% of the node time in these short runs. The size in a long run is not
-measured. These numbers come from the WP10 study, and its result files are not part of this page.
+measured.
 
 ## Gate
 
