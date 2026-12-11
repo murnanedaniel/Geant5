@@ -376,6 +376,9 @@ An electron cannot reach the surface if its range is shorter than the distance t
 4. Of these, the arm with the smallest loss is chosen. Losses that differ by less than 0.005 percentage points count as equal, and then the larger saving decides.
 5. If no arm saves 3.5%, nothing is chosen and the result goes back to the PI.
 
+**Addition on 2026-12-11, after the first timing on run 1184.** Two arms are too close to the limit of 3.5% to be judged by one run: `safe03` with 3.73 ± 0.24% and `ecal03_h01` with 3.51 ± 0.19%. We measure both again on runs 1185 and 1186, together with `all03`, with
+the arms on other cores of the node. The mean of the three runs, with equal weights, is then the saving in point 3. Nothing else in the rule changes, and the result of the repeat counts whichever way it goes.
+
 The events are runs 1180 to 1187 of the same generator production. None of them is in the 80 gate runs, so the choice does not bias the final gate. The golden events are not used, because they are the first 1,024 events of gate run 1000.
 
 All arms have the official options, including `--late-finish hit`. Before this was committed we had seen the census of two events, in a test of the code. In those two events most of the lost HCal energy came from electrons made closer to the surface than half their range.
