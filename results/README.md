@@ -117,7 +117,7 @@ Copying repeated Born matrix elements, discussed in `docs/benchmarks/generation_
 | 62988746 | regular, 1 | `fdtest_62988746/`: one pack of 24 runs for 18 minutes with the scripts of the failed job 62971776, open files of the container file system every 10 s |
 | 62992446 | regular, 2 | 24 runs per node: `-march=znver3` without fused multiply-add, with and without the patch, opposite order on the two nodes |
 
-`login_channels.txt` is from a login node, with the number of Born calls and of copies. `id_*.json` is the comparison record by record, `split_*.json` the node-time split,
+`login_two_patch_versions.txt` compares the patch before and after the stored couplings were set to zero at the start. `login_channels.txt` is from a login node, with the number of Born calls and of copies. `id_*.json` is the comparison record by record, `split_*.json` the node-time split,
 and `task_timers.json` MadGraph's own timers.
 
 ## generation-profile-2026-12-10
