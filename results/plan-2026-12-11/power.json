@@ -1,0 +1,381 @@
+{
+ "runs_for_unpaired": 48,
+ "paired_limit": 3.078,
+ "familywise_limit": 2.97,
+ "quantities": {
+  "stable": {
+   "0007_against_release1": {
+    "std_err": 0.002806,
+    "power_0.005": 0.414,
+    "power_0.01": 0.941
+   },
+   "familywise_against_release1": {
+    "std_err": 0.002806,
+    "power_0.005": 0.117,
+    "power_0.01": 0.724
+   },
+   "unpaired_same_version": {
+    "std_err": 0.001668,
+    "power_0.005": 0.511,
+    "power_0.01": 0.999
+   },
+   "paired_same_job": {
+    "std_err": 0.00124,
+    "power_0.005": 0.83,
+    "power_0.01": 1.0
+   }
+  },
+  "central": {
+   "0007_against_release1": {
+    "std_err": 0.004025,
+    "power_0.005": 0.225,
+    "power_0.01": 0.686
+   },
+   "familywise_against_release1": {
+    "std_err": 0.004025,
+    "power_0.005": 0.042,
+    "power_0.01": 0.314
+   },
+   "unpaired_same_version": {
+    "std_err": 0.002581,
+    "power_0.005": 0.151,
+    "power_0.01": 0.817
+   },
+   "paired_same_job": {
+    "std_err": 0.001497,
+    "power_0.005": 0.603,
+    "power_0.01": 1.0
+   }
+  },
+  "central_sumpt": {
+   "0007_against_release1": {
+    "std_err": 0.005532,
+    "power_0.005": 0.138,
+    "power_0.01": 0.424
+   },
+   "familywise_against_release1": {
+    "std_err": 0.005532,
+    "power_0.005": 0.019,
+    "power_0.01": 0.123
+   },
+   "unpaired_same_version": {
+    "std_err": 0.004069,
+    "power_0.005": 0.041,
+    "power_0.01": 0.304
+   },
+   "paired_same_job": {
+    "std_err": 0.001239,
+    "power_0.005": 0.831,
+    "power_0.01": 1.0
+   }
+  },
+  "pt_1_2": {
+   "0007_against_release1": {
+    "std_err": 0.004505,
+    "power_0.005": 0.188,
+    "power_0.01": 0.587
+   },
+   "familywise_against_release1": {
+    "std_err": 0.004505,
+    "power_0.005": 0.031,
+    "power_0.01": 0.227
+   },
+   "unpaired_same_version": {
+    "std_err": 0.002508,
+    "power_0.005": 0.164,
+    "power_0.01": 0.845
+   },
+   "paired_same_job": {
+    "std_err": 0.001896,
+    "power_0.005": 0.33,
+    "power_0.01": 0.986
+   }
+  },
+  "pt_2_5": {
+   "0007_against_release1": {
+    "std_err": 0.004618,
+    "power_0.005": 0.181,
+    "power_0.01": 0.566
+   },
+   "familywise_against_release1": {
+    "std_err": 0.004618,
+    "power_0.005": 0.03,
+    "power_0.01": 0.211
+   },
+   "unpaired_same_version": {
+    "std_err": 0.003018,
+    "power_0.005": 0.095,
+    "power_0.01": 0.634
+   },
+   "paired_same_job": {
+    "std_err": 0.002162,
+    "power_0.005": 0.222,
+    "power_0.01": 0.939
+   }
+  },
+  "pt_5_10": {
+   "0007_against_release1": {
+    "std_err": 0.005399,
+    "power_0.005": 0.143,
+    "power_0.01": 0.441
+   },
+   "familywise_against_release1": {
+    "std_err": 0.005399,
+    "power_0.005": 0.021,
+    "power_0.01": 0.132
+   },
+   "unpaired_same_version": {
+    "std_err": 0.00368,
+    "power_0.005": 0.054,
+    "power_0.01": 0.4
+   },
+   "paired_same_job": {
+    "std_err": 0.001832,
+    "power_0.005": 0.364,
+    "power_0.01": 0.991
+   }
+  },
+  "pt_10_20": {
+   "0007_against_release1": {
+    "std_err": 0.00677,
+    "power_0.005": 0.107,
+    "power_0.01": 0.301
+   },
+   "familywise_against_release1": {
+    "std_err": 0.00677,
+    "power_0.005": 0.013,
+    "power_0.01": 0.068
+   },
+   "unpaired_same_version": {
+    "std_err": 0.004793,
+    "power_0.005": 0.027,
+    "power_0.01": 0.188
+   },
+   "paired_same_job": {
+    "std_err": 0.002863,
+    "power_0.005": 0.091,
+    "power_0.01": 0.661
+   }
+  },
+  "pt_20_50": {
+   "0007_against_release1": {
+    "std_err": 0.00929,
+    "power_0.005": 0.077,
+    "power_0.01": 0.179
+   },
+   "familywise_against_release1": {
+    "std_err": 0.00929,
+    "power_0.005": 0.008,
+    "power_0.01": 0.029
+   },
+   "unpaired_same_version": {
+    "std_err": 0.007275,
+    "power_0.005": 0.011,
+    "power_0.01": 0.055
+   },
+   "paired_same_job": {
+    "std_err": 0.003792,
+    "power_0.005": 0.039,
+    "power_0.01": 0.33
+   }
+  },
+  "pt_50_inf": {
+   "0007_against_release1": {
+    "std_err": 0.015679,
+    "power_0.005": 0.057,
+    "power_0.01": 0.091
+   },
+   "familywise_against_release1": {
+    "std_err": 0.015679,
+    "power_0.005": 0.005,
+    "power_0.01": 0.01
+   },
+   "unpaired_same_version": {
+    "std_err": 0.010743,
+    "power_0.005": 0.006,
+    "power_0.01": 0.021
+   },
+   "paired_same_job": {
+    "std_err": 0.006962,
+    "power_0.005": 0.009,
+    "power_0.01": 0.05
+   }
+  },
+  "eta_0_0.5": {
+   "0007_against_release1": {
+    "std_err": 0.008379,
+    "power_0.005": 0.085,
+    "power_0.01": 0.211
+   },
+   "familywise_against_release1": {
+    "std_err": 0.008379,
+    "power_0.005": 0.009,
+    "power_0.01": 0.038
+   },
+   "unpaired_same_version": {
+    "std_err": 0.005832,
+    "power_0.005": 0.017,
+    "power_0.01": 0.105
+   },
+   "paired_same_job": {
+    "std_err": 0.003333,
+    "power_0.005": 0.057,
+    "power_0.01": 0.469
+   }
+  },
+  "eta_0.5_1": {
+   "0007_against_release1": {
+    "std_err": 0.007331,
+    "power_0.005": 0.097,
+    "power_0.01": 0.263
+   },
+   "familywise_against_release1": {
+    "std_err": 0.007331,
+    "power_0.005": 0.011,
+    "power_0.01": 0.054
+   },
+   "unpaired_same_version": {
+    "std_err": 0.004404,
+    "power_0.005": 0.033,
+    "power_0.01": 0.242
+   },
+   "paired_same_job": {
+    "std_err": 0.002998,
+    "power_0.005": 0.079,
+    "power_0.01": 0.602
+   }
+  },
+  "eta_1_1.5": {
+   "0007_against_release1": {
+    "std_err": 0.007835,
+    "power_0.005": 0.091,
+    "power_0.01": 0.235
+   },
+   "familywise_against_release1": {
+    "std_err": 0.007835,
+    "power_0.005": 0.01,
+    "power_0.01": 0.045
+   },
+   "unpaired_same_version": {
+    "std_err": 0.005062,
+    "power_0.005": 0.024,
+    "power_0.01": 0.16
+   },
+   "paired_same_job": {
+    "std_err": 0.003513,
+    "power_0.005": 0.049,
+    "power_0.01": 0.408
+   }
+  },
+  "eta_1.5_2.5": {
+   "0007_against_release1": {
+    "std_err": 0.007989,
+    "power_0.005": 0.089,
+    "power_0.01": 0.228
+   },
+   "familywise_against_release1": {
+    "std_err": 0.007989,
+    "power_0.005": 0.01,
+    "power_0.01": 0.043
+   },
+   "unpaired_same_version": {
+    "std_err": 0.00471,
+    "power_0.005": 0.028,
+    "power_0.01": 0.199
+   },
+   "paired_same_job": {
+    "std_err": 0.003587,
+    "power_0.005": 0.046,
+    "power_0.01": 0.386
+   }
+  },
+  "eta_2.5_4": {
+   "0007_against_release1": {
+    "std_err": 0.01065,
+    "power_0.005": 0.07,
+    "power_0.01": 0.146
+   },
+   "familywise_against_release1": {
+    "std_err": 0.01065,
+    "power_0.005": 0.006,
+    "power_0.01": 0.021
+   },
+   "unpaired_same_version": {
+    "std_err": 0.005854,
+    "power_0.005": 0.017,
+    "power_0.01": 0.104
+   },
+   "paired_same_job": {
+    "std_err": 0.004632,
+    "power_0.005": 0.023,
+    "power_0.01": 0.179
+   }
+  },
+  "eta_4_inf": {
+   "0007_against_release1": {
+    "std_err": 0.013111,
+    "power_0.005": 0.061,
+    "power_0.01": 0.111
+   },
+   "familywise_against_release1": {
+    "std_err": 0.013111,
+    "power_0.005": 0.005,
+    "power_0.01": 0.014
+   },
+   "unpaired_same_version": {
+    "std_err": 0.008183,
+    "power_0.005": 0.009,
+    "power_0.01": 0.04
+   },
+   "paired_same_job": {
+    "std_err": 0.00595,
+    "power_0.005": 0.013,
+    "power_0.01": 0.081
+   }
+  },
+  "cross_section_per_run": {
+   "0007_against_release1": {
+    "std_err": 0.00527,
+    "power_0.005": 0.148,
+    "power_0.01": 0.459
+   },
+   "familywise_against_release1": {
+    "std_err": 0.00527,
+    "power_0.005": 0.022,
+    "power_0.01": 0.142
+   },
+   "unpaired_same_version": {
+    "std_err": 0.006673,
+    "power_0.005": 0.013,
+    "power_0.01": 0.071
+   },
+   "paired_same_job": {
+    "std_err": 0.00203,
+    "power_0.005": 0.269,
+    "power_0.01": 0.968
+   }
+  },
+  "merging_survival_per_run": {
+   "0007_against_release1": {
+    "std_err": 0.00112,
+    "power_0.005": 0.993,
+    "power_0.01": 1.0
+   },
+   "familywise_against_release1": {
+    "std_err": 0.00112,
+    "power_0.005": 0.932,
+    "power_0.01": 1.0
+   },
+   "unpaired_same_version": {
+    "std_err": 0.001584,
+    "power_0.005": 0.574,
+    "power_0.01": 1.0
+   },
+   "paired_same_job": {
+    "std_err": 0.000643,
+    "power_0.005": 1.0,
+    "power_0.01": 1.0
+   }
+  }
+ }
+}

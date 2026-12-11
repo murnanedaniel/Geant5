@@ -1,0 +1,22 @@
+Costs (node-ms per event) and events
+| Case | Generation | Simulation and reconstruction | Uniform, all fully simulated | Generated | Fully simulated | Node-hours for generation |
+| Today (ledger, 2026-12-11) | 23.5 | 97.1 | 299 M | 1,000 M | 129 M | 6528 |
+| Today, -march=znver3 with FMA accepted | 20.7 | 97.1 | 306 M | 1,000 M | 158 M | 5750 |
+| Assumed: generation 15, simulation 80 | 15.0 | 80.0 | 379 M | 1,000 M | 262 M | 4167 |
+| Assumed: generation 15, simulation 60 | 15.0 | 60.0 | 480 M | 1,000 M | 350 M | 4167 |
+generated 300 M today: fully simulated 298 M
+generated 500 M today: fully simulated 250 M
+shares {'top pT > 400 GeV': 0.0123, 'jets (pT > 30 GeV, |eta| < 4.5) >= 9': 0.0207, 'ttbar pT > 500 GeV': 0.0073, 'top pT 250 to 400 GeV': 0.0726, 'jets = 8': 0.0428, 'ttbar pT 300 to 500 GeV': 0.0342} tail 0.0404 middle 0.1496 bulk 0.81
+today: fully simulated 128.7 M, uniform 298.5 M; inclusion probabilities tail 1.00 middle 0.25 bulk 0.0629; uniform 0.2985
+events fully simulated per stratum, design / uniform: tail 40.4 M / 12.1 M, middle 37.4 M / 44.7 M, bulk 50.9 M / 241.8 M
+whole sample, a reco-level mean over all events: error x 2.01 of the uniform sample (no use of the generator records)
+| Quantity, relative error of one bin | Stratum | 259,268 events (measured) | Uniform, 299 M | Chosen sample | Generator level, 1,000 M |
+| pt_top [75, 100) | bulk | 1.5% | 0.044% | 0.096% | 0.024% |
+| pt_top [300, 400) | middle | 3.8% | 0.113% | 0.123% | 0.062% |
+| pt_top [400, 500) | tail | 8.2% | 0.241% | 0.131% | 0.131% |
+| pt_top [500, 700) | tail | 16.0% | 0.471% | 0.257% | 0.257% |
+| n_jets_pt30_eta4p5 [4.5, 5.5) | bulk | 1.2% | 0.036% | 0.078% | 0.019% |
+| n_jets_pt30_eta4p5 [7.5, 8.5) | middle | 3.5% | 0.103% | 0.113% | 0.056% |
+| n_jets_pt30_eta4p5 [8.5, 9.5) | tail | 5.8% | 0.171% | 0.094% | 0.094% |
+| n_jets_pt30_eta4p5 [9.5, 10.5) | tail | 13.0% | 0.382% | 0.209% | 0.209% |
+| pt_ttbar [500, 3000) | tail | 7.0% | 0.205% | 0.112% | 0.112% |
