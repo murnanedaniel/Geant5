@@ -37,7 +37,8 @@ The drop saved 3.64% of the CPU time in one-thread processes with an earlier bui
 ## Results
 
 Training and identity ran in job 63025169. The arm with the drop on the new build gave events bit-identical to WP9's reference of the drop
-(1,024 events of run 1187). The official arm and the new build without the drop were bit-identical to each other at 16 x 16 and in processes with
+(1,024 events of run 1187). This test ran on the DD4hep with a seed per event, as WP9's reference did, and the pools on the timed DD4hep
+without it. The official arm and the new build without the drop were bit-identical to each other at 16 x 16 and in processes with
 one thread.
 
 The pools ran in jobs 63025170 and 63025171, on two nodes in opposite order, with 1,024 single events per process. Every batch check found single
@@ -63,7 +64,7 @@ saving side by side is the same on both nodes. So we go on without a third node.
 12:00 PST.
 
 The new figure is 83.6 node-ms per event, the mean of 84.1 and 83.2. Side by side the arm with the drop saves 4.8 node-ms against the official
-arm: 4.3 from the drop and 0.45 from the new profile. The official arm took 88.45 in the same jobs, so the official figure falls by 4.0 against
+arm: 4.3 from the drop and 0.45 from the new build, whose plugin source changed too. The official arm took 88.4 in the same jobs, so the official figure falls by 4.0 against
 the row of 87.6.
 
 ### Why the saving is larger than predicted
@@ -71,19 +72,31 @@ the row of 87.6.
 The saving was above the predicted range, so two things were checked on the files of the pools before it was entered.
 
 The arm with the drop simulated the same events, completely. In both jobs and all three arms every process ended with code 0 and wrote
-all its 1,024 events. Each process had the same events, the whole golden file. The files of all arms had 4.95 to 4.98 MB per event.
+all its 1,024 events. Each process had the same events, the whole golden file. The files of all arms had 4.95 to 4.98 MB per event. The
+files were not read back after the pools.
 
 The number of dropped electrons is about the same as in the study that measured 3.64% in one-thread processes:
 
-| | Dropped electrons per event | CPU time saved |
+| | Dropped electrons per event | CPU time of the loop saved |
 |---|---|---|
 | one-thread study, run 1184, earlier build | 526,000 | 3.64% (mean of three runs) |
-| these pools, golden events, node A | 510,000 | 4.9% |
-| these pools, golden events, node B | 510,000 | 5.1% |
+| these pools, golden events, node A | 510,000 | 5.0% |
+| these pools, golden events, node B | 510,000 | 5.2% |
 
-The CPU time is the time of the event loop, with the drop against the same build without it. The saving is spread over the events. The median ratio per event
-is 0.953 on node A and 0.951 on node B. On both nodes 80% of the events lie between 0.93 and 0.97. So the drop doesn't remove more electrons here. Each
-one it removes costs more time at 16 x 16, where two threads share a core and 16 share a cache. The pools don't count steps, so the time per
-step can't be compared directly without a new run. The events differ too: the study used run 1184, the pools the golden events.
+The saving is spread over the events. For each golden event we take the mean CPU time of its 16 copies, one per process, with and without the
+drop. The median ratio is 0.953 on node A and 0.951 on node B. On both nodes 80% of the events lie between 0.93 and 0.97.
+
+The pools count the tracks and steps of electrons. Per event, the same on both nodes:
+
+| | Electron tracks | Electron steps |
+|---|---|---|
+| new build without the drop | 1,001,000 | 2,768,000 |
+| with the drop | 488,000 | 2,250,000 |
+| removed | 513,000 | 518,000 |
+
+So a dropped electron took about one step, and the drop removes the electrons it should. These pools save about 2.1 µs of thread CPU time per
+dropped electron, and the one-thread study 0.86 µs. A thread at 16 x 16 takes 1.7 times the CPU time per event of a one-thread process,
+because two threads share a core. Scaled by that factor the study would give 1.5 µs. The data can't tell where the rest comes from: the
+builds, the events and the layout all differ between the two measurements. The study didn't count steps.
 
 Tables: `results/drop-profile-2026-12-11/summary.txt`.

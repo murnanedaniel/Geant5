@@ -123,6 +123,7 @@ keep_logs() { (cd "$evt/$1" && grep -HE "G5_(WINDOW|READOUT|NULLFIELD|SLAB_WALK 
 unpack() { local d; for d in $(tar -tf "$1" | cut -d/ -f1 | sort -u); do [ -d "$I/$d" ] || tar -xf "$1" -C $I "$d" || stop "unpacking $1"; done; }
 arm() { # arm <name> [mt]: sets the build, the plugin and the options
     local b=$NEW p=profile; opts=("${today[@]}"); con=no
+    [ "$1" != newon ] || [ -n "${T_EXTRA:-}" ] || stop "arm newon needs T_EXTRA"
     case "$1" in base | constant) b="$OLD" p=plain ;; library) p=plain ;; official) b="$OLD" ;; profile | both | single | newoff | newon) ;; *) stop "unknown arm $1" ;; esac
     case "$1" in constant | both | single | official | newoff | newon) opts+=("${constant[@]}"); con=yes ;; esac
     batch=default; case "$1" in single | official | newoff | newon) opts+=(--steering-arg=--ui "--steering-arg=/run/eventModulo~1"); batch=1 ;; esac
@@ -168,6 +169,7 @@ step_identity() {
     done
     if [ "${I_ONE_THREAD:-1}" = 0 ]; then stamp "identity done: all identical"; return; fi
     local one=(${I_ONE_ARMS:-base both})
+    [ "${#one[@]}" = 2 ] && [ "${one[0]}" != "${one[1]}" ] || stop "I_ONE_ARMS needs two different arms"
     for a in "${one[@]}"; do arm $a; pool "id1_$a" 128 1 $((events / 128)) "$I_INPUT" --seed 100401 --keep-output; fingerprint "id1_$a"; done
     same "id1_${one[0]}" "id1_${one[1]}"
     stamp "identity done: all identical"
