@@ -129,6 +129,9 @@ def parse_args(argv=None):
                          "changes nothing and prints the cuts in use")
     ap.add_argument("--drop-census", default=None, metavar="DIR",
                     help="change nothing, but record what the secondary electrons made in absorber plates deposit (bench/plugin/src/Geant5DropCensus.cpp)")
+    ap.add_argument("--invisible-census", default=None, metavar="DIR",
+                    help="change nothing, but sum the time of the largest subtrees without a hit or a truth record "
+                         "(bench/plugin/src/Geant5InvisibleCensus.cpp, docs/benchmarks/invisible_subtrees.md)")
     ap.add_argument("--drop-census-emax", type=float, default=3.0, metavar="MEV", help="with --drop-census: highest energy of a candidate")
     ap.add_argument("--ui", action="append", default=[], help="extra Geant4 UI command at configure time")
     ap.add_argument("--hepem", action="store_true",
@@ -330,7 +333,7 @@ def build(a):
     if (a.bench_json or a.kill_calo or a.suspend_test or a.slab_trace or a.step_dump or a.late_limit > 0 or a.late_observe > 0
             or a.slab_walk or a.em_settings or a.range_census or a.electron_manager or a.zero_field or a.slab_check or a.constant_field or a.zero_field_study
             or a.readout_window > 0 or a.time_output or a.hit_record
-            or a.census or a.null_field is not None or a.uniform_field is not None):
+            or a.census or a.invisible_census or a.null_field is not None or a.uniform_field is not None):
         # Load the plugin library here, in the main thread. Left to the plugin service, the
         # first load happens inside the worker threads and the run can hang before the
         # first event.
@@ -442,6 +445,13 @@ def build(a):
         sim.action.track = ("G5DropCensusTrackAction/G5DropCensusTrack", {})
         sim.action.event = ("G5DropCensusEventAction/G5DropCensusEvent", {"OutDir": out})
         sim.action.run = ("G5DropCensusRunAction/G5DropCensusRun", {"OutDir": out})
+    if a.invisible_census:
+        out = os.path.abspath(a.invisible_census)
+        os.makedirs(out, exist_ok=True)
+        sim.action.track = ("G5InvisibleTrackAction/G5InvisibleTrack", {"EnergyThreshold": sim.part.minimalKineticEnergy})
+        sim.action.step = ("G5InvisibleStepAction/G5InvisibleStep", {})
+        sim.action.event = ("G5InvisibleEventAction/G5InvisibleEvent", {})
+        sim.action.run = ("G5InvisibleRunAction/G5InvisibleRun", {"OutDir": out})
     if a.range_census:
         os.makedirs(a.range_census, exist_ok=True)
         sim.action.step = ("G5RangeCensusAction/G5RangeCensus",
