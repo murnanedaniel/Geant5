@@ -1,0 +1,72 @@
+# New compiler profile, longer runs and the constant field
+
+WP2, started on 2026-12-11. Changes to Geant4 that should keep every event bit-identical. The official figure before them is
+93.8 node-ms per event ([timing](window_timing.md)). The prediction and the rules below date from before the first job.
+
+## The changes
+
+1. A new compiler profile. The profile in use was trained in job 62922401, before the slab walk, the track arrays, the lean step loop, the zero-field
+   driver, the late-track limit and the readout window existed. The new one is trained with all of them and with the constant field. The track
+   arrays and the name order are patches to DD4hep, and the functions they change have no profile today.
+   The benchmark plugin, which holds our own step loops, gets a profile as part of this change. So far it was built with the plain flags of the image, without
+   link-time optimisation and without a profile. The detector plugin gets the new flags too, but it only builds the geometry.
+2. The [constant field in the solenoid](constant_field.md), with 1.2% less CPU time in its own test, is switched on.
+3. Longer runs: 2,048 or 4,096 events per process in place of today's 1,024.
+
+The training run uses 512 new events, with two threads in each of 128 processes. They are in no timing pool and in no identity test. The old training
+run had 64 golden events and one thread per process.
+
+## Where the node time goes today
+
+This needs no new job. It comes from the two long pools of the arm `finish` in jobs 62961683 and 62961686:
+
+| Part | node-ms per event | Changes with longer runs? |
+|---|---|---|
+| threads at work on events | 87.3 | no |
+| threads without work at the end of the event loop, while others finish their last event | 2.9 | yes |
+| start-up and exit of a process, 34 s | 2.1 | yes |
+| wait for the last process of the node | 1.6 | partly |
+| sum | 93.8 | |
+
+So the start and the end of a run cost about 6.5 node-ms in all. The difference between node time and event loop shows only 3.6 of them, because the threads
+without work are inside the event-loop figure. The wait for the last process was 2.3 in one job and 0.9 in the other.
+
+## Prediction
+
+| Change | Predicted saving of node time | Reason |
+|---|---|---|
+| new profile, with the plugins | 2%, between 0.5% and 4% | the first profile gave 10% in the screen. Most of the Geant4 code that runs is the same as in that training run |
+| constant field | 1.2%, between 0.7% and 1.7% | its own timing, without the limit and the window |
+| 2,048 events per process | 2.9 node-ms, between 2.4 and 3.3 | half of the two parts that a run has once, and a part of the wait |
+| 4,096 events per process | 4.5 node-ms, between 3.6 and 5.0 | three quarters of the same |
+
+Memory: the resident memory of a process was 4.78 GiB after 1,024 events. It still grew by 0.8 MB per event, more slowly than before. We expect 5.2 to 5.6 GiB
+after 2,048 events. After 4,096 we expect 5.6 to 7.3 GiB. That is at most 117 GiB for the 16 processes of a node.
+
+A process that dies is expected to lose all its events, because the event file is completed only at the end of the run. One process is killed in the job to test this.
+
+## Arms
+
+| Arm | Geant4 and DD4hep | Benchmark plugin | Constant field |
+|---|---|---|---|
+| base | official build | as today | off |
+| constant | official build | as today | on |
+| library | new profile | as today | off |
+| profile | new profile | flags of Geant4 and its own profile | off |
+| both | new profile | flags of Geant4 and its own profile | on |
+
+All arms have the exact options, the limit of 25.5 ns with the rule `hit` and the window of 25 ns. All plugins are built from the same commit. Pools have 16
+processes x 16 threads, pinned. The job script is `bench/jobs/retrain_node.sh`.
+
+## Rules, written before the first run
+
+1. Identity first: 1,024 new events, each arm against base at 16 x 16 on the DD4hep with a seed per event. Base and `both` are also compared
+   in one-thread processes with the libraries that are timed. One event that differs stops the job.
+2. The build stops if a file of the benchmark plugin has no profile. Objects of Geant4 and DD4hep without a profile are counted.
+3. Screen: four pools per arm on one node, 1,024 events each, in the order base, library, profile, both, then reversed, and the same again. The measure is the CPU time of the event loop.
+   If `profile` saves less than 1% against base, the new profile is dropped. If it passes, but `profile` saves less than 0.3% against `library`, the plugin stays as it is.
+4. The constant field goes to the long pools in any case, because it passed its own test.
+5. Long pools: two nodes in opposite order, at least 1,024 events per process, node time from the first start to the last exit. The official figure changes only
+   if the new arm is faster than base on both nodes.
+6. Each change is reported alone, and the combination is measured. Savings are not added up.
+7. The limit is 25 node-hours for all jobs of this page.
