@@ -25,6 +25,37 @@ REC = np.dtype([("event", "<i4"), ("id", "<i4"), ("parent", "<i4"), ("part", "u1
 assert REC.itemsize == 140
 CALO = ["ECal barrel", "ECal endcap", "HCal barrel", "HCal endcap"]
 LOSSES = [1e-5, 1e-4, 3e-4]
+# Pre-filters: the model runs only on these tracks, and its cost is charged only for them. part: 0 e-, 1 e+, 2 gamma, 3 neutron.
+PREFILTERS = {
+    "all tracks": lambda r: np.ones(len(r), bool),
+    "gamma, neutron > 1 MeV": lambda r: np.isin(r["part"], (2, 3)) & (r["e"] > 1),
+    "gamma, neutron, e- > 1 MeV": lambda r: np.isin(r["part"], (0, 2, 3)) & (r["e"] > 1),
+    "gamma, neutron > 3 MeV": lambda r: np.isin(r["part"], (2, 3)) & (r["e"] > 3),
+    "any > 10 MeV": lambda r: r["e"] > 10,
+}
+
+
+def concentration(r, ev):
+    """How the time of maximal invisible subtrees is spread over their roots."""
+    inv = (r["flags"] & 4) == 0
+    dense = np.unique(ev, return_inverse=True)[1].astype(np.int64)
+    key = dense * 2**31 + r["id"].astype(np.int64)
+    pkey = dense * 2**31 + r["parent"].astype(np.int64)
+    pos = np.clip(np.searchsorted(key, pkey), 0, len(r) - 1)
+    has = (r["parent"] > 0) & (key[pos] == pkey)
+    parent_inv = has & inv[pos]
+    roots = inv & ~parent_inv
+    t = np.sort(r["subNs"][roots].astype(np.float64))[::-1]
+    total = r["ownNs"].sum(dtype=np.float64)
+    out = {"invisible_share": float(t.sum() / total), "roots_per_event": float(roots.sum() / len(np.unique(ev))),
+           "tracks_per_event": float(len(r) / len(np.unique(ev)))}
+    for q in (0.01, 0.05, 0.10):
+        k = max(1, int(round(q * len(t))))
+        out[f"top {q:.0%} of roots"] = float(t[:k].sum() / total)
+    for name, f in PREFILTERS.items():
+        m = f(r)
+        out[f"prefilter {name}"] = {"tracks_share": float(m.mean()), "invisible_root_time_share": float(r["subNs"][roots & m].sum() / total)}
+    return out
 
 
 def load(d):
@@ -108,14 +139,15 @@ def curve(score, r, ev):
     return out, tot
 
 
-def read(c, tot, limit, ns_per_track_model, reference, loop_share, on="max_loss"):
+def read(c, tot, limit, ns_per_track_model, reference, loop_share, on="max_loss", decided=None):
     ok = np.where(np.maximum.accumulate(c[on]) <= limit)[0]
     if len(ok) == 0:
         return {"loss_limit": limit, "on": on, "removed_share": 0.0}
     j = ok[-1]
     removed = c["ns"][j] / tot["ns"]
-    cost = ns_per_track_model * tot["tracks"] / tot["ns"]
-    return {"loss_limit": limit, "on": on, "threshold": float(c["threshold"][j]), "tracks_per_event_decided": tot["tracks"] / tot["events"], "removed_share": float(removed),
+    decided = tot["tracks"] if decided is None else decided
+    cost = ns_per_track_model * decided / tot["ns"]
+    return {"loss_limit": limit, "on": on, "threshold": float(c["threshold"][j]), "tracks_per_event_decided": decided / tot["events"], "removed_share": float(removed),
             "removed_node_ms": float(removed * loop_share * reference), "decision_cost_share": float(cost),
             "net_node_ms": float((removed - cost) * loop_share * reference),
             "loss_by_calorimeter": dict(zip(CALO, (c["dep"][j] / tot["dep"]).tolist())),
@@ -199,21 +231,30 @@ def main():
     for sname, (rs, es) in sets.items():
         Xs = features(rs)
         res = {"records": int(len(rs)), "events": int(len(np.unique(es)))}
+        res["concentration"] = concentration(rs, es)
+        print(f"{sname}: " + ", ".join(f"{k} {v:.2%}" if isinstance(v, float) and v < 1 else f"{k} {v}" for k, v in res["concentration"].items()))
+        masks = {name: f(rs) for name, f in PREFILTERS.items()}
         for mname in ("table", "small tree", "tree", "mlp"):
-            s = table[cells(rs)] if mname == "table" else models[mname](Xs)
-            s = s.astype(np.float64) + 1e-12 * rng.random(len(s))          # break ties
-            c, tot = curve(s, rs, es)
-            res[mname] = [read(c, tot, L, cxx[mname], a.reference, a.loop_share) for L in LOSSES]
-            res[mname + "_calorimeters_only"] = [read(c, tot, L, cxx[mname], a.reference, a.loop_share, "calo_loss") for L in LOSSES]
-            # the curve itself, thinned
-            k = np.unique(np.linspace(0, len(c["ns"]) - 1, 400).astype(int))
-            res[mname + "_curve"] = {"removed_share": (c["ns"][k] / tot["ns"]).tolist(), "max_loss": c["max_loss"][k].tolist(),
-                                     "calo_loss": c["calo_loss"][k].tolist(), "truth_lost": c["truth"][k].tolist(), "other_lost_share": (c["other"][k] / max(tot["other"], 1)).tolist()}
-            for x in res[mname] + res[mname + "_calorimeters_only"]:
-                print(f"{sname:10} {mname:10} {'all' if x['on'] == 'max_loss' else 'calo'} loss<={x['loss_limit']:.3%}: removed {x['removed_share']:.2%} of track time"
-                      + (f", {x['removed_node_ms']:.2f} node-ms, decision {x['decision_cost_share']:.2%}, net {x['net_node_ms']:.2f}; "
-                         f"truth lost {x['truth_tracks_lost']:.0f} of {x['truth_tracks_total']:.0f}, other hit steps {x['other_hit_steps_lost_share']:.2e}; "
-                         f"by calorimeter " + ", ".join(f"{v:.1e}" for v in x["loss_by_calorimeter"].values()) if "threshold" in x else ""))
+            s0 = table[cells(rs)] if mname == "table" else models[mname](Xs)
+            s0 = s0.astype(np.float64) + 1e-12 * rng.random(len(s0))          # break ties
+            for fname, mask in masks.items():
+                if mname == "table" and fname != "all tracks":
+                    continue
+                s = np.where(mask, s0, -np.inf)
+                c, tot = curve(s, rs, es)
+                key = f"{mname} | {fname}"
+                res[key] = [read(c, tot, L, cxx[mname], a.reference, a.loop_share, decided=float(mask.sum())) for L in LOSSES]
+                res[key + " | calorimeters only"] = [read(c, tot, L, cxx[mname], a.reference, a.loop_share, "calo_loss", float(mask.sum())) for L in LOSSES]
+                k = np.unique(np.linspace(0, len(c["ns"]) - 1, 400).astype(int))
+                res[key + " | curve"] = {"removed_share": (c["ns"][k] / tot["ns"]).tolist(), "max_loss": c["max_loss"][k].tolist(),
+                                         "calo_loss": c["calo_loss"][k].tolist(), "truth_lost": c["truth"][k].tolist(),
+                                         "other_lost_share": (c["other"][k] / max(tot["other"], 1)).tolist()}
+                for x in res[key]:
+                    print(f"{sname:10} {key:38} loss<={x['loss_limit']:.3%}: removed {x['removed_share']:.2%} of track time"
+                          + (f", {x['removed_node_ms']:.2f} node-ms, decision {x['decision_cost_share']:.2%} on {x['tracks_per_event_decided']:.0f} tracks/event, "
+                             f"net {x['net_node_ms']:.2f}; truth lost {x['truth_tracks_lost']:.0f} of {x['truth_tracks_total']:.0f}, "
+                             f"other hit steps {x['other_hit_steps_lost_share']:.1e}; calo " + ", ".join(f"{v:.1e}" for v in x["loss_by_calorimeter"].values())
+                             if "threshold" in x else ""))
         res["totals"] = {k: (v.tolist() if hasattr(v, "tolist") else v) for k, v in tot.items()}
         result["sets"][sname] = res
     json.dump(result, open(f"{a.out}/model.json", "w"), indent=1)
