@@ -18,8 +18,11 @@
 # screen: pools of S_EVENTS events per process in the order S_ORDER.
 # killed: one process is killed in the middle of its run, to see what can be read from its file.
 # layouts: the arm I_LAYOUT_ARM on I_EVENTS events of I_INPUT (seed per event) in each layout of I_LAYOUTS (<processes>x<threads>), against the first.
+#   Every worker has the same seed. The event seed comes from the index of an event in the input of its process, so two layouts that cut the input
+#   differently share the seed only for some events; bench/gate/by_event_number.py compares these (with 1,024 events: 256 for 64 x 4, 128 for 128 x 2).
 # pools: the long pools. P_ORDER has <arm>:<events per process>[:<processes>x<threads>], 16x16 if no layout is given. P_INPUT has at least that
-#   many events (bench/repeat_events.py).
+#   many events (bench/repeat_events.py). With fewer than 1,024 events per process the processes start at staggered points of the first 1,024
+#   events (--rotate-events 1024), so that every layout runs each of them equally often.
 # Event files stay in G5_SCRATCH on the node and are removed pool by pool. /tmp of a node is memory, so they count against its 503 GiB:
 #   a long pool is refused if its files, its processes and 25 GiB for the system would need more than 400 GiB. A process of 16 threads needs P_RSS_GB,
 #   one with fewer threads 1.5 GiB and 0.25 per thread (docs/benchmarks/sequential_build.md). P_OUT works only for 16 x 16.
@@ -202,13 +205,17 @@ step_layouts() {
     unpack "$T_MT_TAR"; unpack "$T_NEW_MT_TAR"
     for l in $I_LAYOUTS; do
         pp="${l%x*}" th="${l#*x}"; [ $((events % pp)) = 0 ] && [ $((pp * th)) -le 256 ] || stop "layout $l"
-        arm "${I_LAYOUT_ARM:?}" mt; pool "idl_$l" "$pp" "$th" $((events / pp)) "${I_INPUT:?}" --seed 100401 --keep-output; fingerprint "idl_$l"
-        if [ -z "$first" ]; then first=$l; else same "idl_$first" "idl_$l"; fi
+        arm "${I_LAYOUT_ARM:?}" mt; pool "idl_$l" "$pp" "$th" $((events / pp)) "${I_INPUT:?}" --seed 100401 --same-seed --keep-output; fingerprint "idl_$l"
+        if [ -z "$first" ]; then first=$l; continue; fi
+        inimage python3 "$here/bench/gate/by_event_number.py" "$scr/fp_idl_$first.json" "$scr/fp_idl_$l.json" --json "$res/by_number_${first}_$l.json" \
+            --events-per-file $((events / ${first%x*})) $((events / pp)) > "$res/by_number_${first}_$l.txt" 2>&1
+        stamp "idl_$first against idl_$l: $(tail -1 "$res/by_number_${first}_$l.txt")"
+        grep -q "^BIT-IDENTICAL" "$res/by_number_${first}_$l.txt" || stop "idl_$first and idl_$l are not identical"
     done
     stamp "layouts done: all identical"
 }
 step_pools() {
-    local x a n k=0 t need keep=()
+    local x a n k=0 t need keep=() rot=()
     if [ -n "${P_OUT:-}" ]; then
         mkdir -p "$P_OUT" && evt="$(mktemp -d "$P_OUT/job${SLURM_JOB_ID:-none}.XXXXXX")" || stop "no new folder in $P_OUT"
         keep=(--keep-output); echo "$evt" >> "$P_OUT/left_behind.txt"   # taken off the list when its files are removed
@@ -225,7 +232,8 @@ step_pools() {
             need=$(awk -v p="$pp" -v t="$th" -v n="$n" -v r="${P_RSS_GB:-6}" 'BEGIN { m = (t == 16) ? r : 1.5 + 0.25 * t; print int(25 + p * m + p * n * 5 / 1074) }')
             [ "$need" -le 400 ] || stop "pool $t would need $need GiB of memory with its files in /tmp"
         fi
-        pool "$t" "$pp" "$th" "$n" "${P_INPUT:-$G5_INPUT}" --same-events --seed 3001 "${keep[@]}"
+        rot=(); [ "$n" -ge 1024 ] || rot=(--rotate-events 1024)
+        pool "$t" "$pp" "$th" "$n" "${P_INPUT:-$G5_INPUT}" --same-events "${rot[@]}" --seed 3001 "${keep[@]}"
         if [ -n "${P_OUT:-}" ]; then
             inimage python3 "$here/bench/gate/readable_events.py" "$n" "$evt/$t"/w0{00..15}/edm4hep.root > "$res/read_$t.txt" 2>&1 \
                 && grep -q "^READ BACK: 16 of 16 files good" "$res/read_$t.txt" || stop "read check of $t, files left in $evt/$t"

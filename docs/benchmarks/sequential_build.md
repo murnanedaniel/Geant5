@@ -120,8 +120,21 @@ pool ends. With 1,024 events per process the files of the layout with 2 threads 
 | 64 x 4 | 256 |
 | 128 x 2 | 128 |
 
-Two nodes run the three pools, in opposite order. Before them one job runs the same 1,024 events of `1004.hepmc` in the three layouts, with the
-DD4hep that sets a seed per event, and compares the files.
+With fewer than 1,024 events per process the processes start at staggered points of the golden file, so every layout runs each golden event
+equally often. Two nodes run the three pools, in opposite order. Before them one job runs the same 1,024 events of `1004.hepmc` in the three
+layouts, with the DD4hep that sets a seed per event, and compares the files.
+
+The seed of an event comes from its index in the input of its process. The first try of this job (63028791) gave every worker its own seed, so
+the layouts could share a seed only for the first events of the first process: these 16 events were identical, and the job stopped on the
+others. Now every worker has the same seed, and only events with the same index in both cuts of the input are compared (`bench/gate/by_event_number.py`):
+
+| Layout against 16 x 16 | Events compared, of 1,024 |
+|---|---|
+| 64 x 4 | 256 |
+| 128 x 2 | 128 |
+
+An earlier try (63028059) stopped on the check of the batches, which couldn't tell
+single events from batches with 4 events per thread; it now names such processes.
 
 ### Prediction
 
