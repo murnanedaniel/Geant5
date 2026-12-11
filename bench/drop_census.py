@@ -141,79 +141,84 @@ def ratio(a, b):
     return 100 * (r - 1), 100 * np.std(b - r * a, ddof=1) * np.sqrt(len(a)) / a.sum()
 
 
-def steps_saved(s, rule):
+def steps_saved(n, edges, rule):
     """Share of tracks, steps and tracking time of the dropped electrons. Bins that the rule cuts through count in part, by the middle of the bin."""
     any_, deep, factor = rule
     e = 10 ** ((np.arange(30) + 0.5) / 10 - 2)
-    edge = np.concatenate([[0], s.edges, [np.inf]])
+    edge = np.concatenate([[0], edges, [np.inf]])
     keep = np.zeros((4, 30, 12), bool)
     for c in range(4):
         keep[c] |= (e < any_[c])[:, None]
         keep[c] |= (e < deep[c])[:, None] & (edge[:-1] >= factor * 0.999)[None, :]
-    return {q: [100 * float(s.n[q][c][keep[c]].sum() / s.n["all"][i]) for c in range(4)] for i, q in enumerate(("tracks", "steps", "ns"))}
+    return {q: [100 * float(n[q][c][keep[c]].sum() / n["all"][i]) for c in range(4)] for i, q in enumerate(("tracks", "steps", "ns"))}
 
 
-def rules(s, texts):
-    ref = s.counts(s.cells["e"], np.ones(len(s.cells)))
-    out = {"events": len(s.sizes), "reference": {c: dict(zip(QUANTITIES, map(float, ref[:, i].mean(0)))) for i, c in enumerate(CALO)}, "rules": {}}
+def rules(files, texts):
+    """The files are read one at a time, and their counts per event are put together."""
+    ref, got, n, edges = [], {t: [] for t in texts}, None, None
+    for f in files:
+        s = Sample(f)
+        ref.append(s.counts(s.cells["e"], np.ones(len(s.cells))))
+        for t in texts:
+            got[t].append(s.counts(*s.apply(parse(t.partition("=")[2]))))
+        n = s.n if n is None else {q: n[q] + s.n[q] for q in n}
+        edges = s.edges
+    ref = np.concatenate(ref)
+    out = {"events": len(ref), "reference": {c: dict(zip(QUANTITIES, map(float, ref[:, i].mean(0)))) for i, c in enumerate(CALO)}, "rules": {}}
     for text in texts:
         name, _, rule = text.partition("=")
-        rule = parse(rule)
-        got = s.counts(*s.apply(rule))
-        saved = steps_saved(s, rule)
-        o = out["rules"][name] = {"rule": text.partition("=")[2], "saved": saved, "shift": {}}
-        print("\n%s: %s\n  share of steps %s = %.2f%%, of tracking time %s = %.2f%%" % (name, o["rule"], "+".join("%.2f" % v for v in saved["steps"]), sum(saved["steps"]),
+        g = np.concatenate(got[text])
+        saved = steps_saved(n, edges, parse(rule))
+        o = out["rules"][name] = {"rule": rule, "saved": saved, "shift": {}}
+        print("\n%s: %s\n  share of steps %s = %.2f%%, of tracking time %s = %.2f%%" % (name, rule, "+".join("%.2f" % v for v in saved["steps"]), sum(saved["steps"]),
                                                                                      "+".join("%.2f" % v for v in saved["ns"]), sum(saved["ns"])))
         for i, c in enumerate(CALO):
-            o["shift"][c] = {q: ratio(ref[:, i, j], got[:, i, j]) for j, q in enumerate(QUANTITIES)}
+            o["shift"][c] = {q: ratio(ref[:, i, j], g[:, i, j]) for j, q in enumerate(QUANTITIES)}
             print("  %-11s %s" % (c, "  ".join("%s %+.3f(%.3f)" % (q, *v) for q, v in o["shift"][c].items())))
     return out
 
 
-def where(s, text):
+def where(files, text):
     """Cells that vanish or fall below the threshold, and energy lost, by the dropped electron with the largest deposit in the cell."""
     rule = parse(text)
-    root = s.dropped(rule)[s.dcand]
-    e, there = s.apply(rule)
-    before = s.cells["e"]
-    c = s.cells["coll"]
-    over = before > THRESHOLD[c]
-    still = there & (e > THRESHOLD[c])
-    ev = len(s.sizes)
-    out = {"rule": text, "events": ev, "tables": {}}
-    m = root >= 0
-    cell, r, de = s.dcell[m], root[m], s.dep["e"][m]
-    order = np.lexsort((-de, cell))
-    first = np.unique(cell[order], return_index=True)[1]
-    main = np.full(len(e), -1)
-    main[cell[order][first]] = r[order][first]
-    k = s.cand
-    print("%d events, rule %s. Per event: cells that vanish, cells that fall below the threshold, keV lost" % (ev, text))
-    ratio_bin = np.digitize(k["d"] / k["range"], [0.5, 1, 1.5, 3, 10])
-    for title, label, value in (
-            ("plate in", CALO, k["calo"]), ("process", s.processes, k["process"]),
-            ("energy MeV", ["<0.03", "0.03-0.1", "0.1-0.2", "0.2-0.3", "0.3-0.5", "0.5-1", "1-"], np.digitize(k["e"], [0.03, 0.1, 0.2, 0.3, 0.5, 1])),
-            ("distance/range", ["<0.5", "0.5-1", "1-1.5", "1.5-3", "3-10", "10-"], ratio_bin)):
-        t = out["tables"][title] = {}
-        print("\n%-16s" % title + "".join("%30s" % x for x in CALO))
-        for i, x in enumerate(label):
-            row = []
+    ev, sums = 0, {}
+
+    def add(title, x, j, values):
+        sums.setdefault(title, {}).setdefault(x, np.zeros((4, 3)))[j] += values
+
+    for f in files:
+        s = Sample(f)
+        root = s.dropped(rule)[s.dcand]
+        e, there = s.apply(rule)
+        before, c, k = s.cells["e"], s.cells["coll"], s.cand
+        over = before > THRESHOLD[c]
+        fell = over & ~(there & (e > THRESHOLD[c]))
+        ev += len(s.sizes)
+        m = root >= 0
+        cell, r, de = s.dcell[m], root[m], s.dep["e"][m]
+        order = np.lexsort((-de, cell))
+        hit, first = np.unique(cell[order], return_index=True)
+        main = r[order][first]   # for the cells in hit
+        for title, label, value in (
+                ("plate in", CALO, k["calo"]), ("process", s.processes, k["process"]),
+                ("energy MeV", ["<0.03", "0.03-0.1", "0.1-0.2", "0.2-0.3", "0.3-0.5", "0.5-1", "1-"], np.digitize(k["e"], [0.03, 0.1, 0.2, 0.3, 0.5, 1])),
+                ("distance/range", ["<0.5", "0.5-1", "1-1.5", "1.5-3", "3-10", "10-"], np.digitize(k["d"] / k["range"], [0.5, 1, 1.5, 3, 10]))):
+            for i, x in enumerate(label):
+                for j in range(4):
+                    a = hit[(value[main] == i) & (c[hit] == j)]
+                    add(title, x, j, [(~there[a]).sum(), fell[a].sum(), de[(value[r] == i) & (c[cell] == j)].sum() * 1e6])
+        lost = before[hit] - np.where(there[hit], e[hit], 0)
+        for l in np.unique(s.layer[hit]):
             for j in range(4):
-                a = (c == j) & (main >= 0)
-                a[a] = value[main[a]] == i
-                d = (value[r] == i) & (c[cell] == j)
-                row.append([float((a & ~there).sum() / ev), float((a & over & ~still).sum() / ev), float(de[d].sum() * 1e6 / ev)])
-            t[x] = row
-            print("%-16s" % x + "".join("%12.3f %7.3f %9.2f" % tuple(v) for v in row))
-    t = out["tables"]["layer"] = {}
-    print("\n%-16s" % "cell layer" + "".join("%30s" % x for x in CALO))
-    lost = before - np.where(there, e, 0)
-    for l in range(1, 50):
-        row = [[float((~there & (c == j) & (s.layer == l)).sum() / ev), float((over & ~still & (c == j) & (s.layer == l)).sum() / ev), float(lost[(c == j) & (s.layer == l)].sum() * 1e6 / ev)] for j in range(4)]
-        if any(v[2] for v in row):
-            t[str(l)] = row
-            print("%-16d" % l + "".join("%12.3f %7.3f %9.2f" % tuple(v) for v in row))
-    return out
+                a = (c[hit] == j) & (s.layer[hit] == l)
+                add("cell layer", int(l), j, [(~there[hit[a]]).sum(), fell[hit[a]].sum(), lost[a].sum() * 1e6])
+    print("%d events, rule %s. Per event: cells that vanish, cells that fall below the threshold, keV lost" % (ev, text))
+    for title, t in sums.items():
+        print("\n%-16s" % title + "".join("%30s" % x for x in CALO))
+        for x in sorted(t) if title == "cell layer" else t:
+            if t[x].any():
+                print("%-16s" % x + "".join("%12.3f %7.3f %9.2f" % tuple(v / ev) for v in t[x]))
+    return {"rule": text, "events": ev, "tables": {title: {str(x): (v / ev).tolist() for x, v in t.items()} for title, t in sums.items()}}
 
 
 def main():
@@ -224,8 +229,8 @@ def main():
     a = ap.parse_args()
     if a.mode == "pack":
         return pack(a.args[0], a.args[1:])
-    s = Sample(a.args[0])
-    out = rules(s, a.args[1:]) if a.mode == "rules" else where(s, a.args[1])
+    files = a.args[0].split(",")
+    out = rules(files, a.args[1:]) if a.mode == "rules" else where(files, a.args[1])
     if a.json:
         json.dump(out, open(a.json, "w"), indent=1)
 
