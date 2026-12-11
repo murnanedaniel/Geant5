@@ -4,7 +4,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from options_active import drop_per_calorimeter, dropped_electrons, null_field_lines, official_options  # noqa: E402
+from options_active import drop_per_calorimeter, dropped_electrons, late_hits_finish, null_field_lines, official_options  # noqa: E402
 
 ASKED = "ECalBarrel,ECalEndcap,HCalBarrel"
 THREAD = ["G5_NULLFIELD set %s (logical %s): 20000 surface points with zero field" % (n, n)
@@ -52,5 +52,11 @@ official = [("official", END % (2, 2, "lean"), True), ("rule visit", END % (1, 2
             ("stock positrons", END % (2, 2, "stock"), False), ("no lines", "", False)]
 bad += [name for name, log, want in official if official_options(log, 2) != want]
 cases += official
+LATE = "G5_WINDOW limit_ns=%s actions=%d stopped=15 born_late=13\nG5_WINDOW_FINISH rule=%d tracks=%d steps=9\n"
+late = [("finishing tracks explain the late hits", LATE % ("25.5", 42, 2, 2400), 110, True), ("more late hits than such tracks", LATE % ("25.5", 42, 2, 2400), 121, False),
+        ("stock", "", 36000, False), ("a thread without the limit", LATE % ("25.5", 41, 2, 2400), 5, False), ("another limit", LATE % ("50", 42, 2, 2400), 5, False),
+        ("rule visit", LATE % ("25.5", 42, 1, 2400), 5, False), ("no track finishes a hit, one late hit", LATE % ("25.5", 42, 2, 0), 1, False)]
+bad += [name for name, log, n, want in late if late_hits_finish(log, 25.5, 42, n, 64, 1280)[0] != want]
+cases += late
 print("%d cases, wrong: %s" % (len(cases), bad or "none"))
 sys.exit(1 if bad else 0)

@@ -3,6 +3,7 @@
 
   options_active.py --g4 <candidate g4 dir> --ref-g4 <stock g4 dir> --runs 1000 1002 ... --walk both --limit 25.5
                     [--ref-summaries DIR --test-summaries DIR] [--events 64] [--json out.json]
+  options_active.py --from-records <limit> <events per run> <batch dir>...     the check again on what a gate job kept
 
 A candidate whose option never reached Geant4 is stock, and the gate passes it. For every run this tool asks for:
   walk      the log of the run has the counters of each particle of --walk, with walks and planes above zero;
@@ -12,6 +13,10 @@ A candidate whose option never reached Geant4 is stock, and the gate passes it. 
             (run 1028 of the null-field gate: 1 hit of 363,943 at 26.9 ns, 34,089 in stock). The limit is
             read from the output because the line G5_WINDOW is printed when the action is deleted, which does not
             happen in a run with several threads;
+            With --official the rule --late-finish hit lets a late track complete its tracker and muon hits, so some late hits are intended.
+            The condition is then: the log has the limit in as many stepping actions as there are threads, and the late hits are not more than
+            the tracks that finish a hit (G5_WINDOW_FINISH, whole run) times --events / --run-events, their expected number in these
+            events. This takes at most one late hit per such track;
   field     with --null-field PREFIXES: for every prefix the log has the same number of "set" lines from each thread
             (a positive multiple of --threads) and no volume was skipped. With --uniform-field: one line per thread.
             The lines are printed when a worker sets the field at the start of the run; they do not name the thread;
@@ -26,6 +31,7 @@ Exit code 0 only if every run meets every condition.
 """
 import argparse
 import glob
+import gzip
 import json
 import os
 import re
@@ -103,7 +109,44 @@ def official_options(log, threads):
             and [x[:2] for x in lean] == [("e-", "lean"), ("e+", "lean")] and all(int(x[2]) > 0 and int(x[3]) > 0 for x in lean))
 
 
+def late_hits_finish(log, limit, threads, late, events, run_events):
+    """With --late-finish hit: (good, expected number of finishing tracks in these events, stepping actions with the limit)."""
+    window = re.findall(r"^G5_WINDOW limit_ns=(\S+) actions=(\d+) stopped=(\d+) born_late=(\d+)", log, re.M)
+    finish = re.findall(r"^G5_WINDOW_FINISH rule=2 tracks=(\d+)", log, re.M)
+    if len(window) != 1 or len(finish) != 1:
+        return False, 0.0, 0
+    expected, actions = int(finish[0]) * events / run_events, int(window[0][1])
+    return float(window[0][0]) == limit and actions == threads and int(window[0][2]) > 0 and int(window[0][3]) > 0 and late <= expected, expected, actions
+
+
+def from_records(dirs, limit, run_events, events=64):
+    """The condition on late hits again, from the records of batches that a gate job kept: options_active_*.json, and the log and run.json of
+    every run. The other conditions are taken from the same record, one by one."""
+    good, n = True, 0
+    for d in dirs:
+        rows = [r for f in sorted(glob.glob(os.path.join(d, "options_active_*.json"))) for r in json.load(open(f))]
+        if not rows:
+            print("BAD %s: no record" % d)
+            good = False
+        for row in rows:
+            p = os.path.join(d, "runs", str(row["run"]))
+            log = gzip.open(os.path.join(p, "ddsim.log.gz"), "rt", errors="replace").read()
+            threads = json.load(open(os.path.join(p, "run.json")))["threads"]
+            late, expected, actions = late_hits_finish(log, limit, threads, row["test_late_hits"], events, run_events)
+            rest = {"walk": row["walks_gamma"] > 0 and row["walks_neutron"] > 0, "official": official_options(log, threads), "dropped": row["electrons_dropped"] != 0,
+                    "hits": row["test_hits"] > 0 and row["stock_late_hits"] > 0,
+                    "differs": row.get("events_differing") is not None and min(row["events_differing"].values()) > 0 and row["paired_events"] == run_events}
+            ok = late and all(rest.values())
+            good, n = good and ok, n + 1
+            print("%s run %d late_hits=%d expected_finishing_tracks=%.1f stock=%d actions=%d of %d threads, first check %s, now %s%s" % (
+                d, row["run"], row["test_late_hits"], expected, row["stock_late_hits"], actions, threads, row["ok"], ok, "" if all(rest.values()) else " " + str(rest)))
+    print("%s in %d runs" % ("OPTIONS ACTIVE" if good and n else "OPTIONS NOT CONFIRMED", n))
+    return 0 if good and n else 1
+
+
 def main():
+    if len(sys.argv) > 4 and sys.argv[1] == "--from-records":   # --from-records LIMIT EVENTS_PER_RUN DIR...
+        return from_records(sys.argv[4:], float(sys.argv[2]), int(sys.argv[3]))
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--g4", required=True)
     ap.add_argument("--ref-g4", required=True)
@@ -117,6 +160,7 @@ def main():
     ap.add_argument("--official", action="store_true", help="--late-finish hit, --electron-manager lean and --zero-field on")
     ap.add_argument("--threads", type=int, help="threads per run, for the field options")
     ap.add_argument("--events", type=int, default=64)
+    ap.add_argument("--run-events", type=int, default=1280, help="events of a run, for the condition on late hits with --official")
     ap.add_argument("--ref-summaries")
     ap.add_argument("--test-summaries")
     ap.add_argument("--json")
@@ -159,7 +203,11 @@ def main():
             n, late, latest = late_hits(os.path.join(d, "run_%d" % r, "edm4hep.root"), a.events, a.limit + 0.5)
             row.update({side + "_hits": n, side + "_late_hits": late, side + "_latest_ns": round(latest, 3)})
         share = {x: row[x + "_late_hits"] / max(row[x + "_hits"], 1) for x in ("test", "stock")}
-        ok = ok and row["test_hits"] > 0 and row["stock_late_hits"] > 0 and share["test"] < 1e-3 * share["stock"]
+        if a.official:
+            few, row["finishing_tracks_expected"], row["actions_with_limit"] = late_hits_finish(log, a.limit, a.threads, row["test_late_hits"], a.events, a.run_events)
+        else:
+            few = share["test"] < 1e-3 * share["stock"]
+        ok = ok and row["test_hits"] > 0 and row["stock_late_hits"] > 0 and few
         if tables:
             x, y = (t[t["run"] == r].set_index("gen_event")[QUANTITIES].sort_index() for t in tables)
             row["paired_events"] = len(x.index.intersection(y.index))

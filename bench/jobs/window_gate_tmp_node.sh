@@ -27,6 +27,7 @@ echo "$(date +%T) /tmp: $free GB free, $need GB needed for $# runs"
 done > "$res/node_memory_$tag.txt" ) & mon=$!
 trap 'kill $mon 2>/dev/null' EXIT
 bash "$here/window_gate_node.sh" "$res" "$v" "$@"; rc=$?
+marked=0; [ $rc = 7 ] && { marked=7; rc=0; }   # only a check on the options failed: the later steps still run, and the batch fails at the end
 out="$top/window_gate"
 for r in "$@"; do
     d="$res/runs/$r"; mkdir -p "$d"
@@ -46,6 +47,7 @@ fi
 kill $mon 2>/dev/null; wait $mon 2>/dev/null
 awk '{if($2>m)m=$2; if($3>s)s=$3; if(f==""||$4<f)f=$4} END{printf "peak memory in use %.0f GB, of it up to %.0f GB shared (/tmp), least free space in /tmp %.0f GB, %d samples\n", m, s, f, NR}' \
     "$res/node_memory_$tag.txt" | tee "$res/node_memory_$tag.summary"
+[ $rc = 0 ] && rc=$marked
 [ $rc = 0 ] || { echo "$(date +%T) runs $*: failed, rc=$rc, files stay in $top until the job ends"; exit $rc; }
 case "$top" in /tmp/g5gate_*) rm -rf "$top";; esac
 echo "$(date +%T) runs $*: done, kept in $res"

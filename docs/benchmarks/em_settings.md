@@ -521,6 +521,25 @@ Expected power, from the errors of the `born2` gate with the same number of pair
 
 Only the first 24 can pass at all. For the other 42 the gate can only find a failure. The gate can't see the loss that the census gives for `safe03`: 0.009% of the HCal endcap cells, with an error of 0.039%. It tests what the census can't see, which is an error in the code and everything that follows from the changed random sequence.
 
+#### A check that was changed after the runs
+
+All 160 simulations of the gate (job 63015064) ended well. Then 12 of the 28 batches stopped in `options_active.py`, which looks for runs where an option didn't reach Geant4. One of its conditions was wrong for the official options.
+
+- The condition: the share of late hits had to be less than a thousandth of the share in stock Geant4. It dates from gates without `--late-finish hit`, where each track stops at the limit.
+- With `--late-finish hit` a late track may complete a hit, so some late hits are intended. On average there are 19 in the 64 events that are looked at with the drop, and 18 without it. The same events of stock Geant4 have at least 31,933.
+- 16 runs were over the old limit, 7 with the drop and 9 without it. No other condition failed in any of them.
+
+The new condition follows from the rule. A late hit needs a track that completes one, and the log of each run has the number of these tracks, about 2,400 in 1,280 events. The check looks at one twentieth of the events, so the late hits in them may not exceed one twentieth of these tracks, about 120. This assumes at most one late hit per such track. The limit also has to be
+in the log of each thread, which wasn't checked before. If one thread had no limit, the run would now fail.
+
+Three things about this change have to be known:
+
+- It was made on 2026-12-11 after the runs, and the numbers of late hits had been seen. The largest is 110, in a run where the new condition allows 123. The next one is 69.
+- No quantity of the gate had been compared when it was committed. Only in the test of the scripts had we looked at one number, the mean number of tracker hits of run 1000 against stock.
+- The failed batches stay in the comparison. They were selected by their late hits, so leaving them out would bias it.
+
+The 12 batches stopped before the later steps. Their tables were only in the memory of the node and are gone. Kept are the logs, the summaries of all events, and the counts of events at the window and in Pandora. From now on a failed check only marks the batch, and the later steps still run.
+
 ## Events for the physics screen
 
 The random numbers of two arms part after the first changed interaction, so the events are equal only in their generated particles. From the 80-run gate of the null field, where this is also the

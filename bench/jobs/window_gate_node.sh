@@ -5,7 +5,8 @@
 #    the random stream and the primary vertex of the same event of the reference. The build comes from G5_BUILD_CACHE.
 # 2. The window (G5_WINDOW, G5_WINDOW_BIN) and the chain after Geant4 for the candidate and for the reference, whose
 #    Geant4 output is taken from G5_WINDOW_REF_G4.
-# 3. bench/gate/options_active.py: the options of the variant were active in every run; if not, the script fails.
+# 3. bench/gate/options_active.py: the options of the variant were active in every run. If this or the limit check fails, the batch is marked
+#    (options_not_confirmed, limit_check_failed), the script goes on and ends with code 7. A failed check must not cost the Geant4 files before the later steps ran.
 # Outputs: $G5_SCRATCH/window_gate/{cand_g4,cand_chain,ref_chain}; summaries in <result dir>/summaries_{cand,ref}.
 res="${1:?result dir}"; v="${2:?variant}"; shift 2
 here="$(dirname "${BASH_SOURCE[0]}")"
@@ -47,10 +48,11 @@ for arm in $arms; do
 done
 python3 "$G5_REPO_DIR/bench/window/limit_check.py" --limit "${V_LATE:-0}" --window "$G5_WINDOW" --truth "${G5_WINDOW_TRUTH:-birth}" --cand-g4 "$out/cand_g4" --ref-g4 "$G5_WINDOW_REF_G4" \
     --cand-chain "$out/cand_chain/runs" --ref-chain "$refchain/runs" --runs "$@" > "$res/limit_check_$h-$1.txt" \
-    || { stamp "limit check failed"; cat "$res/limit_check_$h-$1.txt"; exit 1; }
+    || { stamp "limit check failed, the batch is marked and the next steps still run"; cat "$res/limit_check_$h-$1.txt"; date > "$res/limit_check_failed"; }
 # A candidate whose options never reached Geant4 is stock and would pass: look in its logs, files and summaries.
 G5_G4DATA="${G5_G4DATA:-/tmp}" G5_MOUNTS="$G5_MOUNTS:$(dirname "$G5_WINDOW_REF_G4"):$refsums" inimage python3 "$G5_REPO_DIR/bench/gate/options_active.py" \
     --g4 "$out/cand_g4" --ref-g4 "$G5_WINDOW_REF_G4" --runs "$@" --walk "${V_WALK:-none}" ${V_NULL:+--null-field "$V_NULL"} ${V_UNIFORM:+--uniform-field} ${V_DROP:+--dropped-below "$V_DROP"} ${V_EM:+--drop-settings "$V_EM"} ${V_OFFICIAL:+--official} --threads "${G5_WINDOW_THREADS:-$((256 / $#))}" --limit "${V_LATE:?}" \
     --ref-summaries "$refsums" --test-summaries "$res/summaries_cand" --json "$res/options_active_$h-$1.json" \
-    > "$res/options_active_$h-$1.txt" 2>&1 || { stamp "options of the candidate not confirmed"; tail -5 "$res/options_active_$h-$1.txt"; exit 1; }
+    > "$res/options_active_$h-$1.txt" 2>&1 || { stamp "options of the candidate not confirmed, the batch is marked and the next steps still run"; tail -5 "$res/options_active_$h-$1.txt"; date > "$res/options_not_confirmed"; }
+if [ -e "$res/options_not_confirmed" ] || [ -e "$res/limit_check_failed" ]; then stamp "done, but a check on the options failed: $*"; exit 7; fi
 stamp "done: $*"
