@@ -21,6 +21,8 @@ def main():
     ap.add_argument("result")
     ap.add_argument("bins")
     ap.add_argument("--json")
+    ap.add_argument("--reference", type=float, default=83.6, help="official node-ms per event of the Geant4 stage (docs/hill_climb.md); "
+                    "the pools of the job are short, so their own node-ms are dominated by the start")
     a = ap.parse_args()
     tot = {k: 0.0 for k in ("events_train", "events_test", "steps_train", "steps_test", "step_ticks_train", "step_ticks_test", "rest_ticks_train",
                             "rest_ticks_test", "empty_ticks", "empty_pairs", "sampled_steps")}
@@ -49,7 +51,7 @@ def main():
     off = json.load(open(f"{a.result}/pool_official.json"))["pool"]
     node_ms = 3.6e6 / off["events_per_node_hour_outer"]
     loop_s = off["cpu_s_per_event_loop"]
-    loop_ms = node_ms * loop_s / off["cpu_s_per_event_total"]
+    loop_ms = a.reference
     per_event = lambda ticks, events: ticks / hz / events / loop_s       # share of the event loop
     lean_tr = tot["step_ticks_train"] - tot["steps_train"] * empty
     lean_te = tot["step_ticks_test"] - tot["steps_test"] * empty
@@ -82,7 +84,7 @@ def main():
     out["bound_share_of_loop"] = out["test_seen_share_of_loop"] * out["left_out_share_of_step"]
     out["bound_node_ms"] = out["bound_share_of_loop"] * loop_ms
     print(f"{len(files)} files, {n} distinct sequences, {tot['events_train']:.0f} train and {tot['events_test']:.0f} test events")
-    print(f"official {node_ms:.2f} node-ms, event loop {loop_ms:.2f}; {out['ticks_per_lean_step']:.0f} ticks per lean step, read {empty:.0f}")
+    print(f"short pool {node_ms:.2f} node-ms, reference {loop_ms:.1f}; {out['ticks_per_lean_step']:.0f} ticks per lean step, read {empty:.0f}")
     for k in ("lean_steps_share_of_loop_train", "calo_4_16_share_of_loop_train", "recurring_share_of_loop_train", "test_seen_share_of_loop",
               "test_seen_10_share_of_loop"):
         print(f"{k}: {out[k]:.2%}")
