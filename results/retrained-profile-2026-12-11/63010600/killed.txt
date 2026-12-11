@@ -1,0 +1,14 @@
+-rw-r--r-- 1 danieltm danieltm 1323920405 Dec 11 03:58 /tmp/g5_retrain_danieltm/retrain.ZeRuI1/killed/w000/edm4hep.root
+/spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/cppyy/__init__.py:374: UserWarning: CPyCppyy API not found (tried: /spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/include/site/python3.13); set CPPYY_API_PATH envar to the 'CPyCppyy' API directory to fix
+  warnings.warn("CPyCppyy API not found (tried: %s); "
+TFile::Init:0: RuntimeWarning: file /tmp/g5_retrain_danieltm/retrain.ZeRuI1/killed/w000/edm4hep.root probably not closed, trying to recover
+Info in <TFile::Recover>: /tmp/g5_retrain_danieltm/retrain.ZeRuI1/killed/w000/edm4hep.root, recovered key TTree:events at address 1312369776
+TFile::Init:0: RuntimeWarning: successfully recovered 1 keys
+TFile::Init:0: RuntimeWarning: file /tmp/g5_retrain_danieltm/retrain.ZeRuI1/killed/w000/edm4hep.root probably not closed, trying to recover
+Info in <TFile::Recover>: /tmp/g5_retrain_danieltm/retrain.ZeRuI1/killed/w000/edm4hep.root, recovered key TTree:events at address 1312369776
+TFile::Init:0: RuntimeWarning: successfully recovered 1 keys
+Error in <TChain::AddFile>: cannot find tree with name podio_metadata in file /tmp/g5_retrain_danieltm/retrain.ZeRuI1/killed/w000/edm4hep.root
+recovered by ROOT: True keys: ['events']
+events in the tree: 275
+podio: runtime_error void podio::ROOTReader::openFiles(const vector<string>& filenames) =>
+    runtime_error: File /tmp/g5_retrain_danieltm/retrain.ZeRuI1/killed/w000/edm4hep.root couldn't be found or the "podio_metadata"

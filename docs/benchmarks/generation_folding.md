@@ -1,7 +1,7 @@
 # Folding against negative weights
 
-**Closed on 2026-12-11: folding is not adopted.** The gain is at most about 5% in effective events for the whole chain, about two standard errors. It rests on a projection to the
-grids of the production, and no folded setting passed the physics gate. A larger physics test isn't planned.
+**Closed on 2026-12-11: folding is not adopted.** The best point estimate is a 5 ± 3% lower cost of the chain per effective event, with setting 121. It holds only if the CPU ratio of the pilot carries over to the
+grids of the production. No folded setting passed the physics gate. A larger physics test isn't planned.
 
 WP3, a study approved by the PI on 2026-12-10. Nothing here changes the production or the official total. The prediction below was committed before
 the first run with folding.
@@ -144,7 +144,7 @@ We compared each setting with the 111 arm by decision [0007](../decisions/0007-g
 | 121 | 16 of 17 | merging survival +1.44 ± 0.31% |
 | 221 | 15 of 17 | merging survival +3.00 ± 0.38%, particles with pT of 20 to 50 GeV -2.2 ± 1.1% |
 
-- The merging survival counts events without their sign. Folding writes fewer pairs of positive and negative S events, so the mixture of types changes and this count has to move.
+- The merging survival counts events without their sign. Folding writes fewer pairs of positive and negative S events, so the mixture of types changes and this count can move.
   The signed count per requested event rises by 18.3 ± 1.3% for 221. From the absolute cross-sections of the grid step we expect 18.5%. The merged cross-section agrees with 111 within its error of 1.1%. Neither shows that the shapes are the same.
 - The shift of the particles between 20 and 50 GeV is 2.04 standard errors. One such value among 15 is not unusual, but this sample can't exclude a real shift of one to two percent.
 
@@ -152,16 +152,27 @@ The survival errors come from pairs of runs with the same seed. Whether the rule
 
 ## A fault in the pilot
 
-Five of the 96 runs with folding ended with a segmentation fault, always with one of two seeds, 91000015 or 92000012. The cause was our restart of the second grid step.
+Five of the 96 runs with folding failed, always with one of two seeds, 91000015 or 92000012. In each of them one channel job ended with status 139, a segmentation fault. MadGraph then waited for ever, and our own script
+killed the run after 30 minutes, which gives the run the status 137. We trace the fault to our restart of the second grid step.
 
 - MadGraph keeps an upper bound for the virtual part of every channel. The second grid step starts it from the stored virtual cross-section and lets it grow by at most a factor of two per point. A start at zero stays at zero.
 - A normal run starts from the first grid step. We started from the finished production grids, and three of the 498 channels have a zero there: the code never updates the sum when the first iteration had no virtual point.
 - With a bound of zero, the event generation accepts every virtual trial, also one without any contribution. As the first event of a job this is a crash, later it can be a wrong event.
 
-Checks on single channel jobs: the unmodified process crashes in the same way, with and without the copied Born evaluations. With the bound of the production grids all the failed jobs end well.
-In 15 other folded jobs, the events of the patched, the unpatched and the unmodified build are identical.
+We repeated the failed channel job of each run on the login node, with the unmodified process file for the pinned image. The last column uses the bound of the production grids for the three channels with a zero bound.
 
-The grids we use in production can't reach this path: all 498 bounds in the two process files we looked at are positive. In the three channels production never generates a virtual event
+| Run | Channel job | Bound zero | Positive bound |
+|---|---|---|---|
+| 211, seed 91000015 | gg to ttgg, 61 | status 139 | ends well |
+| 121, seed 91000015 | gg to ttgg, 61 | status 139 | ends well |
+| 221, seed 91000015 | gg to ttgg, 61 | status 139 | ends well |
+| 121, seed 92000012 | uu̅ to ttgg, 38 | status 139 | ends well |
+| 221, seed 92000012 | uu̅ to ttgg, 38 | status 139 | ends well |
+
+For the job of 211 we also ran builds with -O3, with and without the copied Born evaluations, and both crash in the same way. So in this job neither the flags nor the copies cause the fault. The other four were not repeated with these builds.
+In 15 further folded jobs with another seed, the events of the patched, the unpatched and the unmodified build are identical.
+
+All 498 bounds are positive in the two process files we inspected, `ttbar_fxfx_pr8.tgz` and `ttbar_fxfx_pr9_ninja.tgz`. So the fault can't come from a zero bound in runs with these files. We make no statement about other process files. In the three channels, production with these files never generates a virtual event
 ([generation page](generation.md#channels-without-virtual-events)).
 
 We estimate that 0.03 to 0.04% of the parton events of the folded settings come from the faulty path. This is small against the statistical errors above.

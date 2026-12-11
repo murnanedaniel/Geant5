@@ -29,16 +29,24 @@ arm() {
     for k in "mg5_path $(ls -d $sp/madgraph5amc-* | head -1)" "pythia8_path $(ls -d $sp/pythia8-* | head -1)" "fastjet $(ls $sp/fastjet-*/bin/fastjet-config | head -1)"; do
         sed -i -E "/^\s*#?\s*${k%% *}\s*=/d" "$cfg"; echo "${k%% *} = ${k#* }" >> "$cfg"
     done
-    for d in "$proc"/SubProcesses/P*/GF*/; do
-        n="${d#"$proc/SubProcesses/"}"; n="${n%/}"
-        [ -f "$d/res_1.dat" ] || continue
+    # The channels come from the lists of the process (first line of P*/channels.txt). All of them need finished grids in the source.
+    for p in "$proc"/SubProcesses/P*/; do
+        [ -s "$p/channels.txt" ] || { echo "$name: $p has no channel list" >&2; return 1; }
+        for c in $(head -1 "$p/channels.txt"); do echo "$(basename "$p")/GF$c"; done
+    done | sort > "$w/manifest.txt" || return 1
+    [ -s "$w/manifest.txt" ] && cmp -s "$w/manifest.txt" <(cd "$proc/SubProcesses" && ls -d P*/GF* | sort) || { echo "$name: channel lists and channel directories differ" >&2; return 1; }
+    for n in ${G5_FOLD_ONLY:-}; do grep -qxF "$n" "$w/manifest.txt" || { echo "$name: $n is no channel of the process" >&2; return 1; }; done
+    for n in $(cat "$w/manifest.txt"); do
+        d="$proc/SubProcesses/$n"
+        [ -s "$d/res_1.dat" ] && [ -s "$d/mint_grids" ] || { echo "$name $n: no finished grids in the source" >&2; return 1; }
+        echo "$n $(md5sum < "$d/mint_grids")" >> "$w/source_sums.txt"
         [ -z "${G5_FOLD_ONLY:-}" ] || [[ " $G5_FOLD_ONLY " == *" $n "* ]] || continue
         rm -f "$d/res_1.dat" "$d/res_1" "$d/log_MINT1.txt" "$d/log.txt"
-        [ -f "$d/mint_grids" ] && sed -i '/^ *MAX/d' "$d/mint_grids"
+        sed -i '/^ *MAX/d' "$d/mint_grids"
         # The step starts the bound of the virtual part from the fifth number of SUM and may only double it, so a zero stays zero. A finished
         # process has a zero there when the first iteration of its second step had no virtual evaluation. Every virtual trial would
         # then be accepted (docs/benchmarks/generation_folding.md). The value of the first grid step takes its place, as in a normal run.
-        if [ -f "$d/mint_grids" ] && awk '$1 == "SUM" {exit !($6 == 0)}' "$d/mint_grids"; then
+        if awk '$1 == "SUM" {exit !($6 == 0)}' "$d/mint_grids"; then
             v="$(sed -n 's/^accumulated results ABS virtual *= *\([^ ]*\) .*/\1/p' "$d/log_MINT0.txt" | tail -1)"
             awk -v v="${v:-0}" 'BEGIN {exit !(v > 0)}' || { echo "$name $n: no virtual cross-section of the first step" >&2; return 1; }
             awk -v v="$v" '$1 == "SUM" {$6 = v} {print}' "$d/mint_grids" > "$d/mint_grids.new" && mv "$d/mint_grids.new" "$d/mint_grids"
@@ -47,6 +55,7 @@ arm() {
         echo "$n" >> "$w/channels.txt"
     done
     [ -s "$w/channels.txt" ] || { echo "$name: no channel to run" >&2; return 1; }
+    [ -n "${G5_FOLD_ONLY:-}" ] || cmp -s "$w/channels.txt" "$w/manifest.txt" || { echo "$name: not all channels are in the list" >&2; return 1; }
     # Finished channels of earlier runs of this setting (the run card in the file has to name the same folding; its req_acc is written down); a later file of the list does not replace a channel of an earlier one.
     for f in ${G5_FOLD_DONE:-}; do
         tar -xzOf "$f" madgraph_process/Cards/run_card.dat > "$w/card.txt" 2>/dev/null && grep -qE "^ ${fold//,/, } = folding" "$w/card.txt" \
@@ -57,6 +66,10 @@ arm() {
         done > "$w/take.txt"
         echo "$name: $(wc -l < "$w/take.txt") channels from $(basename "$f")"
         [ ! -s "$w/take.txt" ] || tar --no-same-owner -xzf "$f" -C "$w" --wildcards -T <(sed 's#$#/*#' "$w/take.txt") || return 1
+        # Grids equal to those of the source were never run for this setting.
+        while read -r n; do n="${n#madgraph_process/SubProcesses/}"
+            ! grep -qxF "$n $(md5sum < "$proc/SubProcesses/$n/mint_grids")" "$w/source_sums.txt" || { echo "$name $n: $f holds the grids of the source" >&2; return 1; }
+        done < "$w/take.txt"
         # MadGraph copies the log of every channel into one file. Where the log was not saved, a note takes its place.
         while read -r n; do [ -f "$w/$n/log_MINT1.txt" ] || echo "log not kept, see $(basename "$f")" > "$w/$n/log_MINT1.txt"; done < "$w/take.txt"
         sed "s#^madgraph_process/SubProcesses/##; s#\$# $(basename "$f" .tgz) req_acc $acc_done#" "$w/take.txt" >> "$out/$name.sources.txt"
@@ -96,8 +109,11 @@ PY
     for n in $(cat "$w/channels.txt"); do
         awk '$1 == "MAX" && NF == 2 {v = $2} END {exit !(v > 0 && v < 1e30)}' "$proc/SubProcesses/$n/mint_grids" || { echo "$name $n: no positive bound for the virtual part" >&2; return 1; }
     done
-    cd "$w" && tar -czf "$out/grids_$name.tgz" madgraph_process/Cards madgraph_process/Events madgraph_process/SubProcesses/job_status.pkl madgraph_process/SubProcesses/res_1.txt \
-        $(cd "$w" && ls madgraph_process/SubProcesses/P*/GF*/{mint_grids,grid.MC_integer,res_0*,res_1*,results.dat,input_app.txt}) || return 1
+    # Only the channels of this run go into the file. gen_fold_process.sh refuses a file without all channels.
+    ( cd "$w" && for n in $(cat channels.txt); do ls madgraph_process/SubProcesses/$n/{mint_grids,grid.MC_integer,res_1.dat} && ls madgraph_process/SubProcesses/$n/{res_0*,res_1,results.dat,input_app.txt} 2>/dev/null
+        [ -s "madgraph_process/SubProcesses/$n/mint_grids" ] && [ -s "madgraph_process/SubProcesses/$n/res_1.dat" ] || exit 1; done > files.txt ) || { echo "$name: files of a channel are missing" >&2; return 1; }
+    cd "$w" && tar -czf "$out/grids_$name.tgz.part" madgraph_process/Cards madgraph_process/Events madgraph_process/SubProcesses/job_status.pkl madgraph_process/SubProcesses/res_1.txt \
+        -T files.txt && mv "$out/grids_$name.tgz.part" "$out/grids_$name.tgz" || return 1
     cd / && rm -rf "$w"
     echo "$(date -u +%T) UTC $name done"
 }

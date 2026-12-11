@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stop when a pool of the window jobs did not run with the options of its arm.
 
-  python3 bench/gate/window_arms.py arm <log lines of the pool> --exact yes|no --window yes|no --rule none|visit|hit [--workers 16]
+  python3 bench/gate/window_arms.py arm <log lines of the pool> --exact yes|no --window yes|no --rule none|visit|hit [--constant yes] [--workers 16]
   python3 bench/gate/window_arms.py combination <result dir> --events N --rule visit|hit
 
 The first form reads the marker lines that the workers printed (same_options.py) and compares them with what the arm asks for.
@@ -20,13 +20,13 @@ from same_options import options  # noqa: E402
 POOLS = {"limit_stock": (False, False), "limit_exact": (True, False), "rule_stock": (False, True), "rule_exact": (True, True)}
 
 
-def check_arm(path, exact, window, rule, workers=16):
-    """What is wrong with the options of one pool, as a list. rule is None, visit or hit."""
+def check_arm(path, exact, window, rule, workers=16, constant=False):
+    """What is wrong with the options of one pool, as a list. rule is None, visit or hit. constant: the constant field in the solenoid."""
     o = options(path)
     want = {"workers": workers, "time_limit": "25.5" if window else "off", "readout_window": "25" if window else None,
             "slab_walk gamma": exact, "slab_walk neutron": exact, "electron_manager e-": "lean" if exact else None,
             "electron_manager e+": "lean" if exact else None, "zero_field": "on" if exact else None,
-            "constant_field": None, "null_field": []}
+            "constant_field": "on" if constant else None, "null_field": []}
     bad = ["%s is %s and should be %s" % (k, o.get(k), v) for k, v in want.items() if o.get(k) != v]
     rules = re.findall(r"G5_WINDOW_FINISH rule=(\d+) ", open(path).read())
     expect = [] if rule is None else [{"visit": "1", "hit": "2"}[rule]] * workers
@@ -71,13 +71,14 @@ def main():
     p.add_argument("--window", required=True, choices=["yes", "no"])
     p.add_argument("--rule", required=True, choices=["none", "visit", "hit"])
     p.add_argument("--workers", type=int, default=16)
+    p.add_argument("--constant", default="no", choices=["yes", "no"])
     p = sub.add_parser("combination")
     p.add_argument("res")
     p.add_argument("--events", type=int, required=True)
     p.add_argument("--rule", required=True, choices=["visit", "hit"])
     a = ap.parse_args()
     if a.cmd == "arm":
-        bad = check_arm(a.log, a.exact == "yes", a.window == "yes", None if a.rule == "none" else a.rule, a.workers)
+        bad = check_arm(a.log, a.exact == "yes", a.window == "yes", None if a.rule == "none" else a.rule, a.workers, a.constant == "yes")
         print("ARM " + ("as asked" if not bad else "WRONG: " + "; ".join(bad)))
     else:
         bad = check_combination(a.res, a.events, a.rule)

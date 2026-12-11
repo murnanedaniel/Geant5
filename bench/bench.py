@@ -384,6 +384,10 @@ def run_pool(specs, out_dir, keep_output=False, keep_series=False, log=print):
             res["loop_wall_s"] = b["event_loop_wall_s"]
             res["loop_cpu_s"] = b["event_loop_process_cpu_s"]
             res["init_and_exit_wall_s"] = round(res["wall_s"] - b["event_loop_wall_s"], 3)
+            if b.get("first_begin_monotonic_s") and b.get("last_end_monotonic_s"):
+                # The plugin and this script read the same clock. Start-up runs to the first event, exit from the last one.
+                res["startup_wall_s"] = round(b["first_begin_monotonic_s"] - w["start"], 3)
+                res["exit_wall_s"] = round(w["end"] - b["last_end_monotonic_s"], 3)
             res["event_cpu_s_sum"] = round(sum(e["cpu_s"] for e in b["events"]), 3)
             res["event_cycle_cpu_s_sum"] = round(sum(e["cycle_cpu_s"] for e in b["events"]), 3)
             res["plugin_json"] = bj

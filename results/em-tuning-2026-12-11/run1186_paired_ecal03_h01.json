@@ -1,0 +1,21 @@
+{
+ "reference": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/tune/time_safe03_1186/plugin_ref",
+ "candidate": "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/tune/time_safe03_1186/plugin_ecal03_h01",
+ "workers": 32,
+ "loop": {
+  "pairs": 32,
+  "reference_s": 12416.019,
+  "candidate_s": 11968.586,
+  "ratio_of_sums": 0.96396,
+  "mean_log_ratio": -0.03672,
+  "stderr_log_ratio": 0.00195
+ },
+ "event": {
+  "pairs": 992,
+  "reference_s": 12018.332,
+  "candidate_s": 11584.184,
+  "ratio_of_sums": 0.96388,
+  "mean_log_ratio": -0.03614,
+  "stderr_log_ratio": 0.00174
+ }
+}

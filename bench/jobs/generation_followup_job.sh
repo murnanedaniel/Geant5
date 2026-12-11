@@ -20,8 +20,13 @@ mkdir -p "$res" "$outroot"
 end=$(date -d "$(scontrol show job "$SLURM_JOB_ID" | grep -o 'EndTime=[^ ]*' | cut -d= -f2)" +%s)
 echo "job $SLURM_JOB_ID on $SLURM_JOB_NODELIST, commit $(git -C "$repo" rev-parse HEAD), ends $(date -d @"$end" +%FT%T), results $res"
 
+# Builds of this job on the node's /tmp, named in the plans as $G5_FLAGS_DIR. The job id keeps files of other jobs out.
+export G5_FLAGS_DIR="/tmp/g5flags_${USER}_${SLURM_JOB_ID:?}"
+if grep -v '^# ' "$gen/$plan" | grep -q 'g5flags_'; then echo "plan $plan names a shared build directory, use \$G5_FLAGS_DIR"; exit 2; fi
+
 node_steps() {  # runs on the node: every plan line of this node index, in order
     local idx=$1
+    rm -rf "$G5_FLAGS_DIR"; mkdir -p "$G5_FLAGS_DIR" || return 1
     grep -vE '^\s*(#|$)' "$gen/$plan" | while read -r n need kind label rest; do
         [ "$n" = "$idx" ] || continue
         left=$(( end - $(date +%s) ))
@@ -41,8 +46,8 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
                 tbb="$(eval echo "$(sed -n "s|^#tarball ${label}_b ||p" "$gen/$plan" | head -1)")"
                 bash "$gen/gen_timing_image.sh" "$label" "$res" "$ta" "$tbb" "$outroot" "$events" "$seed" ;;
         flags)  # recompile the process of "#tarball <label>" with the flags in <rest>, in the node's /tmp:
-                # result /tmp/g5flags_$USER/<label>.tgz, for later steps of the same node
-                fd="/tmp/g5flags_$USER"; mkdir -p "$fd/base"
+                # result $G5_FLAGS_DIR/<label>.tgz, for later steps of the same node
+                fd="$G5_FLAGS_DIR"; mkdir -p "$fd/base"; rm -f "$fd/$label.tgz"
                 [ -d "$fd/base/madgraph_process" ] || tar -xzf "$tb" -C "$fd/base"
                 # "#borncache <labels>" applies bench/generation/gen_born_cache.py to these builds.
                 bc=0; sed -n 's/^#borncache //p' "$gen/$plan" | tr ' ' '\n' | grep -qx "$label" && bc=1
@@ -53,9 +58,9 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
                 rc=$?; cp "$fd/base_$label/mg_compile.log" "$res/${label}_compile.log" 2>/dev/null
                 rm -rf "$fd/base_$label"; ( exit $rc ) ;;
         fold)   # process "#tarball <label>" (built on this node) with the grids and cards of a folding setting laid over it
-                # (gen_fold_grids.sh, file <rest>): result /tmp/g5flags_$USER/<label>.tgz, for later steps of the same node
-                rm -f "/tmp/g5flags_$USER/$label.tgz"   # no file of an earlier step may stand in for this one
-                bash "$gen/gen_fold_process.sh" "$tb" "${rest/\$G5_FOLD_GRIDS/${G5_FOLD_GRIDS:?}}" "/tmp/g5flags_$USER/$label.tgz" > "$res/$label.node$idx.log" 2>&1 < /dev/null ;;
+                # (gen_fold_grids.sh, file <rest>): result $G5_FLAGS_DIR/<label>.tgz, for later steps of the same node
+                rm -f "$G5_FLAGS_DIR/$label.tgz"   # no file of an earlier step may stand in for this one
+                bash "$gen/gen_fold_process.sh" "$tb" "${rest/\$G5_FOLD_GRIDS/${G5_FOLD_GRIDS:?}}" "$G5_FLAGS_DIR/$label.tgz" > "$res/$label.node$idx.log" 2>&1 < /dev/null ;;
         profile) # profile by function of the process of "#tarball <label>", recompiled with the flags in <rest>
                 PROF_ID="$idx" PROF_OUT="$outroot/$label" bash "$repo/bench/jobs/generation_profile_job.sh" "$tb" "$res/$label" "$rest" \
                     > "$res/$label.log" 2>&1 < /dev/null ;;
@@ -78,6 +83,7 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
         echo "$(date +%T) $(hostname) done $label rc=$rc"
         [ "$rc" = 0 ] || echo "$label $rc" >> "$res/FAILED"
     done
+    rm -rf "$G5_FLAGS_DIR"
 }
 export -f node_steps
 export end gen plan res tarball outroot repo

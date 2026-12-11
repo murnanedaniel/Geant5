@@ -1,0 +1,10 @@
+[15:57:35 nid004162] id_both node_ms=137.9 loop=94.6 cpu_s=19.687 rss_gb=53.2 start_s=33.0 exit_s=1.1
+16 files, 1024 events, 0 duplicate entries -> /tmp/g5_retrain_danieltm/retrain.TpBsGU/fp_id_both.json
+[16:00:14 nid004162] id_single node_ms=138.5 loop=91.7 cpu_s=20.246 rss_gb=53.1 start_s=32.1 exit_s=1.2
+16 files, 1024 events, 0 duplicate entries -> /tmp/g5_retrain_danieltm/retrain.TpBsGU/fp_id_single.json
+[16:00:34 nid004162] id_both against id_single: BIT-IDENTICAL
+[16:00:34 nid004162] identity done: all identical
+[16:24:55 nid004162] 1_single_1024 node_ms=87.6 loop=84.5 cpu_s=21.386 rss_gb=76.1 start_s=32.1 exit_s=1.2
+[16:49:27 nid004162] 2_both_1024 node_ms=88.9 loop=85.7 cpu_s=21.094 rss_gb=76.5 start_s=32.3 exit_s=1.0
+[16:49:27 nid004162] pools done
+[16:49:27 nid004162] node done

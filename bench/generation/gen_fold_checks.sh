@@ -22,8 +22,10 @@ printf '%s\n' $6 | xargs -P "$5" -I{} bash -c 'set -o pipefail; zcat "$1/run_$2/
 S
 G5_G4DATA=/tmp G5_MOUNTS="$pack:$out:$w" "$repo/stack/run_in_image.sh" bash "$w/obs.sh" "$here" "$pack" "$out" "$w" "${G5_CHECK_JOBS:-16}" "$good" || exit 1
 for k in $good; do
-    r="$pack/run_$k"; want=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["events_out"])' "$r/run.json")
-    got=$(zcat "$out/part_$k.txt.gz" | grep -vc '^#'); [ "$got" = "$want" ] || { echo "run $k: $got of $want events"; exit 1; }
-    mv "$out/part_$k.txt.gz" "$out/obs_$k.txt.gz"
+    r="$pack/run_$k"; want=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["events_out"])' "$r/run.json") || exit 1
+    # pipefail: a damaged file fails here even when the count is the expected one
+    got=$(zcat "$out/part_$k.txt.gz" | grep -vc '^#') && [ -n "$want" ] && [ "$got" = "$want" ] || { echo "run $k: $got of $want events, or the file is damaged"; exit 1; }
+    mv "$out/part_$k.txt.gz" "$out/obs_$k.txt.gz" && [ -s "$out/obs_$k.txt.gz" ] || { echo "run $k: result not saved"; exit 1; }
 done
-head -c 400 "$out/signs.txt"; for k in $good; do rm -f "$pack/run_$k/events.lhe.gz"; done
+head -c 400 "$out/signs.txt" || exit 1
+for k in $good; do rm -f "$pack/run_$k/events.lhe.gz"; done

@@ -1,0 +1,61 @@
+[10:41:20 nid006307] instrumented build after 587 s
+ARM as asked
+[10:46:32 nid006307] trained after 899 s, files with counts: g4 2950 dd4hep 398 plugin 19 
+[10:52:03 nid006307] g4: 135 objects without a profile, 0 mismatch warnings
+[10:52:03 nid006307] dd4hep: 129 objects without a profile, 1 mismatch warnings
+[10:52:03 nid006307] dd4hepmt: 129 objects without a profile, 107 mismatch warnings
+[10:52:03 nid006307] plugin: 0 objects without a profile, 20 mismatch warnings
+[10:52:04 nid006307] build done after 1231 s
+[10:54:54 nid006307] id_base node_ms=145.0 loop=99.6 cpu_s=21.227 rss_gb=53.8 start_s=32.3 exit_s=1.1
+16 files, 1024 events, 0 duplicate entries -> /tmp/g5_retrain_danieltm/retrain.ZeRuI1/fp_id_base.json
+[10:58:48 nid006307] id_constant node_ms=141.8 loop=97.8 cpu_s=20.948 rss_gb=53.8 start_s=32.2 exit_s=1.0
+16 files, 1024 events, 0 duplicate entries -> /tmp/g5_retrain_danieltm/retrain.ZeRuI1/fp_id_constant.json
+[10:59:06 nid006307] id_base against id_constant: BIT-IDENTICAL
+[11:01:30 nid006307] id_library node_ms=136.2 loop=97.0 cpu_s=20.736 rss_gb=54.2 start_s=32.1 exit_s=1.0
+16 files, 1024 events, 0 duplicate entries -> /tmp/g5_retrain_danieltm/retrain.ZeRuI1/fp_id_library.json
+[11:01:48 nid006307] id_base against id_library: BIT-IDENTICAL
+[11:04:09 nid006307] id_profile node_ms=132.3 loop=94.6 cpu_s=20.286 rss_gb=54.1 start_s=32.2 exit_s=1.0
+16 files, 1024 events, 0 duplicate entries -> /tmp/g5_retrain_danieltm/retrain.ZeRuI1/fp_id_profile.json
+[11:04:27 nid006307] id_base against id_profile: BIT-IDENTICAL
+[11:06:46 nid006307] id_both node_ms=130.7 loop=93.1 cpu_s=19.954 rss_gb=53.8 start_s=32.2 exit_s=1.1
+16 files, 1024 events, 0 duplicate entries -> /tmp/g5_retrain_danieltm/retrain.ZeRuI1/fp_id_both.json
+[11:07:04 nid006307] id_base against id_both: BIT-IDENTICAL
+[11:10:15 nid006307] id1_base node_ms=180.1 loop=96.3 cpu_s=12.546 rss_gb=218.4 start_s=46.1 exit_s=1.0
+128 files, 1024 events, 1024 duplicate entries -> /tmp/g5_retrain_danieltm/retrain.ZeRuI1/fp_id1_base.json
+[11:14:45 nid006307] id1_both node_ms=175.0 loop=91.9 cpu_s=11.971 rss_gb=219.4 start_s=46.7 exit_s=1.0
+128 files, 1024 events, 1024 duplicate entries -> /tmp/g5_retrain_danieltm/retrain.ZeRuI1/fp_id1_both.json
+[11:15:34 nid006307] id1_base against id1_both: BIT-IDENTICAL
+[11:15:34 nid006307] identity done: all identical
+[11:18:08 nid006307] s01_base node_ms=133.2 loop=96.0 cpu_s=19.887 rss_gb=53.1 start_s=32.1 exit_s=1.1
+[11:20:29 nid006307] s02_library node_ms=131.9 loop=93.1 cpu_s=19.619 rss_gb=53.2 start_s=32.2 exit_s=1.1
+[11:22:49 nid006307] s03_profile node_ms=130.7 loop=91.8 cpu_s=19.225 rss_gb=53.2 start_s=32.2 exit_s=1.1
+[11:25:08 nid006307] s04_both node_ms=128.9 loop=90.6 cpu_s=18.971 rss_gb=53.6 start_s=32.2 exit_s=1.1
+[11:27:28 nid006307] s05_both node_ms=129.3 loop=90.3 cpu_s=18.872 rss_gb=53.8 start_s=32.5 exit_s=1.2
+[11:29:49 nid006307] s06_profile node_ms=129.7 loop=91.0 cpu_s=19.152 rss_gb=53.3 start_s=32.4 exit_s=1.2
+[11:32:12 nid006307] s07_library node_ms=132.4 loop=94.8 cpu_s=19.627 rss_gb=53.2 start_s=32.3 exit_s=1.1
+[11:34:36 nid006307] s08_base node_ms=134.0 loop=95.6 cpu_s=19.918 rss_gb=53.2 start_s=32.0 exit_s=1.1
+[11:36:59 nid006307] s09_base node_ms=133.2 loop=96.2 cpu_s=19.896 rss_gb=53.0 start_s=32.1 exit_s=1.0
+[11:39:19 nid006307] s10_library node_ms=131.7 loop=93.7 cpu_s=19.667 rss_gb=53.0 start_s=32.1 exit_s=1.1
+[11:41:41 nid006307] s11_profile node_ms=131.3 loop=91.7 cpu_s=19.150 rss_gb=53.3 start_s=32.5 exit_s=1.1
+[11:44:00 nid006307] s12_both node_ms=129.1 loop=91.2 cpu_s=18.935 rss_gb=53.1 start_s=32.1 exit_s=1.1
+[11:46:18 nid006307] s13_both node_ms=128.1 loop=88.8 cpu_s=18.937 rss_gb=53.4 start_s=32.5 exit_s=1.3
+[11:48:40 nid006307] s14_profile node_ms=129.5 loop=93.0 cpu_s=19.165 rss_gb=53.1 start_s=32.3 exit_s=1.1
+[11:51:05 nid006307] s15_library node_ms=133.0 loop=93.9 cpu_s=19.636 rss_gb=53.5 start_s=32.4 exit_s=1.1
+[11:53:37 nid006307] s16_base node_ms=134.4 loop=95.9 cpu_s=19.898 rss_gb=53.0 start_s=32.3 exit_s=1.1
+[11:53:37 nid006307] screen done
+[11:54:18 nid006307] killed: one process of 16 threads, 512 events
+-rw-r--r-- 1 danieltm danieltm 1323920405 Dec 11 03:58 /tmp/g5_retrain_danieltm/retrain.ZeRuI1/killed/w000/edm4hep.root
+/spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/cppyy/__init__.py:374: UserWarning: CPyCppyy API not found (tried: /spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/include/site/python3.13); set CPPYY_API_PATH envar to the 'CPyCppyy' API directory to fix
+  warnings.warn("CPyCppyy API not found (tried: %s); "
+TFile::Init:0: RuntimeWarning: file /tmp/g5_retrain_danieltm/retrain.ZeRuI1/killed/w000/edm4hep.root probably not closed, trying to recover
+Info in <TFile::Recover>: /tmp/g5_retrain_danieltm/retrain.ZeRuI1/killed/w000/edm4hep.root, recovered key TTree:events at address 1312369776
+TFile::Init:0: RuntimeWarning: successfully recovered 1 keys
+TFile::Init:0: RuntimeWarning: file /tmp/g5_retrain_danieltm/retrain.ZeRuI1/killed/w000/edm4hep.root probably not closed, trying to recover
+Info in <TFile::Recover>: /tmp/g5_retrain_danieltm/retrain.ZeRuI1/killed/w000/edm4hep.root, recovered key TTree:events at address 1312369776
+TFile::Init:0: RuntimeWarning: successfully recovered 1 keys
+Error in <TChain::AddFile>: cannot find tree with name podio_metadata in file /tmp/g5_retrain_danieltm/retrain.ZeRuI1/killed/w000/edm4hep.root
+recovered by ROOT: True keys: ['events']
+events in the tree: 275
+podio: runtime_error void podio::ROOTReader::openFiles(const vector<string>& filenames) =>
+    runtime_error: File /tmp/g5_retrain_danieltm/retrain.ZeRuI1/killed/w000/edm4hep.root couldn't be found or the "podio_metadata"
+[11:58:26 nid006307] node done

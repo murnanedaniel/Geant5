@@ -337,7 +337,7 @@ Page: `docs/benchmarks/generation_folding.md`. Job scripts: `bench/jobs/generati
 | Job | Queue, nodes | Content |
 |---|---|---|
 | 62998153 | regular, 1 | second grid step for the settings side by side (`grids`). The 441 arm was stopped early, and the job was ended when the other arms were saved |
-| 63009542 | regular, 2 | 16 runs of 7,000 events for 111, 211, 121 and 221 on each node (`runs`, `signs`, `gate_*_pilot.json`). Slurm shows it as failed: five runs ended with a segmentation fault |
+| 63009542 | regular, 2 | 16 runs of 7,000 events for 111, 211, 121 and 221 on each node (`runs`, `signs`, `gate_*_pilot.json`). Slurm shows it as failed: in five runs a channel job ended with a segmentation fault |
 
 `evaluate.py` makes `summary.json` and `evaluate.txt`. `prediction.py` was committed before the first run, `paper_estimates.py` holds the estimates for options that were not run.
 
