@@ -6,21 +6,25 @@
   "stable": {
    "0007_against_release1": {
     "std_err": 0.002806,
+    "shift_at_the_limit": 0.005612,
     "detection_0.005": 0.414,
     "detection_0.01": 0.941
    },
    "familywise_against_release1": {
     "std_err": 0.002806,
+    "shift_at_the_limit": 0.008334,
     "detection_0.005": 0.117,
     "detection_0.01": 0.724
    },
    "unpaired_same_version": {
     "std_err": 0.001668,
+    "shift_at_the_limit": 0.004955,
     "detection_0.005": 0.511,
     "detection_0.01": 0.999
    },
    "paired_same_job": {
     "std_err": 0.00124,
+    "shift_at_the_limit": 0.003815,
     "detection_0.005": 0.83,
     "detection_0.01": 1.0
    }
@@ -28,21 +32,25 @@
   "central": {
    "0007_against_release1": {
     "std_err": 0.004025,
+    "shift_at_the_limit": 0.00805,
     "detection_0.005": 0.225,
     "detection_0.01": 0.686
    },
    "familywise_against_release1": {
     "std_err": 0.004025,
+    "shift_at_the_limit": 0.011954,
     "detection_0.005": 0.042,
     "detection_0.01": 0.314
    },
    "unpaired_same_version": {
     "std_err": 0.002581,
+    "shift_at_the_limit": 0.007664,
     "detection_0.005": 0.151,
     "detection_0.01": 0.817
    },
    "paired_same_job": {
     "std_err": 0.001496,
+    "shift_at_the_limit": 0.004603,
     "detection_0.005": 0.605,
     "detection_0.01": 1.0
    }
@@ -50,21 +58,25 @@
   "central_sumpt": {
    "0007_against_release1": {
     "std_err": 0.005532,
+    "shift_at_the_limit": 0.011064,
     "detection_0.005": 0.138,
     "detection_0.01": 0.424
    },
    "familywise_against_release1": {
     "std_err": 0.005532,
+    "shift_at_the_limit": 0.01643,
     "detection_0.005": 0.019,
     "detection_0.01": 0.123
    },
    "unpaired_same_version": {
     "std_err": 0.004069,
+    "shift_at_the_limit": 0.012084,
     "detection_0.005": 0.041,
     "detection_0.01": 0.304
    },
    "paired_same_job": {
     "std_err": 0.001242,
+    "shift_at_the_limit": 0.003822,
     "detection_0.005": 0.829,
     "detection_0.01": 1.0
    }
@@ -72,21 +84,25 @@
   "pt_1_2": {
    "0007_against_release1": {
     "std_err": 0.004505,
+    "shift_at_the_limit": 0.009011,
     "detection_0.005": 0.188,
     "detection_0.01": 0.587
    },
    "familywise_against_release1": {
     "std_err": 0.004505,
+    "shift_at_the_limit": 0.013381,
     "detection_0.005": 0.031,
     "detection_0.01": 0.227
    },
    "unpaired_same_version": {
     "std_err": 0.002508,
+    "shift_at_the_limit": 0.00745,
     "detection_0.005": 0.164,
     "detection_0.01": 0.845
    },
    "paired_same_job": {
     "std_err": 0.001895,
+    "shift_at_the_limit": 0.005831,
     "detection_0.005": 0.331,
     "detection_0.01": 0.986
    }
@@ -94,21 +110,25 @@
   "pt_2_5": {
    "0007_against_release1": {
     "std_err": 0.004618,
+    "shift_at_the_limit": 0.009236,
     "detection_0.005": 0.181,
     "detection_0.01": 0.566
    },
    "familywise_against_release1": {
     "std_err": 0.004618,
+    "shift_at_the_limit": 0.013715,
     "detection_0.005": 0.03,
     "detection_0.01": 0.211
    },
    "unpaired_same_version": {
     "std_err": 0.003018,
+    "shift_at_the_limit": 0.008964,
     "detection_0.005": 0.095,
     "detection_0.01": 0.634
    },
    "paired_same_job": {
     "std_err": 0.002153,
+    "shift_at_the_limit": 0.006625,
     "detection_0.005": 0.225,
     "detection_0.01": 0.942
    }
@@ -116,21 +136,25 @@
   "pt_5_10": {
    "0007_against_release1": {
     "std_err": 0.005399,
+    "shift_at_the_limit": 0.010799,
     "detection_0.005": 0.143,
     "detection_0.01": 0.441
    },
    "familywise_against_release1": {
     "std_err": 0.005399,
+    "shift_at_the_limit": 0.016036,
     "detection_0.005": 0.021,
     "detection_0.01": 0.132
    },
    "unpaired_same_version": {
     "std_err": 0.00368,
+    "shift_at_the_limit": 0.010931,
     "detection_0.005": 0.054,
     "detection_0.01": 0.4
    },
    "paired_same_job": {
     "std_err": 0.001836,
+    "shift_at_the_limit": 0.005649,
     "detection_0.005": 0.362,
     "detection_0.01": 0.991
    }
@@ -138,21 +162,25 @@
   "pt_10_20": {
    "0007_against_release1": {
     "std_err": 0.00677,
+    "shift_at_the_limit": 0.01354,
     "detection_0.005": 0.107,
     "detection_0.01": 0.301
    },
    "familywise_against_release1": {
     "std_err": 0.00677,
+    "shift_at_the_limit": 0.020107,
     "detection_0.005": 0.013,
     "detection_0.01": 0.068
    },
    "unpaired_same_version": {
     "std_err": 0.004793,
+    "shift_at_the_limit": 0.014235,
     "detection_0.005": 0.027,
     "detection_0.01": 0.188
    },
    "paired_same_job": {
     "std_err": 0.002853,
+    "shift_at_the_limit": 0.008779,
     "detection_0.005": 0.093,
     "detection_0.01": 0.666
    }
@@ -160,21 +188,25 @@
   "pt_20_50": {
    "0007_against_release1": {
     "std_err": 0.00929,
+    "shift_at_the_limit": 0.018579,
     "detection_0.005": 0.077,
     "detection_0.01": 0.179
    },
    "familywise_against_release1": {
     "std_err": 0.00929,
+    "shift_at_the_limit": 0.02759,
     "detection_0.005": 0.008,
     "detection_0.01": 0.029
    },
    "unpaired_same_version": {
     "std_err": 0.007275,
+    "shift_at_the_limit": 0.021606,
     "detection_0.005": 0.011,
     "detection_0.01": 0.055
    },
    "paired_same_job": {
     "std_err": 0.003781,
+    "shift_at_the_limit": 0.011634,
     "detection_0.005": 0.04,
     "detection_0.01": 0.333
    }
@@ -182,21 +214,25 @@
   "pt_50_inf": {
    "0007_against_release1": {
     "std_err": 0.015679,
+    "shift_at_the_limit": 0.031358,
     "detection_0.005": 0.057,
     "detection_0.01": 0.091
    },
    "familywise_against_release1": {
     "std_err": 0.015679,
+    "shift_at_the_limit": 0.046567,
     "detection_0.005": 0.005,
     "detection_0.01": 0.01
    },
    "unpaired_same_version": {
     "std_err": 0.010743,
+    "shift_at_the_limit": 0.031908,
     "detection_0.005": 0.006,
     "detection_0.01": 0.021
    },
    "paired_same_job": {
     "std_err": 0.006996,
+    "shift_at_the_limit": 0.021527,
     "detection_0.005": 0.009,
     "detection_0.01": 0.05
    }
@@ -204,21 +240,25 @@
   "eta_0_0.5": {
    "0007_against_release1": {
     "std_err": 0.008379,
+    "shift_at_the_limit": 0.016758,
     "detection_0.005": 0.085,
     "detection_0.01": 0.211
    },
    "familywise_against_release1": {
     "std_err": 0.008379,
+    "shift_at_the_limit": 0.024885,
     "detection_0.005": 0.009,
     "detection_0.01": 0.038
    },
    "unpaired_same_version": {
     "std_err": 0.005832,
+    "shift_at_the_limit": 0.017322,
     "detection_0.005": 0.017,
     "detection_0.01": 0.105
    },
    "paired_same_job": {
     "std_err": 0.003326,
+    "shift_at_the_limit": 0.010234,
     "detection_0.005": 0.058,
     "detection_0.01": 0.472
    }
@@ -226,21 +266,25 @@
   "eta_0.5_1": {
    "0007_against_release1": {
     "std_err": 0.007331,
+    "shift_at_the_limit": 0.014662,
     "detection_0.005": 0.097,
     "detection_0.01": 0.263
    },
    "familywise_against_release1": {
     "std_err": 0.007331,
+    "shift_at_the_limit": 0.021773,
     "detection_0.005": 0.011,
     "detection_0.01": 0.054
    },
    "unpaired_same_version": {
     "std_err": 0.004404,
+    "shift_at_the_limit": 0.01308,
     "detection_0.005": 0.033,
     "detection_0.01": 0.242
    },
    "paired_same_job": {
     "std_err": 0.002978,
+    "shift_at_the_limit": 0.009163,
     "detection_0.005": 0.081,
     "detection_0.01": 0.611
    }
@@ -248,21 +292,25 @@
   "eta_1_1.5": {
    "0007_against_release1": {
     "std_err": 0.007835,
+    "shift_at_the_limit": 0.01567,
     "detection_0.005": 0.091,
     "detection_0.01": 0.235
    },
    "familywise_against_release1": {
     "std_err": 0.007835,
+    "shift_at_the_limit": 0.02327,
     "detection_0.005": 0.01,
     "detection_0.01": 0.045
    },
    "unpaired_same_version": {
     "std_err": 0.005062,
+    "shift_at_the_limit": 0.015034,
     "detection_0.005": 0.024,
     "detection_0.01": 0.16
    },
    "paired_same_job": {
     "std_err": 0.00352,
+    "shift_at_the_limit": 0.010831,
     "detection_0.005": 0.049,
     "detection_0.01": 0.407
    }
@@ -270,21 +318,25 @@
   "eta_1.5_2.5": {
    "0007_against_release1": {
     "std_err": 0.007989,
+    "shift_at_the_limit": 0.015977,
     "detection_0.005": 0.089,
     "detection_0.01": 0.228
    },
    "familywise_against_release1": {
     "std_err": 0.007989,
+    "shift_at_the_limit": 0.023727,
     "detection_0.005": 0.01,
     "detection_0.01": 0.043
    },
    "unpaired_same_version": {
     "std_err": 0.00471,
+    "shift_at_the_limit": 0.013989,
     "detection_0.005": 0.028,
     "detection_0.01": 0.199
    },
    "paired_same_job": {
     "std_err": 0.003631,
+    "shift_at_the_limit": 0.011173,
     "detection_0.005": 0.045,
     "detection_0.01": 0.373
    }
@@ -292,21 +344,25 @@
   "eta_2.5_4": {
    "0007_against_release1": {
     "std_err": 0.01065,
+    "shift_at_the_limit": 0.021301,
     "detection_0.005": 0.07,
     "detection_0.01": 0.146
    },
    "familywise_against_release1": {
     "std_err": 0.01065,
+    "shift_at_the_limit": 0.031632,
     "detection_0.005": 0.006,
     "detection_0.01": 0.021
    },
    "unpaired_same_version": {
     "std_err": 0.005854,
+    "shift_at_the_limit": 0.017385,
     "detection_0.005": 0.017,
     "detection_0.01": 0.104
    },
    "paired_same_job": {
     "std_err": 0.004672,
+    "shift_at_the_limit": 0.014376,
     "detection_0.005": 0.022,
     "detection_0.01": 0.174
    }
@@ -314,21 +370,25 @@
   "eta_4_inf": {
    "0007_against_release1": {
     "std_err": 0.013111,
+    "shift_at_the_limit": 0.026222,
     "detection_0.005": 0.061,
     "detection_0.01": 0.111
    },
    "familywise_against_release1": {
     "std_err": 0.013111,
+    "shift_at_the_limit": 0.03894,
     "detection_0.005": 0.005,
     "detection_0.01": 0.014
    },
    "unpaired_same_version": {
     "std_err": 0.008183,
+    "shift_at_the_limit": 0.024303,
     "detection_0.005": 0.009,
     "detection_0.01": 0.04
    },
    "paired_same_job": {
     "std_err": 0.005989,
+    "shift_at_the_limit": 0.018428,
     "detection_0.005": 0.013,
     "detection_0.01": 0.08
    }
@@ -336,21 +396,25 @@
   "cross_section_per_run": {
    "0007_against_release1": {
     "std_err": 0.00527,
+    "shift_at_the_limit": 0.01054,
     "detection_0.005": 0.148,
     "detection_0.01": 0.459
    },
    "familywise_against_release1": {
     "std_err": 0.00527,
+    "shift_at_the_limit": 0.015652,
     "detection_0.005": 0.022,
     "detection_0.01": 0.142
    },
    "unpaired_same_version": {
     "std_err": 0.006673,
+    "shift_at_the_limit": 0.019818,
     "detection_0.005": 0.013,
     "detection_0.01": 0.071
    },
    "paired_same_job": {
     "std_err": 0.002029,
+    "shift_at_the_limit": 0.006243,
     "detection_0.005": 0.27,
     "detection_0.01": 0.968
    }
@@ -358,21 +422,25 @@
   "merging_survival_per_run": {
    "0007_against_release1": {
     "std_err": 0.00112,
+    "shift_at_the_limit": 0.00224,
     "detection_0.005": 0.993,
     "detection_0.01": 1.0
    },
    "familywise_against_release1": {
     "std_err": 0.00112,
+    "shift_at_the_limit": 0.003326,
     "detection_0.005": 0.932,
     "detection_0.01": 1.0
    },
    "unpaired_same_version": {
     "std_err": 0.001584,
+    "shift_at_the_limit": 0.004705,
     "detection_0.005": 0.574,
     "detection_0.01": 1.0
    },
    "paired_same_job": {
     "std_err": 0.000643,
+    "shift_at_the_limit": 0.001979,
     "detection_0.005": 1.0,
     "detection_0.01": 1.0
    }

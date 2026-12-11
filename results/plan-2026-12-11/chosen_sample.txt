@@ -10,14 +10,17 @@ Costs (node-ms per event) and events
 | 1000.0 M | 128.7 M | 169.8 M | 1.83 |
 with fused multiply-add, generation 20.70: fully simulated 157.6 M
 with fused multiply-add, generation 21.34: fully simulated 151.0 M
-shares {'top pT > 400 GeV': 0.0123, 'jets (pT > 30 GeV, |eta| < 4.5) >= 9': 0.0207, 'ttbar pT > 500 GeV': 0.0073, 'top pT 250 to 400 GeV': 0.0726, 'jets = 8': 0.0428, 'ttbar pT 300 to 500 GeV': 0.0342} tail 0.0404 middle 0.1496 bulk 0.81
+sums of signed marginal fractions (not event counts) {'top pT > 400 GeV': 0.0123, 'jets (pT > 30 GeV, |eta| < 4.5) >= 9': 0.0207, 'ttbar pT > 500 GeV': 0.0073, 'top pT 250 to 400 GeV': 0.0726, 'jets = 8': 0.0428, 'ttbar pT 300 to 500 GeV': 0.0342} tail 0.0404 middle 0.1496 bulk 0.81
 today: fully simulated 128.7 M, uniform 298.5 M; inclusion probabilities tail 1.00 middle 0.25 bulk 0.0629; uniform 0.2985
-events fully simulated per stratum, design / uniform: tail 40.4 M / 12.1 M, middle 37.4 M / 44.7 M, bulk 50.9 M / 241.8 M
+illustrative events per class, sums treated as event fractions, design / uniform: tail 40.4 M / 12.1 M, middle 37.4 M / 44.7 M, bulk 50.9 M / 241.8 M
 | Tail share | Tail simulated | Middle simulated | Left for the bulk |
 | 4.0% | 40.4 M | 37.4 M | 50.9 M |
 | 8.0% | 80.0 M | 37.4 M | 11.3 M |
 | 10.0% | 100.0 M | 37.4 M | -8.7 M |
-whole sample, a reco-level mean over all events: error x 2.01 of the uniform sample (no use of the generator records)
+illustrative error ratio for a mean over all events, only if the per-event contributions w (y - mean) have equal second moments in every class: x 2.01 of the uniform sample
+cost sensitivity: 1 node-ms more per generated event: 10.3 M fewer simulated
+cost sensitivity: whole selected sample 10% dearer downstream: 117.0 M simulated, 11.7 M fewer
+cost sensitivity: only the 40.4 M tail events 10% dearer: 4.0 M fewer
 | Quantity, relative error of one bin | Stratum | 259,268 events (measured) | Uniform, 299 M | Chosen sample | Generator level, 1,000 M |
 | pt_top [75, 100) | bulk | 1.5% | 0.044% | 0.096% | 0.024% |
 | pt_top [300, 400) | middle | 3.8% | 0.113% | 0.123% | 0.062% |
@@ -28,3 +31,4 @@ whole sample, a reco-level mean over all events: error x 2.01 of the uniform sam
 | n_jets_pt30_eta4p5 [8.5, 9.5) | tail | 5.8% | 0.171% | 0.094% | 0.094% |
 | n_jets_pt30_eta4p5 [9.5, 10.5) | tail | 13.0% | 0.382% | 0.209% | 0.209% |
 | pt_ttbar [500, 3000) | tail | 7.0% | 0.205% | 0.112% | 0.112% |
+HepMC: 48 runs, 41.1 kB per event, 41.1 TB for 1e9 events

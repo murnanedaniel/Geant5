@@ -1,12 +1,13 @@
 {
+ "plan": 48,
  "pairs": 48,
+ "difference": "log(B / A)",
+ "problems": [],
  "threshold_5_percent": 3.077,
  "max_abs_t": 1.958,
  "argmax": "eta_0.5_1",
  "p_value": 0.5498,
  "verdict": "accepted",
- "problems": [],
- "difference": "log(B / A)",
  "quantities": {
   "stable": {
    "mean_log_ratio": 0.000287,

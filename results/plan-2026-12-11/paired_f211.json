@@ -1,15 +1,16 @@
 {
+ "plan": 32,
  "pairs": 31,
+ "difference": "log(B / A)",
+ "problems": [
+  "B: planned seed 91000015 missing",
+  "31 pairs, fewer than 48"
+ ],
  "threshold_5_percent": 3.157,
  "max_abs_t": 5.435,
  "argmax": "merging_survival_per_run",
  "p_value": 0.0002,
  "verdict": "incomplete",
- "problems": [
-  "seed 91000015 in one build only",
-  "31 pairs, fewer than 48"
- ],
- "difference": "log(B / A)",
  "quantities": {
   "stable": {
    "mean_log_ratio": 0.002354,

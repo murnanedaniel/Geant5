@@ -8,10 +8,10 @@ Status: proposal for the PI, 2026-12-11. Nothing changes until a decision record
 | | Evidence |
 |---|---|
 | Decision 0007 rejects good builds often | A build with exactly the physics of the reference is rejected in 42 to 45% of cases, from a model and from a replay of the gate on drawn runs |
-| A paired test against the accepted build | Rejects such a build in 5% of cases, if the run differences are symmetric when the physics is the same |
+| A paired test against the accepted build | A nominal 5% per comparison, which assumes that the run differences are symmetric when the physics is the same and that the pairs are independent |
 | The one build on which the rules differ | `-march=znver3`: 2.20 standard errors from Release 1 in the cross-section; paired against the default build of the same job, largest \|t\| 1.96, limit 3.08 |
 | Cross-section, paired | Smallest shift at the limit 0.62%; detected in about 27% of cases at 0.5% and 97% at 1% (plug-in estimates from one pair of builds) |
-| A blind spot of every rule at 48 runs | Particles above 50 GeV and forward particles: shifts of about 2% are needed to reach the limit |
+| A blind spot of every rule at 48 runs | Particles above 50 GeV: a shift of 2.15% reaches the limit of the paired test, 3.14%, 4.66% and 3.19% that of 0007, the familywise and the unpaired test; forward particles 1.84% to 3.89% |
 | What fused multiply-add would bring | An estimated 5.5 to 7.1 million more events in the budget; the official build was not measured |
 | Cost of the measurement | One job, three nodes, about 3.5 hours: about 10.5 node-hours of research budget |
 
@@ -25,18 +25,22 @@ A change of MadGraph version is a separate decision.
    evaluations entered the official figure (their ledger rows say "no gate of its own" and give the identity checks). The rule
    would write this practice down.
 2. Same grids and seeds. A build that keeps the grids and the seeds (compiler options, patches of generated code, layouts) is
-   compared with the accepted build in the same job, on the same planned seeds, with at least 48 pairs. For each of the 17
+   compared with the accepted build in the same job, on the same planned seeds, with at least 48 pairs. The planned seeds are
+   given as a manifest, and both builds are checked against it before any statistics. For each of the 17
    quantities of decision 0007 the difference of a pair is log(new / accepted). The statistic is the largest |t| of the 17. Its
    p-value comes from random sign flips of whole runs, recomputed for every comparison. The build is accepted if p is above 0.05.
-   A comparison with fewer pairs, a failed or missing seed, a value that is not finite, or a constant nonzero difference is
+   The 5% is a nominal target per comparison: it assumes that the run differences are symmetric about zero when the physics
+   is the same, and that the pairs are independent. A comparison with fewer pairs, a planned seed that is missing or failed in
+   either build, a seed outside the plan, an input that is not finite or not positive, or a constant nonzero difference is
    incomplete and decides nothing.
 3. New grids, a new process. The new build is compared with a sample of the accepted build of the same MadGraph version with
    independent seeds. The nominal limit is the familywise value that the gate prints (2.97 for 17 quantities at 5%). This limit
    is not yet calibrated for two samples of this kind.
-4. Anchor. Every accepted build is also compared with one frozen sample, and the result is reported. We suggest the 389,546
-   events of the default `-O` Ninja build of job 62945517. The anchor is never pooled with later builds. If more precision is
-   needed, more runs of the frozen build are made. When the anchor comparison goes beyond the limit of item 3, production
-   holds until the PI rules.
+4. Anchor. Each MadGraph version has one frozen anchor sample, fixed when the PI approves the baseline of that version (item 6).
+   For 3.5.9 we suggest the 389,546 events of the default `-O` Ninja build of job 62945517. Every accepted build is also
+   compared with the anchor of its version, and the result is reported: paired as in item 2 where the planned seeds overlap,
+   unpaired as in item 3 otherwise. The anchor is never pooled with later builds. If more precision is needed, more runs of the
+   frozen build are made. When the anchor comparison goes beyond its limit, production holds until the PI rules.
 5. Repeated tests. The 5% applies per build. A build that fails is not tested again on new seeds without a ruling. When several
    variants are tried and the best is chosen, the chosen one is tested once more on new seeds before it is accepted.
 6. Versions and definitions. The first build of a new MadGraph version, and changes of the physics definition (folding,
@@ -88,28 +92,32 @@ Nobody has measured the power.
 | Unpaired | Two samples of 48 runs of one version with independent seeds; errors from the spread of the 48 runs of the default build | 2.97 |
 | Paired | The default build against the `-march=znver3` build on the same 48 seeds | 3.08 |
 
-| Quantity | Standard error: Release 1 / unpaired / paired | 0.5%: 0007 / familywise / unpaired / paired | 1% | Paired, shift at the limit |
+| Quantity | Standard error: Release 1 / unpaired / paired | Detection at 0.5%: 0007 / familywise / unpaired / paired | At 1% | Shift at the limit: 0007 / familywise / unpaired / paired |
 |---|---|---|---|---|
-| Cross-section per run | 0.53% / 0.67% / 0.20% | 0.15 / 0.02 / 0.01 / 0.27 | 0.46 / 0.14 / 0.07 / 0.97 | 0.62% |
-| Merging survival per run | 0.11% / 0.16% / 0.06% | 0.99 / 0.93 / 0.57 / 1.00 | 1.00 / 1.00 / 1.00 / 1.00 | 0.20% |
-| Stable particles | 0.28% / 0.17% / 0.12% | 0.41 / 0.12 / 0.51 / 0.83 | 0.94 / 0.72 / 1.00 / 1.00 | 0.38% |
-| Central particles | 0.40% / 0.26% / 0.15% | 0.23 / 0.04 / 0.15 / 0.60 | 0.69 / 0.31 / 0.82 / 1.00 | 0.46% |
-| Particles with pT of 5 to 10 GeV | 0.54% / 0.37% / 0.18% | 0.14 / 0.02 / 0.05 / 0.36 | 0.44 / 0.13 / 0.40 / 0.99 | 0.56% |
-| Particles with pT of 20 to 50 GeV | 0.93% / 0.73% / 0.38% | 0.08 / 0.01 / 0.01 / 0.04 | 0.18 / 0.03 / 0.06 / 0.33 | 1.16% |
-| Particles with pT above 50 GeV | 1.57% / 1.07% / 0.70% | 0.06 / <0.01 / 0.01 / 0.01 | 0.09 / 0.01 / 0.02 / 0.05 | 2.15% |
-| Particles with \|eta\| above 4 | 1.31% / 0.82% / 0.60% | 0.06 / 0.01 / 0.01 / 0.01 | 0.11 / 0.01 / 0.04 / 0.08 | 1.84% |
+| Cross-section per run | 0.53% / 0.67% / 0.20% | 0.15 / 0.02 / 0.01 / 0.27 | 0.46 / 0.14 / 0.07 / 0.97 | 1.05% / 1.57% / 1.98% / 0.62% |
+| Merging survival per run | 0.11% / 0.16% / 0.06% | 0.99 / 0.93 / 0.57 / 1.00 | 1.00 / 1.00 / 1.00 / 1.00 | 0.22% / 0.33% / 0.47% / 0.20% |
+| Stable particles | 0.28% / 0.17% / 0.12% | 0.41 / 0.12 / 0.51 / 0.83 | 0.94 / 0.72 / 1.00 / 1.00 | 0.56% / 0.83% / 0.50% / 0.38% |
+| Central particles | 0.40% / 0.26% / 0.15% | 0.23 / 0.04 / 0.15 / 0.60 | 0.69 / 0.31 / 0.82 / 1.00 | 0.80% / 1.20% / 0.77% / 0.46% |
+| Particles with pT of 5 to 10 GeV | 0.54% / 0.37% / 0.18% | 0.14 / 0.02 / 0.05 / 0.36 | 0.44 / 0.13 / 0.40 / 0.99 | 1.08% / 1.60% / 1.09% / 0.56% |
+| Particles with pT of 20 to 50 GeV | 0.93% / 0.73% / 0.38% | 0.08 / 0.01 / 0.01 / 0.04 | 0.18 / 0.03 / 0.06 / 0.33 | 1.86% / 2.76% / 2.16% / 1.16% |
+| Particles with pT above 50 GeV | 1.57% / 1.07% / 0.70% | 0.06 / 0.01 / 0.01 / 0.01 | 0.09 / 0.01 / 0.02 / 0.05 | 3.14% / 4.66% / 3.19% / 2.15% |
+| Particles with \|eta\| above 4 | 1.31% / 0.82% / 0.60% | 0.06 / 0.01 / 0.01 / 0.01 | 0.11 / 0.01 / 0.04 / 0.08 | 2.62% / 3.89% / 2.43% / 1.84% |
 
 - Among the three rules with a 5% rate, the paired test has the best chance for every quantity in the table. Against
   decision 0007 it is lower for the quantities with large errors, because its limit is higher.
 - For new grids, the unpaired test is weaker than Release 1 for the two per-run quantities. The reason is the size of the
   references: 199 runs for Release 1, 48 here. More runs of the frozen build would close this (item 4).
-- At 48 runs every rule has a low chance to detect a 1% shift of the particles above 50 GeV or of the forward particles.
+- At 48 runs every rule has a low chance to detect a 1% shift of the particles above 50 GeV or of the forward particles. The
+  shift that reaches the limit is about 2% for the paired test and larger for the other three (last column).
 
 ## What each rule would have decided
 
 All generation builds with a gate result in `results/`. "Largest" is the largest |difference| in standard errors against
 the reference of that gate. The familywise column applies 2.97 to the same comparisons; it is not a replay of item 3. The
-paired column needs an accepted build in the same job with the same seeds.
+paired column needs an accepted build in the same job with the same seeds. The gates of the folding pilots compared each
+setting with setting 111 of the same job, unpaired and with 30 runs on each side. Their reference was not Release 1
+(`results/generation-folding-2026-12-10/gate_*_pilot.json`, field `reference_events`). Their paired results use the 32
+planned seeds of that job, of which 30 or 31 ran in both settings.
 
 | Build or layout | Test sample | Reference of the gate | Largest | 0007 | Familywise | Paired, same job |
 |---|---|---|---|---|---|---|
@@ -179,11 +187,11 @@ cost. Not submitted.
 
 ```bash
 R=<scratch>/geant5_gen/runs/62945517; S=<work area>/gen/gen_sum/62945517
-python3 bench/gate/gen_paired_rule.py \
+python3 bench/gate/gen_paired_rule.py --plan 81000003:16 82000003:16 83000003:16 \
     --a $R/ninja_n0 $R/ninja_n1 $R/ninja_n2 --sa $S/ninja/ninja_n{0,1,2}_run_%k.parquet \
     --b $R/o3znver3_n0 $R/o3znver3_n1 $R/o3znver3_n2 --sb $S/o3znver3/o3znver3_n{0,1,2}_run_%k.parquet
 ```
 
 `bench/gate/gen_rule_power.py` takes the gate result of the `-march=znver3` build, this paired result and the 48 runs of the
-default build. The folding comparisons use `--min-pairs 48` as well and are therefore incomplete. All outputs are in
+default build. The folding comparisons use `--plan 91000003:16 92000003:16` and are incomplete: planned seeds are missing and there are fewer than 48 pairs. `bench/gate/test_gen_paired_rule.py` tests the input checks on made-up packs. All outputs are in
 `results/plan-2026-12-11/`.

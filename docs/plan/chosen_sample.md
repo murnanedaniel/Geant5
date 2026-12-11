@@ -20,7 +20,8 @@ At today's costs (generation 23.5 node-ms per event, Geant4 and the stages after
 
 - The last column is a ceiling: the square root of the generated events over those of the uniform sample, because a class
   can't be simulated with a probability above one. It holds for counts in a class that is kept whole, if the budget allows it.
-- Everything else gets less precise at reconstruction level, the bulk of the events by up to 2.2 times in the example below.
+- How the precision of other reconstruction-level quantities changes depends on the quantity. For bins that lie in the bulk
+  class of the example below, the error is 2.2 times that of the uniform sample.
 - Generator-level quantities come from all generated events. With 1 billion they are 1.83 times more precise than in the
   uniform sample.
 - At today's costs the generation of a billion events takes 65% of the budget.
@@ -69,8 +70,9 @@ The assumed rows are not measurements. 15 is the optimistic generation figure of
 for example with a GPU route whose price for this detector nobody has measured. The 97.1 is a sum of separate measurements,
 and the stages after Geant4 were timed on files without the readout window.
 
-The margin is small. One node-ms more per generated event costs 10.3 million simulated events. Hard events that cost 10% more
-than the average would cost 11.7 million.
+The margin is small. One node-ms more per generated event costs 10.3 million simulated events. If the whole selected sample
+costs 10% more downstream than the average of 97.1, it loses 11.7 million. If only the 40.4 million tail events of the
+example below cost 10% more, it loses about 4.0 million.
 
 ### An example of classes
 
@@ -85,7 +87,7 @@ bound the counts.
 | Middle | top pT 250 to 400 GeV; 8 jets; ttbar pT 300 to 500 GeV | 15.0% | 0.25 |
 | Bulk | the rest | 81% | 0.063 |
 
-With these shares the 128.7 million simulated events would be split as follows:
+If these sums were event fractions, which they are not, the 128.7 million simulated events would be split as follows:
 
 | Class | Chosen sample | Uniform sample |
 |---|---|---|
@@ -116,8 +118,9 @@ over the square root of the events, from the error measured on 259,268 events wi
 | 9 jets | tail | 5.8% | 0.171% | 0.094% | 0.094% |
 | ttbar pT above 500 GeV | tail | 7.0% | 0.205% | 0.112% | 0.112% |
 
-For a reconstruction-level mean over all events, from the simulated events alone, the error is 2.0 times that of the uniform
-sample if the events of all classes scatter alike. A mean dominated by the tail does better, one dominated by the bulk does
+For a reconstruction-level mean over all events, from the simulated events alone, an illustrative ratio is 2.0 times the error
+of the uniform sample. It holds only if the per-event contributions w (y - mean) have the same second moment in every class,
+and with the class sizes above. A mean dominated by the tail does better, one dominated by the bulk does
 worse. An estimator that uses the generator record of every event as a predictor can recover part of the loss. We have not
 estimated how much.
 
@@ -153,8 +156,9 @@ the seeded selection and how a lost or failed event is handled.
 - The shares come from a MadGraph 3.5.9 sample. A newer version changes the tails (draft PR 118), so the design would be made
   on the production version.
 - Storage: 1.76 MB per simulated event as written today, about 1.0 MB as a lossless compact copy. 128.7 million events take
-  about 230 TB as written, against about 525 TB for the uniform sample. Compressed HepMC as the runs write it takes 41 kB per
-  event, measured on one run. For a billion events that is about 41 TB.
+  about 230 TB as written, against about 525 TB for the uniform sample. Compressed HepMC as the runs write it takes 41.1 kB per
+  event, from the 48 runs of the default build of job 62945517 (`results/plan-2026-12-11/hepmc_size.json`). For a billion
+  events that is about 41 TB.
 
 ## What is not checked
 
