@@ -105,6 +105,21 @@ Follow-ups of the packed generation (issue #14) and the pairing questions of iss
 unsplit. The channel logs of the timing pair (15 MB), the LHE files and the HepMC output stay on disk outside the
 repository.
 
+## generation-born-2026-12-10
+
+Copying repeated Born matrix elements, discussed in `docs/benchmarks/generation_born.md`.
+
+| Job | QOS, nodes | Content |
+|---|---|---|
+| 62961166 | debug, 1 | `pairs_62961166.txt`: pairs of single channel jobs and grid steps with (b) and without (a) the patch, with checksums and the CPU per task |
+| 62965404 | interactive, 2 | `-O3` against the same with the patch on one node, the patch at `-O3` against the patch with `-march=znver3` without fused multiply-add on the other. Ended early to free the slot, after four complete packs |
+| 62969557 | regular, 2 | the same two comparisons with the packs in another order |
+| 62988746 | regular, 1 | `fdtest_62988746/`: one pack of 24 runs for 18 minutes with the scripts of the failed job 62971776, open files of the container file system every 10 s |
+| 62992446 | regular, 2 | 24 runs per node: `-march=znver3` without fused multiply-add, with and without the patch, opposite order on the two nodes |
+
+`login_two_patch_versions.txt` compares the patch before and after the stored couplings were set to zero at the start. `login_channels.txt` is from a login node, with the number of Born calls and of copies. `id_*.json` is the comparison record by record, `split_*.json` the node-time split,
+and `task_timers.json` MadGraph's own timers.
+
 ## generation-profile-2026-12-10
 
 Where the CPU of event generation goes, and two changes that keep the parton events we compared, discussed in `docs/benchmarks/generation_profile.md`.
@@ -120,8 +135,6 @@ sampling period, so shares between programs are wrong in them (see the page). `t
 (`bench/generation/gen_identical.py`), and `generation_phase.json` the CPU of the channel jobs. The shower of all runs of `o3_n1` failed, so
 that file has no events. `shower_failure/` has the evidence for the cause: the shower times of that pack, the downloads of the PDF set in all packs
 (`bench/generation/gen_pdf_downloads.py`), and two sweeps of the reproduction in the image with its scripts.
-`born_pairs_62961166.txt` has the pairs of single channel jobs with (b) and without (a) copied Born evaluations: the checksum of the event file
-and the CPU per task. `packing_model.txt` is the output of `bench/generation/gen_packing_model.py` for four assumptions.
 
 ## generation-o3-2026-12-10
 

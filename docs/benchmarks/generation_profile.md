@@ -15,8 +15,8 @@ names changes that need a gate or a ruling.
   26.4 node-ms per event.
 - One of the six packs lost its shower in all 16 runs. The logs and a reproduction are consistent with a PDF set damaged by two downloads at once. It was a pack of the `-O3`
   reference. The set is now installed once per pack from a checked local file.
-- The channel weight computes the same Born matrix element twice for part of the points. Copying the repeated ones is the next
-  candidate.
+- The channel weight computes the same Born matrix element twice for part of the points. Copying the repeated ones
+  is measured on [its own page](generation_born.md).
 
 ## Correction to the first profile
 
@@ -105,7 +105,7 @@ the Born matrix element again, up to four times per phase-space point:
 Before each of them the event loop sets the coupling and marks the stored Born amplitudes as invalid, so all are computed in
 full. For the first singular region of a point, the counterterm call repeats the Born-like one, and the real emission call repeats the
 one for the shower subtraction. A build that
-copies such repeated evaluations is the next change to measure (branch `wp3/generation-born`).
+copies such repeated evaluations is on [its own page](generation_born.md).
 
 ## Build without fused multiply-add
 
@@ -228,7 +228,7 @@ A wave takes about 5,100 s in place of 3,500 s. Memory is no obstacle. The peak 
 | Target | Estimate | Source of the estimate | Events | State |
 |---|---|---|---|---|
 | Fewer negative weights (folding, MC@NLO-Delta) | effective share of the merged events now 10%; gain not measured | [negative weights](generation_packed.md#negative-weights) | change | needs a ruling of the PI |
-| Copy repeated Born evaluations | 12 to 16% less CPU in single channel jobs at `-O3` | job 62961166, `born_pairs_62961166.txt`, code in branch `wp3/generation-born` at 88c630a | same event file in 24 pairs of channel jobs | candidate, full-node run in progress |
+| Copy repeated Born evaluations | 12 to 16% less CPU in single channel jobs at `-O3` | job 62961166, [page](generation_born.md) | same event file in 24 pairs of channel jobs | measured on the full node, see the page |
 | Fused multiply-add (`-march=znver3`) | 3.2 node-ms per event against the build without it, one node | table above | change | failed the gate with 16 of 17 quantities, on hold |
 | Chunks of 200 events per channel job in place of 50 | 10% less CPU | [open point](generation_packed.md#what-was-not-checked) | change | needs the gate, the reason is unknown |
 | Loop matrix elements | 10.5% of the CPU of the channel jobs, all of it an upper limit | task table | depends | no exact idea yet |

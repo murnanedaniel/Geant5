@@ -1,0 +1,72 @@
+# Task file of gen_channel_pairs.sh for the Born patch: repeats of production-size channel jobs on a quiet node, then grids.
+events P0_gg_ttxgg 62.0 50 1
+events P0_gg_ttxgg 43.0 50 1
+events P0_gg_ttxgg 63.0 50 1
+events P0_gg_ttxgg 79.0 50 1
+events P0_gg_ttxg 10.0 200 1
+events P0_ug_ttxug 1.0 100 1
+events P0_gg_ttxgg 62.0 50 2
+events P0_gg_ttxgg 43.0 50 2
+events P0_gg_ttxgg 63.0 50 2
+events P0_gg_ttxgg 79.0 50 2
+events P0_gg_ttxg 10.0 200 2
+events P0_ug_ttxug 1.0 100 2
+events P0_gg_ttxgg 62.0 50 3
+events P0_gg_ttxgg 43.0 50 3
+events P0_gg_ttxgg 63.0 50 3
+events P0_gg_ttxgg 79.0 50 3
+events P0_gg_ttxg 10.0 200 3
+events P0_ug_ttxug 1.0 100 3
+events P0_gg_ttxgg 62.0 50 4
+events P0_gg_ttxgg 43.0 50 4
+events P0_gg_ttxgg 63.0 50 4
+events P0_gg_ttxgg 79.0 50 4
+events P0_gg_ttxg 10.0 200 4
+events P0_ug_ttxug 1.0 100 4
+wait
+grid P0_gg_ttx 1.0 01
+grid P0_gg_ttx 2.0 01
+grid P0_gg_ttx 3.0 01
+grid P0_uux_ttx 1.0 01
+grid P0_ug_ttxu 1.0 01
+grid P0_ug_ttxu 2.0 01
+grid P0_ug_ttxu 3.0 01
+grid P0_ug_ttxu 4.0 01
+grid P0_ug_ttxu 5.0 01
+grid P0_gg_ttxg 1.0 01
+grid P0_gg_ttxg 2.0 01
+grid P0_gg_ttxg 3.0 01
+grid P0_gg_ttxg 4.0 01
+grid P0_gg_ttxg 5.0 0
+grid P0_gg_ttxg 6.0 01
+grid P0_gg_ttxg 7.0 01
+grid P0_gg_ttxg 8.0 0
+grid P0_gg_ttxg 9.0 01
+grid P0_gg_ttxg 10.0 0
+grid P0_gg_ttxg 11.0 0
+grid P0_gg_ttxg 12.0 0
+grid P0_uux_ttxgg 4.0 01
+grid P0_uux_ttxgg 5.0 01
+grid P0_uux_ttxgg 6.0 01
+grid P0_uux_ttxgg 7.0 01
+grid P0_uux_ttxgg 8.0 01
+grid P0_uux_ttxgg 9.0 0
+grid P0_uux_ttxgg 10.0 01
+grid P0_uux_ttxgg 11.0 0
+grid P0_uux_ttxgg 13.0 0
+grid P0_uux_ttxgg 14.0 01
+grid P0_uux_ttxgg 16.0 0
+grid P0_uux_ttxgg 17.0 01
+grid P0_ug_ttxug 1.0 0
+grid P0_ug_ttxug 2.0 0
+grid P0_ug_ttxug 3.0 01
+grid P0_ug_ttxug 5.0 0
+grid P0_ug_ttxug 27.0 0
+grid P0_ug_ttxug 33.0 0
+grid P0_ug_ttxug 37.0 01
+grid P0_gg_ttxgg 62.0 01 2000x3
+grid P0_gg_ttxgg 43.0 01 2000x3
+grid P0_gg_ttxgg 63.0 01 2000x3
+grid P0_gg_ttxgg 79.0 01 2000x3
+grid P0_gg_ttxgg 25.0 01 2000x3
+grid P0_gg_ttxgg 33.0 01 2000x3
