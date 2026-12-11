@@ -1,7 +1,7 @@
 # New compiler profile, longer runs and the constant field
 
 **Geant4 takes 89.3 node-ms per event with a new compiler profile and the constant field, 5.1% less than before in the same jobs. The 1,024 events of the identity test are bit-identical. With 2,048 events per process it
-takes 87.7, which is a measured option and not the official figure. Since then [single events](single_events.md) brought the official figure to 87.6.**
+takes 87.7, which is a measured option and not the official figure. Since then [single events](single_events.md) brought the official figure to 87.6, and the [electron drop](drop_profile.md) with a profile trained with it to 83.6.**
 
 WP2, started on 2026-12-11. Changes to Geant4 that should keep every event bit-identical. The official figure before them is
 93.8 node-ms per event ([timing](window_timing.md)). The prediction and the rules below date from before the first job, except for rules 7 and 8 and the paragraph on files in memory. Those were added while the first job ran, before any long pool.
@@ -189,8 +189,8 @@ counts. The final build stops if a file of the benchmark plugin has no counts.
 Use new paths for every training. The script stops if one of its output files exists, so it never takes a stored build for a new one. This check was added after the build of this page, and was
 tested without a full build.
 
-The training runs the options of the official configuration. `T_EXTRA` adds options to the training and to all pools, and `T_EXTRA_MARK` is a pattern that every worker then has to print. An option
-that becomes official later goes there, for example the limit for secondary electrons.
+The training runs the options of the official configuration. `T_EXTRA` adds options to the training and to every arm but `official` and `newoff`, and `T_EXTRA_MARK` is a pattern that every worker of those arms then has to print. No worker of the two others may print it. An option
+that becomes official later goes there, as the electron drop of decision 0012 did ([page](drop_profile.md)).
 
 | File of this build | SHA-256, first 12 digits |
 |---|---|

@@ -13,7 +13,7 @@ GPU speed has stopped.**
 | Second pass in the gate runs, with field | 36.2 node-ms per event, against a limit of 35 |
 | Whole route: both passes and the merge, without generation and the stages after Geant4 | 81 node-ms per event as a sum of parts measured in separate jobs, or 71 as a projection to long processes |
 | Geant4 alone, same time limit, slab walk and null field | 94.6 node-ms per event with start-up, long run of job 62943469. Readout window and truth cut are not included |
-| Geant4 alone in the [official total](../hill_climb.md), measured after this study | 93.8 node-ms per event, with the 25.5 ns limit and the 25 ns readout window. Since 11 December 87.6 with a new compiler profile and single events |
+| Geant4 alone in the [official total](../hill_climb.md), measured after this study | 93.8 node-ms per event, with the 25.5 ns limit and the 25 ns readout window. Since 11 December 83.6 with a new compiler profile, single events and the electron drop |
 | Target of the project, all stages together | 36 node-ms per event |
 
 ## A. The physics gate

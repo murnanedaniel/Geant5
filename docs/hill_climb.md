@@ -42,6 +42,7 @@ other rows are imported from earlier ColliderML studies, with the timing convent
 | Geant4, the same with late tracks stopped after 25.5 ns, their open hits completed, and the 25 ns readout window | 93.8 | measured, accepted under decision [0011](decisions/0011-late-track-limit.md) (19 pass, 0 fail, 47 unresolved in the gate of the limit alone). The output is no longer identical to stock | 38,362 events per node-hour, mean of two long runs on two nodes, 76 GiB summed RSS; the row above repeated in the same jobs 118.6 ([timing](benchmarks/window_timing.md)) |
 | Geant4, the same with a compiler profile trained on these options, a profile for the benchmark plugin too, and the constant field in the solenoid | 89.3 | measured, bit-identical to a reference in the same job: the build and options of the row above with a newer benchmark plugin (1,024 new events, 16 x 16 on the seeding patch and one thread) | 40,302 events per node-hour, mean of two long runs on two nodes, 76 GiB summed RSS; that reference in the same jobs 94.1 ([page](benchmarks/retrained_profile.md)) |
 | Geant4, the same with events handed out to the threads one at a time | 87.6 | measured, bit-identical to the row above (2,048 new events at 16 x 16 on the seeding patch) | 41,077 events per node-hour, mean of two long runs on two nodes, 76 GiB summed RSS; the row above repeated in the same jobs 89.0 ([page](benchmarks/single_events.md)) |
+| Geant4, the same with the electron drop of decision 0012 and a compiler profile trained with it | 83.6 | measured, accepted under decision [0012](decisions/0012-dropped-electrons.md); bit-identical to the reference of that decision (1,024 events of run 1187), and the same build without the drop bit-identical to the row above (1,024 new events, 16 x 16 on the seeding patch and one thread). The output is not identical to stock | 43,056 events per node-hour, mean of two long runs on two nodes, 75 GiB summed RSS; the row above repeated in the same jobs 88.45 ([page](benchmarks/drop_profile.md)) |
 | Geant4, the full stack at 16 x 8 threads with every track stopped after 25.5 ns of retarded time, for the 25 ns readout window | 141.6 | measured; in the gate of decision 0010 the truth particles fail (-0.71%) and 47 of 66 quantities stay unresolved at 0.1%; not in the total below. Accepted later in another form (row above) | 25,427 events per node-hour, long run; the same build without the limit in the same job 183.5; the window as a separate step adds 4.6 node-ms, measured with 128 events per process, so start-up weighs too much ([readout window](benchmarks/readout_window.md)) |
 | Geant4, the full stack at 16 x 16 threads with the slab walk, the 25.5 ns limit and the 25 ns readout window inside the job | 113.0 | measured, two nodes; the window is bit-identical to the separate tool (256 events); timed before a check was added that costs about 0.15 more; without the rule for open hits that decision 0011 asks for, so this is not in the total below | 31,857 events per node-hour, long run, 74 GiB summed RSS; the same without the window 112.1 in the same job ([readout window](benchmarks/readout_window.md)) |
 | Geant4, as shipped (earlier figure) | 552 | withdrawn | 6,517 events per node-hour in a run of 32 events per process, see issue #12 |
@@ -84,20 +85,21 @@ With late tracks stopped and the readout window applied (decision [0011](decisio
 With repeated Born matrix elements copied in the generator, which keeps its events, it is 130.8, 3.6 times the budget.
 With a compiler profile trained on today's options and the constant field in the solenoid, both bit-identical to a reference in the same job, it is 126.3, 3.5 times the budget.
 With events handed out to the threads one at a time, also bit-identical, it is 124.6, again 3.5 times the budget.
+With the electron drop of decision 0012 and a compiler profile trained with it, it is 120.6, 3.4 times the budget.
 
 The step to 133.7 is of another kind. Up to 158.4, the output of Geant4 holds the same hits as stock Geant4. From 133.7 on it isn't identical to stock any more: late hits and late truth particles are missing by definition, and stopped tracks change the
 random numbers of later ones. The changed and unchanged stages after Geant4 write byte-identical published files from files with the window too ([page](benchmarks/after_geant4_window.md)). The files of Geant4 are 21% smaller with it.
 
 From 2026-12-11 new productions also leave out some electrons of low energy in the absorber plates of the calorimeters (decision [0012](decisions/0012-dropped-electrons.md)). An electron below 0.3 MeV is dropped when it is made, if its range is shorter than the distance to the surface of its plate.
 This changes the output too. At most 0.029% of the cells or energy of a calorimeter is missing, below the digitisation threshold, and in the full gate of 80 runs no quantity fails ([page](benchmarks/em_settings.md#result-of-the-final-gate)). 48 of 66 quantities are unresolved at 0.1%.
-In one-thread processes of the earlier build it saves 3.64 ± 0.11% of the CPU time of Geant4. The figures on this page are still without it. A new official time follows with the compiler profile that is trained with this option.
+In one-thread processes of the earlier build it saves 3.64 ± 0.11% of the CPU time of Geant4. In the official layout, with a compiler profile trained with it, it saved 4.3 node-ms per event side by side, about 5% of the CPU time ([page](benchmarks/drop_profile.md)). The official figure includes it since then.
 
 | Packed chain today | node-ms per event |
 |---|---|
 | Generation, process rebuilt with Ninja, `-O3 -march=znver3` without fused multiply-add, repeated Born matrix elements copied, 24 runs per node | 23.5 |
-| Geant4: three exact speedups, link-time optimisation, profile guidance, TLS preload, name order, TBB allocator, 16 x 16 threads, slab walk, track arrays, lean step loop, zero-field driver, constant field in the solenoid, new compiler profile, pinned processes, events handed out one at a time, limit on late tracks with the 25 ns readout window | 87.6 |
+| Geant4: three exact speedups, link-time optimisation, profile guidance, TLS preload, name order, TBB allocator, 16 x 16 threads, slab walk, track arrays, lean step loop, zero-field driver, constant field in the solenoid, new compiler profile, pinned processes, events handed out one at a time, limit on late tracks with the 25 ns readout window, electron drop with its own compiler profile | 83.6 |
 | Stages after Geant4, changed code, new particle writer, faster tables; on files without the limit and the window, from scratch | 13.5 |
-| Total (sum of separate measurements) | 124.6 |
+| Total (sum of separate measurements) | 120.6 |
 
 The stages after Geant4 were timed in job 62967900, as one chain on one node without dropping cached pages. The sum is 13.47 from unrounded times. Only one such run
 exists, and two earlier chains differed by 0.9 from each other. The same chain with the cache drop gave 13.27 later, on another node.
@@ -110,7 +112,10 @@ The same jobs gave 20.6 without the new writer and allocator, and the published 
 left out, the cache drop included. About 6 of the step from 25.1 comes from the writer and allocator, and the rest was already there in the reference chain of these jobs. The writer is a preloaded library until the tracking image holds it. The figure of 25.1 is from job 62938932, which didn't drop
 the cached pages between stages ([repeat](benchmarks/chain_repeat.md)).
 
-The Geant4 figure is the mean of two long runs with pinned processes, one on each node, which gave 87.7 and 87.6 ([single events](benchmarks/single_events.md)). The official setting before it gave 89.0 in the same jobs.
+The Geant4 figure is the mean of two long runs with pinned processes, one on each node, which gave 84.1 and 83.2 ([electron drop](benchmarks/drop_profile.md)). The official setting before it gave 88.45 in the same jobs.
+Side by side the step is 4.8: 4.3 from the drop and 0.45 from the new profile. The step from 87.6 is smaller, 4.0, because of the difference between jobs. On one node the official setting took 1.5% more than its figure of 87.6. All arms were slower there by about the same amount, and the project lead accepted the run.
+
+The official figure before was 87.6, from runs with 87.7 and 87.6 ([single events](benchmarks/single_events.md)). The official setting before it gave 89.0 in the same jobs.
 So 1.4 of the step of 1.7 is measured side by side, and the rest is the difference between jobs.
 
 The official figure before was 89.3, from runs with 89.6 and 89.0 ([new profile](benchmarks/retrained_profile.md)). The build and the options of the row before it gave 94.1 in the same jobs.

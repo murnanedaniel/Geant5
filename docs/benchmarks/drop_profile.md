@@ -57,7 +57,33 @@ events. Every worker of the arm with the drop printed its count of stopped elect
 | new build to drop | 4.3 | 4.3 | 3.1, from 2.5 to 3.7 |
 | official to drop | 4.9 | 4.7 | 3.1, from 2.3 to 4.0 |
 
-Rule 3 is not met on node A: its official arm took 1.5% more than 87.6. On node B it took 0.3% more. All three arms were about 1% slower
-on node A, in both orders. The drop saved more than predicted, by the same amount on both nodes, and the saving is in the work of the threads.
+Rule 3 as written is not met on node A: its official arm took 1.5% more than 87.6. On node B it took 0.3% more. All three arms were about 1%
+slower on node A, in both orders. The rule was there to show a change in the official arm. A slower node moves all arms alike, and the
+saving side by side is the same on both nodes. So we go on without a third node. This was decided by the project lead on 2026-12-11 at
+12:00 PST.
+
+The new figure is 83.6 node-ms per event, the mean of 84.1 and 83.2. Side by side the arm with the drop saves 4.8 node-ms against the official
+arm: 4.3 from the drop and 0.45 from the new profile. The official arm took 88.45 in the same jobs, so the official figure falls by 4.0 against
+the row of 87.6.
+
+### Why the saving is larger than predicted
+
+The saving was above the predicted range, so two things were checked on the files of the pools before it was entered.
+
+The arm with the drop simulated the same events, completely. In both jobs and all three arms every process ended with code 0 and wrote
+all its 1,024 events. Each process had the same events, the whole golden file. The files of all arms had 4.95 to 4.98 MB per event.
+
+The number of dropped electrons is about the same as in the study that measured 3.64% in one-thread processes:
+
+| | Dropped electrons per event | CPU time saved |
+|---|---|---|
+| one-thread study, run 1184, earlier build | 526,000 | 3.64% (mean of three runs) |
+| these pools, golden events, node A | 510,000 | 4.9% |
+| these pools, golden events, node B | 510,000 | 5.1% |
+
+The CPU time is the time of the event loop, with the drop against the same build without it. The saving is spread over the events. The median ratio per event
+is 0.953 on node A and 0.951 on node B. On both nodes 80% of the events lie between 0.93 and 0.97. So the drop doesn't remove more electrons here. Each
+one it removes costs more time at 16 x 16, where two threads share a core and 16 share a cache. The pools don't count steps, so the time per
+step can't be compared directly without a new run. The events differ too: the study used run 1184, the pools the golden events.
 
 Tables: `results/drop-profile-2026-12-11/summary.txt`.
