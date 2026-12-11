@@ -141,13 +141,19 @@ Base agrees with the official 93.8 within 0.4%. The new profile saves 3.3 node-m
 
 - Twice the events save 1.6 node-ms with the new build and 2.0 with base. We predicted 2.9, so the prediction was too high.
 - Start-up takes 33 s and the exit 1 s.
-- The idle time at the end doesn't halve. Geant4 gives the events to the threads in batches, and the default batch is the square root of the events per thread. It is 8 events for 1,024
-  and 11 for 2,048. The number of events of every thread fits these batches in all pools. A thread that takes the last batch works up to three minutes longer than the others.
+- The idle time at the end doesn't halve. Geant4 gives the events to the threads in batches, and the default batch is the square root of the events per thread. That is 8 events in the shorter
+  runs and 11 in the longer ones. The number of events of every thread fits these batches in all pools. A thread that takes the last batch works up to three minutes longer than the others.
 - With the measured times per event, a calculation of the schedule gives 2.7 node-ms of idle time with batches of 8, close to the measured 2.9. With single events it gives 0.65. So `/run/eventModulo 1` could save
   up to 2 node-ms without longer runs. Threads run faster while their neighbours on the same core are idle, so the real saving is smaller. This is not tested, and the events have to stay identical.
 
 The second half of a 2,048-event run has the same input events as the first. Away from the end of the run both halves take the same CPU time, with ratios of 0.999 to 1.003 per 256 events. The last events
 of every run are cheaper, because half of the threads on their cores have no work. All steps, tracks and hits double from 1,024 to 2,048 events within 0.5%.
 
-Memory: a process holds 4.8 GiB after 1,024 events and 5.1 to 5.2 after 2,048. A straight line through the second half gives 5.8 to 6.0 GiB at 4,096 events, and 6.8 for the worst process. The peak use of
-the node was 257 GiB with 2,048 events, event files included.
+| Resident memory of a process | GiB |
+|---|---|
+| after 1,024 events, mean | 4.8 |
+| after 2,048 events, mean | 5.1 to 5.2 |
+| at 4,096 events, from a straight line through the second half, mean | 5.8 to 6.0 |
+| the same, worst process | 6.8 |
+
+The peak use of the node was 257 GiB with 2,048 events, event files included.
