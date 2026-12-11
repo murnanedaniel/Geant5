@@ -59,7 +59,7 @@ The excess is spread out: the 50 channels with the largest excess hold two third
 
 ### The stored cross-sections are too low
 
-**Status: confirmed in the three channels where we expected a bias, and absent in the fourth, as expected. The size for the full sample is still an estimate from logs.**
+**Status: confirmed in six of the seven channels where we expected a bias. The two control channels show none. The size for the full sample is still an estimate from logs.**
 
 We integrated four channels again on the login node (2026-12-11), with the grid of the process fixed, two seeds and ten iterations of equal size. Here every point has an explicit virtual. We give the plain average, in pb.
 
@@ -69,6 +69,19 @@ We integrated four channels again on the login node (2026-12-11), with the grid 
 | gg to tt, 3 (no effect expected) | 7.88 | 8.02 ± 0.50 | 7.87 ± 0.05 |
 | gu to ttu, 3 | 2.70 | 4.99 ± 0.43 | 6.10 ± 0.14 |
 | gg to ttg, 11 | 11.12 | 14.13 ± 0.71 | 16.3 ± 1.1 |
+
+Five channels with two partons followed on the same day, with eight seeds each:
+
+| Channel | Stored value | By points, old logs | New integration |
+|---|---|---|---|
+| gg to ttgg, 63 (smallest effect expected) | 5.96 | 6.46 ± 0.58 | 5.99 ± 0.18 |
+| gg to ttgg, 79 | 3.29 | 6.25 ± 0.82 | 5.18 ± 0.25 |
+| gg to ttgg, 81 | 4.32 | 6.77 ± 0.78 | 6.34 ± 0.39 |
+| gu to ttug, 22 | 2.58 | 6.03 ± 1.58 | 4.31 ± 0.07 |
+| ug to ttug, 12 | 3.85 | 9.06 ± 4.63 | 4.10 ± 0.09 |
+
+So the stored value is clearly too low in three of them. In ug to ttug the old logs suggested a large gap, and nearly all of it is gone. In all four channels that we picked for a large gap, the new value is below the one from the old logs.
+This is expected from such a choice, because it favours upward fluctuations. The sum over all channels has no such choice, but a few rare large weights dominate it, so its error may be too small.
 
 For channel 2 of gg to tt we also repeated the normal grid step with six new seeds. The code gives 6.89 ± 0.19 pb on average. The same iterations weighted by points give 7.80 ± 0.16 pb.
 
