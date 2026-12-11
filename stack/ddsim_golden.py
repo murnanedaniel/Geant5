@@ -33,6 +33,7 @@ Physics configurations under test (docs/benchmarks/calo_steps.md), off by defaul
                         "/process/em/UseGeneralProcess true" (a ~ is read as a space)
 """
 import argparse
+import json
 import os
 import sys
 import time
@@ -172,7 +173,13 @@ def parse_args(argv=None):
                          "Geant4 tracks e-, e+ and gamma elsewhere")
     ap.add_argument("--celer-ignore", action="append", default=None, metavar="PROCESS",
                     help="with --celeritas: Geant4 process Celeritas may ignore (default CoulombScat)")
-    return ap.parse_args(argv)
+    a = ap.parse_args(argv)
+    # Every event of the output carries the options that differ from their defaults, as the string parameter G5_options. Paths and the numbers of
+    # events and threads are left out. So a production file says with which limits it was made.
+    other = {"input", "output", "events", "skip", "threads", "print_level", "compact", "bench_json", "dump_maps"}
+    a.options_text = json.dumps({k: v for k, v in sorted(vars(a).items())
+                                 if k not in other and v != ap.get_default(k) and not (isinstance(v, str) and "/" in v)})
+    return a
 
 
 def volume_prefixes(option, text):
@@ -239,6 +246,8 @@ def build(a):
 
     sim.printLevel = a.print_level
     sim.ui.commandsConfigure = ["/run/verbose 0", "/event/verbose 0", "/tracking/verbose 0"] + [c.replace("~", " ") for c in a.ui]
+
+    sim.meta.eventParameters = ["G5_options/C=" + a.options_text]
 
     if a.late_observe > 0 and a.late_limit > 0:
         raise SystemExit("--late-observe measures stock transport: not with --late-limit")
