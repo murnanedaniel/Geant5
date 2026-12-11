@@ -52,6 +52,9 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
                     > "$res/$label.log" 2>&1 < /dev/null
                 rc=$?; cp "$fd/base_$label/mg_compile.log" "$res/${label}_compile.log" 2>/dev/null
                 rm -rf "$fd/base_$label"; ( exit $rc ) ;;
+        fold)   # process "#tarball <label>" (built on this node) with the grids and cards of a folding setting laid over it
+                # (gen_fold_grids.sh, file <rest>): result /tmp/g5flags_$USER/<label>.tgz, for later steps of the same node
+                bash "$gen/gen_fold_process.sh" "$tb" "$(eval echo "$rest")" "/tmp/g5flags_$USER/$label.tgz" > "$res/$label.node$idx.log" 2>&1 < /dev/null ;;
         profile) # profile by function of the process of "#tarball <label>", recompiled with the flags in <rest>
                 PROF_ID="$idx" PROF_OUT="$outroot/$label" bash "$repo/bench/jobs/generation_profile_job.sh" "$tb" "$res/$label" "$rest" \
                     > "$res/$label.log" 2>&1 < /dev/null ;;
@@ -59,6 +62,11 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
                 bash "$gen/gen_timing.sh" "$label" "$res" "$tarball" "$outroot" "$events" "$seed" ;;
         esac
         rc=$?
+        # "#fold_checks <labels>": signs by event type, and top pT, HT and jets per event, before the HepMC files are dropped
+        if [ "$rc" = 0 ] && sed -n 's/^#fold_checks //p' "$gen/$plan" | tr ' ' '\n' | grep -qx "$label"; then
+            bash "$gen/gen_fold_checks.sh" "$outroot/$label" "$res/checks/$label" > "$res/${label}_checks.log" 2>&1 < /dev/null \
+                || echo "$label checks" >> "$res/FAILED"
+        fi
         # "#summarise <labels>": per-event summaries for the physics gate (bench/gate/gen_event_summary.py) in
         # $res/summaries/<label>, after the timed step. The HepMC file of a run is dropped once its summary holds as
         # many events as the run wrote; seed, cards and process reproduce it.
