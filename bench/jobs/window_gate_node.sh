@@ -23,7 +23,8 @@ done
 stamp "runs $*: Geant4 with $v"
 ( export G5_G4_PREFIX="/tmp/g5install/bo-$b-g4" G5_DD4HEP_PREFIX="/tmp/g5install/bo-$b-dd4hepmt"
   [ -z "$V_PRELOAD_G4" ] || V_PRELOAD="$(ls "$G5_G4_PREFIX"/lib/libG4*.so | paste -sd:)${V_PRELOAD:+:$V_PRELOAD}"
-  export G5_PRELOAD="$V_PRELOAD" G5_RUN_ENV="$V_RUN_ENV" G5_STEERING_ARGS="${V_LATE:+--late-limit $V_LATE}${V_WALK:+ --slab-walk $V_WALK}${V_NULL:+ --null-field $V_NULL}${V_UNIFORM:+ --uniform-field $V_UNIFORM}${V_DROP:+ --em-settings emin=$V_DROP,born=1}"
+  export G5_PRELOAD="$V_PRELOAD" G5_RUN_ENV="$V_RUN_ENV" G5_STEERING_ARGS="${V_LATE:+--late-limit $V_LATE}${V_WALK:+ --slab-walk $V_WALK}${V_NULL:+ --null-field $V_NULL}${V_UNIFORM:+ --uniform-field $V_UNIFORM}${V_DROP:+ --em-settings emin=$V_DROP,born=1}${V_OFFICIAL:+ --late-finish hit --electron-manager lean --zero-field on}"
+  [ "${V_EM:-none}" = none ] || G5_STEERING_ARGS+=" --em-settings $V_EM"
   bash "$G5_REPO_DIR/bench/gate/reference_g4.sh" "$G5_REF_INPUT" "$out/cand_g4" "${G5_WINDOW_THREADS:-$((256 / $#))}" "$ev" "$@"
 ) > "$res/g4_$h.log" 2>&1 || { stamp "Geant4 failed"; tail -5 "$res/g4_$h.log"; exit 1; }
 # With G5_WINDOW_REF_SUMMARIES and G5_WINDOW_REF_CHAIN, the windowed reference of an earlier gate is used again. It must have
@@ -49,7 +50,7 @@ python3 "$G5_REPO_DIR/bench/window/limit_check.py" --limit "${V_LATE:-0}" --wind
     || { stamp "limit check failed"; cat "$res/limit_check_$h-$1.txt"; exit 1; }
 # A candidate whose options never reached Geant4 is stock and would pass: look in its logs, files and summaries.
 G5_G4DATA="${G5_G4DATA:-/tmp}" G5_MOUNTS="$G5_MOUNTS:$(dirname "$G5_WINDOW_REF_G4"):$refsums" inimage python3 "$G5_REPO_DIR/bench/gate/options_active.py" \
-    --g4 "$out/cand_g4" --ref-g4 "$G5_WINDOW_REF_G4" --runs "$@" --walk "${V_WALK:-none}" ${V_NULL:+--null-field "$V_NULL"} ${V_UNIFORM:+--uniform-field} ${V_DROP:+--dropped-below "$V_DROP"} --threads "${G5_WINDOW_THREADS:-$((256 / $#))}" --limit "${V_LATE:?}" \
+    --g4 "$out/cand_g4" --ref-g4 "$G5_WINDOW_REF_G4" --runs "$@" --walk "${V_WALK:-none}" ${V_NULL:+--null-field "$V_NULL"} ${V_UNIFORM:+--uniform-field} ${V_DROP:+--dropped-below "$V_DROP"} ${V_EM:+--drop-settings "$V_EM"} ${V_OFFICIAL:+--official} --threads "${G5_WINDOW_THREADS:-$((256 / $#))}" --limit "${V_LATE:?}" \
     --ref-summaries "$refsums" --test-summaries "$res/summaries_cand" --json "$res/options_active_$h-$1.json" \
     > "$res/options_active_$h-$1.txt" 2>&1 || { stamp "options of the candidate not confirmed"; tail -5 "$res/options_active_$h-$1.txt"; exit 1; }
 stamp "done: $*"

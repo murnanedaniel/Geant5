@@ -16,6 +16,10 @@ A candidate whose option never reached Geant4 is stock, and the gate passes it. 
             (a positive multiple of --threads) and no volume was skipped. With --uniform-field: one line per thread.
             The lines are printed when a worker sets the field at the start of the run; they do not name the thread;
   dropped   with --dropped-below MEV: the log has this limit and a count of dropped electrons above zero;
+            With --drop-settings TEXT (born_*, deep_* and factor of --em-settings): the line G5_EM_DROP has the limits of this text,
+            every thread dropped electrons and all have the same scattering models. With TEXT none: no line of the log has a drop;
+  official  with --official: late tracks finish their hits (rule 2 of G5_WINDOW_FINISH), the lean e-/e+ step and the zero-field driver
+            worked in every thread, with no difference;
   differs   with the summaries: the Geant4-level quantities of the run are not all equal to those of stock
             (tracker_simhits, tracker_simhit_de, particles, calo_energy, paired by generator event).
 Exit code 0 only if every run meets every condition.
@@ -71,6 +75,34 @@ def dropped_electrons(log, below, threads=None):
     return int(count[0]) if len(asked) == len(count) == 1 and float(asked[0]) == below else 0
 
 
+def drop_per_calorimeter(log, text, threads=None):
+    """The same for limits per calorimeter. text "none": -1 if the log shows no drop, else 0."""
+    line = re.findall(r"^G5_EM_DROP (any_MeV=\S+ deep_MeV=\S+ factor=\S+) on=(\d)$", log, re.M)
+    count = re.findall(r"^G5_EM_SETTINGS stopped_when_made=(\d+)$", log, re.M)
+    if text == "none":
+        return -1 if all(on == "0" for _, on in line) and all(int(n) == 0 for n in count) else 0
+    want = {"born": [0.0] * 4, "deep": [0.0] * 4, "factor": 1.0}
+    for k, v in (x.split("=") for x in text.split(",")):
+        if k == "factor":
+            want[k] = float(v)
+        else:
+            want[k[:4]][["_eb", "_ee", "_hb", "_he"].index(k[4:])] = float(v)
+    numbers = lambda v: ",".join("%g" % x for x in v)
+    if line != [("any_MeV=%s deep_MeV=%s factor=%g" % (numbers(want["born"]), numbers(want["deep"]), want["factor"]), "1")] or len(count) != 1:
+        return 0
+    return dropped_electrons(log, 0.0, threads)
+
+
+def official_options(log, threads):
+    """Late tracks finish their hits, lean e-/e+ step, zero-field driver: the lines written at the end of the run."""
+    finish = re.findall(r"^G5_WINDOW_FINISH rule=(\d) tracks=(\d+)", log, re.M)
+    zero = re.findall(r"^G5_ZERO_FIELD mode=(\S+) threads=(\d+) calls=(\d+) outside=\d+ shortened=(\d+) differ=(\d+)", log, re.M)
+    lean = re.findall(r"^G5_ELECTRON_MANAGER (e[-+]) mode=(\S+) tracks=(\d+) .*left_out=(\d+)", log, re.M)
+    return (len(finish) == 1 and finish[0][0] == "2" and int(finish[0][1]) > 0
+            and len(zero) == 1 and zero[0][0] == "on" and int(zero[0][1]) == threads and int(zero[0][3]) > 0 and zero[0][4] == "0"
+            and [x[:2] for x in lean] == [("e-", "lean"), ("e+", "lean")] and all(int(x[2]) > 0 and int(x[3]) > 0 for x in lean))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--g4", required=True)
@@ -81,14 +113,16 @@ def main():
     ap.add_argument("--null-field", metavar="PREFIXES", help="the prefixes given to Geant4, comma-separated")
     ap.add_argument("--uniform-field", action="store_true")
     ap.add_argument("--dropped-below", type=float, metavar="MEV", help="limit of --em-settings emin=MEV,born=1")
+    ap.add_argument("--drop-settings", metavar="TEXT", help="limits per calorimeter as given to --em-settings, or none")
+    ap.add_argument("--official", action="store_true", help="--late-finish hit, --electron-manager lean and --zero-field on")
     ap.add_argument("--threads", type=int, help="threads per run, for the field options")
     ap.add_argument("--events", type=int, default=64)
     ap.add_argument("--ref-summaries")
     ap.add_argument("--test-summaries")
     ap.add_argument("--json")
     a = ap.parse_args()
-    if (a.null_field or a.uniform_field) and not a.threads:
-        ap.error("the field options need --threads")
+    if (a.null_field or a.uniform_field or a.official) and not a.threads:
+        ap.error("the field options and --official need --threads")
     particles = ["gamma", "neutron"] if a.walk == "both" else [] if a.walk == "none" else [a.walk]
     tables = None
     if a.ref_summaries and a.test_summaries:
@@ -112,6 +146,12 @@ def main():
         if a.dropped_below:
             row["electrons_dropped"] = dropped_electrons(log, a.dropped_below, a.threads)
             ok = ok and row["electrons_dropped"] > 0
+        if a.drop_settings:
+            row["electrons_dropped"] = drop_per_calorimeter(log, a.drop_settings, a.threads)
+            ok = ok and row["electrons_dropped"] != 0
+        if a.official:
+            row["official_options"] = official_options(log, a.threads)
+            ok = ok and row["official_options"]
         if a.uniform_field:
             row["threads_uniform_field"] = len(re.findall(r"G5_UNIFORM set [1-9]\d* subtrees", log))
             ok = ok and row["threads_uniform_field"] == a.threads

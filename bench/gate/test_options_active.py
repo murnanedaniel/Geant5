@@ -4,7 +4,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from options_active import dropped_electrons, null_field_lines  # noqa: E402
+from options_active import drop_per_calorimeter, dropped_electrons, null_field_lines, official_options  # noqa: E402
 
 ASKED = "ECalBarrel,ECalEndcap,HCalBarrel"
 THREAD = ["G5_NULLFIELD set %s (logical %s): 20000 surface points with zero field" % (n, n)
@@ -38,5 +38,19 @@ each = [("two threads", TWO % ("A", 7), 12), ("one thread idle", TWO % ("A", 0),
         ("the sum is another", TWO % ("A", 6), 0), ("no lines of the threads", ASK % "0.3,when made" + COUNT % 12, 0)]
 bad += [name for name, log, want in each if dropped_electrons(log, 0.3, 2) != want]
 cases += each
+NEW = TWO.replace("0.3,when made", "0,when made") + "G5_EM_DROP any_MeV=%s deep_MeV=%s factor=1 on=%d\n"
+TEXT = "deep_eb=0.3,deep_ee=0.3,deep_hb=0.3,deep_he=0.3"
+ALL, OFF = "0.3,0.3,0.3,0.3", "0,0,0,0"
+limits = [("limits per calorimeter", NEW % ("A", 7, OFF, ALL, 1), TEXT, 12), ("without the distance", NEW % ("A", 7, ALL, OFF, 1), TEXT, 0),
+          ("one calorimeter missing", NEW % ("A", 7, OFF, "0.3,0.3,0.3,0", 1), TEXT, 0), ("one thread idle, per calorimeter", NEW % ("A", 0, OFF, ALL, 1), TEXT, 0),
+          ("stock, drop asked", "", TEXT, 0), ("stock, none asked", "", "none", -1), ("drop, none asked", NEW % ("A", 7, OFF, ALL, 1), "none", 0)]
+bad += [name for name, log, text, want in limits if drop_per_calorimeter(log, text, 2) != want]
+cases += limits
+END = ("G5_WINDOW_FINISH rule=%d tracks=3 steps=209\nG5_ZERO_FIELD mode=on threads=%d calls=83 outside=77 shortened=75 differ=0\n"
+       "G5_ELECTRON_MANAGER e- mode=lean tracks=23 steps=56 steps_at_rest=0 step_lengths_asked=12 left_out=21\nG5_ELECTRON_MANAGER e+ mode=%s tracks=7 steps=11 steps_at_rest=6 step_lengths_asked=35 left_out=40\n")
+official = [("official", END % (2, 2, "lean"), True), ("rule visit", END % (1, 2, "lean"), False), ("one thread", END % (2, 1, "lean"), False),
+            ("stock positrons", END % (2, 2, "stock"), False), ("no lines", "", False)]
+bad += [name for name, log, want in official if official_options(log, 2) != want]
+cases += official
 print("%d cases, wrong: %s" % (len(cases), bad or "none"))
 sys.exit(1 if bad else 0)
