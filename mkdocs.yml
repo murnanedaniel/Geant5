@@ -58,6 +58,7 @@ nav:
   - Integration in the constant field: benchmarks/constant_field.md
   - New compiler profile and longer runs: benchmarks/retrained_profile.md
   - Events handed out one at a time: benchmarks/single_events.md
+  - Processes with fewer threads: benchmarks/sequential_build.md
   - Two short tests: benchmarks/short_tests.md
   - Slab walk in the HCal: benchmarks/hcal_walk.md
   - Standard settings that reduce steps: benchmarks/em_settings.md
