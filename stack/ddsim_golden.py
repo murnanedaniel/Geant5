@@ -132,6 +132,8 @@ def parse_args(argv=None):
     ap.add_argument("--invisible-census", default=None, metavar="DIR",
                     help="change nothing, but sum the time of the largest subtrees without a hit or a truth record "
                          "(bench/plugin/src/Geant5InvisibleCensus.cpp, docs/benchmarks/invisible_subtrees.md)")
+    ap.add_argument("--invisible-census-dump", action="store_true",
+                    help="with --invisible-census: also write one record per track with features at birth and subtree sums")
     ap.add_argument("--drop-census-emax", type=float, default=3.0, metavar="MEV", help="with --drop-census: highest energy of a candidate")
     ap.add_argument("--ui", action="append", default=[], help="extra Geant4 UI command at configure time")
     ap.add_argument("--hepem", action="store_true",
@@ -445,13 +447,16 @@ def build(a):
         sim.action.track = ("G5DropCensusTrackAction/G5DropCensusTrack", {})
         sim.action.event = ("G5DropCensusEventAction/G5DropCensusEvent", {"OutDir": out})
         sim.action.run = ("G5DropCensusRunAction/G5DropCensusRun", {"OutDir": out})
+    if a.invisible_census_dump and not a.invisible_census:
+        raise SystemExit("--invisible-census-dump needs --invisible-census")
     if a.invisible_census:
         out = os.path.abspath(a.invisible_census)
         os.makedirs(out, exist_ok=True)
         sim.action.track = ("G5InvisibleTrackAction/G5InvisibleTrack", {"EnergyThreshold": sim.part.minimalKineticEnergy})
         sim.action.step = ("G5InvisibleStepAction/G5InvisibleStep", {})
         sim.action.event = ("G5InvisibleEventAction/G5InvisibleEvent", {})
-        sim.action.run = ("G5InvisibleRunAction/G5InvisibleRun", {"OutDir": out})
+        sim.action.run = ("G5InvisibleRunAction/G5InvisibleRun", {"OutDir": out, "Dump": int(a.invisible_census_dump),
+                                                                   "Window": a.readout_window or 25.0})
     if a.range_census:
         os.makedirs(a.range_census, exist_ok=True)
         sim.action.step = ("G5RangeCensusAction/G5RangeCensus",

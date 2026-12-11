@@ -24,7 +24,7 @@ pool() { # pool <tag> <events per process> <options>
       inimage python3 "$here/bench/bench.py" throughput --result "$res/pool_$t.json" --out-dir "$scr/$t" --procs "$procs" --threads "$thr" \
           --events-per-proc "$n" --pin compact "$@" --label "invisible census $t" ) > "$res/pool_$t.log" 2>&1
     (cd "$scr/$t" && grep -HE "G5_(WINDOW|READOUT|SLAB_WALK [gn].*tracks|ELECTRON_MANAGER|ZERO_FIELD|CONSTANT_FIELD|LIBS|DDSIM_DONE|EM_DROP)" w*/log.txt) | cut -c1-400 > "$res/logs_$t.txt"
-    python3 -c 'import json,sys; sys.exit(json.load(open(sys.argv[1]))["pool"]["all_ok"] is not True)' "$res/pool_$t.json" || { tail -qn 3 "$scr/$t"/w*/log.txt | head -20; stop "pool $t failed"; }
+    python3 -c 'import json,sys; sys.exit(json.load(open(sys.argv[1]))["pool"]["all_ok"] is not True)' "$res/pool_$t.json" || { tail -qn 3 "$scr/$t"/w*/log.txt | head -20; tail -n 300 "$scr/$t"/w000/log.txt > "$res/fail_$t.log"; stop "pool $t failed"; }
     [ "$(grep -c "G5_LIBS geant4=$I/$b-g4/lib dd4hep=$I/$b-dd4hepmt/lib" "$res/logs_$t.txt")" = "$procs" ] || stop "pool $t: other libraries"
     [ "$(grep -c "G5_DDSIM_DONE" "$res/logs_$t.txt")" = "$procs" ] || stop "pool $t: a worker did not finish"
     stamp "$t $(python3 -c 'import json,sys
@@ -53,9 +53,24 @@ mkdir -p "$B" && tar -xf "$S_PROFILE" -C "$B" --wildcards 'bo-pgo2-plugin/*' || 
 stamp "plugin built, mismatch warnings: $(grep -c "coverage-mismatch\]" "$res/build_plugin.log")"
 tar -xf "$S_TAR" -C "$I" && tar -xf "$S_MT_TAR" -C "$I" || stop "unpacking"
 common=(--input "$G5_INPUT" --seed 118701 --keep-output)
+dump=(); [ -z "${S_DUMP:-}" ] || dump=(--steering-arg=--invisible-census-dump)
 pool official "$n" "${common[@]}" "${official[@]}"; fingerprint official
-pool census "$n" "${common[@]}" "${official[@]}" "--steering-arg=--invisible-census" "--steering-arg=$scr/census_out"; fingerprint census; same official census "$events"
+pool census "$n" "${common[@]}" "${official[@]}" "--steering-arg=--invisible-census" "--steering-arg=$scr/census_out" "${dump[@]}"; fingerprint census; same official census "$events"
 mkdir -p "$res/census" && cp "$scr/census_out"/invisible_*.json "$res/census/" || stop "no census files"
+grep -h "G5_SENSITIVE_DISTANCE" "$scr/census"/w*/log.txt | sort | uniq -c > "$res/sensitive_distance.txt"
 python3 "$here/bench/gate/invisible_bound.py" "$res" --json "$res/bound.json" > "$res/bound.txt" 2>&1 || stop "bound: $(tail -1 "$res/bound.txt")"
 cat "$res/bound.txt"
+py="${S_PYTHON:-/global/common/software/nersc/pe/conda-envs/26.11.0/python-3.13/nersc-python/bin/python}"
+"$py" "$here/bench/gate/invisible_cells.py" "$res" --json "$res/cells.json" > "$res/cells.txt" 2>&1 || stop "cells: $(tail -1 "$res/cells.txt")"
+cat "$res/cells.txt"
+if [ -n "${S_DUMP:-}" ]; then
+    other=(); if [ -n "${S_OTHER_INPUT:-}" ]; then
+        pool other "${S_OTHER_EVENTS:-2}" --input "$S_OTHER_INPUT" --seed "${S_OTHER_SEED:-118601}" "${official[@]}" "--steering-arg=--invisible-census" \
+            "--steering-arg=$scr/other_out" "${dump[@]}"
+        other=(--test-other "$scr/other_out")
+    fi
+    du -sh "$scr/census_out" "$scr"/other_out 2>/dev/null
+    "$py" -u "$here/bench/gate/invisible_model.py" --train "$scr/census_out" "${other[@]}" --out "$res/model" > "$res/model.txt" 2>&1 || { tail -20 "$res/model.txt"; stop "model"; }
+    cat "$res/model.txt"
+fi
 stamp "done, $([ $bad = 0 ] && echo "nothing differs" || echo "NOT IDENTICAL")"; exit $bad

@@ -629,8 +629,10 @@ bool g5_sensitive_planes(const G4LogicalVolume* lv, const G4ThreeVector& local, 
     int n = 0;
     for (const auto& [what, k] : hcal.problems) n += k;
     std::printf("G5_SENSITIVE_DISTANCE hcal_stacks=%zu problems=%d\n", hcal.stacks.size(), n);
+    std::fflush(stdout);
   });
-  for (const Geometry* g : {&geometry(), &hcal}) {
+  const Geometry* const both[2] = {&geometry(), &hcal};
+  for (const Geometry* g : both) {
     const std::size_t id = lv->GetInstanceID();
     if (id >= g->of.size() || g->of[id].first < 0) continue;
     const Stack& st = g->stacks[g->of[id].first];

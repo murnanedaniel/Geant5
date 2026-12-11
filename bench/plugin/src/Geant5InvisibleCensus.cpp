@@ -84,7 +84,7 @@ namespace {
     float e, x, y, z, dx, dy, dz, t, up, down, along, safety, depth, ownNs, subNs, subTracks;
     float subDep[12]; float subOther, subTruth;
   };
-  static_assert(sizeof(Rec) == 152);
+  static_assert(sizeof(Rec) == 140);
   enum : uint8_t { kOwnVisible = 1, kOwnRecorded = 2, kSubShown = 4, kInSensitive = 8, kOwnTruth = 16 };
   bool dump = false;
   std::string dumpDir;
@@ -177,14 +177,14 @@ namespace dd4hep::sim {
         if (k.parent == 0 || (inTracker && t->GetKineticEnergy() > eThreshold)) k.flags |= kRecorded;
         k.rule = uint8_t(ruleOf(t));
         k.tbin = uint8_t(tbinOf(t->GetGlobalTime() / CLHEP::ns));
-        double d = -1;
+        double dist = -1;
         if (const G4VTouchable* touch = t->GetTouchable(); touch && t->GetVolume()) {
           const G4AffineTransform& tf = touch->GetHistory()->GetTopTransform();
           const G4ThreeVector local = tf.TransformPoint(t->GetPosition());
           const G4LogicalVolume* lv = t->GetVolume()->GetLogicalVolume();
           double up, down, depth; int axis;
           if (g5_sensitive_planes(lv, local, up, down, axis, depth)) {
-            d = std::min(up, down);
+            dist = std::min(up, down);
             if (dump) {
               const double c = tf.TransformAxis(t->GetMomentumDirection())[axis];
               k.up = float(up / CLHEP::mm); k.down = float(down / CLHEP::mm); k.depth = float(depth);
@@ -194,13 +194,14 @@ namespace dd4hep::sim {
           if (dump && lv->GetNoDaughters() == 0) k.safety = float(lv->GetSolid()->DistanceToOut(local) / CLHEP::mm);
           if (lv->GetSensitiveDetector()) k.flags |= kInSensitive;
         }
-        k.dbin = uint8_t(dbinOf(d < 0 ? d : d / CLHEP::mm));
+        k.dbin = uint8_t(dbinOf(dist < 0 ? dist : dist / CLHEP::mm));
         if (dump) {
           const auto x = t->GetPosition(); const auto u = t->GetMomentumDirection();
           k.x = float(x.x()); k.y = float(x.y()); k.z = float(x.z()); k.dx = float(u.x()); k.dy = float(u.y()); k.dz = float(u.z());
           k.t = float(t->GetGlobalTime() / CLHEP::ns);
         }
-        const G4Material* m = t->GetMaterial();
+        // Not G4Track::GetMaterial: it reads the step, which a secondary does not have yet at this point.
+        const G4Material* m = t->GetVolume() ? t->GetVolume()->GetLogicalVolume()->GetMaterial() : nullptr;
         k.mat = uint16_t(m ? std::min<std::size_t>(m->GetIndex(), 1023) : 1023);
         if (m && !s.materials.count(k.mat)) s.materials[k.mat] = m->GetName();
       }
