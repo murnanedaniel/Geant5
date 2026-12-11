@@ -1,0 +1,10 @@
+rc=0 wall=43 warm
+k1_4x8 procs 4 / 4 events 256 node-ms/event steady 56.1 by longest loop 65.5 cpu-s/event 1.56 loops [15, 15, 15, 17]
+k1_8x8 procs 8 / 8 events 256 node-ms/event steady 48.5 by longest loop 54.9 cpu-s/event 2.79 loops [14, 14, 14, 14, 14, 13, 14, 14]
+k8_4x4 procs 4 / 4 events 1024 node-ms/event steady 86.8 by longest loop 94.1 cpu-s/event 1.28 loops [96, 96, 90, 92]
+k32_4x2 procs 4 / 4 events 1024 node-ms/event steady 167.1 by longest loop 168.5 cpu-s/event 1.25 loops [167, 173, 160, 164]
+k8_4x4_nosd procs 4 / 4 events 1024 node-ms/event steady 32.0 by longest loop 33.1 cpu-s/event 0.51 loops [33, 33, 32, 34]
+k1_16x8 procs 16 / 16 events 256 node-ms/event steady 40.3 by longest loop 56.1 cpu-s/event 4.60 loops [11, 13, 12, 13, 12, 13, 13, 13]
+k8_8x4 procs 8 / 8 events 1024 node-ms/event steady 49.0 by longest loop 52.9 cpu-s/event 1.41 loops [48, 50, 51, 54, 50, 50, 52, 51]
+k32_4x2_times procs 4 / 4 events 512 node-ms/event steady 185.7 by longest loop 188.2 cpu-s/event 1.29 loops [83, 86, 82, 96]
+done

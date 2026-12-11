@@ -331,7 +331,17 @@ def run_pool(specs, out_dir, keep_output=False, keep_series=False, log=print):
                 os.sched_setaffinity(0, cpus)
             if node is not None:
                 bind_memory(node)
-        p = subprocess.Popen(cmd, stdout=logf, stderr=subprocess.STDOUT, preexec_fn=pre, cwd=wdir)
+        env = None
+        n_gpu = int(os.environ.get("G5_WORKER_GPUS", "0"))
+        if n_gpu > 0:
+            # GPU offload runs: worker i uses device i modulo the number of devices.
+            # The devices come from the inherited list, if the scheduler set one.
+            have = [d for d in os.environ.get("CUDA_VISIBLE_DEVICES", "").split(",") if d] \
+                or [str(i) for i in range(n_gpu)]
+            if len(have) < n_gpu:
+                raise SystemExit("G5_WORKER_GPUS=%d but CUDA_VISIBLE_DEVICES lists %d" % (n_gpu, len(have)))
+            env = dict(os.environ, CUDA_VISIBLE_DEVICES=have[len(procs) % n_gpu])
+        p = subprocess.Popen(cmd, stdout=logf, stderr=subprocess.STDOUT, preexec_fn=pre, cwd=wdir, env=env)
         procs[spec["tag"]] = {"spec": spec, "pid": p.pid, "popen": p, "log": logf, "wdir": wdir,
                               "start": time.monotonic(), "cmd": cmd}
     mon = Monitor({t: w["pid"] for t, w in procs.items()}, keep_series=keep_series)
@@ -781,7 +791,7 @@ def main(argv=None):
                             "a test of truth bookkeeping for resumed tracks, not a physics run")
         p.add_argument("--steering-arg", action="append", default=[], metavar="ARG",
                        help="extra argument for stack/ddsim_golden.py in every worker (repeatable), "
-                            "for example --steering-arg=--hepem")
+                            "for example --steering-arg=--hepem or --steering-arg=--celeritas")
         p.add_argument("--core-list", default=None,
                        type=lambda t: [int(x) for x in t.split(",")],
                        help="comma-separated physical cores to pin to (with --pin compact), for pools that share "

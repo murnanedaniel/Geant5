@@ -1,0 +1,16 @@
+[22:47:42 nid004170] start control
+[22:47:43 nid004330] start control_b
+[22:52:06 nid004170] end control: throughput 16x8: 18705.9 events/node-hour steady, 14746.6 outer, peak node 48.15 GB, worker peak 3610.6 MB
+[22:52:06 nid004170] start calo25
+[22:52:09 nid004330] end control_b: throughput 16x8: 18717.1 events/node-hour steady, 14605.8 outer, peak node 48.04 GB, worker peak 3806.3 MB
+[22:52:09 nid004330] start calo0
+[22:53:30 nid004170] end calo25: throughput 16x8: 101989.9 events/node-hour steady, 49823.5 outer, peak node 28.54 GB, worker peak 1907.9 MB
+[22:53:30 nid004170] start all25
+[22:54:11 nid004330] end calo0: throughput 16x8: 54973.8 events/node-hour steady, 33259.6 outer, peak node 31.62 GB, worker peak 2084.5 MB
+[22:54:11 nid004330] start all0
+[22:54:56 nid004170] end all25: throughput 16x8: 128145.6 events/node-hour steady, 56366.0 outer, peak node 28.15 GB, worker peak 1851.3 MB
+[22:54:56 nid004170] start limit25
+[22:56:03 nid004330] end all0: throughput 16x8: 63194.3 events/node-hour steady, 36275.1 outer, peak node 31.09 GB, worker peak 2035.9 MB
+[22:56:03 nid004330] start calo25nb
+[22:57:35 nid004330] end calo25nb: throughput 16x8: 104446.8 events/node-hour steady, 51766.8 outer, peak node 28.56 GB, worker peak 1900.5 MB
+[22:58:50 nid004170] end limit25: throughput 16x8: 23848.3 events/node-hour steady, 16624.3 outer, peak node 45.23 GB, worker peak 3362.9 MB

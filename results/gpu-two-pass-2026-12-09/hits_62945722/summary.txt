@@ -1,0 +1,5 @@
+k32s processes 4 events 4096 node-ms/event steady 27.2 by longest loop 27.7 cpu-s/event 0.43
+k1 processes 8 events 4096 node-ms/event steady 49.8 by longest loop 50.7 cpu-s/event 2.50
+k32_256 processes 4 events 256 node-ms/event steady -1.0 by longest loop 38.8 cpu-s/event 0.28
+sl131072 processes 4 events 2048 node-ms/event steady 26.5 by longest loop 27.9 cpu-s/event 0.43
+sl524288 processes 4 events 2048 node-ms/event steady 29.0 by longest loop 29.6 cpu-s/event 0.45

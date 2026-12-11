@@ -1,0 +1,11 @@
+[03:10:25 nid005409] start ref_16x16_walk
+[03:10:26 nid006146] start first_16x16
+[03:15:22 nid006146] end first_16x16: throughput 16x16: 122650.2 events/node-hour steady, 104273.9 outer, peak node 38.29 GB, worker peak 2482.1 MB
+[03:15:22 nid006146] start first_16x16_walk_a
+[03:19:43 nid006146] end first_16x16_walk_a: throughput 16x16: 138264.6 events/node-hour steady, 117984.0 outer, peak node 38.53 GB, worker peak 2481.9 MB
+[03:19:43 nid006146] start first_16x8_walk
+[03:24:45 nid006146] end first_16x8_walk: throughput 16x8: 118879.7 events/node-hour steady, 101348.6 outer, peak node 32.96 GB, worker peak 2129.9 MB
+[03:24:45 nid006146] start first_16x16_walk_b
+[03:26:25 nid005409] end ref_16x16_walk: throughput 16x16: 33093.5 events/node-hour steady, 31286.7 outer, peak node 67.65 GB, worker peak 4569.6 MB
+[03:29:54 nid006146] end first_16x16_walk_b: throughput 16x16: 137509.0 events/node-hour steady, 116572.6 outer, peak node 38.42 GB, worker peak 2484.3 MB
+tmpfs           353G  107G  246G  31% /tmp

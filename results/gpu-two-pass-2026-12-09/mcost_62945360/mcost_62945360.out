@@ -1,0 +1,10 @@
+0 failed, chain of 4 processes, 256 events: 16621 ms
+   mean per process, 64 events: merge 6568 window 4829 cut 4045.5 ms
+0 failed, chain of 64 processes, 4096 events: 24935 ms
+   mean per process, 64 events: merge 10176.8 window 6105.66 cut 5145.81 ms
+0 failed, chain of 128 processes, 8192 events: 38228 ms
+   mean per process, 64 events: merge 17694 window 9100.36 cut 6014.76 ms
+0 failed, chain of 256 processes, 16384 events: 93046 ms
+   mean per process, 64 events: merge 50245.7 window 22642.8 cut 12181.1 ms
+0 failed, chain of 128 processes, 8192 events: 38625 ms
+   mean per process, 64 events: merge 18071.6 window 8588.17 cut 5833.29 ms

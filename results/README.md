@@ -318,3 +318,12 @@ Page: `docs/benchmarks/chain_repeat.md`, last section. Job script: `bench/jobs/c
 | Job | Queue, nodes | Content |
 |---|---|---|
 | 62967900 | interactive, 1 | the chain with both changes to the tables and without the cache drop (`nodrop`). The arm with the drop was not run. Slurm shows the job as failed because of the planned stop after the first arm (`planned_stop.sh`) |
+| 62968674 | regular, 1 | the same chain with the cache drop (`drop`) |
+
+## chain-window-2026-12-10
+
+Page: `docs/benchmarks/after_geant4_window.md`. Job script: `bench/jobs/chain_window_role.sh`.
+
+| Job | Queue, nodes | Content |
+|---|---|---|
+| 62972053 | regular, 1 | Geant4 files with the official options (`geant4.json`), then the changed stages (`new`) and the unchanged ones (`ref`) on them, and the changed stages on files without the window (`nowindow`). All read from the node's `/tmp` |

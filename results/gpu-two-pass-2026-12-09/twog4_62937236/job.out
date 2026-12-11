@@ -1,0 +1,37 @@
+rc=0 wall=42 warm
+rc=0 wall=97 p3
+rc=0 wall=97 p2
+rc=0 wall=98 p7
+rc=0 wall=98 p0
+rc=0 wall=98 p5
+rc=0 wall=101 p4
+rc=0 wall=104 p6
+rc=0 wall=108 p1
+g4u procs 8 / 8 events 256 node-ms/event steady 128.6 by longest loop 233.9 cpu-s/event 16.74 loops [50, 60, 48, 49, 54, 51, 58, 51]
+rc=0 wall=96 p2
+rc=0 wall=97 p7
+rc=0 wall=97 p3
+rc=0 wall=98 p5
+rc=0 wall=100 p0
+rc=0 wall=101 p4
+rc=0 wall=104 p6
+rc=0 wall=109 p1
+g4u_b procs 8 / 8 events 256 node-ms/event steady 130.0 by longest loop 245.6 cpu-s/event 16.86 loops [52, 63, 49, 49, 54, 51, 58, 50]
+rc=0 wall=93 p3
+rc=0 wall=94 p0
+rc=0 wall=95 p7
+rc=0 wall=97 p5
+rc=0 wall=97 p2
+rc=0 wall=98 p4
+rc=0 wall=102 p6
+rc=0 wall=105 p1
+g4 procs 8 / 8 events 256 node-ms/event steady 129.4 by longest loop 234.4 cpu-s/event 16.79 loops [50, 60, 49, 49, 53, 52, 59, 50]
+rc=0 wall=91 p2
+rc=0 wall=91 p3
+rc=0 wall=91 p0
+rc=0 wall=92 p5
+rc=0 wall=92 p7
+rc=0 wall=94 p4
+rc=0 wall=99 p6
+rc=0 wall=101 p1
+g4ung procs 8 / 8 events 256 node-ms/event steady 124.9 by longest loop 224.1 cpu-s/event 16.26 loops [49, 57, 47, 48, 52, 49, 56, 49]

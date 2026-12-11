@@ -1,0 +1,12 @@
+/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/cache/pydeps/awkward/_nplikes/array_module.py:374: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+  result.shape = shape
+== lpm 4800 4800 ref E 91.16 MeV cells 112.2
+   E +0.19(0.11)  cells -0.86(0.29)  >50keV -1.02(0.30)  steps +0.26(0.24)  steps 0-0.003 +0.79(0.81)  steps 0.003-0.03 +0.27(0.50)  steps 0.03-0.1 +1.13(0.40)  steps 0.1-1e+09 +0.17(0.25)  1-step cells -1.37(0.32)
+== compt 4800 4800 ref E 85.42 MeV cells 96.4
+   E +0.48(0.11)  cells -0.31(0.31)  >50keV -0.46(0.32)  steps +0.78(0.24)  steps 0-0.003 +1.34(0.91)  steps 0.003-0.03 +1.51(0.64)  steps 0.03-0.1 +2.76(0.53)  steps 0.1-1e+09 +0.62(0.25)  1-step cells -1.26(0.39)
+== phot missing not found: 'events' (with any cycle number)
+
+    Available keys: (none!)
+
+in fil

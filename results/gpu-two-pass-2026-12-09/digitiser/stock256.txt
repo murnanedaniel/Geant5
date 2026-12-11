@@ -1,0 +1,16 @@
+event 22 cell 0xffdafffc00cb2813, dt 8.04 ns; stored contributions (time - dt [ns], energy [MeV]): [(10.09, np.float64(0.6532)), (9.0, np.float64(0.2833)), (9.0, np.float64(0.0031))]
+   inside -1..10 ns: 0.2864 MeV, first contribution (late): 0.6532 MeV, calibration 45.9957
+   digitised as stored 0.04321 GeV = calibration x 0.9395 MeV; in time order 0.01317 GeV = calibration x 0.2864 MeV
+event 36 cell 0x21fff900c15013, dt 6.35 ns; stored contributions (time - dt [ns], energy [MeV]): [(3815.47, np.float64(0.7945)), (3815.48, np.float64(0.5032)), (3815.48, np.float64(0.0476)), (6.47, np.float64(0.3767)), (6.47, np.float64(0.0031))]
+   inside -1..10 ns: 0.3798 MeV, first contribution (late): 0.7945 MeV, calibration 45.9957
+   digitised as stored 0.05401 GeV = calibration x 1.1743 MeV; in time order 0.01747 GeV = calibration x 0.3798 MeV
+
+collection               cells/ev       first late      first late, others in  digi energy, time ord   digi cells, time ord         formula energy     mismatch
+ECalBarrelCollection: of the digitised cells, 0.08% count a late first contribution
+ECalEndcapCollection: of the digitised cells, 0.11% count a late first contribution
+HCalBarrelCollection: of the digitised cells, 17.41% count a late first contribution
+HCalEndcapCollection: of the digitised cells, 23.63% count a late first contribution
+ECalBarrelCollection      18667.8           22.65%                      0.06%                -0.007%                -0.002%                -0.007%            0
+ECalEndcapCollection      17587.7           15.29%                      0.09%                -0.009%                -0.003%                -0.009%            0
+HCalBarrelCollection       7257.3           87.75%                      1.55%                -0.419%                -0.613%                -0.419%            0
+HCalEndcapCollection      13219.0           80.70%                      3.49%                -0.482%                -0.742%                -0.482%            0

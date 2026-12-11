@@ -1,0 +1,10 @@
+n     8192  planes/walk 16.9  time 2495.4 us  ns/walk 304.62  ns/plane 18.041
+n    65536  planes/walk 17.2  time 1277.7 us  ns/walk 19.50  ns/plane 1.132
+n   131072  planes/walk 17.2  time 2733.2 us  ns/walk 20.85  ns/plane 1.210
+n  1048576  planes/walk 17.2  time 2422.7 us  ns/walk 2.31  ns/plane 0.134
+
+Earlier run on the same shared GPU:
+n     8192  ns/plane 18.063
+n    65536  ns/plane 0.713
+n   131072  ns/plane 0.120
+n  1048576  ns/plane 0.079

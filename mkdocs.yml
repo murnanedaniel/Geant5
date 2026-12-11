@@ -25,6 +25,8 @@ nav:
   - "Exact speedup: cross-section cache": benchmarks/exact_xs_cache.md
   - "Exact speedups: the three together": benchmarks/exact_combined.md
   - Build-level speedups: benchmarks/build_level.md
+  - "GPU transport: first measurements": benchmarks/gpu_transport.md
+  - "GPU transport: two passes": benchmarks/gpu_two_pass.md
   - CLHEP with the build flags of the stack: benchmarks/clhep.md
   - Hit order and heap addresses: benchmarks/hit_order.md
   - Truth to the calorimeter entry: benchmarks/calo_truth.md
@@ -33,6 +35,7 @@ nav:
   - Chain after Geant4: benchmarks/chain.md
   - Chain after Geant4 with one copy of the event: benchmarks/after_geant4.md
   - Chain after Geant4, repeated: benchmarks/chain_repeat.md
+  - Stages after Geant4 with the readout window: benchmarks/after_geant4_window.md
   - Why the tables stage waits: benchmarks/tables_waiting.md
   - Particle writer in tracking: benchmarks/particle_writer.md
   - Perigee in the particle writer: benchmarks/perigee.md

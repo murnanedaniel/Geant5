@@ -50,6 +50,7 @@ other rows are imported from earlier ColliderML studies, with the timing convent
 | The four stages after Geant4, changed code, one chain on one node | 25.1 | measured, published files byte-identical to the reference | 9.5, 4.7, 6.0 and 4.9 node-ms; the earlier packed layouts sum to 39.0 in a job of the same day ([page](benchmarks/after_geant4.md)) |
 | The four stages after Geant4, new particle writer and system allocator in tracking, cached pages dropped before each stage | 14.4 | measured; published files byte-identical to the reference in the first 16 chunks, and in all 66 chunks to the same chain without the two changes | 4.3, 4.7, 3.6 and 1.8 node-ms, mean of two jobs; 20.6 without the two changes in the same jobs; the writer is a preloaded library until the image holds it ([page](benchmarks/chain_repeat.md)) |
 | The four stages after Geant4, the same with faster tables and without the cache drop | 13.5 | measured, one run on one node; all 660 published files byte-identical to the earlier chain | 4.5, 4.8, 1.9 and 2.3 node-ms; the writer is a preloaded library until the image holds it ([page](benchmarks/chain_repeat.md#faster-tables-no-cache-drop)) |
+| The four stages after Geant4, the same on files with the readout window, read from the node's memory | 12.3 | measured, one run on one node; all 660 published files byte-identical to those of the unchanged stages on the same files | 4.2, 4.6, 1.7 and 1.9 node-ms; files without the window gave 12.8 in the same job; not in the total below ([page](benchmarks/after_geant4_window.md)) |
 | Digitisation and tracking, Pandora, tables and packaging | 69, 47, 49 | withdrawn | the imported rows; replaced by the four measured rows |
 
 Generation, Geant4 and the four stages after it, all measured, sum to 828 node-ms per event, 23 times the budget,
@@ -79,17 +80,20 @@ With the generator compiled with `-march=znver3` without fused multiply-add and 
 With late tracks stopped and the readout window applied (decision [0011](decisions/0011-late-track-limit.md)) it is 133.7, 3.7 times the budget.
 
 This last step is of another kind. Up to 158.4, the output of Geant4 holds the same hits as stock Geant4. From 133.7 on it isn't identical to stock any more: late hits and late truth particles are missing by definition, and stopped tracks change the
-random numbers of later ones. The stages after Geant4 were timed on files without the window, and so was the test that found all 660 published files identical. Both still have to be repeated with the window. The files of Geant4 are 21% smaller with it.
+random numbers of later ones. The changed and unchanged stages after Geant4 write byte-identical published files from files with the window too ([page](benchmarks/after_geant4_window.md)). The files of Geant4 are 21% smaller with it.
 
 | Packed chain today | node-ms per event |
 |---|---|
 | Generation, process rebuilt with Ninja, `-O3 -march=znver3` without fused multiply-add, 24 runs per node | 26.4 |
 | Geant4: three exact speedups, link-time optimisation, profile guidance, TLS preload, name order, TBB allocator, 16 x 16 threads, slab walk, track arrays, lean step loop, zero-field driver, pinned processes, limit on late tracks with the 25 ns readout window | 93.8 |
-| Stages after Geant4, changed code, new particle writer, faster tables; timed without the window | 13.5 |
+| Stages after Geant4, changed code, new particle writer, faster tables; on files without the limit and the window, from scratch | 13.5 |
 | Total (sum of separate measurements) | 133.7 |
 
-The stages after Geant4 were timed in job 62967900, as one chain on one node without dropping cached pages. The exact sum is 13.48. Only one such run
-exists, and two earlier chains differed by 0.9 from each other. A second arm with the cache drop was not run in that job.
+The stages after Geant4 were timed in job 62967900, as one chain on one node without dropping cached pages. The sum is 13.47 from unrounded times. Only one such run
+exists, and two earlier chains differed by 0.9 from each other. The same chain with the cache drop gave 13.27 later, on another node.
+
+On files with the readout window the stages take 12.3 ([page](benchmarks/after_geant4_window.md)). Older files without it gave 12.8 in the same job. That job read the Geant4 files from the node's memory,
+with four runs per file, and it has one run per arm. About two thirds of the difference between the two is in packaging, and we don't know how much of that is variation between runs. The table keeps 13.5, which was read from scratch with a separate file for every run.
 
 The earlier figure of 14.4 is the mean of two jobs, 62952257 and 62953715. They gave 13.95 and 14.87.
 The same jobs gave 20.6 without the new writer and allocator, and the published files are byte-identical. The time between stages is
