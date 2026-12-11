@@ -71,3 +71,61 @@ For C against B we expect +0.5% in the signed cross-section, +1% in the events w
 The limit is 15 node-hours for the steps here, and 40 together with the bounds study. The job ends before the maintenance on 16 December.
 
 Stop rule: a failed grid step isn't repeated without a report. With less than half of the planned events we report the table as it is, with its errors.
+
+## Results: B against A
+
+Job 63016605 ran on one node on 11 December 2026 and used 7.3 node-hours. All 132 runs of each sample ended well: 1,083,541 merged events in A and 1,342,592 in B.
+The job was marked as failed because the summary of A broke under the Python 3.6 of the compute nodes. We wrote that summary by hand from the kept files, and the fix is in `gen_summary.py`.
+The full table, with about 120 quantities, is in [`results/fxfx-version-2026-12-11/compare_old_new.txt`](https://github.com/murnanedaniel/Geant5/blob/wp3/generation-fxfx-fix/results/fxfx-version-2026-12-11/compare_old_new.txt), with the summaries of both samples.
+
+Jets are anti-kt with R = 0.4, pT above 25 GeV and |η| below 2.5. Additional jets are jets without a top decay product within ΔR = 0.4. Rates are in pb. The error of the ratio comes from a bootstrap over the runs.
+
+| Quantity | A, 3.5.9 | B, 3.5.17 | B / A |
+|---|---|---|---|
+| Merged cross-section | 1558.6 ± 4.4 | 1520.1 ± 4.0 | 0.975 ± 0.004 |
+| Negative fraction after merging | 0.3397 | 0.3259 | 0.960 ± 0.002 |
+| Merged over parton events | 0.469 | 0.581 | 1.239 ± 0.001 |
+| Two partons at NLO | 273.3 ± 2.8 | 207.8 ± 2.1 | 0.760 ± 0.011 |
+| One parton at NLO | 466.6 ± 3.0 | 495.2 ± 2.3 | 1.061 ± 0.008 |
+| No parton at NLO | 818.7 ± 2.6 | 817.1 ± 2.6 | 0.998 ± 0.004 |
+| Two additional jets | 348.2 ± 2.2 | 322.5 ± 1.7 | 0.926 ± 0.007 |
+| Four or more additional jets | 78.1 ± 1.3 | 66.6 ± 1.0 | 0.853 ± 0.019 |
+| Leading jet pT above 200 GeV | 180.4 ± 1.7 | 154.9 ± 1.2 | 0.859 ± 0.011 |
+| Leading jet pT above 500 GeV | 9.50 ± 0.46 | 6.90 ± 0.30 | 0.726 ± 0.050 |
+| Second jet pT above 200 GeV | 51.6 ± 0.9 | 42.9 ± 0.6 | 0.832 ± 0.018 |
+| Third jet pT above 150 GeV | 30.1 ± 0.7 | 24.7 ± 0.5 | 0.820 ± 0.026 |
+| Fourth jet pT above 100 GeV | 49.3 ± 0.9 | 41.0 ± 0.7 | 0.832 ± 0.020 |
+| HT above 800 GeV | 64.6 ± 1.0 | 51.3 ± 0.7 | 0.795 ± 0.017 |
+| HT above 1200 GeV | 11.0 ± 0.4 | 7.5 ± 0.3 | 0.681 ± 0.041 |
+| Top pT above 300 GeV | 68.0 ± 1.2 | 63.2 ± 0.8 | 0.928 ± 0.020 |
+| m(tt) above 800 GeV | 117.4 ± 1.4 | 117.6 ± 1.0 | 1.002 ± 0.015 |
+| pT(tt) above 200 GeV | 165.9 ± 1.5 | 123.4 ± 1.1 | 0.744 ± 0.010 |
+| Closest additional jets, ΔR below 0.6 | 65.7 ± 1.0 | 44.2 ± 0.8 | 0.673 ± 0.016 |
+| Closest additional jets, ΔR 0.6 to 0.8 | 72.4 ± 1.0 | 51.3 ± 0.7 | 0.708 ± 0.014 |
+| Closest additional jets, ΔR 0.8 to 1.0 | 58.0 ± 0.9 | 44.2 ± 0.7 | 0.762 ± 0.016 |
+| Mean number of central charged particles | 68.46 ± 0.06 | 67.36 ± 0.06 | 0.984 ± 0.001 |
+
+A null test on 60 runs of A, split in two halves, gave no difference of three standard errors or more. The largest was 2.5.
+
+Against the expectations above:
+
+- The changes of the cross-section, of the leading jet above 200 GeV and of the charged particles lie in the expected ranges.
+- Events with two partons at NLO fall, and the third and fourth jet and HT fall by more than the leading jet, as expected.
+- The negative fraction falls to 32.6%, less than the expected 28 to 32%.
+- Top pT above 300 GeV falls by 7 ± 2%, slightly more than expected.
+- Close pairs of additional jets fall by 24 to 33% below ΔR = 1. The note on 3.5.17 made us expect a rise.
+
+### Which fix causes which change
+
+This part is inference. B against A measures the sum of the three fixes, and no sample here separates them.
+
+- The fall of events with two partons, of the hard jet tails and of pT(tt), together with the larger share of events kept by the merging, fits the cut fix of 3.5.11: in 3.5.9 the parton cut was at 1 GeV, so the merging in Pythia removed more events, and the release notes report too many hard jets.
+- The fall of close jet pairs may also come from the 3.5.11 cut fix, larger than the rise expected from 3.5.17. We haven't tested this.
+- A build of 3.5.11 would split the two releases (about 8 to 10 node-hours). It is on hold until it is clear what the releases need.
+- The point weights (#555) are off in A and B. Sample C measures them.
+
+### Cost
+
+The timing of this job isn't a cost figure. A ran at low priority on the cores the grid steps of B left free, so its time per event is too high. The CPU time per merged event fell by 25% and the power of an event rose by 18%. Together this would mean about 37% lower cost per effective event. We treat this number as suspicious until a job measures both versions with the official layout on nodes of the same kind.
+
+The official figure doesn't change. A new generator version of the golden unit needs Daniel's decision.
