@@ -75,3 +75,18 @@ Astra 6.3 also proposed to draw the competing interaction distances of a particl
 - Events with and without the census are bit-identical (256 events, every collection).
 - The census time is removed from the time of each track. What it cannot remove is the cost of its stepping action, one pointer test per step and a store when a charged track or a deposit is in a sensitive volume.
 - A track is called visible for a deposit after the readout window too. This makes fewer subtrees invisible, so it can only lower the oracle bound.
+
+## Where the invisible time could be known: breakdown
+
+The coordinator asked to break the 54.5% down before the idea is closed, and to look for a certificate that becomes true later in the life of a track, not at its birth. Every track is a birth inside its subtree, so a census per track, of its own time and of whether its own subtree stays invisible, shows where such a certificate could act.
+
+### Committed before the second census
+
+Written on 2026-12-11, before the second census ran. Bins: particle, region, material, energy and global time at the birth of the track, and its distance along the normal of an ECal or HCal stave to the nearest sensitive layer of that stave.
+
+Prediction:
+
+- More than 90% of the invisible time is in tracks born in the first 10 ns, since the limit at 25.5 ns stops later tracks at once.
+- The invisible neutron time is mostly in neutrons born at 0.3 to 10 MeV. A neutron does not thermalise within 25 ns, so a certificate that waits for thermal energy finds almost nothing.
+- Most invisible photon time is in tungsten and steel, at less than 5 mm from a sensitive layer in the ECal. The distance does not separate invisible from visible tracks there.
+- No bin that holds at least 0.5% of the time of all tracks has more than 99% of its time in invisible subtrees.
