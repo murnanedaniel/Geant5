@@ -1,0 +1,26 @@
+# Dataset card text for productions with dropped electrons
+
+This is the text for the card of a production that drops electrons of low energy in the absorber plates ([decision 0012](decisions/0012-dropped-electrons.md)). It comes in addition to the [text for the late limit](dataset_card_late_limit.md). The option is off until its final gate has passed, so no production needs this text yet. The text starts below the line.
+
+***
+
+## Electrons of low energy in the absorber plates
+
+The calorimeters of this detector are stacks of absorber plates and sensitive layers. The plates are made of tungsten in the ECal and of steel in the HCal, and they aren't read out. To save computing time, the simulation didn't follow some electrons of low energy that were made inside a plate. An electron was left out
+if it had less than 0.3 MeV when it was made and its range was shorter than the distance to the surface of the plate. So it would have stopped inside the plate. Primary particles, positrons and all electrons outside the plates were followed.
+
+Such an electron can still radiate a photon that leaves the plate. These photons are missing, and with them a few very small signals. We measured this with 5,120 ttbar events, by marking the electrons and removing what they and their descendants left in the calorimeters:
+
+| Loss in % of the cells | ECal barrel | ECal endcap | HCal barrel | HCal endcap |
+|---|---|---|---|---|
+| cells above the digitisation threshold | 0.001 | 0.001 | less than 0.001 | less than 0.001 |
+| cells below the threshold | 0.025 | 0.029 | 0.017 | 0.021 |
+
+The thresholds are 50 keV in the ECal and 250 keV in the HCal. In bunch crossings with 200 pileup collisions the losses aren't larger.
+
+Don't use this dataset for:
+
+- studies of calorimeter cells below these thresholds, if an effect of some 0.01% matters
+- the energy left in the absorber plates. The energy of an electron that was left out isn't recorded.
+
+The options of the simulation are written in every event of the Geant4 output, as the parameter `G5_options`.
