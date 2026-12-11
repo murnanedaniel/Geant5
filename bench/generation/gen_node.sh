@@ -19,8 +19,10 @@ mkdir -p "$out" "$local" "$(dirname "$result")"
 # One copy of the PDF set of the shower for all runs of the pack, from local storage and checked. Without it every run
 # would let MadGraph download it into the container, and two downloads at once can leave a damaged set
 # (docs/benchmarks/generation_profile.md).
-# One process (fuse-overlayfs) serves all files of the container and keeps about 22 open per channel job. At its limit programs no
-# longer start, and MadGraph then waits for ever. So take the highest limit this shell may have and refuse one that is too low.
+# One process (fuse-overlayfs) serves all files of the container. It keeps about 22 open per channel job, and it closes files late when
+# many short programs start at once: 24 runs of 16 cores reached 493,565 open files in job 62988746, and job 62971776 ended at its
+# limit of 600,000. At the limit programs no longer start, and MadGraph then waits for ever. So the system files come from a copy on
+# the node (below), the limit is raised to the highest value this shell may have, and one that is too low is refused.
 ulimit -n "$(ulimit -Hn)"; need=$(( 32 * $3 * $4 ))
 echo "open files: limit $(ulimit -n), wanted at least $need" | tee "$out/limits.txt"
 [ "$(ulimit -n)" -ge "$need" ] || { echo "limit of open files too low for $3 runs of $4 cores" >&2; rm -rf "$local"; exit 2; }
@@ -46,6 +48,11 @@ export G5_GIT_COMMIT="${G5_GIT_COMMIT:-$(git -C "$repo" rev-parse HEAD)$(git -C 
 sampler=$!
 
 t0=$(date +%s.%N)
+sys="$local/sys"
+"$repo/stack/run_in_image.sh" bash "$here/copy_sysfiles.sh" "$sys" > "$out/copy_sysfiles.log" 2>&1 \
+    || { echo "copy of the system files failed, see $out/copy_sysfiles.log" >&2; kill "$sampler"; rm -rf "$local"; exit 2; }
+export G5_RUN_ARGS="${G5_RUN_ARGS:-} -v $sys/bin:/usr/bin:ro -v $sys/lib:/usr/lib/x86_64-linux-gnu:ro -v $sys/locale:/usr/lib/locale:ro -v $sys/zoneinfo:/usr/share/zoneinfo:ro -v $sys/ld.so.cache:/etc/ld.so.cache:ro"
+echo "system files copied in $(echo "$t0 $(date +%s.%N)" | awk '{printf "%.1f", $2 - $1}') s" >> "$out/limits.txt"
 "$repo/stack/run_in_image.sh" bash "$repo/bench/generation/gen_pack.sh" "$1" "$local" "$2" "${@:3}" > "$out/pack.log" 2>&1
 rc=$?
 t1=$(date +%s.%N)
