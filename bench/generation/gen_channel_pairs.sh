@@ -14,6 +14,7 @@
 set -uo pipefail
 w="${1:?work dir}"; a="${2:?build a}"; b="${3:?build b}"; tasks="$(realpath "${4:?task file}")"; lim="${5:-900}"
 mkdir -p "$w" && cd "$w" || exit 2
+w="$PWD"
 rm -f failed
 export HOME="$w"
 for v in a b; do
@@ -28,14 +29,14 @@ sum() { [ -f "$1" ] && sha256sum < "$1" | cut -c1-16 || echo none; }
 timers() { grep "Time spent in" log.txt | tr ':' ' ' | awk '{printf "%s=%.2f ", $4, $5}'; }
 one() {  # one job: build core kind P channel x y
     local v=$1 core=$2 kind=$3 p=$4 c=$5 x=$6 k=${7:-0} d rc t0 f s
-    cd "$w/$v/madgraph_process/SubProcesses/$p" || return 1
+    cd "$w/$v/madgraph_process/SubProcesses/$p" || { echo "$p $c $x $k $v no directory" >> "$w/failed"; return 1; }
     if [ "$kind" = events ]; then
         d=GF${c}_$k; rm -rf "$d"; mkdir "$d"
         for f in grid.MC_integer mint_grids res_1; do ln -s "$PWD/GF$c/$f" "$d/"; done
         sed "s/^0\.[0-9]* /0.03 /; s/^1          ! MINT/2          ! MINT/" "GF$c/input_app.txt" > "$d/input_app.txt"
         echo "$x" > "$d/nevts"
         taskset -c "$core" bash ajob_t "$c" F "$k" 2 > /dev/null 2>&1; rc=$?
-        cd "$d" || return 1
+        cd "$d" || { echo "$p $c $x $k $v no directory" >> "$w/failed"; return 1; }
         [ "$rc" = 0 ] && [ -s events.lhe ] || echo "$p $c $x $k $v" >> "$w/failed"
         echo "events $p $c $x $k $v rc=$rc n=$(grep -c '<event' events.lhe) events.lhe=$(sum events.lhe) $(timers)"
     else

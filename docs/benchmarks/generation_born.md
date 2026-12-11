@@ -72,7 +72,7 @@ Two jobs with 16 runs of 16 cores on every node. Both packs on a node have the s
 | 62969557, nid005947 | `-O3 -march=znver3 -ffp-contract=off`, patch | 2 | 129,297 | 23.80 | -4.0% |
 
 In each of the four pairs all 280,000 parton records are identical as printed, and so are the 16 `<init>` blocks. The merged events have equal
-event numbers, and their summary columns agree within a relative 1e-4 (`id_*.json`). The build with both changes also has the same 280,000 records as the `-O3` pack with the same seeds in the other job.
+event numbers, and their summary columns agree within 1e-4 of the value plus 1e-9 (`id_*.json`). The build with both changes also has the same 280,000 records as the `-O3` pack with the same seeds in the other job.
 
 By MadGraph's own timers the patch changes the CPU of the channel jobs as follows, both builds at `-O3`:
 
@@ -101,14 +101,14 @@ with the same seeds, in opposite order.
 | Both | patch | | 389,397 | **23.51** | -12.5% |
 
 All 840,000 parton records are identical as printed, and so are the 48 `<init>` blocks (`62992446/identical.json`). For the merged events we compared the event numbers, which are equal, and the summary columns,
-which agree within a relative 1e-4.
+which agree within 1e-4 of the value plus 1e-9.
 The CPU of the channel jobs falls by about the same on both nodes, 13.3% and 13.1%. The node time differs more, partly because slots stood empty for longer at the end of the patched pack on
 nid005017. Per task the change is as with 16 runs. The counterterms lose 61% and the N-body prefactor 24%. The other large tasks change by 2% or less.
 
 The earlier row for the official layout is 26.4, from two other nodes. This job also has the copy of the system files described below, in both builds. So the gain from the patch
 is the 12.5% of this job, and not the difference between the two ledger rows.
 
-The clock starts with the first container, as in all rows. The check of the PDF set and other small steps of the script before it took 6 to 20 s per pack, 0.2% of the node time.
+The clock starts with the first container, as in all rows. The check of the PDF set and other small steps of the script before it took 6 to 20 s per pack, 0.2% of the node time. The clean-up after the clock took less than 1 s. With both included the figures would be about 23.57 with the patch and 26.95 without it.
 They are not in these figures (`62992446/open_files_and_untimed.txt`).
 
 After this job the patch got one more line, which sets the stored couplings to zero at the start. Until then the first lookups compared an empty entry with the coupling. Such an entry could not be used, because
