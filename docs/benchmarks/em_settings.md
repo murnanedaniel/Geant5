@@ -379,6 +379,9 @@ An electron cannot reach the surface if its range is shorter than the distance t
 **Addition on 2026-12-11, after the first timing on run 1184.** Two arms are too close to the limit of 3.5% to be judged by one run: `safe03` with 3.73 ± 0.24% and `ecal03_h01` with 3.51 ± 0.19%. We measure both again on runs 1185 and 1186, together with `all03`, with
 the arms on other cores of the node. The mean of the three runs, with equal weights, is then the saving in point 3. Nothing else in the rule changes, and the result of the repeat counts whichever way it goes.
 
+**Change on 2026-12-11, after run 1184 was seen and before the timings of runs 1185 and 1186 were read.** The limit in point 3 is now 3.0% instead of 3.5%. The project lead decided this, not the PI. The 3.5% was the project lead's own suggestion, and it has no basis in the
+physics or in the computing budget. The PI asked for the smallest possible impact, and 0.1 or 0.2% of CPU time doesn't justify an arm with four times the loss. Point 5 also uses 3.0%. Run 1184 was used for the first look, so we quote two savings for the chosen arm: the mean of the three runs, and the mean of the two repeats alone.
+
 The events are runs 1180 to 1187 of the same generator production. None of them is in the 80 gate runs, so the choice does not bias the final gate. The golden events are not used, because they are the first 1,024 events of gate run 1000.
 
 All arms have the official options, including `--late-finish hit`. Before this was committed we had seen the census of two events, in a test of the code. In those two events most of the lost HCal energy came from electrons made closer to the surface than half their range.
