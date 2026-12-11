@@ -20,7 +20,7 @@ Nothing on this page is switched on.
 | P16 | `floor1` | 1.006 ± 0.004 | 0.989 | +0.35 ± 0.30 | no saving |
 | P16 | `floor2` | 0.989 ± 0.003 | 0.976 | +0.08 ± 0.29 | saves less than 3% |
 | P16, added later | `born1` | 0.978 ± 0.003 | 0.952 | +0.05 ± 0.32 | saves less than 3% |
-| P16, added later | `born2` | 0.949 ± 0.004 | 0.901 | +0.07 ± 0.30 | gate: no quantity fails, most are unresolved; fails on HCal endcap cells, through cells below the digitisation threshold ([gate run](#result-of-the-gate-run)) |
+| P16, added later | `born2` | 0.949 ± 0.004 | 0.901 | +0.07 ± 0.30 | gate: no quantity fails, most are unresolved; fails on HCal endcap cells, mostly through cells below the digitisation threshold ([gate run](#result-of-the-gate-run)) |
 | P16 with P08, added later | `born2_cut2` | 0.930 ± 0.003 | 0.864 | -0.47 ± 0.29 | fails with 10,240 events |
 | all | `strong` | 0.797 ± 0.003 | 0.687 | -5.95 ± 0.30 | fails |
 
@@ -45,14 +45,14 @@ We ran the 80-run gate on `born2`, with the [plan](#the-gate-run-of-the-drop-lim
 | Number of HCal endcap cells in the Geant4 output | fails |
 | HCal cells and energy above the threshold at pileup 200 | no quantity fails at 8,000 crossings, a small loss in the endcap is possible |
 
-Both failures come from cells below the digitisation threshold of 250 keV. Whether their loss is acceptable is the PI's decision.
+Both failures come mostly from cells below the digitisation threshold of 250 keV. Of the 11.4 cells per event that the endcap loses, 9.8 are below it. Whether their loss is acceptable is the PI's decision.
 
 #### The gate
 
 Unresolved isn't agreement. Only 24 of the 66 quantities have an error small enough to pass at all. The shift with the most errors is the energy of particle-flow photons, +0.17 ± 0.07%. One
 shift of 2.6 errors among 66 quantities is not unusual.
 
-The test sample also has the 25.5 ns limit and the slab walk, so the gate measures the three changes together. Against the earlier sample with the time limit alone the count is the same, and the largest shift is 2.2 errors.
+The test sample also has the 25.5 ns limit and the slab walk, so the gate measures the three changes together. A comparison that was not in the plan uses the earlier sample with the time limit alone as the reference, so the walk and `born2` remain. The count is the same, and the largest shift is 2.2 errors.
 
 #### Layers of the calorimeters
 
@@ -65,7 +65,7 @@ Two quantities of the HCal endcap are outside 0.1% by four errors:
 | all cells in the Geant4 output | -0.28 ± 0.04 |
 | cells of layer 1 below twice the threshold | -0.37 ± 0.07 |
 
-The second one was committed for the drop arms before their physics screen, so `born2` fails that rule. The first one is also outside the three-error rule of the screen, which it had not failed with 30,720 events.
+The second one was committed for the drop arms before their physics screen, so `born2` fails that rule. It fails narrowly: the shift minus four errors is 0.101%. The same quantity in the HCal barrel is just inside, with 0.095%. The first one is also outside the three-error rule of the screen, which it had not failed with 30,720 events.
 
 We then split the cells of layer 1 at the threshold. This split was made after seeing the result. Below the threshold the shift is -0.49 ± 0.07%. Between one and two thresholds it is +0.02 ± 0.09%.
 
@@ -75,7 +75,7 @@ This loss was found after seeing the data of the screen. It is reported next to 
 
 | HCal, shift in % | Cells below | Their energy | Lost cells per event | Lost energy, share in % | Cells above |
 |---|---|---|---|---|---|
-| barrel | -0.36 ± 0.06 | -0.50 ± 0.06 | 2.3 | 0.018 | +0.09 ± 0.06 |
+| barrel | -0.36 ± 0.06 | -0.50 ± 0.06 | 2.3 | 0.019 | +0.09 ± 0.06 |
 | endcap | -0.60 ± 0.04 | -0.82 ± 0.04 | 9.8 | 0.022 | -0.07 ± 0.04 |
 
 In the ECal we see no such loss beyond two and a half errors.
@@ -94,7 +94,7 @@ Nothing failed in the first look, so we went on to the second one (jobs 62979054
 
 - No quantity fails. Not failing isn't a pass.
 - A small real loss in the endcap is possible. The cells are 2.9 errors below zero and the energy 2.4 errors. The two share the same cells, so they are not independent, and the 8,000 crossings contain the first 4,000.
-- At two errors the endcap cells stay inside 0.1%. The endcap energy reaches 0.10%, and both barrel quantities reach beyond it.
+- An interval of two errors was not in the plan. With it the endcap cells stay inside 0.1%. The endcap energy reaches just beyond it, to -0.102%, and so do both barrel quantities.
 - For the barrel energy the events are too few to test 0.1%. That would need about 41,000 crossings.
 
 Below the threshold the loss remains with pileup. It was not part of the rule.
