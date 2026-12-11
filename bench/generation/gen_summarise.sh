@@ -18,4 +18,4 @@ one() {
     [ -n "$want" ] && [ "$got" = "$want" ] && mv "$sum/part_$k.parquet" "$o" && rm "$r/events_0.hepmc.gz"
 }
 export -f one
-ls -d "$pack"/run_* | sed 's/.*run_//' | xargs -P 16 -I{} bash -c 'one {}'
+ls -d "$pack"/run_* | sed 's/.*run_//' | xargs -P "${G5_CHECK_JOBS:-16}" -I{} bash -c 'one {}'

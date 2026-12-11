@@ -42,6 +42,7 @@ nav:
   - Generation on the whole node: benchmarks/generation_packed.md
   - Where the CPU of generation goes: benchmarks/generation_profile.md
   - Repeated Born matrix elements in generation: benchmarks/generation_born.md
+  - Folding against negative weights: benchmarks/generation_folding.md
   - "Integrating out steps": benchmarks/integrate_out.md
   - Physics gate: benchmarks/physics_gate.md
   - Readout window: benchmarks/readout_window.md
@@ -55,6 +56,7 @@ nav:
   - Field and navigation: benchmarks/field_navigation.md
   - Integration in zero field: benchmarks/zero_field_steps.md
   - Integration in the constant field: benchmarks/constant_field.md
+  - New compiler profile and longer runs: benchmarks/retrained_profile.md
   - Two short tests: benchmarks/short_tests.md
   - Slab walk in the HCal: benchmarks/hcal_walk.md
   - Standard settings that reduce steps: benchmarks/em_settings.md

@@ -1,0 +1,22 @@
+63013933 same primaries per event in both copies: True  1024 pool as first copy: True
+  events 768-799: CPU 2nd copy/1st copy 1.001 | 1,024 pool / 1st copy of 2,048 pool 0.997
+  events 832-863: CPU 2nd copy/1st copy 0.997 | 1,024 pool / 1st copy of 2,048 pool 1.000
+  events 896-927: CPU 2nd copy/1st copy 0.999 | 1,024 pool / 1st copy of 2,048 pool 0.998
+  events 928-959: CPU 2nd copy/1st copy 0.966 | 1,024 pool / 1st copy of 2,048 pool 0.988
+  events 960-991: CPU 2nd copy/1st copy 0.768 | 1,024 pool / 1st copy of 2,048 pool 0.882
+  events 992-1023: CPU 2nd copy/1st copy 0.534 | 1,024 pool / 1st copy of 2,048 pool 0.577
+  thread ends in pool 1024 s before the last thread: mean 48, quartiles [20, 44, 74, 150]
+  thread ends in pool 2048 s before the last thread: mean 65, quartiles [30, 61, 101, 173]
+  most expensive events [(485, 79.0), (488, 69.0), (410, 61.0), (69, 58.0), (52, 58.0), (423, 57.0), (953, 56.0), (443, 55.0)]
+  mean start time of events 1790-1800 and 2040-2047 in 2048 pool 2536.0 2928.0 loop end 2953.0
+63013934 same primaries per event in both copies: True  1024 pool as first copy: True
+  events 768-799: CPU 2nd copy/1st copy 0.999 | 1,024 pool / 1st copy of 2,048 pool 0.993
+  events 832-863: CPU 2nd copy/1st copy 0.998 | 1,024 pool / 1st copy of 2,048 pool 0.998
+  events 896-927: CPU 2nd copy/1st copy 1.006 | 1,024 pool / 1st copy of 2,048 pool 0.999
+  events 928-959: CPU 2nd copy/1st copy 0.962 | 1,024 pool / 1st copy of 2,048 pool 0.989
+  events 960-991: CPU 2nd copy/1st copy 0.756 | 1,024 pool / 1st copy of 2,048 pool 0.885
+  events 992-1023: CPU 2nd copy/1st copy 0.528 | 1,024 pool / 1st copy of 2,048 pool 0.582
+  thread ends in pool 1024 s before the last thread: mean 48, quartiles [22, 42, 75, 130]
+  thread ends in pool 2048 s before the last thread: mean 67, quartiles [28, 65, 103, 173]
+  most expensive events [(485, 80.0), (488, 69.0), (410, 62.0), (69, 58.0), (52, 58.0), (423, 57.0), (953, 56.0), (44, 54.0)]
+  mean start time of events 1790-1800 and 2040-2047 in 2048 pool 2541.0 2936.0 loop end 2961.0
