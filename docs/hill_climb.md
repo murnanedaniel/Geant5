@@ -110,7 +110,7 @@ The Geant4 figure is the mean of two long runs with pinned processes, one on eac
 So 1.4 of the step of 1.7 is measured side by side, and the rest is the difference between jobs.
 
 The official figure before was 89.3, from runs with 89.6 and 89.0 ([new profile](benchmarks/retrained_profile.md)). The build and the options of the row before it gave 94.1 in the same jobs.
-The new profile, the constant field and the single events don't change the events, so the stages after Geant4 keep their figure. With 2,048 events per process the same build gave 87.7 with batches. That is another mode of running
+In the identity tests, made on the DD4hep with a seed per event, the new profile, the constant field and the single events don't change the events, so the stages after Geant4 keep their figure. With 2,048 events per process the same build gave 87.7 with batches. That is another mode of running
 and isn't in the official figure.
 
 The official figure before that was 93.8, from runs with 94.7 and 93.0 ([timing](benchmarks/window_timing.md)). Without the limit and the window those jobs gave 118.6. The one

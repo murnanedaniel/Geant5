@@ -42,7 +42,7 @@ The expected saving is below the bound, because a thread runs almost twice as fa
 | 63021199 | 1,024 from file 1004 | 0 |
 | 63021200 | 1,024 from file 1006 | 0 |
 
-Both sides ran with 16 processes x 16 threads and the official options, on the DD4hep with a seed per event. The number of events per thread shows batches on one side and single events on the other.
+Both sides ran with 16 processes x 16 threads and the official options, on the DD4hep with a seed per event. The number of events per thread fits batches of the default size on one side. On the other side it fits no batch of two or more events.
 
 ## Time
 
@@ -61,8 +61,8 @@ The same two jobs, in opposite order, with 1,024 events per process:
 | start-up and exit | 2.0 | 2.0 |
 | wait for the last process | 1.2 | 1.1 |
 
-- The idle time falls from 3.0 to 0.7 node-ms, and the calculation of the schedule gave 0.65. So the batches were the cause of most of the idle time.
-- The work rises by 1.1 node-ms. This was expected, because fewer threads now run beside an idle neighbour on the same core. The CPU time per event is 1.3% higher for the same reason.
+- The idle time falls from 3.0 to 0.7 node-ms, and the calculation of the schedule gave 0.65. So most of the idle time in these runs came from the batches.
+- The work rises by 1.1 node-ms. The CPU time per event is 1.3% higher. A likely reason is that fewer threads run beside an idle neighbour on the same core. These runs don't test that alone.
 - The saving is 1.4 node-ms. The prediction was 1.2.
 
-The option is faster on both nodes, so it meets rule 4 and is part of the official configuration. The official figure goes from 89.3 to 87.6. Of this step 1.4 is measured side by side, because the earlier setting gave 89.0 in these jobs. The limit for pools with 4,096 events was 1 node-ms of idle time left, and 0.7 is below it. Those pools don't run. A pool with single events and 2,048 events per process is queued as job 63023133. It is a measured option and doesn't enter the official figure.
+The option is faster on both nodes, so it meets rule 4 and is part of the official configuration. The official figure goes from 89.3 to 87.6. Of this step 1.4 is measured side by side, because the earlier setting gave 89.0 in these jobs. The lab lead set a limit for the pools with 4,096 events while these jobs were in the queue: they run only if at least 1 node-ms of idle time is left. It isn't one of the rules above. The measured 0.7 is below it, so those pools don't run. A pool with single events and 2,048 events per process is queued as job 63023133. It is a measured option and doesn't enter the official figure.

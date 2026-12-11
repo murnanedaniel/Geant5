@@ -11,7 +11,8 @@ from event_batches import multiples, verdict
 BATCHES = [72, 64, 64, 56] * 4            # 1,024 events on 16 threads, all multiples of 8
 SINGLE = [61, 67, 63, 65] * 4
 REST = [72, 64, 64, 56] * 3 + [72, 64, 69, 51]   # two threads off: no pool with batches of 8 looks like this
-CASES = [("batches", BATCHES, "default", True), ("batches", BATCHES, "1", False), ("single", SINGLE, "1", True), ("single", SINGLE, "default", False),
+TWO = [62, 66] * 8
+CASES = [("batches of two", TWO, "1", False), ("batches of two", TWO, "default", False), ("batches", BATCHES, "default", True), ("batches", BATCHES, "1", False), ("single", SINGLE, "1", True), ("single", SINGLE, "default", False),
          ("two threads off", REST, "default", False), ("too short", [1] * 16, "1", False), ("too short", [1] * 16, "default", False)]
 
 

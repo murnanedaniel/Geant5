@@ -4,8 +4,9 @@
   python3 bench/gate/event_batches.py default|1 <bench.json of a worker> [...]
 
 Geant4 gives a thread a batch of events at a time, by default int(sqrt(events / threads)). With batches of b events every thread ends with a multiple
-of b, but for the one that gets the rest. default: every process has to show this. 1: no process may show it. Short runs with default batches of one
-event can't be told apart and fail.
+of b, but for the one that gets the rest. default: every process has to show this. 1: no process may show it, for the default size or any other from 2
+up. With 16 threads single events look like batches of two in about 1 of 4,000 processes, and then the pool fails although nothing is wrong. Short
+runs with default batches of one event can't be told apart and fail.
 """
 import json
 import math
@@ -14,22 +15,23 @@ from collections import Counter
 
 
 def multiples(path):
-    """(default batch, threads with a multiple of it, threads)"""
+    """(default batch, threads with a multiple of it, threads, all sizes from 2 up that the run could have had)"""
     events = json.load(open(path))["events"]
     count = Counter(e["thread"] for e in events)
     b = max(1, int(math.sqrt(len(events) // len(count))))
-    return b, sum(n % b == 0 for n in count.values()), len(count)
+    fits = lambda k: sum(n % k == 0 for n in count.values())
+    return b, fits(b), len(count), [k for k in range(2, max(count.values()) + 1) if fits(k) >= len(count) - 1]
 
 
 def verdict(asked, found):
     bad = []
-    for i, (b, k, threads) in enumerate(found):
+    for i, (b, k, threads, sizes) in enumerate(found):
         if b < 2:
             bad.append("process %d: the default batch is one event" % i)
         elif asked == "default" and k < threads - 1:
             bad.append("process %d: only %d of %d threads have a multiple of %d events" % (i, k, threads, b))
-        elif asked == "1" and k >= threads - 1:
-            bad.append("process %d: still batches of %d events" % (i, b))
+        elif asked == "1" and sizes:
+            bad.append("process %d: looks like batches of %d events" % (i, sizes[-1]))
     return bad
 
 

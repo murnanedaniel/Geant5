@@ -149,7 +149,9 @@ same() { # same <tag> <tag>: all events in both, and none differs
         "$res/bitwise_$1_$2.json" "$events" || stop "$1 and $2 are not identical"
 }
 step_identity() {
-    local a first=""; events="${I_EVENTS:-1024}"; unpack "$T_MT_TAR"; unpack "$T_NEW_MT_TAR"
+    local a first=""; events="${I_EVENTS:-1024}"
+    [ "$(printf '%s\n' ${I_ARMS:-base both} | sort | uniq | wc -l)" -ge 2 ] || stop "identity needs two different arms"
+    unpack "$T_MT_TAR"; unpack "$T_NEW_MT_TAR"
     for a in ${I_ARMS:-base constant library profile both}; do
         arm $a mt; pool "id_$a" 16 16 $((events / 16)) "${I_INPUT:?}" --seed 100401 --keep-output; fingerprint "id_$a"
         if [ -z "$first" ]; then first=$a; else same "id_$first" "id_$a"; fi
