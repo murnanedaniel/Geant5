@@ -467,6 +467,32 @@ The census has to give the losses that the gate of `born2` measured with 102,400
 
 They agree within 2.3 errors. The two largest differences are in the HCal barrel and concern the same cells.
 
+#### The chosen setting at pileup 200
+
+196 crossings from 39,386 marked minimum-bias events (job 63013039) and ttbar events of run 1180. Both committed conditions are met: no quantity fails, and the method gives the result of `born2`.
+
+| Loss with `safe03`, shift in % | Cells above the threshold | Energy above | Cells below | Their energy |
+|---|---|---|---|---|
+| ECal barrel | -0.0009 | -0.0002 | -0.025 | -0.021 |
+| ECal endcap | -0.0008 | -0.0002 | -0.024 | -0.022 |
+| HCal barrel | 0.0000 | less than 0.0001 | -0.016 | -0.003 |
+| HCal endcap | -0.0001 | -0.0002 | -0.015 | -0.003 |
+
+The statistical errors are at most 0.0015%. They are so small because both sides are the same simulated events. A crossing loses 4 HCal endcap cells with `safe03`, and 139 with `all03`.
+
+| HCal at pileup 200, shift in % | Marked events, `all03`, 196 crossings | Two simulations, `born2`, 8,000 crossings |
+|---|---|---|
+| barrel, cells above | -0.020 ± 0.001 | -0.007 ± 0.050 |
+| barrel, energy above | -0.008 ± 0.001 | +0.055 ± 0.065 |
+| barrel, cells below | -0.482 ± 0.009 | -0.463 ± 0.046 |
+| barrel, their energy | -0.602 ± 0.012 | -0.582 ± 0.049 |
+| endcap, cells above | -0.034 ± 0.001 | -0.050 ± 0.017 |
+| endcap, energy above | -0.035 ± 0.001 | -0.056 ± 0.023 |
+| endcap, cells below | -0.429 ± 0.003 | -0.446 ± 0.019 |
+| endcap, their energy | -0.597 ± 0.005 | -0.621 ± 0.020 |
+
+So the possible loss of `born2` above the threshold in the endcap, which the two simulations couldn't establish, is there in the marked events: about 0.03%. With `safe03` it is 0.0002% or less. The limits of this method are those of its [plan](#pileup-200-with-marked-events).
+
 ### Final gate of the chosen setting
 
 Committed on 2026-12-11, before any result of this gate was seen. There are two new samples of 80 runs, with 102,400 events each. Both have all official options: the 25.5 ns limit with `--late-finish hit`, the 25 ns window, the slab walk, the lean step of electrons and positrons and the zero-field driver.
