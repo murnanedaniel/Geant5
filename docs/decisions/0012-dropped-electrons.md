@@ -21,7 +21,7 @@ The setting for new productions is called `safe03`. A secondary electron is remo
 
 All other electrons are tracked as before. Primary particles and positrons are never removed. The range is the one in the tables of Geant4. It is calculated from the mean energy loss, so a single electron can go a little further, and it can radiate a photon that leaves the plate. The marked electrons below show how much signal is lost in this way.
 
-We do it for the time. `safe03` saves 3.64 ± 0.11% of the CPU time of Geant4 ([tuning](../benchmarks/em_settings.md#result-of-the-tuning)).
+We do it for the time. `safe03` saves 3.64 ± 0.11% of the CPU time of Geant4 ([tuning](../benchmarks/em_settings.md#result-of-the-tuning)). In the official layout of 16 processes with 16 threads, with a compiler profile trained with the drop, it saved 4.3 node-ms per event side by side ([timing](../benchmarks/drop_profile.md)).
 
 The question to the PI was about an earlier setting, `born2`. It removed every secondary electron below 0.3 MeV in a plate, also those close to the surface. It saves 5.0%, but it loses far more cells. `safe03` is the result of the tuning that the PI asked for.
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One node: a compiler profile trained on the options of decision 0011, the constant field, and longer runs (docs/benchmarks/retrained_profile.md).
-#   retrain_node.sh <result dir> <step> [<step> ...]     steps, in this order: build, identity, screen, killed, pools
+#   retrain_node.sh <result dir> <step> [<step> ...]     steps, in this order: build, ref, identity, screen, killed, pools
 # All arms have the exact options, the late limit and the readout window, and run as 16 processes x 16 threads, pinned:
 #   base      the build in T_TAR, the plugin as it was built so far (image flags, no profile)
 #   constant  the same, with --constant-field on
@@ -8,13 +8,18 @@
 #   profile   the same, and the benchmark plugin with the flags of Geant4 and its own profile
 #   both      the same, with --constant-field on: the official configuration
 #   single    the same, and Geant4 hands out one event at a time (/run/eventModulo 1) in place of batches (docs/benchmarks/single_events.md)
-# T_EXTRA: more options (words) for the training run and all arms, such as a setting that became official after this script was written.
-#   Every worker then has to print the pattern T_EXTRA_MARK.
+# Arms for an option that became official later (docs/benchmarks/drop_profile.md), all with the constant field and single events:
+#   official  the build in T_TAR with its own plugin T_OLD_PLUGIN, without T_EXTRA
+#   newoff    the new build and plugin, without T_EXTRA
+#   newon     the new build and plugin, with T_EXTRA
+# T_EXTRA: more options (words) for the training run and all arms but official and newoff, such as a setting that became official after this
+#   script was written. Every worker then has to print the pattern T_EXTRA_MARK, and no worker of official and newoff may print it.
 # build: instrumented build, training run on B_INPUT, final build. Writes T_NEW_TAR, T_NEW_MT_TAR (DD4hep with a seed per event) and
 #   T_PLUGINS (plain/ and profile/). It stops if one of them exists.
 #   It needs a node without build directories of an earlier run.
 # identity: I_ARMS on I_EVENTS events of I_INPUT (seed per event) at 16 x 16, and base against both in one-thread processes with the
 #   libraries that are timed (not with I_ONE_THREAD=0). The first difference stops the job.
+# ref: the arm I_REF_ARM against the stored fingerprints I_REF (json.gz) of another job, with its input I_REF_INPUT, its seed I_REF_SEED and 16 x 16 x 64.
 # screen: pools of S_EVENTS events per process in the order S_ORDER.
 # killed: one process is killed in the middle of its run, to see what can be read from its file.
 # pools: the long pools. P_ORDER has <arm>:<events per process>. P_INPUT has at least that many events (bench/repeat_events.py).
@@ -26,7 +31,7 @@
 res="${1:?result dir}"; shift; here="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"; mkdir -p "$res" "${G5_SCRATCH:?}"
 source "$here/bench/jobs/node_setup.sh"
 : "${T_TAR:?}" "${T_MT_TAR:?}" "${T_NEW_TAR:?}" "${T_NEW_MT_TAR:?}" "${T_PLUGINS:?}" "${G5_INPUT:?}"
-I=/tmp/g5install S=/tmp/g5src B=/tmp/g5build NEW=bo-pgo2; mkdir -p $I $S $B
+I=/tmp/g5install S=/tmp/g5src B=/tmp/g5build NEW=bo-pgo3; mkdir -p $I $S $B
 scr="$(mktemp -d "$G5_SCRATCH/retrain.XXXXXX")"; trap 'rm -rf "${scr:?}"' EXIT
 evt="$scr"   # where the pools write; never removed as a whole, unlike $scr
 tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
@@ -36,9 +41,12 @@ commit="$(git -C "$here" rev-parse HEAD)"
 today=(--slab-walk both --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on
        --late-limit 25.5 --readout-window 25 --steering-arg=--late-finish --steering-arg=hit)
 constant=(--steering-arg=--constant-field --steering-arg=on)
-if [ -n "${T_EXTRA:-}" ]; then read -r -a extra <<< "$T_EXTRA"; today+=("${extra[@]}"); : "${T_EXTRA_MARK:?a pattern that every worker prints with T_EXTRA}"; fi
-extra_on() { # extra_on <tag> <workers>
-    [ -z "${T_EXTRA:-}" ] || [ "$(grep -lE -- "$T_EXTRA_MARK" "$evt/$1"/w*/log.txt | wc -l)" = "$2" ] || stop "pool $1: not every worker printed '$T_EXTRA_MARK'"
+extra=() extra_on=0 ex=0
+if [ -n "${T_EXTRA:-}" ]; then read -r -a extra <<< "$T_EXTRA"; extra_on=1; : "${T_EXTRA_MARK:?a pattern that every worker prints with T_EXTRA}"; fi
+extra_check() { # extra_check <tag> <workers>: the option of T_EXTRA acted in every worker, or in none if the arm is without it
+    [ -n "${T_EXTRA:-}" ] || return 0
+    local k; k="$(grep -lE -- "$T_EXTRA_MARK" "$evt/$1"/w*/log.txt | wc -l)"
+    if [ "$ex" = 1 ]; then [ "$k" = "$2" ] || stop "pool $1: not every worker printed '$T_EXTRA_MARK'"; else [ "$k" = 0 ] || stop "pool $1: $k workers printed '$T_EXTRA_MARK'"; fi
 }
 OLD="$(tar -tf "$T_TAR" | cut -d/ -f1 | sort -u | sed -n 's/-g4$//p')"
 
@@ -55,7 +63,7 @@ plugin() { # plugin <install dir> [<flags>]: without flags as it was built so fa
       mkdir -p "$1"; inimage "$here/bench/plugin/build.sh" "$1" ) && echo "$commit" > "$1/commit.txt"
 }
 dd4hep() { # dd4hep <Geant4 prefix> <install prefix> <patches>: always in the same source and build directories
-    local g="$1" to="$2"; shift 2; rm -rf /tmp/g5src/bo-pgo2-dd4hep
+    local g="$1" to="$2"; shift 2; rm -rf /tmp/g5src/bo-pgo3-dd4hep
     "$here/stack/patch_source.sh" "${G5_SOURCES:?}/DD4hep" $S/$NEW-dd4hep "$@" || return 1
     G5_G4_PREFIX="$g" G5_DD4HEP_PATCHES=0 inimage "$here/stack/build_dd4hep.sh" $S/$NEW-dd4hep $B/$NEW-dd4hep "$to" || return 1
     # The detector plugin once more, because build_dd4hep.sh gives it no flags. It builds the geometry and has no work in the event loop.
@@ -77,26 +85,26 @@ step_build() {
     dd4hep $I/${NEW}gen-g4 $I/${NEW}gen-dd4hep "${dd_patches[@]}" > "$res/build_gen_dd4hep.log" 2>&1 || stop "instrumented DD4hep"
     plugin $I/${NEW}gen-plugin "$gen_flags" > "$res/build_gen_plugin.log" 2>&1 || stop "instrumented plugin"
     stamp "instrumented build after $((SECONDS - t0)) s"
-    (cd /tmp/g5build && find bo-pgo2-g4 bo-pgo2-dd4hep bo-pgo2-plugin -name '*.gcda' -delete) || stop "counts of the build itself"   # what the builds themselves ran
+    (cd /tmp/g5build && find bo-pgo3-g4 bo-pgo3-dd4hep bo-pgo3-plugin -name '*.gcda' -delete) || stop "counts of the build itself"   # what the builds themselves ran
     # 2. The training run: the options of today with the constant field, two threads per process so that the code of threaded runs is
     #    covered, 512 events that are in no timing pool and no identity test of this job.
     ( unset G5_CXX_FLAGS G5_LD_FLAGS G5_CMAKE_EXTRA; export G5_G4_PREFIX=$I/${NEW}gen-g4 G5_DD4HEP_PREFIX=$I/${NEW}gen-dd4hep G5_PLUGIN_PATH=$I/${NEW}gen-plugin G5_PRELOAD="$tbb"
       bench throughput --input "${B_INPUT:?}" --result "$res/pool_train.json" --out-dir "$scr/train" --procs 128 --threads 2 --pin compact \
-        --events-per-proc 4 --seed 5001 "${today[@]}" "${constant[@]}" --label "profile training" ) > "$res/pool_train.log" 2>&1
+        --events-per-proc 4 --seed 5001 "${today[@]}" "${constant[@]}" "${extra[@]}" --label "profile training" ) > "$res/pool_train.log" 2>&1
     keep_logs train; all_ok train || { tail -qn 3 "$scr"/train/w*/log.txt | head -40; stop "training run"; }
     [ "$(grep -c "G5_LIBS geant4=$I/${NEW}gen-g4/lib dd4hep=$I/${NEW}gen-dd4hep/lib" "$res/logs_train.txt")" = 128 ] || stop "the training run used other libraries"
     python3 "$here/bench/gate/window_arms.py" arm "$res/logs_train.txt" --exact yes --window yes --rule hit --constant yes --workers 128 || stop "options of the training run"
-    extra_on train 128
+    ex=1; extra_check train 128
     local pro="$store/profile-${SLURM_JOB_ID:-nojob}.tar"
     (cd /tmp/g5build && find . -name '*.gcda' | sed 's#^\./##' | grep "^$NEW-" | sort > "$res/profile_files.txt" && tar -cf "$pro" -T "$res/profile_files.txt") || stop "profile"
     sha256sum "$pro" > "$res/profile.sha256"
     stamp "trained after $((SECONDS - t0)) s, files with counts: $(for p in g4 dd4hep plugin; do echo -n "$p $(grep -c "^$NEW-$p/" "$res/profile_files.txt") "; done)"
     # 3. The final build in the same directories, empty but for the profile, with thread-local storage as in the official build.
-    rm -rf /tmp/g5build/bo-pgo2-g4 /tmp/g5build/bo-pgo2-dd4hep /tmp/g5build/bo-pgo2-plugin && tar -xf "$pro" -C $B || stop "profile"
+    rm -rf /tmp/g5build/bo-pgo3-g4 /tmp/g5build/bo-pgo3-dd4hep /tmp/g5build/bo-pgo3-plugin && tar -xf "$pro" -C $B || stop "profile"
     export G5_CXX_FLAGS="$use_flags" G5_CMAKE_EXTRA="$lto -DGEANT4_BUILD_TLS_MODEL=initial-exec -DDD4HEP_IGNORE_GEANT4_TLS=True"
     inimage "$here/stack/build_geant4.sh" $S/$NEW-g4 $B/$NEW-g4 $I/$NEW-g4 > "$res/build_use_g4.log" 2>&1 || stop "Geant4"
     dd4hep $I/$NEW-g4 $I/$NEW-dd4hep "${dd_patches[@]}" > "$res/build_use_dd4hep.log" 2>&1 || stop "DD4hep"
-    rm -rf /tmp/g5build/bo-pgo2-dd4hep && tar -xf "$pro" -C $B $NEW-dd4hep || stop "profile"
+    rm -rf /tmp/g5build/bo-pgo3-dd4hep && tar -xf "$pro" -C $B $NEW-dd4hep || stop "profile"
     dd4hep $I/$NEW-g4 $I/$NEW-dd4hepmt "$patches"/dd4hep/0001-event-seed-per-thread.patch "${dd_patches[@]}" > "$res/build_use_dd4hepmt.log" 2>&1 || stop "DD4hep with a seed per event"
     plugin "$scr/plugin" "$use_flags" > "$res/build_use_plugin.log" 2>&1 || stop "plugin with the profile"
     for p in g4 dd4hep dd4hepmt plugin; do
@@ -106,19 +114,22 @@ step_build() {
     tar -cf "$T_NEW_TAR.part" -C $I $NEW-g4 $NEW-dd4hep && mv "$T_NEW_TAR.part" "$T_NEW_TAR" && tar -cf "$T_NEW_MT_TAR.part" -C $I $NEW-dd4hepmt && mv "$T_NEW_MT_TAR.part" "$T_NEW_MT_TAR" \
         && cp -r "$scr/plugin" "$T_PLUGINS/profile" || stop "storing the build"
     gzip -f "$res"/build_*.log "$res/profile_files.txt"; unset G5_CXX_FLAGS G5_LD_FLAGS G5_CMAKE_EXTRA G5_BUILD_JOBS
-    rm -rf /tmp/g5build/bo-pgo2-g4 /tmp/g5build/bo-pgo2-dd4hep /tmp/g5build/bo-pgo2-plugin /tmp/g5src/bo-pgo2-x /tmp/g5src/bo-pgo2-g4 /tmp/g5install/bo-pgo2gen-g4 /tmp/g5install/bo-pgo2gen-dd4hep
+    rm -rf /tmp/g5build/bo-pgo3-g4 /tmp/g5build/bo-pgo3-dd4hep /tmp/g5build/bo-pgo3-plugin /tmp/g5src/bo-pgo3-x /tmp/g5src/bo-pgo3-g4 /tmp/g5install/bo-pgo3gen-g4 /tmp/g5install/bo-pgo3gen-dd4hep
     stamp "build done after $((SECONDS - t0)) s"
 }
 
 all_ok() { python3 -c 'import json,sys; sys.exit(json.load(open(sys.argv[1]))["pool"]["all_ok"] is not True)' "$res/pool_$1.json"; }
-keep_logs() { (cd "$evt/$1" && grep -HE "G5_(WINDOW|READOUT|NULLFIELD|SLAB_WALK [gn].*tracks|ELECTRON_MANAGER|ZERO_FIELD|CONSTANT_FIELD|LIBS|DDSIM_DONE)" w*/log.txt) | cut -c1-300 > "$res/logs_$1.txt"; }
+keep_logs() { (cd "$evt/$1" && grep -HE "G5_(WINDOW|READOUT|NULLFIELD|SLAB_WALK [gn].*tracks|ELECTRON_MANAGER|ZERO_FIELD|CONSTANT_FIELD|LIBS|DDSIM_DONE|EM_DROP|EM_SETTINGS stopped)" w*/log.txt) | cut -c1-300 > "$res/logs_$1.txt"; }
 unpack() { local d; for d in $(tar -tf "$1" | cut -d/ -f1 | sort -u); do [ -d "$I/$d" ] || tar -xf "$1" -C $I "$d" || stop "unpacking $1"; done; }
 arm() { # arm <name> [mt]: sets the build, the plugin and the options
     local b=$NEW p=profile; opts=("${today[@]}"); con=no
-    case "$1" in base | constant) b="$OLD" p=plain ;; library) p=plain ;; profile | both | single) ;; *) stop "unknown arm $1" ;; esac
-    case "$1" in constant | both | single) opts+=("${constant[@]}"); con=yes ;; esac
-    batch=default; if [ "$1" = single ]; then opts+=(--steering-arg=--ui "--steering-arg=/run/eventModulo~1"); batch=1; fi
+    [ "$1" != newon ] || [ -n "${T_EXTRA:-}" ] || stop "arm newon needs T_EXTRA"
+    case "$1" in base | constant) b="$OLD" p=plain ;; library) p=plain ;; official) b="$OLD" ;; profile | both | single | newoff | newon) ;; *) stop "unknown arm $1" ;; esac
+    case "$1" in constant | both | single | official | newoff | newon) opts+=("${constant[@]}"); con=yes ;; esac
+    batch=default; case "$1" in single | official | newoff | newon) opts+=(--steering-arg=--ui "--steering-arg=/run/eventModulo~1"); batch=1 ;; esac
+    case "$1" in official | newoff) ex=0 ;; *) ex="$extra_on"; opts+=("${extra[@]}") ;; esac
     export G5_G4_PREFIX="$I/$b-g4" G5_DD4HEP_PREFIX="$I/$b-dd4hep${2:-}" G5_PLUGIN_PATH="$T_PLUGINS/$p"
+    if [ "$1" = official ]; then export G5_PLUGIN_PATH="${T_OLD_PLUGIN:?}"; fi
     preload="$(ls "$G5_G4_PREFIX"/lib/libG4*.so | paste -sd:):$tbb"   # only for the simulation
 }
 pool() { # pool <tag> <processes> <threads> <events per process> <input> <more options of bench.py>: the arm that was set last
@@ -129,7 +140,7 @@ pool() { # pool <tag> <processes> <threads> <events per process> <input> <more o
     all_ok "$t" || { tail -qn 3 "$evt/$t"/w*/log.txt | head -40; stop "pool $t failed"; }
     [ "$(grep -c "G5_LIBS geant4=$G5_G4_PREFIX/lib dd4hep=$G5_DD4HEP_PREFIX/lib" "$res/logs_$t.txt")" = "$p" ] || stop "pool $t: other libraries"
     python3 "$here/bench/gate/window_arms.py" arm "$res/logs_$t.txt" --exact yes --window yes --rule hit --constant "$con" --workers "$p" > "$res/arm_$t.txt" 2>&1 || stop "pool $t: $(tail -1 "$res/arm_$t.txt")"
-    extra_on "$t" "$p"
+    extra_check "$t" "$p"
     mkdir -p "$res/workers_$t"; for d in "$evt/$t"/w*/; do cp "$d/bench.json" "$res/workers_$t/$(basename "$d").json" || stop "pool $t: no bench.json"; done
     [ "$th" = 1 ] || python3 "$here/bench/gate/event_batches.py" "$batch" "$res/workers_$t"/*.json > "$res/batches_$t.txt" 2>&1 || stop "pool $t: $(tail -1 "$res/batches_$t.txt")"
     stamp "$t $(python3 -c 'import json,sys
@@ -157,9 +168,17 @@ step_identity() {
         if [ -z "$first" ]; then first=$a; else same "id_$first" "id_$a"; fi
     done
     if [ "${I_ONE_THREAD:-1}" = 0 ]; then stamp "identity done: all identical"; return; fi
-    for a in base both; do arm $a; pool "id1_$a" 128 1 $((events / 128)) "$I_INPUT" --seed 100401 --keep-output; fingerprint "id1_$a"; done
-    same id1_base id1_both
+    local one=(${I_ONE_ARMS:-base both})
+    [ "${#one[@]}" = 2 ] && [ "${one[0]}" != "${one[1]}" ] || stop "I_ONE_ARMS needs two different arms"
+    for a in "${one[@]}"; do arm $a; pool "id1_$a" 128 1 $((events / 128)) "$I_INPUT" --seed 100401 --keep-output; fingerprint "id1_$a"; done
+    same "id1_${one[0]}" "id1_${one[1]}"
     stamp "identity done: all identical"
+}
+step_ref() {
+    local a="${I_REF_ARM:?}"; events=1024; unpack "$T_MT_TAR"; unpack "$T_NEW_MT_TAR"
+    zcat "${I_REF:?}" > "$scr/fp_ref.json" && [ -s "$scr/fp_ref.json" ] || stop "no reference fingerprints"; sha256sum "$I_REF" "${I_REF_INPUT:?}" > "$res/ref.sha256"
+    arm "$a" mt; pool "ref_$a" 16 16 64 "$I_REF_INPUT" --seed "${I_REF_SEED:?}" --keep-output; fingerprint "ref_$a"; same ref "ref_$a"
+    stamp "ref done: identical"
 }
 step_screen() {
     local a k=0 t
@@ -220,8 +239,8 @@ step_pools() {
 for s in "$@"; do
     case "$s" in
     build) step_build ;;
-    identity | screen | killed | pools)
-        unpack "$T_TAR"; unpack "$T_NEW_TAR"; sha256sum "$T_TAR" "$T_NEW_TAR" "$T_NEW_MT_TAR" "$T_MT_TAR" "$T_PLUGINS"/*/libGeant5Bench.so "$G5_INPUT" > "$res/inputs.sha256"; "step_$s" ;;
+    ref | identity | screen | killed | pools)
+        unpack "$T_TAR"; unpack "$T_NEW_TAR"; sha256sum "$T_TAR" "$T_NEW_TAR" "$T_NEW_MT_TAR" "$T_MT_TAR" "$T_PLUGINS"/*/libGeant5Bench.so ${T_OLD_PLUGIN:+"$T_OLD_PLUGIN/libGeant5Bench.so"} "$G5_INPUT" > "$res/inputs.sha256"; "step_$s" ;;
     *) stop "unknown step $s" ;;
     esac
 done

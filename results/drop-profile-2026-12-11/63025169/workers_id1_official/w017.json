@@ -1,0 +1,38 @@
+{
+  "schema": "geant5-bench-plugin/1",
+  "n_events": 8,
+  "step_profile": false,
+  "event_loop_wall_s": 85.440294,
+  "event_loop_process_cpu_s": 85.404676,
+  "first_begin_monotonic_s": 250314.867301,
+  "last_end_monotonic_s": 250400.307595,
+  "ticks_per_second": 2445246830.1,
+  "process_rss_kb": 1783284,
+  "process_hwm_kb": 1954640,
+  "energy_bins": ["<1keV", "1-10keV", "10-100keV", "0.1-1MeV", "1-10MeV", "10-100MeV", "0.1-1GeV", "1-10GeV", "10-100GeV", ">100GeV"],
+  "regions": [],
+  "particles": [],
+  "processes": [],
+  "events": [
+    {"event": 0, "thread": -1, "primaries": 138, "tracks": 0, "steps": 0, "step_ticks": 0, "wall_s": 7.911456, "cpu_s": 7.910812, "cycle_wall_s": 7.911456, "cycle_cpu_s": 7.910812, "edep_mev": 0.000, "rss_kb": 1618628, "hwm_kb": 1618628},
+    {"event": 1, "thread": -1, "primaries": 186, "tracks": 0, "steps": 0, "step_ticks": 0, "wall_s": 15.071346, "cpu_s": 15.069846, "cycle_wall_s": 15.327273, "cycle_cpu_s": 15.323550, "edep_mev": 0.000, "rss_kb": 1741284, "hwm_kb": 1741284},
+    {"event": 2, "thread": -1, "primaries": 126, "tracks": 0, "steps": 0, "step_ticks": 0, "wall_s": 5.715982, "cpu_s": 5.715560, "cycle_wall_s": 6.186637, "cycle_cpu_s": 6.186184, "edep_mev": 0.000, "rss_kb": 1684864, "hwm_kb": 1807508},
+    {"event": 3, "thread": -1, "primaries": 142, "tracks": 0, "steps": 0, "step_ticks": 0, "wall_s": 5.157866, "cpu_s": 5.157461, "cycle_wall_s": 5.324204, "cycle_cpu_s": 5.323789, "edep_mev": 0.000, "rss_kb": 1691016, "hwm_kb": 1807508},
+    {"event": 4, "thread": -1, "primaries": 170, "tracks": 0, "steps": 0, "step_ticks": 0, "wall_s": 10.368959, "cpu_s": 10.367560, "cycle_wall_s": 10.487400, "cycle_cpu_s": 10.485994, "edep_mev": 0.000, "rss_kb": 1719408, "hwm_kb": 1807508},
+    {"event": 5, "thread": -1, "primaries": 181, "tracks": 0, "steps": 0, "step_ticks": 0, "wall_s": 12.748392, "cpu_s": 12.747193, "cycle_wall_s": 13.120854, "cycle_cpu_s": 13.094101, "edep_mev": 0.000, "rss_kb": 1808512, "hwm_kb": 1808512},
+    {"event": 6, "thread": -1, "primaries": 141, "tracks": 0, "steps": 0, "step_ticks": 0, "wall_s": 9.864049, "cpu_s": 9.863122, "cycle_wall_s": 10.168249, "cycle_cpu_s": 10.167248, "edep_mev": 0.000, "rss_kb": 1794232, "hwm_kb": 1847180},
+    {"event": 7, "thread": -1, "primaries": 205, "tracks": 0, "steps": 0, "step_ticks": 0, "wall_s": 16.603645, "cpu_s": 16.602344, "cycle_wall_s": 16.914220, "cycle_cpu_s": 16.912899, "edep_mev": 0.000, "rss_kb": 1874736, "hwm_kb": 1874736}
+  ],
+  "step_cells_columns": ["region", "particle", "process", "energy_bin", "steps", "ticks", "length_mm", "edep_mev"],
+  "step_cells": [
+  ],
+  "track_cells_columns": ["particle", "creator_process", "tracks", "ekin_mev"],
+  "track_cells": [
+  ],
+  "kill_volumes": [],
+  "kill_active": false,
+  "killed_tracks": [
+  ],
+  "muon_entries": [
+  ]
+}

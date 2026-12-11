@@ -11,8 +11,8 @@ long as the Geant4 batch. The sampled GPU utilisation was 100% for most of the e
 tracker hit counts are 23% to 89% higher and the truth record holds 65% fewer particles. No ledger row: no run
 has 1,024 events per worker.
 
-The CPU figures on this page are those of 9 December. Later changes brought Geant4 on the CPU node to 87.6 node-ms per event, with a time limit
-and a readout window that these GPU runs did not have ([hill climb](../hill_climb.md)). The ratios below were not redone for that build.
+The CPU figures on this page are those of 9 December. Later changes brought Geant4 on the CPU node to 83.6 node-ms per event, with a time limit,
+a readout window and dropped electrons that these GPU runs did not have ([hill climb](../hill_climb.md)). The ratios below were not redone for that build.
 
 ## 1. The bound
 
