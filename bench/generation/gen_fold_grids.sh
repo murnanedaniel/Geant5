@@ -9,6 +9,7 @@
 # removed. gen_resume_grids.py then runs the channels without a result of the second step.
 # Result per arm: <out dir>/grids_<name>.tgz, to be unpacked over the same process (cards, grids, channel results, job status), and
 # <name>.json with the cross-sections and the CPU time of the step.
+# G5_FOLD_DONE="<tgz> ...": finished channels of earlier runs of the same setting (one setting per call), these are not run again.
 # G5_FOLD_ONLY="P0_x/GF1.0 ..." limits the step to these channels (test).
 set -uo pipefail
 src="${1:?process tarball}"; work="${2:?work dir}"; out="${3:?out dir}"; cores="${4:?cores per arm}"; shift 4
@@ -35,6 +36,15 @@ arm() {
         rm -f "$d/res_1.dat" "$d/res_1" "$d/log_MINT1.txt" "$d/log.txt"
         [ -f "$d/mint_grids" ] && sed -i '/^ *MAX/d' "$d/mint_grids"
         echo "$n" >> "$w/channels.txt"
+    done
+    # Finished channels of earlier runs of this setting; a later file of the list does not replace a channel of an earlier one.
+    for f in ${G5_FOLD_DONE:-}; do
+        tar -tzf "$f" | sed -n 's#.*SubProcesses/\(P[^/]*/GF[^/]*\)/res_1.dat$#\1#p' | while read -r n; do
+            [ -f "$proc/SubProcesses/$n/res_1.dat" ] || echo "madgraph_process/SubProcesses/$n"
+        done > "$w/take.txt"
+        echo "$name: $(wc -l < "$w/take.txt") channels from $(basename "$f")"
+        [ ! -s "$w/take.txt" ] || tar --no-same-owner -xzf "$f" -C "$w" --wildcards -T <(sed 's#$#/*#' "$w/take.txt") || return 1
+        sed "s#^madgraph_process/SubProcesses/##; s#\$# $(basename "$f" .tgz)#" "$w/take.txt" >> "$out/$name.sources.txt"
     done
     rm -f "$proc/RunWeb" "$proc/SubProcesses/job_status.pkl"
     t0=$(date +%s)
