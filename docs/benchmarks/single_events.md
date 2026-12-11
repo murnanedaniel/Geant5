@@ -42,7 +42,7 @@ The expected saving is below the bound, because a thread runs almost twice as fa
 | 63021199 | 1,024 from file 1004 | 0 |
 | 63021200 | 1,024 from file 1006 | 0 |
 
-Both sides ran with 16 processes x 16 threads and the official options, on the DD4hep with a seed per event. The number of events per thread fits batches of the default size on one side. On the other side it fits no batch of two or more events.
+Both sides ran with 16 processes x 16 threads and the official options, on the DD4hep with a seed per event. The number of events per thread fits batches of the default size on one side, and smaller batches are not excluded there. On the other side it fits no batch of two or more events.
 
 ## Time
 

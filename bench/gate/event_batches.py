@@ -4,7 +4,8 @@
   python3 bench/gate/event_batches.py default|1 <bench.json of a worker> [...]
 
 Geant4 gives a thread a batch of events at a time, by default int(sqrt(events / threads)). With batches of b events every thread ends with a multiple
-of b, but for the one that gets the rest. default: every process has to show this. 1: no process may show it, for the default size or any other from 2
+of b, but for the one that gets the rest. default: the counts of every process have to agree with the
+default size. They may agree with smaller batches too, and the output says so. 1: no process may show it, for the default size or any other from 2
 up. With 16 threads single events look like batches of two in about 1 of 4,000 processes, and then the pool fails although nothing is wrong. Short
 runs with default batches of one event can't be told apart and fail.
 """
@@ -40,7 +41,12 @@ def main():
     if asked not in ("default", "1") or not found:
         sys.exit(__doc__)
     bad = verdict(asked, found)
-    print("BATCHES " + ("as asked (%s)" % asked if not bad else "WRONG: " + "; ".join(bad[:3])))
+    if bad:
+        print("BATCHES WRONG: " + "; ".join(bad[:3]))
+    elif asked == "1":
+        print("BATCHES single events: the counts agree with no batch of two or more")
+    else:
+        print("BATCHES the counts agree with batches of %s, smaller batches not excluded" % ", ".join(str(b) for b in sorted({f[0] for f in found})))
     sys.exit(1 if bad else 0)
 
 
