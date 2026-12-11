@@ -105,3 +105,40 @@ In the same job the pools with fewer threads per process had less node time in t
 
 These are single pools with 64 or 256 events per process, so start-up and the end of the run weigh much more than in the official runs. The lower times in the loop may be a real effect of fewer threads per process. A test of this needs no new
 build, only long pools of 64 x 4 and of today's layout on two nodes. Its end of the run would lose more than 16 x 16, by about 3 node-ms from the calculation above.
+
+## Long pools of 64 x 4 and 128 x 2
+
+The short pools above leave open whether fewer threads per process save time in a full run. These pools test it with the official options and the
+electron drop (decision 0012), on the build whose profile was trained with the drop (WP2, December 11). Nothing is built for them.
+
+Each node runs as many events as a 16 x 16 pool with 1,024 events per process. The event files stay in the memory of the node until the
+pool ends. With 1,024 events per process the files of the layout with 2 threads would take about 650 GB. So the pools have the same events per node:
+
+| Layout | Events per process |
+|---|---|
+| 16 x 16 | 1,024 |
+| 64 x 4 | 256 |
+| 128 x 2 | 128 |
+
+Two nodes run the three pools, in opposite order. Before them one job runs the same 1,024 events of `1004.hepmc` in the three layouts, with the
+DD4hep that sets a seed per event, and compares the files.
+
+### Prediction
+
+The loop times come from the short pools above. The end of the run comes from the calculation, which gave more for today's layout than was measured
+(3.2 against 1.8 node-ms). The calculated losses of the other layouts are scaled by the same factor.
+
+| Node-ms per event, against 16 x 16 | 64 x 4 | 128 x 2 |
+|---|---|---|
+| event loop | -0.9 | -1.4 |
+| end of the run, scaled | +1.6 | +3.1 |
+| total | +0.7 | +1.7 |
+| range | -1.0 to +2.5 | -0.5 to +4.5 |
+
+Start-up may also change, since more processes load the geometry at the same time. The prediction is that neither layout is adopted.
+
+### Rules
+
+1. The three layouts give bit-identical events. If not, no pool counts.
+2. A layout is adopted only if its node time is at least 1 node-ms per event below 16 x 16 on both nodes.
+3. The work in the loop, the idle time at the end and the start-up are reported apart, so a gain in the loop is visible even if the layout loses.

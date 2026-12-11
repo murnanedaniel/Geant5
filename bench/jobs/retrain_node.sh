@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One node: a compiler profile trained on the options of decision 0011, the constant field, and longer runs (docs/benchmarks/retrained_profile.md).
-#   retrain_node.sh <result dir> <step> [<step> ...]     steps, in this order: build, identity, screen, killed, pools
+#   retrain_node.sh <result dir> <step> [<step> ...]     steps, in this order: build, identity, layouts, screen, killed, pools
 # All arms have the exact options, the late limit and the readout window, and run as 16 processes x 16 threads, pinned:
 #   base      the build in T_TAR, the plugin as it was built so far (image flags, no profile)
 #   constant  the same, with --constant-field on
@@ -17,16 +17,19 @@
 #   libraries that are timed (not with I_ONE_THREAD=0). The first difference stops the job.
 # screen: pools of S_EVENTS events per process in the order S_ORDER.
 # killed: one process is killed in the middle of its run, to see what can be read from its file.
-# pools: the long pools. P_ORDER has <arm>:<events per process>. P_INPUT has at least that many events (bench/repeat_events.py).
+# layouts: the arm I_LAYOUT_ARM on I_EVENTS events of I_INPUT (seed per event) in each layout of I_LAYOUTS (<processes>x<threads>), against the first.
+# pools: the long pools. P_ORDER has <arm>:<events per process>[:<processes>x<threads>], 16x16 if no layout is given. P_INPUT has at least that
+#   many events (bench/repeat_events.py).
 # Event files stay in G5_SCRATCH on the node and are removed pool by pool. /tmp of a node is memory, so they count against its 503 GiB:
-#   a long pool is refused if its files, its processes (P_RSS_GB each) and 25 GiB for the system would need more than 400 GiB.
+#   a long pool is refused if its files, its processes and 25 GiB for the system would need more than 400 GiB. A process of 16 threads needs P_RSS_GB,
+#   one with fewer threads 1.5 GiB and 0.25 per thread (docs/benchmarks/sequential_build.md). P_OUT works only for 16 x 16.
 #   P_OUT: a directory on a file system that is not memory. The job makes a new folder of its own there for the files of the long pools, and
 #   writing there is part of the time. The files of a pool are removed in the same job, and only after the event counts, the summaries and the
 #   read check (bench/gate/readable_events.py). If anything fails they stay, and P_OUT/left_behind.txt names the folder.
 res="${1:?result dir}"; shift; here="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"; mkdir -p "$res" "${G5_SCRATCH:?}"
 source "$here/bench/jobs/node_setup.sh"
 : "${T_TAR:?}" "${T_MT_TAR:?}" "${T_NEW_TAR:?}" "${T_NEW_MT_TAR:?}" "${T_PLUGINS:?}" "${G5_INPUT:?}"
-I=/tmp/g5install S=/tmp/g5src B=/tmp/g5build NEW=bo-pgo2; mkdir -p $I $S $B
+I=/tmp/g5install S=/tmp/g5src B=/tmp/g5build NEW="${T_NEW_NAME:-bo-pgo2}"; mkdir -p $I $S $B   # T_NEW_NAME: the folder names inside T_NEW_TAR
 scr="$(mktemp -d "$G5_SCRATCH/retrain.XXXXXX")"; trap 'rm -rf "${scr:?}"' EXIT
 evt="$scr"   # where the pools write; never removed as a whole, unlike $scr
 tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
@@ -193,6 +196,17 @@ PY
     grep -q "^events in the tree" "$res/killed.txt" && grep -qE "^(podio:|events podio reads)" "$res/killed.txt" || stop "killed: the file was not tested"
     cat "$res/killed.txt"
 }
+step_layouts() {
+    local l first="" pp th; events="${I_EVENTS:-1024}"
+    [ "$(printf '%s\n' ${I_LAYOUTS:?} | sort | uniq | wc -l)" -ge 2 ] || stop "layouts needs two different layouts"
+    unpack "$T_MT_TAR"; unpack "$T_NEW_MT_TAR"
+    for l in $I_LAYOUTS; do
+        pp="${l%x*}" th="${l#*x}"; [ $((events % pp)) = 0 ] && [ $((pp * th)) -le 256 ] || stop "layout $l"
+        arm "${I_LAYOUT_ARM:?}" mt; pool "idl_$l" "$pp" "$th" $((events / pp)) "${I_INPUT:?}" --seed 100401 --keep-output; fingerprint "idl_$l"
+        if [ -z "$first" ]; then first=$l; else same "idl_$first" "idl_$l"; fi
+    done
+    stamp "layouts done: all identical"
+}
 step_pools() {
     local x a n k=0 t need keep=()
     if [ -n "${P_OUT:-}" ]; then
@@ -202,11 +216,16 @@ step_pools() {
         stamp "write test: $(tail -1 "$res/write_test.txt")"; rm -f "${evt:?}/write_test"
     fi
     for x in ${P_ORDER:?}; do
-        a="${x%:*}" n="${x#*:}"; k=$((k + 1)); t="${k}_${a}_$n"; arm $a
+        IFS=: read -r a n lay <<< "$x"; lay="${lay:-16x16}"; pp="${lay%x*}" th="${lay#*x}"; k=$((k + 1)); t="${k}_${a}_$n"
+        [ "$lay" = 16x16 ] || t="${t}_$lay"
+        [ "$pp" -ge 1 ] && [ "$th" -ge 1 ] && [ $((pp * th)) -le 256 ] || stop "pool $t: layout $lay"
+        [ -z "${P_OUT:-}" ] || [ "$lay" = 16x16 ] || stop "pool $t: P_OUT works only for 16 x 16"
+        arm $a
         if [ -z "${P_OUT:-}" ]; then
-            need=$((25 + 16 * ${P_RSS_GB:-6} + 16 * n * 5 / 1074)); [ "$need" -le 400 ] || stop "pool $t would need $need GiB of memory with its files in /tmp"
+            need=$(awk -v p="$pp" -v t="$th" -v n="$n" -v r="${P_RSS_GB:-6}" 'BEGIN { m = (t == 16) ? r : 1.5 + 0.25 * t; print int(25 + p * m + p * n * 5 / 1074) }')
+            [ "$need" -le 400 ] || stop "pool $t would need $need GiB of memory with its files in /tmp"
         fi
-        pool "$t" 16 16 "$n" "${P_INPUT:-$G5_INPUT}" --same-events --seed 3001 "${keep[@]}"
+        pool "$t" "$pp" "$th" "$n" "${P_INPUT:-$G5_INPUT}" --same-events --seed 3001 "${keep[@]}"
         if [ -n "${P_OUT:-}" ]; then
             inimage python3 "$here/bench/gate/readable_events.py" "$n" "$evt/$t"/w0{00..15}/edm4hep.root > "$res/read_$t.txt" 2>&1 \
                 && grep -q "^READ BACK: 16 of 16 files good" "$res/read_$t.txt" || stop "read check of $t, files left in $evt/$t"
@@ -220,7 +239,7 @@ step_pools() {
 for s in "$@"; do
     case "$s" in
     build) step_build ;;
-    identity | screen | killed | pools)
+    identity | layouts | screen | killed | pools)
         unpack "$T_TAR"; unpack "$T_NEW_TAR"; sha256sum "$T_TAR" "$T_NEW_TAR" "$T_NEW_MT_TAR" "$T_MT_TAR" "$T_PLUGINS"/*/libGeant5Bench.so "$G5_INPUT" > "$res/inputs.sha256"; "step_$s" ;;
     *) stop "unknown step $s" ;;
     esac
