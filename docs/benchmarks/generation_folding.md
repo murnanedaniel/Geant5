@@ -1,0 +1,89 @@
+# Folding against negative weights
+
+WP3, a study approved by the PI on 2026-12-10. Nothing here changes the production or the official total. The prediction below was committed before
+the first run with folding.
+
+## Question
+
+Which folding setting gives the lowest cost of the whole chain per effective event for our ttbar sample?
+
+The figure of merit is (generation + 93.8 + 13.5) / (1 - 2f)², in node-ms per effective event. 93.8 is Geant4, 13.5 is the stages after it
+([chain](../hill_climb.md)), and f is the fraction of negative weights after merging. All our weights have the same size, so (1 - 2f)² is the statistical power
+of an event for the total rate. For a shape the power differs from bin to bin, so we also give the effective events per bin for the top pT, HT and the number of jets.
+
+## What folding does in version 3.5.9
+
+The run card has `folding`, three numbers for the radiation variables xi, y and phi. Allowed are powers of two up to 8. We write a setting as three digits: 111 is the default, without folding.
+The grids of the first step are always made without folding. The second step and the event generation use the setting, so every setting needs its own second step.
+
+For every point the event loop evaluates the real emission, the counterterms and the Born terms once per fold. It evaluates the loops once, in the first fold (`fks_singular.f`).
+The weights of the S events, which have Born kinematics, are then summed over the folds before the sign is taken. H events, which have one more parton, are not summed.
+So folding can remove negative S events and no negative H events. [arXiv:2002.12716](https://arxiv.org/abs/2002.12716) says the same.
+
+## Where our negative weights are
+
+We matched the merged events of five runs of job 62992446 to their parton events through the momenta of the top quarks (`bench/generation/gen_sh_merged.py`).
+All 40,292 events have a partner.
+
+| Parton multiplicity | Type | Share of merged events | Negative within the type | Negative, of all events |
+|---|---|---|---|---|
+| 0 | S | 22.2% | 7.8% | 1.7% |
+| 0 | H | 8.1% | 63.2% | 5.1% |
+| 1 | S | 25.8% | 21.5% | 5.6% |
+| 1 | H | 15.0% | 64.3% | 9.7% |
+| 2 | S | 16.0% | 33.5% | 5.4% |
+| 2 | H | 12.9% | 50.5% | 6.5% |
+| All | S | | | 12.7% |
+| All | H | | | 21.3% |
+
+Of the 33.9% negative weights, 21.3 points come from H events. If folding removed every negative S event and cost nothing, f would be 28.5%
+and the figure of merit would fall by 44%. No setting can do better.
+
+## Is the prediction of the physics unchanged?
+
+Folding is meant to change the sampling only, and [arXiv:2002.12716](https://arxiv.org/abs/2002.12716) finds no significant difference in its distributions. There is one reservation for our version.
+[arXiv:2611.06769](https://arxiv.org/abs/2611.06769) shows that folding is free of bias only if the information passed to the shower with an S event doesn't depend on the radiation variables.
+According to that paper the starting scale depended on them in some regions in all versions up to 3.8. In 3.5.9 the code picks one fold at random by the size of its weight and passes on its scale
+(`update_shower_scale_Sevents_v2`). So a small shift of the distributions is possible. The test below can only limit its size.
+
+## Prediction
+
+The papers give the negative S fraction with folding for single processes. We took the relative reduction of the process closest to each multiplicity:
+ttbar without partons, W + jet for one parton and Hbb for two (the first table of [arXiv:2310.04160](https://arxiv.org/abs/2310.04160)). For two partons with 441 we assumed somewhat more reduction than in that table. The values for 211 and 121 are guesses between the neighbours.
+The cost factors are guesses too, guided by the same table. Generation without folding is taken as 23 node-ms per event.
+
+| Setting | f after merging | Power (1 - 2f)² | Generation, node-ms | Figure of merit | Against the default | Generation at which the setting breaks even |
+|---|---|---|---|---|---|---|
+| 111 | 33.9% | 0.103 | 23 | 1263 | | |
+| 211 or 121 | 33.0% | 0.115 | 37 | 1250 | -1% | 38 |
+| 221 | 32.2% | 0.127 | 55 | 1284 | +2% | 53 |
+| 441 | 31.5% | 0.137 | 161 | 1960 | +55% | 66 |
+
+We expect a gain of a few percent at most, from a light setting, and a clear loss with 441. The script is `results/generation-folding-2026-12-10/prediction.py`.
+
+## Pilot
+
+Every arm uses the build with copied Born evaluations at `-O3 -march=znver3 -ffp-contract=off`, the same first grid step and the same cards except `folding`.
+
+1. Second grid step, one node in regular, all arms side by side, with a lower accuracy than in production (`req_acc = 0.003`).
+   At the production value of 0.001 the long channels take eight hours on one core. The arm with 441 runs at 0.01 and gives only f at parton level,
+   from the signed and the absolute cross-section that the step reports. Estimate: 3 node-hours.
+2. Event generation and shower, two nodes in regular. 16 runs of 16 cores with 7,000 events each, with the other four arms in opposite order on the two nodes.
+   Estimate: 4.5 node-hours. This gives f after merging to about 0.2 points per arm, and the cost per merged event.
+3. The best setting against the default with decision [0007](../decisions/0007-generation-acceptance.md), 17 quantities and the cross-section,
+   with more events if the pilot sample is too small. Estimate: up to 4 node-hours.
+
+In all about 8 node-hours for the pilot and 12 with the test. The grid step is set-up cost and is counted apart from the cost per event.
+The grids are less precise than those of the production in all arms, so the costs are compared with the 111 arm of the pilot.
+
+## Other options against negative weights
+
+| Option | In 3.5.9 | With our FxFx sample | Effect on the physics |
+|---|---|---|---|
+| MC@NLO-Delta (`mcatnlo_delta`) | yes, Pythia 8 only | [arXiv:2611.06769](https://arxiv.org/abs/2611.06769) says it isn't available with FxFx merging yet. We found no check in the run card code that refuses the combination | a modified matching, consistent within the matching systematics; also reduces negative H events |
+| Born spreading (`born_spreading`) | no | in the new public version, also with FxFx | none, by construction, given that version's new starting scales |
+| Sums over emission histories or over FKS sectors | no | in the new public version | sum over sectors: distributions unchanged in their tests; sum over histories: small differences in some jet rates |
+
+The new version of [arXiv:2611.06769](https://arxiv.org/abs/2611.06769) also has new starting scales and faster FxFx clustering. The authors report that W + 0, 1, 2 jets takes about six times less CPU than before.
+Most of that is in the clustering, which takes about 4% of our channel CPU (job 62969557), so we don't expect that factor. Changing the version changes the starting scales, and with them the definition of the sample.
+None of these options was run.
