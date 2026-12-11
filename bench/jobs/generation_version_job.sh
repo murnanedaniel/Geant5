@@ -9,11 +9,14 @@
 #   3. the events of the new process, alone on the node once the old ones have ended.
 # gen_version_post.sh writes the observables of each run as soon as it ends and drops its HepMC file.
 # The new process is kept as <work dir>/new.tgz, its unpacked directory stays in <work dir>/build until the job ends well.
+# G5_NO_OLD=1 leaves out the old sample (then G5_OLD_GRIDS isn't needed). G5_POINT_WEIGHTS=1 builds the new process with gen_point_weights.py.
 #SBATCH -J g5-gen-version
 set -uo pipefail
 work="${1:?work dir}"; res="${2:?result dir}"; mg="${3:?MadGraph dir}"
 repo="${G5_REPO_DIR:?}"; gen="$repo/bench/generation"
-tarball="${G5_GEN_TARBALL:?}"; grids="${G5_OLD_GRIDS:?}"; : "${G5_PDFSET_DIR:?}"
+no_old="${G5_NO_OLD:-0}"
+tarball="${G5_GEN_TARBALL:?}"; : "${G5_PDFSET_DIR:?}"
+if [ "$no_old" = 1 ]; then grids="$tarball"; else grids="${G5_OLD_GRIDS:?}"; fi
 flags="-O3 -march=znver3 -ffp-contract=off"; acc=0.003
 events="${G5_EVENTS:-17500}"; runs="${G5_RUNS:-132}"; old_seed="${G5_OLD_SEED:-93000003}"; new_seed="${G5_NEW_SEED:-94000003}"
 end=$(( $(date +%s) + ${G5_SECONDS:?seconds of the time limit} ))
@@ -30,6 +33,7 @@ export G5_GEN_KEEP_LOGS=0
 mkdir -p "$work/packs/old" "$work/packs/new"; touch "$work/packs/old/KEEP_LHE" "$work/packs/new/KEEP_LHE" "$work/packs/old/END_FAILED" "$work/packs/new/END_FAILED"
 
 ( # old sample, beside the build
+    [ "$no_old" = 1 ] && { echo "old sample left out (G5_NO_OLD=1)"; exit 0; }
     tar --no-same-owner -xzf "$tarball" -C "$tmp/base" \
         && cat > "$tmp/flags.sh" <<S && G5_MOUNTS="$tmp" image bash "$tmp/flags.sh" > "$res/old_build.log" 2>&1 \
         && bash "$gen/gen_fold_process.sh" "$tmp/flags.tgz" "$grids" "$tmp/old.tgz" > "$res/old_process.log" 2>&1 || { echo "old process not built"; exit 1; }
