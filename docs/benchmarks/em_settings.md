@@ -20,7 +20,7 @@ Nothing on this page is switched on.
 | P16 | `floor1` | 1.006 ± 0.004 | 0.989 | +0.35 ± 0.30 | no saving |
 | P16 | `floor2` | 0.989 ± 0.003 | 0.976 | +0.08 ± 0.29 | saves less than 3% |
 | P16, added later | `born1` | 0.978 ± 0.003 | 0.952 | +0.05 ± 0.32 | saves less than 3% |
-| P16, added later | `born2` | 0.949 ± 0.004 | 0.901 | +0.07 ± 0.30 | not failed by the rule set before, one open point, gate run planned |
+| P16, added later | `born2` | 0.949 ± 0.004 | 0.901 | +0.07 ± 0.30 | gate: no quantity fails, most are unresolved; fails on HCal endcap cells, mostly through cells below the digitisation threshold ([gate run](#result-of-the-gate-run)) |
 | P16 with P08, added later | `born2_cut2` | 0.930 ± 0.003 | 0.864 | -0.47 ± 0.29 | fails with 10,240 events |
 | all | `strong` | 0.797 ± 0.003 | 0.687 | -5.95 ± 0.30 | fails |
 
@@ -32,6 +32,86 @@ processes, so they aren't yet a saving in node time.
 - The step limit of multiple scattering gave no saving, in arms that also changed the model above 100 MeV (see the settings below). With range factor 0.2 it limits 10,800 steps per event in the steel plates instead of 30,700, so it did act. But these are 1% of the electron steps.
 - `split`, the test with the values of today, is bit-identical on the 256 events, at a CPU ratio of 1.000 ± 0.001.
 - `own_msc` has a CPU ratio of 1.003 ± 0.003 and no shift beyond three errors.
+
+### Result of the gate run
+
+We ran the 80-run gate on `born2`, with the [plan](#the-gate-run-of-the-drop-limit) committed before. It has 102,400 paired events (jobs 62972480 and 62988859).
+
+| Check | Outcome |
+|---|---|
+| Gate, 66 quantities after the chain, limit 0.1% | 16 pass, 0 fail, 50 unresolved |
+| Energy above the digitisation threshold in 20 groups of layers | no group fails |
+| Cells of low energy in layer 1 | the HCal endcap fails |
+| Number of HCal endcap cells in the Geant4 output | fails |
+| HCal cells and energy above the threshold at pileup 200 | no quantity fails at 8,000 crossings, a small loss in the endcap is possible |
+
+Both failures come mostly from cells below the digitisation threshold of 250 keV. Of the 11.4 cells per event that the endcap loses, 9.8 are below it. Whether their loss is acceptable is the PI's decision.
+
+#### The gate
+
+Unresolved isn't agreement. Only 24 of the 66 quantities have an error small enough to pass at all. The shift with the most errors is the energy of particle-flow photons, +0.17 ± 0.07%. One
+shift of 2.6 errors among 66 quantities is not unusual.
+
+The test sample also has the 25.5 ns limit and the slab walk, so the gate measures the three changes together. A comparison that was not in the plan uses the earlier sample with the time limit alone as the reference, so the walk and `born2` remain. The count is the same, and the largest shift is 2.2 errors.
+
+#### Layers of the calorimeters
+
+The energy above the threshold has errors from 0.05% to 0.59% per group, as expected. The largest shift is -0.38 ± 0.15%, in layers 21 and up of the HCal endcap. So this check can't show agreement to 0.1%.
+
+Two quantities of the HCal endcap are outside 0.1% by four errors:
+
+| HCal endcap | Shift in % |
+|---|---|
+| all cells in the Geant4 output | -0.28 ± 0.04 |
+| cells of layer 1 below twice the threshold | -0.37 ± 0.07 |
+
+The second one was committed for the drop arms before their physics screen, so `born2` fails that rule. It fails narrowly: the shift minus four errors is 0.101%. The same quantity in the HCal barrel is just inside, with 0.095%. The first one is also outside the three-error rule of the screen, which it had not failed with 30,720 events.
+
+We then split the cells of layer 1 at the threshold. This split was made after seeing the result. Below the threshold the shift is -0.49 ± 0.07%. Between one and two thresholds it is +0.02 ± 0.09%.
+
+#### Below the threshold
+
+This loss was found after seeing the data of the screen. It is reported next to the verdict and isn't part of it. The lost energy is given as a share of all sampled energy in that calorimeter.
+
+| HCal, shift in % | Cells below | Their energy | Lost cells per event | Lost energy, share in % | Cells above |
+|---|---|---|---|---|---|
+| barrel | -0.36 ± 0.06 | -0.50 ± 0.06 | 2.3 | 0.019 | +0.09 ± 0.06 |
+| endcap | -0.60 ± 0.04 | -0.82 ± 0.04 | 9.8 | 0.022 | -0.07 ± 0.04 |
+
+In the ECal we see no such loss beyond two and a half errors.
+
+#### Gate sample at pileup 200
+
+The control passed first: the reference against itself, with other random numbers, over 1,000 crossings (job 62968594). Its largest shift in errors is the endcap energy, -0.104 ± 0.066%. The large shift of the 49 crossings did not come back.
+Nothing failed in the first look, so we went on to the second one (jobs 62979054 and 62999525).
+
+| HCal above the threshold, shift in % | Control, 1,000 | `born2`, 4,000 | `born2`, 8,000 |
+|---|---|---|---|
+| cells, barrel | +0.025 ± 0.138 | +0.044 ± 0.069 | -0.007 ± 0.050 |
+| energy, barrel | -0.086 ± 0.177 | +0.093 ± 0.090 | +0.055 ± 0.065 |
+| cells, endcap | +0.003 ± 0.050 | -0.051 ± 0.024 | -0.050 ± 0.017 |
+| energy, endcap | -0.104 ± 0.066 | -0.069 ± 0.032 | -0.056 ± 0.023 |
+
+- No quantity fails. Not failing isn't a pass.
+- A small real loss in the endcap is possible. The cells are 2.9 errors below zero and the energy 2.4 errors. The two share the same cells, so they are not independent, and the 8,000 crossings contain the first 4,000.
+- An interval of two errors was not in the plan. With it the endcap cells stay inside 0.1%. The endcap energy reaches just beyond it, to -0.102%. The barrel errors are larger: the cells reach -0.107% and the energy +0.185%.
+- For the barrel energy the events are too few to test 0.1%. That would need about 41,000 crossings.
+
+Below the threshold the loss remains with pileup. It was not part of the rule.
+
+| HCal below the threshold, 8,000 crossings, shift in % | Cells | Their energy | Lost cells per crossing |
+|---|---|---|---|
+| barrel | -0.46 ± 0.05 | -0.58 ± 0.05 | 19 |
+| endcap | -0.45 ± 0.02 | -0.62 ± 0.02 | 121 |
+
+#### Limits of this run
+
+- Both samples use `--keep-rule`: particles that stock Geant4 records only for a hit past the window are removed from the reference as well. Their loss was accepted in [decision 0011](../decisions/0011-late-track-limit.md).
+- The time limit is used without `--late-finish hit`, which decision 0011 asks for in new productions. `born2` together with that rule has no gate.
+- In the pileup comparison the signal has the stock reference, so its part holds all three changes. The pileup events have the limit and the slab walk on both sides.
+- One batch of six runs stopped when a container could not start, because of a file system error. We repeated the whole batch. An earlier attempt at the gate (job 62968557) declared the wrong truth rule in its setup, and its check stopped it before any comparison.
+
+The gate, the control, the pools and the comparisons took 46 node-hours, including 2.2 for the failed and cancelled tasks (`sacct`, jobs 62968557, 62968594, 62972480, 62988859, 62979054, 62998727, 62999525 and 63009763).
 
 ### Physics screen
 
@@ -70,9 +150,9 @@ The open point is the HCal. Its endcap has 0.29% fewer cells, just inside the ru
 - Above the threshold we see no shift, at an error of 0.1%. The published cells have passed the digitisation, and the 80-run gate counts those. It would not show the loss below the threshold.
 
 One committed quantity is missing: the energy above the threshold in each group of layers. The tables hold the energy of all cells per group, and the energy above the threshold only per calorimeter, where `born2` has no
-shift beyond two errors. The Geant4 files were on the nodes and are gone, so it is measured in the gate run. Below the threshold lies 0.3% of the energy in the ECal and about 3% in the HCal.
+shift beyond two errors. The Geant4 files were on the nodes and are gone, so we measured it in the [gate run](#result-of-the-gate-run). Below the threshold lies 0.3% of the energy in the ECal and about 3% in the HCal.
 
-The 80-run gate is run as a measurement ([plan](#the-gate-run-of-the-drop-limit)). Whether the loss below the threshold is acceptable is decided separately.
+The 80-run gate was run as a measurement ([plan](#the-gate-run-of-the-drop-limit), [result](#result-of-the-gate-run)). Whether the loss below the threshold is acceptable is decided separately.
 
 In the single particles the response of `born2` agrees with today's within two and a half errors at all eight points. The widths agree within two errors.
 
@@ -291,5 +371,7 @@ rule needs a shift beyond 0.1% by three errors, so it answers a shift of about 0
 | Physics screen, one or more input files per node | `bench/jobs/em_physics_node.sh`, `bench/em_screen.py physics` |
 | Layers and single particles | `bench/jobs/em_layers_node.sh`, `bench/em_layers.py` |
 | Recalibration | `results/em-settings-2026-12-10/layers_62963177/recalibration.py` |
+| Gate run: launchers, verdict, layers, checks per batch | `results/em-settings-2026-12-10/gate_born2/` |
+| Pileup 200 | `bench/jobs/em_pileup_node.sh`, `bench/pileup_overlay.py`, launchers in the same folder |
 
 All tables are in `results/em-settings-2026-12-10/`.
