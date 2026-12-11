@@ -65,4 +65,4 @@ The same two jobs, in opposite order, with 1,024 events per process:
 - The work rises by 1.1 node-ms. This was expected, because fewer threads now run beside an idle neighbour on the same core. The CPU time per event is 1.3% higher for the same reason.
 - The saving is 1.4 node-ms. The prediction was 1.2.
 
-The option is faster on both nodes, so it meets rule 4. The limit for pools with 4,096 events was 1 node-ms of idle time left, and 0.7 is below it. Those pools don't run.
+The option is faster on both nodes, so it meets rule 4 and is part of the official configuration. The official figure goes from 89.3 to 87.6. Of this step 1.4 is measured side by side, because the earlier setting gave 89.0 in these jobs. The limit for pools with 4,096 events was 1 node-ms of idle time left, and 0.7 is below it. Those pools don't run. A pool with single events and 2,048 events per process is queued as job 63023133. It is a measured option and doesn't enter the official figure.
