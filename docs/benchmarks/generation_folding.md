@@ -76,6 +76,94 @@ Every arm uses the build with copied Born evaluations at `-O3 -march=znver3 -ffp
 In all about 8 node-hours for the pilot and 12 with the test. The grid step is set-up cost and is counted apart from the cost per event.
 The grids are less precise than those of the production in all arms, so the costs are compared with the 111 arm of the pilot.
 
+## Result
+
+With the cost of our production grids, 121 and 221 lower the figure of merit by about 5%, at two standard errors. 211 doesn't help. Two seeds are left out of every setting (see [the fault](#a-fault-in-the-pilot)).
+
+| Setting | Merged events | f after merging | Negative S | Negative H | Power | CPU per event, against 111 |
+|---|---|---|---|---|---|---|
+| 111 | 98,546 | 33.69 ± 0.15% | 12.3% | 21.4% | 0.106 | 1 |
+| 211 | 99,982 | 32.96 ± 0.15% | 10.2% | 22.7% | 0.116 | 1.63 |
+| 121 | 99,963 | 32.33 ± 0.15% | 8.3% | 24.1% | 0.125 | 1.62 |
+| 221 | 101,505 | 31.27 ± 0.15% | 6.7% | 24.5% | 0.140 | 2.46 |
+
+Folding removes negative S events, as expected. The share of negative H events rises, because fewer events are left.
+
+| Setting | Generation at production grids, node-ms | Figure of merit | Against 111 | Predicted | Generation at which the setting breaks even |
+|---|---|---|---|---|---|
+| 111 | 23.5 (measured, job 62992446) | 1230 | | | |
+| 211 | 38 | 1253 | +2 ± 3% | -1% | 35 |
+| 121 | 38 | 1164 | -5 ± 2% | -1% | 46 |
+| 221 | 58 | 1178 | -4 ± 2% | +2% | 65 |
+
+The errors are statistical, from f. For the folded settings the generation cost is an estimate: the measured cost of 111 times the ratio of the CPU times per event in the pilot. It assumes that this ratio is the same for grids of production accuracy, which we haven't measured.
+
+- The ratio of the pack times is smaller and would give a gain of 11% for 221. We don't use it: the short packs left a third of the node idle with 111 and less with folding.
+  The CPU time in the production layout corresponds to about 90% of the node.
+- Without leaving out the two seeds the changes are the same within 0.4 points.
+- The second grid step is paid once. At `req_acc = 0.003` it took 74 CPU hours for 111 and 210 for 221. For the production accuracy we expect about 500 CPU hours for 221, some two node-hours.
+- The arm with 441 was stopped after 50 channels, a tenth of all. There f at parton level fell from 37.5% to 34.5%, at ten times the CPU. That is far beyond its break-even.
+
+### Shapes
+
+For some bins we list the effective number of events in the pilot samples, about 100,000 events each. The last two columns are the chain cost per effective event in the bin against 111, with the generation cost used above.
+
+| Quantity | Bin | Effective, 111 | 121 | 221 | Cost, 121 | Cost, 221 |
+|---|---|---|---|---|---|---|
+| Top pT | below 50 GeV | 1531 | 1930 | 2197 | -11 ± 6% | -9 ± 6% |
+| Top pT | 100 to 150 GeV | 2814 | 3211 | 3862 | -1 ± 5% | -5 ± 4% |
+| Top pT | 200 to 300 GeV | 1135 | 1491 | 1446 | -14 ± 6% | +2 ± 8% |
+| HT | 100 to 200 GeV | 1798 | 2159 | 2379 | -6 ± 5% | -2 ± 5% |
+| HT | 300 to 500 GeV | 3710 | 4468 | 5272 | -6 ± 4% | -8 ± 4% |
+| HT | 500 to 800 GeV | 1352 | 1517 | 1604 | 0 ± 7% | +10 ± 8% |
+| Jets | 3 | 1581 | 1746 | 2102 | +2 ± 6% | -2 ± 6% |
+| Jets | 6 or more | 3230 | 3821 | 4595 | -5 ± 4% | -9 ± 4% |
+
+The power itself falls by a factor of two to three towards high HT and many jets. The gain from folding shows no clear trend with any of the three quantities at this precision.
+
+### Physics test
+
+We compared each setting with the 111 arm by decision [0007](../decisions/0007-generation-acceptance.md), on the events of the pilot. None is accepted by the rule as written.
+
+| Setting | Within two standard errors | Beyond |
+|---|---|---|
+| 211 | 16 of 17 | merging survival +1.46 ± 0.30% |
+| 121 | 16 of 17 | merging survival +1.44 ± 0.31% |
+| 221 | 15 of 17 | merging survival +3.00 ± 0.35%, particles with pT of 20 to 50 GeV -2.2 ± 1.1% |
+
+- The merging survival counts events without their sign. Folding writes fewer pairs of positive and negative S events, so the mixture of types changes and this count has to move.
+  The signed count per requested event rises by 18.3 ± 1.6% for 221. From the absolute cross-sections of the grid step we expect 18.5%. The merged cross-section agrees with 111 within its error of 1.4%.
+- The shift of the particles between 20 and 50 GeV is 2.04 standard errors. One such value among 15 is not unusual, but this sample can't exclude a real shift of one to two percent.
+
+Whether the rule should use the signed survival for a setting like this is a decision for the PI. The cross-section already contains the same information.
+
+## A fault in the pilot
+
+Five of the 96 runs with folding ended with a segmentation fault, always with one of two seeds, 91000015 or 92000012. The cause was our restart of the second grid step.
+
+- MadGraph keeps an upper bound for the virtual part of every channel. The second grid step starts it from the stored virtual cross-section and lets it grow by at most a factor of two per point. A start at zero stays at zero.
+- A normal run starts from the first grid step. We started from the finished production grids, and three of the 498 channels have a zero there: the code never updates the sum when the first iteration had no virtual point.
+- With a bound of zero, the event generation accepts every virtual trial, also one without any contribution. As the first event of a job this is a crash, later it can be a wrong event.
+
+Checks on single channel jobs: the unmodified process crashes in the same way, with and without the copied Born evaluations. With the bound of the production grids all the failed jobs end well.
+In 15 other folded jobs, the events of the patched, the unpatched and the unmodified build are identical.
+
+Production can't reach this path, because all its bounds are positive. In the three channels it never generates a virtual event, which is MadGraph's own behaviour and concerns about 0.04% of the absolute cross-section.
+
+About 0.03 to 0.04% of the parton events of the folded settings come from the faulty path. This is small against the statistical errors above.
+`gen_fold_grids.sh` now starts the bound from the first grid step, and `gen_fold_process.sh` refuses grids with a zero bound. `gen_run.sh` ends a run 30 s after a channel job has failed.
+
+## The accuracy of the grids matters for the cost
+
+The 111 arm cost 11.3 node-ms per event in the pilot, and production costs 23.5. The pilot grids come from fewer points, so their upper bounds are lower.
+
+| Grids | Trial points per event | Events above the bound, non-virtual | Virtual |
+|---|---|---|---|
+| Production, `req_acc = 0.001` | 181 | 1.8% | 6.7% |
+| Pilot, `req_acc = 0.003` | 73 | 3.9% | 13.5% |
+
+An event above its bound is written too rarely. So the cheaper grids can distort the sample, and 11.3 is no measurement of a production cost. Less precise grids save more generation time than folding costs, and their effect on the physics would need a study of its own.
+
 ## Other options against negative weights, on paper
 
 None of these was run. MC@NLO-Delta and Born spreading are for the PI to decide about. We scaled published reductions to our sample, separately for each parton multiplicity

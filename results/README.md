@@ -329,3 +329,14 @@ Page: `docs/benchmarks/after_geant4_window.md`. Job script: `bench/jobs/chain_wi
 | Job | Queue, nodes | Content |
 |---|---|---|
 | 62972053 | regular, 1 | Geant4 files with the official options (`geant4.json`), then the changed stages (`new`) and the unchanged ones (`ref`) on them, and the changed stages on files without the window (`nowindow`). All read from the node's `/tmp` |
+
+## generation-folding-2026-12-10
+
+Page: `docs/benchmarks/generation_folding.md`. Job scripts: `bench/jobs/generation_fold_grids_job.sh`, and `bench/jobs/generation_followup_job.sh` with `fold.plan`.
+
+| Job | Queue, nodes | Content |
+|---|---|---|
+| 62998153 | regular, 1 | second grid step for the settings side by side (`grids`). The 441 arm was stopped early, and the job was ended when the other arms were saved |
+| 63009542 | regular, 2 | 16 runs of 7,000 events for 111, 211, 121 and 221 on each node (`runs`, `signs`, `gate_*_pilot.json`). Slurm shows it as failed: five runs ended with a segmentation fault |
+
+`evaluate.py` makes `summary.json` and `evaluate.txt`. `prediction.py` was committed before the first run, `paper_estimates.py` holds the estimates for options that were not run.
