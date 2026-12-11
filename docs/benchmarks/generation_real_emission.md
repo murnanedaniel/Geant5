@@ -1,0 +1,73 @@
+# Faster real-emission matrix elements
+
+WP3, started on 2026-12-11. The question comes from Astra's list of next directions (rank 1), approved by Daniel. Plan and prediction, written before anything is built.
+
+## Question
+
+The real-emission matrix elements are 36% of the CPU of the channel jobs ([task timers](generation_profile.md#ranked-table-by-task)), and one subprocess, gg to ttbar gg (`P0_gg_ttxgg`), holds 89% of the channel CPU.
+The copied Born evaluations ([Born page](generation_born.md)) don't touch this part. How much of it can go, first with results identical in every bit, then with a change that needs the gate?
+
+## What MadGraph does today
+
+- MadGraph has helicity recycling only for leading-order code. In 3.5.17 the option exists only in the leading-order exporter and its interfaces. The exporter of NLO processes has no such option, so neither 3.5.9 nor 3.5.17 uses it for our real emission.
+- The real-emission routine of `P0_gg_ttxgg` (`matrix_1.f`, the process g g to t t~ g g g) loops over 128 helicity combinations. For each combination it calls the HELAS routines below, then sums over 120 colour flows.
+
+| Calls per helicity combination in `matrix_1.f` | Number |
+|---|---|
+| External wavefunctions | 7 |
+| Internal currents | 384 |
+| Amplitudes | 1,890 |
+
+- The only saving in the code is a filter: after the first point it skips helicities that gave zero, and it copies results of helicities found identical at the first point.
+- Every internal current is computed again for every helicity, also when the legs it depends on have the same helicities as before.
+
+## Recorded points and replay
+
+`bench/generation/real/record_patch.py` renames the routine that chooses the real-emission matrix element in one subprocess and adds a wrapper. The wrapper writes the first 2,000 calls of a channel job with the FKS configuration, the strong coupling, the momenta and the result.
+We recorded the event step of the five most expensive channels, the same five as in the [chunk-size question](generation_packed.md#chunk-size-and-the-fixed-cost-of-a-channel-job), with the 3.5.17 process of the [FxFx study](generation_fxfx.md), built with the official flags and the Born copies. That gives 10,000 points.
+
+`replay.f` reads them in their order into a fresh process, sets the coupling and calls the unchanged routine. All 10,000 results are identical to the recorded ones in every bit. One call takes 3.4 ms on a login node.
+
+Profile of the replay of channel 62 (`replay_profile_GF62.txt`):
+
+| Part of the real-emission routine | Share |
+|---|---|
+| Amplitudes (HELAS routines ending in `_0`) | 56.5% |
+| Internal currents | 22.7% |
+| Colour sum and the sums of amplitudes into colour flows (`matrix_1`) | 18.4% |
+| Other subroutines of the real emission | 2.1% |
+| External wavefunctions | 0.3% |
+
+## Bound
+
+`helbound.py` follows every call of the routine and finds which external legs it depends on. With full reuse a call is needed once per distinct helicity setting of its own legs. Today it runs once per helicity combination (`helbound.txt`):
+
+- Currents: 9.8% of today's calls remain in `matrix_1`, between 7.6% and 8.3% in the five smaller routines.
+- Amplitudes depend on all legs, so each one stays at once per helicity.
+- Splitting an amplitude into one wavefunction times the current of the others makes all but a contraction reusable. The 1,890 amplitudes of `matrix_1` then need 389 distinct currents.
+
+In node-ms we assume that the real emission keeps its CPU share of the build before the Born copies, about 9.7 of today's 23.5 node-ms. The colour sum stays as it is in both steps.
+
+| Step | Results | Saving of the real emission, bound | Generation, bound |
+|---|---|---|---|
+| A. Reuse internal currents across helicities | identical in every bit | 20% | 1.9 node-ms |
+| B. A, plus amplitudes as contraction of a reused current | not identical, needs the gate | 60 to 70% | 5.8 to 6.8 node-ms |
+| Nothing left of the HELAS calls | | 80% | 7.8 node-ms |
+
+The range of B comes from the cost of a contraction, which we take as 0.1 to 0.3 of an amplitude call.
+
+## Prediction
+
+- A saves 15 to 20% of the real-emission time in the replay. In the official layout that is 1.0 to 1.8 node-ms. Bookkeeping and memory traffic for the stored currents take part of the bound.
+- B saves 50 to 65% of the real-emission time in the replay. All 10,000 results differ from today's by less than 1e-12 relative, and the gate passes.
+- Generation as a whole goes from 23.5 to between 18 and 20 node-ms with B. The bound for A and B together is 16.7.
+
+## Plan
+
+1. Design of A, reviewed by Astra before it's built: a generator that rewrites the helicity loop of the generated `matrix_n.f`. It keeps each current in a table indexed by the helicities of its own legs and computes it at the first helicity combination that needs it. The change works on the generated code at build time, like the Born copies, and refuses code it doesn't recognise.
+2. Replay of the 10,000 points: every result identical in every bit, and the time per call against the unchanged routine, both on one compute node.
+3. If A holds: the official layout with and without A, opposite order on two nodes, with the events compared as printed.
+4. B only after A, with its own prediction, review and the gate.
+5. Vectorising independent points is a third option. It would keep the arithmetic of each point, but needs new HELAS code, so it waits for the numbers of A and B.
+
+The work uses 3.5.17 if the cost study moves the golden unit there, otherwise 3.5.9. The routines of both versions have the same structure. The budget is 10 node-hours for this and the chunk-size question together, regular queue only.

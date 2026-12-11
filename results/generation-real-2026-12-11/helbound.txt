@@ -1,0 +1,33 @@
+== matrix_1
+legs 7 helicity combinations 128 calls 2281 external 7 currents 384 amplitudes 1890
+all helicities evaluations today 291968 with full reuse 246746 ratio 0.845
+   ext  today      896  reuse       14  ratio 0.016
+   cur  today    49152  reuse     4812  ratio 0.098
+   amp  today   241920  reuse   241920  ratio 1.000
+amplitude split: distinct currents J 389, their evaluations with reuse 5984 (today 241920 amplitude calls), contractions 241920
+   contraction cost 0.1 of a vertex call: vertex work with reuse / today = 0.120
+   contraction cost 0.2 of a vertex call: vertex work with reuse / today = 0.203
+   contraction cost 0.3 of a vertex call: vertex work with reuse / today = 0.286
+last-value cache in the order of the helicity loop: evaluations 277610 of 291968, currents and externals only 35690 of 50048
+== matrix_2
+legs 7 helicity combinations 128 calls 515 external 7 currents 115 amplitudes 393
+all helicities evaluations today 65920 with full reuse 51442 ratio 0.780
+   ext  today      896  reuse       14  ratio 0.016
+   cur  today    14720  reuse     1124  ratio 0.076
+   amp  today    50304  reuse    50304  ratio 1.000
+amplitude split: distinct currents J 165, their evaluations with reuse 2368 (today 50304 amplitude calls), contractions 50304
+   contraction cost 0.1 of a vertex call: vertex work with reuse / today = 0.129
+   contraction cost 0.2 of a vertex call: vertex work with reuse / today = 0.206
+   contraction cost 0.3 of a vertex call: vertex work with reuse / today = 0.282
+last-value cache in the order of the helicity loop: evaluations 61146 of 65920, currents and externals only 10842 of 15616
+== matrix_4
+legs 7 helicity combinations 128 calls 533 external 7 currents 133 amplitudes 393
+all helicities evaluations today 68224 with full reuse 51730 ratio 0.758
+   ext  today      896  reuse       14  ratio 0.016
+   cur  today    17024  reuse     1412  ratio 0.083
+   amp  today    50304  reuse    50304  ratio 1.000
+amplitude split: distinct currents J 138, their evaluations with reuse 2032 (today 50304 amplitude calls), contractions 50304
+   contraction cost 0.1 of a vertex call: vertex work with reuse / today = 0.124
+   contraction cost 0.2 of a vertex call: vertex work with reuse / today = 0.198
+   contraction cost 0.3 of a vertex call: vertex work with reuse / today = 0.272
+last-value cache in the order of the helicity loop: evaluations 63258 of 68224, currents and externals only 12954 of 17920
