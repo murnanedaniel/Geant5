@@ -164,5 +164,6 @@ If the EM share of the CPU time is 5 points higher or lower, the first limit mov
 
 ## Budget
 
-Up to 10 node-hours, GPU regular queue only. Planned: one GPU node for about 2 hours to record and to time the steps (one-thread
-processes on the host cores), and one GPU node for about 1.5 hours of replay. About 3.5 node-hours with a margin for one rerun.
+Up to 10 node-hours. The record and the retimed cost map are Geant4 on CPU cores only, so they run on one CPU node in the
+regular queue (about 1 hour), following the rule that CPU-only work does not go on GPU nodes (2026-12-09). The replay runs on
+one GPU node in the GPU regular queue (about 1 hour). About 2 node-hours with a margin for one rerun of each.
