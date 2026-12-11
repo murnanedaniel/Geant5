@@ -8,12 +8,12 @@ measurement. Research runs are not capped.
 | Stage | node-ms per event today |
 |---|---|
 | Generation | 23.5 |
-| Geant4, with the limit on late tracks | 89.3 |
+| Geant4, with the limit on late tracks | 87.6 |
 | Stages after Geant4 | 13.5 |
-| Chain | 126.3 |
+| Chain | 124.6 |
 | Budget | 36 |
 
-These are the figures of the [hill climb](hill_climb.md) on 2026-12-11. One percent of Geant4 is 0.89 node-ms, 0.71% of the
+These are the figures of the [hill climb](hill_climb.md) on 2026-12-11. One percent of Geant4 is 0.88 node-ms, 0.70% of the
 chain. Many gains below were estimated on the earlier chain of 285.3 node-ms (stage by stage in the table of the section
 "Can any combination reach 36?"). We marked the node-ms figures that rest on it.
 
@@ -129,7 +129,7 @@ reviewer are unverified here unless a source key is given.
 | S15 | Geant4 built with `GEANT4_BUILD_VERBOSE_CODE=OFF`, and with `GEANT4_BUILD_STORE_TRAJECTORY=OFF` if DD4hep truth does not use trajectories | Astra (installation guide, unopened by us) | 0.5% to 2%: the verbose build keeps a counter increment and checks in the transportation of 15.3 million steps per event | bit | two builds, paired timing and the identity gate | 1 debug node | new |
 | S16 | Pair different stages on the two hardware threads of a core (a Geant4 worker with a generation or table worker) | Astra | unknown; complements S01 | bit | fixed inventory of completed events for the pair against two Geant4 workers | 1 debug node | new |
 | S17 | One process per group of eight cores that share a cache (CCD), with the memory of static geometry and cross-section tables on huge pages | Carbon (its TLB figures are from memory, unverified) | 2% to 8%; overlaps S03 and S04 | bit | `perf stat` for data and instruction TLB misses, then one layout run | 1 debug node | new |
-| S18 | Hand out single events to the threads (`/run/eventModulo 1`) in place of batches of 8, so that threads end together | own (WP2) | about 2 node-ms at most, from a calculation of the schedule with measured times per event | bit (target) | identity on 1,024 events, then long pools on two nodes | 3 node-h | running (WP2) ([reason](benchmarks/retrained_profile.md#what-longer-runs-change)) |
+| S18 | Hand out single events to the threads (`/run/eventModulo 1`) in place of batches of 8, so that threads end together | own (WP2) | about 2 node-ms at most, from a calculation of the schedule with measured times per event | bit (target) | identity on 1,024 events, then long pools on two nodes | 3 node-h | done, in the official configuration: 1.4 node-ms less on the mean of two nodes, 0 of 2,048 events differ ([page](benchmarks/single_events.md)) |
 
 ### Geant4: transport and navigation with the same physics
 
@@ -390,7 +390,7 @@ of thousands of events at once. Source C states that standalone runs mix events 
 throughput with fewer tracks. All three reviewers arrived at the same split.
 
 At the earlier figure of 196.3 the CPU pass was about 43% of the CPU, 85 node-ms. At equal node-hour prices the GPU pass and
-its overheads had to cost under 111 node-ms per event to break even. Today the break-even is 89.3 minus the cost of the CPU
+its overheads had to cost under 111 node-ms per event to break even. Today the break-even is 87.6 minus the cost of the CPU
 pass, which nobody has timed on the current stack. With EM at 110 node-ms, a GPU node ten times as fast as a CPU node would
 have saved 99, and the next factor of ten another 10.
 
@@ -490,8 +490,8 @@ overstates. We made it from the earlier figures in the third column and haven't 
 |---|---|---|---|---|---|
 | Generation | 23.5 | 49.6 | about 15 | N01, N09 | N01, copied Born evaluations ([page](benchmarks/generation_born.md)) |
 | After Geant4 | 13.5 | 39.4 | about 15 | R01, R02, R03 | R01 as a cheaper perigee, faster tables ([page](benchmarks/chain_repeat.md)) |
-| Geant4 on CPU nodes | 89.3 | 196.3 | about 95 | P17, P14, S01 and one of the boundary-step ideas | S01, P17, the slab walk (X18), X19, X25, X34, X35, the new profile (S06) and pinning |
-| Chain | 126.3 | 285.3 | about 125 | | |
+| Geant4 on CPU nodes | 87.6 | 196.3 | about 95 | P17, P14, S01 and one of the boundary-step ideas | S01, P17, the slab walk (X18), X19, X25, X34, X35, the new profile (S06), single events (S18) and pinning |
+| Chain | 124.6 | 285.3 | about 125 | | |
 
 Neon's route below that takes the EM showers off the CPU nodes at a price near 10 GPU node-ms per event (U01). Nobody
 has measured that price for this detector. Neon's own budget reaches 32 node-ms by assuming that price and a
