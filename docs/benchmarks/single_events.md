@@ -1,8 +1,10 @@
 # Events handed out one at a time
 
+**Single events save 1.4 node-ms per event with 1,024 events per process, 1.5% of the node time. 2,048 events in the identity tests are bit-identical.**
+
 WP2, started on 2026-12-11. Idea S18 of the [register](../ideas.md). Geant4 gives its threads events in batches of `int(sqrt(events / threads))`. With 1,024 events on 16 threads that is 8 events.
 At the end of a run some threads still have most of a batch to do while the others have no work. This costs 2.9 node-ms per event in the [long pools](retrained_profile.md#what-longer-runs-change).
-`/run/eventModulo 1` hands out one event at a time. It is an option of Geant4 and needs no new code. The prediction and the rules below date from before the first run.
+`/run/eventModulo 1` hands out one event at a time. It is an option of Geant4 and needs no new code. The prediction and the rules date from before the first run.
 
 ## Can the events stay identical?
 
@@ -32,3 +34,35 @@ The expected saving is below the bound, because a thread runs almost twice as fa
 3. If the mean saving is at least 0.5 node-ms, one pool with 2,048 events per process follows.
 4. The option becomes part of the official configuration only if it is faster on both nodes.
 5. All jobs count towards the 25 node-hours of the [profile page](retrained_profile.md).
+
+## Identity
+
+| Job | New events | Events that differ |
+|---|---|---|
+| 63021199 | 1,024 from file 1004 | 0 |
+| 63021200 | 1,024 from file 1006 | 0 |
+
+Both sides ran with 16 processes x 16 threads and the official options, on the DD4hep with a seed per event. The number of events per thread shows batches on one side and single events on the other.
+
+## Time
+
+The same two jobs, in opposite order, with 1,024 events per process:
+
+| | Node time, node-ms per event, each node | Mean |
+|---|---|---|
+| official configuration, batches of 8 | 89.1, 88.9 | 89.0 |
+| single events | 87.7, 87.6 | 87.6 |
+| saving | 1.5, 1.3 | 1.4 |
+
+| Part, node-ms per event, mean of the two nodes | Batches of 8 | Single events |
+|---|---|---|
+| threads at work on events | 82.7 | 83.8 |
+| threads without work at the end of the event loop | 3.0 | 0.7 |
+| start-up and exit | 2.0 | 2.0 |
+| wait for the last process | 1.2 | 1.1 |
+
+- The idle time falls from 3.0 to 0.7 node-ms, and the calculation of the schedule gave 0.65. So the batches were the cause of most of the idle time.
+- The work rises by 1.1 node-ms. This was expected, because fewer threads now run beside an idle neighbour on the same core. The CPU time per event is 1.3% higher for the same reason.
+- The saving is 1.4 node-ms. The prediction was 1.2.
+
+The option is faster on both nodes, so it meets rule 4. The limit for pools with 4,096 events was 1 node-ms of idle time left, and 0.7 is below it. Those pools don't run.
