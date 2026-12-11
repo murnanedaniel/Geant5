@@ -1,0 +1,13 @@
+196 crossings, 39386 minimum-bias events, 200.9 per crossing
+
+safe03: deep_eb=0.3,deep_ee=0.3,deep_hb=0.3,deep_he=0.3
+  ECalBarrel  cells -0.0032(0.0001)  energy -0.0003(0.0000)  cells above -0.0009(0.0001)  energy above -0.0002(0.0000)  cells below -0.0247(0.0008)  energy below -0.0213(0.0008)
+  ECalEndcap  cells -0.0026(0.0001)  energy -0.0003(0.0000)  cells above -0.0008(0.0000)  energy above -0.0002(0.0000)  cells below -0.0244(0.0005)  energy below -0.0224(0.0006)
+  HCalBarrel  cells -0.0074(0.0007)  energy -0.0002(0.0000)  cells above +0.0000(0.0000)  energy above -0.0000(0.0000)  cells below -0.0161(0.0015)  energy below -0.0034(0.0005)
+  HCalEndcap  cells -0.0047(0.0002)  energy -0.0002(0.0000)  cells above -0.0001(0.0000)  energy above -0.0002(0.0000)  cells below -0.0148(0.0005)  energy below -0.0033(0.0003)
+
+all03: born_eb=0.3,born_ee=0.3,born_hb=0.3,born_he=0.3
+  ECalBarrel  cells -0.0066(0.0001)  energy -0.0007(0.0000)  cells above -0.0023(0.0001)  energy above -0.0005(0.0000)  cells below -0.0474(0.0012)  energy below -0.0407(0.0012)
+  ECalEndcap  cells -0.0078(0.0001)  energy -0.0011(0.0000)  cells above -0.0036(0.0001)  energy above -0.0010(0.0000)  cells below -0.0587(0.0008)  energy below -0.0540(0.0009)
+  HCalBarrel  cells -0.2333(0.0040)  energy -0.0357(0.0007)  cells above -0.0195(0.0014)  energy above -0.0084(0.0004)  cells below -0.4824(0.0086)  energy below -0.6022(0.0122)
+  HCalEndcap  cells -0.1571(0.0010)  energy -0.0434(0.0001)  cells above -0.0344(0.0006)  energy above -0.0351(0.0002)  cells below -0.4288(0.0033)  energy below -0.5973(0.0053)

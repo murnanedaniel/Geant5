@@ -27,13 +27,14 @@ echo "$(date +%T) /tmp: $free GB free, $need GB needed for $# runs"
 done > "$res/node_memory_$tag.txt" ) & mon=$!
 trap 'kill $mon 2>/dev/null' EXIT
 bash "$here/window_gate_node.sh" "$res" "$v" "$@"; rc=$?
-out="$top/window_gate"
+marked=0; [ $rc = 7 ] && { marked=7; rc=0; }   # only a check on the options failed: the later steps still run, and the batch fails at the end
+out="$top/window_gate"; lost=0
 for r in "$@"; do
     d="$res/runs/$r"; mkdir -p "$d"
     for f in "$out/cand_g4/run_$r"/{run.json,.done} "$out/cand_chain/runs/$((r - 1000))"/{window.json,pandora_slices.json,digi_provenance.json}; do
-        [ -e "$f" ] && cp "$f" "$d/$(basename "$f" | sed 's/^\.done$/done.txt/')"
+        [ ! -e "$f" ] || cp "$f" "$d/$(basename "$f" | sed 's/^\.done$/done.txt/')" || lost=1
     done
-    [ -e "$out/cand_g4/run_$r/ddsim.log" ] && gzip -c "$out/cand_g4/run_$r/ddsim.log" > "$d/ddsim.log.gz"
+    [ ! -e "$out/cand_g4/run_$r/ddsim.log" ] || gzip -c "$out/cand_g4/run_$r/ddsim.log" > "$d/ddsim.log.gz" || lost=1
 done
 if [ $rc = 0 ]; then
     "$G5_ANALYSIS_PYTHON" "$here/../gate/check_outputs.py" --runs "$@" --events "${G5_REF_EVENTS:-1280}" \
@@ -46,6 +47,8 @@ fi
 kill $mon 2>/dev/null; wait $mon 2>/dev/null
 awk '{if($2>m)m=$2; if($3>s)s=$3; if(f==""||$4<f)f=$4} END{printf "peak memory in use %.0f GB, of it up to %.0f GB shared (/tmp), least free space in /tmp %.0f GB, %d samples\n", m, s, f, NR}' \
     "$res/node_memory_$tag.txt" | tee "$res/node_memory_$tag.summary"
+[ $lost = 0 ] || { echo "a log or record could not be kept"; rc=6; }
+[ $rc = 0 ] && rc=$marked
 [ $rc = 0 ] || { echo "$(date +%T) runs $*: failed, rc=$rc, files stay in $top until the job ends"; exit $rc; }
 case "$top" in /tmp/g5gate_*) rm -rf "$top";; esac
 echo "$(date +%T) runs $*: done, kept in $res"

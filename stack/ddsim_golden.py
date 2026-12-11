@@ -33,6 +33,8 @@ Physics configurations under test (docs/benchmarks/calo_steps.md), off by defaul
                         "/process/em/UseGeneralProcess true" (a ~ is read as a space)
 """
 import argparse
+import json
+import math
 import os
 import sys
 import time
@@ -125,6 +127,9 @@ def parse_args(argv=None):
                     help="standard EM settings under test (docs/benchmarks/em_settings.md): apply, ecal_cut, hcal_cut (mm), "
                          "msc_type, msc_factor, emin (MeV), born for the absorber plates, and cut (mm) for all regions; \"print\" "
                          "changes nothing and prints the cuts in use")
+    ap.add_argument("--drop-census", default=None, metavar="DIR",
+                    help="change nothing, but record what the secondary electrons made in absorber plates deposit (bench/plugin/src/Geant5DropCensus.cpp)")
+    ap.add_argument("--drop-census-emax", type=float, default=3.0, metavar="MEV", help="with --drop-census: highest energy of a candidate")
     ap.add_argument("--ui", action="append", default=[], help="extra Geant4 UI command at configure time")
     ap.add_argument("--hepem", action="store_true",
                     help="e-, e+ and gamma through the G4HepEm tracking manager (G5HepEmTrackingPhysics of bench/hepem)")
@@ -169,7 +174,39 @@ def parse_args(argv=None):
                          "Geant4 tracks e-, e+ and gamma elsewhere")
     ap.add_argument("--celer-ignore", action="append", default=None, metavar="PROCESS",
                     help="with --celeritas: Geant4 process Celeritas may ignore (default CoulombScat)")
-    return ap.parse_args(argv)
+    a = ap.parse_args(argv)
+    # Every event of the output carries the options that differ from their defaults, as the string parameter G5_options. Paths and the numbers of
+    # events and threads are left out. So a production file says with which limits it was made.
+    other = {"input", "output", "events", "skip", "threads", "print_level", "compact", "bench_json", "dump_maps"}
+    a.options_text = json.dumps({k: v for k, v in sorted(vars(a).items())
+                                 if k not in other and v != ap.get_default(k) and not (isinstance(v, str) and "/" in v)})
+    return a
+
+
+def em_settings(text):
+    """The values of --em-settings: (settings for all plates, limits of the drop per calorimeter, the keys of those limits that were given).
+    No limit, cut or factor may be negative, infinite or nan: with nan every comparison in the plugin is false, and electrons of any energy would be dropped."""
+    em = {"apply": 0, "ecal_cut": 0.7, "hcal_cut": 0.7, "msc_type": -1, "msc_factor": 0.04, "emin": 0.0, "born": 0, "cut": 0.0}
+    drop = {k + c: 0.0 for k in ("born_", "deep_") for c in ("eb", "ee", "hb", "he")}
+    drop["factor"] = 1.0
+    chosen = set()
+    if text == "print":
+        return em, drop, chosen
+    for item in text.split(","):
+        key, _, value = item.partition("=")
+        if key in drop:
+            drop[key] = float(value)
+            chosen.add(key)
+        elif key in em:
+            em[key] = type(em[key])(value)
+        else:
+            raise SystemExit("--em-settings: unknown key " + key)
+    numbers = [v for v in list(em.values()) + list(drop.values()) if isinstance(v, float)]
+    if not all(math.isfinite(v) and v >= 0 for v in numbers) or not drop["factor"] > 0:
+        raise SystemExit("--em-settings: limits and cuts have to be finite and not negative, and factor above 0")
+    if chosen and (em["born"] or em["emin"]):
+        raise SystemExit("--em-settings: born_* and deep_* set the drop per calorimeter, without emin and born")
+    return em, drop, chosen
 
 
 def volume_prefixes(option, text):
@@ -236,6 +273,8 @@ def build(a):
 
     sim.printLevel = a.print_level
     sim.ui.commandsConfigure = ["/run/verbose 0", "/event/verbose 0", "/tracking/verbose 0"] + [c.replace("~", " ") for c in a.ui]
+
+    sim.meta.eventParameters = ["G5_options/C=" + a.options_text]
 
     if a.late_observe > 0 and a.late_limit > 0:
         raise SystemExit("--late-observe measures stock transport: not with --late-limit")
@@ -335,15 +374,10 @@ def build(a):
     if a.em_settings and a.slab_check:
         raise SystemExit("--em-settings and --slab-check both need the run action")
     if a.em_settings:
-        em = {"apply": 0, "ecal_cut": 0.7, "hcal_cut": 0.7, "msc_type": -1, "msc_factor": 0.04, "emin": 0.0, "born": 0, "cut": 0.0}
+        em, drop, chosen = em_settings(a.em_settings)
         if a.em_settings != "print":
             if a.hepem:
                 raise SystemExit("--em-settings was not tested with --hepem")
-            for item in a.em_settings.split(","):
-                key, _, value = item.partition("=")
-                if key not in em:
-                    raise SystemExit("--em-settings: unknown key " + key)
-                em[key] = type(em[key])(value)
             if em["cut"] > 0:
                 from g4units import mm
                 sim.physics.rangecut = em["cut"] * mm
@@ -352,6 +386,9 @@ def build(a):
                         em[key] = em["cut"]
             benchlib.g5_em_settings(em["apply"], ctypes.c_double(em["ecal_cut"]), ctypes.c_double(em["hcal_cut"]), em["msc_type"],
                                     ctypes.c_double(em["msc_factor"]), ctypes.c_double(em["emin"]), em["born"])
+            if chosen:
+                benchlib.g5_em_drop((ctypes.c_double * 4)(*(drop["born_" + c] for c in ("eb", "ee", "hb", "he"))),
+                                    (ctypes.c_double * 4)(*(drop["deep_" + c] for c in ("eb", "ee", "hb", "he"))), ctypes.c_double(drop["factor"]))
 
             def setup_em_settings(kernel):
                 from DDG4 import PhysicsList
@@ -361,7 +398,7 @@ def build(a):
 
             sim.physics.setupUserPhysics(setup_em_settings)
         sim.action.run = ("G5EmSettingsRunAction/G5EmSettingsRun", {})
-        if em["born"]:
+        if em["born"] or chosen:
             sim.action.stack = ("G5EmSettingsStackAction/G5EmSettingsStack", {})
     if a.slab_check:
         sim.action.run = ("G5SlabCheckRunAction/G5SlabCheck", {"Prefix": a.slab_check})
@@ -395,6 +432,16 @@ def build(a):
     if a.readout_window > 0 or a.time_output:
         # DDSim adds its output action after these, so it sees the event with the late items removed.
         sim.action.event = ("G5ReadoutAction/G5Readout", {"Window": a.readout_window})
+    if a.drop_census:
+        # After the readout window, so that the cells are those of the output file.
+        if not a.em_settings or a.em_settings == "print":
+            raise SystemExit("--drop-census needs --em-settings with the plate regions, for example ecal_cut=0.7")
+        out = os.path.abspath(a.drop_census)
+        os.makedirs(out, exist_ok=True)
+        sim.action.stack = ("G5DropCensusStackAction/G5DropCensusStack", {"EMax": a.drop_census_emax})
+        sim.action.track = ("G5DropCensusTrackAction/G5DropCensusTrack", {})
+        sim.action.event = ("G5DropCensusEventAction/G5DropCensusEvent", {"OutDir": out})
+        sim.action.run = ("G5DropCensusRunAction/G5DropCensusRun", {"OutDir": out})
     if a.range_census:
         os.makedirs(a.range_census, exist_ok=True)
         sim.action.step = ("G5RangeCensusAction/G5RangeCensus",

@@ -1,0 +1,14 @@
+[17:45:13 nid006035] plugin built, files without a profile: 0, mismatch warnings: 432
+[17:45:24 nid006035] pool gate: 16 x 16, 64 events per process, --input /global/cfs/cdirs/m4958/data/ColliderML/simulation/hard_scatter/ttbar/v1/runs/1187/events.hepmc --seed 118701 --keep-output --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on --late-limit 25.5 --readout-window 25 --steering-arg=--late-finish --steering-arg=hit --steering-arg=--em-settings --steering-arg=deep_eb=0.3,deep_ee=0.3,deep_hb=0.3,deep_he=0.3
+[17:47:58 nid006035] gate node_ms=139.68 loop=93.49 cpu_s=20.110 rss_gb=52.0 dropped=523119020
+16 files, 1024 events, 0 duplicate entries -> /tmp/g5switch/switch.8fqDsN/fp_gate.json
+[17:48:21 nid006035] pool new: 16 x 16, 64 events per process, --input /global/cfs/cdirs/m4958/data/ColliderML/simulation/hard_scatter/ttbar/v1/runs/1187/events.hepmc --seed 118701 --keep-output --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on --late-limit 25.5 --readout-window 25 --steering-arg=--late-finish --steering-arg=hit --steering-arg=--constant-field --steering-arg=on --steering-arg=--em-settings --steering-arg=deep_eb=0.3,deep_ee=0.3,deep_hb=0.3,deep_he=0.3
+[17:51:00 nid006035] new node_ms=130.30 loop=89.12 cpu_s=19.456 rss_gb=52.1 dropped=523119020
+16 files, 1024 events, 0 duplicate entries -> /tmp/g5switch/switch.8fqDsN/fp_new.json
+[17:51:18 nid006035] gate against new: BIT-IDENTICAL
+[17:51:18 nid006035] pool single: 16 x 16, 64 events per process, --input /global/cfs/cdirs/m4958/data/ColliderML/simulation/hard_scatter/ttbar/v1/runs/1187/events.hepmc --seed 118701 --keep-output --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on --late-limit 25.5 --readout-window 25 --steering-arg=--late-finish --steering-arg=hit --steering-arg=--constant-field --steering-arg=on --steering-arg=--ui --steering-arg=/run/eventModulo~1 --steering-arg=--em-settings --steering-arg=deep_eb=0.3,deep_ee=0.3,deep_hb=0.3,deep_he=0.3
+[17:53:49 nid006035] single node_ms=126.97 loop=86.81 cpu_s=19.956 rss_gb=52.1 dropped=523119020
+16 files, 1024 events, 0 duplicate entries -> /tmp/g5switch/switch.8fqDsN/fp_single.json
+[17:54:07 nid006035] gate against single: BIT-IDENTICAL
+[17:54:07 nid006035] identity done, nothing differs
+identity rc=0
