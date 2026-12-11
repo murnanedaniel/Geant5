@@ -57,16 +57,32 @@ Below are some processes, for the non-virtual part only. The file `results/gener
 
 The excess is spread out: the 50 channels with the largest excess hold two thirds of it. The logs don't have the sign of the points above the bound, so the split by sign needs a run with more output.
 
-### Suspected: the stored cross-sections are too low
+### The stored cross-sections are too low
 
-**Status: suspected, under check.** The numbers below come from the logs of one grid step. Independent integrations and a look at the settings are still to come.
+**Status: confirmed in the three channels where we expected a bias, and absent in the fourth, as expected. The size for the full sample is still an estimate from logs.**
+
+We integrated four channels again on the login node (2026-12-11), with the grid of the process fixed, two seeds and ten iterations of equal size. Here every point has an explicit virtual. We give the plain average, in pb.
+
+| Channel | Stored value | By points, old logs | New integration |
+|---|---|---|---|
+| gg to tt, 2 | 5.56 | 7.27 ± 0.56 | 7.76 ± 0.04 |
+| gg to tt, 3 (no effect expected) | 7.88 | 8.02 ± 0.50 | 7.87 ± 0.05 |
+| gu to ttu, 3 | 2.70 | 4.99 ± 0.43 | 6.10 ± 0.14 |
+| gg to ttg, 11 | 11.12 | 14.13 ± 0.71 | 16.3 ± 1.1 |
+
+For channel 2 of gg to tt we also repeated the normal grid step with six new seeds. The code gives 6.89 ± 0.19 pb on average. The same iterations weighted by points give 7.80 ± 0.16 pb.
+
+The MadGraph authors have found the same cause. [MadGraph7 #555](https://github.com/MadGraphTeam/MadGraph7/pull/555), merged on 2026-11-27, weights the iterations of this step by their number of points. They report a shift of 1 to 1.5% for another process.
+The release notes of the 3.5 series don't mention this change up to 3.5.17.
+
+The average virtual times Born goes into the non-virtual part. The explicit virtual events carry only the rest, so the average doesn't make up for missing ones.
 
 The code weights the iterations of the grid step by the inverse of their own errors. An iteration that misses the peaks has a small value and also a small error, so it gets a large weight.
 This would pull the stored absolute cross-section down. The non-virtual part loses 0.5 ± 0.1%. The virtual part loses 26 ± 2%. For the virtual part with two partons it is 41 ± 4%.
 
 The counters of the generation point the same way. The bound can only lower what passes, and the events of the virtual part still let through 289 ± 3 pb, against a stored value of 234 pb.
 
-If this holds, virtual events are written too rarely, by about a quarter. They are 2% of all events and have both signs. Their signed sum is 40 ± 7 pb, so a quarter of it is about 0.5% of the total signed rate.
+With this, virtual events are written too rarely, by about a quarter. They are 2% of all events and have both signs. Their signed sum is 40 ± 7 pb, so a quarter of it is about 0.5% of the total signed rate.
 The share of events with two partons is too low by about 0.8%. A correction costs no computing time, because the sums can be replaced before the generation.
 
 ## First look: is it visible today?
