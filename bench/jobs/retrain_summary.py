@@ -42,7 +42,10 @@ def main():
     a = ap.parse_args()
     rows = []
     for d in a.dirs:
-        rows += [read(f) for f in glob.glob(os.path.join(d, "pool_s[0-9]*_*.json" if a.screen else "pool_[0-9]*_*.json"))]
+        found = glob.glob(os.path.join(d, "pool_s[0-9]*_*.json" if a.screen else "pool_[0-9]*_*.json"))
+        if not found:
+            raise SystemExit("no pools in " + d)
+        rows += [read(f) for f in found]
     rows.sort(key=lambda r: (r["dir"], r["n"]))
     cols = ["dir", "n", "arm", "events", "node", "loop", "work", "idle", "start", "exit", "wait", "cpu", "rss", "node_gb", "rss_end", "wall_min", "mb"]
     print("| " + " | ".join(cols) + " |\n|" + "---|" * len(cols))
@@ -54,6 +57,7 @@ def main():
             mine = [r for r in rows if (r["dir"], r["arm"], r["events"]) == (d, arm, n)]
             base = [r for r in rows if r["dir"] == d and r["arm"] == "base" and r["events"] == min(x["events"] for x in rows)]
             if not base:
+                print("| %s | %s | %d | %d | no base pool | no base pool |" % (d, arm, n, len(mine)))
                 continue
             out = []
             for k in ("node", "cpu"):

@@ -1,10 +1,10 @@
 # New compiler profile, longer runs and the constant field
 
-**Geant4 takes 89.3 node-ms per event with a new compiler profile and the constant field, 5.1% less than before in the same jobs. All events are bit-identical. With 2,048 events per process it
+**Geant4 takes 89.3 node-ms per event with a new compiler profile and the constant field, 5.1% less than before in the same jobs. The 1,024 events of the identity test are bit-identical. With 2,048 events per process it
 takes 87.7, which is a measured option and not the official figure.**
 
 WP2, started on 2026-12-11. Changes to Geant4 that should keep every event bit-identical. The official figure before them is
-93.8 node-ms per event ([timing](window_timing.md)). The prediction and the rules below date from before the first job.
+93.8 node-ms per event ([timing](window_timing.md)). The prediction and the rules below date from before the first job, except for rules 7 and 8 and the paragraph on files in memory. Those were added while the first job ran, before any long pool.
 
 ## The changes
 
@@ -16,7 +16,7 @@ WP2, started on 2026-12-11. Changes to Geant4 that should keep every event bit-i
 2. The [constant field in the solenoid](constant_field.md), with 1.2% less CPU time in its own test, is switched on.
 3. Longer runs: 2,048 or 4,096 events per process in place of today's 1,024.
 
-The training run uses 512 new events, with two threads in each of 128 processes. They are in no timing pool and in no identity test. The old training
+The training run uses 512 new events, with two threads in each of 128 processes. They are in no timing pool and no identity test of this study. An earlier identity test of another build used events of the same file. The old training
 run had 64 golden events and one thread per process.
 
 ## Where the node time goes today
@@ -95,6 +95,9 @@ Job 63010600 built everything and ran the tests. Each comparison has the same 1,
 | base and both, 16 x 16 threads | 0 |
 | base and both, one-thread processes with the timed libraries | 0 |
 
+The DD4hep with a seed per event was used for the threaded comparisons, because a threaded run of the timed DD4hep isn't reproducible. The timed libraries were therefore compared with one thread only.
+Base here has the plugin built from the commit of this job. The earlier runs with 93.8 had an older one.
+
 All files of the benchmark plugin have a profile. In Geant4 135 objects have none, and in DD4hep 129. They belong to parts that this simulation doesn't use, such as `G3toG4` and `DDDigi`.
 
 ## Screen
@@ -130,7 +133,7 @@ Jobs 63013933 and 63013934 ran the same six pools on two nodes, in opposite orde
 | base | 2,048 | 92.2, 92.0 | 92.1 | -2.1%, -2.2% |
 | both | 2,048 | 87.9, 87.6 | 87.7 | -6.7%, -6.9% |
 
-Base agrees with the official 93.8 within 0.4%. The new profile saves 3.3 node-ms, near the upper end of the prediction. The constant field saves 1.3, as predicted.
+Base agrees with the official 93.8 within 0.4%. The new profile saves 3.3 node-ms, near the upper end of the prediction. The constant field saves 1.3 node-ms, as predicted.
 
 ## What longer runs change
 
@@ -146,11 +149,15 @@ Base agrees with the official 93.8 within 0.4%. The new profile saves 3.3 node-m
 - Start-up takes 33 s and the exit 1 s.
 - The idle time at the end doesn't halve. Geant4 gives the events to the threads in batches, and the default batch is the square root of the events per thread. That is 8 events in the shorter
   runs and 11 in the longer ones. The number of events of every thread fits these batches in all pools. A thread that takes the last batch works up to three minutes longer than the others.
-- With the measured times per event, a calculation of the schedule gives 2.7 node-ms of idle time with batches of 8, close to the measured 2.9. With single events it gives 0.65. So `/run/eventModulo 1` could save
-  up to 2 node-ms without longer runs. Threads run faster while their neighbours on the same core are idle, so the real saving is smaller. This is not tested, and the events have to stay identical.
+- With the measured times per event, a [calculation of the schedule](https://github.com/murnanedaniel/Geant5/blob/main/results/retrained-profile-2026-12-11/schedule.py) gives 2.4 to 2.8 node-ms of idle time with the default batches. The measured value is 2.9. With single events it gives about 0.65. So `/run/eventModulo 1` could save
+  about 2 node-ms without longer runs. This is an estimate from a model. Threads run faster while their neighbours on the same core are idle, so the real saving is smaller. This is not tested, and the events have to stay identical.
 
 The second half of a 2,048-event run has the same input events as the first. Away from the end of the run both halves take the same CPU time, with ratios of 0.999 to 1.003 per 256 events. The last events
 of every run are cheaper, because half of the threads on their cores have no work. All steps, tracks and hits double from 1,024 to 2,048 events within 0.5%.
+
+Over the whole run the CPU time per event is higher in the longer runs. The rise is 0.4% to 0.8% in the four pairs of pools. The cheap events at the end are a smaller part of a longer run, which fits the
+comparison of the two halves. Rule 7 asks for a CPU time that doesn't rise, and it makes no exception for this. As written it is not met, although the saving and the memory growth are within their limits.
+Pools with 4,096 events therefore need a decision of the lab lead that goes beyond the rule.
 
 | Resident memory of a process | GiB |
 |---|---|
@@ -167,14 +174,18 @@ The profile belongs to the code. It has to be trained again when Geant4, DD4hep 
 Otherwise the new code is compiled without counts, and the build still succeeds. Identity has to be checked again too, because every training gives another binary.
 
 ```bash
+source bench/jobs/env_perlmutter.sh     # or the file of your site: image, work and scratch directories, Geant4 data
 export T_TAR=<reference build>.tar T_MT_TAR=<the same, DD4hep with a seed per event>.tar       # what the new build is compared with
 export T_NEW_TAR=<dir>/new.tar T_NEW_MT_TAR=<dir>/new-mt.tar T_PLUGINS=<dir>/plugins             # what the job writes
 export B_INPUT=<512 events for the training> I_INPUT=<1,024 other events> G5_INPUT=<golden file> G5_SOURCES=<sources of stack/fetch_sources.sh>
-bench/jobs/retrain_node.sh <result dir> build identity screen
+export G5_EXTRA_MOUNTS=<directories of these files, separated by colons, if they are outside G5_WORK and G5_SCRATCH>
+bash bench/jobs/retrain_node.sh <result dir> build identity screen
 ```
 
 This takes 1.5 hours on one CPU node, of which the two builds and the training are 21 minutes. The steps are in the script: an instrumented build, the training run, and the final build in the same directories with the
 counts. The final build stops if a file of the benchmark plugin has no counts.
+Use new paths for every training. The script writes down what a build was made from, and it stops if the paths hold a build of other code, options or events. This check was added after the build of this page, and was
+tested without a full build.
 
 The training runs the options of the official configuration. `T_EXTRA` adds options to the training and to all pools, and `T_EXTRA_MARK` is a pattern that every worker then has to print. An option
 that becomes official later goes there, for example the limit for secondary electrons.

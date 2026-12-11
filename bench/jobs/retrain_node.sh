@@ -10,7 +10,8 @@
 # T_EXTRA: more options (words) for the training run and all arms, such as a setting that became official after this script was written.
 #   Every worker then has to print the pattern T_EXTRA_MARK.
 # build: instrumented build, training run on B_INPUT, final build. Writes T_NEW_TAR, T_NEW_MT_TAR (DD4hep with a seed per event) and
-#   T_PLUGINS (plain/ and profile/). If all of them exist nothing is built. It needs a node without build directories of an earlier run.
+#   T_PLUGINS (plain/ and profile/). If all of them exist and T_PLUGINS/made_from.txt names the same code, options and input, nothing is built.
+#   It needs a node without build directories of an earlier run.
 # identity: I_ARMS on I_EVENTS events of I_INPUT (seed per event) at 16 x 16, and base against both in one-thread processes with the
 #   libraries that are timed. The first difference stops the job.
 # screen: pools of S_EVENTS events per process in the order S_ORDER.
@@ -48,7 +49,7 @@ patches="$here/stack/patches"
 dd_patches=("$patches"/dd4hep/{sd-collection-id-cache,truth-handler-path-compression,sd-construction-by-name,truth-handler-track-arrays}.patch)
 
 plugin() { # plugin <install dir> [<flags>]: without flags as it was built so far; against the Geant4 and DD4hep of the image
-    ( unset G5_G4_PREFIX G5_DD4HEP_PREFIX G5_PRELOAD G5_PLUGIN_PATH G5_CXX_FLAGS G5_LD_FLAGS G5_CMAKE_EXTRA
+    ( unset G5_G4_PREFIX G5_DD4HEP_PREFIX G5_PRELOAD G5_PLUGIN_PATH G5_CXX_FLAGS G5_LD_FLAGS G5_CMAKE_EXTRA G5_PLUGIN_BUILD_DIR
       [ -z "${2:-}" ] || export G5_CXX_FLAGS="$2" G5_LD_FLAGS="$ld" G5_CMAKE_EXTRA="$lto" G5_PLUGIN_BUILD_DIR=$B/$NEW-plugin
       mkdir -p "$1"; inimage "$here/bench/plugin/build.sh" "$1" ) && echo "$commit" > "$1/commit.txt"
 }
@@ -61,8 +62,16 @@ dd4hep() { # dd4hep <Geant4 prefix> <install prefix> <patches>: always in the sa
         -DCMAKE_INSTALL_PREFIX="$0/odd" -DCMAKE_BUILD_TYPE=Release "-DCMAKE_CXX_FLAGS=$G5_CXX_FLAGS" "-DCMAKE_SHARED_LINKER_FLAGS=$G5_LD_FLAGS" "-DCMAKE_MODULE_LINKER_FLAGS=$G5_LD_FLAGS" \
         && cmake --build "$1/odd-flags" -j 64 && cmake --install "$1/odd-flags" > /dev/null' "$to" $B/$NEW-dd4hep
 }
+made_from() { # what a build is made from: files of the repository, changes that are not committed, options, training events, Geant4 source
+    git -C "$here" rev-parse HEAD:stack HEAD:bench/plugin HEAD:bench/jobs/retrain_node.sh && git -C "$here" status --porcelain -- stack bench/plugin bench/jobs/retrain_node.sh \
+        && git -C "$here" diff HEAD -- stack bench/plugin bench/jobs/retrain_node.sh | sha256sum && echo "${today[*]} ${constant[*]}" && sha256sum < "${B_INPUT:?}" && sha256sum < "${G5_SOURCES:?}/geant4.tar.gz"
+}
 step_build() {
     local t0=$SECONDS p store; store="$(dirname "$T_NEW_TAR")"; mkdir -p "$T_PLUGINS" "$store"
+    made_from > "$res/made_from.txt" || stop "origin of the build"
+    if [ -e "$T_PLUGINS/plain" ] || [ -e "$T_PLUGINS/profile" ] || [ -e "$T_NEW_TAR" ] || [ -e "$T_NEW_MT_TAR" ]; then
+        cmp -s "$res/made_from.txt" "$T_PLUGINS/made_from.txt" || stop "the stored build has another origin, or an unknown one: use new paths for T_NEW_TAR, T_NEW_MT_TAR and T_PLUGINS"
+    else cp "$res/made_from.txt" "$T_PLUGINS/made_from.txt" || stop "origin of the build"; fi
     if [ ! -e "$T_PLUGINS/plain/libGeant5Bench.so" ]; then plugin "$T_PLUGINS/plain" > "$res/build_plugin_plain.log" 2>&1 || stop "plugin"; fi
     if [ -e "$T_NEW_TAR" ] && [ -e "$T_NEW_MT_TAR" ] && [ -e "$T_PLUGINS/profile/libGeant5Bench.so" ]; then stamp "build: already there"; return; fi
     [ ! -e "$T_NEW_TAR" ] && [ ! -e "$T_NEW_MT_TAR" ] && [ ! -e "$T_PLUGINS/profile" ] || stop "only a part of the new build exists"
@@ -75,9 +84,9 @@ step_build() {
     dd4hep $I/${NEW}gen-g4 $I/${NEW}gen-dd4hep "${dd_patches[@]}" > "$res/build_gen_dd4hep.log" 2>&1 || stop "instrumented DD4hep"
     plugin $I/${NEW}gen-plugin "$gen_flags" > "$res/build_gen_plugin.log" 2>&1 || stop "instrumented plugin"
     stamp "instrumented build after $((SECONDS - t0)) s"
-    (cd /tmp/g5build && find . -name '*.gcda' -delete)   # what the builds themselves ran
+    (cd /tmp/g5build && find bo-pgo2-g4 bo-pgo2-dd4hep bo-pgo2-plugin -name '*.gcda' -delete) || stop "counts of the build itself"   # what the builds themselves ran
     # 2. The training run: the options of today with the constant field, two threads per process so that the code of threaded runs is
-    #    covered, 512 events that are in no timing pool and in no identity test.
+    #    covered, 512 events that are in no timing pool and no identity test of this job.
     ( unset G5_CXX_FLAGS G5_LD_FLAGS G5_CMAKE_EXTRA; export G5_G4_PREFIX=$I/${NEW}gen-g4 G5_DD4HEP_PREFIX=$I/${NEW}gen-dd4hep G5_PLUGIN_PATH=$I/${NEW}gen-plugin G5_PRELOAD="$tbb"
       bench throughput --input "${B_INPUT:?}" --result "$res/pool_train.json" --out-dir "$scr/train" --procs 128 --threads 2 --pin compact \
         --events-per-proc 4 --seed 5001 "${today[@]}" "${constant[@]}" --label "profile training" ) > "$res/pool_train.log" 2>&1
@@ -166,8 +175,8 @@ step_killed() {
     ( G5_PRELOAD="$preload" bench throughput --input "$G5_INPUT" --result "$res/pool_killed.json" --out-dir "$scr/killed" --procs 1 --threads 16 --pin compact --events-per-proc 512 \
         --keep-output --seed 3001 "${opts[@]}" > "$res/pool_killed.log" 2>&1 ) &
     local b=$! pid; sleep "${K_SECONDS:-240}"
-    pid="$(pgrep -u "$USER" -f "ddsim_golden.py --output $scr/killed/w000/" | tail -1)"; [ -n "$pid" ] || { stamp "killed: no process found"; wait $b; return; }
-    ls -l "$scr/killed/w000/edm4hep.root" > "$res/killed.txt"; kill -9 "$pid"; wait $b
+    pid="$(pgrep -u "$USER" -f "ddsim_golden.py --output $scr/killed/w000/" | tail -1)"; [ -n "$pid" ] || stop "killed: no process found"
+    ls -l "$scr/killed/w000/edm4hep.root" > "$res/killed.txt"; kill -9 "$pid" || stop "killed: the process was gone"; wait $b
     cat > "$scr/read.py" <<'PY'
 import sys
 import ROOT
@@ -181,7 +190,8 @@ try:
 except Exception as e:
     print("podio:", type(e).__name__, str(e)[:200])
 PY
-    inimage python3 "$scr/read.py" "$scr/killed/w000/edm4hep.root" >> "$res/killed.txt" 2>&1
+    inimage python3 "$scr/read.py" "$scr/killed/w000/edm4hep.root" >> "$res/killed.txt" 2>&1 || stop "killed: $(tail -1 "$res/killed.txt")"
+    grep -q "^events in the tree" "$res/killed.txt" && grep -qE "^(podio:|events podio reads)" "$res/killed.txt" || stop "killed: the file was not tested"
     cat "$res/killed.txt"
 }
 step_pools() {
@@ -199,9 +209,10 @@ step_pools() {
         fi
         pool "$t" 16 16 "$n" "${P_INPUT:-$G5_INPUT}" --same-events --seed 3001 "${keep[@]}"
         if [ -n "${P_OUT:-}" ]; then
-            inimage python3 "$here/bench/gate/readable_events.py" "$n" "$evt/$t"/w*/edm4hep.root > "$res/read_$t.txt" 2>&1 || stop "read check of $t, files left in $evt/$t"
+            inimage python3 "$here/bench/gate/readable_events.py" "$n" "$evt/$t"/w0{00..15}/edm4hep.root > "$res/read_$t.txt" 2>&1 \
+                && grep -q "^READ BACK: 16 of 16 files good" "$res/read_$t.txt" || stop "read check of $t, files left in $evt/$t"
             [ "$(ls "$res/workers_$t" | wc -l)" = 16 ] && [ -s "$res/pool_$t.json" ] && [ -s "$res/logs_$t.txt" ] || stop "summaries of $t, files left in $evt/$t"
-            stamp "$t: $(tail -1 "$res/read_$t.txt"), removing its event files"; rm -f "${evt:?}/${t:?}"/w*/edm4hep.root
+            stamp "$t: $(tail -1 "$res/read_$t.txt"), removing its event files"; rm "${evt:?}/${t:?}"/w0{00..15}/edm4hep.root || stop "removing the files of $t"
         fi
     done
     if [ -n "${P_OUT:-}" ]; then echo "removed: $evt" >> "$P_OUT/left_behind.txt"; fi
