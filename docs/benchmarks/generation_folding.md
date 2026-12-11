@@ -76,6 +76,13 @@ Every arm uses the build with copied Born evaluations at `-O3 -march=znver3 -ffp
 In all about 8 node-hours for the pilot and 12 with the test. The grid step is set-up cost and is counted apart from the cost per event.
 The grids are less precise than those of the production in all arms, so the costs are compared with the 111 arm of the pilot.
 
+What ran differently:
+
+- We stopped the arm with 441 early, to give its cores to the others.
+- The last channels of 221 came from a second worker in the same job, and one channel (gg to ttgg, 81) from a run at `req_acc = 0.01`.
+- Step 3 was done only on the events of step 2.
+- Job 62998153 took 3.7 node-hours and job 63009542 took 4.5.
+
 ## Result
 
 With the cost of our production grids, 121 and 221 lower the figure of merit by about 5%, at two standard errors. 211 doesn't help. Two seeds are left out of every setting (see [the fault](#a-fault-in-the-pilot)).
@@ -101,7 +108,7 @@ The errors are statistical, from f. For the folded settings the generation cost 
 - The ratio of the pack times is smaller and would give a gain of 11% for 221. We don't use it: the short packs left a third of the node idle with 111 and less with folding.
   The CPU time in the production layout corresponds to about 90% of the node.
 - Without leaving out the two seeds the changes are the same within 0.4 points.
-- The second grid step is paid once. At `req_acc = 0.003` it took 74 CPU hours for 111 and 210 for 221. For the production accuracy we expect about 500 CPU hours for 221, some two node-hours.
+- The second grid step is paid once. In the pilot it took 74 CPU hours for 111 and 210 hours with setting 221. For the production accuracy we expect about 500 CPU hours for 221, some two node-hours.
 - The arm with 441 was stopped after 50 channels, a tenth of all. There f at parton level fell from 37.5% to 34.5%, at ten times the CPU. That is far beyond its break-even.
 
 ### Shapes
