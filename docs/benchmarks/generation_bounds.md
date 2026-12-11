@@ -60,7 +60,7 @@ The excess is spread out: the 50 channels with the largest excess hold two third
 ### A second loss: the stored cross-sections are too low
 
 The code weights the iterations of the grid step by the inverse of their own errors. An iteration that misses the peaks has a small value and also a small error, so it gets a large weight.
-This pulls the stored absolute cross-section down. The non-virtual part loses 0.5 ± 0.1% and the virtual part 26 ± 2%. For the virtual part with two partons it is 41 ± 4%.
+This pulls the stored absolute cross-section down. The non-virtual part loses 0.5 ± 0.1%. The virtual part loses 26 ± 2%. For the virtual part with two partons it is 41 ± 4%.
 
 The generation itself confirms this. The bound can only lower what passes, and the events of the virtual part still let through 289 ± 3 pb, against a stored value of 234 pb.
 
