@@ -113,3 +113,41 @@ About a quarter of the node time of these short pools is start-up, so the node-t
 
 One process was killed after 240 s. ROOT recovers a tree with 275 events from its file. The podio reader refuses the file, because the table `podio_metadata` is written only
 at the end. The stages after Geant4 read with podio, so as things are, all events of the process are lost.
+
+## Long pools
+
+Jobs 63013933 and 63013934 ran the same six pools on two nodes, in opposite order. Node time runs from the first start to the last exit.
+
+| Arm | Events per process | Node time, node-ms per event, each node | Mean | Against base, each node |
+|---|---|---|---|---|
+| base | 1,024 | 94.2, 94.1 | 94.1 | |
+| constant | 1,024 | 92.9, 92.8 | 92.9 | -1.4%, -1.3% |
+| profile | 1,024 | 90.8, 90.9 | 90.8 | -3.7%, -3.4% |
+| both | 1,024 | 89.6, 89.0 | 89.3 | -4.9%, -5.3% |
+| base | 2,048 | 92.2, 92.0 | 92.1 | -2.1%, -2.2% |
+| both | 2,048 | 87.9, 87.6 | 87.7 | -6.7%, -6.9% |
+
+Base agrees with the official 93.8 within 0.4%. The new profile saves 3.3 node-ms, near the upper end of the prediction. The constant field saves 1.3, as predicted.
+
+## What longer runs change
+
+| Part, node-ms per event, mean of the two nodes | both, 1,024 events | both, 2,048 events |
+|---|---|---|
+| threads at work on events | 83.4 | 83.8 |
+| threads without work at the end of the event loop | 2.9 | 2.0 |
+| start-up and exit | 2.0 | 1.0 |
+| wait for the last process | 1.0 | 0.9 |
+| node time | 89.3 | 87.7 |
+
+- Twice the events save 1.6 node-ms with the new build and 2.0 with base. We predicted 2.9, so the prediction was too high.
+- Start-up takes 33 s and the exit 1 s.
+- The idle time at the end doesn't halve. Geant4 gives the events to the threads in batches, and the default batch is the square root of the events per thread. It is 8 events for 1,024
+  and 11 for 2,048. The number of events of every thread fits these batches in all pools. A thread that takes the last batch works up to three minutes longer than the others.
+- With the measured times per event, a calculation of the schedule gives 2.7 node-ms of idle time with batches of 8, close to the measured 2.9. With single events it gives 0.65. So `/run/eventModulo 1` could save
+  up to 2 node-ms without longer runs. Threads run faster while their neighbours on the same core are idle, so the real saving is smaller. This is not tested, and the events have to stay identical.
+
+The second half of a 2,048-event run has the same input events as the first. Away from the end of the run both halves take the same CPU time, with ratios of 0.999 to 1.003 per 256 events. The last events
+of every run are cheaper, because half of the threads on their cores have no work. All steps, tracks and hits double from 1,024 to 2,048 events within 0.5%.
+
+Memory: a process holds 4.8 GiB after 1,024 events and 5.1 to 5.2 after 2,048. A straight line through the second half gives 5.8 to 6.0 GiB at 4,096 events, and 6.8 for the worst process. The peak use of
+the node was 257 GiB with 2,048 events, event files included.
