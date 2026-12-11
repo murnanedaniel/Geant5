@@ -12,7 +12,8 @@
 // drawn on the thread since the previous call of the stepping action, for any track. That is the step itself, the walk before
 // it, and for the first step of a track the start of the track. Without the library draws is -1.
 // Track start kinds: 0 born in a region from a parent that is a calorimeter e-, e+ or photon; 1 born in a region from another
-// parent (a root); 2 entered a region from outside (a root). Kind 3 is the end of a track that had a recorded step.
+// parent (a root); 2 entered a region from outside for the first time (a root); 4 came back into a region after leaving it.
+// Kind 3 is the end of a track that had a recorded step.
 #include <DDG4/Factories.h>
 #include <DDG4/Geant4SteppingAction.h>
 #include <DDG4/Geant4TrackingAction.h>
@@ -64,12 +65,12 @@ namespace dd4hep::sim {
     static_assert(sizeof(TrackRec) == 40 + 8 * 8);
 
     struct Totals {
-      std::atomic<long> steps{0}, secs{0}, starts[3]{}, ends{0}, draws{0};
+      std::atomic<long> steps{0}, secs{0}, starts[5]{}, ends{0}, draws{0};
       std::atomic<bool> used{false}, counted{false};
       ~Totals() {
         if (used)
-          std::printf("G5_STEP_RECORD steps=%ld secondaries=%ld born_from_calo_em=%ld roots_born=%ld roots_entered=%ld ends=%ld draws=%ld counter=%d\n",
-                      steps.load(), secs.load(), starts[0].load(), starts[1].load(), starts[2].load(), ends.load(), draws.load(), int(counted.load()));
+          std::printf("G5_STEP_RECORD steps=%ld secondaries=%ld born_from_calo_em=%ld roots_born=%ld roots_entered=%ld reentered=%ld ends=%ld draws=%ld counter=%d\n",
+                      steps.load(), secs.load(), starts[0].load(), starts[1].load(), starts[2].load(), starts[4].load(), ends.load(), draws.load(), int(counted.load()));
       }
     };
     Totals& totals() { static Totals t; return t; }
@@ -168,20 +169,22 @@ namespace dd4hep::sim {
       s.out.start(m_prefix);
       totals().used = true;
       s.lastStep = 0; s.calls = 0; s.recorded = 0;
-      s.inCalo = s.inside(t->GetVolume());
+      s.inCalo = t->GetVolume() && s.inside(t->GetVolume());
       if (!s.inCalo) return;
       const int kind = s.caloEm.count(t->GetParentID()) ? 0 : 1;
       s.caloEm.insert(t->GetTrackID());
       totals().starts[kind].fetch_add(1, std::memory_order_relaxed);
+      // G4Track::GetMaterialCutsCouple reads the step of the track, which the tracking managers set only after this action.
       Out::put(s.out.tracks, trackRec(s, t, kind, t->GetPosition(), t->GetMomentumDirection(), t->GetGlobalTime(), t->GetKineticEnergy(),
-                                      t->GetVolume(), t->GetMaterialCutsCouple()));
+                                      t->GetVolume(), t->GetVolume()->GetLogicalVolume()->GetMaterialCutsCouple()));
     }
     void end(const G4Track* t) override {
       State& s = state();
       if (!em(t) || s.recorded == 0) return;
       totals().ends.fetch_add(1, std::memory_order_relaxed);
+      const G4VPhysicalVolume* pv = t->GetVolume();   // none if the track left the world
       Out::put(s.out.tracks, trackRec(s, t, 3, t->GetPosition(), t->GetMomentumDirection(), t->GetGlobalTime(), t->GetKineticEnergy(),
-                                      t->GetVolume(), t->GetMaterialCutsCouple()));
+                                      pv, pv ? pv->GetLogicalVolume()->GetMaterialCutsCouple() : nullptr));
     }
   };
 
@@ -208,11 +211,11 @@ namespace dd4hep::sim {
       s.lastStep = number;
       ++s.calls;
       const bool in = s.inside(a->GetPhysicalVolume());
-      if (in && !s.inCalo) {   // entered a region from outside: a root
+      if (in && !s.inCalo) {   // entered a region from outside: a root the first time, kind 4 when it comes back
         s.newEvent();
-        s.caloEm.insert(t->GetTrackID());
-        totals().starts[2].fetch_add(1, std::memory_order_relaxed);
-        Out::put(s.out.tracks, trackRec(s, t, 2, a->GetPosition(), a->GetMomentumDirection(), a->GetGlobalTime(), a->GetKineticEnergy(),
+        const int kind = s.caloEm.insert(t->GetTrackID()).second ? 2 : 4;
+        totals().starts[kind].fetch_add(1, std::memory_order_relaxed);
+        Out::put(s.out.tracks, trackRec(s, t, kind, a->GetPosition(), a->GetMomentumDirection(), a->GetGlobalTime(), a->GetKineticEnergy(),
                                         a->GetPhysicalVolume(), a->GetMaterialCutsCouple()));
       }
       s.inCalo = in;
