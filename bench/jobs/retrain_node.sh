@@ -14,12 +14,15 @@
 # screen: pools of S_EVENTS events per process in the order S_ORDER.
 # killed: one process is killed in the middle of its run, to see what can be read from its file.
 # pools: the long pools. P_ORDER has <arm>:<events per process>. P_INPUT has at least that many events (bench/repeat_events.py).
-# Event files stay in G5_SCRATCH on the node and are removed pool by pool.
+# Event files stay in G5_SCRATCH on the node and are removed pool by pool. /tmp of a node is memory, so they count against its 503 GiB:
+#   a long pool is refused if its files, its processes (P_RSS_GB each) and 25 GiB for the system would need more than 400 GiB.
+#   P_OUT: a directory on a file system that is not memory, for the files of the long pools. Writing there is then part of the time.
 res="${1:?result dir}"; shift; here="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"; mkdir -p "$res" "${G5_SCRATCH:?}"
 source "$here/bench/jobs/node_setup.sh"
 : "${T_TAR:?}" "${T_MT_TAR:?}" "${T_NEW_TAR:?}" "${T_NEW_MT_TAR:?}" "${T_PLUGINS:?}" "${G5_INPUT:?}"
 I=/tmp/g5install S=/tmp/g5src B=/tmp/g5build NEW=bo-pgo2; mkdir -p $I $S $B
 scr="$(mktemp -d "$G5_SCRATCH/retrain.XXXXXX")"; trap 'rm -rf "${scr:?}"' EXIT
+evt="$scr"   # where the pools write; never removed as a whole, unlike $scr
 tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
 stop() { stamp "STOPPED: $*"; exit 1; }
 commit="$(git -C "$here" rev-parse HEAD)"
@@ -97,7 +100,7 @@ step_build() {
 }
 
 all_ok() { python3 -c 'import json,sys; sys.exit(json.load(open(sys.argv[1]))["pool"]["all_ok"] is not True)' "$res/pool_$1.json"; }
-keep_logs() { (cd "$scr/$1" && grep -HE "G5_(WINDOW|READOUT|NULLFIELD|SLAB_WALK [gn].*tracks|ELECTRON_MANAGER|ZERO_FIELD|CONSTANT_FIELD|LIBS|DDSIM_DONE)" w*/log.txt) | cut -c1-300 > "$res/logs_$1.txt"; }
+keep_logs() { (cd "$evt/$1" && grep -HE "G5_(WINDOW|READOUT|NULLFIELD|SLAB_WALK [gn].*tracks|ELECTRON_MANAGER|ZERO_FIELD|CONSTANT_FIELD|LIBS|DDSIM_DONE)" w*/log.txt) | cut -c1-300 > "$res/logs_$1.txt"; }
 unpack() { local d; for d in $(tar -tf "$1" | cut -d/ -f1 | sort -u); do [ -d "$I/$d" ] || tar -xf "$1" -C $I "$d" || stop "unpacking $1"; done; }
 arm() { # arm <name> [mt]: sets the build, the plugin and the options
     local b=$NEW p=profile; opts=("${today[@]}"); con=no
@@ -108,13 +111,13 @@ arm() { # arm <name> [mt]: sets the build, the plugin and the options
 }
 pool() { # pool <tag> <processes> <threads> <events per process> <input> <more options of bench.py>: the arm that was set last
     local t="$1" p="$2" th="$3" n="$4" in="$5" d; shift 5
-    G5_PRELOAD="$preload" bench throughput --input "$in" --result "$res/pool_$t.json" --out-dir "$scr/$t" --procs "$p" --threads "$th" --events-per-proc "$n" --pin compact \
+    G5_PRELOAD="$preload" bench throughput --input "$in" --result "$res/pool_$t.json" --out-dir "$evt/$t" --procs "$p" --threads "$th" --events-per-proc "$n" --pin compact \
         "${opts[@]}" "$@" --label "retrained profile $t" > "$res/pool_$t.log" 2>&1   # it removes the event files, unless --keep-output is given
     keep_logs "$t"
-    all_ok "$t" || { tail -qn 3 "$scr/$t"/w*/log.txt | head -40; stop "pool $t failed"; }
+    all_ok "$t" || { tail -qn 3 "$evt/$t"/w*/log.txt | head -40; stop "pool $t failed"; }
     [ "$(grep -c "G5_LIBS geant4=$G5_G4_PREFIX/lib dd4hep=$G5_DD4HEP_PREFIX/lib" "$res/logs_$t.txt")" = "$p" ] || stop "pool $t: other libraries"
     python3 "$here/bench/gate/window_arms.py" arm "$res/logs_$t.txt" --exact yes --window yes --rule hit --constant "$con" --workers "$p" > "$res/arm_$t.txt" 2>&1 || stop "pool $t: $(tail -1 "$res/arm_$t.txt")"
-    mkdir -p "$res/workers_$t"; for d in "$scr/$t"/w*/; do cp "$d/bench.json" "$res/workers_$t/$(basename "$d").json" || stop "pool $t: no bench.json"; done
+    mkdir -p "$res/workers_$t"; for d in "$evt/$t"/w*/; do cp "$d/bench.json" "$res/workers_$t/$(basename "$d").json" || stop "pool $t: no bench.json"; done
     stamp "$t $(python3 -c 'import json,sys
 d=json.load(open(sys.argv[1])); p=d["pool"]; w=d["workers"]; m=lambda k: sum(x[k] for x in w)/len(w)
 print("node_ms=%.1f loop=%.1f cpu_s=%.3f rss_gb=%.1f start_s=%.1f exit_s=%.1f" % (3.6e6/p["events_per_node_hour_outer"], p["node_ms_per_event_steady"], p["cpu_s_per_event_loop"], p["peak_sum_worker_rss_gb"], m("startup_wall_s"), m("exit_wall_s")))' "$res/pool_$t.json")"
@@ -172,9 +175,12 @@ PY
     cat "$res/killed.txt"
 }
 step_pools() {
-    local x a n k=0 t
+    local x a n k=0 t need; evt="${P_OUT:-$scr}"; mkdir -p "$evt"
     for x in ${P_ORDER:?}; do
         a="${x%:*}" n="${x#*:}"; k=$((k + 1)); t="${k}_${a}_$n"; arm $a
+        if [ -z "${P_OUT:-}" ]; then
+            need=$((25 + 16 * ${P_RSS_GB:-6} + 16 * n * 5 / 1074)); [ "$need" -le 400 ] || stop "pool $t would need $need GiB of memory with its files in /tmp"
+        fi
         pool "$t" 16 16 "$n" "${P_INPUT:-$G5_INPUT}" --same-events --seed 3001
     done
     stamp "pools done"

@@ -43,6 +43,11 @@ without work are inside the event-loop figure. The wait for the last process was
 Memory: the resident memory of a process was 4.78 GiB after 1,024 events. It still grew by 0.8 MB per event, more slowly than before. We expect 5.2 to 5.6 GiB
 after 2,048 events. After 4,096 we expect 5.6 to 7.3 GiB. That is at most 117 GiB for the 16 processes of a node.
 
+The event files count as memory too, because `/tmp` of the CPU nodes is a `tmpfs`. In the two pools above the peak use of the node was 170 and 171 GiB, of which the files were 76. With
+4,096 events per process the files alone would take 303 GiB. Processes and system bring the sum to as much as 444 of the 503 GiB, which is too close to the limit.
+Each process writes one file until it ends, so no file can be moved away earlier. The pool with 4,096 events therefore runs only after the one with
+2,048 has shown how the memory grows, and with its files written to the scratch file system.
+
 A process that dies is expected to lose all its events, because the event file is completed only at the end of the run. One process is killed in the job to test this.
 
 ## Arms
