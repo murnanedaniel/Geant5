@@ -80,7 +80,7 @@ diff --git a/DDG4/edm4hep/Geant4Output2EDM4hep.cpp b/DDG4/edm4hep/Geant4Output2E
    saveRun(run);
    saveFileMetaData();
  
-@@ -298,18 +337,69 @@
+@@ -298,18 +337,70 @@
  }
  
  void Geant4Output2EDM4hep::saveFileMetaData() {
@@ -137,8 +137,9 @@ diff --git a/DDG4/edm4hep/Geant4Output2EDM4hep.cpp b/DDG4/edm4hep/Geant4Output2E
 +  std::fprintf(stdout, "G5_CHUNK closed file=%s.chunk%04d.root events=%zu\n", m_chunkBase.c_str(), m_chunk, m_eventsInFile);
 +  std::fflush(stdout);
 +  ++m_chunk;
-+  // Test setting for the kill test: wait between closing a chunk and opening the next
-+  if ( const char* pause = std::getenv("G5_CHUNK_TEST_PAUSE_S") )
++  // Test setting for the kill test: after the third closed chunk, wait before the next is opened (the lock is held)
++  const char* pause = std::getenv("G5_CHUNK_TEST_PAUSE_S");
++  if ( pause && m_chunk == 3 )
 +    std::this_thread::sleep_for(std::chrono::duration<double>(std::atof(pause)));
 +}
 +
@@ -152,7 +153,7 @@ diff --git a/DDG4/edm4hep/Geant4Output2EDM4hep.cpp b/DDG4/edm4hep/Geant4Output2E
      m_frame.put( std::move(m_particles), "MCParticles");
      for (auto it = m_trackerHits.begin(); it != m_trackerHits.end(); ++it)   {
        m_frame.put( std::move(it->second), it->first);
-@@ -319,6 +409,8 @@
+@@ -319,6 +410,8 @@
        m_frame.put( std::move(calorimeterHits.second), colName + "Contributions");
      }
      m_file->writeFrame(m_frame, m_section_name);

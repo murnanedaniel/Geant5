@@ -128,15 +128,15 @@ keep_logs() { (cd "$evt/$1" && grep -HE "G5_(WINDOW|READOUT|NULLFIELD|SLAB_WALK 
 unpack() { local d; for d in $(tar -tf "$1" | cut -d/ -f1 | sort -u); do [ -d "$I/$d" ] || tar -xf "$1" -C $I "$d" || stop "unpacking $1"; done; }
 arm() { # arm <name> [mt]: sets the build, the plugin and the options
     local b=$NEW p=profile; opts=("${today[@]}"); con=no
-    [ "$1" != newon ] && [ "$1" != chunks ] || [ -n "${T_EXTRA:-}" ] || stop "arm $1 needs T_EXTRA"
-    case "$1" in base | constant) b="$OLD" p=plain ;; library) p=plain ;; official) b="$OLD" ;; profile | both | single | newoff | newon | chunks) ;; *) stop "unknown arm $1" ;; esac
-    case "$1" in constant | both | single | official | newoff | newon | chunks) opts+=("${constant[@]}"); con=yes ;; esac
-    batch=default; case "$1" in single | official | newoff | newon | chunks) opts+=(--steering-arg=--ui "--steering-arg=/run/eventModulo~1"); batch=1 ;; esac
+    case "$1" in newon | chunks | chunkoff) [ -n "${T_EXTRA:-}" ] || stop "arm $1 needs T_EXTRA" ;; esac
+    case "$1" in base | constant) b="$OLD" p=plain ;; library) p=plain ;; official) b="$OLD" ;; profile | both | single | newoff | newon | chunks | chunkoff) ;; *) stop "unknown arm $1" ;; esac
+    case "$1" in constant | both | single | official | newoff | newon | chunks | chunkoff) opts+=("${constant[@]}"); con=yes ;; esac
+    batch=default; case "$1" in single | official | newoff | newon | chunks | chunkoff) opts+=(--steering-arg=--ui "--steering-arg=/run/eventModulo~1"); batch=1 ;; esac
     case "$1" in official | newoff) ex=0 ;; *) ex="$extra_on"; opts+=("${extra[@]}") ;; esac
     export G5_G4_PREFIX="$I/$b-g4" G5_DD4HEP_PREFIX="$I/$b-dd4hep${2:-}" G5_PLUGIN_PATH="$T_PLUGINS/$p"
-    if [ "$1" = chunks ]; then   # newon with the DD4hep of step chunkbuild, writing closed chunks of C_EVENTS_PER_FILE events
-        export G5_DD4HEP_PREFIX="$I/$b-dd4hepchunk${2:-}"; opts+=(--steering-arg=--events-per-file "--steering-arg=${C_EVENTS_PER_FILE:?}")
-    fi
+    # chunks: newon with the DD4hep of step chunkbuild, writing closed chunks of C_EVENTS_PER_FILE events. chunkoff: the same DD4hep, one file.
+    case "$1" in chunks | chunkoff) export G5_DD4HEP_PREFIX="$I/$b-dd4hepchunk${2:-}" ;; esac
+    [ "$1" != chunks ] || opts+=(--steering-arg=--events-per-file "--steering-arg=${C_EVENTS_PER_FILE:?}")
     if [ "$1" = official ]; then export G5_PLUGIN_PATH="${T_OLD_PLUGIN:?}"; fi
     preload="$(ls "$G5_G4_PREFIX"/lib/libG4*.so | paste -sd:):$tbb"   # only for the simulation
 }
@@ -223,7 +223,7 @@ PY
 chunk_checks() { # chunk_checks <dir of a pool> <tag> <events per worker> [--closed-only]: chunk_check.py on every worker, in parallel
     local d="$1" t="$2" n="$3"; shift 3
     inimage bash -c 'ls -d "$0"/w*/ | xargs -P 32 -I{} sh -c "python3 $1/chunk_check.py {} $2 $3 > {}chunk_check.txt 2>&1; echo \$? > {}chunk_check.rc"' \
-        "$d" "$here/bench/gate" "$C_EVENTS_PER_FILE" "$([ "$n" = - ] && echo "${1:---closed-only}" || echo "--events $n")"
+        "$d" "$here/bench/gate" "$C_EVENTS_PER_FILE" "$([ "$n" = - ] && echo "${1:---closed-only}" || echo "--events=$n")"
     for w in "$d"/w*/; do mkdir -p "$res/chunks_$t"; cp "$w/chunk_check.txt" "$res/chunks_$t/$(basename "$w").txt"
         [ "$(cat "$w/chunk_check.rc")" = 0 ] || stop "chunks of $t/$(basename "$w"): $(tail -1 "$w/chunk_check.txt")"; done
     stamp "$t: chunks good in $(ls -d "$d"/w*/ | wc -l) workers"
@@ -264,9 +264,9 @@ step_chunkkill() { # one process of 16 threads, 512 events of I_INPUT, chunks of
           G5_PRELOAD="$preload" bench throughput --input "${I_INPUT:?}" --result "$res/pool_kill_$k.json" --out-dir "$scr/kill_$k" --procs 1 --threads 16 --pin none \
             --events-per-proc 512 --seed 100401 --keep-output "${opts[@]}" --label "chunk kill $k" > "$res/pool_kill_$k.log" 2>&1 ) & b+=($!)
     done
-    for k in write rotate; do   # three closed chunks, then for "write" 30 s more, for "rotate" at once: the writer is in its pause
+    for k in write rotate; do   # three closed chunks, then for "write" 10 s more, for "rotate" at once: the writer is in its pause
         until [ "$(grep -c "G5_CHUNK closed" "$scr/kill_$k/w000/log.txt" 2>/dev/null)" -ge 3 ]; do sleep 5; [ $SECONDS -lt 7200 ] || stop "kill $k: no third chunk"; done
-        [ $k = rotate ] || sleep 30
+        [ $k = rotate ] || sleep 10
         pid="$(pgrep -u "$USER" -f "ddsim_golden.py --output $scr/kill_$k/w000/" | tail -1)"; [ -n "$pid" ] || stop "kill $k: no process"
         grep "G5_CHUNK closed" "$scr/kill_$k/w000/log.txt" > "$res/kill_${k}_closed.txt"; ls -l "$scr/kill_$k/w000/" > "$res/kill_${k}_files.txt"
         kill -9 "$pid" || stop "kill $k: the process was gone"; stamp "kill $k: killed after $(wc -l < "$res/kill_${k}_closed.txt") closed chunks"

@@ -41,13 +41,15 @@ Nothing changes in Geant4 or in the event loop. Downstream, a run of the product
 
 ## Tests
 
-1. Identity: the official layout on the DD4hep with a seed per event, on the events of `1004.hepmc`, with chunks of 128 events, against
-   the same pool without chunks. Every event must be bit-identical, compared by event number (`bench/gate/by_event_number.py`), and every event must be in
+1. Identity: the official layout on the DD4hep with a seed per event, on 1,024 events of `1004.hepmc`, with chunks of 10 events, against
+   the same pool without chunks. Each process has 64 events, so its last chunk holds 4. Every event must be bit-identical, compared by event number (`bench/gate/by_event_number.py`), and every event must be in
    exactly one chunk.
 2. Kill: one process of 16 threads with 512 events and chunks of 64 is killed with `SIGKILL` after it has closed at least three chunks.
-   Every closed chunk must read back with all its events, and the events must be identical to those of the identity run.
+   Every closed chunk must read back with all its events, and the events must be identical to those of a run of the same process that
+   isn't killed. The seed of an event depends on its place in the input of its process, so the identity run can't serve as reference.
 3. Pools: two nodes in opposite order, 32,768 events per node each way. One arm is today's official layout, two pools of 1,024 events per
-   process one after the other. The other is one pool of 2,048 events per process with chunks of 512.
+   process one after the other. The other is one pool of 2,048 events per process with chunks of 512. A third arm has 2,048 events per
+   process on the same DD4hep without chunks. The chunks are checked after their pool, outside the timed part.
 
 ## Prediction
 
@@ -90,7 +92,7 @@ Astra (gpt-6.3-astra) reviewed the design on 2026-12-11 before anything was buil
    - Identity: both arms read the same input slices, so `by_event_number.py` compares every event, without `--events-per-file`. The counts
      must be exact, with no event twice. A chunk size that doesn't divide the events leaves a partial last chunk, and the test uses one.
    - Kill: two kills, one while events are written and one inside the rotation. For the second, a test setting
-     (`G5_CHUNK_TEST_PAUSE_S`, off by default) makes the writer wait between closing a chunk and opening the next. Every closed chunk is
+     (`G5_CHUNK_TEST_PAUSE_S`, off by default) makes the writer wait after the third closed chunk, before the next is opened. Every closed chunk is
      compared with the fingerprints of the identity reference and must hold the cell ID encodings. `readable_events.py` reads only a few
      events and no metadata, so these checks are new.
    - The pools get a third arm, 2,048 events per process without chunks, to show the cost of the rotation by itself.
