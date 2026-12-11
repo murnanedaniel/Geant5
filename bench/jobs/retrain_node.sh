@@ -10,7 +10,7 @@
 # T_EXTRA: more options (words) for the training run and all arms, such as a setting that became official after this script was written.
 #   Every worker then has to print the pattern T_EXTRA_MARK.
 # build: instrumented build, training run on B_INPUT, final build. Writes T_NEW_TAR, T_NEW_MT_TAR (DD4hep with a seed per event) and
-#   T_PLUGINS (plain/ and profile/). If all of them exist and T_PLUGINS/made_from.txt names the same code, options and input, nothing is built.
+#   T_PLUGINS (plain/ and profile/). It stops if one of them exists.
 #   It needs a node without build directories of an earlier run.
 # identity: I_ARMS on I_EVENTS events of I_INPUT (seed per event) at 16 x 16, and base against both in one-thread processes with the
 #   libraries that are timed. The first difference stops the job.
@@ -62,19 +62,11 @@ dd4hep() { # dd4hep <Geant4 prefix> <install prefix> <patches>: always in the sa
         -DCMAKE_INSTALL_PREFIX="$0/odd" -DCMAKE_BUILD_TYPE=Release "-DCMAKE_CXX_FLAGS=$G5_CXX_FLAGS" "-DCMAKE_SHARED_LINKER_FLAGS=$G5_LD_FLAGS" "-DCMAKE_MODULE_LINKER_FLAGS=$G5_LD_FLAGS" \
         && cmake --build "$1/odd-flags" -j 64 && cmake --install "$1/odd-flags" > /dev/null' "$to" $B/$NEW-dd4hep
 }
-made_from() { # what a build is made from: files of the repository, changes that are not committed, options, training events, Geant4 source
-    git -C "$here" rev-parse HEAD:stack HEAD:bench/plugin HEAD:bench/jobs/retrain_node.sh && git -C "$here" status --porcelain -- stack bench/plugin bench/jobs/retrain_node.sh \
-        && git -C "$here" diff HEAD -- stack bench/plugin bench/jobs/retrain_node.sh | sha256sum && echo "${today[*]} ${constant[*]}" && sha256sum < "${B_INPUT:?}" && sha256sum < "${G5_SOURCES:?}/geant4.tar.gz"
-}
 step_build() {
     local t0=$SECONDS p store; store="$(dirname "$T_NEW_TAR")"; mkdir -p "$T_PLUGINS" "$store"
-    made_from > "$res/made_from.txt" || stop "origin of the build"
-    if [ -e "$T_PLUGINS/plain" ] || [ -e "$T_PLUGINS/profile" ] || [ -e "$T_NEW_TAR" ] || [ -e "$T_NEW_MT_TAR" ]; then
-        cmp -s "$res/made_from.txt" "$T_PLUGINS/made_from.txt" || stop "the stored build has another origin, or an unknown one: use new paths for T_NEW_TAR, T_NEW_MT_TAR and T_PLUGINS"
-    else cp "$res/made_from.txt" "$T_PLUGINS/made_from.txt" || stop "origin of the build"; fi
-    if [ ! -e "$T_PLUGINS/plain/libGeant5Bench.so" ]; then plugin "$T_PLUGINS/plain" > "$res/build_plugin_plain.log" 2>&1 || stop "plugin"; fi
-    if [ -e "$T_NEW_TAR" ] && [ -e "$T_NEW_MT_TAR" ] && [ -e "$T_PLUGINS/profile/libGeant5Bench.so" ]; then stamp "build: already there"; return; fi
-    [ ! -e "$T_NEW_TAR" ] && [ ! -e "$T_NEW_MT_TAR" ] && [ ! -e "$T_PLUGINS/profile" ] || stop "only a part of the new build exists"
+    # Never a stored build: nothing here could tell whether it comes from the sources, options and events of now.
+    for p in "$T_NEW_TAR" "$T_NEW_MT_TAR" "$T_PLUGINS/plain" "$T_PLUGINS/profile"; do [ ! -e "$p" ] || stop "$p exists: a build needs new paths for T_NEW_TAR, T_NEW_MT_TAR and T_PLUGINS"; done
+    plugin "$T_PLUGINS/plain" > "$res/build_plugin_plain.log" 2>&1 || stop "plugin"
     for p in $S/$NEW-g4 $B/$NEW-g4 $B/$NEW-dd4hep $B/$NEW-plugin $I/$NEW-g4 $I/${NEW}gen-g4; do [ ! -e "$p" ] || stop "$p is left from an earlier run"; done
     export G5_BUILD_JOBS=128 G5_LD_FLAGS="$ld" G5_CMAKE_EXTRA="$lto"; mkdir -p $S/$NEW-x
     tar -xzf "${G5_SOURCES:?}/geant4.tar.gz" -C $S/$NEW-x && "$here/stack/patch_source.sh" $S/$NEW-x/geant4-v11.3.2 $S/$NEW-g4 "$patches"/geant4/*.patch > "$res/patch.log" 2>&1 || stop "source"
@@ -176,16 +168,17 @@ step_killed() {
         --keep-output --seed 3001 "${opts[@]}" > "$res/pool_killed.log" 2>&1 ) &
     local b=$! pid; sleep "${K_SECONDS:-240}"
     pid="$(pgrep -u "$USER" -f "ddsim_golden.py --output $scr/killed/w000/" | tail -1)"; [ -n "$pid" ] || stop "killed: no process found"
+    [ -s "$scr/killed/w000/edm4hep.root" ] || stop "killed: no event file yet"
     ls -l "$scr/killed/w000/edm4hep.root" > "$res/killed.txt"; kill -9 "$pid" || stop "killed: the process was gone"; wait $b
     cat > "$scr/read.py" <<'PY'
 import sys
 import ROOT
+from podio.root_io import Reader   # a failed import is no test of the file
 f = ROOT.TFile.Open(sys.argv[1])
 print("recovered by ROOT:", bool(f) and f.TestBit(ROOT.TFile.kRecovered), "keys:", [k.GetName() for k in f.GetListOfKeys()] if f else None)
 t = f.Get("events") if f else None
 print("events in the tree:", t.GetEntries() if t else 0)
 try:
-    from podio.root_io import Reader
     print("events podio reads:", len(Reader(sys.argv[1]).get("events")))
 except Exception as e:
     print("podio:", type(e).__name__, str(e)[:200])

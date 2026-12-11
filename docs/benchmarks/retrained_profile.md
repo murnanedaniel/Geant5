@@ -66,7 +66,9 @@ A process that dies is expected to lose all its events, because the event file i
 All arms have the exact options, the limit of 25.5 ns with the rule `hit` and the window of 25 ns. All plugins are built from the same commit. Pools have 16
 processes x 16 threads, pinned. The job script is `bench/jobs/retrain_node.sh`.
 
-## Rules, written before the first run
+## Rules, written before the runs they apply to
+
+Rules 1 to 6 and 9 date from before the first job. Rules 7 and 8 were added while it ran, before any long pool.
 
 1. Identity first: 1,024 new events, each arm against base at 16 x 16 on the DD4hep with a seed per event. Base and `both` are also compared
    in one-thread processes with the libraries that are timed. One event that differs stops the job.
@@ -118,7 +120,7 @@ About a quarter of the node time of these short pools is start-up, so the node-t
 ## A process that is killed
 
 One process was killed after 240 s. ROOT recovers a tree with 275 events from its file. The podio reader refuses the file, because the table `podio_metadata` is written only
-at the end. The stages after Geant4 read with podio, so as things are, all events of the process are lost.
+at the end. The stages after Geant4 read with podio, so all events of the process are lost for the pipeline as it is. We have not tested whether the recovered events are complete.
 
 ## Long pools
 
@@ -147,10 +149,10 @@ Base agrees with the official 93.8 within 0.4%. The new profile saves 3.3 node-m
 
 - Twice the events save 1.6 node-ms with the new build and 2.0 with base. We predicted 2.9, so the prediction was too high.
 - Start-up takes 33 s and the exit 1 s.
-- The idle time at the end doesn't halve. Geant4 gives the events to the threads in batches, and the default batch is the square root of the events per thread. That is 8 events in the shorter
+- The idle time at the end doesn't halve. The batches of Geant4 are a likely cause. It gives the events to the threads in batches, and the default batch is the square root of the events per thread. That is 8 events in the shorter
   runs and 11 in the longer ones. The number of events of every thread fits these batches in all pools. A thread that takes the last batch works up to three minutes longer than the others.
 - With the measured times per event, a [calculation of the schedule](https://github.com/murnanedaniel/Geant5/blob/main/results/retrained-profile-2026-12-11/schedule.py) gives 2.4 to 2.8 node-ms of idle time with the default batches. The measured value is 2.9. With single events it gives about 0.65. So `/run/eventModulo 1` could save
-  about 2 node-ms without longer runs. This is an estimate from a model. Threads run faster while their neighbours on the same core are idle, so the real saving is smaller. This is not tested, and the events have to stay identical.
+  about 2 node-ms without longer runs. This is an estimate from a model, and the test with single events has to show whether the batches are the cause. Threads run faster while their neighbours on the same core are idle, so the real saving is smaller. The events also have to stay identical.
 
 The second half of a 2,048-event run has the same input events as the first. Away from the end of the run both halves take the same CPU time, with ratios of 0.999 to 1.003 per 256 events. The last events
 of every run are cheaper, because half of the threads on their cores have no work. All steps, tracks and hits double from 1,024 to 2,048 events within 0.5%.
@@ -184,7 +186,7 @@ bash bench/jobs/retrain_node.sh <result dir> build identity screen
 
 This takes 1.5 hours on one CPU node, of which the two builds and the training are 21 minutes. The steps are in the script: an instrumented build, the training run, and the final build in the same directories with the
 counts. The final build stops if a file of the benchmark plugin has no counts.
-Use new paths for every training. The script writes down what a build was made from, and it stops if the paths hold a build of other code, options or events. This check was added after the build of this page, and was
+Use new paths for every training. The script stops if one of its output files exists, so it never takes a stored build for a new one. This check was added after the build of this page, and was
 tested without a full build.
 
 The training runs the options of the official configuration. `T_EXTRA` adds options to the training and to all pools, and `T_EXTRA_MARK` is a pattern that every worker then has to print. An option
