@@ -29,7 +29,8 @@ every N events it has written, and closes the full one at once.
   The functions that write these frames take the same lock, so the patch calls their bodies without locking again.
 - A chunk holds the next N events that finish, in the order of their end. With 16 threads these are not N consecutive input events. Each
   event keeps its event number, so a chunk can be matched to its input.
-- The frames `runs` and `meta` are written at the end of the run, as today, into the last chunk only. The writer prints
+- The frames `runs` and `meta` are written at the end of the run, as today, into the last chunk only (changed after the review: every
+  chunk gets them). The writer prints
   `G5_CHUNK closed file=<name> events=<n>` after each close.
 - Seeds don't change. The run is the same, and the seed of an event comes from its index in the input of its process and the run number.
 - `ddsim_golden.py --events-per-file N` sets the property. `bench.py` counts the events of all chunks of a worker, and its summary checks
@@ -67,3 +68,30 @@ idle and wait between the two.
 2. The chunked arm is adopted only if it saves at least 1 node-ms per event on both nodes.
 3. The cost: one DD4hep build with the existing profile of the official build, and about 4.5 node-hours of the 6 granted, in the regular
    queue.
+
+## Changes after the design review
+
+Astra (gpt-6.3-astra) reviewed the design on 2026-12-11 before anything was built
+(`reviews/wp2/build/astra_v_review.txt` in the work area). The prediction and the adoption rule above stay as they were. The design changes:
+
+1. Locking and the end of the run. The writer's mutex isn't recursive, so the patch adds functions that write the frames with the lock held.
+   Threads reach the end of the run at different times, while others still write events. Only the last thread to end its run closes the last
+   chunk, as today with `m_fileUseCount`, which the rotation leaves alone. The next chunk is opened only when an event arrives for it, so no
+   empty chunk is left at the end.
+2. Every chunk stands alone. It gets the frame `metadata` with all cell ID encodings, and the frames `runs` and `meta`. Their content is
+   kept from the first thread that has the run, and written into every chunk before it is closed. One chunk from the middle of a run goes
+   through the digitisation of the chain to show that it can be read there.
+3. Order of events downstream. A chunk holds events in the order they finish, so its events aren't consecutive and a lost chunk leaves gaps.
+   The digitisation of ACTS draws its random numbers by the position of an event in its file ([event order](event_order.md)). So production
+   would have to merge the chunks in event order before the digitisation, or rerun lost events by event number. This study measures
+   the time in Geant4 and the cost of the closing; it doesn't change production.
+4. Stronger tests:
+   - Identity: both arms read the same input slices, so `by_event_number.py` compares every event, without `--events-per-file`. The counts
+     must be exact, with no event twice. A chunk size that doesn't divide the events leaves a partial last chunk, and the test uses one.
+   - Kill: two kills, one while events are written and one inside the rotation. For the second, a test setting
+     (`G5_CHUNK_TEST_PAUSE_S`, off by default) makes the writer wait between closing a chunk and opening the next. Every closed chunk is
+     compared with the fingerprints of the identity reference and must hold the cell ID encodings. `readable_events.py` reads only a few
+     events and no metadata, so these checks are new.
+   - The pools get a third arm, 2,048 events per process without chunks, to show the cost of the rotation by itself.
+
+With three arms per node the budget is about 5.6 of the 6 node-hours.
