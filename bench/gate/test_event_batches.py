@@ -18,7 +18,13 @@ CASES = [("batches of two", TWO, "1", False), ("batches of two", TWO, "default",
 SHORT_SINGLE = [[3, 4, 4, 5]] * 5 + [[4, 4, 4, 4], [2, 4, 4, 6]]
 SHORT_BATCHES = [[4, 4, 4, 4], [2, 4, 4, 6], [4, 4, 6, 2], [6, 4, 2, 4]]   # every process a multiple of 2: batches of two
 POOLS = [("short, single events", SHORT_SINGLE, "1", True, 2), ("short, batches of two", SHORT_BATCHES, "1", False, 0),
-         ("one short process that can't tell", [[4, 4, 4, 4]], "1", False, 0), ("long and short mixed", [SINGLE, [4, 4, 4, 4], [3, 4, 4, 5]], "1", True, 1)]
+         ("one short process that can't tell", [[4, 4, 4, 4]], "1", False, 0), ("long and short mixed", [SINGLE, [4, 4, 4, 4], [3, 4, 4, 5]], "1", True, 1),
+         # Few threads, as in the pools of jobs 63031521 and 63031522: 128 events on 2 threads, 256 on 4. One thread may hold the rest,
+         # so the other thread's count always fits, and 64, 64, 64, 64 fits batches of 64.
+         ("128 x 2, single events", [[62, 66], [61, 67], [58, 70], [64, 64]], "1", True, 4),
+         ("128 x 2, batches of two", [[62, 66], [64, 64], [60, 68]], "1", False, 0),
+         ("64 x 4, single events", [[61, 62, 66, 67], [61, 63, 65, 67], [61, 61, 62, 72], [64, 64, 64, 64]], "1", True, 1),
+         ("64 x 4, batches of two", [[62, 62, 66, 66], [64, 64, 64, 64], [60, 64, 64, 68]], "1", False, 0)]
 
 
 def main():

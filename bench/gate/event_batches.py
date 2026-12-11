@@ -9,8 +9,9 @@ default size. They may agree with smaller batches too, and the output says so. 1
 up. With 16 threads single events look like batches of two in about 1 of 4,000 processes, and then the pool fails although nothing is wrong. Short
 runs with default batches of one event can't be told apart and fail.
 A process with fewer than SHORT events per thread on average is too short to tell by itself: single events often give counts such as 4, 4, 4, 4.
-Batches are set for the whole pool, so such processes fail only if every one of them agrees with one batch size of 2 or more. Otherwise the output
-counts them as too short to tell.
+So is a process with fewer than FEW threads: one thread may hold the rest, so with two threads the count of the other is always a size that fits,
+and with four, counts such as 64, 64, 64, 64 are common. Batches are set for the whole pool, so such processes fail only if every one of them
+agrees with one batch size of 2 or more. Otherwise the output counts them as too few events or threads to tell.
 """
 import json
 import math
@@ -18,6 +19,7 @@ import sys
 from collections import Counter
 
 SHORT = 16
+FEW = 8
 
 
 def multiples(path):
@@ -43,11 +45,11 @@ def verdict(asked, found, per_thread=None):
             bad.append("process %d: the default batch is one event" % i)
         elif asked == "default" and k < threads - 1:
             bad.append("process %d: only %d of %d threads have a multiple of %d events" % (i, k, threads, b))
-        elif asked == "1" and sizes and per_thread[i] < SHORT:
+        elif asked == "1" and sizes and (per_thread[i] < SHORT or threads < FEW):
             short.append((i, set(sizes)))
         elif asked == "1" and sizes:
             bad.append("process %d: looks like batches of %d events" % (i, sizes[-1]))
-    n_short = sum(1 for m in per_thread if m < SHORT)
+    n_short = sum(1 for m, f in zip(per_thread, found) if m < SHORT or f[2] < FEW)
     if short and len(short) == n_short and set.intersection(*(z for _, z in short)):
         k = max(set.intersection(*(z for _, z in short)))
         bad.append("all %d short processes look like batches of %d events" % (n_short, k))
@@ -63,7 +65,7 @@ def main():
     if bad:
         print("BATCHES WRONG: " + "; ".join(bad[:3]))
     elif asked == "1" and short:
-        print("BATCHES single events: %d of %d processes too few events per thread to tell, the others agree with no batch of two or more" % (short, len(found)))
+        print("BATCHES single events: %d of %d processes too few events per thread or threads to tell, the others agree with no batch of two or more" % (short, len(found)))
     elif asked == "1":
         print("BATCHES single events: the counts agree with no batch of two or more")
     else:
