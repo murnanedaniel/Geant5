@@ -5,7 +5,7 @@ WP3, measured on 2026-12-10. The process is the golden one in the image, MadGrap
 
 ## Result
 
-- With repeated Born matrix elements copied, the official layout with 24 runs per node needs 23.5 node-ms per event in place of 26.9, 12.5% less. Both figures are means of the same two nodes.
+- With repeated Born matrix elements copied, the official layout needs 23.5 node-ms per event in place of 26.9. Both figures are means of the same two nodes.
 - The events stay the same: all 840,000 parton records of that job are identical as printed.
 - Packs of 24 runs can exhaust the open files of the container file system. One job was lost to this, and the pack script now avoids it.
 
