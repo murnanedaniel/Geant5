@@ -106,6 +106,20 @@ will not be perfect.
   The matrix-element cost itself has to come down as well, or the budget has to say what it assumes for generation.
 - FxFx merging discards 54% of the showered events. The CPU figure above already includes that loss.
 
+## Channels without virtual events
+
+Three of the 498 channels never write an event of the virtual part with the grids we use. Their stored virtual cross-section is zero: the first iteration of the second grid step had no
+virtual evaluation, and the code doesn't update the sum after that. The grid files of the process in the pinned image have this zero, and the first grid step of the same channels gives the missing size.
+
+| Channel | Virtual part in the first grid step, absolute, pb |
+|---|---|
+| gg to ttgg, 61 | 4.39 |
+| uu̅ to ttgg, 38 | 0.028 |
+| gg to ttuu̅, 5 | 0.0025 |
+
+Together this is 0.04% of the absolute cross-section of 10,467 pb. The mean of the virtual part is also in the events of the other part, through an approximation that the grid step fits. What is missing is the difference
+to this approximation, which has both signs. In the largest channel its signed sum was -0.9 ± 0.7 pb, against 1,853 pb in total. We leave it as it is.
+
 ## What was not checked
 
 - One measured run. The archive gives the run-to-run spread of the wall time only.
