@@ -7,6 +7,8 @@
 #   library   Geant4, DD4hep and the detector plugin with the new profile, the old plugin
 #   profile   the same, and the benchmark plugin with the flags of Geant4 and its own profile
 #   both      the same, with --constant-field on
+# T_EXTRA: more options (words) for the training run and all arms, such as a setting that became official after this script was written.
+#   Every worker then has to print the pattern T_EXTRA_MARK.
 # build: instrumented build, training run on B_INPUT, final build. Writes T_NEW_TAR, T_NEW_MT_TAR (DD4hep with a seed per event) and
 #   T_PLUGINS (plain/ and profile/). If all of them exist nothing is built. It needs a node without build directories of an earlier run.
 # identity: I_ARMS on I_EVENTS events of I_INPUT (seed per event) at 16 x 16, and base against both in one-thread processes with the
@@ -32,6 +34,10 @@ commit="$(git -C "$here" rev-parse HEAD)"
 today=(--slab-walk both --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on
        --late-limit 25.5 --readout-window 25 --steering-arg=--late-finish --steering-arg=hit)
 constant=(--steering-arg=--constant-field --steering-arg=on)
+if [ -n "${T_EXTRA:-}" ]; then read -r -a extra <<< "$T_EXTRA"; today+=("${extra[@]}"); : "${T_EXTRA_MARK:?a pattern that every worker prints with T_EXTRA}"; fi
+extra_on() { # extra_on <tag> <workers>
+    [ -z "${T_EXTRA:-}" ] || [ "$(grep -lE -- "$T_EXTRA_MARK" "$evt/$1"/w*/log.txt | wc -l)" = "$2" ] || stop "pool $1: not every worker printed '$T_EXTRA_MARK'"
+}
 OLD="$(tar -tf "$T_TAR" | cut -d/ -f1 | sort -u | sed -n 's/-g4$//p')"
 
 common="-march=x86-64 -mtune=generic -fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt"   # as in buildopt_variants.sh
@@ -78,6 +84,7 @@ step_build() {
     keep_logs train; all_ok train || { tail -qn 3 "$scr"/train/w*/log.txt | head -40; stop "training run"; }
     [ "$(grep -c "G5_LIBS geant4=$I/${NEW}gen-g4/lib dd4hep=$I/${NEW}gen-dd4hep/lib" "$res/logs_train.txt")" = 128 ] || stop "the training run used other libraries"
     python3 "$here/bench/gate/window_arms.py" arm "$res/logs_train.txt" --exact yes --window yes --rule hit --constant yes --workers 128 || stop "options of the training run"
+    extra_on train 128
     local pro="$store/profile-${SLURM_JOB_ID:-nojob}.tar"
     (cd /tmp/g5build && find . -name '*.gcda' | sed 's#^\./##' | grep "^$NEW-" | sort > "$res/profile_files.txt" && tar -cf "$pro" -T "$res/profile_files.txt") || stop "profile"
     sha256sum "$pro" > "$res/profile.sha256"
@@ -119,6 +126,7 @@ pool() { # pool <tag> <processes> <threads> <events per process> <input> <more o
     all_ok "$t" || { tail -qn 3 "$evt/$t"/w*/log.txt | head -40; stop "pool $t failed"; }
     [ "$(grep -c "G5_LIBS geant4=$G5_G4_PREFIX/lib dd4hep=$G5_DD4HEP_PREFIX/lib" "$res/logs_$t.txt")" = "$p" ] || stop "pool $t: other libraries"
     python3 "$here/bench/gate/window_arms.py" arm "$res/logs_$t.txt" --exact yes --window yes --rule hit --constant "$con" --workers "$p" > "$res/arm_$t.txt" 2>&1 || stop "pool $t: $(tail -1 "$res/arm_$t.txt")"
+    extra_on "$t" "$p"
     mkdir -p "$res/workers_$t"; for d in "$evt/$t"/w*/; do cp "$d/bench.json" "$res/workers_$t/$(basename "$d").json" || stop "pool $t: no bench.json"; done
     stamp "$t $(python3 -c 'import json,sys
 d=json.load(open(sys.argv[1])); p=d["pool"]; w=d["workers"]; m=lambda k: sum(x[k] for x in w)/len(w)

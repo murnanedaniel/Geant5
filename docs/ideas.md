@@ -8,12 +8,12 @@ measurement. Research runs are not capped.
 | Stage | node-ms per event today |
 |---|---|
 | Generation | 23.5 |
-| Geant4, with the limit on late tracks | 93.8 |
+| Geant4, with the limit on late tracks | 89.3 |
 | Stages after Geant4 | 13.5 |
-| Chain | 130.8 |
+| Chain | 126.3 |
 | Budget | 36 |
 
-These are the figures of the [hill climb](hill_climb.md) on 2026-12-10. One percent of Geant4 is 0.94 node-ms, 0.72% of the
+These are the figures of the [hill climb](hill_climb.md) on 2026-12-11. One percent of Geant4 is 0.89 node-ms, 0.71% of the
 chain. Many gains below were estimated on the earlier chain of 285.3 node-ms (stage by stage in the table of the section
 "Can any combination reach 36?"). We marked the node-ms figures that rest on it.
 
@@ -117,18 +117,19 @@ reviewer are unverified here unless a source key is given.
 | S03 | Pin each process to one NUMA domain, memory local | own | 1% to 4% | bit | `numactl` on the 16 x 8 long run | 1 debug node | new |
 | S04 | Huge pages for library text | own; general evidence only (summary) | 1% to 4%, if instruction TLB misses are high | bit | `perf stat` for iTLB misses first; then a static or remapped binary | 1 debug node | low priority: 0.68 instruction TLB misses per 1,000 instructions, about 0.8% of cycles ([build level](benchmarks/build_level.md)) |
 | S05 | One static executable for Geant4, DD4hep and plugins | A (5 to 7% at ATLAS) | 0% to 3%: LTO without interposition already took most of it | bit | static link of the profile-guided build | 2 days | new |
-| S06 | Profile trained with every code path in use (G4HepEm, Celeritas host side, name-order patch) | own (4 points lost when G4HepEm ran on a profile without it) | up to 4% for those variants | bit | retrain, one screen | 1 debug node | new |
+| S06 | Profile trained with every code path in use (G4HepEm, Celeritas host side, name-order patch) | own (4 points lost when G4HepEm ran on a profile without it) | up to 4% for those variants | bit | retrain, one screen | 1 debug node | done for the options of the official configuration (WP2): 3.5% of the node time, bit-identical ([page](benchmarks/retrained_profile.md)). Other variants need their own training |
 | S07 | Clang or AOCC with ThinLTO and PGO | summary (older studies had Clang slower) | -5% to 5% | bit expected, check | one build, identity gate, screen | 1 day | new |
 | S08 | Faster allocator beyond TBB (jemalloc, tcmalloc, mimalloc) | own (TBB gave 4%) | 0% to 2% more | content | needs the libraries in the sw recipe | recipe | new |
 | S09 | AutoFDO or Propeller on top of PGO | P; own (BOLT added under 1%) | under 1% | bit | none planned | - | rejected by BOLT result |
 | S10 | `-march=znver3` | own | none measured | - | - | - | rejected (1.008, 1.017) |
 | S11 | Data layout and prefetch in the hot cross-section and navigation tables | own | 1% to 3% | bit | cache-miss profile by function on the profile-guided build | 1 debug node | new |
 | S12 | End-of-run tail: one shared event queue for all processes on the node | own (tail visible in short runs) | 1% to 3% at production length | bit | measure idle core time in a long run | analysis | new |
-| S13 | Longer runs per process so that start-up is amortised | own | under 1% at 1,024 events per worker | bit | arithmetic from logs | analysis | new |
+| S13 | Longer runs per process so that start-up is amortised | own | measured: 2,048 events per process take 1.6 node-ms less than 1,024 with the official build | bit | arithmetic from logs | analysis | measured (WP2), not in the official figure: a process that fails loses all its events ([page](benchmarks/retrained_profile.md)) |
 | S14 | Lighter compression for files that only the next stage reads | own | Geant4 output is 0.9%; more in the later stages (see R06) | bit for content | switch ROOT compression, fingerprint | 1 debug node | new |
 | S15 | Geant4 built with `GEANT4_BUILD_VERBOSE_CODE=OFF`, and with `GEANT4_BUILD_STORE_TRAJECTORY=OFF` if DD4hep truth does not use trajectories | Astra (installation guide, unopened by us) | 0.5% to 2%: the verbose build keeps a counter increment and checks in the transportation of 15.3 million steps per event | bit | two builds, paired timing and the identity gate | 1 debug node | new |
 | S16 | Pair different stages on the two hardware threads of a core (a Geant4 worker with a generation or table worker) | Astra | unknown; complements S01 | bit | fixed inventory of completed events for the pair against two Geant4 workers | 1 debug node | new |
 | S17 | One process per group of eight cores that share a cache (CCD), with the memory of static geometry and cross-section tables on huge pages | Carbon (its TLB figures are from memory, unverified) | 2% to 8%; overlaps S03 and S04 | bit | `perf stat` for data and instruction TLB misses, then one layout run | 1 debug node | new |
+| S18 | Hand out single events to the threads (`/run/eventModulo 1`) in place of batches of 8, so that threads end together | own (WP2) | at most 2 node-ms, from a calculation of the schedule with measured times per event | bit (target) | identity on 1,024 events, then long pools on two nodes | 3 node-h | running (WP2) ([reason](benchmarks/retrained_profile.md#what-longer-runs-change)) |
 
 ### Geant4: transport and navigation with the same physics
 
@@ -168,7 +169,7 @@ reviewer are unverified here unless a source key is given.
 | X32 | Bertini particle type from a pointer table instead of a chain of `Definition()` calls | own (WP10) | bound 0.7%; 0.5% | bit (target) | patch, 256 golden events | 1 day | new ([page](benchmarks/next_targets.md)) |
 | X33 | Safety computed once per point and shared by Transportation and multiple scattering | own (WP10) | bound 2.3%; under 1% | bit (target) | count calls at an unchanged point | 1 day | new ([page](benchmarks/next_targets.md)) |
 | X34 | Field integration in exactly zero field: the Runge-Kutta stepper evaluates the direction once instead of 11 times and makes the same floating-point operations on the position | own (WP10) | bound 12.0% (propagator in the calorimeters and the muon system); field value and stepper are 6.5%; 4% to 5% | bit | stepper against stock on the steps of 16 events, then whole events | 1 debug node | measured (WP10): 8.4 ± 0.4% of the CPU time in the official configuration (short pools, earlier version), 6.6% in one long run on top of X25 (final version), 0 of 4,096 events differ ([page](benchmarks/zero_field_steps.md)) |
-| X35 | Constant field in the solenoid: the integration uses the known field value inside the solenoid, with the operations of the stepper unchanged | own (WP10) | measured 1.2% (two nodes: 1.5% and 0.9%) | bit, measured | the comparison of X34 for steps inside the solenoid, 16 events, then whole events | 1 debug node, then 1 week | built, off by default, 0 of 4,352 events differ ([page](benchmarks/constant_field.md)) |
+| X35 | Constant field in the solenoid: the integration uses the known field value inside the solenoid, with the operations of the stepper unchanged | own (WP10) | measured 1.2% (two nodes: 1.5% and 0.9%) | bit, measured | the comparison of X34 for steps inside the solenoid, 16 events, then whole events | 1 debug node, then 1 week | done, in the official configuration: 1.3% of the node time in two long pools ([page](benchmarks/retrained_profile.md)), 0 of 4,352 events differ ([page](benchmarks/constant_field.md)) |
 | X36 | Propagator and intersection locator in zero field without copies of the track state | own (WP10) | bound 3.3%; 1% to 1.5%. The part that an interface reaches is 0.42% and was dropped | bit (target) | source patch in our own build, every result compared with the stock function on 16 events | 1 week | proposed ([page](benchmarks/what_is_left.md)) |
 | X37 | Exponentials and logarithms of the scattering angle, and the divisions of the fluctuation loop, two values per instruction with the same operations | own (WP10) | at most 0.6% for the angle, nothing for the loop | bit (target) | replay of recorded calls, every result bit by bit | 1 day, then 1 to 2 weeks | stopped, replay below its 1.0% criterion ([page](benchmarks/short_tests.md)) |
 
@@ -389,7 +390,7 @@ of thousands of events at once. Source C states that standalone runs mix events 
 throughput with fewer tracks. All three reviewers arrived at the same split.
 
 At the earlier figure of 196.3 the CPU pass was about 43% of the CPU, 85 node-ms. At equal node-hour prices the GPU pass and
-its overheads had to cost under 111 node-ms per event to break even. Today the break-even is 93.8 minus the cost of the CPU
+its overheads had to cost under 111 node-ms per event to break even. Today the break-even is 89.3 minus the cost of the CPU
 pass, which nobody has timed on the current stack. With EM at 110 node-ms, a GPU node ten times as fast as a CPU node would
 have saved 99, and the next factor of ten another 10.
 
@@ -489,8 +490,8 @@ overstates. We made it from the earlier figures in the third column and haven't 
 |---|---|---|---|---|---|
 | Generation | 23.5 | 49.6 | about 15 | N01, N09 | N01, copied Born evaluations ([page](benchmarks/generation_born.md)) |
 | After Geant4 | 13.5 | 39.4 | about 15 | R01, R02, R03 | R01 as a cheaper perigee, faster tables ([page](benchmarks/chain_repeat.md)) |
-| Geant4 on CPU nodes | 93.8 | 196.3 | about 95 | P17, P14, S01 and one of the boundary-step ideas | S01, P17, the slab walk (X18), X19, X25, X34 and pinning |
-| Chain | 130.8 | 285.3 | about 125 | | |
+| Geant4 on CPU nodes | 89.3 | 196.3 | about 95 | P17, P14, S01 and one of the boundary-step ideas | S01, P17, the slab walk (X18), X19, X25, X34, X35, the new profile (S06) and pinning |
+| Chain | 126.3 | 285.3 | about 125 | | |
 
 Neon's route below that takes the EM showers off the CPU nodes at a price near 10 GPU node-ms per event (U01). Nobody
 has measured that price for this detector. Neon's own budget reaches 32 node-ms by assuming that price and a

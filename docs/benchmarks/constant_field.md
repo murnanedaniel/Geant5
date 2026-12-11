@@ -1,7 +1,7 @@
 # Field integration in the constant field of the solenoid
 
 Candidate 1 of the [ranking](what_is_left.md), X35 in the [idea register](../ideas.md). Inside the solenoid the field is one constant vector, and Geant4
-asks DD4hep for it at every evaluation point of the integration, 11 per trial step. The option `--constant-field on` uses the known vector instead. It is off by default.
+asks DD4hep for it at every evaluation point of the integration, 11 per trial step. The option `--constant-field on` uses the known vector instead. It is off by default in the steering script and on in the official configuration.
 
 The output is bit-identical in all tests. The option saves 1.2% of the event-loop CPU time on average over two nodes, so the criterion of 1% is met, but narrowly. One node has 1.5% and the other 0.9%.
 
@@ -67,4 +67,4 @@ The timing uses the official build, which has no [seed per event](reproducibilit
 identity tests use the build with the seed per event.
 
 The [ranking](what_is_left.md) gave 3.3% as the upper bound and 1.5% to 2% as the estimate, so the estimate was too high. The stepper does the same operations as before, and only the question for the field and the
-calls around it are gone. The official figure does not change until this option is part of a timed long run.
+calls around it are gone. Two [long pools](retrained_profile.md) have since measured 1.3% of the node time, and the option is part of the official figure.

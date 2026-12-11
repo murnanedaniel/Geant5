@@ -1,5 +1,8 @@
 # New compiler profile, longer runs and the constant field
 
+**Geant4 takes 89.3 node-ms per event with a new compiler profile and the constant field, 5.1% less than before in the same jobs. All events are bit-identical. With 2,048 events per process it
+takes 87.7, which is a measured option and not the official figure.**
+
 WP2, started on 2026-12-11. Changes to Geant4 that should keep every event bit-identical. The official figure before them is
 93.8 node-ms per event ([timing](window_timing.md)). The prediction and the rules below date from before the first job.
 
@@ -157,3 +160,28 @@ of every run are cheaper, because half of the threads on their cores have no wor
 | the same, worst process | 6.8 |
 
 The peak use of the node was 257 GiB with 2,048 events, event files included.
+
+## Rebuilding the profile
+
+The profile belongs to the code. It has to be trained again when Geant4, DD4hep or the benchmark plugin change, or when an option is switched on that sends events through other code.
+Otherwise the new code is compiled without counts, and the build still succeeds. Identity has to be checked again too, because every training gives another binary.
+
+```bash
+export T_TAR=<reference build>.tar T_MT_TAR=<the same, DD4hep with a seed per event>.tar       # what the new build is compared with
+export T_NEW_TAR=<dir>/new.tar T_NEW_MT_TAR=<dir>/new-mt.tar T_PLUGINS=<dir>/plugins             # what the job writes
+export B_INPUT=<512 events for the training> I_INPUT=<1,024 other events> G5_INPUT=<golden file> G5_SOURCES=<sources of stack/fetch_sources.sh>
+bench/jobs/retrain_node.sh <result dir> build identity screen
+```
+
+This takes 1.5 hours on one CPU node, of which the two builds and the training are 21 minutes. The steps are in the script: an instrumented build, the training run, and the final build in the same directories with the
+counts. The final build stops if a file of the benchmark plugin has no counts.
+
+The training runs the options of the official configuration. `T_EXTRA` adds options to the training and to all pools, and `T_EXTRA_MARK` is a pattern that every worker then has to print. An option
+that becomes official later goes there, for example the limit for secondary electrons.
+
+| File of this build | SHA-256, first 12 digits |
+|---|---|
+| profile | a0e9f1887038 |
+| Geant4 and DD4hep | 9b4c6a95f7b6 |
+| DD4hep with a seed per event | f7792cc84cf0 |
+| benchmark plugin | 4aa3b67d1592 |

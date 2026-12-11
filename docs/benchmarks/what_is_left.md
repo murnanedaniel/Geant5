@@ -155,7 +155,7 @@ With the limit and the window, a projection from before this configuration was t
 | Geant4 | about 98 | 113.0 for the full stack with limit and window ([hill climb](../hill_climb.md)), times the ratio 0.864 of the three exact changes, which was measured without them. We have not checked that it also holds with them |
 | with the savings as of now | 94 to 95 | estimate on top of the projection |
 
-Both have been accepted since (decision [0011](../decisions/0011-late-track-limit.md)), with a rule that completes open hits. This configuration is now [measured](window_timing.md) at 93.8 node-ms per event, which is the official figure. The projection above was about 4% too high.
+Both have been accepted since (decision [0011](../decisions/0011-late-track-limit.md)), with a rule that completes open hits. This configuration is now [measured](window_timing.md) at 93.8 node-ms per event. The projection above was about 4% too high.
 
 e- and e+ in the ECals stay the largest part, 37% of the event loop today. With bit-identical output we see no change that removes a large part of it.
 
