@@ -5,7 +5,7 @@
 //   <prefix>steps_<pid>_<n>.bin    StepRec, one per step of an e-, e+ or photon whose pre-step point is in one of the regions
 //   <prefix>secs_<pid>_<n>.bin     SecRec, one per secondary made in such a step, also those that are dropped later
 //   <prefix>tracks_<pid>_<n>.bin   TrackRec: the start of the calorimeter part of a track, and its end
-//   <prefix>names_<pid>_<n>.txt    "V <id> <volume> <material>" for the volume ids of the records
+//   <prefix>names_<pid>_<n>.txt    "V <id> <volume> <material> <region>" for the volume ids of the records
 // Steps are the calls of the stepping action. The slab walk of photons crosses planes without a call and raises the step
 // number of the track, so StepRec::planes = step number - step number of the previous call - 1 counts the planes walked.
 // Random numbers: if libcount_engine.so (bench/telemetry/count_engine.cpp) is preloaded, StepRec::draws holds the numbers
@@ -99,7 +99,8 @@ namespace dd4hep::sim {
       }
       int id(const G4LogicalVolume* v) {
         const auto [it, fresh] = volume.try_emplace(v, int(volume.size()));
-        if (fresh) std::fprintf(names, "V %d %s %s\n", it->second, v->GetName().c_str(), v->GetMaterial()->GetName().c_str());
+        if (fresh) std::fprintf(names, "V %d %s %s %s\n", it->second, v->GetName().c_str(), v->GetMaterial()->GetName().c_str(),
+                                v->GetRegion() ? v->GetRegion()->GetName().c_str() : "none");
         return it->second;
       }
       template <class R> static void put(std::FILE* f, const R& r) {
