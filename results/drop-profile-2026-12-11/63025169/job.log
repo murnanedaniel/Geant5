@@ -1,0 +1,24 @@
+[18:20:51 nid006068] instrumented build after 399 s
+ARM as asked
+[18:25:44 nid006068] trained after 692 s, files with counts: g4 2950 dd4hep 398 plugin 20 
+[18:31:14 nid006068] g4: 135 objects without a profile, 0 mismatch warnings
+[18:31:14 nid006068] dd4hep: 129 objects without a profile, 1 mismatch warnings
+[18:31:14 nid006068] dd4hepmt: 129 objects without a profile, 107 mismatch warnings
+[18:31:14 nid006068] plugin: 0 objects without a profile, 21 mismatch warnings
+[18:31:15 nid006068] build done after 1023 s
+[18:33:51 nid006068] ref_newon node_ms=124.6 loop=84.8 cpu_s=19.391 rss_gb=52.0 start_s=32.2 exit_s=1.1
+16 files, 1024 events, 0 duplicate entries -> /tmp/g5_drop_danieltm/retrain.VaEBPp/fp_ref_newon.json
+[18:34:15 nid006068] ref against ref_newon: BIT-IDENTICAL
+[18:34:15 nid006068] ref done: identical
+[18:36:42 nid006068] id_official node_ms=130.3 loop=90.4 cpu_s=20.618 rss_gb=54.1 start_s=32.0 exit_s=1.2
+16 files, 1024 events, 0 duplicate entries -> /tmp/g5_drop_danieltm/retrain.VaEBPp/fp_id_official.json
+[18:39:11 nid006068] id_newoff node_ms=130.5 loop=89.8 cpu_s=20.475 rss_gb=54.2 start_s=32.4 exit_s=1.2
+16 files, 1024 events, 0 duplicate entries -> /tmp/g5_drop_danieltm/retrain.VaEBPp/fp_id_newoff.json
+[18:39:26 nid006068] id_official against id_newoff: BIT-IDENTICAL
+[18:42:30 nid006068] id1_official node_ms=173.3 loop=91.4 cpu_s=11.910 rss_gb=218.8 start_s=45.4 exit_s=1.0
+128 files, 1024 events, 1024 duplicate entries -> /tmp/g5_drop_danieltm/retrain.VaEBPp/fp_id1_official.json
+[18:45:57 nid006068] id1_newoff node_ms=173.7 loop=91.7 cpu_s=11.946 rss_gb=219.3 start_s=46.1 exit_s=1.0
+128 files, 1024 events, 1024 duplicate entries -> /tmp/g5_drop_danieltm/retrain.VaEBPp/fp_id1_newoff.json
+[18:46:25 nid006068] id1_official against id1_newoff: BIT-IDENTICAL
+[18:46:26 nid006068] identity done: all identical
+[18:46:26 nid006068] node done

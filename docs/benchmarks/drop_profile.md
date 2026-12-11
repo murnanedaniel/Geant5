@@ -33,3 +33,31 @@ The drop saved 3.64% of the CPU time in one-thread processes with an earlier bui
 3. The official arm has to reproduce 87.6 within 1%. If it doesn't, the cause is looked for before a figure is entered.
 4. The official figure changes to newon only if it is faster than the official arm on both nodes.
 5. The training events are in no identity test and no timing of this page.
+
+## Results
+
+Training and identity ran in job 63025169. The arm with the drop on the new build gave events bit-identical to WP9's reference of the drop
+(1,024 events of run 1187). The official arm and the new build without the drop were bit-identical to each other at 16 x 16 and in processes with
+one thread.
+
+The pools ran in jobs 63025170 and 63025171, on two nodes in opposite order, with 1,024 single events per process. Every batch check found single
+events. Every worker of the arm with the drop printed its count of stopped electrons, and no worker of the other arms did.
+
+| Node-ms per event | official, node A | official, node B | new build, node A | new build, node B | with the drop, node A | with the drop, node B |
+|---|---|---|---|---|---|---|
+| node time | 89.0 | 87.9 | 88.4 | 87.5 | 84.1 | 83.2 |
+| work | 84.7 | 84.1 | 84.5 | 83.9 | 80.2 | 79.5 |
+| idle | 0.7 | 0.7 | 0.7 | 0.7 | 0.7 | 0.7 |
+| start-up and exit | 2.1 | 2.0 | 2.0 | 2.0 | 2.0 | 2.1 |
+| wait | 1.4 | 1.0 | 1.2 | 0.9 | 1.2 | 1.0 |
+
+| Saving, node-ms per event | node A | node B | predicted |
+|---|---|---|---|
+| official to new build | 0.6 | 0.3 | 0, from -0.5 to 0.5 |
+| new build to drop | 4.3 | 4.3 | 3.1, from 2.5 to 3.7 |
+| official to drop | 4.9 | 4.7 | 3.1, from 2.3 to 4.0 |
+
+Rule 3 is not met on node A: its official arm took 1.5% more than 87.6. On node B it took 0.3% more. All three arms were about 1% slower
+on node A, in both orders. The drop saved more than predicted, by the same amount on both nodes, and the saving is in the work of the threads.
+
+Tables: `results/drop-profile-2026-12-11/summary.txt`.
