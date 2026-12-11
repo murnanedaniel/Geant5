@@ -65,4 +65,19 @@ The same two jobs, in opposite order, with 1,024 events per process:
 - The work rises by 1.1 node-ms. The CPU time per event is 1.3% higher. A likely reason is that fewer threads run beside an idle neighbour on the same core. These runs don't test that alone.
 - The saving is 1.4 node-ms. The prediction was 1.2.
 
-The option is faster on both nodes, so it meets rule 4 and is part of the official configuration. The official figure goes from 89.3 to 87.6. Of this step 1.4 is measured side by side, because the earlier setting gave 89.0 in these jobs. The lab lead set a limit for the pools with 4,096 events while these jobs were in the queue: they run only if at least 1 node-ms of idle time is left. It isn't one of the rules above. The measured 0.7 is below it, so those pools don't run. A pool with single events and 2,048 events per process is queued as job 63023133. It is a measured option and doesn't enter the official figure.
+The option is faster on both nodes, so it meets rule 4 and is part of the official configuration. The official figure goes from 89.3 to 87.6. Of this step 1.4 is measured side by side, because the earlier setting gave 89.0 in these jobs. The lab lead set a limit for the pools with 4,096 events while these jobs were in the queue: they run only if at least 1 node-ms of idle time is left. It isn't one of the rules above. The measured 0.7 is below it, so those pools don't run.
+
+## 2,048 events per process
+
+Job 63023133 ran one pool with single events and 2,048 events per process. It is a measured option and doesn't enter the official figure.
+
+| Node-ms per event | 1,024 events, mean of two nodes | 2,048 events, one node |
+|---|---|---|
+| node time | 87.6 | 86.4 |
+| threads at work on events | 83.8 | 84.5 |
+| threads without work at the end of the event loop | 0.7 | 0.3 |
+| start-up and exit | 2.0 | 1.0 |
+| wait for the last process | 1.1 | 0.5 |
+
+The longer runs take 1.2 node-ms less. The two columns come from different nodes, and there is only one pool with 2,048 events, so the size of the saving is uncertain. With batches the same step saved 1.6. If a process fails, all its
+events are lost in the pipeline as it is ([test](retrained_profile.md#a-process-that-is-killed)).
