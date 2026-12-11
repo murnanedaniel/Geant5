@@ -44,7 +44,7 @@ Profile of the replay of channel 62 (`replay_profile_GF62.txt`):
 
 - Currents: 9.8% of today's calls remain in `matrix_1`, between 7.6% and 8.3% in the five smaller routines.
 - Amplitudes depend on all legs, so each one stays at once per helicity.
-- Splitting an amplitude into one wavefunction times the current of the others makes all but a contraction reusable. The 1,890 amplitudes of `matrix_1` then need 389 distinct currents.
+- Splitting an amplitude into one wavefunction times the current of the others makes all but a contraction reusable. The 1,890 amplitudes of `matrix_1` then need 480 distinct currents. The first version of the script gave 389, because it could give two different currents the same name; the review below found this.
 
 In node-ms we assume that the real emission keeps its CPU share of the build before the Born copies, about 9.7 of today's 23.5 node-ms. The colour sum stays as it is in both steps.
 
@@ -71,3 +71,25 @@ The range of B comes from the cost of a contraction, which we take as 0.1 to 0.3
 5. Vectorising independent points is a third option. It would keep the arithmetic of each point, but needs new HELAS code, so it waits for the numbers of A and B.
 
 The work uses 3.5.17 if the cost study moves the golden unit there, otherwise 3.5.9. The routines of both versions have the same structure. The budget is 10 node-hours for this and the chunk-size question together, regular queue only.
+
+## Review before building
+
+Astra (gpt-6.3-astra) read the plan, the tools and the recorded points (`Geant5_work/reviews/real_emission_design/astra.md`). Its sandbox couldn't run commands, so it read the branch on GitHub and couldn't see the generated code. Verdict: build with changes, starting with `matrix_1.f` alone.
+
+Changes we take over:
+
+- The first point of a process stays untouched. It sets which helicities are kept and which are copied, with a relative tolerance, so one changed bit there would change all later points.
+- Every definition of a wavefunction gets its own number, so a slot that is overwritten is never read as its earlier content. Calls whose output slot is also an input are refused.
+- The table is marked invalid at the start of every point, with an explicit flag, never by relying on zeroed memory.
+- HELAS objects, flags and the order of all sums stay as they are. No link-time optimisation.
+- A shadow build computes every reused current again and compares all its components bit for bit, together with the result per helicity, the kept and copied helicities and the final weight.
+- The number of helicities that survive the filter is measured. The bound assumes all 128.
+
+The review also corrected the bound of B (the 480 currents above) and lowered the expectation for A: the 20% bound leaves almost no room for the bookkeeping.
+
+| | Before the review | After the review, before building |
+|---|---|---|
+| A, real-emission time in the replay | 15 to 20% less | 10 to 15% less |
+| A, official layout | 1.0 to 1.8 node-ms | 0.85 to 1.3 node-ms |
+
+The lower node-ms range uses 36% of today's 23.5 node-ms for the real emission. The higher one assumes that the real emission kept its absolute cost when the Born copies made the rest cheaper. B keeps its prediction until A is measured.

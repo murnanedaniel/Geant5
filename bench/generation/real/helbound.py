@@ -34,27 +34,29 @@ for label, good in (("all helicities", hels),):
     print(label, "evaluations today", today, "with full reuse", uniq, "ratio %.3f" % (uniq / today))
     for k, (t, u) in by.items(): print("   %-4s today %8d  reuse %8d  ratio %.3f" % (k, t, u, u / t))
 
-# Amplitude split: AMP = W_k . J(other wavefunctions). J depends on the legs of the others, and is shared by all amplitudes
-# with the same other wavefunctions (same slots at the same point of the code). The contraction stays once per helicity.
-slot2 = {}; ver = {}; jset = {}; contr = 0
+# Amplitude split: AMP = W_k . J(other wavefunctions). J is identified by the vertex routine, the coupling, the position of
+# the contracted argument and the definitions (numbered in order, never reused) of the other wavefunctions in their order.
+# The contraction stays once per helicity.
+defn = {}; ndef = 0; jset = {}; contr = 0
 for m in re.finditer(r"CALL\s+(\w+)\(([^\n]*)\)", body):
     name, args = m.group(1), m.group(2)
     ws = [int(k) for k in re.findall(r"W\(1,(\d+)\)", args)]
-    if re.search(r"NHEL\((\d+)\)", args):
-        slot2[ws[-1]] = (frozenset([int(re.search(r"NHEL\((\d+)\)", args).group(1))]), (ws[-1], len(ver))); ver[ws[-1]] = len(ver); continue
+    coup = tuple(re.findall(r"\b(GC_\w+|R2_\w+|UV\w*)\b", args))
+    ext = re.search(r"NHEL\((\d+)\)", args)
+    if ext:
+        ndef += 1; defn[ws[-1]] = (frozenset([int(ext.group(1))]), ndef); continue
     if "AMP(" in args:
-        ids = [slot2[w] for w in ws]
+        ids = [defn[w] for w in ws]
         k = max(range(len(ids)), key=lambda i: len(ids[i][0]))      # contract with the wavefunction of most legs
-        rest = tuple(sorted(ids[i][1] for i in range(len(ids)) if i != k))
-        legs = frozenset().union(*[ids[i][0] for i in range(len(ids)) if i != k])
-        jset[rest] = legs; contr += 1; continue
+        key = (name, coup, k, tuple(ids[i][1] for i in range(len(ids)) if i != k))
+        jset[key] = frozenset().union(*[ids[i][0] for i in range(len(ids)) if i != k]); contr += 1; continue
     if ws:
-        legs = frozenset().union(*[slot2[w][0] for w in ws[:-1]]); ver[ws[-1]] = len(ver); slot2[ws[-1]] = (legs, (ws[-1], len(ver)))
+        legs = frozenset().union(*[defn[w][0] for w in ws[:-1]]); ndef += 1; defn[ws[-1]] = (legs, ndef)
 N = len(hels)
 ju = sum(len({tuple(h[l - 1] for l in sorted(legs)) for h in hels}) for legs in jset.values())
 print("amplitude split: distinct currents J %d, their evaluations with reuse %d (today %d amplitude calls), contractions %d" % (len(jset), ju, contr * N, contr * N))
+cur = sum(len({tuple(h[l - 1] for l in sorted(legs)) for h in hels}) for _, legs, k in calls if k != "amp")
 for c in (0.1, 0.2, 0.3):
-    cur = sum(len({tuple(h[l - 1] for l in sorted(legs)) for h in hels}) for _, legs, k in calls if k != "amp")
     print("   contraction cost %.1f of a vertex call: vertex work with reuse / today = %.3f" % (c, (cur + ju + c * contr * N) / (len(calls) * N)))
 
 # Last-value cache per call site, helicity combinations in the order of the NHEL data: a current is computed again only when
