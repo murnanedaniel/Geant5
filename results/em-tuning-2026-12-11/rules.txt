@@ -1,0 +1,63 @@
+
+all03: born_eb=0.3,born_ee=0.3,born_hb=0.3,born_he=0.3
+  share of steps 1.37+1.60+0.44+1.83 = 5.24%, of tracking time 2.26+2.63+0.71+2.91 = 8.51%
+  ECalBarrel  cells -0.007(0.000)  energy -0.001(0.000)  cells above -0.002(0.000)  energy above -0.001(0.000)  cells below -0.049(0.001)  energy below -0.045(0.001)  low cells in layer 1 -0.050(0.005)
+  ECalEndcap  cells -0.010(0.000)  energy -0.001(0.000)  cells above -0.004(0.000)  energy above -0.001(0.000)  cells below -0.067(0.001)  energy below -0.060(0.001)  low cells in layer 1 -0.076(0.009)
+  HCalBarrel  cells -0.225(0.002)  energy -0.039(0.000)  cells above -0.024(0.001)  energy above -0.016(0.000)  cells below -0.489(0.004)  energy below -0.634(0.006)  low cells in layer 1 -0.430(0.009)
+  HCalEndcap  cells -0.256(0.001)  energy -0.047(0.000)  cells above -0.032(0.001)  energy above -0.027(0.000)  cells below -0.584(0.003)  energy below -0.788(0.004)  low cells in layer 1 -0.455(0.008)
+
+ecal03: born_eb=0.3,born_ee=0.3,born_hb=0,born_he=0
+  share of steps 1.37+1.60+0.00+0.00 = 2.97%, of tracking time 2.26+2.63+0.00+0.00 = 4.89%
+  ECalBarrel  cells -0.007(0.000)  energy -0.001(0.000)  cells above -0.002(0.000)  energy above -0.001(0.000)  cells below -0.049(0.001)  energy below -0.045(0.001)  low cells in layer 1 -0.050(0.005)
+  ECalEndcap  cells -0.009(0.000)  energy -0.001(0.000)  cells above -0.004(0.000)  energy above -0.001(0.000)  cells below -0.066(0.001)  energy below -0.059(0.001)  low cells in layer 1 -0.076(0.009)
+  HCalBarrel  cells +0.000(0.000)  energy +0.000(0.000)  cells above +0.000(0.000)  energy above +0.000(0.000)  cells below +0.000(0.000)  energy below +0.000(0.000)  low cells in layer 1 +0.000(0.000)
+  HCalEndcap  cells -0.000(0.000)  energy -0.000(0.000)  cells above +0.000(0.000)  energy above -0.000(0.000)  cells below -0.000(0.000)  energy below -0.000(0.000)  low cells in layer 1 -0.001(0.000)
+
+ecal03_h01: born_eb=0.3,born_ee=0.3,born_hb=0.1,born_he=0.1
+  share of steps 1.37+1.60+0.29+1.20 = 4.46%, of tracking time 2.26+2.63+0.43+1.81 = 7.14%
+  ECalBarrel  cells -0.007(0.000)  energy -0.001(0.000)  cells above -0.002(0.000)  energy above -0.001(0.000)  cells below -0.049(0.001)  energy below -0.045(0.001)  low cells in layer 1 -0.050(0.005)
+  ECalEndcap  cells -0.009(0.000)  energy -0.001(0.000)  cells above -0.004(0.000)  energy above -0.001(0.000)  cells below -0.066(0.001)  energy below -0.059(0.001)  low cells in layer 1 -0.076(0.009)
+  HCalBarrel  cells -0.040(0.001)  energy -0.003(0.000)  cells above -0.001(0.000)  energy above -0.001(0.000)  cells below -0.090(0.002)  energy below -0.056(0.001)  low cells in layer 1 -0.078(0.004)
+  HCalEndcap  cells -0.046(0.000)  energy -0.004(0.000)  cells above -0.001(0.000)  energy above -0.002(0.000)  cells below -0.111(0.001)  energy below -0.072(0.001)  low cells in layer 1 -0.085(0.003)
+
+safe03: deep_eb=0.3,deep_ee=0.3,deep_hb=0.3,deep_he=0.3
+  share of steps 1.10+1.30+0.44+1.81 = 4.64%, of tracking time 1.85+2.16+0.70+2.87 = 7.58%
+  ECalBarrel  cells -0.003(0.000)  energy -0.000(0.000)  cells above -0.001(0.000)  energy above -0.000(0.000)  cells below -0.025(0.001)  energy below -0.024(0.001)  low cells in layer 1 -0.024(0.003)
+  ECalEndcap  cells -0.003(0.000)  energy -0.000(0.000)  cells above -0.001(0.000)  energy above -0.000(0.000)  cells below -0.029(0.001)  energy below -0.026(0.001)  low cells in layer 1 -0.029(0.006)
+  HCalBarrel  cells -0.007(0.000)  energy -0.000(0.000)  cells above -0.000(0.000)  energy above -0.000(0.000)  cells below -0.017(0.001)  energy below -0.004(0.000)  low cells in layer 1 -0.015(0.002)
+  HCalEndcap  cells -0.009(0.000)  energy -0.000(0.000)  cells above -0.000(0.000)  energy above -0.000(0.000)  cells below -0.021(0.001)  energy below -0.005(0.000)  low cells in layer 1 -0.014(0.001)
+
+safe1: deep_eb=1,deep_ee=1,deep_hb=1,deep_he=1
+  share of steps 1.51+1.77+0.49+2.00 = 5.77%, of tracking time 2.50+2.91+0.77+3.14 = 9.32%
+  ECalBarrel  cells -0.054(0.000)  energy -0.009(0.000)  cells above -0.033(0.000)  energy above -0.008(0.000)  cells below -0.250(0.002)  energy below -0.250(0.002)  low cells in layer 1 -0.277(0.011)
+  ECalEndcap  cells -0.053(0.000)  energy -0.010(0.000)  cells above -0.032(0.000)  energy above -0.009(0.000)  cells below -0.279(0.002)  energy below -0.274(0.002)  low cells in layer 1 -0.278(0.017)
+  HCalBarrel  cells -0.057(0.001)  energy -0.003(0.000)  cells above -0.002(0.000)  energy above -0.001(0.000)  cells below -0.130(0.002)  energy below -0.062(0.002)  low cells in layer 1 -0.117(0.005)
+  HCalEndcap  cells -0.061(0.001)  energy -0.004(0.000)  cells above -0.003(0.000)  energy above -0.002(0.000)  cells below -0.146(0.001)  energy below -0.071(0.001)  low cells in layer 1 -0.126(0.004)
+
+safe3: deep_eb=3,deep_ee=3,deep_hb=3,deep_he=3
+  share of steps 1.59+1.86+0.56+2.28 = 6.29%, of tracking time 2.58+3.01+0.87+3.54 = 10.00%
+  ECalBarrel  cells -0.102(0.000)  energy -0.023(0.000)  cells above -0.071(0.000)  energy above -0.021(0.000)  cells below -0.390(0.002)  energy below -0.397(0.003)  low cells in layer 1 -0.440(0.014)
+  ECalEndcap  cells -0.100(0.000)  energy -0.024(0.000)  cells above -0.068(0.000)  energy above -0.023(0.000)  cells below -0.442(0.003)  energy below -0.440(0.003)  low cells in layer 1 -0.447(0.022)
+  HCalBarrel  cells -0.331(0.002)  energy -0.036(0.000)  cells above -0.045(0.001)  energy above -0.020(0.000)  cells below -0.706(0.005)  energy below -0.462(0.005)  low cells in layer 1 -0.610(0.011)
+  HCalEndcap  cells -0.348(0.001)  energy -0.042(0.000)  cells above -0.053(0.001)  energy above -0.029(0.000)  cells below -0.780(0.003)  energy below -0.532(0.003)  low cells in layer 1 -0.644(0.010)
+
+ecal_safe1: deep_eb=1,deep_ee=1,deep_hb=0,deep_he=0
+  share of steps 1.51+1.77+0.00+0.00 = 3.29%, of tracking time 2.50+2.91+0.00+0.00 = 5.41%
+  ECalBarrel  cells -0.054(0.000)  energy -0.009(0.000)  cells above -0.033(0.000)  energy above -0.008(0.000)  cells below -0.248(0.002)  energy below -0.248(0.002)  low cells in layer 1 -0.277(0.011)
+  ECalEndcap  cells -0.052(0.000)  energy -0.010(0.000)  cells above -0.032(0.000)  energy above -0.009(0.000)  cells below -0.275(0.002)  energy below -0.270(0.002)  low cells in layer 1 -0.277(0.017)
+  HCalBarrel  cells -0.001(0.000)  energy -0.000(0.000)  cells above -0.000(0.000)  energy above -0.000(0.000)  cells below -0.001(0.000)  energy below -0.001(0.000)  low cells in layer 1 -0.006(0.001)
+  HCalEndcap  cells -0.001(0.000)  energy -0.000(0.000)  cells above -0.000(0.000)  energy above -0.000(0.000)  cells below -0.002(0.000)  energy below -0.001(0.000)  low cells in layer 1 -0.008(0.001)
+
+ecal03_h_safe1: born_eb=0.3,born_ee=0.3,born_hb=0,born_he=0,deep_eb=0,deep_ee=0,deep_hb=1,deep_he=1
+  share of steps 1.37+1.60+0.49+2.00 = 5.45%, of tracking time 2.26+2.63+0.77+3.14 = 8.81%
+  ECalBarrel  cells -0.007(0.000)  energy -0.001(0.000)  cells above -0.003(0.000)  energy above -0.001(0.000)  cells below -0.051(0.001)  energy below -0.046(0.001)  low cells in layer 1 -0.050(0.005)
+  ECalEndcap  cells -0.010(0.000)  energy -0.001(0.000)  cells above -0.004(0.000)  energy above -0.001(0.000)  cells below -0.071(0.001)  energy below -0.063(0.001)  low cells in layer 1 -0.077(0.009)
+  HCalBarrel  cells -0.057(0.001)  energy -0.003(0.000)  cells above -0.002(0.000)  energy above -0.001(0.000)  cells below -0.129(0.002)  energy below -0.062(0.002)  low cells in layer 1 -0.112(0.005)
+  HCalEndcap  cells -0.060(0.001)  energy -0.004(0.000)  cells above -0.003(0.000)  energy above -0.002(0.000)  cells below -0.144(0.001)  energy below -0.070(0.001)  low cells in layer 1 -0.119(0.004)
+
+ecal_safe3_h_safe03: deep_eb=3,deep_ee=3,deep_hb=0.3,deep_he=0.3
+  share of steps 1.59+1.86+0.44+1.81 = 5.69%, of tracking time 2.58+3.01+0.70+2.87 = 9.15%
+  ECalBarrel  cells -0.100(0.000)  energy -0.022(0.000)  cells above -0.070(0.000)  energy above -0.021(0.000)  cells below -0.381(0.002)  energy below -0.388(0.003)  low cells in layer 1 -0.438(0.014)
+  ECalEndcap  cells -0.096(0.000)  energy -0.023(0.000)  cells above -0.067(0.000)  energy above -0.022(0.000)  cells below -0.423(0.003)  energy below -0.423(0.003)  low cells in layer 1 -0.443(0.022)
+  HCalBarrel  cells -0.009(0.000)  energy -0.000(0.000)  cells above -0.000(0.000)  energy above -0.000(0.000)  cells below -0.020(0.001)  energy below -0.005(0.000)  low cells in layer 1 -0.027(0.002)
+  HCalEndcap  cells -0.011(0.000)  energy -0.000(0.000)  cells above -0.000(0.000)  energy above -0.000(0.000)  cells below -0.025(0.001)  energy below -0.008(0.000)  low cells in layer 1 -0.030(0.002)

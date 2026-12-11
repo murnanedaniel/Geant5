@@ -4,7 +4,7 @@ WP9, measured on 2026-12-10. Electrons, positrons and photons in the calorimeter
 ([what is left](what_is_left.md)). Geant4 has standard settings that lower this number. They are settings of full simulation: every particle that is
 tracked is still transported by Geant4, with fewer and larger steps or fewer secondaries of low energy. They change the physics, so each needs the gate of decision 0003.
 
-Nothing on this page is switched on.
+Nothing on this page is switched on. The setting chosen for new productions is `safe03`, which loses much less than `born2` ([tuning](#result-of-the-tuning)). It stays off until its final gate has passed.
 
 ## Result
 
@@ -376,17 +376,17 @@ An electron cannot reach the surface if its range is shorter than the distance t
 4. Of these, the arm with the smallest loss is chosen. Losses that differ by less than 0.005 percentage points count as equal, and then the larger saving decides.
 5. If no arm saves 3.5%, nothing is chosen and the result goes back to the PI.
 
-**Addition on 2026-12-11, after the first timing on run 1184.** Two arms are too close to the limit of 3.5% to be judged by one run: `safe03` with 3.73 ± 0.24% and `ecal03_h01` with 3.51 ± 0.19%. We measure both again on runs 1185 and 1186, together with `all03`, with
+**Addition on 2026-12-11, after the first timing on run 1184.** Two arms are too close to the limit to be judged by one run. `safe03` has 3.73 ± 0.24%. `ecal03_h01` has 3.51 ± 0.19%. We measure both again on runs 1185 and 1186, together with `all03`, with
 the arms on other cores of the node. The mean of the three runs, with equal weights, is then the saving in point 3. Nothing else in the rule changes, and the result of the repeat counts whichever way it goes.
 
-**Change on 2026-12-11, after run 1184 was seen and before the timings of runs 1185 and 1186 were read.** The limit in point 3 is now 3.0% instead of 3.5%. The project lead decided this, not the PI. The 3.5% was the project lead's own suggestion, and it has no basis in the
+**Change on 2026-12-11, after the first timing was seen and before the two repeats were read.** The limit in point 3 is now 3.0% instead of 3.5%. This was decided by the project lead. The PI wasn't asked. The 3.5% was the project lead's own suggestion, and it has no basis in the
 physics or in the computing budget. The PI asked for the smallest possible impact, and 0.1 or 0.2% of CPU time doesn't justify an arm with four times the loss. Point 5 also uses 3.0%. Run 1184 was used for the first look, so we quote two savings for the chosen arm: the mean of the three runs, and the mean of the two repeats alone.
 
 The events are runs 1180 to 1187 of the same generator production. None of them is in the 80 gate runs, so the choice does not bias the final gate. The golden events are not used, because they are the first 1,024 events of gate run 1000.
 
 ### Pileup 200 with marked events
 
-The 8,000 crossings of the `born2` gate have errors of 0.017% to 0.065%, so they can't show a loss of about 0.03%. The census can. We simulate 40,000 minimum-bias events with the marks (files 165 to 168, not used before) and build about 200 crossings from them and from ttbar events of run 1180.
+The errors of the pileup comparison for `born2` start at 0.017%, so it can't show a loss of about 0.03%. The census can. We simulate 40,000 minimum-bias events with the marks, from files 165 to 168, which weren't used before. With ttbar events of run 1180 they give about 200 crossings.
 Each crossing is evaluated with and without the marked deposits: the energies of a cell are summed over all collisions, and then the thresholds are applied (`drop_census.py pileup`). Both sides are the same simulated events, so there is no noise from a second simulation.
 
 Committed on 2026-12-11, before any marked minimum-bias event was made:
@@ -403,6 +403,97 @@ What this can't show:
 ### Samples
 
 All arms have the official options, including `--late-finish hit`. Before this was committed we had seen the census of two events, in a test of the code. In those two events most of the lost HCal energy came from electrons made closer to the surface than half their range.
+
+### Result of the tuning
+
+The rule gives `safe03`: an electron below 0.3 MeV is dropped only if its range is shorter than the distance to the surface of its plate. It saves 3.64 ± 0.11% of the CPU time, as the mean of three runs. The two repeats alone give 3.60 ± 0.12%. It would also have passed the first limit of 3.5%.
+
+| Arm | Loss: largest of the 16 shifts | Where | CPU time saved, run 1184 | Mean of three runs | Eligible |
+|---|---|---|---|---|---|
+| **`safe03`** | 0.029% | ECal endcap, cells below | 3.73 ± 0.24% | 3.64 ± 0.11% | yes, chosen |
+| `ecal03` | 0.066% | ECal endcap, cells below | 3.06 ± 0.18% | | yes |
+| `ecal03_h01` | 0.111% | HCal endcap, cells below | 3.51 ± 0.19% | 3.56 ± 0.11% | yes |
+| `ecal03_h_safe1` | 0.144% | HCal endcap, cells below | 4.83 ± 0.22% | | yes |
+| `ecal_safe1` | 0.275% | ECal endcap, cells below | 2.06 ± 0.21% | | no |
+| `safe1` | 0.279% | ECal endcap, cells below | 5.16 ± 0.23% | | yes |
+| `ecal_safe3_h_safe03` | 0.423% | ECal endcap, energy below | 4.50 ± 0.19% | | yes |
+| `safe3` | 0.780% | HCal endcap, cells below | 5.83 ± 0.26% | | yes |
+| `all03`, as `born2` | 0.788% | HCal endcap, energy below | 5.07 ± 0.22% | 5.01 ± 0.12% | yes |
+
+"Below" means below the digitisation threshold. The losses come from 5,120 ttbar events of runs 1180 to 1183 (job 63011701). Their statistical errors are 0.006% or less. The times are from 32 pairs of processes per run. The jobs are 63012109, 63012111 and 63012112, and for the repeats 63012747 and 63012751.
+They are CPU time of one-thread processes, and not node time.
+
+| Lost cells per ttbar event | ECal barrel | ECal endcap | HCal barrel | HCal endcap |
+|---|---|---|---|---|
+| `all03`, all cells | 1.07 | 1.54 | 3.28 | 10.40 |
+| `safe03`, all cells | 0.51 | 0.54 | 0.11 | 0.36 |
+| `all03`, above the threshold | 0.34 | 0.63 | 0.20 | 0.77 |
+| `safe03`, above the threshold | 0.14 | 0.15 | less than 0.001 | 0.003 |
+
+#### Where the saving comes from
+
+| Electrons dropped by `all03` in the plates of | Share of the tracking time in the census run | Scaled to the measured saving |
+|---|---|---|
+| ECal barrel | 2.3% | 1.3% |
+| ECal endcap | 2.6% | 1.5% |
+| HCal barrel | 0.7% | 0.4% |
+| HCal endcap | 2.9% | 1.7% |
+| all | 8.5% | 5.0% |
+
+The share of the tracking time is larger than the saving. One reason is that the census reads a clock for every track. So the split is approximate. The timing agrees with it: `ecal03`, which drops nothing in the HCal, keeps 3.1% of the 5.0%.
+
+#### Where the loss comes from
+
+- For `all03`, 99% of the lost HCal energy belongs to electrons that were made closer to the surface than half their range.
+- Nearly all of these electrons come from Compton scattering and the photoelectric effect.
+- About 90% of the lost HCal energy is from electrons between 0.1 and 0.3 MeV.
+- The loss is largest in the first layers. In the HCal endcap the first layer loses 0.69 cells per event and the last one 0.12.
+
+With `safe03` the electron itself can't reach the surface. We think that what is left comes from photons that it would have radiated, but the census doesn't separate them. This rest is larger in the ECal than in the HCal.
+The same rule with a higher limit saves more CPU time, but the loss in the ECal grows. It is 0.28% at 1 MeV.
+
+#### Check against the gate
+
+The census has to give the losses that the gate of `born2` measured with 102,400 pairs:
+
+| Shift in % | Census, `all03` | Gate, `born2` |
+|---|---|---|
+| HCal endcap, all cells | -0.256 | -0.284 ± 0.039 |
+| HCal endcap, layer 1 below twice the threshold | -0.455 | -0.366 ± 0.066 |
+| HCal endcap, cells below | -0.584 | -0.60 ± 0.04 |
+| HCal endcap, energy below | -0.788 | -0.82 ± 0.04 |
+| HCal barrel, cells below | -0.489 | -0.36 ± 0.06 |
+| HCal barrel, energy below | -0.634 | -0.50 ± 0.06 |
+
+They agree within 2.3 errors. The two largest differences are in the HCal barrel and concern the same cells.
+
+### Final gate of the chosen setting
+
+Committed on 2026-12-11, before any result of this gate was seen. There are two new samples of 80 runs, with 102,400 events each. Both have all official options: the 25.5 ns limit with `--late-finish hit`, the 25 ns window, the slab walk, the lean step of electrons and positrons and the zero-field driver.
+One of them also has `safe03`.
+
+| Comparison | What it tests | Role |
+|---|---|---|
+| with `safe03` against the same options without it | the drop alone | decides |
+| with `safe03` against stock Geant4 with the window | all shortcuts together, as in the gate of `born2` | decides |
+| without `safe03` against stock Geant4 with the window | the official options alone | shows where a failure comes from |
+
+1. The 66 quantities after the chain use the 0.1% rule of decision [0003](../decisions/0003-shortcut-tier.md).
+2. The checks of the `born2` gate are repeated: energy above the threshold in 20 groups of layers, cells of low energy in layer 1, and the number of cells. A shift outside 0.1% by four errors fails.
+3. If nothing fails in the two deciding comparisons, the option can be switched on after the result has been reported. If a quantity fails, the result goes back to the PI. The PI's acceptance covers only the two HCal endcap numbers, up to -0.28% of all cells and -0.37% of the weak cells in layer 1.
+
+The two deciding comparisons share the sample with `safe03`, and the last two share the stock sample. So they aren't independent.
+
+Expected power, from the errors of the `born2` gate with the same number of pairs:
+
+| Two standard errors | Quantities | Examples |
+|---|---|---|
+| below 0.05% | 12 | tracks, all cells, total calorimeter energy, hits per track |
+| 0.05% to 0.1% | 12 | tracker hits, particles, particle-flow energy |
+| 0.1% to 0.2% | 35 | hits and energy of single detectors |
+| 0.2% to 0.32% | 7 | mean residuals of the track parameters |
+
+Only the first 24 can pass at all. For the other 42 the gate can only find a failure. The gate can't see the loss that the census gives for `safe03`: 0.009% of the HCal endcap cells, with an error of 0.039%. It tests what the census can't see, which is an error in the code and everything that follows from the changed random sequence.
 
 ## Events for the physics screen
 
@@ -439,5 +530,7 @@ rule needs a shift beyond 0.1% by three errors, so it answers a shift of about 0
 | Recalibration | `results/em-settings-2026-12-10/layers_62963177/recalibration.py` |
 | Gate run: launchers, verdict, layers, checks per batch | `results/em-settings-2026-12-10/gate_born2/` |
 | Pileup 200 | `bench/jobs/em_pileup_node.sh`, `bench/pileup_overlay.py`, launchers in the same folder |
+| Tuning: census, timing | `bench/jobs/em_tune_node.sh`, `bench/drop_census.py`, launcher and results in `results/em-tuning-2026-12-11/` |
+| Final gate | variants `official` and `official-drop` of `bench/jobs/buildopt_variants.sh`, launcher in the same folder |
 
-All tables are in `results/em-settings-2026-12-10/`.
+All other tables are in `results/em-settings-2026-12-10/`.
