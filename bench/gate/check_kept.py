@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The output check of a gate batch whose tables are gone: everything that check_outputs.py asks for and that can still be read.
 
-    check_kept.py --events 1280 --ref-summaries DIR <batch dir>...
+    check_kept.py --events 1280 --runs 80 --ref-summaries DIR <batch dir>...
 
 Per run, from runs/<id>/ and summaries_cand/ of the batch: ddsim ended with code 0 and its log has no write error; run.json counts the events
 in the Geant4 file; window.json and pandora_slices.json count the events that went through; the summary has every event once, no missing value,
@@ -20,13 +20,14 @@ from event_summary import READS
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--events", type=int, required=True)
+    ap.add_argument("--runs", type=int, required=True, help="number of different runs that all batches have together")
     ap.add_argument("--ref-summaries", required=True)
     ap.add_argument("batch", nargs="+")
     a = ap.parse_args()
-    bad, diff, n, logs, empty = [], {}, 0, 0, 0
+    bad, diff, n, logs, empty, seen = [], {}, 0, 0, 0, set()
     for b in a.batch:
         for p in sorted(glob.glob(b + "/runs/*")):
-            r = int(os.path.basename(p)); tag = "%s run %d" % (b, r); n += 1
+            r = int(os.path.basename(p)); tag = "%s run %d" % (b, r); n += 1; seen.add(r)
             try:
                 clean = False
                 with gzip.open(p + "/ddsim.log.gz", "rt", errors="replace") as f:
@@ -59,6 +60,8 @@ def main():
         for f in glob.glob(b + "/**/*.log", recursive=True) + glob.glob(b + "/chain_cand/**/*.txt", recursive=True):
             logs += 1
             scan(f, bad)
+    if not n == len(seen) == a.runs:
+        bad.append("%d run directories with %d different runs, %d expected" % (n, len(seen), a.runs))
     worst = 0
     for c, x in diff.items():
         total = sum(m for m, _ in x.values())

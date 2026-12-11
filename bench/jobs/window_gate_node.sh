@@ -51,7 +51,7 @@ python3 "$G5_REPO_DIR/bench/window/limit_check.py" --limit "${V_LATE:-0}" --wind
     || { stamp "limit check failed, the batch is marked and the next steps still run"; cat "$res/limit_check_$h-$1.txt"; date > "$res/limit_check_failed"; }
 # A candidate whose options never reached Geant4 is stock and would pass: look in its logs, files and summaries.
 G5_G4DATA="${G5_G4DATA:-/tmp}" G5_MOUNTS="$G5_MOUNTS:$(dirname "$G5_WINDOW_REF_G4"):$refsums" inimage python3 "$G5_REPO_DIR/bench/gate/options_active.py" \
-    --g4 "$out/cand_g4" --ref-g4 "$G5_WINDOW_REF_G4" --runs "$@" --walk "${V_WALK:-none}" ${V_NULL:+--null-field "$V_NULL"} ${V_UNIFORM:+--uniform-field} ${V_DROP:+--dropped-below "$V_DROP"} ${V_EM:+--drop-settings "$V_EM"} ${V_OFFICIAL:+--official} --threads "${G5_WINDOW_THREADS:-$((256 / $#))}" --limit "${V_LATE:?}" \
+    --g4 "$out/cand_g4" --ref-g4 "$G5_WINDOW_REF_G4" --runs "$@" --walk "${V_WALK:-none}" ${V_NULL:+--null-field "$V_NULL"} ${V_UNIFORM:+--uniform-field} ${V_DROP:+--dropped-below "$V_DROP"} ${V_EM:+--drop-settings "$V_EM"} ${V_OFFICIAL:+--official} --run-events "${G5_REF_EVENTS:-1280}" --threads "${G5_WINDOW_THREADS:-$((256 / $#))}" --limit "${V_LATE:?}" \
     --ref-summaries "$refsums" --test-summaries "$res/summaries_cand" --json "$res/options_active_$h-$1.json" \
     > "$res/options_active_$h-$1.txt" 2>&1 || { stamp "options of the candidate not confirmed, the batch is marked and the next steps still run"; tail -5 "$res/options_active_$h-$1.txt"; date > "$res/options_not_confirmed"; }
 if [ -e "$res/options_not_confirmed" ] || [ -e "$res/limit_check_failed" ]; then stamp "done, but a check on the options failed: $*"; exit 7; fi

@@ -359,14 +359,14 @@ We check the method against the gate: it has to give the losses of `born2` that 
 | `all03` | below 0.3 MeV, as `born2` | below 0.3 MeV |
 | `ecal03` | below 0.3 MeV | nothing dropped |
 | `ecal03_h01` | below 0.3 MeV | below 0.1 MeV |
-| `safe03` | below 0.3 MeV and only if the electron cannot reach the surface of its plate | the same |
+| `safe03` | below 0.3 MeV and only if its range is shorter than the distance to the surface of its plate | the same |
 | `safe1` | the same below 1 MeV | the same |
 | `safe3` | the same below 3 MeV | the same |
-| `ecal_safe1` | below 1 MeV, only if it cannot reach the surface | nothing dropped |
-| `ecal03_h_safe1` | below 0.3 MeV | below 1 MeV, only if it cannot reach the surface |
-| `ecal_safe3_h_safe03` | below 3 MeV, only if it cannot reach the surface | below 0.3 MeV, only if it cannot reach the surface |
+| `ecal_safe1` | below 1 MeV, only with the same condition on the range | nothing dropped |
+| `ecal03_h_safe1` | below 0.3 MeV | below 1 MeV, only with the same condition on the range |
+| `ecal_safe3_h_safe03` | below 3 MeV, only with the same condition on the range | below 0.3 MeV, only with the same condition on the range |
 
-An electron cannot reach the surface if its range is shorter than the distance to the nearest face. The range is the one of the Geant4 tables, so it is at least the mean path length. Photons that it would have radiated can still get out. They are part of the measured loss.
+The condition on the range: it has to be shorter than the distance to the nearest face of the plate. The range is the one of the Geant4 tables, from the mean energy loss. A single electron can go further than that, and photons that it would have radiated can get out. Both are part of the measured loss.
 
 ### Selection rule
 
@@ -449,7 +449,7 @@ The share of the tracking time is larger than the saving. One reason is that the
 - About 90% of the lost HCal energy is from electrons between 0.1 and 0.3 MeV.
 - The loss is largest in the first layers. In the HCal endcap 0.69 cells per event are missing in the first layer and 0.12 in the last one.
 
-With `safe03` the electron itself can't reach the surface. We think that what is left comes from photons that it would have radiated, but the census doesn't separate them. This rest is larger in the ECal than in the HCal.
+With `safe03` few of the dropped electrons could have reached the surface. We think that most of what is left comes from photons that they would have radiated, but the census doesn't separate the two. This rest is larger in the ECal than in the HCal.
 The same rule with a higher limit saves more CPU time, but the loss in the ECal grows. It is 0.28% at 1 MeV.
 
 #### Check against the gate
@@ -532,6 +532,8 @@ All 160 simulations of the gate (job 63015064) ended well. Then 12 of the 28 bat
 The new condition follows from the rule. A late hit needs a track that completes one, and the log of each run has the number of these tracks, about 2,400 in 1,280 events. Only one twentieth of the events is checked, so the late hits in them may not exceed one twentieth of these tracks, about 120. This assumes at most one late hit per such track. The limit also has to be
 in the log of each thread, which wasn't checked before. If one thread had no limit, the run would now fail.
 
+The new condition has a weakness. It compares the late hits of 64 events with the average of the whole run, so a few late hits with another cause can stay below the limit.
+
 Three things about this change have to be known:
 
 - It was made on 2026-12-11 after the runs, and the numbers of late hits had been seen. The largest is 110, in a run where the new condition allows 123. The next one is 69.
@@ -582,7 +584,7 @@ So the loss that the PI accepted for `born2` isn't needed for `safe03`. Below th
 #### The repeated batches
 
 The layer tables of the stopped batches were gone. We simulated these 72 runs again with the same code, build and seeds, for 4.0 node-hours (job 63021674). Before any comparison, 40 records of each repeated run were compared with those that the gate had kept. They include the numbers of dropped and
-stopped tracks, the counts at the window and the event numbers. All 72 runs agree in all of them. The 66 quantities come from the first simulation, and 72 of the 160 layer tables from the repeat.
+stopped tracks, the counts at the window and the event numbers. All 72 runs agree in all of them. As a later check of the layer tables themselves, we compared the number of cells per event with the summaries that the gate had kept. The correlation is above 0.999 in every run. The 66 quantities come from the first simulation, and 72 of the 160 layer tables from the repeat.
 
 The outputs that were kept of all 160 runs were also checked for truncated files and missing events. There were none.
 

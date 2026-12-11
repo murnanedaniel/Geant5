@@ -7,9 +7,9 @@ This is the text for the card of a production that drops electrons of low energy
 ## Electrons of low energy in the absorber plates
 
 The calorimeters of this detector are stacks of absorber plates and sensitive layers. The plates are made of tungsten in the ECal and of steel in the HCal, and they aren't read out. To save computing time, the simulation didn't follow some electrons of low energy that were made inside a plate. An electron was left out
-if it had less than 0.3 MeV when it was made and its range was shorter than the distance to the surface of the plate. So it would have stopped inside the plate. Primary particles, positrons and all electrons outside the plates were followed.
+if it had less than 0.3 MeV when it was made and its range was shorter than the distance to the surface of the plate. Most of these electrons would have stopped inside the plate. Primary particles, positrons and all electrons outside the plates were followed.
 
-Such an electron can still radiate a photon that leaves the plate. These photons are missing, and with them a few very small signals. We measured this with 5,120 ttbar events, by marking the electrons and removing what they and their descendants left in the calorimeters:
+The range is an average, so a few of them would have left the plate. Some would have radiated a photon that leaves it. So a few very small signals are missing. We measured this with 5,120 ttbar events, by marking the electrons and removing what they and their descendants left in the calorimeters:
 
 | Loss in % of the cells | ECal barrel | ECal endcap | HCal barrel | HCal endcap |
 |---|---|---|---|---|
@@ -18,7 +18,7 @@ Such an electron can still radiate a photon that leaves the plate. These photons
 
 The thresholds are 50 keV in the ECal and 250 keV in the HCal. In bunch crossings with 200 pileup collisions the losses aren't larger.
 
-We also compared two samples of 102,400 events, with and without these electrons, after digitisation and reconstruction. We looked at 66 quantities of tracks, calorimeter cells, clusters and particle-flow objects, and found no change beyond 0.1% in any of them. For 48 of them the samples are too small to exclude such a change.
+We also compared two samples of 102,400 events, with and without these electrons, after digitisation and reconstruction. We looked at 66 quantities of tracks, calorimeter cells, clusters and particle-flow objects, of which 18 agree within 0.1%. None of the other 48 shows a clear change, but for them the samples are too small to exclude 0.1%.
 
 Don't use this dataset for:
 

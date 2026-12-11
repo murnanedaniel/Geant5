@@ -7,6 +7,7 @@
 kept="${1:?kept batch}"; v="${2:?variant}"; res="${3:?output dir}"; shift 3; tool="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 : "${G5_REPO_DIR:?code of the gate}" "${G5_WINDOW:?}" "${G5_WINDOW_BIN:?}" "${G5_REF_INPUT:?}" "${G5_BUILD_CACHE:?}" "${G5_WINDOW_BUILD_KEY:?}" "${G5_REF_LAYERS:?directory with layers_<run>_ref.npz of the gate}"
 code="$G5_REPO_DIR"; top="${G5_REPEAT_TMP:-/tmp/g5repeat_${SLURM_JOB_ID:-$$}}"; inst="${G5_INSTALL:-/tmp/g5install}"; mkdir -p "$res" "$top" "$inst"
+for r in "$@"; do for f in "$res/$r.same" "$res/layers_${r}_cand.npz" "$res/cells_${r}_cand.npz"; do [ ! -e "$f" ] || { echo "$f exists"; exit 2; }; done; done
 export G5_EXTRA_MOUNTS="${G5_EXTRA_MOUNTS:+$G5_EXTRA_MOUNTS:}$G5_SCRATCH:$res" G5_SCRATCH="$top"
 source "$code/bench/jobs/node_setup.sh"; [ -z "${G5_REPEAT_G4DATA:-}" ] || export G5_G4DATA="$G5_REPEAT_G4DATA"
 source "$code/bench/jobs/buildopt_variants.sh"; variant "$v" || exit 2
@@ -27,6 +28,6 @@ bad=0; pids=(); for r in "$@"; do   # all runs at once, 20 processes each
     inimage env G5_EXTRACT_PROCS=20 python3 "$code/bench/em_layers.py" extract "$top/$r.root" "$res/layers_${r}_cand.npz" > "$res/layers_$r.log" 2>&1 & pids+=($!)
     inimage env G5_EXTRACT_PROCS=20 python3 "$code/bench/pileup_overlay.py" extract "$top/$r.root" "$res/cells_${r}_cand.npz" > "$res/cells_$r.log" 2>&1 & pids+=($!)
 done; for p in "${pids[@]}"; do wait "$p" || bad=1; done; stamp "layers and cells written, failures: $bad"
-for r in "$@"; do "$G5_ANALYSIS_PYTHON" "$tool/bench/gate/same_repeat.py" "$kept/runs/$r" "$res/runs/$r" --layers "$res/layers_${r}_cand.npz" --ref-layers "$G5_REF_LAYERS/layers_${r}_ref.npz" --events "$ev" > "$res/$r.check.txt" 2>&1 \
+for r in "$@"; do "$G5_ANALYSIS_PYTHON" "$tool/bench/gate/same_repeat.py" "$kept/runs/$r" "$res/runs/$r" --layers "$res/layers_${r}_cand.npz" --ref-layers "$G5_REF_LAYERS/layers_${r}_ref.npz" --summary "$kept/summaries_cand/run_$r.parquet" --events "$ev" > "$res/$r.check.txt" 2>&1 \
     && mv "$res/$r.check.txt" "$res/$r.same" || bad=1; tail -1 "$res/$r".{check.txt,same} 2>/dev/null | grep run; done
 stamp "done, rc=$bad"; exit $bad

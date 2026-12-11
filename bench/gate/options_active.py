@@ -3,7 +3,8 @@
 
   options_active.py --g4 <candidate g4 dir> --ref-g4 <stock g4 dir> --runs 1000 1002 ... --walk both --limit 25.5
                     [--ref-summaries DIR --test-summaries DIR] [--events 64] [--json out.json]
-  options_active.py --from-records <limit> <events per run> <batch dir>...     the check again on what a gate job kept
+  options_active.py --from-records <limit> <events per run> drop|none <batch dir>...     the check again on what a gate job kept. drop, none: whether
+                    the runs had to drop electrons
 
 A candidate whose option never reached Geant4 is stock, and the gate passes it. For every run this tool asks for:
   walk      the log of the run has the counters of each particle of --walk, with walks and planes above zero;
@@ -16,7 +17,7 @@ A candidate whose option never reached Geant4 is stock, and the gate passes it. 
             With --official the rule --late-finish hit lets a late track complete its tracker and muon hits, so some late hits are intended.
             The condition is then: the log has the limit in as many stepping actions as there are threads, and the late hits are not more than
             the tracks that finish a hit (G5_WINDOW_FINISH, whole run) times --events / --run-events, their expected number in these
-            events. This takes at most one late hit per such track;
+            events. This takes at most one late hit per such track. A few late hits from another cause would stay below this limit and aren't seen;
   field     with --null-field PREFIXES: for every prefix the log has the same number of "set" lines from each thread
             (a positive multiple of --threads) and no volume was skipped. With --uniform-field: one line per thread.
             The lines are printed when a worker sets the field at the start of the run; they do not name the thread;
@@ -74,9 +75,10 @@ def dropped_electrons(log, below, threads=None):
     With threads: also 0 unless every one of them dropped some and all have the same scattering models."""
     asked = re.findall(r"^G5_EM_SETTINGS apply_cuts=.* electron_floor_MeV=(\S+),when made$", log, re.M)
     count = re.findall(r"^G5_EM_SETTINGS stopped_when_made=(\d+)$", log, re.M)
-    each = [int(x) for x in re.findall(r"^G5_EM_THREAD_END id=\S+ dropped=(\d+)$", log, re.M)]
+    ends = re.findall(r"^G5_EM_THREAD_END id=(\S+) dropped=(\d+)$", log, re.M)
+    each = [int(x) for _, x in ends]
     models = re.findall(r"^G5_EM_THREAD id=\S+ (plates=\S+ .*)$", log, re.M)
-    if threads and (len(each) != threads or min(each) == 0 or len(models) != threads or len(set(models)) != 1 or sum(each) != sum(map(int, count))):
+    if threads and (len(each) != threads or len({i for i, _ in ends}) != threads or min(each) == 0 or len(models) != threads or len(set(models)) != 1 or sum(each) != sum(map(int, count))):
         return 0
     return int(count[0]) if len(asked) == len(count) == 1 and float(asked[0]) == below else 0
 
@@ -119,7 +121,7 @@ def late_hits_finish(log, limit, threads, late, events, run_events):
     return float(window[0][0]) == limit and actions == threads and int(window[0][2]) > 0 and int(window[0][3]) > 0 and late <= expected, expected, actions
 
 
-def from_records(dirs, limit, run_events, events=64):
+def from_records(dirs, limit, run_events, drop, events=64):
     """The condition on late hits again, from the records of batches that a gate job kept: options_active_*.json, and the log and run.json of
     every run. The other conditions are taken from the same record, one by one."""
     good, n = True, 0
@@ -133,7 +135,7 @@ def from_records(dirs, limit, run_events, events=64):
             log = gzip.open(os.path.join(p, "ddsim.log.gz"), "rt", errors="replace").read()
             threads = json.load(open(os.path.join(p, "run.json")))["threads"]
             late, expected, actions = late_hits_finish(log, limit, threads, row["test_late_hits"], events, run_events)
-            rest = {"walk": row["walks_gamma"] > 0 and row["walks_neutron"] > 0, "official": official_options(log, threads), "dropped": row["electrons_dropped"] != 0,
+            rest = {"walk": row["walks_gamma"] > 0 and row["walks_neutron"] > 0, "official": official_options(log, threads), "dropped": row["electrons_dropped"] > 0 if drop else row["electrons_dropped"] == -1,
                     "hits": row["test_hits"] > 0 and row["stock_late_hits"] > 0,
                     "differs": row.get("events_differing") is not None and min(row["events_differing"].values()) > 0 and row["paired_events"] == run_events}
             ok = late and all(rest.values())
@@ -145,8 +147,10 @@ def from_records(dirs, limit, run_events, events=64):
 
 
 def main():
-    if len(sys.argv) > 4 and sys.argv[1] == "--from-records":   # --from-records LIMIT EVENTS_PER_RUN DIR...
-        return from_records(sys.argv[4:], float(sys.argv[2]), int(sys.argv[3]))
+    if len(sys.argv) > 5 and sys.argv[1] == "--from-records":   # --from-records LIMIT EVENTS_PER_RUN drop|none DIR...
+        if sys.argv[4] not in ("drop", "none"):
+            sys.exit("--from-records LIMIT EVENTS_PER_RUN drop|none DIR...")
+        return from_records(sys.argv[5:], float(sys.argv[2]), int(sys.argv[3]), sys.argv[4] == "drop")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--g4", required=True)
     ap.add_argument("--ref-g4", required=True)

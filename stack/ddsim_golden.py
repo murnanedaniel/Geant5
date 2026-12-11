@@ -34,6 +34,7 @@ Physics configurations under test (docs/benchmarks/calo_steps.md), off by defaul
 """
 import argparse
 import json
+import math
 import os
 import sys
 import time
@@ -374,8 +375,8 @@ def build(a):
             if chosen:
                 if em["born"] or em["emin"]:
                     raise SystemExit("--em-settings: born_* and deep_* set the drop per calorimeter, without emin and born")
-                if not drop["factor"] > 0:
-                    raise SystemExit("--em-settings: factor must be above 0")
+                if not all(math.isfinite(v) and v >= 0 for v in drop.values()) or not drop["factor"] > 0:
+                    raise SystemExit("--em-settings: limits have to be finite and not negative, and factor above 0")
                 benchlib.g5_em_drop((ctypes.c_double * 4)(*(drop["born_" + c] for c in ("eb", "ee", "hb", "he"))),
                                     (ctypes.c_double * 4)(*(drop["deep_" + c] for c in ("eb", "ee", "hb", "he"))), ctypes.c_double(drop["factor"]))
 

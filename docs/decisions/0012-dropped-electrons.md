@@ -17,9 +17,9 @@ The setting for new productions is called `safe03`. A secondary electron is remo
 
 - it is made in an absorber plate of the ECal or the HCal
 - it has less than 0.3 MeV
-- its range is shorter than the distance to the nearest surface of the plate, so it can't leave the plate.
+- its range is shorter than the distance to the nearest surface of the plate.
 
-All other electrons are tracked as before. Primary particles and positrons are never removed. The range is the one in the tables of Geant4.
+All other electrons are tracked as before. Primary particles and positrons are never removed. The range is the one in the tables of Geant4. It is calculated from the mean energy loss, so a single electron can go a little further, and it can radiate a photon that leaves the plate. The marked electrons below show how much signal is lost in this way.
 
 We do it for the time. `safe03` saves 3.64 ± 0.11% of the CPU time of Geant4 ([tuning](../benchmarks/em_settings.md#result-of-the-tuning)).
 
@@ -88,6 +88,7 @@ The reasons are on the page of the study, for the [saving](../benchmarks/em_sett
 - 48 of the 66 quantities of the final gate are not resolved to 0.1%. Among them are most single detectors and the mean residuals of the track parameters. For these the gate shows only that there is no clear failure.
 - The energy in groups of layers has errors from 0.05% to 0.6%, so agreement to 0.1% isn't shown there.
 - The loss itself, 0.029% at most, is too small for the gate. Its size comes from the marked electrons alone.
+- The gate can't exclude a few late hits from another cause than the rule of decision 0011. The check on late hits has a limit, and such hits can stay below it.
 - At pileup 200 the digitiser's own time window, its smearing and its noise were left out.
 - Only ttbar events were tested, in the Open Data Detector.
 
