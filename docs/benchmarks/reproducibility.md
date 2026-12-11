@@ -168,7 +168,11 @@ not run:
 - Runs without `enableEventSeed`: still irreproducible with threads (point 2), and their output changes because of
   the engine routing (see the fix).
 - Every one-thread output file holds each event twice, in the stock build as in the patched one (the
-  `duplicate entries` of `bitwise.py`). The two copies are identical and the comparisons use the first. We have not
-  looked for the cause.
+  `duplicate entries` of `bitwise.py`). The two copies are identical and the comparisons use the first. The cause is
+  in DD4hep (WP2, December 11): DDSim sets `NumberOfThreads = 1` for a sequential run, and DD4hep counts any number above
+  0 as multithreaded. The EDM4hep writer is then made as a shared action. This puts the writer in the event sequence
+  once directly and once inside its shared wrapper, and in a sequential run both are the same sequence. Upstream
+  DD4hep fixed it in `setupEDM4hepOutput` (commit f145e7d8, August 2026), which our DD4hep predates. Plain `ddsim` with a
+  muon gun shows it too. Without that line in DDSim the file holds each event once, equal to the first copy.
 - Thread-local caches in Geant4 physics models that persist across events would show up as differences. None did,
   on the events listed above.

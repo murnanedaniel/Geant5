@@ -141,6 +141,9 @@ def parse_args(argv=None):
                     help="with --hepem: the particles G4HepEm takes (electrons: e- and e+)")
     ap.add_argument("--hepem-no-multiple-steps", action="store_true",
                     help="with --hepem: G4HepEm's combined multiple-scattering and transportation step off")
+    ap.add_argument("--fork-test", action="store_true",
+                    help="memory test with --threads 1: build the physics tables, then fork and run the events in the child. Its shared pages are those "
+                         "that it never wrote to (docs/benchmarks/sequential_build.md)")
     ap.add_argument("--ui-prerun", action="append", default=[],
                     help="extra Geant4 UI command before the run starts, for example \"/process/inactivate Rayl\"")
     ap.add_argument("--slab-trace", default=None, metavar="DIR",
@@ -541,11 +544,40 @@ def loaded_libraries():
     return sorted(libs)
 
 
+def fork_before_run():
+    """Replace the start of the run by: physics tables (a run without events), fork, and the run in the child. The parent waits and has no events."""
+    import ctypes
+    import DDG4  # noqa: F401  loads the libraries
+    import ROOT
+    ROOT.gSystem.Load("libDDG4Python")
+    ROOT.gInterpreter.ProcessLine('#include "DDG4/Python/PyDDG4.h"')
+    run = ROOT.PyDDG4.run
+
+    def forked(master):
+        lib = ctypes.CDLL("libG4intercoms.so")
+        pointer, apply = lib["_ZN11G4UImanager12GetUIpointerEv"], lib["_ZN11G4UImanager12ApplyCommandEPKc"]
+        pointer.restype, apply.restype, apply.argtypes = ctypes.c_void_p, ctypes.c_int, [ctypes.c_void_p, ctypes.c_char_p]
+        if apply(pointer(), b"/run/beamOn 0") != 0:
+            raise SystemExit("--fork-test: the run without events failed")
+        sys.stdout.flush()
+        pid = os.fork()
+        if pid:
+            os._exit(os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1]) & 255)
+        print("G5_FORK child=%d threads=%d" % (os.getpid(), len(os.listdir("/proc/self/task"))), flush=True)
+        return run(master)
+
+    ROOT.PyDDG4.run = forked
+
+
 def main(argv=None):
     a = parse_args(argv)
     os.makedirs(os.path.dirname(os.path.abspath(a.output)), exist_ok=True)
     t0 = time.monotonic()
     sim = build(a)
+    if a.fork_test:
+        if a.threads != 1:
+            raise SystemExit("--fork-test needs --threads 1: a fork copies only the thread that calls it")
+        fork_before_run()
     rc = sim.run()
     wall = time.monotonic() - t0
     libs = loaded_libraries()
