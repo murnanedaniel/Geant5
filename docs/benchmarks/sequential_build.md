@@ -50,3 +50,58 @@ A test of one process with two events was made before this was written. It had 1
 3. If it fits, the sequential build is made with a profile of its own, after the official options are final. Identity comes first: 1,024 new events against the official build.
 4. The screen compares the two builds in the same layout on one node, with every hardware thread in use. Under 1 node-ms of saving S02 is closed.
 5. At most 12 node-hours for this page, on top of what is left of the 25 of the [profile study](retrained_profile.md). All jobs end before the maintenance on 16 December at 06:00.
+
+## Memory
+
+Job 63023715 ran five pools on one node with the official build and options. GiB per process, at the sample with the largest private memory:
+
+| Pool | Processes | Private, mean | Private, largest | Shared with the parent after a fork | Files, such as libraries |
+|---|---|---|---|---|---|
+| 128 x 1, 64 events each | 128 | 1.57 | 1.92 | | 0.34 |
+| 128 x 1 with a fork, 64 events each | 128 | 0.73 | 1.01 | 0.80 | 0.15 |
+| 128 x 2, 64 events each | 128 | 1.70 | 1.98 | | 0.34 |
+| 64 x 4, 256 events each | 64 | 2.23 | 2.47 | | 0.34 |
+| 16 x 16, 256 events each | 16 | 3.40 | 3.52 | | 0.34 |
+
+Each thread adds about 0.12 GiB. A process with one thread has 1.57 GiB of its own, and after a fork 0.73 GiB of it stays private. The parents hold 0.07 GiB of their own.
+
+| Layout, files in `/tmp` and 25 GiB for the system | Need, GiB | Fits below 450? |
+|---|---|---|
+| 256 x 1, separate processes | 503 | no |
+| 256 x 1, forked from one parent | 290 | yes |
+| 128 x 2 | 319 | yes |
+| 64 x 4 | 244 | yes |
+
+The need is the mean private memory times the number of processes, with one copy of the shared pages, 76 GiB of event files and 25 GiB for the system. The tables of physics and the geometry are the shared part.
+256 separate processes don't fit, but 256 children of one parent do.
+
+Processes with one thread write every event twice into their file, as on the [reproducibility page](reproducibility.md). Their files were 9.6 MB per event, against 5.0 with threads. The need above counts single copies. This has to be fixed before
+any layout with one thread. We don't know yet how much time the second copy costs.
+
+The prediction for one thread was 1.5 GiB of private memory, and it was 1.57. After the fork 0.80 GiB stayed shared, near the upper end of the prediction.
+
+## The fork as a way to 256 x 1
+
+A parent would build the geometry and the physics tables once and fork 256 children, which take events from a common queue. The parts of the gain:
+
+| Part | Change, node-ms per event | Basis |
+|---|---|---|
+| work: build without multithreading | 1.7 to 4.2 less | 2% to 5% of 83.8, the estimate of the register. Not measured |
+| work: one thread per process | unknown | see below |
+| end of the run: one queue for the node | about the same | calculated 2.0, against 3.2 calculated and 1.8 measured for 16 x 16 |
+| start-up | about the same | one start-up of the parent in place of 16 at the same time. The node waits in both cases |
+| memory | allows the layout | 290 GiB in place of 503 |
+
+So the expected gain is that of the build, 1.7 to 4.2 node-ms. A common queue would cost several days of work. The events must stay identical: the event seed depends on the run number, so all children must keep run 0, and the input file
+has to be read at any event.
+
+In the same job the pools with fewer threads per process had less node time in the event loop than 16 x 16:
+
+| Pool | Node-ms per event in the event loop | Node time with start-up and the end of the run |
+|---|---|---|
+| 16 x 16 | 86.5 | 97.9 |
+| 64 x 4 | 85.6 | 91.1 |
+| 128 x 2 | 85.1 | 99.5 |
+
+These are single pools with 64 or 256 events per process, so start-up and the end of the run weigh much more than in the official runs. The lower times in the loop may be a real effect of fewer threads per process. A test of this needs no new
+build, only long pools of 64 x 4 and of today's layout on two nodes. Its end of the run would lose more than 16 x 16, by about 3 node-ms from the calculation above.
