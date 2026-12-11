@@ -2,21 +2,21 @@
 # One node: tuning of the drop of secondary electrons (docs/benchmarks/em_settings.md).
 #   em_tune_node.sh <result dir> census <run id>...             the reference with the census, 16 processes x 16 threads x 80 events per run
 #   em_tune_node.sh <result dir> time "<arm> <arm> <arm>" <run id>   CPU time of the reference and three arms at the same time, 32 one-thread processes each
-# Environment: G5_PLUGIN_PATH, G5_SCREEN_TAR, G5_TUNE_INPUT (directory with <run id>/events.hepmc) and the site file. Event files stay in the node's /tmp.
+# Environment: G5_PLUGIN_PATH, G5_SCREEN_TAR, G5_TUNE_INPUT (directory with <run id>/events.hepmc, or another name in G5_TUNE_NAME; G5_TUNE_PREFIX goes before the run id in the names of the results) and the site file. Event files stay in the node's /tmp.
 res="${1:?result dir}"; kind="${2:?census or time}"; shift 2; here="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"; mkdir -p "$res" "${G5_SCRATCH:?}"; : "${G5_TUNE_INPUT:?}"
 export G5_SCREEN_FINISH=1; source "$here/bench/jobs/node_setup.sh"; [ -z "${G5_SCREEN_G4DATA:-}" ] || export G5_G4DATA="$G5_SCREEN_G4DATA"
 source "$here/bench/jobs/em_screen_arms.sh"; source "$here/bench/jobs/em_screen_build.sh" "$res/build_$(hostname)_$kind"
-input() { [ -s "$G5_TUNE_INPUT/$1/events.hepmc" ] || { echo "no input $1"; exit 2; }; cp "$G5_TUNE_INPUT/$1/events.hepmc" "$G5_SCRATCH/$1.hepmc3"; }
+input() { local f="$G5_TUNE_INPUT/$1/${G5_TUNE_NAME:-events.hepmc}"; [ -s "$f" ] || { echo "no input $f"; exit 2; }; cp "$f" "$G5_SCRATCH/$1.hepmc3"; }
 if [ "$kind" = census ]; then
     procs="${G5_TUNE_PROCS:-16}" thr="${G5_TUNE_THREADS:-16}" nev="${G5_TUNE_EVENTS:-80}"
     for r in "$@"; do
-        input "$r"; o="$G5_SCRATCH/census_$r"
-        G5_PRELOAD="$preload" bench throughput --input "$G5_SCRATCH/$r.hepmc3" --result "$res/census_$r.json" --out-dir "$o" --procs "$procs" --threads "$thr" --events-per-proc "$nev" --seed $((r * 100 + 1)) \
-            --pin compact --keep-output "${exact[@]}" --steering-arg=--em-settings --steering-arg=ecal_cut=0.7 --steering-arg=--drop-census --steering-arg=census --label census > "$res/census_$r.log" 2>&1
-        ok="$(cat "$o"/w*/log.txt | grep -c "G5_DDSIM_DONE rc=0")"; [ "$ok" = "$procs" ] || { stamp "census $r: $ok of $procs ended well"; tail -3 "$res/census_$r.log"; exit 1; }
-        (cd "$o" && grep -HE "G5_(WINDOW|READOUT|EM_DROP|DDSIM_DONE)" w*/log.txt) | cut -c1-300 | gzip > "$res/census_$r.logs.gz"
-        n="$(inimage python3 "$here/bench/drop_census.py" pack "$res/census_$r.npz" "$o" | tee "$res/census_$r.txt" | cut -d' ' -f1)"; [ "$n" = $((procs * nev)) ] || { stamp "census $r: $n events"; exit 1; }
-        stamp "census $r: $(cat "$res/census_$r.txt")"; case "$o" in /tmp/*) rm -rf "$o" ;; esac
+        input "$r"; o="$G5_SCRATCH/census_${G5_TUNE_PREFIX:-}$r"
+        G5_PRELOAD="$preload" bench throughput --input "$G5_SCRATCH/$r.hepmc3" --result "$res/census_${G5_TUNE_PREFIX:-}$r.json" --out-dir "$o" --procs "$procs" --threads "$thr" --events-per-proc "$nev" --seed $((r * 100 + 1)) \
+            --pin compact --keep-output "${exact[@]}" --steering-arg=--em-settings --steering-arg=ecal_cut=0.7 --steering-arg=--drop-census --steering-arg=census --label census > "$res/census_${G5_TUNE_PREFIX:-}$r.log" 2>&1
+        ok="$(cat "$o"/w*/log.txt | grep -c "G5_DDSIM_DONE rc=0")"; [ "$ok" = "$procs" ] || { stamp "census $r: $ok of $procs ended well"; tail -3 "$res/census_${G5_TUNE_PREFIX:-}$r.log"; exit 1; }
+        (cd "$o" && grep -HE "G5_(WINDOW|READOUT|EM_DROP|DDSIM_DONE)" w*/log.txt) | cut -c1-300 | gzip > "$res/census_${G5_TUNE_PREFIX:-}$r.logs.gz"
+        n="$(inimage python3 "$here/bench/drop_census.py" pack "$res/census_${G5_TUNE_PREFIX:-}$r.npz" "$o" | tee "$res/census_${G5_TUNE_PREFIX:-}$r.txt" | cut -d' ' -f1)"; [ "$n" = $((procs * nev)) ] || { stamp "census $r: $n events"; exit 1; }
+        stamp "census $r: $(cat "$res/census_${G5_TUNE_PREFIX:-}$r.txt")"; case "$o" in /tmp/*) rm -rf "$o" ;; esac
     done
 else
     read -r -a list <<< "ref $1"; r="$2"; [ ${#list[@]} = 4 ] || { echo "three arms are needed"; exit 2; }; input "$r"; d="$res/time_${list[1]}_$r"; mkdir -p "$d"; pids=()

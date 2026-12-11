@@ -3,6 +3,7 @@
 
   drop_census.py pack <out.npz> <directory with drop_*.bin>...            one file per sample
   drop_census.py rules <sample.npz>[,..] <name>=<rule> ... [--json f]     loss per calorimeter, below and above the threshold
+  drop_census.py pileup <signal.npz>[,..] <minimum bias.npz>[,..] <name>=<rule> ... [--mu 200] [--json f]    the loss in bunch crossings
   drop_census.py where <sample.npz>[,..] <rule> [--json f]                the same loss by plate, layer, process and energy of the electron
 
 A rule is written as the options of --em-settings: born_eb=0.3,deep_ee=1,factor=1. born_*: every electron below this energy (MeV) is dropped. deep_*: only if
@@ -221,16 +222,75 @@ def where(files, text):
     return {"rule": text, "events": ev, "tables": {title: {str(x): (v / ev).tolist() for x, v in t.items()} for title, t in sums.items()}}
 
 
+def pileup(signal, files, texts, mu, seed=1):
+    """Crossings of one signal event and a Poisson number of minimum-bias events, with and without the marked deposits. The energies of a cell are summed over the collisions
+    before the threshold. Both sides of a crossing are the same events, and no event is used twice. The crossings of one minimum-bias file are made of its events only."""
+    rng = np.random.default_rng(seed)
+    s = [Sample(f) for f in signal]
+    todo = [(i, k) for i, x in enumerate(s) for k in range(len(x.sizes))]
+    todo = [todo[i] for i in rng.permutation(len(todo))]
+    parse_all = [parse(t.partition("=")[2]) for t in texts]
+
+    def prepare(x):
+        """Cell number with the calorimeter, energy before and after every rule, whether the cell is there, first cell of every event."""
+        after = [x.apply(r) for r in parse_all]
+        return x.cells["coll"], x.cells["id"], np.stack([x.cells["e"]] + [a[0] for a in after]), np.stack([np.ones(len(x.cells), bool)] + [a[1] for a in after]), np.concatenate([[0], np.cumsum(x.sizes[:, 0])])
+
+    s = [prepare(x) for x in s]
+    rows, used = [], 0
+    for f in files:
+        p = prepare(Sample(f))
+        at, total = 0, len(p[4]) - 1
+        while True:
+            n = int(rng.poisson(mu))
+            if at + n > total:
+                break
+            if not todo:
+                sys.exit("too few signal events")
+            i, k = todo.pop()
+            a = slice(s[i][4][k], s[i][4][k + 1])
+            b = slice(p[4][at], p[4][at + n])
+            at += n
+            coll, number, e, there = (np.concatenate([u[..., a], v[..., b]], -1) for u, v in zip(s[i][:4], p[:4]))
+            row = np.zeros((len(texts) + 1, 4, 6))
+            for c in range(4):
+                m = coll == c
+                _, inverse = np.unique(number[m], return_inverse=True)
+                for r in range(len(texts) + 1):
+                    v = np.bincount(inverse, weights=e[r][m])
+                    t = np.bincount(inverse, weights=there[r][m]) > 0
+                    over = v > THRESHOLD[c]
+                    low = t & ~over
+                    row[r, c] = [t.sum(), v.sum(), over.sum(), v[over].sum(), low.sum(), v[low].sum()]
+            rows.append(row)
+        used += at
+    rows = np.array(rows)
+    out = {"crossings": len(rows), "mu": mu, "minimum_bias_events": used, "reference": {c: dict(zip(QUANTITIES, map(float, rows[:, 0, i].mean(0)))) for i, c in enumerate(CALO)}, "rules": {}}
+    print("%d crossings, %d minimum-bias events, %.1f per crossing" % (len(rows), used, used / len(rows)))
+    for r, text in enumerate(texts):
+        name, _, rule = text.partition("=")
+        o = out["rules"][name] = {"rule": rule, "shift": {}}
+        print("\n%s: %s" % (name, rule))
+        for i, c in enumerate(CALO):
+            o["shift"][c] = {q: ratio(rows[:, 0, i, j], rows[:, r + 1, i, j]) for j, q in enumerate(QUANTITIES[:6])}
+            print("  %-11s %s" % (c, "  ".join("%s %+.4f(%.4f)" % (q, *v) for q, v in o["shift"][c].items())))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=["pack", "rules", "where"])
+    ap.add_argument("mode", choices=["pack", "rules", "pileup", "where"])
     ap.add_argument("args", nargs="+")
+    ap.add_argument("--mu", type=float, default=200)
     ap.add_argument("--json")
     a = ap.parse_args()
     if a.mode == "pack":
         return pack(a.args[0], a.args[1:])
     files = a.args[0].split(",")
-    out = rules(files, a.args[1:]) if a.mode == "rules" else where(files, a.args[1])
+    if a.mode == "pileup":
+        out = pileup(files, a.args[1].split(","), a.args[2:], a.mu)
+    else:
+        out = rules(files, a.args[1:]) if a.mode == "rules" else where(files, a.args[1])
     if a.json:
         json.dump(out, open(a.json, "w"), indent=1)
 

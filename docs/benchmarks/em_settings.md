@@ -384,6 +384,24 @@ physics or in the computing budget. The PI asked for the smallest possible impac
 
 The events are runs 1180 to 1187 of the same generator production. None of them is in the 80 gate runs, so the choice does not bias the final gate. The golden events are not used, because they are the first 1,024 events of gate run 1000.
 
+### Pileup 200 with marked events
+
+The 8,000 crossings of the `born2` gate have errors of 0.017% to 0.065%, so they can't show a loss of about 0.03%. The census can. We simulate 40,000 minimum-bias events with the marks (files 165 to 168, not used before) and build about 200 crossings from them and from ttbar events of run 1180.
+Each crossing is evaluated with and without the marked deposits: the energies of a cell are summed over all collisions, and then the thresholds are applied (`drop_census.py pileup`). Both sides are the same simulated events, so there is no noise from a second simulation.
+
+Committed on 2026-12-11, before any marked minimum-bias event was made:
+
+1. For the chosen arm, cells and energy above the threshold are tested in all four calorimeters. A quantity fails if its loss is larger than 0.1% by three errors. The numbers below the threshold are reported.
+2. The method has to give the result of `born2` at 8,000 crossings for the rule `all03`, within three combined errors, for the eight HCal numbers that were measured there.
+
+What this can't show:
+
+- The random sequence after a dropped electron is another one in a real run. The marks don't change it.
+- Anything outside the calorimeters. The 80-run gate covers these two points at pileup 0.
+- The 10 ns window of the digitiser, its smearing and its noise, which are left out as before.
+
+### Samples
+
 All arms have the official options, including `--late-finish hit`. Before this was committed we had seen the census of two events, in a test of the code. In those two events most of the lost HCal energy came from electrons made closer to the surface than half their range.
 
 ## Events for the physics screen
