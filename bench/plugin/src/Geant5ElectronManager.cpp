@@ -66,6 +66,10 @@
 #include <Randomize.hh>
 
 #include <atomic>
+#include <chrono>
+#include <unordered_map>
+#include <unistd.h>
+#include <x86intrin.h>
 #include <cfloat>
 #include <cmath>
 #include <cstdint>
@@ -80,7 +84,7 @@ bool g5_slab_info(const G4LogicalVolume* lv, G5SlabInfo& info);   // Geant5SlabW
 
 namespace {
   enum Mode { Stock = 0, Lean = 1, Shadow = 2 };
-  struct Settings { int mode = Lean; std::string trace; };
+  struct Settings { int mode = Lean; std::string trace, programmes; };
   Settings& settings() { static Settings s; return s; }
 
   constexpr double kNuclear = 100 * CLHEP::MeV;   // G4ElectroNuclearCrossSection: zero up to here
@@ -128,6 +132,64 @@ namespace {
   };
   Counters& counters() { static Counters c; return c; }
 
+  // --electron-programmes DIR (docs/benchmarks/shower_programmes.md): recurring step sequences of e- and e+ in the lean loop, and the parts
+  // of a step, with the time-stamp counter. Changes nothing. A sequence is up to 16 steps of one track, from its start or the end of the
+  // sequence before; each step is coded by particle, material-cuts couple, how the step ended, the process that ended it, the number of
+  // secondaries (up to 15) and the status of the track after it. Events with an even id store sequences ("train"), odd ones are "test".
+  // At the exit of the process, per thread and particle: <DIR>/prog_<pid>_<n>.bin, records of 40 bytes
+  //   uint64 hash, uint32 steps, uint32 flags (1: every step in a calorimeter region), uint32 train count, uint32 test count,
+  //   double train ticks, double test ticks
+  // and a line G5_PROGRAMMES with the totals and the parts of a step (one step in sixteen):
+  //   discrete step lengths, continuous step lengths with the geometry, continuous changes, relocation, discrete change, the rest.
+  inline std::uint64_t tick() { _mm_lfence(); const std::uint64_t t = __rdtsc(); _mm_lfence(); return t; }
+  constexpr int kChunk = 16, kParts = 6;
+  struct ProgEntry { std::uint32_t steps = 0, flags = 0, train = 0, test = 0; double tTrain = 0, tTest = 0; };
+  struct Prog {
+    int kind = 0;
+    std::unordered_map<std::uint64_t, ProgEntry> map;
+    std::vector<signed char> calo;                       // by logical volume instance: in a calorimeter region
+    std::vector<const G4VProcess*> procs;
+    std::uint64_t h = 0; int n = 0; bool allCalo = true; double ticks = 0;
+    bool train = true; int event = -1; long events[2] = {};
+    double part[kParts] = {}, partSteps = 0, steps[2] = {}, stepTicks[2] = {}, restTicks[2] = {}, empty = 0, emptyPairs = 0;
+    long sampled = 0;
+    void flush() {
+      if (n == 0) return;
+      ProgEntry& e = map[h ^ std::uint64_t(n) << 56];
+      e.steps = std::uint32_t(n); e.flags = allCalo ? 1 : 0;
+      if (train) { ++e.train; e.tTrain += ticks; } else { ++e.test; e.tTest += ticks; }
+      h = 1469598103934665603UL; n = 0; allCalo = true; ticks = 0;
+    }
+  };
+  struct ProgRegistry {
+    std::mutex mtx;
+    std::vector<Prog*> all;
+    double hz = 0;
+    ~ProgRegistry() {
+      if (all.empty()) return;
+      const std::string dir = settings().programmes;
+      int k = 0;
+      for (Prog* p : all) {
+        p->flush();
+        const std::string f = dir + "/prog_" + std::to_string(::getpid()) + "_" + std::to_string(k++) + ".bin";
+        FILE* out = std::fopen(f.c_str(), "wb");
+        if (!out) { std::printf("G5_PROGRAMMES cannot write %s\n", f.c_str()); continue; }
+        for (const auto& [hash, e] : p->map) {
+          struct { std::uint64_t h; std::uint32_t s, f, a, b; double ta, tb; } r{hash, e.steps, e.flags, e.train, e.test, e.tTrain, e.tTest};
+          static_assert(sizeof r == 40);
+          std::fwrite(&r, sizeof r, 1, out);
+        }
+        std::fclose(out);
+        std::printf("G5_PROGRAMMES %s file=%s sequences=%zu events_train=%ld events_test=%ld steps_train=%.0f steps_test=%.0f step_ticks_train=%.6g "
+                    "step_ticks_test=%.6g rest_ticks_train=%.6g rest_ticks_test=%.6g tsc_hz=%.6g empty_ticks=%.6g empty_pairs=%.0f sampled_steps=%.0f parts=%.6g,%.6g,%.6g,%.6g,%.6g,%.6g\n",
+                    p->kind ? "e+" : "e-", f.c_str(), p->map.size(), p->events[0], p->events[1], p->steps[0], p->steps[1], p->stepTicks[0], p->stepTicks[1],
+                    p->restTicks[0], p->restTicks[1], hz, p->empty, p->emptyPairs, p->partSteps, p->part[0], p->part[1], p->part[2], p->part[3], p->part[4], p->part[5]);
+      }
+      std::fflush(stdout);
+    }
+  };
+  ProgRegistry& progs() { static ProgRegistry r; return r; }
+
   struct Record { std::uint64_t track; double length, safety; std::uint32_t step; std::int32_t volume; std::uint64_t hash; };
   struct Hash {
     std::uint64_t h = 1469598103934665603UL;
@@ -151,6 +213,9 @@ namespace {
     G4VProcess* m_transport = nullptr;
     FILE* m_trace = nullptr;
     long m_asked = 0, m_left = 0;
+    Prog* m_prog = nullptr;               // --electron-programmes
+    std::uint64_t m_t[kParts + 1] = {};
+    bool m_sample = false;
 
   public:
     explicit G5ElectronManager(int kind) : m_kind(kind) {}
@@ -165,7 +230,22 @@ namespace {
       G4TrackingManager* tm = em->GetTrackingManager();
       G4SteppingManager* sm = tm->GetSteppingManager();
       G4ProcessManager* pm = track->GetDefinition()->GetProcessManager();
-      if (!m_ready) setup(pm);
+      if (!m_ready) {
+        setup(pm);
+        if (!settings().programmes.empty()) {
+          ProgRegistry& r = progs();
+          std::lock_guard<std::mutex> lk(r.mtx);
+          m_prog = new Prog;
+          m_prog->kind = m_kind;
+          r.all.push_back(m_prog);
+          if (r.hz == 0) {
+            const auto c0 = std::chrono::steady_clock::now();
+            const std::uint64_t t0 = tick();
+            while (std::chrono::steady_clock::now() - c0 < std::chrono::milliseconds(50)) {}
+            r.hz = double(tick() - t0) / std::chrono::duration<double>(std::chrono::steady_clock::now() - c0).count();
+          }
+        }
+      }
       G4TrackVector* secondaries = tm->GimmeSecondaries();
       for (G4Track* s : *secondaries) delete s;
       secondaries->clear();
@@ -178,6 +258,12 @@ namespace {
       pm->StartTracking(track);
       const double start = track->GetKineticEnergy();
       for (Discrete& d : m_discrete) d.out = start < d.from;
+      if (m_prog) {
+        const int ev = em->GetConstCurrentEvent()->GetEventID();
+        if (ev != m_prog->event) { m_prog->event = ev; ++m_prog->events[ev & 1]; }
+        m_prog->train = (ev & 1) == 0;
+        m_prog->h = 1469598103934665603UL; m_prog->n = 0; m_prog->allCalo = true; m_prog->ticks = 0;
+      }
       const bool lean = settings().mode != Stock, shadow = settings().mode == Shadow;
       G4UserSteppingAction* action = sm->GetUserAction();
       double previous = 0;
@@ -188,14 +274,28 @@ namespace {
         if (status != fAlive && status != fStopButAlive) break;
         track->IncrementCurrentStepNumber();
         ++steps;
-        if (lean && status == fAlive) {
+        if (m_prog && lean && status == fAlive) {
+          const std::size_t before = secondaries->size();
+          const G4MaterialCutsCouple* couple = track->GetNextTouchable() && track->GetNextTouchable()->GetVolume()
+                                                   ? track->GetNextTouchable()->GetVolume()->GetLogicalVolume()->GetMaterialCutsCouple() : nullptr;
+          const G4LogicalVolume* lv = track->GetNextTouchable() && track->GetNextTouchable()->GetVolume() ? track->GetNextTouchable()->GetVolume()->GetLogicalVolume() : nullptr;
+          m_sample = (m_prog->sampled++ & 15) == 0;
+          const std::uint64_t t0 = tick();
+          m_t[0] = t0;
+          previous = make<false>(track, step, secondaries, action, previous);
+          const std::uint64_t t1 = tick();
+          code(track, step, couple, lv, secondaries->size() - before, double(t1 - t0));
+        } else if (lean && status == fAlive) {
           previous = shadow ? make<true>(track, step, secondaries, action, previous) : make<false>(track, step, secondaries, action, previous);
         } else {
+          const std::uint64_t t0 = m_prog ? tick() : 0;
           sm->Stepping();
           rest += status == fStopButAlive;
+          if (m_prog) { m_prog->flush(); m_prog->restTicks[m_prog->train ? 0 : 1] += double(tick() - t0); }
         }
         if (m_trace) trace(em, track, step);
       }
+      if (m_prog) m_prog->flush();
       pm->EndTracking();
       if (ta) ta->PostUserTrackingAction(track);
       Counters& c = counters();
@@ -387,6 +487,7 @@ namespace {
         else if (energy < d.from && x == DBL_MAX) d.out = true;
       }
       if (chosen) post->SetProcessDefinedStep(chosen);
+      if (m_prog && m_sample) m_t[1] = tick();
 
       // Step length of the continuous processes, Transportation last
       double safety = DBL_MAX, proposed = DBL_MAX;
@@ -406,6 +507,7 @@ namespace {
       step->SetStepLength(length);
       track->SetStepLength(length);
       post->SetStepStatus(status);
+      if (m_prog && m_sample) m_t[2] = tick();
 
       for (G4VProcess* p : m_doAlong) {
         G4VParticleChange* change = p->AlongStepDoIt(*track, *step);
@@ -421,9 +523,11 @@ namespace {
       const G4ThreeVector end = post->GetPosition();
       const double endSafety = std::max(safety - length, m_tolerance);
       post->SetSafety(endSafety);
+      if (m_prog && m_sample) m_t[3] = tick();
 
       // Transportation acts after every step, then the process that has limited it
       act(m_transport, track, step, secondaries, endSafety, end);
+      if (m_prog && m_sample) m_t[4] = tick();
       if constexpr (kShadow) if (inSlab) {   // what Transportation did: it calls a step that ended on a boundary the last in its volume
         const bool crossed = step->IsLastStepInVolume();
         if (m_limited != crossed) shadowCounts().n[cls][crossed ? AlsoCrossing : NoCrossing].fetch_add(1, std::memory_order_relaxed);
@@ -438,6 +542,7 @@ namespace {
       }
       if (track->GetNextVolume() == nullptr) { status = fWorldBoundary; post->SetStepStatus(status); }
       if (track->GetTrackStatus() != fStopAndKill && chosen && status == fPostStepDoItProc) act(chosen, track, step, secondaries, endSafety, end);
+      if (m_prog && m_sample) m_t[5] = tick();
 
       track->AddTrackLength(step->GetStepLength());
       const double made = step->GetStepLength();
@@ -481,6 +586,41 @@ namespace {
       }
     }
 
+    // --electron-programmes: the code of one lean step, added to the sequence of the track.
+    void code(const G4Track* track, const G4Step* step, const G4MaterialCutsCouple* couple, const G4LogicalVolume* lv, std::size_t made, double ticks) {
+      Prog& p = *m_prog;
+      const std::uint64_t end = tick();
+      const int t = p.train ? 0 : 1;
+      p.steps[t] += 1; p.stepTicks[t] += ticks;
+      if (m_sample) {
+        const std::uint64_t a = tick(), b = tick();
+        p.empty += double(b - a); p.emptyPairs += 1;
+        for (int i = 0; i < kParts - 1; ++i) p.part[i] += double(m_t[i + 1] - m_t[i]);
+        p.part[kParts - 1] += double(end - m_t[kParts - 1]);
+        p.partSteps += 1;
+      }
+      bool calo = false;
+      if (lv) {
+        const std::size_t id = lv->GetInstanceID();
+        if (id >= p.calo.size()) p.calo.resize(id + 1, -1);
+        if (p.calo[id] < 0) {
+          const G4Region* r = lv->GetRegion();
+          const std::string n = r ? r->GetName() : "";
+          p.calo[id] = n.find("ECal") != std::string::npos || n.find("HCal") != std::string::npos;
+        }
+        calo = p.calo[id] > 0;
+      }
+      const G4VProcess* defined = step->GetPostStepPoint()->GetProcessDefinedStep();
+      std::size_t proc = 0;
+      while (proc < p.procs.size() && p.procs[proc] != defined) ++proc;
+      if (proc == p.procs.size()) p.procs.push_back(defined);
+      const std::uint64_t c = std::uint64_t(m_kind) | std::uint64_t(couple ? couple->GetIndex() + 1 : 0) << 1 | std::uint64_t(step->GetPostStepPoint()->GetStepStatus()) << 20
+                              | std::uint64_t(std::min<std::size_t>(proc, 255)) << 28 | std::uint64_t(std::min<std::size_t>(made, 15)) << 36 | std::uint64_t(track->GetTrackStatus()) << 40;
+      p.h = (p.h ^ c) * 1099511628211UL; p.h ^= p.h >> 29;
+      ++p.n; p.allCalo &= calo; p.ticks += ticks;
+      if (p.n == kChunk) p.flush();
+    }
+
     void trace(G4EventManager* em, const G4Track* track, const G4Step* step) {
       const G4StepPoint* post = step->GetPostStepPoint();
       const G4VPhysicalVolume* next = track->GetNextVolume();
@@ -512,6 +652,8 @@ namespace {
 }
 
 // Set before the run. mode: see Mode above; trace is a directory or nullptr (tests).
+extern "C" void g5_electron_programmes(const char* dir) { settings().programmes = dir ? dir : ""; }
+
 extern "C" void g5_electron_manager(int mode, const char* trace) {
   settings().mode = mode;
   settings().trace = trace ? trace : "";
