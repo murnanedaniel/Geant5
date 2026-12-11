@@ -44,6 +44,8 @@ arm() {
         done > "$w/take.txt"
         echo "$name: $(wc -l < "$w/take.txt") channels from $(basename "$f")"
         [ ! -s "$w/take.txt" ] || tar --no-same-owner -xzf "$f" -C "$w" --wildcards -T <(sed 's#$#/*#' "$w/take.txt") || return 1
+        # MadGraph copies the log of every channel into one file. Where the log was not saved, a note takes its place.
+        while read -r n; do [ -f "$w/$n/log_MINT1.txt" ] || echo "log not kept, see $(basename "$f")" > "$w/$n/log_MINT1.txt"; done < "$w/take.txt"
         sed "s#^madgraph_process/SubProcesses/##; s#\$# $(basename "$f" .tgz)#" "$w/take.txt" >> "$out/$name.sources.txt"
     done
     rm -f "$proc/RunWeb" "$proc/SubProcesses/job_status.pkl"
@@ -60,8 +62,8 @@ ch = open(w + "/channels.txt").read().split()
 for c in ch:
     try:
         t = open(sp + c + "/log_MINT1.txt", errors="replace").read()
-        v = float(re.search(r"Time spent in Total\s*:?\s*([\d.Ee+-]+)", t).group(1))
-    except (OSError, AttributeError):
+        v = float(open(sp + c + "/res_1.dat").read().split()[6])   # the same number as "Time spent in Total" of the log
+    except (OSError, IndexError):
         missing.append(c)
         continue
     cpu += v
