@@ -89,3 +89,11 @@ Astra's view, in short:
 - 1.6 node-ms is a plausible optimistic estimate. Paired pools without the fences decide.
 
 The next step is the photon prototype, then paired long pools against the walk of today.
+
+## Photon prototype
+
+`--slab-walk-jump` replaces, for photons in a walk, the call of G4GammaGeneralProcess by the arithmetic of its step length when the couple was met earlier in the same walk and the counter is not new, and the call of G4UserSpecialCuts by its value in that couple. A couple with no cross section gives the counter -1 and no limit, as the process does. The caches inside the process stay as the last real call set them; the next Geant4 step calls the process again before any interaction. The job `bench/jobs/slab_jump_on_node.sh` runs 1024 events with and without the option, checks them bit for bit, and then times three pairs of pools without output, in turn.
+
+### Committed before the run
+
+Written on 2026-12-11, before the job ran. The events are bit-identical. About 63% of photon calls in walks are replaced (a dry run of 2 events gives 63%). The loop gains 0.5 to 1.0 node-ms of the photon bound of 1.10, 0.6% to 1.2% of 83.6. The paired change is the same size as the scatter of the pairs, so three pairs give a sign at best; a gate on the speed would need more pairs.

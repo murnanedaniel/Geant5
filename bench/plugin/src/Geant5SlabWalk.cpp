@@ -108,7 +108,7 @@ namespace {
   // Shadow predicts every walk from the state of the stock run and compares it with what the stock run does;
   // Nudge shifts the start of every track in x by one part in 2^52, the size of a rounding error.
   enum Mode { Off = 0, Walk = 1, Shadow = 2, Nudge = 3 };
-  struct Settings { bool gamma = false, neutron = false; int mode = Walk; double late = 0; std::string log; int profile = 0; };
+  struct Settings { bool gamma = false, neutron = false; int mode = Walk; double late = 0; std::string log; int profile = 0; bool jump = false; };
   Settings& settings() { static Settings s; return s; }
 
   struct Slab {
@@ -211,7 +211,7 @@ namespace {
   }
 
   struct Counters {
-    std::atomic<long> tracks[2]{}, steps[2]{}, walks[2]{}, planes[2]{}, late[2]{};
+    std::atomic<long> tracks[2]{}, steps[2]{}, walks[2]{}, planes[2]{}, late[2]{}, jumped[2]{}, called[2]{};
     std::atomic<bool> used{false};
     ~Counters() {
       if (!used) return;
@@ -220,6 +220,9 @@ namespace {
         std::printf("G5_SLAB_WALK %s tracks=%ld geant4_steps=%ld walks=%ld planes_crossed=%ld "
                     "stopped_at_window=%ld\n", name[i], tracks[i].load(), steps[i].load(), walks[i].load(), planes[i].load(),
                     late[i].load());
+      if (settings().jump)
+        for (int i = 0; i < 2; ++i)
+          std::printf("G5_SLAB_JUMP_ON %s calls_replaced=%ld calls_made=%ld\n", name[i], jumped[i].load(), called[i].load());
     }
   };
   Counters& counters() { static Counters c; return c; }
@@ -352,6 +355,15 @@ namespace {
     G4VProcess* m_transport = nullptr;
     bool m_ready = false;
     FILE* m_log = nullptr;
+    // --slab-walk-jump (docs/benchmarks/slab_jump.md): photons only. Per walk, the mean free path and the return value of each process
+    // per material-cuts couple, from the real call in the first slab of that couple.
+    bool m_jumpOn = false;
+    std::vector<int> m_type;
+    int m_jn = 0;
+    const G4MaterialCutsCouple* m_jc[kMaxCouples] = {};
+    bool m_jHave[kMaxCouples][kMaxProc] = {};
+    double m_jMfp[kMaxCouples][kMaxProc] = {}, m_jRet[kMaxCouples][kMaxProc] = {};
+    long m_jumped = 0, m_called = 0;
     JumpKind* m_jump = nullptr;             // --slab-walk-profile
     long m_jumpWalks = 0;
     int m_nc = 0;                           // materials seen in this walk
@@ -452,6 +464,11 @@ namespace {
       c.steps[m_kind].fetch_add(steps, std::memory_order_relaxed);
       c.walks[m_kind].fetch_add(walks, std::memory_order_relaxed);
       c.planes[m_kind].fetch_add(planes, std::memory_order_relaxed);
+      if (m_jumpOn) {
+        c.jumped[m_kind].fetch_add(m_jumped, std::memory_order_relaxed);
+        c.called[m_kind].fetch_add(m_called, std::memory_order_relaxed);
+        m_jumped = m_called = 0;
+      }
       switch (track->GetTrackStatus()) {
       case fStopButAlive:
       case fSuspend:
@@ -514,6 +531,14 @@ namespace {
       for (G4int i = 0; i < G4int(along->size()); ++i)
         if ((*along)[i] && (*along)[i]->GetProcessType() != fTransportation)
           G4Exception("G5SlabWalk", "g5s003", FatalException, "a process limits the step of a neutral particle along the step");
+      for (G4VProcess* p : m_proc)
+        m_type.push_back(dynamic_cast<G4GammaGeneralProcess*>(p) ? kGammaGeneral : p->GetProcessName() == "UserSpecialCut" ? kStateless : kUnknown);
+      m_jumpOn = settings().jump && m_kind == 0;
+      if (m_jumpOn) {
+        if (m_proc.size() > std::size_t(kMaxProc)) G4Exception("G5SlabWalk", "g5s008", FatalException, "--slab-walk-jump: too many processes");
+        for (G4VProcess* p : m_proc)
+          if (p->GetPILfactor() != 1.0) G4Exception("G5SlabWalk", "g5s009", FatalException, "--slab-walk-jump: a process with a step-length factor");
+      }
       if (settings().profile) {
         if (m_proc.size() > std::size_t(kMaxProc)) G4Exception("G5SlabWalk", "g5s007", FatalException, "--slab-walk-profile: too many processes");
         m_jump = new JumpKind;
@@ -545,6 +570,54 @@ namespace {
     static bool late(double t, const G4ThreeVector& x, double limit) {  // as in Geant5Window.cpp
       const double d = t - limit;
       return d > 0 && d * d * CLHEP::c_squared > x.mag2();
+    }
+
+    // The calls of one slab of the walk with --slab-walk-jump. A call of G4GammaGeneralProcess is replaced by the arithmetic of its
+    // PostStepGetPhysicalInteractionLength (Geant4 11.3.2) when the same couple was met earlier in the walk and no new counter is drawn;
+    // that of G4UserSpecialCuts by its value in that couple, since it reads only the volume of the track, its length, time and energy,
+    // and the walk refuses slabs with limits (g5s006). The caches inside the process stay as the last real call set them: the Geant4
+    // step after the walk calls it again before any interaction, with the couple and energy of the slab, and recomputes or reuses
+    // values of the same couple and energy (docs/benchmarks/slab_jump.md, review of the design).
+    double jumpCalls(const G4Track& track, double prev, const G4MaterialCutsCouple* couple) {
+      int c = 0;
+      while (c < m_jn && m_jc[c] != couple) ++c;
+      if (c == m_jn && m_jn < kMaxCouples) {
+        m_jc[m_jn] = couple;
+        for (int i = 0; i < kMaxProc; ++i) m_jHave[m_jn][i] = false;
+        c = m_jn++;
+      }
+      const bool known = c < kMaxCouples;
+      double length = DBL_MAX;
+      for (std::size_t i = 0; i < m_proc.size(); ++i) {
+        G4VProcess* proc = m_proc[i];
+        if (known && m_jHave[c][i]) {
+          if (m_type[i] == kStateless) { length = std::min(length, m_jRet[c][i]); ++m_jumped; continue; }
+          if (m_type[i] == kGammaGeneral) {
+            double& left = ProcessState::left(*proc);
+            double& len = ProcessState::length(*proc);
+            const double mfp = m_jMfp[c][i];
+            if (!(mfp < DBL_MAX)) {                       // zero cross section in this couple
+              left = -1.0; len = DBL_MAX;
+              ++m_jumped;
+              continue;                                   // proposes DBL_MAX
+            }
+            if (left >= 0.0) {
+              if (len < DBL_MAX) left = std::max(left - prev / len, 0.0);
+              len = mfp;
+              length = std::min(length, left * len);
+              ++m_jumped;
+              continue;
+            }
+          }
+        }
+        G4ForceCondition condition = NotForced;
+        const double r = proc->PostStepGPIL(track, prev, &condition);
+        if (condition != NotForced) G4Exception("G5SlabWalk", "g5s004", FatalException, "forced process on a neutral particle");
+        length = std::min(length, r);
+        ++m_called;
+        if (known) { m_jHave[c][i] = true; m_jMfp[c][i] = ProcessState::length(*proc); m_jRet[c][i] = r; }
+      }
+      return length;
     }
 
     // The calls of one slab of the walk with --slab-walk-profile, in the same order and with the same arguments.
@@ -644,6 +717,7 @@ namespace {
       const G4MaterialCutsCouple* couple0 = pre->GetMaterialCutsCouple();
       if (shadow) before = state();
       bool timed = false;
+      m_jn = 0;
       if (m_jump) {
         m_nc = 0;
         ++m_jump->walks;
@@ -667,6 +741,7 @@ namespace {
         double length = DBL_MAX;
         G4ForceCondition condition;
         if (m_jump) length = profiledCalls(*track, m.previous, slab.lv->GetMaterialCutsCouple(), timed);
+        else if (m_jumpOn) length = jumpCalls(*track, m.previous, slab.lv->GetMaterialCutsCouple());
         else
           for (G4VProcess* proc : m_proc) {
             condition = NotForced;
@@ -817,6 +892,7 @@ namespace {
 
 // Set before the run. mode: see Mode above; log is a directory or nullptr (tests).
 extern "C" void g5_slab_walk_profile(int profile) { settings().profile = profile; }
+extern "C" void g5_slab_walk_jump(int on) { settings().jump = on != 0; }
 
 extern "C" void g5_slab_walk(int gamma, int neutron, double late_ns, int mode, const char* log) {
   Settings& s = settings();
