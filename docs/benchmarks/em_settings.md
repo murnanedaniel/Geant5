@@ -94,7 +94,7 @@ Nothing failed in the first look, so we went on to the second one (jobs 62979054
 
 - No quantity fails. Not failing isn't a pass.
 - A small real loss in the endcap is possible. The cells are 2.9 errors below zero and the energy 2.4 errors. The two share the same cells, so they are not independent, and the 8,000 crossings contain the first 4,000.
-- An interval of two errors was not in the plan. With it the endcap cells stay inside 0.1%. The endcap energy reaches just beyond it, to -0.102%, and so do both barrel quantities.
+- An interval of two errors was not in the plan. With it the endcap cells stay inside 0.1%. The endcap energy reaches just beyond it, to -0.102%. The barrel errors are larger: the cells reach -0.107% and the energy +0.185%.
 - For the barrel energy the events are too few to test 0.1%. That would need about 41,000 crossings.
 
 Below the threshold the loss remains with pileup. It was not part of the rule.
@@ -111,7 +111,7 @@ Below the threshold the loss remains with pileup. It was not part of the rule.
 - In the pileup comparison the signal has the stock reference, so its part holds all three changes. The pileup events have the limit and the slab walk on both sides.
 - One batch of six runs stopped when a container could not start, because of a file system error. We repeated the whole batch. An earlier attempt at the gate (job 62968557) declared the wrong truth rule in its setup, and its check stopped it before any comparison.
 
-The gate, the control, the pools and the comparisons took 46 node-hours, including 2.2 for the failed and cancelled tasks.
+The gate, the control, the pools and the comparisons took 46 node-hours, including 2.2 for the failed and cancelled tasks (`sacct`, jobs 62968557, 62968594, 62972480, 62988859, 62979054, 62998727, 62999525 and 63009763).
 
 ### Physics screen
 
