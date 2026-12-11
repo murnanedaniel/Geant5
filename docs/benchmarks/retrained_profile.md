@@ -107,7 +107,7 @@ Four pools per arm on one node, in the same job. The errors come from the spread
 The new profile passes the limit of 1%. Most of its saving is in the benchmark plugin, which takes 2.4% off the arm `library`. We did not separate the
 profile of the plugin from its link-time optimisation and link options. The constant field saves 1.3% on top, in line with its own test.
 
-A third of the node time of these short pools is start-up, so the node-time column says little about long runs.
+About a quarter of the node time of these short pools is start-up, so the node-time column says little about long runs.
 
 ## A process that is killed
 
