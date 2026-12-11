@@ -19,6 +19,11 @@ mkdir -p "$out" "$local" "$(dirname "$result")"
 # One copy of the PDF set of the shower for all runs of the pack, from local storage and checked. Without it every run
 # would let MadGraph download it into the container, and two downloads at once can leave a damaged set
 # (docs/benchmarks/generation_profile.md).
+# One process (fuse-overlayfs) serves all files of the container and keeps about 22 open per channel job. At its limit programs no
+# longer start, and MadGraph then waits for ever. So take the highest limit this shell may have and refuse one that is too low.
+ulimit -n "$(ulimit -Hn)"; need=$(( 32 * $3 * $4 ))
+echo "open files: limit $(ulimit -n), wanted at least $need" | tee "$out/limits.txt"
+[ "$(ulimit -n)" -ge "$need" ] || { echo "limit of open files too low for $3 runs of $4 cores" >&2; rm -rf "$local"; exit 2; }
 source "$here/pdfset.env"
 pdf="${G5_PDFSET_DIR:?directory with $G5_PDFSET_NAME.tar.gz, see bench/generation/fetch_pdfset.sh}/$G5_PDFSET_NAME.tar.gz"
 cp "$pdf" "$local/pdfset.tar.gz" && echo "$G5_PDFSET_SHA256  $local/pdfset.tar.gz" | sha256sum -c --quiet - \
@@ -28,13 +33,14 @@ export G5_MOUNTS="$(dirname "$tarball"):$out:$local"
 export G5_GIT_COMMIT="${G5_GIT_COMMIT:-$(git -C "$repo" rev-parse HEAD)$(git -C "$repo" status --porcelain | head -1 | sed 's/.*/-dirty/')}"
 
 # Every 5 s: time, the cpu line of /proc/stat, the summed RSS (kB) of this user's processes,
-# the memory in use on the node (kB, MemTotal - MemAvailable, includes /tmp), and the size of
+# the open files of the container file system, the memory in use on the node (kB, MemTotal - MemAvailable, includes /tmp), and the size of
 # the node-local work area (kB).
 ( while true; do
     rss=$(ps -u "$USER" -o rss= | awk '{s += $1} END {print s + 0}')
     used=$(awk '/^MemTotal/ {t = $2} /^MemAvailable/ {a = $2} END {print t - a}' /proc/meminfo)
     tmpkb=$(du -sk "$local" 2>/dev/null | cut -f1)
-    echo "$(date +%s.%N) $(head -1 /proc/stat) RSS $rss USED $used TMP ${tmpkb:-0}"
+    fd=0; for p in $(pgrep -u "$USER" -x fuse-overlayfs); do n=$(ls "/proc/$p/fd" 2>/dev/null | wc -l); [ "$n" -gt "$fd" ] && fd=$n; done
+    echo "$(date +%s.%N) $(head -1 /proc/stat) RSS $rss USED $used TMP ${tmpkb:-0} FDS $fd"
     sleep 5
   done ) > "$out/node_samples.txt" &
 sampler=$!

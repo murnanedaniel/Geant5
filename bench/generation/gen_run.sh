@@ -70,9 +70,17 @@ fi
   [ -f "$mlp" ] && sed 's/^/MadLoop request: /' "$mlp"; } > "$out/cards_used.txt"
 
 t_gen0=$(now)
-( cd "$proc" && /usr/bin/time -v -o "$out/time.txt" ./bin/generate_events -oxf --name run_build ) 2>&1 \
-    | while IFS= read -r line; do echo "$(date +%s.%N) $line"; done > "$out/mg.log"
+# MadGraph waits for ever when a channel job could not start. A run without a new log line for G5_GEN_STALL seconds (the longest
+# silence of a good run is below 10 minutes) is ended, and goes the way of a failed run.
+( while sleep 20; do
+    [ -f "$out/mg.log" ] && [ $(( $(date +%s) - $(stat -c %Y "$out/mg.log") )) -gt "${G5_GEN_STALL:-1800}" ] || continue
+    echo "no log line for ${G5_GEN_STALL:-1800} s, run ended" > "$out/stalled.txt"; kill -KILL -- "-$(cat "$work/pgid")"; break
+  done ) &
+watch=$!
+( cd "$proc" && exec setsid bash -c 'echo $$ > "$1/pgid"; exec /usr/bin/time -v -o "$2/time.txt" ./bin/generate_events -oxf --name run_build' _ "$work" "$out" ) 2>&1 \
+    | while IFS= read -r line; do echo "$EPOCHREALTIME $line"; done > "$out/mg.log"
 rc=${PIPESTATUS[0]}
+kill "$watch" 2>/dev/null
 t_gen1=$(now)
 # The MadLoop settings in force (SubProcesses/MadLoopParams.dat, read by the executables).
 for k in MLReductionLib MLStabThres CTStabThres NRotations_DP NRotations_QP; do
