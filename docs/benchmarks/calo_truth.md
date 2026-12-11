@@ -2,7 +2,7 @@
 
 WP2, idea P14 of the [register](../ideas.md), for [decision 0009](../decisions/0009-scope-of-shortcuts.md). Measured
 on 2026-12-09 on Perlmutter CPU nodes with the golden ttbar events at pileup 0. The decision asks what such a
-record saves on the CPU. Whether the dataset adopts it is a later decision.
+record saves on the CPU. The dataset does not adopt it ([outcome](../decisions/0009-scope-of-shortcuts.md#outcome-for-the-truth-record), 2026-12-10).
 
 On this workload the screens resolve no saving of Geant4 CPU. It removes 73% of the particles and 10% of the Geant4 output, and
 it makes the published truth tables about half as large.
