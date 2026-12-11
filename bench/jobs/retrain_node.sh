@@ -16,7 +16,9 @@
 # pools: the long pools. P_ORDER has <arm>:<events per process>. P_INPUT has at least that many events (bench/repeat_events.py).
 # Event files stay in G5_SCRATCH on the node and are removed pool by pool. /tmp of a node is memory, so they count against its 503 GiB:
 #   a long pool is refused if its files, its processes (P_RSS_GB each) and 25 GiB for the system would need more than 400 GiB.
-#   P_OUT: a directory on a file system that is not memory, for the files of the long pools. Writing there is then part of the time.
+#   P_OUT: a directory on a file system that is not memory. The job makes a new folder of its own there for the files of the long pools, and
+#   writing there is part of the time. The files of a pool are removed in the same job, and only after the event counts, the summaries and the
+#   read check (bench/gate/readable_events.py). If anything fails they stay, and P_OUT/left_behind.txt names the folder.
 res="${1:?result dir}"; shift; here="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"; mkdir -p "$res" "${G5_SCRATCH:?}"
 source "$here/bench/jobs/node_setup.sh"
 : "${T_TAR:?}" "${T_MT_TAR:?}" "${T_NEW_TAR:?}" "${T_NEW_MT_TAR:?}" "${T_PLUGINS:?}" "${G5_INPUT:?}"
@@ -175,14 +177,26 @@ PY
     cat "$res/killed.txt"
 }
 step_pools() {
-    local x a n k=0 t need; evt="${P_OUT:-$scr}"; mkdir -p "$evt"
+    local x a n k=0 t need keep=()
+    if [ -n "${P_OUT:-}" ]; then
+        mkdir -p "$P_OUT" && evt="$(mktemp -d "$P_OUT/job${SLURM_JOB_ID:-none}.XXXXXX")" || stop "no new folder in $P_OUT"
+        keep=(--keep-output); echo "$evt" >> "$P_OUT/left_behind.txt"   # taken off the list when its files are removed
+        dd if=/dev/zero of="$evt/write_test" bs=1M count=2048 conv=fsync 2> "$res/write_test.txt" && [ "$(stat -c %s "$evt/write_test")" = 2147483648 ] || stop "cannot write to $evt"
+        stamp "write test: $(tail -1 "$res/write_test.txt")"; rm -f "${evt:?}/write_test"
+    fi
     for x in ${P_ORDER:?}; do
         a="${x%:*}" n="${x#*:}"; k=$((k + 1)); t="${k}_${a}_$n"; arm $a
         if [ -z "${P_OUT:-}" ]; then
             need=$((25 + 16 * ${P_RSS_GB:-6} + 16 * n * 5 / 1074)); [ "$need" -le 400 ] || stop "pool $t would need $need GiB of memory with its files in /tmp"
         fi
-        pool "$t" 16 16 "$n" "${P_INPUT:-$G5_INPUT}" --same-events --seed 3001
+        pool "$t" 16 16 "$n" "${P_INPUT:-$G5_INPUT}" --same-events --seed 3001 "${keep[@]}"
+        if [ -n "${P_OUT:-}" ]; then
+            inimage python3 "$here/bench/gate/readable_events.py" "$n" "$evt/$t"/w*/edm4hep.root > "$res/read_$t.txt" 2>&1 || stop "read check of $t, files left in $evt/$t"
+            [ "$(ls "$res/workers_$t" | wc -l)" = 16 ] && [ -s "$res/pool_$t.json" ] && [ -s "$res/logs_$t.txt" ] || stop "summaries of $t, files left in $evt/$t"
+            stamp "$t: $(tail -1 "$res/read_$t.txt"), removing its event files"; rm -f "${evt:?}/${t:?}"/w*/edm4hep.root
+        fi
     done
+    if [ -n "${P_OUT:-}" ]; then echo "removed: $evt" >> "$P_OUT/left_behind.txt"; fi
     stamp "pools done"
 }
 for s in "$@"; do

@@ -74,4 +74,8 @@ processes x 16 threads, pinned. The job script is `bench/jobs/retrain_node.sh`.
 5. Long pools: two nodes in opposite order, at least 1,024 events per process, node time from the first start to the last exit. The official figure changes only
    if the new arm is faster than base on both nodes.
 6. Each change is reported alone, and the combination is measured. Savings are not added up.
-7. The limit is 25 node-hours for all jobs of this page.
+7. The pool with 4,096 events runs only if 2,048 events save at least 1 node-ms per event on the mean of the two nodes and the memory growth is harmless. Harmless means that a straight line through the
+   second half of the 2,048-event runs stays below 12 GiB per process at event 4,096, and that the CPU time per event does not rise with the length of the run.
+8. The files of that pool go to a new folder on scratch that only its job uses, one node after the other. The job removes them while it still runs, after the event counts, the
+   summaries and a read check of every file. If a check fails the files stay.
+9. The limit is 25 node-hours for all jobs of this page.
