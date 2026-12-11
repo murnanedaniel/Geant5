@@ -1,6 +1,8 @@
 # Subtrees that leave no trace
 
-WP9, started on 2026-12-11. Idea 7 of the moonshot list of Astra 6.3: do not simulate a particle whose whole history, with all its descendants, deposits nothing in a sensitive volume and leaves no truth record. An earlier census of electron range rejection is in [integrate_out.md](integrate_out.md#range-rejection-of-electrons-dropped); since then the [drop](../decisions/0012-dropped-electrons.md) has removed the electrons below 0.3 MeV that cannot leave their plate.
+WP9, measured on 2026-12-11 (job 63037134). Stopped. More than half of the time of all tracks is in subtrees that leave no hit and no truth record, but a rule that can be checked at the birth of a track reaches 0.02% of it. Result files are in `results/invisible-2026-12-11/`.
+
+Started on 2026-12-11. Idea 7 of the moonshot list of Astra 6.3: do not simulate a particle whose whole history, with all its descendants, deposits nothing in a sensitive volume and leaves no truth record. An earlier census of electron range rejection is in [integrate_out.md](integrate_out.md#range-rejection-of-electrons-dropped); since then the [drop](../decisions/0012-dropped-electrons.md) has removed the electrons below 0.3 MeV that cannot leave their plate.
 
 ## Committed before the measurement
 
@@ -18,4 +20,58 @@ Rule:
 
 ## How it is measured
 
-`--invisible-census DIR` (`bench/plugin/src/Geant5InvisibleCensus.cpp`) runs with the official build and options. A track is visible if it deposits energy in a volume with a sensitive detector, or takes a step there with a charge. It is recorded if it is a primary, or made inside the tracking cylinder above the 0.1 GeV threshold of the truth record; outside the cylinder the record keeps a particle only if it has a hit. The time of a track runs from the end of the track before to its own end, without the time of the census. The census changes no track: the same events without it are compared bit for bit.
+`--invisible-census DIR` (`bench/plugin/src/Geant5InvisibleCensus.cpp`) runs with the official build and options. A track is visible if it deposits energy in a volume with a sensitive detector, or takes a step there with a charge. It is recorded if it is a primary, or made inside the tracking cylinder above the 0.1 GeV threshold of the truth record, which is the list of particles in the output file; outside the cylinder the record keeps a particle only if it has a hit. The time of a track runs from the end of the track before to its own end, without the time of the census. The census changes no track: the same events without it are compared bit for bit.
+
+The census ran on 256 ttbar events of run 1187, one per thread of a node, with the official build and options.
+
+## Result
+
+| | Share of the time of all tracks | Node-ms per event, at most |
+|---|---|---|
+| Subtrees without a hit or a truth record, with an oracle | 54.5% | 45.6 |
+| of which an electron rule could know at birth, range | 0.00% | 0.00 |
+| of which an electron rule could know at birth, twice the range | 0.02% | 0.02 |
+
+The node-ms apply the share to the 83.6 node-ms of the whole Geant4 stage, so they are upper bounds. The tracks hold 95% of the CPU time of the event loop in the same pool. The census adds 4.7% to that CPU time, and its events are bit-identical to those without it.
+
+The rule reaches 0.02 node-ms, far below the 1 node-ms of the rule above. Stop.
+
+The prediction of the oracle bound, 15% to 30%, was too low. The prediction for the rule held: under 1%.
+
+## Where the invisible time is
+
+Per event there are 315,162 such subtrees with 894,305 tracks. By the particle at the root and the place where it starts:
+
+| Root | Share of the time of all tracks | Roots per event | Tracks per root | Time per root, µs |
+|---|---|---|---|---|
+| photon, ECal | 21.9% | 153,358 | 2.7 | 25 |
+| photon, HCal | 8.1% | 50,307 | 3.9 | 28 |
+| neutron, ECal | 6.7% | 4,969 | 7.7 | 237 |
+| e-, ECal | 4.3% | 28,722 | 1.8 | 27 |
+| neutron, HCal | 3.4% | 3,179 | 10.6 | 187 |
+| e-, tracker | 2.1% | 12,959 | 1.3 | 28 |
+| e+, ECal | 1.6% | 3,484 | 7.6 | 79 |
+| e-, HCal | 1.4% | 17,312 | 2.2 | 14 |
+
+By the energy of the root:
+
+| Energy of the root | Share of the time of all tracks |
+|---|---|
+| below 0.3 MeV | 5.9% |
+| 0.3 to 10 MeV | 36.6% |
+| 10 to 32 MeV | 7.9% |
+| above 32 MeV | 4.1% |
+
+## Why a proof at birth reaches so little
+
+Photons and neutrons hold 41.8% of the 54.5%. Neither has a distance it cannot cross: a photon of a few MeV in tungsten or steel reaches the next active layer with a chance of order one, and a neutron can cross the calorimeter. So no bound from interaction lengths or ranges can show at birth that such a subtree stays invisible. That has to be decided by sampling its history, which is the simulation itself.
+
+For electrons the rule needs no secondary above the production cuts and a range shorter than the way out of a passive volume. After the drop of [decision 0012](../decisions/0012-dropped-electrons.md), the electrons that pass it are almost all gone, as the table above shows. The invisible electron subtrees that are left (8.9%) either start above the cuts, so they can make photons, or start too close to an active layer for the range.
+
+Astra 6.3 also proposed to draw the competing interaction distances of a particle first and to build its trajectory only where a bound does not settle the outcome. For the photon roots above, the first interaction distance is already all that the slab walk computes before the interaction, so that leaves out little more than the walk does.
+
+## Checks
+
+- Events with and without the census are bit-identical (256 events, every collection).
+- The census time is removed from the time of each track. What it cannot remove is the cost of its stepping action, one pointer test per step and a store when a charged track or a deposit is in a sensitive volume.
+- A track is called visible for a deposit after the readout window too. This makes fewer subtrees invisible, so it can only lower the oracle bound.
