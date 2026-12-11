@@ -584,7 +584,16 @@ So the loss that the PI accepted for `born2` isn't needed for `safe03`. Below th
 #### The repeated batches
 
 The layer tables of the stopped batches were gone. We simulated these 72 runs again with the same code, build and seeds, for 4.0 node-hours (job 63021674). Before any comparison, 40 records of each repeated run were compared with those that the gate had kept. They include the numbers of dropped and
-stopped tracks, the counts at the window and the event numbers. All 72 runs agree in all of them. As a later check of the layer tables themselves, we compared the number of cells per event with the summaries that the gate had kept. The correlation is above 0.999 in every run. The 66 quantities come from the first simulation, and 72 of the 160 layer tables from the repeat.
+stopped tracks, the counts at the window and the event numbers. All 72 runs agree in all of them.
+
+We added two checks of the layer tables themselves later:
+
+- The number of cells per event follows the summaries that the gate had kept. The correlation is above 0.999 in all runs, and above 0.99 in each of the four calorimeters.
+- The repeat also wrote the single cells of the HCal, with other code. Summed for every event and layer, they are equal to the layer tables in all 72 runs.
+
+The order of the layers in the ECal isn't tested in this way, because the gate has no values per layer and only HCal cells were written. The same loop of `bench/em_layers.py` fills the tables of all four calorimeters.
+
+The 66 quantities come from the first simulation, and 72 of the 160 layer tables from the repeat.
 
 The outputs that were kept of all 160 runs were also checked for truncated files and missing events. There were none.
 

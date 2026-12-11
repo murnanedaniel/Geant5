@@ -28,6 +28,6 @@ bad=0; pids=(); for r in "$@"; do   # all runs at once, 20 processes each
     inimage env G5_EXTRACT_PROCS=20 python3 "$code/bench/em_layers.py" extract "$top/$r.root" "$res/layers_${r}_cand.npz" > "$res/layers_$r.log" 2>&1 & pids+=($!)
     inimage env G5_EXTRACT_PROCS=20 python3 "$code/bench/pileup_overlay.py" extract "$top/$r.root" "$res/cells_${r}_cand.npz" > "$res/cells_$r.log" 2>&1 & pids+=($!)
 done; for p in "${pids[@]}"; do wait "$p" || bad=1; done; stamp "layers and cells written, failures: $bad"
-for r in "$@"; do "$G5_ANALYSIS_PYTHON" "$tool/bench/gate/same_repeat.py" "$kept/runs/$r" "$res/runs/$r" --layers "$res/layers_${r}_cand.npz" --ref-layers "$G5_REF_LAYERS/layers_${r}_ref.npz" --summary "$kept/summaries_cand/run_$r.parquet" --events "$ev" > "$res/$r.check.txt" 2>&1 \
+for r in "$@"; do "$G5_ANALYSIS_PYTHON" "$tool/bench/gate/same_repeat.py" "$kept/runs/$r" "$res/runs/$r" --layers "$res/layers_${r}_cand.npz" --cells "$res/cells_${r}_cand.npz" --code "$code" --json "$res/$r.check.json" --ref-layers "$G5_REF_LAYERS/layers_${r}_ref.npz" --summary "$kept/summaries_cand/run_$r.parquet" --events "$ev" > "$res/$r.check.txt" 2>&1 \
     && mv "$res/$r.check.txt" "$res/$r.same" || bad=1; tail -1 "$res/$r".{check.txt,same} 2>/dev/null | grep run; done
 stamp "done, rc=$bad"; exit $bad

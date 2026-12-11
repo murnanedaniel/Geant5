@@ -21,7 +21,7 @@
 //   g5_em_drop(any, deep, factor)     limits of the drop per calorimeter, in MeV: ECal barrel, ECal endcap, HCal barrel, HCal endcap
 //     any         a secondary e- made in a plate below this energy is dropped, wherever it is made. born=1 sets all four to emin
 //     deep        below this energy it is dropped if factor * range < distance to the surface of its plate. The range is that of the
-//                 Geant4 table, which is at least the mean path length, so the electron itself cannot leave the plate. Its photons could
+//                 Geant4 table, from the mean energy loss. A single electron can go further than that, and its photons can leave the plate
 //
 // G5EmSettingsRunAction prints, once per process, the cuts of every region and material in use and the parameters in effect. On every
 // thread it checks the plates and their region again and prints which model of multiple scattering Geant4 selects for e- and e+ in every

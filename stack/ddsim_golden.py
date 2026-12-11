@@ -183,6 +183,32 @@ def parse_args(argv=None):
     return a
 
 
+def em_settings(text):
+    """The values of --em-settings: (settings for all plates, limits of the drop per calorimeter, the keys of those limits that were given).
+    No limit, cut or factor may be negative, infinite or nan: with nan every comparison in the plugin is false, and electrons of any energy would be dropped."""
+    em = {"apply": 0, "ecal_cut": 0.7, "hcal_cut": 0.7, "msc_type": -1, "msc_factor": 0.04, "emin": 0.0, "born": 0, "cut": 0.0}
+    drop = {k + c: 0.0 for k in ("born_", "deep_") for c in ("eb", "ee", "hb", "he")}
+    drop["factor"] = 1.0
+    chosen = set()
+    if text == "print":
+        return em, drop, chosen
+    for item in text.split(","):
+        key, _, value = item.partition("=")
+        if key in drop:
+            drop[key] = float(value)
+            chosen.add(key)
+        elif key in em:
+            em[key] = type(em[key])(value)
+        else:
+            raise SystemExit("--em-settings: unknown key " + key)
+    numbers = [v for v in list(em.values()) + list(drop.values()) if isinstance(v, float)]
+    if not all(math.isfinite(v) and v >= 0 for v in numbers) or not drop["factor"] > 0:
+        raise SystemExit("--em-settings: limits and cuts have to be finite and not negative, and factor above 0")
+    if chosen and (em["born"] or em["emin"]):
+        raise SystemExit("--em-settings: born_* and deep_* set the drop per calorimeter, without emin and born")
+    return em, drop, chosen
+
+
 def volume_prefixes(option, text):
     """The comma-separated name prefixes of an option; an empty one would match every volume or none."""
     names = [p.strip() for p in text.split(",")]
@@ -348,22 +374,10 @@ def build(a):
     if a.em_settings and a.slab_check:
         raise SystemExit("--em-settings and --slab-check both need the run action")
     if a.em_settings:
-        em = {"apply": 0, "ecal_cut": 0.7, "hcal_cut": 0.7, "msc_type": -1, "msc_factor": 0.04, "emin": 0.0, "born": 0, "cut": 0.0}
-        drop = {k + c: 0.0 for k in ("born_", "deep_") for c in ("eb", "ee", "hb", "he")}
-        drop["factor"] = 1.0
-        chosen = set()
+        em, drop, chosen = em_settings(a.em_settings)
         if a.em_settings != "print":
             if a.hepem:
                 raise SystemExit("--em-settings was not tested with --hepem")
-            for item in a.em_settings.split(","):
-                key, _, value = item.partition("=")
-                if key in drop:
-                    drop[key] = float(value)
-                    chosen.add(key)
-                    continue
-                if key not in em:
-                    raise SystemExit("--em-settings: unknown key " + key)
-                em[key] = type(em[key])(value)
             if em["cut"] > 0:
                 from g4units import mm
                 sim.physics.rangecut = em["cut"] * mm
@@ -373,10 +387,6 @@ def build(a):
             benchlib.g5_em_settings(em["apply"], ctypes.c_double(em["ecal_cut"]), ctypes.c_double(em["hcal_cut"]), em["msc_type"],
                                     ctypes.c_double(em["msc_factor"]), ctypes.c_double(em["emin"]), em["born"])
             if chosen:
-                if em["born"] or em["emin"]:
-                    raise SystemExit("--em-settings: born_* and deep_* set the drop per calorimeter, without emin and born")
-                if not all(math.isfinite(v) and v >= 0 for v in drop.values()) or not drop["factor"] > 0:
-                    raise SystemExit("--em-settings: limits have to be finite and not negative, and factor above 0")
                 benchlib.g5_em_drop((ctypes.c_double * 4)(*(drop["born_" + c] for c in ("eb", "ee", "hb", "he"))),
                                     (ctypes.c_double * 4)(*(drop["deep_" + c] for c in ("eb", "ee", "hb", "he"))), ctypes.c_double(drop["factor"]))
 

@@ -3,8 +3,8 @@
 
   options_active.py --g4 <candidate g4 dir> --ref-g4 <stock g4 dir> --runs 1000 1002 ... --walk both --limit 25.5
                     [--ref-summaries DIR --test-summaries DIR] [--events 64] [--json out.json]
-  options_active.py --from-records <limit> <events per run> drop|none <batch dir>...     the check again on what a gate job kept. drop, none: whether
-                    the runs had to drop electrons
+  options_active.py --from-records <limit> <events per run> drop|none <run list> <batch dir>...     the check again on what a gate job kept. drop, none:
+                    whether the runs had to drop electrons. run list: a file with the run ids; each needs exactly one record, and no other run may have one
 
 A candidate whose option never reached Geant4 is stock, and the gate passes it. For every run this tool asks for:
   walk      the log of the run has the counters of each particle of --walk, with walks and planes above zero;
@@ -37,6 +37,7 @@ import json
 import os
 import re
 import sys
+from collections import Counter
 
 C = 299.792458  # mm / ns
 QUANTITIES = ["tracker_simhits", "tracker_simhit_de", "particles", "calo_energy"]
@@ -121,16 +122,23 @@ def late_hits_finish(log, limit, threads, late, events, run_events):
     return float(window[0][0]) == limit and actions == threads and int(window[0][2]) > 0 and int(window[0][3]) > 0 and late <= expected, expected, actions
 
 
-def from_records(dirs, limit, run_events, drop, events=64):
+def one_record_each(found, expected):
+    """What is wrong if every expected run should have exactly one record, as a list."""
+    count = Counter(found)
+    return (["no run is expected"] if not expected else []) + ["run %d has %d records" % (r, count[r]) for r in sorted(set(count) | set(expected)) if count[r] != 1 or r not in expected]
+
+
+def from_records(dirs, limit, run_events, drop, run_ids, events=64):
     """The condition on late hits again, from the records of batches that a gate job kept: options_active_*.json, and the log and run.json of
     every run. The other conditions are taken from the same record, one by one."""
-    good, n = True, 0
+    good, n, found = True, 0, []
     for d in dirs:
         rows = [r for f in sorted(glob.glob(os.path.join(d, "options_active_*.json"))) for r in json.load(open(f))]
         if not rows:
             print("BAD %s: no record" % d)
             good = False
         for row in rows:
+            found.append(row["run"])
             p = os.path.join(d, "runs", str(row["run"]))
             log = gzip.open(os.path.join(p, "ddsim.log.gz"), "rt", errors="replace").read()
             threads = json.load(open(os.path.join(p, "run.json")))["threads"]
@@ -142,15 +150,19 @@ def from_records(dirs, limit, run_events, drop, events=64):
             good, n = good and ok, n + 1
             print("%s run %d late_hits=%d expected_finishing_tracks=%.1f stock=%d actions=%d of %d threads, first check %s, now %s%s" % (
                 d, row["run"], row["test_late_hits"], expected, row["stock_late_hits"], actions, threads, row["ok"], ok, "" if all(rest.values()) else " " + str(rest)))
+    for b in one_record_each(found, run_ids):
+        print("BAD " + b)
+        good = False
     print("%s in %d runs" % ("OPTIONS ACTIVE" if good and n else "OPTIONS NOT CONFIRMED", n))
     return 0 if good and n else 1
 
 
 def main():
-    if len(sys.argv) > 5 and sys.argv[1] == "--from-records":   # --from-records LIMIT EVENTS_PER_RUN drop|none DIR...
-        if sys.argv[4] not in ("drop", "none"):
-            sys.exit("--from-records LIMIT EVENTS_PER_RUN drop|none DIR...")
-        return from_records(sys.argv[5:], float(sys.argv[2]), int(sys.argv[3]), sys.argv[4] == "drop")
+    if sys.argv[1:2] == ["--from-records"]:   # --from-records LIMIT EVENTS_PER_RUN drop|none RUN_LIST DIR...
+        if len(sys.argv) < 7 or sys.argv[4] not in ("drop", "none"):
+            sys.exit("--from-records LIMIT EVENTS_PER_RUN drop|none RUN_LIST DIR...")
+        expected = [int(x) for x in open(sys.argv[5]).read().split()]
+        return from_records(sys.argv[6:], float(sys.argv[2]), int(sys.argv[3]), sys.argv[4] == "drop", expected)
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--g4", required=True)
     ap.add_argument("--ref-g4", required=True)

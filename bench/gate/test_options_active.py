@@ -4,7 +4,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from options_active import drop_per_calorimeter, dropped_electrons, late_hits_finish, null_field_lines, official_options  # noqa: E402
+from options_active import drop_per_calorimeter, dropped_electrons, from_records, late_hits_finish, null_field_lines, official_options, one_record_each  # noqa: E402
 
 ASKED = "ECalBarrel,ECalEndcap,HCalBarrel"
 THREAD = ["G5_NULLFIELD set %s (logical %s): 20000 surface points with zero field" % (n, n)
@@ -58,5 +58,40 @@ late = [("finishing tracks explain the late hits", LATE % ("25.5", 42, 2, 2400),
         ("rule visit", LATE % ("25.5", 42, 1, 2400), 5, False), ("no track finishes a hit, one late hit", LATE % ("25.5", 42, 2, 0), 1, False)]
 bad += [name for name, log, n, want in late if late_hits_finish(log, 25.5, 42, n, 64, 1280)[0] != want]
 cases += late
+records = [("one record each", [1000, 1002], [1002, 1000], True), ("a run is missing", [1000], [1000, 1002], False), ("a record comes twice", [1000, 1002, 1002], [1000, 1002], False),
+           ("one missing, one twice", [1000, 1000], [1000, 1002], False), ("a run that is not expected", [1000, 1002, 1004], [1000, 1002], False), ("nothing expected", [], [], False)]
+bad += [name for name, found, want, good in records if (not one_record_each(found, want)) != good]
+cases += records
+
+
+def kept_batches(run_ids, dropped, asked, wanted):
+    """from_records on made-up batches: one batch per entry of run_ids. True if it ends with success."""
+    import contextlib
+    import gzip
+    import io
+    import json
+    import tempfile
+    log = LATE % ("25.5", 2, 2, 2400) + (END % (2, 2, "lean")).split("\n", 1)[1]
+    with tempfile.TemporaryDirectory() as top:
+        for i, runs in enumerate(run_ids):
+            for r in runs:
+                d = os.path.join(top, "b%d" % i, "runs", str(r))
+                os.makedirs(d, exist_ok=True)
+                with gzip.open(d + "/ddsim.log.gz", "wt") as f:
+                    f.write(log)
+                with open(d + "/run.json", "w") as f:
+                    json.dump({"threads": 2}, f)
+            with open(os.path.join(top, "b%d" % i, "options_active_x.json"), "w") as f:
+                json.dump([{"run": r, "test_late_hits": 5, "stock_late_hits": 900, "test_hits": 9, "walks_gamma": 1, "walks_neutron": 1, "electrons_dropped": dropped,
+                            "events_differing": {"particles": 3}, "paired_events": 1280, "ok": True} for r in runs], f)
+        with contextlib.redirect_stdout(io.StringIO()):
+            return from_records([os.path.join(top, "b%d" % i) for i in range(len(run_ids))], 25.5, 1280, asked, wanted) == 0
+
+
+kept = [("kept records", [[1000, 1002], [1004]], 7, True, [1000, 1002, 1004], True), ("kept records, a run missing", [[1000, 1002]], 7, True, [1000, 1002, 1004], False),
+        ("kept records, a run twice", [[1000, 1002], [1002]], 7, True, [1000, 1002], False), ("kept records without the drop", [[1000]], -1, False, [1000], True),
+        ("kept records of the wrong arm", [[1000]], -1, True, [1000], False), ("kept records, drop not asked", [[1000]], 7, False, [1000], False)]
+bad += [name for name, runs, dropped, asked, wanted, good in kept if kept_batches(runs, dropped, asked, wanted) != good]
+cases += kept
 print("%d cases, wrong: %s" % (len(cases), bad or "none"))
 sys.exit(1 if bad else 0)
