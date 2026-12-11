@@ -22,6 +22,7 @@ jobs:
           python3 bench/gate/test_check_outputs.py
           python3 bench/gate/test_same_options.py
           python3 bench/gate/test_window_arms.py
+          python3 bench/gate/test_event_batches.py
           python3 bench/test_pin.py
           python3 bench/gate/test_options_active.py
           python3 bench/window/test_limit_check.py

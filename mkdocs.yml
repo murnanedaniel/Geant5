@@ -58,6 +58,9 @@ nav:
   - Field and navigation: benchmarks/field_navigation.md
   - Integration in zero field: benchmarks/zero_field_steps.md
   - Integration in the constant field: benchmarks/constant_field.md
+  - New compiler profile and longer runs: benchmarks/retrained_profile.md
+  - Events handed out one at a time: benchmarks/single_events.md
+  - Compiler profile with the electron drop: benchmarks/drop_profile.md
   - Two short tests: benchmarks/short_tests.md
   - Slab walk in the HCal: benchmarks/hcal_walk.md
   - Standard settings that reduce steps: benchmarks/em_settings.md
@@ -65,6 +68,7 @@ nav:
   - Waiting threads and pinning: benchmarks/thread_waits.md
   - Next targets after Geant4: benchmarks/after_geant4_targets.md
   - Dataset card text for the late limit: dataset_card_late_limit.md
+  - Dataset card text for dropped electrons: dataset_card_dropped_electrons.md
   - Idea register: ideas.md
   - Literature: literature/README.md
   - Decisions:
@@ -79,3 +83,4 @@ nav:
       - "0009 Scope of shortcuts": decisions/0009-scope-of-shortcuts.md
       - "0010 Readout window": decisions/0010-readout-window.md
       - "0011 Limit on late tracks": decisions/0011-late-track-limit.md
+      - "0012 Dropped electrons": decisions/0012-dropped-electrons.md

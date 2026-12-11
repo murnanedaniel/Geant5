@@ -8,12 +8,12 @@ measurement. Research runs are not capped.
 | Stage | node-ms per event today |
 |---|---|
 | Generation | 23.5 |
-| Geant4, with the limit on late tracks | 93.8 |
+| Geant4, with the limit on late tracks and the electron drop | 83.6 |
 | Stages after Geant4 | 13.5 |
-| Chain | 130.8 |
+| Chain | 120.6 |
 | Budget | 36 |
 
-These are the figures of the [hill climb](hill_climb.md) on 2026-12-10. One percent of Geant4 is 0.94 node-ms, 0.72% of the
+These are the figures of the [hill climb](hill_climb.md) on 2026-12-11. One percent of Geant4 is 0.84 node-ms, 0.70% of the
 chain. Many gains below were estimated on the earlier chain of 285.3 node-ms (stage by stage in the table of the section
 "Can any combination reach 36?"). We marked the node-ms figures that rest on it.
 
@@ -117,18 +117,19 @@ reviewer are unverified here unless a source key is given.
 | S03 | Pin each process to one NUMA domain, memory local | own | 1% to 4% | bit | `numactl` on the 16 x 8 long run | 1 debug node | new |
 | S04 | Huge pages for library text | own; general evidence only (summary) | 1% to 4%, if instruction TLB misses are high | bit | `perf stat` for iTLB misses first; then a static or remapped binary | 1 debug node | low priority: 0.68 instruction TLB misses per 1,000 instructions, about 0.8% of cycles ([build level](benchmarks/build_level.md)) |
 | S05 | One static executable for Geant4, DD4hep and plugins | A (5 to 7% at ATLAS) | 0% to 3%: LTO without interposition already took most of it | bit | static link of the profile-guided build | 2 days | new |
-| S06 | Profile trained with every code path in use (G4HepEm, Celeritas host side, name-order patch) | own (4 points lost when G4HepEm ran on a profile without it) | up to 4% for those variants | bit | retrain, one screen | 1 debug node | new |
+| S06 | Profile trained with every code path in use (G4HepEm, Celeritas host side, name-order patch) | own (4 points lost when G4HepEm ran on a profile without it) | up to 4% for those variants | bit | retrain, one screen | 1 debug node | done for the options of the official configuration (WP2): 3.5% of the node time, bit-identical ([page](benchmarks/retrained_profile.md)). Other variants need their own training |
 | S07 | Clang or AOCC with ThinLTO and PGO | summary (older studies had Clang slower) | -5% to 5% | bit expected, check | one build, identity gate, screen | 1 day | new |
 | S08 | Faster allocator beyond TBB (jemalloc, tcmalloc, mimalloc) | own (TBB gave 4%) | 0% to 2% more | content | needs the libraries in the sw recipe | recipe | new |
 | S09 | AutoFDO or Propeller on top of PGO | P; own (BOLT added under 1%) | under 1% | bit | none planned | - | rejected by BOLT result |
 | S10 | `-march=znver3` | own | none measured | - | - | - | rejected (1.008, 1.017) |
 | S11 | Data layout and prefetch in the hot cross-section and navigation tables | own | 1% to 3% | bit | cache-miss profile by function on the profile-guided build | 1 debug node | new |
 | S12 | End-of-run tail: one shared event queue for all processes on the node | own (tail visible in short runs) | 1% to 3% at production length | bit | measure idle core time in a long run | analysis | new |
-| S13 | Longer runs per process so that start-up is amortised | own | under 1% at 1,024 events per worker | bit | arithmetic from logs | analysis | new |
+| S13 | Longer runs per process so that start-up is amortised | own | measured: 2,048 events per process take 1.6 node-ms less than 1,024 with the official build | bit | arithmetic from logs | analysis | measured (WP2), not in the official figure: the stages after Geant4 can't read the file of a process that fails ([page](benchmarks/retrained_profile.md)) |
 | S14 | Lighter compression for files that only the next stage reads | own | Geant4 output is 0.9%; more in the later stages (see R06) | bit for content | switch ROOT compression, fingerprint | 1 debug node | new |
 | S15 | Geant4 built with `GEANT4_BUILD_VERBOSE_CODE=OFF`, and with `GEANT4_BUILD_STORE_TRAJECTORY=OFF` if DD4hep truth does not use trajectories | Astra (installation guide, unopened by us) | 0.5% to 2%: the verbose build keeps a counter increment and checks in the transportation of 15.3 million steps per event | bit | two builds, paired timing and the identity gate | 1 debug node | new |
 | S16 | Pair different stages on the two hardware threads of a core (a Geant4 worker with a generation or table worker) | Astra | unknown; complements S01 | bit | fixed inventory of completed events for the pair against two Geant4 workers | 1 debug node | new |
 | S17 | One process per group of eight cores that share a cache (CCD), with the memory of static geometry and cross-section tables on huge pages | Carbon (its TLB figures are from memory, unverified) | 2% to 8%; overlaps S03 and S04 | bit | `perf stat` for data and instruction TLB misses, then one layout run | 1 debug node | new |
+| S18 | Hand out single events to the threads (`/run/eventModulo 1`) in place of batches of 8, so that threads end together | own (WP2) | about 2 node-ms at most, from a calculation of the schedule with measured times per event | bit (target) | identity on 1,024 events, then long pools on two nodes | 3 node-h | done, in the official configuration: 1.4 node-ms less on the mean of two nodes, 0 of 2,048 events differ ([page](benchmarks/single_events.md)) |
 
 ### Geant4: transport and navigation with the same physics
 
@@ -168,7 +169,7 @@ reviewer are unverified here unless a source key is given.
 | X32 | Bertini particle type from a pointer table instead of a chain of `Definition()` calls | own (WP10) | bound 0.7%; 0.5% | bit (target) | patch, 256 golden events | 1 day | new ([page](benchmarks/next_targets.md)) |
 | X33 | Safety computed once per point and shared by Transportation and multiple scattering | own (WP10) | bound 2.3%; under 1% | bit (target) | count calls at an unchanged point | 1 day | new ([page](benchmarks/next_targets.md)) |
 | X34 | Field integration in exactly zero field: the Runge-Kutta stepper evaluates the direction once instead of 11 times and makes the same floating-point operations on the position | own (WP10) | bound 12.0% (propagator in the calorimeters and the muon system); field value and stepper are 6.5%; 4% to 5% | bit | stepper against stock on the steps of 16 events, then whole events | 1 debug node | measured (WP10): 8.4 ± 0.4% of the CPU time in the official configuration (short pools, earlier version), 6.6% in one long run on top of X25 (final version), 0 of 4,096 events differ ([page](benchmarks/zero_field_steps.md)) |
-| X35 | Constant field in the solenoid: the integration uses the known field value inside the solenoid, with the operations of the stepper unchanged | own (WP10) | measured 1.2% (two nodes: 1.5% and 0.9%) | bit, measured | the comparison of X34 for steps inside the solenoid, 16 events, then whole events | 1 debug node, then 1 week | built, off by default, 0 of 4,352 events differ ([page](benchmarks/constant_field.md)) |
+| X35 | Constant field in the solenoid: the integration uses the known field value inside the solenoid, with the operations of the stepper unchanged | own (WP10) | measured 1.2% (two nodes: 1.5% and 0.9%) | bit, measured | the comparison of X34 for steps inside the solenoid, 16 events, then whole events | 1 debug node, then 1 week | done, in the official configuration: 1.4% of the node time in two long pools ([page](benchmarks/retrained_profile.md)), 0 of 4,352 events differ ([page](benchmarks/constant_field.md)) |
 | X36 | Propagator and intersection locator in zero field without copies of the track state | own (WP10) | bound 3.3%; 1% to 1.5%. The part that an interface reaches is 0.42% and was dropped | bit (target) | source patch in our own build, every result compared with the stock function on 16 events | 1 week | proposed ([page](benchmarks/what_is_left.md)) |
 | X37 | Exponentials and logarithms of the scattering angle, and the divisions of the fluctuation loop, two values per instruction with the same operations | own (WP10) | at most 0.6% for the angle, nothing for the loop | bit (target) | replay of recorded calls, every result bit by bit | 1 day, then 1 to 2 weeks | stopped, replay below its 1.0% criterion ([page](benchmarks/short_tests.md)) |
 
@@ -191,10 +192,10 @@ reviewer are unverified here unless a source key is given.
 | P13 | Neutron energy threshold | own | measured 0.894 at 10 keV, 0.847 at 100 keV; overlaps P01 | definition, then gate | 8-run gate at 10 keV: fails on late tracker hits without a window | done | replaced by P17 |
 | P14 | Truth record that stops at the calorimeter entry, CPU route | decision 0009; own, Carbon (`Geant4FullTruthParticleHandler` keeps every particle above 0.1 GeV) | truth and end-of-event work is 11% of Geant4; and the serial particle writer in tracking writes 7.3 million particles per 1,024 events (see R01) | definition | project stock truth to the new definition offline and run every consumer (Astra); then ddsim with an entrance-ancestor id on calorimeter hits, time Geant4 and the tracking stage | 1 debug node | measured: no resolved CPU gain in Geant4, output 10% smaller ([page](benchmarks/calo_truth.md)) |
 | P15 | Celeritas EM on the CPU cores | summary (1.2 times at the ATLAS tile calorimeter) | 0% to 15% | gate | CPU-only Celeritas build, screen | 1 debug node | new |
-| P16 | Higher electron tracking cut in absorber | own | 1% to 3% | gate | one value, screen | 1 debug node | measured: no gain with the limit of Geant4; 5.1% when secondary electrons below 0.3 MeV are dropped at creation, 80-run gate: 16 pass, 0 fail, 50 unresolved; fails the rules of the screen on HCal endcap cells, mostly through 0.6% fewer cells below the digitisation threshold; at pileup 200 no quantity above the threshold fails. Not switched on, the PI decides ([page](benchmarks/em_settings.md#result-of-the-gate-run)) |
+| P16 | Higher electron tracking cut in absorber | own | 1% to 3% | gate | one value, screen | 1 debug node | measured: no gain with the limit of Geant4; 5.1% when secondary electrons below 0.3 MeV are dropped at creation, 80-run gate: 16 pass, 0 fail, 50 unresolved; fails the rules of the screen on HCal endcap cells, mostly through 0.6% fewer cells below the digitisation threshold; at pileup 200 no quantity above the threshold fails ([page](benchmarks/em_settings.md#result-of-the-gate-run)). The PI accepted this loss and asked to reduce it. Replaced by P19 |
 | P17 | Causal pruning in retarded time: tau = t - r/c never decreases along a track or to its descendants, so a track can be stopped once no descendant can reach any readout inside its window | Neon and Carbon, independently; this is the exact form of P01 and P12 | 21% to 27% of Geant4 with windows of 10 ns (calorimeter, as today) and about 25 ns (tracker), 41 to 53 of the earlier 196 node-ms; measured with one limit at 25 ns: 22.8% of node time on the full build stack ([readout window](benchmarks/readout_window.md)); the earlier anchor of 0.787 is withdrawn | definition (tracker window), then gate: a stopped branch changes the random-number sequence of its siblings, and the muon system has no window (Astra) | stepping action with the bound, 10,240 paired events, compare hits inside the windows with `window_compare.py` | done | 80-run gate: truth particles fail (-0.71%, those recorded only for a late hit), 47 of 66 quantities unresolved at 0.1%; acceptance open |
 | P18 | Merge contiguous passive ECal sub-slices (glue, PCB, air) into one volume of an averaged material; absorber and silicon unchanged | Neon, Carbon | Neon: 10% to 16% by removing a third to a half of ECal boundary crossings; we expect the gate to be the obstacle | gate | slice list per layer from the geometry; one merged variant, 8-run gate | 3 days | new |
-| P19 | Stop an electron deep inside an absorber plate once neither it nor any photon it can emit can reach the plate surface | Neon, Carbon | Neon: 4% to 7%; the photon condition makes the safe energy low in tungsten, so expect less | gate | energy and depth spectrum of electron steps in absorber from telemetry | analysis | new |
+| P19 | Stop an electron deep inside an absorber plate once neither it nor any photon it can emit can reach the plate surface | Neon, Carbon | Neon: 4% to 7%; the photon condition makes the safe energy low in tungsten, so expect less | gate | energy and depth spectrum of electron steps in absorber from telemetry | analysis | measured in a simpler form: an electron below 0.3 MeV is dropped at creation if its range is shorter than the distance to the surface of its plate. It saves 3.6% of CPU time and loses at most 0.029% in cells or energy of any calorimeter, mostly from photons that get out, as we think. The final gate of 80 runs has no failure: 18 pass, 48 unresolved, and the layers don't fail either. In force for new productions from 2026-12-11 ([page](benchmarks/em_settings.md#result-of-the-tuning), [decision 0012](decisions/0012-dropped-electrons.md)) |
 | P20 | G4HepEm for e- and e+ in the calorimeter regions only, with the multiple-scattering parameters of the stock list, and photons on P02 | Carbon | reviewer estimate, Carbon: 9.5% on top of P02. Our P03 and P04 differ by 7.4 points of baseline time, and neither measures the increment over P02 | gate | after P02 and the G4HepEm gate: one screen | 1 debug node | new |
 | P21 | G4HepEm only for e- and e+ above a few MeV in the calorimeters, stock tracking below and in the tracker, photons on P02; aims to remove the electron part of the -0.20% shift of P04 | Carbon | Carbon: 14% to 16% with P02; it attributes -0.09% of the shift to photons and the rest to low-energy electrons at W-Si boundaries, unmeasured | gate | after P02: one screen at two energy thresholds | 1 debug node | new |
 
@@ -389,7 +390,7 @@ of thousands of events at once. Source C states that standalone runs mix events 
 throughput with fewer tracks. All three reviewers arrived at the same split.
 
 At the earlier figure of 196.3 the CPU pass was about 43% of the CPU, 85 node-ms. At equal node-hour prices the GPU pass and
-its overheads had to cost under 111 node-ms per event to break even. Today the break-even is 93.8 minus the cost of the CPU
+its overheads had to cost under 111 node-ms per event to break even. Today the break-even is 83.6 minus the cost of the CPU
 pass, which nobody has timed on the current stack. With EM at 110 node-ms, a GPU node ten times as fast as a CPU node would
 have saved 99, and the next factor of ten another 10.
 
@@ -489,8 +490,8 @@ overstates. We made it from the earlier figures in the third column and haven't 
 |---|---|---|---|---|---|
 | Generation | 23.5 | 49.6 | about 15 | N01, N09 | N01, copied Born evaluations ([page](benchmarks/generation_born.md)) |
 | After Geant4 | 13.5 | 39.4 | about 15 | R01, R02, R03 | R01 as a cheaper perigee, faster tables ([page](benchmarks/chain_repeat.md)) |
-| Geant4 on CPU nodes | 93.8 | 196.3 | about 95 | P17, P14, S01 and one of the boundary-step ideas | S01, P17, the slab walk (X18), X19, X25, X34 and pinning |
-| Chain | 130.8 | 285.3 | about 125 | | |
+| Geant4 on CPU nodes | 83.6 | 196.3 | about 95 | P17, P14, S01 and one of the boundary-step ideas | S01, P17, the slab walk (X18), X19, X25, X34, X35, the new profile (S06), single events (S18), pinning and the electron drop of decision 0012 |
+| Chain | 120.6 | 285.3 | about 125 | | |
 
 Neon's route below that takes the EM showers off the CPU nodes at a price near 10 GPU node-ms per event (U01). Nobody
 has measured that price for this detector. Neon's own budget reaches 32 node-ms by assuming that price and a

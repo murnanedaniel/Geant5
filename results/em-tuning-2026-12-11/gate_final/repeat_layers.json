@@ -1,0 +1,1658 @@
+[
+ {
+  "run": 1048,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999212327060911,
+   "ECalBarrel": 0.9999596578385377,
+   "ECalEndcap": 0.9999790833688448,
+   "HCalBarrel": 0.9985297330479005,
+   "HCalEndcap": 0.9995440672001337
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official-drop/layers_1048_cand.npz",
+  "sha256": {
+   "layers": "d33fa192276e8bd6263fa4d3c4f528f2734ac41ba99df6949a62869c4b18f90e",
+   "cells": "cb4f50d0b3ee9f99f8327284e03db6862103bd9ecd88819e7a739d9cac91268b",
+   "summary": "8566b9c5cd9b5de4b3a1fcaf5a1cf5979ed8322ee015685ef97ee7fac4ffbdb3",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1050,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999148652459635,
+   "ECalBarrel": 0.9999643003386978,
+   "ECalEndcap": 0.9999805881851169,
+   "HCalBarrel": 0.9986806527659053,
+   "HCalEndcap": 0.9995235149537549
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official-drop/layers_1050_cand.npz",
+  "sha256": {
+   "layers": "d9c8a2bdca12f8c87267f843ecf81c2e8e7086910af732ae26cae154b67f48e8",
+   "cells": "41a95ccb12542f6ef20cc3fcb03ba4caa9fc9e73f88719fdb692e281b91cdcf0",
+   "summary": "9a07142d99d1f1f814104a4253eaa9cb0bb4a2053b1bc94f543e283477e002ad",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1052,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999208942678411,
+   "ECalBarrel": 0.9999627861758229,
+   "ECalEndcap": 0.9999809471324713,
+   "HCalBarrel": 0.9985328869733365,
+   "HCalEndcap": 0.9995233410190262
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official-drop/layers_1052_cand.npz",
+  "sha256": {
+   "layers": "bcd109560da924ddee3bec7df42a7013ef68260471c7e11d51ab43621b828cd4",
+   "cells": "d79079264a0daf7c2d788d65fc73068f612496c1dd750813235e0b5d32825d7b",
+   "summary": "1fd121872abbfc1128f21627ce3c79d5415610446f14b7e1b1cde2d42812b73d",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1054,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999157074773999,
+   "ECalBarrel": 0.999967646426321,
+   "ECalEndcap": 0.9999789935035056,
+   "HCalBarrel": 0.9987949308763564,
+   "HCalEndcap": 0.9994972296453963
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official-drop/layers_1054_cand.npz",
+  "sha256": {
+   "layers": "c56052a5c5736a405c47c94a7d1db16b6193fc5c0241342f8571b01257467da4",
+   "cells": "51e99e1ab157582fb458e8e4da27b360134605e19400a474044789406beb2a68",
+   "summary": "b1a9d080a697ce1a5fbb1b94ebfb2888d7d982cefdd202c85eaa5eb0ccae2985",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1056,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999278599691238,
+   "ECalBarrel": 0.9999698691846142,
+   "ECalEndcap": 0.9999782907341613,
+   "HCalBarrel": 0.9986219295796899,
+   "HCalEndcap": 0.9994891055899388
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official-drop/layers_1056_cand.npz",
+  "sha256": {
+   "layers": "e2d88a23fadf2c88476c6076d58d026737a89dcbe88e508b2b20ae660407f397",
+   "cells": "26d37d1eefc483c1327bd6f751db6e38232841098558e642dce11611f1f6d91c",
+   "summary": "d2cbc3b940301f01fb187bb17384f2cc32f0e7597c83634aeef5680af83699ac",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1058,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999240721487503,
+   "ECalBarrel": 0.9999625226984233,
+   "ECalEndcap": 0.9999797505678211,
+   "HCalBarrel": 0.9984408138785079,
+   "HCalEndcap": 0.9994708086552847
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official-drop/layers_1058_cand.npz",
+  "sha256": {
+   "layers": "e7b18ec986143bd50870878182e477eb56a6d329be11a7500ca4302e57e5ef81",
+   "cells": "c9ea48e5550da3e9fa605898dc0da1391801b264754f78d07b58905360da9e45",
+   "summary": "2b4ffbaca2f453c7520ad4f59c7db4fd1272d7071ed16d4da71130237f0d7a0a",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1072,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999043354169607,
+   "ECalBarrel": 0.9999600050974051,
+   "ECalEndcap": 0.9999796906336408,
+   "HCalBarrel": 0.9986053447681924,
+   "HCalEndcap": 0.9994896965912582
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official-drop/layers_1072_cand.npz",
+  "sha256": {
+   "layers": "3d6f24808cb91701965311133e92a448318005c1caa7c79bcaeb92d73bd01307",
+   "cells": "7f996e5aae296f5882d2cd8ed0d62d6050cc73d3f22707096089abf95c504f10",
+   "summary": "5c3488d0d81c4f59372443b795c39550698e9a6efe6a5759b81dffccfe93f651",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1074,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999131583707173,
+   "ECalBarrel": 0.999963495917096,
+   "ECalEndcap": 0.9999808809086868,
+   "HCalBarrel": 0.998676940420069,
+   "HCalEndcap": 0.9995327765696872
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official-drop/layers_1074_cand.npz",
+  "sha256": {
+   "layers": "460eac5f840963d288ba9b8b770c490cf320b4f4f9712660c3721c70ea86e92c",
+   "cells": "c5dbfd968f647ac03b81176b759429ca6acfb6a8e12e3627c804b56dd293987d",
+   "summary": "b99b706107de33332a4d37c8cdd57a8f65d950de9c4c125b33f61039573c50ee",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1076,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999209813588521,
+   "ECalBarrel": 0.9999634452274366,
+   "ECalEndcap": 0.9999811062254833,
+   "HCalBarrel": 0.9988185440996282,
+   "HCalEndcap": 0.9995518952873804
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official-drop/layers_1076_cand.npz",
+  "sha256": {
+   "layers": "729ab2b49cdc87501cceb9ccb52332649961595d7a1dbe76d07d0be5c2ec25a2",
+   "cells": "2ab5c6341b4299da389a921b3a294fd8d6873f2f7c09a579ec0743333110f5cf",
+   "summary": "9b10c307d501b6692822ed7e3f6267118506d09bab4967c7362bf146e563ab40",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1078,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999156509467775,
+   "ECalBarrel": 0.9999575998318976,
+   "ECalEndcap": 0.999978482729281,
+   "HCalBarrel": 0.9984142410794937,
+   "HCalEndcap": 0.9995175593188811
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official-drop/layers_1078_cand.npz",
+  "sha256": {
+   "layers": "a5e8340ee67ac7ef3808c5e6f1ae60353adb9db79a0913708e2403ddc7d77743",
+   "cells": "e9ca45d3e8cf72d3f81f6ccb34e9051b8e33d67c68f0085f307b22b6950960d9",
+   "summary": "8b9978398eb0fd941b02bd6bd7cc20a8202ac192712b8df7aa7a0930385fa3ed",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1080,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999165124893296,
+   "ECalBarrel": 0.9999625387690653,
+   "ECalEndcap": 0.999978951494445,
+   "HCalBarrel": 0.9986676966982156,
+   "HCalEndcap": 0.999496725657942
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official-drop/layers_1080_cand.npz",
+  "sha256": {
+   "layers": "43c17d71611d4be5c626b129d593fe3f6151f75128c1fcbf8ef654b7dad082fb",
+   "cells": "b55c731ccf1c2b28e964e407c1de5d9b435e2fb13b620f3159d73841ebcc5df4",
+   "summary": "e2226922aabbc5bc7ca64136bebb887b57a0e21e2e979a941598d1ed87c97810",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1082,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999102802548354,
+   "ECalBarrel": 0.9999594362007408,
+   "ECalEndcap": 0.9999782330726081,
+   "HCalBarrel": 0.9986623575754968,
+   "HCalEndcap": 0.9994745639211353
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official-drop/layers_1082_cand.npz",
+  "sha256": {
+   "layers": "d24c048a509bfe64e2d75b496153361243b5e5717a673ab532b17c8f3f988c4a",
+   "cells": "2ca6215a491ae6233aa608cf9f9043642752796dca35d3dacc2c6c97e1c834ec",
+   "summary": "aa32637674b7307f9742a43343dfe96c7a10c30e99a709cbce4a5d877f509987",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1108,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999196388629384,
+   "ECalBarrel": 0.999959536139352,
+   "ECalEndcap": 0.9999798220150111,
+   "HCalBarrel": 0.9986553618767307,
+   "HCalEndcap": 0.9994527140251237
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official-drop/layers_1108_cand.npz",
+  "sha256": {
+   "layers": "1cc39893d9621fe4435e8730d0312c24be3e3f96b85996476b661e4b45ae1416",
+   "cells": "f0624bf0a0c642e2e7629d6bdc14f6572ef6ed7ad65d4cd3504aa2b8047ed936",
+   "summary": "a3996477165a25f75e0ae8eaddf2e8ffc80b9de5800b49bf31982e6f4aad235a",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1110,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999123180294773,
+   "ECalBarrel": 0.9999622287751538,
+   "ECalEndcap": 0.9999755761564318,
+   "HCalBarrel": 0.9984583455789925,
+   "HCalEndcap": 0.9995182152432044
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official-drop/layers_1110_cand.npz",
+  "sha256": {
+   "layers": "2ced2e6b27c1e8eae470db025cd18ee406973803a7c0b56b3b46518be57982bf",
+   "cells": "fe464feccd011628826caadd4020f0cd6c58840f4999eeed8a60616b9a423eee",
+   "summary": "b5920bb73c2d5e4cc4635bbc42971c1665430b0b5de227364fbd81693bc92f7a",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1112,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999126170286055,
+   "ECalBarrel": 0.9999590479022604,
+   "ECalEndcap": 0.9999803109241715,
+   "HCalBarrel": 0.9986948432677784,
+   "HCalEndcap": 0.9995242173778666
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official-drop/layers_1112_cand.npz",
+  "sha256": {
+   "layers": "9357711b243f21f5b14b6deae921cad150fb47a96fb1068628f9a37b9a164685",
+   "cells": "49953019a84b9b8746782794e96a57f496397ce5f7f15c08c67c026a54fee78e",
+   "summary": "85fa34268a7b38441198607c7160bb9d14a6d002be7c4adaf1f9efd5f78e103d",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1114,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999110702155768,
+   "ECalBarrel": 0.9999592329155569,
+   "ECalEndcap": 0.9999771736780845,
+   "HCalBarrel": 0.998485015017418,
+   "HCalEndcap": 0.9995461282337088
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official-drop/layers_1114_cand.npz",
+  "sha256": {
+   "layers": "f17b930f0b764360ddc96ca8b8974c11b723d28da80b19edbc13c86126a5647f",
+   "cells": "bbe425c32476a9071cbf1811436c3421fde556cfe818d1e44857f6c521c04576",
+   "summary": "0e98fa0118fac6c06f1650cf667d1214875f18eb5580ba3d26ea68c4ce728411",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1116,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999165018246778,
+   "ECalBarrel": 0.9999571319570486,
+   "ECalEndcap": 0.9999791369474802,
+   "HCalBarrel": 0.998446129211682,
+   "HCalEndcap": 0.9995338850525721
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official-drop/layers_1116_cand.npz",
+  "sha256": {
+   "layers": "ac2afcd5f483367b961fdabfc5d8a19d7d133f9c235ac4a26821ed8948e9a80e",
+   "cells": "b793c33de7abf623d117b1cdb5668a348b0da78619c921fb653bd53493d5ead9",
+   "summary": "a9acc3b97a5c2b67a47ca60748f1ad92881a41702387e66775d5ce8dbcbd573d",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1118,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.999918527233306,
+   "ECalBarrel": 0.9999633458843054,
+   "ECalEndcap": 0.9999811083677344,
+   "HCalBarrel": 0.9984849890018115,
+   "HCalEndcap": 0.9995215229992557
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official-drop/layers_1118_cand.npz",
+  "sha256": {
+   "layers": "2ed4de9991e3e9a48ed78be49b23cab8af345c32088a87f5281d879400feab12",
+   "cells": "923ffe656c8d24351a72bd328c3f1604950e8920875cbfc58b734f50ed927d18",
+   "summary": "b4db46db7a8986757d46b5c8507c146a0bc473bd3b5c2c8214caaabeb106a36f",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1120,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999148178094058,
+   "ECalBarrel": 0.9999646951370202,
+   "ECalEndcap": 0.9999781152229468,
+   "HCalBarrel": 0.9986738153982068,
+   "HCalEndcap": 0.9995256217005117
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official-drop/layers_1120_cand.npz",
+  "sha256": {
+   "layers": "e869de3303faac89cb4b06be891a8c2b914aaff4d86f613735d599cc20b22be7",
+   "cells": "50edbffbdd5a09c70cb4b0d38514b3cefd3482770a7ba39834a542d8b6494088",
+   "summary": "5089068a3425cb9c21434af89b72a33831ca50972fff1adc98d6ecad8dfd6fc1",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1122,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999180325962339,
+   "ECalBarrel": 0.9999634838934097,
+   "ECalEndcap": 0.999979946533685,
+   "HCalBarrel": 0.9985883444047268,
+   "HCalEndcap": 0.9995150605819381
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official-drop/layers_1122_cand.npz",
+  "sha256": {
+   "layers": "9600706b3059e6db6abb460ee2eaf65a498ec642a8c13193e692ca400f9cbe02",
+   "cells": "0d320c20bfa4a009a54ad0b9745b83441d4df82bdd9961df8f2ad59ea5551c7a",
+   "summary": "5eb99dbca7adaca6bb47314f222450c4ac9e2c100ec12643230eac1c578b6663",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1124,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999209047251838,
+   "ECalBarrel": 0.9999613394136373,
+   "ECalEndcap": 0.9999785515149011,
+   "HCalBarrel": 0.9985463856152353,
+   "HCalEndcap": 0.9994938747748389
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official-drop/layers_1124_cand.npz",
+  "sha256": {
+   "layers": "0c704ac90d03c7edf29af5da40d72fb13e04097881e07ed2602a65fff675c6c7",
+   "cells": "be165d0651d0ffc78353e440a2a1b10777460b009f0ef234bd7b8c450ec4d804",
+   "summary": "eab35f74daa72a622ada4d58b624bec6e0c121135d22d484e6a2556930fd40cc",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1126,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999014382817047,
+   "ECalBarrel": 0.9999594539696808,
+   "ECalEndcap": 0.9999796121504207,
+   "HCalBarrel": 0.998566664501802,
+   "HCalEndcap": 0.9994833417293919
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official-drop/layers_1126_cand.npz",
+  "sha256": {
+   "layers": "3b35c3994fcc7cea05b3ce77bbcc2515acdb2890eb8551ba593876d37dbce3d8",
+   "cells": "270908b79ed38bdbf5a4a88adb5056c2ce0d655eee9fe95a8fb8ad21e06fecfb",
+   "summary": "c0cbffc3da945df129ff8487d00924a17802b533bdbefeb6168430cac3941f19",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1128,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999172324603448,
+   "ECalBarrel": 0.9999632189150406,
+   "ECalEndcap": 0.9999790951465427,
+   "HCalBarrel": 0.9986673623239157,
+   "HCalEndcap": 0.9995429691095316
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official-drop/layers_1128_cand.npz",
+  "sha256": {
+   "layers": "9b992025db57aabca7feceb454e207b6d7e3d76040eaac93e4251121f9f2bd05",
+   "cells": "957567f9a4a19c0b48d4d232791ecf46b6158796b232faa69ed2d86c14767665",
+   "summary": "ad1261b2e90623e4c7820f975d41b51b5347b25d290535dddba94974138a8041",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1130,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999075343558618,
+   "ECalBarrel": 0.9999555722832357,
+   "ECalEndcap": 0.999978836131381,
+   "HCalBarrel": 0.9983677288958596,
+   "HCalEndcap": 0.999531552707804
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official-drop/layers_1130_cand.npz",
+  "sha256": {
+   "layers": "fa1aba652551594e015e21b904df90f3f8b47b038d79b7ad08cf7c29fc41e968",
+   "cells": "3ca2be6344e9706d5cc5aa05036bae2a7714187e2de03ce15035c53b3c4e2bb9",
+   "summary": "b77dd5bea01bf2a8892344d75d90f4d2ec1058f8209e9c4ece3f5070cc5b837c",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1132,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.999917533256912,
+   "ECalBarrel": 0.9999572059558713,
+   "ECalEndcap": 0.9999804494027779,
+   "HCalBarrel": 0.9985001028824739,
+   "HCalEndcap": 0.9995411921362144
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official-drop/layers_1132_cand.npz",
+  "sha256": {
+   "layers": "dc825423242d051e51e806d32e99555279fa1542da2935e526f277fcd581af50",
+   "cells": "83a96ba819a5c9a04840e904431e45678ec14a254246fbdf3033393543835d55",
+   "summary": "8f97f6daef1322fc57e8ffd7ac113ee7a571ef02992a6e418e54292093e24baf",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1134,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.999907571032473,
+   "ECalBarrel": 0.9999620352974967,
+   "ECalEndcap": 0.9999786201406626,
+   "HCalBarrel": 0.9987311175705303,
+   "HCalEndcap": 0.9995074058352376
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official-drop/layers_1134_cand.npz",
+  "sha256": {
+   "layers": "da812f8cce600df92721ec6bfad525c29172a7f32fd679f9f5f122cd7ff6d371",
+   "cells": "f47556fc43bb07ee62e5b97f6bd584e1f5f10238d1837899ad75296e2982ff02",
+   "summary": "47fff1fbe3f7f22bea008d016a5fcd5de2059a2c3dff1e3240a165cea1b7b4d7",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1136,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999127663384032,
+   "ECalBarrel": 0.9999623183046848,
+   "ECalEndcap": 0.9999785212747692,
+   "HCalBarrel": 0.9984509870030043,
+   "HCalEndcap": 0.9995188070977059
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official-drop/layers_1136_cand.npz",
+  "sha256": {
+   "layers": "54940a81ba6274231ffeadf5a8ea5392643ed94008f403a486c42ca908c6a552",
+   "cells": "e867da1379d7edf5acc921f017edb224b4a0cd25596576f4d833afc7876d0c41",
+   "summary": "9fef3208c444d730ade94ab7fb15299fffd15da957a68afa3e549240c99b5ffe",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1138,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999244327611654,
+   "ECalBarrel": 0.9999603065317668,
+   "ECalEndcap": 0.9999797656693408,
+   "HCalBarrel": 0.9987235506173814,
+   "HCalEndcap": 0.9995651641347433
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official-drop/layers_1138_cand.npz",
+  "sha256": {
+   "layers": "6e013c227f7252277e0a46395f9bb9aa13d63701e48c7f476c770fb7ddf91998",
+   "cells": "b00892b77a1b7658f08ce74752c832823e199f4ddac1c0ce74dcdb013f1eda29",
+   "summary": "abef24081bce0d3a7ee77bad1d213620fd2a72d6953fd9d71b5b5ca34115ebea",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1140,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999110963246519,
+   "ECalBarrel": 0.9999583503288769,
+   "ECalEndcap": 0.9999788881501231,
+   "HCalBarrel": 0.998417150240614,
+   "HCalEndcap": 0.9994566280165211
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official-drop/layers_1140_cand.npz",
+  "sha256": {
+   "layers": "ad0c9f083b993233b8984bd1561fa454a5158cf7a09084c13773be4ed1e66cef",
+   "cells": "cc8088af61f77261402f1ed63e17c1257e2ce35d6c28ae1755ccdd298ed9525c",
+   "summary": "9a5aa2fef0d3eb38aa2983964dbf4d3706a7174b41c3e50285fb3a140f7ef651",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1142,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999265724061015,
+   "ECalBarrel": 0.9999636872461466,
+   "ECalEndcap": 0.9999815498019563,
+   "HCalBarrel": 0.9985233952069739,
+   "HCalEndcap": 0.9995370000860487
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official-drop/layers_1142_cand.npz",
+  "sha256": {
+   "layers": "6a65060f13af04bc4f1dca92df6d794924be4178240d9e6f27ee09b16a436ef8",
+   "cells": "d3dc9e0bec8a97aa261b2f8aac2389cd201d8a1e51e36d33b0637372b6dca63d",
+   "summary": "ecdddf2654613c0db885004b5ffb37164378f8eb0f933a632f102993950f968c",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1000,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.999905230910165,
+   "ECalBarrel": 0.9999562366806838,
+   "ECalEndcap": 0.9999777209120195,
+   "HCalBarrel": 0.998511729787402,
+   "HCalEndcap": 0.9995486992501086
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1000_cand.npz",
+  "sha256": {
+   "layers": "3b6bca2a3733e5fa33e56954f32424605127bec7b22b669960d81dafdd4db7d5",
+   "cells": "be1497cd4a57044b1c2568eba68d92bf0370dd38ba0c9cbdea90d827f54d0570",
+   "summary": "0d68a7f7caefe5084c9bd9a15aea9636433cd601dc3b1a99f4bac2e4c3c895a0",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1002,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999144399225992,
+   "ECalBarrel": 0.9999630030047445,
+   "ECalEndcap": 0.999978030900211,
+   "HCalBarrel": 0.998586689456972,
+   "HCalEndcap": 0.9994415463163557
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1002_cand.npz",
+  "sha256": {
+   "layers": "4d02c9d8d60bc25a573641d52dc7ec158ae800e1e9f07ef61febdadba3ea2a13",
+   "cells": "8d817fd224bba124b2b13d4a2e3815b3dea1364d8592db3312de34ab580f6f5d",
+   "summary": "e38a3315ac6716496414e77dcb52c7471399175a4ade75da85204d32e422ed2c",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1004,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999115554494308,
+   "ECalBarrel": 0.9999622171366005,
+   "ECalEndcap": 0.9999766620586648,
+   "HCalBarrel": 0.9985592777005948,
+   "HCalEndcap": 0.9995357208989518
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1004_cand.npz",
+  "sha256": {
+   "layers": "ba6fa8bd091d7f98847f79ed49c24746dc613ba2de6d688767d77117c01b19d3",
+   "cells": "ef65c857cee9b50f00d9affa37f07cf83533ae382a8d3480c8d8ef6b7c443083",
+   "summary": "989c1a88fd2c2791bd6caca24c236cd80aea6a1d71798db59deeb7beb786c889",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1006,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999204699931892,
+   "ECalBarrel": 0.9999645848044285,
+   "ECalEndcap": 0.999980404636768,
+   "HCalBarrel": 0.9987855081193487,
+   "HCalEndcap": 0.9995215301602544
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1006_cand.npz",
+  "sha256": {
+   "layers": "9a0e97d11be91db6b697ab0dff1328c2730f07f5060f1ad1ffd992147c23ffbf",
+   "cells": "e39da9020c4ad8494c4c866ad7e05a5ef1dc50325684c0ef667201b17d844b4e",
+   "summary": "8d7fbd42ee5859d783e64cc42eea2277a61913286884211336378ef5516bc2bb",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1008,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999203525215533,
+   "ECalBarrel": 0.9999620501119528,
+   "ECalEndcap": 0.9999804307169688,
+   "HCalBarrel": 0.9987295877965244,
+   "HCalEndcap": 0.9995614204465019
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1008_cand.npz",
+  "sha256": {
+   "layers": "6ce21bb11d04e783284f71d39203db4aa07634c0dccee8cfbee8e92915561f1d",
+   "cells": "b6c9a9c430a8f422f97279ba39280079ea1e2f4fb15b91cf0193643031136128",
+   "summary": "f5c996c0e5527321813ffbd1a8899c79bb6a946c8de4f7d13a1d76724338520d",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1010,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999183416591398,
+   "ECalBarrel": 0.9999587141081452,
+   "ECalEndcap": 0.9999808873469852,
+   "HCalBarrel": 0.9984339371225602,
+   "HCalEndcap": 0.9995772851591657
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1010_cand.npz",
+  "sha256": {
+   "layers": "859f51a5e31a1fe5c6133cca26db633092e6a074990916e12292aece27f7ca6c",
+   "cells": "be72dd9e5485c24bfda4291ce61b9b6f126156ae47c8fa3e1f387a4c79e64aa8",
+   "summary": "c5af7a8abb8b1e9e71cd5888ecc958253c4106d1117a8463545b9b4ce74df989",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1012,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999215174071654,
+   "ECalBarrel": 0.9999587695521445,
+   "ECalEndcap": 0.9999808773133283,
+   "HCalBarrel": 0.9985559085134356,
+   "HCalEndcap": 0.9995980915389691
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1012_cand.npz",
+  "sha256": {
+   "layers": "6757edc5479e69a638d4dc9aeaa42ba65f93c3366479afdd77ce29a559abd220",
+   "cells": "4693f90cb5b0e597c3790749b6b751b63b68748967ac0701394afb04a388670d",
+   "summary": "12fbf51f0a74596eabb406812be193e0be9fbd8e2fa95067d240aa4770fcb0c0",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1014,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999119703573653,
+   "ECalBarrel": 0.9999649013680648,
+   "ECalEndcap": 0.9999788043224579,
+   "HCalBarrel": 0.9986021184932707,
+   "HCalEndcap": 0.9995130883389636
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1014_cand.npz",
+  "sha256": {
+   "layers": "3dd309f18c174d1be06d864cbaf2d51e992af72ea5b7eb0a471df1d5feb6c429",
+   "cells": "6914efba4684be49a80ae0c526f1126fa3d46307ced0d95bd72e26188a8eee61",
+   "summary": "3c1f568e8cc21a1a1d4c972fae344353081c6d83f58ea267dfd2d27b8e2bbf94",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1016,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999215993560895,
+   "ECalBarrel": 0.999963214930943,
+   "ECalEndcap": 0.9999807216754574,
+   "HCalBarrel": 0.9986208117683684,
+   "HCalEndcap": 0.9995200102992613
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1016_cand.npz",
+  "sha256": {
+   "layers": "299c92d38a421fef72618077ff386a40d850ffc620988182fdbdc4e1ebe3d1f1",
+   "cells": "8113ce4ffea68b4aa9416101e8000a79125128cfa06bc968083c7d72661cf9db",
+   "summary": "4b71e1aab91c726c30bf0fcd577906d542c1d4a8adb038bebccdc22e8365e63d",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1018,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999087527848189,
+   "ECalBarrel": 0.9999636492291974,
+   "ECalEndcap": 0.9999787703421218,
+   "HCalBarrel": 0.9984991617264136,
+   "HCalEndcap": 0.9995366609630674
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1018_cand.npz",
+  "sha256": {
+   "layers": "0ec80997dc4049292772ae36db942585f86104d0f6d2daa2a7546a586944cecd",
+   "cells": "fe3856415c87469cafc550dbe629912be7c1acd53e8fa1fac31cd0b9c1f619de",
+   "summary": "1196dfd3899ecc99eb8114159b0b5b1093f2734a999f327d2238469ca703dd9f",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1020,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9996646676209958,
+   "ECalBarrel": 0.9999571585821124,
+   "ECalEndcap": 0.9996729156379826,
+   "HCalBarrel": 0.9986662191941681,
+   "HCalEndcap": 0.9995043255975739
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1020_cand.npz",
+  "sha256": {
+   "layers": "b7a0bd8896d3f1b557491a3d5e71164536ceac17f79537edf823d6d9b658a7ae",
+   "cells": "dd3752c6ac5b7e4e71e0d9e9e88d740e811e974832b5a3ba83f2b5867a0de59b",
+   "summary": "a001b377d2217771cbe11a0790d946942f37fe578eae6f612057d7414a1bf953",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1022,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999139264727221,
+   "ECalBarrel": 0.999962448903461,
+   "ECalEndcap": 0.999976168627231,
+   "HCalBarrel": 0.9988017666996003,
+   "HCalEndcap": 0.9994431414908306
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1022_cand.npz",
+  "sha256": {
+   "layers": "b00000bf461a991f67a281ea2bc38be014ed3629eb931f608231ba837c30069e",
+   "cells": "18848b57f5b0a32e4edfa934a6289be8b3650415bb6dc2464f1e7b602e59ceab",
+   "summary": "885d188f4d7717a91854eea23aa91b5c32f57cf266ee90bef259f989a4f6c37d",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1024,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999187325143796,
+   "ECalBarrel": 0.999962018792018,
+   "ECalEndcap": 0.99998017871929,
+   "HCalBarrel": 0.99858748444413,
+   "HCalEndcap": 0.9994903205556548
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1024_cand.npz",
+  "sha256": {
+   "layers": "7b088c7c399ffb6621c79b9026890a877f8034f1026928264608c4a1e5c5ac94",
+   "cells": "6f460f85057e99f55c0a57755cd35b05c0808eeaf5ef4042b4939945a1c98510",
+   "summary": "524c903d43e3651cc3b6e9315712b5aea6ad89d78e8365a2c2aba2c4437fcd86",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1026,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999312330080086,
+   "ECalBarrel": 0.9999671688741533,
+   "ECalEndcap": 0.9999812179077303,
+   "HCalBarrel": 0.9986105602335125,
+   "HCalEndcap": 0.9995374297277283
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1026_cand.npz",
+  "sha256": {
+   "layers": "c29ef9328456441f25899734dde917da3bafac7b0fd857a765977813ebf032a9",
+   "cells": "ced67a75e658fa58c390c921cc7185b709f3b9dc2c215cc70148f019534f2036",
+   "summary": "c2d1e6637e7a0d9d6e1878feabe9564125ed1f3ddd1ea68a46d385120a004660",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1028,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999168695963212,
+   "ECalBarrel": 0.9999610816844507,
+   "ECalEndcap": 0.9999797469839954,
+   "HCalBarrel": 0.998802278520176,
+   "HCalEndcap": 0.9994742939058434
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1028_cand.npz",
+  "sha256": {
+   "layers": "48a22b6aa3822859c50cbcc38e4d7eac55be45b13019c17338bf7b6be954d608",
+   "cells": "65e751391927fcb6aa9a2f06b4f62d5f5a069d08efbeae7c4799760afb9b746d",
+   "summary": "385ffe9e0400e5783349b9f6d7f3f4833aca36750a55ae70c89cdfc91e9b5262",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1030,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999194570120605,
+   "ECalBarrel": 0.9999635656295284,
+   "ECalEndcap": 0.9999781504339879,
+   "HCalBarrel": 0.9987609448298835,
+   "HCalEndcap": 0.9994115789133424
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1030_cand.npz",
+  "sha256": {
+   "layers": "1559b7d1fc7943e4581e6e6009b75f9930c21fd3a46ba310536989341ae15e1e",
+   "cells": "40e97a99b32f5d05c0f54601b27aee170348331bd3102c120baf37ee34acf4a4",
+   "summary": "4e16efbc1024d7acf970707aed026e5b87925fa4c49fff7f597c954f49b14d52",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1032,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999180140096539,
+   "ECalBarrel": 0.9999613626260146,
+   "ECalEndcap": 0.9999821840331631,
+   "HCalBarrel": 0.9986070577339421,
+   "HCalEndcap": 0.9995273024323109
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1032_cand.npz",
+  "sha256": {
+   "layers": "899ff86dcc5210f274318962f7b6a1fdf021ae33645d548f89542db4488e9b1a",
+   "cells": "2b4d0b3f96c561cc6b76e4a30e442d9e51951efea9c095cf65749be10c74c939",
+   "summary": "73fb1ca5994d82b782266e5b2acfa246bd54358599b9198c367b2cd9e3d6310f",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1034,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999269682958969,
+   "ECalBarrel": 0.9999670256104107,
+   "ECalEndcap": 0.9999802973107718,
+   "HCalBarrel": 0.998645424665947,
+   "HCalEndcap": 0.9994627844437283
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1034_cand.npz",
+  "sha256": {
+   "layers": "ae86a0d497529b6bf578ca3c0f715d689ae42505c5d62ddd25391c0ed9167490",
+   "cells": "597bd2d721a04e5245729c9b55c1d5d9bf3cb5c46e403dde87829a7e4e35524b",
+   "summary": "725f936f5d9bd0db5798e3caf29354670841257858786ac5c1bc33906426d304",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1072,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999151313870217,
+   "ECalBarrel": 0.9999624253301891,
+   "ECalEndcap": 0.9999782789239158,
+   "HCalBarrel": 0.9986183327583874,
+   "HCalEndcap": 0.9995136603174536
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1072_cand.npz",
+  "sha256": {
+   "layers": "32fd88af99115500c9a35089dc0123ae1ab61546dd7b70a94b3ee0b4d7cb0065",
+   "cells": "005bf5cbe23075d06b4d8a9ab52c3359a79fb70bce875298d5b9f3ac4e6e6165",
+   "summary": "b9c8289e180ca0bff89bf74436c8346ae09f0dfeb74c596bd79ac312cb9bfed6",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1074,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999201440656688,
+   "ECalBarrel": 0.9999653215336941,
+   "ECalEndcap": 0.9999802936485035,
+   "HCalBarrel": 0.998659302471249,
+   "HCalEndcap": 0.9995537704519791
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1074_cand.npz",
+  "sha256": {
+   "layers": "3b918a74fd4a04f4dbc7e4529ea3f3b701229f8e971ce46841257e9ef1aaf521",
+   "cells": "bbe50126051d23dccb53ed6e7a6fc2d25f003c3ed73fb184922be1cca88aa1ab",
+   "summary": "2faccc1d213099c3cbe967ccc7daee0c91076a68c38537754e1433844d45562e",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1076,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999285414814038,
+   "ECalBarrel": 0.9999649675578264,
+   "ECalEndcap": 0.9999812154636276,
+   "HCalBarrel": 0.9986798451852851,
+   "HCalEndcap": 0.9995148754205596
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1076_cand.npz",
+  "sha256": {
+   "layers": "47743efe5a73a5a87c4c7111b195c502aa9dd8dd8cc24ebe0c27299c166b0d34",
+   "cells": "663fdfe91065559dcfc942a7ce0a687ca43cd0cc454de4dccd3dd8c9e6612019",
+   "summary": "27165dda44da18890aea1c665842fcfbfd21573b2d2ad7510c6b314f036e5cb8",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1078,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999122764516196,
+   "ECalBarrel": 0.9999604771347325,
+   "ECalEndcap": 0.999978509418219,
+   "HCalBarrel": 0.9986095030952775,
+   "HCalEndcap": 0.9994752816726564
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1078_cand.npz",
+  "sha256": {
+   "layers": "dfa08d6eb404633472d1ca106fb4444b9f542ba54efe76f0e3826244e5bf068a",
+   "cells": "119780279da6448073bf1bd7780a266adb9a27d4867b3d4e6ca170a4fc673bec",
+   "summary": "b98fd6d08d05ba822a99680061071dca42de619454f7fe118e6c3d1af6528f2e",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1080,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999210472382157,
+   "ECalBarrel": 0.9999641046921734,
+   "ECalEndcap": 0.9999797180437348,
+   "HCalBarrel": 0.9986922129315897,
+   "HCalEndcap": 0.999515692758835
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1080_cand.npz",
+  "sha256": {
+   "layers": "f068483f1b831da096bb0abb062111fcab9fb8d35552931ac721d8a4891a0c71",
+   "cells": "5f9a16e20708dcd5b6f5a55d7373abc81ca49d03f86326dec65d3cbe8348fa7e",
+   "summary": "f0c50920cf03061377e2813bff4ee97af05809f86ec3fe3727167d218d2028e1",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1082,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999053908339797,
+   "ECalBarrel": 0.999961131119085,
+   "ECalEndcap": 0.9999786603245733,
+   "HCalBarrel": 0.9986441235751442,
+   "HCalEndcap": 0.9994461723718425
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1082_cand.npz",
+  "sha256": {
+   "layers": "8fbb002006d472b0085e9f5de7c22976885d66e5997e26f390834a65b6824b3f",
+   "cells": "fc266c97fac450034d5bd158b8505a5499f1e6538e293073aba7c25653612720",
+   "summary": "7ac2ecc9536150267ab04abcf7a1f5096fa9d14a8a987a1996623b4708ecb6f2",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1096,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.999913660322391,
+   "ECalBarrel": 0.999962760860866,
+   "ECalEndcap": 0.9999774213553282,
+   "HCalBarrel": 0.998496117844063,
+   "HCalEndcap": 0.9995053465041458
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1096_cand.npz",
+  "sha256": {
+   "layers": "33d053c826f7aff475c7bb2ed33b38d02c4ba5f29ecbe8aff055ce1813d5543d",
+   "cells": "a89dee4193154583b7863070d8ab6360e792648ca87e907a8f1912bb8c73ef29",
+   "summary": "a231a3a402bb1e34c970019008a86cfb9b9f626afd6b3e090780a5c6814ad32e",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1098,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999210712731736,
+   "ECalBarrel": 0.9999611451146088,
+   "ECalEndcap": 0.9999811329777699,
+   "HCalBarrel": 0.9986553309663827,
+   "HCalEndcap": 0.9995383449952694
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1098_cand.npz",
+  "sha256": {
+   "layers": "020d60d4251033189d06f0e7b2e54c1d2943e9056a228f9a7ff3aa9876c159ac",
+   "cells": "da01ad66476f542498aa5c77963fb07e4cbb79c0481de161d3d29ccd6d19c88f",
+   "summary": "86e83aa4c17433cbd8edc4dfab39b1fbe93684a08a141472bade93ef483824d7",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1100,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999324227826016,
+   "ECalBarrel": 0.9999619392270076,
+   "ECalEndcap": 0.99998088440498,
+   "HCalBarrel": 0.9986073293573189,
+   "HCalEndcap": 0.9995239707203379
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1100_cand.npz",
+  "sha256": {
+   "layers": "54643456d6ea06847120df11c1c64fa786a3ce7f712cf5e49e4b4d6028bbe106",
+   "cells": "3517b6740e19ea356bf0dee51742190f777c3f8187b7ab5123d9071ab435836a",
+   "summary": "4c4033f96170873adec80f3e59d3d7e265a19b477bf0a5cb069dc6a59e26d43a",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1102,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999097584238438,
+   "ECalBarrel": 0.9999614850746393,
+   "ECalEndcap": 0.9999771737254008,
+   "HCalBarrel": 0.9985086392253926,
+   "HCalEndcap": 0.9995167123767643
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1102_cand.npz",
+  "sha256": {
+   "layers": "3a40eedd3d315feca535a60eb8208e8d839d4903d5555abb8899fb09cdbbb2d2",
+   "cells": "4c4e2e82e4ec2ea6ddda007ea56afa4251b77bb1c9295dd44e2c19d50501fcfd",
+   "summary": "b9cc4137e3147c1af1c2bef4b91a1e9046b55eb096f90beea29c279dc59a155c",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1104,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999146412548366,
+   "ECalBarrel": 0.9999639290301275,
+   "ECalEndcap": 0.9999780873214043,
+   "HCalBarrel": 0.9986129012107432,
+   "HCalEndcap": 0.9995539815183553
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1104_cand.npz",
+  "sha256": {
+   "layers": "c5aab091664e52a9151ebea3d12dcd02c829104372c01aa6fba50bb20f9e2180",
+   "cells": "6d299cd24511ad9bf9ab1b264cc23e4cfa7ea7369e8829627f1d7273ca2be54e",
+   "summary": "ca8b45cd51f3b0d9290003e91a6b4106852534d97341aef4b9677cb7bc75a954",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1106,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999194857072982,
+   "ECalBarrel": 0.9999641615083446,
+   "ECalEndcap": 0.9999791555361539,
+   "HCalBarrel": 0.9986002502356915,
+   "HCalEndcap": 0.9995402148614239
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1106_cand.npz",
+  "sha256": {
+   "layers": "6b2d590b369fc97b56cb5b58a54371591cc434c2aec5a5449222f8579f8abcff",
+   "cells": "f24c43d9a5eba5c02ef704ce54725ed924d4d30755c54e6d97e5519aa394d95f",
+   "summary": "d44f6427804a397eda5ad3959f5dd4a2fb408702233f159e57465f06e45a3f32",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1108,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999144337904244,
+   "ECalBarrel": 0.9999629831715668,
+   "ECalEndcap": 0.9999781666170781,
+   "HCalBarrel": 0.9986113750327461,
+   "HCalEndcap": 0.9995303039033488
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1108_cand.npz",
+  "sha256": {
+   "layers": "4fa4e36fee7da53c41d3b4ece9e9a494b3578270280236a09bfb0f2d9dc624d4",
+   "cells": "9b8997778da0d8d8eb74e5d1e97046a0f03e4262cd9b8795e55b65972d257388",
+   "summary": "53910b39771033e2c126c6f092b1c8d40b463b761054596c6605c0b12537c3d1",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1110,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999082416080013,
+   "ECalBarrel": 0.9999638108433371,
+   "ECalEndcap": 0.9999791033295645,
+   "HCalBarrel": 0.9984133749181024,
+   "HCalEndcap": 0.9995135499383969
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1110_cand.npz",
+  "sha256": {
+   "layers": "8bc0ec8e4504c0c973cea376a02b3919b745a5a85d0c2704b25c8c09467b481d",
+   "cells": "42d6008bb5a21778457d4ec479761ab74264560aab5aa0130624d93f556a9ef1",
+   "summary": "63a1e3e08a71000e62a6c5e7cfcdccabeab52995943c19ebd23843680ff922b6",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1112,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999180035796612,
+   "ECalBarrel": 0.9999605370119599,
+   "ECalEndcap": 0.9999821799619686,
+   "HCalBarrel": 0.9988691163953434,
+   "HCalEndcap": 0.9994905567436271
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1112_cand.npz",
+  "sha256": {
+   "layers": "c9dbc5fc2bebe7540d38538be159de15f0fe7a7f2004cec3175ab6335384cfde",
+   "cells": "052d6bdc668313b6eda0ca0bcb597a300131ec3680a94adfd3e8df55a5fabef9",
+   "summary": "9b37aecf85d1a7271329319fd7b6eb515c4d9bf3035d83f52ef401d37210b9a7",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1114,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999092261183329,
+   "ECalBarrel": 0.999959085314743,
+   "ECalEndcap": 0.9999793005892668,
+   "HCalBarrel": 0.998612682105552,
+   "HCalEndcap": 0.9994807808989619
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1114_cand.npz",
+  "sha256": {
+   "layers": "0ae59cd724e4854ea5e7259725aaf76fce3ba29417002b06739dda8bcdd02023",
+   "cells": "1a8334e1104821902629001652d8bb21bf6e9954deffe0a085d808f4668b1a99",
+   "summary": "2715e868f8d4f8f2247a16b38d46e2fd4c8a5b66da31ea3ae88aad01f6cebfb0",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1116,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.999913235184353,
+   "ECalBarrel": 0.9999569929501853,
+   "ECalEndcap": 0.9999788203287736,
+   "HCalBarrel": 0.9984963836791996,
+   "HCalEndcap": 0.9995230291019944
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1116_cand.npz",
+  "sha256": {
+   "layers": "39a935a3cc104de010a584779fb51f9cef99686fa4b61740f20f1b3a1365d435",
+   "cells": "f38d1b2cf5856796b6f33aa0c7839f3c7a8c47dfce6e2dc3b66ac0631bb5b7b0",
+   "summary": "e2352c749649e9e1a535440b1cbd546ab507eb9ebd019809ce2bb0d6846e74d2",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1118,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999219448058676,
+   "ECalBarrel": 0.9999594061875106,
+   "ECalEndcap": 0.9999808578643266,
+   "HCalBarrel": 0.9986648018498239,
+   "HCalEndcap": 0.9995471422185807
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1118_cand.npz",
+  "sha256": {
+   "layers": "1a4b00803576fa9b7bf9500d142e4807f94a79e460dabbcf65d9aaef9820de1d",
+   "cells": "21c3bee153302477dae0a4ede616de0c1f91efba0db093242553ea02bce19201",
+   "summary": "77e1c9118784fb4e5ae8b260607c7142a14018517a5934c3308db6a028c62b3a",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1120,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999127554516748,
+   "ECalBarrel": 0.9999633637113142,
+   "ECalEndcap": 0.9999785579170822,
+   "HCalBarrel": 0.9986037871782927,
+   "HCalEndcap": 0.9995219005207289
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1120_cand.npz",
+  "sha256": {
+   "layers": "410d61e0c52169424fd124fb0dfe3d60911c1b649e31013361d112b37a449354",
+   "cells": "914407a5bc1765ead3530098deb6454e1aebef21e9a60976612f16b95156d5c9",
+   "summary": "1f319f93bb740ea91913c53da68491c80469e01786e3d783976875ab4daf0d6c",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1122,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999165445724149,
+   "ECalBarrel": 0.9999667302460667,
+   "ECalEndcap": 0.9999797287234699,
+   "HCalBarrel": 0.9985603568493041,
+   "HCalEndcap": 0.9995541289998264
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1122_cand.npz",
+  "sha256": {
+   "layers": "c84eca725a8e8e9a245567f37f4e42b81f16b290bc50e935c77bb0bd879db456",
+   "cells": "385ebdc0fecf9fb065fcdffba630088b9438ed914ea492eaf64d09569be60098",
+   "summary": "a5f6f305590c464568af2bbe0760883dc27bbcdf45765a6469d67a985ba6781a",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1124,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999200596959071,
+   "ECalBarrel": 0.9999624722213667,
+   "ECalEndcap": 0.999980943157236,
+   "HCalBarrel": 0.9984800309150167,
+   "HCalEndcap": 0.9995118218962441
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1124_cand.npz",
+  "sha256": {
+   "layers": "50bd1f28d6c95e791d9c2aad10481207318c479b7535b4866a1d6b991f818535",
+   "cells": "2f8639380c4c809b2691c32989e3ffc04cb0ad93988933865f02ce3c2f3f4b00",
+   "summary": "de6f758b51926f9bbb8459d51f0af8b99cc38a4941cfd88caf423c50ded73010",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1126,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.999903672684491,
+   "ECalBarrel": 0.9999596562773457,
+   "ECalEndcap": 0.9999790471929664,
+   "HCalBarrel": 0.9984492315444929,
+   "HCalEndcap": 0.9994656084883753
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1126_cand.npz",
+  "sha256": {
+   "layers": "baef2b2abba75eaa40ed7b421bd063eb80179efb187fd1e1e3eb62ecacde096b",
+   "cells": "6df65c5883c5b8e78a1cb7eb21e9338bb6cf113c0e4efe7d8018846b3b881bba",
+   "summary": "8b9ffc0dd3cb1ae7ee50d2a4fc084ef8f5a7ad6d2086be6f96ee026a803fe6fd",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1128,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999165366369814,
+   "ECalBarrel": 0.99996547071613,
+   "ECalEndcap": 0.9999790259026576,
+   "HCalBarrel": 0.9985660251647724,
+   "HCalEndcap": 0.9995230223206881
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1128_cand.npz",
+  "sha256": {
+   "layers": "5bdeee6d341092fcb2673237956b6862c40189a895eb8d7330b623a157a6d03b",
+   "cells": "bad00d4497ab0557357e0bf570d7b865b8ce2210ea6bdb979d9d10ab32c21502",
+   "summary": "ba4b557e62f2710855391ecddf9ad9250a81dc3f652c9f257c856f1dc75ca333",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ },
+ {
+  "run": 1130,
+  "same": true,
+  "problems": [],
+  "correlation_with_summary": {
+   "all": 0.9999039901812996,
+   "ECalBarrel": 0.9999580274681099,
+   "ECalEndcap": 0.9999777723035753,
+   "HCalBarrel": 0.9984898461610915,
+   "HCalEndcap": 0.9995373407135006
+  },
+  "hcal_layers": "equal to the sums of the single cells",
+  "untested": "not tested: the order of the layers in the ECal barrel and endcap",
+  "layer_file": "/pscratch/sd/d/danieltm/geant5_wp9/gate_final_repeat/official/layers_1130_cand.npz",
+  "sha256": {
+   "layers": "fba6eebca4525172d18d8fa333d2a966bb2e842fc8bf030ad13da26979372b24",
+   "cells": "424c11ba47ff4ce392ef56ef7eb392263f2453e3a8f9fcfbde1db5bf81d1d5bc",
+   "summary": "9f64379aa27cd4714a81e9149dd7e96d4a20be6bab2e96f3014c6d2e71dd5d32",
+   "em_layers.py": "2974e32010b8249b3379ff45c7a9a77b74f6fbf6c93ca607cd46ce65d78c52aa"
+  },
+  "event_keys_sha256": "95e2c789d34e84e5c80bce35a9fa5d2a30b25cb318d4402231db13dfd68d04aa",
+  "code_commit": "a93eae64ffafdcf841d7137fab41949922c46248"
+ }
+]
