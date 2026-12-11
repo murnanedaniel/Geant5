@@ -338,6 +338,48 @@ looks there are several chances to fail by accident, and we did not calibrate th
 In the 49 crossings the reference against itself differs by 2.9 errors for the barrel cells, where the true shift is zero. It may be chance. So there is a control: for 1,000 crossings, the reference is compared with the reference
 simulated again with other random numbers, on the same generated events. `born2` is not in it, and its true shift is zero. If one of the four quantities of this control is beyond three errors, the comparison is not used until the reason is found.
 
+## Tuning of the drop limit
+
+Committed on 2026-12-11, before the samples of this section were run. Daniel Murnane (PI) accepted the loss of `born2` and asked to reduce it as far as possible. We choose a setting here, and then test that one setting in one full gate.
+
+### How the loss is measured
+
+A dropped electron takes away its own deposits and those of everything it would have made. The other tracks keep their distribution. So an ordinary run can tell what a rule would remove, and the comparison doesn't need two runs with
+different random numbers.
+
+The plugin marks every secondary electron below 3 MeV that is made in a plate, and all its descendants (`--drop-census`, `bench/plugin/src/Geant5DropCensus.cpp`). At the end of each event it writes the cells with their energy, and how much of it belongs to which marked electron.
+`bench/drop_census.py` applies a rule to these electrons and counts the cells that are left. One sample serves for all rules. The census leaves the output bit-identical on two events.
+
+We check the method against the gate: it has to give the losses of `born2` that the 102,400 pairs showed, within their errors.
+
+### Rules under test
+
+| Arm | ECal plates | HCal plates |
+|---|---|---|
+| `all03` | below 0.3 MeV, as `born2` | below 0.3 MeV |
+| `ecal03` | below 0.3 MeV | nothing dropped |
+| `ecal03_h01` | below 0.3 MeV | below 0.1 MeV |
+| `safe03` | below 0.3 MeV and only if the electron cannot reach the surface of its plate | the same |
+| `safe1` | the same below 1 MeV | the same |
+| `safe3` | the same below 3 MeV | the same |
+| `ecal_safe1` | below 1 MeV, only if it cannot reach the surface | nothing dropped |
+| `ecal03_h_safe1` | below 0.3 MeV | below 1 MeV, only if it cannot reach the surface |
+| `ecal_safe3_h_safe03` | below 3 MeV, only if it cannot reach the surface | below 0.3 MeV, only if it cannot reach the surface |
+
+An electron cannot reach the surface if its range is shorter than the distance to the nearest face. The range is the one of the Geant4 tables, so it is at least the mean path length. Photons that it would have radiated can still get out. They are part of the measured loss.
+
+### Selection rule
+
+1. The loss of an arm is the largest shift, in either direction, among 16 numbers: cells and energy, above and below the digitisation threshold, in each of the four calorimeters. It comes from the census.
+2. The saving is the CPU time of the event loop against a reference that runs on the same node at the same time.
+3. Only arms that save at least 3.5% are eligible. This is about two thirds of the 5.1% of `born2`.
+4. Of these, the arm with the smallest loss is chosen. Losses that differ by less than 0.005 percentage points count as equal, and then the larger saving decides.
+5. If no arm saves 3.5%, nothing is chosen and the result goes back to the PI.
+
+The events are runs 1180 to 1187 of the same generator production. None of them is in the 80 gate runs, so the choice does not bias the final gate. The golden events are not used, because they are the first 1,024 events of gate run 1000.
+
+All arms have the official options, including `--late-finish hit`. Before this was committed we had seen the census of two events, in a test of the code. In those two events most of the lost HCal energy came from electrons made closer to the surface than half their range.
+
 ## Events for the physics screen
 
 The random numbers of two arms part after the first changed interaction, so the events are equal only in their generated particles. From the 80-run gate of the null field, where this is also the

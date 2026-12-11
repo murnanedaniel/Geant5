@@ -18,6 +18,11 @@
 //     born        1: the limit emin acts only on secondary electrons when they are made (G5EmSettingsStackAction), so a stopped one costs no
 //                 step. G4UserSpecialCuts needs one step for each. The energy is lost either way: the plates are not read out
 //
+//   g5_em_drop(any, deep, factor)     limits of the drop per calorimeter, in MeV: ECal barrel, ECal endcap, HCal barrel, HCal endcap
+//     any         a secondary e- made in a plate below this energy is dropped, wherever it is made. born=1 sets all four to emin
+//     deep        below this energy it is dropped if factor * range < distance to the surface of its plate. The range is that of the
+//                 Geant4 table, which is at least the mean path length, so the electron itself cannot leave the plate. Its photons could
+//
 // G5EmSettingsRunAction prints, once per process, the cuts of every region and material in use and the parameters in effect. On every
 // thread it checks the plates and their region again and prints which model of multiple scattering Geant4 selects for e- and e+ in every
 // calorimeter material, with the parameters that this model object has (G5_EM_THREAD), and at the end the electrons this thread dropped.
@@ -34,6 +39,7 @@
 #include <G4LossTableManager.hh>
 #include <G4Material.hh>
 #include <G4MaterialCutsCouple.hh>
+#include <G4NavigationHistory.hh>
 #include <G4ProductionCuts.hh>
 #include <G4ProductionCutsTable.hh>
 #include <G4Positron.hh>
@@ -46,6 +52,8 @@
 #include <G4ProcessManager.hh>
 #include <G4UrbanMscModel.hh>
 #include <G4UserLimits.hh>
+#include <G4VSolid.hh>
+#include <G4VTouchable.hh>
 #include <G4VMscModel.hh>
 #include <G4VMultipleScattering.hh>
 #include <G4VPhysicalVolume.hh>
@@ -58,10 +66,11 @@
 #include <mutex>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace {
-  struct Settings { int apply = 0; double cut[2] = {0.7, 0.7}; int mscType = -1; double mscFactor = 0.04, emin = 0; bool born = false; };
+  struct Settings { int apply = 0; double cut[2] = {0.7, 0.7}; int mscType = -1; double mscFactor = 0.04, emin = 0; bool born = false; double any[4] = {0, 0, 0, 0}, deep[4] = {0, 0, 0, 0}, factor = 1; };
   Settings& settings() { static Settings s; return s; }
   const char* const kRegion[2] = {"G5AbsorberECal", "G5AbsorberHCal"};
   const char* const kPrefix[2] = {"ECal", "HCal"};
@@ -77,6 +86,10 @@ namespace {
   const G4Region* g_plates[2] = {nullptr, nullptr};   // set once by the master, before the first event
   std::atomic<long> g_killed{0};
   thread_local long t_killed = 0;
+  // Plates by G4LogicalVolume::GetInstanceID: number of the calorimeter plus one, 0 for every other volume. Written once by the master.
+  std::vector<signed char> g_calo;
+  std::vector<std::pair<int, std::string>> g_plateName;   // the same plates with their names, in the order of the set-up
+  const char* const kCalo[4] = {"ECalBarrel", "ECalEndcap", "HCalBarrel", "HCalEndcap"};
   std::size_t g_nplates[2] = {0, 0};
   std::vector<std::set<std::string>> g_from(2);        // the regions the plates came from
 
@@ -191,6 +204,12 @@ namespace {
             if (from->GetProductionCuts()->GetProductionCut(p) != G4ProductionCutsTable::GetProductionCutsTable()->GetDefaultProductionCuts()->GetProductionCut(p))
               fatal("g5p004", "the region of a plate has cuts of its own: " + from->GetName());
         g_from[k].insert(from->GetName());
+        int calo = -1;
+        for (int c = 0; c < 4; ++c) if (from->GetName().rfind(kCalo[c], 0) == 0) calo = c;
+        if (calo < 0) fatal("g5p008", "the region of a plate is not one of the four calorimeters: " + from->GetName());
+        if (std::size_t(lv->GetInstanceID()) >= g_calo.size()) g_calo.resize(lv->GetInstanceID() + 1, 0);
+        g_calo[lv->GetInstanceID()] = (signed char)(calo + 1);
+        g_plateName.emplace_back(lv->GetInstanceID(), lv->GetName());
         if (floor) lv->SetUserLimits(floor);
         lv->GetRegion()->RemoveRootLogicalVolume(lv, false);   // DD4hep makes every volume a root of its region
         region->AddRootLogicalVolume(lv);
@@ -203,7 +222,29 @@ namespace {
 }
 
 extern "C" void g5_em_settings(int apply, double ecal_cut, double hcal_cut, int msc_type, double msc_factor, double emin, int born) {
-  settings() = Settings{apply, {ecal_cut, hcal_cut}, msc_type, msc_factor, emin, born != 0};
+  Settings s{apply, {ecal_cut, hcal_cut}, msc_type, msc_factor, emin, born != 0};
+  if (s.born) for (double& e : s.any) e = emin;
+  settings() = s;
+}
+extern "C" void g5_em_drop(const double* any, const double* deep, double factor) {
+  Settings& s = settings();
+  for (int c = 0; c < 4; ++c) { s.any[c] = any[c]; s.deep[c] = deep[c]; }
+  s.factor = factor;
+  s.born = true;
+}
+
+// The calorimeter of a plate, 0 to 3, and -1 for any other volume.
+int g5_plate_calo(const G4LogicalVolume* lv) {
+  const std::size_t i = std::size_t(lv->GetInstanceID());
+  return i < g_calo.size() ? g_calo[i] - 1 : -1;
+}
+const std::vector<std::pair<int, std::string>>& g5_plate_names() { return g_plateName; }
+// Distance of a track that was just made to the surface of its plate. The plates have no daughters, so it is the distance to the next volume.
+double g5_plate_distance(const G4Track& t) {
+  return t.GetVolume()->GetLogicalVolume()->GetSolid()->DistanceToOut(t.GetTouchable()->GetHistory()->GetTopTransform().TransformPoint(t.GetPosition()));
+}
+double g5_plate_range(const G4Track& t) {
+  return G4LossTableManager::Instance()->GetRange(t.GetDefinition(), t.GetKineticEnergy(), t.GetVolume()->GetLogicalVolume()->GetMaterialCutsCouple());
 }
 
 class G5EmSettingsPhysics : public G4VPhysicsConstructor {
@@ -238,6 +279,8 @@ namespace dd4hep::sim {   // mm and keV have other values in here: CLHEP:: is ne
         std::printf("G5_EM_SETTINGS apply_cuts=%d lowest_electron_keV=%g msc_type=%d msc_factor=%g own_cuts_mm=%g,%g hcal_msc=%d,%g electron_floor_MeV=%g,%s\n",
                     int(p->ApplyCuts()), p->LowestElectronEnergy() / CLHEP::keV, int(p->MscStepLimitType()), p->MscRangeFactor(), s.cut[0], s.cut[1],
                     s.mscType, s.mscFactor, s.emin, s.born ? "when made" : "in tracking");
+        std::printf("G5_EM_DROP any_MeV=%g,%g,%g,%g deep_MeV=%g,%g,%g,%g factor=%g on=%d\n", s.any[0], s.any[1], s.any[2], s.any[3], s.deep[0], s.deep[1], s.deep[2],
+                    s.deep[3], s.factor, int(s.born));
         const G4ProductionCutsTable* t = G4ProductionCutsTable::GetProductionCutsTable();
         for (const G4Region* r : *G4RegionStore::GetInstance()) {
           if (!r->GetProductionCuts()) continue;
@@ -270,10 +313,13 @@ namespace dd4hep::sim {   // mm and keV have other values in here: CLHEP:: is ne
     G5EmSettingsStackAction(Geant4Context* c, const std::string& n) : Geant4StackingAction(c, n) {}
     TrackClassification classifyNewTrack(G4StackManager*, const G4Track* t) override {
       // A track that was suspended is classified again: only one that has made no step is "just made".
-      if (t->GetCurrentStepNumber() != 0 || t->GetParentID() == 0 || t->GetDefinition() != G4Electron::Definition() || t->GetKineticEnergy() >= settings().emin * CLHEP::MeV) return TrackClassification();
+      if (t->GetCurrentStepNumber() != 0 || t->GetParentID() == 0 || t->GetDefinition() != G4Electron::Definition()) return TrackClassification();
       const G4VPhysicalVolume* v = t->GetVolume();
-      const G4Region* r = v ? v->GetLogicalVolume()->GetRegion() : nullptr;
-      if (r == nullptr || (r != g_plates[0] && r != g_plates[1])) return TrackClassification();
+      const int calo = v ? g5_plate_calo(v->GetLogicalVolume()) : -1;
+      if (calo < 0) return TrackClassification();
+      const Settings& s = settings();
+      const double e = t->GetKineticEnergy() / CLHEP::MeV;
+      if (e >= s.any[calo] && (e >= s.deep[calo] || !(s.factor * g5_plate_range(*t) < g5_plate_distance(*t)))) return TrackClassification();
       g_killed.fetch_add(1, std::memory_order_relaxed);
       ++t_killed;
       return TrackClassification(fKill);
