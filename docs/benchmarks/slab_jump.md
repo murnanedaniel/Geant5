@@ -1,6 +1,8 @@
 # Jumping through the ECal slabs
 
-WP9, started on 2026-12-11. Idea 9 of the [moonshot list](../ideas.md) of Astra 6.3: extend the [slab walk](integrate_out.md#the-slab-walk) so that a photon or a neutron finds the slab of its next interaction without asking its processes in every slab on the way.
+WP9, measured on 2026-12-11 (job 63036784). Go to a prototype. In the slab walk, the calls of the photon and neutron processes take 5.5% of the event loop. Two thirds of them can be replaced by their own arithmetic with a mean free path from an earlier slab of the same material, bit for bit, which would save at most 1.6 node-ms per event. Result files are in `results/slab-jump-2026-12-11/`.
+
+Idea 9 of the moonshot list of Astra 6.3: extend the [slab walk](integrate_out.md#the-slab-walk) so that a photon or a neutron finds the slab of its next interaction without asking its processes in every slab on the way.
 
 ## What the walk does today
 
@@ -9,13 +11,13 @@ The energy doesn't change during a walk, and an ECal stave has only a few materi
 
 ## Committed before the measurement
 
-Written on 2026-12-11, before any timing or count of this page was made. The counts per event come from the logs of job 63023788: about 5.1 million photon slabs and 1.1 million neutron slabs per event.
+Written on 2026-12-11, before the job of this page ran. The counts per event come from the logs of job 63023788: about 5.1 million photon slabs and 1.1 million neutron slabs per event.
 
 Prediction:
 
 - The calls of the processes inside the walks take 2% to 4% of the CPU time of the event loop.
 - A cache reproduces more than 99% of the calls bit for bit, and the rest are draws of a random number or the first slab of a material.
-- The arithmetic that replaces a call costs less than a fifth of the call. So the most a jump could save is 1.5% to 3%, or 1.3 to 2.5 node-ms per event.
+- The arithmetic that replaces a call costs less than a fifth of the call. So the most a jump could save is 1.5% to 3% of the event loop. That is 1.3 to 2.5 node-ms per event.
 
 Rule:
 
@@ -26,3 +28,64 @@ Rule:
 ## How it is measured
 
 `--slab-walk-profile time` times every call of a process in one walk out of eight, with the time-stamp counter of the core. The cost of reading the counter is measured and subtracted. `--slab-walk-profile exact` predicts every call from a cache per walk and compares the counters, the mean free path and the step length bit for bit. Neither mode changes what the walk does.
+
+The job ran 1,024 ttbar events of run 1187 on one node with the official build and options, in three pools of the same events: official, `time` and `exact`. Both profile pools are bit-identical to the official one.
+
+## Result
+
+| | Node-ms per event |
+|---|---|
+| Calls of the processes in walks | 4.48 |
+| Most a jump could save, cache per walk | 1.61 |
+| the same, with a cache per track | 1.64 |
+
+The calls are 5.5% of the CPU time of the event loop. The bound is 1.61 node-ms, above the 1 node-ms of the rule, and every call that the cache predicts is bit-identical. Go.
+
+The node-ms are thread time divided by the 256 threads of a node. The time-stamp counter is read with a fence on each side, which keeps the pipeline from overlapping a call with the code around it. So the time of a call is probably too long, and the bound too high: Astra 6.3 calls it an optimistic estimate.
+
+Per process, per call, in ticks of the time-stamp counter (2.45 GHz) without the cost of a read:
+
+| Particle | Process | Calls per event | Predicted by the cache per walk | Call | Predicted call | Arithmetic | Bound, node-ms |
+|---|---|---|---|---|---|---|---|
+| photon | UserSpecialCut | 5,431,098 | 64.0% | 90 | 85 | 26 | 0.33 |
+| photon | GammaGeneralProc | 5,431,098 | 64.0% | 230 | 173 | 35 | 0.77 |
+| neutron | UserSpecialCut | 1,097,230 | 78.0% | 120 | 113 | 26 | 0.12 |
+| neutron | nKiller | 1,097,230 | 78.0% | 46 | 41 | 22 | 0.03 |
+| neutron | nCapture | 1,097,230 | 78.0% | 250 | 125 | 37 | 0.12 |
+| neutron | neutronInelastic | 1,097,230 | 73.3% | 242 | 103 | 39 | 0.08 |
+| neutron | hadElastic | 1,097,230 | 78.0% | 211 | 106 | 39 | 0.09 |
+| neutron | Decay | 1,097,230 | 78.0% | 106 | 94 | 39 | 0.08 |
+
+The calls that the cache cannot predict are those in the first slab of each material in a walk, and the 4.7% of neutronInelastic calls that draw a new counter. The cache per track adds 1% of the calls, because a photon or neutron seldom starts a second walk at the same energy. Photons hold 1.10 node-ms of the bound and neutrons 0.51.
+
+Against the prediction:
+
+| | Predicted | Measured |
+|---|---|---|
+| Calls, share of the event loop | 2% to 4% | 5.5% |
+| Bound, node-ms per event | 1.3 to 2.5 | 1.61 |
+| Calls the cache reproduces bit for bit | more than 99% | 64% of photon calls, 78% of neutron calls |
+
+The cache reproduces every call it predicts. It predicts fewer calls than expected because a photon walk asks its processes in about 10 slabs, and the first slab of each of its three or four materials needs a real call.
+
+## Exactness
+
+In the `exact` pool every predicted call was compared with the real one: counter, mean free path and return value bit for bit, and the state of the random engine before and after the call.
+
+- Cache per walk: all predicted calls are equal and none moved the engine.
+- Cache per track: 2 calls of nKiller differ, out of 8.7 million predicted, and all other calls are equal. nKiller compares the global time with a limit, which can be passed between two walks, so a jump has to evaluate it.
+- Draws happen only in calls that are not predicted: the first call after the start of a track, and a call after a zero cross section.
+
+## Review of the design
+
+The design sent to Astra 6.3 before anything beyond this measurement is built: keep a table per walk of the mean free path and return value of each process per material, filled by the real call in the first slab of each material; in later slabs, update the counters with the arithmetic of the process and make no call; call the process for real when a draw follows or the material is new; leave the internal caches of the processes as the last real call set them; and test whole events bit for bit against the walk, with a shadow mode. The prompt and answer are in `reviews/slab_jump/` of the lab directory.
+
+Astra's view, in short:
+
+- Worth a small prototype for photons first. The neutron processes use the cross-section mode without an energy integral, so their cache argument holds, but their share is small.
+- The trap is a positive counter that enters a material with zero cross section: the jump has to set the counter to -1 as the process does, so that the next material draws. The predictor of this page does this, and the 1,024 events agree.
+- Several members of the processes stay stale in the jump (for example the cross sections per element of a hadronic process, used to choose the target). They are safe only because a real call always comes before the interaction, as the Geant4 step after a walk makes one. The shadow test has to compare the state after that call, and not after each slab.
+- Keep the sequential subtraction. A search over sums of optical depths changes the order of the additions, and the counters must stay exact.
+- 1.6 node-ms is a plausible optimistic estimate. Paired pools without the fences decide.
+
+The next step is the photon prototype, then paired long pools against the walk of today.
