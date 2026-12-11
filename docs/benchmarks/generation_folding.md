@@ -76,14 +76,45 @@ Every arm uses the build with copied Born evaluations at `-O3 -march=znver3 -ffp
 In all about 8 node-hours for the pilot and 12 with the test. The grid step is set-up cost and is counted apart from the cost per event.
 The grids are less precise than those of the production in all arms, so the costs are compared with the 111 arm of the pilot.
 
-## Other options against negative weights
+## Other options against negative weights, on paper
 
-| Option | In 3.5.9 | With our FxFx sample | Effect on the physics |
-|---|---|---|---|
-| MC@NLO-Delta (`mcatnlo_delta`) | yes, Pythia 8 only | [arXiv:2611.06769](https://arxiv.org/abs/2611.06769) says it isn't available with FxFx merging yet. We found no check in the run card code that refuses the combination | a modified matching, consistent within the matching systematics; also reduces negative H events |
-| Born spreading (`born_spreading`) | no | in the new public version, also with FxFx | none, by construction, given that version's new starting scales |
-| Sums over emission histories or over FKS sectors | no | in the new public version | sum over sectors: distributions unchanged in their tests; sum over histories: small differences in some jet rates |
+None of these was run. MC@NLO-Delta and Born spreading are for the PI to decide about. We scaled published reductions to our sample, separately for each parton multiplicity
+(`results/generation-folding-2026-12-10/paper_estimates.py`). The published processes and cuts differ from ours, so the figures show the size of a possible gain and no more.
 
-The new version of [arXiv:2611.06769](https://arxiv.org/abs/2611.06769) also has new starting scales and faster FxFx clustering. The authors report that W + 0, 1, 2 jets takes about six times less CPU than before.
-Most of that is in the clustering, which takes about 4% of our channel CPU (job 62969557), so we don't expect that factor. Changing the version changes the starting scales, and with them the definition of the sample.
-None of these options was run.
+| Option | f, scaled | Generation, against now | Figure of merit | Change |
+|---|---|---|---|---|
+| Now | 33.9% | 1 | 1266 | |
+| MC@NLO-Delta | 20% to 25% | 2 to 3 | 440 to 690 | -65% to -46% |
+| MC@NLO-Delta with folding 221 | 18% | 6 to 9 | 600 to 770 | -53% to -39% |
+| Born spreading | 32% | 1.1 to 1.3 | 1060 to 1090 | -17% to -14% |
+| All options of the new version, without Delta | 19% | 3.6 | 500 | -60% |
+
+### MC@NLO-Delta
+
+It multiplies the cross-section of the H events by the probability that the shower makes no emission between its starting scale and the real emission, and moves the rest to the S events
+([arXiv:2002.12716](https://arxiv.org/abs/2002.12716)). Negative H events, our larger part, become fewer. Every colour line also gets its own starting scale.
+
+- Change in the sample: the matching is another one, with the same NLO accuracy. The distributions move. For the pT of the hard system the newer paper reports differences to MC@NLO of at most about 10%.
+- Availability: our version has the switch `mcatnlo_delta`. The run card code refuses showers other than Pythia 8 and doesn't look at the merging. [arXiv:2611.06769](https://arxiv.org/abs/2611.06769) says Delta isn't available with FxFx merging yet.
+  So our merged sample can't use it today without new work in the generator.
+- Estimate: the first table of [arXiv:2002.12716](https://arxiv.org/abs/2002.12716) gives f with and without Delta. We used ttbar for no extra parton and W + jet for one. For two partons we used Hbb at the high end of f and W + jet at the low end.
+  That paper gives two to three times the running time.
+
+### Born spreading
+
+It moves the Born term within the radiation variables to where the rest of the S weight is negative. The integral over these variables stays.
+So it acts on S events only, like folding, and the same floor of 28.5% holds.
+
+- Change in the sample: none from the spreading itself, if the starting scales depend on Born quantities only. The new version of [arXiv:2611.06769](https://arxiv.org/abs/2611.06769) has such scales and our version doesn't.
+  So we would have to change the version. According to the paper the new scales change the pT of the ttbar system by a few percent over most of its range, and distributions of merged W + jets by up to 14% near the merging scale.
+  That is a new definition of the sample.
+- Estimate: section 7 of that paper gives the share of negative S events per multiplicity for merged W + 0, 1, 2 jets. The CPU time rises by 12% there, and by up to 31% for most single processes.
+
+### The new version as a whole
+
+The same paper has sums over emission histories and over FKS sectors, which lower f further. With all options except Delta the negative fraction of merged W + jets falls from 14.3% to 8.6%
+at our merging scale of 40 GeV, for four times the CPU. Our f is more than twice as large, and we assumed the same relative reduction. So the last row of the table is the least certain one.
+The new version also has a faster FxFx clustering. That was most of the CPU in their example and is about 4% of ours (job 62969557).
+
+On paper, the options that reach H events have a much larger possible gain than folding. Geant4 and the stages after it are four fifths of the chain, so a slower generation costs little.
+They all change the definition of the sample.
