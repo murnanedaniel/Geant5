@@ -14,6 +14,8 @@
 set -uo pipefail
 w="${1:?work dir}"; a="${2:?build a}"; b="${3:?build b}"; tasks="$(realpath "${4:?task file}")"; lim="${5:-900}"
 mkdir -p "$w" && cd "$w" || exit 2
+w="$PWD"
+rm -f failed
 export HOME="$w"
 for v in a b; do
     [ -d $v ] && continue
@@ -27,14 +29,16 @@ sum() { [ -f "$1" ] && sha256sum < "$1" | cut -c1-16 || echo none; }
 timers() { grep "Time spent in" log.txt | tr ':' ' ' | awk '{printf "%s=%.2f ", $4, $5}'; }
 one() {  # one job: build core kind P channel x y
     local v=$1 core=$2 kind=$3 p=$4 c=$5 x=$6 k=${7:-0} d rc t0 f s
-    cd "$w/$v/madgraph_process/SubProcesses/$p" || return 1
+    cd "$w/$v/madgraph_process/SubProcesses/$p" || { echo "$p $c $x $k $v no directory" >> "$w/failed"; return 1; }
     if [ "$kind" = events ]; then
         d=GF${c}_$k; rm -rf "$d"; mkdir "$d"
         for f in grid.MC_integer mint_grids res_1; do ln -s "$PWD/GF$c/$f" "$d/"; done
         sed "s/^0\.[0-9]* /0.03 /; s/^1          ! MINT/2          ! MINT/" "GF$c/input_app.txt" > "$d/input_app.txt"
         echo "$x" > "$d/nevts"
         taskset -c "$core" bash ajob_t "$c" F "$k" 2 > /dev/null 2>&1; rc=$?
-        cd "$d" && echo "events $p $c $x $k $v rc=$rc n=$(grep -c '<event' events.lhe) events.lhe=$(sum events.lhe) $(timers)"
+        cd "$d" || { echo "$p $c $x $k $v no directory" >> "$w/failed"; return 1; }
+        [ "$rc" = 0 ] && [ -s events.lhe ] || echo "$p $c $x $k $v" >> "$w/failed"
+        echo "events $p $c $x $k $v rc=$rc n=$(grep -c '<event' events.lhe) events.lhe=$(sum events.lhe) $(timers)"
     else
         d=GF${c}_9000; rm -rf "$d"; mkdir "$d"
         for s in $(sed 's/./& /g' <<< "$x"); do
@@ -45,7 +49,7 @@ one() {  # one job: build core kind P channel x y
             t0=$(date +%s)
             timeout "$lim" taskset -c "$core" bash ajob_t "$c" F 9000 "$s" > /dev/null 2>&1; rc=$?
             ( cd "$d" && echo "grid $p $c step$s - $v rc=$rc s=$(( $(date +%s) - t0 )) mint_grids=$(sum mint_grids) MC_integer=$(sum grid.MC_integer) results=$(awk '{NF--; print}' "res_$s.dat" 2>/dev/null | sha256sum | cut -c1-16) abs=$(awk '{print $1; exit}' "res_$s.dat" 2>/dev/null) xsec=$(awk '{print $3; exit}' "res_$s.dat" 2>/dev/null) $(timers)" )
-            [ "$rc" = 0 ] || break
+            [ "$rc" = 0 ] && [ -s "$d/res_$s.dat" ] || { echo "$p $c step$s $v" >> "$w/failed"; break; }
         done
     fi
 }
@@ -64,4 +68,5 @@ while read -r kind p c x k; do
     i=$((i + 1))
 done < "$tasks"
 wait
+[ ! -s "$w/failed" ] || { echo "failed tasks:"; cat "$w/failed"; exit 1; }
 echo "all tasks ended"

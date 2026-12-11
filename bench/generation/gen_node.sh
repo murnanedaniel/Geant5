@@ -20,10 +20,10 @@ mkdir -p "$out" "$local" "$(dirname "$result")"
 # would let MadGraph download it into the container, and two downloads at once can leave a damaged set
 # (docs/benchmarks/generation_profile.md).
 # One process (fuse-overlayfs) serves all files of the container. It keeps about 22 open per channel job, and it closes files late when
-# many short programs start at once: 24 runs of 16 cores reached 493,565 open files in job 62988746, and job 62971776 ended at its
-# limit of 600,000. At the limit programs no longer start, and MadGraph then waits for ever. So the system files come from a copy on
+# many short programs start at once: 24 runs of 16 cores reached 493,565 open files in job 62988746, at a limit of 600,000, and job 62971776
+# ended with "Too many open files". Programs then no longer start, and MadGraph waits for ever. So the system files come from a copy on
 # the node (below), the limit is raised to the highest value this shell may have, and one that is too low is refused.
-ulimit -n "$(ulimit -Hn)"; need=$(( 32 * $3 * $4 ))
+ulimit -n "$(ulimit -Hn)"; need=$(( 128 * $3 * $4 ))   # a coarse check: 24 runs of 16 cores reached 34,162 with the copy
 echo "open files: limit $(ulimit -n), wanted at least $need" | tee "$out/limits.txt"
 [ "$(ulimit -n)" -ge "$need" ] || { echo "limit of open files too low for $3 runs of $4 cores" >&2; rm -rf "$local"; exit 2; }
 source "$here/pdfset.env"

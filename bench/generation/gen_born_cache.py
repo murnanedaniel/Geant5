@@ -7,8 +7,8 @@ Patches SubProcesses/P*/born.f in place. The event loop of MC@NLO events (driver
 time it sets alpha_s, and then evaluates it again for the channel weight: for the n-body term, the shower subtraction
 term, the counterterms and the real emission. Some of these calls have the same momenta, the same coupling and the same
 FKS configuration as one of the last two. The patch stores everything such a call leaves behind (amplitudes per
-helicity, |amplitude|^2 per diagram, colour amplitudes, result) and copies it back when all 4-momenta, the coupling g and the
-configuration are equal bit for bit. Nothing else changes, so the events must be identical.
+helicity, |amplitude|^2 per diagram, colour amplitudes, result) and copies it back when all 4-momenta are equal bit for bit and
+the coupling g and the configuration compare equal. Nothing else is meant to change; gen_identical.py checks the events of a build.
 The key and the stored state were read from the code that MadGraph 3.5.9 writes, so another version is refused. The
 version and the checksums of the patched files go to <process dir>/born_cache.json. Run it before compiling
 (gen_build_process.sh flags with G5_BORN_CACHE=1).
@@ -30,6 +30,7 @@ DECL = '''C     Cache of the last two complete evaluations (gen_born_cache.py)
       INTEGER*8 C_CALLS,C_HITS
       SAVE C_P,C_G,C_FKS,C_ANS,C_AMP2,C_JAMP2,C_SAVEAMP,KCNEXT
       SAVE C_CALLS,C_HITS
+      DATA C_G /NCACHE*0D0/
       DATA C_FKS /NCACHE*-1/, KCNEXT /1/, C_CALLS /0/, C_HITS /0/
 '''
 LOOK = '''C     A stored evaluation with equal momenta, coupling and configuration

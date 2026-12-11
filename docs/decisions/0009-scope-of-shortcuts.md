@@ -27,6 +27,14 @@ reach the truth record. We asked what the dataset may give up.
 An idea register (`docs/ideas.md`) lists every candidate with its source, expected gain, tier (bit-identical,
 content-identical, gate) and test. The 10,000 node-hours for production and the 36 node-ms budget are unchanged.
 
+## Outcome for the truth record
+
+Date: 2026-12-10. Decided by: Daniel Murnane (PI): "If it doesn't save cpu time, don't bother."
+
+The truth record stays as it is. On the CPU the shorter record gave no resolved saving of Geant4 time. It would remove 73% of the
+particles and make the published truth tables about half as large ([measurement](../benchmarks/calo_truth.md)). We don't build it for the dataset.
+The GPU route would need such a record, and that route is stopped ([two passes](../benchmarks/gpu_two_pass.md)).
+
 ## What would change our mind
 
-A measured loss for users of the dataset from the shorter truth record.
+A measured loss for users of the dataset from the shorter truth record. For the outcome above: a resolved saving of CPU time, or work on the GPU route again.
