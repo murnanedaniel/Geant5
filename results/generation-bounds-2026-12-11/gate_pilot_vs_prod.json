@@ -1,0 +1,344 @@
+{
+ "info": {
+  "mode": "generation",
+  "paired": false,
+  "threshold": 0.001,
+  "reference_events": 389397,
+  "test_events": 105043,
+  "test_produced_by": null,
+  "reference_files_sha256": {
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n0/run_0.parquet": "b41d9e880c83c054eeb76cc6ae185223d9ccd1a7f5260289e255dfe75a01de5b",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n0/run_10.parquet": "4ebd29e3a06151381da7da36e1b483fd782b7fe9df23af82aae651602468314a",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n0/run_11.parquet": "5bc949a42446b00cfcd47c56fe904d71f5dac163b552a249e56f1d9fbb7964f5",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n0/run_12.parquet": "627f70b166d06865cd8259f270799b82a328806023e82772d105f61b34be2420",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n0/run_13.parquet": "cf09d33535e4c6243e1496247a6f4eb73fedfdb09d42b34d2212dabbc9243aa8",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n0/run_14.parquet": "105d8e68b54fa01c0b08e7ff03bf62e334052a9661a4497008d74d30d59ba662",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n0/run_15.parquet": "0b7e2afefb0a3b46299b0c916398ab8d29987c4b2261aa16da55deb52deb56a1",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n0/run_16.parquet": "8d66d2c9f022259d64da23f4f175e68ab192d3c6925034674835244320ed49b9",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n0/run_17.parquet": "9fde8e0a152e7da011bbc624966068c257e5623867ee9b974e625f5dfeb2ce6b",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n0/run_18.parquet": "017452676b27ec4139083c3f9708af13d62f6317f3b3d8c95e9219586628a238",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n0/run_19.parquet": "575b244352ad3bc0f2314f522360783c0bf480f93403cb08e1fad8e452140044",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n0/run_1.parquet": "32998b029389f74e58cde23516fe5cf0305f02efcadb4ac3df9c069c33bc8cfc",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n0/run_20.parquet": "d85e32fbd6f13a0bcb0991f813303c2168e8ae66ad1cabbe23069231be759c94",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n0/run_21.parquet": "8317d71f446d724e6995e1dd1884293659d27aa2cd7a2424cfa03dcab294025c",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n0/run_22.parquet": "9f61a37f2da2ba5f4083fb67c5311ae7c54a1169d23e4656b8332b4b339e7774",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n0/run_23.parquet": "4303de7443273af44ba55dffee76a980f7758656747127888cd64103447fa694",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n0/run_2.parquet": "a9900e4974fd371fbf2cc781932e22722c5a08565052cb230e588485f744634f",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n0/run_3.parquet": "636ffc1ca002ca70960a2a4ce34d577b75bc65b77a7bd8c98e18e14f1e29ad85",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n0/run_4.parquet": "f17b98fa12ffd109f2ae642df134fbd18f77af78aa6f350164d3205dbb7ee7e4",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n0/run_5.parquet": "6de2c138630251a1c54d02868ec963f2766285e23b54a27f540fccfbeb188994",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n0/run_6.parquet": "1dffe4e4f11a29870b4d45ee8b4527a05a1bb6043a394b3b5582b5266645b810",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n0/run_7.parquet": "ee6da3555989e2f45ea4c6df88916e5f3a9db23139f30c82b1fa7f79165f7d07",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n0/run_8.parquet": "67ea467345360f54873d7a3213788817c8761e6c95f391c5108f20333ffaf57f",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n0/run_9.parquet": "c25af2aacb27e62443a64680ee35cd1b035eacd59714b1c9802a9bf3749bad7c",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n1/run_0.parquet": "bf9d00d3bd94a365ad0199261639947c4efdb3e6ddfab15a88e6b82643d78602",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n1/run_10.parquet": "7017229bba9dc21f77579aabcb338fde481a40653e74fc229f3fbd6ad9113d64",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n1/run_11.parquet": "a91c4de65a8dad208e8515d342d5451ea21f95362c163bc655ea45094eaca951",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n1/run_12.parquet": "5206fb9573415e3ea73dcd80dae719e316cf82eccce9b103b8e18e53747e9689",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n1/run_13.parquet": "b683479eb7c446bca5dd1baf5aa7ff232aed57703e6ed346ea85c98261d0ec7c",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n1/run_14.parquet": "5f011b034c37f95e81165638d1701bfa44ffd1a0fb578eb720f0979b174da0b5",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n1/run_15.parquet": "2a3f9d3d612576d112e56836e8a430e5e6e6ba16b54bdafa7105faff196c06f5",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n1/run_16.parquet": "ca146f94c3e3dcaa8cea2e3cc2d82eddc9cc8c514649a8295a81171cb71b8ff3",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n1/run_17.parquet": "9b5376048a54d63f9daff0376e413fddb32845949da2c96113f6fc9d01091b07",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n1/run_18.parquet": "98d6cc8538b150d42d0aced14695de563262a9ca7d323c12a183a22868e89a6e",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n1/run_19.parquet": "d16c70b0f39c4ae4d23b435ebfff6fe09dcd151710991709e01c9fc925189c94",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n1/run_1.parquet": "588becf7fcf8993944abcbba43f3c17ee431ed3522cf07bf76b42a56c6f8d332",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n1/run_20.parquet": "e1a9610e6d01cf8815fa27c720ed5198a4d982158e8356dce2a7742a8ddedc05",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n1/run_21.parquet": "fafcce01aa546b466c00194865d94a0c3ea0816eb78ac2522511ef64f58188f0",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n1/run_22.parquet": "23e4d05eb6b45124131bb72713c0528aaa516d0fff00b5252858d28cf88c3ce9",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n1/run_23.parquet": "d9142042b3cfa442b78ce7488e33ba3ef886b0e254b21368bcd35dc012be15ba",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n1/run_2.parquet": "61cbd62b70a444f0f626f066cb9c6926c794b4642546c80fe21eb7ae19578495",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n1/run_3.parquet": "fb26bd04076256fddd5abc34e820d32354d292b8d88de4c908631d9a5472c986",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n1/run_4.parquet": "7c49d57979d8b038b6e5d71e761ec3047e7f955317503db890d7c4556794345f",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n1/run_5.parquet": "af577d866a12bc3b8d62d0da18cfed386afc8947371b9969864a1b6df1befeff",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n1/run_6.parquet": "3c8b5c6d312e12b61ef4eeb22f494514581f207a6b2e425d241426e136d8b3d6",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n1/run_7.parquet": "a40ffe79525c796cbd68c62f544dad62ebf3541592c753f10c96467983921c54",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n1/run_8.parquet": "21c30d9b603a182453bb5821286cf7ff598c7a735d8cb590ce65c3011a6a98de",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/born/dense/summaries/bornvec24_n1/run_9.parquet": "b669e806a8fee13176f09ea44d54e1408106770211a74caf3469e54044a08106"
+  },
+  "test_files_sha256": {
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n0/run_0.parquet": "977f50570e4cc1e4854d37483a5ae756a37bd5be5e77635157bd5470ae476b10",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n0/run_10.parquet": "5cfb8416f65a6d649b1ac432e0afc024379f3fa6c540784242366fee44381dc6",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n0/run_11.parquet": "4269f20e280b9c1d9aa8697adb1815c5a97e25a1980cf5d60c79939c294c80dd",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n0/run_12.parquet": "0e5c152fe78445f517f068d59e0509610ef349a1626b846ea85c8e7f7cbd2c1b",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n0/run_13.parquet": "453716acac59464fdc52bc1013ff53485b9ca53b8cc2b211c9529fc6627e429b",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n0/run_14.parquet": "6d2e66f064a90d034c7cb8e60c8a2a2a41af5aa9fd36aa43d8f9b0612caa3376",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n0/run_15.parquet": "c0ba00213ac3824a9d215921ce70044617b5398f0f0a27277ed50b65e72ae41e",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n0/run_1.parquet": "976386f46f00c308a20f07c70164d6398354abb8f061db827f086f0ff888a77b",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n0/run_2.parquet": "455df184582756f778e764670f01cc812f2425750e163322b6bd077918f53fa3",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n0/run_3.parquet": "6b200fb4102d6a9fd10e0e883f076a1a5b6f937c85f3f8b687acf492c7af903d",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n0/run_4.parquet": "0219a345431829fd70faecaea7f00ae5880d6785c5b70bb412dfc54f829b2635",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n0/run_5.parquet": "303bfcfbaff6f87ad6e6f9c06914bcc3b06a0780602da4de156d2f284f6b1901",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n0/run_6.parquet": "4cde48e004e8850af75f9f3902d2aec21c919bec6a2d3c7823d766e5dc590824",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n0/run_7.parquet": "f654e571ad23474d706e3cc6f4cf173e0658139d73ed5b09a3f0be9a6809e378",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n0/run_8.parquet": "6d800ca99a9a2323475a72b7464bce6b4865ab293458662ddd36da4b6b031c9b",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n0/run_9.parquet": "64a44627747d4d9f1875c49d41ab2d7b7693e3d53af0f8e6053e0874795d267e",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n1/run_0.parquet": "8aa41ff991f04d31bd0a6998367fa4021bc2064fc893c371801accc2bf026a86",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n1/run_10.parquet": "6b9aa0807eeb79e975d113adc92a05705ef09c85e5b09173ef9ebc27b55cf0f0",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n1/run_11.parquet": "cc760b6a350c631fe39d230f0ab1af4ceee2c0ef7b3afbd0e5a0a8d393184a21",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n1/run_12.parquet": "ef1029619384a6256e90efe20a8a0bffa6b6b481e6f7ecabaad8a910fc63e9ea",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n1/run_13.parquet": "26f444ee53a5d22a478f13f2fa54f3f3ae91ef1c64359c914fd6d4f9eefab0d7",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n1/run_14.parquet": "d8bffd39b151191520bf988e27f374e05e818a284642dbbadf2f172d8015b2a6",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n1/run_15.parquet": "b9bd6b68cf8dfd30c051902209bfc2a20df5bbe815ef189e8357cdea55dd4bf5",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n1/run_1.parquet": "226377bf6d0be048c38d2b837e49ae4d10336a93028cca4637a59d7aa3a6c0dc",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n1/run_2.parquet": "b0deb8d7047f7c436fa107ad5733d19c47e1f83e971cf12a10705622bf714f65",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n1/run_3.parquet": "5ae688f74f682441989851e297297fbc0d114d7c14a81bff364c7bd6159f5514",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n1/run_4.parquet": "c76165ebe0273e3add74286c53234c56502c4f232ab922ac3cdc5841e1e00620",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n1/run_5.parquet": "53722057e2d6000322f794593ec2d49c520bf3e18475c49cd97f225588953fb7",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n1/run_6.parquet": "fae9cefaf48f10e5b59c73897591c96352c5fe317a9d98418fa884b412d368ff",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n1/run_7.parquet": "b6bf9784bddf9039f7c4bd7d685a0a5b531bc372d0fc258a6564da0fcd860958",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n1/run_8.parquet": "5795dc050cd22633ec90276da1fac81e9b258fde6d2f820b159980b689f22ba8",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/results/fold/events/summaries/f111_n1/run_9.parquet": "be8859f3a41ed0f1816b3f8e99544689e87e208b37187f8e3ce3ba7ded940648"
+  },
+  "reference_runs": 48,
+  "test_runs": 32,
+  "quantities": 17,
+  "quantities_of_the_full_list": 17,
+  "alpha": 0.05,
+  "familywise_z": 2.9738199012203106,
+  "within": 15,
+  "beyond": 2,
+  "result": "not accepted",
+  "missing": []
+ },
+ "quantities": [
+  {
+   "quantity": "stable",
+   "kind": "ratio",
+   "reference": 248.3992322765581,
+   "test": 248.24622919997447,
+   "rel_diff": -0.0006159563183081685,
+   "std_err": 0.00273434164953656,
+   "two_se": 0.00546868329907312,
+   "interval": [
+    -0.006084639617381289,
+    0.004852726980764951
+   ],
+   "verdict": "within"
+  },
+  {
+   "quantity": "central",
+   "kind": "ratio",
+   "reference": 80.54160502269886,
+   "test": 80.5280508581137,
+   "rel_diff": -0.00016828773875736597,
+   "std_err": 0.003885512168076867,
+   "two_se": 0.007771024336153734,
+   "interval": [
+    -0.0079393120749111,
+    0.007602736597396368
+   ],
+   "verdict": "within"
+  },
+  {
+   "quantity": "central_sumpt",
+   "kind": "ratio",
+   "reference": 477.9091481476422,
+   "test": 480.3645381866975,
+   "rel_diff": 0.0051377757646453494,
+   "std_err": 0.0053073594195076,
+   "two_se": 0.0106147188390152,
+   "interval": [
+    -0.00547694307436985,
+    0.01575249460366055
+   ],
+   "verdict": "within"
+  },
+  {
+   "quantity": "pt_1_2",
+   "kind": "ratio",
+   "reference": 29.131680595034613,
+   "test": 29.074510597516998,
+   "rel_diff": -0.0019624682253093087,
+   "std_err": 0.004357462311769038,
+   "two_se": 0.008714924623538076,
+   "interval": [
+    -0.010677392848847386,
+    0.006752456398228767
+   ],
+   "verdict": "within"
+  },
+  {
+   "quantity": "pt_2_5",
+   "kind": "ratio",
+   "reference": 27.8957015477241,
+   "test": 27.84981181755165,
+   "rel_diff": -0.001645046642542503,
+   "std_err": 0.004486016264295138,
+   "two_se": 0.008972032528590275,
+   "interval": [
+    -0.010617079171132778,
+    0.007326985886047773
+   ],
+   "verdict": "within"
+  },
+  {
+   "quantity": "pt_5_10",
+   "kind": "ratio",
+   "reference": 12.778455755914948,
+   "test": 12.786912504106834,
+   "rel_diff": 0.0006617973527804034,
+   "std_err": 0.005173965828826816,
+   "two_se": 0.010347931657653632,
+   "interval": [
+    -0.00968613430487323,
+    0.011009729010434035
+   ],
+   "verdict": "within"
+  },
+  {
+   "quantity": "pt_10_20",
+   "kind": "ratio",
+   "reference": 6.67730816931262,
+   "test": 6.715465179292153,
+   "rel_diff": 0.005714429978669194,
+   "std_err": 0.006527637607701943,
+   "two_se": 0.013055275215403886,
+   "interval": [
+    -0.007340845236734691,
+    0.01876970519407308
+   ],
+   "verdict": "within"
+  },
+  {
+   "quantity": "pt_20_50",
+   "kind": "ratio",
+   "reference": 3.1724579151050496,
+   "test": 3.2169968198036876,
+   "rel_diff": 0.014039242092566311,
+   "std_err": 0.009128636342636443,
+   "two_se": 0.018257272685272885,
+   "interval": [
+    -0.004218030592706574,
+    0.032296514777839194
+   ],
+   "verdict": "within"
+  },
+  {
+   "quantity": "pt_50_inf",
+   "kind": "ratio",
+   "reference": 0.8860010396075338,
+   "test": 0.8843539398423861,
+   "rel_diff": -0.0018590268989722278,
+   "std_err": 0.014910323771702776,
+   "two_se": 0.029820647543405552,
+   "interval": [
+    -0.03167967444237778,
+    0.027961620644433326
+   ],
+   "verdict": "within"
+  },
+  {
+   "quantity": "eta_0_0.5",
+   "kind": "ratio",
+   "reference": 21.62723819474892,
+   "test": 21.84120546869907,
+   "rel_diff": 0.009893416441961648,
+   "std_err": 0.008096680838901955,
+   "two_se": 0.01619336167780391,
+   "interval": [
+    -0.006299945235842262,
+    0.026086778119765557
+   ],
+   "verdict": "within"
+  },
+  {
+   "quantity": "eta_0.5_1",
+   "kind": "ratio",
+   "reference": 19.980798912835738,
+   "test": 20.062957665075945,
+   "rel_diff": 0.004111885245360662,
+   "std_err": 0.007180939807010056,
+   "two_se": 0.014361879614020112,
+   "interval": [
+    -0.010249994368659449,
+    0.018473764859380775
+   ],
+   "verdict": "within"
+  },
+  {
+   "quantity": "eta_1_1.5",
+   "kind": "ratio",
+   "reference": 16.864592746533983,
+   "test": 16.830761143775906,
+   "rel_diff": -0.00200607291658617,
+   "std_err": 0.0076230002463371395,
+   "two_se": 0.015246000492674279,
+   "interval": [
+    -0.017252073409260448,
+    0.01323992757608811
+   ],
+   "verdict": "within"
+  },
+  {
+   "quantity": "eta_1.5_2.5",
+   "kind": "ratio",
+   "reference": 22.06897516858023,
+   "test": 21.79312658056278,
+   "rel_diff": -0.012499383678231578,
+   "std_err": 0.007603371097005094,
+   "two_se": 0.015206742194010189,
+   "interval": [
+    -0.027706125872241767,
+    0.0027073585157786108
+   ],
+   "verdict": "within"
+  },
+  {
+   "quantity": "eta_2.5_4",
+   "kind": "ratio",
+   "reference": 11.705729936189915,
+   "test": 11.628059632812397,
+   "rel_diff": -0.006635237939104458,
+   "std_err": 0.01021030443647024,
+   "two_se": 0.02042060887294048,
+   "interval": [
+    -0.02705584681204494,
+    0.013785370933836022
+   ],
+   "verdict": "within"
+  },
+  {
+   "quantity": "eta_4_inf",
+   "kind": "ratio",
+   "reference": 3.101955296010921,
+   "test": 3.053621961462383,
+   "rel_diff": -0.015581570311697863,
+   "std_err": 0.012762589317160952,
+   "two_se": 0.025525178634321903,
+   "interval": [
+    -0.04110674894601977,
+    0.00994360832262404
+   ],
+   "verdict": "within"
+  },
+  {
+   "quantity": "cross_section_per_run",
+   "kind": "given",
+   "reference": null,
+   "test": null,
+   "rel_diff": 1.544107,
+   "std_err": 0.026892,
+   "two_se": 0.053784,
+   "interval": [
+    1.4903229999999998,
+    1.597891
+   ],
+   "verdict": "beyond"
+  },
+  {
+   "quantity": "merging_survival_per_run",
+   "kind": "given",
+   "reference": null,
+   "test": null,
+   "rel_diff": 0.011593,
+   "std_err": 0.002782,
+   "two_se": 0.005564,
+   "interval": [
+    0.006028999999999999,
+    0.017157
+   ],
+   "verdict": "beyond"
+  }
+ ]
+}

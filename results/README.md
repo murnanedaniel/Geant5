@@ -340,3 +340,17 @@ Page: `docs/benchmarks/generation_folding.md`. Job scripts: `bench/jobs/generati
 | 63009542 | regular, 2 | 16 runs of 7,000 events for 111, 211, 121 and 221 on each node (`runs`, `signs`, `gate_*_pilot.json`). Slurm shows it as failed: five runs ended with a segmentation fault |
 
 `evaluate.py` makes `summary.json` and `evaluate.txt`. `prediction.py` was committed before the first run, `paper_estimates.py` holds the estimates for options that were not run.
+
+## generation-bounds-2026-12-11
+
+Page: `docs/benchmarks/generation_bounds.md`. First look at the excess above the bounds of the event generation, from the logs and events of earlier jobs. No new job yet.
+
+| File | Content |
+|---|---|
+| `first_look.txt` | output of all programs below |
+| `collect_logs.py`, `counters_*.json` | accepted events, trial points and points above the bound per channel, from the channel logs of the production (job 62992446) and the pilot (job 63009542) |
+| `excess_from_logs.py`, `let_through.py` | excess per process from these counters and the grid files |
+| `signs_per_run.py`, `signs_per_run.jsonl`, `combine_signs.py` | signs per multiplicity of 587 runs, and the sum over the independent ones |
+| `signed_grids.py`, `compare_grids.py` | signed cross-sections of the grid steps, comparison of two grid files |
+| `gate_pilot_vs_prod.json` | merged events of the pilot without folding against production. The cross-section in it isn't corrected for the number of requested events: divide the ratio by 2.5 |
+| `prediction.py` | prediction before the first job |
