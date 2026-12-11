@@ -1,5 +1,8 @@
 # Folding against negative weights
 
+**Closed on 2026-12-11: folding is not adopted.** The gain is at most about 5% in effective events for the whole chain, about two standard errors. It rests on a projection to the
+grids of the production, and no folded setting passed the physics gate. A larger physics test isn't planned.
+
 WP3, a study approved by the PI on 2026-12-10. Nothing here changes the production or the official total. The prediction below was committed before
 the first run with folding.
 
@@ -86,25 +89,27 @@ What ran differently:
 
 ## Result
 
-With the cost of our production grids, 121 and 221 lower the figure of merit by about 5%, at two standard errors. 211 doesn't help. Two seeds are left out of every setting (see [the fault](#a-fault-in-the-pilot)).
+If the CPU ratios of the pilot also hold for our production grids, 121 and 221 lower the figure of merit by about 5%, at two standard errors. 211 doesn't help. Two seeds are left out of every setting (see [the fault](#a-fault-in-the-pilot)).
 
-| Setting | Merged events | f after merging | Negative S | Negative H | Power | CPU per event, against 111 |
-|---|---|---|---|---|---|---|
-| 111 | 98,546 | 33.69 ± 0.15% | 12.3% | 21.4% | 0.106 | 1 |
-| 211 | 99,982 | 32.96 ± 0.15% | 10.2% | 22.7% | 0.116 | 1.63 |
-| 121 | 99,963 | 32.33 ± 0.15% | 8.3% | 24.1% | 0.125 | 1.62 |
-| 221 | 101,505 | 31.27 ± 0.15% | 6.7% | 24.5% | 0.140 | 2.46 |
+| Setting | Merged events | f after merging | Negative S | Negative H | Power | CPU per event, against 111 | Pilot as it ran, node-ms per event |
+|---|---|---|---|---|---|---|---|
+| 111 | 98,546 | 33.69 ± 0.15% | 12.3% | 21.4% | 0.106 | 1 | 11.3 |
+| 211 | 99,982 | 32.96 ± 0.15% | 10.2% | 22.7% | 0.116 | 1.63 | 30.4 |
+| 121 | 99,963 | 32.33 ± 0.15% | 8.3% | 24.1% | 0.125 | 1.62 | 42.6 |
+| 221 | 101,505 | 31.27 ± 0.15% | 6.7% | 24.5% | 0.140 | 2.46 | 46.3 |
 
 Folding removes negative S events, as expected. The share of negative H events rises, because fewer events are left.
+The columns for S and H count all runs that ended well, also the two seeds, because the matching wasn't saved per seed. Their sum agrees with f within 0.1 points.
+The last column has the whole time of the two packs with the pilot grids, also the failed runs. Most of the rise comes from waiting 30 minutes before a stuck run was ended, so we compare the CPU time.
 
 | Setting | Generation at production grids, node-ms | Figure of merit | Against 111 | Predicted | Generation at which the setting breaks even |
 |---|---|---|---|---|---|
 | 111 | 23.5 (measured, job 62992446) | 1230 | | | |
-| 211 | 38 | 1253 | +2 ± 3% | -1% | 35 |
-| 121 | 38 | 1164 | -5 ± 2% | -1% | 46 |
+| 211 | 38 | 1253 | +2 ± 3% | -1% | 36 |
+| 121 | 38 | 1164 | -5 ± 3% | -1% | 46 |
 | 221 | 58 | 1178 | -4 ± 2% | +2% | 65 |
 
-The errors are statistical, from f. For the folded settings the generation cost is an estimate: the measured cost of 111 times the ratio of the CPU times per event in the pilot. It assumes that this ratio is the same for grids of production accuracy, which we haven't measured.
+The errors are statistical. They come from bootstrap samples of the 30 seeds, the same seeds for all settings. For the folded settings the generation cost is an estimate: the measured cost of 111 times the ratio of the CPU times per event in the pilot. It assumes that this ratio is the same for grids of production accuracy, which we haven't measured.
 
 - The ratio of the pack times is smaller and would give a gain of 11% for 221. We don't use it: the short packs left a third of the node idle with 111 and less with folding.
   The CPU time in the production layout corresponds to about 90% of the node.
@@ -119,13 +124,13 @@ For some bins we list the effective number of events in the pilot samples, about
 | Quantity | Bin | Effective, 111 | 121 | 221 | Cost, 121 | Cost, 221 |
 |---|---|---|---|---|---|---|
 | Top pT | below 50 GeV | 1531 | 1930 | 2197 | -11 ± 6% | -9 ± 6% |
-| Top pT | 100 to 150 GeV | 2814 | 3211 | 3862 | -1 ± 5% | -5 ± 4% |
-| Top pT | 200 to 300 GeV | 1135 | 1491 | 1446 | -14 ± 6% | +2 ± 8% |
-| HT | 100 to 200 GeV | 1798 | 2159 | 2379 | -6 ± 5% | -2 ± 5% |
+| Top pT | 100 to 150 GeV | 2814 | 3211 | 3862 | -1 ± 5% | -5 ± 3% |
+| Top pT | 200 to 300 GeV | 1135 | 1491 | 1446 | -14 ± 7% | +2 ± 5% |
+| HT | 100 to 200 GeV | 1798 | 2159 | 2379 | -6 ± 5% | -2 ± 7% |
 | HT | 300 to 500 GeV | 3710 | 4468 | 5272 | -6 ± 4% | -8 ± 4% |
-| HT | 500 to 800 GeV | 1352 | 1517 | 1604 | 0 ± 7% | +10 ± 8% |
+| HT | 500 to 800 GeV | 1352 | 1517 | 1604 | 0 ± 10% | +10 ± 7% |
 | Jets | 3 | 1581 | 1746 | 2102 | +2 ± 6% | -2 ± 6% |
-| Jets | 6 or more | 3230 | 3821 | 4595 | -5 ± 4% | -9 ± 4% |
+| Jets | 6 or more | 3230 | 3821 | 4595 | -5 ± 5% | -9 ± 4% |
 
 The power itself falls by a factor of two to three towards high HT and many jets. The gain from folding shows no clear trend with any of the three quantities at this precision.
 
@@ -135,15 +140,15 @@ We compared each setting with the 111 arm by decision [0007](../decisions/0007-g
 
 | Setting | Within two standard errors | Beyond |
 |---|---|---|
-| 211 | 16 of 17 | merging survival +1.46 ± 0.30% |
+| 211 | 16 of 17 | merging survival +1.46 ± 0.28% |
 | 121 | 16 of 17 | merging survival +1.44 ± 0.31% |
-| 221 | 15 of 17 | merging survival +3.00 ± 0.35%, particles with pT of 20 to 50 GeV -2.2 ± 1.1% |
+| 221 | 15 of 17 | merging survival +3.00 ± 0.38%, particles with pT of 20 to 50 GeV -2.2 ± 1.1% |
 
 - The merging survival counts events without their sign. Folding writes fewer pairs of positive and negative S events, so the mixture of types changes and this count has to move.
-  The signed count per requested event rises by 18.3 ± 1.6% for 221. From the absolute cross-sections of the grid step we expect 18.5%. The merged cross-section agrees with 111 within its error of 1.4%.
+  The signed count per requested event rises by 18.3 ± 1.3% for 221. From the absolute cross-sections of the grid step we expect 18.5%. The merged cross-section agrees with 111 within its error of 1.1%. Neither shows that the shapes are the same.
 - The shift of the particles between 20 and 50 GeV is 2.04 standard errors. One such value among 15 is not unusual, but this sample can't exclude a real shift of one to two percent.
 
-Whether the rule should use the signed survival for a setting like this is a decision for the PI. The cross-section already contains the same information.
+The survival errors come from pairs of runs with the same seed. Whether the rule should use the signed survival for a setting like this is a decision for the PI. The cross-section already contains the same information.
 
 ## A fault in the pilot
 
@@ -156,10 +161,11 @@ Five of the 96 runs with folding ended with a segmentation fault, always with on
 Checks on single channel jobs: the unmodified process crashes in the same way, with and without the copied Born evaluations. With the bound of the production grids all the failed jobs end well.
 In 15 other folded jobs, the events of the patched, the unpatched and the unmodified build are identical.
 
-Production can't reach this path, because all its bounds are positive. In the three channels it never generates a virtual event, which is MadGraph's own behaviour and concerns about 0.04% of the absolute cross-section.
+The grids we use in production can't reach this path: all 498 bounds in the two process files we looked at are positive. In the three channels production never generates a virtual event
+([generation page](generation.md#channels-without-virtual-events)).
 
-About 0.03 to 0.04% of the parton events of the folded settings come from the faulty path. This is small against the statistical errors above.
-`gen_fold_grids.sh` now starts the bound from the first grid step, and `gen_fold_process.sh` refuses grids with a zero bound. `gen_run.sh` ends a run 30 s after a channel job has failed.
+We estimate that 0.03 to 0.04% of the parton events of the folded settings come from the faulty path. This is small against the statistical errors above.
+`gen_fold_grids.sh` now starts the bound from the first grid step, and `gen_fold_process.sh` refuses grids with a zero bound. For packs on the plan line `#end_failed`, `gen_run.sh` ends a run 30 s after a channel job has failed.
 
 ## The accuracy of the grids matters for the cost
 
@@ -174,8 +180,8 @@ An event above its bound is written too rarely. So the cheaper grids can distort
 
 ## Other options against negative weights, on paper
 
-None of these was run. MC@NLO-Delta and Born spreading are for the PI to decide about. We scaled published reductions to our sample, separately for each parton multiplicity
-(`results/generation-folding-2026-12-10/paper_estimates.py`). The published processes and cuts differ from ours, so the figures show the size of a possible gain and no more.
+None of these was run. MC@NLO-Delta and Born spreading are for the PI to decide about. We scaled published reductions to our sample, separately for each parton multiplicity, and for the last row in total
+(`results/generation-folding-2026-12-10/paper_estimates.py`). We assumed that the signed cross-section of every multiplicity stays and that the CPU factors carry over. The published processes and cuts differ from ours, so the figures show the size of a possible gain and no more.
 
 | Option | f, scaled | Generation, against now | Figure of merit | Change |
 |---|---|---|---|---|
@@ -183,7 +189,7 @@ None of these was run. MC@NLO-Delta and Born spreading are for the PI to decide 
 | MC@NLO-Delta | 20% to 25% | 2 to 3 | 440 to 690 | -65% to -46% |
 | MC@NLO-Delta with folding 221 | 18% | 6 to 9 | 600 to 770 | -53% to -39% |
 | Born spreading | 32% | 1.1 to 1.3 | 1060 to 1090 | -17% to -14% |
-| All options of the new version, without Delta | 19% | 3.6 | 500 | -60% |
+| All options of the new version, without Delta | 20% | 3.6 | 550 | -57% |
 
 ### MC@NLO-Delta
 
@@ -208,7 +214,7 @@ So it acts on S events only, like folding, and the same floor of 28.5% holds.
 
 ### The new version as a whole
 
-The same paper has sums over emission histories and over FKS sectors, which lower f further. With all options except Delta the negative fraction of merged W + jets falls from 14.3% to 8.6%
+The same paper has sums over emission histories and over FKS sectors, which lower f further. The baseline of the paper is the new version with these options off. With all options except Delta the negative fraction of merged W + jets falls from 14.3% to 8.6%
 at our merging scale of 40 GeV, for four times the CPU. Our f is more than twice as large, and we assumed the same relative reduction. So the last row of the table is the least certain one.
 The new version also has a faster FxFx clustering. That was most of the CPU in their example and is about 4% of ours (job 62969557).
 

@@ -1,6 +1,6 @@
 """Figure of merit of options that were not run, scaled from published tables to our merged sample.
 
-Per parton multiplicity the published change is applied to our fractions (gen_sh_merged.py, job 62992446). The signed
+Per parton multiplicity the published change is applied to our fractions (gen_sh_merged.py, job 62992446); the last row uses the total. The signed
 cross-section of a multiplicity stays, so its number of events scales with (1 - 2 f) / (1 - 2 f_new).
 """
 REST, GEN = 93.8 + 13.5, 23.5
@@ -44,4 +44,6 @@ def only_s(i, s, h):  # the share of negative S events becomes b s; H events sta
 
 row("Born spreading", only_s, [1.1, 1.3])
 # the same table: all options without Delta, merging scale 40 GeV, total f 14.3% -> 8.6%, CPU per merged event 774/190 * 42.4/47.4
-row("all options of the new version without Delta", lambda i, s, h: (s + h) * 8.6 / 14.3, [774 / 190 * 42.4 / 47.4])
+# the paper's baseline is the new implementation with the options off; the change is applied to the total f, not per multiplicity
+f_new = f0 * 8.6 / 14.3
+row("all options of the new version without Delta", lambda i, s, h: f_new, [774 / 190 * 42.4 / 47.4])

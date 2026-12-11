@@ -71,14 +71,16 @@ fi
 
 t_gen0=$(now)
 # MadGraph can wait for ever: when a channel job could not start, and after a channel job failed (it then writes "Stop all computation", ends
-# its other jobs and does not exit). Such a run is ended 30 s after that line. A run without a new log line for G5_GEN_STALL seconds (the
-# longest silence of a good run is below 10 minutes) is ended too. Both go the way of a failed run.
+# its other jobs and does not exit). A run without a new log line for G5_GEN_STALL seconds (the longest silence of a good run is below
+# 10 minutes) is ended, and goes the way of a failed run. With a file END_FAILED in the directory above the run's out dir, a run is
+# also ended 30 s after a failed channel job, if it still runs then.
 ( while sleep 20; do
     [ -f "$out/mg.log" ] || continue
     why=""
-    if grep -q "Stop all computation" "$out/mg.log"; then why="a channel job failed, run ended: $(grep -m 1 -o '[^ ]* [^ ]* [FB] [0-9]* [0-9]* launch ends with.*' "$out/mg.log")"; sleep 30
+    if [ -e "$(dirname "$out")/END_FAILED" ] && grep -q "Stop all computation" "$out/mg.log"; then why="a channel job failed, run ended: $(grep -m 1 -o '[^ ]* [^ ]* [FB] [0-9]* [0-9]* launch ends with.*' "$out/mg.log")"; sleep 30
     elif [ $(( $(date +%s) - $(stat -c %Y "$out/mg.log") )) -gt "${G5_GEN_STALL:-1800}" ]; then why="no log line for ${G5_GEN_STALL:-1800} s, run ended"; fi
     [ -n "$why" ] || continue
+    kill -0 -- "-$(cat "$work/pgid")" 2>/dev/null || break
     echo "$why" > "$out/stalled.txt"; kill -KILL -- "-$(cat "$work/pgid")"; break
   done ) &
 watch=$!

@@ -18,9 +18,9 @@ sp=/spack/opt/spack/linux-x86_64
 mkdir -p "$work" "$out"
 
 arm() {
-    local v name="${1%%:*}" fold acc w="$work/${1%%:*}" t0 t1 rc n
+    local v name="${1%%:*}" fold acc w t0 t1 rc n
     fold="$(echo "$1" | cut -d: -f2)"; acc="$(echo "$1" | cut -d: -f3)"
-    mkdir -p "$w" && cd "$w" && tar --no-same-owner -xzf "$src" || return 1
+    w="$(mktemp -d "$work/$name.XXXXXX")" && cd "$w" && tar --no-same-owner -xzf "$src" || return 1
     export HOME="$w"
     local proc="$w/madgraph_process" c cfg
     c="$proc/Cards/run_card.dat"; cfg="$proc/Cards/amcatnlo_configuration.txt"
@@ -46,8 +46,12 @@ arm() {
         fi
         echo "$n" >> "$w/channels.txt"
     done
-    # Finished channels of earlier runs of this setting; a later file of the list does not replace a channel of an earlier one.
+    [ -s "$w/channels.txt" ] || { echo "$name: no channel to run" >&2; return 1; }
+    # Finished channels of earlier runs of this setting (the run card in the file has to name the same folding; its req_acc is written down); a later file of the list does not replace a channel of an earlier one.
     for f in ${G5_FOLD_DONE:-}; do
+        tar -xzOf "$f" madgraph_process/Cards/run_card.dat > "$w/card.txt" 2>/dev/null && grep -qE "^ ${fold//,/, } = folding" "$w/card.txt" \
+            || { echo "$name: $f has no run card with folding $fold" >&2; return 1; }
+        acc_done="$(sed -n -E 's/^ *(\S+) = req_acc .*/\1/p' "$w/card.txt")"
         tar -tzf "$f" | sed -n 's#.*SubProcesses/\(P[^/]*/GF[^/]*\)/res_1.dat$#\1#p' | while read -r n; do
             [ -f "$proc/SubProcesses/$n/res_1.dat" ] || echo "madgraph_process/SubProcesses/$n"
         done > "$w/take.txt"
@@ -55,7 +59,7 @@ arm() {
         [ ! -s "$w/take.txt" ] || tar --no-same-owner -xzf "$f" -C "$w" --wildcards -T <(sed 's#$#/*#' "$w/take.txt") || return 1
         # MadGraph copies the log of every channel into one file. Where the log was not saved, a note takes its place.
         while read -r n; do [ -f "$w/$n/log_MINT1.txt" ] || echo "log not kept, see $(basename "$f")" > "$w/$n/log_MINT1.txt"; done < "$w/take.txt"
-        sed "s#^madgraph_process/SubProcesses/##; s#\$# $(basename "$f" .tgz)#" "$w/take.txt" >> "$out/$name.sources.txt"
+        sed "s#^madgraph_process/SubProcesses/##; s#\$# $(basename "$f" .tgz) req_acc $acc_done#" "$w/take.txt" >> "$out/$name.sources.txt"
     done
     rm -f "$proc/RunWeb" "$proc/SubProcesses/job_status.pkl"
     t0=$(date +%s)
@@ -88,12 +92,18 @@ print(json.dumps({"arm": name, "folding": fold, "req_acc": float(acc), "channels
                   "cpu_s": cpu, "longest_channel_s": longest, "wall_s": int(wall), "cpu_s_by_task": tasks}, indent=1))
 sys.exit(1 if missing else 0)
 PY
+    # Every channel needs a finite positive bound for the virtual part.
+    for n in $(cat "$w/channels.txt"); do
+        awk '$1 == "MAX" && NF == 2 {v = $2} END {exit !(v > 0 && v < 1e30)}' "$proc/SubProcesses/$n/mint_grids" || { echo "$name $n: no positive bound for the virtual part" >&2; return 1; }
+    done
     cd "$w" && tar -czf "$out/grids_$name.tgz" madgraph_process/Cards madgraph_process/Events madgraph_process/SubProcesses/job_status.pkl madgraph_process/SubProcesses/res_1.txt \
         $(cd "$w" && ls madgraph_process/SubProcesses/P*/GF*/{mint_grids,grid.MC_integer,res_0*,res_1*,results.dat,input_app.txt}) || return 1
     cd / && rm -rf "$w"
     echo "$(date -u +%T) UTC $name done"
 }
 
+[ "$(printf '%s\n' "$@" | cut -d: -f1 | sort | uniq -d | wc -l)" = 0 ] || { echo "two arms with the same name" >&2; exit 2; }
+for a in "$@"; do [[ "$a" =~ ^[A-Za-z0-9_]+:[1248],[1248],[1248]:[0-9.]+$ ]] || { echo "arm $a: wrong format" >&2; exit 2; }; done
 pids=(); fail=0
 for a in "$@"; do arm "$a" & pids+=($!); done
 for p in "${pids[@]}"; do wait "$p" || fail=1; done

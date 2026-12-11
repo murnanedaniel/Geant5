@@ -8,11 +8,12 @@ tar --no-same-owner -xzf "$proc" -C "$w"
 rm -f "$w"/madgraph_process/SubProcesses/P*/GF*/{mint_grids,grid.MC_integer,res_0*,res_1*,results.dat} "$w"/madgraph_process/SubProcesses/{job_status.pkl,res_1.txt}
 tar --no-same-owner -xzf "$grids" -C "$w"
 cd "$w/madgraph_process"
-n=0; for p in SubProcesses/P*/; do for c in $(head -1 "$p/channels.txt"); do
+n=0; for p in SubProcesses/P*/; do [ -s "$p/channels.txt" ] || { echo "$p: no channel list"; exit 1; }; for c in $(head -1 "$p/channels.txt"); do
     # the last MAX line is the bound of the virtual part
-    awk '$1 == "MAX" && NF == 2 {v = $2} END {exit !(v > 0)}' "$p/GF$c/mint_grids" || { echo "$p GF$c: no positive bound for the virtual part"; exit 1; }
+    awk '$1 == "MAX" && NF == 2 {v = $2} END {exit !(v > 0 && v < 1e30)}' "$p/GF$c/mint_grids" || { echo "$p GF$c: no positive bound for the virtual part"; exit 1; }
     n=$((n + 1)); [ -s "$p/GF$c/mint_grids" ] && [ -s "$p/GF$c/grid.MC_integer" ] && [ -s "$p/GF$c/res_1.dat" ] || { echo "$p GF$c: no finished grids"; exit 1; }
 done; done
+[ "$n" -gt 0 ] && [ "$n" = "$(ls -d SubProcesses/P*/GF*/ | wc -l)" ] || { echo "$n channels in the lists, other number of directories"; exit 1; }
 [ -s SubProcesses/job_status.pkl ] || { echo "no job status"; exit 1; }
 echo "$n channels with grids; $(grep -E '= (folding|req_acc) ' Cards/run_card.dat | tr -s ' ' | tr '\n' ';')"
 cd "$w" && tar -czf "$out.part" madgraph_process && mv "$out.part" "$out"

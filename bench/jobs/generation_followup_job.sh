@@ -54,7 +54,8 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
                 rm -rf "$fd/base_$label"; ( exit $rc ) ;;
         fold)   # process "#tarball <label>" (built on this node) with the grids and cards of a folding setting laid over it
                 # (gen_fold_grids.sh, file <rest>): result /tmp/g5flags_$USER/<label>.tgz, for later steps of the same node
-                bash "$gen/gen_fold_process.sh" "$tb" "$(eval echo "$rest")" "/tmp/g5flags_$USER/$label.tgz" > "$res/$label.node$idx.log" 2>&1 < /dev/null ;;
+                rm -f "/tmp/g5flags_$USER/$label.tgz"   # no file of an earlier step may stand in for this one
+                bash "$gen/gen_fold_process.sh" "$tb" "${rest/\$G5_FOLD_GRIDS/${G5_FOLD_GRIDS:?}}" "/tmp/g5flags_$USER/$label.tgz" > "$res/$label.node$idx.log" 2>&1 < /dev/null ;;
         profile) # profile by function of the process of "#tarball <label>", recompiled with the flags in <rest>
                 PROF_ID="$idx" PROF_OUT="$outroot/$label" bash "$repo/bench/jobs/generation_profile_job.sh" "$tb" "$res/$label" "$rest" \
                     > "$res/$label.log" 2>&1 < /dev/null ;;
@@ -65,7 +66,7 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
         # "#fold_checks <labels>": signs by event type, and top pT, HT and jets per event, before the HepMC files are dropped
         if [ "$rc" = 0 ] && sed -n 's/^#fold_checks //p' "$gen/$plan" | tr ' ' '\n' | grep -qx "$label"; then
             bash "$gen/gen_fold_checks.sh" "$outroot/$label" "$res/checks/$label" > "$res/${label}_checks.log" 2>&1 < /dev/null \
-                || echo "$label checks" >> "$res/FAILED"
+                || { rc=5; echo "$label checks" >> "$res/FAILED"; }   # the HepMC files stay, no summaries below
         fi
         # "#summarise <labels>": per-event summaries for the physics gate (bench/gate/gen_event_summary.py) in
         # $res/summaries/<label>, after the timed step. The HepMC file of a run is dropped once its summary holds as
@@ -85,6 +86,8 @@ export end gen plan res tarball outroot repo
 # "#after_timing <seconds needed> pack <label> ..." are steps that follow the timing on its node.
 for lab in $(sed -n 's/^#keep_lhe //p' "$gen/$plan"); do mkdir -p "$outroot/$lab" && touch "$outroot/$lab/KEEP_LHE"; done
 for lab in $(sed -n 's/^#keep_logs //p' "$gen/$plan"); do mkdir -p "$outroot/$lab" && touch "$outroot/$lab/KEEP_LOGS"; done
+# Plan lines "#end_failed <label> ...": runs of these packs end soon after a failed channel job (gen_run.sh).
+for lab in $(sed -n 's/^#end_failed //p' "$gen/$plan"); do mkdir -p "$outroot/$lab" && touch "$outroot/$lab/END_FAILED"; done
 # Plan lines "#mlparams <label> NAME=VALUE ..." set MadLoop parameters for the runs of a pack (or of one side of a
 # timing2 step, label <label>_a or <label>_b).
 sed -n 's/^#mlparams //p' "$gen/$plan" | while read -r lab kv; do
