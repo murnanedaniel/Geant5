@@ -7,12 +7,14 @@ Per run, from runs/<id>/ and summaries_cand/ of the batch: ddsim ended with code
 in the Geant4 file; window.json and pandora_slices.json count the events that went through; the summary has every event once, no missing value,
 the generator events of the reference, the record of the tables it was made from, and is no outlier against the reference (6 standard errors, as there).
 The logs of the chain are searched for write errors. What can't be repeated: reading every table in full. event_summary.py read the columns it
-needs from all of these tables when it made the summary.
+needs from its tables when it made the summary. The tables that it doesn't read (particles_full, generator_particles) leave no record here. No quantity of the
+gate comes from them.
 """
 import argparse, glob, gzip, json, os, sys
 import pyarrow.parquet as pq
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from check_outputs import ERR, TABLES, WATCH, scan
+from check_outputs import ERR, WATCH, scan
+from event_summary import READS
 
 
 def main():
@@ -39,7 +41,7 @@ def main():
                     bad.append(tag + ": event counts %s %s %s %s" % (j["events_in_file"], w["events"], q["n_input_entries"], q["n_events"]))
                 path = "%s/summaries_cand/run_%d.parquet" % (b, r)
                 made = json.loads((pq.read_schema(path).metadata or {}).get(b"g5_inputs", b"{}"))
-                missing = [t for t in TABLES if not any(t in k.replace(".", "/").split("/") for k in made)]
+                missing = [t for t in READS if not any(t in k.replace(".", "/").split("/") for k in made)]
                 if missing:
                     bad.append("%s: the summary has no record of %s, only of %s" % (tag, missing, sorted(made)[:3]))
                 s, ref = (pq.read_table(x).to_pandas().sort_values("gen_event").reset_index(drop=True) for x in (path, "%s/run_%d.parquet" % (a.ref_summaries, r)))
