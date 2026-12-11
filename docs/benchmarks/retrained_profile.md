@@ -1,7 +1,7 @@
 # New compiler profile, longer runs and the constant field
 
 **Geant4 takes 89.3 node-ms per event with a new compiler profile and the constant field, 5.1% less than before in the same jobs. The 1,024 events of the identity test are bit-identical. With 2,048 events per process it
-takes 87.7, which is a measured option and not the official figure.**
+takes 87.7, which is a measured option and not the official figure. Since then [single events](single_events.md) brought the official figure to 87.6.**
 
 WP2, started on 2026-12-11. Changes to Geant4 that should keep every event bit-identical. The official figure before them is
 93.8 node-ms per event ([timing](window_timing.md)). The prediction and the rules below date from before the first job, except for rules 7 and 8 and the paragraph on files in memory. Those were added while the first job ran, before any long pool.
@@ -152,7 +152,7 @@ Base agrees with the official 93.8 within 0.4%. The new profile saves 3.3 node-m
 - The idle time at the end doesn't halve. The batches of Geant4 are a likely cause. It gives the events to the threads in batches, and the default batch is the square root of the events per thread. That is 8 events in the shorter
   runs and 11 in the longer ones. The number of events of every thread fits these batches in all pools. A thread that takes the last batch works up to three minutes longer than the others.
 - With the measured times per event, a [calculation of the schedule](https://github.com/murnanedaniel/Geant5/blob/main/results/retrained-profile-2026-12-11/schedule.py) gives 2.4 to 2.8 node-ms of idle time with the default batches. The measured value is 2.9. With single events it gives about 0.65. So `/run/eventModulo 1` could save
-  about 2 node-ms without longer runs. This is an estimate from a model, and the test with single events has to show whether the batches are the cause. Threads run faster while their neighbours on the same core are idle, so the real saving is smaller. The events also have to stay identical.
+  about 2 node-ms without longer runs. This is an estimate from a model, and the test with single events has to show whether the batches are the cause. Threads run faster while their neighbours on the same core are idle, so the real saving is smaller. The events also have to stay identical. [That test](single_events.md) has since been made. It saves 1.4 node-ms, and single events are now the official setting.
 
 The second half of a 2,048-event run has the same input events as the first. Away from the end of the run both halves take the same CPU time, with ratios of 0.999 to 1.003 per 256 events. The last events
 of every run are cheaper, because half of the threads on their cores have no work. All steps, tracks and hits double from 1,024 to 2,048 events within 0.5%.
