@@ -12,10 +12,10 @@
 #tarball o3 $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
 #tarball born $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
 #tarball bornvec $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
-#tarball o3_r0 /tmp/g5flags_$USER/o3.tgz
-#tarball born_r0 /tmp/g5flags_$USER/born.tgz
-#tarball born_r1 /tmp/g5flags_$USER/born.tgz
-#tarball bornvec_r1 /tmp/g5flags_$USER/bornvec.tgz
+#tarball o3_r0 $G5_FLAGS_DIR/o3.tgz
+#tarball born_r0 $G5_FLAGS_DIR/born.tgz
+#tarball born_r1 $G5_FLAGS_DIR/born.tgz
+#tarball bornvec_r1 $G5_FLAGS_DIR/bornvec.tgz
 #keep_logs o3_r0 born_r0 born_r1 bornvec_r1
 #keep_lhe o3_r0 born_r0 born_r1 bornvec_r1
 #summarise o3_r0 born_r0 born_r1 bornvec_r1

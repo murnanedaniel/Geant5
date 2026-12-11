@@ -51,8 +51,8 @@
 #tarball timing2_ev7000_a $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
 #tarball timing2_ev7000_b $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr8.tgz
 #tarball screen_collier $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
-#tarball screen_o3 /tmp/g5flags_$USER/o3.tgz
-#tarball screen_o3lto /tmp/g5flags_$USER/o3lto.tgz
+#tarball screen_o3 $G5_FLAGS_DIR/o3.tgz
+#tarball screen_o3lto $G5_FLAGS_DIR/o3lto.tgz
 #mlparams screen_collier MLReductionLib=7|6|1
 #keep_logs screen_collier screen_o3 screen_o3lto
 #keep_lhe screen_collier screen_o3 screen_o3lto

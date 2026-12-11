@@ -1,0 +1,39 @@
+# Folding pilot, step 2 (docs/benchmarks/generation_folding.md): 16 runs of 16 cores with 7,000 events for four settings, the same
+# seeds for all settings of a node, opposite order on the two nodes. Grids: gen_fold_grids.sh, in $G5_FOLD_GRIDS.
+0 900 flags born -O3 -march=znver3 -ffp-contract=off
+1 900 flags born -O3 -march=znver3 -ffp-contract=off
+0 300 fold f111 $G5_FOLD_GRIDS/grids_f111.tgz
+0 300 fold f211 $G5_FOLD_GRIDS/grids_f211.tgz
+0 300 fold f121 $G5_FOLD_GRIDS/grids_f121.tgz
+0 300 fold f221 $G5_FOLD_GRIDS/grids_f221.tgz
+1 300 fold f111 $G5_FOLD_GRIDS/grids_f111.tgz
+1 300 fold f211 $G5_FOLD_GRIDS/grids_f211.tgz
+1 300 fold f121 $G5_FOLD_GRIDS/grids_f121.tgz
+1 300 fold f221 $G5_FOLD_GRIDS/grids_f221.tgz
+0 3000 pack f111_n0 16 16 7000 91000003 600 50 1 16
+0 3600 pack f211_n0 16 16 7000 91000003 600 50 1 16
+0 3600 pack f121_n0 16 16 7000 91000003 600 50 1 16
+0 5400 pack f221_n0 16 16 7000 91000003 600 50 1 16
+1 5400 pack f221_n1 16 16 7000 92000003 600 50 1 16
+1 3600 pack f121_n1 16 16 7000 92000003 600 50 1 16
+1 3600 pack f211_n1 16 16 7000 92000003 600 50 1 16
+1 3000 pack f111_n1 16 16 7000 92000003 600 50 1 16
+#borncache born
+#tarball born $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball f111 $G5_FLAGS_DIR/born.tgz
+#tarball f211 $G5_FLAGS_DIR/born.tgz
+#tarball f121 $G5_FLAGS_DIR/born.tgz
+#tarball f221 $G5_FLAGS_DIR/born.tgz
+#tarball f111_n0 $G5_FLAGS_DIR/f111.tgz
+#tarball f211_n0 $G5_FLAGS_DIR/f211.tgz
+#tarball f121_n0 $G5_FLAGS_DIR/f121.tgz
+#tarball f221_n0 $G5_FLAGS_DIR/f221.tgz
+#tarball f111_n1 $G5_FLAGS_DIR/f111.tgz
+#tarball f211_n1 $G5_FLAGS_DIR/f211.tgz
+#tarball f121_n1 $G5_FLAGS_DIR/f121.tgz
+#tarball f221_n1 $G5_FLAGS_DIR/f221.tgz
+#keep_lhe f111_n0 f211_n0 f121_n0 f221_n0 f111_n1 f211_n1 f121_n1 f221_n1
+#keep_logs f111_n0 f211_n0 f121_n0 f221_n0 f111_n1 f211_n1 f121_n1 f221_n1
+#fold_checks f111_n0 f211_n0 f121_n0 f221_n0 f111_n1 f211_n1 f121_n1 f221_n1
+#summarise f111_n0 f211_n0 f121_n0 f221_n0 f111_n1 f211_n1 f121_n1 f221_n1
+#end_failed f111_n0 f211_n0 f121_n0 f221_n0 f111_n1 f211_n1 f121_n1 f221_n1

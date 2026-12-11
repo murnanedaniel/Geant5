@@ -1,0 +1,53 @@
+f111  98546 events  f 33.69 +- 0.15%  neg S 12.28%  neg H 21.41%  power 0.1064 +- 0.0020  survival 0.4693
+     generation 11.3 node-ms (11.3, 11.3), ratio 1.00; CPU 1889 ms per event, ratio 1.00
+     observed with the failed runs 11.28 node-ms
+     pilot      generation 11.3  figure of merit 1115  against 111 +0.0% +- 0.0%
+     scaled     generation 23.5  figure of merit 1230  against 111 +0.0% +- 0.0%
+     scaled_cpu generation 23.5  figure of merit 1230  against 111 +0.0% +- 0.0%
+f211  99982 events  f 32.96 +- 0.15%  neg S 10.19%  neg H 22.74%  power 0.1161 +- 0.0020  survival 0.4761
+     generation 16.0 node-ms (15.9, 16.1), ratio 1.42; CPU 3070 ms per event, ratio 1.63
+     observed with the failed runs 30.38 node-ms
+     pilot      generation 16.0  figure of merit 1061  against 111 -4.8% +- 2.4%
+     scaled     generation 33.3  figure of merit 1210  against 111 -1.6% +- 2.5%
+     scaled_cpu generation 38.2  figure of merit 1253  against 111 +1.9% +- 2.6%
+     scaled_cpu, error from the seeds: +1.9% +- 3.4%
+f121  99963 events  f 32.33 +- 0.15%  neg S 8.28%  neg H 24.05%  power 0.1249 +- 0.0021  survival 0.4760
+     generation 16.6 node-ms (16.3, 16.8), ratio 1.47; CPU 3057 ms per event, ratio 1.62
+     observed with the failed runs 42.59 node-ms
+     pilot      generation 16.6  figure of merit 992  against 111 -11.0% +- 2.2%
+     scaled     generation 34.5  figure of merit 1135  against 111 -7.7% +- 2.3%
+     scaled_cpu generation 38.0  figure of merit 1164  against 111 -5.4% +- 2.4%
+     scaled_cpu, error from the seeds: -5.4% +- 2.6%
+f221 101505 events  f 31.27 +- 0.15%  neg S 6.74%  neg H 24.54%  power 0.1403 +- 0.0022  survival 0.4834
+     generation 22.2 node-ms (22.2, 22.3), ratio 1.97; CPU 4653 ms per event, ratio 2.46
+     observed with the failed runs 46.33 node-ms
+     pilot      generation 22.2  figure of merit 924  against 111 -17.1% +- 2.0%
+     scaled     generation 46.3  figure of merit 1095  against 111 -10.9% +- 2.2%
+     scaled_cpu generation 57.9  figure of merit 1178  against 111 -4.2% +- 2.3%
+     scaled_cpu, error from the seeds: -4.2% +- 2.0%
+
+top pT [GeV]: chain cost per effective event in the bin against 111, production cost scaled with the CPU ratio (in brackets: power of 111)
+  from    0  share 0.121 (0.128)  f211 -6% +- 7%   f121 -11% +- 6%   f221 -9% +- 6%
+  from   50  share 0.260 (0.129)  f211 +6% +- 5%   f121 -4% +- 4%   f221 -7% +- 4%
+  from  100  share 0.244 (0.117)  f211 +1% +- 6%   f121 -1% +- 5%   f221 -5% +- 3%
+  from  150  share 0.164 (0.096)  f211 -2% +- 7%   f121 -1% +- 6%   f221 +5% +- 5%
+  from  200  share 0.145 (0.080)  f211 +13% +- 10%   f121 -14% +- 7%   f221 +2% +- 5%
+  from  300  share 0.044 (0.056)  f211 +5% +- 19%   f121 -14% +- 17%   f221 -8% +- 12%
+  from  400  share 0.023 (0.030)  f211 -15% +- 33%   f121 +31% +- 61%   f221 -0% +- 32%
+
+HT [GeV]: chain cost per effective event in the bin against 111, production cost scaled with the CPU ratio (in brackets: power of 111)
+  from    0  share 0.012 (0.240)  f211 -10% +- 13%   f121 +11% +- 15%   f221 -21% +- 12%
+  from  100  share 0.098 (0.187)  f211 +6% +- 8%   f121 -6% +- 5%   f221 -2% +- 7%
+  from  200  share 0.242 (0.139)  f211 +1% +- 4%   f121 -5% +- 4%   f221 -3% +- 5%
+  from  300  share 0.408 (0.092)  f211 -1% +- 4%   f121 -6% +- 4%   f221 -8% +- 4%
+  from  500  share 0.185 (0.074)  f211 +16% +- 9%   f121 +0% +- 10%   f221 +10% +- 7%
+  from  800  share 0.054 (0.059)  f211 -15% +- 13%   f121 -18% +- 11%   f221 -15% +- 14%
+
+jets: chain cost per effective event in the bin against 111, production cost scaled with the CPU ratio (in brackets: power of 111)
+  from    0  share 0.000 (0.538)  f211 +14% +- 50%   f121 +118% +- 184%   f221 +14% +- 36%
+  from    1  share 0.005 (0.290)  f211 -10% +- 15%   f121 +30% +- 29%   f221 -13% +- 15%
+  from    2  share 0.027 (0.188)  f211 -10% +- 10%   f121 -15% +- 9%   f221 -23% +- 10%
+  from    3  share 0.088 (0.181)  f211 +8% +- 8%   f121 +2% +- 6%   f221 -2% +- 6%
+  from    4  share 0.184 (0.144)  f211 +3% +- 5%   f121 -7% +- 5%   f221 +3% +- 5%
+  from    5  share 0.244 (0.115)  f211 +0% +- 4%   f121 -7% +- 4%   f221 -1% +- 4%
+  from    6  share 0.452 (0.072)  f211 +2% +- 6%   f121 -5% +- 5%   f221 -9% +- 4%

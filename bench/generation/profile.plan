@@ -11,8 +11,8 @@
 #tarball prof_o3znver3 $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
 #tarball o3nofma $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
 #tarball o3znver3 $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
-#tarball o3nofma_p /tmp/g5flags_$USER/o3nofma.tgz
-#tarball o3znver3_p /tmp/g5flags_$USER/o3znver3.tgz
+#tarball o3nofma_p $G5_FLAGS_DIR/o3nofma.tgz
+#tarball o3znver3_p $G5_FLAGS_DIR/o3znver3.tgz
 #keep_logs o3nofma_p o3znver3_p
 #keep_lhe o3nofma_p o3znver3_p
 #summarise o3nofma_p o3znver3_p
