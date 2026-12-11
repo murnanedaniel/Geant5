@@ -42,7 +42,10 @@
 #include <G4Box.hh>
 #include <G4Event.hh>
 #include <G4EventManager.hh>
+#include <G4Decay.hh>
 #include <G4Gamma.hh>
+#include <G4GammaGeneralProcess.hh>
+#include <G4HadronicProcess.hh>
 #include <G4LogicalVolume.hh>
 #include <G4LogicalVolumeStore.hh>
 #include <G4Material.hh>
@@ -71,6 +74,8 @@
 #include <Randomize.hh>
 
 #include <algorithm>
+#include <chrono>
+#include <cstdint>
 #include <atomic>
 #include <cmath>
 #include <cstdio>
@@ -80,6 +85,7 @@
 #include <string>
 #include <unistd.h>
 #include <vector>
+#include <x86intrin.h>
 
 namespace {
   // G4SteppingManager has a getter for its previous step size but no setter. After the walk has called the
@@ -102,7 +108,7 @@ namespace {
   // Shadow predicts every walk from the state of the stock run and compares it with what the stock run does;
   // Nudge shifts the start of every track in x by one part in 2^52, the size of a rounding error.
   enum Mode { Off = 0, Walk = 1, Shadow = 2, Nudge = 3 };
-  struct Settings { bool gamma = false, neutron = false; int mode = Walk; double late = 0; std::string log; };
+  struct Settings { bool gamma = false, neutron = false; int mode = Walk; double late = 0; std::string log; int profile = 0; };
   Settings& settings() { static Settings s; return s; }
 
   struct Slab {
@@ -218,6 +224,105 @@ namespace {
   };
   Counters& counters() { static Counters c; return c; }
 
+  // --slab-walk-profile (docs/benchmarks/slab_jump.md): what a jump to the slab of the next interaction could save. Each call of a
+  // process in a walk is predicted with the arithmetic of its PostStepGPIL from its counters before the call and from what the
+  // same process gave in an earlier slab of the same material in the same walk; the energy does not change in a walk.
+  // A call cannot be predicted in the first slab of a material and when the process draws a new counter. A second cache keeps
+  // what the processes gave in all walks of the same track at the same energy; calls that only it predicts are counted apart.
+  //   time:  in one walk of eight, the prediction and the call are timed apart with the time-stamp counter
+  //   exact: also the state of the random engine before and after every call
+  // The prediction is compared bit for bit with the call in both modes. Neither mode changes what the walk does.
+  enum ProcType { kGammaGeneral = 0, kHadronic = 1, kDecay = 2, kStateless = 3, kUnknown = 4 };
+  const char* const kTypeName[] = {"gamma_general", "hadronic", "decay", "stateless", "unknown"};
+  constexpr int kMaxProc = 8, kMaxCouples = 8;
+  struct JumpProc {
+    long calls = 0, first = 0, draws = 0, predicted = 0, same = 0, differ = 0, engineMoved = 0, drew = 0, timed = 0, timedPredicted = 0;
+    long byTrack = 0, byTrackSame = 0, byTrackDiffer = 0, timedByTrack = 0;
+    double tCall = 0, tCallPredicted = 0, tPredict = 0, tCallByTrack = 0;
+  };
+  struct JumpKind {
+    int kind = 0;
+    long walks = 0, slabs = 0, timedWalks = 0, timedSlabs = 0, emptyPairs = 0;
+    double tEmpty = 0;
+    std::vector<std::string> names;
+    std::vector<int> types;
+    JumpProc p[kMaxProc];
+  };
+  struct JumpRegistry {
+    std::mutex mtx;
+    std::vector<JumpKind*> all;   // one per thread and particle, never freed: read once more here at the exit
+    double tscHz = 0;
+    ~JumpRegistry() {
+      if (all.empty()) return;
+      for (int kind = 0; kind < 2; ++kind) {
+        JumpKind t; t.kind = kind;
+        for (const JumpKind* k : all) {
+          if (k->kind != kind) continue;
+          if (t.names.empty()) { t.names = k->names; t.types = k->types; }
+          t.walks += k->walks; t.slabs += k->slabs; t.timedWalks += k->timedWalks; t.timedSlabs += k->timedSlabs;
+          t.emptyPairs += k->emptyPairs; t.tEmpty += k->tEmpty;
+          for (int i = 0; i < kMaxProc; ++i) {
+            JumpProc& a = t.p[i]; const JumpProc& b = k->p[i];
+            a.calls += b.calls; a.first += b.first; a.draws += b.draws; a.predicted += b.predicted; a.same += b.same; a.differ += b.differ;
+            a.engineMoved += b.engineMoved; a.drew += b.drew; a.timed += b.timed; a.timedPredicted += b.timedPredicted;
+            a.tCall += b.tCall; a.tCallPredicted += b.tCallPredicted; a.tPredict += b.tPredict;
+            a.byTrack += b.byTrack; a.byTrackSame += b.byTrackSame; a.byTrackDiffer += b.byTrackDiffer; a.timedByTrack += b.timedByTrack; a.tCallByTrack += b.tCallByTrack;
+          }
+        }
+        if (t.names.empty()) continue;
+        const char* name = kind ? "neutron" : "gamma";
+        std::printf("G5_SLAB_JUMP %s mode=%s tsc_hz=%.6g walks=%ld slabs=%ld timed_walks=%ld timed_slabs=%ld empty_pairs=%ld empty_ticks=%.6g\n", name,
+                    settings().profile == 1 ? "time" : "exact", tscHz, t.walks, t.slabs, t.timedWalks, t.timedSlabs, t.emptyPairs, t.tEmpty);
+        for (std::size_t i = 0; i < t.names.size() && i < std::size_t(kMaxProc); ++i) {
+          const JumpProc& a = t.p[i];
+          std::printf("G5_SLAB_JUMP %s proc=%s type=%s calls=%ld first_in_material=%ld draws=%ld predicted=%ld same=%ld differ=%ld engine_moved=%ld "
+                      "drew_unpredicted=%ld timed=%ld timed_predicted=%ld call_ticks=%.6g predicted_call_ticks=%.6g predict_ticks=%.6g "
+                      "by_track=%ld by_track_same=%ld by_track_differ=%ld timed_by_track=%ld by_track_call_ticks=%.6g\n",
+                      name, t.names[i].c_str(), kTypeName[t.types[i]], a.calls, a.first, a.draws, a.predicted, a.same, a.differ, a.engineMoved,
+                      a.drew, a.timed, a.timedPredicted, a.tCall, a.tCallPredicted, a.tPredict, a.byTrack, a.byTrackSame, a.byTrackDiffer,
+                      a.timedByTrack, a.tCallByTrack);
+        }
+      }
+      std::fflush(stdout);
+    }
+  };
+  JumpRegistry& jumps() { static JumpRegistry r; return r; }
+  inline std::uint64_t tick() { _mm_lfence(); const std::uint64_t t = __rdtsc(); _mm_lfence(); return t; }
+  bool sameBits(double a, double b) { return std::memcmp(&a, &b, sizeof a) == 0; }
+
+  // The arithmetic of PostStepGPIL (Geant4 11.3.2) for a call whose mean free path, or return value for a stateless process, is
+  // known from an earlier slab of the same material. Returns 0 if unknown, 1 if the process draws a new counter, 2 if predicted.
+  int predict(int type, double left0, double len0, double prev, double mfp, double ret, double& left, double& len, double& out) {
+    switch (type) {
+    case kGammaGeneral:  // G4GammaGeneralProcess::PostStepGetPhysicalInteractionLength
+      if (!(mfp < DBL_MAX)) { left = -1.0; len = DBL_MAX; out = DBL_MAX; return 2; }
+      if (left0 < 0.0) return 1;
+      left = len0 < DBL_MAX ? std::max(left0 - prev / len0, 0.0) : left0;
+      len = mfp; out = left * len; return 2;
+    case kHadronic:      // G4HadronicProcess::PostStepGetPhysicalInteractionLength
+      if (!(mfp < DBL_MAX)) { left = -1.0; len = DBL_MAX; out = DBL_MAX; return 2; }
+      if (left0 < 0.0) return 1;
+      left = std::max(left0 - prev / len0, 0.0);
+      len = mfp; out = left * len; return 2;
+    case kDecay:         // G4Decay::PostStepGetPhysicalInteractionLength without a pre-assigned decay time
+      left = left0;
+      if (prev > 0.0) {
+        if (len0 > 0.0) { left = left0 - prev / len0; if (left < 0.0) left = CLHEP::perMillion; }
+        if (left < 0.0) left = CLHEP::perMillion;
+      }
+      len = mfp; out = len < DBL_MAX ? left * len : DBL_MAX; return 2;
+    case kStateless:
+      left = left0; len = len0; out = ret; return 2;
+    default:
+      return 0;
+    }
+  }
+  std::uint64_t engineHash() {
+    std::uint64_t h = 1469598103934665603UL;
+    for (unsigned long x : G4Random::getTheEngine()->put()) h = (h ^ x) * 1099511628211UL;
+    return h;
+  }
+
   // Shadow mode: every number of the prediction is compared bit for bit with the stock run.
   enum { kPos, kDir, kEnergy, kGlobal, kLocal, kProper, kLength, kVelocity, kPrevious, kLeft, kMeanPath, kEngine, kVolume, kTransform, kFields };
   const char* const kField[kFields] = {"position", "direction", "energy", "global_time", "local_time", "proper_time", "track_length", "velocity",
@@ -247,6 +352,17 @@ namespace {
     G4VProcess* m_transport = nullptr;
     bool m_ready = false;
     FILE* m_log = nullptr;
+    JumpKind* m_jump = nullptr;             // --slab-walk-profile
+    long m_jumpWalks = 0;
+    int m_nc = 0;                           // materials seen in this walk
+    const G4MaterialCutsCouple* m_couple[kMaxCouples] = {};
+    bool m_have[kMaxCouples][kMaxProc] = {};
+    double m_mfp[kMaxCouples][kMaxProc] = {}, m_ret[kMaxCouples][kMaxProc] = {};
+    int m_tEvent = -1, m_tId = -1, m_tnc = 0;    // the same for all walks of one track at one energy
+    double m_tEnergy = -1;
+    const G4MaterialCutsCouple* m_tCouple[kMaxCouples] = {};
+    bool m_tHave[kMaxCouples][kMaxProc] = {};
+    double m_tMfp[kMaxCouples][kMaxProc] = {}, m_tRet[kMaxCouples][kMaxProc] = {};
 
     struct State { std::vector<unsigned long> engine; std::vector<double> left, length; };
     enum Reason { Other = 0, Interaction = 1, SideExit = 2, Window = 3 };
@@ -398,6 +514,26 @@ namespace {
       for (G4int i = 0; i < G4int(along->size()); ++i)
         if ((*along)[i] && (*along)[i]->GetProcessType() != fTransportation)
           G4Exception("G5SlabWalk", "g5s003", FatalException, "a process limits the step of a neutral particle along the step");
+      if (settings().profile) {
+        if (m_proc.size() > std::size_t(kMaxProc)) G4Exception("G5SlabWalk", "g5s007", FatalException, "--slab-walk-profile: too many processes");
+        m_jump = new JumpKind;
+        m_jump->kind = m_kind;
+        for (G4VProcess* p : m_proc) {
+          const std::string& n = p->GetProcessName();
+          m_jump->names.push_back(n);
+          m_jump->types.push_back(dynamic_cast<G4GammaGeneralProcess*>(p) ? kGammaGeneral : dynamic_cast<G4HadronicProcess*>(p) ? kHadronic
+                                  : dynamic_cast<G4Decay*>(p) ? kDecay : (n == "UserSpecialCut" || n == "nKiller") ? kStateless : kUnknown);
+        }
+        JumpRegistry& r = jumps();
+        r.all.push_back(m_jump);  // under the lock of setup
+        if (r.tscHz == 0) {
+          const auto c0 = std::chrono::steady_clock::now();
+          const std::uint64_t t0 = tick();
+          while (std::chrono::steady_clock::now() - c0 < std::chrono::milliseconds(50)) {}
+          const std::uint64_t t1 = tick();
+          r.tscHz = double(t1 - t0) / std::chrono::duration<double>(std::chrono::steady_clock::now() - c0).count();
+        }
+      }
       if (!printed[m_kind]) std::printf("G5_SLAB_WALK %s processes:%s\n", m_kind ? "neutron" : "gamma", names.c_str());
       printed[m_kind] = true;
       if (!settings().log.empty()) {
@@ -409,6 +545,72 @@ namespace {
     static bool late(double t, const G4ThreeVector& x, double limit) {  // as in Geant5Window.cpp
       const double d = t - limit;
       return d > 0 && d * d * CLHEP::c_squared > x.mag2();
+    }
+
+    // The calls of one slab of the walk with --slab-walk-profile, in the same order and with the same arguments.
+    double profiledCalls(const G4Track& track, double prev, const G4MaterialCutsCouple* couple, bool timed) {
+      JumpKind& s = *m_jump;
+      ++s.slabs;
+      if (timed) ++s.timedSlabs;
+      const bool exact = settings().profile == 2;
+      int c = 0;
+      while (c < m_nc && m_couple[c] != couple) ++c;
+      const bool known = c < m_nc;
+      if (!known && m_nc < kMaxCouples) {
+        m_couple[m_nc] = couple;
+        for (int i = 0; i < kMaxProc; ++i) m_have[m_nc][i] = false;
+        c = m_nc++;
+      }
+      int tc = 0;
+      while (tc < m_tnc && m_tCouple[tc] != couple) ++tc;
+      if (tc == m_tnc && m_tnc < kMaxCouples) {
+        m_tCouple[m_tnc] = couple;
+        for (int i = 0; i < kMaxProc; ++i) m_tHave[m_tnc][i] = false;
+        tc = m_tnc++;
+      }
+      double length = DBL_MAX;
+      for (std::size_t i = 0; i < m_proc.size(); ++i) {
+        G4VProcess* proc = m_proc[i];
+        JumpProc& q = s.p[i];
+        const double left0 = ProcessState::left(*proc), len0 = ProcessState::length(*proc);
+        double left = 0, len = 0, out = 0;
+        int how = 0;
+        const std::uint64_t t0 = timed ? tick() : 0;
+        if (c < kMaxCouples && m_have[c][i]) how = predict(s.types[i], left0, len0, prev, m_mfp[c][i], m_ret[c][i], left, len, out);
+        else if (tc < kMaxCouples && m_tHave[tc][i] && predict(s.types[i], left0, len0, prev, m_tMfp[tc][i], m_tRet[tc][i], left, len, out) == 2) how = 3;
+        const std::uint64_t t1 = timed ? tick() : 0;
+        const std::uint64_t h0 = exact ? engineHash() : 0;
+        const std::uint64_t t2 = timed ? tick() : 0;
+        G4ForceCondition condition = NotForced;
+        const double r = proc->PostStepGPIL(track, prev, &condition);
+        const std::uint64_t t3 = timed ? tick() : 0;
+        if (condition != NotForced) G4Exception("G5SlabWalk", "g5s004", FatalException, "forced process on a neutral particle");
+        length = std::min(length, r);
+        const double left1 = ProcessState::left(*proc), len1 = ProcessState::length(*proc);
+        const bool moved = exact && engineHash() != h0;
+        ++q.calls;
+        if (how == 0) ++q.first;
+        else if (how == 1) ++q.draws;
+        else if (how == 3) {
+          ++q.byTrack;
+          if (sameBits(left, left1) && sameBits(len, len1) && sameBits(out, r)) ++q.byTrackSame; else ++q.byTrackDiffer;
+        } else {
+          ++q.predicted;
+          if (sameBits(left, left1) && sameBits(len, len1) && sameBits(out, r)) ++q.same; else ++q.differ;
+          if (moved) ++q.engineMoved;
+        }
+        if (how != 2 && how != 3 && moved) ++q.drew;
+        if (timed) {
+          ++q.timed;
+          q.tPredict += double(t1 - t0);
+          q.tCall += double(t3 - t2);
+          if (how == 2) { ++q.timedPredicted; q.tCallPredicted += double(t3 - t2); }
+          if (how == 3) { ++q.timedByTrack; q.tCallByTrack += double(t3 - t2); }
+        }
+        if (c < kMaxCouples) { m_have[c][i] = true; m_mfp[c][i] = len1; m_ret[c][i] = r; }
+        if (tc < kMaxCouples) { m_tHave[tc][i] = true; m_tMfp[tc][i] = len1; m_tRet[tc][i] = r; }
+      }
+      return length;
     }
 
     // Walks the track to the entry of the slab where the next Geant4 step has to start. Returns the planes crossed.
@@ -441,6 +643,21 @@ namespace {
       const G4Material* mat0 = pre->GetMaterial();
       const G4MaterialCutsCouple* couple0 = pre->GetMaterialCutsCouple();
       if (shadow) before = state();
+      bool timed = false;
+      if (m_jump) {
+        m_nc = 0;
+        ++m_jump->walks;
+        const int ev = G4EventManager::GetEventManager()->GetConstCurrentEvent()->GetEventID();
+        if (ev != m_tEvent || track->GetTrackID() != m_tId || track->GetKineticEnergy() != m_tEnergy) {
+          m_tEvent = ev; m_tId = track->GetTrackID(); m_tEnergy = track->GetKineticEnergy(); m_tnc = 0;
+        }
+        timed = settings().profile == 1 && (m_jumpWalks++ & 7) == 0;
+        if (timed) {
+          ++m_jump->timedWalks;
+          const std::uint64_t a = tick(), b = tick();
+          ++m_jump->emptyPairs; m_jump->tEmpty += double(b - a);
+        }
+      }
       while (true) {
         const Slab& slab = st.slabs[k];
         if (shadow) entry = state();
@@ -449,11 +666,13 @@ namespace {
         pre->SetMaterialCutsCouple(slab.lv->GetMaterialCutsCouple());
         double length = DBL_MAX;
         G4ForceCondition condition;
-        for (G4VProcess* proc : m_proc) {
-          condition = NotForced;
-          length = std::min(length, proc->PostStepGPIL(*track, m.previous, &condition));
-          if (condition != NotForced) G4Exception("G5SlabWalk", "g5s004", FatalException, "forced process on a neutral particle");
-        }
+        if (m_jump) length = profiledCalls(*track, m.previous, slab.lv->GetMaterialCutsCouple(), timed);
+        else
+          for (G4VProcess* proc : m_proc) {
+            condition = NotForced;
+            length = std::min(length, proc->PostStepGPIL(*track, m.previous, &condition));
+            if (condition != NotForced) G4Exception("G5SlabWalk", "g5s004", FatalException, "forced process on a neutral particle");
+          }
         const int next = k + dk;
         if (next < 0 || next >= nk) break;
         // G4NormalNavigation::ComputeStep for a volume without daughters
@@ -597,6 +816,8 @@ namespace {
 }
 
 // Set before the run. mode: see Mode above; log is a directory or nullptr (tests).
+extern "C" void g5_slab_walk_profile(int profile) { settings().profile = profile; }
+
 extern "C" void g5_slab_walk(int gamma, int neutron, double late_ns, int mode, const char* log) {
   Settings& s = settings();
   s.gamma = gamma; s.neutron = neutron; s.late = late_ns * CLHEP::ns; s.mode = mode; s.log = log ? log : "";
