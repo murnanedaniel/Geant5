@@ -15,7 +15,7 @@ import statistics
 
 def version(tarball):
     """The MadGraph version written in the process file."""
-    r = subprocess.run(["tar", "-xzOf", tarball, "--occurrence=1", "madgraph_process/MGMEVersion.txt"], capture_output=True, text=True)
+    r = subprocess.run(["tar", "-xzOf", tarball, "--occurrence=1", "madgraph_process/MGMEVersion.txt"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, universal_newlines=True)
     return r.stdout.strip() or "(version not found)"
 
 
