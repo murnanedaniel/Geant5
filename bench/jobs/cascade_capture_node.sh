@@ -121,8 +121,8 @@ grep -h "SUMMARY\|STOPPED" "$res"/replay_*.csv > "$res/replay_summary.txt"; cat 
 for mm in 256 128 64 32 16; do perf record -e cycles:u -F 17 --call-graph dwarf,16384 -m $mm -o "$scr/try.data" -- true > "$scr/try.log" 2>&1 && break; mm=0; done
 [ "$mm" != 0 ] || stop "perf does not work here"
 stamp "replay under perf"
-taskset -c 0 perf record -e cycles:u -F 999 --call-graph dwarf,16384 -m $mm -o "$res/perf_replay.data" -- \
-    "$here/stack/run_in_image.sh" "$C/g5_cascade_replay" run "$man" "$res/corpus.bin" original 3 > "$res/replay_perf.csv" 2> "$res/perf_replay.log" || stop "perf replay"
+taskset -c 0 perf record -e cycles:u -F 2999 --call-graph dwarf,8192 -m $mm -o "$res/perf_replay.data" -- \
+    "$here/stack/run_in_image.sh" "$C/g5_cascade_replay" run "$man" "$res/corpus.bin" original 10 > "$res/replay_perf.csv" 2> "$res/perf_replay.log" || stop "perf replay"
 
 # ---- 5. profile of the official pool ----
 unset G5_PRELOAD; export G5_DD4HEP_PREFIX="$DDP"
