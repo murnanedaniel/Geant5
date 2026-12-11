@@ -79,3 +79,37 @@ processes x 16 threads, pinned. The job script is `bench/jobs/retrain_node.sh`.
 8. The files of that pool go to a new folder on scratch that only its job uses, one node after the other. The job removes them while it still runs, after the event counts, the
    summaries and a read check of every file. If a check fails the files stay.
 9. The limit is 25 node-hours for all jobs of this page.
+
+## Identity
+
+Job 63010600 built everything and ran the tests. Each comparison has the same 1,024 new events on both sides.
+
+| Comparison | Events that differ |
+|---|---|
+| base and constant, 16 x 16 threads | 0 |
+| base and library, 16 x 16 threads | 0 |
+| base and profile, 16 x 16 threads | 0 |
+| base and both, 16 x 16 threads | 0 |
+| base and both, one-thread processes with the timed libraries | 0 |
+
+All files of the benchmark plugin have a profile. In Geant4 135 objects have none, and in DD4hep 129. They belong to parts that this simulation doesn't use, such as `G3toG4` and `DDDigi`.
+
+## Screen
+
+Four pools per arm on one node, in the same job. The errors come from the spread of the four pools.
+
+| Arm against base | CPU time of the event loop | Node time |
+|---|---|---|
+| library: new profile for Geant4 and DD4hep | -1.32% (0.06) | -1.1% (0.3) |
+| profile: the same and the benchmark plugin | -3.65% (0.09) | -2.6% (0.4) |
+| both: the same and the constant field | -4.88% (0.11) | -3.6% (0.3) |
+
+The new profile passes the limit of 1%. Most of its saving is in the benchmark plugin, which takes 2.4% off the arm `library`. We did not separate the
+profile of the plugin from its link-time optimisation and link options. The constant field saves 1.3% on top, in line with its own test.
+
+A third of the node time of these short pools is start-up, so the node-time column says little about long runs.
+
+## A process that is killed
+
+One process was killed after 240 s. ROOT recovers a tree with 275 events from its file. The podio reader refuses the file, because the table `podio_metadata` is written only
+at the end. The stages after Geant4 read with podio, so as things are, all events of the process are lost.
