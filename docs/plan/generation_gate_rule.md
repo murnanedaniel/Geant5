@@ -3,148 +3,177 @@
 Status: proposal for the PI, 2026-12-11. Nothing changes until a decision record replaces
 [decision 0007](../decisions/0007-generation-acceptance.md). All verdicts elsewhere keep the rule as it stands.
 
-## Proposal
+## For the decision
 
-1. A build whose parton records are identical as printed to an accepted build needs no statistical test. This is how the
-   `-O3` build, the build without fused multiply-add and the copied Born evaluations were accepted, and it stays.
-2. A build that keeps the grids and the seeds (compiler options, patches of generated code, layouts) is compared with the
-   accepted build in the same job, on the same seeds, with at least 48 runs. For each quantity of decision 0007 the
-   difference is taken run by run. The build is accepted if the largest |t| of the quantities is below the 95% point of
-   the same statistic under random sign flips of whole runs. For 48 runs that point is 3.08.
-3. A build with new grids, a new process or a new MadGraph version is compared with a sample of the accepted build of the
-   same MadGraph version, with independent seeds, at the familywise limit that the gate already prints (`familywise_z`,
-   2.97 for 17 quantities at 5%).
-4. Every accepted build is also compared with a fixed anchor sample, and the result is reported. The anchor would be the
-   389,546 events of the default `-O` Ninja build of job 62945517. A shift of the anchor comparison beyond the limit of
-   item 3 goes to the PI and does not reject the build by itself.
-5. Changes of the physics definition (folding, MC@NLO-Delta, another MadGraph version) go to the PI, whatever the result of the test.
-6. Comparisons with Release 1 stay on the benchmark pages as information.
+| | Evidence |
+|---|---|
+| Decision 0007 rejects good builds often | A build with exactly the physics of the reference is rejected in 42 to 45% of cases, from a model and from a replay of the gate on drawn runs |
+| A paired test against the accepted build | Rejects such a build in 5% of cases, if the run differences are symmetric when the physics is the same |
+| The one build on which the rules differ | `-march=znver3`: 2.20 standard errors from Release 1 in the cross-section; paired against the default build of the same job, largest \|t\| 1.96, limit 3.08 |
+| Cross-section, paired | Smallest shift at the limit 0.62%; detected in about 27% of cases at 0.5% and 97% at 1% (plug-in estimates from one pair of builds) |
+| A blind spot of every rule at 48 runs | Particles above 50 GeV and forward particles: shifts of about 2% are needed to reach the limit |
+| What fused multiply-add would bring | An estimated 5.5 to 7.1 million more events in the budget; the official build was not measured |
+| Cost of the measurement | One job, three nodes, about 3.5 hours: about 10.5 node-hours of research budget |
 
-Under items 2 and 3 a build with unchanged physics is rejected in 5% of cases. Under decision 0007 it is 43 to 45%.
+Two rulings are asked for: the statistical policy below, and the measurement of the official build with fused multiply-add.
+A change of MadGraph version is a separate decision.
+
+## Proposed rule
+
+1. Identity. A build whose parton records are identical as printed to an accepted build, and whose merged events have equal
+   summaries, needs no statistical test. This is how the `-O3` build, the build without fused multiply-add and the copied Born
+   evaluations entered the official figure (their ledger rows say "no gate of its own" and give the identity checks). The rule
+   would write this practice down.
+2. Same grids and seeds. A build that keeps the grids and the seeds (compiler options, patches of generated code, layouts) is
+   compared with the accepted build in the same job, on the same planned seeds, with at least 48 pairs. For each of the 17
+   quantities of decision 0007 the difference of a pair is log(new / accepted). The statistic is the largest |t| of the 17. Its
+   p-value comes from random sign flips of whole runs, recomputed for every comparison. The build is accepted if p is above 0.05.
+   A comparison with fewer pairs, a failed or missing seed, a value that is not finite, or a constant nonzero difference is
+   incomplete and decides nothing.
+3. New grids, a new process. The new build is compared with a sample of the accepted build of the same MadGraph version with
+   independent seeds. The nominal limit is the familywise value that the gate prints (2.97 for 17 quantities at 5%). This limit
+   is not yet calibrated for two samples of this kind.
+4. Anchor. Every accepted build is also compared with one frozen sample, and the result is reported. We suggest the 389,546
+   events of the default `-O` Ninja build of job 62945517. The anchor is never pooled with later builds. If more precision is
+   needed, more runs of the frozen build are made. When the anchor comparison goes beyond the limit of item 3, production
+   holds until the PI rules.
+5. Repeated tests. The 5% applies per build. A build that fails is not tested again on new seeds without a ruling. When several
+   variants are tried and the best is chosen, the chosen one is tested once more on new seeds before it is accepted.
+6. Versions and definitions. The first build of a new MadGraph version, and changes of the physics definition (folding,
+   MC@NLO-Delta), go to the PI. A new version needs a baseline approved by the PI, and its comparison would add the jet, HT
+   and top observables of the [physics check](../benchmarks/generation_packed.md#physics-check) to the 17 quantities.
+7. Comparisons with Release 1 stay on the benchmark pages as information.
+
+A test that finds no difference does not show that two builds are close enough for a given use. If the PI wants that, the rule
+needs tolerances per quantity and an outcome "unresolved" when the data can't settle them.
 
 ## Why decision 0007 rejects good builds
 
-Decision 0007 rejects a build if any of 17 quantities is beyond two standard errors. With the correlations of the quantities
-taken from the runs, a build with exactly the physics of the reference is rejected in 43 to 45% of cases. This holds at
-all three sample sizes computed ([how often the rule rejects a good build](../benchmarks/generation_packed.md#how-often-the-rule-rejects-a-good-build),
-`results/generation-o3-2026-12-10/false_rejection.json`). More events don't help, because the limit shrinks with the error.
-For a 5% rate the limit has to be 2.9 to 3.0 standard errors.
+Decision 0007 rejects a build if any of 17 quantities is beyond two standard errors. The rate for a build with the physics of
+the reference was estimated in two ways
+([how often the rule rejects a good build](../benchmarks/generation_packed.md#how-often-the-rule-rejects-a-good-build),
+`results/generation-o3-2026-12-10/false_rejection.json`):
 
-The second problem is the reference. Release 1 was made with MadGraph 3.5.8, before the FxFx fixes of 3.5.11 to 3.5.17. The
-draft [PR 118](https://github.com/murnanedaniel/Geant5/pull/118) measures 3.5.17 against 3.5.9 with the same cards:
+| Test runs | Model with the correlations | Replay, inverse-variance weights | Replay, weights by events |
+|---|---|---|---|
+| 16 | 43.3% | 45.1% | 45.1% |
+| 48 | 43.5% | 44.8% | 42.5% |
+| 96 | 43.5% | 44.8% | 42.1% |
+
+These are estimates. Nobody has counted repeated good builds. More events don't lower the rate, because the limit shrinks with the
+error. For 5% the limit would be 2.9 to 3.0.
+
+The second problem is the reference. Release 1 was made with MadGraph 3.5.8. The draft
+[PR 118](https://github.com/murnanedaniel/Geant5/pull/118) compares 3.5.17 with 3.5.9 on the same cards:
 
 | Quantity, 3.5.17 over 3.5.9 | Ratio |
 |---|---|
 | Merged cross-section | 0.975 ± 0.004 |
 | Events with HT above 1200 GeV | 0.68 ± 0.04 |
 
- A
-comparison with Release 1 tests agreement with a generator known to have these faults. If production moves to a newer version,
-Release 1 can't be the reference at all.
+This shows that the versions differ. It doesn't measure 3.5.8, and it doesn't say which version describes nature better. It
+does mean that a comparison with Release 1 tests agreement with one particular older version.
 
-## Power
+## Detection of a shift
 
-Power is the probability to reject a build whose only change is a shift of 0.5% or 1% in one quantity. It is computed with
-the standard errors of the samples below and the limit of each rule, in the normal approximation
-(`bench/gate/gen_rule_power.py`, `results/plan-2026-12-11/power.json`). For the familywise rules the other 16
-quantities add at most the 5% of a good build.
+Marginal detection probability: the chance that one quantity alone crosses the limit when only that quantity is shifted by
+0.5% or 1%. Normal approximation, with the standard errors of the samples below and the limit of each rule
+(`bench/gate/gen_rule_power.py`, `results/plan-2026-12-11/power.json`). It is a plug-in estimate from one sample of each kind.
+Nobody has measured the power.
 
 | Column | Comparison | Limit |
 |---|---|---|
-| 0007 | Release 1, 48 test runs. The power counts this quantity alone; the rule rejects a good build in 43 to 45% of cases anyway. | 2 |
+| 0007 | Release 1, 48 test runs; this quantity alone, while the rule rejects 42 to 45% of good builds anyway | 2 |
 | Familywise | Release 1, the same samples | 2.97 |
-| Unpaired | Two samples of 48 runs of the same version with independent seeds. The errors come from the run-to-run spread of the 48 runs of the default build. | 2.97 |
+| Unpaired | Two samples of 48 runs of one version with independent seeds; errors from the spread of the 48 runs of the default build | 2.97 |
 | Paired | The default build against the `-march=znver3` build on the same 48 seeds | 3.08 |
 
-| Quantity | Standard error: Release 1 / unpaired / paired | Power for 0.5%: 0007 / familywise / unpaired / paired | Power for 1% |
-|---|---|---|---|
-| Cross-section per run | 0.53% / 0.67% / 0.20% | 0.15 / 0.02 / 0.01 / 0.27 | 0.46 / 0.14 / 0.07 / 0.97 |
-| Merging survival per run | 0.11% / 0.16% / 0.06% | 0.99 / 0.93 / 0.57 / 1.00 | 1.00 / 1.00 / 1.00 / 1.00 |
-| Stable particles | 0.28% / 0.17% / 0.12% | 0.41 / 0.12 / 0.51 / 0.83 | 0.94 / 0.72 / 1.00 / 1.00 |
-| Central particles | 0.40% / 0.26% / 0.15% | 0.22 / 0.04 / 0.15 / 0.60 | 0.69 / 0.31 / 0.82 / 1.00 |
-| Particles with pT of 5 to 10 GeV | 0.54% / 0.37% / 0.18% | 0.14 / 0.02 / 0.05 / 0.36 | 0.44 / 0.13 / 0.40 / 0.99 |
-| Particles with pT of 20 to 50 GeV | 0.93% / 0.73% / 0.38% | 0.08 / 0.01 / 0.01 / 0.04 | 0.18 / 0.03 / 0.06 / 0.33 |
-| Particles with pT above 50 GeV | 1.57% / 1.07% / 0.70% | 0.06 / 0.00 / 0.01 / 0.01 | 0.09 / 0.01 / 0.02 / 0.05 |
-| Particles with \|eta\| above 4 | 1.31% / 0.82% / 0.60% | 0.06 / 0.01 / 0.01 / 0.01 | 0.11 / 0.01 / 0.04 / 0.08 |
+| Quantity | Standard error: Release 1 / unpaired / paired | 0.5%: 0007 / familywise / unpaired / paired | 1% | Paired, shift at the limit |
+|---|---|---|---|---|
+| Cross-section per run | 0.53% / 0.67% / 0.20% | 0.15 / 0.02 / 0.01 / 0.27 | 0.46 / 0.14 / 0.07 / 0.97 | 0.62% |
+| Merging survival per run | 0.11% / 0.16% / 0.06% | 0.99 / 0.93 / 0.57 / 1.00 | 1.00 / 1.00 / 1.00 / 1.00 | 0.20% |
+| Stable particles | 0.28% / 0.17% / 0.12% | 0.41 / 0.12 / 0.51 / 0.83 | 0.94 / 0.72 / 1.00 / 1.00 | 0.38% |
+| Central particles | 0.40% / 0.26% / 0.15% | 0.23 / 0.04 / 0.15 / 0.60 | 0.69 / 0.31 / 0.82 / 1.00 | 0.46% |
+| Particles with pT of 5 to 10 GeV | 0.54% / 0.37% / 0.18% | 0.14 / 0.02 / 0.05 / 0.36 | 0.44 / 0.13 / 0.40 / 0.99 | 0.56% |
+| Particles with pT of 20 to 50 GeV | 0.93% / 0.73% / 0.38% | 0.08 / 0.01 / 0.01 / 0.04 | 0.18 / 0.03 / 0.06 / 0.33 | 1.16% |
+| Particles with pT above 50 GeV | 1.57% / 1.07% / 0.70% | 0.06 / <0.01 / 0.01 / 0.01 | 0.09 / 0.01 / 0.02 / 0.05 | 2.15% |
+| Particles with \|eta\| above 4 | 1.31% / 0.82% / 0.60% | 0.06 / 0.01 / 0.01 / 0.01 | 0.11 / 0.01 / 0.04 / 0.08 | 1.84% |
 
-- The paired test has the highest power for every quantity, because a run and its partner share most of their events. For a
-  1% shift of the cross-section the power is 97%.
-- The familywise limit against Release 1 costs power. For the cross-section it falls from the 0007 column to the next in
-  the table.
-- For builds with new grids, the unpaired same-version test is weaker than Release 1 for the two per-run quantities. Release 1
-  has 199 runs, and the same-version reference here has 48. A larger reference closes this: the anchor sample of
-  item 4 can grow with every accepted build of the same version.
-- None of the rules finds a 1% shift in the particles above 50 GeV or in the forward particles at 48 runs. That is a limit of
-  the sample size, and it holds for decision 0007 too.
+- Among the three rules with a 5% rate, the paired test has the best chance for every quantity in the table. Against
+  decision 0007 it is lower for the quantities with large errors, because its limit is higher.
+- For new grids, the unpaired test is weaker than Release 1 for the two per-run quantities. The reason is the size of the
+  references: 199 runs for Release 1, 48 here. More runs of the frozen build would close this (item 4).
+- At 48 runs every rule has a low chance to detect a 1% shift of the particles above 50 GeV or of the forward particles.
 
 ## What each rule would have decided
 
-All generation builds with a gate result in `results/`. The column "largest" gives the largest |difference| in standard
-errors and the quantity. The paired column is computed only where an accepted build ran in the same job with the same seeds.
+All generation builds with a gate result in `results/`. "Largest" is the largest |difference| in standard errors against
+the reference of that gate. The familywise column applies 2.97 to the same comparisons; it is not a replay of item 3. The
+paired column needs an accepted build in the same job with the same seeds.
 
-| Build or layout | Test sample | Largest, against its reference | 0007 | Familywise, 2.97 | Paired, same job |
-|---|---|---|---|---|---|
-| Present process, 16 runs, `nevt_job = 50` | 32 runs, 259,268 events | 1.53, cross-section | accepted | accepted | no partner |
-| Present process, unsplit | 26 runs, 211,113 events | 1.15, pT 20 to 50 GeV | accepted | accepted | no partner |
-| Present process, 4,375 events per run | 95 runs, 192,513 events | 1.66, pT 20 to 50 GeV | accepted | accepted | no partner |
-| Ninja, first 16 runs | 16 runs, 129,850 events | 1.82, pT 20 to 50 GeV | accepted | accepted | 2 of 17 quantities: cross-section +0.64 ± 0.87%, survival +0.04 ± 0.16% against the present process |
-| Ninja, both run sizes | 32 runs, 181,654 events | 1.42, pT 10 to 20 GeV | accepted | accepted | |
-| Ninja, wrong cross-section input (an error of ours) | 32 runs | 13.3, cross-section | rejected | rejected | |
-| Ninja `-O`, job 62945517 | 48 runs, 389,546 events | 1.73, cross-section | accepted | accepted | the partner |
-| Ninja `-O3` | 48 runs | 1.73, cross-section | accepted | accepted | identical records, no test needed |
-| Ninja `-O3 -march=znver3` | 48 runs, 389,446 events | 2.20, cross-section | rejected | accepted | accepted, largest \|t\| 2.02 (\|eta\| 0.5 to 1), limit 3.08 |
-| Folding 121, against 111 of the same job | 30 runs | 4.71, survival | rejected | rejected | rejected: \|t\| 4.68, limit 3.18 |
-| Folding 211 | 30 runs | 4.90, survival | rejected | rejected | rejected: \|t\| 5.45, limit 3.16 |
-| Folding 221 | 30 runs | 8.54, survival | rejected | rejected | rejected: \|t\| 7.89, limit 3.17 |
-| Split against unsplit, present process | 16 runs, 15 quantities | 1.35 | incomplete | incomplete | |
-| Release 1 procedure in the image | 2 runs | 1.52 | incomplete | incomplete | |
+| Build or layout | Test sample | Reference of the gate | Largest | 0007 | Familywise | Paired, same job |
+|---|---|---|---|---|---|---|
+| Present process, 16 runs, `nevt_job = 50` | 32 runs, 259,268 events | Release 1 | 1.53, cross-section | accepted | accepted | no partner |
+| Present process, unsplit | 26 runs, 211,113 events | Release 1 | 1.15, pT 20 to 50 GeV | accepted | accepted | no partner |
+| Present process, 4,375 events per run | 95 runs, 192,513 events | Release 1 | 1.66, pT 20 to 50 GeV | accepted | accepted | no partner |
+| Ninja, first 16 runs | 16 runs, 129,850 events | Release 1 | 1.82, pT 20 to 50 GeV | accepted | accepted | incomplete: 16 pairs and 2 of 17 quantities against the present process |
+| Ninja, both run sizes | 32 runs, 181,654 events | Release 1 | 1.42, pT 10 to 20 GeV | accepted | accepted | |
+| Ninja, wrong cross-section input (an error of ours) | 32 runs | Release 1 | 13.3, cross-section | rejected | rejected | |
+| Ninja `-O`, job 62945517 | 48 runs, 389,546 events | Release 1 | 1.73, cross-section | accepted | accepted | the partner |
+| Ninja `-O3` | 48 runs | Release 1 | 1.73, cross-section | accepted | accepted | identical records (item 1) |
+| Ninja `-O3 -march=znver3` | 48 runs, 389,446 events | Release 1 | 2.20, cross-section | rejected | accepted | accepted: \|t\| 1.96 (\|eta\| 0.5 to 1), limit 3.08, p = 0.55 |
+| Folding 121 | 30 runs | 111 of the same job | 4.71, survival | rejected | rejected | incomplete, 30 pairs: \|t\| 4.65, limit 3.18 |
+| Folding 211 | 30 runs | 111 of the same job | 4.90, survival | rejected | rejected | incomplete, 31 pairs: \|t\| 5.44, limit 3.16 |
+| Folding 221 | 30 runs | 111 of the same job | 8.54, survival | rejected | rejected | incomplete, 30 pairs: \|t\| 7.93, limit 3.17 |
+| Split against unsplit, present process | 16 runs, 15 quantities | unsplit | 1.35 | incomplete | incomplete | |
+| Release 1 procedure in the image | 2 runs | Release 1 | 1.52 | incomplete | incomplete | |
 
-- The rules differ for one build, `-march=znver3`. Its cross-section differs from the default build of the same job by
-  +0.08 ± 0.20%, and its largest paired |t| is 2.02.
-- The folding settings are rejected by all three rules, by the survival, which counts events without their sign. They change the
-  definition of the sample and go to the PI under item 5 in any case.
-- The present process against the Ninja process (job 62941020) has summaries for the Ninja runs only, so the paired
-  test there has the two per-run quantities. A full paired test would need the 16 summaries of the present process, which
-  can be made from the HepMC files on scratch without a new run.
-- The draft PR 118 (MadGraph 3.5.17) has a cross-section ratio 6 standard errors from one. Any of the rules would reject it.
+- The rules differ for `-march=znver3` only. Run by run its cross-section differs from the default build by +0.07 ± 0.20%. The
+  offset of +1.16% from Release 1 is mostly in the default build with these seeds too (+0.91%). The gate pools runs and the
+  paired test averages log ratios of runs, so the two numbers are not computed the same way.
+- The folding pilots have fewer pairs than item 2 requires, so their paired results are exploratory. Folding is a definition
+  change (item 6) in any case. It changes the survival, which counts events without their sign. Whether it changes the
+  prediction is open ([folding](../benchmarks/generation_folding.md#physics-test)).
+- The wrong-input row shows that the gate rejects a gross input error. It is no evidence of sensitivity to small physics changes.
 
-## What `-march=znver3` would save
+## What fused multiply-add would save
 
-The build with fused multiply-add has no ledger row. Its figures are on two pages:
+Today's official build already has `-march=znver3` without fused multiply-add. The change is to enable it. That build has no
+ledger row:
 
 | Comparison | node-ms per event | Change |
 |---|---|---|
 | Three nodes, job 62945517: `-O3` against `-O3 -march=znver3` | 28.3 against 24.5 | -13.4% |
-| One node, nid200031, job 62950091: without against with fused multiply-add | 26.53 against 23.35 | -12.0% |
-| Without fused multiply-add against `-O3`, one node, job 62960686 | 27.50 against 28.84 | -4.6% |
+| One node, job 62960686: `-O3` against `-O3 -march=znver3` without fused multiply-add | 28.84 against 27.50 | -4.6% |
+| One node, job 62950091: without against with fused multiply-add | 26.53 against 23.35 | -12.0% |
 
-From the first and the last row, fused multiply-add alone gives about 9%. The second row gives 12% on one node. The
-official generation figure today is 23.5 node-ms, with the copied Born evaluations and 24 runs per node. If the same
-fraction holds there, fused multiply-add saves 2.2 to 2.8 node-ms. This agrees with the 2 to 3 of the review. It was not measured on the
-official build: the Born patch removes part of the work, and we don't know whether fused multiply-add speeds up the rest by
-the same fraction.
+The first two rows give 9.2% for fused multiply-add alone, from different jobs. The last row gives 12.0% on one node. Neither
+has an error. Applied to today's 23.5 node-ms, which includes the copied Born evaluations and 24 runs per node, they give:
 
-| | Chain, node-ms per event | Events in 10,000 node-hours |
-|---|---|---|
-| Today | 120.6 | 298.5 million |
-| With fused multiply-add | 117.8 to 118.4 | 304.1 to 305.6 million |
+| | Generation | Chain | Events in 10,000 node-hours |
+|---|---|---|---|
+| Today | 23.5 | 120.6 | 298.5 million |
+| 9.2% less generation | 21.3 | 118.4 | 304.0 million |
+| 12.0% less generation | 20.7 | 117.8 | 305.6 million |
 
-That is 5.6 to 7.1 million more events, about 2%.
+That is 5.5 to 7.1 million more events, about 2%. The Born patch removes part of the work, and we don't know whether fused
+multiply-add speeds up the rest by the same fraction. The review's 2 to 3 node-ms agrees with this range.
 
-To accept it under the proposed rule, one job like 62945517 would run the official build with and without fused
-multiply-add on the same 48 seeds. That is three nodes for about 3.5 hours, some 10 node-hours of research budget. It would give the paired test and the
-official cost at the same time. Not submitted.
+The measurement: one job with the official build with and without fused multiply-add on the same 48 planned seeds, in
+alternating order, three nodes for about 3.5 hours (about 10.5 node-hours). It gives the paired test of item 2 and the official
+cost. Not submitted.
 
-## What the proposal does not settle
+## What is not settled
 
-- Drift. A chain of paired acceptances can move step by step by amounts that no single test resolves. Item 4 reports the
-  distance to the anchor, but at 48 runs it finds a 1% shift of the cross-section in few cases.
-- The sign-flip limit assumes that the run differences are symmetric when the physics is the same. Builds that change only the
-  last digits fit this. It is not tested on more than one pair of builds.
-- The power figures use the normal approximation and one sample of each kind. They are estimates.
-- The anchor is a 3.5.9 sample with the FxFx faults of PR 118. It can show that builds stay the same. It can't show that they agree with a generator without these faults.
-- Items 2 and 3 replace a two-standard-error limit with one near three. Real shifts of 1 to 2 standard errors pass more often.
-  For a 1% shift of the cross-section this is offset only for builds that can be paired.
+- Symmetry. The sign flips assume that the 17 differences of a run, taken together, are symmetric about zero when the physics is
+  the same. Log ratios change sign when the builds are exchanged. Symmetry is not tested beyond the one pair of builds here.
+- Independence of the pairs. The 48 runs ran on three nodes. We did not check whether the differences cluster by node or order.
+- The estimand. The paired test averages log ratios of runs, the gate pools the events. For small differences they agree; we
+  have not shown how far.
+- The detection probabilities are plug-in estimates. The covariance of another pair of builds can be different.
+- Drift. Each paired acceptance can move by an amount that no single test resolves. The anchor reports the sum, but at 48 runs
+  it detects a 1% shift of the cross-section in few cases.
+- The anchor is a 3.5.9 sample. It can show that builds stay the same. It can't show which version describes nature better.
 
 ## How to check the numbers
 
@@ -155,4 +184,6 @@ python3 bench/gate/gen_paired_rule.py \
     --b $R/o3znver3_n0 $R/o3znver3_n1 $R/o3znver3_n2 --sb $S/o3znver3/o3znver3_n{0,1,2}_run_%k.parquet
 ```
 
-The power table comes from `bench/gate/gen_rule_power.py` with the gate result of the `-march=znver3` build, the paired result above, and the 48 runs of the default build. The outputs are in `results/plan-2026-12-11/`.
+`bench/gate/gen_rule_power.py` takes the gate result of the `-march=znver3` build, this paired result and the 48 runs of the
+default build. The folding comparisons use `--min-pairs 48` as well and are therefore incomplete. All outputs are in
+`results/plan-2026-12-11/`.

@@ -29,6 +29,6 @@ V = np.array(V); rel = V / V.mean(0) - 1; seU = {q: math.sqrt(2) * rel[:, i].std
 rules = {"0007_against_release1": (seR, 2.0), "familywise_against_release1": (seR, a.familywise),
          "unpaired_same_version": (seU, a.familywise), "paired_same_job": (seP, cP)}
 out = {"runs_for_unpaired": len(V), "paired_limit": cP, "familywise_limit": a.familywise,
-       "quantities": {q: {r: {"std_err": round(se[q], 6), **{"power_%g" % s: round(pw(s, se[q], c), 3) for s in a.shifts}} for r, (se, c) in rules.items()} for q in Q}}
+       "quantities": {q: {r: {"std_err": round(se[q], 6), **{"detection_%g" % s: round(pw(s, se[q], c), 3) for s in a.shifts}} for r, (se, c) in rules.items()} for q in Q}}
 print(json.dumps(out, indent=1))
 if a.result: json.dump(out, open(a.result, "w"), indent=1)

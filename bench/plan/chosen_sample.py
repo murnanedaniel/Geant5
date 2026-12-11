@@ -12,14 +12,18 @@ Shares of events per stratum are taken from the signed fractions of the compare 
 import argparse, json, math
 ap = argparse.ArgumentParser(); ap.add_argument("--compare", default="results/generation-2026-12-08/physics/compare_pack16x16_nevt50.json")
 a = ap.parse_args(); B = 3.6e10   # 10,000 node-hours in node-ms
-def full(gen, sim, ngen=1e9): return (B - ngen * gen) / sim
+def full(gen, sim, ngen=1e9): return min(ngen, (B - ngen * gen) / sim)
 print("Costs (node-ms per event) and events")
 print("| Case | Generation | Simulation and reconstruction | Uniform, all fully simulated | Generated | Fully simulated | Node-hours for generation |")
 for name, g, s in (("Today (ledger, 2026-12-11)", 23.5, 97.1), ("Today, -march=znver3 with FMA accepted", 20.7, 97.1),
                    ("Assumed: generation 15, simulation 80", 15, 80), ("Assumed: generation 15, simulation 60", 15, 60)):
-    print("| %s | %.1f | %.1f | %.0f M | 1,000 M | %.0f M | %.0f |" % (name, g, s, B / (g + s) / 1e6, full(g, s) / 1e6, 1e9 * g / 3.6e6))
-for ngen in (3e8, 5e8):
-    print("generated %.0f M today: fully simulated %.0f M" % (ngen / 1e6, full(23.5, 97.1, ngen) / 1e6))
+    print("| %s | %.1f | %.1f | %.1f M | 1,000 M | %.1f M | %.0f |" % (name, g, s, B / (g + s) / 1e6, full(g, s) / 1e6, 1e9 * g / 3.6e6))
+nu0 = B / (23.5 + 97.1)
+print("| Generated | Fully simulated | Fully simulated events given up | Largest gain in precision for a fully kept stratum |")
+for ngen in (nu0, 5e8, 1e9):
+    n = full(23.5, 97.1, ngen); print("| %.1f M | %.1f M | %.1f M | %.2f |" % (ngen / 1e6, n / 1e6, (nu0 - n) / 1e6, math.sqrt(ngen / nu0)))
+for g in (20.7, 23.5 * (1 - 0.0921)):
+    print("with fused multiply-add, generation %.2f: fully simulated %.1f M" % (g, full(g, 97.1) / 1e6))
 d = json.load(open(a.compare)); N0 = d["events"]["new"]
 def share(var, lo, hi=1e9):
     h = d[var]; e = h["bin_edges"]; return sum(f for f, x0, x1 in zip(h["fraction_new"], e, e[1:]) if x0 >= lo and x1 <= hi)
@@ -32,6 +36,9 @@ p1 = (nf - 1e9 * (s3 * p3 + s2 * p2)) / (1e9 * s1)
 print("today: fully simulated %.1f M, uniform %.1f M; inclusion probabilities tail %.2f middle %.2f bulk %.4f; uniform %.4f" % (nf / 1e6, nu / 1e6, p3, p2, p1, nu / 1e9))
 print("events fully simulated per stratum, design / uniform: tail %.1f M / %.1f M, middle %.1f M / %.1f M, bulk %.1f M / %.1f M"
       % (1e9 * s3 * p3 / 1e6, nu * s3 / 1e6, 1e9 * s2 * p2 / 1e6, nu * s2 / 1e6, 1e9 * s1 * p1 / 1e6, nu * s1 / 1e6))
+print("| Tail share | Tail simulated | Middle simulated | Left for the bulk |")
+for t3 in (s3, 0.08, 0.10):
+    left = nf - 1e9 * (t3 * p3 + s2 * p2); print("| %.1f%% | %.1f M | %.1f M | %.1f M |" % (100 * t3, 1e9 * t3 / 1e6, 1e9 * s2 * p2 / 1e6, left / 1e6))
 infl = (s1 / p1 + s2 / p2 + s3 / p3) * (nu / 1e9)
 print("whole sample, a reco-level mean over all events: error x %.2f of the uniform sample (no use of the generator records)" % math.sqrt(infl))
 print("| Quantity, relative error of one bin | Stratum | 259,268 events (measured) | Uniform, %.0f M | Chosen sample | Generator level, 1,000 M |" % (nu / 1e6))

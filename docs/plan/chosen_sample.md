@@ -1,142 +1,164 @@
 # Proposal: a chosen sample for full simulation
 
-Status: proposal for the PI, 2026-12-11. It changes what the dataset is, so it needs a decision record before any production.
+Status: a study proposal for the PI, 2026-12-11. It is no production plan. It would change what the dataset is, so a production
+decision would need a decision record and the four results listed below.
 
-## Proposal
+## The trade
 
-- Generate 1 billion events and keep a generator-level record of every event.
-- Fully simulate and reconstruct a sample chosen at generator level, with inclusion probabilities that are known for every
-  event and stored with it. The strata are jet multiplicity, hard-jet and top kinematics, and the sign of the weight.
-- Every simulated event gets the full chain of today: Geant4 and the stages after it. No fast or learned calorimeter
-  simulation is used anywhere.
-- The budget stays at 10,000 node-hours.
+Generate more events than can be fully simulated, keep a generator-level record of each, and fully simulate a sample chosen
+at generator level with known inclusion probabilities: all events of rare classes, a fraction of the common ones. Every
+simulated event gets the full chain of today, Geant4 and the stages after it, with no fast or learned calorimeter
+simulation. The budget stays at 10,000 node-hours.
 
-At today's costs this gives 1 billion generated events and 129 million fully simulated ones, against 299 million fully
-simulated events if all events are treated alike. Quantities in the hard tails become up to 1.8 times more precise.
-Quantities in the bulk become about 2.2 times less precise at reconstruction level. The rest of this page gives the numbers.
+At today's costs (generation 23.5 node-ms per event, Geant4 and the stages after it 97.1):
 
-## How many events
-
-`bench/plan/chosen_sample.py` (output in `results/plan-2026-12-11/chosen_sample.txt`). With G node-ms per event for
-generation and S for everything after it, the fully simulated events are (3.6 × 10^10 - 10^9 × G) / S.
-
-| Case | Generation | Geant4 and the stages after it | Uniform sample, all fully simulated | Fully simulated, with 1,000 M generated | Node-hours for generation |
-|---|---|---|---|---|---|
-| Today (ledger, 2026-12-11) | 23.5 | 97.1 | 299 M | 129 M | 6,528 |
-| Today, with `-march=znver3` accepted ([gate proposal](generation_gate_rule.md)) | 20.7 | 97.1 | 306 M | 158 M | 5,750 |
-| Assumed: generation 15, simulation 80 | 15 | 80 | 379 M | 262 M | 4,167 |
-| Assumed: generation 15, simulation 60 | 15 | 60 | 480 M | 350 M | 4,167 |
-
-The first two rows are measured costs. The last two are assumptions. The generation figure of 15 is the optimistic one of the
-[idea register](../ideas.md#can-any-combination-reach-36). The two simulation figures assume that Geant4 becomes cheaper
-again, for example with the GPU route, whose price for this detector nobody has measured.
-
-- At today's costs the generation of a billion events takes 65% of the budget.
-- The number of generated events is a free choice. With 500 million generated, 250 million can be fully simulated today.
-  With 300 million generated it is 298 million, which is the uniform sample.
-- The gain in the tails can't exceed the square root of (generated / uniform), because a stratum can't be simulated with a
-  probability above one. With today's costs that limit is a factor of 1.83.
-
-## An example of the strata
-
-The shares come from the generator-level distributions of 259,268 events of the present process
-(`results/generation-2026-12-08/physics/compare_pack16x16_nevt50.json`). Strata of this kind would be defined on the
-generator record, before Geant4.
-
-| Stratum | Definition (any of) | Share of events | Inclusion probability |
+| Generated | Fully simulated | Fully simulated events given up | Largest gain in precision for a fully kept class |
 |---|---|---|---|
-| Tail | top pT above 400 GeV (1.23%); 9 or more jets with pT above 30 GeV and \|eta\| below 4.5 (2.07%); ttbar pT above 500 GeV (0.73%) | at most 4.0% | 1 |
-| Middle | top pT 250 to 400 GeV (7.26%); 8 jets (4.28%); ttbar pT 300 to 500 GeV (3.42%) | at most 15.0% | 0.25 |
-| Bulk | the rest | at least 81% | 0.063 |
+| 298.5 M | 298.5 M (the uniform sample) | none | 1.00 |
+| 500 M | 249.7 M | 48.8 M | 1.29 |
+| 1,000 M | 128.7 M | 169.8 M | 1.83 |
 
-The shares are sums of the single distributions, so they are upper limits: an event can be in more than one class.
-They are also signed fractions. The share of negative weights is larger in the tails, so the real event counts there are
-larger than these. Both effects move budget between the strata, and the design would be fixed on the counts of a real sample.
+- The last column is a ceiling: the square root of the generated events over those of the uniform sample, because a class
+  can't be simulated with a probability above one. It holds for counts in a class that is kept whole, if the budget allows it.
+- Everything else gets less precise at reconstruction level, the bulk of the events by up to 2.2 times in the example below.
+- Generator-level quantities come from all generated events. With 1 billion they are 1.83 times more precise than in the
+  uniform sample.
+- At today's costs the generation of a billion events takes 65% of the budget.
 
-With today's costs the 129 million fully simulated events would be:
+## Questions for the PI
 
-| Stratum | Chosen sample | Uniform sample of 299 M |
+1. Which uses should the dataset serve first? The trade pays off for studies of rare hard events, of the generator itself,
+   and for methods that use the generator record of every event. It costs studies that need the natural mixture of events,
+   among them most machine-learning uses.
+2. Is a dataset whose simulated events carry inclusion weights acceptable for those uses?
+3. Should a pilot be run before any decision?
+
+## What a decision would need
+
+None of these exists today.
+
+1. Population. Exclusive classes in a fixed order (tail first, then the middle among the rest, then the bulk), counted event
+   by event on the generator version used for production, split by the sign of the weight.
+2. Cost. Generation, the selection step, Geant4, the stages after it and storage, measured per class. Hard events may cost
+   more than the average of 97.1.
+3. Return. For named uses (an inclusive rate, a hard tail, a tracking efficiency, a jet response, a training set), the error
+   at a fixed budget, from a fully simulated pilot sample on which the selection is replayed many times and compared with
+   uniform subsets of the same cost.
+4. Allocation. The uniform sample, 500 million generated, 1 billion generated, and a uniform core with an enriched tail, all
+   with the measured costs.
+
+The first could be made from the HepMC files of earlier runs on scratch, without a new run. The second and third need jobs.
+We have not estimated their cost and request none here.
+
+## Illustrative numbers
+
+These show the scale of the trade. They rest on assumptions that the four results above would replace.
+`bench/plan/chosen_sample.py` makes all of them (`results/plan-2026-12-11/chosen_sample.txt`).
+
+### Costs
+
+| Case | Generation | Geant4 and after | Uniform, all fully simulated | Fully simulated, 1,000 M generated |
+|---|---|---|---|---|
+| Today, measured | 23.5 | 97.1 | 298.5 M | 128.7 M |
+| Fused multiply-add enabled, estimated ([gate proposal](generation_gate_rule.md)) | 20.7 to 21.3 | 97.1 | 304 to 306 M | 151 to 158 M |
+| Assumed | 15 | 80 | 378.9 M | 262.5 M |
+| Assumed | 15 | 60 | 480.0 M | 350.0 M |
+
+The assumed rows are not measurements. 15 is the optimistic generation figure of the
+[idea register](../ideas.md#can-any-combination-reach-36). The simulation figures assume that Geant4 becomes cheaper again,
+for example with a GPU route whose price for this detector nobody has measured. The 97.1 is a sum of separate measurements,
+and the stages after Geant4 were timed on files without the readout window.
+
+The margin is small. One node-ms more per generated event costs 10.3 million simulated events. Hard events that cost 10% more
+than the average would cost 11.7 million.
+
+### An example of classes
+
+The shares are signed fractions of the single distributions of 259,268 generated events of the present process
+(`results/generation-2026-12-08/physics/compare_pack16x16_nevt50.json`). They are not event counts. With signed weights a
+union can be larger than the sum of its parts, and the share of negative weights changes from bin to bin, so these sums don't
+bound the counts.
+
+| Class | Definition (any of) | Sum of the signed shares | Inclusion probability |
+|---|---|---|---|
+| Tail | top pT above 400 GeV; 9 or more jets with pT above 30 GeV and \|eta\| below 4.5; ttbar pT above 500 GeV | 4.0% | 1 |
+| Middle | top pT 250 to 400 GeV; 8 jets; ttbar pT 300 to 500 GeV | 15.0% | 0.25 |
+| Bulk | the rest | 81% | 0.063 |
+
+With these shares the 128.7 million simulated events would be split as follows:
+
+| Class | Chosen sample | Uniform sample |
 |---|---|---|
 | Tail | 40.4 M | 12.1 M |
 | Middle | 37.4 M | 44.7 M |
 | Bulk | 50.9 M | 241.8 M |
 
-Within each stratum the selection would be balanced by the sign of the weight: the same probability for both signs, with
-the number of events of each sign fixed rather than random. This keeps the signed sum of each stratum close to that of the
-generated events. Selecting one sign more often than the other does not reduce the variance.
+ The design depends strongly on the real tail share:
 
-## Precision
+| Tail share | Tail simulated | Middle simulated | Left for the bulk |
+|---|---|---|---|
+| 4.0% | 40.4 M | 37.4 M | 50.9 M |
+| 8% | 80.0 M | 37.4 M | 11.3 M |
+| 10% | 100.0 M | 37.4 M | none: the design doesn't fit |
 
-The relative error of a bin, measured on 259,268 events with signed NLO weights, scaled to the number of events of its
-stratum. All weights of a sample have the same absolute value, and about a third are negative, so a billion events have the
-statistical power of about 100 million events of one sign for the total rate
-([negative weights](../benchmarks/generation_packed.md#negative-weights)). The table includes this.
+### Precision of single bins
 
-| Bin | Stratum | Measured, 259,268 events | Uniform, 299 M fully simulated | Chosen sample, fully simulated | Generator level, 1,000 M |
+An illustrative generator-level projection. It assumes that every event of a bin is in one class. That holds for the tail
+bins by construction and not in general: a top of 75 to 100 GeV can be in an event with nine jets. The errors scale as one
+over the square root of the events, from the error measured on 259,268 events with signed NLO weights.
+
+| Bin | Class | Measured, 259,268 events | Uniform, 298.5 M | Chosen sample | Generator level, 1,000 M |
 |---|---|---|---|---|---|
 | Top pT 75 to 100 GeV | bulk | 1.5% | 0.044% | 0.096% | 0.024% |
-| Top pT 300 to 400 GeV | middle | 3.8% | 0.113% | 0.123% | 0.062% |
 | Top pT 400 to 500 GeV | tail | 8.2% | 0.241% | 0.131% | 0.131% |
 | Top pT 500 to 700 GeV | tail | 16.0% | 0.471% | 0.257% | 0.257% |
 | 5 jets | bulk | 1.2% | 0.036% | 0.078% | 0.019% |
-| 8 jets | middle | 3.5% | 0.103% | 0.113% | 0.056% |
 | 9 jets | tail | 5.8% | 0.171% | 0.094% | 0.094% |
-| 10 jets | tail | 13.0% | 0.382% | 0.209% | 0.209% |
 | ttbar pT above 500 GeV | tail | 7.0% | 0.205% | 0.112% | 0.112% |
 
-For typical uses:
+For a reconstruction-level mean over all events, from the simulated events alone, the error is 2.0 times that of the uniform
+sample if the events of all classes scatter alike. A mean dominated by the tail does better, one dominated by the bulk does
+worse. An estimator that uses the generator record of every event as a predictor can recover part of the loss. We have not
+estimated how much.
 
-- Inclusive rates. The cross-section and the generator-level distributions come from all billion events and are 1.8 times
-  more precise than in the uniform sample. A reconstruction-level mean over all events, taken from the simulated events alone,
-  is 2.0 times less precise than in the uniform sample. Using the generator record of every event as a predictor, and the
-  simulated events only for the difference between reconstruction and generator level, can recover part of this. How much
-  depends on how closely the two levels follow each other, and we have not estimated it.
-- Hard tails. Every event in the tail stratum is simulated. Bins there have 1.8 times smaller errors than in the uniform
-  sample, the same as at generator level.
-- Tracking and jet performance. Efficiencies and resolutions in the bulk are averages over many objects per event. With 51
-  million simulated bulk events the statistical error of a tracking efficiency is far below the systematic ones, as it is with
-  242 million. Jets and tops above a few hundred GeV, and very busy events, gain the same factor of 1.8 as the tail bins. For
-  studies that need the natural mixture of events, for example training a model on unweighted events, the chosen sample has
-  4.8 times fewer bulk events than the uniform sample, and its events carry weights that differ by a factor of 16 between strata.
+## Draft text for the dataset card
 
-## What the dataset card would say
+To be completed with the real counts and definitions after validation:
 
-> ColliderML Release 2, ttbar with up to two extra jets at NLO (MadGraph5_aMC@NLO with FxFx merging, Pythia 8).
-> 1,000,000,000 events were generated. Their generator-level records are all published. 128,700,000 of them were
-> fully simulated with Geant4 and reconstructed. They were selected at generator level, before any simulation, by a seeded
-> random draw with a probability that depends on the stratum of the event (table of strata in this card). The probability
-> is stored with every event. To estimate a quantity of the generated population, weight every simulated event with its
-> generator weight divided by its inclusion probability. Unweighted histograms of the simulated events are not distributions
-> of ttbar events. The simulation is the full simulation of the official chain, with no fast or learned calorimeter
-> simulation. Events that were not simulated have generator-level records only.
+> This release contains generator-level records for N ttbar events. A sample of n of them, chosen with generator-level
+> information by the procedure below, received the full Geant4 simulation and reconstruction chain, with no fast or learned
+> calorimeter simulation. Each record holds its signed generator weight, its class, its inclusion probability and whether it
+> was simulated. For a total over the generated events, sum the simulated events with their generator weight divided by their
+> inclusion probability. For a mean, use the signed normalisation of the complete generator sample. Counts of simulated events
+> without these weights describe the selection and differ from ttbar production. Records that were not simulated have no
+> detector response.
+
+The card would also state the versions and cards of the generator, the classes and their order, the counts by class and sign,
+the seeded selection and how a lost or failed event is handled.
 
 ## Risks
 
-- Users who ignore the inclusion weights get distorted distributions. The card, the column names and the loaders would have
-  to make the weight hard to miss. A model trained on the simulated events without weights learns the mixture of the strata. That
-  mixture differs from the one of ttbar events.
-- The strata are fixed before simulation. A study that needs a region the design left in the bulk gets 2.2 times larger
-  errors than with the uniform sample, and nothing can be added later without new simulation.
-- The selection variables are generator-level quantities. Events whose reconstruction differs strongly from their generator
-  record, for example jets lost in cracks, are sampled by their generator content. This is unbiased with the weights, but
-  the precision for such events follows the stratum of their generator record.
-- Inclusion weights multiply the signed NLO weights. The weights then differ by a factor of 16 between strata, which
-  increases the variance of anything that mixes strata.
-- Two thirds of the budget is spent on generation before any simulated event exists, and the generator rule of the
-  [gate proposal](generation_gate_rule.md) has to be settled first. A fault in the generator found later costs two thirds
-  of the budget again.
-- Storage: today a fully simulated event takes 1.76 MB on disk. 129 million take about 230 TB, against about 525 TB for
-  the uniform sample. The generator records add 41 kB per event as the compressed HepMC that the runs write today, about 41 TB for a billion events.
-- The selection runs between generation and Geant4. It needs jet clustering per event and a seeded draw that can be
-  repeated. We expect its cost to be small against 23.5 node-ms, and we have not measured it.
-- The shares of the strata above come from a 3.5.9 sample. A newer MadGraph changes the tails, by a third for events with
-  very large HT in the draft PR 118. The design would be made on the version used
-  for production.
+- Users who ignore the inclusion weights get distorted distributions. A model trained on the simulated events without weights
+  learns the mixture of the classes. Training with signed weights that also differ by a factor of 16 between classes needs
+  loss functions and loaders that standard tools don't provide.
+- The classes are fixed before simulation. A study of a region left in the bulk has up to 2.2 times larger errors, and nothing
+  can be added later without new simulation.
+- Large reconstructed tails can come from ordinary generator events: jets lost in cracks, fake jets, badly measured objects.
+  Those stay limited by the bulk sample.
+- Efficiencies, resolutions, normalised and unfolded distributions need errors and covariances that follow the design.
+- If simulation fails more often in some classes, the stored probabilities no longer describe the delivered sample.
+- Hard events can run longer and use more memory, which changes the packing of the jobs.
+- Most of the budget goes to generation. A staged production, with the generator, the costs and the return checked on a first
+  part, would limit the loss if a fault is found later.
+- The shares come from a MadGraph 3.5.9 sample. A newer version changes the tails (draft PR 118), so the design would be made
+  on the production version.
+- Storage: 1.76 MB per simulated event as written today, about 1.0 MB as a lossless compact copy. 128.7 million events take
+  about 230 TB as written, against about 525 TB for the uniform sample. Compressed HepMC as the runs write it takes 41 kB per
+  event, measured on one run. For a billion events that is about 41 TB.
 
 ## What is not checked
 
-- The joint distribution of the strata variables. The shares are upper limits from single distributions.
-- The share of negative weights per stratum, which sets the true event counts and the effective precision in the tails.
-- The gain from using the generator record as a predictor for reconstruction-level quantities.
-- The cost of the selection step and of writing a billion generator records.
-- Whether 1 billion is the best number of generated events. The page shows 300 and 500 million as other points.
+- The joint distribution of the class variables, and the event counts and signs per class.
+- The cost of the selection, of the generator records and of hard events in Geant4 and after it.
+- The return for any named use.
+- Whether a billion is a good number of generated events.

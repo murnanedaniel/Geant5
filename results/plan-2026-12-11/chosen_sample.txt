@@ -1,14 +1,22 @@
 Costs (node-ms per event) and events
 | Case | Generation | Simulation and reconstruction | Uniform, all fully simulated | Generated | Fully simulated | Node-hours for generation |
-| Today (ledger, 2026-12-11) | 23.5 | 97.1 | 299 M | 1,000 M | 129 M | 6528 |
-| Today, -march=znver3 with FMA accepted | 20.7 | 97.1 | 306 M | 1,000 M | 158 M | 5750 |
-| Assumed: generation 15, simulation 80 | 15.0 | 80.0 | 379 M | 1,000 M | 262 M | 4167 |
-| Assumed: generation 15, simulation 60 | 15.0 | 60.0 | 480 M | 1,000 M | 350 M | 4167 |
-generated 300 M today: fully simulated 298 M
-generated 500 M today: fully simulated 250 M
+| Today (ledger, 2026-12-11) | 23.5 | 97.1 | 298.5 M | 1,000 M | 128.7 M | 6528 |
+| Today, -march=znver3 with FMA accepted | 20.7 | 97.1 | 305.6 M | 1,000 M | 157.6 M | 5750 |
+| Assumed: generation 15, simulation 80 | 15.0 | 80.0 | 378.9 M | 1,000 M | 262.5 M | 4167 |
+| Assumed: generation 15, simulation 60 | 15.0 | 60.0 | 480.0 M | 1,000 M | 350.0 M | 4167 |
+| Generated | Fully simulated | Fully simulated events given up | Largest gain in precision for a fully kept stratum |
+| 298.5 M | 298.5 M | 0.0 M | 1.00 |
+| 500.0 M | 249.7 M | 48.8 M | 1.29 |
+| 1000.0 M | 128.7 M | 169.8 M | 1.83 |
+with fused multiply-add, generation 20.70: fully simulated 157.6 M
+with fused multiply-add, generation 21.34: fully simulated 151.0 M
 shares {'top pT > 400 GeV': 0.0123, 'jets (pT > 30 GeV, |eta| < 4.5) >= 9': 0.0207, 'ttbar pT > 500 GeV': 0.0073, 'top pT 250 to 400 GeV': 0.0726, 'jets = 8': 0.0428, 'ttbar pT 300 to 500 GeV': 0.0342} tail 0.0404 middle 0.1496 bulk 0.81
 today: fully simulated 128.7 M, uniform 298.5 M; inclusion probabilities tail 1.00 middle 0.25 bulk 0.0629; uniform 0.2985
 events fully simulated per stratum, design / uniform: tail 40.4 M / 12.1 M, middle 37.4 M / 44.7 M, bulk 50.9 M / 241.8 M
+| Tail share | Tail simulated | Middle simulated | Left for the bulk |
+| 4.0% | 40.4 M | 37.4 M | 50.9 M |
+| 8.0% | 80.0 M | 37.4 M | 11.3 M |
+| 10.0% | 100.0 M | 37.4 M | -8.7 M |
 whole sample, a reco-level mean over all events: error x 2.01 of the uniform sample (no use of the generator records)
 | Quantity, relative error of one bin | Stratum | 259,268 events (measured) | Uniform, 299 M | Chosen sample | Generator level, 1,000 M |
 | pt_top [75, 100) | bulk | 1.5% | 0.044% | 0.096% | 0.024% |
