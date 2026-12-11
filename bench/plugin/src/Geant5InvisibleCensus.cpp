@@ -12,7 +12,19 @@
 // production cuts is possible (E below the gamma cut energy and below twice the e- cut energy of the couple) and Factor times the
 // CSDA range of the tables is below the distance to the surface of the volume, which has no daughters and no sensitive detector.
 //
-// Output: <OutDir>/invisible_<process>_<thread>.json at the end of the run, sums by root class. The census changes no random number and no track.
+// Second part, per track: every track is counted in a cell of particle, region, material, energy and global time at its birth, and its
+// distance along the normal of an ECal or HCal stave to the nearest sensitive layer of that stave (g5_sensitive_distance of
+// Geant5SlabWalk.cpp). A cell sums the own time of the tracks whose own subtree is invisible and of the others, so it shows where a
+// certificate that holds later in the life of a subtree could act.
+//
+// Third part, with the property Dump: one record per track at the end of each event, in <OutDir>/tracks_<process>_<thread>.bin, for a
+// study offline of a decision at birth (docs/benchmarks/invisible_subtrees.md). Features at birth: particle, region, material, energy,
+// position, direction, global time, the distances along the stave normal to the nearest sensitive slab above and below, the distance
+// to the surface of the volume if it has no daughters, the depth in the stave. Subtree sums: time, tracks, deposits in sensitive
+// volumes within the readout window by calorimeter and third of depth, deposit steps in other sensitive volumes, tracks that the truth
+// record keeps or could keep. Record of 152 bytes, little endian, see struct Rec.
+//
+// Output: <OutDir>/invisible_<process>_<thread>.json at the end of the run, sums by root class and the cells. The census changes no random number and no track.
 #include <DD4hep/Detector.h>
 #include <DDG4/Geant4Context.h>
 #include <DDG4/Factories.h>
@@ -36,6 +48,8 @@
 #include <G4Step.hh>
 #include <G4Threading.hh>
 #include <G4Track.hh>
+#include <G4Material.hh>
+#include <G4VSensitiveDetector.hh>
 #include <G4VPhysicalVolume.hh>
 #include <G4VSolid.hh>
 #include <G4VTouchable.hh>
@@ -45,9 +59,14 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <map>
 #include <string>
 #include <unistd.h>
+#include <unordered_map>
 #include <vector>
+
+bool g5_sensitive_planes(const G4LogicalVolume* lv, const G4ThreeVector& local, double& up, double& down, int& axis, double& depth);   // Geant5SlabWalk.cpp
+double g5_slab_depth(const G4LogicalVolume* lv);
 
 namespace {
   using Clock = std::chrono::steady_clock;
@@ -56,7 +75,25 @@ namespace {
   const char* const kWhereName[kWhere] = {"tracker", "ecal", "hcal", "other"};
   int ebin(double mev) { return std::clamp(int(std::floor((std::log10(std::max(mev, 1e-9)) + 2) * 2)), 0, kE - 1); }
 
-  struct Track { int32_t parent = -1; uint8_t part = 4, where = 3, flags = 0, rule = 0; float e = 0; double ns = 0; int32_t steps = 0; };
+  struct Track { int32_t parent = -1; uint8_t part = 4, where = 3, flags = 0, rule = 0; float e = 0; double ns = 0; int32_t steps = 0;
+                 uint16_t mat = 0; uint8_t tbin = 0, dbin = 0;
+                 float x = 0, y = 0, z = 0, dx = 0, dy = 0, dz = 0, t = 0, up = -1, down = -1, along = -1, safety = -1, depth = -1;
+                 float dep[12] = {}; float other = 0; };
+  struct Rec {
+    int32_t event, id, parent; uint8_t part, where, flags, tbin; uint16_t mat, pad;
+    float e, x, y, z, dx, dy, dz, t, up, down, along, safety, depth, ownNs, subNs, subTracks;
+    float subDep[12]; float subOther, subTruth;
+  };
+  static_assert(sizeof(Rec) == 152);
+  enum : uint8_t { kOwnVisible = 1, kOwnRecorded = 2, kSubShown = 4, kInSensitive = 8, kOwnTruth = 16 };
+  bool dump = false;
+  std::string dumpDir;
+  double window = 25 * CLHEP::ns;
+  constexpr double kTimeEdges[] = {1, 3, 10, 25.5, 100};                    // ns, global time at birth: 6 bins
+  constexpr double kDistEdges[] = {0.5, 1, 2, 5, 10, 20, 50};               // mm: bins 2 to 9; 0 outside the staves, 1 in a sensitive slab
+  int tbinOf(double ns) { int b = 0; for (double e : kTimeEdges) if (ns >= e) ++b; return b; }
+  int dbinOf(double mm) { if (mm < 0) return 0; if (mm == 0) return 1; int b = 2; for (double e : kDistEdges) if (mm >= e) ++b; return b; }
+  struct Cell { double tracks = 0, invTracks = 0, nsInv = 0, nsVis = 0, roots = 0, rootNs = 0; };
   enum : uint8_t { kVisible = 1, kRecorded = 2, kSeen = 4 };
   struct Sum { double roots = 0, tracks = 0, steps = 0, ns = 0; };
 
@@ -67,8 +104,11 @@ namespace {
     // maximal invisible subtrees by root: particle, place of birth, energy, rule passed (0 none, 1 factor 1, 2 factor 2)
     Sum inv[kPart][kWhere][kE][kRule];
     Sum all[kPart][kWhere];                // every track, own time
+    std::unordered_map<uint32_t, Cell> cells;
+    std::map<int, std::string> materials;
     double events = 0, totalNs = 0, tracks = 0;
     bool open = false;
+    FILE* dumpFile = nullptr;
     Track& at(int id) {
       if (std::size_t(id) >= track.size()) track.resize(std::max<std::size_t>(id + 1, track.size() * 2));
       return track[id];
@@ -80,6 +120,8 @@ namespace {
   std::vector<double> factors = {1, 2};
 
   // The daughter of the world that holds the start of the track, as in Geant5Telemetry.cpp.
+  int whereOf(const G4Track* t);
+  uint32_t keyOf(const Track& k) { return uint32_t(k.part) | uint32_t(k.where) << 3 | uint32_t(k.mat) << 5 | uint32_t(ebin(k.e)) << 15 | uint32_t(k.tbin) << 19 | uint32_t(k.dbin) << 22; }
   int whereOf(const G4Track* t) {
     const G4VTouchable* touch = t->GetTouchable();
     const G4NavigationHistory* h = touch ? touch->GetHistory() : nullptr;
@@ -134,6 +176,33 @@ namespace dd4hep::sim {
         const bool inTracker = x.perp() <= rTracker && std::abs(x.z()) <= zTracker;
         if (k.parent == 0 || (inTracker && t->GetKineticEnergy() > eThreshold)) k.flags |= kRecorded;
         k.rule = uint8_t(ruleOf(t));
+        k.tbin = uint8_t(tbinOf(t->GetGlobalTime() / CLHEP::ns));
+        double d = -1;
+        if (const G4VTouchable* touch = t->GetTouchable(); touch && t->GetVolume()) {
+          const G4AffineTransform& tf = touch->GetHistory()->GetTopTransform();
+          const G4ThreeVector local = tf.TransformPoint(t->GetPosition());
+          const G4LogicalVolume* lv = t->GetVolume()->GetLogicalVolume();
+          double up, down, depth; int axis;
+          if (g5_sensitive_planes(lv, local, up, down, axis, depth)) {
+            d = std::min(up, down);
+            if (dump) {
+              const double c = tf.TransformAxis(t->GetMomentumDirection())[axis];
+              k.up = float(up / CLHEP::mm); k.down = float(down / CLHEP::mm); k.depth = float(depth);
+              k.along = float((c > 1e-9 ? up / c : c < -1e-9 ? down / -c : 1e9) / CLHEP::mm);
+            }
+          }
+          if (dump && lv->GetNoDaughters() == 0) k.safety = float(lv->GetSolid()->DistanceToOut(local) / CLHEP::mm);
+          if (lv->GetSensitiveDetector()) k.flags |= kInSensitive;
+        }
+        k.dbin = uint8_t(dbinOf(d < 0 ? d : d / CLHEP::mm));
+        if (dump) {
+          const auto x = t->GetPosition(); const auto u = t->GetMomentumDirection();
+          k.x = float(x.x()); k.y = float(x.y()); k.z = float(x.z()); k.dx = float(u.x()); k.dy = float(u.y()); k.dz = float(u.z());
+          k.t = float(t->GetGlobalTime() / CLHEP::ns);
+        }
+        const G4Material* m = t->GetMaterial();
+        k.mat = uint16_t(m ? std::min<std::size_t>(m->GetIndex(), 1023) : 1023);
+        if (m && !s.materials.count(k.mat)) s.materials[k.mat] = m->GetName();
       }
       s.own += std::chrono::duration<double, std::nano>(Clock::now() - c0).count();
     }
@@ -158,8 +227,24 @@ namespace dd4hep::sim {
       const G4StepPoint* pre = step->GetPreStepPoint();
       const G4VPhysicalVolume* pv = pre->GetPhysicalVolume();
       if (!pv || !pv->GetLogicalVolume()->GetSensitiveDetector()) return;
-      if (step->GetTotalEnergyDeposit() > 0 || step->GetTrack()->GetDefinition()->GetPDGCharge() != 0)
-        state().at(step->GetTrack()->GetTrackID()).flags |= kVisible;
+      const double edep = step->GetTotalEnergyDeposit();
+      if (edep > 0 || step->GetTrack()->GetDefinition()->GetPDGCharge() != 0) {
+        Track& k = state().at(step->GetTrack()->GetTrackID());
+        k.flags |= kVisible;
+        if (dump && edep > 0) {
+          // In the output only within the readout window (G5ReadoutAction): retarded time of the end of the step.
+          const G4StepPoint* post = step->GetPostStepPoint();
+          if (post->GetGlobalTime() - post->GetPosition().mag() / CLHEP::c_light > window) return;
+          const G4VSensitiveDetector* sd = pv->GetLogicalVolume()->GetSensitiveDetector();
+          const std::string& n = sd->GetName();
+          const int calo = n.find("ECal") != std::string::npos ? (n.find("Endcap") != std::string::npos ? 1 : 0)
+                         : n.find("HCal") != std::string::npos ? (n.find("Endcap") != std::string::npos ? 3 : 2) : -1;
+          if (calo < 0) { k.other += 1; return; }
+          const double depth = g5_slab_depth(pv->GetLogicalVolume());
+          const int third = depth < 0 ? 1 : std::min(2, int(depth * 3));
+          k.dep[calo * 3 + third] += float(edep / CLHEP::MeV);
+        }
+      }
     }
   };
 
@@ -172,7 +257,7 @@ namespace dd4hep::sim {
       s.own = 0;
       s.last = Clock::now();
     }
-    void end(const G4Event*) override {
+    void end(const G4Event* event) override {
       State& s = state();
       const int n = int(s.track.size());
       // Subtree sums: a child has a larger id than its parent.
@@ -192,10 +277,50 @@ namespace dd4hep::sim {
       }
       for (int i = 1; i < n; ++i) {
         const Track& k = s.track[i];
+        if (!(k.flags & kSeen)) continue;
+        Cell& c = s.cells[keyOf(k)];
+        c.tracks += 1;
+        if (shown[i]) { c.nsVis += k.ns; continue; }
+        c.invTracks += 1; c.nsInv += k.ns;
+        if (!(k.parent > 0 && k.parent < n && !shown[k.parent])) { c.roots += 1; c.rootNs += sub[i].ns; }
+      }
+      for (int i = 1; i < n; ++i) {
+        const Track& k = s.track[i];
         if (!(k.flags & kSeen) || shown[i]) continue;
         if (k.parent > 0 && k.parent < n && !shown[k.parent]) continue;   // inside a larger invisible subtree
         Sum& x = s.inv[k.part][k.where][ebin(k.e)][k.rule];
         x.roots += 1; x.tracks += sub[i].tracks; x.steps += sub[i].steps; x.ns += sub[i].ns;
+      }
+      if (dump) {
+        if (!s.dumpFile) {
+          const std::string f = dumpDir + "/tracks_" + std::to_string(::getpid()) + "_" + std::to_string(std::max(0, G4Threading::G4GetThreadId())) + ".bin";
+          s.dumpFile = std::fopen(f.c_str(), "wb");
+          if (!s.dumpFile) except("cannot write %s", f.c_str());
+        }
+        // Subtree sums of the deposits and of the tracks the truth record keeps or could keep.
+        std::vector<Rec> rec(n);
+        std::vector<char> have(n, 0);
+        for (int i = n - 1; i > 0; --i) {
+          const Track& k = s.track[i];
+          if (!(k.flags & kSeen)) continue;
+          Rec& r = rec[i];
+          have[i] = 1;
+          const bool truth = (k.flags & kRecorded) || k.other > 0 || (k.e > eThreshold / CLHEP::MeV && (k.flags & kVisible));
+          r.event = event->GetEventID(); r.id = i; r.parent = k.parent; r.part = k.part; r.where = k.where; r.tbin = k.tbin; r.mat = k.mat; r.pad = 0;
+          r.flags = uint8_t((k.flags & kVisible ? kOwnVisible : 0) | (k.flags & kRecorded ? kOwnRecorded : 0) | (shown[i] ? kSubShown : 0)
+                            | (k.flags & kInSensitive) | (truth ? kOwnTruth : 0));
+          r.e = k.e; r.x = k.x; r.y = k.y; r.z = k.z; r.dx = k.dx; r.dy = k.dy; r.dz = k.dz; r.t = k.t; r.up = k.up; r.down = k.down; r.along = k.along;
+          r.safety = k.safety; r.depth = k.depth; r.ownNs = float(k.ns); r.subNs = float(sub[i].ns); r.subTracks = float(sub[i].tracks);
+          for (int j = 0; j < 12; ++j) r.subDep[j] += k.dep[j];
+          r.subOther += k.other; r.subTruth += truth ? 1.f : 0.f;
+          if (k.parent > 0 && k.parent < n) {
+            Rec& q = rec[k.parent];
+            for (int j = 0; j < 12; ++j) q.subDep[j] += r.subDep[j];
+            q.subOther += r.subOther; q.subTruth += r.subTruth;
+          }
+        }
+        for (int i = 1; i < n; ++i)
+          if (have[i] && std::fwrite(&rec[i], sizeof(Rec), 1, s.dumpFile) != 1) except("write error in %s", dumpDir.c_str());
       }
       s.events += 1;
       s.open = true;
@@ -208,8 +333,11 @@ namespace dd4hep::sim {
     G5InvisibleRunAction(Geant4Context* c, const std::string& n) : Geant4RunAction(c, n) {
       declareProperty("OutDir", m_dir);
       declareProperty("Factors", factors);
+      declareProperty("Dump", dump);
+      declareProperty("Window", window);
     }
     void begin(const G4Run*) override {
+      dumpDir = m_dir;
       // The tracking cylinder of the truth record (DDSim's ParticleHandler takes it from these constants).
       dd4hep::Detector& det = context()->detectorDescription();
       rTracker = det.constantAsDouble("tracker_region_rmax") / dd4hep::mm * CLHEP::mm;
@@ -218,6 +346,7 @@ namespace dd4hep::sim {
     void end(const G4Run*) override {
       State& s = state();
       if (!s.open) return;
+      if (s.dumpFile) { if (std::fclose(s.dumpFile) != 0) except("write error in %s", m_dir.c_str()); s.dumpFile = nullptr; }
       const std::string id = std::to_string(::getpid()) + "_" + std::to_string(std::max(0, G4Threading::G4GetThreadId()));
       FILE* f = std::fopen((m_dir + "/invisible_" + id + ".json").c_str(), "w");
       if (!f) except("cannot write to %s", m_dir.c_str());
@@ -235,6 +364,17 @@ namespace dd4hep::sim {
         const Sum& x = s.inv[p][w][e][r];
         if (x.roots == 0) continue;
         std::fprintf(f, "%s\n [\"%s\", \"%s\", %d, %d, %.0f, %.0f, %.0f, %.0f]", sep, kPartName[p], kWhereName[w], e, r, x.roots, x.tracks, x.steps, x.ns); sep = ",";
+      }
+      std::fprintf(f, "],\n\"materials\": {");
+      sep = "";
+      for (const auto& [i, name] : s.materials) { std::fprintf(f, "%s\"%d\": \"%s\"", sep, i, name.c_str()); sep = ", "; }
+      std::fprintf(f, "},\n\"cell_fields\": [\"part\", \"where\", \"material\", \"energy\", \"time\", \"distance\", \"tracks\", \"invisible_tracks\", "
+                   "\"ns_invisible\", \"ns_visible\", \"roots\", \"root_subtree_ns\"],\n\"cells\": [");
+      sep = "";
+      for (const auto& [key, c] : s.cells) {
+        std::fprintf(f, "%s\n [%u, %u, %u, %u, %u, %u, %.0f, %.0f, %.0f, %.0f, %.0f, %.0f]", sep, key & 7, key >> 3 & 3, key >> 5 & 1023, key >> 15 & 15,
+                     key >> 19 & 7, key >> 22 & 15, c.tracks, c.invTracks, c.nsInv, c.nsVis, c.roots, c.rootNs);
+        sep = ",";
       }
       std::fprintf(f, "]}\n");
       if (std::fclose(f) != 0) except("write error in %s", m_dir.c_str());

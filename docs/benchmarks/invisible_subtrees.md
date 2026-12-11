@@ -90,3 +90,20 @@ Prediction:
 - The invisible neutron time is mostly in neutrons born at 0.3 to 10 MeV. A neutron does not thermalise within 25 ns, so a certificate that waits for thermal energy finds almost nothing.
 - Most invisible photon time is in tungsten and steel, at less than 5 mm from a sensitive layer in the ECal. The distance does not separate invisible from visible tracks there.
 - No bin that holds at least 0.5% of the time of all tracks has more than 99% of its time in invisible subtrees.
+
+## A learned decision at birth, with a measured loss
+
+Daniel asked whether a model could tell at the birth of a track that its subtree is very unlikely to leave a hit or a truth record. This is a decision with a measured loss, like the drop of [decision 0012](../decisions/0012-dropped-electrons.md), and not a surrogate of a shower: a track that the model selects is not simulated at all. Any use in production would go to Daniel as a decision.
+
+The study is offline. The census writes one record per track: features that a stacking action can compute at birth, and what its subtree holds (time, deposits in the readout window per calorimeter and third of depth, deposit steps in other sensitive volumes, tracks the truth record keeps or could keep). Killing a track removes its subtree; if an ancestor is killed too, only the outermost one counts. So for every threshold of a score, the removed time and the lost deposits follow from the records exactly.
+
+### Committed before the run
+
+Written on 2026-12-11, before the census with records ran. Train on half the events of run 1187, test on the other half and on events of run 1188.
+
+Prediction, at a loss of energy of at most 0.01% in every calorimeter:
+
+- A gradient-boosted tree removes 3% to 8% of the time of all tracks, 2.5 to 6.7 node-ms per event. At 0.001% it removes 1% to 3%, at 0.03% 5% to 12%.
+- A lookup table by particle, region, energy and distance to a sensitive layer reaches about half of the tree.
+- The tree costs about 0.5 µs per track in C++ and runs on about a million tracks per event. That is around 3% of the time of all tracks, so most of what it removes is spent on the decision. A table costs a few ns per track.
+- The lost energy sits in the thirds of depth where the killed tracks start, from photons that convert or scatter into a sensitive layer. The loss on run 1188 is within a factor 2 of that on the test half of run 1187.
