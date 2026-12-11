@@ -21,6 +21,7 @@ Output sizes, the bit-identity comparison and the equivalence report are separat
 bench/output_size.py, bench/gate/bitwise.py, bench/gate/equivalence.py.
 """
 import argparse
+import glob
 import ctypes
 import datetime
 import hashlib
@@ -315,6 +316,12 @@ def slice_inputs(specs, out_dir):
             s["skip"] = 0
 
 
+def output_files(wdir):
+    """The EDM4hep files of a worker: edm4hep.root, or its closed chunks edm4hep.chunkNNNN.root (--events-per-file)."""
+    one = os.path.join(wdir, "edm4hep.root")
+    return ([one] if os.path.exists(one) else []) + sorted(glob.glob(os.path.join(wdir, "edm4hep.chunk[0-9][0-9][0-9][0-9].root")))
+
+
 def run_pool(specs, out_dir, keep_output=False, keep_series=False, log=print):
     """Start all workers at once, wait for all, return per-worker and pool figures."""
     os.makedirs(out_dir, exist_ok=True)
@@ -374,8 +381,9 @@ def run_pool(specs, out_dir, keep_output=False, keep_series=False, log=print):
                "user_cpu_s": round(w["ru"].ru_utime, 3), "sys_cpu_s": round(w["ru"].ru_stime, 3),
                "peak_rss_mb": round(w["ru"].ru_maxrss / 1024.0, 1),
                "profile": bool(spec.get("profile"))}
-        root = os.path.join(w["wdir"], "edm4hep.root")
-        res["output_bytes"] = os.path.getsize(root) if os.path.exists(root) else 0
+        roots = output_files(w["wdir"])
+        res["output_bytes"] = sum(os.path.getsize(r) for r in roots)
+        res["output_files"] = len(roots)
         bj = os.path.join(w["wdir"], "bench.json")
         if os.path.exists(bj):
             with open(bj) as f:
@@ -402,8 +410,9 @@ def run_pool(specs, out_dir, keep_output=False, keep_series=False, log=print):
         else:
             res["events_done"] = 0
         res["ok"] = (res["rc"] == 0 and res["events_done"] == spec["events"])
-        if not keep_output and os.path.exists(root):
-            os.remove(root)
+        if not keep_output:
+            for r in roots:
+                os.remove(r)
         sliced = os.path.join(w["wdir"], "input.hepmc3")
         if os.path.exists(sliced):
             os.remove(sliced)

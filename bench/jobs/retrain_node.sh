@@ -21,6 +21,11 @@
 #   libraries that are timed (not with I_ONE_THREAD=0). The first difference stops the job.
 # ref: the arm I_REF_ARM against the stored fingerprints I_REF (json.gz) of another job, with its input I_REF_INPUT, its seed I_REF_SEED and 16 x 16 x 64.
 # screen: pools of S_EVENTS events per process in the order S_ORDER.
+# chunkbuild: DD4hep with the patch edm4hep-output-chunks on the Geant4 of T_NEW_TAR, with the stored profile T_PROFILE; writes C_TAR and C_MT_TAR
+#   (docs/benchmarks/chunked_output.md). The arm chunks is newon on this DD4hep, writing closed chunks of C_EVENTS_PER_FILE events.
+# chunkid: newon against chunks (chunks of C_ID_EVENTS_PER_FILE, 10 by default) on I_EVENTS events of I_INPUT with a seed per event, by event number.
+# chunkkill: one process, 512 events, chunks of C_KILL_EVENTS_PER_FILE (64): a reference, a kill while events are written, a kill inside the
+#   rotation (G5_CHUNK_TEST_PAUSE_S). The closed chunks of the killed runs are checked and compared with the reference.
 # killed: one process is killed in the middle of its run, to see what can be read from its file.
 # pools: the long pools. P_ORDER has <arm>:<events per process>. P_INPUT has at least that many events (bench/repeat_events.py).
 # Event files stay in G5_SCRATCH on the node and are removed pool by pool. /tmp of a node is memory, so they count against its 503 GiB:
@@ -123,12 +128,15 @@ keep_logs() { (cd "$evt/$1" && grep -HE "G5_(WINDOW|READOUT|NULLFIELD|SLAB_WALK 
 unpack() { local d; for d in $(tar -tf "$1" | cut -d/ -f1 | sort -u); do [ -d "$I/$d" ] || tar -xf "$1" -C $I "$d" || stop "unpacking $1"; done; }
 arm() { # arm <name> [mt]: sets the build, the plugin and the options
     local b=$NEW p=profile; opts=("${today[@]}"); con=no
-    [ "$1" != newon ] || [ -n "${T_EXTRA:-}" ] || stop "arm newon needs T_EXTRA"
-    case "$1" in base | constant) b="$OLD" p=plain ;; library) p=plain ;; official) b="$OLD" ;; profile | both | single | newoff | newon) ;; *) stop "unknown arm $1" ;; esac
-    case "$1" in constant | both | single | official | newoff | newon) opts+=("${constant[@]}"); con=yes ;; esac
-    batch=default; case "$1" in single | official | newoff | newon) opts+=(--steering-arg=--ui "--steering-arg=/run/eventModulo~1"); batch=1 ;; esac
+    [ "$1" != newon ] && [ "$1" != chunks ] || [ -n "${T_EXTRA:-}" ] || stop "arm $1 needs T_EXTRA"
+    case "$1" in base | constant) b="$OLD" p=plain ;; library) p=plain ;; official) b="$OLD" ;; profile | both | single | newoff | newon | chunks) ;; *) stop "unknown arm $1" ;; esac
+    case "$1" in constant | both | single | official | newoff | newon | chunks) opts+=("${constant[@]}"); con=yes ;; esac
+    batch=default; case "$1" in single | official | newoff | newon | chunks) opts+=(--steering-arg=--ui "--steering-arg=/run/eventModulo~1"); batch=1 ;; esac
     case "$1" in official | newoff) ex=0 ;; *) ex="$extra_on"; opts+=("${extra[@]}") ;; esac
     export G5_G4_PREFIX="$I/$b-g4" G5_DD4HEP_PREFIX="$I/$b-dd4hep${2:-}" G5_PLUGIN_PATH="$T_PLUGINS/$p"
+    if [ "$1" = chunks ]; then   # newon with the DD4hep of step chunkbuild, writing closed chunks of C_EVENTS_PER_FILE events
+        export G5_DD4HEP_PREFIX="$I/$b-dd4hepchunk${2:-}"; opts+=(--steering-arg=--events-per-file "--steering-arg=${C_EVENTS_PER_FILE:?}")
+    fi
     if [ "$1" = official ]; then export G5_PLUGIN_PATH="${T_OLD_PLUGIN:?}"; fi
     preload="$(ls "$G5_G4_PREFIX"/lib/libG4*.so | paste -sd:):$tbb"   # only for the simulation
 }
@@ -149,9 +157,9 @@ print("node_ms=%.1f loop=%.1f cpu_s=%.3f rss_gb=%.1f start_s=%.1f exit_s=%.1f" %
 }
 fingerprint() { # fingerprint <tag>
     local t="${1:?}"
-    inimage bash -c 'set -o pipefail; ls "$0"/*/edm4hep.root | xargs -P 32 -I{} sh -c "python3 $1/bitwise.py fingerprint {} -o {}.fp.json > /dev/null" \
-        && python3 $1/bitwise.py merge "$0"/*/edm4hep.root.fp.json -o "$2"' "$scr/$t" "$here/bench/gate" "$scr/fp_$t.json" && [ -s "$scr/fp_$t.json" ] || stop "no fingerprint of $t"
-    gzip -c "$scr/fp_$t.json" > "$res/fp_$t.json.gz"; rm -f "${scr:?}/${t:?}"/w*/edm4hep.root
+    inimage bash -c 'set -o pipefail; ls "$0"/*/edm4hep*.root | xargs -P 32 -I{} sh -c "python3 $1/bitwise.py fingerprint {} -o {}.fp.json > /dev/null" \
+        && python3 $1/bitwise.py merge "$0"/*/edm4hep*.root.fp.json -o "$2"' "$scr/$t" "$here/bench/gate" "$scr/fp_$t.json" && [ -s "$scr/fp_$t.json" ] || stop "no fingerprint of $t"
+    gzip -c "$scr/fp_$t.json" > "$res/fp_$t.json.gz"; rm -f "${scr:?}/${t:?}"/w*/edm4hep*.root
 }
 same() { # same <tag> <tag>: all events in both, and none differs
     inimage python3 "$here/bench/gate/bitwise.py" compare "$scr/fp_$1.json" "$scr/fp_$2.json" --json "$res/bitwise_$1_$2.json" > "$res/bitwise_$1_$2.txt" 2>&1
@@ -212,6 +220,80 @@ PY
     grep -q "^events in the tree" "$res/killed.txt" && grep -qE "^(podio:|events podio reads)" "$res/killed.txt" || stop "killed: the file was not tested"
     cat "$res/killed.txt"
 }
+chunk_checks() { # chunk_checks <dir of a pool> <tag> <events per worker> [--closed-only]: chunk_check.py on every worker, in parallel
+    local d="$1" t="$2" n="$3"; shift 3
+    inimage bash -c 'ls -d "$0"/w*/ | xargs -P 32 -I{} sh -c "python3 $1/chunk_check.py {} $2 $3 > {}chunk_check.txt 2>&1; echo \$? > {}chunk_check.rc"' \
+        "$d" "$here/bench/gate" "$C_EVENTS_PER_FILE" "$([ "$n" = - ] && echo "${1:---closed-only}" || echo "--events $n")"
+    for w in "$d"/w*/; do mkdir -p "$res/chunks_$t"; cp "$w/chunk_check.txt" "$res/chunks_$t/$(basename "$w").txt"
+        [ "$(cat "$w/chunk_check.rc")" = 0 ] || stop "chunks of $t/$(basename "$w"): $(tail -1 "$w/chunk_check.txt")"; done
+    stamp "$t: chunks good in $(ls -d "$d"/w*/ | wc -l) workers"
+}
+step_chunkbuild() { # DD4hep with the patch for chunks, on the Geant4 of T_NEW_TAR and with the stored profile T_PROFILE; writes C_TAR and C_MT_TAR
+    local t0=$SECONDS store; store="$(dirname "${C_TAR:?}")"; mkdir -p "$store"
+    for p in "$C_TAR" "${C_MT_TAR:?}" $B/$NEW-dd4hep $I/$NEW-dd4hepchunk $I/$NEW-dd4hepchunkmt; do [ ! -e "$p" ] || stop "$p exists"; done
+    unpack "$T_NEW_TAR"; sha256sum "${T_PROFILE:?}" "$T_NEW_TAR" > "$res/chunkbuild_inputs.sha256"
+    export G5_BUILD_JOBS=128 G5_LD_FLAGS="$ld" G5_CMAKE_EXTRA="$lto -DGEANT4_BUILD_TLS_MODEL=initial-exec -DDD4HEP_IGNORE_GEANT4_TLS=True" G5_CXX_FLAGS="$use_flags"
+    local chunk="$patches"/dd4hep/edm4hep-output-chunks.patch
+    tar -xf "$T_PROFILE" -C $B $NEW-dd4hep || stop "profile"
+    dd4hep $I/$NEW-g4 $I/$NEW-dd4hepchunk "${dd_patches[@]}" "$chunk" > "$res/build_chunk_dd4hep.log" 2>&1 || stop "DD4hep with chunks"
+    rm -rf /tmp/g5build/bo-pgo3-dd4hep && tar -xf "$T_PROFILE" -C $B $NEW-dd4hep || stop "profile"
+    dd4hep $I/$NEW-g4 $I/$NEW-dd4hepchunkmt "$patches"/dd4hep/0001-event-seed-per-thread.patch "${dd_patches[@]}" "$chunk" > "$res/build_chunk_dd4hepmt.log" 2>&1 || stop "DD4hep with chunks and a seed per event"
+    for p in chunk_dd4hep chunk_dd4hepmt; do stamp "$p: $(grep -c "profile count data file not found" "$res/build_$p.log") objects without a profile, $(grep -c "coverage-mismatch" "$res/build_$p.log") mismatch warnings"; done
+    tar -cf "$C_TAR.part" -C $I $NEW-dd4hepchunk && mv "$C_TAR.part" "$C_TAR" && tar -cf "$C_MT_TAR.part" -C $I $NEW-dd4hepchunkmt && mv "$C_MT_TAR.part" "$C_MT_TAR" || stop "storing"
+    gzip -f "$res"/build_chunk_*.log; unset G5_CXX_FLAGS G5_LD_FLAGS G5_CMAKE_EXTRA G5_BUILD_JOBS; rm -rf /tmp/g5build/bo-pgo3-dd4hep
+    stamp "chunk build done after $((SECONDS - t0)) s"
+}
+step_chunkid() { # identity: newon against chunks on the DD4hep with a seed per event, the same slices of I_INPUT, C_ID_EVENTS_PER_FILE per chunk
+    local events="${I_EVENTS:-1024}" n; n=$((events / 16)); unpack "$T_NEW_MT_TAR"; unpack "${C_MT_TAR:?}"
+    arm newon mt; pool id_newon 16 16 "$n" "${I_INPUT:?}" --seed 100401 --keep-output; fingerprint id_newon
+    ( export C_EVENTS_PER_FILE="${C_ID_EVENTS_PER_FILE:-10}"; arm chunks mt; pool id_chunks 16 16 "$n" "$I_INPUT" --seed 100401 --keep-output
+      chunk_checks "$scr/id_chunks" id_chunks "$n" ) || exit 1
+    fingerprint id_chunks
+    inimage python3 "$here/bench/gate/by_event_number.py" "$scr/fp_id_newon.json" "$scr/fp_id_chunks.json" --json "$res/by_number_chunks.json" > "$res/by_number_chunks.txt" 2>&1
+    stamp "id_newon against id_chunks: $(tail -1 "$res/by_number_chunks.txt")"
+    python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(not (d["identical"] is True and d["events_compared"] == int(sys.argv[2]) and d["events_skipped_other_seed"] == 0))' \
+        "$res/by_number_chunks.json" "$events" || stop "chunks are not identical"
+    python3 -c 'import gzip,json,sys; sys.exit(any(json.load(gzip.open(f))["duplicate_entries"] for f in sys.argv[1:]))' "$res/fp_id_newon.json.gz" "$res/fp_id_chunks.json.gz" || stop "an event twice in a file"
+    stamp "chunk identity done"
+}
+step_chunkkill() { # one process of 16 threads, 512 events of I_INPUT, chunks of C_KILL_EVENTS_PER_FILE: a reference, a kill while events are written, a kill inside the rotation
+    unpack "${C_MT_TAR:?}"; export C_EVENTS_PER_FILE="${C_KILL_EVENTS_PER_FILE:-64}"; arm chunks mt
+    local k pid b=() r
+    for k in ref write rotate; do
+        ( [ $k = rotate ] && export G5_CHUNK_TEST_PAUSE_S=900
+          G5_PRELOAD="$preload" bench throughput --input "${I_INPUT:?}" --result "$res/pool_kill_$k.json" --out-dir "$scr/kill_$k" --procs 1 --threads 16 --pin none \
+            --events-per-proc 512 --seed 100401 --keep-output "${opts[@]}" --label "chunk kill $k" > "$res/pool_kill_$k.log" 2>&1 ) & b+=($!)
+    done
+    for k in write rotate; do   # three closed chunks, then for "write" 30 s more, for "rotate" at once: the writer is in its pause
+        until [ "$(grep -c "G5_CHUNK closed" "$scr/kill_$k/w000/log.txt" 2>/dev/null)" -ge 3 ]; do sleep 5; [ $SECONDS -lt 7200 ] || stop "kill $k: no third chunk"; done
+        [ $k = rotate ] || sleep 30
+        pid="$(pgrep -u "$USER" -f "ddsim_golden.py --output $scr/kill_$k/w000/" | tail -1)"; [ -n "$pid" ] || stop "kill $k: no process"
+        grep "G5_CHUNK closed" "$scr/kill_$k/w000/log.txt" > "$res/kill_${k}_closed.txt"; ls -l "$scr/kill_$k/w000/" > "$res/kill_${k}_files.txt"
+        kill -9 "$pid" || stop "kill $k: the process was gone"; stamp "kill $k: killed after $(wc -l < "$res/kill_${k}_closed.txt") closed chunks"
+    done
+    for r in "${b[@]}"; do wait "$r" || true; done
+    all_ok kill_ref || stop "the reference run of the kill test failed"
+    chunk_checks "$scr/kill_ref" kill_ref 512
+    for k in write rotate; do
+        chunk_checks "$scr/kill_$k" "kill_$k" - --closed-only
+        # Only the closed chunks are compared with the reference; the open one is left aside.
+        mkdir -p "$scr/kill_${k}_closed/w000"; while read -r line; do f="$(sed 's/.*file=\(\S*\) .*/\1/' <<< "$line")"; ln "$f" "$scr/kill_${k}_closed/w000/" || stop "kill $k: $f"; done < "$res/kill_${k}_closed.txt"
+    done
+    fingerprint kill_ref
+    for k in write rotate; do
+        fingerprint "kill_${k}_closed"
+        inimage python3 - "$scr/fp_kill_ref.json" "$scr/fp_kill_${k}_closed.json" > "$res/kill_${k}_compare.txt" 2>&1 <<'PY' || stop "kill: closed chunks differ from the reference"
+import json, sys
+ref = {k.split(":")[1]: v for k, v in json.load(open(sys.argv[1]))["events"].items()}
+got = {k.split(":")[1]: v for k, v in json.load(open(sys.argv[2]))["events"].items()}
+diff = [k for k in got if ref.get(k) != got[k]]
+print("closed chunks: %d events, %d differ from the reference, %d not in it" % (len(got), len(diff), sum(k not in ref for k in got)))
+sys.exit(1 if diff or not got else 0)
+PY
+        stamp "kill $k: $(tail -1 "$res/kill_${k}_compare.txt")"
+    done
+    stamp "chunk kill done"
+}
 step_pools() {
     local x a n k=0 t need keep=()
     if [ -n "${P_OUT:-}" ]; then
@@ -224,6 +306,12 @@ step_pools() {
         a="${x%:*}" n="${x#*:}"; k=$((k + 1)); t="${k}_${a}_$n"; arm $a
         if [ -z "${P_OUT:-}" ]; then
             need=$((25 + 16 * ${P_RSS_GB:-6} + 16 * n * 5 / 1074)); [ "$need" -le 400 ] || stop "pool $t would need $need GiB of memory with its files in /tmp"
+        fi
+        if [ "$a" = chunks ]; then   # the chunks stay until all are checked, outside the timed pool
+            [ -z "${P_OUT:-}" ] || stop "chunks with P_OUT are not supported"
+            pool "$t" 16 16 "$n" "${P_INPUT:-$G5_INPUT}" --same-events --seed 3001 --keep-output
+            chunk_checks "$evt/$t" "$t" "$n"; rm -f "${evt:?}/${t:?}"/w0*/edm4hep*.root
+            continue
         fi
         pool "$t" 16 16 "$n" "${P_INPUT:-$G5_INPUT}" --same-events --seed 3001 "${keep[@]}"
         if [ -n "${P_OUT:-}" ]; then
@@ -239,7 +327,8 @@ step_pools() {
 for s in "$@"; do
     case "$s" in
     build) step_build ;;
-    ref | identity | screen | killed | pools)
+    chunkbuild) step_chunkbuild ;;
+    ref | identity | screen | killed | pools | chunkid | chunkkill)
         unpack "$T_TAR"; unpack "$T_NEW_TAR"; sha256sum "$T_TAR" "$T_NEW_TAR" "$T_NEW_MT_TAR" "$T_MT_TAR" "$T_PLUGINS"/*/libGeant5Bench.so ${T_OLD_PLUGIN:+"$T_OLD_PLUGIN/libGeant5Bench.so"} "$G5_INPUT" > "$res/inputs.sha256"; "step_$s" ;;
     *) stop "unknown step $s" ;;
     esac

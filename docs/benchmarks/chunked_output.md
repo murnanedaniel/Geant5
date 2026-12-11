@@ -79,8 +79,9 @@ Astra (gpt-6.3-astra) reviewed the design on 2026-12-11 before anything was buil
    chunk, as today with `m_fileUseCount`, which the rotation leaves alone. The next chunk is opened only when an event arrives for it, so no
    empty chunk is left at the end.
 2. Every chunk stands alone. It gets the frame `metadata` with all cell ID encodings, and the frames `runs` and `meta`. Their content is
-   kept from the first thread that has the run, and written into every chunk before it is closed. One chunk from the middle of a run goes
-   through the digitisation of the chain to show that it can be read there.
+   built when the first thread starts its run, and written into every chunk before it is closed. Today's files have no frame `runs` at
+   all, so this adds one. `bench/gate/chunk_check.py` requires a cell ID encoding for every hit collection in every chunk. A test of one
+   chunk from the middle of a run in the digitisation of the chain is still to be set up.
 3. Order of events downstream. A chunk holds events in the order they finish, so its events aren't consecutive and a lost chunk leaves gaps.
    The digitisation of ACTS draws its random numbers by the position of an event in its file ([event order](event_order.md)). So production
    would have to merge the chunks in event order before the digitisation, or rerun lost events by event number. This study measures
