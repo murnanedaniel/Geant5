@@ -150,6 +150,8 @@ def parse_args(argv=None):
     ap.add_argument("--woodcock-energy-limit", type=float, default=None, metavar="MEV",
                     help="with --woodcock: photon energy below which Woodcock tracking is off (G4HepEm default 0.2)")
     ap.add_argument("--step-dump", default=None, metavar="PREFIX", help="absolute path: write every Geant4 step to <PREFIX>steps_<n>.bin, for single particles")
+    ap.add_argument("--step-record", default=None, metavar="PREFIX",
+                    help="absolute path: record the steps of e-, e+ and photons in the calorimeters (G5StepRecord of bench/plugin)")
     ap.add_argument("--em-stop", choices=["all", "calo"], default=None,
                     help="stop e-, e+ and gamma: all of them, or those that enter or are born in the four calorimeter "
                          "regions (G5EmBankStackAction, G5EmBankStepAction of bench/plugin)")
@@ -488,6 +490,10 @@ def build(a):
         sim.action.step = step
     if a.step_dump:
         sim.action.step = ("G5StepDumpAction/G5StepDump", {"Prefix": a.step_dump})
+    if a.step_record:
+        props = {"Prefix": a.step_record, "Regions": ["ECalBarrelRegion", "ECalEndcapRegion", "HCalBarrelRegion", "HCalEndcapRegion"]}
+        sim.action.track = ("G5StepRecordTrackAction/G5StepRecordTrack", props)
+        sim.action.step = ("G5StepRecordStepAction/G5StepRecordStep", props)
     if a.em_stop:
         import ctypes
         ctypes.CDLL("libGeant5Bench.so", mode=ctypes.RTLD_GLOBAL)

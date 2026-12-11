@@ -15,6 +15,6 @@ dd4hep_add_plugin(Geant5Bench NOINSTALL
           src/Geant5Window.cpp src/Geant5HitRecord.cpp src/Geant5Readout.cpp src/Geant5SlabWalk.cpp src/Geant5ElectronManager.cpp src/Geant5RangeCensus.cpp
           src/Geant5FieldCensus.cpp src/Geant5NullField.cpp src/Geant5EmSettings.cpp src/Geant5DropCensus.cpp src/Geant5UniformField.cpp
           src/Geant5ZeroFieldStudy.cpp src/Geant5ZeroFieldDriver.cpp
-          src/Geant5EmBank.cpp src/Geant5StepDump.cpp src/Geant5Cells.cpp
+          src/Geant5EmBank.cpp src/Geant5StepDump.cpp src/Geant5Cells.cpp src/Geant5StepRecord.cpp
   USES DD4hep::DDG4 ${Geant4_LIBRARIES}
 )
