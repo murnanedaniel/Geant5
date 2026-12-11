@@ -21,12 +21,12 @@ doesn't know that threads run faster beside an idle neighbour.
 | 256 x 1 | 12.5 |
 | one queue of events for the whole node | 2.0 |
 
-In the timed pools 16 x 16 lost 1.8, less than calculated. But 256 separate processes would lose about 9 node-ms more than 16 x 16, and the sequential build is expected to save 2 to 4. So the layout only makes sense if the
+In the timed pools 16 x 16 lost 1.8, less than calculated. But 256 separate processes would lose about 9 node-ms more than the layout of today. The sequential build is expected to save only 2 to 4. So the layout only makes sense if the
 processes take their events from a common queue. A process that forks after its start-up could do this.
 
 ## The measurement
 
-Pools on one node with the official options, 8,192 events each or more, pinned. Every 15 s a sampler reads the private and the shared pages of every process from `/proc`. One pool has one thread per process and a fork: each process
+Pools on one node with the official options, 4,096 events each or more, pinned. Every 15 s a sampler reads the private and the shared pages of every process from `/proc`. One pool has one thread per process and a fork: each process
 builds the geometry and the physics tables, forks once, and the child runs the events. The pages that the child still shares with its parent at the end are those that it never wrote to. All children of one parent would share them.
 
 ## Prediction
