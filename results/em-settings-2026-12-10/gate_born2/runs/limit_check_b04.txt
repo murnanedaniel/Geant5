@@ -1,0 +1,7 @@
+run 1048 candidate limit_ns=25.5 stopped=15590831 born_late=1286825 late_hits=0.188% late_particles=0.091% | reference late_hits=8.580% late_particles=4.059%
+run 1050 candidate limit_ns=25.5 stopped=15644663 born_late=1290208 late_hits=0.183% late_particles=0.088% | reference late_hits=8.391% late_particles=4.028%
+run 1052 candidate limit_ns=25.5 stopped=15423905 born_late=1269275 late_hits=0.176% late_particles=0.082% | reference late_hits=8.264% late_particles=3.986%
+run 1054 candidate limit_ns=25.5 stopped=15296128 born_late=1263019 late_hits=0.181% late_particles=0.084% | reference late_hits=8.518% late_particles=4.043%
+run 1056 candidate limit_ns=25.5 stopped=15551243 born_late=1283031 late_hits=0.176% late_particles=0.081% | reference late_hits=8.504% late_particles=4.026%
+run 1058 candidate limit_ns=25.5 stopped=15443589 born_late=1271347 late_hits=0.178% late_particles=0.082% | reference late_hits=8.652% late_particles=4.109%
+limit check: passed for 6 runs, window 25 ns, truth rule keep-rule

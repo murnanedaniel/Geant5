@@ -1,0 +1,122 @@
+{
+ "crossings": 1000,
+ "mu": 200.0,
+ "pileup_events": 199660,
+ "signal_events": 7680,
+ "shifts": {
+  "HCalBarrel, signal alone, cells above threshold": [
+   0.0,
+   0.0,
+   845.8858072916667
+  ],
+  "HCalBarrel, signal alone, energy above threshold": [
+   0.0,
+   0.0,
+   1.4371225476162333
+  ],
+  "HCalBarrel, signal alone, cells below threshold": [
+   0.0,
+   0.0,
+   645.4678385416667
+  ],
+  "HCalBarrel, signal alone, energy of the cells below threshold": [
+   0.0,
+   0.0,
+   0.05478894550655626
+  ],
+  "HCalBarrel, with pileup, cells above threshold": [
+   0.025423654625300607,
+   0.13770917818674705,
+   4845.880807291666
+  ],
+  "HCalBarrel, with pileup, energy above threshold": [
+   -0.0862978609931786,
+   0.177357672517471,
+   7.423753199614708
+  ],
+  "HCalBarrel, with pileup, cells below threshold": [
+   -0.14300316343923702,
+   0.12494336254632822,
+   4150.257838541666
+  ],
+  "HCalBarrel, with pileup, energy of the cells below threshold": [
+   -0.13608554841976206,
+   0.1337379553208969,
+   0.3544567876638895
+  ],
+  "HCalEndcap, signal alone, cells above threshold": [
+   0.0,
+   0.0,
+   2414.073697916667
+  ],
+  "HCalEndcap, signal alone, energy above threshold": [
+   0.0,
+   0.0,
+   5.0032995005002965
+  ],
+  "HCalEndcap, signal alone, cells below threshold": [
+   0.0,
+   0.0,
+   1649.3815104166667
+  ],
+  "HCalEndcap, signal alone, energy of the cells below threshold": [
+   0.0,
+   0.0,
+   0.1369615461651172
+  ],
+  "HCalEndcap, with pileup, cells above threshold": [
+   0.0027139051175906204,
+   0.04975157531143777,
+   59839.96969791667
+  ],
+  "HCalEndcap, with pileup, energy above threshold": [
+   -0.10403861927261726,
+   0.06646624378322173,
+   157.51959329708163
+  ],
+  "HCalEndcap, with pileup, cells below threshold": [
+   0.07977566029464533,
+   0.05139328234133221,
+   27153.645510416667
+  ],
+  "HCalEndcap, with pileup, energy of the cells below threshold": [
+   0.009413532537116964,
+   0.056273426631456853,
+   2.3951354683288537
+  ]
+ },
+ "spread_per_crossing": {
+  "HCalBarrel, cells above threshold": [
+   4.35364065621156,
+   0.002932721330098247
+  ],
+  "HCalBarrel, energy above threshold": [
+   5.613405473114006,
+   0.013486997512726404
+  ],
+  "HCalBarrel, cells below threshold": [
+   3.956640602352621,
+   0.013805260337235031
+  ],
+  "HCalBarrel, energy of the cells below threshold": [
+   4.234856162080044,
+   0.013161428296846646
+  ],
+  "HCalEndcap, cells above threshold": [
+   1.573240518134547,
+   6.73381320295547e-05
+  ],
+  "HCalEndcap, energy above threshold": [
+   2.104020728175032,
+   0.0026146964784255146
+  ],
+  "HCalEndcap, cells below threshold": [
+   1.6238990996327454,
+   0.0029068291688972986
+  ],
+  "HCalEndcap, energy of the cells below threshold": [
+   1.7793541492911644,
+   0.0003264604435846691
+  ]
+ }
+}
