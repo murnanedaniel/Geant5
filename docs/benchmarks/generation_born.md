@@ -3,6 +3,12 @@
 WP3, measured on 2026-12-10. The process is the golden one in the image, MadGraph5_aMC@NLO 3.5.9
 ([profile](generation_profile.md)). The change is a patch of generated code, applied when the process is built.
 
+## Result
+
+- With repeated Born matrix elements copied, the official layout with 24 runs per node needs 23.5 node-ms per event in place of 26.9, 12.5% less. Both figures are means of the same two nodes.
+- The events stay the same: all 840,000 parton records of that job are identical as printed.
+- Packs of 24 runs can exhaust the open files of the container file system. One job was lost to this, and the pack script now avoids it.
+
 ## Why they repeat
 
 For every phase-space point the event loop needs the weight of the integration channel up to four times, and each time it evaluates the Born matrix element.
@@ -80,3 +86,36 @@ By MadGraph's own timers the patch changes the CPU of the channel jobs as follow
 | Integrated counterterms | +0.9% | +0.8% |
 | FxFx clustering | +1.2% | +1.2% |
 
+## 24 runs per node
+
+Job 62992446 compares the official layout with the same layout and the patch. Both builds have `-O3 -march=znver3 -ffp-contract=off`. Each node ran both packs
+with the same seeds, in opposite order.
+
+| Node | Build | Order | Events out | node-ms per event | Change |
+|---|---|---|---|---|---|
+| nid004634 | without the patch | 1 | 194,919 | 26.83 | |
+| nid004634 | patch | 2 | 194,919 | 23.01 | -14.2% |
+| nid005017 | without the patch | 2 | 194,478 | 26.94 | |
+| nid005017 | patch | 1 | 194,478 | 24.02 | -10.8% |
+| Both | without the patch | | 389,397 | 26.89 | |
+| Both | patch | | 389,397 | **23.51** | -12.5% |
+
+All 840,000 parton records are identical as printed, and so are the 48 `<init>` blocks and the summaries of the merged events (`62992446/identical.json`).
+The CPU of the channel jobs falls by about the same on both nodes, 13.3% and 13.1%. The node time differs more, partly because slots stood empty for longer at the end of the patched pack on
+nid005017. Per task the change is as with 16 runs. The counterterms lose 61% and the N-body prefactor 24%. The other large tasks change by 2% or less.
+
+The earlier row for the official layout is 26.4, from two other nodes. This job also has the copy of the system files described below, in both builds. So the gain from the patch
+is the 12.5% of this job, and not the difference between the two ledger rows.
+
+## Open files with 24 runs
+
+The first job for this comparison, 62971776, gave no result. Both packs stopped with "Too many open files" 8 to 10 minutes after their start, and MadGraph then waited until the time limit.
+
+One process, `fuse-overlayfs`, serves all files of the container. Job 62988746 repeated such a pack for 18 minutes and recorded its open files (`fdtest_62988746/trace.txt`).
+They rose from 9,000 to 493,565 about ten minutes after the start and then fell back, without an error. The limit on the node is 600,000. In that phase many short channel jobs start at once, and each of them starts
+programs like `date`, `rm` and `cp`. The likely cause is that the process closes the files later than they are opened. The failed job didn't record the number, but its errors came in the same phase.
+
+`gen_node.sh` now copies the system programs and libraries of the image to the node and mounts the copy over the same paths. That is 0.73 GB and takes 6 to 8 s, which the timing includes.
+Near the peak about 85% of the listed open files were from these paths (`fdtest_62988746/files_509s.txt`). With the copy the largest number in the four packs of job 62992446 was 34,162. A small pack gave the same showered files with and without the copy.
+
+The script also raises the limit of open files, refuses to start when it is too low, and ends a run that writes no log line for 30 minutes. A production with 24 runs per node should use this version.

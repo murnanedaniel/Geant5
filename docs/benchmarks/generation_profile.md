@@ -15,8 +15,8 @@ names changes that need a gate or a ruling.
   26.4 node-ms per event.
 - One of the six packs lost its shower in all 16 runs. The logs and a reproduction are consistent with a PDF set damaged by two downloads at once. It was a pack of the `-O3`
   reference. The set is now installed once per pack from a checked local file.
-- The channel weight computes the same Born matrix element twice for part of the points. Copying the repeated ones is the next
-  candidate.
+- The channel weight computes the same Born matrix element twice for part of the points. Copying the repeated ones
+  is measured on [its own page](generation_born.md).
 
 ## Correction to the first profile
 
