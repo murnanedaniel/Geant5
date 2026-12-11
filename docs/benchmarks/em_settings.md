@@ -4,7 +4,7 @@ WP9, measured on 2026-12-10. Electrons, positrons and photons in the calorimeter
 ([what is left](what_is_left.md)). Geant4 has standard settings that lower this number. They are settings of full simulation: every particle that is
 tracked is still transported by Geant4, with fewer and larger steps or fewer secondaries of low energy. They change the physics, so each needs the gate of decision 0003.
 
-Nothing on this page is switched on. The setting chosen for new productions is `safe03`, which loses much less than `born2` ([tuning](#result-of-the-tuning)). It stays off until its final gate has passed.
+One setting on this page is in force for new productions from 2026-12-11: `safe03`, under decision [0012](../decisions/0012-dropped-electrons.md). It was chosen in the [tuning](#result-of-the-tuning), where the loss of cells is much smaller than with `born2`, and no quantity fails in its [final gate](#result-of-the-final-gate). All other settings stay off.
 
 ## Result
 
@@ -111,7 +111,7 @@ Below the threshold the loss remains with pileup. It was not part of the rule.
 - In the pileup comparison the signal has the stock reference, so its part holds all three changes. The pileup events have the limit and the slab walk on both sides.
 - One batch of six runs stopped when a container could not start, because of a file system error. We repeated the whole batch. An earlier attempt at the gate (job 62968557) declared the wrong truth rule in its setup, and its check stopped it before any comparison.
 
-The gate, the control, the pools and the comparisons took 46 node-hours, including 2.2 for the failed and cancelled tasks (`sacct`, jobs 62968557, 62968594, 62972480, 62988859, 62979054, 62998727, 62999525 and 63009763).
+The gate, the control, the pools and the comparisons took 46 node-hours, including 2.2 for the failed and cancelled tasks (from `sacct`, jobs in `results/em-settings-2026-12-10/gate_born2/jobs.txt`).
 
 ### Physics screen
 
@@ -376,7 +376,7 @@ An electron cannot reach the surface if its range is shorter than the distance t
 4. Of these, the arm with the smallest loss is chosen. Losses that differ by less than 0.005 percentage points count as equal, and then the larger saving decides.
 5. If no arm saves 3.5%, nothing is chosen and the result goes back to the PI.
 
-**Addition on 2026-12-11, after the first timing on run 1184.** Two arms are too close to the limit to be judged by one run. `safe03` has 3.73 ± 0.24%. `ecal03_h01` has 3.51 ± 0.19%. We measure both again on runs 1185 and 1186, together with `all03`, with
+We added this on 2026-12-11, after the first timing on run 1184. Two arms, `safe03` and `ecal03_h01`, are too close to the limit to be judged by one run. We measure both again on runs 1185 and 1186, together with `all03`, with
 the arms on other cores of the node. The mean of the three runs, with equal weights, is then the saving in point 3. Nothing else in the rule changes, and the result of the repeat counts whichever way it goes.
 
 **Change on 2026-12-11, after the first timing was seen and before the two repeats were read.** The limit in point 3 is now 3.0% instead of 3.5%. This was decided by the project lead. The PI wasn't asked. The 3.5% was the project lead's own suggestion, and it has no basis in the
@@ -420,7 +420,7 @@ The rule gives `safe03`: an electron below 0.3 MeV is dropped only if its range 
 | `safe3` | 0.780% | HCal endcap, cells below | 5.83 ± 0.26% | | yes |
 | `all03`, as `born2` | 0.788% | HCal endcap, energy below | 5.07 ± 0.22% | 5.01 ± 0.12% | yes |
 
-"Below" means below the digitisation threshold. The losses come from 5,120 ttbar events of runs 1180 to 1183 (job 63011701). Their statistical errors are 0.006% or less. The times are from 32 pairs of processes per run. The jobs are 63012109, 63012111 and 63012112, and for the repeats 63012747 and 63012751.
+"Below" means below the digitisation threshold. The losses come from 5,120 ttbar events of runs 1180 to 1183 (job 63011701). Their statistical errors are 0.006% or less. The times are from 32 pairs of processes per run. The jobs are in `results/em-tuning-2026-12-11/jobs.txt`.
 They are CPU time of one-thread processes, and not node time.
 
 | Lost cells per ttbar event | ECal barrel | ECal endcap | HCal barrel | HCal endcap |
@@ -447,7 +447,7 @@ The share of the tracking time is larger than the saving. One reason is that the
 - For `all03`, 99% of the lost HCal energy belongs to electrons that were made closer to the surface than half their range.
 - Nearly all of these electrons come from Compton scattering and the photoelectric effect.
 - About 90% of the lost HCal energy is from electrons between 0.1 and 0.3 MeV.
-- The loss is largest in the first layers. In the HCal endcap the first layer loses 0.69 cells per event and the last one 0.12.
+- The loss is largest in the first layers. In the HCal endcap 0.69 cells per event are missing in the first layer and 0.12 in the last one.
 
 With `safe03` the electron itself can't reach the surface. We think that what is left comes from photons that it would have radiated, but the census doesn't separate them. This rest is larger in the ECal than in the HCal.
 The same rule with a higher limit saves more CPU time, but the loss in the ECal grows. It is 0.28% at 1 MeV.
@@ -529,7 +529,7 @@ All 160 simulations of the gate (job 63015064) ended well. Then 12 of the 28 bat
 - With `--late-finish hit` a late track may complete a hit, so some late hits are intended. On average there are 19 in the 64 events that are looked at with the drop, and 18 without it. The same events of stock Geant4 have at least 31,933.
 - 16 runs were over the old limit, 7 with the drop and 9 without it. No other condition failed in any of them.
 
-The new condition follows from the rule. A late hit needs a track that completes one, and the log of each run has the number of these tracks, about 2,400 in 1,280 events. The check looks at one twentieth of the events, so the late hits in them may not exceed one twentieth of these tracks, about 120. This assumes at most one late hit per such track. The limit also has to be
+The new condition follows from the rule. A late hit needs a track that completes one, and the log of each run has the number of these tracks, about 2,400 in 1,280 events. Only one twentieth of the events is checked, so the late hits in them may not exceed one twentieth of these tracks, about 120. This assumes at most one late hit per such track. The limit also has to be
 in the log of each thread, which wasn't checked before. If one thread had no limit, the run would now fail.
 
 Three things about this change have to be known:
@@ -539,6 +539,65 @@ Three things about this change have to be known:
 - The failed batches stay in the comparison. They were selected by their late hits, so leaving them out would bias it.
 
 The 12 batches stopped before the later steps. Their tables were only in the memory of the node and are gone. Kept are the logs, the summaries of all events, and the counts of events at the window and in Pandora. From now on a failed check only marks the batch, and the later steps still run.
+
+### Result of the final gate
+
+**No quantity fails in any of the three comparisons, neither in the 66 quantities nor in the layers.** So `safe03` meets the committed condition for new productions. Each comparison has 102,400 pairs of events from 80 runs.
+
+| Comparison | 66 quantities: pass | Fail | Unresolved | Largest shift in units of its error |
+|---|---|---|---|---|
+| with `safe03` against the same options without it | 18 | 0 | 48 | 1.8 |
+| with `safe03` against stock Geant4 with the window | 18 | 0 | 48 | 1.8, cells of one calorimeter part, -0.054 ± 0.029% |
+| without `safe03` against stock Geant4 with the window | 21 | 0 | 45 | 2.4, mean polar-angle residual, +0.261 ± 0.110% |
+
+"Pass" means that the whole interval of two errors lies within 0.1%. The 18 that pass are the same in the first two comparisons. They are numbers of tracks, hits, cells, clusters and particle-flow objects, and the total calorimeter energy. For the other 48 a shift of more than 0.1% isn't excluded.
+The widest interval in the first comparison reaches 0.56%, for the mean residual of the track curvature.
+
+#### Layers and weak cells
+
+The energy above the digitisation threshold in 20 groups of layers, before digitisation:
+
+| Comparison | Groups that fail | Largest shift in units of its error |
+|---|---|---|
+| with `safe03` against the same options without it | 0 of 20 | -0.12 ± 0.08%, ECal barrel, layers 21 and up |
+| with `safe03` against stock Geant4 with the window | 0 of 20 | -0.16 ± 0.08%, ECal barrel, layer 1 |
+| without `safe03` against stock Geant4 with the window | 0 of 20 | -0.19 ± 0.13%, HCal endcap, layer 1 |
+
+The two quantities that failed for `born2` don't fail here:
+
+| HCal endcap, shift in % | `born2` against stock | `safe03` against stock | `safe03` alone |
+|---|---|---|---|
+| all cells | -0.284 ± 0.039 | -0.005 ± 0.039 | -0.009 ± 0.039 |
+| cells of layer 1 below twice the threshold | -0.366 ± 0.066 | +0.057 ± 0.067 | +0.055 ± 0.066 |
+
+So the loss that the PI accepted for `born2` isn't needed for `safe03`. Below the threshold, no number of cells and no energy of a calorimeter moves by more than 2.2 errors.
+
+#### What the gate can't show
+
+- 48 of the 66 quantities stay unresolved. Among them are most single detectors and the mean residuals of the track parameters.
+- The errors of the 20 groups of layers go from 0.05% to 0.6%. The largest is in the last layers of the HCal barrel. So the absence of a failure doesn't show agreement to 0.1% there.
+- The loss of 0.029% from the marked electrons is too small for this gate. The size of the loss comes from the [marked events](#result-of-the-tuning), and the gate tests everything else.
+- The gate ran at pileup 0. At pileup 200 there are only the marked events.
+
+#### The repeated batches
+
+The layer tables of the stopped batches were gone. We simulated these 72 runs again with the same code, build and seeds, for 4.0 node-hours (job 63021674). Before any comparison, 40 records of each repeated run were compared with those that the gate had kept. They include the numbers of dropped and
+stopped tracks, the counts at the window and the event numbers. All 72 runs agree in all of them. The 66 quantities come from the first simulation, and 72 of the 160 layer tables from the repeat.
+
+The outputs that were kept of all 160 runs were also checked for truncated files and missing events. There were none.
+
+### The same events with the official build
+
+After the gate the official build changed. It has a new compiler profile and the constant field in the solenoid, and events are handed out to the threads one at a time. All three were shown to be bit-identical without the drop. We tested them again with it, so that the gate also holds for this build.
+
+We simulated 1,024 ttbar events of run 1187 three times on one node, with a seed per event (job 63023788). There were 16 processes with 16 threads each. This run is neither in the gate nor in the samples of the tuning. The fingerprints of all collections were compared event by event.
+
+| With `safe03` | Events that differ from the build and code of the gate |
+|---|---|
+| official build with the constant field | 0 of 1,024 |
+| the same with `/run/eventModulo 1` | 0 of 1,024 |
+
+The same number of electrons was dropped in all three runs. So the result of the gate also applies to the official configuration. The plugin was compiled in the job from the official sources with the stored profile, but the compiler could not use that profile for many of its functions. A profile that is trained with this option follows.
 
 ## Events for the physics screen
 
@@ -576,6 +635,8 @@ rule needs a shift beyond 0.1% by three errors, so it answers a shift of about 0
 | Gate run: launchers, verdict, layers, checks per batch | `results/em-settings-2026-12-10/gate_born2/` |
 | Pileup 200 | `bench/jobs/em_pileup_node.sh`, `bench/pileup_overlay.py`, launchers in the same folder |
 | Tuning: census, timing | `bench/jobs/em_tune_node.sh`, `bench/drop_census.py`, launcher and results in `results/em-tuning-2026-12-11/` |
-| Final gate | variants `official` and `official-drop` of `bench/jobs/buildopt_variants.sh`, launcher in the same folder |
+| Final gate | variants `official` and `official-drop` of `bench/jobs/buildopt_variants.sh`, launcher in the same folder, verdicts in its `gate_final/` |
+| Identity with the official build | `bench/jobs/drop_switch_node.sh`, records in `results/em-tuning-2026-12-11/identity_63023788/` |
+| Repeat of the layer tables | `bench/jobs/gate_layers_repeat_node.sh`, `bench/gate/same_repeat.py` |
 
 All other tables are in `results/em-settings-2026-12-10/`.

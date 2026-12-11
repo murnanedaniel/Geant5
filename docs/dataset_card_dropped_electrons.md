@@ -1,6 +1,6 @@
 # Dataset card text for productions with dropped electrons
 
-This is the text for the card of a production that drops electrons of low energy in the absorber plates ([decision 0012](decisions/0012-dropped-electrons.md)). It comes in addition to the [text for the late limit](dataset_card_late_limit.md). The option is off until its final gate has passed, so no production needs this text yet. The text starts below the line.
+This is the text for the card of a production that drops electrons of low energy in the absorber plates ([decision 0012](decisions/0012-dropped-electrons.md)). It comes in addition to the [text for the late limit](dataset_card_late_limit.md). The option is on for new productions from 2026-12-11, so their cards need this text. Productions made before that don't have the drop. The text starts below the line.
 
 ***
 
@@ -17,6 +17,8 @@ Such an electron can still radiate a photon that leaves the plate. These photons
 | cells below the threshold | 0.025 | 0.029 | 0.017 | 0.021 |
 
 The thresholds are 50 keV in the ECal and 250 keV in the HCal. In bunch crossings with 200 pileup collisions the losses aren't larger.
+
+We also compared two samples of 102,400 events, with and without these electrons, after digitisation and reconstruction. We looked at 66 quantities of tracks, calorimeter cells, clusters and particle-flow objects, and found no change beyond 0.1% in any of them. For 48 of them the samples are too small to exclude such a change.
 
 Don't use this dataset for:
 

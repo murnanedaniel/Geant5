@@ -88,6 +88,10 @@ With events handed out to the threads one at a time, also bit-identical, it is 1
 The step to 133.7 is of another kind. Up to 158.4, the output of Geant4 holds the same hits as stock Geant4. From 133.7 on it isn't identical to stock any more: late hits and late truth particles are missing by definition, and stopped tracks change the
 random numbers of later ones. The changed and unchanged stages after Geant4 write byte-identical published files from files with the window too ([page](benchmarks/after_geant4_window.md)). The files of Geant4 are 21% smaller with it.
 
+From 2026-12-11 new productions also leave out some electrons of low energy in the absorber plates of the calorimeters (decision [0012](decisions/0012-dropped-electrons.md)). An electron below 0.3 MeV is dropped when it is made, if its range is shorter than the distance to the surface of its plate.
+This changes the output too. At most 0.029% of the cells or energy of a calorimeter is missing, below the digitisation threshold, and in the full gate of 80 runs no quantity fails ([page](benchmarks/em_settings.md#result-of-the-final-gate)). 48 of 66 quantities are unresolved at 0.1%.
+In one-thread processes of the earlier build it saves 3.64 ± 0.11% of the CPU time of Geant4. The figures on this page are still without it. A new official time follows with the compiler profile that is trained with this option.
+
 | Packed chain today | node-ms per event |
 |---|---|
 | Generation, process rebuilt with Ninja, `-O3 -march=znver3` without fused multiply-add, repeated Born matrix elements copied, 24 runs per node | 23.5 |
@@ -131,10 +135,13 @@ G5_PRELOAD="<Geant4 libraries of the build>:<libtbbmalloc_proxy.so.2>" stack/run
     --events-per-proc 1024 --same-events --seed 3001 --pin compact --slab-walk both \
     --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on \
     --steering-arg=--constant-field --steering-arg=on --steering-arg=--ui '--steering-arg=/run/eventModulo~1' \
-    --late-limit 25.5 --readout-window 25 --steering-arg=--late-finish --steering-arg=hit
+    --late-limit 25.5 --readout-window 25 --steering-arg=--late-finish --steering-arg=hit \
+    --steering-arg=--em-settings --steering-arg=deep_eb=0.3,deep_ee=0.3,deep_hb=0.3,deep_he=0.3
 ```
 
-The last line of options is the limit and the window. Without it Geant4 keeps the hits of stock. With the earlier profile, and without this line, the constant field and the single events, it took 118.6 node-ms per event.
+The last line is the drop of decision [0012](decisions/0012-dropped-electrons.md). It is on for new productions, and the measured times on this page are without it. To switch it off, leave this line out.
+
+The line before it is the limit and the window. Without both lines Geant4 keeps the hits of stock. With the earlier profile, and without these lines, the constant field and the single events, it took 118.6 node-ms per event.
 
 `--pin compact` gives each process 8 cores with both hardware threads. The default, `--pin auto`, does the same for this layout.
 
