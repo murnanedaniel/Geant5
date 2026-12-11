@@ -9,6 +9,8 @@ rm -f "$w"/madgraph_process/SubProcesses/P*/GF*/{mint_grids,grid.MC_integer,res_
 tar --no-same-owner -xzf "$grids" -C "$w"
 cd "$w/madgraph_process"
 n=0; for p in SubProcesses/P*/; do for c in $(head -1 "$p/channels.txt"); do
+    # the last MAX line is the bound of the virtual part
+    awk '$1 == "MAX" && NF == 2 {v = $2} END {exit !(v > 0)}' "$p/GF$c/mint_grids" || { echo "$p GF$c: no positive bound for the virtual part"; exit 1; }
     n=$((n + 1)); [ -s "$p/GF$c/mint_grids" ] && [ -s "$p/GF$c/grid.MC_integer" ] && [ -s "$p/GF$c/res_1.dat" ] || { echo "$p GF$c: no finished grids"; exit 1; }
 done; done
 [ -s SubProcesses/job_status.pkl ] || { echo "no job status"; exit 1; }

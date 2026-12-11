@@ -18,7 +18,7 @@ sp=/spack/opt/spack/linux-x86_64
 mkdir -p "$work" "$out"
 
 arm() {
-    local name="${1%%:*}" fold acc w="$work/${1%%:*}" t0 t1 rc n
+    local v name="${1%%:*}" fold acc w="$work/${1%%:*}" t0 t1 rc n
     fold="$(echo "$1" | cut -d: -f2)"; acc="$(echo "$1" | cut -d: -f3)"
     mkdir -p "$w" && cd "$w" && tar --no-same-owner -xzf "$src" || return 1
     export HOME="$w"
@@ -35,6 +35,15 @@ arm() {
         [ -z "${G5_FOLD_ONLY:-}" ] || [[ " $G5_FOLD_ONLY " == *" $n "* ]] || continue
         rm -f "$d/res_1.dat" "$d/res_1" "$d/log_MINT1.txt" "$d/log.txt"
         [ -f "$d/mint_grids" ] && sed -i '/^ *MAX/d' "$d/mint_grids"
+        # The step starts the bound of the virtual part from the fifth number of SUM and may only double it, so a zero stays zero. A finished
+        # process has a zero there when the first iteration of its second step had no virtual evaluation. Every virtual trial would
+        # then be accepted (docs/benchmarks/generation_folding.md). The value of the first grid step takes its place, as in a normal run.
+        if [ -f "$d/mint_grids" ] && awk '$1 == "SUM" {exit !($6 == 0)}' "$d/mint_grids"; then
+            v="$(sed -n 's/^accumulated results ABS virtual *= *\([^ ]*\) .*/\1/p' "$d/log_MINT0.txt" | tail -1)"
+            awk -v v="${v:-0}" 'BEGIN {exit !(v > 0)}' || { echo "$name $n: no virtual cross-section of the first step" >&2; return 1; }
+            awk -v v="$v" '$1 == "SUM" {$6 = v} {print}' "$d/mint_grids" > "$d/mint_grids.new" && mv "$d/mint_grids.new" "$d/mint_grids"
+            echo "$name $n: start of the virtual bound set to $v" | tee -a "$out/$name.virtual_start.txt"
+        fi
         echo "$n" >> "$w/channels.txt"
     done
     # Finished channels of earlier runs of this setting; a later file of the list does not replace a channel of an earlier one.

@@ -9,6 +9,7 @@ import glob
 import gzip
 import json
 import multiprocessing
+import os
 import re
 import sys
 
@@ -65,7 +66,7 @@ def one(d):
 
 
 res, T, miss = collections.Counter(), 0, 0
-with multiprocessing.Pool(16) as pool:
+with multiprocessing.Pool(int(os.environ.get("G5_CHECK_JOBS", 16))) as pool:
     for r, t, m in pool.imap_unordered(one, sorted(glob.glob(sys.argv[1] + '/run_*'))):
         res.update(r)
         T, miss = T + t, miss + m
