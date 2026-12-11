@@ -6,14 +6,15 @@
 #   constant  the same, with --constant-field on
 #   library   Geant4, DD4hep and the detector plugin with the new profile, the old plugin
 #   profile   the same, and the benchmark plugin with the flags of Geant4 and its own profile
-#   both      the same, with --constant-field on
+#   both      the same, with --constant-field on: the official configuration
+#   single    the same, and Geant4 hands out one event at a time (/run/eventModulo 1) in place of batches (docs/benchmarks/single_events.md)
 # T_EXTRA: more options (words) for the training run and all arms, such as a setting that became official after this script was written.
 #   Every worker then has to print the pattern T_EXTRA_MARK.
 # build: instrumented build, training run on B_INPUT, final build. Writes T_NEW_TAR, T_NEW_MT_TAR (DD4hep with a seed per event) and
 #   T_PLUGINS (plain/ and profile/). It stops if one of them exists.
 #   It needs a node without build directories of an earlier run.
 # identity: I_ARMS on I_EVENTS events of I_INPUT (seed per event) at 16 x 16, and base against both in one-thread processes with the
-#   libraries that are timed. The first difference stops the job.
+#   libraries that are timed (not with I_ONE_THREAD=0). The first difference stops the job.
 # screen: pools of S_EVENTS events per process in the order S_ORDER.
 # killed: one process is killed in the middle of its run, to see what can be read from its file.
 # pools: the long pools. P_ORDER has <arm>:<events per process>. P_INPUT has at least that many events (bench/repeat_events.py).
@@ -114,8 +115,9 @@ keep_logs() { (cd "$evt/$1" && grep -HE "G5_(WINDOW|READOUT|NULLFIELD|SLAB_WALK 
 unpack() { local d; for d in $(tar -tf "$1" | cut -d/ -f1 | sort -u); do [ -d "$I/$d" ] || tar -xf "$1" -C $I "$d" || stop "unpacking $1"; done; }
 arm() { # arm <name> [mt]: sets the build, the plugin and the options
     local b=$NEW p=profile; opts=("${today[@]}"); con=no
-    case "$1" in base | constant) b="$OLD" p=plain ;; library) p=plain ;; profile | both) ;; *) stop "unknown arm $1" ;; esac
-    case "$1" in constant | both) opts+=("${constant[@]}"); con=yes ;; esac
+    case "$1" in base | constant) b="$OLD" p=plain ;; library) p=plain ;; profile | both | single) ;; *) stop "unknown arm $1" ;; esac
+    case "$1" in constant | both | single) opts+=("${constant[@]}"); con=yes ;; esac
+    batch=default; if [ "$1" = single ]; then opts+=(--steering-arg=--ui "--steering-arg=/run/eventModulo~1"); batch=1; fi
     export G5_G4_PREFIX="$I/$b-g4" G5_DD4HEP_PREFIX="$I/$b-dd4hep${2:-}" G5_PLUGIN_PATH="$T_PLUGINS/$p"
     preload="$(ls "$G5_G4_PREFIX"/lib/libG4*.so | paste -sd:):$tbb"   # only for the simulation
 }
@@ -129,6 +131,7 @@ pool() { # pool <tag> <processes> <threads> <events per process> <input> <more o
     python3 "$here/bench/gate/window_arms.py" arm "$res/logs_$t.txt" --exact yes --window yes --rule hit --constant "$con" --workers "$p" > "$res/arm_$t.txt" 2>&1 || stop "pool $t: $(tail -1 "$res/arm_$t.txt")"
     extra_on "$t" "$p"
     mkdir -p "$res/workers_$t"; for d in "$evt/$t"/w*/; do cp "$d/bench.json" "$res/workers_$t/$(basename "$d").json" || stop "pool $t: no bench.json"; done
+    [ "$th" = 1 ] || python3 "$here/bench/gate/event_batches.py" "$batch" "$res/workers_$t"/*.json > "$res/batches_$t.txt" 2>&1 || stop "pool $t: $(tail -1 "$res/batches_$t.txt")"
     stamp "$t $(python3 -c 'import json,sys
 d=json.load(open(sys.argv[1])); p=d["pool"]; w=d["workers"]; m=lambda k: sum(x[k] for x in w)/len(w)
 print("node_ms=%.1f loop=%.1f cpu_s=%.3f rss_gb=%.1f start_s=%.1f exit_s=%.1f" % (3.6e6/p["events_per_node_hour_outer"], p["node_ms_per_event_steady"], p["cpu_s_per_event_loop"], p["peak_sum_worker_rss_gb"], m("startup_wall_s"), m("exit_wall_s")))' "$res/pool_$t.json")"
@@ -151,6 +154,7 @@ step_identity() {
         arm $a mt; pool "id_$a" 16 16 $((events / 16)) "${I_INPUT:?}" --seed 100401 --keep-output; fingerprint "id_$a"
         if [ -z "$first" ]; then first=$a; else same "id_$first" "id_$a"; fi
     done
+    if [ "${I_ONE_THREAD:-1}" = 0 ]; then stamp "identity done: all identical"; return; fi
     for a in base both; do arm $a; pool "id1_$a" 128 1 $((events / 128)) "$I_INPUT" --seed 100401 --keep-output; fingerprint "id1_$a"; done
     same id1_base id1_both
     stamp "identity done: all identical"
