@@ -76,7 +76,7 @@ The need is the mean private memory times the number of processes, with one copy
 256 separate processes don't fit, but 256 children of one parent do.
 
 Processes with one thread write every event twice into their file, as on the [reproducibility page](reproducibility.md). Their files were 9.6 MB per event, against 5.0 with threads. The need above counts single copies. This has to be fixed before
-any layout with one thread. We don't know yet how much time the second copy costs.
+any layout with one thread; the cause is on the reproducibility page. We don't know yet how much time the second copy costs.
 
 The prediction for one thread was 1.5 GiB of private memory, and it was 1.57. After the fork 0.80 GiB stayed shared, near the upper end of the prediction.
 
