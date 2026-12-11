@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Second grid step of a finished process for several folding settings, side by side, inside the pinned image.
+#
+#   gen_fold_grids.sh <process tarball with grids> <work dir> <out dir> <cores per arm> <name>:<xi>,<y>,<phi>:<req_acc> ...
+#
+# Every arm is a copy of the process with its own `folding` and `req_acc` in the run card. The first grid step is the same for
+# all settings (MadGraph makes it without folding), so it is kept. The second step starts from the grids of the process: the
+# file mint_grids of a finished process also holds the envelope (lines MAX), which the second step does not read, so these lines are
+# removed. gen_resume_grids.py then runs the channels without a result of the second step.
+# Result per arm: <out dir>/grids_<name>.tgz, to be unpacked over the same process (cards, grids, channel results, job status), and
+# <name>.json with the cross-sections and the CPU time of the step.
+# G5_FOLD_ONLY="P0_x/GF1.0 ..." limits the step to these channels (test).
+set -uo pipefail
+src="${1:?process tarball}"; work="${2:?work dir}"; out="${3:?out dir}"; cores="${4:?cores per arm}"; shift 4
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+sp=/spack/opt/spack/linux-x86_64
+mkdir -p "$work" "$out"
+
+arm() {
+    local name="${1%%:*}" fold acc w="$work/${1%%:*}" t0 t1 rc n
+    fold="$(echo "$1" | cut -d: -f2)"; acc="$(echo "$1" | cut -d: -f3)"
+    mkdir -p "$w" && cd "$w" && tar --no-same-owner -xzf "$src" || return 1
+    export HOME="$w"
+    local proc="$w/madgraph_process" c cfg
+    c="$proc/Cards/run_card.dat"; cfg="$proc/Cards/amcatnlo_configuration.txt"
+    sed -i -E "s/^ *[0-9]+, *[0-9]+, *[0-9]+ = folding/ ${fold//,/, } = folding/; s/^ *\S+ = req_acc / $acc = req_acc /; s/^\s*\S+\s*=\s*nevents\b/ 0 = nevents/" "$c"
+    grep -qE "^ ${fold//,/, } = folding" "$c" && grep -qE "^ $acc = req_acc " "$c" || { echo "$name: run card not set" >&2; return 1; }
+    for k in "mg5_path $(ls -d $sp/madgraph5amc-* | head -1)" "pythia8_path $(ls -d $sp/pythia8-* | head -1)" "fastjet $(ls $sp/fastjet-*/bin/fastjet-config | head -1)"; do
+        sed -i -E "/^\s*#?\s*${k%% *}\s*=/d" "$cfg"; echo "${k%% *} = ${k#* }" >> "$cfg"
+    done
+    for d in "$proc"/SubProcesses/P*/GF*/; do
+        n="${d#"$proc/SubProcesses/"}"; n="${n%/}"
+        [ -f "$d/res_1.dat" ] || continue
+        [ -z "${G5_FOLD_ONLY:-}" ] || [[ " $G5_FOLD_ONLY " == *" $n "* ]] || continue
+        rm -f "$d/res_1.dat" "$d/res_1" "$d/log_MINT1.txt" "$d/log.txt"
+        [ -f "$d/mint_grids" ] && sed -i '/^ *MAX/d' "$d/mint_grids"
+        echo "$n" >> "$w/channels.txt"
+    done
+    rm -f "$proc/RunWeb" "$proc/SubProcesses/job_status.pkl"
+    t0=$(date +%s)
+    python3 "$here/gen_resume_grids.py" "$proc" --nb-core "$cores" > "$out/$name.log" 2>&1
+    rc=$?; t1=$(date +%s)
+    [ "$rc" = 0 ] && [ -f "$proc/SubProcesses/job_status.pkl" ] || { echo "$name: grid step failed, rc $rc" >&2; return 1; }
+    python3 - "$w" "$name" "$fold" "$acc" "$((t1 - t0))" > "$out/$name.json" <<'PY' || return 1
+import json, re, sys
+w, name, fold, acc, wall = sys.argv[1:]
+sp = w + "/madgraph_process/SubProcesses/"
+cpu, longest, missing, tasks = 0.0, 0.0, [], {}
+ch = open(w + "/channels.txt").read().split()
+for c in ch:
+    try:
+        t = open(sp + c + "/log_MINT1.txt", errors="replace").read()
+        v = float(re.search(r"Time spent in Total\s*:?\s*([\d.Ee+-]+)", t).group(1))
+    except (OSError, AttributeError):
+        missing.append(c)
+        continue
+    cpu += v
+    longest = max(longest, v)
+    for k, x in re.findall(r"Time spent in (\w+)\s*:?\s*([\d.Ee+-]+)", t):
+        tasks[k] = tasks.get(k, 0) + float(x)
+tab = open(sp + "res_1.txt").read()
+a, n = re.search(r"Total ABS and\s*Total:\s*(\S+) \+- *(\S+).*\s+(\S+) \+- *(\S+)", tab).groups()[::2]
+ea, en = re.search(r"Total ABS and\s*Total:\s*(\S+) \+- *(\S+).*\s+(\S+) \+- *(\S+)", tab).groups()[1::2]
+a, n, ea, en = map(float, (a, n, ea, en))
+print(json.dumps({"arm": name, "folding": fold, "req_acc": float(acc), "channels": len(ch), "channels_without_log": missing,
+                  "abs_pb": a, "abs_err_pb": ea, "xs_pb": n, "xs_err_pb": en, "f_parton": (1 - n / a) / 2,
+                  "cpu_s": cpu, "longest_channel_s": longest, "wall_s": int(wall), "cpu_s_by_task": tasks}, indent=1))
+sys.exit(1 if missing else 0)
+PY
+    cd "$w" && tar -czf "$out/grids_$name.tgz" madgraph_process/Cards madgraph_process/Events madgraph_process/SubProcesses/job_status.pkl madgraph_process/SubProcesses/res_1.txt \
+        $(cd "$w" && ls madgraph_process/SubProcesses/P*/GF*/{mint_grids,grid.MC_integer,res_0*,res_1*,results.dat,input_app.txt}) || return 1
+    cd / && rm -rf "$w"
+    echo "$(date -u +%T) UTC $name done"
+}
+
+pids=(); fail=0
+for a in "$@"; do arm "$a" & pids+=($!); done
+for p in "${pids[@]}"; do wait "$p" || fail=1; done
+exit $fail
