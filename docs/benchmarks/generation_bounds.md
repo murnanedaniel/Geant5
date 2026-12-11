@@ -57,14 +57,16 @@ Below are some processes, for the non-virtual part only. The file `results/gener
 
 The excess is spread out: the 50 channels with the largest excess hold two thirds of it. The logs don't have the sign of the points above the bound, so the split by sign needs a run with more output.
 
-### A second loss: the stored cross-sections are too low
+### Suspected: the stored cross-sections are too low
+
+**Status: suspected, under check.** The numbers below come from the logs of one grid step. Independent integrations and a look at the settings are still to come.
 
 The code weights the iterations of the grid step by the inverse of their own errors. An iteration that misses the peaks has a small value and also a small error, so it gets a large weight.
-This pulls the stored absolute cross-section down. The non-virtual part loses 0.5 ± 0.1%. The virtual part loses 26 ± 2%. For the virtual part with two partons it is 41 ± 4%.
+This would pull the stored absolute cross-section down. The non-virtual part loses 0.5 ± 0.1%. The virtual part loses 26 ± 2%. For the virtual part with two partons it is 41 ± 4%.
 
-The generation itself confirms this. The bound can only lower what passes, and the events of the virtual part still let through 289 ± 3 pb, against a stored value of 234 pb.
+The counters of the generation point the same way. The bound can only lower what passes, and the events of the virtual part still let through 289 ± 3 pb, against a stored value of 234 pb.
 
-So virtual events are written too rarely, by about a quarter. They are 2% of all events and have both signs. Their signed sum is 40 ± 7 pb, so a quarter of it is about 0.5% of the total signed rate.
+If this holds, virtual events are written too rarely, by about a quarter. They are 2% of all events and have both signs. Their signed sum is 40 ± 7 pb, so a quarter of it is about 0.5% of the total signed rate.
 The share of events with two partons is too low by about 0.8%. A correction costs no computing time, because the sums can be replaced before the generation.
 
 ## First look: is it visible today?
