@@ -11,12 +11,15 @@
 # a hot function has no usable profile), pools of 64 events per process at 16 x 16 in the order R N N R N R R N, and 256 golden events of
 # both plugins compared bit for bit (DD4hep with a seed per event).
 set -uo pipefail   # each step checks its own status and stops the job
-out="${1:?result dir}"; here="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"; mkdir -p "$out" "${G5_SCRATCH:?}"; out="$(cd "$out" && pwd)"
+out="${1:?result dir}"; here="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)" || exit 1
+mkdir -p "$out" "${G5_SCRATCH:?}" && out="$(cd "$out" && pwd)" && [ -n "$out" ] || { echo "cannot make the result dir $1" >&2; exit 1; }
 : "${R_BUILD_TAR:?}" "${R_MT_TAR:?}" "${R_REF_PLUGIN:?}" "${R_TRAIN_INPUT:?}" "${G5_INPUT:?}"
 source "$here/bench/jobs/node_setup.sh"
 stop() { stamp "STOPPED: $*"; exit 1; }
 unset G5_ALLOW_MISSING_PROFILE
-scr="$(mktemp -d "$scr/plugin_retrain.XXXXXX")"; trap 'rm -rf "${scr:?}"' EXIT   # only this is removed, never G5_SCRATCH
+scr="$(mktemp -d "$G5_SCRATCH/plugin_retrain.XXXXXX")" && [ -d "$scr" ] || stop "scratch folder"
+trap 'rm -rf "${scr:?}"' EXIT   # only this is removed, never G5_SCRATCH
+[ ! -e "$out/pool_train.json" ] && [ ! -e "$out/timing.json" ] || stop "$out holds results of an earlier run"
 { git -C "$here" rev-parse HEAD; git -C "$here" status --short; } > "$out/commit.txt"
 I=/tmp/g5install PB=/tmp/g5build/bo-pgo4-plugin
 for p in "$I/bo-pgo3-g4" "$PB"; do [ ! -e "$p" ] || stop "$p is left from an earlier run"; done
@@ -37,7 +40,7 @@ off=(--slab-walk both --steering-arg=--electron-manager --steering-arg=lean --st
 plugin "$scr/gen" "$common -fprofile-generate -fprofile-update=atomic" "$out/build_gen.log" || stop "instrumented build"
 (cd /tmp/g5build && find bo-pgo4-plugin -name '*.gcda' -delete) || stop "counts of the build itself"
 G5_PLUGIN_PATH="$scr/gen" G5_DD4HEP_PREFIX=$I/bo-pgo3-dd4hep bench throughput --input "$R_TRAIN_INPUT" --result "$out/pool_train.json" \
-    --out-dir "$scr/train" --procs 128 --threads 2 --pin compact --events-per-proc 4 --seed 5001 "${off[@]}" --label "plugin profile training" > "$out/pool_train.log" 2>&1
+    --out-dir "$scr/train" --procs 128 --threads 2 --pin compact --events-per-proc 4 --seed 5001 "${off[@]}" --label "plugin profile training" > "$out/pool_train.log" 2>&1 || stop "training run"
 python3 -c 'import json,sys; sys.exit(json.load(open(sys.argv[1]))["pool"]["all_ok"] is not True)' "$out/pool_train.json" || stop "training run"
 rm -rf "$scr/train"
 (cd /tmp/g5build && find bo-pgo4-plugin -name '*.gcda' | sort > "$out/profile_files.txt" && tar -cf "$out/profile-plugin.tar" -T "$out/profile_files.txt") || stop "profile"
@@ -51,7 +54,7 @@ head -1 "$out/commit.txt" > "$out/plugin/commit.txt"; sha256sum "$R_REF_PLUGIN"/
 pool() { # pool <tag> <plugin> <dd4hep> <more options>
     local t=$1 p=$2 d=$3; shift 3
     G5_PLUGIN_PATH=$p G5_DD4HEP_PREFIX=$d bench throughput --input "$G5_INPUT" --result "$out/pool_$t.json" --out-dir "$scr/$t" --procs 16 --threads 16 \
-        --pin compact "${off[@]}" "$@" > "$out/pool_$t.log" 2>&1
+        --pin compact "${off[@]}" "$@" > "$out/pool_$t.log" 2>&1 || stop "pool $t"
     (cd "$scr/$t" && grep -H "G5_ELECTRON_MANAGER\|G5_DDSIM_DONE\|G5_LIBS" w*/log.txt) > "$out/logs_$t.txt"
     python3 -c 'import json,sys; sys.exit(json.load(open(sys.argv[1]))["pool"]["all_ok"] is not True)' "$out/pool_$t.json" || stop "pool $t"
     stamp "$t $(python3 -c 'import json,sys; p=json.load(open(sys.argv[1]))["pool"]; print("ok=%s node_ms=%.2f" % (p["all_ok"], p["node_ms_per_event_steady"]))' "$out/pool_$t.json")"
