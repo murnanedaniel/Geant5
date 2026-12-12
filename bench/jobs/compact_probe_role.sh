@@ -14,6 +14,12 @@ OUTROOT="${G5_PROBE_OUT:-$G5_SCRATCH}"; here="$G5_REPO_DIR/bench/chain"; export 
 O="$OUTROOT/compact_probe_${SLURM_JOB_ID:-dry}"; [ ! -e "$O" ] || { echo "$O exists"; exit 1; }
 n="$(python3 -c 'import os,sys; print(sum(f.endswith(".parquet") for _, _, fs in os.walk(sys.argv[1]) for f in fs))' "$SRC")"
 [ "$n" = "$NFILES" ] || { echo "$SRC holds $n Parquet files, expected $NFILES"; exit 1; }
+CHUNKS="${G5_PROBE_CHUNKS:-2}"   # files per table
+python3 - "$SRC" "$CHUNKS" <<'P' || { echo "not $CHUNKS files in every table"; exit 1; }
+import collections, os, sys
+c = collections.Counter(os.path.relpath(r, sys.argv[1]) for r, _, fs in os.walk(sys.argv[1]) for f in fs if f.endswith(".parquet"))
+print("files per table:", dict(c)); sys.exit(set(c.values()) != {int(sys.argv[2])})
+P
 inimage python3 "$here/published_rows.py" "$SRC" --events "$EVENTS" | tee "$res/rows.txt" || { echo "input tables or event ids not as expected"; exit 1; }
 echo "input $SRC: $n files, $EVENTS events per table; output under $O; code $G5_GIT_COMMIT" | tee "$res/inputs.txt"
 if [ -n "$dry" ]; then inimage python3 -c "import ast,sys,pyarrow; ast.parse(open(sys.argv[1]).read()); print('parses; pyarrow', pyarrow.__version__)" "$here/compact_copy.py"; exit $?; fi

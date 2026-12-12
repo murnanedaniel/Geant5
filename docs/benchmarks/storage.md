@@ -70,7 +70,7 @@ At 1.44 MB per event the 1e9 events need 1.44 PB.
 ## Second probe: settings per leaf column (job 63059442)
 
 `compact_copy.py` now gives every setting by leaf path and checks after each write that the encodings in the file metadata include the requested one. Both writes go to memory, and the copy is written to disk afterwards, outside the timing.
-Every column of the copy is compared with the original by the bytes of its Arrow form, so NaN and the sign of zero are covered. The probe read the same two chunks as the first, without window or drop, and wrote to CFS. Its log gives the code as 630a1ee with uncommitted changes: those were in `storage_role.sh`, which the probe does not run.
+Every column of the copy is compared with the original by the bytes of its Arrow form, so NaN and the sign of zero are covered. The probe read the same two chunks as the first, without window or drop, and wrote to CFS. Its log gives the code as 630a1ee with uncommitted changes. The marker does not say which files changed; `compact_copy.py` and the probe role are the same at 630a1ee and at 1046c70.
 
 Fixed settings are those of the first probe, now applied. With the per-column choice, the first file of each table is used. For every leaf, its top-level column is written alone, with this leaf at each candidate encoding and the other leaves of that column at the fixed settings. The smallest is kept for all files of that table. Boolean leaves stay PLAIN. The other candidates are dictionary, PLAIN, byte-stream split, and for integers delta encoding.
 
@@ -87,11 +87,11 @@ In calo_cells the choice is byte-stream split for the cell id, the energy, the t
 
 The fixed settings at level 9 give 1.502 MB per event, 0.2% more than the first probe. Their gains and losses against PLAIN nearly cancel on these files: in calo_cells byte-stream split is smaller for energy and time and larger for the positions. The per-column choice at level 9 needs 0.024 CPU seconds per event more than the published write, and the choice itself 140 CPU seconds per table set, once.
 
-At level 9 the held-out second chunk has a ratio of 0.668 between the compact and published sizes. Applied to the published set with window and drop it gives an estimated 1.26 MB per event, 1.26 PB for 1e9 events. Both chunks together give 1.27. The estimate has yet to be measured on the window files.
+At level 9 the held-out second chunk has a ratio of 0.668 between the compact and published sizes. Applied to the published set with window and drop it gives an estimated 1.26 MB per event, 1.26 PB for 1e9 events. Both chunks together give 1.27. The next section measures it on the window files.
 
 ## Per-column choice on the files with window and drop (job 63061524)
 
-The storage job ran again with the per-column choice at zstd level 9 and without the second packaging. Its intermediate files and output were on CFS, and it removed them after its checks.
+The storage job ran again with the per-column choice at zstd level 9 and without the second packaging. The Geant4 files were in the node's /tmp. The intermediate files of the stages and the output were on CFS, and the job removed them after its checks.
 
 | Table | Published | Compact copy, per column |
 |---|---|---|
@@ -107,5 +107,5 @@ The fingerprints of all 660 files of the copy agree with the published files, an
 At 1.251 MB per event the 1e9 events need 1.25 PB.
 
 The prediction was posted on the pull request before the job. The measured total is inside its range of 1.20 to 1.32 MB per event. The calo_cells value matches its 0.61.
-It also said the published files would have the same checksums as job 63036793. They do not: all 660 files differ, generator particles included. The likely cause is that Geant4 hands out the same 1,024 events to its threads one at a time, so each run writes them in another order. The saved fingerprints are per file, so this was not checked event by event.
-The published size agrees with job 63036793 to 0.01%. The stage times of this job are not comparable with the ledger, because the files were on CFS.
+It also said the published files would have the same checksums as job 63036793. They do not: all 660 files differ, generator particles included. Since the fingerprints sort by event id, a change of row order alone would not change them; a different assignment of events to ids would. A possible cause is that Geant4 hands out the 1,024 events to its threads one at a time, so each run can write them in another order. This is not checked.
+The published size agrees with job 63036793 to 0.011%. The stage times of this job are not comparable with the ledger, because the files were on CFS.

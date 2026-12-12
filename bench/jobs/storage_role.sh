@@ -35,6 +35,7 @@ for r, _, f in (w for d in sys.argv[1:] for w in os.walk(d)):
 print(math.ceil(s / 1e9))
 P
 }
+held() { gb $(ls -d "$G5_SCRATCH"/storage_* "$G5_SCRATCH"/chain_window_* "$G5_SCRATCH"/chain_repeat_* "$G5_SCRATCH"/compact_probe_* 2> /dev/null); }  # GB of all job output under G5_SCRATCH that the limit covers
 remove() {  # only below the folder that this job made
     [ "$(cat "$S/owner" 2>/dev/null)" = "${SLURM_JOB_ID:-dry}" ] && [ -n "$1" ] && [ -d "$S/$1" ] || die "will not remove $S/$1"
     rm -rf "${S:?}/${1:?}"; [ ! -e "$S/$1" ] || die "$S/$1 is still there"; }
@@ -79,7 +80,7 @@ arm() {  # arm <name> <pipeline code> <manifest> <low> <high> <changed: yes or n
     export G5_CML_REPO="$2"
     arrow="-e ARROW_DEFAULT_MEMORY_POOL=system $arrow"     # in tables and packaging of all arms, as in the earlier chains
     [ "$6" = no ] || x="-e LD_PRELOAD=$T/writer.so -e ARROW_DEFAULT_MEMORY_POOL=system"
-    now="$(gb $(ls -d "$G5_SCRATCH"/storage_* "$G5_SCRATCH"/chain_window_* "$G5_SCRATCH"/chain_repeat_* 2> /dev/null))"
+    now="$(held)"
     new="$(python3 -c 'import json, math, sys; print(math.ceil(sum(json.load(open(sys.argv[1])).values()) / 1e9))' "$m")"
     echo "arm $a: $now GB held on scratch, an estimated $new GB to write, limit $G5_MAX_TOTAL_GB" | tee -a "$res/scratch.txt"
     [ $((now + new)) -le "$G5_MAX_TOTAL_GB" ] || die "arm $a doesn't fit on scratch, nothing written"
@@ -104,12 +105,12 @@ stamp "Geant4"; geant4 || die "Geant4"
 [ -z "$dry" ] || for i in $(seq 1 $((FILES - 1))); do mkdir -p "$T/in/$i"; ln -s ../0/edm4hep.root "$T/in/$i/edm4hep.root"; done
 stamp "input in $T/in: $(gb "$T/in") GB"; ls -l "$T"/in/*/edm4hep.root > "$res/geant4_files.txt"
 arm new "$G5_CML_NEW" "$G5_MANIFEST" 0.3 1.05 yes
-zs="${G5_SKIP_ZSTD:-}"   # G5_SKIP_ZSTD=1: no second packaging with zstd
+zs=""; [ "${G5_SKIP_ZSTD:-0}" != 1 ] || zs=1   # G5_SKIP_ZSTD=1: no second packaging with zstd
 [ -n "$zs" ] || python3 "$here/make_config.py" package --runs-dir "$S/new/runs" --events-per-run $EV --runs $N --out "$res/cfg_new_package_zstd.yaml" \
     --set compression=zstd --set "parquet_dir=$S/new/parquet_zstd" > /dev/null || die "config package_zstd"
 [ -n "$zs" ] || stamp "stage new_package_zstd"
 # the second packaging writes about as much as the first: check the limit again before it
-[ -n "$dry$zs" ] || { now="$(gb "$S")"; pub="$(gb "$S/new/parquet")"; echo "before the zstd packaging: $now GB held, about $pub GB to write, limit $G5_MAX_TOTAL_GB" | tee -a "$res/scratch.txt"
+[ -n "$dry$zs" ] || { now="$(held)"; pub="$(gb "$S/new/parquet")"; echo "before the zstd packaging: $now GB held, about $pub GB to write, limit $G5_MAX_TOTAL_GB" | tee -a "$res/scratch.txt"
     [ $((now + pub)) -le "$G5_MAX_TOTAL_GB" ] || die "the zstd packaging doesn't fit on scratch, kept in $S"; }
 if [ -z "$dry" ]; then
   if [ -z "$zs" ]; then
@@ -134,7 +135,7 @@ P
     remove new/parquet_zstd
   fi
     remove new/runs; remove new/pwork
-    now="$(gb "$S")"; pub="$(gb "$S/new/parquet")"; echo "before the compact copy: $now GB held, at most $pub GB to write, limit $G5_MAX_TOTAL_GB" | tee -a "$res/scratch.txt"
+    now="$(held)"; pub="$(gb "$S/new/parquet")"; echo "before the compact copy: $now GB held, at most $pub GB to write, limit $G5_MAX_TOTAL_GB" | tee -a "$res/scratch.txt"
     [ $((now + pub)) -le "$G5_MAX_TOTAL_GB" ] || die "the compact copy doesn't fit, kept in $S"
     stamp "compact copy, zstd level $LEVEL"
     inimage python3 "$here/compact_copy.py" "$S/new/parquet" "$S/new/compact" --result "$res/compact.json" --events $((N * EV)) --procs 32 --level "$LEVEL" ${G5_COMPACT_CHOOSE:+--choose} | tee -a "$res/identity.txt" \

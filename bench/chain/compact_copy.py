@@ -12,7 +12,7 @@ encodings and dictionaries by leaf path; top-level names of list columns are not
             The choice is then applied to all files of that table. Candidates: dictionary, PLAIN, BYTE_STREAM_SPLIT (floats and
             integers), DELTA_BINARY_PACKED (integers); PLAIN only for booleans. The time of the choice is reported apart.
 For every file, both writes go to memory and are timed in the process: the published settings (Snappy, dictionaries) and the
-compact settings. The difference is the CPU time of serialising the table twice; it is not a measurement of a packaging run.
+compact settings. The difference is the additional CPU time of the compact serialisation; it is not a measurement of a packaging run.
 The compact bytes are then saved to <out dir>. Checks per file: the encodings in the written metadata include the requested one for every leaf; the copy, read
 back, has the same schema with metadata, and every column has the same Arrow IPC bytes as the original. Before anything runs:
 the input holds files of exactly the tables in --tables, the output does not overlap the input, and every table has the
