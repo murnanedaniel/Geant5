@@ -95,6 +95,23 @@ if grep -v '^# ' "$gen/$plan" | grep -q 'g5flags_'; then echo "plan $plan names 
 node_steps() {  # runs on the node: every plan line of this node index, in order
     local idx=$1
     rm -rf "$G5_FLAGS_DIR"; mkdir -p "$G5_FLAGS_DIR" || return 1
+    # "#power <seconds>": every <seconds>, the mean clock of the cores (/proc/cpuinfo) and the node's power and energy
+    # counters (/sys/cray/pm_counters, where present) go to $res/power_<node index>.txt.
+    local every sampler=""
+    every="$(sed -n 's/^#power //p' "$gen/$plan" | head -1)"
+    case "$every" in ''|*[!0-9]*|0) [ -n "$every" ] && echo "#power: '$every' is not a positive whole number of seconds, no sampler"; every="" ;; esac
+    if [ -n "$every" ]; then
+        ( pm=/sys/cray/pm_counters
+          echo "# epoch mean_core_MHz $(for f in power energy cpu_power cpu_energy memory_power memory_energy; do [ -r $pm/$f ] && echo -n "$f "; done)"
+          while true; do
+              line="$(date +%s) $(awk '/^cpu MHz/ {s+=$4; n++} END {printf "%.0f", s/n}' /proc/cpuinfo)"
+              for f in power energy cpu_power cpu_energy memory_power memory_energy; do
+                  [ -r $pm/$f ] && line="$line $(awk '{print $1; exit}' $pm/$f)"
+              done
+              echo "$line"; sleep "$every"
+          done ) > "$res/power_$idx.txt" 2>&1 &
+        sampler=$!
+    fi
     grep -vE '^\s*(#|$)' "$gen/$plan" | while read -r n need kind label rest; do
         [ "$n" = "$idx" ] || continue
         left=$(( end - $(date +%s) ))
@@ -121,11 +138,13 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
                 bc=0; sed -n 's/^#borncache //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && bc=1
                 # "#helreuse <labels>" applies bench/generation/real/apply_helreuse.py (prototype A) to these builds.
                 hr=0; sed -n 's/^#helreuse //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && hr=1
+                # "#helvec <labels>" applies bench/generation/real/apply_helvec.py (four helicities per call, needs #helreuse).
+                hv=0; sed -n 's/^#helvec //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && hv=1
                 # "#bsfcount <labels>" applies bench/generation/bsf/count_patch.py (counters of the colour-linked Born).
                 bs=0; sed -n 's/^#bsfcount //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && bs=1
                 # "#bsfshadow <labels>" applies bench/generation/bsf/shadow_patch.py (repeated colour-linked Born compared).
                 bh=0; sed -n 's/^#bsfshadow //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && bh=1
-                printf 'export G5_BORN_CACHE='"$bc"' G5_HELREUSE='"$hr"' G5_BSFCOUNT='"$bs"' G5_BSFSHADOW='"$bh"'; exec bash "%s" flags "%s" "%s" "%s"\n' "$gen/gen_build_process.sh" "$fd/base" \
+                printf 'export G5_BORN_CACHE='"$bc"' G5_HELREUSE='"$hr"' G5_HELVEC='"$hv"' G5_BSFCOUNT='"$bs"' G5_BSFSHADOW='"$bh"'; exec bash "%s" flags "%s" "%s" "%s"\n' "$gen/gen_build_process.sh" "$fd/base" \
                     "$fd/$label.tgz" "$rest" > "$fd/$label.sh"
                 ( cd "$fd" && G5_G4DATA=/tmp G5_MOUNTS="$fd" "$repo/stack/run_in_image.sh" bash "$fd/$label.sh" ) \
                     > "$res/$label.log" 2>&1 < /dev/null
@@ -157,6 +176,7 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
         echo "$(date +%T) $(hostname) done $label rc=$rc"
         [ "$rc" = 0 ] || echo "$label $rc" >> "$res/FAILED"
     done
+    [ -n "$sampler" ] && kill "$sampler" 2>/dev/null
     rm -rf "$G5_FLAGS_DIR"
 }
 export -f node_steps

@@ -25,6 +25,7 @@ other rows are imported from earlier ColliderML studies, with the timing convent
 | Event generation, the same build with 24 runs per node | 26.4 | measured, 560,000 parton records identical as printed in the 32 runs whose seeds both layouts share. The extra 8 runs per node have no counterpart | 136,274 events per node-hour, the same two nodes, one wave each, 98 GiB summed RSS ([profile](benchmarks/generation_profile.md#24-concurrent-runs)) |
 | Event generation, the same with repeated Born matrix elements copied | 23.5 | measured, all 840,000 parton records identical as printed to the build without the copies, 24 runs on each of two nodes | 153,098 events per node-hour, one wave on each node, 100 GiB summed RSS; without the copies 26.9 on the same nodes ([page](benchmarks/generation_born.md)) |
 | Event generation, the same with currents reused across helicities in the real emission (helicity reuse A) | 22.4 | measured side by side, all 48 LHE files identical as printed with and without A and to job 62992446, 24 runs on each of two nodes. The figure is 23.51 less the measured saving of 4.9% (1.15 node-ms) | job 63066675: 22.5 with A and 23.7 without on the same nodes, packs in opposite order ([page](benchmarks/generation_real_emission.md#result)) |
+| Event generation, the same with four helicities per call in the real emission (screen A) | 18.5 | measured side by side, all 48 LHE files identical with and without the change, 24 runs on each of two nodes. The figure is 22.4 times the mean measured ratio of 0.827 (3.9 node-ms less) | job 63078822: ratios 0.830 and 0.824 against helicity reuse A on the same nodes, packs in opposite order ([page](benchmarks/generation_helicity_simd.md#official-layout-result)) |
 | Geant4, as shipped | 258 | measured | 13,963 events per node-hour, 16 x 8 threads, long run, start-up and exit included |
 | Geant4, three exact speedups together | 241 | measured, bit-identical to stock | 14,930 events per node-hour, long run; stock in the same job 258.2 ([combined](benchmarks/exact_combined.md)) |
 | Geant4, exact speedups with link-time optimisation and profile guidance | 196 | measured, bit-identical to stock on the gate events | 18,337 events per node-hour, long run; combined exact build in the same job 244.7 ([build](benchmarks/build_level.md)) |
@@ -90,6 +91,7 @@ With events handed out to the threads one at a time, also bit-identical, it is 1
 With the electron drop of decision 0012 and a compiler profile trained with it, it is 120.6, 3.4 times the budget.
 With currents reused across helicities in the real emission of the generator, which keeps its events, it is 119.5, 3.3 times the budget.
 With the output of Geant4 written in closed chunks, which keeps its events, it is 118.3, again 3.3 times the budget.
+With four helicities per call in the real emission of the generator, which keeps its events, it is 114.4, 3.2 times the budget.
 
 The step to 133.7 is of another kind. Up to 158.4, the output of Geant4 holds the same hits as stock Geant4. From 133.7 on it isn't identical to stock any more: late hits and late truth particles are missing by definition, and stopped tracks change the
 random numbers of later ones. The changed and unchanged stages after Geant4 write byte-identical published files from files with the window too ([page](benchmarks/after_geant4_window.md)). The files of Geant4 are 21% smaller with it.
@@ -100,10 +102,10 @@ In one-thread processes of the earlier build it saves 3.64 ± 0.11% of the CPU t
 
 | Packed chain today | node-ms per event |
 |---|---|
-| Generation, process rebuilt with Ninja, `-O3 -march=znver3` without fused multiply-add, repeated Born matrix elements copied, currents reused across helicities in the real emission, 24 runs per node | 22.4 |
+| Generation, process rebuilt with Ninja, `-O3 -march=znver3` without fused multiply-add, repeated Born matrix elements copied, currents reused across helicities in the real emission, four helicities per call there, 24 runs per node | 18.5 |
 | Geant4: three exact speedups, link-time optimisation, profile guidance, TLS preload, name order, TBB allocator, 16 x 16 threads, slab walk, track arrays, lean step loop, zero-field driver, constant field in the solenoid, new compiler profile, pinned processes, events handed out one at a time, limit on late tracks with the 25 ns readout window, electron drop with its own compiler profile, 2,048 events per process with the output in closed chunks of 512 events | 82.4 |
 | Stages after Geant4, changed code, new particle writer, faster tables; on files without the limit and the window, from scratch | 13.5 |
-| Total (sum of separate measurements) | 118.3 |
+| Total (sum of separate measurements) | 114.4 |
 
 The stages after Geant4 were timed in job 62967900, as one chain on one node without dropping cached pages. The sum is 13.47 from unrounded times. Only one such run
 exists, and two earlier chains differed by 0.9 from each other. The same chain with the cache drop gave 13.27 later, on another node.
@@ -159,14 +161,14 @@ The line before that is the limit and the window. Without both lines Geant4 keep
 
 Disk: 1.888 MB per event in the published tables with the limit, the window and the drop, and 1.251 MB as a lossless compact copy of them ([storage](benchmarks/storage.md)). The later lossless layouts give 1.077 MB against 1.308 for the same compact copy on files without them ([layouts](benchmarks/storage_vertex_clusters.md)); on files with them it is not measured.
 
-The official generation builds the process `ttbar_fxfx_pr9_ninja.tgz` once per node with `bench/generation/official.plan`. Its build step recompiles the process with `-O3 -march=znver3 -ffp-contract=off`, and its plan lines `#borncache official` and `#helreuse official` set `G5_BORN_CACHE=1` and `G5_HELREUSE=1` for `gen_build_process.sh flags`. These apply `gen_born_cache.py` (the Born copies) and `real/apply_helreuse.py` (helicity reuse A) before the compilation. Then 24 runs of 17,500 events share the node:
+The official generation builds the process `ttbar_fxfx_pr9_ninja.tgz` once per node with `bench/generation/official.plan`. Its build step recompiles the process with `-O3 -march=znver3 -ffp-contract=off`, and its plan lines `#borncache official`, `#helreuse official` and `#helvec official` set `G5_BORN_CACHE=1`, `G5_HELREUSE=1` and `G5_HELVEC=1` for `gen_build_process.sh flags`. These apply `gen_born_cache.py` (the Born copies) and `real/apply_helreuse.py` (helicity reuse A) and then `real/apply_helvec.py` (four helicities per call) before the compilation. Then 24 runs of 17,500 events share the node:
 
 ```bash
 G5_REPO_DIR=<checkout> G5_PDFSET_DIR=<directory with the PDF set> sbatch -A m4958 -C cpu -q regular -N 1 --exclusive \
     bench/jobs/generation_followup_job.sh official.plan <result dir>
 ```
 
-Without the line `#helreuse official` the plan builds the process of the row before, 23.5 node-ms.
+Without the line `#helvec official` the plan builds the process of helicity reuse A, 22.4 node-ms; without `#helreuse official` as well, the process before it, 23.5 node-ms. `#helvec` needs `#helreuse`.
 
 ## The ledger convention
 

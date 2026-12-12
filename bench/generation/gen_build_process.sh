@@ -146,6 +146,11 @@ flags)
         python3 "$here/real/apply_helreuse.py" madgraph_process || { mark "helreuse not applied"; exit 1; }
         mark "helreuse applied to $(grep -c . madgraph_process/helreuse.json) lines of helreuse.json"
     fi
+    # G5_HELVEC=1 applies real/apply_helvec.py (four helicities per call in P0_gg_ttxgg, generation_helicity_simd.md).
+    if [ "${G5_HELVEC:-0}" = 1 ]; then
+        hvs=$(python3 "$here/real/apply_helvec.py" madgraph_process) || { mark "helvec not applied"; exit 1; }
+        mark "$hvs"
+    fi
     # G5_BSFCOUNT=1 applies bsf/count_patch.py (counters and timers of the colour-linked Born, generation_colour_born.md).
     if [ "${G5_BSFCOUNT:-0}" = 1 ]; then
         bsf=$(python3 "$here/bsf/count_patch.py" madgraph_process) || { mark "bsf counters not applied"; exit 1; }
