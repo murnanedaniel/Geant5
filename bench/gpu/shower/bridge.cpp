@@ -5,6 +5,7 @@
 #include "handback.hh"
 #include "service.hh"
 #include <G4Event.hh>
+#include <G4PhysicalConstants.hh>
 #include <G4EventManager.hh>
 #include <G4GammaGeneralProcess.hh>
 #include <G4HadronicProcess.hh>
@@ -68,7 +69,7 @@ G4EventManager* manager() { return G4EventManager::GetEventManager(); }
 struct Summary {
   int event=-1;
   std::uint32_t key{};
-  long resumed{},returned{},cells{},nonzeroRest{};
+  long resumed{},returned{},cells{},nonzeroRest{},protectedLate{};
   double cellEnergy{},borrowed{},restToMatter{};
   long roots{}, returnVisits{}, exits{}, ends{}, late{}, fallback{}, nuclear{}, vacancies{};
   long calls{}, peak{}, charged{}, photons{}, planes{}, secondary{}, dropped{}, scored{}, recorded{};
@@ -101,13 +102,13 @@ struct Summary {
                 "drain_ms=%.9g tail_ms=%.9g max_residual=%.12g sum_residual=%.12g deposit=%.12g "
                 "drop_energy=%.12g late_energy=%.12g input_bytes=%lu output_bytes=%lu peak_bytes=%lu "
                 "key=%u resumed=%ld returned=%ld cells=%ld cell_gev=%.12g sum_ms=%.9g "
-                "borrowed=%.12g rest_returned=%.12g rest_steps=%ld\n",
+                "borrowed=%.12g rest_returned=%.12g rest_steps=%ld protected_late=%ld\n",
                 event,roots,returnVisits,exits,ends,late,fallback,nuclear,vacancies,calls,peak,
                 charged,photons,planes,secondary,dropped,scored,recorded,kernel,exchange,drainMs,
                 tail,maxResidual,sumResidual,deposit,dropEnergy,lateEnergy,
                 static_cast<unsigned long>(sent),static_cast<unsigned long>(received),
                 static_cast<unsigned long>(peakBytes),key,resumed,returned,cells,cellEnergy,
-                elapsed(finalize),borrowed,restToMatter,nonzeroRest);
+                elapsed(finalize),borrowed,restToMatter,nonzeroRest,protectedLate);
     for (auto [code,n]:processes) std::printf("G5_PROCESS %d %d %ld\n",event,code,n);
     for (auto [pair,n]:draws) std::printf("G5_DRAW %d %d %d %ld\n",event,pair.first,pair.second,n);
     std::printf("G5_QUEUE %d",event);
@@ -148,7 +149,8 @@ struct Worker {
   void event() {
     int current=manager()->GetConstCurrentEvent()->GetEventID();
     if (current==stats.event) return;
-    if (!pending.empty() || !entering.empty()) fail("event changed with pending work");
+    if (!pending.empty() || !entering.empty()) fail("event changed with "+
+        std::to_string(pending.size())+" pending and "+std::to_string(entering.size())+" suspended");
     stats.save();
     stats=Summary{};
     if (current<0 || current>=65536) fail("event key overflow");
@@ -330,6 +332,14 @@ bool suspend(G4Track* t) {
   if (!worker || !worker->api || !em(*t) || t->GetTrackStatus()!=fAlive) return false;
   auto& w=*worker;
   if (w.hostOnly.count(t->GetTrackID()) || w.placement(t->GetNextTouchable())<0) return false;
+  // A late track still alive in the host manager can be completing
+  // a protected tracker hit. Re-stacking it here invokes the birth cut.
+  double excess=t->GetGlobalTime()-25.5*CLHEP::ns;
+  if (excess>0 && excess*excess*CLHEP::c_squared>t->GetPosition().mag2()) {
+    w.hostOnly.insert(t->GetTrackID());
+    ++w.stats.protectedLate;
+    return false;
+  }
   auto start=particle(t,*t->GetNextTouchable(),true);
   if (!w.entering.emplace(t->GetTrackID(),start).second) fail("double entry");
   if (start.nextRandomBlock) ++w.stats.returnVisits;
