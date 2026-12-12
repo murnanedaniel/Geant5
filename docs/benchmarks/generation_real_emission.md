@@ -93,3 +93,20 @@ The review also corrected the bound of B (the 480 currents above) and lowered th
 | A, official layout | 1.0 to 1.8 node-ms | 0.85 to 1.3 node-ms |
 
 The lower node-ms range uses 36% of today's 23.5 node-ms for the real emission. The higher one assumes that the real emission kept its absolute cost when the Born copies made the rest cheaper. B keeps its prediction until A is measured.
+
+## Prototype A on `matrix_1.f`: shadow check
+
+`helreuse.py` rewrites `matrix_1.f` of `P0_gg_ttxgg` with the changes of the review. It gives all 384 internal currents of the routine a table, 4,812 entries or 616 kB (`proto/helreuse_cache.json`). It refuses unknown call forms, a current whose output is also an input, a slot read before it is written, helicities other than -1 and +1, and a file changed already.
+The shadow build computes every reused current again, keeps the computed value and compares all 8 components with the table entry bit for bit. The replay builds link it with the unchanged objects of the five other routines.
+
+| Channel | Calls | Reused currents | Differing components | Differing results |
+|---|---|---|---|---|
+| 62 | 2,000 | 17,397,627 | 0 | 0 |
+| 63 | 2,000 | 17,787,528 | 0 | 0 |
+| 79 | 2,000 | 17,590,860 | 0 | 0 |
+| 80 | 2,000 | 17,459,748 | 0 | 0 |
+| 81 | 2,000 | 17,328,636 | 0 | 0 |
+
+The build with the table alone (`cache`) also gives all 10,000 results identical to the recorded ones in every bit.
+The number of reused currents is lower than 128 helicities per point would give, so fewer helicities survive the filter. We still have to count them.
+The time per call on the login node fell by about 6 to 12%, but the login node was shared, so these numbers aren't a measurement. A paired timing on an idle compute node follows (`time_job.sh`).
