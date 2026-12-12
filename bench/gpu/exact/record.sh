@@ -5,33 +5,55 @@ set -eo pipefail
 A=$1
 W=$(realpath "$A/../..")
 T=/pscratch/sd/d/danieltm/geant5_wp2/retrain
-H=$W/wp4/dev/install/g4hepem
+HEP=$W/wp4/src/g4hepem
 pin=$T/plugins3/profile
 b=bo-pgo3
-O=$A/cpu-$SLURM_JOB_ID
+base=$A/cpu-$SLURM_JOB_ID
+O=$base${2:+/export}
+# Optional second argument runs only the table export in the existing allocation.
+H=$O/hep
 D=$PWD/bench/gpu/exact
 mkdir -p "$O"/{record,src,build,lib}
 source bench/jobs/env_perlmutter.sh
-export G5_EXTRA_MOUNTS="$W:$T" G5_SCRATCH="$O" G5_G4DATA_SRC="$W/wp2/cache/g4data.tar"
+export G5_EXTRA_MOUNTS="$W:$T" G5_SCRATCH="$O"
 unset G5_PRELOAD G5_PLUGIN_PATH G5_STEERING_ARGS
 export G5_NO_G4DATA=1
 source bench/jobs/node_setup.sh
 export G5_G4DATA=$G5_WORK/cache/g4data
 echo "$G5_GIT_COMMIT" > "$O/version"
+git -C "$HEP" rev-parse HEAD >> "$O/version"
 ref=$(cat "$pin/commit.txt")
 test "$ref" = 0386e724d918bc1d826ca4a6bd7339aef66ec5f1
-sha256sum "$T/build3/"{pgo3.tar,pgo3-mt.tar,profile-63025169.tar} "$pin/libGeant5Bench.so" "$G5_INPUT" "$H"/lib/*.so > "$O/inputs.sha256"
-mkdir -p /tmp/g5install
-for t in pgo3 pgo3-mt; do tar xf "$T/build3/$t.tar" -C /tmp/g5install; done
-git archive "$ref" bench/plugin | tar xf - -C "$O/src" --strip-components=2
-cp bench/plugin/src/Geant5StepRecord.cpp "$D"/{observe.cpp,hooks.hh,record.hh} "$O/src/src/"
-python3 "$D/instrument.py" "$O/src"
-stamp 'compiling observers'
-export G5_PLUGIN_PATH=$H/lib
-inimage cmake -S "$O/src" -B "$O/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$H" > "$O/build.log" 2>&1
-inimage cmake --build "$O/build" -j 20 >> "$O/build.log" 2>&1
-cp "$O/build"/libGeant5Bench* "$O/lib/"
-inimage g++ -O2 -shared -fPIC -o "$O/count.so" bench/telemetry/count_engine.cpp -ldl
+sha256sum "$T/build3/"{pgo3.tar,pgo3-mt.tar,profile-63025169.tar} "$pin/libGeant5Bench.so" "$G5_INPUT" > "$O/inputs.sha256"
+if [[ -z ${2:-} ]]; then
+  mkdir -p /tmp/g5install
+  for t in pgo3 pgo3-mt; do tar xf "$T/build3/$t.tar" -C /tmp/g5install; done
+fi
+# The PGO3 material cache changes the size of G4CrossSectionDataStore.
+# G4HepEmInit constructs that object on the stack. Use the same headers.
+export G5_G4_PREFIX=/tmp/g5install/$b-g4
+stamp 'building table library against PGO3'
+inimage cmake -S "$HEP" -B "$O/hep-build" -G Ninja -DCMAKE_INSTALL_PREFIX="$H" \
+  -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=20 -DBUILD_TESTING=OFF \
+  -DG4HepEm_EARLY_TRACKING_EXIT=ON > "$O/hep-build.log" 2>&1
+inimage cmake --build "$O/hep-build" -j 16 >> "$O/hep-build.log" 2>&1
+inimage cmake --install "$O/hep-build" >> "$O/hep-build.log" 2>&1
+unset G5_G4_PREFIX
+sha256sum "$H"/lib/*.so >> "$O/inputs.sha256"
+if [[ -z ${2:-} ]]; then
+  git archive "$ref" bench/plugin | tar xf - -C "$O/src" --strip-components=2
+  cp bench/plugin/src/Geant5StepRecord.cpp "$D"/{observe.cpp,hooks.hh,record.hh} "$O/src/src/"
+  python3 "$D/instrument.py" "$O/src"
+  stamp 'compiling observers'
+  export G5_PLUGIN_PATH=$H/lib
+  inimage cmake -S "$O/src" -B "$O/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$H" > "$O/build.log" 2>&1
+  inimage cmake --build "$O/build" -j 20 >> "$O/build.log" 2>&1
+  cp "$O/build"/libGeant5Bench* "$O/lib/"
+  inimage g++ -O2 -shared -fPIC -o "$O/count.so" bench/telemetry/count_engine.cpp -ldl
+else
+  cp "$base/lib/"* "$O/lib/"
+  cp "$base/count.so" "$O/count.so"
+fi
 export G5_G4_PREFIX=/tmp/g5install/$b-g4 G5_DD4HEP_PREFIX=/tmp/g5install/$b-dd4hepmt
 tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
 export G5_PRELOAD="$(ls "$G5_G4_PREFIX"/lib/libG4*.so | paste -sd:):$tbb:$O/count.so"
@@ -56,6 +78,12 @@ pool() {
 export G5_PLUGIN_PATH="$O/lib:$H/lib" G5_RUN_ENV="EXACT_TABLES=$O"
 # Build tables in a separate single-thread process so its initialisation
 # cannot affect any recorded step or stream.
+if [[ -n ${2:-} ]]; then
+  export G5_PRELOAD="$G5_PRELOAD:$H/lib/libg4HepEmInit.so"
+  pool tables 1 1 1
+  cp "$O/hep.json" "$O/wentzel.bin" "$base/"
+  exit 0
+fi
 pool tables 1 1 1 &
 table_pid=$!
 export G5_RUN_ENV="EXACT_DIR=$O/record"
@@ -68,3 +96,5 @@ grep G5_STEP_RECORD "$O/observed/w000/log.txt"
 wait "$table_pid"
 test -s "$O/hep.json" && test -s "$O/wentzel.bin" || exit 1
 stamp done
+python3 "$D/coverage.py" "$O"
+python3 "$D/check_inputs.py" "$O"
