@@ -151,3 +151,18 @@ Cost per step, from 64 pairs of one-thread runs of 4 golden events each, lean an
 There are 2.0 million eligible e- steps per golden event. Mode direct runs more instructions per step than lean, and its cycles and CPU time cannot be told apart from lean at this precision. The plugin is built with the compiler profile of the official configuration, which was trained without mode direct, so its new code has no profile. This may explain part of the extra instructions; we have not tested that.
 
 By the stop rule above, the first path saves less than 0.25 node-ms per event, and no saving was resolved at all, so this plugin-only approach stops here. No whole-event timing job was run. A lookup shared through a Geant4 hook and a rewrite of the particle changes are left to the coordinator. Each would need a new official build and compiler profile.
+
+## Ceiling of a shared lookup
+
+A Geant4 hook could keep the result of a table lookup for the rest of a step and give it back when msc or ionisation asks again with the same arguments. It returns the value only for bitwise equal arguments, and these lookups are pure functions of the table and the argument, so the results would stay bit-identical. Before any design, the coordinator asked for the ceiling from the samples we already have (`bench/telemetry/lookup_ceiling.py`, `results/step-parts-2026-12-11/63045043/lookup_ceiling.txt`).
+
+Two of the repeated lookups are seen as calls of their own in the samples of job 63035880. The others are inlined. The cost of one call is taken from above, as the samples of the seen call over the fewest calls it can be in the census of job 63045043. The stopping power is never seen alone, so it is taken at the cost of the mean free path.
+
+| Lookup | Seen in samples | Removable at most | node-ms per event |
+|---|---|---|---|
+| Inverse range (`G4VMscModel::GetEnergy` in `SampleScattering`) | 7,052 | 11,174 | 0.47 |
+| Mean free path at the end of the step (`ComputeGeomPathLength`) | 5,643 | 5,643 | 0.24 |
+| Stopping power at the start of the step | none | 4,369 | 0.18 |
+| Sum | | | 0.89 |
+
+The costs per call are upper limits, and the cache itself has a cost, which is left out. The ceiling is under the 1 node-ms the coordinator set for a design, so the shared lookup stops here.
