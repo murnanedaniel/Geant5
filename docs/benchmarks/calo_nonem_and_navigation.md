@@ -150,8 +150,9 @@ From the frame split of e- and e+ (8.63 node-ms in the calorimeters), photons an
    relocation within a volume and the start of tracks, so the part after a boundary is smaller; this profile does not separate it. Between
    two slices of an ECal or HCal stack, the next volume should follow from the stack. The [shadow test of the e- and e+ step](electron_step.md#shadow-test-result)
    found 10,712 of 102.1 million exits through a plane where the volume behind it was not the neighbour of the table, 10,309 of them
-   outside the expected classes, with the cause unknown. An exact version needs that cause first. `G4TransportationManager` accepts another
-   navigator, so the code needs no patch in Geant4; the internal state of the navigator after the locate also has to match.
+   outside the expected classes, with the cause unknown. An exact version needs that cause first. A navigator subclass can choose the volume, but `G4Navigator` keeps the point of the last locate, the blocked volume and the
+   entering and exiting flags as private members (Geant4 11.3), and its next step reads them. So the code needs a patch in our Geant4
+   build.
 
 Why these should not end as the slab jump did:
 
