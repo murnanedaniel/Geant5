@@ -1,0 +1,301 @@
+{
+ "source": "samples=799066 kept=654036 unparsed_lines=0 window=317.4 s",
+ "samples": 654036,
+ "task_share": {
+  "Nbody_prefactor": 0.2546755836070186,
+  "Reals": 0.23651756172443106,
+  "virtual": 0.15781547193120868,
+  "Integrated_CT": 0.11332097927331217,
+  "Counter_terms": 0.09356824394987431,
+  "FxFx_cluster": 0.06600859891504443,
+  "other": 0.038766979187689975,
+  "MCsubtraction": 0.033751964723654354,
+  "Born": 0.0035319156743665488,
+  "Adding_alphas_pdf": 0.0019050939092037746,
+  "N1body_prefactor": 0.0001376071041960993
+ },
+ "born_group_share": 0.4989862943324221,
+ "part_share_of_all": {
+  "Born matrix element: HELAS routines": 0.24620663082766087,
+  "colour-linked Born": 0.17216789289886184,
+  "Born matrix element: BORN itself (diagram sums, JAMP, colour sum)": 0.0692974087053312,
+  "Born matrix element: other": 0.005933924126500682,
+  "counterterm arithmetic": 0.003036530099260591,
+  "rest (libraries, unresolved)": 0.0023439076748068915
+ },
+ "born_me_by_task_share_of_all": {
+  "Nbody_prefactor": 0.2538529989174908,
+  "MCsubtraction": 0.03210985328024757,
+  "Integrated_CT": 0.01816566672170951,
+  "Counter_terms": 0.013907491330752435,
+  "Born": 0.003401953409292455
+ },
+ "part_by_subprocess_share_of_all": {
+  "P0_gg_ttxgg": {
+   "Born matrix element: HELAS routines": 0.21730913894648002,
+   "colour-linked Born": 0.16262866264242334,
+   "Born matrix element: BORN itself (diagram sums, JAMP, colour sum)": 0.06294454739494462,
+   "Born matrix element: other": 0.005207664409910158,
+   "counterterm arithmetic": 0.001996831978667841,
+   "rest (libraries, unresolved)": 0.0013439627176485699
+  },
+  "P0_gg_ttxg": {
+   "Born matrix element: HELAS routines": 0.01646545450097548,
+   "colour-linked Born": 0.0042321829379422535,
+   "Born matrix element: BORN itself (diagram sums, JAMP, colour sum)": 0.0031466157826174706,
+   "rest (libraries, unresolved)": 0.0006941513922781009,
+   "counterterm arithmetic": 0.0006543982288436722,
+   "Born matrix element: other": 0.00035930743873425927
+  },
+  "P0_ug_ttxug": {
+   "Born matrix element: HELAS routines": 0.0054354806157459225,
+   "colour-linked Born": 0.002233821991450012,
+   "Born matrix element: BORN itself (diagram sums, JAMP, colour sum)": 0.0014081793662734162,
+   "Born matrix element: other": 0.00015901265373771475,
+   "counterterm arithmetic": 0.00014830987896690702,
+   "rest (libraries, unresolved)": 0.00010244084423487392
+  },
+  "P0_gu_ttxug": {
+   "Born matrix element: HELAS routines": 0.0045242157924028645,
+   "colour-linked Born": 0.0020641065629414894,
+   "Born matrix element: BORN itself (diagram sums, JAMP, colour sum)": 0.0011467258683008274,
+   "Born matrix element: other": 0.00013454916854729708,
+   "counterterm arithmetic": 0.00012231742595208826,
+   "rest (libraries, unresolved)": 0.00010549877988367612
+  },
+  "P0_gg_ttxuux": {
+   "Born matrix element: HELAS routines": 0.000666629971438881,
+   "colour-linked Born": 0.0002293451736601655,
+   "Born matrix element: BORN itself (diagram sums, JAMP, colour sum)": 0.00014830987896690702,
+   "Born matrix element: other": 2.293451736601655e-05,
+   "counterterm arithmetic": 1.834761389281324e-05,
+   "rest (libraries, unresolved)": 1.6818646068412135e-05
+  },
+  "P0_gux_ttxuxg": {
+   "Born matrix element: HELAS routines": 0.0006742748105608865,
+   "colour-linked Born": 0.0003226122109486328,
+   "Born matrix element: BORN itself (diagram sums, JAMP, colour sum)": 0.0001804182032793302,
+   "Born matrix element: other": 2.5992453014818757e-05,
+   "counterterm arithmetic": 2.1405549541615446e-05,
+   "rest (libraries, unresolved)": 9.17380694640662e-06
+  },
+  "P0_uxg_ttxuxg": {
+   "Born matrix element: HELAS routines": 0.0007140279739953153,
+   "colour-linked Born": 0.00031190943617782506,
+   "Born matrix element: BORN itself (diagram sums, JAMP, colour sum)": 0.00021405549541615447,
+   "counterterm arithmetic": 3.0579356488022065e-05,
+   "rest (libraries, unresolved)": 1.9876581717214343e-05,
+   "Born matrix element: other": 1.376071041960993e-05
+  },
+  "P0_uxu_ttxgg": {
+   "Born matrix element: HELAS routines": 9.32670372884673e-05,
+   "colour-linked Born": 4.281109908323089e-05,
+   "Born matrix element: BORN itself (diagram sums, JAMP, colour sum)": 3.0579356488022065e-05,
+   "rest (libraries, unresolved)": 4.58690347320331e-06,
+   "counterterm arithmetic": 1.5289678244011034e-06,
+   "Born matrix element: other": 1.5289678244011034e-06
+  },
+  "P0_uux_ttxgg": {
+   "Born matrix element: HELAS routines": 7.644839122005517e-05,
+   "colour-linked Born": 3.8224195610027584e-05,
+   "Born matrix element: BORN itself (diagram sums, JAMP, colour sum)": 1.9876581717214343e-05,
+   "rest (libraries, unresolved)": 3.057935648802207e-06
+  },
+  "P0_uu_ttxuu": {
+   "Born matrix element: HELAS routines": 4.58690347320331e-05,
+   "Born matrix element: BORN itself (diagram sums, JAMP, colour sum)": 1.0702774770807723e-05,
+   "colour-linked Born": 1.0702774770807723e-05,
+   "rest (libraries, unresolved)": 1.5289678244011034e-06,
+   "counterterm arithmetic": 1.5289678244011034e-06
+  },
+  "P0_gg_ttx": {
+   "Born matrix element: HELAS routines": 6.574561644924744e-05,
+   "Born matrix element: BORN itself (diagram sums, JAMP, colour sum)": 1.6818646068412135e-05,
+   "rest (libraries, unresolved)": 1.6818646068412135e-05,
+   "counterterm arithmetic": 1.2231742595208827e-05,
+   "colour-linked Born": 1.0702774770807723e-05,
+   "Born matrix element: other": 4.58690347320331e-06
+  },
+  "P0_uxg_ttxux": {
+   "Born matrix element: HELAS routines": 3.0579356488022065e-05,
+   "counterterm arithmetic": 9.17380694640662e-06,
+   "rest (libraries, unresolved)": 4.58690347320331e-06,
+   "colour-linked Born": 3.057935648802207e-06,
+   "Born matrix element: BORN itself (diagram sums, JAMP, colour sum)": 3.057935648802207e-06
+  },
+  "P0_gux_ttxux": {
+   "Born matrix element: HELAS routines": 1.9876581717214343e-05,
+   "colour-linked Born": 9.17380694640662e-06,
+   "counterterm arithmetic": 6.115871297604414e-06,
+   "Born matrix element: BORN itself (diagram sums, JAMP, colour sum)": 4.58690347320331e-06,
+   "rest (libraries, unresolved)": 3.057935648802207e-06
+  },
+  "P0_uux_ttxg": {
+   "Born matrix element: HELAS routines": 1.5289678244011032e-05,
+   "colour-linked Born": 4.58690347320331e-06,
+   "Born matrix element: BORN itself (diagram sums, JAMP, colour sum)": 1.5289678244011034e-06,
+   "counterterm arithmetic": 1.5289678244011034e-06,
+   "rest (libraries, unresolved)": 1.5289678244011034e-06,
+   "Born matrix element: other": 1.5289678244011034e-06
+  },
+  "P0_gu_ttxu": {
+   "Born matrix element: HELAS routines": 1.6818646068412135e-05,
+   "counterterm arithmetic": 4.58690347320331e-06,
+   "Born matrix element: BORN itself (diagram sums, JAMP, colour sum)": 3.057935648802207e-06,
+   "rest (libraries, unresolved)": 1.5289678244011034e-06,
+   "colour-linked Born": 1.5289678244011034e-06
+  },
+  "P0_uxu_ttxg": {
+   "Born matrix element: HELAS routines": 9.17380694640662e-06,
+   "Born matrix element: BORN itself (diagram sums, JAMP, colour sum)": 4.58690347320331e-06,
+   "colour-linked Born": 4.58690347320331e-06,
+   "rest (libraries, unresolved)": 3.057935648802207e-06,
+   "Born matrix element: other": 1.5289678244011034e-06
+  },
+  "P0_ug_ttxu": {
+   "Born matrix element: HELAS routines": 1.376071041960993e-05,
+   "counterterm arithmetic": 6.115871297604414e-06,
+   "Born matrix element: BORN itself (diagram sums, JAMP, colour sum)": 4.58690347320331e-06,
+   "colour-linked Born": 4.58690347320331e-06,
+   "rest (libraries, unresolved)": 3.057935648802207e-06
+  },
+  "P0_uc_ttxuc": {
+   "Born matrix element: HELAS routines": 1.2231742595208827e-05,
+   "colour-linked Born": 7.644839122005516e-06,
+   "Born matrix element: BORN itself (diagram sums, JAMP, colour sum)": 3.057935648802207e-06,
+   "rest (libraries, unresolved)": 3.057935648802207e-06,
+   "Born matrix element: other": 1.5289678244011034e-06
+  },
+  "P0_uxc_ttxuxc": {
+   "Born matrix element: HELAS routines": 6.115871297604414e-06,
+   "colour-linked Born": 3.057935648802207e-06,
+   "rest (libraries, unresolved)": 1.5289678244011034e-06
+  },
+  "P0_uux_ttxuux": {
+   "Born matrix element: HELAS routines": 4.58690347320331e-06,
+   "Born matrix element: BORN itself (diagram sums, JAMP, colour sum)": 1.5289678244011034e-06
+  },
+  "P0_uxu_ttx": {
+   "rest (libraries, unresolved)": 3.057935648802207e-06
+  },
+  "P0_ucx_ttxucx": {
+   "Born matrix element: HELAS routines": 4.58690347320331e-06,
+   "colour-linked Born": 3.057935648802207e-06,
+   "rest (libraries, unresolved)": 1.5289678244011034e-06,
+   "Born matrix element: BORN itself (diagram sums, JAMP, colour sum)": 1.5289678244011034e-06,
+   "counterterm arithmetic": 1.5289678244011034e-06
+  },
+  "P0_uxcx_ttxuxcx": {
+   "Born matrix element: HELAS routines": 1.5289678244011034e-06
+  },
+  "P0_uxux_ttxuxux": {
+   "Born matrix element: BORN itself (diagram sums, JAMP, colour sum)": 1.5289678244011034e-06,
+   "colour-linked Born": 1.5289678244011034e-06,
+   "Born matrix element: HELAS routines": 1.5289678244011034e-06
+  },
+  "P0_uux_ttxccx": {
+   "Born matrix element: BORN itself (diagram sums, JAMP, colour sum)": 1.5289678244011034e-06
+  }
+ },
+ "top_functions": {
+  "Born matrix element: HELAS routines": {
+   "vvv1_0_": 40506,
+   "ffv1_0_": 36866,
+   "ffv1_2_": 20836,
+   "ffv1_1_": 20249,
+   "vvv1p0_1_": 20091,
+   "vvvv1_0_": 3552,
+   "vvvv3_0_": 2987,
+   "vvvv4_0_": 2925,
+   "vvvv4p0_1_": 2789,
+   "vvvv3p0_1_": 2782,
+   "vvvv1p0_1_": 2736,
+   "ffv1p0_3_": 2208,
+   "oxxxxx_": 935,
+   "ixxxxx_": 832,
+   "vxxxxx_": 734
+  },
+  "Born matrix element: BORN itself (diagram sums, JAMP, colour sum)": {
+   "born_": 45323
+  },
+  "colour-linked Born": {
+   "b_sf_009_.part.0.isra.0": 7277,
+   "b_sf_001_.part.0.isra.0": 7269,
+   "b_sf_004_.part.0.isra.0": 7196,
+   "b_sf_005_.part.0.isra.0": 7058,
+   "b_sf_017_.part.0.isra.0": 6964,
+   "b_sf_008_.part.0.isra.0": 6838,
+   "b_sf_011_.part.0.isra.0": 6559,
+   "b_sf_015_.part.0.isra.0": 6395,
+   "b_sf_003_.part.0.isra.0": 6366,
+   "b_sf_002_.part.0.isra.0": 6330,
+   "b_sf_012_.part.0.isra.0": 6238,
+   "b_sf_007_.part.0.isra.0": 6174,
+   "b_sf_006_.part.0.isra.0": 6160,
+   "b_sf_013_.part.0.isra.0": 6147,
+   "b_sf_016_.part.0.isra.0": 5880,
+   "b_sf_010_.part.0.isra.0": 5382,
+   "b_sf_014_.part.0.isra.0": 5066,
+   "sqsoindexb_": 2168,
+   "b_sf_008_": 170,
+   "b_sf_011_": 158,
+   "sborn_sf_": 58,
+   "sb_sf_003_splitorders_": 43,
+   "sb_sf_008_splitorders_": 36,
+   "sb_sf_006_splitorders_": 36,
+   "sb_sf_010_splitorders_": 33
+  },
+  "Born matrix element: other": {
+   "sborn_splitorders_": 3525,
+   "[unknown]": 183,
+   "sborn_": 136,
+   "malloc": 13,
+   "memset@plt": 11,
+   "getordpowfromindex_b_.constprop.1": 10,
+   "cfree": 3
+  },
+  "counterterm arithmetic": {
+   "add_wgt_.part.0": 198,
+   "get_dkl_sij_.constprop.0": 120,
+   "get_mbar_": 110,
+   "xmcsubt_": 102,
+   "bornsoftvirtual_": 93,
+   "ddilog_": 88,
+   "include_multichannel_enhance_": 76,
+   "set_pdg_": 72,
+   "get_cms_costh_fks_": 69,
+   "compute_xmcsubt_complete_": 68,
+   "weight_lines_allocated_": 64,
+   "eikonal_ireg_": 59,
+   "fks_sij_": 50,
+   "dot_": 50,
+   "get_dead_zone_": 43,
+   "costh_fks_": 37,
+   "sreal_deg_": 36,
+   "eikonal_reduced_": 33,
+   "get_cms_energy_": 31,
+   "assign_emsca_and_flow_statistical_": 28,
+   "kinematics_driver_": 28,
+   "ap_reduced_": 28,
+   "ixxxso_": 26,
+   "compute_collinear_counter_term_": 23,
+   "fks_inc_chooser_": 23
+  },
+  "rest (libraries, unresolved)": {
+   "[unknown]": 1326,
+   "hypot": 101,
+   "pow": 25,
+   "cabsf32x": 23,
+   "_gfortran_compare_string": 16,
+   "getrusage": 12,
+   "_gfortran_cpu_time_4": 9,
+   "log": 6,
+   "memcmp@plt": 5,
+   "__log_finite@plt": 4,
+   "malloc": 3,
+   "__pow_finite@plt": 1,
+   "getrusage@plt": 1,
+   "acosf32x": 1
+  }
+ }
+}

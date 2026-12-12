@@ -160,7 +160,7 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
                 # ("" or - : as it is). "#profenv <label> K=V ..." sets PROF_* variables of the profile (layout, call stacks).
                 [ "$rest" != - ] || rest=""
                 pe="$(sed -n "s/^#profenv $label //p" "$gen/$plan" | head -1)"
-                env $(printf '%s\n' $pe | grep -E '^PROF_[A-Z]+=[A-Za-z0-9_.]+$') \
+                env $(printf '%s\n' $pe | grep -E '^PROF_[A-Z_]+=[A-Za-z0-9_.]+$') \
                 PROF_ID="$idx" PROF_OUT="$outroot/$label" bash "$repo/bench/jobs/generation_profile_job.sh" "$tb" "$res/$label" "$rest" \
                     > "$res/$label.log" 2>&1 < /dev/null ;;
         timing) read -r events seed <<< "$rest"

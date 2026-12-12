@@ -48,3 +48,44 @@ The node-ms are shares of the profile times 18.5.
   without four helicities per call; that change does not touch it.
 - The next step, a four-lane screen of `BORN`, needs at least 2 node-ms in the HELAS plus `BORN` row. The prediction
   passes that line.
+
+## Result
+
+Job 63082836, one node, 24 minutes, 0.40 node-hours. The build log shows the flags with `-fno-omit-frame-pointer`, the
+Born copies, helicity reuse A and four helicities per call applied. All 24 runs completed. 654,036 samples of
+`madevent_mintMC` fall in the 317 s in which all runs generate events (`bprof/stacks.tsv.gz`, `bprof/born_split.json`).
+
+The channel logs were not kept: the filter of `#profenv` dropped `PROF_KEEP_LOGS` because of the underscore in its
+name (fixed in the job script). The check therefore uses the task timers of the official run, job 63078822, which used
+the same build without frame pointers:
+
+| Task | Share of samples, this profile | Share of node CPU, timers of job 63078822 |
+|---|---|---|
+| Nbody_prefactor | 25.5% | 23.9% |
+| Real emission | 23.7% | 23.2% |
+| Virtual | 15.8% | 17.1% |
+| Integrated_CT | 11.3% | 11.1% |
+| Counter_terms | 9.4% | 9.1% |
+| FxFx clustering | 6.6% | 6.7% |
+| MCsubtraction | 3.4% | 3.2% |
+
+The shares agree within 1.6 points. The Born task group is 49.9% of the samples against 47.7% in the timers.
+
+| Part of the Born task group | Share of samples | node-ms of 18.5 | Prediction, best (range) |
+|---|---|---|---|
+| Born matrix element, HELAS routines | 24.6% | 4.6 | |
+| Born matrix element, `BORN` itself | 6.9% | 1.3 | |
+| Born matrix element, HELAS plus `BORN` | 31.5% | 5.8 | 4.0 (3.2 to 5.0) |
+| Born matrix element, other | 0.6% | 0.1 | 0.4 (0.2 to 0.6) |
+| Colour-linked Born | 17.2% | 3.2 | 2.6 (2.2 to 3.0) |
+| Counterterm arithmetic | 0.3% | 0.06 | 1.2 (0.8 to 2.0) |
+| Rest | 0.2% | 0.04 | 0.5 (0.3 to 1.0) |
+
+- The Born matrix element and the colour-linked Born hold nearly all of the group. Both are above the predicted range,
+  and the counterterm arithmetic is far below it: the counterterm tasks are mostly calls of these two routines.
+- By task, the Born matrix element is 25.4% under `Nbody_prefactor` (the multichannel weights), 3.2% under
+  MCsubtraction, 1.8% under Integrated_CT, 1.4% under Counter_terms and 0.3% under Born.
+- The colour-linked Born is 3.2 node-ms here against 2.7 of CPU time in job 63077993. That job timed every call with
+  `CPU_TIME`, on the build without four helicities per call and in runs of 500 events; this window is the middle of
+  runs of 2,000.
+- The HELAS plus `BORN` part, 5.8 node-ms, is above the 2 node-ms the coordinator set for a four-lane screen of `BORN`.
