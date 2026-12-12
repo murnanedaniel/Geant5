@@ -203,6 +203,6 @@ Job 63066675 ran the plan on two nodes in 2:46 (`official359/`).
 | nid005008 | with A | 1 | 194,478 | 4,316 | 22.19 | 5.143 |
 | nid005008 | without A | 2 | 194,478 | 4,548 | 23.39 | 5.398 |
 
-- All 48 LHE files are identical with and without A, and the packs without A repeat the LHE files of job 62992446 (`official359/lhe_compare.txt`). The merged events per seed pair are the same, and the same as in job 62992446.
-- The wall time with A is 0.953 and 0.949 times that without it, a saving of 4.9%. We predicted 3 to 6%, best guess 4%. The two nodes agree within 0.4%.
+- All 48 LHE files are identical with and without A, and the packs without A repeat the LHE files of job 62992446: `cmp` of the whole decompressed files (`official359/lhe_compare.txt`). The merged events per seed pair are the same, and the same as in job 62992446.
+- The wall time with A is 0.953 and 0.949 times that without it, a saving of 4.9%. We predicted 3 to 6%, best guess 4%. The savings of the two nodes differ by about 0.4 percentage points.
 - The packs without A took 23.67 node-ms per merged event on average, against 23.51 in job 62992446 on other nodes. The same share of the official figure is 1.15 node-ms, which gives 22.4.
