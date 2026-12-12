@@ -66,6 +66,28 @@ pool() {
 }
 
 case "$mode" in
+  production)
+    # Each original file has its own seed. Retain the entire file for
+    # event matching, including the events outside the test prefix.
+    input=/pscratch/sd/d/danieltm/geant5_gate/ref/input
+    export G5_MOUNTS="$G5_MOUNTS:$input"
+    pids=()
+    for gpu in 0 1 2 3; do
+      (
+        run=$((1000+gpu*2))
+        O=$O/run_$run
+        mkdir "$O"
+        G5_INPUT=$input/$run.hepmc
+        G5_RUN_ENV="${G5_RUN_ENV/G5_WORKER_GPUS=4/G5_WORKER_GPUS=1} CUDA_VISIBLE_DEVICES=$gpu"
+        pool production 1 64 0 "$run" --pin none
+      ) &
+      pids+=($!)
+    done
+    rc=0
+    for pid in "${pids[@]}"; do wait "$pid" || rc=1; done
+    ((rc==0)) || exit 1
+    grep -h '^G5_DEVICE ' "$O"/run_*/production/w000/log.txt > "$O/devices"
+    test "$(awk '{for(i=1;i<=NF;i++) if ($i~/^pci=/) print $i}' "$O/devices" | sort -u | wc -l)" == 4 ;;
   timing)
     devices=${3:?one or four}
     [[ "$devices" == 1 || "$devices" == 4 ]] || exit 2
