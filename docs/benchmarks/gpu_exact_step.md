@@ -212,3 +212,18 @@ count at which the cumulative fraction reaches the target. Count both tails at a
 For rare process and secondary bins require at least 100 occurrences on each side. Keep an empty
 category, an uncalibrated decile and a zero bootstrap error unresolved. Intervals and power are per
 quantity. The step gate can reject a candidate before a full shower and downstream test.
+
+### A difference at boundaries
+
+An independent geometry check (CPU job 63089733) used the first 10,000 rows from each thread of job
+63085096. For 467 moving tracks, locating the starting point with its direction picked another
+calorimeter volume. All 467 took a zero-length step in Geant4. Computing the exit from the recorded
+placement also gave zero. Starting in the other placement reproduced the distance from the separate
+Geant4 navigator in the replay within a micrometre in every one of these cases.
+
+I checked the paths of the validation replay after that finding. In job 63088017, step 3,
+44,436,333 moving inputs started with Geant4 boundary status. Of those, 987,090 had a CPU
+geometric length below 1e-9 mm. For every one, both the separate navigator query and the GPU
+step exceeded that length threshold. In 957,696 cases the GPU moved over a micrometre.
+A fresh directional search at a surface can skip the step that the continuing track takes to
+leave the current volume. This diagnostic uses the recorded step outcomes only for comparison.
