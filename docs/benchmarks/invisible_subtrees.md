@@ -107,3 +107,7 @@ Prediction, at a loss of energy of at most 0.01% in every calorimeter:
 - A lookup table by particle, region, energy and distance to a sensitive layer reaches about half of the tree.
 - The tree costs about 0.5 µs per track in C++ and runs on about a million tracks per event. That is around 3% of the time of all tracks, so most of what it removes is spent on the decision. A table costs a few ns per track.
 - The lost energy sits in the thirds of depth where the killed tracks start, from photons that convert or scatter into a sensitive layer. The loss on run 1188 is within a factor 2 of that on the test half of run 1187.
+
+### Known bias of the timing
+
+The time of a track is the time from the end of the previous track to its own end, minus the census. So the work between two tracks, post-tracking, stacking of the secondaries and the classification of tracks killed in the stack, is charged to the next track that Geant4 takes from the stack (review on PR 123). The stack is last in, first out, so that track is most often a daughter or a sibling in the same subtree, and the sums by subtree move less than the time of single tracks. The curves use subtree sums; any gain read from them goes through a paired timing gate before use.
