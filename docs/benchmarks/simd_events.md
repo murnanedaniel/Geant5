@@ -164,6 +164,8 @@ One job of at most 0.4 node-hours: build, two pools of 16 events, the corpus, th
 
 ## Result: stop
 
+The full code is in tag `stop/simd-events`. Main keeps this page, the results and `bench/msc`. The lane patch (`stack/patches/geant4/screen/urban-msc-lanes.patch`), the job script (`bench/jobs/msc_screen_node.sh`) and the `--msc-capture` option of `stack/ddsim_golden.py` are only in the tag, and `bench/msc/build.sh` stops with a message without them.
+
 Job 63077988 ran the first step on one node in 10 minutes. With the first try (63077823), which stopped at the build, it used 0.24 node-hours. The results are in `results/simd-events-2026-12-12/63077988`. The corpus (129 MB) is kept with its checksum in `$PSCRATCH/geant5_wp9/msc_corpus/63077988`.
 
 `SampleScattering` in 4 lanes is 1.30 times faster than scalar with the node full. That is below 1.35, so by the rule above the gate of 1.4 cannot be met. The other two calls and any integration are not started.
