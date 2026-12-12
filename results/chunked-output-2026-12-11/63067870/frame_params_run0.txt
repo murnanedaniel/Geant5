@@ -1,0 +1,10 @@
+/spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/cppyy/__init__.py:374: UserWarning: CPyCppyy API not found (tried: /spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/include/site/python3.13); set CPPYY_API_PATH envar to the 'CPyCppyy' API directory to fix
+  warnings.warn("CPyCppyy API not found (tried: %s); "
+== events: 16 frames against 16
+  G5_options, frame 0: '{"constant_field": "on", "electron_manager": "lean", "em_settings": "deep_eb=0.3,deep_ee=0.3,deep_hb=0.3,deep_he=0.3", "late_finish": "hit", "late_limit": 25.5, "readout_window": 25.0, "slab_walk": "both", "ui": ["/run/eventModulo~1"], "zero_field": "on"}' | '{"constant_field": "on", "electron_manager": "lean", "em_settings": "deep_eb=0.3,deep_ee=0.3,deep_hb=0.3,deep_he=0.3", "events_per_file": 6, "late_finish": "hit", "late_limit": 25.5, "readout_window": 25.0, "slab_walk": "both", "ui": ["/run/eventModulo~1"], "zero_field": "on"}'
+== meta: 0 frames against 1
+  all parameters equal in 0 frame pairs
+== metadata: 16 frames against 1
+  all parameters equal in 1 frame pairs
+== runs: 0 frames against 1
+  all parameters equal in 0 frame pairs

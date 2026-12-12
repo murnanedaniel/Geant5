@@ -217,5 +217,15 @@ start that way; 63066616, at a wait for the merges), before the chain ran.
 The verdict of `order_chain.sh` fails, because its allow list was written for a check of hit order and doesn't allow these
 parameters. The differing items are the time stamp of the event header, which it allows, and frame parameters in the three files that carry
 the Geant4 frames through the chain: the string parameters of the events, and the frames `runs`, `meta` and `metadata`. The official
-file has one frame `metadata` per thread, the merged chunks one. Which event string parameter differs isn't known yet: a job on 256 events
-prints the parameters of both arms (`bench/gate/frame_params_diff.py`).
+file has one frame `metadata` per thread, the merged chunks one. Job 63067870 ran the chain again on 256 events with chunks of 6 and printed the frame parameters of both arms
+(`bench/gate/frame_params_diff.py`, run 0). The published tables were again byte-identical, with every column the same.
+
+| Frame | Official file | Merged chunks |
+|---|---|---|
+| events | parameters equal but `G5_options`, which records the options of the steering and in the chunk arm also `"events_per_file": 6` | |
+| `metadata` | 16 frames, one per thread | 1 frame, equal to the first of the official file |
+| `runs`, `meta` | none | 1 each, added by the patch |
+
+So the only event parameter that differs is the record of the option that makes the chunks. The frames that differ aren't read by any
+stage that makes a published table. A production with chunks would see the same differences, so the allow list of a production gate
+would have to take `G5_options` and the frames `runs`, `meta` and `metadata`.

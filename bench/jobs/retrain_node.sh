@@ -299,7 +299,7 @@ step_chunkkill() { # one process of 16 threads, 512 events of I_INPUT, chunks of
 }
 step_chunkruns() { # two runs in one process, in one file name and with FilesByRun (bench/gate/chunk_runs_test.py)
     unpack "$T_NEW_TAR"; unpack "${C_MT_TAR:?}"; ( export C_EVENTS_PER_FILE=1; arm chunks mt; mkdir -p "$scr/runs"
-      inimage python3 "$here/bench/gate/chunk_runs_test.py" "$scr/runs" > "$res/chunk_runs.txt" 2>&1 ); local rc=$?
+      G5_PRELOAD="$preload" inimage python3 "$here/bench/gate/chunk_runs_test.py" "$scr/runs" > "$res/chunk_runs.txt" 2>&1 ); local rc=$?
     mkdir -p "$res/chunk_runs_logs"; for m in one byrun; do [ ! -s "$scr/runs/$m/log.txt" ] || gzip -c "$scr/runs/$m/log.txt" > "$res/chunk_runs_logs/$m.txt.gz"; done
     [ "$rc" = 0 ] || stop "two runs: $(tail -1 "$res/chunk_runs.txt")"
     stamp "two runs: $(tail -1 "$res/chunk_runs.txt")"
