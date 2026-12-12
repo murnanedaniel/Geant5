@@ -1,0 +1,301 @@
+{
+ "level": 3,
+ "procs": 20,
+ "wall_s": 24.339353561401367,
+ "files": 20,
+ "tables": {
+  "reco/calo_cells": {
+   "files": 2,
+   "rows": 2000,
+   "on_disk": 1791307772,
+   "published_write": 1789548779,
+   "compact": 1468261997,
+   "cpu_published": 14.949394735999999,
+   "cpu_compact": 21.440407817999997
+  },
+  "truth/particles": {
+   "files": 2,
+   "rows": 2000,
+   "on_disk": 971043730,
+   "published_write": 967708895,
+   "compact": 751543233,
+   "cpu_published": 8.256147323999999,
+   "cpu_compact": 10.932597764000002
+  },
+  "reco/tracker_hits": {
+   "files": 2,
+   "rows": 2000,
+   "on_disk": 400317386,
+   "published_write": 399164067,
+   "compact": 326577221,
+   "cpu_published": 4.263619329,
+   "cpu_compact": 5.212917811999999
+  },
+  "truth/tracker_simhits": {
+   "files": 2,
+   "rows": 2000,
+   "on_disk": 350676319,
+   "published_write": 348771782,
+   "compact": 309108166,
+   "cpu_published": 2.146176147,
+   "cpu_compact": 2.518679981
+  },
+  "reco/calo_clusters": {
+   "files": 2,
+   "rows": 2000,
+   "on_disk": 315037436,
+   "published_write": 314850049,
+   "compact": 203323970,
+   "cpu_published": 2.335444483,
+   "cpu_compact": 4.672656171
+  },
+  "truth/generator_particles": {
+   "files": 2,
+   "rows": 2000,
+   "on_disk": 23280200,
+   "published_write": 23270047,
+   "compact": 17355360,
+   "cpu_published": 0.8407419129999998,
+   "cpu_compact": 0.5478584900000001
+  },
+  "reco/tracks": {
+   "files": 2,
+   "rows": 2000,
+   "on_disk": 19960910,
+   "published_write": 19949452,
+   "compact": 13968145,
+   "cpu_published": 0.342584875,
+   "cpu_compact": 0.22846619699999993
+  },
+  "reco/truth_tracks": {
+   "files": 2,
+   "rows": 2000,
+   "on_disk": 16108693,
+   "published_write": 16093762,
+   "compact": 11235541,
+   "cpu_published": 0.253366089,
+   "cpu_compact": 0.19658169299999995
+  },
+  "reco/pfos": {
+   "files": 2,
+   "rows": 2000,
+   "on_disk": 14237694,
+   "published_write": 14185838,
+   "compact": 8578452,
+   "cpu_published": 0.3139077240000001,
+   "cpu_compact": 0.11708740299999976
+  },
+  "reco/vertices": {
+   "files": 2,
+   "rows": 2000,
+   "on_disk": 939297,
+   "published_write": 934335,
+   "compact": 599272,
+   "cpu_published": 0.0236828389999999,
+   "cpu_compact": 0.016261486999999963
+  }
+ },
+ "bad": [],
+ "per_file": [
+  {
+   "table": "reco/calo_cells",
+   "rows": 1000,
+   "on_disk": 897496348,
+   "published_write": 895737355,
+   "compact": 734972139,
+   "cpu_published": 7.424720589,
+   "cpu_compact": 10.76665255,
+   "bad": []
+  },
+  {
+   "table": "reco/calo_cells",
+   "rows": 1000,
+   "on_disk": 893811424,
+   "published_write": 893811424,
+   "compact": 733289858,
+   "cpu_published": 7.524674146999999,
+   "cpu_compact": 10.673755267999999,
+   "bad": []
+  },
+  {
+   "table": "truth/particles",
+   "rows": 1000,
+   "on_disk": 488959847,
+   "published_write": 485625012,
+   "compact": 376657807,
+   "cpu_published": 3.9464543469999995,
+   "cpu_compact": 5.307232559000001,
+   "bad": []
+  },
+  {
+   "table": "truth/particles",
+   "rows": 1000,
+   "on_disk": 482083883,
+   "published_write": 482083883,
+   "compact": 374885426,
+   "cpu_published": 4.309692976999999,
+   "cpu_compact": 5.625365205000001,
+   "bad": []
+  },
+  {
+   "table": "reco/tracker_hits",
+   "rows": 1000,
+   "on_disk": 201169930,
+   "published_write": 200016611,
+   "compact": 163721399,
+   "cpu_published": 2.071088209,
+   "cpu_compact": 2.5504022749999997,
+   "bad": []
+  },
+  {
+   "table": "reco/tracker_hits",
+   "rows": 1000,
+   "on_disk": 199147456,
+   "published_write": 199147456,
+   "compact": 162855822,
+   "cpu_published": 2.19253112,
+   "cpu_compact": 2.662515536999999,
+   "bad": []
+  },
+  {
+   "table": "truth/tracker_simhits",
+   "rows": 1000,
+   "on_disk": 176701558,
+   "published_write": 174797021,
+   "compact": 154891155,
+   "cpu_published": 0.9928503619999995,
+   "cpu_compact": 1.2537370890000004,
+   "bad": []
+  },
+  {
+   "table": "truth/tracker_simhits",
+   "rows": 1000,
+   "on_disk": 173974761,
+   "published_write": 173974761,
+   "compact": 154217011,
+   "cpu_published": 1.1533257850000003,
+   "cpu_compact": 1.2649428919999997,
+   "bad": []
+  },
+  {
+   "table": "reco/calo_clusters",
+   "rows": 1000,
+   "on_disk": 157722462,
+   "published_write": 157535075,
+   "compact": 101714942,
+   "cpu_published": 1.2473072719999996,
+   "cpu_compact": 2.4181677620000004,
+   "bad": []
+  },
+  {
+   "table": "reco/calo_clusters",
+   "rows": 1000,
+   "on_disk": 157314974,
+   "published_write": 157314974,
+   "compact": 101609028,
+   "cpu_published": 1.0881372110000003,
+   "cpu_compact": 2.254488409,
+   "bad": []
+  },
+  {
+   "table": "truth/generator_particles",
+   "rows": 1000,
+   "on_disk": 11668455,
+   "published_write": 11668455,
+   "compact": 8670590,
+   "cpu_published": 0.3944356809999998,
+   "cpu_compact": 0.272315069,
+   "bad": []
+  },
+  {
+   "table": "truth/generator_particles",
+   "rows": 1000,
+   "on_disk": 11611745,
+   "published_write": 11601592,
+   "compact": 8684770,
+   "cpu_published": 0.44630623199999997,
+   "cpu_compact": 0.27554342100000007,
+   "bad": []
+  },
+  {
+   "table": "reco/tracks",
+   "rows": 1000,
+   "on_disk": 9983445,
+   "published_write": 9971987,
+   "compact": 6984965,
+   "cpu_published": 0.19266271000000001,
+   "cpu_compact": 0.113781613,
+   "bad": []
+  },
+  {
+   "table": "reco/tracks",
+   "rows": 1000,
+   "on_disk": 9977465,
+   "published_write": 9977465,
+   "compact": 6983180,
+   "cpu_published": 0.149922165,
+   "cpu_compact": 0.11468458399999992,
+   "bad": []
+  },
+  {
+   "table": "reco/truth_tracks",
+   "rows": 1000,
+   "on_disk": 8056316,
+   "published_write": 8041385,
+   "compact": 5614647,
+   "cpu_published": 0.130171139,
+   "cpu_compact": 0.08646936100000002,
+   "bad": []
+  },
+  {
+   "table": "reco/truth_tracks",
+   "rows": 1000,
+   "on_disk": 8052377,
+   "published_write": 8052377,
+   "compact": 5620894,
+   "cpu_published": 0.12319495000000003,
+   "cpu_compact": 0.11011233199999992,
+   "bad": []
+  },
+  {
+   "table": "reco/pfos",
+   "rows": 1000,
+   "on_disk": 7149810,
+   "published_write": 7097954,
+   "compact": 4291379,
+   "cpu_published": 0.1335575120000001,
+   "cpu_compact": 0.056723842999999885,
+   "bad": []
+  },
+  {
+   "table": "reco/pfos",
+   "rows": 1000,
+   "on_disk": 7087884,
+   "published_write": 7087884,
+   "compact": 4287073,
+   "cpu_published": 0.180350212,
+   "cpu_compact": 0.06036355999999987,
+   "bad": []
+  },
+  {
+   "table": "reco/vertices",
+   "rows": 1000,
+   "on_disk": 473752,
+   "published_write": 468778,
+   "compact": 301059,
+   "cpu_published": 0.01302646899999993,
+   "cpu_compact": 0.007704586000000013,
+   "bad": []
+  },
+  {
+   "table": "reco/vertices",
+   "rows": 1000,
+   "on_disk": 465545,
+   "published_write": 465557,
+   "compact": 298213,
+   "cpu_published": 0.01065636999999997,
+   "cpu_compact": 0.00855690099999995,
+   "bad": []
+  }
+ ]
+}
