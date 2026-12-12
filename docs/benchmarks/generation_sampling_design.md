@@ -51,7 +51,7 @@ There is an exact method with weights (Astra): evaluate the full integrand only 
 
 ## Design read
 
-Astra (gpt-6.3-astra) read the design before anything was built and gave GO WITH CHANGES (`Geant5_work/reviews/sampling_design/astra.md`). The changes above follow it: the part is drawn per event, trial points per event, the factor A / p, the soft penalty in the fit, the weighted early rejection, the larger recording and the budget.
+Astra (gpt-6.3-astra) read the design before anything was built and gave GO WITH CHANGES (`results/generation-sampling-design-2026-12-12/astra.md`). The changes above follow it: the part is drawn per event, trial points per event, the factor A / p, the soft penalty in the fit, the weighted early rejection, the larger recording and the budget.
 
 ## Prediction
 
