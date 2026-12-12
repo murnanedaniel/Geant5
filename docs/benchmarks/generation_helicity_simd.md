@@ -178,5 +178,6 @@ Clock and power, sampled every 30 s without the first and last 2 minutes of each
 | 1 | `hv` | 2,525 | 669 | 1,513 |
 | 1 | `hr` | 2,582 | 664 | 1,821 |
 
-The core clock is about 2.5% lower with the change, and the node power is the same, so the energy per pack falls with
-the wall time. The clock is read from `/proc/cpuinfo` and the power from `/sys/cray/pm_counters`.
+With the change the core clock is about 2.4% lower on both nodes. The node power is a few watts higher, so it is
+about the same, and the energy per pack falls with the wall time. The energies are approximate: the 30 s samples at the pack
+boundaries include parts of the steps before and after. The clock is read from `/proc/cpuinfo` and the power from `/sys/cray/pm_counters`.

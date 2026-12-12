@@ -99,6 +99,7 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
     # counters (/sys/cray/pm_counters, where present) go to $res/power_<node index>.txt.
     local every sampler=""
     every="$(sed -n 's/^#power //p' "$gen/$plan" | head -1)"
+    case "$every" in ''|*[!0-9]*|0) [ -n "$every" ] && echo "#power: '$every' is not a positive whole number of seconds, no sampler"; every="" ;; esac
     if [ -n "$every" ]; then
         ( pm=/sys/cray/pm_counters
           echo "# epoch mean_core_MHz $(for f in power energy cpu_power cpu_energy memory_power memory_energy; do [ -r $pm/$f ] && echo -n "$f "; done)"
