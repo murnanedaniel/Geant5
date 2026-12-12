@@ -9,14 +9,14 @@ The layout and the reader are in `bench/chain/particles_v2.py`. They reuse the s
 - energy is not stored. The reader computes float32(sqrt(px² + py² + pz² + mass²)) in double precision from the float32 columns.
 - parent_id is not stored. The reader takes the first entry of parent_ids, or -1 for a particle without parents.
 - daughter_ids is not stored. For each particle the reader collects the particle_id of every particle in the same event that names it in parent_ids, in particle order. Parent ids that match no particle of the event are skipped.
-- For each of the three, the file keeps per event the indices of the particles where the computed value differs from the published one, and the published values there. For energy the comparison is on the bit pattern. The reader applies these after computing, so a file that `to_v2` accepted returns the published values.
+- For each of the three, the file keeps per event the indices of the particles where the computed value differs from the published one, and the published values there. For energy the comparison is on the bit pattern. The reader applies these after computing, so a file that `to_v2` accepted returns the published values and nulls. Parquet does not keep the bytes under a null entry, so for a null event_id the reader returns the null without those bytes; the published files have no null event ids.
 - All other columns are stored unchanged. The writer and reader checks of the calo_cells layout apply here too: the exact published schema, full Arrow validation, nullability, the encoded schema in the file metadata, and the footer checks in `read_particles`. The reader also refuses corrections beyond the particles of their event, indices that do not rise, and corrections equal to the computed value.
 
-On 30 published events (211,179 particles) the three columns needed no correction, and the reader returned the published table exactly. `bench/chain/test_particles_v2.py` holds 21 tests: round trips with and without corrections, and the refusals of writer and reader.
+In a check on the login node (script not committed), on 30 published events (211,179 particles), the three columns needed no correction, and the reader returned the published table exactly. The probe below measures this on all 2,000 events. `bench/chain/test_particles_v2.py` holds 21 tests: round trips with and without corrections, and the refusals of writer and reader.
 
 ## Perigee d0 and z0
 
-These two columns are not in the plan. The ROOT particle writer of tracking computes them by propagating each charged particle in the magnetic field with a Runge-Kutta stepper, from the double-precision simulated state, to the perigee at the origin ([perigee](perigee.md)). Neutral particles are extrapolated in a straight line, also from the double-precision state. The published float32 columns do not hold that state. We checked 57,094 particles with a perigee in 20 events. A straight line from the published vertex and momentum gave the published d0 bit for bit for 49% of them, and z0 for 56%.
+These two columns are not in the plan. The ROOT particle writer of tracking computes them by propagating each charged particle in the magnetic field (`Acts::SympyStepper` in `RootParticleWriter::writeT`) from the simulated particle state, held in double precision, to a perigee surface at the writer's reference point ([perigee](perigee.md)). The production script sets that point to the origin (`referencePoint=acts.Vector3(0.0, 0.0, 0.0)` in `digi_and_reco.py`). Neutral particles are extrapolated in a straight line, also from the double-precision state. The published float32 columns do not hold that state. In a check on the login node (script not committed) we looked at 57,094 particles with a perigee in 20 events. A straight line from the published vertex and momentum gave the published d0 bit for bit for 49% of them, and z0 for 56%.
 
 ## Prediction
 
@@ -52,6 +52,6 @@ The job ran the dry pass on the compute node first, then the four steps, on the 
 
 Both truth/particles files read back identical to the published files: the schema with metadata, and the SHA-256 of each column re-serialised as one Arrow IPC stream. None of the 2,000 events needed a correction for energy, parent_id or daughter_ids. Every chosen encoding is in the file metadata. The job removed its output after the checks.
 
-The measurement falls on the predicted value because the prediction subtracted the sizes of the three columns from the same per-column trial, and the other columns are stored unchanged. Writing truth/particles in the new layout takes 0.009 CPU seconds per event against 0.004 for the published write; reading it back takes 0.009.
+The measurement falls on the predicted value because the prediction subtracted the sizes of the three columns from the same per-column trial, and the other columns are stored unchanged. Writing truth/particles in the new layout takes 0.0136 CPU seconds per event, transform included, against 0.0042 for the published write; reading it back takes 0.0086.
 
 Results: `results/storage-2026-12-12/63068247/` (`total.txt` gives the size of each table).
