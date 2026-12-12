@@ -59,7 +59,9 @@ def emit_table(path,rows):
         writer.writerows(rows)
 
 
-def workload(folder,tag,draw_tag):
+def workload(folder,tag,draw_tag,dest):
+    rows=[]
+    device_rows=[]
     sums=Counter()
     process=Counter()
     hist={pdg:Counter() for pdg in (11,-11,22)}
@@ -69,16 +71,33 @@ def workload(folder,tag,draw_tag):
         for i in range(32):
             values=events['G5_WORKLOAD',i]
             assert values['charged']+values['photons']==sum(counts[i].values())
+            rows.append(dict(worker=worker,local_id=i,**values))
             sums.update(values)
+            if tag=='screen':
+                record=events['G5_LIVE',i]
+                assert record['roots']+record['reentries']==sum(record[k] for k in ('ends','exits','resumed','returned'))
+                assert record['key']==(53001+worker)*65536+i
+                q=queues['G5_QUEUE',i]
+                assert max(q)==record['peak'] and len(q)==record['launches']
+                for decile in range(10):
+                    record[f'active_at_{10*decile+5}pct']=q[int(len(q)*(decile+0.5)/10)]
+                record['tail_launches']=sum(x<1024 for x in q)
+                record['steps_sent']=sum(q)
+                device_rows.append(dict(worker=worker,local_id=i,**record))
             process.update(counts[i])
             live=queues['G5_WORKLIVE',i]
             for decile in range(10):
                 sums[f"live_at_{10*decile+5}pct"]+=live[int(len(live)*(decile+0.5)/10)]
             for pdg,h in hist.items():
                 h.update(draws[draw_tag,i,pdg])
+    emit_table(dest/(tag+'.csv'),rows)
+    if device_rows:
+        emit_table(dest/'dispatch.csv',device_rows)
     result={name:total/128 for name,total in sums.items()}
     for code,n in process.items():
         result[f"process_{code}_fraction"]=n/sum(process.values())
+    emit_table(dest/(tag+'_draws.csv'),[dict(pdg=pdg,draws=x,count=n)
+               for pdg,h in hist.items() for x,n in sorted(h.items())])
     for pdg,h in hist.items():
         result[f"{pdg}_draw_mean"]=sum(x*n for x,n in h.items())/sum(h.values())
         for q in (0.99,0.999):
@@ -87,8 +106,8 @@ def workload(folder,tag,draw_tag):
 
 
 def compare(cpu,gpu,dest):
-    ref=workload(cpu,'profile','G5_WORKDRAW')
-    model=workload(gpu,'screen','G5_DRAW')
+    ref=workload(cpu,'profile','G5_WORKDRAW',dest)
+    model=workload(gpu,'screen','G5_DRAW',dest)
     rows=[]
     for name in sorted(set(ref)|set(model)):
         a,b=ref.get(name,0),model.get(name,0)
@@ -118,7 +137,11 @@ def timing(path,dest):
             i=ev["event"]
             start=end-ev['cycle_wall_s']
             r=records['G5_LIVE',i]
-            assert len(queues['G5_QUEUE',i])==r['launches']
+            q=queues['G5_QUEUE',i]
+            assert len(q)==r['launches'] and max(q)==r['peak'] and r['key']==(43001+worker)*65536+i
+            assert bool(r['cells'])==output
+            r['tail_launches']=sum(x<1024 for x in q)
+            r['steps_sent']=sum(q)
             rows.append(dict(worker=worker,local_id=i,repeat=(i-1)//2,
                              end_s=end,start_s=start,latency_ms=ev['wall_s']*1e3,
                              memory=device['used'],**r))
@@ -133,15 +156,33 @@ def timing(path,dest):
         data.append(dict(repeat=rep,elapsed_ms=elapsed/8,
                          latency_max_ms=max(r['latency_ms'] for r in group),
                          **{k:sum(r[k] for r in group)/8 for k in
-                            ('charged','photons','kernel_ms','exchange_ms','drain_ms','tail_ms','input_bytes','output_bytes')}))
+                            ('charged','photons','kernel_ms','exchange_ms','drain_ms','tail_ms','sum_ms','input_bytes','output_bytes')}))
     emit_table(dest/'repeats.csv',data)
     print("gpus",gpus,"output",output)
     print("warm median ms per event",{k:median(r[k] for r in data) for k in
         ('elapsed_ms','kernel_ms','exchange_ms','drain_ms','tail_ms')})
     print("max latency",max(r["latency_max_ms"] for r in data))
     samples=[list(map(str.strip,row)) for row in csv.reader((path/'gpu.csv').open()) if len(row)==4]
-    print('device samples',len(samples),'memory MiB',max(int(s[3]) for s in samples),
-          'utilization median',median(int(s[2]) for s in samples))
+    busy=[s for s in samples if int(s[3])>=500]
+    assert len({s[1] for s in busy})==gpus
+    peak=max(int(s[3]) for s in busy)
+    utilization=[int(s[2]) for s in busy]
+    warm=[r for r in rows if r['repeat']>=0]
+    summary=dict(job=info['slurm_job_id'],gpus=gpus,output=output,device_samples=len(busy),
+                 peak_mib=peak,utilization_median=median(utilization),
+                 utilization_mean=sum(utilization)/len(utilization),
+                 latency_max_ms=max(r['latency_ms'] for r in warm),
+                 latency_overruns=sum(r['latency_ms']>60000 for r in warm),
+                 peak_tracks=max(r['peak'] for r in warm),
+                 launches=sum(r['launches'] for r in warm),
+                 tail_launches=sum(r['tail_launches'] for r in warm),
+                 registers=device['registers'],local=device['local'],occupancy=device['occupancy'],
+                 pool_ms=(max(r['end_s'] for r in warm)-min(r['start_s'] for r in warm))*1000/len(warm))
+    for field in data[0]:
+        if field not in ('repeat','latency_max_ms'):
+            summary[field]=median(r[field] for r in data)
+    (dest/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
+    print(summary)
 
 
 if __name__=="__main__":
