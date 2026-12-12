@@ -119,8 +119,14 @@ int gpuProcess(int p) {
 // files by the event of the first charged step, then verify every key.
 Data scan(fs::path dir,fs::path gpu,int tid,const Edges* thresholds) {
   string id = to_string(tid);
-  ifstream states(dir/(id+".input"),ios::binary), refs(dir/(id+".ref"),ios::binary);
-  ifstream device;
+  // Sequential multi-GB reads from CFS. Buffers outlive the file streams.
+  vector<char> inputBuffer(4<<20), referenceBuffer(4<<20), deviceBuffer(4<<20);
+  ifstream states, refs, device;
+  states.rdbuf()->pubsetbuf(inputBuffer.data(),inputBuffer.size());
+  refs.rdbuf()->pubsetbuf(referenceBuffer.data(),referenceBuffer.size());
+  device.rdbuf()->pubsetbuf(deviceBuffer.data(),deviceBuffer.size());
+  states.open(dir/(id+".input"),ios::binary);
+  refs.open(dir/(id+".ref"),ios::binary);
   if (thresholds) device.open(gpu/(id+".gpu"),ios::binary);
   Input s;
   readOne(states,s);
@@ -143,8 +149,12 @@ Data scan(fs::path dir,fs::path gpu,int tid,const Edges* thresholds) {
   string marker, volume, mat, region;
   int index;
   while (names>>marker>>index>>volume>>mat>>region) material[index]=mat;
-  ifstream steps(dir/("steps_"+suffix+".bin"),ios::binary);
-  ifstream secondaries(dir/("secs_"+suffix+".bin"),ios::binary);
+  vector<char> stepBuffer(4<<20), secondaryBuffer(4<<20);
+  ifstream steps, secondaries;
+  steps.rdbuf()->pubsetbuf(stepBuffer.data(),stepBuffer.size());
+  secondaries.rdbuf()->pubsetbuf(secondaryBuffer.data(),secondaryBuffer.size());
+  steps.open(dir/("steps_"+suffix+".bin"),ios::binary);
+  secondaries.open(dir/("secs_"+suffix+".bin"),ios::binary);
   Data result;
   Step a;
   Reference ref;
