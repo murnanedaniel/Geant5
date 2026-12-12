@@ -918,20 +918,23 @@ namespace {
       if (k == "energy") {
         const double a = track->GetKineticEnergy(), b = std::nextafter(a, DBL_MAX);
         track->SetKineticEnergy(b);
-        std::printf("G5_TRACE_FAULT energy step=%ld before=%a after=%a\n", m_traced, a, b);
+        std::printf("G5_TRACE_FAULT energy step=%ld particle=%s before=%a after=%a\n", m_traced, m_kind ? "e+" : "e-", a, b);
       } else if (k == "random") {
         const std::vector<unsigned long> a = G4Random::getTheEngine()->put();
         const double x = G4UniformRand();
-        std::printf("G5_TRACE_FAULT random step=%ld drawn=%a engine_changed=%d\n", m_traced, x, int(a != G4Random::getTheEngine()->put()));
+        std::printf("G5_TRACE_FAULT random step=%ld particle=%s drawn=%a engine_changed=%d\n", m_traced, m_kind ? "e+" : "e-", x, int(a != G4Random::getTheEngine()->put()));
       } else if (k == "lambda") {
         for (Discrete& d : m_discrete) {
           G4double& v = d.process->*ProcessPeek::left();
           if (v > 0 && v < DBL_MAX) {
             const double a = v; v = std::nextafter(a, DBL_MAX);
-            std::printf("G5_TRACE_FAULT lambda step=%ld process=%s before=%a after=%a\n", m_traced, d.process->GetProcessName().c_str(), a, v);
-            break;
+            std::printf("G5_TRACE_FAULT lambda step=%ld particle=%s process=%s before=%a after=%a\n", m_traced, m_kind ? "e+" : "e-", d.process->GetProcessName().c_str(), a, v);
+            coverage().n[CoverFault].fetch_add(1, std::memory_order_relaxed);
+            return;
           }
         }
+        std::printf("G5_TRACE_FAULT lambda step=%ld particle=%s none: no process with interaction lengths left\n", m_traced, m_kind ? "e+" : "e-");
+        return;
       } else fail("g5e008", "unknown G5_TRACE_FAULT " + k);
       coverage().n[CoverFault].fetch_add(1, std::memory_order_relaxed);
     }

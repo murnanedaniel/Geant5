@@ -50,29 +50,35 @@ for i in range(n):
         for kv in m.group(1).split():
             a, b = kv.split("="); r["coverage"][a] = r["coverage"].get(a, 0) + int(b)
 for arm in ("b", "energy", "random", "lambda"):
-    s = r["arms"][arm] = {"equal": 0, "refused_at_fault": 0, "refused_elsewhere": 0, "faults_printed": 0, "fault_had_effect": 0, "missing": 0}
+    s = r["arms"][arm] = {"equal": 0, "refused_at_fault": 0, "refused_elsewhere": 0, "faults_printed": 0, "fault_had_effect": 0, "no_fault_possible": 0,
+                          "events_without_fault": 0, "missing": 0}
     for i in range(n):
         log = open("%s/%s_%d.log" % (d, arm, i)).read()
         if "G5_DDSIM_DONE rc=0" not in log: r["problems"].append("arm %s event %d did not finish" % (arm, i))
-        f = re.findall(r"G5_TRACE_FAULT (\w+) step=(\d+) (.*)", log)
+        s["no_fault_possible"] += len(re.findall(r"G5_TRACE_FAULT \w+ step=\d+ particle=\S+ none", log))
+        f = [x for x in re.findall(r"G5_TRACE_FAULT (\w+) step=(\d+) particle=(\S+) (.*)", log) if not x[3].startswith("none")]
         s["faults_printed"] += len(f)
-        for kind, st, rest in f:
-            if kind == "energy" or kind == "lambda":
-                v = dict(x.split("=") for x in rest.split() if "=" in x); s["fault_had_effect"] += v["before"] != v["after"]
-            elif kind == "random":
-                s["fault_had_effect"] += "engine_changed=1" in rest
+        faulted = set()
+        for kind, st, part, rest in f:
+            v = dict(x.split("=") for x in rest.split() if "=" in x)
+            s["fault_had_effect"] += (v["before"] != v["after"]) if kind in ("energy", "lambda") else v.get("engine_changed") == "1"
+            faulted.add("electron_0.bin" if part == "e-" else "positron_0.bin")
+        if arm != "b" and not faulted: s["events_without_fault"] += 1
         p = "%s/cmp_%s_%d.json" % (d, arm, i)
         if not os.path.exists(p): s["missing"] += 1; continue
         c = json.load(open(p))
-        if c["equal"]: s["equal"] += 1; continue
-        e = c["files"].get("electron_0.bin", {})
-        if "first" in e and e["first"]["index"] == k - 1: s["refused_at_fault"] += 1
-        else: s["refused_elsewhere"] += 1
+        if c["equal"] and not faulted: s["equal"] += 1; continue
+        # every file with a fault has to differ first at that step, every file without one has to be equal
+        good = bool(faulted)
+        for name, e in c["files"].items():
+            if name in faulted: good &= "first" in e and e["first"]["index"] == k - 1
+            else: good &= "first" not in e and e["steps"][0] == e["steps"][1]
+        s["refused_at_fault" if good else "refused_elsewhere"] += 1
 ok = not r["problems"]
 ok &= r["arms"]["b"]["equal"] == n
 for arm in ("energy", "random", "lambda"):
     s = r["arms"][arm]
-    ok &= s["refused_at_fault"] == n and s["faults_printed"] >= n and s["fault_had_effect"] == s["faults_printed"]
+    ok &= s["refused_at_fault"] == n and s["events_without_fault"] == 0 and s["fault_had_effect"] == s["faults_printed"]
 need = ["positron", "at_rest", "annihilation", "crossed_100MeV", "boundary", "eBrem", "eIoni", "msc", "with_secondaries"]
 r["not_reached"] = [c for c in need + ["world_exit", "user_limits"] if r["coverage"].get(c, 0) == 0]
 ok &= not [c for c in need if r["coverage"].get(c, 0) == 0]
