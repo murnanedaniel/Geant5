@@ -2,7 +2,7 @@
 
 The goal allows 1 PB for 1e9 events, 1 MB per event. This page says what is published, what is intermediate, and how large the published set is.
 
-With the readout window and the electron drop the published set is 1.888 MB per event. A lossless copy with an encoding chosen per column is expected at about 1.26 MB per event, from a probe on two chunks without the window. Neither meets the budget.
+With the readout window and the electron drop the published set is 1.888 MB per event. A lossless copy with an encoding chosen per column is 1.251 MB per event, measured on the 660 files of job 63061524. Neither meets the budget.
 
 All sizes are for the repeated PU0 sample of these benchmarks: 1,024 generator events, simulated by 16 Geant4 workers with their own seeds, each file read four times by the stages. A production sample of independent events can differ.
 
@@ -88,3 +88,24 @@ In calo_cells the choice is byte-stream split for the cell id, the energy, the t
 The fixed settings at level 9 give 1.502 MB per event, 0.2% more than the first probe. Their gains and losses against PLAIN nearly cancel on these files: in calo_cells byte-stream split is smaller for energy and time and larger for the positions. The per-column choice at level 9 needs 0.024 CPU seconds per event more than the published write, and the choice itself 140 CPU seconds per table set, once.
 
 At level 9 the held-out second chunk has a ratio of 0.668 between the compact and published sizes. Applied to the published set with window and drop it gives an estimated 1.26 MB per event, 1.26 PB for 1e9 events. Both chunks together give 1.27. The estimate has yet to be measured on the window files.
+
+## Per-column choice on the files with window and drop (job 63061524)
+
+The storage job ran again with the per-column choice at zstd level 9 and without the second packaging. Its intermediate files and output were on CFS, and it removed them after its checks.
+
+| Table | Published | Compact copy, per column |
+|---|---|---|
+| reco/calo_cells | 0.887 | 0.609 |
+| truth/particles | 0.465 | 0.317 |
+| reco/tracker_hits | 0.181 | 0.124 |
+| truth/tracker_simhits | 0.160 | 0.120 |
+| reco/calo_clusters | 0.158 | 0.059 |
+| the other five tables | 0.037 | 0.021 |
+| Total, MB per event | 1.888 | 1.251 |
+
+The fingerprints of all 660 files of the copy agree with the published files, and every chosen encoding is in the metadata. The copy needs 0.027 CPU seconds per event more than the published write, both to memory.
+At 1.251 MB per event the 1e9 events need 1.25 PB.
+
+The prediction was posted on the pull request before the job. Its size of 1.26 MB per event, between 1.20 and 1.32, holds, and so does 0.61 for calo_cells.
+It also said the published files would have the same checksums as job 63036793. They do not: all 660 files differ, generator particles included. The likely cause is that Geant4 hands out the same 1,024 events to its threads one at a time, so each run writes them in another order. The saved fingerprints are per file, so this was not checked event by event.
+The published size agrees with job 63036793 to 0.01%. The stage times of this job are not comparable with the ledger, because the files were on CFS.
