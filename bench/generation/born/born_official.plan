@@ -1,0 +1,27 @@
+# Born screen on the official process (docs/benchmarks/generation_born_screen.md), the design of job 63078822: MadGraph
+# 3.5.9 with the production grids, -O3 -march=znver3 -ffp-contract=off, the Born copies, helicity reuse A and four
+# helicities per call in the real emission of P0_gg_ttxgg, without (hv) and with (bv) four helicity configurations per
+# call in BORN of P0_gg_ttxgg (vector mode). 24 runs of 10,000 events per pack, the same seeds for both builds on a node,
+# the packs in opposite order on the two nodes. Clock and power sampled every 30 s.
+0 650 flags hv -O3 -march=znver3 -ffp-contract=off
+0 650 flags bv -O3 -march=znver3 -ffp-contract=off
+1 650 flags hv -O3 -march=znver3 -ffp-contract=off
+1 650 flags bv -O3 -march=znver3 -ffp-contract=off
+0 2700 pack hv24_n0 24 16 10000 89000003 600 50 1 24
+0 2700 pack bv24_n0 24 16 10000 89000003 600 50 1 24
+1 2700 pack bv24_n1 24 16 10000 90000003 600 50 1 24
+1 2700 pack hv24_n1 24 16 10000 90000003 600 50 1 24
+#borncache hv bv
+#helreuse hv bv
+#helvec hv bv
+#bornvec bv
+#power 30
+#tarball hv $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball bv $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball hv24_n0 $G5_FLAGS_DIR/hv.tgz
+#tarball hv24_n1 $G5_FLAGS_DIR/hv.tgz
+#tarball bv24_n0 $G5_FLAGS_DIR/bv.tgz
+#tarball bv24_n1 $G5_FLAGS_DIR/bv.tgz
+#keep_logs hv24_n0 hv24_n1 bv24_n0 bv24_n1
+#keep_lhe hv24_n0 hv24_n1 bv24_n0 bv24_n1
+#summarise hv24_n0 hv24_n1 bv24_n0 bv24_n1

@@ -1,0 +1,8 @@
+09:25:09 nid004616 symbols in P0_gg_ttxgg: 19941
+09:25:10 nid004616 pack 24 x 16 x 2000, 5 Hz, 256 buffer pages
+09:25:10 nid004616 perf -c 250000000 -g
+09:36:22 nid004616 pack rc=0, perf data 202075764 bytes
+copied 131 shared objects into /tmp/g5genprof.0yeF2U/symfs
+09:38:37 nid004616 window 6533.233319044113 6850.613615036011
+samples 799066, of madevent in the window 654036, unparsed lines 0, distinct stacks 11702
+09:40:06 nid004616 job done

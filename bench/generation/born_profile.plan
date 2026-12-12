@@ -1,0 +1,12 @@
+# Call-stack profile of the official generation (official.plan: Born copies, helicity reuse A, four helicities per call)
+# with frame pointers kept, to split the Born task group (docs/benchmarks/generation_born_profile.md). One node, 24 runs of
+# 2,000 events side by side, cycles sampled with a fixed period of 2.5e8 (about 10 per second per hardware thread).
+0 900 flags prof -O3 -march=znver3 -ffp-contract=off -fno-omit-frame-pointer
+0 1500 profile bprof -
+#borncache prof
+#helreuse prof
+#helvec prof
+#nostrip prof
+#tarball prof $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball bprof $G5_FLAGS_DIR/prof.tgz
+#profenv bprof PROF_SLOTS=24 PROF_CORES=16 PROF_EVENTS=2000 PROF_SEED=89000003 PROF_PERIOD=250000000 PROF_STACKS=1 PROF_KEEP_LOGS=1

@@ -1,0 +1,16 @@
+
+Aggregated stats:
+           TOTAL events:    1639136
+            COMM events:      80364  ( 4.9%)
+            EXIT events:     129977  ( 7.9%)
+            FORK events:     129977  ( 7.9%)
+          SAMPLE events:     799066  (48.7%)
+           MMAP2 events:     499278  (30.5%)
+         KSYMBOL events:          2  ( 0.0%)
+  FINISHED_ROUND events:        468  ( 0.0%)
+        ID_INDEX events:          1  ( 0.0%)
+      THREAD_MAP events:          1  ( 0.0%)
+         CPU_MAP events:          1  ( 0.0%)
+   FINISHED_INIT events:          1  ( 0.0%)
+cycles:u stats:
+          SAMPLE events:     799066

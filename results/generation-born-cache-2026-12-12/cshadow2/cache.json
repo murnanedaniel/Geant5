@@ -1,0 +1,217 @@
+{
+ "files": 1626,
+ "processes_with_checks_only": 398,
+ "total": {
+  "cpu_s": 15031.321000000007,
+  "look_s": 79.00240699999988,
+  "skipped_s": 0.0,
+  "chk_s": 244.73069200000026,
+  "checks": 26259517,
+  "calls": 27356000,
+  "hits": 0,
+  "differing": 0,
+  "chk_s_no_counter_file": 3.000446
+ },
+ "dirs": {
+  "P0_gg_ttx": {
+   "cpu_s": 14.162,
+   "look_s": 0.3026189999999999,
+   "skipped_s": 0.0,
+   "chk_s": 0.2851599999999999,
+   "checks": 209528,
+   "calls": 120000,
+   "hits": 0,
+   "differing": 0
+  },
+  "P0_gg_ttxg": {
+   "cpu_s": 1162.0659999999996,
+   "look_s": 19.748533999999985,
+   "skipped_s": 0.0,
+   "chk_s": 20.78082600000001,
+   "checks": 9078216,
+   "calls": 7612000,
+   "hits": 0,
+   "differing": 0
+  },
+  "P0_gg_ttxgg": {
+   "cpu_s": 12504.11999999999,
+   "look_s": 45.80262900000001,
+   "skipped_s": 0.0,
+   "chk_s": 201.6096470000001,
+   "checks": 12500421,
+   "calls": 15052000,
+   "hits": 0,
+   "differing": 0
+  },
+  "P0_gg_ttxuux": {
+   "cpu_s": 27.3,
+   "look_s": 0.20317399999999997,
+   "skipped_s": 0.0,
+   "chk_s": 0.38268000000000013,
+   "checks": 65028,
+   "calls": 62000,
+   "hits": 0,
+   "differing": 0
+  },
+  "P0_gu_ttxu": {
+   "cpu_s": 24.478999999999992,
+   "look_s": 0.5903239999999998,
+   "skipped_s": 0.0,
+   "chk_s": 0.4320050000000002,
+   "checks": 300936,
+   "calls": 238000,
+   "hits": 0,
+   "differing": 0
+  },
+  "P0_gu_ttxug": {
+   "cpu_s": 599.3219999999997,
+   "look_s": 5.458810000000002,
+   "skipped_s": 0.0,
+   "chk_s": 9.727225999999998,
+   "checks": 1789932,
+   "calls": 1896000,
+   "hits": 0,
+   "differing": 0
+  },
+  "P0_gux_ttxux": {
+   "cpu_s": 2.263,
+   "look_s": 0.04238,
+   "skipped_s": 0.0,
+   "chk_s": 0.028744,
+   "checks": 18785,
+   "calls": 16000,
+   "hits": 0,
+   "differing": 0
+  },
+  "P0_gux_ttxuxg": {
+   "cpu_s": 29.278,
+   "look_s": 0.28347600000000006,
+   "skipped_s": 0.0,
+   "chk_s": 0.5135000000000001,
+   "checks": 93099,
+   "calls": 98000,
+   "hits": 0,
+   "differing": 0
+  },
+  "P0_ug_ttxu": {
+   "cpu_s": 22.177,
+   "look_s": 0.463968,
+   "skipped_s": 0.0,
+   "chk_s": 0.348624,
+   "checks": 229454,
+   "calls": 180000,
+   "hits": 0,
+   "differing": 0
+  },
+  "P0_ug_ttxug": {
+   "cpu_s": 596.5169999999999,
+   "look_s": 5.5663860000000005,
+   "skipped_s": 0.0,
+   "chk_s": 9.921674000000005,
+   "checks": 1821186,
+   "calls": 1896000,
+   "hits": 0,
+   "differing": 0
+  },
+  "P0_uxg_ttxux": {
+   "cpu_s": 0.995,
+   "look_s": 0.018292000000000003,
+   "skipped_s": 0.0,
+   "chk_s": 0.012763,
+   "checks": 7151,
+   "calls": 6000,
+   "hits": 0,
+   "differing": 0
+  },
+  "P0_uxg_ttxuxg": {
+   "cpu_s": 33.723,
+   "look_s": 0.305209,
+   "skipped_s": 0.0,
+   "chk_s": 0.543007,
+   "checks": 94691,
+   "calls": 102000,
+   "hits": 0,
+   "differing": 0
+  },
+  "P0_uc_ttxuc": {
+   "cpu_s": 2.4619999999999997,
+   "look_s": 0.058420999999999994,
+   "skipped_s": 0.0,
+   "chk_s": 0.021822,
+   "checks": 12968,
+   "calls": 24000,
+   "hits": 0,
+   "differing": 0
+  },
+  "P0_ucx_ttxucx": {
+   "cpu_s": 0.606,
+   "look_s": 0.013474,
+   "skipped_s": 0.0,
+   "chk_s": 0.005145,
+   "checks": 2237,
+   "calls": 4000,
+   "hits": 0,
+   "differing": 0
+  },
+  "P0_uu_ttxuu": {
+   "cpu_s": 4.109,
+   "look_s": 0.06078499999999999,
+   "skipped_s": 0.0,
+   "chk_s": 0.027312000000000003,
+   "checks": 10560,
+   "calls": 20000,
+   "hits": 0,
+   "differing": 0
+  },
+  "P0_uxc_ttxuxc": {
+   "cpu_s": 0.534,
+   "look_s": 0.011057999999999998,
+   "skipped_s": 0.0,
+   "chk_s": 0.0041080000000000005,
+   "checks": 2120,
+   "calls": 4000,
+   "hits": 0,
+   "differing": 0
+  },
+  "P0_uxu_ttxg": {
+   "cpu_s": 0.377,
+   "look_s": 0.006523,
+   "skipped_s": 0.0,
+   "chk_s": 0.004085,
+   "checks": 2161,
+   "calls": 2000,
+   "hits": 0,
+   "differing": 0
+  },
+  "P0_uxu_ttxgg": {
+   "cpu_s": 3.908,
+   "look_s": 0.033530000000000004,
+   "skipped_s": 0.0,
+   "chk_s": 0.044123,
+   "checks": 9696,
+   "calls": 12000,
+   "hits": 0,
+   "differing": 0
+  },
+  "P0_uux_ttxg": {
+   "cpu_s": 0.577,
+   "look_s": 0.012614,
+   "skipped_s": 0.0,
+   "chk_s": 0.007892,
+   "checks": 6419,
+   "calls": 6000,
+   "hits": 0,
+   "differing": 0
+  },
+  "P0_uux_ttxgg": {
+   "cpu_s": 2.346,
+   "look_s": 0.020201,
+   "skipped_s": 0.0,
+   "chk_s": 0.030349,
+   "checks": 4929,
+   "calls": 6000,
+   "hits": 0,
+   "differing": 0
+  }
+ }
+}

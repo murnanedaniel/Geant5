@@ -151,6 +151,12 @@ flags)
         hvs=$(python3 "$here/real/apply_helvec.py" madgraph_process) || { mark "helvec not applied"; exit 1; }
         mark "$hvs"
     fi
+    # G5_BORNVEC=1 applies born/apply_bornvec.py (four helicity configurations per call in BORN of P0_gg_ttxgg,
+    # generation_born_profile.md); needs G5_HELVEC.
+    if [ "${G5_BORNVEC:-0}" = 1 ]; then
+        bvs=$(python3 "$here/born/apply_bornvec.py" madgraph_process) || { mark "bornvec not applied"; exit 1; }
+        mark "$bvs"
+    fi
     # G5_BSFCOUNT=1 applies bsf/count_patch.py (counters and timers of the colour-linked Born, generation_colour_born.md).
     if [ "${G5_BSFCOUNT:-0}" = 1 ]; then
         bsf=$(python3 "$here/bsf/count_patch.py" madgraph_process) || { mark "bsf counters not applied"; exit 1; }
@@ -160,6 +166,11 @@ flags)
     if [ "${G5_BSFSHADOW:-0}" = 1 ]; then
         bss=$(python3 "$here/bsf/shadow_patch.py" madgraph_process) || { mark "bsf shadow check not applied"; exit 1; }
         mark "$bss"
+    fi
+    # G5_BSFCACHE=cache|shadow applies bsf/cache_patch.py (repeated colour-linked Born calls, generation_colour_born.md).
+    if [ "${G5_BSFCACHE:-0}" != 0 ]; then
+        bkc=$(python3 "$here/bsf/cache_patch.py" madgraph_process "$G5_BSFCACHE") || { mark "bsf cache not applied"; exit 1; }
+        mark "$bkc"
     fi
     n0=$(ls madgraph_process/SubProcesses/P*/GF*/mint_grids | wc -l)
     # make does not rebuild an object when only the flags change: remove what was compiled in the process. The

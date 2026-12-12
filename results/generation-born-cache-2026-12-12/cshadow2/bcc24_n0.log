@@ -1,0 +1,52 @@
+open files: limit 600000, wanted at least 49152
+{
+ "schema": "geant5-bench/1",
+ "measurement": "generation_packed",
+ "label": "bcc24_n0",
+ "slurm_job_id": "63085151",
+ "git_commit": "7508f4644c4d9d0de8a12cc6acff74918f60b8ff-dirty",
+ "image": "ghcr.io/opendatadetector/sw:pr-9 (digest in stack/image.env)",
+ "host": "nid006238",
+ "generator": "MadGraph5_aMC@NLO 3.5.9 (image), FxFx p p > t t~ + 0,1,2 j [QCD], Pythia 8.313 shower",
+ "process_tarball": "/tmp/g5flags_danieltm_63085151/bcc.tgz",
+ "driver_args": "/tmp/g5flags_danieltm_63085151/bcc.tgz /pscratch/sd/d/danieltm/geant5_gen/runs/63085151/bcc24_n0 24 16 500 89000003 600 50 1 24",
+ "logical_cpus": 256,
+ "runs_started": 24,
+ "runs_ok": 24,
+ "runs_failed": [],
+ "events_requested": 12000,
+ "events_out": 5498,
+ "survival": 0.4582,
+ "wall_s": 264.6,
+ "node_cpu_s": 18283.2,
+ "utilisation": 0.2699,
+ "peak_rss_gib_per_node": 33.04,
+ "peak_node_memory_used_gib": 91.37,
+ "peak_node_local_files_gib": 35.7,
+ "memory_note": "peak_rss_gib_per_node: largest 5 s sample of the summed RSS of all processes of the user on the node (shared pages counted once per process). peak_node_memory_used_gib: MemTotal - MemAvailable, includes the node-local work area in memory-backed /tmp.",
+ "events_per_node_hour": 74799.7,
+ "node_ms_per_event": 48.13,
+ "in_loop_wall_s": 249.3,
+ "events_per_node_hour_in_loop": 79382.3,
+ "cpu_s_per_event": 3.325,
+ "start_to_first_run_s": 14.1,
+ "last_run_to_exit_s": 1.2,
+ "run_wall_s": {
+  "mean": 137.9,
+  "min": 93.9,
+  "max": 207.0
+ },
+ "phase_wall_s_mean": {
+  "staging": 1.6,
+  "matrix_elements": 113.0,
+  "collect_and_prepare": 16.1,
+  "shower": 3.3
+ },
+ "fxfx_xs_as_printed": {
+  "runs": 24,
+  "mean": 3.356333333333333,
+  "sd": 0.587579313178538
+ },
+ "max_rss_mb_largest_process": 490.1,
+ "hepmc_bytes_per_event_compressed": 40953.8
+}

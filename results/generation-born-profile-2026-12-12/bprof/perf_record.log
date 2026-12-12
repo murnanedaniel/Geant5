@@ -1,0 +1,54 @@
+open files: limit 600000, wanted at least 49152
+{
+ "schema": "geant5-bench/1",
+ "measurement": "generation_packed",
+ "label": "profile",
+ "slurm_job_id": "63082836",
+ "git_commit": "3bd175d3ca06852d383f19e3e6f7e64885253485-dirty",
+ "image": "ghcr.io/opendatadetector/sw:pr-9 (digest in stack/image.env)",
+ "host": "nid004616",
+ "generator": "MadGraph5_aMC@NLO 3.5.9 (image), FxFx p p > t t~ + 0,1,2 j [QCD], Pythia 8.313 shower",
+ "process_tarball": "/tmp/g5flags_danieltm_63082836/prof.tgz",
+ "driver_args": "/tmp/g5flags_danieltm_63082836/prof.tgz /pscratch/sd/d/danieltm/geant5_gen/runs/63082836/bprof/pack 24 16 2000 89000003 60 50 1 24",
+ "logical_cpus": 256,
+ "runs_started": 24,
+ "runs_ok": 24,
+ "runs_failed": [],
+ "events_requested": 48000,
+ "events_out": 22284,
+ "survival": 0.4642,
+ "wall_s": 652.6,
+ "node_cpu_s": 84034.7,
+ "utilisation": 0.503,
+ "peak_rss_gib_per_node": 62.56,
+ "peak_node_memory_used_gib": 122.26,
+ "peak_node_local_files_gib": 37.32,
+ "memory_note": "peak_rss_gib_per_node: largest 5 s sample of the summed RSS of all processes of the user on the node (shared pages counted once per process). peak_node_memory_used_gib: MemTotal - MemAvailable, includes the node-local work area in memory-backed /tmp.",
+ "events_per_node_hour": 122922.5,
+ "node_ms_per_event": 29.29,
+ "in_loop_wall_s": 634.6,
+ "events_per_node_hour_in_loop": 126412.1,
+ "cpu_s_per_event": 3.771,
+ "start_to_first_run_s": 16.4,
+ "last_run_to_exit_s": 1.7,
+ "run_wall_s": {
+  "mean": 474.1,
+  "min": 385.9,
+  "max": 633.0
+ },
+ "phase_wall_s_mean": {
+  "staging": 1.9,
+  "matrix_elements": 435.5,
+  "collect_and_prepare": 18.8,
+  "shower": 12.7
+ },
+ "fxfx_xs_as_printed": {
+  "runs": 24,
+  "mean": 0.7919833333333334,
+  "sd": 0.059542302584813175
+ },
+ "max_rss_mb_largest_process": 490.5,
+ "hepmc_bytes_per_event_compressed": 40986.0
+}
+[ perf record: Woken up 260 times to write data ]
+[ perf record: Captured and wrote 192.610 MB /tmp/g5genprof.0yeF2U/perf.data (799066 samples) ]
