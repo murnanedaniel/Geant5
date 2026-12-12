@@ -75,8 +75,8 @@ def compare(off, kill, shadow, rank, out=None):
             d = np.array([a[k][q] - b[k][q] for k in keys])
             tot = sum(a[k][q] for k in keys)
         obs, se = d.sum(), d.std(ddof=1) * np.sqrt(len(d))
-        pull = (obs - pred[q]) / se if se > 0 else 0.0
-        ok = abs(pull) <= 2
+        pull = (obs - pred[q]) / se if np.isfinite(se) and se > 0 else float("nan")
+        ok = bool(np.isfinite(pull) and abs(pull) <= 2)       # no error, no agreement
         bad += not ok
         result["quantities"][q] = {"total": tot, "marked": pred[q], "observed": obs, "se": se, "pull": pull, "ok": bool(ok)}
         print(f"{q:28} total {tot:.6g}; marked loss {pred[q]:.6g} ({pred[q] / tot:.3%}); observed {obs:.6g} ± {se:.3g} "
