@@ -167,7 +167,9 @@ Timing: 20 pairs per arm, each process one warm-up pass and five timed passes ov
 | T | 3.585 | 3.444 | 0.31 | 0.014 | [0.29, 0.34] | 0.004 | 0.2 to 0.6 |
 | RT | 3.578 | 3.367 | 0.47 | 0.010 | [0.45, 0.49] | 0.005 | 0.5 to 1.5 |
 
-The upper end for RT lies below 1 node-ms per event, so by rule 3 the inner-loops idea stops here, without official pools. Together R and T
+The upper end for RT lies below 1 node-ms per event, so by rule 3 the inner-loops idea stops here, without official pools. The coordinator
+kept RT as a candidate for a later combined timing of several small bit-identical changes (RT, chunked output, helicity reuse), measured
+together against the official build in one paired official run. Together R and T
 save a little less than the sum of their savings alone, 0.53. R gives about 60% of the 0.38 node-ms of the four-vector rebuilds, and T about half of the
 0.61 node-ms of the definition calls. The order within a pair changes S by less than 0.04 node-ms in each arm.
 
