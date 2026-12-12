@@ -1,0 +1,31 @@
+time of all tracks 1445.1 thread s; in invisible subtrees 54.06%
+
+particle: invisible share of all track time (share of that group that is invisible)
+  e- 22.02% (55%), gamma 19.75% (85%), neutron 7.83% (55%), e+ 2.50% (21%), other 1.96% (19%)
+
+region: invisible share of all track time (share of that group that is invisible)
+  ecal 34.00% (52%), hcal 14.04% (66%), tracker 3.64% (36%), other 2.39% (73%)
+
+material: invisible share of all track time (share of that group that is invisible)
+  TungstenDens24 24.02% (51%), siPCBMix 10.76% (65%), Steel235 9.50% (68%), Air 3.21% (47%), G10 2.78% (78%), Aluminum 1.08% (61%), Cu 0.80% (60%), CarbonFiber 0.61% (33%), GroundOrHVMix 0.54% (34%), Silicon 0.33% (9%)
+
+energy: invisible share of all track time (share of that group that is invisible)
+  0.32-1 MeV 16.56% (80%), 1-3.2 MeV 14.05% (69%), 3.2-10 MeV 7.82% (51%), 0.1-0.32 MeV 6.73% (86%), <32 keV 2.99% (93%), 32-100 keV 2.47% (91%), 10-32 MeV 2.44% (25%), 32-100 MeV 0.83% (12%)
+
+time: invisible share of all track time (share of that group that is invisible)
+  10-25.5 ns 34.76% (57%), 3-10 ns 16.75% (52%), 25.5-100 ns 1.96% (76%), 1-3 ns 0.42% (32%)
+
+distance: invisible share of all track time (share of that group that is invisible)
+  1-2 14.94% (58%), 0.5-1 7.55% (49%), <0.5 mm 7.02% (44%), 2-5 6.43% (72%), outside staves 6.04% (45%), 10-20 6.04% (70%), 20-50 2.96% (69%), 5-10 2.75% (68%), in sensitive 0.35% (9%)
+
+particle and time: invisible share of all track time (share of that group that is invisible)
+  e- 10-25.5 ns 13.23% (55%), gamma 10-25.5 ns 13.11% (87%), e- 3-10 ns 7.50% (53%), gamma 3-10 ns 6.06% (84%), neutron 10-25.5 ns 5.48% (55%), neutron 3-10 ns 1.97% (51%), e+ 10-25.5 ns 1.60% (22%), other 10-25.5 ns 1.32% (31%), e+ 3-10 ns 0.88% (21%), e- 25.5-100 ns 0.86% (71%), gamma 25.5-100 ns 0.45% (93%), neutron 25.5-100 ns 0.36% (79%), other 3-10 ns 0.33% (14%), e- 1-3 ns 0.30% (54%), other 25.5-100 ns 0.28% (73%)
+
+particle and distance: invisible share of all track time (share of that group that is invisible)
+  gamma 1-2 5.94% (85%), e- 1-2 5.20% (59%), e- outside staves 4.16% (70%), e- <0.5 mm 3.74% (41%), e- 2-5 3.54% (82%), gamma 0.5-1 3.22% (85%), gamma 10-20 2.60% (91%), neutron 1-2 2.57% (59%), e- 0.5-1 2.31% (42%), gamma <0.5 mm 2.00% (85%), e- 10-20 1.72% (83%), gamma 2-5 1.65% (87%), gamma outside staves 1.48% (72%), gamma 20-50 1.41% (91%), neutron 0.5-1 1.40% (59%), gamma 5-10 1.20% (90%), neutron 10-20 1.04% (49%), e+ 1-2 0.86% (22%), neutron <0.5 mm 0.83% (57%), e- 5-10 0.79% (80%), neutron 2-5 0.65% (52%), neutron 20-50 0.64% (52%), e- 20-50 0.57% (77%), neutron 5-10 0.46% (47%), e+ 0.5-1 0.41% (15%), other 10-20 0.39% (44%), other 1-2 0.37% (23%), e+ 2-5 0.36% (39%), e+ 10-20 0.29% (47%), e+ <0.5 mm 0.28% (13%), gamma in sensitive 0.24% (80%), other 2-5 0.22% (38%), other outside staves 0.21% (5%), other 0.5-1 0.20% (21%)
+
+particle and material: invisible share of all track time (share of that group that is invisible)
+  gamma TungstenDens24 10.17% (84%), e- TungstenDens24 7.62% (45%), e- siPCBMix 5.59% (70%), gamma Steel235 4.52% (91%), neutron TungstenDens24 4.40% (60%), e- Air 3.08% (93%), gamma siPCBMix 2.95% (88%), e- G10 2.22% (83%), e- Steel235 2.00% (77%), neutron Steel235 1.91% (49%), e+ TungstenDens24 1.42% (17%), neutron siPCBMix 1.15% (50%), other siPCBMix 0.58% (39%), other Steel235 0.58% (39%), gamma Cu 0.57% (84%), gamma Aluminum 0.55% (86%), e+ Steel235 0.49% (49%), e+ siPCBMix 0.48% (35%), other TungstenDens24 0.41% (17%), e- Aluminum 0.40% (61%), e- CarbonFiber 0.35% (41%), e- GroundOrHVMix 0.35% (30%), gamma G10 0.27% (89%), gamma Silicon 0.24% (78%), gamma CarbonFiber 0.20% (69%)
+
+invisible time in cells (at least 1000 tracks) whose time is invisible to at least 90%, 99%, 99.9%: 28.38%, 10.86%, 5.58%
+cells with at least 0.5% of all time: 25, max invisible fraction 0.946

@@ -1,0 +1,11 @@
+ECalBarrelCollection energy  total 615.027; marked loss 22.6512 (3.683%); observed 13.0472 ± 6.7 (2.121%); pull -1.43 ok
+ECalEndcapCollection energy  total 713.763; marked loss 24.1708 (3.386%); observed 13.3479 ± 11.3 (1.870%); pull -0.96 ok
+HCalBarrelCollection energy  total 108.385; marked loss 1.53884 (1.420%); observed 4.37217 ± 3.36 (4.034%); pull +0.84 ok
+HCalEndcapCollection energy  total 358.045; marked loss 2.58906 (0.723%); observed 6.00252 ± 6.23 (1.676%); pull +0.55 ok
+ECalBarrelCollection cells   total 1.00423e+06; marked loss 144959 (14.435%); observed 136082 ± 1.16e+04 (13.551%); pull -0.76 ok
+ECalEndcapCollection cells   total 1.043e+06; marked loss 126780 (12.155%); observed 109178 ± 2.02e+04 (10.468%); pull -0.87 ok
+HCalBarrelCollection cells   total 105928; marked loss 5177 (4.887%); observed 5224 ± 2.38e+03 (4.932%); pull +0.02 ok
+HCalEndcapCollection cells   total 272230; marked loss 9873 (3.627%); observed 10063 ± 3.64e+03 (3.697%); pull +0.05 ok
+MCParticles simulated        total 466249; marked loss 5430 (1.165%); observed -5923 ± 8.49e+03 (-1.270%); pull -1.34 ok
+tracker hits                 total 475425; marked loss 6051 (1.273%); observed -14097 ± 1.45e+04 (-2.965%); pull -1.39 ok
+marking agrees with the real kill

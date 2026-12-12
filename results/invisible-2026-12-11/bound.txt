@@ -1,0 +1,9 @@
+256 files, 256 events, 997910 tracks and 17.61 thread seconds of tracks per event
+short pools: official 281.86 node-ms, with the census 284.98; CPU of the event loop 17.613 and 18.449 s per event; reference 83.6 node-ms
+invisible subtrees: 54.54% of the track time, bound 45.59 node-ms; 315162 roots and 894305 tracks per event
+share_by_root_particle: e+ 2.28%, e- 8.86%, gamma 31.59%, neutron 10.23%, other 1.57%
+share_by_root_place: ecal 34.99%, hcal 14.29%, other 1.82%, tracker 3.43%
+share_by_particle_and_place: e+ ecal 1.56%, e+ hcal 0.60%, e+ other 0.05%, e+ tracker 0.07%, e- ecal 4.34%, e- hcal 1.42%, e- other 1.01%, e- tracker 2.09%, gamma ecal 21.92%, gamma hcal 8.13%, gamma other 0.53%, gamma tracker 1.01%, neutron ecal 6.68%, neutron hcal 3.37%, neutron other 0.10%, neutron tracker 0.09%, other ecal 0.49%, other hcal 0.77%, other other 0.14%, other tracker 0.17%
+share_by_rule: 0 54.51%, 1 0.00%, 2 0.02%
+share_by_root_energy_bin (2 per decade from 10 keV): 0 1.72%, 1 1.20%, 2 2.96%, 3 9.28%, 4 13.45%, 5 13.87%, 6 7.93%, 7 3.44%, 8 0.64%, 9 0.02%, 10 0.01%, 11 0.01%, 12 0.01%, 13 0.00%
+own time of all tracks: e+ ecal 9.7%, e+ hcal 1.5%, e- ecal 29.3%, e- hcal 5.7%, e- other 2.0%, e- tracker 3.7%, gamma ecal 14.2%, gamma hcal 7.1%, gamma other 0.7%, gamma tracker 1.3%, neutron ecal 8.6%, neutron hcal 5.0%, other ecal 3.6%, other hcal 2.3%, other tracker 3.9%
