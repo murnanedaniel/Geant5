@@ -10,6 +10,9 @@ computes them from stored columns, then applies the stored corrections, so the p
 For each of the three the file keeps, per event, the indices of the particles where the computed value differs from the
 published one (for energy: differs in its bit pattern) and the published values there:
   <col>_fix_at list<uint32>, <col>_fix list<T> (list<list<int64>> for daughter_ids).
+Production vertices (vx, vy, vz, time) are stored once per event in a vertex table (vtx_x/y/z/t, distinct bit patterns in
+order of first appearance), with vertex_index per particle. Each endpoint is an index into that table (endpoint_index, the
+first entry with the same x, y, z bits) or -1, with the endpoint then kept in endpoint_x/y/z_fix in particle order.
 All other columns are stored unchanged. The published Arrow schema, with its metadata, is kept in the file metadata
 (g5.particles.schema), with the same checks on writing and reading as calo_cells_v2.py.
 """
@@ -38,8 +41,15 @@ PUBLISHED = (("event_id", pa.uint32()), ("particle_id", L(U64)), ("pdg_id", L(I6
              ("endpoint_py", L(F32)), ("endpoint_pz", L(F32)))
 DERIVED = ("energy", "parent_id", "daughter_ids")
 FIX_TYPE = {"energy": F32, "parent_id": I64, "daughter_ids": L(I64)}
-STORED_SCHEMA = tuple((n, t) for n, t in PUBLISHED if n not in DERIVED) + tuple(
-    x for n in DERIVED for x in ((n + "_fix_at", L(pa.uint32())), (n + "_fix", L(FIX_TYPE[n]))))
+VERTEX = ("vx", "vy", "vz", "time")                 # production vertex: stored once per event in a vertex table
+ENDPOINT = ("endpoint_x", "endpoint_y", "endpoint_z")   # an index into that table where an entry has the same x, y, z
+VERTEX_SCHEMA = (("vtx_x", L(F32)), ("vtx_y", L(F32)), ("vtx_z", L(F32)), ("vtx_t", L(F32)), ("vertex_index", L(pa.uint32())),
+                 ("endpoint_index", L(pa.int32())), ("endpoint_x_fix", L(F32)), ("endpoint_y_fix", L(F32)), ("endpoint_z_fix", L(F32)))
+STORED_SCHEMA = tuple((n, t) for n, t in PUBLISHED if n not in DERIVED + VERTEX + ENDPOINT) + tuple(
+    x for n in DERIVED for x in ((n + "_fix_at", L(pa.uint32())), (n + "_fix", L(FIX_TYPE[n])))) + VERTEX_SCHEMA
+# stored columns with one list per event that is not parallel to particle_id
+PER_EVENT = {c for d in DERIVED for c in (d + "_fix_at", d + "_fix")} | {"vtx_x", "vtx_y", "vtx_z", "vtx_t", "endpoint_x_fix",
+                                                                       "endpoint_y_fix", "endpoint_z_fix"}
 # per-particle columns whose values the computation reads: nulls there are refused
 INPUTS = ("particle_id", "mass", "px", "py", "pz", "parent_ids")
 
@@ -154,6 +164,87 @@ def _per_event(idx, po, values, typ):
     return at, fix
 
 
+def _uniq_rows(keys):
+    """np.unique over rows: (unique rows, inverse), with a 1-D inverse."""
+    if not len(keys):
+        return keys, np.zeros(0, np.int64)
+    u, inv = np.unique(keys, axis=0, return_inverse=True)
+    return u, inv.reshape(-1)
+
+
+def _vertex_columns(V, EP, po):
+    """Vertex table per event (distinct (vx, vy, vz, time) bit patterns, in order of first appearance), the index of each
+    particle into it, and for each endpoint the index of the first entry with the same x, y, z bits, or -1 with the
+    endpoint stored in the fix columns (in particle order). Returns the nine stored arrays of VERTEX_SCHEMA."""
+    n, ne = len(V), len(po) - 1
+    ev = np.repeat(np.arange(ne), np.diff(po)).astype(np.uint32)
+    key = np.column_stack([ev, np.ascontiguousarray(V).view(np.uint32)]) if n else np.zeros((0, 5), np.uint32)
+    if n:
+        _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
+        inv = inv.reshape(-1)
+    else:
+        first, inv = np.zeros(0, np.int64), np.zeros(0, np.int64)
+    order = np.argsort(first, kind="stable")
+    rank = np.empty(len(order), np.int64)
+    rank[order] = np.arange(len(order))
+    rows = first[order]                                   # particle index of each table entry, rising
+    t_off = np.searchsorted(ev[rows], np.arange(ne + 1)).astype(np.int64)
+    vidx = rank[inv] - t_off[ev]
+    tab = V[rows]
+    m = len(rows)
+    tk = np.column_stack([ev[rows], np.ascontiguousarray(tab[:, :3]).view(np.uint32)]) if m else np.zeros((0, 4), np.uint32)
+    ek = np.column_stack([ev, np.ascontiguousarray(EP).view(np.uint32)]) if n else np.zeros((0, 4), np.uint32)
+    u, inv2 = _uniq_rows(np.concatenate([tk, ek]))
+    big = np.iinfo(np.int64).max
+    best = np.full(len(u), big, np.int64)
+    np.minimum.at(best, inv2[:m], np.arange(m))
+    eg = best[inv2[m:]]
+    found = eg != big
+    eidx = np.where(found, eg - t_off[ev], -1)
+    miss = np.where(~found)[0]
+    fo = np.searchsorted(miss, po).astype(np.int32)
+    lst = lambda off, v, typ: pa.ListArray.from_arrays(pa.array(np.asarray(off, np.int32)), pa.array(v, type=typ), type=L(typ))
+    po32 = po.astype(np.int32)
+    return (lst(t_off, tab[:, 0], F32), lst(t_off, tab[:, 1], F32), lst(t_off, tab[:, 2], F32), lst(t_off, tab[:, 3], F32),
+            lst(po32, vidx.astype(np.uint32), pa.uint32()), lst(po32, eidx.astype(np.int32), pa.int32()),
+            lst(fo, EP[miss, 0], F32), lst(fo, EP[miss, 1], F32), lst(fo, EP[miss, 2], F32))
+
+
+def _decode_vertices(s, po):
+    """(V, EP) per particle from the stored vertex columns; refuses indices out of range and any stored form that the
+    writer would not produce for the decoded values."""
+    ne = len(po) - 1
+    ev = np.repeat(np.arange(ne), np.diff(po))
+    t_off = _offsets(_list(s["vtx_x"]))
+    for n in ("vtx_y", "vtx_z", "vtx_t"):
+        if not np.array_equal(_offsets(_list(s[n])), t_off):
+            raise Unsupported("%s not parallel to vtx_x" % n)
+    tab = np.stack([_flat(s, n).astype(np.float32) for n in ("vtx_x", "vtx_y", "vtx_z", "vtx_t")], 1)
+    cnt = np.diff(t_off)
+    vidx = _flat(s, "vertex_index").astype(np.int64)
+    eidx = _flat(s, "endpoint_index").astype(np.int64)
+    if np.any(vidx >= cnt[ev]) or np.any(eidx >= cnt[ev]) or np.any(eidx < -1):
+        raise Unsupported("vertex or endpoint index beyond the vertex table of its event")
+    V = tab[t_off[ev] + vidx] if len(vidx) else np.zeros((0, 4), np.float32)
+    miss = eidx < 0
+    fo = _offsets(_list(s["endpoint_x_fix"]))
+    for n in ("endpoint_y_fix", "endpoint_z_fix"):
+        if not np.array_equal(_offsets(_list(s[n])), fo):
+            raise Unsupported("%s not parallel to endpoint_x_fix" % n)
+    if not np.array_equal(np.diff(fo), np.bincount(ev[miss], minlength=ne) if ne else np.zeros(0, np.int64)):
+        raise Unsupported("endpoint fix values do not match the endpoints without an index")
+    EP = np.zeros((len(vidx), 3), np.float32)
+    EP[~miss] = tab[t_off[ev[~miss]] + eidx[~miss], :3]
+    EP[miss] = np.stack([_flat(s, n).astype(np.float32) for n in ("endpoint_x_fix", "endpoint_y_fix", "endpoint_z_fix")], 1)
+    again = _vertex_columns(V, EP, po)
+    for (n, _), a in zip(VERTEX_SCHEMA, again):
+        b = _list(s[n])
+        va, vb = (np.ascontiguousarray(_values(x).to_numpy(zero_copy_only=False)) for x in (a, b))
+        if not (np.array_equal(_offsets(a), _offsets(b)) and va.dtype == vb.dtype and va.tobytes() == vb.tobytes()):
+            raise Unsupported("%s is not the writer's form for the decoded vertices" % n)
+    return V, EP
+
+
 def to_v2(t):
     """Published truth/particles table -> stored table. Refuses (Unsupported) what it cannot store exactly."""
     check_schema(t.schema)
@@ -165,7 +256,7 @@ def to_v2(t):
     for n, _ in PUBLISHED[1:]:
         if not np.array_equal(_offsets(_list(t[n])), po):
             raise Unsupported("%s not parallel to particle_id" % n)
-    for n in INPUTS + DERIVED:
+    for n in INPUTS + DERIVED + VERTEX + ENDPOINT:
         if n in ("parent_ids", "daughter_ids"):
             _nested(t, n)
         else:
@@ -194,9 +285,12 @@ def to_v2(t):
     meta = {KEY: base64.b64encode(enc)}
     if len(meta[KEY]) > MAX_SCHEMA:
         raise Unsupported("published schema with metadata above %d bytes once encoded" % MAX_SCHEMA)
-    cols = [t[n] for n, _ in PUBLISHED if n not in DERIVED]
+    cols = [t[n] for n, _ in PUBLISHED if n not in DERIVED + VERTEX + ENDPOINT]
     for n in DERIVED:
         cols += list(fixes[n])
+    V = np.stack([_flat(t, n).astype(np.float32) for n in VERTEX], 1)
+    EP = np.stack([_flat(t, n).astype(np.float32) for n in ENDPOINT], 1)
+    cols += list(_vertex_columns(V, EP, po))
     stored = pa.schema([pa.field(n, typ) for n, typ in STORED_SCHEMA], metadata=meta)
     return pa.Table.from_arrays([c.cast(typ) for c, (_, typ) in zip(cols, STORED_SCHEMA)], schema=stored)
 
@@ -221,7 +315,7 @@ def from_v2(s):
     po = _offsets(_list(s["particle_id"]))
     ev_n = np.diff(po)
     for n, _ in STORED_SCHEMA[1:]:
-        if n.endswith("_fix_at") or n.endswith("_fix"):
+        if n in PER_EVENT:
             continue
         if not np.array_equal(_offsets(_list(s[n])), po):
             raise Unsupported("%s not parallel to particle_id" % n)
@@ -275,10 +369,15 @@ def from_v2(s):
             allv = np.concatenate([d_val, f_val])
             vals = allv[np.repeat(start, ln) + _ramp(ln)]
             out[n] = (np.concatenate([[0], np.cumsum(ln)]), vals)
+    V, EP = _decode_vertices(s, po)
+    for k, n in enumerate(VERTEX):
+        out[n] = V[:, k]
+    for k, n in enumerate(ENDPOINT):
+        out[n] = EP[:, k]
     cols = []
     for f in sch:
         n = f.name
-        if n in ("energy", "parent_id"):
+        if n in ("energy", "parent_id") + VERTEX + ENDPOINT:
             cols.append(pa.ListArray.from_arrays(pa.array(po.astype(np.int32)), pa.array(out[n], type=f.type.value_type), type=f.type))
         elif n == "daughter_ids":
             off, vals = out[n]
