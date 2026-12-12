@@ -104,28 +104,36 @@ stamp "Geant4"; geant4 || die "Geant4"
 [ -z "$dry" ] || for i in $(seq 1 $((FILES - 1))); do mkdir -p "$T/in/$i"; ln -s ../0/edm4hep.root "$T/in/$i/edm4hep.root"; done
 stamp "input in $T/in: $(gb "$T/in") GB"; ls -l "$T"/in/*/edm4hep.root > "$res/geant4_files.txt"
 arm new "$G5_CML_NEW" "$G5_MANIFEST" 0.3 1.05 yes
-python3 "$here/make_config.py" package --runs-dir "$S/new/runs" --events-per-run $EV --runs $N --out "$res/cfg_new_package_zstd.yaml" \
+zs="${G5_SKIP_ZSTD:-}"   # G5_SKIP_ZSTD=1: no second packaging with zstd
+[ -n "$zs" ] || python3 "$here/make_config.py" package --runs-dir "$S/new/runs" --events-per-run $EV --runs $N --out "$res/cfg_new_package_zstd.yaml" \
     --set compression=zstd --set "parquet_dir=$S/new/parquet_zstd" > /dev/null || die "config package_zstd"
-stamp "stage new_package_zstd"
+[ -n "$zs" ] || stamp "stage new_package_zstd"
 # the second packaging writes about as much as the first: check the limit again before it
-[ -n "$dry" ] || { now="$(gb "$G5_SCRATCH")"; pub="$(gb "$S/new/parquet")"; echo "before the zstd packaging: $now GB held, about $pub GB to write, limit $G5_MAX_TOTAL_GB" | tee -a "$res/scratch.txt"
+[ -n "$dry$zs" ] || { now="$(gb "$S")"; pub="$(gb "$S/new/parquet")"; echo "before the zstd packaging: $now GB held, about $pub GB to write, limit $G5_MAX_TOTAL_GB" | tee -a "$res/scratch.txt"
     [ $((now + pub)) -le "$G5_MAX_TOTAL_GB" ] || die "the zstd packaging doesn't fit on scratch, kept in $S"; }
 if [ -z "$dry" ]; then
+  if [ -z "$zs" ]; then
     python3 "$here/stage.py" package --runs-dir "$S/new/runs" --config "$res/cfg_new_package_zstd.yaml" --units 0-65 --concurrency 66 --events-per-unit 1000 \
         --work "$res/work_new_package_zstd" --result "$res/new_package_zstd.json" --label new_package_zstd --mounts "$MNT" \
         --podman-extra "-e ARROW_DEFAULT_MEMORY_POOL=system -e OMP_NUM_THREADS=2 -e ARROW_IO_THREADS=2" > "$T/zstd.out" 2>&1 || { cp "$T/zstd.out" "$res/"; die "packaging with zstd"; }
     python3 "$here/stage_split.py" "$res/new_package_zstd.json" | tee -a "$res/split.txt" | tail -1; [ "${PIPESTATUS[0]}" = 0 ] || die "times of the zstd packaging"
+  fi
     python3 "$here/check_written.py" manifest "$S/new" -o "$res/manifest_new.json" || die "manifest"
+  if [ -z "$zs" ]; then
     python3 - "$S/new/parquet_zstd" > "$res/sizes_zstd.json" <<'P' || die "sizes of the zstd packaging"
 import json, os, sys
 print(json.dumps({os.path.relpath(os.path.join(r, f), sys.argv[1]): os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(sys.argv[1]) for f in fs}, indent=0, sort_keys=True))
 P
     inimage python3 "$here/published_rows.py" "$S/new/parquet_zstd" --events $((N * EV)) | sed "s/^/zstd: /" | tee -a "$res/rows.txt"; [ "${PIPESTATUS[0]}" = 0 ] || die "events of the zstd packaging, kept in $S"
     inimage python3 "$here/fingerprint.py" make --root "$S/new/parquet_zstd" -o "$res/fp_zstd.json.gz" --workers 100 "$S/new/parquet_zstd" > "$T/fp" 2>&1 || { tail -3 "$T/fp"; die "fingerprint zstd"; }
+  fi
     inimage python3 "$here/fingerprint.py" make --root "$S/new/parquet" -o "$res/fp_published.json.gz" --workers 100 "$S/new/parquet" > "$T/fp" 2>&1 || { tail -3 "$T/fp"; die "fingerprint published"; }
+  if [ -z "$zs" ]; then
     inimage python3 "$here/fingerprint.py" compare "$res/fp_published.json.gz" "$res/fp_zstd.json.gz" --json "$res/cmp_zstd.json" | tail -1 | sed "s/^/zstd packaging against published: /" | tee -a "$res/identity.txt"; [ "${PIPESTATUS[0]}" = 0 ] || die "fingerprint compare zstd"
     python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); sys.exit(not r["identical"])' "$res/cmp_zstd.json" || die "zstd packaging differs, kept in $S"
-    remove new/runs; remove new/pwork; remove new/parquet_zstd
+    remove new/parquet_zstd
+  fi
+    remove new/runs; remove new/pwork
     stamp "compact copy, zstd level $LEVEL"
     inimage python3 "$here/compact_copy.py" "$S/new/parquet" "$S/new/compact" --result "$res/compact.json" --events $((N * EV)) --procs 32 --level "$LEVEL" ${G5_COMPACT_CHOOSE:+--choose} | tee -a "$res/identity.txt"
     [ "${PIPESTATUS[0]}" = 0 ] || die "compact copy, kept in $S"
