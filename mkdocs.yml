@@ -27,6 +27,7 @@ nav:
   - Build-level speedups: benchmarks/build_level.md
   - "GPU transport: first measurements": benchmarks/gpu_transport.md
   - "GPU transport: two passes": benchmarks/gpu_two_pass.md
+  - "GPU transport: step ceiling": benchmarks/gpu_step_ceiling.md
   - CLHEP with the build flags of the stack: benchmarks/clhep.md
   - Hit order and heap addresses: benchmarks/hit_order.md
   - Truth to the calorimeter entry: benchmarks/calo_truth.md
@@ -43,6 +44,7 @@ nav:
   - Where the CPU of generation goes: benchmarks/generation_profile.md
   - Repeated Born matrix elements in generation: benchmarks/generation_born.md
   - Folding against negative weights: benchmarks/generation_folding.md
+  - Faster real-emission matrix elements: benchmarks/generation_real_emission.md
   - "Integrating out steps": benchmarks/integrate_out.md
   - Physics gate: benchmarks/physics_gate.md
   - Readout window: benchmarks/readout_window.md
@@ -53,6 +55,8 @@ nav:
   - Next exact targets: benchmarks/next_targets.md
   - What is left in Geant4: benchmarks/what_is_left.md
   - Lean step loop for electrons: benchmarks/electron_step.md
+  - Recurring step sequences in the calorimeters: benchmarks/shower_programmes.md
+  - Parts of a calorimeter e- and e+ step: benchmarks/step_parts.md
   - Field and navigation: benchmarks/field_navigation.md
   - Integration in zero field: benchmarks/zero_field_steps.md
   - Integration in the constant field: benchmarks/constant_field.md
@@ -65,6 +69,8 @@ nav:
   - Standard settings that reduce steps: benchmarks/em_settings.md
   - "Stacked run: three exact changes": benchmarks/stacked_total.md
   - Waiting threads and pinning: benchmarks/thread_waits.md
+  - Distinct events in every process: benchmarks/independent_inputs.md
+  - Where the Bertini cascade spends its time: benchmarks/bertini_capture.md
   - Next targets after Geant4: benchmarks/after_geant4_targets.md
   - Dataset card text for the late limit: dataset_card_late_limit.md
   - Dataset card text for dropped electrons: dataset_card_dropped_electrons.md

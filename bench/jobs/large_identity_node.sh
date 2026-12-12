@@ -52,6 +52,7 @@ cand_opts="$(words $L_CAND)"
 if [ ${#cand_opts} -gt ${#ref_opts} ]; then left="${cand_opts#"$ref_opts"}"; else left="${ref_opts#"$cand_opts"}"; fi
 case "$L_TESTED" in
 electron_manager) only='^--steering-arg=--electron-manager --steering-arg=lean$' ;;
+electron_direct) only='^--steering-arg=--electron-manager --steering-arg=direct$' ;;
 zero_field) only='^--steering-arg=--zero-field --steering-arg=on$' ;;
 constant_field) only='^--steering-arg=--constant-field --steering-arg=on$' ;;
 time_limit) only='^--late-limit [0-9.]+$' ;; slab_walk) only='^--slab-walk [a-z]+$' ;; null_field) only='^--null-field [A-Za-z,]+$' ;;
@@ -90,7 +91,7 @@ for f in "$@"; do
     *) pool ref "$k" "$scr/$k.hepmc3" "$seed" $L_REF; ref_logs="$res/logs_${k}_ref.txt" ;;
     esac
     pool cand "$k" "$scr/$k.hepmc3" "$seed" $L_CAND
-    python3 "$here/bench/gate/same_options.py" "$ref_logs" "$res/logs_${k}_cand.txt" --tested "$L_TESTED" > "$res/options_$k.txt" 2>&1 \
+    python3 "$here/bench/gate/same_options.py" "$ref_logs" "$res/logs_${k}_cand.txt" --tested "${L_TESTED/electron_direct/electron_manager}" > "$res/options_$k.txt" 2>&1 \
         || { tail -1 "$res/options_$k.txt"; stamp "$k: NOT COMPARED"; bad=1; continue; }
     inimage python3 "$here/bench/gate/bitwise.py" compare "$scr/fp_${k}_ref.json" "$scr/fp_${k}_cand.json" --json "$res/bitwise_$k.json" > "$res/bitwise_$k.txt" 2>&1 || bad=1
     python3 -c 'import json,sys; sys.exit(json.load(open(sys.argv[1]))["events_compared"] != int(sys.argv[2]))' "$res/bitwise_$k.json" "$n" || { stamp "$k: not all events compared"; bad=1; }

@@ -1,0 +1,5 @@
+pairs 64, eligible e- steps per event 1965490
+saved per eligible step: instructions -93.1 +- 24.4, cycles 17.7 +- 231.3 (2 SE)
+instructions: saved share of the event loop -0.159% +- 0.040%, at 83.6 node-ms -0.133 +- 0.033 node-ms
+cycles: saved share of the event loop -0.046% +- 0.638%, at 83.6 node-ms -0.039 +- 0.533 node-ms
+cpu time: saved share of the event loop -0.126% +- 0.674%, at 83.6 node-ms -0.106 +- 0.564 node-ms

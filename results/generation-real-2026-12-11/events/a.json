@@ -1,0 +1,293 @@
+{
+ "schema": "geant5-bench/1",
+ "measurement": "generation_packed",
+ "label": "a",
+ "slurm_job_id": "63061520",
+ "git_commit": "11707172ee7dd926c9f59ba71b21d41f1f325648",
+ "image": "ghcr.io/opendatadetector/sw:pr-9 (digest in stack/image.env)",
+ "host": "nid004690",
+ "generator": "MadGraph5_aMC@NLO 3.5.9 (image), FxFx p p > t t~ + 0,1,2 j [QCD], Pythia 8.313 shower",
+ "process_tarball": "/pscratch/sd/d/danieltm/geant5_gen/real/events/a.tgz",
+ "driver_args": "/pscratch/sd/d/danieltm/geant5_gen/real/events/a.tgz /pscratch/sd/d/danieltm/geant5_gen/real/events/packs/a 16 16 2000 98000003 3600 50 1 16",
+ "logical_cpus": 256,
+ "runs_started": 16,
+ "runs_ok": 16,
+ "runs_failed": [],
+ "events_requested": 32000,
+ "events_out": 18577,
+ "survival": 0.5805,
+ "wall_s": 209.1,
+ "node_cpu_s": 20816.1,
+ "utilisation": 0.3888,
+ "peak_rss_gib_per_node": 47.95,
+ "peak_node_memory_used_gib": 93.32,
+ "peak_node_local_files_gib": 25.2,
+ "memory_note": "peak_rss_gib_per_node: largest 5 s sample of the summed RSS of all processes of the user on the node (shared pages counted once per process). peak_node_memory_used_gib: MemTotal - MemAvailable, includes the node-local work area in memory-backed /tmp.",
+ "events_per_node_hour": 319773.9,
+ "node_ms_per_event": 11.26,
+ "in_loop_wall_s": 192.6,
+ "events_per_node_hour_in_loop": 347262.4,
+ "cpu_s_per_event": 1.121,
+ "start_to_first_run_s": 14.7,
+ "last_run_to_exit_s": 1.9,
+ "run_wall_s": {
+  "mean": 157.2,
+  "min": 135.4,
+  "max": 191.6
+ },
+ "phase_wall_s_mean": {
+  "staging": 1.4,
+  "matrix_elements": 120.2,
+  "collect_and_prepare": 17.1,
+  "shower": 14.9
+ },
+ "fxfx_xs_as_printed": {
+  "runs": 16,
+  "mean": 0.76419375,
+  "sd": 0.059472755317035726
+ },
+ "max_rss_mb_largest_process": 495.3,
+ "hepmc_bytes_per_event_compressed": 40689.2,
+ "runs": [
+  {
+   "dir": "run_0",
+   "seed": 98000003,
+   "rc": 0,
+   "events_out": 1158,
+   "t_start": 1797062889.414127,
+   "t_end": 1797063081.029132,
+   "fxfx_xs_pb_as_printed": [
+    0.7399
+   ],
+   "lhe_xs_pb": [
+    1944.0,
+    13.0
+   ]
+  },
+  {
+   "dir": "run_1",
+   "seed": 98000004,
+   "rc": 0,
+   "events_out": 1208,
+   "t_start": 1797062891.450515,
+   "t_end": 1797063031.5903416,
+   "fxfx_xs_pb_as_printed": [
+    0.8338
+   ],
+   "lhe_xs_pb": [
+    1935.0,
+    13.0
+   ]
+  },
+  {
+   "dir": "run_10",
+   "seed": 98000013,
+   "rc": 0,
+   "events_out": 1197,
+   "t_start": 1797062909.4902453,
+   "t_end": 1797063065.3879657,
+   "fxfx_xs_pb_as_printed": [
+    0.7455
+   ],
+   "lhe_xs_pb": [
+    1942.0,
+    13.0
+   ]
+  },
+  {
+   "dir": "run_11",
+   "seed": 98000014,
+   "rc": 0,
+   "events_out": 1184,
+   "t_start": 1797062911.4985404,
+   "t_end": 1797063070.2815995,
+   "fxfx_xs_pb_as_printed": [
+    0.7925
+   ],
+   "lhe_xs_pb": [
+    1932.0,
+    13.0
+   ]
+  },
+  {
+   "dir": "run_12",
+   "seed": 98000015,
+   "rc": 0,
+   "events_out": 1116,
+   "t_start": 1797062913.5023296,
+   "t_end": 1797063064.1802697,
+   "fxfx_xs_pb_as_printed": [
+    0.7061
+   ],
+   "lhe_xs_pb": [
+    1942.0,
+    13.0
+   ]
+  },
+  {
+   "dir": "run_13",
+   "seed": 98000016,
+   "rc": 0,
+   "events_out": 1185,
+   "t_start": 1797062915.495486,
+   "t_end": 1797063067.157986,
+   "fxfx_xs_pb_as_printed": [
+    0.7643
+   ],
+   "lhe_xs_pb": [
+    1941.0,
+    13.0
+   ]
+  },
+  {
+   "dir": "run_14",
+   "seed": 98000017,
+   "rc": 0,
+   "events_out": 1161,
+   "t_start": 1797062917.5065286,
+   "t_end": 1797063061.3314054,
+   "fxfx_xs_pb_as_printed": [
+    0.7493
+   ],
+   "lhe_xs_pb": [
+    1940.0,
+    13.0
+   ]
+  },
+  {
+   "dir": "run_15",
+   "seed": 98000018,
+   "rc": 0,
+   "events_out": 1173,
+   "t_start": 1797062919.5130901,
+   "t_end": 1797063054.864805,
+   "fxfx_xs_pb_as_printed": [
+    0.6591
+   ],
+   "lhe_xs_pb": [
+    1938.0,
+    13.0
+   ]
+  },
+  {
+   "dir": "run_2",
+   "seed": 98000005,
+   "rc": 0,
+   "events_out": 1134,
+   "t_start": 1797062893.4407034,
+   "t_end": 1797063033.5619504,
+   "fxfx_xs_pb_as_printed": [
+    0.7775
+   ],
+   "lhe_xs_pb": [
+    1945.0,
+    13.0
+   ]
+  },
+  {
+   "dir": "run_3",
+   "seed": 98000006,
+   "rc": 0,
+   "events_out": 1151,
+   "t_start": 1797062895.4371216,
+   "t_end": 1797063031.792066,
+   "fxfx_xs_pb_as_printed": [
+    0.892
+   ],
+   "lhe_xs_pb": [
+    1939.0,
+    13.0
+   ]
+  },
+  {
+   "dir": "run_4",
+   "seed": 98000007,
+   "rc": 0,
+   "events_out": 1149,
+   "t_start": 1797062897.4319322,
+   "t_end": 1797063056.7912896,
+   "fxfx_xs_pb_as_printed": [
+    0.8094
+   ],
+   "lhe_xs_pb": [
+    1934.0,
+    13.0
+   ]
+  },
+  {
+   "dir": "run_5",
+   "seed": 98000008,
+   "rc": 0,
+   "events_out": 1179,
+   "t_start": 1797062899.4360523,
+   "t_end": 1797063069.8485377,
+   "fxfx_xs_pb_as_printed": [
+    0.7643
+   ],
+   "lhe_xs_pb": [
+    1930.0,
+    13.0
+   ]
+  },
+  {
+   "dir": "run_6",
+   "seed": 98000009,
+   "rc": 0,
+   "events_out": 1127,
+   "t_start": 1797062901.4506404,
+   "t_end": 1797063076.359933,
+   "fxfx_xs_pb_as_printed": [
+    0.7718
+   ],
+   "lhe_xs_pb": [
+    1945.0,
+    13.0
+   ]
+  },
+  {
+   "dir": "run_7",
+   "seed": 98000010,
+   "rc": 0,
+   "events_out": 1167,
+   "t_start": 1797062903.47746,
+   "t_end": 1797063068.9971447,
+   "fxfx_xs_pb_as_printed": [
+    0.8282
+   ],
+   "lhe_xs_pb": [
+    1934.0,
+    13.0
+   ]
+  },
+  {
+   "dir": "run_8",
+   "seed": 98000011,
+   "rc": 0,
+   "events_out": 1136,
+   "t_start": 1797062905.4547923,
+   "t_end": 1797063068.4615324,
+   "fxfx_xs_pb_as_printed": [
+    0.6986
+   ],
+   "lhe_xs_pb": [
+    1947.0,
+    13.0
+   ]
+  },
+  {
+   "dir": "run_9",
+   "seed": 98000012,
+   "rc": 0,
+   "events_out": 1152,
+   "t_start": 1797062907.479537,
+   "t_end": 1797063084.5797544,
+   "fxfx_xs_pb_as_printed": [
+    0.6948
+   ],
+   "lhe_xs_pb": [
+    1945.0,
+    13.0
+   ]
+  }
+ ]
+}

@@ -92,11 +92,18 @@ def parse_args(argv=None):
     ap.add_argument("--constant-field", choices=["on", "check"], default=None,
                     help="do not ask DD4hep for the field inside the solenoid, where it is constant, with the same bits (docs/ideas.md, X35); "
                          "check: as for --zero-field")
+    ap.add_argument("--cascade", default=None, metavar="DIR[,record=THR][,classes=FILE][,contig=SEED:EVENTS]",
+                    help="measurement: time every Bertini call by caller, and with record= write the calls whose priority lies below THR "
+                         "(docs/benchmarks/bertini_capture.md). Needs libGeant5Cascade in G5_PLUGIN_PATH")
     ap.add_argument("--zero-field-study", default=None, metavar="EVERY,MAX",
                     help="study: compare a shortened field integration in zero field with the stock one, record and replay (X34)")
-    ap.add_argument("--electron-manager", choices=["lean", "stock", "shadow"], default=None,
+    ap.add_argument("--electron-manager", choices=["lean", "stock", "shadow", "census", "direct"], default=None,
                     help="e- and e+ with the step loop of G5ElectronManagerPhysics of bench/plugin (docs/ideas.md, X25); "
-                         "stock is a test: the same manager with the step of Geant4")
+                         "stock is a test: the same manager with the step of Geant4; direct is lean with calls by class in the e- steps that pass its guards "
+                         "(docs/benchmarks/step_parts.md)")
+    ap.add_argument("--electron-programmes", default=None, metavar="DIR",
+                    help="with --electron-manager census: count recurring step sequences of e- and e+ and time the parts of a step; changes "
+                         "nothing (docs/benchmarks/shower_programmes.md)")
     ap.add_argument("--electron-trace", default=None, metavar="DIR",
                     help="test of --electron-manager: write length, safety, next volume and a hash of the state for every step")
     ap.add_argument("--range-census", default=None, metavar="DIR",
@@ -156,6 +163,8 @@ def parse_args(argv=None):
     ap.add_argument("--woodcock-energy-limit", type=float, default=None, metavar="MEV",
                     help="with --woodcock: photon energy below which Woodcock tracking is off (G4HepEm default 0.2)")
     ap.add_argument("--step-dump", default=None, metavar="PREFIX", help="absolute path: write every Geant4 step to <PREFIX>steps_<n>.bin, for single particles")
+    ap.add_argument("--step-record", default=None, metavar="PREFIX",
+                    help="absolute path: record the steps of e-, e+ and photons in the calorimeters (G5StepRecord of bench/plugin)")
     ap.add_argument("--em-stop", choices=["all", "calo"], default=None,
                     help="stop e-, e+ and gamma: all of them, or those that enter or are born in the four calorimeter "
                          "regions (G5EmBankStackAction, G5EmBankStepAction of bench/plugin)")
@@ -213,6 +222,16 @@ def em_settings(text):
     if chosen and (em["born"] or em["emin"]):
         raise SystemExit("--em-settings: born_* and deep_* set the drop per calorimeter, without emin and born")
     return em, drop, chosen
+
+
+CALO_REGIONS = ["ECalBarrelRegion", "ECalEndcapRegion", "HCalBarrelRegion", "HCalEndcapRegion"]
+PLATE_REGIONS = ["G5AbsorberECal", "G5AbsorberHCal"]   # made by G5EmSettingsPhysics (bench/plugin/src/Geant5EmSettings.cpp)
+
+
+def calo_regions(em_settings_text):
+    """The Geant4 regions that hold the calorimeters. Every --em-settings other than "print" moves the absorber plates into
+    regions of their own, so those are part of the calorimeters too."""
+    return CALO_REGIONS + (PLATE_REGIONS if em_settings_text and em_settings_text != "print" else [])
 
 
 def volume_prefixes(option, text):
@@ -371,12 +390,17 @@ def build(a):
         sim.physics.setupUserPhysics(setup_slab_walk)
     if a.electron_trace and not a.electron_manager:
         raise SystemExit("--electron-trace needs --electron-manager")
+    if a.electron_programmes and a.electron_manager != "census":
+        raise SystemExit("--electron-programmes needs --electron-manager census")
     if a.electron_manager:
         if a.hepem:
             raise SystemExit("--electron-manager and --hepem both replace the tracking of e- and e+")
         if a.electron_trace:
             os.makedirs(a.electron_trace, exist_ok=True)
-        benchlib.g5_electron_manager({"stock": 0, "lean": 1, "shadow": 2}[a.electron_manager], a.electron_trace.encode() if a.electron_trace else None)
+        if a.electron_programmes:
+            os.makedirs(a.electron_programmes, exist_ok=True)
+            benchlib.g5_electron_programmes(os.path.abspath(a.electron_programmes).encode())
+        benchlib.g5_electron_manager({"stock": 0, "lean": 1, "shadow": 2, "census": 3, "direct": 4}[a.electron_manager], a.electron_trace.encode() if a.electron_trace else None)
 
         def setup_electron_manager(kernel):
             from DDG4 import PhysicsList
@@ -418,6 +442,21 @@ def build(a):
         sim.action.run = ("G5SlabCheckRunAction/G5SlabCheck", {"Prefix": a.slab_check})
     if (a.zero_field or a.constant_field) and a.zero_field_study:
         raise SystemExit("--zero-field, --constant-field and --zero-field-study replace the integration driver")
+    if a.cascade:
+        parts = a.cascade.split(",")
+        c = {"Dir": parts[0], "RunSeed": a.seed}
+        for kv in parts[1:]:
+            k, v = kv.split("=", 1)
+            if k == "record":
+                c["Record"], c["Threshold"] = 1, float(v)
+            elif k == "classes":
+                c["ClassThresholds"] = v
+            elif k == "contig":
+                c["ContigSeed"], c["ContigEvents"] = (int(x) for x in v.split(":"))
+            else:
+                raise SystemExit("--cascade: unknown key " + k)
+        os.makedirs(parts[0], exist_ok=True)
+        sim.action.run = ("G5CascadeRunAction/G5Cascade", c)
     if a.zero_field or a.constant_field:
         sim.action.run = ("G5ZeroFieldRunAction/G5ZeroField",
                           {"Zero": int(a.zero_field is not None), "Check": int(a.zero_field == "check"),
@@ -502,13 +541,19 @@ def build(a):
         sim.action.step = step
     if a.step_dump:
         sim.action.step = ("G5StepDumpAction/G5StepDump", {"Prefix": a.step_dump})
+    if a.step_record:
+        # --em-settings moves the absorber plates into regions of their own (Geant5EmSettings.cpp): those are calorimeter too
+        props = {"Prefix": a.step_record, "Regions": ["ECalBarrelRegion", "ECalEndcapRegion", "HCalBarrelRegion", "HCalEndcapRegion",
+                                                      "G5AbsorberECal", "G5AbsorberHCal"]}
+        sim.action.track = ("G5StepRecordTrackAction/G5StepRecordTrack", props)
+        sim.action.step = ("G5StepRecordStepAction/G5StepRecordStep", props)
     if a.em_stop:
         import ctypes
         ctypes.CDLL("libGeant5Bench.so", mode=ctypes.RTLD_GLOBAL)
         props = {"RetardedTime": a.em_retarded_time,
                  "BankDir": os.path.dirname(os.path.abspath(a.bench_json)) if a.em_bank else ""}
         if a.em_stop == "calo":
-            props["Regions"] = ["ECalBarrelRegion", "ECalEndcapRegion", "HCalBarrelRegion", "HCalEndcapRegion"]
+            props["Regions"] = calo_regions(a.em_settings)
         sim.action.step = ("G5EmBankStepAction/G5EmBankStep", props)
         sim.action.stack = ("G5EmBankStackAction/G5EmBankStack", props)
     if a.em_source:
