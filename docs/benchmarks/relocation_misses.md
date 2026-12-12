@@ -16,7 +16,7 @@ The shadow test (jobs 62957674 and 62959983, code at 142535f) logged counts per 
 
 In all 10,712, Transportation ended the step on a boundary.
 
-Two causes are unlikely. The thinnest ECal slice is 0.10 mm, against at most 0.0046 mm between the end point of Transportation and that of
+Two causes are unlikely. The thinnest ECal slice is 0.10 mm, against at most 0.00462 mm between the end point of Transportation and that of
 the slab solid, so the step cannot pass over a slice. The run stops at its start if the table finds a gap or overlap above 1e-9 mm between slices. A geometric cause
 would give a similar rate in classes 0 and 6, which cross the same planes; the rates differ by a factor of 127.
 
@@ -65,8 +65,9 @@ that applies:
 | end point outside the sides of the neighbour: from slice 1 of a layer down to slice 8 of the layer below | 425 | `stave_inner` |
 | kinetic energy zero at the end of the step | 103 | the slice the step started in |
 
-The 425 are one geometric case. The last slice of each layer is about 1 mm narrower in half width than the first slice of the next layer,
-and every one of these end points lies in that strip. The track then enters the stave volume around the layers. The shadow test compared
+The 425 are one geometric case. In the stacks where they occur, the last slice of a layer is about 1 mm narrower in half width than the
+first slice of the layer above, and every one of these end points lies in that strip. Other stacks have equal sides for both slices (22
+sampled exits between layers). The track then enters the stave volume around the layers. The shadow test compared
 the end point only with the sides of the slice it left. The walk of photons and neutrons already tests the sides of the next slice.
 
 The 103 are not a choice of the navigator. Transportation relocates every step that ends on a boundary (`G4Transportation.cc`, from line
@@ -126,10 +127,16 @@ entered.
 
 In the same function, before step 1, a fast path takes the exit when all of these hold, and otherwise the stock code runs unchanged:
 
-- the step was limited by geometry, `fExiting` is set, and the volume is not located on an edge (`fLocatedOnEdge` false);
+- a relative search with `considerDirection` false (the call from `G4Transportation::PostStepDoIt` passes a direction with
+  `ignoreDirection` true, so this means `fLocatedOnEdge` false), and a flag set by Transportation for that call only, so calls from
+  `G4PathFinder` and others go to the stock code;
+- the step was limited by geometry and `fExiting` is set;
 - the top volume is a slice of an ECal stave in the table of the slab walk, and the point lies on one of its two planes;
-- the neighbour across that plane is in the same layer, and the point lies inside the sides of both slices and of the layer by a margin;
-- the kinetic energy is above zero.
+- the neighbour across that plane is in the same layer, and in the table the two planes coincide to within 5e-10 mm, half the surface
+  tolerance of `G4Box::Inside` and `G4Trd::Inside` (the slab walk accepts gaps up to 1e-9 mm, and pairs with a larger gap go to the stock code);
+- the point lies inside the sides of both slices and of the layer by a margin, and the layer has a voxel header;
+- the kinetic energy is above zero. `LocateGlobalPointAndSetup` has no energy argument, so the patch to `G4Transportation::PostStepDoIt`
+  sets the flag above only when energy remains after the along-step processes.
 
 The fast path then does steps 1 and 3 to 4 without the `Inside()` calls: back one level, the voxel location of the point in the layer
 (`VoxelLocate`, a public member), one new history level for the neighbour, the point in its frame from the new top transform, and every flag
@@ -138,23 +145,28 @@ with the stock code at first. Their share of the exits was not logged.
 
 ### Checks
 
-1. A shadow build: at every call the fast path computes its state into a copy, the stock code runs, and all members are compared bit for
-   bit: history depth, volumes, copy numbers and transforms, the local point, the blocked volume, the flags, and the voxel node of the layer.
-   Every difference is logged, as in this page's test.
+1. A shadow build. `G4Navigator` cannot be copied, so the patch adds a snapshot of every member a later call reads: the history (depth,
+   volumes, copy numbers, transforms), the local point, the blocked volume and replica number, `fEntering`, `fExiting`, `fEnteredDaughter`,
+   `fExitedMother`, `fExitNormal`, `fValidExitNormal`, `fGrandMotherExitNormal`, `fChangedGrandMotherRefFrame`, `fNumberZeroSteps`, and
+   the voxel navigator's depth and its five voxel stacks. At every call the snapshot is saved, the fast path runs and its result is
+   snapshotted, the saved state is put back, the stock code runs, and the two results are compared bit for bit. Every difference is
+   logged.
 2. With the fast path on: step traces of 16 events against the stock build, with `--electron-trace`, `compare_steps.py` and a
    `G5_TRACE_FAULT` run. Then whole events at the official threads with `bitwise.py`.
 
 ### Size
 
-In the context pass of job 63035880, `LocateGlobalPointAndSetup` holds 1.07 node-ms per event in the ECal, for all particles. Of that,
-e- and e+ take 0.59 and photons 0.27. The code is inlined there, so the profile does not show how much of it the `Inside()` calls and the daughter loop take.
-The fast path keeps the history operations, the transform and the voxel location, so it saves part of the 1.07, and only at planes inside
-a layer. The HCal adds 0.52 if its stacks have the same structure, which the table does not cover yet.
+The saved stacks of job 63038485 (official build, all regions, resolved with inline frames by job 63059903) put 2.43 node-ms per event
+under `LocateGlobalPointAndSetup`. Of that, 1.25 is in code the fast path keeps: the voxel location, the transforms and the history.
+The other 1.18 holds the `Inside()` calls, the surface check, the daughter loop and the function's own lines, some of which the fast path
+also keeps (the flags). So 1.18 node-ms is an upper bound of the removable part over every region and every plane.
+
+The fast path covers only planes inside an ECal layer. In the context pass the ECal holds 1.07 node-ms of the locate. If the ECal had the
+same removable fraction as the whole, about 0.5 node-ms would be removable; that is an estimate, since the saved stacks carry no region.
+It lies below the 0.8 node-ms at which target 1 stopped.
 
 | | Target 1, propagator | Target 2, this rule |
 |---|---|---|
-| upper limit, node-ms | 1.85 | 1.07 in the ECal, 1.59 with the HCal |
-| patch | one function and perhaps the locator | one function of `G4Navigator`, with the table of slices |
-| risk to the bits | low | higher: every member of the navigator state has to match |
-
-Target 2 has the lower limit and the higher risk. It waits for target 1.
+| removable part, node-ms | at most 0.68 to 0.80, all regions; stopped ([design](zero_field_propagator.md)) | at most 1.18 over all regions and planes; about 0.5 at ECal planes inside a layer |
+| patch | copies in the locator, at most | `G4Navigator::LocateGlobalPointAndSetup`, a snapshot for the shadow, and a flag set in `G4Transportation::PostStepDoIt` |
+| risk to the bits | not shown | every member in the snapshot has to match |
