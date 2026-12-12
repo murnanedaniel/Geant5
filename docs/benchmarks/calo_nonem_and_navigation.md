@@ -154,7 +154,18 @@ From the frame split of e- and e+ (8.63 node-ms in the calorimeters), photons an
    entering and exiting flags as private members (Geant4 11.3), and its next step reads them. So the code needs a patch in our Geant4
    build.
 
-Why these should not end as the slab jump did:
+Both targets were stopped on 2026-12-12, before any timing:
+
+| Target | Bound on the removable part, node-ms per event | Page |
+|---|---|---|
+| 1, propagator in zero field | a subset of the locator's own code, 0.57 to 0.68 over all regions | [design and stop](zero_field_propagator.md) |
+| 2, relocation | at most 1.07 at ECal planes; about 0.5 estimated, with two Geant4 functions patched | [misses and design](relocation_misses.md) |
+
+Both bounds come from the saved stacks of job 63038485, with inline frames. The limits above count whole frames, and most of their time is in
+code an exact change keeps. For target 2 the cause of the misses was found in 16 events, and the prediction written before that run failed on
+both hypotheses.
+
+Why these should not end as the slab jump did (written before the stop):
 
 - Their limits come from unfenced samples of whole frames. The bound of the slab jump came from a fenced timer, which gave 1.7 times the
   sampled time for the same calls. Unfenced samples still give upper limits: a change can save less than the time it removes.
