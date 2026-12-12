@@ -1,0 +1,6 @@
+ptxas info    : 928 bytes gmem, 24 bytes cmem[4]
+ptxas info    : Compiling entry function '_ZN6shower13transportStepENS_6ModelsEPKNS_8ParticleEiPNS_7OutcomeEPNS_12ContributionEPNS_5ScoreEPd' for 'sm_80'
+ptxas info    : Function properties for _ZN6shower13transportStepENS_6ModelsEPKNS_8ParticleEiPNS_7OutcomeEPNS_12ContributionEPNS_5ScoreEPd
+    2488 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 142 registers, used 0 barriers, 2488 bytes cumulative stack size, 728 bytes cmem[0], 1224 bytes cmem[2]
+ptxas info    : Compile time = 5935.211 ms
