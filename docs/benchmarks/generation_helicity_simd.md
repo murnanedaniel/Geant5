@@ -150,3 +150,33 @@ real-emission timer.
 | Generation, from 22.4 node-ms per event | 20.4 | 19.3 | 18.2 |
 
 All 48 LHE files should be identical between `hr` and `hv`. The core clock may be a few percent lower in the `hv` packs.
+
+## Official layout: result
+
+Job 63078822 used 3.39 node-hours on two nodes (`results/generation-helicity-simd-2026-12-12/official/`).
+
+| Node | Build | Order | Merged events | Wall, s | node-ms per merged event | CPU s per merged event |
+|---|---|---|---|---|---|---|
+| 0 | A (`hr`) | first | 111,233 | 2,505 | 22.52 | 5.026 |
+| 0 | A and four helicities per call (`hv`) | second | 111,233 | 2,078 | 18.68 | 4.053 |
+| 1 | A and four helicities per call (`hv`) | first | 111,029 | 2,308 | 20.79 | 4.130 |
+| 1 | A (`hr`) | second | 111,029 | 2,800 | 25.22 | 5.157 |
+
+- With the change the wall time of the pack is 0.830 and 0.824 times that without it, a mean saving of 17.3%. The
+  prediction was 0.86, with a range of 0.81 to 0.91.
+- All 48 LHE files are identical as printed between the two builds (`lhe_compare.txt`).
+- Node 1 is slower for both builds; the two nodes agree on the ratio within 0.6 percentage points.
+- Applied to the official 22.4 node-ms per event, generation becomes 18.5, a saving of 3.9 node-ms. The whole chain
+  goes from 118.3 to 114.4.
+
+Clock and power, sampled every 30 s without the first and last 2 minutes of each pack (`power_summary.txt`):
+
+| Node | Build | Mean core clock, MHz | Node power, W | Node energy of the pack, kJ |
+|---|---|---|---|---|
+| 0 | `hr` | 2,607 | 710 | 1,747 |
+| 0 | `hv` | 2,542 | 713 | 1,445 |
+| 1 | `hv` | 2,525 | 669 | 1,513 |
+| 1 | `hr` | 2,582 | 664 | 1,821 |
+
+The core clock is about 2.5% lower with the change, and the node power is the same, so the energy per pack falls with
+the wall time. The clock is read from `/proc/cpuinfo` and the power from `/sys/cray/pm_counters`.
