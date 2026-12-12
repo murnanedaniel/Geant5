@@ -435,6 +435,9 @@ namespace {
         if (want == nullptr) n[NoNeighbour].fetch_add(1, std::memory_order_relaxed);
         else if (next && next->GetLogicalVolume() == want) n[NextOk].fetch_add(1, std::memory_order_relaxed);
         else { n[NextBad].fetch_add(1, std::memory_order_relaxed); if (!step->IsLastStepInVolume()) n[NextNoCrossing].fetch_add(1, std::memory_order_relaxed); }
+        static std::atomic<long> seen{0};
+        const bool bad = want != nullptr && !(next && next->GetLogicalVolume() == want);
+        if (want != nullptr && (bad || seen.fetch_add(1, std::memory_order_relaxed) % kSampleEvery == 0)) logExit(bad, want, next, track, step);
       }
       if (track->GetNextVolume() == nullptr) { status = fWorldBoundary; post->SetStepStatus(status); }
       if (track->GetTrackStatus() != fStopAndKill && chosen && status == fPostStepDoItProc) act(chosen, track, step, secondaries, endSafety, end);
@@ -454,12 +457,40 @@ namespace {
     // predicts. limited_by_geometry counts the steps that Transportation made shorter than the proposal of the other processes.
     int m_exit = 0;
     bool m_limited = false;
+    // Miss log (WP6): the state of the step at a plane exit, printed for every exit whose next volume is not the neighbour and for one
+    // exit in kSampleEvery of the others.
+    G4ThreeVector m_le, m_lend, m_ld;
+    G4AffineTransform m_tf;
+    G5SlabInfo m_slab{};
+    double m_d0 = 0, m_s0 = 0;
+    int m_cls = 0;
+    static constexpr long kSampleEvery = 20000;
     static bool same(double a, double b) { return std::memcmp(&a, &b, 8) == 0; }
+    void logExit(bool bad, const G4LogicalVolume* want, const G4VPhysicalVolume* next, const G4Track* track, const G4Step* step) const {
+      const G5SlabInfo& s = m_slab;
+      G5SlabInfo ni{};
+      const bool haveNeighbour = g5_slab_info(want, ni);
+      const G4ThreeVector fd = m_tf.TransformAxis(track->GetMomentumDirection());   // direction after all along-step processes, local frame
+      const G4LogicalVolume* cur = step->GetPreStepPoint()->GetPhysicalVolume()->GetLogicalVolume();
+      const G4LogicalVolume* nlv = next ? next->GetLogicalVolume() : nullptr;
+      const char* rel = nlv == nullptr ? "none" : nlv == cur ? "same_slab" : nlv == want ? "neighbour" : "other";
+      const double u = m_lend[s.u], w = m_lend[s.w];
+      const double sideU = s.a + s.b * w - std::abs(u), sideW = s.h - std::abs(w);
+      const double nSideU = haveNeighbour ? ni.a + ni.b * w - std::abs(u) : -1, nSideW = haveNeighbour ? ni.h - std::abs(w) : -1;
+      std::printf("G5_NAV_EXIT %s class=%d rel=%s exit=%d next=%s want=%s cur=%s ekin=%.6g len=%.17g d0=%.17g s0=%.6g "
+                  "dn_start=%.17g dn_final=%.17g plane_pred=%.17g plane_real=%.17g sideU=%.6g sideW=%.6g nSideU=%.6g nSideW=%.6g "
+                  "sep=%.6g na=%.6g nb=%.6g nh=%.6g a=%.6g b=%.6g h=%.6g\n",
+                  bad ? "miss" : "ok", m_cls, rel, m_exit, nlv ? nlv->GetName().c_str() : "none", want->GetName().c_str(), cur->GetName().c_str(),
+                  track->GetKineticEnergy(), step->GetStepLength(), m_d0, m_s0, m_ld[s.axis] * m_exit, fd[s.axis] * m_exit,
+                  std::abs(m_le[s.axis]) - s.half, std::abs(m_lend[s.axis]) - s.half, sideU, sideW, nSideU, nSideW, (m_lend - m_le).mag(),
+                  ni.a, ni.b, ni.h, s.a, s.b, s.h);
+    }
     void compare(const G5SlabInfo& slab, int cls, const G4VSolid* solid, const G4AffineTransform& tf, const G4ThreeVector& p0, const G4ThreeVector& v0,
                  const G4ThreeVector& lp, const G4ThreeVector& ld, double s0, double d0, double fromTransport, double before, double safetyT, const G4ThreeVector& end) {
       ShadowCounts& c = shadowCounts();
       std::atomic<long>* n = c.n[cls];
       m_exit = 0; m_limited = fromTransport < before;
+      m_tf = tf; m_slab = slab; m_d0 = d0; m_s0 = s0; m_cls = cls; m_ld = ld; m_le = lp + d0 * ld; m_lend = tf.TransformPoint(end);
       n[Steps].fetch_add(1, std::memory_order_relaxed);
       // G4Transportation returns the safety of the start, or that of the end plus the distance if the start safety is shorter.
       const double moved = (end - p0).mag();
