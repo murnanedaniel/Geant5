@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# calo_cells without stored positions and with flat contribution lists (bench/chain/calo_cells_v2.py), on published chunks
+# (G5_PROBE_SRC, default the two chunks on scratch: 2,000 events, 20 files). One node:
+#   1. the compact copy of all tables with the per-column choice at zstd level 9 (compact_copy.py --choose), as the reference
+#   2. the position table from DD4hep for the cell ids of these chunks, with the share of bit-identical positions per detector
+#   3. calo_cells in the new layout, with the per-column choice at level 9, read back and compared with the published table
+# Output goes to G5_PROBE_OUT and is removed after the checks; on a failed check it is kept and the job stops.
+#   calo_probe_role.sh <result dir>   (a role of bench/jobs/wp8_job.sh)   G5_DRYRUN=1: input checks and two container starts (event ids, imports)
+res="${1:?result dir}"; mkdir -p "$res"; dry=""; [ "${G5_DRYRUN:-0}" != 1 ] || dry=1
+export G5_NO_G4DATA=1; source "$(dirname "${BASH_SOURCE[0]}")/node_setup.sh"
+d="$(mktemp -d "${G5_TMP:-/tmp}/g5_no_g4data.XXXXXX")" || { echo "mktemp failed"; exit 1; }
+export G5_G4DATA="$d"; trap 'rmdir "$G5_G4DATA"' EXIT
+SRC="${G5_PROBE_SRC:-/pscratch/sd/d/danieltm/geant5_wp8/prof_62932391/pkg/parquet}"; EVENTS="${G5_PROBE_EVENTS:-2000}"; CHUNKS="${G5_PROBE_CHUNKS:-2}"
+OUTROOT="${G5_PROBE_OUT:?output root, on CFS}"; here="$G5_REPO_DIR/bench/chain"; export G5_MOUNTS="$G5_MOUNTS:$OUTROOT:$SRC"
+O="$OUTROOT/calo_probe_${SLURM_JOB_ID:-dry}"; [ ! -e "$O" ] || { echo "$O exists"; exit 1; }
+python3 - "$SRC" "$CHUNKS" <<'P' || { echo "not $CHUNKS files in every table"; exit 1; }
+import collections, os, sys
+c = collections.Counter(os.path.relpath(r, sys.argv[1]) for r, _, fs in os.walk(sys.argv[1]) for f in fs if f.endswith(".parquet"))
+print("files per table:", dict(c)); sys.exit(len(c) != 10 or set(c.values()) != {int(sys.argv[2])})
+P
+inimage python3 "$here/published_rows.py" "$SRC" --events "$EVENTS" | tee "$res/rows.txt" || { echo "input tables or event ids not as expected"; exit 1; }
+echo "input $SRC: $EVENTS events in $CHUNKS chunks per table; output under $O; code $G5_GIT_COMMIT" | tee "$res/inputs.txt"
+if [ -n "$dry" ]; then
+    inimage python3 -c "import sys; sys.path.insert(0, sys.argv[1]); import calo_cells_v2, calo_probe, compact_copy; import ROOT; from dd4hep import Detector; print('imports ok')" "$here"; exit $?
+fi
+mkdir -p "$O" || exit 1
+fail() { echo "FAILED: $*, output kept in $O"; exit 1; }
+stamp "reference: compact copy of all tables, per column, level 9"
+inimage python3 "$here/compact_copy.py" "$SRC" "$O/ref" --result "$res/compact_ref.json" --events "$EVENTS" --rows-per-file $((EVENTS / CHUNKS)) \
+    --procs 20 --level 9 --choose | tee "$res/summary.txt" || fail "reference compact copy"
+rm -rf "$O/ref"
+stamp "position table from DD4hep"
+inimage python3 "$here/calo_cells_v2.py" positions "${G5_PROBE_COMPACT:-/opt/odd/xml/OpenDataDetector.xml}" "$SRC"/reco/calo_cells/*.parquet -o "$O/positions.parquet" --stats "$res/positions.json" \
+    | tee -a "$res/summary.txt" || fail "positions"
+stamp "calo_cells in the new layout, level 9"
+inimage python3 "$here/calo_probe.py" "$SRC/reco/calo_cells" "$O/positions.parquet" "$O/v2" --result "$res/calo_v2.json" --events "$EVENTS" \
+    --rows-per-file $((EVENTS / CHUNKS)) --level 9 --procs "$CHUNKS" | tee -a "$res/summary.txt" || fail "calo_cells v2"
+rm -rf "$O/v2" "$O/positions.parquet"; rmdir "$O" || fail "$O not empty"
+stamp "done"
