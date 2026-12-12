@@ -98,3 +98,52 @@ Astra (gpt-6.3-astra) reviewed the design on 2026-12-11 before anything was buil
    - The pools get a third arm, 2,048 events per process without chunks, to show the cost of the rotation by itself.
 
 With three arms per node the budget is about 5.6 of the 6 node-hours.
+
+## Results
+
+### Identity and kill tests
+
+Job 63040204 built the DD4hep with the patch, on the Geant4 of the build trained with the drop and with its stored profile. The same objects
+lack a profile as in that build.
+
+| Test | Result |
+|---|---|
+| identity, 1,024 events, chunks of 10 | bit-identical to the pool without chunks, every event compared, no event twice |
+| chunks of the identity run | 7 closed chunks in each of the 16 processes, the last with 4 events |
+| kill while events are written | 3 closed chunks, 192 events, all identical to the run that wasn't killed |
+| kill inside the rotation | 3 closed chunks, 192 events, all identical to the run that wasn't killed |
+
+Every closed chunk holds the cell ID encodings of all its hit collections and a frame `runs`. In the job the comparison of the killed runs
+ran inside the image without its script, so it compared nothing. It was rerun on the stored fingerprints after the job
+(`bench/gate/closed_chunks_compare.py`), and the job script now runs it outside the image.
+
+### Pools
+
+Jobs 63058764 and 63058765, two nodes, the arms in opposite order. All chunk files of the pools passed `bench/gate/chunk_check.py`, and the batch check
+found single events in all eight pools.
+
+| Node-ms per event, first / second node | official, two pools of 1,024 | chunks of 512, 2,048 | 2,048 without chunks |
+|---|---|---|---|
+| node | 82.5 / 82.6 | 81.0 / 81.5 | 81.4 / 81.6 |
+| work in the loop | 79.2 / 79.5 | 79.2 / 79.7 | 79.4 / 79.8 |
+| idle at the end of the loop | 0.7 / 0.7 | 0.3 / 0.3 | 0.3 / 0.3 |
+| start-up and exit | 2.1 / 2.0 | 1.0 / 1.0 | 1.0 / 1.0 |
+| wait for the last process | 0.6 / 0.4 | 0.5 / 0.4 | 0.6 / 0.5 |
+| chunks against official | | -1.5 / -1.1 | |
+| chunks against 2,048 without chunks | | -0.3 / -0.1 | |
+
+| Node-ms per event, chunks against official | Predicted | First node | Second node |
+|---|---|---|---|
+| start-up and exit | -1.0 | -1.0 | -1.0 |
+| wait for the last process | -0.4 | -0.1 | 0.0 |
+| idle at the end | -0.3 | -0.4 | -0.3 |
+| work in the loop | | 0.0 | +0.3 |
+| total | -1.6, from -0.8 to -2.2 | -1.5 | -1.1 |
+
+The saving is at least 1 node-ms per event on both nodes, so rule 2 is met, by a small margin on the second node. There the work in the loop
+was 0.3 node-ms higher with chunks. The two official pools of one node differ by up to 0.2 node-ms. Closing and
+opening the files cost nothing that the pools can resolve: the arm with chunks was slightly faster than the one without. The saving comes from
+paying start-up and exit once per 2,048 events and from the idle threads at the end, and the wait for the last process didn't change.
+
+What is still open before production could use chunks: a chunk from the middle of a run through the digitisation of the chain, and the merge
+of the chunks in event order for the digitisation (point 3 of the review changes). The budget used is about 5.0 node-hours of the 6.

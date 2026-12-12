@@ -1,0 +1,7 @@
+[07:41:52 nid005462] 1_newon_1024 node_ms=82.5 loop=79.9 cpu_s=20.195 rss_gb=74.7 start_s=32.9 exit_s=1.2
+[08:04:42 nid005462] 2_newon_1024 node_ms=82.6 loop=79.9 cpu_s=20.211 rss_gb=74.6 start_s=32.4 exit_s=1.2
+[08:49:05 nid005462] 3_chunks_2048 node_ms=81.0 loop=79.5 cpu_s=20.192 rss_gb=79.6 start_s=32.4 exit_s=1.2
+[08:49:51 nid005462] 3_chunks_2048: chunks good in 16 workers
+[09:35:04 nid005462] 4_chunkoff_2048 node_ms=81.4 loop=79.8 cpu_s=20.255 rss_gb=82.8 start_s=32.2 exit_s=1.2
+[09:35:04 nid005462] pools done
+[09:35:04 nid005462] node done
