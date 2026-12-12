@@ -304,3 +304,14 @@ Use the comparison to job 63015064 for the production verdict. Only 256 events
 contribute to its paired errors. Even zero failures here would leave the full
 test outstanding. The prediction and the two event sets are fixed before either
 downstream comparison.
+
+### Test of zero steps through the complete step interface
+
+The navigation test in job 63090902 stops at the distance calculation.
+Repeat all 987,090 moving zero-length inputs of job 63090707 using the live device
+library. Draw fresh interaction depths on each input. With a competing boundary
+at zero distance this should leave no opportunity for a positive step. I expect
+either a hand-back before committing the step, or an exit with zero length,
+unchanged time, position and energy and the correct destination wherever there
+is a next record. Report each exception. This test is separate from the two
+full-event comparisons.
