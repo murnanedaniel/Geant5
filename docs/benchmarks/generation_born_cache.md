@@ -144,3 +144,19 @@ calls there are per colour-linked call, which no job has counted.
 | CPU time of the cache, s (283 in the first run) | 30 | 120 | 300 |
 | Net saving, node-ms per event, share of node CPU | 0.75 | 1.1 | 1.25 |
 | Hits that differ, LHE files that differ | 0 | 0 | 0 |
+
+### Result of the second variant
+
+Job 63083843 (shared with the Born screen, `generation_born_screen.md`), 24 runs of 500 events. All runs succeeded, and
+the 24 LHE files are identical to those of the build without the cache in job 63082413
+(`results/generation-born-screen-2026-12-12/lhe_compare.txt`).
+
+Again no process reached 500 hits, so the cache found almost none. `G5SAV_CHK` compares the whole array, all 64
+helicity columns. The likely reason, not checked by a job: `SBORN_SPLITORDERS` zeroes all columns and then fills only
+those of the helicities that the filter of the current FKS configuration keeps. So the columns outside the filter differ
+between FKS configurations, while the columns the colour-linked routines read are the same. The first cache compared
+only the columns kept by the filter of the reader, which is why it found its hits.
+
+A version per column, advanced at the exits of `SBORN_SPLITORDERS` only for the columns that changed, would let the key
+compare 64 integers for the columns of the filter instead of the contents. It is not built. The budget of 1 node-hour
+for the cache has about 0.1 node-hours left, less than one more shadow run.

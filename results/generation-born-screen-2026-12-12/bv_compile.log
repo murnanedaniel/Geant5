@@ -1,0 +1,296 @@
+1797098311.069127336 INFO: ************************************************************
+1797098311.078140654 *                                                          *
+1797098311.100021954 *           W E L C O M E  to  M A D G R A P H 5           *
+1797098311.108624745 *                       a M C @ N L O                      *
+1797098311.116201036 *                                                          *
+1797098311.120992057 *                 *                       *                *
+1797098311.125835829 *                   *        * *        *                  *
+1797098311.130685483 *                     * * * * 5 * * * *                    *
+1797098311.135163977 *                   *        * *        *                  *
+1797098311.139533339 *                 *                       *                *
+1797098311.143717894 *                                                          *
+1797098311.147888120 *         VERSION 5.3.5.9                                  *
+1797098311.152037666 *                                                          *
+1797098311.156512855 *    The MadGraph5_aMC@NLO Development Team - Find us at   *
+1797098311.161123445 *                 http://amcatnlo.cern.ch                  *
+1797098311.166235107 *                                                          *
+1797098311.172664845 *               Type 'help' for in-line help.              *
+1797098311.177373435 *                                                          *
+1797098311.181894041 ************************************************************ 
+1797098311.186378917 INFO: load configuration from /tmp/g5flags_danieltm_63083843/base_bv/madgraph_process/Cards/amcatnlo_configuration.txt  
+1797098311.190955592 INFO: load configuration from /spack/opt/spack/linux-x86_64/madgraph5amc-3.5.9-3pmikj2idt5y5plggd4r3gt4m2kbccma/input/mg5_configuration.txt  
+1797098311.195388819 INFO: load configuration from /tmp/g5flags_danieltm_63083843/base_bv/madgraph_process/Cards/amcatnlo_configuration.txt  
+1797098311.425770890 No valid text editor found. Please set in ./input/mg5_configuration.txt
+1797098311.431405286 No valid eps viewer found. Please set in ./input/mg5_configuration.txt
+1797098311.464279331 No valid web browser found. Please set in ./input/mg5_configuration.txt
+1797098311.521393240 compile MC -f
+1797098311.533210134 stty: 'standard input': Inappropriate ioctl for device
+1797098311.542734002 stty: 'standard input': Inappropriate ioctl for device
+1797098311.547886954 INFO: will run in mode: aMC@NLO 
+1797098311.555289809 INFO: Compiling the code 
+1797098311.559691875 INFO: Using built-in libraries for PDFs 
+1797098311.609159968 [1mINFO: For gauge cancellation, the width of 't' has been set to zero. [0m
+1797098311.646514141 INFO: Compiling source... 
+1797098326.857258610 INFO:           ...done, continuing with P* directories 
+1797098326.862410980 [1;34mWARNING: Could not compile StdHEP because its source directory could not be found in the SOURCE folder.
+1797098326.867743611  Check the MG5_aMC option 'output_dependencies'.
+1797098326.873320455  This will prevent the use of HERWIG6/Pythia6 shower. [0m
+1797098326.880262496 INFO: Compiling directories... 
+1797098326.888388283 INFO: Compiling on 256 cores 
+1797098326.897274073 INFO:  Compiling P0_gg_ttx... 
+1797098326.906168059 INFO:  Compiling P0_uux_ttx... 
+1797098326.915189904 INFO:  Compiling P0_uxu_ttx... 
+1797098326.924025997 INFO:  Compiling P0_gg_ttxg... 
+1797098326.930574726 INFO:  Compiling P0_gu_ttxu... 
+1797098326.936989324 INFO:  Compiling P0_gux_ttxux... 
+1797098326.942001724 INFO:  Compiling P0_ug_ttxu... 
+1797098326.947242456 INFO:  Compiling P0_uux_ttxg... 
+1797098326.952207724 INFO:  Compiling P0_uxg_ttxux... 
+1797098326.957645899 INFO:  Compiling P0_uxu_ttxg... 
+1797098326.962894116 INFO:  Compiling P0_gg_ttxgg... 
+1797098326.967845217 INFO:  Compiling P0_gg_ttxuux... 
+1797098326.972798181 INFO:  Compiling P0_gu_ttxug... 
+1797098326.977714815 INFO:  Compiling P0_gux_ttxuxg... 
+1797098326.982653221 INFO:  Compiling P0_ug_ttxug... 
+1797098326.987462126 INFO:  Compiling P0_uu_ttxuu... 
+1797098326.992270790 INFO:  Compiling P0_uc_ttxuc... 
+1797098326.997543745 INFO:  Compiling P0_uux_ttxgg... 
+1797098327.002678422 INFO:  Compiling P0_uux_ttxuux... 
+1797098327.008102679 INFO:  Compiling P0_uux_ttxccx... 
+1797098327.016003350 INFO:  Compiling P0_ucx_ttxucx... 
+1797098327.025076263 INFO:  Compiling P0_uxg_ttxuxg... 
+1797098327.033201548 INFO:  Compiling P0_uxu_ttxgg... 
+1797098327.040756809 INFO:  Compiling P0_uxu_ttxuux... 
+1797098327.048668040 INFO:  Compiling P0_uxu_ttxccx... 
+1797098327.055603839 INFO:  Compiling P0_uxc_ttxuxc... 
+1797098327.061008639 INFO:  Compiling P0_uxux_ttxuxux... 
+1797098327.065295692 INFO:  Compiling P0_uxcx_ttxuxcx... 
+1797098366.212746105 INFO:     P0_uxu_ttx done. 
+1797098366.238484955 INFO:     P0_uux_ttx done. 
+1797098367.750618996 INFO:     P0_gg_ttx done. 
+1797098370.877581341 INFO:     P0_uux_ttxg done. 
+1797098370.922136848 INFO:     P0_uxu_ttxg done. 
+1797098371.134000495 INFO:     P0_uxg_ttxux done. 
+1797098371.298961311 INFO:     P0_gu_ttxu done. 
+1797098371.327358637 INFO:     P0_gux_ttxux done. 
+1797098371.354638997 INFO:     P0_ug_ttxu done. 
+1797098373.978063768 INFO:     P0_uxu_ttxccx done. 
+1797098373.993765435 INFO:     P0_ucx_ttxucx done. 
+1797098374.120756304 INFO:     P0_uc_ttxuc done. 
+1797098374.175936394 INFO:     P0_uux_ttxccx done. 
+1797098374.193082683 INFO:     P0_uxcx_ttxuxcx done. 
+1797098374.213912013 INFO:     P0_uxc_ttxuxc done. 
+1797098380.997987161 INFO:     P0_uu_ttxuu done. 
+1797098381.105107910 INFO:     P0_uxux_ttxuxux done. 
+1797098381.537991838 INFO:     P0_uux_ttxuux done. 
+1797098381.608038486 INFO:     P0_uxu_ttxuux done. 
+1797098382.699685907 INFO:     P0_gg_ttxg done. 
+1797098408.496344418 INFO:     P0_uxu_ttxgg done. 
+1797098409.527227624 INFO:     P0_uux_ttxgg done. 
+1797098411.235479115 INFO:     P0_gg_ttxuux done. 
+1797098411.741682389 INFO:     P0_ug_ttxug done. 
+1797098412.092710789 INFO:     P0_uxg_ttxuxg done. 
+1797098412.770729616 INFO:     P0_gux_ttxuxg done. 
+1797098413.436989851 INFO:     P0_gu_ttxug done. 
+1797098784.831438012 INFO:     P0_gg_ttxgg done. 
+1797098794.440092999 INFO: Checking test output: 
+1797098794.445857106 INFO: P0_gg_ttx 
+1797098794.450414685 INFO:  Result for test_ME: 
+1797098794.454654046 INFO:    Passed. 
+1797098794.459050562 INFO:  Result for test_MC: 
+1797098794.463204998 INFO:    Passed. 
+1797098794.467311181 INFO:  Result for check_poles: 
+1797098794.471446290 INFO:    Poles successfully cancel for 20 points over 20 (tolerance=1.0e-05) 
+1797098794.475422651 INFO: P0_uux_ttx 
+1797098794.479467445 INFO:  Result for test_ME: 
+1797098794.483468084 INFO:    Passed. 
+1797098794.487509080 INFO:  Result for test_MC: 
+1797098794.491500039 INFO:    Passed. 
+1797098794.495452945 INFO:  Result for check_poles: 
+1797098794.499601009 INFO:    Poles successfully cancel for 20 points over 20 (tolerance=1.0e-05) 
+1797098794.503448250 INFO: P0_uxu_ttx 
+1797098794.507411235 INFO:  Result for test_ME: 
+1797098794.511969815 INFO:    Passed. 
+1797098794.515852224 INFO:  Result for test_MC: 
+1797098794.519827243 INFO:    Passed. 
+1797098794.523827500 INFO:  Result for check_poles: 
+1797098794.527804373 INFO:    Poles successfully cancel for 20 points over 20 (tolerance=1.0e-05) 
+1797098794.532117457 INFO: P0_gg_ttxg 
+1797098794.536331859 INFO:  Result for test_ME: 
+1797098794.541002948 INFO:    Passed. 
+1797098794.545343646 INFO:  Result for test_MC: 
+1797098794.550021978 INFO:    Passed. 
+1797098794.554311406 INFO:  Result for check_poles: 
+1797098794.558657725 INFO:    Poles successfully cancel for 20 points over 20 (tolerance=1.0e-05) 
+1797098794.562943816 INFO: P0_gu_ttxu 
+1797098794.566945677 INFO:  Result for test_ME: 
+1797098794.571081888 INFO:    Passed. 
+1797098794.575021278 INFO:  Result for test_MC: 
+1797098794.578993230 INFO:    Passed. 
+1797098794.582936778 INFO:  Result for check_poles: 
+1797098794.586811462 INFO:    Poles successfully cancel for 20 points over 20 (tolerance=1.0e-05) 
+1797098794.590691877 INFO: P0_gux_ttxux 
+1797098794.594564206 INFO:  Result for test_ME: 
+1797098794.598471904 INFO:    Passed. 
+1797098794.602441883 INFO:  Result for test_MC: 
+1797098794.606406772 INFO:    Passed. 
+1797098794.610487445 INFO:  Result for check_poles: 
+1797098794.614463466 INFO:    Poles successfully cancel for 20 points over 20 (tolerance=1.0e-05) 
+1797098794.618417834 INFO: P0_ug_ttxu 
+1797098794.622439263 INFO:  Result for test_ME: 
+1797098794.626398250 INFO:    Passed. 
+1797098794.630516256 INFO:  Result for test_MC: 
+1797098794.634508187 INFO:    Passed. 
+1797098794.638489709 INFO:  Result for check_poles: 
+1797098794.642513893 INFO:    Poles successfully cancel for 20 points over 20 (tolerance=1.0e-05) 
+1797098794.646637669 INFO: P0_uux_ttxg 
+1797098794.650540488 INFO:  Result for test_ME: 
+1797098794.654535806 INFO:    Passed. 
+1797098794.658517979 INFO:  Result for test_MC: 
+1797098794.662484160 INFO:    Passed. 
+1797098794.666474778 INFO:  Result for check_poles: 
+1797098794.670356206 INFO:    Poles successfully cancel for 20 points over 20 (tolerance=1.0e-05) 
+1797098794.674488319 INFO: P0_uxg_ttxux 
+1797098794.678476323 INFO:  Result for test_ME: 
+1797098794.682443035 INFO:    Passed. 
+1797098794.686480545 INFO:  Result for test_MC: 
+1797098794.690561989 INFO:    Passed. 
+1797098794.694642743 INFO:  Result for check_poles: 
+1797098794.698610798 INFO:    Poles successfully cancel for 20 points over 20 (tolerance=1.0e-05) 
+1797098794.702556310 INFO: P0_uxu_ttxg 
+1797098794.706763228 INFO:  Result for test_ME: 
+1797098794.710618083 INFO:    Passed. 
+1797098794.714541783 INFO:  Result for test_MC: 
+1797098794.718603539 INFO:    Passed. 
+1797098794.722604338 INFO:  Result for check_poles: 
+1797098794.726625425 INFO:    Poles successfully cancel for 20 points over 20 (tolerance=1.0e-05) 
+1797098794.730675099 INFO: P0_gg_ttxgg 
+1797098794.734719572 INFO:  Result for test_ME: 
+1797098794.738641167 INFO:    Passed. 
+1797098794.742583903 INFO:  Result for test_MC: 
+1797098794.746556297 INFO:    Passed. 
+1797098794.750564840 INFO:  Result for check_poles: 
+1797098794.754676313 INFO:    Poles successfully cancel for 20 points over 20 (tolerance=1.0e-05) 
+1797098794.758718813 INFO: P0_gg_ttxuux 
+1797098794.762639716 INFO:  Result for test_ME: 
+1797098794.766640104 INFO:    Passed. 
+1797098794.770668506 INFO:  Result for test_MC: 
+1797098794.774665307 INFO:    Passed. 
+1797098794.778642920 INFO:  Result for check_poles: 
+1797098794.782647336 INFO:    Poles successfully cancel for 20 points over 20 (tolerance=1.0e-05) 
+1797098794.786687200 INFO: P0_gu_ttxug 
+1797098794.790940729 INFO:  Result for test_ME: 
+1797098794.794832656 INFO:    Passed. 
+1797098794.798791644 INFO:  Result for test_MC: 
+1797098794.802847670 INFO:    Passed. 
+1797098794.806850561 INFO:  Result for check_poles: 
+1797098794.810927318 INFO:    Poles successfully cancel for 20 points over 20 (tolerance=1.0e-05) 
+1797098794.814836929 INFO: P0_gux_ttxuxg 
+1797098794.818848469 INFO:  Result for test_ME: 
+1797098794.822814700 INFO:    Passed. 
+1797098794.826787524 INFO:  Result for test_MC: 
+1797098794.830786439 INFO:    Passed. 
+1797098794.834745677 INFO:  Result for check_poles: 
+1797098794.838863954 INFO:    Poles successfully cancel for 20 points over 20 (tolerance=1.0e-05) 
+1797098794.842725672 INFO: P0_ug_ttxug 
+1797098794.846662527 INFO:  Result for test_ME: 
+1797098794.850807385 INFO:    Passed. 
+1797098794.854797122 INFO:  Result for test_MC: 
+1797098794.858780497 INFO:    Passed. 
+1797098794.862756878 INFO:  Result for check_poles: 
+1797098794.866801141 INFO:    Poles successfully cancel for 20 points over 20 (tolerance=1.0e-05) 
+1797098794.870986597 INFO: P0_uu_ttxuu 
+1797098794.874942659 INFO:  Result for test_ME: 
+1797098794.878864715 INFO:    Passed. 
+1797098794.882849422 INFO:  Result for test_MC: 
+1797098794.886845221 INFO:    Passed. 
+1797098794.890833145 INFO:  Result for check_poles: 
+1797098794.894949377 INFO:    Poles successfully cancel for 20 points over 20 (tolerance=1.0e-05) 
+1797098794.898913414 INFO: P0_uc_ttxuc 
+1797098794.902837254 INFO:  Result for test_ME: 
+1797098794.906855947 INFO:    Passed. 
+1797098794.910836125 INFO:  Result for test_MC: 
+1797098794.914831463 INFO:    Passed. 
+1797098794.919007842 INFO:  Result for check_poles: 
+1797098794.922951761 INFO:    Poles successfully cancel for 20 points over 20 (tolerance=1.0e-05) 
+1797098794.926926599 INFO: P0_uux_ttxgg 
+1797098794.930898612 INFO:  Result for test_ME: 
+1797098794.934853792 INFO:    Passed. 
+1797098794.938917151 INFO:  Result for test_MC: 
+1797098794.943051970 INFO:    Passed. 
+1797098794.946950120 INFO:  Result for check_poles: 
+1797098794.950952801 INFO:    Poles successfully cancel for 20 points over 20 (tolerance=1.0e-05) 
+1797098794.954897040 INFO: P0_uux_ttxuux 
+1797098794.958932236 INFO:  Result for test_ME: 
+1797098794.962925199 INFO:    Passed. 
+1797098794.966969051 INFO:  Result for test_MC: 
+1797098794.970995259 INFO:    Passed. 
+1797098794.974952453 INFO:  Result for check_poles: 
+1797098794.978990333 INFO:    Poles successfully cancel for 20 points over 20 (tolerance=1.0e-05) 
+1797098794.982970461 INFO: P0_uux_ttxccx 
+1797098794.986963696 INFO:  Result for test_ME: 
+1797098794.991147870 INFO:    Passed. 
+1797098794.995067220 INFO:  Result for test_MC: 
+1797098794.999020276 INFO:    Passed. 
+1797098795.003006737 INFO:  Result for check_poles: 
+1797098795.006996144 INFO:    Poles successfully cancel for 20 points over 20 (tolerance=1.0e-05) 
+1797098795.011035657 INFO: P0_ucx_ttxucx 
+1797098795.015201656 INFO:  Result for test_ME: 
+1797098795.018959533 INFO:    Passed. 
+1797098795.023179146 INFO:  Result for test_MC: 
+1797098795.026971390 INFO:    Passed. 
+1797098795.031010563 INFO:  Result for check_poles: 
+1797098795.034949031 INFO:    Poles successfully cancel for 20 points over 20 (tolerance=1.0e-05) 
+1797098795.038764330 INFO: P0_uxg_ttxuxg 
+1797098795.042538739 INFO:  Result for test_ME: 
+1797098795.046376161 INFO:    Passed. 
+1797098795.050273138 INFO:  Result for test_MC: 
+1797098795.054477802 INFO:    Passed. 
+1797098795.058382244 INFO:  Result for check_poles: 
+1797098795.062286856 INFO:    Poles successfully cancel for 20 points over 20 (tolerance=1.0e-05) 
+1797098795.066834655 INFO: P0_uxu_ttxgg 
+1797098795.071276238 INFO:  Result for test_ME: 
+1797098795.075464410 INFO:    Passed. 
+1797098795.079485027 INFO:  Result for test_MC: 
+1797098795.083601921 INFO:    Passed. 
+1797098795.087766116 INFO:  Result for check_poles: 
+1797098795.092099430 INFO:    Poles successfully cancel for 20 points over 20 (tolerance=1.0e-05) 
+1797098795.096590138 INFO: P0_uxu_ttxuux 
+1797098795.101187203 INFO:  Result for test_ME: 
+1797098795.105498003 INFO:    Passed. 
+1797098795.109668430 INFO:  Result for test_MC: 
+1797098795.114007334 INFO:    Passed. 
+1797098795.118296412 INFO:  Result for check_poles: 
+1797098795.122391534 INFO:    Poles successfully cancel for 20 points over 20 (tolerance=1.0e-05) 
+1797098795.127103020 INFO: P0_uxu_ttxccx 
+1797098795.130974338 INFO:  Result for test_ME: 
+1797098795.134939607 INFO:    Passed. 
+1797098795.139147157 INFO:  Result for test_MC: 
+1797098795.143147134 INFO:    Passed. 
+1797098795.147466891 INFO:  Result for check_poles: 
+1797098795.151466998 INFO:    Poles successfully cancel for 20 points over 20 (tolerance=1.0e-05) 
+1797098795.155554274 INFO: P0_uxc_ttxuxc 
+1797098795.159521828 INFO:  Result for test_ME: 
+1797098795.163304293 INFO:    Passed. 
+1797098795.167106917 INFO:  Result for test_MC: 
+1797098795.171341469 INFO:    Passed. 
+1797098795.175198659 INFO:  Result for check_poles: 
+1797098795.179170612 INFO:    Poles successfully cancel for 20 points over 20 (tolerance=1.0e-05) 
+1797098795.182964259 INFO: P0_uxux_ttxuxux 
+1797098795.186917945 INFO:  Result for test_ME: 
+1797098795.190722995 INFO:    Passed. 
+1797098795.194689387 INFO:  Result for test_MC: 
+1797098795.198587195 INFO:    Passed. 
+1797098795.202734237 INFO:  Result for check_poles: 
+1797098795.206682554 INFO:    Poles successfully cancel for 20 points over 20 (tolerance=1.0e-05) 
+1797098795.211662691 INFO: P0_uxcx_ttxuxcx 
+1797098795.216871172 INFO:  Result for test_ME: 
+1797098795.221489158 INFO:    Passed. 
+1797098795.225804055 INFO:  Result for test_MC: 
+1797098795.230468691 INFO:    Passed. 
+1797098795.234829638 INFO:  Result for check_poles: 
+1797098795.239205484 INFO:    Poles successfully cancel for 20 points over 20 (tolerance=1.0e-05) 
+1797098795.243444374 INFO:  
+1797098795.247604111 quit
+1797098795.251713240 INFO:  
+1797098795.255817839 launch in debug mode

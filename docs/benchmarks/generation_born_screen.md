@@ -55,3 +55,37 @@ Counters go to `g5bv_<pid>_log.txt` in each channel directory (kept with the cha
 - The saving is 5.2 node-ms x the share that reaches the new code x (1 - 1/ratio). The first two points of each FKS
   configuration and the configurations without a gluon parent stay scalar.
 - The gate is 1.4x on the time per point.
+
+## Result
+
+Job 63083843, one node, 38 minutes, 0.63 node-hours, shared with the second Born-cache variant
+(`generation_born_cache.md`). The build log shows the change applied (63 current definitions, 159 amplitudes, 179
+colour-flow statements). All runs of all packs succeeded. Counters: `results/generation-born-screen-2026-12-12/*.counters.json`
+(`born/bv_analyse.py`); LHE comparison: `lhe_compare.txt`.
+
+| Pack | Points that reach the new code | Result |
+|---|---|---|
+| check | 9,510,300 | 0 points with any output different, in all five outputs |
+| vec | 9,510,300 | 24 of 24 LHE files identical to the build without the change (job 63082413) |
+| time | 4,781,900 vector, 4,728,400 scalar | 0.311 ms against 0.475 ms per point: 1.53x |
+
+- The vector path gives the same outputs as `BORN`, bit for bit, on every point of the check pack, and the same events.
+- The ratio passes the gate of 1.4x and falls below the predicted range.
+- The scalar helicity loop takes 23.9% of the node CPU, 4.4 node-ms per event, against 5.2 for the Born matrix element of
+  `P0_gg_ttxgg` in the profile. The prediction of the share that reaches the new code, 70% to 90%, holds at 85%.
+- Saving: the difference of the times per point over all points of a pack is 1,561 s of CPU. Against the node CPU of
+  the pack with the vector path plus that saving, it is 8.3% of the node CPU, 1.53 node-ms per event of 18.5. Against
+  the node CPU of the build without the change in job 63082413, on another node, it is 8.0%, 1.48 node-ms.
+
+| Prediction | Low | Best guess | High | Measured |
+|---|---|---|---|---|
+| Points with an output different (check) | 0 | 0 | 0 | 0 |
+| LHE files different (vec) | 0 | 0 | 0 | 0 |
+| Time per point, scalar over vector | 1.8x | 2.1x | 2.6x | 1.53x |
+| Share that reaches the new code | 70% | 80% | 90% | 85% |
+| Saving, node-ms per event | 1.5 | 2.1 | 2.8 | 1.48 to 1.53 |
+
+The ratio is lower than predicted. The likely reasons, which the job did not measure separately: the currents run per lane without a
+cache, and the stores into `SAVEAMP`, the sums into `AMP2` and `JAMP2` and the colour sum of `ANS(2)` stay scalar. The
+next steps, if wanted, are the colour sum of `ANS(2)` in lanes (it starts from zero in each call of `BORN`) and a cache
+of the currents as in helicity reuse A.
