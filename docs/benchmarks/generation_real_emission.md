@@ -125,3 +125,13 @@ Job 63059538 ran the unchanged replay and the replay with prototype A alternatel
 - The real emission of these points takes 10.4% less time. Only `matrix_1.f` is changed; half of the points use the five other routines.
 - This is inside the expectation after the review (10 to 15%) and below the bound (20%).
 - With the real emission at 36% of the CPU of generation, this is 3.7% of generation, about 0.9 node-ms. This translation is an estimate: the replay runs one process on an idle core, the official layout fills both hardware threads of each core.
+
+### Surviving helicities
+
+A build that counts the calls of the helicity routine of `matrix_1.f` gives 64 to 65 calls per point after the first one, in channels 62 and 81. So about half of the 128 helicity combinations survive the filter of MadGraph, and the bound above, which assumed all 128, is too high for the share of reused currents. The measured saving already includes this.
+
+### All six routines of `P0_gg_ttxgg`
+
+With all six real-emission routines rewritten, the shadow build reused 107,528,863 currents over the 10,000 points, and none differed from a new computation in any component (`proto6/shadow6.txt`). All 10,000 results are identical to the recorded ones, in the shadow build and in the build with the tables alone.
+
+`apply_helreuse.py` applies the rewrite to every real-emission file of a process. The script accepts all 138 such files of the 28 subprocesses of the golden process. Only the routines of `P0_gg_ttxgg` were checked with recorded points; the comparison of event files covers the others.
