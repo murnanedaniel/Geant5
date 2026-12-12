@@ -22,7 +22,8 @@ trap 'rm -rf "${scr:?}"' EXIT   # only this is removed, never G5_SCRATCH
 [ ! -e "$out/pool_train.json" ] && [ ! -e "$out/timing.json" ] || stop "$out holds results of an earlier run"
 { git -C "$here" rev-parse HEAD; git -C "$here" status --short; } > "$out/commit.txt"
 I=/tmp/g5install PB=/tmp/g5build/bo-pgo4-plugin
-for p in "$I/bo-pgo3-g4" "$PB"; do [ ! -e "$p" ] || stop "$p is left from an earlier run"; done
+own=("$I/bo-pgo3-g4" "$I/bo-pgo3-dd4hep" "$I/bo-pgo3-dd4hepmt")   # what the two tars unpack; only these are removed at the end
+for p in "${own[@]}" "$PB"; do [ ! -e "$p" ] || stop "$p is left from an earlier run"; done
 mkdir -p $I
 common="-march=x86-64 -mtune=generic -fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt"
 plugin() { # plugin <install dir> <flags> <log>: against the Geant4 and DD4hep of the image, as in retrain_node.sh
@@ -30,6 +31,8 @@ plugin() { # plugin <install dir> <flags> <log>: against the Geant4 and DD4hep o
       export G5_CXX_FLAGS="$2" G5_LD_FLAGS="-Wl,-Bsymbolic-functions" G5_CMAKE_EXTRA="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON" G5_PLUGIN_BUILD_DIR=$PB
       inimage "$here/bench/plugin/build.sh" "$1" ) > "$3" 2>&1
 }
+[ "$( (tar -tf "$R_BUILD_TAR"; tar -tf "$R_MT_TAR") | cut -d/ -f1 | sort -u | paste -sd' ')" = "bo-pgo3-dd4hep bo-pgo3-dd4hepmt bo-pgo3-g4" ] \
+    || stop "the tars hold other folders than ${own[*]}"
 tar -xf "$R_BUILD_TAR" -C $I && tar -xf "$R_MT_TAR" -C $I || stop "unpacking the build"
 tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
 export G5_G4_PREFIX=$I/bo-pgo3-g4 G5_PRELOAD="$(ls $I/bo-pgo3-g4/lib/libG4*.so | paste -sd:):$tbb"
@@ -84,5 +87,5 @@ r = {"reference": v["R"], "new": v["N"], "new_minus_reference": diffs, "mean": s
 json.dump(r, open(d + "/timing.json", "w"), indent=1); print(json.dumps(r))
 P
 [ $? = 0 ] || stop "summary"
-rm -rf "$PB" "$I" /tmp/g5src/geant5-plugin
+rm -rf "$PB" "${own[@]}" /tmp/g5src/geant5-plugin
 stamp "done"
