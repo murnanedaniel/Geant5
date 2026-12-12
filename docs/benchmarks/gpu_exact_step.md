@@ -63,3 +63,34 @@ fails. All other intervals are unresolved. Keep all bins in the report. An unres
 
 Step comparisons alone cannot establish downstream agreement. Require the same interval test for every
 [downstream quantity](physics_gate.md) in paired full events under [decision 0005](../decisions/0005-physics-gate-design.md).
+
+## Implementation
+
+The programs are in `bench/gpu/exact`. The observer build uses the source of the pinned benchmark plugin
+(0386e72) with probes in the lean electron manager and the slab walk. The control uses the original binary.
+Both use PGO3 with the drop, the time limit, the readout window, both slab walks and the zero and constant field
+options. We keep worker zero, seed 3001, in a pool of 16 processes with 16 threads each. Every process reads the
+same golden inputs. The other workers do not increase the number of independent events.
+
+The recorder reads the residual interaction lengths and their mean free paths before the processes compete.
+It also reads the Urban range at entry, range factor, minimum step and first step flag. We save the length
+before the continuous processes act and the physical length after scattering in a separate reference file.
+The GPU only reads the input states, placements and tables.
+
+For each straight ray a second Geant4 navigator on the CPU finds the first surface and the placement across
+it. The GPU compares the proposed geometric length with this distance and selects the placement after the step.
+It limits lateral displacement in the local frame of a box or trapezoid. For other shapes it uses the remaining
+safety from the start of the step. The input check rejects any nonzero field. This gives the replay the benefit
+of free boundary searches. A shower calculation would need a navigator on the device.
+
+We use the device functions of G4HepEm (9127109) for the range and loss tables, Urban scattering, fluctuations,
+ionisation and bremsstrahlung. We call them separately to keep the single Geant4 step. Above the Urban limit
+we implement mixed Wentzel scattering using material terms from Geant4. We interpolate in log energy and
+evaluate the Mott ratio as a polynomial in the square root of one minus the scattering cosine. We sample the
+two annihilation photons in the pair rest frame. Each input has its own Philox stream. Each thread can write
+two daughters into fixed slots. Electronuclear interactions compete for the step and return to the hadronic
+engine at selection. The replay excludes their hadronic final states.
+
+These choices need validation. In particular the stepping tables and the interpolation in the Wentzel branch,
+the recoil mass from the element and the displacement near a surface can change the distributions.
+A cost measurement alone establishes no statistical agreement.
