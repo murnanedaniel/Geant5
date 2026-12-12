@@ -231,6 +231,11 @@ check("writer: element metadata hidden in the arrays does not reach the file", s
 nn = one([5]); nn = nn.cast(nn.schema.set(0, nn.schema.field(0).with_nullable(False)))
 snn = v2.to_v2(nn, POS)
 snn = snn.set_column(0, snn.schema.field(0), pa.nulls(1, pa.uint32()))
+check("writer refuses: null in a field the published schema declares not nullable", refused(nn.set_column(0, nn.schema.field(0), pa.nulls(1, pa.uint32()))) is not None)
+nl = one([5]); fe = nl.schema.field("energy")
+nl = nl.cast(nl.schema.set(3, fe.with_type(pa.list_(fe.type.value_field.with_nullable(False)))))
+nl = nl.set_column(3, nl.schema.field(3), pa.ListArray.from_arrays([0, 1], pa.array([None], F32), type=nl.schema.field(3).type))
+check("writer refuses: null element in a list whose elements are declared not nullable", refused(nl) is not None)
 check("reader refuses: null in a field the published schema declares not nullable", raises(lambda: v2.from_v2(snn, POS)))
 check("reader: two one-cell events unchanged", same(two, v2.from_v2(s2, POS)))
 ob = lambda x: v2._ordered(np.array([x], np.float32).view(np.uint32))[0]

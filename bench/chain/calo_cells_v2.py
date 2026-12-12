@@ -191,6 +191,8 @@ def _lookup(pos, cid):
 def to_v2(t, pos):
     """Published calo_cells table -> stored table. Refuses (Unsupported) what it cannot store exactly."""
     check_schema(t.schema)
+    for f, c in zip(t.schema, t.columns):     # nulls where the published schema forbids them would not read back
+        _check_nullable(f, c)
     pos = _positions(pos)
     cells = _list(t["cell_id"])
     co = _offsets(cells)
