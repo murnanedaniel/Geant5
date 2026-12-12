@@ -88,7 +88,7 @@ The census ran on 16 x 16 x 16 events. It counted 545 million e- and e+ steps in
 | 20 | 82.2% | 85.6% |
 | 50 | 95.0% | 96.3% |
 
-The paths do not see the branches inside the multiple scattering and the fluctuations, so the code paths are more than these. The census gives 1.1 million steps per event in regions named ECal or HCal, the step pass 2.4 million in calorimeter volumes, so part of the calorimeters falls under other region names. The table above holds all e- and e+.
+The paths do not see the branches inside the multiple scattering and the fluctuations, so the code paths are more than these. The census gives 1.1 million steps per event in regions named ECal or HCal, the step pass 2.4 million in calorimeter volumes, because the census counted only regions whose names start with ECal or HCal and missed the absorber regions of the electron drop, `G5AbsorberECal` and `G5AbsorberHCal`. The census code counts them since commit 6e552f0. The table above holds all e- and e+.
 
 Share of decisions closer to a tie than a relative margin (for table bins: the distance of ln E to the edge of its bin):
 
