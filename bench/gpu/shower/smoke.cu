@@ -30,6 +30,8 @@ Models importModels(fs::path directory, fs::path geometry, fs::path alignment) {
   std::ifstream gamma(geometry.string()+".gamma",std::ios::binary);
   auto g=take<GammaHeader>(gamma,1).front();
   require(g.magic==gammaMagic,"gamma version");
+  static_assert(exact::electronMassMeV==kElectronMassC2);
+  require(g.pairBoundary==2*exact::electronMassMeV,"Geant4 electron mass differs from device");
   auto mats=take<GammaMaterial>(gamma,g.materials);
   auto atoms=take<Atom>(gamma,g.atoms);
   auto shells=take<Shell>(gamma,g.shells);
