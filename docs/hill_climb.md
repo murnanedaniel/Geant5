@@ -24,6 +24,7 @@ other rows are imported from earlier ColliderML studies, with the timing convent
 | Event generation, the same with `-march=znver3` and no fused multiply-add | 27.1 | measured, identical where compared: 280,000 parton records as printed against the `-O3` build on one node, and another 280,000 against the default build. On the other node the `-O3` reference lost its shower, consistent with a damaged download of a PDF set | 132,752 events per node-hour, two nodes, one wave each, 70 GiB summed RSS; the `-O3` build on the first node 28.8 against 27.5 ([profile](benchmarks/generation_profile.md#build-without-fused-multiply-add)) |
 | Event generation, the same build with 24 runs per node | 26.4 | measured, 560,000 parton records identical as printed in the 32 runs whose seeds both layouts share. The extra 8 runs per node have no counterpart | 136,274 events per node-hour, the same two nodes, one wave each, 98 GiB summed RSS ([profile](benchmarks/generation_profile.md#24-concurrent-runs)) |
 | Event generation, the same with repeated Born matrix elements copied | 23.5 | measured, all 840,000 parton records identical as printed to the build without the copies, 24 runs on each of two nodes | 153,098 events per node-hour, one wave on each node, 100 GiB summed RSS; without the copies 26.9 on the same nodes ([page](benchmarks/generation_born.md)) |
+| Event generation, the same with currents reused across helicities in the real emission (helicity reuse A) | 22.4 | measured side by side, all 48 LHE files identical as printed with and without A and to job 62992446, 24 runs on each of two nodes. The figure is 23.51 less the measured saving of 4.9% (1.15 node-ms) | job 63066675: 22.5 with A and 23.7 without on the same nodes, packs in opposite order ([page](benchmarks/generation_real_emission.md#result)) |
 | Geant4, as shipped | 258 | measured | 13,963 events per node-hour, 16 x 8 threads, long run, start-up and exit included |
 | Geant4, three exact speedups together | 241 | measured, bit-identical to stock | 14,930 events per node-hour, long run; stock in the same job 258.2 ([combined](benchmarks/exact_combined.md)) |
 | Geant4, exact speedups with link-time optimisation and profile guidance | 196 | measured, bit-identical to stock on the gate events | 18,337 events per node-hour, long run; combined exact build in the same job 244.7 ([build](benchmarks/build_level.md)) |
@@ -86,6 +87,7 @@ With repeated Born matrix elements copied in the generator, which keeps its even
 With a compiler profile trained on today's options and the constant field in the solenoid, both bit-identical to a reference in the same job, it is 126.3, 3.5 times the budget.
 With events handed out to the threads one at a time, also bit-identical, it is 124.6, again 3.5 times the budget.
 With the electron drop of decision 0012 and a compiler profile trained with it, it is 120.6, 3.4 times the budget.
+With currents reused across helicities in the real emission of the generator, which keeps its events, it is 119.5, 3.3 times the budget.
 
 The step to 133.7 is of another kind. Up to 158.4, the output of Geant4 holds the same hits as stock Geant4. From 133.7 on it isn't identical to stock any more: late hits and late truth particles are missing by definition, and stopped tracks change the
 random numbers of later ones. The changed and unchanged stages after Geant4 write byte-identical published files from files with the window too ([page](benchmarks/after_geant4_window.md)). The files of Geant4 are 21% smaller with it.
@@ -96,10 +98,10 @@ In one-thread processes of the earlier build it saves 3.64 ± 0.11% of the CPU t
 
 | Packed chain today | node-ms per event |
 |---|---|
-| Generation, process rebuilt with Ninja, `-O3 -march=znver3` without fused multiply-add, repeated Born matrix elements copied, 24 runs per node | 23.5 |
+| Generation, process rebuilt with Ninja, `-O3 -march=znver3` without fused multiply-add, repeated Born matrix elements copied, currents reused across helicities in the real emission, 24 runs per node | 22.4 |
 | Geant4: three exact speedups, link-time optimisation, profile guidance, TLS preload, name order, TBB allocator, 16 x 16 threads, slab walk, track arrays, lean step loop, zero-field driver, constant field in the solenoid, new compiler profile, pinned processes, events handed out one at a time, limit on late tracks with the 25 ns readout window, electron drop with its own compiler profile | 83.6 |
 | Stages after Geant4, changed code, new particle writer, faster tables; on files without the limit and the window, from scratch | 13.5 |
-| Total (sum of separate measurements) | 120.6 |
+| Total (sum of separate measurements) | 119.5 |
 
 The stages after Geant4 were timed in job 62967900, as one chain on one node without dropping cached pages. The sum is 13.47 from unrounded times. Only one such run
 exists, and two earlier chains differed by 0.9 from each other. The same chain with the cache drop gave 13.27 later, on another node.
@@ -151,6 +153,15 @@ The line before it is the limit and the window. Without both lines Geant4 keeps 
 `--pin compact` gives each process 8 cores with both hardware threads. The default, `--pin auto`, does the same for this layout.
 
 Disk: 1.76 MB per event as written today, about 1.0 MB as a lossless compact copy.
+
+The official generation builds the process `ttbar_fxfx_pr9_ninja.tgz` once per node with `bench/generation/official.plan`. Its build step recompiles the process with `-O3 -march=znver3 -ffp-contract=off`, and its plan lines `#borncache official` and `#helreuse official` set `G5_BORN_CACHE=1` and `G5_HELREUSE=1` for `gen_build_process.sh flags`. These apply `gen_born_cache.py` (the Born copies) and `real/apply_helreuse.py` (helicity reuse A) before the compilation. Then 24 runs of 17,500 events share the node:
+
+```bash
+G5_REPO_DIR=<checkout> G5_PDFSET_DIR=<directory with the PDF set> sbatch -A m4958 -C cpu -q regular -N 1 --exclusive \
+    bench/jobs/generation_followup_job.sh official.plan <result dir>
+```
+
+Without the line `#helreuse official` the plan builds the process of the row before, 23.5 node-ms.
 
 ## The ledger convention
 
