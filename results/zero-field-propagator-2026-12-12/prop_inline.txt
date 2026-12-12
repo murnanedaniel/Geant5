@@ -1,0 +1,10 @@
+samples 149510
+propagator: own code 2808 samples, 1.50 node-ms
+  own line        1169   41.6%  0.63 node-ms
+  other inlined    864   30.8%  0.46 node-ms
+  copy             775   27.6%  0.41 node-ms
+locator: own code 1060 samples, 0.57 node-ms
+  copy             488   46.0%  0.26 node-ms
+  other inlined    380   35.8%  0.20 node-ms
+  own line         192   18.1%  0.10 node-ms
+copies of the field track, both classes: 1263 samples, 0.68 node-ms

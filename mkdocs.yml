@@ -30,7 +30,8 @@ nav:
   - "GPU transport: step ceiling": benchmarks/gpu_step_ceiling.md
   - "GPU transport: the rest of Geant4": benchmarks/rest_of_geant4.md
   - "Calorimeter non-EM and navigation by region": benchmarks/calo_nonem_and_navigation.md
-  - "Relocation misses in the ECal": benchmarks/relocation_misses.md
+  - "Relocation misses in the ECal: stopped": benchmarks/relocation_misses.md
+  - "Propagator in zero field: stopped": benchmarks/zero_field_propagator.md
   - CLHEP with the build flags of the stack: benchmarks/clhep.md
   - Hit order and heap addresses: benchmarks/hit_order.md
   - Truth to the calorimeter entry: benchmarks/calo_truth.md
