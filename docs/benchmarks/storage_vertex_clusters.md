@@ -41,7 +41,7 @@ The vertex and cluster figures come from a run of the probe script on 16 events 
 
 ## Window and electron drop
 
-The probe cannot measure the ratio with window and drop on the new layouts. No published files with window and drop are left: job 63061524 removed its outputs after its checks, and making new ones needs the Geant4 chain.
+The ratio with window and drop is unmeasured on the new layouts, and the probe cannot measure it. No published files with window and drop are left: job 63061524 removed its outputs after its checks, and making new ones needs the Geant4 chain.
 
 ## Probe
 
