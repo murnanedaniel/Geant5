@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # One node: the census of recurring e- and e+ step sequences (docs/benchmarks/shower_programmes.md), with the official build and options.
 #   programmes_node.sh <result dir>
-# Two pools of the same S_EVENTS events with a seed per event: official, and official with --electron-programmes. The census must not
+# Two pools of the same S_EVENTS events with a seed per event: official, and official with the electron manager in mode census and
+# --electron-programmes (job 63037505 ran the census in mode lean). The census must not
 # change the events: the two are compared bit for bit. The plugin is kept in <result dir>/plugin. Event files stay on the node.
 set -uo pipefail
 res="${1:?result dir}"; here="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"; [ ! -e "$res/code.txt" ] || { echo "$res is used"; exit 2; }
@@ -54,7 +55,7 @@ stamp "plugin built, mismatch warnings: $(grep -c "coverage-mismatch\]" "$res/bu
 tar -xf "$S_TAR" -C "$I" && tar -xf "$S_MT_TAR" -C "$I" || stop "unpacking"
 common=(--input "$G5_INPUT" --seed 118701 --keep-output)
 pool official "$n" "${common[@]}" "${official[@]}"; fingerprint official
-pool prog "$n" "${common[@]}" "${official[@]}" "--steering-arg=--electron-programmes" "--steering-arg=$scr/prog_out"; fingerprint prog; same official prog "$events"
+pool prog "$n" "${common[@]}" "${official[@]}" "--steering-arg=--electron-manager" "--steering-arg=census" "--steering-arg=--electron-programmes" "--steering-arg=$scr/prog_out"; fingerprint prog; same official prog "$events"
 grep -h "G5_PROGRAMMES" "$scr/prog"/w*/log.txt > "$res/programmes.txt"; [ "$(grep -c "G5_PROGRAMMES e-" "$res/programmes.txt")" -ge "$procs" ] || stop "no census lines"
 inimage python3 "$here/bench/gate/programmes_bound.py" "$res" "$scr/prog_out" --json "$res/bound.json" > "$res/bound.txt" 2>&1 || stop "bound: $(tail -1 "$res/bound.txt")"
 cat "$res/bound.txt"
