@@ -6,7 +6,7 @@
 RAW and INL are the stacks of one perf recording without and with inline frames, as cascade_replay_profile.sh writes them
 (pool_raw.txt.xz and pool_inl.txt.xz); the two files hold the same samples in the same order. A sample is own code of a class when
 the leaf of RAW, the function that ran, is a member of G4PropagatorInField or G4MultiLevelLocator. Its inline chain in INL, from
-the leaf up to that member, tells which inlined function ran. Copies of the field track are the copy constructor and operator= of
+the leaf up to that member, tells which inlined function ran. A sample counts as a copy when any function of that chain is one of the copy constructor and operator= of
 G4FieldTrack and operator= of G4ChargeState. node-ms are shares of all samples times 80.
 """
 import collections, lzma, re, sys
@@ -44,8 +44,14 @@ def main():
             if not r[0].startswith(t):
                 continue
             own[k] += 1
-            leaf = name(i[0])
-            by[k]["copy" if COPY.match(leaf) else "own line" if leaf.startswith(t) else "other inlined"] += 1
+            chain = []
+            for f in i:
+                chain.append(name(f))
+                if f.startswith(t):
+                    break
+            leaf = chain[0]
+            copy = any(COPY.match(f) for f in chain)
+            by[k]["copy" if copy else "own line" if leaf.startswith(t) else "other inlined"] += 1
     print("samples %d" % n)
     for k in CLASSES:
         print("%s: own code %d samples, %.2f node-ms" % (k, own[k], own[k] / n * 80))

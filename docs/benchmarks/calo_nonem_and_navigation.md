@@ -158,8 +158,8 @@ Both targets were stopped on 2026-12-12, before any timing:
 
 | Target | Bound on the removable part, node-ms per event | Page |
 |---|---|---|
-| 1, propagator in zero field | at most 0.68 to 0.80 over all regions: the copies of the field track, of which several have to stay | [design and stop](zero_field_propagator.md) |
-| 2, relocation | at most 1.18 over all regions and planes; about 0.5 at ECal planes inside a layer, with two Geant4 functions patched | [misses and design](relocation_misses.md) |
+| 1, propagator in zero field | a subset of the locator's own code, 0.57 to 0.68 over all regions | [design and stop](zero_field_propagator.md) |
+| 2, relocation | at most 1.07 at ECal planes; about 0.5 estimated, with two Geant4 functions patched | [misses and design](relocation_misses.md) |
 
 Both bounds come from the saved stacks of job 63038485, with inline frames. The limits above count whole frames, and most of their time is in
 code an exact change keeps. For target 2 the cause of the misses was found in 16 events, and the prediction written before that run failed on

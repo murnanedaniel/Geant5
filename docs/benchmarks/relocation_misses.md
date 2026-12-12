@@ -1,7 +1,7 @@
 # Plane exits in the ECal where the next volume is not the neighbour
 
-WP6, 2026-12-12. Status: stopped after the design, with no job for the rule: at most about 0.5 node-ms per event is removable at
-ECal planes inside a layer ([size](#size)). Target 2 of [navigation by region](calo_nonem_and_navigation.md#exact-navigation-targets): the relocation after a step in the
+WP6, 2026-12-12. Status: stopped after the design, with no job for the rule: at most 1.07 node-ms per event, and about 0.5 by an
+estimate, is removable at ECal planes inside a layer ([size](#size)). Target 2 of [navigation by region](calo_nonem_and_navigation.md#exact-navigation-targets): the relocation after a step in the
 calorimeters, at most 2.40 node-ms per event. A rule that takes the next volume from the stack of slices needs the cause of the misses of
 the [shadow test](electron_step.md#shadow-test-result) first.
 
@@ -158,16 +158,16 @@ with the stock code at first. Their share of the exits was not logged.
 ### Size
 
 The saved stacks of job 63038485 (official build, all regions, resolved with inline frames by job 63059903) put 2.43 node-ms per event
-under `LocateGlobalPointAndSetup`. Of that, 1.25 is in code the fast path keeps: the voxel location, the transforms and the history.
-The other 1.18 holds the `Inside()` calls, the surface check, the daughter loop and the function's own lines, some of which the fast path
-also keeps (the flags). So 1.18 node-ms is an upper bound of the removable part over every region and every plane.
+under `LocateGlobalPointAndSetup`. The voxel location, the transforms and the history take 1.17 of that, but the fast path keeps only part
+of them: the daughter loop also adds a history level and a transform for each daughter it rejects, and the fast path skips those. So the
+stacks give no bound tighter than the whole locate.
 
-The fast path covers only planes inside an ECal layer. In the context pass the ECal holds 1.07 node-ms of the locate. If the ECal had the
-same removable fraction as the whole, about 0.5 node-ms would be removable; that is an estimate, since the saved stacks carry no region.
-It lies below the 0.8 node-ms at which target 1 stopped.
+The fast path covers only planes inside an ECal layer, so its upper bound is the 1.07 node-ms of the locate that the context pass puts in
+the ECal. The removable fraction of it was not measured; if it matched the roughly half of the whole that lies outside the voxel location,
+transforms and history, about 0.5 node-ms would be removable. The stop rests on that estimate.
 
 | | Target 1, propagator | Target 2, this rule |
 |---|---|---|
-| removable part, node-ms | at most 0.68 to 0.80, all regions; stopped ([design](zero_field_propagator.md)) | at most 1.18 over all regions and planes; about 0.5 at ECal planes inside a layer |
+| removable part, node-ms | a subset of the locator's own code, 0.57 to 0.68; stopped ([design](zero_field_propagator.md)) | at most 1.07 at ECal planes; about 0.5 estimated, fraction not measured |
 | patch | copies in the locator, at most | `G4Navigator::LocateGlobalPointAndSetup`, a snapshot for the shadow, and a flag set in `G4Transportation::PostStepDoIt` |
 | risk to the bits | not shown | every member in the snapshot has to match |

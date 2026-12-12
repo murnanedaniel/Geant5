@@ -50,7 +50,7 @@ The first version listed four changes. Three do not hold:
 3. `RefreshIntersectionLocator` (line 219) sets four values in the locator at every step. A field manager can change its chord finder or
    its intersection tolerance between steps through its configuration, so the call stays.
 
-What is left is in the locator. Its copies of the first approximation and of the sub-step start (lines 130 to 136) are overwritten before
+What is left is in the locator. Its copies of the first approximation (from line 130) and of the sub-step start (line 245) are overwritten before
 they are read. The two end points A and B are read and changed, and the eleven intermediate tracks of the locator keep values between calls,
 so those stay.
 
@@ -74,21 +74,23 @@ inlined function that ran (`results/zero-field-propagator-2026-12-12/prop_inline
 
 | Own code, all regions | Samples | node-ms per event |
 |---|---|---|
-| propagator: copies of the field track | 775 | 0.41 |
-| propagator: other inlined code | 864 | 0.46 |
+| propagator: copies of the field track | 911 | 0.49 |
+| propagator: other inlined code | 728 | 0.39 |
 | propagator: its own lines | 1,169 | 0.63 |
-| locator: copies of the field track | 488 | 0.26 |
-| locator: other inlined code | 380 | 0.20 |
+| locator: copies of the field track | 654 | 0.35 |
+| locator: other inlined code | 214 | 0.11 |
 | locator: its own lines | 192 | 0.10 |
+| locator, all own code | 1,060 | 0.57 |
 
-The copies are the copy constructor and `operator=` of `G4FieldTrack` and `operator=` of `G4ChargeState`. Everything else is arithmetic,
-accessors and branches, which an exact patch keeps. So the removable part is at most the copies: 0.68 node-ms per event over all 149,510
-samples. The context pass, on a frame-pointer rebuild, puts 2.44 node-ms in the two classes against 2.07 here. At its scale the copies
-would come to 0.80.
+A sample counts as a copy when the copy constructor or `operator=` of `G4FieldTrack`, or `operator=` of `G4ChargeState`, appears anywhere
+in its inline chain. Everything else is arithmetic, accessors and branches, which an exact patch keeps. All copies together come to
+0.84 node-ms per event over all 149,510 samples. The context pass, on a frame-pointer rebuild, puts 2.44 node-ms in the two classes against
+2.07 here, and at its scale the copies would come to 0.99. That alone does not put the target below 0.8.
 
-Even that bound counts every copy, and the first review keeps several of them: `OriginalState`, both destinations of the end state, the two
-end points of the locator and its intermediate tracks. The removable part is therefore below the 0.8 node-ms at which target 1 stops, and
-no job was run for it. A line profile at about 0.05 node-hours would split the copies by source line, if an exact figure is wanted.
+After the first review no candidate is left in the propagator: `OriginalState` and both destinations of the end state stay, and the
+other copies there (the working state, the sub-step start, the intersection point) are read later in the call. No change to them is
+proposed. What is left is in the locator, whose whole own code takes 0.57 node-ms here and 0.68 in the context pass. The removable part is a
+subset of that, below the 0.8 node-ms at which target 1 stops, and no job was run for it. A line profile at about 0.05 node-hours would split the copies by source line, if an exact figure is wanted.
 
 ## State for short and zero steps
 
