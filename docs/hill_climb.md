@@ -116,7 +116,7 @@ The same jobs gave 20.6 without the new writer and allocator, and the published 
 left out, the cache drop included. About 6 of the step from 25.1 comes from the writer and allocator, and the rest was already there in the reference chain of these jobs. The writer is a preloaded library until the tracking image holds it. The figure of 25.1 is from job 62938932, which didn't drop
 the cached pages between stages ([repeat](benchmarks/chain_repeat.md)).
 
-The Geant4 figure of 82.4 is 83.6 less the mean saving of 2,048 events per process with chunks, 1.18 on three nodes ([chunked output](benchmarks/chunked_output.md#decision)). The 83.6 is the mean of two long runs with pinned processes, one on each node, which gave 84.1 and 83.2 ([electron drop](benchmarks/drop_profile.md)). The official setting before it gave 88.4 in the same jobs.
+The Geant4 figure of 82.4 is 83.6 less the mean saving of the chunked output on three nodes ([chunked output](benchmarks/chunked_output.md#decision)). The 83.6 is the mean of two long runs with pinned processes, one on each node, which gave 84.1 and 83.2 ([electron drop](benchmarks/drop_profile.md)). The official setting before it gave 88.4 in the same jobs.
 Side by side the step is 4.8: 4.3 from the drop and 0.45 from the new build. The step from 87.6 is smaller, 4.0, because of the difference between jobs. On one node the official setting took 1.5% more than its figure of 87.6. All arms were slower there by about the same amount, and the project lead accepted the run.
 
 The official figure before was 87.6, from runs with 87.7 and 87.6 ([single events](benchmarks/single_events.md)). The official setting before it gave 89.0 in the same jobs.
