@@ -4,6 +4,7 @@
 #   1. the compact copy of all tables with the per-column choice at zstd level 9 (compact_copy.py --choose), as the reference
 #   2. the position table from DD4hep for the cell ids of these chunks, with the share of bit-identical positions per detector
 #   3. calo_cells in the new layout, with the per-column choice at level 9, read back and compared with the published table
+#   4. truth/particles in the layout of particles_v2.py, the same way, and the total of all tables with both new layouts
 # Output goes to G5_PROBE_OUT and is removed after the checks; on a failed check it is kept and the job stops.
 #   calo_probe_role.sh <result dir>   (a role of bench/jobs/wp8_job.sh)   G5_DRYRUN=1: input checks and two container starts (event ids, imports)
 res="${1:?result dir}"; mkdir -p "$res"; dry=""; [ "${G5_DRYRUN:-0}" != 1 ] || dry=1
@@ -21,7 +22,7 @@ P
 inimage python3 "$here/published_rows.py" "$SRC" --events "$EVENTS" | tee "$res/rows.txt" || { echo "input tables or event ids not as expected"; exit 1; }
 echo "input $SRC: $EVENTS events in $CHUNKS chunks per table; output under $O; code $G5_GIT_COMMIT" | tee "$res/inputs.txt"
 if [ -n "$dry" ]; then
-    inimage python3 -c "import sys; sys.path.insert(0, sys.argv[1]); import calo_cells_v2, calo_probe, compact_copy; import ROOT; from dd4hep import Detector; print('imports ok')" "$here"; exit $?
+    inimage python3 -c "import sys; sys.path.insert(0, sys.argv[1]); import calo_cells_v2, calo_probe, compact_copy, particles_v2, storage_total; import ROOT; from dd4hep import Detector; print('imports ok')" "$here"; exit $?
 fi
 mkdir -p "$O" || exit 1
 fail() { echo "FAILED: $*, output kept in $O"; exit 1; }
@@ -35,5 +36,11 @@ inimage python3 "$here/calo_cells_v2.py" positions "${G5_PROBE_COMPACT:-/opt/odd
 stamp "calo_cells in the new layout, level 9"
 inimage python3 "$here/calo_probe.py" "$SRC/reco/calo_cells" "$O/positions.parquet" "$O/v2" --result "$res/calo_v2.json" --events "$EVENTS" \
     --rows-per-file $((EVENTS / CHUNKS)) --level 9 --procs "$CHUNKS" | tee -a "$res/summary.txt" || fail "calo_cells v2"
-rm -rf "$O/v2" "$O/positions.parquet"; rmdir "$O" || fail "$O not empty"
+rm -rf "$O/v2" "$O/positions.parquet"
+stamp "truth/particles in the new layout, level 9"
+inimage python3 "$here/calo_probe.py" "$SRC/truth/particles" - "$O/pv2" --layout particles --result "$res/particles_v2.json" --events "$EVENTS" \
+    --rows-per-file $((EVENTS / CHUNKS)) --level 9 --procs "$CHUNKS" | tee -a "$res/summary.txt" || fail "truth/particles v2"
+rm -rf "$O/pv2"; rmdir "$O" || fail "$O not empty"
+inimage python3 "$here/storage_total.py" "$res/compact_ref.json" "$res/calo_v2.json" "$res/particles_v2.json" > "$res/total.txt" || fail "total"
+tail -1 "$res/total.txt" | tee -a "$res/summary.txt"
 stamp "done"
