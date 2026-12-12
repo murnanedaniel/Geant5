@@ -32,6 +32,8 @@ The census ran on 256 ttbar events of run 1187, one per thread of a node, with t
 | of which an electron rule could know at birth, range | 0.02% | 0.02 |
 | of which an electron rule could know at birth, twice the range | 0.02% | 0.02 |
 
+The rule rows count only the roots of maximal invisible subtrees, so an electron inside a larger invisible subtree is not counted again.
+
 The node-ms apply the share to the 83.6 node-ms of the whole Geant4 stage, so they are upper bounds. The tracks hold 95% of the CPU time of the event loop in the same pool. The census adds 4.7% to that CPU time, and its events are bit-identical to those without it.
 
 The rule reaches 0.02 node-ms, far below the 1 node-ms of the rule above. Stop.
@@ -137,7 +139,7 @@ The table is particle, region, energy bin and distance to the nearest sensitive 
 | Truth tracks lost | 20 of 511,133 |
 | Removed share with the calorimeter limits alone | 5.6% (+4.4 node-ms) |
 
-The trees and the MLP rank tracks by the probability that a track is invisible. Among the tracks with the highest scores there is a lost truth track or deposit before any time is removed, so the removed time stays near zero. Pre-filters on test 1187 (`model.txt`):
+The trees and the MLP rank tracks by the probability that a track is invisible. Among the tracks with the highest scores there is a lost truth track or deposit before any time is removed, so on the pre-filtered tracks the removed time stays near zero. The MLP on all tracks is the exception: on test 1187 it removes 1.95% of track time at the 0.01% limit and 3.19% at 0.03%. Its estimated cost is larger than either, so the net is a loss. Pre-filters on test 1187 (`model.txt`):
 
 | Pre-filter | Share of tracks | Invisible time of the roots it passes, share of all track time |
 |---|---|---|
@@ -146,7 +148,7 @@ The trees and the MLP rank tracks by the probability that a track is invisible. 
 | Photons and neutrons above 3 MeV | 6.4% | 20.7% |
 | Any track above 10 MeV | 5.7% | 11.9% |
 
-On test 1187 the trees remove at most 0.03% of track time. On run 1186 the full tree removes 1.17% at the 0.03% limit, with a net loss of 11.5 node-ms. The decision costs in C++ are estimates scaled from the Python timing.
+On test 1187 the trees remove at most 0.03% of track time. On run 1186 the full tree removes 1.17% at the 0.03% limit, with a net loss of 11.4 node-ms. The decision costs in C++ are assumed operation counts (`invisible_model.py`, about 1 ns per comparison), not timings.
 
 The loss sits in all three thirds of depth and in all four calorimeters. At 0.01% the largest share of a third (2e-4 in one third on run 1186) is above the limit that holds for the whole calorimeter, so a limit per layer would be stricter. The net gain of the table is the same on both test sets within 0.1 node-ms.
 
@@ -162,7 +164,7 @@ Breakdown of the 54.1% of `cells.txt` by the birth of the track (`cells.txt`), a
 | Energy 0.3 to 3 MeV | 30.6% |
 | Born between 10 and 25.5 ns | 34.8% |
 | Born after 25.5 ns | 2.0% |
-| Born within 2 mm of a sensitive layer | 29.5% |
+| Born within 2 mm of a sensitive layer, outside it | 29.5% |
 | In cells of at least 1000 tracks whose time is at least 99% invisible | 10.9% |
 
 ### Review by Astra 6.3
@@ -221,7 +223,7 @@ If the truth loss fails, a rule that is aware of truth needs more than a new lab
 
 ### Result of the shadow run
 
-Verdict: STOP. Job 63062476 used 1 node for 29 minutes (`jobs.txt`). The frozen 0.01% point holds every loss except the cells that vanish below threshold. Net of the decisions, it saves about 0.4 node-ms. The 0.03% point would save more and fails on ECal cells above threshold.
+Verdict: STOP. Job 63062476 used 1 node for 29 minutes (`jobs.txt`). The frozen 0.01% point holds every loss except the cells that vanish (all their deposit in the window removed, at any energy). Net of the decisions, it saves about 0.4 node-ms. The 0.03% point would save more and fails on ECal cells above threshold.
 
 | Run | Value |
 |---|---|
@@ -279,16 +281,16 @@ In the ECal the last layer group holds the largest loss; the groups before it do
 
 In the HCal the layer groups agree within their errors. The middle group of the barrel is the exception, at 3.1e-4 ± 2.0e-4, with an error almost as large as the value. All groups and both points are in `shadow_loss.txt`.
 
-The lost truth particles, counted over the 1024 events:
+The lost truth particles, summed over both runs from `shadow_loss.json.gz` (the text summary lists only the 15 most frequent kinds of the two runs together):
 
 | Lost truth particles | 0.01% point | 0.03% point |
 |---|---|---|
-| Electrons with a tracker hit | 62 | 581 |
-| Charged pions with a calorimeter hit | 75 | 74 |
+| Electrons with a tracker hit | 63 | 581 |
+| Charged pions with a calorimeter hit | 75 | 75 |
 | Photons with a tracker hit | 24 | 67 |
 | Electrons and positrons with a calorimeter hit | 24 | 24 |
 | Muons with a calorimeter hit | 22 | 22 |
-| Other | 6 | 5 |
+| Other | 6 | 6 |
 | All | 214 | 775 |
 
 At the 0.01% point no kind holds most of the loss; at the 0.03% point electrons with a tracker hit hold three quarters. Lost tracker and muon hits:
@@ -301,12 +303,12 @@ At the 0.01% point no kind holds most of the loss; at the 0.03% point electrons 
 | Pixels | 0 | 6 |
 | All | 97 | 690 |
 
-The cost of the decisions comes from three pairs of pools on run 1184, official against decisions only, with no marking. Loop CPU goes up by 2.17%, the same in all three pairs. With about 1.0 million decisions per event, that is about 430 ns per decision. The removed share of track time was measured on the calibration events of run 1187 with the census timer, which reads high on short calls (see the slab jump page). No pool was timed with the kill, so the net numbers are estimates.
+The cost of the decisions comes from three pairs of pools on run 1184, official against decisions only, with no marking. Loop CPU goes up by 2.17%, the same in all three pairs; loop node-ms, from the wall time of the pools, go up by 2.52% ± 0.42%. With about 1.0 million decisions per event, that is about 430 ns per decision. The removed share of track time was measured on the calibration events of run 1187 with the census timer, which reads high on short calls (see the slab jump page). No pool was timed with the kill, so the net numbers are estimates.
 
 | | 0.01% point | 0.03% point |
 |---|---|---|
 | Removed share of track time | 2.80% | 5.09% |
-| Removed share of the loop, tracks at 95% of it | 2.66% | 4.84% |
+| Removed share of the loop, tracks at 95% of it | 2.66% | 4.83% |
 | Cost of the decisions, share of the loop | 2.17% | 2.17% |
 | Net share of the loop | 0.5% | 2.7% |
 | Net node-ms, of 83.6 | 0.4 | 2.2 |
