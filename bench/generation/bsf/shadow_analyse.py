@@ -2,7 +2,8 @@
 """Sums the counter files of shadow_patch.py over all runs.   shadow_analyse.py <runs dir> <out.json>"""
 import collections, glob, json, os, re, sys, tarfile
 runs, outp = sys.argv[1], sys.argv[2]
-cols = ["calls", "repeats", "result_differs", "split_differs", "g_differs", "nfks_differs", "g_differs_result_same"]
+cols = ["calls", "repeats", "result_differs", "split_differs", "g_differs", "nfks_differs", "g_differs_result_same",
+        "cpu_s", "cpu_repeat_s"]
 agg = collections.defaultdict(lambda: collections.Counter())
 nfiles = 0
 for tgz in sorted(glob.glob(os.path.join(runs, "run_*", "channel_logs.tgz"))):
@@ -12,8 +13,10 @@ for tgz in sorted(glob.glob(os.path.join(runs, "run_*", "channel_logs.tgz"))):
                 continue
             nfiles += 1
             d = os.path.normpath(m.name).split(os.sep)[1]
-            for l in tf.extractfile(m).read().decode().strip().split("\n")[1:]:
-                v = [int(x) for x in l.split()]
+            text = tf.extractfile(m).read().decode().strip().split("\n")
+            agg[d]["process_cpu_s"] += float(text[0].split()[-1])
+            for l in text[1:]:
+                v = [float(x) for x in l.split()]
                 for c, x in zip(cols, v[1:]):
                     agg[d][c] += x
 tot = collections.Counter()

@@ -8,7 +8,8 @@ compares, bit for bit, with that last call:
   the strong coupling G (COMMON /STRONG/) and NFKSPROCESS (which selects GOODHEL and IDEN).
 Counters per routine go to g5bsfs_<pid>_log.txt in the channel directory after every 500 calls:
   calls, repeats, repeats with a different result, with a different AMP_SPLIT_CNT, with a different G,
-  with a different NFKSPROCESS, with a different G but the same result.
+  with a different NFKSPROCESS, with a different G but the same result, and the CPU time (CPU_TIME, process CPU) of all
+  calls and of the repeated calls. The file starts with the CPU time of the process.
 The results of the calls are not touched.
 
     python3 shadow_patch.py <madgraph_process>
@@ -41,6 +42,7 @@ C     Screen B shadow check: before the colour-linked Born K.
       NFK(K) = NFKSPROCESS
       NCALL(K) = NCALL(K) + 1
       IF (K.GT.KMAX) KMAX = K
+      CALL CPU_TIME(C0)
       END
 
       SUBROUTINE G5BSS_T1(K,WGT)
@@ -51,7 +53,11 @@ C     Screen B shadow check: after the colour-linked Born K.
       DOUBLE PRECISION WGT
       LOGICAL RDIF, SDIF
       CHARACTER*40 FNAME
+      DOUBLE PRECISION C1
       INCLUDE 'g5bss.inc'
+      CALL CPU_TIME(C1)
+      TC(K) = TC(K) + (C1 - C0)
+      IF (REP) TCREP(K) = TCREP(K) + (C1 - C0)
       RDIF = TRANSFER(WGT,1_8).NE.TRANSFER(WK(K),1_8)
       SDIF = .FALSE.
       DO M=1,NSPLITORDERS
@@ -78,10 +84,11 @@ C     Screen B shadow check: after the colour-linked Born K.
       IF (MOD(NTOT, 500).EQ.0) THEN
         WRITE(FNAME,'(A,I0,A)') 'g5bsfs_', GETPID(), '_log.txt'
         OPEN(UNIT=97, FILE=FNAME, STATUS='REPLACE')
-        WRITE(97,'(A,I12,A,I4)') 'G5BSS calls ', NTOT, ' kmax ', KMAX
+        WRITE(97,'(A,I12,A,I4,A,F14.3)') 'G5BSS calls ', NTOT,
+     $    ' kmax ', KMAX, ' cpu_s ', C1
         DO I=1,KMAX
-          WRITE(97,'(I4,7I12)') I, NCALL(I), NREP(I), NRDIF(I),
-     $      NSDIF(I), NGDIF(I), NNFDIF(I), NGSAME(I)
+          WRITE(97,'(I4,7I12,2F16.6)') I, NCALL(I), NREP(I), NRDIF(I),
+     $      NSDIF(I), NGDIF(I), NNFDIF(I), NGSAME(I), TC(I), TCREP(I)
         ENDDO
         CLOSE(97)
       ENDIF
@@ -93,12 +100,14 @@ INC = """C     Screen B shadow check (shadow_patch.py)
       PARAMETER (MAXK=64)
       INTEGER*8 NCALL(MAXK), NREP(MAXK), NRDIF(MAXK), NSDIF(MAXK),
      $  NGDIF(MAXK), NNFDIF(MAXK), NGSAME(MAXK), NTOT
-      DOUBLE PRECISION PK(0:3,16,MAXK), GK(MAXK), WK(MAXK)
+      DOUBLE PRECISION PK(0:3,16,MAXK), GK(MAXK), WK(MAXK), TC(MAXK),
+     $  TCREP(MAXK), C0
       DOUBLE COMPLEX SK(4,2,4,MAXK)
       INTEGER NFK(MAXK), KMAX
       LOGICAL REP, GDIF, NFDIF
-      COMMON /G5BSS/ PK, GK, WK, SK, NCALL, NREP, NRDIF, NSDIF, NGDIF,
-     $  NNFDIF, NGSAME, NTOT, NFK, KMAX, REP, GDIF, NFDIF
+      COMMON /G5BSS/ PK, GK, WK, TC, TCREP, C0, SK, NCALL, NREP,
+     $  NRDIF, NSDIF, NGDIF, NNFDIF, NGSAME, NTOT, NFK, KMAX, REP,
+     $  GDIF, NFDIF
 """
 
 
