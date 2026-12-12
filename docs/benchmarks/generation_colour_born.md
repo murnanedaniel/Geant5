@@ -121,19 +121,20 @@ Results are in `results/generation-colour-born-2026-12-12/shadow/` (`shadow.txt`
 | Repeated calls, all subprocesses | Count |
 |---|---|
 | All repeated calls | 13,152,551 |
-| Result or `AMP_SPLIT_CNT` different | 4,901 |
+| Result `WGT_COL` different | 4,901 |
+| `AMP_SPLIT_CNT` different (counted separately) | 4,901 |
 | `G` different | 4,901 |
 | `G` different but the result the same | 0 |
 | `NFKSPROCESS` different | 10,275,838 |
 
 - The counters are separate, so the table supports less than a joint count would. The result `WGT_COL` was
-  counted different exactly when `G` was different (the counter of the third row is 0, and both counts are 4,901).
-  `AMP_SPLIT_CNT` is counted in the same 4,901 together with the result; the job did not record how often it differed
-  on its own.
+  different exactly when `G` was different: no call had a different `G` and the same result, and both counts are
+  4,901. `AMP_SPLIT_CNT` was also different in 4,901 calls, but the job did not record which ones, so they may not
+  be the same calls.
 - The counters do not show how the 10,275,838 calls with a different `NFKSPROCESS` overlap with the 4,901 different
   outputs. `NFKSPROCESS` selects the helicity filter `GOODHEL` and the factor `IDEN`, which the job did not compare.
-  At most 4,901 of these calls gave a different output, so at least 10,270,937 gave the same output with another FKS
-  configuration.
+  With another FKS configuration, at least 10,270,937 calls gave the same result. Since the two counts of different
+  outputs may not overlap, at least 10,266,036 calls are known to have given both outputs the same.
 
 The same run measured CPU time with `CPU_TIME`. The counter files cover 90% of the CPU of the node.
 
