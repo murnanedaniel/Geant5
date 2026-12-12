@@ -82,7 +82,7 @@ Ceilings of the routes named by the lead, from this profile:
   0.02 node-ms per event. This is the time of those frames in this profile, the most that removing them could save.
 - The Ninja reduction, 1.53 node-ms, is the one part above 1.5. This work identified no bit-identical route inside it;
   the profile cannot rule one out. A rebuild of `libninja` with other compiler flags is not pursued: other flags will
-  very likely change the bits, and even a 20% speed-up on 1.53 node-ms is about 0.3 node-ms, below the gate of 1.
+  very likely change the bits. Even a 20% speed-up of the reduction would save about 0.3 node-ms, below the gate.
 - The loop filter of MadLoop (`UseLoopFilter`, off) drops loops that a numerical check finds below a threshold. That
   gives no guarantee of the same bits.
 
