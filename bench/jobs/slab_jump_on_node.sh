@@ -2,7 +2,7 @@
 # One node: the jump of photons through the ECal slabs (docs/benchmarks/slab_jump.md), with the official build and options.
 #   slab_jump_on_node.sh <result dir>
 # Pools of the same S_EVENTS events with a seed per event: official and --slab-walk-jump, which must give the same events bit for bit;
-# then S_PAIRS pairs of timing pools without output, official and jump in turn. The plugin is kept in <result dir>/plugin.
+# then S_PAIRS pairs of timing pools (output written and deleted), official and jump in turn. The plugin is kept in <result dir>/plugin.
 # Event files stay on the node and are removed after their fingerprint.
 set -uo pipefail
 res="${1:?result dir}"; here="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"; [ ! -e "$res/code.txt" ] || { echo "$res is used"; exit 2; }
