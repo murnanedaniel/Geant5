@@ -57,8 +57,30 @@ def table(nev=12, perturb=True, sizes=None):
     per("pdg_id", lambda e: np.full(len(e[0]), 211, np.int64), I64)
     per("mass", lambda e: e[1], F32)
     per("energy", lambda e: e[2], F32)
-    for n in ("charge", "vx", "vy", "vz", "time"):
-        per(n, lambda e: r.normal(0, 1, len(e[0])).astype(np.float32), F32)
+    per("charge", lambda e: r.normal(0, 1, len(e[0])).astype(np.float32), F32)
+    # vertices from a small pool per event (repeats), with -0.0, NaN and a pair differing only in time
+    pools = []
+    for e in evs:
+        k = max(1, len(e[0]) // 3)
+        pool = r.normal(0, 1, (k + 2, 4)).astype(np.float32)
+        pool[0, 0] = -0.0
+        pool[1, 1] = np.nan
+        pool[-1, :3] = pool[0, :3]                                    # same x, y, z as entry 0, other time
+        pools.append(pool)
+    picks = [r.integers(0, len(p), len(e[0])) for p, e in zip(pools, evs)]
+    for k, n in enumerate(("vx", "vy", "vz", "time")):
+        cols[n] = pa.array([p[i, k] for p, i in zip(pools, picks)], type=pa.list_(F32))
+    # endpoints: half from the vertex pool of the event (an index), the rest new values (fix columns), one 0.0 against -0.0
+    ends = []
+    for p, i, e in zip(pools, picks, evs):
+        x = r.normal(0, 1, (len(e[0]), 3)).astype(np.float32)
+        use = r.random(len(e[0])) < 0.5
+        x[use] = p[r.integers(0, len(p), use.sum()), :3]
+        if len(x):
+            x[0] = [0.0, p[0, 1], p[0, 2]]                          # +0.0 where the table has -0.0: must not match
+        ends.append(x)
+    for k, n in enumerate(("endpoint_x", "endpoint_y", "endpoint_z")):
+        cols[n] = pa.array([x[:, k] for x in ends], type=pa.list_(F32))
     per("px", lambda e: e[3][0], F32)
     per("py", lambda e: e[3][1], F32)
     per("pz", lambda e: e[3][2], F32)
@@ -71,8 +93,9 @@ def table(nev=12, perturb=True, sizes=None):
         per(n, lambda e: np.zeros(len(e[0]), np.int32), pa.int32())
     per("parent_ids", lambda e: e[5], pa.list_(I64))
     per("daughter_ids", lambda e: e[6], pa.list_(I64))
-    for n in ("endpoint_x", "endpoint_y", "endpoint_z", "endpoint_px", "endpoint_py", "endpoint_pz"):
+    for n in ("endpoint_px", "endpoint_py", "endpoint_pz"):
         per(n, lambda e: r.normal(0, 1, len(e[0])).astype(np.float32), F32)
+    cols = {n: cols[n] for n, _ in v2.PUBLISHED}
     t = pa.table(cols).replace_schema_metadata({"schema_version": "x", "table": "truth/particles"})
     b = pa.BufferOutputStream()
     pq.write_table(t, b)
@@ -162,6 +185,30 @@ check("reader refuses: an extra metadata key", raises(lambda: v2.from_v2(s.repla
 check("reader refuses: a calo_cells schema key", raises(lambda: v2.from_v2(s.replace_schema_metadata({b"g5.calo_cells.schema": s.schema.metadata[v2.KEY]}))))
 raw = base64.b64decode(s.schema.metadata[v2.KEY])
 check("reader refuses: a changed schema stream", raises(lambda: v2.from_v2(s.replace_schema_metadata({v2.KEY: base64.b64encode(raw[:-8] + b"\xff" * 8)}))))
-check("reader refuses: a stored column dropped", raises(lambda: v2.from_v2(s.drop_columns(["vx"]))))
+check("vertex table smaller than the particles", len(s["vtx_x"].combine_chunks().flatten()) < len(s["vertex_index"].combine_chunks().flatten()),
+      "%d entries for %d particles" % (len(s["vtx_x"].combine_chunks().flatten()), len(s["vertex_index"].combine_chunks().flatten())))
+ne_ = s["endpoint_index"].combine_chunks().flatten().to_numpy()
+check("endpoints: some by index, some in the fix columns", (ne_ >= 0).any() and (ne_ < 0).any(), "%d of %d by index" % ((ne_ >= 0).sum(), len(ne_)))
+vi = s["vertex_index"].to_pylist()
+bad_vi = [list(x) for x in vi]; bad_vi[big] = [ev_sizes[big] * 9] + bad_vi[big][1:]
+check("reader refuses: vertex index beyond the table", raises(lambda: v2.from_v2(edit("vertex_index", bad_vi, pa.uint32()))))
+# a table that repeats an entry (writer never does): append a copy of the first entry and point particle 0 to it
+def dup_table():
+    out = s
+    for n in ("vtx_x", "vtx_y", "vtx_z", "vtx_t"):
+        v = [list(x) for x in s[n].to_pylist()]
+        v[big] = v[big] + [v[big][0]]
+        out = out.set_column(out.schema.get_field_index(n), n, pa.array(v, type=pa.list_(F32)))
+    vi2 = [list(x) for x in vi]
+    first0 = vi2[big].index(0)
+    vi2[big][first0] = len(s["vtx_x"][big])
+    return out.set_column(out.schema.get_field_index("vertex_index"), "vertex_index", pa.array(vi2, type=pa.list_(pa.uint32())))
+check("reader refuses: a repeated vertex table entry", raises(lambda: v2.from_v2(dup_table())))
+ei = s["endpoint_index"].to_pylist(); bad_ei = [list(x) for x in ei]
+j = next(k for k, x in enumerate(bad_ei[big]) if x >= 0); bad_ei[big][j] = -1
+check("reader refuses: an endpoint index removed without a fix value", raises(lambda: v2.from_v2(edit("endpoint_index", bad_ei, pa.int32()))))
+fm = s.schema.set(s.schema.get_field_index("vertex_index"), s.schema.field("vertex_index").with_metadata({"a": "b"}))
+check("reader refuses: field metadata on a stored column", raises(lambda: v2.from_v2(s.cast(fm))))
+check("reader refuses: a stored column dropped", raises(lambda: v2.from_v2(s.drop_columns(["charge"]))))
 print("%d failed" % len(fails))
 sys.exit(1 if fails else 0)
