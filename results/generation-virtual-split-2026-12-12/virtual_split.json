@@ -1,0 +1,193 @@
+{
+ "samples": 238124,
+ "virtual_samples": 42756,
+ "virtual_share": 0.17955350993599972,
+ "virtual_node_ms": 3.034454317918395,
+ "parts": {
+  "Ninja reduction": {
+   "samples": 21543,
+   "share_of_virtual": 0.5038591074936851,
+   "node_ms": 1.5289374443567216,
+   "top_leaves": [
+    [
+     "ninja::(anonymous namespace)::nlr_ten(unsigned int, unsigned int, std::complex<double> con",
+     5833
+    ],
+    [
+     "ninja::TensorNumerator::t3Expansion(ninja::ComplexMomentum const&, ninja::ComplexMomentum ",
+     3209
+    ],
+    [
+     "ninja::cuts::correctbubcoeffs(std::complex<double>*, ninja::ComplexMomentum const&, ninja:",
+     2190
+    ],
+    [
+     "ninja::TensorNumerator::t2Expansion(ninja::ComplexMomentum const&, ninja::ComplexMomentum ",
+     1479
+    ],
+    [
+     "ninja::TensorNumerator::evaluate(ninja::ComplexMomentum const&, std::complex<double> const",
+     857
+    ],
+    [
+     "void ninja::cuts_utils::divpolyby<3u>(std::complex<double>*, int, ninja::cuts_utils::DenEx",
+     787
+    ],
+    [
+     "[unknown]@libc.so.6",
+     665
+    ],
+    [
+     "ninja::Amplitude<std::complex<double> >::evaluate(ninja::Numerator&)@libninja.so.0.0.0",
+     568
+    ]
+   ]
+  },
+  "loop numerator": {
+   "samples": 14785,
+   "share_of_virtual": 0.34579941996444946,
+   "node_ms": 1.0493125430448,
+   "top_leaves": [
+    [
+     "create_loop_coefs_@madevent_mintMC",
+     3775
+    ],
+    [
+     "update_wl_2_1_@madevent_mintMC",
+     2839
+    ],
+    [
+     "update_wl_3_1_@madevent_mintMC",
+     2423
+    ],
+    [
+     "[unknown]@libc.so.6",
+     1447
+    ],
+    [
+     "update_wl_4_1_@madevent_mintMC",
+     1176
+    ],
+    [
+     "update_wl_1_1_@madevent_mintMC",
+     962
+    ],
+    [
+     "update_wl_2_0_@madevent_mintMC",
+     317
+    ],
+    [
+     "update_wl_3_0_@madevent_mintMC",
+     316
+    ]
+   ]
+  },
+  "the rest": {
+   "samples": 4468,
+   "share_of_virtual": 0.10449995322293947,
+   "node_ms": 0.31710033427961903,
+   "top_leaves": [
+    [
+     "sloopmatrix_@madevent_mintMC",
+     3454
+    ],
+    [
+     "[unknown]@libgfortran.so.5",
+     511
+    ],
+    [
+     "[unknown]@libc.so.6",
+     248
+    ],
+    [
+     "clear_collier_cache_@madevent_mintMC",
+     136
+    ],
+    [
+     "__libc_calloc@libc.so.6",
+     54
+    ],
+    [
+     "born_hel_splitorders_.part.0.isra.0@madevent_mintMC",
+     17
+    ],
+    [
+     "cfree@libc.so.6",
+     13
+    ],
+    [
+     "r2_gg_1_0_@madevent_mintMC",
+     8
+    ]
+   ]
+  },
+  "scalar integrals": {
+   "samples": 1952,
+   "share_of_virtual": 0.045654411076807934,
+   "node_ms": 0.13853622482404124,
+   "top_leaves": [
+    [
+     "__avh_olo_dp_dilog_MOD_dilog_r@libavh_olo.so.0.0.0",
+     254
+    ],
+    [
+     "__avh_olo_dp_MOD_d0ccr@libavh_olo.so.0.0.0",
+     158
+    ],
+    [
+     "__avh_olo_dp_qmplx_MOD_ratio_qq@libavh_olo.so.0.0.0",
+     147
+    ],
+    [
+     "[unknown]@libm.so.6",
+     147
+    ],
+    [
+     "__avh_olo_dp_dilog_MOD_dilog2_r@libavh_olo.so.0.0.0",
+     98
+    ],
+    [
+     "__avh_olo_dp_MOD_c0ccr@libavh_olo.so.0.0.0",
+     80
+    ],
+    [
+     "__avh_olo_dp_qmplx_MOD_prduct_qq@libavh_olo.so.0.0.0",
+     64
+    ],
+    [
+     "hypot@libm.so.6",
+     55
+    ]
+   ]
+  },
+  "multiple-precision code": {
+   "samples": 8,
+   "share_of_virtual": 0.0001871082421180653,
+   "node_ms": 0.0005677714132132838,
+   "top_leaves": [
+    [
+     "__divtf3@libgcc_s.so.1",
+     3
+    ],
+    [
+     "__sqrtf128_finite@libm.so.6",
+     2
+    ],
+    [
+     "mp_is_physical_@madevent_mintMC",
+     2
+    ],
+    [
+     "__addtf3@libgcc_s.so.1",
+     1
+    ]
+   ]
+  }
+ },
+ "entry_points": {
+  "(no sloopmatrix frame)": 0.5319955094021892,
+  "sloopmatrixhel_thres_": 0.343133127514267,
+  "sloopmatrix_thres_": 0.11895406492656002,
+  "sloopmatrix_": 0.005917298156983815
+ }
+}
