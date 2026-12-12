@@ -152,7 +152,7 @@ the 24 LHE files are identical to those of the build without the cache in job 63
 (`results/generation-born-screen-2026-12-12/lhe_compare.txt`).
 
 Again no process reached 500 hits, so the cache found almost none. `G5SAV_CHK` compares the whole array, all 64
-helicity columns. The likely reason, not checked by a job: `SBORN_SPLITORDERS` zeroes all columns and then fills only
+helicity columns. The likely reason, which no job has checked: `SBORN_SPLITORDERS` zeroes all columns and then fills only
 those of the helicities that the filter of the current FKS configuration keeps. So the columns outside the filter differ
 between FKS configurations, while the columns the colour-linked routines read are the same. The first cache compared
 only the columns kept by the filter of the reader, which is why it found its hits.
