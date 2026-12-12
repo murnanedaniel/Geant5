@@ -85,7 +85,7 @@ PAT = [(n, re.compile(p)) for n, p in PARTS]
 # Corrections after the review (results/rest-of-geant4-2026-12-12/review_astra.md): matched before PARTS, on "dso<TAB>name"
 # where name is the symbol without its argument list.
 OVERRIDES = [
-    ("navigation", r"Rk4::rhs|accurateLoop|[A-Za-z]*Chord|ZeroDriver|[A-Za-z]*Driver::|FieldManager|IntersectionLocator|Geant5ConstantField|ConstantField|Geant4Field::GetFieldValue|OverlayedField::magneticField"),
+    ("navigation", r"Rk4::rhs|Rk4::one|Line<|accurateLoop|[A-Za-z]*Chord|ZeroDriver|[A-Za-z]*Driver::|FieldManager|IntersectionLocator|Geant5ConstantField|ConstantField|Geant4Field::GetFieldValue|OverlayedField::magneticField"),
     ("electromagnetic physics", r"G4UrbanFluctuation|G4[A-Za-z]*Fluctuation"),
     ("output", r"Geant4Output2EDM4hep|Geant4OutputAction"),
     ("bank", r"G5EmBank|Geant5EmBank"),

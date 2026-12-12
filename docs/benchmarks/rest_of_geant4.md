@@ -186,7 +186,7 @@ Self time by symbol in the event loop of pass P (2.20 M samples, 128 events per 
 - written before the run: patterns matched against the whole symbol with its argument list;
 - corrected after the review: patterns matched against the function name only, with explicit entries first for symbols that
   the first grouping put in the wrong group, and a group for shared C++ runtime. Examples:
-  - the field propagation of the constant field (`Rk4::rhs`, `constantChord`, `shortChord`, `ZeroDriver`) was in the stepping core;
+  - the field propagation of the constant field (`Rk4::rhs`, `Rk4::one`, `Line`, `constantChord`, `shortChord`, `ZeroDriver`) was in the stepping core;
   - `G4UrbanFluctuation` was there too;
   - `Geant4Output2EDM4hep` was in scoring and truth;
   - `__dynamic_cast` and `__do_dyncast` were in the allocator;
@@ -197,8 +197,8 @@ Shares applied to the steady loop of X:
 | Part | Before the run: share | Corrected: share | Corrected: node-ms per event |
 |---|---|---|---|
 | Hadronic physics | 32.4% | 34.2% | 7.9 |
-| Navigation (geometry, transportation, field propagation, slab walk) | 26.2% | 28.2% | 6.5 |
-| Stepping and tracking core | 16.6% | 8.9% | 2.1 |
+| Navigation (geometry, transportation, field propagation, slab walk) | 26.2% | 28.4% | 6.6 |
+| Stepping and tracking core | 16.6% | 8.8% | 2.0 |
 | Electromagnetic physics (outside the calorimeters, and ionisation of hadrons) | 8.5% | 9.2% | 2.1 |
 | Shared C++ runtime (Lorentz vectors, dynamic casts, thread-local access) | | 6.6% | 1.5 |
 | Math library | 4.2% | 4.2% | 1.0 |
@@ -210,7 +210,7 @@ Shares applied to the steady loop of X:
 | Bank | | 0.2% | 0.04 |
 | Unassigned | 4.2% | 1.8% | 0.4 |
 
-The largest symbols of each corrected group are in `node0/perf_parts_corrected.txt`. Navigation is 6.5 node-ms, below the
+The largest symbols of each corrected group are in `node0/perf_parts_corrected.txt`. Navigation is 6.6 node-ms, below the
 predicted 8 to 14, because the whole of X is smaller than predicted. Its share of 28% is inside the range of shares that the
 prediction implied, 21% to 36%.
 
@@ -242,8 +242,6 @@ steps cost the host about 5.3 node-ms (0.77 one-thread s per event, scaled by th
 that comes out of the same 12.0. The rate it needs, in official Geant4 steps per second
 per A100, with hits included in the cost of a step:
 
-| GPU work per event | H = 0 | H = 2 node-ms | H = 4 node-ms |
-|---|---|---|---|
 | GPU work per event | GPU budget at H = 0 | H = 0 | H = 2 node-ms | H = 4 node-ms |
 |---|---|---|---|---|
 | Calorimeter EM steps and the albedo, 4.19 M, all on the GPU | 12.0 node-ms | 8.8 x 10^7 | 1.05 x 10^8 | 1.32 x 10^8 |
@@ -251,8 +249,8 @@ per A100, with hits included in the cost of a step:
 | Times the Celeritas figure of 4.6 x 10^7, first row | | 1.9 | 2.3 | 2.9 |
 | Times the Celeritas figure, second row | | 3.1 | 4.5 | 7.8 |
 
-If albedo is handed back and its host cost is left out of the budget, the rate of the step ceiling (8.0 x 10^7 per A100)
-gives a gain of only 3.5 on the shower part.
+If albedo is handed back and its host cost is left out of the GPU budget, the rate needed looks like 8.0 x 10^7 per A100.
+That rate gives a gain of only 3.5 on the shower part.
 
 The Celeritas figure is an extrapolation to very large batches without hits and failed the physics gate ([GPU step
 ceiling](gpu_step_ceiling.md)). So even at H = 0 with everything on the GPU, the work Celeritas did would have to run 1.9 times
