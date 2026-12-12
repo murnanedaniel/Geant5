@@ -141,6 +141,11 @@ flags)
         python3 "$here/gen_born_cache.py" madgraph_process || { mark "Born cache not applied"; exit 1; }
         mark "Born cache applied, MadGraph $(grep -o '"madgraph": "[^"]*"' madgraph_process/born_cache.json)"
     fi
+    # G5_HELREUSE=1 applies real/apply_helreuse.py (prototype A, generation_real_emission.md) before the compilation.
+    if [ "${G5_HELREUSE:-0}" = 1 ]; then
+        python3 "$here/real/apply_helreuse.py" madgraph_process || { mark "helreuse not applied"; exit 1; }
+        mark "helreuse applied to $(grep -c . madgraph_process/helreuse.json) lines of helreuse.json"
+    fi
     n0=$(ls madgraph_process/SubProcesses/P*/GF*/mint_grids | wc -l)
     # make does not rebuild an object when only the flags change: remove what was compiled in the process. The
     # two copied loop libraries stay.

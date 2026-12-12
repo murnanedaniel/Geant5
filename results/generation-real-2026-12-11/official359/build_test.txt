@@ -1,0 +1,29 @@
+# One-subprocess build test on the login node (P0_gg_ttxgg only), official 3.5.9 process, in-job build step
+## without A
+1797067889 2026-12-12T09:31:29 flags copy of /pscratch/sd/d/danieltm/geant5_gen/real/t359/build: FFLAGS=-O3 -march=znver3 -ffp-contract=off CXXFLAGS=-O3 -march=znver3 -ffp-contract=off
+18:FFLAGS = -O3 -march=znver3 -ffp-contract=off
+31:CXXFLAGS = -O3 -march=znver3 -ffp-contract=off $(STDLIB_FLAG) $(MACFLAG)
+36:CFLAGS = -O3 -march=znver3 -ffp-contract=off  $(STDLIB_FLAG) $(MACFLAG)
+patched 28 files
+1797067889 2026-12-12T09:31:29 Born cache applied, MadGraph "madgraph": "3.5.9"
+1797067891 2026-12-12T09:31:31 compile start
+1797068296 2026-12-12T09:38:16 compile end rc=0
+1797068296 2026-12-12T09:38:16 executables 1, channels with grids 498 (before 498)
+1797068302 2026-12-12T09:38:22 pack end 298459273 bytes
+## with A
+1797068613 2026-12-12T09:43:33 flags copy of /pscratch/sd/d/danieltm/geant5_gen/real/t359/build: FFLAGS=-O3 -march=znver3 -ffp-contract=off CXXFLAGS=-O3 -march=znver3 -ffp-contract=off
+18:FFLAGS = -O3 -march=znver3 -ffp-contract=off
+31:CXXFLAGS = -O3 -march=znver3 -ffp-contract=off $(STDLIB_FLAG) $(MACFLAG)
+36:CFLAGS = -O3 -march=znver3 -ffp-contract=off  $(STDLIB_FLAG) $(MACFLAG)
+patched 28 files
+1797068613 2026-12-12T09:43:33 Born cache applied, MadGraph "madgraph": "3.5.9"
+rewritten 138 files
+1797068623 2026-12-12T09:43:43 helreuse applied to 2074 lines of helreuse.json
+1797068625 2026-12-12T09:43:45 compile start
+1797069109 2026-12-12T09:51:49 compile end rc=0
+1797069109 2026-12-12T09:51:49 executables 1, channels with grids 498 (before 498)
+1797069115 2026-12-12T09:51:55 pack end 299257695 bytes
+## channel 62, 20 events, a = without A, b = with A (gen_channel_pairs.sh)
+events P0_gg_ttxgg 62.0 20 1 b rc=0 n=20 events.lhe=bfa31595c0ee1957 Born=0.32 PS_Generation=0.17 Reals_evaluation=44.60 MCsubtraction=2.65 Counter_terms=8.08 Integrated_CT=9.65 Virtuals=0.00 FxFx_cluster=4.95 Nbody_prefactor=20.37 N1body_prefactor=0.03 Adding_alphas_pdf=0.08 Reweight_scale=0.00 Reweight_pdf=0.00 Filling_plots=0.00 Applying_cuts=0.29 Sum_ident_contr=0.01 Pick_unwgt=0.00 Write_events=0.04 AlphaS_dependencies=0.07 Other_tasks=1.40 Total=92.71 
+events P0_gg_ttxgg 62.0 20 1 a rc=0 n=20 events.lhe=bfa31595c0ee1957 Born=0.32 PS_Generation=0.17 Reals_evaluation=52.25 MCsubtraction=2.66 Counter_terms=8.11 Integrated_CT=9.70 Virtuals=0.00 FxFx_cluster=4.87 Nbody_prefactor=20.49 N1body_prefactor=0.03 Adding_alphas_pdf=0.08 Reweight_scale=0.00 Reweight_pdf=0.00 Filling_plots=0.00 Applying_cuts=0.29 Sum_ident_contr=0.01 Pick_unwgt=0.00 Write_events=0.05 AlphaS_dependencies=0.07 Other_tasks=1.39 Total=100.48 
+all tasks ended

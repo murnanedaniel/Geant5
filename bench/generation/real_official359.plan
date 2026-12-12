@@ -1,0 +1,23 @@
+# Prototype A of the real emission (docs/benchmarks/generation_real_emission.md) on the official process: MadGraph 3.5.9 with the
+# production grids, -O3 -march=znver3 -ffp-contract=off and the copied Born evaluations, 24 runs per node, without (bornvec) and
+# with A (bornvecA). The seeds of job 62992446, so the packs without A should also repeat its events. Same seeds for both builds on
+# a node, the packs in opposite order on the two nodes.
+0 900 flags bornvec -O3 -march=znver3 -ffp-contract=off
+0 900 flags bornvecA -O3 -march=znver3 -ffp-contract=off
+1 900 flags bornvec -O3 -march=znver3 -ffp-contract=off
+1 900 flags bornvecA -O3 -march=znver3 -ffp-contract=off
+0 5400 pack bornvec24_n0 24 16 17500 89000003 600 50 1 24
+0 5400 pack bornvecA24_n0 24 16 17500 89000003 600 50 1 24
+1 5400 pack bornvecA24_n1 24 16 17500 90000003 600 50 1 24
+1 5400 pack bornvec24_n1 24 16 17500 90000003 600 50 1 24
+#borncache bornvec bornvecA
+#helreuse bornvecA
+#tarball bornvec $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball bornvecA $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball bornvec24_n0 $G5_FLAGS_DIR/bornvec.tgz
+#tarball bornvec24_n1 $G5_FLAGS_DIR/bornvec.tgz
+#tarball bornvecA24_n0 $G5_FLAGS_DIR/bornvecA.tgz
+#tarball bornvecA24_n1 $G5_FLAGS_DIR/bornvecA.tgz
+#keep_logs bornvec24_n0 bornvec24_n1 bornvecA24_n0 bornvecA24_n1
+#keep_lhe bornvec24_n0 bornvec24_n1 bornvecA24_n0 bornvecA24_n1
+#summarise bornvec24_n0 bornvec24_n1 bornvecA24_n0 bornvecA24_n1

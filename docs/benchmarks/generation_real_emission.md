@@ -82,7 +82,7 @@ Changes we take over:
 - Every definition of a wavefunction gets its own number, so a slot that is overwritten is never read as its earlier content. Calls whose output slot is also an input are refused.
 - The table is marked invalid at the start of every point, with an explicit flag, never by relying on zeroed memory.
 - HELAS objects, flags and the order of all sums stay as they are. No link-time optimisation.
-- A shadow build computes every reused current again and compares all its components bit for bit, together with the result per helicity, the kept and copied helicities and the final weight. The build compares the currents and the final weight only, see [All six routines](#all-six-routines-of-p0_gg_ttxgg).
+- A shadow build computes every reused current again and compares all its components bit for bit, and the final weight. The review also asked for the result per helicity and the kept and copied helicities; the build doesn't compare these separately, see [All six routines](#all-six-routines-of-p0_gg_ttxgg).
 - The number of helicities that survive the filter is measured. The bound assumes all 128.
 
 The review also corrected the bound of B (the 480 currents above) and lowered the expectation for A: the 20% bound leaves almost no room for the bookkeeping.
@@ -96,7 +96,7 @@ The lower node-ms range uses 36% of today's 23.5 node-ms for the real emission. 
 
 ## Prototype A on `matrix_1.f`: shadow check
 
-`helreuse.py` rewrites `matrix_1.f` of `P0_gg_ttxgg` with the changes of the review. It gives all 384 internal currents of the routine a table, 4,812 entries or 616 kB (`proto/helreuse_cache.json`). It refuses unknown call forms, a current whose output is also an input, a slot read before it is written, helicities other than -1 and +1, and a file changed already.
+`helreuse.py` rewrites `matrix_1.f` of `P0_gg_ttxgg` with the changes of the review. It gives all 384 internal currents of the routine a table, 4,812 entries or 616 kB (`proto/helreuse_cache.json`). It refuses unknown call forms among the HELAS calls it recognises, a current whose output is also an input, a slot read before it is written, helicities other than -1 and +1, and a file changed already.
 The shadow build computes every reused current again, keeps the computed value and compares all 8 components with the table entry bit for bit. The replay builds link it with the unchanged objects of the five other routines.
 
 | Channel | Calls | Reused currents | Differing components | Differing results |
@@ -118,17 +118,17 @@ Job 63059538 ran the unchanged replay and the replay with prototype A alternatel
 |---|---|---|---|
 | 62 | 2.984 | 2.680 | 0.898 ± 0.001 |
 | 63 | 3.002 | 2.688 | 0.896 ± 0.001 |
-| 79 | 2.980 | 2.665 | 0.895 ± 0.001 |
+| 79 | 2.980 | 2.665 | 0.894 ± 0.001 |
 | 80 | 2.961 | 2.652 | 0.896 ± 0.000 |
 | 81 | 2.946 | 2.647 | 0.898 ± 0.003 |
 
-- The real emission of these points takes 10.4% less time. Only `matrix_1.f` is changed; half of the points use the five other routines.
+- The real emission of these points takes 10.4% less time. Only `matrix_1.f` is changed; 60% of the points use the five other routines.
 - This is inside the expectation after the review (10 to 15%) and below the bound (20%).
 - With the real emission at 36% of the CPU of generation, this is 3.7% of generation, about 0.9 node-ms. This translation is an estimate: the replay runs one process on an idle core, the official layout fills both hardware threads of each core.
 
 ### Surviving helicities
 
-A build that counts the calls of the helicity routine of `matrix_1.f` (one added line in the cache build) gives 63 to 65 calls per point that uses this routine, in all five channels (`proto/helicity_count.txt`). So about half of the 128 helicity combinations survive the filter of MadGraph, and the bound above, which assumed all 128, is too high for the share of reused currents. The measured saving already includes this.
+A build that counts the calls of the helicity routine of `matrix_1.f` (one added line in the cache build) gives 64.1 to 65.1 calls on average per point that uses this routine, in all five channels (`proto/helicity_count.txt`). 40% of the 10,000 points use `matrix_1.f`. So about half of the 128 helicity combinations survive the filter of MadGraph, and the bound above, which assumed all 128, is too high for the share of reused currents. The measured saving already includes this.
 
 ### All six routines of `P0_gg_ttxgg`
 
@@ -166,3 +166,28 @@ Job 63062404 ran the plan on two nodes (`official/`):
 - With A the wall time of the pack is 0.9670 and 0.9674 times that without it, a mean saving of 3.3%. With the rounded node-ms of the table it would be 3.4%. We predicted 2 to 5%, best guess 3.5%.
 - The two nodes agree within 0.1%.
 - These packs use 3.5.17 with grids at accuracy 0.003. Applied to the official 23.5 node-ms the same share would be about 0.8 node-ms, but the official process (3.5.9, production grids) wasn't measured with A.
+
+## The official process
+
+The 3.3% above is for 3.5.17 with grids at accuracy 0.003. The official figure of 23.5 node-ms uses 3.5.9 with the production grids, which need about 2.5 times more trial points per event. Plan `real_official359.plan` measures A there:
+
+- The setup of job 62992446: `ttbar_fxfx_pr9_ninja.tgz`, built in the job with `-O3 -march=znver3 -ffp-contract=off` and the Born copies, 24 runs of 17,500 events per pack. The build with A also runs `apply_helreuse.py` (plan line `#helreuse`) before the compilation.
+- The seeds of job 62992446, the same on a node for both builds and the packs in opposite order on the two nodes. So the packs without A should also repeat the events of that job.
+- The LHE files of all 48 runs are kept and compared as printed, with `gen_identical.py` as for job 62992446.
+
+A build of one subprocess (`P0_gg_ttxgg`) with and without A through the same build step on the login node passed before the submission (`official359/build_test.txt`). One job of channel 62 with 20 events wrote the same events with both builds. Its time for the real emission fell by 15%, and its total time by 8%; this is one expensive channel on a shared login node, so the prediction below stays as written before.
+
+### Prediction
+
+Written before the job.
+
+- All 48 LHE files identical with and without A, and the same number of merged events per seed pair.
+- Node time per merged event lower with A, as in the table below. The saving is a little larger than with 3.5.17 because the matrix elements take a larger share of the node time with more trial points per event (86% in job 62992446).
+- The two nodes agree within 1.5%.
+- The job takes about 2:45 on two nodes, so about 5.5 node-hours. The limit is 3:30.
+
+| | Low | Best guess | High |
+|---|---|---|---|
+| Node time per merged event, change | -3% | -4% | -6% |
+| node-ms per merged event, from 23.5 | 22.8 | 22.6 | 22.1 |
+| Saving, node-ms | 0.7 | 0.9 | 1.4 |
