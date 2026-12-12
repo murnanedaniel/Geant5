@@ -35,25 +35,33 @@ preflight() {
     elif ! echo "$G5_PDFSET_SHA256  $G5_PDFSET_DIR/$G5_PDFSET_NAME.tar.gz" | sha256sum -c --quiet - > /dev/null 2>&1; then
         say_bad "PDF set $G5_PDFSET_DIR/$G5_PDFSET_NAME.tar.gz is missing or has another checksum"
     fi
-    # step kinds, and the process of every step
+    # step kinds, and the process of every step. A process built in this job ($G5_FLAGS_DIR) needs a flags or fold
+    # step of that name earlier on the same node.
     kinds=" pack timing timing2 flags fold profile "
-    while read -r _ _ kind label rest; do
+    local -A built=()
+    local node need f
+    while read -r node need kind label rest; do
         [[ "$kinds" == *" $kind "* ]] || { say_bad "unknown step kind '$kind' of $label"; continue; }
-        [ "$kind" = fold ] && [ -z "${G5_FOLD_GRIDS:-}" ] && [[ "$rest" == *'$G5_FOLD_GRIDS'* ]] && say_bad "G5_FOLD_GRIDS is not set (step $label)"
-        for l in "$label" "${label}_a" "${label}_b"; do
+        if [ "$kind" = fold ]; then
+            if [[ "$rest" == *'$G5_FOLD_GRIDS'* ]] && [ -z "${G5_FOLD_GRIDS:-}" ]; then say_bad "G5_FOLD_GRIDS is not set (step $label)"
+            else f="${rest/\$G5_FOLD_GRIDS/${G5_FOLD_GRIDS:-}}"; [ -e "$f" ] || say_bad "fold grids $f of $label not found"; fi
+        fi
+        local labs=("$label"); [ "$kind" = timing2 ] && labs=("${label}_a" "${label}_b")
+        for l in "${labs[@]}"; do
             tb="$(sed -n "s|^#tarball $l ||p" "$gen/$plan" | head -1)"
-            [ -n "$tb" ] || continue
-            if [[ "$tb" == *'$G5_FLAGS_DIR'* ]]; then   # built in this job: a flags or fold step must name it
+            if [ -z "$tb" ]; then
+                [ "$kind" = timing2 ] && say_bad "step $label has no #tarball line for $l"
+                [ "$kind" = timing2 ] || [ -f "$tarball" ] || say_bad "step $label has no #tarball line and the default process $tarball is missing"
+                continue
+            fi
+            if [[ "$tb" == *'$G5_FLAGS_DIR'* || "$tb" == *'${G5_FLAGS_DIR}'* ]]; then
                 d="$(basename "$tb" .tgz)"
-                grep -vE '^\s*(#|$)' "$gen/$plan" | awk -v l="$d" '($3 == "flags" || $3 == "fold") && $4 == l {f = 1} END {exit !f}' \
-                    || say_bad "$l uses $tb, but no flags or fold step builds $d"
+                [ -n "${built[$node/$d]:-}" ] || say_bad "$l on node $node uses $tb, but no earlier flags or fold step on that node builds $d"
             else
                 tb="$(eval echo "$tb")"; [ -f "$tb" ] || say_bad "process $tb of $l not found"
             fi
         done
-        if [ "$kind" != flags ] && [ "$kind" != fold ] && [ -z "$(sed -n "s|^#tarball $label ||p;s|^#tarball ${label}_a ||p" "$gen/$plan")" ]; then
-            [ -f "$tarball" ] || say_bad "step $label has no #tarball line and the default process $tarball is missing"
-        fi
+        { [ "$kind" = flags ] || [ "$kind" = fold ]; } && built[$node/$label]=1
     done < <(grep -vE '^\s*(#|$)' "$gen/$plan")
     # plan directives: every "#word" line must be one this script or its steps read
     known="$(grep -ohE "s[/|]\^#[a-z_0-9]+ " "$0" "$gen"/*.sh 2>/dev/null | sed -E 's/^s[\/|]\^#//; s/ $//' | sort -u | tr '\n' ' ')"
@@ -63,8 +71,10 @@ preflight() {
     # the image, as stack/run_in_image.sh checks it
     # shellcheck disable=SC1091
     source "$repo/stack/image.env"
-    local line rt
-    for rt in podman-hpc podman docker; do command -v "$rt" > /dev/null 2>&1 && break; done
+    local line rt="${G5_RUNTIME:-}"
+    if [ "${G5_SKIP_DIGEST_CHECK:-0}" = 1 ]; then return $bad; fi
+    if [ -z "$rt" ]; then for rt in podman-hpc podman docker; do command -v "$rt" > /dev/null 2>&1 && break; done; fi
+    command -v "$rt" > /dev/null 2>&1 || { say_bad "no container runtime ($rt)"; return 1; }
     line="$($rt images --no-trunc --format '{{.Repository}}:{{.Tag}} {{.Digest}} {{.ID}}' 2>/dev/null \
         | awk -v i="${G5_IMAGE_REPO}:${G5_IMAGE_TAG}" '$1 == i {print $2, $3; exit}')"
     [ "${line%% *}" = "$G5_IMAGE_DIGEST" ] || [ "${line##*sha256:}" = "$G5_IMAGE_ID" ] || [ "${line##* }" = "$G5_IMAGE_ID" ] \
