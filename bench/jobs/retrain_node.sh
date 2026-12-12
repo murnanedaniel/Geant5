@@ -24,6 +24,9 @@
 # chunkbuild: DD4hep with the patch edm4hep-output-chunks on the Geant4 of T_NEW_TAR, with the stored profile T_PROFILE; writes C_TAR and C_MT_TAR
 #   (docs/benchmarks/chunked_output.md). The arm chunks is newon on this DD4hep, writing closed chunks of C_EVENTS_PER_FILE events.
 # chunkid: newon against chunks (chunks of C_ID_EVENTS_PER_FILE, 10 by default) on I_EVENTS events of I_INPUT with a seed per event, by event number.
+# chunkruns: two runs in one process with chunks (bench/gate/chunk_runs_test.py).
+# chunkchain: newon and chunks (C_CHAIN_EVENTS_PER_FILE, 32) on C_CHAIN_EVENTS (1,280) events of C_CHAIN_INPUT at 16 x 16, the chunks merged in event order
+#   (bench/chain/unique_events.py), both through the chain after Geant4 (bench/jobs/order_chain.sh, needs G5_CML_*): byte-identical published tables.
 # chunkkill: one process, 512 events, chunks of C_KILL_EVENTS_PER_FILE (64): a reference, a kill while events are written, a kill inside the
 #   rotation (G5_CHUNK_TEST_PAUSE_S). The closed chunks of the killed runs are checked and compared with the reference.
 # killed: one process is killed in the middle of its run, to see what can be read from its file.
@@ -273,8 +276,9 @@ step_chunkkill() { # one process of 16 threads, 512 events of I_INPUT, chunks of
         until [ "$(grep -c "G5_CHUNK closed" "$scr/kill_$k/w000/log.txt" 2>/dev/null)" -ge 3 ]; do sleep 5; [ $SECONDS -lt 7200 ] || stop "kill $k: no third chunk"; done
         [ $k = rotate ] || sleep 10
         pid="$(pgrep -u "$USER" -f "ddsim_golden.py --output $scr/kill_$k/w000/" | tail -1)"; [ -n "$pid" ] || stop "kill $k: no process"
+        kill -9 "$pid" || stop "kill $k: the process was gone"; command sleep 2   # the list is taken after the kill, so no chunk closes in between
         grep "G5_CHUNK closed" "$scr/kill_$k/w000/log.txt" > "$res/kill_${k}_closed.txt"; ls -l "$scr/kill_$k/w000/" > "$res/kill_${k}_files.txt"
-        kill -9 "$pid" || stop "kill $k: the process was gone"; stamp "kill $k: killed after $(wc -l < "$res/kill_${k}_closed.txt") closed chunks"
+        stamp "kill $k: killed after $(wc -l < "$res/kill_${k}_closed.txt") closed chunks"
     done
     for r in "${b[@]}"; do wait "$r" || true; done
     all_ok kill_ref || stop "the reference run of the kill test failed"
@@ -292,6 +296,34 @@ step_chunkkill() { # one process of 16 threads, 512 events of I_INPUT, chunks of
         stamp "kill $k: $(tail -1 "$res/kill_${k}_compare.txt")"
     done
     stamp "chunk kill done"
+}
+step_chunkruns() { # two runs in one process, in one file name and with FilesByRun (bench/gate/chunk_runs_test.py)
+    unpack "$T_NEW_TAR"; unpack "${C_MT_TAR:?}"; ( export C_EVENTS_PER_FILE=1; arm chunks mt; mkdir -p "$scr/runs"
+      inimage python3 "$here/bench/gate/chunk_runs_test.py" "$scr/runs" > "$res/chunk_runs.txt" 2>&1 ) || stop "two runs: $(tail -1 "$res/chunk_runs.txt")"
+    stamp "two runs: $(tail -1 "$res/chunk_runs.txt")"
+}
+step_chunkchain() { # the chain after Geant4 on the official output and on merged chunks of the same events: published tables must be byte-identical
+    local n=$((${C_CHAIN_EVENTS:-1280} / 16)) w; unpack "$T_NEW_MT_TAR"; unpack "${C_MT_TAR:?}"; : "${C_CHAIN_INPUT:?}"
+    arm newon mt; pool cc_off 16 16 "$n" "$C_CHAIN_INPUT" --seed 1001 --keep-output
+    ( export C_EVENTS_PER_FILE="${C_CHAIN_EVENTS_PER_FILE:-32}"; arm chunks mt; pool cc_chunks 16 16 "$n" "$C_CHAIN_INPUT" --seed 1001 --keep-output
+      chunk_checks "$evt/cc_chunks" cc_chunks "$n" ) || exit 1
+    for w in "$evt"/cc_chunks/w0*/; do mkdir -p "$evt/cc_merged/$(basename "$w")"; done
+    inimage bash -c 'set -o pipefail; for w in "$0"/w0*/; do python3 "$1/unique_events.py" "$w"edm4hep.chunk*.root "$2/$(basename "$w")/edm4hep.root" | tail -1 & done; rc=0; for p in $(jobs -p); do wait $p || rc=1; done; exit $rc' \
+        "$evt/cc_chunks" "$here/bench/chain" "$evt/cc_merged" > "$res/merge_chunks.txt" 2>&1 || stop "merging the chunks: $(tail -1 "$res/merge_chunks.txt")"
+    [ "$(grep -c ": $n events of $n entries" "$res/merge_chunks.txt")" = 16 ] || stop "merging the chunks: not 16 files of $n events"
+    inimage bash -c 'set -o pipefail; for a in cc_off cc_merged; do ls "$1/$a"/w0*/edm4hep.root | xargs -P 32 -I{} sh -c "python3 $0/bitwise.py fingerprint {} -o {}.fp.json > /dev/null" || exit 3
+            python3 $0/bitwise.py merge "$1/$a"/w0*/edm4hep.root.fp.json -o "$1/fp_$a.json" || exit 3; done
+        python3 $0/by_event_number.py "$1/fp_cc_off.json" "$1/fp_cc_merged.json" --json "$2/merged_against_official.json"' "$here/bench/gate" "$evt" "$res" > "$res/merged_against_official.txt" 2>&1 \
+        || stop "merged chunks against the official files: $(tail -1 "$res/merged_against_official.txt")"
+    stamp "merged chunks against the official files: $(tail -1 "$res/merged_against_official.txt")"
+    mkdir -p "$res/chain"
+    ( export G5_ORDER_CHAIN_EVENTS="$n" G5_ORDER_CHAIN_RUNS=16 G5_CML_MOUNTS="${G5_CML_MOUNTS:?}:/tmp"; source "$here/bench/jobs/order_chain.sh" "$evt/cc_off" "$evt/cc_merged" "$res/chain" ) > "$res/chain/chain.log" 2>&1
+    local rc=$?; stamp "chain: rc=$rc $(grep -h "verdict" "$res/chain/chain.log" | tail -1)"
+    local c; c="$(ls -d "$G5_SCRATCH/${SLURM_JOB_ID:-nojob}"/order_chain_cc_off_cc_merged)"
+    inimage python3 "$here/bench/window/table_diff.py" "$c/ref/parquet" "$c/cand/parquet" --events "$((16 * n))" --tables 10 --workers 64 --json "$res/table_diff.json" > "$res/table_diff.txt" 2>&1
+    local rt=$?; stamp "published tables, every column: rc=$rt $(tail -1 "$res/table_diff.txt")"
+    [ "$rc" = 0 ] && [ "$rt" = 0 ] || stop "the chain on merged chunks differs from the official chain"
+    stamp "chunk chain done"
 }
 step_pools() {
     local x a n k=0 t need keep=()
@@ -328,7 +360,7 @@ for s in "$@"; do
     case "$s" in
     build) step_build ;;
     chunkbuild) step_chunkbuild ;;
-    ref | identity | screen | killed | pools | chunkid | chunkkill)
+    ref | identity | screen | killed | pools | chunkid | chunkkill | chunkruns | chunkchain)
         unpack "$T_TAR"; unpack "$T_NEW_TAR"; sha256sum "$T_TAR" "$T_NEW_TAR" "$T_NEW_MT_TAR" "$T_MT_TAR" "$T_PLUGINS"/*/libGeant5Bench.so ${T_OLD_PLUGIN:+"$T_OLD_PLUGIN/libGeant5Bench.so"} "$G5_INPUT" > "$res/inputs.sha256"; "step_$s" ;;
     *) stop "unknown step $s" ;;
     esac

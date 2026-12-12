@@ -33,9 +33,9 @@ every N events it has written, and closes the full one at once.
   chunk gets them). The writer prints
   `G5_CHUNK closed file=<name> events=<n>` after each close.
 - Seeds don't change. The run is the same, and the seed of an event comes from its index in the input of its process and the run number.
-- `ddsim_golden.py --events-per-file N` sets the property. `bench.py` counts the events of all chunks of a worker, and its summary checks
-  the count against the events asked for.
-- A closed chunk is checked after the pool with `bench/gate/readable_events.py`, in the kill test while the process still runs.
+- `ddsim_golden.py --events-per-file N` sets the property. `bench.py` counts the files and bytes of all chunks of a worker; its check of
+  the events asked for uses the event counts of the plugin, as for one file. The events in the chunks are counted by
+  `bench/gate/chunk_check.py` after the pool (changed after the review: the design had `bench/gate/readable_events.py` here).
 
 Nothing changes in Geant4 or in the event loop. Downstream, a run of the production would have several Geant4 files where it has one today.
 
@@ -108,12 +108,15 @@ lack a profile as in that build.
 
 | Test | Result |
 |---|---|
-| identity, 1,024 events, chunks of 10 | bit-identical to the pool without chunks, every event compared, no event twice |
+| identity, 1,024 events, chunks of 10 | all 37 event collections bit-identical to the pool without chunks, every event compared, no event twice |
 | chunks of the identity run | 7 closed chunks in each of the 16 processes, the last with 4 events |
 | kill while events are written | 3 closed chunks, 192 events, all identical to the run that wasn't killed |
 | kill inside the rotation | 3 closed chunks, 192 events, all identical to the run that wasn't killed |
 
-Every closed chunk holds the cell ID encodings of all its hit collections and a frame `runs`. In the job the comparison of the killed runs
+`bench/gate/bitwise.py` compares the event collections, without the generic parameters and time stamps of a frame. Podio reads every closed
+chunk by itself, and every chunk has a cell ID encoding for each of its hit collections and a frame `runs`. `chunk_check.py` tests that the
+encodings and the frame are there. Their values and the frame `meta` are left unchecked. Whether the later stages read a chunk by itself isn't tested;
+the chain check below reads the chunks merged. In the job the comparison of the killed runs
 ran inside the image without its script, so it compared nothing. It was rerun on the stored fingerprints after the job
 (`bench/gate/closed_chunks_compare.py`), and the job script now runs it outside the image.
 
@@ -140,10 +143,43 @@ found single events in all eight pools.
 | work in the loop | | 0.0 | +0.3 |
 | total | -1.6, from -0.8 to -2.2 | -1.5 | -1.1 |
 
-The saving is at least 1 node-ms per event on both nodes, so rule 2 is met, by a small margin on the second node. There the work in the loop
+The saving is at least 1 node-ms per event on both nodes, so rule 2 is met, by a small margin on the second node: the margin there is
+smaller than the spread of the two official pools of that node, and the chunked arm ran once per node. A repeat would be needed
+before the threshold is relied on for production. There the work in the loop
 was 0.3 node-ms higher with chunks. The two official pools of one node differ by up to 0.2 node-ms. Closing and
 opening the files cost nothing that the pools can resolve: the arm with chunks was slightly faster than the one without. The saving comes from
 paying start-up and exit once per 2,048 events and from the idle threads at the end, and the wait for the last process didn't change.
 
 What is still open before production could use chunks: a chunk from the middle of a run through the digitisation of the chain, and the merge
 of the chunks in event order for the digitisation (point 3 of the review changes). The budget used is about 5.0 node-hours of the 6.
+
+## Changes after the review of the results
+
+Astra (gpt-6.3-astra) reviewed the results and the patch on 2026-12-12 (`reviews/wp2/build/astra_w_review.txt` in the work area). It found one
+blocking fault. The name of the chunks and the frames `runs` and `meta` were kept from the first run of a process and never reset, so a
+second run in the same process would have written the frames of the first. DDSim starts one run per process, so no test here was
+affected. The patch now resets them when the first thread starts a run; with the same file name the chunk numbers go on, so no chunk of
+an earlier run is overwritten. The frames are built again by the thread whose context has the run, if the first thread didn't have it.
+`bench/gate/chunk_runs_test.py` runs two runs in one process, in one file name and with `FilesByRun`. The kill test now takes the list
+of closed chunks after the kill.
+
+## Chain check (design)
+
+The ledger takes the saving only if the chunks give the same published tables as the official run. One job on one node:
+
+1. Geant4 on the 1,280 events of `1024.hepmc` in today's layout, once with the official build and once with the patch and chunks of 32.
+   Every process then writes 3 chunks. Seeds as in the identity test.
+2. The chunks of each process are merged in the order of their event numbers (`bench/chain/unique_events.py`, which stops unless the
+   numbers are consecutive and each is there once). The merged files are compared with the official ones by event number.
+3. Both go through the chain after Geant4 (`bench/jobs/order_chain.sh`): every file in event order, then tracking, Pandora, tables and
+   packaging with the same configuration and seeds.
+4. The published tables must be byte-identical, and `bench/window/table_diff.py` must find every column of every event the same.
+
+| Prediction | |
+|---|---|
+| merged chunks against the official files | bit-identical in all 1,280 events |
+| published tables | byte-identical, every column of every event the same |
+| cost | about 30 minutes on one node, 0.5 node-hours |
+
+The run frames that the chunks add aren't read by any stage that makes a published table. The same job rebuilds the DD4hep with the
+corrected patch and runs the test of two runs first.

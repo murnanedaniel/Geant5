@@ -13,7 +13,7 @@ diff --git a/DDG4/edm4hep/Geant4Output2EDM4hep.cpp b/DDG4/edm4hep/Geant4Output2E
  
  /// Namespace for the AIDA detector description toolkit
  namespace dd4hep {
-@@ -88,11 +93,26 @@
+@@ -88,11 +93,28 @@
        int                           m_eventNo           { 0 };
        int                           m_eventNumberOffset { 0 };
        bool                          m_filesByRun        { false };
@@ -25,6 +25,8 @@ diff --git a/DDG4/edm4hep/Geant4Output2EDM4hep.cpp b/DDG4/edm4hep/Geant4Output2E
 +      /// Frames "runs" and "meta" kept from the first thread that has the run, for every chunk
 +      std::optional<podio::Frame>   m_chunkRunFrame     { };
 +      std::optional<podio::Frame>   m_chunkMetaFrame    { };
++      /// The kept frames hold the parameters of the input (from the context that has the run)
++      bool                          m_chunkRunParams    { false };
  
        /// Data conversion interface for MC particles to EDM4hep format
        void saveParticles(Geant4ParticleMap* particles);
@@ -40,7 +42,7 @@ diff --git a/DDG4/edm4hep/Geant4Output2EDM4hep.cpp b/DDG4/edm4hep/Geant4Output2E
      public:
        /// Standard constructor
        Geant4Output2EDM4hep(Geant4Context* ctxt, const std::string& nam);
-@@ -249,6 +269,7 @@
+@@ -249,6 +271,7 @@
    declareProperty("EventNumberOffset",     m_eventNumberOffset);
    declareProperty("SectionName",           m_section_name);
    declareProperty("FilesByRun",            m_filesByRun);
@@ -48,15 +50,22 @@ diff --git a/DDG4/edm4hep/Geant4Output2EDM4hep.cpp b/DDG4/edm4hep/Geant4Output2E
    info("Writer is now instantiated ..." );
    InstanceCount::increment(this);
  }
-@@ -270,6 +291,16 @@
+@@ -270,6 +293,23 @@
        fname = m_output.substr(0, idx) + _toString(m_runNo, ".run%08d") + m_output.substr(idx);
      }
    }
 +  if ( m_eventsPerFile > 0 )   {
 +    // Chunks: the file is opened when its first event is written, so no chunk is left empty
-+    if ( m_chunkBase.empty() )   {
++    if ( m_fileUseCount == 0 )   {
++      // The first thread of a run: no event of this run is written yet. The frames of an earlier run are dropped. A new file
++      // name (FilesByRun) starts at chunk 0; with the same name the numbering goes on, so no chunk of an earlier run is overwritten.
 +      std::size_t idx = fname.rfind(".root");
-+      m_chunkBase = idx != std::string::npos ? fname.substr(0, idx) : fname;
++      std::string base = idx != std::string::npos ? fname.substr(0, idx) : fname;
++      if ( base != m_chunkBase ) m_chunk = 0;
++      m_chunkBase = base;
++      m_chunkRunFrame.reset();
++      m_chunkMetaFrame.reset();
++      m_chunkRunParams = false;
 +    }
 +    keepRunFramesLocked(run);
 +    m_fileUseCount++;
@@ -65,7 +74,7 @@ diff --git a/DDG4/edm4hep/Geant4Output2EDM4hep.cpp b/DDG4/edm4hep/Geant4Output2E
    // Create the file only when it has not yet beeen created in another thread
    if ( !fname.empty() && !m_file )   {
      m_file = std::make_unique<podio::ROOTWriter>(fname);
-@@ -283,6 +314,14 @@
+@@ -283,6 +323,14 @@
  
  /// Callback to store the Geant4 run information
  void Geant4Output2EDM4hep::endRun(const G4Run* run)  {
@@ -80,7 +89,7 @@ diff --git a/DDG4/edm4hep/Geant4Output2EDM4hep.cpp b/DDG4/edm4hep/Geant4Output2E
    saveRun(run);
    saveFileMetaData();
  
-@@ -298,18 +337,70 @@
+@@ -298,18 +346,73 @@
  }
  
  void Geant4Output2EDM4hep::saveFileMetaData() {
@@ -98,7 +107,9 @@ diff --git a/DDG4/edm4hep/Geant4Output2EDM4hep.cpp b/DDG4/edm4hep/Geant4Output2E
  }
  
 +void Geant4Output2EDM4hep::keepRunFramesLocked(const G4Run* run)  {
-+  if ( m_chunkRunFrame )
++  // Kept once per run, and built again by the context that has the run if the first one didn't
++  const bool params = context()->runPtr() != nullptr;
++  if ( m_chunkRunFrame && (m_chunkRunParams || !params) )
 +    return;
 +  podio::Frame runHeader {};
 +  for (const auto& [key, value] : m_runHeader)
@@ -118,6 +129,7 @@ diff --git a/DDG4/edm4hep/Geant4Output2EDM4hep.cpp b/DDG4/edm4hep/Geant4Output2E
 +  }
 +  m_chunkRunFrame.emplace(std::move(runHeader));
 +  m_chunkMetaFrame.emplace(std::move(metaFrame));
++  m_chunkRunParams = params;
 +}
 +
 +void Geant4Output2EDM4hep::openChunkLocked()  {
@@ -153,7 +165,7 @@ diff --git a/DDG4/edm4hep/Geant4Output2EDM4hep.cpp b/DDG4/edm4hep/Geant4Output2E
      m_frame.put( std::move(m_particles), "MCParticles");
      for (auto it = m_trackerHits.begin(); it != m_trackerHits.end(); ++it)   {
        m_frame.put( std::move(it->second), it->first);
-@@ -319,6 +410,8 @@
+@@ -319,6 +422,8 @@
        m_frame.put( std::move(calorimeterHits.second), colName + "Contributions");
      }
      m_file->writeFrame(m_frame, m_section_name);
