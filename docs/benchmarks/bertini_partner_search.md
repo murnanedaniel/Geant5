@@ -13,9 +13,10 @@ In Geant4 11.3.2, `G4NucleiModel::generateInteractionPartners` handles one casca
 - It returns early for particles that cannot interact. Otherwise, for the proton and then the neutron, if the nucleus still holds one (and not the
   neutron for a negative muon), it generates a target nucleon with a Fermi momentum (`generateNucleon`: one draw for the momentum, then draws for
   the angles), computes the inverse mean free path (`inverseMeanFreePath`), and calls `generateInteractionLength`. The nucleon becomes a partner
-  if the drawn path lies inside the zone, or if the zone path itself is below the small cutoff.
+  if the drawn path lies inside the zone, or if the zone path itself is below the small cutoff. A drawn path that the particle cannot reach while
+  it is still young (`G4CascadParticle::young`) is set to a large value, which removes the candidate without changing the draws.
 - `generateInteractionLength` has three branches. Below a small inverse mean free path it draws nothing. For a primary photon or muon
-  (`forceFirst`) it draws the distance at once. Otherwise it draws a number against the interaction probability pw = 1 - exp(-path / mfp), and only
+  (`forceFirst`) it skips the acceptance draw and draws the distance at once, one draw in all. Otherwise it draws a number against the interaction probability pw = 1 - exp(-path / mfp), and only
   if that number lies below pw draws the distance.
 - For pions, negative muons and photons it then builds the eligible quasi-deuterons, pp, pn and nn in that order and subject to charge and availability. Each
   needs two nucleon momenta. If their summed inverse mean free path exceeds the cutoff, it draws one path for the sum through the same three
@@ -28,7 +29,9 @@ check reject a partner and go on to the next.
 The random numbers of a candidate follow those of the candidate before it, and how many that candidate used (none, one or two in
 `generateInteractionLength`) depends on its mean free path and on its acceptance draw. A batched version with the same bits therefore has to predict
 the draw count of each candidate, fetch the next candidate's numbers on that prediction, and redo the next candidate when the prediction fails. The
-prediction rule is fixed before the counts: two draws for a primary photon or negative muon, where `forceFirst` holds, and one draw otherwise. It also has to restore the exact state of the random
+prediction rule is fixed before the counts: one draw for every candidate, which holds for a forced candidate above the cutoff and for one whose
+acceptance draw fails. Every later candidate in the call depends on the sum of the draws before it, so a prediction is good for a candidate only
+if it held for all candidates before it in the call, the shared quasi-deuteron path test included. It also has to restore the exact state of the random
 engine when it fetched too many numbers. Two pieces of state in the model are shared between candidates and would have to be kept apart: the
 `dummy_convertor` that `inverseMeanFreePath` overwrites for each candidate, and the cache of the last argument and position in
 `G4CascadeInterpolator`. The order of floating-point sums and of the partner list has to stay as it is.
@@ -53,8 +56,9 @@ every guess held. That is a planning estimate and not a bound.
 1. Counts first, from a counting build (a patch kept outside `stack/patches/geant4/`, which the production build applies in full): per call the
    candidates by kind, the branch each candidate takes in `generateInteractionLength`, the quasi-deuteron path test and selection, the partners kept
    without the placeholder, and in `generateParticleFate` the partners tried, the collisions without outgoing particles, and the Pauli and trailing
-   rejections. For every candidate that follows another, the build records the predecessor's actual draw count and whether the prediction rule gave
-   it. That gives the fraction p of followers whose numbers the prediction fetches without a redo.
+   rejections. For every candidate that follows another, the build records its actual offset in the random-number sequence of the call and the
+   offset the prediction rule gives, so p is the fraction of followers with the predicted offset. To weight candidates by cost, the build also
+   records the cycle counter around the work of each candidate; these weights serve the bound of rule 1 only, never S.
 2. A prototype only if the counts allow it (rule 1): random numbers fetched on the prediction, with the engine state restored when it fails, the mean
    free paths of the guessed candidates computed together with their own convertors and interpolator state, and the stock order of sums and partners.
 3. Three builds from the official sources, flags and compiler profile. A0 has no patch, and its code sections must equal those of the official build,
@@ -79,17 +83,18 @@ every guess held. That is a planning estimate and not a bound.
 | Quantity | Prediction |
 |---|---|
 | nucleon candidates per call | 1.5 to 2 on average |
-| followers fetched without a redo, p | 60% to 90% |
+| followers with the predicted offset, p | 30% to 80% |
 | S in the replay | 0.1 to 0.5 node-ms per event |
 
 We expect the partner search to stop, most likely at step 1 of the measurements.
 
 ## Rules
 
-1. After the counts, the idea stops without a prototype if p is below one half, or if the bound S_max = W x f x (1 - 1/n) x p is below 1 node-ms
-   per event. Here f = 32.7% is the share of nucleon generation, mean free paths and path lengths in the cascade, and n is the mean number of
-   candidates per call from the counts. The bound assumes that only the first candidate of a call cannot overlap with another; it rests on the profile
-   shares and is a planning bound.
+1. After the counts, the idea stops without a prototype if the bound S_max = W x f x g is below 1 node-ms per event. Here f = 32.7% is the share
+   of nucleon generation, mean free paths and path lengths in the cascade, and g is the share of candidate cycles, from the counting build, that
+   belong to followers with the predicted offset. Calls without candidates add nothing to g. S_max counts the work of those followers as fully
+   removed, as if it ran at no cost beside the first candidate, so it is meant to exceed the saving of the overlap; it rests on the profile share f
+   and stays a planning bound.
 2. A timing counts only if A0, A1 and B pass every identity test of measurement 4, and the replay program checks the corpus digest, the record count,
    every read, every repetition, and the four-momentum bit for bit.
 3. S gets an interval of two standard errors from the paired runs. The idea stops if the upper end is below 1 node-ms per event, goes to official
