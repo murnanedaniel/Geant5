@@ -34,7 +34,7 @@ done; wait
 stamp "start: 8 runs with no event"
 for p in 0 1 2 3; do run $((16 * p)) start_lean_$p "$scr/in_0/input.hepmc3" 0 lean & run $((16 * p + 1)) start_direct_$p "$scr/in_0/input.hepmc3" 0 direct & done; wait
 grep -H "G5_ELECTRON_MANAGER\|G5_DDSIM_DONE" "$scr"/*.log | sed "s#$scr/##" > "$res/logs.txt"
-for f in "$scr"/*.perf; do sed "s#^#$(basename "$f" .perf),#" "$f" | grep -v ",#\|,$"; done > "$res/perf.csv"
+for f in "$scr"/*.perf; do grep -v "^#\|^$" "$f" | sed "s#^#$(basename "$f" .perf),#"; done > "$res/perf.csv"   # perf -x ends the cycles line with a comma
 python3 - "$res/perf.csv" "$res/logs.txt" "$NP" "$NE" "$res/step_cost.json" <<'P'
 import json, re, statistics as st, sys
 perf, logs, n, ne, out = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), sys.argv[5]

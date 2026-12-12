@@ -1,0 +1,1052 @@
+direct_0.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_0.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_0.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_0.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_0.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_0.log:G5_DDSIM_DONE rc=0 wall_s=81.895 user_s=77.870 sys_s=1.120 events=4 threads=1
+direct_0.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1628546 steps=7287969 steps_at_rest=0 step_lengths_asked=15960217 left_out=27767597
+direct_0.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=116230 steps=1953665 steps_at_rest=105742 step_lengths_asked=6040843 left_out=6894618
+direct_0.log:G5_ELECTRON_MANAGER e- direct_steps=6600652
+direct_10.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_10.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_10.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_10.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_10.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_10.log:G5_DDSIM_DONE rc=0 wall_s=82.476 user_s=78.270 sys_s=1.250 events=4 threads=1
+direct_10.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1561894 steps=7608533 steps_at_rest=0 step_lengths_asked=16718379 left_out=28932819
+direct_10.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=120205 steps=2090863 steps_at_rest=109806 step_lengths_asked=6476013 left_out=7391386
+direct_10.log:G5_ELECTRON_MANAGER e- direct_steps=6863233
+direct_11.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_11.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_11.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_11.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_11.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_11.log:G5_DDSIM_DONE rc=0 wall_s=94.762 user_s=90.750 sys_s=1.260 events=4 threads=1
+direct_11.log:G5_ELECTRON_MANAGER e- mode=direct tracks=2166291 steps=10665772 steps_at_rest=0 step_lengths_asked=23448889 left_out=40545743
+direct_11.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=173285 steps=3000075 steps_at_rest=158041 step_lengths_asked=9286105 left_out=10608133
+direct_11.log:G5_ELECTRON_MANAGER e- direct_steps=9615209
+direct_12.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_12.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_12.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_12.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_12.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_12.log:G5_DDSIM_DONE rc=0 wall_s=74.251 user_s=70.590 sys_s=1.200 events=4 threads=1
+direct_12.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1416543 steps=6488861 steps_at_rest=0 step_lengths_asked=14228927 left_out=24704239
+direct_12.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=104496 steps=1746400 steps_at_rest=95201 step_lengths_asked=5402496 left_out=6155897
+direct_12.log:G5_ELECTRON_MANAGER e- direct_steps=5867496
+direct_13.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_13.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_13.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_13.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_13.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_13.log:G5_DDSIM_DONE rc=0 wall_s=100.575 user_s=96.200 sys_s=1.390 events=4 threads=1
+direct_13.log:G5_ELECTRON_MANAGER e- mode=direct tracks=2808531 steps=11586476 steps_at_rest=0 step_lengths_asked=25332375 left_out=44186481
+direct_13.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=198239 steps=3168000 steps_at_rest=180115 step_lengths_asked=9772460 left_out=11142735
+direct_13.log:G5_ELECTRON_MANAGER e- direct_steps=10514810
+direct_14.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_14.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_14.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_14.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_14.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_14.log:G5_DDSIM_DONE rc=0 wall_s=73.005 user_s=69.000 sys_s=1.140 events=4 threads=1
+direct_14.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1376499 steps=6388012 steps_at_rest=0 step_lengths_asked=14005948 left_out=24322124
+direct_14.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=101681 steps=1744147 steps_at_rest=92452 step_lengths_asked=5396780 left_out=6165085
+direct_14.log:G5_ELECTRON_MANAGER e- direct_steps=5777556
+direct_15.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_15.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_15.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_15.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_15.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_15.log:G5_DDSIM_DONE rc=0 wall_s=81.914 user_s=77.720 sys_s=1.250 events=4 threads=1
+direct_15.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1601774 steps=8017126 steps_at_rest=0 step_lengths_asked=17633432 left_out=30469324
+direct_15.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=126869 steps=2208362 steps_at_rest=115487 step_lengths_asked=6839066 left_out=7811059
+direct_15.log:G5_ELECTRON_MANAGER e- direct_steps=7222699
+direct_16.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_16.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_16.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_16.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_16.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_16.log:G5_DDSIM_DONE rc=0 wall_s=93.036 user_s=89.060 sys_s=1.270 events=4 threads=1
+direct_16.log:G5_ELECTRON_MANAGER e- mode=direct tracks=2041837 steps=9730209 steps_at_rest=0 step_lengths_asked=21382075 left_out=36999179
+direct_16.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=156953 steps=2658820 steps_at_rest=143134 step_lengths_asked=8222623 left_out=9387179
+direct_16.log:G5_ELECTRON_MANAGER e- direct_steps=8776111
+direct_17.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_17.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_17.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_17.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_17.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_17.log:G5_DDSIM_DONE rc=0 wall_s=103.303 user_s=99.070 sys_s=1.340 events=4 threads=1
+direct_17.log:G5_ELECTRON_MANAGER e- mode=direct tracks=2820053 steps=12426754 steps_at_rest=0 step_lengths_asked=27252891 left_out=47307633
+direct_17.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=211028 steps=3415877 steps_at_rest=192014 step_lengths_asked=10539426 left_out=12027615
+direct_17.log:G5_ELECTRON_MANAGER e- direct_steps=11235160
+direct_18.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_18.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_18.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_18.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_18.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_18.log:G5_DDSIM_DONE rc=0 wall_s=78.849 user_s=75.100 sys_s=1.170 events=4 threads=1
+direct_18.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1387771 steps=6588036 steps_at_rest=0 step_lengths_asked=14466685 left_out=25061531
+direct_18.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=104069 steps=1807714 steps_at_rest=94805 step_lengths_asked=5596001 left_out=6394362
+direct_18.log:G5_ELECTRON_MANAGER e- direct_steps=5947345
+direct_19.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_19.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_19.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_19.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_19.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_19.log:G5_DDSIM_DONE rc=0 wall_s=73.345 user_s=69.350 sys_s=1.120 events=4 threads=1
+direct_19.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1307030 steps=5433185 steps_at_rest=0 step_lengths_asked=11867351 left_out=20731759
+direct_19.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=88019 steps=1397914 steps_at_rest=80036 step_lengths_asked=4312245 left_out=4912901
+direct_19.log:G5_ELECTRON_MANAGER e- direct_steps=4935605
+direct_1.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_1.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_1.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_1.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_1.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_1.log:G5_DDSIM_DONE rc=0 wall_s=77.506 user_s=73.460 sys_s=1.160 events=4 threads=1
+direct_1.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1442358 steps=6838819 steps_at_rest=0 step_lengths_asked=15021389 left_out=26011525
+direct_1.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=110291 steps=1873758 steps_at_rest=100462 step_lengths_asked=5790968 left_out=6622104
+direct_1.log:G5_ELECTRON_MANAGER e- direct_steps=6171718
+direct_20.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_20.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_20.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_20.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_20.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_20.log:G5_DDSIM_DONE rc=0 wall_s=75.900 user_s=71.860 sys_s=1.160 events=4 threads=1
+direct_20.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1315426 steps=6443685 steps_at_rest=0 step_lengths_asked=14163607 left_out=24498503
+direct_20.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=104323 steps=1756976 steps_at_rest=95171 step_lengths_asked=5422888 left_out=6209747
+direct_20.log:G5_ELECTRON_MANAGER e- direct_steps=5809234
+direct_21.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_21.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_21.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_21.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_21.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_21.log:G5_DDSIM_DONE rc=0 wall_s=76.560 user_s=72.370 sys_s=1.150 events=4 threads=1
+direct_21.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1410183 steps=6371649 steps_at_rest=0 step_lengths_asked=13978653 left_out=24251241
+direct_21.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=104858 steps=1729104 steps_at_rest=95539 step_lengths_asked=5340569 left_out=6094386
+direct_21.log:G5_ELECTRON_MANAGER e- direct_steps=5758261
+direct_22.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_22.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_22.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_22.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_22.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_22.log:G5_DDSIM_DONE rc=0 wall_s=75.970 user_s=71.970 sys_s=1.170 events=4 threads=1
+direct_22.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1484660 steps=6642430 steps_at_rest=0 step_lengths_asked=14551142 left_out=25303438
+direct_22.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=106655 steps=1789962 steps_at_rest=97144 step_lengths_asked=5540779 left_out=6308947
+direct_22.log:G5_ELECTRON_MANAGER e- direct_steps=6013891
+direct_23.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_23.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_23.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_23.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_23.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_23.log:G5_DDSIM_DONE rc=0 wall_s=88.861 user_s=84.870 sys_s=1.310 events=4 threads=1
+direct_23.log:G5_ELECTRON_MANAGER e- mode=direct tracks=2076370 steps=8861945 steps_at_rest=0 step_lengths_asked=19391312 left_out=33780358
+direct_23.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=147525 steps=2399192 steps_at_rest=134224 step_lengths_asked=7406809 left_out=8447967
+direct_23.log:G5_ELECTRON_MANAGER e- direct_steps=8033934
+direct_24.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_24.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_24.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_24.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_24.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_24.log:G5_DDSIM_DONE rc=0 wall_s=90.366 user_s=85.950 sys_s=1.220 events=4 threads=1
+direct_24.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1935050 steps=9506026 steps_at_rest=0 step_lengths_asked=20872247 left_out=36163909
+direct_24.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=149113 steps=2632434 steps_at_rest=135882 step_lengths_asked=8160415 left_out=9315449
+direct_24.log:G5_ELECTRON_MANAGER e- direct_steps=8582897
+direct_25.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_25.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_25.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_25.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_25.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_25.log:G5_DDSIM_DONE rc=0 wall_s=74.327 user_s=70.060 sys_s=1.240 events=4 threads=1
+direct_25.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1389416 steps=5806745 steps_at_rest=0 step_lengths_asked=12653632 left_out=22186838
+direct_25.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=89496 steps=1493909 steps_at_rest=81111 step_lengths_asked=4615187 left_out=5274399
+direct_25.log:G5_ELECTRON_MANAGER e- direct_steps=5290153
+direct_26.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_26.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_26.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_26.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_26.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_26.log:G5_DDSIM_DONE rc=0 wall_s=79.377 user_s=75.600 sys_s=1.160 events=4 threads=1
+direct_26.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1616588 steps=7441881 steps_at_rest=0 step_lengths_asked=16323537 left_out=28327749
+direct_26.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=122558 steps=2034793 steps_at_rest=111451 step_lengths_asked=6280955 left_out=7182439
+direct_26.log:G5_ELECTRON_MANAGER e- direct_steps=6726757
+direct_27.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_27.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_27.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_27.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_27.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_27.log:G5_DDSIM_DONE rc=0 wall_s=79.182 user_s=75.370 sys_s=1.020 events=4 threads=1
+direct_27.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1614877 steps=7878413 steps_at_rest=0 step_lengths_asked=17315089 left_out=29955389
+direct_27.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=126872 steps=2194951 steps_at_rest=115863 step_lengths_asked=6796994 left_out=7756622
+direct_27.log:G5_ELECTRON_MANAGER e- direct_steps=7105332
+direct_28.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_28.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_28.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_28.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_28.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_28.log:G5_DDSIM_DONE rc=0 wall_s=79.238 user_s=75.350 sys_s=1.090 events=4 threads=1
+direct_28.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1629572 steps=7193499 steps_at_rest=0 step_lengths_asked=15740474 left_out=27420520
+direct_28.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=115040 steps=1917507 steps_at_rest=104533 step_lengths_asked=5927154 left_out=6763664
+direct_28.log:G5_ELECTRON_MANAGER e- direct_steps=6521492
+direct_29.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_29.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_29.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_29.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_29.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_29.log:G5_DDSIM_DONE rc=0 wall_s=94.380 user_s=90.360 sys_s=1.350 events=4 threads=1
+direct_29.log:G5_ELECTRON_MANAGER e- mode=direct tracks=2466547 steps=11453885 steps_at_rest=0 step_lengths_asked=25132117 left_out=43591193
+direct_29.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=190470 steps=3212815 steps_at_rest=173311 step_lengths_asked=9932133 left_out=11344395
+direct_29.log:G5_ELECTRON_MANAGER e- direct_steps=10350181
+direct_2.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_2.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_2.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_2.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_2.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_2.log:G5_DDSIM_DONE rc=0 wall_s=78.788 user_s=74.350 sys_s=1.210 events=4 threads=1
+direct_2.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1451335 steps=6890723 steps_at_rest=0 step_lengths_asked=15121872 left_out=26222466
+direct_2.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=109386 steps=1860122 steps_at_rest=99611 step_lengths_asked=5753397 left_out=6570180
+direct_2.log:G5_ELECTRON_MANAGER e- direct_steps=6224929
+direct_30.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_30.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_30.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_30.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_30.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_30.log:G5_DDSIM_DONE rc=0 wall_s=90.599 user_s=86.440 sys_s=1.180 events=4 threads=1
+direct_30.log:G5_ELECTRON_MANAGER e- mode=direct tracks=2211424 steps=9935010 steps_at_rest=0 step_lengths_asked=21779732 left_out=37830328
+direct_30.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=163970 steps=2726724 steps_at_rest=149285 step_lengths_asked=8419275 left_out=9622798
+direct_30.log:G5_ELECTRON_MANAGER e- direct_steps=8986859
+direct_31.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_31.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_31.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_31.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_31.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_31.log:G5_DDSIM_DONE rc=0 wall_s=89.765 user_s=85.960 sys_s=1.220 events=4 threads=1
+direct_31.log:G5_ELECTRON_MANAGER e- mode=direct tracks=2045345 steps=9680424 steps_at_rest=0 step_lengths_asked=21242452 left_out=36840092
+direct_31.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=154684 steps=2613581 steps_at_rest=141247 step_lengths_asked=8066413 left_out=9239925
+direct_31.log:G5_ELECTRON_MANAGER e- direct_steps=8746131
+direct_32.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_32.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_32.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_32.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_32.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_32.log:G5_DDSIM_DONE rc=0 wall_s=93.184 user_s=89.210 sys_s=1.240 events=4 threads=1
+direct_32.log:G5_ELECTRON_MANAGER e- mode=direct tracks=2536444 steps=10588315 steps_at_rest=0 step_lengths_asked=23097076 left_out=40432814
+direct_32.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=170183 steps=2861985 steps_at_rest=154107 step_lengths_asked=8859470 left_out=10095676
+direct_32.log:G5_ELECTRON_MANAGER e- direct_steps=9635092
+direct_33.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_33.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_33.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_33.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_33.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_33.log:G5_DDSIM_DONE rc=0 wall_s=75.539 user_s=71.970 sys_s=1.230 events=4 threads=1
+direct_33.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1451244 steps=6861404 steps_at_rest=0 step_lengths_asked=15055757 left_out=26112667
+direct_33.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=111433 steps=1888212 steps_at_rest=101570 step_lengths_asked=5840850 left_out=6665644
+direct_33.log:G5_ELECTRON_MANAGER e- direct_steps=6199847
+direct_34.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_34.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_34.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_34.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_34.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_34.log:G5_DDSIM_DONE rc=0 wall_s=92.354 user_s=87.990 sys_s=1.250 events=4 threads=1
+direct_34.log:G5_ELECTRON_MANAGER e- mode=direct tracks=2132023 steps=10354571 steps_at_rest=0 step_lengths_asked=22737970 left_out=39389456
+direct_34.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=167093 steps=2897185 steps_at_rest=152148 step_lengths_asked=8970826 left_out=10244433
+direct_34.log:G5_ELECTRON_MANAGER e- direct_steps=9347878
+direct_35.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_35.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_35.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_35.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_35.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_35.log:G5_DDSIM_DONE rc=0 wall_s=82.899 user_s=78.410 sys_s=1.210 events=4 threads=1
+direct_35.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1872338 steps=8180199 steps_at_rest=0 step_lengths_asked=17882476 left_out=31198718
+direct_35.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=131059 steps=2201428 steps_at_rest=119080 step_lengths_asked=6797085 left_out=7779351
+direct_35.log:G5_ELECTRON_MANAGER e- direct_steps=7424621
+direct_36.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_36.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_36.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_36.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_36.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_36.log:G5_DDSIM_DONE rc=0 wall_s=70.974 user_s=66.580 sys_s=1.120 events=4 threads=1
+direct_36.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1206349 steps=6226860 steps_at_rest=0 step_lengths_asked=13712498 left_out=23648662
+direct_36.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=99326 steps=1727435 steps_at_rest=90593 step_lengths_asked=5344248 left_out=6113646
+direct_36.log:G5_ELECTRON_MANAGER e- direct_steps=5601601
+direct_37.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_37.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_37.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_37.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_37.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_37.log:G5_DDSIM_DONE rc=0 wall_s=96.811 user_s=92.630 sys_s=1.440 events=4 threads=1
+direct_37.log:G5_ELECTRON_MANAGER e- mode=direct tracks=2913047 steps=10806495 steps_at_rest=0 step_lengths_asked=23484651 left_out=41354319
+direct_37.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=179858 steps=2793617 steps_at_rest=162630 step_lengths_asked=8609876 left_out=9807033
+direct_37.log:G5_ELECTRON_MANAGER e- direct_steps=9876849
+direct_38.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_38.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_38.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_38.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_38.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_38.log:G5_DDSIM_DONE rc=0 wall_s=75.380 user_s=71.200 sys_s=1.180 events=4 threads=1
+direct_38.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1523382 steps=6809616 steps_at_rest=0 step_lengths_asked=14907705 left_out=25949991
+direct_38.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=108471 steps=1831948 steps_at_rest=98455 step_lengths_asked=5662107 left_out=6472344
+direct_38.log:G5_ELECTRON_MANAGER e- direct_steps=6169919
+direct_39.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_39.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_39.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_39.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_39.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_39.log:G5_DDSIM_DONE rc=0 wall_s=90.531 user_s=86.340 sys_s=1.460 events=4 threads=1
+direct_39.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1912220 steps=9513014 steps_at_rest=0 step_lengths_asked=20910957 left_out=36167127
+direct_39.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=152896 steps=2630516 steps_at_rest=139393 step_lengths_asked=8120314 left_out=9317547
+direct_39.log:G5_ELECTRON_MANAGER e- direct_steps=8576758
+direct_3.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_3.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_3.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_3.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_3.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_3.log:G5_DDSIM_DONE rc=0 wall_s=74.466 user_s=70.410 sys_s=1.160 events=4 threads=1
+direct_3.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1356487 steps=6279372 steps_at_rest=0 step_lengths_asked=13776743 left_out=23899489
+direct_3.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=105138 steps=1740903 steps_at_rest=95740 step_lengths_asked=5380045 left_out=6136096
+direct_3.log:G5_ELECTRON_MANAGER e- direct_steps=5674718
+direct_40.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_40.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_40.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_40.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_40.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_40.log:G5_DDSIM_DONE rc=0 wall_s=80.746 user_s=76.600 sys_s=1.430 events=4 threads=1
+direct_40.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1510698 steps=7329345 steps_at_rest=0 step_lengths_asked=16103801 left_out=27872269
+direct_40.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=117011 steps=1995066 steps_at_rest=106605 step_lengths_asked=6160504 left_out=7058723
+direct_40.log:G5_ELECTRON_MANAGER e- direct_steps=6611706
+direct_41.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_41.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_41.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_41.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_41.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_41.log:G5_DDSIM_DONE rc=0 wall_s=76.516 user_s=72.610 sys_s=1.440 events=4 threads=1
+direct_41.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1508417 steps=6588135 steps_at_rest=0 step_lengths_asked=14416305 left_out=25112505
+direct_41.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=107413 steps=1753521 steps_at_rest=97783 step_lengths_asked=5415216 left_out=6174950
+direct_41.log:G5_ELECTRON_MANAGER e- direct_steps=5972285
+direct_42.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_42.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_42.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_42.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_42.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_42.log:G5_DDSIM_DONE rc=0 wall_s=73.569 user_s=69.470 sys_s=1.030 events=4 threads=1
+direct_42.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1278363 steps=5931024 steps_at_rest=0 step_lengths_asked=13021074 left_out=22565070
+direct_42.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=96465 steps=1627819 steps_at_rest=87857 step_lengths_asked=5039126 left_out=5740608
+direct_42.log:G5_ELECTRON_MANAGER e- direct_steps=5355866
+direct_43.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_43.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_43.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_43.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_43.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_43.log:G5_DDSIM_DONE rc=0 wall_s=94.015 user_s=90.130 sys_s=1.290 events=4 threads=1
+direct_43.log:G5_ELECTRON_MANAGER e- mode=direct tracks=2282998 steps=9776204 steps_at_rest=0 step_lengths_asked=21350668 left_out=37306556
+direct_43.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=156638 steps=2600071 steps_at_rest=142392 step_lengths_asked=8031351 left_out=9172402
+direct_43.log:G5_ELECTRON_MANAGER e- direct_steps=8882814
+direct_44.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_44.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_44.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_44.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_44.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_44.log:G5_DDSIM_DONE rc=0 wall_s=87.909 user_s=83.810 sys_s=1.150 events=4 threads=1
+direct_44.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1929389 steps=9067942 steps_at_rest=0 step_lengths_asked=19889672 left_out=34517980
+direct_44.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=143663 steps=2445006 steps_at_rest=131269 step_lengths_asked=7556385 left_out=8639774
+direct_44.log:G5_ELECTRON_MANAGER e- direct_steps=8197107
+direct_45.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_45.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_45.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_45.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_45.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_45.log:G5_DDSIM_DONE rc=0 wall_s=82.639 user_s=78.770 sys_s=1.340 events=4 threads=1
+direct_45.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1975500 steps=7987800 steps_at_rest=0 step_lengths_asked=17428558 left_out=30498242
+direct_45.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=134569 steps=2136350 steps_at_rest=122194 step_lengths_asked=6585240 left_out=7513852
+direct_45.log:G5_ELECTRON_MANAGER e- direct_steps=7266109
+direct_46.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_46.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_46.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_46.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_46.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_46.log:G5_DDSIM_DONE rc=0 wall_s=78.775 user_s=74.340 sys_s=1.310 events=4 threads=1
+direct_46.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1507111 steps=7528060 steps_at_rest=0 step_lengths_asked=16541154 left_out=28627206
+direct_46.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=119078 steps=2077002 steps_at_rest=108657 step_lengths_asked=6422425 left_out=7355990
+direct_46.log:G5_ELECTRON_MANAGER e- direct_steps=6790390
+direct_47.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_47.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_47.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_47.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_47.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_47.log:G5_DDSIM_DONE rc=0 wall_s=91.566 user_s=87.440 sys_s=1.340 events=4 threads=1
+direct_47.log:G5_ELECTRON_MANAGER e- mode=direct tracks=2262556 steps=10091428 steps_at_rest=0 step_lengths_asked=22135895 left_out=38412673
+direct_47.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=170991 steps=2819243 steps_at_rest=155615 step_lengths_asked=8699778 left_out=9945618
+direct_47.log:G5_ELECTRON_MANAGER e- direct_steps=9122357
+direct_48.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_48.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_48.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_48.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_48.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_48.log:G5_DDSIM_DONE rc=0 wall_s=90.925 user_s=86.690 sys_s=1.310 events=4 threads=1
+direct_48.log:G5_ELECTRON_MANAGER e- mode=direct tracks=2109062 steps=9841168 steps_at_rest=0 step_lengths_asked=21588567 left_out=37458441
+direct_48.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=161198 steps=2715375 steps_at_rest=147129 step_lengths_asked=8395689 left_out=9582033
+direct_48.log:G5_ELECTRON_MANAGER e- direct_steps=8894872
+direct_49.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_49.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_49.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_49.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_49.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_49.log:G5_DDSIM_DONE rc=0 wall_s=91.138 user_s=87.190 sys_s=1.050 events=4 threads=1
+direct_49.log:G5_ELECTRON_MANAGER e- mode=direct tracks=2123606 steps=10059879 steps_at_rest=0 step_lengths_asked=22093263 left_out=38266011
+direct_49.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=164218 steps=2790908 steps_at_rest=149607 step_lengths_asked=8625348 left_out=9863759
+direct_49.log:G5_ELECTRON_MANAGER e- direct_steps=9080638
+direct_4.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_4.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_4.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_4.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_4.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_4.log:G5_DDSIM_DONE rc=0 wall_s=85.373 user_s=80.910 sys_s=1.350 events=4 threads=1
+direct_4.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1659072 steps=8268658 steps_at_rest=0 step_lengths_asked=18179177 left_out=31432771
+direct_4.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=130913 steps=2257579 steps_at_rest=119530 step_lengths_asked=6978639 left_out=7987704
+direct_4.log:G5_ELECTRON_MANAGER e- direct_steps=7453277
+direct_50.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_50.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_50.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_50.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_50.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_50.log:G5_DDSIM_DONE rc=0 wall_s=95.549 user_s=91.100 sys_s=1.580 events=4 threads=1
+direct_50.log:G5_ELECTRON_MANAGER e- mode=direct tracks=2203343 steps=11250280 steps_at_rest=0 step_lengths_asked=24735511 left_out=42766169
+direct_50.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=179888 steps=3142292 steps_at_rest=164101 step_lengths_asked=9729759 left_out=11117578
+direct_50.log:G5_ELECTRON_MANAGER e- direct_steps=10140346
+direct_51.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_51.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_51.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_51.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_51.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_51.log:G5_DDSIM_DONE rc=0 wall_s=79.520 user_s=74.980 sys_s=1.430 events=4 threads=1
+direct_51.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1525711 steps=7276791 steps_at_rest=0 step_lengths_asked=15986704 left_out=27674042
+direct_51.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=116696 steps=1968945 steps_at_rest=106240 step_lengths_asked=6079156 left_out=6959779
+direct_51.log:G5_ELECTRON_MANAGER e- direct_steps=6564961
+direct_52.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_52.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_52.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_52.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_52.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_52.log:G5_DDSIM_DONE rc=0 wall_s=87.831 user_s=84.220 sys_s=1.350 events=4 threads=1
+direct_52.log:G5_ELECTRON_MANAGER e- mode=direct tracks=2022116 steps=9221410 steps_at_rest=0 step_lengths_asked=20229281 left_out=35099179
+direct_52.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=151122 steps=2508075 steps_at_rest=137716 step_lengths_asked=7750071 left_out=8842442
+direct_52.log:G5_ELECTRON_MANAGER e- direct_steps=8334370
+direct_53.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_53.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_53.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_53.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_53.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_53.log:G5_DDSIM_DONE rc=0 wall_s=86.854 user_s=82.920 sys_s=1.050 events=4 threads=1
+direct_53.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1998112 steps=9082847 steps_at_rest=0 step_lengths_asked=19931125 left_out=34565957
+direct_53.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=151200 steps=2521876 steps_at_rest=137912 step_lengths_asked=7799572 left_out=8888176
+direct_53.log:G5_ELECTRON_MANAGER e- direct_steps=8206227
+direct_54.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_54.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_54.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_54.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_54.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_54.log:G5_DDSIM_DONE rc=0 wall_s=83.036 user_s=78.930 sys_s=1.050 events=4 threads=1
+direct_54.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1836276 steps=8124927 steps_at_rest=0 step_lengths_asked=17774881 left_out=30974681
+direct_54.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=131869 steps=2182628 steps_at_rest=119959 step_lengths_asked=6735053 left_out=7703630
+direct_54.log:G5_ELECTRON_MANAGER e- direct_steps=7367679
+direct_55.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_55.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_55.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_55.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_55.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_55.log:G5_DDSIM_DONE rc=0 wall_s=91.841 user_s=87.430 sys_s=1.410 events=4 threads=1
+direct_55.log:G5_ELECTRON_MANAGER e- mode=direct tracks=2550233 steps=10408598 steps_at_rest=0 step_lengths_asked=22741276 left_out=39710312
+direct_55.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=179383 steps=2848990 steps_at_rest=162652 step_lengths_asked=8784764 left_out=10019602
+direct_55.log:G5_ELECTRON_MANAGER e- direct_steps=9453760
+direct_56.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_56.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_56.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_56.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_56.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_56.log:G5_DDSIM_DONE rc=0 wall_s=90.364 user_s=86.230 sys_s=1.370 events=4 threads=1
+direct_56.log:G5_ELECTRON_MANAGER e- mode=direct tracks=2102214 steps=9086506 steps_at_rest=0 step_lengths_asked=19880818 left_out=34638218
+direct_56.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=148697 steps=2441143 steps_at_rest=135307 step_lengths_asked=7529183 left_out=8611669
+direct_56.log:G5_ELECTRON_MANAGER e- direct_steps=8238179
+direct_57.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_57.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_57.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_57.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_57.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_57.log:G5_DDSIM_DONE rc=0 wall_s=76.127 user_s=72.340 sys_s=1.310 events=4 threads=1
+direct_57.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1466132 steps=7182649 steps_at_rest=0 step_lengths_asked=15793652 left_out=27302242
+direct_57.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=114000 steps=1983969 steps_at_rest=104052 step_lengths_asked=6146638 left_out=7012781
+direct_57.log:G5_ELECTRON_MANAGER e- direct_steps=6473761
+direct_58.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_58.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_58.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_58.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_58.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_58.log:G5_DDSIM_DONE rc=0 wall_s=94.069 user_s=90.700 sys_s=1.120 events=4 threads=1
+direct_58.log:G5_ELECTRON_MANAGER e- mode=direct tracks=2484040 steps=10247014 steps_at_rest=0 step_lengths_asked=22400107 left_out=39081977
+direct_58.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=173960 steps=2784105 steps_at_rest=158208 step_lengths_asked=8587158 left_out=9794121
+direct_58.log:G5_ELECTRON_MANAGER e- direct_steps=9301276
+direct_59.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_59.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_59.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_59.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_59.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_59.log:G5_DDSIM_DONE rc=0 wall_s=90.211 user_s=86.350 sys_s=1.440 events=4 threads=1
+direct_59.log:G5_ELECTRON_MANAGER e- mode=direct tracks=2076916 steps=10791756 steps_at_rest=0 step_lengths_asked=23776482 left_out=40974054
+direct_59.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=176038 steps=3098665 steps_at_rest=160424 step_lengths_asked=9600570 left_out=10967117
+direct_59.log:G5_ELECTRON_MANAGER e- direct_steps=9704059
+direct_5.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_5.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_5.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_5.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_5.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_5.log:G5_DDSIM_DONE rc=0 wall_s=85.769 user_s=81.530 sys_s=1.180 events=4 threads=1
+direct_5.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1951580 steps=8941179 steps_at_rest=0 step_lengths_asked=19603338 left_out=34043736
+direct_5.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=147713 steps=2468762 steps_at_rest=134464 step_lengths_asked=7623851 left_out=8716235
+direct_5.log:G5_ELECTRON_MANAGER e- direct_steps=8086625
+direct_60.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_60.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_60.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_60.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_60.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_60.log:G5_DDSIM_DONE rc=0 wall_s=85.085 user_s=80.750 sys_s=1.420 events=4 threads=1
+direct_60.log:G5_ELECTRON_MANAGER e- mode=direct tracks=1822204 steps=8637392 steps_at_rest=0 step_lengths_asked=18982381 left_out=32841971
+direct_60.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=140171 steps=2399851 steps_at_rest=127978 step_lengths_asked=7423813 left_out=8479298
+direct_60.log:G5_ELECTRON_MANAGER e- direct_steps=7790327
+direct_61.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_61.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_61.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_61.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_61.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_61.log:G5_DDSIM_DONE rc=0 wall_s=103.467 user_s=99.030 sys_s=1.310 events=4 threads=1
+direct_61.log:G5_ELECTRON_MANAGER e- mode=direct tracks=2797655 steps=13011387 steps_at_rest=0 step_lengths_asked=28567844 left_out=49500478
+direct_61.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=218415 steps=3601593 steps_at_rest=198806 step_lengths_asked=11108371 left_out=12711138
+direct_61.log:G5_ELECTRON_MANAGER e- direct_steps=11747795
+direct_62.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_62.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_62.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_62.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_62.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_62.log:G5_DDSIM_DONE rc=0 wall_s=102.557 user_s=98.400 sys_s=1.200 events=4 threads=1
+direct_62.log:G5_ELECTRON_MANAGER e- mode=direct tracks=3007693 steps=12075463 steps_at_rest=0 step_lengths_asked=26416669 left_out=46036109
+direct_62.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=210907 steps=3262922 steps_at_rest=191627 step_lengths_asked=10033137 left_out=11465928
+direct_62.log:G5_ELECTRON_MANAGER e- direct_steps=10950441
+direct_63.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_63.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_63.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_63.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_63.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_63.log:G5_DDSIM_DONE rc=0 wall_s=87.933 user_s=83.580 sys_s=1.320 events=4 threads=1
+direct_63.log:G5_ELECTRON_MANAGER e- mode=direct tracks=2038512 steps=9193091 steps_at_rest=0 step_lengths_asked=20155927 left_out=35002619
+direct_63.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=150820 steps=2483265 steps_at_rest=137454 step_lengths_asked=7662966 left_out=8757711
+direct_63.log:G5_ELECTRON_MANAGER e- direct_steps=8314359
+direct_6.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_6.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_6.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_6.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_6.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_6.log:G5_DDSIM_DONE rc=0 wall_s=98.791 user_s=94.480 sys_s=1.500 events=4 threads=1
+direct_6.log:G5_ELECTRON_MANAGER e- mode=direct tracks=2234933 steps=10528081 steps_at_rest=0 step_lengths_asked=23088731 left_out=40079755
+direct_6.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=165784 steps=2807039 steps_at_rest=151310 step_lengths_asked=8676326 left_out=9913777
+direct_6.log:G5_ELECTRON_MANAGER e- direct_steps=9518467
+direct_7.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_7.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_7.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_7.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_7.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_7.log:G5_DDSIM_DONE rc=0 wall_s=94.437 user_s=90.610 sys_s=1.490 events=4 threads=1
+direct_7.log:G5_ELECTRON_MANAGER e- mode=direct tracks=2332425 steps=10552103 steps_at_rest=0 step_lengths_asked=23098630 left_out=40213988
+direct_7.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=172538 steps=2863757 steps_at_rest=156927 step_lengths_asked=8816836 left_out=10130974
+direct_7.log:G5_ELECTRON_MANAGER e- direct_steps=9561242
+direct_8.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_8.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_8.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_8.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_8.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_8.log:G5_DDSIM_DONE rc=0 wall_s=91.446 user_s=87.250 sys_s=1.340 events=4 threads=1
+direct_8.log:G5_ELECTRON_MANAGER e- mode=direct tracks=2357328 steps=9790991 steps_at_rest=0 step_lengths_asked=21405650 left_out=37340296
+direct_8.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=165923 steps=2612598 steps_at_rest=150701 step_lengths_asked=8040715 left_out=9192564
+direct_8.log:G5_ELECTRON_MANAGER e- direct_steps=8885105
+direct_9.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_9.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_9.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+direct_9.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+direct_9.log:G5_ELECTRON_MANAGER e- direct calls on
+direct_9.log:G5_DDSIM_DONE rc=0 wall_s=89.309 user_s=85.250 sys_s=1.170 events=4 threads=1
+direct_9.log:G5_ELECTRON_MANAGER e- mode=direct tracks=2193721 steps=9612700 steps_at_rest=0 step_lengths_asked=21035560 left_out=36640640
+direct_9.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=159748 steps=2628060 steps_at_rest=145391 step_lengths_asked=8118476 left_out=9260207
+direct_9.log:G5_ELECTRON_MANAGER e- direct_steps=8714179
+lean_0.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_0.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_0.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_0.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_0.log:G5_DDSIM_DONE rc=0 wall_s=81.958 user_s=77.970 sys_s=1.170 events=4 threads=1
+lean_0.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1628546 steps=7287969 steps_at_rest=0 step_lengths_asked=15960217 left_out=27767597
+lean_0.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=116230 steps=1953665 steps_at_rest=105742 step_lengths_asked=6040843 left_out=6894618
+lean_10.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_10.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_10.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_10.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_10.log:G5_DDSIM_DONE rc=0 wall_s=81.079 user_s=76.950 sys_s=1.160 events=4 threads=1
+lean_10.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1561894 steps=7608533 steps_at_rest=0 step_lengths_asked=16718379 left_out=28932819
+lean_10.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=120205 steps=2090863 steps_at_rest=109806 step_lengths_asked=6476013 left_out=7391386
+lean_11.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_11.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_11.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_11.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_11.log:G5_DDSIM_DONE rc=0 wall_s=95.974 user_s=91.640 sys_s=1.250 events=4 threads=1
+lean_11.log:G5_ELECTRON_MANAGER e- mode=lean tracks=2166291 steps=10665772 steps_at_rest=0 step_lengths_asked=23448889 left_out=40545743
+lean_11.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=173285 steps=3000075 steps_at_rest=158041 step_lengths_asked=9286105 left_out=10608133
+lean_12.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_12.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_12.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_12.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_12.log:G5_DDSIM_DONE rc=0 wall_s=74.460 user_s=70.630 sys_s=1.090 events=4 threads=1
+lean_12.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1416543 steps=6488861 steps_at_rest=0 step_lengths_asked=14228927 left_out=24704239
+lean_12.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=104496 steps=1746400 steps_at_rest=95201 step_lengths_asked=5402496 left_out=6155897
+lean_13.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_13.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_13.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_13.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_13.log:G5_DDSIM_DONE rc=0 wall_s=100.183 user_s=96.040 sys_s=1.240 events=4 threads=1
+lean_13.log:G5_ELECTRON_MANAGER e- mode=lean tracks=2808531 steps=11586476 steps_at_rest=0 step_lengths_asked=25332375 left_out=44186481
+lean_13.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=198239 steps=3168000 steps_at_rest=180115 step_lengths_asked=9772460 left_out=11142735
+lean_14.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_14.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_14.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_14.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_14.log:G5_DDSIM_DONE rc=0 wall_s=74.360 user_s=70.110 sys_s=1.130 events=4 threads=1
+lean_14.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1376499 steps=6388012 steps_at_rest=0 step_lengths_asked=14005948 left_out=24322124
+lean_14.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=101681 steps=1744147 steps_at_rest=92452 step_lengths_asked=5396780 left_out=6165085
+lean_15.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_15.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_15.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_15.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_15.log:G5_DDSIM_DONE rc=0 wall_s=81.256 user_s=77.040 sys_s=1.280 events=4 threads=1
+lean_15.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1601774 steps=8017126 steps_at_rest=0 step_lengths_asked=17633432 left_out=30469324
+lean_15.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=126869 steps=2208362 steps_at_rest=115487 step_lengths_asked=6839066 left_out=7811059
+lean_16.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_16.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_16.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_16.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_16.log:G5_DDSIM_DONE rc=0 wall_s=88.585 user_s=84.550 sys_s=1.240 events=4 threads=1
+lean_16.log:G5_ELECTRON_MANAGER e- mode=lean tracks=2041837 steps=9730209 steps_at_rest=0 step_lengths_asked=21382075 left_out=36999179
+lean_16.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=156953 steps=2658820 steps_at_rest=143134 step_lengths_asked=8222623 left_out=9387179
+lean_17.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_17.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_17.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_17.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_17.log:G5_DDSIM_DONE rc=0 wall_s=103.006 user_s=98.340 sys_s=1.420 events=4 threads=1
+lean_17.log:G5_ELECTRON_MANAGER e- mode=lean tracks=2820053 steps=12426754 steps_at_rest=0 step_lengths_asked=27252891 left_out=47307633
+lean_17.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=211028 steps=3415877 steps_at_rest=192014 step_lengths_asked=10539426 left_out=12027615
+lean_18.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_18.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_18.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_18.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_18.log:G5_DDSIM_DONE rc=0 wall_s=77.128 user_s=72.700 sys_s=1.360 events=4 threads=1
+lean_18.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1387771 steps=6588036 steps_at_rest=0 step_lengths_asked=14466685 left_out=25061531
+lean_18.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=104069 steps=1807714 steps_at_rest=94805 step_lengths_asked=5596001 left_out=6394362
+lean_19.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_19.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_19.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_19.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_19.log:G5_DDSIM_DONE rc=0 wall_s=83.915 user_s=79.280 sys_s=1.620 events=4 threads=1
+lean_19.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1307030 steps=5433185 steps_at_rest=0 step_lengths_asked=11867351 left_out=20731759
+lean_19.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=88019 steps=1397914 steps_at_rest=80036 step_lengths_asked=4312245 left_out=4912901
+lean_1.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_1.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_1.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_1.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_1.log:G5_DDSIM_DONE rc=0 wall_s=79.769 user_s=75.270 sys_s=1.490 events=4 threads=1
+lean_1.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1442358 steps=6838819 steps_at_rest=0 step_lengths_asked=15021389 left_out=26011525
+lean_1.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=110291 steps=1873758 steps_at_rest=100462 step_lengths_asked=5790968 left_out=6622104
+lean_20.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_20.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_20.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_20.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_20.log:G5_DDSIM_DONE rc=0 wall_s=76.514 user_s=72.490 sys_s=1.260 events=4 threads=1
+lean_20.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1315426 steps=6443685 steps_at_rest=0 step_lengths_asked=14163607 left_out=24498503
+lean_20.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=104323 steps=1756976 steps_at_rest=95171 step_lengths_asked=5422888 left_out=6209747
+lean_21.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_21.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_21.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_21.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_21.log:G5_DDSIM_DONE rc=0 wall_s=75.594 user_s=71.790 sys_s=1.090 events=4 threads=1
+lean_21.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1410183 steps=6371649 steps_at_rest=0 step_lengths_asked=13978653 left_out=24251241
+lean_21.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=104858 steps=1729104 steps_at_rest=95539 step_lengths_asked=5340569 left_out=6094386
+lean_22.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_22.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_22.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_22.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_22.log:G5_DDSIM_DONE rc=0 wall_s=78.368 user_s=74.380 sys_s=1.030 events=4 threads=1
+lean_22.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1484660 steps=6642430 steps_at_rest=0 step_lengths_asked=14551142 left_out=25303438
+lean_22.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=106655 steps=1789962 steps_at_rest=97144 step_lengths_asked=5540779 left_out=6308947
+lean_23.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_23.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_23.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_23.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_23.log:G5_DDSIM_DONE rc=0 wall_s=88.097 user_s=83.610 sys_s=1.280 events=4 threads=1
+lean_23.log:G5_ELECTRON_MANAGER e- mode=lean tracks=2076370 steps=8861945 steps_at_rest=0 step_lengths_asked=19391312 left_out=33780358
+lean_23.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=147525 steps=2399192 steps_at_rest=134224 step_lengths_asked=7406809 left_out=8447967
+lean_24.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_24.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_24.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_24.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_24.log:G5_DDSIM_DONE rc=0 wall_s=89.260 user_s=85.600 sys_s=1.160 events=4 threads=1
+lean_24.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1935050 steps=9506026 steps_at_rest=0 step_lengths_asked=20872247 left_out=36163909
+lean_24.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=149113 steps=2632434 steps_at_rest=135882 step_lengths_asked=8160415 left_out=9315449
+lean_25.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_25.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_25.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_25.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_25.log:G5_DDSIM_DONE rc=0 wall_s=70.942 user_s=66.980 sys_s=1.120 events=4 threads=1
+lean_25.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1389416 steps=5806745 steps_at_rest=0 step_lengths_asked=12653632 left_out=22186838
+lean_25.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=89496 steps=1493909 steps_at_rest=81111 step_lengths_asked=4615187 left_out=5274399
+lean_26.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_26.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_26.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_26.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_26.log:G5_DDSIM_DONE rc=0 wall_s=80.269 user_s=76.070 sys_s=1.300 events=4 threads=1
+lean_26.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1616588 steps=7441881 steps_at_rest=0 step_lengths_asked=16323537 left_out=28327749
+lean_26.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=122558 steps=2034793 steps_at_rest=111451 step_lengths_asked=6280955 left_out=7182439
+lean_27.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_27.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_27.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_27.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_27.log:G5_DDSIM_DONE rc=0 wall_s=80.850 user_s=76.750 sys_s=1.200 events=4 threads=1
+lean_27.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1614877 steps=7878413 steps_at_rest=0 step_lengths_asked=17315089 left_out=29955389
+lean_27.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=126872 steps=2194951 steps_at_rest=115863 step_lengths_asked=6796994 left_out=7756622
+lean_28.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_28.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_28.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_28.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_28.log:G5_DDSIM_DONE rc=0 wall_s=78.568 user_s=74.320 sys_s=1.050 events=4 threads=1
+lean_28.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1629572 steps=7193499 steps_at_rest=0 step_lengths_asked=15740474 left_out=27420520
+lean_28.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=115040 steps=1917507 steps_at_rest=104533 step_lengths_asked=5927154 left_out=6763664
+lean_29.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_29.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_29.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_29.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_29.log:G5_DDSIM_DONE rc=0 wall_s=96.328 user_s=92.200 sys_s=1.100 events=4 threads=1
+lean_29.log:G5_ELECTRON_MANAGER e- mode=lean tracks=2466547 steps=11453885 steps_at_rest=0 step_lengths_asked=25132117 left_out=43591193
+lean_29.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=190470 steps=3212815 steps_at_rest=173311 step_lengths_asked=9932133 left_out=11344395
+lean_2.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_2.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_2.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_2.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_2.log:G5_DDSIM_DONE rc=0 wall_s=75.700 user_s=71.730 sys_s=1.130 events=4 threads=1
+lean_2.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1451335 steps=6890723 steps_at_rest=0 step_lengths_asked=15121872 left_out=26222466
+lean_2.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=109386 steps=1860122 steps_at_rest=99611 step_lengths_asked=5753397 left_out=6570180
+lean_30.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_30.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_30.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_30.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_30.log:G5_DDSIM_DONE rc=0 wall_s=91.539 user_s=88.110 sys_s=1.140 events=4 threads=1
+lean_30.log:G5_ELECTRON_MANAGER e- mode=lean tracks=2211424 steps=9935010 steps_at_rest=0 step_lengths_asked=21779732 left_out=37830328
+lean_30.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=163970 steps=2726724 steps_at_rest=149285 step_lengths_asked=8419275 left_out=9622798
+lean_31.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_31.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_31.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_31.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_31.log:G5_DDSIM_DONE rc=0 wall_s=93.107 user_s=88.800 sys_s=1.460 events=4 threads=1
+lean_31.log:G5_ELECTRON_MANAGER e- mode=lean tracks=2045345 steps=9680424 steps_at_rest=0 step_lengths_asked=21242452 left_out=36840092
+lean_31.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=154684 steps=2613581 steps_at_rest=141247 step_lengths_asked=8066413 left_out=9239925
+lean_32.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_32.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_32.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_32.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_32.log:G5_DDSIM_DONE rc=0 wall_s=94.599 user_s=90.220 sys_s=1.290 events=4 threads=1
+lean_32.log:G5_ELECTRON_MANAGER e- mode=lean tracks=2536444 steps=10588315 steps_at_rest=0 step_lengths_asked=23097076 left_out=40432814
+lean_32.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=170183 steps=2861985 steps_at_rest=154107 step_lengths_asked=8859470 left_out=10095676
+lean_33.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_33.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_33.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_33.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_33.log:G5_DDSIM_DONE rc=0 wall_s=76.941 user_s=72.980 sys_s=1.230 events=4 threads=1
+lean_33.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1451244 steps=6861404 steps_at_rest=0 step_lengths_asked=15055757 left_out=26112667
+lean_33.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=111433 steps=1888212 steps_at_rest=101570 step_lengths_asked=5840850 left_out=6665644
+lean_34.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_34.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_34.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_34.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_34.log:G5_DDSIM_DONE rc=0 wall_s=91.479 user_s=87.880 sys_s=1.180 events=4 threads=1
+lean_34.log:G5_ELECTRON_MANAGER e- mode=lean tracks=2132023 steps=10354571 steps_at_rest=0 step_lengths_asked=22737970 left_out=39389456
+lean_34.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=167093 steps=2897185 steps_at_rest=152148 step_lengths_asked=8970826 left_out=10244433
+lean_35.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_35.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_35.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_35.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_35.log:G5_DDSIM_DONE rc=0 wall_s=82.266 user_s=77.920 sys_s=1.180 events=4 threads=1
+lean_35.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1872338 steps=8180199 steps_at_rest=0 step_lengths_asked=17882476 left_out=31198718
+lean_35.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=131059 steps=2201428 steps_at_rest=119080 step_lengths_asked=6797085 left_out=7779351
+lean_36.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_36.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_36.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_36.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_36.log:G5_DDSIM_DONE rc=0 wall_s=70.558 user_s=66.480 sys_s=1.230 events=4 threads=1
+lean_36.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1206349 steps=6226860 steps_at_rest=0 step_lengths_asked=13712498 left_out=23648662
+lean_36.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=99326 steps=1727435 steps_at_rest=90593 step_lengths_asked=5344248 left_out=6113646
+lean_37.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_37.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_37.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_37.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_37.log:G5_DDSIM_DONE rc=0 wall_s=96.351 user_s=92.390 sys_s=1.370 events=4 threads=1
+lean_37.log:G5_ELECTRON_MANAGER e- mode=lean tracks=2913047 steps=10806495 steps_at_rest=0 step_lengths_asked=23484651 left_out=41354319
+lean_37.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=179858 steps=2793617 steps_at_rest=162630 step_lengths_asked=8609876 left_out=9807033
+lean_38.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_38.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_38.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_38.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_38.log:G5_DDSIM_DONE rc=0 wall_s=74.698 user_s=71.320 sys_s=1.180 events=4 threads=1
+lean_38.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1523382 steps=6809616 steps_at_rest=0 step_lengths_asked=14907705 left_out=25949991
+lean_38.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=108471 steps=1831948 steps_at_rest=98455 step_lengths_asked=5662107 left_out=6472344
+lean_39.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_39.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_39.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_39.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_39.log:G5_DDSIM_DONE rc=0 wall_s=86.827 user_s=83.340 sys_s=1.150 events=4 threads=1
+lean_39.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1912220 steps=9513014 steps_at_rest=0 step_lengths_asked=20910957 left_out=36167127
+lean_39.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=152896 steps=2630516 steps_at_rest=139393 step_lengths_asked=8120314 left_out=9317547
+lean_3.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_3.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_3.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_3.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_3.log:G5_DDSIM_DONE rc=0 wall_s=73.225 user_s=68.490 sys_s=1.130 events=4 threads=1
+lean_3.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1356487 steps=6279372 steps_at_rest=0 step_lengths_asked=13776743 left_out=23899489
+lean_3.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=105138 steps=1740903 steps_at_rest=95740 step_lengths_asked=5380045 left_out=6136096
+lean_40.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_40.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_40.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_40.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_40.log:G5_DDSIM_DONE rc=0 wall_s=78.472 user_s=74.370 sys_s=1.380 events=4 threads=1
+lean_40.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1510698 steps=7329345 steps_at_rest=0 step_lengths_asked=16103801 left_out=27872269
+lean_40.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=117011 steps=1995066 steps_at_rest=106605 step_lengths_asked=6160504 left_out=7058723
+lean_41.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_41.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_41.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_41.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_41.log:G5_DDSIM_DONE rc=0 wall_s=75.195 user_s=71.180 sys_s=1.080 events=4 threads=1
+lean_41.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1508417 steps=6588135 steps_at_rest=0 step_lengths_asked=14416305 left_out=25112505
+lean_41.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=107413 steps=1753521 steps_at_rest=97783 step_lengths_asked=5415216 left_out=6174950
+lean_42.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_42.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_42.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_42.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_42.log:G5_DDSIM_DONE rc=0 wall_s=74.818 user_s=70.920 sys_s=1.330 events=4 threads=1
+lean_42.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1278363 steps=5931024 steps_at_rest=0 step_lengths_asked=13021074 left_out=22565070
+lean_42.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=96465 steps=1627819 steps_at_rest=87857 step_lengths_asked=5039126 left_out=5740608
+lean_43.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_43.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_43.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_43.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_43.log:G5_DDSIM_DONE rc=0 wall_s=92.033 user_s=88.350 sys_s=1.190 events=4 threads=1
+lean_43.log:G5_ELECTRON_MANAGER e- mode=lean tracks=2282998 steps=9776204 steps_at_rest=0 step_lengths_asked=21350668 left_out=37306556
+lean_43.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=156638 steps=2600071 steps_at_rest=142392 step_lengths_asked=8031351 left_out=9172402
+lean_44.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_44.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_44.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_44.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_44.log:G5_DDSIM_DONE rc=0 wall_s=89.828 user_s=85.330 sys_s=1.430 events=4 threads=1
+lean_44.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1929389 steps=9067942 steps_at_rest=0 step_lengths_asked=19889672 left_out=34517980
+lean_44.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=143663 steps=2445006 steps_at_rest=131269 step_lengths_asked=7556385 left_out=8639774
+lean_45.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_45.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_45.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_45.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_45.log:G5_DDSIM_DONE rc=0 wall_s=82.218 user_s=78.530 sys_s=1.200 events=4 threads=1
+lean_45.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1975500 steps=7987800 steps_at_rest=0 step_lengths_asked=17428558 left_out=30498242
+lean_45.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=134569 steps=2136350 steps_at_rest=122194 step_lengths_asked=6585240 left_out=7513852
+lean_46.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_46.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_46.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_46.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_46.log:G5_DDSIM_DONE rc=0 wall_s=77.751 user_s=74.180 sys_s=1.320 events=4 threads=1
+lean_46.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1507111 steps=7528060 steps_at_rest=0 step_lengths_asked=16541154 left_out=28627206
+lean_46.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=119078 steps=2077002 steps_at_rest=108657 step_lengths_asked=6422425 left_out=7355990
+lean_47.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_47.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_47.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_47.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_47.log:G5_DDSIM_DONE rc=0 wall_s=90.287 user_s=86.090 sys_s=1.140 events=4 threads=1
+lean_47.log:G5_ELECTRON_MANAGER e- mode=lean tracks=2262556 steps=10091428 steps_at_rest=0 step_lengths_asked=22135895 left_out=38412673
+lean_47.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=170991 steps=2819243 steps_at_rest=155615 step_lengths_asked=8699778 left_out=9945618
+lean_48.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_48.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_48.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_48.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_48.log:G5_DDSIM_DONE rc=0 wall_s=93.080 user_s=89.030 sys_s=1.290 events=4 threads=1
+lean_48.log:G5_ELECTRON_MANAGER e- mode=lean tracks=2109062 steps=9841168 steps_at_rest=0 step_lengths_asked=21588567 left_out=37458441
+lean_48.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=161198 steps=2715375 steps_at_rest=147129 step_lengths_asked=8395689 left_out=9582033
+lean_49.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_49.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_49.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_49.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_49.log:G5_DDSIM_DONE rc=0 wall_s=90.672 user_s=86.900 sys_s=1.170 events=4 threads=1
+lean_49.log:G5_ELECTRON_MANAGER e- mode=lean tracks=2123606 steps=10059879 steps_at_rest=0 step_lengths_asked=22093263 left_out=38266011
+lean_49.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=164218 steps=2790908 steps_at_rest=149607 step_lengths_asked=8625348 left_out=9863759
+lean_4.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_4.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_4.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_4.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_4.log:G5_DDSIM_DONE rc=0 wall_s=82.714 user_s=78.740 sys_s=1.240 events=4 threads=1
+lean_4.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1659072 steps=8268658 steps_at_rest=0 step_lengths_asked=18179177 left_out=31432771
+lean_4.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=130913 steps=2257579 steps_at_rest=119530 step_lengths_asked=6978639 left_out=7987704
+lean_50.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_50.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_50.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_50.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_50.log:G5_DDSIM_DONE rc=0 wall_s=96.348 user_s=92.560 sys_s=1.420 events=4 threads=1
+lean_50.log:G5_ELECTRON_MANAGER e- mode=lean tracks=2203343 steps=11250280 steps_at_rest=0 step_lengths_asked=24735511 left_out=42766169
+lean_50.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=179888 steps=3142292 steps_at_rest=164101 step_lengths_asked=9729759 left_out=11117578
+lean_51.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_51.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_51.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_51.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_51.log:G5_DDSIM_DONE rc=0 wall_s=79.380 user_s=75.770 sys_s=1.190 events=4 threads=1
+lean_51.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1525711 steps=7276791 steps_at_rest=0 step_lengths_asked=15986704 left_out=27674042
+lean_51.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=116696 steps=1968945 steps_at_rest=106240 step_lengths_asked=6079156 left_out=6959779
+lean_52.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_52.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_52.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_52.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_52.log:G5_DDSIM_DONE rc=0 wall_s=88.229 user_s=84.090 sys_s=1.260 events=4 threads=1
+lean_52.log:G5_ELECTRON_MANAGER e- mode=lean tracks=2022116 steps=9221410 steps_at_rest=0 step_lengths_asked=20229281 left_out=35099179
+lean_52.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=151122 steps=2508075 steps_at_rest=137716 step_lengths_asked=7750071 left_out=8842442
+lean_53.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_53.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_53.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_53.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_53.log:G5_DDSIM_DONE rc=0 wall_s=86.250 user_s=82.920 sys_s=1.140 events=4 threads=1
+lean_53.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1998112 steps=9082847 steps_at_rest=0 step_lengths_asked=19931125 left_out=34565957
+lean_53.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=151200 steps=2521876 steps_at_rest=137912 step_lengths_asked=7799572 left_out=8888176
+lean_54.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_54.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_54.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_54.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_54.log:G5_DDSIM_DONE rc=0 wall_s=82.764 user_s=78.510 sys_s=1.240 events=4 threads=1
+lean_54.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1836276 steps=8124927 steps_at_rest=0 step_lengths_asked=17774881 left_out=30974681
+lean_54.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=131869 steps=2182628 steps_at_rest=119959 step_lengths_asked=6735053 left_out=7703630
+lean_55.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_55.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_55.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_55.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_55.log:G5_DDSIM_DONE rc=0 wall_s=92.404 user_s=88.150 sys_s=1.270 events=4 threads=1
+lean_55.log:G5_ELECTRON_MANAGER e- mode=lean tracks=2550233 steps=10408598 steps_at_rest=0 step_lengths_asked=22741276 left_out=39710312
+lean_55.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=179383 steps=2848990 steps_at_rest=162652 step_lengths_asked=8784764 left_out=10019602
+lean_56.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_56.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_56.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_56.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_56.log:G5_DDSIM_DONE rc=0 wall_s=88.016 user_s=83.880 sys_s=1.240 events=4 threads=1
+lean_56.log:G5_ELECTRON_MANAGER e- mode=lean tracks=2102214 steps=9086506 steps_at_rest=0 step_lengths_asked=19880818 left_out=34638218
+lean_56.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=148697 steps=2441143 steps_at_rest=135307 step_lengths_asked=7529183 left_out=8611669
+lean_57.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_57.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_57.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_57.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_57.log:G5_DDSIM_DONE rc=0 wall_s=76.285 user_s=72.370 sys_s=1.260 events=4 threads=1
+lean_57.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1466132 steps=7182649 steps_at_rest=0 step_lengths_asked=15793652 left_out=27302242
+lean_57.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=114000 steps=1983969 steps_at_rest=104052 step_lengths_asked=6146638 left_out=7012781
+lean_58.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_58.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_58.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_58.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_58.log:G5_DDSIM_DONE rc=0 wall_s=94.523 user_s=90.360 sys_s=1.190 events=4 threads=1
+lean_58.log:G5_ELECTRON_MANAGER e- mode=lean tracks=2484040 steps=10247014 steps_at_rest=0 step_lengths_asked=22400107 left_out=39081977
+lean_58.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=173960 steps=2784105 steps_at_rest=158208 step_lengths_asked=8587158 left_out=9794121
+lean_59.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_59.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_59.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_59.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_59.log:G5_DDSIM_DONE rc=0 wall_s=90.413 user_s=86.320 sys_s=1.360 events=4 threads=1
+lean_59.log:G5_ELECTRON_MANAGER e- mode=lean tracks=2076916 steps=10791756 steps_at_rest=0 step_lengths_asked=23776482 left_out=40974054
+lean_59.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=176038 steps=3098665 steps_at_rest=160424 step_lengths_asked=9600570 left_out=10967117
+lean_5.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_5.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_5.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_5.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_5.log:G5_DDSIM_DONE rc=0 wall_s=87.197 user_s=83.560 sys_s=1.360 events=4 threads=1
+lean_5.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1951580 steps=8941179 steps_at_rest=0 step_lengths_asked=19603338 left_out=34043736
+lean_5.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=147713 steps=2468762 steps_at_rest=134464 step_lengths_asked=7623851 left_out=8716235
+lean_60.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_60.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_60.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_60.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_60.log:G5_DDSIM_DONE rc=0 wall_s=83.737 user_s=80.110 sys_s=1.280 events=4 threads=1
+lean_60.log:G5_ELECTRON_MANAGER e- mode=lean tracks=1822204 steps=8637392 steps_at_rest=0 step_lengths_asked=18982381 left_out=32841971
+lean_60.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=140171 steps=2399851 steps_at_rest=127978 step_lengths_asked=7423813 left_out=8479298
+lean_61.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_61.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_61.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_61.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_61.log:G5_DDSIM_DONE rc=0 wall_s=101.302 user_s=97.380 sys_s=1.240 events=4 threads=1
+lean_61.log:G5_ELECTRON_MANAGER e- mode=lean tracks=2797655 steps=13011387 steps_at_rest=0 step_lengths_asked=28567844 left_out=49500478
+lean_61.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=218415 steps=3601593 steps_at_rest=198806 step_lengths_asked=11108371 left_out=12711138
+lean_62.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_62.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_62.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_62.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_62.log:G5_DDSIM_DONE rc=0 wall_s=104.459 user_s=100.370 sys_s=1.470 events=4 threads=1
+lean_62.log:G5_ELECTRON_MANAGER e- mode=lean tracks=3007693 steps=12075463 steps_at_rest=0 step_lengths_asked=26416669 left_out=46036109
+lean_62.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=210907 steps=3262922 steps_at_rest=191627 step_lengths_asked=10033137 left_out=11465928
+lean_63.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_63.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_63.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_63.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_63.log:G5_DDSIM_DONE rc=0 wall_s=87.619 user_s=83.620 sys_s=1.040 events=4 threads=1
+lean_63.log:G5_ELECTRON_MANAGER e- mode=lean tracks=2038512 steps=9193091 steps_at_rest=0 step_lengths_asked=20155927 left_out=35002619
+lean_63.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=150820 steps=2483265 steps_at_rest=137454 step_lengths_asked=7662966 left_out=8757711
+lean_6.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_6.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_6.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_6.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_6.log:G5_DDSIM_DONE rc=0 wall_s=97.926 user_s=93.650 sys_s=1.250 events=4 threads=1
+lean_6.log:G5_ELECTRON_MANAGER e- mode=lean tracks=2234933 steps=10528081 steps_at_rest=0 step_lengths_asked=23088731 left_out=40079755
+lean_6.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=165784 steps=2807039 steps_at_rest=151310 step_lengths_asked=8676326 left_out=9913777
+lean_7.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_7.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_7.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_7.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_7.log:G5_DDSIM_DONE rc=0 wall_s=93.236 user_s=89.020 sys_s=1.400 events=4 threads=1
+lean_7.log:G5_ELECTRON_MANAGER e- mode=lean tracks=2332425 steps=10552103 steps_at_rest=0 step_lengths_asked=23098630 left_out=40213988
+lean_7.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=172538 steps=2863757 steps_at_rest=156927 step_lengths_asked=8816836 left_out=10130974
+lean_8.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_8.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_8.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_8.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_8.log:G5_DDSIM_DONE rc=0 wall_s=90.517 user_s=86.500 sys_s=1.270 events=4 threads=1
+lean_8.log:G5_ELECTRON_MANAGER e- mode=lean tracks=2357328 steps=9790991 steps_at_rest=0 step_lengths_asked=21405650 left_out=37340296
+lean_8.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=165923 steps=2612598 steps_at_rest=150701 step_lengths_asked=8040715 left_out=9192564
+lean_9.log:G5_ELECTRON_MANAGER e+ msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_9.log:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_9.log:G5_ELECTRON_MANAGER e- msc model UrbanMsc dtrl=0.05 linear_loss_limit=0.01 lowest=0.001 MeV
+lean_9.log:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+lean_9.log:G5_DDSIM_DONE rc=0 wall_s=87.819 user_s=84.140 sys_s=1.350 events=4 threads=1
+lean_9.log:G5_ELECTRON_MANAGER e- mode=lean tracks=2193721 steps=9612700 steps_at_rest=0 step_lengths_asked=21035560 left_out=36640640
+lean_9.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=159748 steps=2628060 steps_at_rest=145391 step_lengths_asked=8118476 left_out=9260207
+start_direct_0.log:G5_DDSIM_DONE rc=0 wall_s=10.568 user_s=7.060 sys_s=0.670 events=0 threads=1
+start_direct_0.log:G5_ELECTRON_MANAGER e- mode=direct tracks=0 steps=0 steps_at_rest=0 step_lengths_asked=0 left_out=0
+start_direct_0.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=0 steps=0 steps_at_rest=0 step_lengths_asked=0 left_out=0
+start_direct_0.log:G5_ELECTRON_MANAGER e- direct_steps=0
+start_direct_1.log:G5_DDSIM_DONE rc=0 wall_s=10.731 user_s=7.240 sys_s=0.690 events=0 threads=1
+start_direct_1.log:G5_ELECTRON_MANAGER e- mode=direct tracks=0 steps=0 steps_at_rest=0 step_lengths_asked=0 left_out=0
+start_direct_1.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=0 steps=0 steps_at_rest=0 step_lengths_asked=0 left_out=0
+start_direct_1.log:G5_ELECTRON_MANAGER e- direct_steps=0
+start_direct_2.log:G5_DDSIM_DONE rc=0 wall_s=10.991 user_s=7.140 sys_s=0.800 events=0 threads=1
+start_direct_2.log:G5_ELECTRON_MANAGER e- mode=direct tracks=0 steps=0 steps_at_rest=0 step_lengths_asked=0 left_out=0
+start_direct_2.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=0 steps=0 steps_at_rest=0 step_lengths_asked=0 left_out=0
+start_direct_2.log:G5_ELECTRON_MANAGER e- direct_steps=0
+start_direct_3.log:G5_DDSIM_DONE rc=0 wall_s=10.654 user_s=7.200 sys_s=0.670 events=0 threads=1
+start_direct_3.log:G5_ELECTRON_MANAGER e- mode=direct tracks=0 steps=0 steps_at_rest=0 step_lengths_asked=0 left_out=0
+start_direct_3.log:G5_ELECTRON_MANAGER e+ mode=direct tracks=0 steps=0 steps_at_rest=0 step_lengths_asked=0 left_out=0
+start_direct_3.log:G5_ELECTRON_MANAGER e- direct_steps=0
+start_lean_0.log:G5_DDSIM_DONE rc=0 wall_s=10.370 user_s=6.910 sys_s=0.740 events=0 threads=1
+start_lean_0.log:G5_ELECTRON_MANAGER e- mode=lean tracks=0 steps=0 steps_at_rest=0 step_lengths_asked=0 left_out=0
+start_lean_0.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=0 steps=0 steps_at_rest=0 step_lengths_asked=0 left_out=0
+start_lean_1.log:G5_DDSIM_DONE rc=0 wall_s=10.662 user_s=7.110 sys_s=0.690 events=0 threads=1
+start_lean_1.log:G5_ELECTRON_MANAGER e- mode=lean tracks=0 steps=0 steps_at_rest=0 step_lengths_asked=0 left_out=0
+start_lean_1.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=0 steps=0 steps_at_rest=0 step_lengths_asked=0 left_out=0
+start_lean_2.log:G5_DDSIM_DONE rc=0 wall_s=10.714 user_s=7.060 sys_s=0.750 events=0 threads=1
+start_lean_2.log:G5_ELECTRON_MANAGER e- mode=lean tracks=0 steps=0 steps_at_rest=0 step_lengths_asked=0 left_out=0
+start_lean_2.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=0 steps=0 steps_at_rest=0 step_lengths_asked=0 left_out=0
+start_lean_3.log:G5_DDSIM_DONE rc=0 wall_s=10.592 user_s=6.900 sys_s=0.800 events=0 threads=1
+start_lean_3.log:G5_ELECTRON_MANAGER e- mode=lean tracks=0 steps=0 steps_at_rest=0 step_lengths_asked=0 left_out=0
+start_lean_3.log:G5_ELECTRON_MANAGER e+ mode=lean tracks=0 steps=0 steps_at_rest=0 step_lengths_asked=0 left_out=0

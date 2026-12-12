@@ -122,3 +122,32 @@ Prediction: the first path saves 0.1 to 0.4 node-ms per event. Over all paths th
 Gate before step 3 (coordinator, 2026-12-11), fixed before the counts of job 63045043 exist. The bound over all paths that pass the guards is B = 2.6 E + 2.1 R node-ms per event. Here 2.6 node-ms is the time of the manager's own code and the getters in the steps of e- and e+ in the calorimeters, from the parts table. E is the share of those steps' time on paths that pass the guards, from the fenced census. The out-of-line lookups take 2.1 node-ms. R is the share of steps with at least one repeated lookup, (dedx_twice + inverse_range_twice + end_mean_free_path_twice) / steps from the `G5_EM_CENSUS lookups` line. Both terms are upper limits: the prototype cannot remove all of the manager, and a repeated lookup is only part of the lookup time of its step. If B is under 1 node-ms we stop and write it up without a prototype; at 1 node-ms or above, step 3 goes ahead.
 
 Stop rule (Astra 6.3): stop this approach if the first path saves less than 0.25 node-ms per event, or if the saving scaled to all paths that pass the guards is less than 1 node-ms. The scaling multiplies the measured saving by the time of those paths over the time of the first path in the census. The saving counts only with identical output first, and in timing pools on two nodes, side by side in both orders. A lookup shared through a Geant4 hook and a rewrite of the particle changes come back to the coordinator after step 4. Each would need a new official build and compiler profile.
+
+## Result of the prototype
+
+The census of job 63045043 gives E = 0.833 and R = 0.700. So B is 3.6 node-ms, and step 3 went ahead. The census mode left the output of 256 events bit-identical to the official options. The most frequent path (e- in the ECal, step limited by msc, track alive, eBrem and eIoni asked) holds 30.4% of the time of e- and e+ steps in the calorimeters. Over all e- and e+ steps, 21.8% take the stopping power twice, 20.0% the inverse range twice, and 28.2% the inverse range three times and the end mean free path twice. In 30.0% no lookup is repeated.
+
+Mode `direct` of the electron manager (`--electron-manager direct`) is the lean step with calls by class instead of through the virtual table, in every e- step that passes the guards: no user limits in the volume, all discrete processes but eBrem and eIoni left out, and the exact classes of the processes and of their particle changes checked at the start. It covers more than the first path, so its saving bounds the saving on that path from above.
+
+Identity, all against the lean step with the official options (`results/step-parts-2026-12-11/ep5_63060289`, `ep6_63062747`):
+
+| Test | Events | Result |
+|---|---|---|
+| Step replay, direct against lean | 24 golden | equal records in all 24 |
+| Whole events, 16 x 16 | 256 golden | bit-identical |
+| Whole events, 16 x 16 | 4,096 new (runs 1010 to 1016) | bit-identical |
+| Faults refused at the step they were put in | 24 golden per fault | 24 of 24 for energy, random number and interaction length |
+
+The faults went into e- steps only. In the first version of the test they went into e+ steps as well. A random number taken in one particle then shifts the later steps of the other particle of the thread, so the e+ file could differ before its own fault step.
+
+Cost per step, from 64 pairs of one-thread runs of 4 golden events each, lean and direct on two cores of one CCX, under `perf stat` (`bench/jobs/step_cost_node.sh`, job 63062747). The parser of that job dropped the cycles line, so cycles come from instructions over the printed instructions per cycle, which has two decimals (`salvage.py` in the result dir). The intervals are 2 SE over the pairs.
+
+| Measure | Saved per eligible e- step | Saved at 83.6 node-ms |
+|---|---|---|
+| Instructions | -93 ± 24 | -0.13 ± 0.03 node-ms |
+| Cycles | 18 ± 231 | -0.04 ± 0.53 node-ms |
+| CPU time | | -0.11 ± 0.56 node-ms |
+
+There are 2.0 million eligible e- steps per golden event. Mode direct runs more instructions per step than lean, and its cycles and CPU time cannot be told apart from lean at this precision. The plugin is built with the compiler profile of the official configuration, which was trained without mode direct, so its new code has no profile. This may explain part of the extra instructions; we have not tested that.
+
+By the stop rule above, the first path saves less than 0.25 node-ms per event, and no saving was resolved at all, so this plugin-only approach stops here. No whole-event timing job was run. A lookup shared through a Geant4 hook and a rewrite of the particle changes are left to the coordinator. Each would need a new official build and compiler profile.
