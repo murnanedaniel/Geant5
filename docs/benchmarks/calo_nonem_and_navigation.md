@@ -91,8 +91,8 @@ and table lookups that transport calls go to other groups, and so do some transp
 as checked in gives 15.8% on the same file; its pattern for frames in an anonymous namespace has one escape too many, and 18.9% comes back
 with it removed.
 
-For the run without calorimeter EM, an estimate with the same cost of navigation per step everywhere gave about 3.5 node-ms of navigation and
-field for calorimeter non-EM. The context pass gives 2.0 in the official run, and 3.1 when the step lengths of the neutron processes inside
+For the run without calorimeter EM, an estimate with the same cost of navigation per step everywhere gives about 3.8 node-ms of navigation
+and field for calorimeter non-EM, with the navigation share of this page (3.5 with the share of its first version). The context pass gives 2.0 in the official run, and 3.1 when the step lengths of the neutron processes inside
 the walk count as navigation.
 
 ## Calorimeter photons and the slab jump
@@ -145,7 +145,7 @@ From the frame split of e- and e+ (8.63 node-ms in the calorimeters), photons an
    loop, about 2 node-ms, by innermost function over all zero-field volumes. Both are upper estimates with different counting.
    `G4PropagatorInField::ComputeStep` is not virtual, so this needs a patch in our Geant4 build, and the state kept for short and zero
    steps has to stay the same.
-2. The relocation after a step in the calorimeters: at most 2.40 node-ms, the locate row of the table above. That row also holds 0.30 of
+2. The relocation after a step in the calorimeters: at most 2.40 node-ms, the locate row of the table above. That row also holds 0.29 of
    relocation within a volume and the start of tracks, so the part after a boundary is smaller; this profile does not separate it. Between
    two slices of an ECal or HCal stack, the next volume should follow from the stack. The [shadow test of the e- and e+ step](electron_step.md#shadow-test-result)
    found 10,712 of 102.1 million exits through a plane where the volume behind it was not the neighbour of the table, 10,309 of them
@@ -165,10 +165,11 @@ Why these should not end as the slab jump did:
 - The number of pairs should follow from the lower end of the estimate. With the scatter of 0.38% between pairs of the slab jump, a saving
   of 0.5 node-ms (0.6% of the loop) needs about four pairs to stand at three standard errors; the slab jump had three.
 - Both arms of such a timing have to be built at the paths of the compiler profile. A plugin built at another path lost the profile in its
-  hottest functions and ran 2.5% slower with the same output (job 63066576), which is larger than either saving.
+  hottest functions and ran 2.5% slower with the same output (job 63066576). That is about 2 node-ms, the size of the savings this page looks for.
 
-The geometry part of photons in the slab walk manager (3.18) is close to the first limit. Of it, 1.11 has no frame of the walk itself:
-the start of the track and transportation calls of the manager. Most of the rest is the stock slab distances, getters and the update of
+The geometry part of photons in the slab walk manager (3.18) is close to the first limit. Of it, 1.11 has no frame of the walk itself; 0.86
+of that is translations, solid distances, getters and transforms, which may be walk code without its frame, and the classifier cannot tell.
+Most of the rest is the stock slab distances, getters and the update of
 the track in each slab, which the processes read. No part of it was sized here.
 
 ## Limits
