@@ -23,7 +23,8 @@ PLATE_LABELS = ["AV_3134!ECal_3#3!ECalBarrel_0#0|TungstenDens24|passive", "AV_31
 
 
 def bench(profile=True, events=2, cells=True, particle="neutron", labels=None):
-    labels = labels or PLATE_LABELS
+    if labels is None:
+        labels = PLATE_LABELS
     regions = labels + ["world_volume_1|Air|passive"]
     rows = [[i, 0 if particle == "neutron" else 1, 0, 0, 10] for i in range(len(labels))] + [[len(labels), 1, 0, 0, 5]]
     return {"step_profile": profile, "n_events": events, "regions": regions, "particles": ["neutron", "e-"],
@@ -57,7 +58,9 @@ def main():
         ("plates exist, --plates no", PLATES + RESOLVED % ",".join(FOUR) + BANK % (4, 0), False, False),
         ("six resolved, summary says four", PLATES + RESOLVED % ",".join(SIX) + BANK % (4, 0), True, False),
         ("a second summary with four", PLATES + RESOLVED % ",".join(SIX) + BANK % (6, 0) + BANK % (4, 0), True, False),
-        ("plate material announced twice, different",
+        ("plate material announced twice, wrong one first",
+         PLATES.splitlines()[0].replace("TungstenDens24", "Steel235") + "\n" + PLATES + RESOLVED % ",".join(SIX) + BANK % (6, 0), True, False),
+        ("plate material announced twice, wrong one last",
          PLATES + PLATES.splitlines()[0].replace("TungstenDens24", "Steel235") + "\n" + RESOLVED % ",".join(SIX) + BANK % (6, 0), True, False),
     ]
     for name, text, plates, ok in log_cases:
