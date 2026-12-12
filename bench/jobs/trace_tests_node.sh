@@ -23,9 +23,10 @@ sys.path.insert(0, sys.argv[4])
 import bench
 bench.slice_inputs([{"input": sys.argv[2], "skip": i, "events": 1, "tag": "in_%d" % i} for i in range(int(sys.argv[3]))], sys.argv[1])
 P
+[ -e "$scr/in_0" ] || { mkdir -p "$scr/in_0"; ln -s "$G5_INPUT" "$scr/in_0/input.hepmc3"; }   # slice_inputs leaves out the first
 cat > "$scr/run.sh" <<'R'
 D=$1; N=$2; K=$3; shift 3
-go() { local i=$1 arm=$2 f=$3; G5_TRACE_FAULT=$f python3 $G5_REPO/stack/ddsim_golden.py --input $D/in_$i/input.hepmc3 --output $D/${arm}_$i.root \
+go() { local i=$1 arm=$2 f=$3; shift 3; G5_TRACE_FAULT=$f python3 $G5_REPO/stack/ddsim_golden.py --input $D/in_$i/input.hepmc3 --output $D/${arm}_$i.root \
     --events 1 --threads 1 --seed $((1001 + i)) --electron-trace $D/trace_${arm}_$i "$@" > $D/${arm}_$i.log 2>&1; rm -f $D/${arm}_$i.root; }
 for i in $(seq 0 $((N - 1))); do
     go $i a "" "$@" & go $i b "" "$@" & go $i energy energy:$K "$@" & go $i random random:$K "$@" & go $i lambda lambda:$K "$@" &
@@ -37,6 +38,7 @@ R
 stamp "traces: $N events, five arms"
 inimage bash "$scr/run.sh" "$scr" "$N" "$K" "${opts[@]}"
 grep -H "G5_ELECTRON_MANAGER\|G5_TRACE\|G5_DDSIM_DONE\|G5_EM_DROP\|G5_CONSTANT_FIELD mode\|G5_SLAB_WALK [gn]" "$scr"/*.log | sed "s#$scr/##" > "$res/logs.txt"
+for f in "$scr"/a_0.log "$scr"/energy_0.log; do echo "== $f"; tail -15 "$f"; done > "$res/log_tails.txt" 2>&1
 python3 - "$scr" "$N" "$K" "$res/trace_tests.json" <<'P'
 import json, os, re, sys
 d, n, k, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
