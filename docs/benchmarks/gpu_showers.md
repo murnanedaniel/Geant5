@@ -227,3 +227,73 @@ with and without scoring. Set a latency limit of 60 seconds per event and report
 Time the whole exchange and separately the CUDA kernels. Collect queue occupancy, tail
 time, device utilization and memory. Any lost or capped track, unaccounted energy, or
 failure of a workload check invalidates a band assignment. The earlier prediction applies.
+
+## What runs where
+
+The hybrid uses the tracking managers and event callbacks of the Geant5 plugin at
+`0386e72`. Each process owns one CUDA stream. A new electron, positron or photon
+in the calorimeter goes into a pending bank. A particle entering from another region
+is suspended at the boundary. The worker keeps the Geant4 track, including its user
+information, and saves the interaction depths from its last step. On a return it also
+restores the next unused Philox counter. The range and scattering history persist
+inside a device flight. A new flight initializes the scattering history again.
+
+The GPU advances the active particles one step per launch. Charged particles and
+photons share a queue. The host compacts the survivors and keeps each particle's
+sequence of steps. It dispatches completed sequences in bank order. Geant4 assigns
+daughter IDs, handles the stack and propagates outside the calorimeters. The host also
+handles vacancies, nuclear interactions and ambiguous navigation. These choices add
+a transfer and a synchronization to every wave. They allow the standard sensitive
+detector, readout, tracking and truth callbacks to see individual steps.
+
+The device intersects the placed solids, including the holes in polyhedra, in their
+local coordinates. On attachment, the host checks the exported hierarchy, transforms,
+faces, readout and materials against the live geometry. The field options agree with
+the reference. Only the six zero-field calorimeter regions use the device step.
+A photon still crosses each intervening material. The counters distinguish planes
+internal to the electromagnetic stack from steps sent to the user action.
+
+Job 63092519 checked both guards against the three exceptions of job 63090902.
+In all three, the preceding plate exit went directly into the stave. The later
+point in the stave was also within the surface tolerance of a daughter. Either
+guard sends the track to Geant4 before the ambiguous step. The local track stays
+on the host thereafter. A fourth consecutive zero step also triggers hand-back
+from the last committed state. This limit changes the route and keeps the track alive.
+
+### Checks before validation
+
+The serial writer stores two copies of an event. Table conversion in job 63091921
+refused the duplicate event numbers. Job 63092519 then showed that the event header
+holds the generator number, while Geant4 numbers events locally from zero. The
+reconstruction now checks the ordered headers against each HepMC slice. It checks
+the duplicates with the physics gate fingerprint, keeps the first copy of each
+event and checks every retained fingerprint again. The fingerprint excludes the
+wall-clock time stamp and run metadata.
+
+Job 63092003 exposed another consequence of local numbering. With a Philox key
+made from the local event and track, different workers could draw the same stream.
+I discarded that smoke result and stopped jobs 63092564, 63092636, 63092640,
+63092643 and 63092645 before using them. The revised key packs the worker seed
+and local event into two 16-bit fields and uses the track ID for the other key word.
+The launcher checks the fields against the process seeds and rejects repeated keys.
+The host plugin was built in job 63091925, step 3. Its CUDA library comes from job
+63091577. Job 63092680, step 1, also compiled the charged replay with the regression
+check from [step A](gpu_exact_step.md).
+
+### Independent comparison to the production reference
+
+The 128-event screen uses a fresh matched CPU pool. To test the same frozen
+candidate against the [decision 0005](../decisions/0005-physics-gate-design.md)
+reference population, also use the official configuration with the electron drop
+from job 63015064. Take events 0 to 63 from each of its first four runs, 1000,
+1002, 1004 and 1006. Give each process its run number as seed and the complete
+original generator file. Check all 80 reference files against the SHA256 values
+in the gate record, before pairing by run, generator digest and event ordinal.
+
+I expect at least one failure at the family-wise level, given the charged-step
+differences and the restart of scattering history. Use the same 66 quantities,
+the same 0.1% tolerance and the same power report. Show both samples separately.
+Use the comparison to job 63015064 for the production verdict. Only 256 events
+contribute to its paired errors. Even zero failures here would leave the full
+test outstanding. The prediction and the two event sets are fixed before either
+downstream comparison.
