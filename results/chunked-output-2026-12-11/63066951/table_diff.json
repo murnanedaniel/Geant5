@@ -1,0 +1,610 @@
+{
+ "events": 1280,
+ "particles": {
+  "ref": 0,
+  "cand": 0,
+  "events": 0,
+  "end_differs": 0,
+  "twins": 87730,
+  "ambiguous": 0,
+  "twins_missing": 0,
+  "merged_cells": 0
+ },
+ "columns": {
+  "calo_cells/detector": {
+   "same": 1280
+  },
+  "calo_cells/cell_id": {
+   "same": 1280
+  },
+  "calo_cells/energy": {
+   "same": 1280
+  },
+  "calo_cells/x": {
+   "same": 1280
+  },
+  "calo_cells/y": {
+   "same": 1280
+  },
+  "calo_cells/z": {
+   "same": 1280
+  },
+  "calo_cells/time": {
+   "same": 1280
+  },
+  "calo_cells/contrib_particle_ids": {
+   "same": 1280
+  },
+  "calo_cells/contrib_energies": {
+   "same": 1280
+  },
+  "calo_clusters/cluster_id": {
+   "same": 1280
+  },
+  "calo_clusters/energy": {
+   "same": 1280
+  },
+  "calo_clusters/x": {
+   "same": 1280
+  },
+  "calo_clusters/y": {
+   "same": 1280
+  },
+  "calo_clusters/z": {
+   "same": 1280
+  },
+  "calo_clusters/cell_ids": {
+   "same": 1280
+  },
+  "generator_particles/particle_id": {
+   "same": 1280
+  },
+  "generator_particles/interaction": {
+   "same": 1280
+  },
+  "generator_particles/pdg_id": {
+   "same": 1280
+  },
+  "generator_particles/generator_status": {
+   "same": 1280
+  },
+  "generator_particles/mass": {
+   "same": 1280
+  },
+  "generator_particles/energy": {
+   "same": 1280
+  },
+  "generator_particles/charge": {
+   "same": 1280
+  },
+  "generator_particles/vx": {
+   "same": 1280
+  },
+  "generator_particles/vy": {
+   "same": 1280
+  },
+  "generator_particles/vz": {
+   "same": 1280
+  },
+  "generator_particles/time": {
+   "same": 1280
+  },
+  "generator_particles/px": {
+   "same": 1280
+  },
+  "generator_particles/py": {
+   "same": 1280
+  },
+  "generator_particles/pz": {
+   "same": 1280
+  },
+  "generator_particles/endpoint_x": {
+   "same": 1280
+  },
+  "generator_particles/endpoint_y": {
+   "same": 1280
+  },
+  "generator_particles/endpoint_z": {
+   "same": 1280
+  },
+  "generator_particles/color_a": {
+   "same": 1280
+  },
+  "generator_particles/color_b": {
+   "same": 1280
+  },
+  "generator_particles/parent_ids": {
+   "same": 1280
+  },
+  "generator_particles/daughter_ids": {
+   "same": 1280
+  },
+  "particles/particle_id": {
+   "same": 1280
+  },
+  "particles/pdg_id": {
+   "same": 1280
+  },
+  "particles/mass": {
+   "same": 1280
+  },
+  "particles/energy": {
+   "same": 1280
+  },
+  "particles/charge": {
+   "same": 1280
+  },
+  "particles/vx": {
+   "same": 1280
+  },
+  "particles/vy": {
+   "same": 1280
+  },
+  "particles/vz": {
+   "same": 1280
+  },
+  "particles/time": {
+   "same": 1280
+  },
+  "particles/px": {
+   "same": 1280
+  },
+  "particles/py": {
+   "same": 1280
+  },
+  "particles/pz": {
+   "same": 1280
+  },
+  "particles/perigee_d0": {
+   "same": 1280
+  },
+  "particles/perigee_z0": {
+   "same": 1280
+  },
+  "particles/vertex_primary": {
+   "same": 1280
+  },
+  "particles/parent_id": {
+   "same": 1280
+  },
+  "particles/primary": {
+   "same": 1280
+  },
+  "particles/generator_status": {
+   "same": 1280
+  },
+  "particles/simulator_status": {
+   "same": 1280
+  },
+  "particles/color_a": {
+   "same": 1280
+  },
+  "particles/color_b": {
+   "same": 1280
+  },
+  "particles/parent_ids": {
+   "same": 1280
+  },
+  "particles/daughter_ids": {
+   "same": 1280
+  },
+  "particles/endpoint_x": {
+   "same": 1280
+  },
+  "particles/endpoint_y": {
+   "same": 1280
+  },
+  "particles/endpoint_z": {
+   "same": 1280
+  },
+  "particles/endpoint_px": {
+   "same": 1280
+  },
+  "particles/endpoint_py": {
+   "same": 1280
+  },
+  "particles/endpoint_pz": {
+   "same": 1280
+  },
+  "pfos/pfo_id": {
+   "same": 1280
+  },
+  "pfos/pdg": {
+   "same": 1280
+  },
+  "pfos/charge": {
+   "same": 1280
+  },
+  "pfos/energy": {
+   "same": 1280
+  },
+  "pfos/px": {
+   "same": 1280
+  },
+  "pfos/py": {
+   "same": 1280
+  },
+  "pfos/pz": {
+   "same": 1280
+  },
+  "pfos/goodness_of_pid": {
+   "same": 1280
+  },
+  "pfos/cluster_ids": {
+   "same": 1280
+  },
+  "pfos/track_ids": {
+   "same": 1280
+  },
+  "tracker_hits/loc0": {
+   "same": 1280
+  },
+  "tracker_hits/loc1": {
+   "same": 1280
+  },
+  "tracker_hits/var_loc0": {
+   "same": 1280
+  },
+  "tracker_hits/var_loc1": {
+   "same": 1280
+  },
+  "tracker_hits/subspace": {
+   "same": 1280
+  },
+  "tracker_hits/x": {
+   "same": 1280
+  },
+  "tracker_hits/y": {
+   "same": 1280
+  },
+  "tracker_hits/z": {
+   "same": 1280
+  },
+  "tracker_hits/detector": {
+   "same": 1280
+  },
+  "tracker_hits/volume_id": {
+   "same": 1280
+  },
+  "tracker_hits/layer_id": {
+   "same": 1280
+  },
+  "tracker_hits/surface_id": {
+   "same": 1280
+  },
+  "tracker_hits/size_loc0": {
+   "same": 1280
+  },
+  "tracker_hits/size_loc1": {
+   "same": 1280
+  },
+  "tracker_hits/n_channels": {
+   "same": 1280
+  },
+  "tracker_hits/sum_activation": {
+   "same": 1280
+  },
+  "tracker_hits/local_eta": {
+   "same": 1280
+  },
+  "tracker_hits/local_phi": {
+   "same": 1280
+  },
+  "tracker_hits/global_eta": {
+   "same": 1280
+  },
+  "tracker_hits/global_phi": {
+   "same": 1280
+  },
+  "tracker_hits/eta_angle": {
+   "same": 1280
+  },
+  "tracker_hits/phi_angle": {
+   "same": 1280
+  },
+  "tracker_hits/particle_ids": {
+   "same": 1280
+  },
+  "tracker_hits/simhit_ids": {
+   "same": 1280
+  },
+  "tracker_simhits/true_x": {
+   "same": 1280
+  },
+  "tracker_simhits/true_y": {
+   "same": 1280
+  },
+  "tracker_simhits/true_z": {
+   "same": 1280
+  },
+  "tracker_simhits/true_time": {
+   "same": 1280
+  },
+  "tracker_simhits/tpx": {
+   "same": 1280
+  },
+  "tracker_simhits/tpy": {
+   "same": 1280
+  },
+  "tracker_simhits/tpz": {
+   "same": 1280
+  },
+  "tracker_simhits/tE": {
+   "same": 1280
+  },
+  "tracker_simhits/dE": {
+   "same": 1280
+  },
+  "tracker_simhits/particle_id": {
+   "same": 1280
+  },
+  "tracker_simhits/hit_index": {
+   "same": 1280
+  },
+  "tracker_simhits/detector": {
+   "same": 1280
+  },
+  "tracker_simhits/volume_id": {
+   "same": 1280
+  },
+  "tracker_simhits/layer_id": {
+   "same": 1280
+  },
+  "tracker_simhits/surface_id": {
+   "same": 1280
+  },
+  "tracks/d0": {
+   "same": 1280
+  },
+  "tracks/z0": {
+   "same": 1280
+  },
+  "tracks/phi": {
+   "same": 1280
+  },
+  "tracks/theta": {
+   "same": 1280
+  },
+  "tracks/qop": {
+   "same": 1280
+  },
+  "tracks/majority_particle_id": {
+   "same": 1280
+  },
+  "tracks/hit_ids": {
+   "same": 1280
+  },
+  "tracks/track_id": {
+   "same": 1280
+  },
+  "tracks/t": {
+   "same": 1280
+  },
+  "tracks/hit_outlier": {
+   "same": 1280
+  },
+  "tracks/cov_d0_d0": {
+   "same": 1280
+  },
+  "tracks/cov_d0_z0": {
+   "same": 1280
+  },
+  "tracks/cov_d0_phi": {
+   "same": 1280
+  },
+  "tracks/cov_d0_theta": {
+   "same": 1280
+  },
+  "tracks/cov_d0_qop": {
+   "same": 1280
+  },
+  "tracks/cov_z0_z0": {
+   "same": 1280
+  },
+  "tracks/cov_z0_phi": {
+   "same": 1280
+  },
+  "tracks/cov_z0_theta": {
+   "same": 1280
+  },
+  "tracks/cov_z0_qop": {
+   "same": 1280
+  },
+  "tracks/cov_phi_phi": {
+   "same": 1280
+  },
+  "tracks/cov_phi_theta": {
+   "same": 1280
+  },
+  "tracks/cov_phi_qop": {
+   "same": 1280
+  },
+  "tracks/cov_theta_theta": {
+   "same": 1280
+  },
+  "tracks/cov_theta_qop": {
+   "same": 1280
+  },
+  "tracks/cov_qop_qop": {
+   "same": 1280
+  },
+  "tracks/chi2": {
+   "same": 1280
+  },
+  "tracks/ndf": {
+   "same": 1280
+  },
+  "tracks/n_measurements": {
+   "same": 1280
+  },
+  "tracks/n_outliers": {
+   "same": 1280
+  },
+  "tracks/n_holes": {
+   "same": 1280
+  },
+  "tracks/n_shared_hits": {
+   "same": 1280
+  },
+  "truth_tracks/d0": {
+   "same": 1280
+  },
+  "truth_tracks/z0": {
+   "same": 1280
+  },
+  "truth_tracks/phi": {
+   "same": 1280
+  },
+  "truth_tracks/theta": {
+   "same": 1280
+  },
+  "truth_tracks/qop": {
+   "same": 1280
+  },
+  "truth_tracks/majority_particle_id": {
+   "same": 1280
+  },
+  "truth_tracks/hit_ids": {
+   "same": 1280
+  },
+  "truth_tracks/track_id": {
+   "same": 1280
+  },
+  "truth_tracks/t": {
+   "same": 1280
+  },
+  "truth_tracks/hit_outlier": {
+   "same": 1280
+  },
+  "truth_tracks/cov_d0_d0": {
+   "same": 1280
+  },
+  "truth_tracks/cov_d0_z0": {
+   "same": 1280
+  },
+  "truth_tracks/cov_d0_phi": {
+   "same": 1280
+  },
+  "truth_tracks/cov_d0_theta": {
+   "same": 1280
+  },
+  "truth_tracks/cov_d0_qop": {
+   "same": 1280
+  },
+  "truth_tracks/cov_z0_z0": {
+   "same": 1280
+  },
+  "truth_tracks/cov_z0_phi": {
+   "same": 1280
+  },
+  "truth_tracks/cov_z0_theta": {
+   "same": 1280
+  },
+  "truth_tracks/cov_z0_qop": {
+   "same": 1280
+  },
+  "truth_tracks/cov_phi_phi": {
+   "same": 1280
+  },
+  "truth_tracks/cov_phi_theta": {
+   "same": 1280
+  },
+  "truth_tracks/cov_phi_qop": {
+   "same": 1280
+  },
+  "truth_tracks/cov_theta_theta": {
+   "same": 1280
+  },
+  "truth_tracks/cov_theta_qop": {
+   "same": 1280
+  },
+  "truth_tracks/cov_qop_qop": {
+   "same": 1280
+  },
+  "truth_tracks/chi2": {
+   "same": 1280
+  },
+  "truth_tracks/ndf": {
+   "same": 1280
+  },
+  "truth_tracks/n_measurements": {
+   "same": 1280
+  },
+  "truth_tracks/n_outliers": {
+   "same": 1280
+  },
+  "truth_tracks/n_holes": {
+   "same": 1280
+  },
+  "truth_tracks/n_shared_hits": {
+   "same": 1280
+  },
+  "vertices/vertex_id": {
+   "same": 1280
+  },
+  "vertices/x": {
+   "same": 1280
+  },
+  "vertices/y": {
+   "same": 1280
+  },
+  "vertices/z": {
+   "same": 1280
+  },
+  "vertices/cov_xx": {
+   "same": 1280
+  },
+  "vertices/cov_xy": {
+   "same": 1280
+  },
+  "vertices/cov_xz": {
+   "same": 1280
+  },
+  "vertices/cov_yy": {
+   "same": 1280
+  },
+  "vertices/cov_yz": {
+   "same": 1280
+  },
+  "vertices/cov_zz": {
+   "same": 1280
+  },
+  "vertices/sum_pt2": {
+   "same": 1280
+  },
+  "vertices/track_weight_sum": {
+   "same": 1280
+  },
+  "vertices/truth_match_ratio": {
+   "same": 1280
+  },
+  "vertices/contamination": {
+   "same": 1280
+  },
+  "vertices/n_tracks": {
+   "same": 1280
+  },
+  "vertices/truth_vertex_primary": {
+   "same": 1280
+  },
+  "vertices/truth_vertex_secondary": {
+   "same": 1280
+  },
+  "vertices/classification": {
+   "same": 1280
+  },
+  "vertices/track_ids": {
+   "same": 1280
+  },
+  "vertices/track_weights": {
+   "same": 1280
+  },
+  "vertices/truth_interaction": {
+   "same": 1280
+  },
+  "vertices/truth_interaction_dz": {
+   "same": 1280
+  }
+ },
+ "listed": []
+}

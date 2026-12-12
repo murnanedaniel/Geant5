@@ -153,6 +153,22 @@ paying start-up and exit once per 2,048 events and from the idle threads at the 
 What is still open before production could use chunks: a chunk from the middle of a run through the digitisation of the chain, and the merge
 of the chunks in event order for the digitisation (point 3 of the review changes). The budget used is about 5.0 node-hours of the 6.
 
+### Build tree and compiler profile
+
+A plugin built outside the tree that trained the profile lost the profile in its hottest functions (job 63066576). The chunk DD4hep was
+built in the trained tree. Its source and build directories are the same paths as those of the official build
+(`/tmp/g5src/bo-pgo3-dd4hep`, `/tmp/g5build/bo-pgo3-dd4hep`), with the stored profile of that build unpacked into the build directory.
+Compared with the official build of job 63025169:
+
+| Build log | Official DD4hep | Chunk DD4hep (jobs 63040204, 63066290) |
+|---|---|---|
+| objects without a profile | 129 | the same 129 objects |
+| functions with a profile mismatch | none | 47 warnings, all in `Geant4Output2EDM4hep.cpp`, the file of the patch |
+
+The Geant4 libraries and the plugin are the same files in both arms. So only the writer, which the patch changes, lost its
+profile, and the hot functions of the event loop kept theirs. The DD4hep with a seed per event, used only in the identity tests,
+has further mismatches in `Geant4Random.cpp` and `Geant4EventSeed.cpp`, as the official build with a seed per event has.
+
 ## Changes after the review of the results
 
 Astra (gpt-6.3-astra) reviewed the results and the patch on 2026-12-12 (`reviews/wp2/build/astra_w_review.txt` in the work area). It found one
@@ -183,3 +199,23 @@ The ledger takes the saving only if the chunks give the same published tables as
 
 The run frames that the chunks add aren't read by any stage that makes a published table. The same job rebuilds the DD4hep with the
 corrected patch and runs the test of two runs first.
+
+## Chain check (result)
+
+Job 63066951 ran the design above. The first two tries stopped on faults of the job script (63066290, at a test of two runs that DDSim can't
+start that way; 63066616, at a wait for the merges), before the chain ran.
+
+| Check | Result |
+|---|---|
+| chunks of 32 in 16 processes of 80 events | every chunk good (`chunk_check.py`) |
+| merged chunks against the official files, by event number | bit-identical in all 1,280 events |
+| published tables | 10 of 10 byte-identical |
+| every column of every event (`table_diff.py`) | 198 columns, the same in all 1,280 events |
+| other Parquet files of the chain | 130 of 170 byte-identical. The other 40, five tables of eight runs, have equal content in every column |
+| ROOT files of the chain | the event collections are equal; frame parameters differ |
+
+The verdict of `order_chain.sh` fails, because its allow list was written for a check of hit order and doesn't allow these
+parameters. The differing items are the time stamp of the event header, which it allows, and frame parameters in the three files that carry
+the Geant4 frames through the chain: the string parameters of the events, and the frames `runs`, `meta` and `metadata`. The official
+file has one frame `metadata` per thread, the merged chunks one. Which event string parameter differs isn't known yet: a job on 256 events
+prints the parameters of both arms (`bench/gate/frame_params_diff.py`).

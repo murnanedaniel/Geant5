@@ -1,0 +1,11 @@
+DIFFERENT: 330 of 378 files, 28004 items, 0 unreadable; parquet byte-identical 130 of 170; missing 0, extra 0
+   runs/0/edm4hep.root 13 ['events:EventHeader', 'events:EventHeader/EventHeader.timeStamp', 'events:GPStringValues', 'metadata:GPDoubleKeys', 'metadata:GPDoubleValues']
+   runs/0/reco_edm4hep.root 4 ['configuration_metadata:GPStringValues', 'events:EventHeader', 'events:EventHeader/EventHeader.timeStamp', 'events:GPStringValues']
+   runs/0/sim_with_tracks.root 13 ['events:EventHeader', 'events:EventHeader/EventHeader.timeStamp', 'events:GPStringValues', 'metadata:GPDoubleKeys', 'metadata:GPDoubleValues']
+   runs/1/edm4hep.root 30 ['events:EventHeader', 'events:EventHeader/EventHeader.timeStamp', 'events:GPStringValues', 'meta:GPDoubleKeys', 'meta:GPDoubleValues']
+   runs/1/reco_edm4hep.root 4 ['configuration_metadata:GPStringValues', 'events:EventHeader', 'events:EventHeader/EventHeader.timeStamp', 'events:GPStringValues']
+   runs/1/sim_with_tracks.root 30 ['events:EventHeader', 'events:EventHeader/EventHeader.timeStamp', 'events:GPStringValues', 'meta:GPDoubleKeys', 'meta:GPDoubleValues']
+   runs/10/edm4hep.root 30 ['events:EventHeader', 'events:EventHeader/EventHeader.timeStamp', 'events:GPStringValues', 'meta:GPDoubleKeys', 'meta:GPDoubleValues']
+   runs/10/reco_edm4hep.root 4 ['configuration_metadata:GPStringValues', 'events:EventHeader', 'events:EventHeader/EventHeader.timeStamp', 'events:GPStringValues']
+   runs/10/sim_with_tracks.root 30 ['events:EventHeader', 'events:EventHeader/EventHeader.timeStamp', 'events:GPStringValues', 'meta:GPDoubleKeys', 'meta:GPDoubleValues']
+   runs/11/edm4hep.root 30 ['events:EventHeader', 'events:EventHeader/EventHeader.timeStamp', 'events:GPStringValues', 'meta:GPDoubleKeys', 'meta:GPDoubleValues']
