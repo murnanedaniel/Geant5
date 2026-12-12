@@ -1,0 +1,125 @@
+== r1184: 512 events, 1009117 decisions per event
+policy 0 (frozen for 1e-4): selected 135010, tagged 143800 tracks per event
+  ECal barrel  energy                 all 5.55e-05±1.0e-05; layer 1 2.82e-05±1.2e-05, layers 2-5 1.74e-05±6.4e-06, layers 6-10 3.33e-05±1.1e-05, layers 11-20 3.07e-05±8.1e-06, layers 21- 1.21e-04±2.8e-05
+  ECal barrel  cells                  all 1.20e-04±1.3e-05; layer 1 9.36e-05±2.3e-05, layers 2-5 8.31e-05±1.5e-05, layers 6-10 8.77e-05±1.5e-05, layers 11-20 1.08e-04±1.3e-05, layers 21- 1.65e-04±2.5e-05
+  ECal barrel  cells above threshold  all 8.61e-05±1.2e-05; layer 1 6.02e-05±1.9e-05, layers 2-5 4.57e-05±1.4e-05, layers 6-10 5.62e-05±1.5e-05, layers 11-20 7.11e-05±1.2e-05, layers 21- 1.36e-04±2.4e-05
+  ECal endcap  energy                 all 4.45e-05±7.6e-06; layer 1 1.36e-05±6.7e-06, layers 2-5 3.37e-05±2.1e-05, layers 6-10 4.06e-05±1.6e-05, layers 11-20 2.65e-05±5.7e-06, layers 21- 6.24e-05±1.3e-05
+  ECal endcap  cells                  all 1.49e-04±9.7e-06; layer 1 7.02e-05±2.5e-05, layers 2-5 9.79e-05±1.4e-05, layers 6-10 1.41e-04±1.7e-05, layers 11-20 1.36e-04±1.1e-05, layers 21- 1.69e-04±1.6e-05
+  ECal endcap  cells above threshold  all 8.78e-05±9.6e-06; layer 1 3.71e-05±1.8e-05, layers 2-5 4.63e-05±9.3e-06, layers 6-10 7.73e-05±1.7e-05, layers 11-20 7.49e-05±9.2e-06, layers 21- 1.07e-04±1.6e-05
+  HCal barrel  energy                 all 4.46e-05±2.9e-05; layer 1 1.51e-05±4.4e-06, layers 2-5 1.95e-05±6.4e-06, layers 6-10 8.85e-06±1.6e-06, layers 11-20 2.04e-04±2.0e-04, layers 21- 7.83e-05±7.2e-05
+  HCal barrel  cells                  all 2.03e-04±2.1e-05; layer 1 2.25e-04±4.8e-05, layers 2-5 2.02e-04±2.7e-05, layers 6-10 1.71e-04±3.0e-05, layers 11-20 2.30e-04±8.9e-05, layers 21- 2.19e-04±1.0e-04
+  HCal barrel  cells above threshold  all 2.74e-05±1.7e-05; layer 1 1.51e-05±1.5e-05, layers 2-5 1.66e-05±9.6e-06, layers 6-10 0.00e+00±0.0e+00, layers 11-20 1.03e-04±1.0e-04, layers 21- 6.27e-05±6.2e-05
+  HCal endcap  energy                 all 4.23e-05±1.0e-05; layer 1 2.82e-05±9.1e-06, layers 2-5 7.12e-05±3.7e-05, layers 6-10 2.82e-05±6.6e-06, layers 11-20 3.88e-05±1.3e-05, layers 21- 3.32e-05±4.9e-06
+  HCal endcap  cells                  all 3.10e-04±1.5e-05; layer 1 2.59e-04±4.2e-05, layers 2-5 2.52e-04±2.8e-05, layers 6-10 2.68e-04±2.5e-05, layers 11-20 3.09e-04±2.7e-05, layers 21- 4.32e-04±3.4e-05
+  HCal endcap  cells above threshold  all 3.53e-05±1.0e-05; layer 1 2.23e-05±1.6e-05, layers 2-5 4.27e-05±2.2e-05, layers 6-10 2.85e-05±1.1e-05, layers 11-20 4.20e-05±2.3e-05, layers 21- 3.00e-05±1.2e-05
+  tracker hits 1.21e-05±2.8e-06; LongStripEndcapReadout 4.90e-05±1.8e-05, MuonBarrelHits 1.64e-04±1.4e-04, MuonEndcapHits 3.38e-06±2.3e-06, ShortStripEndcapReadout 5.33e-05±1.8e-05
+  truth particles 2.76e-05±3.8e-06 (106 of 3844910)
+  truth lost by kind, per event: 11 hit+tracker hit 0.0; 211 hit+secondaries+above E+process+calo hit 0.0; -211 hit+secondaries+above E+process+calo hit 0.0; 22 hit+tracker hit 0.0; -13 hit+secondaries+above E+process+calo hit 0.0; 11 hit+secondaries+above E+calo hit 0.0; -11 hit+secondaries+above E+calo hit 0.0; 1000180400 hit+tracker hit 0.0
+policy 1 (frozen for 3e-4): selected 214833, tagged 229157 tracks per event
+  ECal barrel  energy                 all 1.49e-04±1.0e-05; layer 1 9.22e-05±1.5e-05, layers 2-5 9.60e-05±7.4e-06, layers 6-10 1.27e-04±1.1e-05, layers 11-20 1.40e-04±8.8e-06, layers 21- 2.10e-04±2.8e-05
+  ECal barrel  cells                  all 8.39e-04±1.6e-05; layer 1 6.27e-04±5.5e-05, layers 2-5 8.29e-04±3.2e-05, layers 6-10 9.13e-04±2.8e-05, layers 11-20 8.88e-04±2.2e-05, layers 21- 7.78e-04±3.0e-05
+  ECal barrel  cells above threshold  all 3.70e-04±1.4e-05; layer 1 2.86e-04±3.8e-05, layers 2-5 3.02e-04±2.2e-05, layers 6-10 3.66e-04±2.1e-05, layers 11-20 4.01e-04±1.8e-05, layers 21- 3.82e-04±2.7e-05
+  ECal endcap  energy                 all 1.72e-04±8.1e-06; layer 1 1.00e-04±1.8e-05, layers 2-5 1.23e-04±2.2e-05, layers 6-10 1.37e-04±1.6e-05, layers 11-20 1.58e-04±7.0e-06, layers 21- 2.05e-04±1.4e-05
+  ECal endcap  cells                  all 9.08e-04±1.4e-05; layer 1 6.84e-04±8.1e-05, layers 2-5 6.95e-04±3.5e-05, layers 6-10 8.70e-04±3.2e-05, layers 11-20 9.61e-04±2.1e-05, layers 21- 9.25e-04±2.2e-05
+  ECal endcap  cells above threshold  all 4.36e-04±1.2e-05; layer 1 2.32e-04±4.7e-05, layers 2-5 2.86e-04±2.2e-05, layers 6-10 3.83e-04±2.4e-05, layers 11-20 4.55e-04±1.6e-05, layers 21- 4.69e-04±1.9e-05
+  HCal barrel  energy                 all 6.81e-05±2.9e-05; layer 1 3.47e-05±6.6e-06, layers 2-5 4.29e-05±7.4e-06, layers 6-10 3.42e-05±4.9e-06, layers 11-20 2.32e-04±2.0e-04, layers 21- 8.45e-05±7.2e-05
+  HCal barrel  cells                  all 4.56e-04±2.8e-05; layer 1 4.59e-04±6.7e-05, layers 2-5 4.61e-04±4.1e-05, layers 6-10 4.61e-04±4.7e-05, layers 11-20 4.60e-04±1.0e-04, layers 21- 3.28e-04±1.2e-04
+  HCal barrel  cells above threshold  all 5.93e-05±1.9e-05; layer 1 3.02e-05±2.1e-05, layers 2-5 4.43e-05±1.6e-05, layers 6-10 4.62e-05±2.1e-05, layers 11-20 1.48e-04±1.1e-04, layers 21- 6.27e-05±6.2e-05
+  HCal endcap  energy                 all 1.05e-04±1.1e-05; layer 1 5.92e-05±1.2e-05, layers 2-5 1.08e-04±3.7e-05, layers 6-10 7.43e-05±7.7e-06, layers 11-20 1.04e-04±1.4e-05, layers 21- 1.45e-04±1.1e-05
+  HCal endcap  cells                  all 6.93e-04±2.1e-05; layer 1 5.10e-04±6.3e-05, layers 2-5 5.20e-04±3.6e-05, layers 6-10 6.23e-04±3.8e-05, layers 11-20 6.71e-04±3.8e-05, layers 21- 1.04e-03±5.3e-05
+  HCal endcap  cells above threshold  all 1.65e-04±1.4e-05; layer 1 5.57e-05±2.5e-05, layers 2-5 1.18e-04±2.7e-05, layers 6-10 9.62e-05±1.9e-05, layers 11-20 1.68e-04±3.0e-05, layers 21- 3.22e-04±3.6e-05
+  tracker hits 1.04e-04±7.7e-06; LongStripBarrelReadout 2.56e-04±4.1e-05, LongStripEndcapReadout 3.77e-04±4.5e-05, MuonBarrelHits 2.19e-04±1.5e-04, MuonEndcapHits 2.78e-05±8.1e-06, PixelBarrelReadout 2.49e-06±2.5e-06, PixelEndcapReadout 8.09e-06±8.1e-06, ShortStripBarrelReadout 3.04e-05±9.6e-06, ShortStripEndcapReadout 3.76e-04±4.8e-05
+  truth particles 1.06e-04±7.1e-06 (406 of 3844910)
+  truth lost by kind, per event: 11 hit+tracker hit 0.6; 22 hit+tracker hit 0.1; 211 hit+secondaries+above E+process+calo hit 0.0; -211 hit+secondaries+above E+process+calo hit 0.0; -13 hit+secondaries+above E+process+calo hit 0.0; 11 hit+secondaries+above E+calo hit 0.0; -11 hit+secondaries+above E+calo hit 0.0; 1000180400 hit+tracker hit 0.0
+  diagnostic rank 0: 4584 tracks/event; energy 0.0e+00, 0.0e+00, 0.0e+00, 0.0e+00; cells 0.0e+00; tracker 0.0e+00; truth 0.0e+00
+  diagnostic rank 48: 130437 tracks/event; energy 1.5e-05, 3.2e-05, 3.9e-05, 3.5e-05; cells 1.9e-04; tracker 1.2e-05; truth 1.9e-05
+  diagnostic rank 96: 400818 tracks/event; energy 2.0e-03, 1.9e-03, 2.4e-04, 3.0e-04; cells 1.9e-02; tracker 7.9e-04; truth 6.9e-04
+  diagnostic rank 144: 520746 tracks/event; energy 1.6e-02, 1.4e-02, 7.0e-03, 3.6e-03; cells 9.4e-02; tracker 4.9e-03; truth 4.0e-03
+  diagnostic rank 192: 707451 tracks/event; energy 7.1e-02, 6.7e-02, 3.0e-02, 1.5e-02; cells 2.0e-01; tracker 2.4e-02; truth 1.9e-02
+  diagnostic rank 240: 845784 tracks/event; energy 2.6e-01, 2.7e-01, 5.2e-02, 3.8e-02; cells 4.1e-01; tracker 6.3e-02; truth 4.7e-02
+  diagnostic rank 288: 914779 tracks/event; energy 6.3e-01, 6.7e-01, 1.0e-01, 6.5e-02; cells 6.6e-01; tracker 9.2e-02; truth 6.4e-02
+  diagnostic rank 336: 935487 tracks/event; energy 7.4e-01, 7.9e-01, 1.8e-01, 1.2e-01; cells 7.4e-01; tracker 1.3e-01; truth 3.7e-01
+  diagnostic rank 384: 972906 tracks/event; energy 8.8e-01, 9.0e-01, 4.5e-01, 3.4e-01; cells 8.9e-01; tracker 5.5e-01; truth 6.0e-01
+  diagnostic rank 432: 1006891 tracks/event; energy 9.8e-01, 9.8e-01, 8.6e-01, 8.1e-01; cells 9.7e-01; tracker 8.2e-01; truth 7.9e-01
+  diagnostic rank 480: 1011878 tracks/event; energy 9.8e-01, 9.9e-01, 9.1e-01, 8.9e-01; cells 9.7e-01; tracker 8.6e-01; truth 8.2e-01
+  diagnostic rank 528: 1014533 tracks/event; energy 9.8e-01, 9.9e-01, 9.6e-01, 9.6e-01; cells 9.8e-01; tracker 9.0e-01; truth 8.7e-01
+  diagnostic rank 576: 1017714 tracks/event; energy 9.9e-01, 9.9e-01, 9.8e-01, 9.9e-01; cells 9.9e-01; tracker 9.1e-01; truth 8.8e-01
+== r1185: 512 events, 1005551 decisions per event
+policy 0 (frozen for 1e-4): selected 133913, tagged 142631 tracks per event
+  ECal barrel  energy                 all 5.29e-05±1.0e-05; layer 1 3.42e-05±1.2e-05, layers 2-5 3.26e-05±1.1e-05, layers 6-10 5.78e-05±1.7e-05, layers 11-20 5.79e-05±1.7e-05, layers 21- 5.80e-05±1.7e-05
+  ECal barrel  cells                  all 1.17e-04±1.3e-05; layer 1 5.99e-05±1.8e-05, layers 2-5 9.92e-05±1.6e-05, layers 6-10 1.15e-04±1.8e-05, layers 11-20 1.31e-04±2.0e-05, layers 21- 1.17e-04±1.9e-05
+  ECal barrel  cells above threshold  all 7.90e-05±1.3e-05; layer 1 5.43e-05±1.8e-05, layers 2-5 6.25e-05±1.4e-05, layers 6-10 7.85e-05±1.8e-05, layers 11-20 8.55e-05±1.9e-05, layers 21- 8.32e-05±1.9e-05
+  ECal endcap  energy                 all 4.65e-05±1.1e-05; layer 1 2.40e-05±1.0e-05, layers 2-5 3.67e-05±1.8e-05, layers 6-10 2.79e-05±1.2e-05, layers 11-20 3.69e-05±1.7e-05, layers 21- 6.30e-05±1.9e-05
+  ECal endcap  cells                  all 1.41e-04±8.6e-06; layer 1 8.69e-05±2.7e-05, layers 2-5 1.05e-04±1.6e-05, layers 6-10 1.11e-04±2.0e-05, layers 11-20 1.29e-04±9.0e-06, layers 21- 1.64e-04±1.4e-05
+  ECal endcap  cells above threshold  all 7.16e-05±8.1e-06; layer 1 4.60e-05±2.1e-05, layers 2-5 4.75e-05±1.3e-05, layers 6-10 5.66e-05±1.9e-05, layers 11-20 5.93e-05±6.2e-06, layers 21- 8.80e-05±1.4e-05
+  HCal barrel  energy                 all 9.12e-05±5.4e-05; layer 1 3.64e-05±2.3e-05, layers 2-5 4.57e-05±2.2e-05, layers 6-10 2.26e-05±1.7e-05, layers 11-20 4.04e-04±3.5e-04, layers 21- 1.22e-05±7.4e-06
+  HCal barrel  cells                  all 1.98e-04±2.1e-05; layer 1 2.22e-04±4.7e-05, layers 2-5 2.06e-04±3.5e-05, layers 6-10 1.54e-04±3.8e-05, layers 11-20 2.33e-04±5.2e-05, layers 21- 1.47e-04±7.2e-05
+  HCal barrel  cells above threshold  all 4.05e-05±1.5e-05; layer 1 2.98e-05±3.0e-05, layers 2-5 4.94e-05±2.6e-05, layers 6-10 1.82e-05±1.8e-05, layers 11-20 7.19e-05±4.8e-05, layers 21- 0.00e+00±0.0e+00
+  HCal endcap  energy                 all 6.22e-05±1.6e-05; layer 1 4.59e-05±2.0e-05, layers 2-5 6.34e-05±1.9e-05, layers 6-10 9.04e-05±6.3e-05, layers 11-20 4.97e-05±2.3e-05, layers 21- 5.01e-05±1.4e-05
+  HCal endcap  cells                  all 3.30e-04±1.6e-05; layer 1 2.73e-04±4.6e-05, layers 2-5 2.79e-04±2.8e-05, layers 6-10 2.57e-04±2.9e-05, layers 11-20 3.10e-04±2.8e-05, layers 21- 5.13e-04±4.6e-05
+  HCal endcap  cells above threshold  all 4.25e-05±8.9e-06; layer 1 5.47e-05±2.9e-05, layers 2-5 6.61e-05±2.0e-05, layers 6-10 3.94e-05±1.6e-05, layers 11-20 2.14e-05±1.0e-05, layers 21- 4.02e-05±2.0e-05
+  tracker hits 1.66e-05±4.0e-06; LongStripBarrelReadout 1.46e-05±8.9e-06, LongStripEndcapReadout 4.14e-05±1.6e-05, MuonEndcapHits 1.83e-05±8.5e-06, ShortStripBarrelReadout 2.26e-06±2.3e-06, ShortStripEndcapReadout 4.42e-05±1.6e-05
+  truth particles 2.89e-05±4.2e-06 (108 of 3733071)
+  truth lost by kind, per event: 11 hit+tracker hit 0.1; 211 hit+secondaries+above E+process+calo hit 0.0; -211 hit+secondaries+above E+process+calo hit 0.0; -13 hit+secondaries+above E+process+calo hit 0.0; 22 hit+tracker hit 0.0; -11 hit+secondaries+above E+calo hit 0.0; 11 hit+secondaries+above E+calo hit 0.0; 211 hit+secondaries+above E+calo hit 0.0
+policy 1 (frozen for 3e-4): selected 213957, tagged 228215 tracks per event
+  ECal barrel  energy                 all 1.47e-04±1.0e-05; layer 1 1.04e-04±1.4e-05, layers 2-5 1.03e-04±1.1e-05, layers 6-10 1.55e-04±1.7e-05, layers 11-20 1.69e-04±1.7e-05, layers 21- 1.51e-04±1.8e-05
+  ECal barrel  cells                  all 8.39e-04±1.6e-05; layer 1 6.68e-04±5.9e-05, layers 2-5 8.11e-04±3.0e-05, layers 6-10 9.35e-04±2.8e-05, layers 11-20 9.00e-04±2.7e-05, layers 21- 7.60e-04±2.4e-05
+  ECal barrel  cells above threshold  all 3.65e-04±1.4e-05; layer 1 2.66e-04±4.0e-05, layers 2-5 3.13e-04±2.1e-05, layers 6-10 3.85e-04±2.2e-05, layers 11-20 3.96e-04±2.2e-05, layers 21- 3.58e-04±2.2e-05
+  ECal endcap  energy                 all 1.75e-04±1.2e-05; layer 1 8.41e-05±1.7e-05, layers 2-5 1.34e-04±1.9e-05, layers 6-10 1.31e-04±1.3e-05, layers 11-20 1.61e-04±1.8e-05, layers 21- 2.10e-04±2.0e-05
+  ECal endcap  cells                  all 9.12e-04±1.3e-05; layer 1 5.04e-04±7.1e-05, layers 2-5 7.73e-04±3.7e-05, layers 6-10 8.74e-04±3.3e-05, layers 11-20 9.32e-04±2.0e-05, layers 21- 9.44e-04±2.0e-05
+  ECal endcap  cells above threshold  all 4.30e-04±1.1e-05; layer 1 1.84e-04±4.2e-05, layers 2-5 3.05e-04±2.5e-05, layers 6-10 3.80e-04±2.6e-05, layers 11-20 4.32e-04±1.4e-05, layers 21- 4.69e-04±1.8e-05
+  HCal barrel  energy                 all 1.14e-04±5.4e-05; layer 1 6.09e-05±2.3e-05, layers 2-5 6.25e-05±2.2e-05, layers 6-10 4.96e-05±1.7e-05, layers 11-20 4.32e-04±3.5e-04, layers 21- 3.82e-05±1.2e-05
+  HCal barrel  cells                  all 4.67e-04±2.8e-05; layer 1 5.03e-04±6.7e-05, layers 2-5 4.41e-04±4.7e-05, layers 6-10 4.41e-04±5.6e-05, layers 11-20 5.54e-04±7.2e-05, layers 21- 4.03e-04±1.3e-04
+  HCal barrel  cells above threshold  all 6.97e-05±1.7e-05; layer 1 7.45e-05±3.9e-05, layers 2-5 6.04e-05±2.7e-05, layers 6-10 5.47e-05±2.6e-05, layers 11-20 1.29e-04±5.5e-05, layers 21- 0.00e+00±0.0e+00
+  HCal endcap  energy                 all 1.17e-04±1.7e-05; layer 1 9.19e-05±2.2e-05, layers 2-5 1.03e-04±1.9e-05, layers 6-10 1.34e-04±6.3e-05, layers 11-20 1.09e-04±2.3e-05, layers 21- 1.36e-04±1.6e-05
+  HCal endcap  cells                  all 7.15e-04±2.2e-05; layer 1 6.00e-04±6.9e-05, layers 2-5 5.73e-04±3.7e-05, layers 6-10 6.03e-04±4.0e-05, layers 11-20 6.82e-04±3.8e-05, layers 21- 1.08e-03±5.8e-05
+  HCal endcap  cells above threshold  all 1.58e-04±1.4e-05; layer 1 9.85e-05±3.9e-05, layers 2-5 1.49e-04±2.6e-05, layers 6-10 1.22e-04±2.4e-05, layers 11-20 1.41e-04±2.0e-05, layers 21- 2.53e-04±3.4e-05
+  tracker hits 9.94e-05±7.5e-06; LongStripBarrelReadout 2.01e-04±3.3e-05, LongStripEndcapReadout 3.50e-04±4.2e-05, MuonEndcapHits 3.13e-05±1.0e-05, PixelBarrelReadout 2.45e-06±2.4e-06, PixelEndcapReadout 8.15e-06±5.8e-06, ShortStripBarrelReadout 4.98e-05±1.3e-05, ShortStripEndcapReadout 3.42e-04±3.7e-05
+  truth particles 9.88e-05±6.7e-06 (369 of 3733071)
+  truth lost by kind, per event: 11 hit+tracker hit 0.5; 22 hit+tracker hit 0.1; 211 hit+secondaries+above E+process+calo hit 0.0; -211 hit+secondaries+above E+process+calo hit 0.0; -13 hit+secondaries+above E+process+calo hit 0.0; -11 hit+secondaries+above E+calo hit 0.0; 11 hit+secondaries+above E+calo hit 0.0; 11 hit+calo hit+tracker hit 0.0
+  diagnostic rank 0: 4622 tracks/event; energy 3.5e-09, 0.0e+00, 0.0e+00, 0.0e+00; cells 0.0e+00; tracker 0.0e+00; truth 0.0e+00
+  diagnostic rank 48: 129248 tracks/event; energy 2.2e-05, 1.2e-05, 8.6e-05, 5.2e-05; cells 2.0e-04; tracker 1.5e-05; truth 2.1e-05
+  diagnostic rank 96: 399951 tracks/event; energy 2.0e-03, 1.9e-03, 3.1e-04, 3.6e-04; cells 1.9e-02; tracker 7.8e-04; truth 6.8e-04
+  diagnostic rank 144: 519712 tracks/event; energy 1.6e-02, 1.4e-02, 7.2e-03, 3.6e-03; cells 9.3e-02; tracker 4.8e-03; truth 3.8e-03
+  diagnostic rank 192: 706785 tracks/event; energy 7.1e-02, 6.7e-02, 3.0e-02, 1.6e-02; cells 2.0e-01; tracker 2.4e-02; truth 1.9e-02
+  diagnostic rank 240: 845022 tracks/event; energy 2.6e-01, 2.7e-01, 5.2e-02, 3.9e-02; cells 4.1e-01; tracker 6.3e-02; truth 4.7e-02
+  diagnostic rank 288: 914184 tracks/event; energy 6.3e-01, 6.7e-01, 1.0e-01, 6.6e-02; cells 6.6e-01; tracker 9.4e-02; truth 6.4e-02
+  diagnostic rank 336: 934598 tracks/event; energy 7.4e-01, 7.9e-01, 1.8e-01, 1.2e-01; cells 7.4e-01; tracker 1.3e-01; truth 3.8e-01
+  diagnostic rank 384: 970820 tracks/event; energy 8.8e-01, 9.0e-01, 4.5e-01, 3.4e-01; cells 8.9e-01; tracker 5.6e-01; truth 6.1e-01
+  diagnostic rank 432: 1004444 tracks/event; energy 9.8e-01, 9.8e-01, 8.6e-01, 8.1e-01; cells 9.7e-01; tracker 8.4e-01; truth 8.0e-01
+  diagnostic rank 480: 1008866 tracks/event; energy 9.8e-01, 9.9e-01, 9.1e-01, 8.9e-01; cells 9.7e-01; tracker 8.7e-01; truth 8.2e-01
+  diagnostic rank 528: 1011081 tracks/event; energy 9.8e-01, 9.9e-01, 9.6e-01, 9.6e-01; cells 9.8e-01; tracker 9.0e-01; truth 8.7e-01
+  diagnostic rank 576: 1014079 tracks/event; energy 9.9e-01, 9.9e-01, 9.9e-01, 9.8e-01; cells 9.9e-01; tracker 9.1e-01; truth 8.8e-01
+== all: 1024 events, 1007334 decisions per event
+policy 0 (frozen for 1e-4): selected 134461, tagged 143216 tracks per event
+  ECal barrel  energy                 all 5.42e-05±7.1e-06; layer 1 3.12e-05±8.6e-06, layers 2-5 2.51e-05±6.2e-06, layers 6-10 4.56e-05±1.0e-05, layers 11-20 4.42e-05±9.2e-06, layers 21- 8.96e-05±1.6e-05
+  ECal barrel  cells                  all 1.18e-04±9.0e-06; layer 1 7.66e-05±1.5e-05, layers 2-5 9.12e-05±1.1e-05, layers 6-10 1.01e-04±1.2e-05, layers 11-20 1.19e-04±1.2e-05, layers 21- 1.41e-04±1.5e-05
+  ECal barrel  cells above threshold  all 8.26e-05±8.7e-06; layer 1 5.72e-05±1.3e-05, layers 2-5 5.42e-05±1.0e-05, layers 6-10 6.74e-05±1.2e-05, layers 11-20 7.83e-05±1.1e-05, layers 21- 1.10e-04±1.5e-05
+  ECal endcap  energy                 all 4.55e-05±6.8e-06; layer 1 1.88e-05±6.2e-06, layers 2-5 3.52e-05±1.4e-05, layers 6-10 3.42e-05±9.8e-06, layers 11-20 3.17e-05±9.2e-06, layers 21- 6.27e-05±1.2e-05
+  ECal endcap  cells                  all 1.45e-04±6.5e-06; layer 1 7.86e-05±1.8e-05, layers 2-5 1.01e-04±1.1e-05, layers 6-10 1.26e-04±1.3e-05, layers 11-20 1.33e-04±6.9e-06, layers 21- 1.66e-04±1.1e-05
+  ECal endcap  cells above threshold  all 7.97e-05±6.3e-06; layer 1 4.16e-05±1.4e-05, layers 2-5 4.69e-05±8.0e-06, layers 6-10 6.69e-05±1.3e-05, layers 11-20 6.71e-05±5.6e-06, layers 21- 9.73e-05±1.1e-05
+  HCal barrel  energy                 all 6.81e-05±3.1e-05; layer 1 2.58e-05±1.2e-05, layers 2-5 3.28e-05±1.2e-05, layers 6-10 1.57e-05±8.4e-06, layers 11-20 3.07e-04±2.0e-04, layers 21- 4.56e-05±3.7e-05
+  HCal barrel  cells                  all 2.00e-04±1.5e-05; layer 1 2.24e-04±3.4e-05, layers 2-5 2.04e-04±2.2e-05, layers 6-10 1.62e-04±2.4e-05, layers 11-20 2.31e-04±5.1e-05, layers 21- 1.83e-04±6.2e-05
+  HCal barrel  cells above threshold  all 3.40e-05±1.1e-05; layer 1 2.25e-05±1.7e-05, layers 2-5 3.31e-05±1.4e-05, layers 6-10 9.18e-06±9.2e-06, layers 11-20 8.74e-05±5.6e-05, layers 21- 3.11e-05±3.1e-05
+  HCal endcap  energy                 all 5.21e-05±9.7e-06; layer 1 3.71e-05±1.1e-05, layers 2-5 6.73e-05±2.1e-05, layers 6-10 5.96e-05±3.2e-05, layers 11-20 4.42e-05±1.3e-05, layers 21- 4.12e-05±7.0e-06
+  HCal endcap  cells                  all 3.20e-04±1.1e-05; layer 1 2.66e-04±3.1e-05, layers 2-5 2.65e-04±2.0e-05, layers 6-10 2.63e-04±1.9e-05, layers 11-20 3.10e-04±1.9e-05, layers 21- 4.72e-04±2.8e-05
+  HCal endcap  cells above threshold  all 3.88e-05±6.8e-06; layer 1 3.86e-05±1.7e-05, layers 2-5 5.44e-05±1.5e-05, layers 6-10 3.39e-05±9.9e-06, layers 11-20 3.18e-05±1.2e-05, layers 21- 3.49e-05±1.1e-05
+  tracker hits 1.43e-05±2.4e-06; LongStripBarrelReadout 7.41e-06±4.5e-06, LongStripEndcapReadout 4.52e-05±1.2e-05, MuonBarrelHits 8.35e-05±7.1e-05, MuonEndcapHits 1.04e-05±4.2e-06, ShortStripBarrelReadout 1.15e-06±1.2e-06, ShortStripEndcapReadout 4.87e-05±1.2e-05
+  truth particles 2.82e-05±2.8e-06 (214 of 7577981)
+  truth lost by kind, per event: 11 hit+tracker hit 0.1; 211 hit+secondaries+above E+process+calo hit 0.0; -211 hit+secondaries+above E+process+calo hit 0.0; 22 hit+tracker hit 0.0; -13 hit+secondaries+above E+process+calo hit 0.0; 11 hit+secondaries+above E+calo hit 0.0; -11 hit+secondaries+above E+calo hit 0.0; 211 hit+secondaries+above E+calo hit 0.0
+policy 1 (frozen for 3e-4): selected 214395, tagged 228686 tracks per event
+  ECal barrel  energy                 all 1.48e-04±7.2e-06; layer 1 9.81e-05±1.0e-05, layers 2-5 9.95e-05±6.7e-06, layers 6-10 1.41e-04±1.0e-05, layers 11-20 1.54e-04±9.6e-06, layers 21- 1.81e-04±1.7e-05
+  ECal barrel  cells                  all 8.39e-04±1.1e-05; layer 1 6.47e-04±4.0e-05, layers 2-5 8.20e-04±2.2e-05, layers 6-10 9.24e-04±2.0e-05, layers 11-20 8.94e-04±1.7e-05, layers 21- 7.69e-04±1.9e-05
+  ECal barrel  cells above threshold  all 3.67e-04±9.8e-06; layer 1 2.76e-04±2.7e-05, layers 2-5 3.07e-04±1.5e-05, layers 6-10 3.76e-04±1.5e-05, layers 11-20 3.99e-04±1.4e-05, layers 21- 3.70e-04±1.7e-05
+  ECal endcap  energy                 all 1.74e-04±7.1e-06; layer 1 9.20e-05±1.2e-05, layers 2-5 1.29e-04±1.5e-05, layers 6-10 1.34e-04±1.0e-05, layers 11-20 1.60e-04±9.6e-06, layers 21- 2.08e-04±1.2e-05
+  ECal endcap  cells                  all 9.10e-04±9.7e-06; layer 1 5.94e-04±5.4e-05, layers 2-5 7.34e-04±2.6e-05, layers 6-10 8.72e-04±2.3e-05, layers 11-20 9.46e-04±1.5e-05, layers 21- 9.34e-04±1.5e-05
+  ECal endcap  cells above threshold  all 4.33e-04±8.2e-06; layer 1 2.08e-04±3.2e-05, layers 2-5 2.96e-04±1.6e-05, layers 6-10 3.81e-04±1.8e-05, layers 11-20 4.43e-04±1.1e-05, layers 21- 4.69e-04±1.3e-05
+  HCal barrel  energy                 all 9.10e-05±3.1e-05; layer 1 4.78e-05±1.2e-05, layers 2-5 5.28e-05±1.2e-05, layers 6-10 4.19e-05±9.0e-06, layers 11-20 3.35e-04±2.0e-04, layers 21- 6.16e-05±3.7e-05
+  HCal barrel  cells                  all 4.62e-04±2.0e-05; layer 1 4.81e-04±4.7e-05, layers 2-5 4.51e-04±3.1e-05, layers 6-10 4.51e-04±3.7e-05, layers 11-20 5.07e-04±6.2e-05, layers 21- 3.66e-04±8.6e-05
+  HCal barrel  cells above threshold  all 6.45e-05±1.3e-05; layer 1 5.25e-05±2.2e-05, layers 2-5 5.24e-05±1.6e-05, layers 6-10 5.05e-05±1.7e-05, layers 11-20 1.38e-04±6.0e-05, layers 21- 3.11e-05±3.1e-05
+  HCal endcap  energy                 all 1.11e-04±9.8e-06; layer 1 7.56e-05±1.3e-05, layers 2-5 1.05e-04±2.1e-05, layers 6-10 1.04e-04±3.2e-05, layers 11-20 1.06e-04±1.3e-05, layers 21- 1.41e-04±9.3e-06
+  HCal endcap  cells                  all 7.04e-04±1.5e-05; layer 1 5.56e-04±4.7e-05, layers 2-5 5.46e-04±2.6e-05, layers 6-10 6.13e-04±2.7e-05, layers 11-20 6.76e-04±2.7e-05, layers 21- 1.06e-03±3.9e-05
+  HCal endcap  cells above threshold  all 1.61e-04±9.9e-06; layer 1 7.73e-05±2.3e-05, layers 2-5 1.33e-04±1.9e-05, layers 6-10 1.09e-04±1.5e-05, layers 11-20 1.55e-04±1.8e-05, layers 21- 2.89e-04±2.5e-05
+  tracker hits 1.02e-04±5.4e-06; LongStripBarrelReadout 2.28e-04±2.6e-05, LongStripEndcapReadout 3.64e-04±3.1e-05, MuonBarrelHits 1.11e-04±7.4e-05, MuonEndcapHits 2.94e-05±6.4e-06, PixelBarrelReadout 2.47e-06±1.7e-06, PixelEndcapReadout 8.12e-06±5.0e-06, ShortStripBarrelReadout 4.03e-05±8.1e-06, ShortStripEndcapReadout 3.59e-04±3.0e-05
+  truth particles 1.02e-04±4.9e-06 (775 of 7577981)
+  truth lost by kind, per event: 11 hit+tracker hit 0.6; 22 hit+tracker hit 0.1; 211 hit+secondaries+above E+process+calo hit 0.0; -211 hit+secondaries+above E+process+calo hit 0.0; -13 hit+secondaries+above E+process+calo hit 0.0; 11 hit+secondaries+above E+calo hit 0.0; -11 hit+secondaries+above E+calo hit 0.0; 11 hit+calo hit+tracker hit 0.0

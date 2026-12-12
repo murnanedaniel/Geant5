@@ -207,3 +207,98 @@ Written on 2026-12-12, after the table was frozen and before the shadow job ran.
 - Real-kill check: all quantities agree within 2 standard errors.
 
 If the truth loss fails, a rule that is aware of truth needs more than a new label: the census label already counts any hit at any time. The model needs features that separate subtrees that touch a sensitive volume at all, for example a bound on how far the subtree can reach (range of an electron, a few attenuation lengths of a photon) against the distance to the nearest sensitive layer in all directions, and never to select a track whose parent made a kept particle in the same volume.
+
+### Result of the shadow run
+
+Verdict: STOP. The frozen 0.01% point holds every loss except the cells that vanish below threshold. Net of the decisions, it saves about 0.5 node-ms. The 0.03% point would save more and fails on ECal cells above threshold.
+
+| Run | Value |
+|---|---|
+| Job | 63062476, snapshot d54a4b3 |
+| Use | 1 node, 29 minutes, 0.49 node-hours |
+| Files | `results/kill-shadow-2026-12-12/` |
+| Events with marking | 512 of run 1184, 512 of run 1185, both bit-identical to the official pools |
+
+The marking passes its check. The real kill ran at rank 165 on 64 events of run 1184. All ten quantities agree with the marking within 2 standard errors:
+
+| Quantity | Marked loss | Official minus kill |
+|---|---|---|
+| ECal barrel energy | 3.68% | 2.12% ± 1.09% |
+| ECal endcap energy | 3.39% | 1.87% ± 1.58% |
+| HCal barrel energy | 1.42% | 4.03% ± 3.10% |
+| HCal endcap energy | 0.72% | 1.68% ± 1.74% |
+| ECal barrel cells | 14.4% | 13.6% ± 1.2% |
+| ECal endcap cells | 12.2% | 10.5% ± 1.9% |
+| HCal barrel cells | 4.89% | 4.93% ± 2.2% |
+| HCal endcap cells | 3.63% | 3.70% ± 1.3% |
+| Simulated MCParticles | 1.17% | -1.27% ± 1.82% |
+| Tracker and muon hits | 1.27% | -2.97% ± 3.05% |
+
+The cells test the marking well, the energies less so. For truth and the tracker the error is larger than the marked loss, so the check cannot tell a right marking from none there.
+
+The losses at the frozen points below are fractions of the official total over all 1024 events, with the standard error of the ratio over events. The scatter from event to event is about 32 times that error.
+
+| Quantity | 0.01% point | 0.03% point |
+|---|---|---|
+| ECal barrel energy | 5.4e-5 ± 0.7e-5 | 1.48e-4 ± 0.07e-4 |
+| ECal endcap energy | 4.6e-5 ± 0.7e-5 | 1.74e-4 ± 0.07e-4 |
+| HCal barrel energy | 6.8e-5 ± 3.1e-5 | 0.91e-4 ± 0.31e-4 |
+| HCal endcap energy | 5.2e-5 ± 1.0e-5 | 1.11e-4 ± 0.10e-4 |
+| ECal barrel cells above threshold | 8.3e-5 ± 0.9e-5 | 3.67e-4 ± 0.10e-4 |
+| ECal endcap cells above threshold | 8.0e-5 ± 0.6e-5 | 4.33e-4 ± 0.08e-4 |
+| HCal barrel cells above threshold | 3.4e-5 ± 1.1e-5 | 0.65e-4 ± 0.13e-4 |
+| HCal endcap cells above threshold | 3.9e-5 ± 0.7e-5 | 1.61e-4 ± 0.10e-4 |
+| Cells that vanish, lowest to highest calorimeter | 1.2e-4 to 3.2e-4 | 4.6e-4 to 9.1e-4 |
+| Tracker and muon hits | 1.4e-5 ± 0.2e-5 | 1.02e-4 ± 0.05e-4 |
+| Truth, simulated particles | 2.8e-5 ± 0.3e-5 | 1.02e-4 ± 0.05e-4 |
+| Truth particles lost, of 7.58 million | 214 | 775 |
+| Tracks selected per event | 134,000 | 214,000 |
+
+The two runs agree within their errors on every line.
+
+In the ECal the loss grows with depth. At the 0.01% point, energy lost per layer group:
+
+| Layers | ECal barrel | ECal endcap |
+|---|---|---|
+| 1 | 3.1e-5 ± 0.9e-5 | 1.9e-5 ± 0.6e-5 |
+| 2 to 5 | 2.5e-5 ± 0.6e-5 | 3.5e-5 ± 1.4e-5 |
+| 6 to 10 | 4.6e-5 ± 1.0e-5 | 3.4e-5 ± 1.0e-5 |
+| 11 to 20 | 4.4e-5 ± 0.9e-5 | 3.2e-5 ± 0.9e-5 |
+| 21 and above | 9.0e-5 ± 1.6e-5 | 6.3e-5 ± 1.2e-5 |
+
+In the HCal the layer groups agree within their errors. The middle group of the barrel is the exception, at 3.1e-4 ± 2.0e-4, which comes from a few events. All groups and both points are in `shadow_loss.txt`.
+
+Most lost truth particles are electrons with a tracker hit, then photons with a tracker hit. The tracker loss sits in the same place, mostly in the long strips.
+
+| Quantity | 0.01% point | 0.03% point |
+|---|---|---|
+| Electrons with a tracker hit, lost per event | 0.1 | 0.6 |
+| Long strip barrel hits, fraction | 7e-6 | 2.3e-4 |
+| Long strip endcap hits, fraction | 4.5e-5 | 3.6e-4 |
+
+The cost of the decisions comes from three pairs of pools on run 1184, official against decisions only, with no marking. Loop CPU goes up by 2.17%, the same in all three pairs. With about 1.0 million decisions per event, that is about 430 ns per decision. The removed share of track time was measured on the calibration events of run 1187 with the census timer, which reads high on short calls (see the slab jump page). No pool was timed with the kill, so the net numbers are estimates.
+
+| | 0.01% point | 0.03% point |
+|---|---|---|
+| Removed share of track time | 2.80% | 5.09% |
+| Cost of the decisions | 2.17% | 2.17% |
+| Net share of the loop | 0.6% | 2.9% |
+| Net node-ms, of 83.6 | 0.5 | 2.4 |
+
+Against the prediction:
+
+| Item | Predicted | Measured |
+|---|---|---|
+| Bit identity, real-kill check | both pass | both pass |
+| Calorimeter energy, 0.01% point | 2e-5 to 1e-4, one above 1e-4 | 4.6e-5 to 6.8e-5, none above 1e-4 |
+| Cells that vanish | 1e-4 to 5e-4 | 1.2e-4 to 3.2e-4 |
+| Cells above threshold | 1e-5 to 1e-4 | 3.4e-5 to 8.3e-5 |
+| Largest share by depth | layer 1 and the last group | the last group; layer 1 is smallest in the ECal |
+| Truth, 0.01% point | 1e-4 to 3e-4, likely failing | 2.8e-5, passing |
+| Tracker | below 1e-4 | 1.4e-5 |
+| Cost of the decisions | +0.4% to +1.3% | +2.17% |
+| Net node-ms | 1.1 to 1.9 | about 0.5 |
+
+The truth loss is about half the energy loss, where the prediction expected 2 to 3 times. The loose test table that set the prediction selected far more than the frozen one, so its ratio did not carry over.
+
+If the idea is taken up again, the decision has to cost much less than 430 ns. One option is to decide from the region and energy alone and compute the distance to the sensitive layers only for tracks in the cells near the threshold. Even a decision that costs nothing removes only 2.8% of the track time at the 0.01% point.
