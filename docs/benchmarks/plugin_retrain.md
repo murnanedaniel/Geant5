@@ -50,7 +50,16 @@ difference between them does not depend on this.
 ## The new plugin
 
 `cache/plugin_pgo3_fbe6bd13e55b` in the work area (sha256 of the library fbe6bd13...), with its profile in `cache/profile-plugin-0721db45adcd.tar`.
-A later build with this profile extracts the tar into `/tmp/g5build` and builds with `G5_PLUGIN_BUILD_DIR=/tmp/g5build/bo-pgo4-plugin`, the flags of
-`bench/jobs/plugin_retrain_node.sh` and the Geant4 of the image. The guard stops it if the source no longer fits the profile in a hot function.
+A later build with this profile, on a compute node whose `/tmp` the image sees (as in all job scripts, through `stack/run_in_image.sh`):
+
+```bash
+mkdir -p /tmp/g5build && tar -xf <work area>/cache/profile-plugin-0721db45adcd.tar -C /tmp/g5build   # gives /tmp/g5build/bo-pgo4-plugin
+unset G5_G4_PREFIX G5_DD4HEP_PREFIX G5_PRELOAD G5_PLUGIN_PATH G5_ALLOW_MISSING_PROFILE   # the Geant4 and DD4hep of the image
+G5_CXX_FLAGS="-march=x86-64 -mtune=generic -fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt -fprofile-use -fprofile-correction -Wmissing-profile -Wno-error=coverage-mismatch" \
+G5_LD_FLAGS="-Wl,-Bsymbolic-functions" G5_CMAKE_EXTRA="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON" G5_PLUGIN_BUILD_DIR=/tmp/g5build/bo-pgo4-plugin \
+    stack/run_in_image.sh bench/plugin/build.sh <install dir>
+```
+
+`bench/plugin/build.sh` copies the sources to `/tmp/g5src/geant5-plugin` and stops if the source no longer fits the profile in a hot function.
 
 Node-hours: about 0.44 for job 63067914. The failed submission 63067570 used about 0.06.
