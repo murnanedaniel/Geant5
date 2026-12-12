@@ -223,6 +223,15 @@ with pa.ipc.new_stream(bs, big.schema):
 import base64
 sbig = s1.replace_schema_metadata({**s1.schema.metadata, v2.KEY: base64.b64encode(bs.getvalue().to_pybytes())})
 check("reader refuses: encoded schema above the limit", raises(lambda: v2.from_v2(sbig, POS)))
+ef = pa.field("item", F32, metadata={b"ARROW:extension:name": b"arrow.uuid"})
+hid = one([5]); hid = hid.set_column(3, hid.schema.field(3), pa.chunked_array([pa.ListArray.from_arrays([0, 1], pa.array([1.0], F32), type=pa.list_(ef))]))
+sh = v2.to_v2(hid, POS)
+check("writer: element metadata hidden in the arrays does not reach the file", same(hid.cast(one([5]).schema), v2.from_v2(via_parquet(sh), POS))
+      and not any(fl.metadata for fl in [sh.schema.field(3).type.value_field]))
+nn = one([5]); nn = nn.cast(nn.schema.set(0, nn.schema.field(0).with_nullable(False)))
+snn = v2.to_v2(nn, POS)
+snn = snn.set_column(0, snn.schema.field(0), pa.nulls(1, pa.uint32()))
+check("reader refuses: null in a field the published schema declares not nullable", raises(lambda: v2.from_v2(snn, POS)))
 check("reader: two one-cell events unchanged", same(two, v2.from_v2(s2, POS)))
 ob = lambda x: v2._ordered(np.array([x], np.float32).view(np.uint32))[0]
 check("ordered bits: -0 and +0 equal, subnormals two steps apart", ob(-0.0) == ob(0.0) and ob(1e-45) - ob(-1e-45) == 2 and ob(np.nextafter(np.float32(1), np.float32(2))) - ob(1.0) == 1)

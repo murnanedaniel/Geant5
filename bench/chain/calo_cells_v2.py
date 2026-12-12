@@ -258,7 +258,9 @@ def to_v2(t, pos):
     meta = {KEY: base64.b64encode(sink.getvalue().to_pybytes()), KEY_POS: pos[2].encode()}
     if len(meta[KEY]) > MAX_SCHEMA:
         raise Unsupported("published schema with metadata above %d bytes once encoded" % MAX_SCHEMA)
-    return pa.Table.from_arrays(cols, names=names).replace_schema_metadata(meta)
+    # every column is cast to the stored type with plain list fields, so no field metadata of the input arrays reaches the file
+    stored = pa.schema([pa.field(n, typ) for n, typ in STORED_SCHEMA], metadata=meta)
+    return pa.Table.from_arrays([c.cast(typ) for c, (_, typ) in zip(cols, STORED_SCHEMA)], schema=stored)
 
 
 def _schema(meta):
@@ -322,7 +324,22 @@ def from_v2(s, pos):
             cols.append(pa.ListArray.from_arrays(pa.array(co.astype(np.int32)), inner, type=f.type))
         else:
             cols.append(s[n].cast(f.type))       # same leaf type (checked above); restores list field names and nullability
-    return pa.Table.from_arrays(cols, schema=sch)
+    out = pa.Table.from_arrays(cols, schema=sch)
+    for f, c in zip(sch, out.columns):
+        _check_nullable(f, c)
+    return out
+
+
+def _check_nullable(f, c):
+    """Refuse nulls where the published schema declares a field not nullable, at every list level."""
+    for chunk in (c.chunks if isinstance(c, pa.ChunkedArray) else [c]):
+        a, fl = chunk, f
+        while True:
+            if not fl.nullable and a.null_count:
+                raise Unsupported("nulls in %s, which the published schema declares not nullable" % f.name)
+            if not pa.types.is_list(fl.type):
+                break
+            a, fl = a.flatten(), fl.type.value_field
 
 
 def read_calo_cells(path, positions, columns=None):
