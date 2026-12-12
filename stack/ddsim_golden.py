@@ -369,9 +369,6 @@ def build(a):
         benchlib = ctypes.CDLL("libGeant5Bench.so", mode=ctypes.RTLD_GLOBAL)
         if a.profile_time:
             benchlib.g5_bench_time_profile(1)
-        if (a.invisible_census or a.kill_shadow) and not hasattr(benchlib, "g5_invisible_census_built"):
-            raise SystemExit("--invisible-census and --kill-shadow need src/Geant5InvisibleCensus.cpp, which this plugin does not build "
-                             "(docs/benchmarks/invisible_subtrees.md); the measured code is at the tag stop/invisible-subtrees")
     if (a.slab_walk_mode != "walk" or a.slab_walk_log) and not a.slab_walk:
         raise SystemExit("--slab-walk-mode and --slab-walk-log need --slab-walk")
     if a.slab_walk:
@@ -483,6 +480,9 @@ def build(a):
         sim.action.stack = ("G5WindowStackAction/G5WindowStack", late)
     if a.readout_window > 0 and 0 < a.late_limit < a.readout_window:
         raise SystemExit("--late-limit must not be below --readout-window")
+    if (a.invisible_census or a.kill_shadow) and not hasattr(benchlib, "g5_invisible_census_built"):
+        raise SystemExit("--invisible-census and --kill-shadow need src/Geant5InvisibleCensus.cpp, which this plugin does not build "
+                         "(docs/benchmarks/invisible_subtrees.md); the measured code is at the tag stop/invisible-subtrees")
     if a.kill_shadow:
         # Before the readout window: the particles still have their Geant4 track ids. The marking applies the same window.
         if not a.kill_shadow_out:
