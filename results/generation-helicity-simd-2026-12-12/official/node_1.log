@@ -1,0 +1,14 @@
+07:02:51 nid004265 start flags hr (6886 s left)
+07:09:07 nid004265 done hr rc=0
+07:09:07 nid004265 start flags hv (6510 s left)
+07:17:38 nid004265 done hv rc=0
+07:17:38 nid004265 start pack hv24_n1 (5999 s left)
+07:56:52 nid004265 done hv24_n1 rc=0
+07:56:52 nid004265 start pack hr24_n1 (3645 s left)
+08:44:08 nid004265 done hr24_n1 rc=0
+environment: line 1: 255717 Terminated              ( pm=/sys/cray/pm_counters; echo "# epoch mean_core_MHz $(for f in power energy cpu_power cpu_energy memory_power memory_energy; do [ -r $pm/$f ] && echo -n "$f "; done)"; while true; do
+    line="$(date +%s) $(awk '/^cpu MHz/ {s+=$4; n++} END {printf "%.0f", s/n}' /proc/cpuinfo)"; for f in power energy cpu_power cpu_energy memory_power memory_energy;
+    do
+        [ -r $pm/$f ] && line="$line $(awk '{print $1; exit}' $pm/$f)";
+    done; echo "$line"; sleep "$every";
+done ) > "$res/power_$idx.txt" 2>&1

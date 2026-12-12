@@ -1,0 +1,25 @@
+# Screen A on the official process (docs/benchmarks/generation_helicity_simd.md): MadGraph 3.5.9 with the production grids,
+# -O3 -march=znver3 -ffp-contract=off, the Born copies and helicity reuse A, without (hr) and with (hv) four helicities per
+# call in P0_gg_ttxgg. 24 runs of 10,000 events per pack, the same seeds for both builds on a node, the packs in opposite
+# order on the two nodes, as job 63066675. Clock and power sampled every 30 s.
+0 900 flags hr -O3 -march=znver3 -ffp-contract=off
+0 900 flags hv -O3 -march=znver3 -ffp-contract=off
+1 900 flags hr -O3 -march=znver3 -ffp-contract=off
+1 900 flags hv -O3 -march=znver3 -ffp-contract=off
+0 3000 pack hr24_n0 24 16 10000 89000003 600 50 1 24
+0 3000 pack hv24_n0 24 16 10000 89000003 600 50 1 24
+1 3000 pack hv24_n1 24 16 10000 90000003 600 50 1 24
+1 3000 pack hr24_n1 24 16 10000 90000003 600 50 1 24
+#borncache hr hv
+#helreuse hr hv
+#helvec hv
+#power 30
+#tarball hr $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball hv $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball hr24_n0 $G5_FLAGS_DIR/hr.tgz
+#tarball hr24_n1 $G5_FLAGS_DIR/hr.tgz
+#tarball hv24_n0 $G5_FLAGS_DIR/hv.tgz
+#tarball hv24_n1 $G5_FLAGS_DIR/hv.tgz
+#keep_logs hr24_n0 hr24_n1 hv24_n0 hv24_n1
+#keep_lhe hr24_n0 hr24_n1 hv24_n0 hv24_n1
+#summarise hr24_n0 hr24_n1 hv24_n0 hv24_n1

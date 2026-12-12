@@ -1,0 +1,32 @@
+06:48:28 job 63078150 on nid007098, commit 165fd1f45c8e108259803cff526f04803c351c3f
+helvec 1: 391 definitions, 391 packed, 1890 amplitudes, 3151 colour-flow statements, 38 temporaries
+helvec 2: 122 definitions, 119 packed, 393 amplitudes, 416 colour-flow statements, 35 temporaries
+helvec 3: 122 definitions, 119 packed, 393 amplitudes, 415 colour-flow statements, 35 temporaries
+helvec 4: 140 definitions, 136 packed, 393 amplitudes, 420 colour-flow statements, 35 temporaries
+helvec 5: 140 definitions, 136 packed, 393 amplitudes, 419 colour-flow statements, 35 temporaries
+helvec 6: 140 definitions, 136 packed, 393 amplitudes, 418 colour-flow statements, 37 temporaries
+helvec_helas: 5 routines
+06:48:29 build in the image
+06:53:04 identity
+channel 62 cache calls     2000 differing        0 time per call   2.5875E-03 s 
+channel 62 vec calls     2000 differing        0 time per call   1.0420E-03 s 
+channel 62: results of cache and vec identical
+channel 63 cache calls     2000 differing        0 time per call   2.6082E-03 s 
+channel 63 vec calls     2000 differing        0 time per call   1.0086E-03 s 
+channel 63: results of cache and vec identical
+channel 79 cache calls     2000 differing        0 time per call   2.5825E-03 s 
+channel 79 vec calls     2000 differing        0 time per call   9.9841E-04 s 
+channel 79: results of cache and vec identical
+channel 80 cache calls     2000 differing        0 time per call   2.5634E-03 s 
+channel 80 vec calls     2000 differing        0 time per call   9.8950E-04 s 
+channel 80: results of cache and vec identical
+channel 81 cache calls     2000 differing        0 time per call   2.5417E-03 s 
+channel 81 vec calls     2000 differing        0 time per call   1.0048E-03 s 
+channel 81: results of cache and vec identical
+06:53:41 identity failed
+06:53:41 timing, 6 passes
+06:57:20 official build check
+helvec applied to 6 files, lane routines FFV1_0 VVV1_0 VVVV1_0 VVVV3_0 VVVV4_0
+make rc=0 in 152 s
+-rwxr-xr-x 1 root root 21061456 Dec 12 15:00 madevent_mintMC
+07:00:46 done

@@ -1,0 +1,12 @@
+1797087790 2026-12-12T15:03:10 flags copy of /tmp/g5flags_danieltm_63078822/build: FFLAGS=-O3 -march=znver3 -ffp-contract=off CXXFLAGS=-O3 -march=znver3 -ffp-contract=off
+18:FFLAGS = -O3 -march=znver3 -ffp-contract=off
+31:CXXFLAGS = -O3 -march=znver3 -ffp-contract=off $(STDLIB_FLAG) $(MACFLAG)
+36:CFLAGS = -O3 -march=znver3 -ffp-contract=off  $(STDLIB_FLAG) $(MACFLAG)
+patched 28 files
+1797087791 2026-12-12T15:03:11 Born cache applied, MadGraph "madgraph": "3.5.9"
+rewritten 138 files
+1797087802 2026-12-12T15:03:22 helreuse applied to 2074 lines of helreuse.json
+1797087802 2026-12-12T15:03:22 compile start
+1797088142 2026-12-12T15:09:02 compile end rc=0
+1797088142 2026-12-12T15:09:02 executables 28, channels with grids 498 (before 498)
+1797088147 2026-12-12T15:09:07 pack end 510443796 bytes
