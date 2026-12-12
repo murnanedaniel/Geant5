@@ -44,7 +44,8 @@ struct Child {
 struct Result {
   Vec pos,dir;
   double time,energy,deposit,geometric,path;
-  double left[5], initial, factor, minimum;
+  double left[5], initial, factor, minimum, droppedMeV;
+  bool first;
   int process,volume,stopped,draws,late,dropped,n,fail;
   Child child[2];
 };
@@ -76,7 +77,8 @@ __device__ double remaining(const Input& s,int k,G4HepEmRandomEngine& r) {
   if (s.left[k]<0) return -log(r.flat());
   return fmax(0.,s.left[k] - (s.mfp[k]>0 ? s.previous/s.mfp[k] : 0));
 }
-__device__ void collide(Tables& tab, const Input& s,const Placement& p, int mc,
+template<class Volume>
+__device__ void collide(Tables& tab, const Input& s,const Volume& p, int mc,
                         G4HepEmTrack* t, Result& y, G4HepEmRandomEngine& r, const Row* table) {
   const int k = y.process;
   y.left[k] = -1;
@@ -117,8 +119,10 @@ __device__ void collide(Tables& tab, const Input& s,const Placement& p, int mc,
       Ion::SampleDirections(energy,e,secondary,primary,&r);
       if (e<0.3 && p.plate &&
           EM::GetRestRange(tab.data.fTheElectronData,mc,e,log(e)) < safety(p,y.pos))
+      {
         y.dropped = 1;
-      else add(y,s,11,e,vectorOf(secondary));
+        y.droppedMeV = e;
+      } else add(y,s,11,e,vectorOf(secondary));
     } else {
       if (energy<=cuts.fSecGamProdCutE) return;
       e = energy<tab.params.fElectronBremModelLim ?
@@ -132,13 +136,11 @@ __device__ void collide(Tables& tab, const Input& s,const Placement& p, int mc,
   }
 }
 
-// Each input owns two secondary slots. There is no compaction or shower queue.
-__global__ void charged(Tables tab, const Placement* places, const Input* inputs, int n,
-                        unsigned partition, Result* results) {
-  int i = blockIdx.x*blockDim.x + threadIdx.x;
-  if (i>=n) return;
-  const auto& s = inputs[i];
-  auto& y = results[i];
+template<class Volume>
+__device__ void advanceCharged(Tables& tab,const Volume& p,const Input& s,Result& y,
+                               G4HepEmRandomEngine& r) {
+  y.droppedMeV = 0;
+  y.first = s.first;
   y.initial = y.minimum = y.factor = 0;
   for (auto& left : y.left) left = -1;
   y.n = y.fail = y.stopped = y.dropped = 0;
@@ -147,13 +149,11 @@ __global__ void charged(Tables tab, const Placement* places, const Input* inputs
   y.pos = s.pos;
   y.dir = s.dir;
   y.geometric = y.path = y.deposit = 0;
-  g5c::Rng random{0x5a17u,partition,0,unsigned(i),4,{},0};
-  G4HepEmRandomEngine r(&random);
+
   if (s.rest) {
     y.process = 2;
     annihilate(y,s,r);
   } else {
-    const Placement& p = places[s.volume];
     const int mc = tab.mapping[p.couple];
     G4HepEmElectronTrack state;
     auto* t = state.GetTrack();
@@ -209,6 +209,7 @@ __global__ void charged(Tables tab, const Placement* places, const Input* inputs
     if (high) y.left[4] -= hardRate*y.path;
     y.initial = urban->fInitialRange;
     y.factor = urban->fDynamicRangeFactor;
+    y.first = urban->fIsFirstStep;
     y.minimum = urban->fTlimitMin;
     if (y.path>0 && !EM::ApplyMeanEnergyLoss(&tab.data,&tab.params,&state)) {
       Vec disp{};
@@ -236,7 +237,19 @@ __global__ void charged(Tables tab, const Placement* places, const Input* inputs
   if (y.process==3 && y.energy>0) y.stopped = 3; // boundary to hadronic transport
   y.late = y.time-norm(y.pos)/light > 25.5;
   if (y.late) y.stopped = 1;
-  y.draws = random.draws;
   if (!(y.energy>=0 && y.path>=0 && isfinite(y.energy+y.time+y.path+y.deposit+norm(y.pos)+norm(y.dir)))) y.fail = 1;
+}
+
+// Each input owns two secondary slots. There is no compaction or shower queue.
+__global__ void charged(Tables tab, const Placement* places, const Input* inputs, int n,
+                        unsigned partition, Result* results) {
+  int i = blockIdx.x*blockDim.x + threadIdx.x;
+  if (i>=n) return;
+  const auto& s = inputs[i];
+  auto& y = results[i];
+  g5c::Rng random{0x5a17u,partition,0,unsigned(i),4,{},0};
+  G4HepEmRandomEngine engine(&random);
+  advanceCharged(tab,places[s.volume],s,y,engine);
+  y.draws = random.draws;
 }
 }

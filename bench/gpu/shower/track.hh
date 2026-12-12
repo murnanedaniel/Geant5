@@ -44,7 +44,7 @@ struct Outcome {
   Transfer transfer;
   int atom, shell;
   double vacancyEnergy;
-  bool terminated;
+  bool terminated, late;
 };
 struct Balance {
   double incident, borrowed, outgoing, deposit, removed, returned;
