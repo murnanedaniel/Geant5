@@ -69,7 +69,7 @@ def main():
         for lam in ["today"] + lams:
             m = c["today"]["tune"] if lam == "today" else c["lam"][lam]["tune"]
             dgen = G0 * S_ME * sec(c)[0] * (m["tpe"] / c["today"]["tune"]["tpe"] - 1) / T0
-            v = dgen + (G0 + REST) * nev * (m["k"] - 1) / N
+            v = dgen + (G0 + REST) * c["novi_acc"] * (m["k"] - 1) / N
             if bestv is None or v < bestv:
                 best, bestv = lam, v
         choice[c["chan"]] = best
