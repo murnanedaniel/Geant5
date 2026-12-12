@@ -1,9 +1,9 @@
 # Bertini inner loops on compact data: what a rewrite can save
 
-WP6, 2026-12-12. Step 2 for the inner loops, after [step 1](bertini_capture.md).
-Step 1 gave them a ceiling of 6.22 node-ms per event.
+WP6, 2026-12-12. Step 2 for the inner loops, after [step 1](bertini_capture.md). Step 1 gave them a ceiling of 6.22 node-ms per event.
 The ceiling is the union of the partner search, the particle records, type lookups, balance checks, containers, sorting and allocation. This page
-measures the part that a rewrite with the same arithmetic could remove, the saving S. Prediction, rules and design come before any build.
+measures the part that a rewrite with the same arithmetic could remove, the saving S. The prediction, the rules and the design come before any build.
+The design went to the external review (`Geant5_work/reviews/bertini/astra_stest_1.md`), and this version takes in its findings.
 
 ## Where the time goes, from step 1
 
@@ -19,43 +19,73 @@ Samples of the replay profile with inline frames (job 63059903), 14,990 in the c
 | sorting | 269 | any frame |
 | allocation | 4 | leaf function |
 
-The partner search has its own page. Without it, the largest part is the particle records: `G4InuclElementaryParticle`, `G4CascadParticle` and the
-`G4DynamicParticle` inside each Bertini particle, with their four-vector arithmetic and the lookups of particle definitions.
+The partner search has its own page. The counts of the other parts overstate what a rewrite of the storage could remove:
+
+- Of the 6,052 record samples, 2,857 are CLHEP vector arithmetic, which a rewrite with the same arithmetic keeps, and 3,126 fall inside the partner
+  search as well.
+- Of the 1,784 type lookups, 1,441 lie under `G4InuclElementaryParticle::type`, the mapping from a particle definition to Bertini's type code. It
+  compares the definition pointer with one particle after another. The reverse mapping, `makeDefinition`, is already a switch and holds 100.
+- Of the 1,176 balance samples, 245 lie in the overload that first builds a combined particle list, about 0.13 node-ms per event without weights.
+  The rest is the balance arithmetic itself.
+
+## What the source shows
+
+In Geant4 11.3.2 every Bertini particle (`G4InuclParticle`) holds a `G4DynamicParticle` in MeV, and its accessors convert to and from GeV on each
+call. `setMomentum` picks between `Set4Momentum` and `SetMomentum` by comparing the mass with the four-vector's mass to a tolerance of 1e-5.
+`G4DynamicParticle` normalises the direction, adjusts the dynamic mass, and derives the kinetic energy, and it rebuilds the momentum with
+expressions of its own. Nuclei change their dynamic mass separately when excited (`G4InuclNuclei`). A compact record with the same bits has to store
+the same quantities in the same units and repeat these operations, rounding and handling of zero momentum included.
+
+`G4InuclElementaryParticle::type` draws a random number for the weak neutral kaons, to mix them back into K0 and anti-K0. A faster mapping has to
+keep that draw at the same point.
 
 ## Candidate changes, all with the same arithmetic
 
-| Change | Part it addresses |
-|---|---|
-| Bertini particles that hold a type code and a four-vector, with the `G4DynamicParticle` made only on output | records, type lookups |
-| Type code to definition through a fixed table in place of the per-call lookups | type lookups |
-| Balance check that sums the same values in the same order without building temporary particle lists | balance checks |
-| Reserved capacity for the per-cascade vectors | containers |
+| Arm | Change | Part it addresses |
+|---|---|---|
+| R | Bertini particles that hold direction, kinetic energy, dynamic mass and type code with the arithmetic of `G4DynamicParticle`, made into a `G4DynamicParticle` only on output | records |
+| T | Definition to type code through a table filled once per definition, with the neutral-kaon draw where it is now | type lookups |
+| RT | R and T together | records, type lookups |
+| L | The combined-list balance check without the temporary list, the same sums in the same order | balance checks |
 
-The first change is the largest and the riskiest for the bits: every place that reads a mass, charge or momentum through the `G4DynamicParticle` has
-to read the same double. The test compares the hashes of every call of the corpus.
+RT is the primary arm: only it can receive the official pools. R, T and L are measured in the replay and reported. Reserving vector capacity is left
+out, since the saved stacks give it little support.
 
 ## Measurements
 
-1. Before any prototype, the line-level profile of the record functions in the replay (the inline frames of step 1, by source line), to show which
-   operations in a record cost the time: definition lookups, copies, or the arithmetic itself.
-2. Prototypes as patches, one per change, measurement builds only.
-3. Builds A and B as for the partner search: A without patches, with code sections equal to the official build, B with one change or all of them.
-4. Replay of the corpus with A and B, interleaved, on one core of a compute node; every call must give the captured hashes with B. S comes from the
-   difference in cycles, weighted as the main estimate of step 1.
-5. Only if S clears rule 1: official pools with A and B, paired, two nodes.
+1. Before any prototype, a line-level profile: the saved profile of step 1 resolved against the debug build of step 1 with the source file and line
+   of every inline frame kept (`bench/cascade/inline_stacks.py` drops them today). It shows which operations inside the records and lookups take the
+   time: unit conversions, setters, copies, or the definition comparisons.
+2. Prototypes as patches, one per arm, kept outside `stack/patches/geant4/`, which the production build applies in full.
+3. Builds A0, A1 and one B per arm, from the official sources, flags and compiler profile, as on the [partner search page](bertini_partner_search.md):
+   A1 and every B withhold the compiler profile of the translation units that any arm touches, A0 equals the official build.
+4. Identity, before any timing counts: A0, A1 and every B replay all 12,404 calls of the corpus in two orders and every repetition with both captured
+   hashes, with the rebuilt replay program. The hashes do not cover every field of a secondary (spin, magnetic moment and proper time are not in
+   them), and the replay starts after the model choice, where `IsApplicable` and the neutral-kaon draw can already run. Every B therefore also runs
+   the full-event tests of step 1 against A0, with one thread and with the seeded DD4hep at 16 x 16.
+5. Timing as on the partner search page: paired runs of A1 and each B on one core over the 10,000 calls of lowest priority, and
+   S = W x (1 - C_B / C_A1). The error comes from the pairs and from a bootstrap over the calls, with the leaf weighting as a check.
+6. Official pools for RT only, if it clears rule 3: two nodes, with A1 and RT on each in opposite order, at the size and with the options of the
+   official command.
 
 ## Prediction
 
-| Quantity | Prediction |
+| Arm | S, node-ms per event |
 |---|---|
-| S of the particle records and type lookups together | 0.7 to 2 node-ms per event |
-| S of the balance checks | 0.1 to 0.4 |
-| S of the containers | under 0.2 |
-| S of all changes together, without the partner search | 1 to 2.5 |
+| R | 0.3 to 1.0 |
+| T | 0.2 to 0.6 |
+| RT | 0.5 to 1.5 |
+| L | 0.05 to 0.15 |
 
 ## Rules
 
-1. S gets an interval of two standard errors from the paired replays. The idea stops if the upper end is below 1 node-ms per event, goes to
-   official pools if the lower end is at least 1, and is otherwise open.
-2. S counts only if every call of the corpus gives the captured hashes with B, in two orders.
-3. Regular queue only, no runs on login nodes. At most 4 node-hours.
+1. A timing counts only if A0, A1 and the arm pass every identity test of measurement 4, and the replay program checks the corpus digest, the record
+   count, every read, every repetition, and the four-momentum bit for bit.
+2. A patch that changes a bit is fixed or dropped. It is not timed.
+3. S of RT gets an interval of two standard errors from the paired runs. The idea stops if the upper end is below 1 node-ms per event, goes to
+   official pools if the lower end is at least 1, and is otherwise open. R, T and L are reported with their intervals and decide nothing alone.
+4. In the official pools the idea goes on only if RT is faster on both nodes and the mean difference is at least 1 node-ms per event. If the nodes
+   disagree, the page reports no decision.
+5. Regular queue only, no runs on login nodes. At most 4 node-hours, of which 1.6 are kept for the official pools.
+
+The step 1 files these tests use are kept with checksums in `Geant5_work/wp6/cache/bertini_step1/SHA256SUMS`.

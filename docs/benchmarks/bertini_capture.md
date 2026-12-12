@@ -19,7 +19,8 @@ job. The design went to the external review before anything was built (`Geant5_w
 Read in Geant4 11.3.2, `source/processes/hadronic/models/cascade/cascade`, and checked by the external review:
 
 - `G4CascadeInterface::ApplyYourself` builds the projectile and the target, then repeats the cascade (`G4InuclCollider::collide`) and the balance check
-  until the result is accepted, up to 20 times. With the default parameters the de-excitation after the cascade is `G4CascadeDeexcitation`. The
+  until the result is accepted, up to 20 times. A photon on a target with A below 3 skips this loop and scatters on the nucleon once. With the
+  default parameters the de-excitation after the cascade is `G4CascadeDeexcitation`. The
   absorption of negative hadrons at rest (`G4HadronicAbsorptionBertini`) switches its own instance to `G4PreCompoundDeexcitation`.
 - Bertini is reached in several ways. The inelastic processes of hadrons and the absorption at rest hold it in their model lists. The photonuclear
   process sits inside `G4GammaGeneralProcess`. The electro- and muon-nuclear models own private instances and call them directly.
@@ -255,4 +256,6 @@ search. The external review of the results found both, and the numbers above are
   the same values, and the identity tests passed, but the library now keeps one copy per thread.
 
 By rule 6 the partner search and the inner loops each get a page and a pull request with a test of S. Speculative sampling ends here. The files are
-in `results/bertini-capture-2026-12-11/`. The capture used about 0.51 node-hours, and the build with the second profile 0.16.
+in `results/bertini-capture-2026-12-11/`. The
+binary corpus, the records, the manifests, the replay program and the raw profiles are too large for the repository; they are kept with checksums in
+`Geant5_work/wp6/cache/bertini_step1/SHA256SUMS`. The capture used about 0.51 node-hours, and the build with the second profile 0.16.
