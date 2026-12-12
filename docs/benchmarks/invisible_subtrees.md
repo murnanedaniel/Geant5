@@ -2,6 +2,8 @@
 
 WP9, measured on 2026-12-11 (job 63037134). Stopped. More than half of the time of all tracks is in subtrees that leave no hit and no truth record, but a rule that can be checked at the birth of a track reaches 0.02% of it. Result files are in `results/invisible-2026-12-11/`.
 
+Where the code is: the code measured on this page is at the tag `stop/invisible-subtrees` (c678a60). On main the plugin does not build `src/Geant5InvisibleCensus.cpp`, and `Geant5SlabWalk.cpp` is main's, without the distance functions the census needs. The CMake option `G5_STOP_RECORDS` is off by default and stops the configuration with a pointer to the tag. `--invisible-census` and `--kill-shadow` exit with a message when the plugin lacks the census, so the job scripts of this page stop at their first pool with that option. To repeat a measurement, check out the tag.
+
 Started on 2026-12-11. Idea 7 of the moonshot list of Astra 6.3: do not simulate a particle whose whole history, with all its descendants, deposits nothing in a sensitive volume and leaves no truth record. An earlier census of electron range rejection is in [integrate_out.md](integrate_out.md#range-rejection-of-electrons-dropped); since then the [drop](../decisions/0012-dropped-electrons.md) has removed the electrons below 0.3 MeV that cannot leave their plate.
 
 ## Committed before the measurement

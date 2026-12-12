@@ -687,3 +687,6 @@ namespace dd4hep::sim {
 DECLARE_GEANT4ACTION(G5KillShadowStackAction)
 DECLARE_GEANT4ACTION(G5KillShadowEventAction)
 DECLARE_GEANT4ACTION(G5KillShadowRunAction)
+
+// For stack/ddsim_golden.py: present only when this file is built (G5_STOP_RECORDS in CMakeLists.txt).
+extern "C" int g5_invisible_census_built() { return 1; }

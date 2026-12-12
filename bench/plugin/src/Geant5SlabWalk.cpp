@@ -616,45 +616,6 @@ bool g5_slab_info(const G4LogicalVolume* lv, G5SlabInfo& info) {
   return true;
 }
 
-// For Geant5InvisibleCensus.cpp. For a point in a slab of an ECal or HCal stave (local: in the frame of the slab), the distances along
-// the normal of the stave to the nearest slab with a sensitive detector above and below (1e9 if none, 0 in such a slab), the axis of
-// the normal in the frame of the slab, and the depth of the slab in its stave (0 to 1). Returns false outside the staves. The HCal
-// staves are read in the soft mode of the geometry check (--slab-check); their problems are printed once. Changes nothing.
-bool g5_sensitive_planes(const G4LogicalVolume* lv, const G4ThreeVector& local, double& up, double& down, int& axis, double& depth) {
-  static Geometry hcal;
-  static std::once_flag once;
-  std::call_once(once, [] {
-    hcal.soft = true;
-    hcal.build("HCal");
-    int n = 0;
-    for (const auto& [what, k] : hcal.problems) n += k;
-    std::printf("G5_SENSITIVE_DISTANCE hcal_stacks=%zu problems=%d\n", hcal.stacks.size(), n);
-    std::fflush(stdout);
-  });
-  const Geometry* const both[2] = {&geometry(), &hcal};
-  for (const Geometry* g : both) {
-    const std::size_t id = lv->GetInstanceID();
-    if (id >= g->of.size() || g->of[id].first < 0) continue;
-    const Stack& st = g->stacks[g->of[id].first];
-    const int k = g->of[id].second, n = int(st.slabs.size());
-    axis = st.axis;
-    depth = n > 1 ? double(k) / (n - 1) : 0;
-    up = down = 1e9;
-    if (st.slabs[k].lv->GetSensitiveDetector()) { up = down = 0; return true; }
-    const double x = 0.5 * (st.slabs[k].lo + st.slabs[k].hi) + local[st.axis];
-    for (int j = k + 1; j < n; ++j) if (st.slabs[j].lv->GetSensitiveDetector()) { up = std::max(st.slabs[j].lo - x, 0.0); break; }
-    for (int j = k - 1; j >= 0; --j) if (st.slabs[j].lv->GetSensitiveDetector()) { down = std::max(x - st.slabs[j].hi, 0.0); break; }
-    return true;
-  }
-  return false;
-}
-
-// The depth (0 to 1) of a slab in its ECal or HCal stave, -1 for another volume.
-double g5_slab_depth(const G4LogicalVolume* lv) {
-  double up, down, depth; int axis;
-  return g5_sensitive_planes(lv, G4ThreeVector(), up, down, axis, depth) ? depth : -1;
-}
-
 class G5SlabWalkPhysics : public G4VPhysicsConstructor {
 public:
   G5SlabWalkPhysics() : G4VPhysicsConstructor("G5SlabWalk") {}

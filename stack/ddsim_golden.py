@@ -361,7 +361,7 @@ def build(a):
     if (a.bench_json or a.kill_calo or a.suspend_test or a.slab_trace or a.step_dump or a.late_limit > 0 or a.late_observe > 0
             or a.slab_walk or a.em_settings or a.range_census or a.electron_manager or a.zero_field or a.slab_check or a.constant_field or a.zero_field_study
             or a.readout_window > 0 or a.time_output or a.hit_record
-            or a.census or a.invisible_census or a.null_field is not None or a.uniform_field is not None):
+            or a.census or a.invisible_census or a.kill_shadow or a.null_field is not None or a.uniform_field is not None):
         # Load the plugin library here, in the main thread. Left to the plugin service, the
         # first load happens inside the worker threads and the run can hang before the
         # first event.
@@ -369,6 +369,9 @@ def build(a):
         benchlib = ctypes.CDLL("libGeant5Bench.so", mode=ctypes.RTLD_GLOBAL)
         if a.profile_time:
             benchlib.g5_bench_time_profile(1)
+        if (a.invisible_census or a.kill_shadow) and not hasattr(benchlib, "g5_invisible_census_built"):
+            raise SystemExit("--invisible-census and --kill-shadow need src/Geant5InvisibleCensus.cpp, which this plugin does not build "
+                             "(docs/benchmarks/invisible_subtrees.md); the measured code is at the tag stop/invisible-subtrees")
     if (a.slab_walk_mode != "walk" or a.slab_walk_log) and not a.slab_walk:
         raise SystemExit("--slab-walk-mode and --slab-walk-log need --slab-walk")
     if a.slab_walk:
