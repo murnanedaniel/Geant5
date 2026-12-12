@@ -314,7 +314,7 @@ The project lead held the merge for the open point above and approved 0.4 node-h
 it holds this mutex, so it adds no deadlock. With `EventsPerFile` 0 the override calls the original code at once.
 
 Two gaps in the job steps are closed in the same change. The identity steps check the exit code of `by_event_number.py` and remove an
-old result first, and each pool of these steps has to have one `edm4hep.root` per worker and no chunk file.
+old result first, and each pool without chunks in these steps has to have one `edm4hep.root` per worker and no chunk file.
 
 One job, built in the trained tree as before (step `chunkbuild`), then the identity check and the test of two runs:
 
@@ -324,7 +324,7 @@ One job, built in the trained tree as before (step `chunkbuild`), then the ident
 | `EventsPerFile` 0 against the official DD4hep, 16 events (one per process) | bit-identical, all 37 collections, one file per worker |
 | two runs | RUNS GOOD in both modes, with the same chunks, run numbers and parameters as the test before |
 
-The timing is not measured again: the lock is taken twice per event, which is far below the resolution of the pools.
+The timing is not measured again: with chunks the mutex is taken four times per event (the swap and the restore at the start and at the end of each event), which we estimate to be far below the resolution of the pools.
 
 ## Fix of the run frame (result)
 
@@ -334,6 +334,18 @@ Job 63074459, one node, 13 minutes, at commit f7dd663. All three predictions hol
 |---|---|
 | build in the trained tree | 129 objects without a profile in both builds, as before; mismatch warnings only in `Geant4Output2EDM4hep.cpp`, and for the build with a seed per event also in `Geant4Random.cpp` and `Geant4EventSeed.cpp` |
 | `EventsPerFile` 0 against the official DD4hep, 16 events | bit-identical, one file in each of the 16 workers |
-| two runs | RUNS GOOD in both modes; the same chunks, event counts and run numbers as the test before |
+| two runs | RUNS GOOD in both modes; the same chunks, event counts and run numbers as the test before (the check compares run numbers; the parameters in the run frame are outside it) |
 
-The stored builds are in `build3chunk3/` of the work area on scratch.
+The file names of the mismatch warnings come from the build logs in the result folder. The stored builds are in `build3chunk3/` of the
+work area on scratch.
+
+The review of the fix (comment on PR 136) found no remaining point that blocks the merge, and left three limits on record:
+
+1. The context that the run frames read is fixed while they are built, but it can be the context of another worker. The detector name
+   and run number are the same in every context. Whether the run frame holds the parameters of the input in every case is not tested.
+2. The original code writes the run number in `beginRun` under the lock and reads it in `saveEvent` without it, when an event has no
+   `EventParameters`. This is older than the patch and does not depend on it.
+3. The identity checks compare the event collections. Timestamps, generic parameters and whole files are outside them.
+
+After the review, `one_file_each` checks each expected worker directory, in place of counting files over all of them. It was tested on
+dummy pools (a good pool, a chunk file, a missing file, an empty file, an extra worker, no pool).

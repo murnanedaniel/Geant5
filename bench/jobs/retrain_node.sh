@@ -237,10 +237,14 @@ chunk_checks() { # chunk_checks <dir of a pool> <tag> <events per worker> [--clo
         [ "$(cat "$w/chunk_check.rc")" = 0 ] || stop "chunks of $t/$(basename "$w"): $(tail -1 "$w/chunk_check.txt")"; done
     stamp "$t: chunks good in $(ls -d "$d"/w*/ | wc -l) workers"
 }
-one_file_each() { # one_file_each <tag> <workers>: every worker wrote edm4hep.root and no chunk file (before fingerprint, which removes them)
-    local n c; n="$(ls "$scr/$1"/w*/edm4hep.root 2>/dev/null | wc -l)"; c="$(ls "$scr/$1"/w*/*.chunk*.root 2>/dev/null | wc -l)"
-    [ "$n" = "$2" ] && [ "$c" = 0 ] || stop "pool $1: $n workers with edm4hep.root of $2, $c chunk files"
-    stamp "pool $1: one file in each of $n workers"
+one_file_each() { # one_file_each <tag> <workers>: each of w000 to w<workers-1> wrote edm4hep.root and no chunk file, and there is no other worker (before fingerprint, which removes them)
+    local i w c
+    [ "$(find "$scr/$1" -mindepth 1 -maxdepth 1 -type d -name 'w*' | wc -l)" = "$2" ] || stop "pool $1: not $2 worker directories"
+    for ((i = 0; i < $2; i++)); do w="$(printf '%s/%s/w%03d' "$scr" "$1" "$i")"
+        [ -s "$w/edm4hep.root" ] || stop "pool $1: no edm4hep.root in $(basename "$w")"
+        c="$(find "$w" -maxdepth 1 -name '*.chunk*.root' | wc -l)"; [ "$c" = 0 ] || stop "pool $1: $c chunk files in $(basename "$w")"
+    done
+    stamp "pool $1: one file in each of $2 workers"
 }
 compare_numbers() { # compare_numbers <tag a> <tag b> <out name> [<options>]: by_event_number.py, a fresh json, and its exit code checked
     local a="$1" b="$2" o="$3" rc; shift 3; rm -f "$res/$o.json"
