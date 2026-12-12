@@ -133,9 +133,9 @@ succeeded.
 
 - With the change the wall time of the pack is 0.933 and 0.891 times that without it, a mean of 0.912. The prediction
   was 0.92, with a range of 0.89 to 0.96.
-- The two nodes differ by 4.2 percentage points, more than the 0.6 of job 63078822. On both nodes the second pack is
-  the slower one relative to the first, so the order adds to the spread; the mean of the two orders removes it to first order.
-  The CPU time per event agrees better: 0.927 and 0.930.
+- The two nodes differ by 4.2 percentage points, more than the 0.6 of job 63078822. On each node the build that ran
+  second has the less favourable ratio, which fits a penalty on the second pack; two nodes cannot show that the order
+  is the cause. The mean over both orders is the figure used. The CPU time per event agrees better: 0.927 and 0.930.
 - All 48 LHE files are identical between the two builds (`lhe_compare.txt`).
 - Applied to the official 18.5 node-ms per event, generation becomes 16.9, a saving of 1.6 node-ms, inside the
   predicted range. The whole chain goes from 114.4 to 112.8.
