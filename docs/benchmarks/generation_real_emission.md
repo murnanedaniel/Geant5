@@ -109,4 +109,19 @@ The shadow build computes every reused current again, keeps the computed value a
 
 The build with the table alone (`cache`) also gives all 10,000 results identical to the recorded ones in every bit.
 The number of reused currents is lower than 128 helicities per point would give, so fewer helicities survive the filter. We still have to count them.
-The time per call on the login node fell by about 6 to 12%, but the login node was shared, so these numbers aren't a measurement. A paired timing on an idle compute node follows (`time_job.sh`).
+The time per call on the login node fell by about 6 to 12%, but the login node was shared, so these numbers aren't a measurement. 
+### Paired timing on an idle node
+
+Job 63059538 ran the unchanged replay and the replay with prototype A alternately on one core of an otherwise idle node: six passes over all 10,000 points, the order switched each pass (`proto/time_a.txt`). All 60,000 results of the prototype were identical to the recorded ones.
+
+| Channel | Unchanged, ms per call | Prototype A | Ratio |
+|---|---|---|---|
+| 62 | 2.984 | 2.680 | 0.898 ± 0.001 |
+| 63 | 3.002 | 2.688 | 0.896 ± 0.001 |
+| 79 | 2.980 | 2.665 | 0.895 ± 0.001 |
+| 80 | 2.961 | 2.652 | 0.896 ± 0.000 |
+| 81 | 2.946 | 2.647 | 0.898 ± 0.003 |
+
+- The real emission of these points takes 10.4% less time. Only `matrix_1.f` is changed; half of the points use the five other routines.
+- This is inside the expectation after the review (10 to 15%) and below the bound (20%).
+- With the real emission at 36% of the CPU of generation, this is 3.7% of generation, about 0.9 node-ms. This translation is an estimate: the replay runs one process on an idle core, the official layout fills both hardware threads of each core.
