@@ -1,0 +1,10 @@
+Written 2026-12-12 before job ep8, WP10 plugin retrain from a fixed path.
+Plan: the plugin of main (branch wp10/profile-guard, 1aec396; submission 63067504 cancelled by WP10 before its build to take guard fixes; 63067570 failed in the instrumented build, which linked the profiled Geant4 of the job instead of the image Geant4 as retrain_node.sh does) is built instrumented from /tmp/g5src/geant5-plugin, trained in one run of
+512 events (128 x 2, seed 5001, input 1002, official options) with the official Geant4 and DD4hep build (pgo3-935b49805457, unchanged), and
+built again with the new profile. Only the plugin is retrained: the Geant4 and DD4hep builds keep their profile, which matched (0 and 1
+mismatch warnings in the retrain job 63010600).
+Prediction:
+- the build guard passes: no hot function without a profile.
+- the new plugin against the ledger plugin 7c4bf99d, official options, 16 x 16, order L N N L N L L N: the difference is within
+  +-0.5 node-ms per event (the ledger plugin had its full profile; main adds two branches per e- step), so the 2.15 node-ms loss is gone.
+- the outputs of the two plugins are bit-identical on 256 golden events (mt DD4hep, seed per event).
