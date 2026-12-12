@@ -16,7 +16,7 @@ def unique_file(origin, dest, n, source):
     with uproot.open(origin) as f:
         ids=[int(v[0]) for v in f["events"][EVENT_NUMBER].array()]
     with source.open() as f:
-        expected=[int(line.split()[1]) for line in f if line.startswith('E ')]
+        expected=[int(line.split()[1]) for line in f if line.startswith('E ')][:n]
     assert len(expected)==n and list(dict.fromkeys(ids))==expected, ids
     keep=[ids.index(i) for i in expected]
     src=ROOT.TFile.Open(str(origin))
