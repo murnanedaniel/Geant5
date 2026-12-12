@@ -1,0 +1,21 @@
+GPU 0: NVIDIA A100-SXM4-80GB (UUID: GPU-732dea34-f84b-c64d-78ae-d55f46878344)
+GPU 1: NVIDIA A100-SXM4-80GB (UUID: GPU-82a21cd9-859c-573c-8a44-8a919e1d7654)
+GPU 2: NVIDIA A100-SXM4-80GB (UUID: GPU-215c4a83-e235-127f-280a-3a3ee9bb1284)
+GPU 3: NVIDIA A100-SXM4-80GB (UUID: GPU-a49c7fb3-a116-3f56-2525-43fade019be3)
+
+real	1m17.966s
+user	0m0.000s
+sys	0m13.327s
+queue_k4_e1 rc=0
+queue_k4_e4 rc=0
+queue_k1_e8 rc=0
+steps_e8 rc=0
+warp_e8 rc=0
+queue_k4_e8 rc=0
+queue_k16_e8 rc=0
+queue_k4_s10_e8 rc=0
+steps_e16 rc=0
+queue_k4_e32 rc=0
+warpfill_e8 rc=0
+queue_k16_e32 rc=0
+warpfill_e32 rc=0

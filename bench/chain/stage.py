@@ -176,6 +176,7 @@ def main():
     ap.add_argument("--units", required=True, help="runs (or chunks for package), e.g. 0-15")
     ap.add_argument("--concurrency", type=int, required=True, help="units at once on the node")
     ap.add_argument("--events-per-unit", type=int, required=True)
+    ap.add_argument("--events-total", type=int, help="events of all units when the last unit holds fewer (packaging: 65 of 1,000 and one of 536); used only if every unit ends well")
     ap.add_argument("--work", required=True, help="directory for logs and per-unit records")
     ap.add_argument("--result", required=True)
     ap.add_argument("--label", default="")
@@ -274,7 +275,7 @@ def main():
         except (OSError, ValueError):
             records[u]["rc"] = None
     ok = [records[u] for u in units if records[u].get("rc") == 0 and records[u].get("rc_container") == 0]
-    n_ev = a.events_per_unit * len(ok)
+    n_ev = a.events_total if a.events_total and len(ok) == len(units) else a.events_per_unit * len(ok)
     wall = t1 - t0
     hz = os.sysconf("SC_CLK_TCK")
     s = mon.series

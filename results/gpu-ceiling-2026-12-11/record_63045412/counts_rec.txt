@@ -1,0 +1,224 @@
+w000/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w000/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w000/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=44995 steps=771964 steps_at_rest=41009 step_lengths_asked=2391715 left_out=2724970
+w000/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=547218 steps=2677372 steps_at_rest=0 step_lengths_asked=5895943 left_out=10168289
+w000/log.txt:G5_ENGINE getTheEngine=28177797 flat=38894181 flatArray=9651057 in_arrays=35726452 iterate=2430228 gaussq=7178134
+w000/log.txt:G5_SLAB_WALK gamma tracks=478160 geant4_steps=1728205 walks=396255 planes_crossed=6430156 stopped_at_window=21
+w000/log.txt:G5_SLAB_WALK neutron tracks=27216 geant4_steps=213133 walks=43687 planes_crossed=1070372 stopped_at_window=4195
+w001/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w001/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w001/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=32073 steps=507976 steps_at_rest=29078 step_lengths_asked=1562785 left_out=1789501
+w001/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=521885 steps=2007524 steps_at_rest=0 step_lengths_asked=4368567 left_out=7676577
+w001/log.txt:G5_ENGINE getTheEngine=23918306 flat=31631702 flatArray=6999774 in_arrays=25878002 iterate=1976735 gaussq=4919000
+w001/log.txt:G5_SLAB_WALK gamma tracks=368628 geant4_steps=1977879 walks=229257 planes_crossed=3560154 stopped_at_window=11
+w001/log.txt:G5_SLAB_WALK neutron tracks=28121 geant4_steps=217986 walks=47570 planes_crossed=1168682 stopped_at_window=4508
+w002/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w002/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w002/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=18463 steps=307040 steps_at_rest=16829 step_lengths_asked=946514 left_out=1084963
+w002/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=258298 steps=1178229 steps_at_rest=0 step_lengths_asked=2579188 left_out=4490186
+w002/log.txt:G5_ENGINE getTheEngine=13465169 flat=18233722 flatArray=4160497 in_arrays=15490923 iterate=1139407 gaussq=3089814
+w002/log.txt:G5_SLAB_WALK gamma tracks=201313 geant4_steps=858102 walks=161135 planes_crossed=2435326 stopped_at_window=6
+w002/log.txt:G5_SLAB_WALK neutron tracks=15674 geant4_steps=112920 walks=29798 planes_crossed=738166 stopped_at_window=3014
+w003/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w003/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w003/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=25910 steps=434873 steps_at_rest=23639 step_lengths_asked=1342823 left_out=1535815
+w003/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=350974 steps=1633202 steps_at_rest=0 step_lengths_asked=3582256 left_out=6216956
+w003/log.txt:G5_ENGINE getTheEngine=19425076 flat=26011893 flatArray=5792885 in_arrays=21647211 iterate=1625950 gaussq=4338876
+w003/log.txt:G5_SLAB_WALK gamma tracks=285030 geant4_steps=1032976 walks=234719 planes_crossed=3674137 stopped_at_window=10
+w003/log.txt:G5_SLAB_WALK neutron tracks=24815 geant4_steps=185833 walks=42610 planes_crossed=1050596 stopped_at_window=3955
+w004/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w004/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w004/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=27628 steps=441506 steps_at_rest=25229 step_lengths_asked=1356830 left_out=1557109
+w004/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=379593 steps=1639978 steps_at_rest=0 step_lengths_asked=3594649 left_out=6245219
+w004/log.txt:G5_ENGINE getTheEngine=19116837 flat=25588186 flatArray=5827215 in_arrays=21606713 iterate=1598847 gaussq=4255471
+w004/log.txt:G5_SLAB_WALK gamma tracks=305659 geant4_steps=1212569 walks=220905 planes_crossed=3351013 stopped_at_window=6
+w004/log.txt:G5_SLAB_WALK neutron tracks=21803 geant4_steps=169958 walks=35303 planes_crossed=863487 stopped_at_window=3388
+w005/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w005/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w005/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=12339 steps=212737 steps_at_rest=11268 step_lengths_asked=657502 left_out=752781
+w005/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=178709 steps=842062 steps_at_rest=0 step_lengths_asked=1845714 left_out=3206658
+w005/log.txt:G5_ENGINE getTheEngine=9643128 flat=13097765 flatArray=2945350 in_arrays=10978424 iterate=818511 gaussq=2226928
+w005/log.txt:G5_SLAB_WALK gamma tracks=135284 geant4_steps=541102 walks=117034 planes_crossed=1773783 stopped_at_window=3
+w005/log.txt:G5_SLAB_WALK neutron tracks=11859 geant4_steps=82237 walks=23611 planes_crossed=588147 stopped_at_window=2435
+w006/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w006/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w006/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=35069 steps=608258 steps_at_rest=31967 step_lengths_asked=1888212 left_out=2145825
+w006/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=466548 steps=2251188 steps_at_rest=0 step_lengths_asked=4946777 left_out=8560351
+w006/log.txt:G5_ENGINE getTheEngine=25596672 flat=34748504 flatArray=7999153 in_arrays=29820810 iterate=2172141 gaussq=6013940
+w006/log.txt:G5_SLAB_WALK gamma tracks=381319 geant4_steps=1420706 walks=327008 planes_crossed=5322448 stopped_at_window=11
+w006/log.txt:G5_SLAB_WALK neutron tracks=30641 geant4_steps=234916 walks=54619 planes_crossed=1347839 stopped_at_window=5183
+w007/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w007/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w007/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=28536 steps=476543 steps_at_rest=26017 step_lengths_asked=1471066 left_out=1682616
+w007/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=374688 steps=1756334 steps_at_rest=0 step_lengths_asked=3862494 left_out=6675510
+w007/log.txt:G5_ENGINE getTheEngine=20879272 flat=27882791 flatArray=6259612 in_arrays=23340374 iterate=1743835 gaussq=4660955
+w007/log.txt:G5_SLAB_WALK gamma tracks=315881 geant4_steps=1201240 walks=252172 planes_crossed=3973695 stopped_at_window=5
+w007/log.txt:G5_SLAB_WALK neutron tracks=26349 geant4_steps=192923 walks=46091 planes_crossed=1142442 stopped_at_window=4425
+w008/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w008/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w008/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=19160 steps=328666 steps_at_rest=17531 step_lengths_asked=1017967 left_out=1159978
+w008/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=260956 steps=1224926 steps_at_rest=0 step_lengths_asked=2689348 left_out=4660208
+w008/log.txt:G5_ENGINE getTheEngine=13982700 flat=18972194 flatArray=4335616 in_arrays=16133616 iterate=1185308 gaussq=3239991
+w008/log.txt:G5_SLAB_WALK gamma tracks=208631 geant4_steps=817900 walks=175970 planes_crossed=2720050 stopped_at_window=9
+w008/log.txt:G5_SLAB_WALK neutron tracks=16649 geant4_steps=123914 walks=30137 planes_crossed=748444 stopped_at_window=3402
+w009/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w009/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w009/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=18174 steps=312703 steps_at_rest=16592 step_lengths_asked=966976 left_out=1105801
+w009/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=232794 steps=1165519 steps_at_rest=0 step_lengths_asked=2561241 left_out=4431873
+w009/log.txt:G5_ENGINE getTheEngine=12710407 flat=17457177 flatArray=4130400 in_arrays=15363727 iterate=1091949 gaussq=3129216
+w009/log.txt:G5_SLAB_WALK gamma tracks=194271 geant4_steps=697628 walks=172849 planes_crossed=2649198 stopped_at_window=4
+w009/log.txt:G5_SLAB_WALK neutron tracks=14462 geant4_steps=105791 walks=26263 planes_crossed=652010 stopped_at_window=2550
+w010/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w010/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w010/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=25213 steps=431492 steps_at_rest=23004 step_lengths_asked=1340625 left_out=1518791
+w010/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=340057 steps=1598858 steps_at_rest=0 step_lengths_asked=3512872 left_out=6080276
+w010/log.txt:G5_ENGINE getTheEngine=17372108 flat=23817876 flatArray=5660498 in_arrays=21001045 iterate=1487991 gaussq=4226679
+w010/log.txt:G5_SLAB_WALK gamma tracks=272182 geant4_steps=1066998 walks=226716 planes_crossed=3526392 stopped_at_window=5
+w010/log.txt:G5_SLAB_WALK neutron tracks=18183 geant4_steps=131697 walks=36167 planes_crossed=889754 stopped_at_window=3564
+w011/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w011/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w011/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=45614 steps=783747 steps_at_rest=41670 step_lengths_asked=2420873 left_out=2773666
+w011/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=600994 steps=2840917 steps_at_rest=0 step_lengths_asked=6229508 left_out=10815994
+w011/log.txt:G5_ENGINE getTheEngine=29862628 flat=41221888 flatArray=10111242 in_arrays=37392787 iterate=2575848 gaussq=7508862
+w011/log.txt:G5_SLAB_WALK gamma tracks=484494 geant4_steps=1941947 walks=403742 planes_crossed=6087130 stopped_at_window=20
+w011/log.txt:G5_SLAB_WALK neutron tracks=30172 geant4_steps=223360 walks=53700 planes_crossed=1308677 stopped_at_window=5027
+w012/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w012/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w012/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=22190 steps=371588 steps_at_rest=20235 step_lengths_asked=1149155 left_out=1310316
+w012/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=293028 steps=1393045 steps_at_rest=0 step_lengths_asked=3055385 left_out=5302885
+w012/log.txt:G5_ENGINE getTheEngine=16006108 flat=21556034 flatArray=4930962 in_arrays=18311541 iterate=1347408 gaussq=3675888
+w012/log.txt:G5_SLAB_WALK gamma tracks=241279 geant4_steps=896099 walks=201136 planes_crossed=3122151 stopped_at_window=3
+w012/log.txt:G5_SLAB_WALK neutron tracks=18913 geant4_steps=140761 walks=32462 planes_crossed=796351 stopped_at_window=3024
+w013/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w013/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w013/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=12479 steps=179612 steps_at_rest=11426 step_lengths_asked=547250 left_out=630052
+w013/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=180706 steps=713650 steps_at_rest=0 step_lengths_asked=1557672 left_out=2724228
+w013/log.txt:G5_ENGINE getTheEngine=9316731 flat=12024114 flatArray=2510817 in_arrays=9324615 iterate=751217 gaussq=1789599
+w013/log.txt:G5_SLAB_WALK gamma tracks=144636 geant4_steps=617707 walks=86855 planes_crossed=1229863 stopped_at_window=5
+w013/log.txt:G5_SLAB_WALK neutron tracks=12546 geant4_steps=97791 walks=19691 planes_crossed=477032 stopped_at_window=2368
+w014/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w014/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w014/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=51488 steps=934785 steps_at_rest=46905 step_lengths_asked=2906435 left_out=3308725
+w014/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=606834 steps=3105851 steps_at_rest=0 step_lengths_asked=6839117 left_out=11795989
+w014/log.txt:G5_ENGINE getTheEngine=29495695 flat=42068272 flatArray=11291003 in_arrays=41696233 iterate=2628493 gaussq=8413849
+w014/log.txt:G5_SLAB_WALK gamma tracks=532298 geant4_steps=1878633 walks=477907 planes_crossed=7692576 stopped_at_window=5
+w014/log.txt:G5_SLAB_WALK neutron tracks=21269 geant4_steps=170894 walks=32750 planes_crossed=810860 stopped_at_window=2970
+w015/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w015/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w015/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=21735 steps=368995 steps_at_rest=19839 step_lengths_asked=1140155 left_out=1303937
+w015/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=277033 steps=1393959 steps_at_rest=0 step_lengths_asked=3067399 left_out=5296355
+w015/log.txt:G5_ENGINE getTheEngine=16269082 flat=21989923 flatArray=4944958 in_arrays=18534394 iterate=1375587 gaussq=3765929
+w015/log.txt:G5_SLAB_WALK gamma tracks=233846 geant4_steps=814163 walks=207188 planes_crossed=3191113 stopped_at_window=10
+w015/log.txt:G5_SLAB_WALK neutron tracks=20387 geant4_steps=143014 walks=41195 planes_crossed=1020281 stopped_at_window=4422
+w016/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w016/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w016/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=26145 steps=460793 steps_at_rest=23946 step_lengths_asked=1424965 left_out=1632964
+w016/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=324427 steps=1662366 steps_at_rest=0 step_lengths_asked=3652572 left_out=6321624
+w016/log.txt:G5_ENGINE getTheEngine=16891881 flat=23662183 flatArray=5917442 in_arrays=21950567 iterate=1478936 gaussq=4484355
+w016/log.txt:G5_SLAB_WALK gamma tracks=270814 geant4_steps=958852 walks=247781 planes_crossed=3670185 stopped_at_window=6
+w016/log.txt:G5_SLAB_WALK neutron tracks=16458 geant4_steps=120740 walks=30953 planes_crossed=749253 stopped_at_window=2928
+w017/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w017/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w017/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=48475 steps=854582 steps_at_rest=44142 step_lengths_asked=2651590 left_out=3021490
+w017/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=593397 steps=3010374 steps_at_rest=0 step_lengths_asked=6627665 left_out=11434579
+w017/log.txt:G5_ENGINE getTheEngine=29812703 flat=42070336 flatArray=10795397 in_arrays=39993542 iterate=2628804 gaussq=8129875
+w017/log.txt:G5_SLAB_WALK gamma tracks=503844 geant4_steps=1778786 walks=448413 planes_crossed=7158073 stopped_at_window=13
+w017/log.txt:G5_SLAB_WALK neutron tracks=26046 geant4_steps=203253 walks=44036 planes_crossed=1104125 stopped_at_window=4394
+w018/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w018/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w018/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=16942 steps=300397 steps_at_rest=15506 step_lengths_asked=932161 left_out=1062076
+w018/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=224537 steps=1115515 steps_at_rest=0 step_lengths_asked=2452492 left_out=4240598
+w018/log.txt:G5_ENGINE getTheEngine=12795082 flat=17402727 flatArray=3960305 in_arrays=14816241 iterate=1088434 gaussq=3009946
+w018/log.txt:G5_SLAB_WALK gamma tracks=182867 geant4_steps=685250 walks=166581 planes_crossed=2621884 stopped_at_window=8
+w018/log.txt:G5_SLAB_WALK neutron tracks=15427 geant4_steps=106053 walks=31594 planes_crossed=778446 stopped_at_window=2952
+w019/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w019/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w019/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=41179 steps=655125 steps_at_rest=37468 step_lengths_asked=2009595 left_out=2314004
+w019/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=535255 steps=2427576 steps_at_rest=0 step_lengths_asked=5328504 left_out=9236952
+w019/log.txt:G5_ENGINE getTheEngine=27782448 flat=37278890 flatArray=8646982 in_arrays=32109001 iterate=2329795 gaussq=6355711
+w019/log.txt:G5_SLAB_WALK gamma tracks=449145 geant4_steps=1743791 walks=334930 planes_crossed=5018555 stopped_at_window=14
+w019/log.txt:G5_SLAB_WALK neutron tracks=32164 geant4_steps=239450 walks=53204 planes_crossed=1298344 stopped_at_window=5126
+w020/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w020/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w020/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=56704 steps=930774 steps_at_rest=51374 step_lengths_asked=2872244 left_out=3283556
+w020/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=778389 steps=3463296 steps_at_rest=0 step_lengths_asked=7587671 left_out=13192105
+w020/log.txt:G5_ENGINE getTheEngine=36615452 flat=49867210 flatArray=12250799 in_arrays=45104971 iterate=3117716 gaussq=8863342
+w020/log.txt:G5_SLAB_WALK gamma tracks=616257 geant4_steps=2644165 walks=458723 planes_crossed=6762147 stopped_at_window=11
+w020/log.txt:G5_SLAB_WALK neutron tracks=36709 geant4_steps=294519 walks=53038 planes_crossed=1293898 stopped_at_window=5625
+w021/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w021/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w021/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=21623 steps=361675 steps_at_rest=19743 step_lengths_asked=1115415 left_out=1278109
+w021/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=291293 steps=1349651 steps_at_rest=0 step_lengths_asked=2965011 left_out=5132895
+w021/log.txt:G5_ENGINE getTheEngine=15706225 flat=21157242 flatArray=4799831 in_arrays=17894787 iterate=1321740 gaussq=3575384
+w021/log.txt:G5_SLAB_WALK gamma tracks=237316 geant4_steps=924957 walks=187678 planes_crossed=2969998 stopped_at_window=3
+w021/log.txt:G5_SLAB_WALK neutron tracks=18684 geant4_steps=146084 walks=30698 planes_crossed=757935 stopped_at_window=2977
+w022/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w022/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w022/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=31733 steps=546736 steps_at_rest=28883 step_lengths_asked=1694636 left_out=1930335
+w022/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=477198 steps=2094437 steps_at_rest=0 step_lengths_asked=4573317 left_out=7993305
+w022/log.txt:G5_ENGINE getTheEngine=22911650 flat=31128566 flatArray=7336657 in_arrays=27057634 iterate=1945121 gaussq=5329246
+w022/log.txt:G5_SLAB_WALK gamma tracks=349855 geant4_steps=1748788 walks=266570 planes_crossed=4341050 stopped_at_window=12
+w022/log.txt:G5_SLAB_WALK neutron tracks=22398 geant4_steps=172044 walks=38478 planes_crossed=958903 stopped_at_window=3920
+w023/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w023/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w023/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=30436 steps=519383 steps_at_rest=27706 step_lengths_asked=1604693 left_out=1837046
+w023/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=382577 steps=1823570 steps_at_rest=0 step_lengths_asked=4008510 left_out=6932910
+w023/log.txt:G5_ENGINE getTheEngine=19719531 flat=26987033 flatArray=6552548 in_arrays=24282511 iterate=1686565 gaussq=4862137
+w023/log.txt:G5_SLAB_WALK gamma tracks=327587 geant4_steps=1177975 walks=267846 planes_crossed=4247162 stopped_at_window=9
+w023/log.txt:G5_SLAB_WALK neutron tracks=20520 geant4_steps=163854 walks=29085 planes_crossed=710560 stopped_at_window=2744
+w024/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w024/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w024/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=19392 steps=350203 steps_at_rest=17747 step_lengths_asked=1088154 left_out=1239038
+w024/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=237967 steps=1247077 steps_at_rest=0 step_lengths_asked=2745052 left_out=4737410
+w024/log.txt:G5_ENGINE getTheEngine=12497304 flat=17615564 flatArray=4456787 in_arrays=16516987 iterate=1100889 gaussq=3384918
+w024/log.txt:G5_SLAB_WALK gamma tracks=202894 geant4_steps=690056 walks=189245 planes_crossed=3130458 stopped_at_window=3
+w024/log.txt:G5_SLAB_WALK neutron tracks=11266 geant4_steps=85229 walks=20846 planes_crossed=509818 stopped_at_window=2119
+w025/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w025/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w025/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=33415 steps=546522 steps_at_rest=30429 step_lengths_asked=1686840 left_out=1925811
+w025/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=498953 steps=2172649 steps_at_rest=0 step_lengths_asked=4753689 left_out=8282205
+w025/log.txt:G5_ENGINE getTheEngine=27566506 flat=36325557 flatArray=7612991 in_arrays=28513299 iterate=2270810 gaussq=5634422
+w025/log.txt:G5_SLAB_WALK gamma tracks=378731 geant4_steps=1617545 walks=291895 planes_crossed=4406737 stopped_at_window=19
+w025/log.txt:G5_SLAB_WALK neutron tracks=37782 geant4_steps=279885 walks=66256 planes_crossed=1635390 stopped_at_window=6294
+w026/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w026/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w026/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=49091 steps=824165 steps_at_rest=44820 step_lengths_asked=2544410 left_out=2911005
+w026/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=659990 steps=3126966 steps_at_rest=0 step_lengths_asked=6862183 left_out=11899613
+w026/log.txt:G5_ENGINE getTheEngine=36228203 flat=48790482 flatArray=11057271 in_arrays=41186746 iterate=3050677 gaussq=8267740
+w026/log.txt:G5_SLAB_WALK gamma tracks=536427 geant4_steps=2113194 walks=442781 planes_crossed=6717417 stopped_at_window=18
+w026/log.txt:G5_SLAB_WALK neutron tracks=44118 geant4_steps=317861 walks=84805 planes_crossed=2098875 stopped_at_window=7994
+w027/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w027/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w027/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=56434 steps=930006 steps_at_rest=51307 step_lengths_asked=2870781 left_out=3280112
+w027/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=786407 steps=3462659 steps_at_rest=0 step_lengths_asked=7581459 left_out=13194495
+w027/log.txt:G5_ENGINE getTheEngine=39372147 flat=53018166 flatArray=12271465 in_arrays=45472795 iterate=3312175 gaussq=8953524
+w027/log.txt:G5_SLAB_WALK gamma tracks=621788 geant4_steps=2682011 walks=458574 planes_crossed=7244708 stopped_at_window=16
+w027/log.txt:G5_SLAB_WALK neutron tracks=44021 geant4_steps=334783 walks=71842 planes_crossed=1740925 stopped_at_window=6689
+w028/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w028/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w028/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=31777 steps=559657 steps_at_rest=29070 step_lengths_asked=1734182 left_out=1979927
+w028/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=389451 steps=1992526 steps_at_rest=0 step_lengths_asked=4389231 left_out=7565925
+w028/log.txt:G5_ENGINE getTheEngine=20986214 flat=29047532 flatArray=7132275 in_arrays=26528216 iterate=1814810 gaussq=5371897
+w028/log.txt:G5_SLAB_WALK gamma tracks=337202 geant4_steps=1172004 walks=295564 planes_crossed=4866966 stopped_at_window=3
+w028/log.txt:G5_SLAB_WALK neutron tracks=21600 geant4_steps=164788 walks=37647 planes_crossed=933954 stopped_at_window=3995
+w029/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w029/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w029/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=27672 steps=465351 steps_at_rest=25275 step_lengths_asked=1436151 left_out=1644381
+w029/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=375896 steps=1748749 steps_at_rest=0 step_lengths_asked=3835679 left_out=6656815
+w029/log.txt:G5_ENGINE getTheEngine=19427033 flat=26379937 flatArray=6183596 in_arrays=22919607 iterate=1648088 gaussq=4580265
+w029/log.txt:G5_SLAB_WALK gamma tracks=300877 geant4_steps=1246992 walks=243954 planes_crossed=3734364 stopped_at_window=11
+w029/log.txt:G5_SLAB_WALK neutron tracks=22109 geant4_steps=164090 walks=39168 planes_crossed=963451 stopped_at_window=3743
+w030/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w030/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w030/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=71209 steps=1239589 steps_at_rest=65071 step_lengths_asked=3826366 left_out=4395260
+w030/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=824270 steps=4445536 steps_at_rest=0 step_lengths_asked=9792840 left_out=16880376
+w030/log.txt:G5_ENGINE getTheEngine=44688992 flat=62597896 flatArray=15891152 in_arrays=58875681 iterate=3912894 gaussq=12098456
+w030/log.txt:G5_SLAB_WALK gamma tracks=737017 geant4_steps=2410430 walks=690156 planes_crossed=10092945 stopped_at_window=5
+w030/log.txt:G5_SLAB_WALK neutron tracks=42350 geant4_steps=295894 walks=84416 planes_crossed=2060826 stopped_at_window=8256
+w031/log.txt:G5_ELECTRON_MANAGER e- discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) electronNuclear(from 100 MeV) CoulombScat(from 100 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w031/log.txt:G5_ELECTRON_MANAGER e+ discrete: UserSpecialCut(with limits, 0 MeV) StepLimiter(with limits, 0 MeV) positronNuclear(from 100 MeV) CoulombScat(from 100 MeV) annihil(from 0 MeV) eBrem(from 0 MeV) eIoni(from 0 MeV)
+w031/log.txt:G5_ELECTRON_MANAGER e+ mode=lean tracks=41189 steps=612522 steps_at_rest=37318 step_lengths_asked=1882053 left_out=2144375
+w031/log.txt:G5_ELECTRON_MANAGER e- mode=lean tracks=708554 steps=2479260 steps_at_rest=0 step_lengths_asked=5363745 left_out=9511815
+w031/log.txt:G5_ENGINE getTheEngine=27697658 flat=36790391 flatArray=8549430 in_arrays=31351858 iterate=2298493 gaussq=5794964
+w031/log.txt:G5_SLAB_WALK gamma tracks=477901 geant4_steps=3003682 walks=237586 planes_crossed=3584222 stopped_at_window=11
+w031/log.txt:G5_SLAB_WALK neutron tracks=26911 geant4_steps=221108 walks=37048 planes_crossed=912639 stopped_at_window=3424

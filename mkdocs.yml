@@ -27,6 +27,7 @@ nav:
   - Build-level speedups: benchmarks/build_level.md
   - "GPU transport: first measurements": benchmarks/gpu_transport.md
   - "GPU transport: two passes": benchmarks/gpu_two_pass.md
+  - "GPU transport: step ceiling": benchmarks/gpu_step_ceiling.md
   - "GPU transport: the rest of Geant4": benchmarks/rest_of_geant4.md
   - CLHEP with the build flags of the stack: benchmarks/clhep.md
   - Hit order and heap addresses: benchmarks/hit_order.md
@@ -44,7 +45,9 @@ nav:
   - Where the CPU of generation goes: benchmarks/generation_profile.md
   - Repeated Born matrix elements in generation: benchmarks/generation_born.md
   - Folding against negative weights: benchmarks/generation_folding.md
+  - Faster real-emission matrix elements: benchmarks/generation_real_emission.md
   - "Integrating out steps": benchmarks/integrate_out.md
+  - Subtrees that leave no trace: benchmarks/invisible_subtrees.md
   - Physics gate: benchmarks/physics_gate.md
   - Readout window: benchmarks/readout_window.md
   - Time limit against late tracks last: benchmarks/late_track_test.md
@@ -64,6 +67,7 @@ nav:
   - Compiler profile with the electron drop: benchmarks/drop_profile.md
   - Two short tests: benchmarks/short_tests.md
   - Slab walk in the HCal: benchmarks/hcal_walk.md
+  - Jumping through the ECal slabs: benchmarks/slab_jump.md
   - Standard settings that reduce steps: benchmarks/em_settings.md
   - "Stacked run: three exact changes": benchmarks/stacked_total.md
   - Waiting threads and pinning: benchmarks/thread_waits.md
