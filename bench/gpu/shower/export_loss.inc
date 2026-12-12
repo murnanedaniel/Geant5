@@ -36,6 +36,8 @@ struct Audit {
           int base=int(p->*address(BaseIndex{}));
           table.scale=p->*address(ScaleFactor{});
           table.lambda=bank.store((*p->LambdaTable())[base]);
+          double upperEnergy=(*p->LambdaTable())[base]->GetMaxEnergy();
+          table.logUpper=std::max(0.,p->GetLambda(upperEnergy,c,std::log(upperEnergy)));
           table.type=int(p->CrossSectionType());
           table.fraction=G4EmParameters::Instance()->LambdaFactor();
           if (table.type==int(fEmOnePeak))
@@ -52,8 +54,10 @@ struct Audit {
             double energy=std::pow(10.,-4.+12.*sample/767.);
             double truth=std::max(0.,p->GetLambda(energy,c,std::log(energy)));
             double actual=table.rate(bank.knots.data(),energy);
-            if (std::abs(actual-truth)>1.e-10*std::max(1.,truth))
+            if (!std::isfinite(actual) || std::abs(actual-truth)>1.e-10*std::max(1.,truth)) {
+              std::fprintf(stderr,"loss mismatch id=%d energy=%.17g index=%d sign=%d truth=%.17g actual=%.17g upper=%.17g\n",id,energy,k,sign,truth,actual,upperEnergy);
               throw std::runtime_error("loss cross section mismatch");
+            }
           }
         }
       }

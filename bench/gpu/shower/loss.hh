@@ -10,10 +10,13 @@ struct Bound {
 struct LossRate {
   Vector lambda;
   int type;
-  double fraction, scale;
+  double fraction, scale, logUpper;
   double landmarks[5];  // ordered maxima and intervening minima
 
-  SHOWER_HD double rate(const Knot* knots,double energy) const {
+  SHOWER_HD double rate(const Knot* knots,double energy,bool logarithmic=true) const {
+    // Above the last grid point the Geant4 log lookup has a distinct
+    // endpoint convention. Record that endpoint via the public API.
+    if (logarithmic && energy>=knots[lambda.first+lambda.length-1].energy) return logUpper;
     return fmax(0.,scale*lambda.evaluate(knots,energy));
   }
   SHOWER_HD double update(const Knot* knots,int couple,double energy,Bound& memory) const {
@@ -31,7 +34,7 @@ struct LossRate {
       bool refresh=type==3 ? energy<memory.energy : energy<=memory.energy;
       if (invalid || refresh) {
         memory.energy=fmax(energy*fraction,landmarks[interval-1]);
-        memory.rate=rate(knots,memory.energy);
+        memory.rate=rate(knots,memory.energy,false);
       }
     } else memory.rate=rate(knots,energy);
     return memory.rate;
