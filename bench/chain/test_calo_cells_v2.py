@@ -266,6 +266,11 @@ bad64 = pa.Table.from_arrays(s1.columns, schema=s1.schema.with_metadata({**m1, v
 check("reader refuses: a character outside base64 in the encoded schema", raises(lambda: v2.from_v2(bad64, POS)))
 pe = os.path.join(D, "extra.parquet"); pq.write_table(extra, pe)
 check("extra ARROW:schema key written to a file: read_calo_cells refuses it", raises(lambda: v2.read_calo_cells(pe, POS)))
+raw = base64.b64decode(m1[v2.KEY])
+for nm, val in (("a changed end marker", base64.b64encode(raw[:-8] + b"\xff" * 8)), ("eight bytes of 0xff", base64.b64encode(b"\xff" * 8)),
+                ("bytes after the stream", base64.b64encode(raw + b"\x00" * 8))):
+    bs_ = pa.Table.from_arrays(s1.columns, schema=s1.schema.with_metadata({**m1, v2.KEY: val}))
+    check("reader refuses: encoded schema with " + nm, raises(lambda: v2.from_v2(bs_, POS)))
 check("reader refuses: null in a field the published schema declares not nullable", raises(lambda: v2.from_v2(snn, POS)))
 check("reader: two one-cell events unchanged", same(two, v2.from_v2(s2, POS)))
 ob = lambda x: v2._ordered(np.array([x], np.float32).view(np.uint32))[0]

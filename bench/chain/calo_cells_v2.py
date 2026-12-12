@@ -261,12 +261,9 @@ def to_v2(t, pos):
         else:
             cols.append(t[n])
             names.append(n)
-    sink = pa.BufferOutputStream()
-    with pa.ipc.new_stream(sink, t.schema):
-        pass
     if len(co) and co[-1] >= 2 ** 31 or len(cid) and len(_values(_list(_values(_list(t["contrib_particle_ids"]))))) >= 2 ** 31:
         raise Unsupported("more than 2^31 cells or contributions in a file")
-    meta = {KEY: base64.b64encode(sink.getvalue().to_pybytes()), KEY_POS: pos[2].encode()}
+    meta = {KEY: base64.b64encode(_encode_schema(t.schema)), KEY_POS: pos[2].encode()}
     if len(meta[KEY]) > MAX_SCHEMA:
         raise Unsupported("published schema with metadata above %d bytes once encoded" % MAX_SCHEMA)
     # every column is cast to the stored type with plain list fields, so no field metadata of the input arrays reaches the file
@@ -282,10 +279,21 @@ def _b64(b):
 
 
 def _schema(meta):
+    raw = _b64(meta[KEY])
     try:
-        return pa.ipc.open_stream(pa.BufferReader(_b64(meta[KEY]))).schema
-    except pa.ArrowException as e:
+        sch = pa.ipc.open_stream(pa.BufferReader(raw)).schema
+    except (pa.ArrowException, OSError, ValueError) as e:
         raise Unsupported("encoded published schema does not decode: %s" % e)
+    if _encode_schema(sch) != raw:                 # the whole entry must be the stream the writer makes for this schema
+        raise Unsupported("encoded published schema is not the writer's encoding of the schema it holds")
+    return sch
+
+
+def _encode_schema(schema):
+    sink = pa.BufferOutputStream()
+    with pa.ipc.new_stream(sink, schema):
+        pass
+    return sink.getvalue().to_pybytes()
 
 
 def from_v2(s, pos):
