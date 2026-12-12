@@ -83,3 +83,12 @@ The CUDA photon kernel compiled in CPU job 63088017, step 4. The host entry, han
 and event headers passed syntax checks in job 63089993, step 1. The checks cover table
 interpolation on the CPU and compilation. Device sampling, queue management, atomic relaxation,
 re-entry and the downstream output still need integrated tests.
+
+For the first device smoke test, take the born and entering EM roots of job 63085096.
+Check that each root appears once. Each root starts with fresh interaction depths and
+scattering history, since this record omits the history on entry. Allow a counted host request
+at an ambiguous location or a pending interaction. The test checks the kernel interface,
+energy balance, finite output and contribution scoring. I expect more than 95% of inputs
+to take a step and the remaining inputs to request host location. Require zero invalid
+results. I expect some photoelectric vacancies to require host deexcitation. The test stops
+at one application of the kernel and records no timing.

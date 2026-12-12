@@ -19,7 +19,7 @@ for src in "$H"/{G4HepEmData,G4HepEmDataJsonIO}/src/*.cc; do
   g++ "${flags[@]}" -c "$src" > "$(basename "$src").log" 2>&1 &
   pids+=($!)
 done
-"$C/bin/nvcc" "${flags[@]}" -arch=sm_80 -Xptxas=-v --expt-relaxed-constexpr -c "$D/replay.cu" -o replay.o > cuda.log 2>&1 &
+"$C/bin/nvcc" "${flags[@]}" -arch=sm_80 -Xptxas=-v --expt-relaxed-constexpr -c "${G5_CUDA_SOURCE:-$D/replay.cu}" -o replay.o > cuda.log 2>&1 &
 pids+=($!)
 rc=0
 for pid in "${pids[@]}"; do wait "$pid" || rc=1; done
