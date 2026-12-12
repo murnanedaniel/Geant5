@@ -599,3 +599,30 @@ denominator of each ratio and the scale of each residual bias. Job 63093899
 reproduced all 66 uncertainties and decisions on the 102,400 pairs in the
 archived comparison of the electron drop. The repository gate tests passed
 in the same job.
+
+## Prediction for the cost diagnosis
+
+Job 63093249 spent most of its exchange time on small batches. I expect more
+than half of the kernel time below 1,024 tracks. Combining two independent
+events at the same launch index should reduce kernel time per event by
+25% to 50%. Even if every step were ready at once, I expect more than
+100 ms of kernel service per A100 per event. I expect the host work to
+dispatch the steps and stack daughters to exceed one second per event.
+For reference, job 63090881 took 8.481 ns per charged input on a large
+batch with distances already supplied.
+
+Use the unchanged library of job 63091577 and the first pair after warm-up
+on each worker. Keep the exact inputs, including the event and random
+counters. Record the original launch sizes and time the host dispatch,
+sorting and file write separately. Replay the same steps singly by event,
+then pair launches of equal ordinal across two events. Split at the original
+capacity. Finally pack all steps into full batches, also separating charged
+particles from photons. Check the returned states against the original
+launches. The fully packed test assumes knowledge of future steps. It is a
+cost diagnostic and cannot deliver an event.
+
+For a credible route, show how to fit the kernel, output and host work in
+9.3 ms on four A100. Even with all other work free, balanced device service
+must fit in 37.2 ms per event. Charge the observed step counts at the replay
+rate before attributing the gap. If even the fully packed replay misses
+that allowance and there is no measured way to close the gap, stop.
