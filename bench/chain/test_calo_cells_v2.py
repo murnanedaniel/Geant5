@@ -256,6 +256,10 @@ for nm, key, first in (("position hash", v2.KEY_POS, other[2].encode()), ("schem
     except v2.Unsupported as e:
         why = str(e)
     check("reader refuses: repeated %s key in the file metadata" % nm, "repeated keys" in why, why[:40])
+extra = pa.Table.from_arrays(s1.columns, schema=s1.schema.with_metadata({**m1, b"ARROW:schema": base64.b64encode(s1.schema.serialize().to_pybytes())}))
+check("reader refuses: an extra ARROW:schema key in the stored metadata", raises(lambda: v2.from_v2(extra, POS)))
+check("the same table through Parquet: one Arrow schema read back, published table returned", sorted(via_parquet(extra).schema.metadata) == sorted(m1)
+      and same(one([5, 9]), v2.from_v2(via_parquet(extra), POS)))
 check("reader refuses: null in a field the published schema declares not nullable", raises(lambda: v2.from_v2(snn, POS)))
 check("reader: two one-cell events unchanged", same(two, v2.from_v2(s2, POS)))
 ob = lambda x: v2._ordered(np.array([x], np.float32).view(np.uint32))[0]

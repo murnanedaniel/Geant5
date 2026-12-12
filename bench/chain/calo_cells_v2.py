@@ -284,6 +284,8 @@ def from_v2(s, pos):
     meta = s.schema.metadata or {}
     if meta and s.schema.serialize() != s.schema.with_metadata(meta).serialize():
         raise Unsupported("repeated keys in the file metadata")        # pyarrow's dict keeps only the first of each key
+    if set(meta) - {KEY, KEY_POS}:
+        raise Unsupported("file metadata keys other than those the writer sets: %s" % sorted(set(meta) - {KEY, KEY_POS}))
     if KEY not in meta or KEY_POS not in meta:
         raise Unsupported("not a stored calo_cells file")
     if meta[KEY_POS].decode() != pos[2]:
