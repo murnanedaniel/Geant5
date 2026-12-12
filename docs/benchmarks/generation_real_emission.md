@@ -128,7 +128,7 @@ Job 63059538 ran the unchanged replay and the replay with prototype A alternatel
 
 ### Surviving helicities
 
-A build that counts the calls of the helicity routine of `matrix_1.f` gives 64 to 65 calls per point after the first one, in channels 62 and 81. So about half of the 128 helicity combinations survive the filter of MadGraph, and the bound above, which assumed all 128, is too high for the share of reused currents. The measured saving already includes this.
+A build that counts the calls of the helicity routine of `matrix_1.f` gives about 64 calls per point after the first one, in two of the channels. So about half of the 128 helicity combinations survive the filter of MadGraph, and the bound above, which assumed all 128, is too high for the share of reused currents. The measured saving already includes this.
 
 ### All six routines of `P0_gg_ttxgg`
 
