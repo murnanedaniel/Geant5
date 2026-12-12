@@ -1,0 +1,8 @@
+G5_EM_DROP any_MeV=0,0,0,0 deep_MeV=0.3,0.3,0.3,0.3 factor=1 on=1
+G5_LIBS geant4=/tmp/g5install/bo-pgo3-g4/lib dd4hep=/tmp/g5install/bo-pgo3-dd4hepmt/lib
+G5_EM_SETTINGS stopped_when_made=5918093
+G5_STEP_RECORD steps=47084911 secondaries=15425677 born_from_calo_em=9507074 roots_born=547355 roots_entered=29175 reentered=157693 ends=10083604 draws=620686107 counter=1
+G5_ELECTRON_MANAGER e- mode=lean tracks=5793403 steps=27343228 steps_at_rest=0 step_lengths_asked=60009113 left_out=104050255
+G5_ELECTRON_MANAGER e+ mode=lean tracks=435844 steps=7405229 steps_at_rest=397373 step_lengths_asked=22895823 left_out=26159169
+G5_SLAB_WALK gamma tracks=4714393 geant4_steps=18244806 walks=3910532 planes_crossed=61079800 stopped_at_window=119
+G5_ENGINE getTheEngine=306509292 flat=416435263 flatArray=97123768 in_arrays=360972004 iterate=26031088 gaussq=72343342

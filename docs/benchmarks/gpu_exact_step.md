@@ -94,3 +94,27 @@ engine at selection. The replay excludes their hadronic final states.
 These choices need validation. In particular the stepping tables and the interpolation in the Wentzel branch,
 the recoil mass from the element and the displacement near a surface can change the distributions.
 A cost measurement alone establishes no statistical agreement.
+
+## CPU record
+
+Job 63085096, worker zero. The pinned and instrumented runs gave identical output in all 37 collections
+on all 16 events. The engine counts, lean manager counts and photon walk totals agree too. All six regions
+are present, including both absorber regions. We matched every charged input to its reference by event,
+track and step. The field was zero throughout the charged sample.
+
+| Count in job 63085096 | Total |
+| :--- | ---: |
+| Stepping calls for electrons, positrons and photons in the calorimeters | 47,084,911 |
+| Charged calls, the denominator for timing | 32,591,458 |
+| Of those, positrons at rest | 395,398 |
+| Of those charged calls, kinetic energy at least 100 MeV | 680,030 |
+| Charged calls with different geometric and physical lengths | 31,997,211 |
+| Photon slab walks | 3,910,532 |
+| Planes crossed in those walks | 61,079,800 |
+
+Job 63084861 stopped on a segmentation fault in the separate table process. In job 63085096 the
+stack trace from the same failure showed a deallocation in `InitElectronData`. The PGO3 patch for the
+material cache changes the size of `G4CrossSectionDataStore`, which G4HepEm allocates on the stack.
+Rebuilding G4HepEm against PGO3 and repeating the export in step 2 of job 63085096 worked.
+Step 3 checked the record. Slurm marked the job failed because the script returned the error
+of the first table process after the identity check.
