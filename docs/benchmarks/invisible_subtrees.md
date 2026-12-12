@@ -29,7 +29,7 @@ The census ran on 256 ttbar events of run 1187, one per thread of a node, with t
 | | Share of the time of all tracks | Node-ms per event, at most |
 |---|---|---|
 | Subtrees without a hit or a truth record, with an oracle | 54.5% | 45.6 |
-| of which an electron rule could know at birth, range | 0.00% | 0.00 |
+| of which an electron rule could know at birth, range | 0.02% | 0.02 |
 | of which an electron rule could know at birth, twice the range | 0.02% | 0.02 |
 
 The node-ms apply the share to the 83.6 node-ms of the whole Geant4 stage, so they are upper bounds. The tracks hold 95% of the CPU time of the event loop in the same pool. The census adds 4.7% to that CPU time, and its events are bit-identical to those without it.
@@ -64,7 +64,7 @@ By the energy of the root:
 
 ## Why a proof at birth reaches so little
 
-Photons and neutrons hold 41.8% of the 54.5%. Neither has a distance it cannot cross: a photon of a few MeV in tungsten or steel reaches the next active layer with a chance of order one, and a neutron can cross the calorimeter. So no bound from interaction lengths or ranges can show at birth that such a subtree stays invisible. That has to be decided by sampling its history, which is the simulation itself.
+Photons and neutrons hold 41.8% of all track time, 77% of the invisible 54.5%. Neither has a distance it cannot cross: a photon of a few MeV in tungsten or steel reaches the next active layer with a chance of order one, and a neutron can cross the calorimeter. So no bound from interaction lengths or ranges can show at birth that such a subtree stays invisible. That has to be decided by sampling its history, which is the simulation itself.
 
 For electrons the rule needs no secondary above the production cuts and a range shorter than the way out of a passive volume. After the drop of [decision 0012](../decisions/0012-dropped-electrons.md), the electrons that pass it are almost all gone, as the table above shows. The invisible electron subtrees that are left (8.9%) either start above the cuts, so they can make photons, or start too close to an active layer for the range.
 
@@ -112,6 +112,8 @@ Prediction, at a loss of energy of at most 0.01% in every calorimeter:
 
 The time of a track is the time from the end of the previous track to its own end, minus the census. So the work between two tracks, post-tracking, stacking of the secondaries and the classification of tracks killed in the stack, is charged to the next track that Geant4 takes from the stack (review on PR 123). The stack is last in, first out, so that track is most often a daughter or a sibling in the same subtree, and the sums by subtree move less than the time of single tracks. The curves use subtree sums; any gain read from them goes through a paired timing gate before use.
 
+The census of `results/invisible-2026-12-11/` and the model run of `results/invisible-model-2026-12-11/` also subtracted the time of the end-of-track callback twice, so their track times are short by that callback. The code is fixed at this head; those results are not rerun.
+
 ### Result of the learned decision
 
 Job 63040348 (`results/invisible-model-2026-12-11/`), snapshot 9537c3e. It ran 128 events of run 1187: the models were trained on the even event numbers and tested on the odd ones. A second test set is 32 events of run 1186 with another seed. Run 1188 does not exist in the input area, so the prediction's "run 1188" became run 1186. The census pool is bit-identical to the official one. In both test sets 54.0% of track time sits in invisible subtrees.
@@ -122,9 +124,9 @@ A point of a curve is accepted only if all six losses stay under the limit: the 
 |---|---|---|---|
 | Table, all tracks, test 1187 | +0.19 | +1.62 | +2.75 |
 | Table, all tracks, run 1186 | +0.13 | +1.53 | +2.81 |
-| GBT, 20 trees, best pre-filter | -0.05 | -0.05 | -0.03 |
-| GBT, 200 trees, best pre-filter | -0.64 | -0.64 | -0.60 |
-| MLP 32x32, best pre-filter | -0.31 | -0.30 | -0.30 |
+| GBT, 20 trees, best pre-filter, test 1187 | -0.05 | -0.05 | -0.04 |
+| GBT, 200 trees, best pre-filter, test 1187 | -0.64 | -0.64 | -0.64 |
+| MLP 32x32, best pre-filter, test 1187 | -0.31 | -0.31 | -0.30 |
 
 The table is particle, region, energy bin and distance to the nearest sensitive layer, scored by the invisible share of the subtree time in its cell on the train half. On test 1187 at 0.01%:
 
@@ -135,28 +137,37 @@ The table is particle, region, energy bin and distance to the nearest sensitive 
 | Truth tracks lost | 20 of 511,133 |
 | Removed share with the calorimeter limits alone | 5.6% (+4.4 node-ms) |
 
-The trees and the MLP rank tracks by the probability that a track is invisible. Among the tracks with the highest scores there is a lost truth track or deposit before any time is removed, so the removed time stays near zero. The pre-filters were photons and neutrons above 1 or 3 MeV, and any track above 10 MeV. They pass between 6% and 23% of tracks. Those tracks are the roots of only 12% to 36% of the invisible time, and the trees still remove nothing.
+The trees and the MLP rank tracks by the probability that a track is invisible. Among the tracks with the highest scores there is a lost truth track or deposit before any time is removed, so the removed time stays near zero. Pre-filters on test 1187 (`model.txt`):
+
+| Pre-filter | Share of tracks | Invisible time of the roots it passes, share of all track time |
+|---|---|---|
+| Photons and neutrons above 1 MeV | 12.5% | 31.0% |
+| Photons, neutrons and electrons above 1 MeV | 23.0% | 35.8% |
+| Photons and neutrons above 3 MeV | 6.4% | 20.7% |
+| Any track above 10 MeV | 5.7% | 11.9% |
+
+On test 1187 the trees remove at most 0.03% of track time. On run 1186 the full tree removes 1.17% at the 0.03% limit, with a net loss of 11.5 node-ms. The decision costs in C++ are estimates scaled from the Python timing.
 
 The loss sits in all three thirds of depth and in all four calorimeters. At 0.01% the largest share of a third (2e-4 in one third on run 1186) is above the limit that holds for the whole calorimeter, so a limit per layer would be stricter. The net gain of the table is the same on both test sets within 0.1 node-ms.
 
-Against the prediction: the gain comes from the table, and the tree gives none. The tree removes nothing at any limit, where 1% to 12% was predicted. The decision cost of the tree (1.6 µs per track, 200 trees of depth 8) is larger than predicted.
+Against the prediction: the gain comes from the table, and the tree gives none. On test 1187 the full tree removes at most 0.01% of track time at any limit. The prediction was 1% to 12%. The decision cost of the tree (1.6 µs per track, 200 trees of depth 8) is larger than predicted.
 
-Breakdown of the 54.0% by the birth of the track (`cells.txt`), as shares of all track time:
+Breakdown of the 54.1% of `cells.txt` by the birth of the track (`cells.txt`), as shares of all track time:
 
 | Group | Invisible share |
 |---|---|
-| Electrons, photons, neutrons | 22.0%, 19.8%, 7.8% |
+| Electrons, photons, neutrons | 22.0%, 19.7%, 7.8% |
 | ECal, HCal | 34.0%, 14.0% |
 | Tungsten, PCB mix, steel | 24.0%, 10.8%, 9.5% |
 | Energy 0.3 to 3 MeV | 30.6% |
 | Born between 10 and 25.5 ns | 34.8% |
 | Born after 25.5 ns | 2.0% |
 | Born within 2 mm of a sensitive layer | 29.5% |
-| In cells whose time is at least 99% invisible | 10.9% |
+| In cells of at least 1000 tracks whose time is at least 99% invisible | 10.9% |
 
 ### Review by Astra 6.3
 
-Full text: `reviews/invisible_model/astra.txt`. Astra read the code at 9537c3e on GitHub; its shell could not run, so it took the numbers from the prompt. Its view:
+Full text: `Geant5_work/reviews/invisible_model/astra.txt` in the lab area, outside this repository. Astra read the code at 9537c3e on GitHub; its shell could not run, so it took the numbers from the prompt. Its view:
 
 - The table is worth one more measurement, the trees and the MLP are not. The score ranks by the invisible share and ignores how large a loss is when it happens; a score of expected subtree time over expected weighted loss is a better choice, first as a table with a minimum count per cell.
 - No error in the marking: an independent version agreed with `curve()` and `ancestors_max()` on 3,000 random forests.
@@ -177,7 +188,7 @@ The marking runs at the end of the event, before the readout window, and applies
 - Tracker and muon hits: a hit in the window is lost if its track is tagged.
 - Truth: a particle of the DDG4 record (after the particle handler has chosen what to keep, before the readout window) is lost if it was made by Geant4 (status SIM_CREATED), is not a primary, passes the window, and its Geant4 track (originalG4ID) is tagged. Primaries are never selected, since the decision only looks at secondaries. Generator entries (documentation lines, gluons, quarks) are not tracks, so no decision touches them. After DDG4 renumbers the record, the key of the particle map is not the Geant4 track id; a first version used the key and counted generator entries as lost.
 
-The census proxy of the curve above counted about 4,000 kept tracks per event. The real record holds about 14,000 particles per event, of which about 1,000 are generator entries; most of the rest are particles made in the calorimeters with a hit, which the proxy left out unless they also deposited in the window.
+The census proxy of the curve above counted about 8,000 tracks per event that the record keeps or could keep (511,133 in 64 events). The denominator of the truth loss is every particle of the record that passes the window, generator entries and primaries included, about 7,400 per event; only simulated non-primary particles can be in the numerator.
 
 A check against a real kill comes with the run: on 64 events of run 1184, the same table kills every new secondary whose cell has a rank of at most R (all supported cells are ranked by the score). R is the smallest rank at which the marking loses 3% of the energy of a calorimeter, so that the loss stands above the noise of a real kill. A kill changes the random numbers that follow, so the rest of the event is a new sample. The loss in the published output, official minus kill per event, must agree with the marked loss within 2 standard errors for the calorimeter energies, cells, tracker hits and simulated MCParticles. If it does not, the marking is wrong and the shadow numbers do not count.
 
@@ -210,7 +221,7 @@ If the truth loss fails, a rule that is aware of truth needs more than a new lab
 
 ### Result of the shadow run
 
-Verdict: STOP. The frozen 0.01% point holds every loss except the cells that vanish below threshold. Net of the decisions, it saves about 0.5 node-ms. The 0.03% point would save more and fails on ECal cells above threshold.
+Verdict: STOP. Job 63062476 used 1 node for 29 minutes (`jobs.txt`). The frozen 0.01% point holds every loss except the cells that vanish below threshold. Net of the decisions, it saves about 0.4 node-ms. The 0.03% point would save more and fails on ECal cells above threshold.
 
 | Run | Value |
 |---|---|
@@ -229,9 +240,9 @@ The marking passes its check. The real kill ran at rank 165 on 64 events of run 
 | HCal endcap energy | 0.72% | 1.68% ± 1.74% |
 | ECal barrel cells | 14.4% | 13.6% ± 1.2% |
 | ECal endcap cells | 12.2% | 10.5% ± 1.9% |
-| HCal barrel cells | 4.89% | 4.93% ± 2.2% |
+| HCal barrel cells | 4.89% | 4.93% ± 2.25% |
 | HCal endcap cells | 3.63% | 3.70% ± 1.3% |
-| Simulated MCParticles | 1.17% | -1.27% ± 1.82% |
+| Simulated MCParticles | 1.16% | -1.27% ± 1.82% |
 | Tracker and muon hits | 1.27% | -2.97% ± 3.05% |
 
 The cells test the marking well, the energies less so. For truth and the tracker the error is larger than the marked loss, so the check cannot tell a right marking from none there.
@@ -250,13 +261,13 @@ The losses at the frozen points below are fractions of the official total over a
 | HCal endcap cells above threshold | 3.9e-5 ± 0.7e-5 | 1.61e-4 ± 0.10e-4 |
 | Cells that vanish, lowest to highest calorimeter | 1.2e-4 to 3.2e-4 | 4.6e-4 to 9.1e-4 |
 | Tracker and muon hits | 1.4e-5 ± 0.2e-5 | 1.02e-4 ± 0.05e-4 |
-| Truth, simulated particles | 2.8e-5 ± 0.3e-5 | 1.02e-4 ± 0.05e-4 |
+| Truth, particles of the record in the window | 2.8e-5 ± 0.3e-5 | 1.02e-4 ± 0.05e-4 |
 | Truth particles lost, of 7.58 million | 214 | 775 |
 | Tracks selected per event | 134,000 | 214,000 |
 
-The two runs agree within their errors on every line.
+The two runs agree within two combined errors on every line. These are point estimates: a value under the limit does not put the loss under the limit within its error. The HCal barrel energy at the 0.01% point, 6.8e-5 ± 3.1e-5, is the clearest case.
 
-In the ECal the loss grows with depth. At the 0.01% point, energy lost per layer group:
+In the ECal the last layer group holds the largest loss; the groups before it do not rise in order. At the 0.01% point, energy lost per layer group:
 
 | Layers | ECal barrel | ECal endcap |
 |---|---|---|
@@ -266,24 +277,39 @@ In the ECal the loss grows with depth. At the 0.01% point, energy lost per layer
 | 11 to 20 | 4.4e-5 ± 0.9e-5 | 3.2e-5 ± 0.9e-5 |
 | 21 and above | 9.0e-5 ± 1.6e-5 | 6.3e-5 ± 1.2e-5 |
 
-In the HCal the layer groups agree within their errors. The middle group of the barrel is the exception, at 3.1e-4 ± 2.0e-4, which comes from a few events. All groups and both points are in `shadow_loss.txt`.
+In the HCal the layer groups agree within their errors. The middle group of the barrel is the exception, at 3.1e-4 ± 2.0e-4, with an error almost as large as the value. All groups and both points are in `shadow_loss.txt`.
 
-Most lost truth particles are electrons with a tracker hit, then photons with a tracker hit. The tracker loss sits in the same place, mostly in the long strips.
+The lost truth particles, counted over the 1024 events:
 
-| Quantity | 0.01% point | 0.03% point |
+| Lost truth particles | 0.01% point | 0.03% point |
 |---|---|---|
-| Electrons with a tracker hit, lost per event | 0.1 | 0.6 |
-| Long strip barrel hits, fraction | 7e-6 | 2.3e-4 |
-| Long strip endcap hits, fraction | 4.5e-5 | 3.6e-4 |
+| Electrons with a tracker hit | 62 | 581 |
+| Charged pions with a calorimeter hit | 75 | 74 |
+| Photons with a tracker hit | 24 | 67 |
+| Electrons and positrons with a calorimeter hit | 24 | 24 |
+| Muons with a calorimeter hit | 22 | 22 |
+| Other | 6 | 5 |
+| All | 214 | 775 |
+
+At the 0.01% point no kind holds most of the loss; at the 0.03% point electrons with a tracker hit hold three quarters. Lost tracker and muon hits:
+
+| Lost hits | 0.01% point | 0.03% point |
+|---|---|---|
+| Long strips, barrel and endcap | 28 | 316 |
+| Short strips, barrel and endcap | 34 | 278 |
+| Muon system | 35 | 90 |
+| Pixels | 0 | 6 |
+| All | 97 | 690 |
 
 The cost of the decisions comes from three pairs of pools on run 1184, official against decisions only, with no marking. Loop CPU goes up by 2.17%, the same in all three pairs. With about 1.0 million decisions per event, that is about 430 ns per decision. The removed share of track time was measured on the calibration events of run 1187 with the census timer, which reads high on short calls (see the slab jump page). No pool was timed with the kill, so the net numbers are estimates.
 
 | | 0.01% point | 0.03% point |
 |---|---|---|
 | Removed share of track time | 2.80% | 5.09% |
-| Cost of the decisions | 2.17% | 2.17% |
-| Net share of the loop | 0.6% | 2.9% |
-| Net node-ms, of 83.6 | 0.5 | 2.4 |
+| Removed share of the loop, tracks at 95% of it | 2.66% | 4.84% |
+| Cost of the decisions, share of the loop | 2.17% | 2.17% |
+| Net share of the loop | 0.5% | 2.7% |
+| Net node-ms, of 83.6 | 0.4 | 2.2 |
 
 Against the prediction:
 
@@ -293,11 +319,11 @@ Against the prediction:
 | Calorimeter energy, 0.01% point | 2e-5 to 1e-4, one above 1e-4 | 4.6e-5 to 6.8e-5, none above 1e-4 |
 | Cells that vanish | 1e-4 to 5e-4 | 1.2e-4 to 3.2e-4 |
 | Cells above threshold | 1e-5 to 1e-4 | 3.4e-5 to 8.3e-5 |
-| Largest share by depth | layer 1 and the last group | the last group; layer 1 is smallest in the ECal |
+| Largest share by depth | layer 1 and the last group | the last group; layer 1 is not among the largest |
 | Truth, 0.01% point | 1e-4 to 3e-4, likely failing | 2.8e-5, passing |
 | Tracker | below 1e-4 | 1.4e-5 |
 | Cost of the decisions | +0.4% to +1.3% | +2.17% |
-| Net node-ms | 1.1 to 1.9 | about 0.5 |
+| Net node-ms | 1.1 to 1.9 | about 0.4 |
 
 The truth loss is about half the energy loss, where the prediction expected 2 to 3 times. The loose test table that set the prediction selected far more than the frozen one, so its ratio did not carry over.
 
