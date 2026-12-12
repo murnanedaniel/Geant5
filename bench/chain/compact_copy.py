@@ -5,15 +5,18 @@
 
 Settings are given per leaf column of the Parquet schema (paths such as energy.list.element), because Arrow applies
 encodings and dictionaries by leaf path; top-level names of list columns are not matched.
-  fixed (default): zstd at --level; byte-stream split without dictionary for floating-point leaves, dictionaries for the rest.
-  --choose: for each table, every leaf column of its first file (in name order) is written alone with each candidate encoding,
-            and the smallest is kept; the choice is then applied to all files of that table. Candidates: dictionary, PLAIN,
-            BYTE_STREAM_SPLIT (floats and integers), DELTA_BINARY_PACKED (integers). The time of the choice is reported apart.
+  fixed (default): zstd at --level; byte-stream split without dictionary for floating-point leaves, PLAIN for boolean leaves,
+            dictionaries for the rest.
+  --choose: for each table, take its first file (in name order). For every leaf, write its top-level column alone, with the
+            other leaves of that column at the fixed settings and this leaf at each candidate encoding, and keep the smallest.
+            The choice is then applied to all files of that table. Candidates: dictionary, PLAIN, BYTE_STREAM_SPLIT (floats and
+            integers), DELTA_BINARY_PACKED (integers); PLAIN only for booleans. The time of the choice is reported apart.
 For every file, both writes go to memory and are timed in the process: the published settings (Snappy, dictionaries) and the
-compact settings. The difference is the CPU cost of writing the compact copy in packaging. The compact bytes are then saved
-to <out dir>. Checks per file: the encodings in the written metadata include the requested one for every leaf; the copy, read
+compact settings. The difference is the CPU time of serialising the table twice; it is not a measurement of a packaging run.
+The compact bytes are then saved to <out dir>. Checks per file: the encodings in the written metadata include the requested one for every leaf; the copy, read
 back, has the same schema with metadata, and every column has the same Arrow IPC bytes as the original. Before anything runs:
-the input holds files, the output does not overlap the input, and every table has the same number of rows (= --events).
+the input holds files of exactly the tables in --tables, the output does not overlap the input, and every table has the
+same number of rows (= --events). Event ids are checked by published_rows.py, which the job scripts run before.
 Ends with 1 if a check fails.
 """
 import argparse
@@ -132,6 +135,8 @@ def main():
     ap.add_argument("--procs", type=int, default=32)
     ap.add_argument("--level", type=int, default=9)
     ap.add_argument("--choose", action="store_true")
+    ap.add_argument("--tables", default="reco/calo_cells,reco/calo_clusters,reco/pfos,reco/tracker_hits,reco/tracks,reco/truth_tracks,"
+                    "reco/vertices,truth/generator_particles,truth/particles,truth/tracker_simhits", help="comma-separated; 'any' skips the check")
     a = ap.parse_args()
     src, out = os.path.realpath(a.src), os.path.realpath(a.out)
     if out == src or out.startswith(src + os.sep) or src.startswith(out + os.sep):
@@ -143,6 +148,8 @@ def main():
     for f in files:
         k = "/".join(f.split("/")[-3:-1])
         rows[k] = rows.get(k, 0) + pq.ParquetFile(f).metadata.num_rows
+    if a.tables != "any" and set(rows) != set(a.tables.split(",")):
+        sys.exit("tables differ from --tables: %s" % sorted(set(rows) ^ set(a.tables.split(","))))
     if set(rows.values()) != {a.events}:
         sys.exit("rows per table differ from %d: %s" % (a.events, rows))
     first = {}

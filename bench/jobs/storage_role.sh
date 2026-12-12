@@ -53,26 +53,26 @@ geant4() (  # a subshell: these settings are for Geant4 only
         --keep-output --label "input of storage_role" > "$res/geant4.log" 2>&1 || { tail -5 "$res/geant4.log"; exit 1; }
     (cd "$T/g4" && grep -HE "G5_(WINDOW|READOUT|NULLFIELD|SLAB_WALK [gn].*tracks|ELECTRON_MANAGER|ZERO_FIELD|CONSTANT_FIELD|EM_DROP|LIBS|DDSIM_DONE)" w*/log.txt) | cut -c1-300 > "$res/geant4_options.txt"
     python3 -c 'import json,sys; sys.exit(json.load(open(sys.argv[1]))["pool"]["all_ok"] is not True)' "$res/geant4.json" || exit 1
-    [ "$(grep -c "G5_LIBS geant4=$G5_G4_PREFIX/lib dd4hep=$G5_DD4HEP_PREFIX/lib" "$res/geant4_options.txt")" = "$procs" ] || { echo "other libraries"; exit 1; }
-    for m in "G5_WINDOW limit_ns=25.5 " "G5_WINDOW_FINISH rule=2 " "G5_READOUT window_ns=25 " "G5_EM_DROP any_MeV=0,0,0,0 deep_MeV=0.3,0.3,0.3,0.3 factor=1 on=1" \
+    for m in "G5_LIBS geant4=$G5_G4_PREFIX/lib dd4hep=$G5_DD4HEP_PREFIX/lib" "G5_WINDOW limit_ns=25.5 " "G5_WINDOW_FINISH rule=2 " "G5_READOUT window_ns=25 " "G5_EM_DROP any_MeV=0,0,0,0 deep_MeV=0.3,0.3,0.3,0.3 factor=1 on=1" \
              "G5_CONSTANT_FIELD region" "G5_ZERO_FIELD mode=on" "G5_ELECTRON_MANAGER e- mode=lean" "G5_SLAB_WALK gamma" "G5_SLAB_WALK neutron"; do
         for i in $(seq 0 $((procs - 1))); do w="w$(printf %03d "$i")/log.txt:"
-            grep -F "$w" "$res/geant4_options.txt" | grep -qF "$m" || { echo "not in the log of worker $i: $m"; exit 1; }; done; done
+            grep -F "$w" "$res/geant4_options.txt" | grep -F "$m" > /dev/null || { echo "not in the log of worker $i: $m"; exit 1; }; done; done
     for i in $(seq 0 $((procs - 1))); do
         f="$T/g4/w$(printf %03d "$i")/edm4hep.root"; [ -s "$f" ] || { echo "no $f"; exit 1; }
         mkdir -p "$T/in/$i"; mv "$f" "$T/in/$i/edm4hep.root" || exit 1; done
-    inimage python3 "$here/geant4_events.py" "$T/in" --files "$procs" --events "$ev" | tee -a "$res/code.txt"; [ "${PIPESTATUS[0]}" = 0 ] || exit 1
+    inimage python3 "$here/geant4_events.py" "$T/in" --files "$procs" --events "$ev" | tee -a "$res/code.txt" || exit 1
 )
 
 stage() {  # stage <arm> <stage> <units> <events per unit> <manifest> <low> <high> [podman options]
     local tag="$1_$2" d="$S/$1/runs" n rc; n=$((${3#0-} + 1)); stamp "stage $tag"
     if [ -n "$dry" ]; then echo "would run $n units of $4 events, podman options: ${8:-none}; $(wc -l < "$res/cfg_$tag.yaml") config lines"; return; fi
     grep -E "^(MemFree|Cached|Shmem):" /proc/meminfo | sed "s/^/before $tag: /" >> "$res/memory.txt"
-    python3 "$here/stage.py" "$2" --runs-dir "$d" --config "$res/cfg_$tag.yaml" --units "$3" --concurrency "$n" --events-per-unit "$4" \
+    local tot=(); [ "$2" != package ] || tot=(--events-total $((N * EV)))
+    python3 "$here/stage.py" "$2" --runs-dir "$d" --config "$res/cfg_$tag.yaml" --units "$3" --concurrency "$n" --events-per-unit "$4" "${tot[@]}" \
         --work "$res/work_$tag" --result "$res/$tag.json" --label "$tag" --mounts "$MNT" --podman-extra "${8:-}" > "$T/$tag.out" 2>&1
     rc=$?; [ $rc = 0 ] || { cp "$T/$tag.out" "$res/"; tail -5 "$T/$tag.out"; die "stage $tag, output kept in $S"; }
     python3 "$here/check_written.py" check "$S/$1" "$2" --manifest "$5" --ratio "$6" "$7" --logs "$res/work_$tag" || die "output of stage $tag, kept in $S"
-    python3 "$here/stage_split.py" "$res/$tag.json" | tee -a "$res/split.txt" | tail -1; [ "${PIPESTATUS[0]}" = 0 ] || die "times of stage $tag"; }
+    python3 "$here/stage_split.py" "$res/$tag.json" | tee -a "$res/split.txt" | tail -1 || die "times of stage $tag"; }
 
 arm() {  # arm <name> <pipeline code> <manifest> <low> <high> <changed: yes or no>
     local a="$1" d="$S/$1/runs" m="$3" x="" arrow="-e OMP_NUM_THREADS=2 -e ARROW_IO_THREADS=2" now new
@@ -95,7 +95,7 @@ arm() {  # arm <name> <pipeline code> <manifest> <low> <high> <changed: yes or n
     stage "$a" package 0-65 1000 "$m" "$4" "$5" "$arrow"
     [ -z "$dry" ] || return 0
     stamp "check $a"
-    inimage python3 "$here/published_rows.py" "$S/$a/parquet" --events $((N * EV)) | sed "s/^/$a: /" | tee -a "$res/rows.txt"; [ "${PIPESTATUS[0]}" = 0 ] || die "events of $a, output kept in $S"
+    inimage python3 "$here/published_rows.py" "$S/$a/parquet" --events $((N * EV)) | sed "s/^/$a: /" | tee -a "$res/rows.txt" || die "events of $a, output kept in $S"
     python3 "$here/sha_tree.py" make "$S/$a/parquet" -o "$res/sha_$a.txt" > /dev/null || die "checksums of $a, output kept in $S"
     inimage python3 "$here/fingerprint.py" make --root "$S/$a" -o "$res/fp_$a.json.gz" --workers 100 "$S/$a/parquet" > "$T/fp" 2>&1 || { tail -3 "$T/fp"; die "fingerprint of $a, output kept in $S"; }
     echo "$a: $(gb "$S/$a") GB written" | tee -a "$res/scratch.txt"; }
@@ -113,10 +113,10 @@ zs="${G5_SKIP_ZSTD:-}"   # G5_SKIP_ZSTD=1: no second packaging with zstd
     [ $((now + pub)) -le "$G5_MAX_TOTAL_GB" ] || die "the zstd packaging doesn't fit on scratch, kept in $S"; }
 if [ -z "$dry" ]; then
   if [ -z "$zs" ]; then
-    python3 "$here/stage.py" package --runs-dir "$S/new/runs" --config "$res/cfg_new_package_zstd.yaml" --units 0-65 --concurrency 66 --events-per-unit 1000 \
+    python3 "$here/stage.py" package --runs-dir "$S/new/runs" --config "$res/cfg_new_package_zstd.yaml" --units 0-65 --concurrency 66 --events-per-unit 1000 --events-total $((N * EV)) \
         --work "$res/work_new_package_zstd" --result "$res/new_package_zstd.json" --label new_package_zstd --mounts "$MNT" \
         --podman-extra "-e ARROW_DEFAULT_MEMORY_POOL=system -e OMP_NUM_THREADS=2 -e ARROW_IO_THREADS=2" > "$T/zstd.out" 2>&1 || { cp "$T/zstd.out" "$res/"; die "packaging with zstd"; }
-    python3 "$here/stage_split.py" "$res/new_package_zstd.json" | tee -a "$res/split.txt" | tail -1; [ "${PIPESTATUS[0]}" = 0 ] || die "times of the zstd packaging"
+    python3 "$here/stage_split.py" "$res/new_package_zstd.json" | tee -a "$res/split.txt" | tail -1 || die "times of the zstd packaging"
   fi
     python3 "$here/check_written.py" manifest "$S/new" -o "$res/manifest_new.json" || die "manifest"
   if [ -z "$zs" ]; then
@@ -124,21 +124,23 @@ if [ -z "$dry" ]; then
 import json, os, sys
 print(json.dumps({os.path.relpath(os.path.join(r, f), sys.argv[1]): os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(sys.argv[1]) for f in fs}, indent=0, sort_keys=True))
 P
-    inimage python3 "$here/published_rows.py" "$S/new/parquet_zstd" --events $((N * EV)) | sed "s/^/zstd: /" | tee -a "$res/rows.txt"; [ "${PIPESTATUS[0]}" = 0 ] || die "events of the zstd packaging, kept in $S"
+    inimage python3 "$here/published_rows.py" "$S/new/parquet_zstd" --events $((N * EV)) | sed "s/^/zstd: /" | tee -a "$res/rows.txt" || die "events of the zstd packaging, kept in $S"
     inimage python3 "$here/fingerprint.py" make --root "$S/new/parquet_zstd" -o "$res/fp_zstd.json.gz" --workers 100 "$S/new/parquet_zstd" > "$T/fp" 2>&1 || { tail -3 "$T/fp"; die "fingerprint zstd"; }
   fi
     inimage python3 "$here/fingerprint.py" make --root "$S/new/parquet" -o "$res/fp_published.json.gz" --workers 100 "$S/new/parquet" > "$T/fp" 2>&1 || { tail -3 "$T/fp"; die "fingerprint published"; }
   if [ -z "$zs" ]; then
-    inimage python3 "$here/fingerprint.py" compare "$res/fp_published.json.gz" "$res/fp_zstd.json.gz" --json "$res/cmp_zstd.json" | tail -1 | sed "s/^/zstd packaging against published: /" | tee -a "$res/identity.txt"; [ "${PIPESTATUS[0]}" = 0 ] || die "fingerprint compare zstd"
+    inimage python3 "$here/fingerprint.py" compare "$res/fp_published.json.gz" "$res/fp_zstd.json.gz" --json "$res/cmp_zstd.json" | tail -1 | sed "s/^/zstd packaging against published: /" | tee -a "$res/identity.txt" || die "fingerprint compare zstd"
     python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); sys.exit(not r["identical"])' "$res/cmp_zstd.json" || die "zstd packaging differs, kept in $S"
     remove new/parquet_zstd
   fi
     remove new/runs; remove new/pwork
+    now="$(gb "$S")"; pub="$(gb "$S/new/parquet")"; echo "before the compact copy: $now GB held, at most $pub GB to write, limit $G5_MAX_TOTAL_GB" | tee -a "$res/scratch.txt"
+    [ $((now + pub)) -le "$G5_MAX_TOTAL_GB" ] || die "the compact copy doesn't fit, kept in $S"
     stamp "compact copy, zstd level $LEVEL"
-    inimage python3 "$here/compact_copy.py" "$S/new/parquet" "$S/new/compact" --result "$res/compact.json" --events $((N * EV)) --procs 32 --level "$LEVEL" ${G5_COMPACT_CHOOSE:+--choose} | tee -a "$res/identity.txt"
-    [ "${PIPESTATUS[0]}" = 0 ] || die "compact copy, kept in $S"
+    inimage python3 "$here/compact_copy.py" "$S/new/parquet" "$S/new/compact" --result "$res/compact.json" --events $((N * EV)) --procs 32 --level "$LEVEL" ${G5_COMPACT_CHOOSE:+--choose} | tee -a "$res/identity.txt" \
+        || die "compact copy, kept in $S"
     inimage python3 "$here/fingerprint.py" make --root "$S/new/compact" -o "$res/fp_compact.json.gz" --workers 100 "$S/new/compact" > "$T/fp" 2>&1 || { tail -3 "$T/fp"; die "fingerprint compact"; }
-    inimage python3 "$here/fingerprint.py" compare "$res/fp_published.json.gz" "$res/fp_compact.json.gz" --json "$res/cmp_compact.json" | tail -1 | sed "s/^/compact copy against published: /" | tee -a "$res/identity.txt"; [ "${PIPESTATUS[0]}" = 0 ] || die "fingerprint compare compact"
+    inimage python3 "$here/fingerprint.py" compare "$res/fp_published.json.gz" "$res/fp_compact.json.gz" --json "$res/cmp_compact.json" | tail -1 | sed "s/^/compact copy against published: /" | tee -a "$res/identity.txt" || die "fingerprint compare compact"
     python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); sys.exit(not r["identical"])' "$res/cmp_compact.json" || die "compact copy differs, kept in $S"
     echo "after the checks: $(gb "$S") GB" | tee -a "$res/scratch.txt"
 fi
