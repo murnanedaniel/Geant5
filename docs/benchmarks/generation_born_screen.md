@@ -102,12 +102,13 @@ Plan `bench/generation/born/born_official.plan`, the design of job 63078822 (`ge
 - all LHE files compared with `cmp`;
 - the mean core clock and the node's power counters sampled every 30 s (`#power`).
 
-The vector mode writes no counters. The cache of colour-linked Born calls joins only if its third variant passes its
-gate (`generation_born_cache.md`); otherwise the plan stays as written here.
+The vector mode writes no counters. The cache of colour-linked Born calls would have joined only if its third variant
+passed its gate; it did not (`generation_born_cache.md`), so the plan has two builds.
 
 The screen measured a saving of 1.48 to 1.53 node-ms per event in CPU time, on one node with short runs. In the
 official layout two processes share each core, and the lane code may gain less from the second thread, as it did for
-the real emission, where the wall-time saving came out slightly above the CPU-time estimate. The clock may also fall by
+the real emission: job 63078822 saved 17.3% of the wall time against about 19.6% of the CPU time per event. The clock
+may also fall by
 1% to 2% with the lane code.
 
 | Prediction | Low | Best guess | High |

@@ -192,3 +192,30 @@ the whole node without the cache.
 
 The low end, all low cases together, is a net loss. The best guess misses the gate of 1 node-ms. The run is the last one of the cache budget (0.3 node-hours, about 1.3 in
 all).
+
+### Result of the third variant
+
+Job 63085151 ran on one node for 0.24 node-hours. An earlier submission, 63084885, used 10 s: it skipped both steps
+because their allowances exceeded its time limit. All 24 runs succeeded, and their LHE files are identical to those
+of the build without the cache in job 63082413 (`cshadow2/lhe_compare.txt`). Counters: `cshadow2/cache.txt`.
+
+| Shadow counters, all subprocesses | Value |
+|---|---|
+| Calls of `SB_SF_kkk` | 27,356,000 |
+| Hits | 0 |
+| Checks of `SAVEAMP` (Born calls) | 26,259,517 |
+| CPU time of the column check | 248 s |
+| CPU time of the rest of the cache | 79 s |
+| Net saving | -327 s, about -0.3 node-ms per event |
+
+- No call hit. In every process the version of the snapshot advanced once per round of colour-linked calls, so each
+  round found a new state. In `P0_gg_ttxgg` there are about 15 Born calls per round, which fits the second reason
+  above: between two rounds `SBORN_SPLITORDERS` runs at other momenta and rewrites the columns, which later return to
+  the same values. The content compare of the first cache finds those hits; a version cannot. No job has checked this
+  directly.
+- The column check costs about 250 s for no saving. The node CPU of the pack is also 971 s above that of the same
+  build without the cache in job 63083843, on another node, so the measured cost may be an underestimate.
+- The prediction (best guess 35% hits, 0.65 node-ms) was wrong on the hits; the cost was within its range.
+
+The variant fails the gate and does not join the official run. Of the three keys, only the content compare finds the
+repeats, and its cost leaves 0.97 node-ms on node CPU. The cache budget is spent (about 1.2 node-hours).
