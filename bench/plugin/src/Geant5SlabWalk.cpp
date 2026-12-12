@@ -364,6 +364,7 @@ namespace {
     bool m_jHave[kMaxCouples][kMaxProc] = {};
     double m_jMfp[kMaxCouples][kMaxProc] = {}, m_jRet[kMaxCouples][kMaxProc] = {};
     long m_jumped = 0, m_called = 0;
+    bool m_cutsFixed = true;
     JumpKind* m_jump = nullptr;             // --slab-walk-profile
     long m_jumpWalks = 0;
     int m_nc = 0;                           // materials seen in this walk
@@ -591,7 +592,7 @@ namespace {
       for (std::size_t i = 0; i < m_proc.size(); ++i) {
         G4VProcess* proc = m_proc[i];
         if (known && m_jHave[c][i]) {
-          if (m_type[i] == kStateless) { length = std::min(length, m_jRet[c][i]); ++m_jumped; continue; }
+          if (m_type[i] == kStateless && m_cutsFixed) { length = std::min(length, m_jRet[c][i]); ++m_jumped; continue; }
           if (m_type[i] == kGammaGeneral) {
             double& left = ProcessState::left(*proc);
             double& len = ProcessState::length(*proc);
@@ -718,6 +719,12 @@ namespace {
       if (shadow) before = state();
       bool timed = false;
       m_jn = 0;
+      if (m_jumpOn) {
+        // G4UserSpecialCuts reads the limits of the volume of the track (the start of the walk). With a limit on the time, track
+        // length or energy its value changes along the walk, and the call is not replaced.
+        G4UserLimits* l = track->GetVolume() ? track->GetVolume()->GetLogicalVolume()->GetUserLimits() : nullptr;
+        m_cutsFixed = !l || !(l->GetUserMaxTrackLength(*track) < DBL_MAX || l->GetUserMaxTime(*track) < DBL_MAX || l->GetUserMinEkine(*track) > 0);
+      }
       if (m_jump) {
         m_nc = 0;
         ++m_jump->walks;
