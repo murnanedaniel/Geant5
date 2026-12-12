@@ -148,3 +148,19 @@ Written before the job of `real_official.plan`: two nodes, 24 runs of 17,500 req
 - Every pair of packs with the same seeds writes the same number of merged events.
 - The node time per merged event of 3.5.17 (6.34 node-ms) falls by 2 to 5%. Best guess: 3.5%. The CPU saving of the short test is 4.7%, and part of it is lost when both hardware threads of a core are busy.
 - The two nodes agree on the ratio within 1.5%.
+
+### Official layout
+
+Job 63062404 ran the plan on two nodes (`official/`):
+
+| Pack | Node | Merged events | Wall | node-ms per merged event | CPU s per merged event |
+|---|---|---|---|---|---|
+| without A, first | nid005409 | 244,128 | 1,561 s | 6.40 | 1.294 |
+| with A, second | nid005409 | 244,128 | 1,510 s | 6.18 | 1.239 |
+| with A, first | nid005571 | 244,479 | 1,497 s | 6.12 | 1.244 |
+| without A, second | nid005571 | 244,479 | 1,547 s | 6.33 | 1.299 |
+
+- Each pair with the same seeds wrote the same number of merged events, as predicted.
+- With A the node time per merged event is 0.966 and 0.967 times that without it, a mean saving of 3.4%. We predicted 2 to 5%, best guess 3.5%.
+- The two nodes agree within 0.1%.
+- These packs use 3.5.17 with grids at accuracy 0.003. Applied to the official 23.5 node-ms the same share would be about 0.8 node-ms, but the official process (3.5.9, production grids) wasn't measured with A.
