@@ -4,6 +4,7 @@
 set -eo pipefail
 A=$(realpath ..)
 O=$A/pool-$SLURM_JOB_ID
+if [[ ${1:-} == check ]]; then O=$O-$3; fi
 T=/pscratch/sd/d/danieltm/geant5_wp2/retrain
 mode=${1:?reference, smoke, screen or timing}
 mkdir -p "$O" /tmp/g5install
@@ -24,16 +25,22 @@ if [[ $mode != reference && $mode != profile ]]; then
   export G5_MOUNTS="$G5_MOUNTS:/opt/nvidia/hpc_sdk"
   export G5_RUN_ENV="G5_WORKER_GPUS=4 G5_SHOWER_LIBRARY=$G5_PLUGIN_PATH/libG5Transport.so G5_SHOWER_GEOMETRY=$A/geo-63090933/geometry.bin G5_SHOWER_DATA=$A/cpu-63085096 G5_SHOWER_ALIGNMENT=$A/align-63089643.out CUDA_CACHE_PATH=$O/cache"
   sha256sum "$G5_PLUGIN_PATH/"*.so > "$O/libraries"
+  if [[ $mode == check ]]; then
+    unset G5_RUN_ARGS
+    export G5_RUN_ENV="G5_SHOWER_LIBRARY=$G5_HOST_LIBRARY G5_SHOWER_GEOMETRY=$A/geo-63090933/geometry.bin G5_SHOWER_DATA=$A/cpu-63085096 G5_SHOWER_ALIGNMENT=$A/align-63089643.out"
+  else
   nvidia-smi -L
   nvidia-smi --query-gpu=timestamp,index,utilization.gpu,memory.used --format=csv,noheader -l 1 > "$O/gpu.csv" &
   monitor=$!
   trap 'kill "$monitor" 2>/dev/null || true' EXIT
+  fi
 fi
 
 pool() {
   local label=$1 procs=$2 n=$3 first=$4 seed=$5
   shift 5
   stamp "$label"
+  echo "${G5_RUN_ENV:-pinned}" > "$O/settings"
   inimage python3 bench/bench.py throughput --result "$O/$label.json" --out-dir "$O/$label" \
     --procs "$procs" --threads 1 --events-per-proc "$n" --first-event "$first" --seed "$seed" \
     --input "$G5_INPUT" --keep-output --slab-walk both --steering-arg=--electron-manager --steering-arg=lean \
@@ -53,6 +60,18 @@ pool() {
 }
 
 case "$mode" in
+  timing)
+    devices=${3:?one or four}
+    [[ "$devices" == 1 || "$devices" == 4 ]] || exit 2
+    G5_RUN_ENV="${G5_RUN_ENV/G5_WORKER_GPUS=4/G5_WORKER_GPUS=$devices}"
+    case "${4:?scoring}" in
+      hits) ;;
+      off) export G5_RUN_ENV="$G5_RUN_ENV G5_SHOWER_NO_OUTPUT=1" ;;
+      *) exit 2 ;;
+    esac
+    G5_INPUT=$A/timing-input.hepmc3
+    pool timing 4 7 0 43001 ;;
+  check) pool check 1 1 0 43001 --steering-arg=--step-record --steering-arg=profile ;;
   smoke) pool smoke 4 1 0 43001 --steering-arg=--step-record --steering-arg=profile ;;
   profile)
     export G5_PLUGIN_PATH=$A/link-${2:?library job}/lib

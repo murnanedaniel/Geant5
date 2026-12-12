@@ -1,6 +1,10 @@
 #pragma once
 #include "record.hh"
+#ifdef G5_CHECK_HOST
+#include "../random.hh"
+#else
 #include "../ceiling/tables.h"
+#endif
 #include "G4HepEmRandomEngine.hh"
 #include "G4HepEmRunUtils.icc"
 #include "G4HepEmInteractionUtils.icc"
@@ -12,7 +16,7 @@
 #include "G4HepEmElectronManager.icc"
 
 G4HepEmHostDevice double G4HepEmRandomEngine::flat() {
-#ifdef __CUDA_ARCH__
+#if defined(__CUDA_ARCH__) || defined(G5_CHECK_HOST)
   return static_cast<g5c::Rng*>(fObject)->u();
 #else
   std::abort();
@@ -253,6 +257,7 @@ __device__ void advanceCharged(Tables& tab,const Volume& p,const Input& s,Result
   if (!(y.energy>=0 && y.path>=0 && isfinite(y.energy+y.time+y.path+y.deposit+norm(y.pos)+norm(y.dir)))) y.fail = 1;
 }
 
+#ifndef G5_CHECK_HOST
 // Each input owns two secondary slots. There is no compaction or shower queue.
 __global__ void charged(Tables tab, const Placement* places, const Input* inputs, int n,
                         unsigned partition, Result* results) {
@@ -265,4 +270,5 @@ __global__ void charged(Tables tab, const Placement* places, const Input* inputs
   advanceCharged(tab,places[s.volume],s,y,engine);
   y.draws = random.draws;
 }
+#endif
 }

@@ -1,5 +1,7 @@
 #pragma once
+#ifndef G5_CHECK_HOST
 #include <cuda_runtime.h>
+#endif
 #include <algorithm>
 #include <array>
 #include <cstdlib>
@@ -16,12 +18,21 @@
 
 namespace fs = std::filesystem;
 using namespace exact;
+#ifndef G5_CHECK_HOST
 void check(cudaError_t e) {
   if (e != cudaSuccess) throw std::runtime_error(cudaGetErrorString(e));
 }
+#endif
 void require(bool ok, const char* reason) {
   if (!ok) throw std::runtime_error(reason);
 }
+#ifdef G5_CHECK_HOST
+template<class T> T* upload(const T* a,size_t n) {
+  auto* result=new T[n];
+  std::copy_n(a,n,result);
+  return result;
+}
+#else
 template<class T> T* allocate(size_t n) {
   T* d;
   check(cudaMalloc(&d,n*sizeof(T)));
@@ -32,6 +43,7 @@ template<class T> T* upload(const T* a, size_t n) {
   check(cudaMemcpy(d,a,n*sizeof(T),cudaMemcpyHostToDevice));
   return d;
 }
+#endif
 template<class T> T* upload(const std::vector<T>& v) { return upload(v.data(),v.size()); }
 template<class T> void append(std::vector<T>& v,fs::path path) {
   auto bytes = fs::file_size(path);
@@ -58,6 +70,9 @@ Tables load(fs::path dir, const std::vector<Placement>& places) {
   }
   std::cout << "couples " << count << " regions " << p.fNumRegions
             << " brems_MeV " << p.fElectronBremModelLim << " cut_MeV " << p.fElectronTrackingCut << std::endl;
+#ifdef G5_CHECK_HOST
+  Tables tab{d,p,nullptr,nullptr,0};
+#else
   CopyG4HepEmParametersToGPU(&p);
   CopyG4HepEmDataToGPU(&d);
   Tables tab{};
@@ -70,6 +85,7 @@ Tables load(fs::path dir, const std::vector<Placement>& places) {
   tab.data.fTheElementData = d.fTheElementData_gpu;
   tab.data.fTheSBTableData = d.fTheSBTableData_gpu;
   tab.data.fTheGammaData = d.fTheGammaData_gpu;
+#endif
   tab.mapping = upload(mapping,count);
   tab.couples = count;
   std::ifstream file(dir/"wentzel.bin",std::ios::binary);
