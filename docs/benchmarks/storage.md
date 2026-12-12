@@ -4,6 +4,8 @@ The goal allows 1 PB for 1e9 events, 1 MB per event. This page says what is publ
 
 With the readout window and the electron drop the published set is 1.888 MB per event. A lossless copy with an encoding chosen per column is 1.251 MB per event, measured on the 660 files of job 63061524. Neither meets the budget.
 
+The lossless layouts of calo_cells, truth/particles and calo_clusters bring the compact copy to 1.077 MB per event (job 63069361, see `storage_vertex_clusters.md`). That figure is on two chunks without the window and the drop. The ratio with window and drop is unmeasured on these layouts: no published files with window and drop are left, and new ones need the Geant4 chain. The precision options in `storage_vertex_clusters.md` are a decision for Daniel, and none is applied.
+
 All sizes are for the repeated PU0 sample of these benchmarks: 1,024 generator events, simulated by 16 Geant4 workers with their own seeds, each file read four times by the stages. A production sample of independent events can differ.
 
 ## What the earlier figures were
