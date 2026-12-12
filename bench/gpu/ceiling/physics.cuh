@@ -42,7 +42,7 @@ struct Track {
   double nl[4];
   double safety, rinit;   // rinit: msc range at the start of the step in this volume (Urban UseSafety)
   int pdg, det, stave, layer, slice, root, nstep;
-  unsigned key, ctr;
+  unsigned key, ctr, nchild;   // nchild: secondaries made so far, part of the stream identity of each child
   int fresh;
 };
 
@@ -161,10 +161,11 @@ __device__ inline double distToBoundary(const Geo& g, const Track& t, int* side,
 }
 
 // after moving onto a boundary: next slice or stave; returns false if the track left the stacks
-__device__ inline bool cross(const Geo& g, Track& t, int side) {
+// ddIn: the direction along the depth axis with which the track reached the plane (before any scattering at the end of the step)
+__device__ inline bool cross(const Geo& g, Track& t, int side, double ddIn) {
   const Det& d = g.d[t.det];
   if (side == 0) {
-    double dd; depth(g, t, &dd);
+    const double dd = ddIn;
     if (dd > 0) { if (++t.slice == d.nslices) { t.slice = 0; ++t.layer; } }
     else { if (--t.slice < 0) { t.slice = d.nslices - 1; --t.layer; } }
     if (t.layer >= 0 && t.layer < d.nlayers) return true;
@@ -244,12 +245,16 @@ __device__ inline bool dropped(const Ctx& c, const Track& s) {
 }
 
 // Push: a functor of the scheduler that stores a new track
+__device__ inline unsigned mix(unsigned a, unsigned b, unsigned c) {  // murmur3-style finaliser of three words
+  unsigned h = a * 0xcc9e2d51u ^ (b + 0x9e3779b9u) * 0x1b873593u ^ (c + 0x85ebca6bu) * 0xc2b2ae35u;
+  h ^= h >> 16; h *= 0x85ebca6bu; h ^= h >> 13; h *= 0xc2b2ae35u; h ^= h >> 16; return h;
+}
 template <class Push>
-__device__ inline void secondary(const Ctx& c, const Track& p, int pdg, double e, const double* dir, Push& push) {
+__device__ inline void secondary(const Ctx& c, Track& p, int pdg, double e, const double* dir, Push& push) {
   Track s = p;
   s.pdg = pdg; s.e = e; s.u[0] = dir[0]; s.u[1] = dir[1]; s.u[2] = dir[2];
-  s.nl[0] = s.nl[1] = s.nl[2] = s.nl[3] = 0; s.fresh = 1; s.ctr = 0; s.nstep = 0;
-  s.key = p.key * 1664525u + p.ctr * 1013904223u + unsigned(pdg);
+  s.nl[0] = s.nl[1] = s.nl[2] = s.nl[3] = 0; s.fresh = 1; s.ctr = 0; s.nstep = 0; s.nchild = 0;
+  s.key = mix(p.key, p.ctr, ++p.nchild);   // every child of a track has its own stream
   truthRecord(c, p, pdg, e);
   if (pdg == 22) atomicAdd(&c.counts[cSecG], 1ull); else atomicAdd(&c.counts[cSecE], 1ull);
   if (dropped(c, s)) { atomicAdd(&c.counts[cDropped], 1ull); score(c, s, e); return; }
@@ -308,18 +313,23 @@ __device__ inline void stepCharged(const Ctx& c, Track& t, Push& push) {
     eloss = fmax(t.e - e1, 0.5 * tPath * dedx);  // the inverse table is coarse at its lower end
   }
   if (eloss > 1e-5 && lim != kByRange) {
-    const double e0 = 1e-5, w2 = log(2 * kMe * 1e-6), a1 = eloss * 0.4 / 2e-5;
-    double loss = 0;
-    const int p1 = r.poisson(fmin(a1, 64.0));
-    loss += p1 * 2e-5 * (a1 > 64.0 ? a1 / 64.0 : 1.0);
-    const int p3 = r.poisson(fmin(eloss * 0.6 / (e0 * 20.0), 40.0));
-    if (p3 > 16) loss += p3 * e0 * 20.0 * (1.0 + 0.2 * r.gauss());
-    else for (int i = 0; i < p3; ++i) loss += e0 / (1.0 - r.u() * (1.0 - e0 / fmin(0.1, t.e))) * (1.0 + 0.0 * w2);
-    eloss = fmin(t.e, 0.5 * eloss + 0.5 * loss * (eloss / fmax(loss, 1e-12)) * (1.0 + 0.1 * r.gauss()));
+    // Urban-like: 40% of the mean loss in excitations (Poisson number of fixed quanta) and 60% in ionisations (Poisson number
+    // of 1/E^2 transfers between e0 and emax), each scaled by its own mean, so the mean loss is kept and the spread is sampled
+    const double e0 = 1e-5, emax = fmax(fmin(0.1, t.e), 2 * e0);
+    const double m1 = fmin(eloss * 0.4 / 2e-5, 64.0);
+    const double l1 = r.poisson(m1) / m1;
+    const double meanT = e0 * emax / (emax - e0) * log(emax / e0);   // mean transfer of the 1/E^2 law
+    const double m3 = fmin(eloss * 0.6 / meanT, 40.0);
+    const int p3 = r.poisson(m3);
+    double sum3 = 0;
+    if (p3 > 16) sum3 = p3 * meanT * (1.0 + 0.2 * r.gauss());
+    else for (int i = 0; i < p3; ++i) sum3 += e0 / (1.0 - r.u() * (1.0 - e0 / emax));
+    eloss = fmin(t.e, eloss * (0.4 * l1 + 0.6 * sum3 / (m3 * meanT)));
   }
   // move
   const double beta = sqrt(t.e * (t.e + 2 * kMe)) / (t.e + kMe);
   for (int i = 0; i < 3; ++i) t.x[i] += zPath * t.u[i];
+  double ddIn; depth(*c.geo, t, &ddIn);   // the crossing below uses the direction of arrival, not the scattered one
   t.t += tPath / (beta * kC);
   t.e -= eloss;
   atomicAdd(&c.counts[lim], 1ull);
@@ -385,7 +395,7 @@ __device__ inline void stepCharged(const Ctx& c, Track& t, Push& push) {
   }
   bool gone = t.nstep < 0;
   if (!gone && lim == kByGeom) {
-    if (!cross(*c.geo, t, side)) { atomicAdd(&c.counts[cLeft], 1ull); gone = true; }
+    if (!cross(*c.geo, t, side, ddIn)) { atomicAdd(&c.counts[cLeft], 1ull); gone = true; }
     else t.fresh = 1;
   }
   const double ret = t.t - sqrt(t.x[0] * t.x[0] + t.x[1] * t.x[1] + t.x[2] * t.x[2]) / kC;
@@ -423,7 +433,11 @@ __device__ inline void stepPhoton(const Ctx& c, Track& t, Push& push) {
   while (true) {
     const Det& d = c.geo->d[t.det]; const int m = d.mat[t.slice];
     double xs[4], best = 1e300; int bp = -1;
-    for (int p = 0; p < 4; ++p) { xs[p] = at(tb.xs_g[p][m], k); if (xs[p] > 0) { const double s = t.nl[p] / xs[p]; if (s < best) { best = s; bp = p; } } }
+    for (int p = 0; p < 4; ++p) {
+      xs[p] = at(tb.xs_g[p][m], k);
+      if (p == kConv && t.e <= 2 * kMe) xs[p] = 0;   // the interpolation is positive just below the threshold
+      if (xs[p] > 0) { const double s = t.nl[p] / xs[p]; if (s < best) { best = s; bp = p; } }
+    }
     int side; double safety; const double geom = distToBoundary(*c.geo, t, &side, &safety);
     const double s = fmin(best, geom);
     for (int i = 0; i < 3; ++i) t.x[i] += s * t.u[i];
@@ -431,7 +445,8 @@ __device__ inline void stepPhoton(const Ctx& c, Track& t, Push& push) {
     for (int p = 0; p < 4; ++p) t.nl[p] -= s * xs[p];
     if (best <= geom) { lim = kByPhot + bp; break; }
     const bool walk = t.det == 0 || t.det == 1;
-    if (!cross(*c.geo, t, side)) { atomicAdd(&c.counts[cLeft], 1ull); atomicAdd(&c.counts[cEout], (unsigned long long)(t.e * 1e6 + 0.5)); t.e = 0; lim = kByGeom; break; }
+    double ddIn; depth(*c.geo, t, &ddIn);
+    if (!cross(*c.geo, t, side, ddIn)) { atomicAdd(&c.counts[cLeft], 1ull); atomicAdd(&c.counts[cEout], (unsigned long long)(t.e * 1e6 + 0.5)); t.e = 0; lim = kByGeom; break; }
     const double ret = t.t - sqrt(t.x[0] * t.x[0] + t.x[1] * t.x[1] + t.x[2] * t.x[2]) / kC;
     if (ret > kLate) { atomicAdd(&c.counts[cLate], 1ull); atomicAdd(&c.counts[cEout], (unsigned long long)(t.e * 1e6 + 0.5)); t.e = 0; lim = kByLate; break; }
     if (!walk || side != 0) { lim = kByGeom; break; }
@@ -459,7 +474,7 @@ __device__ inline void stepPhoton(const Ctx& c, Track& t, Push& push) {
       const double pn = sqrt(pe[0] * pe[0] + pe[1] * pe[1] + pe[2] * pe[2]);
       for (int i = 0; i < 3; ++i) pe[i] /= pn;
       t.e = e1; t.u[0] = nd[0]; t.u[1] = nd[1]; t.u[2] = nd[2];
-      if (te > tb.cut_e[m] * 0.0 + 1e-4) secondary(c, t, 11, te, pe, push); else score(c, t, te);
+      if (te > 1e-4) secondary(c, t, 11, te, pe, push); else score(c, t, te);   // Compton electrons above 100 eV, no cut
       if (t.e < 1e-4) { score(c, t, t.e); t.e = 0; }
     } else if (lim == kByPhot) {  // photoelectron with a Sauter-Gavrila angle
       const double te = fmax(e - tb.ebind[m], 0.0), g = 1.0 + te / kMe, beta = sqrt(1.0 - 1.0 / (g * g));
@@ -483,8 +498,13 @@ __device__ inline void stepPhoton(const Ctx& c, Track& t, Push& push) {
       const double th1 = -log(r.u() * r.u() + 1e-300) * kMe / fmax(ee + kMe, kMe), th2 = -log(r.u() * r.u() + 1e-300) * kMe / fmax(ep + kMe, kMe);
       const double ph = 2.0 * r.u();
       dirFrom(cos(fmin(th1, 3.14)), ph, t.u, d1); dirFrom(cos(fmin(th2, 3.14)), ph + 1.0, t.u, d2);
-      if (ee > 0) secondary(c, t, 11, ee, d1, push);
-      secondary(c, t, -11, ep, d2, push);
+      if (ee > kLowE) secondary(c, t, 11, ee, d1, push); else score(c, t, ee);
+      if (ep > kLowE) secondary(c, t, -11, ep, d2, push);
+      else {  // a positron made at rest annihilates there
+        score(c, t, ep);
+        double a1[3], a2[3]; dirFrom(1.0 - 2.0 * r.u(), 2.0 * r.u(), t.u, a1); a2[0] = -a1[0]; a2[1] = -a1[1]; a2[2] = -a1[2];
+        secondary(c, t, 22, kMe, a1, push); secondary(c, t, 22, kMe, a2, push);
+      }
       t.e = 0;
     } else {  // Rayleigh: form-factor-like rejection
       double cth;

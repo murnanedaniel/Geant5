@@ -115,7 +115,7 @@ __global__ void __launch_bounds__(32 * kWpb) kWarp(Ctx c, const Track* roots, un
 }
 
 // ---------------------------------------------------------------------------------------------------------- host
-struct Opt { std::string dir, mode = "showers", design = "queue", json; int events = 1 << 30, repeat = 3, K = 1, sort = 0; };
+struct Opt { std::string dir, mode = "showers", design = "queue", json; int events = 1 << 30, repeat = 3, K = 1, sort = 0, skip = 0; };
 
 static std::vector<std::string> globs(const std::string& p) {
   glob_t g; std::vector<std::string> v; if (::glob(p.c_str(), 0, nullptr, &g) == 0) for (size_t i = 0; i < g.gl_pathc; ++i) v.push_back(g.gl_pathv[i]);
@@ -153,6 +153,7 @@ int main(int argc, char** argv) {
     if (k == "--mode") o.mode = v; else if (k == "--design") o.design = v; else if (k == "--events") o.events = std::atoi(v.c_str());
     else if (k == "--repeat") o.repeat = std::atoi(v.c_str()); else if (k == "--k") o.K = std::atoi(v.c_str());
     else if (k == "--sort") o.sort = std::atoi(v.c_str()); else if (k == "--json") o.json = v;
+    else if (k == "--skip") o.skip = std::atoi(v.c_str());
     else { std::fprintf(stderr, "unknown option %s\n", k.c_str()); return 1; }
   }
   Tables tb; buildTables(tb); Geo geo; buildGeo(geo);
@@ -160,7 +161,9 @@ int main(int argc, char** argv) {
   std::vector<Track> roots, stepsE, stepsG; long events = 0, unplaced = 0, recSteps = 0, kinds[5] = {}, reentries = 0;
   double recEdepSens = 0;
   const bool stepsMode = o.mode == "steps";
+  int fileIndex = -1;
   for (const std::string& tf : globs(o.dir + "/tracks_*.bin")) {
+    if (++fileIndex < o.skip) continue;   // one event per file in the record: --skip leaves out the first files
     if (events >= o.events) break;
     const std::string key = tf.substr(tf.rfind("tracks_") + 7);
     std::vector<TrackRec> T = readAll<TrackRec>(tf);
@@ -213,6 +216,14 @@ int main(int argc, char** argv) {
   unsigned lost = 0; unsigned long long spills = 0, truthN = 0; double cellSum = 0; long launches = 0;
   auto reset = [&]() { CK(cudaMemset(dCounts, 0, 8 * cCounts)); CK(cudaMemset(dNTruth, 0, 8)); CK(cudaMemset(dCtl, 0, 64)); CK(cudaMemset(dCells, 0, sizeof(double) * (cellMask + 1ull))); };
   cudaEvent_t a, b; CK(cudaEventCreate(&a)); CK(cudaEventCreate(&b));
+  // per repetition: its own time, its own counters, its own rate; losses summed over repetitions
+  std::vector<double> rates; std::vector<unsigned long long> repSteps; unsigned lostAll = 0;
+  auto rep = [&](float t) {
+    std::vector<unsigned long long> cn(cCounts); CK(cudaMemcpy(cn.data(), dCounts, 8 * cCounts, cudaMemcpyDeviceToHost));
+    unsigned ct[16]; CK(cudaMemcpy(ct, dCtl, 64, cudaMemcpyDeviceToHost));
+    const unsigned long long st = cn[cStepsE] + cn[cStepsG];
+    ms.push_back(t); rates.push_back(st / (t * 1e-3)); repSteps.push_back(st); lostAll += ct[2];
+  };
   if (stepsMode) {
     Track *dE, *dG; CK(cudaMalloc(&dE, sizeof(Track) * std::max<size_t>(1, stepsE.size()))); CK(cudaMalloc(&dG, sizeof(Track) * std::max<size_t>(1, stepsG.size())));
     CK(cudaMemcpy(dE, stepsE.data(), sizeof(Track) * stepsE.size(), cudaMemcpyHostToDevice)); CK(cudaMemcpy(dG, stepsG.data(), sizeof(Track) * stepsG.size(), cudaMemcpyHostToDevice));
@@ -221,7 +232,7 @@ int main(int argc, char** argv) {
       if (stepsE.size()) kSteps<0><<<(stepsE.size() + 127) / 128, 128>>>(c, dE, int(stepsE.size()));
       if (stepsG.size()) kSteps<1><<<(stepsG.size() + 127) / 128, 128>>>(c, dG, int(stepsG.size()));
       CK(cudaEventRecord(b)); CK(cudaEventSynchronize(b)); CK(cudaGetLastError());
-      float t; CK(cudaEventElapsedTime(&t, a, b)); if (r) ms.push_back(t);  // the first run warms up
+      float t; CK(cudaEventElapsedTime(&t, a, b)); if (r) rep(t);  // the first run warms up
     }
   } else if (o.design == "queue") {
     const size_t cap = roots.size() * 4 + (1u << 22);
@@ -253,7 +264,7 @@ int main(int argc, char** argv) {
         cur = 0; ++it;
       }
       CK(cudaEventRecord(b)); CK(cudaEventSynchronize(b)); CK(cudaGetLastError());
-      float t; CK(cudaEventElapsedTime(&t, a, b)); if (r) ms.push_back(t);
+      float t; CK(cudaEventElapsedTime(&t, a, b)); if (r) rep(t);
     }
     launches /= (o.repeat + 1);
   } else {
@@ -277,7 +288,7 @@ int main(int argc, char** argv) {
         if (n) CK(cudaMemcpy(dRoots, dOver, sizeof(Track) * n, cudaMemcpyDeviceToDevice));
       }
       CK(cudaEventRecord(b)); CK(cudaEventSynchronize(b)); CK(cudaGetLastError());
-      float t; CK(cudaEventElapsedTime(&t, a, b)); if (r) ms.push_back(t);
+      float t; CK(cudaEventElapsedTime(&t, a, b)); if (r) rep(t);
     }
     launches /= (o.repeat + 1);
   }
@@ -286,13 +297,15 @@ int main(int argc, char** argv) {
   CK(cudaMemcpy(&truthN, dNTruth, 8, cudaMemcpyDeviceToHost));
   { std::vector<double> cells(cellMask + 1ull); CK(cudaMemcpy(cells.data(), dCells, sizeof(double) * cells.size(), cudaMemcpyDeviceToHost)); for (double x : cells) cellSum += x; }
   std::sort(ms.begin(), ms.end()); const double med = ms[ms.size() / 2];
+  std::vector<double> rs = rates; std::sort(rs.begin(), rs.end());
+  const unsigned long long stMin = *std::min_element(repSteps.begin(), repSteps.end()), stMax = *std::max_element(repSteps.begin(), repSteps.end());
   const unsigned long long steps = counts[cStepsE] + counts[cStepsG];
   const char* lim[kLimits] = {"ioni", "brem", "annih", "stepfn", "msc", "user", "range", "geom", "phot", "compt", "conv", "rayl", "late"};
   std::string js = "{\n";
   char buf[512];
   auto add = [&](const char* k, double v, const char* f = "%.6g") { char nb[600]; std::snprintf(nb, sizeof nb, "  \"%s\": ", k); js += nb; std::snprintf(nb, sizeof nb, f, v); js += nb; js += ",\n"; };
   js += "  \"device\": \"" + std::string(prop.name) + "\",\n  \"mode\": \"" + o.mode + "\",\n  \"design\": \"" + (stepsMode ? std::string("steps") : o.design) + "\",\n";
-  add("events", events, "%.0f"); add("K", o.K, "%.0f"); add("sort_every", o.sort, "%.0f"); add("repeats", double(ms.size()), "%.0f");
+  add("events", events, "%.0f"); add("skip", o.skip, "%.0f"); add("K", o.K, "%.0f"); add("sort_every", o.sort, "%.0f"); add("repeats", double(ms.size()), "%.0f");
   add("recorded_steps", recSteps, "%.0f"); add("recorded_sensitive_edep_MeV", recEdepSens);
   add("inputs", double(stepsMode ? stepsE.size() + stepsG.size() : roots.size()), "%.0f"); add("unplaced_inputs", unplaced, "%.0f"); add("reentries_skipped", reentries, "%.0f");
   for (int k = 0; k < 5; ++k) { std::snprintf(buf, sizeof buf, "track_kind_%d", k); add(buf, kinds[k], "%.0f"); }
@@ -304,7 +317,8 @@ int main(int argc, char** argv) {
   add("truth_records", double(truthN), "%.0f"); add("lost_tracks", lost, "%.0f"); add("spills", double(spills), "%.0f"); add("launches", double(launches), "%.0f");
   add("scored_edep_MeV", cellSum); add("deposited_MeV", counts[cEdep] * 1e-6); add("left_or_cut_MeV", counts[cEout] * 1e-6);
   { double e0 = 0, me = 0; for (auto& t : roots) { e0 += t.e; if (t.pdg == -11) me += 2 * kMe; } add("root_energy_MeV", e0); add("root_energy_plus_positron_mass_MeV", e0 + me); }
-  add("steps_per_s", steps / (med * 1e-3));
+  add("steps_per_s", rs[rs.size() / 2]); add("steps_per_s_min", rs.front()); add("steps_per_s_max", rs.back());
+  add("steps_min_over_repeats", double(stMin), "%.0f"); add("steps_max_over_repeats", double(stMax), "%.0f"); add("lost_all_repeats", lostAll, "%.0f");
   add("gpu_ms_per_event", med / events);
   js += "  \"node_ms_per_event_4gpu\": "; std::snprintf(buf, sizeof buf, "%.6g\n}\n", med / events / 4.0); js += buf;
   std::fputs(js.c_str(), stdout);
