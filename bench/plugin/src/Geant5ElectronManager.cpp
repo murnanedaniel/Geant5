@@ -65,6 +65,8 @@
 #include <G4VEmModel.hh>
 #include <G4VEmProcess.hh>
 #include <G4VMultipleScattering.hh>
+#include <G4VMscModel.hh>
+#include <G4EmParameters.hh>
 #include <G4VEnergyLossProcess.hh>
 #include <G4PhysicsVector.hh>
 #include <G4PhysicsTable.hh>
@@ -85,6 +87,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <mutex>
 #include <string>
@@ -97,7 +100,7 @@ bool g5_slab_info(const G4LogicalVolume* lv, G5SlabInfo& info);   // Geant5SlabW
 
 namespace {
   enum Mode { Stock = 0, Lean = 1, Shadow = 2, Census = 3 };
-  struct Settings { int mode = Lean; std::string trace, programmes; };
+  struct Settings { int mode = Lean; std::string trace, programmes, fault; long faultStep = 0; };
   Settings& settings() { static Settings s; return s; }
 
   constexpr double kNuclear = 100 * CLHEP::MeV;   // G4ElectroNuclearCrossSection: zero up to here
@@ -137,6 +140,7 @@ namespace {
   struct CensusData {
     std::unordered_map<std::uint64_t, CensusPath> paths;
     long ties[NTie][kBuckets]{}, single = 0, unknownGeometry = 0;
+    long lookups[6]{};   // steps checked, DEDX twice, inverse range twice, inverse range three times, end mean free path twice, no lookup shared
     void tie(int what, double m) {
       int b = 0;
       if (m > 0) b = std::max(1, std::min(kBuckets - 1, int(std::floor(std::log10(m))) + 18));
@@ -153,6 +157,7 @@ namespace {
         for (auto& [k, p] : d->paths) { s.paths[k].steps += p.steps; s.paths[k].ticks += p.ticks; }
         for (int i = 0; i < NTie; ++i) for (int b = 0; b < kBuckets; ++b) s.ties[i][b] += d->ties[i][b];
         s.single += d->single; s.unknownGeometry += d->unknownGeometry;
+        for (int i = 0; i < 6; ++i) s.lookups[i] += d->lookups[i];
       }
       for (auto& [k, p] : s.paths)
         std::printf("G5_EM_CENSUS path kind=%d region=%d status=%d defined_by=%d asked=0x%x boundary=%d secondaries=%d alive=%d first=%d high=%d steps=%ld ticks=%lld\n",
@@ -164,6 +169,8 @@ namespace {
         std::printf("\n");
       }
       std::printf("G5_EM_CENSUS single_proposal=%ld geometry_not_known=%ld\n", s.single, s.unknownGeometry);
+      std::printf("G5_EM_CENSUS lookups steps=%ld dedx_twice=%ld inverse_range_twice=%ld inverse_range_three_times=%ld end_mean_free_path_twice=%ld none_shared=%ld\n",
+                  s.lookups[0], s.lookups[1], s.lookups[2], s.lookups[3], s.lookups[4], s.lookups[5]);
     }
   };
   CensusAll& censusAll() { static CensusAll c; return c; }
@@ -173,10 +180,24 @@ namespace {
     static double width(const G4PhysicsVector* v) { return 1.0 / v->*(&BinPeek::invdBin); }
   };
 
+  // With --electron-trace: how often the traced steps reach the cases a replay test has to cover, and the fault put in (G5_TRACE_FAULT)
+  enum Cover { CoverSteps = 0, CoverPositron, CoverAtRest, CoverAnnihilation, CoverWorld, CoverBelowNuclear, CoverUserLimits, CoverBoundary, CoverBrem, CoverIoni, CoverMsc, CoverSecondaries, CoverFault, NCover };
+  struct Coverage {
+    std::atomic<long> n[NCover]{};
+    void report() const {
+      static const char* const name[NCover] = {"steps", "positron", "at_rest", "annihilation", "world_exit", "crossed_100MeV", "user_limits", "boundary", "eBrem", "eIoni", "msc",
+                                               "with_secondaries", "faults_applied"};
+      std::printf("G5_TRACE_COVERAGE");
+      for (int i = 0; i < NCover; ++i) std::printf(" %s=%ld", name[i], n[i].load());
+      std::printf("\n");
+    }
+  };
+  Coverage& coverage() { static Coverage c; return c; }
+
   struct Counters {
     std::atomic<long> tracks[2]{}, steps[2]{}, rest[2]{}, asked[2]{}, left[2]{};
     std::atomic<bool> used{false};
-    Counters() { shadowCounts(); censusAll(); }   // made first, so that they still exist in the destructor
+    Counters() { shadowCounts(); censusAll(); coverage(); }   // made first, so that they still exist in the destructor
     ~Counters() {
       if (!used) return;
       const char* name[2] = {"e-", "e+"};
@@ -185,6 +206,7 @@ namespace {
                     settings().mode == Lean ? "lean" : settings().mode == Shadow ? "shadow" : settings().mode == Census ? "census" : "stock", tracks[i].load(), steps[i].load(), rest[i].load(), asked[i].load(), left[i].load());
       if (settings().mode == Shadow) shadowCounts().report();
       if (settings().mode == Census) censusAll().report();
+      if (!settings().trace.empty()) coverage().report();
     }
   };
   Counters& counters() { static Counters c; return c; }
@@ -269,9 +291,11 @@ namespace {
     std::vector<G4VProcess*> m_lengthAlong, m_doAlong;
     G4VProcess* m_transport = nullptr;
     FILE* m_trace = nullptr;
+    long m_traced = 0;                    // steps traced by this thread, for G5_TRACE_FAULT
     long m_asked = 0, m_left = 0;
     CensusData* m_census = nullptr;       // mode Census
     G4VEnergyLossProcess* m_ionisation = nullptr;
+    double m_dtrl = 0, m_linLoss = 0, m_lowest = 0;   // census: msc model dtrl, linear loss limit, lowest energy of e- and e+
     const G4Region* m_lastRegion = nullptr;
     int m_lastRegionCode = 0;
     Prog* m_prog = nullptr;               // mode Census with --electron-programmes
@@ -356,7 +380,7 @@ namespace {
           rest += status == fStopButAlive;
           if (m_prog) { m_prog->flush(); m_prog->restTicks[m_prog->train ? 0 : 1] += double(tick() - t0); }
         }
-        if (m_trace) trace(em, track, step);
+        if (m_trace) { if (!settings().fault.empty() && ++m_traced == settings().faultStep) fault(track); trace(em, track, step); }
       }
       if (m_prog) m_prog->flush();
       pm->EndTracking();
@@ -442,6 +466,14 @@ namespace {
       for (G4int i = 0; i < G4int(la.size()); ++i) {
         if (la[i] == nullptr || da[i] == nullptr) fail("g5e002", "a continuous process is inactive");
         m_lengthAlong.push_back(la[i]);
+        if (auto* m = dynamic_cast<G4VMultipleScattering*>(la[i]); m && m->EmModel(0)) {
+          struct MscPeek : G4VMscModel { static G4double G4VMscModel::* range_factor() { return &MscPeek::dtrl; } };
+          m_dtrl = m->EmModel(0)->*MscPeek::range_factor();
+          m_linLoss = G4EmParameters::Instance()->LinearLossLimit();
+          m_lowest = G4EmParameters::Instance()->LowestElectronEnergy();
+          if (!printed[m_kind]) std::printf("G5_ELECTRON_MANAGER %s msc model %s dtrl=%g linear_loss_limit=%g lowest=%g MeV\n", m_kind ? "e+" : "e-",
+                                            m->EmModel(0)->GetName().c_str(), m_dtrl, m_linLoss, m_lowest / CLHEP::MeV);
+        }
         m_doAlong.push_back(da[i]);
       }
       if (m_lengthAlong.empty() || m_lengthAlong.back() != m_transport) fail("g5e002", "Transportation is not the last to limit the step");
@@ -502,7 +534,7 @@ namespace {
       [[maybe_unused]] double first = DBL_MAX, second = DBL_MAX, physics = DBL_MAX;
       [[maybe_unused]] unsigned askedMask = 0;
       [[maybe_unused]] std::size_t secondariesBefore = 0;
-      if constexpr (kCensus) { t0 = __rdtsc(); secondariesBefore = secondaries->size(); }
+      if constexpr (kCensus) { t0 = tick(); secondariesBefore = secondaries->size(); }
       step->CopyPostToPreStepPoint();
       step->ResetTotalEnergyDeposit();
       track->SetTouchableHandle(track->GetNextTouchableHandle());
@@ -629,6 +661,30 @@ namespace {
       return made;
     }
 
+    // Census: which lookups of the step are made twice with the same arguments, from G4UrbanMscModel::ComputeGeomPathLength and
+    // SampleScattering and G4VEnergyLossProcess::AlongStepDoIt (Geant4 11.3.2). Steps limited by geometry are left out of the geometric
+    // path, because its true length was longer before the limit. The range and stopping power are read from the tables without changing a cache.
+    void lookups(CensusData& c, const G4Step* step) const {
+      const G4StepPoint* pre = step->GetPreStepPoint();
+      if (!m_ionisation || !m_ionisation->RangeTableForLoss() || !m_ionisation->DEDXTable() || m_dtrl <= 0 || !pre->GetMaterialCutsCouple()) return;
+      const double e = pre->GetKineticEnergy();
+      if (e <= m_lowest) return;
+      const std::size_t ci = pre->GetMaterialCutsCouple()->GetIndex();
+      const double le = std::log(e);
+      const double r = (*m_ionisation->RangeTableForLoss())[ci]->LogVectorValue(e, le);
+      const double t = step->GetStepLength();
+      ++c.lookups[0];
+      if (!(t < r) || !(t > 0.01 * r)) { ++c.lookups[5]; return; }
+      const bool geometry = step->GetPostStepPoint()->GetStepStatus() == fGeomBoundary;
+      const double eloss = t * (*m_ionisation->DEDXTable())[ci]->LogVectorValue(e, le);
+      const bool longMsc = t > r * m_dtrl, longLoss = eloss > e * m_linLoss;
+      const bool geomPath = !geometry && longMsc && e >= pre->GetMass() && r - t >= 0.01 * r;
+      if (!longMsc) ++c.lookups[1];                                         // msc and ionisation both take the stopping power at the start
+      else if (longLoss) ++c.lookups[geomPath ? 3 : 2];                      // inverse range of the same range in msc, ionisation (and the geometric path)
+      if (geomPath) ++c.lookups[4];                                          // transport mean free path at the same end energy, twice in msc
+      if (longMsc && !longLoss && !geomPath) ++c.lookups[5];
+    }
+
     // Census: the decisions before the step is made. physics is the step length before Transportation, x its answer, safety the safety.
     void census(const G4Track* track, double physics, double x, double safety, double first, double second) {
       CensusData& c = *m_census;
@@ -643,7 +699,7 @@ namespace {
       }
     }
     void censusEnd(const G4Track* track, const G4Step* step, const G4VPhysicalVolume* volume, std::uint64_t t0, unsigned asked, bool made) {
-      const std::uint64_t t1 = __rdtsc();
+      const std::uint64_t t1 = tick();
       CensusData& c = *m_census;
       const G4StepPoint* post = step->GetPostStepPoint();
       if (m_ionisation && m_ionisation->RangeTableForLoss() && track->GetKineticEnergy() > 0) {
@@ -662,6 +718,7 @@ namespace {
         | std::uint64_t(by ? by->GetProcessSubType() & 4095 : 4095) << 7 | std::uint64_t(asked & 255) << 19
         | std::uint64_t(post->GetStepStatus() == fGeomBoundary) << 27 | std::uint64_t(made) << 28 | std::uint64_t(track->GetTrackStatus() == fAlive) << 29
         | std::uint64_t(track->GetCurrentStepNumber() == 1) << 30 | std::uint64_t(step->GetPreStepPoint()->GetKineticEnergy() > 100 * CLHEP::MeV) << 31;
+      lookups(c, step);
       CensusPath& p = c.paths[key];
       ++p.steps;
       p.ticks += t1 - t0;
@@ -734,6 +791,33 @@ namespace {
       if (p.n == kChunk) p.flush();
     }
 
+    // G5_TRACE_FAULT=<kind>:<n> (tests of the replay only): change one thing after the n-th traced step of a thread, before it is written.
+    //   energy: the kinetic energy of the track one ulp up; random: one extra number from the engine; lambda: the interaction lengths left
+    //   of the first discrete process that has some, one ulp up. Prints what it changed, so that a test can see the fault took place.
+    struct ProcessPeek : G4VProcess { static G4double G4VProcess::* left() { return &ProcessPeek::theNumberOfInteractionLengthLeft; } };
+    void fault(G4Track* track) {
+      const std::string& k = settings().fault;
+      if (k == "energy") {
+        const double a = track->GetKineticEnergy(), b = std::nextafter(a, DBL_MAX);
+        track->SetKineticEnergy(b);
+        std::printf("G5_TRACE_FAULT energy step=%ld before=%a after=%a\n", m_traced, a, b);
+      } else if (k == "random") {
+        const std::vector<unsigned long> a = G4Random::getTheEngine()->put();
+        const double x = G4UniformRand();
+        std::printf("G5_TRACE_FAULT random step=%ld drawn=%a engine_changed=%d\n", m_traced, x, int(a != G4Random::getTheEngine()->put()));
+      } else if (k == "lambda") {
+        for (Discrete& d : m_discrete) {
+          G4double& v = d.process->*ProcessPeek::left();
+          if (v > 0 && v < DBL_MAX) {
+            const double a = v; v = std::nextafter(a, DBL_MAX);
+            std::printf("G5_TRACE_FAULT lambda step=%ld process=%s before=%a after=%a\n", m_traced, d.process->GetProcessName().c_str(), a, v);
+            break;
+          }
+        }
+      } else fail("g5e008", "unknown G5_TRACE_FAULT " + k);
+      coverage().n[CoverFault].fetch_add(1, std::memory_order_relaxed);
+    }
+
     void trace(G4EventManager* em, const G4Track* track, const G4Step* step) {
       const G4StepPoint* post = step->GetPostStepPoint();
       const G4VPhysicalVolume* next = track->GetNextVolume();
@@ -749,14 +833,41 @@ namespace {
         h.add(p->GetVelocity()); h.word(p->GetStepStatus()); h.word(p->GetMaterial() ? p->GetMaterial()->GetIndex() : ~0UL);
         h.word(p->GetProcessDefinedStep() ? std::uint64_t(p->GetProcessDefinedStep()->GetProcessSubType()) : ~0UL);
         h.word(p->GetSensitiveDetector() != nullptr);
+        h.word(p->GetMaterialCutsCouple() ? std::uint64_t(p->GetMaterialCutsCouple()->GetIndex()) : ~0UL);
+        h.add(p->GetCharge()); h.add(p->GetMass()); h.add(p->GetWeight()); h.add(p->GetLocalTime()); h.add(p->GetProperTime()); h.add(p->GetPolarization());
+        if (const G4VTouchable* t = p->GetTouchable()) {
+          const G4int depth = t->GetHistoryDepth();
+          h.word(std::uint64_t(depth));
+          for (G4int d = 0; d <= depth; ++d) { h.word(std::uint64_t(std::int64_t(t->GetReplicaNumber(d)))); h.word(std::uint64_t(t->GetVolume(d) ? t->GetVolume(d)->GetInstanceID() : -1)); }
+        }
       }
+      h.word(std::uint64_t(step->GetControlFlag()));
+      h.add(track->GetDynamicParticle()->GetCharge()); h.add(track->GetDynamicParticle()->GetMass());
+      for (const Discrete& d : m_discrete) { h.add(d.process->GetNumberOfInteractionLengthLeft()); h.add(d.process->GetCurrentInteractionLength()); }
       h.add(step->GetTotalEnergyDeposit()); h.add(step->GetNonIonizingEnergyDeposit());
       h.word(step->IsFirstStepInVolume()); h.word(step->IsLastStepInVolume());
       for (const G4Track* s : *step->GetSecondaryInCurrentStep()) {
         h.add(s->GetPosition()); h.add(s->GetMomentumDirection()); h.add(s->GetKineticEnergy()); h.add(s->GetGlobalTime());
         h.word(s->GetTrackStatus()); h.word(std::uint64_t(s->GetDefinition()->GetPDGEncoding()));
         h.word(s->GetCreatorProcess() ? std::uint64_t(s->GetCreatorProcess()->GetProcessSubType()) : ~0UL);
+        h.word(std::uint64_t(s->GetParentID())); h.add(s->GetWeight()); h.add(s->GetPolarization());
       }
+      Coverage& c = coverage();
+      const G4StepPoint* pre = step->GetPreStepPoint();
+      const G4VProcess* by = post->GetProcessDefinedStep();
+      const int sub = by ? by->GetProcessSubType() : -1;
+      c.n[CoverSteps].fetch_add(1, std::memory_order_relaxed);
+      if (m_kind) c.n[CoverPositron].fetch_add(1, std::memory_order_relaxed);
+      if (post->GetStepStatus() == fAtRestDoItProc) c.n[CoverAtRest].fetch_add(1, std::memory_order_relaxed);
+      if (sub == 5) c.n[CoverAnnihilation].fetch_add(1, std::memory_order_relaxed);
+      if (post->GetStepStatus() == fWorldBoundary) c.n[CoverWorld].fetch_add(1, std::memory_order_relaxed);
+      if (pre->GetKineticEnergy() >= kNuclear && post->GetKineticEnergy() < kNuclear) c.n[CoverBelowNuclear].fetch_add(1, std::memory_order_relaxed);
+      if (pre->GetPhysicalVolume() && pre->GetPhysicalVolume()->GetLogicalVolume()->GetUserLimits()) c.n[CoverUserLimits].fetch_add(1, std::memory_order_relaxed);
+      if (post->GetStepStatus() == fGeomBoundary) c.n[CoverBoundary].fetch_add(1, std::memory_order_relaxed);
+      if (sub == 3) c.n[CoverBrem].fetch_add(1, std::memory_order_relaxed);
+      if (sub == 2) c.n[CoverIoni].fetch_add(1, std::memory_order_relaxed);
+      if (sub == 10) c.n[CoverMsc].fetch_add(1, std::memory_order_relaxed);
+      if (!step->GetSecondaryInCurrentStep()->empty()) c.n[CoverSecondaries].fetch_add(1, std::memory_order_relaxed);
       for (unsigned long x : G4Random::getTheEngine()->put()) h.word(x);
       r.hash = h.h;
       std::fwrite(&r, sizeof r, 1, m_trace);
@@ -770,6 +881,12 @@ extern "C" void g5_electron_programmes(const char* dir) { settings().programmes 
 extern "C" void g5_electron_manager(int mode, const char* trace) {
   settings().mode = mode;
   settings().trace = trace ? trace : "";
+  if (const char* f = std::getenv("G5_TRACE_FAULT"); f && trace) {   // kind:step, tests of the replay only
+    const std::string s = f;
+    const auto c = s.find(':');
+    settings().fault = s.substr(0, c);
+    settings().faultStep = c == std::string::npos ? 1000 : std::atol(s.c_str() + c + 1);
+  }
 }
 
 class G5ElectronManagerPhysics : public G4VPhysicsConstructor {

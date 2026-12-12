@@ -46,16 +46,18 @@ same() { # same <tag> <tag> <events>
 
 b="$(name "${S_TAR:?}")"; sha256sum "$S_TAR" "${S_MT_TAR:?}" "${S_PROFILE:?}" "${G5_INPUT:?}" > "$res/inputs.sha256"; bad=0
 events="${S_EVENTS:-64}" n=$((${S_EVENTS:-64} / procs))
-B="${S_BUILD:-/tmp/g5build}"; [ ! -e "$B/bo-pgo2-plugin" ] || stop "$B/bo-pgo2-plugin is left from an earlier run"
-mkdir -p "$B" && tar -xf "$S_PROFILE" -C "$B" --wildcards 'bo-pgo2-plugin/*' || stop "profile"
+B="${S_BUILD:-/tmp/g5build}"; pb="$(tar -tf "$S_PROFILE" | cut -d/ -f1 | sort -u | grep -- "-plugin$")"   # the build directory of the plugin in the profile
+[ -n "$pb" ] || stop "no plugin in $S_PROFILE"; [ ! -e "$B/$pb" ] || stop "$B/$pb is left from an earlier run"
+mkdir -p "$B" && tar -xf "$S_PROFILE" -C "$B" --wildcards "$pb/*" || stop "profile"
 ( export G5_CXX_FLAGS="-march=x86-64 -mtune=generic -fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt -fprofile-use -fprofile-correction -Wmissing-profile -Wno-error=coverage-mismatch" \
-      G5_LD_FLAGS="-Wl,-Bsymbolic-functions" G5_CMAKE_EXTRA="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON" G5_PLUGIN_BUILD_DIR="$B/bo-pgo2-plugin"
+      G5_LD_FLAGS="-Wl,-Bsymbolic-functions" G5_CMAKE_EXTRA="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON" G5_PLUGIN_BUILD_DIR="$B/$pb"
   inimage "$here/bench/plugin/build.sh" "$res/plugin" ) > "$res/build_plugin.log" 2>&1 || stop "plugin"
 stamp "plugin built, mismatch warnings: $(grep -c "coverage-mismatch\]" "$res/build_plugin.log")"
 tar -xf "$S_TAR" -C "$I" && tar -xf "$S_MT_TAR" -C "$I" || stop "unpacking"
 common=(--input "$G5_INPUT" --seed 118701 --keep-output)
 pool official "$n" "${common[@]}" "${official[@]}"; fingerprint official
 pool prog "$n" "${common[@]}" "${official[@]}" "--steering-arg=--electron-manager" "--steering-arg=census" "--steering-arg=--electron-programmes" "--steering-arg=$scr/prog_out"; fingerprint prog; same official prog "$events"
+grep -h "G5_EM_CENSUS\|G5_ELECTRON_MANAGER" "$scr/prog"/w*/log.txt | gzip > "$res/census.txt.gz"
 grep -h "G5_PROGRAMMES" "$scr/prog"/w*/log.txt > "$res/programmes.txt"; [ "$(grep -c "G5_PROGRAMMES e-" "$res/programmes.txt")" -ge "$procs" ] || stop "no census lines"
 inimage python3 "$here/bench/gate/programmes_bound.py" "$res" "$scr/prog_out" --json "$res/bound.json" > "$res/bound.txt" 2>&1 || stop "bound: $(tail -1 "$res/bound.txt")"
 cat "$res/bound.txt"

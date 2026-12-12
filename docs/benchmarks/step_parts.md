@@ -106,6 +106,17 @@ Almost all of the geometry ties are below 1e-12: the end on the surface and the 
 
 Low precision with a certified decision saves only work whose result feeds a comparison and nothing else. In an e- and e+ step the proposals feed more than the competition. The winning length becomes the step. The cross section behind each losing proposal sets its mean free path, which takes the number of interaction lengths left down at the next step. These have to stay in double precision for the output to stay identical, so certified decisions leave nothing of size to save in these steps, even though more than 99.99% of the competitions, safety tests and bins are far from a tie at 1e-5.
 
-## Next
+## Prototype of the specialised step
 
-The design of the specialised step, with a step-by-step replay test against the lean step, goes to Astra 6.3 before any code.
+Approved by the coordinator on 2026-12-11 after a review by Astra 6.3 (`/pscratch/sd/d/danieltm/geant5_wp10/astra_ep_out.md`). Written before any timing job.
+
+The steps:
+
+1. The census mode against the official options bit for bit (`bench/jobs/programmes_node.sh`), with the census again: regions with ECal or HCal anywhere in the name, fenced time stamps, and a count of the lookups that msc and ionisation make with the same arguments in one step.
+2. Tests of the replay (`bench/jobs/trace_tests_node.sh`). The trace now also hashes the couple, the touchable history with copy numbers, the step control flag, charge, mass, weight, local and proper time and polarisation of both step points, the interaction lengths left of every discrete process, and the parent and weight of the secondaries. Two lean runs have to give equal records. Three faults at a fixed step have to be refused at that step: the kinetic energy one ulp up, one extra random number, and the interaction lengths left of a process one ulp up. Each fault has to print that it changed something. The traced steps have to reach positrons, steps at rest, annihilation, the 100 MeV limit from above, boundaries, bremsstrahlung, ionisation, msc and secondaries.
+3. A specialised step in the plugin only, with no change to Geant4. Guards: the left-out flags of the track, the exact classes and order of the processes, no user limits. It calls the processes directly, keeps the particle changes, and covers the most frequent path first: e- in the calorimeters, step limited by msc, track alive. Then the replay against the lean step, 256 golden events and 4,096 new ones, and timing side by side.
+4. The rule below.
+
+Prediction: the first path saves 0.1 to 0.4 node-ms per event. Over all paths that pass the guards, which hold 73.8% of the time of e- and e+ steps, that would be 0.3 to 1.2 node-ms.
+
+Stop rule (Astra 6.3): stop this approach if the first path saves less than 0.25 node-ms per event, or if the saving scaled to all paths that pass the guards is less than 1 node-ms. The scaling multiplies the measured saving by the time of those paths over the time of the first path in the census. The saving counts only with identical output first, and in timing pools on two nodes, side by side in both orders. A lookup shared through a Geant4 hook and a rewrite of the particle changes come back to the coordinator after step 4. Each would need a new official build and compiler profile.
