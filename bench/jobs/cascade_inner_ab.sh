@@ -20,7 +20,8 @@ unset G5_PLUGIN_PATH G5_PRELOAD G5_STEERING_ARGS G5_DD4HEP_PREFIX; export G5_REP
 : "${T_TAR:?}" "${T_PROFILE:?}" "${T_PLUGIN:?}" "${C_MT_TAR:?}" "${G5_SOURCES:?}" "${G5_INPUT:?}" "${STEP1_SUMS:?}"
 NT="${I_TIMED:-5}"; NPAIRS="${I_PAIRS:-20}"
 stop() { stamp "STOPPED: $*"; stamp "STOPPED: $*" >&2; exit 1; }  # not tee /dev/stderr: it reopens and truncates the job log
-export LC_ALL=C   # sort, comm and the Python lists must share one order
+# sort, comm and the Python lists must share one (bytewise) order; only there, since podman-hpc fails under LC_ALL=C
+sort() { LC_ALL=C command sort "$@"; }; comm() { LC_ALL=C command comm "$@"; }
 tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
 I=/tmp/g5install S=/tmp/g5src B=/tmp/g5build NEW=bo-pgo3 ARMS=/tmp/g5arms
 for p in $S/$NEW-g4 $B/$NEW-g4 $I/$NEW-g4 $ARMS; do [ ! -e "$p" ] || stop "$p is left from an earlier run"; done
