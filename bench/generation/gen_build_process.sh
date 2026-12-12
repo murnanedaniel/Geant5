@@ -146,6 +146,11 @@ flags)
         python3 "$here/real/apply_helreuse.py" madgraph_process || { mark "helreuse not applied"; exit 1; }
         mark "helreuse applied to $(grep -c . madgraph_process/helreuse.json) lines of helreuse.json"
     fi
+    # G5_BSFCOUNT=1 applies bsf/count_patch.py (counters and timers of the colour-linked Born, generation_colour_born.md).
+    if [ "${G5_BSFCOUNT:-0}" = 1 ]; then
+        bsf=$(python3 "$here/bsf/count_patch.py" madgraph_process) || { mark "bsf counters not applied"; exit 1; }
+        mark "$bsf"
+    fi
     n0=$(ls madgraph_process/SubProcesses/P*/GF*/mint_grids | wc -l)
     # make does not rebuild an object when only the flags change: remove what was compiled in the process. The
     # two copied loop libraries stay.
