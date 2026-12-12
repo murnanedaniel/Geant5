@@ -44,7 +44,7 @@ other rows are imported from earlier ColliderML studies, with the timing convent
 | Geant4, the same with a compiler profile trained on these options, a profile for the benchmark plugin too, and the constant field in the solenoid | 89.3 | measured, bit-identical to a reference in the same job: the build and options of the row above with a newer benchmark plugin (1,024 new events, 16 x 16 on the seeding patch and one thread) | 40,302 events per node-hour, mean of two long runs on two nodes, 76 GiB summed RSS; that reference in the same jobs 94.1 ([page](benchmarks/retrained_profile.md)) |
 | Geant4, the same with events handed out to the threads one at a time | 87.6 | measured, bit-identical to the row above (2,048 new events at 16 x 16 on the seeding patch) | 41,077 events per node-hour, mean of two long runs on two nodes, 76 GiB summed RSS; the row above repeated in the same jobs 89.0 ([page](benchmarks/single_events.md)) |
 | Geant4, the same with the electron drop of decision 0012 and a compiler profile trained with it | 83.6 | measured, accepted under decision [0012](decisions/0012-dropped-electrons.md); bit-identical to the reference of that decision (1,024 events of run 1187), and the same build without the drop bit-identical to the row above (1,024 new events, 16 x 16 on the seeding patch and one thread). The output is not identical to stock | 43,056 events per node-hour, mean of two long runs on two nodes, 75 GiB summed RSS; the row above repeated in the same jobs 88.4 ([page](benchmarks/drop_profile.md)) |
-| Geant4, the same with EDM4hep output written in closed chunks of 512 events (DD4hep patch `edm4hep-output-chunks`, `--events-per-file 512`) | 82.4 | measured side by side; the merged chunks are bit-identical to the official files (1,280 and 256 events), all 10 published tables byte-identical, and the patched DD4hep with `EventsPerFile` 0 bit-identical to the official one (512 events). The figure is 83.6 less the mean saving of three nodes, 1.18 (range 0.97 to 1.50) | jobs 63058764, 63058765 and 63069037; the saving is in start-up, exit and idle time ([page](benchmarks/chunked_output.md#decision)) |
+| Geant4, the same with 2,048 events per process instead of 1,024 and the EDM4hep output written in closed chunks of 512 events (DD4hep patch `edm4hep-output-chunks`, `--events-per-file 512`), so that a killed process keeps its closed chunks | 82.4 | measured side by side; the event collections of the merged chunks are bit-identical to the official files (1,280 and 256 events; the frame parameters and run frames differ), all 10 published tables byte-identical, and the patched DD4hep with `EventsPerFile` 0 bit-identical to the official one (512 events). The figure is 83.6 less the mean saving of three nodes, 1.18 (range 0.97 to 1.50) | jobs 63058764, 63058765 and 63069037; the saving is in start-up, exit and idle time, paid once per 2,048 events ([page](benchmarks/chunked_output.md#decision)) |
 | Geant4, the full stack at 16 x 8 threads with every track stopped after 25.5 ns of retarded time, for the 25 ns readout window | 141.6 | measured; in the gate of decision 0010 the truth particles fail (-0.71%) and 47 of 66 quantities stay unresolved at 0.1%; not in the total below. Accepted later in another form (row above) | 25,427 events per node-hour, long run; the same build without the limit in the same job 183.5; the window as a separate step adds 4.6 node-ms, measured with 128 events per process, so start-up weighs too much ([readout window](benchmarks/readout_window.md)) |
 | Geant4, the full stack at 16 x 16 threads with the slab walk, the 25.5 ns limit and the 25 ns readout window inside the job | 113.0 | measured, two nodes; the window is bit-identical to the separate tool (256 events); timed before a check was added that costs about 0.15 more; without the rule for open hits that decision 0011 asks for, so this is not in the total below | 31,857 events per node-hour, long run, 74 GiB summed RSS; the same without the window 112.1 in the same job ([readout window](benchmarks/readout_window.md)) |
 | Geant4, as shipped (earlier figure) | 552 | withdrawn | 6,517 events per node-hour in a run of 32 events per process, see issue #12 |
@@ -101,7 +101,7 @@ In one-thread processes of the earlier build it saves 3.64 ± 0.11% of the CPU t
 | Packed chain today | node-ms per event |
 |---|---|
 | Generation, process rebuilt with Ninja, `-O3 -march=znver3` without fused multiply-add, repeated Born matrix elements copied, currents reused across helicities in the real emission, 24 runs per node | 22.4 |
-| Geant4: three exact speedups, link-time optimisation, profile guidance, TLS preload, name order, TBB allocator, 16 x 16 threads, slab walk, track arrays, lean step loop, zero-field driver, constant field in the solenoid, new compiler profile, pinned processes, events handed out one at a time, limit on late tracks with the 25 ns readout window, electron drop with its own compiler profile, output in closed chunks of 512 events | 82.4 |
+| Geant4: three exact speedups, link-time optimisation, profile guidance, TLS preload, name order, TBB allocator, 16 x 16 threads, slab walk, track arrays, lean step loop, zero-field driver, constant field in the solenoid, new compiler profile, pinned processes, events handed out one at a time, limit on late tracks with the 25 ns readout window, electron drop with its own compiler profile, 2,048 events per process with the output in closed chunks of 512 events | 82.4 |
 | Stages after Geant4, changed code, new particle writer, faster tables; on files without the limit and the window, from scratch | 13.5 |
 | Total (sum of separate measurements) | 118.3 |
 
@@ -116,7 +116,7 @@ The same jobs gave 20.6 without the new writer and allocator, and the published 
 left out, the cache drop included. About 6 of the step from 25.1 comes from the writer and allocator, and the rest was already there in the reference chain of these jobs. The writer is a preloaded library until the tracking image holds it. The figure of 25.1 is from job 62938932, which didn't drop
 the cached pages between stages ([repeat](benchmarks/chain_repeat.md)).
 
-The Geant4 figure is the mean of two long runs with pinned processes, one on each node, which gave 84.1 and 83.2 ([electron drop](benchmarks/drop_profile.md)). The official setting before it gave 88.4 in the same jobs.
+The Geant4 figure of 82.4 is 83.6 less the mean saving of 2,048 events per process with chunks, 1.18 on three nodes ([chunked output](benchmarks/chunked_output.md#decision)). The 83.6 is the mean of two long runs with pinned processes, one on each node, which gave 84.1 and 83.2 ([electron drop](benchmarks/drop_profile.md)). The official setting before it gave 88.4 in the same jobs.
 Side by side the step is 4.8: 4.3 from the drop and 0.45 from the new build. The step from 87.6 is smaller, 4.0, because of the difference between jobs. On one node the official setting took 1.5% more than its figure of 87.6. All arms were slower there by about the same amount, and the project lead accepted the run.
 
 The official figure before was 87.6, from runs with 87.7 and 87.6 ([single events](benchmarks/single_events.md)). The official setting before it gave 89.0 in the same jobs.
@@ -141,7 +141,7 @@ both ([how](benchmarks/retrained_profile.md#rebuilding-the-profile), with the dr
 ```bash
 G5_PRELOAD="<Geant4 libraries of the build>:<libtbbmalloc_proxy.so.2>" stack/run_in_image.sh python3 bench/bench.py throughput \
     --input <events> --result pool.json --out-dir <node-local directory> --procs 16 --threads 16 \
-    --events-per-proc 1024 --same-events --seed 3001 --pin compact --slab-walk both \
+    --events-per-proc 2048 --same-events --seed 3001 --pin compact --slab-walk both \
     --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on \
     --steering-arg=--constant-field --steering-arg=on --steering-arg=--ui '--steering-arg=/run/eventModulo~1' \
     --late-limit 25.5 --readout-window 25 --steering-arg=--late-finish --steering-arg=hit \
@@ -149,7 +149,7 @@ G5_PRELOAD="<Geant4 libraries of the build>:<libtbbmalloc_proxy.so.2>" stack/run
     --steering-arg=--events-per-file --steering-arg=512
 ```
 
-The last line writes the output in closed chunks of 512 events. It needs the DD4hep built with the patch `edm4hep-output-chunks`, and it keeps the events ([page](benchmarks/chunked_output.md)). The official 82.4 is 83.6 less its measured saving.
+The last line writes the output in closed chunks of 512 events. It needs the DD4hep built with the patch `edm4hep-output-chunks` in `G5_PRELOAD` and on the library path, and an input with at least 2,048 events per process. With 1,024 events per process and one file the figure is 83.6 ([page](benchmarks/chunked_output.md)). The official 82.4 is 83.6 less the measured saving of 2,048 events per process with chunks.
 
 The line before it is the drop of decision [0012](decisions/0012-dropped-electrons.md). It is on for new productions, and the figure of 83.6 is measured with it. The rows before that one are without it. To switch it off, leave this line out.
 
@@ -157,7 +157,7 @@ The line before that is the limit and the window. Without both lines Geant4 keep
 
 `--pin compact` gives each process 8 cores with both hardware threads. The default, `--pin auto`, does the same for this layout.
 
-Disk: 1.89 MB per event in the published tables, 1.077 MB as a lossless compact copy of all tables ([storage](benchmarks/storage.md)), on files without the limit and the window.
+Disk: 1.888 MB per event in the published tables with the limit, the window and the drop, and 1.251 MB as a lossless compact copy of them ([storage](benchmarks/storage.md)). The later lossless layouts give 1.077 MB against 1.308 for the same compact copy on files without them ([layouts](benchmarks/storage_vertex_clusters.md)); on files with them it is not measured.
 
 The official generation builds the process `ttbar_fxfx_pr9_ninja.tgz` once per node with `bench/generation/official.plan`. Its build step recompiles the process with `-O3 -march=znver3 -ffp-contract=off`, and its plan lines `#borncache official` and `#helreuse official` set `G5_BORN_CACHE=1` and `G5_HELREUSE=1` for `gen_build_process.sh flags`. These apply `gen_born_cache.py` (the Born copies) and `real/apply_helreuse.py` (helicity reuse A) before the compilation. Then 24 runs of 17,500 events share the node:
 
