@@ -11,6 +11,44 @@ based on matching this version bit for bit would preserve its behavior without
 establishing agreement with Geant4. I ran no search and selected no variants.
 There is no phase 2b speed claim.
 
+## Downstream comparison
+
+The [physics gate](physics_gate.md) pairs events by the run, generator file
+digest and event ordinal. A quantity passes only if the interval within two
+standard errors lies strictly inside ±0.1%. A failure at that width must also
+survive a Bonferroni correction at 5% across the 66 quantities to establish
+a discrepancy for the family. The chance of passing at zero shift uses the
+measured standard error and the normal approximation.
+
+### Fresh CPU pool
+
+Job 63092680 reconstructed the reference from CPU job 63091639.
+Job 63093216 matched all 128 pairs between that reference and GPU job 63093213. The gate returned
+code 4. Three quantities failed individually, none survived the family-wise
+correction and 63 were unresolved. No quantity had a half-width below 0.1%,
+so the estimated probability of passing at zero shift was zero for each.
+The following table shows the individual failures and some inclusive quantities.
+
+| Job 63093216 | Shift (%) | Two standard errors (%) | Individual decision |
+| :--- | ---: | ---: | :--- |
+| `calo_energy_det10` | +2.374 | 1.932 | Fail |
+| `calo_cells_det13` | −4.284 | 3.997 | Fail |
+| `calo_cells_det14` | −3.809 | 3.143 | Fail |
+| All calorimeter cells | +1.037 | 1.265 | Unresolved |
+| All calorimeter energy | +0.816 | 1.429 | Unresolved |
+| Truth particles | −1.250 | 2.054 | Unresolved |
+| Reconstructed tracks | +0.257 | 1.015 | Unresolved |
+| Particle flow energy | +0.078 | 1.199 | Unresolved |
+
+The event-file check in job 63093216 found all 28,214,599 in-window
+contributions from the device histories. It matched cell, time and energy
+with multiplicity and checked the centres, ordering and uniqueness of step
+IDs. The readout test checked cell sums, time limits, parent and daughter
+indices and the unique particle link for each stored contribution. Link
+validity does not establish that two simulations assigned the same ancestry.
+The gate uses the downstream truth and reconstruction quantities for that
+statistical comparison.
+
 ## Step B workload
 
 CPU job 63093216 analysed 128 paired events. GPU job 63093213 and CPU
