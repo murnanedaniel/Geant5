@@ -79,3 +79,31 @@ Before any measurement. The fit of A against the greedy raise is the largest unk
 | 4 | B and C, each with its own prediction and review, only after 3 | 4 to 6 |
 
 The first four steps cost 6 to 7 node-hours. Step 2 decides whether A is worth building, from recorded points and without new events.
+
+## Steps 0 to 2: result
+
+### Recording
+
+- Step 0: one job of channel 62 wrote the same events with and without the recorder (`step0.txt`).
+- Step 1, job 63066679: today's official process on one node, with the seeds of node 0 of job 62992446. All 24 LHE files are identical to those of that job (`step1/lhe_vs_62992446.txt`), with 194,919 merged events in both. The recording holds about 74 million trial points, 177 per parton event.
+- The time of every channel comes from the kept logs of the pack without A of job 63066675, which has the same seeds (`step2/channel_seconds.json`). The virtual part takes 12.5% of the time and gives 2.2% of the events.
+
+### Fit
+
+Job 63072659 fitted 338 of the 445 channels with events. The other channels had too few points and keep today's bounds; they hold 0.1% of the parton events. The fit uses runs 0 to 11, the penalty is chosen per channel on runs 12 to 17, and the table below is read on runs 18 to 23. Generation in node-ms per merged event, whole chain in node-ms per effective event (`step2/gate.json`).
+
+| Setting | Generation | Effective events | Whole chain |
+|---|---|---|---|
+| Today, weight 1 (official, with its bias) | 23.5 | 100% | 130.8 |
+| Today's bounds, exact weights | 23.5 | 91.2% | 143.4 |
+| Fitted bounds, weight 1, excess per channel at most today's | 22.7 | 100% | 130.0 |
+| Fitted bounds, exact weights, penalty per channel | 13.0 | 90.1% | 133.5 |
+
+- With the same kind of bias as today, the fitted bounds save 0.8 node-ms. At today's excess the product form of today's bounds is close to the best one.
+- With exact weights the fitted bounds halve the generation, but the weights cost about 10% of the effective events. Most of that loss is already there with today's bounds: a few channels have points 30 to 50 times above their bound, for example `P0_gu_ttxug` channel 29.
+- Against the official 130.8 neither setting saves 3 node-ms. Against today's bounds with exact weights the fitted bounds save 10 node-ms; that is a statement about the cost of an unbiased sample, and the official figure doesn't include it.
+- The effective events assume that the sign of an event doesn't depend on its weight within a channel, and they are counted before the merging. With 6 runs for the check, channels with a few large weights are uncertain; the tuning runs give 133.1 for the last row.
+
+### Decision
+
+Option A doesn't pass the gate of 3 node-ms for the whole chain on held-out runs, so step 3 doesn't run. The virtual part is a candidate for option C, but its 12.5% of the generation time is at most about 2.7 node-ms, also below the gate. The measured loss of 8.8% of the effective events with exact weights at today's bounds is an input for the bias question of the [bounds study](generation_bounds.md).
