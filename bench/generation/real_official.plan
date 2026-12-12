@@ -1,0 +1,11 @@
+# Prototype A of the real emission (docs/benchmarks/generation_real_emission.md) in the official layout: 24 runs per node,
+# 3.5.17 with the tuned build and the Born copies, grids at accuracy 0.003, without (ref) and with A. Same seeds for both
+# on a node, the packs in opposite order on the two nodes.
+0 4500 pack ref_n0 24 16 17500 99000003 600 50 1 24
+0 4500 pack a_n0 24 16 17500 99000003 600 50 1 24
+1 4500 pack a_n1 24 16 17500 99100003 600 50 1 24
+1 4500 pack ref_n1 24 16 17500 99100003 600 50 1 24
+#tarball ref_n0 $PSCRATCH/geant5_gen/process/ttbar_fxfx_3517_acc003.tgz
+#tarball ref_n1 $PSCRATCH/geant5_gen/process/ttbar_fxfx_3517_acc003.tgz
+#tarball a_n0 $PSCRATCH/geant5_gen/process/ttbar_fxfx_3517_acc003_helreuse.tgz
+#tarball a_n1 $PSCRATCH/geant5_gen/process/ttbar_fxfx_3517_acc003_helreuse.tgz

@@ -1,0 +1,6 @@
+48cbfd7757d013528383d0dc42f81e9c4b12a809
+48cbfd7757d013528383d0dc42f81e9c4b12a809
+8ac301d77eb8fc3f5f409f40a0ea044c413964927c5c3d794c7c9660e1982751  /tmp/g5install/fpp-plugin/libGeant5Bench.so
+fdc1063bd55362153679ef31aca81d42b658d802559b9e509b7d35b8070705f4  /pscratch/sd/d/danieltm/geant5_wp10/ep/fpp.tar
+procs=16 threads=16 events=64 freq=97 callgraph=fp buffer_pages=256 options=--pin compact --steering-arg=--electron-manager --steering-arg=lean --late-limit 25.5 --readout-window 25 --slab-walk both --steering-arg=--zero-field --steering-arg=on --steering-arg=--constant-field --steering-arg=on --steering-arg=--ui --steering-arg=/run/eventModulo~1 --steering-arg=--late-finish --steering-arg=hit --steering-arg=--em-settings --steering-arg=deep_eb=0.3,deep_ee=0.3,deep_hb=0.3,deep_he=0.3
+perf version 6.4.0

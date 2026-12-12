@@ -1,0 +1,362 @@
+You reviewed PR 128 of murnanedaniel/Geant5 twice. Your second review (of a2fc8f4) is below. The head is now d1ebf3c. For each of the four new problems in section 2 of that review, say addressed, partly addressed or not addressed, with the lines that show it, and list anything new that is wrong in the diff a2fc8f4..d1ebf3c. Read-only. End with one line: merge or do not merge, and why.
+
+=== Your second review ===
+# PR 128 re-review at [`a2fc8f4`](https://github.com/murnanedaniel/Geant5/commit/a2fc8f4eaa5195dc7043fdbb5b5a2906191a2c6b)
+
+The steering fix remains correct. Most of my earlier requests are addressed. I found a new performance regression in the bank and two remaining false-pass paths in the checker.
+
+I checked the [full commit comparison](https://github.com/murnanedaniel/Geant5/compare/f0aa4cb...a2fc8f4), including the three compressed step profiles omitted from the supplied diff.
+
+## 1. Earlier review points
+
+| Review point | Status | Evidence at `a2fc8f4` |
+|---|---|---|
+| Correct `calo_regions()` condition | **Addressed** | [ddsim_golden.py:212–219, 386–412](https://github.com/murnanedaniel/Geant5/blob/a2fc8f4/stack/ddsim_golden.py#L212-L219) matches the physics installation condition. [Geant5EmSettings.cpp:254–259](https://github.com/murnanedaniel/Geant5/blob/a2fc8f4/bench/plugin/src/Geant5EmSettings.cpp#L254-L259) still creates the regions before the early return. The PR wording now covers nonempty values. |
+| Both bank actions receive the same regions, `all` unchanged | **Addressed** | [ddsim_golden.py:501–509](https://github.com/murnanedaniel/Geant5/blob/a2fc8f4/stack/ddsim_golden.py#L501-L509). |
+| Missing or duplicate configured names | **Addressed** | [Geant5EmBank.cpp:116–129](https://github.com/murnanedaniel/Geant5/blob/a2fc8f4/bench/plugin/src/Geant5EmBank.cpp#L116-L129) rejects duplicates and missing store entries, and prints resolved names. The invocation frequency has a separate problem below. |
+| Disabled profiling, empty profiles, no events | **Addressed** | [em_stop_plates.py:41–46, 59–60](https://github.com/murnanedaniel/Geant5/blob/a2fc8f4/bench/gate/em_stop_plates.py#L41-L60) rejects these cases and requires other-particle calorimeter activity. [Tests:50–54](https://github.com/murnanedaniel/Geant5/blob/a2fc8f4/bench/gate/test_calo_regions.py#L50-L54) exercise them. Strictly, `n_events=-1` still passes the truthiness check. |
+| Mandatory log and independently specified configuration | **Addressed** | [em_stop_plates.py:83–88](https://github.com/murnanedaniel/Geant5/blob/a2fc8f4/bench/gate/em_stop_plates.py#L83-L88) requires both inputs and `--plates yes\|no`. |
+| Both plate names, materials and positive counts | **Addressed** | [Lines 26–27, 66–72](https://github.com/murnanedaniel/Geant5/blob/a2fc8f4/bench/gate/em_stop_plates.py#L64-L72) check the expected announcements. Conflicting repeated announcements remain an edge case. |
+| Exact resolved names, every summary, zero `found_inside` | **Partly addressed** | [Lines 73–79](https://github.com/murnanedaniel/Geant5/blob/a2fc8f4/bench/gate/em_stop_plates.py#L73-L79) compare every matched resolved list and check every matched `found_inside`. They discard the summary's region count. |
+| Geometry recognition and realistic parsing fixtures | **Partly addressed** | [Lines 30–35, 48–60](https://github.com/murnanedaniel/Geant5/blob/a2fc8f4/bench/gate/em_stop_plates.py#L30-L60) work on all three committed profiles. They require activity in only one recognized calorimeter class. |
+| Negative test for unrecognized geometry | **Not addressed** | [test_calo_regions.py:20–26, 50–56](https://github.com/murnanedaniel/Geant5/blob/a2fc8f4/bench/gate/test_calo_regions.py#L20-L56) always supplies a recognized ECal barrel row. The “only EM in calo” case tests a different condition. The PR body incorrectly claims this coverage. |
+| Separate `apply=0` integration run and electron-dropping caveat | **Addressed** | [Checker:16–17](https://github.com/murnanedaniel/Geant5/blob/a2fc8f4/bench/gate/em_stop_plates.py#L16-L17) documents the limitation. Both integration configurations are committed. |
+| Retain independently verifiable run evidence | **Partly addressed** | The three profiles and [log excerpts](https://github.com/murnanedaniel/Geant5/blob/a2fc8f4/results/em-stop-plates-2026-12-11/check_after_apply0.txt#L4-L10) establish profiling, event counts and region creation. The `G5_LIBS`, `G5_DDSIM_DONE` and electron-drop reporting lines emitted by [ddsim_golden.py:565–588](https://github.com/murnanedaniel/Geant5/blob/a2fc8f4/stack/ddsim_golden.py#L565-L588) are absent. |
+| Affected-runs scope and CFS exclusions | **Addressed** | [PR body](https://github.com/murnanedaniel/Geant5/pull/128), “Affected runs,” lines 22–28. It reports the bounded 15,522-file sweep, exclusions, abandoned whole-tree search and limitations of literal searches. |
+| Qualify particles leaving plates | **Addressed** | PR opening paragraph now specifies exits into listed regions, consistent with [Geant5EmBank.cpp:214–218](https://github.com/murnanedaniel/Geant5/blob/a2fc8f4/bench/plugin/src/Geant5EmBank.cpp#L214-L218). |
+| Independent expected names, uniqueness and import safety | **Addressed** | [test_calo_regions.py:12–14, 31–35, 62–63](https://github.com/murnanedaniel/Geant5/blob/a2fc8f4/bench/gate/test_calo_regions.py#L12-L35). |
+| Separate configuration errors from volume counts | **Addressed** | [Checker:89–95](https://github.com/murnanedaniel/Geant5/blob/a2fc8f4/bench/gate/em_stop_plates.py#L89-L95) and [before result:6–8](https://github.com/murnanedaniel/Geant5/blob/a2fc8f4/results/em-stop-plates-2026-12-11/check_before_apply0.txt#L6-L8) correctly report four classes and one setup problem. |
+| Shell exit status and inaccurate comments | **Addressed** | [`arm_tt.sh:2–11`](https://github.com/murnanedaniel/Geant5/blob/a2fc8f4/results/em-stop-plates-2026-12-11/arm_tt.sh#L2-L11) preserves the simulation status and describes the actual events. `arm.sh` was removed. |
+
+## 2. New problems in the diff
+
+### Medium — Region validation repeats during transport
+
+[Geant5EmBank.cpp:99–129](https://github.com/murnanedaniel/Geant5/blob/a2fc8f4/bench/plugin/src/Geant5EmBank.cpp#L99-L129)
+
+```cpp
+if (owner != this) { owner = this; lastIn = lastOut = nullptr; validate(); }
+```
+
+`owner` is a function-local `static thread_local` shared by every `Rule` on that thread. The [stack action has one `Rule`](https://github.com/murnanedaniel/Geant5/blob/a2fc8f4/bench/plugin/src/Geant5EmBank.cpp#L165-L186) and the [step action has another](https://github.com/murnanedaniel/Geant5/blob/a2fc8f4/bench/plugin/src/Geant5EmBank.cpp#L193-L217).
+
+Every transition between their `inside()` calls repeats the duplicate checks, region-store lookups, string construction and atomic exchange. Only printing is protected against repetition.
+
+This contradicts the first-use comment and introduces avoidable work into a performance benchmark's transport loop. The magnitude is unmeasured.
+
+**Fix:** Decouple validation from the last-owner cache. Validate each configured rule once after geometry initialization, using appropriate synchronization.
+
+### Medium — A contradictory bank summary still passes
+
+[em_stop_plates.py:66–79](https://github.com/murnanedaniel/Geant5/blob/a2fc8f4/bench/gate/em_stop_plates.py#L66-L79)
+
+The summary regex captures only `found_inside`.
+
+Starting from the committed successful `apply=0` log, change `regions=6` to `regions=4` while retaining the six resolved names. The checker still accepts it. Appending a second four-region summary with `found_inside=0` also passes.
+
+Additionally, the announcement dictionary silently overwrites earlier conflicting materials for the same region.
+
+**Fix:** Capture and verify the count in every summary against `len(want)`. Reject conflicting announcements and add negative tests for both cases.
+
+### Medium — Partial geometry changes can hide leaked steps
+
+[em_stop_plates.py:30–35, 51–60](https://github.com/murnanedaniel/Geant5/blob/a2fc8f4/bench/gate/em_stop_plates.py#L30-L60)
+
+The old parser searched the entire world-daughter label. The new parser matches only the beginning of the final `!` component.
+
+I reproduced the failure mode in memory using the committed before profile. Adding a trailing `!plate_0` component to the tungsten and steel volume labels changes the detected EM count from **477,854 to zero**, while 6,743,671 other-particle calorimeter steps remain recognized.
+
+The profile portion would therefore pass despite all the original leaked steps remaining.
+
+**Fix:** For this golden fixture, require positive other-particle activity in each of the four expected absorber classes. Include actual barrel and decorated endcap labels in the tests, together with a partially unrecognized geometry.
+
+### Low — The electron-dropping documentation overstates `emin`
+
+[em_stop_plates.py:16–17](https://github.com/murnanedaniel/Geant5/blob/a2fc8f4/bench/gate/em_stop_plates.py#L16-L17) and the PR body's “Not covered” paragraph include `emin` among birth-time drops without qualification.
+
+[`Geant5EmSettings.cpp:194, 213, 224–227`](https://github.com/murnanedaniel/Geant5/blob/a2fc8f4/bench/plugin/src/Geant5EmSettings.cpp#L194-L227) shows that `emin` without `born=1` installs a tracking limit. [ddsim_golden.py:410–412](https://github.com/murnanedaniel/Geant5/blob/a2fc8f4/stack/ddsim_golden.py#L410-L412) installs the dropping stack action only for `born` or the per-calorimeter settings.
+
+The documentation should say `emin` **with `born=1`**.
+
+## 3. Independent result verification
+
+I decompressed all three committed profiles, verified their gzip checksums and independently aggregated their step cells. All three contain two event records with profiling enabled. Their aggregate step counts agree with their event records.
+
+| Measurement | [Before, apply=0](https://github.com/murnanedaniel/Geant5/blob/a2fc8f4/results/em-stop-plates-2026-12-11/check_before_apply0.txt#L1-L15) | [After, apply=0](https://github.com/murnanedaniel/Geant5/blob/a2fc8f4/results/em-stop-plates-2026-12-11/check_after_apply0.txt#L1-L10) | [After, deep](https://github.com/murnanedaniel/Geant5/blob/a2fc8f4/results/em-stop-plates-2026-12-11/check_after_deep.txt#L1-L10) |
+|---|---:|---:|---:|
+| Tungsten EM steps | 191,380 | 0 | 0 |
+| Steel EM steps | 286,474 | 0 | 0 |
+| Other-particle calorimeter steps | 8,537,175 | 8,596,001 | 8,596,001 |
+| Banked births | 35,112 | 152,742 | 145,751 |
+| Banked entries | 85,978 | 5,672 | 5,672 |
+| `found_inside` / `no_owner` | 0 / 0 | 0 / 0 | 0 / 0 |
+
+The reported measurements hold. All four absorber classes have substantial other-particle activity in every profile, so the stronger geometry assertion would pass these fixtures.
+
+The difference of 6,991 banked births is consistent with the intended electron dropping. Retaining the actual `stopped_when_made` counter would independently establish that attribution.
+
+**Review limitation:** The local read-only sandbox failed to initialize again. I used pinned GitHub sources and in-memory calculations. I could not rerun Python, DDSim or the filesystem sweeps. No files were edited.
+
+**Do not merge — the steering fix is sound, but repeated validation in the transport loop and remaining regression-check false passes warrant correction first.**
+
+=== Diff a2fc8f4..d1ebf3c (code) ===
+diff --git a/bench/gate/em_stop_plates.py b/bench/gate/em_stop_plates.py
+index 5c5173a..8ff3c6c 100644
+--- a/bench/gate/em_stop_plates.py
++++ b/bench/gate/em_stop_plates.py
+@@ -11,10 +11,12 @@ particles in a calorimeter volume, the absorber plates included. The check fails
+   - any e-, e+ or photon step is in a calorimeter volume;
+   - the log does not match the configuration asked with --plates: with yes, both plate regions announced with their material
+     and a positive number of plates, and the bank resolved exactly the six calorimeter regions; with no, no plate region and
+-    the four regions;
+-  - a G5_EM_BANK summary is missing or has found_inside other than 0.
+-Exit 0 if all hold, 1 otherwise. Electrons dropped when made (--em-settings born_*, deep_*, emin) are killed before the bank
+-sees them: they have no step and no bank record, and this check does not cover them.
++    the four regions; a plate region announced twice with different materials;
++  - a G5_EM_BANK summary is missing, or one of them has another number of regions or found_inside other than 0.
++  - with --plates yes, one of the four plate classes (ECal barrel and endcap tungsten, HCal barrel and endcap steel) has no step
++    of other particles: then its volume names were not recognised.
++Exit 0 if all hold, 1 otherwise. Electrons dropped when made (--em-settings born_*, deep_*, or emin with born=1) are killed before
++the bank sees them: they have no step and no bank record, and this check does not cover them.
+ """
+ import argparse
+ import json
+@@ -23,6 +25,7 @@ import sys
+ 
+ EM = {"e-", "e+", "gamma"}
+ CALO = re.compile(r"(ECal|HCal)(Barrel|Endcap)")
++PLATE_CLASSES = ["ECalBarrel|TungstenDens24", "ECalEndcap|TungstenDens24", "HCalBarrel|Steel235", "HCalEndcap|Steel235"]
+ FOUR = ["ECalBarrelRegion", "ECalEndcapRegion", "HCalBarrelRegion", "HCalEndcapRegion"]
+ PLATES = {"G5AbsorberECal": "TungstenDens24", "G5AbsorberHCal": "Steel235"}
+ 
+@@ -30,12 +33,14 @@ PLATES = {"G5AbsorberECal": "TungstenDens24", "G5AbsorberHCal": "Steel235"}
+ def volume_class(region):
+     """'AV_3134!ECal_3#3!ECalEndcap_endcap_1#1|TungstenDens24|passive' -> 'ECalEndcap|TungstenDens24', None outside the calorimeters."""
+     parts = region.split("|")
+-    top = parts[0].split("!")[-1]
+-    m = CALO.match(top)
+-    return m.group(0) + "|" + (parts[1] if len(parts) > 1 else "") if m else None
++    for comp in parts[0].split("!"):   # any component of the path, so that a deeper label still counts
++        m = CALO.match(comp)
++        if m:
++            return m.group(0) + "|" + (parts[1] if len(parts) > 1 else "")
++    return None
+ 
+ 
+-def profile_problems(bench):
++def profile_problems(bench, plates=False):
+     """(problems, EM steps per calorimeter volume class, steps of other particles in calorimeter volumes)."""
+     problems = []
+     if bench.get("step_profile") is not True:
+@@ -44,7 +49,7 @@ def profile_problems(bench):
+         problems.append("no event")
+     if not bench.get("step_cells"):
+         problems.append("no step cells")
+-    em, other = {}, 0
++    em, other, other_by = {}, 0, {}
+     if bench.get("step_cells"):
+         cols = bench["step_cells_columns"]
+         ir, ip, isteps = cols.index("region"), cols.index("particle"), cols.index("steps")
+@@ -56,14 +61,22 @@ def profile_problems(bench):
+                 em[k] = em.get(k, 0) + row[isteps]
+             else:
+                 other += row[isteps]
++                other_by[k] = other_by.get(k, 0) + row[isteps]
+         if not other:
+             problems.append("no step of any other particle in a calorimeter volume: volume names not recognised")
++        if plates:
++            missing = [k for k in PLATE_CLASSES if not other_by.get(k)]
++            if missing:
++                problems.append("no step of other particles in %s: volume names not recognised" % ", ".join(missing))
+     return problems, em, other
+ 
+ 
+ def log_problems(text, plates):
+     problems = []
+-    announced = {r: m for r, m, _ in re.findall(r"G5_EM_SETTINGS region=(G5Absorber\w+) material=(\S+) plates=([1-9]\d*)", text)}
++    announced = {}
++    for r, m, _ in re.findall(r"G5_EM_SETTINGS region=(G5Absorber\w+) material=(\S+) plates=([1-9]\d*)", text):
++        if announced.setdefault(r, m) != m:
++            problems.append("plate region %s announced with two materials" % r)
+     resolved = re.findall(r"G5_EM_BANK resolved_regions=(\S+)", text)
+     want = FOUR + (sorted(PLATES) if plates else [])
+     if plates and announced != PLATES:
+@@ -72,11 +85,13 @@ def log_problems(text, plates):
+         problems.append("plate regions exist but --plates no")
+     if not resolved or any(sorted(r.split(",")) != sorted(want) for r in resolved):
+         problems.append("bank regions resolved: %s, expected %s" % (resolved, ",".join(want)))
+-    summaries = re.findall(r"G5_EM_BANK regions=\d+ .*found_inside=(\d+)", text)
++    summaries = re.findall(r"G5_EM_BANK regions=(\d+) .*found_inside=(\d+)", text)
+     if not summaries:
+         problems.append("no G5_EM_BANK summary")
+-    if any(int(f) for f in summaries):
+-        problems.append("found_inside not 0: %s" % summaries)
++    if any(int(n) != len(want) for n, _ in summaries):
++        problems.append("bank summaries with another number of regions: %s" % [n for n, _ in summaries])
++    if any(int(f) for _, f in summaries):
++        problems.append("found_inside not 0: %s" % [f for _, f in summaries])
+     return problems
+ 
+ 
+@@ -84,7 +99,7 @@ def main():
+     ap = argparse.ArgumentParser()
+     ap.add_argument("bench_json"); ap.add_argument("log"); ap.add_argument("--plates", choices=["yes", "no"], required=True)
+     a = ap.parse_args()
+-    setup, em, other = profile_problems(json.load(open(a.bench_json)))
++    setup, em, other = profile_problems(json.load(open(a.bench_json)), a.plates == "yes")
+     setup += log_problems(open(a.log).read(), a.plates == "yes")
+     for k, v in sorted(em.items()):
+         print("EM steps in %-40s %d" % (k, v))
+diff --git a/bench/gate/test_calo_regions.py b/bench/gate/test_calo_regions.py
+index b8cfaf1..96f08e2 100644
+--- a/bench/gate/test_calo_regions.py
++++ b/bench/gate/test_calo_regions.py
+@@ -17,13 +17,25 @@ PLATES = ("G5_EM_SETTINGS region=G5AbsorberECal material=TungstenDens24 plates=9
+           "G5_EM_SETTINGS region=G5AbsorberHCal material=Steel235 plates=72 from=HCalBarrelRegion,HCalEndcapRegion\n")
+ BANK = "G5_EM_BANK regions=%d retarded_ns=0 born=1 entered=1 found_inside=%d late_not_written=0 no_owner=0\n"
+ RESOLVED = "G5_EM_BANK resolved_regions=%s\n"
+-CALO = "AV_1!ECal_3#3!ECalBarrel_1#1|TungstenDens24|passive"
++# labels of the step profiler for the four plate classes, as in a real run (results/em-stop-plates-2026-12-11)
++PLATE_LABELS = ["AV_3134!ECal_3#3!ECalBarrel_0#0|TungstenDens24|passive", "AV_3134!ECal_3#3!ECalEndcap_endcap_1#1|TungstenDens24|passive",
++                "AV_3135!HCal_4#4!HCalBarrel_0#0|Steel235|passive", "AV_3135!HCal_4#4!HCalEndcap_endcap_0#0|Steel235|passive"]
+ 
+ 
+-def bench(profile=True, events=2, cells=True, particle="neutron"):
+-    return {"step_profile": profile, "n_events": events, "regions": [CALO, "world_volume_1|Air|passive"],
+-            "particles": ["neutron", "e-"], "step_cells_columns": ["region", "particle", "process", "energy_bin", "steps"],
+-            "step_cells": [[0, 0 if particle == "neutron" else 1, 0, 0, 10], [1, 1, 0, 0, 5]] if cells else []}
++def bench(profile=True, events=2, cells=True, particle="neutron", labels=None):
++    labels = labels or PLATE_LABELS
++    regions = labels + ["world_volume_1|Air|passive"]
++    rows = [[i, 0 if particle == "neutron" else 1, 0, 0, 10] for i in range(len(labels))] + [[len(labels), 1, 0, 0, 5]]
++    return {"step_profile": profile, "n_events": events, "regions": regions, "particles": ["neutron", "e-"],
++            "step_cells_columns": ["region", "particle", "process", "energy_bin", "steps"], "step_cells": rows if cells else []}
++
++
++def with_em_in_deep_label():
++    """the plates with neutron steps, and e- steps in a plate whose label has one more path component"""
++    b = bench()
++    b["regions"].append("AV_3134!ECal_3#3!ECalBarrel_0#0!plate_0|TungstenDens24|passive")
++    b["step_cells"].append([len(b["regions"]) - 1, 1, 0, 0, 7])
++    return b
+ 
+ 
+ def main():
+@@ -43,18 +55,25 @@ def main():
+         ("found inside", PLATES + RESOLVED % ",".join(SIX) + BANK % (6, 3), True, False),
+         ("no summary", PLATES + RESOLVED % ",".join(SIX), True, False),
+         ("plates exist, --plates no", PLATES + RESOLVED % ",".join(FOUR) + BANK % (4, 0), False, False),
++        ("six resolved, summary says four", PLATES + RESOLVED % ",".join(SIX) + BANK % (4, 0), True, False),
++        ("a second summary with four", PLATES + RESOLVED % ",".join(SIX) + BANK % (6, 0) + BANK % (4, 0), True, False),
++        ("plate material announced twice, different",
++         PLATES + PLATES.splitlines()[0].replace("TungstenDens24", "Steel235") + "\n" + RESOLVED % ",".join(SIX) + BANK % (6, 0), True, False),
+     ]
+     for name, text, plates, ok in log_cases:
+         if (not log_problems(text, plates)) != ok:
+             wrong.append("log: " + name)
+     prof_cases = [("profile on", bench(), True), ("profile off", bench(profile=False), False), ("no event", bench(events=0), False),
+-                  ("no cells", bench(cells=False), False), ("only EM in calo", bench(particle="e-"), False)]
++                  ("no cells", bench(cells=False), False), ("only EM in calo", bench(particle="e-"), False),
++                  ("one plate class not recognised", bench(labels=PLATE_LABELS[:3] + ["AV_3135!HCal_4#4!Other_0#0|Steel235|passive"]), False)]
+     for name, b, ok in prof_cases:
+-        if (not profile_problems(b)[0]) != ok:
++        if (not profile_problems(b, plates=True)[0]) != ok:
+             wrong.append("profile: " + name)
+-    if profile_problems(bench(particle="e-"))[1] != {"ECalBarrel|TungstenDens24": 10}:
++    if profile_problems(bench(particle="e-"))[1].get("ECalBarrel|TungstenDens24") != 10:
+         wrong.append("profile: EM step counted")
+-    n = 6 + len(log_cases) + len(prof_cases) + 1
++    if profile_problems(with_em_in_deep_label(), plates=True)[1].get("ECalBarrel|TungstenDens24") != 7:
++        wrong.append("profile: EM step under a deeper label")
++    n = 6 + len(log_cases) + len(prof_cases) + 2
+     print("%d cases, wrong: %s" % (n, ", ".join(wrong) or "none"))
+     return 1 if wrong else 0
+ 
+diff --git a/bench/plugin/src/Geant5EmBank.cpp b/bench/plugin/src/Geant5EmBank.cpp
+index 3a0f3e4..35a0b7f 100644
+--- a/bench/plugin/src/Geant5EmBank.cpp
++++ b/bench/plugin/src/Geant5EmBank.cpp
+@@ -91,6 +91,7 @@ namespace dd4hep {
+         std::vector<std::string> regions;
+         std::string bank;
+         double retarded{0};
++        mutable std::atomic<bool> checked{false};
+ 
+         static bool em(const G4Track* t) {
+           const G4ParticleDefinition* d = t->GetDefinition();
+@@ -102,7 +103,8 @@ namespace dd4hep {
+           static thread_local const G4Region* lastIn = nullptr;
+           static thread_local const G4Region* lastOut = nullptr;
+           static thread_local const Rule* owner = nullptr;
+-          if (owner != this) { owner = this; lastIn = lastOut = nullptr; validate(); }
++          if (owner != this) { owner = this; lastIn = lastOut = nullptr; }
++          if (!checked.load(std::memory_order_acquire)) validate();
+           if (r == lastIn) return true;
+           if (r == lastOut) return false;
+           for (const auto& n : regions)
+@@ -110,9 +112,10 @@ namespace dd4hep {
+           lastOut = r;
+           return false;
+         }
+-        // Every configured name must be a region of the geometry, once: a misspelt or missing name would leave a region uncovered
+-        // without any other sign. Checked at the first use on each thread, when geometry and physics (and the regions of
+-        // --em-settings) exist. The resolved names are printed once per process.
++        // Every configured name must be a region of the geometry: a misspelt or missing name would leave a region uncovered
++        // without any other sign. Checked once per rule at its first use, when geometry and physics (and the regions of
++        // --em-settings) exist; a second thread that gets there first only repeats the same read-only check. The resolved names
++        // are printed once per process.
+         void validate() const {
+           std::string names;
+           for (size_t i = 0; i < regions.size(); ++i) {
+@@ -126,6 +129,7 @@ namespace dd4hep {
+           }
+           static std::atomic<bool> printed{false};
+           if (!printed.exchange(true)) std::printf("G5_EM_BANK resolved_regions=%s\n", names.c_str());
++          checked.store(true, std::memory_order_release);
+         }
+         void take(const G4Track* t, const G4ThreeVector& x, const G4ThreeVector& dir, double time, double ekin, int flag) const {
+           Counts& c = counts();
+
+=== New check outputs ===
+--- results/em-stop-plates-2026-12-11/check_after_apply0.txt
+steps of other particles in calorimeter volumes: 8596001
+em-stop calo: 0 calorimeter volume classes with EM steps, 0 set-up problems
+checker exit: 0
+--- log lines
+G5_EM_SETTINGS region=G5AbsorberECal material=TungstenDens24 plates=96 from=ECalBarrelRegion,ECalEndcapRegion
+G5_EM_SETTINGS region=G5AbsorberHCal material=Steel235 plates=72 from=HCalBarrelRegion,HCalEndcapRegion
+G5_EM_BANK resolved_regions=ECalBarrelRegion,ECalEndcapRegion,HCalBarrelRegion,HCalEndcapRegion,G5AbsorberECal,G5AbsorberHCal
+G5_EM_BANK regions=6 retarded_ns=0 born=152742 entered=5672 found_inside=0 late_not_written=0 no_owner=0
+G5_EM_SETTINGS stopped_when_made=0
+--- bench.json
+step_profile True n_events 2
+--- results/em-stop-plates-2026-12-11/check_after_deep.txt
+steps of other particles in calorimeter volumes: 8596001
+em-stop calo: 0 calorimeter volume classes with EM steps, 0 set-up problems
+checker exit: 0
+--- log lines
+G5_EM_SETTINGS region=G5AbsorberECal material=TungstenDens24 plates=96 from=ECalBarrelRegion,ECalEndcapRegion
+G5_EM_SETTINGS region=G5AbsorberHCal material=Steel235 plates=72 from=HCalBarrelRegion,HCalEndcapRegion
+G5_EM_BANK resolved_regions=ECalBarrelRegion,ECalEndcapRegion,HCalBarrelRegion,HCalEndcapRegion,G5AbsorberECal,G5AbsorberHCal
+G5_EM_BANK regions=6 retarded_ns=0 born=145751 entered=5672 found_inside=0 late_not_written=0 no_owner=0
+G5_EM_SETTINGS stopped_when_made=6991
+--- bench.json
+step_profile True n_events 2
+--- results/em-stop-plates-2026-12-11/check_before_apply0.txt
+EM steps in ECalBarrel|TungstenDens24                121103
+EM steps in ECalEndcap|TungstenDens24                70277
+EM steps in HCalBarrel|Steel235                      82485
+EM steps in HCalEndcap|Steel235                      203989
+steps of other particles in calorimeter volumes: 8537175
+set-up problem: bank regions resolved: ['ECalBarrelRegion,ECalEndcapRegion,HCalBarrelRegion,HCalEndcapRegion'], expected ECalBarrelRegion,ECalEndcapRegion,HCalBarrelRegion,HCalEndcapRegion,G5AbsorberECal,G5AbsorberHCal
+set-up problem: bank summaries with another number of regions: ['4']
+em-stop calo: 4 calorimeter volume classes with EM steps, 2 set-up problems
+checker exit: 1
+--- log lines
+G5_EM_SETTINGS region=G5AbsorberECal material=TungstenDens24 plates=96 from=ECalBarrelRegion,ECalEndcapRegion
+G5_EM_SETTINGS region=G5AbsorberHCal material=Steel235 plates=72 from=HCalBarrelRegion,HCalEndcapRegion
+G5_EM_BANK resolved_regions=ECalBarrelRegion,ECalEndcapRegion,HCalBarrelRegion,HCalEndcapRegion
+G5_EM_BANK regions=4 retarded_ns=0 born=35112 entered=85978 found_inside=0 late_not_written=0 no_owner=0
+G5_EM_SETTINGS stopped_when_made=0
+--- bench.json
+step_profile True n_events 2

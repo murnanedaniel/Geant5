@@ -1,0 +1,64 @@
+{
+ "events": 24,
+ "fault_step": 20000,
+ "arms": {
+  "b": {
+   "equal": 24,
+   "refused_at_fault": 0,
+   "refused_elsewhere": 0,
+   "faults_printed": 0,
+   "fault_had_effect": 0,
+   "no_fault_possible": 0,
+   "events_without_fault": 0,
+   "missing": 0
+  },
+  "energy": {
+   "equal": 0,
+   "refused_at_fault": 24,
+   "refused_elsewhere": 0,
+   "faults_printed": 24,
+   "fault_had_effect": 24,
+   "no_fault_possible": 0,
+   "events_without_fault": 0,
+   "missing": 0
+  },
+  "random": {
+   "equal": 0,
+   "refused_at_fault": 24,
+   "refused_elsewhere": 0,
+   "faults_printed": 24,
+   "fault_had_effect": 24,
+   "no_fault_possible": 0,
+   "events_without_fault": 0,
+   "missing": 0
+  },
+  "lambda": {
+   "equal": 0,
+   "refused_at_fault": 24,
+   "refused_elsewhere": 0,
+   "faults_printed": 24,
+   "fault_had_effect": 24,
+   "no_fault_possible": 3,
+   "events_without_fault": 0,
+   "missing": 0
+  }
+ },
+ "coverage": {
+  "steps": 56117212,
+  "positron": 11966186,
+  "at_rest": 646994,
+  "annihilation": 713157,
+  "world_exit": 1903,
+  "crossed_100MeV": 61752,
+  "user_limits": 4447463,
+  "boundary": 8642062,
+  "eBrem": 5851674,
+  "eIoni": 12201512,
+  "msc": 28691497,
+  "with_secondaries": 7151577,
+  "faults_applied": 0
+ },
+ "problems": [],
+ "not_reached": [],
+ "passed": true
+}

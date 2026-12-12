@@ -1,0 +1,7 @@
+0a56039f42b4c0be512daac62f6b5311d24be4e4
+64ce850869c5b49e2ac9a2de03f0900543499ded30649d3955d11430471e2d8a  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp10/runs/ep5_63060289/plugin/libGeant5Bench.so
+935b49805457552fbf732d25079b98e187236ad0e639810b7f3609930e02d24c  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/builds/pgo3-935b49805457.tar
+dd86c829c185c881eb273e979186c7a13c7ef1cd424f5a0e943d5cde00dcde3e  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/builds/pgo3-dd86c829c185-mt.tar
+a38a3e5cf80fc775f837b22826379060157b190761fe3449703dd83198a310bf  /tmp/g5wp10ep5/9999.hepmc3
+ref: --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on --steering-arg=--constant-field --steering-arg=on --steering-arg=--ui --steering-arg=/run/eventModulo~1 --late-limit 25.5 --readout-window 25 --steering-arg=--late-finish --steering-arg=hit --steering-arg=--em-settings --steering-arg=deep_eb=0.3,deep_ee=0.3,deep_hb=0.3,deep_he=0.3
+cand: --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on --steering-arg=--constant-field --steering-arg=on --steering-arg=--ui --steering-arg=/run/eventModulo~1 --late-limit 25.5 --readout-window 25 --steering-arg=--late-finish --steering-arg=hit --steering-arg=--em-settings --steering-arg=deep_eb=0.3,deep_ee=0.3,deep_hb=0.3,deep_he=0.3 --steering-arg=--electron-manager --steering-arg=direct

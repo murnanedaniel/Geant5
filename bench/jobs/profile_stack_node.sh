@@ -7,6 +7,7 @@
 #   cg     perf with call stacks
 #   ctx    the same, with the step context log (particle and subdetector of every sample)
 #   steps  step profile of the plugin: steps and time by subdetector, material, particle, process and energy
+# P_CALLGRAPH: the call-graph mode of perf record, default dwarf,<P_DUMP>; fp for a build with frame pointers (docs/benchmarks/step_parts.md).
 # G5_PROD_DIR: checkout with the three options; G5_PLUGIN_PATH: its plugin; G5_PROD_TAR: the build.
 # Raw perf data stay in /tmp. Only counts per stack and the plugin files go to the result dir.
 res="${1:?result dir}"; here="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -20,12 +21,13 @@ sum="$(sha256sum "${G5_PROD_TAR:?}" | cut -d' ' -f1)"   # a directory left by an
 export G5_G4_PREFIX=/tmp/g5install/$b-g4 G5_DD4HEP_PREFIX=/tmp/g5install/$b-dd4hep
 export G5_PRELOAD="$(ls $G5_G4_PREFIX/lib/libG4*.so | paste -sd:):$tbb"
 # The size of the perf buffers is limited per user: take the largest that works.
-for mm in 256 128 64 32; do perf record -e cycles:u -F 17 --call-graph "dwarf,$dump" -m $mm -o "$scr/try.data" -- true > "$scr/try.log" 2>&1 && break; mm=0; done
+cgmode="${P_CALLGRAPH:-dwarf,$dump}"
+for mm in 256 128 64 32; do perf record -e cycles:u -F 17 --call-graph "$cgmode" -m $mm -o "$scr/try.data" -- true > "$scr/try.log" 2>&1 && break; mm=0; done
 [ $mm != 0 ] || { cat "$scr/try.log"; stamp "perf does not work here"; exit 1; }
 # The step log names threads by the ids the process sees: they must be those of the host, as in the perf data.
 export G5_RUN_ARGS="--pid=host --network=host"
 read -r -a arm <<< "${P_OPTIONS:---late-limit 25.5 --slab-walk both --null-field ECalBarrel,ECalEndcap,HCalBarrel,HCalEndcap,MuonSpectrometer}"
-{ git -C "$G5_PROD_DIR" rev-parse HEAD; git -C "$here" rev-parse HEAD; sha256sum "$G5_PLUGIN_PATH"/*.so "${G5_PROD_TAR:-/dev/null}"; echo "procs=$procs threads=$thr events=$ev freq=$freq dump=$dump buffer_pages=$mm options=${arm[*]}"; perf version; } > "$res/code.txt"
+{ git -C "$G5_PROD_DIR" rev-parse HEAD; git -C "$here" rev-parse HEAD; sha256sum "$G5_PLUGIN_PATH"/*.so "${G5_PROD_TAR:-/dev/null}"; echo "procs=$procs threads=$thr events=$ev freq=$freq callgraph=$cgmode buffer_pages=$mm options=${arm[*]}"; perf version; } > "$res/code.txt"
 pool() { # pool <tag> <events> <bench.py options>
     local tag="$1" n="$2"; shift 2; stamp "pool $tag: $procs x $thr x $n"
     "${rec[@]}" "$G5_PROD_DIR/stack/run_in_image.sh" python3 "$G5_PROD_DIR/bench/bench.py" throughput --input "$G5_INPUT" --result "$scr/$tag.json" \
@@ -73,11 +75,11 @@ if len(sys.argv) > 3 and tot[3] < 0.9 * tot[1]: sys.exit("samples not joined to 
 P
     stamp "unwind $tag done"
 }
-rec=(perf record -e cycles:u -F "$freq" -k CLOCK_MONOTONIC --call-graph "dwarf,$dump" -m "$mm" -o "$scr/perf_cg.data" --)
+rec=(perf record -e cycles:u -F "$freq" -k CLOCK_MONOTONIC --call-graph "$cgmode" -m "$mm" -o "$scr/perf_cg.data" --)
 passes=" ${P_PASSES:-cg ctx steps} "
 [[ $passes = *" cg "* ]] && { pool cg "$ev" --steering-arg=--dump-maps --steering-arg="$scr/maps.txt"
 folded cg; }
-rec=(perf record -e cycles:u -F "$freq" -k CLOCK_MONOTONIC --call-graph "dwarf,$dump" -m "$mm" -o "$scr/perf_ctx.data" --)
+rec=(perf record -e cycles:u -F "$freq" -k CLOCK_MONOTONIC --call-graph "$cgmode" -m "$mm" -o "$scr/perf_ctx.data" --)
 [[ $passes = *" ctx "* ]] && { mkdir -p "$scr/tags"; pool ctx "$ev" --steering-arg=--dump-maps --steering-arg="$scr/maps.txt" --steering-arg=--tag-log --steering-arg="$scr/tags"
 folded ctx "$scr/tags"; }
 [[ $passes = *" steps "* ]] || { stamp "job done"; exit 0; }

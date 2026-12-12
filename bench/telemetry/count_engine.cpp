@@ -1,6 +1,7 @@
 // Counts the calls of the random engine of CLHEP, by symbol interposition on the image's CLHEP
 // (its calls between functions go through the dynamic symbol table, and so does the vtable of the engine).
 //   g++ -O2 -shared -fPIC -o libcount_engine.so count_engine.cpp -ldl     then G5_PRELOAD=.../libcount_engine.so:...
+// g5_engine_draws() gives the numbers drawn so far on the calling thread.
 // At exit it prints one line: the calls of HepRandom::getTheEngine, of MixMaxRng::flat through the virtual table, of
 // MixMaxRng::flatArray, the numbers these arrays held, and the calls of RandGaussQ::transformQuick. The image's flatArray
 // has flat() inlined, so its numbers are not among the flat calls: the numbers drawn are flat + in_arrays. The iterate
@@ -32,6 +33,8 @@ struct Report {
 }
 
 extern "C" {
+// Numbers drawn so far on the calling thread (flat calls plus the numbers of arrays). Found by G5StepRecord with dlsym.
+unsigned long g5_engine_draws() { return here.n[1] + here.n[3]; }
 void* _ZN5CLHEP9HepRandom12getTheEngineEv() {
     static auto f = next<void* (*)()>("_ZN5CLHEP9HepRandom12getTheEngineEv");
     ++here.n[0]; return f();
