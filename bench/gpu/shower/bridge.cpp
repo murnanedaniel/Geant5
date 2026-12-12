@@ -4,6 +4,7 @@
 #include "entry.hh"
 #include "handback.hh"
 #include "service.hh"
+#include "cost.hh"
 #include <G4Event.hh>
 #include <G4PhysicalConstants.hh>
 #include <G4EventManager.hh>
@@ -68,6 +69,7 @@ G4EventManager* manager() { return G4EventManager::GetEventManager(); }
 
 struct Summary {
   int event=-1;
+  double dispatchMs{},captureMs{},smallKernel{};
   std::uint32_t key{};
   long resumed{},returned{},cells{},nonzeroRest{},protectedLate{};
   double cellEnergy{},borrowed{},restToMatter{};
@@ -114,12 +116,16 @@ struct Summary {
     std::printf("G5_QUEUE %d",event);
     for (int live:occupancy) std::printf(" %d",live);
     std::printf("\n");
+    auto writeStart=Clock::now();
     if (!contributions.empty()) {
       std::ofstream out("contributions-"+std::to_string(event)+".bin",std::ios::binary);
       out.write(reinterpret_cast<const char*>(contributions.data()),contributions.size()*sizeof(Contribution));
       out.close();
       if (!out) fail("contribution file");
     }
+    if (std::getenv("G5_SHOWER_COST"))
+      std::printf("G5_HOST event=%d dispatch_ms=%.12g capture_ms=%.12g small_kernel_ms=%.12g file_ms=%.12g\n",
+                  event,dispatchMs,captureMs,smallKernel,elapsed(writeStart));
     std::fflush(stdout);
   }
 };
@@ -142,6 +148,7 @@ struct Worker {
   std::set<int> hostOnly;
   std::map<std::pair<int,int>,G4VProcess*> processes;
   Summary stats;
+  std::unique_ptr<cost::Replay> replay;
   int seed{};
   std::unordered_map<int,int> ancestry;
   G4Navigator locator;
@@ -236,6 +243,7 @@ void attach(const std::vector<Node>& nodes,const std::vector<Face>& faces) {
   if (name.size()!=4 || name.front()!='w') fail("expected worker directory");
   w.seed=std::stoi(setting("G5_SHOWER_SEED"))+std::stoi(name.substr(1));
   if (w.seed<1 || w.seed>=65536) fail("seed overflow");
+  if (std::getenv("G5_SHOWER_COST")) w.replay=std::make_unique<cost::Replay>();
   w.index=paths(nodes);
   w.nodes=nodes;
   w.faces=faces;
@@ -565,6 +573,12 @@ void transport(Worker& w,std::size_t first,std::size_t count) {
     TransferStats perf{};
     if (w.api->run(n,active.data(),results.data(),w.score ? hits.data() : nullptr,
                    scores.data(),error.data(),&perf)) fail(w.api->error());
+    if (w.replay) {
+      auto save=Clock::now();
+      w.replay->record(w.stats.event,n,active.data(),results.data(),hits.data(),scores.data(),error.data());
+      w.stats.captureMs+=elapsed(save);
+      if (n<1024) w.stats.smallKernel+=perf.kernelMs;
+    }
     w.stats.kernel+=perf.kernelMs;
     w.stats.exchange+=perf.roundTripMs;
     w.stats.sent+=perf.inputBytes;
@@ -621,7 +635,9 @@ void transport(Worker& w,std::size_t first,std::size_t count) {
     active.resize(live);
     slot.resize(live);
   }
+  auto dispatchStart=Clock::now();
   for (auto& t:tape) dispatch(w,t);
+  w.stats.dispatchMs+=elapsed(dispatchStart);
 }
 }
 
@@ -638,6 +654,7 @@ void finish() {
   if (!worker) return;
   if (!worker->pending.empty() || !worker->entering.empty()) fail("unfinished event");
   worker->stats.save();
+  if (worker->replay) worker->replay->measure(*worker->api);
   delete worker;
   worker=nullptr;
 }

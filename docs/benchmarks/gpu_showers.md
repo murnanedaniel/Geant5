@@ -625,4 +625,4 @@ For a credible route, show how to fit the kernel, output and host work in
 9.3 ms on four A100. Even with all other work free, balanced device service
 must fit in 37.2 ms per event. Charge the observed step counts at the replay
 rate before attributing the gap. If even the fully packed replay misses
-that allowance and there is no measured way to close the gap, stop.
+that allowance and no measured saving would bring it within budget, stop.
