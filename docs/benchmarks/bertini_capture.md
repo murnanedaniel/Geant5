@@ -227,8 +227,9 @@ below its range, and that of the inner loops above it.
 `getOutgoingParticleTypes` appears as a frame of its own with and without the inline frames, in the same number of samples, so inlining does not hide
 the channel choice. The three estimates of its ceiling lie between 0.02 and 0.06 node-ms per event, and speculative sampling stops on step 1.
 
-The ceiling of the partner search is wide by design. It holds all transport of cascade particles in the nucleus outside the elementary collisions
-(`G4ElementaryParticleCollider::collide`): boundary crossings, mean free paths and path lengths, besides the choice of partners. The ceiling of the
+The ceiling of the partner search is wide by design. It holds the transport of cascade particles in the nucleus within `generateParticleFate`,
+outside the elementary collisions (`G4ElementaryParticleCollider::collide`); transport work elsewhere, such as `particleCanInteract` and
+`worthToPropagate`, is not in it. It holds boundary crossings, mean free paths and path lengths, besides the choice of partners. The ceiling of the
 inner loops contains the partner search, so the two ceilings do not add. The parts of the inner loops, in samples of the replay with inline frames
 (a sample can fall in several; record, container, type and allocation parts are matched on the function name of the leaf):
 

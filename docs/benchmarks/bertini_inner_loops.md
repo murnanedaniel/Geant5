@@ -24,7 +24,7 @@ The partner search has its own page. The counts of the other parts overstate wha
 - Of the 6,052 record samples, 2,857 are CLHEP vector arithmetic, which a rewrite with the same arithmetic keeps, and 3,126 fall inside the partner
   search as well.
 - Of the 1,784 type lookups, 1,441 lie under `G4InuclElementaryParticle::type`, the mapping from a particle definition to Bertini's type code. It
-  compares the definition pointer with one particle after another. The reverse mapping, `makeDefinition`, is already a switch and holds 106.
+  compares the definition pointer with one particle after another. The reverse mapping, `makeDefinition`, is already a switch and holds 100, with 6 more in the nuclear version.
 - Of the 1,176 balance samples, 1,044 pass through the overload that takes the list of cascade particles as well. Only 245 lie in its own body,
   which builds the combined list, outside the balance calculation it then calls: about 0.13 node-ms per event without weights. The rest is the
   balance arithmetic itself.
@@ -35,7 +35,9 @@ In Geant4 11.3.2 every Bertini particle (`G4InuclParticle`) holds a `G4DynamicPa
 call. `setMomentum` picks between `Set4Momentum` and `SetMomentum` by comparing the mass with the four-vector's mass to a tolerance of 1e-5.
 `G4DynamicParticle` normalises the direction, adjusts the dynamic mass, and derives the kinetic energy, and it rebuilds the momentum with
 expressions of its own. Nuclei change their dynamic mass separately when excited (`G4InuclNuclei`). A compact record with the same bits has to store
-the same quantities in the same units and repeat these operations, rounding and handling of zero momentum included.
+the same quantities in the same units and repeat these operations, rounding and handling of zero momentum included. The fields it does not hold,
+such as charge, polarisation, proper time and the model identifier, must be set on output by the same calls as in the stock code. Arm R leaves
+nuclei, with their mass, charge, excitation and exciton configuration, in the stock storage.
 
 `G4InuclElementaryParticle::type` draws a random number for the weak neutral kaons, to mix them back into K0 and anti-K0. A faster mapping has to
 keep that draw at the same point.
@@ -44,7 +46,7 @@ keep that draw at the same point.
 
 | Arm | Change | Part it addresses |
 |---|---|---|
-| R | Bertini particles that hold direction, kinetic energy, dynamic mass and type code with the arithmetic of `G4DynamicParticle`, made into a `G4DynamicParticle` only on output | records |
+| R | Elementary Bertini particles that hold direction, kinetic energy, dynamic mass and type code with the arithmetic of `G4DynamicParticle`, made into a `G4DynamicParticle` only on output; nuclei keep the stock storage | records |
 | T | Definition to type code through a table filled once per definition, with the neutral-kaon draw where it is now | type lookups |
 | RT | R and T together | records, type lookups |
 | L | The combined-list balance check without the temporary list, the same sums in the same order | balance checks |
@@ -59,15 +61,16 @@ out, since the saved stacks give it little support.
    time: unit conversions, setters, copies, or the definition comparisons.
 2. Prototypes as patches, one per arm, kept outside `stack/patches/geant4/`, which the production build applies in full.
 3. Builds A0, A1 and one B per arm, from the official sources, flags and compiler profile, as on the [partner search page](bertini_partner_search.md):
-   A1 and every B withhold the compiler profile of the translation units that any arm touches, A0 equals the official build.
+   A1 and every B withhold the compiler profile of the translation units that any arm touches, A0 equals the official build, and the diagnostic
+   gate is on the messages they add against A0.
 4. Identity, before any timing counts: A0, A1 and every B replay all 12,404 calls of the corpus in two orders and every repetition with both captured
    hashes, with the rebuilt replay program. The hashes do not cover every field of a secondary (spin, magnetic moment and proper time are not in
-   them), and the replay starts after the model choice, where `IsApplicable` and the neutral-kaon draw can already run. Every B therefore also runs
-   the full-event tests of step 1 against A0, with one thread and with the seeded DD4hep at 16 x 16.
+   them), and the replay starts after the model choice, where `IsApplicable` and the neutral-kaon draw can already run. A1 and every B therefore
+   also run the full-event tests of step 1 against A0, with one thread and with the seeded DD4hep at 16 x 16.
 5. Timing as on the partner search page: paired runs of A1 and each B on one core over the 10,000 calls of lowest priority, and
    S = W x (1 - C_B / C_A1). The error comes from the pairs and from a bootstrap over the calls, with the leaf weighting as a check.
 6. Official pools for RT only, if it clears rule 3: two nodes, with A1 and RT on each in opposite order, at the size and with the options of the
-   official command.
+   official command. The endpoint is the saving on each node, the node time per event of A1 minus that of RT.
 
 ## Prediction
 
@@ -85,7 +88,7 @@ out, since the saved stacks give it little support.
 2. A patch that changes a bit is fixed or dropped. It is not timed.
 3. S of RT gets an interval of two standard errors from the paired runs. The idea stops if the upper end is below 1 node-ms per event, goes to
    official pools if the lower end is at least 1, and is otherwise open. R, T and L are reported with their intervals and decide nothing alone.
-4. In the official pools the idea goes on only if RT is faster on both nodes and the mean difference is at least 1 node-ms per event. If the nodes
+4. In the official pools the idea goes on only if the saving is positive on both nodes and its mean is at least 1 node-ms per event. If the nodes
    disagree, the page reports no decision.
 5. Regular queue only, no runs on login nodes. At most 4 node-hours, of which 1.6 are kept for the official pools.
 
