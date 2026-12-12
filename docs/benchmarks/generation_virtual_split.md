@@ -14,8 +14,8 @@ split by its frames, first match wins:
 
 | Part | Rule |
 |---|---|
-| quadruple-precision rescue | a frame whose name starts with `mp_` or contains `_mp_` |
-| Ninja reduction | a frame in `libninja` |
+| multiple-precision code | a frame whose name starts with `mp_` or contains `_mp_` |
+| Ninja reduction | a frame in `libninja`, or the wrapper `ninja_*` that MadLoop calls (rule added after the review, see below) |
 | scalar integrals | a frame in OneLOop (`libavh_olo`) |
 | loop numerator | a frame `create_loop_coefs`, `coef_construction_*`, `update_wl_*`, `loop_ct_calls_*` or a HELAS routine under `sloopmatrix` |
 | the rest | everything else: `sloopmatrix` itself (colour sums, checks), `BinothLHA`, and calls in between |
@@ -41,42 +41,52 @@ under 0.5 node-ms.
 
 ## Result
 
-Profile of job 63090818 (`results/generation-born-repeats-2026-12-12/bprof2/`, PR for the Born repeats; 238,124 samples; split in
-`results/generation-virtual-split-2026-12-12/virtual_split.json`). The virtual holds 18.0% of the samples, 3.0 node-ms per event of 16.9.
+Profile of job 63090818 (`results/generation-born-repeats-2026-12-12/bprof2/`, PR for the Born repeats; 238,124 samples;
+split in `results/generation-virtual-split-2026-12-12/virtual_split.json`). The virtual holds 18.0% of the samples, 3.0
+node-ms per event of 16.9.
 
 | Part | Share of the virtual | node-ms per event | Prediction (best guess) |
 |---|---|---|---|
-| Ninja reduction | 48.6% | 1.47 | 1.5 with the scalar integrals |
+| Ninja reduction | 50.4% | 1.53 | 1.5 with the scalar integrals |
 | scalar integrals (OneLOop) | 4.6% | 0.14 | |
-| loop numerator | 36.4% | 1.10 | 1.1 |
-| the rest | 10.5% | 0.32 | 0.5 |
-| quadruple-precision rescue | 0.0% | 0.00 | 0.1 |
+| loop numerator | 34.6% | 1.05 | 1.1 |
+| the rest | 10.4% | 0.32 | 0.5 |
+| multiple-precision code | 0.0% | 0.00 | 0.1 (as "rescue") |
 
-Inside the loop numerator, by frame on the stack (a sample can have more than one):
+The first version of the split put the calls of the MadLoop wrapper `ninja_*` from `loop_ct_calls_*` into the loop
+numerator; they are calls of the reduction, so the rule now counts them there. That moved 0.06 node-ms and puts the
+Ninja reduction at 1.53, above 1.5. The prediction named the `mp_` part a rescue; the eight samples in it are code that
+MadLoop also runs in ordinary evaluations (precision improvement of the phase-space point), so the part is renamed.
+
+Frames on the stack of the virtual samples (a sample can have more than one), outside the Ninja reduction:
 
 | Frame | node-ms per event |
 |---|---|
 | `coef_construction_*` | 1.03 |
 | `update_wl_*` | 0.62 |
 | `create_loop_coefs` | 0.27 |
-| `loop_ct_calls_*` (counterterm vertices) | 0.06 |
+| `loop_ct_calls_*` (counterterm vertices; 0.06 with the Ninja calls under it) | 0.01 |
 | `helas_calls_ampb_*` (tree amplitudes) | 0.01 |
 
 Entry points: the helicity-sampled `sloopmatrixhel_thres` is on the stack of 34% of the virtual samples, the summed
-`sloopmatrix_thres` of 12%; the other 53% have no MadLoop frame between `BinothLHA` and Ninja, so their entry point is
+`sloopmatrix_thres` of 12%. The other 53% are Ninja or OneLOop stacks without the caller chain, so their entry point is
 unknown.
 
-Ceilings of the bit-identical routes:
+Ceilings of the routes named by the lead, from this profile:
 
-- Helicities that MadLoop filters to zero: the filter is on (`HelicityFilterLevel` 2), and `HelFilter.dat` already marks
-  the zero helicities of every subprocess (for example 32 of 64 in `P0_gg_ttxuux`); in `P0_gg_ttxg` and `P0_gg_ttxgg`
-  no helicity is zero. MadLoop skips the marked ones already, so this route has a ceiling of about 0.
-- Reusing tree-level parts across the loop: the tree amplitudes and the counterterm vertices together take 0.07 node-ms
-  per event, the ceiling of this route.
-- The Ninja reduction, 1.47 node-ms, has no bit-identical route: any change to how it reduces the numerator changes
-  its rounding.
-- The loop filter of MadLoop (`UseLoopFilter`, off) drops loops that a numerical check finds to be zero. That drops
-  terms below a threshold, which need not be exact zeros, so it is not bit-identical.
+- Helicities that MadLoop filters to zero: the filter is on (`HelicityFilterLevel` 2), and `HelFilter.dat` marks
+  helicities with -10000 (zero) or with references to equivalent helicities. Examples: 32 of 64 marked zero in
+  `P0_gg_ttxuux`, none in `P0_gg_ttxg` and `P0_gg_ttxgg`. MadLoop skips the marked ones already, so extra savings
+  here are about 0.
+- Reusing tree-level parts across the loop: the tree amplitudes and the counterterm vertices outside the reduction take
+  0.02 node-ms per event. This is the time of those frames in this profile, the most that removing them could save.
+- The Ninja reduction, 1.53 node-ms, is the one part above 1.5. This work identified no bit-identical route inside it;
+  the profile cannot rule one out. One candidate that keeps the arithmetic is the compiler and its flags for
+  `libninja` in the image, if they differ from those of the process; whether a rebuild gives the same bits would need a
+  replay check, and its saving is not measured.
+- The loop filter of MadLoop (`UseLoopFilter`, off) drops loops that a numerical check finds below a threshold. That
+  gives no guarantee of the same bits.
 
-No part is at least 1.5 node-ms with a bit-identical route, so this stays an analysis. The largest bit-identical
-ceiling is 0.07 node-ms. The prediction holds: under 0.5.
+So no route with a known bit-identical result is worth 1.5 node-ms; the largest measured ceiling of such a route is
+0.02 node-ms. The prediction (no part above 1.5 with a bit-identical route, ceiling under 0.5) holds, with the Ninja
+part slightly above its best guess.

@@ -5,9 +5,9 @@
  "virtual_node_ms": 3.034454317918395,
  "parts": {
   "Ninja reduction": {
-   "samples": 20777,
-   "share_of_virtual": 0.4859434933108803,
-   "node_ms": 1.4745733315415497,
+   "samples": 21543,
+   "share_of_virtual": 0.5038591074936851,
+   "node_ms": 1.5289374443567216,
    "top_leaves": [
     [
      "ninja::(anonymous namespace)::nlr_ten(unsigned int, unsigned int, std::complex<double> con",
@@ -34,19 +34,19 @@
      787
     ],
     [
-     "ninja::Amplitude<std::complex<double> >::evaluate(ninja::Numerator&)@libninja.so.0.0.0",
-     568
+     "[unknown]@libc.so.6",
+     665
     ],
     [
-     "ninja::Amplitude<std::complex<double> >::evaluateBubble(ninja::Numerator&, ninja::CutsVect",
-     563
+     "ninja::Amplitude<std::complex<double> >::evaluate(ninja::Numerator&)@libninja.so.0.0.0",
+     568
     ]
    ]
   },
   "loop numerator": {
-   "samples": 15547,
-   "share_of_virtual": 0.36362148002619515,
-   "node_ms": 1.1033927701533652,
+   "samples": 14785,
+   "share_of_virtual": 0.34579941996444946,
+   "node_ms": 1.0493125430448,
    "top_leaves": [
     [
      "create_loop_coefs_@madevent_mintMC",
@@ -62,7 +62,7 @@
     ],
     [
      "[unknown]@libc.so.6",
-     1591
+     1447
     ],
     [
      "update_wl_4_1_@madevent_mintMC",
@@ -83,9 +83,9 @@
    ]
   },
   "the rest": {
-   "samples": 4472,
-   "share_of_virtual": 0.1045935073439985,
-   "node_ms": 0.3173842199862257,
+   "samples": 4468,
+   "share_of_virtual": 0.10449995322293947,
+   "node_ms": 0.31710033427961903,
    "top_leaves": [
     [
      "sloopmatrix_@madevent_mintMC",
@@ -160,7 +160,7 @@
     ]
    ]
   },
-  "quadruple-precision rescue": {
+  "multiple-precision code": {
    "samples": 8,
    "share_of_virtual": 0.0001871082421180653,
    "node_ms": 0.0005677714132132838,

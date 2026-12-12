@@ -5,7 +5,8 @@
     gen_virtual_split.py <stacks.tsv.gz> <node-ms per event of the generation> <out.json>
 
 A sample is virtual by the rule of gen_born_split.py. Its part is the first rule that matches any of its frames:
-quadruple-precision rescue, Ninja reduction, scalar integrals, loop numerator, then the rest.
+multiple-precision code (mp_ frames), Ninja reduction (a frame in libninja or the wrapper ninja_*), scalar integrals,
+loop numerator, then the rest.
 """
 import collections, gzip, json, re, sys
 
@@ -17,8 +18,8 @@ HELAS = re.compile(r"^(ffv|vvv|vvvv|vvs|vss|ffs|sss|ixxxxx|oxxxxx|vxxxxx|sxxxxx)
 
 def part(syms, objs):
     if any(re.match(r"^mp_|.*_mp_", s, re.I) for s in syms):
-        return "quadruple-precision rescue"
-    if any("libninja" in o for o in objs):
+        return "multiple-precision code"
+    if any("libninja" in o for o in objs) or any(s.lower().startswith("ninja_") for s in syms):
         return "Ninja reduction"
     if any("avh_olo" in o for o in objs):
         return "scalar integrals"
