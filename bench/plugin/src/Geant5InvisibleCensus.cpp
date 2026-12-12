@@ -402,12 +402,19 @@ DECLARE_GEANT4ACTION(G5InvisibleRunAction)
 // the event, before the readout window (G5ReadoutAction), the output that the tagged tracks hold is marked with the same window as the
 // readout: calorimeter contributions by cell, tracker hits, and particles of the truth record. One line of JSON per event in
 // <OutDir>/shadow_<pid>_<thread>.jsonl. With Mark 0 only the decisions run, for the timing of their cost.
+// For a diagnostic only (a curve over all thresholds, drawn after the data are seen): every track also carries the smallest rank of the
+// cells on its line of ancestors (the rank of the table file), and the output holds the energy, the cells that disappear, the tracker
+// hits and the truth particles by that rank. A threshold at rank R removes what has a rank of at most R.
 namespace {
   constexpr int kPolicies = 2, kLayers = 64;
   constexpr double kLight = 299.792458;                        // mm/ns, as Geant5Readout.cpp
   inline double retardedTime(double t, double x, double y, double z) { return t - std::sqrt(x * x + y * y + z * z) / kLight; }
   struct Shadow {
     std::vector<int8_t> tag[kPolicies];                         // by track id: 1 if the track or an ancestor is selected
+    std::vector<int16_t> rank;                                  // by track id: smallest rank on the line of ancestors, -1 none
+    std::map<int, long> rankTracks;                             // new secondaries by their rank, for the diagnostic
+    int16_t rankOf(int id) const { return id >= 0 && std::size_t(id) < rank.size() ? rank[id] : int16_t(-1); }
+    void setRank(int id, int16_t r) { if (std::size_t(id) >= rank.size()) rank.resize(std::max<std::size_t>(id + 1, rank.size() * 2), -1); rank[id] = r; }
     std::unordered_map<const G4VPhysicalVolume*, int8_t> region;
     long decided = 0, selected[kPolicies] = {}, tagged[kPolicies] = {};
     FILE* out = nullptr;
@@ -420,6 +427,8 @@ namespace {
   };
   Shadow& shadow() { static thread_local Shadow s; return s; }
   std::vector<uint8_t> g_table;                                 // by cell: bit k for policy k
+  std::vector<int16_t> g_rank;                                  // by cell: rank for the diagnostic, -1 none
+  int g_ranks = 0;
   std::string g_tablePath;
   int g_policies = 0;
   bool g_mark = true;
@@ -431,19 +440,22 @@ namespace {
       std::FILE* f = std::fopen(g_tablePath.c_str(), "r");
       if (!f) { std::printf("G5_KILL_SHADOW cannot read %s\n", g_tablePath.c_str()); std::abort(); }
       g_table.assign(5 * 4 * 14 * 10, 0);
+      g_rank.assign(g_table.size(), -1);
       char line[512];
       int cells = 0;
       while (std::fgets(line, sizeof line, f)) {
         if (line[0] == '#' || line[0] == 't') continue;
         if (line[0] == 'p') { char* q = line + 8; while (std::strtod(q, &q) > 0) ++g_policies; continue; }
-        int key = -1, a = 0, b = 0;
-        if (std::sscanf(line, "%d %d %d", &key, &a, &b) != 3 || key < 0 || key >= int(g_table.size())) { std::printf("G5_KILL_SHADOW bad line %s", line); std::abort(); }
+        int key = -1, a = 0, b = 0, r = -1;
+        if (std::sscanf(line, "%d %d %d %d", &key, &a, &b, &r) != 4 || key < 0 || key >= int(g_table.size()) || r >= 32000) { std::printf("G5_KILL_SHADOW bad line %s", line); std::abort(); }
         g_table[key] = uint8_t(a | b << 1);
+        g_rank[key] = int16_t(r);
+        g_ranks = std::max(g_ranks, r + 1);
         ++cells;
       }
       std::fclose(f);
       if (g_policies != kPolicies) { std::printf("G5_KILL_SHADOW %d policies, need %d\n", g_policies, kPolicies); std::abort(); }
-      std::printf("G5_KILL_SHADOW table=%s cells=%d\n", g_tablePath.c_str(), cells);
+      std::printf("G5_KILL_SHADOW table=%s cells=%d ranks=%d\n", g_tablePath.c_str(), cells, g_ranks);
       std::fflush(stdout);
     });
   }
@@ -493,6 +505,8 @@ namespace dd4hep::sim {
       loadTable();
       Shadow& s = shadow();
       const int id = t->GetTrackID(), parent = t->GetParentID();
+      const int16_t up = parent > 0 ? s.rankOf(parent) : int16_t(-1);
+      if (g_mark) s.setRank(id, up);
       bool open = false;
       for (int k = 0; k < kPolicies; ++k) {
         const bool inherited = parent > 0 && s.has(k, parent);
@@ -500,9 +514,20 @@ namespace dd4hep::sim {
         if (inherited) ++s.tagged[k];
         else open = open || parent > 0;
       }
+      // With marking, every secondary is looked up for the rank of the diagnostic; without, only those the policies need.
+      if (!open && !(g_mark && parent > 0 && up != 0)) {
+        if (g_mark && parent > 0 && up == 0) ++s.rankTracks[0];
+        return TrackClassification();
+      }
+      const int cell = cellOf(t, s);
+      if (g_mark && parent > 0) {
+        const int16_t own = g_rank[cell];
+        if (own >= 0 && (up < 0 || own < up)) s.setRank(id, own);
+      }
+      if (g_mark && parent > 0) if (const int16_t r = s.rankOf(id); r >= 0) ++s.rankTracks[r];
       if (!open) return TrackClassification();                 // a primary, or tagged by every policy
       ++s.decided;
-      const uint8_t sel = g_table[cellOf(t, s)];
+      const uint8_t sel = g_table[cell];
       for (int k = 0; k < kPolicies; ++k)
         if ((sel >> k & 1) && !s.at(k, id)) { s.at(k, id) = 1; ++s.selected[k]; ++s.tagged[k]; }
       return TrackClassification();
@@ -520,6 +545,8 @@ namespace dd4hep::sim {
     void begin(const G4Event*) override {
       Shadow& s = shadow();
       for (auto& v : s.tag) std::fill(v.begin(), v.end(), 0);
+      std::fill(s.rank.begin(), s.rank.end(), int16_t(-1));
+      s.rankTracks.clear();
       s.decided = 0;
       for (int k = 0; k < kPolicies; ++k) s.selected[k] = s.tagged[k] = 0;
     }
@@ -537,6 +564,8 @@ namespace dd4hep::sim {
       static thread_local double energy[4][kLayers][1 + kPolicies], cells[4][kLayers][1 + kPolicies], above[4][kLayers][1 + kPolicies];
       std::memset(energy, 0, sizeof energy); std::memset(cells, 0, sizeof cells); std::memset(above, 0, sizeof above);
       std::map<std::string, std::array<long, 1 + kPolicies>> tracker;
+      // diagnostic, by rank: energy and vanished cells per calorimeter, tracker hits, truth particles
+      std::map<int, std::array<double, 11>> byRank;           // 0-3 energy, 4-7 cells, 8 tracker hits, 9 truth, 10 tracks
       G4HCofThisEvent* hce = event->GetHCofThisEvent();
       int calos = 0;
       for (int i = 0; i < (hce ? int(hce->GetCapacity()) : 0); ++i) {
@@ -550,6 +579,7 @@ namespace dd4hep::sim {
             if (retardedTime(float(h->truth.time / CLHEP::ns), x.x() / CLHEP::mm, x.y() / CLHEP::mm, x.z() / CLHEP::mm) > g_window / CLHEP::ns) continue;
             ++n[0];
             for (int k = 0; k < kPolicies; ++k) if (s.has(k, h->truth.trackID)) ++n[1 + k];
+            if (const int16_t r = s.rankOf(h->truth.trackID); r >= 0) byRank[r][8] += 1;
           }
           continue;
         }
@@ -562,13 +592,18 @@ namespace dd4hep::sim {
           // As G5ReadoutAction: the cell energy is the float of the sum of the float contributions in the window; a cell stays if one stays.
           double sum[1 + kPolicies] = {};
           bool stays[1 + kPolicies] = {};
+          int vanish = -1;                                      // the cell vanishes at the largest rank of its contributions, never with an untagged one
+          bool untagged = false;
           for (const auto& q : h->truth) {
             if (retardedTime(float(q.time / CLHEP::ns), x, y, z) > g_window / CLHEP::ns) continue;
             const double e = float(q.deposit / CLHEP::GeV);
+            if (const int16_t r = s.rankOf(q.trackID); r >= 0) { byRank[r][c] += e; vanish = std::max<int>(vanish, r); }
+            else untagged = true;
             sum[0] += e; stays[0] = true;
             for (int k = 0; k < kPolicies; ++k) if (!s.has(k, q.trackID)) { sum[1 + k] += e; stays[1 + k] = true; }   // what is left with policy k
           }
           if (!stays[0]) continue;
+          if (!untagged && vanish >= 0) byRank[vanish][4 + c] += 1;
           const int layer = int((uint64_t(h->cellID) >> 16) & 63);
           for (int v = 0; v < 1 + kPolicies; ++v) {
             if (!stays[v]) continue;
@@ -587,6 +622,7 @@ namespace dd4hep::sim {
           if (retardedTime(float(p->time / CLHEP::ns), p->vsx / CLHEP::mm, p->vsy / CLHEP::mm, p->vsz / CLHEP::mm) > g_window / CLHEP::ns) continue;
           ++truth[0];
           for (int k = 0; k < kPolicies; ++k) if (s.has(k, id)) ++truth[1 + k];
+          if (const int16_t r = s.rankOf(id); r >= 0) byRank[r][9] += 1;
         }
       } else except("no truth record at the end of the event");
       std::fprintf(s.out, "{\"event\": %d, \"decided\": %ld, \"selected\": [%ld, %ld], \"tagged\": [%ld, %ld], \"truth\": [%ld, %ld, %ld], \"tracker\": {",
@@ -601,7 +637,15 @@ namespace dd4hep::sim {
             for (int v = 0; v < 1 + kPolicies; ++v) std::fprintf(s.out, "%s%.9g", c + l + v ? ", " : "", t[c][l][v]);
         std::fprintf(s.out, "]");
       }
-      std::fprintf(s.out, "}\n");
+      for (const auto& [r, n] : s.rankTracks) byRank[r][10] += double(n);
+      std::fprintf(s.out, ", \"by_rank\": {");
+      sep = "";
+      for (const auto& [r, v] : byRank) {
+        std::fprintf(s.out, "%s\"%d\": [", sep, r);
+        for (int i = 0; i < 11; ++i) std::fprintf(s.out, "%s%.9g", i ? ", " : "", v[i]);
+        std::fprintf(s.out, "]"); sep = ", ";
+      }
+      std::fprintf(s.out, "}}\n");
     }
   };
 

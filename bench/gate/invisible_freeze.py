@@ -83,11 +83,17 @@ def main():
         f.write("# cell = ((particle * 4 + region) * 14 + energy bin) * 10 + distance bin; a track is selected by policy k if score_k >= threshold_k\n")
         f.write("policies " + " ".join(f"{lim:g}" for lim in lims) + "\n")
         f.write("thresholds " + " ".join(f"{frozen[lim][1]!r}" for lim in lims) + "\n")
+        # For a diagnostic only: every cell with support, ranked by the score of the last policy (0 = first to be selected).
+        diag = sc[frozen[lims[-1]][0]]
+        order = [k for k in np.argsort(-diag, kind="stable") if np.isfinite(diag[k])]
+        rank = {k: i for i, k in enumerate(order)}
+        f.write(f"# diagnostic ranks by score {frozen[lims[-1]][0]}: {len(order)} cells\n")
         for k in range(m.N_CELLS):
             vals = [sc[frozen[lim][0]][k] for lim in lims]
             sel = [v >= frozen[lim][1] for v, lim in zip(vals, lims)]
-            if any(sel):
-                f.write(f"{k} " + " ".join("1" if s_ else "0" for s_ in sel) + "\n")
+            if any(sel) or k in rank:
+                f.write(f"{k} " + " ".join("1" if s_ else "0" for s_ in sel) + f" {rank.get(k, -1)}\n")
+    out["diagnostic_ranks"] = {"score": frozen[lims[-1]][0], "cells": len(order), "scores": [float(diag[k]) for k in order]}
     json.dump(out, open(f"{a.out}/freeze.json", "w"), indent=1, default=float)
 
 

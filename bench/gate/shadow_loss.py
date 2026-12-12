@@ -64,6 +64,26 @@ def summary(rows):
                                          [sum(v[0] for v in r["tracker"].values()) for r in rows])
         pol["truth particles"] = ratio([r["truth"][1 + k] for r in rows], [r["truth"][0] for r in rows])
         out["policies"].append(pol)
+    # Diagnostic, chosen after the data are seen, never the result: losses over all thresholds of the rank of the table.
+    R = 1 + max((int(k) for r in rows for k in r.get("by_rank", {})), default=-1)
+    if R > 0:
+        acc = np.zeros((n, R, 11))
+        for i, r in enumerate(rows):
+            for k, v in r["by_rank"].items():
+                acc[i, int(k)] = v
+        cum = np.cumsum(acc, axis=1)
+        tot_e = E[:, :, :, 0].sum(axis=2)                     # events x calorimeter
+        tot_c = C[:, :, :, 0].sum(axis=2)
+        tot_t = np.array([sum(v[0] for v in r["tracker"].values()) for r in rows], float)
+        tot_p = np.array([r["truth"][0] for r in rows], float)
+        diag = []
+        for R_ in range(R):
+            x = cum[:, R_]
+            diag.append({"rank": R_, "tracks_per_event": float(x[:, 10].mean()),
+                         "energy": [float(x[:, c].sum() / tot_e[:, c].sum()) for c in range(4)],
+                         "cells": [float(x[:, 4 + c].sum() / tot_c[:, c].sum()) for c in range(4)],
+                         "tracker_hits": float(x[:, 8].sum() / tot_t.sum()), "truth": float(x[:, 9].sum() / tot_p.sum())})
+        out["diagnostic_by_rank"] = diag
     return out
 
 
@@ -95,6 +115,10 @@ def main():
         everything += rows
         out[name] = summary(rows)
         show(name, out[name], limits)
+        d = out[name].get("diagnostic_by_rank", [])
+        for x in d[:: max(1, len(d) // 12)]:
+            print(f"  diagnostic rank {x['rank']}: {x['tracks_per_event']:.0f} tracks/event; energy " + ", ".join(f"{v:.1e}" for v in x["energy"])
+                  + f"; cells {max(x['cells']):.1e}; tracker {x['tracker_hits']:.1e}; truth {x['truth']:.1e}")
     if len(a.dirs) > 1:
         out["all"] = summary(everything)
         show("all", out["all"], limits)
