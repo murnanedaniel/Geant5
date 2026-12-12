@@ -1,6 +1,7 @@
 # Plane exits in the ECal where the next volume is not the neighbour
 
-WP6, 2026-12-12. Target 2 of [navigation by region](calo_nonem_and_navigation.md#exact-navigation-targets): the relocation after a step in the
+WP6, 2026-12-12. Status: stopped after the design, with no job for the rule: at most about 0.5 node-ms per event is removable at
+ECal planes inside a layer ([size](#size)). Target 2 of [navigation by region](calo_nonem_and_navigation.md#exact-navigation-targets): the relocation after a step in the
 calorimeters, at most 2.40 node-ms per event. A rule that takes the next volume from the stack of slices needs the cause of the misses of
 the [shadow test](electron_step.md#shadow-test-result) first.
 
