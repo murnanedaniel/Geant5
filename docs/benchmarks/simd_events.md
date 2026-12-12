@@ -1,0 +1,85 @@
+# Four events in SIMD lanes: a replay of the EM model calls
+
+WP9, design written on 2026-12-12, before any code or job. Idea 1C of the check-in answer of Astra 6.3 (`reviews/checkin/2026-12-12b_answer.txt` in the lab area): compute the calls of `G4UrbanMscModel::ComputeTruePathLengthLimit`, `G4UrbanMscModel::SampleScattering` and the energy-loss fluctuations of `G4UrbanFluctuation` for four independent events at once, one event per lane of a 4 x double vector. Each lane keeps its own MixMax engine, and each event keeps its own order of calls.
+
+This page covers a replay screen only. Calls recorded in the official configuration are replayed by a scalar and a 4-lane version of the same code, and every call must give the same bits as in Geant4. Any integration into the event loop needs a separate decision by the coordinator.
+
+## Gate
+
+The 4-lane replay is at least 1.4 times faster than the scalar replay over the whole recorded set of calls, with every output bit-identical. The scalar replay must not be slower than Geant4's own calls. If it is, the speedup is taken against Geant4's time per call, from the profile and the call counts of the record.
+
+## Where the time is
+
+From the profile with call stacks of [step parts](step_parts.md) (job 63035880, official build and options with frame pointers, 1.93 million samples in the event loop). The event loop is taken as 80 of the 83.6 node-ms. Shares include everything called from the function:
+
+| Function | Share of the event loop | Node-ms per event |
+|---|---|---|
+| `G4UrbanMscModel::SampleScattering` | 7.43% | 5.9 |
+| `G4UrbanMscModel::ComputeTruePathLengthLimit` | 4.28% | 3.4 |
+| `G4UrbanFluctuation` (`SampleGlandz`, with `SampleFluctuations` inlined) | 2.96% | 2.4 |
+| Sum | 14.7% | 11.7 |
+
+Inside these, some work cannot become vector work with the same bits, or is not part of a replay:
+
+| Part | Share of the event loop | Node-ms per event | In the replay |
+|---|---|---|---|
+| `libm` (sine and cosine of the azimuth, in `SampleScattering`) | 1.14% | 0.9 | scalar per lane, the same `libm` calls |
+| Safety from the navigator, in `ComputeTruePathLengthLimit` | 0.93% | 0.7 | recorded value, no time |
+| Table lookups (`GetEnergy`, `G4PhysicsVector::Value` and the like) | 1.10% | 0.9 | in the replay, one gather per lane |
+| MixMax engine | 0.08% | 0.1 | scalar per lane, the real engine |
+
+So the replay covers about 11.0 node-ms. A speedup s of the whole set saves at most 11.0 x (1 - 1/s) node-ms. At the gate of 1.4 that is 3.1 node-ms, before the cost of running four events in step in a real worker, which this screen does not measure.
+
+## Committed before the code
+
+Written on 2026-12-12.
+
+- Every replayed call is bit-identical in the scalar and the 4-lane runs. If a call differs, the cause is a step that gives different bits in vector form (a library function or a contracted multiply-add), and it is fixed before any timing counts.
+- The scalar replay takes 0.8 to 1.2 times Geant4's time per call.
+- Speedup of the 4-lane replay over the scalar replay, whole set: 1.3 (1.1 to 1.6). Below the gate.
+  - `SampleScattering`: 1.5 (1.2 to 2.0). The arithmetic of `SampleCosineTheta` and `ComputeTheta0` vectorises, the sine and cosine stay scalar.
+  - `ComputeTruePathLengthLimit`: 1.2 (1.0 to 1.5). It is mostly branches and two to three table lookups, so gathers and masks take most of the time.
+  - Fluctuations: 1.1 (0.9 to 1.4). The Poisson and Gauss sampling loops run a different number of times per lane, so lanes wait.
+- Lanes busy in the scheduler of the replay: 70% to 90%. Lanes reach a call of another type, or no call at all, and then wait.
+- Saving before any cost of integration: 2.5 node-ms per event, with a range of 1.0 to 4.1.
+
+## Design
+
+### Recording
+
+A Geant4 patch for recording only, `stack/patches/geant4-record/msc-fluct-record.patch`. It is never applied to an official build. It adds a hook at the entry and exit of the three functions. When a recorder is set for the thread, the hook writes one record per call:
+
+- the arguments, and the model members that the call reads, at entry;
+- what the call takes from outside the model: the fields of the track and the step point, the safety from the navigator, and the material;
+- the state of the thread's MixMax engine at entry (17 words, counter, sum), and the number of draws;
+- every output at exit: return value, model members written, the direction and displacement of `SampleScattering`, and the loss of the fluctuations.
+
+The record job also writes the physics vectors that the calls read (range, inverse range, transport mean free path and dE/dx of e- and e+ for each couple), so that the replay makes the same lookups.
+
+The record job builds Geant4 with this patch at its own paths. It runs the official options on 8 golden events, one event per process and one thread, and keeps the first 300,000 calls of each type of each event, in the order of the event. The recording build must give events bit-identical to the official build on these 8 events, which shows that the hooks only read.
+
+### Replay
+
+One source, templated on a lane type: `double` for the scalar replay, and a 4 x double type with a lane mask for the vector replay (AVX2, compiled with `-mavx2 -mno-fma -ffp-contract=off`; the official build is `-march=x86-64` and makes no multiply-adds). Within that source:
+
+- additions, multiplications, divisions and square roots are the same IEEE operations in each lane;
+- `G4Log` and `G4Exp` are ported to lanes operation by operation, since they are bit manipulation and a polynomial;
+- `std::sin`, `std::cos` and any other `libm` call run per lane, on the same `libm`;
+- each lane has a real CLHEP `MixMaxRng`, set to the recorded state at the start of each call; a draw is a scalar call per active lane;
+- a branch that lanes take differently is computed on both sides with masks, and a loop runs until its last lane is done;
+- table lookups read the recorded physics vectors with one gather per lane.
+
+The scheduler holds the four call streams of four events. In each round it takes the call type that is next in most streams, runs it for those lanes, and masks the others. It reads the state of each lane from the records into vector form, and writes it back after the call. These loads, stores, masks and engine switches are part of the measured time.
+
+Checks for every call: the outputs and the engine state at exit equal the record bit for bit, in both replays.
+
+Timing: a regular-queue job on one node. The replay runs on 64 cores at once, one copy per physical core, so that the node is loaded as in production. Scalar and vector runs alternate five times; the median counts. The scalar time per call is compared with Geant4's: the node-ms of the profile divided by the calls per event of the record.
+
+### Budget
+
+About 0.3 node-hours to build the recording Geant4 and record, about 0.1 to replay, of the 1.5 node-hours allowed. No dry runs on a login node: builds in the image only.
+
+## Open points for the review
+
+- The replay code re-expresses about 500 lines of Geant4 11.3.2 (`G4UrbanMscModel.cc`, `G4UniversalFluctuation.cc`, `G4UrbanFluctuation.cc`, `G4PhysicsVector`) in lane form. The repository does not take copies of Geant4 source. The proposal is to keep that code as a Geant4 patch that adds new files, as the lab keeps all its changes to Geant4, and not as files of this repository.
+- Whether four events in step is a fair model of a real worker. The scheduler here assumes that the four events reach these calls at the same rate.
