@@ -10,13 +10,15 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"gate"))
 from bitwise import EVENT_NUMBER, fingerprint
 
 
-def unique_file(origin, dest, n):
+def unique_file(origin, dest, n, source):
     original=fingerprint(origin)
     assert not original['duplicate_copies_differing_by_collection']
     with uproot.open(origin) as f:
         ids=[int(v[0]) for v in f["events"][EVENT_NUMBER].array()]
-    assert list(dict.fromkeys(ids))==list(range(n)), ids
-    keep=[ids.index(i) for i in range(n)]
+    with source.open() as f:
+        expected=[int(line.split()[1]) for line in f if line.startswith('E ')]
+    assert len(expected)==n and list(dict.fromkeys(ids))==expected, ids
+    keep=[ids.index(i) for i in expected]
     src=ROOT.TFile.Open(str(origin))
     dst=ROOT.TFile.Open(str(dest),"CREATE")
     for name in sorted({k.GetName() for k in src.GetListOfKeys()}):
@@ -43,4 +45,4 @@ def unique_file(origin, dest, n):
 
 
 if __name__=='__main__':
-    unique_file(Path(sys.argv[1]),Path(sys.argv[2]),int(sys.argv[3]))
+    unique_file(Path(sys.argv[1]),Path(sys.argv[2]),int(sys.argv[3]),Path(sys.argv[4]))

@@ -166,6 +166,6 @@ int main(int argc,char** argv) {
   require(argc==4,"probe ASTRA SELECT_DIR DEVICE");
   fs::path a=argv[1],root=a/"cpu-63087865";
   shower::Index paths;
-  auto models=shower::importModels(root,a/"geo-63089993/geometry.bin",a/"align-63089643.out",&paths);
+  auto models=shower::importModels(root,a/"geo-63090933/geometry.bin",a/"align-63089643.out",&paths);
   for (int j=std::stoi(argv[3]);j<16;j+=4) shower::run(models,paths,root,argv[2],j);
 }

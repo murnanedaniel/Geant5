@@ -45,7 +45,7 @@ source bench/jobs/node_setup.sh
 export G5_G4DATA=$G5_WORK/cache/g4data
 pids=()
 for d in "$O"/g4/run_*; do
-  inimage python3 bench/gpu/shower/serial.py "$d/serial.root" "$d/edm4hep.root" "$G5_REF_EVENTS" > "$d/serial.log" 2>&1 &
+  inimage python3 bench/gpu/shower/serial.py "$d/serial.root" "$d/edm4hep.root" "$G5_REF_EVENTS" "$O/input/${d##*_}.hepmc" > "$d/serial.log" 2>&1 &
   pids+=($!)
 done
 for pid in "${pids[@]}"; do wait "$pid"; done

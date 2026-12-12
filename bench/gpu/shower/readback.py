@@ -42,9 +42,16 @@ def read(directory):
         collections=[name for name in tree.keys() if '/' not in name and
                      tree[name].typename=='vector<edm4hep::SimCalorimeterHitData>']
         assert len(collections)>=4
-        for i,event in enumerate(events):
-            if i!=events.index(event):
+        headers=list(dict.fromkeys(events))
+        input_file=directory/'input.hepmc3'
+        if input_file.exists():
+            with input_file.open() as source:
+                expected=[int(line.split()[1]) for line in source if line.startswith('E ')]
+            assert headers==expected, (headers,expected)
+        for i,header in enumerate(events):
+            if i!=events.index(header):
                 continue
+            event=headers.index(header)
             data=np.fromfile(directory/f'contributions-{event}.bin',dtype=row)
             assert (data['event']==event).all()
             totals['contributions']+=len(data)
