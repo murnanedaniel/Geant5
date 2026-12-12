@@ -64,6 +64,7 @@ nav:
   - Standard settings that reduce steps: benchmarks/em_settings.md
   - "Stacked run: three exact changes": benchmarks/stacked_total.md
   - Waiting threads and pinning: benchmarks/thread_waits.md
+  - Distinct events in every process: benchmarks/independent_inputs.md
   - Next targets after Geant4: benchmarks/after_geant4_targets.md
   - Dataset card text for the late limit: dataset_card_late_limit.md
   - Dataset card text for dropped electrons: dataset_card_dropped_electrons.md
