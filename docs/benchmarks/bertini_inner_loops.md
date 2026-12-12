@@ -124,3 +124,22 @@ The lines show two kinds of repeated work, both in the stored state of a particl
 
 The union, 2.45 node-ms per event, is the leaf time that arms R and T address in the replay; a rewrite with the same arithmetic keeps the CLHEP
 part, while copies of particles in containers, outside this union, could also change. The prediction for RT, 0.5 to 1.5, lies inside it. The next measurement is the prototype of arms R and T (measurement 2).
+
+### Measurements 2 to 5: the prototypes
+
+The patches are in `bench/cascade/patches/`, outside the patches of the production build, and the job is `bench/jobs/cascade_inner_ab.sh`.
+
+- R caches the four-vector of `G4InuclParticle::getMomentum()`. It is computed by the stock expression after each change of the stored
+  particle and kept until the next one. Every function that changes the stored `G4DynamicParticle` clears it: `setMomentum`, `setKineticEnergy`,
+  `setMass`, `setDefinition` and the assignment. The member is private, so no other code reaches it.
+- T keeps, per thread, a table from the particle definition to the type code, filled by the stock comparison chain the first time a
+  definition is seen. The weak neutral kaons are stored with a marker, so the mixing draw is made in `type()` at every call, as before.
+- RT applies both patches.
+
+This R departs from the design above. It keeps the `G4DynamicParticle` and removes only the repeated four-vector, which the line profile shows
+as its largest record cost. A compact record with all the stored quantities would be the next step for R if RT clears rule 3.
+
+The withheld units U are the sources of the Bertini cascade and every unit that reports a profile message in a probe build of RT with the full
+profile. The job attributes each profile message to the unit of the last build line before it; on the build of step 1 this gives the same
+135 units. Each process of the timing makes one warm-up pass and five timed passes over the 10,000 calls, since one pass takes about 0.7 s.
+Arm L and the leaf-weighted check are not in this job.
