@@ -97,3 +97,28 @@ The shares agree within 1.6 points. The Born task group is 49.9% of the samples 
   `CPU_TIME`, on the build without four helicities per call and in runs of 500 events; this window is the middle of
   runs of 2,000.
 - The HELAS plus `BORN` part, 5.8 node-ms, is above the 2 node-ms the coordinator set for a four-lane screen of `BORN`.
+
+## The Born calls of the multichannel weights (analysis, no job)
+
+25.4% of the samples, 4.7 node-ms per event, are the Born matrix element under `include_multichannel_enhance`. That
+routine (`fks_singular.f`) calls `SBORN` on the Born momenta. Of the result it uses only the squared amplitudes of
+the single diagrams: the weight of the integration channel is `AMP2(channel) / sum of AMP2` over the Born diagrams.
+`driver_mintMC.f` calls it once for the n-body point (mode 1) and then, for each FKS configuration in the loop, before the
+MC subtraction terms (mode 4), the counterterms (mode 3) and the real emission (mode 2). Each call follows its own
+`set_alphaS`, with the scale of the counterterm momenta or of the real-emission momenta.
+
+The Born cache (`gen_born_cache.py`) keeps two entries, keyed on the momenta, the strong coupling and the FKS
+configuration. A call with another FKS configuration misses even when the momenta and the coupling are the same, and
+recomputes the whole Born.
+
+Whether these calls are needed:
+- For this Born, every diagram has the same power of the strong coupling, so the ratio does not depend on the scale.
+  In exact arithmetic it does not depend on the FKS configuration either, since `BORN` sums over the same helicities
+  for every configuration. One evaluation per Born phase-space point would then be enough.
+- In floating point the order of the sums over helicities depends on the FKS configuration (which gluon is flipped in
+  `BORN`), and the couplings round differently at each scale. So reusing one evaluation would change the last bits of
+  the channel weight, and through it the event weights. That breaks bit identity, and would need the physics gate.
+- A bit-identical saving is still possible where the inputs really repeat. A cache keyed on everything that `BORN` reads
+  (momenta, couplings, helicity filter, the FKS parent) would replace the key on the FKS configuration. The calls and
+  hits per caller have not been counted. That count is a small job (a few counters in `SBORN_SPLITORDERS`, under 0.1
+  node-hours) and comes before any design.

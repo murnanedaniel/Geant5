@@ -116,13 +116,13 @@ def process_file(path, log, write=True):
 
 
 def end_mode(proc, log):
-    """Mode --end: every write must be in SBORN_SPLITORDERS or BORN of born.f, and BORN must be called only from
-    SBORN_SPLITORDERS. Then SBORN_SPLITORDERS calls G5SAV_CHK before each RETURN and before its END: G5SAV_CHK compares
+    """Mode --end: every write must be in SBORN_SPLITORDERS, BORN or BORN_POST (Born screen) of born.f, and BORN and
+    BORN_POST must be called only from SBORN_SPLITORDERS. Then SBORN_SPLITORDERS calls G5SAV_CHK before each RETURN and before its END: G5SAV_CHK compares
     SAVEAMP with its copy from the last check, bit for bit, and advances G5SAV_VER only if they differ. A rewrite with the
     same values (the Born cache, a recomputation) leaves the number as it was."""
     files = sorted(glob.glob(os.path.join(proc, "**", "*.f"), recursive=True))
     for w in log:
-        if os.path.basename(w["file"]) != "born.f" or w["routine"].upper() not in ("SBORN_SPLITORDERS", "BORN"):
+        if os.path.basename(w["file"]) != "born.f" or w["routine"].upper() not in ("SBORN_SPLITORDERS", "BORN", "BORN_POST"):
             sys.exit("refuse: write outside SBORN_SPLITORDERS and BORN: %s" % w)
     n = 0
     for f in files:
@@ -133,8 +133,8 @@ def end_mode(proc, log):
             m = UNIT.match(t)
             if m:
                 unit = m.group(2).upper()
-            if re.search(r"\bCALL\s+BORN\s*\(", t, re.I) and unit != "SBORN_SPLITORDERS":
-                sys.exit("refuse: BORN is called from %s in %s" % (unit, f))
+            if re.search(r"\bCALL\s+BORN(_POST)?\s*\(", t, re.I) and unit != "SBORN_SPLITORDERS":
+                sys.exit("refuse: BORN or BORN_POST is called from %s in %s" % (unit, f))
     for f in sorted(set(w["file"] for w in log)):
         lines = open(f).read().split("\n")
         st = statements(lines)

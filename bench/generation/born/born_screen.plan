@@ -1,0 +1,30 @@
+# Born screen (docs/benchmarks/generation_born_screen.md) and the second Born-cache variant
+# (docs/benchmarks/generation_born_cache.md), one node, the official build (Born copies, helicity reuse A, four helicities
+# per call in the real emission), 24 runs of 500 events with the seeds of job 63082413:
+#   bv: with four helicity configurations per call in BORN of P0_gg_ttxgg; three packs with G5BV_MODE check (both paths on
+#       the same state, every output compared), vec (LHE files compared with ref24_n0 of job 63082413) and time
+#       (blocks of 100 points alternate between the two paths, each timed with CPU_TIME)
+#   bes: with the cache of repeated colour-linked Born calls, version advanced when SAVEAMP changes, in shadow mode
+0 1500 flags bv -O3 -march=znver3 -ffp-contract=off
+0 900 pack bvchk24_n0 24 16 500 89000003 600 50 1 24
+0 900 pack bvvec24_n0 24 16 500 89000003 600 50 1 24
+0 900 pack bvtim24_n0 24 16 500 89000003 600 50 1 24
+0 900 flags bes -O3 -march=znver3 -ffp-contract=off
+0 900 pack bes24_n0 24 16 500 89000003 600 50 1 24
+#borncache bv bes
+#helreuse bv bes
+#helvec bv bes
+#bornvec bv
+#bsfcacheeshadow bes
+#runenv bvchk24_n0 G5BV_MODE=check
+#runenv bvvec24_n0 G5BV_MODE=vec
+#runenv bvtim24_n0 G5BV_MODE=time G5BV_BLOCK=100
+#tarball bv $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball bes $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball bvchk24_n0 $G5_FLAGS_DIR/bv.tgz
+#tarball bvvec24_n0 $G5_FLAGS_DIR/bv.tgz
+#tarball bvtim24_n0 $G5_FLAGS_DIR/bv.tgz
+#tarball bes24_n0 $G5_FLAGS_DIR/bes.tgz
+#keep_logs bvchk24_n0 bvvec24_n0 bvtim24_n0 bes24_n0
+#keep_lhe bvchk24_n0 bvvec24_n0 bvtim24_n0 bes24_n0
+#summarise bvchk24_n0 bvvec24_n0 bvtim24_n0 bes24_n0
