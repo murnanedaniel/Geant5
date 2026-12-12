@@ -1,0 +1,20 @@
+[11:23:08 nid004296] pool z16_off: batches not decidable, the pool goes on
+[11:23:08 nid004296] z16_off node_ms=3621.7 loop=636.6 cpu_s=11.412 rss_gb=28.1 start_s=33.4 exit_s=1.0
+16 files, 16 events, 0 duplicate entries -> /tmp/g5_chunk_danieltm/retrain.lzblGF/fp_z16_off.json
+[11:24:33 nid004296] pool z16_zero: batches not decidable, the pool goes on
+[11:24:33 nid004296] z16_zero node_ms=3534.6 loop=631.1 cpu_s=11.363 rss_gb=28.1 start_s=32.7 exit_s=1.0
+16 files, 16 events, 0 duplicate entries -> /tmp/g5_chunk_danieltm/retrain.lzblGF/fp_z16_zero.json
+[11:25:00 nid004296] EventsPerFile 0 against the official DD4hep, 16 events: BIT-IDENTICAL
+[11:26:33 nid004296] pool z512_off: batches not decidable, the pool goes on
+[11:26:33 nid004296] z512_off node_ms=166.0 loop=87.6 cpu_s=18.089 rss_gb=48.2 start_s=32.3 exit_s=1.2
+16 files, 512 events, 0 duplicate entries -> /tmp/g5_chunk_danieltm/retrain.lzblGF/fp_z512_off.json
+[11:28:32 nid004296] pool z512_zero: batches not decidable, the pool goes on
+[11:28:32 nid004296] z512_zero node_ms=168.3 loop=88.0 cpu_s=18.073 rss_gb=48.1 start_s=32.6 exit_s=1.1
+16 files, 512 events, 0 duplicate entries -> /tmp/g5_chunk_danieltm/retrain.lzblGF/fp_z512_zero.json
+[11:29:00 nid004296] EventsPerFile 0 against the official DD4hep, 512 events: BIT-IDENTICAL
+[11:51:45 nid004296] 1_newon_1024 node_ms=81.6 loop=79.2 cpu_s=20.020 rss_gb=74.6 start_s=32.2 exit_s=1.2
+[12:14:20 nid004296] 2_newon_1024 node_ms=81.7 loop=79.2 cpu_s=20.025 rss_gb=75.3 start_s=32.1 exit_s=1.2
+[12:58:31 nid004296] 3_chunks_2048 node_ms=80.7 loop=79.0 cpu_s=20.054 rss_gb=79.4 start_s=32.1 exit_s=1.2
+[12:59:09 nid004296] 3_chunks_2048: chunks good in 16 workers
+[12:59:28 nid004296] pools done
+[12:59:28 nid004296] node done

@@ -1,0 +1,23 @@
+[00:33:44 nid004923] chunk_dd4hep: 129 objects without a profile, 48 mismatch warnings
+[00:33:44 nid004923] chunk_dd4hepmt: 129 objects without a profile, 154 mismatch warnings
+[00:33:44 nid004923] chunk build done after 263 s
+[00:36:18 nid004923] id_newon node_ms=128.3 loop=86.4 cpu_s=19.713 rss_gb=52.7 start_s=32.5 exit_s=1.1
+16 files, 1024 events, 0 duplicate entries -> /tmp/g5_chunk_danieltm/retrain.UqPSE0/fp_id_newon.json
+[00:38:44 nid004923] id_chunks node_ms=126.0 loop=85.8 cpu_s=19.671 rss_gb=53.7 start_s=32.5 exit_s=1.1
+[00:38:56 nid004923] id_chunks: chunks good in 16 workers
+112 files, 1024 events, 0 duplicate entries -> /tmp/g5_chunk_danieltm/retrain.UqPSE0/fp_id_chunks.json
+[00:39:24 nid004923] id_newon against id_chunks: BIT-IDENTICAL
+[00:39:24 nid004923] chunk identity done
+/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/Geant5_chunkrun/bench/jobs/retrain_node.sh: line 273: [: : integer expression expected
+[00:42:35 nid004923] kill write: killed after 3 closed chunks
+[00:42:35 nid004923] kill rotate: killed after 3 closed chunks
+[00:46:08 nid004923] kill_ref: chunks good in 1 workers
+[00:46:20 nid004923] kill_write: chunks good in 1 workers
+[00:46:31 nid004923] kill_rotate: chunks good in 1 workers
+8 files, 512 events, 0 duplicate entries -> /tmp/g5_chunk_danieltm/retrain.UqPSE0/fp_kill_ref.json
+3 files, 192 events, 0 duplicate entries -> /tmp/g5_chunk_danieltm/retrain.UqPSE0/fp_kill_write_closed.json
+[00:46:55 nid004923] kill write: 
+3 files, 192 events, 0 duplicate entries -> /tmp/g5_chunk_danieltm/retrain.UqPSE0/fp_kill_rotate_closed.json
+[00:47:07 nid004923] kill rotate: 
+[00:47:07 nid004923] chunk kill done
+[00:47:07 nid004923] node done

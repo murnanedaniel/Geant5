@@ -1,0 +1,6 @@
+/spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/cppyy/__init__.py:374: UserWarning: CPyCppyy API not found (tried: /spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/include/site/python3.13); set CPPYY_API_PATH envar to the 'CPyCppyy' API directory to fix
+  warnings.warn("CPyCppyy API not found (tried: %s); "
+edm4hep.chunk0000.root events=32 encodings=12 runs=1 first=640
+edm4hep.chunk0001.root events=32 encodings=12 runs=1 first=664
+edm4hep.chunk0002.root events=16 encodings=12 runs=1 first=701
+CHUNKS GOOD: 3 closed chunks, 80 events, no event twice

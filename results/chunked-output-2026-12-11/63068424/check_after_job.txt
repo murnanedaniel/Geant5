@@ -1,0 +1,9 @@
+one out.edm4hep.chunk0000.root events=3 runs of events=[0] runs frame=[0]
+one out.edm4hep.chunk0001.root events=2 runs of events=[0] runs frame=[0]
+one out.edm4hep.chunk0002.root events=3 runs of events=[1] runs frame=[1]
+one out.edm4hep.chunk0003.root events=2 runs of events=[1] runs frame=[1]
+byrun out.edm4hep.run00000000.chunk0000.root events=3 runs of events=[0] runs frame=[0]
+byrun out.edm4hep.run00000000.chunk0001.root events=2 runs of events=[0] runs frame=[0]
+byrun out.edm4hep.run00000001.chunk0000.root events=3 runs of events=[1] runs frame=[1]
+byrun out.edm4hep.run00000001.chunk0001.root events=2 runs of events=[1] runs frame=[1]
+RUNS GOOD: chunks start again with every run, in one file name and with FilesByRun

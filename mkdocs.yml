@@ -68,6 +68,7 @@ nav:
   - New compiler profile and longer runs: benchmarks/retrained_profile.md
   - Events handed out one at a time: benchmarks/single_events.md
   - Compiler profile with the electron drop: benchmarks/drop_profile.md
+  - Workers that write closed chunks: benchmarks/chunked_output.md
   - Two short tests: benchmarks/short_tests.md
   - Slab walk in the HCal: benchmarks/hcal_walk.md
   - Jumping through the ECal slabs: benchmarks/slab_jump.md

@@ -1,0 +1,7 @@
+[10:27:17 nid004231] cc_off node_ms=118.0 loop=83.3 cpu_s=19.164 rss_gb=53.3 start_s=33.1 exit_s=1.2
+[10:29:53 nid004231] cc_chunks node_ms=116.0 loop=82.5 cpu_s=19.038 rss_gb=53.0 start_s=32.1 exit_s=1.1
+[10:30:14 nid004231] cc_chunks: chunks good in 16 workers
+[10:31:46 nid004231] merged chunks against the official files: BIT-IDENTICAL
+[10:40:23 nid004231] chain: rc=1 order chain verdict: FAIL
+[10:41:14 nid004231] published tables, every column: rc=0 198 columns, the same in all events 198, 0 column-events DIFFERENT
+[10:41:14 nid004231] STOPPED: the chain on merged chunks differs from the official chain

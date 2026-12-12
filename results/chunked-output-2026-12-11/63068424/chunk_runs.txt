@@ -1,0 +1,46 @@
+one: ddsim exit 0
+byrun: ddsim exit 0
+/spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/cppyy/__init__.py:374: UserWarning: CPyCppyy API not found (tried: /spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/include/site/python3.13); set CPPYY_API_PATH envar to the 'CPyCppyy' API directory to fix
+  warnings.warn("CPyCppyy API not found (tried: %s); "
+ *** Break *** segmentation violation
+ Generating stack trace...
+ 0x00007fd3abcf5e86 in <unknown> from /spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libCPyCppyy.so.6.38
+ 0x00007fd3abcf7a50 in Cppyy::CallO(long, void*, unsigned long, void*, unsigned long) + 0xd0 from /spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libCPyCppyy.so.6.38
+ 0x00007fd3abcaa3aa in <unknown> from /spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libCPyCppyy.so.6.38
+ 0x00007fd3abc53e2a in <unknown> from /spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libCPyCppyy.so.6.38
+ 0x00007fd3abc53ece in CPyCppyy::CPPMethod::Execute(void*, long, CPyCppyy::CallContext*) + 0x6e from /spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libCPyCppyy.so.6.38
+ 0x00007fd3abc54000 in CPyCppyy::CPPMethod::Call(CPyCppyy::CPPInstance*&, _object* const*, unsigned long, _object*, CPyCppyy::CallContext*) + 0x110 from /spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libCPyCppyy.so.6.38
+ 0x00007fd3abc5ca68 in <unknown> from /spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libCPyCppyy.so.6.38
+ 0x00007fd3acba3fc8 in <unknown> from /spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/libpython3.13.so.1.0
+ 0x00007fd3aca96845 in _PyEval_EvalFrameDefault at /tmp/root/spack-stage/spack-stage-python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/spack-src/Python/generated_cases.c.h:446 from /spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/libpython3.13.so.1.0
+ 0x00007fd3acc4f7a5 in PyEval_EvalCode at /tmp/root/spack-stage/spack-stage-python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/spack-src/./Include/internal/pycore_ceval.h:120 from /spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/libpython3.13.so.1.0
+ 0x00007fd3accb70ae in <unknown> from /spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/libpython3.13.so.1.0
+ 0x00007fd3accb7410 in <unknown> from /spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/libpython3.13.so.1.0
+ 0x00007fd3accb96cb in <unknown> from /spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/libpython3.13.so.1.0
+ 0x00007fd3accb9c90 in <unknown> from /spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/libpython3.13.so.1.0
+ 0x00007fd3acce4131 in Py_RunMain at /tmp/root/spack-stage/spack-stage-python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/spack-src/Modules/main.c:411 from /spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/libpython3.13.so.1.0
+ 0x00007fd3acce493e in Py_BytesMain at /tmp/root/spack-stage/spack-stage-python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/spack-src/Modules/main.c:830 from /spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/libpython3.13.so.1.0
+ 0x00007fd3ac62a1ca in <unknown> from /lib/x86_64-linux-gnu/libc.so.6
+ 0x00007fd3ac62a28b in __libc_start_main + 0x8b from /lib/x86_64-linux-gnu/libc.so.6
+ 0x000056253b686095 in _start + 0x25 from python3
+ *** Break *** segmentation violation
+ Generating stack trace...
+ 0x00007fd3abcf5e86 in <unknown> from /spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libCPyCppyy.so.6.38
+ 0x00007fd3abcf7a50 in Cppyy::CallO(long, void*, unsigned long, void*, unsigned long) + 0xd0 from /spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libCPyCppyy.so.6.38
+ 0x00007fd3abcaa3aa in <unknown> from /spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libCPyCppyy.so.6.38
+ 0x00007fd3abc53e2a in <unknown> from /spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libCPyCppyy.so.6.38
+ 0x00007fd3abc53ece in CPyCppyy::CPPMethod::Execute(void*, long, CPyCppyy::CallContext*) + 0x6e from /spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libCPyCppyy.so.6.38
+ 0x00007fd3abc54000 in CPyCppyy::CPPMethod::Call(CPyCppyy::CPPInstance*&, _object* const*, unsigned long, _object*, CPyCppyy::CallContext*) + 0x110 from /spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libCPyCppyy.so.6.38
+ 0x00007fd3abc5ca68 in <unknown> from /spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libCPyCppyy.so.6.38
+ 0x00007fd3acba3fc8 in <unknown> from /spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/libpython3.13.so.1.0
+ 0x00007fd3aca96845 in _PyEval_EvalFrameDefault at /tmp/root/spack-stage/spack-stage-python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/spack-src/Python/generated_cases.c.h:446 from /spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/libpython3.13.so.1.0
+ 0x00007fd3acc4f7a5 in PyEval_EvalCode at /tmp/root/spack-stage/spack-stage-python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/spack-src/./Include/internal/pycore_ceval.h:120 from /spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/libpython3.13.so.1.0
+ 0x00007fd3accb70ae in <unknown> from /spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/libpython3.13.so.1.0
+ 0x00007fd3accb7410 in <unknown> from /spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/libpython3.13.so.1.0
+ 0x00007fd3accb96cb in <unknown> from /spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/libpython3.13.so.1.0
+ 0x00007fd3accb9c90 in <unknown> from /spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/libpython3.13.so.1.0
+ 0x00007fd3acce4131 in Py_RunMain at /tmp/root/spack-stage/spack-stage-python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/spack-src/Modules/main.c:411 from /spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/libpython3.13.so.1.0
+ 0x00007fd3acce493e in Py_BytesMain at /tmp/root/spack-stage/spack-stage-python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/spack-src/Modules/main.c:830 from /spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/libpython3.13.so.1.0
+ 0x00007fd3ac62a1ca in <unknown> from /lib/x86_64-linux-gnu/libc.so.6
+ 0x00007fd3ac62a28b in __libc_start_main + 0x8b from /lib/x86_64-linux-gnu/libc.so.6
+ 0x000056253b686095 in _start + 0x25 from python3

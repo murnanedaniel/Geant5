@@ -1,0 +1,200 @@
+diff --git a/DDG4/edm4hep/Geant4Output2EDM4hep.cpp b/DDG4/edm4hep/Geant4Output2EDM4hep.cpp
+--- a/DDG4/edm4hep/Geant4Output2EDM4hep.cpp
++++ b/DDG4/edm4hep/Geant4Output2EDM4hep.cpp
+@@ -47,6 +47,12 @@
+ #endif
+ 
+ #include <atomic>
++#include <chrono>
++#include <cstdio>
++#include <cstdlib>
++#include <mutex>
++#include <optional>
++#include <thread>
+ 
+ /// Namespace for the AIDA detector description toolkit
+ namespace dd4hep {
+@@ -88,11 +94,30 @@
+       int                           m_eventNo           { 0 };
+       int                           m_eventNumberOffset { 0 };
+       bool                          m_filesByRun        { false };
++      /// Chunks: a new file after every m_eventsPerFile events written (0: one file for the run)
++      int                           m_eventsPerFile     { 0 };
++      std::size_t                   m_eventsInFile      { 0 };
++      int                           m_chunk             { 0 };
++      std::string                   m_chunkBase         { };
++      /// Frames "runs" and "meta" kept from the first thread that has the run, for every chunk
++      std::optional<podio::Frame>   m_chunkRunFrame     { };
++      std::optional<podio::Frame>   m_chunkMetaFrame    { };
++      /// The kept frames hold the parameters of the input (from the context that has the run)
++      bool                          m_chunkRunParams    { false };
++      /// With chunks: held while the context is swapped by the shared event action, and while the run frames read it
++      std::mutex                    m_contextMutex;
+ 
+       /// Data conversion interface for MC particles to EDM4hep format
+       void saveParticles(Geant4ParticleMap* particles);
+       /// Store the metadata frame with e.g. the cellID encoding strings
+       void saveFileMetaData();
++      /// The same, with the lock already held
++      void saveFileMetaDataLocked();
++      /// Chunks, with the lock held: open the next chunk, and close the full one with its frames
++      void openChunkLocked();
++      void closeChunkLocked();
++      /// Chunks, with the lock held: keep the frames "runs" and "meta" of the run
++      void keepRunFramesLocked(const G4Run* run);
+     public:
+       /// Standard constructor
+       Geant4Output2EDM4hep(Geant4Context* ctxt, const std::string& nam);
+@@ -111,6 +136,8 @@
+       virtual void saveCollection( OutputContext<G4Event>& ctxt, G4VHitsCollection* collection);
+       /// Commit data at end of filling procedure
+       virtual void commit( OutputContext<G4Event>& ctxt);
++      /// With chunks, a swap of the context waits until the run frames are built (keepRunFramesLocked)
++      virtual void updateContext(Geant4Context* ctxt) override;
+ 
+       /// begin-of-event callback - creates EDM4hep event and adds it to the event context
+       virtual void begin(const G4Event* event);
+@@ -249,6 +276,7 @@
+   declareProperty("EventNumberOffset",     m_eventNumberOffset);
+   declareProperty("SectionName",           m_section_name);
+   declareProperty("FilesByRun",            m_filesByRun);
++  declareProperty("EventsPerFile",         m_eventsPerFile);
+   info("Writer is now instantiated ..." );
+   InstanceCount::increment(this);
+ }
+@@ -270,6 +298,23 @@
+       fname = m_output.substr(0, idx) + _toString(m_runNo, ".run%08d") + m_output.substr(idx);
+     }
+   }
++  if ( m_eventsPerFile > 0 )   {
++    // Chunks: the file is opened when its first event is written, so no chunk is left empty
++    if ( m_fileUseCount == 0 )   {
++      // The first thread of a run: no event of this run is written yet. The frames of an earlier run are dropped. A new file
++      // name (FilesByRun) starts at chunk 0; with the same name the numbering goes on, so no chunk of an earlier run is overwritten.
++      std::size_t idx = fname.rfind(".root");
++      std::string base = idx != std::string::npos ? fname.substr(0, idx) : fname;
++      if ( base != m_chunkBase ) m_chunk = 0;
++      m_chunkBase = base;
++      m_chunkRunFrame.reset();
++      m_chunkMetaFrame.reset();
++      m_chunkRunParams = false;
++    }
++    keepRunFramesLocked(run);
++    m_fileUseCount++;
++    return;
++  }
+   // Create the file only when it has not yet beeen created in another thread
+   if ( !fname.empty() && !m_file )   {
+     m_file = std::make_unique<podio::ROOTWriter>(fname);
+@@ -283,6 +328,14 @@
+ 
+ /// Callback to store the Geant4 run information
+ void Geant4Output2EDM4hep::endRun(const G4Run* run)  {
++  if ( m_eventsPerFile > 0 )   {
++    // Chunks: the closed chunks have their frames. An open chunk gets them from the last thread, which closes it.
++    G4AutoLock protection_lock(&action_mutex);
++    if ( m_file && m_fileUseCount == 1 )
++      closeChunkLocked();
++    m_fileUseCount--;
++    return;
++  }
+   saveRun(run);
+   saveFileMetaData();
+ 
+@@ -298,18 +351,85 @@
+ }
+ 
+ void Geant4Output2EDM4hep::saveFileMetaData() {
++  G4AutoLock protection_lock(&action_mutex);
++  saveFileMetaDataLocked();
++}
++
++void Geant4Output2EDM4hep::saveFileMetaDataLocked() {
+   podio::Frame metaFrame{};
+   for (const auto& [name, encodingStr] : m_cellIDEncodingStrings) {
+     metaFrame.putParameter(podio::collMetadataParamName(name, CellIDEncoding), encodingStr);
+   }
+-  G4AutoLock protection_lock(&action_mutex);
+   m_file->writeFrame(metaFrame, "metadata");
+ }
+ 
++void Geant4Output2EDM4hep::updateContext(Geant4Context* ctxt)  {
++  if ( m_eventsPerFile > 0 )   {
++    std::lock_guard<std::mutex> lock(m_contextMutex);
++    Geant4OutputAction::updateContext(ctxt);
++    return;
++  }
++  Geant4OutputAction::updateContext(ctxt);
++}
++
++void Geant4Output2EDM4hep::keepRunFramesLocked(const G4Run* run)  {
++  // Kept once per run, and built again by the context that has the run if the first one didn't.
++  // The shared event action of another thread swaps the context under its own lock; m_contextMutex keeps it fixed here.
++  std::lock_guard<std::mutex> context_lock(m_contextMutex);
++  Geant4Context* ctx = context();
++  const bool params = ctx->runPtr() != nullptr;
++  if ( m_chunkRunFrame && (m_chunkRunParams || !params) )
++    return;
++  podio::Frame runHeader {};
++  for (const auto& [key, value] : m_runHeader)
++    runHeader.putParameter(key, value);
++  int runNo = m_runNumberOffset > 0 ? m_runNumberOffset + run->GetRunID() : run->GetRunID();
++  runHeader.putParameter("runNumber", runNo);
++  runHeader.putParameter("GEANT4Version", G4Version);
++  runHeader.putParameter("DD4hepVersion", versionString());
++  runHeader.putParameter("detectorName", ctx->detectorDescription().header().name());
++  podio::Frame metaFrame {};
++  // The parameters of the input are attached to the run in only one of the contexts
++  if ( params )   {
++    RunParameters* parameters = ctx->run().extension<RunParameters>(false);
++    if ( parameters ) parameters->extractParameters(runHeader);
++    FileParameters* fparameters = ctx->run().extension<FileParameters>(false);
++    if ( fparameters ) fparameters->extractParameters(metaFrame);
++  }
++  m_chunkRunFrame.emplace(std::move(runHeader));
++  m_chunkMetaFrame.emplace(std::move(metaFrame));
++  m_chunkRunParams = params;
++}
++
++void Geant4Output2EDM4hep::openChunkLocked()  {
++  char suffix[32];
++  std::snprintf(suffix, sizeof(suffix), ".chunk%04d.root", m_chunk);
++  std::string fname = m_chunkBase + suffix;
++  m_file = std::make_unique<podio::ROOTWriter>(fname);
++  m_eventsInFile = 0;
++}
++
++void Geant4Output2EDM4hep::closeChunkLocked()  {
++  saveFileMetaDataLocked();
++  if ( m_chunkRunFrame )  m_file->writeFrame(*m_chunkRunFrame, "runs");
++  if ( m_chunkMetaFrame ) m_file->writeFrame(*m_chunkMetaFrame, "meta");
++  m_file->finish();
++  m_file.reset();
++  std::fprintf(stdout, "G5_CHUNK closed file=%s.chunk%04d.root events=%zu\n", m_chunkBase.c_str(), m_chunk, m_eventsInFile);
++  std::fflush(stdout);
++  ++m_chunk;
++  // Test setting for the kill test: after the third closed chunk, wait before the next is opened (the lock is held)
++  const char* pause = std::getenv("G5_CHUNK_TEST_PAUSE_S");
++  if ( pause && m_chunk == 3 )
++    std::this_thread::sleep_for(std::chrono::duration<double>(std::atof(pause)));
++}
++
+ /// Commit data at end of filling procedure
+ void Geant4Output2EDM4hep::commit( OutputContext<G4Event>& /* ctxt */)   {
++  G4AutoLock protection_lock(&action_mutex);
++  if ( m_eventsPerFile > 0 && !m_file && !m_chunkBase.empty() )
++    openChunkLocked();
+   if ( m_file )   {
+-    G4AutoLock protection_lock(&action_mutex);
+     m_frame.put( std::move(m_particles), "MCParticles");
+     for (auto it = m_trackerHits.begin(); it != m_trackerHits.end(); ++it)   {
+       m_frame.put( std::move(it->second), it->first);
+@@ -319,6 +439,8 @@
+       m_frame.put( std::move(calorimeterHits.second), colName + "Contributions");
+     }
+     m_file->writeFrame(m_frame, m_section_name);
++    if ( m_eventsPerFile > 0 && ++m_eventsInFile >= static_cast<std::size_t>(m_eventsPerFile) )
++      closeChunkLocked();
+     m_particles = { };
+     m_trackerHits.clear();
+     m_calorimeterHits.clear();

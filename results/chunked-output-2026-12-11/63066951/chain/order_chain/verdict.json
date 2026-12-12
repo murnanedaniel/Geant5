@@ -1,0 +1,280 @@
+{
+ "dir": "/pscratch/sd/d/danieltm/geant5_wp2/retrain/63066951/chain/order_chain",
+ "inputs_ref": {
+  "files": 16,
+  "bad": [],
+  "event_ranges_checked": true
+ },
+ "inputs_cand": {
+  "files": 16,
+  "bad": [],
+  "event_ranges_checked": true
+ },
+ "digi_ref_units_ok": 16,
+ "digi_cand_units_ok": 16,
+ "pandora_ref_units_ok": 16,
+ "pandora_cand_units_ok": 16,
+ "tables_ref_units_ok": 16,
+ "tables_cand_units_ok": 16,
+ "package_ref_units_ok": 1,
+ "package_cand_units_ok": 1,
+ "files": 378,
+ "files_differing": 48,
+ "differing_items": [
+  "configuration_metadata:GPStringValues",
+  "events:EventHeader",
+  "events:EventHeader/EventHeader.timeStamp",
+  "events:GPStringValues",
+  "meta:GPDoubleKeys",
+  "meta:GPDoubleValues",
+  "meta:GPFloatKeys",
+  "meta:GPFloatValues",
+  "meta:GPIntKeys",
+  "meta:GPIntValues",
+  "meta:GPStringKeys",
+  "meta:GPStringValues",
+  "meta:entries",
+  "metadata:GPDoubleKeys",
+  "metadata:GPDoubleValues",
+  "metadata:GPFloatKeys",
+  "metadata:GPFloatValues",
+  "metadata:GPIntKeys",
+  "metadata:GPIntValues",
+  "metadata:GPStringKeys",
+  "metadata:GPStringValues",
+  "metadata:entries",
+  "podio_metadata:meta___CollectionTypeInfo",
+  "podio_metadata:meta___CollectionTypeInfo/meta___CollectionTypeInfo.collectionID",
+  "podio_metadata:meta___CollectionTypeInfo/meta___CollectionTypeInfo.dataType",
+  "podio_metadata:meta___CollectionTypeInfo/meta___CollectionTypeInfo.isSubset",
+  "podio_metadata:meta___CollectionTypeInfo/meta___CollectionTypeInfo.name",
+  "podio_metadata:meta___CollectionTypeInfo/meta___CollectionTypeInfo.schemaVersion",
+  "podio_metadata:meta___CollectionTypeInfo/meta___CollectionTypeInfo.storageType",
+  "podio_metadata:runs___CollectionTypeInfo",
+  "podio_metadata:runs___CollectionTypeInfo/runs___CollectionTypeInfo.collectionID",
+  "podio_metadata:runs___CollectionTypeInfo/runs___CollectionTypeInfo.dataType",
+  "podio_metadata:runs___CollectionTypeInfo/runs___CollectionTypeInfo.isSubset",
+  "podio_metadata:runs___CollectionTypeInfo/runs___CollectionTypeInfo.name",
+  "podio_metadata:runs___CollectionTypeInfo/runs___CollectionTypeInfo.schemaVersion",
+  "podio_metadata:runs___CollectionTypeInfo/runs___CollectionTypeInfo.storageType",
+  "runs:GPDoubleKeys",
+  "runs:GPDoubleValues",
+  "runs:GPFloatKeys",
+  "runs:GPFloatValues",
+  "runs:GPIntKeys",
+  "runs:GPIntValues",
+  "runs:GPStringKeys",
+  "runs:GPStringValues",
+  "runs:entries"
+ ],
+ "not_allowed": [
+  [
+   "runs/0/edm4hep.root",
+   "events:GPStringValues"
+  ],
+  [
+   "runs/0/edm4hep.root",
+   "metadata:GPDoubleKeys"
+  ],
+  [
+   "runs/0/edm4hep.root",
+   "metadata:GPDoubleValues"
+  ],
+  [
+   "runs/0/edm4hep.root",
+   "metadata:GPFloatKeys"
+  ],
+  [
+   "runs/0/edm4hep.root",
+   "metadata:GPFloatValues"
+  ],
+  [
+   "runs/0/edm4hep.root",
+   "metadata:GPIntKeys"
+  ],
+  [
+   "runs/0/edm4hep.root",
+   "metadata:GPIntValues"
+  ],
+  [
+   "runs/0/edm4hep.root",
+   "metadata:GPStringKeys"
+  ],
+  [
+   "runs/0/edm4hep.root",
+   "metadata:GPStringValues"
+  ],
+  [
+   "runs/0/edm4hep.root",
+   "metadata:entries"
+  ],
+  [
+   "runs/0/reco_edm4hep.root",
+   "events:GPStringValues"
+  ],
+  [
+   "runs/0/sim_with_tracks.root",
+   "events:GPStringValues"
+  ],
+  [
+   "runs/0/sim_with_tracks.root",
+   "metadata:GPDoubleKeys"
+  ],
+  [
+   "runs/0/sim_with_tracks.root",
+   "metadata:GPDoubleValues"
+  ],
+  [
+   "runs/0/sim_with_tracks.root",
+   "metadata:GPFloatKeys"
+  ],
+  [
+   "runs/0/sim_with_tracks.root",
+   "metadata:GPFloatValues"
+  ],
+  [
+   "runs/0/sim_with_tracks.root",
+   "metadata:GPIntKeys"
+  ],
+  [
+   "runs/0/sim_with_tracks.root",
+   "metadata:GPIntValues"
+  ],
+  [
+   "runs/0/sim_with_tracks.root",
+   "metadata:GPStringKeys"
+  ],
+  [
+   "runs/0/sim_with_tracks.root",
+   "metadata:GPStringValues"
+  ],
+  [
+   "runs/0/sim_with_tracks.root",
+   "metadata:entries"
+  ],
+  [
+   "runs/1/edm4hep.root",
+   "events:GPStringValues"
+  ],
+  [
+   "runs/1/edm4hep.root",
+   "meta:GPDoubleKeys"
+  ],
+  [
+   "runs/1/edm4hep.root",
+   "meta:GPDoubleValues"
+  ],
+  [
+   "runs/1/edm4hep.root",
+   "meta:GPFloatKeys"
+  ],
+  [
+   "runs/1/edm4hep.root",
+   "meta:GPFloatValues"
+  ],
+  [
+   "runs/1/edm4hep.root",
+   "meta:GPIntKeys"
+  ],
+  [
+   "runs/1/edm4hep.root",
+   "meta:GPIntValues"
+  ],
+  [
+   "runs/1/edm4hep.root",
+   "meta:GPStringKeys"
+  ],
+  [
+   "runs/1/edm4hep.root",
+   "meta:GPStringValues"
+  ],
+  [
+   "runs/1/edm4hep.root",
+   "meta:entries"
+  ],
+  [
+   "runs/1/edm4hep.root",
+   "metadata:GPDoubleKeys"
+  ],
+  [
+   "runs/1/edm4hep.root",
+   "metadata:GPDoubleValues"
+  ],
+  [
+   "runs/1/edm4hep.root",
+   "metadata:GPFloatKeys"
+  ],
+  [
+   "runs/1/edm4hep.root",
+   "metadata:GPFloatValues"
+  ],
+  [
+   "runs/1/edm4hep.root",
+   "metadata:GPIntKeys"
+  ],
+  [
+   "runs/1/edm4hep.root",
+   "metadata:GPIntValues"
+  ],
+  [
+   "runs/1/edm4hep.root",
+   "metadata:GPStringKeys"
+  ],
+  [
+   "runs/1/edm4hep.root",
+   "metadata:GPStringValues"
+  ],
+  [
+   "runs/1/edm4hep.root",
+   "metadata:entries"
+  ],
+  [
+   "runs/1/edm4hep.root",
+   "runs:GPDoubleKeys"
+  ],
+  [
+   "runs/1/edm4hep.root",
+   "runs:GPDoubleValues"
+  ],
+  [
+   "runs/1/edm4hep.root",
+   "runs:GPFloatKeys"
+  ],
+  [
+   "runs/1/edm4hep.root",
+   "runs:GPFloatValues"
+  ],
+  [
+   "runs/1/edm4hep.root",
+   "runs:GPIntKeys"
+  ],
+  [
+   "runs/1/edm4hep.root",
+   "runs:GPIntValues"
+  ],
+  [
+   "runs/1/edm4hep.root",
+   "runs:GPStringKeys"
+  ],
+  [
+   "runs/1/edm4hep.root",
+   "runs:entries"
+  ],
+  [
+   "runs/1/reco_edm4hep.root",
+   "events:GPStringValues"
+  ],
+  [
+   "runs/1/sim_with_tracks.root",
+   "events:GPStringValues"
+  ]
+ ],
+ "n_not_allowed": 766,
+ "parquet_files": 170,
+ "parquet_byte_identical": 130,
+ "published_byte_identical": 10,
+ "failures": [
+  "766 differing items outside the allow list, first [('runs/0/edm4hep.root', 'events:GPStringValues'), ('runs/0/edm4hep.root', 'metadata:GPDoubleKeys'), ('runs/0/edm4hep.root', 'metadata:GPDoubleValues')]"
+ ],
+ "pass": false
+}

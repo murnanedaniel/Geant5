@@ -1,0 +1,10 @@
+[10:50:37 nid004177] pool cc_off: batches not decidable, the pool goes on
+[10:50:37 nid004177] cc_off node_ms=260.0 loop=97.6 cpu_s=16.889 rss_gb=42.8 start_s=32.7 exit_s=1.1
+[10:51:47 nid004177] pool cc_chunks: batches not decidable, the pool goes on
+[10:51:47 nid004177] cc_chunks node_ms=247.5 loop=96.4 cpu_s=16.758 rss_gb=42.7 start_s=31.9 exit_s=1.0
+[10:51:59 nid004177] cc_chunks: chunks good in 16 workers
+[10:52:58 nid004177] merged chunks against the official files: BIT-IDENTICAL
+[10:58:15 nid004177] chain: rc=1 order chain verdict: FAIL
+[10:58:48 nid004177] published tables, every column: rc=0 198 columns, the same in all events 198, 0 column-events DIFFERENT
+[10:58:48 nid004177] chunk chain done
+[10:59:53 nid004177] STOPPED: two runs: RUNS BAD: one: ddsim exit 1; one: chunks [], expected ['out.edm4hep.chunk0000.root', 'out.edm4hep.chunk0001.root', 'out.edm4hep.chunk0002.root', 'out.edm4hep.chunk0003.root']; one: files []; byrun: ddsim exit 1; byrun: chunks [], expected ['out.edm4hep.run00000000.chunk0000.root', 'out.edm4hep.run00000000.chunk0001.root', 'out.edm4hep.run00000001.chunk0000.root', 'out.edm4hep.run00000001.chunk0001.root']; byrun: files []

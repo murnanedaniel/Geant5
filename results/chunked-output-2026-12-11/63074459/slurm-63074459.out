@@ -1,0 +1,14 @@
+[13:27:39 nid006393] chunk_dd4hep: 129 objects without a profile, 49 mismatch warnings
+[13:27:39 nid006393] chunk_dd4hepmt: 129 objects without a profile, 155 mismatch warnings
+[13:27:39 nid006393] chunk build done after 327 s
+[13:29:36 nid006393] pool z16_off: batches not decidable, the pool goes on
+[13:29:36 nid006393] z16_off node_ms=3521.1 loop=635.2 cpu_s=11.424 rss_gb=28.1 start_s=32.4 exit_s=1.0
+[13:29:36 nid006393] pool z16_off: one file in each of 16 workers
+16 files, 16 events, 0 duplicate entries -> /tmp/g5_chunk_danieltm/retrain.7rjGKJ/fp_z16_off.json
+[13:31:05 nid006393] pool z16_zero: batches not decidable, the pool goes on
+[13:31:05 nid006393] z16_zero node_ms=3521.1 loop=634.9 cpu_s=11.384 rss_gb=28.3 start_s=32.2 exit_s=1.0
+[13:31:05 nid006393] pool z16_zero: one file in each of 16 workers
+16 files, 16 events, 0 duplicate entries -> /tmp/g5_chunk_danieltm/retrain.7rjGKJ/fp_z16_zero.json
+[13:31:29 nid006393] EventsPerFile 0 against the official DD4hep, 16 events: BIT-IDENTICAL
+[13:32:57 nid006393] two runs: RUNS GOOD: chunks start again with every run, in one file name and with FilesByRun
+[13:32:57 nid006393] node done

@@ -1,0 +1,15 @@
+{
+ "reference": "/tmp/g5_chunk_danieltm/retrain.lzblGF/fp_z512_off.json",
+ "candidate": "/tmp/g5_chunk_danieltm/retrain.lzblGF/fp_z512_zero.json",
+ "events_per_file": null,
+ "events_compared": 512,
+ "events_skipped_other_seed": 0,
+ "events_differing": 0,
+ "first_differing_events": [],
+ "events_only_in_reference": 0,
+ "events_only_in_candidate": 0,
+ "collections_per_event": [
+  37
+ ],
+ "identical": true
+}

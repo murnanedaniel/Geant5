@@ -166,6 +166,9 @@ def parse_args(argv=None):
                     help="with --hepem: the particles G4HepEm takes (electrons: e- and e+)")
     ap.add_argument("--hepem-no-multiple-steps", action="store_true",
                     help="with --hepem: G4HepEm's combined multiple-scattering and transportation step off")
+    ap.add_argument("--events-per-file", type=int, default=0, metavar="N",
+                    help="write the EDM4hep output in closed chunks <output>.chunkNNNN.root of N events each, in the order the events end "
+                         "(needs the DD4hep patch edm4hep-output-chunks; docs/benchmarks/chunked_output.md)")
     ap.add_argument("--ui-prerun", action="append", default=[],
                     help="extra Geant4 UI command before the run starts, for example \"/process/inactivate Rayl\"")
     ap.add_argument("--slab-trace", default=None, metavar="DIR",
@@ -359,8 +362,25 @@ def build(a):
             sim.action.step = ("G5HepEmRegionAction/G5HepEmRegion", {})
     elif a.hepem_region or a.hepem_particles != "all" or a.hepem_no_multiple_steps:
         raise SystemExit("--hepem-region, --hepem-particles and --hepem-no-multiple-steps need --hepem")
-    if a.ui_prerun:
-        sim.ui.commandsPreRun = [c.replace("~", " ") for c in a.ui_prerun]
+    prerun = [c.replace("~", " ") for c in a.ui_prerun]
+    if a.events_per_file < 0:
+        raise SystemExit("--events-per-file needs a positive number")
+    if a.events_per_file:
+        if not a.output.endswith(".root"):
+            raise SystemExit("--events-per-file needs EDM4hep output (.root)")
+        # The UI directories of an action are per thread, so the property is set where DDSim makes the writer. In MT the writer is shared
+        # and its wrapper passes the property on.
+        import DDG4
+        setup = DDG4.Geant4.setupEDM4hepOutput
+
+        def setup_in_chunks(self, name, output, n=a.events_per_file):
+            act = setup(self, name, output)
+            act.EventsPerFile = n
+            print("G5_CHUNK events_per_file=%d" % n, flush=True)
+            return act
+        DDG4.Geant4.setupEDM4hepOutput = setup_in_chunks
+    if prerun:
+        sim.ui.commandsPreRun = prerun
 
     if a.slab_walk and (a.hepem or a.suspend_test):
         raise SystemExit("--slab-walk is not tested with --hepem or --suspend-test")
