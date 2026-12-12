@@ -30,7 +30,7 @@ if [[ $mode != reference && $mode != profile ]]; then
     export G5_RUN_ENV="G5_SHOWER_TRACE=1 G5_SHOWER_LIBRARY=$G5_HOST_LIBRARY G5_SHOWER_GEOMETRY=$A/geo-63090933/geometry.bin G5_SHOWER_DATA=$A/cpu-63085096 G5_SHOWER_ALIGNMENT=$A/align-63089643.out"
   else
   nvidia-smi -L
-  nvidia-smi --query-gpu=timestamp,index,utilization.gpu,memory.used --format=csv,noheader -l 1 > "$O/gpu.csv" &
+  nvidia-smi --query-gpu=timestamp,index,utilization.gpu,memory.used --format=csv,noheader,nounits -l 1 > "$O/gpu.csv" &
   monitor=$!
   trap 'kill "$monitor" 2>/dev/null || true' EXIT
   fi
@@ -40,6 +40,9 @@ pool() {
   local label=$1 procs=$2 n=$3 first=$4 seed=$5
   shift 5
   stamp "$label"
+  if [[ $mode != reference && $mode != profile ]]; then
+    export G5_RUN_ENV="$G5_RUN_ENV G5_SHOWER_SEED=$seed"
+  fi
   echo "${G5_RUN_ENV:-pinned}" > "$O/settings"
   inimage python3 bench/bench.py throughput --result "$O/$label.json" --out-dir "$O/$label" \
     --procs "$procs" --threads 1 --events-per-proc "$n" --first-event "$first" --seed "$seed" \
@@ -56,6 +59,9 @@ pool() {
     grep -qF 'G5_DDSIM_DONE rc=0' "$f"
     if [[ $mode != reference && $mode != profile ]]; then test "$(grep -c '^G5_LIVE event=' "$f")" = "$n"; fi
   done
+  if [[ $mode != reference && $mode != profile ]]; then
+    python3 bench/gpu/shower/verify_keys.py "$O/$label"
+  fi
   stamp "verified $label"
 }
 

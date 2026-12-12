@@ -27,6 +27,8 @@ def multiset(wanted,observed):
 
 
 def read(directory):
+    pool=json.loads(directory.parent.with_suffix('.json').read_text())
+    worker=next(w for w in pool['workers'] if w['tag']==directory.name)
     with uproot.open(directory/'edm4hep.root') as f:
         tree=f['events']
         ids=tree['EventHeader/EventHeader.eventNumber'].array()
@@ -53,7 +55,7 @@ def read(directory):
                 continue
             event=headers.index(header)
             data=np.fromfile(directory/f'contributions-{event}.bin',dtype=row)
-            assert (data['event']==event).all()
+            assert (data['event']==((worker['seed']<<16)|event)).all()
             totals['contributions']+=len(data)
             totals['empty_id']+=int(((data['cell']==0)|(data['track']==0)).sum())
             sort=np.lexsort(tuple(data[name] for name in ('step','track','cell','collection')))

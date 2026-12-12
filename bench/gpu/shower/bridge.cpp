@@ -37,6 +37,7 @@
 #include <csignal>
 #include <execinfo.h>
 #include <fstream>
+#include <filesystem>
 #include <limits>
 #include <memory>
 #include <set>
@@ -66,6 +67,9 @@ G4EventManager* manager() { return G4EventManager::GetEventManager(); }
 
 struct Summary {
   int event=-1;
+  std::uint32_t key{};
+  long resumed{},returned{},cells{},nonzeroRest{};
+  double cellEnergy{},borrowed{},restToMatter{};
   long roots{}, returnVisits{}, exits{}, ends{}, late{}, fallback{}, nuclear{}, vacancies{};
   long calls{}, peak{}, charged{}, photons{}, planes{}, secondary{}, dropped{}, scored{}, recorded{};
   double kernel{}, exchange{}, drainMs{}, tail{}, maxResidual{}, sumResidual{}, deposit{}, dropEnergy{}, lateEnergy{};
@@ -77,23 +81,39 @@ struct Summary {
 
   void save() {
     if (event<0) return;
+    if (roots+returnVisits!=ends+exits+resumed+returned) fail("unbalanced track dispatch");
+    auto finalize=Clock::now();
+    if (!contributions.empty()) {
+      std::sort(contributions.begin(),contributions.end(),ContributionOrder{});
+      for (std::size_t i=0,j;i<contributions.size();i=j) {
+        j=i+1;
+        while (j<contributions.size() && contributions[i].cell==contributions[j].cell &&
+               contributions[i].collection==contributions[j].collection) ++j;
+        auto cell=sumCell(contributions.data(),i,j);
+        if (!(cell.energyGeV>0) || cell.event!=key) fail("invalid cell sum");
+        cellEnergy+=cell.energyGeV;
+        ++cells;
+      }
+    }
     std::printf("G5_LIVE event=%d roots=%ld reentries=%ld exits=%ld ends=%ld late=%ld fallback=%ld "
                 "nuclear=%ld vacancies=%ld launches=%ld peak=%ld charged=%ld photons=%ld planes=%ld "
                 "secondary=%ld dropped=%ld sensitive=%ld contributions=%ld kernel_ms=%.9g exchange_ms=%.9g "
                 "drain_ms=%.9g tail_ms=%.9g max_residual=%.12g sum_residual=%.12g deposit=%.12g "
-                "drop_energy=%.12g late_energy=%.12g input_bytes=%lu output_bytes=%lu peak_bytes=%lu\n",
+                "drop_energy=%.12g late_energy=%.12g input_bytes=%lu output_bytes=%lu peak_bytes=%lu "
+                "key=%u resumed=%ld returned=%ld cells=%ld cell_gev=%.12g sum_ms=%.9g "
+                "borrowed=%.12g rest_returned=%.12g rest_steps=%ld\n",
                 event,roots,returnVisits,exits,ends,late,fallback,nuclear,vacancies,calls,peak,
                 charged,photons,planes,secondary,dropped,scored,recorded,kernel,exchange,drainMs,
                 tail,maxResidual,sumResidual,deposit,dropEnergy,lateEnergy,
                 static_cast<unsigned long>(sent),static_cast<unsigned long>(received),
-                static_cast<unsigned long>(peakBytes));
+                static_cast<unsigned long>(peakBytes),key,resumed,returned,cells,cellEnergy,
+                elapsed(finalize),borrowed,restToMatter,nonzeroRest);
     for (auto [code,n]:processes) std::printf("G5_PROCESS %d %d %ld\n",event,code,n);
     for (auto [pair,n]:draws) std::printf("G5_DRAW %d %d %d %ld\n",event,pair.first,pair.second,n);
     std::printf("G5_QUEUE %d",event);
     for (int live:occupancy) std::printf(" %d",live);
     std::printf("\n");
     if (!contributions.empty()) {
-      std::sort(contributions.begin(),contributions.end(),ContributionOrder{});
       std::ofstream out("contributions-"+std::to_string(event)+".bin",std::ios::binary);
       out.write(reinterpret_cast<const char*>(contributions.data()),contributions.size()*sizeof(Contribution));
       out.close();
@@ -121,6 +141,8 @@ struct Worker {
   std::set<int> hostOnly;
   std::map<std::pair<int,int>,G4VProcess*> processes;
   Summary stats;
+  int seed{};
+  std::unordered_map<int,int> ancestry;
   G4Navigator locator;
 
   void event() {
@@ -129,7 +151,10 @@ struct Worker {
     if (!pending.empty() || !entering.empty()) fail("event changed with pending work");
     stats.save();
     stats=Summary{};
+    if (current<0 || current>=65536) fail("event key overflow");
     stats.event=current;
+    stats.key=(std::uint32_t(seed)<<16)|std::uint32_t(current);
+    ancestry.clear();
     hostOnly.clear();
     randomBlock.clear();
   }
@@ -205,6 +230,10 @@ void registerPath(int id,const G4NavigationHistory& history) {
 void attach(const std::vector<Node>& nodes,const std::vector<Face>& faces) {
   if (!worker || worker->touch.size()!=nodes.size()) fail("placement count");
   auto& w=*worker;
+  std::string name=std::filesystem::current_path().filename().string();
+  if (name.size()!=4 || name.front()!='w') fail("expected worker directory");
+  w.seed=std::stoi(setting("G5_SHOWER_SEED"))+std::stoi(name.substr(1));
+  if (w.seed<1 || w.seed>=65536) fail("seed overflow");
   w.index=paths(nodes);
   w.nodes=nodes;
   w.faces=faces;
@@ -250,8 +279,11 @@ Particle particle(G4Track* t,const G4VTouchable& location,bool boundary) {
   int id=t->GetTrackID();
   auto* creator=t->GetCreatorProcess();
   int code=creator ? int(creator->GetProcessType())*1000+creator->GetProcessSubType() : -1;
-  Identity identity{std::uint64_t(worker->stats.event),std::uint64_t(id),std::uint64_t(t->GetParentID()),
-                    std::uint64_t(id),t->GetDefinition()->GetPDGEncoding(),code};
+  auto& tree=worker->ancestry;
+  auto parent=tree.find(t->GetParentID());
+  int root=tree.emplace(id,parent==tree.end() ? id : parent->second).first->second;
+  Identity identity{worker->stats.key,std::uint64_t(id),std::uint64_t(t->GetParentID()),
+                    std::uint64_t(root),t->GetDefinition()->GetPDGEncoding(),code};
   History history;
   if (boundary) {
     auto* list=t->GetDefinition()->GetProcessManager()->GetProcessList();
@@ -492,6 +524,8 @@ void dispatch(Worker& w,TrackTape& tape) {
     t->SetTrackStatus(fSuspend);
     if (!tape.frames.empty()) t->SetTouchableHandle(t->GetNextTouchableHandle());
     if (state.placement==outside) ++w.stats.exits;
+    else if (tape.fallback) ++w.stats.returned;
+    else ++w.stats.resumed;
   } else ++w.stats.ends;
   if (ta) ta->PostUserTrackingAction(t);
   t->SetStep(nullptr);
@@ -561,6 +595,9 @@ void transport(Worker& w,std::size_t first,std::size_t count) {
       }
       w.stats.maxResidual=std::max(w.stats.maxResidual,std::abs(error[i]));
       w.stats.sumResidual+=error[i];
+      w.stats.borrowed+=r.restFromMatter;
+      w.stats.restToMatter+=r.restToMatter;
+      if (r.restFromMatter || r.restToMatter) ++w.stats.nonzeroRest;
       if (r.dropped>0) {
         ++w.stats.dropped;
         w.stats.dropEnergy+=r.dropped;
