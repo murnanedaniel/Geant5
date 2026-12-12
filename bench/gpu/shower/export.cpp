@@ -1,5 +1,8 @@
 // Read the placed Geant4 geometry after the production regions have been set up.
 #include "scoring.hh"
+#include <G4Electron.hh>
+#include <G4Track.hh>
+#include <G4UserLimits.hh>
 #include <G4Material.hh>
 #include <G4ProductionCuts.hh>
 #include <DD4hep/Detector.h>
@@ -33,6 +36,7 @@ extern "C" int g5_cell_grid(const G4LogicalVolume*, double*);
 int g5_plate_calo(const G4LogicalVolume*);
 
 namespace shower {
+void exportRates(const std::string&,const std::set<int>&,const std::vector<double>&);
 void exportPhotons(const std::string&,const std::set<int>&);
 namespace {
 int regionIndex(const G4LogicalVolume* lv) {
@@ -52,6 +56,7 @@ struct Exporter {
   std::map<std::string,int> types;
   std::map<int,int> regions;
   std::map<int,std::string> material;
+  std::vector<double> maximum;
   int gridChecks = 0;
   int sensitive = 0;
   int unknown = 0;
@@ -137,6 +142,13 @@ struct Exporter {
     auto* couple=lv->GetMaterialCutsCouple();
     node.couple=couple ? couple->GetIndex() : -1;
     node.plate=g5_plate_calo(lv);
+    maximum.resize(nodes.size(),DBL_MAX);
+    if (auto* limits=lv->GetUserLimits()) {
+      G4Track t(new G4DynamicParticle(G4Electron::Definition(),G4ThreeVector(0,0,1),1.),0.,{});
+      maximum[index]=limits->GetMaxAllowedStep(t);
+      t.SetKineticEnergy(1.e4);
+      if (maximum[index]!=limits->GetMaxAllowedStep(t)) throw std::runtime_error("dynamic step limit");
+    }
     if (node.region>=0) {
       if (!couple) throw std::runtime_error("missing couple");
       for (int i=0;i<4;++i) {
@@ -222,6 +234,7 @@ struct Exporter {
     std::set<int> active;
     for (const auto& item:material) active.insert(item.first);
     exportPhotons(std::string(file)+".gamma",active);
+    exportRates(std::string(file)+".loss",active,maximum);
   }
 };
 }
