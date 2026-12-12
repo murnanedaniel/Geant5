@@ -35,6 +35,7 @@ PUBLISHED = (("event_id", pa.uint32()), ("detector", pa.list_(pa.uint8())), ("ce
              ("x", pa.list_(F32)), ("y", pa.list_(F32)), ("z", pa.list_(F32)), ("time", pa.list_(F32)),
              ("contrib_particle_ids", pa.list_(pa.list_(U64))), ("contrib_energies", pa.list_(pa.list_(F32))))
 REQUIRED = dict(PUBLISHED)
+MAX_SCHEMA = 1 << 20      # encoded published schema in the file metadata; far below the Parquet reader's 100 MB footer string limit
 STORED_SCHEMA = (("event_id", pa.uint32()), ("detector", pa.list_(pa.uint8())), ("cell_id", pa.list_(U64)), ("energy", pa.list_(F32)),
                  ("pos_dbits_x", pa.list_(pa.int32())), ("pos_dbits_y", pa.list_(pa.int32())), ("pos_dbits_z", pa.list_(pa.int32())),
                  ("time", pa.list_(F32)), ("contrib_count", pa.list_(pa.uint16())), ("contrib_id_gaps", pa.list_(pa.uint32())),
@@ -119,21 +120,22 @@ _TOKEN = object()
 class Positions:
     """A validated position table: pos[0] ids (uint64), pos[1] xyz (float32, shape 3 x n), pos[2] sha256. Made only by
     load_positions or Positions.make. The arrays are views of immutable bytes, so numpy cannot make them writable, and the
-    hash stays the hash of the data."""
-    __slots__ = ("_ids", "_xyz", "_sha")
+    hash stays the hash of the data. Each access makes new array views, so changing the shape or strides of one does not
+    change the table."""
+    __slots__ = ("_ids", "_xyz", "_n", "_sha")
 
     def __init__(self, token, ids_bytes, xyz_bytes, n):
         if token is not _TOKEN:
             raise Unsupported("positions must come from load_positions or Positions.make")
-        object.__setattr__(self, "_ids", np.frombuffer(ids_bytes, dtype=np.uint64))
-        object.__setattr__(self, "_xyz", np.frombuffer(xyz_bytes, dtype=np.float32).reshape(3, n))
-        object.__setattr__(self, "_sha", hashlib.sha256(ids_bytes + xyz_bytes).hexdigest())
+        for k, v in (("_ids", ids_bytes), ("_xyz", xyz_bytes), ("_n", n), ("_sha", hashlib.sha256(ids_bytes + xyz_bytes).hexdigest())):
+            object.__setattr__(self, k, v)
 
     def __setattr__(self, k, v):
         raise AttributeError("Positions is read-only")
 
     def __getitem__(self, i):
-        return (self._ids, self._xyz, self._sha)[i]
+        return (lambda: np.frombuffer(self._ids, dtype=np.uint64), lambda: np.frombuffer(self._xyz, dtype=np.float32).reshape(3, self._n),
+                lambda: self._sha)[i]()
 
     @classmethod
     def make(cls, ids, xyz):
@@ -170,7 +172,8 @@ def load_positions(path):
 
 
 def _lookup(pos, cid):
-    ids, xyz = _positions(pos)[0], pos[1]
+    pos = _positions(pos)
+    ids, xyz = pos[0], pos[1]
     i = np.searchsorted(ids, cid)
     i[i >= len(ids)] = 0
     if not np.array_equal(ids[i], cid):
@@ -186,6 +189,9 @@ def to_v2(t, pos):
     co = _offsets(cells)
     cid = _values(cells).to_numpy()
     ref = _lookup(pos, cid).view(np.uint32)
+    for n in ("detector", "energy", "time"):
+        if not np.array_equal(_offsets(_list(t[n])), co):
+            raise Unsupported("%s not parallel to cell_id" % n)
     cols, names = [], []
     lt = lambda typ: pa.list_(pa.field("element", typ, nullable=True))
     for n in t.schema.names:
@@ -243,6 +249,8 @@ def to_v2(t, pos):
     if len(co) and co[-1] >= 2 ** 31 or len(cid) and len(_values(_list(_values(_list(t["contrib_particle_ids"]))))) >= 2 ** 31:
         raise Unsupported("more than 2^31 cells or contributions in a file")
     meta = {KEY: base64.b64encode(sink.getvalue().to_pybytes()), KEY_POS: pos[2].encode()}
+    if len(meta[KEY]) > MAX_SCHEMA:
+        raise Unsupported("published schema with metadata above %d bytes once encoded" % MAX_SCHEMA)
     return pa.Table.from_arrays(cols, names=names).replace_schema_metadata(meta)
 
 
@@ -267,7 +275,7 @@ def from_v2(s, pos):
     cid = _values(cells).to_numpy()
     ref = _lookup(pos, cid).view(np.uint32)
     # every per-cell column must have the cells of each event, and every per-contribution column the contributions of each event
-    for n in ("pos_dbits_x", "pos_dbits_y", "pos_dbits_z", "contrib_count"):
+    for n in ("detector", "energy", "time", "pos_dbits_x", "pos_dbits_y", "pos_dbits_z", "contrib_count"):
         if not np.array_equal(_offsets(_list(s[n])), co):
             raise Unsupported("%s not parallel to cell_id" % n)
     cnt = np.asarray(_values(_list(s["contrib_count"])), dtype=np.int64)

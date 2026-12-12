@@ -202,6 +202,14 @@ check("reader refuses: no correction for a cell", raises(lambda: v2.from_v2(s1.s
 check("reader refuses: counts moved to another event", raises(lambda: v2.from_v2(stored_swap("contrib_count", [[1, 1], []], pa.uint16()), POS)))
 check("reader refuses: gaps moved to another event", raises(lambda: v2.from_v2(stored_swap("contrib_id_gaps", [[5, 7], []], pa.uint32()), POS)))
 check("reader refuses: energies moved to another event", raises(lambda: v2.from_v2(stored_swap("contrib_energy", [[], [1.0, 1.0]], F32), POS)))
+for n, typ, val in (("energy", F32, [[1.0, 2.0], []]), ("time", F32, [[1.0, 2.0], []]), ("detector", pa.uint8(), [[9, 9], []])):
+    check("writer refuses: %s moved to another event" % n, refused(swap(two, n, pa.array(val, type=pa.list_(typ)))) is not None)
+    check("reader refuses: %s moved to another event" % n, raises(lambda: v2.from_v2(stored_swap(n, val, typ), POS)))
+check("writer refuses: schema metadata above the limit", refused(one([5]).replace_schema_metadata({b"k": b"x" * (1 << 20)})) is not None)
+def restride():
+    p0 = POS[1]
+    p0.strides = (0, 4)
+check("positions: changing strides of one view leaves the table", (restride() or True) and POS[1].strides == (4 * len(IDS), 4) and np.array_equal(POS[1], XYZ))
 check("reader: two one-cell events unchanged", same(two, v2.from_v2(s2, POS)))
 ob = lambda x: v2._ordered(np.array([x], np.float32).view(np.uint32))[0]
 check("ordered bits: -0 and +0 equal, subnormals two steps apart", ob(-0.0) == ob(0.0) and ob(1e-45) - ob(-1e-45) == 2 and ob(np.nextafter(np.float32(1), np.float32(2))) - ob(1.0) == 1)
