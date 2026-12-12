@@ -93,3 +93,32 @@ out, since the saved stacks give it little support.
 5. Regular queue only, no runs on login nodes. At most 4 node-hours, of which 1.6 are kept for the official pools.
 
 The step 1 files these tests use are kept with checksums in `Geant5_work/wp6/cache/bertini_step1/SHA256SUMS`.
+
+## Results
+
+### Measurement 1: line-level profile
+
+Job 63063414 resolved the saved replay profile of step 1 again, with the source line of every inline frame (`bench/cascade/line_table.py`,
+results in `results/bertini-lines-2026-12-12/63063414/`). The 14,990 cascade samples fall in the same parts as in step 1: 6,052 in the records and
+1,784 in the type lookups. Only 8 leaves have no source line. Node-ms below are W x share, with W = 7.96 and without the leaf weighting.
+
+| Leaf class | Samples | Share of cascade | node-ms per event |
+|---|---|---|---|
+| CLHEP vector arithmetic (records) | 2,857 | 19.1% | 1.52 |
+| `G4DynamicParticle` (records) | 1,677 | 11.2% | 0.89 |
+| `G4InuclParticle` (records) | 730 | 4.9% | 0.39 |
+| `G4Proton::Definition` and `G4Neutron::Definition` (types) | 1,141 | 7.6% | 0.61 |
+| record and type leaves outside CLHEP, union | 4,605 | 30.7% | 2.45 |
+
+The lines show two kinds of repeated work, both in the stored state of a particle and not in the arithmetic the cascade needs:
+
+- Every `getMomentum` rebuilds the four-vector from the direction, kinetic energy and mass of the `G4DynamicParticle`, with a square root
+  (`G4DynamicParticle.icc:166`, 708 samples, 0.38 node-ms per event). The four-vector is a fixed function of the stored state, so a record that
+  computes it once on each set, by the same expression, keeps the bits.
+- `G4InuclElementaryParticle::type()` finds the type code again on every call, by comparing the definition with `G4Proton::Definition()`,
+  `G4Neutron::Definition()` and further particles. These are calls into another library. Their largest callers are `inverseMeanFreePath`
+  (`G4NucleiModel.cc:1901` and `:1902`, the projectile and the target), the strangeness sum of the output and the balance check. Most samples of the two
+  `Definition` functions are on their entry and return lines (`G4Proton.cc:46`, `:47`, `:83`), the cost of the call itself.
+
+The union, 2.45 node-ms per event, is the leaf time that arms R and T address in the replay; a rewrite with the same arithmetic keeps the CLHEP
+part, while copies of particles in containers, outside this union, could also change. The prediction for RT, 0.5 to 1.5, lies inside it. The next measurement is the prototype of arms R and T (measurement 2).
