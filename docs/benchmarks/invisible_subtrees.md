@@ -111,3 +111,56 @@ Prediction, at a loss of energy of at most 0.01% in every calorimeter:
 ### Known bias of the timing
 
 The time of a track is the time from the end of the previous track to its own end, minus the census. So the work between two tracks, post-tracking, stacking of the secondaries and the classification of tracks killed in the stack, is charged to the next track that Geant4 takes from the stack (review on PR 123). The stack is last in, first out, so that track is most often a daughter or a sibling in the same subtree, and the sums by subtree move less than the time of single tracks. The curves use subtree sums; any gain read from them goes through a paired timing gate before use.
+
+### Result of the learned decision
+
+Job 63040348 (`results/invisible-model-2026-12-11/`), snapshot 9537c3e. It ran 128 events of run 1187: the models were trained on the even event numbers and tested on the odd ones. A second test set is 32 events of run 1186 with another seed. Run 1188 does not exist in the input area, so the prediction's "run 1188" became run 1186. The census pool is bit-identical to the official one. In both test sets 54.0% of track time sits in invisible subtrees.
+
+A point of a curve is accepted only if all six losses stay under the limit: the energy in the readout window of each of the four calorimeters, the deposit steps in the tracker and muon system, and the tracks the truth record keeps or could keep. Net node-ms is the removed time minus the estimated cost of the decision in C++, against 83.6 node-ms:
+
+| Model, tracks it runs on | 0.001% | 0.01% | 0.03% |
+|---|---|---|---|
+| Table, all tracks, test 1187 | +0.19 | +1.62 | +2.75 |
+| Table, all tracks, run 1186 | +0.13 | +1.53 | +2.81 |
+| GBT, 20 trees, best pre-filter | -0.05 | -0.05 | -0.03 |
+| GBT, 200 trees, best pre-filter | -0.64 | -0.64 | -0.60 |
+| MLP 32x32, best pre-filter | -0.31 | -0.30 | -0.30 |
+
+The table is particle, region, energy bin and distance to the nearest sensitive layer, scored by the invisible share of the subtree time in its cell on the train half. On test 1187 at 0.01%:
+
+| Quantity | Table |
+|---|---|
+| Tracks killed per event | about 100,000 |
+| Removed share of track time | 2.1% |
+| Truth tracks lost | 20 of 511,133 |
+| Removed share with the calorimeter limits alone | 5.6% (+4.4 node-ms) |
+
+The trees and the MLP rank tracks by the probability that a track is invisible. Among the tracks with the highest scores there is a lost truth track or deposit before any time is removed, so the removed time stays near zero. The pre-filters were photons and neutrons above 1 or 3 MeV, and any track above 10 MeV. They cut the decisions to 6% to 23% of tracks, but these tracks hold only 12% to 36% of the invisible time, and the trees still remove nothing.
+
+The loss sits in all three thirds of depth and in all four calorimeters. At 0.01% the largest share of a third (2e-4 in one third on run 1186) is above the limit that holds for the whole calorimeter, so a limit per layer would be stricter. The net gain of the table is the same on both test sets within 0.1 node-ms.
+
+Against the prediction: the gain comes from the table, and the tree gives none. The tree removes nothing at any limit, where 1% to 12% was predicted. The decision cost of the tree (1.6 µs per track, 200 trees of depth 8) is larger than predicted.
+
+Breakdown of the 54.0% by the birth of the track (`cells.txt`), as shares of all track time:
+
+| Group | Invisible share |
+|---|---|
+| Electrons, photons, neutrons | 22.0%, 19.8%, 7.8% |
+| ECal, HCal | 34.0%, 14.0% |
+| Tungsten, PCB mix, steel | 24.0%, 10.8%, 9.5% |
+| Energy 0.3 to 3 MeV | 30.6% |
+| Born between 10 and 25.5 ns | 34.8% |
+| Born after 25.5 ns | 2.0% |
+| Born within 2 mm of a sensitive layer | 29.5% |
+| In cells whose time is at least 99% invisible | 10.9% |
+
+### Review by Astra 6.3
+
+Full text: `reviews/invisible_model/astra.txt`. Astra read the code at 9537c3e on GitHub; its shell could not run, so it took the numbers from the prompt. Its view:
+
+- The table is worth one more measurement, the trees and the MLP are not. The score ranks by the invisible share and ignores how large a loss is when it happens; a score of expected subtree time over expected weighted loss is a better choice, first as a table with a minimum count per cell.
+- No error in the marking: an independent version agreed with `curve()` and `ancestors_max()` on 3,000 random forests.
+- Leakage: the operating point is read on each test curve, so the compliance with the limit holds by selection. The threshold must be fixed on train or calibration events and then applied once to fresh events.
+- The marking is exact for its proxies. For the official output it is close but different: the census uses the time and position at the end of the step, the readout the stored contribution time and the cell. The truth count is a proxy for the record. The 0.029% of decision 0012 was a shift of cell counts below threshold; it says nothing about lost energy.
+- The decision cost of 5 ns per lookup leaves out the features (region, transform, slab search). The census timing may subtract the end-of-track callback twice. In the table the bin of births inside a sensitive layer is merged with births below 0.5 mm.
+- Next: a frozen table at the stacking action in shadow mode (no kill), with the cell-level marking of the electron drop census (`Geant5DropCensus.cpp`), on 512 to 1024 fresh events, to measure the loss in cells, hits above threshold and truth, and the event-to-event scatter that sets how many events a gate needs.
