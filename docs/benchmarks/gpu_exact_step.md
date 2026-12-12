@@ -151,6 +151,27 @@ The prediction gave too much weight to the earlier Celeritas time. We timed a si
 states ready, no search for a boundary and no queue to drain. There is no timing that separates these effects.
 The result justified testing equality.
 
+### Work in the timed kernel
+
+| Operation | Treatment in job 63085429 |
+| :--- | :--- |
+| Urban multiple scattering and energy-loss fluctuations | Timed, using G4HepEm with the recorded Urban history |
+| Møller and Bhabha ionisation | Timed, with thresholds from each material and cut couple |
+| Seltzer-Berger and high-energy bremsstrahlung | Timed, with separate samplers below and above the model transition |
+| WentzelVI and single Coulomb scattering | Timed step limit, angular sampling, recoil and displacement. The CPU precomputes material terms |
+| Positron annihilation in flight and at rest | Timed, including directions, energies and polarizations of both photons |
+| Production cuts | CPU precomputes material and cut tables. The GPU applies the thresholds in sampling and secondary creation |
+| Secondary setup | Timed writes of kinematics, placement, time and ancestry to fixed slots. Tracking the daughters is excluded |
+| Electron drop, decision 0012 | Timed range and plate-distance test on eligible daughters |
+| Time limit | Timed check of retarded time at the end of the step |
+| Boundary and relocation | CPU precomputes distance and the neighbor. Selection on a crossing and limiting the lateral move are timed |
+| Hits, cell identifiers, hand-back and truth output | Excluded from step A |
+
+Using 2.60 million charged steps per event from job 63045412, the charged work of job 63085429 would
+occupy 5.50 ms per event on four perfectly balanced A100. Against the 9.3 ms allowance that leaves
+3.80 ms per event for geometry, photons and output together, or 5.84 ns per charged input on one A100.
+This is a budget for step B conditional on retaining the measured charged cost.
+
 ## Gate calculation
 
 The calibration inputs are the golden events at offsets 0 to 15 (job 63085096). The deciles from
