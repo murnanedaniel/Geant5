@@ -24,9 +24,10 @@ The partner search has its own page. The counts of the other parts overstate wha
 - Of the 6,052 record samples, 2,857 are CLHEP vector arithmetic, which a rewrite with the same arithmetic keeps, and 3,126 fall inside the partner
   search as well.
 - Of the 1,784 type lookups, 1,441 lie under `G4InuclElementaryParticle::type`, the mapping from a particle definition to Bertini's type code. It
-  compares the definition pointer with one particle after another. The reverse mapping, `makeDefinition`, is already a switch and holds 100.
-- Of the 1,176 balance samples, 245 lie in the overload that first builds a combined particle list, about 0.13 node-ms per event without weights.
-  The rest is the balance arithmetic itself.
+  compares the definition pointer with one particle after another. The reverse mapping, `makeDefinition`, is already a switch and holds 106.
+- Of the 1,176 balance samples, 1,044 pass through the overload that takes the list of cascade particles as well. Only 245 lie in its own body,
+  which builds the combined list, outside the balance calculation it then calls: about 0.13 node-ms per event without weights. The rest is the
+  balance arithmetic itself.
 
 ## What the source shows
 
