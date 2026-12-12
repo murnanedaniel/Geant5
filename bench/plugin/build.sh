@@ -34,7 +34,10 @@ src="$here" profile=no
 case " ${G5_CXX_FLAGS:-} " in *" -fprofile-generate"*) profile=gen ;; *" -fprofile-use"*) profile=use ;; esac
 if [ "$profile" != no ]; then
     [ -n "${G5_PLUGIN_BUILD_DIR:-}" ] || { echo "a build with a profile needs G5_PLUGIN_BUILD_DIR" >&2; exit 2; }
-    lock="$G5_PLUGIN_SOURCE_COPY.lock"; mkdir -p "$(dirname "$G5_PLUGIN_SOURCE_COPY")"
+    lock="$G5_PLUGIN_SOURCE_COPY.lock"; mkdir -p /tmp/g5src
+    # The copy is removed below, so neither it nor /tmp/g5src may be a link
+    { [ ! -L /tmp/g5src ] && [ "$(cd -P /tmp/g5src && pwd -P)" = /tmp/g5src ] && [ ! -L "$G5_PLUGIN_SOURCE_COPY" ]; } \
+        || { echo "/tmp/g5src and $G5_PLUGIN_SOURCE_COPY must not be links" >&2; exit 2; }
     waited=0   # one build at a time from the fixed path; give up after an hour, and at once if the lock cannot be made
     fails=0
     until mkdir "$lock" 2>/dev/null; do
@@ -44,6 +47,7 @@ if [ "$profile" != no ]; then
         sleep 5; waited=$((waited + 5))
     done
     trap 'rm -rf "$lock"' EXIT
+    [ ! -L "$G5_PLUGIN_SOURCE_COPY" ] || { echo "$G5_PLUGIN_SOURCE_COPY must not be a link" >&2; exit 2; }
     rm -rf "$G5_PLUGIN_SOURCE_COPY"; mkdir -p "$G5_PLUGIN_SOURCE_COPY"; cp -a "$here"/. "$G5_PLUGIN_SOURCE_COPY"/
     src="$G5_PLUGIN_SOURCE_COPY"
     # The directory is emptied below, so only a dedicated one is accepted: /tmp/g5build/<name>-plugin, one level, no links.
