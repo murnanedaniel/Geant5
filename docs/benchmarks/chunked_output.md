@@ -305,3 +305,23 @@ repeated official pools. The ledger row uses the mean of the three nodes, 1.18 n
 The final review found one open point in the patch. The run frame is built in `beginRun` from `context()`, under the lock of the
 output action, while the shared event action of another thread can swap that context under its own lock. The original code reads the
 context in the same way in `endRun`. A fix would build the run frame from a stable context, then a new build and the two-run test.
+
+## Fix of the run frame (prediction)
+
+The project lead held the merge for the open point above and approved 0.4 node-hours for a fix. The output action now overrides
+`updateContext`: with chunks, a swap of the context by the shared event action takes a mutex of the output action, and
+`keepRunFramesLocked` holds the same mutex while it reads the context and builds the run frames. No thread waits for another lock while
+it holds this mutex, so it adds no deadlock. With `EventsPerFile` 0 the override calls the original code at once.
+
+Two gaps in the job steps are closed in the same change. The identity steps check the exit code of `by_event_number.py` and remove an
+old result first, and each pool of these steps has to have one `edm4hep.root` per worker and no chunk file.
+
+One job, built in the trained tree as before (step `chunkbuild`), then the identity check and the test of two runs:
+
+| Prediction | |
+|---|---|
+| build | the same objects without a profile as the build before; mismatch warnings only in the patched file and, for the build with a seed per event, in the files of that patch |
+| `EventsPerFile` 0 against the official DD4hep, 16 events (one per process) | bit-identical, all 37 collections, one file per worker |
+| two runs | RUNS GOOD in both modes, with the same chunks, run numbers and parameters as the test before |
+
+The timing is not measured again: the lock is taken twice per event, which is far below the resolution of the pools.

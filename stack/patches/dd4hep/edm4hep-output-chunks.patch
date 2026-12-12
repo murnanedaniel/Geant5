@@ -1,19 +1,20 @@
 diff --git a/DDG4/edm4hep/Geant4Output2EDM4hep.cpp b/DDG4/edm4hep/Geant4Output2EDM4hep.cpp
 --- a/DDG4/edm4hep/Geant4Output2EDM4hep.cpp
 +++ b/DDG4/edm4hep/Geant4Output2EDM4hep.cpp
-@@ -47,6 +47,11 @@
+@@ -47,6 +47,12 @@
  #endif
  
  #include <atomic>
 +#include <chrono>
 +#include <cstdio>
 +#include <cstdlib>
++#include <mutex>
 +#include <optional>
 +#include <thread>
  
  /// Namespace for the AIDA detector description toolkit
  namespace dd4hep {
-@@ -88,11 +93,28 @@
+@@ -88,11 +94,30 @@
        int                           m_eventNo           { 0 };
        int                           m_eventNumberOffset { 0 };
        bool                          m_filesByRun        { false };
@@ -27,6 +28,8 @@ diff --git a/DDG4/edm4hep/Geant4Output2EDM4hep.cpp b/DDG4/edm4hep/Geant4Output2E
 +      std::optional<podio::Frame>   m_chunkMetaFrame    { };
 +      /// The kept frames hold the parameters of the input (from the context that has the run)
 +      bool                          m_chunkRunParams    { false };
++      /// With chunks: held while the context is swapped by the shared event action, and while the run frames read it
++      std::mutex                    m_contextMutex;
  
        /// Data conversion interface for MC particles to EDM4hep format
        void saveParticles(Geant4ParticleMap* particles);
@@ -42,7 +45,16 @@ diff --git a/DDG4/edm4hep/Geant4Output2EDM4hep.cpp b/DDG4/edm4hep/Geant4Output2E
      public:
        /// Standard constructor
        Geant4Output2EDM4hep(Geant4Context* ctxt, const std::string& nam);
-@@ -249,6 +271,7 @@
+@@ -111,6 +136,8 @@
+       virtual void saveCollection( OutputContext<G4Event>& ctxt, G4VHitsCollection* collection);
+       /// Commit data at end of filling procedure
+       virtual void commit( OutputContext<G4Event>& ctxt);
++      /// With chunks, a swap of the context waits until the run frames are built (keepRunFramesLocked)
++      virtual void updateContext(Geant4Context* ctxt) override;
+ 
+       /// begin-of-event callback - creates EDM4hep event and adds it to the event context
+       virtual void begin(const G4Event* event);
+@@ -249,6 +276,7 @@
    declareProperty("EventNumberOffset",     m_eventNumberOffset);
    declareProperty("SectionName",           m_section_name);
    declareProperty("FilesByRun",            m_filesByRun);
@@ -50,7 +62,7 @@ diff --git a/DDG4/edm4hep/Geant4Output2EDM4hep.cpp b/DDG4/edm4hep/Geant4Output2E
    info("Writer is now instantiated ..." );
    InstanceCount::increment(this);
  }
-@@ -270,6 +293,23 @@
+@@ -270,6 +298,23 @@
        fname = m_output.substr(0, idx) + _toString(m_runNo, ".run%08d") + m_output.substr(idx);
      }
    }
@@ -74,7 +86,7 @@ diff --git a/DDG4/edm4hep/Geant4Output2EDM4hep.cpp b/DDG4/edm4hep/Geant4Output2E
    // Create the file only when it has not yet beeen created in another thread
    if ( !fname.empty() && !m_file )   {
      m_file = std::make_unique<podio::ROOTWriter>(fname);
-@@ -283,6 +323,14 @@
+@@ -283,6 +328,14 @@
  
  /// Callback to store the Geant4 run information
  void Geant4Output2EDM4hep::endRun(const G4Run* run)  {
@@ -89,7 +101,7 @@ diff --git a/DDG4/edm4hep/Geant4Output2EDM4hep.cpp b/DDG4/edm4hep/Geant4Output2E
    saveRun(run);
    saveFileMetaData();
  
-@@ -298,18 +346,73 @@
+@@ -298,18 +351,85 @@
  }
  
  void Geant4Output2EDM4hep::saveFileMetaData() {
@@ -106,9 +118,21 @@ diff --git a/DDG4/edm4hep/Geant4Output2EDM4hep.cpp b/DDG4/edm4hep/Geant4Output2E
    m_file->writeFrame(metaFrame, "metadata");
  }
  
++void Geant4Output2EDM4hep::updateContext(Geant4Context* ctxt)  {
++  if ( m_eventsPerFile > 0 )   {
++    std::lock_guard<std::mutex> lock(m_contextMutex);
++    Geant4OutputAction::updateContext(ctxt);
++    return;
++  }
++  Geant4OutputAction::updateContext(ctxt);
++}
++
 +void Geant4Output2EDM4hep::keepRunFramesLocked(const G4Run* run)  {
-+  // Kept once per run, and built again by the context that has the run if the first one didn't
-+  const bool params = context()->runPtr() != nullptr;
++  // Kept once per run, and built again by the context that has the run if the first one didn't.
++  // The shared event action of another thread swaps the context under its own lock; m_contextMutex keeps it fixed here.
++  std::lock_guard<std::mutex> context_lock(m_contextMutex);
++  Geant4Context* ctx = context();
++  const bool params = ctx->runPtr() != nullptr;
 +  if ( m_chunkRunFrame && (m_chunkRunParams || !params) )
 +    return;
 +  podio::Frame runHeader {};
@@ -118,13 +142,13 @@ diff --git a/DDG4/edm4hep/Geant4Output2EDM4hep.cpp b/DDG4/edm4hep/Geant4Output2E
 +  runHeader.putParameter("runNumber", runNo);
 +  runHeader.putParameter("GEANT4Version", G4Version);
 +  runHeader.putParameter("DD4hepVersion", versionString());
-+  runHeader.putParameter("detectorName", context()->detectorDescription().header().name());
++  runHeader.putParameter("detectorName", ctx->detectorDescription().header().name());
 +  podio::Frame metaFrame {};
 +  // The parameters of the input are attached to the run in only one of the contexts
-+  if ( context()->runPtr() != nullptr )   {
-+    RunParameters* parameters = context()->run().extension<RunParameters>(false);
++  if ( params )   {
++    RunParameters* parameters = ctx->run().extension<RunParameters>(false);
 +    if ( parameters ) parameters->extractParameters(runHeader);
-+    FileParameters* fparameters = context()->run().extension<FileParameters>(false);
++    FileParameters* fparameters = ctx->run().extension<FileParameters>(false);
 +    if ( fparameters ) fparameters->extractParameters(metaFrame);
 +  }
 +  m_chunkRunFrame.emplace(std::move(runHeader));
@@ -165,7 +189,7 @@ diff --git a/DDG4/edm4hep/Geant4Output2EDM4hep.cpp b/DDG4/edm4hep/Geant4Output2E
      m_frame.put( std::move(m_particles), "MCParticles");
      for (auto it = m_trackerHits.begin(); it != m_trackerHits.end(); ++it)   {
        m_frame.put( std::move(it->second), it->first);
-@@ -319,6 +422,8 @@
+@@ -319,6 +439,8 @@
        m_frame.put( std::move(calorimeterHits.second), colName + "Contributions");
      }
      m_file->writeFrame(m_frame, m_section_name);

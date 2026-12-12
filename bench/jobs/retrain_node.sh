@@ -237,6 +237,16 @@ chunk_checks() { # chunk_checks <dir of a pool> <tag> <events per worker> [--clo
         [ "$(cat "$w/chunk_check.rc")" = 0 ] || stop "chunks of $t/$(basename "$w"): $(tail -1 "$w/chunk_check.txt")"; done
     stamp "$t: chunks good in $(ls -d "$d"/w*/ | wc -l) workers"
 }
+one_file_each() { # one_file_each <tag> <workers>: every worker wrote edm4hep.root and no chunk file (before fingerprint, which removes them)
+    local n c; n="$(ls "$scr/$1"/w*/edm4hep.root 2>/dev/null | wc -l)"; c="$(ls "$scr/$1"/w*/*.chunk*.root 2>/dev/null | wc -l)"
+    [ "$n" = "$2" ] && [ "$c" = 0 ] || stop "pool $1: $n workers with edm4hep.root of $2, $c chunk files"
+    stamp "pool $1: one file in each of $n workers"
+}
+compare_numbers() { # compare_numbers <tag a> <tag b> <out name> [<options>]: by_event_number.py, a fresh json, and its exit code checked
+    local a="$1" b="$2" o="$3" rc; shift 3; rm -f "$res/$o.json"
+    inimage python3 "$here/bench/gate/by_event_number.py" "$scr/fp_$a.json" "$scr/fp_$b.json" --json "$res/$o.json" "$@" > "$res/$o.txt" 2>&1; rc=$?
+    [ "$rc" = 0 ] && [ -s "$res/$o.json" ] || stop "$a against $b: comparison exit $rc: $(tail -1 "$res/$o.txt")"
+}
 step_chunkbuild() { # DD4hep with the patch for chunks, on the Geant4 of T_NEW_TAR and with the stored profile T_PROFILE; writes C_TAR and C_MT_TAR
     local t0=$SECONDS store; store="$(dirname "${C_TAR:?}")"; mkdir -p "$store"
     for p in "$C_TAR" "${C_MT_TAR:?}" $B/$NEW-dd4hep $I/$NEW-dd4hepchunk $I/$NEW-dd4hepchunkmt; do [ ! -e "$p" ] || stop "$p exists"; done
@@ -254,11 +264,11 @@ step_chunkbuild() { # DD4hep with the patch for chunks, on the Geant4 of T_NEW_T
 }
 step_chunkid() { # identity: newon against chunks on the DD4hep with a seed per event, the same slices of I_INPUT, C_ID_EVENTS_PER_FILE per chunk
     local events="${I_EVENTS:-1024}" n; n=$((events / 16)); unpack "$T_NEW_MT_TAR"; unpack "${C_MT_TAR:?}"
-    arm newon mt; pool id_newon 16 16 "$n" "${I_INPUT:?}" --seed 100401 --keep-output; fingerprint id_newon
+    arm newon mt; pool id_newon 16 16 "$n" "${I_INPUT:?}" --seed 100401 --keep-output; one_file_each id_newon 16; fingerprint id_newon
     ( export C_EVENTS_PER_FILE="${C_ID_EVENTS_PER_FILE:-10}"; arm chunks mt; pool id_chunks 16 16 "$n" "$I_INPUT" --seed 100401 --keep-output
       chunk_checks "$scr/id_chunks" id_chunks "$n" ) || exit 1
     fingerprint id_chunks
-    inimage python3 "$here/bench/gate/by_event_number.py" "$scr/fp_id_newon.json" "$scr/fp_id_chunks.json" --json "$res/by_number_chunks.json" > "$res/by_number_chunks.txt" 2>&1
+    compare_numbers id_newon id_chunks by_number_chunks
     stamp "id_newon against id_chunks: $(tail -1 "$res/by_number_chunks.txt")"
     python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(not (d["identical"] is True and d["events_compared"] == int(sys.argv[2]) and d["events_skipped_other_seed"] == 0))' \
         "$res/by_number_chunks.json" "$events" || stop "chunks are not identical"
@@ -339,9 +349,9 @@ step_chunkchain() { # the chain after Geant4 on the official output and on merge
 step_chunkzero() { # the patched DD4hep with EventsPerFile 0 against the official one, both with a seed per event: Z_PHASES events each (16, one per process, first)
     local events t; unpack "$T_NEW_MT_TAR"; unpack "${C_MT_TAR:?}"
     for events in ${Z_PHASES:-16 512}; do
-        t="z$events"; arm newon mt; pool "${t}_off" 16 16 $((events / 16)) "${I_INPUT:?}" --seed 100401 --keep-output; fingerprint "${t}_off"
-        arm chunkoff mt; pool "${t}_zero" 16 16 $((events / 16)) "$I_INPUT" --seed 100401 --keep-output; fingerprint "${t}_zero"
-        inimage python3 "$here/bench/gate/by_event_number.py" "$scr/fp_${t}_off.json" "$scr/fp_${t}_zero.json" --json "$res/by_number_$t.json" > "$res/by_number_$t.txt" 2>&1
+        t="z$events"; arm newon mt; pool "${t}_off" 16 16 $((events / 16)) "${I_INPUT:?}" --seed 100401 --keep-output; one_file_each "${t}_off" 16; fingerprint "${t}_off"
+        arm chunkoff mt; pool "${t}_zero" 16 16 $((events / 16)) "$I_INPUT" --seed 100401 --keep-output; one_file_each "${t}_zero" 16; fingerprint "${t}_zero"
+        compare_numbers "${t}_off" "${t}_zero" "by_number_$t"
         python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(not (d["identical"] is True and d["events_compared"] == int(sys.argv[2]) and d["events_skipped_other_seed"] == 0))' \
             "$res/by_number_$t.json" "$events" || stop "EventsPerFile 0 is not bit-identical to the official DD4hep at $events events: $(tail -1 "$res/by_number_$t.txt")"
         python3 -c 'import gzip,json,sys; sys.exit(any(json.load(gzip.open(f))["duplicate_entries"] for f in sys.argv[1:]))' "$res/fp_${t}_off.json.gz" "$res/fp_${t}_zero.json.gz" || stop "an event twice in a file"
