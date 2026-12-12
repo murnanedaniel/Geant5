@@ -1,0 +1,13 @@
+1024 events; official 127.77 node-ms, with the timing 131.86
+particle process             calls/ev   walk  track   draw   call  pred.  track  model exact
+gamma    UserSpecialCut       5431098  64.0%   1.4%   0.0%   89.5   85.0   97.7   25.8 True
+gamma    GammaGeneralProc     5431098  64.0%   0.9%   0.0%  230.0  173.0  214.1   34.6 True
+neutron  UserSpecialCut       1097230  78.0%   0.7%   0.0%  119.8  113.1  130.1   26.1 True
+neutron  nKiller              1097230  78.0%   0.7%   0.0%   46.4   40.6   60.8   22.4 False
+neutron  nCapture             1097230  78.0%   0.7%   0.0%  249.5  125.4  180.4   36.7 True
+neutron  neutronInelastic     1097230  73.3%   0.7%   4.7%  241.5  102.8  130.6   38.9 True
+neutron  hadElastic           1097230  78.0%   0.7%   0.0%  210.7  106.0  120.0   38.7 True
+neutron  Decay                1097230  78.0%   0.7%   0.0%  105.6   94.0  124.9   39.1 True
+calls in walks: 4.48 node-ms per event, 5.51% of the event loop
+bound, cache per walk: 1.61 node-ms; with the cache per track: 1.64
+all predictions bit for bit: False

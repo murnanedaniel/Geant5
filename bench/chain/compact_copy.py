@@ -75,7 +75,7 @@ def candidates(ptype):
 
 def choose(src, level):
     """Per leaf, the smallest candidate on this file. Columns are written alone (top-level column with all its leaves)."""
-    t = pq.read_table(src)
+    t = src if isinstance(src, pa.Table) else pq.read_table(src)   # a table, or a path
     c0 = time.process_time()
     out, sizes = {}, {}
     for name in t.schema.names:
@@ -112,12 +112,15 @@ def one(job):
     with open(dst, "wb") as f:
         f.write(data.to_pybytes())
     md = pq.ParquetFile(dst).metadata
-    got = {md.row_group(0).column(c).path_in_schema: set() for c in range(md.num_columns)}
-    for g in range(md.num_row_groups):
+    got, enc_bad = {}, set()
+    for g in range(md.num_row_groups):          # the requested encoding must be listed in every row group
+        here = {}
         for c in range(md.num_columns):
             cc = md.row_group(g).column(c)
-            got[cc.path_in_schema] |= set(cc.encodings)
-    enc_bad = sorted(p for p, e in expect.items() if e not in got.get(p, ()))
+            here[cc.path_in_schema] = set(cc.encodings)
+            got.setdefault(cc.path_in_schema, set()).update(cc.encodings)
+        enc_bad |= {p for p, e in expect.items() if e not in here.get(p, ())}
+    enc_bad = sorted(enc_bad)
     u = pq.read_table(dst)
     bad = [] if u.schema.equals(t.schema, check_metadata=True) else ["schema"]
     bad += [c for c in t.schema.names if ipc(t[c]) != ipc(u[c])]

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Expands perf stacks with the inline frames of a matched debug build (docs/benchmarks/bertini_capture.md).
 
-  perf script -i DATA -F ip,sym,dso,dsoff | inline_stacks.py DEBUG_LIB_DIR > stacks.txt
+  perf script -i DATA -F ip,sym,dso,dsoff | inline_stacks.py [--lines] DEBUG_LIB_DIR > stacks.txt
 
 Frames in a libG4*.so are looked up with `addr2line -i -f -C` in the library of the same name in DEBUG_LIB_DIR, whose code
 sections are byte-identical to the profiled one (bench/jobs/cascade_debug_build.sh checks this). A caller frame is looked up
 at its return address minus 1. Output: one frame per line, leaf first, a blank line between samples; frames of other
-libraries keep perf's symbol.
+libraries keep perf's symbol. With --lines each resolved frame also carries its source position, " @ file:line" after the
+library (for the leaf the line that ran, for the frames above it the line of the call); bound.py reads such files unchanged.
 """
 import os, re, subprocess, sys
 
@@ -27,7 +28,9 @@ def load_bias(lib):
 
 
 def main():
-    dbg = sys.argv[1]
+    args = sys.argv[1:]
+    lines_out = "--lines" in args
+    dbg = [a for a in args if a != "--lines"][0]
     samples, cur = [], []
     want = {}  # lib -> set of vaddrs
     for line in sys.stdin:
@@ -80,7 +83,8 @@ def main():
                 cur_a, names = int(l, 16), []
                 i += 1
                 continue
-            names.append(l)      # function, then file:line
+            pos = lines[i + 1] if i + 1 < len(lines) else "??:0"
+            names.append((l, pos))   # function, then file:line
             i += 2
         if cur_a is not None:
             table[(lib, cur_a)] = names
@@ -89,9 +93,9 @@ def main():
         for f in s:
             sym, dso = f[0], f[1]
             names = table.get((os.path.join(dbg, os.path.basename(dso)), f[3])) if len(f) > 3 else None
-            if names and names[0] != "??":
-                for n in names:              # innermost first
-                    w("x %s (%s)\n" % (n, dso))
+            if names and names[0][0] != "??":
+                for n, pos in names:         # innermost first
+                    w("x %s (%s)%s\n" % (n, dso, " @ " + pos.split(" (discriminator")[0] if lines_out else ""))
             else:
                 w("x %s (%s)\n" % (sym, dso))
         w("\n")

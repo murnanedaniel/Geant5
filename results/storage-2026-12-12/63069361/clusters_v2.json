@@ -1,0 +1,137 @@
+{
+ "layout": "clusters",
+ "level": 9,
+ "events": 2000,
+ "wall_s": 234.85614585876465,
+ "cpu_choose_s": 5.125961285999992,
+ "chosen": {
+  "event_id": "DELTA_BINARY_PACKED",
+  "cluster_id.list.element": "PLAIN",
+  "energy.list.element": "BYTE_STREAM_SPLIT",
+  "x.list.element": "BYTE_STREAM_SPLIT",
+  "y.list.element": "BYTE_STREAM_SPLIT",
+  "z.list.element": "BYTE_STREAM_SPLIT",
+  "cell_index.list.element.list.element": "BYTE_STREAM_SPLIT",
+  "cell_ids_fix.list.element": "PLAIN"
+ },
+ "trial_sizes": {
+  "event_id": {
+   "DICT": 6757,
+   "PLAIN": 5468,
+   "BYTE_STREAM_SPLIT": 3854,
+   "DELTA_BINARY_PACKED": 3582
+  },
+  "cluster_id.list.element": {
+   "DICT": 14995,
+   "PLAIN": 11070,
+   "BYTE_STREAM_SPLIT": 11360,
+   "DELTA_BINARY_PACKED": 15582
+  },
+  "energy.list.element": {
+   "DICT": 1598669,
+   "PLAIN": 979857,
+   "BYTE_STREAM_SPLIT": 885202
+  },
+  "x.list.element": {
+   "DICT": 1604328,
+   "PLAIN": 985656,
+   "BYTE_STREAM_SPLIT": 891832
+  },
+  "y.list.element": {
+   "DICT": 1604470,
+   "PLAIN": 986052,
+   "BYTE_STREAM_SPLIT": 898617
+  },
+  "z.list.element": {
+   "DICT": 1555023,
+   "PLAIN": 974629,
+   "BYTE_STREAM_SPLIT": 837997
+  },
+  "cell_index.list.element.list.element": {
+   "DICT": 63893361,
+   "PLAIN": 64067798,
+   "BYTE_STREAM_SPLIT": 39658358,
+   "DELTA_BINARY_PACKED": 48862267
+  },
+  "cell_ids_fix.list.element": {
+   "DICT": 3700,
+   "PLAIN": 3664,
+   "BYTE_STREAM_SPLIT": 3664,
+   "DELTA_BINARY_PACKED": 3669
+  }
+ },
+ "totals": {
+  "on_disk": 315037436,
+  "stored": 86397571,
+  "cpu_transform": 228.198044883,
+  "cpu_published": 3.292648861999993,
+  "cpu_stored": 2.689041654999997,
+  "cpu_read": 228.691211205
+ },
+ "column_bytes": {
+  "event_id": 138,
+  "cluster_id": 14932,
+  "energy": 1764798,
+  "x": 1776737,
+  "y": 1792104,
+  "z": 1670184,
+  "cell_index": 79367432,
+  "cell_ids_fix": 92
+ },
+ "bad": [],
+ "encodings_not_applied": [],
+ "per_file": [
+  {
+   "file": "hard_scatter.ttbar.v23.reco.calo_clusters.events0000000-0000999.parquet",
+   "rows": 1000,
+   "corrections": {
+    "references": 29861255,
+    "cell_ids_fix": 0
+   },
+   "on_disk": 157314974,
+   "stored": 43166899,
+   "cpu_transform": 113.451930479,
+   "cpu_published": 1.472639849999993,
+   "cpu_stored": 1.3406218509999945,
+   "cpu_read": 116.18492499999999,
+   "bad": [],
+   "encodings_not_applied": [],
+   "column_bytes": {
+    "event_id": 68,
+    "cluster_id": 7431,
+    "energy": 881578,
+    "x": 888218,
+    "y": 895003,
+    "z": 834383,
+    "cell_index": 39654595,
+    "cell_ids_fix": 46
+   }
+  },
+  {
+   "file": "hard_scatter.ttbar.v23.reco.calo_clusters.events0001000-0001999.parquet",
+   "rows": 1000,
+   "corrections": {
+    "references": 29885275,
+    "cell_ids_fix": 0
+   },
+   "on_disk": 157722462,
+   "stored": 43230672,
+   "cpu_transform": 114.746114404,
+   "cpu_published": 1.8200090119999999,
+   "cpu_stored": 1.3484198040000024,
+   "cpu_read": 112.50628620500001,
+   "bad": [],
+   "encodings_not_applied": [],
+   "column_bytes": {
+    "event_id": 70,
+    "cluster_id": 7501,
+    "energy": 883220,
+    "x": 888519,
+    "y": 897101,
+    "z": 835801,
+    "cell_index": 39712837,
+    "cell_ids_fix": 46
+   }
+  }
+ ]
+}

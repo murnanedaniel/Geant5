@@ -19,7 +19,8 @@ job. The design went to the external review before anything was built (`Geant5_w
 Read in Geant4 11.3.2, `source/processes/hadronic/models/cascade/cascade`, and checked by the external review:
 
 - `G4CascadeInterface::ApplyYourself` builds the projectile and the target, then repeats the cascade (`G4InuclCollider::collide`) and the balance check
-  until the result is accepted, up to 20 times. With the default parameters the de-excitation after the cascade is `G4CascadeDeexcitation`. The
+  until the result is accepted, up to 20 times. A photon on a target with A below 3 skips this loop and scatters on the nucleon once. With the
+  default parameters the de-excitation after the cascade is `G4CascadeDeexcitation`. The
   absorption of negative hadrons at rest (`G4HadronicAbsorptionBertini`) switches its own instance to `G4PreCompoundDeexcitation`.
 - Bertini is reached in several ways. The inelastic processes of hadrons and the absorption at rest hold it in their model lists. The photonuclear
   process sits inside `G4GammaGeneralProcess`. The electro- and muon-nuclear models own private instances and call them directly.
@@ -226,8 +227,9 @@ below its range, and that of the inner loops above it.
 `getOutgoingParticleTypes` appears as a frame of its own with and without the inline frames, in the same number of samples, so inlining does not hide
 the channel choice. The three estimates of its ceiling lie between 0.02 and 0.06 node-ms per event, and speculative sampling stops on step 1.
 
-The ceiling of the partner search is wide by design. It holds all transport of cascade particles in the nucleus outside the elementary collisions
-(`G4ElementaryParticleCollider::collide`): boundary crossings, mean free paths and path lengths, besides the choice of partners. The ceiling of the
+The ceiling of the partner search is wide by design. It holds the transport of cascade particles in the nucleus within `generateParticleFate`,
+outside the elementary collisions (`G4ElementaryParticleCollider::collide`); transport work elsewhere, such as `particleCanInteract` and
+`worthToPropagate`, is not in it. It holds boundary crossings, mean free paths and path lengths, besides the choice of partners. The ceiling of the
 inner loops contains the partner search, so the two ceilings do not add. The parts of the inner loops, in samples of the replay with inline frames
 (a sample can fall in several; record, container, type and allocation parts are matched on the function name of the leaf):
 
@@ -255,4 +257,6 @@ search. The external review of the results found both, and the numbers above are
   the same values, and the identity tests passed, but the library now keeps one copy per thread.
 
 By rule 6 the partner search and the inner loops each get a page and a pull request with a test of S. Speculative sampling ends here. The files are
-in `results/bertini-capture-2026-12-11/`. The capture used about 0.51 node-hours, and the build with the second profile 0.16.
+in `results/bertini-capture-2026-12-11/`. The
+binary corpus, the records, the manifests, the replay program and the raw profiles are too large for the repository; they are kept with checksums in
+`Geant5_work/wp6/cache/bertini_step1/SHA256SUMS`. The capture used about 0.51 node-hours, and the build with the second profile 0.16.

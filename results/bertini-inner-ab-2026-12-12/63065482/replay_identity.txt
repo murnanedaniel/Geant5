@@ -1,0 +1,10 @@
+A0 # SUMMARY order=original repeat=2 warm=0 records=12404 calls=12404 differ=0 output=0 engine=0 momentum=0 state=0 cpu_ratio_replay_over_capture=0.4789 cpu_ns_timed=4341726973
+A0 # SUMMARY order=shuffle:11 repeat=2 warm=0 records=12404 calls=12404 differ=0 output=0 engine=0 momentum=0 state=0 cpu_ratio_replay_over_capture=0.4826 cpu_ns_timed=4377433633
+A1 # SUMMARY order=original repeat=2 warm=0 records=12404 calls=12404 differ=0 output=0 engine=0 momentum=0 state=0 cpu_ratio_replay_over_capture=0.5051 cpu_ns_timed=4585427722
+A1 # SUMMARY order=shuffle:11 repeat=2 warm=0 records=12404 calls=12404 differ=0 output=0 engine=0 momentum=0 state=0 cpu_ratio_replay_over_capture=0.5078 cpu_ns_timed=4611807430
+R # SUMMARY order=original repeat=2 warm=0 records=12404 calls=12404 differ=0 output=0 engine=0 momentum=0 state=0 cpu_ratio_replay_over_capture=0.4921 cpu_ns_timed=4470845584
+R # SUMMARY order=shuffle:11 repeat=2 warm=0 records=12404 calls=12404 differ=0 output=0 engine=0 momentum=0 state=0 cpu_ratio_replay_over_capture=0.4958 cpu_ns_timed=4501545115
+T # SUMMARY order=original repeat=2 warm=0 records=12404 calls=12404 differ=0 output=0 engine=0 momentum=0 state=0 cpu_ratio_replay_over_capture=0.4741 cpu_ns_timed=4298734575
+T # SUMMARY order=shuffle:11 repeat=2 warm=0 records=12404 calls=12404 differ=0 output=0 engine=0 momentum=0 state=0 cpu_ratio_replay_over_capture=0.4640 cpu_ns_timed=4206860470
+RT # SUMMARY order=original repeat=2 warm=0 records=12404 calls=12404 differ=0 output=0 engine=0 momentum=0 state=0 cpu_ratio_replay_over_capture=0.4658 cpu_ns_timed=4222453581
+RT # SUMMARY order=shuffle:11 repeat=2 warm=0 records=12404 calls=12404 differ=0 output=0 engine=0 momentum=0 state=0 cpu_ratio_replay_over_capture=0.4544 cpu_ns_timed=4113346236

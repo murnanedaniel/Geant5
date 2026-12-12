@@ -1,0 +1,16 @@
+Model name:                              AMD EPYC 7713 64-Core Processor
+tsc 2e+09 Hz, empty pair 48.6 ticks = 24.35 ns
+short (GammaGeneral arithmetic)  bulk 7.96 ns/call; fenced minus empty pair 14.80 ns/call; ratio 1.86 (acc 4.6775e+08)
+empty                            bulk 3.87 ns/call; fenced minus empty pair 5.37 ns/call; ratio 1.39 (acc 4e+07)
+30 dependent flops               bulk 61.05 ns/call; fenced minus empty pair 62.35 ns/call; ratio 1.02 (acc 180546)
+one load missing the caches      bulk 14.15 ns/call; fenced minus empty pair 113.90 ns/call; ratio 8.05 (acc 1.44e+08)
+tsc 2e+09 Hz, empty pair 49.3 ticks = 24.70 ns
+short (GammaGeneral arithmetic)  bulk 7.97 ns/call; fenced minus empty pair 15.91 ns/call; ratio 2.00 (acc 4.6775e+08)
+empty                            bulk 3.90 ns/call; fenced minus empty pair 6.16 ns/call; ratio 1.58 (acc 4e+07)
+30 dependent flops               bulk 60.80 ns/call; fenced minus empty pair 62.90 ns/call; ratio 1.03 (acc 180546)
+one load missing the caches      bulk 14.81 ns/call; fenced minus empty pair 115.06 ns/call; ratio 7.77 (acc 1.44e+08)
+tsc 2e+09 Hz, empty pair 50.9 ticks = 25.51 ns
+short (GammaGeneral arithmetic)  bulk 7.97 ns/call; fenced minus empty pair 15.32 ns/call; ratio 1.92 (acc 4.6775e+08)
+empty                            bulk 3.91 ns/call; fenced minus empty pair 5.14 ns/call; ratio 1.31 (acc 4e+07)
+30 dependent flops               bulk 62.56 ns/call; fenced minus empty pair 65.05 ns/call; ratio 1.04 (acc 180546)
+one load missing the caches      bulk 17.76 ns/call; fenced minus empty pair 120.36 ns/call; ratio 6.78 (acc 1.44e+08)

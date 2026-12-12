@@ -9,6 +9,13 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 
+# Code of STOP records kept in the tree but not built (docs/benchmarks/invisible_subtrees.md): src/Geant5InvisibleCensus.cpp needs
+# functions of Geant5SlabWalk.cpp that main does not have. The measured code builds at the tag stop/invisible-subtrees.
+option(G5_STOP_RECORDS "build the code of STOP records kept in the tree" OFF)
+if(G5_STOP_RECORDS)
+  message(FATAL_ERROR "G5_STOP_RECORDS: src/Geant5InvisibleCensus.cpp does not build at this commit; build the tag stop/invisible-subtrees")
+endif()
+
 dd4hep_set_compiler_flags()
 dd4hep_add_plugin(Geant5Bench NOINSTALL
   SOURCES src/Geant5BenchPlugin.cpp src/Geant5Telemetry.cpp src/Geant5CaloTruth.cpp src/Geant5SlabTrace.cpp
