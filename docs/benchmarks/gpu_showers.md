@@ -2,6 +2,118 @@
 
 WP5, 12 December 2026. Design for [step B](gpu_step_ceiling.md#b-complete-showers).
 
+## Step B workload
+
+CPU job 63093216 analysed 128 paired events. GPU job 63093213 and CPU
+profile 63091925 used the same generator inputs. **The workload failed.** Of 38 comparisons, 27 were
+within the specified 20%. All ten live-stack comparisons failed. The original
+secondary count also failed. The two counters see the electron drop at
+different points, as shown below.
+
+| Mean per event in job 63093216 | CPU | Hybrid | Change |
+| :--- | ---: | ---: | ---: |
+| Charged steps | 2,685,612 | 2,720,758 | +1.31% |
+| Photon steps | 1,303,710 | 1,301,935 | −0.14% |
+| Additional photon planes | 4,858,818 | 4,938,884 | +1.65% |
+| Deposits in sensitive layers | 223,057 | 226,469 | +1.53% |
+| Energy in sensitive layers (MeV) | 17,960 | 18,163 | +1.13% |
+| Deposited energy (MeV) | 776,850 | 782,415 | +0.72% |
+| Secondaries reported to the stepping action | 1,335,752 | 823,266 | −38.37% |
+| Secondaries before the drop | 1,335,752 | 1,341,740 | +0.45% |
+
+The CPU counts secondaries in the stepping action before stacking. The
+hybrid removes some secondary electrons on the device before that action.
+Job 63093216 counted 66,364,717 of these early drops. Adding them back to
+the count gives the last row. No electron is added to the simulation.
+This reconciliation does not change the live-stack failure.
+
+All twelve process shares passed in job 63093216. The largest relative
+change was −2.82% for bremsstrahlung. The workload record gives the full
+process list and draw histograms. The CPU counter measures generator draws
+between stepping callbacks, which can include intervening stack and tracking
+work. Device counts include the walked planes before a photon step. They
+exclude host deexcitation and CPU fallback draws.
+
+| Random draws in job 63093216 | CPU mean | Device mean | CPU 99th | Device 99th | CPU 99.9th | Device 99.9th |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Electron | 15.32 | 16.15 | 32 | 31 | 37 | 36 |
+| Positron | 18.09 | 18.29 | 35 | 34 | 48 | 47 |
+| Photon | 6.60 | 6.62 | 23 | 23 | 35 | 35 |
+
+### Where the live tracks are
+
+Both routes sample the Geant4 urgent stack plus the current track every
+1,024 calorimeter EM callbacks. The CPU follows daughters as they appear.
+The hybrid accumulates daughters while dispatching completed tracks from
+a batch. The device also has a queue, sampled at each launch. The table
+shows event means at fixed fractions of the respective callback or launch
+sequences. The two clocks are different. The last two columns cannot be added.
+
+| Progress, job 63093216 | CPU stack | Hybrid stack | Device active |
+| ---: | ---: | ---: | ---: |
+| 5% | 174.2 | 39,845.3 | 673.3 |
+| 15% | 159.5 | 30,183.2 | 2,747.1 |
+| 25% | 147.4 | 45,723.6 | 2,932.6 |
+| 35% | 134.3 | 52,184.6 | 2,589.2 |
+| 45% | 122.6 | 50,543.7 | 2,625.4 |
+| 55% | 108.7 | 56,722.5 | 3,642.8 |
+| 65% | 95.7 | 42,396.0 | 1,573.3 |
+| 75% | 85.0 | 42,193.7 | 434.2 |
+| 85% | 71.5 | 24,633.9 | 287.0 |
+| 95% | 58.0 | 10,929.7 | 16.9 |
+
+### Accounting for the hand-backs
+
+Job 63093216 verified both identities for every event from job 63093213.
+The first counts track visits, including repeated visits by one particle.
+The second counts launch slots. A fallback request consumes one slot
+but commits no step. The CPU handled a further 74,452 charged steps per
+event. No photon callbacks were left over after the device count.
+
+| Visits, job 63093213 | Count |
+| :--- | ---: |
+| Initial entries, including daughters | 110,758,448 |
+| Re-entries | 1,767,012 |
+| Total | 112,525,460 |
+| Track ends | 109,549,456 |
+| Exits | 2,158,647 |
+| Returned for CPU tracking | 817,288 |
+| Other resumptions inside the calorimeters | 69 |
+
+| Device operations, job 63093213 | Count |
+| :--- | ---: |
+| Charged steps | 338,727,164 |
+| Photon steps | 166,647,732 |
+| Additional planes walked | 632,177,169 |
+| Hand-back before the step | 817,288 |
+| Total slots used | 1,138,369,353 |
+| Host nuclear interactions | 23,893 |
+| Atomic vacancies sent to Geant4 | 46,176,849 |
+| Late continuations kept on CPU at entry | 2 |
+
+Nuclear interactions and vacancies use the host to complete a device step.
+The last three rows are separate counters. The peak batch in job 63093213
+reached 131,072. Larger banks split into multiple launches. No track was
+discarded to satisfy the batch limit.
+
+For each committed step the balance adds the incident energy including rest
+mass and energy borrowed from matter. It subtracts the surviving particle,
+daughters, local deposit, electron drop, rest mass returned to matter and
+any outstanding shell energy. A separate host check closes each vacancy.
+Late tracks are still in the outgoing term when that test runs. The largest
+absolute step residual was 5.82e-11 MeV in job 63093213. The signed sum
+was 1.41e-9 MeV. This checks the EM transfer, up to the point where
+Geant4 takes over a nuclear interaction. It does not test the subsequent
+hadronic energy balance.
+
+| Energy in job 63093213 | MeV across 128 events |
+| :--- | ---: |
+| Borrowed rest energy | 61,376,026 |
+| Rest energy returned to matter | 61,501,544 |
+| Deposits including host completion of device steps | 98,429,563 |
+| Electron kinetic energy removed before stacking | 7,097,094 |
+| Kinetic energy at late handoff | 3,335 |
+
 ## Prediction before the first build
 
 I expect 24 ms per event on four A100 for calorimeter transport with output. I give a range of 12 to 65 ms.
