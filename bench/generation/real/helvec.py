@@ -7,7 +7,8 @@ Adds MATRIX_<n>V(P,NHELV,RESV), which evaluates the combinations NHELV(:,1..4) s
      current table of A; each result that an amplitude reads is copied into WVR/WVI(lane, component, definition), one
      column per definition, because the scalar code reuses its W slots
   2. the amplitudes, through the lane routines of helvec_helas.py
-  3. the colour flows (TMP_JAMP, JAMP) and the colour sum in loops over the four lanes, as real arithmetic (cexpr.py)
+  3. the colour flows (TMP_JAMP, JAMP) and the colour sum in loops over the four lanes, as real arithmetic (cexpr.py);
+     a real factor such as CF(J,I) enters as (CF, 0.0) with the full complex product, as GCC computes it
 Each lane computes the same operations in the same order as MATRIX_<n>.
 SMATRIX<n>_SPLITORDERS keeps its loop for the first point (NTRY < 2). After that it lists the combinations that need a
 call (GOODHEL set, T_IDENT not set), calls MATRIX_<n>V for groups of four (a last group repeats its last combination
@@ -219,7 +220,7 @@ for p in plan:
     maxtemp = max(maxtemp, c.n)
     lr, li = resolve(re.match(r"(\w+)", lhs).group(1), re.match(r"\w+\((.*)\)$", lhs).group(1))
     body.append("      DO L=1,4")
-    for s in c.code + ["%s = %s" % (lr, r or "0D0"), "%s = %s" % (li, im or "0D0")]:
+    for s in c.code + ["%s = %s" % (lr, r), "%s = %s" % (li, im)]:
         body += wrap(s, 8)
     body.append("      ENDDO")
 temps = ["QR%d" % k for k in range(1, maxtemp + 1)] + ["QI%d" % k for k in range(1, maxtemp + 1)]
@@ -243,8 +244,8 @@ v += """\
           ENDDO
           DO J = 1, NCOLOR
             DO L=1,4
-              ZR(L) = ZR(L) + CF(J,I)*JR(L,J,M)
-              ZI(L) = ZI(L) + CF(J,I)*JI(L,J,M)
+              ZR(L) = ZR(L) + (CF(J,I)*JR(L,J,M) - 0D0*JI(L,J,M))
+              ZI(L) = ZI(L) + (CF(J,I)*JI(L,J,M) + 0D0*JR(L,J,M))
             ENDDO
           ENDDO
           DO N = 1, NAMPSO

@@ -54,6 +54,9 @@ for c in 62 63 79 80 81; do
     else echo "channel $c: results of cache and vec DIFFER"; fi
 done > "$res/identity.txt"
 cat "$res/identity.txt"
+if grep -q 'DIFFER' "$res/identity.txt" || grep -E '^channel .* (cache|vec) ' "$res/identity.txt" | grep -vq 'differing        0'; then
+    say "identity failed"; fail=1
+fi
 say "timing, $passes passes"
 echo "job ${SLURM_JOB_ID:-none} host $(hostname) $(date +%FT%T)" > "$res/timing.txt"
 for k in $(seq 1 "$passes"); do
@@ -64,4 +67,23 @@ for k in $(seq 1 "$passes"); do
         done
     done
 done
+# Optional: the official process (G5_OFFICIAL_TGZ) with A and this change applied, P0_gg_ttxgg compiled through its own
+# makefile in the image, to check the build step before a run of the official layout.
+if [ -n "${G5_OFFICIAL_TGZ:-}" ]; then
+    say "official build check"
+    rm -rf "$work/off" && mkdir -p "$work/off" && tar --no-same-owner -xzf "$G5_OFFICIAL_TGZ" -C "$work/off" || exit 2
+    cat > "$work/off.sh" <<S
+set -eu
+cd "$work/off"
+python3 "$here/apply_helreuse.py" madgraph_process
+python3 "$here/apply_helvec.py" madgraph_process
+cd madgraph_process/SubProcesses/P0_gg_ttxgg
+s=\$(date +%s); make madevent_mintMC > make_helvec.log 2>&1; echo "make rc=\$? in \$((\$(date +%s) - s)) s"
+ls -la madevent_mintMC
+S
+    G5_G4DATA=/tmp G5_MOUNTS="$work:$(dirname "$G5_OFFICIAL_TGZ")" "$repo/stack/run_in_image.sh" bash "$work/off.sh" \
+        > "$res/official_build_check.txt" 2>&1 || fail=1
+    tail -3 "$res/official_build_check.txt"
+fi
 say "done"
+exit "${fail:-0}"

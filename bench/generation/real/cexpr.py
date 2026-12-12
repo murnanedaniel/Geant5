@@ -1,13 +1,11 @@
 """Screen A: complex Fortran expressions written as real arithmetic on separate real and imaginary parts.
 
 The lane routines keep real and imaginary parts in separate arrays, so that four lanes fill one AVX2 register. Each
-complex operation is written out the way GCC lowers it for Fortran (tree-complex.cc, -fcx-fortran-rules), so that each
-lane computes the same values in the same order as the scalar code. A part that GCC knows to be zero (the imaginary
-part of a real constant or a real variable, the real part of CI) is dropped as GCC drops it:
-  a + b, a - b   parts added only where both are not known to be zero; a known-zero part takes the other one (negated
-                 for the second operand of a subtraction)
-  a * b          real*real (ar*br, 0); real*imag (0, ar*bi); imag*imag (-(ai*bi), 0); real*any (ar*br, ar*bi);
-                 imag*any (-(ai*bi), ai*br); any*any (ar*br - ai*bi, ar*bi + ai*br)
+complex operation is written out the way GCC lowers it for Fortran (tree-complex.cc, -fcx-fortran-rules). GCC honours
+signed zeros by default, so it treats no constant part as zero: a real operand becomes (r, 0.0), CI is (0.0, 1.0), and
+every product is the full one. A test with infinities shows this: (1, 0) times (1, Inf) gives (NaN, Inf) in GCC.
+  a + b, a - b   (ar + br, ai + bi), (ar - br, ai - bi)
+  a * b          (ar*br - ai*bi, ar*bi + ai*br)
   -a             (-ar, -ai)
   CONJG(a)       (ar, -ai)
 Supported: + - * and parentheses, real and complex literals, CI, scalars and array elements. Anything else is refused.
@@ -31,10 +29,6 @@ def tokens(s):
     return out
 
 
-def is_zero(lit):
-    return float(lit.replace("D", "E")) == 0.0
-
-
 class Compiler:
     """resolve(name, index text) -> (re, im) strings for a variable reference, or raises.
     Emitted statements go to self.code; temporaries are named <prefix>R<n>, <prefix>I<n>."""
@@ -43,15 +37,11 @@ class Compiler:
         self.resolve, self.prefix, self.code, self.n = resolve, prefix, [], 0
 
     def temp(self, re_, im_):
-        """Store a value with both parts in temporaries; known-zero parts stay None."""
+        """Store both parts of a value in temporaries."""
         self.n += 1
-        r = i = None
-        if re_ is not None:
-            r = "%sR%d" % (self.prefix, self.n)
-            self.code.append("%s = %s" % (r, re_))
-        if im_ is not None:
-            i = "%sI%d" % (self.prefix, self.n)
-            self.code.append("%s = %s" % (i, im_))
+        r, i = "%sR%d" % (self.prefix, self.n), "%sI%d" % (self.prefix, self.n)
+        self.code.append("%s = %s" % (r, re_))
+        self.code.append("%s = %s" % (i, im_))
         return r, i
 
     def compile(self, text):
@@ -98,10 +88,10 @@ class Compiler:
         if kind == "cplx":
             self.take()
             a, b = s[1:-1].split(",")
-            return (None if is_zero(a) else a, None if is_zero(b) else b)
+            return ("(%s)" % a, "(%s)" % b)
         if kind == "num":
             self.take()
-            return (None if is_zero(s) else s, None)
+            return (s, "0D0")
         if s == "(":
             self.take()
             # a parenthesised negative literal, as in (-1.000000000000000D+00)
@@ -109,19 +99,19 @@ class Compiler:
                 self.take()
                 lit = self.take()[1]
                 self.take(")")
-                return ("(-%s)" % lit, None) if not is_zero(lit) else (None, None)
+                return ("(-%s)" % lit, "0D0")
             v = self.expr()
             self.take(")")
             return v
         if kind == "name":
             self.take()
             if s == "CI":
-                return (None, "1D0")
+                return ("0D0", "1D0")
             if s in ("DCONJG", "CONJG"):
                 self.take("(")
                 v = self.expr()
                 self.take(")")
-                return self.temp(v[0], None if v[1] is None else "-(%s)" % v[1])
+                return self.temp(v[0], "-(%s)" % v[1])
             idx = None
             if self.peek()[1] == "(":
                 self.take()
@@ -140,40 +130,14 @@ class Compiler:
         raise ValueError("unexpected token %r" % s)
 
     def neg(self, v):
-        return self.temp(None if v[0] is None else "-(%s)" % v[0], None if v[1] is None else "-(%s)" % v[1])
+        return self.temp("-(%s)" % v[0], "-(%s)" % v[1])
 
     def add(self, a, b, op):
-        def part(x, y):
-            if x is None and y is None:
-                return None
-            if y is None:
-                return x
-            if x is None:
-                return y if op == "+" else "-(%s)" % y
-            return "%s %s %s" % (x, op, y)
-        return self.temp(part(a[0], b[0]), part(a[1], b[1]))
+        return self.temp("%s %s %s" % (a[0], op, b[0]), "%s %s %s" % (a[1], op, b[1]))
 
     def mul(self, a, b):
         ar, ai = a
         br, bi = b
-        if (ar is None and ai is None) or (br is None and bi is None):
-            return (None, None)
-        if ai is None and bi is None:                       # real * real
-            return self.temp("%s*%s" % (ar, br), None)
-        if ai is None and br is None:                       # real * imag
-            return self.temp(None, "%s*%s" % (ar, bi))
-        if ar is None and bi is None:                       # imag * real
-            return self.temp(None, "%s*%s" % (ai, br))
-        if ar is None and br is None:                       # imag * imag
-            return self.temp("-(%s*%s)" % (ai, bi), None)
-        if ai is None:                                      # real * any
-            return self.temp("%s*%s" % (ar, br), "%s*%s" % (ar, bi))
-        if bi is None:                                      # any * real
-            return self.temp("%s*%s" % (ar, br), "%s*%s" % (ai, br))
-        if ar is None:                                      # imag * any
-            return self.temp("-(%s*%s)" % (ai, bi), "%s*%s" % (ai, br))
-        if br is None:                                      # any * imag
-            return self.temp("-(%s*%s)" % (ai, bi), "%s*%s" % (ar, bi))
         return self.temp("%s*%s - %s*%s" % (ar, br, ai, bi), "%s*%s + %s*%s" % (ar, bi, ai, br))
 
 

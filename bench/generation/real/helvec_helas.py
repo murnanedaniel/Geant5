@@ -55,7 +55,7 @@ def lane_routine(path, name):
         if not re.match(r"\w+(\([^)]*\))?\s*=", t):
             sys.exit("refuse: statement in %s: %s" % (name, t))
         body.append(t)
-    known = {}                     # lattice of local scalars: (re, im) names or None for a known zero
+    known = {}                     # local scalars: (re, im) names of their temporaries
 
     def resolve(v, idx):
         if v in dummies or v in local_arrays:
@@ -73,11 +73,11 @@ def lane_routine(path, name):
         ml = re.match(r"(\w+)(\((.*)\))?$", lhs)
         v, idx = ml.group(1), ml.group(3)
         if v == "VERTEX":
-            c.code.append("VR(L) = %s" % (r or "0D0"))
-            c.code.append("VI(L) = %s" % (i or "0D0"))
+            c.code.append("VR(L) = %s" % r)
+            c.code.append("VI(L) = %s" % i)
         elif v in local_arrays:
-            c.code.append("%sR(L,%s) = %s" % (v, idx, r or "0D0"))
-            c.code.append("%sI(L,%s) = %s" % (v, idx, i or "0D0"))
+            c.code.append("%sR(L,%s) = %s" % (v, idx, r))
+            c.code.append("%sI(L,%s) = %s" % (v, idx, i))
         elif v in scalars:
             known[v] = (r, i)
         else:

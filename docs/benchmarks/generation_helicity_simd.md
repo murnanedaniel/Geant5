@@ -92,3 +92,48 @@ latency leaves room for the other thread, so part of the speed-up can be lost th
 The table is an upper estimate. A run of the official layout with and without the change, with
 the event files compared, would give the number for the ledger. That needs the change applied to the 3.5.9 build
 (`gen_build_process.sh`), which is not done.
+
+## Correction after the review: signed zeros
+
+The review pointed out that `cexpr.py` dropped parts it took for zero, such as the real part of `CI` or the imaginary
+part of a real factor, and that GCC keeps them because it honours signed zeros. A small test confirms this: GCC gives
+(NaN, Inf) for (1, 0) times (1, Inf), so it computes the full product. The generators now write every product in full,
+as GCC does (`cexpr.py`, and the colour sum in `helvec.py`).
+
+A test of the five lane amplitude routines against the scalar ones covers random inputs with zeros of both signs,
+infinities and subnormal numbers, 400,000 calls each:
+
+| Lane routines | Calls with a differing bit |
+|---|---|
+| First version, parts dropped | 16,499 |
+| Corrected version | 0 |
+
+The replay result above comes from the first version. Its 10,000 results were still identical, because those inputs
+are finite and the dropped terms only change the sign of a zero. The replay is repeated with the corrected version,
+which has more multiplications in the lanes.
+
+## Official layout: prediction (written before the run)
+
+Plan `bench/generation/helvec_official.plan`, the design of job 63066675:
+- two nodes, 24 runs of 10,000 events per pack;
+- the official build with A (`hr`) and with this change on top (`hv`), the same seeds for both on a node;
+- the packs in opposite order on the two nodes;
+- all LHE files compared with `cmp`;
+- the mean core clock and the node's power counters sampled every 30 s (`#power`).
+
+The build step `G5_HELVEC=1` (plan directive `#helvec`) applies `real/apply_helvec.py` to `P0_gg_ttxgg` after A.
+
+Two processes share each core in the official layout. The scalar code waits on the latency of its additions, so a
+second thread on the same core can fill the gaps; the lane code keeps the AVX2 units busier and gains less from the
+second thread. I assume the replay speed-up of about 2.5 shrinks to about 1.8 for this subprocess in the official
+layout. The range I allow is 1.4 to 2.5. I also assume that the real emission of `P0_gg_ttxgg` is about 7 of the 22.4
+node-ms per event. That share comes from the CPU of all channel jobs (`gen_task_timers.py`), not from a
+real-emission timer.
+
+| Prediction | Low | Best guess | High |
+|---|---|---|---|
+| Node time per merged event, `hv` over `hr` | 0.91 | 0.86 | 0.81 |
+| Generation, node-ms per event saved | 2.0 | 3.1 | 4.2 |
+| Generation, from 22.4 node-ms per event | 20.4 | 19.3 | 18.2 |
+
+All 48 LHE files should be identical between `hr` and `hv`. The core clock may be a few percent lower in the `hv` packs.
