@@ -113,3 +113,34 @@ Plan `bench/generation/bsf/bsf_cachev.plan`: the variant in shadow mode, 24 runs
 | Net saving, share of the node CPU | 5.9% | 6.5% | 6.8% |
 | Net saving, node-ms per event of 18.5 | 1.05 | 1.2 | 1.25 |
 | Hits that differ, LHE files that differ | 0 | 0 | 0 |
+
+### Result of the version-number variant
+
+Job 63083372, one node, 14 minutes, 0.23 node-hours. All 24 runs succeeded, and their LHE files are identical to those
+of the build without the cache in job 63082413 (`vshadow/lhe_compare.txt`).
+
+The variant found almost no hits: no process reached the 500 hits after which it writes its counter file, against
+45% of the calls in the first shadow run. The reason is in the design. The repeats that the first cache found come
+mostly from another FKS configuration, and between two such calls `SBORN_SPLITORDERS` rewrites `SAVEAMP`: it zeroes the
+array and recomputes it, or copies it back from the Born cache, with the same values. Each write advances the version,
+so the key differs although the inputs are the same. The comparison of the contents in the first cache is what let
+those calls hit.
+
+### Second variant: the version advances only when the contents change
+
+`saveamp_version.py --end` (modes `ecache` and `eshadow` of `cache_patch.py`) keeps the check of every write by script.
+It requires every write to lie in `SBORN_SPLITORDERS` or `BORN` of `born.f`, and `BORN` to be called only from
+`SBORN_SPLITORDERS`; on this process both hold. It then calls `G5SAV_CHK` before each exit of `SBORN_SPLITORDERS`, 56 in
+28 files. `G5SAV_CHK` compares `SAVEAMP` with its copy from the last check, bit for bit, and advances the version only
+if they differ. The colour-linked routines read `SAVEAMP` only between calls of `SBORN_SPLITORDERS`, so the version
+describes the contents they read.
+
+The comparison now runs once per Born call instead of once per colour-linked call. Its cost depends on how many Born
+calls there are per colour-linked call, which no job has counted.
+
+| Prediction (written before the job) | Low | Best guess | High |
+|---|---|---|---|
+| Hits, share of the calls | 44% | 45% | 46% |
+| CPU time of the cache, s (283 in the first run) | 30 | 120 | 300 |
+| Net saving, node-ms per event, share of node CPU | 0.75 | 1.1 | 1.25 |
+| Hits that differ, LHE files that differ | 0 | 0 | 0 |

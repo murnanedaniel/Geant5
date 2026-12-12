@@ -39,7 +39,7 @@ def statements(lines):
     return out
 
 
-def process_file(path, log):
+def process_file(path, log, write=True):
     lines = open(path).read().split("\n")
     st = statements(lines)
     units, start = [], None
@@ -105,6 +105,8 @@ def process_file(path, log):
             inserts.setdefault(decl_at, []).extend(["      INTEGER*8 G5SAV_VER", "      COMMON /G5SAVV/ G5SAV_VER"])
     if not inserts:
         return 0
+    if not write:
+        return sum(1 for v in inserts.values() for x in v if "+ 1" in x)
     out = []
     for i, l in enumerate(lines):
         out.append(l)
@@ -113,7 +115,73 @@ def process_file(path, log):
     return sum(1 for v in inserts.values() for x in v if "+ 1" in x)
 
 
+def end_mode(proc, log):
+    """Mode --end: every write must be in SBORN_SPLITORDERS or BORN of born.f, and BORN must be called only from
+    SBORN_SPLITORDERS. Then SBORN_SPLITORDERS calls G5SAV_CHK before each RETURN and before its END: G5SAV_CHK compares
+    SAVEAMP with its copy from the last check, bit for bit, and advances G5SAV_VER only if they differ. A rewrite with the
+    same values (the Born cache, a recomputation) leaves the number as it was."""
+    files = sorted(glob.glob(os.path.join(proc, "**", "*.f"), recursive=True))
+    for w in log:
+        if os.path.basename(w["file"]) != "born.f" or w["routine"].upper() not in ("SBORN_SPLITORDERS", "BORN"):
+            sys.exit("refuse: write outside SBORN_SPLITORDERS and BORN: %s" % w)
+    n = 0
+    for f in files:
+        lines = open(f, errors="replace").read().split("\n")
+        st = statements(lines)
+        unit = None
+        for a, b, t in st:
+            m = UNIT.match(t)
+            if m:
+                unit = m.group(2).upper()
+            if re.search(r"\bCALL\s+BORN\s*\(", t, re.I) and unit != "SBORN_SPLITORDERS":
+                sys.exit("refuse: BORN is called from %s in %s" % (unit, f))
+    for f in sorted(set(w["file"] for w in log)):
+        lines = open(f).read().split("\n")
+        st = statements(lines)
+        out_ins, unit, ngr = {}, None, None
+        for a, b, t in st:
+            m = UNIT.match(t)
+            if m:
+                unit = m.group(2).upper()
+                continue
+            if unit == "SBORN_SPLITORDERS":
+                body = re.sub(r"^\s*\d*\s*", "", t)
+                if re.match(r"RETURN$", body, re.I) or END.match(t):
+                    out_ins.setdefault(a, []).append("      CALL G5SAV_CHK()")
+                    n += 1
+                if END.match(t):
+                    unit = None
+        g = re.search(r"PARAMETER \(NGRAPHS=\s*(\d+)\)", open(f).read())
+        chk = """
+      SUBROUTINE G5SAV_CHK()
+C     Version of the saved Born amplitudes (saveamp_version.py --end)
+      IMPLICIT NONE
+      INCLUDE 'born_nhel.inc'
+      INTEGER NGRAPHS
+      PARAMETER (NGRAPHS=%s)
+      DOUBLE COMPLEX SAVEAMP(NGRAPHS,MAX_BHEL), PREV(NGRAPHS,MAX_BHEL)
+      COMMON/TO_SAVEAMP/SAVEAMP
+      INTEGER*8 G5SAV_VER
+      COMMON /G5SAVV/ G5SAV_VER
+      SAVE PREV
+      IF (ANY(TRANSFER(SAVEAMP,(/1_8/)).NE.TRANSFER(PREV,(/1_8/)))) THEN
+        G5SAV_VER = G5SAV_VER + 1
+        PREV = SAVEAMP
+      ENDIF
+      END
+""" % g.group(1)
+        new = []
+        for i, l in enumerate(lines):
+            new.extend(out_ins.get(i, []))
+            new.append(l)
+        open(f, "w").write("\n".join(new) + chk)
+    return n
+
+
 def main():
+    end = "--end" in sys.argv
+    if end:
+        sys.argv.remove("--end")
     proc = sys.argv[1]
     files = sorted(glob.glob(os.path.join(proc, "**", "*.f"), recursive=True))
     for f in files:
@@ -125,7 +193,7 @@ def main():
         if not COMMON.search(text):
             continue
         users += 1
-        k = process_file(f, log)
+        k = process_file(f, log, not end)
         n += k
         nf += k > 0
     other = [f for f in glob.glob(os.path.join(proc, "**", "*"), recursive=True)
@@ -133,6 +201,9 @@ def main():
              and re.search(r"TO_SAVEAMP", open(f, errors="replace").read(), re.I)]
     if other:
         sys.exit("refuse: TO_SAVEAMP in files of another form: %s" % other[:5])
+    if end:
+        nc = end_mode(proc, log)
+        print("saveamp_version --end: %d checks before the exits of SBORN_SPLITORDERS" % nc)
     json.dump(log, open(os.path.join(proc, "saveamp_writes.json"), "w"), indent=1)
     print("saveamp_version: %d files use TO_SAVEAMP, %d write statements in %d files" % (users, n, nf))
     if n == 0:
