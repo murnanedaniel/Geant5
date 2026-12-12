@@ -5,7 +5,7 @@ and the [charged replay](gpu_exact_step.md).
 
 ## Decision on phase 2b
 
-**Stop before speed experiments.** In job 63093216 the hybrid missed the live-track
+Phase 2b stops here. In job 63093216 the hybrid missed the live-track
 requirement at every checkpoint. This alone rules out a rate band. An optimization
 based on matching this version bit for bit would preserve its behavior without
 establishing agreement with Geant4. I ran no search and selected no variants.
@@ -124,6 +124,43 @@ hadronic energy balance.
 | Deposits including host completion of device steps | 98,429,563 |
 | Electron kinetic energy removed before stacking | 7,097,094 |
 | Kinetic energy at late handoff | 3,335 |
+
+## Time with four A100
+
+Job 63093249 took 3,062 ms of device time per event in the kernels alone.
+Even perfect balance over four GPUs gives 765.6 ms per event. That exceeds
+the 9.3 ms allowance by a factor of 82. It exceeds the 4.8 ms line by a
+factor of 159. The prediction of 24 ms included output. The measured time
+already exceeds it before output. The comparison to the two lines is a cost
+diagnostic because the workload failed.
+
+Job 63093249 averaged 0.959 million device charged and photon steps per
+second per A100 over the warm kernels. This counts steps with the same
+callback convention as the workload table. It excludes additional photon
+planes from the numerator. The two targets in job 63064978 are 88 and
+144 million official steps per second per A100. The observed counts in
+this hybrid cannot establish a rate in official steps.
+
+| Job 63093249, ms per event | Repeat 1 | Repeat 2 | Repeat 3 |
+| :--- | ---: | ---: | ---: |
+| Kernels | 3,017 | 3,062 | 3,115 |
+| Exchange including kernels | 3,724 | 3,774 | 3,793 |
+| Of which, launches below 1,024 tracks | 2,176 | 2,204 | 2,280 |
+| Drain including exchange and host callbacks | 7,890 | 7,973 | 7,656 |
+| Final contribution sort and cell sums | 15.0 | 15.3 | 14.8 |
+
+The rows are per worker event. The clocks overlap, so do not add the rows.
+In the middle repeat of job 63093249 the worker sent 1.92 GB and received
+4.24 GB per event. A track that survives a step is sent again. The median
+drain of 7,890 ms includes the time spent placing daughters and completing
+host interactions. Perfect balance of that work across four workers would
+still take 1,973 ms per event.
+
+![Launches below 1,024 tracks made up 82% of launches and 6.9% of the work.](img/gpu_shower_launches.svg)
+
+Job 63093249 spent 2,204 ms of the median exchange time in these small
+launches. This is a measured part of the drain. It does not predict how
+much time another scheduler could save.
 
 ## Prediction before the first build
 
