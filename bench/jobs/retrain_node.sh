@@ -287,14 +287,8 @@ step_chunkkill() { # one process of 16 threads, 512 events of I_INPUT, chunks of
     fingerprint kill_ref
     for k in write rotate; do
         fingerprint "kill_${k}_closed"
-        inimage python3 - "$scr/fp_kill_ref.json" "$scr/fp_kill_${k}_closed.json" > "$res/kill_${k}_compare.txt" 2>&1 <<'PY' || stop "kill: closed chunks differ from the reference"
-import json, sys
-ref = {k.split(":")[1]: v for k, v in json.load(open(sys.argv[1]))["events"].items()}
-got = {k.split(":")[1]: v for k, v in json.load(open(sys.argv[2]))["events"].items()}
-diff = [k for k in got if ref.get(k) != got[k]]
-print("closed chunks: %d events, %d differ from the reference, %d not in it" % (len(got), len(diff), sum(k not in ref for k in got)))
-sys.exit(1 if diff or not got else 0)
-PY
+        python3 "$here/bench/gate/closed_chunks_compare.py" "$scr/fp_kill_ref.json" "$scr/fp_kill_${k}_closed.json" > "$res/kill_${k}_compare.txt" 2>&1 \
+            || stop "kill: closed chunks differ from the reference: $(tail -1 "$res/kill_${k}_compare.txt")"
         stamp "kill $k: $(tail -1 "$res/kill_${k}_compare.txt")"
     done
     stamp "chunk kill done"
@@ -307,6 +301,7 @@ step_pools() {
         dd if=/dev/zero of="$evt/write_test" bs=1M count=2048 conv=fsync 2> "$res/write_test.txt" && [ "$(stat -c %s "$evt/write_test")" = 2147483648 ] || stop "cannot write to $evt"
         stamp "write test: $(tail -1 "$res/write_test.txt")"; rm -f "${evt:?}/write_test"
     fi
+    case " $P_ORDER" in *" chunk"*) unpack "${C_TAR:?}" ;; esac
     for x in ${P_ORDER:?}; do
         a="${x%:*}" n="${x#*:}"; k=$((k + 1)); t="${k}_${a}_$n"; arm $a
         if [ -z "${P_OUT:-}" ]; then
