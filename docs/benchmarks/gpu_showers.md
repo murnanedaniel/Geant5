@@ -137,8 +137,8 @@ Geant4, protected hits, and verification of the ordered output against DD4hep.
 
 ## Diagnosing the tungsten length shift before extending the kernel
 
-Job 63088017 found a +0.167% shift in mean true length for electrons from 1 to 10 MeV in
-TungstenDens24 with pre-step safety from 0.001 to 0.1 mm. I predict that the largest term
+Job 63088017 found a +0.167% shift in mean true length for electrons. The energy band is 1 to 10 MeV in
+TungstenDens24. The pre-step safety ranges from 0.001 to 0.1 mm. I predict that the largest term
 is reuse of the bremsstrahlung cross section. Geant4 keeps a bound between steps until
 the energy or material changes enough. The replay evaluates a fresh bound at each step.
 The direct test is to recompute the limiting lengths on the original streams, substituting
