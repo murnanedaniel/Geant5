@@ -170,10 +170,12 @@ no longer matter. A column that goes from A to B and back to A between two calls
 hits.
 
 The check still compares every column of `SAVEAMP` once per Born call, 159 x 64 complex numbers in `P0_gg_ttxgg`, so
-its cost moves from the colour-linked calls to the Born calls rather than going away. In `cshadow` mode it times itself
-and writes `g5savc_<pid>_log.txt` every 1000 checks; the cost of the cache counts this time. The counter files of the
-cache are now written every 2000 calls (before: every 500 hits) and at once after a differing hit, so a run with few hits
-still gives a hit rate.
+its cost moves from the colour-linked calls to the Born calls rather than going away. In `cshadow` mode it times itself.
+The counter files of the cache are now written every 2000 calls (before: every 500 hits) and at once after a differing
+hit, so a run with few hits still gives a hit rate. Each counter file also carries the check time of its process at the
+same moment, so saving and cost cover the same part of the process; the last calls after the last write are in neither.
+A process that never reaches 2000 calls writes `g5savc_<pid>_log.txt` every 1000 checks instead, and its check time
+counts as cost with no saving (`bsf/cache_analyse.py`).
 
 The shadow run uses the build it would join in the paired official run: Born copies, A, four helicities per call in the
 real emission, and the Born screen in vector mode (`bsf/bsf_cachec.plan`, 24 runs of 500 events, seeds of job 63082413,
@@ -185,8 +187,8 @@ the whole node without the cache.
 | Hits, share of the calls | 15% | 35% | 45% |
 | CPU time of the column check, s | 100 | 250 | 500 |
 | CPU time of the rest of the cache, s (283 in the first run) | 40 | 80 | 150 |
-| Net saving, node-ms per event | 0 | 0.65 | 1.1 |
+| Net saving, node-ms per event | -0.2 | 0.65 | 1.1 |
 | Hits that differ, LHE files that differ | 0 | 0 | 0 |
 
-The best guess misses the gate of 1 node-ms. The run is the last one of the cache budget (0.3 node-hours, about 1.3 in
+The low end, all low cases together, is a net loss. The best guess misses the gate of 1 node-ms. The run is the last one of the cache budget (0.3 node-hours, about 1.3 in
 all).

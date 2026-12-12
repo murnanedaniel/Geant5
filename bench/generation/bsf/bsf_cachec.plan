@@ -2,8 +2,8 @@
 # SAVEAMP, in shadow mode, on the build it would join in the paired official run (Born copies, helicity reuse A, four
 # helicities per call in the real emission, four helicity configurations per call in BORN of P0_gg_ttxgg, vector mode).
 # 24 runs of 500 events with the seeds of job 63082413; LHE files compared with its ref24_n0.
-0 1500 flags bcc -O3 -march=znver3 -ffp-contract=off
-0 1200 pack bcc24_n0 24 16 500 89000003 600 50 1 24
+0 700 flags bcc -O3 -march=znver3 -ffp-contract=off
+0 480 pack bcc24_n0 24 16 500 89000003 600 50 1 24
 #borncache bcc
 #helreuse bcc
 #helvec bcc

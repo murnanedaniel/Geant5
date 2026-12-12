@@ -282,11 +282,12 @@ C     compare its outputs with the stored ones, and give back the stored.
       REAL*8 CPU
       CHARACTER*40 FNAME
       INCLUDE 'g5bsfc.inc'
-      CALL CPU_TIME(CPU)
+%(cd)s      CALL CPU_TIME(CPU)
       WRITE(FNAME,'(A,I0,A)') 'g5bsfc_', GETPID(), '_log.txt'
       OPEN(UNIT=97, FILE=FNAME, STATUS='REPLACE')
-      WRITE(97,'(A,F14.3,A,F14.6,A,F14.6,A,I10)') 'G5BSFC cpu_s ', CPU,
-     $  ' look_s ', TLOOK, ' skipped_s ', TSKIP, ' versions ', VER
+      WRITE(97,'(A,F14.3,A,F14.6,A,F14.6,A,I10%(cf)s)')
+     $  'G5BSFC cpu_s ', CPU, ' look_s ', TLOOK,
+     $  ' skipped_s ', TSKIP, ' versions ', VER%(cv)s
       DO I=1,64
         IF (NCALL(I).GT.0) WRITE(97,'(I4,3I12)') I, NCALL(I),
      $    NHIT(I), NDIF(I)
@@ -294,6 +295,12 @@ C     compare its outputs with the stored ones, and give back the stored.
       CLOSE(97)
       END
 """
+    if cols:
+        # the column check of this process at the same moment as the other counters (cshadow)
+        s = s.replace("%(cf)s", ",A,F14.6,A,I14").replace("%(cv)s", ",\n     $  ' chk_s ', TCHK, ' checks ', NCHK").replace(
+            "%(cd)s", "      DOUBLE PRECISION TCHK\n      INTEGER*8 NCHK\n      COMMON /G5SAVT/ TCHK, NCHK\n")
+    else:
+        s = s.replace("%(cf)s", "").replace("%(cv)s", "").replace("%(cd)s", "")
     return s
 
 
