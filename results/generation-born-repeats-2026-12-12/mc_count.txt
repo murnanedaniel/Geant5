@@ -1,0 +1,23 @@
+counter files 1584, CPU of their processes 14457 s, node CPU 17620 s
+class 1:      4729931 calls       20.2 s
+class 2:      2383479 calls       14.8 s
+class 3:      1075885 calls      364.2 s
+class 4:            0 calls        0.0 s
+class 5:            0 calls        0.0 s
+class 6:            0 calls        0.0 s
+class 7:      6970310 calls     2591.6 s
+class 8:     11036395 calls      543.0 s
+time in SBORN_SPLITORDERS 3533.8 s = 3.39 node-ms per event
+repeats at positions 3-64: 364.2 s = 0.35 node-ms per event (ceiling of a deeper cache)
+fks_singular.f:1361 include_multichannel_enhance        2:2383479/15s 3:1075885/364s 7:6148191/2316s
+montecarlocounter.f:2924 get_mbar                       7:822119/276s
+montecarlocounter.f:2928 get_mbar                       8:1679804/79s
+fks_singular.f:4526 sborncol_fsr                        8:1244871/67s
+fks_singular.f:4551 sborncol_fsr                        8:1244788/67s
+fks_singular.f:6776 bornsoftvirtual                     8:1020995/50s
+fks_singular.f:6903 bornsoftvirtual                     8:1020879/49s
+fks_singular.f:6607 bornsoftvirtual                     8:1021106/48s
+fks_singular.f:6860 bornsoftvirtual                     8:993934/48s
+fks_singular.f:30 compute_born                          8:994162/48s
+fks_singular.f:6733 bornsoftvirtual                     8:994046/47s
+fks_singular.f:5443 sbornsoft                           8:813621/40s

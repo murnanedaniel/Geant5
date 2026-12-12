@@ -49,3 +49,48 @@ phase-space point, which a list of 64 keys would find again; part runs at other 
 | Time of calls found at positions 3 to 64, node-ms per event | 0.2 | 1.0 | 2.5 |
 
 The best guess is at the gate.
+
+## Result
+
+Job 63090818, one node, 0.54 node-hours, both parts in one job (`results/generation-born-repeats-2026-12-12/`). All
+runs of both parts succeeded; the build log of the counting part shows 24 call sites in 28 `born.f` files.
+
+Profile (`bprof2/born_split.json`): 238,124 samples in a window of 130 s. The Born matrix element under
+`Nbody_prefactor` takes 18.6% of them, 3.1 node-ms per event. The whole Born task group takes 43.7%.
+
+Counts (`mc_count.txt`, `mc_count.json`; 1,584 process files, 26.2 million calls of `SBORN_SPLITORDERS`):
+
+| Class | Calls | CPU s | node-ms per event |
+|---|---|---|---|
+| key at position 1 | 4,729,931 | 20 | 0.02 |
+| key at position 2 | 2,383,479 | 15 | 0.01 |
+| key at positions 3-4 | 1,075,885 | 364 | 0.35 |
+| key at positions 5-64 | 0 | 0 | 0 |
+| key not found | 6,970,310 | 2,592 | 2.49 |
+| `CALCULATEDBORN` set | 11,036,395 | 543 | 0.52 |
+
+- Calls found at positions 1 and 2 take about 4 microseconds each: the Born copies already return them. They come from
+  `sborncol_isr` and `sreal_deg` (position 1) and from the multichannel weights (position 2).
+- The multichannel weights (`include_multichannel_enhance`, `fks_singular.f:1361`) make 9.6 million calls and hold
+  2,695 s, 2.6 node-ms per event. Most of these calls (6.1 million) have a key that is not in the list. Another 1.1 million are
+  found at position 3 or 4. The rest of the calls not found come from `get_mbar` in `montecarlocounter.f`.
+- No call is found beyond position 4. A cache of four entries on the same key would find all repeats there are, worth
+  at most 0.35 node-ms per event before its own cost.
+- 42% of the calls have `CALCULATEDBORN` set; they reuse the amplitudes of the call before and cost 0.5 node-ms in all.
+
+| Prediction | Low | Best guess | High | Measured |
+|---|---|---|---|---|
+| Born time under the multichannel weights, node-ms per event | 2.5 | 3.3 | 4.0 | 3.1 (profile), 2.6 (counter) |
+| Calls with `CALCULATEDBORN` set | 20% | 40% | 60% | 42% |
+| Time of calls found at positions 3 to 64, node-ms per event | 0.2 | 1.0 | 2.5 | 0.35 |
+
+The repeats are below the gate of 1 node-ms, so the work stops here: no deeper cache is built. The calls of the
+multichannel weights that are not found differ from all of the last 64 keys in at least one input. The counter does not
+record which one. From the code, the two likely ones are the Born momenta, which differ between FKS configurations of
+the same phase-space point, and the strong coupling after `set_alphas` at another scale. Neither gives a bit-identical
+repeat. The weight only uses the ratio of `AMP2` entries, which a change of the coupling scales together, but a route
+through that ratio changes the bits of the weight and is outside this lane's rule.
+
+The counter's time per class is CPU time of `SBORN_SPLITORDERS` only, against the node CPU of the counting pack, so it
+is lower than the profile's share, which also counts `SBORN` and the callers' frames. Each process file is a snapshot
+at its last write, every 2,000 calls.

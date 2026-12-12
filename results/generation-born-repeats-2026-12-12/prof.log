@@ -1,0 +1,15 @@
+1797113851 2026-12-12T22:17:31 flags copy of /tmp/g5flags_danieltm_63090818/build: FFLAGS=-O3 -march=znver3 -ffp-contract=off -fno-omit-frame-pointer CXXFLAGS=-O3 -march=znver3 -ffp-contract=off -fno-omit-frame-pointer
+18:FFLAGS = -O3 -march=znver3 -ffp-contract=off -fno-omit-frame-pointer
+31:CXXFLAGS = -O3 -march=znver3 -ffp-contract=off -fno-omit-frame-pointer $(STDLIB_FLAG) $(MACFLAG)
+36:CFLAGS = -O3 -march=znver3 -ffp-contract=off -fno-omit-frame-pointer  $(STDLIB_FLAG) $(MACFLAG)
+1797113851 2026-12-12T22:17:31 strip of madevent_mintMC removed
+patched 28 files
+1797113851 2026-12-12T22:17:31 Born cache applied, MadGraph "madgraph": "3.5.9"
+rewritten 138 files
+1797113862 2026-12-12T22:17:42 helreuse applied to 2074 lines of helreuse.json
+1797113863 2026-12-12T22:17:43 helvec applied to 6 files, lane routines FFV1_0 VVV1_0 VVVV1_0 VVVV3_0 VVVV4_0
+1797113863 2026-12-12T22:17:43 bornvec: 63 definitions, 63 packed, 159 amplitudes, 179 colour-flow statements, 14 temporaries
+1797113863 2026-12-12T22:17:43 compile start
+1797114350 2026-12-12T22:25:50 compile end rc=0
+1797114350 2026-12-12T22:25:50 executables 28, channels with grids 498 (before 498)
+1797114355 2026-12-12T22:25:55 pack end 529057531 bytes

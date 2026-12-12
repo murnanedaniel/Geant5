@@ -1,0 +1,170 @@
+[
+ {
+  "site": 1,
+  "file": "fks_singular.f",
+  "line": 30,
+  "routine": "compute_born",
+  "call": "call sborn(p_born,wgt_c)"
+ },
+ {
+  "site": 2,
+  "file": "fks_singular.f",
+  "line": 117,
+  "routine": "compute_6to5flav_cnt",
+  "call": "call sborn(p_born,wgtborn)"
+ },
+ {
+  "site": 3,
+  "file": "fks_singular.f",
+  "line": 222,
+  "routine": "compute_alpha_cnt",
+  "call": "call sborn(p_born,wgtborn)"
+ },
+ {
+  "site": 4,
+  "file": "fks_singular.f",
+  "line": 1361,
+  "routine": "include_multichannel_enhance",
+  "call": "call sborn(p_born,wgt_c)"
+ },
+ {
+  "site": 5,
+  "file": "fks_singular.f",
+  "line": 1404,
+  "routine": "include_multichannel_enhance",
+  "call": "call sborn(p_born_used,wgt_c)"
+ },
+ {
+  "site": 6,
+  "file": "fks_singular.f",
+  "line": 4526,
+  "routine": "sborncol_fsr",
+  "call": "call sborn(p_born,wgt_born)"
+ },
+ {
+  "site": 7,
+  "file": "fks_singular.f",
+  "line": 4538,
+  "routine": "sborncol_fsr",
+  "call": "call sborn(p_born,wgt_born)"
+ },
+ {
+  "site": 8,
+  "file": "fks_singular.f",
+  "line": 4551,
+  "routine": "sborncol_fsr",
+  "call": "call sborn(p_born,wgt_born)"
+ },
+ {
+  "site": 9,
+  "file": "fks_singular.f",
+  "line": 4718,
+  "routine": "sborncol_isr",
+  "call": "call sborn(p_born_used,wgt_born)"
+ },
+ {
+  "site": 10,
+  "file": "fks_singular.f",
+  "line": 4729,
+  "routine": "sborncol_isr",
+  "call": "call sborn(p_born_used,wgt_born)"
+ },
+ {
+  "site": 11,
+  "file": "fks_singular.f",
+  "line": 5443,
+  "routine": "sbornsoft",
+  "call": "call sborn(p_born(0,1),wgt1)"
+ },
+ {
+  "site": 12,
+  "file": "fks_singular.f",
+  "line": 5739,
+  "routine": "sreal_deg",
+  "call": "call sborn(p_born_used,wgt_born)"
+ },
+ {
+  "site": 13,
+  "file": "fks_singular.f",
+  "line": 5752,
+  "routine": "sreal_deg",
+  "call": "call sborn(p_born_used,wgt_born)"
+ },
+ {
+  "site": 14,
+  "file": "fks_singular.f",
+  "line": 6607,
+  "routine": "bornsoftvirtual",
+  "call": "call sborn(p_born,wgt1)"
+ },
+ {
+  "site": 15,
+  "file": "fks_singular.f",
+  "line": 6733,
+  "routine": "bornsoftvirtual",
+  "call": "call sborn(p_born,wgt1)"
+ },
+ {
+  "site": 16,
+  "file": "fks_singular.f",
+  "line": 6776,
+  "routine": "bornsoftvirtual",
+  "call": "call sborn(p_born, wgt1)"
+ },
+ {
+  "site": 17,
+  "file": "fks_singular.f",
+  "line": 6860,
+  "routine": "bornsoftvirtual",
+  "call": "call sborn(p_born,wgt1)"
+ },
+ {
+  "site": 18,
+  "file": "fks_singular.f",
+  "line": 6903,
+  "routine": "bornsoftvirtual",
+  "call": "call sborn(p_born,wgt1)"
+ },
+ {
+  "site": 19,
+  "file": "fks_singular.f",
+  "line": 6986,
+  "routine": "bornsoftvirtual",
+  "call": "call sborn(p_born,wgt1)"
+ },
+ {
+  "site": 20,
+  "file": "fks_singular.f",
+  "line": 7330,
+  "routine": "getpoles",
+  "call": "call sborn(p_born,wgt1)"
+ },
+ {
+  "site": 21,
+  "file": "fks_singular.f",
+  "line": 7408,
+  "routine": "getpoles",
+  "call": "call sborn(p_born,wgt1)"
+ },
+ {
+  "site": 22,
+  "file": "montecarlocounter.f",
+  "line": 2648,
+  "routine": "assign_emsca_and_flow_statistical",
+  "call": "call sborn(p_born,dummy)"
+ },
+ {
+  "site": 23,
+  "file": "montecarlocounter.f",
+  "line": 2924,
+  "routine": "get_mbar",
+  "call": "call sborn(p_born_rot,wgt_born)"
+ },
+ {
+  "site": 24,
+  "file": "montecarlocounter.f",
+  "line": 2928,
+  "routine": "get_mbar",
+  "call": "call sborn(p_born,wgt_born)"
+ }
+]

@@ -1,0 +1,215 @@
+{
+ "files": 1584,
+ "cpu_s_of_processes_with_files": 14457.418000000001,
+ "node_cpu_s": 17620.2,
+ "node_ms_per_event": 16.9,
+ "calls": {
+  "8": 11036395,
+  "2": 2383479,
+  "3": 1075885,
+  "7": 6970310,
+  "1": 4729931
+ },
+ "seconds": {
+  "8": 542.9788070000002,
+  "2": 14.795857999999999,
+  "3": 364.2150709999997,
+  "7": 2591.633382,
+  "1": 20.219341999999962
+ },
+ "deeper_repeat_s": 364.2150709999997,
+ "deeper_repeat_node_ms": 0.3493283106831928,
+ "sites": [
+  {
+   "site": 0,
+   "where": "other callers",
+   "calls": {
+    "8": 7871
+   },
+   "seconds": {
+    "8": 0.25
+   },
+   "deeper_repeat_s": 0
+  },
+  {
+   "site": 1,
+   "where": "fks_singular.f:30 compute_born",
+   "calls": {
+    "8": 994162
+   },
+   "seconds": {
+    "8": 47.654
+   },
+   "deeper_repeat_s": 0
+  },
+  {
+   "site": 4,
+   "where": "fks_singular.f:1361 include_multichannel_enhance",
+   "calls": {
+    "2": 2383479,
+    "3": 1075885,
+    "7": 6148191
+   },
+   "seconds": {
+    "2": 14.796,
+    "3": 364.215,
+    "7": 2315.819
+   },
+   "deeper_repeat_s": 364.215
+  },
+  {
+   "site": 6,
+   "where": "fks_singular.f:4526 sborncol_fsr",
+   "calls": {
+    "8": 1244871
+   },
+   "seconds": {
+    "8": 67.113
+   },
+   "deeper_repeat_s": 0
+  },
+  {
+   "site": 8,
+   "where": "fks_singular.f:4551 sborncol_fsr",
+   "calls": {
+    "8": 1244788
+   },
+   "seconds": {
+    "8": 66.608
+   },
+   "deeper_repeat_s": 0
+  },
+  {
+   "site": 10,
+   "where": "fks_singular.f:4729 sborncol_isr",
+   "calls": {
+    "1": 2364898
+   },
+   "seconds": {
+    "1": 9.638
+   },
+   "deeper_repeat_s": 0
+  },
+  {
+   "site": 11,
+   "where": "fks_singular.f:5443 sbornsoft",
+   "calls": {
+    "8": 813621
+   },
+   "seconds": {
+    "8": 40.395
+   },
+   "deeper_repeat_s": 0
+  },
+  {
+   "site": 13,
+   "where": "fks_singular.f:5752 sreal_deg",
+   "calls": {
+    "1": 2365033
+   },
+   "seconds": {
+    "1": 10.582
+   },
+   "deeper_repeat_s": 0
+  },
+  {
+   "site": 14,
+   "where": "fks_singular.f:6607 bornsoftvirtual",
+   "calls": {
+    "8": 1021106
+   },
+   "seconds": {
+    "8": 48.13
+   },
+   "deeper_repeat_s": 0
+  },
+  {
+   "site": 15,
+   "where": "fks_singular.f:6733 bornsoftvirtual",
+   "calls": {
+    "8": 994046
+   },
+   "seconds": {
+    "8": 46.677
+   },
+   "deeper_repeat_s": 0
+  },
+  {
+   "site": 16,
+   "where": "fks_singular.f:6776 bornsoftvirtual",
+   "calls": {
+    "8": 1020995
+   },
+   "seconds": {
+    "8": 50.103
+   },
+   "deeper_repeat_s": 0
+  },
+  {
+   "site": 17,
+   "where": "fks_singular.f:6860 bornsoftvirtual",
+   "calls": {
+    "8": 993934
+   },
+   "seconds": {
+    "8": 47.941
+   },
+   "deeper_repeat_s": 0
+  },
+  {
+   "site": 18,
+   "where": "fks_singular.f:6903 bornsoftvirtual",
+   "calls": {
+    "8": 1020879
+   },
+   "seconds": {
+    "8": 48.812
+   },
+   "deeper_repeat_s": 0
+  },
+  {
+   "site": 20,
+   "where": "fks_singular.f:7330 getpoles",
+   "calls": {
+    "8": 159
+   },
+   "seconds": {
+    "8": 0.005
+   },
+   "deeper_repeat_s": 0
+  },
+  {
+   "site": 21,
+   "where": "fks_singular.f:7408 getpoles",
+   "calls": {
+    "8": 159
+   },
+   "seconds": {
+    "8": 0.004
+   },
+   "deeper_repeat_s": 0
+  },
+  {
+   "site": 23,
+   "where": "montecarlocounter.f:2924 get_mbar",
+   "calls": {
+    "7": 822119
+   },
+   "seconds": {
+    "7": 275.815
+   },
+   "deeper_repeat_s": 0
+  },
+  {
+   "site": 24,
+   "where": "montecarlocounter.f:2928 get_mbar",
+   "calls": {
+    "8": 1679804
+   },
+   "seconds": {
+    "8": 79.286
+   },
+   "deeper_repeat_s": 0
+  }
+ ]
+}
