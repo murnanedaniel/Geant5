@@ -264,3 +264,31 @@ corrected patch from the trained tree (job 63066290). The project lead approved 
 | start-up and exit | -1.0 |
 
 The repeat is a third node beside the two of the first pools. Rule 2 stays as it was: at least 1 node-ms on every node.
+
+## Before the merge (result)
+
+Job 63069037, one node (nid004296), at the head that carries this step (02dc4c8).
+
+With `EventsPerFile` 0 the patched DD4hep gave bit-identical output to the official one: 16 events (one per process) and then 512
+events, all compared, none twice in a file.
+
+| pool | events per process | node-ms | work | idle | start and exit | wait |
+|---|---|---|---|---|---|---|
+| official | 1,024 | 81.60 | 78.50 | 0.67 | 2.03 | 0.40 |
+| official | 1,024 | 81.69 | 78.52 | 0.68 | 2.03 | 0.46 |
+| chunks of 512 | 2,048 | 80.67 | 78.65 | 0.34 | 1.02 | 0.67 |
+
+On this node the chunked pool takes 0.98 node-ms per event less than the mean of the two official pools, inside the predicted range
+of 0.8 to 1.8. The saving comes from start-up, exit and idle time, while work and wait are a little higher (table). The chunk check passed
+in all 16 workers.
+
+| node | job | saving, node-ms per event |
+|---|---|---|
+| first | 63058764 | 1.50 |
+| second | 63058765 | 1.08 |
+| third | 63069037 | 0.98 |
+| mean | | 1.19 |
+
+Rule 2 asks for at least 1 node-ms on every
+node, and this node falls 0.02 short of it, inside the repeat spread of the official pools. The decision on the rule is left to
+the project lead.
