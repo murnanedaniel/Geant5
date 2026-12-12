@@ -74,8 +74,9 @@ Counts (`mc_count.txt`, `mc_count.json`; 1,584 process files, 26.2 million calls
 - The multichannel weights (`include_multichannel_enhance`, `fks_singular.f:1361`) make 9.6 million calls and hold
   2,695 s, 2.6 node-ms per event. Most of these calls (6.1 million) have a key that is not in the list. Another 1.1 million are
   found at position 3 or 4. The rest of the calls not found come from `get_mbar` in `montecarlocounter.f`.
-- No call is found beyond position 4. A cache of four entries on the same key would find all repeats there are, worth
-  at most 0.35 node-ms per event before its own cost.
+- No call is found beyond position 4. A cache of four entries on the same key would find every repeat seen within the
+  list of 64 keys, worth at most 0.35 node-ms per event before its own cost. Repeats further back than 64 distinct keys,
+  and the calls after the last snapshot of each process, are not measured.
 - 42% of the calls have `CALCULATEDBORN` set; they reuse the amplitudes of the call before and cost 0.5 node-ms in all.
 
 | Prediction | Low | Best guess | High | Measured |
