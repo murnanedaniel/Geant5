@@ -200,6 +200,44 @@ Job 63093249 spent 2,204 ms of the median exchange time in these small
 launches. This is a measured part of the drain. It does not predict how
 much time another scheduler could save.
 
+### One and four devices
+
+Job 63093236 checked the same four worker seeds and event keys across all
+timing jobs. All 28 events including warm-up had the same transport counters
+in each configuration. The one-device run shares the A100 across four
+processes. The four-device run assigns one A100 to each process. The table
+uses the [timing definitions](#timing-definitions) below.
+
+| Job | A100 | EM output | Median repeat (ms/event) | Warm pool (ms/event) | Maximum latency (s) | Peak MiB per device | Mean GPU use |
+| :--- | ---: | :--- | ---: | ---: | ---: | ---: | ---: |
+| 63093249 | 4 | On | 7,824 | 4,696 | 16.79 | 881 | 24.8% |
+| 63093250 | 4 | Off | 5,757 | 3,927 | 16.70 | 881 | 26.7% |
+| 63093251 | 1 | On | 9,086 | 5,793 | 24.37 | 3,509 | 65.6% |
+| 63094211 | 1 | Off | 11,842 | 6,323 | 22.00 | 3,509 | 66.0% |
+
+The speedup in median repeat time from one to four A100 was 1.16 with
+output in jobs 63093251 and 63093249. Without output it was 2.06 in jobs
+63094211 and 63093250. Over the entire warm pool the corresponding
+speedups were 1.23 and 1.61. The four processes reached the repeats at
+different times. Variation in worker start and finish times affects the
+repeat clock. Turning output off even increased wall time on one device,
+so subtracting total times would be a poor estimate of scoring cost.
+
+| Job | Kernel ms | Exchange ms | Drain ms | Small-batch exchange ms | Peak sum of process RSS (GB) |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| 63093249 | 3,062 | 3,774 | 7,890 | 2,204 | 16.83 |
+| 63093250 | 3,075 | 3,694 | 7,664 | 2,181 | 16.56 |
+| 63093251 | 4,815 | 8,907 | 12,992 | 6,461 | 17.27 |
+| 63094211 | 4,336 | 7,646 | 11,680 | 5,516 | 16.49 |
+
+These are median service times per worker event. When four processes share
+one A100, CUDA events include time spent waiting for other contexts.
+The service clocks then overlap. Job 63093236 found the same peak launch
+of 127,626 tracks in every configuration. Every observed latency and sampled
+device memory use stayed under the stated limits. The compiler in job
+63091577 reported a 2,488 byte stack frame per thread with zero spill loads
+and stores. The occupancy limit reported by CUDA in job 63093249 was 18.75%.
+
 ## Prediction before the first build
 
 I expect 24 ms per event on four A100 for calorimeter transport with output. I give a range of 12 to 65 ms.
