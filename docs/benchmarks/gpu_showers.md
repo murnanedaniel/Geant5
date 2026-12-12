@@ -134,3 +134,20 @@ job 63085096 it gave the following counts.
 The vacancy requests still carry their binding energy and the host still has to process them.
 The next test needs daughter scheduling, persistent charged state, the return of tracks from
 Geant4, protected hits, and verification of the ordered output against DD4hep.
+
+## Diagnosing the tungsten length shift before extending the kernel
+
+Job 63088017 found a +0.167% shift in mean true length for electrons from 1 to 10 MeV in
+TungstenDens24 with pre-step safety from 0.001 to 0.1 mm. I predict that the largest term
+is reuse of the bremsstrahlung cross section. Geant4 keeps a bound between steps until
+the energy or material changes enough. The replay evaluates a fresh bound at each step.
+The direct test is to recompute the limiting lengths on the original streams, substituting
+one process at a time, then both. For continuing tracks, the next pre-step record contains
+the previous mean free paths. Use them as a diagnostic only. Count the rows for which they
+are unavailable. Check the unmodified calculation against the saved GPU paths first.
+Report event-paired changes and isolate the remaining shift.
+
+For the geometry check I expect the device code, using the current placement at a surface,
+to recover over 99% of the 987,090 zero steps in job 63088017. Record every exception and
+check both the time and the destination when the distance is zero. Check the electron mass
+against the pair threshold of job 63089993 and the value in G4HepEm before either test.
