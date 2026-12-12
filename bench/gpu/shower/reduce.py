@@ -121,6 +121,7 @@ def compare(cpu,gpu,dest):
 def timing(path,dest):
     info=json.loads((path/'timing.json').read_text())
     assert info['pool']['all_ok']
+    assert info['input']['sha256']=='e95b1b2e124da822f01bde35011adef63aa31b0330b0564e3cc291216c8bfbe8'
     settings=(path/'settings').read_text().split()
     gpus=int(next(x.split('=')[1] for x in settings if x.startswith('G5_WORKER_GPUS=')))
     output='G5_SHOWER_NO_OUTPUT=1' not in settings
@@ -169,6 +170,10 @@ def timing(path,dest):
     utilization=[int(s[2]) for s in busy]
     warm=[r for r in rows if r['repeat']>=0]
     summary=dict(job=info['slurm_job_id'],gpus=gpus,output=output,device_samples=len(busy),
+                 host_worker_peak_mb=info['pool']['max_worker_peak_rss_mb'],
+                 host_worker_sum_peak_gb=info['pool']['peak_sum_worker_rss_gb'],
+                 outer_wall_ms=info['pool']['outer_wall_s']*1000/info['pool']['total_events'],
+                 monitor_steady_ms=info['pool']['node_ms_per_event_steady'],
                  peak_mib=peak,utilization_median=median(utilization),
                  utilization_mean=sum(utilization)/len(utilization),
                  latency_max_ms=max(r['latency_ms'] for r in warm),
@@ -181,6 +186,17 @@ def timing(path,dest):
     for field in data[0]:
         if field not in ('repeat','latency_max_ms'):
             summary[field]=median(r[field] for r in data)
+    if gpus==4:
+        # Separate processes have independent CUDA event clocks. Sum GPU
+        # service over the workers, then divide by the capacity of the node.
+        summary['raw_steps_per_gpu_s']=1000*sum(r['charged']+r['photons'] for r in warm)/sum(
+            r['kernel_ms'] for r in warm)
+        summary['balanced_kernel_ms']=summary['kernel_ms']/4
+        summary['balanced_drain_ms']=summary['drain_ms']/4
+    else:
+        # Concurrent contexts on the same device: elapsed event times can overlap.
+        for field in ('raw_steps_per_gpu_s','balanced_kernel_ms','balanced_drain_ms'):
+            summary[field]=None
     (dest/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
     print(summary)
 
