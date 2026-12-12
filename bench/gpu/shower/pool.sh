@@ -18,7 +18,7 @@ export G5_G4_PREFIX=/tmp/g5install/bo-pgo3-g4 G5_DD4HEP_PREFIX=/tmp/g5install/bo
 tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
 export G5_PRELOAD="$(ls "$G5_G4_PREFIX"/lib/libG4*.so | paste -sd:):$tbb"
 export G5_PLUGIN_PATH=$T/plugins3/profile
-if [[ $mode != reference ]]; then
+if [[ $mode != reference && $mode != profile ]]; then
   export G5_PLUGIN_PATH=$A/link-${2:?library job}/lib
   export G5_RUN_ARGS="--gpu"
   export G5_MOUNTS="$G5_MOUNTS:/opt/nvidia/hpc_sdk"
@@ -47,13 +47,23 @@ pool() {
     grep -qF "G5_LIBS geant4=$G5_G4_PREFIX/lib" "$f"
     grep -qF 'deep_MeV=0.3,0.3,0.3,0.3 factor=1 on=1' "$f"
     grep -qF 'G5_DDSIM_DONE rc=0' "$f"
-    if [[ $mode != reference ]]; then test "$(grep -c '^G5_LIVE event=' "$f")" = "$n"; fi
+    if [[ $mode != reference && $mode != profile ]]; then test "$(grep -c '^G5_LIVE event=' "$f")" = "$n"; fi
   done
   stamp "verified $label"
 }
 
 case "$mode" in
-  smoke) pool smoke 4 1 0 43001 ;;
-  screen|reference) pool "$mode" 4 32 128 53001 ;;
+  smoke) pool smoke 4 1 0 43001 --steering-arg=--step-record --steering-arg=profile ;;
+  profile)
+    export G5_PLUGIN_PATH=$A/link-${2:?library job}/lib
+    export G5_PRELOAD="$G5_PRELOAD:$A/cpu-63085096/count.so"
+    pool profile 4 32 128 53001 --steering-arg=--step-record --steering-arg=profile
+    unset G5_PLUGIN_PATH G5_PRELOAD
+    for worker in w000 w001 w002 w003; do
+      inimage python3 bench/gate/bitwise.py compare "$A/pool-${3:?reference job}/reference/$worker/edm4hep.root" \
+        "$O/profile/$worker/edm4hep.root" --json "$O/$worker-identity.json"
+    done ;;
+  screen) pool screen 4 32 128 53001 --steering-arg=--step-record --steering-arg=profile ;;
+  reference) pool "$mode" 4 32 128 53001 ;;
   *) exit 2 ;;
 esac
