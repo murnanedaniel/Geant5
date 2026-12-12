@@ -69,3 +69,17 @@ The test also found three fallbacks, and some differences in the destination at 
 For the next smoke test I expect the photon tables exported from the general process to reproduce
 its interpolation and the low-energy absorption rate to within a relative error of 1e-8.
 Check the production material, charge and angular coefficients before a flight.
+
+### Photon table smoke test
+
+Job 63089897 failed the interpolation check. Job 63089938 used the spline curvatures of
+Geant4 directly and located a disagreement at a repeated energy. At that energy the Geant4
+free vector uses the lower interval. After this correction job 63089993 passed the midpoint
+checks and compared the low-energy photoelectric rate with Geant4. Across eight materials,
+the largest relative difference was 1.77e-15. Each material had 512 test energies.
+The element-specific absorption edges come from the initialized Livermore model.
+
+The CUDA photon kernel compiled in CPU job 63088017, step 4. The host entry, hand-back
+and event headers passed syntax checks in job 63089993, step 1. The checks cover table
+interpolation on the CPU and compilation. Device sampling, queue management, atomic relaxation,
+re-entry and the downstream output still need integrated tests.
