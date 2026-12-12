@@ -1,0 +1,51 @@
+# Calorimeter showers on the GPU
+
+WP5, 12 December 2026. Design for [step B](gpu_step_ceiling.md#b-complete-showers).
+
+## Prediction before the first build
+
+I expect 24 ms per event on four A100 for calorimeter transport with output. I give a range of 12 to 65 ms.
+The charged kernel alone in job 63085429 implies 5.50 ms at the step count of job 63045412 with ideal scaling.
+For the prediction I allow another charged kernel's worth for navigation, then a similar time for photons.
+I allow the remaining time for the queue, hit and truth records, the CPU exchange and the end of the batch.
+This is above the 9.3 ms allowance. The most uncertain part is how often a shower leaves and returns.
+Measure the fraction of time spent waiting for the host.
+
+For the first smoke test I expect the geometry exporter to cover the six calorimeter regions of job 63085096.
+I expect at least 99% of the first boundary distances to agree with the independent navigator
+within one micrometre. Count every disagreement, including the destination and zero-length cases.
+A disagreement is a diagnostic. Resolve it or route the query through Geant4 before a physics claim.
+
+## First implementation
+
+* Export the placed detector at run start from the Geant4 geometry built by DD4hep.
+  Keep daughter order, full path, transformations, solids, region, cuts, material and the sensitive volume ID.
+  Intersect each placed solid in its own frame. A gap belongs to its mother. At a corner or an unsupported
+  placement return the full incoming state to the host. Validate relocation as well as distance.
+* The CPU tracks particles outside the six regions and supplies a bank at birth or entry. Preserve the
+  event, root, track, parent, creator, truth links, momentum, time, weight and polarization. A re-entry
+  resumes the same particle. A returned flight may produce new roots. Finish an event only after both
+  queues and all hand-backs have drained.
+* Use separate charged and photon queues. Carry the remaining interaction lengths, safety and scattering
+  history between steps. Reconcile each failed step comparison before adopting a charged model.
+  For photons include the individual cross sections of the Geant4 general process, Rayleigh scattering,
+  Compton scattering, pair production and the Livermore photoelectric model. Track atomic relaxation
+  products under the official cuts. Hand nuclear interactions to Geant4. Count planes crossed by a
+  photon walk separately from the calls to the user stepping action.
+* Emit individual contributions with time, position, energy, event and owner. Use DD4hep grid coordinates
+  and the actual 64-bit cell identifiers. Keep ancestry and track ends even across host exchanges.
+  Sort by event, cell and a deterministic track and step order before summing. Apply the retarded
+  readout window to individual contributions. Keep the digitiser's own time selection.
+* Check kinetic and rest energy at each interface, with separate terms for pair production,
+  annihilation, deposits, the approved electron drop, late tracks and any exchange with matter.
+  Record overflows, fallbacks and unsettled histories. A batch with a lost or capped track fails.
+
+## Measurements to make
+
+Use disjoint events for development and validation. Compare to the official CPU build with the same
+options and the same HepMC inputs. Apply the step B workload check separately for each listed quantity,
+including live tracks over time and the random draw tails. Require the paired downstream gate with
+its power and unresolved quantities stated. Measure warm repeated times with and without hit output
+on one and four A100, including host exchange, peak memory, latency, tail drain, device use and spills.
+Fix the event sets, batch size, latency and memory limits before taking times. The experimental phase
+requires a faithful version that passes the gate.
