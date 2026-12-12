@@ -299,6 +299,18 @@ def _schema(meta):
     return _cv2._schema({_cv2.KEY: meta[KEY]})
 
 
+def _plain_fields(schema):
+    """Refuse stored fields with field metadata or declared not nullable, at every list level (the writer makes neither)."""
+    for fl0 in schema:
+        fl = fl0
+        while True:
+            if fl.metadata is not None or not fl.nullable:
+                raise Unsupported("stored field %s has field metadata or is declared not nullable" % fl0.name)
+            if not pa.types.is_list(fl.type):
+                break
+            fl = fl.type.value_field
+
+
 def from_v2(s):
     """Stored table -> published truth/particles table, with the published schema and metadata."""
     meta = s.schema.metadata or {}
@@ -312,6 +324,7 @@ def from_v2(s):
     check_schema(sch)
     if s.schema.names != [n for n, _ in STORED_SCHEMA] or not all(_same_type(s.schema.field(n).type, typ) for n, typ in STORED_SCHEMA):
         raise Unsupported("stored columns are not those of this layout: %s" % s.schema)
+    _plain_fields(s.schema)
     po = _offsets(_list(s["particle_id"]))
     ev_n = np.diff(po)
     for n, _ in STORED_SCHEMA[1:]:

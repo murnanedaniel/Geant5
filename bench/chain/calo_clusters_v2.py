@@ -35,6 +35,18 @@ STORED_SCHEMA = PUBLISHED[:-1] + (("cell_index", L(L(pa.int32()))), ("cell_ids_f
 CELLS = (("event_id", pa.uint32()), ("cell_id", L(U64)))
 
 
+def plain_fields(schema):
+    """Refuse stored fields with field metadata or declared not nullable, at every list level (the writers make neither)."""
+    for fl0 in schema:
+        fl = fl0
+        while True:
+            if fl.metadata is not None or not fl.nullable:
+                raise Unsupported("stored field %s has field metadata or is declared not nullable" % fl0.name)
+            if not pa.types.is_list(fl.type):
+                break
+            fl = fl.type.value_field
+
+
 def check_schema(schema):
     """Refuse every schema other than the published reco/calo_clusters schema (names, order, types, no field metadata)."""
     names = list(schema.names)
@@ -139,9 +151,10 @@ def from_v2(s, cells):
     check_schema(sch)
     if s.schema.names != [n for n, _ in STORED_SCHEMA] or not all(_same_type(s.schema.field(n).type, typ) for n, typ in STORED_SCHEMA):
         raise Unsupported("stored columns are not those of this layout: %s" % s.schema)
+    plain_fields(s.schema)
     ev_c, co, cid, sha = cells_of(cells)
-    if meta[KEY_CELLS].decode() != sha:
-        raise Unsupported("the file was written with other calo_cells (sha256 %s)" % meta[KEY_CELLS].decode())
+    if meta[KEY_CELLS] != sha.encode("ascii"):
+        raise Unsupported("the file was written with other calo_cells (sha256 %r)" % meta[KEY_CELLS][:80])
     if s["event_id"].null_count or not np.array_equal(s["event_id"].to_numpy(), ev_c):
         raise Unsupported("calo_cells and calo_clusters do not hold the same events in the same order")
     clo = _offsets(_list(s["cluster_id"]))

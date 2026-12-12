@@ -48,8 +48,12 @@ def leaf_list(col):
     a = col.combine_chunks()
     offs = []
     while pa.types.is_list(a.type):
+        if a.null_count:
+            raise SystemExit("nulls in a list level: the study keeps no validity masks")
         offs.append(np.asarray(a.offsets))
         a = a.flatten()
+    if a.null_count:
+        raise SystemExit("null values: the study keeps no validity masks")
     return offs, a.to_numpy(zero_copy_only=False).astype(np.float32)
 
 
@@ -75,6 +79,15 @@ def size(arr):
     return best
 
 
+def rel_change(s0, s1):
+    """Largest and median |s1 - s0| / |s0| over finite nonzero s0, and their count; None for an empty selection."""
+    ok = np.isfinite(s0) & (s0 != 0) & np.isfinite(s1)
+    if not ok.any():
+        return None, None, 0
+    rel = np.abs(s1[ok] - s0[ok]) / np.abs(s0[ok])
+    return float(rel.max()), float(np.median(rel)), int(ok.sum())
+
+
 def one(job):
     path, col, events = job
     offs, v = leaf_list(pq.read_table(path, columns=[col])[col])
@@ -91,12 +104,10 @@ def one(job):
         inner = offs[1]
         cell = np.repeat(np.arange(len(inner) - 1), np.diff(inner))
         s0 = np.bincount(cell, weights=v.astype(np.float64), minlength=len(inner) - 1)
-        ok = s0 > 0
         for m in BITS:
             s1 = np.bincount(cell, weights=round_bits(v, m).astype(np.float64), minlength=len(inner) - 1)
-            rel = np.abs(s1[ok] - s0[ok]) / s0[ok]
-            out[m]["cell_sum_rel_change_max"] = float(rel.max())
-            out[m]["cell_sum_rel_change_median"] = float(np.median(rel))
+            mx, md, n = rel_change(s0, s1)
+            out[m].update(cell_sum_rel_change_max=mx, cell_sum_rel_change_median=md, cell_sums=n)
     return path, col, out
 
 
@@ -104,6 +115,10 @@ def cluster_effect(cells_path, clusters_path):
     """Relative change of the cell energy sum per cluster when calo_cells energy keeps m mantissa bits."""
     c = pq.read_table(cells_path, columns=["event_id", "cell_id", "energy"])
     k = pq.read_table(clusters_path, columns=["event_id", "cell_ids"])
+    if not np.array_equal(c["event_id"].to_numpy(), k["event_id"].to_numpy()):
+        raise SystemExit("calo_cells and calo_clusters do not hold the same events in the same order")
+    if not np.array_equal(np.asarray(c["energy"].combine_chunks().offsets), np.asarray(c["cell_id"].combine_chunks().offsets)):
+        raise SystemExit("calo_cells energy not parallel to cell_id")
     co = np.asarray(c["cell_id"].combine_chunks().offsets, np.int64)
     cid = c["cell_id"].combine_chunks().flatten().to_numpy()
     e = c["energy"].combine_chunks().flatten().to_numpy().astype(np.float32)
@@ -119,12 +134,11 @@ def cluster_effect(cells_path, clusters_path):
     gi = (co[:-1] - co[0])[rev[found]] + idx[found]
     clus = np.repeat(np.arange(len(io) - 1), np.diff(io))[found]
     s0 = np.bincount(clus, weights=e[gi].astype(np.float64), minlength=len(io) - 1)
-    ok = s0 > 0
     res = dict(references=int(len(rid)), found=int(found.sum()), clusters=int(len(io) - 1))
     for m in BITS:
         s1 = np.bincount(clus, weights=round_bits(e, m)[gi].astype(np.float64), minlength=len(io) - 1)
-        rel = np.abs(s1[ok] - s0[ok]) / s0[ok]
-        res[m] = dict(cluster_sum_rel_change_max=float(rel.max()), cluster_sum_rel_change_median=float(np.median(rel)))
+        mx, md, n = rel_change(s0, s1)
+        res[m] = dict(cluster_sum_rel_change_max=mx, cluster_sum_rel_change_median=md, cluster_sums=n)
     return res
 
 
@@ -160,7 +174,7 @@ def main():
             "%d bits %.4f (%.1e)" % (m, r[m]["saved_mb_per_event"], r[m]["max_rel_error"]) for m in BITS)))
     cl = out["clusters"]
     print("  cluster energy sums (%d clusters, %d of %d cells found): %s" % (cl["clusters"], cl["found"], cl["references"], "; ".join(
-        "%d bits max %.1e median %.1e" % (m, cl[m]["cluster_sum_rel_change_max"], cl[m]["cluster_sum_rel_change_median"]) for m in BITS)))
+        "%d bits max %s median %s" % (m, cl[m]["cluster_sum_rel_change_max"], cl[m]["cluster_sum_rel_change_median"]) for m in BITS)))
 
 
 if __name__ == "__main__":

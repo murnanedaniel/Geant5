@@ -207,6 +207,8 @@ check("reader refuses: a repeated vertex table entry", raises(lambda: v2.from_v2
 ei = s["endpoint_index"].to_pylist(); bad_ei = [list(x) for x in ei]
 j = next(k for k, x in enumerate(bad_ei[big]) if x >= 0); bad_ei[big][j] = -1
 check("reader refuses: an endpoint index removed without a fix value", raises(lambda: v2.from_v2(edit("endpoint_index", bad_ei, pa.int32()))))
+fm = s.schema.set(s.schema.get_field_index("vertex_index"), s.schema.field("vertex_index").with_metadata({"a": "b"}))
+check("reader refuses: field metadata on a stored column", raises(lambda: v2.from_v2(s.cast(fm))))
 check("reader refuses: a stored column dropped", raises(lambda: v2.from_v2(s.drop_columns(["charge"]))))
 print("%d failed" % len(fails))
 sys.exit(1 if fails else 0)

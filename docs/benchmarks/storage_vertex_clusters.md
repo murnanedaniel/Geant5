@@ -15,7 +15,7 @@ calo_clusters (`bench/chain/calo_clusters_v2.py`):
 - Each cell id of a cluster is stored as the index of the first cell of the same event in calo_cells with that id, or -1 with the id kept in a separate column.
 - The reader needs the event_id and cell_id columns of the calo_cells file of the same events: the published file, or the file stored by `calo_cells_v2.py`, which keeps both columns unchanged. The file metadata holds the SHA-256 of those two columns, and the reader refuses calo_cells with another hash or other events. It also checks that the indices are the writer's form for the decoded ids.
 
-Both use the schema, metadata, validation and nullability checks of `calo_cells_v2.py`. Tests: `test_particles_v2.py` (26) and `test_calo_clusters_v2.py` (11), all passing in the image.
+Both use the schema, metadata, validation and nullability checks of `calo_cells_v2.py`. Tests: `test_particles_v2.py` (27) and `test_calo_clusters_v2.py` (13), all passing in the image.
 
 ## Precision study
 

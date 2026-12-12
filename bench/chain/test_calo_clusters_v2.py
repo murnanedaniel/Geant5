@@ -105,6 +105,9 @@ bad[e][j][0] = -1
 check("reader refuses: an index removed without a fix value",
       raises(lambda: v2.from_v2(s.set_column(s.schema.get_field_index("cell_index"), "cell_index", pa.array(bad, type=pa.list_(pa.list_(pa.int32())))), c)))
 check("reader refuses: an extra metadata key", raises(lambda: v2.from_v2(s.replace_schema_metadata({**s.schema.metadata, b"x": b"1"}), c)))
+fm = s.schema.set(s.schema.get_field_index("cell_index"), s.schema.field("cell_index").with_metadata({"a": "b"}))
+check("reader refuses: field metadata on a stored column", raises(lambda: v2.from_v2(s.cast(fm), c)))
+check("reader refuses: hash metadata not ASCII", raises(lambda: v2.from_v2(s.replace_schema_metadata({**s.schema.metadata, v2.KEY_CELLS: b"\xff"}), c)))
 check("writer refuses: a column missing", raises(lambda: v2.to_v2(t.drop_columns(["z"]), c)))
 print("%d failed" % len(fails))
 sys.exit(1 if fails else 0)
