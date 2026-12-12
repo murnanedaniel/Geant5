@@ -115,3 +115,16 @@ The time does not move. Three pairs of pools without output, in turn:
 The mean change of the loop is -0.15%, with a scatter of 0.38% between pairs. The prediction was a gain of 0.6% to 1.2%. So the replaced calls cost much less than the bound assumed. The bound took the time of each call from the timed walks (one walk in eight, with fenced reads of the time stamp counter); a likely reading is that the fences and the timing code added to the measured time of the short calls, but this job does not test that.
 
 Verdict: STOP for photons. The neutron part of the bound (0.51 node-ms) was measured the same way, so the prototype is not extended to neutrons.
+
+### What the fenced timer does to short calls
+
+The profile timed each call between two reads of the time stamp counter, each fenced by `lfence` on both sides, and subtracted the mean of an empty pair of reads. `bench/micro/tsc_fence.cpp` times four kinds of virtual call, made not inline, in two ways: 20 million calls in a plain loop, and the same calls one at a time between fenced reads, minus the empty pair. One core of a login node (AMD EPYC 7713, the Zen 3 core of the compute nodes), three repeats, `results/tsc-fence-2026-12-12/`:
+
+| Call | Plain loop, ns per call | Fenced, ns per call | Fenced over plain |
+|---|---|---|---|
+| Empty | 3.8 to 3.9 | 4.3 to 5.2 | 1.2 to 1.3 |
+| GammaGeneral arithmetic and one table read | 7.4 to 8.0 | 13.5 to 15.7 | 1.8 to 2.0 |
+| 30 dependent multiply-adds | 57 to 63 | 55 to 65 | 1.0 |
+| One load that misses the caches | 13.7 to 17.8 | 108 to 120 | 6.8 to 8.1 |
+
+The subtraction of the empty pair removes the cost of the reads, but not the effect of the fences on the call: a fenced call cannot overlap with the work around it. For a short call this adds 6 to 8 ns. For a call that waits on memory it adds about 100 ns, since in the plain loop the misses of successive calls overlap. A chain of dependent arithmetic is measured as it runs. So a bound built from fenced times of short calls is too high, by a factor of 2 for arithmetic and more for calls that read memory far away, which is consistent with the photon prototype gaining nothing. In a real step the calls are not all independent, so the true factor sits between the two columns.
