@@ -97,3 +97,5 @@ The next step is the photon prototype, then paired long pools against the walk o
 ### Committed before the run
 
 Written on 2026-12-11, before the job ran. The events are bit-identical. About 63% of photon calls in walks are replaced (a dry run of 2 events gives 63%). The loop gains 0.5 to 1.0 node-ms of the photon bound of 1.10, 0.6% to 1.2% of 83.6. The paired change is the same size as the scatter of the pairs, so three pairs give a sign at best; a gate on the speed would need more pairs.
+
+Job 63039460 runs on 34a6401, before the fix of the special-cuts reuse (1f4f67f): it reuses the call only when the start volume of the walk has no limit on time, length or energy. If the timing of that job is good enough to propose adoption, the PR for adoption carries an identity run on 1f4f67f or later.
