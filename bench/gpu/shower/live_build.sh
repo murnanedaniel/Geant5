@@ -1,0 +1,47 @@
+#!/bin/bash
+set -eo pipefail
+A=$1
+O=$A/link-$SLURM_JOB_ID
+D=$PWD/bench/gpu/shower
+H=$(realpath ../../../wp4/src/g4hepem/G4HepEm)
+T=/pscratch/sd/d/danieltm/geant5_wp2/retrain
+mkdir -p "$O"/{src,lib,build,tmp,device}
+source bench/jobs/env_perlmutter.sh
+unset G5_PLUGIN_PATH G5_PRELOAD G5_STEERING_ARGS
+export G5_NO_G4DATA=1 G5_SCRATCH=$O G5_EXTRA_MOUNTS="$A:$T"
+source bench/jobs/node_setup.sh
+export G5_G4DATA=$G5_WORK/cache/g4data
+echo "$G5_GIT_COMMIT" > "$O/version"
+git -C "$H" rev-parse HEAD >> "$O/version"
+device() (
+  set -eo pipefail
+  cd "$O/device"
+  export TMPDIR="$O/tmp"
+  C=/opt/nvidia/hpc_sdk/Linux_x86_64/25.5/cuda/12.9
+  flags=(-std=c++17 -O3 -DG4VERSION_NUM=1132 -DG4HepEm_CUDA_BUILD -I"$C/include" -I"$H/G4HepEmData/include"
+         -I"$H/G4HepEmRun/include" -I"$H/G4HepEmDataJsonIO/include")
+  pids=()
+  for src in "$H"/{G4HepEmData,G4HepEmDataJsonIO}/src/*.cc; do
+    g++ "${flags[@]}" -fPIC -c "$src" > "$(basename "$src").log" 2>&1 &
+    pids+=($!)
+  done
+  "$C/bin/nvcc" "${flags[@]}" -arch=sm_80 -Xcompiler=-fPIC -Xptxas=-v --expt-relaxed-constexpr \
+    -c "$D/service.cu" -o service.o > cuda.log 2>&1 &
+  pids+=($!)
+  rc=0
+  for pid in "${pids[@]}"; do wait "$pid" || rc=1; done
+  if ((rc)); then grep -i error ./*.log | head -60; exit 1; fi
+  "$C/bin/nvcc" -arch=sm_80 -shared -Xlinker=-Bsymbolic ./*.o -o "$O/lib/libG5Transport.so"
+)
+device > "$O/device.log" 2>&1 &
+cuda_pid=$!
+ref=$(cat "$T/plugins3/profile/commit.txt")
+test "$ref" = 0386e724d918bc1d826ca4a6bd7339aef66ec5f1
+git archive "$ref" bench/plugin | tar xf - -C "$O/src" --strip-components=2
+python3 "$D/live_patch.py" "$O/src"
+inimage cmake -G Ninja -S "$O/src" -B "$O/build" -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_CXX_FLAGS="-march=x86-64 -mtune=generic -ffp-contract=off" > "$O/build.log" 2>&1
+inimage cmake --build "$O/build" -j 20 >> "$O/build.log" 2>&1
+cp "$O/build"/libGeant5Bench* "$O/lib/"
+wait "$cuda_pid"
+sha256sum "$O"/lib/*.so

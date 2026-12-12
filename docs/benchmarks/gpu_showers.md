@@ -187,3 +187,43 @@ Roundoff in the distance normal to the surface becomes a much larger error when 
 by a small directional cosine. The fix applies the Geant4 surface tolerance to the normal
 distance first. I expect all the zero-length exits of job 63088017 to remain at the same
 position. Verify the destination separately when the next placement is available.
+
+### Live rates and geometry
+
+The CPU check of job 63090854 found a cross section mismatch. The log lookup in the pinned
+Geant4 library has a special value at the top of the energy grid. Exporting it from Geant4
+and using the regular lookup for a decreasing interval gave the following checks.
+
+| Job 63090933 | Result |
+| :--- | ---: |
+| Energies compared per charge, process and material | 768 |
+| Bound updates compared with live Geant4 | 6,827,214 |
+| User step limiter checks | 287,670 |
+| Failed checks | 0 |
+| Maximum absolute difference scaled by the larger of the rate and one inverse mm | 3.14e-16 |
+
+Job 63090902 classified 987,087 of the 987,090 Geant4 zeros at boundaries as zero exits.
+All 43,449,243 other moving boundary inputs retained a positive exit distance. Each of the
+three remaining cases started in a stave immediately after leaving a plate through its side.
+The CPU record in job 63087865 has two zero steps in succession, back into the plate and
+out again. The same position, direction and stave then give a positive step. We need the
+navigation history to distinguish them. Keep those surface transitions with the Geant4
+navigator and count them as fallbacks.
+
+## Frozen protocol for the complete shower test
+
+Use golden events at offsets 0 to 15 for development. For the first paired physics comparison
+use 128 disjoint golden events from offset 128 with a fresh run seed of 53001. Apply the
+official time, readout, truth and electron-drop rules on both sides. Run the standard
+downstream chain. Report each gate quantity, its paired shift and two standard errors,
+and estimated power at zero shift under the normal approximation of step A. The tolerance
+is 0.1% and an interval crossing either boundary is unresolved. Stop the comparison at a
+resolved failure. A small screen can reject a candidate. Passing requires the full reference.
+
+For timing use one event per worker in flight, at most 131,072 resident tracks per launch
+and at most 32 GB device memory per GPU. Use the first eight development events on one GPU
+and partition the same set across four GPUs. Warm up separately and repeat three times
+with and without scoring. Set a latency limit of 60 seconds per event and report overruns.
+Time the whole exchange and separately the CUDA kernels. Collect queue occupancy, tail
+time, device utilization and memory. Any lost or capped track, unaccounted energy, or
+failure of a workload check invalidates a band assignment. The earlier prediction applies.

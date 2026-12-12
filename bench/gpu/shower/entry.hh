@@ -12,6 +12,7 @@ namespace shower {
 // is defined at the end of the previous step, with its depth already consumed.
 struct History {
   double depth[5]{-1,-1,-1,-1,-1};
+  Bound cache[2]{{farAway,0.,-1},{farAway,0.,-1}};
   double initialRange=0;
   double rangeFactor=0.04;
   double minimum=0;
@@ -43,6 +44,7 @@ inline Particle enter(const Index& index,const G4Track& track,const G4VTouchable
   result.boundary=atBoundary;
   result.atRest=track.GetTrackStatus()==fStopButAlive;
   result.firstScatter=history.first;
+  for (int i=0;i<2;++i) result.cache[i]=history.cache[i];
   result.rangeAtEntry=history.initialRange;
   result.rangeFactor=history.rangeFactor;
   result.minimum=history.minimum;

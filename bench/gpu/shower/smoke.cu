@@ -87,6 +87,7 @@ int main(int argc,char** argv) {
       p.boundary=a.kind==2;
       p.rangeFactor=0.04;
       for (double& d:p.depth) d=-1;
+      for (auto& c:p.cache) c={shower::farAway,0.,-1};
       tracks.push_back(p);
     }
   }

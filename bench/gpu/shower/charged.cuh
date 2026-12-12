@@ -6,7 +6,50 @@ struct LocalMaterial {
   const Geometry& geometry;
   int placement, couple;
   bool plate, shape;
+  const LossTables& table;
+  Bound* cache;
+  int sign;
+  __device__ int local() const { return geometry.nodes[placement].couple; }
+  __device__ const LossRate& curve(int process) const {
+    return table.materials[local()].process[sign][process];
+  }
 };
+
+// Select the competing lengths with the Geant4 rate bound from the
+// last step. An accepted or vetoed discrete trial clears the bound.
+__device__ inline void proposal(exact::Tables& tab,const LocalMaterial& mat,G4HepEmElectronTrack& state) {
+  auto* t=state.GetTrack();
+  const auto& cuts=tab.data.fTheMatCutData->fMatCutData[t->GetMCIndex()];
+  auto& region=tab.params.fParametersPerRegion[cuts.fG4RegionIndex];
+  double range=state.GetRange(), fraction=region.fDRoverRange, end=region.fFinalRange;
+  double limit=range>end ? fraction*range+(1-fraction)*end*(2-end/range) : range;
+  int winner=-1;
+  double maxStep=mat.table.maximumStep[mat.placement];
+  if (maxStep<limit) { limit=maxStep; winner=5; }
+  for (int k=0;k<2;++k) {
+    double rate=mat.curve(k).update(mat.table.knots,mat.local(),t->GetEKin(),mat.cache[k]);
+    if (rate>0) t->SetMFP(1./rate,k);
+    else {
+      t->SetMFP(1.e30,k);
+      t->SetNumIALeft(-1.,k);
+    }
+  }
+  for (int k=3;k>=0;--k) {
+    if (t->GetNumIALeft(k)<0) continue;
+    double candidate=t->GetMFP(k)*t->GetNumIALeft(k);
+    if (candidate<limit) { limit=candidate; winner=k; }
+  }
+  state.SetPStepLength(limit);
+  t->SetGStepLength(limit);
+  t->SetWinnerProcessIndex(winner);
+}
+__device__ inline bool rejected(exact::Tables& tab,const LocalMaterial& mat,G4HepEmTrack* t,double u) {
+  int k=t->GetWinnerProcessIndex();
+  if (k>=2) return exact::EM::CheckDelta(&tab.data,t,u);
+  mat.cache[k]={farAway,0.,-1};
+  double finalRate=mat.curve(k).rate(mat.table.knots,t->GetEKin());
+  return u>=finalRate*t->GetMFP(k);
+}
 
 // A nonboundary scattering displacement must stay inside the mother
 // and outside every daughter. Use the actual end point for this query.
@@ -25,7 +68,7 @@ __device__ inline Outcome electronStep(Models& models,const Particle& input,G4He
   if (input.placement<0) { out.transfer=Transfer::locate; return out; }
   auto& geo=models.geometry;
   const auto& node=geo.nodes[input.placement];
-  LocalMaterial mat{geo,input.placement,models.coupleToTable[node.couple],node.plate>=0,true};
+  LocalMaterial mat{geo,input.placement,models.coupleToTable[node.couple],node.plate>=0,true,models.loss,out.next.cache,input.id.pdg<0};
   if (mat.couple<0) { out.transfer=Transfer::invalid; return out; }
   exact::Input s{};
   s.pos=input.position;
@@ -46,6 +89,18 @@ __device__ inline Outcome electronStep(Models& models,const Particle& input,G4He
   if (!s.rest) {
     auto crossing=geo.next(s.volume,s.pos,s.dir);
     if (crossing.destination==askHost) { out.transfer=Transfer::ambiguous; return out; }
+    // An exit from a slice through the lateral surface of its layer can
+    // return through the same surface at zero length. Keep that sequence
+    // with one Geant4 navigator before sampling any process on this step.
+    if (!node.children && node.parent>=0 && crossing.destination>=0 &&
+        crossing.destination==geo.nodes[node.parent].parent) {
+      out.transfer=Transfer::ambiguous;
+      return out;
+    }
+    if (node.children && input.boundary && crossing.safety<=geo.tolerance) {
+      out.transfer=Transfer::ambiguous;
+      return out;
+    }
     s.distance=crossing.distance;
     s.safety=s.isotropic=crossing.safety;
     s.neighbor=crossing.destination;
@@ -72,6 +127,8 @@ __device__ inline Outcome electronStep(Models& models,const Particle& input,G4He
   out.deposit=r.deposit;
   out.dropped=r.droppedMeV;
   out.process=r.process;
+  out.path=r.path;
+  out.geometric=r.geometric;
   if (r.stopped==3) out.transfer=Transfer::nuclear;
   else if (!out.terminated && r.volume==outside) out.transfer=Transfer::leave;
   if (r.process==2 && r.n==2) out.restFromMatter=exact::mass;

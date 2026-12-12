@@ -14,6 +14,7 @@ struct Models {
   GammaTables photon;
   exact::Tables charged;
   const int* coupleToTable;
+  LossTables loss;
 };
 
 __device__ inline void appendCharged(const Models& models,const Node& node,
@@ -75,6 +76,7 @@ __device__ inline Outcome advancePhoton(Models& models,const Particle& input,G4H
     out.transfer=Transfer::invalid;
     return out;
   }
+  out.path=out.geometric=distance;
   next.position=translate(input.position,input.direction,distance);
   next.timeNs+=distance/exact::light;
   ++next.step;

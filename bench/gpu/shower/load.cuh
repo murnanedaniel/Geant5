@@ -46,10 +46,18 @@ Models importModels(fs::path directory, fs::path geometry, fs::path alignment,In
     require(mapping.at(n.couple)>=0 && mats.at(n.couple).atoms>0,"unmapped region");
     require(n.solid.first+n.solid.inner+n.solid.outer<=h.faces,"invalid face span");
   }
+  std::ifstream loss(geometry.string()+".loss",std::ios::binary);
+  auto rates=take<LossHeader>(loss,1).front();
+  require(rates.magic==lossMagic && rates.placements==h.nodes && rates.materials==g.materials &&
+          rates.mass==exact::mass,"charged tables do not match geometry");
+  auto lossMaterials=take<LossMaterial>(loss,rates.materials);
+  auto lossKnots=take<Knot>(loss,rates.knots);
+  auto maxSteps=take<double>(loss,rates.placements);
   return {{upload(nodes),upload(faces),h.roots,h.tolerance/2},
           {upload(mats),upload(atoms),upload(shells),upload(knots),
            g.lowBoundary,g.pairBoundary,g.highBoundary},
-          load(directory,{}),upload(mapping)};
+          load(directory,{}),upload(mapping),
+          {upload(lossMaterials),upload(lossKnots),upload(maxSteps)}};
 }
 
 }
