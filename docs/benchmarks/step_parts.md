@@ -127,7 +127,7 @@ Stop rule (Astra 6.3): stop this approach if the first path saves less than 0.25
 
 The census of job 63045043 gives E = 0.833 and R = 0.700. So B is 3.6 node-ms, and step 3 went ahead. E includes e+ steps. With e- steps alone it would be 0.629 of the ticks of e- and e+ steps in the calorimeters, and B would still be above 1 node-ms. The census mode left the output of 256 events bit-identical to the official options. The most frequent path (e- in the ECal, step limited by msc, track alive, eBrem and eIoni asked) holds 30.4% of the time of e- and e+ steps in the calorimeters. Over all e- and e+ steps, 21.8% take the stopping power twice, 20.0% the inverse range twice, and 28.2% the inverse range three times and the end mean free path twice. In 30.0% no lookup is repeated.
 
-Mode `direct` of the electron manager (`--electron-manager direct`) is the lean step with calls by class instead of through the virtual table, in every e- step that passes the guards: no user limits in the volume, all discrete processes but eBrem and eIoni left out, and the exact classes of the processes and of their particle changes checked at the start. It covers more than the first path, so its saving bounds the saving on that path from above.
+Mode `direct` of the electron manager (`--electron-manager direct`) is the lean step with calls by class instead of through the virtual table, in every e- step that passes the guards: no user limits in the volume, all discrete processes but eBrem and eIoni left out, and the exact classes of the processes and of their particle changes checked at the start. It covers more than the first path, so its saving mixes that path with the others.
 
 Identity, all against the lean step with the official options (`results/step-parts-2026-12-11/ep5_63060289`, `ep6_63062747`):
 
@@ -140,6 +140,8 @@ Identity, all against the lean step with the official options (`results/step-par
 
 The faults went into e- steps only. In the first version of the test they went into e+ steps as well. A random number taken in one particle then shifts the later steps of the other particle of the thread, so the e+ file could differ before its own fault step.
 
+The share of the event loop subtracts one start-up cost, the mean of the runs with no event of both modes. With a start-up mean per mode, the cycles give +0.07 node-ms instead of -0.04, and neither resolves a saving.
+
 Cost per step, from 64 pairs of one-thread runs of 4 golden events each, lean and direct on two cores of one CCX, under `perf stat` (`bench/jobs/step_cost_node.sh`, job 63062747). The parser of that job dropped the cycles line, so cycles come from instructions over the printed instructions per cycle, which has two decimals (`salvage.py` in the result dir). The intervals are 2 SE over the pairs.
 
 | Measure | Saved per eligible e- step | Saved at 83.6 node-ms |
@@ -150,7 +152,7 @@ Cost per step, from 64 pairs of one-thread runs of 4 golden events each, lean an
 
 There are 2.0 million eligible e- steps per golden event. Mode direct runs more instructions per step than lean, and its cycles and CPU time cannot be told apart from lean at this precision. The plugin is built with the compiler profile of the official configuration, which was trained without mode direct, so its new code has no profile. This may explain part of the extra instructions; we have not tested that.
 
-Mode direct covers all eligible e- steps, so a saving on the first path could be hidden by a cost on other paths. The interval of the cycles still includes a saving of 0.25 node-ms, and the timing pools on two nodes that the stop rule names were not run. Stopped by the coordinator on these numbers: the extra instructions cost 0.13 ± 0.03 node-ms per event, and the cycles resolve no saving. More pairs would not change that. No whole-event timing job was run. A lookup shared through a Geant4 hook and a rewrite of the particle changes are left to the coordinator. Each would need a new official build and compiler profile.
+Mode direct covers all eligible e- steps, so a saving on the first path could be hidden by a cost on other paths. The interval of the cycles still includes a saving of 0.25 node-ms, and the timing pools on two nodes that the stop rule names were not run. Stopped by the coordinator on these numbers: the extra instructions cost 0.13 ± 0.03 node-ms per event, and the cycles resolve no saving. The coordinator judged that more pairs would not change the decision. No whole-event timing job was run. A lookup shared through a Geant4 hook and a rewrite of the particle changes are left to the coordinator. Each would need a new official build and compiler profile.
 
 ## Ceiling of a shared lookup
 
@@ -165,4 +167,4 @@ Two of the repeated lookups are seen as calls of their own in the samples of job
 | Stopping power at the start of the step | none | 4,449 | 0.19 |
 | Sum | | | 0.93 |
 
-The census counts no step with the geometric path and a short energy loss, where the inverse range would be repeated twice more. The range at the start of the step is cached by Geant4 already. The cache itself has a cost, which is left out. Stopped by the coordinator on these numbers: the estimate leaves out the cost of the cache itself, so the real saving would be well under the 1 node-ms set for a design. A build without inlining of these calls would not change that.
+The census counts no step with the geometric path and a short energy loss, where the inverse range would be repeated twice more. The range at the start of the step is cached by Geant4 already. The cache itself has a cost, which is left out. Stopped by the coordinator on these numbers: the estimate is under the 1 node-ms set for a design and leaves out the cost of the cache itself. The coordinator judged that a build without inlining of these calls would not change the decision.

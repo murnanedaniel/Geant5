@@ -61,7 +61,7 @@ for arm in ("b", "energy", "random", "lambda"):
         s["faults_printed"] += len(f)
         faulted = {}
         for kind, st, part, rest in f:
-            if kind != arm or int(st) < k: r["problems"].append("arm %s event %d: fault %s at step %s" % (arm, i, kind, st))
+            if kind != arm or int(st) < k or (kind != "lambda" and int(st) != k): r["problems"].append("arm %s event %d: fault %s at step %s" % (arm, i, kind, st))
             v = dict(x.split("=") for x in rest.split() if "=" in x)
             s["fault_had_effect"] += (v["before"] != v["after"]) if kind in ("energy", "lambda") else v.get("engine_changed") == "1"
             if part == "e-": faulted["electron_0.bin"] = int(st)

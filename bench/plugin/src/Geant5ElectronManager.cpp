@@ -320,7 +320,7 @@ namespace {
 
   public:
     explicit G5ElectronManager(int kind) : m_kind(kind) {}
-    ~G5ElectronManager() override { if (m_trace) std::fclose(m_trace); }
+    ~G5ElectronManager() override { if (m_trace && std::fclose(m_trace) != 0) fail("g5e004", "cannot close the trace"); }
 
     void PreparePhysicsTable(const G4ParticleDefinition& part) override { tables(part, true); }
     void BuildPhysicsTable(const G4ParticleDefinition& part) override { tables(part, false); }
