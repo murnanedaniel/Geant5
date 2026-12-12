@@ -325,3 +325,15 @@ One job, built in the trained tree as before (step `chunkbuild`), then the ident
 | two runs | RUNS GOOD in both modes, with the same chunks, run numbers and parameters as the test before |
 
 The timing is not measured again: the lock is taken twice per event, which is far below the resolution of the pools.
+
+## Fix of the run frame (result)
+
+Job 63074459, one node, 13 minutes, at commit f7dd663. All three predictions hold.
+
+| Check | Result |
+|---|---|
+| build in the trained tree | 129 objects without a profile in both builds, as before; mismatch warnings only in `Geant4Output2EDM4hep.cpp`, and for the build with a seed per event also in `Geant4Random.cpp` and `Geant4EventSeed.cpp` |
+| `EventsPerFile` 0 against the official DD4hep, 16 events | bit-identical, one file in each of the 16 workers |
+| two runs | RUNS GOOD in both modes; the same chunks, event counts and run numbers as the test before |
+
+The stored builds are in `build3chunk3/` of the work area on scratch.
