@@ -1,0 +1,25 @@
+{
+ "ledger": [
+  85.15,
+  84.61,
+  85.41,
+  85.28
+ ],
+ "new": [
+  85.11,
+  85.25,
+  84.78,
+  85.48
+ ],
+ "pairs": "t1-t2 t4-t3 t6-t5 t7-t8",
+ "new_minus_ledger": [
+  -0.04000000000000625,
+  0.6400000000000006,
+  -0.6299999999999955,
+  0.20000000000000284
+ ],
+ "mean": 0.042500000000000426,
+ "two_se": 0.5294257895745782,
+ "ratio": 1.0004993391100014,
+ "note": "written after the job: its own summary read pool_train.json as a timing pool and failed"
+}
