@@ -79,10 +79,11 @@ Per subprocess, the largest five:
 What this shows:
 
 - The removable work, 2.3 node-ms per event, is above the 2 node-ms rule, so by the rule the screen does not stop.
-  Both parts are upper limits.
+  Both parts are estimates, see the review section below.
 - Most of it is not the fusion of section 1B. 45% of all calls repeat the last call of the same routine with the same
-  momenta. The 4.3 million Born points made 119 million calls. Each point needs 17 routines but made about 27 calls. Fusing the shared
-  colour-flow arithmetic of the other calls removes 0.6 node-ms at most. That alone would stop the screen.
+  momenta. The 4.3 million Born points made 119 million calls, about 27 per point. A point needs 15.0 routines
+  on average over all subprocesses, and 17 in `P0_gg_ttxgg`. Fusing the shared colour-flow arithmetic of the other
+  calls removes about 0.6 node-ms. That alone would stop the screen.
 - Equal momenta don't prove equal results. A call also reads the saved Born amplitudes, which carry the strong
   coupling of the scale of the last Born call, and the helicity filter of the current FKS configuration. Whether the
   repeated calls give the same numbers has to be checked by computing them and comparing, before anything is built.
@@ -92,3 +93,17 @@ What this shows:
   reason is that the prediction had no estimate of repeated calls.
 
 The counters add two calls of a few tens of nanoseconds to calls of 142 microseconds on average.
+
+## Review of the measurement
+
+One review round (`Geant5_work/reviews/pr152_bsf/astra.md`) raised two problems:
+
+1. The timer measures elapsed time around each call (`SYSTEM_CLOCK`) and divides by the CPU time of the process.
+   The node ran 24 runs of 16 jobs on 256 hardware threads, so a call can lose the processor while the clock runs,
+   and the share comes out too high. A correction of 13% would put the removable work below 2 node-ms.
+2. The time of the repeated calls is the mean time per call of the routine times the number of repeats, and the
+   shared arithmetic is an operation count turned into time. Neither is a strict upper limit. Applied to all calls
+   instead of the calls left after removing repeats, the fusion alone gives 1.1 node-ms.
+
+The check of the repeated calls (next section) also measures the CPU time of every call and of every repeated call
+with `CPU_TIME`, the CPU time of the process, so both problems are answered from the same run.
