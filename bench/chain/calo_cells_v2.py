@@ -73,6 +73,14 @@ def _steps(a, b, cap=1000):
     return np.where(a == b, 0, np.where(finite, d, cap))
 
 
+def _validate(t):
+    """Full Arrow validation (offsets rising and in range, among others); arrays built by hand can skip it."""
+    try:
+        t.validate(full=True)
+    except (pa.ArrowInvalid, pa.ArrowException) as e:
+        raise Unsupported("table fails full Arrow validation: %s" % e)
+
+
 def check_schema_cells(schema):
     if "cell_id" not in schema.names or not _same_type(schema.field("cell_id").type, REQUIRED["cell_id"]):
         raise Unsupported("cell_id is not list<uint64>")
@@ -191,6 +199,7 @@ def _lookup(pos, cid):
 def to_v2(t, pos):
     """Published calo_cells table -> stored table. Refuses (Unsupported) what it cannot store exactly."""
     check_schema(t.schema)
+    _validate(t)
     for f, c in zip(t.schema, t.columns):     # nulls where the published schema forbids them would not read back
         _check_nullable(f, c)
     pos = _positions(pos)
@@ -279,6 +288,7 @@ def from_v2(s, pos):
         raise Unsupported("the file was written with another position table (sha256 %s)" % meta[KEY_POS].decode())
     if len(meta[KEY]) > MAX_SCHEMA:
         raise Unsupported("encoded published schema above %d bytes" % MAX_SCHEMA)
+    _validate(s)
     sch = _schema(meta)
     check_schema(sch)
     if s.schema.names != [n for n, _ in STORED_SCHEMA] or not all(_same_type(s.schema.field(n).type, typ) for n, typ in STORED_SCHEMA):

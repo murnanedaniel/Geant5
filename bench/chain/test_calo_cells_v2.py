@@ -236,6 +236,17 @@ nl = one([5]); fe = nl.schema.field("energy")
 nl = nl.cast(nl.schema.set(3, fe.with_type(pa.list_(fe.type.value_field.with_nullable(False)))))
 nl = nl.set_column(3, nl.schema.field(3), pa.ListArray.from_arrays([0, 1], pa.array([None], F32), type=nl.schema.field(3).type))
 check("writer refuses: null element in a list whose elements are declared not nullable", refused(nl) is not None)
+mo = one([5])
+mo = mo.drop_columns([]).set_column(2, "cell_id", pa.array([[IDS[0], IDS[1], IDS[2]]], type=pa.list_(U64)))
+for k, n in ((1, "detector"), (3, "energy"), (7, "time")):
+    mo = mo.set_column(k, n, pa.array([[9, 9, 9] if n == "detector" else [1.0, 1.0, 1.0]], type=mo.schema.field(n).type))
+for k, n in enumerate("xyz"):
+    mo = mo.set_column(4 + k, n, pa.array([list(XYZ[k, :3])], type=pa.list_(F32)))
+bad_ids = pa.ListArray.from_arrays(pa.array([0, 1]), pa.ListArray.from_arrays(pa.array([0, 2, 1, 3], pa.int32()), pa.array([5, 6, 7], U64)))
+bad_en = pa.ListArray.from_arrays(pa.array([0, 1]), pa.ListArray.from_arrays(pa.array([0, 2, 1, 3], pa.int32()), pa.array([1.0, 1.0, 1.0], F32)))
+mo = mo.set_column(8, "contrib_particle_ids", bad_ids).set_column(9, "contrib_energies", bad_en)
+why = refused(mo) or ""
+check("writer refuses: contribution offsets that fall", "validation" in why, why[:60])
 check("reader refuses: null in a field the published schema declares not nullable", raises(lambda: v2.from_v2(snn, POS)))
 check("reader: two one-cell events unchanged", same(two, v2.from_v2(s2, POS)))
 ob = lambda x: v2._ordered(np.array([x], np.float32).view(np.uint32))[0]
