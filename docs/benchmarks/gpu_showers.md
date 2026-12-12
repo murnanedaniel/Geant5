@@ -76,6 +76,13 @@ Job 63093216 counted 66,364,717 of these early drops. Adding them back to
 the count gives the last row. No electron is added to the simulation.
 This reconciliation does not change the live-stack failure.
 
+Job 63093236 also estimated uncertainty from the paired event totals of job
+63093216. The charged count changed by +1.31% with a two-standard-error
+half-width of 1.44%. For daughters before the drop the corresponding
+figures are +0.45% and 1.13%. Both intervals include zero. They are too
+wide to identify a stable shift of either size. This uncertainty estimate
+does not change the 20% workload rule.
+
 All twelve process shares passed in job 63093216. The largest relative
 change was −2.82% for bremsstrahlung. The workload record gives the full
 process list and draw histograms. The CPU counter measures generator draws
