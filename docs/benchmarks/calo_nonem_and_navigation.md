@@ -92,7 +92,8 @@ as checked in gives 15.8% on the same file; its pattern for frames in an anonymo
 with it removed.
 
 For the run without calorimeter EM, an estimate with the same cost of navigation per step everywhere gives about 3.8 node-ms of navigation
-and field for calorimeter non-EM, with the navigation share of 28.4% of the [rest of Geant4](rest_of_geant4.md) (3.5 with its 26.2%). The context pass gives 2.0 in the official run, and 3.1 when the step lengths of the neutron processes inside
+and field for calorimeter non-EM. It uses the navigation share of 28.4% from the [rest of Geant4](rest_of_geant4.md); its other
+share, 26.2%, gives 3.5. The context pass gives 2.0 in the official run, and 3.1 when the step lengths of the neutron processes inside
 the walk count as navigation.
 
 ## Calorimeter photons and the slab jump
