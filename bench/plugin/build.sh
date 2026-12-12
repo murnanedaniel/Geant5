@@ -36,20 +36,24 @@ if [ "$profile" != no ]; then
     [ -n "${G5_PLUGIN_BUILD_DIR:-}" ] || { echo "a build with a profile needs G5_PLUGIN_BUILD_DIR" >&2; exit 2; }
     lock="$G5_PLUGIN_SOURCE_COPY.lock"; mkdir -p "$(dirname "$G5_PLUGIN_SOURCE_COPY")"
     waited=0   # one build at a time from the fixed path; give up after an hour, and at once if the lock cannot be made
+    fails=0
     until mkdir "$lock" 2>/dev/null; do
-        [ -d "$lock" ] || { echo "cannot make the lock $lock" >&2; exit 2; }
+        if [ -d "$lock" ]; then fails=0; else fails=$((fails + 1)); fi
+        [ "$fails" -lt 3 ] || { echo "cannot make the lock $lock" >&2; exit 2; }
         [ "$waited" -lt 3600 ] || { echo "the lock $lock is still held after an hour; remove it if no build runs" >&2; exit 2; }
         sleep 5; waited=$((waited + 5))
     done
     trap 'rm -rf "$lock"' EXIT
     rm -rf "$G5_PLUGIN_SOURCE_COPY"; mkdir -p "$G5_PLUGIN_SOURCE_COPY"; cp -a "$here"/. "$G5_PLUGIN_SOURCE_COPY"/
     src="$G5_PLUGIN_SOURCE_COPY"
-    case "$G5_PLUGIN_BUILD_DIR" in   # the directory is emptied below, so only a dedicated one is accepted
-    /tmp/g5build/*-plugin) case "$G5_PLUGIN_BUILD_DIR" in *..*|*/./*) echo "G5_PLUGIN_BUILD_DIR must be a plain path" >&2; exit 2 ;; esac ;;
-    *) echo "a build with a profile needs G5_PLUGIN_BUILD_DIR=/tmp/g5build/<name>-plugin, not $G5_PLUGIN_BUILD_DIR" >&2; exit 2 ;;
-    esac
+    # The directory is emptied below, so only a dedicated one is accepted: /tmp/g5build/<name>-plugin, one level, no links.
+    name="${G5_PLUGIN_BUILD_DIR#/tmp/g5build/}"
+    [[ "$G5_PLUGIN_BUILD_DIR" == /tmp/g5build/* && "$name" =~ ^[A-Za-z0-9_.-]+-plugin$ && "$name" != .* ]] \
+        || { echo "a build with a profile needs G5_PLUGIN_BUILD_DIR=/tmp/g5build/<name>-plugin, not $G5_PLUGIN_BUILD_DIR" >&2; exit 2; }
+    [ ! -L /tmp/g5build ] && [ ! -L "$G5_PLUGIN_BUILD_DIR" ] || { echo "$G5_PLUGIN_BUILD_DIR must not be or lie under a link" >&2; exit 2; }
     if [ -d "$G5_PLUGIN_BUILD_DIR" ]; then
-        (cd "$G5_PLUGIN_BUILD_DIR" && find . ! -type d ! -name '*.gcda' -delete)
+        (cd -P "$G5_PLUGIN_BUILD_DIR" && [ "$(pwd -P)" = "$G5_PLUGIN_BUILD_DIR" ] && find . ! -type d ! -name '*.gcda' -delete) \
+            || { echo "cannot empty $G5_PLUGIN_BUILD_DIR" >&2; exit 2; }
     fi
 fi
 more=(); build="${G5_PLUGIN_BUILD_DIR:-}"
@@ -66,13 +70,11 @@ if [ "$profile" = use ]; then
     has() { rc=0; grep -qF "$@" || rc=$?; [ "$rc" -le 1 ] || { echo "PROFILE GUARD: cannot read the build log" >&2; exit 3; }; [ "$rc" = 0 ]; }
     if has "profile count data file not found" "$build/compile.log"; then echo "PROFILE GUARD: an object has no profile file" >&2; bad=1; fi
     if has "error: " "$build/compile.log"; then echo "PROFILE GUARD: the compiler reported an error" >&2; bad=1; fi
-    for f in "${hot[@]}"; do
-        for w in "not found in profile data" "does not match its profile data"; do
-            if grep -F "$w" "$build/compile.log" > "$build/profile_warnings.txt"; then rc=0; else rc=$?; fi
-            [ "$rc" -le 1 ] || { echo "PROFILE GUARD: cannot write $build/profile_warnings.txt" >&2; exit 3; }
-            if has "function '$f" "$build/profile_warnings.txt"; then echo "PROFILE GUARD: $w for $f" >&2; bad=1; fi
-        done
-    done
+    # One pass over the log, with no file in between: every warning that a hot function has no profile or one that does not match its code
+    flagged="$(printf '%s\n' "${hot[@]}" | awk 'NR == FNR { hot[n++] = "function '"'"'" $0; next }
+        /not found in profile data|does not match its profile data/ { for (i = 0; i < n; i++) if (index($0, hot[i])) print "PROFILE GUARD: " $0 }' - "$build/compile.log")" \
+        || { echo "PROFILE GUARD: cannot read the build log" >&2; exit 3; }
+    if [ -n "$flagged" ]; then printf '%s\n' "$flagged" >&2; bad=1; fi
     if [ "$bad" = 1 ] && [ "${G5_ALLOW_MISSING_PROFILE:-}" != 1 ]; then
         echo "PROFILE GUARD: build stopped; train the profile from $G5_PLUGIN_SOURCE_COPY (bench/jobs/retrain_node.sh)" >&2
         exit 3
