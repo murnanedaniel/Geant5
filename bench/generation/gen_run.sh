@@ -114,7 +114,7 @@ fi
 # Optional: the event-generation logs only (time per channel job), asked for by a file KEEP_LOGS in the
 # directory above the run's out dir.
 if [ -e "$(dirname "$out")/KEEP_LOGS" ] && [ ! -e "$out/channel_logs.tgz" ]; then
-    ( cd "$proc" && ls SubProcesses/P*/G*/log_MINT2.txt SubProcesses/P*/G*/nevts 2>/dev/null | tar -czf "$out/channel_logs.tgz" -T - )
+    ( cd "$proc" && ls SubProcesses/P*/G*/log_MINT2.txt SubProcesses/P*/G*/nevts SubProcesses/P*/G*/g5bsfc_*_log.txt 2>/dev/null | tar -czf "$out/channel_logs.tgz" -T - )
 fi
 # Optional: keep the parton-level events (LHE) too, to match events between two runs of the same seed.
 # Asked for by G5_GEN_KEEP_LOGS or by a file KEEP_LHE in the directory above the run's out dir.

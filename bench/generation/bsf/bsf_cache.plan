@@ -1,0 +1,18 @@
+# Cache of repeated colour-linked Born calls (docs/benchmarks/generation_colour_born.md) on top of the Born copies, helicity
+# reuse A and four helicities per call: the build without the cache (ref) and with the cache in shadow mode (bcs), which
+# recomputes every hit, compares it bit for bit and times it. 24 runs of 500 events each, the same seeds.
+0 900 flags ref -O3 -march=znver3 -ffp-contract=off
+0 900 flags bcs -O3 -march=znver3 -ffp-contract=off
+0 1200 pack ref24_n0 24 16 500 89000003 600 50 1 24
+0 1200 pack bcs24_n0 24 16 500 89000003 600 50 1 24
+#borncache ref bcs
+#helreuse ref bcs
+#helvec ref bcs
+#bsfcacheshadow bcs
+#tarball ref $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball bcs $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball ref24_n0 $G5_FLAGS_DIR/ref.tgz
+#tarball bcs24_n0 $G5_FLAGS_DIR/bcs.tgz
+#keep_logs ref24_n0 bcs24_n0
+#keep_lhe ref24_n0 bcs24_n0
+#summarise ref24_n0 bcs24_n0

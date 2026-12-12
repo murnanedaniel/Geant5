@@ -139,7 +139,11 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
                 hr=0; sed -n 's/^#helreuse //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && hr=1
                 # "#helvec <labels>" applies bench/generation/real/apply_helvec.py (four helicities per call, needs #helreuse).
                 hv=0; sed -n 's/^#helvec //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && hv=1
-                printf 'export G5_BORN_CACHE='"$bc"' G5_HELREUSE='"$hr"' G5_HELVEC='"$hv"'; exec bash "%s" flags "%s" "%s" "%s"\n' "$gen/gen_build_process.sh" "$fd/base" \
+                # "#bsfcache <labels>" and "#bsfcacheshadow <labels>" apply bench/generation/bsf/cache_patch.py (cache of
+                # repeated colour-linked Born calls), in cache or in shadow mode.
+                bk=0; sed -n 's/^#bsfcache //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && bk=cache
+                sed -n 's/^#bsfcacheshadow //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && bk=shadow
+                printf 'export G5_BORN_CACHE='"$bc"' G5_HELREUSE='"$hr"' G5_HELVEC='"$hv"' G5_BSFCACHE='"$bk"'; exec bash "%s" flags "%s" "%s" "%s"\n' "$gen/gen_build_process.sh" "$fd/base" \
                     "$fd/$label.tgz" "$rest" > "$fd/$label.sh"
                 ( cd "$fd" && G5_G4DATA=/tmp G5_MOUNTS="$fd" "$repo/stack/run_in_image.sh" bash "$fd/$label.sh" ) \
                     > "$res/$label.log" 2>&1 < /dev/null
