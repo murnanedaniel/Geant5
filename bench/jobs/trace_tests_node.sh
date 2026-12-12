@@ -3,7 +3,7 @@
 # step is compared with it (docs/benchmarks/step_parts.md).
 #   trace_tests_node.sh <result dir>
 # T_EVENTS golden events, one event per one-thread process, the official options, five arms:
-#   a, b     the lean step twice: every record has to be equal
+#   a, b     the lean step twice (b adds T_B_OPTS, for example --electron-manager direct): every record has to be equal
 #   energy   G5_TRACE_FAULT=energy:<T_FAULT_STEP>: the kinetic energy one ulp up after that step of each thread and particle
 #   random   one extra random number at that step
 #   lambda   the interaction lengths left of a discrete process one ulp up at that step
@@ -16,7 +16,7 @@ export G5_REPO_DIR="$here"; source "$here/bench/jobs/node_setup.sh"
 scr="$(mktemp -d "$G5_SCRATCH/trace.XXXXXX")"; N="${T_EVENTS:-24}"; K="${T_FAULT_STEP:-20000}"
 opts=(--slab-walk both --electron-manager lean --zero-field on --constant-field on --late-limit 25.5 --readout-window 25 --late-finish hit
       --em-settings deep_eb=0.3,deep_ee=0.3,deep_hb=0.3,deep_he=0.3)
-{ git -C "$here" rev-parse HEAD; git -C "$here" status --short; sha256sum "$G5_PLUGIN_PATH"/*.so; echo "events=$N fault_step=$K options=${opts[*]}"; } > "$res/code.txt"
+{ git -C "$here" rev-parse HEAD; git -C "$here" status --short; sha256sum "$G5_PLUGIN_PATH"/*.so; echo "events=$N fault_step=$K options=${opts[*]} arm_b_adds=${T_B_OPTS:-}"; } > "$res/code.txt"
 python3 - "$scr" "$G5_INPUT" "$N" "$here/bench" <<'P' || exit 1
 import sys
 sys.path.insert(0, sys.argv[4])
@@ -25,18 +25,18 @@ bench.slice_inputs([{"input": sys.argv[2], "skip": i, "events": 1, "tag": "in_%d
 P
 [ -e "$scr/in_0" ] || { mkdir -p "$scr/in_0"; ln -s "$G5_INPUT" "$scr/in_0/input.hepmc3"; }   # slice_inputs leaves out the first
 cat > "$scr/run.sh" <<'R'
-D=$1; N=$2; K=$3; shift 3
+D=$1; N=$2; K=$3; read -r -a B <<< "$4"; shift 4
 go() { local i=$1 arm=$2 f=$3; shift 3; G5_TRACE_FAULT=$f python3 $G5_REPO/stack/ddsim_golden.py --input $D/in_$i/input.hepmc3 --output $D/${arm}_$i.root \
     --events 1 --threads 1 --seed $((1001 + i)) --electron-trace $D/trace_${arm}_$i "$@" > $D/${arm}_$i.log 2>&1; rm -f $D/${arm}_$i.root; }
 for i in $(seq 0 $((N - 1))); do
-    go $i a "" "$@" & go $i b "" "$@" & go $i energy energy:$K "$@" & go $i random random:$K "$@" & go $i lambda lambda:$K "$@" &
+    go $i a "" "$@" & go $i b "" "$@" "${B[@]}" & go $i energy energy:$K "$@" & go $i random random:$K "$@" & go $i lambda lambda:$K "$@" &
 done; wait
 for i in $(seq 0 $((N - 1))); do for arm in b energy random lambda; do
     python3 $G5_REPO/bench/telemetry/compare_steps.py $D/trace_a_$i $D/trace_${arm}_$i --json $D/cmp_${arm}_$i.json > /dev/null 2>&1 &
 done; done; wait
 R
 stamp "traces: $N events, five arms"
-inimage bash "$scr/run.sh" "$scr" "$N" "$K" "${opts[@]}"
+inimage bash "$scr/run.sh" "$scr" "$N" "$K" "${T_B_OPTS:-}" "${opts[@]}"
 grep -H "G5_ELECTRON_MANAGER\|G5_TRACE\|G5_DDSIM_DONE\|G5_EM_DROP\|G5_CONSTANT_FIELD mode\|G5_SLAB_WALK [gn]" "$scr"/*.log | sed "s#$scr/##" > "$res/logs.txt"
 for f in "$scr"/a_0.log "$scr"/energy_0.log; do echo "== $f"; tail -15 "$f"; done > "$res/log_tails.txt" 2>&1
 python3 - "$scr" "$N" "$K" "$res/trace_tests.json" <<'P'
