@@ -65,18 +65,12 @@ The official build links Geant4 with `-Bsymbolic-functions`, so a preloaded libr
 
 ### Replay
 
-The first recording pool wrote 18,637 calls. The corpus holds the 10,000 of lowest priority and up to 200 calls of each smaller class, 12,404 in
-all. Three classes of hyperons had fewer recorded calls than that, 17, 20 and 22, and the corpus holds all of them. The calls of the two events
-that the design records in full went to separate files, and the selection read only the sampled ones. Those two events are therefore missing from
-the corpus, and 12 of their calls have a priority below that of the 10,000th call.
+`bench/cascade/src/replay.cpp` links the official Geant4 libraries with the same preloads. It initialises a serial run manager with FTFP_BERT and a world
+volume, walks the processes in the same way, and so has one Bertini instance per original instance, with its own de-excitation. It checks the
+manifest. For each record it restores the engine state, checks that a `put()` right after gives back every word, builds the projectile and checks its
+four-momentum bit for bit, builds the nucleus from A and Z, calls the instance, compares both hashes, and deletes the secondaries.
 
-Every call of the corpus gave the captured output, engine state and four-momentum in two orders: by priority, and shuffled. Ten new processes
-replayed 100 calls each, 1,000 of the first 10,000 in all, with the same result. By rule 2 the replay counts. In the profile runs the replay
-checked only the first of ten repetitions; the replay now checks every repetition.
-
-For each replay run, the summed CPU time of its calls is 0.48 to 0.83 of their summed time in the capture. The prediction was 0.7 to 1.0. Single
-calls vary from 0.23 to 17.5. In the capture two threads share each core, and in the replay one process runs alone on its core. We have not tested
-this explanation.
+The replay runs the corpus in its original order, shuffled, and in ten subsets of 100 in fresh processes. All three must give the captured hashes.
 
 ### Profiles
 
@@ -179,12 +173,18 @@ CPU. Both lie inside the predicted ranges.
 
 ### Replay
 
-The first recording pool wrote 18,637 calls. The corpus holds the 10,000 of lowest priority and enough calls of each smaller class to reach 200,
-12,404 in all. Every call gave the captured output, engine state and four-momentum in the original order, in a shuffle, and in ten new processes of
-100 calls each. By rule 2 the replay counts.
+The first recording pool wrote 18,637 calls. The corpus holds the 10,000 of lowest priority and up to 200 calls of each smaller class, 12,404 in
+all. Three classes of hyperons had fewer recorded calls than that, 17, 20 and 22, and the corpus holds all of them. The calls of the two events
+that the design records in full went to separate files, and the selection read only the sampled ones. Those two events are therefore missing from
+the corpus, and 12 of their calls have a priority below that of the 10,000th call.
 
-Per call the replay uses 0.48 to 0.83 of the CPU time of the capture. The prediction was 0.7 to 1.0. In the capture two threads share each core,
-and in the replay one process runs alone on its core. We have not tested this explanation.
+Every call of the corpus gave the captured output, engine state and four-momentum in two orders: by priority, and shuffled. Ten new processes
+replayed 100 calls each, 1,000 of the first 10,000 in all, with the same result. By rule 2 the replay counts. In the profile runs the replay
+checked only the first of ten repetitions; the replay now checks every repetition.
+
+For each replay run, the summed CPU time of its calls is 0.48 to 0.83 of their summed time in the capture. The prediction was 0.7 to 1.0. Single
+calls vary from 0.23 to 17.5 in these runs. In the profile run of the later job the largest ratio is 18.6. In the capture two threads share each core, and in the replay one process runs alone on its core. We have not tested
+this explanation.
 
 ### Profiles
 
@@ -193,7 +193,7 @@ The profile of the official pool does not meet its condition. Only 37% of the sa
 depends on the process. Six of the 16 processes leave about 42% of their stacks short, the other ten about 95%. We have not found the cause.
 
 The leaf of a sample needs no unwinding, so the pool still gives the mix of leaf functions in cascade code: 7,657 samples without inline frames,
-4,557 with them. The profile of the full corpus differs from it by a total variation distance of 0.20, partly because the corpus adds small classes
+4,630 with them. The profile of the full corpus differs from it by a total variation distance of 0.20, partly because the corpus adds small classes
 without weights. A second profile replays only the 10,000 calls of lowest priority, ten times on one core. They are a random sample of the calls
 outside the two events recorded in full. It ran first on a login node and then, in job
 63059903, on a compute node; this page uses the second. All 10,000 calls gave the captured hashes again.
@@ -206,14 +206,16 @@ profiles were expanded with them.
 
 The main estimate takes the replay of the 10,000 calls with inline frames and weights each sample whose leaf lies in cascade code so that the mix of
 leaf functions matches that of the official pool, also with inline frames. Other samples keep weight 1. Leaf functions of the pool that never occur
-in the replay hold 2.3% of its cascade-code samples and get no weight. Beside the main estimate are the replay without weights and the part of the
+in the replay hold 2.3% of its cascade-code samples and get no weight. Leaves in code that the rest of Geant4 shares, such as
+`G4DynamicParticle`, `G4Exp` and the particle definitions, stay out of the mix, since the pool cannot tell those samples apart from calls outside
+the cascade without unwinding. Beside the main estimate are the replay without weights and the part of the
 pool profile that unwinds. U is in node-ms per event, with W = 7.96.
 
 | Idea | Main estimate, share | Main estimate, U | Replay, U | Pool, unwound part, U | Prediction, U | Rule 1 |
 |---|---|---|---|---|---|---|
 | Speculative sampling | 0.5% | 0.04 [0.03, 0.05] | 0.02 | 0.06 | 0.3 to 1.0 | stop |
-| Parallel partner search | 47.0% | 3.74 [3.67, 3.81] | 3.87 | 3.57 | 2 to 4 | go to a test of S |
-| Inner loops on compact data | 78.5% | 6.25 [6.19, 6.31] | 6.27 | 6.09 | 2.5 to 5 | go to a test of S |
+| Parallel partner search | 46.8% | 3.73 [3.65, 3.80] | 3.87 | 3.57 | 2 to 4 | go to a test of S |
+| Inner loops on compact data | 78.2% | 6.22 [6.16, 6.28] | 6.27 | 6.09 | 2.5 to 5 | go to a test of S |
 
 The intervals of the main estimate are approximate. They count the sampling error of the shares and the difference between the two counting pools,
 and treat the weights as fixed, although they come from the finite pool profile. They also leave out the difference between the replay and the
@@ -241,7 +243,7 @@ inner loops contains the partner search, so the two ceilings do not add. The par
 
 The first version of this table matched container types in argument lists too, and excluded every method of the elementary collider from the partner
 search. The external review of the results found both, and the numbers above are from the corrected `bound.py` on the saved stacks
-(`63059903/bound_inline_v2.txt`).
+(`63059903/bound_inline_v3.txt`).
 
 ### Departures from the design
 

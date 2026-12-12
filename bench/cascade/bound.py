@@ -20,7 +20,7 @@ ENTRY = "G4CascadeInterface::ApplyYourself"
 CASCADE_CODE = re.compile(r"G4Cascad|G4NucleiModel|G4Inucl|G4ElementaryParticleCollider|G4IntraNucleiCascader|G4EquilibriumEvaporator|"
                           r"G4NonEquilibriumEvaporator|G4LorentzConvertor|G4CollisionOutput|G4BigBanger|G4Fissioner|G4ExitonConfiguration|G4CascadParticle|"
                           r"G4NumIntTwoBodyAngDst|G4TwoBodyAngularDist|G4VTwoBodyAngDst|G4ParamExpTwoBodyAngDst|G4GamP\w*AngDst|G4\w*TwoBodyAngDst|"
-                          r"G4\w*MultiBodyMomentumDst|G4VMultiBodyMomDst|G4InuclSpecialFunctions|G4NuclWatcher|G4FissionStore|G4FissionConfiguration")
+                          r"G4\w*MultiBodyMomentumDst|G4VMultiBodyMomDst|G4MultiBodyMomentumDist|G4VCascadeCollider|G4InuclSpecialFunctions|G4NuclWatcher|G4FissionStore|G4FissionConfiguration")
 SAMPLING = re.compile(r"G4CascadeFunctions<.*>::getOutgoingParticleTypes")
 PARTNER = re.compile(r"G4NucleiModel::generateInteractionPartners")
 FATE = re.compile(r"G4NucleiModel::generateParticleFate")
