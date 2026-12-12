@@ -5,7 +5,8 @@
 #   salloc -A m4958 -C cpu -q interactive -N 4 -t 04:00:00 --exclusive bench/jobs/generation_followup_job.sh \
 #       followups.plan <result dir>
 #
-# Plan format: bench/generation/followups.plan. A step is skipped when the job has less time left than the
+# Plan format: bench/generation/followups.plan. A pre-flight check of paths, variables, plan directives and the image runs
+# first and ends the job within seconds if anything is missing; on a login node: <this script> --preflight <plan>. A step is skipped when the job has less time left than the
 # step needs, so a late node never loses a finished step to the time limit.
 #SBATCH -J g5-gen-fu
 #SBATCH -o g5-gen-fu-%j.log
@@ -16,6 +17,73 @@ repo="${G5_REPO_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 gen="$repo/bench/generation"
 tarball="${G5_GEN_TARBALL:-$PSCRATCH/geant5_gen/process/ttbar_fxfx_pr8.tgz}"
 outroot="${G5_GEN_OUT:-$PSCRATCH/geant5_gen/runs}/${SLURM_JOB_ID:-nojob}"
+
+# Pre-flight, before any build: every path and variable the plan needs, so a missing one ends the job within seconds and
+# not after the builds. Plan directives the script doesn't know would be skipped without a word, so they count as errors.
+preflight() {
+    local bad=0 kinds kind label rest d tb known
+    say_bad() { echo "pre-flight: $*"; bad=1; }
+    git -C "$repo" rev-parse HEAD > /dev/null 2>&1 || say_bad "repo $repo is not a git work tree (set G5_REPO_DIR)"
+    [ -f "$gen/$plan" ] || { echo "pre-flight: plan $gen/$plan not found"; return 1; }
+    for f in "$repo/stack/run_in_image.sh" "$repo/stack/image.env" "$gen/gen_node.sh" "$gen/pdfset.env"; do
+        [ -f "$f" ] || say_bad "missing $f"
+    done
+    # PDF set of the shower, with its checksum
+    # shellcheck disable=SC1091
+    source "$gen/pdfset.env"
+    if [ -z "${G5_PDFSET_DIR:-}" ]; then say_bad "G5_PDFSET_DIR is not set (directory with $G5_PDFSET_NAME.tar.gz)"
+    elif ! echo "$G5_PDFSET_SHA256  $G5_PDFSET_DIR/$G5_PDFSET_NAME.tar.gz" | sha256sum -c --quiet - > /dev/null 2>&1; then
+        say_bad "PDF set $G5_PDFSET_DIR/$G5_PDFSET_NAME.tar.gz is missing or has another checksum"
+    fi
+    # step kinds, and the process of every step. A process built in this job ($G5_FLAGS_DIR) needs a flags or fold
+    # step of that name earlier on the same node.
+    kinds=" pack timing timing2 flags fold profile "
+    local -A built=()
+    local node need f
+    while read -r node need kind label rest; do
+        [[ "$kinds" == *" $kind "* ]] || { say_bad "unknown step kind '$kind' of $label"; continue; }
+        if [ "$kind" = fold ]; then
+            if [[ "$rest" == *'$G5_FOLD_GRIDS'* ]] && [ -z "${G5_FOLD_GRIDS:-}" ]; then say_bad "G5_FOLD_GRIDS is not set (step $label)"
+            else f="${rest/\$G5_FOLD_GRIDS/${G5_FOLD_GRIDS:-}}"; [ -e "$f" ] || say_bad "fold grids $f of $label not found"; fi
+        fi
+        local labs=("$label"); [ "$kind" = timing2 ] && labs=("${label}_a" "${label}_b")
+        for l in "${labs[@]}"; do
+            tb="$(sed -n "s|^#tarball $l ||p" "$gen/$plan" | head -1)"
+            if [ -z "$tb" ]; then
+                [ "$kind" = timing2 ] && say_bad "step $label has no #tarball line for $l"
+                [ "$kind" = timing2 ] || [ -f "$tarball" ] || say_bad "step $label has no #tarball line and the default process $tarball is missing"
+                continue
+            fi
+            if [[ "$tb" == *'$G5_FLAGS_DIR'* || "$tb" == *'${G5_FLAGS_DIR}'* ]]; then
+                d="$(basename "$tb" .tgz)"
+                [ -n "${built[$node/$d]:-}" ] || say_bad "$l on node $node uses $tb, but no earlier flags or fold step on that node builds $d"
+            else
+                tb="$(eval echo "$tb")"; [ -f "$tb" ] || say_bad "process $tb of $l not found"
+            fi
+        done
+        { [ "$kind" = flags ] || [ "$kind" = fold ]; } && built[$node/$label]=1
+    done < <(grep -vE '^\s*(#|$)' "$gen/$plan")
+    # plan directives: every "#word" line must be one this script or its steps read
+    known="$(grep -ohE "s[/|]\^#[a-z_0-9]+ " "$0" "$gen"/*.sh 2>/dev/null | sed -E 's/^s[\/|]\^#//; s/ $//' | sort -u | tr '\n' ' ')"
+    while read -r d; do
+        [[ " $known " == *" $d "* ]] || say_bad "plan directive #$d is not read by this job script (branch without it?)"
+    done < <(grep -oE '^#[a-z_0-9]+ ' "$gen/$plan" | sed 's/^#//; s/ $//' | sort -u)
+    # the image, as stack/run_in_image.sh checks it
+    # shellcheck disable=SC1091
+    source "$repo/stack/image.env"
+    local line rt="${G5_RUNTIME:-}"
+    if [ "${G5_SKIP_DIGEST_CHECK:-0}" = 1 ]; then return $bad; fi
+    if [ -z "$rt" ]; then for rt in podman-hpc podman docker; do command -v "$rt" > /dev/null 2>&1 && break; done; fi
+    command -v "$rt" > /dev/null 2>&1 || { say_bad "no container runtime ($rt)"; return 1; }
+    line="$($rt images --no-trunc --format '{{.Repository}}:{{.Tag}} {{.Digest}} {{.ID}}' 2>/dev/null \
+        | awk -v i="${G5_IMAGE_REPO}:${G5_IMAGE_TAG}" '$1 == i {print $2, $3; exit}')"
+    [ "${line%% *}" = "$G5_IMAGE_DIGEST" ] || [ "${line##*sha256:}" = "$G5_IMAGE_ID" ] || [ "${line##* }" = "$G5_IMAGE_ID" ] \
+        || say_bad "image ${G5_IMAGE_REPO}:${G5_IMAGE_TAG} not found with digest $G5_IMAGE_DIGEST on $(hostname)"
+    return $bad
+}
+if [ "${1:-}" = --preflight ]; then plan="${2:?plan}"; preflight && echo "pre-flight: ok"; exit $?; fi
+preflight || { echo "pre-flight failed, nothing was built"; exit 2; }
+echo "pre-flight: ok"
 mkdir -p "$res" "$outroot"
 end=$(date -d "$(scontrol show job "$SLURM_JOB_ID" | grep -o 'EndTime=[^ ]*' | cut -d= -f2)" +%s)
 echo "job $SLURM_JOB_ID on $SLURM_JOB_NODELIST, commit $(git -C "$repo" rev-parse HEAD), ends $(date -d @"$end" +%FT%T), results $res"
