@@ -290,15 +290,15 @@ in all 16 workers.
 | mean | | 1.18 |
 
 Rule 2 asks for at least 1 node-ms on every
-node, and this node falls 0.03 short of it, inside the repeat spread of the official pools. The decision on the rule is left to
-the project lead.
+node, and this node falls 0.03 short of it, inside the repeat spread of the official pools. The decision on the rule was left to
+the coordinator of the lab.
 
 The savings in this table come from the wall time and event count in the pool files. The summary tables round each pool first, which
 gave 0.98 for the third node and 1.19 for the mean.
 
 ## Decision
 
-The project lead accepted the change on 2026-12-12. The output with `EventsPerFile` 0 is bit-identical to the official build, and the
+The coordinator of the lab accepted the change on 2026-12-12; Daniel has not reviewed this decision. The output with `EventsPerFile` 0 is bit-identical to the official build, and the
 chunked pools save time on all three nodes. The third node misses the rule of 1 node-ms by 0.03, which is inside the spread between
 repeated official pools. The ledger row uses the mean of the three nodes, 1.18 node-ms per event, and states the range of 0.97 to 1.50.
 
