@@ -1,0 +1,65 @@
+# One charged step on an A100
+
+WP5, 12 December 2026. Can we afford the electron and positron steps in the calorimeters of the Open Data Detector?
+This is [step A](gpu_step_ceiling.md#what-a-real-physics-run-has-to-show). A step is one call to the Geant4 stepping action,
+including a call for a positron at rest.
+
+## Prediction before submission
+
+I expect 19 ns per charged step on one A100. I allow a range of 9 to 40 ns. That gives 53 million steps/s
+(range 25 to 111 million). In [job 62943697](gpu_step_ceiling.md#what-we-know-already) the estimate for a Celeritas
+charged step was 12.3 ns. I allow about half as much again for the full list of models, the state of each process
+and the handling of secondaries. The low end allows for batching independent steps without waiting for a shower to
+finish. At the high end, threads of a warp may spend much of the step waiting for a few long scattering or radiation
+samples. These are estimates.
+
+Stop at the first valid measurement above 14.3 ns. Even with photons and all other work free, the
+2.60 million charged steps per event of job 63045412 would then take more than the allowance of 9.3 ms on four A100
+(up to rounding). The threshold corresponds to 69.93 million charged steps/s per A100. For comparison,
+[job 63064978](rest_of_geant4.md#the-gpu-kill-line-again-with-what-showers-cause) gives two requirements for the
+whole shower, 88 million official steps/s per A100 with albedo on the GPU and 144 million with albedo back on the host.
+The central prediction is 60% and 37% of these rates. A charged step alone cannot establish a shower rate.
+
+## Measurement plan
+
+Record the whole shower in a CPU run of the official configuration. Check the output against the pinned plugin.
+Keep the material and cuts, placement, boundary status and safety, previous step, interaction lengths, multiple
+scattering history, true and geometric lengths and the slab walks. Include roots, descendants and tracks that return.
+
+Use the FTFP_BERT charged models with separate transportation and scattering. Include Urban and energy loss fluctuations,
+Møller and Bhabha, both bremsstrahlung branches, WentzelVI and single scattering above 100 MeV, annihilation,
+production cuts, secondary creation, the [electron drop](../decisions/0012-dropped-electrons.md),
+the [late limit](../decisions/0011-late-track-limit.md) and relocation. Use independent random streams.
+Do not use the recorded outcome to choose a process or a length.
+
+Time one step per recorded charged input in device memory. Split the sample across four A100. For each device
+warm up once and take the median of five CUDA event times over its fixed inputs. Divide the sum of the four
+medians by the total charged count. Report the individual rates too. Exclude file reads, transfers, table construction
+and detector output. Check coverage, occupancy, spills and queue traffic before a decision. Compare with the old
+partial kernel on the same inputs as a timing control only. If the cost exceeds the limit, stop before testing equality.
+
+## Rules for the physics comparison if cost passes
+
+Compare with Geant4 on the same states, separately by charge and material, in these bins.
+
+| Quantity | Separate bin | Edges for the rest |
+| :--- | :--- | :--- |
+| Kinetic energy (MeV) | At rest | 0.1, 1, 10, 100, 1000 |
+| Safety (mm) | Boundary | 0.001, 0.1, 1 |
+
+
+Use the limiting process fractions, stopping probability, mean true and geometric length, energy loss, deflection,
+lateral displacement, secondary counts by species and secondary energy spectra in the same energy bands.
+For continuous quantities also compare cumulative fractions at the deciles of an independent CPU calibration sample.
+Compare mean, p99 and p99.9 of the random draw count by charge. Job 63045412 gave means of 15.4 for electrons
+and 18.1 for positrons.
+
+For each quantity use the relative shift from the CPU value and two standard errors from resampling paired events.
+Report sample sizes, errors and the probability of resolving equality for zero shift under a normal approximation.
+With SE in fractional units the probability is `max(0, 2 Φ(0.001 / SE − 2) − 1)`.
+Require at least 100 independent events and 10,000 observations per bin. Require 100 observations in each tail tested. Mark smaller bins, zero denominators and
+indeterminate errors unresolved. Pass only if the entire interval is inside ±0.1%. An interval wholly outside
+fails. All other intervals are unresolved. Keep all bins in the report. An unresolved result cannot establish equality.
+
+Step comparisons alone cannot establish downstream agreement. Require the same interval test for every
+[downstream quantity](physics_gate.md) in paired full events under [decision 0005](../decisions/0005-physics-gate-design.md).
