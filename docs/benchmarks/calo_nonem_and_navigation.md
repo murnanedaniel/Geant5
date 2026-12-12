@@ -88,8 +88,8 @@ The largest parts by particle:
 The share depends on the definition. Counting whole stacks under a transport frame gives 25.5% of the calorimeter e- and e+ samples. The
 [step parts](step_parts.md) page gives 18.9%: it sorts by a frame in the stack first and then by the innermost function, so allocation, maths
 and table lookups that transport calls go to other groups, and so do some transportation frames and touchable getters. The script of that page
-as checked in gives 15.8% on the same file; its pattern for the electron manager frame has one escape too many, and 18.9% comes back with it
-removed.
+as checked in gives 15.8% on the same file; its pattern for frames in an anonymous namespace has one escape too many, and 18.9% comes back
+with it removed.
 
 For the run without calorimeter EM, an estimate with the same cost of navigation per step everywhere gave about 3.5 node-ms of navigation and
 field for calorimeter non-EM. The context pass gives 2.0 in the official run, and 3.1 when the step lengths of the neutron processes inside
@@ -103,7 +103,7 @@ in photon walks, and three pairs resolved no saving. By frame (`bench/telemetry/
 | Part | node-ms | Where |
 |---|---|---|
 | walk, step lengths of the processes | 1.55 | ECal: `G4GammaGeneralProcess` 1.41 with its cross sections, `G4UserSpecialCuts` 0.14 |
-| walk, geometry | 3.18 | ECal 2.91, HCal 0.27: the loop of the walk 1.24, touchable and volume getters, translations, slab distances, the touchable at the end of a walk |
+| slab walk manager, geometry | 3.18 | ECal 2.91, HCal 0.27: the loop of the walk 1.24, touchable and volume getters, translations, slab distances, the touchable at the end of a walk; 1.11 of it outside the frame of the walk |
 | Geant4 steps, step to boundary | 0.91 | HCal 0.51, ECal 0.41 |
 | Geant4 steps, locate after the step | 0.75 | HCal 0.54, ECal 0.21 |
 | Geant4 steps, other | 0.22 | transport along the step, touchable getters |
@@ -119,12 +119,13 @@ How much of the 1.55 the jump could save, from the fenced timing of the [slab ju
 | `G4UserSpecialCuts` | 89 | 85 | 64% |
 
 So the replaced calls hold about half of the call time, about 0.77 node-ms here. The arithmetic that replaces them takes 20% to 30% of a predicted call in
-the same timing, which leaves at most about 0.6 node-ms. The three pairs measured a gain of 0.13 ± 0.19 node-ms, 0.15% of the loop.
+the same timing, which leaves about 0.6 node-ms, from fenced times. The three pairs measured a gain of 0.13 ± 0.19 node-ms, 0.15% of the loop.
 The two differ by about 2.5 standard errors. The replacement may cost more than its fenced arithmetic, for example through the cache per walk
 and the flags per slab, or the pairs fell low; this analysis cannot tell which.
 
-The fenced timer gave 4.48 node-ms for all process calls in walks. This profile gives 2.65 for the same calls (photons 1.55, neutrons 1.10).
-The ratio of 1.7 agrees with what the [fence microbenchmark](slab_jump.md#what-the-fenced-timer-does-to-short-calls) shows for short calls.
+The fenced timer gave 4.48 node-ms for all process calls in walks. This profile gives 2.66 for the same calls (photons 1.55, neutrons 1.10).
+The ratio of 1.7 is of the size the [fence microbenchmark](slab_jump.md#what-the-fenced-timer-does-to-short-calls) shows for short calls;
+the microbenchmark does not measure the penalty in the simulation.
 
 ## Exact navigation targets
 
@@ -136,31 +137,39 @@ From the frame split of e- and e+ (8.63 node-ms in the calorimeters), photons an
 | locate after the step | 1.43 | 0.75 | 0.23 |
 | safety | 1.13 | 0 | 0 |
 | step to boundary | 0.78 | 0.91 | 0.17 |
-| walk, geometry | 0 | 3.18 | 0.73 |
+| slab walk manager, geometry | 0 | 3.18 | 0.73 |
 
 1. The propagator in zero field, for e- and e+ in the calorimeters: at most 3.34 node-ms. The zero-field driver keeps the propagator,
    its locator and its copies of the track state. Of the 4.30 in these frames, 0.95 is the navigator and the solids, which a straight step
-   still needs. The [zero-field study](zero_field_steps.md) counted at most 2.4% of the event loop, about 2 node-ms, by innermost function
-   over all regions, so the limit lies between the two counts. `G4PropagatorInField::ComputeStep` is not virtual, so this needs a patch
-   in our Geant4 build, and the state kept for short and zero steps has to stay the same.
-2. The locate after a boundary in the calorimeters, for all particles: at most 2.41 node-ms, the locate row of the table above.
-   Between two slices of an ECal or HCal stack, the next volume follows from the stack. The walk already relies on this, and at the end of each
-   walk it checks its volume against the one Geant4 locates. `G4TransportationManager` accepts another navigator, so this needs no patch in
-   Geant4. The risk is the internal state of the navigator after the locate, which a shadow comparison must cover.
+   still needs; 1.39 of the rest is the zero-field driver itself. The [zero-field study](zero_field_steps.md) gave at most 2.4% of the event
+   loop, about 2 node-ms, by innermost function over all zero-field volumes. Both are upper estimates with different counting.
+   `G4PropagatorInField::ComputeStep` is not virtual, so this needs a patch in our Geant4 build, and the state kept for short and zero
+   steps has to stay the same.
+2. The relocation after a step in the calorimeters: at most 2.40 node-ms, the locate row of the table above. That row also holds 0.30 of
+   relocation within a volume and the start of tracks, so the part after a boundary is smaller; this profile does not separate it. Between
+   two slices of an ECal or HCal stack, the next volume should follow from the stack. The [shadow test of the e- and e+ step](electron_step.md#shadow-test-result)
+   found 10,712 of 102.1 million exits through a plane where the volume behind it was not the neighbour of the table, 10,309 of them
+   outside the expected classes, with the cause unknown. An exact version needs that cause first. `G4TransportationManager` accepts another
+   navigator, so the code needs no patch in Geant4; the internal state of the navigator after the locate also has to match.
 
 Why these should not end as the slab jump did:
 
 - Their limits come from unfenced samples of whole frames. The bound of the slab jump came from a fenced timer, which gave 1.7 times the
-  sampled time for the same calls.
-- They take out whole calls. The slab jump put arithmetic in place of each call, at 20% to 30% of its cost.
-- The first has a timing beside it: the null field, which skips the propagator in these volumes, saved 5.6 ± 0.7% of the node time on top of
-  the zero-field driver in paired short runs ([field and navigation](field_navigation.md), job 62949489). The null field changes the output,
-  so that number is an upper reference for the first target. The second has no timing beside it.
+  sampled time for the same calls. Unfenced samples still give upper limits: a change can save less than the time it removes.
+- Both are meant to take out whole calls, while the slab jump put arithmetic in place of each call, at 20% to 30% of its cost. Whether a
+  design can do that with the same bits is open for both.
+- The first has a related timing: the null field saved 5.6 ± 0.7% of the node time on top of the zero-field driver in paired short runs
+  ([field and navigation](field_navigation.md), job 62949489). That covers all charged particles in the calorimeters and the muon system,
+  with changed output and earlier options, so it bounds nothing here; it shows that the propagator in zero field is time a whole run can
+  lose. The second has no timing beside it.
 - The number of pairs should follow from the lower end of the estimate. With the scatter of 0.38% between pairs of the slab jump, a saving
   of 0.5 node-ms (0.6% of the loop) needs about four pairs to stand at three standard errors; the slab jump had three.
+- Both arms of such a timing have to be built at the paths of the compiler profile. A plugin built at another path lost the profile in its
+  hottest functions and ran 2.5% slower with the same output (job 63066576), which is larger than either saving.
 
-The walk geometry of photons (3.18) is larger than either limit. Most of it is the stock slab distances, the getters the processes need and
-the update of the track in each slab, which the processes read. No part of it was sized here.
+The geometry part of photons in the slab walk manager (3.18) is close to the first limit. Of it, 1.11 has no frame of the walk itself:
+the start of the track and transportation calls of the manager. Most of the rest is the stock slab distances, getters and the update of
+the track in each slab, which the processes read. No part of it was sized here.
 
 ## Limits
 
@@ -170,7 +179,7 @@ the update of the track in each slab, which the processes read. No part of it wa
 - The tag of a sample is the subdetector of the step's start point, written at the end of the step before. A step that crosses into another
   subdetector is charged to the first.
 - Field time includes the navigation that field propagation calls to find the crossing of a boundary.
-- The stepping action that writes the tags is not in the official run; its 38,775 samples (2.0%) are left in the total and out of
+- The stepping action that writes the tags is not in the official run; its 38,770 unwound samples (2.0%) are left in the total and out of
   navigation. The 80 node-ms scale assumes that the 2.6% of samples with a cut stack are spread like the others.
 - The scale of 80 node-ms is the event loop of the official figure at that time (83.6).
 

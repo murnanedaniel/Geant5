@@ -6,7 +6,8 @@
 A sample counts if nav_regions.py would call it navigation or field, or if it is a step length of a process inside the slab walk
 (nav_regions.py counts those as rest). It goes to the first part that matches:
   walk, process step lengths   a process frame under G5SlabWalkManager::walk: what the slab jump replaced in part
-  walk, geometry               the rest under the slab walk manager: slab distances, translations, the touchable at the end of a walk
+  walk, geometry               the rest under the slab walk manager, outside a Geant4 step: the walk, and the start of the track and
+                               transportation calls made by the manager
   safety                       ComputeSafety, the safety helper
   locate                       relocation after a step: Transportation::PostStepDoIt, LocateGlobalPoint*, the start of a step or track
   propagator                   field propagation, here mostly the zero-field driver in the calorimeters
