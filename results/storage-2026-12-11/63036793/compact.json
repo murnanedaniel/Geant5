@@ -1,0 +1,6701 @@
+{
+"level": 9,
+"procs": 32,
+"wall_s": 186.26746225357056,
+"files": 660,
+"tables": {
+"reco/calo_cells": {
+"files": 66,
+"rows": 65536,
+"on_disk": 58117881002,
+"published_write": 58073688926,
+"compact": 45932416543,
+"cpu_published": 605.023859158,
+"cpu_compact": 1745.1192332910002
+},
+"truth/particles": {
+"files": 66,
+"rows": 65536,
+"on_disk": 30469402359,
+"published_write": 30114050433,
+"compact": 22610349063,
+"cpu_published": 350.2795500599998,
+"cpu_compact": 890.2824751480005
+},
+"reco/tracker_hits": {
+"files": 66,
+"rows": 65536,
+"on_disk": 11881773058,
+"published_write": 11629214754,
+"compact": 9028836293,
+"cpu_published": 147.1426372350001,
+"cpu_compact": 415.2550318339998
+},
+"truth/tracker_simhits": {
+"files": 66,
+"rows": 65536,
+"on_disk": 10495310626,
+"published_write": 10170087009,
+"compact": 8820958652,
+"cpu_published": 82.31721614699984,
+"cpu_compact": 179.90919133299997
+},
+"reco/calo_clusters": {
+"files": 66,
+"rows": 65536,
+"on_disk": 10322758779,
+"published_write": 10309099138,
+"compact": 6162100935,
+"cpu_published": 109.10513119600009,
+"cpu_compact": 401.48088593099976
+},
+"truth/generator_particles": {
+"files": 66,
+"rows": 65536,
+"on_disk": 757028482,
+"published_write": 759804149,
+"compact": 445202780,
+"cpu_published": 20.38689224799998,
+"cpu_compact": 40.46243444499993
+},
+"reco/tracks": {
+"files": 66,
+"rows": 65536,
+"on_disk": 652125860,
+"published_write": 653744820,
+"compact": 446463457,
+"cpu_published": 9.54165185100021,
+"cpu_compact": 13.22486169900003
+},
+"reco/truth_tracks": {
+"files": 66,
+"rows": 65536,
+"on_disk": 524746841,
+"published_write": 527426988,
+"compact": 359225443,
+"cpu_published": 7.767309039000054,
+"cpu_compact": 10.802586214000144
+},
+"reco/pfos": {
+"files": 66,
+"rows": 65536,
+"on_disk": 457360471,
+"published_write": 464069499,
+"compact": 277566056,
+"cpu_published": 8.719547895999881,
+"cpu_compact": 5.8255604500001255
+},
+"reco/vertices": {
+"files": 66,
+"rows": 65536,
+"on_disk": 30932529,
+"published_write": 30650222,
+"compact": 18944857,
+"cpu_published": 0.7783580039998697,
+"cpu_compact": 0.925428007999983
+}
+},
+"bad": [],
+"per_file": [
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 892410729,
+"published_write": 890280198,
+"compact": 703428462,
+"cpu_published": 9.583166124000002,
+"cpu_compact": 28.567962946999998,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 892316864,
+"published_write": 891074668,
+"compact": 704466860,
+"cpu_published": 7.604589508,
+"cpu_compact": 25.193046651000003,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 891827385,
+"published_write": 890188751,
+"compact": 703248309,
+"cpu_published": 8.644183011000003,
+"cpu_compact": 26.038673099,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 891459316,
+"published_write": 890326340,
+"compact": 703217336,
+"cpu_published": 7.671536972000002,
+"cpu_compact": 26.763392578,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 890765171,
+"published_write": 890158918,
+"compact": 703202440,
+"cpu_published": 8.884838312,
+"cpu_compact": 27.819874963000004,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 890685364,
+"published_write": 888462110,
+"compact": 702149547,
+"cpu_published": 8.444605315999997,
+"cpu_compact": 25.425293534,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 890679481,
+"published_write": 888222579,
+"compact": 701651709,
+"cpu_published": 8.24438391,
+"cpu_compact": 26.218270066,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 890428963,
+"published_write": 889937561,
+"compact": 702621131,
+"cpu_published": 8.599041023000002,
+"cpu_compact": 26.961970249,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 889984497,
+"published_write": 887714512,
+"compact": 701426473,
+"cpu_published": 8.94851988,
+"cpu_compact": 27.432011693,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 889728051,
+"published_write": 888441282,
+"compact": 702233646,
+"cpu_published": 9.554639458999997,
+"cpu_compact": 27.587552195,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 889706327,
+"published_write": 889125369,
+"compact": 702704681,
+"cpu_published": 8.661536842,
+"cpu_compact": 25.762365567,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 889662181,
+"published_write": 887705832,
+"compact": 701297608,
+"cpu_published": 8.421882242999999,
+"cpu_compact": 26.637346893999997,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 889571330,
+"published_write": 888714015,
+"compact": 701963323,
+"cpu_published": 10.093514182,
+"cpu_compact": 29.261801996000003,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 889446591,
+"published_write": 888185397,
+"compact": 701837627,
+"cpu_published": 9.833999244000005,
+"cpu_compact": 28.672161105999997,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 889442797,
+"published_write": 890176910,
+"compact": 703603330,
+"cpu_published": 10.389337122,
+"cpu_compact": 27.716152246,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 889310679,
+"published_write": 886726715,
+"compact": 700708908,
+"cpu_published": 8.118282696000001,
+"cpu_compact": 25.635028585999997,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 889151255,
+"published_write": 887262664,
+"compact": 700616968,
+"cpu_published": 10.724005918,
+"cpu_compact": 28.972865214,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 889031062,
+"published_write": 887767010,
+"compact": 700944666,
+"cpu_published": 9.210315678999997,
+"cpu_compact": 27.060840037000002,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 888912371,
+"published_write": 888142978,
+"compact": 702054800,
+"cpu_published": 7.7420539139999995,
+"cpu_compact": 25.052435882000005,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 888782823,
+"published_write": 888895182,
+"compact": 702123181,
+"cpu_published": 8.319667827,
+"cpu_compact": 25.747410501,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 888597189,
+"published_write": 888647061,
+"compact": 702202296,
+"cpu_published": 8.939266885999999,
+"cpu_compact": 27.626784273000002,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 888236359,
+"published_write": 885910750,
+"compact": 699575219,
+"cpu_published": 8.702890537000002,
+"cpu_compact": 27.928920632999997,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 887843535,
+"published_write": 886419563,
+"compact": 700069586,
+"cpu_published": 8.580513763999999,
+"cpu_compact": 27.389426389999997,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 887688635,
+"published_write": 887285556,
+"compact": 701291849,
+"cpu_published": 8.528951409999998,
+"cpu_compact": 25.860021348000004,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 887612417,
+"published_write": 887008712,
+"compact": 700718655,
+"cpu_published": 8.393386625000002,
+"cpu_compact": 25.964235615,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 887499980,
+"published_write": 886905114,
+"compact": 700932603,
+"cpu_published": 8.47839007,
+"cpu_compact": 25.538186349000004,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 887081311,
+"published_write": 886724309,
+"compact": 700880142,
+"cpu_published": 10.08738413,
+"cpu_compact": 26.497759412999997,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 886994566,
+"published_write": 887668805,
+"compact": 702047906,
+"cpu_published": 9.080939986999997,
+"cpu_compact": 26.796761088000004,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 886970931,
+"published_write": 885639046,
+"compact": 699956140,
+"cpu_published": 8.275597023,
+"cpu_compact": 25.72001755,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 886968712,
+"published_write": 886805693,
+"compact": 700813225,
+"cpu_published": 9.254575976000002,
+"cpu_compact": 26.146261294,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 886753807,
+"published_write": 887282275,
+"compact": 701015436,
+"cpu_published": 9.335899057000002,
+"cpu_compact": 25.551785455,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 886730450,
+"published_write": 886730450,
+"compact": 700731355,
+"cpu_published": 7.351646822999999,
+"cpu_compact": 27.581827205,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 886670792,
+"published_write": 886887992,
+"compact": 702698589,
+"cpu_published": 10.624329003,
+"cpu_compact": 25.826618366000005,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 886618037,
+"published_write": 887211935,
+"compact": 702283851,
+"cpu_published": 10.08658630299999,
+"cpu_compact": 25.914765926,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 886617014,
+"published_write": 887156171,
+"compact": 701059724,
+"cpu_published": 11.606360185,
+"cpu_compact": 27.272762944999997,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 886522737,
+"published_write": 886149653,
+"compact": 700602087,
+"cpu_published": 10.791931222000002,
+"cpu_compact": 26.954870801,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 886481805,
+"published_write": 882539617,
+"compact": 701029800,
+"cpu_published": 9.962762751,
+"cpu_compact": 24.860644597999993,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 886408043,
+"published_write": 886985939,
+"compact": 700602615,
+"cpu_published": 8.198089498000002,
+"cpu_compact": 24.944763764,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 886369058,
+"published_write": 886726551,
+"compact": 700842006,
+"cpu_published": 10.035685755999992,
+"cpu_compact": 25.281621451000007,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 886314263,
+"published_write": 884306000,
+"compact": 698422622,
+"cpu_published": 10.580907748000001,
+"cpu_compact": 26.030401016,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 886018967,
+"published_write": 884370237,
+"compact": 698657398,
+"cpu_published": 9.007082968000006,
+"cpu_compact": 26.143395202999997,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 885966401,
+"published_write": 884986715,
+"compact": 698971380,
+"cpu_published": 9.108052490000006,
+"cpu_compact": 26.209664192000005,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 885837544,
+"published_write": 885837544,
+"compact": 699280443,
+"cpu_published": 9.729626045000003,
+"cpu_compact": 27.002276425000005,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 885728770,
+"published_write": 885634727,
+"compact": 700193261,
+"cpu_published": 9.374506921999995,
+"cpu_compact": 25.750246657000005,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 885662098,
+"published_write": 885115068,
+"compact": 699703141,
+"cpu_published": 9.234600171000011,
+"cpu_compact": 25.92602583,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 885434334,
+"published_write": 886235723,
+"compact": 699684133,
+"cpu_published": 8.648298610000012,
+"cpu_compact": 25.104220644999998,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 885327195,
+"published_write": 884797407,
+"compact": 698782965,
+"cpu_published": 9.311867319000001,
+"cpu_compact": 27.546360476000004,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 885311125,
+"published_write": 884752442,
+"compact": 698799994,
+"cpu_published": 10.49387615500001,
+"cpu_compact": 28.210409568000003,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 885276569,
+"published_write": 885721308,
+"compact": 700312943,
+"cpu_published": 9.290093594000012,
+"cpu_compact": 27.319534865999998,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 885146523,
+"published_write": 882635163,
+"compact": 698722957,
+"cpu_published": 9.657766953999996,
+"cpu_compact": 25.715965944000004,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 885069942,
+"published_write": 885322746,
+"compact": 699950734,
+"cpu_published": 9.194932245999993,
+"cpu_compact": 27.054343195,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 885036745,
+"published_write": 885286896,
+"compact": 700057167,
+"cpu_published": 9.050627574000004,
+"cpu_compact": 25.618128362000007,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 885009205,
+"published_write": 884539921,
+"compact": 699206899,
+"cpu_published": 8.727404152000005,
+"cpu_compact": 25.850478687999995,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 884742856,
+"published_write": 885380482,
+"compact": 699706882,
+"cpu_published": 9.286831859999992,
+"cpu_compact": 26.162808892,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 884694019,
+"published_write": 885232291,
+"compact": 699298243,
+"cpu_published": 8.435886867999997,
+"cpu_compact": 26.999111225000007,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 884485267,
+"published_write": 884832952,
+"compact": 699381977,
+"cpu_published": 9.700384643999996,
+"cpu_compact": 27.273697822999992,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 884163320,
+"published_write": 884840933,
+"compact": 698697398,
+"cpu_published": 9.032578291999997,
+"cpu_compact": 26.07191759700001,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 883936681,
+"published_write": 884364427,
+"compact": 703279107,
+"cpu_published": 10.610076636000002,
+"cpu_compact": 27.651917822,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 883666767,
+"published_write": 883536327,
+"compact": 698108331,
+"cpu_published": 8.032713236999996,
+"cpu_compact": 25.468502897999997,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 882572697,
+"published_write": 882230696,
+"compact": 700156730,
+"cpu_published": 9.488817849,
+"cpu_compact": 28.027841261000006,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 879956976,
+"published_write": 877167319,
+"compact": 699153539,
+"cpu_published": 8.522196018999992,
+"cpu_compact": 26.260850257,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 879927124,
+"published_write": 879890991,
+"compact": 700421714,
+"cpu_published": 9.494044407999993,
+"cpu_compact": 27.892561672,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 879525409,
+"published_write": 878334903,
+"compact": 701492034,
+"cpu_published": 10.030593074999999,
+"cpu_compact": 27.330095551,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 878514794,
+"published_write": 878642488,
+"compact": 698093424,
+"cpu_published": 9.052720113999996,
+"cpu_compact": 26.15162319000001,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 1000,
+"on_disk": 875959114,
+"published_write": 874871355,
+"compact": 699226194,
+"cpu_published": 11.383520226000002,
+"cpu_compact": 27.549518409,
+"bad": []
+},
+{
+"table": "reco/calo_cells",
+"rows": 536,
+"on_disk": 480627682,
+"published_write": 480627682,
+"compact": 379800844,
+"cpu_published": 6.534566794,
+"cpu_compact": 14.612845158999988,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 470852966,
+"published_write": 465568339,
+"compact": 350618448,
+"cpu_published": 6.112265678,
+"cpu_compact": 13.007422321000007,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 469692302,
+"published_write": 464283840,
+"compact": 350454539,
+"cpu_published": 5.993055516999988,
+"cpu_compact": 12.853998364000006,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 468946404,
+"published_write": 462327277,
+"compact": 347824452,
+"cpu_published": 5.492057842999998,
+"cpu_compact": 12.683330345000002,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 468866687,
+"published_write": 463255698,
+"compact": 347934469,
+"cpu_published": 6.035619081000021,
+"cpu_compact": 12.810138395999985,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 468852072,
+"published_write": 461858173,
+"compact": 346764459,
+"cpu_published": 6.1076908790000175,
+"cpu_compact": 13.512765721999983,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 468456072,
+"published_write": 461932733,
+"compact": 346893174,
+"cpu_published": 5.854345620000004,
+"cpu_compact": 13.312988655999987,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 467525749,
+"published_write": 461000315,
+"compact": 346556151,
+"cpu_published": 5.7254692330000125,
+"cpu_compact": 12.951850532999998,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 467489619,
+"published_write": 460744665,
+"compact": 345889023,
+"cpu_published": 5.586213361999995,
+"cpu_compact": 12.922069944000015,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 467170265,
+"published_write": 460830362,
+"compact": 346174989,
+"cpu_published": 5.992780909999993,
+"cpu_compact": 13.389459248999998,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 467117011,
+"published_write": 461913732,
+"compact": 346790329,
+"cpu_published": 5.657727849999986,
+"cpu_compact": 13.075044665000007,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 466820294,
+"published_write": 461487191,
+"compact": 346642572,
+"cpu_published": 6.31786108,
+"cpu_compact": 13.471932038999995,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 466789792,
+"published_write": 462027747,
+"compact": 346644082,
+"cpu_published": 5.213430320999976,
+"cpu_compact": 13.01827265,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 466629782,
+"published_write": 460163988,
+"compact": 345477760,
+"cpu_published": 4.740856218999994,
+"cpu_compact": 12.610756189,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 466468605,
+"published_write": 459653718,
+"compact": 348088136,
+"cpu_published": 4.948431507000009,
+"cpu_compact": 14.286692297999991,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 466461402,
+"published_write": 460560449,
+"compact": 345796698,
+"cpu_published": 5.144286603000012,
+"cpu_compact": 13.633500980000008,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 466288563,
+"published_write": 461270131,
+"compact": 345851867,
+"cpu_published": 5.185737953,
+"cpu_compact": 14.35840986400001,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 466030745,
+"published_write": 459104352,
+"compact": 344774484,
+"cpu_published": 5.227166428000004,
+"cpu_compact": 13.757879860000003,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 465931676,
+"published_write": 460687696,
+"compact": 345682414,
+"cpu_published": 5.361263482999988,
+"cpu_compact": 13.795590871999991,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 465697047,
+"published_write": 460331371,
+"compact": 345300409,
+"cpu_published": 4.860434577000007,
+"cpu_compact": 13.052311137000004,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 465680190,
+"published_write": 460410828,
+"compact": 345507714,
+"cpu_published": 4.678610230000004,
+"cpu_compact": 13.425321351999997,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 465676648,
+"published_write": 459207305,
+"compact": 344776772,
+"cpu_published": 4.913328838000012,
+"cpu_compact": 13.249643966000008,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 465630595,
+"published_write": 460433375,
+"compact": 345411837,
+"cpu_published": 5.018735609000004,
+"cpu_compact": 14.07381906500001,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 465620042,
+"published_write": 459074735,
+"compact": 344909241,
+"cpu_published": 5.212383880000004,
+"cpu_compact": 13.980308985000022,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 465585316,
+"published_write": 460070128,
+"compact": 345661373,
+"cpu_published": 5.039249549000004,
+"cpu_compact": 13.74688050399999,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 465500081,
+"published_write": 459376832,
+"compact": 344867161,
+"cpu_published": 5.372327846000019,
+"cpu_compact": 14.831782927999996,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 465388548,
+"published_write": 459164322,
+"compact": 345053996,
+"cpu_published": 4.638951206999991,
+"cpu_compact": 16.322697411000007,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 465303283,
+"published_write": 458614208,
+"compact": 344222482,
+"cpu_published": 4.70690789599999,
+"cpu_compact": 14.000872003000012,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 465218371,
+"published_write": 459957501,
+"compact": 344997940,
+"cpu_published": 5.146297506999986,
+"cpu_compact": 13.818011691999999,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 465023249,
+"published_write": 459011510,
+"compact": 344508279,
+"cpu_published": 5.015673356000008,
+"cpu_compact": 14.030368390999996,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 464898425,
+"published_write": 458899494,
+"compact": 344571143,
+"cpu_published": 4.7350585579999915,
+"cpu_compact": 15.530604447000002,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 464880286,
+"published_write": 458600045,
+"compact": 344095789,
+"cpu_published": 5.838791602000015,
+"cpu_compact": 13.00480720600001,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 464761267,
+"published_write": 459566727,
+"compact": 345242509,
+"cpu_published": 5.596004764999975,
+"cpu_compact": 12.93199377900001,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 464754644,
+"published_write": 459550200,
+"compact": 345165521,
+"cpu_published": 6.330452538999992,
+"cpu_compact": 13.016553125000002,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 464722459,
+"published_write": 459292703,
+"compact": 344288337,
+"cpu_published": 5.957690969999987,
+"cpu_compact": 13.383867970000011,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 464695403,
+"published_write": 458596935,
+"compact": 343603102,
+"cpu_published": 5.98084806,
+"cpu_compact": 13.015940660999973,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 464683461,
+"published_write": 459895174,
+"compact": 345443630,
+"cpu_published": 6.076007500999992,
+"cpu_compact": 13.433453528000001,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 464603464,
+"published_write": 459315924,
+"compact": 344515384,
+"cpu_published": 6.204631256999988,
+"cpu_compact": 13.505852886000014,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 464594770,
+"published_write": 460643005,
+"compact": 345918135,
+"cpu_published": 5.719952029000012,
+"cpu_compact": 13.253416596999983,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 464583805,
+"published_write": 459262970,
+"compact": 344901291,
+"cpu_published": 5.197530638000018,
+"cpu_compact": 12.894895467999987,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 464553491,
+"published_write": 459007019,
+"compact": 344391468,
+"cpu_published": 5.425564082999983,
+"cpu_compact": 13.073222962000017,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 464356448,
+"published_write": 457646069,
+"compact": 343555706,
+"cpu_published": 5.8962251140000035,
+"cpu_compact": 13.429155329999986,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 464341173,
+"published_write": 459270251,
+"compact": 344701925,
+"cpu_published": 5.646322405999996,
+"cpu_compact": 13.34386983600001,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 464224138,
+"published_write": 459053083,
+"compact": 344653350,
+"cpu_published": 5.3042452850000075,
+"cpu_compact": 13.468949466999987,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 464166009,
+"published_write": 458447821,
+"compact": 344345153,
+"cpu_published": 5.523417133999999,
+"cpu_compact": 13.731182097999977,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 464083189,
+"published_write": 458997408,
+"compact": 344784403,
+"cpu_published": 5.886309836999999,
+"cpu_compact": 13.30136030700001,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 463908400,
+"published_write": 457398249,
+"compact": 343569857,
+"cpu_published": 5.6130015979999826,
+"cpu_compact": 13.971519431000019,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 463682577,
+"published_write": 457444754,
+"compact": 343387977,
+"cpu_published": 4.957959606999992,
+"cpu_compact": 13.365473992999995,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 463673589,
+"published_write": 457676543,
+"compact": 343344774,
+"cpu_published": 5.35047580600002,
+"cpu_compact": 13.47609627,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 463629851,
+"published_write": 458095398,
+"compact": 343973370,
+"cpu_published": 5.417215466999977,
+"cpu_compact": 14.074006785000023,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 463586862,
+"published_write": 457777193,
+"compact": 343459117,
+"cpu_published": 5.011928081999997,
+"cpu_compact": 13.152495554000012,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 463422397,
+"published_write": 457531302,
+"compact": 343576014,
+"cpu_published": 5.463111053999995,
+"cpu_compact": 14.226913292000006,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 463210079,
+"published_write": 456381896,
+"compact": 342752144,
+"cpu_published": 4.8425167380000005,
+"cpu_compact": 13.206025161000014,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 463200028,
+"published_write": 457861970,
+"compact": 343768797,
+"cpu_published": 5.583975113999998,
+"cpu_compact": 13.349311631999996,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 463189123,
+"published_write": 457886263,
+"compact": 343298453,
+"cpu_published": 5.368153701000011,
+"cpu_compact": 13.54355855099999,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 463054779,
+"published_write": 456391902,
+"compact": 342223038,
+"cpu_published": 5.07273179500001,
+"cpu_compact": 13.575970976999997,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 463043749,
+"published_write": 456356746,
+"compact": 342520616,
+"cpu_published": 4.620310956999987,
+"cpu_compact": 13.96138753400001,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 463001228,
+"published_write": 458000403,
+"compact": 343814406,
+"cpu_published": 4.547180369999978,
+"cpu_compact": 13.622263025000024,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 462622967,
+"published_write": 461189339,
+"compact": 346537108,
+"cpu_published": 4.9478982709999855,
+"cpu_compact": 15.125373732000014,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 462358184,
+"published_write": 457449274,
+"compact": 343546444,
+"cpu_published": 4.4328601539999966,
+"cpu_compact": 13.544133826000007,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 462272222,
+"published_write": 457131236,
+"compact": 342806610,
+"cpu_published": 4.292086331999997,
+"cpu_compact": 14.790143958000016,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 462028187,
+"published_write": 455745314,
+"compact": 342092257,
+"cpu_published": 4.725724331000009,
+"cpu_compact": 14.617145332999996,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 461784625,
+"published_write": 456574973,
+"compact": 342640105,
+"cpu_published": 5.0389358589999915,
+"cpu_compact": 13.363514229000003,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 460964388,
+"published_write": 460964388,
+"compact": 346103385,
+"cpu_published": 4.6877174459999935,
+"cpu_compact": 13.000481779000012,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 459389632,
+"published_write": 459389632,
+"compact": 345297582,
+"cpu_published": 5.458745391000008,
+"cpu_compact": 13.673499574999994,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 1000,
+"on_disk": 459312102,
+"published_write": 457984727,
+"compact": 342954454,
+"cpu_published": 5.109398018000007,
+"cpu_compact": 13.241306627,
+"bad": []
+},
+{
+"table": "truth/particles",
+"rows": 536,
+"on_disk": 248451582,
+"published_write": 248451582,
+"compact": 184430459,
+"cpu_published": 3.119412129000011,
+"cpu_compact": 7.098607835999985,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 183095193,
+"published_write": 178834049,
+"compact": 138635262,
+"cpu_published": 2.207688647999987,
+"cpu_compact": 6.2431051780000075,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 182984297,
+"published_write": 178555985,
+"compact": 138621415,
+"cpu_published": 2.4607333369999935,
+"cpu_compact": 6.362990703000008,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 182978187,
+"published_write": 178651440,
+"compact": 138429121,
+"cpu_published": 2.49894046,
+"cpu_compact": 6.213439129000022,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 182852976,
+"published_write": 178638215,
+"compact": 138529718,
+"cpu_published": 2.4059993650000138,
+"cpu_compact": 6.179205489999987,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 182850021,
+"published_write": 178351512,
+"compact": 138624202,
+"cpu_published": 2.401012095000027,
+"cpu_compact": 6.212862401999985,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 182809687,
+"published_write": 178393629,
+"compact": 138486096,
+"cpu_published": 2.281868591999995,
+"cpu_compact": 6.311899796000006,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 182690173,
+"published_write": 178050855,
+"compact": 138454987,
+"cpu_published": 2.2232586110000057,
+"cpu_compact": 6.122239758999996,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 182657989,
+"published_write": 178236242,
+"compact": 138512890,
+"cpu_published": 2.337961175999993,
+"cpu_compact": 6.12440234799999,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 182629742,
+"published_write": 178053898,
+"compact": 138393665,
+"cpu_published": 2.6554149220000056,
+"cpu_compact": 6.340757580000002,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 182618134,
+"published_write": 178044112,
+"compact": 138449974,
+"cpu_published": 2.335555905999996,
+"cpu_compact": 6.194424204000001,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 182505699,
+"published_write": 177952142,
+"compact": 138363720,
+"cpu_published": 2.193665707000008,
+"cpu_compact": 6.3407111180000015,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 182355980,
+"published_write": 177860533,
+"compact": 137937135,
+"cpu_published": 2.269838531000005,
+"cpu_compact": 6.318991541000003,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 182324804,
+"published_write": 177944160,
+"compact": 138158913,
+"cpu_published": 2.1710929330000113,
+"cpu_compact": 6.074530709999976,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 182242451,
+"published_write": 177699980,
+"compact": 137913380,
+"cpu_published": 2.272926468999998,
+"cpu_compact": 6.1478188070000215,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 182222578,
+"published_write": 177860942,
+"compact": 138288500,
+"cpu_published": 2.2304768079999917,
+"cpu_compact": 6.179949579000009,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 182129747,
+"published_write": 177870893,
+"compact": 138137026,
+"cpu_published": 2.5177838479999934,
+"cpu_compact": 6.270216908999998,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 182083540,
+"published_write": 177851296,
+"compact": 138016387,
+"cpu_published": 2.1292254079999964,
+"cpu_compact": 6.222752086000014,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 182069569,
+"published_write": 177688684,
+"compact": 137874720,
+"cpu_published": 2.353848039000013,
+"cpu_compact": 6.212268687000005,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 182016016,
+"published_write": 177440255,
+"compact": 137814315,
+"cpu_published": 1.9327577609999764,
+"cpu_compact": 6.349146637000018,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 182008788,
+"published_write": 177330258,
+"compact": 137964626,
+"cpu_published": 2.326652671000005,
+"cpu_compact": 6.292493362999977,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 181999620,
+"published_write": 177637714,
+"compact": 137709901,
+"cpu_published": 1.8159728720000032,
+"cpu_compact": 6.196869795999987,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 181951665,
+"published_write": 177326068,
+"compact": 137851880,
+"cpu_published": 2.1316130729999827,
+"cpu_compact": 6.252602499000005,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 181921957,
+"published_write": 177666940,
+"compact": 137667643,
+"cpu_published": 2.1265726160000042,
+"cpu_compact": 6.37845102899999,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 181874732,
+"published_write": 177121780,
+"compact": 137772896,
+"cpu_published": 2.290624496000021,
+"cpu_compact": 6.330585555999988,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 181857645,
+"published_write": 177345605,
+"compact": 137590900,
+"cpu_published": 2.0494437629999993,
+"cpu_compact": 6.466339712999996,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 181850367,
+"published_write": 177545104,
+"compact": 137819559,
+"cpu_published": 2.1283767110000156,
+"cpu_compact": 7.01489850599998,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 181848124,
+"published_write": 177450569,
+"compact": 137843682,
+"cpu_published": 2.1124413930000117,
+"cpu_compact": 6.7421217069999955,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 181807657,
+"published_write": 177412469,
+"compact": 137769485,
+"cpu_published": 2.1365674969999873,
+"cpu_compact": 6.259968783000005,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 181791804,
+"published_write": 177898231,
+"compact": 137885162,
+"cpu_published": 2.346852412000004,
+"cpu_compact": 6.29406114599999,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 181676435,
+"published_write": 177103696,
+"compact": 137639226,
+"cpu_published": 2.3301775409999834,
+"cpu_compact": 6.538789225000016,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 181655958,
+"published_write": 177186017,
+"compact": 137593195,
+"cpu_published": 1.8472481549999884,
+"cpu_compact": 6.3248727520000045,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 181649083,
+"published_write": 177275973,
+"compact": 137460129,
+"cpu_published": 2.261425704000004,
+"cpu_compact": 6.210738604999989,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 181597593,
+"published_write": 177602298,
+"compact": 137886546,
+"cpu_published": 2.1742812950000143,
+"cpu_compact": 6.316217658999989,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 181567615,
+"published_write": 177190296,
+"compact": 137487001,
+"cpu_published": 2.2784859010000105,
+"cpu_compact": 6.410011180999987,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 181516298,
+"published_write": 177221253,
+"compact": 137660411,
+"cpu_published": 2.395961602,
+"cpu_compact": 6.506341789999993,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 181514541,
+"published_write": 177063793,
+"compact": 137586109,
+"cpu_published": 2.3995105399999943,
+"cpu_compact": 6.191360997999993,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 181487134,
+"published_write": 178034792,
+"compact": 138282083,
+"cpu_published": 2.21418863400001,
+"cpu_compact": 6.2592751619999945,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 181468550,
+"published_write": 176895068,
+"compact": 137243911,
+"cpu_published": 2.1401475399999867,
+"cpu_compact": 5.998906171000016,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 181450219,
+"published_write": 176957241,
+"compact": 137448175,
+"cpu_published": 2.254155878000006,
+"cpu_compact": 6.285320076000005,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 181357814,
+"published_write": 177047062,
+"compact": 137691458,
+"cpu_published": 2.151588075999996,
+"cpu_compact": 6.11175309799998,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 181333286,
+"published_write": 176785389,
+"compact": 137370566,
+"cpu_published": 2.424065808999984,
+"cpu_compact": 6.322823426000014,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 181283289,
+"published_write": 176699244,
+"compact": 137239772,
+"cpu_published": 2.249565894,
+"cpu_compact": 6.136988796999987,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 181212110,
+"published_write": 176690203,
+"compact": 137287314,
+"cpu_published": 2.275142340000002,
+"cpu_compact": 6.21040493000001,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 181183474,
+"published_write": 176735554,
+"compact": 137355019,
+"cpu_published": 1.8771759980000127,
+"cpu_compact": 6.2316446510000105,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 181158839,
+"published_write": 176859744,
+"compact": 137306067,
+"cpu_published": 2.362066983999995,
+"cpu_compact": 6.465388723000018,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 181135343,
+"published_write": 177078503,
+"compact": 137659763,
+"cpu_published": 2.2508101530000033,
+"cpu_compact": 6.446458180999997,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 181082625,
+"published_write": 176766452,
+"compact": 137202401,
+"cpu_published": 2.0600909859999774,
+"cpu_compact": 6.33216056400002,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 181065673,
+"published_write": 176472316,
+"compact": 137004744,
+"cpu_published": 2.257512216000009,
+"cpu_compact": 6.343522374999992,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 181042003,
+"published_write": 176791630,
+"compact": 137329905,
+"cpu_published": 2.213078392,
+"cpu_compact": 6.728818680000018,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 181016412,
+"published_write": 176526576,
+"compact": 137051056,
+"cpu_published": 2.1742893800000047,
+"cpu_compact": 6.30920537199998,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 181012097,
+"published_write": 176566403,
+"compact": 137085812,
+"cpu_published": 2.0942606609999928,
+"cpu_compact": 6.57092663200001,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 180912211,
+"published_write": 176283558,
+"compact": 137051336,
+"cpu_published": 2.1450309409999875,
+"cpu_compact": 6.565705849000011,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 180687276,
+"published_write": 177399359,
+"compact": 137833051,
+"cpu_published": 2.229571777000018,
+"cpu_compact": 6.521932838999987,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 180265895,
+"published_write": 177994383,
+"compact": 138133414,
+"cpu_published": 2.064688514000011,
+"cpu_compact": 6.470110550000015,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 179919943,
+"published_write": 176003481,
+"compact": 136792232,
+"cpu_published": 2.528053165999978,
+"cpu_compact": 6.074255988000004,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 179879335,
+"published_write": 176530346,
+"compact": 137069822,
+"cpu_published": 2.136838861000001,
+"cpu_compact": 6.25051959000001,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 179868124,
+"published_write": 177120705,
+"compact": 137671349,
+"cpu_published": 2.460218251000015,
+"cpu_compact": 6.496529485999986,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 179290973,
+"published_write": 177613680,
+"compact": 137847321,
+"cpu_published": 2.17912732100001,
+"cpu_compact": 6.355097489000002,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 179241416,
+"published_write": 176722765,
+"compact": 137260462,
+"cpu_published": 2.690866671000009,
+"cpu_compact": 6.476977678999987,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 178741337,
+"published_write": 177092442,
+"compact": 137572247,
+"cpu_published": 1.8905973459999927,
+"cpu_compact": 6.493699784,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 178467032,
+"published_write": 178467032,
+"compact": 138578964,
+"cpu_published": 2.277525197000017,
+"cpu_compact": 6.720925507999993,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 178273643,
+"published_write": 177800594,
+"compact": 138058935,
+"cpu_published": 2.2898251050000056,
+"cpu_compact": 6.5470639289999895,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 178124246,
+"published_write": 176880154,
+"compact": 137481680,
+"cpu_published": 2.270714475999995,
+"cpu_compact": 6.409926511000009,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 177700122,
+"published_write": 177137220,
+"compact": 137357514,
+"cpu_published": 2.345338202999983,
+"cpu_compact": 6.403717685000004,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 1000,
+"on_disk": 177386037,
+"published_write": 177386037,
+"compact": 137379880,
+"cpu_published": 2.241402414000021,
+"cpu_compact": 6.2694458599999905,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 161622289,
+"published_write": 156021425,
+"compact": 135424268,
+"cpu_published": 1.1866025369999988,
+"cpu_compact": 2.775093284999997,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 161598628,
+"published_write": 155948590,
+"compact": 135367125,
+"cpu_published": 1.3309171429999935,
+"cpu_compact": 2.860621616000003,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 161570279,
+"published_write": 155929826,
+"compact": 135272654,
+"cpu_published": 1.2390544190000128,
+"cpu_compact": 2.717442210999991,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 161535894,
+"published_write": 155930135,
+"compact": 135352746,
+"cpu_published": 1.2715096239999752,
+"cpu_compact": 2.745623047999999,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 161511830,
+"published_write": 155821346,
+"compact": 135235678,
+"cpu_published": 1.2324406179999983,
+"cpu_compact": 2.670144274999984,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 161482194,
+"published_write": 155866024,
+"compact": 135271993,
+"cpu_published": 1.2900845930000173,
+"cpu_compact": 2.6466802459999883,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 161474440,
+"published_write": 155902775,
+"compact": 135299395,
+"cpu_published": 1.3442708720000098,
+"cpu_compact": 2.7745025959999907,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 161427532,
+"published_write": 155807140,
+"compact": 135229977,
+"cpu_published": 1.1836735170000168,
+"cpu_compact": 2.685670643999998,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 161404524,
+"published_write": 155793951,
+"compact": 135238535,
+"cpu_published": 1.3743538690000037,
+"cpu_compact": 2.5900509720000002,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 161333407,
+"published_write": 155722735,
+"compact": 135068169,
+"cpu_published": 1.374640664999987,
+"cpu_compact": 2.6912139730000035,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 161302309,
+"published_write": 155781037,
+"compact": 135179159,
+"cpu_published": 1.2897963439999955,
+"cpu_compact": 2.67438599099998,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 161276280,
+"published_write": 155718427,
+"compact": 135128677,
+"cpu_published": 1.0293299679999848,
+"cpu_compact": 2.854216022000003,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 161089443,
+"published_write": 155647292,
+"compact": 135065932,
+"cpu_published": 1.1733138259999976,
+"cpu_compact": 2.8468803039999955,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 161038259,
+"published_write": 155562492,
+"compact": 134992646,
+"cpu_published": 1.2170057930000269,
+"cpu_compact": 2.906318880999976,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 161018191,
+"published_write": 155581872,
+"compact": 134961853,
+"cpu_published": 1.302893191999999,
+"cpu_compact": 2.635299107999998,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160950824,
+"published_write": 155364069,
+"compact": 134804938,
+"cpu_published": 1.1267635600000006,
+"cpu_compact": 2.725013636,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160946610,
+"published_write": 155361828,
+"compact": 134756687,
+"cpu_published": 1.1247612479999987,
+"cpu_compact": 2.8897491140000113,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160898289,
+"published_write": 155348399,
+"compact": 134760850,
+"cpu_published": 1.2531299370000113,
+"cpu_compact": 2.7460740740000062,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160832121,
+"published_write": 155455902,
+"compact": 134809288,
+"cpu_published": 1.2796411919999855,
+"cpu_compact": 2.8555574300000046,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160827422,
+"published_write": 155204704,
+"compact": 134675645,
+"cpu_published": 1.2909023750000017,
+"cpu_compact": 2.848019669999985,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160808683,
+"published_write": 155251219,
+"compact": 134740232,
+"cpu_published": 1.221131788000008,
+"cpu_compact": 2.8310677739999903,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160807408,
+"published_write": 155227897,
+"compact": 134620871,
+"cpu_published": 1.1718974559999822,
+"cpu_compact": 2.907283927000009,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160798407,
+"published_write": 155152022,
+"compact": 134737215,
+"cpu_published": 1.3372181560000058,
+"cpu_compact": 2.999547927000009,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160712832,
+"published_write": 155184990,
+"compact": 134668891,
+"cpu_published": 1.3271487619999789,
+"cpu_compact": 2.8969138559999976,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160707735,
+"published_write": 155261420,
+"compact": 134699364,
+"cpu_published": 1.3773012380000011,
+"cpu_compact": 2.7736983469999927,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160693509,
+"published_write": 155270755,
+"compact": 134661325,
+"cpu_published": 1.2731932229999927,
+"cpu_compact": 2.754561099,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160680706,
+"published_write": 155143357,
+"compact": 134485158,
+"cpu_published": 1.3221885629999974,
+"cpu_compact": 3.144388128000003,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160658327,
+"published_write": 155056583,
+"compact": 134522794,
+"cpu_published": 1.550458008000021,
+"cpu_compact": 2.8947581439999794,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160653363,
+"published_write": 155167570,
+"compact": 134690726,
+"cpu_published": 1.3166953380000166,
+"cpu_compact": 2.778386628999982,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160644893,
+"published_write": 155215893,
+"compact": 134630470,
+"cpu_published": 1.1266933020000067,
+"cpu_compact": 2.8408369039999855,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160641901,
+"published_write": 155067270,
+"compact": 134492828,
+"cpu_published": 1.2819772089999901,
+"cpu_compact": 2.7145087070000216,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160626036,
+"published_write": 155083174,
+"compact": 134496035,
+"cpu_published": 1.4381091719999972,
+"cpu_compact": 2.813461197999999,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160582453,
+"published_write": 155102470,
+"compact": 134466267,
+"cpu_published": 1.112689988999989,
+"cpu_compact": 2.594127517000004,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160480541,
+"published_write": 155054318,
+"compact": 134555283,
+"cpu_published": 1.2527918449999902,
+"cpu_compact": 2.5805898370000193,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160468407,
+"published_write": 154852506,
+"compact": 134486420,
+"cpu_published": 1.1223198200000013,
+"cpu_compact": 2.7649053019999883,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160464543,
+"published_write": 154906431,
+"compact": 134374292,
+"cpu_published": 1.294216490999986,
+"cpu_compact": 2.76555856600001,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160456798,
+"published_write": 154910279,
+"compact": 134419026,
+"cpu_published": 1.3350471250000169,
+"cpu_compact": 2.835460024999975,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160456059,
+"published_write": 154902238,
+"compact": 134371759,
+"cpu_published": 1.3690834749999965,
+"cpu_compact": 2.769964310000006,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160425096,
+"published_write": 154831773,
+"compact": 134440505,
+"cpu_published": 1.1687780099999827,
+"cpu_compact": 2.805841653000016,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160395490,
+"published_write": 154801064,
+"compact": 134319881,
+"cpu_published": 1.2441535149999936,
+"cpu_compact": 2.854753128999988,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160358130,
+"published_write": 154746308,
+"compact": 134235264,
+"cpu_published": 1.5646580069999914,
+"cpu_compact": 2.7423567099999957,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160271570,
+"published_write": 154835985,
+"compact": 134255164,
+"cpu_published": 1.2815930520000052,
+"cpu_compact": 2.7032754650000186,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160222301,
+"published_write": 154728245,
+"compact": 134140274,
+"cpu_published": 1.1523631919999957,
+"cpu_compact": 2.8498213590000034,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160202209,
+"published_write": 154654752,
+"compact": 134123629,
+"cpu_published": 0.9026032779999866,
+"cpu_compact": 2.716213644000021,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160190164,
+"published_write": 154642556,
+"compact": 134194111,
+"cpu_published": 1.4700173500000062,
+"cpu_compact": 2.7312319179999918,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160141722,
+"published_write": 154505789,
+"compact": 134169984,
+"cpu_published": 1.4244491880000112,
+"cpu_compact": 2.7421805969999866,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160090391,
+"published_write": 154525751,
+"compact": 133985213,
+"cpu_published": 1.5043818409999972,
+"cpu_compact": 2.867443068,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160073196,
+"published_write": 154582797,
+"compact": 134011909,
+"cpu_published": 1.204014490999981,
+"cpu_compact": 2.8048827380000034,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160057920,
+"published_write": 154558366,
+"compact": 134134575,
+"cpu_published": 1.34817633199998,
+"cpu_compact": 2.6913989680000157,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160055513,
+"published_write": 154425850,
+"compact": 134032794,
+"cpu_published": 1.3863983939999969,
+"cpu_compact": 2.6636426209999797,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160050331,
+"published_write": 154582018,
+"compact": 134041579,
+"cpu_published": 1.341816190000003,
+"cpu_compact": 2.601277796000005,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 160030242,
+"published_write": 154525172,
+"compact": 134008177,
+"cpu_published": 1.377979745999994,
+"cpu_compact": 2.7191183590000207,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 159987485,
+"published_write": 154482057,
+"compact": 133934091,
+"cpu_published": 1.1722640660000252,
+"cpu_compact": 2.64326077299998,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 159785446,
+"published_write": 154465183,
+"compact": 133977047,
+"cpu_published": 1.3565126979999889,
+"cpu_compact": 2.779525755999998,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 159581614,
+"published_write": 154982020,
+"compact": 134527364,
+"cpu_published": 1.2709299139999928,
+"cpu_compact": 2.6535686370000064,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 159546545,
+"published_write": 154057647,
+"compact": 133632757,
+"cpu_published": 1.3270541070000093,
+"cpu_compact": 2.6125763670000026,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 158934123,
+"published_write": 154759975,
+"compact": 134145813,
+"cpu_published": 1.1237933399999918,
+"cpu_compact": 2.6140018300000065,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 158860118,
+"published_write": 155482891,
+"compact": 134880195,
+"cpu_published": 1.3351617179999948,
+"cpu_compact": 2.6714133770000217,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 158123104,
+"published_write": 157925909,
+"compact": 94395231,
+"cpu_published": 1.5509901679999984,
+"cpu_compact": 6.096454237999978,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 158108026,
+"published_write": 157888473,
+"compact": 94376892,
+"cpu_published": 1.6847456550000004,
+"cpu_compact": 6.015581441999984,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 158086813,
+"published_write": 157837643,
+"compact": 94269005,
+"cpu_published": 1.651931999999988,
+"cpu_compact": 6.185447998000001,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 158074732,
+"published_write": 157869756,
+"compact": 94328876,
+"cpu_published": 1.6933411119999846,
+"cpu_compact": 6.228555743000015,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 158065705,
+"published_write": 157880360,
+"compact": 94311548,
+"cpu_published": 1.5766708259999973,
+"cpu_compact": 6.323283102000005,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 158019244,
+"published_write": 157765097,
+"compact": 94238461,
+"cpu_published": 1.6689394039999854,
+"cpu_compact": 6.0061056780000115,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 158017825,
+"published_write": 157814484,
+"compact": 94322358,
+"cpu_published": 1.692722711000016,
+"cpu_compact": 6.352419180999988,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157967536,
+"published_write": 157742006,
+"compact": 94264795,
+"cpu_published": 1.7668182459999855,
+"cpu_compact": 6.277577130999987,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157873712,
+"published_write": 157640773,
+"compact": 94230705,
+"cpu_published": 1.656896539999991,
+"cpu_compact": 6.083878917000021,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157867560,
+"published_write": 157686602,
+"compact": 94219300,
+"cpu_published": 1.5786968319999914,
+"cpu_compact": 6.136224916000003,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157863808,
+"published_write": 157644006,
+"compact": 94228462,
+"cpu_published": 1.8141159900000048,
+"cpu_compact": 6.338316561000028,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157856444,
+"published_write": 157506954,
+"compact": 94158540,
+"cpu_published": 1.707049196000014,
+"cpu_compact": 5.8793193309999765,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157848724,
+"published_write": 157605687,
+"compact": 94220617,
+"cpu_published": 1.760406369000009,
+"cpu_compact": 6.380768816999989,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157802497,
+"published_write": 157587623,
+"compact": 94130312,
+"cpu_published": 1.8080041370000117,
+"cpu_compact": 6.410569570999968,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157781553,
+"published_write": 157597487,
+"compact": 94203640,
+"cpu_published": 1.4105656899999985,
+"cpu_compact": 5.964865947999982,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157773156,
+"published_write": 157513852,
+"compact": 94132771,
+"cpu_published": 1.723312179000004,
+"cpu_compact": 6.228062326000014,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 157748008,
+"published_write": 154942811,
+"compact": 134429828,
+"cpu_published": 1.1651811490000057,
+"cpu_compact": 2.619606688999994,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157741057,
+"published_write": 157512806,
+"compact": 94183193,
+"cpu_published": 1.6328829740000117,
+"cpu_compact": 5.984108560999971,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157740413,
+"published_write": 157524431,
+"compact": 94152519,
+"cpu_published": 1.8174014539999916,
+"cpu_compact": 6.0744371860000115,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157738671,
+"published_write": 157501282,
+"compact": 94197114,
+"cpu_published": 1.710815445999998,
+"cpu_compact": 5.946874421000018,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157662999,
+"published_write": 157414192,
+"compact": 94064526,
+"cpu_published": 1.644223122999989,
+"cpu_compact": 6.106316141000008,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157662898,
+"published_write": 157437742,
+"compact": 94107625,
+"cpu_published": 1.6389136880000024,
+"cpu_compact": 5.991396148999996,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157653921,
+"published_write": 157415923,
+"compact": 94120481,
+"cpu_published": 1.6703053500000067,
+"cpu_compact": 6.105865289999997,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157646062,
+"published_write": 157411939,
+"compact": 94055027,
+"cpu_published": 1.7033466850000138,
+"cpu_compact": 6.089242057999996,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157636632,
+"published_write": 157396816,
+"compact": 94067044,
+"cpu_published": 1.7061681080000142,
+"cpu_compact": 6.168928934000007,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157623824,
+"published_write": 157473966,
+"compact": 94115171,
+"cpu_published": 1.5882949749999966,
+"cpu_compact": 6.081643748999994,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157583088,
+"published_write": 157370955,
+"compact": 94079022,
+"cpu_published": 1.719357360999993,
+"cpu_compact": 6.028630341000024,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157576577,
+"published_write": 157398917,
+"compact": 94086311,
+"cpu_published": 1.6095403060000137,
+"cpu_compact": 6.434653233999995,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157539336,
+"published_write": 157348793,
+"compact": 94049717,
+"cpu_published": 1.6055781879999813,
+"cpu_compact": 6.196971196999982,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157530235,
+"published_write": 157342904,
+"compact": 94034781,
+"cpu_published": 1.7146878629999946,
+"cpu_compact": 6.187619192,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157522989,
+"published_write": 157318188,
+"compact": 94045053,
+"cpu_published": 1.7317230089999782,
+"cpu_compact": 6.250917079000033,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157521064,
+"published_write": 157284252,
+"compact": 94046871,
+"cpu_published": 1.680124242000005,
+"cpu_compact": 6.232453344000021,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157511742,
+"published_write": 157306026,
+"compact": 94023565,
+"cpu_published": 1.6828039760000024,
+"cpu_compact": 6.305975852999978,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157509336,
+"published_write": 157292071,
+"compact": 94034849,
+"cpu_published": 1.2784367309999993,
+"cpu_compact": 5.886840857999999,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157495729,
+"published_write": 157287771,
+"compact": 93974253,
+"cpu_published": 1.6929816439999854,
+"cpu_compact": 6.03994224600001,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 157495122,
+"published_write": 155379479,
+"compact": 134711219,
+"cpu_published": 1.2188096810000104,
+"cpu_compact": 2.6188065679999966,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157477735,
+"published_write": 157290780,
+"compact": 94008796,
+"cpu_published": 1.704630084999991,
+"cpu_compact": 5.983073799999971,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157467631,
+"published_write": 157232141,
+"compact": 93987861,
+"cpu_published": 1.7208712990000095,
+"cpu_compact": 6.089213195999946,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157451291,
+"published_write": 157239570,
+"compact": 93998004,
+"cpu_published": 1.2651655109999922,
+"cpu_compact": 5.9306642659999795,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157439976,
+"published_write": 157259099,
+"compact": 93968241,
+"cpu_published": 1.3836611959999914,
+"cpu_compact": 6.042197807000036,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157410748,
+"published_write": 157188331,
+"compact": 93968769,
+"cpu_published": 1.704021637000011,
+"cpu_compact": 5.964054491000013,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157376917,
+"published_write": 157134658,
+"compact": 93932647,
+"cpu_published": 1.7426553340000055,
+"cpu_compact": 6.003711410000022,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157374945,
+"published_write": 157201961,
+"compact": 93959204,
+"cpu_published": 1.6795145750000415,
+"cpu_compact": 6.508831740000005,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157351952,
+"published_write": 157113198,
+"compact": 93931919,
+"cpu_published": 1.6797089730000039,
+"cpu_compact": 6.159686298999986,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157342399,
+"published_write": 157114314,
+"compact": 93947889,
+"cpu_published": 1.7057535160000157,
+"cpu_compact": 6.048946220000005,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157329717,
+"published_write": 157125380,
+"compact": 93952560,
+"cpu_published": 1.7407422579999547,
+"cpu_compact": 5.977614607000021,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157305635,
+"published_write": 157086422,
+"compact": 93912927,
+"cpu_published": 1.7037361270000133,
+"cpu_compact": 6.233412967999982,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157303542,
+"published_write": 157066790,
+"compact": 93858677,
+"cpu_published": 1.6398085719999926,
+"cpu_compact": 5.971933491000016,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157285362,
+"published_write": 157031142,
+"compact": 93917721,
+"cpu_published": 1.6149737390000496,
+"cpu_compact": 6.066556439999999,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157275982,
+"published_write": 157081151,
+"compact": 93853564,
+"cpu_published": 1.7941506999999888,
+"cpu_compact": 6.102601221999976,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157238739,
+"published_write": 156950501,
+"compact": 93835771,
+"cpu_published": 1.6058137010000166,
+"cpu_compact": 5.852349162999985,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157230357,
+"published_write": 157016027,
+"compact": 93855428,
+"cpu_published": 1.6726380489999997,
+"cpu_compact": 6.134728198999994,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157217298,
+"published_write": 156987378,
+"compact": 93896558,
+"cpu_published": 1.6210605169999894,
+"cpu_compact": 6.004467862000013,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157215995,
+"published_write": 157007197,
+"compact": 93844426,
+"cpu_published": 1.799036693000005,
+"cpu_compact": 6.220446018000018,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157212990,
+"published_write": 157036226,
+"compact": 93873578,
+"cpu_published": 1.7694095570000172,
+"cpu_compact": 6.06178332799999,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157149433,
+"published_write": 156924915,
+"compact": 93836950,
+"cpu_published": 1.7274721979999867,
+"cpu_compact": 6.180351148999989,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157147617,
+"published_write": 156941008,
+"compact": 93841488,
+"cpu_published": 1.7175921239999923,
+"cpu_compact": 6.0847840939999855,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157146150,
+"published_write": 156922340,
+"compact": 93840905,
+"cpu_published": 1.5150284119999924,
+"cpu_compact": 6.130802455000008,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157088838,
+"published_write": 157088838,
+"compact": 93924012,
+"cpu_published": 1.7044809349999923,
+"cpu_compact": 6.032917128999969,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157068500,
+"published_write": 156853762,
+"compact": 93750368,
+"cpu_published": 1.5848431940000296,
+"cpu_compact": 6.153543845999991,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157048308,
+"published_write": 156869992,
+"compact": 93799838,
+"cpu_published": 1.6385700560000487,
+"cpu_compact": 6.000694588999977,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157032512,
+"published_write": 156817320,
+"compact": 93778014,
+"cpu_published": 1.767013630000008,
+"cpu_compact": 6.014464298999997,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157021753,
+"published_write": 156821804,
+"compact": 93707933,
+"cpu_published": 1.6322632339999927,
+"cpu_compact": 6.077880860999983,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 157006892,
+"published_write": 156816699,
+"compact": 93768119,
+"cpu_published": 1.6063373130000116,
+"cpu_compact": 5.990650140999975,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 156991650,
+"published_write": 156991650,
+"compact": 93868365,
+"cpu_published": 1.67085078599996,
+"cpu_compact": 6.266879168000003,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 156989855,
+"published_write": 156770319,
+"compact": 93717494,
+"cpu_published": 2.090854056000012,
+"cpu_compact": 6.814045620000002,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 1000,
+"on_disk": 156950093,
+"published_write": 156791584,
+"compact": 93702950,
+"cpu_published": 1.3274375500000133,
+"cpu_compact": 6.105415271999959,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 156525785,
+"published_write": 154825301,
+"compact": 134282932,
+"cpu_published": 0.8597546449999527,
+"cpu_compact": 2.6099132700000496,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 156220246,
+"published_write": 156220246,
+"compact": 135375451,
+"cpu_published": 0.9125815560000206,
+"cpu_compact": 2.5353315450000196,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 155987630,
+"published_write": 155246447,
+"compact": 134804392,
+"cpu_published": 0.988621357999989,
+"cpu_compact": 2.6793444359999796,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 155631824,
+"published_write": 154757126,
+"compact": 134235102,
+"cpu_published": 1.1963348249999513,
+"cpu_compact": 2.4755117120000136,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 1000,
+"on_disk": 154731388,
+"published_write": 154731388,
+"compact": 134200985,
+"cpu_published": 1.1925559740000153,
+"cpu_compact": 2.6136191599999847,
+"bad": []
+},
+{
+"table": "reco/tracker_hits",
+"rows": 536,
+"on_disk": 96519935,
+"published_write": 96519935,
+"compact": 73360263,
+"cpu_published": 1.362443193000047,
+"cpu_compact": 3.297089277999987,
+"bad": []
+},
+{
+"table": "truth/tracker_simhits",
+"rows": 536,
+"on_disk": 85227651,
+"published_write": 85227651,
+"compact": 71713246,
+"cpu_published": 0.6810322779999751,
+"cpu_compact": 1.4906978949999825,
+"bad": []
+},
+{
+"table": "reco/calo_clusters",
+"rows": 536,
+"on_disk": 84780955,
+"published_write": 84780955,
+"compact": 50591324,
+"cpu_published": 1.0022434910000015,
+"cpu_compact": 3.2519380479999995,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11769652,
+"published_write": 11630824,
+"compact": 6784048,
+"cpu_published": 0.3238703540000074,
+"cpu_compact": 0.6222459669999694,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11702186,
+"published_write": 11593580,
+"compact": 6793222,
+"cpu_published": 0.32493304899998066,
+"cpu_compact": 0.6948396079999952,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11680815,
+"published_write": 11626684,
+"compact": 6805144,
+"cpu_published": 0.29136056299995516,
+"cpu_compact": 0.5650854730000106,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11668435,
+"published_write": 11601381,
+"compact": 6794832,
+"cpu_published": 0.3108230270000263,
+"cpu_compact": 0.5680201779999834,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11662730,
+"published_write": 11582549,
+"compact": 6791461,
+"cpu_published": 0.30099317299999484,
+"cpu_compact": 0.5637754319999999,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11654544,
+"published_write": 11564232,
+"compact": 6798665,
+"cpu_published": 0.3287871050000035,
+"cpu_compact": 0.7062552999999525,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11643379,
+"published_write": 11612485,
+"compact": 6802219,
+"cpu_published": 0.3276663539999731,
+"cpu_compact": 0.6054963390000125,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11640363,
+"published_write": 11592221,
+"compact": 6762455,
+"cpu_published": 0.2959745030000249,
+"cpu_compact": 0.5759007920000272,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11631117,
+"published_write": 11614506,
+"compact": 6801684,
+"cpu_published": 0.3205277639999622,
+"cpu_compact": 0.6157440180000435,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11618653,
+"published_write": 11585960,
+"compact": 6786559,
+"cpu_published": 0.3180026059999932,
+"cpu_compact": 0.6609304460000089,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11616974,
+"published_write": 11534104,
+"compact": 6792801,
+"cpu_published": 0.31775417300002573,
+"cpu_compact": 0.5606087379999849,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11616510,
+"published_write": 11689946,
+"compact": 6813258,
+"cpu_published": 0.31362092400001984,
+"cpu_compact": 0.5736152970000035,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11613519,
+"published_write": 11632035,
+"compact": 6799434,
+"cpu_published": 0.3210809339999514,
+"cpu_compact": 0.6041844210000136,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11612680,
+"published_write": 11612680,
+"compact": 6794822,
+"cpu_published": 0.31304538599999887,
+"cpu_compact": 0.6014103969999951,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11610421,
+"published_write": 11681478,
+"compact": 6794659,
+"cpu_published": 0.312646041999983,
+"cpu_compact": 0.570163693999973,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11605851,
+"published_write": 11628148,
+"compact": 6779163,
+"cpu_published": 0.2621777090000137,
+"cpu_compact": 0.5569758389999606,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11601574,
+"published_write": 11587614,
+"compact": 6803982,
+"cpu_published": 0.3092034079999735,
+"cpu_compact": 0.660916157000031,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11598941,
+"published_write": 11547929,
+"compact": 6796580,
+"cpu_published": 0.30300575999996227,
+"cpu_compact": 0.586397259000023,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11596073,
+"published_write": 11505954,
+"compact": 6785197,
+"cpu_published": 0.31102873500003625,
+"cpu_compact": 0.7262214589999871,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11595337,
+"published_write": 11595337,
+"compact": 6804651,
+"cpu_published": 0.30858088900004077,
+"cpu_compact": 0.6481172909999486,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11588992,
+"published_write": 11558162,
+"compact": 6787338,
+"cpu_published": 0.30437989199998583,
+"cpu_compact": 0.5845101790000058,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11587376,
+"published_write": 11661436,
+"compact": 6794856,
+"cpu_published": 0.3325465880000138,
+"cpu_compact": 0.6272527059999788,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11585731,
+"published_write": 11506653,
+"compact": 6796002,
+"cpu_published": 0.3241842570000131,
+"cpu_compact": 0.5851254479999852,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11574515,
+"published_write": 11564084,
+"compact": 6805037,
+"cpu_published": 0.33164822500003766,
+"cpu_compact": 0.71284022399999,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11563667,
+"published_write": 11596104,
+"compact": 6814251,
+"cpu_published": 0.32098684300001423,
+"cpu_compact": 0.7170512810000105,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11557849,
+"published_write": 11556928,
+"compact": 6782912,
+"cpu_published": 0.3408426120000172,
+"cpu_compact": 0.6301751190000004,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11554413,
+"published_write": 11591668,
+"compact": 6788283,
+"cpu_published": 0.30958134999997355,
+"cpu_compact": 0.6104240570000457,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11553954,
+"published_write": 11569783,
+"compact": 6809143,
+"cpu_published": 0.2912856219999753,
+"cpu_compact": 0.6008737440000118,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11553630,
+"published_write": 11596495,
+"compact": 6803745,
+"cpu_published": 0.3204094350000446,
+"cpu_compact": 0.6428635990000089,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11553045,
+"published_write": 11631880,
+"compact": 6794098,
+"cpu_published": 0.30642857500004084,
+"cpu_compact": 0.5979532819999918,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11552679,
+"published_write": 11585768,
+"compact": 6793502,
+"cpu_published": 0.2755173250000098,
+"cpu_compact": 0.5803098790000263,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11547264,
+"published_write": 11650121,
+"compact": 6802834,
+"cpu_published": 0.3089050780000093,
+"cpu_compact": 0.6139673399999879,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11541025,
+"published_write": 11612132,
+"compact": 6781394,
+"cpu_published": 0.32804138900002044,
+"cpu_compact": 0.6594086979999929,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11540490,
+"published_write": 11600115,
+"compact": 6803426,
+"cpu_published": 0.3030714270000203,
+"cpu_compact": 0.5929191729999843,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11540440,
+"published_write": 11559236,
+"compact": 6802290,
+"cpu_published": 0.32652565799998,
+"cpu_compact": 0.5852314400000296,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11539303,
+"published_write": 11618991,
+"compact": 6810850,
+"cpu_published": 0.315954234000003,
+"cpu_compact": 0.5751034449999679,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11535148,
+"published_write": 11610953,
+"compact": 6804169,
+"cpu_published": 0.3142217989999949,
+"cpu_compact": 0.5999836690000393,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11532549,
+"published_write": 11574171,
+"compact": 6814569,
+"cpu_published": 0.2833183039999767,
+"cpu_compact": 0.6818174850000105,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11530052,
+"published_write": 11628676,
+"compact": 6788666,
+"cpu_published": 0.32577257999997755,
+"cpu_compact": 0.6243095529999891,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11528509,
+"published_write": 11571012,
+"compact": 6777210,
+"cpu_published": 0.3352189480000334,
+"cpu_compact": 0.6337565969999446,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11521885,
+"published_write": 11660632,
+"compact": 6801995,
+"cpu_published": 0.29492475600000034,
+"cpu_compact": 0.5683631750000018,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11521325,
+"published_write": 11633724,
+"compact": 6796779,
+"cpu_published": 0.309437647999971,
+"cpu_compact": 0.6448682470000335,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11510757,
+"published_write": 11562264,
+"compact": 6790641,
+"cpu_published": 0.31802610799996955,
+"cpu_compact": 0.6141681660000131,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11506878,
+"published_write": 11573671,
+"compact": 6799937,
+"cpu_published": 0.30652095200002805,
+"cpu_compact": 0.6467597939999905,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11504413,
+"published_write": 11546941,
+"compact": 6788957,
+"cpu_published": 0.28856696899998724,
+"cpu_compact": 0.5652452730000164,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11502167,
+"published_write": 11710497,
+"compact": 6773273,
+"cpu_published": 0.3114140399999883,
+"cpu_compact": 0.6732046839999839,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11501819,
+"published_write": 11643127,
+"compact": 6790876,
+"cpu_published": 0.29719443900000897,
+"cpu_compact": 0.604068849999976,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11500457,
+"published_write": 11606714,
+"compact": 6792484,
+"cpu_published": 0.3472518450000166,
+"cpu_compact": 0.6208282009999948,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11499770,
+"published_write": 11576854,
+"compact": 6787328,
+"cpu_published": 0.3161155789999839,
+"cpu_compact": 0.6684920050000187,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11495288,
+"published_write": 11580907,
+"compact": 6782246,
+"cpu_published": 0.3010578340000052,
+"cpu_compact": 0.6290100190000203,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11492669,
+"published_write": 11549485,
+"compact": 6781163,
+"cpu_published": 0.31672185799999397,
+"cpu_compact": 0.699681145999989,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11487745,
+"published_write": 11607406,
+"compact": 6812637,
+"cpu_published": 0.314244379999991,
+"cpu_compact": 0.627313657000002,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11484238,
+"published_write": 11727002,
+"compact": 6792527,
+"cpu_published": 0.3152736220000065,
+"cpu_compact": 0.6675741269999662,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11483644,
+"published_write": 11598266,
+"compact": 6771790,
+"cpu_published": 0.31407044399998085,
+"cpu_compact": 0.6100118310000084,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11480391,
+"published_write": 11654719,
+"compact": 6806552,
+"cpu_published": 0.2857592600000203,
+"cpu_compact": 0.6000877969999578,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11476495,
+"published_write": 11569981,
+"compact": 6803131,
+"cpu_published": 0.2978581609999651,
+"cpu_compact": 0.5940138120000142,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11470779,
+"published_write": 11590214,
+"compact": 6788044,
+"cpu_published": 0.3209506559999795,
+"cpu_compact": 0.6496257780000292,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11468498,
+"published_write": 11575288,
+"compact": 6785021,
+"cpu_published": 0.27270439000000124,
+"cpu_compact": 0.5892057880000152,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11465136,
+"published_write": 11562836,
+"compact": 6786898,
+"cpu_published": 0.3227504889999864,
+"cpu_compact": 0.6482491049999908,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11461666,
+"published_write": 11542840,
+"compact": 6798999,
+"cpu_published": 0.3153982219999989,
+"cpu_compact": 0.5840701490000129,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11461115,
+"published_write": 11500255,
+"compact": 6780543,
+"cpu_published": 0.2925536430000193,
+"cpu_compact": 0.5748499320000064,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11456035,
+"published_write": 11634138,
+"compact": 6791012,
+"cpu_published": 0.31166559900003676,
+"cpu_compact": 0.5646690119999676,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11452099,
+"published_write": 11501845,
+"compact": 6779241,
+"cpu_published": 0.30998317199998837,
+"cpu_compact": 0.6620250459999966,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11450776,
+"published_write": 11512280,
+"compact": 6784708,
+"cpu_published": 0.32028714400001945,
+"cpu_compact": 0.5790300329999809,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 1000,
+"on_disk": 11429797,
+"published_write": 11575993,
+"compact": 6789685,
+"cpu_published": 0.30959000600000763,
+"cpu_compact": 0.5668593299999998,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 10007534,
+"published_write": 10017752,
+"compact": 6841106,
+"cpu_published": 0.14471042600001738,
+"cpu_compact": 0.19492559999997638,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9996886,
+"published_write": 10002227,
+"compact": 6831118,
+"cpu_published": 0.1500466420000066,
+"cpu_compact": 0.19700294099999383,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9987590,
+"published_write": 9987590,
+"compact": 6816561,
+"cpu_published": 0.13261700099997142,
+"cpu_compact": 0.19094271400001617,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9986726,
+"published_write": 10003823,
+"compact": 6825677,
+"cpu_published": 0.14796566300003633,
+"cpu_compact": 0.19632636400001502,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9986399,
+"published_write": 9975526,
+"compact": 6812943,
+"cpu_published": 0.14232383300003448,
+"cpu_compact": 0.19776175499998772,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9984095,
+"published_write": 10001188,
+"compact": 6831254,
+"cpu_published": 0.15289534199996524,
+"cpu_compact": 0.21240371100003586,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9982512,
+"published_write": 9973900,
+"compact": 6813562,
+"cpu_published": 0.15215297399998917,
+"cpu_compact": 0.21057710200000201,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9982335,
+"published_write": 9972480,
+"compact": 6806813,
+"cpu_published": 0.13466069100002187,
+"cpu_compact": 0.20365390900002467,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9981432,
+"published_write": 10012421,
+"compact": 6834933,
+"cpu_published": 0.1316327610000485,
+"cpu_compact": 0.20020411299998386,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9979895,
+"published_write": 9996112,
+"compact": 6821178,
+"cpu_published": 0.14767987499999435,
+"cpu_compact": 0.19865476199998966,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9977450,
+"published_write": 9995646,
+"compact": 6828500,
+"cpu_published": 0.15065689599998677,
+"cpu_compact": 0.19723833799997692,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9974898,
+"published_write": 10008841,
+"compact": 6837676,
+"cpu_published": 0.13649936000001617,
+"cpu_compact": 0.19905480199997783,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9972342,
+"published_write": 9964146,
+"compact": 6804731,
+"cpu_published": 0.13967350300004,
+"cpu_compact": 0.1961494709999556,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9971197,
+"published_write": 9984027,
+"compact": 6818309,
+"cpu_published": 0.13249709100000473,
+"cpu_compact": 0.19710168900002145,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9971023,
+"published_write": 9955432,
+"compact": 6800393,
+"cpu_published": 0.14057801199999176,
+"cpu_compact": 0.21084765100005143,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9970353,
+"published_write": 9977727,
+"compact": 6810670,
+"cpu_published": 0.13836231299995916,
+"cpu_compact": 0.19809243400004561,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9968890,
+"published_write": 9993841,
+"compact": 6828427,
+"cpu_published": 0.13436482099996283,
+"cpu_compact": 0.19408825599998636,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9968286,
+"published_write": 9981219,
+"compact": 6817595,
+"cpu_published": 0.14444196200003034,
+"cpu_compact": 0.30232989000001,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9967836,
+"published_write": 9967836,
+"compact": 6808126,
+"cpu_published": 0.12748293999999305,
+"cpu_compact": 0.2008407170000055,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9966835,
+"published_write": 10002231,
+"compact": 6832216,
+"cpu_published": 0.1312789090000024,
+"cpu_compact": 0.20225092399999767,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9966721,
+"published_write": 9973050,
+"compact": 6812498,
+"cpu_published": 0.1487614089999738,
+"cpu_compact": 0.20271773799998982,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9966103,
+"published_write": 9972589,
+"compact": 6812635,
+"cpu_published": 0.1366929920000075,
+"cpu_compact": 0.21215957800001206,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9965007,
+"published_write": 9970277,
+"compact": 6813245,
+"cpu_published": 0.1346761319999814,
+"cpu_compact": 0.19304602300002216,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9964495,
+"published_write": 9974636,
+"compact": 6812858,
+"cpu_published": 0.14011918199997808,
+"cpu_compact": 0.19873705000003383,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9964122,
+"published_write": 9969378,
+"compact": 6809791,
+"cpu_published": 0.13192234799998914,
+"cpu_compact": 0.1988255600000457,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9963791,
+"published_write": 9974247,
+"compact": 6811534,
+"cpu_published": 0.13443602099999907,
+"cpu_compact": 0.20724688799998603,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9962948,
+"published_write": 9969690,
+"compact": 6804165,
+"cpu_published": 0.13325454499999978,
+"cpu_compact": 0.1981631840000091,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9962464,
+"published_write": 9965989,
+"compact": 6805056,
+"cpu_published": 0.14424814999995306,
+"cpu_compact": 0.20256374400003097,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9959196,
+"published_write": 9980597,
+"compact": 6816768,
+"cpu_published": 0.1416242639999723,
+"cpu_compact": 0.1963388309999914,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9957417,
+"published_write": 9995330,
+"compact": 6828621,
+"cpu_published": 0.13269157199999881,
+"cpu_compact": 0.19897490700003573,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9955965,
+"published_write": 10002387,
+"compact": 6832670,
+"cpu_published": 0.13418916800003444,
+"cpu_compact": 0.19418616499996233,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9955824,
+"published_write": 9985177,
+"compact": 6821481,
+"cpu_published": 0.1375970260000372,
+"cpu_compact": 0.20344437199997856,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9955632,
+"published_write": 9955541,
+"compact": 6800347,
+"cpu_published": 0.15052471499996045,
+"cpu_compact": 0.2073399270000209,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9954871,
+"published_write": 9969510,
+"compact": 6808421,
+"cpu_published": 0.14126774300001443,
+"cpu_compact": 0.20103350499999806,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9953635,
+"published_write": 9974888,
+"compact": 6814722,
+"cpu_published": 0.1716949590000354,
+"cpu_compact": 0.20007500700000946,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9953627,
+"published_write": 9976285,
+"compact": 6810645,
+"cpu_published": 0.13210793300004298,
+"cpu_compact": 0.20338458999998466,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9952590,
+"published_write": 9980502,
+"compact": 6818356,
+"cpu_published": 0.14011393800001315,
+"cpu_compact": 0.19668624700000237,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9952180,
+"published_write": 9995612,
+"compact": 6830140,
+"cpu_published": 0.1345543540000449,
+"cpu_compact": 0.20643079299998135,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9951183,
+"published_write": 9981699,
+"compact": 6817847,
+"cpu_published": 0.14454861500001925,
+"cpu_compact": 0.19793113800000128,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9950555,
+"published_write": 9988697,
+"compact": 6822874,
+"cpu_published": 0.2507692249999991,
+"cpu_compact": 0.19730883900001572,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9948378,
+"published_write": 9950423,
+"compact": 6796482,
+"cpu_published": 0.13810725999996976,
+"cpu_compact": 0.19514980600001763,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9946893,
+"published_write": 9969593,
+"compact": 6807446,
+"cpu_published": 0.17316743200001383,
+"cpu_compact": 0.19538628899999821,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9946731,
+"published_write": 9960840,
+"compact": 6802660,
+"cpu_published": 0.1311245609999787,
+"cpu_compact": 0.19045201800003042,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9946507,
+"published_write": 9964429,
+"compact": 6806644,
+"cpu_published": 0.12932909700003847,
+"cpu_compact": 0.19561700700000983,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9946143,
+"published_write": 9982075,
+"compact": 6818355,
+"cpu_published": 0.14259647699998368,
+"cpu_compact": 0.19665494200000921,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9944077,
+"published_write": 9978284,
+"compact": 6810411,
+"cpu_published": 0.14883985900002017,
+"cpu_compact": 0.19930099699996617,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9943845,
+"published_write": 9955892,
+"compact": 6798950,
+"cpu_published": 0.1360919549999835,
+"cpu_compact": 0.19279181100000642,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9943575,
+"published_write": 9981248,
+"compact": 6811369,
+"cpu_published": 0.139946612000017,
+"cpu_compact": 0.1977989179999895,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9941479,
+"published_write": 9946237,
+"compact": 6793188,
+"cpu_published": 0.17608260200000814,
+"cpu_compact": 0.20379890999998906,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9940680,
+"published_write": 9963403,
+"compact": 6806116,
+"cpu_published": 0.14207714000002625,
+"cpu_compact": 0.20047632199998588,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9938346,
+"published_write": 9963752,
+"compact": 6800384,
+"cpu_published": 0.16531012899997677,
+"cpu_compact": 0.20514484900002117,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9936407,
+"published_write": 9973857,
+"compact": 6813179,
+"cpu_published": 0.16404699800000344,
+"cpu_compact": 0.2002824349999628,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9935125,
+"published_write": 9954586,
+"compact": 6797362,
+"cpu_published": 0.14051778099997136,
+"cpu_compact": 0.20230638399999634,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9932869,
+"published_write": 9958835,
+"compact": 6804507,
+"cpu_published": 0.16220963800003574,
+"cpu_compact": 0.19970876100001078,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9931838,
+"published_write": 9958377,
+"compact": 6803653,
+"cpu_published": 0.1319548000000168,
+"cpu_compact": 0.19318972999997186,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9931545,
+"published_write": 9959402,
+"compact": 6796154,
+"cpu_published": 0.12999311199996555,
+"cpu_compact": 0.20128812299998344,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9923107,
+"published_write": 9954812,
+"compact": 6798008,
+"cpu_published": 0.13976285400002553,
+"cpu_compact": 0.19422613499995123,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9921507,
+"published_write": 9957265,
+"compact": 6801704,
+"cpu_published": 0.13987423200001103,
+"cpu_compact": 0.19858106799995312,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9920114,
+"published_write": 9939046,
+"compact": 6787817,
+"cpu_published": 0.21509203599998727,
+"cpu_compact": 0.1955173069999887,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9917272,
+"published_write": 9960851,
+"compact": 6804960,
+"cpu_published": 0.1732765860000427,
+"cpu_compact": 0.19674068599999828,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9917029,
+"published_write": 9945056,
+"compact": 6790934,
+"cpu_published": 0.13091011000000208,
+"cpu_compact": 0.22124925800000028,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9855060,
+"published_write": 9985193,
+"compact": 6814945,
+"cpu_published": 0.13797041700001955,
+"cpu_compact": 0.2018282230000068,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9855010,
+"published_write": 9985955,
+"compact": 6821542,
+"cpu_published": 0.16459669500000018,
+"cpu_compact": 0.19690600199999153,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9828282,
+"published_write": 9954112,
+"compact": 6799306,
+"cpu_published": 0.13159364799997775,
+"cpu_compact": 0.19521647100003747,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 1000,
+"on_disk": 9802337,
+"published_write": 9932387,
+"compact": 6782770,
+"cpu_published": 0.1291201949999845,
+"cpu_compact": 0.22494501300002412,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8065392,
+"published_write": 8057294,
+"compact": 5483212,
+"cpu_published": 0.18095804700004692,
+"cpu_compact": 0.1701755079999998,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8062845,
+"published_write": 8075445,
+"compact": 5497489,
+"cpu_published": 0.11008095900001535,
+"cpu_compact": 0.17142105499999616,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8062522,
+"published_write": 8073935,
+"compact": 5499855,
+"cpu_published": 0.12058331699995506,
+"cpu_compact": 0.1650402580000332,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8061246,
+"published_write": 8048179,
+"compact": 5480773,
+"cpu_published": 0.13400086100000408,
+"cpu_compact": 0.16339894300000424,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8058793,
+"published_write": 8099081,
+"compact": 5515896,
+"cpu_published": 0.10914633100003357,
+"cpu_compact": 0.1622982909999564,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8057823,
+"published_write": 8047609,
+"compact": 5482717,
+"cpu_published": 0.11158586800002013,
+"cpu_compact": 0.15952042699996127,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8056868,
+"published_write": 8074675,
+"compact": 5495989,
+"cpu_published": 0.11081321599999683,
+"cpu_compact": 0.16634804500000655,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8054262,
+"published_write": 8052401,
+"compact": 5486010,
+"cpu_published": 0.11271997000000056,
+"cpu_compact": 0.15784435299997313,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8050594,
+"published_write": 8048699,
+"compact": 5481392,
+"cpu_published": 0.14720884199999773,
+"cpu_compact": 0.17040195200002017,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8048731,
+"published_write": 8042577,
+"compact": 5478168,
+"cpu_published": 0.11331970099996624,
+"cpu_compact": 0.16237299800002347,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8048389,
+"published_write": 8034310,
+"compact": 5473015,
+"cpu_published": 0.11806979800002182,
+"cpu_compact": 0.16258295199997974,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8048299,
+"published_write": 8047643,
+"compact": 5476785,
+"cpu_published": 0.11096846300000607,
+"cpu_compact": 0.15620615699998552,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8045311,
+"published_write": 8076802,
+"compact": 5497915,
+"cpu_published": 0.11287660999994387,
+"cpu_compact": 0.16725707900002362,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8044646,
+"published_write": 8044646,
+"compact": 5474851,
+"cpu_published": 0.12741013400000156,
+"cpu_compact": 0.16288534799997478,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8042471,
+"published_write": 8058478,
+"compact": 5489965,
+"cpu_published": 0.11260470900003838,
+"cpu_compact": 0.16273599400000194,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8040493,
+"published_write": 8050028,
+"compact": 5483665,
+"cpu_published": 0.12131835099995669,
+"cpu_compact": 0.16141434600001503,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8040455,
+"published_write": 8047779,
+"compact": 5478913,
+"cpu_published": 0.11800589400002082,
+"cpu_compact": 0.16201741200001152,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8040429,
+"published_write": 8055832,
+"compact": 5487885,
+"cpu_published": 0.11220338300000776,
+"cpu_compact": 0.15935421199998245,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8040266,
+"published_write": 8065945,
+"compact": 5488811,
+"cpu_published": 0.11585242600000356,
+"cpu_compact": 0.16575364300001638,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8036180,
+"published_write": 8086029,
+"compact": 5502609,
+"cpu_published": 0.12698059299998476,
+"cpu_compact": 0.16578802700001916,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8034703,
+"published_write": 8052028,
+"compact": 5484355,
+"cpu_published": 0.10930649400000902,
+"cpu_compact": 0.1735090270000228,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8032997,
+"published_write": 8032997,
+"compact": 5471965,
+"cpu_published": 0.1319345350000276,
+"cpu_compact": 0.16145236500000237,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8032790,
+"published_write": 8055752,
+"compact": 5487910,
+"cpu_published": 0.14388449099999434,
+"cpu_compact": 0.1674047569999857,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8032780,
+"published_write": 8044630,
+"compact": 5478347,
+"cpu_published": 0.12130925500002832,
+"cpu_compact": 0.1635092180000015,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8030447,
+"published_write": 8052046,
+"compact": 5486711,
+"cpu_published": 0.11273967400001084,
+"cpu_compact": 0.1662906760000169,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8029510,
+"published_write": 8022841,
+"compact": 5465689,
+"cpu_published": 0.11570605700001124,
+"cpu_compact": 0.15837905300003285,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8028970,
+"published_write": 8034899,
+"compact": 5469273,
+"cpu_published": 0.12334609599997748,
+"cpu_compact": 0.165397707000011,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8028237,
+"published_write": 8026115,
+"compact": 5467354,
+"cpu_published": 0.1108194029999936,
+"cpu_compact": 0.16280138199999783,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8028045,
+"published_write": 8055459,
+"compact": 5489710,
+"cpu_published": 0.11499814000001152,
+"cpu_compact": 0.20089258299998392,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8027897,
+"published_write": 8046738,
+"compact": 5477483,
+"cpu_published": 0.11252504399999452,
+"cpu_compact": 0.16682339599998386,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8027740,
+"published_write": 8056348,
+"compact": 5483587,
+"cpu_published": 0.11302027300001782,
+"cpu_compact": 0.1728541759999871,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8027478,
+"published_write": 8062748,
+"compact": 5487430,
+"cpu_published": 0.1402914739999801,
+"cpu_compact": 0.16417277700003297,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8024893,
+"published_write": 8033833,
+"compact": 5472381,
+"cpu_published": 0.1141160990000003,
+"cpu_compact": 0.15629209899998386,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8019202,
+"published_write": 8025484,
+"compact": 5467586,
+"cpu_published": 0.11204528599995456,
+"cpu_compact": 0.15875578800000767,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8018012,
+"published_write": 8033189,
+"compact": 5473771,
+"cpu_published": 0.11463712400001214,
+"cpu_compact": 0.158388489999993,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8017604,
+"published_write": 8058215,
+"compact": 5488999,
+"cpu_published": 0.11710369100001117,
+"cpu_compact": 0.16905042399997683,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8016934,
+"published_write": 8039236,
+"compact": 5472456,
+"cpu_published": 0.10922848299998122,
+"cpu_compact": 0.1626105680000478,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8015889,
+"published_write": 8051852,
+"compact": 5487473,
+"cpu_published": 0.11777462900005276,
+"cpu_compact": 0.16360139099998605,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8012443,
+"published_write": 8056231,
+"compact": 5483424,
+"cpu_published": 0.12502850999999282,
+"cpu_compact": 0.17175646200001893,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8012125,
+"published_write": 8035907,
+"compact": 5474382,
+"cpu_published": 0.10891702200001419,
+"cpu_compact": 0.15769250300002113,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8011799,
+"published_write": 8040388,
+"compact": 5478269,
+"cpu_published": 0.10845407900001192,
+"cpu_compact": 0.16360879299998032,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8010025,
+"published_write": 8019201,
+"compact": 5458214,
+"cpu_published": 0.11147210100000393,
+"cpu_compact": 0.1834670950000259,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8009788,
+"published_write": 8054919,
+"compact": 5488744,
+"cpu_published": 0.11206603599998743,
+"cpu_compact": 0.16542827400002125,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 8001802,
+"published_write": 8039730,
+"compact": 5473985,
+"cpu_published": 0.10975816600000599,
+"cpu_compact": 0.15733868600000278,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 7994061,
+"published_write": 8042363,
+"compact": 5478563,
+"cpu_published": 0.1155960719999598,
+"cpu_compact": 0.16169617100001688,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 7987398,
+"published_write": 8084227,
+"compact": 5506131,
+"cpu_published": 0.11123498799997833,
+"cpu_compact": 0.19720127100003992,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 7966652,
+"published_write": 8063086,
+"compact": 5492311,
+"cpu_published": 0.10993849599998384,
+"cpu_compact": 0.16336455700002261,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 7964669,
+"published_write": 8060644,
+"compact": 5491044,
+"cpu_published": 0.11201699299999746,
+"cpu_compact": 0.15881056500001023,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 7964438,
+"published_write": 8059459,
+"compact": 5490720,
+"cpu_published": 0.11183600300000762,
+"cpu_compact": 0.16686528299999281,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 7960670,
+"published_write": 8059317,
+"compact": 5485535,
+"cpu_published": 0.10950727499999857,
+"cpu_compact": 0.16435478100004275,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 7959581,
+"published_write": 8062352,
+"compact": 5487769,
+"cpu_published": 0.11351563499999884,
+"cpu_compact": 0.1667313140000033,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 7954753,
+"published_write": 8056161,
+"compact": 5484088,
+"cpu_published": 0.11408860099999174,
+"cpu_compact": 0.16422319899999138,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 7954273,
+"published_write": 8050562,
+"compact": 5483379,
+"cpu_published": 0.19201557899998534,
+"cpu_compact": 0.16242919100000108,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 7951991,
+"published_write": 8047235,
+"compact": 5482719,
+"cpu_published": 0.1161558960000093,
+"cpu_compact": 0.16536108099995772,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 7949189,
+"published_write": 8045139,
+"compact": 5480955,
+"cpu_published": 0.11673115899998265,
+"cpu_compact": 0.16354566799998338,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 7944725,
+"published_write": 8043579,
+"compact": 5474461,
+"cpu_published": 0.1120214929999861,
+"cpu_compact": 0.16187569300001314,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 7943814,
+"published_write": 8042008,
+"compact": 5475632,
+"cpu_published": 0.11042859899998803,
+"cpu_compact": 0.1618126449999977,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 7940334,
+"published_write": 8041552,
+"compact": 5472925,
+"cpu_published": 0.10942709300002207,
+"cpu_compact": 0.16038640900001155,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 7935838,
+"published_write": 8030642,
+"compact": 5471011,
+"cpu_published": 0.11683656000002429,
+"cpu_compact": 0.15991460999998708,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 7935367,
+"published_write": 8037308,
+"compact": 5470834,
+"cpu_published": 0.11587629899997864,
+"cpu_compact": 0.1577024910000091,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 7933945,
+"published_write": 8029351,
+"compact": 5468946,
+"cpu_published": 0.12222441300002629,
+"cpu_compact": 0.16710169300000643,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 7928134,
+"published_write": 8025998,
+"compact": 5461367,
+"cpu_published": 0.11163530999999693,
+"cpu_compact": 0.1630251799999769,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 7926422,
+"published_write": 8021431,
+"compact": 5466034,
+"cpu_published": 0.10893748500001266,
+"cpu_compact": 0.15581841499999882,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 7926207,
+"published_write": 8021538,
+"compact": 5465421,
+"cpu_published": 0.11937578100003066,
+"cpu_compact": 0.16716529799998625,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 1000,
+"on_disk": 7919551,
+"published_write": 8018159,
+"compact": 5456921,
+"cpu_published": 0.12430551099998866,
+"cpu_compact": 0.1604255789999911,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 7112259,
+"published_write": 7081083,
+"compact": 4235569,
+"cpu_published": 0.12417091100002153,
+"cpu_compact": 0.08774749600001996,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 7108348,
+"published_write": 7074653,
+"compact": 4227282,
+"cpu_published": 0.11189270899996018,
+"cpu_compact": 0.0802999030000251,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 7082109,
+"published_write": 7082109,
+"compact": 4235093,
+"cpu_published": 0.12132458400003543,
+"cpu_compact": 0.0878234629999497,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 7078890,
+"published_write": 7078890,
+"compact": 4235634,
+"cpu_published": 0.1274042280000458,
+"cpu_compact": 0.09108416300000499,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 7040575,
+"published_write": 7094326,
+"compact": 4248762,
+"cpu_published": 0.16282076099997767,
+"cpu_compact": 0.08778238600001487,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 7008147,
+"published_write": 7077410,
+"compact": 4232017,
+"cpu_published": 0.12533988599994927,
+"cpu_compact": 0.09091187000001355,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 7004000,
+"published_write": 7101780,
+"compact": 4249456,
+"cpu_published": 0.14864607200001956,
+"cpu_compact": 0.08816659699999718,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6997983,
+"published_write": 7097394,
+"compact": 4251273,
+"cpu_published": 0.12051547199996548,
+"cpu_compact": 0.08922365000000809,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6997899,
+"published_write": 7109550,
+"compact": 4253607,
+"cpu_published": 0.11652003000000377,
+"cpu_compact": 0.08667432199996483,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6995608,
+"published_write": 7090335,
+"compact": 4244137,
+"cpu_published": 0.11962799499997345,
+"cpu_compact": 0.08897619999999051,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6995104,
+"published_write": 7096690,
+"compact": 4241567,
+"cpu_published": 0.1457494859999997,
+"cpu_compact": 0.08367326399996955,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6989734,
+"published_write": 7091195,
+"compact": 4244185,
+"cpu_published": 0.12147391800004925,
+"cpu_compact": 0.0830907919999504,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6989478,
+"published_write": 7094006,
+"compact": 4246011,
+"cpu_published": 0.11115852299997186,
+"cpu_compact": 0.0935986499999899,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6989407,
+"published_write": 7092345,
+"compact": 4248224,
+"cpu_published": 0.1338089079999918,
+"cpu_compact": 0.09433238500002972,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6988322,
+"published_write": 7084367,
+"compact": 4237100,
+"cpu_published": 0.12887443300002133,
+"cpu_compact": 0.08471678099999735,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6988286,
+"published_write": 7090205,
+"compact": 4231954,
+"cpu_published": 0.13296273899999278,
+"cpu_compact": 0.10216278600000805,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6987843,
+"published_write": 7081277,
+"compact": 4238213,
+"cpu_published": 0.11620683299997836,
+"cpu_compact": 0.09094335600002523,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6985820,
+"published_write": 7084621,
+"compact": 4236329,
+"cpu_published": 0.13765045100001316,
+"cpu_compact": 0.09562568100000135,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6985620,
+"published_write": 7088399,
+"compact": 4237384,
+"cpu_published": 0.1475975599999515,
+"cpu_compact": 0.09906081500002983,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6985510,
+"published_write": 7081358,
+"compact": 4237793,
+"cpu_published": 0.14514636500001643,
+"cpu_compact": 0.08795465399998648,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6985026,
+"published_write": 7087702,
+"compact": 4237819,
+"cpu_published": 0.13772531799997978,
+"cpu_compact": 0.08634561100001292,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6984500,
+"published_write": 7096926,
+"compact": 4246614,
+"cpu_published": 0.11681521900004554,
+"cpu_compact": 0.0822232589999885,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6983856,
+"published_write": 7098029,
+"compact": 4251569,
+"cpu_published": 0.15939171300004773,
+"cpu_compact": 0.0950878209999928,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6982871,
+"published_write": 7098788,
+"compact": 4240695,
+"cpu_published": 0.13380106900001465,
+"cpu_compact": 0.08495283100000961,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6982359,
+"published_write": 7095791,
+"compact": 4244856,
+"cpu_published": 0.11699612999996134,
+"cpu_compact": 0.08367671400003474,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6982186,
+"published_write": 7075235,
+"compact": 4229385,
+"cpu_published": 0.11893886199999315,
+"cpu_compact": 0.08122865500001808,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6981361,
+"published_write": 7087776,
+"compact": 4241791,
+"cpu_published": 0.14014051899999913,
+"cpu_compact": 0.08880957499997066,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6979819,
+"published_write": 7095720,
+"compact": 4244752,
+"cpu_published": 0.1444759579999868,
+"cpu_compact": 0.08855376500002876,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6977819,
+"published_write": 7083778,
+"compact": 4239040,
+"cpu_published": 0.13997617600000467,
+"cpu_compact": 0.08946673999997756,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6974331,
+"published_write": 7066139,
+"compact": 4221647,
+"cpu_published": 0.12572511299998723,
+"cpu_compact": 0.0928099490000136,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6973773,
+"published_write": 7098120,
+"compact": 4245897,
+"cpu_published": 0.13476706999995258,
+"cpu_compact": 0.089594413000043,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6973639,
+"published_write": 7076291,
+"compact": 4232346,
+"cpu_published": 0.14039184199998544,
+"cpu_compact": 0.08812822300001244,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6972967,
+"published_write": 7082390,
+"compact": 4240705,
+"cpu_published": 0.12121174100002463,
+"cpu_compact": 0.08340131799997152,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6971362,
+"published_write": 7084744,
+"compact": 4240095,
+"cpu_published": 0.15604066699995656,
+"cpu_compact": 0.09656597700001157,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6969960,
+"published_write": 7072418,
+"compact": 4230968,
+"cpu_published": 0.13870762599998443,
+"cpu_compact": 0.08998661200001834,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6968164,
+"published_write": 7088483,
+"compact": 4241756,
+"cpu_published": 0.11837747999999237,
+"cpu_compact": 0.09078830300001073,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6967207,
+"published_write": 7073842,
+"compact": 4229352,
+"cpu_published": 0.1228214219999586,
+"cpu_compact": 0.08433927100003302,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6966984,
+"published_write": 7080437,
+"compact": 4235279,
+"cpu_published": 0.11555589099998542,
+"cpu_compact": 0.09414404400001786,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6965821,
+"published_write": 7076811,
+"compact": 4235382,
+"cpu_published": 0.15115691599999082,
+"cpu_compact": 0.08995104999996784,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6964994,
+"published_write": 7072084,
+"compact": 4226087,
+"cpu_published": 0.11471056999999973,
+"cpu_compact": 0.09021520400000327,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6963047,
+"published_write": 7077212,
+"compact": 4232809,
+"cpu_published": 0.1245250750000082,
+"cpu_compact": 0.10142051299999366,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6960950,
+"published_write": 7090481,
+"compact": 4242268,
+"cpu_published": 0.13165227600001117,
+"cpu_compact": 0.09049062100001493,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6960126,
+"published_write": 7071158,
+"compact": 4232832,
+"cpu_published": 0.15617292399997496,
+"cpu_compact": 0.09170722200002501,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6959518,
+"published_write": 7078304,
+"compact": 4235674,
+"cpu_published": 0.14034816800000272,
+"cpu_compact": 0.09172375099996088,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6959194,
+"published_write": 7066143,
+"compact": 4222153,
+"cpu_published": 0.11306416400003627,
+"cpu_compact": 0.0896657729999788,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6958390,
+"published_write": 7083463,
+"compact": 4239184,
+"cpu_published": 0.16215630200002806,
+"cpu_compact": 0.08869763799998509,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6958386,
+"published_write": 7071858,
+"compact": 4227713,
+"cpu_published": 0.12568590000000768,
+"cpu_compact": 0.0908160280000061,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6958285,
+"published_write": 7067806,
+"compact": 4221585,
+"cpu_published": 0.15624529400002984,
+"cpu_compact": 0.08231460000001789,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6957672,
+"published_write": 7082952,
+"compact": 4234540,
+"cpu_published": 0.13438070899997,
+"cpu_compact": 0.09237566299998434,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6957385,
+"published_write": 7082905,
+"compact": 4236004,
+"cpu_published": 0.1348743929999614,
+"cpu_compact": 0.0852203500000428,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6956439,
+"published_write": 7084818,
+"compact": 4238711,
+"cpu_published": 0.12500134800001206,
+"cpu_compact": 0.10074762199997167,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6955947,
+"published_write": 7067327,
+"compact": 4224543,
+"cpu_published": 0.1413761440000485,
+"cpu_compact": 0.08469867099995554,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6955822,
+"published_write": 7086098,
+"compact": 4238019,
+"cpu_published": 0.1312591300000463,
+"cpu_compact": 0.08396912099999554,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6951778,
+"published_write": 7077024,
+"compact": 4233122,
+"cpu_published": 0.16253525199999785,
+"cpu_compact": 0.08390026399996486,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6950538,
+"published_write": 7071682,
+"compact": 4227696,
+"cpu_published": 0.1452634229999603,
+"cpu_compact": 0.08622317500004328,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6950332,
+"published_write": 7068534,
+"compact": 4226639,
+"cpu_published": 0.14322432699998444,
+"cpu_compact": 0.08280920300001071,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6948990,
+"published_write": 7076480,
+"compact": 4225069,
+"cpu_published": 0.1591832060000229,
+"cpu_compact": 0.08755251600001657,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6948753,
+"published_write": 7070098,
+"compact": 4225350,
+"cpu_published": 0.12825096799997482,
+"cpu_compact": 0.08684723600003963,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6947460,
+"published_write": 7065702,
+"compact": 4221609,
+"cpu_published": 0.13480820699999185,
+"cpu_compact": 0.08316026900001816,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6945973,
+"published_write": 7071396,
+"compact": 4226522,
+"cpu_published": 0.12189214900001843,
+"cpu_compact": 0.08189404300003389,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6945263,
+"published_write": 7072364,
+"compact": 4226804,
+"cpu_published": 0.12439382700000579,
+"cpu_compact": 0.0864619949999792,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6945067,
+"published_write": 7071971,
+"compact": 4227913,
+"cpu_published": 0.15860085700001036,
+"cpu_compact": 0.08744591299995363,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6942111,
+"published_write": 7065120,
+"compact": 4219768,
+"cpu_published": 0.11747366800000236,
+"cpu_compact": 0.08307965800003103,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6939232,
+"published_write": 7070969,
+"compact": 4222669,
+"cpu_published": 0.11173209899999392,
+"cpu_compact": 0.0884588419999659,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 1000,
+"on_disk": 6914797,
+"published_write": 7065062,
+"compact": 4220069,
+"cpu_published": 0.11908104899998762,
+"cpu_compact": 0.10258859800001119,
+"bad": []
+},
+{
+"table": "truth/generator_particles",
+"rows": 536,
+"on_disk": 6142255,
+"published_write": 6142255,
+"compact": 3606902,
+"cpu_published": 0.16264843299995846,
+"cpu_compact": 0.2873784650000175,
+"bad": []
+},
+{
+"table": "reco/tracks",
+"rows": 536,
+"on_disk": 5378864,
+"published_write": 5378864,
+"compact": 3668149,
+"cpu_published": 0.099744319000024,
+"cpu_compact": 0.11326300499996478,
+"bad": []
+},
+{
+"table": "reco/truth_tracks",
+"rows": 536,
+"on_disk": 4266704,
+"published_write": 4266704,
+"compact": 2953264,
+"cpu_published": 0.05641416299999946,
+"cpu_compact": 0.08648042999999461,
+"bad": []
+},
+{
+"table": "reco/pfos",
+"rows": 536,
+"on_disk": 3749075,
+"published_write": 3749075,
+"compact": 2269166,
+"cpu_published": 0.06974787100000412,
+"cpu_compact": 0.04717261600001166,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 478826,
+"published_write": 473636,
+"compact": 293347,
+"cpu_published": 0.010566705000030652,
+"cpu_compact": 0.013623133000010057,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 478402,
+"published_write": 472451,
+"compact": 292359,
+"cpu_published": 0.009206704000007448,
+"cpu_compact": 0.013685953999981848,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 478290,
+"published_write": 472728,
+"compact": 292690,
+"cpu_published": 0.008806240000012622,
+"cpu_compact": 0.01599730099997032,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 477824,
+"published_write": 471766,
+"compact": 291725,
+"cpu_published": 0.008427240999992591,
+"cpu_compact": 0.013694858000008026,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 477517,
+"published_write": 474284,
+"compact": 293349,
+"cpu_published": 0.008889870000018618,
+"cpu_compact": 0.012481365999974514,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 476636,
+"published_write": 472678,
+"compact": 292042,
+"cpu_published": 0.008971683999959623,
+"cpu_compact": 0.012956815000052302,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 476319,
+"published_write": 471235,
+"compact": 291612,
+"cpu_published": 0.009685330999957387,
+"cpu_compact": 0.015557252999997218,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 475551,
+"published_write": 470896,
+"compact": 291321,
+"cpu_published": 0.01234120199995914,
+"cpu_compact": 0.015615357000001495,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 475343,
+"published_write": 471914,
+"compact": 292039,
+"cpu_published": 0.01017646899998681,
+"cpu_compact": 0.017308997999975873,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 475307,
+"published_write": 471314,
+"compact": 291335,
+"cpu_published": 0.00911401000001888,
+"cpu_compact": 0.013957447999985106,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 475198,
+"published_write": 470275,
+"compact": 291498,
+"cpu_published": 0.009608304999972006,
+"cpu_compact": 0.014978805999987799,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 475092,
+"published_write": 471729,
+"compact": 291635,
+"cpu_published": 0.010432930000035867,
+"cpu_compact": 0.013372463999985484,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 475050,
+"published_write": 470154,
+"compact": 290753,
+"cpu_published": 0.009396422000008897,
+"cpu_compact": 0.015890446000014435,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 474828,
+"published_write": 469920,
+"compact": 290405,
+"cpu_published": 0.008980300000018815,
+"cpu_compact": 0.014324432000023535,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 474220,
+"published_write": 468275,
+"compact": 289201,
+"cpu_published": 0.007993539999972654,
+"cpu_compact": 0.012072595999995883,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 474067,
+"published_write": 468002,
+"compact": 289353,
+"cpu_published": 0.010455582000020058,
+"cpu_compact": 0.01590082600000642,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 474064,
+"published_write": 469267,
+"compact": 290477,
+"cpu_published": 0.011182936000011523,
+"cpu_compact": 0.01476985100003958,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 474012,
+"published_write": 467949,
+"compact": 289644,
+"cpu_published": 0.008787036999990505,
+"cpu_compact": 0.015374235000024328,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 473879,
+"published_write": 469032,
+"compact": 289999,
+"cpu_published": 0.010162713999989137,
+"cpu_compact": 0.012029387999973551,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 473828,
+"published_write": 469844,
+"compact": 290295,
+"cpu_published": 0.009244123999962994,
+"cpu_compact": 0.012963888999991013,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 473586,
+"published_write": 467664,
+"compact": 288991,
+"cpu_published": 0.009066590000031738,
+"cpu_compact": 0.012641550000012103,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 473579,
+"published_write": 469380,
+"compact": 290192,
+"cpu_published": 0.008559629999979279,
+"cpu_compact": 0.012391527000033875,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 473451,
+"published_write": 469260,
+"compact": 290005,
+"cpu_published": 0.00920471599999928,
+"cpu_compact": 0.013458608000007644,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 473349,
+"published_write": 468359,
+"compact": 289066,
+"cpu_published": 0.01317857899999808,
+"cpu_compact": 0.014062297000009494,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 473298,
+"published_write": 470414,
+"compact": 290370,
+"cpu_published": 0.1332434640000315,
+"cpu_compact": 0.014328097999964484,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 473298,
+"published_write": 469199,
+"compact": 290253,
+"cpu_published": 0.0083539149999865,
+"cpu_compact": 0.013286693999987165,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 473194,
+"published_write": 470078,
+"compact": 290842,
+"cpu_published": 0.012926859000003788,
+"cpu_compact": 0.013403848999985257,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 472931,
+"published_write": 469876,
+"compact": 290471,
+"cpu_published": 0.00902285199998687,
+"cpu_compact": 0.01297493800001348,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 472830,
+"published_write": 466733,
+"compact": 288448,
+"cpu_published": 0.00898644000000104,
+"cpu_compact": 0.014398864999975558,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 472779,
+"published_write": 467926,
+"compact": 289110,
+"cpu_published": 0.008809216000031483,
+"cpu_compact": 0.013783176000004005,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 472764,
+"published_write": 467600,
+"compact": 289635,
+"cpu_published": 0.009355192000043644,
+"cpu_compact": 0.016383727000004455,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 472708,
+"published_write": 466723,
+"compact": 288115,
+"cpu_published": 0.008778046999964317,
+"cpu_compact": 0.012624731000016709,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 472545,
+"published_write": 468489,
+"compact": 289690,
+"cpu_published": 0.010514797999974235,
+"cpu_compact": 0.014767740000024787,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 472443,
+"published_write": 467145,
+"compact": 288745,
+"cpu_published": 0.008566271999995934,
+"cpu_compact": 0.012903665999999703,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 472212,
+"published_write": 467859,
+"compact": 289626,
+"cpu_published": 0.008402936999971189,
+"cpu_compact": 0.014411667999979727,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 472096,
+"published_write": 466885,
+"compact": 288632,
+"cpu_published": 0.007845650999968257,
+"cpu_compact": 0.013420315000018945,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 471989,
+"published_write": 466718,
+"compact": 288325,
+"cpu_published": 0.00985247400001299,
+"cpu_compact": 0.01327664600000844,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 471570,
+"published_write": 469226,
+"compact": 289877,
+"cpu_published": 0.009736334000024272,
+"cpu_compact": 0.016418037999983426,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 471050,
+"published_write": 464899,
+"compact": 287213,
+"cpu_published": 0.00986345500001562,
+"cpu_compact": 0.012452088999964417,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 470469,
+"published_write": 464799,
+"compact": 286903,
+"cpu_published": 0.013242439000009654,
+"cpu_compact": 0.015223606000006384,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 470442,
+"published_write": 465938,
+"compact": 287510,
+"cpu_published": 0.009466841999994813,
+"cpu_compact": 0.01455749899997727,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 470362,
+"published_write": 466261,
+"compact": 288601,
+"cpu_published": 0.010692952999988847,
+"cpu_compact": 0.018607318000022133,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 470245,
+"published_write": 463909,
+"compact": 286222,
+"cpu_published": 0.010439464000000953,
+"cpu_compact": 0.01415487999997822,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 470200,
+"published_write": 469739,
+"compact": 290692,
+"cpu_published": 0.010224338000000444,
+"cpu_compact": 0.014638868000020011,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 470039,
+"published_write": 463878,
+"compact": 286658,
+"cpu_published": 0.008379580999985592,
+"cpu_compact": 0.016415408000000298,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 469996,
+"published_write": 463697,
+"compact": 286750,
+"cpu_published": 0.008592784000029496,
+"cpu_compact": 0.014774944999999207,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 469960,
+"published_write": 465365,
+"compact": 287169,
+"cpu_published": 0.008750447000011263,
+"cpu_compact": 0.014141633000008369,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 469738,
+"published_write": 465540,
+"compact": 287437,
+"cpu_published": 0.007794143000012355,
+"cpu_compact": 0.012055906000000505,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 469405,
+"published_write": 465160,
+"compact": 286870,
+"cpu_published": 0.00863374099998282,
+"cpu_compact": 0.012426239999967947,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 469277,
+"published_write": 465702,
+"compact": 287630,
+"cpu_published": 0.009180215000014869,
+"cpu_compact": 0.012778670999978203,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 469247,
+"published_write": 463164,
+"compact": 285947,
+"cpu_published": 0.008360683999967478,
+"cpu_compact": 0.01466883500000904,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 469246,
+"published_write": 465649,
+"compact": 287385,
+"cpu_published": 0.011635568000031071,
+"cpu_compact": 0.015426876999981687,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 468708,
+"published_write": 463541,
+"compact": 286807,
+"cpu_published": 0.00880732299998499,
+"cpu_compact": 0.014262502000008226,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 468600,
+"published_write": 464329,
+"compact": 286432,
+"cpu_published": 0.008881712000004427,
+"cpu_compact": 0.013702738999995745,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 468048,
+"published_write": 463248,
+"compact": 286085,
+"cpu_published": 0.03580779399999301,
+"cpu_compact": 0.012746390000017982,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 467918,
+"published_write": 465036,
+"compact": 286849,
+"cpu_published": 0.008798147999982575,
+"cpu_compact": 0.015936452000005374,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 467685,
+"published_write": 466919,
+"compact": 288418,
+"cpu_published": 0.010692870000013954,
+"cpu_compact": 0.012680397999986326,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 467660,
+"published_write": 467672,
+"compact": 288712,
+"cpu_published": 0.011575293999953828,
+"cpu_compact": 0.016037715000038588,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 467549,
+"published_write": 466834,
+"compact": 288332,
+"cpu_published": 0.009212386000001516,
+"cpu_compact": 0.01500160099999448,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 467405,
+"published_write": 464287,
+"compact": 286651,
+"cpu_published": 0.009137796999993952,
+"cpu_compact": 0.013298179999992499,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 467372,
+"published_write": 463126,
+"compact": 285755,
+"cpu_published": 0.008670766999955504,
+"cpu_compact": 0.012950410000030388,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 467282,
+"published_write": 464559,
+"compact": 286734,
+"cpu_published": 0.009251939000023413,
+"cpu_compact": 0.012195507999990696,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 467242,
+"published_write": 460951,
+"compact": 283993,
+"cpu_published": 0.00894770200000039,
+"cpu_compact": 0.012093963999973312,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 465598,
+"published_write": 465610,
+"compact": 287708,
+"cpu_published": 0.009995071999981064,
+"cpu_compact": 0.015143184000010024,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 1000,
+"on_disk": 463529,
+"published_write": 460133,
+"compact": 283844,
+"cpu_published": 0.009322966000013366,
+"cpu_compact": 0.013277840000000651,
+"bad": []
+},
+{
+"table": "reco/vertices",
+"rows": 536,
+"on_disk": 253382,
+"published_write": 253394,
+"compact": 160078,
+"cpu_published": 0.00716626799999176,
+"cpu_compact": 0.008286800999997013,
+"bad": []
+}
+]
+}

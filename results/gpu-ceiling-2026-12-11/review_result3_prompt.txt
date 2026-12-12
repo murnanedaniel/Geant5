@@ -1,0 +1,3219 @@
+Short confirmation, not a full review. You reviewed PR 129 of murnanedaniel/Geant5 at f46b00c (your review is below). The head is now 7f45379: the replay was fixed and rerun as job 63063778, and the page and PR body were revised. Read-only.
+
+Answer briefly:
+1. For each point of your second review: applied, partly applied, or not applied (one line each).
+2. Is any statement on the page or PR body at 7f45379 not supported by the included results? List only those.
+3. Last line exactly one of: "Merge: yes" or "Merge: no", with a short reason.
+
+=== Your second review ===
+# Review of PR 129 at `f46b00c`
+
+**The revised conclusion is justified. The kill decision remains open, and the evidence supports one bounded exact charged-step experiment.** The revision corrects most of the earlier review. The rerun confirms the scheduler ranking and the substantial workload mismatch.
+
+There are still two important technical problems. The partition experiment changes the random streams when it changes the batch size, and the boundary fix leaves a path that can propagate a charged particle backwards in time. Several reporting errors also remain.
+
+I verified the [PR head](https://github.com/murnanedaniel/Geant5/pull/129), the revised page, the CUDA sources, the compressed cost map, the record summary and worker logs, all 32 rerun JSONs, and the previous replay results. This was a read-only review. I did not execute the CUDA benchmark.
+
+Line references below are to `f46b00c`.
+
+- [Page — `gpu_step_ceiling.md`](https://github.com/murnanedaniel/Geant5/blob/f46b00c/docs/benchmarks/gpu_step_ceiling.md)
+- [Physics — `physics.cuh`](https://github.com/murnanedaniel/Geant5/blob/f46b00c/bench/gpu/ceiling/physics.cuh)
+- [Replay — `replay.cu`](https://github.com/murnanedaniel/Geant5/blob/f46b00c/bench/gpu/ceiling/replay.cu)
+- [Job — `gpu_ceiling.sbatch`](https://github.com/murnanedaniel/Geant5/blob/f46b00c/bench/jobs/gpu_ceiling.sbatch)
+- [Rerun results — 63060859](https://github.com/murnanedaniel/Geant5/tree/f46b00c/results/gpu-ceiling-2026-12-11/replay_63060859)
+
+## 1. Disposition of the previous review
+
+### Arithmetic
+
+| Previous finding | Status | Evidence |
+|---|---|---|
+| Distinguish event-cycle and event CPU shares | **Addressed** | Page 54–56 gives 61.6%, 55.6% and 56.8% with the correct denominators. |
+| Remove the misleading 87.0 versus 83.6 comparison | **Addressed** | Page 60–62 explains the mixed profiler pool and separate production jobs. |
+| Describe 46.5 ms as an attribution estimate | **Addressed** | Page 57, 62–64. |
+| Show the work-only sensitivity of 108 M/s | **Addressed** | Page 63–64. |
+| Correct the remaining CPU cost | **Addressed** | Page 90 gives about 37 node-ms. |
+| Retain the original threshold and sensitivity | **Addressed** | Page 66–73, 337–345. |
+| Separate replay time from extrapolation to official steps | **Partly addressed** | Page 14–29 distinguishes the workloads and explicitly acknowledges the failed check. Lines 21–23 still call ideal four-GPU times measured. |
+| Publish the omitted workload rows | **Addressed** | Page 261–271 includes all eleven rows. |
+| Publish process-frequency discrepancies | **Partly addressed** | Page 276–277 gives Rayleigh and conversion. Comparable charged-process classifications and the full process comparison are still absent. |
+| Report the failed recalibration requirement | **Addressed** | Page 273–275 and 350–353 explicitly state that recalibration did not happen and that no band has been established. |
+
+I recomputed the twelve cost-map rows again. They give 982,827,340 steps and 1,725.5969 CPU-seconds. The resulting arithmetic is sound.
+
+| Quantity | Recomputed |
+|---|---:|
+| Official calorimeter EM steps/event | 3.839169 M |
+| Event-cycle share | 55.6283% |
+| Event CPU share | 56.8151% |
+| Attributed EM cost | 46.5053 node-ms |
+| Fivefold budget | 9.3011 node-ms |
+| Required throughput/A100 | 103.1917 M/s |
+| Work-only sensitivity | 108.0379 M/s |
+| ±5 percentage-point sensitivity | 94.68–113.38 M/s |
+| Remaining CPU cost | 37.0947 node-ms |
+
+### Go or stop
+
+| Previous finding | Status | Evidence |
+|---|---|---|
+| Leave the kill decision open | **Addressed** | Page 9, 26–30, 350–353. PR body line 11 agrees. |
+| Authorise only the bounded charged experiment | **Addressed** | Page 350–353. |
+| Defer the full engine and hadronic experiment | **Addressed** | Page 352–353. |
+| Drop the tested warp implementation without generalising to the design family | **Addressed** | Page 250–252, 353 explicitly identifies untested alternatives. |
+| Correct the description of overflow processing | **Addressed** | Page 250–252 correctly describes the second launch and leaves the slowdown unexplained. |
+| Explain the 120 M/s minimum and 3.2 ms remaining at 200 M/s | **Addressed** | Page 347–348. |
+
+The outcome paragraph is now substantially what I recommended. The eight-event queue/warp rate ratio is **9.159×**.
+
+One inconsistency remains in the decision framework itself, discussed below.
+
+### Celeritas
+
+| Previous finding | Status | Evidence |
+|---|---|---|
+| Remove the 8.7 ms headline | **Addressed** | Page 20 gives about 21 node-ms for 9.3 M native steps. |
+| Distinguish native steps from official-equivalent steps | **Partly addressed** | Page 20, 26, 77–88. The numerical conversion is correct, but the explanation omits the factor of four and still conflates distinct workloads. |
+| Remove the claim of equivalence by construction | **Addressed** | The previous claim has been deleted. Page 293–327 now requires validation. |
+| Report the earlier physics-gate failures | **Not addressed** | Page 20 and 77–88 still describe the result as full physics without disclosing the earlier failures. |
+| Remove the second-band placement and 2.2× specialisation margin | **Addressed** | Neither claim remains in the results or decision. |
+| Qualify the proposed removal of boundary crossings | **Not addressed** | Page 87 still overstates the number of crossings removed by the walk. |
+
+The comparison is much improved, but I would still revise it before publication.
+
+### Replay-code findings
+
+| Previous finding | Status | Evidence |
+|---|---|---|
+| Identical annihilation-photon RNG streams | **Partly addressed** | Physics 45, 248–257 adds a child ordinal and removes the deterministic sibling duplication. No independence or collision test is supplied. |
+| Algebraically cancelled fluctuations | **Partly addressed** | Physics 315–327 now samples fluctuations with meaningful normalisation. Distribution and tail validation remain absent. |
+| Crossing orientation after scattering | **Partly addressed** | Physics 165–182, 332, 398 uses the incident orientation for slice selection. The ECal-to-HCal handoff still has a reversal fault. |
+| Below-threshold conversion and zero-energy positrons | **Addressed** | Physics 436–439, 501–507 enforces the threshold and handles low-energy conversion products within the common physics function. |
+| Partial-state single-step replay | **Partly addressed** | Page 247–249 describes the limitation. Replay 48, 63–67, 183–187 still discards descendants and final state and lacks transport history. |
+| Process-specific secondary cuts | **Partly addressed** | Physics 477 and page 282–283 clarify the Compton threshold. Physics 363 still applies the electron threshold to positrons. No secondary-spectrum validation is supplied. |
+| Associate each repetition's counters with its own timing | **Partly addressed** | Replay 219–226, 299–301, 320–321 correctly calculates individual rates and their median. Caps and most counters still describe only the final repetition. |
+| Investigate scheduler-dependent physics differences | **Partly addressed** | Page 255 reports the surviving charged-step discrepancy. Its cause remains unexplained. |
+
+### Additional reporting corrections
+
+| Previous finding | Status | Evidence |
+|---|---|---|
+| Identify the winning queue as unsorted | **Addressed** | Page 245–246. The measured sorting difference is indeed below 1%. |
+| Describe the actual queue layout and launch scheme | **Partly addressed** | Page 245 identifies particle separation and host control, but omits the double-buffered array-of-structures layout and incorrectly says the host launches each step. Replay 71–78, 238–264. |
+| Report excluded single-step states | **Partly addressed** | Page 247–249 gives the eight-event exclusion. The sixteen-event exclusion is omitted. |
+| Qualify zero lost tracks | **Partly addressed** | Page 222, 253–254 gives root exclusions, exits and reentries. Energy attribution and the assertion about caps need correction. |
+| Describe truth and scoring approximations | **Partly addressed** | Page 289–290 identifies the shared hash and missing endpoints. Physics 232–235 also shows that the secondary record lacks reconstructible ancestry. |
+| Describe limitations of the step record | **Addressed** | Page 286–288 and 300–302 discuss missing fields, draw attribution and the engine identity check. |
+| Repeat the batch sweep over fixed event partitions | **Partly addressed** | Job 35–39 implements partitions. The one-event sweep covers only eight events, and the RNG identities change with partitioning. |
+| Relabel the design as the original plan | **Partly addressed** | Page 9–11 establishes the chronology and 279–291 expands deviations. The heading and present-tense claims at 117–178 still read as implemented behaviour. |
+
+### Real-physics section
+
+This is one of the strongest improvements.
+
+| Previous recommendation | Status | Evidence |
+|---|---|---|
+| Separate charged-step and complete-shower milestones | **Addressed** | Page 293–327. |
+| Reconstruct reference transport state | **Addressed** | Page 300–302. |
+| Specify official charged physics coverage | **Partly addressed** | Page 303–304 includes the high-energy bremsstrahlung branch but does not explicitly require high-energy MSC, single scattering or secondary initialisation. |
+| Conditional distributions, tolerances, power and unresolved bins | **Addressed** | Page 305–307. |
+| RNG tails and independent streams | **Addressed** | Page 308–309. |
+| Cost comparison on identical inputs | **Addressed** | Page 310. |
+| Early charged-step rejection bounds | **Addressed** | Page 312–314. I obtain 14.317 and 7.387 ns. |
+| Complete workload screen | **Addressed** | Page 320, 326–327. |
+| Navigation, conservation and fallback | **Partly addressed** | Page 321 covers navigation, reentries and conservation. Field handling where required and fallback accounting remain implicit. |
+| Production output | **Partly addressed** | Page 322 covers event-specific cells, timing, ancestry and endpoints. Ordered contributions and truth ownership should be explicit. |
+| Full-event physics gate and independent validation | **Addressed** | Page 323, 326–327. Explicitly requiring paired events would strengthen it. |
+| Performance acceptance | **Partly addressed** | Page 324 includes most requirements. Queue drain, utilisation, spills, measured scaling and predetermined memory/latency limits are missing. |
+| Apply bands only to validated showers | **Addressed** | Page 326–327. |
+
+## 2. Verification of job 63060859
+
+### Run count and hardware
+
+Two straightforward factual errors precede the numerical results.
+
+- **Page 12 says 80 GB.** All 32 JSONs identify `NVIDIA A100-SXM4-40GB`. The [GPU inventory](https://github.com/murnanedaniel/Geant5/blob/f46b00c/results/gpu-ceiling-2026-12-11/replay_63060859/gpus.txt#L1-L4) confirms four 40 GB cards. The previous job used 80 GB cards.
+- **Page 221 says 33 runs.** There are 32 JSONs and [32 successful status entries](https://github.com/murnanedaniel/Geant5/blob/f46b00c/results/gpu-ceiling-2026-12-11/replay_63060859/status.txt#L1-L32). The job script schedules 4 + 6 + 6 + 16 = 32 runs.
+
+All 32 JSONs have equal minimum and maximum step totals over repetitions, zero `lost_all_repeats`, and zero final `capped`.
+
+### Rates and node-ms
+
+I reproduced all 32 rates from the step counts and median times to the precision of the stored JSONs. The following covers the individual configurations outside the partition sweep.
+
+| Run | M steps/s/A100 | GPU-ms/event | Ideal ÷4 node-ms | At 3.839 M steps |
+|---|---:|---:|---:|---:|
+| Queue K4, 32 | 241.636 | 9.310 | 2.328 | 3.972 |
+| Queue K4, 8 | 166.772 | 11.890 | 2.972 | 5.755 |
+| Queue K1, 8 | 127.493 | 15.553 | 3.888 | 7.528 |
+| Queue K16, 8 | 145.151 | 13.660 | 3.415 | 6.612 |
+| Queue K4, sort 10, 8 | 166.112 | 11.937 | 2.984 | 5.778 |
+| Queue K16, 32 | 173.313 | 12.980 | 3.245 | 5.538 |
+| Warp, 8 | 18.208 | 108.899 | 27.225 | 52.713 |
+| Warpfill, 8 | 2.780 | 713.238 | 178.309 | 345.244 |
+| Single step, 8 | 529.845 | 5.745 | 1.436 | 1.811 |
+| Single step, 16 | 527.748 | 5.607 | 1.402 | 1.819 |
+
+The headline numerical values round correctly. Page 233's K1 rate is slightly high at the stated precision. Use 127.5 M/s or \(1.27\times10^8\), instead of \(1.28\times10^8\).
+
+Sorting changes throughput by **−0.396%**, consistent with page 245–246.
+
+The warpfill slowdown relative to warp is **6.55×**. I would report 6.5× on page 251.
+
+For the [32-event K4 run](https://github.com/murnanedaniel/Geant5/blob/f46b00c/results/gpu-ceiling-2026-12-11/replay_63060859/queue_k4_e32.json#L20-L63), the four distinguishable times are:
+
+| Interpretation | Time |
+|---|---:|
+| Measured one-GPU batch | 297.921 ms |
+| Measured one-GPU approximate shower/event | 9.310 ms |
+| Ideal four-GPU approximate shower/event | 2.328 node-ms |
+| Counterfactual at the same 32 events' recorded step count | 3.639 node-ms |
+| Counterfactual at the 256-event cost-map step count | 3.972 node-ms |
+
+The last three are projections. The first projection assumes perfect four-GPU scaling. The other two additionally assume transferable step costs despite the failed workload check.
+
+### Partition ranges
+
+| Events/batch | Sets | M/s range | Median M/s | GPU-ms/event range | Ideal node-ms range |
+|---|---:|---:|---:|---:|---:|
+| 1 | 8 | 25.101–57.920 | 48.399 | 35.687–52.229 | 8.922–13.057 |
+| 4 | 8 | 92.585–147.888 | 115.358 | 16.064–22.741 | 4.016–5.685 |
+| 8 | 4 | 153.409–184.732 | 171.058 | 11.919–15.346 | 2.980–3.837 |
+| 16 | 2 | 198.729–225.148 | 211.938 | 9.593–11.413 | 2.398–2.853 |
+| 32 | 1 | 241.636 | 241.636 | 9.310 | 2.328 |
+
+Page 228–232 is substantially correct, with three qualifications.
+
+1. The lower time at eight events is **11.9**, not 12.0 ms.
+2. The largest within-size rate ratio is **2.308×**, not 2×. It occurs in the one-event sweep.
+3. The headline 166.772 M/s is the standalone first-eight-event run. The median of the four partitions is **171.058 M/s**, and their aggregate throughput is **171.170 M/s**.
+
+The rate intervals are completely separated between adjacent batch sizes, even including the observed event-composition variation in the medians. That is useful evidence for the batching benefit.
+
+### Workload check
+
+I used the actual record totals and the 32-event K4 counters.
+
+| Quantity | Record | Replay | Recomputed difference | Page |
+|---|---:|---:|---:|---:|
+| Steps/event | 3.51708 M | 2.24964 M | −36.04% | −36% |
+| Charged steps/event | 2.41525 M | 1.49638 M | −38.04% | −38% |
+| Photon steps/event | 1.10183 M | 0.75326 M | −31.64% | −32% |
+| Charged/photon | 2.1920 | 1.9865 | −9.37% | −9% |
+| Steps/root | 85.890 | 54.941 | −36.03% | −36% |
+| Secondaries/step | 0.33071 | 0.38193 | +15.49% | +15% |
+| Secondaries/event | 1.16313 M | 0.85919 M | −26.13% | −26% |
+| Draws/step | 13.1044 | 8.1824 | −37.56% | −38% |
+| Draws/event | 46.0893 M | 18.4074 M | −60.06% | −60% |
+| Planes/photon step | 4.008 | 3.0264 | −24.49% | −24% |
+| Sensitive deposit/event | 16.0843 GeV | 9.7268 GeV | −39.53% | −40% |
+
+**All eleven published rows check out. Nine exceed 20%.**
+
+The additional process figures check out too.
+
+- Rayleigh — 150,941 / 71,988,429 = **0.2097%**.
+- Conversion — 1,188,876 / 71,988,429 = **1.6515%**.
+
+The ratio of replay to recorded draws per event is now **39.94%**, down from approximately 46% in the first replay. The corrected replay remains a poor workload match.
+
+The assertion on page 218 that comparable rates changed by less than 10% also checks out. The largest change is +9.58% for the first single event. There are twelve comparable configurations, since the 32-event warpfill test was omitted from the rerun. The hardware change should be disclosed alongside this comparison.
+
+## 3. Review of the code fixes
+
+### High — Partitioning changes the random streams
+
+[Replay 164–179, 195–202](https://github.com/murnanedaniel/Geant5/blob/f46b00c/bench/gpu/ceiling/replay.cu#L164-L202) and [Physics 82–84](https://github.com/murnanedaniel/Geant5/blob/f46b00c/bench/gpu/ceiling/physics.cuh#L82-L84).
+
+The new `--skip` option skips files, but the file key still depends on the number of events already processed in the current invocation.
+
+```cpp
+const unsigned fileKey = hash3(unsigned(events), 77u, 1u);
+```
+
+Similarly, the root identity is assigned from the current invocation's `roots.size()`.
+
+Both identities restart when a partition starts. Consequently, an event run with `--skip 16` receives different Philox streams from that same event inside the full 32-event batch.
+
+The JSONs demonstrate the effect directly.
+
+| Batch size | Recorded steps across 32 events | Accepted roots | Replay steps | Replay draws |
+|---|---:|---:|---:|---:|
+| 4 | 112,546,670 | 1,310,284 | 71,629,509 | 586,288,040 |
+| 8 | 112,546,670 | 1,310,284 | 71,684,666 | 586,308,895 |
+| 16 | 112,546,670 | 1,310,284 | 71,616,012 | 586,086,998 |
+| 32 | 112,546,670 | 1,310,284 | 71,988,429 | 589,035,900 |
+
+The 16-event partitions produce **372,417 fewer steps** than the full batch, a 0.517% difference.
+
+This is too small to explain the broad throughput trend. It does prevent the experiment from isolating scheduling on identical stochastic showers.
+
+**Fix:** derive the stream identity from a stable record/event identifier and the original track identifier, independent of partition boundaries, queue positions and batch-local root numbering. Require summed physics counters to agree across partitions.
+
+The existing sweep can be published with this qualification. A controlled scheduling comparison requires a rerun.
+
+### High — The boundary fix can now propagate a particle backwards in time
+
+[Physics 165–182](https://github.com/murnanedaniel/Geant5/blob/f46b00c/bench/gpu/ceiling/physics.cuh#L165-L182), [332–357](https://github.com/murnanedaniel/Geant5/blob/f46b00c/bench/gpu/ceiling/physics.cuh#L332-L357), [397–400](https://github.com/murnanedaniel/Geant5/blob/f46b00c/bench/gpu/ceiling/physics.cuh#L397-L400).
+
+The new `ddIn` correctly determines which internal slice boundary was reached.
+
+The outer ECal boundary requires more work. The handoff to the HCal is selected using `ddIn > 0`, but the flight distance uses the scattered direction.
+
+```cpp
+const double ddn = t.u[0] * cs + t.u[1] * sn;
+s = (h.start - (t.x[0] * cs + t.x[1] * sn)) / ddn;
+...
+t.t += s / kC;
+```
+
+An outward-arriving particle scattered inward has `ddIn > 0` and `ddn < 0`. The computed distance is negative.
+
+Using the [actual barrel dimensions](https://github.com/murnanedaniel/Geant5/blob/f46b00c/bench/gpu/ceiling/tables.h#L99-L117), the ECal outer plane is at 1492.4 mm and HCal starts at 1600 mm. A scattered depth component of −0.5 gives a flight distance of **−215.2 mm** and a time increment of **−0.718 ns**.
+
+A grazing direction can also produce an unbounded distance. The endcap calculation uses an absolute direction component and can propagate an inward-moving particle towards the wrong location.
+
+This is a real defect in the revised path. The JSONs do not establish how often it occurred.
+
+**Fix:** perform consistent relocation with the outgoing direction, reject negative or nonfinite travel distances, and handle a reversal at the outer boundary explicitly. Add internal-plane, barrel-handoff, endcap-handoff and grazing tests, including a monotonic-time invariant.
+
+### Medium — The fluctuation is now sampled, but its claimed mean is approximate
+
+[Physics 75–79, 315–327](https://github.com/murnanedaniel/Geant5/blob/f46b00c/bench/gpu/ceiling/physics.cuh#L315-L327).
+
+The old cancellation has been removed. The analytic mean for the truncated \(1/E^2\) distribution is correct.
+
+Remaining concerns:
+
+- The `p3 > 16` branch replaces the transfer distribution with a Gaussian approximation having a fixed relative spread.
+- The Poisson sampler itself uses a rounded Gaussian above mean 16.
+- The final `fmin(t.e, ...)` truncates the distribution and biases its mean near stopping.
+- The Gaussian factor can become negative. There is no explicit nonnegative lower bound on the final loss.
+
+The last case should be guarded even if rare. More importantly, the comment that the mean is kept needs qualification.
+
+I would describe this as a corrected, approximate fluctuation model pending validation. Page 218's unconditional “All are fixed” goes too far.
+
+### Medium — Sibling duplication is fixed, stream uniqueness is unverified
+
+[Physics 248–257](https://github.com/murnanedaniel/Geant5/blob/f46b00c/bench/gpu/ceiling/physics.cuh#L248-L257).
+
+`nchild` is properly initialised on new tracks and incremented on the parent. The two annihilation photons now receive distinct keys for the same parent and counter.
+
+The key remains a 32-bit hash within a root. Different branches can collide, and the implementation supplies no collision or correlation test. The comment that every child has its own stream is stronger than the demonstrated guarantee.
+
+The immediate defect is corrected. The independent-stream acceptance requirement remains outstanding.
+
+### Medium — Conversion threshold fixed, with a new counting convention
+
+[Physics 436–439, 496–508](https://github.com/murnanedaniel/Geant5/blob/f46b00c/bench/gpu/ceiling/physics.cuh#L436-L508).
+
+The post-interpolation threshold is correct. The common conversion code also avoids enqueueing a zero-energy positron.
+
+However, the revised implementation directly deposits conversion products at or below 1 keV. A low-energy positron annihilates inline, without being represented as a positron secondary, stopped track or intermediate truth record.
+
+The energy treatment is reasonable for this approximation. The resulting secondary multiplicity, stopping and ancestry counters have a different meaning. Document that difference, especially since secondary counts are part of the workload check.
+
+The existing pair sampler also assigns the lower-energy member systematically to the electron and the higher-energy member to the positron. That pre-existing approximation deserves attention before any charge-resolved physics comparison.
+
+### Medium — The production-cut issue remains
+
+[Physics 363–365, 477](https://github.com/murnanedaniel/Geant5/blob/f46b00c/bench/gpu/ceiling/physics.cuh#L363-L365) and [tables.h 77–78](https://github.com/murnanedaniel/Geant5/blob/f46b00c/bench/gpu/ceiling/tables.h#L77-L78).
+
+The Compton edit removes a redundant multiplication by zero. It leaves the numerical threshold unchanged.
+
+The charged code still requires
+
+```cpp
+lim == kIoni && t.e > 2 * tb.cut_e[m]
+```
+
+for both species, although the tables use a maximum transfer of `e` for positrons and `0.5 * e` for electrons.
+
+The cross section can therefore select an ionisation interaction that the subsequent positron sampling condition refuses to perform.
+
+### Medium — Repetition accounting is incomplete
+
+[Replay 219–226, 295–326](https://github.com/murnanedaniel/Geant5/blob/f46b00c/bench/gpu/ceiling/replay.cu#L219-L226).
+
+The median-rate calculation is correct for these runs. It now uses the counters belonging to each repetition.
+
+The remaining defects are specific:
+
+- `rep()` discards the cap counter and all physics counters except the total number of steps.
+- `capped`, `spills`, species counts, production counts and energy values describe the final repetition.
+- The exit status still uses `lost`, instead of `lostAll` or an aggregate invariant failure.
+- The code reports the minimum and maximum total steps without enforcing equality.
+
+Equal total steps do not prove equal species counts or absence of caps in earlier repetitions.
+
+Add per-repetition cap and invariant checks. Until then, page 221 should say that the final counters show zero caps and that all measured repetitions report zero queue losses.
+
+### Scheduler discrepancies remain
+
+The rerun confirms the following for identical eight-event inputs.
+
+| Counter | Queue | Warp | Queue − warp |
+|---|---:|---:|---:|
+| Charged steps | 10,393,229 | 10,393,171 | +58 |
+| Photon steps | 5,469,475 | 5,469,470 | +5 |
+| Draws | 128,438,643 | 128,437,882 | +761 |
+| Secondaries | 6,114,327 | 6,114,322 | +5 |
+| Stopped | 2,217,827 | 2,217,824 | +3 |
+| Late | 219 | 219 | 0 |
+
+The different K values and sorting produce identical aggregate physics counters in the queue runs. Warp and warpfill agree with each other.
+
+The remaining difference is negligible for the scheduling recommendation. Its cause should be investigated before claiming scheduler-independent physics.
+
+## 4. Remaining incorrect or misleading statements
+
+### 4.1 Four-GPU times are still called measured
+
+**Page 21–23 and PR body 7–9.**
+
+Page 291 explicitly confirms that no run used all four GPUs on one batch. Replay 322–323 calculates the four-GPU field by division.
+
+Replace the headline labels with, for example:
+
+| Configuration | Measured GPU-ms/event | Ideal four-GPU node-ms | Counterfactual at 3.84 M |
+|---|---:|---:|---:|
+| Queue, 32 | 9.31 | 2.33 | 3.97 |
+| Queue, 8 | 11.89 | 2.97 | 5.76 |
+| Warp, 8 | 108.90 | 27.22 | 52.71 |
+
+The PR body needs the same correction. It currently provides less warning about these extrapolations than the page.
+
+### 4.2 Celeritas still needs three corrections
+
+**Page 20, 26, 77–88 and PR body 6.**
+
+First, the 21 node-ms figure is the very-large-batch extrapolation of step iterations without hits. The measured 32-event iteration time was 28.4 node-ms, and the corresponding steady event loop was 38.9 node-ms. The [two-pass study, lines 312–324](https://github.com/murnanedaniel/Geant5/blob/f46b00c/docs/benchmarks/gpu_two_pass.md#L312-L324), makes this distinction.
+
+Second, the equivalent throughput calculation requires the factor of four:
+
+\[
+\frac{3.839169\times10^6}{4(0.021)}
+=45.70\times10^6\ \text{steps/s/A100}.
+\]
+
+Dividing by node time alone, as page 26 says, gives 182.8 M/s **per node**.
+
+Third, the previous physics gate had 24 failures in the matched second-pass comparison and 16 failures in the complete two-pass comparison. See [two-pass lines 19–32](https://github.com/murnanedaniel/Geant5/blob/f46b00c/docs/benchmarks/gpu_two_pass.md#L19-L32).
+
+I would label the entry “Celeritas 0.7.1, earlier transport configuration, no hits, large-batch extrapolation” and add the gate results.
+
+Page 87 also needs correction. The [walk estimate](https://github.com/murnanedaniel/Geant5/blob/f46b00c/docs/benchmarks/gpu_two_pass.md#L121-L130) covers 4.49 M of 5.23 M photon boundary crossings. That is 48.3% of the 9.3 M device steps, so the assertion that most device steps are crossings removed by the walk is inaccurate.
+
+### 4.3 Exit energy is conflated with all terminated energy
+
+**Page 253–254.**
+
+The calculation
+
+\[
+2{,}743{,}990 / 24{,}064{,}600 = 11.403\%
+\]
+
+is correct.
+
+The numerator is `left_or_cut_MeV`. It includes energy associated with exits, time cuts and capped tracks. The [charged termination code](https://github.com/murnanedaniel/Geant5/blob/f46b00c/bench/gpu/ceiling/physics.cuh#L396-L411) and [photon termination code](https://github.com/murnanedaniel/Geant5/blob/f46b00c/bench/gpu/ceiling/physics.cuh#L449-L455) share this accumulator.
+
+The page cannot attribute the full 11.4% to the 352,016 exits.
+
+There is also an approximately **8,510 MeV** residual between the reported initial energy including positron mass and deposited plus terminated energy. That is about 0.035% of initial energy. Escaping positron rest-mass accounting is one possible contribution. The current counters cannot establish the complete explanation.
+
+### 4.4 The queue description is internally inconsistent
+
+**Page 171–173, 228–235, 245–246.**
+
+The implemented queue is double-buffered, particle-separated, array-of-structures, with up to K steps per track per kernel launch.
+
+The host launches each queue iteration. K4 does not require a host launch for every step. Sorting is triggered every ten queue iterations for queues exceeding 1,024 entries, including iteration zero.
+
+These details matter because queue traffic and launch overhead are central to this experiment.
+
+### 4.5 The single-step headline still implies complete input coverage
+
+**Page 24, 227, 247–249.**
+
+| Events | Recorded states | Accepted states | Excluded |
+|---|---:|---:|---:|
+| 8 | 24,557,903 | 24,353,065 | 204,838 |
+| 16 | 47,746,315 | 47,344,367 | 401,948 |
+
+Use “one partial step per accepted recorded state” in both tables. State both exclusion counts and explicitly mention that the resulting track state and secondary kinematics are unconsumed.
+
+### 4.6 The record and cost-map event sets overlap
+
+**Page 60.**
+
+The claim that the two step counts come from different events is imprecise.
+
+The [record job](https://github.com/murnanedaniel/Geant5/blob/f46b00c/bench/jobs/step_record_node.sh#L30-L35) and [cost-map job](https://github.com/murnanedaniel/Geant5/blob/f46b00c/bench/jobs/step_record_node.sh#L64-L67) use the same golden input and base seed. The [worker layout](https://github.com/murnanedaniel/Geant5/blob/f46b00c/bench/bench.py#L455-L476) starts both at input event zero, with different worker partitioning and seeding.
+
+The samples have different sizes and overlap in input events. They are not disjoint samples.
+
+### 4.7 Some causal conclusions exceed the instrumentation
+
+**Page 218–219, 239–241, 250–252.**
+
+The revised fluctuation sampler provides a plausible explanation for the reduction in draws. Multiple physics changes occurred together, so the exact contribution was not isolated.
+
+Similarly, a short live queue is a plausible explanation for poor single-event performance. Page 290 confirms that live-track counts were not collected. Queue depletion, occupancy, register pressure and launch overhead have not been separated experimentally.
+
+Present these explanations as hypotheses.
+
+### 4.8 The decision framework is now circular in places
+
+**Page 296–327, 331–343, 350–353.**
+
+The new acceptance section correctly says that bands apply only after a validated complete-shower run. The old outcome table still prescribes an exact electron experiment as the response to a second-band measurement.
+
+Under the revised sequence, exact charged transport is already needed to reach that measurement.
+
+I would label lines 331–335 as the original decision plan and give the current sequence explicitly:
+
+1. Run the bounded charged experiment now.
+2. Reject or revise the implementation if the charged cost alone fails the generous upper bound, after performance diagnostics.
+3. Require a validated complete-shower measurement before assigning a throughput band.
+4. Use the validated result to decide whether to pursue remaining transport and full-engine integration.
+
+The current page also says both experiments operate on recorded roots. The first experiment needs conditional **charged pre-step states**, including descendants throughout the shower. Roots alone cannot supply the required distribution of charged transport histories.
+
+### 4.9 The study still presents an optimistic proxy as an established ceiling
+
+**Page 1–7 and PR body line 1.**
+
+The kernels implement useful approximations, but the experiment has established neither a physical throughput ceiling nor a rigorous upper bound on alternative implementations.
+
+The title can remain as the research question. The introduction should describe the result as an exploratory throughput measurement of two approximate implementations.
+
+## 5. Publication recommendation
+
+The revised page is substantially closer to publication. The most important conclusions are now defensible:
+
+- The approximate queue reaches **241.6 M replay steps/s/A100** at 32 events.
+- It outperforms the tested warp implementation by **9.16×** at eight events.
+- Nine of eleven published workload quantities fail the screening criterion.
+- The experiment supports one bounded charged-transport investigation.
+- The kill decision remains open.
+
+Before publication I would require the hardware and run-count corrections, removal of the measured four-GPU labels, qualification of the partition experiment, the remaining Celeritas corrections, and explicit disclosure of the unresolved boundary and validation issues.
+
+I would repair the boundary handoff and partition-independent RNG identities before using a further rerun as controlled evidence. The existing rerun can still be published as an exploratory scheduler result with those limitations clearly stated. Full recalibration remains necessary before drawing conclusions about the throughput bands.
+
+publish after changes
+
+=== Code diff f46b00c..7f45379 (bench) ===
+diff --git a/bench/gpu/ceiling/physics.cuh b/bench/gpu/ceiling/physics.cuh
+index 621f089..dafc018 100644
+--- a/bench/gpu/ceiling/physics.cuh
++++ b/bench/gpu/ceiling/physics.cuh
+@@ -172,11 +172,16 @@ __device__ inline bool cross(const Geo& g, Track& t, int side, double ddIn) {
+     // leaving the stack: an ECal that is left outwards hands over to the HCal behind it
+     if (dd > 0 && (t.det == 0 || t.det == 1)) {
+       const Det& h = g.d[t.det + 2];
+-      double s;
++      double s, out;   // out: the outgoing direction along the depth axis, after the scattering at the end of the step
+       if (h.barrel) {
+         double sn, cs; sincospi(2.0 * t.stave / g.nsides, &sn, &cs);
+-        const double ddn = t.u[0] * cs + t.u[1] * sn; s = (h.start - (t.x[0] * cs + t.x[1] * sn)) / ddn;
+-      } else s = (h.start - fabs(t.x[2])) / fabs(t.u[2]);
++        out = t.u[0] * cs + t.u[1] * sn; s = (h.start - (t.x[0] * cs + t.x[1] * sn)) / out;
++      } else { out = t.x[2] * t.u[2] > 0 ? fabs(t.u[2]) : -fabs(t.u[2]); s = (h.start - fabs(t.x[2])) / out; }
++      if (!(out > 1e-9) || !(s >= 0) || !isfinite(s)) {
++        // scattered back (or grazing) on the outer plane: the track stays in the last slice of the ECal, moving inwards
++        t.layer = d.nlayers - 1; t.slice = d.nslices - 1;
++        return true;
++      }
+       for (int k = 0; k < 3; ++k) t.x[k] += (s + 1e-6) * t.u[k];
+       t.t += s / kC;
+       return locate(g, t);
+@@ -324,7 +329,7 @@ __device__ inline void stepCharged(const Ctx& c, Track& t, Push& push) {
+     double sum3 = 0;
+     if (p3 > 16) sum3 = p3 * meanT * (1.0 + 0.2 * r.gauss());
+     else for (int i = 0; i < p3; ++i) sum3 += e0 / (1.0 - r.u() * (1.0 - e0 / emax));
+-    eloss = fmin(t.e, eloss * (0.4 * l1 + 0.6 * sum3 / (m3 * meanT)));
++    eloss = fmin(t.e, fmax(0.0, eloss * (0.4 * l1 + 0.6 * sum3 / (m3 * meanT))));
+   }
+   // move
+   const double beta = sqrt(t.e * (t.e + 2 * kMe)) / (t.e + kMe);
+@@ -360,7 +365,7 @@ __device__ inline void stepCharged(const Ctx& c, Track& t, Push& push) {
+   score(c, t, eloss);
+   t.fresh = 0;
+   // discrete interaction
+-  if (lim == kIoni && t.e > 2 * tb.cut_e[m]) {
++  if (lim == kIoni && t.e > (q ? 1.0 : 2.0) * tb.cut_e[m]) {   // Bhabha transfers up to e, Moller up to e/2
+     t.nl[kIoni] = 0;
+     const double tmin = tb.cut_e[m], tmax = q ? t.e : 0.5 * t.e, g = (t.e + kMe) / kMe;
+     double eps, w;
+diff --git a/bench/gpu/ceiling/replay.cu b/bench/gpu/ceiling/replay.cu
+index c2d96f0..eab998f 100644
+--- a/bench/gpu/ceiling/replay.cu
++++ b/bench/gpu/ceiling/replay.cu
+@@ -176,7 +176,8 @@ int main(int argc, char** argv) {
+     std::vector<StepRec> S = readAll<StepRec>(o.dir + "/steps_" + key);
+     recSteps += long(S.size());
+     for (auto& s : S) if (s.volume >= 0 && s.volume < int(volSens.size()) && volSens[s.volume]) recEdepSens += s.edep;
+-    const unsigned fileKey = hash3(unsigned(events), 77u, 1u);
++    // stream identity from the record file (one event each) and the recorded track: the same in every batch and partition
++    const unsigned fileKey = hash3(unsigned(fileIndex), 77u, 1u);
+     if (stepsMode) {
+       for (auto& s : S) {
+         if (s.pdg != 22 && std::abs(s.pdg) != 11) continue;
+@@ -193,7 +194,7 @@ int main(int argc, char** argv) {
+         if (r.kind != 1 && r.kind != 2) continue;
+         if (r.kind == 2 && entered[{r.event, r.track}]++) { ++reentries; continue; }
+         Track t{}; for (int k = 0; k < 3; ++k) { t.x[k] = r.x[k]; t.u[k] = r.dir[k]; }
+-        t.t = r.time; t.e = r.ekin; t.pdg = r.pdg; t.fresh = 1; t.root = int(roots.size());
++        t.t = r.time; t.e = r.ekin; t.pdg = r.pdg; t.fresh = 1; t.root = int(hash3(fileKey, unsigned(r.track), 3u) & 0x7fffffffu);
+         t.key = hash3(fileKey, unsigned(r.track), unsigned(r.kind));
+         if (t.e <= 0 || !placeHost(geo, t)) { ++unplaced; continue; }
+         roots.push_back(t);
+@@ -218,11 +219,15 @@ int main(int argc, char** argv) {
+   cudaEvent_t a, b; CK(cudaEventCreate(&a)); CK(cudaEventCreate(&b));
+   // per repetition: its own time, its own counters, its own rate; losses summed over repetitions
+   std::vector<double> rates; std::vector<unsigned long long> repSteps; unsigned lostAll = 0;
++  unsigned long long cappedAll = 0; bool repsDiffer = false; std::vector<unsigned long long> firstRep;
+   auto rep = [&](float t) {
+     std::vector<unsigned long long> cn(cCounts); CK(cudaMemcpy(cn.data(), dCounts, 8 * cCounts, cudaMemcpyDeviceToHost));
+     unsigned ct[16]; CK(cudaMemcpy(ct, dCtl, 64, cudaMemcpyDeviceToHost));
+     const unsigned long long st = cn[cStepsE] + cn[cStepsG];
+-    ms.push_back(t); rates.push_back(st / (t * 1e-3)); repSteps.push_back(st); lostAll += ct[2];
++    ms.push_back(t); rates.push_back(st / (t * 1e-3)); repSteps.push_back(st); lostAll += ct[2]; cappedAll += cn[cCapped];
++    // every physics counter (not the time) has to be the same in every repetition
++    std::vector<unsigned long long> phys(cn.begin(), cn.begin() + cSpills);
++    if (firstRep.empty()) firstRep = phys; else if (phys != firstRep) repsDiffer = true;
+   };
+   if (stepsMode) {
+     Track *dE, *dG; CK(cudaMalloc(&dE, sizeof(Track) * std::max<size_t>(1, stepsE.size()))); CK(cudaMalloc(&dG, sizeof(Track) * std::max<size_t>(1, stepsG.size())));
+@@ -319,9 +324,10 @@ int main(int argc, char** argv) {
+   { double e0 = 0, me = 0; for (auto& t : roots) { e0 += t.e; if (t.pdg == -11) me += 2 * kMe; } add("root_energy_MeV", e0); add("root_energy_plus_positron_mass_MeV", e0 + me); }
+   add("steps_per_s", rs[rs.size() / 2]); add("steps_per_s_min", rs.front()); add("steps_per_s_max", rs.back());
+   add("steps_min_over_repeats", double(stMin), "%.0f"); add("steps_max_over_repeats", double(stMax), "%.0f"); add("lost_all_repeats", lostAll, "%.0f");
++  add("capped_all_repeats", double(cappedAll), "%.0f"); add("repeats_differ", repsDiffer ? 1 : 0, "%.0f");
+   add("gpu_ms_per_event", med / events);
+   js += "  \"node_ms_per_event_4gpu\": "; std::snprintf(buf, sizeof buf, "%.6g\n}\n", med / events / 4.0); js += buf;
+   std::fputs(js.c_str(), stdout);
+   if (!o.json.empty()) { FILE* f = std::fopen(o.json.c_str(), "w"); if (f) { std::fputs(js.c_str(), f); std::fclose(f); } }
+-  return lost ? 3 : 0;
++  return (lostAll || cappedAll) ? 3 : repsDiffer ? 4 : 0;
+ }
+diff --git a/bench/jobs/gpu_ceiling.sbatch b/bench/jobs/gpu_ceiling.sbatch
+index 209e504..681d62a 100644
+--- a/bench/jobs/gpu_ceiling.sbatch
++++ b/bench/jobs/gpu_ceiling.sbatch
+@@ -11,7 +11,7 @@
+ #SBATCH -o /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu_ceiling/slurm-%j.out
+ set -u
+ REC=${1:?record dir}
+-BIN=${BIN:-/pscratch/sd/d/danieltm/geant5_wp5/ceiling/gpu/replay2}
++BIN=${BIN:-/pscratch/sd/d/danieltm/geant5_wp5/ceiling/gpu/replay3}
+ OUT=/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu_ceiling/replay_$SLURM_JOB_ID
+ mkdir -p $OUT; cp $BIN $OUT/replay
+ nvidia-smi -L | tee $OUT/gpus.txt
+
+=== Page at 7f45379 ===
+# A throughput ceiling for calorimeter showers on the GPU
+
+Work package 5, 2026-12-11: the first two moonshots of the review of that day. Question: could a GPU transport engine bring
+Geant4 from today's figure to about 8 node-ms per event on a GPU node, with full truth and exact physics? A GPU node has 4 A100
+and 64 cores. Step 1 was planned as a ceiling before any physics is ported: the steps per second of the cheapest kernels we
+can write for the complete step of e-, e+ and photons in the calorimeters, in two designs. What it gives is an exploratory
+throughput measurement of two approximate implementations: neither a physical ceiling nor a bound on other implementations. Decision 0002 counts a GPU node-hour like a CPU node-hour.
+
+State: measured; the kill decision is open. The prediction and the design were written before any kernel and revised after a
+design review (Astra 6.3, `results/gpu-ceiling-2026-12-11/review_design.md`); the results were reviewed too (`review_result.md`)
+and the replay was fixed and rerun. Step record: job 63045412 on CPU regular. It replaces 63037400, which left out the absorber
+plates. Replay: job 63063778 on GPU regular, four A100-SXM4-80GB. It replaces 63059751 and 63060859. About 0.6 node-hours used.
+
+Result in one table. Each rate counts its own steps, so the steps per event are given beside it. All replay rates are of one
+A100; "ideal for four" divides the time of one A100 by four, since no run used four A100 on one batch:
+
+| | Steps per second per A100 | Steps per event that the rate counts | Node-ms per event, EM part |
+|---|---|---|---|
+| Kill line (5 times today's 46.5 node-ms) | 1.03 x 10^8 | Geant4, 3.84 M | 9.3 |
+| Celeritas 0.7.1, its physics list, earlier transport configuration, no hits, very-large-batch extrapolation ([two passes](gpu_two_pass.md)); gate failed | about 1.1 x 10^8 | its own, 9.3 M, about half of them photon crossings | about 21 (28.4 measured at 32 events) |
+| Design 1, particle queue, approximate physics, 32 events per batch | 2.40 x 10^8 | replay, 2.24 M | 2.3 ideal for four; 4.0 at 3.84 M |
+| Design 1, the same, 8 events per batch | 1.71 x 10^8 (1.61 to 1.73 over four sets of 8) | replay, 1.98 M | 2.9 ideal for four; 5.6 at 3.84 M |
+| Design 2, one warp per history, 8 events | 1.9 x 10^7 | replay, 1.98 M | 26 ideal for four; 50 at 3.84 M |
+| One partial step per accepted recorded state, no scheduling | 5.3 x 10^8 | record | 1.8 at 3.84 M |
+
+Counted in Geant4 steps, the Celeritas figure is 4.6 x 10^7 per A100: the Geant4 steps of an event over four A100 for its
+21 ms. "At 3.84 M" applies a replay rate to the recorded Geant4 steps. That is the extrapolation the design allowed only after
+a workload check passes, and the check failed: the replay makes 36% fewer steps per event than the record, draws 60% fewer
+random numbers per event, and deposits 40% less energy in the sensitive layers (section "Workload check"). So the kill
+decision is open. The replay shows that the queue schedules this shower population fast, and that design 2 as tested is 9
+times slower.
+
+## What has to be reached
+
+Calorimeter e-, e+ and photons in the official configuration, estimated from the profile of the build before the electron drop
+([what is left](what_is_left.md), job 62959784) and the drop pools ([drop profile](drop_profile.md)):
+
+| | Value | Source |
+|---|---|---|
+| Steps per event, all particles, before the drop | 4.88 M | what is left |
+| Share of these steps: e-, e+ and photons in the ECal and HCal | 81.5% | what is left |
+| Share of the event loop for them | 58% | what is left; 75% of the samples of that profile lost their call stack |
+| Work of the event loop before the drop | 84.3 node-ms | drop profile, new build without the drop |
+| Electron steps removed by the drop | 0.52 M per event | drop profile |
+| Calorimeter EM steps per event today, estimated | 3.46 M | 0.815 x 4.88 - 0.52 |
+| Calorimeter EM cost today, estimated | 44.6 node-ms | 0.58 x 84.3 - 4.3 |
+
+The step record of this study replaces the two estimates with counts on the official build (job 63045412, 32 golden events for
+the record and 256 for the cost map, `results/gpu-ceiling-2026-12-11/record_63045412`):
+
+| | Measured |
+|---|---|
+| Steps per event, all particles, step profiler (256 events) | 4.80 M |
+| Calorimeter e-, e+ and photon steps per event, step profiler | 3.84 M |
+| Their share of the stepping time | 61.6% |
+| Their share of the event-cycle CPU time (1,725.6 of 3,102.0 s) | 55.6% |
+| Their share of the event CPU time (1,725.6 of 3,037.2 s) | 56.8% |
+| Calorimeter EM cost today, attribution estimate | 46.5 node-ms (0.556 x 83.6) |
+| Calorimeter EM steps per event in the record (32 events) | 3.52 M (1.34 M to 7.37 M) |
+
+The record and the profiler count calls of the stepping action. The two numbers of steps come from samples of different size that
+start at the same input event, with different worker partitions and seeds; they overlap in input events. The cost
+map ran 64 profiled and 64 plain workers side by side, so its node-ms per event is not a production figure; 83.6 node-ms comes
+from the production-length jobs. The 46.5 node-ms applies the cycle share to the whole node time. Applied instead to the event-loop
+work alone (79.85 node-ms, [drop profile](drop_profile.md)), it gives 44.4 node-ms and a limit of 8.9 node-ms. That limit needs
+1.08 x 10^8 steps per second per A100. The kill line below stays at 1.03 x 10^8; the higher value is its sensitivity.
+
+Kill rule of the task: if the optimistic ceiling does not reach the calorimeter EM share of 83.6 at 5 times the speed, the track
+stops. With the estimates above the limit was 8.9 node-ms per event. With the measured values it is 9.3 node-ms: the four GPUs
+together have to make all calorimeter EM steps of an event in 9.3 ms.
+
+| Needed | Steps per second, estimate | Steps per second, measured |
+|---|---|---|
+| per node | 3.9 x 10^8 | 4.1 x 10^8 |
+| per A100 | 9.7 x 10^7 | 1.03 x 10^8 |
+
+## What we know already
+
+Celeritas 0.7.1 ran the same showers in the two-pass study ([two passes](gpu_two_pass.md), job 62943697), in an earlier
+transport configuration: without the drop, without a slab walk on the device, and with another bank:
+
+| | Value |
+|---|---|
+| Steps per event on the device | 9.3 M, of which 6.2 M photon steps and 5.2 M boundary crossings of photons |
+| Kernel time | 164 ms of one A100 per event at 8 events per batch: 5.7 x 10^7 steps per second |
+| 32 events per batch, step iterations, no hits | 28.4 node-ms per event: 8.2 x 10^7 steps per second per A100 |
+| Very large batches, no hits, extrapolated from the cost per track | about 21 node-ms per event: 1.1 x 10^8 steps per second per A100 |
+| Physics gate, GPU against Geant4 on the same second-pass records | 24 fail, 26 unresolved, 16 pass |
+| Physics gate, the whole two-pass route against plain Geant4 | 16 fail, 49 unresolved, 1 pass |
+| Cost per step on one A100 | photon step 5.5 ns, charged step 12.3 ns, boundary crossing 5.2 ns, pre-step 1.1 ns |
+
+The walk estimate of that study covers 4.49 M of the 5.23 M photon crossings, about half of the 9.3 M device steps. Counted in
+the Geant4 steps of the official build, the extrapolated Celeritas figure is 4.6 x 10^7 per A100: the Geant4 steps of an event
+over four A100 for its 21 ms. That is less than half of what the kill rule needs, and it is not a measurement of exact physics: the gate above
+failed.
+
+The GPU node has half the cores of a CPU node. The rest of Geant4 (about 37 node-ms of CPU node time today) would take about
+twice as long on its 64 cores. So a GPU node reaches 8 node-ms only if the hadronic part also leaves the host (moonshot 1). Step 1
+does not test that. It only asks whether the EM part can be fast enough.
+
+## Prediction
+
+Written before any kernel. Steps per second per A100, counted in Geant4 steps of the official build (crossings that the slab
+walk removes are not counted):
+
+| Design | Low | Central | High | Node-ms per event for the calorimeter EM part, central |
+|---|---|---|---|---|
+| 1. Sorted track queue, ours | 1.5 x 10^8 | 3 x 10^8 | 6 x 10^8 | 2.9 |
+| 2. One warp per history, ours | 4 x 10^7 | 1.2 x 10^8 | 4 x 10^8 | 7.2 |
+| 1. Sorted track queue, reviewer | 7 x 10^7 | 1.5 x 10^8 | 3 x 10^8 | 5.8 |
+| 2. One warp per history, reviewer | 1.2 x 10^7 | 4.5 x 10^7 | 1.2 x 10^8 | 19.2 |
+
+Our reasons:
+
+- Celeritas is general (any geometry, every process, ORANGE or VecGeom navigation, many kernels per step). Our kernels know the
+  slab stack, five materials and one physics list, so we expect 2 to 6 times fewer operations per step, with the same order of
+  divergence.
+- Design 2 keeps the state in registers and avoids sorting, but lanes idle when a history has fewer live tracks than its lanes.
+  Most roots are small: the earlier bank had about 42,000 roots per event, most below 1 MeV.
+
+The reviewer takes Celeritas as the anchor and credits specialisation with 2 to 3 times. Their central value for design 1 needs
+6.7 ns per complete step, ours 3.3 ns.
+
+## Design (the plan, written before the kernels)
+
+This section is the plan as written and reviewed before any kernel. What was built differs from it; see "What differs from the
+design" under Results.
+
+### A. Record
+
+A stepping action and a tracking action in the benchmark plugin (`G5StepRecord`) write, in double precision, for every e-, e+
+and photon track in the ECal and HCal of the official build with the drop:
+
+| Record | Content |
+|---|---|
+| Track start | event, track, parent, parent particle, creator process, particle, position, time, energy, direction, volume, material-cut couple; flag: entered from outside, or born inside with a parent that is not a calorimeter EM track (a root), or born inside from a calorimeter EM track |
+| Step | track, step number, number of the call of the stepping action, pre and post position, time and direction, energies, deposit, step length and true path length where Geant4 gives both, safety, step status, process that limited it, material-cut couple, slab index, random numbers used, secondaries made with particle, energy, direction and whether the drop removed them |
+| Walk | for each slab walk of a photon: entry state, planes crossed, materials, random numbers used, exit reason |
+| Track end | track, reason, energy, number of steps |
+
+The random numbers come from a wrapper around the engine that passes every number through unchanged and counts them. The slab
+walk draws random numbers and raises the step number of the track for planes that the stepping action never sees, so steps are
+counted by calls of the action, and the walk is counted on its own.
+
+Identity: a run with the record is compared with a run without it on the same events, bit for bit in all collections
+(`bench/gate/bitwise.py`), and in the final state of the random engine of each thread and the number of tracks and steps.
+
+Events: 16 golden events in one-thread processes, at about 250 bytes per step about 15 GB on pscratch. The record replaces the
+estimated step counts.
+
+The same job measures the CPU cost per particle and region on the official build again, with the step timer of
+`--profile-steps` and the step log, so that the 58% of the earlier profile does not rest on a profile that lost 75% of its
+samples. The timer slows Geant4 down, so only its shares are used.
+
+### B. Replay on one A100
+
+One CUDA program, double precision, Philox random numbers, no Geant4 code. The two designs call the same device functions for
+the physics; only the scheduling differs.
+
+| Part | What the kernels do |
+|---|---|
+| Random numbers | Philox, conversion to double, Gaussian and Poisson sampling, rejection loops; the number of draws per step checked against the record |
+| Tables | one table set per material-cut couple of the record; range, dE/dx, inverse range, lambda per process, 7 bins per decade; log-energy index and interpolation |
+| e-, e+ | competing step limits (range factor and final range, residual interaction lengths, MSC limit with safety), true to geometrical length, Urban MSC angle and lateral displacement, Urban fluctuations, Moller/Bhabha and Seltzer-Berger-like sampling, annihilation in flight and at rest; above 100 MeV the WentzelVI and single scattering branch at its recorded frequency |
+| Photons | a walk over the planes of the slab stack with a cross-section update per material, interaction selection, Klein-Nishina, Bethe-Heitler-like pairs, photoelectric emission, Rayleigh |
+| Geometry | modules with their transforms, planes along the normal from the layer table of ODD v4.0.4, lateral exits, gaps, boundary tolerance; a track that leaves the modelled stack is counted and ended at a fixed cost |
+| Secondaries | cuts, the drop of decision 0012, allocation with warp-aggregated reservations, the 25.5 ns limit |
+| Scoring | cell from module, layer and position; two variants: atomic add, and contributions written in order with their time for a later ordered sum |
+| Truth | a record per secondary with ancestry, and track ends |
+
+Two measurements per design:
+
+1. Step replay. Every recorded pre-step state is stepped once, with fresh random numbers: the cost of a step with the real mixture
+   of particles, materials and energies, without scheduling.
+2. Showers. All recorded roots of an event are transported to the end with the replay physics. This gives the result.
+
+Workload check: replay and record are compared in charged and photon steps per root, process frequencies, planes crossed,
+secondaries, the distribution of random numbers per step, deposits in sensitive layers and the number of live tracks over time.
+If they disagree by more than 20% in any of them, the replay physics is recalibrated. The result is not rescaled.
+
+Design 1, sorted track queue: persistent charged and photon queues in structure-of-arrays form, hot and cold state apart. The
+queues are refilled from the roots of many events. Variants: no sort, sort by particle, coarse energy bands, and rare
+interactions split from the fused step kernel. Live tracks from 64 k to 1 M.
+
+Design 2, one warp per history: first a simulation of lane use from the recorded shower trees. Then persistent warps with the
+active tracks in registers, a small stack in shared memory and an overflow in global memory. Groups of lanes from 4 to 32.
+
+Rates are reported with and without the output, warm, repeated, and on one and on four A100.
+
+### C. What the numbers mean
+
+Node-ms per event for the calorimeter EM part = recorded steps per event / (4 x steps per second per A100), as if the host did
+nothing else, with no transfer of hits to the host and no start-up. A fast prototype shows what is possible. A slow one does not
+show that more is impossible, so a stop is called only after the occupancy, the spills and the queue traffic have been looked at.
+
+"Exact physics" for this track means the same conditional physics laws as Geant4, with independent random streams, so that
+the output is statistically equal to Geant4. It is shown by the physics gate of decisions 0003 and 0005 (a limit on each of the gate quantities, with the power stated) and by checks of step-level distributions against recorded Geant4 steps. Output bit-identical to Geant4 on
+the CPU is not required for the GPU route. Source: the PI's words for this track, "indistinguishable from full simulation",
+interpreted this way by the project lead on 2026-12-11.
+
+## Results
+
+### Record
+
+The record and the run without it give bit-identical output on all 32 events (`bench/gate/bitwise.py`). The engine, slab-walk
+and step-loop counts of every worker are identical too. Per event, mean of 32:
+
+| | Value |
+|---|---|
+| Steps: ECal e-, e+, photons | 1.62 M, 0.48 M, 0.52 M |
+| Steps: HCal e-, e+, photons | 0.26 M, 0.06 M, 0.59 M |
+| Roots: born inside from a non-EM parent, entered from outside | 38,700 and 2,300 |
+| Steps per root | mean 86, median 6, largest 1.16 M |
+| Tracks born from calorimeter EM tracks; secondaries made | 716,000; 1.16 M (the rest dropped when made, decision 0012) |
+| Secondaries per step | 0.33 |
+| Planes walked per photon step | mean 4.0, largest 383 |
+| Random numbers per step: e-, e+, photons | 15.4, 18.1, 6.8 |
+| Steps by process | msc 37%, Transportation 18%, eIoni 13%, compt 13%, phot 9%, eBrem 8% |
+
+The first record (63037400) listed only the four ECal and HCal regions. `--em-settings` moves the plates into regions of their
+own, so it had no absorber step. The same gap was in `--em-stop calo`; PR 128 fixes it, and no earlier run used both options.
+
+### Replay
+
+Job 63063778, the third replay. The review of the results found faults in the first replay (63059751): both photons of an
+annihilation had the same random stream; the energy-loss fluctuation cancelled itself; a slab crossing used the direction after
+scattering; pairs were made just below 2 m_e; and a rate divided the counters of one repetition by the time of another. The
+second review, of the second replay (63060859), found two more: a set of events got other random streams than the same events
+inside a larger batch, and a track scattered back on the outer ECal plane could move backwards in time at the handoff to the
+HCal. The third replay has all of these changed, and also the positron ionisation threshold and a guard against a negative
+energy loss. The fluctuation is still an approximate model that has not been checked against Geant4. Rates of comparable runs
+moved by less than 10% across the three replays; the random numbers per step fell from 9.5 to 8.2, which fits the fluctuation
+drawing fewer numbers, but the changes were made together.
+
+All 32 runs ended with status 0. In every run, every physics counter was the same in all repetitions, and no repetition lost or
+capped a track. 68 of 1.31 M roots were outside the modelled stacks. Steps per second per A100, warm, median of the rates of
+three repetitions (five for the single steps):
+
+| Run | Events per batch | Steps per second | GPU ms per event of the replayed showers |
+|---|---|---|---|
+| One partial step per accepted recorded state | 8; 16 | 5.32 x 10^8; 5.29 x 10^8 | |
+| Particle queue, 4 steps per launch, events 1 to 8 one at a time | 1 | 2.2 x 10^7 to 6.1 x 10^7, median 5.0 x 10^7 | 35 to 50 |
+| the same, eight sets of 4 | 4 | 1.09 x 10^8 to 1.49 x 10^8, median 1.21 x 10^8 | 15 to 23 |
+| the same, four sets of 8 | 8 | 1.61 x 10^8 to 1.73 x 10^8 | 11.5 to 16.3 |
+| the same, two sets of 16 | 16 | 2.09 x 10^8; 2.09 x 10^8 | 9.2; 12.3 |
+| the same, all 32 | 32 | 2.40 x 10^8 | 9.3 |
+| Particle queue, 1 and 16 steps per launch | 8 | 1.36 x 10^8; 1.46 x 10^8 | |
+| Particle queue, sorted by material and energy every 10 iterations | 8 | 1.70 x 10^8 | |
+| Particle queue, 16 steps per launch | 32 | 1.72 x 10^8 | |
+| One warp per history | 8 | 1.9 x 10^7 | 104 |
+| One warp per history, an idle lane takes a new root | 8 | 3.0 x 10^6 | 666 |
+
+The sets of each size together hold the same 32 events, and their summed steps, random numbers and secondaries equal those of
+the 32-event batch exactly: the showers are the same in every partition. The rate rises with the batch in every set, and the
+ranges of neighbouring sizes do not overlap from 4 events up. Single events differ by up to 2.7 times (0.8 M to 3.0 M replay
+steps). A likely reason for the low rate of one event is that its queue runs short of tracks, since most roots make a few
+steps; the live-track counts that would show it were not recorded.
+
+What the runs are:
+
+- The queue keeps a double-buffered array of track structures per particle type. The host launches each queue iteration, in
+  which a track makes up to K steps (K = 4 unless stated). It is not sorted (`sort_every=0`). The sorted variant sorts every 10
+  iterations, including the first, when a queue holds more than 1,024 tracks; it changes the rate by less than 1%.
+- The single-step runs start each accepted recorded pre-step state with zero interaction lengths and no MSC history, and drop
+  the final state and the secondaries. States with zero energy or outside the stacks are left out,
+  under 1% of the states. That is 204,838 states in the 8-event run and 401,948 in the other.
+- Design 2 keeps its stack of 1,024 tracks per warp in global memory. When idle lanes take new roots, the largest showers spill
+  (2,060 spills at 8 events); the spills are kept in a global list and run in a second launch. Why this is 6.4 times slower than
+  design 2 without refill was not measured. Groups smaller than a warp and stacks in shared memory were not tried.
+- The 32-event run ends 349,870 tracks that leave the modelled stacks and skips the 374,396 re-entries of the record (kind 4).
+  The energy of tracks that leave, pass the time limit or are capped is summed in one counter: 11.8% of the root energy. The
+  counters can't split it by cause.
+- At 8 events the queue and warp designs give the same 218 late tracks. Their charged steps differ by 9 and their photon steps
+  by 2, in 15.8 M; the cause is not known.
+
+### Workload check
+
+| | Record | Replay, 32 events | Difference |
+|---|---|---|---|
+| Steps per event | 3.52 M | 2.24 M | -36% |
+| Charged steps per event | 2.42 M | 1.49 M | -38% |
+| Photon steps per event | 1.10 M | 0.75 M | -32% |
+| Charged to photon steps | 2.19 | 1.99 | -9% |
+| Steps per root | 86 | 55 | -36% |
+| Secondaries per step | 0.33 | 0.38 | +16% |
+| Secondaries per event | 1.16 M | 0.86 M | -26% |
+| Random numbers per step | 13.1 | 8.2 | -38% |
+| Random numbers per event | 46.1 M | 18.3 M | -60% |
+| Planes walked per photon step | 4.0 | 3.0 | -25% |
+| Deposit in silicon and scintillator per event | 16.1 GeV | 9.7 GeV | -40% |
+
+The design asked for a recalibration where replay and record differ by more than 20%. Nine of the eleven rows differ by more,
+and the replay was not recalibrated, so no rate in this study can be applied to the Geant4 steps as a measurement. The replay
+step is cheaper than a Geant4 step in at least two ways: fewer random numbers, and a plane distance where Geant4 asks a
+navigator. Process shares differ too. Rayleigh is 1.24% of the recorded steps and 0.21% of the replayed ones. Conversion is 0.92% and
+1.65%. Conversion products at or below 1 keV are deposited where they are made, and a positron made there annihilates at once,
+so these are not counted as secondaries or stopped tracks. The pair sampler gives the lower energy to the electron.
+
+### What differs from the design
+
+- The tables are approximate (Bethe-Bloch-like loss, Klein-Nishina, simple brems and photoelectric forms, 0.7 mm cuts) for the
+  eight calorimeter materials. The material-cut couples of the record were not used. There is no WentzelVI branch, and Compton
+  electrons are made above 100 eV without the production cut.
+- The geometry is four slab stacks (16-sided barrels as planes along each stave normal, endcaps as discs), with no gaps, no
+  module transforms and no support.
+- The record has no separate walk record, no flag for secondaries removed by the drop, and no true path length. Random numbers
+  per step are differences of the engine count between calls of the stepping action. The identity check compares output and
+  engine counts; the final engine state is not compared.
+- Scoring is the atomic-add variant only, into a 24-bit cell hash shared by the events of a batch. The truth record holds the
+  secondaries but no track ends. The ordered variant, the lane-use simulation and the live-track counts were not run.
+- The four A100 ran different runs side by side; no run used all four on one batch.
+
+## What a real-physics run has to show
+
+The replay rate counts only if the physics that makes the output statistically equal to Geant4 keeps the step near the same
+cost. Two separate steps. The first needs the recorded charged pre-step states of the whole shower: the roots and all
+their descendants.
+
+### A. Exact charged step, bounded
+
+1. The reference state of each recorded step: material-cut couple, placement, safety, previous step, residual interaction
+   lengths, MSC state, boundary status, true and geometrical path. The present record has no true path, no MSC state and no
+   walk record; these are added first. Stopping and at-rest positrons included.
+2. The charged models of the official list: Urban MSC and fluctuations, Moller and Bhabha, Seltzer-Berger and the high-energy
+   brems branch, the WentzelVI and single-scattering branch above 100 MeV, annihilation, the production cuts, the set-up of
+   secondaries, the drop of decision 0012, the time limit, and relocation after a step.
+3. Step-level distributions against the record per particle, material, energy band and distance to a boundary: process, path
+   length, energy loss, deflection and lateral displacement, secondaries and their spectra, stopping. Tolerances, minimum
+   counts and the treatment of unresolved bins are written down before the run.
+4. Random numbers per step: mean and the 99th and 99.9th percentiles against the record (mean 15.4 for e-, 18.1 for e+),
+   with independent streams. Equal draw counts alone do not show equal physics.
+5. Cost: time of the exact charged step and its increase over the approximate step on the same inputs.
+
+An early limit for this run: the cost map has 2.60 M charged steps per event. Take photons and everything else as free.
+Then the kill line allows 14.3 ns of one A100 per charged step: four A100 for 9.3 ms over 2.60 M steps. The third band allows 7.4 ns.
+Step A can show that one component is too expensive. It cannot place the full showers in a band.
+
+### B. Complete showers
+
+| Requirement | What has to be shown |
+|---|---|
+| Workload | every quantity of the workload check within 20%: charged and photon steps apart, process shares, planes walked, secondaries, the tails of random numbers per step, sensitive deposits, live tracks over time |
+| Geometry | a navigator on the ODD geometry (modules, staves, gaps, supports), not a plane table; the field where the official build has one; exits, re-entries and fallbacks handled and counted; energy accounted including rest masses, with no unexplained loss and no capped track |
+| Output | cell ids per event, contributions with their time in the readout window and summed in a fixed order, ancestry, track ends and the owner of each truth record |
+| Physics | the physics gate of decisions 0003 and 0005 on paired full events, with the power and the unresolved quantities stated; calibration and validation on separate events |
+| Rate | warm, repeated over fixed event sets, with and without the output, on all four A100 of a node with the scaling measured, with peak memory, latency, queue drain, GPU use and spills, at a batch size and memory and latency limits fixed before the timing |
+
+The bands of the next section apply only to such a run. The 20% tolerance screens the workload; the physics gate is much
+tighter.
+
+## Go or stop
+
+The original plan, written before the kernels:
+
+| Rate per A100, shower measurement | Node-ms, EM part | Outcome |
+|---|---|---|
+| below 9.7 x 10^7 | above 8.9 | stop, after the checks of section C |
+| 9.7 x 10^7 to 2 x 10^8 | 4.3 to 8.9 | one bounded experiment with an exact electron step; the full engine stays unlikely, because 8 node-ms for all of Geant4 leaves almost nothing for the rest |
+| above 2 x 10^8 | below 4.3 | exact charged transport, and a separate test of hadronic transport on the GPU |
+
+With the measured values the bands become:
+
+| Rate per A100 | Node-ms, EM part | Band |
+|---|---|---|
+| below 1.03 x 10^8 | above 9.3 | first |
+| 1.03 x 10^8 to 2 x 10^8 | 4.8 to 9.3 | second |
+| above 2 x 10^8 | below 4.8 | third |
+
+If the EM share of the CPU time is 5 points higher or lower, the first limit moves by about 9% down or up.
+
+Also: 8 node-ms for the whole event needs at least 1.2 x 10^8 steps per second per A100 for the EM part alone, with everything
+else free. At 2 x 10^8 the EM part takes 4.8 node-ms. That leaves 3.2 node-ms for the rest.
+
+The revised sequence, after the workload check failed. The bands above now apply only to a validated complete-shower run (step
+B), and step A is needed to reach one:
+
+1. Run the bounded exact charged step (step A) on the recorded charged pre-step states.
+2. If the charged step alone needs more than 14.3 ns of one A100, after the diagnostics of section C, revise or stop.
+3. Place a rate in a band only after a complete-shower run passes the workload check and the gate (step B).
+4. Decide on the remaining transport and a full engine from that run.
+
+Outcome: open. The approximate replay reaches 2.40 x 10^8 replay steps per second per A100 at 32 events. At 8 events it reaches 1.71 x 10^8.
+It fails the workload check and was not recalibrated, so it places nothing in a band. It is reason enough for one bounded
+experiment: the exact charged step on the recorded charged pre-step states (step A above). The full engine and the separate hadronic test wait
+until a shower run passes the workload check (step B). Design 2 is dropped as tested: 9 times slower than the queue at 8 events.
+
+## Budget
+
+Up to 10 node-hours. The record and the retimed cost map are Geant4 on CPU cores only, so they run on one CPU node in the
+regular queue (about 1 hour), following the rule that CPU-only work does not go on GPU nodes (2026-12-09). The replay runs on
+one GPU node in the GPU regular queue (about 1 hour). About 2 node-hours with a margin for one rerun of each. Used: about 0.5 node-hours for the
+two records and about 0.1 for the three replays.
+
+=== PR body ===
+First step of the two GPU moonshots from the Astra review of 2026-12-11: an exploratory throughput measurement of two approximate implementations of the calorimeter e-, e+ and photon step on one A100, before any physics port. Page: docs/benchmarks/gpu_step_ceiling.md.
+
+All replay rates are of one A100. "Ideal for four" divides the time of one A100 by four; no run used four A100 on one batch. "At 3.84 M" applies a replay rate to the recorded Geant4 steps, which the failed workload check does not allow as a measurement.
+
+| | Steps per second per A100 | Steps per event that the rate counts | Node-ms per event, EM part |
+|---|---|---|---|
+| Kill line (5 times today's 46.5 node-ms) | 1.03 x 10^8 | Geant4, 3.84 M | 9.3 |
+| Celeritas 0.7.1, earlier configuration, no hits, very-large-batch extrapolation; gate failed | about 1.1 x 10^8 | its own, 9.3 M | about 21 (28.4 measured at 32 events) |
+| Design 1, particle queue, approximate physics, 32 events | 2.40 x 10^8 | replay, 2.24 M | 2.3 ideal for four; 4.0 at 3.84 M |
+| Design 1, the same, 8 events | 1.71 x 10^8 | replay, 1.98 M | 2.9 ideal for four; 5.6 at 3.84 M |
+| Design 2, one warp per history, 8 events | 1.9 x 10^7 | replay, 1.98 M | 26 ideal for four; 50 at 3.84 M |
+
+The kill decision is open. The replay fails the workload check of the design: 36% fewer steps per event than the record, 60% fewer random numbers per event, 40% less sensitive deposit. It was not recalibrated, so its rate places nothing in a band. It justifies one bounded experiment, an exact charged step on the recorded charged pre-step states. Design 2 is dropped as tested. Development of the approximate replay stops with this PR.
+
+Review: Astra 6.3 reviewed the design before any kernel (review_design.md) and the results twice (review_result.md and review_result2.md, both "publish after changes"). Replay faults found in the two reviews are changed in the third replay, 63063778. In it, the event partitions reproduce the 32-event batch exactly in steps, random numbers and secondaries, and every physics counter is the same in all repetitions.
+
+Contents:
+- `G5StepRecord` (bench/plugin/src/Geant5StepRecord.cpp) and `--step-record`: per-step record of calorimeter EM tracks, bit-identical output with and without it on 32 events.
+- Engine counter (`g5_engine_draws`) for random numbers per step.
+- bench/gpu/ceiling: CUDA replay, shared device physics, particle queue and warp-per-history designs; bench/gpu/record_summary.py.
+- Jobs: bench/jobs/step_record.sbatch (CPU regular), bench/jobs/gpu_ceiling.sbatch (GPU regular).
+- Results: results/gpu-ceiling-2026-12-11, with the records and cost maps, the three replays and the reviews.
+
+Node-hours: about 0.6 of the 10 allowed.
+
+=== Replay 63063778 JSONs ===
+--- queue_k16_e32.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 32,
+  "skip": 0,
+  "K": 16,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 112546670,
+  "recorded_sensitive_edep_MeV": 514698,
+  "inputs": 1310284,
+  "unplaced_inputs": 68,
+  "reentries_skipped": 0,
+  "track_kind_0": 22898195,
+  "track_kind_1": 1237261,
+  "track_kind_2": 73091,
+  "track_kind_3": 24208547,
+  "track_kind_4": 374396,
+  "ms_median": 415.791,
+  "ms_min": 415.679,
+  "ms_max": 418.723,
+  "steps_e": 47656631,
+  "steps_gamma": 24006529,
+  "planes_walked": 72564233,
+  "secondaries_e": 20155490,
+  "secondaries_gamma": 7234526,
+  "dropped": 10279978,
+  "left_stacks": 349870,
+  "late": 931,
+  "stopped": 9960499,
+  "draws": 586328179,
+  "capped": 0,
+  "limit_ioni": 333795,
+  "limit_brem": 4926203,
+  "limit_annih": 81447,
+  "limit_stepfn": 729976,
+  "limit_msc": 26773661,
+  "limit_user": 13852,
+  "limit_range": 9857007,
+  "limit_geom": 10083564,
+  "limit_phot": 6844259,
+  "limit_compt": 10684414,
+  "limit_conv": 1183316,
+  "limit_rayl": 151079,
+  "limit_late": 587,
+  "truth_records": 27390016,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 69,
+  "scored_edep_MeV": 309981,
+  "deposited_MeV": 2.12293e+07,
+  "left_or_cut_MeV": 2.83004e+06,
+  "root_energy_MeV": 2.40646e+07,
+  "root_energy_plus_positron_mass_MeV": 2.4068e+07,
+  "steps_per_s": 1.72354e+08,
+  "steps_per_s_min": 1.71147e+08,
+  "steps_per_s_max": 1.724e+08,
+  "steps_min_over_repeats": 71663160,
+  "steps_max_over_repeats": 71663160,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 12.9935,
+  "node_ms_per_event_4gpu": 3.24837
+}
+
+--- queue_k16_e8.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 8,
+  "skip": 0,
+  "K": 16,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 24557903,
+  "recorded_sensitive_edep_MeV": 110139,
+  "inputs": 313216,
+  "unplaced_inputs": 10,
+  "reentries_skipped": 0,
+  "track_kind_0": 4999447,
+  "track_kind_1": 297131,
+  "track_kind_2": 16095,
+  "track_kind_3": 5312673,
+  "track_kind_4": 78655,
+  "ms_median": 108.091,
+  "ms_min": 107.856,
+  "ms_max": 109.891,
+  "steps_e": 10368785,
+  "steps_gamma": 5462222,
+  "planes_walked": 15742297,
+  "secondaries_e": 4534239,
+  "secondaries_gamma": 1573316,
+  "dropped": 2342965,
+  "left_stacks": 72326,
+  "late": 218,
+  "stopped": 2213696,
+  "draws": 128150175,
+  "capped": 0,
+  "limit_ioni": 73612,
+  "limit_brem": 1069622,
+  "limit_annih": 17651,
+  "limit_stepfn": 170128,
+  "limit_msc": 5778683,
+  "limit_user": 3069,
+  "limit_range": 2189761,
+  "limit_geom": 2274696,
+  "limit_phot": 1515728,
+  "limit_compt": 2445089,
+  "limit_conv": 258187,
+  "limit_rayl": 34650,
+  "limit_late": 131,
+  "truth_records": 6107555,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 57,
+  "scored_edep_MeV": 67078.3,
+  "deposited_MeV": 4.62709e+06,
+  "left_or_cut_MeV": 548343,
+  "root_energy_MeV": 5.17652e+06,
+  "root_energy_plus_positron_mass_MeV": 5.17721e+06,
+  "steps_per_s": 1.4646e+08,
+  "steps_per_s_min": 1.4406e+08,
+  "steps_per_s_max": 1.46779e+08,
+  "steps_min_over_repeats": 15831007,
+  "steps_max_over_repeats": 15831007,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 13.5114,
+  "node_ms_per_event_4gpu": 3.37785
+}
+
+--- queue_k1_e8.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 8,
+  "skip": 0,
+  "K": 1,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 24557903,
+  "recorded_sensitive_edep_MeV": 110139,
+  "inputs": 313216,
+  "unplaced_inputs": 10,
+  "reentries_skipped": 0,
+  "track_kind_0": 4999447,
+  "track_kind_1": 297131,
+  "track_kind_2": 16095,
+  "track_kind_3": 5312673,
+  "track_kind_4": 78655,
+  "ms_median": 116.172,
+  "ms_min": 115.483,
+  "ms_max": 116.278,
+  "steps_e": 10368785,
+  "steps_gamma": 5462222,
+  "planes_walked": 15742297,
+  "secondaries_e": 4534239,
+  "secondaries_gamma": 1573316,
+  "dropped": 2342965,
+  "left_stacks": 72326,
+  "late": 218,
+  "stopped": 2213696,
+  "draws": 128150175,
+  "capped": 0,
+  "limit_ioni": 73612,
+  "limit_brem": 1069622,
+  "limit_annih": 17651,
+  "limit_stepfn": 170128,
+  "limit_msc": 5778683,
+  "limit_user": 3069,
+  "limit_range": 2189761,
+  "limit_geom": 2274696,
+  "limit_phot": 1515728,
+  "limit_compt": 2445089,
+  "limit_conv": 258187,
+  "limit_rayl": 34650,
+  "limit_late": 131,
+  "truth_records": 6107555,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 481,
+  "scored_edep_MeV": 67078.3,
+  "deposited_MeV": 4.62709e+06,
+  "left_or_cut_MeV": 548343,
+  "root_energy_MeV": 5.17652e+06,
+  "root_energy_plus_positron_mass_MeV": 5.17721e+06,
+  "steps_per_s": 1.36273e+08,
+  "steps_per_s_min": 1.36147e+08,
+  "steps_per_s_max": 1.37085e+08,
+  "steps_min_over_repeats": 15831007,
+  "steps_max_over_repeats": 15831007,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 14.5214,
+  "node_ms_per_event_4gpu": 3.63036
+}
+
+--- queue_k4_e16_skip0.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 16,
+  "skip": 0,
+  "K": 4,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 47746315,
+  "recorded_sensitive_edep_MeV": 217367,
+  "inputs": 569126,
+  "unplaced_inputs": 32,
+  "reentries_skipped": 0,
+  "track_kind_0": 9674088,
+  "track_kind_1": 537997,
+  "track_kind_2": 31161,
+  "track_kind_3": 10243246,
+  "track_kind_4": 163177,
+  "ms_median": 146.611,
+  "ms_min": 145.284,
+  "ms_max": 148.719,
+  "steps_e": 20486291,
+  "steps_gamma": 10081617,
+  "planes_walked": 31595564,
+  "secondaries_e": 8529509,
+  "secondaries_gamma": 3068379,
+  "dropped": 4335663,
+  "left_stacks": 138959,
+  "late": 423,
+  "stopped": 4231363,
+  "draws": 251228536,
+  "capped": 0,
+  "limit_ioni": 139167,
+  "limit_brem": 2084130,
+  "limit_annih": 34632,
+  "limit_stepfn": 295006,
+  "limit_msc": 11595081,
+  "limit_user": 5632,
+  "limit_range": 4188820,
+  "limit_geom": 4244210,
+  "limit_phot": 2921568,
+  "limit_compt": 4491757,
+  "limit_conv": 504406,
+  "limit_rayl": 63234,
+  "limit_late": 265,
+  "truth_records": 11597888,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 156,
+  "scored_edep_MeV": 132738,
+  "deposited_MeV": 8.94934e+06,
+  "left_or_cut_MeV": 1.03763e+06,
+  "root_energy_MeV": 9.98896e+06,
+  "root_energy_plus_positron_mass_MeV": 9.99037e+06,
+  "steps_per_s": 2.08497e+08,
+  "steps_per_s_min": 2.05541e+08,
+  "steps_per_s_max": 2.10401e+08,
+  "steps_min_over_repeats": 30567908,
+  "steps_max_over_repeats": 30567908,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 9.16316,
+  "node_ms_per_event_4gpu": 2.29079
+}
+
+--- queue_k4_e16_skip16.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 16,
+  "skip": 16,
+  "K": 4,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 64800355,
+  "recorded_sensitive_edep_MeV": 297331,
+  "inputs": 741158,
+  "unplaced_inputs": 36,
+  "reentries_skipped": 0,
+  "track_kind_0": 13224107,
+  "track_kind_1": 699264,
+  "track_kind_2": 41930,
+  "track_kind_3": 13965301,
+  "track_kind_4": 211219,
+  "ms_median": 196.821,
+  "ms_min": 195.627,
+  "ms_max": 199.193,
+  "steps_e": 27170340,
+  "steps_gamma": 13924912,
+  "planes_walked": 40968669,
+  "secondaries_e": 11625981,
+  "secondaries_gamma": 4166147,
+  "dropped": 5944315,
+  "left_stacks": 210911,
+  "late": 508,
+  "stopped": 5729136,
+  "draws": 335099643,
+  "capped": 0,
+  "limit_ioni": 194628,
+  "limit_brem": 2842073,
+  "limit_annih": 46815,
+  "limit_stepfn": 434970,
+  "limit_msc": 15178580,
+  "limit_user": 8220,
+  "limit_range": 5668187,
+  "limit_geom": 5839354,
+  "limit_phot": 3922691,
+  "limit_compt": 6192657,
+  "limit_conv": 678910,
+  "limit_rayl": 87845,
+  "limit_late": 322,
+  "truth_records": 15792128,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 196,
+  "scored_edep_MeV": 177243,
+  "deposited_MeV": 1.228e+07,
+  "left_or_cut_MeV": 1.79241e+06,
+  "root_energy_MeV": 1.40757e+07,
+  "root_energy_plus_positron_mass_MeV": 1.40776e+07,
+  "steps_per_s": 2.08795e+08,
+  "steps_per_s_min": 2.06308e+08,
+  "steps_per_s_max": 2.1007e+08,
+  "steps_min_over_repeats": 41095252,
+  "steps_max_over_repeats": 41095252,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 12.3013,
+  "node_ms_per_event_4gpu": 3.07533
+}
+
+--- queue_k4_e1_skip0.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 1,
+  "skip": 0,
+  "K": 4,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 4850120,
+  "recorded_sensitive_edep_MeV": 22066.2,
+  "inputs": 45720,
+  "unplaced_inputs": 2,
+  "reentries_skipped": 0,
+  "track_kind_0": 980541,
+  "track_kind_1": 43453,
+  "track_kind_2": 2269,
+  "track_kind_3": 1026263,
+  "track_kind_4": 10393,
+  "ms_median": 50.1154,
+  "ms_min": 49.7164,
+  "ms_max": 50.3897,
+  "steps_e": 2027987,
+  "steps_gamma": 1009871,
+  "planes_walked": 3100602,
+  "secondaries_e": 853188,
+  "secondaries_gamma": 310354,
+  "dropped": 434504,
+  "left_stacks": 11171,
+  "late": 64,
+  "stopped": 420418,
+  "draws": 24919489,
+  "capped": 0,
+  "limit_ioni": 14616,
+  "limit_brem": 211642,
+  "limit_annih": 3595,
+  "limit_stepfn": 30498,
+  "limit_msc": 1135021,
+  "limit_user": 626,
+  "limit_range": 416179,
+  "limit_geom": 428317,
+  "limit_phot": 288888,
+  "limit_compt": 451500,
+  "limit_conv": 50622,
+  "limit_rayl": 6326,
+  "limit_late": 28,
+  "truth_records": 1163542,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 135,
+  "scored_edep_MeV": 13504.1,
+  "deposited_MeV": 907653,
+  "left_or_cut_MeV": 94970.6,
+  "root_energy_MeV": 1.00283e+06,
+  "root_energy_plus_positron_mass_MeV": 1.00293e+06,
+  "steps_per_s": 6.06173e+07,
+  "steps_per_s_min": 6.02872e+07,
+  "steps_per_s_max": 6.11037e+07,
+  "steps_min_over_repeats": 3037858,
+  "steps_max_over_repeats": 3037858,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 50.1154,
+  "node_ms_per_event_4gpu": 12.5288
+}
+
+--- queue_k4_e1_skip1.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 1,
+  "skip": 1,
+  "K": 4,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 3607384,
+  "recorded_sensitive_edep_MeV": 15167.8,
+  "inputs": 47832,
+  "unplaced_inputs": 2,
+  "reentries_skipped": 0,
+  "track_kind_0": 755064,
+  "track_kind_1": 45097,
+  "track_kind_2": 2737,
+  "track_kind_3": 802898,
+  "track_kind_4": 22486,
+  "ms_median": 42.6771,
+  "ms_min": 42.4484,
+  "ms_max": 43.1045,
+  "steps_e": 1390828,
+  "steps_gamma": 897637,
+  "planes_walked": 1900158,
+  "secondaries_e": 703100,
+  "secondaries_gamma": 229222,
+  "dropped": 378588,
+  "left_stacks": 15843,
+  "late": 30,
+  "stopped": 328358,
+  "draws": 17730848,
+  "capped": 0,
+  "limit_ioni": 12096,
+  "limit_brem": 157970,
+  "limit_annih": 2527,
+  "limit_stepfn": 34505,
+  "limit_msc": 727986,
+  "limit_user": 501,
+  "limit_range": 323953,
+  "limit_geom": 366218,
+  "limit_phot": 218251,
+  "limit_compt": 402117,
+  "limit_conv": 36557,
+  "limit_rayl": 5769,
+  "limit_late": 15,
+  "truth_records": 932322,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 124,
+  "scored_edep_MeV": 8937.46,
+  "deposited_MeV": 704251,
+  "left_or_cut_MeV": 116611,
+  "root_energy_MeV": 821128,
+  "root_energy_plus_positron_mass_MeV": 821219,
+  "steps_per_s": 5.36228e+07,
+  "steps_per_s_min": 5.30911e+07,
+  "steps_per_s_max": 5.39118e+07,
+  "steps_min_over_repeats": 2288465,
+  "steps_max_over_repeats": 2288465,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 42.6771,
+  "node_ms_per_event_4gpu": 10.6693
+}
+
+--- queue_k4_e1_skip2.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 1,
+  "skip": 2,
+  "K": 4,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 1966725,
+  "recorded_sensitive_edep_MeV": 9105.51,
+  "inputs": 25977,
+  "unplaced_inputs": 2,
+  "reentries_skipped": 0,
+  "track_kind_0": 401019,
+  "track_kind_1": 24042,
+  "track_kind_2": 1937,
+  "track_kind_3": 426998,
+  "track_kind_4": 7264,
+  "ms_median": 41.2565,
+  "ms_min": 41.0157,
+  "ms_max": 41.6462,
+  "steps_e": 820072,
+  "steps_gamma": 409148,
+  "planes_walked": 1274443,
+  "secondaries_e": 344370,
+  "secondaries_gamma": 123536,
+  "dropped": 175602,
+  "left_stacks": 7343,
+  "late": 14,
+  "stopped": 170253,
+  "draws": 10081434,
+  "capped": 0,
+  "limit_ioni": 5573,
+  "limit_brem": 83653,
+  "limit_annih": 1431,
+  "limit_stepfn": 11954,
+  "limit_msc": 465090,
+  "limit_user": 203,
+  "limit_range": 168553,
+  "limit_geom": 170499,
+  "limit_phot": 118802,
+  "limit_compt": 180433,
+  "limit_conv": 20438,
+  "limit_rayl": 2585,
+  "limit_late": 6,
+  "truth_records": 467906,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 114,
+  "scored_edep_MeV": 5267.95,
+  "deposited_MeV": 355662,
+  "left_or_cut_MeV": 62503.1,
+  "root_energy_MeV": 418253,
+  "root_energy_plus_positron_mass_MeV": 418342,
+  "steps_per_s": 2.97945e+07,
+  "steps_per_s_min": 2.95158e+07,
+  "steps_per_s_max": 2.99695e+07,
+  "steps_min_over_repeats": 1229220,
+  "steps_max_over_repeats": 1229220,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 41.2565,
+  "node_ms_per_event_4gpu": 10.3141
+}
+
+--- queue_k4_e1_skip3.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 1,
+  "skip": 3,
+  "K": 4,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 2824273,
+  "recorded_sensitive_edep_MeV": 12759.7,
+  "inputs": 42021,
+  "unplaced_inputs": 0,
+  "reentries_skipped": 0,
+  "track_kind_0": 570977,
+  "track_kind_1": 40445,
+  "track_kind_2": 1576,
+  "track_kind_3": 612998,
+  "track_kind_4": 7089,
+  "ms_median": 40.5357,
+  "ms_min": 40.4507,
+  "ms_max": 40.8686,
+  "steps_e": 1272469,
+  "steps_gamma": 647510,
+  "planes_walked": 2008005,
+  "secondaries_e": 545485,
+  "secondaries_gamma": 187002,
+  "dropped": 280002,
+  "left_stacks": 6780,
+  "late": 23,
+  "stopped": 269115,
+  "draws": 15618121,
+  "capped": 0,
+  "limit_ioni": 8237,
+  "limit_brem": 126099,
+  "limit_annih": 2145,
+  "limit_stepfn": 18579,
+  "limit_msc": 718303,
+  "limit_user": 341,
+  "limit_range": 266414,
+  "limit_geom": 267458,
+  "limit_phot": 185279,
+  "limit_compt": 291666,
+  "limit_conv": 31164,
+  "limit_rayl": 4274,
+  "limit_late": 20,
+  "truth_records": 732487,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 112,
+  "scored_edep_MeV": 8055.01,
+  "deposited_MeV": 541247,
+  "left_or_cut_MeV": 36720.6,
+  "root_energy_MeV": 578054,
+  "root_energy_plus_positron_mass_MeV": 578138,
+  "steps_per_s": 4.73651e+07,
+  "steps_per_s_min": 4.69793e+07,
+  "steps_per_s_max": 4.74646e+07,
+  "steps_min_over_repeats": 1919979,
+  "steps_max_over_repeats": 1919979,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 40.5357,
+  "node_ms_per_event_4gpu": 10.1339
+}
+
+--- queue_k4_e1_skip4.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 1,
+  "skip": 4,
+  "K": 4,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 2989500,
+  "recorded_sensitive_edep_MeV": 13277.6,
+  "inputs": 36365,
+  "unplaced_inputs": 1,
+  "reentries_skipped": 0,
+  "track_kind_0": 626740,
+  "track_kind_1": 34636,
+  "track_kind_2": 1730,
+  "track_kind_3": 663106,
+  "track_kind_4": 7052,
+  "ms_median": 42.2704,
+  "ms_min": 41.9511,
+  "ms_max": 42.4788,
+  "steps_e": 1193147,
+  "steps_gamma": 721526,
+  "planes_walked": 1686360,
+  "secondaries_e": 578602,
+  "secondaries_gamma": 190356,
+  "dropped": 308452,
+  "left_stacks": 8224,
+  "late": 23,
+  "stopped": 272624,
+  "draws": 15043230,
+  "capped": 0,
+  "limit_ioni": 9611,
+  "limit_brem": 130560,
+  "limit_annih": 2102,
+  "limit_stepfn": 25179,
+  "limit_msc": 638711,
+  "limit_user": 427,
+  "limit_range": 269236,
+  "limit_geom": 293896,
+  "limit_phot": 183261,
+  "limit_compt": 326435,
+  "limit_conv": 30637,
+  "limit_rayl": 4602,
+  "limit_late": 16,
+  "truth_records": 768958,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 119,
+  "scored_edep_MeV": 7897.19,
+  "deposited_MeV": 575651,
+  "left_or_cut_MeV": 67509.4,
+  "root_energy_MeV": 643312,
+  "root_energy_plus_positron_mass_MeV": 643397,
+  "steps_per_s": 4.52958e+07,
+  "steps_per_s_min": 4.50736e+07,
+  "steps_per_s_max": 4.56406e+07,
+  "steps_min_over_repeats": 1914673,
+  "steps_max_over_repeats": 1914673,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 42.2704,
+  "node_ms_per_event_4gpu": 10.5676
+}
+
+--- queue_k4_e1_skip5.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 1,
+  "skip": 5,
+  "K": 4,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 1339353,
+  "recorded_sensitive_edep_MeV": 6319.46,
+  "inputs": 20109,
+  "unplaced_inputs": 0,
+  "reentries_skipped": 0,
+  "track_kind_0": 265813,
+  "track_kind_1": 18836,
+  "track_kind_2": 1273,
+  "track_kind_3": 285922,
+  "track_kind_4": 3727,
+  "ms_median": 36.5252,
+  "ms_min": 36.4679,
+  "ms_max": 36.7565,
+  "steps_e": 562280,
+  "steps_gamma": 257345,
+  "planes_walked": 892124,
+  "secondaries_e": 221382,
+  "secondaries_gamma": 79208,
+  "dropped": 111225,
+  "left_stacks": 4713,
+  "late": 15,
+  "stopped": 111906,
+  "draws": 6820649,
+  "capped": 0,
+  "limit_ioni": 3392,
+  "limit_brem": 53548,
+  "limit_annih": 903,
+  "limit_stepfn": 6865,
+  "limit_msc": 328136,
+  "limit_user": 158,
+  "limit_range": 110816,
+  "limit_geom": 108569,
+  "limit_phot": 78725,
+  "limit_compt": 113743,
+  "limit_conv": 13212,
+  "limit_rayl": 1548,
+  "limit_late": 10,
+  "truth_records": 300590,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 107,
+  "scored_edep_MeV": 3680.37,
+  "deposited_MeV": 229608,
+  "left_or_cut_MeV": 49305,
+  "root_energy_MeV": 278982,
+  "root_energy_plus_positron_mass_MeV": 279038,
+  "steps_per_s": 2.244e+07,
+  "steps_per_s_min": 2.22988e+07,
+  "steps_per_s_max": 2.24752e+07,
+  "steps_min_over_repeats": 819625,
+  "steps_max_over_repeats": 819625,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 36.5252,
+  "node_ms_per_event_4gpu": 9.13129
+}
+
+--- queue_k4_e1_skip6.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 1,
+  "skip": 6,
+  "K": 4,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 3832555,
+  "recorded_sensitive_edep_MeV": 17348.8,
+  "inputs": 51350,
+  "unplaced_inputs": 2,
+  "reentries_skipped": 0,
+  "track_kind_0": 762810,
+  "track_kind_1": 48782,
+  "track_kind_2": 2570,
+  "track_kind_3": 814162,
+  "track_kind_4": 10899,
+  "ms_median": 45.8905,
+  "ms_min": 45.7527,
+  "ms_max": 46.1568,
+  "steps_e": 1721692,
+  "steps_gamma": 802280,
+  "planes_walked": 2752802,
+  "secondaries_e": 688012,
+  "secondaries_gamma": 246854,
+  "dropped": 345596,
+  "left_stacks": 9837,
+  "late": 36,
+  "stopped": 346435,
+  "draws": 20897685,
+  "capped": 0,
+  "limit_ioni": 10572,
+  "limit_brem": 166221,
+  "limit_annih": 2655,
+  "limit_stepfn": 20862,
+  "limit_msc": 992869,
+  "limit_user": 397,
+  "limit_range": 343162,
+  "limit_geom": 343550,
+  "limit_phot": 240295,
+  "limit_compt": 357040,
+  "limit_conv": 41362,
+  "limit_rayl": 4961,
+  "limit_late": 26,
+  "truth_records": 934866,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 123,
+  "scored_edep_MeV": 10844.1,
+  "deposited_MeV": 708959,
+  "left_or_cut_MeV": 67827.4,
+  "root_energy_MeV": 776906,
+  "root_energy_plus_positron_mass_MeV": 777021,
+  "steps_per_s": 5.49999e+07,
+  "steps_per_s_min": 5.46825e+07,
+  "steps_per_s_max": 5.51655e+07,
+  "steps_min_over_repeats": 2523972,
+  "steps_max_over_repeats": 2523972,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 45.8905,
+  "node_ms_per_event_4gpu": 11.4726
+}
+
+--- queue_k4_e1_skip7.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 1,
+  "skip": 7,
+  "K": 4,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 3147993,
+  "recorded_sensitive_edep_MeV": 14093.9,
+  "inputs": 43842,
+  "unplaced_inputs": 1,
+  "reentries_skipped": 0,
+  "track_kind_0": 636483,
+  "track_kind_1": 41840,
+  "track_kind_2": 2003,
+  "track_kind_3": 680326,
+  "track_kind_4": 9745,
+  "ms_median": 35.3825,
+  "ms_min": 34.6966,
+  "ms_max": 35.7111,
+  "steps_e": 1380310,
+  "steps_gamma": 716905,
+  "planes_walked": 2127803,
+  "secondaries_e": 600100,
+  "secondaries_gamma": 206784,
+  "dropped": 308996,
+  "left_stacks": 8415,
+  "late": 13,
+  "stopped": 294587,
+  "draws": 17038719,
+  "capped": 0,
+  "limit_ioni": 9515,
+  "limit_brem": 139929,
+  "limit_annih": 2293,
+  "limit_stepfn": 21686,
+  "limit_msc": 772567,
+  "limit_user": 416,
+  "limit_range": 291448,
+  "limit_geom": 296189,
+  "limit_phot": 202227,
+  "limit_compt": 322155,
+  "limit_conv": 34195,
+  "limit_rayl": 4585,
+  "limit_late": 10,
+  "truth_records": 806884,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 112,
+  "scored_edep_MeV": 8892.09,
+  "deposited_MeV": 604059,
+  "left_or_cut_MeV": 52895.3,
+  "root_energy_MeV": 657053,
+  "root_energy_plus_positron_mass_MeV": 657133,
+  "steps_per_s": 5.92727e+07,
+  "steps_per_s_min": 5.87272e+07,
+  "steps_per_s_max": 6.04443e+07,
+  "steps_min_over_repeats": 2097215,
+  "steps_max_over_repeats": 2097215,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 35.3825,
+  "node_ms_per_event_4gpu": 8.84562
+}
+
+--- queue_k4_e32.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 32,
+  "skip": 0,
+  "K": 4,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 112546670,
+  "recorded_sensitive_edep_MeV": 514698,
+  "inputs": 1310284,
+  "unplaced_inputs": 68,
+  "reentries_skipped": 0,
+  "track_kind_0": 22898195,
+  "track_kind_1": 1237261,
+  "track_kind_2": 73091,
+  "track_kind_3": 24208547,
+  "track_kind_4": 374396,
+  "ms_median": 299.016,
+  "ms_min": 298.932,
+  "ms_max": 302.271,
+  "steps_e": 47656631,
+  "steps_gamma": 24006529,
+  "planes_walked": 72564233,
+  "secondaries_e": 20155490,
+  "secondaries_gamma": 7234526,
+  "dropped": 10279978,
+  "left_stacks": 349870,
+  "late": 931,
+  "stopped": 9960499,
+  "draws": 586328179,
+  "capped": 0,
+  "limit_ioni": 333795,
+  "limit_brem": 4926203,
+  "limit_annih": 81447,
+  "limit_stepfn": 729976,
+  "limit_msc": 26773661,
+  "limit_user": 13852,
+  "limit_range": 9857007,
+  "limit_geom": 10083564,
+  "limit_phot": 6844259,
+  "limit_compt": 10684414,
+  "limit_conv": 1183316,
+  "limit_rayl": 151079,
+  "limit_late": 587,
+  "truth_records": 27390016,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 196,
+  "scored_edep_MeV": 309981,
+  "deposited_MeV": 2.12293e+07,
+  "left_or_cut_MeV": 2.83004e+06,
+  "root_energy_MeV": 2.40646e+07,
+  "root_energy_plus_positron_mass_MeV": 2.4068e+07,
+  "steps_per_s": 2.39663e+08,
+  "steps_per_s_min": 2.37083e+08,
+  "steps_per_s_max": 2.39731e+08,
+  "steps_min_over_repeats": 71663160,
+  "steps_max_over_repeats": 71663160,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 9.34426,
+  "node_ms_per_event_4gpu": 2.33607
+}
+
+--- queue_k4_e4_skip0.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 4,
+  "skip": 0,
+  "K": 4,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 13248502,
+  "recorded_sensitive_edep_MeV": 59099.2,
+  "inputs": 161550,
+  "unplaced_inputs": 6,
+  "reentries_skipped": 0,
+  "track_kind_0": 2707601,
+  "track_kind_1": 153037,
+  "track_kind_2": 8519,
+  "track_kind_3": 2869157,
+  "track_kind_4": 47232,
+  "ms_median": 69.2772,
+  "ms_min": 68.7721,
+  "ms_max": 69.4353,
+  "steps_e": 5511356,
+  "steps_gamma": 2964166,
+  "planes_walked": 8283208,
+  "secondaries_e": 2446143,
+  "secondaries_gamma": 850114,
+  "dropped": 1268696,
+  "left_stacks": 41137,
+  "late": 131,
+  "stopped": 1188144,
+  "draws": 68349892,
+  "capped": 0,
+  "limit_ioni": 40522,
+  "limit_brem": 579364,
+  "limit_annih": 9698,
+  "limit_stepfn": 95536,
+  "limit_msc": 3046400,
+  "limit_user": 1671,
+  "limit_range": 1175099,
+  "limit_geom": 1232492,
+  "limit_phot": 811220,
+  "limit_compt": 1325716,
+  "limit_conv": 138781,
+  "limit_rayl": 18954,
+  "limit_late": 69,
+  "truth_records": 3296257,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 135,
+  "scored_edep_MeV": 35764.5,
+  "deposited_MeV": 2.50881e+06,
+  "left_or_cut_MeV": 310806,
+  "root_energy_MeV": 2.82027e+06,
+  "root_energy_plus_positron_mass_MeV": 2.82063e+06,
+  "steps_per_s": 1.22342e+08,
+  "steps_per_s_min": 1.22064e+08,
+  "steps_per_s_max": 1.23241e+08,
+  "steps_min_over_repeats": 8475522,
+  "steps_max_over_repeats": 8475522,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 17.3193,
+  "node_ms_per_event_4gpu": 4.32982
+}
+
+--- queue_k4_e4_skip12.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 4,
+  "skip": 12,
+  "K": 4,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 11648042,
+  "recorded_sensitive_edep_MeV": 53295.4,
+  "inputs": 122486,
+  "unplaced_inputs": 10,
+  "reentries_skipped": 0,
+  "track_kind_0": 2342825,
+  "track_kind_1": 116615,
+  "track_kind_2": 5881,
+  "track_kind_3": 2465321,
+  "track_kind_4": 42059,
+  "ms_median": 68.6001,
+  "ms_min": 68.3878,
+  "ms_max": 68.7515,
+  "steps_e": 5136791,
+  "steps_gamma": 2325270,
+  "planes_walked": 8037653,
+  "secondaries_e": 2022084,
+  "secondaries_gamma": 759663,
+  "dropped": 1007917,
+  "left_stacks": 28856,
+  "late": 108,
+  "stopped": 1021515,
+  "draws": 62441872,
+  "capped": 0,
+  "limit_ioni": 33199,
+  "limit_brem": 515693,
+  "limit_annih": 8628,
+  "limit_stepfn": 62520,
+  "limit_msc": 2954252,
+  "limit_user": 1244,
+  "limit_range": 1012224,
+  "limit_geom": 988184,
+  "limit_phot": 712271,
+  "limit_compt": 1034495,
+  "limit_conv": 124938,
+  "limit_rayl": 14351,
+  "limit_late": 62,
+  "truth_records": 2781747,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 156,
+  "scored_edep_MeV": 33427.2,
+  "deposited_MeV": 2.19943e+06,
+  "left_or_cut_MeV": 198567,
+  "root_energy_MeV": 2.39837e+06,
+  "root_energy_plus_positron_mass_MeV": 2.39866e+06,
+  "steps_per_s": 1.08776e+08,
+  "steps_per_s_min": 1.08537e+08,
+  "steps_per_s_max": 1.09114e+08,
+  "steps_min_over_repeats": 7462061,
+  "steps_max_over_repeats": 7462061,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 17.15,
+  "node_ms_per_event_4gpu": 4.28751
+}
+
+--- queue_k4_e4_skip16.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 4,
+  "skip": 16,
+  "K": 4,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 14048419,
+  "recorded_sensitive_edep_MeV": 65818.5,
+  "inputs": 152337,
+  "unplaced_inputs": 8,
+  "reentries_skipped": 0,
+  "track_kind_0": 2839809,
+  "track_kind_1": 143384,
+  "track_kind_2": 8961,
+  "track_kind_3": 2992154,
+  "track_kind_4": 37009,
+  "ms_median": 77.2035,
+  "ms_min": 76.8058,
+  "ms_max": 78.3923,
+  "steps_e": 5955253,
+  "steps_gamma": 2815335,
+  "planes_walked": 9288174,
+  "secondaries_e": 2408699,
+  "secondaries_gamma": 889566,
+  "dropped": 1208734,
+  "left_stacks": 38537,
+  "late": 121,
+  "stopped": 1209241,
+  "draws": 72674158,
+  "capped": 0,
+  "limit_ioni": 39597,
+  "limit_brem": 604659,
+  "limit_annih": 10235,
+  "limit_stepfn": 79327,
+  "limit_msc": 3394378,
+  "limit_user": 1507,
+  "limit_range": 1197719,
+  "limit_geom": 1193543,
+  "limit_phot": 837637,
+  "limit_compt": 1248209,
+  "limit_conv": 146097,
+  "limit_rayl": 17609,
+  "limit_late": 71,
+  "truth_records": 3298265,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 153,
+  "scored_edep_MeV": 38539.1,
+  "deposited_MeV": 2.59587e+06,
+  "left_or_cut_MeV": 333192,
+  "root_energy_MeV": 2.92964e+06,
+  "root_energy_plus_positron_mass_MeV": 2.93003e+06,
+  "steps_per_s": 1.13604e+08,
+  "steps_per_s_min": 1.11881e+08,
+  "steps_per_s_max": 1.14192e+08,
+  "steps_min_over_repeats": 8770588,
+  "steps_max_over_repeats": 8770588,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 19.3009,
+  "node_ms_per_event_4gpu": 4.82522
+}
+
+--- queue_k4_e4_skip20.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 4,
+  "skip": 20,
+  "K": 4,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 15242548,
+  "recorded_sensitive_edep_MeV": 68735.3,
+  "inputs": 168383,
+  "unplaced_inputs": 6,
+  "reentries_skipped": 0,
+  "track_kind_0": 3123549,
+  "track_kind_1": 159868,
+  "track_kind_2": 8521,
+  "track_kind_3": 3291938,
+  "track_kind_4": 49820,
+  "ms_median": 75.3403,
+  "ms_min": 75.1596,
+  "ms_max": 76.9436,
+  "steps_e": 6295078,
+  "steps_gamma": 3492826,
+  "planes_walked": 9123028,
+  "secondaries_e": 2852798,
+  "secondaries_gamma": 994993,
+  "dropped": 1482886,
+  "left_stacks": 51004,
+  "late": 128,
+  "stopped": 1380592,
+  "draws": 78464215,
+  "capped": 0,
+  "limit_ioni": 48482,
+  "limit_brem": 682306,
+  "limit_annih": 10974,
+  "limit_stepfn": 118303,
+  "limit_msc": 3428629,
+  "limit_user": 2131,
+  "limit_range": 1364612,
+  "limit_geom": 1456238,
+  "limit_phot": 930293,
+  "limit_compt": 1563251,
+  "limit_conv": 160297,
+  "limit_rayl": 22318,
+  "limit_late": 70,
+  "truth_records": 3847791,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 147,
+  "scored_edep_MeV": 41559.2,
+  "deposited_MeV": 2.98404e+06,
+  "left_or_cut_MeV": 532096,
+  "root_energy_MeV": 3.51703e+06,
+  "root_energy_plus_positron_mass_MeV": 3.51743e+06,
+  "steps_per_s": 1.29916e+08,
+  "steps_per_s_min": 1.27209e+08,
+  "steps_per_s_max": 1.30228e+08,
+  "steps_min_over_repeats": 9787904,
+  "steps_max_over_repeats": 9787904,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 18.8351,
+  "node_ms_per_event_4gpu": 4.70877
+}
+
+--- queue_k4_e4_skip24.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 4,
+  "skip": 24,
+  "K": 4,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 17179422,
+  "recorded_sensitive_edep_MeV": 77804.1,
+  "inputs": 229416,
+  "unplaced_inputs": 7,
+  "reentries_skipped": 0,
+  "track_kind_0": 3498300,
+  "track_kind_1": 216642,
+  "track_kind_2": 12781,
+  "track_kind_3": 3727723,
+  "track_kind_4": 57923,
+  "ms_median": 76.6058,
+  "ms_min": 76.3581,
+  "ms_max": 76.7863,
+  "steps_e": 7520145,
+  "steps_gamma": 3860373,
+  "planes_walked": 11521270,
+  "secondaries_e": 3230237,
+  "secondaries_gamma": 1131279,
+  "dropped": 1658120,
+  "left_stacks": 54574,
+  "late": 117,
+  "stopped": 1587999,
+  "draws": 92672852,
+  "capped": 0,
+  "limit_ioni": 52546,
+  "limit_brem": 768266,
+  "limit_annih": 12678,
+  "limit_stepfn": 116529,
+  "limit_msc": 4222210,
+  "limit_user": 2241,
+  "limit_range": 1571061,
+  "limit_geom": 1607273,
+  "limit_phot": 1091344,
+  "limit_compt": 1725932,
+  "limit_conv": 186100,
+  "limit_rayl": 24246,
+  "limit_late": 92,
+  "truth_records": 4361516,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 129,
+  "scored_edep_MeV": 48840.2,
+  "deposited_MeV": 3.30554e+06,
+  "left_or_cut_MeV": 365098,
+  "root_energy_MeV": 3.67142e+06,
+  "root_energy_plus_positron_mass_MeV": 3.67201e+06,
+  "steps_per_s": 1.4856e+08,
+  "steps_per_s_min": 1.4821e+08,
+  "steps_per_s_max": 1.49041e+08,
+  "steps_min_over_repeats": 11380518,
+  "steps_max_over_repeats": 11380518,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 19.1514,
+  "node_ms_per_event_4gpu": 4.78786
+}
+
+--- queue_k4_e4_skip28.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 4,
+  "skip": 28,
+  "K": 4,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 18329966,
+  "recorded_sensitive_edep_MeV": 84973.1,
+  "inputs": 191022,
+  "unplaced_inputs": 15,
+  "reentries_skipped": 0,
+  "track_kind_0": 3762449,
+  "track_kind_1": 179370,
+  "track_kind_2": 11667,
+  "track_kind_3": 3953486,
+  "track_kind_4": 66467,
+  "ms_median": 91.4707,
+  "ms_min": 90.3769,
+  "ms_max": 91.9701,
+  "steps_e": 7399864,
+  "steps_gamma": 3756378,
+  "planes_walked": 11036197,
+  "secondaries_e": 3134247,
+  "secondaries_gamma": 1150309,
+  "dropped": 1594575,
+  "left_stacks": 66796,
+  "late": 142,
+  "stopped": 1551304,
+  "draws": 91288418,
+  "capped": 0,
+  "limit_ioni": 54003,
+  "limit_brem": 786842,
+  "limit_annih": 12928,
+  "limit_stepfn": 120811,
+  "limit_msc": 4133363,
+  "limit_user": 2341,
+  "limit_range": 1534795,
+  "limit_geom": 1582300,
+  "limit_phot": 1063417,
+  "limit_compt": 1655265,
+  "limit_conv": 186416,
+  "limit_rayl": 23672,
+  "limit_late": 89,
+  "truth_records": 4284556,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 196,
+  "scored_edep_MeV": 48305,
+  "deposited_MeV": 3.39453e+06,
+  "left_or_cut_MeV": 562026,
+  "root_energy_MeV": 3.95757e+06,
+  "root_energy_plus_positron_mass_MeV": 3.95816e+06,
+  "steps_per_s": 1.21965e+08,
+  "steps_per_s_min": 1.21303e+08,
+  "steps_per_s_max": 1.23441e+08,
+  "steps_min_over_repeats": 11156242,
+  "steps_max_over_repeats": 11156242,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 22.8677,
+  "node_ms_per_event_4gpu": 5.71692
+}
+
+--- queue_k4_e4_skip4.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 4,
+  "skip": 4,
+  "K": 4,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 11309401,
+  "recorded_sensitive_edep_MeV": 51039.6,
+  "inputs": 151666,
+  "unplaced_inputs": 4,
+  "reentries_skipped": 0,
+  "track_kind_0": 2291846,
+  "track_kind_1": 144094,
+  "track_kind_2": 7576,
+  "track_kind_3": 2443516,
+  "track_kind_4": 31423,
+  "ms_median": 61.5807,
+  "ms_min": 61.5139,
+  "ms_max": 62.0672,
+  "steps_e": 4857429,
+  "steps_gamma": 2498056,
+  "planes_walked": 7459089,
+  "secondaries_e": 2088096,
+  "secondaries_gamma": 723202,
+  "dropped": 1074269,
+  "left_stacks": 31189,
+  "late": 87,
+  "stopped": 1025552,
+  "draws": 59800283,
+  "capped": 0,
+  "limit_ioni": 33090,
+  "limit_brem": 490258,
+  "limit_annih": 7953,
+  "limit_stepfn": 74592,
+  "limit_msc": 2732283,
+  "limit_user": 1398,
+  "limit_range": 1014662,
+  "limit_geom": 1042204,
+  "limit_phot": 704508,
+  "limit_compt": 1119373,
+  "limit_conv": 119406,
+  "limit_rayl": 15696,
+  "limit_late": 62,
+  "truth_records": 2811298,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 127,
+  "scored_edep_MeV": 31313.8,
+  "deposited_MeV": 2.11828e+06,
+  "left_or_cut_MeV": 237537,
+  "root_energy_MeV": 2.35625e+06,
+  "root_energy_plus_positron_mass_MeV": 2.35659e+06,
+  "steps_per_s": 1.19445e+08,
+  "steps_per_s_min": 1.18508e+08,
+  "steps_per_s_max": 1.19574e+08,
+  "steps_min_over_repeats": 7355485,
+  "steps_max_over_repeats": 7355485,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 15.3952,
+  "node_ms_per_event_4gpu": 3.84879
+}
+
+--- queue_k4_e4_skip8.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 4,
+  "skip": 8,
+  "K": 4,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 11540370,
+  "recorded_sensitive_edep_MeV": 53933.1,
+  "inputs": 133424,
+  "unplaced_inputs": 12,
+  "reentries_skipped": 0,
+  "track_kind_0": 2331816,
+  "track_kind_1": 124251,
+  "track_kind_2": 9185,
+  "track_kind_3": 2465252,
+  "track_kind_4": 42463,
+  "ms_median": 62.3238,
+  "ms_min": 62.0941,
+  "ms_max": 63.06,
+  "steps_e": 4980715,
+  "steps_gamma": 2294125,
+  "planes_walked": 7815614,
+  "secondaries_e": 1973186,
+  "secondaries_gamma": 735400,
+  "dropped": 984781,
+  "left_stacks": 37777,
+  "late": 97,
+  "stopped": 996152,
+  "draws": 60636489,
+  "capped": 0,
+  "limit_ioni": 32356,
+  "limit_brem": 498815,
+  "limit_annih": 8353,
+  "limit_stepfn": 62358,
+  "limit_msc": 2862146,
+  "limit_user": 1319,
+  "limit_range": 986835,
+  "limit_geom": 981330,
+  "limit_phot": 693569,
+  "limit_compt": 1012173,
+  "limit_conv": 121281,
+  "limit_rayl": 14233,
+  "limit_late": 72,
+  "truth_records": 2708586,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 129,
+  "scored_edep_MeV": 32232.5,
+  "deposited_MeV": 2.12282e+06,
+  "left_or_cut_MeV": 290716,
+  "root_energy_MeV": 2.41407e+06,
+  "root_energy_plus_positron_mass_MeV": 2.41449e+06,
+  "steps_per_s": 1.16727e+08,
+  "steps_per_s_min": 1.15364e+08,
+  "steps_per_s_max": 1.17158e+08,
+  "steps_min_over_repeats": 7274840,
+  "steps_max_over_repeats": 7274840,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 15.581,
+  "node_ms_per_event_4gpu": 3.89524
+}
+
+--- queue_k4_e8.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 8,
+  "skip": 0,
+  "K": 4,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 24557903,
+  "recorded_sensitive_edep_MeV": 110139,
+  "inputs": 313216,
+  "unplaced_inputs": 10,
+  "reentries_skipped": 0,
+  "track_kind_0": 4999447,
+  "track_kind_1": 297131,
+  "track_kind_2": 16095,
+  "track_kind_3": 5312673,
+  "track_kind_4": 78655,
+  "ms_median": 92.7502,
+  "ms_min": 92.0856,
+  "ms_max": 93.1306,
+  "steps_e": 10368785,
+  "steps_gamma": 5462222,
+  "planes_walked": 15742297,
+  "secondaries_e": 4534239,
+  "secondaries_gamma": 1573316,
+  "dropped": 2342965,
+  "left_stacks": 72326,
+  "late": 218,
+  "stopped": 2213696,
+  "draws": 128150175,
+  "capped": 0,
+  "limit_ioni": 73612,
+  "limit_brem": 1069622,
+  "limit_annih": 17651,
+  "limit_stepfn": 170128,
+  "limit_msc": 5778683,
+  "limit_user": 3069,
+  "limit_range": 2189761,
+  "limit_geom": 2274696,
+  "limit_phot": 1515728,
+  "limit_compt": 2445089,
+  "limit_conv": 258187,
+  "limit_rayl": 34650,
+  "limit_late": 131,
+  "truth_records": 6107555,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 136,
+  "scored_edep_MeV": 67078.3,
+  "deposited_MeV": 4.62709e+06,
+  "left_or_cut_MeV": 548343,
+  "root_energy_MeV": 5.17652e+06,
+  "root_energy_plus_positron_mass_MeV": 5.17721e+06,
+  "steps_per_s": 1.70684e+08,
+  "steps_per_s_min": 1.69987e+08,
+  "steps_per_s_max": 1.71916e+08,
+  "steps_min_over_repeats": 15831007,
+  "steps_max_over_repeats": 15831007,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 11.5938,
+  "node_ms_per_event_4gpu": 2.89844
+}
+
+--- queue_k4_e8_skip0.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 8,
+  "skip": 0,
+  "K": 4,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 24557903,
+  "recorded_sensitive_edep_MeV": 110139,
+  "inputs": 313216,
+  "unplaced_inputs": 10,
+  "reentries_skipped": 0,
+  "track_kind_0": 4999447,
+  "track_kind_1": 297131,
+  "track_kind_2": 16095,
+  "track_kind_3": 5312673,
+  "track_kind_4": 78655,
+  "ms_median": 92.8059,
+  "ms_min": 92.5947,
+  "ms_max": 93.0532,
+  "steps_e": 10368785,
+  "steps_gamma": 5462222,
+  "planes_walked": 15742297,
+  "secondaries_e": 4534239,
+  "secondaries_gamma": 1573316,
+  "dropped": 2342965,
+  "left_stacks": 72326,
+  "late": 218,
+  "stopped": 2213696,
+  "draws": 128150175,
+  "capped": 0,
+  "limit_ioni": 73612,
+  "limit_brem": 1069622,
+  "limit_annih": 17651,
+  "limit_stepfn": 170128,
+  "limit_msc": 5778683,
+  "limit_user": 3069,
+  "limit_range": 2189761,
+  "limit_geom": 2274696,
+  "limit_phot": 1515728,
+  "limit_compt": 2445089,
+  "limit_conv": 258187,
+  "limit_rayl": 34650,
+  "limit_late": 131,
+  "truth_records": 6107555,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 136,
+  "scored_edep_MeV": 67078.3,
+  "deposited_MeV": 4.62709e+06,
+  "left_or_cut_MeV": 548343,
+  "root_energy_MeV": 5.17652e+06,
+  "root_energy_plus_positron_mass_MeV": 5.17721e+06,
+  "steps_per_s": 1.70582e+08,
+  "steps_per_s_min": 1.70129e+08,
+  "steps_per_s_max": 1.70971e+08,
+  "steps_min_over_repeats": 15831007,
+  "steps_max_over_repeats": 15831007,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 11.6007,
+  "node_ms_per_event_4gpu": 2.90019
+}
+
+--- queue_k4_e8_skip16.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 8,
+  "skip": 16,
+  "K": 4,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 29290967,
+  "recorded_sensitive_edep_MeV": 134554,
+  "inputs": 320720,
+  "unplaced_inputs": 14,
+  "reentries_skipped": 0,
+  "track_kind_0": 5963358,
+  "track_kind_1": 303252,
+  "track_kind_2": 17482,
+  "track_kind_3": 6284092,
+  "track_kind_4": 86829,
+  "ms_median": 109.581,
+  "ms_min": 109.269,
+  "ms_max": 112.375,
+  "steps_e": 12250331,
+  "steps_gamma": 6308161,
+  "planes_walked": 18411202,
+  "secondaries_e": 5261497,
+  "secondaries_gamma": 1884559,
+  "dropped": 2691620,
+  "left_stacks": 89541,
+  "late": 249,
+  "stopped": 2589833,
+  "draws": 151138373,
+  "capped": 0,
+  "limit_ioni": 88079,
+  "limit_brem": 1286965,
+  "limit_annih": 21209,
+  "limit_stepfn": 197630,
+  "limit_msc": 6823007,
+  "limit_user": 3638,
+  "limit_range": 2562331,
+  "limit_geom": 2649781,
+  "limit_phot": 1767930,
+  "limit_compt": 2811460,
+  "limit_conv": 306394,
+  "limit_rayl": 39927,
+  "limit_late": 141,
+  "truth_records": 7146056,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 155,
+  "scored_edep_MeV": 80098.2,
+  "deposited_MeV": 5.57991e+06,
+  "left_or_cut_MeV": 865288,
+  "root_energy_MeV": 6.44668e+06,
+  "root_energy_plus_positron_mass_MeV": 6.44746e+06,
+  "steps_per_s": 1.69358e+08,
+  "steps_per_s_min": 1.65148e+08,
+  "steps_per_s_max": 1.69842e+08,
+  "steps_min_over_repeats": 18558492,
+  "steps_max_over_repeats": 18558492,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 13.6976,
+  "node_ms_per_event_4gpu": 3.42441
+}
+
+--- queue_k4_e8_skip24.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 8,
+  "skip": 24,
+  "K": 4,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 35509388,
+  "recorded_sensitive_edep_MeV": 162777,
+  "inputs": 420438,
+  "unplaced_inputs": 22,
+  "reentries_skipped": 0,
+  "track_kind_0": 7260749,
+  "track_kind_1": 396012,
+  "track_kind_2": 24448,
+  "track_kind_3": 7681209,
+  "track_kind_4": 124390,
+  "ms_median": 130.119,
+  "ms_min": 129.22,
+  "ms_max": 130.83,
+  "steps_e": 14920009,
+  "steps_gamma": 7616751,
+  "planes_walked": 22557467,
+  "secondaries_e": 6364484,
+  "secondaries_gamma": 2281588,
+  "dropped": 3252695,
+  "left_stacks": 121370,
+  "late": 259,
+  "stopped": 3139303,
+  "draws": 183961270,
+  "capped": 0,
+  "limit_ioni": 106549,
+  "limit_brem": 1555108,
+  "limit_annih": 25606,
+  "limit_stepfn": 237340,
+  "limit_msc": 8355573,
+  "limit_user": 4582,
+  "limit_range": 3105856,
+  "limit_geom": 3189573,
+  "limit_phot": 2154761,
+  "limit_compt": 3381197,
+  "limit_conv": 372516,
+  "limit_rayl": 47918,
+  "limit_late": 181,
+  "truth_records": 8646072,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 196,
+  "scored_edep_MeV": 97145.1,
+  "deposited_MeV": 6.70007e+06,
+  "left_or_cut_MeV": 927124,
+  "root_energy_MeV": 7.629e+06,
+  "root_energy_plus_positron_mass_MeV": 7.63017e+06,
+  "steps_per_s": 1.73202e+08,
+  "steps_per_s_min": 1.72259e+08,
+  "steps_per_s_max": 1.74406e+08,
+  "steps_min_over_repeats": 22536760,
+  "steps_max_over_repeats": 22536760,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 16.2648,
+  "node_ms_per_event_4gpu": 4.06621
+}
+
+--- queue_k4_e8_skip8.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 8,
+  "skip": 8,
+  "K": 4,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 23188412,
+  "recorded_sensitive_edep_MeV": 107228,
+  "inputs": 255910,
+  "unplaced_inputs": 22,
+  "reentries_skipped": 0,
+  "track_kind_0": 4674641,
+  "track_kind_1": 240866,
+  "track_kind_2": 15066,
+  "track_kind_3": 4930573,
+  "track_kind_4": 84522,
+  "ms_median": 91.6547,
+  "ms_min": 91.6154,
+  "ms_max": 91.8917,
+  "steps_e": 10117506,
+  "steps_gamma": 4619395,
+  "planes_walked": 15853267,
+  "secondaries_e": 3995270,
+  "secondaries_gamma": 1495063,
+  "dropped": 1992698,
+  "left_stacks": 66633,
+  "late": 205,
+  "stopped": 2017667,
+  "draws": 123078361,
+  "capped": 0,
+  "limit_ioni": 65555,
+  "limit_brem": 1014508,
+  "limit_annih": 16981,
+  "limit_stepfn": 124878,
+  "limit_msc": 5816398,
+  "limit_user": 2563,
+  "limit_range": 1999059,
+  "limit_geom": 1969514,
+  "limit_phot": 1405840,
+  "limit_compt": 2046668,
+  "limit_conv": 246219,
+  "limit_rayl": 28584,
+  "limit_late": 134,
+  "truth_records": 5490333,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 156,
+  "scored_edep_MeV": 65659.7,
+  "deposited_MeV": 4.32225e+06,
+  "left_or_cut_MeV": 489283,
+  "root_energy_MeV": 4.81244e+06,
+  "root_energy_plus_positron_mass_MeV": 4.81315e+06,
+  "steps_per_s": 1.60787e+08,
+  "steps_per_s_min": 1.60373e+08,
+  "steps_per_s_max": 1.60856e+08,
+  "steps_min_over_repeats": 14736901,
+  "steps_max_over_repeats": 14736901,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 11.4568,
+  "node_ms_per_event_4gpu": 2.86421
+}
+
+--- queue_k4_s10_e8.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 8,
+  "skip": 0,
+  "K": 4,
+  "sort_every": 10,
+  "repeats": 3,
+  "recorded_steps": 24557903,
+  "recorded_sensitive_edep_MeV": 110139,
+  "inputs": 313216,
+  "unplaced_inputs": 10,
+  "reentries_skipped": 0,
+  "track_kind_0": 4999447,
+  "track_kind_1": 297131,
+  "track_kind_2": 16095,
+  "track_kind_3": 5312673,
+  "track_kind_4": 78655,
+  "ms_median": 92.8742,
+  "ms_min": 92.5077,
+  "ms_max": 93.3595,
+  "steps_e": 10368785,
+  "steps_gamma": 5462222,
+  "planes_walked": 15742297,
+  "secondaries_e": 4534239,
+  "secondaries_gamma": 1573316,
+  "dropped": 2342965,
+  "left_stacks": 72326,
+  "late": 218,
+  "stopped": 2213696,
+  "draws": 128150175,
+  "capped": 0,
+  "limit_ioni": 73612,
+  "limit_brem": 1069622,
+  "limit_annih": 17651,
+  "limit_stepfn": 170128,
+  "limit_msc": 5778683,
+  "limit_user": 3069,
+  "limit_range": 2189761,
+  "limit_geom": 2274696,
+  "limit_phot": 1515728,
+  "limit_compt": 2445089,
+  "limit_conv": 258187,
+  "limit_rayl": 34650,
+  "limit_late": 131,
+  "truth_records": 6107555,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 136,
+  "scored_edep_MeV": 67078.3,
+  "deposited_MeV": 4.62709e+06,
+  "left_or_cut_MeV": 548343,
+  "root_energy_MeV": 5.17652e+06,
+  "root_energy_plus_positron_mass_MeV": 5.17721e+06,
+  "steps_per_s": 1.70456e+08,
+  "steps_per_s_min": 1.6957e+08,
+  "steps_per_s_max": 1.71132e+08,
+  "steps_min_over_repeats": 15831007,
+  "steps_max_over_repeats": 15831007,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 11.6093,
+  "node_ms_per_event_4gpu": 2.90232
+}
+
+--- steps_e16.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "steps",
+  "design": "steps",
+  "events": 16,
+  "skip": 0,
+  "K": 1,
+  "sort_every": 0,
+  "repeats": 5,
+  "recorded_steps": 47746315,
+  "recorded_sensitive_edep_MeV": 217367,
+  "inputs": 47344367,
+  "unplaced_inputs": 401948,
+  "reentries_skipped": 0,
+  "track_kind_0": 0,
+  "track_kind_1": 0,
+  "track_kind_2": 0,
+  "track_kind_3": 0,
+  "track_kind_4": 0,
+  "ms_median": 89.4653,
+  "ms_min": 89.1657,
+  "ms_max": 89.5026,
+  "steps_e": 32368270,
+  "steps_gamma": 14976097,
+  "planes_walked": 40699497,
+  "secondaries_e": 12591803,
+  "secondaries_gamma": 2933657,
+  "dropped": 6766540,
+  "left_stacks": 133917,
+  "late": 329,
+  "stopped": 4427949,
+  "draws": 523851839,
+  "capped": 0,
+  "limit_ioni": 126813,
+  "limit_brem": 2390322,
+  "limit_annih": 25906,
+  "limit_stepfn": 437360,
+  "limit_msc": 24888660,
+  "limit_user": 112,
+  "limit_range": 4369197,
+  "limit_geom": 3261543,
+  "limit_phot": 4956305,
+  "limit_compt": 6031753,
+  "limit_conv": 772265,
+  "limit_rayl": 83805,
+  "limit_late": 326,
+  "truth_records": 15525460,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 0,
+  "scored_edep_MeV": 56033.5,
+  "deposited_MeV": 9.52173e+06,
+  "left_or_cut_MeV": 303853,
+  "root_energy_MeV": 0,
+  "root_energy_plus_positron_mass_MeV": 0,
+  "steps_per_s": 5.29193e+08,
+  "steps_per_s_min": 5.28972e+08,
+  "steps_per_s_max": 5.3097e+08,
+  "steps_min_over_repeats": 47344367,
+  "steps_max_over_repeats": 47344367,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 5.59158,
+  "node_ms_per_event_4gpu": 1.39789
+}
+
+--- steps_e8.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "steps",
+  "design": "steps",
+  "events": 8,
+  "skip": 0,
+  "K": 1,
+  "sort_every": 0,
+  "repeats": 5,
+  "recorded_steps": 24557903,
+  "recorded_sensitive_edep_MeV": 110139,
+  "inputs": 24353065,
+  "unplaced_inputs": 204838,
+  "reentries_skipped": 0,
+  "track_kind_0": 0,
+  "track_kind_1": 0,
+  "track_kind_2": 0,
+  "track_kind_3": 0,
+  "track_kind_4": 0,
+  "ms_median": 45.8156,
+  "ms_min": 45.7411,
+  "ms_max": 48.9917,
+  "steps_e": 16397749,
+  "steps_gamma": 7955316,
+  "planes_walked": 20448937,
+  "secondaries_e": 6585699,
+  "secondaries_gamma": 1524778,
+  "dropped": 3559396,
+  "left_stacks": 69060,
+  "late": 185,
+  "stopped": 2328974,
+  "draws": 267083515,
+  "capped": 0,
+  "limit_ioni": 68723,
+  "limit_brem": 1242838,
+  "limit_annih": 13418,
+  "limit_stepfn": 246852,
+  "limit_msc": 12463827,
+  "limit_user": 53,
+  "limit_range": 2296500,
+  "limit_geom": 1820117,
+  "limit_phot": 2542595,
+  "limit_compt": 3217728,
+  "limit_conv": 395568,
+  "limit_rayl": 44662,
+  "limit_late": 184,
+  "truth_records": 8110477,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 0,
+  "scored_edep_MeV": 28605.2,
+  "deposited_MeV": 4.99605e+06,
+  "left_or_cut_MeV": 177692,
+  "root_energy_MeV": 0,
+  "root_energy_plus_positron_mass_MeV": 0,
+  "steps_per_s": 5.31545e+08,
+  "steps_per_s_min": 4.97085e+08,
+  "steps_per_s_max": 5.32411e+08,
+  "steps_min_over_repeats": 24353065,
+  "steps_max_over_repeats": 24353065,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 5.72695,
+  "node_ms_per_event_4gpu": 1.43174
+}
+
+--- warp_e8.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "warp",
+  "events": 8,
+  "skip": 0,
+  "K": 1,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 24557903,
+  "recorded_sensitive_edep_MeV": 110139,
+  "inputs": 313216,
+  "unplaced_inputs": 10,
+  "reentries_skipped": 0,
+  "track_kind_0": 4999447,
+  "track_kind_1": 297131,
+  "track_kind_2": 16095,
+  "track_kind_3": 5312673,
+  "track_kind_4": 78655,
+  "ms_median": 830.48,
+  "ms_min": 830.315,
+  "ms_max": 842.947,
+  "steps_e": 10368794,
+  "steps_gamma": 5462220,
+  "planes_walked": 15742271,
+  "secondaries_e": 4534238,
+  "secondaries_gamma": 1573316,
+  "dropped": 2342964,
+  "left_stacks": 72326,
+  "late": 218,
+  "stopped": 2213696,
+  "draws": 128150129,
+  "capped": 0,
+  "limit_ioni": 73620,
+  "limit_brem": 1069619,
+  "limit_annih": 17651,
+  "limit_stepfn": 170128,
+  "limit_msc": 5778687,
+  "limit_user": 3069,
+  "limit_range": 2189761,
+  "limit_geom": 2274695,
+  "limit_phot": 1515728,
+  "limit_compt": 2445088,
+  "limit_conv": 258187,
+  "limit_rayl": 34650,
+  "limit_late": 131,
+  "truth_records": 6107554,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 1,
+  "scored_edep_MeV": 67078.6,
+  "deposited_MeV": 4.62709e+06,
+  "left_or_cut_MeV": 548343,
+  "root_energy_MeV": 5.17652e+06,
+  "root_energy_plus_positron_mass_MeV": 5.17721e+06,
+  "steps_per_s": 1.90625e+07,
+  "steps_per_s_min": 1.87806e+07,
+  "steps_per_s_max": 1.90663e+07,
+  "steps_min_over_repeats": 15831014,
+  "steps_max_over_repeats": 15831014,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 103.81,
+  "node_ms_per_event_4gpu": 25.9525
+}
+
+--- warpfill_e8.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "warpfill",
+  "events": 8,
+  "skip": 0,
+  "K": 1,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 24557903,
+  "recorded_sensitive_edep_MeV": 110139,
+  "inputs": 313216,
+  "unplaced_inputs": 10,
+  "reentries_skipped": 0,
+  "track_kind_0": 4999447,
+  "track_kind_1": 297131,
+  "track_kind_2": 16095,
+  "track_kind_3": 5312673,
+  "track_kind_4": 78655,
+  "ms_median": 5327.52,
+  "ms_min": 5186.47,
+  "ms_max": 5392.59,
+  "steps_e": 10368794,
+  "steps_gamma": 5462220,
+  "planes_walked": 15742271,
+  "secondaries_e": 4534238,
+  "secondaries_gamma": 1573316,
+  "dropped": 2342964,
+  "left_stacks": 72326,
+  "late": 218,
+  "stopped": 2213696,
+  "draws": 128150129,
+  "capped": 0,
+  "limit_ioni": 73620,
+  "limit_brem": 1069619,
+  "limit_annih": 17651,
+  "limit_stepfn": 170128,
+  "limit_msc": 5778687,
+  "limit_user": 3069,
+  "limit_range": 2189761,
+  "limit_geom": 2274695,
+  "limit_phot": 1515728,
+  "limit_compt": 2445088,
+  "limit_conv": 258187,
+  "limit_rayl": 34650,
+  "limit_late": 131,
+  "truth_records": 6107554,
+  "lost_tracks": 0,
+  "spills": 2060,
+  "launches": 2,
+  "scored_edep_MeV": 67078.6,
+  "deposited_MeV": 4.62709e+06,
+  "left_or_cut_MeV": 548343,
+  "root_energy_MeV": 5.17652e+06,
+  "root_energy_plus_positron_mass_MeV": 5.17721e+06,
+  "steps_per_s": 2.97155e+06,
+  "steps_per_s_min": 2.9357e+06,
+  "steps_per_s_max": 3.05237e+06,
+  "steps_min_over_repeats": 15831014,
+  "steps_max_over_repeats": 15831014,
+  "lost_all_repeats": 0,
+  "capped_all_repeats": 0,
+  "repeats_differ": 0,
+  "gpu_ms_per_event": 665.94,
+  "node_ms_per_event_4gpu": 166.485
+}
+
+=== gpus.txt ===
+GPU 0: NVIDIA A100-SXM4-80GB (UUID: GPU-3f2684fb-6dbe-127e-5b36-8964976959e8)
+GPU 1: NVIDIA A100-SXM4-80GB (UUID: GPU-0678b86e-787d-898b-63fe-fd0b6dd2f2a6)
+GPU 2: NVIDIA A100-SXM4-80GB (UUID: GPU-92f5850c-f811-d3bd-bcab-22c9786ca23e)
+GPU 3: NVIDIA A100-SXM4-80GB (UUID: GPU-f480ca35-0568-59d3-318d-7ce37616554a)

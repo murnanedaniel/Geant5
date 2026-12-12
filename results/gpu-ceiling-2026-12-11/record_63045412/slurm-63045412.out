@@ -1,0 +1,9 @@
+[00:43:27 nid005658] built
+[00:44:34 nid005658] pools done: w000/log.txt:G5_STEP_RECORD steps=4850120 secondaries=1586745 born_from_calo_em=980541 roots_born=43453 roots_entered=2269 reentered=10393 ends=1026263 draws=63622483 counter=1
+w001/log.txt:G5_STEP_RECORD steps=3607384 secondaries=1281428 born_from_calo_em=755064 roots_born=45097 roots_entered=2737 reentered=22486 ends=802898 draws=42794671 counter=1
+32 files, 32 events, 32 duplicate entries -> /tmp/g5rec.65nzqM/fp_plain.json
+32 files, 32 events, 32 duplicate entries -> /tmp/g5rec.65nzqM/fp_rec.json
+[00:44:56 nid005658] bitwise: BIT-IDENTICAL
+[00:44:56 nid005658] engine, walk and step counts identical in all workers (224 lines)
+29G	/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu_ceiling/records_63045412/records
+[00:47:50 nid005658] done

@@ -1,0 +1,53 @@
+pipeline code: b76e46931f27ecd9098312baf450e6231780de5c tables: describe the cost of huge pages more exactly
+584e8fb8ada1276462d95b9884206bb7e5b8c9c1a7cb47e091fa780b771d166a  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/perigee/built/libRootParticleWriter.so
+7c4bf99d92c1eea81ca8119e3bc5fc0aec2191a558b8e414a16633f688aba9cf  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/plugin_pgo3_7c4bf99d92c1/libGeant5Bench.so
+935b49805457552fbf732d25079b98e187236ad0e639810b7f3609930e02d24c  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/builds/pgo3-935b49805457.tar
+a38a3e5cf80fc775f837b22826379060157b190761fe3449703dd83198a310bf  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/data/golden/ttbar_pu0_1024.hepmc3
+Geant4 steering: 0386e724d918bc1d826ca4a6bd7339aef66ec5f1
+[23:49:00 nid005800] Geant4
+Geant4 files: 16, events in each: [1024]
+[00:12:03 nid005800] input in /tmp/g5storage.FcqI5E/in: 82 GB
+arm new: 1 GB held on scratch, an estimated 457 GB to write, limit 570
+[00:12:04 nid005800] stage new_digi
+stage digi: 1024 files and 64 logs checked, 0 problems
+new_digi.json                  4.09 |   0.37   4.05  -0.42     0.05   0.04 |  0.28  4.08  0.00   0.02 | 3%
+[00:16:34 nid005800] stage new_pandora
+stage pandora: 128 files and 64 logs checked, 0 problems
+new_pandora.json               4.45 |   0.08   3.66   0.18     0.01   0.51 |  0.02  3.64  0.10   0.02 | 3%
+[00:21:27 nid005800] stage new_tables
+stage tables: 320 files and 64 logs checked, 0 problems
+new_tables.json                1.69 |   0.25   0.60   0.69     0.02   0.12 |  0.10  0.82  0.01   0.01 | 15%
+[00:23:19 nid005800] stage new_package
+stage package: 660 files and 66 logs checked, 0 problems
+new_package.json               1.91 |   0.30   0.75   0.66     0.01   0.19 |  0.15  0.96  0.01   0.03 | 34%
+[00:25:27 nid005800] check new
+new: reco/calo_cells: 66 files, 65536 rows, event numbers 0 to 65535, each once
+new: reco/calo_clusters: 66 files, 65536 rows, event numbers 0 to 65535, each once
+new: reco/pfos: 66 files, 65536 rows, event numbers 0 to 65535, each once
+new: reco/tracker_hits: 66 files, 65536 rows, event numbers 0 to 65535, each once
+new: reco/tracks: 66 files, 65536 rows, event numbers 0 to 65535, each once
+new: reco/truth_tracks: 66 files, 65536 rows, event numbers 0 to 65535, each once
+new: reco/vertices: 66 files, 65536 rows, event numbers 0 to 65535, each once
+new: truth/generator_particles: 66 files, 65536 rows, event numbers 0 to 65535, each once
+new: truth/particles: 66 files, 65536 rows, event numbers 0 to 65535, each once
+new: truth/tracker_simhits: 66 files, 65536 rows, event numbers 0 to 65535, each once
+new: 440 GB written
+[00:26:33 nid005800] stage new_package_zstd
+new_package_zstd.json          2.07 |   0.30   0.79   0.68     0.01   0.29 |  0.15  0.85  0.05   0.03 | 37%
+2132 files, 438.8 GB
+zstd: reco/calo_cells: 66 files, 65536 rows, event numbers 0 to 65535, each once
+zstd: reco/calo_clusters: 66 files, 65536 rows, event numbers 0 to 65535, each once
+zstd: reco/pfos: 66 files, 65536 rows, event numbers 0 to 65535, each once
+zstd: reco/tracker_hits: 66 files, 65536 rows, event numbers 0 to 65535, each once
+zstd: reco/tracks: 66 files, 65536 rows, event numbers 0 to 65535, each once
+zstd: reco/truth_tracks: 66 files, 65536 rows, event numbers 0 to 65535, each once
+zstd: reco/vertices: 66 files, 65536 rows, event numbers 0 to 65535, each once
+zstd: truth/generator_particles: 66 files, 65536 rows, event numbers 0 to 65535, each once
+zstd: truth/particles: 66 files, 65536 rows, event numbers 0 to 65535, each once
+zstd: truth/tracker_simhits: 66 files, 65536 rows, event numbers 0 to 65535, each once
+zstd packaging against published: identical: 660 of 660 files, 15048 items, 0 unreadable; parquet byte-identical 0 of 660; missing 0, extra 0
+[00:31:31 nid005800] compact copy, zstd level 9
+660 files, 65536 events: on disk 1.888 MB per event, compact 1.436; write CPU 0.0205 s per event published, 0.0565 compact; 0 differ
+compact copy against published: identical: 660 of 660 files, 15048 items, 0 unreadable; parquet byte-identical 0 of 660; missing 0, extra 0
+after the checks: 218 GB
+[00:35:39 nid005800] job done
