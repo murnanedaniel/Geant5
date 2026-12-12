@@ -21,7 +21,10 @@ work="${2:?work dir}"
 arg="${3:?cards tarball (output) or result tarball (grids)}"
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 sp=/spack/opt/spack/linux-x86_64
-mg="$(ls -d $sp/madgraph5amc-* | head -1)"
+# G5_MG_DIR: another MadGraph than the one of the image (unpacked release, writable, with input/mg5_configuration.txt from
+# gen_mg_setup.sh). The compilers and libraries stay those of the image.
+mg="${G5_MG_DIR:-$(ls -d $sp/madgraph5amc-* | head -1)}"
+[ -x "$mg/bin/mg5_aMC" ] || { echo "no MadGraph in $mg" >&2; exit 2; }
 mkdir -p "$work" && cd "$work" || exit 2
 export HOME="$work"
 mark() { echo "$(date +%s) $(date +%FT%T) $*" | tee -a "$work/timeline.txt"; }
@@ -75,6 +78,8 @@ add process p p > t t~ j j [QCD]
 output madgraph_process -f
 exit
 EOF
+    # G5_TEST_SMALL=1: only p p > t t~, for a test of the scripts.
+    [ "${G5_TEST_SMALL:-0}" = 1 ] && sed -i '/^add process/d' proc.mg5
     mark "output start (MadGraph $mg)"
     "$mg/bin/mg5_aMC" proc.mg5 2>&1 | stamp > mg_output.log
     mark "output end rc=${PIPESTATUS[0]}"
@@ -94,6 +99,23 @@ EOF
     grep -q -- "-mcmodel=medium" madgraph_process/Source/make_opts || \
         sed -i 's/^FFLAGS+= -fno-automatic$/&\nFFLAGS+= -mcmodel=medium/' madgraph_process/Source/make_opts
     grep -n "mcmodel" madgraph_process/Source/make_opts | tee -a timeline.txt
+    # Optional: compiler flags in place of -O, copied Born evaluations, and weights by points in the second grid step.
+    if [ -n "${G5_GEN_FLAGS:-}" ]; then
+        sed -i -E "s|^FFLAGS = -O$|FFLAGS = $G5_GEN_FLAGS|; s|^CXXFLAGS = -O |CXXFLAGS = $G5_GEN_FLAGS |; s|^CFLAGS = -O |CFLAGS = $G5_GEN_FLAGS |" madgraph_process/Source/make_opts
+        grep -q "^FFLAGS = $G5_GEN_FLAGS\$" madgraph_process/Source/make_opts || { mark "FFLAGS not set"; exit 1; }
+        mark "FFLAGS = $G5_GEN_FLAGS"
+    fi
+    if [ "${G5_BORN_CACHE:-0}" = 1 ]; then python3 "$here/gen_born_cache.py" madgraph_process || { mark "Born cache not applied"; exit 1; }; mark "Born cache applied"; fi
+    if [ "${G5_POINT_WEIGHTS:-0}" = 1 ]; then python3 "$here/gen_point_weights.py" madgraph_process || { mark "point weights not applied"; exit 1; }; mark "point weights applied"; fi
+    # Optional accuracy of the second grid step, and the number of cores of the grid run.
+    if [ -n "${G5_REQ_ACC:-}" ]; then
+        sed -i -E "s/^ *\S+ = req_acc /$G5_REQ_ACC = req_acc /" madgraph_process/Cards/run_card.dat
+        grep -q "^$G5_REQ_ACC = req_acc " madgraph_process/Cards/run_card.dat || { mark "req_acc not set"; exit 1; }
+    fi
+    if [ -n "${G5_NB_CORE:-}" ]; then
+        sed -i -E '/^\s*#?\s*(run_mode|nb_core)\s*=/d' madgraph_process/Cards/amcatnlo_configuration.txt
+        printf 'run_mode = 2\nnb_core = %s\n' "$G5_NB_CORE" >> madgraph_process/Cards/amcatnlo_configuration.txt
+    fi
     mark "compile start"
     ( cd madgraph_process && ./bin/aMCatNLO compile MC -f ) 2>&1 | stamp > mg_compile.log
     mark "compile end rc=${PIPESTATUS[0]}"

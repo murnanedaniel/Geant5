@@ -5,11 +5,19 @@ Headline (ledger convention): all showered events of the node divided by the tim
 start of the container to its exit. In-loop: the same events divided by the time from the
 start of the first `generate_events` to the end of the last one.
 """
+import subprocess
 import argparse
 import glob
 import json
 import os
 import statistics
+
+
+def version(tarball):
+    """The MadGraph version written in the process file."""
+    r = subprocess.run(["tar", "-xzOf", tarball, "--occurrence=1", "madgraph_process/MGMEVersion.txt"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, universal_newlines=True)
+    return r.stdout.strip() or "(version not found)"
+
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--label", required=True)
@@ -56,7 +64,7 @@ res = {
     "schema": "geant5-bench/1", "measurement": "generation_packed", "label": a.label,
     "slurm_job_id": os.environ.get("SLURM_JOB_ID"), "git_commit": os.environ.get("G5_GIT_COMMIT"),
     "image": "ghcr.io/opendatadetector/sw:pr-9 (digest in stack/image.env)", "host": os.uname().nodename,
-    "generator": "MadGraph5_aMC@NLO 3.5.9 (image), FxFx p p > t t~ + 0,1,2 j [QCD], Pythia 8.313 shower",
+    "generator": "MadGraph5_aMC@NLO %s, FxFx p p > t t~ + 0,1,2 j [QCD], Pythia 8.313 shower" % version(a.tarball),
     "process_tarball": a.tarball, "driver_args": a.args, "logical_cpus": ncpu,
     "runs_started": len(runs), "runs_ok": len(ok),
     "runs_failed": [r["dir"] for r in runs if r not in ok],

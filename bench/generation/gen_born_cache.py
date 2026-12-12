@@ -9,13 +9,13 @@ term, the counterterms and the real emission. Some of these calls have the same 
 FKS configuration as one of the last two. The patch stores everything such a call leaves behind (amplitudes per
 helicity, |amplitude|^2 per diagram, colour amplitudes, result) and copies it back when all 4-momenta are equal bit for bit and
 the coupling g and the configuration compare equal. Nothing else is meant to change; gen_identical.py checks the events of a build.
-The key and the stored state were read from the code that MadGraph 3.5.9 writes, so another version is refused. The
+The key and the stored state were read from the code that MadGraph 3.5.9 writes. 3.5.17 writes the same text. Another version is refused. The
 version and the checksums of the patched files go to <process dir>/born_cache.json. Run it before compiling
 (gen_build_process.sh flags with G5_BORN_CACHE=1).
 --count writes the number of calls and of copies to the log at every power of two.
 """
 import glob, hashlib, json, re, sys
-VERSION = "3.5.9"
+VERSIONS = ("3.5.9", "3.5.17")   # born.f of the two releases differs in the version line only
 DECL = '''C     Cache of the last two complete evaluations (gen_born_cache.py)
       INTEGER NCACHE,KC,KCH,KCNEXT
       PARAMETER (NCACHE=2)
@@ -78,14 +78,16 @@ STORE = '''C     Store it. The first calls of a configuration still fix the list
         KCNEXT=3-KCNEXT
       ENDIF
 '''
-out = {"madgraph": VERSION, "patched_sha256": {}}
+out = {"madgraph": None, "patched_sha256": {}}
 files = sorted(glob.glob(sys.argv[1] + "/SubProcesses/P*/born.f"))
 if not files: sys.exit("no born.f below " + sys.argv[1])
 for f in files:
     s = open(f).read()
     if "gen_born_cache.py" in s: sys.exit(f + " is patched already")
     i = s.index("      SUBROUTINE SBORN_SPLITORDERS(P1,ANS)"); j = s.index("\n      END\n", i); b = s[i:j]
-    if "MadGraph5_aMC@NLO v. %s," % VERSION not in b: sys.exit(f + " is not from MadGraph5_aMC@NLO " + VERSION)
+    v = [x for x in VERSIONS if "MadGraph5_aMC@NLO v. %s," % x in b]
+    if len(v) != 1 or out["madgraph"] not in (None, v[0]): sys.exit(f + " is not from one of MadGraph5_aMC@NLO " + ", ".join(VERSIONS))
+    out["madgraph"] = v[0]
     nc = re.search(r"JAMP2\(0:(\d+),0:NAMPSO\)", b).group(1)
     def put(text, mark, new, before):
         if text.count(mark) != 1: sys.exit("%s: %d places for %r" % (f, text.count(mark), mark))

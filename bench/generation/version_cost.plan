@@ -1,0 +1,11 @@
+# Cost of MadGraph 3.5.17 against 3.5.9 (docs/benchmarks/generation_fxfx.md): the official layout of 24 runs per node with the
+# tuned build and copied Born evaluations, both with grids at accuracy 0.003 (processes of job 63016605). Same seeds for
+# both versions on a node, the packs in opposite order on the two nodes.
+0 4500 pack v359_n0 24 16 17500 96000003 600 50 1 24
+0 4500 pack v3517_n0 24 16 17500 96000003 600 50 1 24
+1 4500 pack v3517_n1 24 16 17500 97000003 600 50 1 24
+1 4500 pack v359_n1 24 16 17500 97000003 600 50 1 24
+#tarball v359_n0 $PSCRATCH/geant5_gen/process/ttbar_fxfx_359_acc003.tgz
+#tarball v359_n1 $PSCRATCH/geant5_gen/process/ttbar_fxfx_359_acc003.tgz
+#tarball v3517_n0 $PSCRATCH/geant5_gen/process/ttbar_fxfx_3517_acc003.tgz
+#tarball v3517_n1 $PSCRATCH/geant5_gen/process/ttbar_fxfx_3517_acc003.tgz

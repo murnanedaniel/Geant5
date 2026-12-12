@@ -354,3 +354,16 @@ Page: `docs/benchmarks/generation_bounds.md`. First look at the excess above the
 | `signed_grids.py`, `compare_grids.py` | signed cross-sections of the grid steps, comparison of two grid files |
 | `gate_pilot_vs_prod.json` | merged events of the pilot without folding against production. The cross-section in it isn't corrected for the number of requested events: divide the ratio by 2.5 |
 | `prediction.py` | prediction before the first job |
+
+## fxfx-version-2026-12-11
+
+Page: `docs/benchmarks/generation_fxfx.md`. MadGraph 3.5.17 (B) against 3.5.9 (A), same cards and grid accuracy, 132 runs of 17,500 parton events each.
+
+| Job | Queue, nodes | Content |
+|---|---|---|
+| 63016605 | regular, 1 | 3.5.17 written, compiled and both grid steps; events of A at low priority beside it, then events of B. Slurm shows it as failed because the summary of A broke under Python 3.6; `old.json` was written by hand from the kept files |
+
+| File | Content |
+|---|---|
+| `compare_old_new.txt`, `compare_old_new.json` | `gen_version_compare.py` on the observables of both samples |
+| `old.json`, `new.json` | summaries of the event steps. Their timing isn't a cost figure, since A shared the node with the grid steps of B |
