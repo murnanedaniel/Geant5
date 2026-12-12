@@ -71,11 +71,11 @@ The cache reproduces every call it predicts. It predicts fewer calls than expect
 
 ## Exactness
 
-In the `exact` pool every predicted call was compared with the real one: counter, mean free path and return value bit for bit, and the state of the random engine before and after the call.
+In the `exact` pool every predicted call was compared with the real one: counter, mean free path and return value bit for bit, and a hash of the state of the random engine before and after the call.
 
-- Cache per walk: all predicted calls are equal and none moved the engine.
-- Cache per track: 2 calls of nKiller differ, out of 8,355,171 predicted by that cache, and all other calls are equal. nKiller compares the global time with a limit, which can be passed between two walks, so a jump has to evaluate it.
-- Draws happen only in calls that are not predicted: the first call after the start of a track, and a call after a zero cross section.
+- Cache per walk: all predicted calls are equal and none changed the hash of the engine state.
+- Cache per track: 2 calls of nKiller differ, out of 8,355,171 predicted by that cache, and all other calls are equal. The state of the engine was not recorded for the calls of this cache. nKiller compares the global time with a limit, which can be passed between two walks, so a jump has to evaluate it.
+- Draws happen only in calls that are not predicted. Calls of that kind include the first call after the start of a track and a call after a zero cross section; the logs count the draws but do not record the cause of each.
 
 ## Review of the design
 
@@ -113,7 +113,7 @@ No change of the time is resolved. Three pairs of timing pools in turn, which wr
 | 2 | 87.17 | 86.81 | -0.41% | -0.10% |
 | 3 | 87.51 | 87.23 | -0.32% | -0.22% |
 
-The mean change of the loop is -0.15%, with a scatter of 0.38% between pairs. The prediction was a gain of 0.6% to 1.2%. So the bound overstates what the replaced calls cost; three pairs cannot say by how much. The bound took the time of each call from the timed walks (one walk in eight, with fenced reads of the time stamp counter); a likely reading is that the fences and the timing code added to the measured time of the short calls, but this job does not test that.
+The mean change of the loop is -0.15%, with a scatter of 0.38% between pairs. The prediction was a gain of 0.6% to 1.2%. The pairs measure the net change, the calls removed minus the cost of the replacement, and resolve no gain; they do not measure what the replaced calls cost by themselves. The bound took the time of each call from the timed walks (one walk in eight, with fenced reads of the time stamp counter); a likely reading is that the fences and the timing code added to the measured time of the short calls, but this job does not test that.
 
 Verdict: STOP for photons. The neutron part of the bound (0.51 node-ms) was measured the same way, so the prototype is not extended to neutrons.
 
@@ -132,4 +132,4 @@ The profile timed each call between two reads of the time stamp counter, each fe
 | 30 dependent multiply-adds | 60.80 to 62.56 | 62.35 to 65.05 | 1.02 to 1.04 |
 | One load that misses the caches | 14.15 to 17.76 | 113.90 to 120.36 | 6.78 to 8.05 |
 
-The subtraction of the empty pair removes the cost of the reads, but not the effect of the fences on the call: a fenced call cannot overlap with the work around it. For a short call this adds 6 to 8 ns. For a call that waits on memory it adds about 100 ns, since in the plain loop the misses of successive calls overlap. A chain of dependent arithmetic is measured as it runs. So a bound built from fenced times of short calls is likely too high. In this microbenchmark the factor is 2 for arithmetic and more for calls that read memory far away; it does not measure the factor inside the simulation. That is consistent with the photon prototype gaining nothing, without showing that the fences are the cause.
+The subtraction of the empty pair removes the cost of the reads, but not the effect of the fences on the call: a fenced call cannot overlap with the work around it. For a short call this adds 6 to 8 ns. For a call that waits on memory it adds about 100 ns, since in the plain loop the misses of successive calls overlap. A chain of dependent arithmetic is measured as it runs. So a bound built from fenced times of short calls is likely too high. In this microbenchmark the factor is 2 for arithmetic and more for calls that read memory far away; it does not measure the factor inside the simulation. That is consistent with no resolved gain of the photon prototype, without showing that the fences are the cause.
