@@ -298,9 +298,12 @@ step_chunkkill() { # one process of 16 threads, 512 events of I_INPUT, chunks of
     stamp "chunk kill done"
 }
 step_chunkruns() { # two runs in one process, in one file name and with FilesByRun (bench/gate/chunk_runs_test.py)
-    unpack "$T_NEW_TAR"; unpack "${C_MT_TAR:?}"; ( export C_EVENTS_PER_FILE=1; arm chunks mt; mkdir -p "$scr/runs"
-      G5_PRELOAD="$preload" inimage python3 "$here/bench/gate/chunk_runs_test.py" "$scr/runs" > "$res/chunk_runs.txt" 2>&1 ); local rc=$?
-    mkdir -p "$res/chunk_runs_logs"; for m in one byrun; do [ ! -s "$scr/runs/$m/log.txt" ] || gzip -c "$scr/runs/$m/log.txt" > "$res/chunk_runs_logs/$m.txt.gz"; done
+    # The files (a few MB of muons) go to the result directory, so that they stay if a step fails. ddsim runs with the preload of the
+    # build; podio reads the chunks in a process without it.
+    local d="$res/chunk_runs_files"; unpack "$T_NEW_TAR"; unpack "${C_MT_TAR:?}"
+    ( export C_EVENTS_PER_FILE=1; arm chunks mt; mkdir -p "$d"
+      G5_PRELOAD="$preload" inimage python3 "$here/bench/gate/chunk_runs_test.py" run "$d" > "$res/chunk_runs.txt" 2>&1
+      inimage python3 "$here/bench/gate/chunk_runs_test.py" check "$d" >> "$res/chunk_runs.txt" 2>&1 ); local rc=$?
     [ "$rc" = 0 ] || stop "two runs: $(tail -1 "$res/chunk_runs.txt")"
     stamp "two runs: $(tail -1 "$res/chunk_runs.txt")"
 }
