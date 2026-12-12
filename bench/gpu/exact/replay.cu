@@ -198,8 +198,10 @@ int main(int argc, char** argv) {
       atRest += s.rest;
     }
   }
+  require(states.size()<100000000,"partition size");
   int n = states.size();
   require(n>0 && atRest>0,"empty partition");
+  require(field==0,"inputs inside field");
   cudaDeviceProp prop;
   check(cudaGetDeviceProperties(&prop,0));
   std::cout << "device " << prop.name << " partition " << part << " inputs " << n << " field " << field

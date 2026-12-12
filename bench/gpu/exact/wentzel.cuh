@@ -88,7 +88,14 @@ struct Mixed {
   Band b;
   double path, mean, limit, rate, projected;
   bool single;
-  __device__ void start(Band base, double range, double safety, double proposed) {
+  __device__ void midpoint(const G4HepEmElectronData* losses,int mc,double energy,
+                           const Row* rows,double remainingRange) {
+    double end = remainingRange>0 ? G4HepEmElectronManager::GetInvRange(losses,mc,remainingRange) : 0;
+    b = band(rows,(energy+end)/2);
+    mean = b.mfp();
+  }
+  __device__ void start(Band base, double range, double safety, double proposed,
+                        const G4HepEmElectronData* losses,int mc,double energy,const Row* rows) {
     b = base;
     mean = b.mfp();
     limit = fmin(range,proposed);
@@ -102,7 +109,11 @@ struct Mixed {
     projected = limit;
     if (!single) {
       double t = limit/mean;
-      projected *= t < 0.1 ? 1 - t/2 + t*t/6 : -expm1(-t)/t;
+      if (t<0.1) projected *= 1 - t/2 + t*t/6;
+      else {
+        midpoint(losses,mc,energy,rows,range-limit);
+        projected = limit<10*mean ? -expm1(-limit/mean)*mean : mean;
+      }
     }
   }
   __device__ double invert(double z, double range) const {
@@ -111,8 +122,11 @@ struct Mixed {
     return t<0.999999 ? -mean*log1p(-t) : range;
   }
   double lower;
-  __device__ void truncate(double z, double range, double proposed) {
+  __device__ void truncate(double z, double range, double proposed,
+                           const G4HepEmElectronData* losses,int mc,double energy,const Row* rows) {
     single = single || z*rate < 10;
+    if (!single && z<projected && z>=0.1*mean)
+      midpoint(losses,mc,energy,rows,range-limit*z/projected);
     path = single ? z : (z<projected ? invert(z,range) : limit);
     lower = 0;
     if (!single) {

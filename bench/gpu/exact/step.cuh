@@ -29,7 +29,6 @@ namespace exact {
 using EM = G4HepEmElectronManager;
 using Ion = G4HepEmElectronInteractionIoni;
 using Brem = G4HepEmElectronInteractionBrem;
-using Annihilation = G4HepEmPositronInteractionAnnihilation;
 struct Tables {
   G4HepEmData data;
   G4HepEmParameters params;
@@ -39,7 +38,7 @@ struct Tables {
 };
 struct Child {
   int pdg,parent,event,volume;
-  Vec pos,dir;
+  Vec pos,dir,polarization;
   double time,energy;
 };
 struct Result {
@@ -51,19 +50,25 @@ struct Result {
 };
 __device__ Vec vectorOf(const double* v) { return {v[0],v[1],v[2]}; }
 __device__ void add(Result& y, const Input& s, int pdg, double e, Vec dir) {
-  y.child[y.n++] = {pdg,s.track,s.event,y.volume,y.pos,dir,y.time,e};
+  y.child[y.n++] = {pdg,s.track,s.event,y.volume,y.pos,dir,{},y.time,e};
 }
 __device__ void annihilate(Result& y,const Input& s,G4HepEmRandomEngine& rng) {
-  if (s.rest) {
-    Vec d = polar(2*rng.flat()-1,rng);
-    add(y,s,22,mass,d);
-    add(y,s,22,mass,d*(-1));
-  } else {
-    double a,b,u[3],v[3],axis[] = {y.dir.x,y.dir.y,y.dir.z};
-    Annihilation::SampleEnergyAndDirectionsInFlight(y.energy,axis,&a,u,&b,v,&rng);
-    add(y,s,22,a,vectorOf(u));
-    add(y,s,22,b,vectorOf(v));
-  }
+  // The 11.3.2 two-photon model is isotropic in the pair rest frame.
+  // The polarizations are transverse there and are kept on boosting.
+  Vec axis = polar(2*rng.flat()-1,rng);
+  double sn,cs;
+  sincospi(2*rng.flat(),&sn,&cs);
+  double total = y.energy+2*mass;
+  double momentum = sqrt(y.energy*total);
+  double invariant = sqrt(2*mass*total);
+  double cosine = axis.x*y.dir.x+axis.y*y.dir.y+axis.z*y.dir.z;
+  Vec k = axis*(invariant/2) + y.dir*((momentum+(total-invariant)*cosine)/2);
+  Vec other = y.dir*momentum + k*(-1);
+  double ea = norm(k), eb = norm(other);
+  add(y,s,22,ea,k*(1/ea));
+  add(y,s,22,eb,other*(1/eb));
+  y.child[0].polarization = rotate({cs,sn,0},axis);
+  y.child[1].polarization = rotate({-sn,cs,0},axis);
   y.energy = 0;
   y.stopped = 1;
 }
@@ -78,7 +83,7 @@ __device__ void collide(Tables& tab, const Input& s,const Placement& p, int mc,
   const double energy = y.energy;
   const bool electron = s.pdg==11;
   const auto& cuts = tab.data.fTheMatCutData->fMatCutData[mc];
-  if (k<4 && EM::CheckDelta(&tab.data,t,r.flat())) return;
+  if (k<4 && EM::CheckDelta(&tab.data,t,r.flat())) { y.process = -4; return; }
   if (k==2) {
     annihilate(y,s,r);
   } else if (k==4) {
@@ -93,7 +98,8 @@ __device__ void collide(Tables& tab, const Input& s,const Placement& p, int mc,
     double p2 = energy*(energy+2*mass);
     double recoil = fmin(energy,p2*u/(target.mass+(mass+energy)*u));
     y.energy -= recoil;
-    if (recoil>cuts.fSecElProdCutE) {
+    // All six regions use the 0.7 mm proton cut (0.070 MeV).
+    if (recoil>0.070) {
       Vec v = old*sqrt(p2) + y.dir*(-sqrt(y.energy*(y.energy+2*mass)));
       int ion = 1000000000 + int(target.z)*10000 + int(round(target.mass/931.494))*10;
       add(y,s,ion,recoil,v*(1/norm(v)));
@@ -133,6 +139,8 @@ __global__ void charged(Tables tab, const Placement* places, const Input* inputs
   if (i>=n) return;
   const auto& s = inputs[i];
   auto& y = results[i];
+  y.initial = y.minimum = y.factor = 0;
+  for (auto& left : y.left) left = -1;
   y.n = y.fail = y.stopped = y.dropped = 0;
   y.volume = s.volume;
   y.time = s.time;
@@ -154,7 +162,7 @@ __global__ void charged(Tables tab, const Placement* places, const Input* inputs
     t->SetEKin(s.energy,log(s.energy));
     t->SetMCIndex(mc);
     t->SetOnBoundary(s.boundary);
-    t->SetSafety(s.boundary ? 0 : s.isotropic);
+    t->SetSafety(s.boundary ? s.safety : s.isotropic);
     urban->fInitialRange = s.initial;
     urban->fDynamicRangeFactor = s.factor;
     urban->fTlimitMin = s.minimum;
@@ -168,6 +176,7 @@ __global__ void charged(Tables tab, const Placement* places, const Input* inputs
     double proposed = state.GetPStepLength();
     double hardRate = 0;
     y.left[4] = -1;
+    const auto* losses = s.pdg==11 ? tab.data.fTheElectronData : tab.data.fThePositronData;
     if (high) {
       auto b = band(rows,s.energy);
       double unused;
@@ -177,22 +186,20 @@ __global__ void charged(Tables tab, const Placement* places, const Input* inputs
         proposed = y.left[4]/hardRate;
         t->SetWinnerProcessIndex(4);
       }
-      w.start(b,state.GetRange(),s.isotropic,proposed);
+      w.start(b,state.GetRange(),s.isotropic,proposed,losses,mc,s.energy,rows);
       if (w.limit<proposed) t->SetWinnerProcessIndex(-2);
       t->SetGStepLength(w.projected);
     } else EM::HowFarToMSC(&tab.data,&tab.params,&state,&r);
     double momentum = sqrt(s.energy*(s.energy+2*mass));
-    Flight flight{s,-t->GetCharge()*0.299792458*s.bz/momentum,{},{}};
-    bool crossed;
-    y.geometric = flight.advance(p,t->GetGStepLength(),crossed);
-    y.pos = flight.x;
-    y.dir = flight.d;
+    bool crossed = s.distance<=t->GetGStepLength();
+    y.geometric = fmin(s.distance,t->GetGStepLength());
+    y.pos = s.pos + s.dir*y.geometric;
     t->SetDirection(y.dir.x,y.dir.y,y.dir.z);
     t->SetGStepLength(y.geometric);
     t->SetOnBoundary(crossed);
     y.process = crossed ? -3 : t->GetWinnerProcessIndex();
     if (high) {
-      w.truncate(y.geometric,state.GetRange(),proposed);
+      w.truncate(y.geometric,state.GetRange(),proposed,losses,mc,s.energy,rows);
       state.SetPStepLength(w.path);
     } else EM::UpdatePStepLength(&state);
     y.path = state.GetPStepLength();
@@ -222,10 +229,11 @@ __global__ void charged(Tables tab, const Placement* places, const Input* inputs
     y.time += y.geometric*(s.energy+mass)/(momentum*light);
     y.energy = t->GetEKin();
     y.deposit = t->GetEnergyDeposit();
-    if (crossed) y.volume = s.neighbor;
+    y.volume = relocate(s,crossed);
     if (y.energy>0 && y.process>=0) collide(tab,s,p,mc,t,y,r,rows);
     if (y.energy<=0 && !y.stopped) y.stopped = s.pdg==11 ? 1 : 2;
   }
+  if (y.process==3 && y.energy>0) y.stopped = 3; // boundary to hadronic transport
   y.late = y.time-norm(y.pos)/light > 25.5;
   if (y.late) y.stopped = 1;
   y.draws = random.draws;
