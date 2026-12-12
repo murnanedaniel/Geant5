@@ -106,6 +106,6 @@ The storage job ran again with the per-column choice at zstd level 9 and without
 The fingerprints of all 660 files of the copy agree with the published files, and every chosen encoding is in the metadata. The copy needs 0.027 CPU seconds per event more than the published write, both to memory.
 At 1.251 MB per event the 1e9 events need 1.25 PB.
 
-The prediction was posted on the pull request before the job. Its size of 1.26 MB per event, between 1.20 and 1.32, holds, and so does 0.61 for calo_cells.
+The prediction was posted on the pull request before the job. The measured total is inside its range of 1.20 to 1.32 MB per event. The calo_cells value matches its 0.61.
 It also said the published files would have the same checksums as job 63036793. They do not: all 660 files differ, generator particles included. The likely cause is that Geant4 hands out the same 1,024 events to its threads one at a time, so each run writes them in another order. The saved fingerprints are per file, so this was not checked event by event.
 The published size agrees with job 63036793 to 0.01%. The stage times of this job are not comparable with the ledger, because the files were on CFS.
