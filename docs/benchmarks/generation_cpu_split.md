@@ -9,7 +9,7 @@ four helicities per call), with the logs of every channel job kept.
 
 `bench/generation/gen_task_split.py` sums MadGraph's own task timers (`Time spent in <task>` in every `log_MINT2.txt`,
 CPU time) by subprocess and task. `bench/generation/gen_cpu_split.py` groups them and divides by the CPU of all processes
-of the node. It stops if a channel log lacks one complete block of timers.
+of the node. It stops unless each channel log holds each of the 21 timers of MadGraph 3.5.9 exactly once.
 
 The timers use `CPU_TIME` but are not strictly exclusive: `Integrated_CT` is its timer less the virtual one, and
 `Other_tasks` is the total less all the others, so the parts add up to the total by construction. Within each

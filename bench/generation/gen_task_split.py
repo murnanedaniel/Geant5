@@ -8,6 +8,11 @@ the channel-job timers (log_MINT2.txt, "Time spent in <task>") summed by subproc
 shower phase of every run (marks shower_start to run_complete) times its shower jobs.
 """
 import collections, glob, json, os, re, sys, tarfile
+# The timers MadGraph 3.5.9 prints once per channel job (driver_mintMC.f); each must appear exactly once.
+TIMERS = ["Born", "PS_Generation", "Reals_evaluation", "MCsubtraction", "Counter_terms", "Integrated_CT", "Virtuals",
+          "FxFx_cluster", "Nbody_prefactor", "N1body_prefactor", "Adding_alphas_pdf", "Reweight_scale", "Reweight_pdf",
+          "Filling_plots", "Applying_cuts", "Sum_ident_contr", "Pick_unwgt", "Write_events", "AlphaS_dependencies",
+          "Other_tasks", "Total"]
 res = {}
 for arg in sys.argv[2:]:
     path, pj = arg.split(":")
@@ -25,8 +30,9 @@ for arg in sys.argv[2:]:
                 if not mem.name.endswith("log_MINT2.txt"):
                     continue
                 x = re.findall(r"Time spent in (\S+?)\s*:\s*([-0-9.Ee+]+)", z.extractfile(mem).read().decode(errors="replace"))
-                if [k for k, _ in x].count("Total") != 1:
-                    raise SystemExit("not one complete timer block in %s of %s" % (mem.name, f))
+                names = [k for k, _ in x]
+                if sorted(names) != sorted(TIMERS):
+                    raise SystemExit("not one complete timer block in %s of %s: %s" % (mem.name, f, names))
                 sub = re.search(r"(P0_\w+)/", mem.name).group(1)
                 n += 1
                 for k, v in x:
