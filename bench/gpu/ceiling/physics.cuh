@@ -4,6 +4,7 @@
 // tables calibrated on the step record. All in double precision, MeV, mm, ns. Both schedulers call these functions.
 #pragma once
 #include "../random.hh"
+#include "../exact/record.hh"
 #include <cstdint>
 #include <cmath>
 #include <cstdio>
@@ -12,7 +13,7 @@ namespace g5c {
 
 constexpr int kMat = 8, kBins = 84;          // materials of the calorimeters; 7 bins per decade from 1 keV to 1e9 MeV
 constexpr double kLogEmin = -6.907755278982137, kDl = 0.3289407655919103;  // log(1e-3), log(10)/7
-constexpr double kMe = 0.51099895, kTwoPi = 6.283185307179586, kC = 299.792458;  // MeV, mm/ns
+constexpr double kMe = exact::electronMassMeV, kTwoPi = 6.283185307179586, kC = 299.792458;  // MeV, mm/ns
 constexpr double kLowE = 1e-3;              // e+- tracked down to 1 keV
 constexpr double kLate = 25.5;              // ns of retarded time (decision 0011)
 

@@ -1,10 +1,8 @@
 #pragma once
 #include "record.hh"
-#ifdef G5_CHECK_HOST
+#include <cstdint>
+#include <cstdlib>
 #include "../random.hh"
-#else
-#include "../ceiling/tables.h"
-#endif
 #include "G4HepEmRandomEngine.hh"
 #include "G4HepEmRunUtils.icc"
 #include "G4HepEmInteractionUtils.icc"

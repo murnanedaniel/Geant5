@@ -1,5 +1,6 @@
 #include <limits>
 #include <iomanip>
+#include "../ceiling/tables.h"  // partial control only
 #include "device_io.cuh"
 
 // Timing control from job 63063778. Keep its acceptance and count exclusions.
