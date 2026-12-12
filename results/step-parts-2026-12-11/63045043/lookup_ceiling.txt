@@ -1,5 +1,5 @@
 samples 1991122; per step: dedx_twice 0.218, end_mean_free_path_twice 0.282, inverse_range_three_times 0.282, inverse_range_twice 0.200, none_shared 0.300
-inverse_range   seen   7052 samples, removable at most    11174 samples = 0.469 node-ms
-mean_free_path  seen   5643 samples, removable at most     5643 samples = 0.237 node-ms
-stopping_power  seen      0 samples, removable at most     4369 samples = 0.183 node-ms
-ceiling 0.89 node-ms per event
+inverse_range   seen   7581 samples, removable at most    12013 samples = 0.504 node-ms
+mean_free_path  seen   5746 samples, removable at most     5746 samples = 0.241 node-ms
+stopping_power  seen      0 samples, removable at most     4449 samples = 0.187 node-ms
+ceiling 0.93 node-ms per event

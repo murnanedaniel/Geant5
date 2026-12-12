@@ -61,6 +61,7 @@ for arm in ("b", "energy", "random", "lambda"):
         s["faults_printed"] += len(f)
         faulted = {}
         for kind, st, part, rest in f:
+            if kind != arm or int(st) < k: r["problems"].append("arm %s event %d: fault %s at step %s" % (arm, i, kind, st))
             v = dict(x.split("=") for x in rest.split() if "=" in x)
             s["fault_had_effect"] += (v["before"] != v["after"]) if kind in ("energy", "lambda") else v.get("engine_changed") == "1"
             if part == "e-": faulted["electron_0.bin"] = int(st)
@@ -68,6 +69,13 @@ for arm in ("b", "energy", "random", "lambda"):
         p = "%s/cmp_%s_%d.json" % (d, arm, i)
         if not os.path.exists(p): s["missing"] += 1; continue
         c = json.load(open(p))
+        if arm == "b":   # every step of both runs is in the traces, and arm b ran the step it was asked to
+            la = open("%s/a_%d.log" % (d, i)).read()
+            for part, pre in (("e-", "electron_"), ("e+", "positron_")):
+                want = [int(re.search(r"G5_ELECTRON_MANAGER %s mode=\w+ .*?steps=(\d+)" % re.escape(part), x).group(1)) for x in (la, log)]
+                got = [sum(e["steps"][j] for nm, e in c["files"].items() if nm.startswith(pre)) for j in (0, 1)]
+                if got != want: r["problems"].append("event %d %s: %s steps in the traces, %s in the logs" % (i, part, got, want))
+            if "direct" in os.environ.get("T_B_OPTS", "") and not re.search(r"direct_steps=[1-9]", log): r["problems"].append("event %d: no direct step" % i)
         if c["equal"] and not faulted: s["equal"] += 1; continue
         # the e- file of the faulted thread has to differ first at the step of the fault; the e+ file may differ anywhere after it,
         # because a random number or a secondary of the changed step shifts what follows, and the two files have no common order

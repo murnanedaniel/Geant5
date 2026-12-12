@@ -18,6 +18,8 @@ for l in gzip.open(sys.argv[1], "rt"):
         paths[k] += int(d["steps"]); tick[k] += int(d["ticks"])
     elif w[1] == "tie":
         v = list(map(int, w[3:])); ties[w[2]] = [a + b for a, b in zip(ties.get(w[2], [0] * len(v)), v)]
+    elif w[1] == "lookups":
+        continue   # repeated lookups: bench/telemetry/lookup_ceiling.py
     else:
         d = dict(x.split("=") for x in w[1:]); single += int(d["single_proposal"]); unknown += int(d["geometry_not_known"])
 for sel, name in ((lambda k: True, "all e+-"), (lambda k: k[1] in ("ECal", "HCal"), "e+- in the calorimeters")):

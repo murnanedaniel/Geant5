@@ -125,7 +125,7 @@ Stop rule (Astra 6.3): stop this approach if the first path saves less than 0.25
 
 ## Result of the prototype
 
-The census of job 63045043 gives E = 0.833 and R = 0.700. So B is 3.6 node-ms, and step 3 went ahead. The census mode left the output of 256 events bit-identical to the official options. The most frequent path (e- in the ECal, step limited by msc, track alive, eBrem and eIoni asked) holds 30.4% of the time of e- and e+ steps in the calorimeters. Over all e- and e+ steps, 21.8% take the stopping power twice, 20.0% the inverse range twice, and 28.2% the inverse range three times and the end mean free path twice. In 30.0% no lookup is repeated.
+The census of job 63045043 gives E = 0.833 and R = 0.700. So B is 3.6 node-ms, and step 3 went ahead. E includes e+ steps. With e- steps alone it would be 0.629 of the ticks of e- and e+ steps in the calorimeters, and B would still be above 1 node-ms. The census mode left the output of 256 events bit-identical to the official options. The most frequent path (e- in the ECal, step limited by msc, track alive, eBrem and eIoni asked) holds 30.4% of the time of e- and e+ steps in the calorimeters. Over all e- and e+ steps, 21.8% take the stopping power twice, 20.0% the inverse range twice, and 28.2% the inverse range three times and the end mean free path twice. In 30.0% no lookup is repeated.
 
 Mode `direct` of the electron manager (`--electron-manager direct`) is the lean step with calls by class instead of through the virtual table, in every e- step that passes the guards: no user limits in the volume, all discrete processes but eBrem and eIoni left out, and the exact classes of the processes and of their particle changes checked at the start. It covers more than the first path, so its saving bounds the saving on that path from above.
 
@@ -150,19 +150,19 @@ Cost per step, from 64 pairs of one-thread runs of 4 golden events each, lean an
 
 There are 2.0 million eligible e- steps per golden event. Mode direct runs more instructions per step than lean, and its cycles and CPU time cannot be told apart from lean at this precision. The plugin is built with the compiler profile of the official configuration, which was trained without mode direct, so its new code has no profile. This may explain part of the extra instructions; we have not tested that.
 
-By the stop rule above, the first path saves less than 0.25 node-ms per event, and no saving was resolved at all, so this plugin-only approach stops here. No whole-event timing job was run. A lookup shared through a Geant4 hook and a rewrite of the particle changes are left to the coordinator. Each would need a new official build and compiler profile.
+Mode direct covers all eligible e- steps, so a saving on the first path could be hidden by a cost on other paths. The interval of the cycles still includes a saving of 0.25 node-ms, and the timing pools on two nodes that the stop rule names were not run. The coordinator stopped the plugin-only approach on these numbers, since its extra instructions leave little room for a resolved saving. No whole-event timing job was run. A lookup shared through a Geant4 hook and a rewrite of the particle changes are left to the coordinator. Each would need a new official build and compiler profile.
 
 ## Ceiling of a shared lookup
 
 A Geant4 hook could keep the result of a table lookup for the rest of a step and give it back when msc or ionisation asks again with the same arguments. It returns the value only for bitwise equal arguments, and these lookups are pure functions of the table and the argument, so the results would stay bit-identical. Before any design, the coordinator asked for the ceiling from the samples we already have (`bench/telemetry/lookup_ceiling.py`, `results/step-parts-2026-12-11/63045043/lookup_ceiling.txt`).
 
-Two of the repeated lookups are seen as calls of their own in the samples of job 63035880. The others are inlined. The cost of one call is taken from above, as the samples of the seen call over the fewest calls it can be in the census of job 63045043. The stopping power is never seen alone, so it is taken at the cost of the mean free path.
+Two of the repeated lookups are seen as calls of their own in the samples of job 63035880, in e- and e+ steps of all regions. The others are inlined. The cost of one seen call is its samples over the fewest calls it can be in the census of job 63045043. The inlined copies are priced at the cost of a seen call of the same lookup, and the stopping power, never seen alone, at the cost of the mean free path. Those prices are estimates, so the sum is an estimate of the ceiling and not a strict upper limit.
 
-| Lookup | Seen in samples | Removable at most | node-ms per event |
+| Lookup | Seen in samples | Removable, estimate | node-ms per event |
 |---|---|---|---|
-| Inverse range (`G4VMscModel::GetEnergy` in `SampleScattering`) | 7,052 | 11,174 | 0.47 |
-| Mean free path at the end of the step (`ComputeGeomPathLength`) | 5,643 | 5,643 | 0.24 |
-| Stopping power at the start of the step | none | 4,369 | 0.18 |
-| Sum | | | 0.89 |
+| Inverse range (`G4VMscModel::GetEnergy` in `SampleScattering`) | 7,581 | 12,013 | 0.50 |
+| Mean free path at the end of the step (`ComputeGeomPathLength`) | 5,746 | 5,746 | 0.24 |
+| Stopping power at the start of the step | none | 4,449 | 0.19 |
+| Sum | | | 0.93 |
 
-The costs per call are upper limits, and the cache itself has a cost, which is left out. The ceiling is under the 1 node-ms the coordinator set for a design, so the shared lookup stops here.
+The census counts no step with the geometric path and a short energy loss, where the inverse range would be repeated twice more. The range at the start of the step is cached by Geant4 already. The cache itself has a cost, which is left out. The estimate is near the 1 node-ms the coordinator set for a design, so the decision on the shared lookup goes back to the coordinator.

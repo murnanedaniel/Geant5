@@ -523,8 +523,9 @@ namespace {
     }
     void directSetup(bool print) {
       std::string why;
-      for (G4VProcess* p : m_lengthAlong) { m_alongKind.push_back(kindOf(p)); if (!m_alongKind.back()) why += " continuous " + p->GetProcessName(); }
-      for (G4VProcess* p : m_doAlong) { m_doKind.push_back(kindOf(p)); if (!m_doKind.back()) why += " continuous " + p->GetProcessName(); }
+      auto along = [](int k) { return k == KMsc || k == KIoni || k == KTransport; };   // the classes the continuous calls below know
+      for (G4VProcess* p : m_lengthAlong) { m_alongKind.push_back(kindOf(p)); if (!along(m_alongKind.back())) why += " continuous " + p->GetProcessName(); }
+      for (G4VProcess* p : m_doAlong) { m_doKind.push_back(kindOf(p)); if (!along(m_doKind.back())) why += " continuous " + p->GetProcessName(); }
       for (std::size_t i = 0; i < m_discrete.size(); ++i) {
         const int k = kindOf(m_discrete[i].process);
         m_discreteKind.push_back(k);
@@ -678,6 +679,7 @@ namespace {
       if constexpr (kDirect) {
         direct = !limits;
         for (std::size_t i : m_other) direct = direct && (m_discrete[i].out || m_discrete[i].limits);
+        if (direct) for (std::size_t i : m_other) if (m_discrete[i].out && energy >= m_discrete[i].from) fail("g5e006", "the energy of the track has increased");
       }
       int chosenKind = 0;
       if (direct) {
@@ -997,7 +999,7 @@ namespace {
       if (!step->GetSecondaryInCurrentStep()->empty()) c.n[CoverSecondaries].fetch_add(1, std::memory_order_relaxed);
       for (unsigned long x : G4Random::getTheEngine()->put()) h.word(x);
       r.hash = h.h;
-      std::fwrite(&r, sizeof r, 1, m_trace);
+      if (std::fwrite(&r, sizeof r, 1, m_trace) != 1) fail("g5e004", "cannot write the trace");
     }
   };
 }
