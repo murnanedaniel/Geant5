@@ -167,13 +167,13 @@ Full text: `reviews/invisible_model/astra.txt`. Astra read the code at 9537c3e o
 
 ## Shadow run of a frozen table
 
-Astra's next step, agreed with the coordinator. The table and its thresholds are frozen on run 1187 only (`bench/gate/invisible_freeze.py`, job 63059582): the cells come from the even events, and the 0.01% and 0.03% points from the odd ones. Each cell needs at least 1000 tracks, and it is selected as a whole. Two scores compete per point: the invisible share of the subtree time, and the subtree time over the weighted loss. The frozen table is then applied once, with no change, to 512 fresh events of each of runs 1184 and 1185 (`bench/jobs/kill_shadow_node.sh`). This is the only test result. At the stacking action every new secondary gets the cell of the census records; the actions in `Geant5InvisibleCensus.cpp` (G5KillShadow) tag a selected track and its descendants, and kill nothing. The pools must be bit-identical to official ones.
+Astra's next step, agreed with the coordinator. The table and its thresholds are frozen on run 1187 only (`bench/gate/invisible_freeze.py`, job 63059582): the cells come from the even events, and the 0.01% and 0.03% points from the odd ones. Each cell needs at least 1000 tracks, and it is selected as a whole. Two scores compete per point: the invisible share of the subtree time, and the subtree time over the weighted loss. The frozen table is then applied once, with no change, to 512 fresh events of each of runs 1184 and 1185 (`bench/jobs/kill_shadow_node.sh`). The test result is this one application. At the stacking action every new secondary gets the cell of the census records; the actions in `Geant5InvisibleCensus.cpp` (G5KillShadow) tag a selected track and its descendants, and kill nothing. The pools must be bit-identical to official ones.
 
 ### What counts as lost
 
 The marking runs at the end of the event, before the readout window, and applies the window rule of `Geant5Readout.cpp` (retarded time of the stored contribution or hit and of the cell or hit position, 25 ns).
 
-- Calorimeters: per cell, the float sum of the contributions in the window, with and without those of tagged tracks. A cell is lost if all its contributions in the window are tagged. Energy, cells and cells above 50 keV (ECal) or 250 keV (HCal) are counted per calorimeter and per layer group of the physics gate (layer 1, 2 to 5, 6 to 10, 11 to 20, 21 and beyond).
+- Calorimeters: per cell, the float sum of the contributions in the window, with and without those of tagged tracks. A cell is lost if all its contributions in the window are tagged. Energy, cells and cells above threshold (50 keV in the ECal, 250 keV in the HCal) are counted per calorimeter and per layer group of the physics gate, `bench/em_layers.py`.
 - Tracker and muon hits: a hit in the window is lost if its track is tagged.
 - Truth: a particle of the DDG4 record (after the particle handler has chosen what to keep, before the readout window) is lost if it was made by Geant4 (status SIM_CREATED), is not a primary, passes the window, and its Geant4 track (originalG4ID) is tagged. Primaries are never selected, since the decision only looks at secondaries. Generator entries (documentation lines, gluons, quarks) are not tracks, so no decision touches them. After DDG4 renumbers the record, the key of the particle map is not the Geant4 track id; a first version used the key and counted generator entries as lost.
 
@@ -181,4 +181,29 @@ The census proxy of the curve above counted about 4,000 kept tracks per event. T
 
 A check against a real kill comes with the run: on 64 events of run 1184, the same table kills every new secondary whose cell has a rank of at most R (all supported cells are ranked by the score). R is the smallest rank at which the marking loses 3% of the energy of a calorimeter, so that the loss stands above the noise of a real kill. A kill changes the random numbers that follow, so the rest of the event is a new sample. The loss in the published output, official minus kill per event, must agree with the marked loss within 2 standard errors for the calorimeter energies, cells, tracker hits and simulated MCParticles. If it does not, the marking is wrong and the shadow numbers do not count.
 
-A curve over all thresholds of the rank is also written. It is a diagnostic chosen after seeing the data, not the result.
+A curve over all thresholds of the rank is also written. It is a diagnostic chosen after seeing the data, and the result stays the frozen points.
+
+### The frozen table
+
+Job 63059582 (`results/invisible-freeze-2026-12-12/`). The score of subtree time over weighted loss removes more time than the invisible share at both points, so both policies use it:
+
+| Policy | Cells selected | Removed share of track time on the calibration events | Tracks killed per event | Truth tracks lost (census proxy) |
+|---|---|---|---|---|
+| 0.01% | 56 | 2.80% | 138,625 | 17 of 511,133 |
+| 0.03% | 60 | 5.09% | 219,968 | 72 of 511,133 |
+
+The file lists the cells each policy selects and a rank for every cell with support, for the diagnostic.
+
+### Committed before the shadow run
+
+Written on 2026-12-12, after the table was frozen and before the shadow job ran.
+
+- The pools with marking are bit-identical to the official ones.
+- Calorimeter energy at the 0.01% policy: 0.3 to 1.5 times the calibration loss, so 2e-5 to 1e-4 per calorimeter. At least one calorimeter in one of the two runs goes above 1e-4, since the point was chosen at the limit on the calibration events.
+- Cells that vanish: 1e-4 to 5e-4 of all cells, mostly below threshold; cells above threshold 1e-5 to 1e-4. Layer 1 and the last group carry the largest shares.
+- Truth, with the real record: a particle is kept when it made a hit, so a subtree the census calls invisible holds none. The lost particles come from subtrees with a deposit that the table selects by mistake. The loose test table of the dry run lost 1.0% of the particles where it lost 0.4% of the ECal barrel energy. So the truth loss is 2 to 3 times the energy loss: 1e-4 to 3e-4 at the 0.01% policy. It likely fails a 0.01% limit on truth.
+- Tracker and muon hits: below 1e-4.
+- Cost of the decisions, with the features: 50 to 150 ns each, on about 1.75 million new secondaries per event (more than the tracks, since the stack also holds tracks that other actions kill). The paired CPU change of the loop is +0.4% to +1.3%. The 0.01% policy removes 2.8% of track time, 2.2 node-ms; net of the decisions, 1.1 to 1.9 node-ms.
+- Real-kill check: all quantities agree within 2 standard errors.
+
+If the truth loss fails, a rule that is aware of truth needs more than a new label: the census label already counts any hit at any time. The model needs features that separate subtrees that touch a sensitive volume at all, for example a bound on how far the subtree can reach (range of an electron, a few attenuation lengths of a photon) against the distance to the nearest sensitive layer in all directions, and never to select a track whose parent made a kept particle in the same volume.
