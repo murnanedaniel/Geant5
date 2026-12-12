@@ -400,3 +400,42 @@ Both instruction listings have SHA256
 The same build separates the old partial timing control from the shower includes.
 The partial control now uses the pinned electron mass as well. All performance
 and physics tests use the original shared library of job 63091577.
+
+## Reproducing the checks
+
+Use `bench/gpu/shower` in a dedicated checkout named `deliver` below
+`/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra` on Perlmutter.
+The launchers assume that path and the pinned site installs. They read the
+[charged replay inputs](gpu_exact_step.md), the Geant5 plugin at `0386e72`,
+and G4HepEm revision `91271093` recorded in job 63092680. CUDA 12.9 targets
+the A100. The CFS artifacts require project access.
+
+The first worktree was `phase2a`. The integrated source in `deliver` includes
+the changes from PR 158. The original prediction was commit `f4fedcf7`,
+carried here as `bb23da8a`. The protocol was `e9fbe0b0`, now `8d1d6d85`.
+The independent production comparison was specified in `b95e668a`.
+Code paths use the recorded inputs so reruns never replace these data.
+
+| Stage | Launcher or program | Inputs |
+| :--- | :--- | :--- |
+| Geometry, cuts, cross sections and checks | `geometry.sbatch` | Geometry output of job 63090933 is the shared input for device runs |
+| Tungsten substitutions | `select.sbatch`, `build.sbatch probe`, `probe.sbatch` | The selection uses the original charged replay. The probe takes the build and selection job IDs. |
+| Zero-step test | `zero_build.sbatch`, `zero.sbatch` | Pass the build ID to the device job. Job 63093213 used the same four partitions in sequence. |
+| Hybrid libraries | `live_build.sbatch` | The library argument in pool commands names the part after `link-` in the build directory. |
+| Fresh CPU baseline | `reference.sbatch`, `profile.sbatch` | The profile takes the plugin directory suffix and the reference job ID. Job 63091925 used `63090919-metrics`. |
+| Reconstruct reference | `downstream.sbatch 63091639 reference` | The serial input has a verified pair of copies per event. |
+| Candidate and workload | `live.sbatch screen 63092680-protected` | The screen has identical slices and seeds to job 63091639. |
+| Independent reference sample | `production.sbatch 63092680-protected` | Run numbers and files from job 63015064 |
+| Reconstruction | `evaluate.sbatch` and `production_gate.sbatch` | The first takes screen, CPU chain and CPU profile jobs. The second takes the production job. |
+| Timing | `timing_input.py`, `live.sbatch timing 63092680-protected` | Append the device count and then `hits` or `off`. The input builder takes the golden file and a new output path. |
+| Checks and reduction | `review.sbatch`, `collect.sbatch` | The review takes pool and chain IDs for screen, reference and production. Collection takes screen, profile, production and the four timings. |
+
+The independent uncertainty check reads the same paired tables and varies
+each event's weight by an imaginary increment. Dividing the imaginary part
+of the resulting shift by the increment gives its derivative. The sample
+standard deviation of the derivatives times the square root of the event
+count gives the paired standard error. This also varies the reference
+denominator of each ratio and the scale of each residual bias. Job 63093899
+reproduced all 66 uncertainties and decisions on the 102,400 pairs in the
+archived comparison of the electron drop. The repository gate tests passed
+in the same job.
