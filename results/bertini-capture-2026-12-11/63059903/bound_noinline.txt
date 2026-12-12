@@ -1,0 +1,16 @@
+W 7.96 +- 0.00 node-ms per event (pools 7.96 7.96), cascade share of loop CPU 11.0% 11.0%, counting overhead +0.32% (plain pools differ 0.14%), W counts: True
+electro- and muon-nuclear models, upper limit: 0.000 0.000 node-ms; Bertini instances not reached: [2, 2]
+reweighted replay: 14990 cascade samples, n_eff 12940, leaf total variation before 0.135
+  sampling share 0.008 +- 0.001  U 0.06 node-ms  [0.05, 0.08]  stop
+  partner  share 0.441 +- 0.004  U 3.51 node-ms  [3.44, 3.58]  go
+  inner    share 0.722 +- 0.004  U 5.75 node-ms  [5.69, 5.81]  go
+pool: 149510 samples, 3939 in the cascade, 37% of cascade leaves unwound
+  sampling share 0.007 +- 0.001  U 0.06 node-ms  [0.04, 0.08]  stop
+  partner  share 0.449 +- 0.008  U 3.57 node-ms  [3.44, 3.70]  go
+  inner    share 0.741 +- 0.007  U 5.89 node-ms  [5.78, 6.01]  go
+  parts of inner: partner=1767 balance=272 sorting=9 records=660 containers=515 types=594 alloc=4
+replay: 30937 samples, 14990 in the cascade, 100% of cascade leaves unwound
+  sampling share 0.003 +- 0.000  U 0.02 node-ms  [0.02, 0.03]  stop
+  partner  share 0.487 +- 0.004  U 3.87 node-ms  [3.81, 3.94]  go
+  inner    share 0.744 +- 0.004  U 5.92 node-ms  [5.87, 5.98]  go
+  parts of inner: partner=7293 balance=926 sorting=34 records=2438 containers=1597 types=1901 alloc=5

@@ -135,3 +135,99 @@ We expect speculative sampling to stop on its ceiling, and the other two to clea
    the page takes W from the share in the official profile and the CPU of the plain pools, and reports both.
 5. The page reports the Bertini instances that the capture did not reach, and the upper limit of their time.
 6. Each idea that goes on gets its own page and pull request.
+
+## Results
+
+### Capture
+
+Job 63038485 ran the capture, the identity tests, the timing pools, the replay and both profiles on one node in 27 minutes. The replay ran in the
+same job and not in a second one, to save a wait in the queue. The proxy reached 20 slots in 10 instances in every process. The two Bertini
+instances it did not reach are the private ones of the electro- and muon-nuclear models. Those models together take at most 0.0004 node-ms per
+event, so rule 5 leaves nothing to add.
+
+| Test | Events | Result |
+|---|---|---|
+| one thread, counting against plain | 16 | bit-identical |
+| one thread, recording against plain | 16 | bit-identical |
+| 16 x 16, seeded DD4hep, counting against plain | 256 | bit-identical |
+| 16 x 16, seeded DD4hep, recording against plain | 256 | bit-identical |
+
+By rule 3 the capture counts.
+
+### Work of the cascade
+
+| Pool | Node-ms per event | CPU s per event |
+|---|---|---|
+| plain | 95.85 | 18.548 |
+| counting | 96.28 | 18.603 |
+| recording | 96.24 | 18.599 |
+| recording | 96.63 | 18.587 |
+| counting | 96.05 | 18.587 |
+| plain | 95.85 | 18.522 |
+
+These pools have 128 events per process, so start and exit weigh more than in the official pools of 1,024 events. The counting pools use 0.32% more
+CPU per event than the plain pools, which differ from each other by 0.14%. By rule 4, W counts.
+
+In 2,048 events the cascade ran 27.8 million times. Its thread CPU gives W = 7.96 node-ms per event in both counting pools, 11.0% of the event-loop
+CPU. Both lie inside the predicted ranges.
+
+### Replay
+
+The first recording pool wrote 18,637 calls. The corpus holds the 10,000 of lowest priority and enough calls of each smaller class to reach 200,
+12,404 in all. Every call gave the captured output, engine state and four-momentum in the original order, in a shuffle, and in ten new processes of
+100 calls each. By rule 2 the replay counts.
+
+Per call the replay uses 0.48 to 0.83 of the CPU time of the capture. The prediction was 0.7 to 1.0. In the capture two threads share each core,
+and in the replay one process runs alone on its core. We have not tested this explanation.
+
+### Profiles
+
+The profile of the official pool does not meet its condition. Only 37% of the samples whose leaf lies in cascade code unwind to
+`G4CascadeInterface::ApplyYourself`, and the pool holds 3,939 cascade samples. The failed stacks stop after one or two frames, and the failure
+depends on the process. Six of the 16 processes leave about 42% of their stacks short, the other ten about 95%. We have not found the cause.
+
+The leaf of a sample needs no unwinding, so the pool still gives the mix of leaf functions in cascade code, from 7,657 samples. The profile of the
+full corpus differs from it by a total variation distance of 0.20, partly because the corpus adds small classes without weights. A second profile
+replays only the 10,000 calls of lowest priority, a random sample of all calls, ten times on one core. It ran first on a login node and then, in job
+63059903, on a compute node; this page uses the second. All 10,000 calls gave the captured hashes again.
+
+Job 63059903 also rebuilt Geant4 with `-g` from the sources, patch and compiler profile of the official build. The code and data sections of every
+library are equal to those of the official build (`sections.txt`), so the inline frames of this build hold for the profiled code. The stacks of both
+profiles were expanded with them.
+
+### Ceilings
+
+The main estimate takes the replay of the 10,000 calls and weights each sample whose leaf lies in cascade code so that the mix of leaf functions
+matches the official pool. Other samples keep weight 1. Beside it are the replay without weights and the part of the pool profile that unwinds.
+U is in node-ms per event, with W = 7.96, and the main estimate has an interval of two standard errors.
+
+| Idea | Main estimate, share | Main estimate, U | Replay, U | Pool, unwound part, U | Prediction, U | Rule 1 |
+|---|---|---|---|---|---|---|
+| Speculative sampling | 0.5% | 0.04 [0.03, 0.05] | 0.02 | 0.06 | 0.3 to 1.0 | stop |
+| Parallel partner search | 47.1% | 3.75 [3.67, 3.82] | 3.87 | 3.56 | 2 to 4 | go to a test of S |
+| Inner loops on compact data | 80.2% | 6.38 [6.32, 6.44] | 6.38 | 6.24 | 2.5 to 5 | go to a test of S |
+
+The three estimates lead to the same verdict for every idea. Two predictions missed: the ceiling of speculative sampling lies below its range, and
+that of the inner loops above it. The intervals of the main estimate count only the sampling error of the shares and
+the difference between the two counting pools. They leave out the difference between the replay and the official run, which the spread between the
+three columns shows to be up to about 0.3 node-ms per event.
+
+`getOutgoingParticleTypes` appears as a frame of its own with and without the inline frames, in the same number of samples. The channel choice is
+therefore not hidden by inlining. Speculative sampling could remove at most 0.04 node-ms per event and stops on step 1.
+
+The ceiling of the partner search is wide by design. It holds all transport of cascade particles in the nucleus outside the elementary collisions:
+boundary crossings, mean free paths and path lengths, besides the choice of partners. The ceiling of the inner loops overlaps it, since it contains
+the partner search, so the two ceilings do not add. Its parts, in samples of the replay with inline frames (a sample can fall in several):
+
+| Part | Samples |
+|---|---|
+| partner search | 7,288 |
+| particle records | 6,052 |
+| type lookups | 1,784 |
+| balance checks | 1,176 |
+| containers | 1,049 |
+| sorting | 269 |
+| allocation | 4 |
+
+By rule 6 the partner search and the inner loops each get a page and a pull request with a test of S. Speculative sampling ends here. The files are
+in `results/bertini-capture-2026-12-11/`. The capture used about 0.45 node-hours, and the build with the second profile 0.16.
