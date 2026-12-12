@@ -132,7 +132,7 @@ stacked run also has the build with the slab walk alone. Earlier long runs of th
 that are in no identity test and no timing of [its study](benchmarks/retrained_profile.md).
 
 The official configuration runs with this command. `G5_G4_PREFIX` and `G5_DD4HEP_PREFIX` hold the build with the profile trained with the electron drop (`cache/builds/pgo3-935b49805457.tar` in the work area), and `G5_PLUGIN_PATH` the plugin built with it (`cache/plugin_pgo3_7c4bf99d92c1`). `bench/jobs/retrain_node.sh` makes
-both ([how](benchmarks/retrained_profile.md#rebuilding-the-profile), with the drop in `T_EXTRA` as on [its page](benchmarks/drop_profile.md)). The measured runs read the golden events of `ttbar_pu0_1024.hepmc3`:
+both ([how](benchmarks/retrained_profile.md#rebuilding-the-profile), with the drop in `T_EXTRA` as on [its page](benchmarks/drop_profile.md)). A plugin built with that profile from another source tree than the one that trained it runs 2.5% slower with the same output (job 63066576), because GCC ties the profile of functions in anonymous namespaces to the path of their source. `bench/plugin/build.sh` therefore copies the plugin sources to one fixed path for every build with a profile, and stops if one of the hot functions it lists has no profile. Until the profile is trained again from that path, plugins built from main are not timed against the ledger. The measured runs read the golden events of `ttbar_pu0_1024.hepmc3`:
 
 ```bash
 G5_PRELOAD="<Geant4 libraries of the build>:<libtbbmalloc_proxy.so.2>" stack/run_in_image.sh python3 bench/bench.py throughput \
