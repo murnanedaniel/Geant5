@@ -1,11 +1,22 @@
 # Calorimeter showers on the GPU
 
-WP5, 12 December 2026. Design for [step B](gpu_step_ceiling.md#b-complete-showers).
+WP5, December 2026. [Step B requirements](gpu_step_ceiling.md#b-complete-showers)
+and the [charged replay](gpu_exact_step.md).
+
+## Decision on phase 2b
+
+**Stop before speed experiments.** In job 63093216 the hybrid missed the live-track
+requirement at every checkpoint. This alone rules out a rate band. An optimization
+based on matching this version bit for bit would preserve its behavior without
+establishing agreement with Geant4. I ran no search and selected no variants.
+There is no phase 2b speed claim.
 
 ## Step B workload
 
 CPU job 63093216 analysed 128 paired events. GPU job 63093213 and CPU
-profile 63091925 used the same generator inputs. **The workload failed.** Of 38 comparisons, 27 were
+profile 63091925 used the same generator inputs.
+
+The workload failed. Of 38 comparisons, 27 were
 within the specified 20%. All ten live-stack comparisons failed. The original
 secondary count also failed. The two counters see the electron drop at
 different points, as shown below.
@@ -128,7 +139,7 @@ I expect at least 99% of the first boundary distances to agree with the independ
 within one micrometre. Count every disagreement, including the destination and zero-length cases.
 A disagreement is a diagnostic. Resolve it or route the query through Geant4 before a physics claim.
 
-## First implementation
+## Original implementation plan
 
 * Export the placed detector at run start from the Geant4 geometry built by DD4hep.
   Keep daughter order, full path, transformations, solids, region, cuts, material and the sensitive volume ID.
@@ -152,7 +163,7 @@ A disagreement is a diagnostic. Resolve it or route the query through Geant4 bef
   annihilation, deposits, the approved electron drop, late tracks and any exchange with matter.
   Record overflows, fallbacks and unsettled histories. A batch with a lost or capped track fails.
 
-## Measurements to make
+## Original measurement plan
 
 Use disjoint events for development and validation. Compare to the official CPU build with the same
 options and the same HepMC inputs. Apply the step B workload check separately for each listed quantity,
@@ -212,7 +223,7 @@ placements. The corrected step A job 63089671 took 8.527 ns per charged input.
 Using the official step count of job 63045412 gives 5.54 ms on four A100 for charged steps alone
 under perfect balance. The event prediction above stays as written before the tests.
 
-### Integration in progress
+### Integration checks before the first root test
 
 CPU job 63088017 also compiled the device code that feeds the charged step from the actual
 placement tree. At a boundary it retains the incoming placement, then takes the first crossing
@@ -484,9 +495,9 @@ repeat the four configurations use the same random keys.
   execution and output copies. It includes synchronization. The tail counts
   exchange time for launches below 1,024 active particles.
 * Drain time starts at the tracking manager's flush and ends after dispatch,
-  including the exchange, host steps and daughter stacking. Triggering the
-  callbacks and sorting the contribution file are separate operations. The
-  cell clock measures the final sort and sums.
+  including the exchange, host callbacks and daughter stacking. The separate
+  cell clock measures the final sort and sums. Writing the binary contribution
+  file follows that clock.
 * With scoring off, the device omits contribution output and the bridge skips
   the calorimeter hit callback for its steps. Geant4 still processes the rest
   of the detector and keeps its truth callbacks. Both configurations write
