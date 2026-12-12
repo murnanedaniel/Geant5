@@ -118,3 +118,55 @@ material cache changes the size of `G4CrossSectionDataStore`, which G4HepEm allo
 Rebuilding G4HepEm against PGO3 and repeating the export in step 2 of job 63085096 worked.
 Step 3 checked the record. Slurm marked the job failed because the script returned the error
 of the first table process after the identity check.
+
+## Cost passed
+
+GPU job 63085429, using the binary of CPU build job 63085140 and the inputs of CPU job 63085096.
+On four A100-SXM4-80GB the sum of the four median times was 275.9337 ms. Dividing by the charged
+count gives 8.466 ns per input, below the prediction and the stop line. The corresponding rate
+is 118.1 million official charged steps/s per A100. That is 1.34 times the lower shower requirement
+of job 63064978 and 0.82 times the higher one.
+
+| Partition of job 63085429 | Charged steps | Median ms | ns per step | Million steps/s per A100 |
+| :--- | ---: | ---: | ---: | ---: |
+| 0 | 8,377,205 | 70.7953 | 8.451 | 118.3 |
+| 1 | 5,699,349 | 48.2816 | 8.471 | 118.0 |
+| 2 | 7,952,301 | 67.0485 | 8.431 | 118.6 |
+| 3 | 10,562,603 | 89.8083 | 8.502 | 117.6 |
+
+Job 63085429 produced one finite result per input and included every at-rest step. The partial control
+on the same input arrays took 1.416 ns per input. It still skips zero energy and positions outside its
+stacks. The measured cost ratio of 5.98 includes the change in coverage and the writes of the final
+state and daughters. The control cannot measure a physics speedup.
+
+In job 63085429 the occupancy limit from CUDA was 18.75%. The compiler in job 63085140 reported
+158 registers per thread and no spill loads or stores. It also reported a stack frame of 424 bytes.
+Job 63085429 used 248 bytes of input per step and reserved 392 bytes of output including the two daughter
+slots. Those sizes give the memory layout. Actual memory traffic and achieved occupancy were not measured.
+There was no queue of live tracks. In two steps the kernel selected a handoff for nuclear physics.
+No electron from a charged step met the drop condition. The record includes descendants of photon steps
+with the official drop applied on the CPU.
+
+The prediction gave too much weight to the earlier Celeritas time. We timed a single kernel with all
+states ready, no search for a boundary and no queue to drain. There is no timing that separates these effects.
+The result justified testing equality.
+
+## Gate calculation
+
+The calibration inputs are the golden events at offsets 0 to 15 (job 63085096). The deciles from
+these events cover 443 strata (job 63087865). For validation we take the next 112 golden events once
+each, with the same CPU options. A GPU thread starts from the corresponding CPU state. We use the same
+kernel as for timing, with fresh Philox keys. The additional kernel saves the outputs for comparison.
+
+We match steps by event, track and step number. We group them by charge, material, pre-step safety
+and energy as specified above. At each edge the upper bin includes the edge. The separate boundary bin
+uses the Geant4 step status. We measure deflection in radians and displacement perpendicular to the
+incoming direction. Loss is the change in kinetic energy. Stopping includes a positron waiting to
+annihilate. The secondary spectra are counts per input in each energy band. We compare the process
+that limited the step, including a discrete process whose final sample was rejected.
+
+Use 2,000 paired bootstrap samples of events for the errors. For a percentile, take the first draw
+count at which the cumulative fraction reaches the target. Count both tails at a cumulative threshold.
+For rare process and secondary bins require at least 100 occurrences on each side. Keep an empty
+category, an uncalibrated decile and a zero bootstrap error unresolved. Intervals and power are per
+quantity. The step gate can reject a candidate before a full shower and downstream test.
