@@ -107,3 +107,55 @@ One review round (`Geant5_work/reviews/pr152_bsf/astra.md`) raised two problems:
 
 The check of the repeated calls (next section) also measures the CPU time of every call and of every repeated call
 with `CPU_TIME`, the CPU time of the process, so both problems are answered from the same run.
+
+## Check of the repeated calls
+
+Job 63077993 used one node for 0.2 node-hours. It ran the official build with `bench/generation/bsf/shadow_patch.py`
+(plan `bsf/bsf_shadow.plan`), with 500 events per run. Every call is made. For each repeated call (same routine, same momenta
+as its last call) the wrapper compares the following with that last call, bit for bit:
+- the result and the split-order array `AMP_SPLIT_CNT`, the two outputs;
+- the strong coupling `G` and `NFKSPROCESS`.
+
+Results are in `results/generation-colour-born-2026-12-12/shadow/` (`shadow.txt`, `shadow.json`, from `shadow_analyse.py`).
+
+| Repeated calls, all subprocesses | Count |
+|---|---|
+| All repeated calls | 13,152,551 |
+| Result or `AMP_SPLIT_CNT` different | 4,901 |
+| `G` different | 4,901 |
+| `G` different but the result the same | 0 |
+| `NFKSPROCESS` different | 10,275,838 |
+
+- In these runs a repeated call gave the same outputs exactly when `G` was the same. The 4,901 calls with a different
+  `G` all gave different outputs.
+- A different `NFKSPROCESS` didn't change the outputs here. It selects the helicity filter `GOODHEL` and the factor
+  `IDEN`, and for the FKS configurations that share a Born point these agreed in all repeated calls. This is what the
+  runs show; I have not checked it in the code.
+
+The same run measured CPU time with `CPU_TIME`. The counter files cover 90% of the CPU of the node.
+
+| Colour-linked Born, CPU time | Share of the CPU of the processes | node-ms per event, of 22.4 |
+|---|---|---|
+| All calls | 13.5% | 2.7 |
+| Repeated calls | 6.0% | 1.2 |
+| Shared arithmetic of the other calls (static share per subprocess) | | 0.4 |
+| Removable, both rows above | | 1.7 |
+
+With CPU time in place of elapsed time the share of all calls falls from 17.3% to 13.5%, close to the 13% the review
+named. The removable work is 1.7 node-ms per event, below the rule of 2, so the screen stops. The runs here have 500
+events each against 2,000 in job 63076939, so the mix of channels differs a little between the two tables.
+
+## A cache of repeated calls
+
+This is a design; nothing is built. If the 1.2 node-ms of repeated calls were wanted on their own, the cache would sit in `SBORN_SF`:
+
+1. One entry per routine `SB_SF_kkk`. The key holds the Born momenta, `G`, `IDEN` and the helicity filter
+   `GOODHEL(:,NFKSPROCESS)`, all compared bit for bit. The key uses the filter itself, not `NFKSPROCESS`, because 78%
+   of the repeats come from another FKS configuration.
+2. The stored values are the result `WGT_COL` and `AMP_SPLIT_CNT`. A hit copies both back and skips the call.
+3. The saved Born amplitudes `SAVEAMP` are the remaining input. They depend on the momenta and the couplings, and the
+   couplings follow `G`. A build would first run in a shadow mode that calls the routine on every hit and compares
+   the outputs, as in this check, on the official layout.
+4. The first point of each process (`NTRY = 1`) would run without the cache, as helicity reuse A does.
+
+Comparing the key costs about 25 numbers and the helicity filter per call, against calls of about 100 microseconds.
