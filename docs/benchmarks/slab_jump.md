@@ -99,3 +99,19 @@ The next step is the photon prototype, then paired long pools against the walk o
 Written on 2026-12-11, before the job ran. The events are bit-identical. About 63% of photon calls in walks are replaced (a dry run of 2 events gives 63%). The loop gains 0.5 to 1.0 node-ms of the photon bound of 1.10, 0.6% to 1.2% of 83.6. The paired change is the same size as the scatter of the pairs, so three pairs give a sign at best; a gate on the speed would need more pairs.
 
 Job 63039460 runs on 34a6401, before the fix of the special-cuts reuse (1f4f67f): it reuses the call only when the start volume of the walk has no limit on time, length or energy. If the timing of that job is good enough to propose adoption, the PR for adoption carries an identity run on 1f4f67f or later.
+
+### Result of the photon prototype
+
+Job 63039460, 1024 events, snapshot 34a6401 (`results/slab-jump-on-2026-12-11/`). The pool with `--slab-walk-jump` is bit-identical to the official one. Of 11.12 billion photon calls in walks, 7.12 billion (64%) were replaced, as predicted.
+
+The time does not move. Three pairs of pools without output, in turn:
+
+| Pair | Loop node-ms, official | Loop node-ms, jump | Change of the loop | Change of the CPU per event |
+|---|---|---|---|---|
+| 1 | 86.93 | 87.18 | +0.29% | 0.00% |
+| 2 | 87.17 | 86.81 | -0.41% | -0.10% |
+| 3 | 87.51 | 87.23 | -0.32% | -0.22% |
+
+The mean change of the loop is -0.15%, with a scatter of 0.38% between pairs. The prediction was a gain of 0.6% to 1.2%. So the replaced calls cost much less than the bound assumed. The bound took the time of each call from the timed walks (one walk in eight, with fenced reads of the time stamp counter); a likely reading is that the fences and the timing code added to the measured time of the short calls, but this job does not test that.
+
+Verdict: STOP for photons. The neutron part of the bound (0.51 node-ms) was measured the same way, so the prototype is not extended to neutrons.
