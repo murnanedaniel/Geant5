@@ -1,6 +1,6 @@
 # The propagator in zero field: design
 
-WP6, 2026-12-12. Status: design for review, no job. Target 1 of [navigation by region](calo_nonem_and_navigation.md#exact-navigation-targets):
+WP6, 2026-12-12. Status: design for review, no job. Second version, after Astra's first review. Target 1 of [navigation by region](calo_nonem_and_navigation.md#exact-navigation-targets):
 the propagator of e- and e+ in the calorimeters, at most 3.34 node-ms per event. This page builds on the [zero-field driver](zero_field_steps.md)
 of WP10 and reuses its checks.
 
@@ -24,85 +24,95 @@ In zero field the end point of a step still comes from the arithmetic of the Run
 operation by operation. The straight line y + h u gives other bits in 87% of the driver calls, and a plugin built with it stops at start-up,
 since 17,314 calls differ (job 62948561, [zero-field driver](zero_field_steps.md#the-option)). The null field, which gives these volumes a
 straight step, changed the output ([field and navigation](field_navigation.md)). The locator computes its points with the same driver. So an
-exact change keeps the driver arithmetic (1.47) and the navigator (0.95), and can only remove what lies around them: the own code of the
-propagator and of the locator and the calls into the field manager, together at most 1.85 node-ms. The limit of 3.34 on the earlier page
-included the driver.
+exact change keeps the driver arithmetic and the navigator, and can only remove what lies around them: the own code of the propagator
+and of the locator, together at most 1.74 node-ms. The calls into the field manager stay, since they hold the
+equation and the stepper. The limit of 3.34 on the earlier page included the driver.
 
 ## Patch point
 
-`G4PropagatorInField::ComputeStep`, `source/geometry/navigation/src/G4PropagatorInField.cc` lines 122 to 527 of Geant4 11.3.2, called once
-per charged step in a field volume from `G4Transportation::AlongStepGetPhysicalInteractionLength` (`G4Transportation.cc` line 335). The
-function is not virtual and the state it keeps is private, so the change is a patch in `stack/patches/geant4/`, applied by
-`stack/patch_source.sh` like the patch of the hadronic cross sections. The second place is `G4MultiLevelLocator::EstimateIntersectionPoint`
-(`G4MultiLevelLocator.cc` from line 120), called when the chord meets a boundary.
+`G4PropagatorInField::ComputeStep`, `source/geometry/navigation/src/G4PropagatorInField.cc` lines 122 to 527 of Geant4 11.3.2, called
+once per charged step in a field volume from `G4Transportation::AlongStepGetPhysicalInteractionLength` (`G4Transportation.cc` line 335).
+The function is not virtual and the state it keeps is private, so the change is a Geant4 patch. The second place is
+`G4MultiLevelLocator::EstimateIntersectionPoint` (`G4MultiLevelLocator.cc` from line 115), called when the chord meets a boundary.
 
-Candidate changes. Each keeps every arithmetic operation and every update of the kept state, and removes only copies and repeated calls:
+While it is a prototype the patch lives in `stack/patches-proto/geant4/`, outside the directory the production builds take their patches
+from, so build A of the probe stays stock.
 
-1. `OriginalState` (line 192) is a full copy of the field track, read only for its curve length (lines 371 and 480). A double holds that.
-2. The end state is copied into the member `End_PointAndTangent` (lines 370 and 464) and from there into the caller's track (line 475).
-   Only the accessors `EndPosition`, `EndMomentumDir` and `GetEndState` read the member, and no code of Geant4 11.3.2, DD4hep or our plugin
-   calls them. The member still has to hold the same value after the call, for any caller outside these sources.
-3. `RefreshIntersectionLocator` (line 219) makes four calls into the locator at every step. With the same field manager as the step before, only
-   the relative accuracy can change.
-4. The locator copies the field track four times when it is entered (from line 130), before it knows whether it needs them.
+## What the first review removed
 
-Which of these hold the 1.24 and the 0.50 is not known: the context pass has no line numbers. The first step is a line profile of the two
-functions on the official build, as for the [Bertini inner loops](bertini_inner_loops.md), and the patch takes only the changes that
-show time there.
+The first version listed four changes. Three do not hold:
+
+1. `OriginalState` (line 192) is a full copy of the field track. Its curve length is all the arithmetic reads, but the check of the curve
+   length (lines 477 to 496, built since `G4VERBOSE` is on by default) prints the whole state before a fatal exception. The copy stays.
+2. The end state is written to the member `End_PointAndTangent` and to the caller's track. No code outside the function reads the member,
+   but the function reads it after the copy (lines 475 to 494). Both copies stay until a line profile shows one costs time and a change
+   keeps both values on every path.
+3. `RefreshIntersectionLocator` (line 219) sets four values in the locator at every step. A field manager can change its chord finder or
+   its intersection tolerance between steps through its configuration, so the call stays.
+
+What is left is in the locator. Its copies of the first approximation and of the sub-step start (lines 130 to 136) are overwritten before
+they are read. The two end points A and B are read and changed, and the eleven intermediate tracks of the locator keep values between calls,
+so those stay.
+
+## The line profile decides
+
+The context pass has no line numbers, so which parts of the 1.74 are copies, calls or arithmetic is not known. The next step is a line
+profile of the two functions on the official build, at the profile paths, as for the [Bertini inner loops](bertini_inner_loops.md), at about
+0.05 node-hours. It gives the time of each source line of both functions and of the copies inlined in them. The removable part is the time
+of the lines a change can remove while every value read later is the same.
+
+Prediction for the line profile, written before it runs: the two locator copies and the other copies of the field track in the two
+functions take less than 0.3 node-ms together, and most of the 1.74 sits in arithmetic of the step, the chord checks and the calls the
+patch keeps. If the removable part is below 0.8 node-ms, target 1 stops there.
 
 ## State for short and zero steps
 
-`ComputeStep` keeps state from one step to the next, and the patch leaves each of these statements as it is:
+`ComputeStep` keeps state from one step to the next. The patch leaves each of these statements as it is:
 
 | State | Lines |
 |---|---|
+| a proposed step of zero skips the propagator; Transportation keeps its own state | `G4Transportation.cc` 268 to 281 |
+| a proposed step below the tolerance: `OnComputeStep` of the chord finder, then a return of infinity with the flags of the step before | 129 to 139 |
 | first and last step in a volume, new track | 148 to 150, 471 |
-| repeated zero steps: count, shortened proposal, abandon | 221 to 292, 499 to 523 |
+| repeated zero steps: count, shortened proposal, abandon, which sets the looping flag | 221 to 292, 499 to 523 |
 | last attempted curve length, last proposed length | 293, 335 |
-| looping flag | 179, 398, 450 |
+| looping flag | 179, 285, 398, 450, 519 |
 | chord distance raised for hard steps, then put back | 315 to 323, 525 |
 | relative accuracy and the field manager of the step | 185 to 214 |
+| safety and its origin kept by Transportation, safety of the first sub-step | `G4Transportation.cc` 335 to 358; 327 to 366 |
 
-Since the patch changes copies and calls, and no arithmetic or assignment of this state, the state follows by construction. The step traces
-below test it.
+## Checks
 
-## Checks taken from WP10
+The driver is not touched, so WP10's per-call comparison of 4.4 billion calls holds for its arithmetic given the same inputs and history.
+Its start-up refusals stay in the build. The new code needs its own checks:
 
-The driver is not touched, so its per-call comparison of 4.4 billion calls and its start-up refusals (job 62949487) still hold and are not
-repeated. From the [electron step](electron_step.md) work:
+1. A shadow build compares calls. At every call of the two patched functions it records the inputs, the outputs and the persistent members
+   (the table above, the end state, the locator's intermediate tracks) and writes a hash per call. The stock build writes the same. The two
+   lists must agree call by call. Forced cases run as well: a proposal below the tolerance, a run of zero steps up to the abandon, an
+   intersection the locator does not find, and steps in the tracker.
+2. Step traces of 16 golden events with `--electron-trace` and `compare_steps.py`. A run of B with `G5_TRACE_FAULT` must show its first
+   difference at the step where the fault was put.
+3. Whole events at the official threads with `bitwise.py`.
 
-- `--electron-trace` writes, for every e- and e+ step, its length, its safety, the next volume and a hash of the track, the step and the random
-  engine. `bench/telemetry/compare_steps.py` compares two runs step by step, bit for bit. `G5_TRACE_FAULT` changes one bit of one step, to
-  show that the comparison sees it.
-- `bench/gate/bitwise.py` compares whole events, as `bench/jobs/electron_identity_node.sh` does.
+## Probe for identity
 
-The patched function also runs in the field of the tracker, for all charged particles. The traces cover e- and e+ only, and the whole-event
-comparison covers the rest.
+One job, only after the line profile, Astra's review of the patch and an OK:
 
-## Probe for identity, 16 events
+1. Build stock Geant4 (A) and the patched one (B) at the paths of the compiler profile, one after the other. The sections of A must equal
+   those of the official build; the units of B that lose their profile are listed.
+2. The three checks above.
 
-One job, after Astra's review and your OK:
-
-1. Build stock Geant4 (A) and the patched one (B) at the paths of the compiler profile, one after the other, as in the inner-loops job. The
-   sections of A must equal those of the official build; the units of B that lose their profile are listed.
-2. Golden events 0 to 15, one per process, one thread, official options, with `--electron-trace` on both builds: zero differing steps.
-   One more run of B with `G5_TRACE_FAULT` must show one difference.
-3. 256 events at 16 x 16 on both builds, compared with `bitwise.py`: bit-identical.
-
-Estimated at 0.2 node-hours: two Geant4 builds of about 2 minutes each, and short pools. The line profile before it is about 0.05 node-hours.
-Timing comes only after identity, with arms built at the profile paths, since a build at another path ran 2.5% slower (job 63066576).
-
-## Prediction
-
-Committed before any job: the patch saves 0.4 to 1.0 node-ms per event, below the ceiling of 1.85.
+Estimated at 0.2 node-hours. Timing comes only after identity, with arms built at the profile paths, since a build at another path ran 2.5%
+slower (job 63066576).
 
 ## Against target 2
 
 | | Target 1, propagator | Target 2, relocation |
 |---|---|---|
-| upper limit, node-ms | 1.85 for an exact change | 2.40, of which 0.29 is relocation within a volume |
-| patch | one function, and perhaps the locator; copies and calls only | `G4Navigator` state after a locate, plus a table of slices with their sides |
-| risk to the bits | low: no arithmetic changes, and the traces test the kept state | higher: the navigator state must match the stock locate exactly, and every exit outside the table goes to the stock code |
-| what is known | the parts of the time, without lines | the cause of every miss in 16 events ([relocation misses](relocation_misses.md)) |
+| upper limit, node-ms | 1.74 for an exact change | 1.07 in the ECal for `LocateGlobalPointAndSetup`; the 2.40 of the earlier page includes photons and neutrons in the HCal, relocation within a volume (0.29) and track starts (0.12) |
+| what is removable | unknown before the line profile; three of four candidates dropped | part of the 1.07, at planes inside a layer |
+| patch | copies in the locator, at most | `G4Navigator` state after a locate, plus a table of slices with their sides |
+| risk to the bits | not shown to be lower; the shadow build tests it | every member of the navigator state has to match the stock locate |
+| what is known | the parts of the time, without lines | the next volume at every exit in 16 events ([relocation misses](relocation_misses.md)) |
 
-Target 1 comes first: it has the lower risk at a similar limit.
+The line profile comes first because it is cheap and decides whether target 1 has anything left to remove.
