@@ -91,3 +91,29 @@ The ratio is lower than predicted. The likely reasons, which the job did not mea
 cache, and the stores into `SAVEAMP`, the sums into `AMP2` and `JAMP2` and the colour sum of `ANS(2)` stay scalar. The
 next steps, if wanted, are the colour sum of `ANS(2)` in lanes (it starts from zero in each call of `BORN`) and a cache
 of the currents as in helicity reuse A.
+
+## Official layout: design and prediction (written before the job)
+
+Plan `bench/generation/born/born_official.plan`, the design of job 63078822 (`generation_helicity_simd.md`):
+- two nodes, 24 runs of 10,000 events per pack;
+- the official build with A and four helicities per call in the real emission (`hv`), and with this change on top in
+  vector mode (`bv`), the same seeds for both on a node;
+- the packs in opposite order on the two nodes;
+- all LHE files compared with `cmp`;
+- the mean core clock and the node's power counters sampled every 30 s (`#power`).
+
+The vector mode writes no counters. The cache of colour-linked Born calls joins only if its third variant passes its
+gate (`generation_born_cache.md`); otherwise the plan stays as written here.
+
+The screen measured a saving of 1.48 to 1.53 node-ms per event in CPU time, on one node with short runs. In the
+official layout two processes share each core, and the lane code may gain less from the second thread, as it did for
+the real emission, where the wall-time saving came out slightly above the CPU-time estimate. The clock may also fall by
+1% to 2% with the lane code.
+
+| Prediction | Low | Best guess | High |
+|---|---|---|---|
+| Node time per merged event, `bv` over `hv` | 0.96 | 0.92 | 0.89 |
+| Generation, node-ms per event saved | 0.7 | 1.5 | 2.0 |
+| Generation, from 18.5 node-ms per event | 17.8 | 17.0 | 16.5 |
+
+All 48 LHE files should be identical between `hv` and `bv`. Expected cost about 2.8 node-hours of the 4 allowed.
