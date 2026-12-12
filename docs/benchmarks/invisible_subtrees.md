@@ -139,7 +139,7 @@ The table is particle, region, energy bin and distance to the nearest sensitive 
 | Truth tracks lost | 20 of 511,133 |
 | Removed share with the calorimeter limits alone | 5.6% (+4.4 node-ms) |
 
-The trees and the MLP rank tracks by the probability that a track is invisible. Among the tracks with the highest scores there is a lost truth track or deposit before any time is removed, so on the pre-filtered tracks the removed time stays near zero. The MLP on all tracks is the exception: on test 1187 it removes 1.95% of track time at the 0.01% limit and 3.19% at 0.03%. Its estimated cost is larger than either, so the net is a loss. Pre-filters on test 1187 (`model.txt`):
+The trees and the MLP rank tracks by the probability that a track is invisible. Among the tracks with the highest scores there is a lost truth track or deposit before any time is removed, so on the pre-filtered tracks the removed time stays near zero. The MLP on all tracks is the exception. On test 1187 it removes 1.95% of track time at the 0.01% limit. At 0.03% it removes 3.19%. Its estimated cost is larger than either, so the net is a loss. Pre-filters on test 1187 (`model.txt`):
 
 | Pre-filter | Share of tracks | Invisible time of the roots it passes, share of all track time |
 |---|---|---|
