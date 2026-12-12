@@ -1,0 +1,159 @@
+{
+ "level": 9,
+ "events": 2000,
+ "wall_s": 47.57014799118042,
+ "cpu_choose_s": 57.752266907000006,
+ "chosen": {
+  "event_id": "DELTA_BINARY_PACKED",
+  "detector.list.element": "DICT",
+  "cell_id.list.element": "BYTE_STREAM_SPLIT",
+  "energy.list.element": "BYTE_STREAM_SPLIT",
+  "pos_dbits_x.list.element": "DICT",
+  "pos_dbits_y.list.element": "DICT",
+  "pos_dbits_z.list.element": "DELTA_BINARY_PACKED",
+  "time.list.element": "BYTE_STREAM_SPLIT",
+  "contrib_count.list.element": "BYTE_STREAM_SPLIT",
+  "contrib_id_gaps.list.element": "BYTE_STREAM_SPLIT",
+  "contrib_energy.list.element": "BYTE_STREAM_SPLIT"
+ },
+ "trial_sizes": {
+  "event_id": {
+   "DICT": 8776,
+   "PLAIN": 7487,
+   "BYTE_STREAM_SPLIT": 5873,
+   "DELTA_BINARY_PACKED": 5601
+  },
+  "detector.list.element": {
+   "DICT": 45465,
+   "PLAIN": 86670,
+   "BYTE_STREAM_SPLIT": 77248,
+   "DELTA_BINARY_PACKED": 78280
+  },
+  "cell_id.list.element": {
+   "DICT": 99963266,
+   "PLAIN": 99632275,
+   "BYTE_STREAM_SPLIT": 66340376,
+   "DELTA_BINARY_PACKED": 111267646
+  },
+  "energy.list.element": {
+   "DICT": 112555763,
+   "PLAIN": 111991844,
+   "BYTE_STREAM_SPLIT": 101351189
+  },
+  "pos_dbits_x.list.element": {
+   "DICT": 282698,
+   "PLAIN": 360482,
+   "BYTE_STREAM_SPLIT": 586611,
+   "DELTA_BINARY_PACKED": 861263
+  },
+  "pos_dbits_y.list.element": {
+   "DICT": 253074,
+   "PLAIN": 331379,
+   "BYTE_STREAM_SPLIT": 582128,
+   "DELTA_BINARY_PACKED": 658059
+  },
+  "pos_dbits_z.list.element": {
+   "DICT": 9544,
+   "PLAIN": 24602,
+   "BYTE_STREAM_SPLIT": 24602,
+   "DELTA_BINARY_PACKED": 9001
+  },
+  "time.list.element": {
+   "DICT": 102345373,
+   "PLAIN": 101730553,
+   "BYTE_STREAM_SPLIT": 82566417
+  },
+  "contrib_count.list.element": {
+   "DICT": 6552409,
+   "PLAIN": 7857229,
+   "BYTE_STREAM_SPLIT": 5523487,
+   "DELTA_BINARY_PACKED": 8057354
+  },
+  "contrib_id_gaps.list.element": {
+   "DICT": 55634172,
+   "PLAIN": 43282809,
+   "BYTE_STREAM_SPLIT": 39795219,
+   "DELTA_BINARY_PACKED": 62772839
+  },
+  "contrib_energy.list.element": {
+   "DICT": 181069184,
+   "PLAIN": 180387410,
+   "BYTE_STREAM_SPLIT": 164289039
+  }
+ },
+ "totals": {
+  "on_disk": 1791307772,
+  "stored": 921976205,
+  "cpu_transform": 15.453682281999999,
+  "cpu_published": 15.268614773000001,
+  "cpu_stored": 26.410596391000002,
+  "cpu_read": 23.322519907
+ },
+ "column_bytes": {
+  "event_id": 138,
+  "detector": 79551,
+  "cell_id": 132728949,
+  "energy": 202786166,
+  "pos_dbits_x": 561584,
+  "pos_dbits_y": 494144,
+  "pos_dbits_z": 6651,
+  "time": 165185309,
+  "contrib_count": 11046210,
+  "contrib_id_gaps": 79804344,
+  "contrib_energy": 329265989
+ },
+ "bad": [],
+ "encodings_not_applied": [],
+ "per_file": [
+  {
+   "file": "hard_scatter.ttbar.v23.reco.calo_cells.events0000000-0000999.parquet",
+   "rows": 1000,
+   "on_disk": 893811424,
+   "stored": 460407838,
+   "cpu_transform": 7.589118588,
+   "cpu_published": 7.507505233000002,
+   "cpu_stored": 12.930784574,
+   "cpu_read": 11.572455689000002,
+   "bad": [],
+   "encodings_not_applied": [],
+   "column_bytes": {
+    "event_id": 68,
+    "detector": 39798,
+    "cell_id": 66334706,
+    "energy": 101345528,
+    "pos_dbits_x": 277008,
+    "pos_dbits_y": 247384,
+    "pos_dbits_z": 3323,
+    "time": 82560760,
+    "contrib_count": 5517803,
+    "contrib_id_gaps": 39789529,
+    "contrib_energy": 164283346
+   }
+  },
+  {
+   "file": "hard_scatter.ttbar.v23.reco.calo_cells.events0001000-0001999.parquet",
+   "rows": 1000,
+   "on_disk": 897496348,
+   "stored": 461568367,
+   "cpu_transform": 7.864563693999999,
+   "cpu_published": 7.76110954,
+   "cpu_stored": 13.479811817000002,
+   "cpu_read": 11.750064217999999,
+   "bad": [],
+   "encodings_not_applied": [],
+   "column_bytes": {
+    "event_id": 70,
+    "detector": 39753,
+    "cell_id": 66394243,
+    "energy": 101440638,
+    "pos_dbits_x": 284576,
+    "pos_dbits_y": 246760,
+    "pos_dbits_z": 3328,
+    "time": 82624549,
+    "contrib_count": 5528407,
+    "contrib_id_gaps": 40014815,
+    "contrib_energy": 164982643
+   }
+  }
+ ]
+}
