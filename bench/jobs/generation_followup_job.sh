@@ -144,7 +144,9 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
                 bs=0; sed -n 's/^#bsfcount //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && bs=1
                 # "#bsfshadow <labels>" applies bench/generation/bsf/shadow_patch.py (repeated colour-linked Born compared).
                 bh=0; sed -n 's/^#bsfshadow //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && bh=1
-                printf 'export G5_BORN_CACHE='"$bc"' G5_HELREUSE='"$hr"' G5_HELVEC='"$hv"' G5_BSFCOUNT='"$bs"' G5_BSFSHADOW='"$bh"'; exec bash "%s" flags "%s" "%s" "%s"\n' "$gen/gen_build_process.sh" "$fd/base" \
+                # "#nostrip <labels>" keeps the symbols of madevent_mintMC in these builds, for a profile.
+                ns=0; sed -n 's/^#nostrip //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && ns=1
+                printf 'export G5_BORN_CACHE='"$bc"' G5_HELREUSE='"$hr"' G5_HELVEC='"$hv"' G5_BSFCOUNT='"$bs"' G5_BSFSHADOW='"$bh"' G5_NOSTRIP='"$ns"'; exec bash "%s" flags "%s" "%s" "%s"\n' "$gen/gen_build_process.sh" "$fd/base" \
                     "$fd/$label.tgz" "$rest" > "$fd/$label.sh"
                 ( cd "$fd" && G5_G4DATA=/tmp G5_MOUNTS="$fd" "$repo/stack/run_in_image.sh" bash "$fd/$label.sh" ) \
                     > "$res/$label.log" 2>&1 < /dev/null
@@ -155,6 +157,10 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
                 rm -f "$G5_FLAGS_DIR/$label.tgz"   # no file of an earlier step may stand in for this one
                 bash "$gen/gen_fold_process.sh" "$tb" "${rest/\$G5_FOLD_GRIDS/${G5_FOLD_GRIDS:?}}" "$G5_FLAGS_DIR/$label.tgz" > "$res/$label.node$idx.log" 2>&1 < /dev/null ;;
         profile) # profile by function of the process of "#tarball <label>", recompiled with the flags in <rest>
+                # ("" or - : as it is). "#profenv <label> K=V ..." sets PROF_* variables of the profile (layout, call stacks).
+                [ "$rest" != - ] || rest=""
+                pe="$(sed -n "s/^#profenv $label //p" "$gen/$plan" | head -1)"
+                env $(printf '%s\n' $pe | grep -E '^PROF_[A-Z]+=[A-Za-z0-9_.]+$') \
                 PROF_ID="$idx" PROF_OUT="$outroot/$label" bash "$repo/bench/jobs/generation_profile_job.sh" "$tb" "$res/$label" "$rest" \
                     > "$res/$label.log" 2>&1 < /dev/null ;;
         timing) read -r events seed <<< "$rest"
