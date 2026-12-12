@@ -5,6 +5,7 @@ a new output directory, then the screen, profile, production and timing job IDs.
 The SHA256 manifest contains paths relative to the first argument.
 """
 import argparse
+import csv
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
@@ -75,7 +76,6 @@ def main():
         timing(path,records)
         summary=json.loads((records/'summary.json').read_text())
         summaries.append(summary)
-        import csv
         with (records/'events.csv').open() as f:
             for row in csv.DictReader(f):
                 key=int(float(row['key']))

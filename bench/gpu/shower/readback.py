@@ -26,10 +26,16 @@ def multiset(wanted,observed):
     return int(np.maximum(0,counts-have).sum())
 
 
-def read(directory):
+def read(directory,clean=None):
     pool=json.loads(directory.parent.with_suffix('.json').read_text())
     worker=next(w for w in pool['workers'] if w['tag']==directory.name)
-    with uproot.open(directory/'edm4hep.root') as f:
+    stats={}
+    with (directory/'log.txt').open() as log:
+        for line in log:
+            if line.startswith('G5_LIVE '):
+                fields=dict(word.split('=',1) for word in line.split()[1:])
+                stats[int(fields['event'])]=fields
+    with uproot.open(clean or directory/'edm4hep.root') as f:
         tree=f['events']
         ids=tree['EventHeader/EventHeader.eventNumber'].array()
         events=[int(x) for x in ak.flatten(ids)]
@@ -45,6 +51,7 @@ def read(directory):
                      tree[name].typename=='vector<edm4hep::SimCalorimeterHitData>']
         assert len(collections)>=4
         headers=list(dict.fromkeys(events))
+        assert len(headers)==worker['events']==len(stats)
         input_file=directory/'input.hepmc3'
         if input_file.exists():
             with input_file.open() as source:
@@ -56,6 +63,15 @@ def read(directory):
             event=headers.index(header)
             data=np.fromfile(directory/f'contributions-{event}.bin',dtype=row)
             assert (data['event']==((worker['seed']<<16)|event)).all()
+            report=stats[event]
+            assert len(data)==int(report['contributions'])
+            if len(data):
+                changed=(np.diff(data['cell'])!=0)|(np.diff(data['collection'])!=0)
+                starts=np.r_[0,1+np.flatnonzero(changed)]
+                assert len(starts)==int(report['cells'])
+                summed=np.add.reduceat(data['energy'].astype('f8'),starts).astype('f4').sum(dtype='f8')
+                assert np.isclose(summed,float(report['cell_gev']),rtol=1.e-9,atol=1.e-10)
+                assert (data['root']>0).all() and (data['track']!=data['parent']).all()
             totals['contributions']+=len(data)
             totals['empty_id']+=int(((data['cell']==0)|(data['track']==0)).sum())
             sort=np.lexsort(tuple(data[name] for name in ('step','track','cell','collection')))
@@ -94,7 +110,7 @@ def read(directory):
 
 
 if __name__=='__main__':
-    result=read(Path(sys.argv[1]))
+    result=read(Path(sys.argv[1]),Path(sys.argv[3]) if len(sys.argv)>3 else None)
     Path(sys.argv[2]).write_text(json.dumps(result,indent=2))
     print(result)
     if not result['contributions'] or any(v for k,v in result.items() if k not in ('events','contributions')):
