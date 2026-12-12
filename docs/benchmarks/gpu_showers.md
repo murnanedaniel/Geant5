@@ -272,8 +272,15 @@ wall-clock time stamp and run metadata.
 
 Job 63092003 exposed another consequence of local numbering. With a Philox key
 made from the local event and track, different workers could draw the same stream.
-I discarded that smoke result and stopped jobs 63092564, 63092636, 63092640,
-63092643 and 63092645 before using them. The revised key packs the worker seed
+I discarded that smoke result and stopped validation job 63092564.
+I also cancelled four pending timings.
+
+| Cancelled timing | With output | Without output |
+| :--- | ---: | ---: |
+| Four devices | 63092636 | 63092640 |
+| One device | 63092643 | 63092645 |
+
+The revised key packs the worker seed
 and local event into two 16-bit fields and uses the track ID for the other key word.
 The launcher checks the fields against the process seeds and rejects repeated keys.
 The host plugin was built in job 63091925, step 3. Its CUDA library comes from job
@@ -285,8 +292,8 @@ check from [step A](gpu_exact_step.md).
 The 128-event screen uses a fresh matched CPU pool. To test the same frozen
 candidate against the [decision 0005](../decisions/0005-physics-gate-design.md)
 reference population, also use the official configuration with the electron drop
-from job 63015064. Take events 0 to 63 from each of its first four runs, 1000,
-1002, 1004 and 1006. Give each process its run number as seed and the complete
+from job 63015064. Take events 0 to 63 from each of its first four runs.
+These are the even runs from 1000 through 1006. Give each process its run number as seed and the complete
 original generator file. Check all 80 reference files against the SHA256 values
 in the gate record, before pairing by run, generator digest and event ordinal.
 
