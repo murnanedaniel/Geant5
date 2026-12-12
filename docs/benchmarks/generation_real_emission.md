@@ -24,7 +24,7 @@ The copied Born evaluations ([Born page](generation_born.md)) don't touch this p
 ## Recorded points and replay
 
 `bench/generation/real/record_patch.py` renames the routine that chooses the real-emission matrix element in one subprocess and adds a wrapper. The wrapper writes the first 2,000 calls of a channel job with the FKS configuration, the strong coupling, the momenta and the result.
-We recorded the event step of the five most expensive channels, the same five as in the [chunk-size question](generation_packed.md#chunk-size-and-the-fixed-cost-of-a-channel-job), with the 3.5.17 process of the [FxFx study](generation_fxfx.md), built with the official flags and the Born copies. That gives 10,000 points.
+We recorded the event step of the five most expensive channels, the same five as in the [chunk-size question](generation_packed.md#chunk-size-and-the-fixed-cost-of-a-channel-job), with the 3.5.17 process of the [FxFx study](https://github.com/murnanedaniel/Geant5/blob/wp3/generation-fxfx-fix/docs/benchmarks/generation_fxfx.md), draft PR 118, built with the official flags and the Born copies. That gives 10,000 points.
 
 `replay.f` reads them in their order into a fresh process, sets the coupling and calls the unchanged routine. All 10,000 results are identical to the recorded ones in every bit. One call takes 3.4 ms on a login node.
 
