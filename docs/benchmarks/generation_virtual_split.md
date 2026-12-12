@@ -54,7 +54,7 @@ node-ms per event of 16.9.
 | multiple-precision code | 0.0% | 0.00 | 0.1 (as "rescue") |
 
 The first version of the split put the calls of the MadLoop wrapper `ninja_*` from `loop_ct_calls_*` into the loop
-numerator; they are calls of the reduction, so the rule now counts them there. That moved 0.06 node-ms and puts the
+numerator; they are calls of the reduction, so the rule now counts them there. That moved 0.05 node-ms and puts the
 Ninja reduction at 1.53, above 1.5. The prediction named the `mp_` part a rescue; the eight samples in it are code that
 MadLoop also runs in ordinary evaluations (precision improvement of the phase-space point), so the part is renamed.
 
@@ -87,5 +87,5 @@ Ceilings of the routes named by the lead, from this profile:
   gives no guarantee of the same bits.
 
 So no route with a known bit-identical result is worth 1.5 node-ms; the largest measured ceiling of such a route is
-0.02 node-ms. The prediction (no part above 1.5 with a bit-identical route, ceiling under 0.5) holds, with the Ninja
+0.02 node-ms. The results are consistent with the prediction (no part above 1.5 with a bit-identical route, ceiling under 0.5), with the Ninja
 part slightly above its best guess.
