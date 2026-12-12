@@ -53,3 +53,43 @@ If H1 explains most misses, a stack rule can take the neighbour only when the fi
 the sides of both slabs by a margin, and leave every other exit to the stock locate. The volume would then match. The navigator state after
 the locate (the last located point, the blocked volume, the entering and exiting flags) is private in `G4Navigator`, so any version needs a
 patch in our Geant4 build.
+
+## Result
+
+Job 63068210 ran for 2 min 48 s on one node, 0.047 node-hours (`results/relocation-misses-2026-12-12/63068210/`). The 16 events made 5,189,767
+plane exits with a neighbour, of which 528 have another next volume. All 528 have a cause, from `bench/telemetry/relocation_misses.py`:
+
+| Cause | Misses | Volume chosen by Geant4 |
+|---|---|---|
+| end point outside the neighbour: from slice 1 of a layer down to slice 8 of the layer below | 425 | `stave_inner` |
+| the track stops in the step (kinetic energy zero), so Transportation does not relocate it | 103 | the slice itself |
+
+The 425 are one geometric case. The last slice of each layer is about 1 mm narrower in half width than the first slice of the next layer,
+and every one of these end points lies in that strip, outside the neighbour. The track then enters the stave volume around the layers. The
+shadow test compared the end point only with the sides of the slice it left, so it counted these as misses. The walk of photons and neutrons
+already tests the sides of the next slice before it crosses. Some of the 425 also have a final direction turned back. That does not decide
+the volume, since 5 of the sampled exits to the neighbour have a turned-back direction too.
+
+Against the prediction:
+
+| | Predicted | Measured |
+|---|---|---|
+| misses in 16 events | 500 to 850 | 528 |
+| H1, direction turned back, as the cause | 60% to 90% of class 0 | 0: every turned-back miss also lies outside the neighbour |
+| H2, near or outside a side | 5% to 30% | 80.5%, all outside the narrower neighbour |
+| neither | at most 15% | 19.5%, stopped tracks, which the prediction did not include |
+| sampled exits to the neighbour with a turned-back direction | less than 1% | 1.9% (5 of 267) |
+| volume chosen at a miss | the slice or its layer | the stave volume (80.5%) or the slice (19.5%) |
+
+H1 was wrong, and H2 explains far more than predicted.
+
+## What this means for a stack rule
+
+In this sample a rule can give the same next volume as Geant4 at every plane exit. It takes the neighbour only when the end point lies inside
+the sides of the neighbour by a margin, as the walk does, and leaves every other exit, and the first and last plane of a stave, to the stock
+locate. Stopped tracks are not relocated at all, so the rule does not reach them. The rule does not need the direction.
+
+That settles the volume, and nothing more. The navigator state after the locate (the last located point, the blocked volume, the entering
+and exiting flags) is private in `G4Navigator`, and the next step reads it. A version needs a patch in our Geant4 build that sets this state
+as the stock locate would, and a step-by-step comparison with the stock run. This sample has 16 events; the 256 events of the shadow test
+had 10,712 misses, and the same test on them would take about four times as long.
