@@ -91,6 +91,7 @@ namespace dd4hep {
         std::vector<std::string> regions;
         std::string bank;
         double retarded{0};
+        mutable std::atomic<bool> checked{false};
 
         static bool em(const G4Track* t) {
           const G4ParticleDefinition* d = t->GetDefinition();
@@ -102,7 +103,8 @@ namespace dd4hep {
           static thread_local const G4Region* lastIn = nullptr;
           static thread_local const G4Region* lastOut = nullptr;
           static thread_local const Rule* owner = nullptr;
-          if (owner != this) { owner = this; lastIn = lastOut = nullptr; validate(); }
+          if (owner != this) { owner = this; lastIn = lastOut = nullptr; }
+          if (!checked.load(std::memory_order_acquire)) validate();
           if (r == lastIn) return true;
           if (r == lastOut) return false;
           for (const auto& n : regions)
@@ -110,9 +112,10 @@ namespace dd4hep {
           lastOut = r;
           return false;
         }
-        // Every configured name must be a region of the geometry, once: a misspelt or missing name would leave a region uncovered
-        // without any other sign. Checked at the first use on each thread, when geometry and physics (and the regions of
-        // --em-settings) exist. The resolved names are printed once per process.
+        // Every configured name must be a region of the geometry: a misspelt or missing name would leave a region uncovered
+        // without any other sign. Checked once per rule at its first use, when geometry and physics (and the regions of
+        // --em-settings) exist; a second thread that gets there first only repeats the same read-only check. The resolved names
+        // are printed once per process.
         void validate() const {
           std::string names;
           for (size_t i = 0; i < regions.size(); ++i) {
@@ -126,6 +129,7 @@ namespace dd4hep {
           }
           static std::atomic<bool> printed{false};
           if (!printed.exchange(true)) std::printf("G5_EM_BANK resolved_regions=%s\n", names.c_str());
+          checked.store(true, std::memory_order_release);
         }
         void take(const G4Track* t, const G4ThreeVector& x, const G4ThreeVector& dir, double time, double ekin, int flag) const {
           Counts& c = counts();

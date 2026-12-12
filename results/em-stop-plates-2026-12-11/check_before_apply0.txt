@@ -4,12 +4,14 @@ EM steps in HCalBarrel|Steel235                      82485
 EM steps in HCalEndcap|Steel235                      203989
 steps of other particles in calorimeter volumes: 8537175
 set-up problem: bank regions resolved: ['ECalBarrelRegion,ECalEndcapRegion,HCalBarrelRegion,HCalEndcapRegion'], expected ECalBarrelRegion,ECalEndcapRegion,HCalBarrelRegion,HCalEndcapRegion,G5AbsorberECal,G5AbsorberHCal
-em-stop calo: 4 calorimeter volume classes with EM steps, 1 set-up problems
+set-up problem: bank summaries with another number of regions: ['4']
+em-stop calo: 4 calorimeter volume classes with EM steps, 2 set-up problems
 checker exit: 1
 --- log lines
 G5_EM_SETTINGS region=G5AbsorberECal material=TungstenDens24 plates=96 from=ECalBarrelRegion,ECalEndcapRegion
 G5_EM_SETTINGS region=G5AbsorberHCal material=Steel235 plates=72 from=HCalBarrelRegion,HCalEndcapRegion
 G5_EM_BANK resolved_regions=ECalBarrelRegion,ECalEndcapRegion,HCalBarrelRegion,HCalEndcapRegion
 G5_EM_BANK regions=4 retarded_ns=0 born=35112 entered=85978 found_inside=0 late_not_written=0 no_owner=0
+G5_EM_SETTINGS stopped_when_made=0
 --- bench.json
 step_profile True n_events 2
