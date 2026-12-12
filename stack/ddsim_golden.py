@@ -363,6 +363,9 @@ def build(a):
         benchlib = ctypes.CDLL("libGeant5Bench.so", mode=ctypes.RTLD_GLOBAL)
         if a.profile_time:
             benchlib.g5_bench_time_profile(1)
+        if (a.slab_walk_jump or a.slab_walk_profile) and not hasattr(benchlib, "g5_slab_walk_jump"):
+            raise SystemExit("--slab-walk-jump and --slab-walk-profile are not in this plugin (docs/benchmarks/slab_jump.md); "
+                             "the measured code is at the tag stop/slab-jump")
     if (a.slab_walk_mode != "walk" or a.slab_walk_log or a.slab_walk_profile) and not a.slab_walk:
         raise SystemExit("--slab-walk-mode, --slab-walk-log and --slab-walk-profile need --slab-walk")
     if a.slab_walk_jump and (not a.slab_walk or a.slab_walk_mode != "walk" or a.slab_walk_profile or a.slab_walk_log):

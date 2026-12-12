@@ -2,6 +2,8 @@
 
 WP9, measured on 2026-12-11 (job 63036784). Go to a prototype. In the slab walk, the calls of the photon and neutron processes take 5.5% of the event loop. Two thirds of them can be replaced by their own arithmetic with a mean free path from an earlier slab of the same material, bit for bit, which would save at most 1.6 node-ms per event. Result files are in `results/slab-jump-2026-12-11/`.
 
+Where the code is: the code measured on this page is at the tag `stop/slab-jump` (8f11005). On main `Geant5SlabWalk.cpp` is main's own, without the profile and the jump. `--slab-walk-profile` and `--slab-walk-jump` exit with a message when the plugin lacks them, so the job scripts of this page stop at their first pool with those options. The fence measurement `bench/micro/tsc_fence.cpp` is not part of the plugin and stays. To repeat a measurement of the walk, check out the tag.
+
 Idea 9 of the moonshot list of Astra 6.3: extend the [slab walk](integrate_out.md#the-slab-walk) so that a photon or a neutron finds the slab of its next interaction without asking its processes in every slab on the way.
 
 ## What the walk does today
