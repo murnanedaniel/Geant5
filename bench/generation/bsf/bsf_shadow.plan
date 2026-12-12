@@ -1,0 +1,11 @@
+# Screen B shadow check (docs/benchmarks/generation_colour_born.md): the official build with every repeated
+# colour-linked Born call compared bit for bit with the last call of the same routine (#bsfshadow), 24 runs of 500 events.
+0 900 flags bsfs -O3 -march=znver3 -ffp-contract=off
+0 1200 pack bsfs24_n0 24 16 500 89000003 600 50 1 24
+#borncache bsfs
+#helreuse bsfs
+#bsfshadow bsfs
+#tarball bsfs $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball bsfs24_n0 $G5_FLAGS_DIR/bsfs.tgz
+#keep_logs bsfs24_n0
+#summarise bsfs24_n0

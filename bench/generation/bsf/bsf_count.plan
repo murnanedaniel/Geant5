@@ -1,0 +1,11 @@
+# Screen B (docs/benchmarks/generation_colour_born.md): the official build with the counters of the colour-linked Born
+# (#bsfcount), then 24 runs of 2,000 events. The channel logs keep the counter files (#keep_logs).
+0 900 flags bsfc -O3 -march=znver3 -ffp-contract=off
+0 1800 pack bsf24_n0 24 16 2000 89000003 600 50 1 24
+#borncache bsfc
+#helreuse bsfc
+#bsfcount bsfc
+#tarball bsfc $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball bsf24_n0 $G5_FLAGS_DIR/bsfc.tgz
+#keep_logs bsf24_n0
+#summarise bsf24_n0

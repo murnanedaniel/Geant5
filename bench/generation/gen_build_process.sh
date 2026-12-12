@@ -151,6 +151,16 @@ flags)
         hvs=$(python3 "$here/real/apply_helvec.py" madgraph_process) || { mark "helvec not applied"; exit 1; }
         mark "$hvs"
     fi
+    # G5_BSFCOUNT=1 applies bsf/count_patch.py (counters and timers of the colour-linked Born, generation_colour_born.md).
+    if [ "${G5_BSFCOUNT:-0}" = 1 ]; then
+        bsf=$(python3 "$here/bsf/count_patch.py" madgraph_process) || { mark "bsf counters not applied"; exit 1; }
+        mark "$bsf"
+    fi
+    # G5_BSFSHADOW=1 applies bsf/shadow_patch.py (repeated colour-linked Born calls compared bit for bit).
+    if [ "${G5_BSFSHADOW:-0}" = 1 ]; then
+        bss=$(python3 "$here/bsf/shadow_patch.py" madgraph_process) || { mark "bsf shadow check not applied"; exit 1; }
+        mark "$bss"
+    fi
     n0=$(ls madgraph_process/SubProcesses/P*/GF*/mint_grids | wc -l)
     # make does not rebuild an object when only the flags change: remove what was compiled in the process. The
     # two copied loop libraries stay.
