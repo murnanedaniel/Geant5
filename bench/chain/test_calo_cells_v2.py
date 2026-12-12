@@ -137,11 +137,26 @@ check("refused: more than 65535 contributions", refused(one(list(range(1, 65538)
 check("refused: null inside the contribution lists", refused(swap(one([5]), "contrib_particle_ids", pa.array([[None]], type=pa.list_(pa.list_(U64))))) is not None)
 check("refused: null particle id", refused(swap(one([5]), "contrib_particle_ids", pa.array([[[None]]], type=pa.list_(pa.list_(U64))))) is not None)
 check("refused: a plain tuple as positions", refused(t, (POS[0], POS[1], POS[2])) is not None)
-try:
-    POS[1][0, 0] = 2.0; ok = False
-except ValueError:
-    ok = True
-check("positions cannot be changed after loading", ok)
+def raises(fn, exc=(v2.Unsupported,)):
+    try:
+        fn()
+    except exc:
+        return True
+    return False
+
+
+def write_into(arr):
+    arr[0] = arr[0]
+
+
+check("positions: arrays cannot be written", raises(lambda: write_into(POS[1][0]), (ValueError,)))
+check("positions: arrays cannot be made writable", raises(lambda: POS[1].setflags(write=True), (ValueError,)))
+check("positions: attributes cannot be replaced", raises(lambda: setattr(POS, "_xyz", XYZ), (AttributeError,)))
+check("positions: direct construction refused", raises(lambda: v2.Positions(None, IDS.tobytes(), XYZ.tobytes(), len(IDS))))
+check("positions: fractional ids refused", raises(lambda: v2.Positions.make(np.array([1.5, 2.5]), np.zeros((3, 2), np.float32))))
+check("positions: negative ids refused", raises(lambda: v2.Positions.make(np.array([-1, 2]), np.zeros((3, 2), np.float32))))
+check("positions: float64 xyz refused", raises(lambda: v2.Positions.make(IDS, XYZ.astype(np.float64))))
+check("positions: hash as before (ids bytes + xyz bytes)", POS[2] == __import__("hashlib").sha256(IDS.tobytes() + XYZ.tobytes()).hexdigest())
 check("refused: null in a position list", refused(swap(t, "y", pa.array([None] + [[]] * (n - 1), type=pa.list_(F32)))) is not None)
 check("refused: particle id above 32 bits", refused(one([2 ** 40])) is not None)
 check("refused: ids not rising in a cell", refused(one([5, 3])) is not None)
@@ -168,8 +183,32 @@ try:
 except v2.Unsupported:
     ok = True
 check("reader refuses a stored column of another type", ok)
+# stored files that the writer cannot produce: the reader refuses them
+two = via_parquet(pa.concat_tables([one([5]), one([7])]))
+s2 = v2.to_v2(two, POS)
+
+
+def stored_swap(name, value, typ):
+    return s2.set_column(s2.schema.get_field_index(name), name, pa.array(value, type=pa.list_(typ)))
+
+
+s1 = v2.to_v2(one([5, 9]), POS)
+for name, gaps in (("repeated id from a zero gap", [[5, 0]]), ("id above 32 bits from the gaps", [[4294967295, 1]])):
+    bad = s1.set_column(s1.schema.get_field_index("contrib_id_gaps"), "contrib_id_gaps", pa.array(gaps, type=pa.list_(pa.uint32())))
+    check("reader refuses: " + name, raises(lambda: v2.from_v2(bad, POS)))
+check("reader refuses: corrections moved to another event", raises(lambda: v2.from_v2(stored_swap("pos_dbits_x", [[0, 1], []], pa.int32()), POS)))
+check("reader refuses: no correction for a cell", raises(lambda: v2.from_v2(s1.set_column(s1.schema.get_field_index("pos_dbits_y"), "pos_dbits_y",
+                                                                                   pa.array([[]], type=pa.list_(pa.int32()))), POS)))
+check("reader refuses: counts moved to another event", raises(lambda: v2.from_v2(stored_swap("contrib_count", [[1, 1], []], pa.uint16()), POS)))
+check("reader refuses: gaps moved to another event", raises(lambda: v2.from_v2(stored_swap("contrib_id_gaps", [[5, 7], []], pa.uint32()), POS)))
+check("reader refuses: energies moved to another event", raises(lambda: v2.from_v2(stored_swap("contrib_energy", [[], [1.0, 1.0]], F32), POS)))
+check("reader: two one-cell events unchanged", same(two, v2.from_v2(s2, POS)))
 ob = lambda x: v2._ordered(np.array([x], np.float32).view(np.uint32))[0]
 check("ordered bits: -0 and +0 equal, subnormals two steps apart", ob(-0.0) == ob(0.0) and ob(1e-45) - ob(-1e-45) == 2 and ob(np.nextafter(np.float32(1), np.float32(2))) - ob(1.0) == 1)
+st = lambda a, b: int(v2._steps(np.array([a], np.float32).view(np.uint32), np.array([b], np.float32).view(np.uint32))[0])
+check("float32 steps: identical inf 0, inf against finite and NaN against NaN of other bits capped",
+      st(np.inf, np.inf) == 0 and st(np.inf, 1.0) == 1000 and st(np.inf, -np.inf) == 1000 and st(-0.0, 0.0) == 0 and st(1.0, np.nextafter(np.float32(1), np.float32(2))) == 1
+      and int(v2._steps(np.array([0x7FC00000], np.uint32), np.array([0x7FC00001], np.uint32))[0]) == 1000)
 for name, f in (("cell_id as int64", lambda: pa.table({"cell_id": pa.array([1], pa.int64()), "x": pa.array([0.0], F32), "y": pa.array([0.0], F32), "z": pa.array([0.0], F32)})),
                 ("x as float64", lambda: pa.table({"cell_id": pa.array([1], U64), "x": pa.array([0.0], pa.float64()), "y": pa.array([0.0], F32), "z": pa.array([0.0], F32)})),
                 ("null in z", lambda: pa.table({"cell_id": pa.array([1], U64), "x": pa.array([0.0], F32), "y": pa.array([0.0], F32), "z": pa.array([None], F32)}))):

@@ -46,7 +46,7 @@ def one(job):
     pq.write_table(s, b2, **opts)
     c4 = time.process_time()
     os.makedirs(os.path.dirname(dst), exist_ok=True)
-    with open(dst, "wb") as f:
+    with open(dst, "xb") as f:                 # new files only: an existing name, or a hard link to an input, is not overwritten
         f.write(b2.getvalue().to_pybytes())
     md = pq.ParquetFile(dst).metadata
     enc_bad, cols = set(), {}
@@ -86,6 +86,8 @@ def main():
     res = os.path.realpath(a.result)
     if res == src or res.startswith(src + os.sep) or res.startswith(out + os.sep) or res == os.path.realpath(a.positions):
         sys.exit("result path inside the input or on the position table")
+    if os.path.lexists(a.result):
+        sys.exit("result exists: %s" % a.result)              # checked before the work; the final write also refuses existing names
     files = sorted(glob.glob(os.path.join(src, "*.parquet")))
     rows = [pq.ParquetFile(f).metadata.num_rows for f in files]
     if not files or set(rows) != {a.rows_per_file} or sum(rows) != a.events:
@@ -107,7 +109,7 @@ def main():
     enc = [(r["file"], r["encodings_not_applied"]) for r in per if r["encodings_not_applied"]]
     ev = a.events
     json.dump(dict(level=a.level, events=ev, wall_s=wall, cpu_choose_s=cpu_choose, chosen=choice, trial_sizes=trial, totals=tot,
-                   column_bytes=colb, bad=bad, encodings_not_applied=enc, per_file=per), open(a.result, "w"), indent=1)
+                   column_bytes=colb, bad=bad, encodings_not_applied=enc, per_file=per), open(a.result, "x"), indent=1)
     print("calo_cells v2, level %d: %d files, %d events: on disk %.3f MB per event, stored %.3f; CPU s per event: transform %.4f, "
           "published write %.4f, stored write %.4f, read back %.4f; choice %.0f CPU s; %d files differ, %d with an encoding not applied"
           % (a.level, len(per), ev, tot["on_disk"] / ev / 1e6, tot["stored"] / ev / 1e6, tot["cpu_transform"] / ev, tot["cpu_published"] / ev,

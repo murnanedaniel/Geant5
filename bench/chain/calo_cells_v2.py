@@ -58,10 +58,18 @@ def _list(col):
 
 
 def _ordered(bits):
-    """float32 bit patterns -> integers in the order of the values, with -0 and +0 equal (finite values; NaN and inf map to
-    the ends and are counted in the last bin)."""
+    """float32 bit patterns -> integers in the order of the values, with -0 and +0 equal. Meaningful for finite values;
+    _steps handles the others."""
     i = bits.view(np.int32).astype(np.int64)
     return np.where(i < 0, -(i & 0x7FFFFFFF), i)
+
+
+def _steps(a, b, cap=1000):
+    """Distance in float32 steps between bit patterns a and b, capped at cap: 0 for identical bits, cap when either value is
+    NaN or infinite and the bits differ."""
+    d = np.minimum(np.abs(_ordered(a) - _ordered(b)), cap)
+    finite = np.isfinite(a.view(np.float32)) & np.isfinite(b.view(np.float32))
+    return np.where(a == b, 0, np.where(finite, d, cap))
 
 
 def check_schema_cells(schema):
@@ -105,24 +113,45 @@ def _values(a):
     return v
 
 
-class Positions(tuple):
-    """A validated position table: (ids, xyz, sha256). Made only by load_positions or Positions.make; the arrays are read-only,
-    so the hash stays the hash of the data."""
-    __slots__ = ()
+_TOKEN = object()
+
+
+class Positions:
+    """A validated position table: pos[0] ids (uint64), pos[1] xyz (float32, shape 3 x n), pos[2] sha256. Made only by
+    load_positions or Positions.make. The arrays are views of immutable bytes, so numpy cannot make them writable, and the
+    hash stays the hash of the data."""
+    __slots__ = ("_ids", "_xyz", "_sha")
+
+    def __init__(self, token, ids_bytes, xyz_bytes, n):
+        if token is not _TOKEN:
+            raise Unsupported("positions must come from load_positions or Positions.make")
+        object.__setattr__(self, "_ids", np.frombuffer(ids_bytes, dtype=np.uint64))
+        object.__setattr__(self, "_xyz", np.frombuffer(xyz_bytes, dtype=np.float32).reshape(3, n))
+        object.__setattr__(self, "_sha", hashlib.sha256(ids_bytes + xyz_bytes).hexdigest())
+
+    def __setattr__(self, k, v):
+        raise AttributeError("Positions is read-only")
+
+    def __getitem__(self, i):
+        return (self._ids, self._xyz, self._sha)[i]
 
     @classmethod
     def make(cls, ids, xyz):
-        ids = np.array(ids, dtype=np.uint64, copy=True)
-        xyz = np.array(xyz, dtype=np.float32, copy=True)
+        """ids: integer array (unsigned, or signed without negative values); xyz: float32 array of shape (3, len(ids)).
+        Other types are refused rather than converted."""
+        ids, xyz = np.asarray(ids), np.asarray(xyz)
+        if ids.dtype.kind not in "ui" or (ids.dtype.kind == "i" and len(ids) and ids.min() < 0):
+            raise Unsupported("position table: ids of type %s" % ids.dtype)
+        if xyz.dtype != np.float32:
+            raise Unsupported("position table: positions of type %s, expected float32" % xyz.dtype)
         if ids.ndim != 1 or xyz.shape != (3, len(ids)):
             raise Unsupported("position table: shapes %s and %s" % (ids.shape, xyz.shape))
         if len(ids) == 0:
             raise Unsupported("position table is empty")
+        ids = ids.astype(np.uint64)
         if np.any(ids[1:] <= ids[:-1]):
             raise Unsupported("position table ids not sorted and unique")
-        ids.setflags(write=False)
-        xyz.setflags(write=False)
-        return tuple.__new__(cls, (ids, xyz, hashlib.sha256(ids.tobytes() + xyz.tobytes()).hexdigest()))
+        return cls(_TOKEN, ids.tobytes(), np.ascontiguousarray(xyz).tobytes(), len(ids))
 
 
 def _positions(pos):
@@ -237,6 +266,28 @@ def from_v2(s, pos):
     co = _offsets(cells)
     cid = _values(cells).to_numpy()
     ref = _lookup(pos, cid).view(np.uint32)
+    # every per-cell column must have the cells of each event, and every per-contribution column the contributions of each event
+    for n in ("pos_dbits_x", "pos_dbits_y", "pos_dbits_z", "contrib_count"):
+        if not np.array_equal(_offsets(_list(s[n])), co):
+            raise Unsupported("%s not parallel to cell_id" % n)
+    cnt = np.asarray(_values(_list(s["contrib_count"])), dtype=np.int64)
+    io = np.concatenate([[0], np.cumsum(cnt)])
+    for n in ("contrib_id_gaps", "contrib_energy"):
+        if not np.array_equal(_offsets(_list(s[n])), io[co]):
+            raise Unsupported("%s does not hold the contributions of each event" % n)
+    gaps = np.asarray(_values(_list(s["contrib_id_gaps"])), dtype=np.int64)
+    c = np.cumsum(gaps)
+    starts = io[:-1]
+    nz = cnt > 0
+    base = np.zeros(len(cnt), np.int64)
+    base[nz] = c[starts[nz]] - gaps[starts[nz]]
+    ids = c - np.repeat(base, cnt)
+    inside = np.ones(len(gaps), bool)
+    inside[starts[nz]] = False
+    if np.any(gaps[inside] == 0):
+        raise Unsupported("stored ids do not rise strictly within a cell")
+    if len(ids) and ids.max() >= 2 ** 32:
+        raise Unsupported("stored particle id above 32 bits")
     cols = []
     for f in sch:
         n = f.name
@@ -245,21 +296,10 @@ def from_v2(s, pos):
             v = (ref[POS.index(n)] + d).view(np.float32)
             cols.append(pa.ListArray.from_arrays(pa.array(co.astype(np.int32)), pa.array(v, type=f.type.value_type), type=f.type))
         elif n == "contrib_particle_ids":
-            cnt = np.asarray(_values(_list(s["contrib_count"])), dtype=np.int64)
-            gaps = np.asarray(_values(_list(s["contrib_id_gaps"])), dtype=np.int64)
-            io = np.concatenate([[0], np.cumsum(cnt)])
-            c = np.cumsum(gaps)
-            starts = io[:-1]
-            base = np.zeros(len(cnt), np.int64)
-            nz = cnt > 0
-            base[nz] = c[starts[nz]] - gaps[starts[nz]]
-            ids = (c - np.repeat(base, cnt)).astype(np.uint64)
-            inner = pa.ListArray.from_arrays(pa.array(io.astype(np.int32)), pa.array(ids, type=f.type.value_type.value_type), type=f.type.value_type)
+            inner = pa.ListArray.from_arrays(pa.array(io.astype(np.int32)), pa.array(ids.astype(np.uint64), type=f.type.value_type.value_type),
+                                             type=f.type.value_type)
             cols.append(pa.ListArray.from_arrays(pa.array(co.astype(np.int32)), inner, type=f.type))
-            io_ids = io
         elif n == "contrib_energies":
-            cnt = np.asarray(_values(_list(s["contrib_count"])), dtype=np.int64)
-            io = np.concatenate([[0], np.cumsum(cnt)])
             v = _values(_list(s["contrib_energy"]))
             inner = pa.ListArray.from_arrays(pa.array(io.astype(np.int32)), v, type=f.type.value_type)
             cols.append(pa.ListArray.from_arrays(pa.array(co.astype(np.int32)), inner, type=f.type))
@@ -326,14 +366,13 @@ def main():
         for k, n in enumerate(POS):
             got = _values(_list(t[n])).to_numpy().view(np.uint32)
             same &= got == ref[k]
-            d = np.abs(_ordered(got) - _ordered(ref[k]))
-            for v, c in zip(*np.unique(np.minimum(d, 1000), return_counts=True)):
+            for v, c in zip(*np.unique(_steps(got, ref[k]), return_counts=True)):
                 ulp[int(v)] = ulp.get(int(v), 0) + int(c)
         for d in np.unique(dd):
             s = stats["detectors"].setdefault(str(int(d)), dict(cells=0, identical=0))
             s["cells"] += int(np.sum(dd == d))
             s["identical"] += int(np.sum(same[dd == d]))
-    stats["ulp_differences_per_coordinate"] = {str(k): v for k, v in sorted(ulp.items())}   # 1000 means 1000 or more
+    stats["ulp_differences_per_coordinate"] = {str(k): v for k, v in sorted(ulp.items())}   # 1000: 1000 or more, or NaN or inf
     if a.stats:
         json.dump(stats, open(a.stats, "w"), indent=1)
     tot = sum(s["identical"] for s in stats["detectors"].values()) / max(1, sum(s["cells"] for s in stats["detectors"].values()))

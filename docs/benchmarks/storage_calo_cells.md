@@ -6,13 +6,14 @@ The layout, the reader and the position table are in `bench/chain/calo_cells_v2.
 
 ## Layout
 
-- Positions: x, y, z are not stored. A position table per geometry holds the float32 DD4hep position of each cell id. For each cell the file keeps the difference between the float32 bit patterns of the published value and of the table entry. The difference is zero for nearly all cells, and the reader adds it back, so every published value is returned exactly.
+- Positions: x, y, z are not stored. A position table holds the float32 DD4hep position of each cell id it was built from (here the cells of the input files). For each cell the file keeps the difference between the float32 bit patterns of the published value and of the table entry. The difference is zero for nearly all cells. The reader adds it back, so a file written by `to_v2` and read with the same position table returns the published values with their bit patterns.
 - Contributions: the number per cell, then the particle ids per event as the first id of each cell and the gaps to the next, and the energies per event in the same order.
 - The published Arrow schema, with its metadata, is kept in the file metadata.
-- The file metadata also holds the SHA-256 of the position table it was written with. The reader reads one file at a time and refuses a table with another hash. Position tables are read-only objects made by `load_positions`, so their hash stays that of their data.
+- The file metadata also holds the SHA-256 of the position table it was written with. The reader reads one file at a time and refuses a table with another hash. Position tables are made only by `load_positions` or `Positions.make`, and their arrays are views of immutable bytes, which numpy cannot make writable. The hash protects against reading with another table file. It does not protect against code that changes the object's internals on purpose.
 - The writer accepts only the published calo_cells schema: its ten columns in their order and with their types, with 32-bit list offsets. It checks this before it changes anything. In the transformed columns it refuses nulls, particle ids above 32 bits, ids that do not rise within a cell, more than 65,535 contributions in a cell, energies not parallel to the ids, and cells missing from the position table. Nulls in event_id, detector, energy and time are stored unchanged.
+- The reader refuses stored files that the writer cannot produce: per-cell columns with other event boundaries than cell_id, contribution columns with other event boundaries than the counts, a zero gap inside a cell, and decoded particle ids above 32 bits.
 
-`bench/chain/test_calo_cells_v2.py` holds 38 tests: round trips, including the largest cell id and particle ids 0 and 2^32-1, the reader options, and the refusals of writer, reader and position table.
+`bench/chain/test_calo_cells_v2.py` holds 55 tests: round trips, including the largest cell id and particle ids 0 and 2^32-1, the reader options, and the refusals of writer, reader and position table, including stored files edited to break event boundaries or id order.
 
 `read_calo_cells(path, positions)` returns the published table and needs only pyarrow and numpy.
 
@@ -32,7 +33,7 @@ The reference split by column comes from the per-column trial on the first chunk
 | calo_cells | 0.617 | 0.461 |
 | All tables | 1.308 | 1.152 |
 
-The DD4hep position is bit-identical to the published one for 99.45% of the cells. By detector the share is between 96.9% and 99.8%, lowest in the HCal endcaps. This job counted exact matches only. The position step now also records the size of the differences, in steps of float32 values with -0 equal to +0.
+The DD4hep position is bit-identical to the published one for 99.45% of the cells. By detector the share is between 96.9% and 99.8%, lowest in the HCal endcaps. This job counted exact matches only. The position step now also records the size of the differences, in steps of float32 values with -0 equal to +0, capped at 1,000. Identical bit patterns count as zero steps, and differing ones where either value is NaN or infinite count as 1,000.
 
 Writing the new layout takes 0.013 CPU seconds per event against 0.008 for the published write, and the transform 0.008. Reading it back takes 0.012, with the position table already in memory; loading the table is not included.
 
@@ -53,10 +54,10 @@ The prediction was posted on the pull request before the job.
 | all tables | 1.09 to 1.16 | 1.152 |
 | position table | 20 to 60 MB | 179 MB |
 
-The ids gained 2% in the trial on the first chunk. Why the gaps gain so little was not measured: the job has no comparison with flat absolute ids. The position share and the table size were predicted from one event, which held too few cells.
+In the trial on the first chunk the contribution ids are 2% smaller than in the reference. The job has no run with flat absolute ids, so how this splits between the flat layout and the gaps is not known. The position share and the table size were predicted from one event, which held too few cells.
 
 Applying the measured change of calo_cells to the files with window and drop gives about 1.10 MB per event. This is an estimate from two chunks without the window.
 
-The log of the job gives the code as 7ebfb39 with uncommitted changes. After the job, the snapshot of `bench` and `stack` it ran was compared with the commit: they differ only by Python cache folders (`63065583/snapshot_vs_7ebfb39.txt`). The marker counts untracked files, such as the job's own Slurm output in the checkout. `wp8_job.sh` now ignores untracked files for the marker and saves the diff of tracked files and the list of untracked ones with each job.
+The log of the job gives the code as 7ebfb39 with uncommitted changes. After the job, the snapshot of `bench` and `stack` it ran was compared with the commit: they differ only by Python cache folders (`63065583/snapshot_vs_7ebfb39.txt`). The marker counts untracked files, such as the job's own Slurm output in the checkout. `wp8_job.sh` now ignores untracked files for the marker and saves the diff of tracked files and the list of every untracked file with each job.
 
 The sizes above come from the writer at 7ebfb39. The current writer stores the same columns and values and adds the hash of the position table to the file metadata; its reader does not read files without that hash.
