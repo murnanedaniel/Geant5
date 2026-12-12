@@ -1,6 +1,6 @@
 #pragma once
 namespace exact {
-constexpr double mass = 0.51099895, light = 299.792458;
+constexpr double mass = 0.51099891, light = 299.792458;
 __device__ Vec operator+(Vec a,Vec b) { return {a.x+b.x,a.y+b.y,a.z+b.z}; }
 __device__ Vec operator*(Vec a,double c) { return {a.x*c,a.y*c,a.z*c}; }
 __device__ double norm(Vec a) { return sqrt(a.x*a.x+a.y*a.y+a.z*a.z); }

@@ -27,7 +27,7 @@ __global__ void collect(const Input* s, const Result* output, Response* rows, in
   g.energy = y.energy;
   g.geometric = y.geometric;
   g.path = y.path;
-  if (y.fail || y.n>2) g.draws = -1;
+  if (!conservedAtRest(s[i],y) || y.fail || y.n>2) g.draws = -1;
   for (int j=0;j<y.n && j<2;++j) {
     g.pdg[j] = y.child[j].pdg;
     g.secondary[j] = y.child[j].energy;
@@ -60,6 +60,7 @@ void validate(fs::path dir, int part) {
     std::ifstream stream(path,std::ios::binary);
     std::ofstream saved(name+".gpu",std::ios::binary);
     size_t total = bytes/sizeof(Input);
+    size_t rests = 0;
     unsigned seq = 0;
     for (size_t off=0;off<total;off+=batch) {
       int n = std::min<size_t>(batch,total-off);
@@ -71,10 +72,14 @@ void validate(fs::path dir, int part) {
       check(cudaGetLastError());
       collect<<<(n+127)/128,128>>>(in,result,summary,n);
       check(cudaMemcpy(host.data(),summary,n*sizeof(Response),cudaMemcpyDeviceToHost));
+      for (int i=0;i<n;++i) {
+        require(host[i].draws>=0,"invalid step or at-rest conservation failure");
+        rests += buffer[i].rest;
+      }
       require(bool(saved.write(reinterpret_cast<char*>(host.data()),n*sizeof(Response))),"short output");
     }
     saved.close();
     require(bool(saved),"close output");
-    std::cout << "file " << j << " inputs " << total << std::endl;
+    std::cout << "file " << j << " inputs " << total << " checked_rest " << rests << std::endl;
   }
 }

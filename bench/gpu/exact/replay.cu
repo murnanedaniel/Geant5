@@ -1,3 +1,5 @@
+#include <limits>
+#include <iomanip>
 #include <cuda_runtime.h>
 #include <algorithm>
 #include <array>
@@ -115,6 +117,7 @@ __global__ void partial(g5c::Ctx ctx, const Input* inputs, int n) {
   if (threadIdx.x<g5c::cCounts) atomicAdd(ctx.counts+threadIdx.x,counts[threadIdx.x]);
 }
 
+#include "rest.cuh"
 using Count = unsigned long long;
 enum { total, bad, stopped, rest, high, hard, sb, rb, moller, bhabha, flight, boundary, dropped,
        children, late, nuclear, checksum, sizeCounts };
@@ -124,7 +127,7 @@ __global__ void audit(const Input* s, const Result* y, int n, Count* bins) {
   const auto& a = s[i];
   const auto& b = y[i];
   atomicAdd(bins+total,1ull);
-  if (b.fail || b.draws<0 || b.n<0 || b.n>2) atomicAdd(bins+bad,1ull);
+  if (!conservedAtRest(a,b) || b.fail || b.draws<0 || b.n<0 || b.n>2) atomicAdd(bins+bad,1ull);
   if (a.rest) atomicAdd(bins+rest,1ull);
   if (a.energy>=100) atomicAdd(bins+high,1ull);
   if (b.stopped) atomicAdd(bins+stopped,1ull);
@@ -172,6 +175,7 @@ template<class F> float timeKernel(F launch) {
 #include "gate.cuh"
 
 int main(int argc, char** argv) {
+  testAtRest();
   if (argc==4 && std::string(argv[3])=="gate") {
     validate(argv[1],std::stoi(argv[2]));
     return 0;

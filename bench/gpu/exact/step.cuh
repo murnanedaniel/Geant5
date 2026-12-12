@@ -144,6 +144,7 @@ __global__ void charged(Tables tab, const Placement* places, const Input* inputs
   y.n = y.fail = y.stopped = y.dropped = 0;
   y.volume = s.volume;
   y.time = s.time;
+  y.energy = s.energy;
   y.pos = s.pos;
   y.dir = s.dir;
   y.geometric = y.path = y.deposit = 0;
