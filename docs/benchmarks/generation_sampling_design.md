@@ -85,7 +85,7 @@ The first four steps cost 6 to 7 node-hours. Step 2 decides whether A is worth b
 ### Recording
 
 - Step 0: one job of channel 62 wrote the same events with and without the recorder (`step0.txt`).
-- Step 1, job 63066679: today's official process on one node, with the seeds of node 0 of job 62992446. All 24 LHE files are identical to those of that job (`step1/lhe_vs_62992446.txt`), with 194,919 merged events in both. The recording holds about 74 million trial points, 177 per parton event.
+- Step 1 (job 63066679) ran today's official process on one node with the seeds of node 0 of the reference job. All 24 LHE files are identical to those of job 62992446 (`step1/lhe_vs_62992446.txt`), with 194,919 merged events in both. The recording holds about 74 million trial points, 177 per parton event.
 - The time of every channel comes from the kept logs of the pack without A of job 63066675, which has the same seeds (`step2/channel_seconds.json`). The virtual part takes 12.5% of the time and gives 2.2% of the events.
 
 ### Fit
