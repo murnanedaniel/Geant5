@@ -49,3 +49,23 @@ its power and unresolved quantities stated. Measure warm repeated times with and
 on one and four A100, including host exchange, peak memory, latency, tail drain, device use and spills.
 Fix the event sets, batch size, latency and memory limits before taking times. The experimental phase
 requires a faithful version that passes the gate.
+
+### First smoke test
+
+Job 63089496 exported the geometry but stopped at the zero-field guard. It reported a fused
+multiply-add instruction in the plugin. With floating-point contraction disabled, CPU job
+63089733 passed the guard. The exporter found all six calorimeter regions and 29,574 placements.
+All 12,096 checks of sensitive cell IDs against DD4hep agreed. The check used three local
+points per sensitive volume, with both positive and negative grid coordinates.
+
+Job 63089733 also read the first 10,000 rows per thread from job 63085096. The comparison
+used the material mapping of job 63089643. All material and cut couples agreed.
+For 467 rays, using the direction to locate the point picked another calorimeter volume.
+The step from the recorded placement and the actual Geant4 step both had zero length in all
+these cases. Starting in the other volume reproduced the independent navigator distance of step A
+within a micrometre for all of them. A continuing track needs to keep its current placement.
+The test also found three fallbacks, and some differences in the destination at a crossing.
+
+For the next smoke test I expect the photon tables exported from the general process to reproduce
+its interpolation and the low-energy absorption rate to within a relative error of 1e-8.
+Check the production material, charge and angular coefficients before a flight.

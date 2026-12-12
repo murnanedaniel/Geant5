@@ -25,6 +25,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <map>
+#include <set>
 #include <stdexcept>
 #include <vector>
 
@@ -32,6 +33,7 @@ extern "C" int g5_cell_grid(const G4LogicalVolume*, double*);
 int g5_plate_calo(const G4LogicalVolume*);
 
 namespace shower {
+void exportPhotons(const std::string&,const std::set<int>&);
 namespace {
 int regionIndex(const G4LogicalVolume* lv) {
   static constexpr const char* names[] = {"ECalBarrelRegion","ECalEndcapRegion",
@@ -217,6 +219,9 @@ struct Exporter {
     std::printf("G5_SHOWER cell_checks=%d\n",gridChecks);
     for (auto& [type,n] : types) std::printf("G5_SHOWER shape=%s count=%d\n",type.c_str(),n);
     for (auto& [id,n] : regions) std::printf("G5_SHOWER region=%d count=%d\n",id,n);
+    std::set<int> active;
+    for (const auto& item:material) active.insert(item.first);
+    exportPhotons(std::string(file)+".gamma",active);
   }
 };
 }
