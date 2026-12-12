@@ -135,3 +135,16 @@ A build that counts the calls of the helicity routine of `matrix_1.f` gives abou
 With all six real-emission routines rewritten, the shadow build reused 107,528,863 currents over the 10,000 points, and none differed from a new computation in any component (`proto6/shadow6.txt`). All 10,000 results are identical to the recorded ones, in the shadow build and in the build with the tables alone.
 
 `apply_helreuse.py` applies the rewrite to every real-emission file of a process. The script accepts all 138 such files of the 28 subprocesses of the golden process. Only the routines of `P0_gg_ttxgg` were checked with recorded points; the comparison of event files covers the others.
+
+### Event files
+
+Job 63061520 built the 3.5.17 process with A in all its real-emission files, on a compute node in the image. Then it generated 16 runs with the same seeds from the unchanged and the changed process. The executables differ, and all 16 parton-level event files are identical byte for byte (`events/compare.txt`).
+The CPU per merged event was 4.7% lower with A in this job. The runs were short, one order only, and the node time was set by the last runs, so this isn't a cost figure.
+
+### Prediction for the official layout
+
+Written before the job of `real_official.plan`: two nodes, 24 runs of 17,500 requested events per pack, 3.5.17 with grids at accuracy 0.003, with and without A, same seeds on a node and opposite order.
+
+- Every pair of packs with the same seeds writes the same number of merged events.
+- The node time per merged event of 3.5.17 (6.34 node-ms) falls by 2 to 5%. Best guess: 3.5%. The CPU saving of the short test is 4.7%, and part of it is lost when both hardware threads of a core are busy.
+- The two nodes agree on the ratio within 1.5%.
