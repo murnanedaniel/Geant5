@@ -51,6 +51,53 @@ def frames(path):
         yield cur
 
 
+def sample_cats(st):
+    """None if the sample is outside the cascade, else (leaf name, leaf in cascade code, sampling, partner, inner)."""
+    top = next((i for i, f in enumerate(st) if ENTRY in f), None)
+    if top is None:
+        return None
+    below = st[:top]
+    samp = any(SAMPLING.search(f) for f in below)
+    part = any(PARTNER.search(f) for f in below)
+    fate = next((i for i, f in enumerate(below) if FATE.search(f)), None)
+    if fate is not None and not any(COLLIDER.search(f) for f in below[:fate]):
+        part = True
+    lf = below[0] if below else st[top]
+    inner = part or any(BALANCE.search(f) or SORTING.search(f) for f in below) or \
+        any(r.search(lf) for r in (LEAF_RECORDS, LEAF_CONTAINERS, LEAF_TYPES, LEAF_ALLOC))
+    return (st[0].split("(")[0], bool(CASCADE_CODE.search(st[0])), samp, part, inner)
+
+
+def leaf_mix(path):
+    """Leaf functions of all samples whose leaf is cascade code; needs no unwinding."""
+    c = {}
+    for st in frames(path):
+        if CASCADE_CODE.search(st[0]):
+            k = st[0].split("(")[0]
+            c[k] = c.get(k, 0) + 1
+    return c
+
+
+def reweighted(path, ref):
+    """Shares of the three ideas in the replay, with each sample whose leaf is cascade code weighted so that the replay's
+    leaf mix equals that of the reference profile; other samples keep weight 1. Returns shares, standard errors, n_eff."""
+    rows = [r for r in (sample_cats(st) for st in frames(path)) if r]
+    mine = {}
+    for r in rows:
+        if r[1]:
+            mine[r[0]] = mine.get(r[0], 0) + 1
+    P, R = sum(ref.values()), sum(mine.values())
+    tv = 0.5 * sum(abs(ref.get(k, 0) / P - mine.get(k, 0) / R) for k in set(ref) | set(mine))
+    w = [((ref.get(r[0], 0) / P) / (mine[r[0]] / R)) if r[1] else 1.0 for r in rows]
+    S, S2 = sum(w), sum(x * x for x in w)
+    neff = S * S / S2
+    out = {}
+    for name, idx in (("sampling", 2), ("partner", 3), ("inner", 4)):
+        p = sum(x for x, r in zip(w, rows) if r[idx]) / S
+        out[name] = (p, math.sqrt(p * (1 - p) / neff))
+    return out, neff, len(rows), tv
+
+
 def classify(path):
     n = dict(samples=0, cascade_leaf=0, cascade_leaf_unwound=0, cascade=0, sampling=0, partner=0, inner=0,
              balance=0, sorting=0, records=0, containers=0, types=0, alloc=0)
@@ -106,6 +153,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--stacks", required=True)
     ap.add_argument("--stacks2")
+    ap.add_argument("--reweight", help="replay stacks to reweight to the leaf mix of --stacks (the main estimate)")
     ap.add_argument("--counts", nargs=2, required=True)
     ap.add_argument("--plain", nargs=2, required=True)
     ap.add_argument("--counting", nargs=2, required=True)
@@ -140,11 +188,26 @@ def main():
             verdict = "stop" if hi < 1.0 else ("go" if lo >= 1.0 else "open")
             res["ideas"][idea] = dict(share=p, share_se=pse, U=U, U_se=Use, low=lo, high=hi, verdict=verdict)
         out[tag] = res
+    if a.reweight:
+        sh, neff, n, tv = reweighted(a.reweight, leaf_mix(a.stacks))
+        rw = dict(samples=n, n_eff=neff, leaf_total_variation=tv, ideas={})
+        for k, (p, pse) in sh.items():
+            U = p * Wm
+            Use = math.sqrt((Wm * pse) ** 2 + (p * Wse) ** 2)
+            lo, hi = U - 2 * Use, U + 2 * Use
+            rw["ideas"][k] = dict(share=p, share_se=pse, U=U, U_se=Use, low=lo, high=hi,
+                                  verdict="stop" if hi < 1.0 else ("go" if lo >= 1.0 else "open"))
+        out["reweighted"] = rw
     if a.json:
         json.dump(out, open(a.json, "w"), indent=1)
     print("W %.2f +- %.2f node-ms per event (pools %s), cascade share of loop CPU %s, counting overhead %+.2f%% (plain pools differ %.2f%%), W counts: %s"
           % (Wm, Wse, " ".join("%.2f" % w for w in W), " ".join("%.1f%%" % (100 * s) for s in share_cpu), 100 * over, 100 * plain_diff, out["W_counts"]))
     print("electro- and muon-nuclear models, upper limit: %s node-ms; Bertini instances not reached: %s" % (" ".join("%.3f" % w for w in Wo), out["unreached"]))
+    if "reweighted" in out:
+        r = out["reweighted"]
+        print("reweighted replay: %d cascade samples, n_eff %.0f, leaf total variation before %.3f" % (r["samples"], r["n_eff"], r["leaf_total_variation"]))
+        for k, v in r["ideas"].items():
+            print("  %-8s share %.3f +- %.3f  U %.2f node-ms  [%.2f, %.2f]  %s" % (k, v["share"], v["share_se"], v["U"], v["low"], v["high"], v["verdict"]))
     for tag in ("pool", "replay"):
         if tag in out:
             r = out[tag]
