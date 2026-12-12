@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <fstream>
 #include <map>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -48,7 +49,7 @@ struct Counts {
   double maxDiff{};
 };
 int main(int argc,char** argv) {
-  if (argc!=3) throw std::runtime_error("geometry_smoke geometry.bin cpu-record-directory");
+  if (argc!=4) throw std::runtime_error("geometry_smoke geometry.bin cpu-record-directory alignment-log");
   std::ifstream file(argv[1],std::ios::binary);
   Header h=read<Header>(file,1).front();
   if (h.magic!=magic || h.nodes<=0 || h.roots<=0 || h.faces<=0) throw std::runtime_error("bad geometry");
@@ -58,6 +59,21 @@ int main(int argc,char** argv) {
   const Index index=paths(nodes);
   std::array<Counts,6> counts{};
   int unresolved=0;
+  std::map<int,std::string> localMaterial,recordedMaterial;
+  std::ifstream names(std::string(argv[1])+".materials");
+  std::string material;
+  int localIndex;
+  while (names>>localIndex>>material) localMaterial[localIndex]=material;
+  std::ifstream remap(argv[3]);
+  std::string line;
+  while (std::getline(remap,line)) {
+    std::istringstream row(line);
+    int source,oldIndex,newIndex;
+    long count;
+    if (row>>source>>material>>oldIndex>>newIndex>>count && source==63085096)
+      recordedMaterial[oldIndex]=material;
+  }
+  long changedInitial=0, zeroOfficial=0, zeroFromNode=0, wrongAfterRelocation=0;
   for (int j=0;j<16;++j) {
     auto prefix=std::string(argv[2])+"/"+std::to_string(j);
     std::ifstream places(prefix+".places",std::ios::binary|std::ios::ate);
@@ -69,16 +85,28 @@ int main(int argc,char** argv) {
     for (const auto& p:original) mapping.push_back(lookup(index,p));
     std::ifstream states(prefix+".input",std::ios::binary);
     // A short smoke test on each thread, independent of energy and material.
-    for (const auto& s:read<exact::Input>(states,10000)) {
+    auto sample=read<exact::Input>(states,10000);
+    std::ifstream pathsFile(prefix+".ref",std::ios::binary);
+    auto physical=read<exact::Reference>(pathsFile,sample.size());
+    for (std::size_t k=0;k<sample.size();++k) {
+      const auto& s=sample[k];
       int id=mapping.at(s.volume);
       if (id<0 || nodes[id].region<0) { ++unresolved; continue; }
       auto& c=counts.at(nodes[id].region);
       if (s.rest) { ++c.rest; continue; }
       ++c.rays;
-      if (nodes[id].couple!=original[s.volume].couple) ++c.badCouple;
+      if (localMaterial.at(nodes[id].couple)!=recordedMaterial.at(original[s.volume].couple)) ++c.badCouple;
       if (s.distance==0) ++c.zero;
-      if (geometry.locate(s.pos,s.dir)!=id) ++c.start;
+      int initial=geometry.locate(s.pos,s.dir);
+      if (initial!=id) ++c.start;
       auto step=geometry.next(id,s.pos,s.dir);
+      if (initial!=id && initial>=0) {
+        ++changedInitial;
+        if (physical[k].geometric<1.e-9) ++zeroOfficial;
+        if (step.distance<1.e-9) ++zeroFromNode;
+        auto redirected=geometry.next(initial,s.pos,s.dir);
+        if (std::abs(redirected.distance-s.distance)>0.001) ++wrongAfterRelocation;
+      }
       if (step.destination==askHost) { ++c.fallback; continue; }
       double delta=std::abs(step.distance-s.distance);
       int target=s.neighbor<0 ? outside : mapping.at(s.neighbor);
@@ -94,6 +122,8 @@ int main(int argc,char** argv) {
                 "fallback=%ld distance_over_um=%ld wrong_destination=%ld max_mm=%.9g\n",
                 i,c.rays,c.rest,c.badCouple,c.zero,c.start,c.fallback,c.distance,c.destination,c.maxDiff);
   }
+  std::printf("different_initial=%ld official_zero=%ld from_current_zero=%ld redirected_mismatch=%ld\n",
+              changedInitial,zeroOfficial,zeroFromNode,wrongAfterRelocation);
   if (unresolved) return 2;
   for (auto& c:counts) if (c.badCouple || !c.rays) return 3;
 }
