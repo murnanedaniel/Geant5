@@ -1,6 +1,14 @@
 // Export numerical data from the initialized photon processes. No physics
 // data or external library code is stored in the repository.
-#include "gamma.hh"
+#include "loss.hh"
+#include <G4Electron.hh>
+#include <G4Positron.hh>
+#include <G4EmParameters.hh>
+#include <G4VEnergyLossProcess.hh>
+#include <G4Track.hh>
+#include <G4Step.hh>
+#include <G4UserLimits.hh>
+#include <G4LogicalVolume.hh>
 #include <G4ElementData.hh>
 #include <G4EmDataHandler.hh>
 #include <G4Gamma.hh>
@@ -218,6 +226,55 @@ struct Builder {
     if (!out) throw std::runtime_error("gamma tables write failure");
   }
 };
+#include "export_loss.inc"
+}
+
+void exportRates(const std::string& path,const std::set<int>& active,const std::vector<double>& limits) {
+  audit.start(path,active,limits);
+}
+
+void auditLength(const G4Track& t,G4VProcess& process,double previousBound,double previousRate,
+                 int previousCouple,double step) {
+  auto* c=t.GetMaterialCutsCouple();
+  if (!c || !audit.active.count(c->GetIndex())) return;
+  int which=t.GetDefinition()==G4Electron::Definition() ? 0 : 1;
+  int k=&process==audit.processes[which][0] ? 0 : &process==audit.processes[which][1] ? 1 : -1;
+  if (k<0) {
+    if (process.GetProcessName()=="StepLimiter") {
+      auto* limits=t.GetVolume()->GetLogicalVolume()->GetUserLimits();
+      if (limits && step!=limits->GetMaxAllowedStep(t)) ++audit.failed;
+      ++audit.limits;
+    }
+    return;
+  }
+  int id=c->GetIndex();
+  Bound bound{previousBound,previousRate,previousCouple};
+  double xs=audit.materials[id].process[which][k].update(audit.bank.knots.data(),id,t.GetKineticEnergy(),bound);
+  double length=process.GetCurrentInteractionLength();
+  double ref=length<DBL_MAX && length>0 ? 1./length : 0.;
+  double error=std::abs(xs-ref)/std::max(1.,ref);
+  audit.maxError=std::max(audit.maxError,error);
+  ++audit.checks;
+  if (previousRate!=ref) ++audit.changed;
+  if (!std::isfinite(error) || error>1.e-9) {
+    if (audit.failed<4) std::printf("G5_RATE_DIFF couple=%d proc=%d energy=%.15g bound=%.15g rate=%.15g expected=%.15g actual=%.15g\n",
+                                  id,k,t.GetKineticEnergy(),previousBound,previousRate,ref,xs);
+    ++audit.failed;
+  }
+}
+
+void beforeLength(G4VProcess& p,double& bound,double& rate,int& previousCouple) {
+  if (auto* x=dynamic_cast<G4VEnergyLossProcess*>(&p)) {
+    bound=x->*address(IntegralEnergy{});
+    previousCouple=int(x->*address(PreviousIndex{}));
+    double mfp=x->GetCurrentInteractionLength();
+    if (mfp<DBL_MAX && mfp>0) rate=1./mfp;
+  }
+}
+
+void reportRates() {
+  std::printf("G5_RATE_AUDIT checks=%lu changed=%lu limits=%lu failed=%lu max_error=%.12g\n",
+              audit.checks,audit.changed,audit.limits,audit.failed,audit.maxError);
 }
 void exportPhotons(const std::string& path,const std::set<int>& active) {
   Builder{}.write(path,active);

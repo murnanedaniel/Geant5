@@ -169,3 +169,9 @@ Here the error comes from the event sums of GPU length minus the fitted ratio ti
 The next diagnostic splits the bremsstrahlung substitution into unchanged and refreshed mean free
 paths. I expect most of the effect in the unchanged group. For the geometry test I expect the
 remaining misses to cluster at grazing angles or coincident faces.
+
+For the independent rate audit, export the Geant4 cross sections at their own knots and
+compare interpolated values with the process for each material and charge. I expect agreement
+to 1e-10 in units of inverse mm or relative error for rates above one per mm. During a CPU event
+compare the predicted bound with every actual process call after it updates, using a tolerance
+of 1e-9 on the same scale. Compare the exported user step limits against the limiter in the same run.
