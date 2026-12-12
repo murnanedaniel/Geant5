@@ -126,6 +126,41 @@ This part is inference. B against A measures the sum of the three fixes, and no 
 
 ### Cost
 
-The timing of this job isn't a cost figure. A ran at low priority on the cores the grid steps of B left free, so its time per event is too high. The CPU time per merged event fell by 25% and the power of an event rose by 18%. Together this would mean about 37% lower cost per effective event. We treat this number as suspicious until a job measures both versions with the official layout on nodes of the same kind.
+The timing of job 63016605 isn't a cost figure, because A ran at low priority beside the grid steps of B. Job 63034766 measured both versions in the official layout of 24 runs per node, with the tuned build, the Born copies and the grids of A and B. Each of the two nodes ran both versions with the same seeds, in opposite order (`results/fxfx-cost-2026-12-11/`).
+
+| Pack | Node | Merged events | Survival | Wall | node-ms per merged event |
+|---|---|---|---|---|---|
+| 3.5.9, first | nid006313 | 196,900 | 0.469 | 1,794 s | 9.11 |
+| 3.5.17, second | nid006313 | 243,923 | 0.581 | 1,549 s | 6.35 |
+| 3.5.17, first | nid006354 | 244,680 | 0.583 | 1,548 s | 6.32 |
+| 3.5.9, second | nid006354 | 197,067 | 0.469 | 1,811 s | 9.19 |
+
+- Per merged event 3.5.17 needs 0.69 times the node time of 3.5.9. The two nodes agree to within 1%.
+- With the power of an event from the large samples above (0.121 against 0.103), the cost per effective event is 0.59 times that of 3.5.9.
+- The merging keeps 24% more events, and a parton event costs 18% less CPU. Both follow from the fixes, so this saving comes with the physics change.
+- Both versions used grids at accuracy 0.003. The official figure uses production grids at 0.001, so this ratio doesn't replace it.
 
 The official figure doesn't change. A new generator version of the golden unit needs Daniel's decision.
+
+## Results: C against B
+
+Job 63034756 built 3.5.17 again with the point weights of #555 and made both grid steps with the seeds of B. Then it generated events with new seeds. The grid steps took 4.9 hours, so the time for events ended after 112 of the planned runs. C has 1,134,108 merged events. All 112 runs ended well (`compare_b_c.txt`).
+
+| Quantity | B | C | C / B |
+|---|---|---|---|
+| Merged cross-section | 1520.1 ± 4.0 | 1542.3 ± 3.4 | 1.015 ± 0.004 |
+| Two partons at NLO | 207.8 ± 1.9 | 220.2 ± 2.2 | 1.060 ± 0.015 |
+| One parton at NLO | 495.2 ± 2.2 | 503.0 ± 2.4 | 1.016 ± 0.007 |
+| No parton at NLO | 817.1 ± 2.6 | 819.1 ± 2.4 | 1.002 ± 0.004 |
+| Two additional jets | 322.5 ± 1.7 | 332.8 ± 1.9 | 1.032 ± 0.008 |
+| Leading jet pT above 200 GeV | 154.9 ± 1.2 | 155.8 ± 1.6 | 1.006 ± 0.013 |
+| HT above 800 GeV | 51.3 ± 0.7 | 51.5 ± 0.9 | 1.004 ± 0.022 |
+| Top pT above 300 GeV | 63.2 ± 0.8 | 62.5 ± 0.9 | 0.990 ± 0.019 |
+| Closest additional jets, ΔR below 0.6 | 44.2 ± 0.9 | 43.9 ± 0.7 | 0.993 ± 0.026 |
+| Negative fraction after merging | 0.3259 | 0.3259 | 1.000 ± 0.002 |
+
+- The cross-section rises by 1.5 ± 0.4%, where we expected 0.5%.
+- Events with two partons at NLO rise by 6.0 ± 1.5%, where we expected 1%. The sums of the grid files point the same way: the absolute cross-section of the channels with two partons is 3.2% higher in C.
+- The shapes of the tails don't change beyond their errors, as expected. The differences of three to four standard errors in the jet counts follow the rise of events with two partons.
+- C used 27% more CPU per merged event than B. The two samples ran on different nodes, without pairing, and C made its own grids, so its upper bounds differ from those of B. We don't take this as a cost of the point weights.
+
