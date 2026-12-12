@@ -62,6 +62,15 @@ def summary(rows):
             pol["tracker"][t] = ratio(lost, tot)
         pol["tracker hits, all"] = ratio([sum(v[1 + k] for v in r["tracker"].values()) for r in rows],
                                          [sum(v[0] for v in r["tracker"].values()) for r in rows])
+        kinds = {}
+        for r in rows:
+            for key, v in r.get("truth_lost", {}).items():
+                pk, pdg, reason = key.split("|")
+                if int(pk) == k:
+                    kinds[(int(pdg), int(reason))] = kinds.get((int(pdg), int(reason)), 0) + v
+        flags = {1: "hit", 2: "primary", 3: "secondaries", 4: "above E", 5: "process", 6: "parent", 7: "calo hit", 8: "tracker hit", 9: "user", 10: "always"}
+        pol["truth lost by kind"] = [{"pdg": pdg, "reason": [n_ for b, n_ in flags.items() if reason >> b & 1], "per_event": v / n}
+                                     for (pdg, reason), v in sorted(kinds.items(), key=lambda kv: -kv[1])[:15]]
         pol["truth particles"] = ratio([r["truth"][1 + k] for r in rows], [r["truth"][0] for r in rows])
         out["policies"].append(pol)
     # Diagnostic, chosen after the data are seen, never the result: losses over all thresholds of the rank of the table.
@@ -97,6 +106,7 @@ def show(name, s, limits):
                 print(f"  {c:12} {q:22} all {f(v['all layers'])}; " + ", ".join(f"{g} {f(v[g])}" for g, _, _ in GROUPS))
         print(f"  tracker hits {f(pol['tracker hits, all'])}; " + ", ".join(f"{t} {f(v)}" for t, v in pol["tracker"].items() if v["lost"] > 0))
         print(f"  truth particles {f(pol['truth particles'])} ({pol['truth particles']['lost']:.0f} of {pol['truth particles']['total']:.0f})")
+        print("  truth lost by kind, per event: " + "; ".join(f"{x['pdg']} {'+'.join(x['reason'])} {x['per_event']:.1f}" for x in pol["truth lost by kind"][:8]))
 
 
 def main():

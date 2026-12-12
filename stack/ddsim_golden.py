@@ -137,6 +137,8 @@ def parse_args(argv=None):
                          "(G5KillShadow actions in bench/plugin/src/Geant5InvisibleCensus.cpp)")
     ap.add_argument("--kill-shadow-out", metavar="DIR", help="with --kill-shadow: where the marked losses go, one line per event")
     ap.add_argument("--kill-shadow-mark", type=int, default=1, help="with --kill-shadow: 0 runs the decisions only, for their cost")
+    ap.add_argument("--kill-shadow-kill-rank", type=int, default=-1,
+                    help="with --kill-shadow: a check of the marking, kill new secondaries whose cell has a rank of at most this")
     ap.add_argument("--invisible-census-dump", action="store_true",
                     help="with --invisible-census: also write one record per track with features at birth and subtree sums")
     ap.add_argument("--drop-census-emax", type=float, default=3.0, metavar="MEV", help="with --drop-census: highest energy of a candidate")
@@ -444,7 +446,7 @@ def build(a):
         if not a.kill_shadow_out:
             raise SystemExit("--kill-shadow needs --kill-shadow-out")
         os.makedirs(a.kill_shadow_out, exist_ok=True)
-        sim.action.stack = ("G5KillShadowStackAction/G5KillShadowStack", {"Table": os.path.abspath(a.kill_shadow)})
+        sim.action.stack = ("G5KillShadowStackAction/G5KillShadowStack", {"Table": os.path.abspath(a.kill_shadow), "KillRank": a.kill_shadow_kill_rank})
         sim.action.event = ("G5KillShadowEventAction/G5KillShadowEvent", {"OutDir": os.path.abspath(a.kill_shadow_out), "Mark": a.kill_shadow_mark,
                                                                           "Window": a.readout_window or 25.0})
         sim.action.run = ("G5KillShadowRunAction/G5KillShadowRun", {})

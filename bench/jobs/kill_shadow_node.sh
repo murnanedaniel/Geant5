@@ -71,6 +71,26 @@ py="${S_PYTHON:-/global/common/software/nersc/pe/conda-envs/26.11.0/python-3.13/
 "$py" "$here/bench/gate/shadow_loss.py" "${specs[@]}" --json "$res/shadow_loss.json" > "$res/shadow_loss.txt" 2>&1 || stop "loss: $(tail -1 "$res/shadow_loss.txt")"
 cat "$res/shadow_loss.txt"
 first="${S_INPUTS%% *}"; f="${first%%:*}"; seed="${first##*:}"
+# Check of the marking against a real kill, on S_CHECK_EVENTS events of the first input: the rank R is the smallest at which the
+# diagnostic of that input loses at least S_CHECK_LOSS of the energy of a calorimeter, so that the loss stands above the noise.
+R="$("$py" - "$res/shadow_loss.json" "${specs[0]%%=*}" "${S_CHECK_LOSS:-0.03}" <<'EOF'
+import json, sys
+d = json.load(open(sys.argv[1]))[sys.argv[2]]["diagnostic_by_rank"]
+print(next((x["rank"] for x in d if max(x["energy"]) >= float(sys.argv[3])), d[-1]["rank"]))
+EOF
+)" || stop "no rank for the check"
+stamp "check of the marking at rank $R"
+nk=$((${S_CHECK_EVENTS:-64} / procs)); [ "$nk" -ge 1 ] || nk=1
+check=(--input "$f" --seed "$seed" --keep-output)
+shadowopt=("--steering-arg=--kill-shadow" "--steering-arg=$table")
+pool check_official "$nk" "${check[@]}" "${official[@]}"
+pool check_shadow "$nk" "${check[@]}" "${official[@]}" "${shadowopt[@]}" "--steering-arg=--kill-shadow-out" "--steering-arg=$scr/check_marks"
+pool check_kill "$nk" "${check[@]}" "${official[@]}" "${shadowopt[@]}" "--steering-arg=--kill-shadow-out" "--steering-arg=$scr/check_kill_out" \
+    "--steering-arg=--kill-shadow-mark" "--steering-arg=0" "--steering-arg=--kill-shadow-kill-rank" "--steering-arg=$R"
+for t in check_official check_kill; do inimage python3 "$here/bench/gate/kill_check.py" extract "$scr/$t" "$res/$t.json" > "$res/extract_$t.txt" 2>&1 || stop "extract $t: $(tail -1 "$res/extract_$t.txt")"; done
+rm -f "${scr:?}"/check_*/w*/edm4hep.root
+"$py" "$here/bench/gate/kill_check.py" compare "$res/check_official.json" "$res/check_kill.json" "$scr/check_marks" "$R" --json "$res/kill_check.json" > "$res/kill_check.txt" 2>&1; kc=$?
+cat "$res/kill_check.txt"; [ $kc = 0 ] || { stamp "the marking does NOT agree with the real kill"; bad=1; }
 pairs="${S_PAIRS:-3}"; timing=(--input "$f" --seed "$seed")
 for p in $(seq 1 "$pairs"); do
     pool "official_t$p" "$n" "${timing[@]}" "${official[@]}"

@@ -164,3 +164,21 @@ Full text: `reviews/invisible_model/astra.txt`. Astra read the code at 9537c3e o
 - The marking is exact for its proxies. For the official output it is close but different: the census uses the time and position at the end of the step, the readout the stored contribution time and the cell. The truth count is a proxy for the record. The 0.029% of decision 0012 was a shift of cell counts below threshold, a different quantity from lost energy.
 - The decision cost of 5 ns per lookup leaves out the features (region, transform, slab search). The census timing may subtract the end-of-track callback twice. In the table the bin of births inside a sensitive layer is merged with births below 0.5 mm.
 - Next: a frozen table at the stacking action in shadow mode (no kill), with the cell-level marking of the electron drop census (`Geant5DropCensus.cpp`), on 512 to 1024 fresh events, to measure the loss in cells, hits above threshold and truth, and the event-to-event scatter that sets how many events a gate needs.
+
+## Shadow run of a frozen table
+
+Astra's next step, agreed with the coordinator. The table and its thresholds are frozen on run 1187 only (`bench/gate/invisible_freeze.py`, job 63059582): the cells come from the even events, and the 0.01% and 0.03% points from the odd ones. Each cell needs at least 1000 tracks, and it is selected as a whole. Two scores compete per point: the invisible share of the subtree time, and the subtree time over the weighted loss. The frozen table is then applied once, with no change, to 512 fresh events of each of runs 1184 and 1185 (`bench/jobs/kill_shadow_node.sh`). This is the only test result. At the stacking action every new secondary gets the cell of the census records; the actions in `Geant5InvisibleCensus.cpp` (G5KillShadow) tag a selected track and its descendants, and kill nothing. The pools must be bit-identical to official ones.
+
+### What counts as lost
+
+The marking runs at the end of the event, before the readout window, and applies the window rule of `Geant5Readout.cpp` (retarded time of the stored contribution or hit and of the cell or hit position, 25 ns).
+
+- Calorimeters: per cell, the float sum of the contributions in the window, with and without those of tagged tracks. A cell is lost if all its contributions in the window are tagged. Energy, cells and cells above 50 keV (ECal) or 250 keV (HCal) are counted per calorimeter and per layer group of the physics gate (layer 1, 2 to 5, 6 to 10, 11 to 20, 21 and beyond).
+- Tracker and muon hits: a hit in the window is lost if its track is tagged.
+- Truth: a particle of the DDG4 record (after the particle handler has chosen what to keep, before the readout window) is lost if it was made by Geant4 (status SIM_CREATED), is not a primary, passes the window, and its Geant4 track (originalG4ID) is tagged. Primaries are never selected, since the decision only looks at secondaries. Generator entries (documentation lines, gluons, quarks) are not tracks, so no decision touches them. After DDG4 renumbers the record, the key of the particle map is not the Geant4 track id; a first version used the key and counted generator entries as lost.
+
+The census proxy of the curve above counted about 4,000 kept tracks per event. The real record holds about 14,000 particles per event, of which about 1,000 are generator entries; most of the rest are particles made in the calorimeters with a hit, which the proxy left out unless they also deposited in the window.
+
+A check against a real kill comes with the run: on 64 events of run 1184, the same table kills every new secondary whose cell has a rank of at most R (all supported cells are ranked by the score). R is the smallest rank at which the marking loses 3% of the energy of a calorimeter, so that the loss stands above the noise of a real kill. A kill changes the random numbers that follow, so the rest of the event is a new sample. The loss in the published output, official minus kill per event, must agree with the marked loss within 2 standard errors for the calorimeter energies, cells, tracker hits and simulated MCParticles. If it does not, the marking is wrong and the shadow numbers do not count.
+
+A curve over all thresholds of the rank is also written. It is a diagnostic chosen after seeing the data, not the result.

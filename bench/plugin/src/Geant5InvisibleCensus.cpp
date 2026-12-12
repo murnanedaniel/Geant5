@@ -432,6 +432,7 @@ namespace {
   std::string g_tablePath;
   int g_policies = 0;
   bool g_mark = true;
+  int g_killRank = -1;                                          // a check only: kill new secondaries whose rank is at most this
   double g_window = 25 * CLHEP::ns;
 
   void loadTable() {
@@ -499,13 +500,23 @@ namespace {
 namespace dd4hep::sim {
   class G5KillShadowStackAction : public Geant4StackingAction {
   public:
-    G5KillShadowStackAction(Geant4Context* c, const std::string& n) : Geant4StackingAction(c, n) { declareProperty("Table", g_tablePath); }
+    G5KillShadowStackAction(Geant4Context* c, const std::string& n) : Geant4StackingAction(c, n) {
+      declareProperty("Table", g_tablePath);
+      declareProperty("KillRank", g_killRank);
+    }
     TrackClassification classifyNewTrack(G4StackManager*, const G4Track* t) override {
       if (t->GetCurrentStepNumber() != 0) return TrackClassification();        // a suspended track keeps its tag
       loadTable();
       Shadow& s = shadow();
       const int id = t->GetTrackID(), parent = t->GetParentID();
       const int16_t up = parent > 0 ? s.rankOf(parent) : int16_t(-1);
+      if (g_killRank >= 0) {
+        // The check of the marking (docs/benchmarks/invisible_subtrees.md): kill what the diagnostic at rank KillRank would remove. A killed
+        // track has no descendants, so only its own rank counts.
+        if (parent <= 0) return TrackClassification();
+        const int16_t own = g_rank[cellOf(t, s)];
+        return own >= 0 && own <= g_killRank ? TrackClassification(fKill) : TrackClassification();
+      }
       if (g_mark) s.setRank(id, up);
       bool open = false;
       for (int k = 0; k < kPolicies; ++k) {
@@ -615,13 +626,17 @@ namespace dd4hep::sim {
         }
       }
       if (calos != 4) except("%d of the four calorimeter collections found", calos);
-      // The truth record before the readout window: particles keep the Geant4 track id. Those the window keeps are counted.
+      // The truth record before the readout window, after DDG4 renumbered it: generator particles first, then the simulated ones.
+      // A particle made by Geant4 (status SIM_CREATED) keeps its Geant4 track id in originalG4ID; the generator ones and the primaries are never selected. Those the window keeps are counted.
       long truth[1 + kPolicies] = {};
+      std::map<std::string, long> truthLost;                  // policy|pdg|reason bits of DDG4: why the record keeps what a policy removes
       if (auto* map = context()->event().extension<Geant4ParticleMap>(false)) {
-        for (const auto& [id, p] : map->particleMap) {
+        for (const auto& [pid, p] : map->particleMap) {
+          const int id = (p->status & G4PARTICLE_SIM_CREATED) && !(p->reason & G4PARTICLE_PRIMARY) ? p->originalG4ID : -1;
           if (retardedTime(float(p->time / CLHEP::ns), p->vsx / CLHEP::mm, p->vsy / CLHEP::mm, p->vsz / CLHEP::mm) > g_window / CLHEP::ns) continue;
           ++truth[0];
-          for (int k = 0; k < kPolicies; ++k) if (s.has(k, id)) ++truth[1 + k];
+          for (int k = 0; k < kPolicies; ++k)
+            if (s.has(k, id)) { ++truth[1 + k]; ++truthLost[std::to_string(k) + "|" + std::to_string(p->pdgID) + "|" + std::to_string(p->reason & 0xFFE)]; }
           if (const int16_t r = s.rankOf(id); r >= 0) byRank[r][9] += 1;
         }
       } else except("no truth record at the end of the event");
@@ -638,6 +653,10 @@ namespace dd4hep::sim {
         std::fprintf(s.out, "]");
       }
       for (const auto& [r, n] : s.rankTracks) byRank[r][10] += double(n);
+      std::fprintf(s.out, ", \"truth_lost\": {");
+      sep = "";
+      for (const auto& [key, n] : truthLost) { std::fprintf(s.out, "%s\"%s\": %ld", sep, key.c_str(), n); sep = ", "; }
+      std::fprintf(s.out, "}");
       std::fprintf(s.out, ", \"by_rank\": {");
       sep = "";
       for (const auto& [r, v] : byRank) {
