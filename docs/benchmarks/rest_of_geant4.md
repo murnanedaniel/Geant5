@@ -103,8 +103,18 @@ All pools ended with every worker at code 0, and every check of the method passe
 | X, node time | 25.4 | 25.6 | 25.5 | 39 (35 to 44) |
 | X, steady event loop | 23.0 | 23.3 | 23.1 | |
 
-O ran 2.0% above 83.6, at the edge of its range, on both nodes and in both orders. It uses the plugin rebuilt from this
-checkout. X is 0.30 of O on both nodes.
+O ran 2.0% above 83.6, at the edge of its range, on both nodes and in both orders. X is 0.30 of O on both nodes.
+
+The drift of O from 83.6 has three candidate causes. None was tested:
+
+| Candidate | What points to it |
+|---|---|
+| The plugin | The 83.6 run used the official plugin of commit 0386e72. This job built the plugin from main with the same stored profile. Since 0386e72 the electron manager, the code of the calorimeter e- and e+ step, changed in 549 lines (PR 132, census mode), and the bank and the EM settings changed too. The build gave 482 profile-mismatch warnings. Code that no longer matches its profile can be less well optimised, and it would slow O, which is mostly calorimeter EM, more than X. |
+| The nodes | The drop pools saw about 1% between two nodes in the same arm. Here both nodes gave 85.3 and 85.4, so a single slow node does not explain it. |
+| The date | Other jobs on the system share the file systems and the network. Workers read the input and write their output on the node, so this is the least likely. |
+
+Our hypothesis is the plugin. The test is one node running O with the official plugin and with the plugin rebuilt from main,
+side by side, in both orders.
 
 ### Where the time of X goes
 
@@ -165,6 +175,42 @@ If calorimeter EM went to GPUs, its steps, hits and truth go with it. The host w
 the cost of handing particles over and taking hits back. That is above the 8 node-ms target of the moonshot even with GPU time
 free. The calorimeter hadronic part alone, 15.0 node-ms, is above it too. A plan for 8 node-ms would also have to move or cut
 calorimeter hadronic transport, and its navigation and hadronic physics.
+
+### The GPU kill line again, with what showers cause
+
+The kill line of the [step ceiling](gpu_step_ceiling.md) used 46.5 node-ms, the time of the calorimeter EM steps alone. The
+showers with everything they cause take 59.8 node-ms (O minus X). Assumptions:
+
+- the GPU makes the calorimeter EM steps and their hits and contributions, so the 6.9 node-ms of event work outside stepping
+  that the showers cause go to the GPU too;
+- EM particles that showers send out of the calorimeters (0.35 M steps per event: 0.53 M EM steps outside the calorimeters in
+  the official cost map, 0.18 M in X) are either tracked on the GPU or handed back to the host;
+- handing particles over and hits back costs H node-ms, taken from the GPU budget; H was not measured;
+- the host keeps 25.5 node-ms per event.
+
+A 5 times gain on the shower part leaves a fifth of its 59.8 node-ms, 12.0 node-ms, for it. The rate it needs, in official Geant4 steps per second
+per A100, with hits included in the cost of a step:
+
+| GPU work per event | H = 0 | H = 2 node-ms | H = 4 node-ms |
+|---|---|---|---|
+| Calorimeter EM steps, 3.84 M (albedo handed back to the host) | 8.0 x 10^7 | 9.6 x 10^7 | 1.21 x 10^8 |
+| The same and the albedo, 4.19 M | 8.8 x 10^7 | 1.05 x 10^8 | 1.32 x 10^8 |
+| Times the Celeritas figure of 4.6 x 10^7, first row | 1.7 | 2.1 | 2.6 |
+| Times the Celeritas figure, second row | 1.9 | 2.3 | 2.9 |
+
+The Celeritas figure is an extrapolation to very large batches without hits and failed the physics gate ([GPU step
+ceiling](gpu_step_ceiling.md)). So even at H = 0, the work Celeritas did would have to run 1.7 times faster with hits added and
+the gate passed.
+
+What the whole node gains depends on whether the GPU part runs at the same time as the host part:
+
+| Case | Node-ms per event | Gain on 85.3 |
+|---|---|---|
+| GPU after the host, H = 0 | 25.5 + 12.0 = 37.5 | 2.3 |
+| GPU at the same time as the host, H = 0 | 25.5 | 3.3 |
+
+If albedo is handed back, the host also gets its steps back. That is about 5 node-ms more on the host, from the one-thread
+cost map: 0.77 s per event, scaled by the official node-ms per one-thread second. Both rows then rise by about 5 node-ms.
 
 ## Budget
 
