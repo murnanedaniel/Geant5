@@ -151,7 +151,17 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
                 bv=0; sed -n 's/^#bornvec //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && bv=1
                 # "#nostrip <labels>" keeps the symbols of madevent_mintMC in these builds, for a profile.
                 ns=0; sed -n 's/^#nostrip //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && ns=1
-                printf 'export G5_BORN_CACHE='"$bc"' G5_HELREUSE='"$hr"' G5_HELVEC='"$hv"' G5_BSFCOUNT='"$bs"' G5_BSFSHADOW='"$bh"' G5_NOSTRIP='"$ns"' G5_BORNVEC='"$bv"'; exec bash "%s" flags "%s" "%s" "%s"\n' "$gen/gen_build_process.sh" "$fd/base" \
+                # "#bsfcache <labels>" and "#bsfcacheshadow <labels>" apply bench/generation/bsf/cache_patch.py (cache of
+                # repeated colour-linked Born calls), in cache or in shadow mode.
+                bk=0; sed -n 's/^#bsfcache //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && bk=cache
+                sed -n 's/^#bsfcacheshadow //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && bk=shadow
+                # "#bsfcachev" and "#bsfcachevshadow": the same with the version number of SAVEAMP (bsf/saveamp_version.py).
+                sed -n 's/^#bsfcachev //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && bk=vcache
+                sed -n 's/^#bsfcachevshadow //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && bk=vshadow
+                # "#bsfcachee" and "#bsfcacheeshadow": the version advances only when SAVEAMP changes (saveamp_version.py --end).
+                sed -n 's/^#bsfcachee //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && bk=ecache
+                sed -n 's/^#bsfcacheeshadow //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && bk=eshadow
+                printf 'export G5_BORN_CACHE='"$bc"' G5_HELREUSE='"$hr"' G5_HELVEC='"$hv"' G5_BSFCOUNT='"$bs"' G5_BSFSHADOW='"$bh"' G5_NOSTRIP='"$ns"' G5_BORNVEC='"$bv"' G5_BSFCACHE='"$bk"'; exec bash "%s" flags "%s" "%s" "%s"\n' "$gen/gen_build_process.sh" "$fd/base" \
                     "$fd/$label.tgz" "$rest" > "$fd/$label.sh"
                 ( cd "$fd" && G5_G4DATA=/tmp G5_MOUNTS="$fd" "$repo/stack/run_in_image.sh" bash "$fd/$label.sh" ) \
                     > "$res/$label.log" 2>&1 < /dev/null

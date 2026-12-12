@@ -167,6 +167,11 @@ flags)
         bss=$(python3 "$here/bsf/shadow_patch.py" madgraph_process) || { mark "bsf shadow check not applied"; exit 1; }
         mark "$bss"
     fi
+    # G5_BSFCACHE=cache|shadow applies bsf/cache_patch.py (repeated colour-linked Born calls, generation_colour_born.md).
+    if [ "${G5_BSFCACHE:-0}" != 0 ]; then
+        bkc=$(python3 "$here/bsf/cache_patch.py" madgraph_process "$G5_BSFCACHE") || { mark "bsf cache not applied"; exit 1; }
+        mark "$bkc"
+    fi
     n0=$(ls madgraph_process/SubProcesses/P*/GF*/mint_grids | wc -l)
     # make does not rebuild an object when only the flags change: remove what was compiled in the process. The
     # two copied loop libraries stay.

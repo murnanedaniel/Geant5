@@ -22,7 +22,7 @@ its own slot of BORNS from zero. The script adds:
 Mode, from the environment variable G5BV_MODE, read once per process:
   vec (default), scalar, check (both paths on the same state; the scalar result is kept; every output compared bit for
   bit), time (blocks of G5BV_BLOCK points alternate between the two paths, each timed with CPU_TIME).
-Counters go to g5bv_<pid>_log.txt in the channel directory every 500 points that reach the new code.
+Counters go to g5bv_<pid>_log.txt in the channel directory every 100 points that reach the new code.
 The script refuses code it does not recognise."""
 import os, re, sys
 here = os.path.dirname(os.path.abspath(__file__))
@@ -531,7 +531,7 @@ new = """\
           G5V_NS=G5V_NS+1
         ENDIF
       ENDIF
-      IF (G5V_USE .AND. MOD(G5V_PTS,500).EQ.0) CALL G5BV_LOG(G5V_MODE,
+      IF (G5V_USE .AND. MOD(G5V_PTS,100).EQ.0) CALL G5BV_LOG(G5V_MODE,
      $  G5V_PTS,G5V_NCHK,G5V_NDIF,G5V_NDIFK,G5V_NV,G5V_TV,G5V_NS,G5V_TS)""" % {
     "VEC": "\n".join(vec_loop), "LOOP": "\n".join(loop)}
 so_decls = """\
