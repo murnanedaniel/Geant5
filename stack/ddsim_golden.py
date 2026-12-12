@@ -91,9 +91,13 @@ def parse_args(argv=None):
                          "(docs/benchmarks/bertini_capture.md). Needs libGeant5Cascade in G5_PLUGIN_PATH")
     ap.add_argument("--zero-field-study", default=None, metavar="EVERY,MAX",
                     help="study: compare a shortened field integration in zero field with the stock one, record and replay (X34)")
-    ap.add_argument("--electron-manager", choices=["lean", "stock", "shadow"], default=None,
+    ap.add_argument("--electron-manager", choices=["lean", "stock", "shadow", "census", "direct"], default=None,
                     help="e- and e+ with the step loop of G5ElectronManagerPhysics of bench/plugin (docs/ideas.md, X25); "
-                         "stock is a test: the same manager with the step of Geant4")
+                         "stock is a test: the same manager with the step of Geant4; direct is lean with calls by class in the e- steps that pass its guards "
+                         "(docs/benchmarks/step_parts.md)")
+    ap.add_argument("--electron-programmes", default=None, metavar="DIR",
+                    help="with --electron-manager census: count recurring step sequences of e- and e+ and time the parts of a step; changes "
+                         "nothing (docs/benchmarks/shower_programmes.md)")
     ap.add_argument("--electron-trace", default=None, metavar="DIR",
                     help="test of --electron-manager: write length, safety, next volume and a hash of the state for every step")
     ap.add_argument("--range-census", default=None, metavar="DIR",
@@ -370,12 +374,17 @@ def build(a):
         sim.physics.setupUserPhysics(setup_slab_walk)
     if a.electron_trace and not a.electron_manager:
         raise SystemExit("--electron-trace needs --electron-manager")
+    if a.electron_programmes and a.electron_manager != "census":
+        raise SystemExit("--electron-programmes needs --electron-manager census")
     if a.electron_manager:
         if a.hepem:
             raise SystemExit("--electron-manager and --hepem both replace the tracking of e- and e+")
         if a.electron_trace:
             os.makedirs(a.electron_trace, exist_ok=True)
-        benchlib.g5_electron_manager({"stock": 0, "lean": 1, "shadow": 2}[a.electron_manager], a.electron_trace.encode() if a.electron_trace else None)
+        if a.electron_programmes:
+            os.makedirs(a.electron_programmes, exist_ok=True)
+            benchlib.g5_electron_programmes(os.path.abspath(a.electron_programmes).encode())
+        benchlib.g5_electron_manager({"stock": 0, "lean": 1, "shadow": 2, "census": 3, "direct": 4}[a.electron_manager], a.electron_trace.encode() if a.electron_trace else None)
 
         def setup_electron_manager(kernel):
             from DDG4 import PhysicsList

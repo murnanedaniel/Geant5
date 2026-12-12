@@ -1,0 +1,50 @@
+
+all e+-: 545006218 steps, 570 paths, mean 7997 ticks per step
+ 1  16.1% ticks (cum  16.1%)  19.2% steps   6721 ticks/step  e- ECal Along msc 0x30 alive
+ 2  12.9% ticks (cum  29.0%)  15.5% steps   6626 ticks/step  e- other Along msc 0x30 alive
+ 3   7.4% ticks (cum  36.3%)   6.3% steps   9306 ticks/step  e- ECal Geom Transportation 0x30 boundary alive
+ 4   5.5% ticks (cum  41.9%)   4.3% steps  10309 ticks/step  e- ECal Along msc 0x33 alive
+ 5   4.2% ticks (cum  46.1%)   6.8% steps   4966 ticks/step  e- other Along eIoni 0x30 end first
+ 6   4.0% ticks (cum  50.1%)   3.3% steps   9679 ticks/step  e+ ECal Geom Transportation 0x70 boundary alive
+ 7   3.9% ticks (cum  54.0%)   1.9% steps  16492 ticks/step  e- other Geom Transportation 0x30 boundary alive
+ 8   3.9% ticks (cum  57.9%)   3.5% steps   9016 ticks/step  e- other Post eBrem 0x30 sec alive
+ 9   3.8% ticks (cum  61.7%)   4.3% steps   7043 ticks/step  e+ other Along msc 0x70 alive
+10   3.1% ticks (cum  64.8%)   3.5% steps   7144 ticks/step  e+ ECal Along msc 0x70 alive
+11   2.8% ticks (cum  67.6%)   0.8% steps  29385 ticks/step  e- other Post eIoni 0x30 sec alive
+12   2.7% ticks (cum  70.4%)   2.3% steps   9550 ticks/step  e+ other Post eBrem 0x70 sec alive
+13   1.8% ticks (cum  72.2%)   1.0% steps  14585 ticks/step  e- ECal Geom Transportation 0x33 boundary alive
+14   1.7% ticks (cum  73.9%)   1.7% steps   8134 ticks/step  e- other Along msc 0x30 alive first
+15   1.6% ticks (cum  75.5%)   0.9% steps  15259 ticks/step  e- other Along eIoni 0x30 alive
+top 10 paths by ticks: 64.8% of ticks; by steps: 70.1% of steps
+top 20 paths by ticks: 82.2% of ticks; by steps: 85.6% of steps
+top 50 paths by ticks: 95.0% of ticks; by steps: 96.3% of steps
+top 100 paths by ticks: 99.1% of ticks; by steps: 99.4% of steps
+
+e+- in the calorimeters: 283680561 steps, 412 paths, mean 7924 ticks per step
+ 1  31.3% ticks (cum  31.3%)  36.9% steps   6721 ticks/step  e- ECal Along msc 0x30 alive
+ 2  14.3% ticks (cum  45.5%)  12.1% steps   9306 ticks/step  e- ECal Geom Transportation 0x30 boundary alive
+ 3  10.7% ticks (cum  56.2%)   8.2% steps  10309 ticks/step  e- ECal Along msc 0x33 alive
+ 4   7.8% ticks (cum  64.0%)   6.4% steps   9679 ticks/step  e+ ECal Geom Transportation 0x70 boundary alive
+ 5   6.0% ticks (cum  70.0%)   6.7% steps   7144 ticks/step  e+ ECal Along msc 0x70 alive
+ 6   3.5% ticks (cum  73.5%)   1.9% steps  14585 ticks/step  e- ECal Geom Transportation 0x33 boundary alive
+ 7   2.8% ticks (cum  76.3%)   5.6% steps   3893 ticks/step  e- HCal Along eIoni 0x30 end first
+ 8   2.2% ticks (cum  78.5%)   1.1% steps  16340 ticks/step  e+ ECal Geom Transportation 0x73 boundary alive
+ 9   2.0% ticks (cum  80.5%)   1.4% steps  10978 ticks/step  e+ ECal Along msc 0x73 alive
+10   1.8% ticks (cum  82.3%)   1.7% steps   8288 ticks/step  e- ECal Along msc 0x30 alive first
+11   1.6% ticks (cum  83.9%)   3.3% steps   3968 ticks/step  e- ECal Along eIoni 0x30 end first
+12   1.3% ticks (cum  85.2%)   1.1% steps   9660 ticks/step  e- ECal Post eBrem 0x30 sec alive
+13   1.1% ticks (cum  86.3%)   1.2% steps   6951 ticks/step  e- HCal Along msc 0x30 alive
+14   0.9% ticks (cum  87.2%)   2.3% steps   3159 ticks/step  e- ECal Along eIoni 0x30 end
+15   0.9% ticks (cum  88.1%)   0.6% steps  10883 ticks/step  e- ECal Geom Transportation 0x3c boundary alive >100MeV
+top 10 paths by ticks: 82.3% of ticks; by steps: 85.1% of steps
+top 20 paths by ticks: 91.7% of ticks; by steps: 93.4% of steps
+top 50 paths by ticks: 98.2% of ticks; by steps: 98.7% of steps
+top 100 paths by ticks: 99.7% of ticks; by steps: 99.8% of steps
+
+margins (relative; bins: fraction of the log-energy bin width in units of ln E)
+competition  n=534938260 exact=0.00e+00  <1e-12 2.09e-07  <1e-9 2.09e-07  <1e-6 4.60e-07  <1e-5 2.87e-06  <1e-4 2.78e-05  <1e-3 2.75e-04  <1e-2 0.003
+safety       n=545006218 exact=0.00e+00  <1e-12 2.06e-07  <1e-9 2.07e-07  <1e-6 7.82e-07  <1e-5 6.18e-06  <1e-4 5.83e-05  <1e-3 5.77e-04  <1e-2 0.006
+geometry     n=85565813 exact=0.00e+00  <1e-12 2.55e-02  <1e-9 2.55e-02  <1e-6 2.55e-02  <1e-5 2.55e-02  <1e-4 2.55e-02  <1e-3 2.59e-02  <1e-2 0.029
+bin_before   n=545006218 exact=0.00e+00  <1e-12 0.00e+00  <1e-9 5.50e-09  <1e-6 5.71e-06  <1e-5 5.98e-05  <1e-4 6.02e-04  <1e-3 6.02e-03  <1e-2 0.060
+bin_after    n=445289590 exact=0.00e+00  <1e-12 0.00e+00  <1e-9 6.74e-09  <1e-6 5.79e-06  <1e-5 6.04e-05  <1e-4 6.07e-04  <1e-3 6.07e-03  <1e-2 0.061
+single proposal (no competition) 10067958, geometry margin not known (navigator called, not limited) 747504

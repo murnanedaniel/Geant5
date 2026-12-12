@@ -1,0 +1,11 @@
+128 files, 3062780 distinct sequences, 32 train and 32 test events
+official 967.98 node-ms, event loop 479.40; 4453 ticks per lean step, read 58
+lean_steps_share_of_loop_train: 45.20%
+calo_4_16_share_of_loop_train: 34.45%
+recurring_share_of_loop_train: 24.58%
+test_seen_share_of_loop: 24.66%
+test_seen_10_share_of_loop: 17.63%
+distinct recurring sequences 282150, for 50% of their time 5318, for 90% 132458
+parts of a lean step: discrete step lengths 8.7%, continuous step lengths and geometry 33.3%, continuous changes 40.3%, relocation 5.5%, discrete change 4.2%, rest 7.9%
+check 42.0%, computed again 44.6%, could be left out 13.4%
+bound: 3.30% of the event loop, 15.81 node-ms per event
