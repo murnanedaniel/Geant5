@@ -354,3 +354,13 @@ The scripts use the event count of job 63087865.
 Step A used 1.3525 node-hours from Slurm elapsed time, including the failed and superseded jobs
 in the table. The account includes any short diagnostic or build that ran inside the same allocation.
 The separate shower smoke allocations are outside this total.
+
+## Independent review and repeat plan
+
+Review of 5dd3c7d6 found two faults. At rest the kernel read a previous or uninitialized output
+energy, and the calibration and validation jobs reused a seed with overlapping local event IDs.
+I withdraw the original timing and comparisons pending the repeat. I expect the same decision
+on cost and on the tungsten true length. Use the same timing inputs and a new calibration record
+with seed 93001 for the deciles. Validation keeps seed 3001. Use the pinned electron rest mass and
+check two photons back to back at rest with hostile initial output values. Keep the original
+interval rules, partitions and event sets.

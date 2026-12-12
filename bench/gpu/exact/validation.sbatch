@@ -12,5 +12,5 @@ umask 007
 ulimit -c 0
 A=/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra
 cd "$A/wt"
-export FIRST_EVENT=16 RECORD_EVENTS=112 TABLE_JOB=${1:?calibration job}
+export CPU_SEED=3001 FIRST_EVENT=16 RECORD_EVENTS=112 TABLE_JOB=${1:?calibration job}
 srun -N1 -n1 -c256 --cpu-bind=none bash bench/gpu/exact/record.sh "$A"

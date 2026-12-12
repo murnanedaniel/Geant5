@@ -73,7 +73,7 @@ pool() {
   shift 4
   stamp "$tag"
   inimage python3 bench/bench.py throughput --result "$O/$tag.json" --out-dir "$O/$tag" --procs "$count" --threads "$threads" \
-    --events-per-proc "$events" --pin compact --same-events --first-event "$first" --seed 3001 --keep-output --input "$G5_INPUT" \
+    --events-per-proc "$events" --pin compact --same-events --first-event "$first" --seed "${CPU_SEED:-93001}" --keep-output --input "$G5_INPUT" \
     --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on \
     --late-limit 25.5 --readout-window 25 --steering-arg=--late-finish --steering-arg=hit \
     --steering-arg=--constant-field --steering-arg=on --steering-arg=--ui --steering-arg=/run/eventModulo~1 \
