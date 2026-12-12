@@ -1,5 +1,8 @@
 // Read the placed Geant4 geometry after the production regions have been set up.
 #include "scoring.hh"
+#ifdef G5_LIVE
+#include "bridge.hh"
+#endif
 #include <G4Electron.hh>
 #include <G4Track.hh>
 #include <G4UserLimits.hh>
@@ -194,6 +197,9 @@ struct Exporter {
     node.firstChild=int(nodes.size());
     node.children=int(lv->GetNoDaughters());
     nodes[index]=node;
+#ifdef G5_LIVE
+    registerPath(index,history);
+#endif
     nodes.resize(nodes.size()+node.children);
     for (int i=0;i<node.children;++i) {
       auto* child=lv->GetDaughter(i);
@@ -214,6 +220,11 @@ struct Exporter {
     for (int i=0;i<6;++i)
       if (!regions[i]) throw std::runtime_error("missing calorimeter region");
     if (sensitive==0) throw std::runtime_error("missing readout");
+#ifdef G5_LIVE
+    if (unknown) throw std::runtime_error("unsupported placement");
+    attach(nodes,faces);
+    return;
+#endif
     double tolerance=G4GeometryTolerance::GetInstance()->GetSurfaceTolerance();
     Header header{magic,int(nodes.size()),int(roots.size()),int(faces.size()),tolerance};
     std::ofstream stream(file,std::ios::binary);

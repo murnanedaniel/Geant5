@@ -1,5 +1,6 @@
 #pragma once
 #include "scoring.hh"
+#include "loss.hh"
 
 namespace shower {
 // The root is the first EM track of the tree. An excursion through the host
@@ -11,6 +12,7 @@ struct Particle {
   int placement;
   std::uint64_t step, nextRandomBlock;
   double depth[5];
+  Bound cache[2];
   double rangeAtEntry, rangeFactor, minimum;
   bool boundary, firstScatter, atRest;
 };
@@ -41,6 +43,8 @@ struct Outcome {
   int count;
   double deposit, dropped, restFromMatter, restToMatter;
   int process, draws;
+  double path, geometric;
+  bool walked;
   Transfer transfer;
   int atom, shell;
   double vacancyEnergy;

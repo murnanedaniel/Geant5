@@ -36,7 +36,7 @@ __global__ void transportStep(Models models,const Particle* tracks,int size,Outc
     const auto& v=models.geometry.nodes[input.placement];
     Step step{input.id,outcome.next.step,input.position,outcome.next.position,
               outcome.next.timeNs,outcome.deposit};
-    scores[index]=score(v,step,contributions[index]);
+    if (contributions) scores[index]=score(v,step,contributions[index]);
     if (scores[index]==Score::invalid) outcome.transfer=Transfer::invalid;
     auto b=balance(input,outcome);
     errors[index]=b.error();

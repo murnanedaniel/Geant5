@@ -77,6 +77,12 @@ __device__ double remaining(const Input& s,int k,G4HepEmRandomEngine& r) {
   if (s.left[k]<0) return -log(r.flat());
   return fmax(0.,s.left[k] - (s.mfp[k]>0 ? s.previous/s.mfp[k] : 0));
 }
+// Standalone record replay uses its own step proposal. Live navigation
+// supplies a material-specific overload with persistent bounds.
+__device__ inline void proposal(Tables&,const Placement&,G4HepEmElectronTrack&) {}
+__device__ inline bool rejected(Tables& tab,const Placement&,G4HepEmTrack* t,double u) {
+  return EM::CheckDelta(&tab.data,t,u);
+}
 template<class Volume>
 __device__ void collide(Tables& tab, const Input& s,const Volume& p, int mc,
                         G4HepEmTrack* t, Result& y, G4HepEmRandomEngine& r, const Row* table) {
@@ -85,7 +91,7 @@ __device__ void collide(Tables& tab, const Input& s,const Volume& p, int mc,
   const double energy = y.energy;
   const bool electron = s.pdg==11;
   const auto& cuts = tab.data.fTheMatCutData->fMatCutData[mc];
-  if (k<4 && EM::CheckDelta(&tab.data,t,r.flat())) { y.process = -4; return; }
+  if (k<4 && rejected(tab,p,t,r.flat())) { y.process = -4; return; }
   if (k==2) {
     annihilate(y,s,r);
   } else if (k==4) {
@@ -177,6 +183,7 @@ __device__ void advanceCharged(Tables& tab,const Volume& p,const Input& s,Result
     for (int j=0;j<4;++j)
       t->SetNumIALeft((j==2 && s.pdg==11) || (j==3 && !high) ? 1.e20 : remaining(s,j,r),j);
     EM::HowFarToDiscreteInteraction(&tab.data,&tab.params,&state);
+    proposal(tab,p,state);
     auto* rows = tab.rows + grid*(p.couple + (s.pdg<0 ? tab.couples : 0));
     Mixed w{};
     double proposed = state.GetPStepLength();
@@ -237,7 +244,7 @@ __device__ void advanceCharged(Tables& tab,const Volume& p,const Input& s,Result
     y.energy = t->GetEKin();
     y.deposit = t->GetEnergyDeposit();
     y.volume = relocate(s,crossed);
-    if (y.energy>0 && y.process>=0) collide(tab,s,p,mc,t,y,r,rows);
+    if (y.energy>0 && y.process>=0 && y.process<5) collide(tab,s,p,mc,t,y,r,rows);
     if (y.energy<=0 && !y.stopped) y.stopped = s.pdg==11 ? 1 : 2;
   }
   if (y.process==3 && y.energy>0) y.stopped = 3; // boundary to hadronic transport
