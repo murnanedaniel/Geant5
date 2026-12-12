@@ -126,11 +126,14 @@ Results are in `results/generation-colour-born-2026-12-12/shadow/` (`shadow.txt`
 | `G` different but the result the same | 0 |
 | `NFKSPROCESS` different | 10,275,838 |
 
-- In these runs a repeated call gave the same outputs exactly when `G` was the same. The 4,901 calls with a different
-  `G` all gave different outputs.
-- A different `NFKSPROCESS` didn't change the outputs here. It selects the helicity filter `GOODHEL` and the factor
-  `IDEN`, and for the FKS configurations that share a Born point these agreed in all repeated calls. This is what the
-  runs show; I have not checked it in the code.
+- The counters are separate, so the table supports less than a joint count would. The result `WGT_COL` was
+  counted different exactly when `G` was different (the counter of the third row is 0, and both counts are 4,901).
+  `AMP_SPLIT_CNT` is counted in the same 4,901 together with the result; the job did not record how often it differed
+  on its own.
+- The counters do not show how the 10,275,838 calls with a different `NFKSPROCESS` overlap with the 4,901 different
+  outputs. `NFKSPROCESS` selects the helicity filter `GOODHEL` and the factor `IDEN`, which the job did not compare.
+  At most 4,901 of these calls gave a different output, so at least 10,270,937 gave the same output with another FKS
+  configuration.
 
 The same run measured CPU time with `CPU_TIME`. The counter files cover 90% of the CPU of the node.
 
@@ -147,7 +150,10 @@ events each against 2,000 in job 63076939, so the mix of channels differs a litt
 
 ## A cache of repeated calls
 
-This is a design; nothing is built. If the 1.2 node-ms of repeated calls were wanted on their own, the cache would sit in `SBORN_SF`:
+This was the design at the time of the screen. The coordinator has since approved a build, on the branch
+`wp3/generation-bsf-cache` (`docs/benchmarks/generation_born_cache.md`). That build keys on the inputs of the routine
+directly, the saved amplitudes `SAVEAMP` included, rather than on `G`, and it adds the split-order filter
+`KEEP_ORDER_CNT`, which the routine also reads (as the second review noted). The cache would sit in `SBORN_SF`:
 
 1. One entry per routine `SB_SF_kkk`. The key holds the Born momenta, `G`, `IDEN` and the helicity filter
    `GOODHEL(:,NFKSPROCESS)`, all compared bit for bit. The key uses the filter itself, not `NFKSPROCESS`, because 78%
