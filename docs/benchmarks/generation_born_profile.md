@@ -102,9 +102,9 @@ The shares agree within 1.6 points. The Born task group is 49.9% of the samples 
 
 25.4% of the samples, 4.7 node-ms per event, are the Born matrix element under `include_multichannel_enhance`. That
 routine (`fks_singular.f`) calls `SBORN` on the Born momenta. Of the result it uses only the squared amplitudes of
-the single diagrams: the weight of the integration channel is `AMP2(channel) / sum of AMP2` over the Born diagrams.
-`driver_mintMC.f` calls it once for the n-body point (mode 1) and then, for each FKS configuration in the loop, before the
-MC subtraction terms (mode 4), the counterterms (mode 3) and the real emission (mode 2). Each call follows its own
+the single diagrams: the weight of the integration channel is the squared amplitude of the channel's diagram over the
+sum for all Born diagrams. `driver_mintMC.f` calls it once for the n-body point and then, for each FKS configuration in
+the loop, before the MC subtraction terms, the counterterms and the real emission. Each call follows its own
 `set_alphaS`, with the scale of the counterterm momenta or of the real-emission momenta.
 
 The Born cache (`gen_born_cache.py`) keeps two entries, keyed on the momenta, the strong coupling and the FKS
