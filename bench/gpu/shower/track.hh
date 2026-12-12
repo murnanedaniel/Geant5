@@ -53,7 +53,7 @@ struct Balance {
   }
 };
 SHOWER_HD inline double rest(int pdg) {
-  return pdg==11 || pdg==-11 ? 0.51099895 : 0.;
+  return pdg==11 || pdg==-11 ? exact::electronMassMeV : 0.;
 }
 SHOWER_HD inline Balance balance(const Particle& track, const Outcome& step) {
   Balance b{};

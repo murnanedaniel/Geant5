@@ -3,7 +3,7 @@ set -euo pipefail
 A=$1
 D=$PWD/bench/gpu/exact
 H=$(realpath "$A/../../wp4/src/g4hepem/G4HepEm")
-O=$A/build-$SLURM_JOB_ID
+O=$A/build-$SLURM_JOB_ID${G5_BUILD_LABEL:+-$G5_BUILD_LABEL}
 mkdir -p "$O/tmp"
 git rev-parse HEAD > "$O/version"
 git -C "$H" rev-parse HEAD >> "$O/version"
