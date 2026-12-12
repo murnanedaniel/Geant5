@@ -1,0 +1,11 @@
+# The official generation (docs/hill_climb.md): the process of ttbar_fxfx_pr9_ninja.tgz built on the node with
+# -O3 -march=znver3 -ffp-contract=off, the Born copies (#borncache) and helicity reuse A in the real emission (#helreuse),
+# then 24 runs of 17,500 events side by side. One node; for more nodes repeat the lines with node index 1, 2, ... and
+# other seeds.
+0 900 flags official -O3 -march=znver3 -ffp-contract=off
+0 5400 pack official24_n0 24 16 17500 89000003 600 50 1 24
+#borncache official
+#helreuse official
+#tarball official $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball official24_n0 $G5_FLAGS_DIR/official.tgz
+#summarise official24_n0

@@ -173,7 +173,7 @@ The 3.3% above is for 3.5.17 with grids at accuracy 0.003. The official figure o
 
 - The setup of job 62992446: `ttbar_fxfx_pr9_ninja.tgz`, built in the job with `-O3 -march=znver3 -ffp-contract=off` and the Born copies, 24 runs of 17,500 events per pack. The build with A also runs `apply_helreuse.py` (plan line `#helreuse`) before the compilation.
 - The seeds of job 62992446, the same on a node for both builds and the packs in opposite order on the two nodes. So the packs without A should also repeat the events of that job.
-- The LHE files of all 48 runs are kept and compared as printed, with `gen_identical.py` as for job 62992446.
+- The LHE files of all 48 runs are kept and compared as printed. The plan named `gen_identical.py`, as for job 62992446; the comparison made is `cmp` of the whole decompressed files (see the result).
 
 A build of one subprocess (`P0_gg_ttxgg`) with and without A through the same build step on the login node passed before the submission (`official359/build_test.txt`). One job of channel 62 with 20 events wrote the same events with both builds. Its time for the real emission fell by 15%, and its total time by 8%; this is one expensive channel on a shared login node, so the prediction below stays as written before.
 
