@@ -279,6 +279,13 @@ def to_v2(t, pos):
     return pa.Table.from_arrays([c.cast(typ) for c, (_, typ) in zip(cols, STORED_SCHEMA)], schema=stored)
 
 
+def _no_repeated_keys(schema):
+    """pyarrow's dict of schema metadata keeps only the first value of a repeated key; refuse such schemas."""
+    meta = schema.metadata
+    if meta and schema.serialize() != schema.with_metadata(meta).serialize():
+        raise Unsupported("repeated keys in the file metadata")
+
+
 def _b64(b):
     try:
         return base64.b64decode(b, validate=True)
@@ -312,8 +319,7 @@ def from_v2(s, pos):
     """Stored table -> published calo_cells table, with the published schema and metadata."""
     pos = _positions(pos)
     meta = s.schema.metadata or {}
-    if meta and s.schema.serialize() != s.schema.with_metadata(meta).serialize():
-        raise Unsupported("repeated keys in the file metadata")        # pyarrow's dict keeps only the first of each key
+    _no_repeated_keys(s.schema)
     if set(meta) - {KEY, KEY_POS}:
         raise Unsupported("file metadata keys other than those the writer sets: %s" % sorted(set(meta) - {KEY, KEY_POS}))
     if KEY not in meta or KEY_POS not in meta:
@@ -397,6 +403,7 @@ def read_calo_cells(path, positions, columns=None):
     pf = pq.ParquetFile(path)
     t = pf.read()
     footer = pf.metadata.metadata or {}
+    _no_repeated_keys(pf.schema_arrow)
     # the table's schema metadata, the Arrow schema stored in the footer and the footer's own entries must agree
     if pf.schema_arrow.metadata != t.schema.metadata or set(footer) - {b"ARROW:schema", KEY, KEY_POS} \
             or any(footer.get(k) != (t.schema.metadata or {}).get(k) for k in (KEY, KEY_POS)):

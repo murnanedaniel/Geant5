@@ -290,6 +290,11 @@ pf_ = pq.ParquetFile(bad_path)
 check("test setup: the extra key is seen through schema_arrow only", b"extra" in (pf_.schema_arrow.metadata or {}) and b"extra" not in (pf_.read().schema.metadata or {}),
       str(sorted(pf_.schema_arrow.metadata or {})))
 check("reader refuses: ARROW:schema and footer metadata disagree", raises(lambda: v2.read_calo_cells(bad_path, POS)))
+sd = s1.replace_schema_metadata(pa.KeyValueMetadata([*m1.items(), (v2.KEY_POS, b"wrong")]))
+dup_path = os.path.join(D, "footer_dup.parquet")
+w = pq.ParquetWriter(dup_path, s1.schema, store_schema=False)
+w.write_table(s1); w.add_key_value_metadata({**m1, b"ARROW:schema": base64.b64encode(sd.schema.serialize().to_pybytes())}); w.close()
+check("reader refuses: a repeated hash key inside ARROW:schema only", raises(lambda: v2.read_calo_cells(dup_path, POS)))
 check("reader refuses: null in a field the published schema declares not nullable", raises(lambda: v2.from_v2(snn, POS)))
 check("reader: two one-cell events unchanged", same(two, v2.from_v2(s2, POS)))
 ob = lambda x: v2._ordered(np.array([x], np.float32).view(np.uint32))[0]
