@@ -4,6 +4,8 @@ WP9, measured on 2026-12-11 (job 63036784). Go to a prototype. In the slab walk,
 
 Where the code is: the code measured on this page is at the tag `stop/slab-jump` (8f11005). On main `Geant5SlabWalk.cpp` is main's own, without the profile and the jump. `--slab-walk-profile` and `--slab-walk-jump` exit with a message when the plugin lacks them, so the job scripts of this page stop at their first pool with those options. The fence measurement `bench/micro/tsc_fence.cpp` is not part of the plugin and stays. To repeat a measurement of the walk, check out the tag.
 
+With both STOP records taken out of the build, the plugin of main (7400c9a) and of main with PRs 123 and 124 merged (4a87fd8, merged locally) were built from the same source path and build directory, with the official flags and the stored pgo3 profile. The two libraries are equal byte for byte (`results/stop-records-plugin-2026-12-12/`). The object files differ only because each compile with link-time optimisation names its sections with a new random hash.
+
 Idea 9 of the moonshot list of Astra 6.3: extend the [slab walk](integrate_out.md#the-slab-walk) so that a photon or a neutron finds the slab of its next interaction without asking its processes in every slab on the way.
 
 ## What the walk does today
