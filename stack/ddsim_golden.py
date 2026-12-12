@@ -78,6 +78,12 @@ def parse_args(argv=None):
                          "predicted and compared with the stock run (shadow), track starts shifted by a rounding error (nudge)")
     ap.add_argument("--slab-walk-log", default=None, metavar="DIR",
                     help="test of --slab-walk: write every interaction point and the state of the random engine")
+    ap.add_argument("--slab-walk-profile", choices=["time", "exact"], default=None,
+                    help="test of --slab-walk: predict every call of a process in a walk from an earlier slab of the same material and "
+                         "time the calls (time) or compare the random engine too (exact); changes nothing (docs/benchmarks/slab_jump.md)")
+    ap.add_argument("--slab-walk-jump", action="store_true",
+                    help="with --slab-walk: photons replace the step-length calls in a walk by their arithmetic where the material was met "
+                         "earlier in the walk (docs/benchmarks/slab_jump.md)")
     ap.add_argument("--slab-check", default=None, metavar="REGION",
                     help="test: are the staves of the regions that start with this name stacks of slabs that the walk could cross (X28)")
     ap.add_argument("--zero-field", choices=["on", "check"], default=None,
@@ -369,13 +375,24 @@ def build(a):
         benchlib = ctypes.CDLL("libGeant5Bench.so", mode=ctypes.RTLD_GLOBAL)
         if a.profile_time:
             benchlib.g5_bench_time_profile(1)
-    if (a.slab_walk_mode != "walk" or a.slab_walk_log) and not a.slab_walk:
-        raise SystemExit("--slab-walk-mode and --slab-walk-log need --slab-walk")
+    if (a.slab_walk_mode != "walk" or a.slab_walk_log or a.slab_walk_profile) and not a.slab_walk:
+        raise SystemExit("--slab-walk-mode, --slab-walk-log and --slab-walk-profile need --slab-walk")
+    if a.slab_walk_jump and (not a.slab_walk or a.slab_walk_mode != "walk" or a.slab_walk_profile or a.slab_walk_log):
+        raise SystemExit("--slab-walk-jump needs --slab-walk in mode walk, without --slab-walk-profile or --slab-walk-log")
+    if a.slab_walk_profile and a.slab_walk_mode != "walk":
+        raise SystemExit("--slab-walk-profile needs --slab-walk-mode walk")
     if a.slab_walk:
         if a.late_defer:
             raise SystemExit("--slab-walk stops the walk at the window; --late-defer is not supported with it")
         if a.slab_walk_log:
             os.makedirs(a.slab_walk_log, exist_ok=True)
+        if (a.slab_walk_jump or a.slab_walk_profile) and not hasattr(benchlib, "g5_slab_walk_jump"):
+            raise SystemExit("--slab-walk-jump and --slab-walk-profile are not in this plugin (docs/benchmarks/slab_jump.md); "
+                             "the measured code is at the tag stop/slab-jump")
+        if a.slab_walk_jump:
+            benchlib.g5_slab_walk_jump(1)
+        if a.slab_walk_profile:
+            benchlib.g5_slab_walk_profile(["time", "exact"].index(a.slab_walk_profile) + 1)
         benchlib.g5_slab_walk(int(a.slab_walk != "neutron"), int(a.slab_walk != "gamma"), ctypes.c_double(a.late_limit),
                               ["off", "walk", "shadow", "nudge"].index(a.slab_walk_mode), a.slab_walk_log.encode() if a.slab_walk_log else None)
 
