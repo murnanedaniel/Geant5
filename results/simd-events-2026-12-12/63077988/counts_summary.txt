@@ -1,0 +1,9 @@
+events 16
+limit          mean_per_event 3355394.9 min 2982736 max 3986274 total 53686319
+scatter        mean_per_event 2759177.2 min 2409848 max 3348542 total 44146836
+fluct          mean_per_event 2842291.4 min 2484821 max 3444249 total 45476662
+glandz         mean_per_event 2960795.1 min 2595949 max 3575261 total 47372721
+limit_other    mean_per_event 32578.2 min 26037 max 36317 total 521251
+scatter_other  mean_per_event 5526.6 min 2235 max 8440 total 88425
+fluct_other    mean_per_event 160893.9 min 140514 max 181389 total 2574303
+recorded       mean_per_event 11564.8 min 2048 max 19149 total 185037

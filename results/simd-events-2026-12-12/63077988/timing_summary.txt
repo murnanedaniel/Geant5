@@ -1,0 +1,15 @@
+load mode rep copies median_ns_per_call mean_ns_per_call
+128 lanes 1 128 277.68 279.09
+128 lanes 2 128 295.80 290.41
+128 lanes 3 128 290.67 294.36
+128 scalar 1 128 374.23 376.33
+128 scalar 2 128 392.23 392.83
+128 scalar 3 128 369.53 373.79
+256 lanes 1 256 410.65 421.36
+256 lanes 2 256 438.95 433.09
+256 lanes 3 256 399.11 411.94
+256 scalar 1 256 532.12 534.20
+256 scalar 2 256 537.86 546.78
+256 scalar 3 256 533.18 536.48
+SPEEDUP load=128 scalar_ns=374.23 lanes_ns=290.67 speedup=1.287
+SPEEDUP load=256 scalar_ns=533.18 lanes_ns=410.65 speedup=1.298

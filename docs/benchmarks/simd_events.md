@@ -161,3 +161,39 @@ The replay works in blocks of 1024 calls. It sets the engines and results, runs 
 ### Budget
 
 One job of at most 0.4 node-hours: build, two pools of 16 events, the corpus, the check and the timing. Expected about 0.25.
+
+## Result: stop
+
+Job 63077988 ran the first step on one node in 10 minutes. With the first try (63077823), which stopped at the build, it used 0.24 node-hours. The results are in `results/simd-events-2026-12-12/63077988`. The corpus (129 MB) is kept with its checksum in `$PSCRATCH/geant5_wp9/msc_corpus/63077988`.
+
+`SampleScattering` in 4 lanes is 1.30 times faster than scalar with the node full. That is below 1.35, so by the rule above the gate of 1.4 cannot be met. The other two calls and any integration are not started.
+
+### Checks
+
+- With the recording on, the 16 golden events are bit-identical to those without it.
+- The corpus holds 185,037 calls in 91 windows from all 16 events. The replay uses 174,080 of them, the whole blocks of four streams.
+- Every replayed call gives the recorded displacement, direction, members and engine state, bit for bit, in both versions. This holds in the single-copy check and in all 2,304 timed copies.
+- 0.01% of the calls return before `SampleCosineTheta`, so the lanes were 99.99% full. The rate is not limited by empty lanes.
+- All calls use the 1996 displacement algorithm. 24% are positrons with the positron correction.
+
+### Speed
+
+Median ns per call over the copies, median of three runs:
+
+| Copies at once | Scalar | 4 lanes | Speedup |
+|---|---|---|---|
+| 1 (check run) | 309.7 | 230.1 | 1.35 |
+| 128, one per core | 374.2 | 290.7 | 1.29 |
+| 256, one per logical CPU | 533.2 | 410.7 | 1.30 |
+
+The three runs of each line differ by up to 10%. Paired run by run, the speedup lies between 1.22 and 1.35.
+
+### Against Geant4
+
+The record counts 2.76 million `SampleScattering` calls of e- and e+ per event, and 3.36 million step limits and 2.84 million fluctuations. In the profile `SampleScattering` takes 5.95 node-ms per event, of which 0.31 are in `GetEnergy`. That gives Geant4 about 520 to 550 ns per call on a full node of 256 threads. The scalar replay takes 533 ns, so it is as fast as Geant4's own calls, and the speedup holds against either.
+
+### What it means
+
+The saving of `SampleScattering` at 1.30 is about 1.3 node-ms per event, before any cost of running four events in step. For the whole set to reach 1.4, the other two calls would need speedups that neither prediction expects. At the upper ends of our ranges the set reaches 1.37. At our central values it reaches 1.22.
+
+Compared with the predictions, `SampleScattering` came in below ours (1.5) and close to Astra's (1.35). Bit identity held as predicted, including `G4Exp`, `G4Log`, the per-lane `libm` calls (`sin`, and `sincos` where the compiler combined them) and `RandGaussQ`. My guess is that the parts that stay scalar limit the gain; this job did not measure it. They are the draws, the `libm` calls and the packing of four records.
