@@ -1,0 +1,27 @@
+ptxas info    : 928 bytes gmem, 24 bytes cmem[4]
+ptxas info    : Compiling entry function '_ZN5exact7chargedENS_6TablesEPKNS_9PlacementEPKNS_5InputEijPNS_6ResultE' for 'sm_80'
+ptxas info    : Function properties for _ZN5exact7chargedENS_6TablesEPKNS_9PlacementEPKNS_5InputEijPNS_6ResultE
+    424 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 158 registers, used 0 barriers, 424 bytes cumulative stack size, 592 bytes cmem[0], 1080 bytes cmem[2]
+ptxas info    : Compile time = 1536.519 ms
+ptxas info    : Function properties for __internal_accurate_pow
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Function properties for __internal_trig_reduction_slowpathd
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compiling entry function '_Z7collectPKN5exact5InputEPKNS_6ResultEP8Responsei' for 'sm_80'
+ptxas info    : Function properties for _Z7collectPKN5exact5InputEPKNS_6ResultEP8Responsei
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 40 registers, used 0 barriers, 380 bytes cmem[0], 16 bytes cmem[2]
+ptxas info    : Compile time = 4.598 ms
+ptxas info    : Compiling entry function '_Z5auditPKN5exact5InputEPKNS_6ResultEiPy' for 'sm_80'
+ptxas info    : Function properties for _Z5auditPKN5exact5InputEPKNS_6ResultEiPy
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 35 registers, used 0 barriers, 384 bytes cmem[0], 16 bytes cmem[2]
+ptxas info    : Compile time = 12.702 ms
+ptxas info    : Compiling entry function '_Z7partialN3g5c3CtxEPKN5exact5InputEi' for 'sm_80'
+ptxas info    : Function properties for _Z7partialN3g5c3CtxEPKN5exact5InputEi
+    40 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 96 registers, used 1 barriers, 40 bytes cumulative stack size, 216 bytes smem, 460 bytes cmem[0], 816 bytes cmem[2]
+ptxas info    : Compile time = 541.813 ms
+ptxas info    : Function properties for __internal_accurate_pow
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads

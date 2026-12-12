@@ -4,8 +4,8 @@ WP5, 12 December 2026. Can we afford the electron and positron steps in the calo
 This is [step A](gpu_step_ceiling.md#what-a-real-physics-run-has-to-show). A step is one call to the Geant4 stepping action,
 including a call for a positron at rest.
 
-The candidate passed the cost check and failed the physics gate. Job 63089671 took 8.527 ns per charged input against the
-14.3 ns limit. Job 63088017 found 4,624 failures in the step comparison. Even in the interior
+The candidate passed the cost check and failed the physics gate. Job 63090881 took 8.481 ns per charged input against the
+14.3 ns limit. Job 63090919 found 4,606 failures in the step comparison. Even in the interior
 of tungsten plates the path lengths and energy loss differed. The candidate stops here.
 
 ## Prediction before submission
@@ -96,9 +96,9 @@ two daughters into fixed slots. Electronuclear interactions compete for the step
 at selection. The replay excludes their hadronic final states.
 
 A later integration smoke test (job 63090548) also exposed a difference in the rest mass.
-The timed kernel used 0.51099895 MeV for the electron mass in its own functions.
+The original replay used 0.51099895 MeV for the electron mass in its own functions.
 The pair threshold exported from Geant4 in job 63089993 implies 0.51099891 MeV, the value used
-by G4HepEm. This page reports the kernel as timed and gated.
+by G4HepEm. Both paths in the repeat use the latter value.
 
 The stepping tables and the interpolation in the Wentzel branch,
 the recoil mass from the element and the displacement near a surface can change the distributions.
@@ -106,7 +106,7 @@ A cost measurement alone establishes no statistical agreement.
 
 ## CPU record
 
-Job 63085096, worker zero. The pinned and instrumented runs gave identical output in all 37 collections
+Job 63085096, worker zero. The pinned and instrumented runs gave identical output excluding the event-header wall-clock timestamp in all 37 collections
 on all 16 events. The engine counts, lean manager counts and photon walk totals agree too. All six regions
 are present, including both absorber regions. We matched every charged input to its reference by event,
 track and step. The field was zero throughout the charged sample.
@@ -128,7 +128,7 @@ Rebuilding G4HepEm against PGO3 and repeating the export in step 2 of job 630850
 Step 3 checked the record. Slurm marked the job failed because the script returned the error
 of the first table process after the identity check.
 
-## Cost passed after correcting the materials
+## Cost passed after correcting the materials and at-rest initialization
 
 I withdrew the 8.466 ns timing from job 63085429. It triggered the gate before I found a material
 index mismatch during a separate geometry check (job 63089496). Geant4 can assign different indices to
@@ -147,33 +147,39 @@ the inputs of GPU gate job 63089039. The CPU calibration deciles use the origina
 | siPCBMix | 13 | 11 | 7,197,556 |
 | Polystyrene | 14 | 12 | 171,441 |
 
-Job 63089671 repeated the timing with the corrected indices. The binary from job 63085140,
-input states from job 63085096, partitioning and random streams were the same as in the first timing.
-The first timing used 80 GB devices and the repeat used 40 GB devices, so a difference in timing
-cannot be assigned to the materials alone.
-On four A100-SXM4-40GB the sum of the four median times was 277.9092 ms. Dividing by the charged
-count gives 8.527 ns per input, below the prediction and the stop line. The corresponding rate
-is 117.3 million official charged steps/s per A100. That is 1.33 times the lower shower requirement
-of job 63064978 and 0.81 times the higher one.
+Job 63089671 repeated the timing with the corrected indices. I withdraw that timing too.
+Review of commit 5dd3c7d6 found that annihilation at rest read the output energy before
+initialization. The value could come from a previous batch or uninitialized memory.
+The repeat sets the energy from the input before branching. Each device first tests
+256 at-rest calls with a previous energy of 7.25 MeV in each output slot, then repeats
+with NaN. Each test uses the actual charged kernel.
 
-| Partition of job 63089671 | Charged steps | Median ms | ns per step | Million steps/s per A100 |
+Job 63090881 used build 63090874 and the aligned inputs from job 63085096. All four
+devices passed both regression tests. The kernel also checked every recorded at-rest
+annihilation for two photons with the electron rest energy and opposite unit directions.
+The sum of the four median times on A100-SXM4-40GB devices was 276.4025 ms. Dividing
+by the charged count gives 8.481 ns per input. The rate per A100, aggregated over four
+partitions, was 117.9 million official charged steps/s. This is 1.34 times the lower shower
+requirement of job 63064978 and 0.82 times the higher one.
+
+| Partition of job 63090881 | Charged steps | Median ms | ns per step | Million steps/s per A100 |
 | :--- | ---: | ---: | ---: | ---: |
-| 0 | 8,377,205 | 71.0868 | 8.486 | 117.8 |
-| 1 | 5,699,349 | 48.2702 | 8.469 | 118.1 |
-| 2 | 7,952,301 | 67.0959 | 8.437 | 118.5 |
-| 3 | 10,562,603 | 91.4563 | 8.659 | 115.5 |
+| 0 | 8,377,205 | 71.0668 | 8.483 | 117.9 |
+| 1 | 5,699,349 | 48.3467 | 8.483 | 117.9 |
+| 2 | 7,952,301 | 67.2310 | 8.454 | 118.3 |
+| 3 | 10,562,603 | 89.7580 | 8.498 | 117.7 |
 
-Job 63089671 produced one finite result per input and included every at-rest step. The partial control
+Job 63090881 produced one finite result per input and included every at-rest step. The partial control
 on the same input arrays took 1.414 ns per input. It still skips zero energy and positions outside its
-stacks. The measured cost ratio of 6.03 includes the change in coverage and the writes of the final
+stacks. The measured cost ratio of 6.00 includes the change in coverage and the writes of the final
 state and daughters. The control cannot measure a physics speedup.
 
-In job 63089671 the occupancy limit from CUDA was 18.75%. The compiler in job 63085140 reported
+In job 63090881 the occupancy limit from CUDA was 18.75%. The compiler in job 63090874 reported
 158 registers per thread and no spill loads or stores. It also reported a stack frame of 424 bytes.
-Job 63089671 used 248 bytes of input per step and reserved 392 bytes of output including the two daughter
+Job 63090881 used 248 bytes of input per step and reserved 392 bytes of output including the two daughter
 slots. Those sizes give the memory layout. Actual memory traffic and achieved occupancy were not measured.
 There was no queue of live tracks. In three steps the kernel selected a handoff for nuclear physics.
-The drop count was zero in job 63089671. The record includes descendants of photon steps
+The drop count was zero in job 63090881. The record includes descendants of photon steps
 with the official drop applied on the CPU.
 
 The prediction gave too much weight to the earlier Celeritas time. We timed a single kernel with all
@@ -182,7 +188,7 @@ The result justified testing equality.
 
 ### Work in the timed kernel
 
-| Operation | Treatment in job 63089671 |
+| Operation | Treatment in job 63090881 |
 | :--- | :--- |
 | Urban multiple scattering and energy-loss fluctuations | Timed, using G4HepEm with the recorded Urban history |
 | Møller and Bhabha ionisation | Timed, with thresholds from each material and cut couple |
@@ -198,17 +204,24 @@ The result justified testing equality.
 | Hits, cell identifiers, hand-back and truth output | Excluded from step A |
 
 Job 63045412 gives 2.60 million charged steps per event. With perfect balance across four A100,
-the time of job 63089671 scales to 5.54 ms per event. Against the 9.3 ms allowance that leaves
-3.76 ms per event for geometry, photons and output together, or 5.78 ns per charged input on one A100.
+the time of job 63090881 scales to 5.51 ms per event. Against the 9.3 ms allowance that leaves
+3.79 ms per event for geometry, photons and output together, or 5.83 ns per charged input on one A100.
 This is a budget for step B conditional on retaining the measured charged cost.
 
 ## Gate calculation
 
-The calibration inputs are the golden events at offsets 0 to 15 (job 63085096). The deciles from
-these events cover 443 strata (job 63087865). Job 63087865 ran the next 112 golden events with the same
-CPU options. The output of worker zero matched the pinned control bit for bit in all 37 collections.
-GPU job 63089039 used the binary of build job 63087882 and the validation sample of job 63087865. A GPU thread starts from the corresponding CPU state. We use the same
-kernel as for timing, with fresh Philox keys. The additional kernel saves the outputs for comparison.
+I withdrew the original comparisons of job 63088017. In addition to the at-rest bug,
+the input slices in jobs 63085096 and 63087865 both start at local event zero.
+The shared initial seed meant the CPU streams could overlap despite different input events.
+
+Job 63090866 used seed 93001 for the new calibration record. It covers golden offsets 0 to 15.
+Job 63090919 computed the deciles from 32,391,885 steps in 445 calibration strata.
+Job 63087865 used seed 3001 and the next 112 events for validation. In both samples
+every collection of worker zero matched the pinned CPU control apart from the event-header
+timestamp. The timing sample keeps its original seed and serves only for cost.
+Job 63090907 used the same binary as timing job 63090881 and fresh Philox keys.
+All 3,555,144 at-rest calls passed the new conservation checks. An additional kernel
+saved the output of each step for comparison.
 
 We match steps by event, track and step number. We group them by charge, material, pre-step safety
 and energy as specified above. At each edge the upper bin includes the edge. The separate boundary bin
@@ -226,12 +239,13 @@ quantity. The step gate can reject a candidate before a full shower and downstre
 ### A difference at boundaries
 
 An independent geometry check (CPU job 63089733) used the first 10,000 rows from each thread of job
-63085096. For 467 moving tracks, locating the starting point with its direction picked another
-calorimeter volume. All 467 took a zero-length step in Geant4. Computing the exit from the recorded
+63085096. The initial location differed for 469 moving inputs. The detailed comparison
+required a second valid calorimeter placement. Two inputs had an outside or ambiguous
+result and were excluded from that comparison. All 467 remaining inputs took a zero-length step in Geant4. Computing the exit from the recorded
 placement also gave zero. Starting in the other placement reproduced the distance from the separate
 Geant4 navigator in the replay within a micrometre in every one of these cases.
 
-I checked the paths of the validation replay after that finding. In job 63088017, step 3,
+I checked the paths of the validation replay after that finding. In job 63090919, step 6,
 44,436,333 moving inputs started with Geant4 boundary status. Of those, 987,090 had a CPU
 geometric length below 1e-9 mm. For every one, both the separate navigator query and the GPU
 step exceeded that length threshold. In 957,696 cases the GPU moved over a micrometre.
@@ -240,36 +254,36 @@ leave the current volume. This diagnostic uses the recorded step outcomes only f
 
 ## The charged step failed the gate
 
-Job 63088017 matched 287,650,722 CPU and GPU steps from 112 events. It found failures in
+Job 63090919 matched 287,650,722 CPU and GPU steps from 112 events. It found failures in
 the physical quantities as well as the random draw counts. The step failed before the downstream
 test. The timing therefore gives the cost of this candidate. The experiment leaves open whether
 a statistically equal implementation can meet the cost target.
 
-| Comparisons in job 63088017 | Pass | Fail | Unresolved |
+| Comparisons in job 63090919 | Pass | Fail | Unresolved |
 | :--- | ---: | ---: | ---: |
 | Mean lengths, loss, deflection and displacement | 238 | 330 | 1,692 |
-| Cumulative fractions at calibration deciles | 1,532 | 3,723 | 15,085 |
+| Cumulative fractions at calibration deciles | 1,531 | 3,719 | 15,090 |
 | Limiting process | 130 | 299 | 2,735 |
 | Stopping | 34 | 13 | 405 |
 | Secondary counts by species | 12 | 94 | 1,702 |
-| Secondary energy spectra | 0 | 160 | 12,496 |
+| Secondary energy spectra | 0 | 146 | 12,510 |
 | Random draws by charge | 0 | 5 | 1 |
-| Total | 1,946 | 4,624 | 34,116 |
+| Total | 1,945 | 4,606 | 34,135 |
 
-Job 63088017 tested 90 quantities in each of 452 occupied strata, plus the draw comparisons.
+Job 63090919 tested 90 quantities in each of 452 occupied strata, plus the draw comparisons.
 Several quantities share the same steps and deciles often coincide. The rows count comparisons,
 including empty secondary categories, and are correlated. Among unresolved comparisons, 5,400
 had too few events and 9,540 had too few observations. The other reasons in the analysis were
 a zero reference, too few tail observations, an indeterminate error and an interval overlapping
-the tolerance. The CSV gives the reason per comparison.
+the tolerance. The CSV on CFS gives the reason per comparison.
 
 ### Electrons in tungsten
 
-Take electrons between 1 and 10 MeV in TungstenDens24. Select a safety from 0.001 to 0.1 mm. Job 63088017 matched 14,272,554 such steps across all 112 events.
+Take electrons between 1 and 10 MeV in TungstenDens24. Select a safety from 0.001 to 0.1 mm. Job 63090919 matched 14,272,554 such steps across all 112 events.
 The intervals below are relative shifts in percent, with two standard errors on either side.
 Power is the estimated probability of resolving agreement if the true shift were zero.
 
-| Quantity in job 63088017 | CPU | GPU | Shift (%) | Interval (%) | Power |
+| Quantity in job 63090919 | CPU | GPU | Shift (%) | Interval (%) | Power |
 | :--- | ---: | ---: | ---: | ---: | ---: |
 | Mean true length (mm) | 0.119318 | 0.119517 | +0.167 | +0.133 to +0.200 | 0.99993 |
 | Mean geometric length (mm) | 0.071249 | 0.071383 | +0.189 | +0.165 to +0.213 | >0.99999 |
@@ -279,7 +293,7 @@ Power is the estimated probability of resolving agreement if the true shift were
 
 All five intervals lie above the tolerance. These are interior steps, so the boundary effect above
 cannot explain the whole discrepancy. The fraction limited by multiple scattering differs by
-over 40 standard errors in this bin (job 63088017). The test does not isolate which model or
+over 40 standard errors in this bin (job 63090919). The test does not isolate which model or
 table causes the shift.
 
 ### Random draws
@@ -288,7 +302,7 @@ The CPU counter measures draws between stepping actions, including the start of 
 first step. The GPU counts calls to the uniform generator during the replay. How a sampler uses
 uniform variates can change these numbers even if its distribution agrees.
 
-| Job 63088017 | CPU | GPU | Shift (%) | Standard error (%) | Power | Decision |
+| Job 63090919 | CPU | GPU | Shift (%) | Standard error (%) | Power | Decision |
 | :--- | ---: | ---: | ---: | ---: | ---: | :--- |
 | Electron mean | 15.363 | 16.269 | +5.893 | 0.017 | 0.99990 | Fail |
 | Electron p99 | 32 | 31 | −3.125 | 0.648 | 0 | Fail |
@@ -297,13 +311,13 @@ uniform variates can change these numbers even if its distribution agrees.
 | Positron p99 | 35 | 34 | −2.857 | 0.111 | 0 | Fail |
 | Positron p99.9 | 47 | 47 | 0 | 1.030 | 0 | Unresolved |
 
-Job 63088017 counted 223,490,142 electron and 64,160,580 positron inputs. A power of zero
+Job 63090919 counted 223,490,142 electron and 64,160,580 positron inputs. A power of zero
 means that even a shift centered on zero would have an interval wider than the tolerance.
 Large differences can still fail the test.
 
 ### Scope of the result
 
-The Geant4 step limiter set the length of 49,473 CPU steps in job 63088017.
+The Geant4 step limiter set the length of 49,473 CPU steps in job 63090919.
 The kernel omitted that limiter. The analysis groups those calls with nuclear interactions in
 the other process category. Nuclear final states, hit production and subsequent steps after a
 different outcome are outside the replay. The comparison covers one conditional step on the
@@ -318,26 +332,28 @@ commit `450a0bbe`.
 
 | Stage | Program and arguments | Jobs in this study |
 | :--- | :--- | :--- |
-| CPU calibration and control | `record.sbatch` | 63084861 stopped, 63085096 with the replacement export described above |
+| CPU calibration and control | `record.sbatch` | 63084861 stopped, 63085096 with the replacement export described above, 63090866 new deciles |
 | CPU validation and control | `validation.sbatch CAL` | 63087865 |
 | CPU index check | `align.sbatch CAL VAL` | 63089643 |
-| Compile for the A100 on a CPU node | `build.sbatch` | 63085064 first build, 63085140 timed build, 63087882 added gate output |
-| Cost | `run.sbatch ALIGN/CAL BUILD` and `report.py` on the aligned CPU directory and timing directory | 63085429 withdrawn, 63089671 corrected |
-| Untimed output after a cost pass | `gate.sbatch ALIGN/VAL BUILD` | 63087919 cancelled before allocation, 63089039 on GPU debug |
-| Paired distributions | `analyze.sbatch CAL VAL GATE` | 63088017 |
-| Boundary diagnostic | `zero_steps.py` on the validation record and GPU output | 63088017, step 3 |
+| Compile for the A100 on a CPU node | `build.sbatch` | 63085064 first build, 63085140 timed build, 63087882 added gate output, 63090874 repeat |
+| Cost | `run.sbatch ALIGN/CAL BUILD` and `report.py` on the aligned CPU directory and timing directory | 63085429 withdrawn, 63089671 superseded, 63090881 repeated after review |
+| Untimed output after a cost pass | `gate.sbatch ALIGN/VAL BUILD` | 63087919 cancelled before allocation, 63089039 withdrawn, 63090907 repeated after review |
+| Paired distributions | `analyze.sbatch CAL VAL GATE` | 63088017 withdrawn, 63090919 repeat |
+| Boundary diagnostic | `zero_steps.py` on the validation record and GPU output | 63088017 step 3, 63090919 step 6 |
 
 Replace the capitalized arguments with the corresponding job numbers. The alignment directory links
 the unchanged state and reference files and stores the remapped placements. In the original run
 I launched validation after the initial cost result. The corrected timing used the same charged kernel.
-The analysis read the debug output through a directory link from the cancelled job's path.
+The original analysis read the debug output through a directory link from the cancelled job's path.
+For the repeat, use the aligned timing sample for cost and the new calibration sample only for deciles.
+The per-event sums and full comparison CSV require access to CFS at Perlmutter.
 
 The four partitions of a timing run each have a `device-*.log`. The `charged ms` rows give the five
 times and the medians. The `counts` fields are named in `report.py`. The gate CSV on CFS contains CPU and GPU
 values, relative shifts and standard errors in percent, power as a probability and the reason for each
 unresolved comparison. A missing estimate is written as `nan`.
 
-The large files from job 63088017 are on CFS in
+The withdrawn comparison from job 63088017 is archived on CFS in
 `/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra/compare-63088017/`.
 
 | File | SHA256 of the compressed file |
@@ -345,22 +361,20 @@ The large files from job 63088017 are on CFS in
 | `sums.txt.gz` | `47987be26e90a3736aff7743275146158fe7ac3522b421cc6a94021349b16243` |
 | `gate.csv.gz` | `e5f0b53443a222ed978c8f64a62584ba41c3121cf549f821bab96a8b43c95efa` |
 
-To repeat the analysis, decompress `sums.txt.gz` from CFS and the two files `draws.txt.gz` and
-`deciles.txt.gz` from the repository's `compare-63088017` directory into a work directory.
+The replacement files from job 63090919 are on CFS in
+`/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra/compare-63090919/`.
+
+| File | SHA256 of the compressed file |
+| :--- | :--- |
+| `sums.txt.gz` | `77d0db8a1435d512d1f57c0dc4ee2d0af8c0b73f08e59e9c96fa37478c75937b` |
+| `gate.csv.gz` | `fccb05ba4ca7d889c330e39ec0312f12b3deb0138b76a3a6b2786188ad8a20d3` |
+
+To repeat the analysis of job 63090919, decompress `sums.txt.gz` from CFS and the two files `draws.txt.gz` and
+`deciles.txt.gz` from the repository's `compare-63090919` directory into a work directory.
 Run `bench/gpu/exact/gate.py` there with NumPy. The script reads `sums.txt`, `draws.txt` and
 `deciles.txt`. Use `check_gate.py gate.csv` to check counts, shifts, interval decisions and power.
 The scripts use the event count of job 63087865.
 
-Step A used 1.3525 node-hours from Slurm elapsed time, including the failed and superseded jobs
+Step A used 2.175 node-hours from Slurm elapsed time, including the failed and superseded jobs
 in the table. The account includes any short diagnostic or build that ran inside the same allocation.
 The separate shower smoke allocations are outside this total.
-
-## Independent review and repeat plan
-
-Review of 5dd3c7d6 found two faults. At rest the kernel read a previous or uninitialized output
-energy, and the calibration and validation jobs reused a seed with overlapping local event IDs.
-I withdraw the original timing and comparisons pending the repeat. I expect the same decision
-on cost and on the tungsten true length. Use the same timing inputs and a new calibration record
-with seed 93001 for the deciles. Validation keeps seed 3001. Use the pinned electron rest mass and
-check two photons back to back at rest with hostile initial output values. Keep the original
-interval rules, partitions and event sets.
