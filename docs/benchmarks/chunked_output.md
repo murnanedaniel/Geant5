@@ -278,7 +278,7 @@ events, all compared, none twice in a file.
 | official | 1,024 | 81.69 | 78.52 | 0.68 | 2.03 | 0.46 |
 | chunks of 512 | 2,048 | 80.67 | 78.65 | 0.34 | 1.02 | 0.67 |
 
-On this node the chunked pool takes 0.98 node-ms per event less than the mean of the two official pools, inside the predicted range
+On this node the chunked pool takes 0.97 node-ms per event less than the mean of the two official pools, inside the predicted range
 of 0.8 to 1.8. The saving comes from start-up, exit and idle time, while work and wait are a little higher (table). The chunk check passed
 in all 16 workers.
 
@@ -286,9 +286,22 @@ in all 16 workers.
 |---|---|---|
 | first | 63058764 | 1.50 |
 | second | 63058765 | 1.08 |
-| third | 63069037 | 0.98 |
-| mean | | 1.19 |
+| third | 63069037 | 0.97 |
+| mean | | 1.18 |
 
 Rule 2 asks for at least 1 node-ms on every
-node, and this node falls 0.02 short of it, inside the repeat spread of the official pools. The decision on the rule is left to
+node, and this node falls 0.03 short of it, inside the repeat spread of the official pools. The decision on the rule is left to
 the project lead.
+
+The savings in this table come from the wall time and event count in the pool files. The summary tables round each pool first, which
+gave 0.98 for the third node and 1.19 for the mean.
+
+## Decision
+
+The project lead accepted the change on 2026-12-12. The output with `EventsPerFile` 0 is bit-identical to the official build, and the
+chunked pools save time on all three nodes. The third node misses the rule of 1 node-ms by 0.03, which is inside the spread between
+repeated official pools. The ledger row uses the mean of the three nodes, 1.18 node-ms per event, and states the range of 0.97 to 1.50.
+
+The final review found one open point in the patch. The run frame is built in `beginRun` from `context()`, under the lock of the
+output action, while the shared event action of another thread can swap that context under its own lock. The original code reads the
+context in the same way in `endRun`. A fix would build the run frame from a stable context, then a new build and the two-run test.
