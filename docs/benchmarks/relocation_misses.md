@@ -56,7 +56,7 @@ patch in our Geant4 build.
 
 ## Result
 
-Job 63068210 ran for 2 min 48 s on one node, 0.047 node-hours (`results/relocation-misses-2026-12-12/63068210/`). The 16 events made 5,189,767
+Job 63068210 used 0.047 node-hours of one node (`results/relocation-misses-2026-12-12/63068210/`). The 16 events made 5,189,767
 plane exits with a neighbour, of which 528 have another next volume. All 528 have a cause, from `bench/telemetry/relocation_misses.py`:
 
 | Cause | Misses | Volume chosen by Geant4 |
