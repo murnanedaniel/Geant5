@@ -1,9 +1,12 @@
 // Replay of captured Bertini calls (docs/benchmarks/bertini_capture.md).
 //   g5_cascade_replay select <corpus out> <n> <class minimum> <rec files...>   the n calls of lowest priority, and up to <class minimum>
 //                                                                             calls of each smaller class (instance, particle); prints them
-//   g5_cascade_replay run <manifest> <corpus> <order> [repeat]                 order: original, shuffle:<seed>, part:<first>:<count>
+//   g5_cascade_replay run <manifest> <corpus> <order> [repeat] [warm] [times]  order: original, shuffle:<seed>, part:<first>:<count>
+//                                                                             the first <warm> repetitions are not timed in cpu_ns_timed;
+//                                                                             <times> receives the timed CPU of each call (index,cpu_ns)
 // "run" builds FTFP_BERT in a serial run manager, finds the Bertini instances by the same walk as the capture, checks the slots against
-// the manifest, and replays each call from its engine state. It prints one line per call, and a summary.
+// the manifest, and replays each call from its engine state. It prints one line per call, and a summary. The corpus must be read to its
+// last byte; the summary gives the number of records read.
 #include "G4CascadeInterface.hh"
 #include "G4Box.hh"
 #include "G4GammaGeneralProcess.hh"
@@ -135,6 +138,8 @@ std::map<int, G4HadronicInteraction*> walk(std::vector<std::string>& slots) {
 int run(int argc, char** argv) {
   const std::string manifest = argv[2], corpus = argv[3], order = argv[4];
   const int repeat = argc > 5 ? std::stoi(argv[5]) : 1;
+  const int warm = argc > 6 ? std::stoi(argv[6]) : 0;
+  const std::string timesFile = argc > 7 ? argv[7] : "";
   std::vector<std::string> want; std::string engineName;
   { std::ifstream f(manifest); std::string line;
     while (std::getline(f, line)) { if (line.rfind("G5_CASCADE_SLOT", 0) == 0) want.push_back(line); if (line.rfind("engine ", 0) == 0) engineName = line.substr(7); } }
@@ -155,7 +160,11 @@ int run(int argc, char** argv) {
   CLHEP::HepRandomEngine* eng = G4Random::getTheEngine();
   if (eng->name() != engineName) { std::printf("REPLAY STOPPED: engine %s, manifest %s\n", eng->name().c_str(), engineName.c_str()); return 3; }
   std::vector<Rec> recs;
-  { std::FILE* f = std::fopen(corpus.c_str(), "rb"); Rec r; while (readRec(f, r)) recs.push_back(r); std::fclose(f); }
+  { std::FILE* f = std::fopen(corpus.c_str(), "rb");
+    if (!f) { std::printf("REPLAY STOPPED: cannot open %s\n", corpus.c_str()); return 2; }
+    Rec r; while (readRec(f, r)) recs.push_back(r);
+    const long at = std::ftell(f); std::fseek(f, 0, SEEK_END); const long end = std::ftell(f); std::fclose(f);
+    if (at != end) { std::printf("REPLAY STOPPED: corpus read to byte %ld of %ld\n", at, end); return 2; } }
   std::vector<size_t> idx(recs.size());
   for (size_t i = 0; i < idx.size(); ++i) idx[i] = i;
   if (order.rfind("shuffle:", 0) == 0) { std::mt19937_64 g(std::stoull(order.substr(8))); std::shuffle(idx.begin(), idx.end(), g); }
@@ -164,7 +173,8 @@ int run(int argc, char** argv) {
     idx.assign(idx.begin() + std::min(a, idx.size()), idx.begin() + std::min(a + n, idx.size()));
   } else if (order != "original") { std::printf("unknown order %s\n", order.c_str()); return 2; }
   size_t bad = 0, badOut = 0, badEng = 0, badMom = 0, badState = 0;
-  uint64_t sumReplay = 0, sumCapture = 0;
+  uint64_t sumReplay = 0, sumCapture = 0, sumTimed = 0;
+  std::vector<uint64_t> callTimed(recs.size(), 0);
   std::vector<unsigned char> buf;
   std::printf("index,instance,particle,ekin,A,Z,same_output,same_engine,cpu_ns_replay,cpu_ns_capture\n");
   for (int rep = 0; rep < repeat; ++rep) for (size_t i : idx) {
@@ -184,6 +194,7 @@ int run(int argc, char** argv) {
     const uint64_t t0 = cpuNow();
     G4HadFinalState* res = model->ApplyYourself(proj, nuc);
     const uint64_t dt = cpuNow() - t0;
+    if (rep >= warm) { sumTimed += dt; callTimed[i] += dt; }
     encodeOutput(res, buf);
     Hash ho; ho.bytes(buf.data(), buf.size());
     Hash he; for (unsigned long w : eng->put()) he.i(int64_t(w));
@@ -200,8 +211,16 @@ int run(int argc, char** argv) {
       }
     }
   }
-  std::printf("# SUMMARY order=%s repeat=%d calls=%zu differ=%zu output=%zu engine=%zu momentum=%zu state=%zu cpu_ratio_replay_over_capture=%.4f\n",
-              order.c_str(), repeat, idx.size(), bad, badOut, badEng, badMom, badState, sumCapture ? double(sumReplay) / double(sumCapture) : 0.0);
+  std::printf("# SUMMARY order=%s repeat=%d warm=%d records=%zu calls=%zu differ=%zu output=%zu engine=%zu momentum=%zu state=%zu cpu_ratio_replay_over_capture=%.4f cpu_ns_timed=%llu\n",
+              order.c_str(), repeat, warm, recs.size(), idx.size(), bad, badOut, badEng, badMom, badState, sumCapture ? double(sumReplay) / double(sumCapture) : 0.0,
+              (unsigned long long)sumTimed);
+  if (!timesFile.empty()) {
+    std::FILE* t = std::fopen(timesFile.c_str(), "w");
+    if (!t) { std::printf("REPLAY STOPPED: cannot write %s\n", timesFile.c_str()); return 2; }
+    std::fprintf(t, "index,cpu_ns\n");
+    for (size_t i : idx) std::fprintf(t, "%zu,%llu\n", i, (unsigned long long)callTimed[i]);
+    std::fclose(t);
+  }
   delete rm;
   return bad ? 1 : 0;
 }

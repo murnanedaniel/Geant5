@@ -1,0 +1,60 @@
+--- a/source/processes/hadronic/models/cascade/cascade/src/G4InuclElementaryParticle.cc
++++ b/source/processes/hadronic/models/cascade/cascade/src/G4InuclElementaryParticle.cc
+@@ -112,8 +112,13 @@
+ 
+ // This is the inverse mapping to makeDefinition above
+ 
+-G4int G4InuclElementaryParticle::type(const G4ParticleDefinition *pd) {
+-  if (pd == 0) return 0;
++// Geant5: the stock comparison chain, with the weak neutral kaons marked by
++// kMixKaon instead of mixed here, so that the mixing draw stays in type()
++// below. kMixKaon is no type code (G4InuclParticleNames).
++namespace {
++  constexpr G4int kMixKaon = 1 << 30;
++  G4int typeFromChain(const G4ParticleDefinition *pd) {
++  using namespace G4InuclParticleNames;
+   if (pd == G4Proton::Definition())       return proton;
+   if (pd == G4Neutron::Definition())      return neutron;
+   if (pd == G4PionPlus::Definition())     return pionPlus;
+@@ -163,10 +168,40 @@
+ 
+   // Weak neutral kaons must be mixed back to strong (strangeness states)
+   if (pd==G4KaonZeroShort::Definition() || pd==G4KaonZeroLong::Definition()) {
+-    return ((G4UniformRand() > 0.5) ? kaonZero : kaonZeroBar);
++    return kMixKaon;
+   }
+ 
+   return 0;	// Unknown objects return zero (e.g., nuclei)
++  }
++
++  // Geant5: per thread, the type code of each definition seen, found once
++  // by the chain above. The code depends only on the definition, except for
++  // the neutral kaons, whose mixing draw is made at every call as before.
++  constexpr G4int kTypeCacheSize = 64;
++  G4ThreadLocal const G4ParticleDefinition* typeCacheDef[kTypeCacheSize];
++  G4ThreadLocal G4int typeCacheCode[kTypeCacheSize];
++  G4ThreadLocal G4int typeCacheN = 0;
++}
++
++G4int G4InuclElementaryParticle::type(const G4ParticleDefinition *pd) {
++  if (pd == 0) return 0;
++  G4int code = 0;
++  G4int i = 0;
++  for (; i < typeCacheN; ++i) {
++    if (typeCacheDef[i] == pd) break;
++  }
++  if (i < typeCacheN) {
++    code = typeCacheCode[i];
++  } else {
++    code = typeFromChain(pd);
++    if (typeCacheN < kTypeCacheSize) {
++      typeCacheDef[typeCacheN] = pd;
++      typeCacheCode[typeCacheN] = code;
++      ++typeCacheN;
++    }
++  }
++  if (code == kMixKaon) return ((G4UniformRand() > 0.5) ? kaonZero : kaonZeroBar);
++  return code;
+ }
+ 
+ void G4InuclElementaryParticle::setType(G4int ityp) {
