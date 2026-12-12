@@ -56,40 +56,105 @@ patch in our Geant4 build.
 
 ## Result
 
-Job 63068210 used 0.047 node-hours of one node (`results/relocation-misses-2026-12-12/63068210/`). The 16 events made 5,189,767
-plane exits with a neighbour, of which 528 have another next volume. All 528 have a cause, from `bench/telemetry/relocation_misses.py`:
+Job 63068210 used 0.047 node-hours of one node (`results/relocation-misses-2026-12-12/63068210/`). The 16 events made 5,184,573 plane
+exits with a neighbour, and 528 of them have another next volume. `bench/telemetry/relocation_misses.py` puts each miss in the first group
+that applies:
 
-| Cause | Misses | Volume chosen by Geant4 |
+| Group | Misses | Next volume of the track |
 |---|---|---|
-| end point outside the neighbour: from slice 1 of a layer down to slice 8 of the layer below | 425 | `stave_inner` |
-| the track stops in the step (kinetic energy zero), so Transportation does not relocate it | 103 | the slice itself |
+| end point outside the sides of the neighbour: from slice 1 of a layer down to slice 8 of the layer below | 425 | `stave_inner` |
+| kinetic energy zero at the end of the step | 103 | the slice the step started in |
 
 The 425 are one geometric case. The last slice of each layer is about 1 mm narrower in half width than the first slice of the next layer,
-and every one of these end points lies in that strip, outside the neighbour. The track then enters the stave volume around the layers. The
-shadow test compared the end point only with the sides of the slice it left, so it counted these as misses. The walk of photons and neutrons
-already tests the sides of the next slice before it crosses. Some of the 425 also have a final direction turned back. That does not decide
-the volume, since 5 of the sampled exits to the neighbour have a turned-back direction too.
+and every one of these end points lies in that strip. The track then enters the stave volume around the layers. The shadow test compared
+the end point only with the sides of the slice it left. The walk of photons and neutrons already tests the sides of the next slice.
 
-Against the prediction:
+The 103 are not a choice of the navigator. Transportation relocates every step that ends on a boundary (`G4Transportation.cc`, from line
+722). `G4ParticleChangeForTransport` hands the new touchable to the track only if kinetic energy remains (from line 98). The
+logged volume is therefore the slice the step started in, and what the navigator chose for these steps was not recorded.
+
+The log takes the end point right after Transportation, before the other along-step processes, and the volume from the track after the
+particle change. It has no independent record of the navigator's answer.
+
+Against the prediction, with each hypothesis as it was written:
 
 | | Predicted | Measured |
 |---|---|---|
 | misses in 16 events | 500 to 850 | 528 |
-| H1, direction turned back, as the cause | 60% to 90% of class 0 | 0: every turned-back miss also lies outside the neighbour |
-| H2, near or outside a side | 5% to 30% | 80.5%, all outside the narrower neighbour |
-| neither | at most 15% | 19.5%, stopped tracks, which the prediction did not include |
+| H1, final direction turned back while the start pointed out | 60% to 90% of class 0 | present in 55 of 504 class-0 misses (10.9%), all of which are also outside the neighbour or stopped |
+| H2, end point within 0.005 mm of a side of either slice | 5% to 30% | 4 of 528 |
+| neither | at most 15% | nearly all: the cause found, outside a narrower neighbour, was not in the prediction, nor were the stopped tracks |
 | sampled exits to the neighbour with a turned-back direction | less than 1% | 1.9% (5 of 267) |
-| volume chosen at a miss | the slice or its layer | the stave volume (80.5%) or the slice (19.5%) |
+| volume chosen at a miss | the slice or its layer | the stave volume, or the slice for stopped tracks |
 
-H1 was wrong, and H2 explains far more than predicted.
+The prediction failed on both hypotheses.
 
 ## What this means for a stack rule
 
-In this sample a rule can give the same next volume as Geant4 at every plane exit. It takes the neighbour only when the end point lies inside
-the sides of the neighbour by a margin, as the walk does, and leaves every other exit, and the first and last plane of a stave, to the stock
-locate. Stopped tracks are not relocated at all, so the rule does not reach them. The rule does not need the direction.
+Every miss of a moving track in this sample has its end point outside the neighbour, so a rule that takes the neighbour only when the end
+point lies inside the neighbour's sides by a margin, and leaves the other exits to the stock locate, agrees with Geant4 on the next volume
+of every moving track here. The stopped tracks pass that side test, and the stock navigator's answer for them is unknown, so the rule
+leaves steps that end with zero kinetic energy to the stock locate as well. The rule does not need the direction.
 
-That settles the volume, and nothing more. The navigator state after the locate (the last located point, the blocked volume, the entering
-and exiting flags) is private in `G4Navigator`, and the next step reads it. A version needs a patch in our Geant4 build that sets this state
-as the stock locate would, and a step-by-step comparison with the stock run. This sample has 16 events; the 256 events of the shadow test
-had 10,712 misses, and the same test on them would take about four times as long.
+The navigator state after the locate (the last located point, the blocked volume, the entering and exiting flags) is private in
+`G4Navigator`, and the next step reads it. A version needs a patch in our Geant4 build that sets this state as the stock locate would, and
+a step-by-step comparison with the stock run. This sample has 16 events.
+
+## Design of the rule and the navigator patch
+
+Written on 2026-12-12, no job. Geant4 11.3.2.
+
+### What the stock locate does at a plane between two slices of one layer
+
+`G4Transportation::PostStepDoIt` calls `LocateGlobalPointAndUpdateTouchableHandle`, which calls `LocateGlobalPointAndSetup`
+(`G4Navigator.cc` from line 131) with a relative search. The step in the slice ended on its surface, so `fExiting` is set. In order:
+
+1. `fWasLimitedByGeometry` is cleared, `fEnteredDaughter` and `fExitedMother` take `fEntering` and `fExiting`, the slice becomes the blocked
+   volume, and the history goes back one level, to the layer.
+2. `Inside()` of the layer solid at the point gives inside, unless the point lies on a surface of the layer.
+3. If the layer has voxels (not yet checked), `G4VoxelNavigation::LevelLocate` (`G4VoxelNavigation.icc` from line 96) locates the voxel of the point, then
+   tries the daughters of that voxel from the last to the first, skipping the blocked slice. For each it adds a history level, computes the
+   point in its frame from the new top transform, and calls `Inside()`. The first that does not answer outside is entered. With the point on
+   the shared plane, that is the neighbour.
+4. The blocked volume is cleared, `fEntering` is false and `fEnteredDaughter` true. The slice has no daughters, so the search ends.
+   `fLastLocatedPointLocal` is the point in the frame of the neighbour.
+
+A plane between two layers adds one more level: the layer is left too, the stave is searched, and the next layer and its first slice are
+entered.
+
+### The rule
+
+In the same function, before step 1, a fast path takes the exit when all of these hold, and otherwise the stock code runs unchanged:
+
+- the step was limited by geometry, `fExiting` is set, and the volume is not located on an edge (`fLocatedOnEdge` false);
+- the top volume is a slice of an ECal stave in the table of the slab walk, and the point lies on one of its two planes;
+- the neighbour across that plane is in the same layer, and the point lies inside the sides of both slices and of the layer by a margin;
+- the kinetic energy is above zero.
+
+The fast path then does steps 1 and 3 to 4 without the `Inside()` calls: back one level, the voxel location of the point in the layer
+(`VoxelLocate`, a public member), one new history level for the neighbour, the point in its frame from the new top transform, and every flag
+as listed. The history operations and the transforms are the same calls in the same order, so their bits follow. The planes between layers stay
+with the stock code at first. Their share of the exits was not logged.
+
+### Checks
+
+1. A shadow build: at every call the fast path computes its state into a copy, the stock code runs, and all members are compared bit for
+   bit: history depth, volumes, copy numbers and transforms, the local point, the blocked volume, the flags, and the voxel node of the layer.
+   Every difference is logged, as in this page's test.
+2. With the fast path on: step traces of 16 events against the stock build, with `--electron-trace`, `compare_steps.py` and a
+   `G5_TRACE_FAULT` run. Then whole events at the official threads with `bitwise.py`.
+
+### Size
+
+In the context pass of job 63035880, `LocateGlobalPointAndSetup` holds 1.07 node-ms per event in the ECal, for all particles. Of that,
+e- and e+ take 0.59 and photons 0.27. The code is inlined there, so the profile does not show how much of it the `Inside()` calls and the daughter loop take.
+The fast path keeps the history operations, the transform and the voxel location, so it saves part of the 1.07, and only at planes inside
+a layer. The HCal adds 0.52 if its stacks have the same structure, which the table does not cover yet.
+
+| | Target 1, propagator | Target 2, this rule |
+|---|---|---|
+| upper limit, node-ms | 1.85 | 1.07 in the ECal, 1.59 with the HCal |
+| patch | one function and perhaps the locator | one function of `G4Navigator`, with the table of slices |
+| risk to the bits | low | higher: every member of the navigator state has to match |
+
+Target 2 has the lower limit and the higher risk. It waits for target 1.
