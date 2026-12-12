@@ -92,3 +92,20 @@ energy balance, finite output and contribution scoring. I expect more than 95% o
 to take a step and the remaining inputs to request host location. Require zero invalid
 results. I expect some photoelectric vacancies to require host deexcitation. The test stops
 at one application of the kernel and records no timing.
+
+### Correction to the charged input to the prediction
+
+The original prediction used the cost of job 63085429. That job assigned the wrong material to some
+placements. The corrected step A job 63089671 took 8.527 ns per charged input.
+Using the official step count of job 63045412 gives 5.54 ms on four A100 for charged steps alone
+under perfect balance. The event prediction above stays as written before the tests.
+
+### Integration in progress
+
+CPU job 63088017 also compiled the device code that feeds the charged step from the actual
+placement tree. At a boundary it retains the incoming placement, then takes the first crossing
+along the direction in that volume. The same build reads the photon tables of job 63089993
+and covers the readout of both grid types. CPU job 63089993 checked the syntax of the host code
+for entry, hand-back and event ownership. A host request for a shell vacancy carries its energy
+through the hand-back. Its products and residual deposit must account for this energy before the
+event can finish.
