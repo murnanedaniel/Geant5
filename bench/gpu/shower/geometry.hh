@@ -87,6 +87,10 @@ struct Geometry {
     for (int j=0; j<count; ++j) {
       const Face& f = faces[first+j];
       double room = f.bound-dot(f.normal,pos);
+      // The surface tolerance is a perpendicular distance. At grazing
+      // incidence, division by a small cosine amplifies roundoff. Decide
+      // whether the point is on the surface before forming the ray length.
+      if (fabs(room)<=tolerance) room=0.;
       double slope = dot(f.normal,dir);
       r.clearance = fmin(r.clearance,room);
       if (slope>0) r.far = fmin(r.far,room/slope);
