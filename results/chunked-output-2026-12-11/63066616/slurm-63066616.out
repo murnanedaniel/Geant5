@@ -1,0 +1,4 @@
+[10:17:20 nid005147] cc_off node_ms=116.9 loop=83.0 cpu_s=19.122 rss_gb=53.0 start_s=33.0 exit_s=1.2
+[10:19:57 nid005147] cc_chunks node_ms=115.7 loop=82.9 cpu_s=19.138 rss_gb=53.3 start_s=32.4 exit_s=1.1
+[10:20:13 nid005147] cc_chunks: chunks good in 16 workers
+[10:20:43 nid005147] STOPPED: merging the chunks: /tmp/g5_chunk_danieltm/retrain.2Dxfmc/cc_chunks: line 1: wait: pid 161 is not a child of this shell

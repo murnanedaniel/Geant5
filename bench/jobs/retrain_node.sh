@@ -310,7 +310,8 @@ step_chunkchain() { # the chain after Geant4 on the official output and on merge
     ( export C_EVENTS_PER_FILE="${C_CHAIN_EVENTS_PER_FILE:-32}"; arm chunks mt; pool cc_chunks 16 16 "$n" "$C_CHAIN_INPUT" --seed 1001 --keep-output
       chunk_checks "$evt/cc_chunks" cc_chunks "$n" ) || exit 1
     for w in "$evt"/cc_chunks/w0*/; do mkdir -p "$evt/cc_merged/$(basename "$w")"; done
-    inimage bash -c 'set -o pipefail; for w in "$0"/w0*/; do python3 "$1/unique_events.py" "$w"edm4hep.chunk*.root "$2/$(basename "$w")/edm4hep.root" | tail -1 & done; rc=0; for p in $(jobs -p); do wait $p || rc=1; done; exit $rc' \
+    inimage bash -c 'set -o pipefail; pids=(); for w in "$0"/w0*/; do python3 "$1/unique_events.py" "$w"edm4hep.chunk*.root "$2/$(basename "$w")/edm4hep.root" | tail -1 & pids+=($!); done
+        rc=0; for p in "${pids[@]}"; do wait "$p" || rc=1; done; exit $rc' \
         "$evt/cc_chunks" "$here/bench/chain" "$evt/cc_merged" > "$res/merge_chunks.txt" 2>&1 || stop "merging the chunks: $(tail -1 "$res/merge_chunks.txt")"
     [ "$(grep -c ": $n events of $n entries" "$res/merge_chunks.txt")" = 16 ] || stop "merging the chunks: not 16 files of $n events"
     inimage bash -c 'set -o pipefail; for a in cc_off cc_merged; do ls "$1/$a"/w0*/edm4hep.root | xargs -P 32 -I{} sh -c "python3 $0/bitwise.py fingerprint {} -o {}.fp.json > /dev/null" || exit 3
