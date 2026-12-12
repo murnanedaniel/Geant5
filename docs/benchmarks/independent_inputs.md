@@ -48,3 +48,37 @@ idle threads.
    one more pair runs, if the budget allows. Otherwise the page reports no decision.
 4. The page reports the parts of the difference: work, idle, wait, and the work of process 0, which simulates the same events in both arms.
 5. Regular queue, at most 4 node-hours.
+
+## Results
+
+Job 63035079 ran same, then indep, and job 63035080 the reverse. Each took 48 minutes, about 1.6 node-hours in all. Every pool
+passed the checks of rule 2: the libraries of the build, the options of the official command, the drop in all 16 processes, single events, and
+the first event and seed of each process. The table and the files are in `results/independent-inputs-2026-12-11/`.
+
+| Job | Pool | Node | Work | Idle | Start and exit | Wait | SD of process wall times |
+|---|---|---|---|---|---|---|---|
+| 63035079 | 1 same | 83.46 | 80.04 | 0.67 | 2.07 | 0.66 | 0.50% |
+| 63035079 | 2 indep | 83.80 | 79.76 | 0.61 | 2.08 | 1.35 | 1.00% |
+| 63035080 | 1 indep | 83.79 | 79.36 | 0.59 | 2.06 | 1.78 | 1.44% |
+| 63035080 | 2 same | 83.43 | 79.55 | 0.67 | 2.04 | 1.18 | 1.02% |
+
+Times are node-ms per event. Indep minus same, per node:
+
+| Part | 63035079 | 63035080 | Prediction |
+|---|---|---|---|
+| node | +0.35 | +0.35 | +0.9, between -1 and +3 |
+| wait and idle | +0.62 | +0.52 | +0.9, between +0.3 and +1.8 |
+| work | -0.28 | -0.20 | 0, between -1.1 and +1.1 |
+| start and exit | +0.01 | +0.02 | |
+
+The node time rises by 0.35 node-ms per event on both nodes, below 1 on both, so by rule 3 the convention of `--same-events` stays. The rise
+comes from the wait for the last process, as predicted, and is smaller than the central prediction. The work of the distinct events is a
+little lower, within the predicted band. A difference of this size is also within the noise
+between pools that process 0 shows below, so it says little about the cost of the two event samples.
+
+Process 0 simulates the same events in both arms. Its work differs by 0.3% and 0.5% between the arms, which gives a scale for the noise
+between two pools on one node. The spread of the process wall times with distinct events, 1.00% and 1.44%, lies below
+the predicted 1.7%. With the same events the spread is 0.50% and 1.02%. The first lies below the range of job 63025170.
+
+The ledger values measured with `--same-events` therefore stand for a production with distinct events within about 0.4 node-ms per event,
+or 0.4%. That is below the 1 node-ms that rule 3 asks for, and of the size of the differences between nodes.
