@@ -127,6 +127,7 @@ def timing(path,dest):
     output='G5_SHOWER_NO_OUTPUT=1' not in settings
     rows=[]
     ids=set()
+    launch_sizes=Counter()
     for worker in range(4):
         directory=path/'timing'/f'w{worker:03}'
         records,_,_,queues,device=read_log(directory/'log.txt')
@@ -141,6 +142,8 @@ def timing(path,dest):
             q=queues['G5_QUEUE',i]
             assert len(q)==r['launches'] and max(q)==r['peak'] and r['key']==(43001+worker)*65536+i
             assert bool(r['cells'])==output
+            if i:
+                launch_sizes.update(q)
             r['tail_launches']=sum(x<1024 for x in q)
             r['steps_sent']=sum(q)
             rows.append(dict(worker=worker,local_id=i,repeat=(i-1)//2,
@@ -149,6 +152,16 @@ def timing(path,dest):
             end=start
     assert len(ids)==gpus
     emit_table(dest/'events.csv',rows)
+    bins=[]
+    low=1
+    for high in (1,31,127,1023,8191,32767,131072):
+        launches=sum(n for x,n in launch_sizes.items() if low<=x<=high)
+        tracks=sum(n*x for x,n in launch_sizes.items() if low<=x<=high)
+        bins.append(dict(min_tracks=low,max_tracks=high,launches=launches,tracks=tracks))
+        low=high+1
+    assert sum(b['launches'] for b in bins)==sum(launch_sizes.values())
+    assert sum(b['tracks'] for b in bins)==sum(r['steps_sent'] for r in rows if r['repeat']>=0)
+    emit_table(dest/'sizes.csv',bins)
     data=[]
     for rep in range(3):
         group=[r for r in rows if r['repeat']==rep]
