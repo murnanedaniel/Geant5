@@ -1,6 +1,6 @@
 # The propagator in zero field: design
 
-WP6, 2026-12-12. Status: design for review, no job. Second version, after Astra's first review. Target 1 of [navigation by region](calo_nonem_and_navigation.md#exact-navigation-targets):
+WP6, 2026-12-12. Status: stopped before any job, since the removable part is below 0.8 node-ms (see the result below). Target 1 of [navigation by region](calo_nonem_and_navigation.md#exact-navigation-targets):
 the propagator of e- and e+ in the calorimeters, at most 3.34 node-ms per event. This page builds on the [zero-field driver](zero_field_steps.md)
 of WP10 and reuses its checks.
 
@@ -64,6 +64,31 @@ of the lines a change can remove while every value read later is the same.
 Prediction for the line profile, written before it runs: the two locator copies and the other copies of the field track in the two
 functions take less than 0.3 node-ms together, and most of the 1.74 sits in arithmetic of the step, the chord checks and the calls the
 patch keeps. If the removable part is below 0.8 node-ms, target 1 stops there.
+
+## Result from saved stacks: target 1 stops
+
+Before any job, the saved stacks of job 63038485 answer most of what the line profile was for. That job recorded the official build at the
+profile paths over full events at 16 x 16, and job 63059903 resolved its stacks with and without inline frames against the matching debug
+build. `bench/telemetry/prop_inline.py` splits the samples whose leaf is a member of `G4PropagatorInField` or `G4MultiLevelLocator` by the
+inlined function that ran (`results/zero-field-propagator-2026-12-12/prop_inline.txt`). The recording covers every region and particle.
+
+| Own code, all regions | Samples | node-ms per event |
+|---|---|---|
+| propagator: copies of the field track | 775 | 0.41 |
+| propagator: other inlined code | 864 | 0.46 |
+| propagator: its own lines | 1,169 | 0.63 |
+| locator: copies of the field track | 488 | 0.26 |
+| locator: other inlined code | 380 | 0.20 |
+| locator: its own lines | 192 | 0.10 |
+
+The copies are the copy constructor and `operator=` of `G4FieldTrack` and `operator=` of `G4ChargeState`. Everything else is arithmetic,
+accessors and branches, which an exact patch keeps. So the removable part is at most the copies: 0.68 node-ms per event over all 149,510
+samples. The context pass, on a frame-pointer rebuild, puts 2.44 node-ms in the two classes against 2.07 here. At its scale the copies
+would come to 0.80.
+
+Even that bound counts every copy, and the first review keeps several of them: `OriginalState`, both destinations of the end state, the two
+end points of the locator and its intermediate tracks. The removable part is therefore below the 0.8 node-ms at which target 1 stops, and
+no job was run for it. A line profile at about 0.05 node-hours would split the copies by source line, if an exact figure is wanted.
 
 ## State for short and zero steps
 
