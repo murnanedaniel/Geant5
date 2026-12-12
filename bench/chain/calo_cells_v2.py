@@ -100,7 +100,7 @@ def check_schema(schema):
             raise Unsupported("%s is %s, expected %s" % (n, schema.field(i).type, typ))
         fl = schema.field(i)
         while True:                      # field metadata (such as Arrow extension types) is refused at every list level
-            if fl.metadata:
+            if fl.metadata is not None:      # an empty mapping too: Arrow IPC would return it as None
                 raise Unsupported("%s has field metadata %s" % (n, fl.metadata))
             if not pa.types.is_list(fl.type):
                 break
@@ -274,8 +274,18 @@ def to_v2(t, pos):
     return pa.Table.from_arrays([c.cast(typ) for c, (_, typ) in zip(cols, STORED_SCHEMA)], schema=stored)
 
 
+def _b64(b):
+    try:
+        return base64.b64decode(b, validate=True)
+    except ValueError as e:              # binascii.Error is a ValueError
+        raise Unsupported("encoded published schema is not valid base64: %s" % e)
+
+
 def _schema(meta):
-    return pa.ipc.open_stream(pa.BufferReader(base64.b64decode(meta[KEY]))).schema
+    try:
+        return pa.ipc.open_stream(pa.BufferReader(_b64(meta[KEY]))).schema
+    except pa.ArrowException as e:
+        raise Unsupported("encoded published schema does not decode: %s" % e)
 
 
 def from_v2(s, pos):

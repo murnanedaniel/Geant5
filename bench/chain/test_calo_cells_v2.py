@@ -260,6 +260,12 @@ extra = pa.Table.from_arrays(s1.columns, schema=s1.schema.with_metadata({**m1, b
 check("reader refuses: an extra ARROW:schema key in the stored metadata", raises(lambda: v2.from_v2(extra, POS)))
 check("the same table through Parquet: one Arrow schema read back, published table returned", sorted(via_parquet(extra).schema.metadata) == sorted(m1)
       and same(one([5, 9]), v2.from_v2(via_parquet(extra), POS)))
+em = one([5]); em = em.set_column(0, em.schema.field(0).with_metadata({}), em[0])
+check("writer refuses: empty field metadata", refused(em) is not None)
+bad64 = pa.Table.from_arrays(s1.columns, schema=s1.schema.with_metadata({**m1, v2.KEY: b"!" + m1[v2.KEY]}))
+check("reader refuses: a character outside base64 in the encoded schema", raises(lambda: v2.from_v2(bad64, POS)))
+pe = os.path.join(D, "extra.parquet"); pq.write_table(extra, pe)
+check("extra ARROW:schema key written to a file: read_calo_cells refuses it", raises(lambda: v2.read_calo_cells(pe, POS)))
 check("reader refuses: null in a field the published schema declares not nullable", raises(lambda: v2.from_v2(snn, POS)))
 check("reader: two one-cell events unchanged", same(two, v2.from_v2(s2, POS)))
 ob = lambda x: v2._ordered(np.array([x], np.float32).view(np.uint32))[0]
