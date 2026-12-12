@@ -1,6 +1,6 @@
 # truth/particles without the columns that follow from others
 
-truth/particles is the second largest published table. Three of its columns can be computed from other columns of the same table. This page gives a lossless layout without them, the prediction of its size, and the probe that measures it.
+truth/particles is the second largest published table. Three of its columns can be computed from other columns of the same table. In a lossless layout without them it is 0.294 MB per event, against 0.335 for the compact copy with the per-column choice. On two chunks without window or drop, all tables with calo_cells and truth/particles in their new layouts take 1.111 MB per event, against 1.308 for the compact copy (15.0% less). This leaves out the position table of calo_cells.
 
 The layout and the reader are in `bench/chain/particles_v2.py`. They reuse the schema and metadata checks of `bench/chain/calo_cells_v2.py` ([calo_cells](storage_calo_cells.md)).
 
@@ -38,3 +38,20 @@ One regular node, output on CFS, removed after the checks (`bench/jobs/calo_prob
 2. the position table and calo_cells in its new layout, as in job 63065583;
 3. truth/particles in the new layout with its own per-column choice, read back with `read_particles` and compared with the published table column by column;
 4. the total of all tables with both new layouts (`bench/chain/storage_total.py`).
+
+## Probe (job 63068247)
+
+The job ran the dry pass on the compute node first, then the four steps, on the 2,000 events of job 63065583, with the code at 690657a and no uncommitted changes. It used one regular node for 9 minutes.
+
+| | Reference, MB per event | Predicted | Measured |
+|---|---|---|---|
+| truth/particles | 0.335 | 0.290 to 0.298 | 0.294 |
+| the six correction columns | | below 0.0005 | 0.0000 (no corrections) |
+| calo_cells | 0.617 | | 0.461, as in job 63065583 |
+| all tables | 1.308 | 1.105 to 1.117 | 1.111 |
+
+Both truth/particles files read back identical to the published files: the schema with metadata, and the SHA-256 of each column re-serialised as one Arrow IPC stream. None of the 2,000 events needed a correction for energy, parent_id or daughter_ids. Every chosen encoding is in the file metadata. The job removed its output after the checks.
+
+The measurement falls on the predicted value because the prediction subtracted the sizes of the three columns from the same per-column trial, and the other columns are stored unchanged. Writing truth/particles in the new layout takes 0.009 CPU seconds per event against 0.004 for the published write; reading it back takes 0.009.
+
+Results: `results/storage-2026-12-12/63068247/` (`total.txt` gives the size of each table).

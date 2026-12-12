@@ -1,0 +1,372 @@
+{
+ "layout": "particles",
+ "level": 9,
+ "events": 2000,
+ "wall_s": 26.213799715042114,
+ "cpu_choose_s": 28.528373315999996,
+ "chosen": {
+  "event_id": "DELTA_BINARY_PACKED",
+  "particle_id.list.element": "DELTA_BINARY_PACKED",
+  "pdg_id.list.element": "DICT",
+  "mass.list.element": "DICT",
+  "charge.list.element": "DICT",
+  "vx.list.element": "BYTE_STREAM_SPLIT",
+  "vy.list.element": "BYTE_STREAM_SPLIT",
+  "vz.list.element": "BYTE_STREAM_SPLIT",
+  "time.list.element": "BYTE_STREAM_SPLIT",
+  "px.list.element": "BYTE_STREAM_SPLIT",
+  "py.list.element": "BYTE_STREAM_SPLIT",
+  "pz.list.element": "BYTE_STREAM_SPLIT",
+  "perigee_d0.list.element": "PLAIN",
+  "perigee_z0.list.element": "PLAIN",
+  "vertex_primary.list.element": "DICT",
+  "primary.list.element": "PLAIN",
+  "generator_status.list.element": "BYTE_STREAM_SPLIT",
+  "simulator_status.list.element": "BYTE_STREAM_SPLIT",
+  "color_a.list.element": "DICT",
+  "color_b.list.element": "DICT",
+  "parent_ids.list.element.list.element": "PLAIN",
+  "endpoint_x.list.element": "BYTE_STREAM_SPLIT",
+  "endpoint_y.list.element": "BYTE_STREAM_SPLIT",
+  "endpoint_z.list.element": "BYTE_STREAM_SPLIT",
+  "endpoint_px.list.element": "BYTE_STREAM_SPLIT",
+  "endpoint_py.list.element": "BYTE_STREAM_SPLIT",
+  "endpoint_pz.list.element": "BYTE_STREAM_SPLIT",
+  "energy_fix_at.list.element": "PLAIN",
+  "energy_fix.list.element": "PLAIN",
+  "parent_id_fix_at.list.element": "PLAIN",
+  "parent_id_fix.list.element": "PLAIN",
+  "daughter_ids_fix_at.list.element": "PLAIN",
+  "daughter_ids_fix.list.element.list.element": "PLAIN"
+ },
+ "trial_sizes": {
+  "event_id": {
+   "DICT": 13503,
+   "PLAIN": 12214,
+   "BYTE_STREAM_SPLIT": 10600,
+   "DELTA_BINARY_PACKED": 10328
+  },
+  "particle_id.list.element": {
+   "DICT": 1217304,
+   "PLAIN": 1073631,
+   "BYTE_STREAM_SPLIT": 102866,
+   "DELTA_BINARY_PACKED": 40067
+  },
+  "pdg_id.list.element": {
+   "DICT": 2700457,
+   "PLAIN": 3687566,
+   "BYTE_STREAM_SPLIT": 10314702,
+   "DELTA_BINARY_PACKED": 6911712
+  },
+  "mass.list.element": {
+   "DICT": 2177552,
+   "PLAIN": 2284027,
+   "BYTE_STREAM_SPLIT": 5338182
+  },
+  "charge.list.element": {
+   "DICT": 1674793,
+   "PLAIN": 2355186,
+   "BYTE_STREAM_SPLIT": 2223535
+  },
+  "vx.list.element": {
+   "DICT": 22192162,
+   "PLAIN": 21512289,
+   "BYTE_STREAM_SPLIT": 21266712
+  },
+  "vy.list.element": {
+   "DICT": 22194228,
+   "PLAIN": 21467293,
+   "BYTE_STREAM_SPLIT": 21281254
+  },
+  "vz.list.element": {
+   "DICT": 21670503,
+   "PLAIN": 20931446,
+   "BYTE_STREAM_SPLIT": 19992212
+  },
+  "time.list.element": {
+   "DICT": 21397417,
+   "PLAIN": 20693557,
+   "BYTE_STREAM_SPLIT": 20381868
+  },
+  "px.list.element": {
+   "DICT": 30135072,
+   "PLAIN": 29488537,
+   "BYTE_STREAM_SPLIT": 27028422
+  },
+  "py.list.element": {
+   "DICT": 30123656,
+   "PLAIN": 29470033,
+   "BYTE_STREAM_SPLIT": 27034898
+  },
+  "pz.list.element": {
+   "DICT": 30191832,
+   "PLAIN": 29580612,
+   "BYTE_STREAM_SPLIT": 26919156
+  },
+  "perigee_d0.list.element": {
+   "DICT": 17890673,
+   "PLAIN": 17308072,
+   "BYTE_STREAM_SPLIT": 17990719
+  },
+  "perigee_z0.list.element": {
+   "DICT": 17406128,
+   "PLAIN": 16813410,
+   "BYTE_STREAM_SPLIT": 16837306
+  },
+  "vertex_primary.list.element": {
+   "DICT": 56266,
+   "PLAIN": 92337,
+   "BYTE_STREAM_SPLIT": 70573,
+   "DELTA_BINARY_PACKED": 76323
+  },
+  "primary.list.element": {
+   "PLAIN": 19354
+  },
+  "generator_status.list.element": {
+   "DICT": 272569,
+   "PLAIN": 345549,
+   "BYTE_STREAM_SPLIT": 261783,
+   "DELTA_BINARY_PACKED": 398535
+  },
+  "simulator_status.list.element": {
+   "DICT": 1611403,
+   "PLAIN": 1909015,
+   "BYTE_STREAM_SPLIT": 1399297,
+   "DELTA_BINARY_PACKED": 3513710
+  },
+  "color_a.list.element": {
+   "DICT": 13384,
+   "PLAIN": 17911,
+   "BYTE_STREAM_SPLIT": 17911,
+   "DELTA_BINARY_PACKED": 13614
+  },
+  "color_b.list.element": {
+   "DICT": 13384,
+   "PLAIN": 17911,
+   "BYTE_STREAM_SPLIT": 17911,
+   "DELTA_BINARY_PACKED": 13614
+  },
+  "parent_ids.list.element.list.element": {
+   "DICT": 10318716,
+   "PLAIN": 6706888,
+   "BYTE_STREAM_SPLIT": 6815402,
+   "DELTA_BINARY_PACKED": 9588046
+  },
+  "endpoint_x.list.element": {
+   "DICT": 27608608,
+   "PLAIN": 26987757,
+   "BYTE_STREAM_SPLIT": 23562368
+  },
+  "endpoint_y.list.element": {
+   "DICT": 27621667,
+   "PLAIN": 26991098,
+   "BYTE_STREAM_SPLIT": 23578128
+  },
+  "endpoint_z.list.element": {
+   "DICT": 26527492,
+   "PLAIN": 25883742,
+   "BYTE_STREAM_SPLIT": 21927569
+  },
+  "endpoint_px.list.element": {
+   "DICT": 4605876,
+   "PLAIN": 4183286,
+   "BYTE_STREAM_SPLIT": 3877564
+  },
+  "endpoint_py.list.element": {
+   "DICT": 4605963,
+   "PLAIN": 4184171,
+   "BYTE_STREAM_SPLIT": 3879103
+  },
+  "endpoint_pz.list.element": {
+   "DICT": 4590535,
+   "PLAIN": 4145397,
+   "BYTE_STREAM_SPLIT": 3862994
+  },
+  "energy_fix_at.list.element": {
+   "DICT": 10448,
+   "PLAIN": 10412,
+   "BYTE_STREAM_SPLIT": 10412,
+   "DELTA_BINARY_PACKED": 10417
+  },
+  "energy_fix.list.element": {
+   "DICT": 10433,
+   "PLAIN": 10397,
+   "BYTE_STREAM_SPLIT": 10397
+  },
+  "parent_id_fix_at.list.element": {
+   "DICT": 10462,
+   "PLAIN": 10426,
+   "BYTE_STREAM_SPLIT": 10426,
+   "DELTA_BINARY_PACKED": 10431
+  },
+  "parent_id_fix.list.element": {
+   "DICT": 10447,
+   "PLAIN": 10411,
+   "BYTE_STREAM_SPLIT": 10411,
+   "DELTA_BINARY_PACKED": 10416
+  },
+  "daughter_ids_fix_at.list.element": {
+   "DICT": 10468,
+   "PLAIN": 10432,
+   "BYTE_STREAM_SPLIT": 10432,
+   "DELTA_BINARY_PACKED": 10437
+  },
+  "daughter_ids_fix.list.element.list.element": {
+   "DICT": 10564,
+   "PLAIN": 10528,
+   "BYTE_STREAM_SPLIT": 10528,
+   "DELTA_BINARY_PACKED": 10533
+  }
+ },
+ "totals": {
+  "on_disk": 971043730,
+  "stored": 588396182,
+  "cpu_transform": 9.147279862,
+  "cpu_published": 8.394667929999999,
+  "cpu_stored": 18.07535997,
+  "cpu_read": 17.177836528999997
+ },
+ "column_bytes": {
+  "event_id": 138,
+  "particle_id": 59664,
+  "pdg_id": 5389098,
+  "mass": 4331965,
+  "charge": 3324450,
+  "vx": 42622546,
+  "vy": 42655395,
+  "vz": 40056819,
+  "time": 40841607,
+  "px": 54151627,
+  "py": 54161827,
+  "pz": 53934111,
+  "perigee_d0": 34686556,
+  "perigee_z0": 33690193,
+  "vertex_primary": 91748,
+  "primary": 18140,
+  "generator_status": 503038,
+  "simulator_status": 2783927,
+  "color_a": 6009,
+  "color_b": 6009,
+  "parent_ids": 13416160,
+  "endpoint_x": 47217822,
+  "endpoint_y": 47253044,
+  "endpoint_z": 43929408,
+  "endpoint_px": 7751029,
+  "endpoint_py": 7752435,
+  "endpoint_pz": 7721221,
+  "energy_fix_at": 92,
+  "energy_fix": 92,
+  "parent_id_fix_at": 92,
+  "parent_id_fix": 92,
+  "daughter_ids_fix_at": 92,
+  "daughter_ids_fix": 92
+ },
+ "bad": [],
+ "encodings_not_applied": [],
+ "per_file": [
+  {
+   "file": "hard_scatter.ttbar.v23.truth.particles.events0000000-0000999.parquet",
+   "rows": 1000,
+   "corrections": {
+    "energy": 0,
+    "parent_id": 0,
+    "daughter_ids": 0
+   },
+   "on_disk": 482083883,
+   "stored": 293526884,
+   "cpu_transform": 4.605053922999999,
+   "cpu_published": 4.078497292,
+   "cpu_stored": 9.032986583,
+   "cpu_read": 8.625107455999999,
+   "bad": [],
+   "encodings_not_applied": [],
+   "column_bytes": {
+    "event_id": 68,
+    "particle_id": 29669,
+    "pdg_id": 2690043,
+    "mass": 2167169,
+    "charge": 1664407,
+    "vx": 21256345,
+    "vy": 21270887,
+    "vz": 19981845,
+    "time": 20371497,
+    "px": 27018055,
+    "py": 27024531,
+    "pz": 26908789,
+    "perigee_d0": 17297677,
+    "perigee_z0": 16803015,
+    "vertex_primary": 45860,
+    "primary": 9005,
+    "generator_status": 251358,
+    "simulator_status": 1388870,
+    "color_a": 2993,
+    "color_b": 2993,
+    "parent_ids": 6696360,
+    "endpoint_x": 23551973,
+    "endpoint_y": 23567733,
+    "endpoint_z": 21917174,
+    "endpoint_px": 3867167,
+    "endpoint_py": 3868706,
+    "endpoint_pz": 3852597,
+    "energy_fix_at": 46,
+    "energy_fix": 46,
+    "parent_id_fix_at": 46,
+    "parent_id_fix": 46,
+    "daughter_ids_fix_at": 46,
+    "daughter_ids_fix": 46
+   }
+  },
+  {
+   "file": "hard_scatter.ttbar.v23.truth.particles.events0001000-0001999.parquet",
+   "rows": 1000,
+   "corrections": {
+    "energy": 0,
+    "parent_id": 0,
+    "daughter_ids": 0
+   },
+   "on_disk": 488959847,
+   "stored": 294869298,
+   "cpu_transform": 4.542225939000001,
+   "cpu_published": 4.316170637999999,
+   "cpu_stored": 9.042373387000001,
+   "cpu_read": 8.552729072999998,
+   "bad": [],
+   "encodings_not_applied": [],
+   "column_bytes": {
+    "event_id": 70,
+    "particle_id": 29995,
+    "pdg_id": 2699055,
+    "mass": 2164796,
+    "charge": 1660043,
+    "vx": 21366201,
+    "vy": 21384508,
+    "vz": 20074974,
+    "time": 20470110,
+    "px": 27133572,
+    "py": 27137296,
+    "pz": 27025322,
+    "perigee_d0": 17388879,
+    "perigee_z0": 16887178,
+    "vertex_primary": 45888,
+    "primary": 9135,
+    "generator_status": 251680,
+    "simulator_status": 1395057,
+    "color_a": 3016,
+    "color_b": 3016,
+    "parent_ids": 6719800,
+    "endpoint_x": 23665849,
+    "endpoint_y": 23685311,
+    "endpoint_z": 22012234,
+    "endpoint_px": 3883862,
+    "endpoint_py": 3883729,
+    "endpoint_pz": 3868624,
+    "energy_fix_at": 46,
+    "energy_fix": 46,
+    "parent_id_fix_at": 46,
+    "parent_id_fix": 46,
+    "daughter_ids_fix_at": 46,
+    "daughter_ids_fix": 46
+   }
+  }
+ ]
+}
