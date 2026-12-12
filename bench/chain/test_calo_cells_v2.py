@@ -242,11 +242,20 @@ for k, n in ((1, "detector"), (3, "energy"), (7, "time")):
     mo = mo.set_column(k, n, pa.array([[9, 9, 9] if n == "detector" else [1.0, 1.0, 1.0]], type=mo.schema.field(n).type))
 for k, n in enumerate("xyz"):
     mo = mo.set_column(4 + k, n, pa.array([list(XYZ[k, :3])], type=pa.list_(F32)))
-bad_ids = pa.ListArray.from_arrays(pa.array([0, 1]), pa.ListArray.from_arrays(pa.array([0, 2, 1, 3], pa.int32()), pa.array([5, 6, 7], U64)))
-bad_en = pa.ListArray.from_arrays(pa.array([0, 1]), pa.ListArray.from_arrays(pa.array([0, 2, 1, 3], pa.int32()), pa.array([1.0, 1.0, 1.0], F32)))
+bad_ids = pa.ListArray.from_arrays(pa.array([0, 3]), pa.ListArray.from_arrays(pa.array([0, 2, 1, 3], pa.int32()), pa.array([5, 6, 7], U64)))
+bad_en = pa.ListArray.from_arrays(pa.array([0, 3]), pa.ListArray.from_arrays(pa.array([0, 2, 1, 3], pa.int32()), pa.array([1.0, 1.0, 1.0], F32)))
 mo = mo.set_column(8, "contrib_particle_ids", bad_ids).set_column(9, "contrib_energies", bad_en)
 why = refused(mo) or ""
 check("writer refuses: contribution offsets that fall", "validation" in why, why[:60])
+m1 = s1.schema.metadata
+for nm, key, first in (("position hash", v2.KEY_POS, other[2].encode()), ("schema", v2.KEY, m1[v2.KEY])):
+    kv = pa.KeyValueMetadata([(k, v) for k, v in m1.items() if k != key] + [(key, first), (key, m1[key])])
+    dup = pa.Table.from_arrays(s1.columns, schema=s1.schema.with_metadata(kv))
+    try:
+        v2.from_v2(via_parquet(dup), POS); why = ""
+    except v2.Unsupported as e:
+        why = str(e)
+    check("reader refuses: repeated %s key in the file metadata" % nm, "repeated keys" in why, why[:40])
 check("reader refuses: null in a field the published schema declares not nullable", raises(lambda: v2.from_v2(snn, POS)))
 check("reader: two one-cell events unchanged", same(two, v2.from_v2(s2, POS)))
 ob = lambda x: v2._ordered(np.array([x], np.float32).view(np.uint32))[0]

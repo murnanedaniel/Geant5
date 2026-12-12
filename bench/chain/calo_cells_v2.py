@@ -282,6 +282,8 @@ def from_v2(s, pos):
     """Stored table -> published calo_cells table, with the published schema and metadata."""
     pos = _positions(pos)
     meta = s.schema.metadata or {}
+    if meta and s.schema.serialize() != s.schema.with_metadata(meta).serialize():
+        raise Unsupported("repeated keys in the file metadata")        # pyarrow's dict keeps only the first of each key
     if KEY not in meta or KEY_POS not in meta:
         raise Unsupported("not a stored calo_cells file")
     if meta[KEY_POS].decode() != pos[2]:
