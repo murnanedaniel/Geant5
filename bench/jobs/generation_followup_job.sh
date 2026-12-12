@@ -123,7 +123,9 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
                 hr=0; sed -n 's/^#helreuse //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && hr=1
                 # "#bsfcount <labels>" applies bench/generation/bsf/count_patch.py (counters of the colour-linked Born).
                 bs=0; sed -n 's/^#bsfcount //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && bs=1
-                printf 'export G5_BORN_CACHE='"$bc"' G5_HELREUSE='"$hr"' G5_BSFCOUNT='"$bs"'; exec bash "%s" flags "%s" "%s" "%s"\n' "$gen/gen_build_process.sh" "$fd/base" \
+                # "#bsfshadow <labels>" applies bench/generation/bsf/shadow_patch.py (repeated colour-linked Born compared).
+                bh=0; sed -n 's/^#bsfshadow //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && bh=1
+                printf 'export G5_BORN_CACHE='"$bc"' G5_HELREUSE='"$hr"' G5_BSFCOUNT='"$bs"' G5_BSFSHADOW='"$bh"'; exec bash "%s" flags "%s" "%s" "%s"\n' "$gen/gen_build_process.sh" "$fd/base" \
                     "$fd/$label.tgz" "$rest" > "$fd/$label.sh"
                 ( cd "$fd" && G5_G4DATA=/tmp G5_MOUNTS="$fd" "$repo/stack/run_in_image.sh" bash "$fd/$label.sh" ) \
                     > "$res/$label.log" 2>&1 < /dev/null
