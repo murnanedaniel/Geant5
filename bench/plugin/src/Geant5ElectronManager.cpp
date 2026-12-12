@@ -23,7 +23,7 @@
 //
 // Mode Census is Lean plus counts that change nothing (Astra 6.3, ideas 3 and 5): per step path the number of steps and the
 // time-stamp ticks of the step, and how far the decisions of the step are from a tie. A path is what the manager sees: particle,
-// calorimeter, step status, the process that defined the step, the discrete processes asked, boundary, secondaries, survival,
+// calorimeter (a region with ECal or HCal in its name), step status, the process that defined the step, the discrete processes asked, boundary, secondaries, survival,
 // first step and the energy above 100 MeV. Ties: the shortest against the second shortest proposal of the discrete processes and
 // ionisation; the step against the safety; the end of a step limited by geometry against the proposal of physics; the position of
 // the energy before and after the step in the bins of the range table of ionisation.
@@ -655,7 +655,7 @@ namespace {
       if (r != m_lastRegion) {
         m_lastRegion = r;
         const std::string n = r ? r->GetName() : "";
-        m_lastRegionCode = n.rfind("ECal", 0) == 0 ? 1 : n.rfind("HCal", 0) == 0 ? 2 : 0;
+        m_lastRegionCode = n.find("ECal") != std::string::npos ? 1 : n.find("HCal") != std::string::npos ? 2 : 0;   // also G5AbsorberECal and G5AbsorberHCal (--em-settings)
       }
       const G4VProcess* by = post->GetProcessDefinedStep();
       const std::uint64_t key = std::uint64_t(m_kind) | std::uint64_t(m_lastRegionCode) << 1 | std::uint64_t(post->GetStepStatus() & 15) << 3
