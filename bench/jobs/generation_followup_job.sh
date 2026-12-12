@@ -118,8 +118,10 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
                 fd="$G5_FLAGS_DIR"; mkdir -p "$fd/base"; rm -f "$fd/$label.tgz"
                 [ -d "$fd/base/madgraph_process" ] || tar -xzf "$tb" -C "$fd/base"
                 # "#borncache <labels>" applies bench/generation/gen_born_cache.py to these builds.
-                bc=0; sed -n 's/^#borncache //p' "$gen/$plan" | tr ' ' '\n' | grep -qx "$label" && bc=1
-                printf 'export G5_BORN_CACHE='"$bc"'; exec bash "%s" flags "%s" "%s" "%s"\n' "$gen/gen_build_process.sh" "$fd/base" \
+                bc=0; sed -n 's/^#borncache //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && bc=1
+                # "#helreuse <labels>" applies bench/generation/real/apply_helreuse.py (prototype A) to these builds.
+                hr=0; sed -n 's/^#helreuse //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && hr=1
+                printf 'export G5_BORN_CACHE='"$bc"' G5_HELREUSE='"$hr"'; exec bash "%s" flags "%s" "%s" "%s"\n' "$gen/gen_build_process.sh" "$fd/base" \
                     "$fd/$label.tgz" "$rest" > "$fd/$label.sh"
                 ( cd "$fd" && G5_G4DATA=/tmp G5_MOUNTS="$fd" "$repo/stack/run_in_image.sh" bash "$fd/$label.sh" ) \
                     > "$res/$label.log" 2>&1 < /dev/null
@@ -137,14 +139,14 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
         esac
         rc=$?
         # "#fold_checks <labels>": signs by event type, and top pT, HT and jets per event, before the HepMC files are dropped
-        if [ "$rc" = 0 ] && sed -n 's/^#fold_checks //p' "$gen/$plan" | tr ' ' '\n' | grep -qx "$label"; then
+        if [ "$rc" = 0 ] && sed -n 's/^#fold_checks //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label"; then
             bash "$gen/gen_fold_checks.sh" "$outroot/$label" "$res/checks/$label" > "$res/${label}_checks.log" 2>&1 < /dev/null \
                 || { rc=5; echo "$label checks" >> "$res/FAILED"; }   # the HepMC files stay, no summaries below
         fi
         # "#summarise <labels>": per-event summaries for the physics gate (bench/gate/gen_event_summary.py) in
         # $res/summaries/<label>, after the timed step. The HepMC file of a run is dropped once its summary holds as
         # many events as the run wrote; seed, cards and process reproduce it.
-        if [ "$rc" = 0 ] && sed -n 's/^#summarise //p' "$gen/$plan" | tr ' ' '\n' | grep -qx "$label"; then
+        if [ "$rc" = 0 ] && sed -n 's/^#summarise //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label"; then
             bash "$gen/gen_summarise.sh" "$outroot/$label" "$res/summaries/$label" "$idx" > "$res/${label}_summaries.log" 2>&1 < /dev/null \
                 || echo "$label summaries" >> "$res/FAILED"
         fi
