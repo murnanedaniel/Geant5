@@ -9,9 +9,10 @@ State: measured. The prediction below was committed before the job (cd0e9e5). Jo
 queue, 47 minutes. Results in `results/rest-of-geant4-2026-12-12/`.
 
 Result: without calorimeter EM, the Geant4 pass takes 25.5 node-ms per event. The prediction was 39, with a range of 35 to 44. The
-prediction was wrong because it held the rest of the event fixed. It is not: calorimeter showers also make the EM particles
-that leave the calorimeters, and most of the work outside stepping. The calorimeter hadronic part is 15.0 node-ms, as
-predicted.
+prediction was wrong because it held the rest of the event fixed. It is not: removing calorimeter showers also removes two
+thirds of the EM steps outside the calorimeters, and most of the hits and contributions. The calorimeter non-EM part, mostly
+hadronic, is 15.0 node-ms, as predicted. A review by Astra 6.3 (`review_astra.md`) checked the numbers; its corrections are
+in this page.
 
 ## Method
 
@@ -95,21 +96,33 @@ All pools ended with every worker at code 0, and every check of the method passe
 - the libraries of the build;
 - single events per batch;
 - in X and P, the six regions resolved in every worker;
-- in C, no calorimeter EM step in the four profiled workers checked, with the six regions and `found_inside=0`.
+- in C, no calorimeter EM step in the four profiled workers checked, with the six regions and `found_inside=0`; the merged
+  cost map of C has no calorimeter EM step in any of its 256 profiled events, and 89 M calorimeter non-EM steps;
+- every threaded X and P process reports no photon slab walk.
+
+The checks do not exclude stopping too much. A particle stopped outside the calorimeter regions would pass them, and threaded
+runs print no bank summary. The steps per event that should not change did not:
+
+| Steps per event | Official cost map | X |
+|---|---|---|
+| Calorimeter non-EM | 347,470 | 347,490 |
+| Other particles outside the calorimeters | 78,121 | 78,182 |
+| EM outside the calorimeters, still tracked in X | 532,923 | 179,029 |
 
 | Node-ms per event | Node 0 | Node 1 | Mean | Prediction |
 |---|---|---|---|---|
 | O, node time | 85.3 | 85.4 | 85.3 | 83.6 (82 to 85.3) |
 | X, node time | 25.4 | 25.6 | 25.5 | 39 (35 to 44) |
 | X, steady event loop | 23.0 | 23.3 | 23.1 | |
+| O minus X | 59.9 | 59.8 | 59.9 | |
 
-O ran 2.0% above 83.6, at the edge of its range, on both nodes and in both orders. X is 0.30 of O on both nodes.
+O ran 2.1% above 83.6, at the edge of its range (node 1 just outside), on both nodes and in both orders. X is 0.30 of O on both nodes.
 
 The drift of O from 83.6 has three candidate causes. None was tested:
 
 | Candidate | What points to it |
 |---|---|
-| The plugin | The 83.6 run used the official plugin of commit 0386e72. This job built the plugin from main with the same stored profile. Since 0386e72 the electron manager, the code of the calorimeter e- and e+ step, changed in 549 lines (PR 132, census mode), and the bank and the EM settings changed too. The build gave 482 profile-mismatch warnings. Code that no longer matches its profile can be less well optimised, and it would slow O, which is mostly calorimeter EM, more than X. |
+| The plugin | The 83.6 run used the official plugin of commit 0386e72. This job built the plugin from main with the same stored profile. Since 0386e72 the electron manager, the code of the calorimeter e- and e+ step, changed in 549 lines (PR 132, census mode), and the bank and the EM settings changed too. The build gave 482 profile-mismatch warnings, 478 of them for changed source locations. Code that no longer matches its profile can be less well optimised, and it would slow O, which is mostly calorimeter EM, more than X. |
 | The nodes | The drop pools saw about 1% between two nodes in the same arm. Here both nodes gave 85.3 and 85.4, so a single slow node does not explain it. |
 | The date | Other jobs on the system share the file systems and the network. Workers read the input and write their output on the node, so this is the least likely. |
 
@@ -119,76 +132,108 @@ side by side, in both orders.
 ### Where the time of X goes
 
 Shares of the one-thread event cycle from the step profiler (pass C), applied to the steady event loop of X (23.1 node-ms). The
-official cost map (job 63045412) is given for comparison, per event in one-thread CPU seconds, so that the parts can be
-compared directly:
+official cost map (job 63045412) is given for comparison, per event in one-thread CPU seconds. The two cost maps used different
+seeds and DD4hep builds.
 
 | Part | Share of X's cycle | Node-ms per event in X | Prediction | One-thread s per event, official | One-thread s per event, X |
 |---|---|---|---|---|---|
-| Calorimeter hadronic: hadrons and their non-EM products in the ECal and HCal | 65.0% | 15.0 | 15.5 (12 to 19) | 2.36 | 2.29 |
+| Calorimeter non-EM: hadrons and other non-EM particles (muons, neutrinos, ions) in the ECal and HCal | 65.0% | 15.0 | 15.5 (12 to 19) | 2.36 | 2.29 |
 | EM particles outside the calorimeters | 20.4% | 4.7 | 10 (7 to 12) | 1.49 | 0.72 |
 | Other particles outside the calorimeters | 10.0% | 2.3 | 2.3 (1.5 to 3.5) | 0.35 | 0.35 |
-| Event work outside stepping | 4.6% | 1.1 | 8 (5 to 10) | 1.18 | 0.16 |
-| Start-up, idle and wait (node time minus steady loop) | | 2.4 | 4 (3 to 5) | | |
+| Event cycle outside stepping | 4.6% | 1.1 | 8 (5 to 10) | 1.18 | 0.16 |
+| Start-up, idle and wait (node time minus steady loop) | | 2.3 | 4 (3 to 5) | | |
 | Calorimeter EM | 0% | 0 | 0 | 6.74 | 0 |
 
-The calorimeter hadronic part and the other particles outside the calorimeters did not change when calorimeter EM was removed.
+The steady loop includes some idle time of threads, which the prediction counted with start-up and wait, so the two use
+slightly different denominators.
+
+The calorimeter non-EM part and the other particles outside the calorimeters did not change when calorimeter EM was removed.
 Two parts fell:
 
-- EM particles outside the calorimeters fell by half. The missing half are most likely EM particles that calorimeter showers
-  send back into the tracker and the world volume. The step profiler does not record where a particle was made, so this is
-  not shown directly.
-- Event work outside stepping fell by 86%. The bank removes the calorimeter EM hits, their contributions and their truth
-  records. That work stays with calorimeter EM in any transport plan.
+- EM outside the calorimeters: its steps fell by 66% and its time by 52% (table above). Most likely these
+  are EM particles that calorimeter showers send out into the tracker, the muon system and the world volume: EM steps in the
+  muon endcaps fell from 44 M to 2 M over the profiled events. The step profiler does not record where a particle was made,
+  so the origin is not shown directly.
+- The event cycle outside stepping fell by 86%. Part of this is the profiler itself: it keeps its own bookkeeping out of the
+  step times, so the bookkeeping lands outside stepping, and it falls with the steps. The difference between profiled and
+  plain workers fell by 0.91 s per event, close to the whole fall of 1.02 s. So the profiler can't say how much of the fall is
+  real work. The threaded pools show that real output work fell (readout counts of worker 0 of node 0):
 
-So the cost of calorimeter EM showers, everything they cause included, is O minus X: 59.8 node-ms per event, 70% of the node
-time. The 46.5 node-ms of the step profiler counts only their own steps.
+  | Per event | O | X |
+  |---|---|---|
+  | Calorimeter contributions | 241,000 | 16,700 |
+  | Calorimeter cells | 37,300 | 12,900 |
+  | Tracker hits | 6,700 | 4,300 |
+  | Output | 5.0 MB | 1.1 MB |
+
+So removing calorimeter EM showers saves 59.9 node-ms per event, 70% of the node time. That is the net saving of this change;
+it also includes less memory traffic and the profiler-independent work above, and not all of it is work that a GPU could take.
+The 46.5 node-ms counts the calorimeter EM steps alone.
 
 Profiler shares come from one-thread workers and are applied to a 16 x 16 pool, where memory and threads are shared. The steps
-per event fell from 4.80 M to 0.60 M. The peak memory of the node halved, from 75 to 38 GB.
+per event fell from 4.80 M to 0.60 M. The peak memory used on the node fell from 170 to 72 GB. The summed memory of the workers fell
+by half.
 
 ### By code, from perf
 
-Self time by symbol in the event loop of pass P (2.20 M samples, 128 events per process), grouped by `bench/telemetry/rest_parts.py`.
-4.2% of the samples are in no group, below the 15% limit. Shares applied to the steady loop of X:
+Self time by symbol in the event loop of pass P (2.20 M samples, 128 events per process). Two groupings, both by
+`bench/telemetry/rest_parts.py`:
 
-| Part | Share of samples | Node-ms per event |
-|---|---|---|
-| Hadronic physics | 32.4% | 7.5 |
-| Navigation (geometry, transportation, field propagation, slab walk) | 26.2% | 6.1 |
-| Stepping and tracking core | 16.6% | 3.8 |
-| Electromagnetic physics (outside the calorimeters, and ionisation of hadrons) | 8.5% | 2.0 |
-| Math library | 4.2% | 1.0 |
-| Allocator and libc | 3.4% | 0.8 |
-| Random numbers | 2.9% | 0.7 |
-| Scoring | 0.7% | 0.2 |
-| Truth | 0.6% | 0.1 |
-| Output | 0.3% | 0.1 |
-| Unassigned | 4.2% | 1.0 |
+- written before the run: patterns matched against the whole symbol with its argument list;
+- corrected after the review: patterns matched against the function name only, with explicit entries first for symbols that
+  the first grouping put in the wrong group, and a group for shared C++ runtime. Examples:
+  - the field propagation of the constant field (`Rk4::rhs`, `accurateLoop`) was in the stepping core;
+  - `G4UrbanFluctuation` was there too;
+  - `Geant4Output2EDM4hep` was in scoring and truth;
+  - `__dynamic_cast` was in the allocator;
+  - and argument types such as `G4Navigator*` put other functions into navigation.
 
-Navigation is 6.1 node-ms, below the predicted 8 to 14, because the whole of X is smaller than predicted. Its share of 26% is
-inside the range of shares that the prediction implied, 21% to 36%. The largest unassigned symbol is `G4Proton::Definition()`
-(1.1%), a particle-table lookup called from hadronic code.
+Shares applied to the steady loop of X:
+
+| Part | Before the run: share | Corrected: share | Corrected: node-ms per event |
+|---|---|---|---|
+| Hadronic physics | 32.4% | 34.2% | 7.9 |
+| Navigation (geometry, transportation, field propagation, slab walk) | 26.2% | 27.0% | 6.2 |
+| Stepping and tracking core | 16.6% | 10.2% | 2.4 |
+| Electromagnetic physics (outside the calorimeters, and ionisation of hadrons) | 8.5% | 9.2% | 2.1 |
+| Shared C++ runtime (Lorentz vectors, dynamic casts, thread-local access) | | 6.2% | 1.4 |
+| Math library | 4.2% | 4.2% | 1.0 |
+| Allocator and libc | 3.4% | 2.4% | 0.6 |
+| Random numbers | 2.9% | 2.9% | 0.7 |
+| Scoring | 0.7% | 0.8% | 0.2 |
+| Truth | 0.6% | 0.6% | 0.1 |
+| Output | 0.3% | 0.4% | 0.1 |
+| Bank | | 0.2% | 0.04 |
+| Unassigned | 4.2% | 1.8% | 0.4 |
+
+The largest symbols of each corrected group are in `node0/perf_parts_corrected.txt`. Navigation is 6.2 node-ms, below the
+predicted 8 to 14, because the whole of X is smaller than predicted. Its share of 27% is inside the range of shares that the
+prediction implied, 21% to 36%.
 
 ### What this means for a GPU transport plan
 
-If calorimeter EM went to GPUs, its steps, hits and truth go with it. The host would keep about 25.5 node-ms per event, plus
-the cost of handing particles over and taking hits back. That is above the 8 node-ms target of the moonshot even with GPU time
-free. The calorimeter hadronic part alone, 15.0 node-ms, is above it too. A plan for 8 node-ms would also have to move or cut
-calorimeter hadronic transport, and its navigation and hadronic physics.
+These are conditional scenarios. None of their gains was measured. X removes shower transport and writes no bank; a real handover has to
+return particles, make hits, keep truth associations, write output and synchronise, and none of that was measured.
+
+The CPU node of this job has 128 cores. A GPU node has 64 cores and 4 A100. If the host part runs on the GPU node, it takes
+about twice as long per node: about 51 GPU-node-ms per event for the 25.5 measured here, if it scales with cores. Even on a
+CPU node, the host part (25.5 node-ms) is above the 8 node-ms target of the moonshot with GPU time free. The calorimeter non-EM
+part alone, 15.0 node-ms, is above it too. A plan for 8 node-ms would also have to move or cut calorimeter hadronic transport,
+with its navigation and hadronic physics.
 
 ### The GPU kill line again, with what showers cause
 
-The kill line of the [step ceiling](gpu_step_ceiling.md) used 46.5 node-ms, the time of the calorimeter EM steps alone. The
-showers with everything they cause take 59.8 node-ms (O minus X). Assumptions:
+The kill line of the [step ceiling](gpu_step_ceiling.md) used 46.5 node-ms, the time of the calorimeter EM steps alone. Removing
+the showers saves 59.9 node-ms (O minus X). Assumptions of this scenario:
 
-- the GPU makes the calorimeter EM steps and their hits and contributions, so the 6.9 node-ms of event work outside stepping
-  that the showers cause go to the GPU too;
-- EM particles that showers send out of the calorimeters (0.35 M steps per event: 0.53 M EM steps outside the calorimeters in
-  the official cost map, 0.18 M in X) are either tracked on the GPU or handed back to the host;
+- the GPU makes the calorimeter EM steps and their hits and contributions; their cost per step on a GPU is not known;
+- EM particles that showers send out of the calorimeters (about 0.35 M steps per event, from the two cost maps) are either
+  tracked on the GPU or handed back to the host;
 - handing particles over and hits back costs H node-ms, taken from the GPU budget; H was not measured;
-- the host keeps 25.5 node-ms per event.
+- the host keeps 25.5 node-ms per event, on a CPU node of 128 cores;
+- the whole 59.9 node-ms counts as shower work, although part of it is less memory traffic.
 
-A 5 times gain on the shower part leaves a fifth of its 59.8 node-ms, 12.0 node-ms, for it. The rate it needs, in official Geant4 steps per second
+A 5 times gain on the shower part leaves a fifth of its 59.9 node-ms, 12.0 node-ms, for it. The rate it needs, in official Geant4 steps per second
 per A100, with hits included in the cost of a step:
 
 | GPU work per event | H = 0 | H = 2 node-ms | H = 4 node-ms |
@@ -202,15 +247,17 @@ The Celeritas figure is an extrapolation to very large batches without hits and 
 ceiling](gpu_step_ceiling.md)). So even at H = 0, the work Celeritas did would have to run 1.7 times faster with hits added and
 the gate passed.
 
-What the whole node gains depends on whether the GPU part runs at the same time as the host part:
+What the whole node would gain depends on whether the GPU part runs at the same time as the host part. With the host on a CPU
+node of 128 cores and H = 0:
 
 | Case | Node-ms per event | Gain on 85.3 |
 |---|---|---|
-| GPU after the host, H = 0 | 25.5 + 12.0 = 37.5 | 2.3 |
-| GPU at the same time as the host, H = 0 | 25.5 | 3.3 |
+| GPU after the host | 25.5 + 12.0 = 37.5 | 2.3 |
+| GPU at the same time as the host, perfectly overlapped | 25.5 | 3.3 |
 
 If albedo is handed back, the host also gets its steps back. That is about 5 node-ms more on the host, from the one-thread
-cost map: 0.77 s per event, scaled by the official node-ms per one-thread second. Both rows then rise by about 5 node-ms.
+cost map: 0.77 s per event, scaled by the official node-ms per one-thread second. Both rows then rise by about 5 node-ms. On a
+GPU node of 64 cores the host part about doubles.
 
 ## Budget
 

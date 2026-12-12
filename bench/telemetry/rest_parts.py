@@ -2,6 +2,8 @@
 """Parts of the Geant4 pass without calorimeter EM (docs/benchmarks/rest_of_geant4.md).
 
   rest_parts.py <perf_flat.tsv.gz>          shares of the event loop by part, from perf self time by symbol
+  rest_parts.py --corrected <perf_flat.tsv.gz>   the same after the review of PR 138: the function name without its argument
+                                             list is matched, explicit overrides come first, and a group for shared C++ runtime
   rest_parts.py --costmap <costmap.json>    shares of the event cycle by subdetector and particle, from the step profiler
 
 The perf input is `perf report --no-children --sort dso,sym -F overhead,sample,dso,sym -t TAB`. A symbol goes to the
@@ -80,10 +82,38 @@ PARTS = [  # (part, pattern on "dso\tsymbol")
                            r"pthread|libgcc_s"),
 ]
 PAT = [(n, re.compile(p)) for n, p in PARTS]
+# Corrections after the review (results/rest-of-geant4-2026-12-12/review_astra.md): matched before PARTS, on "dso<TAB>name"
+# where name is the symbol without its argument list.
+OVERRIDES = [
+    ("navigation", r"Rk4::rhs|accurateLoop|Geant5ConstantField|ConstantField|Geant4Field::GetFieldValue|OverlayedField::magneticField"),
+    ("electromagnetic physics", r"G4UrbanFluctuation|G4[A-Za-z]*Fluctuation"),
+    ("output", r"Geant4Output2EDM4hep|Geant4OutputAction"),
+    ("bank", r"G5EmBank|Geant5EmBank"),
+    ("shared C++ runtime", r"__dynamic_cast|__cxa_|__tls_get_addr|_Unwind|std::_Rb_tree|std::__detail|"
+                           r"CLHEP::HepLorentzVector|CLHEP::Hep3Vector|CLHEP::operator|G4Pow::|G4Exp\b|G4Log\b|ObjectExtensions::extension"),
+    ("hadronic physics", r"G4(Proton|Neutron|PionPlus|PionMinus|PionZero|KaonPlus|KaonMinus|KaonZero[A-Za-z]*|Lambda|"
+                         r"Deuteron|Triton|Alpha|He3|GenericIon)::Definition|G4VEmissionProbability|G4PiData|G4Fancy3DNucleus|"
+                         r"G4CollisionOutput|G4LorentzConvertor|G4CascadParticle"),
+]
+OPAT = [(n, re.compile(p)) for n, p in OVERRIDES]
 
 
-def perf(path):
+def name_only(sym):
+    """the symbol without its argument list and the perf prefix: 'a::b(int, double) const' -> 'a::b'"""
+    sym = sym.replace("[.] ", "").strip()
+    depth, out = 0, []
+    for ch in sym:
+        if ch == "(" and depth == 0 and out and out[-1] not in " <":
+            break
+        if ch == "<": depth += 1
+        elif ch == ">": depth -= 1
+        out.append(ch)
+    return "".join(out).strip()
+
+
+def perf(path, corrected=False):
     c, unk = collections.Counter(), collections.Counter()
+    top = collections.defaultdict(collections.Counter)
     total = 0
     for line in gzip.open(path, "rt"):
         f = line.rstrip("\n").split("\t")
@@ -94,11 +124,12 @@ def perf(path):
         except ValueError:
             continue
         dso, sym = f[2].strip(), f[3].strip()
-        key = dso + "\t" + sym
+        key = dso + "\t" + (name_only(sym) if corrected else sym)
         total += n
-        for name, p in PAT:
+        for name, p in (OPAT + PAT if corrected else PAT):
             if p.search(key):
                 c[name] += n
+                top[name][key] += n
                 break
         else:
             c["unassigned"] += n
@@ -107,8 +138,13 @@ def perf(path):
         sys.exit("no samples")
     share = 100.0 * c["unassigned"] / total
     print("samples %d, unassigned %.1f%%%s" % (total, share, " (split INCOMPLETE)" if share > 15 else ""))
-    for name, _ in PARTS + [("unassigned", None)]:
+    names = [n for n, _ in PARTS] + (["bank", "shared C++ runtime"] if corrected else []) + ["unassigned"]
+    for name in names:
         print("%-28s %6.2f%%" % (name, 100.0 * c[name] / total))
+    if corrected:
+        print("largest symbols per group:")
+        for name in names[:-1]:
+            print("  " + name + ": " + "; ".join("%s %.2f%%" % (k.split("\t")[1][:60], 100.0 * n / total) for k, n in top[name].most_common(4)))
     print("largest unassigned symbols:")
     for k, n in unk.most_common(25):
         print("  %6.3f%%  %s" % (100.0 * n / total, k.replace("\t", "  ")))
@@ -140,6 +176,8 @@ def costmap(path):
 if __name__ == "__main__":
     if len(sys.argv) == 3 and sys.argv[1] == "--costmap":
         costmap(sys.argv[2])
+    elif len(sys.argv) == 3 and sys.argv[1] == "--corrected":
+        perf(sys.argv[2], corrected=True)
     elif len(sys.argv) == 2:
         perf(sys.argv[1])
     else:
