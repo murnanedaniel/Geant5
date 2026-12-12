@@ -18,7 +18,7 @@ S="$G5_SCRATCH/storage_${SLURM_JOB_ID:-dry}"
 die() { stamp "FAILED: $*"; exit 1; }
 for o in "$G5_SCRATCH"/storage_* "$G5_SCRATCH"/chain_window_* "$G5_SCRATCH"/chain_repeat_*; do [ ! -e "$o" ] || die "output of another job is there: $o"; done
 for f in "$G5_MANIFEST" "$G5_WRITER_LIB" "$T_TAR" "$G5_G4_TREE/COMMIT"; do [ -s "$f" ] || die "no $f"; done
-T="$(mktemp -d "${G5_TMP:-/tmp}/g5storage.XXXXXX")"; trap 'rm -rf "$T"' EXIT
+T="$(mktemp -d "${G5_TMP:-/tmp}/g5storage.XXXXXX")" || die "mktemp"; trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/io" "$T/in"; cp -r "$G5_EVENT_IO/." "$T/io/" || die "event_io"; cp "$G5_WRITER_LIB" "$T/writer.so" || die "writer"
 MNT="$G5_CML_MOUNTS:$T"; export G5_MOUNTS="$G5_MOUNTS:$G5_CML_MOUNTS:$T"
 git -C "$G5_CML_NEW" log -1 --format='pipeline code: %H %s' > "$res/code.txt"; git -C "$G5_CML_NEW" status --porcelain -uno >> "$res/code.txt"
@@ -56,7 +56,8 @@ geant4() (  # a subshell: these settings are for Geant4 only
     [ "$(grep -c "G5_LIBS geant4=$G5_G4_PREFIX/lib dd4hep=$G5_DD4HEP_PREFIX/lib" "$res/geant4_options.txt")" = "$procs" ] || { echo "other libraries"; exit 1; }
     for m in "G5_WINDOW limit_ns=25.5 " "G5_WINDOW_FINISH rule=2 " "G5_READOUT window_ns=25 " "G5_EM_DROP any_MeV=0,0,0,0 deep_MeV=0.3,0.3,0.3,0.3 factor=1 on=1" \
              "G5_CONSTANT_FIELD region" "G5_ZERO_FIELD mode=on" "G5_ELECTRON_MANAGER e- mode=lean" "G5_SLAB_WALK gamma" "G5_SLAB_WALK neutron"; do
-        [ "$(grep -cF "$m" "$res/geant4_options.txt")" = "$procs" ] || { echo "not in every Geant4 log: $m"; exit 1; }; done
+        for i in $(seq 0 $((procs - 1))); do w="w$(printf %03d "$i")/log.txt:"
+            grep -F "$w" "$res/geant4_options.txt" | grep -qF "$m" || { echo "not in the log of worker $i: $m"; exit 1; }; done; done
     for i in $(seq 0 $((procs - 1))); do
         f="$T/g4/w$(printf %03d "$i")/edm4hep.root"; [ -s "$f" ] || { echo "no $f"; exit 1; }
         mkdir -p "$T/in/$i"; mv "$f" "$T/in/$i/edm4hep.root" || exit 1; done
@@ -106,11 +107,14 @@ arm new "$G5_CML_NEW" "$G5_MANIFEST" 0.3 1.05 yes
 python3 "$here/make_config.py" package --runs-dir "$S/new/runs" --events-per-run $EV --runs $N --out "$res/cfg_new_package_zstd.yaml" \
     --set compression=zstd --set "parquet_dir=$S/new/parquet_zstd" > /dev/null || die "config package_zstd"
 stamp "stage new_package_zstd"
+# the second packaging writes about as much as the first: check the limit again before it
+[ -n "$dry" ] || { now="$(gb "$G5_SCRATCH")"; pub="$(gb "$S/new/parquet")"; echo "before the zstd packaging: $now GB held, about $pub GB to write, limit $G5_MAX_TOTAL_GB" | tee -a "$res/scratch.txt"
+    [ $((now + pub)) -le "$G5_MAX_TOTAL_GB" ] || die "the zstd packaging doesn't fit on scratch, kept in $S"; }
 if [ -z "$dry" ]; then
     python3 "$here/stage.py" package --runs-dir "$S/new/runs" --config "$res/cfg_new_package_zstd.yaml" --units 0-65 --concurrency 66 --events-per-unit 1000 \
         --work "$res/work_new_package_zstd" --result "$res/new_package_zstd.json" --label new_package_zstd --mounts "$MNT" \
         --podman-extra "-e ARROW_DEFAULT_MEMORY_POOL=system -e OMP_NUM_THREADS=2 -e ARROW_IO_THREADS=2" > "$T/zstd.out" 2>&1 || { cp "$T/zstd.out" "$res/"; die "packaging with zstd"; }
-    python3 "$here/stage_split.py" "$res/new_package_zstd.json" | tee -a "$res/split.txt" | tail -1
+    python3 "$here/stage_split.py" "$res/new_package_zstd.json" | tee -a "$res/split.txt" | tail -1; [ "${PIPESTATUS[0]}" = 0 ] || die "times of the zstd packaging"
     python3 "$here/check_written.py" manifest "$S/new" -o "$res/manifest_new.json" || die "manifest"
     python3 - "$S/new/parquet_zstd" > "$res/sizes_zstd.json" <<'P' || die "sizes of the zstd packaging"
 import json, os, sys
@@ -119,14 +123,14 @@ P
     inimage python3 "$here/published_rows.py" "$S/new/parquet_zstd" --events $((N * EV)) | sed "s/^/zstd: /" | tee -a "$res/rows.txt"; [ "${PIPESTATUS[0]}" = 0 ] || die "events of the zstd packaging, kept in $S"
     inimage python3 "$here/fingerprint.py" make --root "$S/new/parquet_zstd" -o "$res/fp_zstd.json.gz" --workers 100 "$S/new/parquet_zstd" > "$T/fp" 2>&1 || { tail -3 "$T/fp"; die "fingerprint zstd"; }
     inimage python3 "$here/fingerprint.py" make --root "$S/new/parquet" -o "$res/fp_published.json.gz" --workers 100 "$S/new/parquet" > "$T/fp" 2>&1 || { tail -3 "$T/fp"; die "fingerprint published"; }
-    inimage python3 "$here/fingerprint.py" compare "$res/fp_published.json.gz" "$res/fp_zstd.json.gz" --json "$res/cmp_zstd.json" | tail -1 | sed "s/^/zstd packaging against published: /" | tee -a "$res/identity.txt"
+    inimage python3 "$here/fingerprint.py" compare "$res/fp_published.json.gz" "$res/fp_zstd.json.gz" --json "$res/cmp_zstd.json" | tail -1 | sed "s/^/zstd packaging against published: /" | tee -a "$res/identity.txt"; [ "${PIPESTATUS[0]}" = 0 ] || die "fingerprint compare zstd"
     python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); sys.exit(not r["identical"])' "$res/cmp_zstd.json" || die "zstd packaging differs, kept in $S"
     remove new/runs; remove new/pwork; remove new/parquet_zstd
     stamp "compact copy, zstd level $LEVEL"
-    inimage python3 "$here/compact_copy.py" "$S/new/parquet" "$S/new/compact" --result "$res/compact.json" --procs 32 --level "$LEVEL" | tee -a "$res/identity.txt"
+    inimage python3 "$here/compact_copy.py" "$S/new/parquet" "$S/new/compact" --result "$res/compact.json" --events $((N * EV)) --procs 32 --level "$LEVEL" ${G5_COMPACT_CHOOSE:+--choose} | tee -a "$res/identity.txt"
     [ "${PIPESTATUS[0]}" = 0 ] || die "compact copy, kept in $S"
     inimage python3 "$here/fingerprint.py" make --root "$S/new/compact" -o "$res/fp_compact.json.gz" --workers 100 "$S/new/compact" > "$T/fp" 2>&1 || { tail -3 "$T/fp"; die "fingerprint compact"; }
-    inimage python3 "$here/fingerprint.py" compare "$res/fp_published.json.gz" "$res/fp_compact.json.gz" --json "$res/cmp_compact.json" | tail -1 | sed "s/^/compact copy against published: /" | tee -a "$res/identity.txt"
+    inimage python3 "$here/fingerprint.py" compare "$res/fp_published.json.gz" "$res/fp_compact.json.gz" --json "$res/cmp_compact.json" | tail -1 | sed "s/^/compact copy against published: /" | tee -a "$res/identity.txt"; [ "${PIPESTATUS[0]}" = 0 ] || die "fingerprint compare compact"
     python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); sys.exit(not r["identical"])' "$res/cmp_compact.json" || die "compact copy differs, kept in $S"
     echo "after the checks: $(gb "$S") GB" | tee -a "$res/scratch.txt"
 fi

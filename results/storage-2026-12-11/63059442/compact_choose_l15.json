@@ -1,0 +1,3482 @@
+{
+ "level": 15,
+ "mode": "choose",
+ "procs": 20,
+ "wall_s": 70.76693868637085,
+ "files": 20,
+ "events": 2000,
+ "tables": {
+  "reco/calo_cells": {
+   "files": 2,
+   "rows": 2000,
+   "on_disk": 1791307772,
+   "published_write": 1789548779,
+   "compact": 1227033425,
+   "cpu_published": 13.17819652,
+   "cpu_compact": 105.033041994
+  },
+  "truth/particles": {
+   "files": 2,
+   "rows": 2000,
+   "on_disk": 971043730,
+   "published_write": 967708895,
+   "compact": 667587204,
+   "cpu_published": 8.831747169,
+   "cpu_compact": 56.863816181000004
+  },
+  "reco/tracker_hits": {
+   "files": 2,
+   "rows": 2000,
+   "on_disk": 400317386,
+   "published_write": 399164067,
+   "compact": 278391883,
+   "cpu_published": 4.023943658999999,
+   "cpu_compact": 24.053116617
+  },
+  "truth/tracker_simhits": {
+   "files": 2,
+   "rows": 2000,
+   "on_disk": 350676319,
+   "published_write": 348771782,
+   "compact": 271528733,
+   "cpu_published": 2.360207376,
+   "cpu_compact": 12.888552242000003
+  },
+  "reco/calo_clusters": {
+   "files": 2,
+   "rows": 2000,
+   "on_disk": 315037436,
+   "published_write": 314850049,
+   "compact": 116083619,
+   "cpu_published": 2.3374069769999997,
+   "cpu_compact": 18.998399318
+  },
+  "truth/generator_particles": {
+   "files": 2,
+   "rows": 2000,
+   "on_disk": 23280200,
+   "published_write": 23270047,
+   "compact": 12789432,
+   "cpu_published": 0.7412171680000001,
+   "cpu_compact": 2.0266572709999995
+  },
+  "reco/tracks": {
+   "files": 2,
+   "rows": 2000,
+   "on_disk": 19960910,
+   "published_write": 19949452,
+   "compact": 11813455,
+   "cpu_published": 0.350965073,
+   "cpu_compact": 1.293818742
+  },
+  "reco/truth_tracks": {
+   "files": 2,
+   "rows": 2000,
+   "on_disk": 16108693,
+   "published_write": 16093762,
+   "compact": 9503295,
+   "cpu_published": 0.24921733299999982,
+   "cpu_compact": 1.284262942
+  },
+  "reco/pfos": {
+   "files": 2,
+   "rows": 2000,
+   "on_disk": 14237694,
+   "published_write": 14185838,
+   "compact": 7622231,
+   "cpu_published": 0.26113147000000003,
+   "cpu_compact": 0.5361678329999999
+  },
+  "reco/vertices": {
+   "files": 2,
+   "rows": 2000,
+   "on_disk": 939297,
+   "published_write": 934335,
+   "compact": 502090,
+   "cpu_published": 0.03558786199999986,
+   "cpu_compact": 0.10703681100000018
+  }
+ },
+ "bad": [],
+ "encodings_not_applied": [],
+ "chosen": {
+  "reco/calo_cells": {
+   "event_id": "DELTA_BINARY_PACKED",
+   "detector.list.element": "DICT",
+   "cell_id.list.element": "BYTE_STREAM_SPLIT",
+   "energy.list.element": "BYTE_STREAM_SPLIT",
+   "x.list.element": "DICT",
+   "y.list.element": "DICT",
+   "z.list.element": "PLAIN",
+   "time.list.element": "BYTE_STREAM_SPLIT",
+   "contrib_particle_ids.list.element.list.element": "BYTE_STREAM_SPLIT",
+   "contrib_energies.list.element.list.element": "BYTE_STREAM_SPLIT"
+  },
+  "reco/calo_clusters": {
+   "event_id": "DELTA_BINARY_PACKED",
+   "cluster_id.list.element": "PLAIN",
+   "energy.list.element": "BYTE_STREAM_SPLIT",
+   "x.list.element": "BYTE_STREAM_SPLIT",
+   "y.list.element": "BYTE_STREAM_SPLIT",
+   "z.list.element": "BYTE_STREAM_SPLIT",
+   "cell_ids.list.element.list.element": "BYTE_STREAM_SPLIT"
+  },
+  "reco/pfos": {
+   "event_id": "DELTA_BINARY_PACKED",
+   "pfo_id.list.element": "PLAIN",
+   "pdg.list.element": "DICT",
+   "charge.list.element": "DICT",
+   "energy.list.element": "BYTE_STREAM_SPLIT",
+   "px.list.element": "BYTE_STREAM_SPLIT",
+   "py.list.element": "BYTE_STREAM_SPLIT",
+   "pz.list.element": "BYTE_STREAM_SPLIT",
+   "goodness_of_pid.list.element": "DICT",
+   "cluster_ids.list.element.list.element": "PLAIN",
+   "track_ids.list.element.list.element": "BYTE_STREAM_SPLIT"
+  },
+  "reco/tracker_hits": {
+   "event_id": "DELTA_BINARY_PACKED",
+   "loc0.list.element": "BYTE_STREAM_SPLIT",
+   "loc1.list.element": "BYTE_STREAM_SPLIT",
+   "var_loc0.list.element": "PLAIN",
+   "var_loc1.list.element": "BYTE_STREAM_SPLIT",
+   "subspace.list.element": "DICT",
+   "x.list.element": "BYTE_STREAM_SPLIT",
+   "y.list.element": "BYTE_STREAM_SPLIT",
+   "z.list.element": "BYTE_STREAM_SPLIT",
+   "detector.list.element": "DICT",
+   "volume_id.list.element": "DICT",
+   "layer_id.list.element": "DICT",
+   "surface_id.list.element": "BYTE_STREAM_SPLIT",
+   "size_loc0.list.element": "BYTE_STREAM_SPLIT",
+   "size_loc1.list.element": "BYTE_STREAM_SPLIT",
+   "n_channels.list.element": "BYTE_STREAM_SPLIT",
+   "sum_activation.list.element": "BYTE_STREAM_SPLIT",
+   "local_eta.list.element": "DICT",
+   "local_phi.list.element": "DICT",
+   "global_eta.list.element": "DICT",
+   "global_phi.list.element": "DICT",
+   "eta_angle.list.element": "PLAIN",
+   "phi_angle.list.element": "BYTE_STREAM_SPLIT",
+   "particle_ids.list.element.list.element": "BYTE_STREAM_SPLIT",
+   "simhit_ids.list.element.list.element": "DELTA_BINARY_PACKED"
+  },
+  "reco/tracks": {
+   "event_id": "DELTA_BINARY_PACKED",
+   "d0.list.element": "BYTE_STREAM_SPLIT",
+   "z0.list.element": "BYTE_STREAM_SPLIT",
+   "phi.list.element": "BYTE_STREAM_SPLIT",
+   "theta.list.element": "BYTE_STREAM_SPLIT",
+   "qop.list.element": "BYTE_STREAM_SPLIT",
+   "majority_particle_id.list.element": "BYTE_STREAM_SPLIT",
+   "hit_ids.list.element.list.element": "BYTE_STREAM_SPLIT",
+   "track_id.list.element": "BYTE_STREAM_SPLIT",
+   "t.list.element": "BYTE_STREAM_SPLIT",
+   "hit_outlier.list.element.list.element": "PLAIN",
+   "cov_d0_d0.list.element": "BYTE_STREAM_SPLIT",
+   "cov_d0_z0.list.element": "BYTE_STREAM_SPLIT",
+   "cov_d0_phi.list.element": "BYTE_STREAM_SPLIT",
+   "cov_d0_theta.list.element": "BYTE_STREAM_SPLIT",
+   "cov_d0_qop.list.element": "BYTE_STREAM_SPLIT",
+   "cov_z0_z0.list.element": "BYTE_STREAM_SPLIT",
+   "cov_z0_phi.list.element": "BYTE_STREAM_SPLIT",
+   "cov_z0_theta.list.element": "BYTE_STREAM_SPLIT",
+   "cov_z0_qop.list.element": "BYTE_STREAM_SPLIT",
+   "cov_phi_phi.list.element": "BYTE_STREAM_SPLIT",
+   "cov_phi_theta.list.element": "BYTE_STREAM_SPLIT",
+   "cov_phi_qop.list.element": "BYTE_STREAM_SPLIT",
+   "cov_theta_theta.list.element": "BYTE_STREAM_SPLIT",
+   "cov_theta_qop.list.element": "BYTE_STREAM_SPLIT",
+   "cov_qop_qop.list.element": "BYTE_STREAM_SPLIT",
+   "chi2.list.element": "BYTE_STREAM_SPLIT",
+   "ndf.list.element": "BYTE_STREAM_SPLIT",
+   "n_measurements.list.element": "BYTE_STREAM_SPLIT",
+   "n_outliers.list.element": "BYTE_STREAM_SPLIT",
+   "n_holes.list.element": "BYTE_STREAM_SPLIT",
+   "n_shared_hits.list.element": "DICT"
+  },
+  "reco/truth_tracks": {
+   "event_id": "DELTA_BINARY_PACKED",
+   "d0.list.element": "BYTE_STREAM_SPLIT",
+   "z0.list.element": "BYTE_STREAM_SPLIT",
+   "phi.list.element": "BYTE_STREAM_SPLIT",
+   "theta.list.element": "BYTE_STREAM_SPLIT",
+   "qop.list.element": "BYTE_STREAM_SPLIT",
+   "majority_particle_id.list.element": "BYTE_STREAM_SPLIT",
+   "hit_ids.list.element.list.element": "BYTE_STREAM_SPLIT",
+   "track_id.list.element": "BYTE_STREAM_SPLIT",
+   "t.list.element": "BYTE_STREAM_SPLIT",
+   "hit_outlier.list.element.list.element": "PLAIN",
+   "cov_d0_d0.list.element": "BYTE_STREAM_SPLIT",
+   "cov_d0_z0.list.element": "BYTE_STREAM_SPLIT",
+   "cov_d0_phi.list.element": "BYTE_STREAM_SPLIT",
+   "cov_d0_theta.list.element": "BYTE_STREAM_SPLIT",
+   "cov_d0_qop.list.element": "BYTE_STREAM_SPLIT",
+   "cov_z0_z0.list.element": "BYTE_STREAM_SPLIT",
+   "cov_z0_phi.list.element": "BYTE_STREAM_SPLIT",
+   "cov_z0_theta.list.element": "BYTE_STREAM_SPLIT",
+   "cov_z0_qop.list.element": "BYTE_STREAM_SPLIT",
+   "cov_phi_phi.list.element": "BYTE_STREAM_SPLIT",
+   "cov_phi_theta.list.element": "BYTE_STREAM_SPLIT",
+   "cov_phi_qop.list.element": "BYTE_STREAM_SPLIT",
+   "cov_theta_theta.list.element": "BYTE_STREAM_SPLIT",
+   "cov_theta_qop.list.element": "BYTE_STREAM_SPLIT",
+   "cov_qop_qop.list.element": "BYTE_STREAM_SPLIT",
+   "chi2.list.element": "BYTE_STREAM_SPLIT",
+   "ndf.list.element": "BYTE_STREAM_SPLIT",
+   "n_measurements.list.element": "BYTE_STREAM_SPLIT",
+   "n_outliers.list.element": "DELTA_BINARY_PACKED",
+   "n_holes.list.element": "BYTE_STREAM_SPLIT",
+   "n_shared_hits.list.element": "DICT"
+  },
+  "reco/vertices": {
+   "event_id": "DELTA_BINARY_PACKED",
+   "vertex_id.list.element": "BYTE_STREAM_SPLIT",
+   "x.list.element": "BYTE_STREAM_SPLIT",
+   "y.list.element": "BYTE_STREAM_SPLIT",
+   "z.list.element": "BYTE_STREAM_SPLIT",
+   "cov_xx.list.element": "BYTE_STREAM_SPLIT",
+   "cov_xy.list.element": "BYTE_STREAM_SPLIT",
+   "cov_xz.list.element": "BYTE_STREAM_SPLIT",
+   "cov_yy.list.element": "BYTE_STREAM_SPLIT",
+   "cov_yz.list.element": "BYTE_STREAM_SPLIT",
+   "cov_zz.list.element": "BYTE_STREAM_SPLIT",
+   "sum_pt2.list.element": "BYTE_STREAM_SPLIT",
+   "track_weight_sum.list.element": "BYTE_STREAM_SPLIT",
+   "truth_match_ratio.list.element": "BYTE_STREAM_SPLIT",
+   "contamination.list.element": "BYTE_STREAM_SPLIT",
+   "n_tracks.list.element": "BYTE_STREAM_SPLIT",
+   "truth_vertex_primary.list.element": "PLAIN",
+   "truth_vertex_secondary.list.element": "PLAIN",
+   "classification.list.element": "BYTE_STREAM_SPLIT",
+   "track_ids.list.element.list.element": "BYTE_STREAM_SPLIT",
+   "track_weights.list.element.list.element": "BYTE_STREAM_SPLIT",
+   "truth_interaction.list.element": "DICT",
+   "truth_interaction_dz.list.element": "BYTE_STREAM_SPLIT"
+  },
+  "truth/generator_particles": {
+   "event_id": "DELTA_BINARY_PACKED",
+   "particle_id.list.element": "BYTE_STREAM_SPLIT",
+   "interaction.list.element": "DELTA_BINARY_PACKED",
+   "pdg_id.list.element": "DICT",
+   "generator_status.list.element": "BYTE_STREAM_SPLIT",
+   "mass.list.element": "PLAIN",
+   "energy.list.element": "PLAIN",
+   "charge.list.element": "DICT",
+   "vx.list.element": "DICT",
+   "vy.list.element": "DICT",
+   "vz.list.element": "DICT",
+   "time.list.element": "DICT",
+   "px.list.element": "PLAIN",
+   "py.list.element": "PLAIN",
+   "pz.list.element": "PLAIN",
+   "endpoint_x.list.element": "DICT",
+   "endpoint_y.list.element": "DICT",
+   "endpoint_z.list.element": "DICT",
+   "color_a.list.element": "DELTA_BINARY_PACKED",
+   "color_b.list.element": "DELTA_BINARY_PACKED",
+   "parent_ids.list.element.list.element": "BYTE_STREAM_SPLIT",
+   "daughter_ids.list.element.list.element": "BYTE_STREAM_SPLIT"
+  },
+  "truth/particles": {
+   "event_id": "DELTA_BINARY_PACKED",
+   "particle_id.list.element": "DELTA_BINARY_PACKED",
+   "pdg_id.list.element": "DICT",
+   "mass.list.element": "DICT",
+   "energy.list.element": "BYTE_STREAM_SPLIT",
+   "charge.list.element": "DICT",
+   "vx.list.element": "BYTE_STREAM_SPLIT",
+   "vy.list.element": "BYTE_STREAM_SPLIT",
+   "vz.list.element": "BYTE_STREAM_SPLIT",
+   "time.list.element": "BYTE_STREAM_SPLIT",
+   "px.list.element": "BYTE_STREAM_SPLIT",
+   "py.list.element": "BYTE_STREAM_SPLIT",
+   "pz.list.element": "BYTE_STREAM_SPLIT",
+   "perigee_d0.list.element": "PLAIN",
+   "perigee_z0.list.element": "PLAIN",
+   "vertex_primary.list.element": "DICT",
+   "parent_id.list.element": "BYTE_STREAM_SPLIT",
+   "primary.list.element": "PLAIN",
+   "generator_status.list.element": "BYTE_STREAM_SPLIT",
+   "simulator_status.list.element": "BYTE_STREAM_SPLIT",
+   "color_a.list.element": "DICT",
+   "color_b.list.element": "DICT",
+   "parent_ids.list.element.list.element": "BYTE_STREAM_SPLIT",
+   "daughter_ids.list.element.list.element": "BYTE_STREAM_SPLIT",
+   "endpoint_x.list.element": "BYTE_STREAM_SPLIT",
+   "endpoint_y.list.element": "BYTE_STREAM_SPLIT",
+   "endpoint_z.list.element": "BYTE_STREAM_SPLIT",
+   "endpoint_px.list.element": "BYTE_STREAM_SPLIT",
+   "endpoint_py.list.element": "BYTE_STREAM_SPLIT",
+   "endpoint_pz.list.element": "BYTE_STREAM_SPLIT"
+  },
+  "truth/tracker_simhits": {
+   "event_id": "DELTA_BINARY_PACKED",
+   "true_x.list.element": "BYTE_STREAM_SPLIT",
+   "true_y.list.element": "BYTE_STREAM_SPLIT",
+   "true_z.list.element": "BYTE_STREAM_SPLIT",
+   "true_time.list.element": "BYTE_STREAM_SPLIT",
+   "tpx.list.element": "BYTE_STREAM_SPLIT",
+   "tpy.list.element": "BYTE_STREAM_SPLIT",
+   "tpz.list.element": "BYTE_STREAM_SPLIT",
+   "tE.list.element": "BYTE_STREAM_SPLIT",
+   "dE.list.element": "BYTE_STREAM_SPLIT",
+   "particle_id.list.element": "BYTE_STREAM_SPLIT",
+   "hit_index.list.element": "BYTE_STREAM_SPLIT",
+   "detector.list.element": "DICT",
+   "volume_id.list.element": "DICT",
+   "layer_id.list.element": "DICT",
+   "surface_id.list.element": "BYTE_STREAM_SPLIT"
+  }
+ },
+ "trial_sizes": {
+  "reco/calo_cells": {
+   "event_id": {
+    "DICT": 3816,
+    "PLAIN": 3471,
+    "BYTE_STREAM_SPLIT": 1856,
+    "DELTA_BINARY_PACKED": 1584
+   },
+   "detector.list.element": {
+    "DICT": 41153,
+    "PLAIN": 83095,
+    "BYTE_STREAM_SPLIT": 73696,
+    "DELTA_BINARY_PACKED": 65121
+   },
+   "cell_id.list.element": {
+    "DICT": 99739956,
+    "PLAIN": 99408991,
+    "BYTE_STREAM_SPLIT": 66102061,
+    "DELTA_BINARY_PACKED": 111149565
+   },
+   "energy.list.element": {
+    "DICT": 111301800,
+    "PLAIN": 110722784,
+    "BYTE_STREAM_SPLIT": 100923925
+   },
+   "x.list.element": {
+    "DICT": 58383232,
+    "PLAIN": 62951967,
+    "BYTE_STREAM_SPLIT": 80575430
+   },
+   "y.list.element": {
+    "DICT": 58320667,
+    "PLAIN": 62994095,
+    "BYTE_STREAM_SPLIT": 80756408
+   },
+   "z.list.element": {
+    "DICT": 32166456,
+    "PLAIN": 31012704,
+    "BYTE_STREAM_SPLIT": 47522437
+   },
+   "time.list.element": {
+    "DICT": 101931514,
+    "PLAIN": 101312123,
+    "BYTE_STREAM_SPLIT": 81886976
+   },
+   "contrib_particle_ids.list.element.list.element": {
+    "DICT": 69387976,
+    "PLAIN": 48652299,
+    "BYTE_STREAM_SPLIT": 46168953,
+    "DELTA_BINARY_PACKED": 57059135
+   },
+   "contrib_energies.list.element.list.element": {
+    "DICT": 188009021,
+    "PLAIN": 187326706,
+    "BYTE_STREAM_SPLIT": 170187543
+   }
+  },
+  "reco/calo_clusters": {
+   "event_id": {
+    "DICT": 2939,
+    "PLAIN": 2594,
+    "BYTE_STREAM_SPLIT": 979,
+    "DELTA_BINARY_PACKED": 707
+   },
+   "cluster_id.list.element": {
+    "DICT": 11159,
+    "PLAIN": 7760,
+    "BYTE_STREAM_SPLIT": 8057,
+    "DELTA_BINARY_PACKED": 11461
+   },
+   "energy.list.element": {
+    "DICT": 1595821,
+    "PLAIN": 977013,
+    "BYTE_STREAM_SPLIT": 879455
+   },
+   "x.list.element": {
+    "DICT": 1601478,
+    "PLAIN": 982816,
+    "BYTE_STREAM_SPLIT": 886078
+   },
+   "y.list.element": {
+    "DICT": 1601609,
+    "PLAIN": 983196,
+    "BYTE_STREAM_SPLIT": 893884
+   },
+   "z.list.element": {
+    "DICT": 1552153,
+    "PLAIN": 971805,
+    "BYTE_STREAM_SPLIT": 832036
+   },
+   "cell_ids.list.element.list.element": {
+    "DICT": 90210858,
+    "PLAIN": 89893908,
+    "BYTE_STREAM_SPLIT": 54513780,
+    "DELTA_BINARY_PACKED": 90197602
+   }
+  },
+  "reco/pfos": {
+   "event_id": {
+    "DICT": 3249,
+    "PLAIN": 2904,
+    "BYTE_STREAM_SPLIT": 1289,
+    "DELTA_BINARY_PACKED": 1017
+   },
+   "pfo_id.list.element": {
+    "DICT": 11627,
+    "PLAIN": 8156,
+    "BYTE_STREAM_SPLIT": 8466,
+    "DELTA_BINARY_PACKED": 11818
+   },
+   "pdg.list.element": {
+    "DICT": 53628,
+    "PLAIN": 65860,
+    "BYTE_STREAM_SPLIT": 103950,
+    "DELTA_BINARY_PACKED": 95845
+   },
+   "charge.list.element": {
+    "DICT": 15937,
+    "PLAIN": 23250,
+    "BYTE_STREAM_SPLIT": 31475,
+    "DELTA_BINARY_PACKED": 22659
+   },
+   "energy.list.element": {
+    "DICT": 1606958,
+    "PLAIN": 986852,
+    "BYTE_STREAM_SPLIT": 886830
+   },
+   "px.list.element": {
+    "DICT": 1638098,
+    "PLAIN": 1019445,
+    "BYTE_STREAM_SPLIT": 931352
+   },
+   "py.list.element": {
+    "DICT": 1636545,
+    "PLAIN": 1019506,
+    "BYTE_STREAM_SPLIT": 933561
+   },
+   "pz.list.element": {
+    "DICT": 1636388,
+    "PLAIN": 1017907,
+    "BYTE_STREAM_SPLIT": 914878
+   },
+   "goodness_of_pid.list.element": {
+    "DICT": 2716,
+    "PLAIN": 3079,
+    "BYTE_STREAM_SPLIT": 3079
+   },
+   "cluster_ids.list.element.list.element": {
+    "DICT": 16121,
+    "PLAIN": 12974,
+    "BYTE_STREAM_SPLIT": 13001,
+    "DELTA_BINARY_PACKED": 16364
+   },
+   "track_ids.list.element.list.element": {
+    "DICT": 56139,
+    "PLAIN": 72244,
+    "BYTE_STREAM_SPLIT": 55901,
+    "DELTA_BINARY_PACKED": 63791
+   }
+  },
+  "reco/tracker_hits": {
+   "event_id": {
+    "DICT": 5474,
+    "PLAIN": 5129,
+    "BYTE_STREAM_SPLIT": 3514,
+    "DELTA_BINARY_PACKED": 3242
+   },
+   "loc0.list.element": {
+    "DICT": 13776838,
+    "PLAIN": 13225335,
+    "BYTE_STREAM_SPLIT": 12992277
+   },
+   "loc1.list.element": {
+    "DICT": 8836632,
+    "PLAIN": 8256516,
+    "BYTE_STREAM_SPLIT": 8000886
+   },
+   "var_loc0.list.element": {
+    "DICT": 12368129,
+    "PLAIN": 11718512,
+    "BYTE_STREAM_SPLIT": 11808189
+   },
+   "var_loc1.list.element": {
+    "DICT": 9047855,
+    "PLAIN": 8443061,
+    "BYTE_STREAM_SPLIT": 8223741
+   },
+   "subspace.list.element": {
+    "DICT": 10074,
+    "PLAIN": 16185,
+    "BYTE_STREAM_SPLIT": 14450,
+    "DELTA_BINARY_PACKED": 12507
+   },
+   "x.list.element": {
+    "DICT": 15584354,
+    "PLAIN": 14971567,
+    "BYTE_STREAM_SPLIT": 12800896
+   },
+   "y.list.element": {
+    "DICT": 15590024,
+    "PLAIN": 14977827,
+    "BYTE_STREAM_SPLIT": 12793138
+   },
+   "z.list.element": {
+    "DICT": 8683193,
+    "PLAIN": 8103142,
+    "BYTE_STREAM_SPLIT": 7750619
+   },
+   "detector.list.element": {
+    "DICT": 25090,
+    "PLAIN": 34105,
+    "BYTE_STREAM_SPLIT": 28685,
+    "DELTA_BINARY_PACKED": 26181
+   },
+   "volume_id.list.element": {
+    "DICT": 25097,
+    "PLAIN": 34032,
+    "BYTE_STREAM_SPLIT": 29095,
+    "DELTA_BINARY_PACKED": 32564
+   },
+   "layer_id.list.element": {
+    "DICT": 79562,
+    "PLAIN": 111668,
+    "BYTE_STREAM_SPLIT": 97255,
+    "DELTA_BINARY_PACKED": 112115
+   },
+   "surface_id.list.element": {
+    "DICT": 3780622,
+    "PLAIN": 3502766,
+    "BYTE_STREAM_SPLIT": 3016981,
+    "DELTA_BINARY_PACKED": 3229113
+   },
+   "size_loc0.list.element": {
+    "DICT": 1730522,
+    "PLAIN": 1841533,
+    "BYTE_STREAM_SPLIT": 1461952,
+    "DELTA_BINARY_PACKED": 3123648
+   },
+   "size_loc1.list.element": {
+    "DICT": 1075885,
+    "PLAIN": 1180788,
+    "BYTE_STREAM_SPLIT": 886406,
+    "DELTA_BINARY_PACKED": 1559695
+   },
+   "n_channels.list.element": {
+    "DICT": 2144119,
+    "PLAIN": 2158047,
+    "BYTE_STREAM_SPLIT": 1740101,
+    "DELTA_BINARY_PACKED": 3515420
+   },
+   "sum_activation.list.element": {
+    "DICT": 14849572,
+    "PLAIN": 14225639,
+    "BYTE_STREAM_SPLIT": 12757478
+   },
+   "local_eta.list.element": {
+    "DICT": 3066521,
+    "PLAIN": 3287804,
+    "BYTE_STREAM_SPLIT": 6284090
+   },
+   "local_phi.list.element": {
+    "DICT": 2776512,
+    "PLAIN": 3009502,
+    "BYTE_STREAM_SPLIT": 5981415
+   },
+   "global_eta.list.element": {
+    "DICT": 3675392,
+    "PLAIN": 3855441,
+    "BYTE_STREAM_SPLIT": 7718368
+   },
+   "global_phi.list.element": {
+    "DICT": 5505730,
+    "PLAIN": 6406163,
+    "BYTE_STREAM_SPLIT": 11884603
+   },
+   "eta_angle.list.element": {
+    "DICT": 11464571,
+    "PLAIN": 10989027,
+    "BYTE_STREAM_SPLIT": 11083810
+   },
+   "phi_angle.list.element": {
+    "DICT": 13414047,
+    "PLAIN": 12837917,
+    "BYTE_STREAM_SPLIT": 10778484
+   },
+   "particle_ids.list.element.list.element": {
+    "DICT": 7561599,
+    "PLAIN": 6572504,
+    "BYTE_STREAM_SPLIT": 6394647,
+    "DELTA_BINARY_PACKED": 7431925
+   },
+   "simhit_ids.list.element.list.element": {
+    "DICT": 3558591,
+    "PLAIN": 2957475,
+    "BYTE_STREAM_SPLIT": 1795308,
+    "DELTA_BINARY_PACKED": 1435862
+   }
+  },
+  "reco/tracks": {
+   "event_id": {
+    "DICT": 2920,
+    "PLAIN": 2575,
+    "BYTE_STREAM_SPLIT": 960,
+    "DELTA_BINARY_PACKED": 688
+   },
+   "d0.list.element": {
+    "DICT": 361762,
+    "PLAIN": 236000,
+    "BYTE_STREAM_SPLIT": 220122
+   },
+   "z0.list.element": {
+    "DICT": 348044,
+    "PLAIN": 222727,
+    "BYTE_STREAM_SPLIT": 168939
+   },
+   "phi.list.element": {
+    "DICT": 356940,
+    "PLAIN": 231324,
+    "BYTE_STREAM_SPLIT": 196029
+   },
+   "theta.list.element": {
+    "DICT": 349405,
+    "PLAIN": 223938,
+    "BYTE_STREAM_SPLIT": 200699
+   },
+   "qop.list.element": {
+    "DICT": 358807,
+    "PLAIN": 233076,
+    "BYTE_STREAM_SPLIT": 216050
+   },
+   "majority_particle_id.list.element": {
+    "DICT": 97265,
+    "PLAIN": 107918,
+    "BYTE_STREAM_SPLIT": 87973,
+    "DELTA_BINARY_PACKED": 111482
+   },
+   "hit_ids.list.element.list.element": {
+    "DICT": 1362244,
+    "PLAIN": 1446989,
+    "BYTE_STREAM_SPLIT": 1079763,
+    "DELTA_BINARY_PACKED": 1356092
+   },
+   "track_id.list.element": {
+    "DICT": 4545,
+    "PLAIN": 4689,
+    "BYTE_STREAM_SPLIT": 4126,
+    "DELTA_BINARY_PACKED": 7844
+   },
+   "t.list.element": {
+    "DICT": 348820,
+    "PLAIN": 223718,
+    "BYTE_STREAM_SPLIT": 200289
+   },
+   "hit_outlier.list.element.list.element": {
+    "PLAIN": 49706
+   },
+   "cov_d0_d0.list.element": {
+    "DICT": 354923,
+    "PLAIN": 229210,
+    "BYTE_STREAM_SPLIT": 209530
+   },
+   "cov_d0_z0.list.element": {
+    "DICT": 362851,
+    "PLAIN": 236995,
+    "BYTE_STREAM_SPLIT": 221439
+   },
+   "cov_d0_phi.list.element": {
+    "DICT": 356029,
+    "PLAIN": 230283,
+    "BYTE_STREAM_SPLIT": 211173
+   },
+   "cov_d0_theta.list.element": {
+    "DICT": 362269,
+    "PLAIN": 236474,
+    "BYTE_STREAM_SPLIT": 220764
+   },
+   "cov_d0_qop.list.element": {
+    "DICT": 355981,
+    "PLAIN": 230260,
+    "BYTE_STREAM_SPLIT": 211717
+   },
+   "cov_z0_z0.list.element": {
+    "DICT": 358339,
+    "PLAIN": 232584,
+    "BYTE_STREAM_SPLIT": 214499
+   },
+   "cov_z0_phi.list.element": {
+    "DICT": 364628,
+    "PLAIN": 238788,
+    "BYTE_STREAM_SPLIT": 223896
+   },
+   "cov_z0_theta.list.element": {
+    "DICT": 356243,
+    "PLAIN": 230495,
+    "BYTE_STREAM_SPLIT": 211446
+   },
+   "cov_z0_qop.list.element": {
+    "DICT": 363153,
+    "PLAIN": 237331,
+    "BYTE_STREAM_SPLIT": 222352
+   },
+   "cov_phi_phi.list.element": {
+    "DICT": 356599,
+    "PLAIN": 230809,
+    "BYTE_STREAM_SPLIT": 212066
+   },
+   "cov_phi_theta.list.element": {
+    "DICT": 363671,
+    "PLAIN": 237846,
+    "BYTE_STREAM_SPLIT": 222550
+   },
+   "cov_phi_qop.list.element": {
+    "DICT": 356400,
+    "PLAIN": 230628,
+    "BYTE_STREAM_SPLIT": 212168
+   },
+   "cov_theta_theta.list.element": {
+    "DICT": 356358,
+    "PLAIN": 230622,
+    "BYTE_STREAM_SPLIT": 211999
+   },
+   "cov_theta_qop.list.element": {
+    "DICT": 362303,
+    "PLAIN": 236443,
+    "BYTE_STREAM_SPLIT": 220810
+   },
+   "cov_qop_qop.list.element": {
+    "DICT": 357415,
+    "PLAIN": 231601,
+    "BYTE_STREAM_SPLIT": 214217
+   },
+   "chi2.list.element": {
+    "DICT": 345575,
+    "PLAIN": 220001,
+    "BYTE_STREAM_SPLIT": 198331
+   },
+   "ndf.list.element": {
+    "DICT": 36045,
+    "PLAIN": 38173,
+    "BYTE_STREAM_SPLIT": 28029,
+    "DELTA_BINARY_PACKED": 41502
+   },
+   "n_measurements.list.element": {
+    "DICT": 34009,
+    "PLAIN": 34169,
+    "BYTE_STREAM_SPLIT": 27601,
+    "DELTA_BINARY_PACKED": 37798
+   },
+   "n_outliers.list.element": {
+    "DICT": 7074,
+    "PLAIN": 8132,
+    "BYTE_STREAM_SPLIT": 6467,
+    "DELTA_BINARY_PACKED": 8980
+   },
+   "n_holes.list.element": {
+    "DICT": 7712,
+    "PLAIN": 8938,
+    "BYTE_STREAM_SPLIT": 7018,
+    "DELTA_BINARY_PACKED": 9604
+   },
+   "n_shared_hits.list.element": {
+    "DICT": 3662,
+    "PLAIN": 4319,
+    "BYTE_STREAM_SPLIT": 3745,
+    "DELTA_BINARY_PACKED": 4439
+   }
+  },
+  "reco/truth_tracks": {
+   "event_id": {
+    "DICT": 2938,
+    "PLAIN": 2593,
+    "BYTE_STREAM_SPLIT": 978,
+    "DELTA_BINARY_PACKED": 706
+   },
+   "d0.list.element": {
+    "DICT": 291312,
+    "PLAIN": 189751,
+    "BYTE_STREAM_SPLIT": 177358
+   },
+   "z0.list.element": {
+    "DICT": 280515,
+    "PLAIN": 179165,
+    "BYTE_STREAM_SPLIT": 131505
+   },
+   "phi.list.element": {
+    "DICT": 287962,
+    "PLAIN": 186416,
+    "BYTE_STREAM_SPLIT": 168284
+   },
+   "theta.list.element": {
+    "DICT": 281927,
+    "PLAIN": 180445,
+    "BYTE_STREAM_SPLIT": 159577
+   },
+   "qop.list.element": {
+    "DICT": 289271,
+    "PLAIN": 187717,
+    "BYTE_STREAM_SPLIT": 173350
+   },
+   "majority_particle_id.list.element": {
+    "DICT": 73923,
+    "PLAIN": 74610,
+    "BYTE_STREAM_SPLIT": 63576,
+    "DELTA_BINARY_PACKED": 76835
+   },
+   "hit_ids.list.element.list.element": {
+    "DICT": 1126653,
+    "PLAIN": 1199558,
+    "BYTE_STREAM_SPLIT": 889842,
+    "DELTA_BINARY_PACKED": 1120322
+   },
+   "track_id.list.element": {
+    "DICT": 5858,
+    "PLAIN": 4474,
+    "BYTE_STREAM_SPLIT": 3986,
+    "DELTA_BINARY_PACKED": 7346
+   },
+   "t.list.element": {
+    "DICT": 280907,
+    "PLAIN": 179753,
+    "BYTE_STREAM_SPLIT": 159546
+   },
+   "hit_outlier.list.element.list.element": {
+    "PLAIN": 31303
+   },
+   "cov_d0_d0.list.element": {
+    "DICT": 284848,
+    "PLAIN": 183358,
+    "BYTE_STREAM_SPLIT": 167369
+   },
+   "cov_d0_z0.list.element": {
+    "DICT": 292050,
+    "PLAIN": 190365,
+    "BYTE_STREAM_SPLIT": 177091
+   },
+   "cov_d0_phi.list.element": {
+    "DICT": 286231,
+    "PLAIN": 184648,
+    "BYTE_STREAM_SPLIT": 169045
+   },
+   "cov_d0_theta.list.element": {
+    "DICT": 291635,
+    "PLAIN": 190007,
+    "BYTE_STREAM_SPLIT": 177281
+   },
+   "cov_d0_qop.list.element": {
+    "DICT": 285721,
+    "PLAIN": 184084,
+    "BYTE_STREAM_SPLIT": 168651
+   },
+   "cov_z0_z0.list.element": {
+    "DICT": 287861,
+    "PLAIN": 186311,
+    "BYTE_STREAM_SPLIT": 171245
+   },
+   "cov_z0_phi.list.element": {
+    "DICT": 293149,
+    "PLAIN": 191502,
+    "BYTE_STREAM_SPLIT": 179079
+   },
+   "cov_z0_theta.list.element": {
+    "DICT": 286346,
+    "PLAIN": 184721,
+    "BYTE_STREAM_SPLIT": 169531
+   },
+   "cov_z0_qop.list.element": {
+    "DICT": 291866,
+    "PLAIN": 190231,
+    "BYTE_STREAM_SPLIT": 177743
+   },
+   "cov_phi_phi.list.element": {
+    "DICT": 286897,
+    "PLAIN": 185317,
+    "BYTE_STREAM_SPLIT": 169949
+   },
+   "cov_phi_theta.list.element": {
+    "DICT": 292367,
+    "PLAIN": 190757,
+    "BYTE_STREAM_SPLIT": 178487
+   },
+   "cov_phi_qop.list.element": {
+    "DICT": 286588,
+    "PLAIN": 185051,
+    "BYTE_STREAM_SPLIT": 169834
+   },
+   "cov_theta_theta.list.element": {
+    "DICT": 287231,
+    "PLAIN": 185636,
+    "BYTE_STREAM_SPLIT": 170310
+   },
+   "cov_theta_qop.list.element": {
+    "DICT": 292017,
+    "PLAIN": 190407,
+    "BYTE_STREAM_SPLIT": 177321
+   },
+   "cov_qop_qop.list.element": {
+    "DICT": 287641,
+    "PLAIN": 186055,
+    "BYTE_STREAM_SPLIT": 171185
+   },
+   "chi2.list.element": {
+    "DICT": 281836,
+    "PLAIN": 180326,
+    "BYTE_STREAM_SPLIT": 164445
+   },
+   "ndf.list.element": {
+    "DICT": 27723,
+    "PLAIN": 29706,
+    "BYTE_STREAM_SPLIT": 21901,
+    "DELTA_BINARY_PACKED": 33248
+   },
+   "n_measurements.list.element": {
+    "DICT": 26565,
+    "PLAIN": 29576,
+    "BYTE_STREAM_SPLIT": 21635,
+    "DELTA_BINARY_PACKED": 29058
+   },
+   "n_outliers.list.element": {
+    "DICT": 2018,
+    "PLAIN": 2103,
+    "BYTE_STREAM_SPLIT": 2103,
+    "DELTA_BINARY_PACKED": 1991
+   },
+   "n_holes.list.element": {
+    "DICT": 3895,
+    "PLAIN": 4462,
+    "BYTE_STREAM_SPLIT": 3713,
+    "DELTA_BINARY_PACKED": 4743
+   },
+   "n_shared_hits.list.element": {
+    "DICT": 3044,
+    "PLAIN": 3375,
+    "BYTE_STREAM_SPLIT": 3100,
+    "DELTA_BINARY_PACKED": 3519
+   }
+  },
+  "reco/vertices": {
+   "event_id": {
+    "DICT": 2922,
+    "PLAIN": 2577,
+    "BYTE_STREAM_SPLIT": 962,
+    "DELTA_BINARY_PACKED": 690
+   },
+   "vertex_id.list.element": {
+    "DICT": 1229,
+    "PLAIN": 1287,
+    "BYTE_STREAM_SPLIT": 1221,
+    "DELTA_BINARY_PACKED": 1269
+   },
+   "x.list.element": {
+    "DICT": 7842,
+    "PLAIN": 5972,
+    "BYTE_STREAM_SPLIT": 5741
+   },
+   "y.list.element": {
+    "DICT": 7834,
+    "PLAIN": 5960,
+    "BYTE_STREAM_SPLIT": 5708
+   },
+   "z.list.element": {
+    "DICT": 7807,
+    "PLAIN": 5926,
+    "BYTE_STREAM_SPLIT": 5585
+   },
+   "cov_xx.list.element": {
+    "DICT": 7719,
+    "PLAIN": 5843,
+    "BYTE_STREAM_SPLIT": 5464
+   },
+   "cov_xy.list.element": {
+    "DICT": 7939,
+    "PLAIN": 6065,
+    "BYTE_STREAM_SPLIT": 5968
+   },
+   "cov_xz.list.element": {
+    "DICT": 7971,
+    "PLAIN": 6098,
+    "BYTE_STREAM_SPLIT": 6053
+   },
+   "cov_yy.list.element": {
+    "DICT": 7723,
+    "PLAIN": 5850,
+    "BYTE_STREAM_SPLIT": 5479
+   },
+   "cov_yz.list.element": {
+    "DICT": 7965,
+    "PLAIN": 6096,
+    "BYTE_STREAM_SPLIT": 6047
+   },
+   "cov_zz.list.element": {
+    "DICT": 7764,
+    "PLAIN": 5895,
+    "BYTE_STREAM_SPLIT": 5565
+   },
+   "sum_pt2.list.element": {
+    "DICT": 7806,
+    "PLAIN": 5924,
+    "BYTE_STREAM_SPLIT": 5623
+   },
+   "track_weight_sum.list.element": {
+    "DICT": 7702,
+    "PLAIN": 5830,
+    "BYTE_STREAM_SPLIT": 5413
+   },
+   "truth_match_ratio.list.element": {
+    "DICT": 7537,
+    "PLAIN": 5685,
+    "BYTE_STREAM_SPLIT": 5233
+   },
+   "contamination.list.element": {
+    "DICT": 7532,
+    "PLAIN": 5689,
+    "BYTE_STREAM_SPLIT": 5265
+   },
+   "n_tracks.list.element": {
+    "DICT": 2337,
+    "PLAIN": 2507,
+    "BYTE_STREAM_SPLIT": 2130,
+    "DELTA_BINARY_PACKED": 2351
+   },
+   "truth_vertex_primary.list.element": {
+    "DICT": 1085,
+    "PLAIN": 1053,
+    "BYTE_STREAM_SPLIT": 1055,
+    "DELTA_BINARY_PACKED": 1054
+   },
+   "truth_vertex_secondary.list.element": {
+    "DICT": 1348,
+    "PLAIN": 1212,
+    "BYTE_STREAM_SPLIT": 1235,
+    "DELTA_BINARY_PACKED": 1556
+   },
+   "classification.list.element": {
+    "DICT": 1279,
+    "PLAIN": 1298,
+    "BYTE_STREAM_SPLIT": 1234,
+    "DELTA_BINARY_PACKED": 1303
+   },
+   "track_ids.list.element.list.element": {
+    "DICT": 17005,
+    "PLAIN": 19573,
+    "BYTE_STREAM_SPLIT": 16235,
+    "DELTA_BINARY_PACKED": 23963
+   },
+   "track_weights.list.element.list.element": {
+    "DICT": 284662,
+    "PLAIN": 182104,
+    "BYTE_STREAM_SPLIT": 158690
+   },
+   "truth_interaction.list.element": {
+    "DICT": 1082,
+    "PLAIN": 1328,
+    "BYTE_STREAM_SPLIT": 1445,
+    "DELTA_BINARY_PACKED": 1357
+   },
+   "truth_interaction_dz.list.element": {
+    "DICT": 5241,
+    "PLAIN": 4002,
+    "BYTE_STREAM_SPLIT": 3798
+   }
+  },
+  "truth/generator_particles": {
+   "event_id": {
+    "DICT": 2958,
+    "PLAIN": 2613,
+    "BYTE_STREAM_SPLIT": 998,
+    "DELTA_BINARY_PACKED": 726
+   },
+   "particle_id.list.element": {
+    "DICT": 90390,
+    "PLAIN": 81601,
+    "BYTE_STREAM_SPLIT": 59449,
+    "DELTA_BINARY_PACKED": 76389
+   },
+   "interaction.list.element": {
+    "DICT": 2617,
+    "PLAIN": 3195,
+    "BYTE_STREAM_SPLIT": 3195,
+    "DELTA_BINARY_PACKED": 2385
+   },
+   "pdg_id.list.element": {
+    "DICT": 83582,
+    "PLAIN": 96364,
+    "BYTE_STREAM_SPLIT": 105281,
+    "DELTA_BINARY_PACKED": 148285
+   },
+   "generator_status.list.element": {
+    "DICT": 141999,
+    "PLAIN": 140727,
+    "BYTE_STREAM_SPLIT": 111910,
+    "DELTA_BINARY_PACKED": 234170
+   },
+   "mass.list.element": {
+    "DICT": 115994,
+    "PLAIN": 109919,
+    "BYTE_STREAM_SPLIT": 210354
+   },
+   "energy.list.element": {
+    "DICT": 1951410,
+    "PLAIN": 1219195,
+    "BYTE_STREAM_SPLIT": 1324322
+   },
+   "charge.list.element": {
+    "DICT": 65165,
+    "PLAIN": 76644,
+    "BYTE_STREAM_SPLIT": 175529
+   },
+   "vx.list.element": {
+    "DICT": 9522,
+    "PLAIN": 10979,
+    "BYTE_STREAM_SPLIT": 13899
+   },
+   "vy.list.element": {
+    "DICT": 9570,
+    "PLAIN": 11004,
+    "BYTE_STREAM_SPLIT": 13882
+   },
+   "vz.list.element": {
+    "DICT": 9496,
+    "PLAIN": 10950,
+    "BYTE_STREAM_SPLIT": 13812
+   },
+   "time.list.element": {
+    "DICT": 9513,
+    "PLAIN": 10984,
+    "BYTE_STREAM_SPLIT": 13841
+   },
+   "px.list.element": {
+    "DICT": 1950856,
+    "PLAIN": 1232451,
+    "BYTE_STREAM_SPLIT": 1344066
+   },
+   "py.list.element": {
+    "DICT": 1947830,
+    "PLAIN": 1228960,
+    "BYTE_STREAM_SPLIT": 1337844
+   },
+   "pz.list.element": {
+    "DICT": 1984317,
+    "PLAIN": 1253553,
+    "BYTE_STREAM_SPLIT": 1357487
+   },
+   "endpoint_x.list.element": {
+    "DICT": 9549,
+    "PLAIN": 11010,
+    "BYTE_STREAM_SPLIT": 13932
+   },
+   "endpoint_y.list.element": {
+    "DICT": 9617,
+    "PLAIN": 11057,
+    "BYTE_STREAM_SPLIT": 14012
+   },
+   "endpoint_z.list.element": {
+    "DICT": 9524,
+    "PLAIN": 10978,
+    "BYTE_STREAM_SPLIT": 13840
+   },
+   "color_a.list.element": {
+    "DICT": 2624,
+    "PLAIN": 3214,
+    "BYTE_STREAM_SPLIT": 3214,
+    "DELTA_BINARY_PACKED": 2392
+   },
+   "color_b.list.element": {
+    "DICT": 2624,
+    "PLAIN": 3214,
+    "BYTE_STREAM_SPLIT": 3214,
+    "DELTA_BINARY_PACKED": 2392
+   },
+   "parent_ids.list.element.list.element": {
+    "DICT": 410230,
+    "PLAIN": 366406,
+    "BYTE_STREAM_SPLIT": 293704,
+    "DELTA_BINARY_PACKED": 414324
+   },
+   "daughter_ids.list.element.list.element": {
+    "DICT": 825977,
+    "PLAIN": 781509,
+    "BYTE_STREAM_SPLIT": 668223,
+    "DELTA_BINARY_PACKED": 792949
+   }
+  },
+  "truth/particles": {
+   "event_id": {
+    "DICT": 2924,
+    "PLAIN": 2579,
+    "BYTE_STREAM_SPLIT": 964,
+    "DELTA_BINARY_PACKED": 692
+   },
+   "particle_id.list.element": {
+    "DICT": 1193280,
+    "PLAIN": 1064249,
+    "BYTE_STREAM_SPLIT": 57518,
+    "DELTA_BINARY_PACKED": 28819
+   },
+   "pdg_id.list.element": {
+    "DICT": 2572781,
+    "PLAIN": 3113800,
+    "BYTE_STREAM_SPLIT": 5660079,
+    "DELTA_BINARY_PACKED": 6749020
+   },
+   "mass.list.element": {
+    "DICT": 2048743,
+    "PLAIN": 2067293,
+    "BYTE_STREAM_SPLIT": 5143924
+   },
+   "energy.list.element": {
+    "DICT": 27982491,
+    "PLAIN": 27361176,
+    "BYTE_STREAM_SPLIT": 24424755
+   },
+   "charge.list.element": {
+    "DICT": 1622600,
+    "PLAIN": 2021163,
+    "BYTE_STREAM_SPLIT": 2083498
+   },
+   "vx.list.element": {
+    "DICT": 22150634,
+    "PLAIN": 21430510,
+    "BYTE_STREAM_SPLIT": 21205240
+   },
+   "vy.list.element": {
+    "DICT": 22164149,
+    "PLAIN": 21439594,
+    "BYTE_STREAM_SPLIT": 21219688
+   },
+   "vz.list.element": {
+    "DICT": 21646786,
+    "PLAIN": 20913874,
+    "BYTE_STREAM_SPLIT": 19926241
+   },
+   "time.list.element": {
+    "DICT": 21374537,
+    "PLAIN": 20659383,
+    "BYTE_STREAM_SPLIT": 20321387
+   },
+   "px.list.element": {
+    "DICT": 30026300,
+    "PLAIN": 29381188,
+    "BYTE_STREAM_SPLIT": 26993393
+   },
+   "py.list.element": {
+    "DICT": 30023624,
+    "PLAIN": 29375503,
+    "BYTE_STREAM_SPLIT": 26995013
+   },
+   "pz.list.element": {
+    "DICT": 30001573,
+    "PLAIN": 29381243,
+    "BYTE_STREAM_SPLIT": 26873604
+   },
+   "perigee_d0.list.element": {
+    "DICT": 17817129,
+    "PLAIN": 17235598,
+    "BYTE_STREAM_SPLIT": 17932712
+   },
+   "perigee_z0.list.element": {
+    "DICT": 17338406,
+    "PLAIN": 16746154,
+    "BYTE_STREAM_SPLIT": 16749186
+   },
+   "vertex_primary.list.element": {
+    "DICT": 49220,
+    "PLAIN": 75555,
+    "BYTE_STREAM_SPLIT": 61277,
+    "DELTA_BINARY_PACKED": 62728
+   },
+   "parent_id.list.element": {
+    "DICT": 9585363,
+    "PLAIN": 6906939,
+    "BYTE_STREAM_SPLIT": 6597529,
+    "DELTA_BINARY_PACKED": 9112754
+   },
+   "primary.list.element": {
+    "PLAIN": 10139
+   },
+   "generator_status.list.element": {
+    "DICT": 251682,
+    "PLAIN": 310110,
+    "BYTE_STREAM_SPLIT": 246287,
+    "DELTA_BINARY_PACKED": 381869
+   },
+   "simulator_status.list.element": {
+    "DICT": 1585318,
+    "PLAIN": 1689183,
+    "BYTE_STREAM_SPLIT": 1328615,
+    "DELTA_BINARY_PACKED": 3219859
+   },
+   "color_a.list.element": {
+    "DICT": 3541,
+    "PLAIN": 8287,
+    "BYTE_STREAM_SPLIT": 8287,
+    "DELTA_BINARY_PACKED": 3989
+   },
+   "color_b.list.element": {
+    "DICT": 3541,
+    "PLAIN": 8287,
+    "BYTE_STREAM_SPLIT": 8287,
+    "DELTA_BINARY_PACKED": 3989
+   },
+   "parent_ids.list.element.list.element": {
+    "DICT": 10304892,
+    "PLAIN": 7113587,
+    "BYTE_STREAM_SPLIT": 6795180,
+    "DELTA_BINARY_PACKED": 9560640
+   },
+   "daughter_ids.list.element.list.element": {
+    "DICT": 11697297,
+    "PLAIN": 12710337,
+    "BYTE_STREAM_SPLIT": 9762494,
+    "DELTA_BINARY_PACKED": 10207176
+   },
+   "endpoint_x.list.element": {
+    "DICT": 27505341,
+    "PLAIN": 26876495,
+    "BYTE_STREAM_SPLIT": 23464799
+   },
+   "endpoint_y.list.element": {
+    "DICT": 27515385,
+    "PLAIN": 26883953,
+    "BYTE_STREAM_SPLIT": 23481122
+   },
+   "endpoint_z.list.element": {
+    "DICT": 26487951,
+    "PLAIN": 25842192,
+    "BYTE_STREAM_SPLIT": 21830755
+   },
+   "endpoint_px.list.element": {
+    "DICT": 4223494,
+    "PLAIN": 3837504,
+    "BYTE_STREAM_SPLIT": 3766534
+   },
+   "endpoint_py.list.element": {
+    "DICT": 4222058,
+    "PLAIN": 3836314,
+    "BYTE_STREAM_SPLIT": 3767003
+   },
+   "endpoint_pz.list.element": {
+    "DICT": 4225442,
+    "PLAIN": 3818525,
+    "BYTE_STREAM_SPLIT": 3753013
+   }
+  },
+  "truth/tracker_simhits": {
+   "event_id": {
+    "DICT": 3607,
+    "PLAIN": 3262,
+    "BYTE_STREAM_SPLIT": 1647,
+    "DELTA_BINARY_PACKED": 1375
+   },
+   "true_x.list.element": {
+    "DICT": 16511229,
+    "PLAIN": 15887610,
+    "BYTE_STREAM_SPLIT": 13431365
+   },
+   "true_y.list.element": {
+    "DICT": 16511990,
+    "PLAIN": 15888701,
+    "BYTE_STREAM_SPLIT": 13426214
+   },
+   "true_z.list.element": {
+    "DICT": 11701124,
+    "PLAIN": 11026186,
+    "BYTE_STREAM_SPLIT": 10147235
+   },
+   "true_time.list.element": {
+    "DICT": 16161002,
+    "PLAIN": 15540582,
+    "BYTE_STREAM_SPLIT": 13539538
+   },
+   "tpx.list.element": {
+    "DICT": 16947179,
+    "PLAIN": 16325202,
+    "BYTE_STREAM_SPLIT": 15025237
+   },
+   "tpy.list.element": {
+    "DICT": 16946207,
+    "PLAIN": 16323255,
+    "BYTE_STREAM_SPLIT": 15023472
+   },
+   "tpz.list.element": {
+    "DICT": 17015055,
+    "PLAIN": 16390811,
+    "BYTE_STREAM_SPLIT": 15081400
+   },
+   "tE.list.element": {
+    "DICT": 16430724,
+    "PLAIN": 15813260,
+    "BYTE_STREAM_SPLIT": 14374144
+   },
+   "dE.list.element": {
+    "DICT": 15745365,
+    "PLAIN": 15116122,
+    "BYTE_STREAM_SPLIT": 13772212
+   },
+   "particle_id.list.element": {
+    "DICT": 7479041,
+    "PLAIN": 6454014,
+    "BYTE_STREAM_SPLIT": 6236810,
+    "DELTA_BINARY_PACKED": 7334880
+   },
+   "hit_index.list.element": {
+    "DICT": 2193613,
+    "PLAIN": 2760879,
+    "BYTE_STREAM_SPLIT": 2188391,
+    "DELTA_BINARY_PACKED": 3224104
+   },
+   "detector.list.element": {
+    "DICT": 23302,
+    "PLAIN": 32546,
+    "BYTE_STREAM_SPLIT": 26703,
+    "DELTA_BINARY_PACKED": 28558
+   },
+   "volume_id.list.element": {
+    "DICT": 23309,
+    "PLAIN": 32432,
+    "BYTE_STREAM_SPLIT": 27128,
+    "DELTA_BINARY_PACKED": 30964
+   },
+   "layer_id.list.element": {
+    "DICT": 78771,
+    "PLAIN": 110199,
+    "BYTE_STREAM_SPLIT": 96088,
+    "DELTA_BINARY_PACKED": 111080
+   },
+   "surface_id.list.element": {
+    "DICT": 3917303,
+    "PLAIN": 3588293,
+    "BYTE_STREAM_SPLIT": 3110037,
+    "DELTA_BINARY_PACKED": 3304715
+   }
+  }
+ },
+ "cpu_choose_s": 385.539498707,
+ "per_file": [
+  {
+   "file": "hard_scatter.ttbar.v23.reco.calo_cells.events0001000-0001999.parquet",
+   "table": "reco/calo_cells",
+   "rows": 1000,
+   "on_disk": 897496348,
+   "published_write": 895737355,
+   "compact": 614016865,
+   "cpu_published": 6.945156929,
+   "cpu_compact": 53.314154192,
+   "bad": [],
+   "encodings_not_applied": [],
+   "encodings": {
+    "event_id": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ],
+    "detector.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "cell_id.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "energy.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "x.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "y.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "z.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "time.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "contrib_particle_ids.list.element.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "contrib_energies.list.element.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ]
+   }
+  },
+  {
+   "file": "hard_scatter.ttbar.v23.reco.calo_cells.events0000000-0000999.parquet",
+   "table": "reco/calo_cells",
+   "rows": 1000,
+   "on_disk": 893811424,
+   "published_write": 893811424,
+   "compact": 613016560,
+   "cpu_published": 6.233039591,
+   "cpu_compact": 51.718887802,
+   "bad": [],
+   "encodings_not_applied": [],
+   "encodings": {
+    "event_id": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ],
+    "detector.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "cell_id.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "energy.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "x.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "y.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "z.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "time.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "contrib_particle_ids.list.element.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "contrib_energies.list.element.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ]
+   }
+  },
+  {
+   "file": "hard_scatter.ttbar.v23.truth.particles.events0001000-0001999.parquet",
+   "table": "truth/particles",
+   "rows": 1000,
+   "on_disk": 488959847,
+   "published_write": 485625012,
+   "compact": 334526347,
+   "cpu_published": 4.417466929,
+   "cpu_compact": 28.654004869,
+   "bad": [],
+   "encodings_not_applied": [],
+   "encodings": {
+    "event_id": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ],
+    "particle_id.list.element": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ],
+    "pdg_id.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "mass.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "energy.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "charge.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "vx.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "vy.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "vz.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "time.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "px.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "py.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "pz.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "perigee_d0.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "perigee_z0.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "vertex_primary.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "parent_id.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "primary.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "generator_status.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "simulator_status.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "color_a.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "color_b.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "parent_ids.list.element.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "daughter_ids.list.element.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "endpoint_x.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "endpoint_y.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "endpoint_z.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "endpoint_px.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "endpoint_py.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "endpoint_pz.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ]
+   }
+  },
+  {
+   "file": "hard_scatter.ttbar.v23.truth.particles.events0000000-0000999.parquet",
+   "table": "truth/particles",
+   "rows": 1000,
+   "on_disk": 482083883,
+   "published_write": 482083883,
+   "compact": 333060857,
+   "cpu_published": 4.414280239999999,
+   "cpu_compact": 28.209811312,
+   "bad": [],
+   "encodings_not_applied": [],
+   "encodings": {
+    "event_id": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ],
+    "particle_id.list.element": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ],
+    "pdg_id.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "mass.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "energy.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "charge.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "vx.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "vy.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "vz.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "time.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "px.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "py.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "pz.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "perigee_d0.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "perigee_z0.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "vertex_primary.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "parent_id.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "primary.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "generator_status.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "simulator_status.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "color_a.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "color_b.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "parent_ids.list.element.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "daughter_ids.list.element.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "endpoint_x.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "endpoint_y.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "endpoint_z.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "endpoint_px.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "endpoint_py.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "endpoint_pz.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ]
+   }
+  },
+  {
+   "file": "hard_scatter.ttbar.v23.reco.tracker_hits.events0001000-0001999.parquet",
+   "table": "reco/tracker_hits",
+   "rows": 1000,
+   "on_disk": 201169930,
+   "published_write": 200016611,
+   "compact": 139556634,
+   "cpu_published": 1.9849589189999994,
+   "cpu_compact": 12.011317637999998,
+   "bad": [],
+   "encodings_not_applied": [],
+   "encodings": {
+    "event_id": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ],
+    "loc0.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "loc1.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "var_loc0.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "var_loc1.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "subspace.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "x.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "y.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "z.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "detector.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "volume_id.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "layer_id.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "surface_id.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "size_loc0.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "size_loc1.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "n_channels.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "sum_activation.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "local_eta.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "local_phi.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "global_eta.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "global_phi.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "eta_angle.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "phi_angle.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "particle_ids.list.element.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "simhit_ids.list.element.list.element": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ]
+   }
+  },
+  {
+   "file": "hard_scatter.ttbar.v23.reco.tracker_hits.events0000000-0000999.parquet",
+   "table": "reco/tracker_hits",
+   "rows": 1000,
+   "on_disk": 199147456,
+   "published_write": 199147456,
+   "compact": 138835249,
+   "cpu_published": 2.038984739999999,
+   "cpu_compact": 12.041798979000001,
+   "bad": [],
+   "encodings_not_applied": [],
+   "encodings": {
+    "event_id": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ],
+    "loc0.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "loc1.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "var_loc0.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "var_loc1.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "subspace.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "x.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "y.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "z.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "detector.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "volume_id.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "layer_id.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "surface_id.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "size_loc0.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "size_loc1.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "n_channels.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "sum_activation.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "local_eta.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "local_phi.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "global_eta.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "global_phi.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "eta_angle.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "phi_angle.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "particle_ids.list.element.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "simhit_ids.list.element.list.element": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ]
+   }
+  },
+  {
+   "file": "hard_scatter.ttbar.v23.truth.tracker_simhits.events0001000-0001999.parquet",
+   "table": "truth/tracker_simhits",
+   "rows": 1000,
+   "on_disk": 176701558,
+   "published_write": 174797021,
+   "compact": 136063321,
+   "cpu_published": 1.1924065050000001,
+   "cpu_compact": 6.492703005000001,
+   "bad": [],
+   "encodings_not_applied": [],
+   "encodings": {
+    "event_id": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ],
+    "true_x.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "true_y.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "true_z.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "true_time.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "tpx.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "tpy.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "tpz.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "tE.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "dE.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "particle_id.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "hit_index.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "detector.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "volume_id.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "layer_id.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "surface_id.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ]
+   }
+  },
+  {
+   "file": "hard_scatter.ttbar.v23.truth.tracker_simhits.events0000000-0000999.parquet",
+   "table": "truth/tracker_simhits",
+   "rows": 1000,
+   "on_disk": 173974761,
+   "published_write": 173974761,
+   "compact": 135465412,
+   "cpu_published": 1.1678008709999999,
+   "cpu_compact": 6.395849237000001,
+   "bad": [],
+   "encodings_not_applied": [],
+   "encodings": {
+    "event_id": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ],
+    "true_x.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "true_y.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "true_z.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "true_time.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "tpx.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "tpy.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "tpz.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "tE.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "dE.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "particle_id.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "hit_index.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "detector.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "volume_id.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "layer_id.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "surface_id.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ]
+   }
+  },
+  {
+   "file": "hard_scatter.ttbar.v23.reco.calo_clusters.events0001000-0001999.parquet",
+   "table": "reco/calo_clusters",
+   "rows": 1000,
+   "on_disk": 157722462,
+   "published_write": 157535075,
+   "compact": 58072777,
+   "cpu_published": 1.1532329939999997,
+   "cpu_compact": 9.348580066,
+   "bad": [],
+   "encodings_not_applied": [],
+   "encodings": {
+    "event_id": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ],
+    "cluster_id.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "energy.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "x.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "y.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "z.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cell_ids.list.element.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ]
+   }
+  },
+  {
+   "file": "hard_scatter.ttbar.v23.reco.calo_clusters.events0000000-0000999.parquet",
+   "table": "reco/calo_clusters",
+   "rows": 1000,
+   "on_disk": 157314974,
+   "published_write": 157314974,
+   "compact": 58010842,
+   "cpu_published": 1.184173983,
+   "cpu_compact": 9.649819252,
+   "bad": [],
+   "encodings_not_applied": [],
+   "encodings": {
+    "event_id": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ],
+    "cluster_id.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "energy.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "x.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "y.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "z.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cell_ids.list.element.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ]
+   }
+  },
+  {
+   "file": "hard_scatter.ttbar.v23.truth.generator_particles.events0000000-0000999.parquet",
+   "table": "truth/generator_particles",
+   "rows": 1000,
+   "on_disk": 11668455,
+   "published_write": 11668455,
+   "compact": 6390410,
+   "cpu_published": 0.38103496699999995,
+   "cpu_compact": 1.0152531569999999,
+   "bad": [],
+   "encodings_not_applied": [],
+   "encodings": {
+    "event_id": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ],
+    "particle_id.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "interaction.list.element": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ],
+    "pdg_id.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "generator_status.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "mass.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "energy.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "charge.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "vx.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "vy.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "vz.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "time.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "px.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "py.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "pz.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "endpoint_x.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "endpoint_y.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "endpoint_z.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "color_a.list.element": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ],
+    "color_b.list.element": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ],
+    "parent_ids.list.element.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "daughter_ids.list.element.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ]
+   }
+  },
+  {
+   "file": "hard_scatter.ttbar.v23.truth.generator_particles.events0001000-0001999.parquet",
+   "table": "truth/generator_particles",
+   "rows": 1000,
+   "on_disk": 11611745,
+   "published_write": 11601592,
+   "compact": 6399022,
+   "cpu_published": 0.3601822010000002,
+   "cpu_compact": 1.0114041139999999,
+   "bad": [],
+   "encodings_not_applied": [],
+   "encodings": {
+    "event_id": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ],
+    "particle_id.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "interaction.list.element": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ],
+    "pdg_id.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "generator_status.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "mass.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "energy.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "charge.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "vx.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "vy.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "vz.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "time.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "px.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "py.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "pz.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "endpoint_x.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "endpoint_y.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "endpoint_z.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "color_a.list.element": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ],
+    "color_b.list.element": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ],
+    "parent_ids.list.element.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "daughter_ids.list.element.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ]
+   }
+  },
+  {
+   "file": "hard_scatter.ttbar.v23.reco.tracks.events0001000-0001999.parquet",
+   "table": "reco/tracks",
+   "rows": 1000,
+   "on_disk": 9983445,
+   "published_write": 9971987,
+   "compact": 5891694,
+   "cpu_published": 0.16239107400000008,
+   "cpu_compact": 0.644503719,
+   "bad": [],
+   "encodings_not_applied": [],
+   "encodings": {
+    "event_id": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ],
+    "d0.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "z0.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "phi.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "theta.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "qop.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "majority_particle_id.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "hit_ids.list.element.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "track_id.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "t.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "hit_outlier.list.element.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "cov_d0_d0.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_d0_z0.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_d0_phi.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_d0_theta.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_d0_qop.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_z0_z0.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_z0_phi.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_z0_theta.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_z0_qop.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_phi_phi.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_phi_theta.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_phi_qop.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_theta_theta.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_theta_qop.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_qop_qop.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "chi2.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "ndf.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "n_measurements.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "n_outliers.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "n_holes.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "n_shared_hits.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ]
+   }
+  },
+  {
+   "file": "hard_scatter.ttbar.v23.reco.tracks.events0000000-0000999.parquet",
+   "table": "reco/tracks",
+   "rows": 1000,
+   "on_disk": 9977465,
+   "published_write": 9977465,
+   "compact": 5921761,
+   "cpu_published": 0.18857399899999994,
+   "cpu_compact": 0.649315023,
+   "bad": [],
+   "encodings_not_applied": [],
+   "encodings": {
+    "event_id": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ],
+    "d0.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "z0.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "phi.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "theta.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "qop.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "majority_particle_id.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "hit_ids.list.element.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "track_id.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "t.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "hit_outlier.list.element.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "cov_d0_d0.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_d0_z0.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_d0_phi.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_d0_theta.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_d0_qop.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_z0_z0.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_z0_phi.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_z0_theta.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_z0_qop.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_phi_phi.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_phi_theta.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_phi_qop.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_theta_theta.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_theta_qop.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_qop_qop.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "chi2.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "ndf.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "n_measurements.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "n_outliers.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "n_holes.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "n_shared_hits.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ]
+   }
+  },
+  {
+   "file": "hard_scatter.ttbar.v23.reco.truth_tracks.events0001000-0001999.parquet",
+   "table": "reco/truth_tracks",
+   "rows": 1000,
+   "on_disk": 8056316,
+   "published_write": 8041385,
+   "compact": 4748314,
+   "cpu_published": 0.12643363799999996,
+   "cpu_compact": 0.6973722310000001,
+   "bad": [],
+   "encodings_not_applied": [],
+   "encodings": {
+    "event_id": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ],
+    "d0.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "z0.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "phi.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "theta.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "qop.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "majority_particle_id.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "hit_ids.list.element.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "track_id.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "t.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "hit_outlier.list.element.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "cov_d0_d0.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_d0_z0.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_d0_phi.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_d0_theta.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_d0_qop.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_z0_z0.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_z0_phi.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_z0_theta.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_z0_qop.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_phi_phi.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_phi_theta.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_phi_qop.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_theta_theta.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_theta_qop.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_qop_qop.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "chi2.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "ndf.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "n_measurements.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "n_outliers.list.element": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ],
+    "n_holes.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "n_shared_hits.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ]
+   }
+  },
+  {
+   "file": "hard_scatter.ttbar.v23.reco.truth_tracks.events0000000-0000999.parquet",
+   "table": "reco/truth_tracks",
+   "rows": 1000,
+   "on_disk": 8052377,
+   "published_write": 8052377,
+   "compact": 4754981,
+   "cpu_published": 0.12278369499999986,
+   "cpu_compact": 0.5868907109999999,
+   "bad": [],
+   "encodings_not_applied": [],
+   "encodings": {
+    "event_id": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ],
+    "d0.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "z0.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "phi.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "theta.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "qop.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "majority_particle_id.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "hit_ids.list.element.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "track_id.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "t.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "hit_outlier.list.element.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "cov_d0_d0.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_d0_z0.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_d0_phi.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_d0_theta.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_d0_qop.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_z0_z0.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_z0_phi.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_z0_theta.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_z0_qop.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_phi_phi.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_phi_theta.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_phi_qop.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_theta_theta.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_theta_qop.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_qop_qop.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "chi2.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "ndf.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "n_measurements.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "n_outliers.list.element": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ],
+    "n_holes.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "n_shared_hits.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ]
+   }
+  },
+  {
+   "file": "hard_scatter.ttbar.v23.reco.pfos.events0001000-0001999.parquet",
+   "table": "reco/pfos",
+   "rows": 1000,
+   "on_disk": 7149810,
+   "published_write": 7097954,
+   "compact": 3813148,
+   "cpu_published": 0.10517205600000001,
+   "cpu_compact": 0.295629873,
+   "bad": [],
+   "encodings_not_applied": [],
+   "encodings": {
+    "event_id": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ],
+    "pfo_id.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "pdg.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "charge.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "energy.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "px.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "py.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "pz.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "goodness_of_pid.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "cluster_ids.list.element.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "track_ids.list.element.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ]
+   }
+  },
+  {
+   "file": "hard_scatter.ttbar.v23.reco.pfos.events0000000-0000999.parquet",
+   "table": "reco/pfos",
+   "rows": 1000,
+   "on_disk": 7087884,
+   "published_write": 7087884,
+   "compact": 3809083,
+   "cpu_published": 0.15595941400000002,
+   "cpu_compact": 0.24053795999999994,
+   "bad": [],
+   "encodings_not_applied": [],
+   "encodings": {
+    "event_id": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ],
+    "pfo_id.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "pdg.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "charge.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "energy.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "px.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "py.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "pz.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "goodness_of_pid.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "cluster_ids.list.element.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "track_ids.list.element.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ]
+   }
+  },
+  {
+   "file": "hard_scatter.ttbar.v23.reco.vertices.events0001000-0001999.parquet",
+   "table": "reco/vertices",
+   "rows": 1000,
+   "on_disk": 473752,
+   "published_write": 468778,
+   "compact": 251833,
+   "cpu_published": 0.02417651300000001,
+   "cpu_compact": 0.06456147400000001,
+   "bad": [],
+   "encodings_not_applied": [],
+   "encodings": {
+    "event_id": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ],
+    "vertex_id.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "x.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "y.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "z.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_xx.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_xy.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_xz.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_yy.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_yz.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_zz.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "sum_pt2.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "track_weight_sum.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "truth_match_ratio.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "contamination.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "n_tracks.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "truth_vertex_primary.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "truth_vertex_secondary.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "classification.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "track_ids.list.element.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "track_weights.list.element.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "truth_interaction.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "truth_interaction_dz.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ]
+   }
+  },
+  {
+   "file": "hard_scatter.ttbar.v23.reco.vertices.events0000000-0000999.parquet",
+   "table": "reco/vertices",
+   "rows": 1000,
+   "on_disk": 465545,
+   "published_write": 465557,
+   "compact": 250257,
+   "cpu_published": 0.011411348999999849,
+   "cpu_compact": 0.04247533700000017,
+   "bad": [],
+   "encodings_not_applied": [],
+   "encodings": {
+    "event_id": [
+     "DELTA_BINARY_PACKED",
+     "RLE"
+    ],
+    "vertex_id.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "x.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "y.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "z.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_xx.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_xy.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_xz.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_yy.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_yz.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "cov_zz.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "sum_pt2.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "track_weight_sum.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "truth_match_ratio.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "contamination.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "n_tracks.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "truth_vertex_primary.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "truth_vertex_secondary.list.element": [
+     "PLAIN",
+     "RLE"
+    ],
+    "classification.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "track_ids.list.element.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "track_weights.list.element.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ],
+    "truth_interaction.list.element": [
+     "PLAIN",
+     "RLE",
+     "RLE_DICTIONARY"
+    ],
+    "truth_interaction_dz.list.element": [
+     "BYTE_STREAM_SPLIT",
+     "RLE"
+    ]
+   }
+  }
+ ]
+}
