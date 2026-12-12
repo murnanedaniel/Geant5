@@ -95,6 +95,9 @@ def parse_args(argv=None):
     ap.add_argument("--cascade", default=None, metavar="DIR[,record=THR][,classes=FILE][,contig=SEED:EVENTS]",
                     help="measurement: time every Bertini call by caller, and with record= write the calls whose priority lies below THR "
                          "(docs/benchmarks/bertini_capture.md). Needs libGeant5Cascade in G5_PLUGIN_PATH")
+    ap.add_argument("--msc-capture", default=None, metavar="DIR[,record=FRACTION][,window=N][,max=N]",
+                    help="measurement: count Urban msc and fluctuation calls per event, and with record= write that fraction of windows of "
+                         "SampleScattering calls of e- and e+ (docs/benchmarks/simd_events.md). Needs libGeant5MscCapture in G5_PLUGIN_PATH")
     ap.add_argument("--zero-field-study", default=None, metavar="EVERY,MAX",
                     help="study: compare a shortened field integration in zero field with the stock one, record and replay (X34)")
     ap.add_argument("--electron-manager", choices=["lean", "stock", "shadow", "census", "direct"], default=None,
@@ -492,6 +495,21 @@ def build(a):
                 raise SystemExit("--cascade: unknown key " + k)
         os.makedirs(parts[0], exist_ok=True)
         sim.action.run = ("G5CascadeRunAction/G5Cascade", c)
+    if a.msc_capture:
+        parts = a.msc_capture.split(",")
+        c = {"Dir": parts[0], "RunSeed": a.seed}
+        for kv in parts[1:]:
+            k, v = kv.split("=", 1)
+            if k == "record":
+                c["Fraction"] = float(v)
+            elif k == "window":
+                c["Window"] = int(v)
+            elif k == "max":
+                c["MaxRecords"] = int(v)
+            else:
+                raise SystemExit("--msc-capture: unknown key " + k)
+        os.makedirs(parts[0], exist_ok=True)
+        sim.action.run = ("G5MscRunAction/G5Msc", c)
     if a.zero_field or a.constant_field:
         sim.action.run = ("G5ZeroFieldRunAction/G5ZeroField",
                           {"Zero": int(a.zero_field is not None), "Check": int(a.zero_field == "check"),

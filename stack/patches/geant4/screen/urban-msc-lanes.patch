@@ -1,0 +1,778 @@
+--- /dev/null
++++ b/source/processes/electromagnetic/standard/include/G4UrbanMscLanes.hh
+@@ -0,0 +1,775 @@
++//
++// ********************************************************************
++// * License and Disclaimer                                           *
++// *                                                                  *
++// * The  Geant4 software  is  copyright of the Copyright Holders  of *
++// * the Geant4 Collaboration.  It is provided  under  the terms  and *
++// * conditions of the Geant4 Software License,  included in the file *
++// * LICENSE and available at  http://cern.ch/geant4/license .  These *
++// * include a list of copyright holders.                             *
++// *                                                                  *
++// * Neither the authors of this software system, nor their employing *
++// * institutes,nor the agencies providing financial support for this *
++// * work  make  any representation or  warranty, express or implied, *
++// * regarding  this  software system or assume any liability for its *
++// * use.  Please see the license in the file  LICENSE  and URL above *
++// * for the full disclaimer and the limitation of liability.         *
++// *                                                                  *
++// * This  code  implementation is the result of  the  scientific and *
++// * technical work of the GEANT4 collaboration.                      *
++// * By using,  copying,  modifying or  distributing the software (or *
++// * any work based  on the software)  you  agree  to acknowledge its *
++// * use  in  resulting  scientific  publications,  and indicate your *
++// * acceptance of all terms of the Geant4 Software license.          *
++// ********************************************************************
++//
++// G4UrbanMscLanes
++//
++// Replay screen of Geant5 (docs/benchmarks/simd_events.md): the part of
++// G4UrbanMscModel::SampleScattering that follows the energy and range lookups,
++// as a scalar function and as a function of four independent calls in the
++// lanes of an AVX2 register. Both must give the same bits as
++// G4UrbanMscModel 11.3.2. The table lookups (GetEnergy, GetDEDX and the
++// transport mean free path at the end of the step) enter as values.
++//
++// The 4-lane versions of G4Log and G4Exp follow G4Log.hh and G4Exp.hh, which
++// were adapted for Geant4 from the VDT mathematical library 0.3.7 (D. Piparo,
++// T. Hauth, V. Innocente; VDT is distributed under the GNU Lesser General
++// Public License, version 3 or later) with ideas from the Cephes library of
++// S. L. Moshier.
++//
++// Random numbers: one engine per call stream; draws happen per lane, in the
++// order of the scalar code. sin and cos are called per lane on the same libm.
++// Compile without contraction of multiply-add (-ffp-contract=off) and, for the
++// lanes, with -mavx2 -mno-fma.
++// --------------------------------------------------------------------
++#ifndef G4UrbanMscLanes_hh
++#define G4UrbanMscLanes_hh 1
++
++#include "G4Exp.hh"
++#include "G4Log.hh"
++#include "CLHEP/Random/RandGaussQ.h"
++#include "CLHEP/Units/PhysicalConstants.h"
++#include "CLHEP/Units/SystemOfUnits.h"
++
++#include <cmath>
++#include <cstdint>
++#include <cstring>
++
++#ifdef __AVX2__
++#include <immintrin.h>
++#endif
++
++namespace G4UrbanMscLanes
++{
++
++enum Flags : uint32_t
++{
++  kPositronCorrection = 1,  // fPosiCorrection && particle == positron
++  kLateral = 2,             // latDisplasment at the call
++  kAlg96 = 4                // dispAlg96
++};
++
++// What SampleScattering reads, at entry. ekin is the energy at the end of the
++// step as SampleScattering computes it from GetEnergy or GetDEDX; lambda1 is
++// GetTransportMeanFreePath(particle, ekin), read only if ekin != ekin0.
++struct Params
++{
++  double tPath, zPath, range, ekin0, ekin, lambda0, lambda1;
++  double tlimitminfix, tausmall, taubig, tlimitmin, lambdalimit;
++  double mass, charge, radlen;
++  double coeffth1, coeffth2, coeffc1, coeffc2, coeffc3, coeffc4;
++  double posa, posb, posc, posd, pose;
++  double dir[3];
++  // members that the call may write, at entry
++  double currentTau, lambdaeff, currentRadLength, xmeanth, x2meanth;
++  double propDir[3];  // the direction proposed in the particle change, at entry
++  uint32_t flags;
++  uint32_t pad;
++};
++
++// What the call writes: the returned displacement, the proposed direction and
++// the members. Fields the call does not write keep their values at entry.
++struct Result
++{
++  double disp[3];
++  double propDir[3];
++  double currentTau, lambdaeff, currentRadLength, xmeanth, x2meanth;
++};
++
++inline void Init(const Params& p, Result& r)
++{
++  r.disp[0] = r.disp[1] = r.disp[2] = 0.0;
++  for (int k = 0; k < 3; ++k) r.propDir[k] = p.propDir[k];
++  r.currentTau = p.currentTau; r.lambdaeff = p.lambdaeff;
++  r.currentRadLength = p.currentRadLength;
++  r.xmeanth = p.xmeanth; r.x2meanth = p.x2meanth;
++}
++
++// The tests of SampleScattering before SampleCosineTheta: true if the call
++// returns a zero displacement without a draw and without writing.
++inline bool EarlyExit(const Params& p)
++{
++  if (p.tPath >= p.range) return true;
++  return (p.tPath <= p.tlimitminfix) || (p.tPath < p.tausmall * p.lambda0)
++         || (p.ekin <= CLHEP::eV);
++}
++
++// Hep3Vector::rotateUz
++inline void RotateUz(double& x, double& y, double& z, const double* u)
++{
++  const double u1 = u[0], u2 = u[1], u3 = u[2];
++  double up = u1 * u1 + u2 * u2;
++  if (up > 0) {
++    up = std::sqrt(up);
++    const double px = (u1 * u3 * x - u2 * y) / up + u1 * z;
++    const double py = (u2 * u3 * x + u1 * y) / up + u2 * z;
++    const double pz = -up * x + u3 * z;
++    x = px; y = py; z = pz;
++  }
++  else if (u3 < 0.) {
++    x = -x; z = -z;
++  }
++}
++
++// ---------------------------------------------------------------- scalar
++
++template <class Engine>
++struct Scalar
++{
++  const Params& p;
++  Engine* eng;
++  Result& r;
++
++  double ComputeTheta0(double trueStepLength, double kinEnergy) const
++  {
++    const double mass = p.mass;
++    double invbetacp = (kinEnergy + mass) / (kinEnergy * (kinEnergy + 2. * mass));
++    if (p.ekin0 != kinEnergy) {
++      invbetacp = std::sqrt(invbetacp * (p.ekin0 + mass) / (p.ekin0 * (p.ekin0 + 2. * mass)));
++    }
++    double y = trueStepLength / r.currentRadLength;
++    if (p.flags & kPositronCorrection) {
++      static const double xl = 0.6;
++      static const double xh = 0.9;
++      static const double e = 113.0;
++      double corr;
++      const double tau = std::sqrt(p.ekin0 * kinEnergy) / mass;
++      const double x = std::sqrt(tau * (tau + 2.) / ((tau + 1.) * (tau + 1.)));
++      const double a = p.posa, b = p.posb, c = p.posc, d = p.posd;
++      if (x < xl) {
++        corr = a * (1. - G4Exp(-b * x));
++      }
++      else if (x > xh) {
++        corr = c + d * G4Exp(e * (x - 1.));
++      }
++      else {
++        const double yl = a * (1. - G4Exp(-b * xl));
++        const double yh = c + d * G4Exp(e * (xh - 1.));
++        const double y0 = (yh - yl) / (xh - xl);
++        const double y1 = yl - y0 * xl;
++        corr = y0 * x + y1;
++      }
++      y *= corr * p.pose;
++    }
++    static const double c_highland = 13.6 * CLHEP::MeV;
++    double theta0 = c_highland * std::abs(p.charge) * std::sqrt(y) * invbetacp;
++    theta0 *= (p.coeffth1 + p.coeffth2 * G4Log(y));
++    return theta0;
++  }
++
++  double SimpleScattering()
++  {
++    const double xmeanth = r.xmeanth, x2meanth = r.x2meanth;
++    const double a = (2. * xmeanth + 9. * x2meanth - 3.) / (2. * xmeanth - 3. * x2meanth + 1.);
++    const double prob = (a + 2.) * xmeanth / a;
++    const double r0 = eng->flat();
++    const double r1 = eng->flat();
++    return (r1 < prob) ? -1. + 2. * G4Exp(G4Log(r0) / (a + 1.)) : -1. + 2. * r0;
++  }
++
++  double SampleCosineTheta(double trueStepLength, double kinEnergy)
++  {
++    double cth = 1.0;
++    const double lambda0 = p.lambda0;
++    double tau = trueStepLength / lambda0;
++    if (p.ekin0 != kinEnergy) {
++      const double lambda1 = p.lambda1;
++      if (std::abs(lambda1 - lambda0) > lambda0 * 0.01 && lambda1 > 0.) {
++        tau = trueStepLength * G4Log(lambda0 / lambda1) / (lambda0 - lambda1);
++      }
++    }
++    r.currentTau = tau;
++    r.lambdaeff = trueStepLength / r.currentTau;
++    r.currentRadLength = p.radlen;
++    if (tau >= p.taubig) {
++      cth = -1. + 2. * eng->flat();
++    }
++    else if (tau >= p.tausmall) {
++      static const double numlim = 0.01;
++      static const double onethird = 1. / 3.;
++      if (tau < numlim) {
++        r.xmeanth = 1.0 - tau * (1.0 - 0.5 * tau);
++        r.x2meanth = 1.0 - tau * (5.0 - 6.25 * tau) * onethird;
++      }
++      else {
++        r.xmeanth = G4Exp(-tau);
++        r.x2meanth = (1. + 2. * G4Exp(-2.5 * tau)) * onethird;
++      }
++      const double relloss = 1. - kinEnergy / p.ekin0;
++      static const double rellossmax = 0.50;
++      if (relloss > rellossmax) {
++        return SimpleScattering();
++      }
++      bool extremesmallstep = false;
++      const double tsmall = std::min(p.tlimitmin, p.lambdalimit);
++      double theta0;
++      if (trueStepLength > tsmall) {
++        theta0 = ComputeTheta0(trueStepLength, kinEnergy);
++      }
++      else {
++        theta0 = std::sqrt(trueStepLength / tsmall) * ComputeTheta0(tsmall, kinEnergy);
++        extremesmallstep = true;
++      }
++      static const double onesixth = 1. / 6.;
++      static const double one12th = 1. / 12.;
++      static const double theta0max = CLHEP::pi * onesixth;
++      const double theta2 = theta0 * theta0;
++      if (theta2 < p.tausmall) {
++        return cth;
++      }
++      if (theta0 > theta0max) {
++        return SimpleScattering();
++      }
++      double x = theta2 * (1.0 - theta2 * one12th);
++      if (theta2 > numlim) {
++        const double sth = 2 * std::sin(0.5 * theta0);
++        x = sth * sth;
++      }
++      const double ltau = G4Log(tau);
++      const double u = !extremesmallstep ? G4Exp(ltau * onesixth)
++                                         : G4Exp(G4Log(tsmall / lambda0) * onesixth);
++      const double xx = G4Log(r.lambdaeff / r.currentRadLength);
++      double xsi = p.coeffc1 + u * (p.coeffc2 + p.coeffc3 * u) + p.coeffc4 * xx;
++      xsi = std::max(xsi, 1.9);
++      double c = xsi;
++      if (std::abs(c - 3.) < 0.001) {
++        c = 3.001;
++      }
++      else if (std::abs(c - 2.) < 0.001) {
++        c = 2.001;
++      }
++      const double c1 = c - 1.;
++      const double ea = G4Exp(-xsi);
++      const double eaa = 1. - ea;
++      const double xmean1 = 1. - (1. - (1. + xsi) * ea) * x / eaa;
++      const double x0 = 1. - xsi * x;
++      if (xmean1 <= 0.999 * r.xmeanth) {
++        return SimpleScattering();
++      }
++      const double b = 1. + (c - xsi) * x;
++      const double b1 = b + 1.;
++      const double bx = c * x;
++      const double eb1 = G4Exp(G4Log(b1) * c1);
++      const double ebx = G4Exp(G4Log(bx) * c1);
++      const double d = ebx / eb1;
++      const double xmean2 = (x0 + d - (bx - b1 * d) / (c - 2.)) / (1. - d);
++      const double f1x0 = ea / eaa;
++      const double f2x0 = c1 / (c * (1. - d));
++      const double prob = f2x0 / (f1x0 + f2x0);
++      const double qprob = r.xmeanth / (prob * xmean1 + (1. - prob) * xmean2);
++      const double r0 = eng->flat();
++      const double r1 = eng->flat();
++      if (r0 < qprob) {
++        double var = 0;
++        if (r1 < prob) {
++          cth = 1. + G4Log(ea + eng->flat() * eaa) * x;
++        }
++        else {
++          var = (1.0 - d) * eng->flat();
++          if (var < numlim * d) {
++            var /= (d * c1);
++            cth = -1.0 + var * (1.0 - 0.5 * var * c) * (2. + (c - xsi) * x);
++          }
++          else {
++            cth = 1. + x * (c - xsi - c * G4Exp(-G4Log(var + d) / c1));
++          }
++        }
++      }
++      else {
++        cth = -1. + 2. * r1;
++      }
++    }
++    return cth;
++  }
++
++  void SampleDisplacement(double phi)
++  {
++    const double rmax = std::sqrt((p.tPath - p.zPath) * (p.tPath + p.zPath));
++    if (rmax > 0.) {
++      const double rr = 0.73 * rmax;
++      static const double cbeta = 2.160;
++      static const double cbeta1 = 1. - G4Exp(-cbeta * CLHEP::pi);
++      const double r0 = eng->flat();
++      const double r1 = eng->flat();
++      const double psi = -G4Log(1. - r0 * cbeta1) / cbeta;
++      const double Phi = (r1 < 0.5) ? phi + psi : phi - psi;
++      r.disp[0] = rr * std::cos(Phi); r.disp[1] = rr * std::sin(Phi); r.disp[2] = 0.0;
++    }
++  }
++
++  void SampleDisplacementNew(double phi)
++  {
++    const double eps = 1.e-3;
++    const double rmax = std::sqrt((p.tPath - p.zPath) * (p.tPath + p.zPath));
++    if (rmax > 0.) {
++      const double x0 = 0.73;
++      const double alpha = G4Log(7.33) / x0;
++      const double a1 = 1. - x0;
++      const double a2 = 1. - G4Exp(-alpha * x0);
++      const double a3 = G4Exp(alpha * x0) - 1.;
++      const double w1 = 2. * a2 / (alpha * a1 + 2. * a2);
++      double rr, sqx;
++      if (rmax / p.range < eps) {
++        rr = 0.73 * rmax;
++        sqx = 1.;
++      }
++      else {
++        const double r0 = eng->flat();
++        const double r1 = eng->flat();
++        const double x = (r0 < w1) ? G4Log(1. + a3 * r1) / alpha : 1. - a1 * std::sqrt(1. - r1);
++        sqx = std::sqrt(x);
++        rr = sqx * rmax;
++      }
++      const double sigma = 0.1 + 0.9 * sqx;
++      const double psi = CLHEP::RandGaussQ::shoot(eng, 0., sigma);
++      const double Phi = phi + psi;
++      r.disp[0] = rr * std::cos(Phi); r.disp[1] = rr * std::sin(Phi); r.disp[2] = 0.0;
++    }
++  }
++
++  void Run()
++  {
++    Init(p, r);
++    if (EarlyExit(p)) return;
++    const double cth = SampleCosineTheta(p.tPath, p.ekin);
++    if (std::abs(cth) >= 1.0) return;
++    const double sth = std::sqrt((1.0 - cth) * (1.0 + cth));
++    const double phi = CLHEP::twopi * eng->flat();
++    double nx = sth * std::cos(phi), ny = sth * std::sin(phi), nz = cth;
++    RotateUz(nx, ny, nz, p.dir);
++    r.propDir[0] = nx; r.propDir[1] = ny; r.propDir[2] = nz;
++    if ((p.flags & kLateral) && r.currentTau >= p.tausmall) {
++      if (p.flags & kAlg96) SampleDisplacement(phi);
++      else SampleDisplacementNew(phi);
++      RotateUz(r.disp[0], r.disp[1], r.disp[2], p.dir);
++    }
++  }
++};
++
++template <class Engine>
++inline void SampleScatteringScalar(const Params& p, Engine* eng, Result& r)
++{
++  Scalar<Engine>{p, eng, r}.Run();
++}
++
++#ifdef __AVX2__
++// ---------------------------------------------------------------- 4 lanes
++
++namespace V4
++{
++typedef __m256d D;
++inline D set1(double x) { return _mm256_set1_pd(x); }
++inline D add(D a, D b) { return _mm256_add_pd(a, b); }
++inline D sub(D a, D b) { return _mm256_sub_pd(a, b); }
++inline D mul(D a, D b) { return _mm256_mul_pd(a, b); }
++inline D div(D a, D b) { return _mm256_div_pd(a, b); }
++inline D sqrt(D a) { return _mm256_sqrt_pd(a); }
++inline D abs(D a) { return _mm256_andnot_pd(set1(-0.0), a); }
++inline D neg(D a) { return _mm256_xor_pd(a, set1(-0.0)); }
++inline D lt(D a, D b) { return _mm256_cmp_pd(a, b, _CMP_LT_OQ); }
++inline D le(D a, D b) { return _mm256_cmp_pd(a, b, _CMP_LE_OQ); }
++inline D gt(D a, D b) { return _mm256_cmp_pd(a, b, _CMP_GT_OQ); }
++inline D ge(D a, D b) { return _mm256_cmp_pd(a, b, _CMP_GE_OQ); }
++inline D ne(D a, D b) { return _mm256_cmp_pd(a, b, _CMP_NEQ_UQ); }  // a != b, true for NaN as in C++
++inline D andm(D a, D b) { return _mm256_and_pd(a, b); }
++inline D orm(D a, D b) { return _mm256_or_pd(a, b); }
++inline D andnot(D a, D b) { return _mm256_andnot_pd(a, b); }  // !a & b
++inline D sel(D m, D a, D b) { return _mm256_blendv_pd(b, a, m); }  // m ? a : b
++inline int bits(D m) { return _mm256_movemask_pd(m); }
++inline D load4(const double* a) { return _mm256_loadu_pd(a); }
++
++// G4Log, operation by operation
++inline D Log(D x)
++{
++  const D original_x = x;
++  const __m256i n0 = _mm256_castpd_si256(x);
++  const __m256i le = _mm256_srli_epi64(n0, 52);  // 0..4095, exact in a double
++  const D two52 = set1(4503599627370496.0);
++  D fe = sub(_mm256_castsi256_pd(_mm256_or_si256(le, _mm256_castpd_si256(two52))), two52);
++  fe = sub(fe, set1(1023.0));
++  __m256i n = _mm256_and_si256(n0, _mm256_set1_epi64x(int64_t(0x800FFFFFFFFFFFFFULL)));
++  n = _mm256_or_si256(n, _mm256_set1_epi64x(int64_t(0x3FE0000000000000ULL)));
++  x = _mm256_castsi256_pd(n);
++  const D big = gt(x, set1(G4LogConsts::SQRTH));
++  fe = sel(big, add(fe, set1(1.)), fe);
++  x = sel(big, x, add(x, x));
++  x = sub(x, set1(1.0));
++  D px = set1(1.01875663804580931796E-4);
++  px = mul(px, x); px = add(px, set1(4.97494994976747001425E-1));
++  px = mul(px, x); px = add(px, set1(4.70579119878881725854E0));
++  px = mul(px, x); px = add(px, set1(1.44989225341610930846E1));
++  px = mul(px, x); px = add(px, set1(1.79368678507819816313E1));
++  px = mul(px, x); px = add(px, set1(7.70838733755885391666E0));
++  const D x2 = mul(x, x);
++  px = mul(px, x);
++  px = mul(px, x2);
++  D qx = x;
++  qx = add(qx, set1(1.12873587189167450590E1));
++  qx = mul(qx, x); qx = add(qx, set1(4.52279145837532221105E1));
++  qx = mul(qx, x); qx = add(qx, set1(8.29875266912776603211E1));
++  qx = mul(qx, x); qx = add(qx, set1(7.11544750618563894466E1));
++  qx = mul(qx, x); qx = add(qx, set1(2.31251620126765340583E1));
++  D res = div(px, qx);
++  res = sub(res, mul(fe, set1(2.121944400546905827679e-4)));
++  res = sub(res, mul(set1(0.5), x2));
++  res = add(x, res);
++  res = add(res, mul(fe, set1(0.693359375)));
++  res = sel(gt(original_x, set1(G4LogConsts::LOG_UPPER_LIMIT)), set1(std::numeric_limits<double>::infinity()), res);
++  res = sel(lt(original_x, set1(G4LogConsts::LOG_LOWER_LIMIT)), set1(-std::numeric_limits<double>::quiet_NaN()), res);
++  return res;
++}
++
++// G4Exp, operation by operation. fpfloor is a truncation minus the sign bit of
++// the argument rounded to float, as in G4Exp.hh, and not a floor.
++inline D Exp(D initial_x)
++{
++  D x = initial_x;
++  const D t = add(mul(set1(G4ExpConsts::LOG2E), x), set1(0.5));
++  __m128i ret = _mm256_cvttpd_epi32(t);
++  const __m128i sgn = _mm_srli_epi32(_mm_castps_si128(_mm256_cvtpd_ps(t)), 31);
++  ret = _mm_sub_epi32(ret, sgn);
++  D px = _mm256_cvtepi32_pd(ret);
++  const __m128i n = _mm256_cvttpd_epi32(px);
++  x = sub(x, mul(px, set1(6.93145751953125E-1)));
++  x = sub(x, mul(px, set1(1.42860682030941723212E-6)));
++  const D xx = mul(x, x);
++  px = set1(G4ExpConsts::PX1exp);
++  px = mul(px, xx); px = add(px, set1(G4ExpConsts::PX2exp));
++  px = mul(px, xx); px = add(px, set1(G4ExpConsts::PX3exp));
++  px = mul(px, x);
++  D qx = set1(G4ExpConsts::QX1exp);
++  qx = mul(qx, xx); qx = add(qx, set1(G4ExpConsts::QX2exp));
++  qx = mul(qx, xx); qx = add(qx, set1(G4ExpConsts::QX3exp));
++  qx = mul(qx, xx); qx = add(qx, set1(G4ExpConsts::QX4exp));
++  x = div(px, sub(qx, px));
++  x = add(set1(1.0), mul(set1(2.0), x));
++  __m256i e = _mm256_cvtepi32_epi64(n);
++  e = _mm256_add_epi64(e, _mm256_set1_epi64x(1023));
++  e = _mm256_slli_epi64(e, 52);
++  x = mul(x, _mm256_castsi256_pd(e));
++  x = sel(gt(initial_x, set1(G4ExpConsts::EXP_LIMIT)), set1(std::numeric_limits<double>::infinity()), x);
++  x = sel(lt(initial_x, set1(-G4ExpConsts::EXP_LIMIT)), set1(0.), x);
++  return x;
++}
++
++struct alignas(32) A4 { double v[4]; };
++inline A4 store(D a) { A4 r; _mm256_store_pd(r.v, a); return r; }
++inline D load(const A4& a) { return _mm256_load_pd(a.v); }
++}  // namespace V4
++
++// Four calls, one per lane, all past EarlyExit. lanes is the mask of lanes
++// that hold a call (bit k for lane k).
++template <class Engine>
++inline void SampleScattering4(const Params* const pp[4], Engine* const eng[4], Result* const rr[4], int lanes)
++{
++  using namespace V4;
++#define G5L(field) _mm256_set_pd(pp[3]->field, pp[2]->field, pp[1]->field, pp[0]->field)
++  const D one = set1(1.), two = set1(2.), zero = set1(0.);
++  const D active = _mm256_castsi256_pd(_mm256_set_epi64x(-(int64_t)((lanes >> 3) & 1), -(int64_t)((lanes >> 2) & 1),
++                                                          -(int64_t)((lanes >> 1) & 1), -(int64_t)(lanes & 1)));
++  for (int k = 0; k < 4; ++k) if (lanes >> k & 1) Init(*pp[k], *rr[k]);
++
++  const D tPath = G5L(tPath), ekin0 = G5L(ekin0), ekin = G5L(ekin), lambda0 = G5L(lambda0), lambda1 = G5L(lambda1);
++  const D tausmall = G5L(tausmall), radlen = G5L(radlen);
++  const D xmeanth0 = G5L(xmeanth), x2meanth0 = G5L(x2meanth);
++
++  // ---- SampleCosineTheta
++  D tau = div(tPath, lambda0);
++  const D need = ne(ekin0, ekin);
++  const D useL1 = andm(need, andm(gt(abs(sub(lambda1, lambda0)), mul(lambda0, set1(0.01))), gt(lambda1, zero)));
++  if (bits(andm(useL1, active))) {
++    const D tl = div(mul(tPath, Log(div(lambda0, lambda1))), sub(lambda0, lambda1));
++    tau = sel(useL1, tl, tau);
++  }
++  const D currentTau = tau;
++  const D lambdaeff = div(tPath, currentTau);
++  const D currentRadLength = radlen;
++
++  const D mA = andm(active, ge(tau, G5L(taubig)));
++  const D mC = andnot(mA, andm(active, ge(tau, tausmall)));
++  D cth = one;  // lanes with tau < tausmall keep 1
++  D xmeanth = xmeanth0, x2meanth = x2meanth0;
++  // lanes that end in SimpleScattering, and lanes that take the full sampling
++  D mS = zero, mM = zero;
++  // values of the full sampling
++  D x = zero, xsi = zero, c = zero, c1 = zero, ea = zero, eaa = zero, d = zero, prob = zero, qprob = zero;
++
++  if (bits(mC)) {
++    const D numlim = set1(0.01);
++    const D onethird = set1(1. / 3.);
++    const D small = lt(tau, numlim);
++    const D xs = sub(one, mul(tau, sub(one, mul(set1(0.5), tau))));
++    const D x2s = sub(one, mul(mul(tau, sub(set1(5.0), mul(set1(6.25), tau))), onethird));
++    D xb = xs, x2b = x2s;
++    if (bits(andnot(small, mC))) {
++      xb = Exp(neg(tau));
++      x2b = mul(add(one, mul(two, Exp(mul(set1(-2.5), tau)))), onethird);
++    }
++    xmeanth = sel(mC, sel(small, xs, xb), xmeanth0);
++    x2meanth = sel(mC, sel(small, x2s, x2b), x2meanth0);
++
++    const D relloss = sub(one, div(ekin, ekin0));
++    const D mS1 = andm(mC, gt(relloss, set1(0.50)));
++    D rest = andnot(mS1, mC);
++
++    const D tlimitmin = G5L(tlimitmin), lambdalimit = G5L(lambdalimit);
++    const D tsmall = sel(lt(lambdalimit, tlimitmin), lambdalimit, tlimitmin);  // std::min(tlimitmin, lambdalimit)
++    const D bigstep = gt(tPath, tsmall);
++    const D tt = sel(bigstep, tPath, tsmall);
++    // ComputeTheta0(tt, ekin)
++    const D mass = G5L(mass);
++    D invbetacp = div(add(ekin, mass), mul(ekin, add(ekin, mul(two, mass))));
++    invbetacp = sel(need, sqrt(div(mul(invbetacp, add(ekin0, mass)), mul(ekin0, add(ekin0, mul(two, mass))))), invbetacp);
++    D y = div(tt, currentRadLength);
++    D posi = zero;
++    {
++      const A4 f = {{(double)(pp[0]->flags & kPositronCorrection), (double)(pp[1]->flags & kPositronCorrection),
++                     (double)(pp[2]->flags & kPositronCorrection), (double)(pp[3]->flags & kPositronCorrection)}};
++      posi = andm(rest, gt(load(f), zero));
++    }
++    if (bits(posi)) {
++      const D xl = set1(0.6), xh = set1(0.9), e = set1(113.0);
++      const D taup = div(sqrt(mul(ekin0, ekin)), mass);
++      const D xp = sqrt(div(mul(taup, add(taup, two)), mul(add(taup, one), add(taup, one))));
++      const D a = G5L(posa), b = G5L(posb), cc = G5L(posc), dd = G5L(posd);
++      const D corrLow = mul(a, sub(one, Exp(mul(neg(b), xp))));
++      const D corrHigh = add(cc, mul(dd, Exp(mul(e, sub(xp, one)))));
++      const D yl = mul(a, sub(one, Exp(mul(neg(b), xl))));
++      const D yh = add(cc, mul(dd, Exp(mul(e, sub(xh, one)))));
++      const D y0 = div(sub(yh, yl), sub(xh, xl));
++      const D y1 = sub(yl, mul(y0, xl));
++      const D corrMid = add(mul(y0, xp), y1);
++      const D corr = sel(lt(xp, xl), corrLow, sel(gt(xp, xh), corrHigh, corrMid));
++      y = sel(posi, mul(y, mul(corr, G5L(pose))), y);
++    }
++    D th = mul(mul(mul(set1(13.6 * CLHEP::MeV), abs(G5L(charge))), sqrt(y)), invbetacp);
++    th = mul(th, add(G5L(coeffth1), mul(G5L(coeffth2), Log(y))));
++    const D theta0 = sel(bigstep, th, mul(sqrt(div(tPath, tsmall)), th));
++
++    const D theta2 = mul(theta0, theta0);
++    rest = andnot(lt(theta2, tausmall), rest);  // these lanes return cth = 1
++    const D mS2 = andm(rest, gt(theta0, set1(CLHEP::pi * (1. / 6.))));
++    rest = andnot(mS2, rest);
++
++    if (bits(rest)) {
++      x = mul(theta2, sub(one, mul(theta2, set1(1. / 12.))));
++      const D wide = andm(rest, gt(theta2, numlim));
++      if (const int wb = bits(wide)) {
++        A4 t0 = store(theta0), xs4 = store(x);
++        for (int k = 0; k < 4; ++k)
++          if (wb >> k & 1) { const double sth = 2 * std::sin(0.5 * t0.v[k]); xs4.v[k] = sth * sth; }
++        x = load(xs4);
++      }
++      const D u = Exp(mul(Log(sel(bigstep, tau, div(tsmall, lambda0))), set1(1. / 6.)));
++      const D xx = Log(div(lambdaeff, currentRadLength));
++      xsi = add(add(G5L(coeffc1), mul(u, add(G5L(coeffc2), mul(G5L(coeffc3), u)))), mul(G5L(coeffc4), xx));
++      xsi = sel(lt(xsi, set1(1.9)), set1(1.9), xsi);  // std::max(xsi, 1.9)
++      c = xsi;
++      const D near3 = lt(abs(sub(c, set1(3.))), set1(0.001));
++      const D near2 = andnot(near3, lt(abs(sub(c, two)), set1(0.001)));
++      c = sel(near3, set1(3.001), sel(near2, set1(2.001), c));
++      c1 = sub(c, one);
++      ea = Exp(neg(xsi));
++      eaa = sub(one, ea);
++      const D xmean1 = sub(one, div(mul(sub(one, mul(add(one, xsi), ea)), x), eaa));
++      const D x0 = sub(one, mul(xsi, x));
++      const D mS3 = andm(rest, le(xmean1, mul(set1(0.999), xmeanth)));
++      mM = andnot(mS3, rest);
++      mS = orm(mS1, orm(mS2, mS3));
++      if (bits(mM)) {
++        const D b = add(one, mul(sub(c, xsi), x));
++        const D b1 = add(b, one);
++        const D bx = mul(c, x);
++        const D eb1 = Exp(mul(Log(b1), c1));
++        const D ebx = Exp(mul(Log(bx), c1));
++        d = div(ebx, eb1);
++        const D xmean2 = div(sub(add(x0, d), div(sub(bx, mul(b1, d)), sub(c, two))), sub(one, d));
++        const D f1x0 = div(ea, eaa);
++        const D f2x0 = div(c1, mul(c, sub(one, d)));
++        prob = div(f2x0, add(f1x0, f2x0));
++        qprob = div(xmeanth, add(mul(prob, xmean1), mul(sub(one, prob), xmean2)));
++      }
++    }
++    else {
++      mS = orm(mS1, mS2);
++    }
++  }
++
++  // ---- the draws of SampleCosineTheta, per lane in the order of the scalar code
++  const int bA = bits(mA), bS = bits(mS), bM = bits(mM);
++  if (bA | bS | bM) {
++    A4 r0, r1, r2 = {{0, 0, 0, 0}};
++    const A4 q = store(qprob);
++    for (int k = 0; k < 4; ++k) {
++      if (bA >> k & 1) { r0.v[k] = eng[k]->flat(); r1.v[k] = 0; }
++      else if ((bS | bM) >> k & 1) {
++        r0.v[k] = eng[k]->flat(); r1.v[k] = eng[k]->flat();
++        if ((bM >> k & 1) && r0.v[k] < q.v[k]) r2.v[k] = eng[k]->flat();
++      }
++      else { r0.v[k] = 0; r1.v[k] = 0; }
++    }
++    const D R0 = load(r0), R1 = load(r1), R2 = load(r2);
++    if (bA) cth = sel(mA, add(set1(-1.), mul(two, R0)), cth);
++    if (bS) {
++      const D a = div(sub(add(mul(two, xmeanth), mul(set1(9.), x2meanth)), set1(3.)),
++                      add(sub(mul(two, xmeanth), mul(set1(3.), x2meanth)), one));
++      const D probS = div(mul(add(a, two), xmeanth), a);
++      const D lo = add(set1(-1.), mul(two, Exp(div(Log(R0), add(a, one)))));
++      const D hi = add(set1(-1.), mul(two, R0));
++      cth = sel(mS, sel(lt(R1, probS), lo, hi), cth);
++    }
++    if (bM) {
++      const D first = lt(R0, qprob);
++      const D left = lt(R1, prob);
++      const D cL = add(one, mul(Log(add(ea, mul(R2, eaa))), x));
++      D var = mul(sub(one, d), R2);
++      const D tiny = lt(var, mul(set1(0.01), d));
++      const D v2 = div(var, mul(d, c1));
++      const D cT = add(set1(-1.0), mul(mul(v2, sub(one, mul(mul(set1(0.5), v2), c))), add(two, mul(sub(c, xsi), x))));
++      const D cR = add(one, mul(x, sub(sub(c, xsi), mul(c, Exp(div(neg(Log(add(var, d))), c1))))));
++      const D cFirst = sel(left, cL, sel(tiny, cT, cR));
++      const D cSecond = add(set1(-1.), mul(two, R1));
++      cth = sel(mM, sel(first, cFirst, cSecond), cth);
++    }
++  }
++
++  // ---- back in SampleScattering
++  const D mDir = andnot(ge(abs(cth), one), active);  // not (|cth| >= 1), as in the scalar code
++  const D sth = sqrt(mul(sub(one, cth), add(one, cth)));
++  const int bD = bits(mDir);
++  A4 phi4 = {{0, 0, 0, 0}}, cphi, sphi;
++  for (int k = 0; k < 4; ++k) {
++    if (bD >> k & 1) {
++      phi4.v[k] = CLHEP::twopi * eng[k]->flat();
++      cphi.v[k] = std::cos(phi4.v[k]); sphi.v[k] = std::sin(phi4.v[k]);
++    }
++    else { cphi.v[k] = 0; sphi.v[k] = 0; }
++  }
++  // rotateUz of (sth cos, sth sin, cth) onto the old direction
++  const D u1 = G5L(dir[0]), u2 = G5L(dir[1]), u3 = G5L(dir[2]);
++  const D upp = add(mul(u1, u1), mul(u2, u2));
++  const D upos = gt(upp, zero);
++  const D up = sqrt(upp);
++  const D flip = andnot(upos, lt(u3, zero));
++  auto rotate = [&](D& X, D& Y, D& Z) {
++    const D px = add(div(sub(mul(mul(u1, u3), X), mul(u2, Y)), up), mul(u1, Z));
++    const D py = add(div(add(mul(mul(u2, u3), X), mul(u1, Y)), up), mul(u2, Z));
++    const D pz = add(mul(neg(up), X), mul(u3, Z));
++    X = sel(upos, px, sel(flip, neg(X), X));
++    Y = sel(upos, py, Y);
++    Z = sel(upos, pz, sel(flip, neg(Z), Z));
++  };
++  D nx = mul(sth, load(cphi)), ny = mul(sth, load(sphi)), nz = cth;
++  rotate(nx, ny, nz);
++
++  // ---- lateral displacement
++  A4 lat;
++  for (int k = 0; k < 4; ++k) lat.v[k] = (pp[k]->flags & kLateral) ? 1. : 0.;
++  const D tz = G5L(zPath);
++  const D rmax = sqrt(mul(sub(tPath, tz), add(tPath, tz)));
++  // mRot: the displacement is rotated (zero if rmax is not positive); mDisp: it is sampled
++  const D mRot = andm(andm(mDir, gt(load(lat), zero)), ge(currentTau, tausmall));
++  const D mDisp = andm(mRot, gt(rmax, zero));
++  D dx = zero, dy = zero, dz = zero;
++  const int bP = bits(mDisp);
++  if (bP) {
++    A4 alg;
++    for (int k = 0; k < 4; ++k) alg.v[k] = (pp[k]->flags & kAlg96) ? 1. : 0.;
++    const D m96 = andm(mDisp, gt(load(alg), zero));
++    const D mNew = andnot(m96, mDisp);
++    const int b96 = bits(m96), bN = bits(mNew);
++    // per lane draws, in the order of the scalar code: two uniforms, then the
++    // Gaussian of the new algorithm
++    static const double x0n = 0.73;
++    static const double alpha = G4Log(7.33) / x0n;
++    static const double a1 = 1. - x0n;
++    static const double a2 = 1. - G4Exp(-alpha * x0n);
++    static const double a3 = G4Exp(alpha * x0n) - 1.;
++    static const double w1 = 2. * a2 / (alpha * a1 + 2. * a2);
++    const D shortr = lt(div(rmax, G5L(range)), set1(1.e-3));
++    const int bShort = bits(shortr);
++    A4 r0 = {{0, 0, 0, 0}}, r1 = {{0, 0, 0, 0}};
++    for (int k = 0; k < 4; ++k) {
++      if ((b96 >> k & 1) || ((bN >> k & 1) && !(bShort >> k & 1))) { r0.v[k] = eng[k]->flat(); r1.v[k] = eng[k]->flat(); }
++    }
++    const D R0 = load(r0), R1 = load(r1);
++    D rdisp = zero, Phi = zero;
++    const D phiV = load(phi4);
++    if (b96) {
++      static const double cbeta = 2.160;
++      static const double cbeta1 = 1. - G4Exp(-cbeta * CLHEP::pi);
++      const D psi = div(neg(Log(sub(one, mul(R0, set1(cbeta1))))), set1(cbeta));
++      const D P = sel(lt(R1, set1(0.5)), add(phiV, psi), sub(phiV, psi));
++      rdisp = sel(m96, mul(set1(0.73), rmax), rdisp);
++      Phi = sel(m96, P, Phi);
++    }
++    if (bN) {
++      const D xa = div(Log(add(one, mul(set1(a3), R1))), set1(alpha));
++      const D xb = sub(one, mul(set1(a1), sqrt(sub(one, R1))));
++      const D xv = sel(lt(R0, set1(w1)), xa, xb);
++      const D sqxL = sqrt(xv);
++      const D sqx = sel(shortr, one, sqxL);
++      const D rN = sel(shortr, mul(set1(0.73), rmax), mul(sqxL, rmax));
++      const D sigma = add(set1(0.1), mul(set1(0.9), sqx));
++      const A4 s4 = store(sigma);
++      A4 psi4 = {{0, 0, 0, 0}};
++      for (int k = 0; k < 4; ++k) if (bN >> k & 1) psi4.v[k] = CLHEP::RandGaussQ::shoot(eng[k], 0., s4.v[k]);
++      rdisp = sel(mNew, rN, rdisp);
++      Phi = sel(mNew, add(phiV, load(psi4)), Phi);
++    }
++    const A4 P4 = store(Phi);
++    A4 cP, sP;
++    for (int k = 0; k < 4; ++k) {
++      if (bP >> k & 1) { cP.v[k] = std::cos(P4.v[k]); sP.v[k] = std::sin(P4.v[k]); }
++      else { cP.v[k] = 0; sP.v[k] = 0; }
++    }
++    dx = sel(mDisp, mul(rdisp, load(cP)), zero); dy = sel(mDisp, mul(rdisp, load(sP)), zero);
++  }
++  if (bits(mRot)) {
++    rotate(dx, dy, dz);
++    dx = sel(mRot, dx, zero); dy = sel(mRot, dy, zero); dz = sel(mRot, dz, zero);
++  }
++
++  // ---- write back
++  const A4 oTau = store(currentTau), oLe = store(lambdaeff), oRl = store(currentRadLength);
++  const A4 oXm = store(xmeanth), oX2 = store(x2meanth);
++  const A4 oNx = store(nx), oNy = store(ny), oNz = store(nz);
++  const A4 oDx = store(dx), oDy = store(dy), oDz = store(dz);
++  for (int k = 0; k < 4; ++k) {
++    if (!(lanes >> k & 1)) continue;
++    Result& r = *rr[k];
++    r.currentTau = oTau.v[k]; r.lambdaeff = oLe.v[k]; r.currentRadLength = oRl.v[k];
++    r.xmeanth = oXm.v[k]; r.x2meanth = oX2.v[k];
++    if (bD >> k & 1) {
++      r.propDir[0] = oNx.v[k]; r.propDir[1] = oNy.v[k]; r.propDir[2] = oNz.v[k];
++      r.disp[0] = oDx.v[k]; r.disp[1] = oDy.v[k]; r.disp[2] = oDz.v[k];
++    }
++  }
++#undef G5L
++}
++#endif  // __AVX2__
++
++}  // namespace G4UrbanMscLanes
++
++#endif
