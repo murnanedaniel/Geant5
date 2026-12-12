@@ -5,9 +5,12 @@
 
 SB_SF_kkk(P_BORN, WGT_COL) computes its outputs, WGT_COL and the split-order array AMP_SPLIT_CNT, from:
   the saved Born amplitudes SAVEAMP of the helicities with GOODHEL(:,NFKSPROCESS) set, that helicity filter, the factor
-  IDEN_VALUES(NFKSPROCESS), and constants. Its checks read P_BORN, SAVEMOM and CALCULATEDBORN.
+  IDEN_VALUES(NFKSPROCESS), the split-order filter KEEP_ORDER_CNT, and constants. Its checks read P_BORN, SAVEMOM and
+  CALCULATEDBORN.
 The wrapper in SBORN_SF keeps one snapshot of the state shared by all routines of the directory: SAVEAMP of the good
-helicities, the filter, IDEN and SAVEMOM. Before every call it compares the present state with the snapshot bit for bit;
+helicities, the helicity filter, IDEN, KEEP_ORDER_CNT and SAVEMOM. When CALCULATEDBORN is not set the routine is always
+called, so its own checks (CALCULATEDBORN, SAVEMOM against the momenta) run as before on every call that is not a hit;
+a hit needs the same SAVEMOM and P_BORN as the stored call, which passed those checks. Before every call it compares the present state with the snapshot bit for bit;
 if anything differs the snapshot is replaced and its version number advances. A routine's stored outputs are used
 (a hit) only if they were stored at the present version, with the same P_BORN bit for bit, and CALCULATEDBORN is set.
 Otherwise the routine is called and its outputs stored.
@@ -76,6 +79,8 @@ C     Screen B cache: is there a stored result for routine K at this state?
       COMMON/CCALCULATEDBORN/CALCULATEDBORN
       INTEGER NFKSPROCESS
       COMMON/C_NFKSPROCESS/NFKSPROCESS
+      LOGICAL KEEP_ORDER_CNT(NSPLITORDERS,1)
+      COMMON /C_KEEP_ORDER_CNT/ KEEP_ORDER_CNT
       INCLUDE 'g5bsfc.inc'
 """ % dict(ncomb=ncomb, ngraphs=ngraphs, nfks=nfks, iden=iden)
     if shadow:
@@ -85,6 +90,9 @@ C     the shared state against the snapshot, bit for bit
       SAME = VER.GT.0 .AND. IDEN.EQ.SIDEN
       DO I=1,NCOMB
         IF (GOODHEL(I,NFKSPROCESS).NEQV.SGOOD(I)) SAME = .FALSE.
+      ENDDO
+      DO I=1,NSPLITORDERS
+        IF (KEEP_ORDER_CNT(I,1).NEQV.SKEEP(I)) SAME = .FALSE.
       ENDDO
       IF (SAME) THEN
         DO J=1,2
@@ -115,6 +123,9 @@ C     the shared state against the snapshot, bit for bit
         SIDEN = IDEN
         DO I=1,NCOMB
           SGOOD(I) = GOODHEL(I,NFKSPROCESS)
+        ENDDO
+        DO I=1,NSPLITORDERS
+          SKEEP(I) = KEEP_ORDER_CNT(I,1)
         ENDDO
         DO J=1,2
           DO I=1,NEXTERNAL-1
@@ -252,8 +263,9 @@ INC = """C     Screen B cache (cache_patch.py)
       DOUBLE COMPLEX SK(4,2,4,MAXK), SAMP(MAXG,MAXC)
       INTEGER*8 VER, KVER(MAXK)
       INTEGER SIDEN
-      LOGICAL SGOOD(MAXC)
-      COMMON /G5BSFC/ PK, WK, SMOM, SK, SAMP, VER, KVER, SIDEN, SGOOD
+      LOGICAL SGOOD(MAXC), SKEEP(4)
+      COMMON /G5BSFC/ PK, WK, SMOM, SK, SAMP, VER, KVER, SIDEN, SGOOD,
+     $  SKEEP
 """
 INC_SHADOW = """      INTEGER*8 NCALL(MAXK), NHIT(MAXK), NDIF(MAXK), NSH
       DOUBLE PRECISION TLOOK, TSKIP, C0, C1
@@ -282,6 +294,8 @@ def patch(path, mode):
     if int(re.search(r"AMP_SPLIT_SIZE\s*=\s*(\d+)", o).group(1)) > 4 or \
             int(re.search(r"NSPLITORDERS\s*=\s*(\d+)", o).group(1)) > 4:
         sys.exit("refuse: %s: split-order arrays above 4" % pdir)
+    if not re.search(r"PARAMETER \(NSQAMPSO = 1\)", open(path).read()):
+        sys.exit("refuse: %s: NSQAMPSO is not 1" % path)
     out, calls = [], []
     for l in open(path).read().split("\n"):
         m = CALL.match(l)

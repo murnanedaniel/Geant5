@@ -13,18 +13,21 @@ outputs, `WGT_COL` and the split-order array `AMP_SPLIT_CNT`, from these inputs:
 - the saved Born amplitudes `SAVEAMP` of the helicities that the filter `GOODHEL(:,NFKSPROCESS)` keeps,
 - that filter,
 - the factor `IDEN_VALUES(NFKSPROCESS)`,
+- the split-order filter `KEEP_ORDER_CNT`,
 - constants.
 
 Its checks also read `P_BORN`, `SAVEMOM` and `CALCULATEDBORN`.
 
 1. One snapshot per subprocess holds the shared inputs: `SAVEAMP` of the kept helicities, the filter, `IDEN` and
-   `SAVEMOM`. Before every call the present values are compared with the snapshot bit for bit. If anything differs, the
+   `SAVEMOM` and `KEEP_ORDER_CNT`. Before every call the present values are compared with the snapshot bit for bit. If anything differs, the
    snapshot is replaced and its version number advances.
 2. Each routine stores its outputs, the version at which they were computed and its `P_BORN`.
 3. A call uses the stored outputs only if the version is the present one, `P_BORN` is the same bit for bit and
    `CALCULATEDBORN` is set. Otherwise it calls the routine and stores the outputs.
 
-The strong coupling enters through `SAVEAMP`, so it needs no place of its own in the key.
+The strong coupling enters through `SAVEAMP`, so it needs no place of its own in the key. A call that is not a hit runs
+the routine with its own checks of `CALCULATEDBORN` and `SAVEMOM`. A hit needs the same `SAVEMOM` and `P_BORN` as the
+stored call, which passed those checks.
 
 In shadow mode (`#bsfcacheshadow`) every hit also calls the routine, compares both outputs bit for bit, and gives back
 the stored ones. `CPU_TIME` measures the cost of the cache (comparison and storing) and the time of the calls that a hit
