@@ -1,0 +1,196 @@
+// Read the placed Geant4 geometry after the production regions have been set up.
+#include "geometry.hh"
+#include <DD4hep/Detector.h>
+#include <DD4hep/Readout.h>
+#include <DD4hep/Segmentations.h>
+#include <DDG4/Geant4Mapping.h>
+#include <DDG4/Geant4VolumeManager.h>
+#include <G4Box.hh>
+#include <G4GeometryTolerance.hh>
+#include <G4LogicalVolume.hh>
+#include <G4MaterialCutsCouple.hh>
+#include <G4NavigationHistory.hh>
+#include <G4Navigator.hh>
+#include <G4Polyhedra.hh>
+#include <G4Region.hh>
+#include <G4TransportationManager.hh>
+#include <G4Trd.hh>
+#include <G4TouchableHistory.hh>
+#include <G4VSensitiveDetector.hh>
+#include <algorithm>
+#include <array>
+#include <cstdio>
+#include <cstdlib>
+#include <fstream>
+#include <map>
+#include <stdexcept>
+#include <vector>
+
+extern "C" int g5_cell_grid(const G4LogicalVolume*, double*);
+int g5_plate_calo(const G4LogicalVolume*);
+
+namespace shower {
+namespace {
+int regionIndex(const G4LogicalVolume* lv) {
+  static constexpr const char* names[] = {"ECalBarrelRegion","ECalEndcapRegion",
+    "HCalBarrelRegion","HCalEndcapRegion","G5AbsorberECal","G5AbsorberHCal"};
+  if (auto* region = lv->GetRegion())
+    for (int i=0;i<6;++i) if (region->GetName()==names[i]) return i;
+  return -1;
+}
+
+Vec vectorOf(const G4ThreeVector& v) { return {v.x(),v.y(),v.z()}; }
+
+struct Exporter {
+  std::vector<Node> nodes;
+  std::vector<Face> faces;
+  std::vector<G4NavigationHistory> roots;
+  std::map<std::string,int> types;
+  std::map<int,int> regions;
+  int sensitive = 0;
+  int unknown = 0;
+
+  void face(double x,double y,double z,double b) {
+    double scale = 1/std::sqrt(x*x+y*y+z*z);
+    faces.push_back({{x*scale,y*scale,z*scale},b*scale});
+  }
+
+  Solid trapezoid(double x1,double x2,double y1,double y2,double z) {
+    int start = int(faces.size());
+    for (double sign : {-1.,1.}) {
+      face(sign,0,(x1-x2)/(2*z),(x1+x2)/2);
+      face(0,sign,(y1-y2)/(2*z),(y1+y2)/2);
+      face(0,0,sign,z);
+    }
+    return {start,6,0};
+  }
+
+  Solid shape(G4VSolid* solid) {
+    ++types[solid->GetEntityType()];
+    if (auto* box=dynamic_cast<G4Box*>(solid)) {
+      double x=box->GetXHalfLength(),y=box->GetYHalfLength();
+      return trapezoid(x,x,y,y,box->GetZHalfLength());
+    }
+    if (auto* t=dynamic_cast<G4Trd*>(solid))
+      return trapezoid(t->GetXHalfLength1(),t->GetXHalfLength2(),
+                       t->GetYHalfLength1(),t->GetYHalfLength2(),t->GetZHalfLength());
+    if (auto* p=dynamic_cast<G4Polyhedra*>(solid)) {
+      if (!p->IsOpen() && p->GetNumRZCorner()==4) {
+        auto c=p->GetCorner(0);
+        double lo=c.r,hi=c.r,bottom=c.z,top=c.z;
+        for (int i=1;i<4;++i) {
+          auto v=p->GetCorner(i);
+          lo=std::min(lo,v.r); hi=std::max(hi,v.r);
+          bottom=std::min(bottom,v.z); top=std::max(top,v.z);
+        }
+        for (int i=0;i<4;++i) {
+          auto v=p->GetCorner(i);
+          if ((v.r!=lo && v.r!=hi) || (v.z!=bottom && v.z!=top)) return {};
+        }
+        int start = int(faces.size()), n=p->GetNumSide();
+        face(0,0,1,top);
+        face(0,0,-1,-bottom);
+        const double halfAngle=std::acos(-1.)/n;
+        for (double radius : {hi,lo}) {
+          if (radius==0) continue;
+          for (int i=0;i<n;++i) {
+            double phi=p->GetStartPhi()+(2*i+1)*halfAngle;
+            face(std::cos(phi),std::sin(phi),0.,radius*std::cos(halfAngle));
+          }
+        }
+        return {start,n+2,lo>0 ? n : 0};
+      }
+    }
+    return {};
+  }
+
+  void findRoots(G4NavigationHistory& h) {
+    auto* lv=h.GetTopVolume()->GetLogicalVolume();
+    if (regionIndex(lv)>=0) {
+      roots.push_back(h);
+      return;
+    }
+    for (std::size_t i=0;i<lv->GetNoDaughters();++i) {
+      auto* v=lv->GetDaughter(i);
+      if (v->IsReplicated()) throw std::runtime_error("replicated ancestor in world traversal");
+      h.NewLevel(v,kNormal,v->GetCopyNo());
+      findRoots(h);
+      h.BackLevel();
+    }
+  }
+
+  void emit(G4NavigationHistory& history,int parent,int index) {
+    auto* volume=history.GetTopVolume();
+    auto* lv=volume->GetLogicalVolume();
+    Node node{};
+    node.parent=parent;
+    node.physicalId=volume->GetInstanceID();
+    node.copy=volume->GetCopyNo();
+    node.region=regionIndex(lv);
+    ++regions[node.region];
+    auto* couple=lv->GetMaterialCutsCouple();
+    node.couple=couple ? couple->GetIndex() : -1;
+    node.plate=g5_plate_calo(lv);
+    node.solid=shape(lv->GetSolid());
+    if (!node.solid.outer) ++unknown;
+    const auto& transform=history.GetTopTransform();
+    node.local.offset=vectorOf(transform.NetTranslation());
+    for (int i=0;i<3;++i) {
+      G4ThreeVector axis;
+      axis[i]=1;
+      node.local.basis[i]=vectorOf(transform.TransformAxis(axis));
+    }
+    node.readout.collection=-1;
+    if (node.region>=0 && lv->GetSensitiveDetector()) {
+      G4TouchableHistory touch(history);
+      auto manager=dd4hep::sim::Geant4Mapping::instance().volumeManager();
+      auto id=std::uint64_t(manager.volumeID(&touch));
+      double pitch[2]{};
+      int axis=g5_cell_grid(lv,pitch);
+      if (node.region>=4 || !axis || (id>>32)!=0 || pitch[0]<=0 || pitch[1]<=0)
+        throw std::runtime_error("unsupported sensitive volume");
+      node.readout={id,node.region,axis,10*pitch[0],10*pitch[1]};
+      ++sensitive;
+    }
+    node.firstChild=int(nodes.size());
+    node.children=int(lv->GetNoDaughters());
+    nodes[index]=node;
+    nodes.resize(nodes.size()+node.children);
+    for (int i=0;i<node.children;++i) {
+      auto* child=lv->GetDaughter(i);
+      if (child->IsReplicated()) throw std::runtime_error("replicated calorimeter placement");
+      history.NewLevel(child,kNormal,child->GetCopyNo());
+      emit(history,index,node.firstChild+i);
+      history.BackLevel();
+    }
+  }
+
+  void save(const char* file) {
+    G4NavigationHistory history;
+    auto* tm=G4TransportationManager::GetTransportationManager();
+    history.SetFirstEntry(tm->GetNavigatorForTracking()->GetWorldVolume());
+    findRoots(history);
+    nodes.resize(roots.size());
+    for (std::size_t i=0;i<roots.size();++i) emit(roots[i],outside,int(i));
+    for (int i=0;i<6;++i)
+      if (!regions[i]) throw std::runtime_error("missing calorimeter region");
+    if (sensitive==0) throw std::runtime_error("missing readout");
+    double tolerance=G4GeometryTolerance::GetInstance()->GetSurfaceTolerance();
+    Header header{magic,int(nodes.size()),int(roots.size()),int(faces.size()),tolerance};
+    std::ofstream stream(file,std::ios::binary);
+    stream.write(reinterpret_cast<const char*>(&header),sizeof header);
+    stream.write(reinterpret_cast<const char*>(nodes.data()),nodes.size()*sizeof(Node));
+    stream.write(reinterpret_cast<const char*>(faces.data()),faces.size()*sizeof(Face));
+    stream.close();
+    if (!stream) throw std::runtime_error("geometry export failed");
+    std::printf("G5_SHOWER roots=%d nodes=%d sensitive=%d unknown=%d tolerance=%.12g\n",
+                header.roots,header.nodes,sensitive,unknown,tolerance);
+    for (auto& [type,n] : types) std::printf("G5_SHOWER shape=%s count=%d\n",type.c_str(),n);
+    for (auto& [id,n] : regions) std::printf("G5_SHOWER region=%d count=%d\n",id,n);
+  }
+};
+}
+void exportGeometry() {
+  if (auto* name=std::getenv("G5_SHOWER_GEOMETRY")) Exporter{}.save(name);
+}
+}
