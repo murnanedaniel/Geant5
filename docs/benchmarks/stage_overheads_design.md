@@ -1,5 +1,7 @@
 # Design: start-up, container ends and idle tails of the stages after Geant4
 
+WP8, 2026-12-12. Status: stopped after the design, with no job. Option A saves at most 0.65 node-ms per event on window files and can lose time when stages share the node; B saves at most 0.24; C loses time in the replay of its simplest rule. The page and the replay script are at the tag `stop/stage-overheads`.
+
 On the files with the readout window (job 62972053, files in memory) the four stages take 12.33 node-ms per event. Of this, 1.94 is start-up, container ends and idle tails ([split](after_geant4_window.md), `bench/chain/stage_split.py`). On files without the window, in the official chain 62967900, the same parts are 2.32 of 13.47. This page compares three ways to cut them. Nothing here has run.
 
 | Stage, window files | Outer | Start-up | Container end | Idle tail | Units at once |
