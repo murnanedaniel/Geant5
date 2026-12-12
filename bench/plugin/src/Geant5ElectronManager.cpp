@@ -202,7 +202,7 @@ namespace {
   Coverage& coverage() { static Coverage c; return c; }
 
   struct Counters {
-    std::atomic<long> tracks[2]{}, steps[2]{}, rest[2]{}, asked[2]{}, left[2]{};
+    std::atomic<long> tracks[2]{}, steps[2]{}, rest[2]{}, asked[2]{}, left[2]{}, direct{};
     std::atomic<bool> used{false};
     Counters() { shadowCounts(); censusAll(); coverage(); }   // made first, so that they still exist in the destructor
     ~Counters() {
@@ -213,6 +213,7 @@ namespace {
                     settings().mode == Lean ? "lean" : settings().mode == Shadow ? "shadow" : settings().mode == Census ? "census" : settings().mode == Direct ? "direct" : "stock", tracks[i].load(), steps[i].load(), rest[i].load(), asked[i].load(), left[i].load());
       if (settings().mode == Shadow) shadowCounts().report();
       if (settings().mode == Census) censusAll().report();
+      if (settings().mode == Direct) std::printf("G5_ELECTRON_MANAGER e- direct_steps=%ld\n", direct.load());
       if (!settings().trace.empty()) coverage().report();
     }
   };
@@ -306,7 +307,7 @@ namespace {
     std::vector<std::size_t> m_eligible, m_other;            // indices in m_discrete: eBrem and eIoni; the others, which have to be left out
     std::vector<int> m_discreteKind;                         // kinds of m_discrete
     G4VParticleChange* m_change[5] = {};                     // the particle change of each kind, as the process set it up
-    long m_asked = 0, m_left = 0;
+    long m_asked = 0, m_left = 0, m_directSteps = 0;
     CensusData* m_census = nullptr;       // mode Census
     G4VEnergyLossProcess* m_ionisation = nullptr;
     double m_dtrl = 0, m_linLoss = 0, m_lowest = 0;   // census: msc model dtrl, linear loss limit, lowest energy of e- and e+
@@ -368,7 +369,7 @@ namespace {
       G4UserSteppingAction* action = sm->GetUserAction();
       double previous = 0;
       long steps = 0, rest = 0;
-      m_asked = m_left = 0;
+      m_asked = m_left = m_directSteps = 0;
       while (true) {
         const G4TrackStatus status = track->GetTrackStatus();
         if (status != fAlive && status != fStopButAlive) break;
@@ -406,6 +407,7 @@ namespace {
       c.rest[m_kind].fetch_add(rest, std::memory_order_relaxed);
       c.asked[m_kind].fetch_add(m_asked, std::memory_order_relaxed);
       c.left[m_kind].fetch_add(m_left, std::memory_order_relaxed);
+      if (m_directSteps) c.direct.fetch_add(m_directSteps, std::memory_order_relaxed);
       switch (track->GetTrackStatus()) {
       case fStopButAlive:
       case fSuspend:
@@ -675,6 +677,7 @@ namespace {
       }
       int chosenKind = 0;
       if (direct) {
+        ++m_directSteps;
         m_left += long(m_other.size());
         for (std::size_t i : m_eligible) {
           Discrete& d = m_discrete[i];
