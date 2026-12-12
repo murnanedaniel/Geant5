@@ -80,5 +80,6 @@ Process 0 simulates the same events in both arms. Its work differs by 0.3% and 0
 between two pools on one node. The spread of the process wall times with distinct events, 1.00% and 1.44%, lies below
 the predicted 1.7%. With the same events the spread is 0.50% and 1.02%. The first lies below the range of job 63025170.
 
-The ledger values measured with `--same-events` therefore stand for a production with distinct events within about 0.4 node-ms per event,
-or 0.4%. That is below the 1 node-ms that rule 3 asks for, and of the size of the differences between nodes.
+On these two nodes and these two input samples, distinct events cost 0.35 node-ms per event more than the golden events, about 0.4%.
+The same arm differs by about 0.02 node-ms per event between the two nodes. The difference between the arms stays below the 1 node-ms
+of rule 3.
