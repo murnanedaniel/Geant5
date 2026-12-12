@@ -10,7 +10,12 @@ import sys
 
 
 def fields(words):
-    return {k: float(v) for k, v in (word.split('=',1) for word in words if '=' in word)}
+    result={}
+    for word in words:
+        k,sep,v=word.partition('=')
+        if sep and k!='name':
+            result[k]=float(v)
+    return result
 
 
 def read_log(path):

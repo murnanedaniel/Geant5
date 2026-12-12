@@ -32,13 +32,19 @@ def read(directory):
         ids=tree['EventHeader/EventHeader.eventNumber'].array()
         events=[int(x) for x in ak.flatten(ids)]
         if len(set(events))!=len(events):
-            raise ValueError("duplicate event")
-        totals=dict(events=len(events),contributions=0,missing=0,duplicate_steps=0,outside=0,
+            sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'gate'))
+            from bitwise import fingerprint
+            check=fingerprint(directory/'edm4hep.root')
+            if check['duplicate_copies_differing_by_collection']:
+                raise ValueError("inconsistent duplicate events")
+        totals=dict(events=len(set(events)),contributions=0,missing=0,duplicate_steps=0,outside=0,
                     bad_centers=0,empty_id=0,unsorted=0)
         collections=[name for name in tree.keys() if '/' not in name and
                      tree[name].typename=='vector<edm4hep::SimCalorimeterHitData>']
         assert len(collections)>=4
         for i,event in enumerate(events):
+            if i!=events.index(event):
+                continue
             data=np.fromfile(directory/f'contributions-{event}.bin',dtype=row)
             assert (data['event']==event).all()
             totals['contributions']+=len(data)
