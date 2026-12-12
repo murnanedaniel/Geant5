@@ -1,0 +1,153 @@
+run_seed 3015
+engine MixMaxRng
+engine_words 38
+G5_CASCADE_SLOT instance=0 particle=e+ process=positronNuclear slot=0 model=G4ElectroVDNuclearModel class=23G4ElectroVDNuclearModel bertini=0
+G5_CASCADE_SLOT instance=0 particle=e- process=electronNuclear slot=0 model=G4ElectroVDNuclearModel class=23G4ElectroVDNuclearModel bertini=0
+G5_CASCADE_SLOT instance=1 particle=gamma/gammaGeneral process=photonNuclear slot=1 model=BertiniCascade class=18G4CascadeInterface bertini=1
+G5_CASCADE_SLOT instance=2 particle=kaon+ process=kaon+Inelastic slot=1 model=BertiniCascade class=18G4CascadeInterface bertini=1
+G5_CASCADE_SLOT instance=2 particle=kaon- process=kaon-Inelastic slot=1 model=BertiniCascade class=18G4CascadeInterface bertini=1
+G5_CASCADE_SLOT instance=3 particle=kaon- process=hBertiniCaptureAtRest slot=0 model=BertiniCascade class=18G4CascadeInterface bertini=1
+G5_CASCADE_SLOT instance=2 particle=kaon0L process=kaon0LInelastic slot=1 model=BertiniCascade class=18G4CascadeInterface bertini=1
+G5_CASCADE_SLOT instance=2 particle=kaon0S process=kaon0SInelastic slot=1 model=BertiniCascade class=18G4CascadeInterface bertini=1
+G5_CASCADE_SLOT instance=4 particle=lambda process=lambdaInelastic slot=1 model=BertiniCascade class=18G4CascadeInterface bertini=1
+G5_CASCADE_SLOT instance=5 particle=mu+ process=muonNuclear slot=0 model=G4MuonVDNuclearModel class=20G4MuonVDNuclearModel bertini=0
+G5_CASCADE_SLOT instance=6 particle=mu- process=muMinusCaptureAtRest slot=0 model=BertiniCascade class=18G4CascadeInterface bertini=1
+G5_CASCADE_SLOT instance=7 particle=neutron process=neutronInelastic slot=1 model=BertiniCascade class=18G4CascadeInterface bertini=1
+G5_CASCADE_SLOT instance=4 particle=omega- process=omega-Inelastic slot=1 model=BertiniCascade class=18G4CascadeInterface bertini=1
+G5_CASCADE_SLOT instance=8 particle=pi+ process=pi+Inelastic slot=1 model=BertiniCascade class=18G4CascadeInterface bertini=1
+G5_CASCADE_SLOT instance=8 particle=pi- process=pi-Inelastic slot=1 model=BertiniCascade class=18G4CascadeInterface bertini=1
+G5_CASCADE_SLOT instance=9 particle=proton process=protonInelastic slot=1 model=BertiniCascade class=18G4CascadeInterface bertini=1
+G5_CASCADE_SLOT instance=4 particle=sigma+ process=sigma+Inelastic slot=1 model=BertiniCascade class=18G4CascadeInterface bertini=1
+G5_CASCADE_SLOT instance=4 particle=sigma- process=sigma-Inelastic slot=1 model=BertiniCascade class=18G4CascadeInterface bertini=1
+G5_CASCADE_SLOT instance=4 particle=xi- process=xi-Inelastic slot=1 model=BertiniCascade class=18G4CascadeInterface bertini=1
+G5_CASCADE_SLOT instance=4 particle=xi0 process=xi0Inelastic slot=1 model=BertiniCascade class=18G4CascadeInterface bertini=1
+G5_CASCADE_UNREACHED BertiniCascade 0x7fd23f60e400
+G5_CASCADE_UNREACHED BertiniCascade 0x7fd23f60c800
+--- G4CascadeParameters
+--- environment
+G5_G4_PREFIX=/tmp/g5install/bo-pgo3-g4
+G5_REPO=/pscratch/sd/d/danieltm/geant5_wp6/bertini/code_95fc242
+G5_ODD_COMPACT=/opt/odd/xml/OpenDataDetector.xml
+G5_HOST=nid007037
+G5_IMAGE_DIGEST=sha256:d91907fa137af5321ea2d5cacd16e3dd13b6464f07b403cc24af4ec5b4dc0b1b
+G5_PLUGIN_PATH=/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/plugin_pgo3_7c4bf99d92c1:/pscratch/sd/d/danieltm/geant5_wp6/bertini/runs/63038485/cascade_lib
+G5_PYDEPS=/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/cache/pydeps
+G5_IMAGE=ghcr.io/opendatadetector/sw:pr-9
+G5_PRELOAD=/tmp/g5install/bo-pgo3-g4/lib/libG4analysis.so:/tmp/g5install/bo-pgo3-g4/lib/libG4digits_hits.so:/tmp/g5install/bo-pgo3-g4/lib/libG4error_propagation.so:/tmp/g5install/bo-pgo3-g4/lib/libG4event.so:/tmp/g5install/bo-pgo3-g4/lib/libG4FR.so:/tmp/g5install/bo-pgo3-g4/lib/libG4gdml.so:/tmp/g5install/bo-pgo3-g4/lib/libG4geometry.so:/tmp/g5install/bo-pgo3-g4/lib/libG4geomtext.so:/tmp/g5install/bo-pgo3-g4/lib/libG4global.so:/tmp/g5install/bo-pgo3-g4/lib/libG4GMocren.so:/tmp/g5install/bo-pgo3-g4/lib/libG4graphics_reps.so:/tmp/g5install/bo-pgo3-g4/lib/libG4intercoms.so:/tmp/g5install/bo-pgo3-g4/lib/libG4interfaces.so:/tmp/g5install/bo-pgo3-g4/lib/libG4materials.so:/tmp/g5install/bo-pgo3-g4/lib/libG4mctruth.so:/tmp/g5install/bo-pgo3-g4/lib/libG4modeling.so:/tmp/g5install/bo-pgo3-g4/lib/libG4parmodels.so:/tmp/g5install/bo-pgo3-g4/lib/libG4particles.so:/tmp/g5install/bo-pgo3-g4/lib/libG4physicslists.so:/tmp/g5install/bo-pgo3-g4/lib/libG4processes.so:/tmp/g5install/bo-pgo3-g4/lib/libG4ptl.so:/tmp/g5install/bo-pgo3-g4/lib/libG4RayTracer.so:/tmp/g5install/bo-pgo3-g4/lib/libG4readout.so:/tmp/g5install/bo-pgo3-g4/lib/libG4run.so:/tmp/g5install/bo-pgo3-g4/lib/libG4ToolsSG.so:/tmp/g5install/bo-pgo3-g4/lib/libG4tracking.so:/tmp/g5install/bo-pgo3-g4/lib/libG4track.so:/tmp/g5install/bo-pgo3-g4/lib/libG4Tree.so:/tmp/g5install/bo-pgo3-g4/lib/libG4visHepRep.so:/tmp/g5install/bo-pgo3-g4/lib/libG4vis_management.so:/tmp/g5install/bo-pgo3-g4/lib/libG4VRML.so:/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
+G4INSTALL=/tmp/g5install/bo-pgo3-g4
+G5_DD4HEP_PREFIX=/tmp/g5install/bo-pgo3-dd4hep
+G5_GIT_COMMIT=95fc242
+G4ENSDFSTATEDATA=/g4data/G4ENSDFSTATE3.0
+G4LEDATA=/g4data/G4EMLOW8.6.1
+G4PARTICLEXSDATA=/g4data/G4PARTICLEXS4.1
+G4LEVELGAMMADATA=/g4data/PhotonEvaporation6.1
+--- libraries
+/spack/opt/spack/linux-x86_64/edm4hep-0.99.2-36jnrsgsoyznekwfq355pvrk5m2fddtd/lib/libedm4hep.so
+/spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libROOTVecOps.so.6.38.00
+/spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libMatrix.so.6.38.00
+/tmp/g5install/bo-pgo3-dd4hep/lib/libDDCorePlugins.so.1.32
+/tmp/g5install/bo-pgo3-dd4hep/lib/libDDG4Plugins.so.1.32
+/spack/opt/spack/linux-x86_64/podio-1.4.1-ci6zyvdodxhtyhntwqrvemszhgn5knv5/lib/libpodio.so
+/spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/python3.13/lib-dynload/termios.cpython-313-x86_64-linux-gnu.so
+/spack/opt/spack/linux-x86_64/podio-1.4.1-ci6zyvdodxhtyhntwqrvemszhgn5knv5/lib/libpodioRootIO.so
+/tmp/g5install/bo-pgo3-dd4hep/lib/libDDG4EDM4HEP.so.1.32
+/pscratch/sd/d/danieltm/geant5_wp6/bertini/runs/63038485/cascade_lib/libGeant5Cascade.so
+/spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libROOTTPython.so.6.38.00
+/tmp/g5install/bo-pgo3-dd4hep/lib/libDDPython.so.1.32
+/tmp/g5install/bo-pgo3-dd4hep/lib/libDDG4Python.so.1.32
+/spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libPhysics.so.6.38.00
+/tmp/g5install/bo-pgo3-dd4hep/lib/libDDRec.so.1.32
+/tmp/g5install/bo-pgo3-dd4hep/odd/lib/libOpenDataDetector.so
+/tmp/g5install/bo-pgo3-dd4hep/lib/libDDDetectors.so.1.32
+/tmp/g5install/bo-pgo3-dd4hep/lib/libDDRecPlugins.so.1.32
+/spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libvectorDict.so.6.38.00
+/spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/ROOT/libROOTPythonizations.so
+/spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/python3.13/lib-dynload/binascii.cpython-313-x86_64-linux-gnu.so
+/spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libCling.so.6.38.00
+/spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libCPyCppyy.so.6.38.00
+/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbb.so.12.14
+/spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libNet.so.6.38.00
+/spack/opt/spack/linux-x86_64/zstd-1.5.7-u47ihmuuwbrnnpcazi2e22tuahjj2d2a/lib/libzstd.so.1.5.7
+/spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libRIO.so.6.38.00
+/spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libThread.so.6.38.00
+/spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libMathCore.so.6.38.00
+/tmp/g5install/bo-pgo3-dd4hep/lib/libDDParsers.so.1.32
+/spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libGeom.so.6.38.00
+/spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/python3.13/lib-dynload/_opcode.cpython-313-x86_64-linux-gnu.so
+/tmp/g5install/bo-pgo3-dd4hep/lib/libDD4hepGaudiPluginMgr.so.1.32
+/spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libImt.so.6.38.00
+/spack/opt/spack/linux-x86_64/lz4-1.10.0-fefbjl6k7fk7zvvi5jjh22bclh7kl3xn/lib/liblz4.so.1.10.0
+/spack/opt/spack/linux-x86_64/pcre2-10.44-wkjgkdonoavuouswkxf5c5wesqfq55qw/lib/libpcre2-8.so.0.13.0
+/spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libGenVector.so.6.38.00
+/spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libCore.so.6.38.00
+/spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libTree.so.6.38.00
+/tmp/g5install/bo-pgo3-dd4hep/lib/libDDCore.so.1.32
+/tmp/g5install/bo-pgo3-dd4hep/lib/libDDG4.so.1.32
+/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/plugin_pgo3_7c4bf99d92c1/libGeant5Bench.so
+/spack/opt/spack/linux-x86_64/openssl-3.6.1-6i7uk4pwutxlypewkhqjzv3f7cnq7hv6/lib64/libcrypto.so.3
+/spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/cppyy/libcppyy.so
+/spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libMultiProc.so.6.38.00
+/spack/opt/spack/linux-x86_64/xxhash-0.8.3-nydms33rlwsvofe4hwjfo5vxla6tzumx/lib/libxxhash.so.0.8.3
+/spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/libRint.so.6.38.00
+/spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/python3.13/lib-dynload/_struct.cpython-313-x86_64-linux-gnu.so
+/spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/python3.13/lib-dynload/_ctypes.cpython-313-x86_64-linux-gnu.so
+/spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/python3.13/lib-dynload/_datetime.cpython-313-x86_64-linux-gnu.so
+/spack/opt/spack/linux-x86_64/openssl-3.6.1-6i7uk4pwutxlypewkhqjzv3f7cnq7hv6/lib64/libssl.so.3
+/spack/opt/spack/linux-x86_64/xerces-c-3.3.0-x3b767vurbuagsronqt7b56il32uhp2v/lib/libxerces-c-3.3.so
+/spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/python3.13/lib-dynload/grp.cpython-313-x86_64-linux-gnu.so
+/spack/opt/spack/linux-x86_64/libffi-3.5.2-oa65fbjz2h6z5usfngtrckn6dwrvctus/lib/libffi.so.8.2.0
+/spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/python3.13/lib-dynload/_random.cpython-313-x86_64-linux-gnu.so
+/spack/opt/spack/linux-x86_64/xz-5.8.3-tx2aorovmplsidybc5djrtctuetcxbtm/lib/liblzma.so.5.8.3
+/spack/opt/spack/linux-x86_64/curl-8.20.0-7ziaagosqtnuspygbyvbqay444tf7zos/lib/libcurl.so.4.8.0
+/spack/opt/spack/linux-x86_64/clhep-2.4.7.2-wpjdkmizfrwksuzk7ayxrcuypvuzljv2/lib/libCLHEP-2.4.7.2.so
+/spack/opt/spack/linux-x86_64/gcc-runtime-13.3.0-pdfich7l5ovujlil5z35dyi7vrofayis/lib/libstdc++.so.6
+/spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/python3.13/lib-dynload/_bisect.cpython-313-x86_64-linux-gnu.so
+/spack/opt/spack/linux-x86_64/bzip2-1.0.8-gpaobheppbrwwjxurjlx7av6vxhnrf56/lib/libbz2.so.1.0.8
+/spack/opt/spack/linux-x86_64/libiconv-1.18-4zdmpbdlv7mb3k46btwedx3niyib57kj/lib/libiconv.so.2.7.0
+/usr/lib/x86_64-linux-gnu/libc.so.6
+/spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/python3.13/lib-dynload/_lzma.cpython-313-x86_64-linux-gnu.so
+/spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/python3.13/lib-dynload/_bz2.cpython-313-x86_64-linux-gnu.so
+/spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/python3.13/lib-dynload/zlib.cpython-313-x86_64-linux-gnu.so
+/spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/python3.13/lib-dynload/math.cpython-313-x86_64-linux-gnu.so
+/spack/opt/spack/linux-x86_64/nghttp2-1.67.1-raqvyqc5ptrmfpb7kuf5kmp3sdfvetea/lib/libnghttp2.so.14.29.1
+/spack/opt/spack/linux-x86_64/gettext-1.0-tnnrouthmc25vhmxogdav4iwjjc7snzr/lib/libintl.so.8.4.6
+/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc.so.2.14
+/spack/opt/spack/linux-x86_64/gcc-runtime-13.3.0-pdfich7l5ovujlil5z35dyi7vrofayis/lib/libgcc_s.so.1
+/usr/lib/x86_64-linux-gnu/libm.so.6
+/spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/libpython3.13.so.1.0
+/spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/lib/python3.13/lib-dynload/_json.cpython-313-x86_64-linux-gnu.so
+/spack/opt/spack/linux-x86_64/zlib-ng-2.3.3-zg6tuqkivcbx752jsuy7xy5pbkdomuo2/lib/libz.so.1.3.1.zlib-ng
+/spack/opt/spack/linux-x86_64/expat-2.8.2-usckmyyua7e645rd2tt3k2uvagsnzfkc/lib/libexpat.so.1.12.2
+/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2.14
+/tmp/g5install/bo-pgo3-g4/lib/libG4VRML.so
+/tmp/g5install/bo-pgo3-g4/lib/libG4vis_management.so
+/tmp/g5install/bo-pgo3-g4/lib/libG4visHepRep.so
+/tmp/g5install/bo-pgo3-g4/lib/libG4Tree.so
+/tmp/g5install/bo-pgo3-g4/lib/libG4track.so
+/tmp/g5install/bo-pgo3-g4/lib/libG4tracking.so
+/tmp/g5install/bo-pgo3-g4/lib/libG4ToolsSG.so
+/tmp/g5install/bo-pgo3-g4/lib/libG4run.so
+/tmp/g5install/bo-pgo3-g4/lib/libG4readout.so
+/tmp/g5install/bo-pgo3-g4/lib/libG4RayTracer.so
+/tmp/g5install/bo-pgo3-g4/lib/libG4ptl.so.3.0.0
+/tmp/g5install/bo-pgo3-g4/lib/libG4processes.so
+/tmp/g5install/bo-pgo3-g4/lib/libG4physicslists.so
+/tmp/g5install/bo-pgo3-g4/lib/libG4particles.so
+/tmp/g5install/bo-pgo3-g4/lib/libG4parmodels.so
+/tmp/g5install/bo-pgo3-g4/lib/libG4modeling.so
+/tmp/g5install/bo-pgo3-g4/lib/libG4mctruth.so
+/tmp/g5install/bo-pgo3-g4/lib/libG4materials.so
+/tmp/g5install/bo-pgo3-g4/lib/libG4interfaces.so
+/tmp/g5install/bo-pgo3-g4/lib/libG4intercoms.so
+/tmp/g5install/bo-pgo3-g4/lib/libG4graphics_reps.so
+/tmp/g5install/bo-pgo3-g4/lib/libG4GMocren.so
+/tmp/g5install/bo-pgo3-g4/lib/libG4global.so
+/tmp/g5install/bo-pgo3-g4/lib/libG4geomtext.so
+/tmp/g5install/bo-pgo3-g4/lib/libG4geometry.so
+/tmp/g5install/bo-pgo3-g4/lib/libG4gdml.so
+/tmp/g5install/bo-pgo3-g4/lib/libG4FR.so
+/tmp/g5install/bo-pgo3-g4/lib/libG4event.so
+/tmp/g5install/bo-pgo3-g4/lib/libG4error_propagation.so
+/tmp/g5install/bo-pgo3-g4/lib/libG4digits_hits.so
+/tmp/g5install/bo-pgo3-g4/lib/libG4analysis.so
+/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2

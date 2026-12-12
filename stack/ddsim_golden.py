@@ -86,6 +86,9 @@ def parse_args(argv=None):
     ap.add_argument("--constant-field", choices=["on", "check"], default=None,
                     help="do not ask DD4hep for the field inside the solenoid, where it is constant, with the same bits (docs/ideas.md, X35); "
                          "check: as for --zero-field")
+    ap.add_argument("--cascade", default=None, metavar="DIR[,record=THR][,classes=FILE][,contig=SEED:EVENTS]",
+                    help="measurement: time every Bertini call by caller, and with record= write the calls whose priority lies below THR "
+                         "(docs/benchmarks/bertini_capture.md). Needs libGeant5Cascade in G5_PLUGIN_PATH")
     ap.add_argument("--zero-field-study", default=None, metavar="EVERY,MAX",
                     help="study: compare a shortened field integration in zero field with the stock one, record and replay (X34)")
     ap.add_argument("--electron-manager", choices=["lean", "stock", "shadow"], default=None,
@@ -414,6 +417,21 @@ def build(a):
         sim.action.run = ("G5SlabCheckRunAction/G5SlabCheck", {"Prefix": a.slab_check})
     if (a.zero_field or a.constant_field) and a.zero_field_study:
         raise SystemExit("--zero-field, --constant-field and --zero-field-study replace the integration driver")
+    if a.cascade:
+        parts = a.cascade.split(",")
+        c = {"Dir": parts[0], "RunSeed": a.seed}
+        for kv in parts[1:]:
+            k, v = kv.split("=", 1)
+            if k == "record":
+                c["Record"], c["Threshold"] = 1, float(v)
+            elif k == "classes":
+                c["ClassThresholds"] = v
+            elif k == "contig":
+                c["ContigSeed"], c["ContigEvents"] = (int(x) for x in v.split(":"))
+            else:
+                raise SystemExit("--cascade: unknown key " + k)
+        os.makedirs(parts[0], exist_ok=True)
+        sim.action.run = ("G5CascadeRunAction/G5Cascade", c)
     if a.zero_field or a.constant_field:
         sim.action.run = ("G5ZeroFieldRunAction/G5ZeroField",
                           {"Zero": int(a.zero_field is not None), "Check": int(a.zero_field == "check"),
