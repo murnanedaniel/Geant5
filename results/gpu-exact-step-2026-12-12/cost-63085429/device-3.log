@@ -1,0 +1,8 @@
+device NVIDIA A100-SXM4-80GB partition 3 inputs 10562603 field 0 other 16029 positrons 2339068 at_rest 128210 events 0 1 11 15
+couples 17 regions 8 brems_MeV 1000 cut_MeV 0.001
+registers 158 local_bytes 424 occupancy 0.1875 input_bytes 248 output_capacity_bytes 392
+control ms 14.9289 14.9187 14.9279 14.9172 14.9587 median 14.9279
+accepted 10434026 ns_per_input 1.41328
+charged ms 89.6008 92.9067 89.8083 89.7068 89.8234 median 89.8083
+counts 10562603 0 1877976 128210 222802 255 1012157 7602 50857 28890 11970 1663185 0 1379869 2 0 9890546891493078332
+valid 10562603 ns_per_step 8.50247 per_second 1.17613e+08

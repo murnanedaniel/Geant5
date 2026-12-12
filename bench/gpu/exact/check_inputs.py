@@ -3,6 +3,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import sys
 
+expected = int(sys.argv[2]) if len(sys.argv) > 2 else 16
+
 import numpy as np
 
 directory = Path(sys.argv[1]) / "record"
@@ -31,5 +33,5 @@ with ThreadPoolExecutor(16) as pool:
 print("thread events charged at_rest high_energy different_paths")
 for row in rows:
     print(*row)
-assert sorted(e for row in rows for e in row[1]) == list(range(16))
+assert sorted(e for row in rows for e in row[1]) == list(range(expected))
 print("total", *[sum(r[i] for r in rows) for i in range(2,6)])

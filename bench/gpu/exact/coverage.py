@@ -2,13 +2,15 @@
 import json
 import re
 import sys
+
+expected = int(sys.argv[2]) if len(sys.argv) > 2 else 16
 from pathlib import Path
 
 job = Path(sys.argv[1])
 record = job / "record"
 observed, pinned = [(job / tag / "w000/log.txt").read_text() for tag in ("observed", "pinned")]
 identity = json.loads((job / "identity.json").read_text())
-assert identity["identical"] and identity["events_compared"] == 16
+assert identity["identical"] and identity["events_compared"] == expected
 for tag in ("observed", "pinned"):
     assert json.loads((job / f"{tag}.json").read_text())["pool"]["all_ok"]
 for kind in ("ENGINE ", "SLAB_WALK gamma tracks=", "ELECTRON_MANAGER e- mode=", "ELECTRON_MANAGER e+ mode="):

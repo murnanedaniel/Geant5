@@ -1,0 +1,8 @@
+GPU 0  8,377,205 steps  70.795300 ms  8.45095 ns  1.1833e+08/s
+GPU 1  5,699,349 steps  48.281600 ms  8.47142 ns  1.18044e+08/s
+GPU 2  7,952,301 steps  67.048500 ms  8.43133 ns  1.18605e+08/s
+GPU 3  10,562,603 steps  89.808300 ms  8.50248 ns  1.17613e+08/s
+{'total': 32591458, 'invalid': 0, 'stopped': 5796906, 'rest': 395398, 'high': 680030, 'hard': 849, 'sb': 3103071, 'rb': 23535, 'moller': 153991, 'bhabha': 88071, 'flight': 36596, 'boundary': 5162527, 'dropped': 0, 'children': 4232666, 'late': 2, 'nuclear': 2}
+partial control 1.41552 ns per input, ratio 5.9811
+charged 8.46644 ns, 1.18113e+08/s, 1.34220 and 0.82023 of shower requirements
+TEST EQUALITY

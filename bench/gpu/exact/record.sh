@@ -3,6 +3,8 @@
 # run the control and record with the same event pool and verify worker zero.
 set -eo pipefail
 A=$1
+first=${FIRST_EVENT:-0}
+events_per_worker=${RECORD_EVENTS:-16}
 W=$(realpath "$A/../..")
 T=/pscratch/sd/d/danieltm/geant5_wp2/retrain
 HEP=$W/wp4/src/g4hepem
@@ -29,6 +31,14 @@ if [[ -z ${2:-} ]]; then
   mkdir -p /tmp/g5install
   for t in pgo3 pgo3-mt; do tar xf "$T/build3/$t.tar" -C /tmp/g5install; done
 fi
+if [[ -n ${TABLE_JOB:-} ]]; then
+  source_job=$A/cpu-$TABLE_JOB
+  H=$source_job/hep
+  if [[ -d $source_job/export/hep ]]; then H=$source_job/export/hep; fi
+  cp "$source_job/lib/"* "$O/lib/"
+  cp "$source_job/"{count.so,hep.json,wentzel.bin} "$O/"
+  sha256sum "$O/"{count.so,hep.json,wentzel.bin} "$O/lib/libGeant5Bench.so" >> "$O/inputs.sha256"
+else
 # The PGO3 material cache changes the size of G4CrossSectionDataStore.
 # G4HepEmInit constructs that object on the stack. Use the same headers.
 export G5_G4_PREFIX=/tmp/g5install/$b-g4
@@ -54,6 +64,7 @@ else
   cp "$base/lib/"* "$O/lib/"
   cp "$base/count.so" "$O/count.so"
 fi
+fi
 export G5_G4_PREFIX=/tmp/g5install/$b-g4 G5_DD4HEP_PREFIX=/tmp/g5install/$b-dd4hepmt
 tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
 export G5_PRELOAD="$(ls "$G5_G4_PREFIX"/lib/libG4*.so | paste -sd:):$tbb:$O/count.so"
@@ -62,7 +73,7 @@ pool() {
   shift 4
   stamp "$tag"
   inimage python3 bench/bench.py throughput --result "$O/$tag.json" --out-dir "$O/$tag" --procs "$count" --threads "$threads" \
-    --events-per-proc "$events" --pin compact --same-events --seed 3001 --keep-output --input "$G5_INPUT" \
+    --events-per-proc "$events" --pin compact --same-events --first-event "$first" --seed 3001 --keep-output --input "$G5_INPUT" \
     --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on \
     --late-limit 25.5 --readout-window 25 --steering-arg=--late-finish --steering-arg=hit \
     --steering-arg=--constant-field --steering-arg=on --steering-arg=--ui --steering-arg=/run/eventModulo~1 \
@@ -84,17 +95,19 @@ if [[ -n ${2:-} ]]; then
   cp "$O/hep.json" "$O/wentzel.bin" "$base/"
   exit 0
 fi
-pool tables 1 1 1 &
-table_pid=$!
+if [[ -z ${TABLE_JOB:-} ]]; then
+  pool tables 1 1 1 &
+  table_pid=$!
+fi
 export G5_RUN_ENV="EXACT_DIR=$O/record"
-pool observed 16 16 16 --steering-arg=--step-record --steering-arg="$O/record/"
+pool observed 16 16 "$events_per_worker" --steering-arg=--step-record --steering-arg="$O/record/"
 export G5_PLUGIN_PATH="$pin"
-pool pinned 16 16 16
+pool pinned 16 16 "$events_per_worker"
 unset G5_PRELOAD G5_PLUGIN_PATH
 inimage python3 bench/gate/bitwise.py compare "$O"/{pinned,observed}/w000/edm4hep.root --json "$O/identity.json"
 grep G5_STEP_RECORD "$O/observed/w000/log.txt"
-wait "$table_pid"
+if [[ -n ${table_pid:-} ]]; then wait "$table_pid"; fi
 test -s "$O/hep.json" && test -s "$O/wentzel.bin" || exit 1
+python3 "$D/coverage.py" "$O" "$events_per_worker"
+python3 "$D/check_inputs.py" "$O" "$events_per_worker"
 stamp done
-python3 "$D/coverage.py" "$O"
-python3 "$D/check_inputs.py" "$O"
