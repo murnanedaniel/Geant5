@@ -99,8 +99,8 @@ The step 1 files these tests use are kept with checksums in `Geant5_work/wp6/cac
 ### Measurement 1: line-level profile
 
 Job 63063414 resolved the saved replay profile of step 1 again, with the source line of every inline frame (`bench/cascade/line_table.py`,
-results in `results/bertini-lines-2026-12-12/63063414/`). The 14,990 cascade samples fall in the same parts as in step 1: 6,052 in the records and
-1,784 in the type lookups. Only 8 leaves have no source line. Node-ms below are W x share, with W = 7.96 and without the leaf weighting.
+results in `results/bertini-lines-2026-12-12/63063414/`). Each cascade sample falls in the same parts as in step 1, so the record and type counts
+equal those of the table above. Only 8 leaves have no source line. Node-ms below are W x share, with W = 7.96 and without the leaf weighting.
 
 | Leaf class | Samples | Share of cascade | node-ms per event |
 |---|---|---|---|
