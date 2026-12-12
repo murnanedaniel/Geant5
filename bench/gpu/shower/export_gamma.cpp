@@ -61,6 +61,12 @@ struct Density : G4GammaGeneralProcess {
   }
 };
 
+struct Spline : G4PhysicsVector {
+  static const auto& curvature(const G4PhysicsVector& vector) {
+    return vector.*(&Spline::secDerivative);
+  }
+};
+
 struct Builder {
   std::vector<Knot> knots;
   std::vector<Shell> shells;
@@ -78,14 +84,14 @@ struct Builder {
         double diff=(*source)[i+1]-y;
         knot.slope=diff;
         if (source->GetSpline() && width>0) {
-          // Reconstruct the cubic from its endpoints and two interior
-          // values. The independent point at the midpoint checks the fit.
-          double a=source->Value(x+width/3)-y;
-          double b=source->Value(x+2*width/3)-y;
-          double third=(diff-3*b+3*a)*4.5;
-          knot.cubic=third;
-          knot.quadratic=4.5*(b-2*a)-third;
-          knot.slope=diff-knot.quadratic-third;
+          // In normalized interval coordinates the curvature is linear.
+          // Integrate twice with the two endpoint values as constraints.
+          const auto& curvature=Spline::curvature(*source);
+          double left=width*width*curvature.at(i);
+          double right=width*width*curvature.at(i+1);
+          knot.quadratic=left/2;
+          knot.cubic=(right-left)/6;
+          knot.slope=diff-knot.quadratic-knot.cubic;
         }
       }
       knots.push_back(knot);
@@ -94,8 +100,11 @@ struct Builder {
       double e=(source->Energy(i-1)+source->Energy(i))*0.5;
       double desired=source->Value(e);
       double got=span.evaluate(knots.data(),e);
-      if (!std::isfinite(got) || std::abs(got-desired)>1.e-10*std::max(1.e-20,std::abs(desired)))
+      if (!std::isfinite(got) || std::abs(got-desired)>1.e-10*std::max(1.e-20,std::abs(desired))) {
+        std::fprintf(stderr,"vector first=%d length=%d bin=%d E=%.17g reference=%.17g export=%.17g\n",
+                     span.first,span.length,i,e,desired,got);
         throw std::runtime_error("physics vector interpolation");
+      }
     }
     return span;
   }
