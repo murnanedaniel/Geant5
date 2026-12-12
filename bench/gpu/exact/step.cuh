@@ -154,6 +154,11 @@ __device__ void advanceCharged(Tables& tab,const Volume& p,const Input& s,Result
   if (s.rest) {
     y.process = 2;
     annihilate(y,s,r);
+    const auto& a=y.child[0];
+    const auto& b=y.child[1];
+    if (s.energy!=0 || y.n!=2 || a.pdg!=22 || b.pdg!=22 ||
+        fabs(a.energy-mass)>1.e-12 || fabs(b.energy-mass)>1.e-12 ||
+        norm(a.dir+b.dir)>1.e-12) y.fail=1;
   } else {
     const int mc = tab.mapping[p.couple];
     G4HepEmElectronTrack state;

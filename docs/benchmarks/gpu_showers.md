@@ -175,3 +175,15 @@ compare interpolated values with the process for each material and charge. I exp
 to 1e-10 in units of inverse mm or relative error for rates above one per mm. During a CPU event
 compare the predicted bound with every actual process call after it updates, using a tolerance
 of 1e-9 on the same scale. Compare the exported user step limits against the limiter in the same run.
+
+GPU job 63090822 repeated the calculation with split substitutions. When the Geant4
+bremsstrahlung mean free path was unchanged from the preceding step, substituting it alone
+changed the mean true length shift from +0.166895% to −0.002387%. Substitution on refreshed
+steps alone left +0.167384%. Thus the discrepancy in this bin comes mainly from using a
+fresh bremsstrahlung bound where Geant4 keeps its previous value.
+
+In job 63090866, step 1, the missed zero-length cases included grazing tracks.
+Roundoff in the distance normal to the surface becomes a much larger error when divided
+by a small directional cosine. The fix applies the Geant4 surface tolerance to the normal
+distance first. I expect all the zero-length exits of job 63088017 to remain at the same
+position. Verify the destination separately when the next placement is available.
