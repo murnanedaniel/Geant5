@@ -14,7 +14,9 @@ mkdir -p "$O"/{record,src,build,lib}
 source bench/jobs/env_perlmutter.sh
 export G5_EXTRA_MOUNTS="$W:$T" G5_SCRATCH="$O" G5_G4DATA_SRC="$W/wp2/cache/g4data.tar"
 unset G5_PRELOAD G5_PLUGIN_PATH G5_STEERING_ARGS
+export G5_NO_G4DATA=1
 source bench/jobs/node_setup.sh
+export G5_G4DATA=$G5_WORK/cache/g4data
 echo "$G5_GIT_COMMIT" > "$O/version"
 ref=$(cat "$pin/commit.txt")
 test "$ref" = 0386e724d918bc1d826ca4a6bd7339aef66ec5f1
@@ -54,8 +56,8 @@ pool() {
 export G5_PLUGIN_PATH="$O/lib:$H/lib" G5_RUN_ENV="EXACT_TABLES=$O"
 # Build tables in a separate single-thread process so its initialisation
 # cannot affect any recorded step or stream.
-pool tables 1 1 1
-test -s "$O/hep.json" && test -s "$O/wentzel.bin" || exit 1
+pool tables 1 1 1 &
+table_pid=$!
 export G5_RUN_ENV="EXACT_DIR=$O/record"
 pool observed 16 16 16 --steering-arg=--step-record --steering-arg="$O/record/"
 export G5_PLUGIN_PATH="$pin"
@@ -63,4 +65,6 @@ pool pinned 16 16 16
 unset G5_PRELOAD G5_PLUGIN_PATH
 inimage python3 bench/gate/bitwise.py compare "$O"/{pinned,observed}/w000/edm4hep.root --json "$O/identity.json"
 grep G5_STEP_RECORD "$O/observed/w000/log.txt"
+wait "$table_pid"
+test -s "$O/hep.json" && test -s "$O/wentzel.bin" || exit 1
 stamp done

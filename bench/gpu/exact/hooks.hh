@@ -4,6 +4,7 @@ class G4Track;
 class G4Step;
 class G4LogicalVolume;
 namespace exact {
+void exportTables();
 bool recording();
 void begin(const G4Track*, double);
 void geometric(double);

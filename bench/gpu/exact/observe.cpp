@@ -1,6 +1,13 @@
 // Only linked into the instrumented CPU build. Never modify a tracking process.
 #include "hooks.hh"
-#include "G4HepEmStateInit.hh"
+#include "G4HepEmData.hh"
+#include "G4HepEmParameters.hh"
+#include "G4HepEmParametersInit.hh"
+#include "G4HepEmMaterialInit.hh"
+#include "G4HepEmElectronInit.hh"
+#include "G4HepEmGammaInit.hh"
+#include <csignal>
+#include <execinfo.h>
 #include "G4HepEmState.hh"
 #include "G4HepEmDataJsonIO.hh"
 #include "G4Box.hh"
@@ -84,17 +91,34 @@ struct Cross : G4WentzelOKandVIxSection {
   }
 };
 
-void tables(const std::string& path) {
-  G4HepEmState state{};
-  InitG4HepEmState(&state);
+void exportTables() {
+  if (!std::getenv("EXACT_TABLES")) return;
+  const std::string path = std::getenv("EXACT_TABLES");
+  auto previous = std::signal(SIGSEGV, [](int sig) {
+    void* frames[64];
+    int n = backtrace(frames,64);
+    backtrace_symbols_fd(frames,n,2);
+    std::_Exit(128+sig);
+  });
+  std::fprintf(stderr,"Exporting tables at end of run\n");
+  G4HepEmState state{new G4HepEmParameters{},new G4HepEmData{}};
+  InitHepEmParameters(state.fParameters);
+  InitG4HepEmData(state.fData);
+  InitMaterialAndCoupleData(state.fData,state.fParameters);
+  InitElectronData(state.fData,state.fParameters,true,2);
+  InitElectronData(state.fData,state.fParameters,false,2);
+  InitGammaData(state.fData,state.fParameters,2);
+  std::fprintf(stderr,"Writing tables\n");
   std::ofstream os(path + "/hep.json");
   G4HepEmStateToJson(os, &state);
   os.close();
   if (!os) std::abort();
   FILE* f = std::fopen((path + "/wentzel.bin").c_str(), "wb");
+  std::fprintf(stderr,"Writing Wentzel tables\n");
   Cross{}.write(f, -1);
   Cross{}.write(f, 1);
   if (std::fclose(f)) std::abort();
+  std::signal(SIGSEGV, previous);
 }
 
 unsigned long draws() {
@@ -111,7 +135,7 @@ struct Writer {
   G4Navigator nav;
   std::map<std::vector<int>,int> ids;
   Writer() {
-    if (auto* t = std::getenv("EXACT_TABLES")) { tables(t); return; }
+    if (!std::getenv("EXACT_DIR")) return;
     if (std::filesystem::current_path().filename() != "w000") return;
     static std::atomic<int> next{};
     std::string name = std::string(std::getenv("EXACT_DIR")) + "/" + std::to_string(next++);

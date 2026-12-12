@@ -41,3 +41,6 @@ change(walk, "const auto count = exact::draws();", "const auto count = lastCount
 for method in ("begin(const G4Track* t)", "end(const G4Track* t)", "operator()(const G4Step* step, G4SteppingManager*)"):
     signature = "void " + method + " override {"
     change(record, signature, signature + '\n      if (!exact::recording()) return;')
+em = "src/Geant5EmSettings.cpp"
+change(em, "#include <DDG4/Factories.h>", '#include "hooks.hh"\n#include <DDG4/Factories.h>')
+change(em, "void end(const G4Run*) override {", "void end(const G4Run*) override {\n      exact::exportTables();")
