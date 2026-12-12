@@ -54,7 +54,7 @@ for c in 62 63 79 80 81; do
     else echo "channel $c: results of cache and vec DIFFER"; fi
 done > "$res/identity.txt"
 cat "$res/identity.txt"
-if grep -q 'DIFFER' "$res/identity.txt" || grep -E '^channel .* (cache|vec) ' "$res/identity.txt" | grep -vq 'differing        0'; then
+if grep -q 'DIFFER' "$res/identity.txt" || grep -E '^channel [0-9]+ (cache|vec) calls' "$res/identity.txt" | grep -vq 'differing        0'; then
     say "identity failed"; fail=1
 fi
 say "timing, $passes passes"

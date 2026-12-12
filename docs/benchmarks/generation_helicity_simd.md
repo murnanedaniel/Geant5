@@ -109,8 +109,21 @@ infinities and subnormal numbers, 400,000 calls each:
 | Corrected version | 0 |
 
 The replay result above comes from the first version. Its 10,000 results were still identical, because those inputs
-are finite and the dropped terms only change the sign of a zero. The replay is repeated with the corrected version,
-which has more multiplications in the lanes.
+are finite and the dropped terms only change the sign of a zero.
+
+Job 63078150 repeated the replay with the corrected version (`results/generation-helicity-simd-2026-12-12/v2/`):
+
+| Corrected version | Result |
+|---|---|
+| Results different from the recorded ones, all five channels | 0 of 10,000 |
+| Result files of the two builds | identical |
+| Speed-up against A, all channels | 2.56 |
+| Speed-up, the six passes | 2.548 to 2.573 |
+
+The job also applied A and this change to the official 3.5.9 process and compiled `P0_gg_ttxgg` through its own
+makefile in the image, with no error (`official_build_check.txt`). Slurm marks the job as failed: my check of
+`identity.txt` also matched the summary lines and reported a failure that isn't there. The pattern is fixed, and run
+again on the same file it passes.
 
 ## Official layout: prediction (written before the run)
 
