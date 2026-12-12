@@ -29,6 +29,7 @@ nav:
   - "GPU transport: two passes": benchmarks/gpu_two_pass.md
   - "GPU transport: step ceiling": benchmarks/gpu_step_ceiling.md
   - "GPU transport: the rest of Geant4": benchmarks/rest_of_geant4.md
+  - "Relocation misses in the ECal": benchmarks/relocation_misses.md
   - CLHEP with the build flags of the stack: benchmarks/clhep.md
   - Hit order and heap addresses: benchmarks/hit_order.md
   - Truth to the calorimeter entry: benchmarks/calo_truth.md
