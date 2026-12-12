@@ -1,6 +1,6 @@
 # calo_cells without stored positions
 
-calo_cells is the largest published table. In a lossless layout without stored cell positions and with flat contribution lists it is 0.461 MB per event, against 0.617 for the compact copy with the per-column choice. On two chunks without window or drop the compact copy of all tables goes from 1.308 to 1.152 MB per event, 11.9% less. This leaves out the position table, which is made once per geometry. Counted against these 2,000 events alone it would add 0.090 MB per event.
+calo_cells is the largest published table. In a lossless layout without stored cell positions and with flat contribution lists it is 0.461 MB per event, against 0.617 for the compact copy with the per-column choice. On two chunks without window or drop the compact copy of all tables goes from 1.308 to 1.152 MB per event, 11.9% less. This leaves out the position table. Counted against these 2,000 events alone it would add 0.090 MB per event. The measurements were made with an earlier version of the writer, described below.
 
 The layout, the reader and the position table are in `bench/chain/calo_cells_v2.py` ([storage](storage.md) gives the compact copy it starts from).
 
@@ -9,10 +9,10 @@ The layout, the reader and the position table are in `bench/chain/calo_cells_v2.
 - Positions: x, y, z are not stored. A position table per geometry holds the float32 DD4hep position of each cell id. For each cell the file keeps the difference between the float32 bit patterns of the published value and of the table entry. The difference is zero for nearly all cells, and the reader adds it back, so every published value is returned exactly.
 - Contributions: the number per cell, then the particle ids per event as the first id of each cell and the gaps to the next, and the energies per event in the same order.
 - The published Arrow schema, with its metadata, is kept in the file metadata.
-- The file metadata also holds the SHA-256 of the position table it was written with. The reader refuses another table.
-- The writer checks the schema before it changes anything. It refuses tables it cannot store exactly: the transformed columns must be `list<uint64>` cell ids, `list<float>` positions, `list<list<uint64>>` particle ids and `list<list<float>>` energies, with 32-bit list offsets and no nulls. It also refuses particle ids above 32 bits, ids that do not rise within a cell, energies not parallel to the ids, cells missing from the position table, and columns that already carry one of the stored names. Other columns are stored unchanged.
+- The file metadata also holds the SHA-256 of the position table it was written with. The reader reads one file at a time and refuses a table with another hash. Position tables are read-only objects made by `load_positions`, so their hash stays that of their data.
+- The writer accepts only the published calo_cells schema: its ten columns in their order and with their types, with 32-bit list offsets. It checks this before it changes anything. In the transformed columns it refuses nulls, particle ids above 32 bits, ids that do not rise within a cell, more than 65,535 contributions in a cell, energies not parallel to the ids, and cells missing from the position table. Nulls in event_id, detector, energy and time are stored unchanged.
 
-`bench/chain/test_calo_cells_v2.py` tests the round trip and each refusal, 19 cases.
+`bench/chain/test_calo_cells_v2.py` holds 38 tests: round trips, including the largest cell id and particle ids 0 and 2^32-1, the reader options, and the refusals of writer, reader and position table.
 
 `read_calo_cells(path, positions)` returns the published table and needs only pyarrow and numpy.
 
@@ -32,11 +32,11 @@ The reference split by column comes from the per-column trial on the first chunk
 | calo_cells | 0.617 | 0.461 |
 | All tables | 1.308 | 1.152 |
 
-The DD4hep position is bit-identical to the published one for 99.45% of the cells. By detector the share is between 96.9% and 99.8%, lowest in the HCal endcaps. This job counted exact matches only; the position step now also records the size of the differences.
+The DD4hep position is bit-identical to the published one for 99.45% of the cells. By detector the share is between 96.9% and 99.8%, lowest in the HCal endcaps. This job counted exact matches only. The position step now also records the size of the differences, in steps of float32 values with -0 equal to +0.
 
-Writing the new layout takes 0.013 CPU seconds per event against 0.008 for the published write, and the transform 0.008. Reading it back takes 0.012.
+Writing the new layout takes 0.013 CPU seconds per event against 0.008 for the published write, and the transform 0.008. Reading it back takes 0.012, with the position table already in memory; loading the table is not included.
 
-The position table for the 36.8 million distinct cells in these 2,000 events is 179 MB. A cell id occurs on average 1.7 times in 2,000 events, so a table for the whole geometry will be larger. It is made once per geometry; its size for all cells is not yet known.
+The position table for the 36.8 million distinct cells in these 2,000 events is 179 MB. The script builds it from the cells it is given. A table for all cells of the geometry, which production would need so that later files find their cells, has not been made, and its size is not known. Adding cells to a table changes its hash, so a file can only be read with the table it was written with.
 
 ## Against the prediction
 
@@ -53,8 +53,10 @@ The prediction was posted on the pull request before the job.
 | all tables | 1.09 to 1.16 | 1.152 |
 | position table | 20 to 60 MB | 179 MB |
 
-The ids gained 2% in the trial on the first chunk. A look at five events showed ids of at most 13 bits and one contributor in 84% of the cells, which would leave little for gaps to remove; this job did not record those numbers. The position share and the table size were predicted from one event, which held too few cells.
+The ids gained 2% in the trial on the first chunk. Why the gaps gain so little was not measured: the job has no comparison with flat absolute ids. The position share and the table size were predicted from one event, which held too few cells.
 
 Applying the measured change of calo_cells to the files with window and drop gives about 1.10 MB per event. This is an estimate from two chunks without the window.
 
-The log of the job gives the code as 7ebfb39 with uncommitted changes. The job's own Slurm output file in the checkout caused the marker, and the snapshot of `bench` and `stack` that the job ran is the same as the commit, apart from Python caches. `wp8_job.sh` now ignores untracked files and saves the diff of tracked files with each job.
+The log of the job gives the code as 7ebfb39 with uncommitted changes. After the job, the snapshot of `bench` and `stack` it ran was compared with the commit: they differ only by Python cache folders (`63065583/snapshot_vs_7ebfb39.txt`). The marker counts untracked files, such as the job's own Slurm output in the checkout. `wp8_job.sh` now ignores untracked files for the marker and saves the diff of tracked files and the list of untracked ones with each job.
+
+The sizes above come from the writer at 7ebfb39. The current writer stores the same columns and values and adds the hash of the position table to the file metadata; its reader does not read files without that hash.

@@ -18,6 +18,7 @@ Position table: Parquet with cell_id (uint64, sorted, unique) and x, y, z (float
 import base64
 import hashlib
 import json
+import os
 import sys
 
 import numpy as np
@@ -27,10 +28,17 @@ import pyarrow.parquet as pq
 KEY = b"g5.calo_cells.schema"
 KEY_POS = b"g5.calo_cells.positions_sha256"
 POS = ("x", "y", "z")
-STORED = ("pos_dbits_x", "pos_dbits_y", "pos_dbits_z", "contrib_count", "contrib_id_gaps", "contrib_energy")
 U64, F32 = pa.uint64(), pa.float32()
-REQUIRED = {"cell_id": pa.list_(U64), "x": pa.list_(F32), "y": pa.list_(F32), "z": pa.list_(F32),
-            "contrib_particle_ids": pa.list_(pa.list_(U64)), "contrib_energies": pa.list_(pa.list_(F32))}
+# The published calo_cells schema: exactly these columns, in this order, with these types (32-bit list offsets).
+# Every type here has an exact Parquet representation.
+PUBLISHED = (("event_id", pa.uint32()), ("detector", pa.list_(pa.uint8())), ("cell_id", pa.list_(U64)), ("energy", pa.list_(F32)),
+             ("x", pa.list_(F32)), ("y", pa.list_(F32)), ("z", pa.list_(F32)), ("time", pa.list_(F32)),
+             ("contrib_particle_ids", pa.list_(pa.list_(U64))), ("contrib_energies", pa.list_(pa.list_(F32))))
+REQUIRED = dict(PUBLISHED)
+STORED_SCHEMA = (("event_id", pa.uint32()), ("detector", pa.list_(pa.uint8())), ("cell_id", pa.list_(U64)), ("energy", pa.list_(F32)),
+                 ("pos_dbits_x", pa.list_(pa.int32())), ("pos_dbits_y", pa.list_(pa.int32())), ("pos_dbits_z", pa.list_(pa.int32())),
+                 ("time", pa.list_(F32)), ("contrib_count", pa.list_(pa.uint16())), ("contrib_id_gaps", pa.list_(pa.uint32())),
+                 ("contrib_energy", pa.list_(F32)))
 
 
 class Unsupported(Exception):
@@ -38,12 +46,22 @@ class Unsupported(Exception):
 
 
 def _list(col):
-    a = col.combine_chunks() if isinstance(col, pa.ChunkedArray) else col
+    try:
+        a = col.combine_chunks() if isinstance(col, pa.ChunkedArray) else col
+    except (pa.ArrowInvalid, pa.ArrowCapacityError, OverflowError) as e:
+        raise Unsupported("column too large for one list array: %s" % e)
     if not pa.types.is_list(a.type):
         raise Unsupported("%s is not a list with 32-bit offsets" % a.type)
     if a.null_count:
         raise Unsupported("null lists")
     return a
+
+
+def _ordered(bits):
+    """float32 bit patterns -> integers in the order of the values, with -0 and +0 equal (finite values; NaN and inf map to
+    the ends and are counted in the last bin)."""
+    i = bits.view(np.int32).astype(np.int64)
+    return np.where(i < 0, -(i & 0x7FFFFFFF), i)
 
 
 def check_schema_cells(schema):
@@ -52,18 +70,17 @@ def check_schema_cells(schema):
 
 
 def check_schema(schema):
-    """Refuse every schema this layout cannot store exactly. Only the transformed columns are constrained; the others are
-    stored unchanged (nulls included)."""
-    for n, typ in REQUIRED.items():
-        if n not in schema.names:
-            raise Unsupported("no column %s" % n)
-        if not _same_type(schema.field(n).type, typ):
-            raise Unsupported("%s is %s, expected %s" % (n, schema.field(n).type, typ))
-    clash = [n for n in STORED if n in schema.names]
-    if clash:
-        raise Unsupported("columns with reserved names: %s" % clash)
-    if len(set(schema.names)) != len(schema.names):
+    """Refuse every schema other than the published calo_cells schema (column names, order and types; field names inside
+    lists and nullability flags may differ and are restored from the stored schema). Nulls in event_id, detector, energy
+    and time are stored unchanged; nulls in the transformed columns are refused later."""
+    names = list(schema.names)
+    if len(set(names)) != len(names):
         raise Unsupported("duplicate column names")
+    if names != [n for n, _ in PUBLISHED]:
+        raise Unsupported("columns %s, expected %s" % (names, [n for n, _ in PUBLISHED]))
+    for i, (n, typ) in enumerate(PUBLISHED):
+        if not _same_type(schema.field(i).type, typ):
+            raise Unsupported("%s is %s, expected %s" % (n, schema.field(i).type, typ))
 
 
 def _same_type(a, b):
@@ -88,24 +105,43 @@ def _values(a):
     return v
 
 
+class Positions(tuple):
+    """A validated position table: (ids, xyz, sha256). Made only by load_positions or Positions.make; the arrays are read-only,
+    so the hash stays the hash of the data."""
+    __slots__ = ()
+
+    @classmethod
+    def make(cls, ids, xyz):
+        ids = np.array(ids, dtype=np.uint64, copy=True)
+        xyz = np.array(xyz, dtype=np.float32, copy=True)
+        if ids.ndim != 1 or xyz.shape != (3, len(ids)):
+            raise Unsupported("position table: shapes %s and %s" % (ids.shape, xyz.shape))
+        if len(ids) == 0:
+            raise Unsupported("position table is empty")
+        if np.any(ids[1:] <= ids[:-1]):
+            raise Unsupported("position table ids not sorted and unique")
+        ids.setflags(write=False)
+        xyz.setflags(write=False)
+        return tuple.__new__(cls, (ids, xyz, hashlib.sha256(ids.tobytes() + xyz.tobytes()).hexdigest()))
+
+
+def _positions(pos):
+    if not isinstance(pos, Positions):
+        raise Unsupported("positions must come from load_positions or Positions.make")
+    return pos
+
+
 def load_positions(path):
-    """(ids, xyz, sha256) of a position table: cell_id uint64 sorted and unique, x, y, z float32, no nulls."""
+    """Positions of a table file: cell_id uint64 sorted and unique, x, y, z float32, no nulls."""
     p = pq.read_table(path)
     for n, typ in (("cell_id", U64), ("x", F32), ("y", F32), ("z", F32)):
         if n not in p.schema.names or not p.schema.field(n).type.equals(typ) or p[n].null_count:
             raise Unsupported("position table: %s missing, of another type or with nulls" % n)
-    ids = p["cell_id"].to_numpy()
-    if len(ids) == 0:
-        raise Unsupported("position table is empty")
-    if np.any(ids[1:] <= ids[:-1]):
-        raise Unsupported("position table ids not sorted and unique")
-    xyz = np.stack([p[k].to_numpy() for k in POS])
-    h = hashlib.sha256(ids.tobytes() + xyz.tobytes()).hexdigest()
-    return ids, xyz, h
+    return Positions.make(p["cell_id"].to_numpy(), np.stack([p[k].to_numpy() for k in POS]))
 
 
 def _lookup(pos, cid):
-    ids, xyz = pos[0], pos[1]
+    ids, xyz = _positions(pos)[0], pos[1]
     i = np.searchsorted(ids, cid)
     i[i >= len(ids)] = 0
     if not np.array_equal(ids[i], cid):
@@ -116,6 +152,7 @@ def _lookup(pos, cid):
 def to_v2(t, pos):
     """Published calo_cells table -> stored table. Refuses (Unsupported) what it cannot store exactly."""
     check_schema(t.schema)
+    pos = _positions(pos)
     cells = _list(t["cell_id"])
     co = _offsets(cells)
     cid = _values(cells).to_numpy()
@@ -186,12 +223,16 @@ def _schema(meta):
 
 def from_v2(s, pos):
     """Stored table -> published calo_cells table, with the published schema and metadata."""
+    pos = _positions(pos)
     meta = s.schema.metadata or {}
     if KEY not in meta or KEY_POS not in meta:
         raise Unsupported("not a stored calo_cells file")
     if meta[KEY_POS].decode() != pos[2]:
         raise Unsupported("the file was written with another position table (sha256 %s)" % meta[KEY_POS].decode())
     sch = _schema(meta)
+    check_schema(sch)
+    if s.schema.names != [n for n, _ in STORED_SCHEMA] or not all(_same_type(s.schema.field(n).type, typ) for n, typ in STORED_SCHEMA):
+        raise Unsupported("stored columns are not those of this layout: %s" % s.schema)
     cells = _list(s["cell_id"])
     co = _offsets(cells)
     cid = _values(cells).to_numpy()
@@ -228,9 +269,12 @@ def from_v2(s, pos):
 
 
 def read_calo_cells(path, positions, columns=None):
-    """Read a stored calo_cells file and return the published table (all columns, or those in `columns`)."""
-    pos = positions if isinstance(positions, tuple) else load_positions(positions)
-    t = from_v2(pq.read_table(path), pos)
+    """Read one stored calo_cells file and return the published table (all columns, or those in `columns`). Directories and
+    datasets are refused, so that each file is checked against the position table it was written with."""
+    pos = positions if isinstance(positions, Positions) else load_positions(positions)
+    if not os.path.isfile(path):
+        raise Unsupported("read_calo_cells reads one file: %s" % path)
+    t = from_v2(pq.ParquetFile(path).read(), pos)
     return t if columns is None else t.select(columns)
 
 
@@ -271,7 +315,7 @@ def main():
     dt = time.time() - t0
     pq.write_table(pa.table({"cell_id": pa.array(u), "x": xyz[0], "y": xyz[1], "z": xyz[2]}), a.o, compression="zstd", compression_level=9)
     stats = dict(cells=int(len(allid)), unique_cells=int(len(u)), dd4hep_s=dt, table_bytes=__import__("os").path.getsize(a.o), detectors={})
-    pos = (u, xyz, "")
+    pos = Positions.make(u, xyz)
     ulp = {}
     for f in a.files:
         t = pq.read_table(f, columns=["cell_id", "detector", "x", "y", "z"])
@@ -282,7 +326,7 @@ def main():
         for k, n in enumerate(POS):
             got = _values(_list(t[n])).to_numpy().view(np.uint32)
             same &= got == ref[k]
-            d = np.abs(got.view(np.int32).astype(np.int64) - ref[k].view(np.int32).astype(np.int64))
+            d = np.abs(_ordered(got) - _ordered(ref[k]))
             for v, c in zip(*np.unique(np.minimum(d, 1000), return_counts=True)):
                 ulp[int(v)] = ulp.get(int(v), 0) + int(c)
         for d in np.unique(dd):

@@ -28,6 +28,7 @@ def postab(ids, xyz, name="pos.parquet"):
 
 
 IDS = np.unique(r.integers(0, 2 ** 63 - 1, 600, dtype=np.int64).astype(np.uint64) * np.uint64(2))[:500]
+IDS[-1] = np.uint64(2 ** 64 - 1)                                  # the largest cell id
 XYZ = r.normal(0, 1000, (3, 500)).astype(np.float32)
 XYZ[0, :5] = 0.0
 POS = v2.load_positions(postab(IDS, XYZ))
@@ -43,6 +44,8 @@ def published(nev=20, gaps_max=5000):
         if n:
             p[0, 0] = -0.0
         con = [np.sort(r.choice(gaps_max, int(r.integers(0, 4)), replace=False)).astype(np.uint64) for _ in range(n)]
+        if n and gaps_max >= 2 ** 32 - 1:
+            con[-1] = np.array([0, 2 ** 32 - 1], np.uint64)      # the smallest and the largest particle id
         en = [r.random(len(x)).astype(np.float32) for x in con]
         if n and len(en[0]):
             en[0][0] = np.nan
@@ -99,20 +102,47 @@ def check(name, ok, info=""):
 t = published()
 check("round trip: random events", same(t, roundtrip(t)))
 check("round trip: no events", same(t.slice(0, 0), roundtrip(t.slice(0, 0))))
-t2 = published(gaps_max=2 ** 32 - 1)
+t2 = published(gaps_max=2 ** 32)
 check("round trip: ids up to 2^32-1", same(t2, roundtrip(t2)), "max id %d" % max(max((max(c) for c in ev if len(c)), default=0) for ev in t2["contrib_particle_ids"].to_pylist()))
-check("reader returns selected columns", roundtrip(t).select(["x"]).num_columns == 1)
+s0 = v2.to_v2(t, POS); p0 = os.path.join(D, "one.parquet"); pq.write_table(s0, p0)
+check("reader: columns=['x', 'energy']", v2.read_calo_cells(p0, POS, columns=["x", "energy"]).schema.names == ["x", "energy"])
+check("reader: columns=[]", v2.read_calo_cells(p0, POS, columns=[]).num_columns == 0)
+check("reader: position table given as a path", same(t, v2.read_calo_cells(p0, os.path.join(D, "pos.parquet"))))
+one = lambda ids, en=None: pa.table({"event_id": pa.array([0], type=pa.uint32()), "detector": pa.array([[9]], type=pa.list_(pa.uint8())),
+                                     "cell_id": pa.array([[IDS[0]]], type=pa.list_(U64)), "energy": pa.array([[1.0]], type=pa.list_(F32)),
+                                     "x": pa.array([[XYZ[0, 0]]], type=pa.list_(F32)),
+                                     "y": pa.array([[XYZ[1, 0]]], type=pa.list_(F32)), "z": pa.array([[XYZ[2, 0]]], type=pa.list_(F32)),
+                                     "time": pa.array([[1.0]], type=pa.list_(F32)),
+                                     "contrib_particle_ids": pa.array([[ids]], type=pa.list_(pa.list_(U64))),
+                                     "contrib_energies": pa.array([[en if en is not None else [1.0] * len(ids)]], type=pa.list_(pa.list_(F32)))})
+def via_parquet(x):
+    b = pa.BufferOutputStream(); pq.write_table(x, b); return pq.read_table(pa.BufferReader(b.getvalue()))
+
+
+o1 = via_parquet(one([5, 9]))
+check("round trip: one cell", same(o1, roundtrip(o1)))
 n = t.num_rows
 check("refused: float64 positions", refused(swap(t, "x", pa.array([[1 + 2 ** -30]] * n, type=pa.list_(pa.float64())))) is not None)
 check("refused: float64 particle ids", refused(swap(t, "contrib_particle_ids", pa.array([[[1.5]]] * n, type=pa.list_(pa.list_(pa.float64()))))) is not None)
 check("refused: float64 cell ids", refused(swap(t, "cell_id", pa.array([[float(IDS[0]) + 0.5]] * n, type=pa.list_(pa.float64())))) is not None)
 check("refused: large_list positions", refused(swap(t, "x", t["x"].cast(pa.large_list(F32)))) is not None)
 check("refused: reserved name present", refused(t.append_column("pos_dbits_x", pa.array([[0]] * n, type=pa.list_(pa.int32())))) is not None)
+ms = (2 ** 32) * 86_400_000
+check("refused: an extra Date64 column", refused(one([5]).append_column("extra_date", pa.array([ms], type=pa.int64()).view(pa.date64()))) is not None)
+check("refused: x twice (Unsupported, not KeyError)", refused(one([5]).append_column("x", one([5])["x"])) is not None)
+check("refused: a column missing", refused(one([5]).drop_columns(["time"])) is not None)
+check("refused: columns in another order", refused(one([5]).select(["detector", "event_id"] + one([5]).schema.names[2:])) is not None)
+check("refused: energy as float64", refused(swap(one([5]), "energy", pa.array([[1.0]], type=pa.list_(pa.float64())))) is not None)
+check("refused: more than 65535 contributions", refused(one(list(range(1, 65538)))) is not None)
+check("refused: null inside the contribution lists", refused(swap(one([5]), "contrib_particle_ids", pa.array([[None]], type=pa.list_(pa.list_(U64))))) is not None)
+check("refused: null particle id", refused(swap(one([5]), "contrib_particle_ids", pa.array([[[None]]], type=pa.list_(pa.list_(U64))))) is not None)
+check("refused: a plain tuple as positions", refused(t, (POS[0], POS[1], POS[2])) is not None)
+try:
+    POS[1][0, 0] = 2.0; ok = False
+except ValueError:
+    ok = True
+check("positions cannot be changed after loading", ok)
 check("refused: null in a position list", refused(swap(t, "y", pa.array([None] + [[]] * (n - 1), type=pa.list_(F32)))) is not None)
-one = lambda ids, en=None: pa.table({"cell_id": pa.array([[IDS[0]]], type=pa.list_(U64)), "x": pa.array([[XYZ[0, 0]]], type=pa.list_(F32)),
-                                     "y": pa.array([[XYZ[1, 0]]], type=pa.list_(F32)), "z": pa.array([[XYZ[2, 0]]], type=pa.list_(F32)),
-                                     "contrib_particle_ids": pa.array([[ids]], type=pa.list_(pa.list_(U64))),
-                                     "contrib_energies": pa.array([[en or [1.0] * len(ids)]], type=pa.list_(pa.list_(F32)))})
 check("refused: particle id above 32 bits", refused(one([2 ** 40])) is not None)
 check("refused: ids not rising in a cell", refused(one([5, 3])) is not None)
 check("refused: equal ids in a cell", refused(one([5, 5])) is not None)
@@ -126,6 +156,29 @@ try:
 except v2.Unsupported:
     ok = True
 check("reader refuses another position table", ok)
+pa_ = os.path.join(D, "dir"); os.makedirs(pa_, exist_ok=True); pq.write_table(s, os.path.join(pa_, "a.parquet"))
+try:
+    v2.read_calo_cells(pa_, POS); ok = False
+except v2.Unsupported:
+    ok = True
+check("reader refuses a directory", ok)
+bad = s.set_column(s.schema.get_field_index("contrib_count"), "contrib_count", s["contrib_count"].cast(pa.list_(pa.uint32())))
+try:
+    v2.from_v2(bad, POS); ok = False
+except v2.Unsupported:
+    ok = True
+check("reader refuses a stored column of another type", ok)
+ob = lambda x: v2._ordered(np.array([x], np.float32).view(np.uint32))[0]
+check("ordered bits: -0 and +0 equal, subnormals two steps apart", ob(-0.0) == ob(0.0) and ob(1e-45) - ob(-1e-45) == 2 and ob(np.nextafter(np.float32(1), np.float32(2))) - ob(1.0) == 1)
+for name, f in (("cell_id as int64", lambda: pa.table({"cell_id": pa.array([1], pa.int64()), "x": pa.array([0.0], F32), "y": pa.array([0.0], F32), "z": pa.array([0.0], F32)})),
+                ("x as float64", lambda: pa.table({"cell_id": pa.array([1], U64), "x": pa.array([0.0], pa.float64()), "y": pa.array([0.0], F32), "z": pa.array([0.0], F32)})),
+                ("null in z", lambda: pa.table({"cell_id": pa.array([1], U64), "x": pa.array([0.0], F32), "y": pa.array([0.0], F32), "z": pa.array([None], F32)}))):
+    pq.write_table(f(), os.path.join(D, "p5.parquet"))
+    try:
+        v2.load_positions(os.path.join(D, "p5.parquet")); ok = False
+    except v2.Unsupported:
+        ok = True
+    check("position table refused: " + name, ok)
 for name, ids in (("empty", np.zeros(0, np.uint64)), ("not sorted near 2^53", np.array([2 ** 53 + 1, 2 ** 53], np.uint64)), ("repeated id", np.array([4, 4], np.uint64))):
     try:
         v2.load_positions(postab(ids, np.zeros((3, len(ids)), np.float32), "p4.parquet")); ok = False

@@ -84,7 +84,7 @@ def main():
     if out == src or out.startswith(src + os.sep) or src.startswith(out + os.sep):
         sys.exit("output and input overlap")
     res = os.path.realpath(a.result)
-    if res == src or res.startswith(src + os.sep) or res == os.path.realpath(a.positions):
+    if res == src or res.startswith(src + os.sep) or res.startswith(out + os.sep) or res == os.path.realpath(a.positions):
         sys.exit("result path inside the input or on the position table")
     files = sorted(glob.glob(os.path.join(src, "*.parquet")))
     rows = [pq.ParquetFile(f).metadata.num_rows for f in files]
