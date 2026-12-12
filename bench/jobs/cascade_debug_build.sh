@@ -36,7 +36,7 @@ for f in sorted(glob.glob(os.path.join(old, "libG4*.so"))):
         h = []
         for lib in (f, g):
             with tempfile.NamedTemporaryFile() as t:
-                r = subprocess.run(["objcopy", "-O", "binary", "--only-section=" + sec, lib, t.name], capture_output=True)
+                r = subprocess.run(["objcopy", "-O", "binary", "--only-section=" + sec, lib, t.name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 h.append(hashlib.sha256(open(t.name, "rb").read()).hexdigest() if r.returncode == 0 else "missing")
         same = h[0] == h[1]
         bad += not same and sec != ".eh_frame"
