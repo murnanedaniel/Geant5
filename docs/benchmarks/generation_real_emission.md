@@ -82,7 +82,7 @@ Changes we take over:
 - Every definition of a wavefunction gets its own number, so a slot that is overwritten is never read as its earlier content. Calls whose output slot is also an input are refused.
 - The table is marked invalid at the start of every point, with an explicit flag, never by relying on zeroed memory.
 - HELAS objects, flags and the order of all sums stay as they are. No link-time optimisation.
-- A shadow build computes every reused current again and compares all its components bit for bit, together with the result per helicity, the kept and copied helicities and the final weight.
+- A shadow build computes every reused current again and compares all its components bit for bit, together with the result per helicity, the kept and copied helicities and the final weight. The build compares the currents and the final weight only, see [All six routines](#all-six-routines-of-p0_gg_ttxgg).
 - The number of helicities that survive the filter is measured. The bound assumes all 128.
 
 The review also corrected the bound of B (the 480 currents above) and lowered the expectation for A: the 20% bound leaves almost no room for the bookkeeping.
@@ -128,11 +128,13 @@ Job 63059538 ran the unchanged replay and the replay with prototype A alternatel
 
 ### Surviving helicities
 
-A build that counts the calls of the helicity routine of `matrix_1.f` gives about 64 calls per point after the first one, in two of the channels. So about half of the 128 helicity combinations survive the filter of MadGraph, and the bound above, which assumed all 128, is too high for the share of reused currents. The measured saving already includes this.
+A build that counts the calls of the helicity routine of `matrix_1.f` (one added line in the cache build) gives 63 to 65 calls per point that uses this routine, in all five channels (`proto/helicity_count.txt`). So about half of the 128 helicity combinations survive the filter of MadGraph, and the bound above, which assumed all 128, is too high for the share of reused currents. The measured saving already includes this.
 
 ### All six routines of `P0_gg_ttxgg`
 
-With all six real-emission routines rewritten, the shadow build reused 107,528,863 currents over the 10,000 points, and none differed from a new computation in any component (`proto6/shadow6.txt`). All 10,000 results are identical to the recorded ones, in the shadow build and in the build with the tables alone.
+With all six real-emission routines rewritten, the shadow build reused 107,528,863 currents over the 10,000 points, and none differed from a new computation in any component (`proto6/shadow6.txt`). All 10,000 results are identical to the recorded ones, in the shadow build and in the build with the tables alone (`proto6/cache6.txt`). The replay programs are `replay_rep.f` and `replay_rep6.f`, built with `build_proto.sh` and `build_proto6.sh`.
+
+The shadow build compares every component of every reused current and the final weight of every point. It doesn't compare the result per helicity or the kept and copied helicities separately, as the review asked; identical final weights for all points are what we checked. The identity holds for the tested inputs: the rewriter refuses the call forms it knows to be unsafe, but it skips calls it doesn't recognise, for example in lower case, without a check.
 
 `apply_helreuse.py` applies the rewrite to every real-emission file of a process. The script accepts all 138 such files of the 28 subprocesses of the golden process. Only the routines of `P0_gg_ttxgg` were checked with recorded points; the comparison of event files covers the others.
 
@@ -161,6 +163,6 @@ Job 63062404 ran the plan on two nodes (`official/`):
 | without A, second | nid005571 | 244,479 | 1,547 s | 6.33 | 1.299 |
 
 - Each pair with the same seeds wrote the same number of merged events, as predicted.
-- With A the node time per merged event is 0.966 and 0.967 times that without it, a mean saving of 3.4%. We predicted 2 to 5%, best guess 3.5%.
+- With A the wall time of the pack is 0.9670 and 0.9674 times that without it, a mean saving of 3.3%. With the rounded node-ms of the table it would be 3.4%. We predicted 2 to 5%, best guess 3.5%.
 - The two nodes agree within 0.1%.
 - These packs use 3.5.17 with grids at accuracy 0.003. Applied to the official 23.5 node-ms the same share would be about 0.8 node-ms, but the official process (3.5.9, production grids) wasn't measured with A.
