@@ -20,14 +20,21 @@ set -o pipefail
 res="${1:?result dir}"; mkdir -p "$res"; dry=""; [ "${G5_DRYRUN:-0}" != 1 ] || dry=1
 if [ -z "$dry" ] && [ -n "${SLURM_JOB_ID:-}" ]; then
     need="${G5_PROBE_NEED:-$([ -n "${G5_PROBE_REF:-}" ] && echo 22 || echo 24)}"
-    left="$(squeue -h -j "$SLURM_JOB_ID" -o %L)"
-    python3 - "$left" "$need" <<'P' || { echo "time left $left, below the $need min this probe needs; resubmit with a longer -t"; exit 1; }
-import sys
-t = sys.argv[1]; d, _, t = t.rpartition("-"); p = [int(x) for x in t.split(":")]
-while len(p) < 3:
-    p.insert(0, 0)
-mins = (int(d or 0) * 24 + p[0]) * 60 + p[1] + p[2] / 60
-print("time left %.1f min, needed %s" % (mins, sys.argv[2])); sys.exit(mins < float(sys.argv[2]))
+    left="$(squeue -h -j "$SLURM_JOB_ID" -o %L)" || { echo "squeue failed for job $SLURM_JOB_ID"; exit 1; }
+    python3 - "$left" "$need" <<'P' || { echo "time left '$left', below the $need min this probe needs or not readable; resubmit with a longer -t"; exit 1; }
+import math, re, sys
+t, need = sys.argv[1].strip(), float(sys.argv[2])
+if not math.isfinite(need) or need <= 0:
+    sys.exit("G5_PROBE_NEED must be a positive number of minutes")
+if t == "UNLIMITED":
+    sys.exit(0)
+m = re.fullmatch(r"(?:(\d+)-)?(?:(\d+):)?(?:(\d+):)?(\d+)", t)
+if not m:
+    sys.exit("time left not readable: %r" % t)
+d, a, b, sec = m.groups()
+h, mi = (int(a), int(b)) if b is not None else (0, int(a or 0))
+mins = (int(d or 0) * 24 + h) * 60 + mi + int(sec) / 60
+print("time left %.1f min, needed %g" % (mins, need)); sys.exit(mins < need)
 P
 fi
 if [ -z "$dry" ]; then
