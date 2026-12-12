@@ -24,21 +24,34 @@ PROC = {2002: "eIoni", 2003: "eBrem", 2005: "annihil", 2010: "msc", 2012: "phot"
 
 
 def detector(name):
-    m = re.match(r"(ECal|HCal)(Barrel|Endcap)", name)
-    return m.group(1) if m else "other"
+    m = re.search(r"ECal|HCal", name)   # ECalBarrelRegion ... and the plate regions G5AbsorberECal, G5AbsorberHCal
+    return m.group(0) if m else "other"
 
 
-def quantiles(x, qs=(0.5, 0.9, 0.99, 0.999)):
-    return {"mean": round(float(x.mean()), 3), **{"q%g" % (100 * q): float(np.quantile(x, q)) for q in qs}, "max": int(x.max())} if len(x) else {}
+def quantiles(h, qs=(0.5, 0.9, 0.99, 0.999)):
+    """quantiles of a histogram of integers (bincount)"""
+    h = np.asarray(h, float); n = h.sum()
+    if not n: return {}
+    c = np.cumsum(h); v = np.arange(len(h))
+    return {"mean": round(float((v * h).sum() / n), 3), **{"q%g" % (100 * q): int(np.searchsorted(c, q * n)) for q in qs}, "max": int(v[h > 0].max())}
+
+
+def hadd(acc, key, x):
+    b = np.bincount(np.clip(x, 0, None).astype(np.int64))
+    a = acc.get(key)
+    if a is None: acc[key] = b
+    else:
+        if len(b) > len(a): a = np.pad(a, (0, len(b) - len(a)))
+        a[:len(b)] += b; acc[key] = a
 
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("dir"); ap.add_argument("-o"); a = ap.parse_args()
     tot = {"events": 0, "steps": {}, "roots": {}, "processes": {}}
-    draws_all, planes_all, sec_all, per_root, per_event = {}, [], [], [], []
+    H, per_event = {}, []
     for sf in sorted(glob.glob(os.path.join(a.dir, "steps_*.bin"))):
         key = sf[len(os.path.join(a.dir, "steps_")):-4]
-        S = np.fromfile(sf, STEP); T = np.fromfile(os.path.join(a.dir, "tracks_%s.bin" % key), TRACK)
+        S = np.memmap(sf, STEP, mode="r"); T = np.fromfile(os.path.join(a.dir, "tracks_%s.bin" % key), TRACK)
         names = {}
         for line in open(os.path.join(a.dir, "names_%s.txt" % key)):
             w = line.split(); names[int(w[1])] = (w[2], w[3], w[4] if len(w) > 4 else "")
@@ -59,14 +72,14 @@ def main():
                 elif k == 0: root[tr] = root.get(int(r["parent"]), -1)
             for k, name in ((0, "born_from_calo_em"), (1, "roots_born"), (2, "roots_entered"), (4, "reentered")):
                 n = int((starts["kind"] == k).sum()); row[name] = n; tot["roots"][name] = tot["roots"].get(name, 0) + n
-            rid = np.array([root.get(int(x), -1) for x in s["track"]])
+            tr = np.asarray(s["track"]); ut, inv = np.unique(tr, return_inverse=True)
+            rid = np.array([root.get(int(x), -1) for x in ut])[inv]
             row["steps_without_root"] = int((rid < 0).sum())
-            _, c = np.unique(rid[rid >= 0], return_counts=True); per_root.append(c)
+            _, c = np.unique(rid[rid >= 0], return_counts=True); hadd(H, "root", c)
             per_event.append(row)
             for pdg, pn in PART.items():
-                m = s["pdg"] == pdg
-                draws_all.setdefault(pn, []).append(s["draws"][m])
-            planes_all.append(s["planes"][s["pdg"] == 22]); sec_all.append(s["nsec"])
+                hadd(H, pn, s["draws"][s["pdg"] == pdg])
+            hadd(H, "planes", s["planes"][s["pdg"] == 22]); hadd(H, "nsec", s["nsec"])
             pr, pc = np.unique(s["process"], return_counts=True)
             for p, c in zip(pr, pc):
                 nm = PROC.get(int(p), str(int(p))); tot["processes"][nm] = tot["processes"].get(nm, 0) + int(c)
@@ -76,10 +89,10 @@ def main():
            "steps_per_event_total": round(sum(tot["steps"].values()) / E),
            "tracks_per_event": {k: round(v / E) for k, v in tot["roots"].items()},
            "process_share": {k: round(v / sum(tot["processes"].values()), 4) for k, v in sorted(tot["processes"].items(), key=lambda x: -x[1])},
-           "draws_per_step": {k: quantiles(np.concatenate(v)) for k, v in draws_all.items()},
-           "planes_walked_before_a_photon_step": quantiles(np.concatenate(planes_all)),
-           "secondaries_per_step": quantiles(np.concatenate(sec_all)),
-           "steps_per_root": quantiles(np.concatenate(per_root)),
+           "draws_per_step": {pn: quantiles(H[pn]) for pn in PART.values() if pn in H},
+           "planes_walked_before_a_photon_step": quantiles(H["planes"]),
+           "secondaries_per_step": quantiles(H["nsec"]),
+           "steps_per_root": quantiles(H["root"]),
            "per_event": per_event}
     print(json.dumps({k: v for k, v in out.items() if k != "per_event"}, indent=1))
     if a.o: json.dump(out, open(a.o, "w"), indent=1)

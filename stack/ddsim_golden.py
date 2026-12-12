@@ -491,7 +491,9 @@ def build(a):
     if a.step_dump:
         sim.action.step = ("G5StepDumpAction/G5StepDump", {"Prefix": a.step_dump})
     if a.step_record:
-        props = {"Prefix": a.step_record, "Regions": ["ECalBarrelRegion", "ECalEndcapRegion", "HCalBarrelRegion", "HCalEndcapRegion"]}
+        # --em-settings moves the absorber plates into regions of their own (Geant5EmSettings.cpp): those are calorimeter too
+        props = {"Prefix": a.step_record, "Regions": ["ECalBarrelRegion", "ECalEndcapRegion", "HCalBarrelRegion", "HCalEndcapRegion",
+                                                      "G5AbsorberECal", "G5AbsorberHCal"]}
         sim.action.track = ("G5StepRecordTrackAction/G5StepRecordTrack", props)
         sim.action.step = ("G5StepRecordStepAction/G5StepRecordStep", props)
     if a.em_stop:
