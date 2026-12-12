@@ -210,6 +210,19 @@ def restride():
     p0 = POS[1]
     p0.strides = (0, 4)
 check("positions: changing strides of one view leaves the table", (restride() or True) and POS[1].strides == (4 * len(IDS), 4) and np.array_equal(POS[1], XYZ))
+check("round trip: list fields named item, not read through Parquet", same(one([5, 9]), roundtrip(one([5, 9]))))
+ext = one([5]); ext = ext.set_column(0, ext.schema.field(0).with_metadata({b"ARROW:extension:name": b"arrow.uuid"}), ext[0])
+check("writer refuses: extension metadata on a field", refused(ext) is not None)
+inner = one([5]); fi = inner.schema.field("energy")
+inner = inner.set_column(3, fi.with_type(pa.list_(fi.type.value_field.with_metadata({b"k": b"v"}))), inner["energy"])
+check("writer refuses: metadata on a list element field", refused(inner) is not None)
+big = one([5]).replace_schema_metadata({b"k": b"x" * (1 << 20)})
+bs = pa.BufferOutputStream()
+with pa.ipc.new_stream(bs, big.schema):
+    pass
+import base64
+sbig = s1.replace_schema_metadata({**s1.schema.metadata, v2.KEY: base64.b64encode(bs.getvalue().to_pybytes())})
+check("reader refuses: encoded schema above the limit", raises(lambda: v2.from_v2(sbig, POS)))
 check("reader: two one-cell events unchanged", same(two, v2.from_v2(s2, POS)))
 ob = lambda x: v2._ordered(np.array([x], np.float32).view(np.uint32))[0]
 check("ordered bits: -0 and +0 equal, subnormals two steps apart", ob(-0.0) == ob(0.0) and ob(1e-45) - ob(-1e-45) == 2 and ob(np.nextafter(np.float32(1), np.float32(2))) - ob(1.0) == 1)

@@ -90,6 +90,13 @@ def check_schema(schema):
     for i, (n, typ) in enumerate(PUBLISHED):
         if not _same_type(schema.field(i).type, typ):
             raise Unsupported("%s is %s, expected %s" % (n, schema.field(i).type, typ))
+        fl = schema.field(i)
+        while True:                      # field metadata (such as Arrow extension types) is refused at every list level
+            if fl.metadata:
+                raise Unsupported("%s has field metadata %s" % (n, fl.metadata))
+            if not pa.types.is_list(fl.type):
+                break
+            fl = fl.type.value_field
 
 
 def _same_type(a, b):
@@ -266,6 +273,8 @@ def from_v2(s, pos):
         raise Unsupported("not a stored calo_cells file")
     if meta[KEY_POS].decode() != pos[2]:
         raise Unsupported("the file was written with another position table (sha256 %s)" % meta[KEY_POS].decode())
+    if len(meta[KEY]) > MAX_SCHEMA:
+        raise Unsupported("encoded published schema above %d bytes" % MAX_SCHEMA)
     sch = _schema(meta)
     check_schema(sch)
     if s.schema.names != [n for n, _ in STORED_SCHEMA] or not all(_same_type(s.schema.field(n).type, typ) for n, typ in STORED_SCHEMA):
@@ -312,7 +321,7 @@ def from_v2(s, pos):
             inner = pa.ListArray.from_arrays(pa.array(io.astype(np.int32)), v, type=f.type.value_type)
             cols.append(pa.ListArray.from_arrays(pa.array(co.astype(np.int32)), inner, type=f.type))
         else:
-            cols.append(s[n])
+            cols.append(s[n].cast(f.type))       # same leaf type (checked above); restores list field names and nullability
     return pa.Table.from_arrays(cols, schema=sch)
 
 
