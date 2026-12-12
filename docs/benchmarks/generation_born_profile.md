@@ -83,8 +83,16 @@ The shares agree within 1.6 points. The Born task group is 49.9% of the samples 
 
 - The Born matrix element and the colour-linked Born hold nearly all of the group. Both are above the predicted range,
   and the counterterm arithmetic is far below it: the counterterm tasks are mostly calls of these two routines.
-- By task, the Born matrix element is 25.4% under `Nbody_prefactor` (the multichannel weights), 3.2% under
-  MCsubtraction, 1.8% under Integrated_CT, 1.4% under Counter_terms and 0.3% under Born.
+- Most of the Born matrix element runs under `Nbody_prefactor`, the multichannel weights:
+
+| Task calling the Born matrix element | Share of samples |
+|---|---|
+| Nbody_prefactor | 25.4% |
+| MCsubtraction | 3.2% |
+| Integrated_CT | 1.8% |
+| Counter_terms | 1.4% |
+| Born | 0.3% |
+
 - The colour-linked Born is 3.2 node-ms here against 2.7 of CPU time in job 63077993. That job timed every call with
   `CPU_TIME`, on the build without four helicities per call and in runs of 500 events; this window is the middle of
   runs of 2,000.
