@@ -1,0 +1,21 @@
+[09:26:59 nid004506] plugin built: 0 objects without a profile, 482 mismatch warnings
+[09:26:59 nid004506] pool O: 16 x 16 x 1024
+[09:27:10 nid004507] plugin built: 0 objects without a profile, 482 mismatch warnings
+[09:27:10 nid004507] pool X: 16 x 16 x 1024
+[09:34:18 nid004507] X: checks passed in 16 workers
+[09:34:20 nid004507] X node_ms=25.58 loop=23.25 cpu_s=5.8590 rss_gb=37.8
+[09:34:20 nid004507] pool O: 16 x 16 x 1024
+[09:50:33 nid004506] O: checks passed in 16 workers
+[09:50:36 nid004506] O node_ms=85.26 loop=81.97 cpu_s=20.7110 rss_gb=75.0
+[09:50:36 nid004506] pool X: 16 x 16 x 1024
+[09:57:45 nid004506] X: checks passed in 16 workers
+[09:57:48 nid004506] X node_ms=25.35 loop=22.99 cpu_s=5.7870 rss_gb=37.8
+[09:57:49 nid004506] pool P: 16 x 16 x 128
+[09:57:56 nid004507] O: checks passed in 16 workers
+[09:57:58 nid004507] O node_ms=85.39 loop=82.79 cpu_s=20.9060 rss_gb=74.7
+[09:59:23 nid004507] C: em-stop check passed in 4 profiled workers; event cycle 902.8 s over 256 events; stepping 95.4% of it; calorimeter hadronic (non-EM particles in ECal and HCal) 65.0% of the cycle
+[09:59:23 nid004507] done
+[09:59:32 nid004506] P: checks passed in 16 workers
+[09:59:33 nid004506] P node_ms=41.11 loop=23.55 cpu_s=5.4740 rss_gb=35.3
+[09:59:46 nid004506] P: 96240964 bytes, window 178876.887125,178923.172201; samples 2201988, unassigned 4.2%
+[09:59:46 nid004506] done
