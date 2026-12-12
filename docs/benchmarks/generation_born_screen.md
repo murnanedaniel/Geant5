@@ -118,3 +118,37 @@ may also fall by
 | Generation, from 18.5 node-ms per event | 17.8 | 17.0 | 16.5 |
 
 All 48 LHE files should be identical between `hv` and `bv`. Expected cost about 2.8 node-hours of the 4 allowed.
+
+## Official layout: result
+
+Job 63085604 used 3.10 node-hours on two nodes (`results/generation-born-screen-2026-12-12/official/`). All 96 runs
+succeeded.
+
+| Node | Build | Order | Merged events | Wall, s | node-ms per merged event | CPU s per merged event |
+|---|---|---|---|---|---|---|
+| 0 | A and four helicities per call (`hv`) | first | 111,233 | 2,146 | 19.29 | 4.049 |
+| 0 | `hv` and the Born screen (`bv`) | second | 111,233 | 2,002 | 17.99 | 3.752 |
+| 1 | `hv` and the Born screen (`bv`) | first | 111,029 | 2,093 | 18.85 | 3.878 |
+| 1 | A and four helicities per call (`hv`) | second | 111,029 | 2,349 | 21.15 | 4.172 |
+
+- With the change the wall time of the pack is 0.933 and 0.891 times that without it, a mean of 0.912. The prediction
+  was 0.92, with a range of 0.89 to 0.96.
+- The two nodes differ by 4.2 percentage points, more than the 0.6 of job 63078822. On both nodes the second pack is
+  the slower one relative to the first, so the order adds to the spread; the mean of the two orders removes it to first order.
+  The CPU time per event agrees better: 0.927 and 0.930.
+- All 48 LHE files are identical between the two builds (`lhe_compare.txt`).
+- Applied to the official 18.5 node-ms per event, generation becomes 16.9, a saving of 1.6 node-ms, inside the
+  predicted range. The whole chain goes from 114.4 to 112.8.
+
+Clock and power, sampled every 30 s without the first and last 2 minutes of each pack (`power_summary.txt`):
+
+| Node | Build | Mean core clock, MHz | Node power, W | Node energy of the pack, kJ |
+|---|---|---|---|---|
+| 0 | `hv` | 2,531 | 726 | 1,540 |
+| 0 | `bv` | 2,490 | 722 | 1,414 |
+| 1 | `bv` | 2,467 | 718 | 1,495 |
+| 1 | `hv` | 2,501 | 702 | 1,640 |
+
+With the change the core clock is 1.4% to 1.6% lower; the node power is about the same, and the energy per pack falls
+with the wall time. The energy is the difference of the node energy counter over the pack, scaled to its wall time.
+The run JSONs carry the commit with `-dirty`, because the job writes its results into the work tree.
