@@ -73,8 +73,9 @@ Step comparisons alone cannot establish downstream agreement. Require the same i
 The programs are in `bench/gpu/exact`. The observer build uses the source of the pinned benchmark plugin
 (0386e72) with probes in the lean electron manager and the slab walk. The control uses the original binary.
 Both use PGO3 with the drop, the time limit, the readout window, both slab walks and the zero and constant field
-options. We keep worker zero, seed 3001, in a pool of 16 processes with 16 threads each. Every process reads the
-same golden inputs. The other workers do not increase the number of independent events.
+options. We keep worker zero in a pool of 16 processes with 16 threads each. The timing and validation
+records (jobs 63085096 and 63087865) use seed 3001. The replacement calibration (job 63090866) uses
+seed 93001. Every process reads the same golden inputs. The other workers do not increase the number of independent events.
 
 The recorder reads the residual interaction lengths and their mean free paths before the processes compete.
 It also reads the Urban range at entry, range factor, minimum step and first step flag. We save the length
@@ -220,6 +221,8 @@ Job 63087865 used seed 3001 and the next 112 events for validation. In both samp
 every collection of worker zero matched the pinned CPU control apart from the event-header
 timestamp. The timing sample keeps its original seed and serves only for cost.
 Job 63090907 used the same binary as timing job 63090881 and fresh Philox keys.
+Both jobs printed the SHA256 of the executable before launch. Both reported
+`b5c31284a56bf790f03f35adb378ed6ebf8d5d8801f8ed51872ef24577a70ade`.
 All 3,555,144 at-rest calls passed the new conservation checks. An additional kernel
 saved the output of each step for comparison.
 
