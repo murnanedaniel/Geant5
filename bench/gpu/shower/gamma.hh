@@ -12,11 +12,12 @@ struct Vector {
   SHOWER_HD double evaluate(const Knot* storage, double energy) const {
     const Knot* knots = storage+first;
     if (energy<=knots[0].energy) return knots[0].value;
+    // Use the lower interval at repeated absorption-edge energies.
     int low=0, high=length-1;
     if (energy>=knots[high].energy) return knots[high].value;
     while (low+1<high) {
       int mid=(low+high)/2;
-      if (energy<knots[mid].energy) high=mid;
+      if (energy<=knots[mid].energy) high=mid;
       else low=mid;
     }
     const auto& k=knots[low];
