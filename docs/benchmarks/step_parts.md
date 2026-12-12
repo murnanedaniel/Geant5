@@ -150,7 +150,7 @@ Cost per step, from 64 pairs of one-thread runs of 4 golden events each, lean an
 
 There are 2.0 million eligible e- steps per golden event. Mode direct runs more instructions per step than lean, and its cycles and CPU time cannot be told apart from lean at this precision. The plugin is built with the compiler profile of the official configuration, which was trained without mode direct, so its new code has no profile. This may explain part of the extra instructions; we have not tested that.
 
-Mode direct covers all eligible e- steps, so a saving on the first path could be hidden by a cost on other paths. The interval of the cycles still includes a saving of 0.25 node-ms, and the timing pools on two nodes that the stop rule names were not run. The coordinator stopped the plugin-only approach on these numbers, since its extra instructions leave little room for a resolved saving. No whole-event timing job was run. A lookup shared through a Geant4 hook and a rewrite of the particle changes are left to the coordinator. Each would need a new official build and compiler profile.
+Mode direct covers all eligible e- steps, so a saving on the first path could be hidden by a cost on other paths. The interval of the cycles still includes a saving of 0.25 node-ms, and the timing pools on two nodes that the stop rule names were not run. Stopped by the coordinator on these numbers: the extra instructions cost 0.13 ± 0.03 node-ms per event, and the cycles resolve no saving. More pairs would not change that. No whole-event timing job was run. A lookup shared through a Geant4 hook and a rewrite of the particle changes are left to the coordinator. Each would need a new official build and compiler profile.
 
 ## Ceiling of a shared lookup
 
@@ -165,4 +165,4 @@ Two of the repeated lookups are seen as calls of their own in the samples of job
 | Stopping power at the start of the step | none | 4,449 | 0.19 |
 | Sum | | | 0.93 |
 
-The census counts no step with the geometric path and a short energy loss, where the inverse range would be repeated twice more. The range at the start of the step is cached by Geant4 already. The cache itself has a cost, which is left out. The estimate is near the 1 node-ms the coordinator set for a design, so the decision on the shared lookup goes back to the coordinator.
+The census counts no step with the geometric path and a short energy loss, where the inverse range would be repeated twice more. The range at the start of the step is cached by Geant4 already. The cache itself has a cost, which is left out. Stopped by the coordinator on these numbers: the estimate leaves out the cost of the cache itself, so the real saving would be well under the 1 node-ms set for a design. A build without inlining of these calls would not change that.
