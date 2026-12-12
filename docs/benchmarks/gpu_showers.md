@@ -109,3 +109,28 @@ and covers the readout of both grid types. CPU job 63089993 checked the syntax o
 for entry, hand-back and event ownership. A host request for a shell vacancy carries its energy
 through the hand-back. Its products and residual deposit must account for this energy before the
 event can finish.
+
+### One step on the device
+
+GPU debug job 63090548 failed the energy audit with a maximum residual of about 8e-8 MeV
+on each of the two partitions that printed results. The difference is twice the mismatch in
+electron rest mass between the charged implementation and G4HepEm. Job 63089993 exported
+a pair threshold of 1.02199782 MeV from Geant4. The new check requires twice the device
+mass to equal that threshold and the mass to agree with G4HepEm.
+
+GPU debug job 63090592 used the unified mass and the original tolerance. On the roots of
+job 63085096 it gave the following counts.
+
+| Check in job 63090592 | Result |
+| :--- | ---: |
+| Inputs | 576,530 |
+| Took one step | 576,500 |
+| Requested location before the step | 30 |
+| Contributions inside the window | 4,892 |
+| Low-energy secondary electrons dropped | 135,501 |
+| Invalid outputs | 0 |
+| Largest absolute energy residual | 7.28e-12 MeV |
+
+The vacancy requests still carry their binding energy and the host still has to process them.
+The next test needs daughter scheduling, persistent charged state, the return of tracks from
+Geant4, protected hits, and verification of the ordered output against DD4hep.

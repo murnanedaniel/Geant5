@@ -1,0 +1,11 @@
+couples 17 regions 8 brems_MeV 1000 cut_MeV 0.001
+pdg -11 transfer 0 count 310
+pdg -11 transfer 1 count 1
+pdg 11 transfer 0 count 21791
+pdg 11 transfer 1 count 3
+pdg 11 transfer 2 count 10
+pdg 22 transfer 0 count 109662
+pdg 22 transfer 1 count 1151
+pdg 22 transfer 3 count 2
+pdg 22 transfer 5 count 21127
+inputs 154057 advanced 154047 contributions 1257 dropped 36210 invalid 0 max_error_MeV 7.27596e-12
