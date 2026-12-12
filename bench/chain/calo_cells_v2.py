@@ -280,6 +280,8 @@ def _b64(b):
 
 def _schema(meta):
     raw = _b64(meta[KEY])
+    if base64.b64encode(raw) != meta[KEY]:          # excess padding and other non-canonical encodings
+        raise Unsupported("encoded published schema is not canonical base64")
     try:
         sch = pa.ipc.open_stream(pa.BufferReader(raw)).schema
     except (pa.ArrowException, OSError, ValueError) as e:
@@ -291,7 +293,9 @@ def _schema(meta):
 
 def _encode_schema(schema):
     sink = pa.BufferOutputStream()
-    with pa.ipc.new_stream(sink, schema):
+    # options pinned, so that ARROW_PRE_0_15_IPC_FORMAT and similar settings do not change the bytes
+    opts = pa.ipc.IpcWriteOptions(metadata_version=pa.ipc.MetadataVersion.V5, use_legacy_format=False)
+    with pa.ipc.new_stream(sink, schema, options=opts):
         pass
     return sink.getvalue().to_pybytes()
 

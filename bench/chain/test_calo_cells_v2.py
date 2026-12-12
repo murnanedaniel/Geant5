@@ -271,6 +271,12 @@ for nm, val in (("a changed end marker", base64.b64encode(raw[:-8] + b"\xff" * 8
                 ("bytes after the stream", base64.b64encode(raw + b"\x00" * 8))):
     bs_ = pa.Table.from_arrays(s1.columns, schema=s1.schema.with_metadata({**m1, v2.KEY: val}))
     check("reader refuses: encoded schema with " + nm, raises(lambda: v2.from_v2(bs_, POS)))
+pad = pa.Table.from_arrays(s1.columns, schema=s1.schema.with_metadata({**m1, v2.KEY: m1[v2.KEY] + b"="}))
+check("reader refuses: excess base64 padding", raises(lambda: v2.from_v2(pad, POS)))
+os.environ["ARROW_PRE_0_15_IPC_FORMAT"] = "1"
+s_legacy = v2.to_v2(one([5, 9]), POS)
+del os.environ["ARROW_PRE_0_15_IPC_FORMAT"]
+check("file written with ARROW_PRE_0_15_IPC_FORMAT=1 reads back without it", same(one([5, 9]), v2.from_v2(s_legacy, POS)))
 check("reader refuses: null in a field the published schema declares not nullable", raises(lambda: v2.from_v2(snn, POS)))
 check("reader: two one-cell events unchanged", same(two, v2.from_v2(s2, POS)))
 ob = lambda x: v2._ordered(np.array([x], np.float32).view(np.uint32))[0]
