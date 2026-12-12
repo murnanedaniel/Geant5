@@ -315,3 +315,73 @@ either a hand-back before committing the step, or an exit with zero length,
 unchanged time, position and energy and the correct destination wherever there
 is a next record. Report each exception. This test is separate from the two
 full-event comparisons.
+
+## Integrated checks
+
+In GPU job 63092760 one event ran on each A100. CPU job 63092680 checked the
+output against the event file. All 682,100 device contributions inside the window
+were present with the same cell, energy and time, counting multiplicity. No centre
+differed by more than a micrometre. The standard readout check passed on both
+serial copies. These tests check format and accounting. An incorrect interaction
+distribution can still produce a consistent event.
+
+In job 63092761, worker 1 finished its first event with an outstanding entry to
+the device. The next event stopped the job. A track that crossed the time limit
+while finishing a protected tracker hit could remain alive in the stepping action.
+Suspending it at calorimeter entry put it back through the stacking action, which
+discards late tracks. The corrected bridge leaves such a track with the current
+Geant4 manager. It uses the same time and position test as the stacking action.
+Job 63093213 reported one such track in that event. Its entries and dispositions
+balanced. I discarded job 63092761 and the earlier four-device timing in job
+63092826.
+
+| Input to the comparisons | Job | Check |
+| :--- | ---: | :--- |
+| Pinned CPU pool | 63091639 | All four processes finished 32 events each. The launcher failed after verification when a shell script changed during execution. |
+| CPU with workload counters | 63091925 | All 37 collections agreed event by event with the pinned pool under the fingerprint test. |
+| Fresh reference reconstruction | 63092680 | Each of the four summaries matched 32 distinct generator events. |
+| Production reference | 63015064 | Job 63092680 checked the hashes of all 80 files against the recorded gate. |
+| CUDA library | 63091577 | SHA256 `33a9bf79c36d30d1c93427d9e7c2ee23638d1c2f4093723cfee603bc99126870` |
+| Host library with protected entry | 63092680 | SHA256 `8be5ec732721526dde46b292d9ab6cc281abb58a0277763b3a2ddb99661afc84` |
+
+The four layout comparisons use the same ordered pairs of input events on each
+worker. CPU job 63090919 made the timing input with SHA256
+`e95b1b2e124da822f01bde35011adef63aa31b0330b0564e3cc291216c8bfbe8`.
+Each worker first processes a separate warm-up event, then its pair three times.
+Seeds start at 43001. The event number advances on each repeat. Within each
+repeat the four configurations use the same random keys.
+
+### Timing definitions
+
+* Kernel time comes from CUDA events. The exchange clock spans input copy,
+  execution and output copies. It includes synchronization. The tail counts
+  exchange time for launches below 1,024 active particles.
+* Drain time starts at the tracking manager's flush and ends after dispatch,
+  including the exchange, host steps and daughter stacking. Triggering the
+  callbacks and sorting the contribution file are separate operations. The
+  cell clock measures the final sort and sums.
+* With scoring off, the device omits contribution output and the bridge skips
+  the calorimeter hit callback for its steps. Geant4 still processes the rest
+  of the detector and keeps its truth callbacks. Both configurations write
+  the rest of the event. The cost difference includes the change in output size.
+* For a repeat, take the interval from the earliest worker cycle start to the
+  last cycle end and divide by the eight events. Report the median of these
+  three rates in ms per event. Workers run independently, so intervals can
+  overlap. Also give wall time over all warm events divided by 24. The complete
+  pool includes CPU transport. Per-flight clocks omit that work and file I/O.
+* The sampler records utilization and memory once a second. Keep observations
+  on assigned devices with at least 500 MiB allocated, including idle time.
+  A sampled maximum can miss a short peak. The launch limit is independent of
+  the total number of queued tracks.
+
+### Binary check
+
+The CPU integration test originally put the step body in a separate function
+for both builds. A rebuild in job 63093412 used 155 registers for that form.
+The measured kernel from job 63091577 uses 142. Keeping the device body in the
+kernel entry point restored byte-identical disassembly in step 1 of job 63093412.
+Both instruction listings have SHA256
+`51386b2cd506e20826b3a625be2c79e022bba2e14326df122e769badc7bd3ec0`.
+The same build separates the old partial timing control from the shower includes.
+The partial control now uses the pinned electron mass as well. All performance
+and physics tests use the original shared library of job 63091577.

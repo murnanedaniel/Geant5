@@ -6,9 +6,16 @@
 namespace shower {
 // Execute one charged or photon step per incoming track. Replay after an
 // ambiguous location starts from the saved state and the same RNG block.
+#ifdef G5_CHECK_HOST
 __device__ void transportOne(Models& models,const Particle* tracks,int index,Outcome* results,
                            Contribution* contributions,Score* scores,double* errors) {
 
+#else
+__global__ void transportStep(Models models,const Particle* tracks,int size,Outcome* results,
+                              Contribution* contributions,Score* scores,double* errors) {
+  int index=blockIdx.x*blockDim.x+threadIdx.x;
+  if (index>=size) return;
+#endif
   const auto& input=tracks[index];
   scores[index]=Score::none;
   errors[index]=0;
@@ -47,11 +54,4 @@ __device__ void transportOne(Models& models,const Particle* tracks,int index,Out
   }
   results[index]=outcome;
 }
-#ifndef G5_CHECK_HOST
-__global__ void transportStep(Models models,const Particle* tracks,int size,Outcome* results,
-                              Contribution* hits,Score* scores,double* errors) {
-  int i=blockIdx.x*blockDim.x+threadIdx.x;
-  if (i<size) transportOne(models,tracks,i,results,hits,scores,errors);
-}
-#endif
 }
