@@ -1,0 +1,14 @@
+You are reviewing a design before anything is built. Read only; don't change files.
+
+Design page: /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/wt_sampling/docs/benchmarks/generation_sampling_design.md
+(also on GitHub: https://github.com/murnanedaniel/Geant5/blob/wp3/generation-sampling-design/docs/benchmarks/generation_sampling_design.md)
+Context pages in the same directory: generation_bounds.md, generation_folding.md (section "The accuracy of the grids matters for the cost"), generation_real_emission.md.
+MadGraph MINT source (3.5.17, identical to 3.5.9 for this part): /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gen/mg3517/mg5amcnlo-3.5.17/Template/NLO/SubProcesses/mint_module.f90 (see add_point_to_bounding_envelope, reset_upper_bounding_envelope, initialise_mint_gen, get_weighted_cell, get_random_cell_flat, check_upper_bound, gen) and driver_mintMC.f in the same directory (event generation loop, imode 2).
+
+Questions:
+1. Is the description of today's code correct? In particular: that cells are drawn in proportion to the product of ymax (so the bound is also the proposal), how the virtual part is drawn and bounded, and what happens to a point above its bound.
+2. Is the exactness argument right: with weight w = f/M above the bound and 1 below, is the sample exact for this sampler, including the folding (ifold), the S and H events, the sign, the split into virtual and non-virtual parts with a fixed number of events per part from the stored cross-sections, and the normalisation? What would break it?
+3. Option A: is the convex formulation correct (log bound = sum over dimensions, objective = log of the product over dimensions of the sum over intervals; or does the cell volume in grid coordinates enter)? Is it solvable at the size needed with the recorded points, and how should the excess be controlled (hold-out, quantile, soft constraints)? Does a fitted bound interact with the rule that raises bounds during event generation, if there is one?
+4. Options B, C, D: anything wrong or missing? Is there an exact early-rejection method we missed that applies here?
+5. Is the prediction reasonable, including the cost of effective events on the whole chain (130.8 node-ms per event today, generation 23.5)? Is 5 node-hours for steps 0 to 3 realistic? Is the recording plan (all points above a tenth of their bound plus a 1% sample of the rest, with sampling weights) enough to fit and to measure the excess?
+Give a verdict: GO TO STEP 0 AS DESIGNED, GO WITH CHANGES (list them), or DON'T (why). Be concrete and short.
