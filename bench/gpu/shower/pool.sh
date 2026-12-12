@@ -27,7 +27,7 @@ if [[ $mode != reference && $mode != profile ]]; then
   sha256sum "$G5_PLUGIN_PATH/"*.so > "$O/libraries"
   if [[ $mode == check ]]; then
     unset G5_RUN_ARGS
-    export G5_RUN_ENV="G5_SHOWER_LIBRARY=$G5_HOST_LIBRARY G5_SHOWER_GEOMETRY=$A/geo-63090933/geometry.bin G5_SHOWER_DATA=$A/cpu-63085096 G5_SHOWER_ALIGNMENT=$A/align-63089643.out"
+    export G5_RUN_ENV="G5_SHOWER_TRACE=1 G5_SHOWER_LIBRARY=$G5_HOST_LIBRARY G5_SHOWER_GEOMETRY=$A/geo-63090933/geometry.bin G5_SHOWER_DATA=$A/cpu-63085096 G5_SHOWER_ALIGNMENT=$A/align-63089643.out"
   else
   nvidia-smi -L
   nvidia-smi --query-gpu=timestamp,index,utilization.gpu,memory.used --format=csv,noheader -l 1 > "$O/gpu.csv" &

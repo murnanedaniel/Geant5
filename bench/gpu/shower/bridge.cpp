@@ -33,6 +33,9 @@
 #include <cstdio>
 #include <cstdlib>
 #include <dlfcn.h>
+#include <deque>
+#include <csignal>
+#include <execinfo.h>
 #include <fstream>
 #include <limits>
 #include <memory>
@@ -106,7 +109,9 @@ struct Pending {
 struct Worker {
   const DeviceAPI* api{};
   bool score=true;
-  std::vector<G4TouchableHandle> touch;
+  // Copying a null G4TouchableHandle dereferences its count. Paths arrive
+  // out of order, so grow without relocating the not-yet-filled slots.
+  std::deque<G4TouchableHandle> touch;
   std::vector<Node> nodes;
   std::vector<Face> faces;
   Index index;
@@ -182,7 +187,17 @@ thread_local Worker* worker=nullptr;
 }
 
 void registerPath(int id,const G4NavigationHistory& history) {
-  if (!worker) worker=new Worker;
+  if (!worker) {
+    if (std::getenv("G5_SHOWER_TRACE")) {
+      std::signal(SIGSEGV,[](int signum) {
+        void* frames[48];
+        int size=backtrace(frames,48);
+        backtrace_symbols_fd(frames,size,2);
+        std::_Exit(128+signum);
+      });
+    }
+    worker=new Worker;
+  }
   if (worker->touch.size()<=std::size_t(id)) worker->touch.resize(id+1);
   worker->touch[id]=G4TouchableHandle(new G4TouchableHistory(history));
 }
