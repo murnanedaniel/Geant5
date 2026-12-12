@@ -48,6 +48,7 @@ nav:
   - Where the CPU of generation goes: benchmarks/generation_profile.md
   - Repeated Born matrix elements in generation: benchmarks/generation_born.md
   - Folding against negative weights: benchmarks/generation_folding.md
+  - Fewer trial points per event (design): benchmarks/generation_sampling_design.md
   - Faster real-emission matrix elements: benchmarks/generation_real_emission.md
   - "Integrating out steps": benchmarks/integrate_out.md
   - Subtrees that leave no trace: benchmarks/invisible_subtrees.md

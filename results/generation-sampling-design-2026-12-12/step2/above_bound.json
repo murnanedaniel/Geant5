@@ -1,0 +1,20 @@
+{
+ "virtual": {
+  "events": 9235,
+  "events_above_bound": 0.06280454791553872,
+  "xsec_in_points_above_bound": 0.11639116173695493,
+  "excess": 0.06157110802582296
+ },
+ "non-virtual": {
+  "events": 410765,
+  "events_above_bound": 0.017949435808795784,
+  "xsec_in_points_above_bound": 0.03499891698771758,
+  "excess": 0.017722137978559916
+ },
+ "all": {
+  "events": 420000,
+  "events_above_bound": 0.018935714285714285,
+  "xsec_in_points_above_bound": 0.03678857741690617,
+  "excess": 0.018686293308051515
+ }
+}

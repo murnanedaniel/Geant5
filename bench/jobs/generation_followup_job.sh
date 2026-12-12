@@ -119,7 +119,9 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
                 [ -d "$fd/base/madgraph_process" ] || tar -xzf "$tb" -C "$fd/base"
                 # "#borncache <labels>" applies bench/generation/gen_born_cache.py to these builds.
                 bc=0; sed -n 's/^#borncache //p' "$gen/$plan" | tr ' ' '\n' | grep -qx "$label" && bc=1
-                printf 'export G5_BORN_CACHE='"$bc"'; exec bash "%s" flags "%s" "%s" "%s"\n' "$gen/gen_build_process.sh" "$fd/base" \
+                # "#g5rec <labels>" applies bench/generation/sampling/record_patch.py to these builds.
+                gr=0; sed -n 's/^#g5rec //p' "$gen/$plan" | tr ' ' '\n' | grep -qx "$label" && gr=1
+                printf 'export G5_BORN_CACHE='"$bc"' G5_G5REC='"$gr"'; exec bash "%s" flags "%s" "%s" "%s"\n' "$gen/gen_build_process.sh" "$fd/base" \
                     "$fd/$label.tgz" "$rest" > "$fd/$label.sh"
                 ( cd "$fd" && G5_G4DATA=/tmp G5_MOUNTS="$fd" "$repo/stack/run_in_image.sh" bash "$fd/$label.sh" ) \
                     > "$res/$label.log" 2>&1 < /dev/null
@@ -160,6 +162,7 @@ export end gen plan res tarball outroot repo
 # "#after_timing <seconds needed> pack <label> ..." are steps that follow the timing on its node.
 for lab in $(sed -n 's/^#keep_lhe //p' "$gen/$plan"); do mkdir -p "$outroot/$lab" && touch "$outroot/$lab/KEEP_LHE"; done
 for lab in $(sed -n 's/^#keep_logs //p' "$gen/$plan"); do mkdir -p "$outroot/$lab" && touch "$outroot/$lab/KEEP_LOGS"; done
+for lab in $(sed -n 's/^#keep_g5rec //p' "$gen/$plan"); do mkdir -p "$outroot/$lab" && touch "$outroot/$lab/KEEP_G5REC"; done
 # Plan lines "#end_failed <label> ...": runs of these packs end soon after a failed channel job (gen_run.sh).
 for lab in $(sed -n 's/^#end_failed //p' "$gen/$plan"); do mkdir -p "$outroot/$lab" && touch "$outroot/$lab/END_FAILED"; done
 # Plan lines "#mlparams <label> NAME=VALUE ..." set MadLoop parameters for the runs of a pack (or of one side of a

@@ -1,0 +1,79 @@
+{
+ "weight1_same_excess_check": {
+  "generation": 22.664599597937475,
+  "effective": 1.0,
+  "chain": 129.96459959793748,
+  "excess_novi": 0.016572110367566388
+ },
+ "today_excess_novi_check": 0.01665437480129825,
+ "today_weight1": {
+  "generation": 23.499999999999996,
+  "effective": 1.0,
+  "chain": 130.79999999999998
+ },
+ "today_exact": {
+  "generation": 23.499999999999996,
+  "effective": 0.9120227728437366,
+  "chain": 143.41747146527766
+ },
+ "per_channel_check": {
+  "generation": 12.90929713970029,
+  "effective": 0.9008799336106357,
+  "chain": 133.43542536008496
+ },
+ "per_channel_tune": {
+  "generation": 12.880796816443466,
+  "effective": 0.902935520525344,
+  "chain": 133.1000875306358
+ },
+ "lam_0.0_check": {
+  "generation": 4.674526975452144,
+  "effective": 0.033426505790492216,
+  "chain": 3349.872334167276
+ },
+ "lam_0.3_check": {
+  "generation": 5.386107068456159,
+  "effective": 0.18630897130971202,
+  "chain": 604.8345727867909
+ },
+ "lam_1_check": {
+  "generation": 6.289281653637806,
+  "effective": 0.3316281399544149,
+  "chain": 342.5200336414503
+ },
+ "lam_3_check": {
+  "generation": 7.876029778712876,
+  "effective": 0.48978042534057714,
+  "chain": 235.1584992369249
+ },
+ "lam_10_check": {
+  "generation": 10.275222392544237,
+  "effective": 0.6340347264907191,
+  "chain": 185.43972038141237
+ },
+ "lam_30_check": {
+  "generation": 12.032869397628954,
+  "effective": 0.7329750356341121,
+  "chain": 162.8061851989155
+ },
+ "lam_100_check": {
+  "generation": 13.177794171161755,
+  "effective": 0.8137288401206156,
+  "chain": 148.05643874353012
+ },
+ "lam_1000_check": {
+  "generation": 1759.9858478381354,
+  "effective": 0.9134978662654244,
+  "chain": 2044.1053195581082
+ },
+ "choice_counts": {
+  "100": 41,
+  "1000": 65,
+  "today": 215,
+  "30": 8,
+  "10": 9
+ },
+ "channels": 445,
+ "fitted": 338,
+ "times": "seconds per channel from the logs"
+}
