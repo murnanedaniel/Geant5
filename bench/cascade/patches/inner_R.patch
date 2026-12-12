@@ -1,0 +1,76 @@
+--- a/source/processes/hadronic/models/cascade/cascade/include/G4InuclParticle.hh
++++ b/source/processes/hadronic/models/cascade/cascade/include/G4InuclParticle.hh
+@@ -80,7 +80,8 @@
+ 
+   // Copy and assignment constructors for use with std::vector<>
+   G4InuclParticle(const G4InuclParticle& right)
+-    : pDP(right.pDP), modelId(right.modelId) {}
++    : pDP(right.pDP), modelId(right.modelId),
++      mom4(right.mom4), mom4Valid(right.mom4Valid) {}
+ 
+   G4InuclParticle& operator=(const G4InuclParticle& right);
+ 
+@@ -99,9 +100,9 @@
+   // These are call-throughs to G4DynamicParticle
+   void setMomentum(const G4LorentzVector& mom);
+ 
+-  void setKineticEnergy(G4double ekin) { pDP.SetKineticEnergy(ekin*CLHEP::GeV/CLHEP::MeV); }
++  void setKineticEnergy(G4double ekin) { mom4Valid = false; pDP.SetKineticEnergy(ekin*CLHEP::GeV/CLHEP::MeV); }
+ 
+-  void setMass(G4double mass) { pDP.SetMass(mass*CLHEP::GeV/CLHEP::MeV); }
++  void setMass(G4double mass) { mom4Valid = false; pDP.SetMass(mass*CLHEP::GeV/CLHEP::MeV); }
+ 
+   G4double getMass() const {
+     return pDP.GetMass()*CLHEP::MeV/CLHEP::GeV;	// From G4 to Bertini units
+@@ -123,8 +124,14 @@
+     return pDP.GetTotalMomentum()*CLHEP::MeV/CLHEP::GeV; // From G4 to Bertini units
+   }
+ 
++  // Geant5: the four-vector is a fixed function of the stored state, so it is
++  // computed by the stock expression once after each change and kept.
+   G4LorentzVector getMomentum() const {
+-    return pDP.Get4Momentum()*CLHEP::MeV/CLHEP::GeV; // From G4 to Bertini units
++    if (!mom4Valid) {
++      mom4 = pDP.Get4Momentum()*CLHEP::MeV/CLHEP::GeV; // From G4 to Bertini units
++      mom4Valid = true;
++    }
++    return mom4;
+   }
+ 
+   virtual void print(std::ostream& os) const;
+@@ -162,6 +169,8 @@
+ private:
+   G4DynamicParticle pDP;		// Carries all the kinematics and info
+   Model modelId;
++  mutable G4LorentzVector mom4;		// Geant5: getMomentum() of the stored state
++  mutable G4bool mom4Valid = false;
+ };        
+ 
+ // Proper stream output (just calls print())
+--- a/source/processes/hadronic/models/cascade/cascade/src/G4InuclParticle.cc
++++ b/source/processes/hadronic/models/cascade/cascade/src/G4InuclParticle.cc
+@@ -54,6 +54,8 @@
+   if (this != &right) {
+     pDP = right.pDP;
+     modelId = right.modelId;
++    mom4 = right.mom4;
++    mom4Valid = right.mom4Valid;
+   }
+ 
+   return *this;
+@@ -67,6 +69,7 @@
+ }
+ 
+ void G4InuclParticle::setDefinition(const G4ParticleDefinition* pd) {
++  mom4Valid = false;
+   if (pd) pDP.SetDefinition(pd);
+   else pDP = empty;
+ }
+@@ -74,6 +77,7 @@
+ 
+ // WARNING!  Bertini code doesn't do four-vectors; repair mass before use!
+ void G4InuclParticle::setMomentum(const G4LorentzVector& mom) {
++  mom4Valid = false;
+   G4double mass = getMass();
+   if (std::fabs(mass-mom.m()) <= 1e-5) 
+     pDP.Set4Momentum(mom*GeV/MeV);		// From Bertini to G4 units
