@@ -44,3 +44,51 @@ about 7 node-ms in this subprocess after A, of 22.4 for all of generation.
 
 This assumes the replay ratio carries over to the official layout. With A it did better there: the replay predicted
 3.7% of generation and the official layout measured 4.9%.
+
+## Result
+
+Job 63077378 used one node for 0.16 node-hours. It built both replays in the image with the compiler and flags of the
+official build and ran them on core 2 of an otherwise idle node
+(`results/generation-helicity-simd-2026-12-12/`).
+
+Identity: in all five channels the 2,000 results of the new build are identical in every bit to the recorded ones,
+and the result files of the two builds are identical (`identity.txt`).
+
+Timing, six passes, the order of the builds alternating (`timing.txt`):
+
+| Channel | With A, ms per point | Four helicities per call, ms per point | Speed-up |
+|---|---|---|---|
+| GF62 | 2.59 | 1.04 | 2.50 |
+| GF63 | 2.60 | 1.00 | 2.60 |
+| GF79 | 2.60 | 1.00 | 2.60 |
+| GF80 | 2.56 | 0.99 | 2.60 |
+| GF81 | 2.55 | 0.98 | 2.59 |
+| All | | | 2.58 |
+
+The six passes give between 2.568 and 2.587. The gate asks for 1.4, so it passes.
+
+The speed-up is above the high end of the prediction (1.9), so I checked the obvious ways it could be wrong:
+
+1. The new build skips work. The results are the full results, identical to the recorded ones, which come from the
+   scalar build without A.
+2. The timing is unfair. Both builds ran on the same core in alternating order, with the same flags and compiler.
+3. The compiler did not use AVX2. `matrix_1_vec.o` has 43,744 instructions on 256-bit registers, `matrix_1_cache.o`
+   6,368 (`build.txt`).
+
+A likely reason, which I have not checked: the scalar colour sum adds one long chain per helicity, and each addition waits for the
+one before. Four lanes give four independent chains in the same instructions, so the sum is no longer limited by
+the latency of the addition. A profile of both builds would test this.
+
+## What it means for the official figure
+
+This is a replay of one process on one idle core. The official layout runs a process on each of the two hardware
+threads of every core, and the two threads share the units that execute AVX2 instructions. Scalar code that waits on
+latency leaves room for the other thread, so part of the speed-up can be lost there.
+
+| Generation, node-ms per event saved | Low | Middle | High |
+|---|---|---|---|
+| Replay speed-up carried over in full (`P0_gg_ttxgg` 6.5 to 7.6 node-ms) | 4.0 | 4.3 | 4.7 |
+
+The table is an upper estimate. A run of the official layout with and without the change, with
+the event files compared, would give the number for the ledger. That needs the change applied to the 3.5.9 build
+(`gen_build_process.sh`), which is not done.
