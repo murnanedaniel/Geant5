@@ -143,3 +143,44 @@ The withheld units U are the sources of the Bertini cascade and every unit that 
 profile. The job attributes each profile message to the unit of the last build line before it; on the build of step 1 this gives the same
 135 units. Each process of the timing makes one warm-up pass and five timed passes over the 10,000 calls, since one pass takes about 0.7 s.
 Arm L and the leaf-weighted check are not in this job.
+
+### Results of measurements 2 to 5 (job 63065482)
+
+The results are in `results/bertini-inner-ab-2026-12-12/63065482/`. The builds R, T and RT are kept in
+`/pscratch/sd/d/danieltm/geant5_wp6/bertini/build/inner_63065482/`, with checksums in `stored_builds.sha256`, and the per-call times of every
+timing run in the job directory on scratch, with checksums in `times.sha256`.
+
+| Check | Result |
+|---|---|
+| A0 against the official build | code and data sections equal in every library |
+| units U with the profile withheld | 111: the Bertini sources, which include all 18 units that the probe reports |
+| profile messages added against A0, by A1, R, T and RT | only in U |
+| replay of all 12,404 calls, two orders, two repetitions each | identical for A0, A1, R, T and RT |
+| 16 events with one thread, A1, R, T and RT against A0 | bit-identical |
+| 256 events at 16 x 16 with the seeded DD4hep, A1, R, T and RT against A0 | bit-identical |
+
+Timing: 20 pairs per arm, each process one warm-up pass and five timed passes over the 10,000 calls. S in node-ms per event:
+
+| Arm | C_A1, s | C_arm, s | S | SE, pairs | Interval | SE, calls | Prediction |
+|---|---|---|---|---|---|---|---|
+| R | 3.579 | 3.480 | 0.22 | 0.013 | [0.19, 0.25] | 0.002 | 0.3 to 1.0 |
+| T | 3.585 | 3.444 | 0.31 | 0.014 | [0.29, 0.34] | 0.004 | 0.2 to 0.6 |
+| RT | 3.578 | 3.367 | 0.47 | 0.010 | [0.45, 0.49] | 0.005 | 0.5 to 1.5 |
+
+The upper end for RT lies below 1 node-ms per event, so by rule 3 the inner-loops idea stops here, without official pools. Together R and T
+save a little less than the sum of their savings alone, 0.53. R gives about 60% of the 0.38 node-ms of the four-vector rebuilds, and T about half of the
+0.61 node-ms of the definition calls. The order within a pair changes S by less than 0.04 node-ms in each arm.
+
+Two limits apply. S is measured in the single-core replay without the leaf weighting, which was not run. The effect of the withheld profile
+was not timed in pairs either. The unpaired replays of the identity step put A1 about 5% above A0, about 0.4 node-ms per event. Even if all of
+that were added to the upper end for RT, the sum would stay below 1 node-ms per event.
+
+Node-hours of the inner loops, of the 4 allowed:
+
+| Job | Node-hours |
+|---|---|
+| 63063414, line profile | 0.04 |
+| 63064228, stopped on an error in the gate code of the job script | 0.27 |
+| 63065414, stopped on the locale setting of the job script | 0.03 |
+| 63065482, this job | 0.88 |
+| total | 1.22 |
