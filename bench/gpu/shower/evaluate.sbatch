@@ -11,7 +11,7 @@ set -euo pipefail
 umask 007
 ulimit -c 0
 A=/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra
-cd "$A/phase2a"
+cd "$A/deliver"
 D=bench/gpu/shower
 screen=${1:?GPU job}
 chain=${2:?reference chain job}

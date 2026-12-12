@@ -11,5 +11,5 @@ set -euo pipefail
 umask 007
 ulimit -c 0
 A=/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra
-cd "$A/phase2a"
+cd "$A/deliver"
 srun -N1 -n1 -c256 --cpu-bind=none bash bench/gpu/shower/pool.sh reference

@@ -10,5 +10,5 @@
 set -euo pipefail
 umask 007
 A=/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra
-cd "$A/phase2a"
+cd "$A/deliver"
 srun -N1 -n1 -c96 --cpu-bind=none bash bench/gpu/shower/live_build.sh "$A"

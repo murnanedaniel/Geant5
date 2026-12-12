@@ -10,6 +10,6 @@
 set -euo pipefail
 umask 007
 A=/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra
-cd "$A/phase2a"
+cd "$A/deliver"
 export G5_CUDA_SOURCE=$PWD/bench/gpu/shower/${1:?source basename}.cu
 srun -N1 -n1 -c32 bash bench/gpu/exact/build.sh "$A"

@@ -21,5 +21,5 @@ export CUDA_CACHE_PATH=$O/cache
 nvidia-smi -L
 srun -N1 -n4 -c16 --gpus-per-task=1 --gpu-bind=single:1 bash -c '
   exec ./smoke "$1" "$2" "$3" "$SLURM_LOCALID" > "device-$SLURM_LOCALID.log" 2>&1
-' _ "$A/cpu-63085096" "$A/geo-63089993/geometry.bin" "$A/align-63089643.out"
+' _ "$A/cpu-63085096" "$A/geo-63090933/geometry.bin" "$A/align-63089643.out"
 cat device-*.log

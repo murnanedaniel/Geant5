@@ -10,7 +10,7 @@
 set -euo pipefail
 umask 007
 A=/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra
-cd "$A/phase2a"
+cd "$A/deliver"
 mkdir "$A/select-$SLURM_JOB_ID"
 export OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 srun -N1 -n1 -c64 python3 bench/gpu/shower/select_probes.py "$A" "$A/select-$SLURM_JOB_ID"
