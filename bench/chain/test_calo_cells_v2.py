@@ -155,6 +155,7 @@ check("positions: attributes cannot be replaced", raises(lambda: setattr(POS, "_
 check("positions: direct construction refused", raises(lambda: v2.Positions(None, IDS.tobytes(), XYZ.tobytes(), len(IDS))))
 check("positions: fractional ids refused", raises(lambda: v2.Positions.make(np.array([1.5, 2.5]), np.zeros((3, 2), np.float32))))
 check("positions: negative ids refused", raises(lambda: v2.Positions.make(np.array([-1, 2]), np.zeros((3, 2), np.float32))))
+check("positions: masked ids refused", raises(lambda: v2.Positions.make(np.ma.array([7], mask=[True]), np.zeros((3, 1), np.float32))))
 check("positions: float64 xyz refused", raises(lambda: v2.Positions.make(IDS, XYZ.astype(np.float64))))
 check("positions: hash as before (ids bytes + xyz bytes)", POS[2] == __import__("hashlib").sha256(IDS.tobytes() + XYZ.tobytes()).hexdigest())
 check("refused: null in a position list", refused(swap(t, "y", pa.array([None] + [[]] * (n - 1), type=pa.list_(F32)))) is not None)

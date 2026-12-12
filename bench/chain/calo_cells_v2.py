@@ -156,6 +156,8 @@ class Positions:
     def make(cls, ids, xyz):
         """ids: integer array (unsigned, or signed without negative values); xyz: float32 array of shape (3, len(ids)).
         Other types are refused rather than converted."""
+        if isinstance(ids, np.ma.MaskedArray) or isinstance(xyz, np.ma.MaskedArray):
+            raise Unsupported("position table: masked arrays (a mask would be dropped)")
         ids, xyz = np.asarray(ids), np.asarray(xyz)
         if ids.dtype.kind not in "ui" or (ids.dtype.kind == "i" and len(ids) and ids.min() < 0):
             raise Unsupported("position table: ids of type %s" % ids.dtype)
@@ -263,7 +265,14 @@ def to_v2(t, pos):
             names.append(n)
     if len(co) and co[-1] >= 2 ** 31 or len(cid) and len(_values(_list(_values(_list(t["contrib_particle_ids"]))))) >= 2 ** 31:
         raise Unsupported("more than 2^31 cells or contributions in a file")
-    meta = {KEY: base64.b64encode(_encode_schema(t.schema)), KEY_POS: pos[2].encode()}
+    enc = _encode_schema(t.schema)
+    try:
+        again = _encode_schema(pa.ipc.open_stream(pa.BufferReader(enc)).schema)
+    except (pa.ArrowException, OSError, ValueError) as e:
+        raise Unsupported("published schema does not decode from its IPC stream: %s" % e)
+    if again != enc:                                  # such as a non-native byte order, which decoding changes
+        raise Unsupported("published schema does not survive an IPC round trip unchanged")
+    meta = {KEY: base64.b64encode(enc), KEY_POS: pos[2].encode()}
     if len(meta[KEY]) > MAX_SCHEMA:
         raise Unsupported("published schema with metadata above %d bytes once encoded" % MAX_SCHEMA)
     # every column is cast to the stored type with plain list fields, so no field metadata of the input arrays reaches the file
