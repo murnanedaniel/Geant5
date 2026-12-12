@@ -18,17 +18,19 @@ import argparse, glob, json, math, re, sys
 
 ENTRY = "G4CascadeInterface::ApplyYourself"
 CASCADE_CODE = re.compile(r"G4Cascad|G4NucleiModel|G4Inucl|G4ElementaryParticleCollider|G4IntraNucleiCascader|G4EquilibriumEvaporator|"
-                          r"G4NonEquilibriumEvaporator|G4LorentzConvertor|G4CollisionOutput|G4BigBanger|G4Fissioner|G4ExitonConfiguration|G4CascadParticle")
+                          r"G4NonEquilibriumEvaporator|G4LorentzConvertor|G4CollisionOutput|G4BigBanger|G4Fissioner|G4ExitonConfiguration|G4CascadParticle|"
+                          r"G4NumIntTwoBodyAngDst|G4TwoBodyAngularDist|G4VTwoBodyAngDst|G4ParamExpTwoBodyAngDst|G4GamP\w*AngDst|G4\w*TwoBodyAngDst|"
+                          r"G4\w*MultiBodyMomentumDst|G4VMultiBodyMomDst|G4InuclSpecialFunctions|G4NuclWatcher|G4FissionStore|G4FissionConfiguration")
 SAMPLING = re.compile(r"G4CascadeFunctions<.*>::getOutgoingParticleTypes")
 PARTNER = re.compile(r"G4NucleiModel::generateInteractionPartners")
 FATE = re.compile(r"G4NucleiModel::generateParticleFate")
-COLLIDER = re.compile(r"G4ElementaryParticleCollider::")
+COLLIDER = re.compile(r"G4ElementaryParticleCollider::collide\b")
 BALANCE = re.compile(r"G4CascadeCheckBalance::")
 SORTING = re.compile(r"std::sort|std::stable_sort|std::__introsort|std::__insertion_sort|std::__final_insertion_sort|std::__merge|std::__adjust_heap|G4CascadeSort")
 LEAF_RECORDS = re.compile(r"G4InuclElementaryParticle::|G4InuclParticle::|G4InuclNuclei::|G4CascadParticle::|G4DynamicParticle::|G4CollisionOutput::(add|reset|getOutgoing|numberOf)|"
                           r"CLHEP::HepLorentzVector::|CLHEP::Hep3Vector::")
 LEAF_CONTAINERS = re.compile(r"std::vector|std::_Vector|std::__uninitialized|std::__copy|std::__do_uninit|__memmove|__memcpy|__memset|memmove|memcpy|memset|std::_Rb_tree|std::pair")
-LEAF_TYPES = re.compile(r"::Definition\(\)|G4InuclElementaryParticle::type|G4InuclElementaryParticle::makeDefinition|G4InuclParticleNames|G4ParticleTable::|"
+LEAF_TYPES = re.compile(r"::Definition$|G4InuclElementaryParticle::type|G4InuclElementaryParticle::makeDefinition|G4InuclParticleNames|G4ParticleTable::|"
                         r"G4ParticleDefinition::Get|G4IonTable::|G4NucleiProperties::")
 LEAF_ALLOC = re.compile(r"malloc|free|calloc|realloc|operator new|operator delete|scalable_|rml::|tbb::detail::.*alloc|_int_malloc|_int_free|cfree")
 
@@ -51,6 +53,19 @@ def frames(path):
         yield cur
 
 
+def fname(sym):
+    """The function name of a frame without its argument list, so that argument types do not decide a category."""
+    depth = 0
+    for i, ch in enumerate(sym):
+        if ch == "<":
+            depth += 1
+        elif ch == ">":
+            depth -= 1
+        elif ch == "(" and depth == 0 and not sym.startswith("operator", max(0, i - 8)):
+            return sym[:i]
+    return sym
+
+
 def sample_cats(st):
     """None if the sample is outside the cascade, else (leaf name, leaf in cascade code, sampling, partner, inner)."""
     top = next((i for i, f in enumerate(st) if ENTRY in f), None)
@@ -62,7 +77,7 @@ def sample_cats(st):
     fate = next((i for i, f in enumerate(below) if FATE.search(f)), None)
     if fate is not None and not any(COLLIDER.search(f) for f in below[:fate]):
         part = True
-    lf = below[0] if below else st[top]
+    lf = fname(below[0] if below else st[top])
     inner = part or any(BALANCE.search(f) or SORTING.search(f) for f in below) or \
         any(r.search(lf) for r in (LEAF_RECORDS, LEAF_CONTAINERS, LEAF_TYPES, LEAF_ALLOC))
     return (st[0].split("(")[0], bool(CASCADE_CODE.search(st[0])), samp, part, inner)
@@ -88,6 +103,7 @@ def reweighted(path, ref):
             mine[r[0]] = mine.get(r[0], 0) + 1
     P, R = sum(ref.values()), sum(mine.values())
     tv = 0.5 * sum(abs(ref.get(k, 0) / P - mine.get(k, 0) / R) for k in set(ref) | set(mine))
+    unmatched = sum(v for k, v in ref.items() if k not in mine) / P
     w = [((ref.get(r[0], 0) / P) / (mine[r[0]] / R)) if r[1] else 1.0 for r in rows]
     S, S2 = sum(w), sum(x * x for x in w)
     neff = S * S / S2
@@ -95,7 +111,7 @@ def reweighted(path, ref):
     for name, idx in (("sampling", 2), ("partner", 3), ("inner", 4)):
         p = sum(x for x, r in zip(w, rows) if r[idx]) / S
         out[name] = (p, math.sqrt(p * (1 - p) / neff))
-    return out, neff, len(rows), tv
+    return out, neff, len(rows), tv, P, unmatched
 
 
 def classify(path):
@@ -118,7 +134,7 @@ def classify(path):
         if fate is not None and not any(COLLIDER.search(f) for f in below[:fate]):
             part = True
         n["partner"] += part
-        leaf = below[0] if below else st[top]
+        leaf = fname(below[0] if below else st[top])
         cats = dict(balance=any(BALANCE.search(f) for f in below), sorting=any(SORTING.search(f) for f in below),
                     records=bool(LEAF_RECORDS.search(leaf)), containers=bool(LEAF_CONTAINERS.search(leaf)),
                     types=bool(LEAF_TYPES.search(leaf)), alloc=bool(LEAF_ALLOC.search(leaf)))
@@ -189,8 +205,8 @@ def main():
             res["ideas"][idea] = dict(share=p, share_se=pse, U=U, U_se=Use, low=lo, high=hi, verdict=verdict)
         out[tag] = res
     if a.reweight:
-        sh, neff, n, tv = reweighted(a.reweight, leaf_mix(a.stacks))
-        rw = dict(samples=n, n_eff=neff, leaf_total_variation=tv, ideas={})
+        sh, neff, n, tv, nref, unm = reweighted(a.reweight, leaf_mix(a.stacks))
+        rw = dict(samples=n, n_eff=neff, leaf_total_variation=tv, reference_leaves=nref, reference_unmatched=unm, ideas={})
         for k, (p, pse) in sh.items():
             U = p * Wm
             Use = math.sqrt((Wm * pse) ** 2 + (p * Wse) ** 2)
@@ -205,7 +221,8 @@ def main():
     print("electro- and muon-nuclear models, upper limit: %s node-ms; Bertini instances not reached: %s" % (" ".join("%.3f" % w for w in Wo), out["unreached"]))
     if "reweighted" in out:
         r = out["reweighted"]
-        print("reweighted replay: %d cascade samples, n_eff %.0f, leaf total variation before %.3f" % (r["samples"], r["n_eff"], r["leaf_total_variation"]))
+        print("reweighted replay: %d cascade samples, n_eff %.0f, leaf total variation before %.3f; reference: %d cascade-code leaves, %.1f%% of them with no replay counterpart"
+              % (r["samples"], r["n_eff"], r["leaf_total_variation"], r["reference_leaves"], 100 * r["reference_unmatched"]))
         for k, v in r["ideas"].items():
             print("  %-8s share %.3f +- %.3f  U %.2f node-ms  [%.2f, %.2f]  %s" % (k, v["share"], v["share_se"], v["U"], v["low"], v["high"], v["verdict"]))
     for tag in ("pool", "replay"):

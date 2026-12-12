@@ -26,7 +26,7 @@ Read in Geant4 11.3.2, `source/processes/hadronic/models/cascade/cascade`, and c
 - `G4NucleiModel::generateInteractionPartners` evaluates up to two nucleon candidates. For pions, muons and photons it adds up to three
   quasi-deuterons, of which one is chosen. The random draws interleave with the candidates, and a path length uses zero, one or two of them. After
   sorting, `generateParticleFate` tries the candidates in turn, with Pauli blocking, and can move on to the next.
-- The channel choice (`G4CascadeFunctions::getOutgoingParticleTypes`) interpolates the cross section of every channel of the chosen multiplicity and
+- The channel choice (`G4CascadeFunctions::getOutgoingParticleTypes`), when the multiplicity has more than one channel, interpolates the cross section of every channel of the chosen multiplicity and
   samples the cumulative sum with one random number. A normalised single-channel probability needs two interpolations, its own and that of the
   multiplicity, but the multiplicity table is the sum of the channels at the bin edges, and the two ways of summing can differ in the last bit. The
   review found one such case (proton on proton, multiplicity 3, 0.49 GeV). So the cheap check is exact only up to a numerical contract that is not yet
@@ -65,12 +65,18 @@ The official build links Geant4 with `-Bsymbolic-functions`, so a preloaded libr
 
 ### Replay
 
-`bench/cascade/replay.cpp` links the official Geant4 libraries with the same preloads. It initialises a serial run manager with FTFP_BERT and a world
-volume, walks the processes in the same way, and so has one Bertini instance per original instance, with its own de-excitation. It checks the
-manifest. For each record it restores the engine state, checks that a `put()` right after gives back every word, builds the projectile and checks its
-four-momentum bit for bit, builds the nucleus from A and Z, calls the instance, compares both hashes, and deletes the secondaries.
+The first recording pool wrote 18,637 calls. The corpus holds the 10,000 of lowest priority and up to 200 calls of each smaller class, 12,404 in
+all. Three classes of hyperons had fewer recorded calls than that, 17, 20 and 22, and the corpus holds all of them. The calls of the two events
+that the design records in full went to separate files, and the selection read only the sampled ones. Those two events are therefore missing from
+the corpus, and 12 of their calls have a priority below that of the 10,000th call.
 
-The replay runs the corpus in its original order, shuffled, and in ten subsets of 100 in fresh processes. All three must give the captured hashes.
+Every call of the corpus gave the captured output, engine state and four-momentum in two orders: by priority, and shuffled. Ten new processes
+replayed 100 calls each, 1,000 of the first 10,000 in all, with the same result. By rule 2 the replay counts. In the profile runs the replay
+checked only the first of ten repetitions; the replay now checks every repetition.
+
+For each replay run, the summed CPU time of its calls is 0.48 to 0.83 of their summed time in the capture. The prediction was 0.7 to 1.0. Single
+calls vary from 0.23 to 17.5. In the capture two threads share each core, and in the replay one process runs alone on its core. We have not tested
+this explanation.
 
 ### Profiles
 
@@ -140,7 +146,7 @@ We expect speculative sampling to stop on its ceiling, and the other two to clea
 
 ### Capture
 
-Job 63038485 ran the capture, the identity tests, the timing pools, the replay and both profiles on one node in 27 minutes. The replay ran in the
+Job 63038485 ran the capture, the identity tests, the timing pools, the replay and both profiles on one node in 30 minutes, about 0.51 node-hours. The replay ran in the
 same job and not in a second one, to save a wait in the queue. The proxy reached 20 slots in 10 instances in every process. The two Bertini
 instances it did not reach are the private ones of the electro- and muon-nuclear models. Those models together take at most 0.0004 node-ms per
 event, so rule 5 leaves nothing to add.
@@ -186,9 +192,10 @@ The profile of the official pool does not meet its condition. Only 37% of the sa
 `G4CascadeInterface::ApplyYourself`, and the pool holds 3,939 cascade samples. The failed stacks stop after one or two frames, and the failure
 depends on the process. Six of the 16 processes leave about 42% of their stacks short, the other ten about 95%. We have not found the cause.
 
-The leaf of a sample needs no unwinding, so the pool still gives the mix of leaf functions in cascade code, from 7,657 samples. The profile of the
-full corpus differs from it by a total variation distance of 0.20, partly because the corpus adds small classes without weights. A second profile
-replays only the 10,000 calls of lowest priority, a random sample of all calls, ten times on one core. It ran first on a login node and then, in job
+The leaf of a sample needs no unwinding, so the pool still gives the mix of leaf functions in cascade code: 7,657 samples without inline frames,
+4,557 with them. The profile of the full corpus differs from it by a total variation distance of 0.20, partly because the corpus adds small classes
+without weights. A second profile replays only the 10,000 calls of lowest priority, ten times on one core. They are a random sample of the calls
+outside the two events recorded in full. It ran first on a login node and then, in job
 63059903, on a compute node; this page uses the second. All 10,000 calls gave the captured hashes again.
 
 Job 63059903 also rebuilt Geant4 with `-g` from the sources, patch and compiler profile of the official build. The code and data sections of every
@@ -197,37 +204,53 @@ profiles were expanded with them.
 
 ### Ceilings
 
-The main estimate takes the replay of the 10,000 calls and weights each sample whose leaf lies in cascade code so that the mix of leaf functions
-matches the official pool. Other samples keep weight 1. Beside it are the replay without weights and the part of the pool profile that unwinds.
-U is in node-ms per event, with W = 7.96, and the main estimate has an interval of two standard errors.
+The main estimate takes the replay of the 10,000 calls with inline frames and weights each sample whose leaf lies in cascade code so that the mix of
+leaf functions matches that of the official pool, also with inline frames. Other samples keep weight 1. Leaf functions of the pool that never occur
+in the replay hold 2.3% of its cascade-code samples and get no weight. Beside the main estimate are the replay without weights and the part of the
+pool profile that unwinds. U is in node-ms per event, with W = 7.96.
 
 | Idea | Main estimate, share | Main estimate, U | Replay, U | Pool, unwound part, U | Prediction, U | Rule 1 |
 |---|---|---|---|---|---|---|
 | Speculative sampling | 0.5% | 0.04 [0.03, 0.05] | 0.02 | 0.06 | 0.3 to 1.0 | stop |
-| Parallel partner search | 47.1% | 3.75 [3.67, 3.82] | 3.87 | 3.56 | 2 to 4 | go to a test of S |
-| Inner loops on compact data | 80.2% | 6.38 [6.32, 6.44] | 6.38 | 6.24 | 2.5 to 5 | go to a test of S |
+| Parallel partner search | 47.0% | 3.74 [3.67, 3.81] | 3.87 | 3.57 | 2 to 4 | go to a test of S |
+| Inner loops on compact data | 78.5% | 6.25 [6.19, 6.31] | 6.27 | 6.09 | 2.5 to 5 | go to a test of S |
 
-The three estimates lead to the same verdict for every idea. Two predictions missed: the ceiling of speculative sampling lies below its range, and
-that of the inner loops above it. The intervals of the main estimate count only the sampling error of the shares and
-the difference between the two counting pools. They leave out the difference between the replay and the official run, which the spread between the
-three columns shows to be up to about 0.3 node-ms per event.
+The intervals of the main estimate are approximate. They count the sampling error of the shares and the difference between the two counting pools,
+and treat the weights as fixed, although they come from the finite pool profile. They also leave out the difference between the replay and the
+official run, which the spread between the three columns shows to be up to about 0.3 node-ms per event. The replay without weights reaches the same
+verdict for every idea by a wide margin, and so does the unwound part of the pool. Two predictions missed: the ceiling of speculative sampling lies
+below its range, and that of the inner loops above it.
 
-`getOutgoingParticleTypes` appears as a frame of its own with and without the inline frames, in the same number of samples. The channel choice is
-therefore not hidden by inlining. Speculative sampling could remove at most 0.04 node-ms per event and stops on step 1.
+`getOutgoingParticleTypes` appears as a frame of its own with and without the inline frames, in the same number of samples, so inlining does not hide
+the channel choice. The three estimates of its ceiling lie between 0.02 and 0.06 node-ms per event, and speculative sampling stops on step 1.
 
-The ceiling of the partner search is wide by design. It holds all transport of cascade particles in the nucleus outside the elementary collisions:
-boundary crossings, mean free paths and path lengths, besides the choice of partners. The ceiling of the inner loops overlaps it, since it contains
-the partner search, so the two ceilings do not add. Its parts, in samples of the replay with inline frames (a sample can fall in several):
+The ceiling of the partner search is wide by design. It holds all transport of cascade particles in the nucleus outside the elementary collisions
+(`G4ElementaryParticleCollider::collide`): boundary crossings, mean free paths and path lengths, besides the choice of partners. The ceiling of the
+inner loops contains the partner search, so the two ceilings do not add. The parts of the inner loops, in samples of the replay with inline frames
+(a sample can fall in several; record, container, type and allocation parts are matched on the function name of the leaf):
 
 | Part | Samples |
 |---|---|
-| partner search | 7,288 |
+| partner search | 7,293 |
 | particle records | 6,052 |
 | type lookups | 1,784 |
 | balance checks | 1,176 |
-| containers | 1,049 |
+| containers | 665 |
 | sorting | 269 |
 | allocation | 4 |
 
+The first version of this table matched container types in argument lists too, and excluded every method of the elementary collider from the partner
+search. The external review of the results found both, and the numbers above are from the corrected `bound.py` on the saved stacks
+(`63059903/bound_inline_v2.txt`).
+
+### Departures from the design
+
+- The manifests list the paths of the libraries and have no build IDs. The dump of the cascade parameters in them is empty, and the instances not
+  reached are listed by address, without their owners.
+- The replay compares the slots and the name of the random engine with the manifest, and nothing else of it. It compares the four-momentum with
+  floating-point equality, which does not tell signed zeros apart. The hashes of output and engine state, which decide rule 2, are unaffected.
+- In the capture every worker wrote the shared recording settings at the start of its run while others could already read them. All workers wrote
+  the same values, and the identity tests passed, but the library now keeps one copy per thread.
+
 By rule 6 the partner search and the inner loops each get a page and a pull request with a test of S. Speculative sampling ends here. The files are
-in `results/bertini-capture-2026-12-11/`. The capture used about 0.45 node-hours, and the build with the second profile 0.16.
+in `results/bertini-capture-2026-12-11/`. The capture used about 0.51 node-hours, and the build with the second profile 0.16.

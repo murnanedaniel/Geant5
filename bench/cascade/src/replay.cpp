@@ -189,8 +189,8 @@ int run(int argc, char** argv) {
     Hash he; for (unsigned long w : eng->put()) he.i(int64_t(w));
     const bool outOk = ho.a == r.h.outA && ho.b == r.h.outB, engOk = he.a == r.h.engA && he.b == r.h.engB;
     if (res) { for (size_t k = 0; k < res->GetNumberOfSecondaries(); ++k) delete res->GetSecondary(k)->GetParticle(); res->Clear(); }
+    bad += !(outOk && engOk && momOk && stateOk); badOut += !outOk; badEng += !engOk; badMom += !momOk; badState += !stateOk;  // every repetition
     if (rep == 0) {
-      bad += !(outOk && engOk && momOk && stateOk); badOut += !outOk; badEng += !engOk; badMom += !momOk; badState += !stateOk;
       sumReplay += dt; sumCapture += r.h.cpuNs;
       std::printf("%zu,%d,%s,%.17g,%d,%d,%d,%d,%llu,%llu\n", i, r.h.instance, r.h.particle, r.h.ekin, r.h.A, r.h.Z, int(outOk), int(engOk),
                   (unsigned long long)dt, (unsigned long long)r.h.cpuNs);
@@ -200,8 +200,8 @@ int run(int argc, char** argv) {
       }
     }
   }
-  std::printf("# SUMMARY order=%s calls=%zu differ=%zu output=%zu engine=%zu momentum=%zu state=%zu cpu_ratio_replay_over_capture=%.4f\n",
-              order.c_str(), idx.size(), bad, badOut, badEng, badMom, badState, sumCapture ? double(sumReplay) / double(sumCapture) : 0.0);
+  std::printf("# SUMMARY order=%s repeat=%d calls=%zu differ=%zu output=%zu engine=%zu momentum=%zu state=%zu cpu_ratio_replay_over_capture=%.4f\n",
+              order.c_str(), repeat, idx.size(), bad, badOut, badEng, badMom, badState, sumCapture ? double(sumReplay) / double(sumCapture) : 0.0);
   delete rm;
   return bad ? 1 : 0;
 }

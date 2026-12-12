@@ -51,7 +51,7 @@ struct Config {
   int contigEvents = 0;
   int keepOutputs = 100;      // records per thread that keep the whole output
 };
-Config cfg;
+thread_local Config cfg;  // each worker sets its own copy in begin(), before its first event
 std::mutex gmutex;
 std::atomic<int> threadCounter{0};
 
@@ -208,7 +208,6 @@ public:
   void begin(const G4Run*) override {
     if (skipThread()) return;
     {
-      std::lock_guard<std::mutex> lk(gmutex);
       cfg.record = m_record; cfg.dir = m_dir; cfg.runSeed = uint64_t(m_seed); cfg.threshold = m_threshold;
       cfg.contigSeed = uint64_t(m_contigSeed); cfg.contigEvents = m_contigEvents; cfg.keepOutputs = m_keep;
       cfg.classThreshold.clear();
