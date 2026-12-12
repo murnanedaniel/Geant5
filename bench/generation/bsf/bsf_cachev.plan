@@ -1,0 +1,15 @@
+# Cache of repeated colour-linked Born calls keyed on the version number of the saved Born amplitudes
+# (bsf/saveamp_version.py), on top of the Born copies, helicity reuse A and four helicities per call, in shadow mode:
+# every hit is recomputed, compared bit for bit and timed. 24 runs of 500 events with the seeds of job 63082413, whose
+# build without the cache (ref24_n0) gives the LHE files to compare with.
+0 900 flags bvs -O3 -march=znver3 -ffp-contract=off
+0 1200 pack bvs24_n0 24 16 500 89000003 600 50 1 24
+#borncache bvs
+#helreuse bvs
+#helvec bvs
+#bsfcachevshadow bvs
+#tarball bvs $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball bvs24_n0 $G5_FLAGS_DIR/bvs.tgz
+#keep_logs bvs24_n0
+#keep_lhe bvs24_n0
+#summarise bvs24_n0

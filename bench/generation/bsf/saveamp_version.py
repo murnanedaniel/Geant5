@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Version number of the saved Born amplitudes: every statement that writes SAVEAMP advances a counter.
+
+    python3 saveamp_version.py <madgraph_process>          (prints a summary; exits non-zero on anything unexpected)
+
+The colour-linked Born routines read the saved Born amplitudes from COMMON /TO_SAVEAMP/. The cache of their outputs
+(cache_patch.py, modes vcache and vshadow) keys on a version number of that block instead of comparing it. This script
+finds every routine of every Fortran file of the process that declares COMMON /TO_SAVEAMP/, under whatever local name,
+and every statement in it that names the block's array. A statement that assigns to the array gets
+      G5SAV_VER = G5SAV_VER + 1
+after it, and the routine gets the declaration of COMMON /G5SAVV/ G5SAV_VER. A statement in which the array is passed
+to a CALL, or appears in DATA, EQUIVALENCE, READ or any form other than an assignment to it or a read of it on the right
+of an assignment, stops the script: a write the script cannot see would make the cache wrong. An assignment under a
+one-line logical IF advances the counter unconditionally, which can only cause a needless recomputation.
+The list of writes goes to <madgraph_process>/saveamp_writes.json.
+"""
+import glob, json, os, re, sys
+
+UNIT = re.compile(r"^\s+(?:[A-Z*0-9 ]*\s)?(SUBROUTINE|FUNCTION|PROGRAM|BLOCK\s*DATA)\s+(\w+)", re.I)
+END = re.compile(r"^\s+END\s*(SUBROUTINE\b.*|FUNCTION\b.*)?$", re.I)
+COMMON = re.compile(r"COMMON\s*/\s*TO_SAVEAMP\s*/\s*(\w+)", re.I)
+
+
+def statements(lines):
+    """Statements of fixed-form source: (first line index, last line index, text joined without comments)."""
+    out, cur = [], None
+    for i, l in enumerate(lines):
+        if not l.strip() or l[:1] in "Cc*!":
+            continue
+        if len(l) > 5 and l[5] not in " 0" and cur is not None:
+            cur[1] = i
+            cur[2] += l[6:].split("!")[0].strip()
+            continue
+        if cur is not None:
+            out.append(tuple(cur))
+        cur = [i, i, l[:72].split("!")[0].rstrip()]
+    if cur is not None:
+        out.append(tuple(cur))
+    return out
+
+
+def process_file(path, log):
+    lines = open(path).read().split("\n")
+    st = statements(lines)
+    units, start = [], None
+    for k, (a, b, t) in enumerate(st):
+        if UNIT.match(t) and start is None:
+            start = k
+        elif END.match(t) and start is not None:
+            units.append((start, k))
+            start = None
+    inserts = {}   # line index -> lines to insert after it
+    for u0, u1 in units:
+        name = None
+        decl_at = None
+        for k in range(u0, u1 + 1):
+            m = COMMON.search(st[k][2])
+            if m:
+                name, decl_at = m.group(1), st[k][1]
+        if name is None:
+            continue
+        unit_name = UNIT.match(st[u0][2]).group(2)
+        word = re.compile(r"(?<![\w%])" + name + r"(?!\w)", re.I)
+        writes = 0
+        for k in range(u0 + 1, u1):
+            a, b, t = st[k]
+            if not word.search(t):
+                continue
+            body = re.sub(r"^\s*\d*\s*", "", t)
+            if re.match(r"(DOUBLE\s+COMPLEX|COMPLEX|COMMON|SAVE)\b", body, re.I):
+                if re.match(r"SAVE\b", body, re.I) and word.search(body):
+                    pass
+                continue
+            if re.match(r"(CALL|DATA|EQUIVALENCE|READ|WRITE|PRINT)\b", body, re.I):
+                if re.match(r"(WRITE|PRINT)\b", body, re.I) and not re.match(r"WRITE\s*\(\s*\w*\s*,", body, re.I):
+                    pass
+                sys.exit("refuse: %s, %s: %s is used in: %s" % (path, unit_name, name, body))
+            cond = re.match(r"IF\s*\((.*)\)\s*(?!THEN\b)(\w.*)$", body, re.I)
+            stmt = body
+            if cond and not re.search(r"\bTHEN\s*$", body, re.I):
+                # one-line logical IF: find the statement after the balanced condition
+                depth, j = 0, body.upper().index("IF") + 2
+                for j in range(j, len(body)):
+                    if body[j] == "(":
+                        depth += 1
+                    elif body[j] == ")":
+                        depth -= 1
+                        if depth == 0:
+                            break
+                stmt = body[j + 1:].strip()
+            lhs = re.match(r"(\w+)\s*(\((?:[^()]|\([^()]*\))*\))?\s*=(?!=)", stmt)
+            if lhs and lhs.group(1).upper() == name.upper():
+                writes += 1
+                inserts.setdefault(b, []).append("      G5SAV_VER = G5SAV_VER + 1")
+                log.append({"file": path, "routine": unit_name, "line": a + 1, "statement": body})
+                continue
+            if lhs and not word.search(stmt[:lhs.end()]):
+                continue   # read on the right of an assignment
+            if re.match(r"(IF|ELSE\s*IF)\s*\(", body, re.I) and re.search(r"\bTHEN\s*$", body, re.I):
+                continue   # read in a condition
+            if re.match(r"DO\b", body, re.I):
+                continue
+            sys.exit("refuse: %s, %s: unknown use of %s: %s" % (path, unit_name, name, body))
+        if writes:
+            inserts.setdefault(decl_at, []).extend(["      INTEGER*8 G5SAV_VER", "      COMMON /G5SAVV/ G5SAV_VER"])
+    if not inserts:
+        return 0
+    out = []
+    for i, l in enumerate(lines):
+        out.append(l)
+        out.extend(inserts.get(i, []))
+    open(path, "w").write("\n".join(out))
+    return sum(1 for v in inserts.values() for x in v if "+ 1" in x)
+
+
+def main():
+    proc = sys.argv[1]
+    files = sorted(glob.glob(os.path.join(proc, "**", "*.f"), recursive=True))
+    for f in files:
+        if "G5SAV_VER" in open(f, errors="replace").read():
+            sys.exit("%s is already patched" % f)
+    log, n, nf, users = [], 0, 0, 0
+    for f in files:
+        text = open(f, errors="replace").read()
+        if not COMMON.search(text):
+            continue
+        users += 1
+        k = process_file(f, log)
+        n += k
+        nf += k > 0
+    other = [f for f in glob.glob(os.path.join(proc, "**", "*"), recursive=True)
+             if os.path.isfile(f) and not f.endswith(".f") and re.search(r"\.(f90|F|F90|inc|for)$", f)
+             and re.search(r"TO_SAVEAMP", open(f, errors="replace").read(), re.I)]
+    if other:
+        sys.exit("refuse: TO_SAVEAMP in files of another form: %s" % other[:5])
+    json.dump(log, open(os.path.join(proc, "saveamp_writes.json"), "w"), indent=1)
+    print("saveamp_version: %d files use TO_SAVEAMP, %d write statements in %d files" % (users, n, nf))
+    if n == 0:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

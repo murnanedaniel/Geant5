@@ -143,6 +143,9 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
                 # repeated colour-linked Born calls), in cache or in shadow mode.
                 bk=0; sed -n 's/^#bsfcache //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && bk=cache
                 sed -n 's/^#bsfcacheshadow //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && bk=shadow
+                # "#bsfcachev" and "#bsfcachevshadow": the same with the version number of SAVEAMP (bsf/saveamp_version.py).
+                sed -n 's/^#bsfcachev //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && bk=vcache
+                sed -n 's/^#bsfcachevshadow //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && bk=vshadow
                 printf 'export G5_BORN_CACHE='"$bc"' G5_HELREUSE='"$hr"' G5_HELVEC='"$hv"' G5_BSFCACHE='"$bk"'; exec bash "%s" flags "%s" "%s" "%s"\n' "$gen/gen_build_process.sh" "$fd/base" \
                     "$fd/$label.tgz" "$rest" > "$fd/$label.sh"
                 ( cd "$fd" && G5_G4DATA=/tmp G5_MOUNTS="$fd" "$repo/stack/run_in_image.sh" bash "$fd/$label.sh" ) \

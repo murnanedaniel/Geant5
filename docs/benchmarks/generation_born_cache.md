@@ -85,3 +85,31 @@ runs succeeded. Counters: `results/generation-born-cache-2026-12-12/shadow/cache
 | CPU-time saving, node-ms per event | 0.9 | 1.1 | 1.2 | 0.97 to 1.14 |
 | Hits that differ from a new call | 0 | 0 | 0 | 0 |
 | LHE files that differ | 0 | 0 | 0 | 0 |
+
+## Variant with a version number of the saved amplitudes
+
+The coordinator counts the gate on the CPU of the whole node, so the cache above, at 0.97 node-ms, does not pass. The
+variant replaces the comparison of `SAVEAMP` with a version number.
+
+- `bench/generation/bsf/saveamp_version.py` finds every routine of every Fortran file of the process that declares
+  `COMMON /TO_SAVEAMP/`, under any local name, and every statement in it that names the array. After each statement
+  that assigns to it, it adds `G5SAV_VER = G5SAV_VER + 1`. It stops on any other use that could write: a `CALL` with
+  the array as an argument, `DATA`, `EQUIVALENCE`, `READ`, or a form it does not know. The list of writes goes to
+  `saveamp_writes.json` in the process.
+- On the official process with the Born copies, helicity reuse A and four helicities per call, 470 files declare the
+  block. It found 4 write statements in each of the 28 `born.f`: the zeroing in `SBORN_SPLITORDERS`, the copy from
+  the Born cache in `SBORN_SPLITORDERS`, and the two stores of amplitudes in `BORN`. The other files only read it.
+- `cache_patch.py` modes `vcache` and `vshadow` key on that number in place of the comparison of `SAVEAMP`. The rest
+  of the key is unchanged.
+
+Plan `bench/generation/bsf/bsf_cachev.plan`: the variant in shadow mode, 24 runs of 500 events with the seeds of job
+63082413. The LHE files are compared with those of the build without the cache from that job.
+
+### Prediction (written before the job)
+
+| Prediction | Low | Best guess | High |
+|---|---|---|---|
+| CPU time of the cache, s (283 before) | 10 | 30 | 80 |
+| Net saving, share of the node CPU | 5.9% | 6.5% | 6.8% |
+| Net saving, node-ms per event of 18.5 | 1.05 | 1.2 | 1.25 |
+| Hits that differ, LHE files that differ | 0 | 0 | 0 |

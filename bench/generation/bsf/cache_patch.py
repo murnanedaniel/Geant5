@@ -54,7 +54,8 @@ def params(pdir):
 
 
 def helpers(mode, ncomb, ngraphs, nfks, iden):
-    shadow = mode == "shadow"
+    shadow = mode in ("shadow", "vshadow")
+    ver = mode in ("vcache", "vshadow")
     s = """
       SUBROUTINE G5C_LOOK(P,K,HIT,WGT)
 C     Screen B cache: is there a stored result for routine K at this state?
@@ -83,6 +84,10 @@ C     Screen B cache: is there a stored result for routine K at this state?
       COMMON /C_KEEP_ORDER_CNT/ KEEP_ORDER_CNT
       INCLUDE 'g5bsfc.inc'
 """ % dict(ncomb=ncomb, ngraphs=ngraphs, nfks=nfks, iden=iden)
+    if ver:
+        s += """      INTEGER*8 G5SAV_VER
+      COMMON /G5SAVV/ G5SAV_VER
+"""
     if shadow:
         s += "      CALL CPU_TIME(C0)\n"
     s += """      IDEN = IDEN_VALUES(NFKSPROCESS)
@@ -102,7 +107,12 @@ C     the shared state against the snapshot, bit for bit
           ENDDO
         ENDDO
       ENDIF
-      IF (SAME) THEN
+"""
+    if ver:
+        s += """      IF (G5SAV_VER.NE.SSAVV) SAME = .FALSE.
+"""
+    else:
+        s += """      IF (SAME) THEN
         DO J=1,NCOMB
           IF (SGOOD(J)) THEN
             DO I=1,NGRAPHS
@@ -117,7 +127,8 @@ C     the shared state against the snapshot, bit for bit
           ENDIF
         ENDDO
       ENDIF
- 10   CONTINUE
+"""
+    s += """ 10   CONTINUE
       IF (.NOT.SAME) THEN
         VER = VER + 1
         SIDEN = IDEN
@@ -132,14 +143,20 @@ C     the shared state against the snapshot, bit for bit
             SMOM(I,J) = SAVEMOM(I,J)
           ENDDO
         ENDDO
-        DO J=1,NCOMB
+"""
+    if ver:
+        s += """        SSAVV = G5SAV_VER
+"""
+    else:
+        s += """        DO J=1,NCOMB
           IF (SGOOD(J)) THEN
             DO I=1,NGRAPHS
               SAMP(I,J) = SAVEAMP(I,J)
             ENDDO
           ENDIF
         ENDDO
-      ENDIF
+"""
+    s += """      ENDIF
       HIT = CALCULATEDBORN .AND. KVER(K).EQ.VER
       IF (HIT) THEN
         DO J=1,NEXTERNAL-1
@@ -264,8 +281,9 @@ INC = """C     Screen B cache (cache_patch.py)
       INTEGER*8 VER, KVER(MAXK)
       INTEGER SIDEN
       LOGICAL SGOOD(MAXC), SKEEP(4)
-      COMMON /G5BSFC/ PK, WK, SMOM, SK, SAMP, VER, KVER, SIDEN, SGOOD,
-     $  SKEEP
+      INTEGER*8 SSAVV
+      COMMON /G5BSFC/ PK, WK, SMOM, SK, SAMP, VER, KVER, SSAVV, SIDEN,
+     $  SGOOD, SKEEP
 """
 INC_SHADOW = """      INTEGER*8 NCALL(MAXK), NHIT(MAXK), NDIF(MAXK), NSH
       DOUBLE PRECISION TLOOK, TSKIP, C0, C1
@@ -308,7 +326,7 @@ def patch(path, mode):
                     "%sIF (.NOT.G5C_HIT) THEN" % ind,
                     "%s  %s" % (ind, l.strip()),
                     "%s  CALL G5C_STORE(%d,WGT_COL)" % (ind, k)]
-            if mode == "shadow":
+            if mode in ("shadow", "vshadow"):
                 out += ["%sELSE" % ind, "%s  CALL G5C_SHADOW(P_BORN,%d,WGT_COL)" % (ind, k)]
             out.append("%sENDIF" % ind)
         else:
@@ -321,18 +339,24 @@ def patch(path, mode):
         sys.exit("refuse: %s: declaration of WGT_COL not found" % path)
     text = text.replace(decl, decl + "      LOGICAL G5C_HIT\n", 1)
     text += helpers(mode, ncomb, ngraphs, nfks, iden)
-    if mode == "shadow":
+    if mode in ("shadow", "vshadow"):
         text += dispatch(calls)
     open(path, "w").write(text)
-    inc = INC % dict(ngraphs=ngraphs, ncomb=ncomb) + (INC_SHADOW if mode == "shadow" else "")
+    inc = INC % dict(ngraphs=ngraphs, ncomb=ncomb) + (INC_SHADOW if mode in ("shadow", "vshadow") else "")
     open(os.path.join(pdir, "g5bsfc.inc"), "w").write(inc)
     return len(calls)
 
 
 def main():
     proc, mode = sys.argv[1], sys.argv[2]
-    if mode not in ("cache", "shadow"):
-        sys.exit("mode is cache or shadow")
+    if mode not in ("cache", "shadow", "vcache", "vshadow"):
+        sys.exit("mode is cache, shadow, vcache or vshadow")
+    if mode in ("vcache", "vshadow"):
+        # the version number of the saved Born amplitudes replaces their comparison (saveamp_version.py)
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import saveamp_version
+        sys.argv = [sys.argv[0], proc]
+        saveamp_version.main()
     files = sorted(glob.glob(os.path.join(proc, "SubProcesses", "P*", "sborn_sf.f")))
     tot = 0
     for f in files:
