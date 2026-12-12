@@ -20,7 +20,8 @@ sed -i '1i namespace shower { void exportGeometry(); }' "$O/src/src/Geant5EmSett
 sed -i '/std::printf("G5_EM_THREAD id=/i\      ::shower::exportGeometry();' "$O/src/src/Geant5EmSettings.cpp"
 for t in pgo3 pgo3-mt; do tar xf "$T/build3/$t.tar" -C /tmp/g5install; done
 TMPDIR="$O/tmp" g++ -O3 -std=c++17 -Wall -Wextra "$D/geometry_smoke.cpp" -o "$O/probe"
-inimage cmake -G Ninja -S "$O/src" -B "$O/build" -DCMAKE_BUILD_TYPE=Release > "$O/build.log" 2>&1
+inimage cmake -G Ninja -S "$O/src" -B "$O/build" -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_CXX_FLAGS="-march=x86-64 -mtune=generic -ffp-contract=off" > "$O/build.log" 2>&1
 inimage cmake --build "$O/build" -j 20 >> "$O/build.log" 2>&1
 cp "$O/build"/libGeant5Bench* "$O/lib/"
 export G5_PLUGIN_PATH="$O/lib" G5_RUN_ENV="G5_SHOWER_GEOMETRY=$O/geometry.bin"
@@ -35,4 +36,4 @@ inimage python3 bench/bench.py throughput --result "$O/run.json" --out-dir "$O/r
   --steering-arg=--em-settings --steering-arg=deep_eb=0.3,deep_ee=0.3,deep_hb=0.3,deep_he=0.3 \
   --label "ODD geometry export" > "$O/run.log" 2>&1
 grep G5_SHOWER "$O/run/w000/log.txt"
-"$O/probe" "$O/geometry.bin" "$A/cpu-63085096/record" | tee "$O/probe.txt"
+"$O/probe" "$O/geometry.bin" "$A/cpu-63085096/record" "$A/align-63089643.out" | tee "$O/probe.txt"

@@ -1,5 +1,7 @@
 // Read the placed Geant4 geometry after the production regions have been set up.
-#include "geometry.hh"
+#include "scoring.hh"
+#include <G4Material.hh>
+#include <G4ProductionCuts.hh>
 #include <DD4hep/Detector.h>
 #include <DD4hep/Readout.h>
 #include <DD4hep/Segmentations.h>
@@ -47,6 +49,8 @@ struct Exporter {
   std::vector<G4NavigationHistory> roots;
   std::map<std::string,int> types;
   std::map<int,int> regions;
+  std::map<int,std::string> material;
+  int gridChecks = 0;
   int sensitive = 0;
   int unknown = 0;
 
@@ -131,6 +135,14 @@ struct Exporter {
     auto* couple=lv->GetMaterialCutsCouple();
     node.couple=couple ? couple->GetIndex() : -1;
     node.plate=g5_plate_calo(lv);
+    if (node.region>=0) {
+      if (!couple) throw std::runtime_error("missing couple");
+      for (int i=0;i<4;++i) {
+        if (std::abs(couple->GetProductionCuts()->GetProductionCut(i)-0.7)>1.e-12)
+          throw std::runtime_error("unexpected production cut");
+      }
+      material[node.couple]=couple->GetMaterial()->GetName();
+    }
     node.solid=shape(lv->GetSolid());
     if (!node.solid.outer) ++unknown;
     const auto& transform=history.GetTopTransform();
@@ -150,6 +162,19 @@ struct Exporter {
       if (node.region>=4 || !axis || (id>>32)!=0 || pitch[0]<=0 || pitch[1]<=0)
         throw std::runtime_error("unsupported sensitive volume");
       node.readout={id,node.region,axis,10*pitch[0],10*pitch[1]};
+      auto sd = dd4hep::Detector::getInstance().sensitiveDetector(lv->GetSensitiveDetector()->GetName());
+      auto segmentation = sd.readout().segmentation();
+      for (int i=-1;i<=1;++i) {
+        const double u = (i+0.1)*pitch[0], v = (0.25-i)*pitch[1];
+        dd4hep::Position local(u,axis==1 ? v : 0.,axis==2 ? v : 0.);
+        Vec global = node.local.world({10*local.x(),10*local.y(),10*local.z()});
+        Step trial{{7,9,2,1,11,2},3,global,global,0.,0.125};
+        Contribution out{};
+        if (score(node,trial,out)!=Score::recorded ||
+            out.cell!=std::uint64_t(segmentation.cellID(local,local,id)))
+          throw std::runtime_error("cell mismatch");
+        ++gridChecks;
+      }
       ++sensitive;
     }
     node.firstChild=int(nodes.size());
@@ -185,6 +210,11 @@ struct Exporter {
     if (!stream) throw std::runtime_error("geometry export failed");
     std::printf("G5_SHOWER roots=%d nodes=%d sensitive=%d unknown=%d tolerance=%.12g\n",
                 header.roots,header.nodes,sensitive,unknown,tolerance);
+    std::ofstream names(std::string(file)+".materials");
+    for (const auto& [id,name]:material) names << id << ' ' << name << '\n';
+    names.close();
+    if (!names) throw std::runtime_error("material export");
+    std::printf("G5_SHOWER cell_checks=%d\n",gridChecks);
     for (auto& [type,n] : types) std::printf("G5_SHOWER shape=%s count=%d\n",type.c_str(),n);
     for (auto& [id,n] : regions) std::printf("G5_SHOWER region=%d count=%d\n",id,n);
   }
