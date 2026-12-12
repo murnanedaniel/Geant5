@@ -21,6 +21,13 @@
 // and counts how often Transportation got the same bits from the navigator. Classes: 1 first step of the track, 2 the step
 // before ended on a boundary, 4 start within 1e-9 mm of the surface.
 //
+// Mode Census is Lean plus counts that change nothing (Astra 6.3, ideas 3 and 5): per step path the number of steps and the
+// time-stamp ticks of the step, and how far the decisions of the step are from a tie. A path is what the manager sees: particle,
+// calorimeter, step status, the process that defined the step, the discrete processes asked, boundary, secondaries, survival,
+// first step and the energy above 100 MeV. Ties: the shortest against the second shortest proposal of the discrete processes and
+// ionisation; the step against the safety; the end of a step limited by geometry against the proposal of physics; the position of
+// the energy before and after the step in the bins of the range table of ionisation.
+//
 // Mode Stock is the same manager with the stock step, for comparison. With a trace directory every step writes its
 // length, its safety, the next volume and a hash of the track, the step and the random engine.
 
@@ -58,6 +65,10 @@
 #include <G4VEmModel.hh>
 #include <G4VEmProcess.hh>
 #include <G4VMultipleScattering.hh>
+#include <G4VEnergyLossProcess.hh>
+#include <G4PhysicsVector.hh>
+#include <G4PhysicsTable.hh>
+#include <G4MaterialCutsCouple.hh>
 #include <G4VParticleChange.hh>
 #include <G4VPhysicalVolume.hh>
 #include <G4VPhysicsConstructor.hh>
@@ -73,13 +84,15 @@
 #include <cstring>
 #include <mutex>
 #include <string>
+#include <unordered_map>
 #include <vector>
+#include <x86intrin.h>
 
 struct G5SlabInfo { int axis, u, w; double half, a, b, h; const G4LogicalVolume *below, *above; };
 bool g5_slab_info(const G4LogicalVolume* lv, G5SlabInfo& info);   // Geant5SlabWalk.cpp
 
 namespace {
-  enum Mode { Stock = 0, Lean = 1, Shadow = 2 };
+  enum Mode { Stock = 0, Lean = 1, Shadow = 2, Census = 3 };
   struct Settings { int mode = Lean; std::string trace; };
   Settings& settings() { static Settings s; return s; }
 
@@ -113,17 +126,61 @@ namespace {
   };
   ShadowCounts& shadowCounts() { static ShadowCounts s; return s; }
 
+  // Census: one per thread, kept until the end of the process and summed there
+  enum Tie { TieCompetition = 0, TieSafety, TieGeometry, TieBinBefore, TieBinAfter, NTie };
+  constexpr int kBuckets = 20;   // 0: exact tie, 1: below 1e-17, k: [1e(k-18), 1e(k-17)), 19: from 1e1
+  struct CensusPath { long steps = 0; long long ticks = 0; };
+  struct CensusData {
+    std::unordered_map<std::uint64_t, CensusPath> paths;
+    long ties[NTie][kBuckets]{}, single = 0, unknownGeometry = 0;
+    void tie(int what, double m) {
+      int b = 0;
+      if (m > 0) b = std::max(1, std::min(kBuckets - 1, int(std::floor(std::log10(m))) + 18));
+      ++ties[what][b];
+    }
+  };
+  struct CensusAll {
+    std::mutex m;
+    std::vector<CensusData*> all;
+    CensusData* make() { std::lock_guard<std::mutex> l(m); all.push_back(new CensusData); return all.back(); }
+    void report() {
+      CensusData s;
+      for (CensusData* d : all) {
+        for (auto& [k, p] : d->paths) { s.paths[k].steps += p.steps; s.paths[k].ticks += p.ticks; }
+        for (int i = 0; i < NTie; ++i) for (int b = 0; b < kBuckets; ++b) s.ties[i][b] += d->ties[i][b];
+        s.single += d->single; s.unknownGeometry += d->unknownGeometry;
+      }
+      for (auto& [k, p] : s.paths)
+        std::printf("G5_EM_CENSUS path kind=%d region=%d status=%d defined_by=%d asked=0x%x boundary=%d secondaries=%d alive=%d first=%d high=%d steps=%ld ticks=%lld\n",
+                    int(k & 1), int(k >> 1 & 3), int(k >> 3 & 15), int(k >> 7 & 4095), unsigned(k >> 19 & 255), int(k >> 27 & 1), int(k >> 28 & 1), int(k >> 29 & 1), int(k >> 30 & 1), int(k >> 31 & 1), p.steps, p.ticks);
+      static const char* const name[NTie] = {"competition", "safety", "geometry", "bin_before", "bin_after"};
+      for (int i = 0; i < NTie; ++i) {
+        std::printf("G5_EM_CENSUS tie %s", name[i]);
+        for (int b = 0; b < kBuckets; ++b) std::printf(" %ld", s.ties[i][b]);
+        std::printf("\n");
+      }
+      std::printf("G5_EM_CENSUS single_proposal=%ld geometry_not_known=%ld\n", s.single, s.unknownGeometry);
+    }
+  };
+  CensusAll& censusAll() { static CensusAll c; return c; }
+  // Position of log(E) in the bins of a log vector, as G4PhysicsVector::LogBin computes it (protected members read through member pointers)
+  struct BinPeek : G4PhysicsVector {
+    static double position(const G4PhysicsVector* v, double loge) { return (loge - v->*(&BinPeek::logemin)) * v->*(&BinPeek::invdBin); }
+    static double width(const G4PhysicsVector* v) { return 1.0 / v->*(&BinPeek::invdBin); }
+  };
+
   struct Counters {
     std::atomic<long> tracks[2]{}, steps[2]{}, rest[2]{}, asked[2]{}, left[2]{};
     std::atomic<bool> used{false};
-    Counters() { shadowCounts(); }   // made first, so that it still exists in the destructor
+    Counters() { shadowCounts(); censusAll(); }   // made first, so that they still exist in the destructor
     ~Counters() {
       if (!used) return;
       const char* name[2] = {"e-", "e+"};
       for (int i = 0; i < 2; ++i)
         std::printf("G5_ELECTRON_MANAGER %s mode=%s tracks=%ld steps=%ld steps_at_rest=%ld step_lengths_asked=%ld left_out=%ld\n", name[i],
-                    settings().mode == Lean ? "lean" : settings().mode == Shadow ? "shadow" : "stock", tracks[i].load(), steps[i].load(), rest[i].load(), asked[i].load(), left[i].load());
+                    settings().mode == Lean ? "lean" : settings().mode == Shadow ? "shadow" : settings().mode == Census ? "census" : "stock", tracks[i].load(), steps[i].load(), rest[i].load(), asked[i].load(), left[i].load());
       if (settings().mode == Shadow) shadowCounts().report();
+      if (settings().mode == Census) censusAll().report();
     }
   };
   Counters& counters() { static Counters c; return c; }
@@ -151,6 +208,10 @@ namespace {
     G4VProcess* m_transport = nullptr;
     FILE* m_trace = nullptr;
     long m_asked = 0, m_left = 0;
+    CensusData* m_census = nullptr;
+    G4VEnergyLossProcess* m_ionisation = nullptr;
+    const G4Region* m_lastRegion = nullptr;
+    int m_lastRegionCode = 0;
 
   public:
     explicit G5ElectronManager(int kind) : m_kind(kind) {}
@@ -178,7 +239,8 @@ namespace {
       pm->StartTracking(track);
       const double start = track->GetKineticEnergy();
       for (Discrete& d : m_discrete) d.out = start < d.from;
-      const bool lean = settings().mode != Stock, shadow = settings().mode == Shadow;
+      const bool lean = settings().mode != Stock, shadow = settings().mode == Shadow, census = settings().mode == Census;
+      if (census && m_census == nullptr) m_census = censusAll().make();
       G4UserSteppingAction* action = sm->GetUserAction();
       double previous = 0;
       long steps = 0, rest = 0;
@@ -189,7 +251,8 @@ namespace {
         track->IncrementCurrentStepNumber();
         ++steps;
         if (lean && status == fAlive) {
-          previous = shadow ? make<true>(track, step, secondaries, action, previous) : make<false>(track, step, secondaries, action, previous);
+          previous = shadow ? make<true>(track, step, secondaries, action, previous)
+                   : census ? make<false, true>(track, step, secondaries, action, previous) : make<false>(track, step, secondaries, action, previous);
         } else {
           sm->Stepping();
           rest += status == fStopButAlive;
@@ -258,6 +321,7 @@ namespace {
           break;
         }
         if (dynamic_cast<G4VMultipleScattering*>(p)) continue;
+        if (auto* l = dynamic_cast<G4VEnergyLossProcess*>(p); l && l->IsIonisationProcess()) m_ionisation = l;
         Discrete d{p, 0., dynamic_cast<G4StepLimiter*>(p) != nullptr || dynamic_cast<G4UserSpecialCuts*>(p) != nullptr, false};
         if (auto* h = dynamic_cast<G4HadronicProcess*>(p)) {
           if (p->GetProcessName() == "electronNuclear" || p->GetProcessName() == "positronNuclear") {
@@ -332,8 +396,13 @@ namespace {
 
     // G4SteppingManager::Stepping for a moving track. Returns the length of the step, which is the previous step of the next.
     // kShadow adds the counts of mode Shadow; without it none of that code is compiled in.
-    template <bool kShadow> double make(G4Track* track, G4Step* step, G4TrackVector* secondaries, G4UserSteppingAction* action, double previous) {
+    template <bool kShadow, bool kCensus = false> double make(G4Track* track, G4Step* step, G4TrackVector* secondaries, G4UserSteppingAction* action, double previous) {
       G4StepPoint *pre = step->GetPreStepPoint(), *post = step->GetPostStepPoint();
+      [[maybe_unused]] std::uint64_t t0 = 0;
+      [[maybe_unused]] double first = DBL_MAX, second = DBL_MAX, physics = DBL_MAX;
+      [[maybe_unused]] unsigned askedMask = 0;
+      [[maybe_unused]] std::size_t secondariesBefore = 0;
+      if constexpr (kCensus) { t0 = __rdtsc(); secondariesBefore = secondaries->size(); }
       step->CopyPostToPreStepPoint();
       step->ResetTotalEnergyDeposit();
       track->SetTouchableHandle(track->GetNextTouchableHandle());
@@ -380,8 +449,10 @@ namespace {
           continue;
         }
         ++m_asked;
+        if constexpr (kCensus) askedMask |= 1u << std::min<std::size_t>(&d - m_discrete.data(), 7);
         G4ForceCondition condition = NotForced;
         const double x = d.process->PostStepGPIL(*track, previous, &condition);
+        if constexpr (kCensus) if (x < DBL_MAX) { if (x < first) { second = first; first = x; } else if (x < second) second = x; }
         if (condition != NotForced) fail("g5e007", "forced discrete process " + d.process->GetProcessName());
         if (x < length) { length = x; chosen = d.process; status = fPostStepDoItProc; }
         else if (energy < d.from && x == DBL_MAX) d.out = true;
@@ -395,7 +466,10 @@ namespace {
         G4GPILSelection selection = NotCandidateForSelection;
         G4VProcess* p = m_lengthAlong[i];
         if constexpr (kShadow) if (p == m_transport) before = length;
+        if constexpr (kCensus) if (p == m_transport) physics = length;
         const double x = p->AlongStepGPIL(*track, previous, length, proposed, &selection);
+        if constexpr (kCensus) if (p == m_ionisation && x < DBL_MAX) { if (x < first) { second = first; first = x; } else if (x < second) second = x; }
+        if constexpr (kCensus) if (p == m_transport) census(track, physics, x, proposed, first, second);
         if constexpr (kShadow) if (p == m_transport) { fromTransport = x; safetyT = proposed; }
         if (x < length) {
           length = x;
@@ -446,7 +520,46 @@ namespace {
       if (volume != nullptr && step->GetControlFlag() != AvoidHitInvocation)
         if (G4VSensitiveDetector* sd = pre->GetSensitiveDetector()) sd->Hit(step);
       if (action) action->UserSteppingAction(step);
+      if constexpr (kCensus) censusEnd(track, step, volume, t0, askedMask, secondaries->size() > secondariesBefore);
       return made;
+    }
+
+    // Census: the decisions before the step is made. physics is the step length before Transportation, x its answer, safety the safety.
+    void census(const G4Track* track, double physics, double x, double safety, double first, double second) {
+      CensusData& c = *m_census;
+      if (second < DBL_MAX) c.tie(TieCompetition, (second - first) / first); else ++c.single;
+      c.tie(TieSafety, std::abs(physics - safety) / physics);
+      if (x < physics) c.tie(TieGeometry, (physics - x) / x);          // limited by geometry
+      else if (physics >= safety) ++c.unknownGeometry;                  // the navigator found a longer distance, not returned
+      if (m_ionisation && m_ionisation->RangeTableForLoss()) {
+        const G4PhysicsVector* v = (*m_ionisation->RangeTableForLoss())[track->GetMaterialCutsCouple()->GetIndex()];
+        const double pos = BinPeek::position(v, track->GetDynamicParticle()->GetLogKineticEnergy());
+        c.tie(TieBinBefore, std::abs(pos - std::nearbyint(pos)) * BinPeek::width(v));
+      }
+    }
+    void censusEnd(const G4Track* track, const G4Step* step, const G4VPhysicalVolume* volume, std::uint64_t t0, unsigned asked, bool made) {
+      const std::uint64_t t1 = __rdtsc();
+      CensusData& c = *m_census;
+      const G4StepPoint* post = step->GetPostStepPoint();
+      if (m_ionisation && m_ionisation->RangeTableForLoss() && track->GetKineticEnergy() > 0) {
+        const G4PhysicsVector* v = (*m_ionisation->RangeTableForLoss())[step->GetPreStepPoint()->GetMaterialCutsCouple()->GetIndex()];
+        const double pos = BinPeek::position(v, track->GetDynamicParticle()->GetLogKineticEnergy());
+        c.tie(TieBinAfter, std::abs(pos - std::nearbyint(pos)) * BinPeek::width(v));
+      }
+      const G4Region* r = volume ? volume->GetLogicalVolume()->GetRegion() : nullptr;
+      if (r != m_lastRegion) {
+        m_lastRegion = r;
+        const std::string n = r ? r->GetName() : "";
+        m_lastRegionCode = n.rfind("ECal", 0) == 0 ? 1 : n.rfind("HCal", 0) == 0 ? 2 : 0;
+      }
+      const G4VProcess* by = post->GetProcessDefinedStep();
+      const std::uint64_t key = std::uint64_t(m_kind) | std::uint64_t(m_lastRegionCode) << 1 | std::uint64_t(post->GetStepStatus() & 15) << 3
+        | std::uint64_t(by ? by->GetProcessSubType() & 4095 : 4095) << 7 | std::uint64_t(asked & 255) << 19
+        | std::uint64_t(post->GetStepStatus() == fGeomBoundary) << 27 | std::uint64_t(made) << 28 | std::uint64_t(track->GetTrackStatus() == fAlive) << 29
+        | std::uint64_t(track->GetCurrentStepNumber() == 1) << 30 | std::uint64_t(step->GetPreStepPoint()->GetKineticEnergy() > 100 * CLHEP::MeV) << 31;
+      CensusPath& p = c.paths[key];
+      ++p.steps;
+      p.ticks += t1 - t0;
     }
 
     // Shadow: the answers of Transportation against those of the solid of the slab. Sets m_exit to +1 or -1 if the step ends on a
