@@ -92,7 +92,7 @@ as checked in gives 15.8% on the same file; its pattern for frames in an anonymo
 with it removed.
 
 For the run without calorimeter EM, an estimate with the same cost of navigation per step everywhere gives about 3.8 node-ms of navigation
-and field for calorimeter non-EM, with the navigation share of this page (3.5 with the share of its first version). The context pass gives 2.0 in the official run, and 3.1 when the step lengths of the neutron processes inside
+and field for calorimeter non-EM, with the navigation share of 28.4% of the [rest of Geant4](rest_of_geant4.md) (3.5 with its 26.2%). The context pass gives 2.0 in the official run, and 3.1 when the step lengths of the neutron processes inside
 the walk count as navigation.
 
 ## Calorimeter photons and the slab jump
@@ -169,8 +169,8 @@ Why these should not end as the slab jump did:
 
 The geometry part of photons in the slab walk manager (3.18) is close to the first limit. Of it, 1.11 has no frame of the walk itself; 0.86
 of that is translations, solid distances, getters and transforms, which may be walk code without its frame, and the classifier cannot tell.
-Most of the rest is the stock slab distances, getters and the update of
-the track in each slab, which the processes read. No part of it was sized here.
+Of the other 2.07, 1.24 is self time of the walk, which this
+profile does not split by operation. No part of it was sized here.
 
 ## Limits
 
