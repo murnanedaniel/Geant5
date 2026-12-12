@@ -167,6 +167,11 @@ flags)
         bss=$(python3 "$here/bsf/shadow_patch.py" madgraph_process) || { mark "bsf shadow check not applied"; exit 1; }
         mark "$bss"
     fi
+    # G5_MCCOUNT=1 applies born/mc_count.py (Born calls and exact-input repeats per call site, generation_born_repeats.md).
+    if [ "${G5_MCCOUNT:-0}" = 1 ]; then
+        mcs=$(python3 "$here/born/mc_count.py" madgraph_process) || { mark "mc_count not applied"; exit 1; }
+        mark "$mcs"
+    fi
     # G5_BSFCACHE=cache|shadow applies bsf/cache_patch.py (repeated colour-linked Born calls, generation_colour_born.md).
     if [ "${G5_BSFCACHE:-0}" != 0 ]; then
         bkc=$(python3 "$here/bsf/cache_patch.py" madgraph_process "$G5_BSFCACHE") || { mark "bsf cache not applied"; exit 1; }

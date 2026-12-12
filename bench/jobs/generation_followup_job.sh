@@ -168,7 +168,9 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
                 # --end --cols); a hit needs the same versions in the columns of the present helicity filter.
                 sed -n 's/^#bsfcachec //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && bk=ccache
                 sed -n 's/^#bsfcachecshadow //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && bk=cshadow
-                printf 'export G5_BORN_CACHE='"$bc"' G5_HELREUSE='"$hr"' G5_HELVEC='"$hv"' G5_BSFCOUNT='"$bs"' G5_BSFSHADOW='"$bh"' G5_NOSTRIP='"$ns"' G5_BORNVEC='"$bv"' G5_BSFCACHE='"$bk"'; exec bash "%s" flags "%s" "%s" "%s"\n' "$gen/gen_build_process.sh" "$fd/base" \
+                # "#mccount <labels>" applies bench/generation/born/mc_count.py (Born calls and repeats per call site).
+                mc=0; sed -n 's/^#mccount //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && mc=1
+                printf 'export G5_BORN_CACHE='"$bc"' G5_HELREUSE='"$hr"' G5_HELVEC='"$hv"' G5_BSFCOUNT='"$bs"' G5_BSFSHADOW='"$bh"' G5_NOSTRIP='"$ns"' G5_BORNVEC='"$bv"' G5_BSFCACHE='"$bk"' G5_MCCOUNT='"$mc"'; exec bash "%s" flags "%s" "%s" "%s"\n' "$gen/gen_build_process.sh" "$fd/base" \
                     "$fd/$label.tgz" "$rest" > "$fd/$label.sh"
                 ( cd "$fd" && G5_G4DATA=/tmp G5_MOUNTS="$fd" "$repo/stack/run_in_image.sh" bash "$fd/$label.sh" ) \
                     > "$res/$label.log" 2>&1 < /dev/null

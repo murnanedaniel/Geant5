@@ -1,0 +1,24 @@
+# Born calls of the multichannel weights and the virtual (docs/benchmarks/generation_born_repeats.md,
+# generation_virtual_split.md), one node, the official build (official.plan: Born copies, helicity reuse A, four
+# helicities per call in the real emission and in BORN):
+#   prof: with frame pointers kept, a call-stack profile of 24 runs of 1,000 events side by side, cycles sampled with a
+#         fixed period of 2.5e8 (about 10 per second per hardware thread)
+#   mcc:  with born/mc_count.py, Born calls and exact-input repeats per call site, 24 runs of 500 events with the seeds of
+#         job 63082413
+0 650 flags prof -O3 -march=znver3 -ffp-contract=off -fno-omit-frame-pointer
+0 700 profile bprof2 -
+0 650 flags mcc -O3 -march=znver3 -ffp-contract=off
+0 480 pack mcc24_n0 24 16 500 89000003 600 50 1 24
+#borncache prof mcc
+#helreuse prof mcc
+#helvec prof mcc
+#bornvec prof mcc
+#nostrip prof
+#mccount mcc
+#tarball prof $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball mcc $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball bprof2 $G5_FLAGS_DIR/prof.tgz
+#tarball mcc24_n0 $G5_FLAGS_DIR/mcc.tgz
+#profenv bprof2 PROF_SLOTS=24 PROF_CORES=16 PROF_EVENTS=1000 PROF_SEED=89000003 PROF_PERIOD=250000000 PROF_STACKS=1 PROF_KEEP_LOGS=1
+#keep_logs mcc24_n0
+#summarise mcc24_n0
