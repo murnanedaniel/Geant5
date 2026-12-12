@@ -1,6 +1,6 @@
 // Compare real rays with the independent Geant4 navigator query of step A.
 // The same device-compatible navigation functions also run on the host.
-#include "geometry.hh"
+#include "placement.hh"
 #include <algorithm>
 #include <array>
 #include <cstdio>
@@ -17,31 +17,6 @@ template<class T> std::vector<T> read(std::istream& f,std::size_t n) {
   std::vector<T> v(n);
   if (!f.read(reinterpret_cast<char*>(v.data()),sizeof(T)*n)) throw std::runtime_error("short file");
   return v;
-}
-
-using Key = std::vector<int>;
-using Index = std::map<Key,int>;
-
-Index paths(const std::vector<Node>& nodes) {
-  Index result;
-  for (int id=0;id<int(nodes.size());++id) {
-    Key key;
-    for (int p=id;p>=0;p=nodes[p].parent) {
-      key.push_back(nodes[p].physicalId);
-      key.push_back(nodes[p].copy);
-    }
-    if (!result.emplace(key,id).second) throw std::runtime_error("duplicate physical path");
-  }
-  return result;
-}
-int lookup(const Index& idx,const exact::Placement& p) {
-  Key key;
-  for (int i=0;i<p.depth;++i) {
-    key.push_back(p.id[i]);
-    key.push_back(p.copy[i]);
-    if (auto it=idx.find(key);it!=idx.end()) return it->second;
-  }
-  return outside;
 }
 
 struct Counts {
