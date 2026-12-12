@@ -151,3 +151,21 @@ For the geometry check I expect the device code, using the current placement at 
 to recover over 99% of the 987,090 zero steps in job 63088017. Record every exception and
 check both the time and the destination when the distance is zero. Check the electron mass
 against the pair threshold of job 63089993 and the value in G4HepEm before either test.
+
+### First path diagnostic
+
+GPU job 63090743 used selection job 63090707 and build 63090735. The baseline reproduced
+every tungsten length from job 63089039. Of 14,272,554 inputs, 13,971,067 had a following
+record for the same track. For the others each substitution retains the original rate.
+
+| Mean true length relative to Geant4, job 63090743 | Shift (%) | Paired standard error (%) |
+| :--- | ---: | ---: |
+| Original replay | +0.1669 | 0.0171 |
+| Geant4 ionisation rate | +0.1460 | 0.0172 |
+| Geant4 bremsstrahlung rate | −0.0019 | 0.0171 |
+| Both | −0.0227 | 0.0171 |
+
+Here the error comes from the event sums of GPU length minus the fitted ratio times CPU length.
+The next diagnostic splits the bremsstrahlung substitution into unchanged and refreshed mean free
+paths. I expect most of the effect in the unchanged group. For the geometry test I expect the
+remaining misses to cluster at grazing angles or coincident faces.

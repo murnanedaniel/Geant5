@@ -1,0 +1,12 @@
+zero 987090 missed 999 ambiguous 814 destination checked 986000 different 956
+nonzero 43449243 additional zero 3 ambiguous 63
+tungsten 14272554 next 13971067 same ion 3578260 same brem 9862375
+saved path mismatches 0 sum absolute mm 0.0 maximum mm 0.0
+cpu              0.1193176465 mm  shift +0.000000%  se 0.000000%  vs replay -0.166895%
+original         0.1195167815 mm  shift +0.166895%  se 0.017129%  vs replay +0.000000%
+replay           0.1195167815 mm  shift +0.166895%  se 0.017129%  vs replay +0.000000%
+ion              0.1194918281 mm  shift +0.145981%  se 0.017173%  vs replay -0.020913%
+brems            0.1193153822 mm  shift -0.001898%  se 0.017060%  vs replay -0.168792%
+both             0.1192906139 mm  shift -0.022656%  se 0.017105%  vs replay -0.189551%
+prior_safety     0.0824385884 mm  shift -30.908302%  se 0.035241%  vs replay -31.075196%
+reset_history    0.1046048408 mm  shift -12.330788%  se 0.032711%  vs replay -12.497683%
