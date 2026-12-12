@@ -151,6 +151,12 @@ flags)
         hvs=$(python3 "$here/real/apply_helvec.py" madgraph_process) || { mark "helvec not applied"; exit 1; }
         mark "$hvs"
     fi
+    # G5_BORNVEC=1 applies born/apply_bornvec.py (four helicity configurations per call in BORN of P0_gg_ttxgg,
+    # generation_born_profile.md); needs G5_HELVEC.
+    if [ "${G5_BORNVEC:-0}" = 1 ]; then
+        bvs=$(python3 "$here/born/apply_bornvec.py" madgraph_process) || { mark "bornvec not applied"; exit 1; }
+        mark "$bvs"
+    fi
     # G5_BSFCOUNT=1 applies bsf/count_patch.py (counters and timers of the colour-linked Born, generation_colour_born.md).
     if [ "${G5_BSFCOUNT:-0}" = 1 ]; then
         bsf=$(python3 "$here/bsf/count_patch.py" madgraph_process) || { mark "bsf counters not applied"; exit 1; }

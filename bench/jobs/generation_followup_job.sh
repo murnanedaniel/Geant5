@@ -124,6 +124,9 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
         tb="$(eval echo "${tb:-$tarball}")"
         case "$kind" in
         pack)   read -r slots cores events seed window nevt shower maxr <<< "$rest"
+                # "#runenv <label> VAR=value ..." passes these settings into the runs of the pack (G5_RUN_ENV).
+                re_="$(sed -n "s/^#runenv $label //p" "$gen/$plan" | head -1)"
+                G5_RUN_ENV="$(printf '%s\n' $re_ | grep -E '^G5[A-Z0-9_]*=[A-Za-z0-9_.]+$' | tr '\n' ' ')" \
                 bash "$gen/gen_node.sh" "$label" "$res/$label.json" "$tb" "$outroot/$label" \
                     "$slots" "$cores" "$events" "$seed" "$window" "$nevt" "$shower" "$maxr" > "$res/$label.log" 2>&1 ;;
         timing2) read -r events seed <<< "$rest"   # two image processes: "#tarball <label>_a|_b <path>"
@@ -144,9 +147,11 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
                 bs=0; sed -n 's/^#bsfcount //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && bs=1
                 # "#bsfshadow <labels>" applies bench/generation/bsf/shadow_patch.py (repeated colour-linked Born compared).
                 bh=0; sed -n 's/^#bsfshadow //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && bh=1
+                # "#bornvec <labels>" applies bench/generation/born/apply_bornvec.py (needs #helvec).
+                bv=0; sed -n 's/^#bornvec //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && bv=1
                 # "#nostrip <labels>" keeps the symbols of madevent_mintMC in these builds, for a profile.
                 ns=0; sed -n 's/^#nostrip //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && ns=1
-                printf 'export G5_BORN_CACHE='"$bc"' G5_HELREUSE='"$hr"' G5_HELVEC='"$hv"' G5_BSFCOUNT='"$bs"' G5_BSFSHADOW='"$bh"' G5_NOSTRIP='"$ns"'; exec bash "%s" flags "%s" "%s" "%s"\n' "$gen/gen_build_process.sh" "$fd/base" \
+                printf 'export G5_BORN_CACHE='"$bc"' G5_HELREUSE='"$hr"' G5_HELVEC='"$hv"' G5_BSFCOUNT='"$bs"' G5_BSFSHADOW='"$bh"' G5_NOSTRIP='"$ns"' G5_BORNVEC='"$bv"'; exec bash "%s" flags "%s" "%s" "%s"\n' "$gen/gen_build_process.sh" "$fd/base" \
                     "$fd/$label.tgz" "$rest" > "$fd/$label.sh"
                 ( cd "$fd" && G5_G4DATA=/tmp G5_MOUNTS="$fd" "$repo/stack/run_in_image.sh" bash "$fd/$label.sh" ) \
                     > "$res/$label.log" 2>&1 < /dev/null
