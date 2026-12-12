@@ -49,3 +49,46 @@ The best guess is below 2, so I expect the screen to stop.
 routine, and the time. It writes them with the CPU time of the process to `g5bsf_<pid>_log.txt` after every 500
 calls. The build is the official one (`bench/generation/official.plan`) plus the counters, and the job runs 24 runs of
 2,000 events on one node (`bench/generation/bsf/bsf_count.plan`).
+
+## Result
+
+Job 63076939 used one node for 0.33 node-hours and merged 22,284 events. The counter files cover
+97,901 s of CPU in `madevent_mintMC`, 96% of the CPU of the node (`results/generation-colour-born-2026-12-12/dynamic.txt`,
+`dynamic.json`, from `bench/generation/bsf/analyse.py`).
+
+| Colour-linked Born | Share of the CPU of the processes | node-ms per event, of 22.4 |
+|---|---|---|
+| All calls | 17.3% | 3.7 |
+| Repeated calls: same routine, same momenta as its last call | 7.9% | 1.7 |
+| Shared arithmetic of the other calls (static share times their time) | 2.8% | 0.6 |
+| Removable, both rows above | 10.6% | 2.3 |
+
+The node-ms column applies the shares, scaled by the 96%, to the official 22.4 node-ms per event. These runs are shorter
+than the official ones, so the mix of channels can differ.
+
+Per subprocess, the largest five:
+
+| Subprocess | Share of all CPU | Share in its own processes | Calls that repeat | Routines per Born point |
+|---|---|---|---|---|
+| `P0_gg_ttxgg` | 16.1% | 18.3% | 45.5% | 17.00 of 17 |
+| `P0_gu_ttxug` | 0.37% | 13.6% | 45.9% | 16.99 of 17 |
+| `P0_ug_ttxug` | 0.36% | 13.5% | 45.8% | 16.99 of 17 |
+| `P0_gg_ttxg` | 0.34% | 6.2% | 44.1% | 12.00 of 12 |
+| `P0_gux_ttxuxg` | 0.03% | 11.3% | 46.0% | 16.96 of 17 |
+
+What this shows:
+
+- The removable work, 2.3 node-ms per event, is above the 2 node-ms rule, so by the rule the screen does not stop.
+  Both parts are upper limits.
+- Most of it is not the fusion of section 1B. 45% of all calls repeat the last call of the same routine with the same
+  momenta. The 4.3 million Born points made 119 million calls. Each point needs 17 routines but made about 27 calls. Fusing the shared
+  colour-flow arithmetic of the other calls removes 0.6 node-ms at most. That alone would stop the screen.
+- Equal momenta don't prove equal results. A call also reads the saved Born amplitudes, which carry the strong
+  coupling of the scale of the last Born call, and the helicity filter of the current FKS configuration. Whether the
+  repeated calls give the same numbers has to be checked by computing them and comparing, before anything is built.
+- All colour-linked Born calls take 17.3% of the CPU here, against 10.9% of the samples of job 62950091. Since that
+  profile, the Born copies, helicity reuse A and the `-march=znver3` build made other parts cheaper. I have not
+  checked that this explains all of the difference. Both predicted ranges in the table above were too low. The main
+  reason is that the prediction had no estimate of repeated calls.
+
+The counters add two calls of a few tens of nanoseconds to calls of 142 microseconds on average.
