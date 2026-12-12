@@ -50,3 +50,38 @@ of 500 events each with the same seeds.
 | LHE files that differ from the build without the cache | 0 | 0 | 0 |
 
 The gate at 1 node-ms is inside the range, so the cache may fail it.
+
+## Result of the shadow run
+
+Job 63082413, one node, 28 minutes, 0.46 node-hours. Both builds ran 24 runs of 500 events with the same seeds; all
+runs succeeded. Counters: `results/generation-born-cache-2026-12-12/shadow/cache.txt` and `cache.json`
+(`bsf/cache_analyse.py`).
+
+| Shadow counters, all subprocesses | Value |
+|---|---|
+| Calls of `SB_SF_kkk` | 28,402,308 |
+| Hits | 12,818,500 (45%) |
+| Hits whose new call differs in either output | 0 |
+| CPU time of the calls a hit skips | 1,332 s |
+| CPU time of the cache (comparison and storing) | 283 s |
+| CPU time of the processes with counter files | 17,321 s, 86% of the node CPU |
+
+- The cache with all inputs in the key gave the same outputs as a new call in every hit, bit for bit.
+- The 24 LHE files of the shadow build are identical to those of the build without the cache
+  (`lhe_compare.txt`). In shadow mode the stored outputs are returned, so this checks the outputs that the cache
+  would give.
+- Saving: in cache mode a hit skips the call and keeps the cost of the cache. Without the cache the processes would use
+  17,038 s (17,321 less the cost). The saving is the skipped time less the cost, 1,049 s. That is 6.2% of their CPU,
+  or 1.14 node-ms per event of 18.5.
+  Counted against the CPU of the whole node, with the 14% not covered by counter files taken as saving nothing, it is
+  5.2%, 0.97 node-ms. The gate of 1 node-ms lies between the two.
+- The cost of the cache is the comparison of the saved amplitudes `SAVEAMP` with the snapshot before every call: up to
+  159 x 64 complex numbers in `P0_gg_ttxgg`. A version number advanced wherever `SAVEAMP` is written would replace that
+  comparison by one integer, and remove most of the 283 s. That would put the saving near 7.5%, about 1.4 node-ms.
+  This is not built.
+
+| Prediction | Low | Best guess | High | Measured |
+|---|---|---|---|---|
+| CPU-time saving, node-ms per event | 0.9 | 1.1 | 1.2 | 0.97 to 1.14 |
+| Hits that differ from a new call | 0 | 0 | 0 | 0 |
+| LHE files that differ | 0 | 0 | 0 | 0 |
