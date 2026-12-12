@@ -247,3 +247,20 @@ that Python had already freed. The files were kept in the result directory, and 
 So the second run doesn't overwrite the chunks of the first, and each chunk carries the frame `runs` of its own run, with the
 parameters of DDSim. The earlier tries of this test (63066290, 63067870, 63068297) failed on faults of the test: the post-run command
 that DDSim ignores, a missing preload of the build, and the preload in the process that reads the files.
+
+## Before the merge: EventsPerFile 0 and a repeat (prediction)
+
+The patch changes the DD4hep of the official build, so two checks come before the merge, in one job on a new node, on the build with the
+corrected patch from the trained tree (job 63066290). The project lead approved 1.75 node-hours.
+
+1. With `EventsPerFile` 0 the patched DD4hep has to give the same output as the official one. Both with a seed per event, today's layout,
+   the same events of `1004.hepmc`: first one event per process, then 512 events. The job stops unless every event is bit-identical.
+2. A repeat of the pools: two official pools of 1,024 events per process and one pool of 2,048 with chunks of 512.
+
+| Prediction | |
+|---|---|
+| `EventsPerFile` 0 against the official DD4hep | bit-identical in all 512 events, all 37 collections, no event twice |
+| chunks against official, node-ms per event | -1.3, from -0.8 to -1.8 |
+| start-up and exit | -1.0 |
+
+The repeat is a third node beside the two of the first pools. Rule 2 stays as it was: at least 1 node-ms on every node.

@@ -24,6 +24,7 @@
 # chunkbuild: DD4hep with the patch edm4hep-output-chunks on the Geant4 of T_NEW_TAR, with the stored profile T_PROFILE; writes C_TAR and C_MT_TAR
 #   (docs/benchmarks/chunked_output.md). The arm chunks is newon on this DD4hep, writing closed chunks of C_EVENTS_PER_FILE events.
 # chunkid: newon against chunks (chunks of C_ID_EVENTS_PER_FILE, 10 by default) on I_EVENTS events of I_INPUT with a seed per event, by event number.
+# chunkzero: the DD4hep of chunkbuild with EventsPerFile 0 against the official one, bit-identical, at Z_PHASES events (16, then 512).
 # chunkruns: two runs in one process with chunks (bench/gate/chunk_runs_test.py).
 # chunkchain: newon and chunks (C_CHAIN_EVENTS_PER_FILE, 32) on C_CHAIN_EVENTS (1,280) events of C_CHAIN_INPUT at 16 x 16, the chunks merged in event order
 #   (bench/chain/unique_events.py), both through the chain after Geant4 (bench/jobs/order_chain.sh, needs G5_CML_*): byte-identical published tables.
@@ -335,6 +336,18 @@ step_chunkchain() { # the chain after Geant4 on the official output and on merge
     grep -q "published 10 of 10" "$res/chain/order_chain/verdict.txt" && [ "$rt" = 0 ] || stop "the published tables of merged chunks differ from the official chain"
     stamp "chunk chain done"
 }
+step_chunkzero() { # the patched DD4hep with EventsPerFile 0 against the official one, both with a seed per event: Z_PHASES events each (16, one per process, first)
+    local events t; unpack "$T_NEW_MT_TAR"; unpack "${C_MT_TAR:?}"
+    for events in ${Z_PHASES:-16 512}; do
+        t="z$events"; arm newon mt; pool "${t}_off" 16 16 $((events / 16)) "${I_INPUT:?}" --seed 100401 --keep-output; fingerprint "${t}_off"
+        arm chunkoff mt; pool "${t}_zero" 16 16 $((events / 16)) "$I_INPUT" --seed 100401 --keep-output; fingerprint "${t}_zero"
+        inimage python3 "$here/bench/gate/by_event_number.py" "$scr/fp_${t}_off.json" "$scr/fp_${t}_zero.json" --json "$res/by_number_$t.json" > "$res/by_number_$t.txt" 2>&1
+        python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(not (d["identical"] is True and d["events_compared"] == int(sys.argv[2]) and d["events_skipped_other_seed"] == 0))' \
+            "$res/by_number_$t.json" "$events" || stop "EventsPerFile 0 is not bit-identical to the official DD4hep at $events events: $(tail -1 "$res/by_number_$t.txt")"
+        python3 -c 'import gzip,json,sys; sys.exit(any(json.load(gzip.open(f))["duplicate_entries"] for f in sys.argv[1:]))' "$res/fp_${t}_off.json.gz" "$res/fp_${t}_zero.json.gz" || stop "an event twice in a file"
+        stamp "EventsPerFile 0 against the official DD4hep, $events events: $(tail -1 "$res/by_number_$t.txt")"
+    done
+}
 step_pools() {
     local x a n k=0 t need keep=()
     if [ -n "${P_OUT:-}" ]; then
@@ -370,7 +383,7 @@ for s in "$@"; do
     case "$s" in
     build) step_build ;;
     chunkbuild) step_chunkbuild ;;
-    ref | identity | screen | killed | pools | chunkid | chunkkill | chunkruns | chunkchain)
+    ref | identity | screen | killed | pools | chunkid | chunkkill | chunkruns | chunkchain | chunkzero)
         unpack "$T_TAR"; unpack "$T_NEW_TAR"; sha256sum "$T_TAR" "$T_NEW_TAR" "$T_NEW_MT_TAR" "$T_MT_TAR" "$T_PLUGINS"/*/libGeant5Bench.so ${T_OLD_PLUGIN:+"$T_OLD_PLUGIN/libGeant5Bench.so"} "$G5_INPUT" > "$res/inputs.sha256"; "step_$s" ;;
     *) stop "unknown step $s" ;;
     esac
