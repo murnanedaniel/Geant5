@@ -28,6 +28,7 @@
 #include <G4Event.hh>
 #include <G4EventManager.hh>
 #include <G4Gamma.hh>
+#include <G4RegionStore.hh>
 #include <G4LogicalVolume.hh>
 #include <G4Positron.hh>
 #include <G4Region.hh>
@@ -101,13 +102,30 @@ namespace dd4hep {
           static thread_local const G4Region* lastIn = nullptr;
           static thread_local const G4Region* lastOut = nullptr;
           static thread_local const Rule* owner = nullptr;
-          if (owner != this) { owner = this; lastIn = lastOut = nullptr; }
+          if (owner != this) { owner = this; lastIn = lastOut = nullptr; validate(); }
           if (r == lastIn) return true;
           if (r == lastOut) return false;
           for (const auto& n : regions)
             if (r->GetName() == n) { lastIn = r; return true; }
           lastOut = r;
           return false;
+        }
+        // Every configured name must be a region of the geometry, once: a misspelt or missing name would leave a region uncovered
+        // without any other sign. Checked at the first use on each thread, when geometry and physics (and the regions of
+        // --em-settings) exist. The resolved names are printed once per process.
+        void validate() const {
+          std::string names;
+          for (size_t i = 0; i < regions.size(); ++i) {
+            for (size_t j = 0; j < i; ++j)
+              if (regions[j] == regions[i]) { std::fprintf(stderr, "G5_EM_BANK error: region %s given twice\n", regions[i].c_str()); std::abort(); }
+            if (!G4RegionStore::GetInstance()->GetRegion(regions[i], false)) {
+              std::fprintf(stderr, "G5_EM_BANK error: no region %s in the geometry\n", regions[i].c_str());
+              std::abort();
+            }
+            names += (i ? "," : "") + regions[i];
+          }
+          static std::atomic<bool> printed{false};
+          if (!printed.exchange(true)) std::printf("G5_EM_BANK resolved_regions=%s\n", names.c_str());
         }
         void take(const G4Track* t, const G4ThreeVector& x, const G4ThreeVector& dir, double time, double ekin, int flag) const {
           Counts& c = counts();
