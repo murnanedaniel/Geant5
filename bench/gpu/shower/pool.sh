@@ -97,6 +97,10 @@ case "$mode" in
       off) export G5_RUN_ENV="$G5_RUN_ENV G5_SHOWER_NO_OUTPUT=1" ;;
       *) exit 2 ;;
     esac
+    if [[ ${G5_COST:-0} == 1 ]]; then
+      [[ $devices == 4 && $4 == hits ]] || exit 2
+      export G5_RUN_ENV="$G5_RUN_ENV G5_SHOWER_COST=1"
+    fi
     G5_INPUT=$A/timing-input.hepmc3
     pool timing 4 7 0 43001 ;;
   check) pool check 1 1 0 43001 --steering-arg=--step-record --steering-arg=profile ;;
