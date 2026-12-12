@@ -135,6 +135,7 @@ def main():
     ap.add_argument("--procs", type=int, default=32)
     ap.add_argument("--level", type=int, default=9)
     ap.add_argument("--choose", action="store_true")
+    ap.add_argument("--rows-per-file", type=int, help="every input file must hold this many rows")
     ap.add_argument("--tables", default="reco/calo_cells,reco/calo_clusters,reco/pfos,reco/tracker_hits,reco/tracks,reco/truth_tracks,"
                     "reco/vertices,truth/generator_particles,truth/particles,truth/tracker_simhits", help="comma-separated; 'any' skips the check")
     a = ap.parse_args()
@@ -147,7 +148,10 @@ def main():
     rows = {}
     for f in files:
         k = "/".join(f.split("/")[-3:-1])
-        rows[k] = rows.get(k, 0) + pq.ParquetFile(f).metadata.num_rows
+        n = pq.ParquetFile(f).metadata.num_rows
+        if a.rows_per_file is not None and n != a.rows_per_file:
+            sys.exit("%s holds %d rows, not %d" % (f, n, a.rows_per_file))
+        rows[k] = rows.get(k, 0) + n
     if a.tables != "any" and set(rows) != set(a.tables.split(",")):
         sys.exit("tables differ from --tables: %s" % sorted(set(rows) ^ set(a.tables.split(","))))
     if set(rows.values()) != {a.events}:

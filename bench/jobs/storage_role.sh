@@ -35,7 +35,9 @@ for r, _, f in (w for d in sys.argv[1:] for w in os.walk(d)):
 print(math.ceil(s / 1e9))
 P
 }
-held() { gb $(ls -d "$G5_SCRATCH"/storage_* "$G5_SCRATCH"/chain_window_* "$G5_SCRATCH"/chain_repeat_* "$G5_SCRATCH"/compact_probe_* 2> /dev/null); }  # GB of all job output under G5_SCRATCH that the limit covers
+held() {  # GB of the job output under G5_SCRATCH that the limit covers (these job families; other files there are not counted)
+    local d=(); for x in "$G5_SCRATCH"/storage_* "$G5_SCRATCH"/chain_window_* "$G5_SCRATCH"/chain_repeat_* "$G5_SCRATCH"/compact_probe_*; do [ ! -e "$x" ] || d+=("$x"); done
+    gb "${d[@]}"; }
 remove() {  # only below the folder that this job made
     [ "$(cat "$S/owner" 2>/dev/null)" = "${SLURM_JOB_ID:-dry}" ] && [ -n "$1" ] && [ -d "$S/$1" ] || die "will not remove $S/$1"
     rm -rf "${S:?}/${1:?}"; [ ! -e "$S/$1" ] || die "$S/$1 is still there"; }

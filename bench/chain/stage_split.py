@@ -21,7 +21,7 @@ print("%-28s %6s | %6s %6s %6s %8s %6s | %5s %5s %5s %6s | %s"
       % ("stage", "outer", "start", "cpu", "wait", "teardown", "tail", "b.pre", "b.run", "b.end", "iowait", "sys share of cpu"))
 for path in sys.argv[1:]:
     r = json.load(open(path))
-    u = [x for x in r["per_unit"] if x.get("rc") == 0]
+    u = [x for x in r["per_unit"] if x.get("rc") == 0 and x.get("rc_container") == 0]   # as stage.py counts units that ended well
     if len(u) != len(r["per_unit"]):
         print("%-28s incomplete: %d of %d units ended well, not split" % (path[-28:], len(u), len(r["per_unit"])))
         continue

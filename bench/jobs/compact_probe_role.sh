@@ -27,7 +27,7 @@ mkdir -p "$O" || exit 1
 for s in ${G5_PROBE_SETTINGS:-fixed:3 fixed:9 choose:9 choose:15}; do
     mode="${s%%:*}"; L="${s##*:}"; extra=(); [ "$mode" = choose ] && extra=(--choose)
     stamp "$mode, level $L"
-    inimage python3 "$here/compact_copy.py" "$SRC" "$O/$mode$L" --result "$res/compact_${mode}_l$L.json" --events "$EVENTS" --procs 20 --level "$L" "${extra[@]}" | tee -a "$res/summary.txt"
+    inimage python3 "$here/compact_copy.py" "$SRC" "$O/$mode$L" --result "$res/compact_${mode}_l$L.json" --events "$EVENTS" --rows-per-file $((EVENTS / CHUNKS)) --procs 20 --level "$L" "${extra[@]}" | tee -a "$res/summary.txt"
     rc=${PIPESTATUS[0]}; rm -rf "$O/$mode$L"; [ "$rc" = 0 ] || { echo "$mode level $L: rc $rc"; rmdir "$O"; exit 1; }
 done
 rmdir "$O"; stamp "done"
