@@ -132,6 +132,11 @@ def parse_args(argv=None):
     ap.add_argument("--invisible-census", default=None, metavar="DIR",
                     help="change nothing, but sum the time of the largest subtrees without a hit or a truth record "
                          "(bench/plugin/src/Geant5InvisibleCensus.cpp, docs/benchmarks/invisible_subtrees.md)")
+    ap.add_argument("--kill-shadow", metavar="TABLE",
+                    help="change nothing, but mark what a frozen decision at birth (bench/gate/invisible_freeze.py) would remove "
+                         "(G5KillShadow actions in bench/plugin/src/Geant5InvisibleCensus.cpp)")
+    ap.add_argument("--kill-shadow-out", metavar="DIR", help="with --kill-shadow: where the marked losses go, one line per event")
+    ap.add_argument("--kill-shadow-mark", type=int, default=1, help="with --kill-shadow: 0 runs the decisions only, for their cost")
     ap.add_argument("--invisible-census-dump", action="store_true",
                     help="with --invisible-census: also write one record per track with features at birth and subtree sums")
     ap.add_argument("--drop-census-emax", type=float, default=3.0, metavar="MEV", help="with --drop-census: highest energy of a candidate")
@@ -434,6 +439,15 @@ def build(a):
         sim.action.stack = ("G5WindowStackAction/G5WindowStack", late)
     if a.readout_window > 0 and 0 < a.late_limit < a.readout_window:
         raise SystemExit("--late-limit must not be below --readout-window")
+    if a.kill_shadow:
+        # Before the readout window: the particles still have their Geant4 track ids. The marking applies the same window.
+        if not a.kill_shadow_out:
+            raise SystemExit("--kill-shadow needs --kill-shadow-out")
+        os.makedirs(a.kill_shadow_out, exist_ok=True)
+        sim.action.stack = ("G5KillShadowStackAction/G5KillShadowStack", {"Table": os.path.abspath(a.kill_shadow)})
+        sim.action.event = ("G5KillShadowEventAction/G5KillShadowEvent", {"OutDir": os.path.abspath(a.kill_shadow_out), "Mark": a.kill_shadow_mark,
+                                                                          "Window": a.readout_window or 25.0})
+        sim.action.run = ("G5KillShadowRunAction/G5KillShadowRun", {})
     if a.readout_window > 0 or a.time_output:
         # DDSim adds its output action after these, so it sees the event with the late items removed.
         sim.action.event = ("G5ReadoutAction/G5Readout", {"Window": a.readout_window})

@@ -87,6 +87,20 @@ NAMES = ["particle", "region", "material", "log10 E", "r", "|z|", "cos theta", "
 CATEGORICAL = [0, 1, 2]
 
 
+N_CELLS = 5 * 4 * 14 * 10
+DIST_EDGES = np.array([0.5, 1, 2, 5, 10, 20, 50], np.float32)
+
+
+def cell_key(rr):
+    """The cell of the table: particle, region, energy bin (2 per decade from 10 keV) and distance bin to the nearest sensitive layer,
+    as dbinOf of Geant5InvisibleCensus.cpp: 0 outside the staves, 1 in a sensitive slab, 2 to 9 by the edges in mm."""
+    e = rr["e"].astype(np.float64)                     # the float of the record, in double as in C++
+    eb = np.clip(np.floor((np.log10(np.maximum(e, 1e-9)) + 2) * 2), 0, 13).astype(np.int64)
+    near = np.where(rr["up"] >= 0, np.minimum(rr["up"], rr["down"]), np.float32(-1))
+    db = np.where(near < 0, 0, np.where(near == 0, 1, 2 + np.searchsorted(DIST_EDGES, near, side="right"))).astype(np.int64)
+    return ((rr["part"].astype(np.int64) * 4 + rr["where"]) * 14 + eb) * 10 + db
+
+
 def ancestors_max(score, ev, rid, parent):
     """Largest score among the ancestors of each track (-inf for a primary), by pointer jumping inside each event."""
     n = len(score)
@@ -203,14 +217,10 @@ def main():
     models["mlp"] = lambda Z: mlp.predict_proba(sc.transform(Z))[:, 1]
     print(f"mlp trained in {time.time() - t0:.0f} s")
     # Table: share of invisible time per cell of particle, region, energy bin and nearest-distance bin, from the train half.
-    def cells(rr):
-        eb = np.clip(np.floor((np.log10(np.clip(rr["e"], 1e-6, 1e9)) + 2) * 2), 0, 13).astype(np.int64)
-        near = np.where(rr["up"] >= 0, np.minimum(rr["up"], rr["down"]), -1)
-        db = np.where(near < 0, 0, 1 + np.searchsorted([0.0, 0.5, 1, 2, 5, 10, 20, 50], near, side="right")).astype(np.int64)
-        return ((rr["part"].astype(np.int64) * 4 + rr["where"]) * 14 + eb) * 10 + db
+    cells = cell_key
     ct = cells(tr)
-    inv_ns = np.bincount(ct, tr["subNs"] * y, 5 * 4 * 14 * 10)
-    all_ns = np.bincount(ct, tr["subNs"], 5 * 4 * 14 * 10)
+    inv_ns = np.bincount(ct, tr["subNs"] * y, N_CELLS)
+    all_ns = np.bincount(ct, tr["subNs"], N_CELLS)
     table = np.where(all_ns > 0, inv_ns / np.maximum(all_ns, 1e-30), 0)
     # Inference cost per track, one thread, batches of 1,000 rows.
     from threadpoolctl import threadpool_limits

@@ -70,7 +70,12 @@ if [ -n "${S_DUMP:-}" ]; then
         other=(--test-other "$scr/other_out")
     fi
     du -sh "$scr/census_out" "$scr"/other_out 2>/dev/null
+    if [ -n "${S_FREEZE:-}" ]; then
+        "$py" -u "$here/bench/gate/invisible_freeze.py" --records "$scr/census_out" --out "$res/freeze" --limits "${S_FREEZE_LIMITS:-1e-4,3e-4}" > "$res/freeze.txt" 2>&1 || { tail -20 "$res/freeze.txt"; stop "freeze"; }
+        cat "$res/freeze.txt"
+    else
     "$py" -u "$here/bench/gate/invisible_model.py" --train "$scr/census_out" "${other[@]}" --out "$res/model" > "$res/model.txt" 2>&1 || { tail -20 "$res/model.txt"; stop "model"; }
     cat "$res/model.txt"
+    fi
 fi
 stamp "done, $([ $bad = 0 ] && echo "nothing differs" || echo "NOT IDENTICAL")"; exit $bad

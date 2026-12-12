@@ -29,6 +29,10 @@
 #include <DDG4/Geant4Context.h>
 #include <DDG4/Factories.h>
 #include <DDG4/Geant4EventAction.h>
+#include <DDG4/Geant4Data.h>
+#include <DDG4/Geant4HitCollection.h>
+#include <DDG4/Geant4Particle.h>
+#include <DDG4/Geant4StackingAction.h>
 #include <DDG4/Geant4RunAction.h>
 #include <DDG4/Geant4SteppingAction.h>
 #include <DDG4/Geant4TrackingAction.h>
@@ -36,6 +40,7 @@
 #include <CLHEP/Units/SystemOfUnits.h>
 #include <G4Electron.hh>
 #include <G4Event.hh>
+#include <G4HCofThisEvent.hh>
 #include <G4Gamma.hh>
 #include <G4LogicalVolume.hh>
 #include <G4LossTableManager.hh>
@@ -55,6 +60,9 @@
 #include <G4VTouchable.hh>
 
 #include <algorithm>
+#include <mutex>
+#include <cstring>
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
@@ -216,8 +224,7 @@ namespace dd4hep::sim {
       const int steps = t->GetCurrentStepNumber();
       k.steps = steps;
       s.own = 0;
-      s.last = Clock::now();
-      s.own += std::chrono::duration<double, std::nano>(s.last - c0).count();
+      s.last = Clock::now();               // the next interval starts here, so the time of this callback is already left out
     }
   };
 
@@ -388,3 +395,232 @@ DECLARE_GEANT4ACTION(G5InvisibleTrackAction)
 DECLARE_GEANT4ACTION(G5InvisibleStepAction)
 DECLARE_GEANT4ACTION(G5InvisibleEventAction)
 DECLARE_GEANT4ACTION(G5InvisibleRunAction)
+
+// Shadow run of a frozen decision at birth (docs/benchmarks/invisible_subtrees.md, "Shadow run"). Nothing is killed: the stacking action
+// computes the cell of every new secondary as the census records do (particle, region, energy bin, distance bin) and looks it up in the
+// table of bench/gate/invisible_freeze.py. A track selected by policy k, and all its descendants, carry the tag of policy k. At the end of
+// the event, before the readout window (G5ReadoutAction), the output that the tagged tracks hold is marked with the same window as the
+// readout: calorimeter contributions by cell, tracker hits, and particles of the truth record. One line of JSON per event in
+// <OutDir>/shadow_<pid>_<thread>.jsonl. With Mark 0 only the decisions run, for the timing of their cost.
+namespace {
+  constexpr int kPolicies = 2, kLayers = 64;
+  constexpr double kLight = 299.792458;                        // mm/ns, as Geant5Readout.cpp
+  inline double retardedTime(double t, double x, double y, double z) { return t - std::sqrt(x * x + y * y + z * z) / kLight; }
+  struct Shadow {
+    std::vector<int8_t> tag[kPolicies];                         // by track id: 1 if the track or an ancestor is selected
+    std::unordered_map<const G4VPhysicalVolume*, int8_t> region;
+    long decided = 0, selected[kPolicies] = {}, tagged[kPolicies] = {};
+    FILE* out = nullptr;
+    int8_t& at(int k, int id) {
+      auto& v = tag[k];
+      if (std::size_t(id) >= v.size()) v.resize(std::max<std::size_t>(id + 1, v.size() * 2), 0);
+      return v[id];
+    }
+    bool has(int k, int id) const { return id >= 0 && std::size_t(id) < tag[k].size() && tag[k][id]; }
+  };
+  Shadow& shadow() { static thread_local Shadow s; return s; }
+  std::vector<uint8_t> g_table;                                 // by cell: bit k for policy k
+  std::string g_tablePath;
+  int g_policies = 0;
+  bool g_mark = true;
+  double g_window = 25 * CLHEP::ns;
+
+  void loadTable() {
+    static std::once_flag once;
+    std::call_once(once, [] {
+      std::FILE* f = std::fopen(g_tablePath.c_str(), "r");
+      if (!f) { std::printf("G5_KILL_SHADOW cannot read %s\n", g_tablePath.c_str()); std::abort(); }
+      g_table.assign(5 * 4 * 14 * 10, 0);
+      char line[512];
+      int cells = 0;
+      while (std::fgets(line, sizeof line, f)) {
+        if (line[0] == '#' || line[0] == 't') continue;
+        if (line[0] == 'p') { char* q = line + 8; while (std::strtod(q, &q) > 0) ++g_policies; continue; }
+        int key = -1, a = 0, b = 0;
+        if (std::sscanf(line, "%d %d %d", &key, &a, &b) != 3 || key < 0 || key >= int(g_table.size())) { std::printf("G5_KILL_SHADOW bad line %s", line); std::abort(); }
+        g_table[key] = uint8_t(a | b << 1);
+        ++cells;
+      }
+      std::fclose(f);
+      if (g_policies != kPolicies) { std::printf("G5_KILL_SHADOW %d policies, need %d\n", g_policies, kPolicies); std::abort(); }
+      std::printf("G5_KILL_SHADOW table=%s cells=%d\n", g_tablePath.c_str(), cells);
+      std::fflush(stdout);
+    });
+  }
+
+  // The cell of a new track, as cell_key of bench/gate/invisible_model.py on the records of the census.
+  int cellOf(const G4Track* t, Shadow& s) {
+    const G4ParticleDefinition* d = t->GetDefinition();
+    const int part = d == G4Electron::Definition() ? 0 : d == G4Positron::Definition() ? 1 : d == G4Gamma::Definition() ? 2 : d == G4Neutron::Definition() ? 3 : 4;
+    const G4VTouchable* touch = t->GetTouchable();
+    const G4NavigationHistory* h = touch ? touch->GetHistory() : nullptr;
+    int where = 3;
+    if (h && h->GetDepth() >= 1) {
+      const G4VPhysicalVolume* top = h->GetVolume(1);
+      auto it = s.region.find(top);
+      if (it == s.region.end()) {
+        const std::string& n = top->GetName();
+        it = s.region.emplace(top, int8_t(n.find("ECal") != std::string::npos ? 1 : n.find("HCal") != std::string::npos ? 2 : -1)).first;
+      }
+      where = it->second;
+    }
+    if (where < 0 || !(h && h->GetDepth() >= 1)) {
+      const auto x = t->GetPosition();
+      where = x.perp() <= rTracker && std::abs(x.z()) <= zTracker ? 0 : 3;
+    }
+    const float e = float(t->GetKineticEnergy() / CLHEP::MeV);
+    const int eb = ebin(double(e));
+    int db = 0;
+    if (touch && t->GetVolume()) {
+      const G4ThreeVector local = h->GetTopTransform().TransformPoint(t->GetPosition());
+      double up, down, depth; int axis;
+      if (g5_sensitive_planes(t->GetVolume()->GetLogicalVolume(), local, up, down, axis, depth)) {
+        const float near = std::min(float(up / CLHEP::mm), float(down / CLHEP::mm));
+        if (near == 0) db = 1;
+        else { db = 2; for (double edge : kDistEdges) if (near >= float(edge)) ++db; }
+      }
+    }
+    return ((part * 4 + where) * 14 + eb) * 10 + db;
+  }
+}
+
+namespace dd4hep::sim {
+  class G5KillShadowStackAction : public Geant4StackingAction {
+  public:
+    G5KillShadowStackAction(Geant4Context* c, const std::string& n) : Geant4StackingAction(c, n) { declareProperty("Table", g_tablePath); }
+    TrackClassification classifyNewTrack(G4StackManager*, const G4Track* t) override {
+      if (t->GetCurrentStepNumber() != 0) return TrackClassification();        // a suspended track keeps its tag
+      loadTable();
+      Shadow& s = shadow();
+      const int id = t->GetTrackID(), parent = t->GetParentID();
+      bool open = false;
+      for (int k = 0; k < kPolicies; ++k) {
+        const bool inherited = parent > 0 && s.has(k, parent);
+        s.at(k, id) = inherited;
+        if (inherited) ++s.tagged[k];
+        else open = open || parent > 0;
+      }
+      if (!open) return TrackClassification();                 // a primary, or tagged by every policy
+      ++s.decided;
+      const uint8_t sel = g_table[cellOf(t, s)];
+      for (int k = 0; k < kPolicies; ++k)
+        if ((sel >> k & 1) && !s.at(k, id)) { s.at(k, id) = 1; ++s.selected[k]; ++s.tagged[k]; }
+      return TrackClassification();
+    }
+  };
+
+  class G5KillShadowEventAction : public Geant4EventAction {
+    std::string m_dir{"."};
+  public:
+    G5KillShadowEventAction(Geant4Context* c, const std::string& n) : Geant4EventAction(c, n) {
+      declareProperty("OutDir", m_dir);
+      declareProperty("Mark", g_mark);
+      declareProperty("Window", g_window);
+    }
+    void begin(const G4Event*) override {
+      Shadow& s = shadow();
+      for (auto& v : s.tag) std::fill(v.begin(), v.end(), 0);
+      s.decided = 0;
+      for (int k = 0; k < kPolicies; ++k) s.selected[k] = s.tagged[k] = 0;
+    }
+    void end(const G4Event* event) override {
+      Shadow& s = shadow();
+      if (!g_mark) return;
+      if (!s.out) {
+        const std::string f = m_dir + "/shadow_" + std::to_string(::getpid()) + "_" + std::to_string(std::max(0, G4Threading::G4GetThreadId())) + ".jsonl";
+        s.out = std::fopen(f.c_str(), "w");
+        if (!s.out) except("cannot write %s", f.c_str());
+      }
+      static const char* const kCalo[4] = {"ECalBarrelCollection", "ECalEndcapCollection", "HCalBarrelCollection", "HCalEndcapCollection"};
+      static const double kThreshold[4] = {50e-6, 50e-6, 250e-6, 250e-6};      // GeV, bench/em_layers.py
+      // per calorimeter and layer: energy, cells, cells above threshold; [0] all, [1 + k] with policy k
+      static thread_local double energy[4][kLayers][1 + kPolicies], cells[4][kLayers][1 + kPolicies], above[4][kLayers][1 + kPolicies];
+      std::memset(energy, 0, sizeof energy); std::memset(cells, 0, sizeof cells); std::memset(above, 0, sizeof above);
+      std::map<std::string, std::array<long, 1 + kPolicies>> tracker;
+      G4HCofThisEvent* hce = event->GetHCofThisEvent();
+      int calos = 0;
+      for (int i = 0; i < (hce ? int(hce->GetCapacity()) : 0); ++i) {
+        auto* coll = hce->GetHC(i) ? dynamic_cast<Geant4HitCollection*>(hce->GetHC(i)) : nullptr;
+        if (!coll) continue;
+        if (coll->type().type() == typeid(Geant4Tracker::Hit)) {
+          auto& n = tracker[coll->GetName()];
+          for (std::size_t j = 0; j < coll->GetSize(); ++j) {
+            const Geant4Tracker::Hit* h = coll->hit(j);
+            const auto& x = h->position;
+            if (retardedTime(float(h->truth.time / CLHEP::ns), x.x() / CLHEP::mm, x.y() / CLHEP::mm, x.z() / CLHEP::mm) > g_window / CLHEP::ns) continue;
+            ++n[0];
+            for (int k = 0; k < kPolicies; ++k) if (s.has(k, h->truth.trackID)) ++n[1 + k];
+          }
+          continue;
+        }
+        const int c = int(std::find(kCalo, kCalo + 4, std::string(coll->GetName())) - kCalo);
+        if (c == 4) continue;
+        ++calos;
+        for (std::size_t j = 0; j < coll->GetSize(); ++j) {
+          const Geant4Calorimeter::Hit* h = coll->hit(j);
+          const double x = float(h->position.x() / CLHEP::mm), y = float(h->position.y() / CLHEP::mm), z = float(h->position.z() / CLHEP::mm);
+          // As G5ReadoutAction: the cell energy is the float of the sum of the float contributions in the window; a cell stays if one stays.
+          double sum[1 + kPolicies] = {};
+          bool stays[1 + kPolicies] = {};
+          for (const auto& q : h->truth) {
+            if (retardedTime(float(q.time / CLHEP::ns), x, y, z) > g_window / CLHEP::ns) continue;
+            const double e = float(q.deposit / CLHEP::GeV);
+            sum[0] += e; stays[0] = true;
+            for (int k = 0; k < kPolicies; ++k) if (!s.has(k, q.trackID)) { sum[1 + k] += e; stays[1 + k] = true; }   // what is left with policy k
+          }
+          if (!stays[0]) continue;
+          const int layer = int((uint64_t(h->cellID) >> 16) & 63);
+          for (int v = 0; v < 1 + kPolicies; ++v) {
+            if (!stays[v]) continue;
+            const double e = float(sum[v]);
+            energy[c][layer][v] += e;
+            cells[c][layer][v] += 1;
+            above[c][layer][v] += e > kThreshold[c] ? 1 : 0;
+          }
+        }
+      }
+      if (calos != 4) except("%d of the four calorimeter collections found", calos);
+      // The truth record before the readout window: particles keep the Geant4 track id. Those the window keeps are counted.
+      long truth[1 + kPolicies] = {};
+      if (auto* map = context()->event().extension<Geant4ParticleMap>(false)) {
+        for (const auto& [id, p] : map->particleMap) {
+          if (retardedTime(float(p->time / CLHEP::ns), p->vsx / CLHEP::mm, p->vsy / CLHEP::mm, p->vsz / CLHEP::mm) > g_window / CLHEP::ns) continue;
+          ++truth[0];
+          for (int k = 0; k < kPolicies; ++k) if (s.has(k, id)) ++truth[1 + k];
+        }
+      } else except("no truth record at the end of the event");
+      std::fprintf(s.out, "{\"event\": %d, \"decided\": %ld, \"selected\": [%ld, %ld], \"tagged\": [%ld, %ld], \"truth\": [%ld, %ld, %ld], \"tracker\": {",
+                   event->GetEventID(), s.decided, s.selected[0], s.selected[1], s.tagged[0], s.tagged[1], truth[0], truth[1], truth[2]);
+      const char* sep = "";
+      for (const auto& [name, n] : tracker) { std::fprintf(s.out, "%s\"%s\": [%ld, %ld, %ld]", sep, name.c_str(), n[0], n[1], n[2]); sep = ", "; }
+      std::fprintf(s.out, "}");
+      for (const auto& [key, t] : {std::pair<const char*, double(*)[kLayers][1 + kPolicies]>{"energy", energy}, {"cells", cells}, {"above", above}}) {
+        std::fprintf(s.out, ", \"%s\": [", key);
+        for (int c = 0; c < 4; ++c)
+          for (int l = 0; l < kLayers; ++l)
+            for (int v = 0; v < 1 + kPolicies; ++v) std::fprintf(s.out, "%s%.9g", c + l + v ? ", " : "", t[c][l][v]);
+        std::fprintf(s.out, "]");
+      }
+      std::fprintf(s.out, "}\n");
+    }
+  };
+
+  class G5KillShadowRunAction : public Geant4RunAction {
+  public:
+    G5KillShadowRunAction(Geant4Context* c, const std::string& n) : Geant4RunAction(c, n) {}
+    void begin(const G4Run*) override {
+      dd4hep::Detector& det = context()->detectorDescription();
+      rTracker = det.constantAsDouble("tracker_region_rmax") / dd4hep::mm * CLHEP::mm;
+      zTracker = det.constantAsDouble("tracker_region_zmax") / dd4hep::mm * CLHEP::mm;
+    }
+    void end(const G4Run*) override {
+      Shadow& s = shadow();
+      if (s.out && std::fclose(s.out) != 0) except("write error");
+      s.out = nullptr;
+    }
+  };
+}
+
+DECLARE_GEANT4ACTION(G5KillShadowStackAction)
+DECLARE_GEANT4ACTION(G5KillShadowEventAction)
+DECLARE_GEANT4ACTION(G5KillShadowRunAction)
