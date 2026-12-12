@@ -1,0 +1,12 @@
+# Step 1 of docs/benchmarks/generation_sampling_design.md: today's official process (3.5.9, production grids, -O3 -march=znver3
+# -ffp-contract=off, Born copies) with the recorder of the trial points, one node, 24 runs of 17,500 events, the seeds of node 0
+# of job 62992446. The events have to be identical to those of that job and of the pack bornvec24_n0 of real_official359.plan.
+0 900 flags bornrec -O3 -march=znver3 -ffp-contract=off
+0 5200 pack bornrec24_n0 24 16 17500 89000003 600 50 1 24
+#borncache bornrec
+#g5rec bornrec
+#tarball bornrec $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball bornrec24_n0 $G5_FLAGS_DIR/bornrec.tgz
+#keep_lhe bornrec24_n0
+#keep_g5rec bornrec24_n0
+#summarise bornrec24_n0

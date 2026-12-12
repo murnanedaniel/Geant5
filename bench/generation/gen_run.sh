@@ -121,6 +121,16 @@ fi
 if [ "${G5_GEN_KEEP_LOGS:-0}" = 1 ] || [ -e "$(dirname "$out")/KEEP_LHE" ]; then
     cp "$ev/events.lhe.gz" "$out/events.lhe.gz" 2>/dev/null
 fi
+# Optional: the trial points written by the recorder of bench/generation/sampling/record_patch.py, with the sign of the
+# weight and the S or H type of each accepted event of the channel, in the order of the events. Asked for by a file
+# KEEP_G5REC in the directory above the run's out dir. One tar file per run.
+if [ -e "$(dirname "$out")/KEEP_G5REC" ]; then
+    ( cd "$proc" && for g in SubProcesses/P*/G*/; do
+          [ -f "$g/g5rec.bin" ] || continue
+          awk 'e==1 {print ($3<0 ? "-" : "+"); e=0} /^ *<event[ >]/ {e=1} /^#aMCatNLO/ {print "#", $2}' "$g/events.lhe" > "$g/g5rec_events.txt" 2>/dev/null
+          echo "$g/g5rec.bin"; echo "$g/g5rec_events.txt"
+      done | tar -cf "$out/g5rec.tar" -T - )
+fi
 # A run without merged events keeps its shower logs, the parton events and the state of the node, and ends with an
 # error. MadGraph itself exits with 0 when the shower fails.
 failed=0
