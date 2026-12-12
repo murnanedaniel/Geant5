@@ -229,3 +229,21 @@ file has one frame `metadata` per thread, the merged chunks one. Job 63067870 ra
 So the only event parameter that differs is the record of the option that makes the chunks. The frames that differ aren't read by any
 stage that makes a published table. A production with chunks would see the same differences, so the allow list of a production gate
 would have to take `G5_options` and the frames `runs`, `meta` and `metadata`.
+
+### Test of two runs
+
+Job 63068424 ran `bench/gate/chunk_runs_test.py` on the corrected build: a muon gun on two threads, two runs through a macro, and
+chunks of three events. Both ddsim runs ended without error. The check in the job crashed in the test itself, which read a collection of a frame
+that Python had already freed. The files were kept in the result directory, and the corrected check read them after the job
+(`results/chunked-output-2026-12-11/63068424/check_after_job.txt`):
+
+| Mode | Chunks | Events | Run of the events and of the frame `runs` |
+|---|---|---|---|
+| one file name | `chunk0000`, `chunk0001` | 3, 2 | run 0 |
+| | `chunk0002`, `chunk0003` | 3, 2 | run 1 |
+| `FilesByRun` | `run00000000.chunk0000`, `chunk0001` | 3, 2 | run 0 |
+| | `run00000001.chunk0000`, `chunk0001` | 3, 2 | run 1 |
+
+So the second run doesn't overwrite the chunks of the first, and each chunk carries the frame `runs` of its own run, with the
+parameters of DDSim. The earlier tries of this test (63066290, 63067870, 63068297) failed on faults of the test: the post-run command
+that DDSim ignores, a missing preload of the build, and the preload in the process that reads the files.

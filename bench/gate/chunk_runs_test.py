@@ -72,7 +72,10 @@ def check(d, mode):
     for (f, n), name in zip(closed, names):
         r = Reader(f)
         ev = r.get("events")
-        runs = {int(ev[i].get("EventHeader")[0].getRunNumber()) for i in range(len(ev))}
+        runs = set()
+        for i in range(len(ev)):
+            frame = ev[i]   # the frame must live while its collections are read
+            runs.add(int(frame.get("EventHeader")[0].getRunNumber()))
         run_frames = [fr.get_parameter("runNumber") for fr in r.get("runs")] if "runs" in r.categories else []
         print("%s %s events=%d runs of events=%s runs frame=%s" % (mode, name, len(ev), sorted(runs), run_frames))
         if len(ev) != int(n) or len(runs) != 1 or run_frames != [runs.pop() if runs else None]:
