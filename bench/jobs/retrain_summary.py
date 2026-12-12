@@ -18,7 +18,7 @@ def read(path):
     d = json.load(open(path))
     p, w = d["pool"], d["workers"]
     tag = os.path.basename(path)[5:-5]
-    m = re.fullmatch(r"s?(\d+)_([a-z]+)(?:_(\d+))?", tag)
+    m = re.fullmatch(r"s?(\d+)_([a-z]+)(?:_(\d+))?(?:_(\d+x\d+))?", tag)
     ms = 1000.0 / p["total_events"]
     loop = sum(x["loop_wall_s"] for x in w) / len(w)
     files = sorted(glob.glob(os.path.join(os.path.dirname(path), "workers_" + tag, "*.json")))
@@ -29,7 +29,7 @@ def read(path):
         work += sum(e["cycle_wall_s"] for e in events) / d["layout"]["threads"] / len(files)
         last.append(events[-1]["rss_kb"] / 1048576.0)
     start, stop = (sum(x[k] for x in w) / len(w) for k in ("startup_wall_s", "exit_wall_s"))
-    return {"dir": os.path.basename(os.path.dirname(path)), "n": int(m[1]), "arm": m[2], "events": d["layout"]["events_per_proc"], "node": p["outer_wall_s"] * ms,
+    return {"dir": os.path.basename(os.path.dirname(path)), "n": int(m[1]), "arm": m[2], "layout": m[4] or "16x16", "events": d["layout"]["events_per_proc"], "node": p["outer_wall_s"] * ms,
             "loop": loop * ms, "work": work * ms, "idle": (loop - work) * ms, "start": start * ms, "exit": stop * ms,
             "wait": (p["outer_wall_s"] - loop - start - stop) * ms, "cpu": p["cpu_s_per_event_loop"], "rss": p["peak_sum_worker_rss_gb"], "node_gb": p["peak_node_used_gb"],
             "rss_end": sum(last) / len(last), "start_s": start, "exit_s": stop, "wall_min": p["outer_wall_s"] / 60.0, "mb": p["output_mb_per_event"]}
@@ -47,7 +47,7 @@ def main():
             raise SystemExit("no pools in " + d)
         rows += [read(f) for f in found]
     rows.sort(key=lambda r: (r["dir"], r["n"]))
-    cols = ["dir", "n", "arm", "events", "node", "loop", "work", "idle", "start", "exit", "wait", "cpu", "rss", "node_gb", "rss_end", "wall_min", "mb"]
+    cols = ["dir", "n", "arm", "layout", "events", "node", "loop", "work", "idle", "start", "exit", "wait", "cpu", "rss", "node_gb", "rss_end", "wall_min", "mb"]
     print("| " + " | ".join(cols) + " |\n|" + "---|" * len(cols))
     for r in rows:
         print("| " + " | ".join("%.3f" % r[c] if c == "cpu" else "%.2f" % r[c] if isinstance(r[c], float) else str(r[c]) for c in cols) + " |")

@@ -1,0 +1,18 @@
+{
+ "reference": "/tmp/g5_lay_danieltm/retrain.o0PO7s/fp_idl_16x16.json",
+ "candidate": "/tmp/g5_lay_danieltm/retrain.o0PO7s/fp_idl_128x2.json",
+ "events_per_file": [
+  64,
+  8
+ ],
+ "events_compared": 128,
+ "events_skipped_other_seed": 896,
+ "events_differing": 0,
+ "first_differing_events": [],
+ "events_only_in_reference": 0,
+ "events_only_in_candidate": 0,
+ "collections_per_event": [
+  37
+ ],
+ "identical": true
+}

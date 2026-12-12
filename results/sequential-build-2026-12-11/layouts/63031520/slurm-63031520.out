@@ -1,0 +1,10 @@
+[20:33:36 nid005716] idl_16x16 node_ms=127.4 loop=85.7 cpu_s=19.482 rss_gb=52.8 start_s=32.9 exit_s=1.1
+16 files, 1024 events, 0 duplicate entries -> /tmp/g5_lay_danieltm/retrain.o0PO7s/fp_idl_16x16.json
+[20:36:29 nid005716] idl_64x4 node_ms=137.6 loop=81.4 cpu_s=19.560 rss_gb=131.0 start_s=37.8 exit_s=1.0
+64 files, 1024 events, 0 duplicate entries -> /tmp/g5_lay_danieltm/retrain.o0PO7s/fp_idl_64x4.json
+[20:36:55 nid005716] idl_16x16 against idl_64x4: BIT-IDENTICAL IN THE COMPARED SUBSET: 256 of 1024 events, 768 left out
+[20:39:40 nid005716] idl_128x2 node_ms=154.3 loop=78.5 cpu_s=19.595 rss_gb=224.8 start_s=45.9 exit_s=1.0
+128 files, 1024 events, 0 duplicate entries -> /tmp/g5_lay_danieltm/retrain.o0PO7s/fp_idl_128x2.json
+[20:40:08 nid005716] idl_16x16 against idl_128x2: BIT-IDENTICAL IN THE COMPARED SUBSET: 128 of 1024 events, 896 left out
+[20:40:08 nid005716] layouts done: all identical
+[20:40:08 nid005716] node done

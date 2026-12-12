@@ -155,3 +155,28 @@ Start-up may also change, since more processes load the geometry at the same tim
 1. The three layouts give bit-identical events. If not, no pool counts.
 2. A layout is adopted only if its node time is at least 1 node-ms per event below 16 x 16 on both nodes.
 3. The work in the loop, the idle time at the end and the start-up are reported apart, so a gain in the loop is visible even if the layout loses.
+
+### Result
+
+Jobs 63040181 and 63040183, two nodes, the three pools in opposite order. In the identity job 63031520 the compared events of both layouts were
+bit-identical to those of today's layout. The batch check (`bench/gate/event_batches.py`) found single events in all six pools.
+
+| Node-ms per event | 16 x 16 | 64 x 4 | 128 x 2 |
+|---|---|---|---|
+| node, first node | 82.8 | 84.8 | 89.1 |
+| node, second node | 83.6 | 85.5 | 89.9 |
+| work in the loop | 79.3 / 80.0 | 79.4 / 80.2 | 79.4 / 80.0 |
+| idle at the end of the loop | 0.7 / 0.7 | 0.4 / 0.4 | 0.3 / 0.3 |
+| start-up and exit | 2.1 / 2.1 | 2.3 / 2.3 | 2.7 / 2.9 |
+| wait for the last process | 0.7 / 0.8 | 2.6 / 2.6 | 6.7 / 6.8 |
+| against 16 x 16, first / second node | | +2.0 / +1.9 | +6.4 / +6.4 |
+| predicted against 16 x 16 | | +0.7, from -1.0 to +2.5 | +1.7, from -0.5 to +4.5 |
+
+Both layouts are slower than 16 x 16 on both nodes, so neither is adopted.
+
+The prediction had the loop faster with fewer threads per process. The work in the loop didn't change on either node, and only the idle time at
+the end of the loop fell. The loss is in the wait for the last process, which grew by 1.9 and 6.0 node-ms. A process with
+128 events ends at a less even time than one with 1,024, and the node waits for the slowest of 128 processes. The start-up grew too: with more processes the
+geometry is loaded more times at once. The layout with 4 threads lies inside its predicted range, and the one with 2 threads lies above it.
+
+Summaries of every pool are in `results/sequential-build-2026-12-11/layouts/summary.txt` (`bench/jobs/retrain_summary.py`).
