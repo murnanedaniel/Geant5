@@ -9,7 +9,11 @@ four helicities per call), with the logs of every channel job kept.
 
 `bench/generation/gen_task_split.py` sums MadGraph's own task timers (`Time spent in <task>` in every `log_MINT2.txt`,
 CPU time) by subprocess and task. `bench/generation/gen_cpu_split.py` groups them and divides by the CPU of all processes
-of the node:
+of the node. It stops if a channel log lacks one complete block of timers.
+
+The timers use `CPU_TIME` but are not strictly exclusive: `Integrated_CT` is its timer less the virtual one, and
+`Other_tasks` is the total less all the others, so the parts add up to the total by construction. Within each
+subprocess the parts and the total agree to rounding.
 
 | Part | Timers |
 |---|---|
@@ -43,7 +47,7 @@ Packs `hv24_n0` and `hv24_n1` together (`results/generation-cpu-split-2026-12-12
 | (e) FxFx clustering | 6.7% | 1.23 | none |
 | (e) Shower phase (Pythia), upper limit | 0.3% | 0.06 | none |
 | Real emission, `P0_gg_ttxgg`, already four helicities per call | 20.3% | 3.76 | done |
-| Runs outside the channel jobs, and the node outside the runs | 1.3% | 0.24 | none |
+| Runs outside the channel jobs, and the node outside the runs | 1.3% | 0.23 | none |
 
 - Three parts are above 1 node-ms: (b) the Born and colour-linked Born tasks, (c) the virtual and (e) the FxFx
   clustering. The real emission of `P0_gg_ttxgg` also keeps 3.8 node-ms after screen A.
@@ -55,5 +59,8 @@ Packs `hv24_n0` and `hv24_n1` together (`results/generation-cpu-split-2026-12-12
   give; separating it needs a profile with call stacks.
 - (c) sums over helicities in MadLoop, but the work is loop reduction with Ninja. The replay measured the HELAS
   routines, so 1.9 is a formal limit.
-- (d) and (e) have no sum over helicities, so the vectorisation does not apply. The shower and merging in Pythia are
-  in the 18.5, but take at most 0.06 node-ms of CPU per event.
+- (e) has no sum over helicities, so the vectorisation does not apply. The shower and merging in Pythia are in the
+  18.5, but take at most 0.06 node-ms of CPU per event; this is part of the 0.23 of the row of the runs outside the
+  channel jobs.
+- (d) is mostly `Other_tasks` (64% of it), the remainder of the total. The timers cannot show whether it holds
+  helicity work, so it has no limit in the table. All of (d) is 0.77 node-ms, so any limit is below 0.5.

@@ -25,6 +25,8 @@ for arg in sys.argv[2:]:
                 if not mem.name.endswith("log_MINT2.txt"):
                     continue
                 x = re.findall(r"Time spent in (\S+?)\s*:\s*([-0-9.Ee+]+)", z.extractfile(mem).read().decode(errors="replace"))
+                if [k for k, _ in x].count("Total") != 1:
+                    raise SystemExit("not one complete timer block in %s of %s" % (mem.name, f))
                 sub = re.search(r"(P0_\w+)/", mem.name).group(1)
                 n += 1
                 for k, v in x:

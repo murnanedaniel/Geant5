@@ -25,10 +25,12 @@ for p in packs:
 part["shower phase (Pythia), wall time x shower jobs, upper limit"] = shower
 part["runs outside the channel jobs (shower, scripts, start-up)"] = runs - part["channel jobs, all"]
 part["node, outside the runs"] = N - runs
+# The limit is given only for parts with a sum over helicities; P0_gg_ttxgg real emission already has the change.
+HEL = {"real emission, other subprocesses", "virtual", "Born and colour-linked Born tasks"}
 out = {}
 print("| Part | Share of node CPU | node-ms per event | Limit of the saving, node-ms |")
 for k, v in part.items():
-    s = v / N; lim = s * (1 - 1 / r) * nms
+    s = v / N; lim = s * (1 - 1 / r) * nms if k in HEL else None
     out[k] = {"share": s, "node_ms": s * nms, "limit_node_ms": lim}
-    print("| %s | %.1f%% | %.2f | %.2f |" % (k, 100 * s, s * nms, lim))
+    print("| %s | %.1f%% | %.2f | %s |" % (k, 100 * s, s * nms, "%.2f" % lim if lim is not None else "none"))
 json.dump(out, open(sys.argv[1].replace(".json", "_parts.json"), "w"), indent=1)
