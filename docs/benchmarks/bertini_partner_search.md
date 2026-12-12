@@ -9,8 +9,8 @@ design went to the external review (`Geant5_work/reviews/bertini/astra_stest_1.m
 ## Status: parked before any build
 
 The design did not pass the external review: the fourth read (`Geant5_work/reviews/bertini/astra_stest_4.md`) ended "BUILD: no", and the
-coordinator parked the idea there, with nothing built and no node-hours spent on it. The predicted S is 0.1 to 0.5 node-ms per event, and
-the first draft gave 0.2 to 0.7. Both ranges lie below the threshold of 1 node-ms. Three points stay open in the design below:
+coordinator parked the idea there, with nothing built and no node-hours spent on it. The predicted S is 0.1 to 0.5 node-ms per event.
+The first draft gave 0.2 to 0.7. Both ranges lie below the threshold of 1 node-ms. Three points stay open in the design below:
 
 1. The offset criterion. A follower keeps the predicted offset whenever the actual draws before it sum to the predicted sum, even if single
    predictions failed: actual counts of zero and two against predictions of one and one realign. The text in "What the source shows" asks that
