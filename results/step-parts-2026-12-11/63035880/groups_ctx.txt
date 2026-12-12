@@ -1,0 +1,19 @@
+e+- in the calorimeters: 820111 of 1939078 rooted samples (42.29%)
+ 22.67%  msc model maths (Urban, WentzelVI)
+ 17.41%  process frames, own code (inlined lookups, caches, particle-change set-up)
+ 15.84%  navigation and field
+  6.25%  energy-loss fluctuations
+  6.06%  tables: out-of-line lookups
+  4.83%  manager own code (dispatch, loop)
+  4.19%  random numbers
+  4.19%  sensitive detector
+  3.91%  other
+  2.89%  touchable, volume and material getters
+  2.71%  particle change, step and track updates
+  2.61%  track start and end
+  2.40%  secondaries: model sampling
+  2.31%  stepping action: window, readout, dd4hep
+  1.51%  stepping action: profiling tag (not official)
+  0.20%  thread-local storage
+  0.02%  libm and maths
+other, largest: [('(anonymous namespace)::Why ', 1.55), ('(anonymous namespace)::Line<false>::Line', 0.66), ('(anonymous namespace)::distChord', 0.61), ('(anonymous namespace)::load', 0.22), ('G4ElectroNuclearCrossSection::GetElementCrossSection', 0.14), ('virtual thunk to dd4hep::sim::Geant4SensDet::Accept', 0.08), ('dd4hep::OverlayedField::magneticField', 0.06), ('dd4hep::sim::G5TagTrackAction::end', 0.06), ('G4ParticleDefinition::GetProcessManager', 0.05), ('dd4hep::sim::Geant4UserLimits::GetUserMinEkine', 0.04), ('dd4hep::sim::EnergyDepositMinimumCut::operator()', 0.04), ('aCountedObjectAllocator', 0.04)]

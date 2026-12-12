@@ -1,0 +1,585 @@
+Short final check of PR 138 (murnanedaniel/Geant5), head 66af3f9. Your review of 1661e5c is below. Since then two sections were added (the GPU kill line recomputed with what showers cause; the drift of O from 83.6) and your points were applied. Read-only.
+1. For each point of your review: applied, partly applied, or not applied (one line each).
+2. Check the two added sections: arithmetic and whether they are sized to the evidence.
+3. Anything on the page or PR body at 66af3f9 not supported by the results. List only those.
+4. Last line exactly "Merge: yes" or "Merge: no", with a short reason.
+
+=== Your review of 1661e5c ===
+# PR 138 review
+
+**The 25.5 node-ms measurement is credible. The attribution of the saving, the perf breakdown and the GPU conclusion need changes before publication.**
+
+I reviewed the [PR](https://github.com/murnanedaniel/Geant5/pull/138) read-only, including the raw compressed cost maps, perf report, worker logs and the additional GPU projection in commit `dc18d87`. I also verified that the prediction predates the job.
+
+## 1. Recomputed results
+
+The headline timing table checks out. Using `1000 × outer_wall_s / total_events` and the steady rates from the pool JSONs gives the following.
+
+| Node-ms/event | Node 0 | Node 1 | Mean |
+|---|---:|---:|---:|
+| O, outer | 85.261 | 85.390 | 85.326 |
+| X, outer | 25.350 | 25.582 | 25.466 |
+| X, steady | 22.994 | 23.245 | 23.120 |
+| O − X | 59.911 | 59.809 | **59.860** |
+| X, outer minus steady | 2.357 | 2.336 | **2.346** |
+
+X saves **70.15%** of outer time.
+
+Two rounding corrections are needed. O − X rounds to **59.9**, and the outer-minus-steady residual rounds to **2.3**. The page subtracts already-rounded means. O is 2.06% above 83.6, with node 1 slightly outside the stated range.
+
+I independently aggregated both [official](https://github.com/murnanedaniel/Geant5/blob/750cf68a7ab063f2e7c9fce67610d83c7c25d75f/results/gpu-ceiling-2026-12-11/record_63045412/costmap.json.gz) and [X](https://github.com/murnanedaniel/Geant5/blob/1661e5cb6f765fa6c281bcfa885193476261bdd8/results/rest-of-geant4-2026-12-12/node1/costmap.json.gz) cost maps.
+
+| Part | Official s/event | X s/event | X share | X node-ms |
+|---|---:|---:|---:|---:|
+| Calorimeter non-EM | 2.3573 | 2.2919 | 64.991% | 15.026 |
+| Outside EM | 1.4861 | 0.7183 | 20.369% | 4.709 |
+| Outside other | 0.3533 | 0.3541 | 10.042% | 2.322 |
+| Outside stepping | 1.1799 | 0.1621 | 4.597% | 1.063 |
+| Calorimeter EM | 6.7406 | 0 | 0% | 0 |
+
+All published cost-map rows reproduce at the displayed precision.
+
+Three qualifications matter.
+
+- The 15.0 row includes muons, neutrinos and other non-EM particles. Label it **calorimeter non-EM**, predominantly hadronic.
+- The 75-to-38 GB result is summed worker RSS. Actual peak node-used memory averaged **169.9 to 72.4 GB**.
+- Steady loop time includes some thread idle time. The original [drop-profile accounting](https://github.com/murnanedaniel/Geant5/blob/1661e5cb6f765fa6c281bcfa885193476261bdd8/bench/jobs/retrain_summary.py) separates that idle time. The prediction and measured breakdown therefore use slightly different denominators.
+
+The 46.5 figure is also a whole-node attribution, `83.6 × 55.63%`. Applying the share to the prediction's event work gives **44.4**.
+
+## 2. Why the prediction missed
+
+**The outside-EM explanation is plausible and well supported directionally. The outside-stepping explanation is substantially overstated.**
+
+The complete cost maps give:
+
+| Observable | Official | X | Reduction |
+|---|---:|---:|---:|
+| Outside EM steps/event | 532,923 | 179,029 | **66.4%** |
+| Outside EM CPU s/event | 1.486 | 0.718 | **51.7%** |
+| Calorimeter non-EM steps/event | 347,470 | 347,490 | effectively zero |
+| Outside non-EM steps/event | 78,121 | 78,182 | effectively zero |
+| Outside-stepping residual s/event | 1.180 | 0.162 | 86.3% |
+
+The PR body's claim that half the outside EM **steps** disappear is incorrect. Half the time disappears, and two-thirds of the steps disappear.
+
+The spatial evidence supports shower leakage. For example, EM steps in the muon endcap fall from 44.16 million to 2.00 million across the profiled events. Tracker and world counts also fall. Particle ancestry remains unmeasured. The two cost maps additionally use different seeds and DD4hep prefixes.
+
+### The largest attribution problem
+
+The [step profiler](https://github.com/murnanedaniel/Geant5/blob/1661e5cb6f765fa6c281bcfa885193476261bdd8/bench/plugin/src/Geant5BenchPlugin.cpp#L12-L20) explicitly excludes its own bookkeeping from the intervals charged to steps. That bookkeeping enters the event-cycle-minus-stepping residual.
+
+| CPU s/event | Official | X |
+|---|---:|---:|
+| Reported outside-stepping residual | 1.180 | 0.162 |
+| Profiled minus plain event CPU | 1.056 | 0.148 |
+| Between-event time in plain workers | 0.252 | 0.041 |
+
+The measured profiler overhead falls by **0.908 s/event**, comparable to the entire **1.018 s/event** fall in the residual. Direct subtraction would also be unreliable because profiling changes execution costs.
+
+There is independent evidence of real output savings. The threaded logs show approximately 241,029 → 16,718 contributions per event, 37,294 → 12,899 cells, and 4.965 → 1.058 MB of output.
+
+That supports a substantial reduction in event work. It does **not** establish that 6.9 node-ms of hits, contributions and truth work disappeared or would transfer to a GPU. Remove that numerical attribution or measure it independently.
+
+## 3. Can X be trusted?
+
+**Yes, as a stopped-transport benchmark, with a remaining specificity gap.**
+
+I verified the committed logs individually. All 32 X processes and 16 P processes have the six-region resolution, expected drop limits, appropriate Geant4 and DD4hep paths, and successful completion. The plugin hashes match across nodes.
+
+The evidence is stronger than the four explicit gate checks suggest. The complete X cost map contains **zero calorimeter EM steps across all 256 profiled events**, alongside 88,957,347 calorimeter non-EM steps. Every threaded X and P process also reports zero gamma slab walks.
+
+The [gate](https://github.com/murnanedaniel/Geant5/blob/1661e5cb6f765fa6c281bcfa885193476261bdd8/bench/gate/em_stop_plates.py) correctly guards against an empty profile and unrecognised absorber classes.
+
+Remaining weaknesses in [rest_node.sh](https://github.com/murnanedaniel/Geant5/blob/1661e5cb6f765fa6c281bcfa885193476261bdd8/bench/jobs/rest_node.sh#L43-L57) are worth fixing.
+
+- **Over-stopping can pass.** Killing additional outside EM particles would satisfy the zero-inside requirement. Region resolution establishes that names exist, without establishing that every stop occurred at the intended boundary.
+- Threaded runs lack bank summaries. A process-wide resolution message does not independently validate every action or thread.
+- C checks four profiled workers and accepts as few as one. It also bypasses the general pool log checks.
+- Several checks count matching lines across files rather than validating each worker separately. The library check tests only the Geant4 path.
+
+I would add end-of-run bank counters for born, entered and found-inside particles in threaded runs, validate the stop location independently, and run the plate gate over all 64 profiled workers.
+
+The stable non-EM counts and surviving outside EM population make a gross accidental speedup unlikely. I would retain the timing result.
+
+## 4. Perf grouping
+
+I reapplied the ordered patterns to the [raw perf report](https://github.com/murnanedaniel/Geant5/blob/1661e5cb6f765fa6c281bcfa885193476261bdd8/results/rest-of-geant4-2026-12-12/node0/perf_flat.tsv.gz). All **2,201,988 samples** reproduce.
+
+| Group | Recomputed share | Node-ms |
+|---|---:|---:|
+| Hadronic physics | 32.373% | 7.485 |
+| Navigation | 26.232% | 6.065 |
+| Stepping and tracking | 16.555% | 3.827 |
+| Electromagnetic physics | 8.538% | 1.974 |
+| Math library | 4.148% | 0.959 |
+| Allocator and libc | 3.405% | 0.787 |
+| Random numbers | 2.874% | 0.664 |
+| Scoring | 0.740% | 0.171 |
+| Truth | 0.581% | 0.134 |
+| Output | 0.311% | 0.072 |
+| Unassigned | 4.242% | 0.981 |
+
+The arithmetic is sound. **The classification has material errors.**
+
+Actual examples from this run:
+
+| Symbol | Samples | Assigned | Appropriate group |
+|---|---:|---|---|
+| `Rk4::rhs` | 50,027 | Stepping | Field propagation |
+| `G4UrbanFluctuation::SampleGlandz` | 18,442 | Stepping | EM physics |
+| `Geant4Output2EDM4hep::saveCollection` | 632 | Scoring | Output |
+| `Geant4Output2EDM4hep::saveParticles` | 454 | Truth | Output |
+| `__dynamic_cast` | 18,289 | Allocator/libc | C++ runtime |
+
+The first example alone changes navigation from **26.23% to 28.50%, or 6.06 to 6.59 node-ms**. Its implementation is explicitly in [Geant5ConstantField.h](https://github.com/murnanedaniel/Geant5/blob/1661e5cb6f765fa6c281bcfa885193476261bdd8/bench/plugin/src/Geant5ConstantField.h#L23-L56).
+
+The main problem is matching the complete demangled signature, including argument types, combined with broad library fallbacks. Generic Lorentz-vector operations also receive a stepping attribution without caller evidence. Bank routines land in EM physics.
+
+The 4.2% unassigned share measures coverage, not accuracy. Preserve the preregistered split, add a corrected split with explicit symbol overrides and a shared-utilities category, and inspect the largest assigned symbols in each group.
+
+## 5. GPU transport conclusion
+
+The strategic conclusion is justified. **Calorimeter EM offload alone looks insufficient for an 8 node-ms target.** The experiment supports prioritising calorimeter non-EM transport as well.
+
+The stronger claims need qualification.
+
+- X measures a destructive removal of shower transport with no replay or bank writing. A faithful handoff must account for returning particles, hits, truth associations, output, synchronization and any other shower descendants.
+- O − X is the net saving of this intervention. It includes changes in memory pressure, profiler-independent event work and scheduling. It cannot all be treated as transferable GPU work.
+- The measured CPU node has 128 physical cores. The proposed four-A100 node has 64, as the [GPU step ceiling](https://github.com/murnanedaniel/Geant5/blob/750cf68a7ab063f2e7c9fce67610d83c7c25d75f/docs/benchmarks/gpu_step_ceiling.md) acknowledges. Carrying 25.5 unchanged onto that host requires an explicit assumption.
+
+The new GPU rate table is arithmetically consistent with its assumed 11.96 ms budget. For 3.84 million steps and four GPUs, I obtain 8.03, 9.64 and 12.06 × 10⁷ steps/s/A100 for handover costs of 0, 2 and 4 ms. The corresponding 2.3× sequential and 3.3× perfectly overlapped gains are illustrative scenarios. The evidence does not establish them as achievable gains.
+
+One further detail on the O drift hypothesis added in `dc18d87` — 478 of the 482 profile warnings concern changed source locations. Four report counter or control-flow mismatches. The plugin explanation should remain explicitly untested.
+
+## Recommendation
+
+Keep the measurement and failed prediction. Correct the arithmetic and labels, disclose the profiler-overhead confound, repair the significant perf misclassifications, and present the GPU numbers as conditional scenarios. The existing data are sufficient for a useful publication with those changes.
+
+publish after changes
+=== Diff 1661e5c..66af3f9 ===
+diff --git a/bench/telemetry/rest_parts.py b/bench/telemetry/rest_parts.py
+index 7472aa2..05d23e2 100644
+--- a/bench/telemetry/rest_parts.py
++++ b/bench/telemetry/rest_parts.py
+@@ -2,6 +2,8 @@
+ """Parts of the Geant4 pass without calorimeter EM (docs/benchmarks/rest_of_geant4.md).
+ 
+   rest_parts.py <perf_flat.tsv.gz>          shares of the event loop by part, from perf self time by symbol
++  rest_parts.py --corrected <perf_flat.tsv.gz>   the same after the review of PR 138: the function name without its argument
++                                             list is matched, explicit overrides come first, and a group for shared C++ runtime
+   rest_parts.py --costmap <costmap.json>    shares of the event cycle by subdetector and particle, from the step profiler
+ 
+ The perf input is `perf report --no-children --sort dso,sym -F overhead,sample,dso,sym -t TAB`. A symbol goes to the
+@@ -80,10 +82,38 @@ PARTS = [  # (part, pattern on "dso\tsymbol")
+                            r"pthread|libgcc_s"),
+ ]
+ PAT = [(n, re.compile(p)) for n, p in PARTS]
++# Corrections after the review (results/rest-of-geant4-2026-12-12/review_astra.md): matched before PARTS, on "dso<TAB>name"
++# where name is the symbol without its argument list.
++OVERRIDES = [
++    ("navigation", r"Rk4::rhs|accurateLoop|Geant5ConstantField|ConstantField|Geant4Field::GetFieldValue|OverlayedField::magneticField"),
++    ("electromagnetic physics", r"G4UrbanFluctuation|G4[A-Za-z]*Fluctuation"),
++    ("output", r"Geant4Output2EDM4hep|Geant4OutputAction"),
++    ("bank", r"G5EmBank|Geant5EmBank"),
++    ("shared C++ runtime", r"__dynamic_cast|__cxa_|__tls_get_addr|_Unwind|std::_Rb_tree|std::__detail|"
++                           r"CLHEP::HepLorentzVector|CLHEP::Hep3Vector|CLHEP::operator|G4Pow::|G4Exp\b|G4Log\b|ObjectExtensions::extension"),
++    ("hadronic physics", r"G4(Proton|Neutron|PionPlus|PionMinus|PionZero|KaonPlus|KaonMinus|KaonZero[A-Za-z]*|Lambda|"
++                         r"Deuteron|Triton|Alpha|He3|GenericIon)::Definition|G4VEmissionProbability|G4PiData|G4Fancy3DNucleus|"
++                         r"G4CollisionOutput|G4LorentzConvertor|G4CascadParticle"),
++]
++OPAT = [(n, re.compile(p)) for n, p in OVERRIDES]
++
++
++def name_only(sym):
++    """the symbol without its argument list and the perf prefix: 'a::b(int, double) const' -> 'a::b'"""
++    sym = sym.replace("[.] ", "").strip()
++    depth, out = 0, []
++    for ch in sym:
++        if ch == "(" and depth == 0 and out and out[-1] not in " <":
++            break
++        if ch == "<": depth += 1
++        elif ch == ">": depth -= 1
++        out.append(ch)
++    return "".join(out).strip()
+ 
+ 
+-def perf(path):
++def perf(path, corrected=False):
+     c, unk = collections.Counter(), collections.Counter()
++    top = collections.defaultdict(collections.Counter)
+     total = 0
+     for line in gzip.open(path, "rt"):
+         f = line.rstrip("\n").split("\t")
+@@ -94,11 +124,12 @@ def perf(path):
+         except ValueError:
+             continue
+         dso, sym = f[2].strip(), f[3].strip()
+-        key = dso + "\t" + sym
++        key = dso + "\t" + (name_only(sym) if corrected else sym)
+         total += n
+-        for name, p in PAT:
++        for name, p in (OPAT + PAT if corrected else PAT):
+             if p.search(key):
+                 c[name] += n
++                top[name][key] += n
+                 break
+         else:
+             c["unassigned"] += n
+@@ -107,8 +138,13 @@ def perf(path):
+         sys.exit("no samples")
+     share = 100.0 * c["unassigned"] / total
+     print("samples %d, unassigned %.1f%%%s" % (total, share, " (split INCOMPLETE)" if share > 15 else ""))
+-    for name, _ in PARTS + [("unassigned", None)]:
++    names = [n for n, _ in PARTS] + (["bank", "shared C++ runtime"] if corrected else []) + ["unassigned"]
++    for name in names:
+         print("%-28s %6.2f%%" % (name, 100.0 * c[name] / total))
++    if corrected:
++        print("largest symbols per group:")
++        for name in names[:-1]:
++            print("  " + name + ": " + "; ".join("%s %.2f%%" % (k.split("\t")[1][:60], 100.0 * n / total) for k, n in top[name].most_common(4)))
+     print("largest unassigned symbols:")
+     for k, n in unk.most_common(25):
+         print("  %6.3f%%  %s" % (100.0 * n / total, k.replace("\t", "  ")))
+@@ -140,6 +176,8 @@ def costmap(path):
+ if __name__ == "__main__":
+     if len(sys.argv) == 3 and sys.argv[1] == "--costmap":
+         costmap(sys.argv[2])
++    elif len(sys.argv) == 3 and sys.argv[1] == "--corrected":
++        perf(sys.argv[2], corrected=True)
+     elif len(sys.argv) == 2:
+         perf(sys.argv[1])
+     else:
+diff --git a/docs/benchmarks/rest_of_geant4.md b/docs/benchmarks/rest_of_geant4.md
+index aef5c3c..b0f8923 100644
+--- a/docs/benchmarks/rest_of_geant4.md
++++ b/docs/benchmarks/rest_of_geant4.md
+@@ -9,9 +9,10 @@ State: measured. The prediction below was committed before the job (cd0e9e5). Jo
+ queue, 47 minutes. Results in `results/rest-of-geant4-2026-12-12/`.
+ 
+ Result: without calorimeter EM, the Geant4 pass takes 25.5 node-ms per event. The prediction was 39, with a range of 35 to 44. The
+-prediction was wrong because it held the rest of the event fixed. It is not: calorimeter showers also make the EM particles
+-that leave the calorimeters, and most of the work outside stepping. The calorimeter hadronic part is 15.0 node-ms, as
+-predicted.
++prediction was wrong because it held the rest of the event fixed. It is not: removing calorimeter showers also removes two
++thirds of the EM steps outside the calorimeters, and most of the hits and contributions. The calorimeter non-EM part, mostly
++hadronic, is 15.0 node-ms, as predicted. A review by Astra 6.3 (`review_astra.md`) checked the numbers; its corrections are
++in this page.
+ 
+ ## Method
+ 
+@@ -95,76 +96,168 @@ All pools ended with every worker at code 0, and every check of the method passe
+ - the libraries of the build;
+ - single events per batch;
+ - in X and P, the six regions resolved in every worker;
+-- in C, no calorimeter EM step in the four profiled workers checked, with the six regions and `found_inside=0`.
++- in C, no calorimeter EM step in the four profiled workers checked, with the six regions and `found_inside=0`; the merged
++  cost map of C has no calorimeter EM step in any of its 256 profiled events, and 89 M calorimeter non-EM steps;
++- every threaded X and P process reports no photon slab walk.
++
++The checks do not exclude stopping too much. A particle stopped outside the calorimeter regions would pass them, and threaded
++runs print no bank summary. The steps per event that should not change did not:
++
++| Steps per event | Official cost map | X |
++|---|---|---|
++| Calorimeter non-EM | 347,470 | 347,490 |
++| Other particles outside the calorimeters | 78,121 | 78,182 |
++| EM outside the calorimeters, still tracked in X | 532,923 | 179,029 |
+ 
+ | Node-ms per event | Node 0 | Node 1 | Mean | Prediction |
+ |---|---|---|---|---|
+ | O, node time | 85.3 | 85.4 | 85.3 | 83.6 (82 to 85.3) |
+ | X, node time | 25.4 | 25.6 | 25.5 | 39 (35 to 44) |
+ | X, steady event loop | 23.0 | 23.3 | 23.1 | |
++| O minus X | 59.9 | 59.8 | 59.9 | |
+ 
+-O ran 2.0% above 83.6, at the edge of its range, on both nodes and in both orders. It uses the plugin rebuilt from this
+-checkout. X is 0.30 of O on both nodes.
++O ran 2.1% above 83.6, at the edge of its range (node 1 just outside), on both nodes and in both orders. X is 0.30 of O on both nodes.
++
++The drift of O from 83.6 has three candidate causes. None was tested:
++
++| Candidate | What points to it |
++|---|---|
++| The plugin | The 83.6 run used the official plugin of commit 0386e72. This job built the plugin from main with the same stored profile. Since 0386e72 the electron manager, the code of the calorimeter e- and e+ step, changed in 549 lines (PR 132, census mode), and the bank and the EM settings changed too. The build gave 482 profile-mismatch warnings, 478 of them for changed source locations. Code that no longer matches its profile can be less well optimised, and it would slow O, which is mostly calorimeter EM, more than X. |
++| The nodes | The drop pools saw about 1% between two nodes in the same arm. Here both nodes gave 85.3 and 85.4, so a single slow node does not explain it. |
++| The date | Other jobs on the system share the file systems and the network. Workers read the input and write their output on the node, so this is the least likely. |
++
++Our hypothesis is the plugin. The test is one node running O with the official plugin and with the plugin rebuilt from main,
++side by side, in both orders.
+ 
+ ### Where the time of X goes
+ 
+ Shares of the one-thread event cycle from the step profiler (pass C), applied to the steady event loop of X (23.1 node-ms). The
+-official cost map (job 63045412) is given for comparison, per event in one-thread CPU seconds, so that the parts can be
+-compared directly:
++official cost map (job 63045412) is given for comparison, per event in one-thread CPU seconds. The two cost maps used different
++seeds and DD4hep builds.
+ 
+ | Part | Share of X's cycle | Node-ms per event in X | Prediction | One-thread s per event, official | One-thread s per event, X |
+ |---|---|---|---|---|---|
+-| Calorimeter hadronic: hadrons and their non-EM products in the ECal and HCal | 65.0% | 15.0 | 15.5 (12 to 19) | 2.36 | 2.29 |
++| Calorimeter non-EM: hadrons and other non-EM particles (muons, neutrinos, ions) in the ECal and HCal | 65.0% | 15.0 | 15.5 (12 to 19) | 2.36 | 2.29 |
+ | EM particles outside the calorimeters | 20.4% | 4.7 | 10 (7 to 12) | 1.49 | 0.72 |
+ | Other particles outside the calorimeters | 10.0% | 2.3 | 2.3 (1.5 to 3.5) | 0.35 | 0.35 |
+-| Event work outside stepping | 4.6% | 1.1 | 8 (5 to 10) | 1.18 | 0.16 |
+-| Start-up, idle and wait (node time minus steady loop) | | 2.4 | 4 (3 to 5) | | |
++| Event cycle outside stepping | 4.6% | 1.1 | 8 (5 to 10) | 1.18 | 0.16 |
++| Start-up, idle and wait (node time minus steady loop) | | 2.3 | 4 (3 to 5) | | |
+ | Calorimeter EM | 0% | 0 | 0 | 6.74 | 0 |
+ 
+-The calorimeter hadronic part and the other particles outside the calorimeters did not change when calorimeter EM was removed.
+-Two parts fell:
++The steady loop includes some idle time of threads, which the prediction counted with start-up and wait, so the two use
++slightly different denominators.
+ 
+-- EM particles outside the calorimeters fell by half. The missing half are most likely EM particles that calorimeter showers
+-  send back into the tracker and the world volume. The step profiler does not record where a particle was made, so this is
+-  not shown directly.
+-- Event work outside stepping fell by 86%. The bank removes the calorimeter EM hits, their contributions and their truth
+-  records. That work stays with calorimeter EM in any transport plan.
++The calorimeter non-EM part and the other particles outside the calorimeters did not change when calorimeter EM was removed.
++Two parts fell:
+ 
+-So the cost of calorimeter EM showers, everything they cause included, is O minus X: 59.8 node-ms per event, 70% of the node
+-time. The 46.5 node-ms of the step profiler counts only their own steps.
++- EM outside the calorimeters: its steps fell by 66% and its time by 52% (table above). Most likely these
++  are EM particles that calorimeter showers send out into the tracker, the muon system and the world volume: EM steps in the
++  muon endcaps fell from 44 M to 2 M over the profiled events. The step profiler does not record where a particle was made,
++  so the origin is not shown directly.
++- The event cycle outside stepping fell by 86%. Part of this is the profiler itself: it keeps its own bookkeeping out of the
++  step times, so the bookkeeping lands outside stepping, and it falls with the steps. The difference between profiled and
++  plain workers fell by 0.91 s per event, close to the whole fall of 1.02 s. So the profiler can't say how much of the fall is
++  real work. The threaded pools show that real output work fell (readout counts of worker 0 of node 0):
++
++  | Per event | O | X |
++  |---|---|---|
++  | Calorimeter contributions | 241,000 | 16,700 |
++  | Calorimeter cells | 37,300 | 12,900 |
++  | Tracker hits | 6,700 | 4,300 |
++  | Output | 5.0 MB | 1.1 MB |
++
++So removing calorimeter EM showers saves 59.9 node-ms per event, 70% of the node time. That is the net saving of this change;
++it also includes less memory traffic and the profiler-independent work above, and not all of it is work that a GPU could take.
++The 46.5 node-ms counts the calorimeter EM steps alone.
+ 
+ Profiler shares come from one-thread workers and are applied to a 16 x 16 pool, where memory and threads are shared. The steps
+-per event fell from 4.80 M to 0.60 M. The peak memory of the node halved, from 75 to 38 GB.
++per event fell from 4.80 M to 0.60 M. The peak memory used on the node fell from 170 to 72 GB. The summed memory of the workers fell
++by half.
+ 
+ ### By code, from perf
+ 
+-Self time by symbol in the event loop of pass P (2.20 M samples, 128 events per process), grouped by `bench/telemetry/rest_parts.py`.
+-4.2% of the samples are in no group, below the 15% limit. Shares applied to the steady loop of X:
+-
+-| Part | Share of samples | Node-ms per event |
+-|---|---|---|
+-| Hadronic physics | 32.4% | 7.5 |
+-| Navigation (geometry, transportation, field propagation, slab walk) | 26.2% | 6.1 |
+-| Stepping and tracking core | 16.6% | 3.8 |
+-| Electromagnetic physics (outside the calorimeters, and ionisation of hadrons) | 8.5% | 2.0 |
+-| Math library | 4.2% | 1.0 |
+-| Allocator and libc | 3.4% | 0.8 |
+-| Random numbers | 2.9% | 0.7 |
+-| Scoring | 0.7% | 0.2 |
+-| Truth | 0.6% | 0.1 |
+-| Output | 0.3% | 0.1 |
+-| Unassigned | 4.2% | 1.0 |
+-
+-Navigation is 6.1 node-ms, below the predicted 8 to 14, because the whole of X is smaller than predicted. Its share of 26% is
+-inside the range of shares that the prediction implied, 21% to 36%. The largest unassigned symbol is `G4Proton::Definition()`
+-(1.1%), a particle-table lookup called from hadronic code.
++Self time by symbol in the event loop of pass P (2.20 M samples, 128 events per process). Two groupings, both by
++`bench/telemetry/rest_parts.py`:
++
++- written before the run: patterns matched against the whole symbol with its argument list;
++- corrected after the review: patterns matched against the function name only, with explicit entries first for symbols that
++  the first grouping put in the wrong group, and a group for shared C++ runtime. Examples:
++  - the field propagation of the constant field (`Rk4::rhs`, `accurateLoop`) was in the stepping core;
++  - `G4UrbanFluctuation` was there too;
++  - `Geant4Output2EDM4hep` was in scoring and truth;
++  - `__dynamic_cast` was in the allocator;
++  - and argument types such as `G4Navigator*` put other functions into navigation.
++
++Shares applied to the steady loop of X:
++
++| Part | Before the run: share | Corrected: share | Corrected: node-ms per event |
++|---|---|---|---|
++| Hadronic physics | 32.4% | 34.2% | 7.9 |
++| Navigation (geometry, transportation, field propagation, slab walk) | 26.2% | 27.0% | 6.2 |
++| Stepping and tracking core | 16.6% | 10.2% | 2.4 |
++| Electromagnetic physics (outside the calorimeters, and ionisation of hadrons) | 8.5% | 9.2% | 2.1 |
++| Shared C++ runtime (Lorentz vectors, dynamic casts, thread-local access) | | 6.2% | 1.4 |
++| Math library | 4.2% | 4.2% | 1.0 |
++| Allocator and libc | 3.4% | 2.4% | 0.6 |
++| Random numbers | 2.9% | 2.9% | 0.7 |
++| Scoring | 0.7% | 0.8% | 0.2 |
++| Truth | 0.6% | 0.6% | 0.1 |
++| Output | 0.3% | 0.4% | 0.1 |
++| Bank | | 0.2% | 0.04 |
++| Unassigned | 4.2% | 1.8% | 0.4 |
++
++The largest symbols of each corrected group are in `node0/perf_parts_corrected.txt`. Navigation is 6.2 node-ms, below the
++predicted 8 to 14, because the whole of X is smaller than predicted. Its share of 27% is inside the range of shares that the
++prediction implied, 21% to 36%.
+ 
+ ### What this means for a GPU transport plan
+ 
+-If calorimeter EM went to GPUs, its steps, hits and truth go with it. The host would keep about 25.5 node-ms per event, plus
+-the cost of handing particles over and taking hits back. That is above the 8 node-ms target of the moonshot even with GPU time
+-free. The calorimeter hadronic part alone, 15.0 node-ms, is above it too. A plan for 8 node-ms would also have to move or cut
+-calorimeter hadronic transport, and its navigation and hadronic physics.
++These are conditional scenarios. None of their gains was measured. X removes shower transport and writes no bank; a real handover has to
++return particles, make hits, keep truth associations, write output and synchronise, and none of that was measured.
++
++The CPU node of this job has 128 cores. A GPU node has 64 cores and 4 A100. If the host part runs on the GPU node, it takes
++about twice as long per node: about 51 GPU-node-ms per event for the 25.5 measured here, if it scales with cores. Even on a
++CPU node, the host part (25.5 node-ms) is above the 8 node-ms target of the moonshot with GPU time free. The calorimeter non-EM
++part alone, 15.0 node-ms, is above it too. A plan for 8 node-ms would also have to move or cut calorimeter hadronic transport,
++with its navigation and hadronic physics.
++
++### The GPU kill line again, with what showers cause
++
++The kill line of the [step ceiling](gpu_step_ceiling.md) used 46.5 node-ms, the time of the calorimeter EM steps alone. Removing
++the showers saves 59.9 node-ms (O minus X). Assumptions of this scenario:
++
++- the GPU makes the calorimeter EM steps and their hits and contributions; their cost per step on a GPU is not known;
++- EM particles that showers send out of the calorimeters (about 0.35 M steps per event, from the two cost maps) are either
++  tracked on the GPU or handed back to the host;
++- handing particles over and hits back costs H node-ms, taken from the GPU budget; H was not measured;
++- the host keeps 25.5 node-ms per event, on a CPU node of 128 cores;
++- the whole 59.9 node-ms counts as shower work, although part of it is less memory traffic.
++
++A 5 times gain on the shower part leaves a fifth of its 59.9 node-ms, 12.0 node-ms, for it. The rate it needs, in official Geant4 steps per second
++per A100, with hits included in the cost of a step:
++
++| GPU work per event | H = 0 | H = 2 node-ms | H = 4 node-ms |
++|---|---|---|---|
++| Calorimeter EM steps, 3.84 M (albedo handed back to the host) | 8.0 x 10^7 | 9.6 x 10^7 | 1.21 x 10^8 |
++| The same and the albedo, 4.19 M | 8.8 x 10^7 | 1.05 x 10^8 | 1.32 x 10^8 |
++| Times the Celeritas figure of 4.6 x 10^7, first row | 1.7 | 2.1 | 2.6 |
++| Times the Celeritas figure, second row | 1.9 | 2.3 | 2.9 |
++
++The Celeritas figure is an extrapolation to very large batches without hits and failed the physics gate ([GPU step
++ceiling](gpu_step_ceiling.md)). So even at H = 0, the work Celeritas did would have to run 1.7 times faster with hits added and
++the gate passed.
++
++What the whole node would gain depends on whether the GPU part runs at the same time as the host part. With the host on a CPU
++node of 128 cores and H = 0:
++
++| Case | Node-ms per event | Gain on 85.3 |
++|---|---|---|
++| GPU after the host | 25.5 + 12.0 = 37.5 | 2.3 |
++| GPU at the same time as the host, perfectly overlapped | 25.5 | 3.3 |
++
++If albedo is handed back, the host also gets its steps back. That is about 5 node-ms more on the host, from the one-thread
++cost map: 0.77 s per event, scaled by the official node-ms per one-thread second. Both rows then rise by about 5 node-ms. On a
++GPU node of 64 cores the host part about doubles.
+ 
+ ## Budget
+ 
+=== PR body ===
+The Geant4 pass with calorimeter e-, e+ and photons removed (fixed `--em-stop calo`, official drop settings), at the official 16 x 16 layout, split by part. Page: docs/benchmarks/rest_of_geant4.md. Job 63064978, two CPU nodes, 47 minutes. The prediction was committed before the job (cd0e9e5).
+
+| Node-ms per event | Measured | Prediction |
+|---|---|---|
+| Official options (O) | 85.3 | 83.6 (82 to 85.3) |
+| Without calorimeter EM (X) | 25.5 | 39 (35 to 44) |
+| Calorimeter non-EM (mostly hadronic), in X | 15.0 | 15.5 (12 to 19) |
+| EM outside the calorimeters, in X | 4.7 | 10 (7 to 12) |
+| Other particles outside the calorimeters, in X | 2.3 | 2.3 |
+| Event cycle outside stepping, in X | 1.1 | 8 (5 to 10) |
+| Start-up, idle and wait, in X | 2.3 | 4 |
+| Navigation, by perf (corrected grouping), in X | 6.2 | 8 to 14 |
+
+X is below the predicted range. The prediction held the rest of the event fixed. Removing calorimeter showers also removes two thirds of the EM steps outside the calorimeters (half their time) and most of the hits and contributions. The fall of the event cycle outside stepping is partly the step profiler's own bookkeeping, so its size is not attributed. The net saving is 59.9 node-ms per event, 70% of the node time. The calorimeter non-EM part alone is 15.0 node-ms, above the 8 node-ms target.
+
+The GPU kill line recomputed with the 59.9 node-ms, as a conditional scenario. A 5 times gain on the shower part leaves it 12.0 node-ms. Assumptions: hits on the GPU at unknown cost, the host keeps 25.5 on a 128-core CPU node, handover H taken from the GPU budget.
+
+| GPU work per event | H = 0 | H = 4 node-ms |
+|---|---|---|
+| Official steps per second per A100, calorimeter EM only | 8.0 x 10^7 | 1.21 x 10^8 |
+| Times the Celeritas figure (no hits, gate failed) | 1.7 | 2.6 |
+
+O ran 2.1% above 83.6 on both nodes. Our untested hypothesis is the plugin: it was rebuilt from main, where the electron manager changed in 549 lines since the pinned plugin (PR 132), with 482 profile-mismatch warnings. The page lists the other candidates and the test.
+
+Checks, all passed:
+- every worker ended with code 0;
+- the drop was on with its limits;
+- the libraries were those of the build;
+- every batch was a single event;
+- the six calorimeter regions were resolved in every worker of X;
+- no calorimeter EM step in any of the 256 profiled events of the cost map.
+
+The checks do not exclude stopping too much outside the calorimeters; the unchanged non-EM step counts are the evidence against it.
+
+Review: Astra 6.3 (results/rest-of-geant4-2026-12-12/review_astra.md, "publish after changes"). Its corrections are applied:
+- rounding;
+- the non-EM label;
+- node memory;
+- the outside-EM step and time figures;
+- the profiler confound;
+- a corrected perf grouping beside the one written before the run;
+- the GPU numbers as conditional scenarios, with the 64-core GPU node.
+
+Contents: bench/jobs/rest_node.sh and rest.sbatch, bench/telemetry/rest_parts.py, the page, results/rest-of-geant4-2026-12-12.
+
+Node-hours: about 1.6 (two nodes for 47 minutes), from the moonshot budget.
+=== corrected perf parts ===
+samples 2201988, unassigned 1.8%
+navigation                    26.95%
+scoring                        0.84%
+truth                          0.55%
+output                         0.37%
+hadronic physics              34.24%
+electromagnetic physics        9.21%
+stepping and tracking core    10.19%
+random numbers                 2.87%
+math library                   4.15%
+allocator and libc             2.43%
+bank                           0.17%
+shared C++ runtime             6.24%
+unassigned                     1.80%
+largest symbols per group:
+  navigation: G4VoxelNavigation::ComputeStep 4.56%; G4Navigator::LocateGlobalPointAndSetup 2.74%; (anonymous namespace)::accurateLoop 2.29%; (anonymous namespace)::Rk4::rhs 2.27%
+  scoring: dd4hep::sim::Geant4VolumeManager::volumeID 0.25%; dd4hep::sim::G5ReadoutAction::end 0.11%; dd4hep::Segmentation::cellID 0.05%; virtual thunk to dd4hep::sim::Geant4SensDet::Accept 0.04%
+  truth: dd4hep::sim::Geant4ParticleHandler::end 0.16%; dd4hep::sim::Geant4ParticleHandler::begin 0.12%; dd4hep::sim::Geant4FullTruthParticleHandler::end 0.05%; dd4hep::sim::Geant4ParticleMap::particleID 0.04%
+  output: deflate_quick 0.13%; quick_insert_string 0.10%; dd4hep::sim::Geant4Output2EDM4hep::saveCollection 0.03%; dd4hep::sim::Geant4Output2EDM4hep::saveParticles 0.02%
+  hadronic physics: G4NucleiModel::generateInteractionPartners 3.38%; G4HadronicProcess::UpdateCrossSectionAndMFP 1.24%; G4LorentzConvertor::toTheCenterOfMass 1.20%; G4Proton::Definition 1.13%
+  electromagnetic physics: G4WentzelVIModel::ComputeTruePathLengthLimit 0.84%; G4UrbanFluctuation::SampleGlandz 0.84%; G4VEnergyLossProcess::AlongStepDoIt 0.78%; G4WentzelOKandVIxSection::ComputeTransportCrossSectionPerAto 0.59%
+  stepping and tracking core: G4SteppingManager::Stepping 2.36%; G4DynamicParticle::G4DynamicParticle 0.85%; G4DynamicParticle::Set4Momentum 0.82%; (anonymous namespace)::constantChord 0.68%
+  random numbers: CLHEP::MixMaxRng::flat 0.98%; CLHEP::HepRandom::getTheEngine 0.72%; CLHEP::MixMaxRng::iterate 0.71%; CLHEP::MixMaxRng::flatArray 0.26%
+  math library: 0x000000000007c7d5 0.21%; 0x000000000007c2ed 0.21%; pow 0.14%; 0x000000000007c2f0 0.09%
+  allocator and libc: rml::internal::internalPoolMalloc 0.28%; __cxxabiv1::__si_class_type_info::__do_dyncast 0.23%; __TBB_malloc_safer_free 0.15%; 0x000000000018afcb 0.15%
+  bank: dd4hep::sim::G5EmBankStepAction::operator 0.13%; dd4hep::sim::G5EmBankStackAction::classifyNewTrack 0.02%; dd4hep::sim::G5EmBankStepAction::keep 0.01%
+  shared C++ runtime: CLHEP::HepLorentzVector::boost 1.67%; CLHEP::operator/ 1.58%; __dynamic_cast 0.83%; CLHEP::HepLorentzVector::boostVector 0.57%
+largest unassigned symbols:
+   0.157%  libG4particles.so  G4Electron::Electron
+   0.153%  libDDG4Plugins.so.1.32  void dd4hep::sim::
+   0.133%  libG4particles.so  G4Electron::Definition
+   0.119%  libG4particles.so  G4Gamma::Definition
+   0.085%  libDDG4.so.1.32  dd4hep::sim::Geant4UserTrackingAction::PostUserTrackingAction
+   0.068%  libG4processes.so  G4ComponentBarNucleonNucleusXsc::ComputeCrossSections
+   0.063%  libG4global.so  aCountedObjectAllocator
+   0.058%  libG4particles.so  G4Positron::Definition
+   0.051%  libG4processes.so  G4ComponentAntiNuclNuclearXS::GetAntiHadronNucleonTotCrSc
+   0.047%  libDDG4.so.1.32  dd4hep::sim::Geant4UserStackingAction::ClassifyNewTrack
+   0.043%  libG4processes.so  G4ionEffectiveCharge::EffectiveCharge
+   0.042%  libDDG4.so.1.32  dd4hep::sim::Geant4TouchableHandler::placementPath[abi:cxx11]
+   0.042%  libDDG4.so.1.32  dd4hep::sim::Geant4UserTrackingAction::PreUserTrackingAction
+   0.041%  libG4global.so  G4PhysicsModelCatalog::GetModelID
+   0.036%  libG4particles.so  pDynamicParticleAllocator
+   0.028%  libG4track.so  aTrackAllocator
+   0.025%  libDDCore.so.1.32  dd4hep::detail::hash64
+   0.024%  libG4particles.so  G4AntiKaonZero::Definition
+   0.023%  libDDCore.so.1.32  dd4hep::InstanceCount::increment
+   0.022%  libG4processes.so  G4EnergyRangeManager::GetHadronicInteraction
+   0.021%  libDDG4.so.1.32  dd4hep::sim::Geant4UserLimits::GetUserMinEkine
+   0.019%  libDDG4Plugins.so.1.32  dd4hep::sim::EnergyDepositMinimumCut::operator
+   0.019%  libG4global.so  _G4cout_p
+   0.016%  libCLHEP-2.4.7.2.so  CLHEP::HepLorentzRotation::rotateZ
+   0.015%  libCLHEP-2.4.7.2.so  CLHEP::HepLorentzRotation::rotateY
+=== readout lines, node0 worker 0 ===
+w000/log.txt:G5_READOUT window_ns=25 events=1024 particles_in=7526711 particles_out=7520313 particles_reattached=0 tracker_hits_in=6888887 tracker_hits_out=6876064 cells_in=38263586 cells_out=38161121 contributions_in=246759553 contributions_out=246541114 tracker_hits_relinked=0 contributions_relinked=0 lost_links=0 filter_s=112.182 output_s=283.579
+w000/log.txt:G5_READOUT window_ns=25 events=1024 particles_in=4496096 particles_out=4491738 particles_reattached=0 tracker_hits_in=4458456 tracker_hits_out=4449175 cells_in=13317348 cells_out=13218443 contributions_in=17305294 contributions_out=17133602 tracker_hits_relinked=0 contributions_relinked=0 lost_links=0 filter_s=14.142 output_s=45.022

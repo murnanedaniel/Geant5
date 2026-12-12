@@ -1,0 +1,87 @@
+{
+ "events": 64,
+ "rank": 165,
+ "quantities": {
+  "ECalBarrelCollection energy": {
+   "total": 615.0265225172043,
+   "marked": 22.651198844178094,
+   "observed": 13.047227144241333,
+   "se": 6.70276973313531,
+   "pull": -1.4328362874319382,
+   "ok": true
+  },
+  "ECalEndcapCollection energy": {
+   "total": 713.7631876468658,
+   "marked": 24.17079656592861,
+   "observed": 13.34789663553238,
+   "se": 11.286546888268564,
+   "pull": -0.9589203888078245,
+   "ok": true
+  },
+  "HCalBarrelCollection energy": {
+   "total": 108.38464389741421,
+   "marked": 1.5388379284008604,
+   "observed": 4.37217253446579,
+   "se": 3.364142212307417,
+   "pull": 0.8422160620022022,
+   "ok": true
+  },
+  "HCalEndcapCollection energy": {
+   "total": 358.04473370313644,
+   "marked": 2.589056111361966,
+   "observed": 6.002523899078369,
+   "se": 6.2269943797075085,
+   "pull": 0.5481726141973391,
+   "ok": true
+  },
+  "ECalBarrelCollection cells": {
+   "total": 1004234.0,
+   "marked": 144959.0,
+   "observed": 136082.0,
+   "se": 11647.764298046948,
+   "pull": -0.76212050423174,
+   "ok": true
+  },
+  "ECalEndcapCollection cells": {
+   "total": 1042996.0,
+   "marked": 126780.0,
+   "observed": 109178.0,
+   "se": 20192.436627420204,
+   "pull": -0.8717125290415653,
+   "ok": true
+  },
+  "HCalBarrelCollection cells": {
+   "total": 105928.0,
+   "marked": 5177.0,
+   "observed": 5224.0,
+   "se": 2384.1625597075194,
+   "pull": 0.019713420885933967,
+   "ok": true
+  },
+  "HCalEndcapCollection cells": {
+   "total": 272230.0,
+   "marked": 9873.0,
+   "observed": 10063.0,
+   "se": 3643.931103751673,
+   "pull": 0.052141490766491765,
+   "ok": true
+  },
+  "MCParticles simulated": {
+   "total": 466249.0,
+   "marked": 5430.0,
+   "observed": -5923.0,
+   "se": 8485.634178580787,
+   "pull": -1.3379082530633881,
+   "ok": true
+  },
+  "tracker hits": {
+   "total": 475425.0,
+   "marked": 6051.0,
+   "observed": -14097.0,
+   "se": 14492.421804581343,
+   "pull": -1.3902438303052163,
+   "ok": true
+  }
+ },
+ "all_ok": true
+}

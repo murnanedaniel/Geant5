@@ -1,0 +1,2150 @@
+Review the go/stop page of a GPU throughput-ceiling study (PR 129 of murnanedaniel/Geant5). You reviewed its design earlier (review_design.md, included below). Read-only.
+
+Check:
+1. Do the numbers on the page follow from the result files included (record summary, cost map figures, replay JSONs)? Recompute the kill line, node-ms per event and the workload-check rows.
+2. Is the outcome (kill rule not triggered; next step an exact e-/e+ step on the recorded roots; design 2 dropped) sized to the evidence, given that the replay failed its own 20% workload check and was not recalibrated?
+3. Is the Celeritas comparison fair (its rate counts different steps: 9.3 M device steps per event including photon crossings)?
+4. Is the section "What a real-physics run has to show" complete and testable?
+5. Anything misleading, missing, or wrong in the page or the replay code (bench/gpu/ceiling) that changes a number.
+Give concrete changes. End with one line: publish as is, publish after changes, or do not publish.
+
+=== Earlier design review ===
+**The experiment is worth doing for 2.5–10 node-hours. I would change the design before writing CUDA.** The largest risks are measuring the wrong shower population, underpricing the physics, and treating a prototype's measured throughput as an upper bound.
+
+## 1. Arithmetic
+
+The arithmetic is sound, conditional on the cost attribution.
+
+| Quantity | My calculation |
+|---|---:|
+| Charged EM steps/event | 2.36 M |
+| Photon steps/event | 1.10 M |
+| Total EM steps/event | 3.46 M |
+| EM CPU cost | 44.5 node-ms |
+| Budget at 5× | 8.90 node-ms |
+| Required per node | 389 M steps/s |
+| Required per A100 | **97.2 M steps/s** |
+| Effective GPU time per step | **10.3 ns** |
+
+Two qualifications:
+
+- The drop counts are detector-wide, and the 4.3 ms saving includes indirect effects. Attributing both entirely to calorimeter EM is a reasonable first estimate.
+- The record replaces the step-count estimate only. It cannot establish CPU cost. Repeat the particle/region timing on the official build, preferably independently of stack unwinding. The lost-thread checks are encouraging but insufficient.
+
+Use 97 M/s provisionally. Show sensitivity to ±5 percentage points in the original CPU share, which gives roughly 89–107 M/s.
+
+## 2. Prediction
+
+My priors for **complete shower kernels**, in millions of official-equivalent steps/s/A100:
+
+| Design | Low | Central | High | Central node-ms |
+|---|---:|---:|---:|---:|
+| Sorted queue | 70 | **150** | 300 | 5.8 |
+| Warp per history | 12 | **45** | 120 | 19.2 |
+
+These are engineering estimates, not confidence intervals.
+
+The Celeritas measurement is the better anchor. Even granting the entire estimated 53 ms saving from the walk, 111 GPU-ms remain before accounting for the walk itself. The large-batch extrapolation improves matters considerably, but it already assumes excellent occupancy.
+
+I would credit specialization and fusion with roughly 2–3× over an efficient equivalent-work baseline. Your 300 M/s central prediction requires 3.33 ns per complete step. That is ambitious.
+
+The FLOP argument is weak. FP64 transcendental functions, integer RNG instructions, dependent gathers, rejection loops, register pressure and divergent branches determine the effective instruction throughput. Neither peak FP64 nor nominal HBM bandwidth establishes a useful prediction here.
+
+## 3. Is this an honest ceiling?
+
+**As written, it is an optimistic performance model.** A slow implementation cannot establish that a faster implementation is impossible.
+
+The most important correction concerns the shower roots. Your [earlier bank measurement, section 2](https://github.com/murnanedaniel/Geant5/blob/main/docs/benchmarks/gpu_two_pass.md) found that **95% of roots were born inside the calorimeters, carrying 46% of the energy**. An entry-only bank invalidates the experiment, especially the warp design.
+
+Include these costs:
+
+| Component | Minimum credible implementation |
+|---|---|
+| RNG | Actual Philox generation and FP64 conversion, conditional draws, rejection tails, Gaussian and Poisson sampling. Measure distributions of draws. |
+| Tables | Realistic material-cut couples, energy indexing, interpolation, dependent lookups and table sizes. |
+| Charged transport | Competing process limits, residual interaction lengths, true/geometrical path conversion, MSC displacement, safety, relocation, fluctuations and stopping. |
+| Photons | Actual multi-plane walk with cross-section updates per crossed material, interaction selection, secondary kinematics and Rayleigh sampling. |
+| Geometry | Module transforms, lateral exits, grazing tracks, gaps, boundary tolerances and an explicit fallback cost. Include field transport wherever required. |
+| Secondaries | Full initialization, cuts, `safe03`, allocation, queue insertion, annihilation at rest, and transport of descendants. |
+| Scoring and truth | Sensitive-volume selection, segmentation, timed contributions, ancestry, track endpoints, ordering and sufficient output traffic. |
+
+The proposed Urban-only treatment also misses the high-energy Wentzel and single-scattering branch of [Geant4 11.3 standard EM](https://raw.githubusercontent.com/Geant4/geant4/v11.3.0/source/physics_lists/constructors/electromagnetic/src/G4EmStandardPhysics.cc). Include its measured frequency and representative cost.
+
+An atomic cell sum is insufficient. Your earlier study already demonstrated that contribution order affects digitisation. Time an ordered-output variant.
+
+Conversely, charging every step for scoring, every track for worst-case RNG, or transporting photons separately through every plane would be unnecessarily pessimistic.
+
+**Remove the 20% linear rescaling rule.** Equal step counts can conceal entirely different workloads. Compare charged/photon counts, process frequencies, planes traversed, secondaries, RNG quantiles, sensitive hits and live-population distributions. Reject or recalibrate a mismatched surrogate.
+
+## 4. Two-day implementation strategy
+
+**Design 1 — my preferred bet**
+
+- Start with separate persistent charged and photon queues. Include an unsorted baseline. Your Celeritas particle sort actually lost performance.
+- Use SoA, separate hot and cold state, preallocated buffers and warp-aggregated reservations for secondaries.
+- Refill continuously across events. Sweep approximately 64k–1M active tracks.
+- Try splitting rare discrete interactions from the fused kernel if register pressure is high. Try coarse energy buckets before material sorting.
+- Measure spills, active lanes, queue traffic and the drain tail. Include all partitioning and refill time.
+
+**Design 2 — worth a cheap test**
+
+- First simulate lane occupancy from the recorded shower trees. Compute useful lane-steps divided by issued lane slots.
+- Use persistent warps, register-resident active tracks, ballots and shuffle-based allocation. Keep a small shared-memory stack and a lossless global overflow path.
+- Test 4-, 8-, 16- and 32-lane groups. Small histories will dominate the root count.
+- Avoid reserving a large worst-case shared stack per warp. It can destroy residency.
+
+The historical bank implies roughly 80 current-equivalent steps per root on average, with an extremely skewed distribution. A GeV shower's maximum population is a poor predictor of utilization.
+
+Both schedulers should call the **same device physics routines**. Two days is plausible for the scheduler comparison. Implementing all the listed physics surrogates credibly in that time is much less plausible.
+
+## 5. Record and identity
+
+Add:
+
+- Event, root, track and step IDs, creator process, secondary IDs and ordering.
+- Pre/post position and time, step status, termination reason, material-cut couple, physical placement and boundary information.
+- Previous step length, interaction-length state, MSC history and true versus geometrical length where available.
+- Secondary directions, positions, times, cut/drop decisions, hit contributions and truth owner.
+- Walk entry state, number of skipped planes, material sequence and exit reason.
+
+Two project-specific traps:
+
+1. [G5StepDump](https://github.com/murnanedaniel/Geant5/blob/main/bench/plugin/src/Geant5StepDump.cpp) uses floats. Preserve doubles for boundary-sensitive replay.
+2. [G5SlabWalk](https://github.com/murnanedaniel/Geant5/blob/main/bench/plugin/src/Geant5SlabWalk.cpp) performs process queries and random draws before ordinary stepping, and increments the track step number for skipped planes. Instrument the manager explicitly. Count actual stepping-action calls separately.
+
+Use the official retarded-time limit and readout window. Record internally born roots using the existing [EM bank logic](https://github.com/murnanedaniel/Geant5/blob/main/bench/plugin/src/Geant5EmBank.cpp), without killing them.
+
+`bitwise.py` is necessary and strong for stored output. Also compare final RNG states, track/step counts and rolling transition hashes. Invisible absorber histories can change without changing stored output.
+
+The 7 GB estimate allows only 127 bytes/step. Budget substantially more, especially if storing actual random values.
+
+## 6. Decision rule
+
+Retain the original 5× kill rule, but distinguish it from feasibility of the PI's target.
+
+| EM budget | Required M steps/s/A100 |
+|---|---:|
+| 8.9 ms — original kill rule | 97 |
+| 8 ms — consumes the entire target | 108 |
+| 5 ms | 173 |
+| 4 ms | 216 |
+| 3 ms | 288 |
+
+At 97 M/s, even free hadronic transport cannot reach 8 ms.
+
+I would use three outcomes:
+
+- **Below 97 M/s** — stop after confirming workload fidelity, saturation and absence of obvious implementation bottlenecks.
+- **97–200 M/s** — permit one tightly bounded exact-electron experiment. The whole-engine case remains weak.
+- **Above 200 M/s** — pursue exact charged transport and parallel hadronic feasibility measurements.
+
+Report both kernel-only and output-inclusive rates, with repeated warm measurements and a four-GPU scaling check.
+
+Finally, settle what *exact* means. Preserving conditional physics laws permits independent Philox streams. Reproducing the original Geant4 event stream bit-for-bit imposes much stronger ordering and numerical constraints. Neither proposed scheduler demonstrates that capability.
+
+**Verdict — proceed after changes.** Fix the root population and slab accounting, remeasure CPU attribution, strengthen the physics and truth workload, replace aggregate rescaling with workload validation, and add a separate 200 M/s milestone for whole-engine feasibility.
+
+=== Page ===
+# A throughput ceiling for calorimeter showers on the GPU
+
+Work package 5, 2026-12-11: the first two moonshots of the review of that day. Question: could a GPU transport engine bring
+Geant4 from today's figure to about 8 node-ms per event on a GPU node, with full truth and exact physics? A GPU node has 4 A100
+and 64 cores. Step 1 measures a ceiling
+before any physics is ported: the steps per second of the cheapest kernels we can write for the complete step of e-, e+ and
+photons in the calorimeters, in two designs. Decision 0002 counts a GPU node-hour like a CPU node-hour.
+
+State: measured. The prediction and the design were written before any kernel and revised after a design review (Astra 6.3,
+`results/gpu-ceiling-2026-12-11/review_design.md`). Jobs: step record 63045412 (CPU regular; the first record, 63037400, left
+out the absorber plates and is replaced), replay 63059751 (GPU regular, four A100-SXM4-80GB). About 0.5 node-hours used.
+
+Result in one table, steps per second per A100 and the node-ms per event they imply for the calorimeter EM part (3.84 M steps per
+event, four A100, nothing else on the host):
+
+| | Steps per second per A100 | Node-ms per event, EM part |
+|---|---|---|
+| Kill line (5 times today's 46.5 node-ms) | 1.03 x 10^8 | 9.3 |
+| Celeritas 0.7.1, full physics, large batches ([two passes](gpu_two_pass.md)) | about 1.1 x 10^8 | about 8.7 |
+| Design 1, sorted queue, approximate physics, 32 events per batch | 2.42 x 10^8 | 4.0 |
+| Design 1, sorted queue, approximate physics, 8 events per batch | 1.66 x 10^8 | 5.8 |
+| Design 2, one warp per history, 8 events | 1.9 x 10^7 | 51 |
+| One complete step on each recorded pre-step state, no scheduling | 5.3 x 10^8 | 1.8 |
+
+The kill rule does not stop the track: the optimistic ceiling of design 1 is 2.3 times the kill line at 32 events. The ceiling
+rests on approximate physics that draws fewer random numbers, has no navigator, and makes 63% of the recorded steps per shower
+(section "Workload check"). Design 2 is far below the line.
+
+## What has to be reached
+
+Calorimeter e-, e+ and photons in the official configuration, estimated from the profile of the build before the electron drop
+([what is left](what_is_left.md), job 62959784) and the drop pools ([drop profile](drop_profile.md)):
+
+| | Value | Source |
+|---|---|---|
+| Steps per event, all particles, before the drop | 4.88 M | what is left |
+| Share of these steps: e-, e+ and photons in the ECal and HCal | 81.5% | what is left |
+| Share of the event loop for them | 58% | what is left; 75% of the samples of that profile lost their call stack |
+| Work of the event loop before the drop | 84.3 node-ms | drop profile, new build without the drop |
+| Electron steps removed by the drop | 0.52 M per event | drop profile |
+| Calorimeter EM steps per event today, estimated | 3.46 M | 0.815 x 4.88 - 0.52 |
+| Calorimeter EM cost today, estimated | 44.6 node-ms | 0.58 x 84.3 - 4.3 |
+
+The step record of this study replaces the two estimates with counts on the official build (job 63045412, 32 golden events for
+the record and 256 for the cost map, `results/gpu-ceiling-2026-12-11/record_63045412`):
+
+| | Measured |
+|---|---|
+| Steps per event, all particles, step profiler (256 events) | 4.80 M |
+| Calorimeter e-, e+ and photon steps per event, step profiler | 3.84 M |
+| Their share of the stepping time | 61.6% |
+| Their share of the event CPU time | 55.6% |
+| Node-ms per event of the run with the profiler | 87.0 (83.6 without it) |
+| Calorimeter EM cost today | 46.5 node-ms (0.556 x 83.6) |
+| Calorimeter EM steps per event in the record (32 events) | 3.52 M (1.34 M to 7.37 M) |
+
+The record and the profiler count calls of the stepping action. The two numbers of steps come from different events.
+
+Kill rule of the task: if the optimistic ceiling does not reach the calorimeter EM share of 83.6 at 5 times the speed, the track
+stops. With the estimates above the limit was 8.9 node-ms per event. With the measured values it is 9.3 node-ms: the four GPUs
+together have to make all calorimeter EM steps of an event in 9.3 ms.
+
+| Needed | Steps per second, estimate | Steps per second, measured |
+|---|---|---|
+| per node | 3.9 x 10^8 | 4.1 x 10^8 |
+| per A100 | 9.7 x 10^7 | 1.03 x 10^8 |
+
+## What we know already
+
+Celeritas 0.7.1 ran the same showers in the two-pass study ([two passes](gpu_two_pass.md), job 62943697), without the drop and without
+a slab walk on the device:
+
+| | Value |
+|---|---|
+| Steps per event on the device | 9.3 M, of which 6.2 M photon steps and 5.2 M boundary crossings of photons |
+| Kernel time | 164 ms of one A100 per event at 8 events per batch: 5.7 x 10^7 steps per second |
+| Large batches, no hits, from the cost per track | about 21 node-ms per event: 1.1 x 10^8 steps per second per A100 |
+| Cost per step on one A100 | photon step 5.5 ns, charged step 12.3 ns, boundary crossing 5.2 ns, pre-step 1.1 ns |
+
+Most of the 9.3 M are photon crossings that the slab walk removes on the CPU. Counted in the steps that the CPU still makes,
+Celeritas was near 5 x 10^7 per A100 for e- and e+ heavy work, about half of what the kill rule needs.
+
+The GPU node has half the cores of a CPU node. The rest of Geant4 (about 39 node-ms of CPU node time today) would take about
+twice as long on its 64 cores. So a GPU node reaches 8 node-ms only if the hadronic part also leaves the host (moonshot 1). Step 1
+does not test that. It only asks whether the EM part can be fast enough.
+
+## Prediction
+
+Written before any kernel. Steps per second per A100, counted in Geant4 steps of the official build (crossings that the slab
+walk removes are not counted):
+
+| Design | Low | Central | High | Node-ms per event for the calorimeter EM part, central |
+|---|---|---|---|---|
+| 1. Sorted track queue, ours | 1.5 x 10^8 | 3 x 10^8 | 6 x 10^8 | 2.9 |
+| 2. One warp per history, ours | 4 x 10^7 | 1.2 x 10^8 | 4 x 10^8 | 7.2 |
+| 1. Sorted track queue, reviewer | 7 x 10^7 | 1.5 x 10^8 | 3 x 10^8 | 5.8 |
+| 2. One warp per history, reviewer | 1.2 x 10^7 | 4.5 x 10^7 | 1.2 x 10^8 | 19.2 |
+
+Our reasons:
+
+- Celeritas is general (any geometry, every process, ORANGE or VecGeom navigation, many kernels per step). Our kernels know the
+  slab stack, five materials and one physics list, so we expect 2 to 6 times fewer operations per step, with the same order of
+  divergence.
+- Design 2 keeps the state in registers and avoids sorting, but lanes idle when a history has fewer live tracks than its lanes.
+  Most roots are small: the earlier bank had about 42,000 roots per event, most below 1 MeV.
+
+The reviewer takes Celeritas as the anchor and credits specialisation with 2 to 3 times. Their central value for design 1 needs
+6.7 ns per complete step, ours 3.3 ns.
+
+## Design
+
+### A. Record
+
+A stepping action and a tracking action in the benchmark plugin (`G5StepRecord`) write, in double precision, for every e-, e+
+and photon track in the ECal and HCal of the official build with the drop:
+
+| Record | Content |
+|---|---|
+| Track start | event, track, parent, parent particle, creator process, particle, position, time, energy, direction, volume, material-cut couple; flag: entered from outside, or born inside with a parent that is not a calorimeter EM track (a root), or born inside from a calorimeter EM track |
+| Step | track, step number, number of the call of the stepping action, pre and post position, time and direction, energies, deposit, step length and true path length where Geant4 gives both, safety, step status, process that limited it, material-cut couple, slab index, random numbers used, secondaries made with particle, energy, direction and whether the drop removed them |
+| Walk | for each slab walk of a photon: entry state, planes crossed, materials, random numbers used, exit reason |
+| Track end | track, reason, energy, number of steps |
+
+The random numbers come from a wrapper around the engine that passes every number through unchanged and counts them. The slab
+walk draws random numbers and raises the step number of the track for planes that the stepping action never sees, so steps are
+counted by calls of the action, and the walk is counted on its own.
+
+Identity: a run with the record is compared with a run without it on the same events, bit for bit in all collections
+(`bench/gate/bitwise.py`), and in the final state of the random engine of each thread and the number of tracks and steps.
+
+Events: 16 golden events in one-thread processes, at about 250 bytes per step about 15 GB on pscratch. The record replaces the
+estimated step counts.
+
+The same job measures the CPU cost per particle and region on the official build again, with the step timer of
+`--profile-steps` and the step log, so that the 58% of the earlier profile does not rest on a profile that lost 75% of its
+samples. The timer slows Geant4 down, so only its shares are used.
+
+### B. Replay on one A100
+
+One CUDA program, double precision, Philox random numbers, no Geant4 code. The two designs call the same device functions for
+the physics; only the scheduling differs.
+
+| Part | What the kernels do |
+|---|---|
+| Random numbers | Philox, conversion to double, Gaussian and Poisson sampling, rejection loops; the number of draws per step checked against the record |
+| Tables | one table set per material-cut couple of the record; range, dE/dx, inverse range, lambda per process, 7 bins per decade; log-energy index and interpolation |
+| e-, e+ | competing step limits (range factor and final range, residual interaction lengths, MSC limit with safety), true to geometrical length, Urban MSC angle and lateral displacement, Urban fluctuations, Moller/Bhabha and Seltzer-Berger-like sampling, annihilation in flight and at rest; above 100 MeV the WentzelVI and single scattering branch at its recorded frequency |
+| Photons | a walk over the planes of the slab stack with a cross-section update per material, interaction selection, Klein-Nishina, Bethe-Heitler-like pairs, photoelectric emission, Rayleigh |
+| Geometry | modules with their transforms, planes along the normal from the layer table of ODD v4.0.4, lateral exits, gaps, boundary tolerance; a track that leaves the modelled stack is counted and ended at a fixed cost |
+| Secondaries | cuts, the drop of decision 0012, allocation with warp-aggregated reservations, the 25.5 ns limit |
+| Scoring | cell from module, layer and position; two variants: atomic add, and contributions written in order with their time for a later ordered sum |
+| Truth | a record per secondary with ancestry, and track ends |
+
+Two measurements per design:
+
+1. Step replay. Every recorded pre-step state is stepped once, with fresh random numbers: the cost of a step with the real mixture
+   of particles, materials and energies, without scheduling.
+2. Showers. All recorded roots of an event are transported to the end with the replay physics. This gives the result.
+
+Workload check: replay and record are compared in charged and photon steps per root, process frequencies, planes crossed,
+secondaries, the distribution of random numbers per step, deposits in sensitive layers and the number of live tracks over time.
+If they disagree by more than 20% in any of them, the replay physics is recalibrated. The result is not rescaled.
+
+Design 1, sorted track queue: persistent charged and photon queues in structure-of-arrays form, hot and cold state apart. The
+queues are refilled from the roots of many events. Variants: no sort, sort by particle, coarse energy bands, and rare
+interactions split from the fused step kernel. Live tracks from 64 k to 1 M.
+
+Design 2, one warp per history: first a simulation of lane use from the recorded shower trees. Then persistent warps with the
+active tracks in registers, a small stack in shared memory and an overflow in global memory. Groups of lanes from 4 to 32.
+
+Rates are reported with and without the output, warm, repeated, and on one and on four A100.
+
+### C. What the numbers mean
+
+Node-ms per event for the calorimeter EM part = recorded steps per event / (4 x steps per second per A100), as if the host did
+nothing else, with no transfer of hits to the host and no start-up. A fast prototype shows what is possible. A slow one does not
+show that more is impossible, so a stop is called only after the occupancy, the spills and the queue traffic have been looked at.
+
+"Exact physics" for this track means the same conditional physics laws as Geant4, with independent random streams, so that
+the output is statistically equal to Geant4. It is shown by the physics gate of decisions 0003 and 0005 (a limit on each of the gate quantities, with the power stated) and by checks of step-level distributions against recorded Geant4 steps. Output bit-identical to Geant4 on
+the CPU is not required for the GPU route. Source: the PI's words for this track, "indistinguishable from full simulation",
+interpreted this way by the project lead on 2026-12-11.
+
+## Results
+
+### Record
+
+The record and the run without it give bit-identical output on all 32 events (`bench/gate/bitwise.py`). The engine, slab-walk
+and step-loop counts of every worker are identical too. Per event, mean of 32:
+
+| | Value |
+|---|---|
+| Steps: ECal e-, e+, photons | 1.62 M, 0.48 M, 0.52 M |
+| Steps: HCal e-, e+, photons | 0.26 M, 0.06 M, 0.59 M |
+| Roots: born inside from a non-EM parent, entered from outside | 38,700 and 2,300 |
+| Steps per root | mean 86, median 6, largest 1.16 M |
+| Tracks born from calorimeter EM tracks; secondaries made | 716,000; 1.16 M (the rest dropped when made, decision 0012) |
+| Secondaries per step | 0.33 |
+| Planes walked per photon step | mean 4.0, largest 383 |
+| Random numbers per step: e-, e+, photons | 15.4, 18.1, 6.8 |
+| Steps by process | msc 37%, Transportation 18%, eIoni 13%, compt 13%, phot 9%, eBrem 8% |
+
+The first record (63037400) listed only the four ECal and HCal regions. `--em-settings` moves the plates into regions of their
+own, so it had no absorber step. The same gap was in `--em-stop calo`; PR 128 fixes it, and no earlier run used both options.
+
+### Replay
+
+All 13 runs ended with status 0. No track was lost or capped, and 68 of 1.31 M roots were outside the modelled slab stacks.
+Steps per second per A100, warm, median of three repetitions (five for the single steps):
+
+| Run | Events per batch | Steps per second | GPU ms per event |
+|---|---|---|---|
+| One step per recorded state | 8; 16 | 5.34 x 10^8; 5.31 x 10^8 | |
+| Sorted queue, 4 steps per launch | 1 | 5.3 x 10^7 | 57.9 |
+| | 4 | 1.15 x 10^8 | 18.4 |
+| | 8 | 1.66 x 10^8 | 11.9 |
+| | 32 | 2.42 x 10^8 | 9.2 |
+| Sorted queue, 1 and 16 steps per launch | 8 | 1.35 x 10^8; 1.36 x 10^8 | |
+| Sorted queue, sorted by material and energy every 10 launches | 8 | 1.67 x 10^8 | |
+| Sorted queue, 16 steps per launch | 32 | 1.67 x 10^8 | |
+| One warp per history | 8 | 1.9 x 10^7 | |
+| One warp per history, an idle lane takes a new root | 8; 32 | 2.8 x 10^6; 5.1 x 10^6 | |
+
+GPU ms per event is of the replayed showers (2.2 M steps per event), not of the recorded ones. Throughput rises with the batch
+because the queue of one event runs out of tracks: most roots make a few steps, and a few make most of them. Sorting does not help.
+In design 2 most lanes idle, because the median root has 6 steps. Where idle lanes take new roots, the largest showers
+overflow the stacks of their warps (17,388 spills at 32 events), and the spills go through global memory one at a time.
+
+### Workload check
+
+| | Record | Replay (32 events) |
+|---|---|---|
+| Steps per event | 3.52 M | 2.23 M |
+| Charged to photon steps | 2.2 | 2.0 |
+| Secondaries per step | 0.33 | 0.38 |
+| Random numbers per step, all | 13.1 | 9.5 |
+| Deposit in silicon and scintillator per event | 16.1 GeV | 9.8 GeV |
+
+The design asked for a recalibration where replay and record differ by more than 20%. The steps per event (37% fewer), the random
+numbers per step (27% fewer) and the sensitive deposit (39% less) all differ by more than that, and the replay was not
+recalibrated. So the rate is quoted per step and applied to the recorded 3.84 M steps. A replay step is cheaper than a Geant4 step
+in at least two ways: fewer random numbers, and a plane distance where Geant4 asks a navigator.
+
+### What differs from the design
+
+- The tables are approximate (Bethe-Bloch-like loss, Klein-Nishina, simple brems and photoelectric forms, 0.7 mm cuts) for the
+  eight calorimeter materials. The material-cut couples of the record were not used. There is no WentzelVI branch.
+- The geometry is four slab stacks (16-sided barrels as planes along each stave normal, endcaps as discs), with no gaps, no
+  module transforms and no support.
+- Scoring is the atomic-add variant only. The ordered variant, the lane-use simulation, lane groups smaller than a warp, and the
+  live-track counts were not run.
+- The four A100 ran different runs side by side; no run used all four on one batch.
+
+## What a real-physics run has to show
+
+The ceiling counts only if the physics that makes it statistically equal to Geant4 keeps the step near the same cost. A run
+with real physics has to show, on the same recorded roots:
+
+1. The random numbers per step of Geant4: 15.4 for e-, 18.1 for e+ and 6.8 for photons, from the same sampling algorithms
+   (Urban MSC and fluctuations, Seltzer-Berger, the photon models of the official list).
+2. A navigator: steps limited by distances and safeties computed from the ODD geometry (modules, staves, gaps, supports), not
+   from a plane table. Celeritas spends about 5 ns per boundary crossing on this.
+3. Showers with the recorded 3.5 M steps per event, and the recorded process shares, steps per root and deposits within 20%.
+4. Step-level distributions equal to the recorded Geant4 steps (step length, energy loss, deflection, secondaries) per
+   particle, material and energy band, and then the physics gate of decisions 0003 and 0005.
+5. A rate above 1.03 x 10^8 steps per second per A100 at a batch size whose memory and latency fit the production jobs.
+
+Celeritas meets items 1 to 4 by construction and runs just above the kill line. Our ceiling is 2.2 times the Celeritas rate.
+That factor is the room left for specialisation, and items 1 and 2 will take part of it.
+
+## Go or stop
+
+| Rate per A100, shower measurement | Node-ms, EM part | Outcome |
+|---|---|---|
+| below 9.7 x 10^7 | above 8.9 | stop, after the checks of section C |
+| 9.7 x 10^7 to 2 x 10^8 | 4.3 to 8.9 | one bounded experiment with an exact electron step; the full engine stays unlikely, because 8 node-ms for all of Geant4 leaves almost nothing for the rest |
+| above 2 x 10^8 | below 4.3 | exact charged transport, and a separate test of hadronic transport on the GPU |
+
+With the measured values the bands become:
+
+| Rate per A100 | Node-ms, EM part | Band |
+|---|---|---|
+| below 1.03 x 10^8 | above 9.3 | first |
+| 1.03 x 10^8 to 2 x 10^8 | 4.8 to 9.3 | second |
+| above 2 x 10^8 | below 4.8 | third |
+
+If the EM share of the CPU time is 5 points higher or lower, the first limit moves by about 9% down or up.
+
+Outcome: design 1 is in the third band at 32 events per batch and in the second at 8 events. Celeritas with full physics is
+in the second. Both bands start with the same work, an exact e- and e+ step on the recorded roots. Our
+reading is that this run decides between them, because the margin of the ceiling over the kill line is about the cost that the
+items of the previous section add. Design 2 is dropped.
+
+## Budget
+
+Up to 10 node-hours. The record and the retimed cost map are Geant4 on CPU cores only, so they run on one CPU node in the
+regular queue (about 1 hour), following the rule that CPU-only work does not go on GPU nodes (2026-12-09). The replay runs on
+one GPU node in the GPU regular queue (about 1 hour). About 2 node-hours with a margin for one rerun of each.
+
+=== record_summary.json (without per_event) ===
+{
+ "events": 32,
+ "steps_per_event": {
+  "e- ECal": 1616978,
+  "e- HCal": 262971,
+  "e+ ECal": 476795,
+  "e+ HCal": 58508,
+  "gamma ECal": 515920,
+  "gamma HCal": 585910
+ },
+ "steps_per_event_total": 3517083,
+ "tracks_per_event": {
+  "born_from_calo_em": 715569,
+  "roots_born": 38664,
+  "roots_entered": 2284,
+  "reentered": 11700
+ },
+ "process_share": {
+  "msc": 0.3666,
+  "Transportation": 0.1794,
+  "eIoni": 0.1294,
+  "compt": 0.1277,
+  "phot": 0.0901,
+  "eBrem": 0.0758,
+  "Rayl": 0.0124,
+  "annihil": 0.0093,
+  "conv": 0.0092,
+  "7401": 0.0001,
+  "4121": 0.0,
+  "CoulombScat": 0.0
+ },
+ "draws_per_step": {
+  "e-": {
+   "mean": 15.391,
+   "q50": 18,
+   "q90": 24,
+   "q99": 31,
+   "q99.9": 37,
+   "max": 632
+  },
+  "e+": {
+   "mean": 18.057,
+   "q50": 19,
+   "q90": 27,
+   "q99": 35,
+   "q99.9": 47,
+   "max": 1617
+  },
+  "gamma": {
+   "mean": 6.797,
+   "q50": 6,
+   "q90": 13,
+   "q99": 23,
+   "q99.9": 35,
+   "max": 4532
+  }
+ },
+ "planes_walked_before_a_photon_step": {
+  "mean": 4.008,
+  "q50": 0,
+  "q90": 9,
+  "q99": 61,
+  "q99.9": 136,
+  "max": 383
+ },
+ "secondaries_per_step": {
+  "mean": 0.331,
+  "q50": 0,
+  "q90": 1,
+  "q99": 2,
+  "q99.9": 2,
+  "max": 39
+ },
+ "steps_per_root": {
+  "mean": 85.89,
+  "q50": 6,
+  "q90": 31,
+  "q99": 1157,
+  "q99.9": 12980,
+  "max": 1155563
+ }
+}
+
+=== cost map totals and calorimeter EM rows (63045412) ===
+{
+"all_ok": true,
+"n_workers": 128,
+"total_events": 512,
+"outer_wall_s": 118.967,
+"peak_sum_worker_rss_gb": 208.5,
+"peak_node_used_gb": 192.95,
+"node_used_before_gb": 29.02,
+"max_worker_peak_rss_mb": 1993.1,
+"mean_worker_peak_rss_mb": 1793.3,
+"events_per_node_hour_outer": 15493.4,
+"events_per_node_hour_steady": 41401.2,
+"node_ms_per_event_steady": 86.95,
+"events_per_node_hour_long_run": 43623.6,
+"mean_init_and_exit_wall_s": 47.02,
+"events_per_node_hour_at_production_run_length": 41265.0,
+"cpu_s_per_event_total": 21.762,
+"cpu_s_per_event_loop": 11.588,
+"cpu_s_per_event_in_event_action": 11.336,
+"output_mb_per_event": 9.549
+}
+{"events": 256, "steps": 1228206892, "tracks": 245729914, "step_seconds": 2799.958, "event_cpu_s": 3037.213, "event_cycle_cpu_s": 3102.01, "steps_per_event": 4797683.2, "tracks_per_event": 959882.5, "step_seconds_per_event": 10.937, "event_cpu_s_per_event": 11.864, "cycle_cpu_s_per_event": 12.117, "share_outside_stepping_in_event": 0.0781, "share_between_events": 0.0209, "mean_ns_per_step": 2279.7}
+{"subdetector": "ECalEndcap", "particle": "e-", "steps": 233731811, "seconds": 429.8016, "time_share": 0.1535, "step_share": 0.1903, "ns_per_step": 1838.9, "mean_step_mm": 0.1713, "edep_gev": 45627.6122}
+{"subdetector": "ECalBarrel", "particle": "e-", "steps": 203197390, "seconds": 370.6303, "time_share": 0.13237, "step_share": 0.16544, "ns_per_step": 1824.0, "mean_step_mm": 0.1689, "edep_gev": 39715.3087}
+{"subdetector": "ECalEndcap", "particle": "gamma", "steps": 74756816, "seconds": 172.5309, "time_share": 0.06162, "step_share": 0.06087, "ns_per_step": 2307.9, "mean_step_mm": 1.4314, "edep_gev": 1804.1469}
+{"subdetector": "ECalEndcap", "particle": "e+", "steps": 71785735, "seconds": 149.0789, "time_share": 0.05324, "step_share": 0.05845, "ns_per_step": 2076.7, "mean_step_mm": 0.2818, "edep_gev": 21349.0774}
+{"subdetector": "ECalBarrel", "particle": "gamma", "steps": 64802853, "seconds": 141.5755, "time_share": 0.05056, "step_share": 0.05276, "ns_per_step": 2184.7, "mean_step_mm": 1.4058, "edep_gev": 1607.4318}
+{"subdetector": "HCalEndcap", "particle": "gamma", "steps": 145854625, "seconds": 130.0161, "time_share": 0.04644, "step_share": 0.11875, "ns_per_step": 891.4, "mean_step_mm": 8.127, "edep_gev": 150.7412}
+{"subdetector": "HCalEndcap", "particle": "e-", "steps": 65747832, "seconds": 120.1685, "time_share": 0.04292, "step_share": 0.05353, "ns_per_step": 1827.7, "mean_step_mm": 0.6392, "edep_gev": 36764.6508}
+{"subdetector": "ECalBarrel", "particle": "e+", "steps": 58192743, "seconds": 119.3161, "time_share": 0.04261, "step_share": 0.04738, "ns_per_step": 2050.4, "mean_step_mm": 0.291, "edep_gev": 18182.8132}
+{"subdetector": "HCalEndcap", "particle": "e+", "steps": 15680225, "seconds": 32.3882, "time_share": 0.01157, "step_share": 0.01277, "ns_per_step": 2065.5, "mean_step_mm": 1.2146, "edep_gev": 15646.4223}
+{"subdetector": "HCalBarrel", "particle": "gamma", "steps": 32167882, "seconds": 28.7237, "time_share": 0.01026, "step_share": 0.02619, "ns_per_step": 892.9, "mean_step_mm": 8.8288, "edep_gev": 34.4807}
+{"subdetector": "HCalBarrel", "particle": "e-", "steps": 14170919, "seconds": 25.8624, "time_share": 0.00924, "step_share": 0.01154, "ns_per_step": 1825.0, "mean_step_mm": 0.5847, "edep_gev": 7555.9842}
+{"subdetector": "HCalBarrel", "particle": "e+", "steps": 2738509, "seconds": 5.5047, "time_share": 0.00197, "step_share": 0.00223, "ns_per_step": 2010.1, "mean_step_mm": 1.1592, "edep_gev": 2692.1826}
+
+=== Replay JSONs ===
+--- results/gpu-ceiling-2026-12-11/replay_63059751/queue_k16_e32.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 32,
+  "K": 16,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 112546670,
+  "recorded_sensitive_edep_MeV": 514698,
+  "inputs": 1310284,
+  "unplaced_inputs": 68,
+  "reentries_skipped": 0,
+  "track_kind_0": 22898195,
+  "track_kind_1": 1237261,
+  "track_kind_2": 73091,
+  "track_kind_3": 24208547,
+  "track_kind_4": 374396,
+  "ms_median": 426.37,
+  "ms_min": 426.001,
+  "ms_max": 426.615,
+  "steps_e": 47422175,
+  "steps_gamma": 23977219,
+  "planes_walked": 72227386,
+  "secondaries_e": 20092069,
+  "secondaries_gamma": 7196981,
+  "dropped": 10253657,
+  "left_stacks": 344203,
+  "late": 917,
+  "stopped": 9922530,
+  "draws": 676659265,
+  "capped": 0,
+  "limit_ioni": 354303,
+  "limit_brem": 4895249,
+  "limit_annih": 81685,
+  "limit_stepfn": 736893,
+  "limit_msc": 26627205,
+  "limit_user": 15312,
+  "limit_range": 9879715,
+  "limit_geom": 9997554,
+  "limit_phot": 6819209,
+  "limit_compt": 10663581,
+  "limit_conv": 1177029,
+  "limit_rayl": 151088,
+  "limit_late": 571,
+  "truth_records": 27289050,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 71,
+  "scored_edep_MeV": 313250,
+  "deposited_MeV": 2.11489e+07,
+  "left_or_cut_MeV": 2.91027e+06,
+  "root_energy_MeV": 2.40646e+07,
+  "root_energy_plus_positron_mass_MeV": 2.4068e+07,
+  "steps_per_s": 1.67459e+08,
+  "gpu_ms_per_event": 13.3241,
+  "node_ms_per_event_4gpu": 3.33101
+}
+--- results/gpu-ceiling-2026-12-11/replay_63059751/queue_k16_e8.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 8,
+  "K": 16,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 24557903,
+  "recorded_sensitive_edep_MeV": 110139,
+  "inputs": 313216,
+  "unplaced_inputs": 10,
+  "reentries_skipped": 0,
+  "track_kind_0": 4999447,
+  "track_kind_1": 297131,
+  "track_kind_2": 16095,
+  "track_kind_3": 5312673,
+  "track_kind_4": 78655,
+  "ms_median": 116.549,
+  "ms_min": 115.892,
+  "ms_max": 125.437,
+  "steps_e": 10404453,
+  "steps_gamma": 5465893,
+  "planes_walked": 15837623,
+  "secondaries_e": 4539511,
+  "secondaries_gamma": 1577045,
+  "dropped": 2337955,
+  "left_stacks": 70950,
+  "late": 212,
+  "stopped": 2223568,
+  "draws": 148851723,
+  "capped": 0,
+  "limit_ioni": 79048,
+  "limit_brem": 1070559,
+  "limit_annih": 18023,
+  "limit_stepfn": 171732,
+  "limit_msc": 5798194,
+  "limit_user": 3437,
+  "limit_range": 2213551,
+  "limit_geom": 2256900,
+  "limit_phot": 1520199,
+  "limit_compt": 2444913,
+  "limit_conv": 258837,
+  "limit_rayl": 34808,
+  "limit_late": 145,
+  "truth_records": 6116556,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 71,
+  "scored_edep_MeV": 68561.7,
+  "deposited_MeV": 4.62872e+06,
+  "left_or_cut_MeV": 546742,
+  "root_energy_MeV": 5.17652e+06,
+  "root_energy_plus_positron_mass_MeV": 5.17721e+06,
+  "steps_per_s": 1.36169e+08,
+  "gpu_ms_per_event": 14.5686,
+  "node_ms_per_event_4gpu": 3.64214
+}
+--- results/gpu-ceiling-2026-12-11/replay_63059751/queue_k1_e8.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 8,
+  "K": 1,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 24557903,
+  "recorded_sensitive_edep_MeV": 110139,
+  "inputs": 313216,
+  "unplaced_inputs": 10,
+  "reentries_skipped": 0,
+  "track_kind_0": 4999447,
+  "track_kind_1": 297131,
+  "track_kind_2": 16095,
+  "track_kind_3": 5312673,
+  "track_kind_4": 78655,
+  "ms_median": 117.715,
+  "ms_min": 115.215,
+  "ms_max": 123.458,
+  "steps_e": 10404453,
+  "steps_gamma": 5465893,
+  "planes_walked": 15837623,
+  "secondaries_e": 4539511,
+  "secondaries_gamma": 1577045,
+  "dropped": 2337955,
+  "left_stacks": 70950,
+  "late": 212,
+  "stopped": 2223568,
+  "draws": 148851723,
+  "capped": 0,
+  "limit_ioni": 79048,
+  "limit_brem": 1070559,
+  "limit_annih": 18023,
+  "limit_stepfn": 171732,
+  "limit_msc": 5798194,
+  "limit_user": 3437,
+  "limit_range": 2213551,
+  "limit_geom": 2256900,
+  "limit_phot": 1520199,
+  "limit_compt": 2444913,
+  "limit_conv": 258837,
+  "limit_rayl": 34808,
+  "limit_late": 145,
+  "truth_records": 6116556,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 505,
+  "scored_edep_MeV": 68561.7,
+  "deposited_MeV": 4.62872e+06,
+  "left_or_cut_MeV": 546742,
+  "root_energy_MeV": 5.17652e+06,
+  "root_energy_plus_positron_mass_MeV": 5.17721e+06,
+  "steps_per_s": 1.3482e+08,
+  "gpu_ms_per_event": 14.7144,
+  "node_ms_per_event_4gpu": 3.67861
+}
+--- results/gpu-ceiling-2026-12-11/replay_63059751/queue_k4_e1.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 1,
+  "K": 4,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 4850120,
+  "recorded_sensitive_edep_MeV": 22066.2,
+  "inputs": 45720,
+  "unplaced_inputs": 2,
+  "reentries_skipped": 0,
+  "track_kind_0": 980541,
+  "track_kind_1": 43453,
+  "track_kind_2": 2269,
+  "track_kind_3": 1026263,
+  "track_kind_4": 10393,
+  "ms_median": 57.9193,
+  "ms_min": 57.9143,
+  "ms_max": 58.5982,
+  "steps_e": 2066214,
+  "steps_gamma": 995227,
+  "planes_walked": 3172109,
+  "secondaries_e": 850145,
+  "secondaries_gamma": 314083,
+  "dropped": 429489,
+  "left_stacks": 11249,
+  "late": 48,
+  "stopped": 422433,
+  "draws": 29404254,
+  "capped": 0,
+  "limit_ioni": 15429,
+  "limit_brem": 213950,
+  "limit_annih": 3545,
+  "limit_stepfn": 29371,
+  "limit_msc": 1167211,
+  "limit_user": 724,
+  "limit_range": 420751,
+  "limit_geom": 416389,
+  "limit_phot": 291972,
+  "limit_compt": 444606,
+  "limit_conv": 51208,
+  "limit_rayl": 6256,
+  "limit_late": 29,
+  "truth_records": 1164228,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 150,
+  "scored_edep_MeV": 13887.5,
+  "deposited_MeV": 915818,
+  "left_or_cut_MeV": 86824.4,
+  "root_energy_MeV": 1.00283e+06,
+  "root_energy_plus_positron_mass_MeV": 1.00293e+06,
+  "steps_per_s": 5.2857e+07,
+  "gpu_ms_per_event": 57.9193,
+  "node_ms_per_event_4gpu": 14.4798
+}
+--- results/gpu-ceiling-2026-12-11/replay_63059751/queue_k4_e32.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 32,
+  "K": 4,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 112546670,
+  "recorded_sensitive_edep_MeV": 514698,
+  "inputs": 1310284,
+  "unplaced_inputs": 68,
+  "reentries_skipped": 0,
+  "track_kind_0": 22898195,
+  "track_kind_1": 1237261,
+  "track_kind_2": 73091,
+  "track_kind_3": 24208547,
+  "track_kind_4": 374396,
+  "ms_median": 294.839,
+  "ms_min": 294.286,
+  "ms_max": 295.951,
+  "steps_e": 47422175,
+  "steps_gamma": 23977219,
+  "planes_walked": 72227386,
+  "secondaries_e": 20092069,
+  "secondaries_gamma": 7196981,
+  "dropped": 10253657,
+  "left_stacks": 344203,
+  "late": 917,
+  "stopped": 9922530,
+  "draws": 676659265,
+  "capped": 0,
+  "limit_ioni": 354303,
+  "limit_brem": 4895249,
+  "limit_annih": 81685,
+  "limit_stepfn": 736893,
+  "limit_msc": 26627205,
+  "limit_user": 15312,
+  "limit_range": 9879715,
+  "limit_geom": 9997554,
+  "limit_phot": 6819209,
+  "limit_compt": 10663581,
+  "limit_conv": 1177029,
+  "limit_rayl": 151088,
+  "limit_late": 571,
+  "truth_records": 27289050,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 178,
+  "scored_edep_MeV": 313250,
+  "deposited_MeV": 2.11489e+07,
+  "left_or_cut_MeV": 2.91027e+06,
+  "root_energy_MeV": 2.40646e+07,
+  "root_energy_plus_positron_mass_MeV": 2.4068e+07,
+  "steps_per_s": 2.42164e+08,
+  "gpu_ms_per_event": 9.21372,
+  "node_ms_per_event_4gpu": 2.30343
+}
+--- results/gpu-ceiling-2026-12-11/replay_63059751/queue_k4_e4.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 4,
+  "K": 4,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 13248502,
+  "recorded_sensitive_edep_MeV": 59099.2,
+  "inputs": 161550,
+  "unplaced_inputs": 6,
+  "reentries_skipped": 0,
+  "track_kind_0": 2707601,
+  "track_kind_1": 153037,
+  "track_kind_2": 8519,
+  "track_kind_3": 2869157,
+  "track_kind_4": 47232,
+  "ms_median": 73.7261,
+  "ms_min": 70.2594,
+  "ms_max": 78.1507,
+  "steps_e": 5544362,
+  "steps_gamma": 2945294,
+  "planes_walked": 8390862,
+  "secondaries_e": 2437279,
+  "secondaries_gamma": 850533,
+  "dropped": 1257778,
+  "left_stacks": 40282,
+  "late": 122,
+  "stopped": 1190228,
+  "draws": 79423399,
+  "capped": 0,
+  "limit_ioni": 43103,
+  "limit_brem": 578760,
+  "limit_annih": 9684,
+  "limit_stepfn": 94499,
+  "limit_msc": 3072740,
+  "limit_user": 1941,
+  "limit_range": 1184732,
+  "limit_geom": 1217971,
+  "limit_phot": 812314,
+  "limit_compt": 1316063,
+  "limit_conv": 138937,
+  "limit_rayl": 18823,
+  "limit_late": 89,
+  "truth_records": 3287812,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 151,
+  "scored_edep_MeV": 36693.5,
+  "deposited_MeV": 2.50557e+06,
+  "left_or_cut_MeV": 314091,
+  "root_energy_MeV": 2.82027e+06,
+  "root_energy_plus_positron_mass_MeV": 2.82063e+06,
+  "steps_per_s": 1.15151e+08,
+  "gpu_ms_per_event": 18.4315,
+  "node_ms_per_event_4gpu": 4.60788
+}
+--- results/gpu-ceiling-2026-12-11/replay_63059751/queue_k4_e8.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 8,
+  "K": 4,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 24557903,
+  "recorded_sensitive_edep_MeV": 110139,
+  "inputs": 313216,
+  "unplaced_inputs": 10,
+  "reentries_skipped": 0,
+  "track_kind_0": 4999447,
+  "track_kind_1": 297131,
+  "track_kind_2": 16095,
+  "track_kind_3": 5312673,
+  "track_kind_4": 78655,
+  "ms_median": 95.5113,
+  "ms_min": 93.7511,
+  "ms_max": 96.83,
+  "steps_e": 10404453,
+  "steps_gamma": 5465893,
+  "planes_walked": 15837623,
+  "secondaries_e": 4539511,
+  "secondaries_gamma": 1577045,
+  "dropped": 2337955,
+  "left_stacks": 70950,
+  "late": 212,
+  "stopped": 2223568,
+  "draws": 148851723,
+  "capped": 0,
+  "limit_ioni": 79048,
+  "limit_brem": 1070559,
+  "limit_annih": 18023,
+  "limit_stepfn": 171732,
+  "limit_msc": 5798194,
+  "limit_user": 3437,
+  "limit_range": 2213551,
+  "limit_geom": 2256900,
+  "limit_phot": 1520199,
+  "limit_compt": 2444913,
+  "limit_conv": 258837,
+  "limit_rayl": 34808,
+  "limit_late": 145,
+  "truth_records": 6116556,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 151,
+  "scored_edep_MeV": 68561.7,
+  "deposited_MeV": 4.62872e+06,
+  "left_or_cut_MeV": 546742,
+  "root_energy_MeV": 5.17652e+06,
+  "root_energy_plus_positron_mass_MeV": 5.17721e+06,
+  "steps_per_s": 1.66162e+08,
+  "gpu_ms_per_event": 11.9389,
+  "node_ms_per_event_4gpu": 2.98473
+}
+--- results/gpu-ceiling-2026-12-11/replay_63059751/queue_k4_s10_e8.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "queue",
+  "events": 8,
+  "K": 4,
+  "sort_every": 10,
+  "repeats": 3,
+  "recorded_steps": 24557903,
+  "recorded_sensitive_edep_MeV": 110139,
+  "inputs": 313216,
+  "unplaced_inputs": 10,
+  "reentries_skipped": 0,
+  "track_kind_0": 4999447,
+  "track_kind_1": 297131,
+  "track_kind_2": 16095,
+  "track_kind_3": 5312673,
+  "track_kind_4": 78655,
+  "ms_median": 95.0921,
+  "ms_min": 94.217,
+  "ms_max": 104.283,
+  "steps_e": 10404453,
+  "steps_gamma": 5465893,
+  "planes_walked": 15837623,
+  "secondaries_e": 4539511,
+  "secondaries_gamma": 1577045,
+  "dropped": 2337955,
+  "left_stacks": 70950,
+  "late": 212,
+  "stopped": 2223568,
+  "draws": 148851723,
+  "capped": 0,
+  "limit_ioni": 79048,
+  "limit_brem": 1070559,
+  "limit_annih": 18023,
+  "limit_stepfn": 171732,
+  "limit_msc": 5798194,
+  "limit_user": 3437,
+  "limit_range": 2213551,
+  "limit_geom": 2256900,
+  "limit_phot": 1520199,
+  "limit_compt": 2444913,
+  "limit_conv": 258837,
+  "limit_rayl": 34808,
+  "limit_late": 145,
+  "truth_records": 6116556,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 151,
+  "scored_edep_MeV": 68561.7,
+  "deposited_MeV": 4.62872e+06,
+  "left_or_cut_MeV": 546742,
+  "root_energy_MeV": 5.17652e+06,
+  "root_energy_plus_positron_mass_MeV": 5.17721e+06,
+  "steps_per_s": 1.66894e+08,
+  "gpu_ms_per_event": 11.8865,
+  "node_ms_per_event_4gpu": 2.97163
+}
+--- results/gpu-ceiling-2026-12-11/replay_63059751/steps_e16.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "steps",
+  "design": "steps",
+  "events": 16,
+  "K": 1,
+  "sort_every": 0,
+  "repeats": 5,
+  "recorded_steps": 47746315,
+  "recorded_sensitive_edep_MeV": 217367,
+  "inputs": 47344367,
+  "unplaced_inputs": 401948,
+  "reentries_skipped": 0,
+  "track_kind_0": 0,
+  "track_kind_1": 0,
+  "track_kind_2": 0,
+  "track_kind_3": 0,
+  "track_kind_4": 0,
+  "ms_median": 89.0904,
+  "ms_min": 89.0316,
+  "ms_max": 89.1214,
+  "steps_e": 32368270,
+  "steps_gamma": 14976097,
+  "planes_walked": 40698210,
+  "secondaries_e": 12588390,
+  "secondaries_gamma": 2927010,
+  "dropped": 6767861,
+  "left_stacks": 133948,
+  "late": 329,
+  "stopped": 4393852,
+  "draws": 585505514,
+  "capped": 0,
+  "limit_ioni": 126813,
+  "limit_brem": 2390322,
+  "limit_annih": 25906,
+  "limit_stepfn": 437360,
+  "limit_msc": 24888660,
+  "limit_user": 112,
+  "limit_range": 4369197,
+  "limit_geom": 3261534,
+  "limit_phot": 4956299,
+  "limit_compt": 6031684,
+  "limit_conv": 772349,
+  "limit_rayl": 83805,
+  "limit_late": 326,
+  "truth_records": 15515400,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 0,
+  "scored_edep_MeV": 56042.1,
+  "deposited_MeV": 9.53006e+06,
+  "left_or_cut_MeV": 312855,
+  "root_energy_MeV": 0,
+  "root_energy_plus_positron_mass_MeV": 0,
+  "steps_per_s": 5.3142e+08,
+  "gpu_ms_per_event": 5.56815,
+  "node_ms_per_event_4gpu": 1.39204
+}
+--- results/gpu-ceiling-2026-12-11/replay_63059751/steps_e8.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "steps",
+  "design": "steps",
+  "events": 8,
+  "K": 1,
+  "sort_every": 0,
+  "repeats": 5,
+  "recorded_steps": 24557903,
+  "recorded_sensitive_edep_MeV": 110139,
+  "inputs": 24353065,
+  "unplaced_inputs": 204838,
+  "reentries_skipped": 0,
+  "track_kind_0": 0,
+  "track_kind_1": 0,
+  "track_kind_2": 0,
+  "track_kind_3": 0,
+  "track_kind_4": 0,
+  "ms_median": 45.625,
+  "ms_min": 45.6048,
+  "ms_max": 45.6458,
+  "steps_e": 16397749,
+  "steps_gamma": 7955316,
+  "planes_walked": 20448580,
+  "secondaries_e": 6583912,
+  "secondaries_gamma": 1521215,
+  "dropped": 3560066,
+  "left_stacks": 69076,
+  "late": 185,
+  "stopped": 2310213,
+  "draws": 298117224,
+  "capped": 0,
+  "limit_ioni": 68723,
+  "limit_brem": 1242838,
+  "limit_annih": 13418,
+  "limit_stepfn": 246852,
+  "limit_msc": 12463827,
+  "limit_user": 53,
+  "limit_range": 2296500,
+  "limit_geom": 1820112,
+  "limit_phot": 2542592,
+  "limit_compt": 3217704,
+  "limit_conv": 395600,
+  "limit_rayl": 44662,
+  "limit_late": 184,
+  "truth_records": 8105127,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 0,
+  "scored_edep_MeV": 28605.3,
+  "deposited_MeV": 5.00137e+06,
+  "left_or_cut_MeV": 186396,
+  "root_energy_MeV": 0,
+  "root_energy_plus_positron_mass_MeV": 0,
+  "steps_per_s": 5.33766e+08,
+  "gpu_ms_per_event": 5.70312,
+  "node_ms_per_event_4gpu": 1.42578
+}
+--- results/gpu-ceiling-2026-12-11/replay_63059751/warp_e8.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "warp",
+  "events": 8,
+  "K": 1,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 24557903,
+  "recorded_sensitive_edep_MeV": 110139,
+  "inputs": 313216,
+  "unplaced_inputs": 10,
+  "reentries_skipped": 0,
+  "track_kind_0": 4999447,
+  "track_kind_1": 297131,
+  "track_kind_2": 16095,
+  "track_kind_3": 5312673,
+  "track_kind_4": 78655,
+  "ms_median": 848.183,
+  "ms_min": 828.605,
+  "ms_max": 927.734,
+  "steps_e": 10404471,
+  "steps_gamma": 5465893,
+  "planes_walked": 15837593,
+  "secondaries_e": 4539509,
+  "secondaries_gamma": 1577045,
+  "dropped": 2337953,
+  "left_stacks": 70950,
+  "late": 240,
+  "stopped": 2223568,
+  "draws": 148851817,
+  "capped": 0,
+  "limit_ioni": 79046,
+  "limit_brem": 1070549,
+  "limit_annih": 18023,
+  "limit_stepfn": 171732,
+  "limit_msc": 5798196,
+  "limit_user": 3437,
+  "limit_range": 2213579,
+  "limit_geom": 2256902,
+  "limit_phot": 1520199,
+  "limit_compt": 2444911,
+  "limit_conv": 258837,
+  "limit_rayl": 34808,
+  "limit_late": 145,
+  "truth_records": 6116554,
+  "lost_tracks": 0,
+  "spills": 0,
+  "launches": 1,
+  "scored_edep_MeV": 68561.9,
+  "deposited_MeV": 4.62872e+06,
+  "left_or_cut_MeV": 546742,
+  "root_energy_MeV": 5.17652e+06,
+  "root_energy_plus_positron_mass_MeV": 5.17721e+06,
+  "steps_per_s": 1.8711e+07,
+  "gpu_ms_per_event": 106.023,
+  "node_ms_per_event_4gpu": 26.5057
+}
+--- results/gpu-ceiling-2026-12-11/replay_63059751/warpfill_e32.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "warpfill",
+  "events": 32,
+  "K": 1,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 112546670,
+  "recorded_sensitive_edep_MeV": 514698,
+  "inputs": 1310284,
+  "unplaced_inputs": 68,
+  "reentries_skipped": 0,
+  "track_kind_0": 22898195,
+  "track_kind_1": 1237261,
+  "track_kind_2": 73091,
+  "track_kind_3": 24208547,
+  "track_kind_4": 374396,
+  "ms_median": 13987.7,
+  "ms_min": 13949.2,
+  "ms_max": 14019.8,
+  "steps_e": 47422182,
+  "steps_gamma": 23977222,
+  "planes_walked": 72227124,
+  "secondaries_e": 20092073,
+  "secondaries_gamma": 7196982,
+  "dropped": 10253672,
+  "left_stacks": 344204,
+  "late": 1021,
+  "stopped": 9922519,
+  "draws": 676656397,
+  "capped": 0,
+  "limit_ioni": 354371,
+  "limit_brem": 4895246,
+  "limit_annih": 81685,
+  "limit_stepfn": 736893,
+  "limit_msc": 26627073,
+  "limit_user": 15312,
+  "limit_range": 9879809,
+  "limit_geom": 9997533,
+  "limit_phot": 6819209,
+  "limit_compt": 10663587,
+  "limit_conv": 1177029,
+  "limit_rayl": 151086,
+  "limit_late": 571,
+  "truth_records": 27289055,
+  "lost_tracks": 0,
+  "spills": 17388,
+  "launches": 2,
+  "scored_edep_MeV": 313249,
+  "deposited_MeV": 2.11489e+07,
+  "left_or_cut_MeV": 2.91027e+06,
+  "root_energy_MeV": 2.40646e+07,
+  "root_energy_plus_positron_mass_MeV": 2.4068e+07,
+  "steps_per_s": 5.10445e+06,
+  "gpu_ms_per_event": 437.115,
+  "node_ms_per_event_4gpu": 109.279
+}
+--- results/gpu-ceiling-2026-12-11/replay_63059751/warpfill_e8.json
+{
+  "device": "NVIDIA A100-SXM4-80GB",
+  "mode": "showers",
+  "design": "warpfill",
+  "events": 8,
+  "K": 1,
+  "sort_every": 0,
+  "repeats": 3,
+  "recorded_steps": 24557903,
+  "recorded_sensitive_edep_MeV": 110139,
+  "inputs": 313216,
+  "unplaced_inputs": 10,
+  "reentries_skipped": 0,
+  "track_kind_0": 4999447,
+  "track_kind_1": 297131,
+  "track_kind_2": 16095,
+  "track_kind_3": 5312673,
+  "track_kind_4": 78655,
+  "ms_median": 5632.57,
+  "ms_min": 5502.18,
+  "ms_max": 5676.4,
+  "steps_e": 10404471,
+  "steps_gamma": 5465893,
+  "planes_walked": 15837593,
+  "secondaries_e": 4539509,
+  "secondaries_gamma": 1577045,
+  "dropped": 2337953,
+  "left_stacks": 70950,
+  "late": 240,
+  "stopped": 2223568,
+  "draws": 148851817,
+  "capped": 0,
+  "limit_ioni": 79046,
+  "limit_brem": 1070549,
+  "limit_annih": 18023,
+  "limit_stepfn": 171732,
+  "limit_msc": 5798196,
+  "limit_user": 3437,
+  "limit_range": 2213579,
+  "limit_geom": 2256902,
+  "limit_phot": 1520199,
+  "limit_compt": 2444911,
+  "limit_conv": 258837,
+  "limit_rayl": 34808,
+  "limit_late": 145,
+  "truth_records": 6116554,
+  "lost_tracks": 0,
+  "spills": 2444,
+  "launches": 2,
+  "scored_edep_MeV": 68561.9,
+  "deposited_MeV": 4.62872e+06,
+  "left_or_cut_MeV": 546742,
+  "root_energy_MeV": 5.17652e+06,
+  "root_energy_plus_positron_mass_MeV": 5.17721e+06,
+  "steps_per_s": 2.81761e+06,
+  "gpu_ms_per_event": 704.071,
+  "node_ms_per_event_4gpu": 176.018
+}
+
+=== bench/gpu/ceiling/physics.cuh ===
+// Device physics of the GPU step ceiling (docs/benchmarks/gpu_step_ceiling.md). Not Geant4: the same pieces of work per
+// step as Geant4 standard EM option 0 (table lookups, competing step limits, Urban-like multiple scattering and
+// fluctuations, Moller/Bhabha, bremsstrahlung, annihilation, Klein-Nishina, photoelectric, Bethe-Heitler, Rayleigh), with
+// tables calibrated on the step record. All in double precision, MeV, mm, ns. Both schedulers call these functions.
+#pragma once
+#include <cstdint>
+#include <cmath>
+#include <cstdio>
+
+namespace g5c {
+
+constexpr int kMat = 8, kBins = 84;          // materials of the calorimeters; 7 bins per decade from 1 keV to 1e9 MeV
+constexpr double kLogEmin = -6.907755278982137, kDl = 0.3289407655919103;  // log(1e-3), log(10)/7
+constexpr double kMe = 0.51099895, kTwoPi = 6.283185307179586, kC = 299.792458;  // MeV, mm/ns
+constexpr double kLowE = 1e-3;              // e+- tracked down to 1 keV
+constexpr double kLate = 25.5;              // ns of retarded time (decision 0011)
+
+enum Proc { kIoni = 0, kBrem = 1, kAnnih = 2, kPhot = 0, kCompt = 1, kConv = 2, kRayl = 3 };
+enum Limit { kByIoni = 0, kByBrem, kByAnnih, kByStepFn, kByMsc, kByUser, kByRange, kByGeom, kByPhot, kByCompt, kByConv,
+             kByRayl, kByLate, kLimits };
+
+struct Tables {
+  // per material and bin; xs in 1/mm, dedx in MeV/mm, range in mm
+  double dedx[2][kMat][kBins], range[2][kMat][kBins], xs_e[2][3][kMat][kBins], lam1[2][kMat][kBins];
+  double xs_g[4][kMat][kBins];
+  double inv_e[2][kMat][kBins];               // energy at range r, on the log grid of range lrange[]
+  double lrange_min[2][kMat], lrange_dl[2][kMat];
+  double x0[kMat], cut_e[kMat], cut_g[kMat], ebind[kMat], zeff[kMat];
+  int sensitive[kMat], absorber[kMat];
+};
+
+struct Det {
+  int barrel, nlayers, nslices;
+  double start, layerT, cum[9], half, rin, rout, cell;  // barrel: start = rmin, half = half length in z; endcap: start = zmin
+  int mat[8], sens;
+};
+constexpr int kDets = 4;
+struct Geo { Det d[kDets]; int nsides; };
+
+struct Track {
+  double x[3], u[3], e, t;
+  double nl[4];
+  double safety, rinit;   // rinit: msc range at the start of the step in this volume (Urban UseSafety)
+  int pdg, det, stave, layer, slice, root, nstep;
+  unsigned key, ctr;
+  int fresh;
+};
+
+// ------------------------------------------------------------------------------------------ random numbers
+// Philox4x32-10, counter based: key = track key, counter = (ctr, root). Each block gives two doubles of 53 bits.
+struct Rng {
+  unsigned k0, k1, c0, c1, n;
+  unsigned b[4];
+  int draws;
+  __device__ void block() {
+    unsigned x0 = c0, x1 = c1, x2 = 0x9E3779B9u, x3 = 0, kk0 = k0, kk1 = k1;
+#pragma unroll
+    for (int r = 0; r < 10; ++r) {
+      const unsigned long long p0 = 0xD2511F53ull * x0, p1 = 0xCD9E8D57ull * x2;
+      const unsigned y0 = unsigned(p1 >> 32) ^ x1 ^ kk0, y1 = unsigned(p1), y2 = unsigned(p0 >> 32) ^ x3 ^ kk1, y3 = unsigned(p0);
+      x0 = y0; x1 = y1; x2 = y2; x3 = y3; kk0 += 0x9E3779B9u; kk1 += 0xBB67AE85u;
+    }
+    b[0] = x0; b[1] = x1; b[2] = x2; b[3] = x3; ++c0; n = 0;
+  }
+  __device__ double u() {
+    if (n >= 4) block();
+    const unsigned long long hi = b[n] >> 5, lo = b[n + 1] >> 6;
+    n += 2; ++draws;
+    return ((hi << 26) + lo + 0.5) * (1.0 / 9007199254740992.0);
+  }
+  __device__ double gauss() {  // Box-Muller, one value per call as CLHEP's RandGaussQ uses one draw: two draws here
+    const double r = sqrt(-2.0 * log(u()));
+    return r * cospi(2.0 * u());
+  }
+  __device__ int poisson(double mean) {
+    if (mean > 16.0) { const double v = mean + sqrt(mean) * gauss(); return v < 0 ? 0 : int(v + 0.5); }
+    const double lim = exp(-mean); double p = u(); int k = 0;
+    while (p > lim) { p *= u(); ++k; }
+    return k;
+  }
+};
+__device__ inline Rng rngFor(const Track& t) {
+  Rng r; r.k0 = t.key; r.k1 = unsigned(t.root) * 2654435761u; r.c0 = t.ctr; r.c1 = 0x5bd1e995u; r.n = 4; r.draws = 0; return r;
+}
+
+// ------------------------------------------------------------------------------------------ tables
+struct Lk { int i; double f; };
+__device__ inline Lk lk(double le) {
+  double p = (le - kLogEmin) * (1.0 / kDl);
+  p = fmin(fmax(p, 0.0), kBins - 1.000001);
+  const int i = int(p); return {i, p - i};
+}
+__device__ inline double at(const double* t, Lk k) { return t[k.i] + (t[k.i + 1] - t[k.i]) * k.f; }
+
+// ------------------------------------------------------------------------------------------ geometry
+// Barrel: stave s has normal n_s at phi_s = s * 2 pi / nsides. Depth u = x . n_s from the inner radius. Endcap: depth |z| - zmin.
+__device__ inline double depth(const Geo& g, const Track& t, double* dd) {
+  const Det& d = g.d[t.det];
+  if (d.barrel) {
+    double sn, cs; sincospi(2.0 * t.stave / g.nsides, &sn, &cs);
+    *dd = t.u[0] * cs + t.u[1] * sn; return t.x[0] * cs + t.x[1] * sn - d.start;
+  }
+  const double s = t.x[2] > 0 ? 1.0 : -1.0; *dd = t.u[2] * s; return fabs(t.x[2]) - d.start;
+}
+__device__ inline double planeAt(const Det& d, int layer, int slice) { return layer * d.layerT + d.cum[slice]; }
+
+// locate det, stave, layer and slice of a point; returns false outside the four stacks
+__device__ inline bool locate(const Geo& g, Track& t) {
+  const double r = sqrt(t.x[0] * t.x[0] + t.x[1] * t.x[1]), az = fabs(t.x[2]);
+  for (int k = 0; k < kDets; ++k) {
+    const Det& d = g.d[k];
+    double w;
+    if (d.barrel) {
+      if (az > d.half) continue;
+      double ph = atan2(t.x[1], t.x[0]); if (ph < 0) ph += kTwoPi;
+      int s = int(floor(ph * g.nsides / kTwoPi + 0.5)) % g.nsides; t.stave = s;
+      double sn, cs; sincospi(2.0 * s / g.nsides, &sn, &cs); w = t.x[0] * cs + t.x[1] * sn - d.start;
+    } else {
+      if (r < d.rin || r > d.rout) continue;
+      w = az - d.start; t.stave = 0;
+    }
+    if (w < 0 || w >= d.nlayers * d.layerT) continue;
+    t.det = k; t.layer = int(w / d.layerT); if (t.layer >= d.nlayers) t.layer = d.nlayers - 1;
+    const double v = w - t.layer * d.layerT; int s = 0;
+    while (s < d.nslices - 1 && v >= d.cum[s + 1]) ++s;
+    t.slice = s; return true;
+  }
+  return false;
+}
+
+// distance along u to the next plane of the depth stack, or to a side of the stave; *side tells which
+__device__ inline double distToBoundary(const Geo& g, const Track& t, int* side, double* safety) {
+  const Det& d = g.d[t.det];
+  double dd; const double w = depth(g, t, &dd);
+  const double lo = planeAt(d, t.layer, t.slice), hi = t.slice + 1 < d.nslices ? planeAt(d, t.layer, t.slice + 1) : (t.layer + 1) * d.layerT;
+  *safety = fmax(0.0, fmin(w - lo, hi - w));
+  double dist = 1e300; *side = 0;
+  if (dd > 1e-12) dist = (hi - w) / dd; else if (dd < -1e-12) dist = (lo - w) / dd;
+  dist = fmax(dist, 0.0);
+  if (d.barrel) {  // the two sides of the wedge of the stave, planes through the z axis
+    const double half = 1.0 / g.nsides;
+    for (int k = -1; k <= 1; k += 2) {
+      double sn, cs; sincospi(2.0 * t.stave / g.nsides + k * half, &sn, &cs);
+      const double mx = -sn * k, my = cs * k;               // outward normal of that side
+      const double den = t.u[0] * mx + t.u[1] * my;
+      if (den > 1e-12) { const double s = -(t.x[0] * mx + t.x[1] * my) / den; if (s >= 0 && s < dist) { dist = s; *side = k; } }
+    }
+    const double zz = t.u[2] > 0 ? (d.half - t.x[2]) / t.u[2] : t.u[2] < 0 ? (-d.half - t.x[2]) / t.u[2] : 1e300;
+    if (zz < dist) { dist = fmax(zz, 0.0); *side = 2; }
+  } else {
+    const double a = t.u[0] * t.u[0] + t.u[1] * t.u[1];
+    if (a > 1e-18) {  // the outer and the inner cylinder of the endcap
+      const double b = t.x[0] * t.u[0] + t.x[1] * t.u[1], r2 = t.x[0] * t.x[0] + t.x[1] * t.x[1];
+      const double c = r2 - d.rout * d.rout, s = (-b + sqrt(fmax(b * b - a * c, 0.0))) / a;
+      if (s >= 0 && s < dist) { dist = s; *side = 2; }
+      const double ci = r2 - d.rin * d.rin, disc = b * b - a * ci;
+      if (b < 0 && disc > 0) { const double si = (-b - sqrt(disc)) / a; if (si >= 0 && si < dist) { dist = si; *side = 2; } }
+    }
+  }
+  return dist;
+}
+
+// after moving onto a boundary: next slice or stave; returns false if the track left the stacks
+__device__ inline bool cross(const Geo& g, Track& t, int side) {
+  const Det& d = g.d[t.det];
+  if (side == 0) {
+    double dd; depth(g, t, &dd);
+    if (dd > 0) { if (++t.slice == d.nslices) { t.slice = 0; ++t.layer; } }
+    else { if (--t.slice < 0) { t.slice = d.nslices - 1; --t.layer; } }
+    if (t.layer >= 0 && t.layer < d.nlayers) return true;
+    // leaving the stack: an ECal that is left outwards hands over to the HCal behind it
+    if (dd > 0 && (t.det == 0 || t.det == 1)) {
+      const Det& h = g.d[t.det + 2];
+      double s;
+      if (h.barrel) {
+        double sn, cs; sincospi(2.0 * t.stave / g.nsides, &sn, &cs);
+        const double ddn = t.u[0] * cs + t.u[1] * sn; s = (h.start - (t.x[0] * cs + t.x[1] * sn)) / ddn;
+      } else s = (h.start - fabs(t.x[2])) / fabs(t.u[2]);
+      for (int k = 0; k < 3; ++k) t.x[k] += (s + 1e-6) * t.u[k];
+      t.t += s / kC;
+      return locate(g, t);
+    }
+    return false;
+  }
+  if (side == 2) return false;
+  for (int k = 0; k < 3; ++k) t.x[k] += 1e-7 * t.u[k];
+  return locate(g, t);
+}
+
+// ------------------------------------------------------------------------------------------ helpers
+__device__ inline void rotateUz(double* v, const double* n) {  // v given in the frame of n, as CLHEP rotateUz
+  const double u1 = n[0], u2 = n[1], u3 = n[2], up = u1 * u1 + u2 * u2;
+  if (up > 0) {
+    const double s = sqrt(up), px = v[0], py = v[1], pz = v[2];
+    v[0] = (u1 * u3 * px - u2 * py) / s + u1 * pz;
+    v[1] = (u2 * u3 * px + u1 * py) / s + u2 * pz;
+    v[2] = -s * px + u3 * pz;
+  } else if (u3 < 0) { v[0] = -v[0]; v[2] = -v[2]; }
+}
+__device__ inline void dirFrom(double cth, double phi2pi, const double* n, double* out) {
+  const double sth = sqrt(fmax(0.0, (1 - cth) * (1 + cth)));
+  double sp, cp; sincospi(phi2pi, &sp, &cp);
+  out[0] = sth * cp; out[1] = sth * sp; out[2] = cth; rotateUz(out, n);
+}
+
+struct Ctx {
+  const Tables* tb; const Geo* geo;
+  double* cells; unsigned cellMask;
+  float4* ordered; unsigned long long* nOrdered; unsigned long long capOrdered;
+  int4* truth; unsigned long long* nTruth; unsigned long long capTruth;
+  unsigned long long* counts;   // per limit, plus totals (enum Count); in shared memory of the block
+  int orderedMode;
+};
+enum Count { cStepsE = kLimits, cStepsG, cPlanes, cSecE, cSecG, cDropped, cLeft, cLate, cStopped, cDraws, cCapped, cSpills, cEdep, cEout, cCounts };  // cEdep, cEout in eV
+constexpr int kMaxSteps = 20000;  // a track still alive after this many steps is counted (cCapped) and ended
+
+__device__ inline void score(const Ctx& c, const Track& t, double edep) {
+  if (edep > 0) atomicAdd(&c.counts[cEdep], (unsigned long long)(edep * 1e6 + 0.5));
+  if (edep <= 0 || !c.tb->sensitive[c.geo->d[t.det].mat[t.slice]]) return;
+  const Det& d = c.geo->d[t.det];
+  const unsigned ix = unsigned(floor((t.x[0] + 4000.0) / d.cell)), iy = unsigned(floor((t.x[1] + 4000.0) / d.cell)),
+                 iz = unsigned(floor((t.x[2] + 6000.0) / d.cell));
+  unsigned h = (ix * 73856093u) ^ (iy * 19349663u) ^ (iz * 83492791u) ^ unsigned(t.det * 2654435761u) ^ unsigned(t.layer * 40503u);
+  h &= c.cellMask;
+  if (c.orderedMode) {
+    const unsigned long long i = atomicAdd(c.nOrdered, 1ull);
+    if (i < c.capOrdered) c.ordered[i] = make_float4(__uint_as_float(h), float(t.t), float(edep), __int_as_float(t.root));
+  } else atomicAdd(&c.cells[h], edep);
+}
+
+__device__ inline void truthRecord(const Ctx& c, const Track& parent, int pdg, double e) {
+  const unsigned long long i = atomicAdd(c.nTruth, 1ull);
+  if (i < c.capTruth) c.truth[i] = make_int4(parent.root, int(parent.key), pdg, __float_as_int(float(e)));
+}
+
+// the drop of decision 0012: an electron below 0.3 MeV made in an absorber plate whose range is below the distance to the plate surface
+__device__ inline bool dropped(const Ctx& c, const Track& s) {
+  if (s.pdg != 11 || s.e >= 0.3) return false;
+  const Det& d = c.geo->d[s.det]; const int m = d.mat[s.slice];
+  if (!c.tb->absorber[m]) return false;
+  double dd; const double w = depth(*c.geo, s, &dd);
+  const double lo = planeAt(d, s.layer, s.slice), hi = s.slice + 1 < d.nslices ? planeAt(d, s.layer, s.slice + 1) : (s.layer + 1) * d.layerT;
+  return at(c.tb->range[0][m], lk(log(s.e))) < fmin(w - lo, hi - w);
+}
+
+// Push: a functor of the scheduler that stores a new track
+template <class Push>
+__device__ inline void secondary(const Ctx& c, const Track& p, int pdg, double e, const double* dir, Push& push) {
+  Track s = p;
+  s.pdg = pdg; s.e = e; s.u[0] = dir[0]; s.u[1] = dir[1]; s.u[2] = dir[2];
+  s.nl[0] = s.nl[1] = s.nl[2] = s.nl[3] = 0; s.fresh = 1; s.ctr = 0; s.nstep = 0;
+  s.key = p.key * 1664525u + p.ctr * 1013904223u + unsigned(pdg);
+  truthRecord(c, p, pdg, e);
+  if (pdg == 22) atomicAdd(&c.counts[cSecG], 1ull); else atomicAdd(&c.counts[cSecE], 1ull);
+  if (dropped(c, s)) { atomicAdd(&c.counts[cDropped], 1ull); score(c, s, e); return; }
+  push(s);
+}
+
+// ------------------------------------------------------------------------------------------ e- and e+
+template <class Push>
+__device__ inline void stepCharged(const Ctx& c, Track& t, Push& push) {
+  const Tables& tb = *c.tb; const Det& d = c.geo->d[t.det];
+  const int q = t.pdg == -11 ? 1 : 0, m = d.mat[t.slice], np = q ? 3 : 2;
+  Rng r = rngFor(t);
+  const double le = log(t.e); const Lk k = lk(le);
+  const double dedx = at(tb.dedx[q][m], k), range = at(tb.range[q][m], k), lam1 = at(tb.lam1[q][m], k);
+  double xs[3];
+  for (int p = 0; p < np; ++p) xs[p] = at(tb.xs_e[q][p][m], k);
+  // discrete processes: residual interaction lengths
+  double tPath = 1e300; int lim = kByRange;
+  for (int p = 0; p < np; ++p) {
+    if (t.nl[p] <= 0) t.nl[p] = -log(r.u());
+    if (xs[p] > 0) { const double s = t.nl[p] / xs[p]; if (s < tPath) { tPath = s; lim = p; } }
+  }
+  // step function of ionisation: dRoverRange 0.2, finalRange 1 mm
+  const double sf = range > 1.0 ? 0.2 * range + 0.8 * (2.0 - 1.0 / range) : range;
+  if (sf < tPath) { tPath = sf; lim = kByStepFn; }
+  // multiple scattering step limit, Urban UseSafety
+  int side; double safety;
+  const double geom = distToBoundary(*c.geo, t, &side, &safety);
+  t.safety = safety;
+  // Urban UseSafety: at the first step in a volume rinit = max(range, lambda1), with facrange 0.04 raised for lambda1 > 1 mm;
+  // tlimit = max(facrange rinit, 0.6 safety); no limit while the range is below the safety
+  if (t.fresh) t.rinit = fmax(range, lam1) * 0.04 * (lam1 > 1.0 ? 0.75 + 0.25 * lam1 : 1.0);
+  if (range > safety) {
+    const double tlimit = fmax(fmax(t.rinit, 0.6 * safety), 1e-5);
+    if (tlimit < tPath) { tPath = tlimit; lim = kByMsc; }
+  }
+  if (tb.sensitive[m] && 5.0 < tPath) { tPath = 5.0; lim = kByUser; }
+  if (range <= tPath) { tPath = range; lim = kByRange; }  // includes the step function below the final range
+  // true to geometrical path
+  double tau = tPath / lam1;
+  double zPath = tau < 1e-6 ? tPath : lam1 * (1.0 - exp(-tau));
+  if (geom < zPath) {
+    zPath = geom; lim = kByGeom;
+    tPath = zPath < 0.99 * lam1 ? -lam1 * log(1.0 - zPath / lam1) : zPath * 1.5;
+    tau = tPath / lam1;
+  }
+  // energy loss with Urban-like fluctuations
+  double eloss;
+  if (lim == kByRange) eloss = t.e;
+  else if (tPath < 0.01 * range) eloss = tPath * dedx;
+  else {
+    const double rr = fmax(range - tPath, 0.0);
+    const double p = (log(fmax(rr, 1e-12)) - tb.lrange_min[q][m]) / tb.lrange_dl[q][m];
+    const double pc = fmin(fmax(p, 0.0), kBins - 1.000001); const int i = int(pc);
+    const double e1 = tb.inv_e[q][m][i] + (tb.inv_e[q][m][i + 1] - tb.inv_e[q][m][i]) * (pc - i);
+    eloss = fmax(t.e - e1, 0.5 * tPath * dedx);  // the inverse table is coarse at its lower end
+  }
+  if (eloss > 1e-5 && lim != kByRange) {
+    const double e0 = 1e-5, w2 = log(2 * kMe * 1e-6), a1 = eloss * 0.4 / 2e-5;
+    double loss = 0;
+    const int p1 = r.poisson(fmin(a1, 64.0));
+    loss += p1 * 2e-5 * (a1 > 64.0 ? a1 / 64.0 : 1.0);
+    const int p3 = r.poisson(fmin(eloss * 0.6 / (e0 * 20.0), 40.0));
+    if (p3 > 16) loss += p3 * e0 * 20.0 * (1.0 + 0.2 * r.gauss());
+    else for (int i = 0; i < p3; ++i) loss += e0 / (1.0 - r.u() * (1.0 - e0 / fmin(0.1, t.e))) * (1.0 + 0.0 * w2);
+    eloss = fmin(t.e, 0.5 * eloss + 0.5 * loss * (eloss / fmax(loss, 1e-12)) * (1.0 + 0.1 * r.gauss()));
+  }
+  // move
+  const double beta = sqrt(t.e * (t.e + 2 * kMe)) / (t.e + kMe);
+  for (int i = 0; i < 3; ++i) t.x[i] += zPath * t.u[i];
+  t.t += tPath / (beta * kC);
+  t.e -= eloss;
+  atomicAdd(&c.counts[lim], 1ull);
+  atomicAdd(&c.counts[cStepsE], 1ull);
+  // scattering angle (Urban-like): theta0 from the Highland form, two regimes, lateral displacement
+  if (t.e > kLowE && tau > 1e-8) {
+    double cth;
+    if (tau >= 15.0) cth = -1.0 + 2.0 * r.u();
+    else {
+      const double y = log(tPath / tb.x0[m]), th0 = 13.6 / (beta * sqrt(t.e * (t.e + 2 * kMe))) * sqrt(tPath / tb.x0[m]) * (1.0 + 0.038 * y);
+      const double xmean = exp(-tau * (1.0 + 0.1 * y * y * 0.01)), c1 = 1.0 - xmean;
+      if (r.u() < 0.9 + 0.05 * exp(-tau)) {
+        const double xs2 = th0 * th0, uu = r.u();
+        cth = 1.0 - xs2 * (-log(fmax(uu, 1e-300))) * (1.0 + c1);
+        if (cth < -1.0) cth = -1.0 + 2.0 * r.u();
+      } else cth = -1.0 + 2.0 * pow(r.u(), 1.0 / (1.0 + c1 * 4.0));
+    }
+    double nd[3]; dirFrom(cth, 2.0 * r.u(), t.u, nd);
+    if (lim != kByGeom && safety > 1e-4) {  // lateral displacement within the safety
+      const double rm = fmin(0.73 * sqrt(fmax(0.0, 1.0 - cth * cth)) * zPath, 0.99 * safety);
+      double sp, cp; sincospi(2.0 * r.u(), &sp, &cp);
+      double v[3] = {rm * cp, rm * sp, 0.0}; rotateUz(v, t.u);
+      for (int i = 0; i < 3; ++i) t.x[i] += v[i];
+    }
+    t.u[0] = nd[0]; t.u[1] = nd[1]; t.u[2] = nd[2];
+  }
+  for (int p = 0; p < np; ++p) t.nl[p] -= tPath * xs[p];
+  score(c, t, eloss);
+  t.fresh = 0;
+  // discrete interaction
+  if (lim == kIoni && t.e > 2 * tb.cut_e[m]) {
+    t.nl[kIoni] = 0;
+    const double tmin = tb.cut_e[m], tmax = q ? t.e : 0.5 * t.e, g = (t.e + kMe) / kMe;
+    double eps, w;
+    do {  // Moller or Bhabha, rejection
+      const double u = r.u(); eps = tmin * tmax / (tmin * (1 - u) + tmax * u) / t.e;
+      w = q ? 1.0 - eps * (1.0 - eps * (1.0 - eps)) * 0.5 : 1.0 + (g - 1) * (g - 1) / (g * g) * eps * eps - (2 * g - 1) / (g * g) * eps / (1 - eps) * (1 - eps);
+    } while (r.u() * 1.0 > fmin(w, 1.0));
+    const double te = eps * t.e, pe = sqrt(te * (te + 2 * kMe)), p0 = sqrt(t.e * (t.e + 2 * kMe));
+    const double cd = fmin(1.0, te * (t.e + 2 * kMe) / (pe * p0));
+    double nd[3]; dirFrom(cd, 2.0 * r.u(), t.u, nd);
+    double pnew[3];
+    for (int i = 0; i < 3; ++i) pnew[i] = p0 * t.u[i] - pe * nd[i];
+    const double pn = sqrt(pnew[0] * pnew[0] + pnew[1] * pnew[1] + pnew[2] * pnew[2]);
+    t.e -= te;
+    for (int i = 0; i < 3; ++i) t.u[i] = pnew[i] / pn;
+    secondary(c, t, 11, te, nd, push);
+  } else if (lim == kBrem && t.e > tb.cut_g[m]) {
+    t.nl[kBrem] = 0;
+    const double lr = log(t.e / tb.cut_g[m]);
+    double kk;
+    do { kk = tb.cut_g[m] * exp(r.u() * lr); } while (r.u() > 1.0 - 0.75 * (kk / t.e) * (1.0 - kk / t.e) * (1.0 + 0.1 * log(kk + 1.0)));
+    const double uu = -log(r.u() * r.u() + 1e-300) * (r.u() < 0.25 ? 1.6 : 0.53), th = uu * kMe / (t.e + kMe);
+    double nd[3]; dirFrom(cos(fmin(th, 3.14159)), 2.0 * r.u(), t.u, nd);
+    t.e -= kk;
+    secondary(c, t, 22, kk, nd, push);
+  } else if (q && lim == kAnnih) {  // annihilation in flight: two photons
+    const double tot = t.e + 2 * kMe, emin = kMe * kMe / (tot + sqrt(t.e * (t.e + 2 * kMe)));
+    double eps; do { eps = emin / tot * exp(r.u() * log(tot / emin)); } while (r.u() > 1.0 - eps + 2 * eps * kMe / tot - kMe * kMe / (eps * tot * tot));
+    double d1[3], d2[3]; dirFrom(1.0 - 2.0 * r.u() * 0.01, 2.0 * r.u(), t.u, d1); dirFrom(-d1[2] * 0.0 + 0.9, 2.0 * r.u(), t.u, d2);
+    secondary(c, t, 22, eps * tot, d1, push); secondary(c, t, 22, (1 - eps) * tot, d2, push);
+    t.e = 0; t.nstep = -1;  // annihilated in flight
+  }
+  bool gone = t.nstep < 0;
+  if (!gone && lim == kByGeom) {
+    if (!cross(*c.geo, t, side)) { atomicAdd(&c.counts[cLeft], 1ull); gone = true; }
+    else t.fresh = 1;
+  }
+  const double ret = t.t - sqrt(t.x[0] * t.x[0] + t.x[1] * t.x[1] + t.x[2] * t.x[2]) / kC;
+  if (!gone && ret > kLate) { atomicAdd(&c.counts[cLate], 1ull); gone = true; }
+  if (!gone && ++t.nstep > kMaxSteps) {
+    atomicAdd(&c.counts[cCapped], 1ull); gone = true;
+#ifdef G5_DEBUG_CAP
+    printf("capped e%d E %.4g det %d stave %d layer %d slice %d x %.3f %.3f %.3f u %.3f %.3f %.3f lim %d tPath %.3g zPath %.3g geom %.3g range %.3g\n", t.pdg, t.e, t.det, t.stave, t.layer, t.slice, t.x[0], t.x[1], t.x[2], t.u[0], t.u[1], t.u[2], lim, tPath, zPath, geom, range);
+#endif
+  }
+  if (gone) { if (t.nstep >= 0) atomicAdd(&c.counts[cEout], (unsigned long long)(t.e * 1e6 + 0.5)); t.e = 0; }
+  else if (t.e <= kLowE) {  // stops: deposits the rest; a positron annihilates at rest
+    if (t.e > 0) score(c, t, t.e);
+    if (q) {
+      double d1[3]; dirFrom(1.0 - 2.0 * r.u(), 2.0 * r.u(), t.u, d1);
+      double d2[3] = {-d1[0], -d1[1], -d1[2]};
+      secondary(c, t, 22, kMe, d1, push); secondary(c, t, 22, kMe, d2, push);
+    }
+    atomicAdd(&c.counts[cStopped], 1ull);
+    t.e = 0;
+  }
+  atomicAdd(&c.counts[cDraws], (unsigned long long)r.draws);
+  t.ctr = r.c0;
+}
+
+// ------------------------------------------------------------------------------------------ photons
+// one step: in the ECal the walk crosses planes without a step (as the slab walk of the official build); in the HCal every plane ends a step
+template <class Push>
+__device__ inline void stepPhoton(const Ctx& c, Track& t, Push& push) {
+  const Tables& tb = *c.tb;
+  Rng r = rngFor(t);
+  const double le = log(t.e); const Lk k = lk(le);
+  for (int p = 0; p < 4; ++p) if (t.nl[p] <= 0) t.nl[p] = -log(r.u());
+  int lim = -1, planes = 0;
+  while (true) {
+    const Det& d = c.geo->d[t.det]; const int m = d.mat[t.slice];
+    double xs[4], best = 1e300; int bp = -1;
+    for (int p = 0; p < 4; ++p) { xs[p] = at(tb.xs_g[p][m], k); if (xs[p] > 0) { const double s = t.nl[p] / xs[p]; if (s < best) { best = s; bp = p; } } }
+    int side; double safety; const double geom = distToBoundary(*c.geo, t, &side, &safety);
+    const double s = fmin(best, geom);
+    for (int i = 0; i < 3; ++i) t.x[i] += s * t.u[i];
+    t.t += s / kC;
+    for (int p = 0; p < 4; ++p) t.nl[p] -= s * xs[p];
+    if (best <= geom) { lim = kByPhot + bp; break; }
+    const bool walk = t.det == 0 || t.det == 1;
+    if (!cross(*c.geo, t, side)) { atomicAdd(&c.counts[cLeft], 1ull); atomicAdd(&c.counts[cEout], (unsigned long long)(t.e * 1e6 + 0.5)); t.e = 0; lim = kByGeom; break; }
+    const double ret = t.t - sqrt(t.x[0] * t.x[0] + t.x[1] * t.x[1] + t.x[2] * t.x[2]) / kC;
+    if (ret > kLate) { atomicAdd(&c.counts[cLate], 1ull); atomicAdd(&c.counts[cEout], (unsigned long long)(t.e * 1e6 + 0.5)); t.e = 0; lim = kByLate; break; }
+    if (!walk || side != 0) { lim = kByGeom; break; }
+    ++planes;
+  }
+  if (t.e > 0 && ++t.nstep > kMaxSteps) { atomicAdd(&c.counts[cCapped], 1ull); atomicAdd(&c.counts[cEout], (unsigned long long)(t.e * 1e6 + 0.5)); t.e = 0; lim = kByLate; }
+  atomicAdd(&c.counts[cPlanes], (unsigned long long)planes);
+  atomicAdd(&c.counts[cStepsG], 1ull);
+  atomicAdd(&c.counts[lim], 1ull);
+  if (t.e > 0 && lim >= kByPhot && lim <= kByRayl) {
+    const int m = c.geo->d[t.det].mat[t.slice];
+    const double e = t.e;
+    t.nl[lim - kByPhot] = 0;
+    if (lim == kByCompt) {  // Klein-Nishina, rejection as G4KleinNishinaCompton
+      const double e0m = e / kMe, eps0 = 1.0 / (1.0 + 2.0 * e0m), eps0sq = eps0 * eps0, a1 = -log(eps0), a2 = a1 + 0.5 * (1.0 - eps0sq);
+      double eps, epssq, onecost, sint2, g;
+      do {
+        if (a1 > a2 * r.u()) { eps = exp(-a1 * r.u()); epssq = eps * eps; }
+        else { epssq = eps0sq + (1.0 - eps0sq) * r.u(); eps = sqrt(epssq); }
+        onecost = (1.0 - eps) / (eps * e0m); sint2 = onecost * (2.0 - onecost); g = 1.0 - eps * sint2 / (1.0 + epssq);
+      } while (g < r.u());
+      const double cth = 1.0 - onecost; double nd[3]; dirFrom(cth, 2.0 * r.u(), t.u, nd);
+      const double e1 = eps * e, te = e - e1;
+      double pe[3]; for (int i = 0; i < 3; ++i) pe[i] = e * t.u[i] - e1 * nd[i];
+      const double pn = sqrt(pe[0] * pe[0] + pe[1] * pe[1] + pe[2] * pe[2]);
+      for (int i = 0; i < 3; ++i) pe[i] /= pn;
+      t.e = e1; t.u[0] = nd[0]; t.u[1] = nd[1]; t.u[2] = nd[2];
+      if (te > tb.cut_e[m] * 0.0 + 1e-4) secondary(c, t, 11, te, pe, push); else score(c, t, te);
+      if (t.e < 1e-4) { score(c, t, t.e); t.e = 0; }
+    } else if (lim == kByPhot) {  // photoelectron with a Sauter-Gavrila angle
+      const double te = fmax(e - tb.ebind[m], 0.0), g = 1.0 + te / kMe, beta = sqrt(1.0 - 1.0 / (g * g));
+      double cth;
+      do { const double u = r.u(); cth = (2 * u + beta - 1) / (2 * u * beta - beta + 1); } while (r.u() > (1 - cth * cth) * 0.5 + 0.5);
+      double nd[3]; dirFrom(cth, 2.0 * r.u(), t.u, nd);
+      score(c, t, e - te);
+      if (te > 0) secondary(c, t, 11, te, nd, push);
+      t.e = 0;
+    } else if (lim == kByConv) {  // Bethe-Heitler with screening, rejection
+      const double eps0 = kMe / e, z3 = cbrt(tb.zeff[m]), fz = 8.0 * log(z3);
+      double eps;
+      do {
+        const double u = r.u(); eps = eps0 + (0.5 - eps0) * (u < 0.5 ? r.u() : 1.0 - pow(r.u(), 1.0 / 3.0));
+        const double scr = 136.0 * eps0 / (z3 * eps * (1.0 - eps));
+        const double f = fmax(0.2, (42.24 - 8.368 * log(scr + 0.952) - fz) / (42.24 - fz));  // floor keeps the loop short near threshold
+        if (r.u() < f) break;
+      } while (true);
+      const double ee = fmax(eps * e - kMe, 0.0), ep = fmax((1 - eps) * e - kMe, 0.0);
+      double d1[3], d2[3];
+      const double th1 = -log(r.u() * r.u() + 1e-300) * kMe / fmax(ee + kMe, kMe), th2 = -log(r.u() * r.u() + 1e-300) * kMe / fmax(ep + kMe, kMe);
+      const double ph = 2.0 * r.u();
+      dirFrom(cos(fmin(th1, 3.14)), ph, t.u, d1); dirFrom(cos(fmin(th2, 3.14)), ph + 1.0, t.u, d2);
+      if (ee > 0) secondary(c, t, 11, ee, d1, push);
+      secondary(c, t, -11, ep, d2, push);
+      t.e = 0;
+    } else {  // Rayleigh: form-factor-like rejection
+      double cth;
+      const double a = 1e4 * e * e;   // 1 - cos from a form-factor-like 1/(1 + a (1 - cos)) law, then the dipole factor
+      do { cth = 1.0 - fmin(2.0, expm1(r.u() * log1p(2.0 * a)) / a); } while (r.u() > 0.5 * (1.0 + cth * cth));
+      double nd[3]; dirFrom(cth, 2.0 * r.u(), t.u, nd); t.u[0] = nd[0]; t.u[1] = nd[1]; t.u[2] = nd[2];
+    }
+  }
+  atomicAdd(&c.counts[cDraws], (unsigned long long)r.draws);
+  t.ctr = r.c0;
+}
+
+}  // namespace g5c
+=== bench/gpu/ceiling/replay.cu ===
+// GPU step ceiling (docs/benchmarks/gpu_step_ceiling.md): replay of recorded calorimeter EM work on one GPU.
+//
+//   replay <record dir> --mode steps|showers --design queue|warp|warpfill [--events N] [--repeat R] [--k K] [--sort S]
+//          [--json out.json]
+//
+// steps:   every recorded e+-/photon pre-step state gets one complete step (one thread each), secondaries are made,
+//          recorded as truth and dropped. Throughput of the step on the recorded mix of states.
+// showers: every root of the record (track of kind 1, or the first entry of kind 2) is transported to the end with all its secondaries.
+//   queue:    sorted track queue (idea 1): one queue per particle type, K steps per track per launch, survivors and
+//             secondaries appended to the next queue; every S launches the queues are sorted by material and energy.
+//   warp:     one warp per history (idea 2): a warp takes a root, its lanes take tracks from a stack of that warp; a new
+//             root is taken only when the stack and all lanes are empty.
+//   warpfill: as warp, but an idle lane takes a new root as soon as the stack of its warp is empty.
+#include "tables.h"
+#include <cub/cub.cuh>
+#include <cstdio>
+#include <cstdlib>
+#include <string>
+#include <vector>
+#include <map>
+#include <algorithm>
+#include <chrono>
+#include <glob.h>
+
+using namespace g5c;
+#define CK(x) do { cudaError_t e_ = (x); if (e_ != cudaSuccess) { std::fprintf(stderr, "CUDA %s at %s:%d\n", cudaGetErrorString(e_), __FILE__, __LINE__); std::exit(2); } } while (0)
+
+#pragma pack(push, 1)
+struct StepRec { int32_t event, track, pdg, step, call, process, status, couple, volume, nsec, draws, planes;
+                 double pre[4], post[4], e0, e1, edep, length, safety, dir0[3], dir1[3]; };
+struct TrackRec { int32_t event, track, parent, pdg, kind, process, couple, volume, steps, status; double ekin, x[3], time, dir[3]; };
+#pragma pack(pop)
+static_assert(sizeof(StepRec) == 200 && sizeof(TrackRec) == 104, "record layout");
+
+__device__ inline unsigned aggInc(unsigned* ctr) {
+  const unsigned m = __activemask(); const int lane = threadIdx.x & 31, leader = __ffs(m) - 1;
+  unsigned base = 0; if (lane == leader) base = atomicAdd(ctr, unsigned(__popc(m)));
+  base = __shfl_sync(m, base, leader); return base + __popc(m & ((1u << lane) - 1));
+}
+
+struct PushQ {  // design 1: append to the next queue of the particle type
+  Track *e, *g; unsigned *ne, *ng, cap; unsigned* lost;
+  __device__ void operator()(const Track& t) {
+    const bool ph = t.pdg == 22; const unsigned i = aggInc(ph ? ng : ne);
+    if (i < cap) (ph ? g : e)[i] = t; else atomicAdd(lost, 1u);
+  }
+};
+struct PushNull { __device__ void operator()(const Track&) {} };
+struct PushW {  // design 2: the stack of the warp, overflow to a global list
+  Track* st; int* top; int cap; Track* over; unsigned* nover; unsigned capOver; unsigned* lost; unsigned long long* spills;  // spills: a counter in shared memory
+  __device__ void operator()(const Track& t) {
+    const int i = atomicAdd(top, 1);
+    if (i < cap) { st[i] = t; return; }
+    atomicSub(top, 1); atomicAdd(spills, 1ull);
+    const unsigned j = atomicAdd(nover, 1u); if (j < capOver) over[j] = t; else atomicAdd(lost, 1u);
+  }
+};
+
+__device__ inline void initCounts(unsigned long long* s) { for (int i = threadIdx.x; i < cCounts; i += blockDim.x) s[i] = 0; __syncthreads(); }
+__device__ inline void flushCounts(unsigned long long* s, unsigned long long* g) { __syncthreads(); for (int i = threadIdx.x; i < cCounts; i += blockDim.x) if (s[i]) atomicAdd(&g[i], s[i]); }
+
+template <int PH>
+__global__ void __launch_bounds__(128) kSteps(Ctx c, const Track* in, int n) {
+  __shared__ unsigned long long cnt[cCounts]; initCounts(cnt); Ctx cc = c; cc.counts = cnt;
+  const int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i < n) { Track t = in[i]; PushNull p; if (PH) stepPhoton(cc, t, p); else stepCharged(cc, t, p); }
+  flushCounts(cnt, c.counts);
+}
+
+template <int PH>
+__global__ void __launch_bounds__(128) kQueue(Ctx c, const Track* in, unsigned n, PushQ push, int K) {
+  __shared__ unsigned long long cnt[cCounts]; initCounts(cnt); Ctx cc = c; cc.counts = cnt;
+  const unsigned i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i < n) {
+    Track t = in[i];
+    for (int k = 0; k < K && t.e > 0; ++k) { if (PH) stepPhoton(cc, t, push); else stepCharged(cc, t, push); }
+    if (t.e > 0) push(t);
+  }
+  flushCounts(cnt, c.counts);
+}
+
+__global__ void kSortKeys(const Track* t, unsigned n, const Geo* g, unsigned* key, unsigned* idx) {
+  const unsigned i = blockIdx.x * blockDim.x + threadIdx.x; if (i >= n) return;
+  const int m = g->d[t[i].det].mat[t[i].slice];
+  key[i] = (unsigned(m) << 8) | unsigned(lk(log(t[i].e)).i); idx[i] = i;
+}
+__global__ void kGather(const Track* a, Track* b, const unsigned* idx, unsigned n) {
+  const unsigned i = blockIdx.x * blockDim.x + threadIdx.x; if (i < n) b[i] = a[idx[i]];
+}
+
+constexpr int kWpb = 4;
+__global__ void __launch_bounds__(32 * kWpb) kWarp(Ctx c, const Track* roots, unsigned nRoots, unsigned* nextRoot, Track* stacks, int C,
+                                                   Track* over, unsigned* nover, unsigned capOver, unsigned* lost, int fill) {
+  __shared__ unsigned long long cnt[cCounts]; __shared__ int top[kWpb];
+  if (threadIdx.x < kWpb) top[threadIdx.x] = 0;
+  initCounts(cnt); Ctx cc = c; cc.counts = cnt;
+  const int w = threadIdx.x >> 5, lane = threadIdx.x & 31;
+  Track* st = stacks + size_t(blockIdx.x * kWpb + w) * C;
+  PushW push{st, &top[w], C, over, nover, capOver, lost, &cnt[cSpills]};
+  Track t; bool has = false, done = false;
+  const unsigned FULL = 0xffffffffu;
+  while (true) {
+    __syncwarp();
+    if (!has) { const int i = atomicSub(&top[w], 1) - 1; if (i >= 0) { t = st[i]; has = true; } else atomicAdd(&top[w], 1); }
+    __syncwarp();
+    const unsigned idle = __ballot_sync(FULL, !has);
+    const bool want = fill ? !has : (idle == FULL && lane == 0);
+    if (want && !done) { const unsigned r = atomicAdd(nextRoot, 1u); if (r < nRoots) { t = roots[r]; has = true; } else done = true; }
+    if (!fill) done = __shfl_sync(FULL, done, 0);
+    const unsigned act = __ballot_sync(FULL, has);
+    if (act == 0 && __all_sync(FULL, done)) break;
+    if (has) { if (t.pdg == 22) stepPhoton(cc, t, push); else stepCharged(cc, t, push); if (t.e <= 0) has = false; }
+  }
+  flushCounts(cnt, c.counts);
+}
+
+// ---------------------------------------------------------------------------------------------------------- host
+struct Opt { std::string dir, mode = "showers", design = "queue", json; int events = 1 << 30, repeat = 3, K = 1, sort = 0; };
+
+static std::vector<std::string> globs(const std::string& p) {
+  glob_t g; std::vector<std::string> v; if (::glob(p.c_str(), 0, nullptr, &g) == 0) for (size_t i = 0; i < g.gl_pathc; ++i) v.push_back(g.gl_pathv[i]);
+  globfree(&g); std::sort(v.begin(), v.end()); return v;
+}
+template <class T> static std::vector<T> readAll(const std::string& f) {
+  std::vector<T> v; FILE* fp = std::fopen(f.c_str(), "rb"); if (!fp) return v;
+  std::fseek(fp, 0, SEEK_END); const long n = std::ftell(fp) / sizeof(T); std::fseek(fp, 0, SEEK_SET);
+  v.resize(n); if (std::fread(v.data(), sizeof(T), n, fp) != size_t(n)) v.clear(); std::fclose(fp); return v;
+}
+static unsigned hash3(unsigned a, unsigned b, unsigned c) { unsigned h = a * 0x9E3779B1u ^ (b + 0x7F4A7C15u) * 0x85EBCA77u ^ c * 0xC2B2AE3Du; h ^= h >> 15; h *= 0x2C1B3C6Du; h ^= h >> 12; return h; }
+
+static bool placeHost(const Geo& g, Track& t) {  // host copy of locate(), with a nudge into the stack
+  for (int k = 0; k < 3; ++k) t.x[k] += 1e-3 * t.u[k];
+  const double r = std::sqrt(t.x[0] * t.x[0] + t.x[1] * t.x[1]), az = std::fabs(t.x[2]);
+  for (int k = 0; k < kDets; ++k) {
+    const Det& d = g.d[k]; double w;
+    if (d.barrel) {
+      if (az > d.half) continue;
+      double ph = std::atan2(t.x[1], t.x[0]); if (ph < 0) ph += 2 * M_PI;
+      const int s = int(std::floor(ph * g.nsides / (2 * M_PI) + 0.5)) % g.nsides; t.stave = s;
+      w = t.x[0] * std::cos(2 * M_PI * s / g.nsides) + t.x[1] * std::sin(2 * M_PI * s / g.nsides) - d.start;
+    } else { if (r < d.rin || r > d.rout) continue; w = az - d.start; t.stave = 0; }
+    if (w < 0 || w >= d.nlayers * d.layerT) continue;
+    t.det = k; t.layer = std::min(int(w / d.layerT), d.nlayers - 1);
+    const double v = w - t.layer * d.layerT; int s = 0; while (s < d.nslices - 1 && v >= d.cum[s + 1]) ++s; t.slice = s; return true;
+  }
+  return false;
+}
+
+int main(int argc, char** argv) {
+  Opt o; o.dir = argc > 1 ? argv[1] : ".";
+  for (int i = 2; i + 1 < argc; i += 2) {
+    const std::string k = argv[i], v = argv[i + 1];
+    if (k == "--mode") o.mode = v; else if (k == "--design") o.design = v; else if (k == "--events") o.events = std::atoi(v.c_str());
+    else if (k == "--repeat") o.repeat = std::atoi(v.c_str()); else if (k == "--k") o.K = std::atoi(v.c_str());
+    else if (k == "--sort") o.sort = std::atoi(v.c_str()); else if (k == "--json") o.json = v;
+    else { std::fprintf(stderr, "unknown option %s\n", k.c_str()); return 1; }
+  }
+  Tables tb; buildTables(tb); Geo geo; buildGeo(geo);
+  // --- inputs
+  std::vector<Track> roots, stepsE, stepsG; long events = 0, unplaced = 0, recSteps = 0, kinds[5] = {}, reentries = 0;
+  double recEdepSens = 0;
+  const bool stepsMode = o.mode == "steps";
+  for (const std::string& tf : globs(o.dir + "/tracks_*.bin")) {
+    if (events >= o.events) break;
+    const std::string key = tf.substr(tf.rfind("tracks_") + 7);
+    std::vector<TrackRec> T = readAll<TrackRec>(tf);
+    std::map<int, int> evs; for (auto& r : T) evs[r.event] = 1;
+    const int fileEvents = int(evs.size()); if (!fileEvents) continue;
+    // names: volume id -> material, for the recorded deposit in sensitive material
+    std::vector<int> volSens; { FILE* fp = std::fopen((o.dir + "/names_" + key.substr(0, key.size() - 4) + ".txt").c_str(), "r"); char b[512];
+      while (fp && std::fgets(b, sizeof b, fp)) { char v[256], m[256]; int id; if (std::sscanf(b, "V %d %255s %255s", &id, v, m) == 3) { if (int(volSens.size()) <= id) volSens.resize(id + 1, 0); volSens[id] = !std::strcmp(m, "Silicon") || !std::strcmp(m, "Polystyrene"); } }
+      if (fp) std::fclose(fp); }
+    std::vector<StepRec> S = readAll<StepRec>(o.dir + "/steps_" + key);
+    recSteps += long(S.size());
+    for (auto& s : S) if (s.volume >= 0 && s.volume < int(volSens.size()) && volSens[s.volume]) recEdepSens += s.edep;
+    const unsigned fileKey = hash3(unsigned(events), 77u, 1u);
+    if (stepsMode) {
+      for (auto& s : S) {
+        if (s.pdg != 22 && std::abs(s.pdg) != 11) continue;
+        Track t{}; for (int k = 0; k < 3; ++k) { t.x[k] = s.pre[k]; t.u[k] = s.dir0[k]; }
+        t.t = s.pre[3]; t.e = s.e0; t.pdg = s.pdg; t.fresh = s.step == 1; t.root = s.track;
+        t.key = hash3(fileKey, unsigned(s.track), unsigned(s.step));
+        if (t.e <= 0 || !placeHost(geo, t)) { ++unplaced; continue; }
+        (s.pdg == 22 ? stepsG : stepsE).push_back(t);
+      }
+    } else {
+      std::map<std::pair<int, int>, int> entered;  // a track that comes back into a region is a continuation, not a root
+      for (auto& r : T) {
+        if (r.kind < 0 || r.kind > 4) continue; ++kinds[r.kind];
+        if (r.kind != 1 && r.kind != 2) continue;
+        if (r.kind == 2 && entered[{r.event, r.track}]++) { ++reentries; continue; }
+        Track t{}; for (int k = 0; k < 3; ++k) { t.x[k] = r.x[k]; t.u[k] = r.dir[k]; }
+        t.t = r.time; t.e = r.ekin; t.pdg = r.pdg; t.fresh = 1; t.root = int(roots.size());
+        t.key = hash3(fileKey, unsigned(r.track), unsigned(r.kind));
+        if (t.e <= 0 || !placeHost(geo, t)) { ++unplaced; continue; }
+        roots.push_back(t);
+      }
+    }
+    events += fileEvents;
+  }
+  if (!events) { std::fprintf(stderr, "no records in %s\n", o.dir.c_str()); return 1; }
+  if (const char* m = std::getenv("G5_MAXROOTS")) if (roots.size() > size_t(std::atol(m))) roots.resize(std::atol(m));
+  // --- device
+  int dev = 0; cudaDeviceProp prop; CK(cudaGetDeviceProperties(&prop, dev));
+  Tables* dTb; Geo* dGeo; CK(cudaMalloc(&dTb, sizeof(Tables))); CK(cudaMalloc(&dGeo, sizeof(Geo)));
+  CK(cudaMemcpy(dTb, &tb, sizeof(Tables), cudaMemcpyHostToDevice)); CK(cudaMemcpy(dGeo, &geo, sizeof(Geo), cudaMemcpyHostToDevice));
+  const unsigned cellMask = (1u << 24) - 1; double* dCells; CK(cudaMalloc(&dCells, sizeof(double) * (cellMask + 1ull)));
+  const unsigned long long capTruth = 1ull << 26; int4* dTruth; CK(cudaMalloc(&dTruth, sizeof(int4) * capTruth));
+  unsigned long long *dCounts, *dNTruth, *dNOrd; CK(cudaMalloc(&dCounts, 8 * cCounts)); CK(cudaMalloc(&dNTruth, 8)); CK(cudaMalloc(&dNOrd, 8));
+  unsigned* dCtl; CK(cudaMalloc(&dCtl, 64));  // 0 ne, 1 ng, 2 lost, 3/4 spills (64 bit), 5 nextRoot, 6 nover
+  Ctx c{dTb, dGeo, dCells, cellMask, nullptr, dNOrd, 0, dTruth, dNTruth, capTruth, dCounts, 0};
+  std::vector<double> ms; std::vector<unsigned long long> counts(cCounts);
+  unsigned lost = 0; unsigned long long spills = 0, truthN = 0; double cellSum = 0; long launches = 0;
+  auto reset = [&]() { CK(cudaMemset(dCounts, 0, 8 * cCounts)); CK(cudaMemset(dNTruth, 0, 8)); CK(cudaMemset(dCtl, 0, 64)); CK(cudaMemset(dCells, 0, sizeof(double) * (cellMask + 1ull))); };
+  cudaEvent_t a, b; CK(cudaEventCreate(&a)); CK(cudaEventCreate(&b));
+  if (stepsMode) {
+    Track *dE, *dG; CK(cudaMalloc(&dE, sizeof(Track) * std::max<size_t>(1, stepsE.size()))); CK(cudaMalloc(&dG, sizeof(Track) * std::max<size_t>(1, stepsG.size())));
+    CK(cudaMemcpy(dE, stepsE.data(), sizeof(Track) * stepsE.size(), cudaMemcpyHostToDevice)); CK(cudaMemcpy(dG, stepsG.data(), sizeof(Track) * stepsG.size(), cudaMemcpyHostToDevice));
+    for (int r = 0; r < o.repeat + 1; ++r) {
+      reset(); CK(cudaEventRecord(a));
+      if (stepsE.size()) kSteps<0><<<(stepsE.size() + 127) / 128, 128>>>(c, dE, int(stepsE.size()));
+      if (stepsG.size()) kSteps<1><<<(stepsG.size() + 127) / 128, 128>>>(c, dG, int(stepsG.size()));
+      CK(cudaEventRecord(b)); CK(cudaEventSynchronize(b)); CK(cudaGetLastError());
+      float t; CK(cudaEventElapsedTime(&t, a, b)); if (r) ms.push_back(t);  // the first run warms up
+    }
+  } else if (o.design == "queue") {
+    const size_t cap = roots.size() * 4 + (1u << 22);
+    Track *q[2][2]; for (auto& x : q) for (auto& y : x) CK(cudaMalloc(&y, sizeof(Track) * cap));  // [type e/g][cur/next]
+    unsigned *dKey[2], *dIdx[2]; for (int k = 0; k < 2; ++k) { CK(cudaMalloc(&dKey[k], 4 * cap)); CK(cudaMalloc(&dIdx[k], 4 * cap)); }
+    void* tmp = nullptr; size_t tmpB = 0; cub::DeviceRadixSort::SortPairs(tmp, tmpB, dKey[0], dKey[1], dIdx[0], dIdx[1], int(cap)); CK(cudaMalloc(&tmp, tmpB));
+    std::vector<Track> re, rg; for (auto& t : roots) (t.pdg == 22 ? rg : re).push_back(t);
+    for (int r = 0; r < o.repeat + 1; ++r) {
+      reset();
+      CK(cudaMemcpy(q[0][0], re.data(), sizeof(Track) * re.size(), cudaMemcpyHostToDevice));
+      CK(cudaMemcpy(q[1][0], rg.data(), sizeof(Track) * rg.size(), cudaMemcpyHostToDevice));
+      unsigned n[2] = {unsigned(re.size()), unsigned(rg.size())}; int cur = 0; long it = 0;
+      CK(cudaDeviceSynchronize()); CK(cudaEventRecord(a));
+      while (n[0] + n[1]) {
+        CK(cudaMemsetAsync(dCtl, 0, 8));
+        if (o.sort && it % o.sort == 0) for (int ty = 0; ty < 2; ++ty) if (n[ty] > 1024) {
+          kSortKeys<<<(n[ty] + 255) / 256, 256>>>(q[ty][cur], n[ty], dGeo, dKey[0], dIdx[0]);
+          cub::DeviceRadixSort::SortPairs(tmp, tmpB, dKey[0], dKey[1], dIdx[0], dIdx[1], int(n[ty]), 0, 13);
+          kGather<<<(n[ty] + 255) / 256, 256>>>(q[ty][cur], q[ty][1 - cur], dIdx[1], n[ty]);
+          std::swap(q[ty][cur], q[ty][1 - cur]);
+        }
+        PushQ push{q[0][1 - cur], q[1][1 - cur], dCtl + 0, dCtl + 1, unsigned(cap), dCtl + 2};
+        if (n[0]) kQueue<0><<<(n[0] + 127) / 128, 128>>>(c, q[0][cur], n[0], push, o.K);
+        if (n[1]) kQueue<1><<<(n[1] + 127) / 128, 128>>>(c, q[1][cur], n[1], push, o.K);
+        launches += (n[0] > 0) + (n[1] > 0);
+        CK(cudaMemcpy(n, dCtl, 8, cudaMemcpyDeviceToHost));
+        n[0] = std::min<unsigned>(n[0], cap); n[1] = std::min<unsigned>(n[1], cap);
+        for (int ty = 0; ty < 2; ++ty) std::swap(q[ty][0], q[ty][1]);
+        cur = 0; ++it;
+      }
+      CK(cudaEventRecord(b)); CK(cudaEventSynchronize(b)); CK(cudaGetLastError());
+      float t; CK(cudaEventElapsedTime(&t, a, b)); if (r) ms.push_back(t);
+    }
+    launches /= (o.repeat + 1);
+  } else {
+    const int fill = o.design == "warpfill", C = 1024;
+    int perSm = 0; CK(cudaOccupancyMaxActiveBlocksPerMultiprocessor(&perSm, kWarp, 32 * kWpb, 0));
+    const int blocks = std::max(1, perSm) * prop.multiProcessorCount;
+    Track *dStacks, *dRoots, *dOver; const unsigned capOver = 1u << 22;
+    CK(cudaMalloc(&dStacks, sizeof(Track) * size_t(blocks) * kWpb * C)); CK(cudaMalloc(&dOver, sizeof(Track) * capOver));
+    CK(cudaMalloc(&dRoots, sizeof(Track) * std::max<size_t>(capOver, roots.size())));
+    std::vector<Track> rs = roots; std::stable_sort(rs.begin(), rs.end(), [](const Track& x, const Track& y) { return x.e > y.e; });  // large showers first
+    std::fprintf(stderr, "warp design: %d blocks of %d warps (%d per SM)\n", blocks, kWpb, perSm);
+    for (int r = 0; r < o.repeat + 1; ++r) {
+      reset(); CK(cudaMemcpy(dRoots, rs.data(), sizeof(Track) * rs.size(), cudaMemcpyHostToDevice));
+      unsigned n = unsigned(rs.size());
+      CK(cudaDeviceSynchronize()); CK(cudaEventRecord(a));
+      while (n) {
+        CK(cudaMemsetAsync(dCtl + 5, 0, 8));
+        kWarp<<<blocks, 32 * kWpb>>>(c, dRoots, n, dCtl + 5, dStacks, C, dOver, dCtl + 6, capOver, dCtl + 2, fill);
+        ++launches;
+        CK(cudaMemcpy(&n, dCtl + 6, 4, cudaMemcpyDeviceToHost)); n = std::min(n, capOver);
+        if (n) CK(cudaMemcpy(dRoots, dOver, sizeof(Track) * n, cudaMemcpyDeviceToDevice));
+      }
+      CK(cudaEventRecord(b)); CK(cudaEventSynchronize(b)); CK(cudaGetLastError());
+      float t; CK(cudaEventElapsedTime(&t, a, b)); if (r) ms.push_back(t);
+    }
+    launches /= (o.repeat + 1);
+  }
+  CK(cudaMemcpy(counts.data(), dCounts, 8 * cCounts, cudaMemcpyDeviceToHost));
+  unsigned ctl[16]; CK(cudaMemcpy(ctl, dCtl, 64, cudaMemcpyDeviceToHost)); lost = ctl[2]; spills = counts[cSpills];
+  CK(cudaMemcpy(&truthN, dNTruth, 8, cudaMemcpyDeviceToHost));
+  { std::vector<double> cells(cellMask + 1ull); CK(cudaMemcpy(cells.data(), dCells, sizeof(double) * cells.size(), cudaMemcpyDeviceToHost)); for (double x : cells) cellSum += x; }
+  std::sort(ms.begin(), ms.end()); const double med = ms[ms.size() / 2];
+  const unsigned long long steps = counts[cStepsE] + counts[cStepsG];
+  const char* lim[kLimits] = {"ioni", "brem", "annih", "stepfn", "msc", "user", "range", "geom", "phot", "compt", "conv", "rayl", "late"};
+  std::string js = "{\n";
+  char buf[512];
+  auto add = [&](const char* k, double v, const char* f = "%.6g") { char nb[600]; std::snprintf(nb, sizeof nb, "  \"%s\": ", k); js += nb; std::snprintf(nb, sizeof nb, f, v); js += nb; js += ",\n"; };
+  js += "  \"device\": \"" + std::string(prop.name) + "\",\n  \"mode\": \"" + o.mode + "\",\n  \"design\": \"" + (stepsMode ? std::string("steps") : o.design) + "\",\n";
+  add("events", events, "%.0f"); add("K", o.K, "%.0f"); add("sort_every", o.sort, "%.0f"); add("repeats", double(ms.size()), "%.0f");
+  add("recorded_steps", recSteps, "%.0f"); add("recorded_sensitive_edep_MeV", recEdepSens);
+  add("inputs", double(stepsMode ? stepsE.size() + stepsG.size() : roots.size()), "%.0f"); add("unplaced_inputs", unplaced, "%.0f"); add("reentries_skipped", reentries, "%.0f");
+  for (int k = 0; k < 5; ++k) { std::snprintf(buf, sizeof buf, "track_kind_%d", k); add(buf, kinds[k], "%.0f"); }
+  add("ms_median", med); add("ms_min", ms.front()); add("ms_max", ms.back());
+  add("steps_e", counts[cStepsE], "%.0f"); add("steps_gamma", counts[cStepsG], "%.0f"); add("planes_walked", counts[cPlanes], "%.0f");
+  add("secondaries_e", counts[cSecE], "%.0f"); add("secondaries_gamma", counts[cSecG], "%.0f"); add("dropped", counts[cDropped], "%.0f");
+  add("left_stacks", counts[cLeft], "%.0f"); add("late", counts[cLate], "%.0f"); add("stopped", counts[cStopped], "%.0f"); add("draws", counts[cDraws], "%.0f"); add("capped", counts[cCapped], "%.0f");
+  for (int k = 0; k < kLimits; ++k) { std::snprintf(buf, sizeof buf, "limit_%s", lim[k]); add(buf, counts[k], "%.0f"); }
+  add("truth_records", double(truthN), "%.0f"); add("lost_tracks", lost, "%.0f"); add("spills", double(spills), "%.0f"); add("launches", double(launches), "%.0f");
+  add("scored_edep_MeV", cellSum); add("deposited_MeV", counts[cEdep] * 1e-6); add("left_or_cut_MeV", counts[cEout] * 1e-6);
+  { double e0 = 0, me = 0; for (auto& t : roots) { e0 += t.e; if (t.pdg == -11) me += 2 * kMe; } add("root_energy_MeV", e0); add("root_energy_plus_positron_mass_MeV", e0 + me); }
+  add("steps_per_s", steps / (med * 1e-3));
+  add("gpu_ms_per_event", med / events);
+  js += "  \"node_ms_per_event_4gpu\": "; std::snprintf(buf, sizeof buf, "%.6g\n}\n", med / events / 4.0); js += buf;
+  std::fputs(js.c_str(), stdout);
+  if (!o.json.empty()) { FILE* f = std::fopen(o.json.c_str(), "w"); if (f) { std::fputs(js.c_str(), f); std::fclose(f); } }
+  return lost ? 3 : 0;
+}

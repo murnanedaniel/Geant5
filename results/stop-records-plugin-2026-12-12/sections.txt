@@ -1,0 +1,33 @@
+objects only in merged: none
+objects only in main: none
+Geant5BenchPlugin.cpp.o object DIFFERENT
+Geant5CaloTruth.cpp.o object DIFFERENT
+Geant5Cells.cpp.o object DIFFERENT
+Geant5DropCensus.cpp.o object DIFFERENT
+Geant5ElectronManager.cpp.o object DIFFERENT
+Geant5EmBank.cpp.o object DIFFERENT
+Geant5EmSettings.cpp.o object DIFFERENT
+Geant5FieldCensus.cpp.o object DIFFERENT
+Geant5HitRecord.cpp.o object DIFFERENT
+Geant5NullField.cpp.o object DIFFERENT
+Geant5RangeCensus.cpp.o object DIFFERENT
+Geant5Readout.cpp.o object DIFFERENT
+Geant5SlabTrace.cpp.o object DIFFERENT
+Geant5SlabWalk.cpp.o object DIFFERENT
+Geant5StepDump.cpp.o object DIFFERENT
+Geant5StepRecord.cpp.o object DIFFERENT
+Geant5Telemetry.cpp.o object DIFFERENT
+Geant5UniformField.cpp.o object DIFFERENT
+Geant5Window.cpp.o object DIFFERENT
+Geant5ZeroFieldDriver.cpp.o object DIFFERENT
+Geant5ZeroFieldStudy.cpp.o object DIFFERENT
+libGeant5Bench.so .text same
+libGeant5Bench.so .rodata same
+libGeant5Bench.so .data.rel.ro same
+libGeant5Bench.so .data same
+libGeant5Bench.so .eh_frame same
+libGeant5Bench.so .init_array same
+libGeant5Bench.so .dynsym same
+libGeant5Bench.so .dynstr same
+library whole file same
+objects or sections that differ: 21

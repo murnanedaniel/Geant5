@@ -1,0 +1,38 @@
+samples 2201988, unassigned 4.2%
+navigation                    26.23%
+scoring                        0.74%
+truth                          0.58%
+output                         0.31%
+hadronic physics              32.37%
+electromagnetic physics        8.54%
+stepping and tracking core    16.55%
+random numbers                 2.87%
+math library                   4.15%
+allocator and libc             3.41%
+unassigned                     4.24%
+largest unassigned symbols:
+   1.127%  libG4particles.so  [.] G4Proton::Definition()
+   0.309%  ld-linux-x86-64.so.2  [.] __tls_get_addr
+   0.283%  libG4processes.so  [.] G4VEmissionProbability::IntegrateProbability(double, double, double)
+   0.178%  libG4processes.so  [.] G4Exp(double)
+   0.167%  libG4processes.so  [.] G4Log(double)
+   0.157%  libG4particles.so  [.] G4Electron::Electron()
+   0.153%  libG4global.so  [.] G4Pow::powN(double, int) const
+   0.146%  libG4processes.so  [.] G4PiData::ReactionXSection(double)
+   0.133%  libG4particles.so  [.] G4Electron::Definition()
+   0.119%  libG4particles.so  [.] G4Gamma::Definition()
+   0.097%  libG4processes.so  [.] G4PiData::TotalXSection(double)
+   0.080%  libG4processes.so  [.] G4Fancy3DNucleus::ChoosePositions()
+   0.080%  libDDCore.so.1.32  [.] dd4hep::ObjectExtensions::extension(unsigned long long, bool) const
+   0.078%  libG4processes.so  [.] G4CollisionOutput::reset()
+   0.069%  libG4global.so  [.] G4Pow::A13(double) const
+   0.068%  libDDCore.so.1.32  [.] dd4hep::OverlayedField::magneticField(ROOT::Math::DisplacementVector3D<ROOT::Math::Cartesian3D<double>, ROOT::Math::DefaultCoordinateSystemTag> const&, double*) const
+   0.068%  libG4global.so  [.] G4Pow::GetInstance()
+   0.063%  libG4global.so  [.] aCountedObjectAllocator()
+   0.058%  libG4particles.so  [.] G4Positron::Definition()
+   0.053%  libG4particles.so  [.] G4PionZero::Definition()
+   0.037%  libDDG4.so.1.32  [.] dd4hep::sim::Geant4Field::GetFieldValue(double const*, double*) const
+   0.036%  libG4particles.so  [.] pDynamicParticleAllocator()
+   0.034%  libDDG4.so.1.32  [.] std::_Rb_tree<dd4hep::Handle<dd4hep::NamedObject>, dd4hep::Handle<dd4hep::NamedObject>, std::_Identity<dd4hep::Handle<dd4hep::NamedObject> >, std::less<dd4hep::Handle<dd4hep::NamedObject> >, std::allocator<dd4hep::Handle<dd4hep::NamedObject> > >::_M_erase(std::_Rb_tree_node<dd4hep::Handle<dd4hep::NamedObject> >*)
+   0.028%  libG4track.so  [.] aTrackAllocator()
+   0.025%  libDDCore.so.1.32  [.] dd4hep::detail::hash64(void const*, unsigned long)

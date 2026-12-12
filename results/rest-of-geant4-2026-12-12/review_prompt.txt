@@ -1,0 +1,711 @@
+Review PR 138 of murnanedaniel/Geant5 (read-only): a measurement of the Geant4 pass without calorimeter EM. Check:
+1. Do the numbers on the page follow from the result files below (pool JSONs, costmap totals, perf parts)? Recompute the table rows.
+2. Is the explanation of the missed prediction (EM outside the calorimeters and work outside stepping fall with the showers) supported, and sized to the evidence?
+3. Are the checks in rest_node.sh enough to trust X (the bank covering the six regions, no calorimeter EM steps)? Any way X could be fast for a wrong reason?
+4. Is the perf symbol grouping in rest_parts.py sound for the parts named?
+5. Is the conclusion for a GPU transport plan sized to the evidence?
+End with one line: publish as is, publish after changes, or do not publish.
+
+=== Page ===
+# The rest of Geant4: the pass without calorimeter EM
+
+Work package 5, 2026-12-12. Question: how much CPU time does the Geant4 pass take when calorimeter e-, e+ and photons are not
+tracked, and where does it go? A GPU transport plan for calorimeter EM ([GPU step ceiling](gpu_step_ceiling.md)) leaves this
+time on the host, so it sets the floor of any such plan. Approved by the project lead with 1.5 node-hours from the moonshot
+budget.
+
+State: measured. The prediction below was committed before the job (cd0e9e5). Job 63064978, two CPU nodes in the regular
+queue, 47 minutes. Results in `results/rest-of-geant4-2026-12-12/`.
+
+Result: without calorimeter EM, the Geant4 pass takes 25.5 node-ms per event. The prediction was 39, with a range of 35 to 44. The
+prediction was wrong because it held the rest of the event fixed. It is not: calorimeter showers also make the EM particles
+that leave the calorimeters, and most of the work outside stepping. The calorimeter hadronic part is 15.0 node-ms, as
+predicted.
+
+## Method
+
+The build and settings are those of the official figure ([drop profile](drop_profile.md), job 63025170):
+
+| Setting | Value |
+|---|---|
+| Build | pgo3 |
+| Options | the drop (`deep_*=0.3`), slab walk, lean electron manager, time limit and readout window, constant field, events handed out one at a time |
+| Layout | 16 processes x 16 threads |
+| Events | every process the same 1,024 golden events, seed 3001 |
+ The benchmark plugin is
+built from this checkout with the stored profile of that build, so it has the region fix of PR 128.
+
+| Pass | What | Node |
+|---|---|---|
+| O | the official options, 1,024 events per process | both |
+| X | the same with `--em-stop calo`: calorimeter e-, e+ and photons are banked when made or when they enter, and not tracked; no bank files are written | both |
+| P | X with 128 events per process under perf (cycles:u, 199 Hz, no call stacks), self time by symbol in the event loop | 0 |
+| C | the step profiler (`bench.py costmap`, 64 profiled and 64 plain one-thread workers, 4 events each) with the options of X | 1 |
+
+Node 0 runs O, X, P and node 1 runs X, O, C, so the two timed pools run in both orders. The job is
+`bench/jobs/rest.sbatch` and `bench/jobs/rest_node.sh`.
+
+Checks before a number is used, in every pool: every worker ends with code 0; the drop is on with its limits in every worker;
+the libraries are those of the build. In X and P, every worker's bank resolves the six calorimeter regions (four calorimeter
+regions and the two absorber regions) and any bank summary that is printed has six regions and `found_inside=0`. Threaded workers do not print it, because their
+stacking actions are not destroyed at exit. In C, `bench/gate/em_stop_plates.py` checks the one-thread profiled workers: no
+calorimeter EM step, the six regions, and a summary with `found_inside=0`.
+
+The split of X:
+
+| Part | Source |
+|---|---|
+| Calorimeter hadronic: steps of hadrons and their non-EM products in the ECal and HCal | step profiler, share of the event cycle |
+| EM and other particles outside the calorimeters | step profiler |
+| Event work outside stepping (truth, output, event set-up) | step profiler: event cycle minus stepping |
+| Navigation, scoring, truth, output, hadronic and EM physics, the stepping core, random numbers, libm, allocator | perf self time by symbol, grouped by `bench/telemetry/rest_parts.py` |
+| Start-up, idle and wait | pool timing |
+
+The symbol groups were written before the run. Their unassigned share is reported, and above 15% the perf split is marked
+incomplete. Profiler shares are applied to the work of X (node time minus start-up, idle and wait).
+
+## Prediction
+
+Written before submitting. The shares come from the cost map of the official build (job 63045412), the work from the
+[drop profile](drop_profile.md):
+
+| Official build | Value |
+|---|---|
+| Calorimeter EM, share of the event cycle | 55.6% |
+| Calorimeter non-EM | 19.5% |
+| EM outside the calorimeters | 12.3% |
+| Other particles outside the calorimeters | 2.9% |
+| Event cycle outside stepping | 9.7% |
+| Work of the event loop | 79.85 node-ms |
+| Rest of the node time | 3.8 node-ms |
+
+Removing the calorimeter EM share from the work gives:
+
+| Node-ms per event | Prediction | Range |
+|---|---|---|
+| O, node time | 83.6 | 82 to 85.3 (2%) |
+| X, node time | 39 | 35 to 44 |
+| Calorimeter hadronic | 15.5 | 12 to 19 |
+| EM outside the calorimeters | 10 | 7 to 12 |
+| Other particles outside the calorimeters | 2.3 | 1.5 to 3.5 |
+| Event work outside stepping | 8 | 5 to 10 |
+| Start-up, idle and wait | 4 | 3 to 5 |
+| Navigation, all particles (perf) | 11 | 8 to 14 |
+
+The bank's own cost (about 73,000 banked particles per event) is expected below 1 node-ms. If X is far above 39, the time
+that calorimeter EM takes is smaller than the cost map gives, or banking costs more than expected; the profiler pass C
+separates the two.
+
+## Results
+
+All pools ended with every worker at code 0, and every check of the method passed:
+
+- the drop on with its limits in every worker;
+- the libraries of the build;
+- single events per batch;
+- in X and P, the six regions resolved in every worker;
+- in C, no calorimeter EM step in the four profiled workers checked, with the six regions and `found_inside=0`.
+
+| Node-ms per event | Node 0 | Node 1 | Mean | Prediction |
+|---|---|---|---|---|
+| O, node time | 85.3 | 85.4 | 85.3 | 83.6 (82 to 85.3) |
+| X, node time | 25.4 | 25.6 | 25.5 | 39 (35 to 44) |
+| X, steady event loop | 23.0 | 23.3 | 23.1 | |
+
+O ran 2.0% above 83.6, at the edge of its range, on both nodes and in both orders. It uses the plugin rebuilt from this
+checkout. X is 0.30 of O on both nodes.
+
+### Where the time of X goes
+
+Shares of the one-thread event cycle from the step profiler (pass C), applied to the steady event loop of X (23.1 node-ms). The
+official cost map (job 63045412) is given for comparison, per event in one-thread CPU seconds, so that the parts can be
+compared directly:
+
+| Part | Share of X's cycle | Node-ms per event in X | Prediction | One-thread s per event, official | One-thread s per event, X |
+|---|---|---|---|---|---|
+| Calorimeter hadronic: hadrons and their non-EM products in the ECal and HCal | 65.0% | 15.0 | 15.5 (12 to 19) | 2.36 | 2.29 |
+| EM particles outside the calorimeters | 20.4% | 4.7 | 10 (7 to 12) | 1.49 | 0.72 |
+| Other particles outside the calorimeters | 10.0% | 2.3 | 2.3 (1.5 to 3.5) | 0.35 | 0.35 |
+| Event work outside stepping | 4.6% | 1.1 | 8 (5 to 10) | 1.18 | 0.16 |
+| Start-up, idle and wait (node time minus steady loop) | | 2.4 | 4 (3 to 5) | | |
+| Calorimeter EM | 0% | 0 | 0 | 6.74 | 0 |
+
+The calorimeter hadronic part and the other particles outside the calorimeters did not change when calorimeter EM was removed.
+Two parts fell:
+
+- EM particles outside the calorimeters fell by half. The missing half are most likely EM particles that calorimeter showers
+  send back into the tracker and the world volume. The step profiler does not record where a particle was made, so this is
+  not shown directly.
+- Event work outside stepping fell by 86%. The bank removes the calorimeter EM hits, their contributions and their truth
+  records. That work stays with calorimeter EM in any transport plan.
+
+So the cost of calorimeter EM showers, everything they cause included, is O minus X: 59.8 node-ms per event, 70% of the node
+time. The 46.5 node-ms of the step profiler counts only their own steps.
+
+Profiler shares come from one-thread workers and are applied to a 16 x 16 pool, where memory and threads are shared. The steps
+per event fell from 4.80 M to 0.60 M. The peak memory of the node halved, from 75 to 38 GB.
+
+### By code, from perf
+
+Self time by symbol in the event loop of pass P (2.20 M samples, 128 events per process), grouped by `bench/telemetry/rest_parts.py`.
+4.2% of the samples are in no group, below the 15% limit. Shares applied to the steady loop of X:
+
+| Part | Share of samples | Node-ms per event |
+|---|---|---|
+| Hadronic physics | 32.4% | 7.5 |
+| Navigation (geometry, transportation, field propagation, slab walk) | 26.2% | 6.1 |
+| Stepping and tracking core | 16.6% | 3.8 |
+| Electromagnetic physics (outside the calorimeters, and ionisation of hadrons) | 8.5% | 2.0 |
+| Math library | 4.2% | 1.0 |
+| Allocator and libc | 3.4% | 0.8 |
+| Random numbers | 2.9% | 0.7 |
+| Scoring | 0.7% | 0.2 |
+| Truth | 0.6% | 0.1 |
+| Output | 0.3% | 0.1 |
+| Unassigned | 4.2% | 1.0 |
+
+Navigation is 6.1 node-ms, below the predicted 8 to 14, because the whole of X is smaller than predicted. Its share of 26% is
+inside the range of shares that the prediction implied, 21% to 36%. The largest unassigned symbol is `G4Proton::Definition()`
+(1.1%), a particle-table lookup called from hadronic code.
+
+### What this means for a GPU transport plan
+
+If calorimeter EM went to GPUs, its steps, hits and truth go with it. The host would keep about 25.5 node-ms per event, plus
+the cost of handing particles over and taking hits back. That is above the 8 node-ms target of the moonshot even with GPU time
+free. The calorimeter hadronic part alone, 15.0 node-ms, is above it too. A plan for 8 node-ms would also have to move or cut
+calorimeter hadronic transport, and its navigation and hadronic physics.
+
+## Budget
+
+Two CPU nodes in the regular queue for at most 1 hour, about 1.5 node-hours:
+
+| Pass | Minutes per node |
+|---|---|
+| O | 23 |
+| X | 11 |
+| P or C | 3 to 5 |
+| plugin build and checks | about 5 |
+
+=== PR body ===
+The Geant4 pass with calorimeter e-, e+ and photons removed (fixed `--em-stop calo`, official drop settings), at the official 16 x 16 layout, split by part. Page: docs/benchmarks/rest_of_geant4.md. Job 63064978, two CPU nodes, 47 minutes. The prediction was committed before the job (cd0e9e5).
+
+| Node-ms per event | Measured | Prediction |
+|---|---|---|
+| Official options (O) | 85.3 | 83.6 (82 to 85.3) |
+| Without calorimeter EM (X) | 25.5 | 39 (35 to 44) |
+| Calorimeter hadronic, in X | 15.0 | 15.5 (12 to 19) |
+| EM outside the calorimeters, in X | 4.7 | 10 (7 to 12) |
+| Other particles outside the calorimeters, in X | 2.3 | 2.3 |
+| Event work outside stepping, in X | 1.1 | 8 (5 to 10) |
+| Start-up, idle and wait, in X | 2.4 | 4 |
+| Navigation, by perf, in X | 6.1 | 8 to 14 |
+
+X is below the predicted range. The prediction held the rest of the event fixed, but calorimeter showers also cause half the EM steps outside the calorimeters and most of the work outside stepping (hits, contributions, truth). So the showers with what they cause cost 59.8 node-ms per event, 70% of the node time. The calorimeter hadronic part is 15.0 node-ms, above the 8 node-ms target on its own.
+
+Checks, all passed:
+- every worker ended with code 0;
+- the drop was on with its limits;
+- the libraries were those of the build;
+- every batch was a single event;
+- the six calorimeter regions were resolved in every worker of X;
+- no calorimeter EM step was found by `em_stop_plates.py` in the profiled workers.
+
+perf left 4.2% of samples unassigned.
+
+Contents: bench/jobs/rest_node.sh and rest.sbatch, bench/telemetry/rest_parts.py, the page, results/rest-of-geant4-2026-12-12.
+
+Node-hours: about 1.6 (two nodes for 47 minutes), from the moonshot budget.
+=== rest_node.sh ===
+#!/usr/bin/env bash
+# One CPU node: the Geant4 pass without calorimeter e-, e+ and photons (docs/benchmarks/rest_of_geant4.md).
+#   rest_node.sh <result dir>
+# Build: the official one (R_TAR with its DD4hep, as in the drop pools of job 63025170), and the benchmark plugin of this
+# checkout built with the stored profile of that build (R_PROFILE), so that the plugin has the em-stop fix of PR 128.
+# Pools at R_PROCS x R_THREADS, every process the same R_EVENTS golden events, seed 3001, events handed out one at a time:
+#   O     the official options with the drop (deep_*=0.3)
+#   X     the same with --em-stop calo: calorimeter e-, e+ and photons are banked when made or when they enter, and not tracked
+#   P     X again with R_PERF_EVENTS events under perf (cycles:u, no call stacks): self time by symbol in the event loop
+#   C     the step profiler (bench.py costmap) with the options of X: time by subdetector, particle and process
+# R_ORDER: the order of the passes (default "O X P C").
+set -uo pipefail
+res="${1:?result dir}"; here="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"; mkdir -p "$res" "${G5_SCRATCH:?}"; res="$(cd "$res" && pwd)"
+unset G5_PLUGIN_PATH G5_PRELOAD G5_STEERING_ARGS; export G5_REPO_DIR="$here"; source "$here/bench/jobs/node_setup.sh"
+[ -z "${R_G4DATA:-}" ] || export G5_G4DATA="$R_G4DATA"
+I="${R_INSTALL:-/tmp/g5install}" B="${R_BUILD:-/tmp/g5build}"; mkdir -p "$I" "$B"
+scr="$(mktemp -d "${R_TMP:-/tmp}/g5rest.XXXXXX")"; trap 'rm -rf "${scr:?}"' EXIT
+procs="${R_PROCS:-16}" thr="${R_THREADS:-16}" n="${R_EVENTS:-1024}" np="${R_PERF_EVENTS:-128}" freq="${R_FREQ:-199}"
+stop() { stamp "STOPPED: $*"; exit 1; }
+tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
+official=(--slab-walk both --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on
+          --late-limit 25.5 --readout-window 25 --steering-arg=--late-finish --steering-arg=hit
+          --steering-arg=--constant-field --steering-arg=on --steering-arg=--ui "--steering-arg=/run/eventModulo~1"
+          --steering-arg=--em-settings --steering-arg=deep_eb=0.3,deep_ee=0.3,deep_hb=0.3,deep_he=0.3)
+emstop=(--steering-arg=--em-stop --steering-arg=calo)
+limits='G5_EM_DROP any_MeV=0,0,0,0 deep_MeV=0.3,0.3,0.3,0.3 factor=1 on=1'
+{ git -C "$here" rev-parse HEAD; git -C "$here" status --short; hostname; echo "procs=$procs threads=$thr events=$n perf_events=$np freq=$freq"; perf version; } > "$res/code_$(hostname).txt"
+sha256sum "${R_TAR:?}" "${R_PROFILE:?}" "$G5_INPUT" > "$res/inputs_$(hostname).sha256"
+
+# --- build
+b="$(tar -tf "$R_TAR" | cut -d/ -f1 | sort -u | sed -n 's/-g4$//p')"; [ -n "$b" ] || stop "no Geant4 in $R_TAR"
+[ -d "$I/$b-g4" ] || tar -xf "$R_TAR" -C "$I" || stop "unpacking $R_TAR"
+pre="$(ls "$I/$b-g4"/lib/libG4*.so | paste -sd:):$tbb"
+rm -rf "${B:?}/$b-plugin" && tar -xf "$R_PROFILE" -C "$B" "$b-plugin" || stop "profile of the plugin"
+common="-march=x86-64 -mtune=generic -fno-semantic-interposition -fvisibility-inlines-hidden -fno-plt"   # retrain_node.sh
+( unset G5_G4_PREFIX G5_DD4HEP_PREFIX G5_PRELOAD G5_PLUGIN_PATH
+  export G5_CXX_FLAGS="$common -fprofile-use -fprofile-correction -Wmissing-profile -Wno-error=coverage-mismatch" G5_LD_FLAGS="-Wl,-Bsymbolic-functions" \
+         G5_CMAKE_EXTRA="-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON" G5_PLUGIN_BUILD_DIR="$B/$b-plugin"
+  inimage "$here/bench/plugin/build.sh" "$scr/plugin" ) > "$res/build_plugin_$(hostname).log" 2>&1 || stop "plugin"
+stamp "plugin built: $(grep -o "[^/ ]*\.gcda[^ ]* profile count data file not found" "$res/build_plugin_$(hostname).log" | sort -u | wc -l) objects without a profile, $(grep -c "coverage-mismatch\]" "$res/build_plugin_$(hostname).log") mismatch warnings"
+sha256sum "$scr/plugin/libGeant5Bench.so" >> "$res/inputs_$(hostname).sha256"
+
+checks() { # checks <tag> <em-stop yes|no>
+    local t="$1" stopped="$2" w ok on
+    (cd "$scr/$t" && grep -HE "G5_(WINDOW|READOUT|SLAB_WALK [gn].*tracks|ELECTRON_MANAGER|ZERO_FIELD|CONSTANT_FIELD|LIBS|DDSIM_DONE|EM_DROP|EM_SETTINGS|EM_BANK)" w*/log.txt) | cut -c1-400 > "$res/logs_$t.txt"
+    w="$(ls -d "$scr/$t"/w*/ | wc -l)"
+    ok="$(grep -c "G5_DDSIM_DONE rc=0" "$res/logs_$t.txt")"; [ "$ok" = "$w" ] || stop "$t: $ok of $w workers ended well"
+    on="$(grep -cE "G5_EM_SETTINGS stopped_when_made=[1-9]" "$res/logs_$t.txt")"; [ "$on" = "$w" ] || stop "$t: the drop was on in $on of $w workers"
+    [ "$(grep -cF "$limits" "$res/logs_$t.txt")" = "$w" ] || stop "$t: other drop limits"
+    [ "$(grep -c "G5_LIBS geant4=$I/$b-g4/lib" "$res/logs_$t.txt")" = "$w" ] || stop "$t: other libraries"
+    if [ "$stopped" = yes ]; then
+        [ "$(grep -c "G5_EM_BANK resolved_regions=ECalBarrelRegion,ECalEndcapRegion,HCalBarrelRegion,HCalEndcapRegion,G5AbsorberECal,G5AbsorberHCal$" "$res/logs_$t.txt")" = "$w" ] || stop "$t: the bank did not resolve the six regions in every worker"
+        ! grep -E "G5_EM_BANK regions=" "$res/logs_$t.txt" | grep -vqE "regions=6 .*found_inside=0 " || stop "$t: a bank summary with other regions or found_inside"
+        # The summary is printed when the stacking action is destroyed, which threaded runs do not do at exit. Summaries
+        # that are there must be right; found_inside is checked in the one-thread workers of pass C (em_stop_plates.py).
+    else ! grep -q "G5_EM_BANK" "$res/logs_$t.txt" || stop "$t: the bank was on"; fi
+    stamp "$t: checks passed in $w workers"
+}
+pool() { # pool <tag> <events per process> <em-stop yes|no> [prefix command...] :: [bench.py options]
+    local t="$1" ev="$2" stopped="$3"; shift 3; local prefix=(); while [ "$1" != :: ]; do prefix+=("$1"); shift; done; shift
+    local more=(); [ "$stopped" = yes ] && more=("${emstop[@]}")
+    stamp "pool $t: $procs x $thr x $ev"
+    ( export G5_G4_PREFIX="$I/$b-g4" G5_DD4HEP_PREFIX="$I/$b-dd4hep" G5_PLUGIN_PATH="$scr/plugin" G5_PRELOAD="$pre"
+      "${prefix[@]}" "$here/stack/run_in_image.sh" python3 "$here/bench/bench.py" throughput --input "$G5_INPUT" --result "$res/pool_$t.json" --out-dir "$scr/$t" \
+          --procs "$procs" --threads "$thr" --events-per-proc "$ev" --pin compact --same-events --seed 3001 "${official[@]}" "${more[@]}" "$@" --label "rest of geant4 $t" ) > "$res/pool_$t.log" 2>&1
+    python3 -c 'import json,sys; sys.exit(json.load(open(sys.argv[1]))["pool"]["all_ok"] is not True)' "$res/pool_$t.json" || { tail -qn 5 "$scr/$t"/w*/log.txt | head -30; stop "pool $t failed"; }
+    checks "$t" "$stopped"
+    mkdir -p "$res/workers_$t"; for d in "$scr/$t"/w*/; do cp "$d/bench.json" "$res/workers_$t/$(basename "$d").json"; done
+    # R_DRY=1 (a test with a few events): batches of one event can't be told from the default there, so the check is left out
+    [ -n "${R_DRY:-}" ] || python3 "${R_BATCHES:-$here/bench/gate/event_batches.py}" 1 "$res/workers_$t"/*.json > "$res/batches_$t.txt" 2>&1 || stop "pool $t: $(tail -1 "$res/batches_$t.txt")"
+    stamp "$t $(python3 -c 'import json,sys
+p=json.load(open(sys.argv[1]))["pool"]
+print("node_ms=%.2f loop=%.2f cpu_s=%.4f rss_gb=%.1f" % (3.6e6/p["events_per_node_hour_outer"], p["node_ms_per_event_steady"], p["cpu_s_per_event_loop"], p["peak_sum_worker_rss_gb"]))' "$res/pool_$t.json")"
+    rm -f "$scr/$t"/w*/edm4hep.root
+}
+perfpass() {
+    local mm; for mm in 1024 512 256 128 64; do perf record -e cycles:u -F 17 -m $mm -o "$scr/try.data" -- true > "$scr/try.log" 2>&1 && break; mm=0; done
+    [ "$mm" != 0 ] || { cat "$scr/try.log"; stop "perf does not work here"; }
+    G5_RUN_ARGS="--pid=host --network=host" pool P "$np" yes perf record -e cycles:u -F "$freq" -k CLOCK_MONOTONIC -m "$mm" -o "$scr/perf.data" -- \
+        :: --steering-arg=--dump-maps --steering-arg="$scr/maps.txt"
+    local w; w="$(python3 - "$res/workers_P" <<'EOF'
+import glob, json, sys
+l = [json.load(open(p)) for p in glob.glob(sys.argv[1] + "/w*.json")]
+print("%.6f,%.6f" % (max(d["first_begin_monotonic_s"] for d in l), min(d["last_end_monotonic_s"] for d in l)))
+EOF
+)" || stop "P: no event-loop window"
+    cat "$scr"/maps.txt* 2>/dev/null | sort -u > "$scr/maps_all.txt"
+    inimage bash "$here/bench/telemetry/make_symfs.sh" "$scr/maps_all.txt" "$scr/symfs" > "$res/symfs.txt" 2>&1 || stop "symfs"
+    mkdir -p "$scr/symfs$scr/plugin"; cp "$scr/plugin"/*.so "$scr/symfs$scr/plugin/"
+    perf report -i "$scr/perf.data" --symfs "$scr/symfs" --time "$w" --no-children --sort dso,sym -F overhead,sample,dso,sym --stdio -t $'\t' 2> "$res/perf_report_err.txt" \
+        | grep -v '^#' | grep -v '^$' | gzip > "$res/perf_flat.tsv.gz" || stop "perf report"
+    tail -3 "$res/pool_P.log" > "$res/perf_record_tail.txt"
+    python3 "$here/bench/telemetry/rest_parts.py" "$res/perf_flat.tsv.gz" > "$res/perf_parts.txt" || stop "parts: $(tail -1 "$res/perf_parts.txt")"
+    stamp "P: $(stat -c %s "$scr/perf.data") bytes, window $w; $(head -1 "$res/perf_parts.txt")"
+    rm -f "$scr/perf.data"
+}
+costpass() {
+    ( export G5_G4_PREFIX="$I/$b-g4" G5_DD4HEP_PREFIX="$I/$b-dd4hep" G5_PLUGIN_PATH="$scr/plugin" G5_PRELOAD="$pre"
+      "$here/stack/run_in_image.sh" python3 "$here/bench/bench.py" costmap --result "$res/costmap.json" --out-dir "$scr/C" --procs "${R_COST_PROCS:-64}" \
+          --events-per-proc "${R_COST_EVENTS:-4}" --input "$G5_INPUT" --seed 3001 "${official[@]}" "${emstop[@]}" --label "rest of geant4 costmap" ) > "$res/costmap.log" 2>&1 || stop "costmap: $(tail -3 "$res/costmap.log")"
+    # the profiled workers: no calorimeter EM step, plates and bank as configured
+    local k=0 f log; for f in $(grep -l '"step_profile": true' "$scr/C"/*/bench.json "$scr/C"/*/*/bench.json 2>/dev/null); do
+        log="$(dirname "$f")/log.txt"
+        python3 "$here/bench/gate/em_stop_plates.py" "$f" "$log" --plates yes > "$res/em_stop_check_$k.txt" 2>&1 || stop "costmap: em-stop check failed in $f: $(tail -1 "$res/em_stop_check_$k.txt")"
+        k=$((k + 1)); [ $k -ge 4 ] && break
+    done
+    [ $k -gt 0 ] || stop "costmap: no profiled worker found"
+    stamp "C: em-stop check passed in $k profiled workers; $(python3 "$here/bench/telemetry/rest_parts.py" --costmap "$res/costmap.json" | head -1)"
+}
+
+for p in ${R_ORDER:-O X P C}; do
+    case "$p" in O) pool O "$n" no :: ;; X) pool X "$n" yes :: ;; P) perfpass ;; C) costpass ;; *) stop "unknown pass $p" ;; esac
+done
+stamp "done"
+=== rest.sbatch ===
+#!/usr/bin/env bash
+#SBATCH -J g5-rest-of-geant4
+#SBATCH -A m4958
+#SBATCH -C cpu
+#SBATCH -q regular
+#SBATCH -N 2
+#SBATCH -t 01:00:00
+#SBATCH -o /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu_ceiling/rest-%j.out
+# docs/benchmarks/rest_of_geant4.md: two nodes, the timed pools in opposite order; node 0 adds perf, node 1 the step profiler.
+W=/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/rest_wt
+source $W/bench/jobs/env_perlmutter.sh
+export G5_SCRATCH=/tmp/g5rest_scratch G5_EXTRA_MOUNTS=/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work:/pscratch/sd/d/danieltm/geant5_wp2
+export R_TAR=/pscratch/sd/d/danieltm/geant5_wp2/retrain/build3/pgo3.tar R_PROFILE=/pscratch/sd/d/danieltm/geant5_wp2/retrain/build3/profile-63025169.tar
+R=/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu_ceiling/rest_$SLURM_JOB_ID
+srun -N 2 --ntasks-per-node=1 -c 256 bash -c 'o=("O X P" "X O C"); R_ORDER="${o[$SLURM_PROCID]}" '"$W"'/bench/jobs/rest_node.sh '"$R"'/node$SLURM_PROCID'
+=== rest_parts.py ===
+#!/usr/bin/env python3
+"""Parts of the Geant4 pass without calorimeter EM (docs/benchmarks/rest_of_geant4.md).
+
+  rest_parts.py <perf_flat.tsv.gz>          shares of the event loop by part, from perf self time by symbol
+  rest_parts.py --costmap <costmap.json>    shares of the event cycle by subdetector and particle, from the step profiler
+
+The perf input is `perf report --no-children --sort dso,sym -F overhead,sample,dso,sym -t TAB`. A symbol goes to the
+first part whose pattern matches "dso<TAB>symbol". The patterns were written before the run; the unassigned share is
+printed, and above 15% the split is marked incomplete.
+First line of the output: a one-line summary."""
+import collections
+import gzip
+import json
+import re
+import sys
+
+G4 = r"G4[A-Za-z0-9_]*"
+PARTS = [  # (part, pattern on "dso\tsymbol")
+    ("navigation", r"G4(Navigator|VoxelNavigation|NormalNavigation|ParameterisedNavigation|ReplicaNavigation|RegularNavigation|"
+                   r"VoxelSafety|SafetyHelper|PathFinder|MultiNavigator|Transportation|CoupledTransportation|PropagatorInField|"
+                   r"ChordFinder|MagInt|MagHelix|Mag_UsualEqRhs|EquationOfMotion|FieldTrack|[A-Za-z]*Stepper|[A-Za-z]*Driver|"
+                   r"ClassicalRK4|DormandPrince|CachedMagneticField|UniformMagField|FieldManager|"
+                   r"Box|Tubs|Cons|Trd|Trap|Para|Polyhedra|Polycone|Sphere|Orb|Torus|ExtrudedSolid|GenericTrap|Ellipt[a-z]*|"
+                   r"BooleanSolid|UnionSolid|SubtractionSolid|IntersectionSolid|DisplacedSolid|MultiUnion|VSolid|CSGSolid|"
+                   r"AffineTransform|TouchableHistory|NavigationLevel|NavigationHistory|SmartVoxel|LogicalVolume|"
+                   r"VPhysicalVolume|PVPlacement|PVReplica|ReflectedSolid|VoxelLimits|GeomTools|TransportationManager|"
+                   r"G5SlabWalk)|G5(Slab|Walk)|SlabWalk|TGeo|libG4geometry|Geant5.*Walk"),
+    ("scoring", r"dd4hep::sim::(Geant4Sensitive|Geant4SensDet|Geant4HitCollection|Geant4Calorimeter|Geant4Tracker|Geant4Hits|"
+                r"Geant4VolumeManager|Geant4Mapping|Geant4GeometryInfo)|Geant4Sensitive|Geant4Hit|SensitiveAction|"
+                r"G4(SDManager|VSensitiveDetector|HCofThisEvent|THitsCollection|VHitsCollection|SDStructure|VReadOutGeometry)|"
+                r"dd4hep::(DDSegmentation|Segmentation|CartesianGrid|Polar|BitField|BitFieldElement|VolumeManager|IDDescriptor|"
+                r"detail::VolumeManager)|libDDSegmentation|G5Readout|ReadoutWindow|CaloHit|TrackerHit"),
+    ("truth", r"dd4hep::sim::(Geant4ParticleHandler|Geant4UserParticleHandler|Geant4Particle|Geant4TrackInformation|"
+              r"Geant4MonteCarloTruth|Geant4TrackingAction|Geant4TrackingActionSequence|Geant4StackingAction|"
+              r"Geant4GeneratorAction|Geant4PrimaryHandler|Geant4InputAction|Geant4InteractionMerger|Geant4Vertex)|"
+              r"ParticleHandler|MCParticle|G5(Truth|Particle)"),
+    ("output", r"podio|edm4hep|EDM4hep|Geant4Output|libRIO|libTree|libCore\.so|libNet|libzstd|liblz4|libz\.so|"
+               r"libxxhash|ZSTD|LZ4|R__zip|TBuffer|TBranch|TTree|TBasket|TKey|TFile"),
+    ("hadronic physics", r"G4(Had[A-Za-z]*|Hadron[A-Za-z]*|Cascade[A-Za-z]*|INCL|BinaryCascade|BinaryLight|Precompound|PreCompound|"
+                         r"Evaporation|Fermi[A-Za-z]*|Excitation|Excited|ChipsElastic|ChipsKaon|ChipsProton|Chips[A-Za-z]*|"
+                         r"Diffuse[A-Za-z]*|BGG[A-Za-z]*|Ion[A-Z][A-Za-z]*|CrossSection[A-Za-z]*|ComponentGG[A-Za-z]*|"
+                         r"[A-Za-z]*CrossSection|KineticTrack[A-Za-z]*|Lund[A-Za-z]*|Fragment[A-Za-z]*|Nucle[a-z]*[A-Z]?[A-Za-z]*|"
+                         r"ReactionProduct|Decay[A-Za-z]*|StatMF[A-Za-z]*|GEM[A-Za-z]*|V3DNucleus|Glauber[A-Za-z]*|Level[A-Za-z]*|"
+                         r"PhotonEvaporation|NeutronHP|ParticleHP[A-Za-z]*|HP[A-Z][A-Za-z]*|FTF[A-Za-z]*|QGS[A-Za-z]*|"
+                         r"Parton[A-Za-z]*|String[A-Za-z]*|ExcitedString|Quasi[A-Za-z]*|Elastic[A-Za-z]*|CHIPS[A-Za-z]*|"
+                         r"NeutronCapture|NeutronInelastic|ProtonInelastic|PionPlus|PionMinus|Kaon[A-Za-z]*|Bertini|"
+                         r"ElementaryParticleCollider|IntraNucleiCascader|NucleiModel|InuclE[A-Za-z]*|Inucl[A-Za-z]*|"
+                         r"CascadeInterface|Collider[A-Za-z]*|LorentzConvertor|CascadParticle|CascadSpecialFunctions|CascadeChannel[A-Za-z]*|EquilibriumEvaporator|NonEquilibriumEvaporator|BigBanger|"
+                         r"EvaporationInterface|Pre[A-Z][A-Za-z]*|Neutron[A-Za-z]*|Gamma(Nuclear|Transition)[A-Za-z]*|"
+                         r"Electro(Nuclear|VDNuclear)[A-Za-z]*|ChargeExchange[A-Za-z]*|Coherent[A-Za-z]*)"),
+    ("electromagnetic physics", r"G4(eIoni|eIonisation|MollerBhabha|BetheBloch|Bragg[A-Za-z]*|UrbanMsc|WentzelVI|WentzelOK|"
+                                r"eCoulomb|UniversalFluctuation|LossFluctuation|VEnergyLoss|VEmProcess|VMultipleScattering|"
+                                r"KleinNishina|PEEffect|Livermore[A-Za-z]*|BetheHeitler|SeltzerBerger|eBrem[A-Za-z]*|"
+                                r"eplusAnnihilation|eeToTwoGamma|Gamma[A-Z][A-Za-z]*|LossTable[A-Za-z]*|EmCalculator|hIoni|"
+                                r"MuIoni|MuBrems|MuPair|ePairProduction|hBrems|hPair|Rayleigh|Compton|ICRU[A-Za-z0-9]*|PAI[A-Za-z]*|"
+                                r"ionIoni|ionIonisation|VEmModel|EmModel[A-Za-z]*|EmParameters|VMsc[A-Za-z]*|MscStepLimit|"
+                                r"eMultipleScattering|hMultipleScattering|GoudsmitSaunderson|EmBias[A-Za-z]*|EmCorrections|"
+                                r"EmSaturation|EmDataHandler|EmUtility|EmElementSelector|ElectronIonPair|LindhardSorensen|"
+                                r"PhotoElectric[A-Za-z]*|Conversion[A-Za-z]*|Penelope[A-Za-z]*|CoulombScattering|"
+                                r"eCoulombScattering|SauterGavrila[A-Za-z]*|Polarization[A-Za-z]*|ElectronManager|"
+                                r"Physics(Vector|Table|FreeVector|LogVector|LinearVector|OrderedFreeVector)|"
+                                r"ProductionCuts[A-Za-z]*|MaterialCutsCouple|LossTableManager|EnergyLoss[A-Za-z]*)|"
+                                r"G5(Electron|Lean|Em)[A-Za-z]*|ElectronManager"),
+    ("stepping and tracking core", r"G4(SteppingManager|TrackingManager|Step\b|Step::|StepPoint|Track\b|Track::|StackManager|"
+                                   r"EventManager|ParticleChange[A-Za-z]*|VParticleChange|DynamicParticle|ProcessManager|"
+                                   r"VProcess|VDiscreteProcess|VContinuousDiscreteProcess|VRestDiscreteProcess|"
+                                   r"VRestContinuousDiscreteProcess|SteppingVerbose|UserSteppingAction|TrackStack|SmartTrackStack|"
+                                   r"StackedTrack|TrackStatus|ProcessTable|ProcessVector|ParticleDefinition|ParticleTable|"
+                                   r"Allocator[A-Za-z]*|AllocatorPool|UserLimits|StepLimiter|UserSpecialCuts|"
+                                   r"FastSimulation[A-Za-z]*|VUserTrackInformation|TrackVector|SecondaryTracks|"
+                                   r"WorkerRunManager|WorkerThread|MTRunManager|TaskRunManager|RunManager|Event\b|Event::|"
+                                   r"PrimaryParticle|PrimaryVertex|ThreeVector|LorentzVector|Material[A-Za-z]*|Element[A-Za-z]*|"
+                                   r"Region[A-Za-z]*|AutoLock|Cache[A-Za-z]*)|CLHEP::Hep(3Vector|LorentzVector|Rotation|Boost)|"
+                                   r"dd4hep::sim::Geant4(SteppingAction|UserSteppingAction|Action|Context|Kernel|EventAction|Run)|"
+                                   r"libGeant5Bench|Geant5"),
+    ("random numbers", r"CLHEP::(MixMax|Ranlux|RanecuEngine|Hep(Random|JamesRandom)|RandFlat|RandGauss|RandExponential|"
+                       r"RandPoisson|RandBit|RandGamma|RandBinomial|RandGeneral|RandLandau)|mixmax|G4Random|G4MTRand|G4Uniform"),
+    ("math library", r"libm\.so|libmvec|__ieee754|__exp|__log|__pow|__sin|__cos|__atan|__sqrt|__ieee|_ZGV"),
+    ("allocator and libc", r"libc\.so|libtbbmalloc|libstdc\+\+|malloc|free\b|operator new|operator delete|memcpy|memset|memmove|"
+                           r"pthread|libgcc_s"),
+]
+PAT = [(n, re.compile(p)) for n, p in PARTS]
+
+
+def perf(path):
+    c, unk = collections.Counter(), collections.Counter()
+    total = 0
+    for line in gzip.open(path, "rt"):
+        f = line.rstrip("\n").split("\t")
+        if len(f) < 4:
+            continue
+        try:
+            n = int(f[1].strip())
+        except ValueError:
+            continue
+        dso, sym = f[2].strip(), f[3].strip()
+        key = dso + "\t" + sym
+        total += n
+        for name, p in PAT:
+            if p.search(key):
+                c[name] += n
+                break
+        else:
+            c["unassigned"] += n
+            unk[key] += n
+    if not total:
+        sys.exit("no samples")
+    share = 100.0 * c["unassigned"] / total
+    print("samples %d, unassigned %.1f%%%s" % (total, share, " (split INCOMPLETE)" if share > 15 else ""))
+    for name, _ in PARTS + [("unassigned", None)]:
+        print("%-28s %6.2f%%" % (name, 100.0 * c[name] / total))
+    print("largest unassigned symbols:")
+    for k, n in unk.most_common(25):
+        print("  %6.3f%%  %s" % (100.0 * n / total, k.replace("\t", "  ")))
+
+
+def costmap(path):
+    d = json.load(gzip.open(path, "rt") if path.endswith(".gz") else open(path))
+    cm = d["costmap"]
+    t = cm["totals"]
+    cyc = t["event_cycle_cpu_s"]
+    calo = re.compile(r"^(ECal|HCal)")
+    em = {"e-", "e+", "gamma"}
+    rows = collections.Counter()
+    for r in cm["by_subdetector_particle"]:
+        inside = bool(calo.match(r["subdetector"]))
+        kind = "EM" if r["particle"] in em else "other"
+        rows[("calorimeter" if inside else "outside") + " " + kind] += r["seconds"]
+    step = t["step_seconds"]
+    print("event cycle %.1f s over %d events; stepping %.1f%% of it; calorimeter hadronic (non-EM particles in ECal and HCal) %.1f%% of the cycle"
+          % (cyc, t["events"], 100.0 * step / cyc, 100.0 * rows["calorimeter other"] / cyc))
+    for k in ("calorimeter other", "calorimeter EM", "outside other", "outside EM"):
+        print("%-20s %6.2f%% of the cycle" % (k, 100.0 * rows[k] / cyc))
+    print("%-20s %6.2f%% of the cycle" % ("outside stepping", 100.0 * (cyc - step) / cyc))
+    print("by subdetector and particle, share of the cycle:")
+    for r in sorted(cm["by_subdetector_particle"], key=lambda r: -r["seconds"])[:20]:
+        print("  %-14s %-10s %6.2f%%  %d steps" % (r["subdetector"], r["particle"], 100.0 * r["seconds"] / cyc, r["steps"]))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--costmap":
+        costmap(sys.argv[2])
+    elif len(sys.argv) == 2:
+        perf(sys.argv[1])
+    else:
+        sys.exit(__doc__)
+=== node0 pool_O (pool section) ===
+{
+"all_ok": true,
+"n_workers": 16,
+"total_events": 16384,
+"outer_wall_s": 1396.918,
+"peak_sum_worker_rss_gb": 74.97,
+"peak_node_used_gb": 169.56,
+"node_used_before_gb": 25.47,
+"max_worker_peak_rss_mb": 5050.5,
+"mean_worker_peak_rss_mb": 4862.7,
+"events_per_node_hour_outer": 42223.2,
+"events_per_node_hour_steady": 43917.5,
+"node_ms_per_event_steady": 81.97,
+"events_per_node_hour_long_run": 44124.8,
+"mean_init_and_exit_wall_s": 33.93,
+"events_per_node_hour_at_production_run_length": 43047.4,
+"cpu_s_per_event_total": 20.753,
+"cpu_s_per_event_loop": 20.711,
+"cpu_s_per_event_in_event_action": 20.413,
+"output_mb_per_event": 4.965
+}
+/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/rest_wt/bench/bench.py throughput --input /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/data/golden/ttbar_pu0_1024.hepmc3 --result /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu_ceiling/rest_63064978/node0/pool_O.json --out-dir /tmp/g5rest.MAZgbJ/O --procs 16 --threads 16 --events-per-proc 1024 --pin compact --same-events --seed 3001 --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on --late-limit 25.5 --readout-window 25 --steering-arg=--late-finish --steering-arg=hit --steering-arg=--constant-field --steering-arg=on --steering-arg=--ui --steering-arg=/run/eventModulo~1 --steering-arg=--em-settings --steering-arg=deep_eb=0.3,deep_ee=0.3,deep_hb=0.3,deep_he=0.3 --label rest of geant4 O
+=== node0 pool_X (pool section) ===
+{
+"all_ok": true,
+"n_workers": 16,
+"total_events": 16384,
+"outer_wall_s": 415.337,
+"peak_sum_worker_rss_gb": 37.81,
+"peak_node_used_gb": 72.56,
+"node_used_before_gb": 26.33,
+"max_worker_peak_rss_mb": 2440.6,
+"mean_worker_peak_rss_mb": 2422.2,
+"events_per_node_hour_outer": 142011.0,
+"events_per_node_hour_steady": 156565.3,
+"node_ms_per_event_steady": 22.99,
+"events_per_node_hour_long_run": 157673.2,
+"mean_init_and_exit_wall_s": 33.34,
+"events_per_node_hour_at_production_run_length": 146212.4,
+"cpu_s_per_event_total": 5.828,
+"cpu_s_per_event_loop": 5.787,
+"cpu_s_per_event_in_event_action": 5.732,
+"output_mb_per_event": 1.058
+}
+/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/rest_wt/bench/bench.py throughput --input /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/data/golden/ttbar_pu0_1024.hepmc3 --result /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu_ceiling/rest_63064978/node0/pool_X.json --out-dir /tmp/g5rest.MAZgbJ/X --procs 16 --threads 16 --events-per-proc 1024 --pin compact --same-events --seed 3001 --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on --late-limit 25.5 --readout-window 25 --steering-arg=--late-finish --steering-arg=hit --steering-arg=--constant-field --steering-arg=on --steering-arg=--ui --steering-arg=/run/eventModulo~1 --steering-arg=--em-settings --steering-arg=deep_eb=0.3,deep_ee=0.3,deep_hb=0.3,deep_he=0.3 --steering-arg=--em-stop --steering-arg=calo --label rest of geant4 X
+=== node1 pool_O (pool section) ===
+{
+"all_ok": true,
+"n_workers": 16,
+"total_events": 16384,
+"outer_wall_s": 1399.035,
+"peak_sum_worker_rss_gb": 74.69,
+"peak_node_used_gb": 170.25,
+"node_used_before_gb": 24.73,
+"max_worker_peak_rss_mb": 4947.1,
+"mean_worker_peak_rss_mb": 4830.8,
+"events_per_node_hour_outer": 42159.3,
+"events_per_node_hour_steady": 43485.9,
+"node_ms_per_event_steady": 82.79,
+"events_per_node_hour_long_run": 43699.2,
+"mean_init_and_exit_wall_s": 33.76,
+"events_per_node_hour_at_production_run_length": 42636.8,
+"cpu_s_per_event_total": 20.949,
+"cpu_s_per_event_loop": 20.906,
+"cpu_s_per_event_in_event_action": 20.607,
+"output_mb_per_event": 4.965
+}
+/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/rest_wt/bench/bench.py throughput --input /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/data/golden/ttbar_pu0_1024.hepmc3 --result /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu_ceiling/rest_63064978/node1/pool_O.json --out-dir /tmp/g5rest.jwAVPj/O --procs 16 --threads 16 --events-per-proc 1024 --pin compact --same-events --seed 3001 --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on --late-limit 25.5 --readout-window 25 --steering-arg=--late-finish --steering-arg=hit --steering-arg=--constant-field --steering-arg=on --steering-arg=--ui --steering-arg=/run/eventModulo~1 --steering-arg=--em-settings --steering-arg=deep_eb=0.3,deep_ee=0.3,deep_hb=0.3,deep_he=0.3 --label rest of geant4 O
+=== node1 pool_X (pool section) ===
+{
+"all_ok": true,
+"n_workers": 16,
+"total_events": 16384,
+"outer_wall_s": 419.13,
+"peak_sum_worker_rss_gb": 37.83,
+"peak_node_used_gb": 72.21,
+"node_used_before_gb": 25.55,
+"max_worker_peak_rss_mb": 2440.2,
+"mean_worker_peak_rss_mb": 2424.3,
+"events_per_node_hour_outer": 140725.9,
+"events_per_node_hour_steady": 154869.0,
+"node_ms_per_event_steady": 23.25,
+"events_per_node_hour_long_run": 155874.2,
+"mean_init_and_exit_wall_s": 33.85,
+"events_per_node_hour_at_production_run_length": 144588.8,
+"cpu_s_per_event_total": 5.9,
+"cpu_s_per_event_loop": 5.859,
+"cpu_s_per_event_in_event_action": 5.804,
+"output_mb_per_event": 1.058
+}
+/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/rest_wt/bench/bench.py throughput --input /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/data/golden/ttbar_pu0_1024.hepmc3 --result /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu_ceiling/rest_63064978/node1/pool_X.json --out-dir /tmp/g5rest.jwAVPj/X --procs 16 --threads 16 --events-per-proc 1024 --pin compact --same-events --seed 3001 --slab-walk both --steering-arg=--electron-manager --steering-arg=lean --steering-arg=--zero-field --steering-arg=on --late-limit 25.5 --readout-window 25 --steering-arg=--late-finish --steering-arg=hit --steering-arg=--constant-field --steering-arg=on --steering-arg=--ui --steering-arg=/run/eventModulo~1 --steering-arg=--em-settings --steering-arg=deep_eb=0.3,deep_ee=0.3,deep_hb=0.3,deep_he=0.3 --steering-arg=--em-stop --steering-arg=calo --label rest of geant4 X
+=== costmap X totals and rows ===
+event cycle 902.8 s over 256 events; stepping 95.4% of it; calorimeter hadronic (non-EM particles in ECal and HCal) 65.0% of the cycle
+calorimeter other     64.99% of the cycle
+calorimeter EM         0.00% of the cycle
+outside other         10.04% of the cycle
+outside EM            20.37% of the cycle
+outside stepping       4.60% of the cycle
+by subdetector and particle, share of the cycle:
+  ECalBarrel     neutron     13.84%  7176820 steps
+  ECalEndcap     neutron     10.78%  5804149 steps
+  HCalEndcap     neutron     10.69%  20704215 steps
+  ShortStrips    e-           5.12%  6731680 steps
+  HCalBarrel     neutron      4.97%  9193952 steps
+  ECalEndcap     pi+-         4.42%  6532428 steps
+  ECalBarrel     pi+-         4.17%  5646422 steps
+  Pixels         e-           2.88%  3473238 steps
+  World          e-           2.67%  6838636 steps
+  HCalEndcap     pi+-         2.37%  1929906 steps
+  ShortStrips    gamma        2.14%  8256749 steps
+  LongStrips     e-           2.02%  2623122 steps
+  LongStrips     gamma        1.77%  6284946 steps
+  ShortStrips    pi+-         1.71%  2297634 steps
+  ECalBarrel     proton       1.68%  3682763 steps
+  HCalEndcap     proton       1.63%  3986877 steps
+  ECalEndcap     proton       1.52%  3307419 steps
+  Pixels         pi+-         1.49%  2096922 steps
+  ECalBarrel     kaon         1.07%  690627 steps
+  HCalEndcap     ion          0.96%  2326093 steps
+{"events": 256, "steps": 154803354, "tracks": 26485096, "step_seconds": 861.28, "event_cpu_s": 892.248, "event_cycle_cpu_s": 902.784, "steps_per_event": 604700.6, "tracks_per_event": 103457.4, "step_seconds_per_event": 3.364, "event_cpu_s_per_event": 3.485, "cycle_cpu_s_per_event": 3.526, "share_outside_stepping_in_event": 0.0347, "share_between_events": 0.0117, "mean_ns_per_step": 5563.7}
+=== official costmap (63045412) ===
+event cycle 3102.0 s over 256 events; stepping 90.3% of it; calorimeter hadronic (non-EM particles in ECal and HCal) 19.5% of the cycle
+calorimeter other     19.45% of the cycle
+calorimeter EM        55.63% of the cycle
+outside other          2.92% of the cycle
+outside EM            12.26% of the cycle
+outside stepping       9.74% of the cycle
+by subdetector and particle, share of the cycle:
+  ECalEndcap     e-          13.86%  233731811 steps
+  ECalBarrel     e-          11.95%  203197390 steps
+  ECalEndcap     gamma        5.56%  74756816 steps
+  ECalEndcap     e+           4.81%  71785735 steps
+  ECalBarrel     gamma        4.56%  64802853 steps
+  HCalEndcap     gamma        4.19%  145854625 steps
+  ECalBarrel     neutron      4.09%  7253608 steps
+  HCalEndcap     e-           3.87%  65747832 steps
+  ECalBarrel     e+           3.85%  58192743 steps
+  ECalEndcap     neutron      3.22%  5932321 steps
+  HCalEndcap     neutron      3.20%  20554382 steps
+  LongStrips     gamma        1.89%  20372619 steps
+  ShortStrips    gamma        1.73%  17413552 steps
+  ShortStrips    e-           1.71%  7783793 steps
+  HCalBarrel     neutron      1.51%  9293013 steps
+  World          e-           1.37%  14665135 steps
+  ECalEndcap     pi+-         1.30%  6480898 steps
+  ECalBarrel     pi+-         1.22%  5595854 steps
+  MuonSpectrometerEndCap gamma        1.09%  34902992 steps
+  HCalEndcap     e+           1.04%  15680225 steps
+=== perf parts ===
+samples 2201988, unassigned 4.2%
+navigation                    26.23%
+scoring                        0.74%
+truth                          0.58%
+output                         0.31%
+hadronic physics              32.37%
+electromagnetic physics        8.54%
+stepping and tracking core    16.55%
+random numbers                 2.87%
+math library                   4.15%
+allocator and libc             3.41%
+unassigned                     4.24%
+largest unassigned symbols:
+   1.127%  libG4particles.so  [.] G4Proton::Definition()
+   0.309%  ld-linux-x86-64.so.2  [.] __tls_get_addr
+   0.283%  libG4processes.so  [.] G4VEmissionProbability::IntegrateProbability(double, double, double)
+   0.178%  libG4processes.so  [.] G4Exp(double)
+   0.167%  libG4processes.so  [.] G4Log(double)
+   0.157%  libG4particles.so  [.] G4Electron::Electron()
+   0.153%  libG4global.so  [.] G4Pow::powN(double, int) const
+   0.146%  libG4processes.so  [.] G4PiData::ReactionXSection(double)
+   0.133%  libG4particles.so  [.] G4Electron::Definition()
+   0.119%  libG4particles.so  [.] G4Gamma::Definition()
+   0.097%  libG4processes.so  [.] G4PiData::TotalXSection(double)
+   0.080%  libG4processes.so  [.] G4Fancy3DNucleus::ChoosePositions()
+   0.080%  libDDCore.so.1.32  [.] dd4hep::ObjectExtensions::extension(unsigned long long, bool) const
+   0.078%  libG4processes.so  [.] G4CollisionOutput::reset()
+   0.069%  libG4global.so  [.] G4Pow::A13(double) const
+   0.068%  libDDCore.so.1.32  [.] dd4hep::OverlayedField::magneticField(ROOT::Math::DisplacementVector3D<ROOT::Math::Cartesian3D<double>, ROOT::Math::DefaultCoordinateSystemTag> const&, double*) const
+   0.068%  libG4global.so  [.] G4Pow::GetInstance()
+   0.063%  libG4global.so  [.] aCountedObjectAllocator()
+   0.058%  libG4particles.so  [.] G4Positron::Definition()
+   0.053%  libG4particles.so  [.] G4PionZero::Definition()
+   0.037%  libDDG4.so.1.32  [.] dd4hep::sim::Geant4Field::GetFieldValue(double const*, double*) const
+   0.036%  libG4particles.so  [.] pDynamicParticleAllocator()
+   0.034%  libDDG4.so.1.32  [.] std::_Rb_tree<dd4hep::Handle<dd4hep::NamedObject>, dd4hep::Handle<dd4hep::NamedObject>, std::_Identity<dd4hep::Handle<dd4hep::NamedObject> >, std::less<dd4hep::Handle<dd4hep::NamedObject> >, std::allocator<dd4hep::Handle<dd4hep::NamedObject> > >::_M_erase(std::_Rb_tree_node<dd4hep::Handle<dd4hep::NamedObject> >*)
+   0.028%  libG4track.so  [.] aTrackAllocator()
+   0.025%  libDDCore.so.1.32  [.] dd4hep::detail::hash64(void const*, unsigned long)
+=== checks ===
+steps of other particles in calorimeter volumes: 1349822
+em-stop calo: 0 calorimeter volume classes with EM steps, 0 set-up problems
+w000/log.txt:G5_EM_BANK resolved_regions=ECalBarrelRegion,ECalEndcapRegion,HCalBarrelRegion,HCalEndcapRegion,G5AbsorberECal,G5AbsorberHCal
+w000/log.txt:G5_EM_SETTINGS stopped_when_made=315544
+w001/log.txt:G5_EM_BANK resolved_regions=ECalBarrelRegion,ECalEndcapRegion,HCalBarrelRegion,HCalEndcapRegion,G5AbsorberECal,G5AbsorberHCal
+w001/log.txt:G5_EM_SETTINGS stopped_when_made=312392
+[09:26:59 nid004506] plugin built: 0 objects without a profile, 482 mismatch warnings
+[09:26:59 nid004506] pool O: 16 x 16 x 1024
+[09:27:10 nid004507] plugin built: 0 objects without a profile, 482 mismatch warnings
+[09:27:10 nid004507] pool X: 16 x 16 x 1024
+[09:34:18 nid004507] X: checks passed in 16 workers
+[09:34:20 nid004507] X node_ms=25.58 loop=23.25 cpu_s=5.8590 rss_gb=37.8
+[09:34:20 nid004507] pool O: 16 x 16 x 1024
+[09:50:33 nid004506] O: checks passed in 16 workers
+[09:50:36 nid004506] O node_ms=85.26 loop=81.97 cpu_s=20.7110 rss_gb=75.0
+[09:50:36 nid004506] pool X: 16 x 16 x 1024
+[09:57:45 nid004506] X: checks passed in 16 workers
+[09:57:48 nid004506] X node_ms=25.35 loop=22.99 cpu_s=5.7870 rss_gb=37.8
+[09:57:49 nid004506] pool P: 16 x 16 x 128
+[09:57:56 nid004507] O: checks passed in 16 workers
+[09:57:58 nid004507] O node_ms=85.39 loop=82.79 cpu_s=20.9060 rss_gb=74.7
+[09:59:23 nid004507] C: em-stop check passed in 4 profiled workers; event cycle 902.8 s over 256 events; stepping 95.4% of it; calorimeter hadronic (non-EM particles in ECal and HCal) 65.0% of the cycle
+[09:59:23 nid004507] done
+[09:59:32 nid004506] P: checks passed in 16 workers
+[09:59:33 nid004506] P node_ms=41.11 loop=23.55 cpu_s=5.4740 rss_gb=35.3
+[09:59:46 nid004506] P: 96240964 bytes, window 178876.887125,178923.172201; samples 2201988, unassigned 4.2%
+[09:59:46 nid004506] done

@@ -1,0 +1,48 @@
+{
+ "events": 2000,
+ "reference_mb_per_event": 1.3078516980000001,
+ "new_mb_per_event": 1.1112765385,
+ "per_table_mb_per_event": {
+  "reco/calo_cells": [
+   0.616691422,
+   0.4609883615
+  ],
+  "truth/particles": [
+   0.33507019,
+   0.294198091
+  ],
+  "reco/tracker_hits": [
+   0.1400851625,
+   0.1400851625
+  ],
+  "truth/tracker_simhits": [
+   0.136074614,
+   0.136074614
+  ],
+  "reco/calo_clusters": [
+   0.058590727,
+   0.058590727
+  ],
+  "truth/generator_particles": [
+   0.006433185,
+   0.006433185
+  ],
+  "reco/tracks": [
+   0.006016669,
+   0.006016669
+  ],
+  "reco/truth_tracks": [
+   0.004802911,
+   0.004802911
+  ],
+  "reco/pfos": [
+   0.003825832,
+   0.003825832
+  ],
+  "reco/vertices": [
+   0.0002609855,
+   0.0002609855
+  ]
+ }
+}
+all tables, MB per event: reference 1.308, with calo_cells and truth/particles in the new layouts 1.111 (-15.0%)

@@ -1,0 +1,10 @@
+files per table: {'reco/vertices': 2, 'reco/truth_tracks': 2, 'reco/calo_cells': 2, 'reco/tracks': 2, 'reco/pfos': 2, 'reco/tracker_hits': 2, 'reco/calo_clusters': 2, 'truth/tracker_simhits': 2, 'truth/particles': 2, 'truth/generator_particles': 2}
+input /pscratch/sd/d/danieltm/geant5_wp8/prof_62932391/pkg/parquet: 2000 events in 2 chunks per table; output under /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/cfs_out/calo_probe_63065583; code 7ebfb39a5f0dca626763d55e2bcd85a4e9571823-dirty
+[09:34:24 nid005637] reference: compact copy of all tables, per column, level 9
+choose, level 9: 20 files, 2000 events: on disk 1.951 MB per event, compact 1.308 (calo_cells 0.896 -> 0.617); write CPU 0.0173 s per event published, 0.0405 compact (both to memory); choice 140 CPU s; 0 files differ, 0 files with an encoding not applied
+[09:36:27 nid005637] position table from DD4hep
+positions: 62145675 cells, 36843450 unique, DD4hep 74 s, table 179.2 MB; bit-identical 0.99449; per detector {'10': 0.99751, '11': 0.99496, '12': 0.96925, '13': 0.98938, '14': 0.97657, '9': 0.99487}
+[09:39:07 nid005637] calo_cells in the new layout, level 9
+calo_cells v2, level 9: 2 files, 2000 events: on disk 0.896 MB per event, stored 0.461; CPU s per event: transform 0.0077, published write 0.0076, stored write 0.0132, read back 0.0117; choice 58 CPU s; 0 files differ, 0 with an encoding not applied
+stored MB per event by column: contrib_energy 0.1646, energy 0.1014, time 0.0826, cell_id 0.0664, contrib_id_gaps 0.0399, contrib_count 0.0055, pos_dbits_x 0.0003, pos_dbits_y 0.0002, detector 0.0000, pos_dbits_z 0.0000, event_id 0.0000
+[09:41:02 nid005637] done

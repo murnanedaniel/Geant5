@@ -1,0 +1,11 @@
+steps of other particles in calorimeter volumes: 8596001
+em-stop calo: 0 calorimeter volume classes with EM steps, 0 set-up problems
+checker exit: 0
+--- log lines
+G5_EM_SETTINGS region=G5AbsorberECal material=TungstenDens24 plates=96 from=ECalBarrelRegion,ECalEndcapRegion
+G5_EM_SETTINGS region=G5AbsorberHCal material=Steel235 plates=72 from=HCalBarrelRegion,HCalEndcapRegion
+G5_EM_BANK resolved_regions=ECalBarrelRegion,ECalEndcapRegion,HCalBarrelRegion,HCalEndcapRegion,G5AbsorberECal,G5AbsorberHCal
+G5_EM_BANK regions=6 retarded_ns=0 born=145751 entered=5672 found_inside=0 late_not_written=0 no_owner=0
+G5_EM_SETTINGS stopped_when_made=6991
+--- bench.json
+step_profile True n_events 2

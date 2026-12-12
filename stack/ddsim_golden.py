@@ -78,6 +78,12 @@ def parse_args(argv=None):
                          "predicted and compared with the stock run (shadow), track starts shifted by a rounding error (nudge)")
     ap.add_argument("--slab-walk-log", default=None, metavar="DIR",
                     help="test of --slab-walk: write every interaction point and the state of the random engine")
+    ap.add_argument("--slab-walk-profile", choices=["time", "exact"], default=None,
+                    help="test of --slab-walk: predict every call of a process in a walk from an earlier slab of the same material and "
+                         "time the calls (time) or compare the random engine too (exact); changes nothing (docs/benchmarks/slab_jump.md)")
+    ap.add_argument("--slab-walk-jump", action="store_true",
+                    help="with --slab-walk: photons replace the step-length calls in a walk by their arithmetic where the material was met "
+                         "earlier in the walk (docs/benchmarks/slab_jump.md)")
     ap.add_argument("--slab-check", default=None, metavar="REGION",
                     help="test: are the staves of the regions that start with this name stacks of slabs that the walk could cross (X28)")
     ap.add_argument("--zero-field", choices=["on", "check"], default=None,
@@ -86,11 +92,18 @@ def parse_args(argv=None):
     ap.add_argument("--constant-field", choices=["on", "check"], default=None,
                     help="do not ask DD4hep for the field inside the solenoid, where it is constant, with the same bits (docs/ideas.md, X35); "
                          "check: as for --zero-field")
+    ap.add_argument("--cascade", default=None, metavar="DIR[,record=THR][,classes=FILE][,contig=SEED:EVENTS]",
+                    help="measurement: time every Bertini call by caller, and with record= write the calls whose priority lies below THR "
+                         "(docs/benchmarks/bertini_capture.md). Needs libGeant5Cascade in G5_PLUGIN_PATH")
     ap.add_argument("--zero-field-study", default=None, metavar="EVERY,MAX",
                     help="study: compare a shortened field integration in zero field with the stock one, record and replay (X34)")
-    ap.add_argument("--electron-manager", choices=["lean", "stock", "shadow"], default=None,
+    ap.add_argument("--electron-manager", choices=["lean", "stock", "shadow", "census", "direct"], default=None,
                     help="e- and e+ with the step loop of G5ElectronManagerPhysics of bench/plugin (docs/ideas.md, X25); "
-                         "stock is a test: the same manager with the step of Geant4")
+                         "stock is a test: the same manager with the step of Geant4; direct is lean with calls by class in the e- steps that pass its guards "
+                         "(docs/benchmarks/step_parts.md)")
+    ap.add_argument("--electron-programmes", default=None, metavar="DIR",
+                    help="with --electron-manager census: count recurring step sequences of e- and e+ and time the parts of a step; changes "
+                         "nothing (docs/benchmarks/shower_programmes.md)")
     ap.add_argument("--electron-trace", default=None, metavar="DIR",
                     help="test of --electron-manager: write length, safety, next volume and a hash of the state for every step")
     ap.add_argument("--range-census", default=None, metavar="DIR",
@@ -129,6 +142,18 @@ def parse_args(argv=None):
                          "changes nothing and prints the cuts in use")
     ap.add_argument("--drop-census", default=None, metavar="DIR",
                     help="change nothing, but record what the secondary electrons made in absorber plates deposit (bench/plugin/src/Geant5DropCensus.cpp)")
+    ap.add_argument("--invisible-census", default=None, metavar="DIR",
+                    help="change nothing, but sum the time of the largest subtrees without a hit or a truth record "
+                         "(bench/plugin/src/Geant5InvisibleCensus.cpp, docs/benchmarks/invisible_subtrees.md)")
+    ap.add_argument("--kill-shadow", metavar="TABLE",
+                    help="change nothing, but mark what a frozen decision at birth (bench/gate/invisible_freeze.py) would remove "
+                         "(G5KillShadow actions in bench/plugin/src/Geant5InvisibleCensus.cpp)")
+    ap.add_argument("--kill-shadow-out", metavar="DIR", help="with --kill-shadow: where the marked losses go, one line per event")
+    ap.add_argument("--kill-shadow-mark", type=int, default=1, help="with --kill-shadow: 0 runs the decisions only, for their cost")
+    ap.add_argument("--kill-shadow-kill-rank", type=int, default=-1,
+                    help="with --kill-shadow: a check of the marking, kill new secondaries whose cell has a rank of at most this")
+    ap.add_argument("--invisible-census-dump", action="store_true",
+                    help="with --invisible-census: also write one record per track with features at birth and subtree sums")
     ap.add_argument("--drop-census-emax", type=float, default=3.0, metavar="MEV", help="with --drop-census: highest energy of a candidate")
     ap.add_argument("--ui", action="append", default=[], help="extra Geant4 UI command at configure time")
     ap.add_argument("--hepem", action="store_true",
@@ -153,6 +178,8 @@ def parse_args(argv=None):
     ap.add_argument("--woodcock-energy-limit", type=float, default=None, metavar="MEV",
                     help="with --woodcock: photon energy below which Woodcock tracking is off (G4HepEm default 0.2)")
     ap.add_argument("--step-dump", default=None, metavar="PREFIX", help="absolute path: write every Geant4 step to <PREFIX>steps_<n>.bin, for single particles")
+    ap.add_argument("--step-record", default=None, metavar="PREFIX",
+                    help="absolute path: record the steps of e-, e+ and photons in the calorimeters (G5StepRecord of bench/plugin)")
     ap.add_argument("--em-stop", choices=["all", "calo"], default=None,
                     help="stop e-, e+ and gamma: all of them, or those that enter or are born in the four calorimeter "
                          "regions (G5EmBankStackAction, G5EmBankStepAction of bench/plugin)")
@@ -210,6 +237,16 @@ def em_settings(text):
     if chosen and (em["born"] or em["emin"]):
         raise SystemExit("--em-settings: born_* and deep_* set the drop per calorimeter, without emin and born")
     return em, drop, chosen
+
+
+CALO_REGIONS = ["ECalBarrelRegion", "ECalEndcapRegion", "HCalBarrelRegion", "HCalEndcapRegion"]
+PLATE_REGIONS = ["G5AbsorberECal", "G5AbsorberHCal"]   # made by G5EmSettingsPhysics (bench/plugin/src/Geant5EmSettings.cpp)
+
+
+def calo_regions(em_settings_text):
+    """The Geant4 regions that hold the calorimeters. Every --em-settings other than "print" moves the absorber plates into
+    regions of their own, so those are part of the calorimeters too."""
+    return CALO_REGIONS + (PLATE_REGIONS if em_settings_text and em_settings_text != "print" else [])
 
 
 def volume_prefixes(option, text):
@@ -350,7 +387,7 @@ def build(a):
     if (a.bench_json or a.kill_calo or a.suspend_test or a.slab_trace or a.step_dump or a.late_limit > 0 or a.late_observe > 0
             or a.slab_walk or a.em_settings or a.range_census or a.electron_manager or a.zero_field or a.slab_check or a.constant_field or a.zero_field_study
             or a.readout_window > 0 or a.time_output or a.hit_record
-            or a.census or a.null_field is not None or a.uniform_field is not None):
+            or a.census or a.invisible_census or a.kill_shadow or a.null_field is not None or a.uniform_field is not None):
         # Load the plugin library here, in the main thread. Left to the plugin service, the
         # first load happens inside the worker threads and the run can hang before the
         # first event.
@@ -358,13 +395,24 @@ def build(a):
         benchlib = ctypes.CDLL("libGeant5Bench.so", mode=ctypes.RTLD_GLOBAL)
         if a.profile_time:
             benchlib.g5_bench_time_profile(1)
-    if (a.slab_walk_mode != "walk" or a.slab_walk_log) and not a.slab_walk:
-        raise SystemExit("--slab-walk-mode and --slab-walk-log need --slab-walk")
+    if (a.slab_walk_mode != "walk" or a.slab_walk_log or a.slab_walk_profile) and not a.slab_walk:
+        raise SystemExit("--slab-walk-mode, --slab-walk-log and --slab-walk-profile need --slab-walk")
+    if a.slab_walk_jump and (not a.slab_walk or a.slab_walk_mode != "walk" or a.slab_walk_profile or a.slab_walk_log):
+        raise SystemExit("--slab-walk-jump needs --slab-walk in mode walk, without --slab-walk-profile or --slab-walk-log")
+    if a.slab_walk_profile and a.slab_walk_mode != "walk":
+        raise SystemExit("--slab-walk-profile needs --slab-walk-mode walk")
     if a.slab_walk:
         if a.late_defer:
             raise SystemExit("--slab-walk stops the walk at the window; --late-defer is not supported with it")
         if a.slab_walk_log:
             os.makedirs(a.slab_walk_log, exist_ok=True)
+        if (a.slab_walk_jump or a.slab_walk_profile) and not hasattr(benchlib, "g5_slab_walk_jump"):
+            raise SystemExit("--slab-walk-jump and --slab-walk-profile are not in this plugin (docs/benchmarks/slab_jump.md); "
+                             "the measured code is at the tag stop/slab-jump")
+        if a.slab_walk_jump:
+            benchlib.g5_slab_walk_jump(1)
+        if a.slab_walk_profile:
+            benchlib.g5_slab_walk_profile(["time", "exact"].index(a.slab_walk_profile) + 1)
         benchlib.g5_slab_walk(int(a.slab_walk != "neutron"), int(a.slab_walk != "gamma"), ctypes.c_double(a.late_limit),
                               ["off", "walk", "shadow", "nudge"].index(a.slab_walk_mode), a.slab_walk_log.encode() if a.slab_walk_log else None)
 
@@ -377,12 +425,17 @@ def build(a):
         sim.physics.setupUserPhysics(setup_slab_walk)
     if a.electron_trace and not a.electron_manager:
         raise SystemExit("--electron-trace needs --electron-manager")
+    if a.electron_programmes and a.electron_manager != "census":
+        raise SystemExit("--electron-programmes needs --electron-manager census")
     if a.electron_manager:
         if a.hepem:
             raise SystemExit("--electron-manager and --hepem both replace the tracking of e- and e+")
         if a.electron_trace:
             os.makedirs(a.electron_trace, exist_ok=True)
-        benchlib.g5_electron_manager({"stock": 0, "lean": 1, "shadow": 2}[a.electron_manager], a.electron_trace.encode() if a.electron_trace else None)
+        if a.electron_programmes:
+            os.makedirs(a.electron_programmes, exist_ok=True)
+            benchlib.g5_electron_programmes(os.path.abspath(a.electron_programmes).encode())
+        benchlib.g5_electron_manager({"stock": 0, "lean": 1, "shadow": 2, "census": 3, "direct": 4}[a.electron_manager], a.electron_trace.encode() if a.electron_trace else None)
 
         def setup_electron_manager(kernel):
             from DDG4 import PhysicsList
@@ -424,6 +477,21 @@ def build(a):
         sim.action.run = ("G5SlabCheckRunAction/G5SlabCheck", {"Prefix": a.slab_check})
     if (a.zero_field or a.constant_field) and a.zero_field_study:
         raise SystemExit("--zero-field, --constant-field and --zero-field-study replace the integration driver")
+    if a.cascade:
+        parts = a.cascade.split(",")
+        c = {"Dir": parts[0], "RunSeed": a.seed}
+        for kv in parts[1:]:
+            k, v = kv.split("=", 1)
+            if k == "record":
+                c["Record"], c["Threshold"] = 1, float(v)
+            elif k == "classes":
+                c["ClassThresholds"] = v
+            elif k == "contig":
+                c["ContigSeed"], c["ContigEvents"] = (int(x) for x in v.split(":"))
+            else:
+                raise SystemExit("--cascade: unknown key " + k)
+        os.makedirs(parts[0], exist_ok=True)
+        sim.action.run = ("G5CascadeRunAction/G5Cascade", c)
     if a.zero_field or a.constant_field:
         sim.action.run = ("G5ZeroFieldRunAction/G5ZeroField",
                           {"Zero": int(a.zero_field is not None), "Check": int(a.zero_field == "check"),
@@ -449,6 +517,18 @@ def build(a):
         sim.action.stack = ("G5WindowStackAction/G5WindowStack", late)
     if a.readout_window > 0 and 0 < a.late_limit < a.readout_window:
         raise SystemExit("--late-limit must not be below --readout-window")
+    if (a.invisible_census or a.kill_shadow) and not hasattr(benchlib, "g5_invisible_census_built"):
+        raise SystemExit("--invisible-census and --kill-shadow need src/Geant5InvisibleCensus.cpp, which this plugin does not build "
+                         "(docs/benchmarks/invisible_subtrees.md); the measured code is at the tag stop/invisible-subtrees")
+    if a.kill_shadow:
+        # Before the readout window: the particles still have their Geant4 track ids. The marking applies the same window.
+        if not a.kill_shadow_out:
+            raise SystemExit("--kill-shadow needs --kill-shadow-out")
+        os.makedirs(a.kill_shadow_out, exist_ok=True)
+        sim.action.stack = ("G5KillShadowStackAction/G5KillShadowStack", {"Table": os.path.abspath(a.kill_shadow), "KillRank": a.kill_shadow_kill_rank})
+        sim.action.event = ("G5KillShadowEventAction/G5KillShadowEvent", {"OutDir": os.path.abspath(a.kill_shadow_out), "Mark": a.kill_shadow_mark,
+                                                                          "Window": a.readout_window or 25.0})
+        sim.action.run = ("G5KillShadowRunAction/G5KillShadowRun", {})
     if a.readout_window > 0 or a.time_output:
         # DDSim adds its output action after these, so it sees the event with the late items removed.
         sim.action.event = ("G5ReadoutAction/G5Readout", {"Window": a.readout_window})
@@ -462,6 +542,16 @@ def build(a):
         sim.action.track = ("G5DropCensusTrackAction/G5DropCensusTrack", {})
         sim.action.event = ("G5DropCensusEventAction/G5DropCensusEvent", {"OutDir": out})
         sim.action.run = ("G5DropCensusRunAction/G5DropCensusRun", {"OutDir": out})
+    if a.invisible_census_dump and not a.invisible_census:
+        raise SystemExit("--invisible-census-dump needs --invisible-census")
+    if a.invisible_census:
+        out = os.path.abspath(a.invisible_census)
+        os.makedirs(out, exist_ok=True)
+        sim.action.track = ("G5InvisibleTrackAction/G5InvisibleTrack", {"EnergyThreshold": sim.part.minimalKineticEnergy})
+        sim.action.step = ("G5InvisibleStepAction/G5InvisibleStep", {})
+        sim.action.event = ("G5InvisibleEventAction/G5InvisibleEvent", {})
+        sim.action.run = ("G5InvisibleRunAction/G5InvisibleRun", {"OutDir": out, "Dump": int(a.invisible_census_dump),
+                                                                   "Window": a.readout_window or 25.0})
     if a.range_census:
         os.makedirs(a.range_census, exist_ok=True)
         sim.action.step = ("G5RangeCensusAction/G5RangeCensus",
@@ -508,13 +598,19 @@ def build(a):
         sim.action.step = step
     if a.step_dump:
         sim.action.step = ("G5StepDumpAction/G5StepDump", {"Prefix": a.step_dump})
+    if a.step_record:
+        # --em-settings moves the absorber plates into regions of their own (Geant5EmSettings.cpp): those are calorimeter too
+        props = {"Prefix": a.step_record, "Regions": ["ECalBarrelRegion", "ECalEndcapRegion", "HCalBarrelRegion", "HCalEndcapRegion",
+                                                      "G5AbsorberECal", "G5AbsorberHCal"]}
+        sim.action.track = ("G5StepRecordTrackAction/G5StepRecordTrack", props)
+        sim.action.step = ("G5StepRecordStepAction/G5StepRecordStep", props)
     if a.em_stop:
         import ctypes
         ctypes.CDLL("libGeant5Bench.so", mode=ctypes.RTLD_GLOBAL)
         props = {"RetardedTime": a.em_retarded_time,
                  "BankDir": os.path.dirname(os.path.abspath(a.bench_json)) if a.em_bank else ""}
         if a.em_stop == "calo":
-            props["Regions"] = ["ECalBarrelRegion", "ECalEndcapRegion", "HCalBarrelRegion", "HCalEndcapRegion"]
+            props["Regions"] = calo_regions(a.em_settings)
         sim.action.step = ("G5EmBankStepAction/G5EmBankStep", props)
         sim.action.stack = ("G5EmBankStackAction/G5EmBankStack", props)
     if a.em_source:

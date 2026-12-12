@@ -1,0 +1,418 @@
+You are reviewing a design before any code is written. Project: Geant5, a speed-up of a Geant4 (11.3) + DD4hep simulation of the OpenDataDetector for a ttbar dataset. Budget rule: 10,000 node-hours, GPU node-hours count the same as CPU node-hours (a CPU node: 2x EPYC 7763, 128 cores; a GPU node: 4 A100 40 GB, 64 cores). Geant4 today costs 83.6 node-ms per event on a CPU node. The PI asked whether a GPU transport engine could reach about 8 node-ms per event with full truth and exact physics. Step 1 is a throughput ceiling for calorimeter e-, e+ and photon steps before any physics port, with a kill rule: stop if even the optimistic ceiling does not reach the calorimeter EM share of 83.6 at 5 times the speed.
+
+Please review the design page below as a skeptical GPU transport and Geant4 EM physics expert. Answer:
+1. Is the arithmetic of the kill rule (EM steps and cost per event, required steps per second per A100) sound given the excerpts? What would you change?
+2. Is the prediction reasonable? Give your own numbers for both designs with reasons.
+3. Is the ceiling methodology (record real steps, replay with cost-equivalent but not exact physics, shower measurement) able to answer the question? Where could it be too optimistic or too pessimistic? What must be in the kernels so the ceiling is honest (e.g. random draws, table lookups, msc, fluctuations, geometry, secondaries, scoring, truth)?
+4. Design 1 (sorted queue) and design 2 (warp per history): concrete implementation advice to get each to its real best within about two days of work, and pitfalls.
+5. The record: is it enough, is anything missing, and is the bit-identity check sufficient?
+6. Anything that should change the go/stop rule.
+Be concrete and brief. End with a verdict: proceed as designed, proceed after changes (list them), or do not proceed.
+
+=== Design page ===
+# A throughput ceiling for calorimeter showers on the GPU
+
+Work package 5, 2026-12-11: the first two moonshots of the review of that day. Question: could a GPU transport engine bring
+Geant4 from today's figure to about 8 node-ms per event on a GPU node, with full truth and exact physics? A GPU node has 4 A100
+and 64 cores. Step 1 measures a ceiling
+before any physics is ported: the steps per second of the cheapest kernels we can write for the complete step of e-, e+ and
+photons in the calorimeters, in two designs. Decision 0002 counts a GPU node-hour like a CPU node-hour.
+
+State: prediction and design, written before any kernel. No job has run.
+
+## What has to be reached
+
+Calorimeter e-, e+ and photons in the official configuration, estimated from the profile of the build before the electron drop
+([what is left](what_is_left.md), job 62959784) and the drop pools ([drop profile](drop_profile.md)):
+
+| | Value | Source |
+|---|---|---|
+| Steps per event, all particles, before the drop | 4.88 M | what is left |
+| Share of these steps: e-, e+ and photons in the ECal and HCal | 81.5% | what is left |
+| Share of the event loop for them | 58% | what is left; 75% of the samples of that profile lost their call stack |
+| Work of the event loop before the drop | 84.3 node-ms | drop profile, new build without the drop |
+| Electron steps removed by the drop | 0.52 M per event | drop profile |
+| Calorimeter EM steps per event today, estimated | 3.46 M | 0.815 x 4.88 - 0.52 |
+| Calorimeter EM cost today, estimated | 44.6 node-ms | 0.58 x 84.3 - 4.3 |
+
+The step record of this study replaces the two estimates with counts on the official build.
+
+Kill rule of the task: if the optimistic ceiling does not reach the calorimeter EM share of 83.6 at 5 times the speed, the track
+stops. With the estimates above the limit is 8.9 node-ms per event: the four GPUs together have to make all
+calorimeter EM steps of an event in 8.9 ms.
+
+| Needed | Steps per second |
+|---|---|
+| per node | 3.9 x 10^8 |
+| per A100 | 9.7 x 10^7 |
+
+## What we know already
+
+Celeritas 0.7.1 ran the same showers in the two-pass study ([two passes](gpu_two_pass.md), job 62943697), without the drop and without
+a slab walk on the device:
+
+| | Value |
+|---|---|
+| Steps per event on the device | 9.3 M, of which 6.2 M photon steps and 5.2 M boundary crossings of photons |
+| Kernel time | 164 ms of one A100 per event at 8 events per batch: 5.7 x 10^7 steps per second |
+| Large batches, no hits, from the cost per track | about 21 node-ms per event: 1.1 x 10^8 steps per second per A100 |
+| Cost per step on one A100 | photon step 5.5 ns, charged step 12.3 ns, boundary crossing 5.2 ns, pre-step 1.1 ns |
+
+Most of the 9.3 M are photon crossings that the slab walk removes on the CPU. Counted in the steps that the CPU still makes,
+Celeritas was near 5 x 10^7 per A100 for e- and e+ heavy work, about half of what the kill rule needs.
+
+The GPU node has half the cores of a CPU node. The rest of Geant4 (about 39 node-ms of CPU node time today) would take about
+twice as long on its 64 cores. So a GPU node reaches 8 node-ms only if the hadronic part also leaves the host (moonshot 1). Step 1
+does not test that. It only asks whether the EM part can be fast enough.
+
+## Prediction
+
+Written before any kernel. Steps per second per A100, counted in Geant4 steps of the official build (crossings that the slab
+walk removes are not counted):
+
+| Design | Low | Central | High | Node-ms per event for the calorimeter EM part, central |
+|---|---|---|---|---|
+| 1. Sorted track queue | 1.5 x 10^8 | 3 x 10^8 | 6 x 10^8 | 2.9 |
+| 2. One warp per history | 4 x 10^7 | 1.2 x 10^8 | 4 x 10^8 | 7.2 |
+
+Reasons:
+
+- The step of e- and e+ costs more than a photon step. Multiple scattering (Urban), energy-loss fluctuations and the step limits
+  need a few logarithms, exponentials and up to tens of random numbers each, all in double precision, which the A100 has at
+  9.7 TFLOP/s. About 2,000 operations per step at 20% of the peak give 10^9 steps per second. Memory traffic of about 300
+  bytes per step would allow 5 x 10^9 per second.
+- Celeritas is general (any geometry, every process, ORANGE or VecGeom navigation, many kernels per step). Our kernels know the
+  slab stack, five materials and one physics list, so we expect 2 to 6 times fewer operations per step, but the same order of
+  divergence.
+- Design 2 keeps the state in registers and avoids sorting, but lanes idle when a history has fewer live tracks than 32, and the
+  e-/photon branches diverge inside a warp. Showers of a few GeV have hundreds of live tracks at their maximum and few at the
+  start and end. We expect this to cost more than the sorting saves.
+- If design 1 reaches the central value, the kill rule is met with a margin of 3. The low value of design 2 would fail it.
+
+## Design
+
+### A. Record
+
+A stepping action in the benchmark plugin (`G5StepRecord`, built on `G5StepDump`) writes, for every step of e-, e+ and photons in
+the ECal and HCal volumes of the official build with the drop:
+
+- before the step: particle, kinetic energy, position, direction, material, volume and slab index, safety, track and parent id
+- after the step: process that limited the step, length, energy after, deposit, direction after, number of secondaries with their
+  particle and energy
+- the random numbers the step used, counted by a wrapper around the engine that passes every number through unchanged
+
+The wrapper and the action must leave the event unchanged: a run with them is compared bit for bit with a run without them on
+the same events (`bench/gate/bitwise.py`). We also write the particles that enter the ECal and HCal envelopes from outside,
+with their state, as the roots of the showers.
+
+Events: 16 golden events in one-thread processes. At the estimated step count that is about 55 M steps, or 7 GB on pscratch.
+
+### B. Replay on one A100
+
+One CUDA program, double precision, Philox random numbers, no Geant4 code. It holds:
+
+- Geometry: each calorimeter module as a stack of planes along its normal, with the layer thicknesses and materials of ODD
+  v4.0.4 read from the slab walk's tables. Lateral boundaries are treated as planes of the module. A step is limited by the
+  distance to the next plane.
+- Physics with the cost structure of Geant4 standard EM option 0 for each piece. The results are of the right size but differ
+  from Geant4:
+  - e-, e+: tables of range, dE/dx and inverse range, lambda of ionisation and bremsstrahlung (7 bins per decade, as Geant4
+    builds them), step limit by range factor and final range, Urban multiple scattering with its step limit and the angle
+    sampling, Urban energy-loss fluctuations, sampling of the Moller/Bhabha delta ray and of the bremsstrahlung photon from a
+    Seltzer-Berger-like table, positron annihilation.
+  - photons: lambda tables for the photoelectric effect, Compton, conversion and Rayleigh, Klein-Nishina sampling, a
+    Bethe-Heitler-like pair sampling, photoelectric electron emission.
+  - Cuts, the electron drop of decision 0012, and the 25.5 ns limit.
+- Scoring: the deposit of each step added to a cell array on the device (atomic add), the cell from module, layer and position.
+- Truth: a fixed-size record per secondary (parent, step, position, energy) appended to a device buffer.
+
+Inputs come from the record: the materials, energies, directions and safeties of the real steps, the number of random numbers per
+step, and the shower roots.
+
+Two measurements per design:
+
+1. Step replay. Every recorded pre-step state is stepped once, with fresh random numbers. This gives the cost of a step with the
+   real mixture of particles, materials and energies, without sorting or stack handling.
+2. Showers. The recorded shower roots are transported to the end with the replay physics, including secondaries, sorting or
+   stacks, scoring and truth. The ceiling on this page comes from this measurement. The steps per shower are compared with the record. If they differ by
+   more than 20%, the result is scaled to the recorded number of steps and the scaling is stated.
+
+Design 1, sorted track queue: a resident pool of track states in structure-of-arrays form. Each iteration partitions the live
+tracks by particle (e- and e+ together, photons), runs one fused step kernel per group, allocates secondaries with a prefix sum,
+and refills the pool from the roots. Variants: sorting also by material, and by energy band.
+
+Design 2, one warp per history: each warp takes one shower root and keeps a stack of its tracks in shared memory, spilling to
+global memory when full. The 32 lanes take tracks from the stack, step them until they end or the warp has to regroup, and push
+secondaries. Persistent warps take the next root when their history ends.
+
+Each design is checked against the record for steps per shower, deposits per shower and the number of secondaries, within 20%.
+This check compares the size of the workload only. The physics is tested in step 2.
+
+### C. What the numbers mean
+
+Node-ms per event for the calorimeter EM part = recorded steps per event / (4 x steps per second per A100), as if the host did
+nothing else, with no transfer of hits, no truth handling on the host and no start-up. This is a ceiling for kernels without
+exact physics. An exact port of Geant4's models (G4HepEm or Celeritas physics) has more work per step, and we will say by how much
+the fused kernels would have to stay below the ceiling for exact physics to still meet the kill rule.
+
+## Go or stop
+
+- Go to step 2, an exact electron step kernel, if one of the designs reaches the rate per A100 of the kill rule in
+  the shower measurement, counted in recorded steps.
+- Stop if neither design reaches it. The page then says by how much it falls short and where the time goes.
+
+## Budget
+
+Up to 10 node-hours, GPU regular queue only. Planned: one GPU node for about 1.5 hours to record (16 one-thread processes on the
+host cores, while the GPUs are idle) and one GPU node for about 1 hour of replay. About 2.5 node-hours with a margin for one rerun.
+
+=== Excerpt: docs/benchmarks/what_is_left.md (profile of the configuration before the electron drop, job 62959784) ===
+# What is left in Geant4
+
+WP10, measured on 2026-12-10 (job 62959784). Earlier rankings come from builds without the window and the latest exact changes. This one profiles the
+configuration we would run, with the late limit and the readout window:
+
+- 16 x 16, processes pinned, track arrays in the truth handler
+- slab walk, lean e-/e+ step and zero-field shortcut
+- 25.5 ns limit and 25 ns readout window in the job
+
+Only changes with bit-identical output are considered. The shares and estimates are from before any of the candidates was tried. What the tests gave is under [Tested since](#tested-since).
+
+## Limit of this measurement
+
+Most samples are missing from the shares: 75% in the pass without the step log and 64% in the pass with it have no event-loop frame, because their call
+stack could not be followed. Earlier profiles had 1% to 26%. Whole threads are lost, 192 of 256 in the first pass and 160 in the second, and we do not know the cause.
+The threads with and without loss are listed in `cut_by_thread_*.txt`. The other threads lose 0.1% and 2.2% of their samples.
+The shares come from what is left. Every worker simulates the same events, so a lost thread should look like a kept one. Two tests agree with that:
+
+| Test | Pass | Lost threads | Kept threads |
+|---|---|---|---|
+| Samples per thread, a measure of its CPU time | without step log | 1,332 ± 10 | 1,324 ± 18 |
+| | with step log | 1,400 ± 12 | 1,387 ± 16 |
+
+| Innermost functions, lost against kept | Half the summed difference | From counting alone |
+|---|---|---|
+| without step log | 2.9 points | 2.9 |
+| with step log | 4.9 points | 2.5 |
+
+The innermost function is known for both groups. With the step log the difference is larger than from counting alone. The largest differences are in thread-local storage, clock and file functions,
+which the log uses, and such samples are rarely followed up to the event loop. The tests do not prove that the lost threads are a random subset. They would not show a bias in
+the callers or in the particles.
+
+## Result
+
+- The work is spread out. The largest piece, the Bertini cascade, holds 9.9% of the event loop, and the ten largest without the user actions hold 62%.
+- Most time goes into many cheap steps. e-, e+ and photons in the calorimeters make 81% of the steps, each at less than the mean cost,
+  and take 58% of the event loop.
+- Four of the five candidates touch 16.5% of the event loop together, which is their upper bound. For the fifth, the walk in the HCal, we estimated 2.1% as the most it can save before the test.
+  The 18.6% used below is the sum of the two, so part of it is an estimate. We had expected 5% to 8.5% from all five together.
+- Three of the five are tested by now. One of them met its criterion of 1%, with 1.2%. With the estimates for the two that are open, the five give about 3% to 4%.
+
+The shares are from the pass with the step log, and the pass without it agrees within 0.5 points for these rows. The user actions are 2.1% in the pass without the log.
+In the pass with the log they are 4.4%, because its own actions are in that number.
+All 32 pieces are in `results/what-is-left-2026-12-10/62959784/rank_left.txt`.
+
+## Steps or cost per step
+
+There are 4.88 million steps per event. Cost is the share of the event loop divided by the share of steps, without the time outside tracks, so 1 is the mean step of a track. The steps were counted in a separate pass
+with 32 events per worker, 512 in all.
+
+| Particle and region | % of steps | % of event loop | Cost |
+|---|---|---|---|
+| e-, e+ in the ECals | 48.1 | 37.0 | 0.8 |
+| photon in the HCal | 11.9 | 4.5 | 0.4 |
+| e-, e+ in the HCal | 10.8 | 7.2 | 0.7 |
+| photon in the ECals | 10.7 | 9.3 | 0.9 |
+| photon in the tracker | 3.4 | 3.2 | 1.0 |
+| other particles in the ECals | 2.5 | 4.9 | 2.1 |
+| photon in the muon system | 2.3 | 1.0 | 0.5 |
+| neutron in the HCal | 2.3 | 4.7 | 2.3 |
+| e-, e+ in the tracker | 1.4 | 4.6 | 3.5 |
+| neutron in the ECals | 1.1 | 7.5 | 7.5 |
+| all others | 5.6 | 8.1 | - |
+
+=== Excerpt: docs/benchmarks/drop_profile.md ===
+The pools ran in jobs 63025170 and 63025171, on two nodes in opposite order, with 1,024 single events per process. Every batch check found single
+events. Every worker of the arm with the drop printed its count of stopped electrons, and no worker of the other arms did.
+
+| Node-ms per event | official, node A | official, node B | new build, node A | new build, node B | with the drop, node A | with the drop, node B |
+|---|---|---|---|---|---|---|
+| node time | 89.0 | 87.9 | 88.4 | 87.5 | 84.1 | 83.2 |
+| work | 84.7 | 84.1 | 84.5 | 83.9 | 80.2 | 79.5 |
+| idle | 0.7 | 0.7 | 0.7 | 0.7 | 0.7 | 0.7 |
+| start-up and exit | 2.1 | 2.0 | 2.0 | 2.0 | 2.0 | 2.1 |
+| wait | 1.4 | 1.0 | 1.2 | 0.9 | 1.2 | 1.0 |
+
+| Saving, node-ms per event | node A | node B | predicted |
+|---|---|---|---|
+| official to new build | 0.6 | 0.3 | 0, from -0.5 to 0.5 |
+| new build to drop | 4.3 | 4.3 | 3.1, from 2.5 to 3.7 |
+| official to drop | 4.9 | 4.7 | 3.1, from 2.3 to 4.0 |
+
+The saving is spread over the events. For each golden event we take the mean CPU time of its 16 copies, one per process, with and without the
+drop. The median ratio is 0.953 on node A and 0.951 on node B. On both nodes 80% of the events lie between 0.93 and 0.97.
+
+The pools count the tracks and steps of electrons. Per event, the same on both nodes:
+
+| | Electron tracks | Electron steps |
+|---|---|---|
+| new build without the drop | 1,001,000 | 2,768,000 |
+| with the drop | 488,000 | 2,250,000 |
+| removed | 513,000 | 518,000 |
+
+So the drop removes about one electron step per dropped electron. These totals don't show which electrons were removed. That they are the
+ones the rule selects rests on the identity test against the gate reference. These pools save about 2.1 µs of thread CPU time per
+dropped electron, and the one-thread study 0.86 µs. A thread at 16 x 16 takes 1.7 times the CPU time per event of a one-thread process,
+most likely because two threads share a core. Scaled by that factor the study would give 1.5 µs. The data can't tell where the rest comes from: the
+
+=== Excerpt: docs/benchmarks/gpu_two_pass.md (Celeritas second pass) ===
+# Two passes: calorimeter showers on GPUs, everything else on CPU nodes
+
+Work package 5, 2026-12-10. Follow-up of [GPU transport: first measurements](gpu_transport.md). Question: what does a
+golden event cost if a CPU node transports everything but the electromagnetic showers in the calorimeters, and a GPU
+node transports those showers afterwards from a file?
+
+**State: the route fails the physics gate, and the second pass is over the stop rule of 35 node-ms per event. Work on
+GPU speed has stopped.**
+
+| | Result |
+|---|---|
+| Physics gate, 66 quantities, 10,240 paired events | 16 fail, 49 unresolved, 1 pass |
+| Second pass in the gate runs, with field | 36.2 node-ms per event, against a limit of 35 |
+| Whole route: both passes and the merge, without generation and the stages after Geant4 | 81 node-ms per event as a sum of parts measured in separate jobs, or 71 as a projection to long processes |
+| Geant4 alone, same time limit, slab walk and null field | 94.6 node-ms per event with start-up, long run of job 62943469. Readout window and truth cut are not included |
+| Geant4 alone in the [official total](../hill_climb.md), measured after this study | 93.8 node-ms per event, with the 25.5 ns limit and the 25 ns readout window. Since 11 December 83.6 with a new compiler profile, single events and the electron drop |
+| Target of the project, all stages together | 36 node-ms per event |
+
+## A. The physics gate
+
+The second pass now puts 32 physics events into a batch and sums calorimeter cells on the device. Earlier variants, at 48 to 66 node-ms, are in
+sections 3 and 5.
+
+### What a slab walk on the device could save
+
+This is an estimate on paper. No such walk was written. Geant4 uses one on the CPU: photons cross the layers of the ECal without a step
+per plane. Steps on the device, in millions per event, and GPU time from the kernel timing of job 62943697 (164 ms of one GPU per event):
+
+| Particle | Steps | Of which end at a boundary | Walk possible |
+|---|---|---|---|
+| photon | 6.17 | 5.23 | 4.49, planes inside an ECal stack |
+| e- | 2.57 | 0.27 | no, scattering and energy loss limit the steps |
+| e+ | 0.55 | 0.14 | no |
+
+| Cost per step, one GPU | ns |
+|---|---|
+| photon step | 5.5 |
+| charged step | 12.3 |
+| boundary crossing | 5.2 |
+| pre-step | 1.1 |
+
+By the average cost per step, the 4.49 million photon steps hold 32% of the kernel time. How much of that is saved depends on the cost of launching the step
+iterations, which is 7.2 of the 27.0 node-ms of the steady rate without field:
+Job 62943697 ran the second pass again with a clock on every step iteration, on 64 to 512 events per layout. The layout
+with one event per batch, 8 x 8, gives:
+
+| 8 x 8, one event per batch | node-ms per event, steady |
+|---|---|
+| with hits | 46.3, 46.3 |
+| hits copied to the host and dropped there | 43.6 |
+| no hits | 39.6, 39.7 |
+
+So the hits cost 6.7 in this layout: 4.0 to select and copy them, 2.7 to process them on the host. The rest is transport, the start
+of the batches and other work of the event loop.
+
+Much of the transport time goes to iterations that carry few tracks. Iterations with fewer than 10,000 tracks take 38% of
+the time for 6% of the steps (`fac_62943697/fac.txt`). With one stream per GPU and large batches an iteration costs
+about 1 ms plus 9 ns per track. Larger batches help when no hits return:
+
+| Events per batch, 4 processes x 1 thread, no hits | Event loop, steady | Step iterations only |
+|---|---|---|
+| 1 | 151.9 | 142 |
+| 8 | 49.4 | 40.3 |
+| 32 | 38.9 | 28.4 |
+| very large, from the cost per track | | about 21 |
+
+The loop also holds the start of the batch, 7.7 to 9.4 node-ms on one host thread. With hits the cost grows with the batch. The 4 x 4 rows of the first
+table differ by 54.8 for that reason: few host threads process the hits of many events.
+
+An event takes 9.3 million steps on the device. 6.2 million are photon steps, and 5.2 million of those only cross a boundary. With
+8 events per batch the kernels take 164 ms of one GPU per event:
+
+| Kernel | ms of one GPU per event |
+|---|---|
+| charged-particle step | 38.6 |
+| photon step | 34.2 |
+| boundary crossing | 29.3 |
+| start of tracks | 16.5 |
+| pre-step | 10.6 |
+| secondaries | 10.2 |
+| interactions and cuts | 24.7 |
+
+| Other changes, 8 events per batch, no hits | node-ms per event, steady |
+|---|---|
+| reference | 49.4 |
+| tracks sorted by particle type | 58.2 |
+| tracks sorted by action | 56.3 |
+| no multiple scattering, a bound and not an option | 41.4 |
+
+Several processes per GPU under MPS gave no result. All processes ran into the time limit of 240 s without an event loop.
+
+A slab walk for photons on the device would replace 4.5 of the 9.3 million steps. By share of steps, 53 ms of one GPU belong to them, or
+13 node-ms in this layout. That figure leaves out the cost of the walk and any change in the number of iterations. No such walk exists yet.
+
+
+=== Excerpt: docs/benchmarks/gpu_transport.md, the bound ===
+The CPU figures on this page are those of 9 December. Later changes brought Geant4 on the CPU node to 83.6 node-ms per event, with a time limit,
+a readout window and dropped electrons that these GPU runs did not have ([hill climb](../hill_climb.md)). The ratios below were not redone for that build.
+
+## 1. The bound
+
+Shares of Geant4 CPU time on the stock build, from the [telemetry](telemetry.md) page:
+
+| Part | Share |
+|---|---|
+| e- | 28.7% |
+| e+ | 6.6% |
+| gamma | 21.1% |
+| EM together | 56% (66% in the stepping cost map) |
+| neutrons | 26.4% |
+| between tracks (truth handler, end of event) | 10.6% |
+
+A GPU node has half the cores of a CPU node. If the EM share cost nothing
+and the rest kept its cost per core, Geant4 on a GPU node would take 2 x (1 - f) of the CPU node time:
+
+| EM share f | node-ms per event (CPU node 196.3) | Events per node-hour (CPU node 18,337) |
+|---|---|---|
+| 56% | 171 | 21,000 |
+| 66% | 132 | 27,400 |
+
+Under these assumptions EM transport on GPUs gains at most 1.15 to 1.5 times over our CPU node. The shares are
+from the stock build and were not remeasured on the profile-guided build, and the 66% is a share of stepping time
+applied here to the whole. If the shares hold, a larger gain needs neutron and hadron transport to leave the host
+
+=== Excerpt: the moonshot list ===
+### 1. Put the entire detector simulation on the GPU
+
+**Attack 98–100% · 4–14× · 3% chance**
+
+Keep millions of tracks resident. Continuously sort by particle, material and process. Include hadronic cascades, secondaries, scoring and truth. Four A100s provide enormous parallelism if similar work reaches neighbouring lanes.
+
+**Proof:** implement the actual Geant4 transition kernels, preserving conditional sampling laws and ordered hit reduction. Verify against recorded transitions and complete events.
+
+**Kill/test:** three days implementing one representative electron kernel and a hadronic kernel. The target is roughly 500–600 million current-equivalent steps per second per node. Kill if even optimistic component timings cannot fit.
+
+Known foundations in [Celeritas](https://arxiv.org/abs/2503.17608) and [Shift](https://www.osti.gov/servlets/purl/1492181). Full coverage at this fidelity is speculative.
+
+### 2. Try the opposite GPU architecture
+
+**Attack 95–100% · 2–11× · 2%**
+
+Assign a persistent warp to an event or independent particle history. Keep the working state in registers and shared memory. Cooperate on expensive operations within a history. Avoid repeatedly unloading, sorting and reloading tracks.
+
+**Proof:** execute the original control flow and random stream, including secondary-stack ordering, with strict floating-point operations.
+
+**Kill/test:** two-day comparison against sorted execution on identical recorded histories. Kill if register spills and divergence dominate.
+
+History-based transport is established. Shift's published results give good reason for scepticism about this particular bet.
+
+### 3. Compile the detector into the physics

@@ -94,9 +94,10 @@ The pools count the tracks and steps of electrons. Per event, the same on both n
 | with the drop | 488,000 | 2,250,000 |
 | removed | 513,000 | 518,000 |
 
-So a dropped electron took about one step, and the drop removes the electrons it should. These pools save about 2.1 µs of thread CPU time per
+So the drop removes about one electron step per dropped electron. These totals don't show which electrons were removed. That they are the
+ones the rule selects rests on the identity test against the gate reference. These pools save about 2.1 µs of thread CPU time per
 dropped electron, and the one-thread study 0.86 µs. A thread at 16 x 16 takes 1.7 times the CPU time per event of a one-thread process,
-because two threads share a core. Scaled by that factor the study would give 1.5 µs. The data can't tell where the rest comes from: the
+most likely because two threads share a core. Scaled by that factor the study would give 1.5 µs. The data can't tell where the rest comes from: the
 builds, the events and the layout all differ between the two measurements. The study didn't count steps.
 
 Tables: `results/drop-profile-2026-12-11/summary.txt`.

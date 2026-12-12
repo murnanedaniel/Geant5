@@ -1,0 +1,41 @@
+pipeline code: b76e46931f27ecd9098312baf450e6231780de5c tables: describe the cost of huge pages more exactly
+584e8fb8ada1276462d95b9884206bb7e5b8c9c1a7cb47e091fa780b771d166a  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/perigee/built/libRootParticleWriter.so
+7c4bf99d92c1eea81ca8119e3bc5fc0aec2191a558b8e414a16633f688aba9cf  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/plugin_pgo3_7c4bf99d92c1/libGeant5Bench.so
+935b49805457552fbf732d25079b98e187236ad0e639810b7f3609930e02d24c  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp2/cache/builds/pgo3-935b49805457.tar
+a38a3e5cf80fc775f837b22826379060157b190761fe3449703dd83198a310bf  /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp0/data/golden/ttbar_pu0_1024.hepmc3
+Geant4 steering: 0386e724d918bc1d826ca4a6bd7339aef66ec5f1
+[08:25:18 nid005668] Geant4
+Geant4 files: 16, events in each: [1024]
+[08:48:27 nid005668] input in /tmp/g5storage.YMHHpb/in: 82 GB
+arm new: 1 GB held on scratch, an estimated 457 GB to write, limit 570
+[08:48:31 nid005668] stage new_digi
+stage digi: 1024 files and 64 logs checked, 0 problems
+new_digi.json                  4.56 |   0.39   4.02  -0.21     0.02   0.34 |  0.27  4.06  0.01   0.02 | 4%
+[08:53:33 nid005668] stage new_pandora
+stage pandora: 128 files and 64 logs checked, 0 problems
+new_pandora.json               4.43 |   0.11   3.55   0.44     0.01   0.32 |  0.01  3.60  0.04   0.01 | 2%
+[08:58:27 nid005668] stage new_tables
+stage tables: 320 files and 64 logs checked, 0 problems
+new_tables.json                2.35 |   0.28   0.45   1.01     0.01   0.61 |  0.08  0.50  0.03   0.01 | 8%
+[09:01:07 nid005668] stage new_package
+stage package: 660 files and 66 logs checked, 0 problems
+new_package.json               3.56 |   0.34   0.52   1.48     0.01   1.20 |  0.12  0.69  0.03   0.01 | 10%
+[09:05:04 nid005668] check new
+new: reco/calo_cells: 66 files, 65536 rows, event numbers 0 to 65535, each once
+new: reco/calo_clusters: 66 files, 65536 rows, event numbers 0 to 65535, each once
+new: reco/pfos: 66 files, 65536 rows, event numbers 0 to 65535, each once
+new: reco/tracker_hits: 66 files, 65536 rows, event numbers 0 to 65535, each once
+new: reco/tracks: 66 files, 65536 rows, event numbers 0 to 65535, each once
+new: reco/truth_tracks: 66 files, 65536 rows, event numbers 0 to 65535, each once
+new: reco/vertices: 66 files, 65536 rows, event numbers 0 to 65535, each once
+new: truth/generator_particles: 66 files, 65536 rows, event numbers 0 to 65535, each once
+new: truth/particles: 66 files, 65536 rows, event numbers 0 to 65535, each once
+new: truth/tracker_simhits: 66 files, 65536 rows, event numbers 0 to 65535, each once
+new: 440 GB written
+2132 files, 438.8 GB
+before the compact copy: 124 GB held, at most 124 GB to write, limit 570
+[09:10:49 nid005668] compact copy, zstd level 9
+choose, level 9: 660 files, 65536 events: on disk 1.888 MB per event, compact 1.251 (calo_cells 0.887 -> 0.609); write CPU 0.0205 s per event published, 0.0471 compact (both to memory); choice 137 CPU s; 0 files differ, 0 files with an encoding not applied
+compact copy against published: identical: 660 of 660 files, 15048 items, 0 unreadable; parquet byte-identical 0 of 660; missing 0, extra 0
+after the checks: 206 GB
+[09:17:21 nid005668] job done
