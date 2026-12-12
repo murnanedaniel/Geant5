@@ -474,6 +474,8 @@ new = """\
       G5V_USE=NTRY(NFKSPROCESS).GE.2 .AND. GLU_IJ.NE.0 .AND.
      $  SKIP(NFKSPROCESS).NE.0 .AND. G5V_MODE.NE.2
       IF (G5V_USE) G5V_USE=NHEL(GLU_IJ,1).NE.0
+      G5V_VEC=.FALSE.
+      G5V_D=0
       IF (G5V_USE) THEN
         G5V_PTS=G5V_PTS+1
         IF (G5V_MODE.EQ.4) THEN
@@ -531,7 +533,10 @@ new = """\
           G5V_NS=G5V_NS+1
         ENDIF
       ENDIF
-      IF (G5V_USE .AND. MOD(G5V_PTS,100).EQ.0) CALL G5BV_LOG(G5V_MODE,
+C     counters every 100 points and at once after a difference;
+C     the plain vector mode (1) writes none
+      IF (G5V_USE .AND. G5V_MODE.NE.1 .AND. (MOD(G5V_PTS,100).EQ.0
+     $  .OR. G5V_D.NE.0)) CALL G5BV_LOG(G5V_MODE,
      $  G5V_PTS,G5V_NCHK,G5V_NDIF,G5V_NDIFK,G5V_NV,G5V_TV,G5V_NS,G5V_TS)""" % {
     "VEC": "\n".join(vec_loop), "LOOP": "\n".join(loop)}
 so_decls = """\

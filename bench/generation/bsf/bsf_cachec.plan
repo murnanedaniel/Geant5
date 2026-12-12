@@ -1,0 +1,16 @@
+# Third Born-cache variant (docs/benchmarks/generation_born_cache.md), one node: one version per helicity column of
+# SAVEAMP, in shadow mode, on the build it would join in the paired official run (Born copies, helicity reuse A, four
+# helicities per call in the real emission, four helicity configurations per call in BORN of P0_gg_ttxgg, vector mode).
+# 24 runs of 500 events with the seeds of job 63082413; LHE files compared with its ref24_n0.
+0 1500 flags bcc -O3 -march=znver3 -ffp-contract=off
+0 1200 pack bcc24_n0 24 16 500 89000003 600 50 1 24
+#borncache bcc
+#helreuse bcc
+#helvec bcc
+#bornvec bcc
+#bsfcachecshadow bcc
+#tarball bcc $PSCRATCH/geant5_gen/process/ttbar_fxfx_pr9_ninja.tgz
+#tarball bcc24_n0 $G5_FLAGS_DIR/bcc.tgz
+#keep_logs bcc24_n0
+#keep_lhe bcc24_n0
+#summarise bcc24_n0

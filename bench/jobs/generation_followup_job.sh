@@ -124,9 +124,12 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
         tb="$(eval echo "${tb:-$tarball}")"
         case "$kind" in
         pack)   read -r slots cores events seed window nevt shower maxr <<< "$rest"
-                # "#runenv <label> VAR=value ..." passes these settings into the runs of the pack (G5_RUN_ENV).
+                # "#runenv <label> VAR=value ..." passes these settings into the runs of the pack (G5_RUN_ENV);
+                # without it the pack keeps the G5_RUN_ENV of the job.
                 re_="$(sed -n "s/^#runenv $label //p" "$gen/$plan" | head -1)"
-                G5_RUN_ENV="$(printf '%s\n' $re_ | grep -E '^G5[A-Z0-9_]*=[A-Za-z0-9_.]+$' | tr '\n' ' ')" \
+                rev="${G5_RUN_ENV:-}"
+                [ -n "$re_" ] && rev="$(printf '%s\n' $re_ | grep -E '^G5[A-Z0-9_]*=[A-Za-z0-9_.]+$' | tr '\n' ' ')"
+                G5_RUN_ENV="$rev" \
                 bash "$gen/gen_node.sh" "$label" "$res/$label.json" "$tb" "$outroot/$label" \
                     "$slots" "$cores" "$events" "$seed" "$window" "$nevt" "$shower" "$maxr" > "$res/$label.log" 2>&1 ;;
         timing2) read -r events seed <<< "$rest"   # two image processes: "#tarball <label>_a|_b <path>"
@@ -161,6 +164,10 @@ node_steps() {  # runs on the node: every plan line of this node index, in order
                 # "#bsfcachee" and "#bsfcacheeshadow": the version advances only when SAVEAMP changes (saveamp_version.py --end).
                 sed -n 's/^#bsfcachee //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && bk=ecache
                 sed -n 's/^#bsfcacheeshadow //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && bk=eshadow
+                # "#bsfcachec" and "#bsfcachecshadow": one version per helicity column of SAVEAMP (saveamp_version.py
+                # --end --cols); a hit needs the same versions in the columns of the present helicity filter.
+                sed -n 's/^#bsfcachec //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && bk=ccache
+                sed -n 's/^#bsfcachecshadow //p' "$gen/$plan" | tr ' ' '\n' | grep -Fqx -- "$label" && bk=cshadow
                 printf 'export G5_BORN_CACHE='"$bc"' G5_HELREUSE='"$hr"' G5_HELVEC='"$hv"' G5_BSFCOUNT='"$bs"' G5_BSFSHADOW='"$bh"' G5_NOSTRIP='"$ns"' G5_BORNVEC='"$bv"' G5_BSFCACHE='"$bk"'; exec bash "%s" flags "%s" "%s" "%s"\n' "$gen/gen_build_process.sh" "$fd/base" \
                     "$fd/$label.tgz" "$rest" > "$fd/$label.sh"
                 ( cd "$fd" && G5_G4DATA=/tmp G5_MOUNTS="$fd" "$repo/stack/run_in_image.sh" bash "$fd/$label.sh" ) \

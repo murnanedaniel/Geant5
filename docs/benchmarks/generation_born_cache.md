@@ -119,8 +119,8 @@ Plan `bench/generation/bsf/bsf_cachev.plan`: the variant in shadow mode, 24 runs
 Job 63083372, one node, 14 minutes, 0.23 node-hours. All 24 runs succeeded, and their LHE files are identical to those
 of the build without the cache in job 63082413 (`vshadow/lhe_compare.txt`).
 
-The variant found almost no hits: no process reached the 500 hits after which it writes its counter file, against
-45% of the calls in the first shadow run. The reason is in the design. The repeats that the first cache found come
+No process reached the 500 hits after which it writes its counter file, so the run gives no measured hit rate, only
+that no process had 500 hits, against 45% of the calls in the first shadow run. The likely reason is in the design. The repeats that the first cache found come
 mostly from another FKS configuration, and between two such calls `SBORN_SPLITORDERS` rewrites `SAVEAMP`: it zeroes the
 array and recomputes it, or copies it back from the Born cache, with the same values. Each write advances the version,
 so the key differs although the inputs are the same. The comparison of the contents in the first cache is what let
@@ -151,12 +151,42 @@ Job 63083843 (shared with the Born screen, `generation_born_screen.md`), 24 runs
 the 24 LHE files are identical to those of the build without the cache in job 63082413
 (`results/generation-born-screen-2026-12-12/lhe_compare.txt`).
 
-Again no process reached 500 hits, so the cache found almost none. `G5SAV_CHK` compares the whole array, all 64
-helicity columns. The likely reason, which no job has checked: `SBORN_SPLITORDERS` zeroes all columns and then fills only
+Again no process reached 500 hits, so again the run gives no measured hit rate. `G5SAV_CHK` compares the whole array,
+all 64 helicity columns. Two possible reasons, which no job has checked. First, `SBORN_SPLITORDERS` zeroes all columns and then fills only
 those of the helicities that the filter of the current FKS configuration keeps. So the columns outside the filter differ
 between FKS configurations, while the columns the colour-linked routines read are the same. The first cache compared
-only the columns kept by the filter of the reader, which is why it found its hits.
+only the columns kept by the filter of the reader, which is why it found its hits. Second, a column can change and come
+back to the same values between two colour-linked calls (A, then B, then A). The version advances twice, while the
+first cache compares the contents and finds a hit.
 
-A version per column, advanced at the exits of `SBORN_SPLITORDERS` only for the columns that changed, would let the key
-compare 64 integers for the columns of the filter instead of the contents. It is not built. The budget of 1 node-hour
-for the cache has about 0.1 node-hours left, less than one more shadow run.
+### Third variant: one version per helicity column
+
+`saveamp_version.py --end --cols` (modes `ccache` and `cshadow` of `cache_patch.py`) keeps the script check of every
+write and the 56 calls of `G5SAV_CHK` at the exits of `SBORN_SPLITORDERS`. `G5SAV_CHK` now goes column by column: a
+column that differs from its copy, bit for bit, gets the next value of a counter as its own version. `G5C_LOOK` compares
+the versions of the columns kept by the present helicity filter with those of the snapshot, together with the rest of
+the key as before (filter, `IDEN`, `KEEP_ORDER_CNT`, `SAVEMOM`, `P_BORN`, `CALCULATEDBORN`). Columns outside the filter
+no longer matter. A column that goes from A to B and back to A between two calls still misses, where the first cache
+hits.
+
+The check still compares every column of `SAVEAMP` once per Born call, 159 x 64 complex numbers in `P0_gg_ttxgg`, so
+its cost moves from the colour-linked calls to the Born calls rather than going away. In `cshadow` mode it times itself
+and writes `g5savc_<pid>_log.txt` every 1000 checks; the cost of the cache counts this time. The counter files of the
+cache are now written every 2000 calls (before: every 500 hits) and at once after a differing hit, so a run with few hits
+still gives a hit rate.
+
+The shadow run uses the build it would join in the paired official run: Born copies, A, four helicities per call in the
+real emission, and the Born screen in vector mode (`bsf/bsf_cachec.plan`, 24 runs of 500 events, seeds of job 63082413,
+LHE files compared with its `ref24_n0`). The net saving is converted to node-ms per event as before, against the CPU of
+the whole node without the cache.
+
+| Prediction (written before the job) | Low | Best guess | High |
+|---|---|---|---|
+| Hits, share of the calls | 15% | 35% | 45% |
+| CPU time of the column check, s | 100 | 250 | 500 |
+| CPU time of the rest of the cache, s (283 in the first run) | 40 | 80 | 150 |
+| Net saving, node-ms per event | 0 | 0.65 | 1.1 |
+| Hits that differ, LHE files that differ | 0 | 0 | 0 |
+
+The best guess misses the gate of 1 node-ms. The run is the last one of the cache budget (0.3 node-hours, about 1.3 in
+all).

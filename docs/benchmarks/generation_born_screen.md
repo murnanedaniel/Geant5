@@ -65,11 +65,13 @@ colour-flow statements). All runs of all packs succeeded. Counters: `results/gen
 
 | Pack | Points that reach the new code | Result |
 |---|---|---|
-| check | 9,510,300 | 0 points with any output different, in all five outputs |
+| check | 9,510,300 recorded | 0 recorded points with any output different, in all five outputs |
 | vec | 9,510,300 | 24 of 24 LHE files identical to the build without the change (job 63082413) |
 | time | 4,781,900 vector, 4,728,400 scalar | 0.311 ms against 0.475 ms per point: 1.53x |
 
-- The vector path gives the same outputs as `BORN`, bit for bit, on every point of the check pack, and the same events.
+- The vector path gives the same outputs as `BORN`, bit for bit, on every recorded point of the check pack, and the same
+  events. The counters were written every 100 points, so up to 99 points at the end of each process are not in the
+  count. The code now also writes them at once after a difference, and writes none in the plain vector mode.
 - The ratio passes the gate of 1.4x and falls below the predicted range.
 - The scalar helicity loop takes 23.9% of the node CPU, 4.4 node-ms per event, against 5.2 for the Born matrix element of
   `P0_gg_ttxgg` in the profile. The prediction of the share that reaches the new code, 70% to 90%, holds at 85%.

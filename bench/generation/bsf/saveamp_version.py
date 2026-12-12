@@ -115,11 +115,83 @@ def process_file(path, log, write=True):
     return sum(1 for v in inserts.values() for x in v if "+ 1" in x)
 
 
-def end_mode(proc, log):
+END_CHK = """
+      SUBROUTINE G5SAV_CHK()
+C     Version of the saved Born amplitudes (saveamp_version.py --end)
+      IMPLICIT NONE
+      INCLUDE 'born_nhel.inc'
+      INTEGER NGRAPHS
+      PARAMETER (NGRAPHS=%(ngraphs)s)
+      DOUBLE COMPLEX SAVEAMP(NGRAPHS,MAX_BHEL), PREV(NGRAPHS,MAX_BHEL)
+      COMMON/TO_SAVEAMP/SAVEAMP
+      INTEGER*8 G5SAV_VER
+      COMMON /G5SAVV/ G5SAV_VER
+      SAVE PREV
+      IF (ANY(TRANSFER(SAVEAMP,(/1_8/)).NE.TRANSFER(PREV,(/1_8/)))) THEN
+        G5SAV_VER = G5SAV_VER + 1
+        PREV = SAVEAMP
+      ENDIF
+      END
+"""
+
+
+COLS_CHK = """
+      SUBROUTINE G5SAV_CHK()
+C     Versions of the saved Born amplitudes, by column (saveamp_version.py --end --cols)
+      IMPLICIT NONE
+      INCLUDE 'born_nhel.inc'
+      INTEGER NGRAPHS
+      PARAMETER (NGRAPHS=%(ngraphs)s)
+      DOUBLE COMPLEX SAVEAMP(NGRAPHS,MAX_BHEL), PREV(NGRAPHS,MAX_BHEL)
+      COMMON/TO_SAVEAMP/SAVEAMP
+      INTEGER*8 G5SAV_VER, G5SAV_CV(MAX_BHEL)
+      COMMON /G5SAVC/ G5SAV_VER, G5SAV_CV
+      DOUBLE PRECISION TCHK, G5T0, G5T1
+      INTEGER*8 NCHK
+      COMMON /G5SAVT/ TCHK, NCHK
+      CHARACTER*40 FNAME
+      INTEGER I, J, M
+      SAVE PREV
+%(t0)s      DO J=1,MAX_BHEL
+        DO I=1,NGRAPHS
+          IF (TRANSFER(DBLE(SAVEAMP(I,J)),1_8).NE.
+     $      TRANSFER(DBLE(PREV(I,J)),1_8) .OR.
+     $      TRANSFER(DIMAG(SAVEAMP(I,J)),1_8).NE.
+     $      TRANSFER(DIMAG(PREV(I,J)),1_8)) THEN
+            G5SAV_VER = G5SAV_VER + 1
+            G5SAV_CV(J) = G5SAV_VER
+            DO M=I,NGRAPHS
+              PREV(M,J) = SAVEAMP(M,J)
+            ENDDO
+            GOTO 20
+          ENDIF
+        ENDDO
+ 20     CONTINUE
+      ENDDO
+%(t1)s      END
+"""
+COLS_T1 = """      CALL CPU_TIME(G5T1)
+      TCHK = TCHK + (G5T1 - G5T0)
+      NCHK = NCHK + 1
+      IF (MOD(NCHK, 1000_8).EQ.0) THEN
+        WRITE(FNAME,'(A,I0,A)') 'g5savc_', GETPID(), '_log.txt'
+        OPEN(UNIT=96, FILE=FNAME, STATUS='REPLACE')
+        WRITE(96,'(A,F14.6,A,I14)') 'G5SAVC chk_s ', TCHK,
+     $    ' checks ', NCHK
+        CLOSE(96)
+      ENDIF
+"""
+
+
+def end_mode(proc, log, cols=False, timed=False):
     """Mode --end: every write must be in SBORN_SPLITORDERS, BORN or BORN_POST (Born screen) of born.f, and BORN and
     BORN_POST must be called only from SBORN_SPLITORDERS. Then SBORN_SPLITORDERS calls G5SAV_CHK before each RETURN and before its END: G5SAV_CHK compares
     SAVEAMP with its copy from the last check, bit for bit, and advances G5SAV_VER only if they differ. A rewrite with the
-    same values (the Born cache, a recomputation) leaves the number as it was."""
+    same values (the Born cache, a recomputation) leaves the number as it was.
+    With cols (--cols) the check goes column by column (one helicity of SAVEAMP): a column that differs from its copy gets
+    the next value of the counter G5SAV_VER as its own version, G5SAV_CV(column), in COMMON /G5SAVC/. Columns outside the
+    present helicity filter can change without changing the versions of the others. With timed (--timed) the check also
+    times itself with CPU_TIME and writes g5savc_<pid>_log.txt (seconds and number of checks) every 1000 checks."""
     files = sorted(glob.glob(os.path.join(proc, "**", "*.f"), recursive=True))
     for w in log:
         if os.path.basename(w["file"]) != "born.f" or w["routine"].upper() not in ("SBORN_SPLITORDERS", "BORN", "BORN_POST"):
@@ -152,24 +224,11 @@ def end_mode(proc, log):
                 if END.match(t):
                     unit = None
         g = re.search(r"PARAMETER \(NGRAPHS=\s*(\d+)\)", open(f).read())
-        chk = """
-      SUBROUTINE G5SAV_CHK()
-C     Version of the saved Born amplitudes (saveamp_version.py --end)
-      IMPLICIT NONE
-      INCLUDE 'born_nhel.inc'
-      INTEGER NGRAPHS
-      PARAMETER (NGRAPHS=%s)
-      DOUBLE COMPLEX SAVEAMP(NGRAPHS,MAX_BHEL), PREV(NGRAPHS,MAX_BHEL)
-      COMMON/TO_SAVEAMP/SAVEAMP
-      INTEGER*8 G5SAV_VER
-      COMMON /G5SAVV/ G5SAV_VER
-      SAVE PREV
-      IF (ANY(TRANSFER(SAVEAMP,(/1_8/)).NE.TRANSFER(PREV,(/1_8/)))) THEN
-        G5SAV_VER = G5SAV_VER + 1
-        PREV = SAVEAMP
-      ENDIF
-      END
-""" % g.group(1)
+        if cols:
+            chk = COLS_CHK % dict(ngraphs=g.group(1), t0="      CALL CPU_TIME(G5T0)\n" if timed else "",
+                                  t1=COLS_T1 if timed else "")
+        else:
+            chk = END_CHK % dict(ngraphs=g.group(1))
         new = []
         for i, l in enumerate(lines):
             new.extend(out_ins.get(i, []))
@@ -180,8 +239,13 @@ C     Version of the saved Born amplitudes (saveamp_version.py --end)
 
 def main():
     end = "--end" in sys.argv
-    if end:
-        sys.argv.remove("--end")
+    cols = "--cols" in sys.argv
+    timed = "--timed" in sys.argv
+    for a in ("--end", "--cols", "--timed"):
+        if a in sys.argv:
+            sys.argv.remove(a)
+    if (cols or timed) and not end:
+        sys.exit("--cols and --timed need --end")
     proc = sys.argv[1]
     files = sorted(glob.glob(os.path.join(proc, "**", "*.f"), recursive=True))
     for f in files:
@@ -202,7 +266,7 @@ def main():
     if other:
         sys.exit("refuse: TO_SAVEAMP in files of another form: %s" % other[:5])
     if end:
-        nc = end_mode(proc, log)
+        nc = end_mode(proc, log, cols, timed)
         print("saveamp_version --end: %d checks before the exits of SBORN_SPLITORDERS" % nc)
     json.dump(log, open(os.path.join(proc, "saveamp_writes.json"), "w"), indent=1)
     print("saveamp_version: %d files use TO_SAVEAMP, %d write statements in %d files" % (users, n, nf))

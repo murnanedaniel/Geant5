@@ -17,7 +17,11 @@ Otherwise the routine is called and its outputs stored.
 cache: a hit copies the stored outputs back and skips the call.
 shadow: a hit also calls the routine, compares both outputs bit for bit with the stored ones (counted), and returns the
   stored ones. It times the comparison and storing (the cost of the cache) and the calls a hit would skip (the saving)
-  with CPU_TIME. Counters go to g5bsfc_<pid>_log.txt in the channel directory after every 500 calls.
+  with CPU_TIME. Counters go to g5bsfc_<pid>_log.txt in the channel directory after every 2000 calls of the wrapper and
+  at once after a differing hit, so a process with fewer than 2000 calls leaves no file.
+ecache/eshadow, vcache/vshadow: a version number of SAVEAMP replaces its comparison (saveamp_version.py).
+ccache/cshadow: one version per helicity column of SAVEAMP (saveamp_version.py --end --cols); a hit needs the same
+  versions in the columns of the present helicity filter. cshadow also times the column check (g5savc_<pid>_log.txt).
 """
 import glob, os, re, sys
 
@@ -54,8 +58,9 @@ def params(pdir):
 
 
 def helpers(mode, ncomb, ngraphs, nfks, iden):
-    shadow = mode in ("shadow", "vshadow", "eshadow")
+    shadow = mode in SHADOW
     ver = mode in ("vcache", "vshadow", "ecache", "eshadow")
+    cols = mode in ("ccache", "cshadow")
     s = """
       SUBROUTINE G5C_LOOK(P,K,HIT,WGT)
 C     Screen B cache: is there a stored result for routine K at this state?
@@ -88,6 +93,10 @@ C     Screen B cache: is there a stored result for routine K at this state?
         s += """      INTEGER*8 G5SAV_VER
       COMMON /G5SAVV/ G5SAV_VER
 """
+    if cols:
+        s += """      INTEGER*8 G5SAV_VER, G5SAV_CV(MAX_BHEL)
+      COMMON /G5SAVC/ G5SAV_VER, G5SAV_CV
+"""
     if shadow:
         s += "      CALL CPU_TIME(C0)\n"
     s += """      IDEN = IDEN_VALUES(NFKSPROCESS)
@@ -110,6 +119,13 @@ C     the shared state against the snapshot, bit for bit
 """
     if ver:
         s += """      IF (G5SAV_VER.NE.SSAVV) SAME = .FALSE.
+"""
+    elif cols:
+        s += """      IF (SAME) THEN
+        DO J=1,NCOMB
+          IF (SGOOD(J).AND.G5SAV_CV(J).NE.SCV(J)) SAME = .FALSE.
+        ENDDO
+      ENDIF
 """
     else:
         s += """      IF (SAME) THEN
@@ -146,6 +162,11 @@ C     the shared state against the snapshot, bit for bit
 """
     if ver:
         s += """        SSAVV = G5SAV_VER
+"""
+    elif cols:
+        s += """        DO J=1,NCOMB
+          SCV(J) = G5SAV_CV(J)
+        ENDDO
 """
     else:
         s += """        DO J=1,NCOMB
@@ -188,6 +209,8 @@ C     the shared state against the snapshot, bit for bit
       TLOOK = TLOOK + (C1 - C0)
       NCALL(K) = NCALL(K) + 1
       IF (HIT) NHIT(K) = NHIT(K) + 1
+      NSH = NSH + 1
+      IF (MOD(NSH, 2000_8).EQ.0) CALL G5C_WRITE()
 """
     s += """      END
 
@@ -246,10 +269,11 @@ C     compare its outputs with the stored ones, and give back the stored.
           ENDDO
         ENDDO
       ENDDO
-      IF (DIF) NDIF(K) = NDIF(K) + 1
       WGT = WK(K)
-      NSH = NSH + 1
-      IF (MOD(NSH, 500).EQ.0) CALL G5C_WRITE()
+      IF (DIF) THEN
+        NDIF(K) = NDIF(K) + 1
+        CALL G5C_WRITE()
+      ENDIF
       END
 
       SUBROUTINE G5C_WRITE()
@@ -281,10 +305,11 @@ INC = """C     Screen B cache (cache_patch.py)
       INTEGER*8 VER, KVER(MAXK)
       INTEGER SIDEN
       LOGICAL SGOOD(MAXC), SKEEP(4)
-      INTEGER*8 SSAVV
-      COMMON /G5BSFC/ PK, WK, SMOM, SK, SAMP, VER, KVER, SSAVV, SIDEN,
-     $  SGOOD, SKEEP
+      INTEGER*8 SSAVV, SCV(MAXC)
+      COMMON /G5BSFC/ PK, WK, SMOM, SK, SAMP, VER, KVER, SSAVV, SCV,
+     $  SIDEN, SGOOD, SKEEP
 """
+SHADOW = ("shadow", "vshadow", "eshadow", "cshadow")
 INC_SHADOW = """      INTEGER*8 NCALL(MAXK), NHIT(MAXK), NDIF(MAXK), NSH
       DOUBLE PRECISION TLOOK, TSKIP, C0, C1
       COMMON /G5BSFCS/ TLOOK, TSKIP, C0, C1, NCALL, NHIT, NDIF, NSH
@@ -326,7 +351,7 @@ def patch(path, mode):
                     "%sIF (.NOT.G5C_HIT) THEN" % ind,
                     "%s  %s" % (ind, l.strip()),
                     "%s  CALL G5C_STORE(%d,WGT_COL)" % (ind, k)]
-            if mode in ("shadow", "vshadow", "eshadow"):
+            if mode in SHADOW:
                 out += ["%sELSE" % ind, "%s  CALL G5C_SHADOW(P_BORN,%d,WGT_COL)" % (ind, k)]
             out.append("%sENDIF" % ind)
         else:
@@ -339,23 +364,24 @@ def patch(path, mode):
         sys.exit("refuse: %s: declaration of WGT_COL not found" % path)
     text = text.replace(decl, decl + "      LOGICAL G5C_HIT\n", 1)
     text += helpers(mode, ncomb, ngraphs, nfks, iden)
-    if mode in ("shadow", "vshadow", "eshadow"):
+    if mode in SHADOW:
         text += dispatch(calls)
     open(path, "w").write(text)
-    inc = INC % dict(ngraphs=ngraphs, ncomb=ncomb) + (INC_SHADOW if mode in ("shadow", "vshadow", "eshadow") else "")
+    inc = INC % dict(ngraphs=ngraphs, ncomb=ncomb) + (INC_SHADOW if mode in SHADOW else "")
     open(os.path.join(pdir, "g5bsfc.inc"), "w").write(inc)
     return len(calls)
 
 
 def main():
     proc, mode = sys.argv[1], sys.argv[2]
-    if mode not in ("cache", "shadow", "vcache", "vshadow", "ecache", "eshadow"):
-        sys.exit("mode is cache, shadow, vcache, vshadow, ecache or eshadow")
-    if mode in ("vcache", "vshadow", "ecache", "eshadow"):
+    if mode not in ("cache", "shadow", "vcache", "vshadow", "ecache", "eshadow", "ccache", "cshadow"):
+        sys.exit("mode is cache, shadow, vcache, vshadow, ecache, eshadow, ccache or cshadow")
+    if mode in ("vcache", "vshadow", "ecache", "eshadow", "ccache", "cshadow"):
         # the version number of the saved Born amplitudes replaces their comparison (saveamp_version.py)
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import saveamp_version
-        sys.argv = [sys.argv[0], proc] + (["--end"] if mode[0] == "e" else [])
+        sys.argv = [sys.argv[0], proc] + (["--end"] if mode[0] in "ec" else []) + \
+            (["--cols"] if mode[0] == "c" else []) + (["--timed"] if mode == "cshadow" else [])
         saveamp_version.main()
     files = sorted(glob.glob(os.path.join(proc, "SubProcesses", "P*", "sborn_sf.f")))
     tot = 0
