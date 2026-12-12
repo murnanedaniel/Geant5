@@ -7,6 +7,7 @@
 set -uo pipefail
 res="${1:?result dir}"; out="${2:?output tar}"; here="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"; mkdir -p "$res" "${G5_SCRATCH:?}"; res="$(cd "$res" && pwd)"
 export G5_NO_G4DATA=1; source "$here/bench/jobs/node_setup.sh"
+mkdir -p "$G5_G4DATA"   # stack/run_in_image.sh mounts it even when no data is staged
 : "${T_TAR:?}" "${T_PROFILE:?}"
 stop() { stamp "STOPPED: $*"; exit 1; }
 [ ! -e "$out" ] || stop "$out exists"
