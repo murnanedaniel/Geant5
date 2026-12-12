@@ -1,0 +1,9 @@
+rest_regression rows 512 mass 0.51099891 tolerance 1e-12 passed
+device NVIDIA A100-SXM4-40GB partition 1 inputs 5699349 field 0 other 4888 positrons 1233059 at_rest 70850 events 3 8 12 13
+couples 17 regions 8 brems_MeV 1000 cut_MeV 0.001
+registers 158 local_bytes 424 occupancy 0.1875 input_bytes 248 output_capacity_bytes 392
+control ms 8.133440018 8.137120247 8.141535759 8.15865612 8.128576279 median 8.137120247
+accepted 5628281 ns_per_input 1.427728017
+charged ms 48.34672165 48.23465729 48.43414307 48.48307037 48.24617767 median 48.34672165
+counts 5699349 0 1093595 70850 115271 141 600754 3893 26724 15437 6966 834388 0 802444 0 3 16968716003894735615
+valid 5699349 ns_per_step 8.482849822 per_second 117884911.4
