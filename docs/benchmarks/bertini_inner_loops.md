@@ -99,8 +99,10 @@ The step 1 files these tests use are kept with checksums in `Geant5_work/wp6/cac
 ### Measurement 1: line-level profile
 
 Job 63063414 resolved the saved replay profile of step 1 again, with the source line of every inline frame (`bench/cascade/line_table.py`,
-results in `results/bertini-lines-2026-12-12/63063414/`). Each cascade sample falls in the same parts as in step 1, so the record and type counts
-equal those of the table above. Only 8 leaves have no source line. Node-ms below are W x share, with W = 7.96 and without the leaf weighting.
+results in `results/bertini-lines-2026-12-12/63063414/`). The job checked that the record and type counts equal those of the table above. A later
+comparison sample by sample, of these stacks against those of step 1, found every one of the 30,937 samples in the same parts. Ten
+leaves have no source line (`line_table.py` counted 8 in the job, before it treated `??` and `:?` as missing). The job ran the code of
+commit 080d830; its `code.txt` lacks the revision, since the frozen copy of the code has no git directory. Node-ms below are W x share, with W = 7.96 and without the leaf weighting.
 
 | Leaf class | Samples | Share of cascade | node-ms per event |
 |---|---|---|---|
@@ -113,7 +115,7 @@ equal those of the table above. Only 8 leaves have no source line. Node-ms below
 The lines show two kinds of repeated work, both in the stored state of a particle and not in the arithmetic the cascade needs:
 
 - Every `getMomentum` rebuilds the four-vector from the direction, kinetic energy and mass of the `G4DynamicParticle`, with a square root
-  (`G4DynamicParticle.icc:166`, 708 samples, 0.38 node-ms per event). The four-vector is a fixed function of the stored state, so a record that
+  (`G4DynamicParticle::Get4Momentum`, 718 samples, 0.38 node-ms per event, of which 633 on `G4DynamicParticle.icc:166`). The four-vector is a fixed function of the stored state, so a record that
   computes it once on each set, by the same expression, keeps the bits.
 - `G4InuclElementaryParticle::type()` finds the type code again on every call, by comparing the definition with `G4Proton::Definition()`,
   `G4Neutron::Definition()` and further particles. These are calls into another library. Their largest callers are `inverseMeanFreePath`

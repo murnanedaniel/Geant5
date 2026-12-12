@@ -36,6 +36,12 @@ def samples(path):
         yield cur
 
 
+def has_line(pos):
+    """True if addr2line gave a file and a line number, not '??' or ':?'."""
+    f, _, ln = pos.rpartition(":")
+    return bool(f) and "?" not in f and ln.split()[0].isdigit() if ln.split() else False
+
+
 def short(pos):
     """The last two path parts of file:line."""
     return "/".join(pos.split("/")[-2:]) if pos else "?"
@@ -59,7 +65,7 @@ def main():
             continue
         n_casc += 1
         lf = bound.fname(names[0])
-        n_nopos += not st[0][1]
+        n_nopos += not has_line(st[0][1])
         for k, rx in parts.items():
             if not rx.search(lf):
                 continue
