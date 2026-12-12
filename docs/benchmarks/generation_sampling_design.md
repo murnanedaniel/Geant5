@@ -1,4 +1,4 @@
-# Fewer trial points per event: a design
+# Fewer trial points per event: a design (stopped after step 2)
 
 WP3, 2026-12-11. Design only, nothing is built. It follows Astra's check-in, which ranks the sampling of MadGraph first, at 8 to 14 node-ms. The design holds for 3.5.9 and 3.5.17 alike and is separate from the choice of version. All measurements below use today's official process.
 
@@ -107,3 +107,17 @@ Job 63072659 fitted 338 of the 445 channels with events. The other channels had 
 ### Decision
 
 Option A doesn't pass the gate of 3 node-ms for the whole chain on held-out runs, so step 3 doesn't run. The virtual part is a candidate for option C, but its 12.5% of the generation time is at most about 2.7 node-ms, also below the gate. The measured loss of 8.8% of the effective events with exact weights at today's bounds is an input for the bias question of the [bounds study](generation_bounds.md).
+
+### Today's sample above its bound
+
+From all trial points of step 1 (`bench/generation/sampling/above_bound.py`, `step2/above_bound.json`), channels combined by their number of events:
+
+| Part | Events above their bound | Cross-section in points above the bound | Excess |
+|---|---|---|---|
+| Non-virtual | 1.8% | 3.5% | 1.8% |
+| Virtual | 6.3% | 11.6% | 6.2% |
+| All | 1.9% | 3.7% | 1.9% |
+
+The excess agrees with the first look of the bounds study (1.8 ± 0.2%). The events above the bound agree with the folding page, which has 1.8% for the non-virtual part and 6.7% for the virtual part.
+
+The idea stops here: step 3 and the options B to D are not planned.
