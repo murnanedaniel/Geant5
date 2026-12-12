@@ -176,7 +176,8 @@ int main(int argc, char** argv) {
     std::vector<StepRec> S = readAll<StepRec>(o.dir + "/steps_" + key);
     recSteps += long(S.size());
     for (auto& s : S) if (s.volume >= 0 && s.volume < int(volSens.size()) && volSens[s.volume]) recEdepSens += s.edep;
-    const unsigned fileKey = hash3(unsigned(events), 77u, 1u);
+    // stream identity from the record file (one event each) and the recorded track: the same in every batch and partition
+    const unsigned fileKey = hash3(unsigned(fileIndex), 77u, 1u);
     if (stepsMode) {
       for (auto& s : S) {
         if (s.pdg != 22 && std::abs(s.pdg) != 11) continue;
@@ -193,7 +194,7 @@ int main(int argc, char** argv) {
         if (r.kind != 1 && r.kind != 2) continue;
         if (r.kind == 2 && entered[{r.event, r.track}]++) { ++reentries; continue; }
         Track t{}; for (int k = 0; k < 3; ++k) { t.x[k] = r.x[k]; t.u[k] = r.dir[k]; }
-        t.t = r.time; t.e = r.ekin; t.pdg = r.pdg; t.fresh = 1; t.root = int(roots.size());
+        t.t = r.time; t.e = r.ekin; t.pdg = r.pdg; t.fresh = 1; t.root = int(hash3(fileKey, unsigned(r.track), 3u) & 0x7fffffffu);
         t.key = hash3(fileKey, unsigned(r.track), unsigned(r.kind));
         if (t.e <= 0 || !placeHost(geo, t)) { ++unplaced; continue; }
         roots.push_back(t);
@@ -218,11 +219,15 @@ int main(int argc, char** argv) {
   cudaEvent_t a, b; CK(cudaEventCreate(&a)); CK(cudaEventCreate(&b));
   // per repetition: its own time, its own counters, its own rate; losses summed over repetitions
   std::vector<double> rates; std::vector<unsigned long long> repSteps; unsigned lostAll = 0;
+  unsigned long long cappedAll = 0; bool repsDiffer = false; std::vector<unsigned long long> firstRep;
   auto rep = [&](float t) {
     std::vector<unsigned long long> cn(cCounts); CK(cudaMemcpy(cn.data(), dCounts, 8 * cCounts, cudaMemcpyDeviceToHost));
     unsigned ct[16]; CK(cudaMemcpy(ct, dCtl, 64, cudaMemcpyDeviceToHost));
     const unsigned long long st = cn[cStepsE] + cn[cStepsG];
-    ms.push_back(t); rates.push_back(st / (t * 1e-3)); repSteps.push_back(st); lostAll += ct[2];
+    ms.push_back(t); rates.push_back(st / (t * 1e-3)); repSteps.push_back(st); lostAll += ct[2]; cappedAll += cn[cCapped];
+    // every physics counter (not the time) has to be the same in every repetition
+    std::vector<unsigned long long> phys(cn.begin(), cn.begin() + cSpills);
+    if (firstRep.empty()) firstRep = phys; else if (phys != firstRep) repsDiffer = true;
   };
   if (stepsMode) {
     Track *dE, *dG; CK(cudaMalloc(&dE, sizeof(Track) * std::max<size_t>(1, stepsE.size()))); CK(cudaMalloc(&dG, sizeof(Track) * std::max<size_t>(1, stepsG.size())));
@@ -319,9 +324,10 @@ int main(int argc, char** argv) {
   { double e0 = 0, me = 0; for (auto& t : roots) { e0 += t.e; if (t.pdg == -11) me += 2 * kMe; } add("root_energy_MeV", e0); add("root_energy_plus_positron_mass_MeV", e0 + me); }
   add("steps_per_s", rs[rs.size() / 2]); add("steps_per_s_min", rs.front()); add("steps_per_s_max", rs.back());
   add("steps_min_over_repeats", double(stMin), "%.0f"); add("steps_max_over_repeats", double(stMax), "%.0f"); add("lost_all_repeats", lostAll, "%.0f");
+  add("capped_all_repeats", double(cappedAll), "%.0f"); add("repeats_differ", repsDiffer ? 1 : 0, "%.0f");
   add("gpu_ms_per_event", med / events);
   js += "  \"node_ms_per_event_4gpu\": "; std::snprintf(buf, sizeof buf, "%.6g\n}\n", med / events / 4.0); js += buf;
   std::fputs(js.c_str(), stdout);
   if (!o.json.empty()) { FILE* f = std::fopen(o.json.c_str(), "w"); if (f) { std::fputs(js.c_str(), f); std::fclose(f); } }
-  return lost ? 3 : 0;
+  return (lostAll || cappedAll) ? 3 : repsDiffer ? 4 : 0;
 }

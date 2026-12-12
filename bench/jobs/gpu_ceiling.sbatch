@@ -11,7 +11,7 @@
 #SBATCH -o /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu_ceiling/slurm-%j.out
 set -u
 REC=${1:?record dir}
-BIN=${BIN:-/pscratch/sd/d/danieltm/geant5_wp5/ceiling/gpu/replay2}
+BIN=${BIN:-/pscratch/sd/d/danieltm/geant5_wp5/ceiling/gpu/replay3}
 OUT=/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu_ceiling/replay_$SLURM_JOB_ID
 mkdir -p $OUT; cp $BIN $OUT/replay
 nvidia-smi -L | tee $OUT/gpus.txt

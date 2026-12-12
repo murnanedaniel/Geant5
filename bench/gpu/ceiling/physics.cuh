@@ -172,11 +172,16 @@ __device__ inline bool cross(const Geo& g, Track& t, int side, double ddIn) {
     // leaving the stack: an ECal that is left outwards hands over to the HCal behind it
     if (dd > 0 && (t.det == 0 || t.det == 1)) {
       const Det& h = g.d[t.det + 2];
-      double s;
+      double s, out;   // out: the outgoing direction along the depth axis, after the scattering at the end of the step
       if (h.barrel) {
         double sn, cs; sincospi(2.0 * t.stave / g.nsides, &sn, &cs);
-        const double ddn = t.u[0] * cs + t.u[1] * sn; s = (h.start - (t.x[0] * cs + t.x[1] * sn)) / ddn;
-      } else s = (h.start - fabs(t.x[2])) / fabs(t.u[2]);
+        out = t.u[0] * cs + t.u[1] * sn; s = (h.start - (t.x[0] * cs + t.x[1] * sn)) / out;
+      } else { out = t.x[2] * t.u[2] > 0 ? fabs(t.u[2]) : -fabs(t.u[2]); s = (h.start - fabs(t.x[2])) / out; }
+      if (!(out > 1e-9) || !(s >= 0) || !isfinite(s)) {
+        // scattered back (or grazing) on the outer plane: the track stays in the last slice of the ECal, moving inwards
+        t.layer = d.nlayers - 1; t.slice = d.nslices - 1;
+        return true;
+      }
       for (int k = 0; k < 3; ++k) t.x[k] += (s + 1e-6) * t.u[k];
       t.t += s / kC;
       return locate(g, t);
@@ -324,7 +329,7 @@ __device__ inline void stepCharged(const Ctx& c, Track& t, Push& push) {
     double sum3 = 0;
     if (p3 > 16) sum3 = p3 * meanT * (1.0 + 0.2 * r.gauss());
     else for (int i = 0; i < p3; ++i) sum3 += e0 / (1.0 - r.u() * (1.0 - e0 / emax));
-    eloss = fmin(t.e, eloss * (0.4 * l1 + 0.6 * sum3 / (m3 * meanT)));
+    eloss = fmin(t.e, fmax(0.0, eloss * (0.4 * l1 + 0.6 * sum3 / (m3 * meanT))));
   }
   // move
   const double beta = sqrt(t.e * (t.e + 2 * kMe)) / (t.e + kMe);
@@ -360,7 +365,7 @@ __device__ inline void stepCharged(const Ctx& c, Track& t, Push& push) {
   score(c, t, eloss);
   t.fresh = 0;
   // discrete interaction
-  if (lim == kIoni && t.e > 2 * tb.cut_e[m]) {
+  if (lim == kIoni && t.e > (q ? 1.0 : 2.0) * tb.cut_e[m]) {   // Bhabha transfers up to e, Moller up to e/2
     t.nl[kIoni] = 0;
     const double tmin = tb.cut_e[m], tmax = q ? t.e : 0.5 * t.e, g = (t.e + kMe) / kMe;
     double eps, w;

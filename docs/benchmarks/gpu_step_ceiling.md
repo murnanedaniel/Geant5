@@ -2,32 +2,33 @@
 
 Work package 5, 2026-12-11: the first two moonshots of the review of that day. Question: could a GPU transport engine bring
 Geant4 from today's figure to about 8 node-ms per event on a GPU node, with full truth and exact physics? A GPU node has 4 A100
-and 64 cores. Step 1 measures a ceiling
-before any physics is ported: the steps per second of the cheapest kernels we can write for the complete step of e-, e+ and
-photons in the calorimeters, in two designs. Decision 0002 counts a GPU node-hour like a CPU node-hour.
+and 64 cores. Step 1 was planned as a ceiling before any physics is ported: the steps per second of the cheapest kernels we
+can write for the complete step of e-, e+ and photons in the calorimeters, in two designs. What it gives is an exploratory
+throughput measurement of two approximate implementations: neither a physical ceiling nor a bound on other implementations. Decision 0002 counts a GPU node-hour like a CPU node-hour.
 
 State: measured; the kill decision is open. The prediction and the design were written before any kernel and revised after a
 design review (Astra 6.3, `results/gpu-ceiling-2026-12-11/review_design.md`); the results were reviewed too (`review_result.md`)
 and the replay was fixed and rerun. Step record: job 63045412 on CPU regular. It replaces 63037400, which left out the absorber
-plates. Replay: job 63060859 on GPU regular, four A100-SXM4-80GB. It replaces 63059751. About 0.6 node-hours used.
+plates. Replay: job 63063778 on GPU regular, four A100-SXM4-80GB. It replaces 63059751 and 63060859. About 0.6 node-hours used.
 
-Result in one table. Each rate counts its own steps, so the steps per event are given beside it. Node-ms per event for the
-calorimeter EM part assumes four A100 and nothing else on the host:
+Result in one table. Each rate counts its own steps, so the steps per event are given beside it. All replay rates are of one
+A100; "ideal for four" divides the time of one A100 by four, since no run used four A100 on one batch:
 
 | | Steps per second per A100 | Steps per event that the rate counts | Node-ms per event, EM part |
 |---|---|---|---|
 | Kill line (5 times today's 46.5 node-ms) | 1.03 x 10^8 | Geant4, 3.84 M | 9.3 |
-| Celeritas 0.7.1, full physics, large batches, no hits ([two passes](gpu_two_pass.md)) | about 1.1 x 10^8 | its own, 9.3 M, most of them photon crossings | about 21 |
-| Design 1, particle queue, approximate physics, 32 events per batch | 2.42 x 10^8 | replay, 2.25 M | 2.3 measured; 4.0 at 3.84 M |
-| Design 1, the same, 8 events per batch | 1.67 x 10^8 (1.53 to 1.85 over four sets of 8) | replay, 1.98 M | 3.0 measured; 5.8 at 3.84 M |
-| Design 2, one warp per history, 8 events | 1.8 x 10^7 | replay, 1.98 M | 27 measured; 53 at 3.84 M |
-| One step on each recorded pre-step state, partial state, no scheduling | 5.3 x 10^8 | record | 1.8 at 3.84 M |
+| Celeritas 0.7.1, its physics list, earlier transport configuration, no hits, very-large-batch extrapolation ([two passes](gpu_two_pass.md)); gate failed | about 1.1 x 10^8 | its own, 9.3 M, about half of them photon crossings | about 21 (28.4 measured at 32 events) |
+| Design 1, particle queue, approximate physics, 32 events per batch | 2.40 x 10^8 | replay, 2.24 M | 2.3 ideal for four; 4.0 at 3.84 M |
+| Design 1, the same, 8 events per batch | 1.71 x 10^8 (1.61 to 1.73 over four sets of 8) | replay, 1.98 M | 2.9 ideal for four; 5.6 at 3.84 M |
+| Design 2, one warp per history, 8 events | 1.9 x 10^7 | replay, 1.98 M | 26 ideal for four; 50 at 3.84 M |
+| One partial step per accepted recorded state, no scheduling | 5.3 x 10^8 | record | 1.8 at 3.84 M |
 
-Counted in Geant4 steps, the Celeritas figure is 4.6 x 10^7 per A100: the Geant4 steps of an event divided by its node time. "At 3.84 M" applies a replay rate to
-the recorded Geant4 steps. That is the extrapolation the design allowed only after a workload check passes, and the check
-failed: the replay makes 36% fewer steps per event than the record, draws 60% fewer random numbers per event, and deposits 40%
-less energy in the sensitive layers (section "Workload check"). So the kill decision is open. The replay shows that the queue
-schedules this shower population fast, and that design 2 as tested is 9 times slower.
+Counted in Geant4 steps, the Celeritas figure is 4.6 x 10^7 per A100: the Geant4 steps of an event over four A100 for its
+21 ms. "At 3.84 M" applies a replay rate to the recorded Geant4 steps. That is the extrapolation the design allowed only after
+a workload check passes, and the check failed: the replay makes 36% fewer steps per event than the record, draws 60% fewer
+random numbers per event, and deposits 40% less energy in the sensitive layers (section "Workload check"). So the kill
+decision is open. The replay shows that the queue schedules this shower population fast, and that design 2 as tested is 9
+times slower.
 
 ## What has to be reached
 
@@ -57,7 +58,8 @@ the record and 256 for the cost map, `results/gpu-ceiling-2026-12-11/record_6304
 | Calorimeter EM cost today, attribution estimate | 46.5 node-ms (0.556 x 83.6) |
 | Calorimeter EM steps per event in the record (32 events) | 3.52 M (1.34 M to 7.37 M) |
 
-The record and the profiler count calls of the stepping action. The two numbers of steps come from different events. The cost
+The record and the profiler count calls of the stepping action. The two numbers of steps come from samples of different size that
+start at the same input event, with different worker partitions and seeds; they overlap in input events. The cost
 map ran 64 profiled and 64 plain workers side by side, so its node-ms per event is not a production figure; 83.6 node-ms comes
 from the production-length jobs. The 46.5 node-ms applies the cycle share to the whole node time. Applied instead to the event-loop
 work alone (79.85 node-ms, [drop profile](drop_profile.md)), it gives 44.4 node-ms and a limit of 8.9 node-ms. That limit needs
@@ -74,18 +76,23 @@ together have to make all calorimeter EM steps of an event in 9.3 ms.
 
 ## What we know already
 
-Celeritas 0.7.1 ran the same showers in the two-pass study ([two passes](gpu_two_pass.md), job 62943697), without the drop and without
-a slab walk on the device:
+Celeritas 0.7.1 ran the same showers in the two-pass study ([two passes](gpu_two_pass.md), job 62943697), in an earlier
+transport configuration: without the drop, without a slab walk on the device, and with another bank:
 
 | | Value |
 |---|---|
 | Steps per event on the device | 9.3 M, of which 6.2 M photon steps and 5.2 M boundary crossings of photons |
 | Kernel time | 164 ms of one A100 per event at 8 events per batch: 5.7 x 10^7 steps per second |
-| Large batches, no hits, from the cost per track | about 21 node-ms per event: 1.1 x 10^8 steps per second per A100 |
+| 32 events per batch, step iterations, no hits | 28.4 node-ms per event: 8.2 x 10^7 steps per second per A100 |
+| Very large batches, no hits, extrapolated from the cost per track | about 21 node-ms per event: 1.1 x 10^8 steps per second per A100 |
+| Physics gate, GPU against Geant4 on the same second-pass records | 24 fail, 26 unresolved, 16 pass |
+| Physics gate, the whole two-pass route against plain Geant4 | 16 fail, 49 unresolved, 1 pass |
 | Cost per step on one A100 | photon step 5.5 ns, charged step 12.3 ns, boundary crossing 5.2 ns, pre-step 1.1 ns |
 
-Most of the 9.3 M are photon crossings that the slab walk removes on the CPU. Counted in the steps that the CPU still makes,
-Celeritas was near 5 x 10^7 per A100 for e- and e+ heavy work, about half of what the kill rule needs.
+The walk estimate of that study covers 4.49 M of the 5.23 M photon crossings, about half of the 9.3 M device steps. Counted in
+the Geant4 steps of the official build, the extrapolated Celeritas figure is 4.6 x 10^7 per A100: the Geant4 steps of an event
+over four A100 for its 21 ms. That is less than half of what the kill rule needs, and it is not a measurement of exact physics: the gate above
+failed.
 
 The GPU node has half the cores of a CPU node. The rest of Geant4 (about 37 node-ms of CPU node time today) would take about
 twice as long on its 64 cores. So a GPU node reaches 8 node-ms only if the hadronic part also leaves the host (moonshot 1). Step 1
@@ -114,7 +121,10 @@ Our reasons:
 The reviewer takes Celeritas as the anchor and credits specialisation with 2 to 3 times. Their central value for design 1 needs
 6.7 ns per complete step, ours 3.3 ns.
 
-## Design
+## Design (the plan, written before the kernels)
+
+This section is the plan as written and reviewed before any kernel. What was built differs from it; see "What differs from the
+design" under Results.
 
 ### A. Record
 
@@ -212,69 +222,79 @@ own, so it had no absorber step. The same gap was in `--em-stop calo`; PR 128 fi
 
 ### Replay
 
-Job 63060859, after the review of the results. The first replay (63059751) had five faults that change the numbers: both
-photons of an annihilation had the same random stream; the energy-loss fluctuation cancelled itself; a slab crossing used the
-direction after scattering; pairs were made just below 2 m_e; and a rate divided the counters of one repetition by the time of
-another. All are fixed. The rates moved by less than 10%; the random numbers per step fell from 9.5 to 8.2, because the
-fluctuation now draws fewer.
+Job 63063778, the third replay. The review of the results found faults in the first replay (63059751): both photons of an
+annihilation had the same random stream; the energy-loss fluctuation cancelled itself; a slab crossing used the direction after
+scattering; pairs were made just below 2 m_e; and a rate divided the counters of one repetition by the time of another. The
+second review, of the second replay (63060859), found two more: a set of events got other random streams than the same events
+inside a larger batch, and a track scattered back on the outer ECal plane could move backwards in time at the handoff to the
+HCal. The third replay has all of these changed, and also the positron ionisation threshold and a guard against a negative
+energy loss. The fluctuation is still an approximate model that has not been checked against Geant4. Rates of comparable runs
+moved by less than 10% across the three replays; the random numbers per step fell from 9.5 to 8.2, which fits the fluctuation
+drawing fewer numbers, but the changes were made together.
 
-All 33 runs ended with status 0. In every run the step count was the same in all repetitions; no track was lost or capped.
-68 of 1.31 M roots were outside the modelled stacks. Steps per second per A100, warm, median of three repetitions (five for the
-single steps):
+All 32 runs ended with status 0. In every run, every physics counter was the same in all repetitions, and no repetition lost or
+capped a track. 68 of 1.31 M roots were outside the modelled stacks. Steps per second per A100, warm, median of the rates of
+three repetitions (five for the single steps):
 
 | Run | Events per batch | Steps per second | GPU ms per event of the replayed showers |
 |---|---|---|---|
-| One step per recorded pre-step state | 8; 16 | 5.30 x 10^8; 5.28 x 10^8 | |
-| Particle queue, 4 steps per launch, events 1 to 8 one at a time | 1 | 2.5 x 10^7 to 5.8 x 10^7, median 4.8 x 10^7 | 36 to 52 |
-| the same, eight sets of 4 | 4 | 9.3 x 10^7 to 1.48 x 10^8, median 1.15 x 10^8 | 16 to 23 |
-| the same, four sets of 8 | 8 | 1.53 x 10^8 to 1.85 x 10^8 | 12.0 to 15.3 |
-| the same, two sets of 16 | 16 | 1.99 x 10^8; 2.25 x 10^8 | 9.6; 11.4 |
-| the same, all 32 | 32 | 2.42 x 10^8 | 9.3 |
-| Particle queue, 1 and 16 steps per launch | 8 | 1.28 x 10^8; 1.45 x 10^8 | |
-| Particle queue, sorted by material and energy every 10 launches | 8 | 1.66 x 10^8 | |
-| Particle queue, 16 steps per launch | 32 | 1.73 x 10^8 | |
-| One warp per history | 8 | 1.8 x 10^7 | 109 |
-| One warp per history, an idle lane takes a new root | 8 | 2.8 x 10^6 | 713 |
+| One partial step per accepted recorded state | 8; 16 | 5.32 x 10^8; 5.29 x 10^8 | |
+| Particle queue, 4 steps per launch, events 1 to 8 one at a time | 1 | 2.2 x 10^7 to 6.1 x 10^7, median 5.0 x 10^7 | 35 to 50 |
+| the same, eight sets of 4 | 4 | 1.09 x 10^8 to 1.49 x 10^8, median 1.21 x 10^8 | 15 to 23 |
+| the same, four sets of 8 | 8 | 1.61 x 10^8 to 1.73 x 10^8 | 11.5 to 16.3 |
+| the same, two sets of 16 | 16 | 2.09 x 10^8; 2.09 x 10^8 | 9.2; 12.3 |
+| the same, all 32 | 32 | 2.40 x 10^8 | 9.3 |
+| Particle queue, 1 and 16 steps per launch | 8 | 1.36 x 10^8; 1.46 x 10^8 | |
+| Particle queue, sorted by material and energy every 10 iterations | 8 | 1.70 x 10^8 | |
+| Particle queue, 16 steps per launch | 32 | 1.72 x 10^8 | |
+| One warp per history | 8 | 1.9 x 10^7 | 104 |
+| One warp per history, an idle lane takes a new root | 8 | 3.0 x 10^6 | 666 |
 
-The rate rises with the batch in every set of events, and the sets of one size differ by up to 2 times: the events differ in
-their showers (0.9 M to 3.0 M replay steps for single events). One event alone leaves the queue short of tracks: most roots make
-a few steps and a few make most of them.
+The sets of each size together hold the same 32 events, and their summed steps, random numbers and secondaries equal those of
+the 32-event batch exactly: the showers are the same in every partition. The rate rises with the batch in every set, and the
+ranges of neighbouring sizes do not overlap from 4 events up. Single events differ by up to 2.7 times (0.8 M to 3.0 M replay
+steps). A likely reason for the low rate of one event is that its queue runs short of tracks, since most roots make a few
+steps; the live-track counts that would show it were not recorded.
 
 What the runs are:
 
-- The queue has one array per particle type and is not sorted within it (`sort_every=0`); the host launches each step. Sorting by
-  material and energy changes the rate by less than 1%, within the spread of the repetitions.
-- The single-step run starts each recorded pre-step state with zero interaction lengths and no MSC history, discards the
-  secondaries and leaves out 204,838 of 24.6 M states (zero energy or outside the stacks). It measures the cost of a partial step on the
-  recorded mixture of particles, materials and energies.
+- The queue keeps a double-buffered array of track structures per particle type. The host launches each queue iteration, in
+  which a track makes up to K steps (K = 4 unless stated). It is not sorted (`sort_every=0`). The sorted variant sorts every 10
+  iterations, including the first, when a queue holds more than 1,024 tracks; it changes the rate by less than 1%.
+- The single-step runs start each accepted recorded pre-step state with zero interaction lengths and no MSC history, and drop
+  the final state and the secondaries. States with zero energy or outside the stacks are left out,
+  under 1% of the states. That is 204,838 states in the 8-event run and 401,948 in the other.
 - Design 2 keeps its stack of 1,024 tracks per warp in global memory. When idle lanes take new roots, the largest showers spill
-  (2,839 spills at 8 events); the spills are kept in a global list and run in a second launch. Why this is 6 times slower than
+  (2,060 spills at 8 events); the spills are kept in a global list and run in a second launch. Why this is 6.4 times slower than
   design 2 without refill was not measured. Groups smaller than a warp and stacks in shared memory were not tried.
-- "No lost track" covers little. The 32-event run ends 352,016 tracks that leave the modelled stacks. They carry 11.4% of the
-  root energy. The run also skips the 374,396 re-entries of the record (kind 4).
-- At 8 events the queue and warp designs give the same 219 late tracks. Their charged steps differ by 58 in 10.4 M.
+- The 32-event run ends 349,870 tracks that leave the modelled stacks and skips the 374,396 re-entries of the record (kind 4).
+  The energy of tracks that leave, pass the time limit or are capped is summed in one counter: 11.8% of the root energy. The
+  counters can't split it by cause.
+- At 8 events the queue and warp designs give the same 218 late tracks. Their charged steps differ by 9 and their photon steps
+  by 2, in 15.8 M; the cause is not known.
 
 ### Workload check
 
 | | Record | Replay, 32 events | Difference |
 |---|---|---|---|
-| Steps per event | 3.52 M | 2.25 M | -36% |
-| Charged steps per event | 2.42 M | 1.50 M | -38% |
+| Steps per event | 3.52 M | 2.24 M | -36% |
+| Charged steps per event | 2.42 M | 1.49 M | -38% |
 | Photon steps per event | 1.10 M | 0.75 M | -32% |
 | Charged to photon steps | 2.19 | 1.99 | -9% |
 | Steps per root | 86 | 55 | -36% |
-| Secondaries per step | 0.33 | 0.38 | +15% |
+| Secondaries per step | 0.33 | 0.38 | +16% |
 | Secondaries per event | 1.16 M | 0.86 M | -26% |
 | Random numbers per step | 13.1 | 8.2 | -38% |
-| Random numbers per event | 46.1 M | 18.4 M | -60% |
-| Planes walked per photon step | 4.0 | 3.0 | -24% |
+| Random numbers per event | 46.1 M | 18.3 M | -60% |
+| Planes walked per photon step | 4.0 | 3.0 | -25% |
 | Deposit in silicon and scintillator per event | 16.1 GeV | 9.7 GeV | -40% |
 
 The design asked for a recalibration where replay and record differ by more than 20%. Nine of the eleven rows differ by more,
 and the replay was not recalibrated, so no rate in this study can be applied to the Geant4 steps as a measurement. The replay
 step is cheaper than a Geant4 step in at least two ways: fewer random numbers, and a plane distance where Geant4 asks a
 navigator. Process shares differ too. Rayleigh is 1.24% of the recorded steps and 0.21% of the replayed ones. Conversion is 0.92% and
-1.65%.
+1.65%. Conversion products at or below 1 keV are deposited where they are made, and a positron made there annihilates at once,
+so these are not counted as secondaries or stopped tracks. The pair sampler gives the lower energy to the electron.
 
 ### What differs from the design
 
@@ -293,7 +313,8 @@ navigator. Process shares differ too. Rayleigh is 1.24% of the recorded steps an
 ## What a real-physics run has to show
 
 The replay rate counts only if the physics that makes the output statistically equal to Geant4 keeps the step near the same
-cost. Two separate steps, both on the recorded roots.
+cost. Two separate steps. The first needs the recorded charged pre-step states of the whole shower: the roots and all
+their descendants.
 
 ### A. Exact charged step, bounded
 
@@ -301,7 +322,8 @@ cost. Two separate steps, both on the recorded roots.
    lengths, MSC state, boundary status, true and geometrical path. The present record has no true path, no MSC state and no
    walk record; these are added first. Stopping and at-rest positrons included.
 2. The charged models of the official list: Urban MSC and fluctuations, Moller and Bhabha, Seltzer-Berger and the high-energy
-   brems branch, annihilation, the production cuts, the drop of decision 0012, the time limit, and relocation after a step.
+   brems branch, the WentzelVI and single-scattering branch above 100 MeV, annihilation, the production cuts, the set-up of
+   secondaries, the drop of decision 0012, the time limit, and relocation after a step.
 3. Step-level distributions against the record per particle, material, energy band and distance to a boundary: process, path
    length, energy loss, deflection and lateral displacement, secondaries and their spectra, stopping. Tolerances, minimum
    counts and the treatment of unresolved bins are written down before the run.
@@ -318,15 +340,17 @@ Step A can show that one component is too expensive. It cannot place the full sh
 | Requirement | What has to be shown |
 |---|---|
 | Workload | every quantity of the workload check within 20%: charged and photon steps apart, process shares, planes walked, secondaries, the tails of random numbers per step, sensitive deposits, live tracks over time |
-| Geometry | a navigator on the ODD geometry (modules, staves, gaps, supports), not a plane table; exits and re-entries handled; energy accounted including rest masses, with no unexplained loss and no capped track |
-| Output | cell ids per event, contributions with their time in the readout window, ancestry and track ends for the truth |
-| Physics | the physics gate of decisions 0003 and 0005 on full events, with the power and the unresolved quantities stated; calibration and validation on separate events |
-| Rate | warm, repeated over fixed event sets, with and without the output, on all four A100 of a node, with peak memory and latency, at a batch size fixed before the timing |
+| Geometry | a navigator on the ODD geometry (modules, staves, gaps, supports), not a plane table; the field where the official build has one; exits, re-entries and fallbacks handled and counted; energy accounted including rest masses, with no unexplained loss and no capped track |
+| Output | cell ids per event, contributions with their time in the readout window and summed in a fixed order, ancestry, track ends and the owner of each truth record |
+| Physics | the physics gate of decisions 0003 and 0005 on paired full events, with the power and the unresolved quantities stated; calibration and validation on separate events |
+| Rate | warm, repeated over fixed event sets, with and without the output, on all four A100 of a node with the scaling measured, with peak memory, latency, queue drain, GPU use and spills, at a batch size and memory and latency limits fixed before the timing |
 
 The bands of the next section apply only to such a run. The 20% tolerance screens the workload; the physics gate is much
 tighter.
 
 ## Go or stop
+
+The original plan, written before the kernels:
 
 | Rate per A100, shower measurement | Node-ms, EM part | Outcome |
 |---|---|---|
@@ -347,9 +371,17 @@ If the EM share of the CPU time is 5 points higher or lower, the first limit mov
 Also: 8 node-ms for the whole event needs at least 1.2 x 10^8 steps per second per A100 for the EM part alone, with everything
 else free. At 2 x 10^8 the EM part takes 4.8 node-ms. That leaves 3.2 node-ms for the rest.
 
-Outcome: open. The approximate replay reaches 2.42 x 10^8 replay steps per second per A100 at 32 events. At 8 events it reaches 1.67 x 10^8.
+The revised sequence, after the workload check failed. The bands above now apply only to a validated complete-shower run (step
+B), and step A is needed to reach one:
+
+1. Run the bounded exact charged step (step A) on the recorded charged pre-step states.
+2. If the charged step alone needs more than 14.3 ns of one A100, after the diagnostics of section C, revise or stop.
+3. Place a rate in a band only after a complete-shower run passes the workload check and the gate (step B).
+4. Decide on the remaining transport and a full engine from that run.
+
+Outcome: open. The approximate replay reaches 2.40 x 10^8 replay steps per second per A100 at 32 events. At 8 events it reaches 1.71 x 10^8.
 It fails the workload check and was not recalibrated, so it places nothing in a band. It is reason enough for one bounded
-experiment: the exact charged step on the recorded roots (step A above). The full engine and the separate hadronic test wait
+experiment: the exact charged step on the recorded charged pre-step states (step A above). The full engine and the separate hadronic test wait
 until a shower run passes the workload check (step B). Design 2 is dropped as tested: 9 times slower than the queue at 8 events.
 
 ## Budget
@@ -357,4 +389,4 @@ until a shower run passes the workload check (step B). Design 2 is dropped as te
 Up to 10 node-hours. The record and the retimed cost map are Geant4 on CPU cores only, so they run on one CPU node in the
 regular queue (about 1 hour), following the rule that CPU-only work does not go on GPU nodes (2026-12-09). The replay runs on
 one GPU node in the GPU regular queue (about 1 hour). About 2 node-hours with a margin for one rerun of each. Used: about 0.5 node-hours for the
-two records and about 0.1 for the two replays.
+two records and about 0.1 for the three replays.
