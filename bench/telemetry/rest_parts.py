@@ -85,11 +85,11 @@ PAT = [(n, re.compile(p)) for n, p in PARTS]
 # Corrections after the review (results/rest-of-geant4-2026-12-12/review_astra.md): matched before PARTS, on "dso<TAB>name"
 # where name is the symbol without its argument list.
 OVERRIDES = [
-    ("navigation", r"Rk4::rhs|accurateLoop|Geant5ConstantField|ConstantField|Geant4Field::GetFieldValue|OverlayedField::magneticField"),
+    ("navigation", r"Rk4::rhs|accurateLoop|[A-Za-z]*Chord|ZeroDriver|[A-Za-z]*Driver::|FieldManager|IntersectionLocator|Geant5ConstantField|ConstantField|Geant4Field::GetFieldValue|OverlayedField::magneticField"),
     ("electromagnetic physics", r"G4UrbanFluctuation|G4[A-Za-z]*Fluctuation"),
     ("output", r"Geant4Output2EDM4hep|Geant4OutputAction"),
     ("bank", r"G5EmBank|Geant5EmBank"),
-    ("shared C++ runtime", r"__dynamic_cast|__cxa_|__tls_get_addr|_Unwind|std::_Rb_tree|std::__detail|"
+    ("shared C++ runtime", r"__dynamic_cast|__do_dyncast|__cxa_|__tls_get_addr|_Unwind|std::_Rb_tree|std::__detail|"
                            r"CLHEP::HepLorentzVector|CLHEP::Hep3Vector|CLHEP::operator|G4Pow::|G4Exp\b|G4Log\b|ObjectExtensions::extension"),
     ("hadronic physics", r"G4(Proton|Neutron|PionPlus|PionMinus|PionZero|KaonPlus|KaonMinus|KaonZero[A-Za-z]*|Lambda|"
                          r"Deuteron|Triton|Alpha|He3|GenericIon)::Definition|G4VEmissionProbability|G4PiData|G4Fancy3DNucleus|"
