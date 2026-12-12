@@ -13,7 +13,7 @@ def replace(path, old, new):
     p.write_text(text.replace(old,new))
 
 replace("CMakeLists.txt","src/Geant5Cells.cpp",
-        f"src/Geant5Cells.cpp {here}/bridge.cpp {here}/export.cpp {here}/export_gamma.cpp")
+        f"src/Geant5Cells.cpp {here}/workload.cpp {here}/bridge.cpp {here}/export.cpp {here}/export_gamma.cpp")
 for file,line in (("Geant5ElectronManager.cpp","        if (m_trace) trace(em, track, step);"),
                   ("Geant5SlabWalk.cpp","        if (m_log) log(em, track);")):
     name="src/"+file
@@ -29,8 +29,8 @@ for file,line in (("Geant5ElectronManager.cpp","        if (m_trace) trace(em, t
 
 settings="src/Geant5EmSettings.cpp"
 p=source/settings
-p.write_text('namespace shower { void exportGeometry(); void finish(); }\n'+p.read_text())
+p.write_text('namespace dd4hep::sim { void flushWorkload(); } namespace shower { void exportGeometry(); void finish(); }\n'+p.read_text())
 replace(settings,'      std::printf("G5_EM_THREAD id=', '      ::shower::exportGeometry();\n      std::printf("G5_EM_THREAD id=')
-replace(settings,'    void end(const G4Run*) override {','    void end(const G4Run*) override {\n      ::shower::finish();')
+replace(settings,'    void end(const G4Run*) override {','    void end(const G4Run*) override {\n      ::dd4hep::sim::flushWorkload(); ::shower::finish();')
 with (source/'CMakeLists.txt').open('a') as cmake:
     cmake.write('\ntarget_compile_definitions(Geant5Bench PRIVATE G5_LIVE)\n')

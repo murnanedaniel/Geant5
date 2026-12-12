@@ -1,7 +1,7 @@
 #!/bin/bash
 set -eo pipefail
 A=$1
-O=$A/link-$SLURM_JOB_ID
+O=$A/link-$SLURM_JOB_ID${G5_LINK_LABEL:+-$G5_LINK_LABEL}
 D=$PWD/bench/gpu/shower
 H=$(realpath ../../../wp4/src/g4hepem/G4HepEm)
 T=/pscratch/sd/d/danieltm/geant5_wp2/retrain
@@ -33,15 +33,21 @@ device() (
   if ((rc)); then grep -i error ./*.log | head -60; exit 1; fi
   "$C/bin/nvcc" -arch=sm_80 -shared -Xlinker=-Bsymbolic ./*.o -o "$O/lib/libG5Transport.so"
 )
-device > "$O/device.log" 2>&1 &
-cuda_pid=$!
+if [[ -n ${G5_DEVICE_JOB:-} ]]; then
+  cp "$A/link-$G5_DEVICE_JOB/lib/libG5Transport.so" "$O/lib/"
+else
+  device > "$O/device.log" 2>&1 &
+  cuda_pid=$!
+fi
 ref=$(cat "$T/plugins3/profile/commit.txt")
 test "$ref" = 0386e724d918bc1d826ca4a6bd7339aef66ec5f1
 git archive "$ref" bench/plugin | tar xf - -C "$O/src" --strip-components=2
 python3 "$D/live_patch.py" "$O/src"
-inimage cmake -G Ninja -S "$O/src" -B "$O/build" -DCMAKE_BUILD_TYPE=Release \
+# Keep short-lived compiler probes and objects on the CPU node.
+build=$(mktemp -d /tmp/g5shower.XXXXXX)
+inimage cmake -G Ninja -S "$O/src" -B "$build" -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_CXX_FLAGS="-march=x86-64 -mtune=generic -ffp-contract=off" > "$O/build.log" 2>&1
-inimage cmake --build "$O/build" -j 20 >> "$O/build.log" 2>&1
-cp "$O/build"/libGeant5Bench* "$O/lib/"
-wait "$cuda_pid"
+inimage cmake --build "$build" -j 20 >> "$O/build.log" 2>&1
+cp "$build"/libGeant5Bench* "$O/lib/"
+if [[ -n ${cuda_pid:-} ]]; then wait "$cuda_pid"; fi
 sha256sum "$O"/lib/*.so
