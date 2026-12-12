@@ -316,6 +316,21 @@ unchanged time, position and energy and the correct destination wherever there
 is a next record. Report each exception. This test is separate from the two
 full-event comparisons.
 
+In job 63093213, step 1 ran the executable built by job 63093412 on the idle
+second GPU after its worker finished. The result accounts for every original
+zero step. The destination check is limited to continuing tracks. The test
+ends at a hand-back and does not infer the subsequent step from the GPU output.
+
+| Regression through the validation library, job 63093213 | Count |
+| :--- | ---: |
+| Original moving zero steps | 987,090 |
+| Kept by Geant4 before any device step was committed | 8,581 |
+| Committed on the A100 | 978,509 |
+| Wrong process, nonzero length, movement, time or energy change | 0 |
+| Committed steps with an independent destination | 977,444 |
+| Destination mismatches | 0 |
+| Committed steps with no following record | 1,065 |
+
 ## Integrated checks
 
 In GPU job 63092760 one event ran on each A100. CPU job 63092680 checked the
