@@ -4,10 +4,11 @@
 #   trace_tests_node.sh <result dir>
 # T_EVENTS golden events, one event per one-thread process, the official options, five arms:
 #   a, b     the lean step twice (b adds T_B_OPTS, for example --electron-manager direct): every record has to be equal
-#   energy   G5_TRACE_FAULT=energy:<T_FAULT_STEP>: the kinetic energy one ulp up after that step of each thread and particle
+#   energy   G5_TRACE_FAULT=energy:<T_FAULT_STEP>: the kinetic energy one ulp up after that e- step (or the first after it where possible)
 #   random   one extra random number at that step
 #   lambda   the interaction lengths left of a discrete process one ulp up at that step
-# Each fault has to print that it took place, and the replay has to refuse it at exactly that step of the e- file.
+# Each fault has to print that it took place, and the replay has to refuse it at exactly that step of the e- file. The e+ file is
+# not checked in the fault arms: what changes in one particle shifts the steps of the other.
 # The coverage of arm a (G5_TRACE_COVERAGE) counts the cases a replay has to reach.
 # G5_G4_PREFIX, G5_DD4HEP_PREFIX, G5_PRELOAD, G5_PLUGIN_PATH: the build and plugin. Traces stay in /tmp.
 res="${1:?result dir}"; here="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"; mkdir -p "$res"
@@ -58,21 +59,22 @@ for arm in ("b", "energy", "random", "lambda"):
         s["no_fault_possible"] += len(re.findall(r"G5_TRACE_FAULT \w+ step=\d+ particle=\S+ none", log))
         f = [x for x in re.findall(r"G5_TRACE_FAULT (\w+) step=(\d+) particle=(\S+) (.*)", log) if not x[3].startswith("none")]
         s["faults_printed"] += len(f)
-        faulted = set()
+        faulted = {}
         for kind, st, part, rest in f:
             v = dict(x.split("=") for x in rest.split() if "=" in x)
             s["fault_had_effect"] += (v["before"] != v["after"]) if kind in ("energy", "lambda") else v.get("engine_changed") == "1"
-            faulted.add("electron_0.bin" if part == "e-" else "positron_0.bin")
+            if part == "e-": faulted["electron_0.bin"] = int(st)
         if arm != "b" and not faulted: s["events_without_fault"] += 1
         p = "%s/cmp_%s_%d.json" % (d, arm, i)
         if not os.path.exists(p): s["missing"] += 1; continue
         c = json.load(open(p))
         if c["equal"] and not faulted: s["equal"] += 1; continue
-        # every file with a fault has to differ first at that step, every file without one has to be equal
+        # the e- file of the faulted thread has to differ first at the step of the fault; the e+ file may differ anywhere after it,
+        # because a random number or a secondary of the changed step shifts what follows, and the two files have no common order
         good = bool(faulted)
-        for name, e in c["files"].items():
-            if name in faulted: good &= "first" in e and e["first"]["index"] == k - 1
-            else: good &= "first" not in e and e["steps"][0] == e["steps"][1]
+        for name, st in faulted.items():
+            e = c["files"].get(name, {})
+            good &= "first" in e and e["first"]["index"] == st - 1
         s["refused_at_fault" if good else "refused_elsewhere"] += 1
 ok = not r["problems"]
 ok &= r["arms"]["b"]["equal"] == n

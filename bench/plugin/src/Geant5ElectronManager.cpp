@@ -299,7 +299,8 @@ namespace {
     std::vector<G4VProcess*> m_lengthAlong, m_doAlong;
     G4VProcess* m_transport = nullptr;
     FILE* m_trace = nullptr;
-    long m_traced = 0;                    // steps traced by this thread, for G5_TRACE_FAULT
+    long m_traced = 0;                    // e- steps traced by this thread until the fault, for G5_TRACE_FAULT
+    bool m_faulted = false;
     // Mode Direct (e- only): the classes of the processes are known, so their functions are called without the virtual table.
     enum Kind { KOther = 0, KMsc, KIoni, KBrem, KTransport };
     bool m_direct = false;
@@ -396,7 +397,10 @@ namespace {
           rest += status == fStopButAlive;
           if (m_prog) { m_prog->flush(); m_prog->restTicks[m_prog->train ? 0 : 1] += double(tick() - t0); }
         }
-        if (m_trace) { if (!settings().fault.empty() && ++m_traced == settings().faultStep) fault(track); trace(em, track, step); }
+        if (m_trace) {
+          if (!settings().fault.empty() && m_kind == 0 && !m_faulted && ++m_traced >= settings().faultStep) m_faulted = fault(track);
+          trace(em, track, step);
+        }
       }
       if (m_prog) m_prog->flush();
       pm->EndTracking();
@@ -909,11 +913,12 @@ namespace {
       if (p.n == kChunk) p.flush();
     }
 
-    // G5_TRACE_FAULT=<kind>:<n> (tests of the replay only): change one thing after the n-th traced step of a thread, before it is written.
+    // G5_TRACE_FAULT=<kind>:<n> (tests of the replay only): change one thing after the n-th traced e- step of a thread (or the first after it
+    // where the change is possible), before it is written. Only e-: a random number taken in one particle shifts the steps of the other.
     //   energy: the kinetic energy of the track one ulp up; random: one extra number from the engine; lambda: the interaction lengths left
     //   of the first discrete process that has some, one ulp up. Prints what it changed, so that a test can see the fault took place.
     struct ProcessPeek : G4VProcess { static G4double G4VProcess::* left() { return &ProcessPeek::theNumberOfInteractionLengthLeft; } };
-    void fault(G4Track* track) {
+    bool fault(G4Track* track) {
       const std::string& k = settings().fault;
       if (k == "energy") {
         const double a = track->GetKineticEnergy(), b = std::nextafter(a, DBL_MAX);
@@ -930,13 +935,14 @@ namespace {
             const double a = v; v = std::nextafter(a, DBL_MAX);
             std::printf("G5_TRACE_FAULT lambda step=%ld particle=%s process=%s before=%a after=%a\n", m_traced, m_kind ? "e+" : "e-", d.process->GetProcessName().c_str(), a, v);
             coverage().n[CoverFault].fetch_add(1, std::memory_order_relaxed);
-            return;
+            return true;
           }
         }
         std::printf("G5_TRACE_FAULT lambda step=%ld particle=%s none: no process with interaction lengths left\n", m_traced, m_kind ? "e+" : "e-");
-        return;
+        return false;
       } else fail("g5e008", "unknown G5_TRACE_FAULT " + k);
       coverage().n[CoverFault].fetch_add(1, std::memory_order_relaxed);
+      return true;
     }
 
     void trace(G4EventManager* em, const G4Track* track, const G4Step* step) {
