@@ -1,0 +1,53 @@
+samples 2201988, unassigned 1.8%
+navigation                    28.39%
+scoring                        0.84%
+truth                          0.55%
+output                         0.37%
+hadronic physics              34.24%
+electromagnetic physics        9.21%
+stepping and tracking core     8.75%
+random numbers                 2.87%
+math library                   4.15%
+allocator and libc             2.06%
+bank                           0.17%
+shared C++ runtime             6.61%
+unassigned                     1.80%
+largest symbols per group:
+  navigation: G4VoxelNavigation::ComputeStep 4.56%; G4Navigator::LocateGlobalPointAndSetup 2.74%; (anonymous namespace)::accurateLoop 2.29%; (anonymous namespace)::Rk4::rhs 2.27%
+  scoring: dd4hep::sim::Geant4VolumeManager::volumeID 0.25%; dd4hep::sim::G5ReadoutAction::end 0.11%; dd4hep::Segmentation::cellID 0.05%; virtual thunk to dd4hep::sim::Geant4SensDet::Accept 0.04%
+  truth: dd4hep::sim::Geant4ParticleHandler::end 0.16%; dd4hep::sim::Geant4ParticleHandler::begin 0.12%; dd4hep::sim::Geant4FullTruthParticleHandler::end 0.05%; dd4hep::sim::Geant4ParticleMap::particleID 0.04%
+  output: deflate_quick 0.13%; quick_insert_string 0.10%; dd4hep::sim::Geant4Output2EDM4hep::saveCollection 0.03%; dd4hep::sim::Geant4Output2EDM4hep::saveParticles 0.02%
+  hadronic physics: G4NucleiModel::generateInteractionPartners 3.38%; G4HadronicProcess::UpdateCrossSectionAndMFP 1.24%; G4LorentzConvertor::toTheCenterOfMass 1.20%; G4Proton::Definition 1.13%
+  electromagnetic physics: G4WentzelVIModel::ComputeTruePathLengthLimit 0.84%; G4UrbanFluctuation::SampleGlandz 0.84%; G4VEnergyLossProcess::AlongStepDoIt 0.78%; G4WentzelOKandVIxSection::ComputeTransportCrossSectionPerAto 0.59%
+  stepping and tracking core: G4SteppingManager::Stepping 2.36%; G4DynamicParticle::G4DynamicParticle 0.85%; G4DynamicParticle::Set4Momentum 0.82%; dd4hep::sim::Geant4UserSteppingAction::UserSteppingAction 0.51%
+  random numbers: CLHEP::MixMaxRng::flat 0.98%; CLHEP::HepRandom::getTheEngine 0.72%; CLHEP::MixMaxRng::iterate 0.71%; CLHEP::MixMaxRng::flatArray 0.26%
+  math library: 0x000000000007c7d5 0.21%; 0x000000000007c2ed 0.21%; pow 0.14%; 0x000000000007c2f0 0.09%
+  allocator and libc: rml::internal::internalPoolMalloc 0.28%; __TBB_malloc_safer_free 0.15%; 0x000000000018afcb 0.15%; 0x000000000018afc1 0.13%
+  bank: dd4hep::sim::G5EmBankStepAction::operator 0.13%; dd4hep::sim::G5EmBankStackAction::classifyNewTrack 0.02%; dd4hep::sim::G5EmBankStepAction::keep 0.01%
+  shared C++ runtime: CLHEP::HepLorentzVector::boost 1.67%; CLHEP::operator/ 1.58%; __dynamic_cast 0.83%; CLHEP::HepLorentzVector::boostVector 0.57%
+largest unassigned symbols:
+   0.157%  libG4particles.so  G4Electron::Electron
+   0.153%  libDDG4Plugins.so.1.32  void dd4hep::sim::
+   0.133%  libG4particles.so  G4Electron::Definition
+   0.119%  libG4particles.so  G4Gamma::Definition
+   0.085%  libDDG4.so.1.32  dd4hep::sim::Geant4UserTrackingAction::PostUserTrackingAction
+   0.068%  libG4processes.so  G4ComponentBarNucleonNucleusXsc::ComputeCrossSections
+   0.063%  libG4global.so  aCountedObjectAllocator
+   0.058%  libG4particles.so  G4Positron::Definition
+   0.051%  libG4processes.so  G4ComponentAntiNuclNuclearXS::GetAntiHadronNucleonTotCrSc
+   0.047%  libDDG4.so.1.32  dd4hep::sim::Geant4UserStackingAction::ClassifyNewTrack
+   0.043%  libG4processes.so  G4ionEffectiveCharge::EffectiveCharge
+   0.042%  libDDG4.so.1.32  dd4hep::sim::Geant4TouchableHandler::placementPath[abi:cxx11]
+   0.042%  libDDG4.so.1.32  dd4hep::sim::Geant4UserTrackingAction::PreUserTrackingAction
+   0.041%  libG4global.so  G4PhysicsModelCatalog::GetModelID
+   0.036%  libG4particles.so  pDynamicParticleAllocator
+   0.028%  libG4track.so  aTrackAllocator
+   0.025%  libDDCore.so.1.32  dd4hep::detail::hash64
+   0.024%  libG4particles.so  G4AntiKaonZero::Definition
+   0.023%  libDDCore.so.1.32  dd4hep::InstanceCount::increment
+   0.022%  libG4processes.so  G4EnergyRangeManager::GetHadronicInteraction
+   0.021%  libDDG4.so.1.32  dd4hep::sim::Geant4UserLimits::GetUserMinEkine
+   0.019%  libDDG4Plugins.so.1.32  dd4hep::sim::EnergyDepositMinimumCut::operator
+   0.019%  libG4global.so  _G4cout_p
+   0.016%  libCLHEP-2.4.7.2.so  CLHEP::HepLorentzRotation::rotateZ
+   0.015%  libCLHEP-2.4.7.2.so  CLHEP::HepLorentzRotation::rotateY
