@@ -7,7 +7,13 @@
 #   4. truth/particles in the layout of particles_v2.py, the same way, and the total of all tables with both new layouts
 # Output goes to G5_PROBE_OUT and is removed after the checks; on a failed check it is kept and the job stops.
 #   calo_probe_role.sh <result dir>   (a role of bench/jobs/wp8_job.sh)   G5_DRYRUN=1: input checks and two container starts (event ids, imports)
+# Without G5_DRYRUN the job first runs the dry pass on the compute node (into <result dir>/dry) and stops if it fails.
+set -o pipefail
 res="${1:?result dir}"; mkdir -p "$res"; dry=""; [ "${G5_DRYRUN:-0}" != 1 ] || dry=1
+if [ -z "$dry" ]; then
+    G5_DRYRUN=1 timeout 300 bash "${BASH_SOURCE[0]}" "$res/dry" > "$res/dry.log" 2>&1 || { echo "dry pass failed:"; tail -20 "$res/dry.log"; exit 1; }
+    echo "dry pass ok: $(tail -1 "$res/dry.log")"
+fi
 export G5_NO_G4DATA=1; source "$(dirname "${BASH_SOURCE[0]}")/node_setup.sh"
 d="$(mktemp -d "${G5_TMP:-/tmp}/g5_no_g4data.XXXXXX")" || { echo "mktemp failed"; exit 1; }
 export G5_G4DATA="$d"; trap 'rmdir "$G5_G4DATA"' EXIT
