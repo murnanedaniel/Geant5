@@ -156,6 +156,8 @@ check("positions: direct construction refused", raises(lambda: v2.Positions(None
 check("positions: fractional ids refused", raises(lambda: v2.Positions.make(np.array([1.5, 2.5]), np.zeros((3, 2), np.float32))))
 check("positions: negative ids refused", raises(lambda: v2.Positions.make(np.array([-1, 2]), np.zeros((3, 2), np.float32))))
 check("positions: masked ids refused", raises(lambda: v2.Positions.make(np.ma.array([7], mask=[True]), np.zeros((3, 1), np.float32))))
+mm = np.ma.array([7], dtype=np.float32, mask=True)
+check("positions: masked coordinates inside a list refused", raises(lambda: v2.Positions.make(np.array([1], np.uint64), [mm, mm, mm])))
 check("positions: float64 xyz refused", raises(lambda: v2.Positions.make(IDS, XYZ.astype(np.float64))))
 check("positions: hash as before (ids bytes + xyz bytes)", POS[2] == __import__("hashlib").sha256(IDS.tobytes() + XYZ.tobytes()).hexdigest())
 check("refused: null in a position list", refused(swap(t, "y", pa.array([None] + [[]] * (n - 1), type=pa.list_(F32)))) is not None)
@@ -278,6 +280,16 @@ os.environ["ARROW_PRE_0_15_IPC_FORMAT"] = "1"
 s_legacy = v2.to_v2(one([5, 9]), POS)
 del os.environ["ARROW_PRE_0_15_IPC_FORMAT"]
 check("file written with ARROW_PRE_0_15_IPC_FORMAT=1 reads back without it", same(one([5, 9]), v2.from_v2(s_legacy, POS)))
+sx = s1.replace_schema_metadata({**m1, b"extra": b"1"})
+# a file whose ARROW:schema entry carries an extra key that the footer metadata does not
+footer_kv = {**m1, b"ARROW:schema": base64.b64encode(sx.schema.serialize().to_pybytes())}
+bad_path = os.path.join(D, "footer_bad.parquet")
+w = pq.ParquetWriter(bad_path, s1.schema, store_schema=False)
+w.write_table(s1); w.add_key_value_metadata(footer_kv); w.close()
+pf_ = pq.ParquetFile(bad_path)
+check("test setup: the extra key is seen through schema_arrow only", b"extra" in (pf_.schema_arrow.metadata or {}) and b"extra" not in (pf_.read().schema.metadata or {}),
+      str(sorted(pf_.schema_arrow.metadata or {})))
+check("reader refuses: ARROW:schema and footer metadata disagree", raises(lambda: v2.read_calo_cells(bad_path, POS)))
 check("reader refuses: null in a field the published schema declares not nullable", raises(lambda: v2.from_v2(snn, POS)))
 check("reader: two one-cell events unchanged", same(two, v2.from_v2(s2, POS)))
 ob = lambda x: v2._ordered(np.array([x], np.float32).view(np.uint32))[0]

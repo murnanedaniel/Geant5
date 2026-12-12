@@ -154,11 +154,10 @@ class Positions:
 
     @classmethod
     def make(cls, ids, xyz):
-        """ids: integer array (unsigned, or signed without negative values); xyz: float32 array of shape (3, len(ids)).
+        """ids: plain numpy integer array (unsigned, or signed without negative values); xyz: plain numpy float32 array of shape (3, len(ids)).
         Other types are refused rather than converted."""
-        if isinstance(ids, np.ma.MaskedArray) or isinstance(xyz, np.ma.MaskedArray):
-            raise Unsupported("position table: masked arrays (a mask would be dropped)")
-        ids, xyz = np.asarray(ids), np.asarray(xyz)
+        if type(ids) is not np.ndarray or type(xyz) is not np.ndarray or xyz.dtype == object:
+            raise Unsupported("position table: ids and positions must be plain numpy arrays (no masked arrays or nested lists)")
         if ids.dtype.kind not in "ui" or (ids.dtype.kind == "i" and len(ids) and ids.min() < 0):
             raise Unsupported("position table: ids of type %s" % ids.dtype)
         if xyz.dtype != np.float32:
@@ -395,7 +394,14 @@ def read_calo_cells(path, positions, columns=None):
     pos = positions if isinstance(positions, Positions) else load_positions(positions)
     if not os.path.isfile(path):
         raise Unsupported("read_calo_cells reads one file: %s" % path)
-    t = from_v2(pq.ParquetFile(path).read(), pos)
+    pf = pq.ParquetFile(path)
+    t = pf.read()
+    footer = pf.metadata.metadata or {}
+    # the table's schema metadata, the Arrow schema stored in the footer and the footer's own entries must agree
+    if pf.schema_arrow.metadata != t.schema.metadata or set(footer) - {b"ARROW:schema", KEY, KEY_POS} \
+            or any(footer.get(k) != (t.schema.metadata or {}).get(k) for k in (KEY, KEY_POS)):
+        raise Unsupported("the file footer metadata and its stored Arrow schema disagree")
+    t = from_v2(t, pos)
     return t if columns is None else t.select(columns)
 
 
