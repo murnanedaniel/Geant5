@@ -169,7 +169,13 @@ template<class F> float timeKernel(F launch) {
   return times[2];
 }
 
+#include "gate.cuh"
+
 int main(int argc, char** argv) {
+  if (argc==4 && std::string(argv[3])=="gate") {
+    validate(argv[1],std::stoi(argv[2]));
+    return 0;
+  }
   require(argc==3,"replay <record job directory> <partition>");
   fs::path dir = argv[1];
   unsigned part = std::stoul(argv[2]);
