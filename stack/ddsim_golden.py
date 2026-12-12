@@ -209,6 +209,16 @@ def em_settings(text):
     return em, drop, chosen
 
 
+CALO_REGIONS = ["ECalBarrelRegion", "ECalEndcapRegion", "HCalBarrelRegion", "HCalEndcapRegion"]
+PLATE_REGIONS = ["G5AbsorberECal", "G5AbsorberHCal"]   # made by G5EmSettingsPhysics (bench/plugin/src/Geant5EmSettings.cpp)
+
+
+def calo_regions(em_settings_text):
+    """The Geant4 regions that hold the calorimeters. Every --em-settings other than "print" moves the absorber plates into
+    regions of their own, so those are part of the calorimeters too."""
+    return CALO_REGIONS + (PLATE_REGIONS if em_settings_text and em_settings_text != "print" else [])
+
+
 def volume_prefixes(option, text):
     """The comma-separated name prefixes of an option; an empty one would match every volume or none."""
     names = [p.strip() for p in text.split(",")]
@@ -494,7 +504,7 @@ def build(a):
         props = {"RetardedTime": a.em_retarded_time,
                  "BankDir": os.path.dirname(os.path.abspath(a.bench_json)) if a.em_bank else ""}
         if a.em_stop == "calo":
-            props["Regions"] = ["ECalBarrelRegion", "ECalEndcapRegion", "HCalBarrelRegion", "HCalEndcapRegion"]
+            props["Regions"] = calo_regions(a.em_settings)
         sim.action.step = ("G5EmBankStepAction/G5EmBankStep", props)
         sim.action.stack = ("G5EmBankStackAction/G5EmBankStack", props)
     if a.em_source:
