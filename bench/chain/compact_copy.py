@@ -75,7 +75,7 @@ def candidates(ptype):
 
 def choose(src, level):
     """Per leaf, the smallest candidate on this file. Columns are written alone (top-level column with all its leaves)."""
-    t = pq.read_table(src)
+    t = pq.read_table(src) if isinstance(src, str) else src   # a path or a table
     c0 = time.process_time()
     out, sizes = {}, {}
     for name in t.schema.names:
