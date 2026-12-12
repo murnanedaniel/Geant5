@@ -12,15 +12,20 @@ unset G5_PLUGIN_PATH G5_PRELOAD
 export G5_NO_G4DATA=1 G5_SCRATCH=$O G5_EXTRA_MOUNTS=$A
 source bench/jobs/node_setup.sh
 export G5_G4DATA=$G5_WORK/cache/g4data
+# Stage read-only inputs on the node once. Random access to individual
+# columns on CFS can stall while reading large baskets repeatedly.
+cache=$(mktemp -d /tmp/g5audit.XXXXXX)
 pids=()
 for run in 1000 1002 1004 1006; do
   path=$pool/run_$run/production/w000
-  clean=$chain/g4/run_$run/edm4hep.root
+  clean=$cache/$run.root
   test -s "$chain/g4/run_$run/edm4hep.json"
+  cp "$chain/g4/run_$run/edm4hep.root" "$clean"
   mkdir "$O/$run"
-  ln -s "$path/log.txt" "$O/$run/log.txt"
-  ln -s "$clean" "$O/$run/edm4hep.root"
-  inimage python3 bench/window/production_check.py "$O/$run" --json "$O/$run/check.json" > "$O/$run/check.log" 2>&1 &
+  mkdir "$cache/$run"
+  ln -s "$clean" "$cache/$run/edm4hep.root"
+  ln -s "$path/log.txt" "$cache/$run/log.txt"
+  inimage python3 bench/window/production_check.py "$cache/$run" --json "$O/$run/check.json" > "$O/$run/check.log" 2>&1 &
   pids+=($!)
   inimage python3 bench/gpu/shower/readback.py "$path" "$O/$run/hits.json" "$clean" > "$O/$run/hits.log" 2>&1 &
   pids+=($!)

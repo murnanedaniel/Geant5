@@ -702,3 +702,27 @@ For a credible route, show how to fit the kernel, output and host work in
 must fit in 37.2 ms per event. Charge the observed step counts at the replay
 rate before attributing the gap. If even the fully packed replay misses
 that allowance and no measured saving would bring it within budget, stop.
+### Retained results
+
+The small records are in
+`results/gpu-showers-2026-12-12`.
+The files below are relative to
+`/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra/`.
+For each large file, the manifest lists its exact path and SHA256.
+Run the checksum verification from that directory in a compute allocation.
+
+| Artifact | Path under the project directory | Checksums in the result folder |
+| :--- | :--- | :--- |
+| Charged and photon data, placements and user limits | `cpu-63085096/`, `geo-63090933/geometry.bin*` | `manifest.sha256` |
+| Measured libraries | `link-63092680-protected/lib/` | `manifest.sha256` |
+| CPU output and profile | `pool-63091639/reference/`, `pool-63091925/profile/` | `manifest.sha256` |
+| Fresh comparison, binary contributions and EDM4hep | `pool-63093213/screen/` | `manifest.sha256` |
+| Independent production sample | `pool-63093235/run_*/production/` | `manifest.sha256` |
+| Timing files and input | `pool-<timing job>/timing/`, `timing-input.hepmc3` | `manifest.sha256` |
+| Step and zero-step subsets | `select-63090707/`, `zero-63093412/` | `build-63093412/manifest.sha256` |
+| Before and after CUDA disassembly | `check-build-63093412-inline/` | `build-63093412/instructions.sha256` |
+
+Job 63093236 produced `report-63093236/manifest.sha256` with 577 entries.
+Its SHA256 is `52d857bfb06f7172b1d03d29baa7cef6ba1e78c1895b154c80b55bdd8ca7b2e3`.
+Each gate record also includes the paths and hashes of the per-event
+Parquet summaries it actually read.
