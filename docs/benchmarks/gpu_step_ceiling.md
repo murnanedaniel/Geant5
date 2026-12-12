@@ -211,7 +211,7 @@ and step-loop counts of every worker are identical too. Per event, mean of 32:
 | Steps: HCal e-, e+, photons | 0.26 M, 0.06 M, 0.59 M |
 | Roots: born inside from a non-EM parent, entered from outside | 38,700 and 2,300 |
 | Steps per root | mean 86, median 6, largest 1.16 M |
-| Tracks born from calorimeter EM tracks; secondaries made | 716,000; 1.16 M (the rest dropped when made, decision 0012) |
+| Tracks born from calorimeter EM tracks; secondaries made | 716,000; 1.16 M (most of the rest dropped when made, decision 0012; the difference is 1,649 more than the logged drop count) |
 | Secondaries per step | 0.33 |
 | Planes walked per photon step | mean 4.0, largest 383 |
 | Random numbers per step: e-, e+, photons | 15.4, 18.1, 6.8 |
@@ -229,11 +229,12 @@ second review, of the second replay (63060859), found two more: a set of events 
 inside a larger batch, and a track scattered back on the outer ECal plane could move backwards in time at the handoff to the
 HCal. The third replay has all of these changed, and also the positron ionisation threshold and a guard against a negative
 energy loss. The fluctuation is still an approximate model that has not been checked against Geant4. Rates of comparable runs
-moved by less than 10% across the three replays; the random numbers per step fell from 9.5 to 8.2, which fits the fluctuation
-drawing fewer numbers, but the changes were made together.
+moved by up to 29% between replays, most of them by less than 10%. The random numbers per step fell from 9.5 to 8.2. That fits
+the fluctuation drawing fewer numbers, but the changes were made together.
 
-All 32 runs ended with status 0. In every run, every physics counter was the same in all repetitions, and no repetition lost or
-capped a track. 68 of 1.31 M roots were outside the modelled stacks. Steps per second per A100, warm, median of the rates of
+All 32 runs ended with status 0. In every run, the step, process, secondary and draw counters were the same in all repetitions
+(the energy counters were not compared), and no repetition lost or capped a track. 68 of 1.31 M roots were left out, because
+they had no energy or were outside the modelled stacks. Steps per second per A100, warm, median of the rates of
 three repetitions (five for the single steps):
 
 | Run | Events per batch | Steps per second | GPU ms per event of the replayed showers |
@@ -250,8 +251,9 @@ three repetitions (five for the single steps):
 | One warp per history | 8 | 1.9 x 10^7 | 104 |
 | One warp per history, an idle lane takes a new root | 8 | 3.0 x 10^6 | 666 |
 
-The sets of each size together hold the same 32 events, and their summed steps, random numbers and secondaries equal those of
-the 32-event batch exactly: the showers are the same in every partition. The rate rises with the batch in every set, and the
+Each partition size from 4 events up covers the same 32 events, and its summed steps, random numbers and secondaries equal
+those of the 32-event batch exactly; the eight single events sum to the 8-event batch in the same way. Equal sums do not prove
+that each shower is the same, but every track now takes its random stream from its record file and track. The rate rises with the batch in every set, and the
 ranges of neighbouring sizes do not overlap from 4 events up. Single events differ by up to 2.7 times (0.8 M to 3.0 M replay
 steps). A likely reason for the low rate of one event is that its queue runs short of tracks, since most roots make a few
 steps; the live-track counts that would show it were not recorded.
