@@ -3,7 +3,7 @@
 
     chunk_runs_test.py <empty dir>       (in the image, with G5_DD4HEP_PREFIX on a DD4hep with the patch edm4hep-output-chunks)
 
-A muon gun, 2 threads, two runs of 5 events each (the second by /run/beamOn after the first), chunks of 3 events. Twice: one file name for
+A muon gun, 2 threads, two runs of 5 events each (a macro with /run/beamOn twice; DDSim ignores commandsPostRun here), chunks of 3 events. Twice: one file name for
 both runs, where the chunk numbers go on (0 to 3), and FilesByRun, where each run starts at chunk 0. Every chunk must hold the events its
 G5_CHUNK line names, and its frame runs the run number of its own events. Last line "RUNS GOOD" or "RUNS BAD: ...", exit status 0 if good.
 """
@@ -32,7 +32,8 @@ s.gun.energy = 10000
 s.numberOfEvents = 5
 s.numberOfThreads = 2
 s.outputFile = sys.argv[1]
-s.ui.commandsPostRun = ["/run/beamOn 5"]
+s.runType = "run"
+s.macroFile = sys.argv[3]
 sys.exit(s.run())
 """
 
@@ -41,9 +42,14 @@ def check(d, mode):
     from podio.root_io import Reader
     out = os.path.join(d, mode, "out.edm4hep.root")
     os.makedirs(os.path.dirname(out))
+    mac = os.path.join(d, mode, "two.mac")
+    with open(mac, "w") as f:
+        f.write("/run/beamOn 5\n/run/beamOn 5\n")
     with open(os.path.join(d, mode, "log.txt"), "w") as log:
-        rc = subprocess.call([sys.executable, "-c", CHILD, out, mode], stdout=log, stderr=subprocess.STDOUT, cwd=os.path.dirname(out))
+        rc = subprocess.call([sys.executable, "-c", CHILD, out, mode, mac], stdout=log, stderr=subprocess.STDOUT, cwd=os.path.dirname(out))
     bad = [] if rc == 0 else ["%s: ddsim exit %d" % (mode, rc)]
+    if rc:
+        print("".join(open(os.path.join(d, mode, "log.txt"), errors="replace").readlines()[-15:]))
     closed = re.findall(r"G5_CHUNK closed file=(\S+) events=(\d+)", open(os.path.join(d, mode, "log.txt")).read())
     names = [os.path.basename(f) for f, _ in closed]
     if mode == "byrun":
