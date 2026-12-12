@@ -55,6 +55,12 @@
 #include <G4Track.hh>
 #include <G4TrackingManager.hh>
 #include <G4Transportation.hh>
+#include <G4eBremsstrahlung.hh>
+#include <G4eIonisation.hh>
+#include <G4eMultipleScattering.hh>
+#include <G4ParticleChangeForLoss.hh>
+#include <G4ParticleChangeForMSC.hh>
+#include <G4ParticleChangeForTransport.hh>
 #include <G4NavigationHistory.hh>
 #include <G4VSolid.hh>
 #include <G4VTouchable.hh>
@@ -90,6 +96,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <mutex>
+#include <typeinfo>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -99,7 +106,7 @@ struct G5SlabInfo { int axis, u, w; double half, a, b, h; const G4LogicalVolume 
 bool g5_slab_info(const G4LogicalVolume* lv, G5SlabInfo& info);   // Geant5SlabWalk.cpp
 
 namespace {
-  enum Mode { Stock = 0, Lean = 1, Shadow = 2, Census = 3 };
+  enum Mode { Stock = 0, Lean = 1, Shadow = 2, Census = 3, Direct = 4 };   // Direct: Lean, with direct calls in the steps of e- that pass its guards
   struct Settings { int mode = Lean; std::string trace, programmes, fault; long faultStep = 0; };
   Settings& settings() { static Settings s; return s; }
 
@@ -203,7 +210,7 @@ namespace {
       const char* name[2] = {"e-", "e+"};
       for (int i = 0; i < 2; ++i)
         std::printf("G5_ELECTRON_MANAGER %s mode=%s tracks=%ld steps=%ld steps_at_rest=%ld step_lengths_asked=%ld left_out=%ld\n", name[i],
-                    settings().mode == Lean ? "lean" : settings().mode == Shadow ? "shadow" : settings().mode == Census ? "census" : "stock", tracks[i].load(), steps[i].load(), rest[i].load(), asked[i].load(), left[i].load());
+                    settings().mode == Lean ? "lean" : settings().mode == Shadow ? "shadow" : settings().mode == Census ? "census" : settings().mode == Direct ? "direct" : "stock", tracks[i].load(), steps[i].load(), rest[i].load(), asked[i].load(), left[i].load());
       if (settings().mode == Shadow) shadowCounts().report();
       if (settings().mode == Census) censusAll().report();
       if (!settings().trace.empty()) coverage().report();
@@ -292,6 +299,13 @@ namespace {
     G4VProcess* m_transport = nullptr;
     FILE* m_trace = nullptr;
     long m_traced = 0;                    // steps traced by this thread, for G5_TRACE_FAULT
+    // Mode Direct (e- only): the classes of the processes are known, so their functions are called without the virtual table.
+    enum Kind { KOther = 0, KMsc, KIoni, KBrem, KTransport };
+    bool m_direct = false;
+    std::vector<int> m_alongKind, m_doKind;                  // kinds of m_lengthAlong and m_doAlong
+    std::vector<std::size_t> m_eligible, m_other;            // indices in m_discrete: eBrem and eIoni; the others, which have to be left out
+    std::vector<int> m_discreteKind;                         // kinds of m_discrete
+    G4VParticleChange* m_change[5] = {};                     // the particle change of each kind, as the process set it up
     long m_asked = 0, m_left = 0;
     CensusData* m_census = nullptr;       // mode Census
     G4VEnergyLossProcess* m_ionisation = nullptr;
@@ -373,7 +387,8 @@ namespace {
           code(track, step, couple, lv, secondaries->size() - before, double(t1 - t0));
         } else if (lean && status == fAlive) {
           previous = shadow ? make<true>(track, step, secondaries, action, previous)
-                   : census ? make<false, true>(track, step, secondaries, action, previous) : make<false>(track, step, secondaries, action, previous);
+                   : census ? make<false, true>(track, step, secondaries, action, previous)
+                   : m_direct ? make<false, false, true>(track, step, secondaries, action, previous) : make<false>(track, step, secondaries, action, previous);
         } else {
           const std::uint64_t t0 = m_prog ? tick() : 0;
           sm->Stepping();
@@ -480,12 +495,79 @@ namespace {
       for (G4Region* r : *G4RegionStore::GetInstance())
         if (r->GetRegionalSteppingAction()) fail("g5e003", "regional stepping actions are not supported");
       if (!printed[m_kind]) std::printf("G5_ELECTRON_MANAGER %s discrete:%s\n", m_kind ? "e+" : "e-", text.c_str());
+      if (settings().mode == Direct && m_kind == 0) directSetup(!printed[m_kind]);
       printed[m_kind] = true;
       if (!settings().trace.empty()) {
         static std::atomic<int> threads[2]{};
         const std::string f = settings().trace + (m_kind ? "/positron_" : "/electron_") + std::to_string(threads[m_kind]++) + ".bin";
         m_trace = std::fopen(f.c_str(), "wb");
         if (m_trace == nullptr) fail("g5e004", "cannot write " + f);
+      }
+    }
+
+    // Mode Direct: the exact classes of the processes of e-, so that their functions can be called by name. Off, with the reason, if any differs.
+    struct ChangePeek : G4VProcess { static G4VParticleChange* G4VProcess::* change() { return &ChangePeek::pParticleChange; } };
+    int kindOf(const G4VProcess* p) const {
+      const std::type_info& t = typeid(*p);
+      if (t == typeid(G4eMultipleScattering)) return KMsc;
+      if (t == typeid(G4eIonisation)) return KIoni;
+      if (t == typeid(G4eBremsstrahlung)) return KBrem;
+      if (t == typeid(G4Transportation)) return KTransport;
+      return KOther;
+    }
+    void directSetup(bool print) {
+      std::string why;
+      for (G4VProcess* p : m_lengthAlong) { m_alongKind.push_back(kindOf(p)); if (!m_alongKind.back()) why += " continuous " + p->GetProcessName(); }
+      for (G4VProcess* p : m_doAlong) { m_doKind.push_back(kindOf(p)); if (!m_doKind.back()) why += " continuous " + p->GetProcessName(); }
+      for (std::size_t i = 0; i < m_discrete.size(); ++i) {
+        const int k = kindOf(m_discrete[i].process);
+        m_discreteKind.push_back(k);
+        if (k == KBrem || k == KIoni) {
+          m_eligible.push_back(i);
+          if (m_discrete[i].from != 0 || m_discrete[i].limits) why += " " + m_discrete[i].process->GetProcessName() + " has a limit";
+        } else m_other.push_back(i);
+      }
+      if (kindOf(m_transport) != KTransport) why += " transportation";
+      for (G4VProcess* p : m_lengthAlong) {
+        const int k = kindOf(p);
+        if (!k) continue;
+        G4VParticleChange* c = p->*ChangePeek::change();
+        const bool ok = (k == KMsc && typeid(*c) == typeid(G4ParticleChangeForMSC)) || ((k == KIoni || k == KBrem) && typeid(*c) == typeid(G4ParticleChangeForLoss))
+                        || (k == KTransport && typeid(*c) == typeid(G4ParticleChangeForTransport));
+        if (!ok) why += " particle change of " + p->GetProcessName();
+        m_change[k] = c;
+      }
+      for (std::size_t i : m_eligible) {
+        G4VProcess* p = m_discrete[i].process;
+        G4VParticleChange* c = p->*ChangePeek::change();
+        if (typeid(*c) != typeid(G4ParticleChangeForLoss)) why += " particle change of " + p->GetProcessName();
+        if (p->GetPILfactor() != 1.0) why += " step factor of " + p->GetProcessName();
+        m_change[kindOf(p)] = c;
+      }
+      m_direct = why.empty() && !m_eligible.empty();
+      if (print) std::printf("G5_ELECTRON_MANAGER e- direct calls %s%s\n", m_direct ? "on" : "off:", why.c_str());
+    }
+
+    // Mode Direct: the step length of a continuous process, its change along the step and the update of the step, by class.
+    static double alongLength(int k, G4VProcess* p, const G4Track& t, double previous, double length, double& proposed, G4GPILSelection* s) {
+      switch (k) {
+        case KMsc: return static_cast<G4VMultipleScattering*>(p)->G4VMultipleScattering::AlongStepGetPhysicalInteractionLength(t, previous, length, proposed, s);
+        case KIoni: return static_cast<G4VEnergyLossProcess*>(p)->G4VEnergyLossProcess::AlongStepGetPhysicalInteractionLength(t, previous, length, proposed, s);
+        default: return static_cast<G4Transportation*>(p)->G4Transportation::AlongStepGetPhysicalInteractionLength(t, previous, length, proposed, s);
+      }
+    }
+    G4VParticleChange* alongDo(int k, G4VProcess* p, const G4Track& t, G4Step* step) const {
+      G4VParticleChange* c;
+      switch (k) {
+        case KMsc: c = static_cast<G4VMultipleScattering*>(p)->G4VMultipleScattering::AlongStepDoIt(t, *step);
+                   if (c != m_change[KMsc]) fail("g5e009", "msc returned another particle change");
+                   static_cast<G4ParticleChangeForMSC*>(c)->G4ParticleChangeForMSC::UpdateStepForAlongStep(step); return c;
+        case KIoni: c = static_cast<G4VEnergyLossProcess*>(p)->G4VEnergyLossProcess::AlongStepDoIt(t, *step);
+                    if (c != m_change[KIoni]) fail("g5e009", "ionisation returned another particle change");
+                    static_cast<G4ParticleChangeForLoss*>(c)->G4ParticleChangeForLoss::UpdateStepForAlongStep(step); return c;
+        default: c = static_cast<G4Transportation*>(p)->G4Transportation::AlongStepDoIt(t, *step);
+                 if (c != m_change[KTransport]) fail("g5e009", "transportation returned another particle change");
+                 static_cast<G4ParticleChangeForTransport*>(c)->G4ParticleChangeForTransport::UpdateStepForAlongStep(step); return c;
       }
     }
 
@@ -515,9 +597,21 @@ namespace {
     }
 
     // G4SteppingManager::InvokePSDIP
-    void act(G4VProcess* process, G4Track* track, G4Step* step, G4TrackVector* secondaries, double endSafety, const G4ThreeVector& end) const {
-      G4VParticleChange* change = process->PostStepDoIt(*track, *step);
-      change->UpdateStepForPostStep(step);
+    // kind: mode Direct, the class of the process (transportation, or eBrem or eIoni); 0 calls through the virtual table
+    void act(G4VProcess* process, G4Track* track, G4Step* step, G4TrackVector* secondaries, double endSafety, const G4ThreeVector& end, int kind = 0) const {
+      G4VParticleChange* change;
+      if (kind == KTransport) {
+        change = static_cast<G4Transportation*>(process)->G4Transportation::PostStepDoIt(*track, *step);
+        if (change != m_change[KTransport]) fail("g5e009", "transportation returned another particle change");
+        static_cast<G4ParticleChangeForTransport*>(change)->G4ParticleChangeForTransport::UpdateStepForPostStep(step);
+      } else if (kind) {
+        change = static_cast<G4VEnergyLossProcess*>(process)->G4VEnergyLossProcess::PostStepDoIt(*track, *step);
+        if (change != m_change[kind]) fail("g5e009", process->GetProcessName() + " returned another particle change");
+        static_cast<G4ParticleChangeForLoss*>(change)->G4ParticleChangeForLoss::UpdateStepForPostStep(step);
+      } else {
+        change = process->PostStepDoIt(*track, *step);
+        change->UpdateStepForPostStep(step);
+      }
       step->UpdateTrack();
       G4StepPoint* post = step->GetPostStepPoint();
       post->SetSafety(std::max(endSafety - (end - post->GetPosition()).mag(), m_tolerance));
@@ -528,7 +622,8 @@ namespace {
 
     // G4SteppingManager::Stepping for a moving track. Returns the length of the step, which is the previous step of the next.
     // kShadow adds the counts of mode Shadow; without it none of that code is compiled in.
-    template <bool kShadow, bool kCensus = false> double make(G4Track* track, G4Step* step, G4TrackVector* secondaries, G4UserSteppingAction* action, double previous) {
+    // kDirect: mode Direct; the steps that pass its guards (no user limits, every discrete process but eBrem and eIoni left out) call by class.
+    template <bool kShadow, bool kCensus = false, bool kDirect = false> double make(G4Track* track, G4Step* step, G4TrackVector* secondaries, G4UserSteppingAction* action, double previous) {
       G4StepPoint *pre = step->GetPreStepPoint(), *post = step->GetPostStepPoint();
       [[maybe_unused]] std::uint64_t t0 = 0;
       [[maybe_unused]] double first = DBL_MAX, second = DBL_MAX, physics = DBL_MAX;
@@ -573,6 +668,24 @@ namespace {
       G4StepStatus status = fUndefined;
       const double energy = track->GetKineticEnergy();
       const bool limits = volume->GetLogicalVolume()->GetUserLimits() != nullptr;
+      bool direct = false;
+      if constexpr (kDirect) {
+        direct = !limits;
+        for (std::size_t i : m_other) direct = direct && (m_discrete[i].out || m_discrete[i].limits);
+      }
+      int chosenKind = 0;
+      if (direct) {
+        m_left += long(m_other.size());
+        for (std::size_t i : m_eligible) {
+          Discrete& d = m_discrete[i];
+          ++m_asked;
+          G4ForceCondition condition = NotForced;
+          const double x = static_cast<G4VEnergyLossProcess*>(d.process)->G4VEnergyLossProcess::PostStepGetPhysicalInteractionLength(*track, previous, &condition);
+          if (condition != NotForced) fail("g5e007", "forced discrete process " + d.process->GetProcessName());
+          if (x < length) { length = x; chosen = d.process; status = fPostStepDoItProc; chosenKind = m_discreteKind[i]; }
+          else if (energy < d.from && x == DBL_MAX) d.out = true;
+        }
+      } else
       for (Discrete& d : m_discrete) {
         if (d.limits && !limits) { ++m_left; continue; }
         if (d.out) {
@@ -600,7 +713,7 @@ namespace {
         G4VProcess* p = m_lengthAlong[i];
         if constexpr (kShadow) if (p == m_transport) before = length;
         if constexpr (kCensus) if (p == m_transport) physics = length;
-        const double x = p->AlongStepGPIL(*track, previous, length, proposed, &selection);
+        const double x = direct ? alongLength(m_alongKind[i], p, *track, previous, length, proposed, &selection) : p->AlongStepGPIL(*track, previous, length, proposed, &selection);
         if constexpr (kCensus) if (p == m_ionisation && x < DBL_MAX) { if (x < first) { second = first; first = x; } else if (x < second) second = x; }
         if constexpr (kCensus) if (p == m_transport) census(track, physics, x, proposed, first, second);
         if constexpr (kShadow) if (p == m_transport) { fromTransport = x; safetyT = proposed; }
@@ -615,9 +728,11 @@ namespace {
       post->SetStepStatus(status);
       if constexpr (kCensus) if (m_prog && m_sample) m_t[2] = tick();
 
-      for (G4VProcess* p : m_doAlong) {
-        G4VParticleChange* change = p->AlongStepDoIt(*track, *step);
-        change->UpdateStepForAlongStep(step);
+      for (std::size_t j = 0; j < m_doAlong.size(); ++j) {
+        G4VProcess* p = m_doAlong[j];
+        G4VParticleChange* change;
+        if (direct) change = alongDo(m_doKind[j], p, *track, step);
+        else { change = p->AlongStepDoIt(*track, *step); change->UpdateStepForAlongStep(step); }
         if constexpr (kShadow) if (inSlab && p == m_transport) compare(slab, cls, solid, tf, p0, v0, lp, ld, s0, d0, fromTransport, before, safetyT, post->GetPosition());
         collect(change, track, p, secondaries);
         track->SetTrackStatus(change->GetTrackStatus());
@@ -632,7 +747,7 @@ namespace {
       if constexpr (kCensus) if (m_prog && m_sample) m_t[3] = tick();
 
       // Transportation acts after every step, then the process that has limited it
-      act(m_transport, track, step, secondaries, endSafety, end);
+      act(m_transport, track, step, secondaries, endSafety, end, direct ? int(KTransport) : 0);
       if constexpr (kCensus) if (m_prog && m_sample) m_t[4] = tick();
       if constexpr (kShadow) if (inSlab) {   // what Transportation did: it calls a step that ended on a boundary the last in its volume
         const bool crossed = step->IsLastStepInVolume();
@@ -647,7 +762,7 @@ namespace {
         else { n[NextBad].fetch_add(1, std::memory_order_relaxed); if (!step->IsLastStepInVolume()) n[NextNoCrossing].fetch_add(1, std::memory_order_relaxed); }
       }
       if (track->GetNextVolume() == nullptr) { status = fWorldBoundary; post->SetStepStatus(status); }
-      if (track->GetTrackStatus() != fStopAndKill && chosen && status == fPostStepDoItProc) act(chosen, track, step, secondaries, endSafety, end);
+      if (track->GetTrackStatus() != fStopAndKill && chosen && status == fPostStepDoItProc) act(chosen, track, step, secondaries, endSafety, end, chosenKind);
       if constexpr (kCensus) if (m_prog && m_sample) m_t[5] = tick();
 
       track->AddTrackLength(step->GetStepLength());
