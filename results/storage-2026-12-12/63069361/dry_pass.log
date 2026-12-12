@@ -1,0 +1,15 @@
+files per table: {'reco/vertices': 2, 'reco/truth_tracks': 2, 'reco/calo_cells': 2, 'reco/tracks': 2, 'reco/pfos': 2, 'reco/tracker_hits': 2, 'reco/calo_clusters': 2, 'truth/tracker_simhits': 2, 'truth/particles': 2, 'truth/generator_particles': 2}
+reco/calo_cells: 2 files, 2000 rows, event numbers 0 to 1999, each once
+reco/calo_clusters: 2 files, 2000 rows, event numbers 0 to 1999, each once
+reco/pfos: 2 files, 2000 rows, event numbers 0 to 1999, each once
+reco/tracker_hits: 2 files, 2000 rows, event numbers 0 to 1999, each once
+reco/tracks: 2 files, 2000 rows, event numbers 0 to 1999, each once
+reco/truth_tracks: 2 files, 2000 rows, event numbers 0 to 1999, each once
+reco/vertices: 2 files, 2000 rows, event numbers 0 to 1999, each once
+truth/generator_particles: 2 files, 2000 rows, event numbers 0 to 1999, each once
+truth/particles: 2 files, 2000 rows, event numbers 0 to 1999, each once
+truth/tracker_simhits: 2 files, 2000 rows, event numbers 0 to 1999, each once
+input /pscratch/sd/d/danieltm/geant5_wp8/prof_62932391/pkg/parquet: 2000 events in 2 chunks per table; output under /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp8/cfs_out/calo_probe_63069361; code a18048b1dd36bb7bc65d7e475a2fdc83bce60ddb
+/spack/opt/spack/linux-x86_64/root-6.38.00-as37pa4pknskqo45t2y4zculidtaapqd/lib/root/cppyy/__init__.py:374: UserWarning: CPyCppyy API not found (tried: /spack/opt/spack/linux-x86_64/python-3.13.13-ws4b46juscdpyqu7s27tvewethnr7lkp/include/site/python3.13); set CPPYY_API_PATH envar to the 'CPyCppyy' API directory to fix
+  warnings.warn("CPyCppyy API not found (tried: %s); "
+imports ok

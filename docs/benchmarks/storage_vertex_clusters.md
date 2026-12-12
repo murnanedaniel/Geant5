@@ -46,3 +46,42 @@ The probe cannot measure the ratio with window and drop on the new layouts. No p
 ## Probe
 
 One regular node (`bench/jobs/calo_probe_role.sh` through `wp8_job.sh`), with the dry pass as the job's first step and output on CFS removed after the checks. The reference compact copy is taken from job 63068247 (same chunks, same code for that step). The job then builds the position table and calo_cells in its new layout, then truth/particles and calo_clusters in theirs, each read back and compared with the published table. calo_clusters is read back with the stored calo_cells files. The job ends with the precision study and the total.
+
+## Result, job 63069361
+
+Code a18048b, results in `results/storage-2026-12-12/63069361/`. The dry pass ran first on the compute node and passed. Every file of the three tables was read back identical to the published table. The role printed its last line at the time limit: the job state is TIMEOUT, with all results written.
+
+| | Reference, MB per event | Predicted | Measured |
+|---|---|---|---|
+| truth/particles | 0.294 | 0.255 to 0.265 | 0.275 |
+| calo_clusters | 0.059 | 0.037 to 0.045 | 0.043 |
+| all tables | 1.111 | 1.045 to 1.065 | 1.077 |
+
+The truth/particles figure is above the predicted range. On 2,000 events the vertex table holds 73% as many entries as there are particles, and 17% of the endpoints match an entry. The prediction assumed more endpoints equal to a vertex, from the share of particles with daughters whose endpoint is a daughter's vertex. Every cluster cell id was found in calo_cells, so cell_ids_fix is empty.
+
+### Precision options
+
+MB per event saved by rounding, on the first chunk (1,000 events), against the published 23-bit column:
+
+| Columns | 16 bits | 13 bits | 10 bits |
+|---|---|---|---|
+| calo_cells contrib_energies | 0.043 | 0.064 | 0.081 |
+| calo_cells energy | 0.026 | 0.039 | 0.049 |
+| calo_cells time | 0.011 | 0.023 | 0.034 |
+| particles px, py, pz | 0.020 | 0.029 | 0.037 |
+| particles vx, vy, vz | 0.017 | 0.026 | 0.032 |
+| particles endpoint x, y, z | 0.018 | 0.027 | 0.035 |
+| all of the above | 0.134 | 0.207 | 0.267 |
+
+Errors:
+
+| | 16 bits | 13 bits | 10 bits |
+|---|---|---|---|
+| largest relative error, normal values | 7.6e-6 | 6.1e-5 | 4.9e-4 |
+| cluster cell energy sum, largest relative change | 6.9e-6 | 4.9e-5 | 3.8e-4 |
+| cluster cell energy sum, median relative change | 4.5e-7 | 3.6e-6 | 2.9e-5 |
+| contributions summed per cell, largest relative change | 7.6e-6 | 6.1e-5 | 4.9e-4 |
+| calo_cells time, largest absolute error (ns) | 6.1e-5 | 4.9e-4 | 3.9e-3 |
+| particles vz, largest absolute error (mm) | 3.75 | 27 | 174 |
+
+The largest relative error of every column equals the rounding bound, except for px and py. There it is 1.0, from a few subnormal values below 1e-37 GeV, on quarks and gluons. Their absolute error is below 1e-44 GeV. The particle savings are measured on the published columns. With the vertex table the vertex and endpoint columns hold fewer values, so the saving there would be smaller. The large vz errors are on values far from the detector, since the error grows with the value.

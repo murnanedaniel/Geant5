@@ -1,0 +1,162 @@
+{
+ "layout": "calo",
+ "level": 9,
+ "events": 2000,
+ "wall_s": 47.851330518722534,
+ "cpu_choose_s": 46.035128709,
+ "chosen": {
+  "event_id": "DELTA_BINARY_PACKED",
+  "detector.list.element": "DICT",
+  "cell_id.list.element": "BYTE_STREAM_SPLIT",
+  "energy.list.element": "BYTE_STREAM_SPLIT",
+  "pos_dbits_x.list.element": "DICT",
+  "pos_dbits_y.list.element": "DICT",
+  "pos_dbits_z.list.element": "DELTA_BINARY_PACKED",
+  "time.list.element": "BYTE_STREAM_SPLIT",
+  "contrib_count.list.element": "BYTE_STREAM_SPLIT",
+  "contrib_id_gaps.list.element": "BYTE_STREAM_SPLIT",
+  "contrib_energy.list.element": "BYTE_STREAM_SPLIT"
+ },
+ "trial_sizes": {
+  "event_id": {
+   "DICT": 9035,
+   "PLAIN": 7746,
+   "BYTE_STREAM_SPLIT": 6132,
+   "DELTA_BINARY_PACKED": 5860
+  },
+  "detector.list.element": {
+   "DICT": 45724,
+   "PLAIN": 86929,
+   "BYTE_STREAM_SPLIT": 77507,
+   "DELTA_BINARY_PACKED": 78539
+  },
+  "cell_id.list.element": {
+   "DICT": 99963525,
+   "PLAIN": 99632534,
+   "BYTE_STREAM_SPLIT": 66340635,
+   "DELTA_BINARY_PACKED": 111267905
+  },
+  "energy.list.element": {
+   "DICT": 112556022,
+   "PLAIN": 111992103,
+   "BYTE_STREAM_SPLIT": 101351448
+  },
+  "pos_dbits_x.list.element": {
+   "DICT": 282957,
+   "PLAIN": 360741,
+   "BYTE_STREAM_SPLIT": 586870,
+   "DELTA_BINARY_PACKED": 861522
+  },
+  "pos_dbits_y.list.element": {
+   "DICT": 253333,
+   "PLAIN": 331638,
+   "BYTE_STREAM_SPLIT": 582387,
+   "DELTA_BINARY_PACKED": 658318
+  },
+  "pos_dbits_z.list.element": {
+   "DICT": 9803,
+   "PLAIN": 24861,
+   "BYTE_STREAM_SPLIT": 24861,
+   "DELTA_BINARY_PACKED": 9260
+  },
+  "time.list.element": {
+   "DICT": 102345632,
+   "PLAIN": 101730812,
+   "BYTE_STREAM_SPLIT": 82566676
+  },
+  "contrib_count.list.element": {
+   "DICT": 6552668,
+   "PLAIN": 7857488,
+   "BYTE_STREAM_SPLIT": 5523746,
+   "DELTA_BINARY_PACKED": 8057613
+  },
+  "contrib_id_gaps.list.element": {
+   "DICT": 55634431,
+   "PLAIN": 43283068,
+   "BYTE_STREAM_SPLIT": 39795478,
+   "DELTA_BINARY_PACKED": 62773098
+  },
+  "contrib_energy.list.element": {
+   "DICT": 181069443,
+   "PLAIN": 180387669,
+   "BYTE_STREAM_SPLIT": 164289298
+  }
+ },
+ "totals": {
+  "on_disk": 1791307772,
+  "stored": 921976723,
+  "cpu_transform": 14.076638756000001,
+  "cpu_published": 14.78364333,
+  "cpu_stored": 26.267515967,
+  "cpu_read": 23.324488955999996
+ },
+ "column_bytes": {
+  "event_id": 138,
+  "detector": 79551,
+  "cell_id": 132728949,
+  "energy": 202786166,
+  "pos_dbits_x": 561584,
+  "pos_dbits_y": 494144,
+  "pos_dbits_z": 6651,
+  "time": 165185309,
+  "contrib_count": 11046210,
+  "contrib_id_gaps": 79804344,
+  "contrib_energy": 329265989
+ },
+ "bad": [],
+ "encodings_not_applied": [],
+ "per_file": [
+  {
+   "file": "hard_scatter.ttbar.v23.reco.calo_cells.events0000000-0000999.parquet",
+   "rows": 1000,
+   "corrections": {},
+   "on_disk": 893811424,
+   "stored": 460408097,
+   "cpu_transform": 6.740071698000001,
+   "cpu_published": 7.280256329,
+   "cpu_stored": 13.172843016000002,
+   "cpu_read": 11.823263159999996,
+   "bad": [],
+   "encodings_not_applied": [],
+   "column_bytes": {
+    "event_id": 68,
+    "detector": 39798,
+    "cell_id": 66334706,
+    "energy": 101345528,
+    "pos_dbits_x": 277008,
+    "pos_dbits_y": 247384,
+    "pos_dbits_z": 3323,
+    "time": 82560760,
+    "contrib_count": 5517803,
+    "contrib_id_gaps": 39789529,
+    "contrib_energy": 164283346
+   }
+  },
+  {
+   "file": "hard_scatter.ttbar.v23.reco.calo_cells.events0001000-0001999.parquet",
+   "rows": 1000,
+   "corrections": {},
+   "on_disk": 897496348,
+   "stored": 461568626,
+   "cpu_transform": 7.336567058,
+   "cpu_published": 7.503387001,
+   "cpu_stored": 13.094672951,
+   "cpu_read": 11.501225796,
+   "bad": [],
+   "encodings_not_applied": [],
+   "column_bytes": {
+    "event_id": 70,
+    "detector": 39753,
+    "cell_id": 66394243,
+    "energy": 101440638,
+    "pos_dbits_x": 284576,
+    "pos_dbits_y": 246760,
+    "pos_dbits_z": 3328,
+    "time": 82624549,
+    "contrib_count": 5528407,
+    "contrib_id_gaps": 40014815,
+    "contrib_energy": 164982643
+   }
+  }
+ ]
+}
