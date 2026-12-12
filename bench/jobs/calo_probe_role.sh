@@ -5,8 +5,8 @@
 #   2. the position table from DD4hep for the cell ids of these chunks, with the share of bit-identical positions per detector
 #   3. calo_cells in the new layout, with the per-column choice at level 9, read back and compared with the published table
 # Output goes to G5_PROBE_OUT and is removed after the checks; on a failed check it is kept and the job stops.
-#   calo_probe_role.sh <result dir>   (a role of bench/jobs/wp8_job.sh)   G5_DRYRUN=1: input checks and one container start
-res="${1:?result dir}"; mkdir -p "$res"; dry="${G5_DRYRUN:-}"
+#   calo_probe_role.sh <result dir>   (a role of bench/jobs/wp8_job.sh)   G5_DRYRUN=1: input checks and two container starts (event ids, imports)
+res="${1:?result dir}"; mkdir -p "$res"; dry=""; [ "${G5_DRYRUN:-0}" != 1 ] || dry=1
 export G5_NO_G4DATA=1; source "$(dirname "${BASH_SOURCE[0]}")/node_setup.sh"
 d="$(mktemp -d "${G5_TMP:-/tmp}/g5_no_g4data.XXXXXX")" || { echo "mktemp failed"; exit 1; }
 export G5_G4DATA="$d"; trap 'rmdir "$G5_G4DATA"' EXIT
