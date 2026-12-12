@@ -1,0 +1,52 @@
+{
+ "real emission, other subprocesses": {
+  "share": 0.02813892041912776,
+  "node_ms": 0.5205700277538636,
+  "limit_node_ms": 0.3172223606625106
+ },
+ "virtual": {
+  "share": 0.17078610821608928,
+  "node_ms": 3.1595430019976516,
+  "limit_node_ms": 1.9253465168423192
+ },
+ "Born and colour-linked Born tasks": {
+  "share": 0.47677524386104747,
+  "node_ms": 8.820342011429378,
+  "limit_node_ms": 5.374895913214777
+ },
+ "MINT, phase space and the rest of the channel jobs": {
+  "share": 0.041632170029745265,
+  "node_ms": 0.7701951455502875,
+  "limit_node_ms": 0.46933766681970635
+ },
+ "FxFx clustering": {
+  "share": 0.06665882679875987,
+  "node_ms": 1.2331882957770575,
+  "limit_node_ms": 0.7514741177391445
+ },
+ "channel jobs, all": {
+  "share": 0.9873425574831982,
+  "node_ms": 18.265837313439167,
+  "limit_node_ms": 11.130744612876994
+ },
+ "real emission, P0_gg_ttxgg (already four helicities per call)": {
+  "share": 0.20335128987918435,
+  "node_ms": 3.7619988627649104,
+  "limit_node_ms": 2.2924680569973677
+ },
+ "shower phase (Pythia), wall time x shower jobs, upper limit": {
+  "share": 0.003319217037288445,
+  "node_ms": 0.06140551518983623,
+  "limit_node_ms": 0.037418985818806455
+ },
+ "runs outside the channel jobs (shower, scripts, start-up)": {
+  "share": 0.010115224149813468,
+  "node_ms": 0.18713164677154917,
+  "limit_node_ms": 0.11403334725141276
+ },
+ "node, outside the runs": {
+  "share": 0.002542218366988339,
+  "node_ms": 0.047031039789284274,
+  "limit_node_ms": 0.028659539871595106
+ }
+}
