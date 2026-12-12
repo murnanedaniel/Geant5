@@ -32,7 +32,8 @@ export G5_G4_PREFIX="$G4P" G5_DD4HEP_PREFIX="$DDP"
 
 # ---- 1. build ----
 stamp "build"
-C="$res/msc_lib"; inimage "$here/bench/msc/build.sh" "$C" "$scr/mbuild" > "$res/build.log" 2>&1 || { tail -20 "$res/build.log"; stop "build"; }
+# The component list loads the library, and the official libG4processes uses initial-exec TLS: preload it as the pools do.
+C="$res/msc_lib"; G5_PRELOAD="$preload" inimage "$here/bench/msc/build.sh" "$C" "$scr/mbuild" > "$res/build.log" 2>&1 || { tail -20 "$res/build.log"; stop "build"; }
 { git -C "$here" rev-parse HEAD; git -C "$here" status --short; hostname; sha256sum "$T_TAR" "$T_PLUGIN/libGeant5Bench.so" "$C"/* "$G5_INPUT" \
     "$here/stack/patches/geant4/screen/urban-msc-lanes.patch"; } > "$res/code.txt"
 export G5_PLUGIN_PATH="$T_PLUGIN:$C"
