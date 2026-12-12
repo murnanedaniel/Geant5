@@ -6,6 +6,23 @@ transport work elsewhere, such as `particleCanInteract` and `worthToPropagate` i
 the collision partners together could remove with the same bits, the saving S. The prediction, the rules and the design come before any build. The
 design went to the external review (`Geant5_work/reviews/bertini/astra_stest_1.md`), and this version takes in its findings.
 
+## Status: parked before any build
+
+The design did not pass the external review: the fourth read (`Geant5_work/reviews/bertini/astra_stest_4.md`) ended "BUILD: no", and the
+coordinator parked the idea there, with nothing built and no node-hours spent on it. The predicted S is 0.1 to 0.5 node-ms per event, and
+the first draft gave 0.2 to 0.7. Both ranges lie below the threshold of 1 node-ms. Three points stay open in the design below:
+
+1. The offset criterion. A follower keeps the predicted offset whenever the actual draws before it sum to the predicted sum, even if single
+   predictions failed: actual counts of zero and two against predictions of one and one realign. The text in "What the source shows" asks that
+   every earlier prediction hold, which is stricter than the measurement.
+2. The draws of quasi-deuterons. They draw no path each, only one shared path test after their momenta, so the per-candidate prediction of one
+   draw does not describe them.
+3. The cost populations of the stopping bound. The share f leaves out the generation of quasi-deuterons (38 samples in job 63059903), while g
+   counts their cycles; f and g must cover the same work. The short-path exception (`path < small`) also lets a candidate into the partner list
+   after `young()` has set its path to a large value.
+
+A restart would answer these three points and go back to the review before the counting build.
+
 ## What the source shows
 
 In Geant4 11.3.2, `G4NucleiModel::generateInteractionPartners` handles one cascade particle in one zone:
