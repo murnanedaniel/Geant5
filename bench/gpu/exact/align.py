@@ -26,7 +26,9 @@ ELEMENTS = {"Air": [7, 8, 18], "Silicon": [14], "siPCBMix": [1, 6, 8, 14, 17, 29
 
 def table_indices(directory):
     log = (directory / "observed/w000/log.txt").read_text()
-    data = json.loads((directory / "hep.json").read_text())["fData"]
+    state = json.loads((directory / "hep.json").read_text())
+    data = state["fData"]
+    data_parameters = state["fParameters"]
     materials = data["fTheMaterialData"]["fMaterialData"]
     cuts = data["fTheMatCutData"]
     result = {}
@@ -125,7 +127,10 @@ def publish(job, checks):
         places.tofile(target / src.name)
     for name in ("identity.json", "observed", "pinned", "hep.json", "wentzel.bin"):
         (output / name).symlink_to(directory / name)
-    print(job, "charged", sum(counts.values()), "remapped", changed, flush=True)
+    total = sum(counts.values())
+    manifest = dict(record=job, inputs=total, changed=changed, mapping=mapping)
+    (output / "alignment.json").write_text(json.dumps(manifest, sort_keys=True) + "\n")
+    print(job, "charged", total, "remapped", changed, flush=True)
 
 
 root = Path(sys.argv[1]).resolve()
@@ -134,7 +139,6 @@ files, tables = {}, {}
 jobs = sys.argv[3:]
 for job in jobs:
     directory = root / f"cpu-{job}"
-    data_parameters = json.loads((directory / "hep.json").read_text())["fParameters"]
     tables[job] = table_indices(directory)
     files[job] = {first_key(np.fromfile(path, dtype=INPUT, count=1)[0]): int(path.stem)
                   for path in (directory / "record").glob("*.input")}

@@ -15,7 +15,13 @@ A=/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra
 O=$A/gate-$SLURM_JOB_ID
 mkdir "$O"
 cd "$O"
+# Pass the alignment job and record as one path component pair, e.g. 63089643/63085096.
 test -s "$A/cpu-$1/identity.json"
+# Early exports wrote the completion row only to the job log.
+if [[ ! -s "$A/cpu-$1/alignment.json" ]]; then
+  [[ "$1" =~ ^[0-9]+/[0-9]+$ ]]
+  grep -q "^${1#*/} charged " "$A/align-${1%/*}.out"
+fi
 cp "$A/build-$2/replay" .
 sha256sum replay
 export CUDA_CACHE_PATH=$O/cache

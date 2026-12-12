@@ -56,7 +56,7 @@ and 18.1 for positrons.
 
 For each quantity use the relative shift from the CPU value and two standard errors from resampling paired events.
 Report sample sizes, errors and the probability of resolving equality for zero shift under a normal approximation.
-With SE in fractional units the probability is `max(0, 2 Φ(0.001 / SE − 2) − 1)`.
+With standard error SE in fractional units the probability is `max(0, 2 Φ(0.001 / SE − 2) − 1)`.
 Require at least 100 independent events and 10,000 observations per bin. Require 100 observations in each tail tested. Mark smaller bins, zero denominators and
 indeterminate errors unresolved. Pass only if the entire interval is inside ±0.1%. An interval wholly outside
 fails. All other intervals are unresolved. Keep all bins in the report. An unresolved result cannot establish equality.
@@ -88,8 +88,8 @@ ionisation and bremsstrahlung. We call them separately to keep the single Geant4
 we implement mixed Wentzel scattering using material terms from Geant4. We interpolate in log energy and
 evaluate the Mott ratio as a polynomial in the square root of one minus the scattering cosine. We sample the
 two annihilation photons in the pair rest frame. Each input has its own Philox stream. Each thread can write
-two daughters into fixed slots. Electronuclear interactions compete for the step and return to the hadronic
-engine at selection. The replay excludes their hadronic final states.
+two daughters into fixed slots. Electronuclear interactions compete for the step and set a handoff flag
+at selection. The replay excludes their hadronic final states.
 
 These choices need validation. In particular the stepping tables and the interpolation in the Wentzel branch,
 the recoil mass from the element and the displacement near a surface can change the distributions.
@@ -119,32 +119,52 @@ Rebuilding G4HepEm against PGO3 and repeating the export in step 2 of job 630850
 Step 3 checked the record. Slurm marked the job failed because the script returned the error
 of the first table process after the identity check.
 
-## Cost passed
+## Cost passed after correcting the materials
 
-GPU job 63085429, using the binary of CPU build job 63085140 and the inputs of CPU job 63085096.
-On four A100-SXM4-80GB the sum of the four median times was 275.9337 ms. Dividing by the charged
-count gives 8.466 ns per input, below the prediction and the stop line. The corresponding rate
-is 118.1 million official charged steps/s per A100. That is 1.34 times the lower shower requirement
-of job 63064978 and 0.82 times the higher one.
+I withdrew the 8.466 ns timing from job 63085429. It triggered the gate before I found a material
+index mismatch during a separate geometry check (job 63089496). Geant4 can assign different indices to
+material and cut couples in separate processes. The recorder and table exporter of job 63085096 ran
+in separate processes. Matching indices alone put some tracks in the wrong material.
 
-| Partition of job 63085429 | Charged steps | Median ms | ns per step | Million steps/s per A100 |
+Job 63089643 joined each step to its placement and matched material names to the exported tables using
+the elements and production thresholds. Of the calibration steps, 14,061,345 needed new indices.
+All 287,650,722 validation steps from job 63087865 already had the right indices. That check covers
+the inputs of GPU gate job 63089039. The CPU calibration deciles use the original Geant4 outcomes.
+
+| Material, job 63089643 | Index in calibration record | Index in exported tables | Steps remapped |
+| :--- | ---: | ---: | ---: |
+| G10 | 11 | 13 | 4,687,412 |
+| GroundOrHVMix | 12 | 14 | 2,004,936 |
+| siPCBMix | 13 | 11 | 7,197,556 |
+| Polystyrene | 14 | 12 | 171,441 |
+
+Job 63089671 repeated the timing with the corrected indices. The binary from job 63085140,
+input states from job 63085096, partitioning and random streams were the same as in the first timing.
+The first timing used 80 GB devices and the repeat used 40 GB devices, so a difference in timing
+cannot be assigned to the materials alone.
+On four A100-SXM4-40GB the sum of the four median times was 277.9092 ms. Dividing by the charged
+count gives 8.527 ns per input, below the prediction and the stop line. The corresponding rate
+is 117.3 million official charged steps/s per A100. That is 1.33 times the lower shower requirement
+of job 63064978 and 0.81 times the higher one.
+
+| Partition of job 63089671 | Charged steps | Median ms | ns per step | Million steps/s per A100 |
 | :--- | ---: | ---: | ---: | ---: |
-| 0 | 8,377,205 | 70.7953 | 8.451 | 118.3 |
-| 1 | 5,699,349 | 48.2816 | 8.471 | 118.0 |
-| 2 | 7,952,301 | 67.0485 | 8.431 | 118.6 |
-| 3 | 10,562,603 | 89.8083 | 8.502 | 117.6 |
+| 0 | 8,377,205 | 71.0868 | 8.486 | 117.8 |
+| 1 | 5,699,349 | 48.2702 | 8.469 | 118.1 |
+| 2 | 7,952,301 | 67.0959 | 8.437 | 118.5 |
+| 3 | 10,562,603 | 91.4563 | 8.659 | 115.5 |
 
-Job 63085429 produced one finite result per input and included every at-rest step. The partial control
-on the same input arrays took 1.416 ns per input. It still skips zero energy and positions outside its
-stacks. The measured cost ratio of 5.98 includes the change in coverage and the writes of the final
+Job 63089671 produced one finite result per input and included every at-rest step. The partial control
+on the same input arrays took 1.414 ns per input. It still skips zero energy and positions outside its
+stacks. The measured cost ratio of 6.03 includes the change in coverage and the writes of the final
 state and daughters. The control cannot measure a physics speedup.
 
-In job 63085429 the occupancy limit from CUDA was 18.75%. The compiler in job 63085140 reported
+In job 63089671 the occupancy limit from CUDA was 18.75%. The compiler in job 63085140 reported
 158 registers per thread and no spill loads or stores. It also reported a stack frame of 424 bytes.
-Job 63085429 used 248 bytes of input per step and reserved 392 bytes of output including the two daughter
+Job 63089671 used 248 bytes of input per step and reserved 392 bytes of output including the two daughter
 slots. Those sizes give the memory layout. Actual memory traffic and achieved occupancy were not measured.
-There was no queue of live tracks. In two steps the kernel selected a handoff for nuclear physics.
-No electron from a charged step met the drop condition. The record includes descendants of photon steps
+There was no queue of live tracks. In three steps the kernel selected a handoff for nuclear physics.
+The recorded drop count for this kernel was zero. The record includes descendants of photon steps
 with the official drop applied on the CPU.
 
 The prediction gave too much weight to the earlier Celeritas time. We timed a single kernel with all
@@ -153,7 +173,7 @@ The result justified testing equality.
 
 ### Work in the timed kernel
 
-| Operation | Treatment in job 63085429 |
+| Operation | Treatment in job 63089671 |
 | :--- | :--- |
 | Urban multiple scattering and energy-loss fluctuations | Timed, using G4HepEm with the recorded Urban history |
 | Møller and Bhabha ionisation | Timed, with thresholds from each material and cut couple |
@@ -167,16 +187,17 @@ The result justified testing equality.
 | Boundary and relocation | CPU precomputes distance and the neighbor. Selection on a crossing and limiting the lateral move are timed |
 | Hits, cell identifiers, hand-back and truth output | Excluded from step A |
 
-Using 2.60 million charged steps per event from job 63045412, the charged work of job 63085429 would
-occupy 5.50 ms per event on four perfectly balanced A100. Against the 9.3 ms allowance that leaves
-3.80 ms per event for geometry, photons and output together, or 5.84 ns per charged input on one A100.
+Job 63045412 gives 2.60 million charged steps per event. With perfect balance across four A100,
+the time of job 63089671 scales to 5.54 ms per event. Against the 9.3 ms allowance that leaves
+3.76 ms per event for geometry, photons and output together, or 5.78 ns per charged input on one A100.
 This is a budget for step B conditional on retaining the measured charged cost.
 
 ## Gate calculation
 
 The calibration inputs are the golden events at offsets 0 to 15 (job 63085096). The deciles from
-these events cover 443 strata (job 63087865). For validation we take the next 112 golden events once
-each, with the same CPU options. A GPU thread starts from the corresponding CPU state. We use the same
+these events cover 443 strata (job 63087865). Job 63087865 ran the next 112 golden events with the same
+CPU options. The output of worker zero matched the pinned control bit for bit in all 37 collections.
+GPU job 63089039 used the binary of build job 63087882 and the validation sample of job 63087865. A GPU thread starts from the corresponding CPU state. We use the same
 kernel as for timing, with fresh Philox keys. The additional kernel saves the outputs for comparison.
 
 We match steps by event, track and step number. We group them by charge, material, pre-step safety
