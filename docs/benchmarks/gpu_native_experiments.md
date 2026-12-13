@@ -4218,3 +4218,13 @@ Use only the 512-event dataset in this experiment. Require
 the usual output, link and contribution checks. I predict
 a saving of 2% to 8% in the event loop and at most 5% on
 the outer clock.
+
+### Separate CUDA capture from parallel verification
+
+Job 63118292 stopped during preparation. CUDA rejected an
+operation during stream capture. Global capture on one device
+could overlap allocation, other captures or verification on
+another. Join all workers first, create the graphs serially,
+then launch the parallel preflights. Apply the same separation
+to the optional column layouts. The task and forecast remain
+the same. No timing is accepted from job 63118292.

@@ -135,14 +135,26 @@ void runPipe(fs::path root,fs::path input,fs::path atoms) {
       source.stage(gpu,k,plan);
       gpu.verify(part);
     }
-    gpu.prepare();
-    for (int part=0;part<blocksPerCard;++part) gpu.verifyBuffers(part);
-#ifdef G5_FRESH_COLUMNS
-    columnar::prepare(gpu);
-#endif
-    std::printf("fresh_verified rank=%d groups=%d\n",rank,blocksPerCard);
   });
   for (auto& task:tasks) task.get();
+  // Global CUDA stream capture must not overlap allocations, checks
+  // or library calls in a different worker. Keep graph creation outside
+  // the checks. All verified banks still run in parallel during timing.
+  for (auto& card:cards) card->prepare();
+  for (int rank=0;rank<4;++rank) tasks[rank]=std::async(std::launch::async,[&,rank]{
+    auto& gpu=*cards[rank];
+    gpu.select();
+    for (int part=0;part<blocksPerCard;++part) gpu.verifyBuffers(part);
+  });
+  for (auto& task:tasks) task.get();
+#ifdef G5_FRESH_COLUMNS
+  for (auto& card:cards) columnar::install(*card);
+  for (int i=0;i<4;++i)
+    tasks[i]=std::async(std::launch::async,columnar::prepare,std::ref(*cards[i]));
+  for (auto& task:tasks) task.get();
+#endif
+  for (int rank=0;rank<4;++rank)
+    std::printf("fresh_verified rank=%d groups=%d\n",rank,blocksPerCard);
 #if defined(G5_FRESH_TUNE) && !defined(G5_FRESH_COLUMNS)
   evaluate(cards,source,plan);
 #else

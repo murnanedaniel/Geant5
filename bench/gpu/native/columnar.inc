@@ -200,7 +200,7 @@ void audit(Pipe& gpu,int j) {
   std::memcpy(x.hits.ptr,gpu.hits.ptr,c.hit*sizeof(Contribution));
 }
 
-void prepare(Pipe& gpu) {
+void install(Pipe& gpu) {
   gpu.select();
   require(gpu.d.wire.birth && gpu.d.wire.end,"columns require encoded births and ends");
   for (auto& b:gpu.buffer) {
@@ -234,6 +234,10 @@ void prepare(Pipe& gpu) {
     std::printf("direct_ready rank=%d group=%d\n",gpu.rank,target);
   }
 #endif
+}
+
+void prepare(Pipe& gpu) {
+  gpu.select();
   for (int part=0;part<blocksPerCard;++part) {
     const int j=part%2;
     auto& b=gpu.buffer[j];
