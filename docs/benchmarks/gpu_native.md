@@ -2,9 +2,9 @@
 
 ## Findings so far
 
-The full target remains open. The [first independent production gate](#independent-production-gate)
+The full target remains open. The [first independent production gate](gpu_native_experiments.md#independent-production-gate)
 returned no passes in job 63104136. The fastest bank timing leaves
-Geant4 work outstanding. The [matched DD4hep comparison](#same-bank-comparison-with-celeritas)
+Geant4 work outstanding. The [matched DD4hep comparison](gpu_native_experiments.md#same-bank-comparison-with-celeritas)
 favors Celeritas, with different coverage of the physics processes.
 
 | Scope, four A100 | Job | ms per event |
@@ -19,933 +19,148 @@ last two rows measure actual event loops including processing outside
 the calorimeter, starting from the same bank. Neither pair is a full
 golden production passing the physics gate.
 
-## Predictions and acceptance rules before the first measurement
+The [experiment log](gpu_native_experiments.md) contains the
+predictions, controls that failed, power estimates and manifests.
+The time allowance is 9.3 ms per golden ttbar PU0 event on four
+A100s, including calorimeter hits and hand-back. The test of
+[complete showers](gpu_step_ceiling.md#b-complete-showers) also
+requires the [physics gate](physics_gate.md). The implementation
+remains experimental.
 
-The allowance for all electromagnetic transport, hits and hand-back is
-9.3 ms per golden ttbar event on four A100. That permits 37.2 ms of work
-on one A100 at perfect balance. In the [previous study](gpu_showers.md), job 63094594
-took 96.06 ms per event for packed photon updates and 52.30 ms for charged
-ones. It used a kernel that could handle either particle and transported
-one boundary at a time. This study starts with a new photon flight kernel.
+## Which work is on the GPU
 
-1. For the photon test I predict 12 ms on one A100 per event, range 6 to
-   30 ms, for packed flights including final states. I expect 95% or more of
-   internal plane crossings to avoid a full relocation. I expect no discrepancy
-   in material or destination for a certified interior crossing. Check the
-   fast navigation against full location in the original Geant4 export and
-   the flight record against the Geant4 step log. Include time to classify
-   and compact work in the flight cost. Report fallbacks and exact coverage.
-2. For charged steps I predict 22 ms per event on one A100, range 15 to
-   45 ms. Keep the recorded placement and the Geant4 rate reuse rule that
-   explained the tungsten shift in job 63090822. Check against Geant4 paths,
-   rates, processes and zero-length boundaries before interpreting the cost.
-3. With device queues and multiple events resident I expect 14 ms per event
-   on four A100 for transport from the root bank through scoring. I expect
-   20 ms including transfers and hand-back. Count the cost of draining tails
-   and all work on either side of the interface.
-4. I predict Celeritas will take 35 ms per event on four A100 on the same
-   input bank. Measure it directly and state any differences in routing,
-   output, models and cuts. Compare like clocks only.
+The first [shower implementation](gpu_showers.md) returned to the
+CPU between steps. In the new implementation a CUDA graph repeats
+while either species has work left. Each A100 can advance many
+events together. The event, track ancestry and step select the
+random stream. Thread order and the position in the queue do not
+select physics outcomes.
 
-Use job 63085096 as the development input. Reconstruct photon flight starts
-from the beginning of each visit and from continuations after interactions,
-including the planes walked between callbacks. The input record supplies
-no sampled outcome to a kernel. Keep a separate reference. Check the counts
-against the original CPU counters. Check all material and placement maps
-against the Geant4 records. The geometry, photon and charged data are the
-export verified by jobs 63090933, 63089993 and 63089643.
+Electrons and positrons carry the scattering history and the
+interaction depths left over from the last step. They keep the
+Geant4 ionisation and bremsstrahlung rate bounds across steps in
+the same material. This is the [rate reuse](gpu_showers.md#charged-step-corrections)
+that explained the earlier tungsten shift. The charged update calls
+G4HepEm and uses placement-specific limits. It includes single
+scattering above the configured transition. A separate navigation
+kernel finds the next boundary and the distance available for
+a scattering displacement.
 
-For timings use one warm-up, then at least five passes over the same states.
-Report the median time, event count and work per device, and distinguish
-component costs at ideal balance from four-device wall time. Check energy
-including rest masses, transfer requests, identities and queue counts.
-A shortcut that disagrees with the exact decision is discarded. Test
-reorderings with fixed counters and compare the returned fields. New physics
-algorithms need direct tests against Geant4.
+A photon carries a sampled optical depth across material boundaries.
+Its energy does not change between collisions. The graph can reuse
+a bracketing interval from the Geant4 tables, then apply the specific
+opacity of each material. At a collision it selects the process and
+sends the particle to the appropriate final-state kernel. Nuclear
+interactions go to Geant4. No fitted shower or stopping model is used.
 
-A result qualifies only after the [physics gate](physics_gate.md) on independent
-full events, with the official cuts, electron drop, readout, late-hit protection
-and truth rules. Require every paired interval at two standard errors to lie
-inside 0.1%, with power at zero shift reported. Unresolved quantities cannot
-pass. Report family-wise failures separately. Keep development separate from
-any validation. The [step B requirements](gpu_step_ceiling.md#b-complete-showers)
-still apply.
+The navigator uses the ODD placement tree exported by job 63090933.
+A crossing well inside a shared face can go directly to its neighbor.
+The other rays use the actual solid boundaries, including inclined
+faces, staves and gaps. The optimized search rejects distant layers
+using their local coordinates. It retains both neighbors of a point
+near a boundary. The tests compare the selected face and distance
+with the general navigator on the same export. That comparison
+alone cannot establish agreement with the CPU physics.
 
-### First Celeritas comparison
+## Cost of the device work
 
-Job 63101747 prepared `roots.bin` from the starts of kinds 1 and 2
-in the Geant4 record. Its SHA256 is
-`0c456486880733eac4b359dbb0993403b1044023bff957d2c91b071bc72894e8`.
-The file uses the standard second-pass format, with float directions,
-double energy, position and time. Each engine normalizes the direction on
-entry. The bank measures transport starting at the calorimeter. It lacks
-the full generator ancestry needed for the downstream test.
+| Experiment | Job | One A100, ms/event | Four A100s, ideal ms/event |
+| :--- | ---: | ---: | ---: |
+| Earlier packed control, charged and photon | 63094594 | 148.4 | 37.1 |
+| Packed photon flights and final states | 63102194 | 10.79 | 2.70 |
+| Packed charged steps including grouping | 63102402 | 21.13 | 5.28 |
+| Graph, one charged step per thread | 63104020 | 404.12 | 101.03 |
+| Graph, separate navigation and buffered photons | 63104718 | 36.09 | 9.02 |
+| Graph, append to the deferred photon array | 63104775 | 32.91 | 8.23 |
 
-First run four processes on four A100, four independent bank events per
-process, one event per thread. Check all four event counts, the actual
-offload and the output. I expect the initial event loop to be slower
-than the predicted warm rate because the first events include setup.
-Use the installed Celeritas DDG4 implementation as an external control.
-Record any omitted processes separately. Keep the default physics list
-and do not raise the multiple scattering transition energy.
+The first three rows replay recorded inputs on different samples.
+They do not have to generate and drain the next generation. The last
+three transport all descendants until termination or return and sort
+the hit contributions. Those rows use the corrected bank from job
+63103922. They differ in the number of events per device and the
+schedule. The times are medians of warm passes per GPU, combined
+before rounding. No processing of a returned state is included.
 
-## First packed photon measurement
+Job 63104080 found that retries at irregular boundaries dominated
+the early graph. Separating those rays, reducing the layer search
+and accumulating enough work before launching the photon kernels
+reduced that cost. After those changes, batching too many charged
+steps per thread became expensive. Stopped particles left lanes
+idle and surviving particles entered different materials. Regrouping
+the charged tracks after each step worked well at high occupancy.
+[The scheduling tests](gpu_native_experiments.md#irregular-flight-controls)
+include the variants that were slower.
 
-CPU job 63101747 matched the original callback counts and found the
-correct starting material for every photon. GPU job 63101920 used build
-63101918 after a failed compile in job 63101879. The kernel follows the
-exponential interaction depth across physical layers, then sends particles
-to queues by process. It uses G4HepEm for final states where available.
-It records nuclear requests and atomic vacancies for later host processing.
+### What remains at hand-back
 
-| Job 63101920 | Result |
+Job 63104775 began with 576,530 roots in 16 bank events. It produced
+2,587,083 contributions. The output has a cell ID, energy, time,
+location, particle, parent and step. Contributions are sorted within
+each event and cell before summation. The graph checks track closure,
+rest masses, deposits, energy removed by the approved electron drop,
+late tracks and the energy of every returned state.
+
+| Job 63104775, dispositions in one copy of the bank | Count |
 | :--- | ---: |
-| Recorded flights | 11,340,140 |
-| Device steps including internal planes | 75,502,545 |
-| Direct crossings | 42,990,599 |
-| Direct crossings with wrong distance or destination | 0 |
-| Rate disagreements with the full interpolation | 0 |
-| Invalid outcomes or unresolved locations | 0 |
-| Time on one A100 per event | 86.12 ms |
-| Of which, flight and classification | 84.09 ms |
-| Ideal cost on four GPUs | 21.53 ms |
-| Largest partition divided by all events | 37.28 ms |
+| Track ends | 9,056,993 |
+| Exit to another detector region | 140,118 |
+| Ambiguous navigation or other fallback | 72,415 |
+| Nuclear interaction | 2,042 |
+| Recoil ion | 14 |
+| All returns | 214,589 |
 
-The unit is a flight up to interaction or exit, which can include many
-planes. The 8.23 million flights per second per A100 cannot be compared
-directly with the two official step rates. The full components exceed
-the 9.3 ms target even before charged particles. The phase 2 control of
-job 63094594 took 96.06 ms on another sample. Job 63101920 missed both
-my time prediction and the expected coverage of interior crossings.
+For example, the transfer of a nuclear interaction is complete when
+the host has the particle state and the request. Geant4 must still
+generate the final state. An escaping track can return to the
+calorimeter later. The standalone clock stops before this occurs.
+It also does not run the full DD4hep particle handler.
 
-I initially accepted only the inscribed rectangle of each trapezoid.
-The endcaps lose useful width at larger radius. I predict that testing the
-inclined faces, and separating tracks that need the full navigator, will
-reduce the time below 30 ms per event on one A100. Require the same
-interactions and returned states for each fixed input. For charged particles
-compare the full navigator with direct neighbors and with energy and
-material grouping. I expect the grouped kernel to save at least 20%
-including the grouping cost.
+## Event output and Celeritas
 
-The field-map run in job 63101994 failed on all four devices.
-Celeritas reported non-finite coordinates in the Geant4 hand-back.
-The next external control uses the straight-line option of the installed
-plugin on the same bank. I predict the calorimeter calls will finish in
-this mode. Any propagation outside the calorimeters with that option
-cannot serve as a reference for the field or the downstream physics.
-The native candidate still has to return such tracks to Geant4.
+The live path returns step and birth records to the Geant4 tracking
+manager. Geant4 assigns the track numbers. Its sensitive detectors
+and DD4hep establish the truth links. Geant4 handles returns and
+re-entries. In job 63104700 the GPU omitted playback of daughters
+only after transporting them completely and establishing that they
+had no sensitive response, daughter, return or truth record.
+[Job 63104702](gpu_native_experiments.md#empty-playback-result)
+checked every collection and contribution against the original
+callback path.
 
-Job 63102133 failed even with the straight-line option. Both failures
-occurred in the optional photonuclear extension of the local Celeritas
-build. For a throughput comparison use the standard Celeritas process
-selection without opting into that extension, with the field map.
-I expect this run to finish. It is an external timing control. Its
-default omissions disqualify it as a test of the official physics.
-
-## Full trapezoids and the next checks
-
-Job 63102194 used build 63102182. All 63,611,366 direct crossings agreed
-with full location. Of the flight starts of job 63101747 none required
-a host fallback. Both scheduling variants gave identical terminal flight
-records including the path and interaction. The first packed kernel took
-86.12 ms per event on one A100 in job 63101920. The full cross section of
-the trapezoid brought that to 13.98 ms. Deferring the remaining irregular
-rays to a separate queue brought it to 10.79 ms, or 2.70 ms at perfect
-four-way balance. The slowest partition divided by the event count took
-3.39 ms. These are component times and the control has no daughter drain.
-
-In CPU job 63102215 I checked the reconstructed ionisation and
-bremsstrahlung bounds against the following recorded mean free paths.
-There were 1,137 differences in 36,094,744 comparisons. All were in air
-on tracks that had already taken steps before entering the recorded
-regions. The input lacks the earlier energy at which Geant4 evaluated
-the bound. Keep these steps in the cost, report this limitation and
-require the live host interface to transfer the actual bound.
-
-Celeritas job 63102241 finished all 16 events of the common bank with
-the field map and standard offload. The interval from first begin to
-last end across the four processes was 144.99 ms per event. Even if
-synchronized at start the longest process took 128.82 ms per event of
-the global sample. This is a first-fill event-loop time. The device
-log reports that Coulomb scattering is omitted and warns that the
-imported particle list and the offload list have different sizes.
-This control does not enable the optional photonuclear extension.
-
-Before propagating daughter showers check the actual availability of
-atomic deexcitation in every Geant4 material and cut couple. I expect
-no active fluorescence in the default list. If active, retain the
-vacancy and binding energy for Geant4. Check the standard benchmark bank
-in a longer run with five measured repeats after a complete warm-up
-pass. I expect a smaller clock than in job 63102241.
-
-## Charged step and complete loop prediction
-
-Job 63102402 used build 63102376. Direct navigation passed the field
-comparison on all 32,591,458 charged records. Including material, charge,
-boundary and energy grouping gave 21.13 ms per event on one device.
-Direct navigation alone took 32.08 ms, against 39.91 ms with full location.
-The control in job 63094594 took 52.30 ms on a different input set. Grouping
-cost 10.37 ns per charged state including sorting. The specialized
-cross-section variant changed 13,565 records and was discarded.
-The cost includes 151,536 hand-back requests. No zero exits were lost.
-
-The sum with the photon component in job 63102194 would take 7.98 ms
-on four A100 at perfect balance before scheduling and output.
-Neither component timing includes resolution of host requests.
-
-For the first end-to-end device run use the 16 bank events of job
-63101747 in four groups of four on distinct devices. Retain daughters,
-deposits, ancestry, track ends and all returns. Use a device-controlled
-loop, separating charged work by material and photons by interaction.
-Check each input and output disposition. Fail a batch on overflow,
-invalid decisions or unexplained energy change. I expect the first
-implementation to exceed the original 14 ms device prediction due to
-the tail of the queue. Report the longest partition separately. Compare
-the four partition times against the same bank in Celeritas. Measure the
-complete hand-back and the downstream quantities after integration.
-
-### Interface and validation prediction
-
-Job 63102599 checked the initialized Geant4 atomic process. Fluorescence
-was off in every calorimeter couple. The graph adds the vacancy energy
-to the deposit there and keeps a hand-back for active materials.
-
-Celeritas job 63102862 verified all 3,459,180 staged roots against job
-63101747. Its four-process event loop cost 134.60 ms per event including
-startup of the first group. The mean warm cycles would take 98.69 ms per
-event at perfect balance across the 16 threads. That is an estimate,
-since the threads did not synchronize between event groups.
-
-Test the device loop with DD4hep next. Preserve the generator and particle
-handlers. Return transport records in one transfer per bank and let Geant4
-supply the track numbers, hit owners and nuclear final states. Transfer
-the actual cached rates and Urban history at entry. This first integration
-check favors complete records over bandwidth. I expect the time in host
-callbacks to exceed 500 ms per event. Require the same window and contribution
-checks as in phase 2. Use only development events for debugging.
-
-For the independent screen of this algorithm take the first 32 events of
-each even production run from 1008 through 1014. Pair with the unchanged
-reference of job 63015064. The decision rule requires every quantity to
-pass. I expect insufficient power to establish equivalence on this sample.
-Any further test after a change prompted by those events must use a new
-sample. Keep the same field, cuts and settings as the official CPU production.
-
-### First full queue check
-
-Job 63103241 rejected all four warm-ups at the per-step energy check.
-Job 63103556 printed the first failure. A recoil ion from single scattering
-was put in the positron queue, so that after stopping it produced two
-annihilation photons. Return recoil ions at birth and require every item
-in the charged queue to be an electron or positron. I expect this to remove
-the half-MeV error and preserve all recoil kinetic energy in the hand-back
-record. Keep the original tolerance and budget prediction.
-
-## Development comparison and flight-length test
-
-Job 63102194 used the Geant4 flight inputs of job 63101747. The total
-flight length per event shifted by +0.507% with a two-standard-error
-half-width of 0.155%. The plane and step total shifted by −0.094% with a
-half-width of 0.097%. The unadjusted photon energy column also counts
-energy passed to a nuclear process as outgoing on the device. Geant4 has
-already run that process. Do not interpret it as a final-state comparison.
-
-Job 63102402 gave −0.010% with a half-width of 0.048% on mean charged
-path excluding hand-back requests. This inclusive result cannot resolve
-the individual material and energy bins. For example, take electrons in tungsten
-from 1 to 10 MeV. Their shift was +0.094% with a half-width of 0.070%.
-
-I predict the photon length comparison will depend on where the recorded
-flight starts. Integrate the device opacity over the actual Geant4 flight,
-checking the material at its endpoint against the independent Geant4
-label. Compare the sum of the optical depths with the number of interactions,
-including the depth accumulated by particles censored at a boundary.
-For an initially exponential depth, the expected observed optical depth
-is the probability of an interaction before the censoring point. Check
-separately by energy, material, entry and continuation. I expect the largest
-relative deviations in rays entering from outside the record. The test
-uses no parameters fitted to a validation event.
-
-Job 63103856 integrated over the recorded flights, with no missing
-endpoints or wrong interaction materials. The difference between summed
-depth and interaction count was −0.357% with a two-standard-error
-half-width of 0.082%. The predicted mean path exceeded the recorded path
-by 0.525% with a half-width of 0.111%. The depth difference was within
-two standard errors for all three groups that started inside the record
-or followed a previous interaction.
-
-| Start, job 63103856 | Depth difference (%) | Two standard errors (%) |
+| Four A100s, one CPU thread per card, same bank | Job | Full event-loop ms/event |
 | :--- | ---: | ---: |
-| Calorimeter EM daughter | −0.004 | 0.097 |
-| Other birth | +0.025 | 0.369 |
-| First entry | −52.78 | 1.29 |
-| Re-entry | −17.24 | 3.00 |
-| After interaction | −0.018 | 0.081 |
-
-The recorder takes the entry position from the first stepping callback
-inside the region. For a photon that callback can follow a walk across
-a number of layers. I predict that replacing the entry by the beginning
-of that walk will put the total optical exposure within two standard
-errors of the number of interactions. Match the end of the walk to the
-recorded point and the track step number before applying any correction.
-Repeat the bank comparisons on the corrected starts.
-
-## Wave scheduling test
-
-On the same roots, try multiple consecutive charged steps per thread.
-My prediction is that most savings will come from reducing the number
-of almost empty final waves. I expect at least 10% less device time
-when the remaining charged queue fits in 8,192 slots. For an additional
-control use four steps per thread across the entire shower. Keep the
-same optical depths and the same counter sequence on each surviving
-track. Compare complete particle records and sorted contributions to
-the one-step schedule. Discard any variant that changes the returned
-fields or fails energy or ancestry checks. This tests scheduling only.
-It cannot supply the independent physics gate.
-
-Job 63103922 matched 44,296 walks by event, track, step, time, direction
-and endpoint. Restoring 10,702 first entries and 33,594 returns changed
-the exposure. The difference fell to −0.009% with a half-width of 0.058%.
-The expected path shift was +0.034% with a half-width of 0.078%.
-All endpoints remained in the correct material. The earlier bank is
-useful for a controlled speed comparison but starts some entering
-photons too far along their trajectories.
-
-Job 63103730, build 63103726, completed the original 16-event bank.
-It returned 12 recoil ions and closed every track history. The mean
-number of queue waves was 327. Transport alone cost 100.83 ms per
-event on four A100 at ideal balance. The maximum partition cost
-including transfers was 113.06 ms per event. Neither includes resolving
-the hand-back requests.
-
-For the scheduling test use the corrected bank from job 63103922.
-Instrument the wave boundaries separately from timing and attribute
-the device time to charged stepping, photon propagation, final states
-and queue maintenance. I expect the sparsely populated photon tails
-to account for at least one third of execution time. Measure Celeritas
-again using the identical bank in the same six-pass configuration.
-
-Job 63103742 failed while replaying the graph's records into DD4hep.
-The callback requires a current physical volume even at an exit.
-The photon flight supplied the destination after its last crossing,
-which is outside the calorimeter for an exit. Preserve the placement
-before the last crossing separately. I expect this to remove the
-invalid pre-step placement without changing device trajectories.
-Check the incoming and outgoing steps of every track and reject any
-unclaimed child or unfinished history.
-
-Job 63104020 and Celeritas job 63104018 read the corrected bank from
-job 63103922. Its SHA256 is
-`07596c2224e6621c676a1627e4a5c5e75f7ad3553b6b167f22a35a446ffb7747`.
-
-| Job 63104020, four events per GPU | Mean waves | Device ms/event, ideal balance | Wall ms/event, slowest rank |
-| :--- | ---: | ---: | ---: |
-| One charged step per thread | 332.50 | 101.03 | 113.25 |
-| Up to 16 steps for the small tail | 171.75 | 90.66 | 101.99 |
-| Up to four steps throughout | 89.25 | 44.39 | 49.41 |
-
-I checked the sorted contributions bit for bit, and all terminal particles
-and hand-backs by event and track. The checks passed on both changed
-schedules. The wall clock includes copying output to the host. It ends
-before Geant4 processes the returns. The 44.39 ms already exceeds 9.3 ms.
-
-Celeritas job 63104018 took 120.29 ms per event from the earliest worker
-begin to the last end over six passes. Under ideal balance its warm
-worker cycles give 97.81 ms per event. Its clock includes DD4hep and
-processing outside the bank. These results cannot establish which
-complete engine is faster.
-
-### More resident events
-
-Increase from four to sixteen input events per device. All four devices
-will process the same event set, with no increase in statistical power.
-The measured time divided by the number of processors assumes an
-independent supply of new events with this mix. I predict that at least
-one of the longer charged schedules will cost less than 25 ms per event
-at that occupancy. Compare four, sixteen and up to sixty-four steps per
-thread, and measure the effect of reducing grid size on the sparsely
-populated stages. Check keyed outputs before adopting any change.
-
-### Cost of crossing irregular boundaries
-
-In the first measured pass of job 63104080, 763,446 of 9,983,582
-photon flights left the adjacent-slice path. Retrying those rays took
-310.73 ms per event on one A100. Charged steps took 42.12 ms and
-the first photon pass took 33.45 ms. These are device markers in the
-one-step diagnostic graph. Of the 310.73 ms, 166.72 came from waves
-with at least 8,192 incoming photons. Focusing only on the tail would
-miss most of the cost.
-
-Test two changes. First use the local stack coordinate to restrict
-the candidate layers. Test point containment before clipping a ray
-against a solid. Keep the existing intersection at grazing surfaces.
-Then accumulate irregular flights across waves before launching them.
-I expect the first change to cut the retry cost by at least half, and
-the second to reduce total time by another 5% at four events per GPU.
-Compare candidate intersections with the general search over the
-Geant4 export before timing and require identical outputs on job
-63103922. Retain the full search as the control.
-
-## Independent production gate
-
-The first candidate failed the gate. Job 63104132 used build 63104044 from revision fc329e42.
-It ran the first 32 events of each even run from 1008 to 1014.
-These were separate from the calibration sample and the development
-events used to repair the hand-back. Job 63104136 compared them
-with the official Geant4 reference with the approved electron drop.
-Only 128 of the 102,400 reference events enter the paired test.
-
-| Job 63104136 | Shift (%) | Two standard errors (%) | Decision |
-| :--- | ---: | ---: | :--- |
-| Tracker simulated hits, detector 8 | +6.500 | 5.525 | Fail |
-| Tracker hits, detector 8 | +6.730 | 5.372 | Fail |
-| Truth track hits | −1.224 | 0.898 | Fail |
-| Hits per track | −0.594 | 0.429 | Fail |
-| Calorimeter energy | −0.374 | 0.927 | Unresolved |
-| Calorimeter cells | −0.454 | 1.203 | Unresolved |
-
-None of the four individual failures stood at family-wise 5%.
-The other 62 quantities were unresolved. No quantity had 90% power
-at zero shift. The narrowest half-width was 0.318% for the matched
-fraction, the widest 9.802% for the relative momentum residual.
-At the observed paired variance, reducing that last half-width to
-0.1% would require about 1.23 million events by inverse square root
-scaling, even before allowing for power. This is an extrapolation
-from job 63104136. The [individual results](https://github.com/murnanedaniel/Geant5/blob/ab1dc39b9892969e8a3aa7b3e65b8e46057a6173/results/gpu-native-2026-12-13/63104136/verdicts.csv)
-include the intervals. A second calculation checked the weight
-derivatives against all 128 pairs.
-
-In job 63104136 all 26,725,212 device contributions were found in
-the output. Checks of cell centers, duplicate steps, time window
-and truth links passed. They establish internal consistency only.
-The [manifest](https://github.com/murnanedaniel/Geant5/blob/ab1dc39b9892969e8a3aa7b3e65b8e46057a6173/results/gpu-native-2026-12-13/63104136/production.sha256)
-lists the SHA256 of large production files relative to
-`/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra/`.
-Its SHA256 is `487ade9e2e5116f178b55ca1a9b98f044321b2be15778726a57f6fe33bdef470`.
-
-Job 63104132 used the one-step graph on four A100 with one host
-worker each. Elapsed time from the first begin to the last end was
-2,397.02 ms per event, including other particles and verification
-output. At perfect balance the graph cost 317.48 ms, the whole
-exchange including the graph 341.92 ms, and the drain including
-both and the callbacks 1,036.85 ms per event. These clocks overlap.
-The graph sent 86.92 GB to the host in 128 events to reproduce the
-tracking callbacks. Job 63104132 recorded 1,778,427 exits
-and 1,478,716 re-entries. It also reported 820,113 fallbacks.
-Only measured fields are in the [event records](https://github.com/murnanedaniel/Geant5/blob/ab1dc39b9892969e8a3aa7b3e65b8e46057a6173/results/gpu-native-2026-12-13/63104136/live.csv).
-The legacy log has placeholders for uninstrumented drop and mass sums.
-
-### Matched event-loop clocks
-
-For a timing control use the identical 16-event bank and event
-assignments from job 63104018, six passes, now with a single host
-thread per A100 for each engine. Include the Geant4 work after a
-return and writing hits. Keep the exported physics and default
-Celeritas settings of the earlier comparison. I expect the native
-callback path with four charged steps per thread to exceed 600 ms
-per event on four devices, and Celeritas to finish below 400 ms.
-These bank times exclude upstream transport and cannot validate
-the rejected candidate or the external control.
-
-## Irregular flight controls
-
-Job 63104334 (build 63104333) used the restored bank from job 63103922
-with four events on each device. I checked the slab extents and local
-axes against the Geant4 export for all 96 stacks. In the warm-up the
-device compared every exceptional crossing with the full search.
-None changed distance or destination. All 32 comparisons of terminal
-states, hand-backs and contributions agreed.
-
-| Job 63104334, four charged steps | Device ms/event, ideal | Wall ms/event, slowest rank |
-| :--- | ---: | ---: |
-| General search | 44.51 | 49.46 |
-| Layer pruning and point tests | 24.73 | 26.46 |
-| Also defer up to 4,096 rays | 22.05 | 23.95 |
-| Also defer up to 32,768 rays | 21.72 | 23.12 |
-
-These costs include scoring. The wall clock includes transfer to the
-host. Host processing is still outstanding at the end of that clock.
-
-### Next tests
-
-Time the stages of the four-step schedule with deferral at 32,768
-and repeat with sixteen events per device. I expect the exceptional
-queue to cost less than half the time of its unpruned counterpart
-and charged work to exceed 35% of the improved total. Test resuming
-an exceptional ray with its actual position and remaining optical
-depth. Then distribute the energy accounting across multiple counters
-and reduce once after the last wave. I predict at least a further 10%
-combined reduction in device time. Keep exact output checks, including
-the ordered contribution sums, and the total energy audit.
-
-Job 63104279 (build 63104278) used the general search on 16 events
-per GPU. All 32 output checks passed.
-
-| Job 63104279, steps per thread | Device ms/event, ideal | Wall ms/event, slowest rank |
-| :--- | ---: | ---: |
-| Four | 24.66 | 25.56 |
-| Sixteen | 24.32 | 25.21 |
-| Sixty-four | 29.74 | 30.66 |
-| Sixteen with smaller grids | 25.27 | 26.15 |
-
-The four GPUs
-ran copies of the same inputs. The cost assumes a steady supply of
-independent batches with this mix. The sample size is still 16.
-
-In job 63104406 the first measured diagnostic pass took 57.93 ms
-per event on one A100 for charged work. The direct photon pass took
-12.04 ms, and irregular flights took 5.75 ms. The latter includes
-deferral. This is a different charged schedule from job 63104080, so
-the difference in marker intervals cannot all be attributed to the
-new navigator. Grouping four charged steps leaves lanes idle when
-their tracks stop and mixes the materials of the surviving tracks.
-
-### Regrouping charged work
-
-Compare one, two and four charged steps with the indexed photon path
-and sixteen events per device. Keep four steps in the sparse tail.
-Use point and slab tests on charged relocations only when the current
-volume has no children. In this case all the needed safety information
-comes from the current volume. Check each new result against the complete
-navigator before timing, including the safety. I expect two charged
-steps with the new search to save at least 15% relative to four with
-the original charged search. As a separate experiment, launch particles
-below the multiple-scattering transition in their own kernel. Require
-the same charged proposal and full identity checks.
-
-Job 63104446 (build 63104444) applied both changes to the entire
-restored bank on every A100. All 32 output comparisons agreed.
-Together the changes saved 3.6% of device time, below the predicted 10%.
-
-| Job 63104446 | Device ms/event, ideal | Wall ms/event, slowest rank |
-| :--- | ---: | ---: |
-| Indexed flights, deferral, four steps | 17.36 | 18.19 |
-| Also resume the interrupted path | 17.05 | 17.89 |
-| Also separate energy tallies | 16.74 | 17.59 |
-| Extend the last variant to sixteen steps | 20.63 | 21.50 |
-
-### Host reconstruction prediction
-
-Replace the CPU scan that groups every step by hashed track key.
-Instead give each track a distinct slot at birth, link its packets
-on the device and send the head offset for each track. Geant4 still
-consumes the steps and creates each track in the same order. Compare
-the step keys, deposits and EDM records on the same development
-events, before proceeding to any new gate. I expect at least a
-10% reduction in host drain time with the four-step schedule. Keep
-the control and candidate on identical inputs, with the same number
-of CPU threads. Keep the longer schedules out of the live comparison.
-
-## Same-bank comparison with Celeritas
-
-Job 63104378 ran both engines successively on one four-A100 node.
-It checked all 3,459,180 records after staging the six repetitions
-of job 63103922. Each process used one CPU thread and one GPU.
-Both used the same Geant4 bank reader, the same seeds and the same
-event ranges, including all residual CPU work in the event loop.
-Each process wrote EDM4hep output. The baseline used Celeritas 0.7.1
-with the field map. The native engine used the four-step graph in
-build 63104366, without the later indexed navigation.
-
-| Job 63104378, ms/event on four A100 | Celeritas | Native |
-| :--- | ---: | ---: |
-| First begin to last end | 453.47 | 1,733.70 |
-| Median of the slowest worker in each warm block | 457.79 | 1,728.43 |
-| Mean warm time at perfect balance | 399.65 | 1,561.76 |
-
-Celeritas was faster on this workload. The comparison includes the
-cost of the native verification records. The Celeritas process
-omissions described above still apply. Neither is the CPU
-reference for the physics gate. The [clocks](https://github.com/murnanedaniel/Geant5/blob/ab1dc39b9892969e8a3aa7b3e65b8e46057a6173/results/gpu-native-2026-12-13/63104378/times.json)
-include the duration of each four-event block per worker. Each warm
-block estimate divides its longest worker time by 16. There was no
-barrier between blocks. The first row measures the full interval.
-
-Job 63104491 (build 63104489) improved the device time. Its 40
-comparisons against its internal control all passed, including the
-split below the scattering transition. However the control's own
-contribution checksum differed from job 63104446. I have withheld
-these schedules pending a comparison across builds.
-
-| Job 63104491 | Device ms/event, ideal | Wall ms/event, slowest rank |
-| :--- | ---: | ---: |
-| Original charged search, four steps | 16.77 | 17.66 |
-| Leaf search, four steps | 13.32 | 14.20 |
-| Leaf search, two steps | 11.75 | 12.63 |
-| Leaf search, one step | 11.40 | 12.28 |
-| Leaf search, two steps with energy split | 11.91 | 12.79 |
-
-Rebuild the two controls with a dump of sorted contributions.
-Compare the event, track, step, cell, energy, position and time
-separately. I suspect that contraction of floating point expressions
-changed with compiler inlining. I expect the two controls to agree
-when built with contraction disabled. Do not count the timing of a
-different binary as the cost of that check.
-
-### Cross-build check
-
-Job 63104593 reproduced both original checksums with diagnostic
-builds from job 63104590. Job 63104600 compared all fields of the
-2,587,083 contributions. It found 24 differing energies. The largest
-absolute difference was 1.46e-11 GeV. The midpoints also changed,
-by at most 1.68e-7 mm along any axis. All cell IDs, times, steps and
-particle identities agreed.
-
-With floating-point contraction disabled the two builds matched on
-every field. That arithmetic changed the sample to 2,587,124 hits.
-This implicates contraction, but changing arithmetic cannot validate
-either earlier result. The default builds remain different. Use the
-same executable for control and reordered schedules, and require a
-fresh physics gate before selecting a new executable.
-
-Job 63104600 also produced the [output manifest](https://github.com/murnanedaniel/Geant5/blob/ab1dc39b9892969e8a3aa7b3e65b8e46057a6173/results/gpu-native-2026-12-13/63104600/large.sha256)
-for the paired clocks and the diagnostic dumps under the Astra directory
-above. Its SHA256 is `c4a3f72bfbeb9abc5a2bb5f332de3fc4777b0f7e2ccbae57a3874e376d79fdf4`.
-
-### Photon queue occupancy
-
-Delaying only irregular photons helped in job 63104334. Now hold small
-direct queues while there are enough electrons and positrons to make
-progress. Test the one-step schedule with different photon thresholds,
-then increase the number of steps taken in the charged tail. I expect
-a saving of at least 5% in device time. Measure stage times again on
-the complete resident bank. I expect work on charged tracks to exceed
-half the device time.
-
-### Grouping by energy
-
-In the same one-step configuration group the photon queue by the
-exponent of the kinetic energy, material and direction along the
-stack. Separately refine the charged groups, and combine the two.
-Only the schedule uses these groups. I expect the photon grouping
-to reduce divergence between short and long flights, with at least
-a 5% reduction in total device time. Also try grouping just by
-energy. Retain a variant only if every track end, hand-back and
-contribution agrees with the control in the same binary. Use the
-first measured pass of the diagnostic graph for stage attribution.
-
-### Suppressing empty callbacks after transport
-
-The steering uses the full DD4hep truth handler with a kinetic energy
-threshold of 100 MeV and keep-all off. A secondary below threshold
-without tracker or calorimeter hits is absent from the truth record
-wherever it was born. Test an even narrower case. Require an electron,
-positron or photon produced on the GPU, no sensitive deposit at any
-time, no daughter, no late step, no request for host transport and a
-terminal state on the device. All transport, energy accounting and
-production cuts run before this test. Keep the Geant4 birth and stack
-assignment. Skip playback only for the already finished empty history.
-Reject a track carrying user information or a missing termination.
-
-I expect a reduction of at least 15% in host drain time compared with
-the original callback control from job 63104378. Compare each EDM4hep
-collection with that job, including truth and parent links. Require
-the same contribution files byte for byte. No physics acceptance can
-come from matching the rejected control.
-
-## Indexed callbacks and larger photon batches
-
-Job 63104615 used device-linked histories from build 63104610.
-The full clock was 1,606.24 ms per event. The host part of the
-drain, at ideal balance, fell from 725.31 ms in job 63104378 to
-597.56 ms. Job 63104618 checked all 37 collections on all 96 event
-assignments. Every collection and contribution file matched. The
-[manifest](https://github.com/murnanedaniel/Geant5/blob/ab1dc39b9892969e8a3aa7b3e65b8e46057a6173/results/gpu-native-2026-12-13/63104618/large.sha256)
-relative to the Astra directory has SHA256
-`3aca3977a9452f9242200b15d54708961b732bab84a044b603880373bda31ad6`.
-
-Job 63104641 used build 63104640. The largest photon batches reduced
-device time by 10.1%. All 48 identity checks passed. In diagnostic
-pass zero, rank zero spent 25.49 ms per event on charged updates and
-10.01 ms on direct photon flights on one A100. On rank one with the
-32,768 threshold, those costs were 25.50 and 7.29 ms respectively.
-
-| Job 63104641, minimum photon batch | Steps in charged tail | Device ms/event, ideal | Wall ms/event, slowest rank |
-| :--- | ---: | ---: | ---: |
-| No minimum | 4 | 11.41 | 12.25 |
-| 8,192 | 4 | 11.02 | 11.88 |
-| 32,768 | 4 | 10.52 | 11.36 |
-| 131,072 | 4 | 10.26 | 11.10 |
-| 32,768 | 16 | 10.50 | 11.34 |
-| 32,768 | 64 | 11.06 | 11.90 |
-
-Job 63104662 (build 63104661) compared four ordering policies against
-the unbuffered control. All 40 checks matched. Ordering by photon
-incidence and energy, photon energy alone, finer charged energy groups
-and the combined ordering all cost more. Device times ranged from
-11.41 to 11.52 ms against the 11.36 ms control. Discard all four.
-
-### Charged navigation prediction
-
-In the largest photon batch configuration, try separating charged
-navigation from sampling to keep the register and memory cost of
-the two stages apart. Also test an interior shortcut that computes
-the exact safety against six planes without clipping a second time.
-Validate every distance, safety and destination with the full search
-in the warm-up. I expect a gain of at least 5% from the shortcut.
-The separate navigation launch may erase that saving. Compare each
-combination with the same binary on the full resident bank.
-
-### Reusing photon interpolation intervals
-
-Photon energy is constant between collisions. Check that the general
-gamma vectors in the Geant4 export use the same energies across
-materials within each band. Reuse the bracketing interval and fraction
-through the flight. Also test caching the exact opacity when a material
-recurs along the path. Recompute on each scattered photon. Check every
-opacity bit for bit against an independent lookup in the warm-up,
-including the element contributions at low energy. I predict at least
-a 20% reduction in the direct flight stage. Test the two changes
-separately and together.
-
-### Increasing the batch to 64
-
-Try four replicas of the sixteen input events per GPU from job 63103922.
-Keep every initial particle but use distinct Philox event keys for the
-replicas within a batch. Run the same batch on each card for throughput
-measurements. This still represents only sixteen distinct generator events.
-Use a maximum of 32 GB per device and a limit of ten seconds for the
-latency of a batch including transfers. Reject overflow. Test the
-131,072 threshold, a larger threshold and two block sizes. I predict
-one configuration below 10 ms for device work including scoring and
-above 9.3 ms after transfer of all the records. The Geant4 processing
-of returns will still be outside that clock. Require all outputs and
-energy checks in this batch as well.
-
-## First device measurement below the line
-
-In job 63104718 (build 63104717), moving the navigation query into
-its own kernel saved more time than simplifying the six-plane
-safety calculation. On one A100 the combined navigation and charged
-update stage took 20.48 ms per event in diagnostic pass zero on rank
-three. It took 24.95 ms in the control on rank zero. All 32 checks
-against the control agreed.
-
-| Job 63104718 | Device ms/event, ideal | Wall ms/event, slowest rank |
-| :--- | ---: | ---: |
-| Single kernel | 10.11 | 10.98 |
-| Interior safety calculation | 10.07 | 10.94 |
-| Separate navigation | 9.07 | 9.92 |
-| Both changes | 9.02 | 9.88 |
-
-The last row includes sorting and summing 2,587,083 contributions
-in 16 events from job 63103922. It includes forming 9,056,993 track
-ends and 214,589 hand-backs. The wall time includes transferring all
-of those to the host. It excludes Geant4 processing of the returns.
-The GPU measurement assumes four equally loaded devices repeating
-the same input set. It does not meet the full target.
-
-### Avoiding copies between charged generations
-
-In job 63104718 the queue setup of the fastest configuration took
-2.23 ms per event on one A100 in the first diagnostic pass. Keep the
-input photon array in place during deferral and append new births at
-the end. Change buffers only when the queue is actually read. Compare
-the earlier threshold with larger batches. I expect at least a 1 ms
-reduction per event on one A100 from avoiding the copies. Verify all
-identities and the final counts as before.
-
-Job 63104728 (build 63104727) verified the common energy grid and
-every opacity against the full Geant4 table calculation in the
-warm-up. All 32 comparisons of output records agreed. Reusing both
-the interval and the material opacity reduced direct flight time from
-5.78 ms on rank zero to 4.54 ms on rank three in diagnostic pass zero,
-per event on one A100. Device time at ideal balance fell from 10.33
-to 10.00 ms. This experiment used the combined charged kernel.
-
-### Empty playback result
-
-Job 63104700 (build 63104697) omitted playback of 32,474,952 histories
-after transport. The event loop took 1,230.11 ms per event on four A100
-against 1,733.70 ms in job 63104378. The host part of the drain fell
-from 725.31 to 388.78 ms per event at ideal balance. Job 63104702
-found all 37 collections identical in all 96 assignments, including
-the duplicate-copy checks. The contribution files were byte-identical.
-The [manifest](https://github.com/murnanedaniel/Geant5/blob/ab1dc39b9892969e8a3aa7b3e65b8e46057a6173/results/gpu-native-2026-12-13/63104702/large.sha256)
-relative to the Astra directory has SHA256
-`9558a8ed80e37a7958a8d08d6b2ca41088f7b66270734968a0554933fad9e00a`.
-This change preserves the reference callback output on the bank.
-The first production gate remains failed.
-
-### Common node clock
-
-Combine separate charged navigation, in-place photon queues and
-interpolation reuse. Use one 16-event partition per A100, four sets
-of random keys on the same bank of job 63103922. A single A100 must
-run all four partitions serially. Measure the same work across four
-A100 from a common host clock, including input and all track ends
-and hand-back records. Run with and without scoring. Keep the
-32 GB device and ten second partition limits. Compare keyed results
-with the original single-step schedule in the same executable before
-timing. I predict 9.4 ms per event with delivery to host memory,
-range 8 to 12 ms. I expect at least 3.5 times the single-device throughput.
-This measures transport to the return queue. Remaining Geant4 work
-will be reported separately.
-
-### Persistent photon buffer
-
-In job 63104775 (build 63104773) the direct queue stayed in place
-until the next photon launch. In diagnostic pass zero, queue setup
-dropped from 2.27 ms on rank zero to 0.19 ms on rank one per event
-on one A100. All 32 output comparisons matched.
-
-| Job 63104775, photon batch | Device ms/event, ideal | Wall ms/event, slowest rank |
-| :--- | ---: | ---: |
-| Copy, 131,072 | 9.05 | 9.90 |
-| Append, 131,072 | 8.54 | 9.38 |
-| Append, 262,144 | 8.25 | 9.08 |
-| Append, 524,288 | 8.23 | 9.06 |
-
-The last row is a projected rate from concurrent copies of one
-bank. It includes transfers and stops before Geant4 resolves the
-hand-backs. The synchronized clock specified above uses the earlier
-131,072 threshold and includes interpolation reuse. Also repeat
-it at the larger thresholds. I predict at least one of those will
-deliver the output to host memory within 9.3 ms per event.
-
-### Parallel live control
-
-Use the indexed, compact callback route with four CPU threads per
-GPU. Compare the same repeated bank and concurrency as Celeritas
-job 63104018. Use Geant4's event number for the stream key so that
-a worker thread cannot affect the choice of stream. Compare with
-one thread per GPU on the same native build. Preserve every
-callback that can affect the readout or truth record. I expect a
-full native clock of 400 ms per event, range 250 to 700 ms with
-four threads. Use a 32 GB device limit and fail on any overflow.
-The new executable will need its own physics check.
-
-Job 63104758 (build 63104754) ran the larger batch with copied photon
-queues. Each A100 reported 26.26 GB allocated at setup. The warm
-latencies were within the ten second allowance. All 32 output
-comparisons passed. These measurements precede the use of separate
-navigation in the large batch.
-
-| Job 63104758, threads per block | Photon threshold | Device ms/event, ideal | Wall ms/event, slowest rank |
-| :--- | ---: | ---: | ---: |
-| 128 | 131,072 | 8.97 | 9.85 |
-| 128 | 524,288 | 9.40 | 10.29 |
-| 32 | 131,072 | 9.18 | 10.06 |
-| 32 | 524,288 | 9.61 | 10.50 |
-
-Compare the one-thread and four-thread native output event by event
-on the bank of job 63103922. I expect identical contributions if the
-threads use the same per-event seeds and incoming track numbers.
-Separately check all stored collections. Reject the scheduling change
-if either comparison differs.
-
-For the larger-threshold timing, assign the partition offset in the
-input kernel. That avoids a serial CPU pass through every uploaded
-record. Take a copy of the returned counts before issuing a second
-asynchronous copy into the same host buffer. The earlier driver read
-unchanged fields of that buffer while the second copy could be active.
-Recheck the counts and all outputs. I expect a combined saving of at
-least 0.2 ms per event against the smaller threshold on the common clock.
-
-### Workload and energy bookkeeping
-
-Use the 128 development events of the Geant4 profile in job 63091925.
-Count all charged steps and photon flights, their walked planes,
-daughters, energy, sensitive responses, process shares, random draws
-and the live stack. For this measurement retain the callbacks of
-empty tracks so the stepping action sees the full workload. Record
-the populations in the device queues independently. The sum of
-wave populations can count deferred photons repeatedly and is not
-a step count. Close the energy balance for each submitted batch,
-including rest masses and the energy of returned tracks. I expect
-the live host stack to differ by more than 20% because the device
-processes the shower before Geant4 stacks its daughters. I expect
-the total deposited energy and number of charged steps to agree
-within 5%. This is a development screen, separate from a new gate.
-
-One boundary case needs explicit treatment. If the navigator asks
-Geant4 for help partway through a photon flight, the host must
-resume at the last completed boundary. Replaying from the previous
-interaction would sample a second free path over already traversed
-material. Job 63104775 recorded no such case in the diagnostic
-partition. Check the resumed step and count any occurrences.
-
-The first audit build (63105104) used the smaller per-thread packet
-buffer of the 16-event bank. In job 63091925 the largest development
-event had 9,978,612 charged and photon updates. The largest event
-in job 63104132 had 12,272,871. A bank can be smaller than an event
-but the allocation could not guarantee room for either full history.
-I withdrew pending jobs 63105150 and 63105255. Allocate 33,554,432
-packets for the single-worker audit and retain the memory check.
-
-## Independent test of the optimized graph
-
-Take the first 256 events of each even run from 1016 to 1022.
-These files are separate from both the first production test and the
-development events. Use the serial Geant4 production layout of job
-63104132 with one worker per GPU, the enlarged audit graph, the
-rate and geometry checks, the full-truth handler and compact callbacks.
-Keep the same Geant4 event seeds and upstream input checks.
-
-This gives 1,024 pairs, eight times the first sample. At fixed
-simulation variance the expected half-widths are 0.35 times the
-previous values. I expect less than ten percent of the quantities
-to reach 90% power and the gate to remain unresolved or fail.
-Use all 66 individual decisions and the family-wise correction.
-Do not pool these events with the earlier candidate. I expect a
-complete production clock above one second per event, including
-non-EM transport, Geant4 returns and instrumented output. This is
-a separate measurement from the device-bank throughput.
-
-### Interrupted flight regression and power estimate
-
-Deliberately interrupt a photon after zero, one, two and three
-crossings at the centers of layers in the Geant4 geometry export.
-Exercise the packet writer on the CPU. Require the new boundary,
-step number, travel time and material placement to match the
-geometric walk. This isolates packet encoding from the probability
-of an actual fallback.
-
-For the first production gate, project power to the available
-102,400-event reference size assuming the observed variance per
-pair stays fixed. I expect fewer than half the quantities to reach
-90% power at zero shift. Report the paired counts needed for that
-power. These are projections, not additional observations.
-
-Job 63105524 checked the packet writer in 4,032 layers with four
-interruption points in each. All matched the placement, time
-of travel, step count and path checks. This is a CPU regression of
-the writer on the exported geometry. It does not measure the rate
-of real fallbacks.
-
-At the observed paired variance from job 63104136, the projection in
-job 63105524 gives only 13 of 66 quantities with at least 90% power
-at the full reference size. For the absolute relative residual of
-charge over momentum, the projected half-width is 0.347%. It would
-take about 1.23 million pairs to make the half-width less than 0.1%
-and about 4.08 million to obtain 90% power at zero shift. The
-per-quantity figures are in `63105524/projection.csv` under the
-results directory. The assumption of the same variance is uncertain,
-especially in tails measured on just 128 events.
-
-### Host-only change to the callback control
-
-Keep the device library from job 63104853. For histories already
-classified as empty, avoid setting up a new navigator before consuming
-the completion record. The track still goes through stacking and
-receives a number from Geant4. For the other particles reuse the
-frame vector between calls. Cache the three EM species pointers
-after checking the Geant4 particle table. Keep the same host scoring,
-actions, step numbers and random draws. I expect another 10% reduction
-in host time. Use the same bank and thread count as the multiworker
-control and reject any change to its event output.
-
-### Data inventory
-
-The small records and prediction times are in
-`results/gpu-native-2026-12-13`. Job 63105524 produced
-`63105524/large.sha256` for 170 files in the Astra directory.
-The manifest SHA256 is
-`5eaeed18dba98256334e17b48b236fa44d9955feebb2aab83f0a3a5757f0bbb6`.
-This covers the flight and charge inputs, standalone executables,
-DD4hep libraries, Celeritas outputs and the cleaned ROOT files from
-the first production test. The source and build identifiers appear
-next to the measurements. The chronology uses UTC author and
-committer times from Git and UTC submission and start times from
-Slurm. The script checks ancestry of each prediction and requires
-both Git times to precede submission.
+| Celeritas | 63104378 | 453.47 |
+| Original native graph callbacks | 63104378 | 1,733.70 |
+| Group the step records on the GPU | 63104615 | 1,606.24 |
+| Also skip empty histories during playback | 63104700 | 1,230.11 |
+
+Each row uses the bank from job 63103922 repeated six times. The
+clock runs from the earliest event begin to the last event end.
+The native path also writes verification records. The standard
+Celeritas control uses its field map, omits Coulomb scattering and
+does not enable the optional photonuclear extension. The runs with
+the extension produced non-finite positions in jobs 63101994 and
+63102133. Celeritas serves as a throughput comparison only.
+
+## Physics decision
+
+The first candidate failed. Job 63104136 reconstructed all 128
+pairs from job 63104132. The comparison used the official CPU Geant4
+reference with the decision 0012 electron drop. It found four individual
+failures, none surviving family-wise correction, and 62 unresolved
+quantities. No quantity passed. The result retains the time window,
+protected hits and the full truth rule.
+
+Job 63105524 projected the observed paired variance to the size
+of the available reference. Only 13 of 66 quantities reached 90%
+projected power at zero shift. More precise tracking or a coupled
+random stream may reduce the variance, but this requires measurement
+on a new sample. The optimized graph has a [separate test plan](gpu_native_experiments.md#independent-test-of-the-optimized-graph).
+
+## Reproduction
+
+The code is in `bench/gpu/native`. The source of each prediction and
+its Slurm submission time are in `results/gpu-native-2026-12-13/chronology.csv`.
+The [data inventory](gpu_native_experiments.md#data-inventory) gives
+the manifests for files kept outside Git. The [cross-build comparison](gpu_native_experiments.md#cross-build-check)
+explains why the schedule checks use a control in the same executable.
