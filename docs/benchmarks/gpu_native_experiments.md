@@ -4930,3 +4930,19 @@ local data and earlier GPU initialization together to save
 4 to 12 seconds per matched arm over 512 events. Use
 identical native output, verified regional Celeritas settings
 and complete readout checks to decide eligibility.
+
+## Read the charged launch descriptor once per grid
+
+The compiler log of job 63121039 reports a 2,128 byte
+stack frame for the ordinary charged kernel. Some thread
+local storage might come from taking the address of the
+launch argument. Test a grid-constant descriptor, keeping
+the mutable model API on a separate local copy. Preserve
+all pointers to transport, geometry and accumulation arrays.
+Check the installed graph and report local storage and
+register counts for both kernels. Keep the original kernel
+for the full independent control.
+
+I expect a saving of 0% to 4% against job 63120471. A change
+in reported storage alone does not count as a speedup.
+Require all the ordinary keyed, group and receipt checks.

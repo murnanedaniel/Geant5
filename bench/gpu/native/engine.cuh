@@ -214,7 +214,12 @@ __device__ inline int kind(const Particle& p,const Geometry& geo) {
 #ifdef G5_SORT
 #include "order.cuh"
 #endif
-__device__ inline void send(Device& d,int which,const Particle& p,unsigned zero=0) {
+#ifdef G5_GRID_CONFIG
+using QueueOwner=const Device;
+#else
+using QueueOwner=Device;
+#endif
+__device__ inline void send(QueueOwner& d,int which,const Particle& p,unsigned zero=0) {
   auto& q=d.q[which];
   auto& n=d.c->n[which];
   if (p.placement<0 || (!p.atRest && !(p.kineticMeV>0))) { fail(d.c,1); return; }
@@ -279,7 +284,7 @@ __device__ inline void send(Device& d,int which,const Particle& p,unsigned zero=
     q.charged[k]={p,zero};
   }
 }
-__device__ inline void endTrack(Device& d,const Particle& p,int code) {
+__device__ inline void endTrack(QueueOwner& d,const Particle& p,int code) {
   int i=reserve(&d.c->end);
   if (i>=maxEnds) { fail(d.c,16); return; }
 #ifdef G5_WIRE_ONLY
@@ -297,7 +302,7 @@ __device__ inline void endTrack(Device& d,const Particle& p,int code) {
 #endif
 #endif
 }
-__device__ inline void returnTrack(Device& d,const Particle& p,Transfer why,int atom=0,int shell=0,double binding=0) {
+__device__ inline void returnTrack(QueueOwner& d,const Particle& p,Transfer why,int atom=0,int shell=0,double binding=0) {
   int i=reserve(&d.c->back);
   if (i>=maxReturns) { fail(d.c,32); return; }
   d.back[i]={p,why,shell,atom,binding};
@@ -308,7 +313,7 @@ __device__ inline void returnTrack(Device& d,const Particle& p,Transfer why,int 
   else atomicAdd(&d.c->returned,1);
   add(&d.c->backEnergy,why==Transfer::vacancy ? binding : p.kineticMeV+rest(p.id.pdg));
 }
-G5_SAMPLER bool close(Device& d,const Particle& from,Outcome& outcome,unsigned zeros,
+G5_SAMPLER bool close(QueueOwner& d,const Particle& from,Outcome& outcome,unsigned zeros,
                              Vec pre,int volume,double last,bool more=false) {
   auto* c=d.c;
   auto& to=outcome.next;
@@ -555,7 +560,9 @@ __global__ void boundaries(Device d) {
 #ifdef G5_DENSE
 #include "dense.inc"
 #endif
-#ifdef G5_REGISTER_STUDY
+#ifdef G5_GRID_CONFIG
+template<int Band,class Config> __device__ __forceinline__ void chargeBody(Config& d) {
+#elif defined(G5_REGISTER_STUDY)
 template<int Band> __device__ __forceinline__ void chargeBody(Device d) {
 #else
 template<int Band=-1> __global__ void charges(Device d) {
@@ -609,7 +616,18 @@ template<int Band=-1> __global__ void charges(Device d) {
       if constexpr (Band==-2) if (p.kineticMeV>=100.) { fail(d.c,1048576); return; }
 #ifdef G5_STAGE
       const Crossing* cached=d.boundaries && !extra ? d.boundaries+d.perm[i] : nullptr;
+#ifdef G5_GRID_CONFIG
+      auto r=[&]() {
+        if constexpr (std::is_const_v<Config>) {
+          Tables scratch=d.db;
+          return transportCharge<Band>(scratch,p,d.leaf,&d.c->failed,d.planes,cached);
+        } else {
+          return transportCharge<Band>(d.db,p,d.leaf,&d.c->failed,d.planes,cached);
+        }
+      }();
+#else
       auto r=transportCharge<Band>(d.db,p,d.leaf,&d.c->failed,d.planes,cached);
+#endif
 #else
       auto r=transportCharge<Band>(d.db,p,d.leaf,&d.c->failed);
 #endif
@@ -639,8 +657,10 @@ template<int Band=-1> __global__ void charges(Device d) {
   }
 }
 
-#ifdef G5_REGISTER_STUDY
+#if defined(G5_REGISTER_STUDY) || defined(G5_GRID_CONFIG)
 template<int Band=-1> __global__ void charges(Device d) { chargeBody<Band>(d); }
+#endif
+#ifdef G5_REGISTER_STUDY
 template<int Blocks> __global__ void __launch_bounds__(128,Blocks) boundedCharge(Device d) {
   chargeBody<-1>(d);
 }
@@ -809,6 +829,9 @@ inline cudaGraphExec_t graph(Device d,cudaStream_t stream,int program=0) {
 #include "launch_shape.inc"
 #endif
 #include "photonwarp.inc"
+#ifdef G5_GRID_CONFIG
+#include "grid_config.inc"
+#endif
 #ifdef G5_SIGNED_STEPS
 #include "signed_steps.inc"
 #endif
@@ -903,6 +926,9 @@ inline cudaGraphExec_t graph(Device d,cudaStream_t stream) {
     reshape(body,d,64);
 #endif
     photonwarp::install(body,d,flight,cacheBytes);
+#ifdef G5_GRID_CONFIG
+    gridconfig::install(body,d);
+#endif
 #ifdef G5_SIGNED_STEPS
     signedsteps::install(body,d);
 #endif
