@@ -16,6 +16,7 @@ int main(int argc,char** argv) {
   Models models=importModels(a/"cpu-63085096",a/"geo-63090933/geometry.bin",a/"align-63089643.out");
   constexpr int events=16,repeats=65;
   std::vector<Pair> selected[events];
+  int ids[events];
   PathTotals measures[events][repeats][4]{};
 #pragma omp parallel for schedule(dynamic)
   for (int e=0;e<events;++e) {
@@ -24,21 +25,25 @@ int main(int argc,char** argv) {
     std::ifstream label(a/"cpu-63085096/record"/(name+".ref"),std::ios::binary);
     require(raw && label,"input file");
     Pair x{};
+    ids[e]=-1;
     while (raw.read(reinterpret_cast<char*>(&x.p),sizeof(Particle))) {
       require(bool(label.read(reinterpret_cast<char*>(&x.ref),sizeof(x.ref))),"truncated labels");
       const auto& p=x.p;
-      require(p.id.event==e && x.ref.event==e && p.id.track==x.ref.track && p.step+1==x.ref.step,"identity");
+      if (ids[e]<0) ids[e]=x.ref.event;
+      require(x.ref.event>=0 && x.ref.event<events && x.ref.event==ids[e] &&
+              p.id.event==x.ref.event && p.id.track==x.ref.track && p.step+1==x.ref.step,"identity");
       if (p.id.pdg==11 && p.kineticMeV>=1 && p.kineticMeV<10 && models.geometry.nodes[p.placement].couple==15)
         selected[e].push_back(x);
     }
     require(raw.eof() && !selected[e].empty() && label.peek()==EOF,"input length");
   }
+  require(std::set<int>(ids,ids+events).size()==events,"nonunique events");
 #pragma omp parallel for schedule(dynamic)
   for (int task=0;task<events*repeats;++task) {
     int e=task%events,r=task/events;
     for (const Pair& x:selected[e]) {
       const auto& p=x.p;
-      g5c::Rng stream{unsigned(e+events*r),unsigned(p.id.track),unsigned(p.nextRandomBlock),unsigned(p.step),4,{},0};
+      g5c::Rng stream{unsigned(p.id.event+events*r),unsigned(p.id.track),unsigned(p.nextRandomBlock),unsigned(p.step),4,{},0};
       G4HepEmRandomEngine engine(&stream);
       auto o=electronStep(models,p,engine);
       require(o.transfer!=Transfer::invalid && o.transfer!=Transfer::locate,"invalid step");
@@ -57,7 +62,7 @@ int main(int argc,char** argv) {
   for (int e=0;e<events;++e) for (int r=0;r<repeats;++r) for (int k=0;k<4;++k) {
     const auto& t=measures[e][r][k];
     require(t.cpu==measures[e][0][k].cpu && t.count==measures[e][0][k].count,"selection changed");
-    out<<e<<','<<r<<','<<k<<','<<t.count<<','<<t.fallback<<','<<t.cpu<<','<<t.replay<<'\n';
+    out<<ids[e]<<','<<r<<','<<k<<','<<t.count<<','<<t.fallback<<','<<t.cpu<<','<<t.replay<<'\n';
   }
   out.close(); require(bool(out),"result file");
 }
