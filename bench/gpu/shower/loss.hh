@@ -65,6 +65,10 @@ struct LossTables {
   const LossMaterial* materials;
   const Knot* knots;
   const double* maximumStep;
+#ifdef G5_QUERIES
+  bool clearance{};
+  int* geometryErrors{};
+#endif
 #ifdef G5_PLATE_RANGE
   const PlateRange* ranges{};
   const Knot* rangeKnots{};

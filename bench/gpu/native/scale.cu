@@ -137,7 +137,17 @@ struct Runner {
     d.boundaries=allocate<Crossing>(slots);
     d.db.optical=3;
     d.search=d.leaf=2;
+#ifdef G5_QUERIES
+    int variant=std::stoi(std::getenv("G5_QUERY_MODE"));
+    require(variant>=0 && variant<4,"query mode");
+    d.db.model.charged.placedRates=variant&1;
+    d.db.model.loss.clearance=variant&2;
+    d.db.model.loss.geometryErrors=&d.c->failed;
+#endif
     exec[1]=graph(d,stream);
+#ifdef G5_QUERIES
+    d.db.model.loss.geometryErrors=nullptr;
+#endif
     d.search=d.leaf=1;
     exec[2]=graph(d,stream);
     auto off=d;

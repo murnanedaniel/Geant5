@@ -37,6 +37,9 @@ struct Tables {
   const Row* rows;
   const int* mapping;
   int couples;
+#ifdef G5_QUERIES
+  bool placedRates{};
+#endif
 };
 struct Child {
   int pdg,parent,event,volume;
@@ -189,7 +192,13 @@ __device__ void advanceCharged(Tables& tab,const Volume& p,const Input& s,Result
     bool high = Band==-1 ? s.energy>=100 : Band==1;
     for (int j=0;j<4;++j)
       t->SetNumIALeft((j==2 && s.pdg==11) || (j==3 && !high) ? 1.e20 : remaining(s,j,r),j);
+#ifdef G5_QUERIES
+    // Only the placed-volume proposal replaces both electromagnetic
+    // rates. The control retains the full preliminary query.
+    if (Band<0 && !tab.placedRates) {
+#else
     if constexpr (Band<0) {
+#endif
       EM::HowFarToDiscreteInteraction(&tab.data,&tab.params,&state);
     } else {
       // The live proposal below already supplies the Geant4 ionisation

@@ -2119,3 +2119,26 @@ to continue to fail on photon callbacks, the host stack and
 secondaries. The range correction only changes the outcome of
 a cut near a plate surface. State the diagnostic before-drop and
 full-flight counts separately from the unchanged decision.
+
+## Removing redundant charged queries
+
+The placed-volume model sets both electromagnetic rate bounds
+from Geant4 after the initial G4HepEm proposal. The earlier
+specialization in job 63102402 changed outputs when it also
+divided the population into two different kernels. Leave the
+population and kernel fixed. Use a runtime switch in the same
+binary to avoid requesting the two discarded rates. Keep the
+G4HepEm range, annihilation and nuclear lookups. A second switch
+uses a six-face clearance query for convex leaves during lateral
+displacements. Compare it against the generic solid query at
+every such call in preflight. Keep the generic code for all
+other placements.
+
+Test each switch and their combination against neither. I
+predict the first switch will save less than 3% because the
+compiler can remove some dead calculations. I expect a 2% to
+5% improvement from the second. Keep the same 128 events,
+buffer limits and five-pass timing definition. Check every
+combination against the original proposal and full geometry in
+the same executable before recording a clock. Require the same
+bits in the complete record checks.

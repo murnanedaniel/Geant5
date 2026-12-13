@@ -64,6 +64,26 @@ __device__ inline bool rejected(exact::Tables& tab,const LocalMaterial& mat,G4He
 __device__ inline double safety(const LocalMaterial& mat,Vec x) {
   auto& geo=mat.geometry;
   auto& v=geo.nodes[mat.placement];
+#ifdef G5_QUERIES
+  if (mat.table.clearance && !v.children && v.solid.outer==6 && !v.solid.inner) {
+    Vec local=v.local.point(x);
+    double room=farAway;
+#pragma unroll
+    for (int k=0;k<6;++k) {
+      const auto& f=geo.faces[v.solid.first+k];
+      double distance=f.bound-dot(f.normal,local);
+      if (fabs(distance)<=geo.tolerance) distance=0.;
+      room=fmin(room,distance);
+    }
+    double answer=fmax(0.,room);
+    if (mat.table.geometryErrors) {
+      double control=fmax(0.,geo.intersect(mat.placement,x,{}).clearance);
+      if (__double_as_longlong(control)!=__double_as_longlong(answer))
+        atomicOr(mat.table.geometryErrors,268435456);
+    }
+    return answer;
+  }
+#endif
   double distance=geo.intersect(mat.placement,x,{}).clearance;
   for (int j=0;j<v.children;++j)
     distance=fmin(distance,-geo.intersect(v.firstChild+j,x,{}).clearance);
