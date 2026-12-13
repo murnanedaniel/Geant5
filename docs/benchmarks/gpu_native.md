@@ -41,8 +41,8 @@ starts with HepMC and also includes tracker and hadronic work.
 | 63117460 | Celeritas | 76.15 | 78.08 | 2.5% |
 | 63117477 | Native | 77.78 | 81.22 | 4.2% |
 
-The [fresh delivery clock](#sustained-delivery) in job 63120471
-is **9.482 ms per event**, above the 9.3 ms target. The
+The [fresh delivery clock](#sustained-delivery) in job 63122970
+is **9.459 ms per event**, above the 9.3 ms target. The
 sub-target sustained trials reused the same prepared inputs.
 
 The current version uses [Geant4 range curves](gpu_native_experiments.md#testing-the-electron-cut-at-birth)
@@ -58,7 +58,7 @@ files were excluded from the independent test.
 | Geometry and returns | Real ODD placement tree. Exits, re-entries, recoil and nuclear requests are explicit. | 63109490 |
 | Output | Matched 113,234,821 native contributions to the new event files. | 63112424 |
 | Physics | Failed to qualify on 512 new pairs after the suspension repair. | 63112424 |
-| Cost | Fresh delivery above target. Regional Celeritas led on both clocks. | 63120471, 63119977, 63120763 |
+| Cost | Fresh delivery above target. Regional Celeritas led on both clocks. | 63122970, 63119977, 63120763 |
 
 The live speed reader produced [the same saved collections](#connecting-the-live-reader-to-the-decision)
 as the rejected instrumented service on all 512 decision
@@ -177,6 +177,19 @@ event files and comparing the bytes in the outer clock. It took
 more time overall than direct writing in job 63117944.
 
 ## Sustained delivery
+
+Job 63122970 repeated the fresh clock on four 80 GB A100s
+with the same executable and input as job 63120471.
+All 40 groups had identical assignments, counts and
+[receipt digests](https://github.com/murnanedaniel/Geant5/blob/6e0d7d8a09d261b9487f7c126caf8d766a2d0750/results/gpu-native-2026-12-13/63122970/stream.csv).
+Both [five-trial medians](https://github.com/murnanedaniel/Geant5/blob/6e0d7d8a09d261b9487f7c126caf8d766a2d0750/results/gpu-native-2026-12-13/63122970/rates.csv)
+were above the 9.3 ms target. Continuous timing uses the
+same events four times and drains only at the end.
+
+| Job 63122970, four A100s, ms/event | Minimum | Median | Maximum |
+| :--- | ---: | ---: | ---: |
+| One fresh pass | 9.455 | 9.459 | 9.461 |
+| Four continuous passes | 9.309 | 9.321 | 9.347 |
 
 Job 63120471 staged one group ahead on each card. The
 [fresh trials](https://github.com/murnanedaniel/Geant5/blob/c3f86e03deef73aa00150c20b569f3d0ca157b25/results/gpu-native-2026-12-13/63120471/rates.csv)

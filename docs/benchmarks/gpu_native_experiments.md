@@ -5568,3 +5568,20 @@ against job 63118673 in all 37 collections and raw files.
 Check the regional prefix against job 63119977. These
 complete files are development data and cannot be held
 out for a subsequent gate.
+
+## Compact solid and local output measurements
+
+[Job 63122779](https://github.com/murnanedaniel/Geant5/blob/930aacb158ae1908172ba810b44861c00b742ceb/results/gpu-native-2026-12-13/63122779/log)
+used 491 distinct six-face solids for 25,344 linked
+placements. All direct and fallback comparisons passed.
+The median was 9.640 ms for one fresh pass and 9.531 ms
+for four continuous passes. Both were slower than
+job 63120471. The reduced geometry storage did not
+offset the added work.
+
+Job 63122447 included the local file copy and byte check
+in the outer clock. [Audit 63122455](https://github.com/murnanedaniel/Geant5/blob/95f12bc41f56f3ac2efa379cc04ca1a42f3d627a/results/gpu-native-2026-12-13/whole.csv)
+verified native collection and raw file identity.
+Regional Celeritas took 94.98 ms in the event loop and
+196.19 ms through exit. Native took 106.67 and 223.49 ms
+respectively. All times are node milliseconds per event.
