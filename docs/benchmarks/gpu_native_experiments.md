@@ -957,3 +957,20 @@ and draining the pipeline. I predict a median below 9.3 ms per event
 on four GPUs with scoring and transfers, before processing the
 hand-backs in Geant4. Each GPU must stay within 32 GB, with at most
 ten seconds of latency per bank. Keep the corrected clock as a control.
+
+### Variant records
+
+The files `variants.csv` and `ptxas.csv` in the results directory
+link the individual schedules to the build revision and compiler
+resource reports. The archive is also under `evolve/` in the Astra
+directory. All schedules were proposed by hand. The parent column
+records design lineage. The comparison column records the control
+in the same executable, including the case where a control checks
+repeatability against itself. Zero in the physics-pass column means
+there is no passing independent gate.
+
+For example, in build 63104773 the charged sampling kernel used
+207 registers per thread and had a 2,128-byte stack frame. The
+navigation kernel used 82 registers and had a 48-byte frame.
+The compiler reported zero spill loads and stores for both kernels.
+This still allows traffic to local memory for the stack.
