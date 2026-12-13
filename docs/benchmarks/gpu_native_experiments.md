@@ -1135,3 +1135,22 @@ quantity is the complete event loop across 96 assignments. Do
 not infer a steady-state rate from the small number of events
 per thread. Verify Geant4 particle, hit and link identity between
 the native controls independently of the external comparison.
+
+### Complete birth records for the bank
+
+Job 63104775 transferred end states and returns. While the end
+records identify the parent and root of each secondary, they do
+not contain its initial momentum. The live Geant4 path also receives
+daughter records. For the bank test add the initial position,
+time, energy, direction, polarization, weight, placement, parent
+step and ordinal to each secondary identity. Include final direction
+and polarization with each end. Transfer these data even with
+scoring off. Verify birth records by identity, link every device
+birth to its parent in the same event, and match every hit to
+a track. The upstream generator record and DD4hep truth selection
+are still outside this bank test.
+
+I predict less than 15% additional time with overlapping copies.
+Use the same group and latency protocol and compare with a serial
+download control. Check memory including the second output set.
+Discard the variant if any birth is missing, duplicated or changed.
