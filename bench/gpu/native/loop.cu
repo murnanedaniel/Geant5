@@ -111,7 +111,9 @@ void run(fs::path root,fs::path input,fs::path activation,int rank) {
 #ifdef G5_SWEEP
   Baseline control;
   control.init();
-#if defined(G5_WIDE) || defined(G5_EDGE)
+#ifdef G5_REGROUP
+  constexpr int modes=5;
+#elif defined(G5_WIDE) || defined(G5_EDGE)
   constexpr int modes=4;
 #else
   constexpr int modes=3;
@@ -141,9 +143,17 @@ void run(fs::path root,fs::path input,fs::path activation,int rank) {
   for (int pass=0;pass<modes;++pass) {
 #ifdef G5_RESUME
   d.mode=8;
+#ifdef G5_REGROUP
+  d.depth=pass==2 || pass==4 ? 2 : pass==3 ? 1 : 4;
+  d.resume=true;
+  d.partial=partial;
+  d.leaf=pass ? 2 : 0;
+  d.split=pass==4;
+#else
   d.depth=pass==3 ? 16 : 4;
   d.resume=pass>0;
   d.partial=pass>=2 ? partial : nullptr;
+#endif
   d.search=2;
 #elif defined(G5_EDGE)
   d.mode=pass ? 5+pass : 2;
@@ -161,6 +171,9 @@ void run(fs::path root,fs::path input,fs::path activation,int rank) {
     if (d.search==2 && rep==0) {
       check(cudaGraphExecDestroy(exec));
       d.search=1;
+#ifdef G5_REGROUP
+      if (pass) d.leaf=1;
+#endif
       exec=graph(d,stream);
     }
 #endif

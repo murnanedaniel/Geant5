@@ -59,6 +59,10 @@ struct Device {
   Energy* partial;
   bool resume;
   int depth;
+#ifdef G5_REGROUP
+  int leaf;
+  bool split;
+#endif
 #endif
 #endif
   Contribution* hits;
@@ -295,10 +299,17 @@ __global__ void scatter(Device d) {
     d.perm[d.start[t.x]+t.y]=i;
   }
 }
-__global__ void charges(Device d) {
+template<int Band=-1> __global__ void charges(Device d) {
   int j=d.c->iteration&1;
   if (d.c->failed) return;
-  for (int i=blockIdx.x*blockDim.x+threadIdx.x;i<d.c->n[j].charged;i+=blockDim.x*gridDim.x) {
+  int first=0,last=d.c->n[j].charged;
+#ifdef G5_REGROUP
+  if (d.split) {
+    if constexpr (Band==-2) last=d.start[512];
+    else first=d.start[512];
+  }
+#endif
+  for (int i=first+blockIdx.x*blockDim.x+threadIdx.x;i<last;i+=blockDim.x*gridDim.x) {
     auto& t=d.q[j].charged[d.perm[i]];
     auto p=t.particle;
     unsigned zeros=t.zero;
@@ -306,10 +317,18 @@ __global__ void charges(Device d) {
                 d.mode==2 || d.mode>=6 ? 4 : d.mode==4 ? 64 : 16;
 #ifdef G5_RESUME
     limit=d.depth;
+#ifdef G5_REGROUP
+    if (d.c->n[j].charged<8192) limit=4;
+#endif
 #endif
     int extra=0;
     for (;;) {
-      auto r=transportCharge<-1>(d.db,p);
+#ifdef G5_REGROUP
+      if constexpr (Band==-2) if (p.kineticMeV>=100.) { fail(d.c,1048576); return; }
+      auto r=transportCharge<Band>(d.db,p,d.leaf,&d.c->failed);
+#else
+      auto r=transportCharge<Band>(d.db,p);
+#endif
       zeros=(r.geometric==0 && !p.atRest) ? zeros+1 : 0;
       if (!close(d,p,r,zeros,p.position,p.placement,r.path,extra+1<limit)) break;
       p=r.next;
@@ -432,7 +451,13 @@ inline cudaGraphExec_t graph(Device d,cudaStream_t stream) {
   check(cudaStreamBeginCaptureToGraph(stream,body,nullptr,nullptr,0,cudaStreamCaptureModeGlobal));
   beginWave<<<1,groups,0,stream>>>(d);
   scatter<<<d.mode==5 ? 128 : 512,128,0,stream>>>(d);
-  charges<<<d.mode==5 ? 384 : 768,128,0,stream>>>(d);
+#ifdef G5_REGROUP
+  if (d.split) {
+    charges<-2><<<768,128,0,stream>>>(d);
+    charges<-1><<<192,128,0,stream>>>(d);
+  } else
+#endif
+  charges<-1><<<d.mode==5 ? 384 : 768,128,0,stream>>>(d);
   rays<false><<<d.mode==5 ? 384 : 768,128,0,stream>>>(d);
   rays<true><<<256,128,0,stream>>>(d);
   categories(d,stream);

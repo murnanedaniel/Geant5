@@ -40,7 +40,7 @@ inline cudaGraphExec_t timed(Device d,cudaStream_t stream,Stamp* stamps) {
   beginWave<<<1,groups,0,stream>>>(d);
   scatter<<<512,128,0,stream>>>(d);
   marker<<<1,1,0,stream>>>(d,stamps,1);
-  charges<<<768,128,0,stream>>>(d);
+  charges<-1><<<768,128,0,stream>>>(d);
   marker<<<1,1,0,stream>>>(d,stamps,2);
   rays<false><<<768,128,0,stream>>>(d);
   marker<<<1,1,0,stream>>>(d,stamps,3);

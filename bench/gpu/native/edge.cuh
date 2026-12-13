@@ -111,4 +111,35 @@ struct Edge {
     return {t,0,target==id ? askHost : target};
   }
 };
+
+#ifdef G5_REGROUP
+struct ChargedNavigator {
+  const Navigator& original;
+  int check;
+  int* failed;
+  __device__ Crossing next(int id,Vec x,Vec d) const {
+    const Geometry& g=original.geo;
+    if (!check || g.nodes[id].children) return original.next(id,x,d);
+    auto bounds=g.intersect(id,x,d);
+    if (bounds.clearance< -g.tolerance || bounds.empty() ||
+        bounds.far< -g.tolerance || bounds.far==farAway) return original.next(id,x,d);
+    Crossing c{};
+    if (!original.interior(id,x,d,c)) {
+      c.distance=fmax(0.,bounds.far);
+      c.destination=Edge{g}.locate(translate(x,d,c.distance),d);
+      if (c.destination==id) c.destination=askHost;
+    }
+    c.safety=fmax(0.,bounds.clearance);
+    if (check==2) {
+      auto ref=g.next(id,x,d);
+      if (c.destination!=ref.destination || c.distance!=ref.distance || c.safety!=ref.safety) {
+        if (!(atomicOr(failed,524288)&524288))
+          printf("charged crossing %d destination %d/%d path %.17g/%.17g safety %.17g/%.17g\n",
+                 id,c.destination,ref.destination,c.distance,ref.distance,c.safety,ref.safety);
+      }
+    }
+    return c;
+  }
+};
+#endif
 }

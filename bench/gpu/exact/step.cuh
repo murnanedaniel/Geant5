@@ -181,7 +181,9 @@ __device__ void advanceCharged(Tables& tab,const Volume& p,const Input& s,Result
     urban->fDynamicRangeFactor = s.factor;
     urban->fTlimitMin = s.minimum;
     urban->fIsFirstStep = s.first;
-    bool high = Band<0 ? s.energy>=100 : Band==1;
+    // Band -2 is a queue proven below the transition. Both negative
+    // bands keep the complete G4HepEm discrete interaction query.
+    bool high = Band==-1 ? s.energy>=100 : Band==1;
     for (int j=0;j<4;++j)
       t->SetNumIALeft((j==2 && s.pdg==11) || (j==3 && !high) ? 1.e20 : remaining(s,j,r),j);
     if constexpr (Band<0) {

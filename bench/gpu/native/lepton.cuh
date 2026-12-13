@@ -10,10 +10,15 @@ __device__ inline int bucket(const Particle& p,const Geometry& g) {
          +(int(e)<<7)+(int(p.kineticMeV>=100)<<13);
 }
 template<int Band>
-__device__ inline Outcome transportCharge(Tables& db,const Particle& p) {
+__device__ inline Outcome transportCharge(Tables& db,const Particle& p,int check=0,int* failed=nullptr) {
   g5c::Rng stream{unsigned(p.id.event),unsigned(p.id.track),unsigned(p.nextRandomBlock),unsigned(p.step)^unsigned(p.id.track>>32),4,{},0};
   G4HepEmRandomEngine engine(&stream);
+#ifdef G5_REGROUP
+  ChargedNavigator nav{db.nav,check,failed};
+  Outcome result=stepWith<Band>(db.model,p,engine,nav);
+#else
   Outcome result=stepWith<Band>(db.model,p,engine,db.nav);
+#endif
   result.draws=stream.draws;
   result.next.nextRandomBlock=stream.c0;
   return result;
