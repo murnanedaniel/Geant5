@@ -33,7 +33,10 @@ tests use future inputs from a recorded shower.
 | Fill each launch, charged only | 15.1 | 52.3 | 184.2 |
 | Fill each launch, photons only | 35.9 | 96.1 | 407.0 |
 
-Three differences from the charged replay matter.
+The event mix matters to the comparison. For example, the first worker
+of smoke job 63092760 counted 3.152 million charged callbacks. At the
+8.481 ns rate of job 63090881 that would cost 26.7 ms on one A100.
+The following comparison uses the actual inputs to the packing controls.
 
 1. Job 63094594 had 1.965 million charged
    inputs per event. At the rate in job 63090881 these would take 16.7 ms,
@@ -75,9 +78,13 @@ the cost hypothesis. Even the packed charged control already exceeds the
 budget before photons. These measurements apply to this transport and
 navigator. They do not imply a lower bound on all GPU implementations.
 
-The measured cost ends the experiment. The remaining physics comparisons
-document the candidate. Further physics bisection and the experimental speed
-search stop here.
+Even if we were able to recover the full step A rate on the charged inputs,
+only 20.5 ms per A100 would remain from the allowance in job 63094594.
+That permits 4.40 ns per photon input, including the internal planes, with
+all output and dispatch free. The measured 20.59 ns would have to improve
+by a further factor of 4.7. Nothing in this experiment demonstrates those
+savings. The measured cost ends both the physics bisection and the speed
+search for this implementation.
 
 ## Downstream comparison
 
