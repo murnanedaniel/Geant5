@@ -822,3 +822,26 @@ asynchronous copy into the same host buffer. The earlier driver read
 unchanged fields of that buffer while the second copy could be active.
 Recheck the counts and all outputs. I expect a combined saving of at
 least 0.2 ms per event against the smaller threshold on the common clock.
+
+### Workload and energy bookkeeping
+
+Use the 128 development events of the Geant4 profile in job 63091925.
+Count all charged steps and photon flights, their walked planes,
+daughters, energy, sensitive responses, process shares, random draws
+and the live stack. For this measurement retain the callbacks of
+empty tracks so the stepping action sees the full workload. Record
+the populations in the device queues independently. The sum of
+wave populations can count deferred photons repeatedly and is not
+a step count. Close the energy balance for each submitted batch,
+including rest masses and the energy of returned tracks. I expect
+the live host stack to differ by more than 20% because the device
+processes the shower before Geant4 stacks its daughters. I expect
+the total deposited energy and number of charged steps to agree
+within 5%. This is a development screen, separate from a new gate.
+
+One boundary case needs explicit treatment. If the navigator asks
+Geant4 for help partway through a photon flight, the host must
+resume at the last completed boundary. Replaying from the previous
+interaction would sample a second free path over already traversed
+material. Job 63104775 recorded no such case in the diagnostic
+partition. Check the resumed step and count any occurrences.
