@@ -51,3 +51,21 @@ inside 0.1%, with power at zero shift reported. Unresolved quantities cannot
 pass. Report family-wise failures separately. Keep development separate from
 any validation. The [step B requirements](gpu_step_ceiling.md#b-complete-showers)
 still apply.
+
+### First Celeritas comparison
+
+Job 63101747 prepared `roots.bin` from the starts of kinds 1 and 2
+in the Geant4 record. Its SHA256 is
+`0c456486880733eac4b359dbb0993403b1044023bff957d2c91b071bc72894e8`.
+The file uses the standard second-pass format, with float directions,
+double energy, position and time. Each engine normalizes the direction on
+entry. The bank measures transport starting at the calorimeter. It lacks
+the full generator ancestry needed for the downstream test.
+
+First run four processes on four A100, four independent bank events per
+process, one event per thread. Check all four event counts, the actual
+offload and the output. I expect the initial event loop to be slower
+than the predicted warm rate because the first events include setup.
+Use the installed Celeritas DDG4 implementation as an external control.
+Record any omitted processes separately. Keep the default physics list
+and do not raise the multiple scattering transition energy.
