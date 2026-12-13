@@ -1,0 +1,70 @@
+{
+  "ordered": {
+    "sequential": {
+      "median_ms": 16.3712583203,
+      "min_ms": 16.3500522969,
+      "max_ms": 16.3820959219,
+      "median_bank_ms": 1019.5049999999999,
+      "max_bank_ms": 1106.06
+    },
+    "overlap": {
+      "median_ms": 14.1194046094,
+      "min_ms": 14.0759185547,
+      "max_ms": 14.1326085234,
+      "median_bank_ms": 1051.55,
+      "max_bank_ms": 1087.9
+    },
+    "without_hits": {
+      "median_ms": 13.7361193516,
+      "min_ms": 13.7064665625,
+      "max_ms": 13.7565275313,
+      "median_bank_ms": 1014.3100000000001,
+      "max_bank_ms": 1050.62
+    },
+    "counts": {
+      "charged": 297785252,
+      "photons": 101329623,
+      "ends": 90861884,
+      "returns": 2223547,
+      "records": 25163807,
+      "cells": 2976590
+    },
+    "max_setup_bytes": 23054057472,
+    "assignment_ms": 45.4939,
+    "assignment_and_pack_ms": 253.628
+  },
+  "balanced": {
+    "sequential": {
+      "median_ms": 15.3859085781,
+      "min_ms": 15.3569520469,
+      "max_ms": 15.3909127812,
+      "median_bank_ms": 976.2425000000001,
+      "max_bank_ms": 997.356
+    },
+    "overlap": {
+      "median_ms": 12.7966875469,
+      "min_ms": 12.7832796328,
+      "max_ms": 12.8116793125,
+      "median_bank_ms": 985.3,
+      "max_bank_ms": 1006.08
+    },
+    "without_hits": {
+      "median_ms": 12.4689298125,
+      "min_ms": 12.4612898594,
+      "max_ms": 12.4834469844,
+      "median_bank_ms": 949.7964999999999,
+      "max_bank_ms": 965.532
+    },
+    "counts": {
+      "charged": 297785252,
+      "photons": 101329623,
+      "ends": 90861884,
+      "returns": 2223547,
+      "records": 25163807,
+      "cells": 2976590
+    },
+    "max_setup_bytes": 23033085952,
+    "assignment_ms": 45.8113,
+    "assignment_and_pack_ms": 255.682
+  }
+}

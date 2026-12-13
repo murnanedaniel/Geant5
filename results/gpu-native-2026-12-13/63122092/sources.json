@@ -1,0 +1,464 @@
+{
+  "ordinary": {
+    "all": {
+      "all": {
+        "reference": 119895,
+        "candidate": 121761,
+        "shared_in_group": 118,
+        "fraction": 0.0009841945035239167,
+        "sd": 470.18743259916414,
+        "covariance": 221076.22177419355,
+        "variance_fraction": 1.0
+      }
+    },
+    "collection": {
+      "LongStripBarrelReadout": {
+        "reference": 16829,
+        "candidate": 17193,
+        "shared_in_group": 4,
+        "fraction": 0.00023768494860062987,
+        "sd": 111.72539781146018,
+        "covariance": 12707.782258064515,
+        "variance_fraction": 0.05748145212579306
+      },
+      "LongStripEndcapReadout": {
+        "reference": 15880,
+        "candidate": 16284,
+        "shared_in_group": 2,
+        "fraction": 0.00012594458438287153,
+        "sd": 113.83087341286407,
+        "covariance": 39817.12096774193,
+        "variance_fraction": 0.1801058505894451
+      },
+      "PixelBarrelReadout": {
+        "reference": 25766,
+        "candidate": 25649,
+        "shared_in_group": 28,
+        "fraction": 0.0010867034075913995,
+        "sd": 131.66369901038317,
+        "covariance": 36305.6310483871,
+        "variance_fraction": 0.16422223411014117
+      },
+      "PixelEndcapReadout": {
+        "reference": 14385,
+        "candidate": 14726,
+        "shared_in_group": 57,
+        "fraction": 0.003962460896767466,
+        "sd": 113.9990405661381,
+        "covariance": 34527.1754032258,
+        "variance_fraction": 0.1561776980180697
+      },
+      "ShortStripBarrelReadout": {
+        "reference": 26672,
+        "candidate": 27110,
+        "shared_in_group": 10,
+        "fraction": 0.0003749250149970006,
+        "sd": 146.66231512361776,
+        "covariance": 46803.71370967742,
+        "variance_fraction": 0.21170849281784163
+      },
+      "ShortStripEndcapReadout": {
+        "reference": 20363,
+        "candidate": 20799,
+        "shared_in_group": 17,
+        "fraction": 0.0008348475175563522,
+        "sd": 133.72136413380792,
+        "covariance": 50914.79838709677,
+        "variance_fraction": 0.23030427233870934
+      }
+    },
+    "delay": {
+      "above_5_ns": {
+        "reference": 22636,
+        "candidate": 22840,
+        "shared_in_group": 1,
+        "fraction": 4.417741650468281e-05,
+        "sd": 173.67373006914153,
+        "covariance": 58498.104838709674,
+        "variance_fraction": 0.2646060456852724
+      },
+      "through_0.5_ns": {
+        "reference": 70872,
+        "candidate": 72047,
+        "shared_in_group": 86,
+        "fraction": 0.0012134552432554464,
+        "sd": 213.7327596329645,
+        "covariance": 82269.15524193548,
+        "variance_fraction": 0.3721302751680138
+      },
+      "through_5_ns": {
+        "reference": 26387,
+        "candidate": 26874,
+        "shared_in_group": 31,
+        "fraction": 0.0011748209345511047,
+        "sd": 188.24824625409377,
+        "covariance": 80308.96169354838,
+        "variance_fraction": 0.36326367914671376
+      }
+    },
+    "owner": {
+      "generator_EM": {
+        "reference": 319,
+        "candidate": 293,
+        "shared_in_group": 0,
+        "fraction": 0.0,
+        "sd": 3.3354160160315836,
+        "covariance": -9.963709677419354,
+        "variance_fraction": -4.506911506564578e-05
+      },
+      "generator_other": {
+        "reference": 50161,
+        "candidate": 50610,
+        "shared_in_group": 112,
+        "fraction": 0.00223281035067084,
+        "sd": 60.685590772599014,
+        "covariance": -6181.461693548387,
+        "variance_fraction": -0.027960771375322806
+      },
+      "secondary_inside_EM": {
+        "reference": 46101,
+        "candidate": 47715,
+        "shared_in_group": 0,
+        "fraction": 0.0,
+        "sd": 253.82950049704752,
+        "covariance": 91166.14919354838,
+        "variance_fraction": 0.41237428639731843
+      },
+      "secondary_inside_other": {
+        "reference": 20464,
+        "candidate": 20251,
+        "shared_in_group": 4,
+        "fraction": 0.00019546520719311962,
+        "sd": 317.2698667487573,
+        "covariance": 122996.88911290323,
+        "variance_fraction": 0.5563551255120137
+      },
+      "secondary_outside_EM": {
+        "reference": 2028,
+        "candidate": 2102,
+        "shared_in_group": 2,
+        "fraction": 0.0009861932938856016,
+        "sd": 42.0486948897999,
+        "covariance": 9600.963709677419,
+        "variance_fraction": 0.04342829650618785
+      },
+      "secondary_outside_other": {
+        "reference": 822,
+        "candidate": 790,
+        "shared_in_group": 0,
+        "fraction": 0.0,
+        "sd": 20.043501078501006,
+        "covariance": 3503.6451612903224,
+        "variance_fraction": 0.01584813207486843
+      }
+    }
+  },
+  "parents": {
+    "all": {
+      "all": {
+        "reference": 119895,
+        "candidate": 121879,
+        "shared_in_group": 17030,
+        "fraction": 0.14204095250010426,
+        "sd": 398.89629988822423,
+        "covariance": 159118.25806451612,
+        "variance_fraction": 1.0
+      }
+    },
+    "collection": {
+      "LongStripBarrelReadout": {
+        "reference": 16829,
+        "candidate": 17112,
+        "shared_in_group": 1977,
+        "fraction": 0.11747578584586131,
+        "sd": 132.74572087751199,
+        "covariance": 32377.16129032258,
+        "variance_fraction": 0.2034786056870666
+      },
+      "LongStripEndcapReadout": {
+        "reference": 15880,
+        "candidate": 16235,
+        "shared_in_group": 1323,
+        "fraction": 0.08331234256926952,
+        "sd": 91.81761703718463,
+        "covariance": 22887.83870967742,
+        "variance_fraction": 0.14384168723363797
+      },
+      "PixelBarrelReadout": {
+        "reference": 25766,
+        "candidate": 25148,
+        "shared_in_group": 5494,
+        "fraction": 0.21322673290382674,
+        "sd": 106.78904060599284,
+        "covariance": 15671.548387096775,
+        "variance_fraction": 0.09848994438301722
+      },
+      "PixelEndcapReadout": {
+        "reference": 14385,
+        "candidate": 14667,
+        "shared_in_group": 2492,
+        "fraction": 0.17323600973236009,
+        "sd": 80.88559722663656,
+        "covariance": 18756.612903225807,
+        "variance_fraction": 0.11787844544917496
+      },
+      "ShortStripBarrelReadout": {
+        "reference": 26672,
+        "candidate": 28037,
+        "shared_in_group": 3681,
+        "fraction": 0.13800989802039593,
+        "sd": 128.40626287986967,
+        "covariance": 36747.709677419356,
+        "variance_fraction": 0.23094590227678097
+      },
+      "ShortStripEndcapReadout": {
+        "reference": 20363,
+        "candidate": 20680,
+        "shared_in_group": 2063,
+        "fraction": 0.1013112016893385,
+        "sd": 118.85294773577924,
+        "covariance": 32677.387096774193,
+        "variance_fraction": 0.20536541497032235
+      }
+    },
+    "delay": {
+      "above_5_ns": {
+        "reference": 22636,
+        "candidate": 22959,
+        "shared_in_group": 465,
+        "fraction": 0.020542498674677504,
+        "sd": 123.40919591787629,
+        "covariance": 33688.096774193546,
+        "variance_fraction": 0.21171735528008584
+      },
+      "through_0.5_ns": {
+        "reference": 70872,
+        "candidate": 71732,
+        "shared_in_group": 15018,
+        "fraction": 0.2119031493396546,
+        "sd": 197.54587054084914,
+        "covariance": 67328.12903225806,
+        "variance_fraction": 0.42313264267233985
+      },
+      "through_5_ns": {
+        "reference": 26387,
+        "candidate": 27188,
+        "shared_in_group": 1547,
+        "fraction": 0.05862735437905029,
+        "sd": 172.27144454272945,
+        "covariance": 58102.032258064515,
+        "variance_fraction": 0.3651500020475743
+      }
+    },
+    "owner": {
+      "generator_EM": {
+        "reference": 319,
+        "candidate": 307,
+        "shared_in_group": 91,
+        "fraction": 0.2852664576802508,
+        "sd": 2.6120070147611187,
+        "covariance": 24.58064516129032,
+        "variance_fraction": 0.000154480356058975
+      },
+      "generator_other": {
+        "reference": 50161,
+        "candidate": 50146,
+        "shared_in_group": 16926,
+        "fraction": 0.33743346424513065,
+        "sd": 52.81005792216039,
+        "covariance": -5104.677419354839,
+        "variance_fraction": -0.03208102879862533
+      },
+      "secondary_inside_EM": {
+        "reference": 46101,
+        "candidate": 48171,
+        "shared_in_group": 1,
+        "fraction": 2.1691503438103295e-05,
+        "sd": 312.38979347045915,
+        "covariance": 109726.74193548386,
+        "variance_fraction": 0.689592402972348
+      },
+      "secondary_inside_other": {
+        "reference": 20464,
+        "candidate": 20338,
+        "shared_in_group": 12,
+        "fraction": 0.0005863956215793589,
+        "sd": 210.835501922631,
+        "covariance": 48006.967741935485,
+        "variance_fraction": 0.30170621728696007
+      },
+      "secondary_outside_EM": {
+        "reference": 2028,
+        "candidate": 1961,
+        "shared_in_group": 0,
+        "fraction": 0.0,
+        "sd": 35.81796213201308,
+        "covariance": 5104.870967741936,
+        "variance_fraction": 0.0320822451793817
+      },
+      "secondary_outside_other": {
+        "reference": 822,
+        "candidate": 956,
+        "shared_in_group": 0,
+        "fraction": 0.0,
+        "sd": 17.15289404717316,
+        "covariance": 1359.774193548387,
+        "variance_fraction": 0.008545683003876606
+      }
+    }
+  },
+  "consume": {
+    "all": {
+      "all": {
+        "reference": 119895,
+        "candidate": 120809,
+        "shared_in_group": 32480,
+        "fraction": 0.270903707410651,
+        "sd": 214.9684054054936,
+        "covariance": 46211.415322580644,
+        "variance_fraction": 1.0
+      }
+    },
+    "collection": {
+      "LongStripBarrelReadout": {
+        "reference": 16829,
+        "candidate": 16835,
+        "shared_in_group": 3383,
+        "fraction": 0.2010220452789827,
+        "sd": 77.09166621626491,
+        "covariance": 13196.052419354839,
+        "variance_fraction": 0.2855582831047105
+      },
+      "LongStripEndcapReadout": {
+        "reference": 15880,
+        "candidate": 16378,
+        "shared_in_group": 2624,
+        "fraction": 0.16523929471032744,
+        "sd": 56.48633148967359,
+        "covariance": 5328.254032258064,
+        "variance_fraction": 0.11530168455270137
+      },
+      "PixelBarrelReadout": {
+        "reference": 25766,
+        "candidate": 24861,
+        "shared_in_group": 10725,
+        "fraction": 0.4162462159434914,
+        "sd": 60.85319954744607,
+        "covariance": 6315.51814516129,
+        "variance_fraction": 0.13666575890557692
+      },
+      "PixelEndcapReadout": {
+        "reference": 14385,
+        "candidate": 14488,
+        "shared_in_group": 5088,
+        "fraction": 0.35370177267987485,
+        "sd": 35.762418889648806,
+        "covariance": 3552.905241935484,
+        "variance_fraction": 0.07688371405927055
+      },
+      "ShortStripBarrelReadout": {
+        "reference": 26672,
+        "candidate": 27393,
+        "shared_in_group": 6447,
+        "fraction": 0.24171415716856628,
+        "sd": 83.8550917433779,
+        "covariance": 9355.046370967742,
+        "variance_fraction": 0.20244016128189246
+      },
+      "ShortStripEndcapReadout": {
+        "reference": 20363,
+        "candidate": 20854,
+        "shared_in_group": 4213,
+        "fraction": 0.2068948583214654,
+        "sd": 60.57499184561872,
+        "covariance": 8463.639112903225,
+        "variance_fraction": 0.1831503980958482
+      }
+    },
+    "delay": {
+      "above_5_ns": {
+        "reference": 22636,
+        "candidate": 22932,
+        "shared_in_group": 1806,
+        "fraction": 0.07978441420745715,
+        "sd": 126.96710267344972,
+        "covariance": 20361.66129032258,
+        "variance_fraction": 0.44061972887407114
+      },
+      "through_0.5_ns": {
+        "reference": 70872,
+        "candidate": 70887,
+        "shared_in_group": 26137,
+        "fraction": 0.3687916243368326,
+        "sd": 75.62001116576006,
+        "covariance": 10141.082661290322,
+        "variance_fraction": 0.21944973099179255
+      },
+      "through_5_ns": {
+        "reference": 26387,
+        "candidate": 26990,
+        "shared_in_group": 4537,
+        "fraction": 0.17194072838897942,
+        "sd": 100.40855553285063,
+        "covariance": 15708.671370967742,
+        "variance_fraction": 0.3399305401341363
+      }
+    },
+    "owner": {
+      "generator_EM": {
+        "reference": 319,
+        "candidate": 311,
+        "shared_in_group": 120,
+        "fraction": 0.3761755485893417,
+        "sd": 2.8624374905134213,
+        "covariance": 56.79032258064516,
+        "variance_fraction": 0.0012289241128889481
+      },
+      "generator_other": {
+        "reference": 50161,
+        "candidate": 50105,
+        "shared_in_group": 23194,
+        "fraction": 0.46239110065588807,
+        "sd": 27.22309266401502,
+        "covariance": 584.4354838709677,
+        "variance_fraction": 0.012646993817248233
+      },
+      "secondary_inside_EM": {
+        "reference": 46101,
+        "candidate": 46289,
+        "shared_in_group": 6321,
+        "fraction": 0.13711199323225093,
+        "sd": 150.5981086288292,
+        "covariance": 26124.49193548387,
+        "variance_fraction": 0.5653255100091785
+      },
+      "secondary_inside_other": {
+        "reference": 20464,
+        "candidate": 20991,
+        "shared_in_group": 2771,
+        "fraction": 0.13540852228303363,
+        "sd": 123.75052541432937,
+        "covariance": 18789.01814516129,
+        "variance_fraction": 0.406588242623685
+      },
+      "secondary_outside_EM": {
+        "reference": 2028,
+        "candidate": 2230,
+        "shared_in_group": 2,
+        "fraction": 0.0009861932938856016,
+        "sd": 38.19933921063337,
+        "covariance": 856.9153225806451,
+        "variance_fraction": 0.0185433689186733
+      },
+      "secondary_outside_other": {
+        "reference": 822,
+        "candidate": 883,
+        "shared_in_group": 72,
+        "fraction": 0.08759124087591241,
+        "sd": 21.38639811173327,
+        "covariance": -200.23588709677418,
+        "variance_fraction": -0.004333039481673944
+      }
+    }
+  }
+}

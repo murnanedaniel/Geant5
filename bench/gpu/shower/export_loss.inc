@@ -8,6 +8,7 @@ template struct Read<BaseIndex,&G4VEnergyLossProcess::basedCoupleIndex>;
 template struct Read<ScaleFactor,&G4VEnergyLossProcess::fFactor>;
 template struct Read<IntegralEnergy,&G4VEnergyLossProcess::mfpKinEnergy>;
 
+#include "export_range.inc"
 struct Audit {
   Builder bank;
   std::vector<LossMaterial> materials;
@@ -63,6 +64,7 @@ struct Audit {
       }
       if (!processes[sign][0] || !processes[sign][1]) throw std::runtime_error("loss processes missing");
     }
+    if (const char* v=std::getenv("G5_EXPORT_RANGE"); v && *v) exportRanges(file+".range",processes[0][0],active);
     LossHeader h{lossMagic,int(materials.size()),int(bank.knots.size()),int(maxStep.size()),
                  lepton[0]->GetPDGMass()/CLHEP::MeV};
     if (h.mass!=exact::electronMassMeV || lepton[1]->GetPDGMass()!=lepton[0]->GetPDGMass())

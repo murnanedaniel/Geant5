@@ -1,0 +1,98 @@
+{
+  "repeat32": {
+    "code": 0,
+    "keyed_checks": 28,
+    "differences": 0,
+    "hits0_passes5": {
+      "median": 9.157138259375,
+      "low": 9.1524695875,
+      "high": 9.159552860937,
+      "max_latency": 1341.97,
+      "median_latency": 1323.065
+    },
+    "hits1_passes1": {
+      "median": 11.32288741406,
+      "low": 11.28067901562,
+      "high": 11.33157739063,
+      "max_latency": 1381.86,
+      "median_latency": 1366.885
+    },
+    "hits1_passes5": {
+      "median": 9.446155851562,
+      "low": 9.442233571875,
+      "high": 9.451978189062,
+      "max_latency": 1423.53,
+      "median_latency": 1370.6399999999999
+    },
+    "hits1_passes20": {
+      "median": 9.109597393359,
+      "low": 9.105551086328,
+      "high": 9.111253071875,
+      "max_latency": 1423.87,
+      "median_latency": 1370.47
+    },
+    "contributions": 25163807,
+    "cells": 2976590,
+    "tracks": 90861885,
+    "returns": 2223547,
+    "accepted": true,
+    "allocated": 31291670528,
+    "full_bytes": 26445535856,
+    "compact_bytes": 16601561744,
+    "saved_pct": 37.22357590181552,
+    "cache_bytes": [
+      5242880
+    ],
+    "roots": 5181324,
+    "assignment_ms": 24.9375,
+    "packing_ms": 44.692
+  },
+  "rates32": {
+    "code": 0,
+    "keyed_checks": 28,
+    "differences": 0,
+    "hits0_passes5": {
+      "median": 9.296711728125,
+      "low": 9.292926221875,
+      "high": 9.3025762375,
+      "max_latency": 1361.02,
+      "median_latency": 1340.875
+    },
+    "hits1_passes1": {
+      "median": 11.48034642969,
+      "low": 11.47059651562,
+      "high": 11.48069524219,
+      "max_latency": 1398.46,
+      "median_latency": 1384.44
+    },
+    "hits1_passes5": {
+      "median": 9.58757970625,
+      "low": 9.582650079688,
+      "high": 9.5961853125,
+      "max_latency": 1439.96,
+      "median_latency": 1388.18
+    },
+    "hits1_passes20": {
+      "median": 9.25083645,
+      "low": 9.247601960156,
+      "high": 9.252064156641,
+      "max_latency": 1437.16,
+      "median_latency": 1388.3049999999998
+    },
+    "contributions": 25163807,
+    "cells": 2976590,
+    "tracks": 90861885,
+    "returns": 2223547,
+    "accepted": true,
+    "allocated": 31291670528,
+    "full_bytes": 26445535856,
+    "compact_bytes": 16601561744,
+    "saved_pct": 37.22357590181552,
+    "cache_bytes": [
+      5242880
+    ],
+    "roots": 5181324,
+    "assignment_ms": 23.2322,
+    "packing_ms": 43.1132
+  }
+}

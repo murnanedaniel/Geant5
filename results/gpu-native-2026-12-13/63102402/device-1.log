@@ -1,0 +1,27 @@
+couples 17 regions 8 brems_MeV 1000 cut_MeV 0.001
+directed_links 50496
+audit 1 file 1 n 973614 key 0 changed 0 invalid 0 handback 3950 zeros 3373 lost 0 rest 11909 exits 142165
+audit 2 file 1 n 973614 key 0 changed 0 invalid 0 handback 3950 zeros 3373 lost 0 rest 11909 exits 142165
+audit 3 file 1 n 973614 key 0 changed 402 invalid 0 handback 3950 zeros 3373 lost 0 rest 11909 exits 142165
+audit 1 file 5 n 1048576 key 0 changed 0 invalid 0 handback 1560 zeros 3098 lost 0 rest 14188 exits 147605
+audit 2 file 5 n 1048576 key 0 changed 0 invalid 0 handback 1560 zeros 3098 lost 0 rest 14188 exits 147605
+audit 3 file 5 n 1048576 key 0 changed 560 invalid 0 handback 1560 zeros 3098 lost 0 rest 14188 exits 147605
+audit 1 file 5 n 726841 key 0 changed 0 invalid 0 handback 4200 zeros 2219 lost 0 rest 9874 exits 96266
+audit 2 file 5 n 726841 key 0 changed 0 invalid 0 handback 4200 zeros 2219 lost 0 rest 9874 exits 96266
+audit 3 file 5 n 726841 key 0 changed 154 invalid 0 handback 4200 zeros 2219 lost 0 rest 9874 exits 96266
+audit 1 file 9 n 1048576 key 0 changed 0 invalid 0 handback 5083 zeros 3594 lost 0 rest 12588 exits 157615
+audit 2 file 9 n 1048576 key 0 changed 0 invalid 0 handback 5083 zeros 3594 lost 0 rest 12588 exits 157615
+audit 3 file 9 n 1048576 key 0 changed 386 invalid 0 handback 5083 zeros 3594 lost 0 rest 12588 exits 157615
+audit 1 file 9 n 497191 key 0 changed 0 invalid 0 handback 915 zeros 1614 lost 0 rest 5852 exits 79677
+audit 2 file 9 n 497191 key 0 changed 0 invalid 0 handback 915 zeros 1614 lost 0 rest 5852 exits 79677
+audit 3 file 9 n 497191 key 0 changed 318 invalid 0 handback 915 zeros 1614 lost 0 rest 5852 exits 79677
+audit 1 file 13 n 1048576 key 0 changed 0 invalid 0 handback 9322 zeros 3784 lost 0 rest 12383 exits 166786
+audit 2 file 13 n 1048576 key 0 changed 0 invalid 0 handback 9322 zeros 3784 lost 0 rest 12383 exits 166786
+audit 3 file 13 n 1048576 key 0 changed 151 invalid 0 handback 9322 zeros 3784 lost 0 rest 12383 exits 166786
+audit 1 file 13 n 355975 key 0 changed 0 invalid 0 handback 2174 zeros 1369 lost 0 rest 4056 exits 53262
+audit 2 file 13 n 355975 key 0 changed 0 invalid 0 handback 2174 zeros 1369 lost 0 rest 4056 exits 53262
+audit 3 file 13 n 355975 key 0 changed 89 invalid 0 handback 2174 zeros 1369 lost 0 rest 4056 exits 53262
+cost 0 inputs 5699349 ms 111.461 ns 19.5567
+cost 1 inputs 5699349 ms 90.1923 ns 15.825
+cost 2 inputs 5699349 ms 60.1826 ns 10.5596
+cost 3 inputs 5699349 ms -1 ns -0.175459

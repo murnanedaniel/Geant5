@@ -10,10 +10,17 @@
 #include <vector>
 
 namespace shower::cost {
-template<class T> bool bits(const T& x,const T& y) {
+template<class T> SHOWER_HD inline bool bits(const T& x,const T& y) {
+#ifdef __CUDA_ARCH__
+  auto* a=reinterpret_cast<const unsigned char*>(&x);
+  auto* b=reinterpret_cast<const unsigned char*>(&y);
+  for (unsigned i=0;i<sizeof(T);++i) if (a[i]!=b[i]) return false;
+  return true;
+#else
   return std::memcmp(&x,&y,sizeof(T))==0;
+#endif
 }
-inline bool same(const Outcome& a,const Outcome& b) {
+SHOWER_HD inline bool same(const Outcome& a,const Outcome& b) {
   // Compare all semantic fields, excluding alignment bytes.
   const auto& x=a.next;
   const auto& y=b.next;

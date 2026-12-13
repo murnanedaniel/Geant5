@@ -1,0 +1,1170 @@
+{
+ "info": {
+  "mode": "equivalence",
+  "paired": true,
+  "threshold": 0.001,
+  "reference_events": 102400,
+  "test_events": 1024,
+  "test_produced_by": "63109497",
+  "reference_files_sha256": {
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b00/summaries_cand/run_1000.parquet": "be483ebf33c6f988cddd6c781874f503f5c7fa8e01747b1502f133c615219880",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b00/summaries_cand/run_1002.parquet": "a9632aa5b04f099991f3a9f07d257a7cb96e888b7fa2bee56711823c5f92b0ba",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b00/summaries_cand/run_1004.parquet": "18cccce9893fc78e4d82f29ab0713ce97c52ffd36453f9b254caa6911e28b41a",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b00/summaries_cand/run_1006.parquet": "49407f0465ea8cd09901a6a8b552434b2c427ae77222491b2f1827c194a68d27",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b00/summaries_cand/run_1008.parquet": "6107e4ec4bab6a103564154116f8cd2d07b1a7091c455d56dc9c80f5d9103e32",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b00/summaries_cand/run_1010.parquet": "d333675b2a18ab1d46846809aa97b6d893f5bf1ab07e9d9fc3764b22d9e42a4b",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b01/summaries_cand/run_1012.parquet": "3d007a3f6f96d4b1d4c82dbd7aa8a013784433dd9e49d0f91b7623da080f8586",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b01/summaries_cand/run_1014.parquet": "440e5e2cfd5fa19f4508903e36c6867faa1bd954d895729853ba9d85317fabef",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b01/summaries_cand/run_1016.parquet": "64c99bb80749fa2219e55a95ce20b008f8a2ad9632a4799a1059b38a32fceb59",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b01/summaries_cand/run_1018.parquet": "f0e9b7acaa2252c7c2d17955ce2393b8f3a7d79932d86c8ad745037b79c75188",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b01/summaries_cand/run_1020.parquet": "2fc783607aa1b2a36dca46dc7aee698d1a4400ff784b968aaf94c369439df2c7",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b01/summaries_cand/run_1022.parquet": "51f0021582e18a4e8a5f800440a38ecdabdcf9120a4b116f0832d2b49e4b5428",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b02/summaries_cand/run_1024.parquet": "e5b7cf0ad4155516533c8d95733a7c7e82e540f5186a295186d55772a1c543a2",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b02/summaries_cand/run_1026.parquet": "48ed226c45ea25351a9fa131d89238573fa8e9c1af56a6a658fac45a114637f5",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b02/summaries_cand/run_1028.parquet": "e2d9b2fff85eeffed54944d208ba486693997d499b19ea80fbafa9b77ba05ab5",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b02/summaries_cand/run_1030.parquet": "911872a5b465e63381e329eb3a161f6546f50559b5caba447caa52dd54846a02",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b02/summaries_cand/run_1032.parquet": "9021e79c81da6abff9c0dee7dd6feb1e8e8b5e73f583086836cd3b8dd91522c9",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b02/summaries_cand/run_1034.parquet": "c58c8c2c8c38e33ccc03e5ada69c06e55628b62a2b1d62ed4cfd43e0d2768e31",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b03/summaries_cand/run_1036.parquet": "872135673a904df6ed032e4b11073742c49769bc5c66674b526c902f4e96f530",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b03/summaries_cand/run_1038.parquet": "98be86b8ef8322af01dd4fbcc7664a7aaa63cc976d7c82b1765b458be654dfa4",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b03/summaries_cand/run_1040.parquet": "0967e4bfbdfb17f4024dd6c6a495661a26cb522433dcabddc2eeafb8ca0fe476",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b03/summaries_cand/run_1042.parquet": "37efbded91d07a31a582e155a5c7f89fd94c825a7c5ed42edc1523410c34b222",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b03/summaries_cand/run_1044.parquet": "637f89fd8b3d077e9124980bcc78ac8c03e7fb48351aff6eb4a3ecd49ed36e83",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b03/summaries_cand/run_1046.parquet": "5918497a39ea0ca5b93fa278390dc9f5e85c51a593a6b7ed6d7e7d415797ee89",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b04/summaries_cand/run_1048.parquet": "8566b9c5cd9b5de4b3a1fcaf5a1cf5979ed8322ee015685ef97ee7fac4ffbdb3",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b04/summaries_cand/run_1050.parquet": "9a07142d99d1f1f814104a4253eaa9cb0bb4a2053b1bc94f543e283477e002ad",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b04/summaries_cand/run_1052.parquet": "1fd121872abbfc1128f21627ce3c79d5415610446f14b7e1b1cde2d42812b73d",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b04/summaries_cand/run_1054.parquet": "b1a9d080a697ce1a5fbb1b94ebfb2888d7d982cefdd202c85eaa5eb0ccae2985",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b04/summaries_cand/run_1056.parquet": "d2cbc3b940301f01fb187bb17384f2cc32f0e7597c83634aeef5680af83699ac",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b04/summaries_cand/run_1058.parquet": "2b4ffbaca2f453c7520ad4f59c7db4fd1272d7071ed16d4da71130237f0d7a0a",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b05/summaries_cand/run_1060.parquet": "599b481131350d1bfe0b728d19d151ae92a2f4414a483a5745d4c123a47c09bc",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b05/summaries_cand/run_1062.parquet": "8d974a79db202739e15e2aa473fc790e25c40838cf3363da014b75051559fa6f",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b05/summaries_cand/run_1064.parquet": "f7b2668dde01d8d64bf200a4e8bc6bbc43f5ae7536fda869dcc4bd4d00291082",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b05/summaries_cand/run_1066.parquet": "da325cf1eb4bda587a0df6787f03771d74dc932a9de162720a7a26afb3bfc711",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b05/summaries_cand/run_1068.parquet": "434dee9768f28b5e20db409ad9963c1747bcb971b89486513065195789c2383c",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b05/summaries_cand/run_1070.parquet": "e995fcd3cc30154b4ada55741255153344115f1b939f314750bd3713a6a2aefe",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b06/summaries_cand/run_1072.parquet": "5c3488d0d81c4f59372443b795c39550698e9a6efe6a5759b81dffccfe93f651",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b06/summaries_cand/run_1074.parquet": "b99b706107de33332a4d37c8cdd57a8f65d950de9c4c125b33f61039573c50ee",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b06/summaries_cand/run_1076.parquet": "9b10c307d501b6692822ed7e3f6267118506d09bab4967c7362bf146e563ab40",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b06/summaries_cand/run_1078.parquet": "8b9978398eb0fd941b02bd6bd7cc20a8202ac192712b8df7aa7a0930385fa3ed",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b06/summaries_cand/run_1080.parquet": "e2226922aabbc5bc7ca64136bebb887b57a0e21e2e979a941598d1ed87c97810",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b06/summaries_cand/run_1082.parquet": "aa32637674b7307f9742a43343dfe96c7a10c30e99a709cbce4a5d877f509987",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b07/summaries_cand/run_1084.parquet": "e3631e858418f22c5485dc5cb4ddab11442d92c01e995293fb42a9346e775d5f",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b07/summaries_cand/run_1086.parquet": "32aec217a304773bbc1435f0beedbce24244fd14c29f2bbd7c8a7e14c355b7a0",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b07/summaries_cand/run_1088.parquet": "a5a34faadf8ee39554b0583843dc08dd6dc34416c17615a6ba4ca07503b177ed",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b07/summaries_cand/run_1090.parquet": "557adcb51032663c49a5aed982cb1554c02829f6f6b18c21c35a2ae03592762d",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b07/summaries_cand/run_1092.parquet": "fd3ebeaf85a5fcdcc04de05e30519bb27e1201b42aea1202aa2b823bb2a6b972",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b07/summaries_cand/run_1094.parquet": "e87ac9a15c15c54044954464ea92a312fcf1682931ce530778dbb49baefa3b0b",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b08/summaries_cand/run_1096.parquet": "251c52903dd9f2ba8c87ae02ce422cf9f52243dd8fa20eeec4b11eef7217c411",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b08/summaries_cand/run_1098.parquet": "4ee0e8c9982bdf4fe6819691141acc247654796a0df4523601e48cd4fd734d77",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b08/summaries_cand/run_1100.parquet": "5a8a3d87f5953e1bed72c0ff8d5faba5f083a83994cc053460d0035e0d06307e",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b08/summaries_cand/run_1102.parquet": "8bf5907815f093e41f37516355a61990bbe09c0c4d7ad6bf7243ba1a07c636b2",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b08/summaries_cand/run_1104.parquet": "d6f7493fa79d129645c3d38bc4ede27a90325bde6e35361573fabc737a7c9347",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b08/summaries_cand/run_1106.parquet": "cae9c9f854bbc8b268384d41fc40f14d3d2ecbeaca8c29c13e8cfe3d81c51544",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b09/summaries_cand/run_1108.parquet": "a3996477165a25f75e0ae8eaddf2e8ffc80b9de5800b49bf31982e6f4aad235a",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b09/summaries_cand/run_1110.parquet": "b5920bb73c2d5e4cc4635bbc42971c1665430b0b5de227364fbd81693bc92f7a",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b09/summaries_cand/run_1112.parquet": "85fa34268a7b38441198607c7160bb9d14a6d002be7c4adaf1f9efd5f78e103d",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b09/summaries_cand/run_1114.parquet": "0e98fa0118fac6c06f1650cf667d1214875f18eb5580ba3d26ea68c4ce728411",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b09/summaries_cand/run_1116.parquet": "a9acc3b97a5c2b67a47ca60748f1ad92881a41702387e66775d5ce8dbcbd573d",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b09/summaries_cand/run_1118.parquet": "b4db46db7a8986757d46b5c8507c146a0bc473bd3b5c2c8214caaabeb106a36f",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b10/summaries_cand/run_1120.parquet": "5089068a3425cb9c21434af89b72a33831ca50972fff1adc98d6ecad8dfd6fc1",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b10/summaries_cand/run_1122.parquet": "5eb99dbca7adaca6bb47314f222450c4ac9e2c100ec12643230eac1c578b6663",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b10/summaries_cand/run_1124.parquet": "eab35f74daa72a622ada4d58b624bec6e0c121135d22d484e6a2556930fd40cc",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b10/summaries_cand/run_1126.parquet": "c0cbffc3da945df129ff8487d00924a17802b533bdbefeb6168430cac3941f19",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b10/summaries_cand/run_1128.parquet": "ad1261b2e90623e4c7820f975d41b51b5347b25d290535dddba94974138a8041",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b10/summaries_cand/run_1130.parquet": "b77dd5bea01bf2a8892344d75d90f4d2ec1058f8209e9c4ece3f5070cc5b837c",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b11/summaries_cand/run_1132.parquet": "8f97f6daef1322fc57e8ffd7ac113ee7a571ef02992a6e418e54292093e24baf",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b11/summaries_cand/run_1134.parquet": "47fff1fbe3f7f22bea008d016a5fcd5de2059a2c3dff1e3240a165cea1b7b4d7",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b11/summaries_cand/run_1136.parquet": "9fef3208c444d730ade94ab7fb15299fffd15da957a68afa3e549240c99b5ffe",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b11/summaries_cand/run_1138.parquet": "abef24081bce0d3a7ee77bad1d213620fd2a72d6953fd9d71b5b5ca34115ebea",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b11/summaries_cand/run_1140.parquet": "9a5aa2fef0d3eb38aa2983964dbf4d3706a7174b41c3e50285fb3a140f7ef651",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b11/summaries_cand/run_1142.parquet": "ecdddf2654613c0db885004b5ffb37164378f8eb0f933a632f102993950f968c",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b12/summaries_cand/run_1144.parquet": "58a1cad957f9b04906ed570d3ee409a3294c8d4575043988abd1d7b2069aaac6",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b12/summaries_cand/run_1146.parquet": "039dc5b110feab95603509f4433178e5a7d2b74eb91a6afb361476d464be06c5",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b12/summaries_cand/run_1148.parquet": "6b556d2cc1780dff48ef668144ba418e95be6a270d12ee562fe52d8bce49121b",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b12/summaries_cand/run_1150.parquet": "a3aedecabfa900aea02ae371578818ef477c4538b753c27c8fceb2e50dab4441",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b12/summaries_cand/run_1152.parquet": "cab65d9575a4c031e7ed71b4e473bf41fbb8a27ce8cfd6c38afa2ddf6e2625c1",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b12/summaries_cand/run_1154.parquet": "ee89a6695edb1d01efcdfdd4ef7569536e813aa75c1e038bf2e3539aa79e170a",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b13/summaries_cand/run_1156.parquet": "6e240d008a3a042544996a30e3a020103edff6daf426c3d8abbc5de8eecd7c65",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/wp9/results/window/gate_final/official-drop/b13/summaries_cand/run_1158.parquet": "6311bacfc1de791abef40bfe5cbf4cad67df66329a48541bb54668c3ffd4ee11"
+  },
+  "test_files_sha256": {
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra/p3-gate-63109500/summaries/run_1032.parquet": "615bef445e0a70e87f727d83158b26c665e74621a8e7b9fda28d86e877b08145",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra/p3-gate-63109500/summaries/run_1034.parquet": "789fd8d06d4f42768c960844a071603072e5ef78ea576596aef98ceab0f6278d",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra/p3-gate-63109500/summaries/run_1036.parquet": "f6ca812f38050a5633337f066c4b30d8cb3a809e8b09d40c9d71c13834d6addd",
+   "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra/p3-gate-63109500/summaries/run_1038.parquet": "8bfbd62dc007d8b626bc97e35f52e0ed1ddfb43c62eb0204232a5e6d599c19e1"
+  },
+  "matched_events": 1024,
+  "subset_events": 1024,
+  "quantities": 66,
+  "quantities_of_the_full_list": 66,
+  "alpha": 0.05,
+  "familywise_z": 3.367847180032709,
+  "identical": 0,
+  "pass": 0,
+  "fail": 4,
+  "unresolved": 62,
+  "fail_stands_familywise": 0,
+  "resolvable": 0,
+  "pass_probability_at_least_0.9_at_zero_shift": 0,
+  "all_identical": false
+ },
+ "quantities": [
+  {
+   "quantity": "tracker_simhits",
+   "kind": "mean",
+   "reference": 3825.15625,
+   "test": 3828.6474609375,
+   "rel_diff": 0.0009126976022221314,
+   "std_err": 0.0034893680859941585,
+   "two_se": 0.006978736171988317,
+   "interval": [
+    -0.006066038569766186,
+    0.007891433774210449
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_simhit_de",
+   "kind": "mean",
+   "reference": 0.5726501967177238,
+   "test": 0.5727074509825143,
+   "rel_diff": 9.998121910844595e-05,
+   "std_err": 0.006080332412944874,
+   "two_se": 0.012160664825889749,
+   "interval": [
+    -0.012060683606781303,
+    0.012260646044998194
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_simhits_det0",
+   "kind": "mean",
+   "reference": 234.0869140625,
+   "test": 233.0849609375,
+   "rel_diff": -0.004280261154335537,
+   "std_err": 0.007599723555960362,
+   "two_se": 0.015199447111920724,
+   "interval": [
+    -0.019479708266256262,
+    0.010919185957585186
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_simhits_det1",
+   "kind": "mean",
+   "reference": 796.2568359375,
+   "test": 795.712890625,
+   "rel_diff": -0.0006831279656890701,
+   "std_err": 0.004279189944033821,
+   "two_se": 0.008558379888067642,
+   "interval": [
+    -0.009241507853756712,
+    0.007875251922378571
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_simhits_det2",
+   "kind": "mean",
+   "reference": 233.83203125,
+   "test": 238.962890625,
+   "rel_diff": 0.021942500125290254,
+   "std_err": 0.008096597649547227,
+   "two_se": 0.016193195299094455,
+   "interval": [
+    0.0057493048261957995,
+    0.038135695424384705
+   ],
+   "verdict": "fail",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_simhits_det3",
+   "kind": "mean",
+   "reference": 321.939453125,
+   "test": 321.6337890625,
+   "rel_diff": -0.0009494458027215424,
+   "std_err": 0.007431597671582335,
+   "two_se": 0.01486319534316467,
+   "interval": [
+    -0.01581264114588621,
+    0.013913749540443127
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_simhits_det4",
+   "kind": "mean",
+   "reference": 857.4443359375,
+   "test": 860.2568359375,
+   "rel_diff": 0.003280096307272133,
+   "std_err": 0.005718738717374328,
+   "two_se": 0.011437477434748655,
+   "interval": [
+    -0.008157381127476522,
+    0.014717573742020788
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_simhits_det5",
+   "kind": "mean",
+   "reference": 325.8076171875,
+   "test": 330.9931640625,
+   "rel_diff": 0.015915978023361418,
+   "std_err": 0.007889093072503676,
+   "two_se": 0.015778186145007353,
+   "interval": [
+    0.00013779187835406478,
+    0.031694164168368774
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_simhits_det6",
+   "kind": "mean",
+   "reference": 254.28125,
+   "test": 253.9013671875,
+   "rel_diff": -0.0014939474007619516,
+   "std_err": 0.008330624870993517,
+   "two_se": 0.016661249741987034,
+   "interval": [
+    -0.018155197142748984,
+    0.015167302341225082
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_simhits_det7",
+   "kind": "mean",
+   "reference": 535.3916015625,
+   "test": 530.6572265625,
+   "rel_diff": -0.00884282642122716,
+   "std_err": 0.00741739680094241,
+   "two_se": 0.01483479360188482,
+   "interval": [
+    -0.02367762002311198,
+    0.00599196718065766
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_simhits_det8",
+   "kind": "mean",
+   "reference": 266.1162109375,
+   "test": 263.4443359375,
+   "rel_diff": -0.010040256437543808,
+   "std_err": 0.00820597930243943,
+   "two_se": 0.01641195860487886,
+   "interval": [
+    -0.026452215042422667,
+    0.006371702167335052
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_hits",
+   "kind": "mean",
+   "reference": 3645.1298828125,
+   "test": 3649.2080078125,
+   "rel_diff": 0.0011187872945842498,
+   "std_err": 0.0034596775052293492,
+   "two_se": 0.0069193550104586984,
+   "interval": [
+    -0.005800567715874449,
+    0.008038142305042947
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_hit_channels",
+   "kind": "mean",
+   "reference": 16535.4453125,
+   "test": 16474.5078125,
+   "rel_diff": -0.003685265128840176,
+   "std_err": 0.004820235131176453,
+   "two_se": 0.009640470262352907,
+   "interval": [
+    -0.013325735391193083,
+    0.00595520513351273
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_hits_det0",
+   "kind": "mean",
+   "reference": 230.236328125,
+   "test": 229.1640625,
+   "rel_diff": -0.004657239080089242,
+   "std_err": 0.007575642278626126,
+   "two_se": 0.015151284557252252,
+   "interval": [
+    -0.019808523637341494,
+    0.010494045477163011
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_hits_det1",
+   "kind": "mean",
+   "reference": 774.8857421875,
+   "test": 774.7255859375,
+   "rel_diff": -0.00020668369706723394,
+   "std_err": 0.004209358821851221,
+   "two_se": 0.008418717643702441,
+   "interval": [
+    -0.008625401340769676,
+    0.008212033946635207
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_hits_det2",
+   "kind": "mean",
+   "reference": 229.87109375,
+   "test": 234.779296875,
+   "rel_diff": 0.021351980559756657,
+   "std_err": 0.008001665674957538,
+   "two_se": 0.016003331349915075,
+   "interval": [
+    0.005348649209841582,
+    0.03735531190967173
+   ],
+   "verdict": "fail",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_hits_det3",
+   "kind": "mean",
+   "reference": 309.87890625,
+   "test": 309.69921875,
+   "rel_diff": -0.0005798636059952854,
+   "std_err": 0.0073951921763035795,
+   "two_se": 0.014790384352607159,
+   "interval": [
+    -0.015370247958602444,
+    0.014210520746611874
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_hits_det4",
+   "kind": "mean",
+   "reference": 814.7841796875,
+   "test": 817.337890625,
+   "rel_diff": 0.0031342176261687396,
+   "std_err": 0.00567914631462687,
+   "two_se": 0.01135829262925374,
+   "interval": [
+    -0.008224075003085,
+    0.01449251025542248
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_hits_det5",
+   "kind": "mean",
+   "reference": 313.4267578125,
+   "test": 317.8095703125,
+   "rel_diff": 0.013983530093566267,
+   "std_err": 0.007866242761627626,
+   "two_se": 0.015732485523255253,
+   "interval": [
+    -0.0017489554296889857,
+    0.02971601561682152
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_hits_det6",
+   "kind": "mean",
+   "reference": 237.30078125,
+   "test": 237.078125,
+   "rel_diff": -0.0009382870499925924,
+   "std_err": 0.008259501863812123,
+   "two_se": 0.016519003727624246,
+   "interval": [
+    -0.01745729077761684,
+    0.015580716677631654
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_hits_det7",
+   "kind": "mean",
+   "reference": 486.2412109375,
+   "test": 482.8525390625,
+   "rel_diff": -0.0069691169707036,
+   "std_err": 0.007298222716090898,
+   "two_se": 0.014596445432181797,
+   "interval": [
+    -0.021565562402885395,
+    0.007627328461478197
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracker_hits_det8",
+   "kind": "mean",
+   "reference": 248.5048828125,
+   "test": 245.76171875,
+   "rel_diff": -0.011038672687046358,
+   "std_err": 0.008156881267607656,
+   "two_se": 0.016313762535215312,
+   "interval": [
+    -0.02735243522226167,
+    0.005275089848168954
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracks",
+   "kind": "mean",
+   "reference": 63.46875,
+   "test": 63.4287109375,
+   "rel_diff": -0.000630846873461349,
+   "std_err": 0.0018058836704088449,
+   "two_se": 0.0036117673408176897,
+   "interval": [
+    -0.0042426142142790385,
+    0.002980920467356341
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracks_hits",
+   "kind": "mean",
+   "reference": 818.4404296875,
+   "test": 817.4736328125,
+   "rel_diff": -0.0011812672491865364,
+   "std_err": 0.0018747337288858362,
+   "two_se": 0.0037494674577716724,
+   "interval": [
+    -0.004930734706958209,
+    0.002568200208585136
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracks_matched",
+   "kind": "mean",
+   "reference": 62.8427734375,
+   "test": 62.802734375,
+   "rel_diff": -0.0006371307361190969,
+   "std_err": 0.0018745683762043087,
+   "two_se": 0.0037491367524086173,
+   "interval": [
+    -0.004386267488527714,
+    0.0031120060162895206
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "tracks_matched_prompt",
+   "kind": "mean",
+   "reference": 52.04296875,
+   "test": 51.9306640625,
+   "rel_diff": -0.0021579223898521354,
+   "std_err": 0.001838741041590166,
+   "two_se": 0.003677482083180332,
+   "interval": [
+    -0.005835404473032468,
+    0.0015195596933281967
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "truth_tracks",
+   "kind": "mean",
+   "reference": 51.3642578125,
+   "test": 51.3310546875,
+   "rel_diff": -0.0006464247010285757,
+   "std_err": 0.0015437388184019313,
+   "two_se": 0.0030874776368038626,
+   "interval": [
+    -0.003733902337832438,
+    0.002441052935775287
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "truth_tracks_hits",
+   "kind": "mean",
+   "reference": 680.7978515625,
+   "test": 680.671875,
+   "rel_diff": -0.00018504253826722724,
+   "std_err": 0.0016723089269058886,
+   "two_se": 0.003344617853811777,
+   "interval": [
+    -0.0035296603920790042,
+    0.00315957531554455
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "particles",
+   "kind": "mean",
+   "reference": 6759.4951171875,
+   "test": 6684.0966796875,
+   "rel_diff": -0.011154448104901049,
+   "std_err": 0.004163830883549498,
+   "two_se": 0.008327661767098996,
+   "interval": [
+    -0.019482109872000046,
+    -0.0028267863378020532
+   ],
+   "verdict": "fail",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_cells",
+   "kind": "mean",
+   "reference": 31309.4033203125,
+   "test": 31390.8818359375,
+   "rel_diff": 0.002602365646877066,
+   "std_err": 0.002291868620359747,
+   "two_se": 0.004583737240719494,
+   "interval": [
+    -0.001981371593842428,
+    0.00718610288759656
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_energy",
+   "kind": "mean",
+   "reference": 999.0890024643936,
+   "test": 999.3900579154531,
+   "rel_diff": 0.0003013299619121893,
+   "std_err": 0.0018746936748649645,
+   "two_se": 0.003749387349729929,
+   "interval": [
+    -0.0034480573878177398,
+    0.004050717311642118
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_energy_det9",
+   "kind": "mean",
+   "reference": 192.30781259320543,
+   "test": 192.39493902507093,
+   "rel_diff": 0.000453057162320288,
+   "std_err": 0.007499274246809978,
+   "two_se": 0.014998548493619956,
+   "interval": [
+    -0.014545491331299669,
+    0.015451605655940243
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_energy_det10",
+   "kind": "mean",
+   "reference": 371.4103016756643,
+   "test": 371.4027664018921,
+   "rel_diff": -2.028827347597817e-05,
+   "std_err": 0.003355933597323435,
+   "two_se": 0.00671186719464687,
+   "interval": [
+    -0.006732155468122848,
+    0.006691578921170891
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_energy_det11",
+   "kind": "mean",
+   "reference": 200.5696482705947,
+   "test": 200.50729421318908,
+   "rel_diff": -0.00031088481205044565,
+   "std_err": 0.007971120601249616,
+   "two_se": 0.015942241202499232,
+   "interval": [
+    -0.016253126014549677,
+    0.015631356390448787
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_energy_det12",
+   "kind": "mean",
+   "reference": 86.95862481136373,
+   "test": 87.17005099333801,
+   "rel_diff": 0.0024313422898868792,
+   "std_err": 0.007633194939645425,
+   "two_se": 0.01526638987929085,
+   "interval": [
+    -0.01283504758940397,
+    0.017697732169177728
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_energy_det13",
+   "kind": "mean",
+   "reference": 57.2259050317507,
+   "test": 57.58443755967255,
+   "rel_diff": 0.006265213765040979,
+   "std_err": 0.009309348978193398,
+   "two_se": 0.018618697956386796,
+   "interval": [
+    -0.012353484191345817,
+    0.024883911721427773
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_energy_det14",
+   "kind": "mean",
+   "reference": 90.61671008181474,
+   "test": 90.33056972229042,
+   "rel_diff": -0.0031576997141694748,
+   "std_err": 0.0075766385136750115,
+   "two_se": 0.015153277027350023,
+   "interval": [
+    -0.018310976741519498,
+    0.011995577313180548
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_cells_det9",
+   "kind": "mean",
+   "reference": 7080.8642578125,
+   "test": 7093.470703125,
+   "rel_diff": 0.0017803540434475895,
+   "std_err": 0.005852731522738904,
+   "two_se": 0.011705463045477808,
+   "interval": [
+    -0.00992510900203022,
+    0.013485817088925397
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_cells_det10",
+   "kind": "mean",
+   "reference": 14334.5341796875,
+   "test": 14368.4462890625,
+   "rel_diff": 0.002365762915620555,
+   "std_err": 0.0028756851396730602,
+   "two_se": 0.0057513702793461205,
+   "interval": [
+    -0.0033856073637255654,
+    0.008117133194966675
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_cells_det11",
+   "kind": "mean",
+   "reference": 7259.83984375,
+   "test": 7278.197265625,
+   "rel_diff": 0.002528626287920651,
+   "std_err": 0.006134208471950956,
+   "two_se": 0.012268416943901912,
+   "interval": [
+    -0.00973979065598126,
+    0.014797043231822564
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_cells_det12",
+   "kind": "mean",
+   "reference": 960.662109375,
+   "test": 966.6064453125,
+   "rel_diff": 0.006187748928046452,
+   "std_err": 0.006045491536772635,
+   "two_se": 0.01209098307354527,
+   "interval": [
+    -0.005903234145498818,
+    0.018278732001591722
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_cells_det13",
+   "kind": "mean",
+   "reference": 684.87890625,
+   "test": 686.6123046875,
+   "rel_diff": 0.0025309560882683414,
+   "std_err": 0.007201529580730112,
+   "two_se": 0.014403059161460225,
+   "interval": [
+    -0.011872103073191883,
+    0.016934015249728568
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_cells_det14",
+   "kind": "mean",
+   "reference": 988.6240234375,
+   "test": 997.548828125,
+   "rel_diff": 0.009027501331060077,
+   "std_err": 0.0061366878628713265,
+   "two_se": 0.012273375725742653,
+   "interval": [
+    -0.003245874394682576,
+    0.021300877056802732
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_clusters",
+   "kind": "mean",
+   "reference": 269.8203125,
+   "test": 270.419921875,
+   "rel_diff": 0.002222254393838492,
+   "std_err": 0.002871014392395135,
+   "two_se": 0.00574202878479027,
+   "interval": [
+    -0.0035197743909517777,
+    0.007964283178628762
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "calo_cluster_energy",
+   "kind": "mean",
+   "reference": 1334.460531370809,
+   "test": 1336.7325963539333,
+   "rel_diff": 0.001702609353901599,
+   "std_err": 0.0014576784320231248,
+   "two_se": 0.0029153568640462495,
+   "interval": [
+    -0.0012127475101446506,
+    0.004617966217947848
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "pfos",
+   "kind": "mean",
+   "reference": 272.421875,
+   "test": 273.087890625,
+   "rel_diff": 0.002444794952681388,
+   "std_err": 0.0028447001681966002,
+   "two_se": 0.0056894003363932005,
+   "interval": [
+    -0.0032446053837118126,
+    0.008134195289074587
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "pfo_energy",
+   "kind": "mean",
+   "reference": 1362.3986626835358,
+   "test": 1367.0524031779205,
+   "rel_diff": 0.003415843410487613,
+   "std_err": 0.0023734832533105236,
+   "two_se": 0.004746966506621047,
+   "interval": [
+    -0.0013311230961334341,
+    0.00816280991710866
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "pfos_charged",
+   "kind": "mean",
+   "reference": 63.134765625,
+   "test": 63.1201171875,
+   "rel_diff": -0.0002320185614849188,
+   "std_err": 0.0018365444353991927,
+   "two_se": 0.0036730888707983854,
+   "interval": [
+    -0.0039051074322833043,
+    0.0034410703093134664
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "pfo_energy_charged",
+   "kind": "mean",
+   "reference": 649.2951953428565,
+   "test": 655.4277280396782,
+   "rel_diff": 0.009444906940337791,
+   "std_err": 0.00543062379444049,
+   "two_se": 0.01086124758888098,
+   "interval": [
+    -0.0014163406485431882,
+    0.020306154529218773
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "pfos_photon",
+   "kind": "mean",
+   "reference": 136.3935546875,
+   "test": 136.3896484375,
+   "rel_diff": -2.863954978627736e-05,
+   "std_err": 0.004179283657465565,
+   "two_se": 0.00835856731493113,
+   "interval": [
+    -0.008387206864717408,
+    0.008329927765144853
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "pfo_energy_photon",
+   "kind": "mean",
+   "reference": 353.2122243899612,
+   "test": 347.9098779318447,
+   "rel_diff": -0.015011786376517091,
+   "std_err": 0.006786912452823136,
+   "two_se": 0.013573824905646271,
+   "interval": [
+    -0.028585611282163362,
+    -0.0014379614708708195
+   ],
+   "verdict": "fail",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "pfos_neutral_hadron",
+   "kind": "mean",
+   "reference": 72.8935546875,
+   "test": 73.578125,
+   "rel_diff": 0.00939136958589553,
+   "std_err": 0.005362873626197339,
+   "two_se": 0.010725747252394679,
+   "interval": [
+    -0.0013343776664991487,
+    0.02011711683829021
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "pfo_energy_neutral_hadron",
+   "kind": "mean",
+   "reference": 359.89124295071815,
+   "test": 363.71479720639763,
+   "rel_diff": 0.010624193643419834,
+   "std_err": 0.00715328969741078,
+   "two_se": 0.01430657939482156,
+   "interval": [
+    -0.003682385751401727,
+    0.024930773038241393
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "hits_per_track",
+   "kind": "ratio",
+   "reference": 12.895171713441654,
+   "test": 12.888069467752613,
+   "rel_diff": -0.000550767825886115,
+   "std_err": 0.000796850675513557,
+   "two_se": 0.001593701351027114,
+   "interval": [
+    -0.002144469176913229,
+    0.001042933525140999
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "matched_fraction",
+   "kind": "ratio",
+   "reference": 0.9901372476612507,
+   "test": 0.9901310218472387,
+   "rel_diff": -6.287829315280226e-06,
+   "std_err": 0.0005434164220710148,
+   "two_se": 0.0010868328441420295,
+   "interval": [
+    -0.0010931206734573098,
+    0.0010805450148267492
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "res_abs_d0",
+   "kind": "ratio",
+   "reference": 0.043770692714714475,
+   "test": 0.04406333289312341,
+   "rel_diff": 0.00668575615917908,
+   "std_err": 0.008313289857807766,
+   "two_se": 0.01662657971561553,
+   "interval": [
+    -0.00994082355643645,
+    0.023312335874794612
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "res_abs_z0",
+   "kind": "ratio",
+   "reference": 0.13015405623600373,
+   "test": 0.12883777132773752,
+   "rel_diff": -0.010113283798696526,
+   "std_err": 0.01073484794754545,
+   "two_se": 0.0214696958950909,
+   "interval": [
+    -0.03158297969378743,
+    0.011356412096394375
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "res_abs_phi",
+   "kind": "ratio",
+   "reference": 0.0015991548793201783,
+   "test": 0.0016133051279839234,
+   "rel_diff": 0.008848579238153926,
+   "std_err": 0.006938096809417605,
+   "two_se": 0.01387619361883521,
+   "interval": [
+    -0.005027614380681285,
+    0.022724772856989137
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "res_abs_theta",
+   "kind": "ratio",
+   "reference": 0.0005320713435243268,
+   "test": 0.0005369280171911521,
+   "rel_diff": 0.00912786175375617,
+   "std_err": 0.008758853420688417,
+   "two_se": 0.017517706841376834,
+   "interval": [
+    -0.008389845087620664,
+    0.026645568595133003
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "res_abs_qop_rel",
+   "kind": "ratio",
+   "reference": 0.011226108521711662,
+   "test": 0.011251147656988678,
+   "rel_diff": 0.0022304376648942755,
+   "std_err": 0.014794555610774295,
+   "two_se": 0.02958911122154859,
+   "interval": [
+    -0.027358673556654313,
+    0.03181954888644287
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "energy_per_pfo",
+   "kind": "ratio",
+   "reference": 5.0010619106249665,
+   "test": 5.005906340443104,
+   "rel_diff": 0.0009686802332611848,
+   "std_err": 0.0033870339119718177,
+   "two_se": 0.0067740678239436355,
+   "interval": [
+    -0.00580538759068245,
+    0.0077427480572048206
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "bias_d0",
+   "kind": "bias / mean abs residual",
+   "reference": -0.0004986845715896542,
+   "test": -0.000334505612328645,
+   "rel_diff": 0.0037508878447751145,
+   "std_err": 0.011138217321363107,
+   "two_se": 0.022276434642726214,
+   "interval": [
+    -0.018525546797951098,
+    0.02602732248750133
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "bias_z0",
+   "kind": "bias / mean abs residual",
+   "reference": 0.0007282342912886072,
+   "test": -0.0012868342888676288,
+   "rel_diff": -0.015482180413204977,
+   "std_err": 0.01487846131106276,
+   "two_se": 0.02975692262212552,
+   "interval": [
+    -0.0452391030353305,
+    0.014274742208920542
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "bias_phi",
+   "kind": "bias / mean abs residual",
+   "reference": 2.2344835697954914e-05,
+   "test": 3.430174687976896e-05,
+   "rel_diff": 0.007477018853168921,
+   "std_err": 0.008539101405624715,
+   "two_se": 0.01707820281124943,
+   "interval": [
+    -0.009601183958080508,
+    0.02455522166441835
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "bias_theta",
+   "kind": "bias / mean abs residual",
+   "reference": 8.803516280406371e-07,
+   "test": -4.813266317649009e-07,
+   "rel_diff": -0.0025592024009150212,
+   "std_err": 0.010840538162141465,
+   "two_se": 0.02168107632428293,
+   "interval": [
+    -0.02424027872519795,
+    0.01912187392336791
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  },
+  {
+   "quantity": "bias_qop_rel",
+   "kind": "bias / mean abs residual",
+   "reference": 0.0022369117659456613,
+   "test": 0.0022463533328158213,
+   "rel_diff": 0.0008410364866774339,
+   "std_err": 0.015418177723786574,
+   "two_se": 0.030836355447573148,
+   "interval": [
+    -0.029995318960895714,
+    0.03167739193425058
+   ],
+   "verdict": "unresolved",
+   "fail_stands_familywise": false,
+   "pass_probability_at_zero_shift": 0.0
+  }
+ ]
+}

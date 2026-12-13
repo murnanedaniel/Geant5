@@ -1,0 +1,38 @@
+{
+  "identity_native": {
+    "prepare_s": 0.8234892689999924,
+    "changed_slots": 0,
+    "first_score": 1323775.9375,
+    "first_count": 193.90625,
+    "last_score": 1229504.3125,
+    "last_count": 184.5625
+  },
+  "energy_native": {
+    "prepare_s": 0.816681152000001,
+    "changed_slots": 128,
+    "first_score": 2172606.1875,
+    "first_count": 234.84375,
+    "last_score": 786502.78125,
+    "last_count": 145.78125
+  },
+  "identity_external": {
+    "prepare_s": 0.8473301449998871,
+    "changed_slots": 0,
+    "first_score": 1323775.9375,
+    "first_count": 193.90625,
+    "last_score": 1229504.3125,
+    "last_count": 184.5625
+  },
+  "energy_external": {
+    "prepare_s": 0.8268478810000488,
+    "changed_slots": 128,
+    "first_score": 2172606.1875,
+    "first_count": 234.84375,
+    "last_score": 786502.78125,
+    "last_count": 145.78125
+  },
+  "events": 128,
+  "rank": 3,
+  "collections": 37,
+  "generator_sha256": "029005a26c1c8fddcd39bfac90cd46a0f5142c1dd893b5b2a0d9c6cf053ff755"
+}

@@ -1,0 +1,1442 @@
+[
+ {
+  "event": 0,
+  "primary": 288151,
+  "spill": 0,
+  "resumes": 103897,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 21197531,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 45184,
+    "claims": 219793,
+    "redirects": 23173,
+    "misses": 0,
+    "draws": 3004997,
+    "local": 0
+   },
+   {
+    "turns": 76950,
+    "claims": 606481,
+    "redirects": 87853,
+    "misses": 0,
+    "draws": 9181300,
+    "local": 0
+   },
+   {
+    "turns": 259996,
+    "claims": 708061,
+    "redirects": 238775,
+    "misses": 0,
+    "draws": 7923507,
+    "local": 0
+   },
+   {
+    "turns": 741245,
+    "claims": 94862,
+    "redirects": 545,
+    "misses": 0,
+    "draws": 799576,
+    "local": 0
+   }
+  ]
+ },
+ {
+  "event": 1,
+  "primary": 313840,
+  "spill": 0,
+  "resumes": 31041,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 12090726,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 38396,
+    "claims": 186413,
+    "redirects": 16442,
+    "misses": 0,
+    "draws": 2510447,
+    "local": 0
+   },
+   {
+    "turns": 66232,
+    "claims": 522232,
+    "redirects": 65167,
+    "misses": 0,
+    "draws": 7905648,
+    "local": 0
+   },
+   {
+    "turns": 32666,
+    "claims": 56498,
+    "redirects": 1512,
+    "misses": 0,
+    "draws": 459288,
+    "local": 0
+   },
+   {
+    "turns": 511867,
+    "claims": 100114,
+    "redirects": 593,
+    "misses": 0,
+    "draws": 901503,
+    "local": 0
+   }
+  ]
+ },
+ {
+  "event": 2,
+  "primary": 486615,
+  "spill": 18294,
+  "resumes": 75064,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 26791881,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 80825,
+    "claims": 356203,
+    "redirects": 60383,
+    "misses": 0,
+    "draws": 4751469,
+    "local": 0
+   },
+   {
+    "turns": 143179,
+    "claims": 1139896,
+    "redirects": 310883,
+    "misses": 0,
+    "draws": 17264190,
+    "local": 0
+   },
+   {
+    "turns": 64449,
+    "claims": 120843,
+    "redirects": 6951,
+    "misses": 0,
+    "draws": 1071503,
+    "local": 0
+   },
+   {
+    "turns": 1030625,
+    "claims": 300769,
+    "redirects": 5355,
+    "misses": 0,
+    "draws": 3218104,
+    "local": 0
+   }
+  ]
+ },
+ {
+  "event": 3,
+  "primary": 578812,
+  "spill": 0,
+  "resumes": 27116,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 13613544,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 53103,
+    "claims": 238838,
+    "redirects": 27050,
+    "misses": 0,
+    "draws": 3193717,
+    "local": 0
+   },
+   {
+    "turns": 65713,
+    "claims": 535195,
+    "redirects": 68156,
+    "misses": 0,
+    "draws": 8112738,
+    "local": 0
+   },
+   {
+    "turns": 28113,
+    "claims": 59043,
+    "redirects": 1748,
+    "misses": 0,
+    "draws": 577459,
+    "local": 0
+   },
+   {
+    "turns": 424777,
+    "claims": 115919,
+    "redirects": 768,
+    "misses": 0,
+    "draws": 1150818,
+    "local": 0
+   }
+  ]
+ },
+ {
+  "event": 4,
+  "primary": 577348,
+  "spill": 0,
+  "resumes": 31051,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 13848831,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 44916,
+    "claims": 217378,
+    "redirects": 22615,
+    "misses": 0,
+    "draws": 2948955,
+    "local": 0
+   },
+   {
+    "turns": 68639,
+    "claims": 548103,
+    "redirects": 71248,
+    "misses": 0,
+    "draws": 8301183,
+    "local": 0
+   },
+   {
+    "turns": 28773,
+    "claims": 52279,
+    "redirects": 1354,
+    "misses": 0,
+    "draws": 452886,
+    "local": 0
+   },
+   {
+    "turns": 474059,
+    "claims": 147202,
+    "redirects": 1283,
+    "misses": 0,
+    "draws": 1568459,
+    "local": 0
+   }
+  ]
+ },
+ {
+  "event": 5,
+  "primary": 166778,
+  "spill": 0,
+  "resumes": 83983,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 16802699,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 67390,
+    "claims": 298602,
+    "redirects": 42449,
+    "misses": 0,
+    "draws": 3999661,
+    "local": 0
+   },
+   {
+    "turns": 70119,
+    "claims": 544309,
+    "redirects": 70699,
+    "misses": 0,
+    "draws": 8231125,
+    "local": 0
+   },
+   {
+    "turns": 124714,
+    "claims": 276588,
+    "redirects": 36114,
+    "misses": 0,
+    "draws": 2753736,
+    "local": 0
+   },
+   {
+    "turns": 647078,
+    "claims": 150104,
+    "redirects": 1322,
+    "misses": 0,
+    "draws": 1651399,
+    "local": 0
+   }
+  ]
+ },
+ {
+  "event": 6,
+  "primary": 298899,
+  "spill": 0,
+  "resumes": 33558,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 11780972,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 37681,
+    "claims": 169854,
+    "redirects": 13780,
+    "misses": 0,
+    "draws": 2273369,
+    "local": 0
+   },
+   {
+    "turns": 52830,
+    "claims": 438306,
+    "redirects": 45936,
+    "misses": 0,
+    "draws": 6652507,
+    "local": 0
+   },
+   {
+    "turns": 42377,
+    "claims": 93008,
+    "redirects": 4111,
+    "misses": 0,
+    "draws": 926892,
+    "local": 0
+   },
+   {
+    "turns": 401163,
+    "claims": 141899,
+    "redirects": 1226,
+    "misses": 0,
+    "draws": 1629305,
+    "local": 0
+   }
+  ]
+ },
+ {
+  "event": 7,
+  "primary": 476473,
+  "spill": 2612,
+  "resumes": 49771,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 22245820,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 54717,
+    "claims": 239398,
+    "redirects": 27197,
+    "misses": 0,
+    "draws": 3181555,
+    "local": 0
+   },
+   {
+    "turns": 74897,
+    "claims": 643027,
+    "redirects": 98143,
+    "misses": 0,
+    "draws": 9775341,
+    "local": 0
+   },
+   {
+    "turns": 206164,
+    "claims": 620810,
+    "redirects": 183835,
+    "misses": 0,
+    "draws": 7252282,
+    "local": 0
+   },
+   {
+    "turns": 464334,
+    "claims": 149170,
+    "redirects": 1277,
+    "misses": 0,
+    "draws": 1560169,
+    "local": 0
+   }
+  ]
+ },
+ {
+  "event": 8,
+  "primary": 305324,
+  "spill": 0,
+  "resumes": 27693,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 10882965,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 28911,
+    "claims": 139882,
+    "redirects": 9396,
+    "misses": 0,
+    "draws": 1898087,
+    "local": 0
+   },
+   {
+    "turns": 56692,
+    "claims": 475177,
+    "redirects": 54024,
+    "misses": 0,
+    "draws": 7212718,
+    "local": 0
+   },
+   {
+    "turns": 24983,
+    "claims": 44577,
+    "redirects": 902,
+    "misses": 0,
+    "draws": 376392,
+    "local": 0
+   },
+   {
+    "turns": 355157,
+    "claims": 106329,
+    "redirects": 706,
+    "misses": 0,
+    "draws": 1090444,
+    "local": 0
+   }
+  ]
+ },
+ {
+  "event": 9,
+  "primary": 205411,
+  "spill": 2201,
+  "resumes": 17925,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 8090680,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 27455,
+    "claims": 124132,
+    "redirects": 7365,
+    "misses": 0,
+    "draws": 1663203,
+    "local": 0
+   },
+   {
+    "turns": 36626,
+    "claims": 302288,
+    "redirects": 21684,
+    "misses": 0,
+    "draws": 4583812,
+    "local": 0
+   },
+   {
+    "turns": 16875,
+    "claims": 38375,
+    "redirects": 707,
+    "misses": 0,
+    "draws": 394868,
+    "local": 0
+   },
+   {
+    "turns": 294898,
+    "claims": 106326,
+    "redirects": 705,
+    "misses": 0,
+    "draws": 1243386,
+    "local": 0
+   }
+  ]
+ },
+ {
+  "event": 10,
+  "primary": 348121,
+  "spill": 18218,
+  "resumes": 32615,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 13968389,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 37496,
+    "claims": 189463,
+    "redirects": 17086,
+    "misses": 0,
+    "draws": 2583370,
+    "local": 0
+   },
+   {
+    "turns": 68428,
+    "claims": 557834,
+    "redirects": 74466,
+    "misses": 0,
+    "draws": 8456920,
+    "local": 0
+   },
+   {
+    "turns": 54234,
+    "claims": 123362,
+    "redirects": 7250,
+    "misses": 0,
+    "draws": 1251810,
+    "local": 0
+   },
+   {
+    "turns": 442415,
+    "claims": 130153,
+    "redirects": 1047,
+    "misses": 0,
+    "draws": 1328168,
+    "local": 0
+   }
+  ]
+ },
+ {
+  "event": 11,
+  "primary": 406950,
+  "spill": 4731,
+  "resumes": 55437,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 17988243,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 45591,
+    "claims": 213067,
+    "redirects": 21687,
+    "misses": 0,
+    "draws": 2865175,
+    "local": 0
+   },
+   {
+    "turns": 77253,
+    "claims": 627991,
+    "redirects": 93895,
+    "misses": 0,
+    "draws": 9518294,
+    "local": 0
+   },
+   {
+    "turns": 60098,
+    "claims": 141391,
+    "redirects": 9553,
+    "misses": 0,
+    "draws": 1468619,
+    "local": 0
+   },
+   {
+    "turns": 574477,
+    "claims": 303203,
+    "redirects": 5510,
+    "misses": 0,
+    "draws": 3729205,
+    "local": 0
+   }
+  ]
+ },
+ {
+  "event": 12,
+  "primary": 399179,
+  "spill": 2164,
+  "resumes": 61383,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 17749297,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 46240,
+    "claims": 223420,
+    "redirects": 23818,
+    "misses": 0,
+    "draws": 3019481,
+    "local": 0
+   },
+   {
+    "turns": 90752,
+    "claims": 741494,
+    "redirects": 130995,
+    "misses": 0,
+    "draws": 11246066,
+    "local": 0
+   },
+   {
+    "turns": 78708,
+    "claims": 167029,
+    "redirects": 13222,
+    "misses": 0,
+    "draws": 1616151,
+    "local": 0
+   },
+   {
+    "turns": 605731,
+    "claims": 150388,
+    "redirects": 1395,
+    "misses": 0,
+    "draws": 1468420,
+    "local": 0
+   }
+  ]
+ },
+ {
+  "event": 13,
+  "primary": 482550,
+  "spill": 3958,
+  "resumes": 35650,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 13737756,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 31705,
+    "claims": 158348,
+    "redirects": 11932,
+    "misses": 0,
+    "draws": 2157976,
+    "local": 0
+   },
+   {
+    "turns": 77827,
+    "claims": 593039,
+    "redirects": 84002,
+    "misses": 0,
+    "draws": 8959934,
+    "local": 0
+   },
+   {
+    "turns": 43477,
+    "claims": 88092,
+    "redirects": 3731,
+    "misses": 0,
+    "draws": 821287,
+    "local": 0
+   },
+   {
+    "turns": 558998,
+    "claims": 133165,
+    "redirects": 1072,
+    "misses": 0,
+    "draws": 1316009,
+    "local": 0
+   }
+  ]
+ },
+ {
+  "event": 14,
+  "primary": 504606,
+  "spill": 8514,
+  "resumes": 35424,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 15648717,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 47242,
+    "claims": 214162,
+    "redirects": 21965,
+    "misses": 0,
+    "draws": 2864431,
+    "local": 0
+   },
+   {
+    "turns": 82673,
+    "claims": 677337,
+    "redirects": 109339,
+    "misses": 0,
+    "draws": 10271095,
+    "local": 0
+   },
+   {
+    "turns": 36988,
+    "claims": 63534,
+    "redirects": 1918,
+    "misses": 0,
+    "draws": 518942,
+    "local": 0
+   },
+   {
+    "turns": 515002,
+    "claims": 147931,
+    "redirects": 1366,
+    "misses": 0,
+    "draws": 1489643,
+    "local": 0
+   }
+  ]
+ },
+ {
+  "event": 15,
+  "primary": 260762,
+  "spill": 1400,
+  "resumes": 17394,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 8964758,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 26139,
+    "claims": 121107,
+    "redirects": 7004,
+    "misses": 0,
+    "draws": 1627072,
+    "local": 0
+   },
+   {
+    "turns": 46021,
+    "claims": 376314,
+    "redirects": 33418,
+    "misses": 0,
+    "draws": 5708497,
+    "local": 0
+   },
+   {
+    "turns": 24985,
+    "claims": 46455,
+    "redirects": 1002,
+    "misses": 0,
+    "draws": 410016,
+    "local": 0
+   },
+   {
+    "turns": 303716,
+    "claims": 91204,
+    "redirects": 462,
+    "misses": 0,
+    "draws": 958411,
+    "local": 0
+   }
+  ]
+ },
+ {
+  "event": 16,
+  "primary": 384509,
+  "spill": 0,
+  "resumes": 34510,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 11580945,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 46780,
+    "claims": 206711,
+    "redirects": 20197,
+    "misses": 0,
+    "draws": 2745802,
+    "local": 0
+   },
+   {
+    "turns": 53326,
+    "claims": 427079,
+    "redirects": 43376,
+    "misses": 0,
+    "draws": 6467433,
+    "local": 0
+   },
+   {
+    "turns": 47001,
+    "claims": 102279,
+    "redirects": 4907,
+    "misses": 0,
+    "draws": 1009668,
+    "local": 0
+   },
+   {
+    "turns": 362871,
+    "claims": 95976,
+    "redirects": 564,
+    "misses": 0,
+    "draws": 973533,
+    "local": 0
+   }
+  ]
+ },
+ {
+  "event": 17,
+  "primary": 255072,
+  "spill": 2459,
+  "resumes": 19934,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 10177947,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 23733,
+    "claims": 104333,
+    "redirects": 5290,
+    "misses": 0,
+    "draws": 1388072,
+    "local": 0
+   },
+   {
+    "turns": 58146,
+    "claims": 425192,
+    "redirects": 43264,
+    "misses": 0,
+    "draws": 6411042,
+    "local": 0
+   },
+   {
+    "turns": 35635,
+    "claims": 86677,
+    "redirects": 3606,
+    "misses": 0,
+    "draws": 911273,
+    "local": 0
+   },
+   {
+    "turns": 528135,
+    "claims": 113629,
+    "redirects": 803,
+    "misses": 0,
+    "draws": 1212488,
+    "local": 0
+   }
+  ]
+ },
+ {
+  "event": 18,
+  "primary": 284329,
+  "spill": 0,
+  "resumes": 71615,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 13404355,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 38476,
+    "claims": 168230,
+    "redirects": 13408,
+    "misses": 0,
+    "draws": 2240790,
+    "local": 0
+   },
+   {
+    "turns": 63226,
+    "claims": 485834,
+    "redirects": 56508,
+    "misses": 0,
+    "draws": 7342239,
+    "local": 0
+   },
+   {
+    "turns": 82431,
+    "claims": 174298,
+    "redirects": 14158,
+    "misses": 0,
+    "draws": 1675430,
+    "local": 0
+   },
+   {
+    "turns": 623996,
+    "claims": 160692,
+    "redirects": 1516,
+    "misses": 0,
+    "draws": 1861567,
+    "local": 0
+   }
+  ]
+ },
+ {
+  "event": 19,
+  "primary": 382014,
+  "spill": 1443,
+  "resumes": 17944,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 10276387,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 35240,
+    "claims": 167806,
+    "redirects": 13472,
+    "misses": 0,
+    "draws": 2263045,
+    "local": 0
+   },
+   {
+    "turns": 49440,
+    "claims": 406984,
+    "redirects": 39688,
+    "misses": 0,
+    "draws": 6172804,
+    "local": 0
+   },
+   {
+    "turns": 26755,
+    "claims": 54486,
+    "redirects": 1460,
+    "misses": 0,
+    "draws": 515064,
+    "local": 0
+   },
+   {
+    "turns": 265435,
+    "claims": 92868,
+    "redirects": 541,
+    "misses": 0,
+    "draws": 943460,
+    "local": 0
+   }
+  ]
+ },
+ {
+  "event": 20,
+  "primary": 458041,
+  "spill": 956,
+  "resumes": 25929,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 11800821,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 45651,
+    "claims": 215042,
+    "redirects": 21851,
+    "misses": 0,
+    "draws": 2895378,
+    "local": 0
+   },
+   {
+    "turns": 57300,
+    "claims": 461195,
+    "redirects": 50760,
+    "misses": 0,
+    "draws": 6987868,
+    "local": 0
+   },
+   {
+    "turns": 29613,
+    "claims": 58645,
+    "redirects": 1650,
+    "misses": 0,
+    "draws": 545723,
+    "local": 0
+   },
+   {
+    "turns": 403050,
+    "claims": 95400,
+    "redirects": 571,
+    "misses": 0,
+    "draws": 913811,
+    "local": 0
+   }
+  ]
+ },
+ {
+  "event": 21,
+  "primary": 360108,
+  "spill": 11287,
+  "resumes": 15578,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 8115590,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 36267,
+    "claims": 180340,
+    "redirects": 15543,
+    "misses": 0,
+    "draws": 2440568,
+    "local": 0
+   },
+   {
+    "turns": 35064,
+    "claims": 270761,
+    "redirects": 17493,
+    "misses": 0,
+    "draws": 4091879,
+    "local": 0
+   },
+   {
+    "turns": 27215,
+    "claims": 55808,
+    "redirects": 1501,
+    "misses": 0,
+    "draws": 532080,
+    "local": 0
+   },
+   {
+    "turns": 205846,
+    "claims": 67712,
+    "redirects": 251,
+    "misses": 0,
+    "draws": 690955,
+    "local": 0
+   }
+  ]
+ },
+ {
+  "event": 22,
+  "primary": 523186,
+  "spill": 12168,
+  "resumes": 75784,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 21001981,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 55305,
+    "claims": 266148,
+    "redirects": 33813,
+    "misses": 0,
+    "draws": 3602057,
+    "local": 0
+   },
+   {
+    "turns": 115898,
+    "claims": 907059,
+    "redirects": 195776,
+    "misses": 0,
+    "draws": 13723046,
+    "local": 0
+   },
+   {
+    "turns": 95440,
+    "claims": 192421,
+    "redirects": 17699,
+    "misses": 0,
+    "draws": 1790878,
+    "local": 0
+   },
+   {
+    "turns": 768414,
+    "claims": 156062,
+    "redirects": 1440,
+    "misses": 0,
+    "draws": 1362814,
+    "local": 0
+   }
+  ]
+ },
+ {
+  "event": 23,
+  "primary": 259539,
+  "spill": 1093,
+  "resumes": 16364,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 9020413,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 23790,
+    "claims": 121445,
+    "redirects": 7014,
+    "misses": 0,
+    "draws": 1661177,
+    "local": 0
+   },
+   {
+    "turns": 46966,
+    "claims": 386942,
+    "redirects": 35796,
+    "misses": 0,
+    "draws": 5872061,
+    "local": 0
+   },
+   {
+    "turns": 27289,
+    "claims": 52753,
+    "redirects": 1276,
+    "misses": 0,
+    "draws": 477758,
+    "local": 0
+   },
+   {
+    "turns": 299882,
+    "claims": 77785,
+    "redirects": 364,
+    "misses": 0,
+    "draws": 749878,
+    "local": 0
+   }
+  ]
+ },
+ {
+  "event": 24,
+  "primary": 199660,
+  "spill": 0,
+  "resumes": 11100,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 6633014,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 23788,
+    "claims": 124562,
+    "redirects": 7438,
+    "misses": 0,
+    "draws": 1702059,
+    "local": 0
+   },
+   {
+    "turns": 29583,
+    "claims": 252592,
+    "redirects": 15290,
+    "misses": 0,
+    "draws": 3838412,
+    "local": 0
+   },
+   {
+    "turns": 26698,
+    "claims": 41401,
+    "redirects": 825,
+    "misses": 0,
+    "draws": 299412,
+    "local": 0
+   },
+   {
+    "turns": 164665,
+    "claims": 57578,
+    "redirects": 192,
+    "misses": 0,
+    "draws": 593471,
+    "local": 0
+   }
+  ]
+ },
+ {
+  "event": 25,
+  "primary": 424062,
+  "spill": 8364,
+  "resumes": 42559,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 15818455,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 56994,
+    "claims": 239022,
+    "redirects": 27304,
+    "misses": 0,
+    "draws": 3154703,
+    "local": 0
+   },
+   {
+    "turns": 77033,
+    "claims": 634796,
+    "redirects": 96039,
+    "misses": 0,
+    "draws": 9629717,
+    "local": 0
+   },
+   {
+    "turns": 44314,
+    "claims": 93656,
+    "redirects": 4185,
+    "misses": 0,
+    "draws": 915207,
+    "local": 0
+   },
+   {
+    "turns": 581309,
+    "claims": 159934,
+    "redirects": 1519,
+    "misses": 0,
+    "draws": 1694766,
+    "local": 0
+   }
+  ]
+ },
+ {
+  "event": 26,
+  "primary": 400599,
+  "spill": 10357,
+  "resumes": 26475,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 10010405,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 41782,
+    "claims": 185683,
+    "redirects": 16431,
+    "misses": 0,
+    "draws": 2477321,
+    "local": 0
+   },
+   {
+    "turns": 44820,
+    "claims": 376626,
+    "redirects": 33773,
+    "misses": 0,
+    "draws": 5718128,
+    "local": 0
+   },
+   {
+    "turns": 27453,
+    "claims": 48902,
+    "redirects": 1173,
+    "misses": 0,
+    "draws": 417289,
+    "local": 0
+   },
+   {
+    "turns": 325145,
+    "claims": 92981,
+    "redirects": 504,
+    "misses": 0,
+    "draws": 997068,
+    "local": 0
+   }
+  ]
+ },
+ {
+  "event": 27,
+  "primary": 316338,
+  "spill": 1640,
+  "resumes": 26653,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 9613128,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 32209,
+    "claims": 150500,
+    "redirects": 10679,
+    "misses": 0,
+    "draws": 2023839,
+    "local": 0
+   },
+   {
+    "turns": 40386,
+    "claims": 321525,
+    "redirects": 24307,
+    "misses": 0,
+    "draws": 4870017,
+    "local": 0
+   },
+   {
+    "turns": 41329,
+    "claims": 92498,
+    "redirects": 4079,
+    "misses": 0,
+    "draws": 931286,
+    "local": 0
+   },
+   {
+    "turns": 336609,
+    "claims": 123623,
+    "redirects": 890,
+    "misses": 0,
+    "draws": 1471648,
+    "local": 0
+   }
+  ]
+ },
+ {
+  "event": 28,
+  "primary": 252467,
+  "spill": 16352,
+  "resumes": 26871,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 8520582,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 28602,
+    "claims": 134627,
+    "redirects": 8766,
+    "misses": 0,
+    "draws": 1816104,
+    "local": 0
+   },
+   {
+    "turns": 34840,
+    "claims": 299243,
+    "redirects": 21473,
+    "misses": 0,
+    "draws": 4551459,
+    "local": 0
+   },
+   {
+    "turns": 33349,
+    "claims": 61085,
+    "redirects": 1764,
+    "misses": 0,
+    "draws": 524992,
+    "local": 0
+   },
+   {
+    "turns": 401987,
+    "claims": 114031,
+    "redirects": 779,
+    "misses": 0,
+    "draws": 1375560,
+    "local": 0
+   }
+  ]
+ },
+ {
+  "event": 29,
+  "primary": 341992,
+  "spill": 5266,
+  "resumes": 18981,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 9714173,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 26447,
+    "claims": 142640,
+    "redirects": 9763,
+    "misses": 0,
+    "draws": 1968592,
+    "local": 0
+   },
+   {
+    "turns": 44545,
+    "claims": 357001,
+    "redirects": 30415,
+    "misses": 0,
+    "draws": 5408932,
+    "local": 0
+   },
+   {
+    "turns": 15920,
+    "claims": 28404,
+    "redirects": 387,
+    "misses": 0,
+    "draws": 241673,
+    "local": 0
+   },
+   {
+    "turns": 289095,
+    "claims": 150356,
+    "redirects": 1272,
+    "misses": 0,
+    "draws": 1752984,
+    "local": 0
+   }
+  ]
+ },
+ {
+  "event": 30,
+  "primary": 413605,
+  "spill": 0,
+  "resumes": 34678,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 16223292,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 53311,
+    "claims": 190949,
+    "redirects": 17290,
+    "misses": 0,
+    "draws": 2442215,
+    "local": 0
+   },
+   {
+    "turns": 85779,
+    "claims": 704879,
+    "redirects": 118034,
+    "misses": 0,
+    "draws": 10685321,
+    "local": 0
+   },
+   {
+    "turns": 22455,
+    "claims": 41705,
+    "redirects": 834,
+    "misses": 0,
+    "draws": 386057,
+    "local": 0
+   },
+   {
+    "turns": 600393,
+    "claims": 208466,
+    "redirects": 2560,
+    "misses": 0,
+    "draws": 2296094,
+    "local": 0
+   }
+  ]
+ },
+ {
+  "event": 31,
+  "primary": 185232,
+  "spill": 1698,
+  "resumes": 19691,
+  "excluded": 0,
+  "outside": 0,
+  "bypass": 0,
+  "covered": 7713296,
+  "local": 0,
+  "pools": [
+   {
+    "turns": 21741,
+    "claims": 89916,
+    "redirects": 3893,
+    "misses": 0,
+    "draws": 1184352,
+    "local": 0
+   },
+   {
+    "turns": 34589,
+    "claims": 277163,
+    "redirects": 18368,
+    "misses": 0,
+    "draws": 4197635,
+    "local": 0
+   },
+   {
+    "turns": 25987,
+    "claims": 54034,
+    "redirects": 1444,
+    "misses": 0,
+    "draws": 521796,
+    "local": 0
+   },
+   {
+    "turns": 214471,
+    "claims": 132383,
+    "redirects": 1034,
+    "misses": 0,
+    "draws": 1624281,
+    "local": 0
+   }
+  ]
+ }
+]

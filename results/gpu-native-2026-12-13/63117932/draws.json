@@ -1,0 +1,596 @@
+{
+ "independent": {
+  "shared_fraction": 0.0,
+  "sd": 581.7618531930787,
+  "events": [
+   {
+    "event": 0,
+    "stock": 3482,
+    "trial": 3642,
+    "shared": 0
+   },
+   {
+    "event": 1,
+    "stock": 3397,
+    "trial": 2948,
+    "shared": 0
+   },
+   {
+    "event": 2,
+    "stock": 6145,
+    "trial": 4851,
+    "shared": 0
+   },
+   {
+    "event": 3,
+    "stock": 5263,
+    "trial": 5783,
+    "shared": 0
+   },
+   {
+    "event": 4,
+    "stock": 5087,
+    "trial": 6064,
+    "shared": 0
+   },
+   {
+    "event": 5,
+    "stock": 3134,
+    "trial": 2670,
+    "shared": 0
+   },
+   {
+    "event": 6,
+    "stock": 3367,
+    "trial": 3206,
+    "shared": 0
+   },
+   {
+    "event": 7,
+    "stock": 5002,
+    "trial": 4862,
+    "shared": 0
+   },
+   {
+    "event": 8,
+    "stock": 3347,
+    "trial": 2305,
+    "shared": 0
+   },
+   {
+    "event": 9,
+    "stock": 2532,
+    "trial": 2736,
+    "shared": 0
+   },
+   {
+    "event": 10,
+    "stock": 3737,
+    "trial": 4716,
+    "shared": 0
+   },
+   {
+    "event": 11,
+    "stock": 4240,
+    "trial": 4178,
+    "shared": 0
+   },
+   {
+    "event": 12,
+    "stock": 5064,
+    "trial": 4143,
+    "shared": 0
+   },
+   {
+    "event": 13,
+    "stock": 3565,
+    "trial": 4209,
+    "shared": 0
+   },
+   {
+    "event": 14,
+    "stock": 4616,
+    "trial": 4588,
+    "shared": 0
+   },
+   {
+    "event": 15,
+    "stock": 2204,
+    "trial": 2958,
+    "shared": 0
+   },
+   {
+    "event": 16,
+    "stock": 3922,
+    "trial": 4075,
+    "shared": 0
+   },
+   {
+    "event": 17,
+    "stock": 2160,
+    "trial": 2266,
+    "shared": 0
+   },
+   {
+    "event": 18,
+    "stock": 2865,
+    "trial": 3030,
+    "shared": 0
+   },
+   {
+    "event": 19,
+    "stock": 3672,
+    "trial": 3863,
+    "shared": 0
+   },
+   {
+    "event": 20,
+    "stock": 4369,
+    "trial": 3870,
+    "shared": 0
+   },
+   {
+    "event": 21,
+    "stock": 3764,
+    "trial": 4123,
+    "shared": 0
+   },
+   {
+    "event": 22,
+    "stock": 5589,
+    "trial": 5940,
+    "shared": 0
+   },
+   {
+    "event": 23,
+    "stock": 2610,
+    "trial": 3232,
+    "shared": 0
+   },
+   {
+    "event": 24,
+    "stock": 2665,
+    "trial": 2359,
+    "shared": 0
+   },
+   {
+    "event": 25,
+    "stock": 4499,
+    "trial": 5348,
+    "shared": 0
+   },
+   {
+    "event": 26,
+    "stock": 4475,
+    "trial": 4678,
+    "shared": 0
+   },
+   {
+    "event": 27,
+    "stock": 2937,
+    "trial": 3675,
+    "shared": 0
+   },
+   {
+    "event": 28,
+    "stock": 3082,
+    "trial": 3213,
+    "shared": 0
+   },
+   {
+    "event": 29,
+    "stock": 3696,
+    "trial": 3051,
+    "shared": 0
+   },
+   {
+    "event": 30,
+    "stock": 3620,
+    "trial": 3016,
+    "shared": 0
+   },
+   {
+    "event": 31,
+    "stock": 1788,
+    "trial": 1568,
+    "shared": 0
+   }
+  ]
+ },
+ "parents": {
+  "shared_fraction": 0.14203261186871846,
+  "sd": 334.1104809910406,
+  "events": [
+   {
+    "event": 0,
+    "stock": 3482,
+    "trial": 4065,
+    "shared": 362
+   },
+   {
+    "event": 1,
+    "stock": 3397,
+    "trial": 2839,
+    "shared": 499
+   },
+   {
+    "event": 2,
+    "stock": 6145,
+    "trial": 6341,
+    "shared": 646
+   },
+   {
+    "event": 3,
+    "stock": 5263,
+    "trial": 5853,
+    "shared": 863
+   },
+   {
+    "event": 4,
+    "stock": 5087,
+    "trial": 5684,
+    "shared": 935
+   },
+   {
+    "event": 5,
+    "stock": 3134,
+    "trial": 2683,
+    "shared": 188
+   },
+   {
+    "event": 6,
+    "stock": 3367,
+    "trial": 3425,
+    "shared": 428
+   },
+   {
+    "event": 7,
+    "stock": 5002,
+    "trial": 5038,
+    "shared": 781
+   },
+   {
+    "event": 8,
+    "stock": 3347,
+    "trial": 3317,
+    "shared": 388
+   },
+   {
+    "event": 9,
+    "stock": 2532,
+    "trial": 2478,
+    "shared": 342
+   },
+   {
+    "event": 10,
+    "stock": 3737,
+    "trial": 3800,
+    "shared": 480
+   },
+   {
+    "event": 11,
+    "stock": 4240,
+    "trial": 4322,
+    "shared": 606
+   },
+   {
+    "event": 12,
+    "stock": 5064,
+    "trial": 4536,
+    "shared": 600
+   },
+   {
+    "event": 13,
+    "stock": 3565,
+    "trial": 3968,
+    "shared": 709
+   },
+   {
+    "event": 14,
+    "stock": 4616,
+    "trial": 4626,
+    "shared": 721
+   },
+   {
+    "event": 15,
+    "stock": 2204,
+    "trial": 2503,
+    "shared": 333
+   },
+   {
+    "event": 16,
+    "stock": 3922,
+    "trial": 4129,
+    "shared": 549
+   },
+   {
+    "event": 17,
+    "stock": 2160,
+    "trial": 2172,
+    "shared": 344
+   },
+   {
+    "event": 18,
+    "stock": 2865,
+    "trial": 2793,
+    "shared": 379
+   },
+   {
+    "event": 19,
+    "stock": 3672,
+    "trial": 3829,
+    "shared": 633
+   },
+   {
+    "event": 20,
+    "stock": 4369,
+    "trial": 4423,
+    "shared": 748
+   },
+   {
+    "event": 21,
+    "stock": 3764,
+    "trial": 3868,
+    "shared": 484
+   },
+   {
+    "event": 22,
+    "stock": 5589,
+    "trial": 6057,
+    "shared": 770
+   },
+   {
+    "event": 23,
+    "stock": 2610,
+    "trial": 2929,
+    "shared": 389
+   },
+   {
+    "event": 24,
+    "stock": 2665,
+    "trial": 2630,
+    "shared": 337
+   },
+   {
+    "event": 25,
+    "stock": 4499,
+    "trial": 4229,
+    "shared": 639
+   },
+   {
+    "event": 26,
+    "stock": 4475,
+    "trial": 4082,
+    "shared": 680
+   },
+   {
+    "event": 27,
+    "stock": 2937,
+    "trial": 3345,
+    "shared": 484
+   },
+   {
+    "event": 28,
+    "stock": 3082,
+    "trial": 3224,
+    "shared": 428
+   },
+   {
+    "event": 29,
+    "stock": 3696,
+    "trial": 3087,
+    "shared": 539
+   },
+   {
+    "event": 30,
+    "stock": 3620,
+    "trial": 3202,
+    "shared": 481
+   },
+   {
+    "event": 31,
+    "stock": 1788,
+    "trial": 1757,
+    "shared": 264
+   }
+  ]
+ },
+ "consume": {
+  "shared_fraction": 0.20270236456899787,
+  "sd": 357.66855799613177,
+  "events": [
+   {
+    "event": 0,
+    "stock": 3482,
+    "trial": 2968,
+    "shared": 521
+   },
+   {
+    "event": 1,
+    "stock": 3397,
+    "trial": 3594,
+    "shared": 736
+   },
+   {
+    "event": 2,
+    "stock": 6145,
+    "trial": 5755,
+    "shared": 1010
+   },
+   {
+    "event": 3,
+    "stock": 5263,
+    "trial": 5507,
+    "shared": 1223
+   },
+   {
+    "event": 4,
+    "stock": 5087,
+    "trial": 5767,
+    "shared": 1288
+   },
+   {
+    "event": 5,
+    "stock": 3134,
+    "trial": 3277,
+    "shared": 305
+   },
+   {
+    "event": 6,
+    "stock": 3367,
+    "trial": 3227,
+    "shared": 643
+   },
+   {
+    "event": 7,
+    "stock": 5002,
+    "trial": 5112,
+    "shared": 1093
+   },
+   {
+    "event": 8,
+    "stock": 3347,
+    "trial": 2898,
+    "shared": 554
+   },
+   {
+    "event": 9,
+    "stock": 2532,
+    "trial": 2276,
+    "shared": 540
+   },
+   {
+    "event": 10,
+    "stock": 3737,
+    "trial": 4072,
+    "shared": 704
+   },
+   {
+    "event": 11,
+    "stock": 4240,
+    "trial": 4618,
+    "shared": 860
+   },
+   {
+    "event": 12,
+    "stock": 5064,
+    "trial": 4662,
+    "shared": 867
+   },
+   {
+    "event": 13,
+    "stock": 3565,
+    "trial": 3872,
+    "shared": 915
+   },
+   {
+    "event": 14,
+    "stock": 4616,
+    "trial": 5179,
+    "shared": 999
+   },
+   {
+    "event": 15,
+    "stock": 2204,
+    "trial": 2728,
+    "shared": 468
+   },
+   {
+    "event": 16,
+    "stock": 3922,
+    "trial": 4088,
+    "shared": 812
+   },
+   {
+    "event": 17,
+    "stock": 2160,
+    "trial": 3008,
+    "shared": 453
+   },
+   {
+    "event": 18,
+    "stock": 2865,
+    "trial": 2796,
+    "shared": 528
+   },
+   {
+    "event": 19,
+    "stock": 3672,
+    "trial": 3823,
+    "shared": 871
+   },
+   {
+    "event": 20,
+    "stock": 4369,
+    "trial": 4127,
+    "shared": 1015
+   },
+   {
+    "event": 21,
+    "stock": 3764,
+    "trial": 3555,
+    "shared": 759
+   },
+   {
+    "event": 22,
+    "stock": 5589,
+    "trial": 5176,
+    "shared": 1176
+   },
+   {
+    "event": 23,
+    "stock": 2610,
+    "trial": 2791,
+    "shared": 550
+   },
+   {
+    "event": 24,
+    "stock": 2665,
+    "trial": 2958,
+    "shared": 479
+   },
+   {
+    "event": 25,
+    "stock": 4499,
+    "trial": 4843,
+    "shared": 890
+   },
+   {
+    "event": 26,
+    "stock": 4475,
+    "trial": 4242,
+    "shared": 926
+   },
+   {
+    "event": 27,
+    "stock": 2937,
+    "trial": 3376,
+    "shared": 676
+   },
+   {
+    "event": 28,
+    "stock": 3082,
+    "trial": 3314,
+    "shared": 648
+   },
+   {
+    "event": 29,
+    "stock": 3696,
+    "trial": 3745,
+    "shared": 795
+   },
+   {
+    "event": 30,
+    "stock": 3620,
+    "trial": 3209,
+    "shared": 646
+   },
+   {
+    "event": 31,
+    "stock": 1788,
+    "trial": 1793,
+    "shared": 353
+   }
+  ]
+ }
+}

@@ -1,0 +1,28 @@
+direct angular check job 63107284
+photoelectric development check OrderedDict([('process', '2012'), ('band', 'all'), ('metric', 'e_angle'), ('ref', '184804.5813095827'), ('model', '185369.4941451677'), ('difference_pct', '0.30568118581362214'), ('two_se_pct', '0.18583551470198015')])
+initial.bin: OK
+roots.bin: OK
+events.csv: OK
+extended.bin: OK
+mapping.csv: OK
+geometry.bin: OK
+geometry.bin.active: OK
+geometry.bin.gamma: OK
+geometry.bin.loss: OK
+geometry.bin.loss.range: OK
+geometry.bin.materials: OK
+40e1b4ce0cf173b638cae6655454694c1729fd376d6c930377301612af464474  measure
+GPU 0: NVIDIA A100-SXM4-40GB (UUID: GPU-f78a19b0-9809-1f29-5b08-eabd052c4d30)
+GPU 1: NVIDIA A100-SXM4-40GB (UUID: GPU-ebc6d669-fdc3-a2ad-e855-356f17b1f57e)
+GPU 2: NVIDIA A100-SXM4-40GB (UUID: GPU-75a8c577-80cf-e256-ec45-5dce9aa28eec)
+GPU 3: NVIDIA A100-SXM4-40GB (UUID: GPU-19be3979-cede-38b5-d11a-3c5fcb72d366)
+signed_step pdg=11 registers=201 local=2128
+signed_step pdg=-11 registers=203 local=2128
+identity 6005275 20988034 445044 differences 0
+identity 6001615 21019845 477296 differences 0
+identity 5846347 20413573 494755 differences 0
+identity 5884891 20834667 485451 differences 0
+terminate called after throwing an instance of 'std::runtime_error'
+  what():  column digest
+srun: error: nid003377: task 0: Aborted
+srun: Terminating StepId=63121287.1

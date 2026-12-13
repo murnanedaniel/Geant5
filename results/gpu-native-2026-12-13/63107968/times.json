@@ -1,0 +1,62 @@
+{
+  "external": {
+    "ms_per_event": 147.47244531250203,
+    "counts": [
+      {
+        "2": 8,
+        "1": 8,
+        "3": 8,
+        "0": 8
+      },
+      {
+        "3": 8,
+        "1": 10,
+        "0": 6,
+        "2": 8
+      },
+      {
+        "0": 8,
+        "2": 8,
+        "3": 8,
+        "1": 8
+      },
+      {
+        "0": 8,
+        "3": 8,
+        "2": 8,
+        "1": 8
+      }
+    ],
+    "libraries": "G5_LIBS geant4=/tmp/g5install/bo-pgo3-g4/lib dd4hep=/tmp/g5install/bo-pgo3-dd4hepmt/lib"
+  },
+  "native": {
+    "ms_per_event": 314.77654687500944,
+    "counts": [
+      {
+        "1": 8,
+        "2": 8,
+        "3": 8,
+        "0": 8
+      },
+      {
+        "3": 10,
+        "0": 10,
+        "2": 6,
+        "1": 6
+      },
+      {
+        "1": 6,
+        "3": 8,
+        "0": 8,
+        "2": 10
+      },
+      {
+        "1": 10,
+        "2": 8,
+        "0": 6,
+        "3": 8
+      }
+    ],
+    "libraries": "G5_LIBS geant4=/tmp/g5install/bo-pgo3-g4/lib dd4hep=/tmp/g5install/bo-pgo3-dd4hepmt/lib"
+  }
+}

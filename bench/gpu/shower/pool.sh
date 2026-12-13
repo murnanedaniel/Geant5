@@ -24,6 +24,9 @@ if [[ $mode != reference && $mode != profile ]]; then
   export G5_RUN_ARGS="--gpu"
   export G5_MOUNTS="$G5_MOUNTS:/opt/nvidia/hpc_sdk"
   export G5_RUN_ENV="G5_WORKER_GPUS=4 G5_SHOWER_LIBRARY=$G5_PLUGIN_PATH/libG5Transport.so G5_SHOWER_GEOMETRY=$A/geo-63090933/geometry.bin G5_SHOWER_DATA=$A/cpu-63085096 G5_SHOWER_ALIGNMENT=$A/align-63089643.out CUDA_CACHE_PATH=$O/cache"
+  if [[ -n ${G5_ATOMIC_JOB:-} ]]; then
+    export G5_RUN_ENV="$G5_RUN_ENV G5_NATIVE_ROOT=$A G5_ATOMIC=$A/geo-$G5_ATOMIC_JOB/geometry.bin.active"
+  fi
   sha256sum "$G5_PLUGIN_PATH/"*.so > "$O/libraries"
   if [[ $mode == check ]]; then
     unset G5_RUN_ARGS
@@ -74,19 +77,19 @@ case "$mode" in
     pids=()
     for gpu in 0 1 2 3; do
       (
-        run=$((1000+gpu*2))
+        run=$(( ${G5_FIRST_RUN:-1000} + gpu*2 ))
         O=$O/run_$run
         mkdir "$O"
         G5_INPUT=$input/$run.hepmc
         G5_RUN_ENV="${G5_RUN_ENV/G5_WORKER_GPUS=4/G5_WORKER_GPUS=1} CUDA_VISIBLE_DEVICES=$gpu"
-        pool production 1 64 0 "$run" --pin none
+        pool production 1 "${G5_NEV:-64}" 0 "$run" --pin none
       ) &
       pids+=($!)
     done
     rc=0
     for pid in "${pids[@]}"; do wait "$pid" || rc=1; done
     ((rc==0)) || exit 1
-    grep -h '^G5_DEVICE ' "$O"/run_*/production/w000/log.txt > "$O/devices"
+    grep -hE '^G5_(NATIVE_)?DEVICE ' "$O"/run_*/production/w000/log.txt > "$O/devices"
     test "$(awk '{for(i=1;i<=NF;i++) if ($i~/^pci=/) print $i}' "$O/devices" | sort -u | wc -l)" == 4 ;;
   timing)
     devices=${3:?one or four}
@@ -114,7 +117,9 @@ case "$mode" in
       inimage python3 bench/gate/bitwise.py compare "$A/pool-${3:?reference job}/reference/$worker/edm4hep.root" \
         "$O/profile/$worker/edm4hep.root" --json "$O/$worker-identity.json"
     done ;;
-  screen) pool screen 4 32 128 53001 --steering-arg=--step-record --steering-arg=profile ;;
+  screen) export G5_RUN_ENV="$G5_RUN_ENV G5_ALL_CALLBACKS=1"
+    if [[ ${G5_RETAIN_REASON:-0} == 1 ]]; then export G5_RUN_ENV="$G5_RUN_ENV G5_CALO_TRUTH=all"; fi
+    pool screen 4 32 128 53001 --steering-arg=--step-record --steering-arg=profile ;;
   reference) pool "$mode" 4 32 128 53001 ;;
   *) exit 2 ;;
 esac

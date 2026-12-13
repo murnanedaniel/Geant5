@@ -1,0 +1,21 @@
+{
+  "engine": "native",
+  "run": 1034,
+  "readout": {
+    "tracker_hits_in": 1700726,
+    "tracker_hits_out": 1697618,
+    "stopped": 3143513,
+    "born_late": 277191,
+    "events": 256,
+    "particles": 1855301,
+    "links_with_checked_id": 68765658,
+    "parents": 2314312,
+    "daughters": 2314312,
+    "cells": 9671505,
+    "contributions": 62439416,
+    "tracker_and_muon_hits": 1697618
+  },
+  "failures": [],
+  "matched": 56481092,
+  "native_identical": 128
+}

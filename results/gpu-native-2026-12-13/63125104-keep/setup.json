@@ -1,0 +1,62 @@
+{
+  "clock": {
+    "engine": "native",
+    "events": 512,
+    "threads": 32,
+    "ms_per_event": 121.86847265624579,
+    "startup_through_exit_ms_per_event": 247.39225878320312,
+    "cpu_ms_per_event": 8494.66705859375,
+    "first": [
+      114088.281528,
+      114088.286231,
+      114088.28896,
+      114088.286722
+    ],
+    "last": [
+      114137.808623,
+      114135.536626,
+      114133.378357,
+      114150.678186
+    ]
+  },
+  "coverage": {
+    "EXPORT_owners": 4,
+    "TABLES_owners": 4,
+    "events": 512,
+    "async_writes": 0
+  },
+  "worker_ms": {
+    "EXPORT_plan_ms": {
+      "median": 0.000291,
+      "maximum": 58.252971
+    },
+    "EXPORT_replay_ms": {
+      "median": 56.614207,
+      "maximum": 117.780967
+    },
+    "EXPORT_shadow_ms": {
+      "median": 0.00026,
+      "maximum": 0.000601
+    },
+    "EXPORT_total_ms": {
+      "median": 66.8013735,
+      "maximum": 7899.215083
+    },
+    "TABLES_table_ms": {
+      "median": 9.157565,
+      "maximum": 46.44803
+    },
+    "TABLES_service_ms": {
+      "median": 0.075296,
+      "maximum": 7810.375559
+    },
+    "END_drain_ms": {
+      "median": 115.897064,
+      "maximum": 610.436568
+    },
+    "END_release_ms": {
+      "median": 2.8296075,
+      "maximum": 6.948839
+    }
+  }
+}

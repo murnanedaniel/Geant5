@@ -1,0 +1,66 @@
+{
+  "linear": {
+    "code": 0,
+    "keyed_checks": 40,
+    "differences": 0,
+    "hits0_passes5": {
+      "median": 10.39971738438,
+      "low": 10.39581484688,
+      "high": 10.40304405469,
+      "max_latency": 955.155,
+      "median_latency": 818.6845000000001
+    },
+    "hits1_passes1": {
+      "median": 13.53920642188,
+      "low": 13.509816875,
+      "high": 13.58383949219,
+      "max_latency": 1047.78,
+      "median_latency": 993.529
+    },
+    "hits1_passes5": {
+      "median": 11.25914229844,
+      "low": 11.24807768594,
+      "high": 11.27114601406,
+      "max_latency": 1049.52,
+      "median_latency": 851.6445
+    },
+    "contributions": 25163807,
+    "cells": 2976590,
+    "tracks": 90861885,
+    "returns": 2223547,
+    "accepted": true,
+    "allocated": 23033085952
+  },
+  "tiled": {
+    "code": 0,
+    "keyed_checks": 40,
+    "differences": 0,
+    "hits0_passes5": {
+      "median": 10.17691931562,
+      "low": 10.17035477344,
+      "high": 10.18401917813,
+      "max_latency": 941.001,
+      "median_latency": 804.5115000000001
+    },
+    "hits1_passes1": {
+      "median": 13.30689849219,
+      "low": 13.26420735937,
+      "high": 13.35027165625,
+      "max_latency": 1029.62,
+      "median_latency": 979.008
+    },
+    "hits1_passes5": {
+      "median": 11.01127152031,
+      "low": 10.99187217188,
+      "high": 11.04035719844,
+      "max_latency": 1029.75,
+      "median_latency": 836.1759999999999
+    },
+    "contributions": 25163807,
+    "cells": 2976590,
+    "tracks": 90861885,
+    "returns": 2223547,
+    "accepted": true,
+    "allocated": 24241045504
+  }
+}

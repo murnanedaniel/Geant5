@@ -1,0 +1,29 @@
+couples 17 regions 8 brems_MeV 1000 cut_MeV 0.001
+directed_links 50496
+element_response 0 Air 0
+element_response 1 Silicon 0
+element_response 11 siPCBMix 0
+element_response 12 Polystyrene 0
+element_response 13 G10 0
+element_response 14 GroundOrHVMix 0
+element_response 15 TungstenDens24 0
+element_response 16 Steel235 0
+rank 2 raw_inputs 139687 device_bytes 6136332288
+drain -1 waves 297 small 103 peak 174754 failures 0 hits 675058 ends 2203668 back 53549
+work -1 charged 7742134 photon 2351500 planes 15802852 children 2117530 drop 1187047 late 75 escaped 32986 recoils 2 nuclear 477 vacancies 0 fallback 20084 cells 87395 initial 2334077.323166 deposit 1989091.610138 back_energy 204831.2966827 removed 138669.7594951 late_energy 79.92082701629 residual 1.935791806318e-05 local 3.637978807092e-12
+time -1 upload 1.764096021652 transport 1472.389892578 score 2.374560117722 download 11.4976644516 wall 1488.033807 bytes 302232016 hash 16855063551414385942
+drain 0 waves 297 small 103 peak 174754 failures 0 hits 675058 ends 2203668 back 53549
+work 0 charged 7742134 photon 2351500 planes 15802852 children 2117530 drop 1187047 late 75 escaped 32986 recoils 2 nuclear 477 vacancies 0 fallback 20084 cells 87395 initial 2334077.323166 deposit 1989091.610138 back_energy 204831.2966827 removed 138669.7594951 late_energy 79.92082701629 residual 1.936449552886e-05 local 3.637978807092e-12
+time 0 upload 1.511839985847 transport 1476.672729492 score 2.070143938065 download 11.50172805786 wall 1491.755963 bytes 302232016 hash 16855063551414385942
+drain 1 waves 297 small 103 peak 174754 failures 0 hits 675058 ends 2203668 back 53549
+work 1 charged 7742134 photon 2351500 planes 15802852 children 2117530 drop 1187047 late 75 escaped 32986 recoils 2 nuclear 477 vacancies 0 fallback 20084 cells 87395 initial 2334077.323166 deposit 1989091.610138 back_energy 204831.2966827 removed 138669.7594951 late_energy 79.92082701629 residual 1.935946056619e-05 local 3.637978807092e-12
+time 1 upload 1.500991940498 transport 1478.223754883 score 2.113023996353 download 11.49363231659 wall 1493.32551 bytes 302232016 hash 16855063551414385942
+drain 2 waves 297 small 103 peak 174754 failures 0 hits 675058 ends 2203668 back 53549
+work 2 charged 7742134 photon 2351500 planes 15802852 children 2117530 drop 1187047 late 75 escaped 32986 recoils 2 nuclear 477 vacancies 0 fallback 20084 cells 87395 initial 2334077.323166 deposit 1989091.610138 back_energy 204831.2966827 removed 138669.7594951 late_energy 79.92082701629 residual 1.935596810654e-05 local 3.637978807092e-12
+time 2 upload 1.48019194603 transport 1465.356323242 score 2.079679965973 download 11.49376010895 wall 1480.402833 bytes 302232016 hash 16855063551414385942
+drain 3 waves 297 small 103 peak 174754 failures 0 hits 675058 ends 2203668 back 53549
+work 3 charged 7742134 photon 2351500 planes 15802852 children 2117530 drop 1187047 late 75 escaped 32986 recoils 2 nuclear 477 vacancies 0 fallback 20084 cells 87395 initial 2334077.323166 deposit 1989091.610138 back_energy 204831.2966827 removed 138669.7594951 late_energy 79.92082701629 residual 1.935838372447e-05 local 3.637978807092e-12
+time 3 upload 1.481472015381 transport 1489.449707031 score 4.100160121918 download 11.49209594727 wall 1506.516838 bytes 302232016 hash 16855063551414385942
+drain 4 waves 297 small 103 peak 174754 failures 0 hits 675058 ends 2203668 back 53549
+work 4 charged 7742134 photon 2351500 planes 15802852 children 2117530 drop 1187047 late 75 escaped 32986 recoils 2 nuclear 477 vacancies 0 fallback 20084 cells 87395 initial 2334077.323166 deposit 1989091.610138 back_energy 204831.2966827 removed 138669.7594951 late_energy 79.92082701629 residual 1.934843021445e-05 local 3.637978807092e-12
+time 4 upload 1.481407999992 transport 1494.534057617 score 2.043071985245 download 11.50217628479 wall 1509.553955 bytes 302232016 hash 16855063551414385942

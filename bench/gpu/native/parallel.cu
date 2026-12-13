@@ -1,0 +1,9 @@
+#define G5_STREAM
+#define G5_APPEND
+#define G5_REUSE
+#define G5_STAGE
+#define G5_BUFFER
+#define G5_REGROUP
+#define G5_RESUME
+#define G5_EDGE
+#include "empty.cu"

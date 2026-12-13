@@ -1,0 +1,31 @@
+direct angular check job 63107284
+photoelectric development check OrderedDict([('process', '2012'), ('band', 'all'), ('metric', 'e_angle'), ('ref', '184804.5813095827'), ('model', '185369.4941451677'), ('difference_pct', '0.30568118581362214'), ('two_se_pct', '0.18583551470198015')])
+initial.bin: OK
+roots.bin: OK
+events.csv: OK
+extended.bin: OK
+mapping.csv: OK
+geometry.bin: OK
+geometry.bin.active: OK
+geometry.bin.gamma: OK
+geometry.bin.loss: OK
+geometry.bin.loss.range: OK
+geometry.bin.materials: OK
+45405ffeb71d241c0a64451cdb30ef8e8b2aa47b2cd35ef02684ad14efaa149a  measure
+GPU 0: NVIDIA A100-SXM4-80GB (UUID: GPU-79082d04-08d2-092d-43fa-b885a1b5ec92)
+GPU 1: NVIDIA A100-SXM4-80GB (UUID: GPU-feec298c-1d78-e125-44bd-50b719b16baf)
+GPU 2: NVIDIA A100-SXM4-80GB (UUID: GPU-0613c1ed-ef3d-b0ae-31a1-d9bf1fa0b0a0)
+GPU 3: NVIDIA A100-SXM4-80GB (UUID: GPU-ef55eade-2d17-d514-68fc-4283b74fe5d6)
+refill 1 trial 1 ms 9.28383
+refill 1 trial 2 ms 9.28772
+refill 1 trial 3 ms 9.28596
+refill 1 trial 4 ms 9.28599
+refill 4 trial -1 ms 9.17318
+refill 4 trial 0 ms 9.18366
+refill 4 trial 1 ms 9.18004
+refill 4 trial 2 ms 9.17363
+refill 4 trial 3 ms 9.17352
+refill 4 trial 4 ms 9.16851
+('base', 1) median 9.285964420898 range 9.283832789062 9.287719032227
+('base', 4) median 9.173633844727 range 9.168513088867 9.183657111328
+{'ends': 775636018, 'returns': 18379570, 'births': 750497816, 'records': 216110039, 'cells': 24854083}

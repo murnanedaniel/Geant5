@@ -1,0 +1,366 @@
+/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra/submitted/code-73e0ccf584f270bbd4c9c9cd77e9ed646313a7c39d9e232948f46778b6ca2ce7.tar: OK
+/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra/submitted/scripts-62071972924f29f3fe98b04f4171d58085d6163d8aea9c643f065736b59a3a37.sha256: OK
+direct angular check job 63107284
+photoelectric development check OrderedDict([('process', '2012'), ('band', 'all'), ('metric', 'e_angle'), ('ref', '184804.5813095827'), ('model', '185369.4941451677'), ('difference_pct', '0.30568118581362214'), ('two_se_pct', '0.18583551470198015')])
+geometry.bin: OK
+geometry.bin.active: OK
+geometry.bin.gamma: OK
+geometry.bin.loss: OK
+geometry.bin.loss.range: OK
+geometry.bin.materials: OK
+initial.bin: OK
+roots.bin: OK
+events.csv: OK
+GPU 0: NVIDIA A100-SXM4-40GB (UUID: GPU-5659a219-090f-ce9d-9d90-4983c0c1e39b)
+GPU 1: NVIDIA A100-SXM4-40GB (UUID: GPU-dca87468-8a05-c12b-1603-b1be92b30886)
+GPU 2: NVIDIA A100-SXM4-40GB (UUID: GPU-48b4f1b1-79c7-0102-bb72-983ae24e1d5e)
+GPU 3: NVIDIA A100-SXM4-40GB (UUID: GPU-260bc5c5-1b4d-2cca-af09-06e83d5db9f5)
+{
+  "external": {
+    "ms_per_event": 86.06345312500707,
+    "counts": [
+      {
+        "5": 2,
+        "12": 2,
+        "15": 2,
+        "9": 2,
+        "2": 2,
+        "14": 2,
+        "7": 2,
+        "1": 2,
+        "4": 2,
+        "3": 2,
+        "13": 2,
+        "0": 2,
+        "10": 2,
+        "11": 2,
+        "8": 2,
+        "6": 2
+      },
+      {
+        "5": 2,
+        "1": 2,
+        "9": 2,
+        "2": 2,
+        "15": 2,
+        "12": 2,
+        "13": 2,
+        "14": 2,
+        "10": 2,
+        "3": 2,
+        "0": 2,
+        "6": 2,
+        "4": 2,
+        "8": 2,
+        "11": 2,
+        "7": 2
+      },
+      {
+        "9": 3,
+        "8": 2,
+        "13": 2,
+        "2": 2,
+        "6": 2,
+        "3": 2,
+        "10": 2,
+        "11": 2,
+        "0": 2,
+        "1": 2,
+        "5": 2,
+        "4": 2,
+        "7": 2,
+        "14": 2,
+        "12": 2,
+        "15": 1
+      },
+      {
+        "6": 2,
+        "11": 2,
+        "13": 2,
+        "7": 2,
+        "4": 2,
+        "14": 2,
+        "10": 2,
+        "9": 2,
+        "1": 2,
+        "15": 2,
+        "8": 2,
+        "3": 2,
+        "0": 2,
+        "5": 2,
+        "12": 2,
+        "2": 2
+      }
+    ],
+    "libraries": "G5_LIBS geant4=/tmp/g5install/bo-pgo3-g4/lib dd4hep=/tmp/g5install/bo-pgo3-dd4hepmt/lib"
+  },
+  "native": {
+    "ms_per_event": 109.24918750004053,
+    "counts": [
+      {
+        "10": 3,
+        "6": 2,
+        "3": 3,
+        "9": 2,
+        "14": 3,
+        "15": 2,
+        "0": 2,
+        "2": 2,
+        "4": 2,
+        "1": 2,
+        "5": 2,
+        "7": 2,
+        "8": 2,
+        "13": 1,
+        "12": 1,
+        "11": 1
+      },
+      {
+        "14": 3,
+        "10": 2,
+        "9": 3,
+        "0": 2,
+        "13": 3,
+        "7": 2,
+        "12": 2,
+        "6": 2,
+        "11": 2,
+        "2": 2,
+        "5": 2,
+        "8": 2,
+        "1": 2,
+        "15": 1,
+        "3": 1,
+        "4": 1
+      },
+      {
+        "12": 3,
+        "15": 3,
+        "11": 4,
+        "5": 2,
+        "6": 3,
+        "0": 2,
+        "8": 2,
+        "7": 2,
+        "14": 2,
+        "9": 2,
+        "2": 2,
+        "13": 1,
+        "10": 1,
+        "4": 1,
+        "1": 1,
+        "3": 1
+      },
+      {
+        "11": 3,
+        "8": 3,
+        "3": 3,
+        "4": 3,
+        "0": 2,
+        "9": 2,
+        "1": 2,
+        "2": 2,
+        "10": 2,
+        "7": 2,
+        "15": 2,
+        "5": 2,
+        "13": 1,
+        "12": 1,
+        "6": 1,
+        "14": 1
+      }
+    ],
+    "libraries": "G5_LIBS geant4=/tmp/g5install/bo-pgo3-g4/lib dd4hep=/tmp/g5install/bo-pgo3-dd4hepmt/lib"
+  }
+}
+initial.bin: OK
+roots.bin: OK
+events.csv: OK
+GPU 0: NVIDIA A100-SXM4-40GB (UUID: GPU-5659a219-090f-ce9d-9d90-4983c0c1e39b)
+GPU 1: NVIDIA A100-SXM4-40GB (UUID: GPU-dca87468-8a05-c12b-1603-b1be92b30886)
+GPU 2: NVIDIA A100-SXM4-40GB (UUID: GPU-48b4f1b1-79c7-0102-bb72-983ae24e1d5e)
+GPU 3: NVIDIA A100-SXM4-40GB (UUID: GPU-260bc5c5-1b4d-2cca-af09-06e83d5db9f5)
+{
+  "native": {
+    "ms_per_event": 106.65673437495116,
+    "counts": [
+      {
+        "15": 3,
+        "14": 2,
+        "9": 3,
+        "6": 2,
+        "13": 3,
+        "2": 2,
+        "1": 2,
+        "4": 2,
+        "5": 2,
+        "12": 2,
+        "7": 2,
+        "0": 2,
+        "10": 2,
+        "3": 1,
+        "8": 1,
+        "11": 1
+      },
+      {
+        "4": 3,
+        "10": 2,
+        "7": 3,
+        "12": 3,
+        "11": 2,
+        "13": 2,
+        "9": 2,
+        "6": 2,
+        "5": 2,
+        "3": 2,
+        "14": 2,
+        "2": 2,
+        "1": 2,
+        "0": 1,
+        "15": 1,
+        "8": 1
+      },
+      {
+        "10": 3,
+        "7": 3,
+        "6": 3,
+        "14": 2,
+        "11": 2,
+        "3": 2,
+        "15": 3,
+        "4": 2,
+        "8": 2,
+        "1": 2,
+        "0": 2,
+        "12": 2,
+        "5": 1,
+        "9": 1,
+        "2": 1,
+        "13": 1
+      },
+      {
+        "2": 3,
+        "1": 3,
+        "3": 3,
+        "0": 3,
+        "15": 2,
+        "5": 2,
+        "4": 2,
+        "8": 2,
+        "14": 2,
+        "9": 2,
+        "6": 2,
+        "11": 2,
+        "12": 1,
+        "7": 1,
+        "13": 1,
+        "10": 1
+      }
+    ],
+    "libraries": "G5_LIBS geant4=/tmp/g5install/bo-pgo3-g4/lib dd4hep=/tmp/g5install/bo-pgo3-dd4hepmt/lib"
+  }
+}
+initial.bin: OK
+roots.bin: OK
+events.csv: OK
+GPU 0: NVIDIA A100-SXM4-40GB (UUID: GPU-5659a219-090f-ce9d-9d90-4983c0c1e39b)
+GPU 1: NVIDIA A100-SXM4-40GB (UUID: GPU-dca87468-8a05-c12b-1603-b1be92b30886)
+GPU 2: NVIDIA A100-SXM4-40GB (UUID: GPU-48b4f1b1-79c7-0102-bb72-983ae24e1d5e)
+GPU 3: NVIDIA A100-SXM4-40GB (UUID: GPU-260bc5c5-1b4d-2cca-af09-06e83d5db9f5)
+{
+  "native": {
+    "ms_per_event": 116.25900781245946,
+    "counts": [
+      {
+        "11": 3,
+        "10": 2,
+        "5": 3,
+        "1": 2,
+        "0": 3,
+        "9": 2,
+        "13": 2,
+        "3": 2,
+        "4": 2,
+        "2": 2,
+        "6": 2,
+        "7": 2,
+        "14": 2,
+        "12": 1,
+        "8": 1,
+        "15": 1
+      },
+      {
+        "3": 3,
+        "15": 3,
+        "2": 3,
+        "13": 3,
+        "10": 2,
+        "1": 2,
+        "4": 2,
+        "8": 2,
+        "12": 2,
+        "0": 2,
+        "9": 2,
+        "7": 2,
+        "5": 1,
+        "11": 1,
+        "14": 1,
+        "6": 1
+      },
+      {
+        "12": 3,
+        "14": 3,
+        "0": 3,
+        "3": 2,
+        "6": 2,
+        "7": 3,
+        "5": 2,
+        "9": 2,
+        "10": 2,
+        "15": 2,
+        "8": 2,
+        "13": 2,
+        "11": 1,
+        "1": 1,
+        "2": 1,
+        "4": 1
+      },
+      {
+        "9": 3,
+        "1": 3,
+        "7": 3,
+        "4": 3,
+        "6": 2,
+        "8": 2,
+        "5": 2,
+        "12": 2,
+        "0": 2,
+        "14": 2,
+        "3": 2,
+        "11": 2,
+        "2": 1,
+        "10": 1,
+        "15": 1,
+        "13": 1
+      }
+    ],
+    "libraries": "G5_LIBS geant4=/tmp/g5install/bo-pgo3-g4/lib dd4hep=/tmp/g5install/bo-pgo3-dd4hepmt/lib"
+  }
+}
+initial.bin: OK
+roots.bin: OK
+events.csv: OK
+GPU 0: NVIDIA A100-SXM4-40GB (UUID: GPU-5659a219-090f-ce9d-9d90-4983c0c1e39b)
+GPU 1: NVIDIA A100-SXM4-40GB (UUID: GPU-dca87468-8a05-c12b-1603-b1be92b30886)
+GPU 2: NVIDIA A100-SXM4-40GB (UUID: GPU-48b4f1b1-79c7-0102-bb72-983ae24e1d5e)
+GPU 3: NVIDIA A100-SXM4-40GB (UUID: GPU-260bc5c5-1b4d-2cca-af09-06e83d5db9f5)
+Traceback (most recent call last):
+  File "pkg/gpu/native/golden_times.py", line 45, in <module>
+    result={e:summarize(Path(sys.argv[1]),e,threads) for e in engines}
+  File "pkg/gpu/native/golden_times.py", line 45, in <dictcomp>
+    result={e:summarize(Path(sys.argv[1]),e,threads) for e in engines}
+  File "pkg/gpu/native/golden_times.py", line 38, in summarize
+    assert all(len(d)==threads for d in counts)
+AssertionError
+srun: error: nid003069: task 0: Exited with exit code 1
+srun: Terminating StepId=63124072.3

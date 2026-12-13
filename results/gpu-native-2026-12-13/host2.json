@@ -1,0 +1,182 @@
+{
+  "build": "63113288",
+  "archive": [
+    {
+      "job": "63113473",
+      "analysis": "63113979",
+      "build": "63113288",
+      "variant": 7,
+      "control_ms": 142.03921875002834,
+      "external_ms": 83.04318750003858,
+      "fitness": null,
+      "physics_pass": false,
+      "ms": 140.24074999997538,
+      "verification_only": true
+    },
+    {
+      "job": "63113473",
+      "analysis": "63113979",
+      "build": "63113288",
+      "variant": 647,
+      "control_ms": 142.03921875002834,
+      "external_ms": 83.04318750003858,
+      "fitness": 1.0726586967918514,
+      "physics_pass": false,
+      "ms": 132.41790624999794
+    },
+    {
+      "job": "63113473",
+      "analysis": "63113979",
+      "build": "63113288",
+      "variant": 1415,
+      "control_ms": 142.03921875002834,
+      "external_ms": 83.04318750003858,
+      "fitness": 1.1668527664605135,
+      "physics_pass": false,
+      "ms": 121.72848437501216
+    },
+    {
+      "job": "63113473",
+      "analysis": "63113979",
+      "build": "63113288",
+      "variant": 807,
+      "control_ms": 142.03921875002834,
+      "external_ms": 83.04318750003858,
+      "fitness": 1.1635000187187117,
+      "physics_pass": false,
+      "ms": 122.0792578125156
+    },
+    {
+      "job": "63113473",
+      "analysis": "63113979",
+      "build": "63113288",
+      "variant": 154,
+      "control_ms": 142.03921875002834,
+      "external_ms": 83.04318750003858,
+      "fitness": 0.9877845935436936,
+      "physics_pass": false,
+      "ms": 143.79574218753532
+    },
+    {
+      "job": "63113473",
+      "analysis": "63113979",
+      "build": "63113288",
+      "variant": 735,
+      "control_ms": 142.03921875002834,
+      "external_ms": 83.04318750003858,
+      "fitness": 1.0374108271885316,
+      "physics_pass": false,
+      "ms": 136.91703906249586
+    },
+    {
+      "job": "63114567",
+      "analysis": "63114569",
+      "build": "63113288",
+      "variant": 775,
+      "control_ms": 140.70225781249945,
+      "external_ms": 81.70249218749959,
+      "fitness": 1.13729265593635,
+      "physics_pass": false,
+      "ms": 123.71684374999958
+    },
+    {
+      "job": "63114567",
+      "analysis": "63114569",
+      "build": "63113288",
+      "variant": 679,
+      "control_ms": 140.70225781249945,
+      "external_ms": 81.70249218749959,
+      "fitness": 1.0288143484211876,
+      "physics_pass": false,
+      "ms": 136.7615624999985
+    },
+    {
+      "job": "63114567",
+      "analysis": "63114569",
+      "build": "63113288",
+      "variant": 815,
+      "control_ms": 140.70225781249945,
+      "external_ms": 81.70249218749959,
+      "fitness": 1.1065356477786092,
+      "physics_pass": false,
+      "ms": 127.15564843750116
+    },
+    {
+      "job": "63114567",
+      "analysis": "63114569",
+      "build": "63113288",
+      "variant": 655,
+      "control_ms": 140.70225781249945,
+      "external_ms": 81.70249218749959,
+      "fitness": 1.0826531742762966,
+      "physics_pass": false,
+      "ms": 129.96060156250167
+    },
+    {
+      "job": "63114567",
+      "analysis": "63114569",
+      "build": "63113288",
+      "variant": 805,
+      "control_ms": 140.70225781249945,
+      "external_ms": 81.70249218749959,
+      "fitness": 1.126130311025226,
+      "physics_pass": false,
+      "ms": 124.94314062499967
+    },
+    {
+      "job": "63114567",
+      "analysis": "63114569",
+      "build": "63113288",
+      "variant": 806,
+      "control_ms": 140.70225781249945,
+      "external_ms": 81.70249218749959,
+      "fitness": 1.138114272685503,
+      "physics_pass": false,
+      "ms": 123.62753125000125
+    }
+  ],
+  "children": [
+    {
+      "flags": 1411,
+      "parents": [
+        1415
+      ],
+      "seed": 44131
+    },
+    {
+      "flags": 871,
+      "parents": [
+        807
+      ],
+      "seed": 44131
+    },
+    {
+      "flags": 1431,
+      "parents": [
+        1415
+      ],
+      "seed": 44131
+    },
+    {
+      "flags": 774,
+      "parents": [
+        806
+      ],
+      "seed": 44131
+    },
+    {
+      "flags": 823,
+      "parents": [
+        807
+      ],
+      "seed": 44131
+    },
+    {
+      "flags": 822,
+      "parents": [
+        806
+      ],
+      "seed": 44131
+    }
+  ]
+}

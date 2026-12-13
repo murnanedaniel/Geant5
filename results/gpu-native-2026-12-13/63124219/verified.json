@@ -1,0 +1,74 @@
+[
+ {
+  "cards": 1,
+  "hits": 0,
+  "minimum": 37.693731823242,
+  "median": 37.697196057617,
+  "maximum": 37.703841303711,
+  "speedup": 1.0,
+  "max_group_latency": 1205.71,
+  "charged": 2553207535,
+  "photons": 862825808,
+  "planes": 5108908673
+ },
+ {
+  "cards": 1,
+  "hits": 1,
+  "minimum": 38.221482407227,
+  "median": 38.225630806641,
+  "maximum": 38.22938428125,
+  "speedup": 1.0,
+  "max_group_latency": 1233.8,
+  "charged": 2553207535,
+  "photons": 862825808,
+  "planes": 5108908673
+ },
+ {
+  "cards": 2,
+  "hits": 0,
+  "minimum": 18.90977490332,
+  "median": 18.912458978516,
+  "maximum": 18.924769444336,
+  "speedup": 1.9932466793683419,
+  "max_group_latency": 1205.29,
+  "charged": 2553207535,
+  "photons": 862825808,
+  "planes": 5108908673
+ },
+ {
+  "cards": 2,
+  "hits": 1,
+  "minimum": 19.170794388672,
+  "median": 19.180248810547,
+  "maximum": 19.187510836914,
+  "speedup": 1.9929684533404575,
+  "max_group_latency": 1235.07,
+  "charged": 2553207535,
+  "photons": 862825808,
+  "planes": 5108908673
+ },
+ {
+  "cards": 4,
+  "hits": 0,
+  "minimum": 9.4993387900391,
+  "median": 9.5099007929688,
+  "maximum": 9.5124856201172,
+  "speedup": 3.9639946702166062,
+  "max_group_latency": 1237.03,
+  "charged": 2553207535,
+  "photons": 862825808,
+  "planes": 5108908673
+ },
+ {
+  "cards": 4,
+  "hits": 1,
+  "minimum": 9.6339020009766,
+  "median": 9.6398517207031,
+  "maximum": 9.6486887724609,
+  "speedup": 3.9653753931240914,
+  "max_group_latency": 1287.07,
+  "charged": 2553207535,
+  "photons": 862825808,
+  "planes": 5108908673
+ }
+]

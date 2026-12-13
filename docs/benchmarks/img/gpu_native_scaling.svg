@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 990 460" role="img">
+<title>Delivery time for the same 128 events on one or four A100s</title>
+<desc>Job 63109545 measured 3.91 times the throughput with four GPUs including hits. Times stop at delivery to host memory.</desc>
+<rect width="990" height="460" fill="#fafcfd"/>
+<g font-family="system-ui, sans-serif">
+<text x="28.00" y="40" font-size="26" fill="#112d3c" font-weight="700" text-anchor="start">Same events, one GPU or four</text>
+<text x="28.00" y="69" font-size="17" fill="#466472" font-weight="400" text-anchor="start">Job 63109545   ·   host delivery in ms per event   ·   five passes per trial</text>
+<text x="950.00" y="41" font-size="21" fill="#096968" font-weight="700" text-anchor="end">3.91× with hits</text>
+<path d="M246.00 111L246.00 365" stroke="#d7e1e7" stroke-width="1"/>
+<text x="246.00" y="387" font-size="14" fill="#466472" font-weight="400" text-anchor="middle">0</text>
+<path d="M364.00 111L364.00 365" stroke="#d7e1e7" stroke-width="1"/>
+<text x="364.00" y="387" font-size="14" fill="#466472" font-weight="400" text-anchor="middle">10</text>
+<path d="M482.00 111L482.00 365" stroke="#d7e1e7" stroke-width="1"/>
+<text x="482.00" y="387" font-size="14" fill="#466472" font-weight="400" text-anchor="middle">20</text>
+<path d="M600.00 111L600.00 365" stroke="#d7e1e7" stroke-width="1"/>
+<text x="600.00" y="387" font-size="14" fill="#466472" font-weight="400" text-anchor="middle">30</text>
+<path d="M718.00 111L718.00 365" stroke="#d7e1e7" stroke-width="1"/>
+<text x="718.00" y="387" font-size="14" fill="#466472" font-weight="400" text-anchor="middle">40</text>
+<path d="M836.00 111L836.00 365" stroke="#d7e1e7" stroke-width="1"/>
+<text x="836.00" y="387" font-size="14" fill="#466472" font-weight="400" text-anchor="middle">50</text>
+<text x="28.00" y="122" font-size="17" fill="#112d3c" font-weight="700" text-anchor="start">One A100</text>
+<text x="28.00" y="156" font-size="15" fill="#112d3c" font-weight="400" text-anchor="start">Hit output on</text>
+<rect x="246" y="138" width="480.34" height="26" rx="2" fill="#096968"/>
+<path d="M726.17 151L726.38 151" stroke="#112d3c" stroke-width="2"/>
+<path d="M726.17 144L726.17 158" stroke="#112d3c" stroke-width="2"/>
+<path d="M726.38 144L726.38 158" stroke="#112d3c" stroke-width="2"/>
+<text x="950.00" y="157" font-size="18" fill="#112d3c" font-weight="650" text-anchor="end">40.71</text>
+<text x="28.00" y="202" font-size="15" fill="#112d3c" font-weight="400" text-anchor="start">Hit output off</text>
+<rect x="246" y="184" width="472.75" height="26" rx="2" fill="#a8c6cd"/>
+<path d="M718.60 197L718.78 197" stroke="#112d3c" stroke-width="2"/>
+<path d="M718.60 190L718.60 204" stroke="#112d3c" stroke-width="2"/>
+<path d="M718.78 190L718.78 204" stroke="#112d3c" stroke-width="2"/>
+<text x="950.00" y="203" font-size="18" fill="#112d3c" font-weight="650" text-anchor="end">40.06</text>
+<text x="28.00" y="260" font-size="17" fill="#112d3c" font-weight="700" text-anchor="start">Four A100s</text>
+<text x="28.00" y="294" font-size="15" fill="#112d3c" font-weight="400" text-anchor="start">Hit output on</text>
+<rect x="246" y="276" width="122.85" height="26" rx="2" fill="#096968"/>
+<path d="M368.65 289L368.88 289" stroke="#112d3c" stroke-width="2"/>
+<path d="M368.65 282L368.65 296" stroke="#112d3c" stroke-width="2"/>
+<path d="M368.88 282L368.88 296" stroke="#112d3c" stroke-width="2"/>
+<text x="950.00" y="295" font-size="18" fill="#112d3c" font-weight="650" text-anchor="end">10.41</text>
+<text x="28.00" y="340" font-size="15" fill="#112d3c" font-weight="400" text-anchor="start">Hit output off</text>
+<rect x="246" y="322" width="119.78" height="26" rx="2" fill="#a8c6cd"/>
+<path d="M365.77 335L365.96 335" stroke="#112d3c" stroke-width="2"/>
+<path d="M365.77 328L365.77 342" stroke="#112d3c" stroke-width="2"/>
+<path d="M365.96 328L365.96 342" stroke="#112d3c" stroke-width="2"/>
+<text x="950.00" y="341" font-size="18" fill="#112d3c" font-weight="650" text-anchor="end">10.15</text>
+<path d="M355.74 252L355.74 364" stroke="#b34219" stroke-width="2"/>
+<text x="363.74" y="260" font-size="15" fill="#b34219" font-weight="650" text-anchor="start">9.3 ms target</text>
+<text x="28.00" y="424" font-size="15" fill="#466472" font-weight="400" text-anchor="start">Bars show medians. Marks span five trials. Each pass uses the same 128 distinct events.</text>
+<text x="28.00" y="445" font-size="15" fill="#466472" font-weight="400" text-anchor="start">The clock excludes decoding and further Geant4 processing of returned particles.</text>
+</g></svg>

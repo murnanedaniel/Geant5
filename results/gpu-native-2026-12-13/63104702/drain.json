@@ -1,0 +1,32 @@
+{
+  "reference": {
+    "kernel_ms": 149.95696953124997,
+    "drain_ms": 894.3638471354162,
+    "exchange_ms": 169.0508927317709,
+    "host_drain_ms": 725.3129544036453
+  },
+  "candidate": {
+    "kernel_ms": 151.39783747135417,
+    "drain_ms": 555.5180267187503,
+    "exchange_ms": 166.73717135937508,
+    "host_drain_ms": 388.7808553593752
+  },
+  "mismatches": {
+    "roots": 0,
+    "reentries": 0,
+    "exits": 0,
+    "ends": 0,
+    "late": 0,
+    "fallback": 0,
+    "nuclear": 0,
+    "vacancies": 0,
+    "charged": 0,
+    "photons": 0,
+    "planes": 0,
+    "secondary": 0,
+    "sensitive": 0,
+    "contributions": 0,
+    "cells": 0,
+    "cell_gev": 0
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "events": 1024,
+  "pool": "pool-63109497",
+  "audit": "p3-gate-63109500",
+  "full_wall_ms": 477.7562861328164,
+  "ideal_kernel_ms": 76.38331607983393,
+  "ideal_exchange_ms": 119.17980971972648,
+  "ideal_drain_ms": 507.2017644001459,
+  "ideal_sum_ms": 5.3467730900878925,
+  "charged": 2681012806,
+  "photons": 978421350,
+  "planes": 5350501758,
+  "contributions": 224939602,
+  "exits": 16015834,
+  "reentries": 13403539,
+  "nuclear": 186352,
+  "fallback": 6876561,
+  "input_bytes": 18151869400,
+  "output_bytes": 580784742528
+}

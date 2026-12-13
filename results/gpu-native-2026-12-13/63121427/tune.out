@@ -1,0 +1,28 @@
+direct angular check job 63107284
+photoelectric development check OrderedDict([('process', '2012'), ('band', 'all'), ('metric', 'e_angle'), ('ref', '184804.5813095827'), ('model', '185369.4941451677'), ('difference_pct', '0.30568118581362214'), ('two_se_pct', '0.18583551470198015')])
+initial.bin: OK
+roots.bin: OK
+events.csv: OK
+geometry.bin: OK
+geometry.bin.active: OK
+geometry.bin.gamma: OK
+geometry.bin.loss: OK
+geometry.bin.loss.range: OK
+geometry.bin.materials: OK
+337181fba58fea8635a50553abff8c7c32ca098bfd0e5c598ffa2e11958bcd66  measure
+GPU 0: NVIDIA A100-SXM4-40GB (UUID: GPU-d17b806c-e12e-0639-14e8-e92dd4af6f84)
+GPU 1: NVIDIA A100-SXM4-40GB (UUID: GPU-c7182088-fc61-0288-df7b-823ad4c8e01d)
+GPU 2: NVIDIA A100-SXM4-40GB (UUID: GPU-b26d13b1-c7eb-ea3b-1c93-ffd37009750d)
+GPU 3: NVIDIA A100-SXM4-40GB (UUID: GPU-6784bca4-fcd6-9df0-33dc-c9d74b0b2832)
+roundtrip rank=2 part=4 births=14781685 ends=15338096 polar=1339026 full=4455501944 compact=2796479544 verify_ms=1583.727941
+identity 4322021 15338096 341728 differences 0
+compact_verified rank=2 group=4 schedule=3 waves=298
+roundtrip rank=0 part=4 births=15017516 ends=15556103 polar=1359236 full=4522741264 compact=2838931568 verify_ms=1557.712859
+identity 4373496 15556103 396020 differences 0
+compact_verified rank=0 group=4 schedule=3 waves=279
+delivery schedule 3 rep -1 ms 11.468
+delivery schedule 3 rep 0 ms 11.476
+delivery schedule 3 rep 1 ms 11.447
+delivery schedule 3 rep 2 ms 11.4515
+delivery schedule 3 rep 3 ms 11.4687
+delivery schedule 3 rep 4 ms 11.4645

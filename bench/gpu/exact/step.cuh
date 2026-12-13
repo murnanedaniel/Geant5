@@ -37,6 +37,9 @@ struct Tables {
   const Row* rows;
   const int* mapping;
   int couples;
+#ifdef G5_QUERIES
+  bool placedRates{};
+#endif
 };
 struct Child {
   int pdg,parent,event,volume;
@@ -85,14 +88,34 @@ __device__ inline void proposal(Tables&,const Placement&,G4HepEmElectronTrack&) 
 __device__ inline bool rejected(Tables& tab,const Placement&,G4HepEmTrack* t,double u) {
   return EM::CheckDelta(&tab.data,t,u);
 }
+__device__ inline double stackingRange(Tables& t,const Placement&,int mc,double energy) {
+  return EM::GetRestRange(t.data.fTheElectronData,mc,energy,log(energy));
+}
+#ifdef G5_BREM_WAVE
+// Private sentinel between two device kernels. It must never reach close().
+constexpr int queuedBrem=-7083;
+template<class Volume,bool DeferBrem=false,bool ResumeBrem=false>
+#else
 template<class Volume>
+#endif
 __device__ void collide(Tables& tab, const Input& s,const Volume& p, int mc,
                         G4HepEmTrack* t, Result& y, G4HepEmRandomEngine& r, const Row* table) {
+#ifdef G5_BREM_WAVE
+  static_assert(!(DeferBrem && ResumeBrem));
+  if (ResumeBrem && y.process!=1) { y.fail=1; return; }
+  const int k=ResumeBrem ? 1 : y.process;
+#else
   const int k = y.process;
+#endif
   y.left[k] = -1;
   const double energy = y.energy;
   const bool electron = s.pdg==11;
   const auto& cuts = tab.data.fTheMatCutData->fMatCutData[mc];
+#ifdef G5_BREM_WAVE
+  // The deferred branch has consumed the veto draw and updated its
+  // rate cache. The resume call must never take a second veto draw.
+  if constexpr (!ResumeBrem)
+#endif
   if (k<4 && rejected(tab,p,t,r.flat())) { y.process = -4; return; }
   if (k==2) {
     annihilate(y,s,r);
@@ -126,13 +149,16 @@ __device__ void collide(Tables& tab, const Input& s,const Volume& p, int mc,
                    : Ion::SampleETransferBhabha(cuts.fSecElProdCutE,energy,&r);
       Ion::SampleDirections(energy,e,secondary,primary,&r);
       if (e<0.3 && p.plate &&
-          EM::GetRestRange(tab.data.fTheElectronData,mc,e,log(e)) < safety(p,y.pos))
+          stackingRange(tab,p,mc,e) < safety(p,y.pos))
       {
         y.dropped = 1;
         y.droppedMeV = e;
       } else add(y,s,11,e,vectorOf(secondary));
     } else {
       if (energy<=cuts.fSecGamProdCutE) return;
+#ifdef G5_BREM_WAVE
+      if constexpr (DeferBrem) { y.process=queuedBrem; return; }
+#endif
       e = energy<tab.params.fElectronBremModelLim ?
           Brem::SampleETransferSB(&tab.data,energy,log(energy),mc,&r,electron) :
           Brem::SampleETransferRB(&tab.data,energy,log(energy),mc,&r,electron);
@@ -144,7 +170,11 @@ __device__ void collide(Tables& tab, const Input& s,const Volume& p, int mc,
   }
 }
 
-template<class Volume>
+#ifdef G5_BREM_WAVE
+template<int Band=-1,class Volume,bool DeferBrem=false>
+#else
+template<int Band=-1,class Volume>
+#endif
 __device__ void advanceCharged(Tables& tab,const Volume& p,const Input& s,Result& y,
                                G4HepEmRandomEngine& r) {
   y.droppedMeV = 0;
@@ -181,10 +211,32 @@ __device__ void advanceCharged(Tables& tab,const Volume& p,const Input& s,Result
     urban->fDynamicRangeFactor = s.factor;
     urban->fTlimitMin = s.minimum;
     urban->fIsFirstStep = s.first;
-    bool high = s.energy>=100;
+    // Band -2 is a queue proven below the transition. Both negative
+    // bands keep the complete G4HepEm discrete interaction query.
+    bool high = Band==-1 ? s.energy>=100 : Band==1;
     for (int j=0;j<4;++j)
       t->SetNumIALeft((j==2 && s.pdg==11) || (j==3 && !high) ? 1.e20 : remaining(s,j,r),j);
-    EM::HowFarToDiscreteInteraction(&tab.data,&tab.params,&state);
+#ifdef G5_QUERIES
+    // Only the placed-volume proposal replaces both electromagnetic
+    // rates. The control retains the full preliminary query.
+    if (Band<0 && !tab.placedRates) {
+#else
+    if constexpr (Band<0) {
+#endif
+      EM::HowFarToDiscreteInteraction(&tab.data,&tab.params,&state);
+    } else {
+      // The live proposal below already supplies the Geant4 ionisation
+      // and bremsstrahlung bounds. Query only the other two processes.
+      auto* data=s.pdg==11 ? tab.data.fTheElectronData : tab.data.fThePositronData;
+      double logE=t->GetLogEKin();
+      state.SetRange(EM::GetRestRange(data,mc,s.energy,logE));
+      int material=tab.data.fTheMatCutData->fMatCutData[mc].fHepEmMatIndex;
+      double ann=s.pdg==11 ? 0. : EM::ComputeMacXsecAnnihilationForStepping(
+        s.energy,tab.data.fTheMaterialData->fMaterialData[material].fElectronDensity);
+      double nuclear=EM::GetMacXSecNuclearForStepping(data,material,s.energy,logE);
+      t->SetMFP(ann>0 ? 1./ann : kALargeValue,2);
+      t->SetMFP(nuclear>0 ? 1./nuclear : kALargeValue,3);
+    }
     proposal(tab,p,state);
     auto* rows = tab.rows + grid*(p.couple + (s.pdg<0 ? tab.couples : 0));
     Mixed w{};
@@ -246,11 +298,24 @@ __device__ void advanceCharged(Tables& tab,const Volume& p,const Input& s,Result
     y.energy = t->GetEKin();
     y.deposit = t->GetEnergyDeposit();
     y.volume = relocate(s,crossed);
-    if (y.energy>0 && y.process>=0 && y.process<5) collide(tab,s,p,mc,t,y,r,rows);
+    if (y.energy>0 && y.process>=0 && y.process<5) {
+#ifdef G5_BREM_WAVE
+      collide<Volume,DeferBrem>(tab,s,p,mc,t,y,r,rows);
+#else
+      collide(tab,s,p,mc,t,y,r,rows);
+#endif
+    }
     if (y.energy<=0 && !y.stopped) y.stopped = s.pdg==11 ? 1 : 2;
   }
   if (y.process==3 && y.energy>0) y.stopped = 3; // boundary to hadronic transport
   y.late = y.time-norm(y.pos)/light > 25.5;
+  // The production window action only stops a moving, alive
+  // track. A positron that has just ranged out still has its
+  // at-rest annihilation. Apply the window to that result.
+  if (y.late && y.stopped==2) {
+    if (s.pdg!=-11 || y.energy!=0. || y.n!=0 || s.rest) y.fail=1;
+    y.late=0;
+  }
   if (y.late) y.stopped = 1;
   if (!(y.energy>=0 && y.path>=0 && isfinite(y.energy+y.time+y.path+y.deposit+norm(y.pos)+norm(y.dir)))) y.fail = 1;
 }

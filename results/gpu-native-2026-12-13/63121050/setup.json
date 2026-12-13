@@ -1,0 +1,114 @@
+{
+  "control": {
+    "clock": {
+      "engine": "native",
+      "events": 512,
+      "threads": 32,
+      "ms_per_event": 102.17984179686823,
+      "startup_through_exit_ms_per_event": 214.947659890625,
+      "cpu_ms_per_event": 9633.784451171876,
+      "first": [
+        99028.51221,
+        99028.514675,
+        99028.518839,
+        99028.513064
+      ],
+      "last": [
+        99078.868439,
+        99079.030967,
+        99077.644965,
+        99080.828289
+      ]
+    },
+    "coverage": {
+      "EXPORT_owners": 0,
+      "TABLES_owners": 128,
+      "events": 512,
+      "async_writes": 0
+    },
+    "worker_ms": {
+      "EXPORT_total_ms": {
+        "median": 123.6440485,
+        "maximum": 8618.08527
+      },
+      "TABLES_table_ms": {
+        "median": 45.9135515,
+        "maximum": 92.673922
+      },
+      "TABLES_service_ms": {
+        "median": 0.06759599999999999,
+        "maximum": 8524.564456
+      },
+      "END_drain_ms": {
+        "median": 94.5257315,
+        "maximum": 222.955158
+      },
+      "END_release_ms": {
+        "median": 5.831701000000001,
+        "maximum": 13.562358
+      }
+    }
+  },
+  "candidate": {
+    "clock": {
+      "engine": "native",
+      "events": 512,
+      "threads": 32,
+      "ms_per_event": 101.22790625001699,
+      "startup_through_exit_ms_per_event": 209.00765545117187,
+      "cpu_ms_per_event": 9804.658888671876,
+      "first": [
+        99271.848868,
+        99272.379264,
+        99271.604725,
+        99271.892102
+      ],
+      "last": [
+        99322.621032,
+        99322.179454,
+        99319.72097,
+        99323.433413
+      ]
+    },
+    "coverage": {
+      "EXPORT_owners": 4,
+      "TABLES_owners": 4,
+      "events": 512,
+      "async_writes": 0
+    },
+    "worker_ms": {
+      "EXPORT_plan_ms": {
+        "median": 0.0003105,
+        "maximum": 61.057512
+      },
+      "EXPORT_replay_ms": {
+        "median": 52.6534215,
+        "maximum": 67.363554
+      },
+      "EXPORT_shadow_ms": {
+        "median": 0.00025,
+        "maximum": 0.000641
+      },
+      "EXPORT_total_ms": {
+        "median": 61.808902,
+        "maximum": 7169.276352
+      },
+      "TABLES_table_ms": {
+        "median": 8.8205165,
+        "maximum": 60.877895
+      },
+      "TABLES_service_ms": {
+        "median": 0.07336200000000001,
+        "maximum": 7083.972205
+      },
+      "END_drain_ms": {
+        "median": 94.753138,
+        "maximum": 284.302603
+      },
+      "END_release_ms": {
+        "median": 2.8366619999999996,
+        "maximum": 8.621646
+      }
+    }
+  }
+}

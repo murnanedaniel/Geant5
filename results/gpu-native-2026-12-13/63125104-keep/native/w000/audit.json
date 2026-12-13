@@ -1,0 +1,27 @@
+{
+  "engine": "native",
+  "run": 1032,
+  "readout": {
+    "tracker_hits_in": 816803,
+    "tracker_hits_out": 815316,
+    "stopped": 1539357,
+    "born_late": 132672,
+    "events": 128,
+    "particles": 910602,
+    "links_with_checked_id": 34697258,
+    "parents": 1144753,
+    "daughters": 1144753,
+    "cells": 4823365,
+    "contributions": 31592436,
+    "tracker_and_muon_hits": 815316
+  },
+  "failures": [],
+  "receipts": {
+    "events": 128,
+    "bytes": 2979339064,
+    "source": "p3-whole-63119977",
+    "retained": true
+  },
+  "matched": 28647491,
+  "native_identical": 128
+}

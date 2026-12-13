@@ -1,0 +1,27 @@
+{
+  "mode": "staged",
+  "order": [
+    "native",
+    "external"
+  ],
+  "native": {
+    "total_s": 112.802252265,
+    "loop_s": 54.711980000007316,
+    "staging_s": 9.854363919,
+    "before_first_s": 38.09775696399447,
+    "after_last_s": 5.227028326000436,
+    "outside_worker_s": 14.765486974997785
+  },
+  "dataset": [
+    "63121300",
+    "72b6869c1667752e308313d48803e3adce97a2a7abb735ed63d348ce3de08bc0"
+  ],
+  "external": {
+    "total_s": 107.103277511,
+    "loop_s": 51.13968300000124,
+    "staging_s": 9.509334153000001,
+    "before_first_s": 39.59338910400402,
+    "after_last_s": 2.127198749993113,
+    "outside_worker_s": 14.24300665700163
+  }
+}

@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 534" role="img">
+<title>Delivery time on four A100s before Geant4 continuation</title>
+<desc>Each row shows one, five and twenty passes through 128 distinct inputs. The right panel shows minimum, median and maximum over five twenty-pass trials.</desc>
+<rect width="1050" height="534" fill="#f8fafb"/>
+<g font-family="system-ui, sans-serif">
+<text x="24.00" y="37" font-size="25" fill="#133245" font-weight="700" text-anchor="start">Full record delivery on four A100s</text>
+<text x="24.00" y="65" font-size="16" fill="#4a6070" font-weight="400" text-anchor="start">Median ms per event   ·   128 distinct inputs repeated on the same streams   ·   32 events per card</text>
+<text x="24.00" y="112" font-size="15" fill="#133245" font-weight="650" text-anchor="start">Job</text>
+<text x="132.00" y="112" font-size="15" fill="#133245" font-weight="650" text-anchor="start">Schedule</text>
+<text x="445.00" y="112" font-size="15" fill="#133245" font-weight="650" text-anchor="end">1 pass</text>
+<text x="539.00" y="112" font-size="15" fill="#133245" font-weight="650" text-anchor="end">5 passes</text>
+<text x="633.00" y="112" font-size="15" fill="#133245" font-weight="650" text-anchor="end">20 passes</text>
+<text x="848.00" y="96" font-size="15" fill="#133245" font-weight="650" text-anchor="middle">Range of five trials at 20 passes</text>
+<text x="678.00" y="445" font-size="13" fill="#4a6070" font-weight="400" text-anchor="middle">9.0</text>
+<path d="M678.00 123L678.00 423" stroke="#d1dfe3" stroke-width="1"/>
+<text x="746.00" y="445" font-size="13" fill="#4a6070" font-weight="400" text-anchor="middle">9.2</text>
+<path d="M746.00 123L746.00 423" stroke="#d1dfe3" stroke-width="1"/>
+<text x="814.00" y="445" font-size="13" fill="#4a6070" font-weight="400" text-anchor="middle">9.4</text>
+<path d="M814.00 123L814.00 423" stroke="#d1dfe3" stroke-width="1"/>
+<text x="882.00" y="445" font-size="13" fill="#4a6070" font-weight="400" text-anchor="middle">9.6</text>
+<path d="M882.00 123L882.00 423" stroke="#d1dfe3" stroke-width="1"/>
+<text x="950.00" y="445" font-size="13" fill="#4a6070" font-weight="400" text-anchor="middle">9.8</text>
+<path d="M950.00 123L950.00 423" stroke="#d1dfe3" stroke-width="1"/>
+<text x="1018.00" y="445" font-size="13" fill="#4a6070" font-weight="400" text-anchor="middle">10.0</text>
+<path d="M1018.00 123L1018.00 423" stroke="#d1dfe3" stroke-width="1"/>
+<text x="780.00" y="117" font-size="14" fill="#aa3f18" font-weight="650" text-anchor="middle">9.3 ms</text>
+<path d="M780.00 123L780.00 423" stroke="#aa3f18" stroke-width="2"/>
+<path d="M24.00 123L1020.00 123" stroke="#d9e4e8" stroke-width="1"/>
+<text x="24.00" y="153" font-size="15" fill="#4a6070" font-weight="400" text-anchor="start">63110285</text>
+<text x="132.00" y="153" font-size="15" fill="#133245" font-weight="400" text-anchor="start">Encoded transfer</text>
+<text x="445.00" y="153" font-size="16" fill="#133245" font-weight="400" text-anchor="end">12.046</text>
+<text x="539.00" y="153" font-size="16" fill="#133245" font-weight="400" text-anchor="end">10.183</text>
+<text x="633.00" y="153" font-size="16" fill="#133245" font-weight="650" text-anchor="end">9.872</text>
+<path d="M973.90 148L975.45 148" stroke="#006957" stroke-width="3"/>
+<path d="M973.90 141L973.90 155" stroke="#006957" stroke-width="2"/>
+<path d="M975.45 141L975.45 155" stroke="#006957" stroke-width="2"/>
+<circle cx="974.58" cy="148" r="5" fill="#006957"/>
+<path d="M24.00 173L1020.00 173" stroke="#d9e4e8" stroke-width="1"/>
+<text x="24.00" y="203" font-size="15" fill="#4a6070" font-weight="400" text-anchor="start">63110285</text>
+<text x="132.00" y="203" font-size="15" fill="#133245" font-weight="400" text-anchor="start">Concurrent species</text>
+<text x="445.00" y="203" font-size="16" fill="#133245" font-weight="400" text-anchor="end">11.759</text>
+<text x="539.00" y="203" font-size="16" fill="#133245" font-weight="400" text-anchor="end">9.912</text>
+<text x="633.00" y="203" font-size="16" fill="#133245" font-weight="650" text-anchor="end">9.598</text>
+<path d="M881.34 198L882.11 198" stroke="#006957" stroke-width="3"/>
+<path d="M881.34 191L881.34 205" stroke="#006957" stroke-width="2"/>
+<path d="M882.11 191L882.11 205" stroke="#006957" stroke-width="2"/>
+<circle cx="881.35" cy="198" r="5" fill="#006957"/>
+<path d="M24.00 223L1020.00 223" stroke="#d9e4e8" stroke-width="1"/>
+<text x="24.00" y="253" font-size="15" fill="#4a6070" font-weight="400" text-anchor="start">63111275</text>
+<text x="132.00" y="253" font-size="15" fill="#133245" font-weight="400" text-anchor="start">Raw input and tiled queues</text>
+<text x="445.00" y="253" font-size="16" fill="#133245" font-weight="400" text-anchor="end">11.694</text>
+<text x="539.00" y="253" font-size="16" fill="#133245" font-weight="400" text-anchor="end">9.842</text>
+<text x="633.00" y="253" font-size="16" fill="#133245" font-weight="650" text-anchor="end">9.541</text>
+<path d="M859.96 248L862.38 248" stroke="#006957" stroke-width="3"/>
+<path d="M859.96 241L859.96 255" stroke="#006957" stroke-width="2"/>
+<path d="M862.38 241L862.38 255" stroke="#006957" stroke-width="2"/>
+<circle cx="861.88" cy="248" r="5" fill="#006957"/>
+<path d="M24.00 273L1020.00 273" stroke="#d9e4e8" stroke-width="1"/>
+<text x="24.00" y="303" font-size="15" fill="#4a6070" font-weight="400" text-anchor="start">63111275</text>
+<text x="132.00" y="303" font-size="15" fill="#133245" font-weight="400" text-anchor="start">Encoded-only stores</text>
+<text x="445.00" y="303" font-size="16" fill="#133245" font-weight="400" text-anchor="end">11.621</text>
+<text x="539.00" y="303" font-size="16" fill="#133245" font-weight="400" text-anchor="end">9.783</text>
+<text x="633.00" y="303" font-size="16" fill="#133245" font-weight="650" text-anchor="end">9.471</text>
+<path d="M837.31 298L839.46 298" stroke="#006957" stroke-width="3"/>
+<path d="M837.31 291L837.31 305" stroke="#006957" stroke-width="2"/>
+<path d="M839.46 291L839.46 305" stroke="#006957" stroke-width="2"/>
+<circle cx="838.17" cy="298" r="5" fill="#006957"/>
+<path d="M24.00 323L1020.00 323" stroke="#d9e4e8" stroke-width="1"/>
+<text x="24.00" y="353" font-size="15" fill="#4a6070" font-weight="400" text-anchor="start">63111467</text>
+<text x="132.00" y="353" font-size="15" fill="#133245" font-weight="400" text-anchor="start">Concurrent, combined and cached</text>
+<text x="445.00" y="353" font-size="16" fill="#133245" font-weight="400" text-anchor="end">11.659</text>
+<text x="539.00" y="353" font-size="16" fill="#133245" font-weight="400" text-anchor="end">9.792</text>
+<text x="633.00" y="353" font-size="16" fill="#133245" font-weight="650" text-anchor="end">9.481</text>
+<path d="M840.80 348L841.70 348" stroke="#006957" stroke-width="3"/>
+<path d="M840.80 341L840.80 355" stroke="#006957" stroke-width="2"/>
+<path d="M841.70 341L841.70 355" stroke="#006957" stroke-width="2"/>
+<circle cx="841.67" cy="348" r="5" fill="#006957"/>
+<path d="M24.00 373L1020.00 373" stroke="#d9e4e8" stroke-width="1"/>
+<text x="24.00" y="403" font-size="15" fill="#4a6070" font-weight="400" text-anchor="start">63111467</text>
+<text x="132.00" y="403" font-size="15" fill="#133245" font-weight="400" text-anchor="start">Also reduced queries</text>
+<text x="445.00" y="403" font-size="16" fill="#133245" font-weight="400" text-anchor="end">11.415</text>
+<text x="539.00" y="403" font-size="16" fill="#133245" font-weight="400" text-anchor="end">9.538</text>
+<text x="633.00" y="403" font-size="16" fill="#133245" font-weight="650" text-anchor="end">9.231</text>
+<path d="M755.19 398L757.72 398" stroke="#006957" stroke-width="3"/>
+<path d="M755.19 391L755.19 405" stroke="#006957" stroke-width="2"/>
+<path d="M757.72 391L757.72 405" stroke="#006957" stroke-width="2"/>
+<circle cx="756.38" cy="398" r="5" fill="#006957"/>
+<text x="24.00" y="476" font-size="15" fill="#4a6070" font-weight="400" text-anchor="start">The clock includes upload, transport, sorting, hit and cell checks, and transfer to host memory.</text>
+<text x="24.00" y="501" font-size="15" fill="#4a6070" font-weight="400" text-anchor="start">It excludes input grouping, decoding and CPU continuation. A timing result alone cannot pass the physics gate.</text>
+</g></svg>

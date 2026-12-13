@@ -1,0 +1,208 @@
+{
+  "build": "63122830",
+  "archive": [
+    {
+      "program": 0,
+      "cadence": 4,
+      "threads": 128,
+      "grid": "fixed",
+      "parents": [],
+      "job": "63122854",
+      "accepted": true,
+      "physics_pass": false,
+      "fitness": 1.0,
+      "low": 9.741394816406,
+      "high": 9.752856820313,
+      "median": 9.746703998047,
+      "blocks": 432,
+      "active": 4,
+      "rates": "db5efb63a7561acea77ceeffcc7f84152195c44bcdeedd67437eb7f09a96ed80",
+      "verification": "48809cdb1d9573f9055f14856250166f4e9a3315b1d9213d2103c9f74f300bab"
+    },
+    {
+      "program": 1,
+      "cadence": 2,
+      "threads": 128,
+      "grid": "fixed",
+      "parents": [
+        0
+      ],
+      "job": "63122854",
+      "accepted": true,
+      "physics_pass": false,
+      "fitness": 0.9948759369924215,
+      "low": 9.795267935547,
+      "high": 9.8032590625,
+      "median": 9.796903951172,
+      "blocks": 432,
+      "active": 4,
+      "rates": "6d74bcfdf619bc5f3b1d89099a300d8bfbb586243c27afa6414e07e921c4e14a",
+      "verification": "0d73b8b81cdb8a68f88cd78e07d417ae3131e6bc58464bf1ee268db614450523"
+    },
+    {
+      "program": 2,
+      "cadence": 1,
+      "threads": 128,
+      "grid": "fixed",
+      "parents": [
+        0
+      ],
+      "job": "63122854",
+      "accepted": true,
+      "physics_pass": false,
+      "fitness": 0.9904238836260192,
+      "low": 9.838382949219,
+      "high": 9.842918464844,
+      "median": 9.840942003906,
+      "blocks": 432,
+      "active": 4,
+      "rates": "2d2e917c82dcc96dadb1e9abedf0508fda4daf453acf407d2f0dda8cf03be034",
+      "verification": "d23a3bb28649aae44edaac1ac1cbab14b24bfec72e2b5faea8036a681122e391"
+    },
+    {
+      "program": 3,
+      "cadence": 8,
+      "threads": 128,
+      "grid": "fixed",
+      "parents": [
+        0
+      ],
+      "job": "63122854",
+      "accepted": true,
+      "physics_pass": false,
+      "fitness": 1.0035399723397123,
+      "low": 9.711659152344,
+      "high": 9.722731417969,
+      "median": 9.712322644531,
+      "blocks": 432,
+      "active": 4,
+      "rates": "8281281c050cf0007fe7f1c00eb06ca5faa00530369cfa52c1eeca5706973fe1",
+      "verification": "022a8e7b9f07f884ff384f12c3cb7f84359f360ef22d2bc012c4500724a0bf43"
+    },
+    {
+      "program": 21,
+      "cadence": 2,
+      "threads": 96,
+      "grid": "one_wave",
+      "parents": [
+        0
+      ],
+      "job": "63122854",
+      "accepted": true,
+      "physics_pass": false,
+      "fitness": 0.9911585526957477,
+      "low": 9.825322666016,
+      "high": 9.848608226563,
+      "median": 9.833647675781,
+      "blocks": 540,
+      "active": 5,
+      "rates": "2b6d59e7c0bcd360d5ffb6dec3c34a072bd1c949b9d3b2dd58281db1593f9b71",
+      "verification": "4ce3e0b6fefdc615691e5128b5a191477ec313f2ffd94aba3d5f41e494431282"
+    },
+    {
+      "program": 25,
+      "cadence": 2,
+      "threads": 64,
+      "grid": "one_wave",
+      "parents": [
+        0
+      ],
+      "job": "63122854",
+      "accepted": true,
+      "physics_pass": false,
+      "fitness": 0.9965915418107284,
+      "low": 9.775672021484,
+      "high": 9.785980876953,
+      "median": 9.780038851562,
+      "blocks": 864,
+      "active": 8,
+      "rates": "191b92062bc16b5ca453682afbfa8f251a39f65ecffc54a322e465bb360d7903",
+      "verification": "b5bd5452d0ca10783faf77186084bd2a71b29e234ceb1d7d5f59beadf4189d4a"
+    },
+    {
+      "program": 33,
+      "cadence": 2,
+      "threads": 128,
+      "grid": "two_waves",
+      "parents": [
+        0
+      ],
+      "job": "63122854",
+      "accepted": true,
+      "physics_pass": false,
+      "fitness": 0.9917556730864213,
+      "low": 9.820321744141,
+      "high": 9.83657859375,
+      "median": 9.827726992188,
+      "blocks": 864,
+      "active": 4,
+      "rates": "ba79669df7c4cac72f7690f2de6672390e6201cc734ff5492ed2f455684a7ad6",
+      "verification": "41046f973bda89933a99706e5e1fb7b25452339d98ed96fe0e69918fdea91dbc"
+    }
+  ],
+  "children": [
+    {
+      "program": 0,
+      "cadence": 4,
+      "threads": 128,
+      "grid": "fixed",
+      "parents": []
+    },
+    {
+      "program": 27,
+      "cadence": 8,
+      "threads": 64,
+      "grid": "one_wave",
+      "parents": [
+        3,
+        25
+      ]
+    },
+    {
+      "program": 24,
+      "cadence": 4,
+      "threads": 64,
+      "grid": "one_wave",
+      "parents": [
+        0,
+        25
+      ]
+    },
+    {
+      "program": 7,
+      "cadence": 8,
+      "threads": 96,
+      "grid": "fixed",
+      "parents": [
+        3
+      ]
+    },
+    {
+      "program": 4,
+      "cadence": 4,
+      "threads": 96,
+      "grid": "fixed",
+      "parents": [
+        0
+      ]
+    },
+    {
+      "program": 29,
+      "cadence": 2,
+      "threads": 160,
+      "grid": "one_wave",
+      "parents": [
+        25
+      ]
+    },
+    {
+      "program": 11,
+      "cadence": 8,
+      "threads": 64,
+      "grid": "fixed",
+      "parents": [
+        3
+      ]
+    }
+  ]
+}

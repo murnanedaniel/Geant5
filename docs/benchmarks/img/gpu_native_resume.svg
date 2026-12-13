@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 592" role="img">
+<title>Paired differences in job 63112424, in percent</title>
+<desc>Two standard errors on either side of the difference. The shaded band is the equivalence region.</desc>
+<rect width="1020" height="592" fill="#fafcfd"/>
+<g font-family="system-ui, sans-serif">
+<text x="24.00" y="34" font-size="23" fill="#133347" font-weight="700" text-anchor="start">Paired differences from the Geant4 reference</text>
+<text x="24.00" y="63" font-size="16" fill="#133347" font-weight="400" text-anchor="start">Job 63112424   ·   512 pairs   ·   intervals of two standard errors   ·   shaded band ±0.1%</text>
+<text x="24.00" y="99" font-size="15" fill="#133347" font-weight="600" text-anchor="start">Quantity</text>
+<text x="848.00" y="99" font-size="15" fill="#133347" font-weight="600" text-anchor="end">Shift (%)</text>
+<text x="878.00" y="99" font-size="15" fill="#133347" font-weight="600" text-anchor="start">Decision</text>
+<rect x="504.00" y="112" width="12.00" height="385" fill="#d1eadb"/>
+<path d="M270.0 112V497" stroke="#d4dee5"/>
+<text x="270.00" y="99" font-size="14" fill="#133347" font-weight="400" text-anchor="middle">-4</text>
+<path d="M390.0 112V497" stroke="#d4dee5"/>
+<text x="390.00" y="99" font-size="14" fill="#133347" font-weight="400" text-anchor="middle">-2</text>
+<path d="M510.0 112V497" stroke="#567282"/>
+<text x="510.00" y="99" font-size="14" fill="#133347" font-weight="400" text-anchor="middle">0</text>
+<path d="M630.0 112V497" stroke="#d4dee5"/>
+<text x="630.00" y="99" font-size="14" fill="#133347" font-weight="400" text-anchor="middle">2</text>
+<path d="M750.0 112V497" stroke="#d4dee5"/>
+<text x="750.00" y="99" font-size="14" fill="#133347" font-weight="400" text-anchor="middle">4</text>
+<text x="24.00" y="135" font-size="15" fill="#133347" font-weight="400" text-anchor="start">Tracker simulation hits</text>
+<path d="M485.136 130H607.720M485.136 125v10M607.720 125v10" stroke-width="2" stroke="#2c536c"/>
+<circle cx="546.428" cy="130" r="4.5" fill="#2c536c"/>
+<text x="848.00" y="135" font-size="15" fill="#2c536c" font-weight="600" text-anchor="end">+0.607</text>
+<text x="878.00" y="135" font-size="15" fill="#2c536c" font-weight="600" text-anchor="start">unresolved</text>
+<text x="24.00" y="167" font-size="15" fill="#133347" font-weight="400" text-anchor="start">Reconstructed tracks</text>
+<path d="M461.300 162H525.264M461.300 157v10M525.264 157v10" stroke-width="2" stroke="#2c536c"/>
+<circle cx="493.282" cy="162" r="4.5" fill="#2c536c"/>
+<text x="848.00" y="167" font-size="15" fill="#2c536c" font-weight="600" text-anchor="end">-0.279</text>
+<text x="878.00" y="167" font-size="15" fill="#2c536c" font-weight="600" text-anchor="start">unresolved</text>
+<text x="24.00" y="199" font-size="15" fill="#133347" font-weight="400" text-anchor="start">Matched fraction</text>
+<path d="M501.712 194H520.610M501.712 189v10M520.610 189v10" stroke-width="2" stroke="#2c536c"/>
+<circle cx="511.161" cy="194" r="4.5" fill="#2c536c"/>
+<text x="848.00" y="199" font-size="15" fill="#2c536c" font-weight="600" text-anchor="end">+0.019</text>
+<text x="878.00" y="199" font-size="15" fill="#2c536c" font-weight="600" text-anchor="start">unresolved</text>
+<text x="24.00" y="231" font-size="15" fill="#133347" font-weight="400" text-anchor="start">Truth particles</text>
+<path d="M390.786 226H540.933M390.786 221v10M540.933 221v10" stroke-width="2" stroke="#2c536c"/>
+<circle cx="465.860" cy="226" r="4.5" fill="#2c536c"/>
+<text x="848.00" y="231" font-size="15" fill="#2c536c" font-weight="600" text-anchor="end">-0.736</text>
+<text x="878.00" y="231" font-size="15" fill="#2c536c" font-weight="600" text-anchor="start">unresolved</text>
+<text x="24.00" y="263" font-size="15" fill="#133347" font-weight="400" text-anchor="start">Calorimeter cells</text>
+<path d="M469.028 258H540.870M469.028 253v10M540.870 253v10" stroke-width="2" stroke="#2c536c"/>
+<circle cx="504.949" cy="258" r="4.5" fill="#2c536c"/>
+<text x="848.00" y="263" font-size="15" fill="#2c536c" font-weight="600" text-anchor="end">-0.084</text>
+<text x="878.00" y="263" font-size="15" fill="#2c536c" font-weight="600" text-anchor="start">unresolved</text>
+<text x="24.00" y="295" font-size="15" fill="#133347" font-weight="400" text-anchor="start">Calorimeter energy</text>
+<path d="M483.100 290H550.095M483.100 285v10M550.095 285v10" stroke-width="2" stroke="#2c536c"/>
+<circle cx="516.597" cy="290" r="4.5" fill="#2c536c"/>
+<text x="848.00" y="295" font-size="15" fill="#2c536c" font-weight="600" text-anchor="end">+0.110</text>
+<text x="878.00" y="295" font-size="15" fill="#2c536c" font-weight="600" text-anchor="start">unresolved</text>
+<text x="24.00" y="327" font-size="15" fill="#133347" font-weight="400" text-anchor="start">Cluster energy</text>
+<path d="M491.863 322H542.694M491.863 317v10M542.694 317v10" stroke-width="2" stroke="#2c536c"/>
+<circle cx="517.279" cy="322" r="4.5" fill="#2c536c"/>
+<text x="848.00" y="327" font-size="15" fill="#2c536c" font-weight="600" text-anchor="end">+0.121</text>
+<text x="878.00" y="327" font-size="15" fill="#2c536c" font-weight="600" text-anchor="start">unresolved</text>
+<text x="24.00" y="359" font-size="15" fill="#133347" font-weight="400" text-anchor="start">Particle-flow objects</text>
+<path d="M447.309 354H541.641M447.309 349v10M541.641 349v10" stroke-width="2" stroke="#2c536c"/>
+<circle cx="494.475" cy="354" r="4.5" fill="#2c536c"/>
+<text x="848.00" y="359" font-size="15" fill="#2c536c" font-weight="600" text-anchor="end">-0.259</text>
+<text x="878.00" y="359" font-size="15" fill="#2c536c" font-weight="600" text-anchor="start">unresolved</text>
+<text x="24.00" y="391" font-size="15" fill="#133347" font-weight="400" text-anchor="start">Particle-flow energy</text>
+<path d="M482.713 386H536.618M482.713 381v10M536.618 381v10" stroke-width="2" stroke="#2c536c"/>
+<circle cx="509.666" cy="386" r="4.5" fill="#2c536c"/>
+<text x="848.00" y="391" font-size="15" fill="#2c536c" font-weight="600" text-anchor="end">-0.006</text>
+<text x="878.00" y="391" font-size="15" fill="#2c536c" font-weight="600" text-anchor="start">unresolved</text>
+<text x="24.00" y="423" font-size="15" fill="#133347" font-weight="400" text-anchor="start">Energy per object</text>
+<path d="M474.382 418H576.078M474.382 413v10M576.078 413v10" stroke-width="2" stroke="#2c536c"/>
+<circle cx="525.230" cy="418" r="4.5" fill="#2c536c"/>
+<text x="848.00" y="423" font-size="15" fill="#2c536c" font-weight="600" text-anchor="end">+0.254</text>
+<text x="878.00" y="423" font-size="15" fill="#2c536c" font-weight="600" text-anchor="start">unresolved</text>
+<text x="24.00" y="455" font-size="15" fill="#133347" font-weight="400" text-anchor="start">tracker simhits det4</text>
+<path d="M531.373 450H728.625M531.373 445v10M728.625 445v10" stroke-width="2" stroke="#a13c20"/>
+<circle cx="629.999" cy="450" r="4.5" fill="#a13c20"/>
+<text x="848.00" y="455" font-size="15" fill="#a13c20" font-weight="600" text-anchor="end">+2.000</text>
+<text x="878.00" y="455" font-size="15" fill="#a13c20" font-weight="600" text-anchor="start">fail</text>
+<text x="24.00" y="487" font-size="15" fill="#133347" font-weight="400" text-anchor="start">tracker hits det4</text>
+<path d="M539.002 482H734.334M539.002 477v10M734.334 477v10" stroke-width="2" stroke="#a13c20"/>
+<circle cx="636.668" cy="482" r="4.5" fill="#a13c20"/>
+<text x="848.00" y="487" font-size="15" fill="#a13c20" font-weight="600" text-anchor="end">+2.111</text>
+<text x="878.00" y="487" font-size="15" fill="#a13c20" font-weight="600" text-anchor="start">fail</text>
+<text x="24.00" y="532" font-size="15" fill="#133347" font-weight="400" text-anchor="start">Selected totals and all individual failures. A pass requires the entire interval inside the band.</text>
+<text x="24.00" y="561" font-size="15" fill="#133347" font-weight="400" text-anchor="start">Of 66 quantities, 0 failed the family-wise test and 64 were unresolved.</text>
+</g></svg>

@@ -1,0 +1,460 @@
+{
+  "total": 21071,
+  "discarded": 17439,
+  "groups": {
+    "other Geant5": 155,
+    "other or unresolved": 5645,
+    "stack": 45,
+    "other Geant4": 1190,
+    "CUDA runtime and driver": 11373,
+    "truth handling": 124,
+    "allocation": 264,
+    "Celeritas host": 1013,
+    "other DD4hep": 1186,
+    "output": 76
+  },
+  "owners": {
+    "other or unresolved": 17701,
+    "stack": 105,
+    "truth handling": 241,
+    "Celeritas host": 3024
+  },
+  "dsos": {
+    "libGeant5Bench.so": 192,
+    "?": 219,
+    "libG4track.so": 14,
+    "libG4geometry.so": 1067,
+    "libG4global.so": 5,
+    "libcuda.so.1": 11304,
+    "libDDG4.so.1.32": 653,
+    "libc.so.6": 2553,
+    "libG4event.so": 55,
+    "libaccel.so": 17,
+    "libtbbmalloc.so.2.14": 233,
+    "libG4particles.so": 19,
+    "libceleritas.so": 1013,
+    "libstdc++.so.6": 254,
+    "libDDG4Plugins.so.1.32": 503,
+    "libDDCore.so.1.32": 150,
+    "libgeocel.so": 966,
+    "[vdso]": 1255,
+    "libtbbmalloc_proxy.so.2.14": 24,
+    "libcudart.so.12.9.37": 69,
+    "libcorecel.so": 18,
+    "libG4processes.so": 40,
+    "libDDG4EDM4HEP.so.1.32": 39,
+    "libedm4hep.so": 163,
+    "libCling.so.6.38.00": 16,
+    "libedm4hepDict.so": 1,
+    "ld-linux-x86-64.so.2": 4,
+    "libRIO.so.6.38.00": 33,
+    "libCore.so.6.38.00": 6,
+    "libz.so.1.3.1.zlib-ng": 179,
+    "libTree.so.6.38.00": 4,
+    "libG4digits_hits.so": 1,
+    "libG4tracking.so": 1,
+    "libm.so.6": 1
+  },
+  "top": [
+    [
+      "libcuda.so.1 [unknown]",
+      11304
+    ],
+    [
+      "libc.so.6 [unknown]",
+      2156
+    ],
+    [
+      "[vdso] [unknown]",
+      1255
+    ],
+    [
+      "libceleritas.so [unknown]",
+      1013
+    ],
+    [
+      "libgeocel.so [unknown]",
+      966
+    ],
+    [
+      "libDDG4Plugins.so.1.32 void dd4hep::sim::anonymous::handleCalorimeterHit<dd4hep::sim::Geant4FastSimHandler>(unsigned long, dd4hep::sim::Geant4HitData::MonteCarloContrib const&, dd4hep::sim::Geant4HitColl",
+      364
+    ],
+    [
+      "libDDG4.so.1.32 dd4hep::sim::Geant4VolumeManager::volumeID(G4TouchableHistory const*) const",
+      300
+    ],
+    [
+      "libG4geometry.so G4NavigationLevel::operator=(G4NavigationLevel const&)",
+      242
+    ],
+    [
+      "? no frames",
+      219
+    ],
+    [
+      "libG4geometry.so G4NavigationLevel::G4NavigationLevel(G4VPhysicalVolume*, G4AffineTransform const&, G4AffineTransform const&, EVolume, int)",
+      189
+    ],
+    [
+      "libc.so.6 pthread_mutex_unlock",
+      157
+    ],
+    [
+      "libG4geometry.so G4LogicalVolume::GetMaterial() const",
+      142
+    ],
+    [
+      "libG4geometry.so G4TouchableHistory::UpdateYourself(G4VPhysicalVolume*, G4NavigationHistory const*)",
+      125
+    ],
+    [
+      "libGeant5Bench.so dd4hep::sim::G5ReadoutAction::end(G4Event const*)",
+      119
+    ],
+    [
+      "libG4geometry.so G4VPhysicalVolume::GetTranslation() const",
+      116
+    ],
+    [
+      "libz.so.1.3.1.zlib-ng deflate_quick",
+      109
+    ],
+    [
+      "libG4geometry.so G4PVPlacement::IsReplicated() const",
+      99
+    ],
+    [
+      "libtbbmalloc.so.2.14 rml::internal::internalPoolMalloc(rml::internal::MemoryPool*, unsigned long)",
+      88
+    ],
+    [
+      "libc.so.6 pthread_mutex_lock",
+      76
+    ],
+    [
+      "libDDG4.so.1.32 dd4hep::sim::Geant4SensDetActionSequence::accept(G4Step const*) const",
+      71
+    ],
+    [
+      "libtbbmalloc.so.2.14 __TBB_malloc_safer_free",
+      66
+    ],
+    [
+      "libDDG4Plugins.so.1.32 virtual thunk to dd4hep::sim::Geant4SensDet::Accept(G4Step const*) const",
+      63
+    ],
+    [
+      "libstdc++.so.6 std::_Rb_tree_increment(std::_Rb_tree_node_base const*)",
+      62
+    ],
+    [
+      "libz.so.1.3.1.zlib-ng quick_insert_string",
+      59
+    ],
+    [
+      "libstdc++.so.6 std::_Rb_tree_increment(std::_Rb_tree_node_base*)",
+      55
+    ],
+    [
+      "libstdc++.so.6 __cxxabiv1::__vmi_class_type_info::__do_dyncast(long, __cxxabiv1::__class_type_info::__sub_kind, __cxxabiv1::__class_type_info const*, void const*, __cxxabiv1::__class_type_info co",
+      51
+    ],
+    [
+      "libcudart.so.12.9.37 [unknown]",
+      50
+    ],
+    [
+      "libDDCore.so.1.32 dd4hep::detail::hash64(void const*, unsigned long)",
+      50
+    ],
+    [
+      "libc.so.6 pthread_rwlock_rdlock",
+      49
+    ],
+    [
+      "libDDG4.so.1.32 dd4hep::sim::Geant4ParticleMap::particleID(int, bool) const",
+      48
+    ],
+    [
+      "libG4event.so G4EventManager::DoProcessing(G4Event*, std::vector<G4Track*, std::allocator<G4Track*> >*, bool)",
+      43
+    ],
+    [
+      "libDDG4EDM4HEP.so.1.32 dd4hep::sim::Geant4Output2EDM4hep::saveCollection(dd4hep::sim::Geant4OutputAction::OutputContext<G4Event>&, G4VHitsCollection*)",
+      39
+    ],
+    [
+      "libDDG4Plugins.so.1.32 dd4hep::sim::EnergyDepositMinimumCut::operator()(G4Step const*) const",
+      38
+    ],
+    [
+      "libG4processes.so G4EmSaturation::VisibleEnergyDeposition(G4ParticleDefinition const*, G4MaterialCutsCouple const*, double, double, double) const",
+      38
+    ],
+    [
+      "libc.so.6 pthread_rwlock_unlock",
+      37
+    ],
+    [
+      "libDDCore.so.1.32 dd4hep::Segmentation::cellID(ROOT::Math::DisplacementVector3D<ROOT::Math::Cartesian3D<double>, ROOT::Math::DefaultCoordinateSystemTag> const&, ROOT::Math::DisplacementVector3D<ROOT",
+      37
+    ],
+    [
+      "libc.so.6 clock_gettime",
+      35
+    ],
+    [
+      "libDDG4.so.1.32 dd4hep::sim::Geant4ParticleHandler::begin(G4Track const*)",
+      34
+    ],
+    [
+      "libG4geometry.so G4PVPlacement::VolumeType() const",
+      33
+    ],
+    [
+      "libstdc++.so.6 __cxxabiv1::__class_type_info::__do_dyncast(long, __cxxabiv1::__class_type_info::__sub_kind, __cxxabiv1::__class_type_info const*, void const*, __cxxabiv1::__class_type_info const*",
+      33
+    ],
+    [
+      "libG4geometry.so G4PVReplica::GetMultiplicity() const",
+      31
+    ],
+    [
+      "libGeant5Bench.so dd4hep::sim::G5EmSettingsRunAction::begin(G4Run const*)",
+      29
+    ],
+    [
+      "libG4geometry.so G4TouchableHistory::GetVolume(int) const",
+      26
+    ],
+    [
+      "libDDG4.so.1.32 dd4hep::sim::Geant4Sensitive::mark(G4Track const*) const",
+      25
+    ],
+    [
+      "libstdc++.so.6 std::_Rb_tree_insert_and_rebalance(bool, std::_Rb_tree_node_base*, std::_Rb_tree_node_base*, std::_Rb_tree_node_base&)",
+      24
+    ],
+    [
+      "libDDG4.so.1.32 std::_Rb_tree<dd4hep::PropertyTable, std::pair<dd4hep::PropertyTable const, dd4hep::sim::Geant4GeometryInfo::PropertyVector*>, std::_Select1st<std::pair<dd4hep::PropertyTable const",
+      24
+    ],
+    [
+      "libGeant5Bench.so dd4hep::sim::G5EmBankSourceAction::newStage(G4StackManager*)",
+      23
+    ],
+    [
+      "libtbbmalloc.so.2.14 rml::internal::getBackRef(rml::internal::BackRefIdx)",
+      23
+    ],
+    [
+      "libDDG4.so.1.32 dd4hep::sim::Geant4Sensitive::cellID(G4Step const*)",
+      22
+    ],
+    [
+      "libDDCore.so.1.32 dd4hep::DDSegmentation::CartesianGridXY::cellID(dd4hep::DDSegmentation::Vector3D const&, dd4hep::DDSegmentation::Vector3D const&, unsigned long const&) const",
+      22
+    ],
+    [
+      "libc.so.6 pthread_getspecific",
+      21
+    ],
+    [
+      "libedm4hep.so edm4hep::MutableCaloHitContribution::MutableCaloHitContribution(podio::utils::MaybeSharedPtr<edm4hep::CaloHitContributionObj>)",
+      20
+    ],
+    [
+      "libedm4hep.so edm4hep::MutableSimCalorimeterHit::addToContributions(edm4hep::CaloHitContribution const&)",
+      20
+    ],
+    [
+      "libedm4hep.so edm4hep::CaloHitContribution::getObjectID() const",
+      20
+    ],
+    [
+      "libcorecel.so [unknown]",
+      18
+    ],
+    [
+      "libDDG4Plugins.so.1.32 virtual thunk to dd4hep::sim::Geant4SensDet::sensitiveType[abi:cxx11]() const",
+      18
+    ],
+    [
+      "libaccel.so [unknown]",
+      17
+    ],
+    [
+      "libG4geometry.so G4NavigationLevel::~G4NavigationLevel()",
+      17
+    ],
+    [
+      "libDDG4.so.1.32 dd4hep::sim::Geant4HitData::extractContribution(G4Step const*, bool)",
+      16
+    ],
+    [
+      "libCling.so.6.38.00 [unknown]",
+      16
+    ],
+    [
+      "libRIO.so.6.38.00 int TStreamerInfoActions::VectorLooper::WriteBasicType<float>(TBuffer&, void*, void const*, TStreamerInfoActions::TLoopConfiguration const*, TStreamerInfoActions::TConfiguration co",
+      16
+    ],
+    [
+      "libstdc++.so.6 __dynamic_cast",
+      15
+    ],
+    [
+      "libDDG4.so.1.32 dd4hep::sim::Geant4ParticleHandler::end(G4Track const*) [clone .cold]",
+      14
+    ],
+    [
+      "libtbbmalloc.so.2.14 rml::internal::Block::adjustPositionInBin(rml::internal::Bin*)",
+      14
+    ],
+    [
+      "libDDG4.so.1.32 std::map<int, int, std::less<int>, std::allocator<std::pair<int const, int> > >::operator[](int const&)",
+      14
+    ],
+    [
+      "libedm4hep.so edm4hep::CaloHitContributionCollection::create()",
+      14
+    ],
+    [
+      "libG4geometry.so G4LogicalVolume::GetSensitiveDetector() const",
+      13
+    ],
+    [
+      "libedm4hep.so edm4hep::MutableMCParticle::MutableMCParticle(podio::utils::MaybeSharedPtr<edm4hep::MCParticleObj>)",
+      13
+    ],
+    [
+      "libDDG4.so.1.32 dd4hep::sim::Geant4ParticleHandler::end(G4Track const*)",
+      12
+    ],
+    [
+      "libDDCore.so.1.32 dd4hep::ObjectExtensions::extension(unsigned long long, bool) const",
+      12
+    ],
+    [
+      "libG4geometry.so G4LogicalVolume::GetMaterialCutsCouple() const",
+      12
+    ],
+    [
+      "libDDG4.so.1.32 dd4hep::sim::Geant4TouchableHandler::placementPath[abi:cxx11](std::vector<G4VPhysicalVolume const*, std::allocator<G4VPhysicalVolume const*> > const&, bool)",
+      12
+    ],
+    [
+      "libG4track.so G4Track::G4Track(G4DynamicParticle*, double, CLHEP::Hep3Vector const&)",
+      11
+    ],
+    [
+      "libtbbmalloc.so.2.14 scalable_malloc",
+      10
+    ],
+    [
+      "libDDCore.so.1.32 dd4hep::InstanceCount::increment(std::type_info const&)",
+      10
+    ],
+    [
+      "libedm4hep.so edm4hep::SimCalorimeterHitCollectionData::clear(bool)",
+      10
+    ],
+    [
+      "libtbbmalloc_proxy.so.2.14 operator new(unsigned long)",
+      9
+    ],
+    [
+      "libDDG4.so.1.32 dd4hep::detail::SimpleExtension<dd4hep::sim::Geant4MonteCarloTruth, dd4hep::sim::Geant4MonteCarloTruth>::object() const",
+      9
+    ],
+    [
+      "libDDG4Plugins.so.1.32 dd4hep::sim::Geant4SensitiveAction<dd4hep::sim::Geant4ScintillatorCalorimeter>::process(G4Step const*, G4TouchableHistory*)",
+      9
+    ],
+    [
+      "libtbbmalloc_proxy.so.2.14 operator delete(void*)",
+      9
+    ],
+    [
+      "libG4geometry.so G4VPhysicalVolume::GetRotation()",
+      8
+    ],
+    [
+      "libRIO.so.6.38.00 int TStreamerInfoActions::VectorLooper::WriteBasicType<int>(TBuffer&, void*, void const*, TStreamerInfoActions::TLoopConfiguration const*, TStreamerInfoActions::TConfiguration cons",
+      8
+    ],
+    [
+      "libG4particles.so G4OpticalPhoton::OpticalPhotonDefinition()",
+      7
+    ],
+    [
+      "libDDCore.so.1.32 dd4hep::Segmentation::position(unsigned long const&) const",
+      7
+    ],
+    [
+      "libc.so.6 pthread_once",
+      7
+    ],
+    [
+      "libGeant5Bench.so dd4hep::sim::G5ReadoutAction::filterParticles(dd4hep::sim::Geant4ParticleMap&, dd4hep::sim::anonymous::Counts&, std::vector<char, std::allocator<char> >&) const::{lambda(int)#1}::o",
+      7
+    ],
+    [
+      "libstdc++.so.6 operator delete(void*, unsigned long)",
+      6
+    ],
+    [
+      "libedm4hep.so edm4hep::CaloHitContribution::CaloHitContribution(edm4hep::MutableCaloHitContribution const&)",
+      6
+    ],
+    [
+      "libedm4hep.so edm4hep::MCParticle::getObjectID() const",
+      6
+    ],
+    [
+      "libedm4hep.so edm4hep::MCParticle::MCParticle(edm4hep::MutableMCParticle const&)",
+      6
+    ],
+    [
+      "libedm4hep.so edm4hep::CaloHitContributionCollectionData::prepareForWrite(bool)",
+      6
+    ],
+    [
+      "libG4global.so G4AllocatorPool::Grow()",
+      5
+    ],
+    [
+      "libG4event.so G4StackManager::SortOut(G4StackedTrack&, G4ClassificationOfNewTrack)",
+      5
+    ],
+    [
+      "libDDCore.so.1.32 dd4hep::DDSegmentation::BitFieldElement::set(unsigned long&, long) const",
+      5
+    ],
+    [
+      "libDDCore.so.1.32 dd4hep::DDSegmentation::CartesianGridXY::position(unsigned long const&) const",
+      5
+    ],
+    [
+      "libDDG4.so.1.32 dd4hep::sim::Geant4SensDetActionSequence::process(G4Step const*, G4TouchableHistory*)",
+      5
+    ],
+    [
+      "libDDG4.so.1.32 dd4hep::sim::Geant4HitHandler::localToGlobal(dd4hep::DDSegmentation::Vector3D const&) const",
+      5
+    ],
+    [
+      "libRIO.so.6.38.00 int TStreamerInfoActions::VectorLooper::WriteBasicType<unsigned int>(TBuffer&, void*, void const*, TStreamerInfoActions::TLoopConfiguration const*, TStreamerInfoActions::TConfigura",
+      5
+    ],
+    [
+      "libedm4hep.so edm4hep::CaloHitContributionCollection::setID(unsigned int)",
+      5
+    ],
+    [
+      "libedm4hep.so edm4hep::CaloHitContributionCollectionData::clear(bool)",
+      5
+    ]
+  ]
+}

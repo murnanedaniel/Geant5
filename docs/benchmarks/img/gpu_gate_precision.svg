@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1110 632" role="img">
+<title>Effect of shared host draws through reconstruction</title>
+<desc>For each observable compare the estimated deviation of the paired differences on ordinary and shared host draws. Shorter is better. Only development events were used.</desc>
+<rect width="1110" height="632" fill="#f8fafc"/><g font-family="system-ui,sans-serif">
+<text x="24" y="36" text-anchor="start" font-size="25" font-weight="700" fill="#203749">Does sharing the host draws reduce noise?</text>
+<text x="24" y="66" text-anchor="start" font-size="16" font-weight="400" fill="#203749">Job 63123015, 32 paired development events. Estimated standard deviation on the gate scale, in percent.</text>
+<text x="939" y="107" text-anchor="end" font-size="15" font-weight="650" fill="#805336">Ordinary</text>
+<text x="1082" y="107" text-anchor="end" font-size="15" font-weight="650" fill="#00695c">Shared host</text>
+<line x1="350.0" y1="122" x2="350.0" y2="548" stroke="#c8d4dd" stroke-width="1"/>
+<text x="350.0" y="107" text-anchor="middle" font-size="14" font-weight="400" fill="#203749">1%</text>
+<line x1="580.0" y1="122" x2="580.0" y2="548" stroke="#c8d4dd" stroke-width="1"/>
+<text x="580.0" y="107" text-anchor="middle" font-size="14" font-weight="400" fill="#203749">10%</text>
+<line x1="810.0" y1="122" x2="810.0" y2="548" stroke="#c8d4dd" stroke-width="1"/>
+<text x="810.0" y="107" text-anchor="middle" font-size="14" font-weight="400" fill="#203749">100%</text>
+<text x="24" y="153" text-anchor="start" font-size="16" font-weight="400" fill="#203749">Simulated tracker hits</text>
+<text x="939" y="153" text-anchor="end" font-size="16" font-weight="600" fill="#805336">12.60%</text>
+<text x="1082" y="153" text-anchor="end" font-size="16" font-weight="600" fill="#00695c">5.77%</text>
+<line x1="603.0868314711274" y1="148" x2="524.9941674561666" y2="148" stroke="#96a8b4" stroke-width="3"/>
+<circle cx="603.0868314711274" cy="148" r="6" fill="#805336" stroke="#fff" stroke-width="1"/>
+<circle cx="524.9941674561666" cy="148" r="6" fill="#00695c" stroke="#fff" stroke-width="1"/>
+<text x="24" y="195" text-anchor="start" font-size="16" font-weight="400" fill="#203749">Digitized tracker hits</text>
+<text x="939" y="195" text-anchor="end" font-size="16" font-weight="600" fill="#805336">12.55%</text>
+<text x="1082" y="195" text-anchor="end" font-size="16" font-weight="600" fill="#00695c">5.42%</text>
+<line x1="602.6617263306669" y1="190" x2="518.8310789615967" y2="190" stroke="#96a8b4" stroke-width="3"/>
+<circle cx="602.6617263306669" cy="190" r="6" fill="#805336" stroke="#fff" stroke-width="1"/>
+<circle cx="518.8310789615967" cy="190" r="6" fill="#00695c" stroke="#fff" stroke-width="1"/>
+<text x="24" y="237" text-anchor="start" font-size="16" font-weight="400" fill="#203749">Reconstructed tracks</text>
+<text x="939" y="237" text-anchor="end" font-size="16" font-weight="600" fill="#805336">6.11%</text>
+<text x="1082" y="237" text-anchor="end" font-size="16" font-weight="600" fill="#00695c">2.82%</text>
+<line x1="530.7157605191287" y1="232" x2="453.5690900558765" y2="232" stroke="#96a8b4" stroke-width="3"/>
+<circle cx="530.7157605191287" cy="232" r="6" fill="#805336" stroke="#fff" stroke-width="1"/>
+<circle cx="453.5690900558765" cy="232" r="6" fill="#00695c" stroke="#fff" stroke-width="1"/>
+<text x="24" y="279" text-anchor="start" font-size="16" font-weight="400" fill="#203749">Matched tracks</text>
+<text x="939" y="279" text-anchor="end" font-size="16" font-weight="600" fill="#805336">6.20%</text>
+<text x="1082" y="279" text-anchor="end" font-size="16" font-weight="600" fill="#00695c">2.81%</text>
+<line x1="532.2863934761934" y1="274" x2="453.3295381330348" y2="274" stroke="#96a8b4" stroke-width="3"/>
+<circle cx="532.2863934761934" cy="274" r="6" fill="#805336" stroke="#fff" stroke-width="1"/>
+<circle cx="453.3295381330348" cy="274" r="6" fill="#00695c" stroke="#fff" stroke-width="1"/>
+<text x="24" y="321" text-anchor="start" font-size="16" font-weight="400" fill="#203749">Truth particles</text>
+<text x="939" y="321" text-anchor="end" font-size="16" font-weight="600" fill="#805336">11.46%</text>
+<text x="1082" y="321" text-anchor="end" font-size="16" font-weight="600" fill="#00695c">5.80%</text>
+<line x1="593.5765844273442" y1="316" x2="525.6700183173771" y2="316" stroke="#96a8b4" stroke-width="3"/>
+<circle cx="593.5765844273442" cy="316" r="6" fill="#805336" stroke="#fff" stroke-width="1"/>
+<circle cx="525.6700183173771" cy="316" r="6" fill="#00695c" stroke="#fff" stroke-width="1"/>
+<text x="24" y="363" text-anchor="start" font-size="16" font-weight="400" fill="#203749">Calorimeter energy</text>
+<text x="939" y="363" text-anchor="end" font-size="16" font-weight="600" fill="#805336">6.90%</text>
+<text x="1082" y="363" text-anchor="end" font-size="16" font-weight="600" fill="#00695c">2.78%</text>
+<line x1="542.9807290074232" y1="358" x2="452.15154578809904" y2="358" stroke="#96a8b4" stroke-width="3"/>
+<circle cx="542.9807290074232" cy="358" r="6" fill="#805336" stroke="#fff" stroke-width="1"/>
+<circle cx="452.15154578809904" cy="358" r="6" fill="#00695c" stroke="#fff" stroke-width="1"/>
+<text x="24" y="405" text-anchor="start" font-size="16" font-weight="400" fill="#203749">Particle-flow energy</text>
+<text x="939" y="405" text-anchor="end" font-size="16" font-weight="600" fill="#805336">17.25%</text>
+<text x="1082" y="405" text-anchor="end" font-size="16" font-weight="600" fill="#00695c">2.95%</text>
+<line x1="634.4712976160683" y1="400" x2="458.2072453647901" y2="400" stroke="#96a8b4" stroke-width="3"/>
+<circle cx="634.4712976160683" cy="400" r="6" fill="#805336" stroke="#fff" stroke-width="1"/>
+<circle cx="458.2072453647901" cy="400" r="6" fill="#00695c" stroke="#fff" stroke-width="1"/>
+<text x="24" y="447" text-anchor="start" font-size="16" font-weight="400" fill="#203749">Mean absolute relative q/p error</text>
+<text x="939" y="447" text-anchor="end" font-size="16" font-weight="600" fill="#805336">46.39%</text>
+<text x="1082" y="447" text-anchor="end" font-size="16" font-weight="600" fill="#00695c">39.32%</text>
+<line x1="733.2680626076512" y1="442" x2="716.7644411363339" y2="442" stroke="#96a8b4" stroke-width="3"/>
+<circle cx="733.2680626076512" cy="442" r="6" fill="#805336" stroke="#fff" stroke-width="1"/>
+<circle cx="716.7644411363339" cy="442" r="6" fill="#00695c" stroke="#fff" stroke-width="1"/>
+<text x="24" y="489" text-anchor="start" font-size="16" font-weight="400" fill="#203749">Relative q/p bias</text>
+<text x="939" y="489" text-anchor="end" font-size="16" font-weight="600" fill="#805336">33.84%</text>
+<text x="1082" y="489" text-anchor="end" font-size="16" font-weight="600" fill="#00695c">38.31%</text>
+<line x1="701.7553963902226" y1="484" x2="714.1663085177449" y2="484" stroke="#96a8b4" stroke-width="3"/>
+<circle cx="701.7553963902226" cy="484" r="6" fill="#805336" stroke="#fff" stroke-width="1"/>
+<circle cx="714.1663085177449" cy="484" r="6" fill="#00695c" stroke="#fff" stroke-width="1"/>
+<text x="24" y="531" text-anchor="start" font-size="16" font-weight="400" fill="#203749">Longitudinal impact parameter bias</text>
+<text x="939" y="531" text-anchor="end" font-size="16" font-weight="600" fill="#805336">58.38%</text>
+<text x="1082" y="531" text-anchor="end" font-size="16" font-weight="600" fill="#00695c">27.49%</text>
+<line x1="756.2428678980225" y1="526" x2="681.000620881432" y2="526" stroke="#96a8b4" stroke-width="3"/>
+<circle cx="756.2428678980225" cy="526" r="6" fill="#805336" stroke="#fff" stroke-width="1"/>
+<circle cx="681.000620881432" cy="526" r="6" fill="#00695c" stroke="#fff" stroke-width="1"/>
+<text x="24" y="582" text-anchor="start" font-size="15" font-weight="400" fill="#203749">The horizontal scale is logarithmic. A point farther left indicates less dispersion.</text>
+<text x="24" y="608" text-anchor="start" font-size="15" font-weight="400" fill="#203749">These estimates include the uncertainty of the normalization. They do not establish equivalence.</text>
+</g></svg>

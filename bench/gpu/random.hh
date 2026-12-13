@@ -1,6 +1,27 @@
 #pragma once
 #include <cmath>
 namespace g5c {
+#ifdef G5_PAIRED_WORDS
+__device__ __constant__ int pairedWords;
+__device__ int invalidPair;
+
+// The upper 27 and lower 26 bits are exactly representable. Multiplying
+// by powers of two is exact here, as is adding the half unit to the low
+// part. Both forms round only once at the final sum, with the same ties.
+__device__ __forceinline__ double pairValue(unsigned x,unsigned y) {
+  double hi=double(int(x>>5));
+  double lo=double(int(y>>6));
+  return hi*0x1p-27 + (lo+0.5)*0x1p-53;
+}
+// Keep the dynamic array index out of the timed code path so that
+// ptxas can hold the paired words in registers across two calls.
+__device__ __noinline__ double indexedValue(unsigned i,unsigned x0,unsigned x1,
+                                           unsigned x2,unsigned x3) {
+  unsigned words[4]={x0,x1,x2,x3};
+  const unsigned long long hi=words[i]>>5,lo=words[i+1]>>6;
+  return ((hi<<26)+lo+0.5)*(1.0/9007199254740992.0);
+}
+#endif
 // Philox4x32-10, counter based: key = track key, counter = (ctr, root). Each block gives two doubles of 53 bits.
 struct Rng {
   unsigned k0, k1, c0, c1, n;
@@ -18,9 +39,20 @@ struct Rng {
   }
   __device__ double u() {
     if (n >= 4) block();
+#ifdef G5_PAIRED_WORDS
+    unsigned i=n;
+    n+=2;
+    ++draws;
+    double value=pairValue(i ? b[2] : b[0],i ? b[3] : b[1]);
+    if (pairedWords) return value;
+    double ref=indexedValue(i,b[0],b[1],b[2],b[3]);
+    if (__double_as_longlong(ref)!=__double_as_longlong(value)) atomicOr(&invalidPair,1);
+    return ref;
+#else
     const unsigned long long hi = b[n] >> 5, lo = b[n + 1] >> 6;
     n += 2; ++draws;
     return ((hi << 26) + lo + 0.5) * (1.0 / 9007199254740992.0);
+#endif
   }
   __device__ double gauss() {  // Box-Muller, one value per call as CLHEP's RandGaussQ uses one draw: two draws here
     const double r = sqrt(-2.0 * log(u()));

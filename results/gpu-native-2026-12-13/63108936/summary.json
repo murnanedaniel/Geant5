@@ -1,0 +1,46 @@
+{
+  "0": {
+    "code": 0,
+    "keyed_checks": 40,
+    "differences": 0,
+    "hits0_passes5": {
+      "median": 10.19406202656,
+      "low": 10.18578925312,
+      "high": 10.20262044531,
+      "max_latency": 945.045,
+      "median_latency": 813.2325
+    },
+    "hits1_passes1": {
+      "median": 13.31945273437,
+      "low": 13.29559079688,
+      "high": 13.34438196875,
+      "max_latency": 1022.86,
+      "median_latency": 982.2755
+    },
+    "hits1_passes5": {
+      "median": 11.08666053594,
+      "low": 11.06825963594,
+      "high": 11.09723971719,
+      "max_latency": 1027.81,
+      "median_latency": 840.5025
+    },
+    "contributions": 25163807,
+    "cells": 2976590,
+    "tracks": 90861884,
+    "returns": 2223547,
+    "accepted": true,
+    "allocated": 23033085952
+  },
+  "2": {
+    "code": 134,
+    "keyed_checks": 2,
+    "differences": 32239,
+    "accepted": false
+  },
+  "3": {
+    "code": 134,
+    "keyed_checks": 2,
+    "differences": 32239,
+    "accepted": false
+  }
+}

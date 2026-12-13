@@ -1,0 +1,37 @@
+{
+  "native": {
+    "processes": [
+      {
+        "n_events": 32,
+        "event_loop_wall_s": 18.501455,
+        "event_loop_process_cpu_s": 157.933768,
+        "first_begin_monotonic_s": 1847.323244,
+        "last_end_monotonic_s": 1865.824699
+      },
+      {
+        "n_events": 32,
+        "event_loop_wall_s": 18.782594,
+        "event_loop_process_cpu_s": 148.354715,
+        "first_begin_monotonic_s": 1847.32369,
+        "last_end_monotonic_s": 1866.106284
+      },
+      {
+        "n_events": 32,
+        "event_loop_wall_s": 19.958865,
+        "event_loop_process_cpu_s": 158.889061,
+        "first_begin_monotonic_s": 1847.379602,
+        "last_end_monotonic_s": 1867.338467
+      },
+      {
+        "n_events": 32,
+        "event_loop_wall_s": 17.25528,
+        "event_loop_process_cpu_s": 143.313182,
+        "first_begin_monotonic_s": 1847.328351,
+        "last_end_monotonic_s": 1864.583632
+      }
+    ],
+    "logical_cpus_mean": 30.40139627722343,
+    "cpu_s_per_event": 4.753833796875,
+    "logical_cpus_at_target": 511.16492439516134
+  }
+}

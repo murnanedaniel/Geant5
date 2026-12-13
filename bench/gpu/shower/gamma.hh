@@ -7,6 +7,16 @@ namespace shower {
 struct Knot {
   double energy, value, slope, quadratic, cubic;
 };
+#ifdef G5_LOSS_INDEX
+struct LossBucket { int start,base,size,length; };
+struct LossHints {
+  const Knot* knots;
+  const LossBucket* curve;
+  const unsigned short* bucket;
+  int* check;
+};
+__device__ __constant__ LossHints deviceLossHints;
+#endif
 struct Vector {
   int first, length;
   SHOWER_HD double evaluate(const Knot* storage, double energy) const {
@@ -15,6 +25,29 @@ struct Vector {
     // Use the lower interval at repeated absorption-edge energies.
     int low=0, high=length-1;
     if (energy>=knots[high].energy) return knots[high].value;
+#if defined(G5_LOSS_INDEX) && defined(__CUDA_ARCH__)
+    if (storage==deviceLossHints.knots) {
+      const auto hint=deviceLossHints.curve[first];
+      const int which=int(__double_as_longlong(energy)>>45)-hint.base;
+      if (hint.length==length && unsigned(which)<unsigned(hint.size)) {
+        int i=deviceLossHints.bucket[hint.start+which];
+        // Never substitute a neighboring interval at an absorption edge.
+        if (i+2<length && energy>knots[i+1].energy) ++i;
+        if (i+1<length && knots[i].energy<energy && energy<=knots[i+1].energy) {
+          low=i; high=i+1;
+        }
+      }
+      if (deviceLossHints.check && high==low+1) {
+        int a=0,b=length-1;
+        while (a+1<b) {
+          int j=(a+b)/2;
+          if (energy<=knots[j].energy) b=j;
+          else a=j;
+        }
+        if (a!=low || b!=high) atomicAdd(deviceLossHints.check,1);
+      }
+    }
+#endif
     while (low+1<high) {
       int mid=(low+high)/2;
       if (energy<=knots[mid].energy) high=mid;

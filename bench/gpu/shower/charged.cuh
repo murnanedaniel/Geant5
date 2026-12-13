@@ -15,6 +15,14 @@ struct LocalMaterial {
   }
 };
 
+__device__ inline double stackingRange(exact::Tables& tab,const LocalMaterial& p,int mc,double e) {
+#ifdef G5_PLATE_RANGE
+  return p.table.stacking(p.local(),e);
+#else
+  return exact::EM::GetRestRange(tab.data.fTheElectronData,mc,e,log(e));
+#endif
+}
+
 // Select the competing lengths with the Geant4 rate bound from the
 // last step. An accepted or vetoed discrete trial clears the bound.
 __device__ inline void proposal(exact::Tables& tab,const LocalMaterial& mat,G4HepEmElectronTrack& state) {
@@ -56,13 +64,39 @@ __device__ inline bool rejected(exact::Tables& tab,const LocalMaterial& mat,G4He
 __device__ inline double safety(const LocalMaterial& mat,Vec x) {
   auto& geo=mat.geometry;
   auto& v=geo.nodes[mat.placement];
+#ifdef G5_QUERIES
+  if (mat.table.clearance && !v.children && v.solid.outer==6 && !v.solid.inner) {
+    Vec local=v.local.point(x);
+    double room=farAway;
+#pragma unroll
+    for (int k=0;k<6;++k) {
+      const auto& f=geo.faces[v.solid.first+k];
+      double distance=f.bound-dot(f.normal,local);
+      if (fabs(distance)<=geo.tolerance) distance=0.;
+      room=fmin(room,distance);
+    }
+    double answer=fmax(0.,room);
+    if (mat.table.geometryErrors) {
+      double control=fmax(0.,geo.intersect(mat.placement,x,{}).clearance);
+      if (__double_as_longlong(control)!=__double_as_longlong(answer))
+        atomicOr(mat.table.geometryErrors,268435456);
+    }
+    return answer;
+  }
+#endif
   double distance=geo.intersect(mat.placement,x,{}).clearance;
   for (int j=0;j<v.children;++j)
     distance=fmin(distance,-geo.intersect(v.firstChild+j,x,{}).clearance);
   return fmax(0.,distance);
 }
 
-__device__ inline Outcome electronStep(Models& models,const Particle& input,G4HepEmRandomEngine& rng) {
+#ifdef G5_BREM_WAVE
+template<int Band,class Navigator,bool DeferBrem=false>
+#else
+template<int Band,class Navigator>
+#endif
+__device__ inline Outcome stepWith(Models& models,const Particle& input,G4HepEmRandomEngine& rng,
+                                   const Navigator& nav) {
   Outcome out{};
   out.next=input;
   if (input.placement<0) { out.transfer=Transfer::locate; return out; }
@@ -87,7 +121,7 @@ __device__ inline Outcome electronStep(Models& models,const Particle& input,G4He
   // for its previous step. Never subtract that distance a second time.
   for (int i=0;i<5;++i) s.left[i]=input.depth[i];
   if (!s.rest) {
-    auto crossing=geo.next(s.volume,s.pos,s.dir);
+    auto crossing=nav.next(s.volume,s.pos,s.dir);
     if (crossing.destination==askHost) { out.transfer=Transfer::ambiguous; return out; }
     // An exit from a slice through the lateral surface of its layer can
     // return through the same surface at zero length. Keep that sequence
@@ -106,7 +140,11 @@ __device__ inline Outcome electronStep(Models& models,const Particle& input,G4He
     s.neighbor=crossing.destination;
   }
   exact::Result r{};
-  exact::advanceCharged(models.charged,mat,s,r,rng);
+#ifdef G5_BREM_WAVE
+  exact::advanceCharged<Band,LocalMaterial,DeferBrem>(models.charged,mat,s,r,rng);
+#else
+  exact::advanceCharged<Band>(models.charged,mat,s,r,rng);
+#endif
   if (r.fail) { out.transfer=Transfer::invalid; return out; }
   auto& next=out.next;
   next.position=r.pos;
@@ -141,5 +179,9 @@ __device__ inline Outcome electronStep(Models& models,const Particle& input,G4He
     out.children[out.count++]={daughter.dir,daughter.polarization,daughter.energy,daughter.pdg,creator};
   }
   return out;
+}
+
+__device__ inline Outcome electronStep(Models& models,const Particle& input,G4HepEmRandomEngine& rng) {
+  return stepWith<-1>(models,input,rng,models.geometry);
 }
 }

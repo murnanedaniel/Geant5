@@ -1,0 +1,802 @@
+{
+ "ordinary": {
+  "matched": 7223768,
+  "coverage": 0.0009841945035239167,
+  "sd": 470.18743259916414,
+  "mean": 58.3125,
+  "events": [
+   {
+    "event": 0,
+    "reference": 3482,
+    "candidate": 2456,
+    "shared": 0
+   },
+   {
+    "event": 1,
+    "reference": 3397,
+    "candidate": 3579,
+    "shared": 32
+   },
+   {
+    "event": 2,
+    "reference": 6145,
+    "candidate": 5838,
+    "shared": 9
+   },
+   {
+    "event": 3,
+    "reference": 5263,
+    "candidate": 4902,
+    "shared": 0
+   },
+   {
+    "event": 4,
+    "reference": 5087,
+    "candidate": 5429,
+    "shared": 0
+   },
+   {
+    "event": 5,
+    "reference": 3134,
+    "candidate": 2805,
+    "shared": 0
+   },
+   {
+    "event": 6,
+    "reference": 3367,
+    "candidate": 2889,
+    "shared": 0
+   },
+   {
+    "event": 7,
+    "reference": 5002,
+    "candidate": 5606,
+    "shared": 3
+   },
+   {
+    "event": 8,
+    "reference": 3347,
+    "candidate": 3014,
+    "shared": 0
+   },
+   {
+    "event": 9,
+    "reference": 2532,
+    "candidate": 2405,
+    "shared": 0
+   },
+   {
+    "event": 10,
+    "reference": 3737,
+    "candidate": 3831,
+    "shared": 3
+   },
+   {
+    "event": 11,
+    "reference": 4240,
+    "candidate": 4009,
+    "shared": 11
+   },
+   {
+    "event": 12,
+    "reference": 5064,
+    "candidate": 4727,
+    "shared": 0
+   },
+   {
+    "event": 13,
+    "reference": 3565,
+    "candidate": 5075,
+    "shared": 0
+   },
+   {
+    "event": 14,
+    "reference": 4616,
+    "candidate": 4616,
+    "shared": 0
+   },
+   {
+    "event": 15,
+    "reference": 2204,
+    "candidate": 2563,
+    "shared": 0
+   },
+   {
+    "event": 16,
+    "reference": 3922,
+    "candidate": 3651,
+    "shared": 0
+   },
+   {
+    "event": 17,
+    "reference": 2160,
+    "candidate": 2779,
+    "shared": 0
+   },
+   {
+    "event": 18,
+    "reference": 2865,
+    "candidate": 2610,
+    "shared": 0
+   },
+   {
+    "event": 19,
+    "reference": 3672,
+    "candidate": 4011,
+    "shared": 18
+   },
+   {
+    "event": 20,
+    "reference": 4369,
+    "candidate": 4139,
+    "shared": 0
+   },
+   {
+    "event": 21,
+    "reference": 3764,
+    "candidate": 3753,
+    "shared": 0
+   },
+   {
+    "event": 22,
+    "reference": 5589,
+    "candidate": 6033,
+    "shared": 12
+   },
+   {
+    "event": 23,
+    "reference": 2610,
+    "candidate": 3021,
+    "shared": 0
+   },
+   {
+    "event": 24,
+    "reference": 2665,
+    "candidate": 2219,
+    "shared": 0
+   },
+   {
+    "event": 25,
+    "reference": 4499,
+    "candidate": 4948,
+    "shared": 13
+   },
+   {
+    "event": 26,
+    "reference": 4475,
+    "candidate": 4239,
+    "shared": 0
+   },
+   {
+    "event": 27,
+    "reference": 2937,
+    "candidate": 3533,
+    "shared": 6
+   },
+   {
+    "event": 28,
+    "reference": 3082,
+    "candidate": 3340,
+    "shared": 0
+   },
+   {
+    "event": 29,
+    "reference": 3696,
+    "candidate": 3801,
+    "shared": 0
+   },
+   {
+    "event": 30,
+    "reference": 3620,
+    "candidate": 4019,
+    "shared": 0
+   },
+   {
+    "event": 31,
+    "reference": 1788,
+    "candidate": 1921,
+    "shared": 11
+   }
+  ]
+ },
+ "independent": {
+  "matched": 7085998,
+  "coverage": 0.0,
+  "sd": 383.90215145940675,
+  "mean": -9.90625,
+  "events": [
+   {
+    "event": 0,
+    "reference": 3482,
+    "candidate": 3171,
+    "shared": 0
+   },
+   {
+    "event": 1,
+    "reference": 3397,
+    "candidate": 3785,
+    "shared": 0
+   },
+   {
+    "event": 2,
+    "reference": 6145,
+    "candidate": 5465,
+    "shared": 0
+   },
+   {
+    "event": 3,
+    "reference": 5263,
+    "candidate": 5803,
+    "shared": 0
+   },
+   {
+    "event": 4,
+    "reference": 5087,
+    "candidate": 5834,
+    "shared": 0
+   },
+   {
+    "event": 5,
+    "reference": 3134,
+    "candidate": 2426,
+    "shared": 0
+   },
+   {
+    "event": 6,
+    "reference": 3367,
+    "candidate": 3522,
+    "shared": 0
+   },
+   {
+    "event": 7,
+    "reference": 5002,
+    "candidate": 5015,
+    "shared": 0
+   },
+   {
+    "event": 8,
+    "reference": 3347,
+    "candidate": 2745,
+    "shared": 0
+   },
+   {
+    "event": 9,
+    "reference": 2532,
+    "candidate": 2675,
+    "shared": 0
+   },
+   {
+    "event": 10,
+    "reference": 3737,
+    "candidate": 3814,
+    "shared": 0
+   },
+   {
+    "event": 11,
+    "reference": 4240,
+    "candidate": 4405,
+    "shared": 0
+   },
+   {
+    "event": 12,
+    "reference": 5064,
+    "candidate": 4890,
+    "shared": 0
+   },
+   {
+    "event": 13,
+    "reference": 3565,
+    "candidate": 4219,
+    "shared": 0
+   },
+   {
+    "event": 14,
+    "reference": 4616,
+    "candidate": 4370,
+    "shared": 0
+   },
+   {
+    "event": 15,
+    "reference": 2204,
+    "candidate": 2229,
+    "shared": 0
+   },
+   {
+    "event": 16,
+    "reference": 3922,
+    "candidate": 3829,
+    "shared": 0
+   },
+   {
+    "event": 17,
+    "reference": 2160,
+    "candidate": 2583,
+    "shared": 0
+   },
+   {
+    "event": 18,
+    "reference": 2865,
+    "candidate": 2757,
+    "shared": 0
+   },
+   {
+    "event": 19,
+    "reference": 3672,
+    "candidate": 4125,
+    "shared": 0
+   },
+   {
+    "event": 20,
+    "reference": 4369,
+    "candidate": 3654,
+    "shared": 0
+   },
+   {
+    "event": 21,
+    "reference": 3764,
+    "candidate": 3306,
+    "shared": 0
+   },
+   {
+    "event": 22,
+    "reference": 5589,
+    "candidate": 5669,
+    "shared": 0
+   },
+   {
+    "event": 23,
+    "reference": 2610,
+    "candidate": 2724,
+    "shared": 0
+   },
+   {
+    "event": 24,
+    "reference": 2665,
+    "candidate": 2605,
+    "shared": 0
+   },
+   {
+    "event": 25,
+    "reference": 4499,
+    "candidate": 4727,
+    "shared": 0
+   },
+   {
+    "event": 26,
+    "reference": 4475,
+    "candidate": 4383,
+    "shared": 0
+   },
+   {
+    "event": 27,
+    "reference": 2937,
+    "candidate": 3317,
+    "shared": 0
+   },
+   {
+    "event": 28,
+    "reference": 3082,
+    "candidate": 3148,
+    "shared": 0
+   },
+   {
+    "event": 29,
+    "reference": 3696,
+    "candidate": 3337,
+    "shared": 0
+   },
+   {
+    "event": 30,
+    "reference": 3620,
+    "candidate": 3443,
+    "shared": 0
+   },
+   {
+    "event": 31,
+    "reference": 1788,
+    "candidate": 1603,
+    "shared": 0
+   }
+  ]
+ },
+ "parents": {
+  "matched": 7069847,
+  "coverage": 0.14204095250010426,
+  "sd": 398.89629988822423,
+  "mean": 62.0,
+  "events": [
+   {
+    "event": 0,
+    "reference": 3482,
+    "candidate": 3093,
+    "shared": 362
+   },
+   {
+    "event": 1,
+    "reference": 3397,
+    "candidate": 3735,
+    "shared": 499
+   },
+   {
+    "event": 2,
+    "reference": 6145,
+    "candidate": 6427,
+    "shared": 646
+   },
+   {
+    "event": 3,
+    "reference": 5263,
+    "candidate": 5608,
+    "shared": 863
+   },
+   {
+    "event": 4,
+    "reference": 5087,
+    "candidate": 5772,
+    "shared": 935
+   },
+   {
+    "event": 5,
+    "reference": 3134,
+    "candidate": 2751,
+    "shared": 188
+   },
+   {
+    "event": 6,
+    "reference": 3367,
+    "candidate": 3748,
+    "shared": 428
+   },
+   {
+    "event": 7,
+    "reference": 5002,
+    "candidate": 5296,
+    "shared": 782
+   },
+   {
+    "event": 8,
+    "reference": 3347,
+    "candidate": 2719,
+    "shared": 388
+   },
+   {
+    "event": 9,
+    "reference": 2532,
+    "candidate": 2816,
+    "shared": 342
+   },
+   {
+    "event": 10,
+    "reference": 3737,
+    "candidate": 3561,
+    "shared": 480
+   },
+   {
+    "event": 11,
+    "reference": 4240,
+    "candidate": 4289,
+    "shared": 606
+   },
+   {
+    "event": 12,
+    "reference": 5064,
+    "candidate": 4689,
+    "shared": 600
+   },
+   {
+    "event": 13,
+    "reference": 3565,
+    "candidate": 3992,
+    "shared": 709
+   },
+   {
+    "event": 14,
+    "reference": 4616,
+    "candidate": 4453,
+    "shared": 721
+   },
+   {
+    "event": 15,
+    "reference": 2204,
+    "candidate": 2528,
+    "shared": 333
+   },
+   {
+    "event": 16,
+    "reference": 3922,
+    "candidate": 3782,
+    "shared": 549
+   },
+   {
+    "event": 17,
+    "reference": 2160,
+    "candidate": 2667,
+    "shared": 344
+   },
+   {
+    "event": 18,
+    "reference": 2865,
+    "candidate": 2964,
+    "shared": 379
+   },
+   {
+    "event": 19,
+    "reference": 3672,
+    "candidate": 4434,
+    "shared": 633
+   },
+   {
+    "event": 20,
+    "reference": 4369,
+    "candidate": 4180,
+    "shared": 748
+   },
+   {
+    "event": 21,
+    "reference": 3764,
+    "candidate": 4130,
+    "shared": 484
+   },
+   {
+    "event": 22,
+    "reference": 5589,
+    "candidate": 6050,
+    "shared": 770
+   },
+   {
+    "event": 23,
+    "reference": 2610,
+    "candidate": 2696,
+    "shared": 389
+   },
+   {
+    "event": 24,
+    "reference": 2665,
+    "candidate": 2541,
+    "shared": 337
+   },
+   {
+    "event": 25,
+    "reference": 4499,
+    "candidate": 4191,
+    "shared": 639
+   },
+   {
+    "event": 26,
+    "reference": 4475,
+    "candidate": 3670,
+    "shared": 680
+   },
+   {
+    "event": 27,
+    "reference": 2937,
+    "candidate": 3599,
+    "shared": 484
+   },
+   {
+    "event": 28,
+    "reference": 3082,
+    "candidate": 3290,
+    "shared": 428
+   },
+   {
+    "event": 29,
+    "reference": 3696,
+    "candidate": 3344,
+    "shared": 539
+   },
+   {
+    "event": 30,
+    "reference": 3620,
+    "candidate": 3268,
+    "shared": 481
+   },
+   {
+    "event": 31,
+    "reference": 1788,
+    "candidate": 1596,
+    "shared": 264
+   }
+  ]
+ },
+ "consume": {
+  "matched": 7231623,
+  "coverage": 0.23314566912715293,
+  "sd": 220.46212460896038,
+  "mean": -6.25,
+  "events": [
+   {
+    "event": 0,
+    "reference": 3482,
+    "candidate": 3643,
+    "shared": 634
+   },
+   {
+    "event": 1,
+    "reference": 3397,
+    "candidate": 3806,
+    "shared": 905
+   },
+   {
+    "event": 2,
+    "reference": 6145,
+    "candidate": 6294,
+    "shared": 1026
+   },
+   {
+    "event": 3,
+    "reference": 5263,
+    "candidate": 5057,
+    "shared": 1186
+   },
+   {
+    "event": 4,
+    "reference": 5087,
+    "candidate": 5221,
+    "shared": 1370
+   },
+   {
+    "event": 5,
+    "reference": 3134,
+    "candidate": 3359,
+    "shared": 335
+   },
+   {
+    "event": 6,
+    "reference": 3367,
+    "candidate": 3236,
+    "shared": 772
+   },
+   {
+    "event": 7,
+    "reference": 5002,
+    "candidate": 4923,
+    "shared": 1105
+   },
+   {
+    "event": 8,
+    "reference": 3347,
+    "candidate": 3213,
+    "shared": 836
+   },
+   {
+    "event": 9,
+    "reference": 2532,
+    "candidate": 2412,
+    "shared": 784
+   },
+   {
+    "event": 10,
+    "reference": 3737,
+    "candidate": 3448,
+    "shared": 748
+   },
+   {
+    "event": 11,
+    "reference": 4240,
+    "candidate": 4494,
+    "shared": 836
+   },
+   {
+    "event": 12,
+    "reference": 5064,
+    "candidate": 4849,
+    "shared": 862
+   },
+   {
+    "event": 13,
+    "reference": 3565,
+    "candidate": 3350,
+    "shared": 1059
+   },
+   {
+    "event": 14,
+    "reference": 4616,
+    "candidate": 4513,
+    "shared": 1119
+   },
+   {
+    "event": 15,
+    "reference": 2204,
+    "candidate": 2531,
+    "shared": 712
+   },
+   {
+    "event": 16,
+    "reference": 3922,
+    "candidate": 3738,
+    "shared": 924
+   },
+   {
+    "event": 17,
+    "reference": 2160,
+    "candidate": 1969,
+    "shared": 636
+   },
+   {
+    "event": 18,
+    "reference": 2865,
+    "candidate": 2816,
+    "shared": 663
+   },
+   {
+    "event": 19,
+    "reference": 3672,
+    "candidate": 3781,
+    "shared": 987
+   },
+   {
+    "event": 20,
+    "reference": 4369,
+    "candidate": 4717,
+    "shared": 1007
+   },
+   {
+    "event": 21,
+    "reference": 3764,
+    "candidate": 3308,
+    "shared": 870
+   },
+   {
+    "event": 22,
+    "reference": 5589,
+    "candidate": 5308,
+    "shared": 1226
+   },
+   {
+    "event": 23,
+    "reference": 2610,
+    "candidate": 2526,
+    "shared": 573
+   },
+   {
+    "event": 24,
+    "reference": 2665,
+    "candidate": 2804,
+    "shared": 797
+   },
+   {
+    "event": 25,
+    "reference": 4499,
+    "candidate": 4806,
+    "shared": 1007
+   },
+   {
+    "event": 26,
+    "reference": 4475,
+    "candidate": 4314,
+    "shared": 1056
+   },
+   {
+    "event": 27,
+    "reference": 2937,
+    "candidate": 3248,
+    "shared": 730
+   },
+   {
+    "event": 28,
+    "reference": 3082,
+    "candidate": 3108,
+    "shared": 845
+   },
+   {
+    "event": 29,
+    "reference": 3696,
+    "candidate": 3532,
+    "shared": 1021
+   },
+   {
+    "event": 30,
+    "reference": 3620,
+    "candidate": 3644,
+    "shared": 736
+   },
+   {
+    "event": 31,
+    "reference": 1788,
+    "candidate": 1727,
+    "shared": 586
+   }
+  ]
+ }
+}

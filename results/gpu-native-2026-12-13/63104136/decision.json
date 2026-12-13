@@ -1,0 +1,75 @@
+{
+  "simulation": 63104132,
+  "comparison": 63104136,
+  "equivalent": false,
+  "verdicts": {
+    "unresolved": 62,
+    "fail": 4
+  },
+  "resolved_at_zero_shift": 0,
+  "power_at_least_90": 0,
+  "familywise_failures": [],
+  "production_manifest": "487ade9e2e5116f178b55ca1a9b98f044321b2be15778726a57f6fe33bdef470",
+  "workers": [
+    {
+      "run": 1008,
+      "input_sha256": "75430203c12d9a183d465aec2d0c5844d2cb64b7b756b287ffee38db53768111",
+      "events": 32,
+      "entries": 64,
+      "collections": 37,
+      "native_deposits": 6072346,
+      "particles": 214679,
+      "cells": 1088184,
+      "contributions": 6719902,
+      "parents": 276172,
+      "links_with_checked_id": 7481584,
+      "tracker_and_muon_hits": 209338,
+      "born_late": 31021
+    },
+    {
+      "run": 1010,
+      "input_sha256": "2413cfb4f0d86afaadb7283de524e4af7fd755d88d47faaf52fbd5504a69534d",
+      "events": 32,
+      "entries": 64,
+      "collections": 37,
+      "native_deposits": 6177151,
+      "particles": 217458,
+      "cells": 1122690,
+      "contributions": 6894713,
+      "parents": 278810,
+      "links_with_checked_id": 7660065,
+      "tracker_and_muon_hits": 207732,
+      "born_late": 31083
+    },
+    {
+      "run": 1012,
+      "input_sha256": "0a2ea67b3eb319f30f6a2bc594cb110e77a2a6df4309c92574d5b79007152067",
+      "events": 32,
+      "entries": 64,
+      "collections": 37,
+      "native_deposits": 7406503,
+      "particles": 209529,
+      "cells": 1165654,
+      "contributions": 8079649,
+      "parents": 259184,
+      "links_with_checked_id": 8776863,
+      "tracker_and_muon_hits": 178846,
+      "born_late": 31978
+    },
+    {
+      "run": 1014,
+      "input_sha256": "69c1798babd1af3f0a6902ca93dcb4637bd94203a0f1430c267b50e280c7c731",
+      "events": 32,
+      "entries": 64,
+      "collections": 37,
+      "native_deposits": 7069212,
+      "particles": 222543,
+      "cells": 1179823,
+      "contributions": 7786656,
+      "parents": 284757,
+      "links_with_checked_id": 8559570,
+      "tracker_and_muon_hits": 203400,
+      "born_late": 34889
+    }
+  ]
+}

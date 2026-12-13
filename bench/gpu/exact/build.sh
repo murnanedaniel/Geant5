@@ -12,6 +12,12 @@ export TMPDIR=$O/tmp
 C=/opt/nvidia/hpc_sdk/Linux_x86_64/25.5/cuda/12.9
 flags=(-std=c++17 -O3 -DG4VERSION_NUM=1132 -DG4HepEm_CUDA_BUILD -I"$C/include" -I"$H/G4HepEmData/include"
        -I"$H/G4HepEmRun/include" -I"$H/G4HepEmDataJsonIO/include")
+link=()
+if [[ ${G5_CUDA_SOURCE:-} == */native/activity.cu ]]; then
+  P=$C/extras/CUPTI
+  flags+=(-I"$P/include")
+  link+=(-L"$P/lib64" -Xlinker=-rpath -Xlinker="$P/lib64" -lcupti)
+fi
 "$C/bin/nvcc" --version
 g++ --version
 pids=()
@@ -24,5 +30,5 @@ pids+=($!)
 rc=0
 for pid in "${pids[@]}"; do wait "$pid" || rc=1; done
 if ((rc)); then grep -i error ./*.log | head -60; exit 1; fi
-"$C/bin/nvcc" -arch=sm_80 ./*.o -o replay
+"$C/bin/nvcc" -arch=sm_80 ./*.o "${link[@]}" -o replay
 sha256sum replay

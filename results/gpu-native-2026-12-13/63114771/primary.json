@@ -1,0 +1,82 @@
+{
+  "inputs": [
+    {
+      "run": 1032,
+      "gen_sha256": "94d441f4a8eb269ecdb121876418b561438d83ee9207cd5bce9af58c874232cf",
+      "cpu_sha256": "7757a899bed64521a534e84f7143470558a167f84b3309fc35183b672c45626f",
+      "native_sha256": "13ff552c8267197f965887e4a63e6d83896eb241da9f295c4aa098235841bd66",
+      "collections": [
+        "LongStripBarrelReadout",
+        "LongStripEndcapReadout",
+        "PixelBarrelReadout",
+        "PixelEndcapReadout",
+        "ShortStripBarrelReadout",
+        "ShortStripEndcapReadout"
+      ]
+    },
+    {
+      "run": 1034,
+      "gen_sha256": "2482900c0645b2c66189b4ba25a6ba3bf50e92dc7527ea766f97e8b749e05e56",
+      "cpu_sha256": "ef716ea268838fcc5cc7bce6a2818608ae23202295e4c147d852c1da60eb3e33",
+      "native_sha256": "34f210773c4f3ce5c44e12aa5cdaaaebaf49545eea5290c6fa78e67fa8bcc844",
+      "collections": [
+        "LongStripBarrelReadout",
+        "LongStripEndcapReadout",
+        "PixelBarrelReadout",
+        "PixelEndcapReadout",
+        "ShortStripBarrelReadout",
+        "ShortStripEndcapReadout"
+      ]
+    },
+    {
+      "run": 1036,
+      "gen_sha256": "64ff0f9c56450ddcbacbbf6885edbaa8fcf692b07bdb3abf1eb734683768932e",
+      "cpu_sha256": "d932ac153028c1d05b43edec5b56cadd52f0266e96690987a8238d30ee53e0ef",
+      "native_sha256": "110b04a3988f0353c3596f993126ee9615e90d2ddc8704ef39316274377c7139",
+      "collections": [
+        "LongStripBarrelReadout",
+        "LongStripEndcapReadout",
+        "PixelBarrelReadout",
+        "PixelEndcapReadout",
+        "ShortStripBarrelReadout",
+        "ShortStripEndcapReadout"
+      ]
+    },
+    {
+      "run": 1038,
+      "gen_sha256": "182721c267f23a04f35d24f676f97d7f715e52902c4bc5ae7fb129807d6498b0",
+      "cpu_sha256": "97f0649c96b622e8e943cbaa3754f12a56e8be5a54ea4f9bbcc3fd6f52da2b7c",
+      "native_sha256": "a1fc4bd5ee2d82ef385e8c5ee7de5ecc537f151d32af4078fb4cc5e19bb7bf0e",
+      "collections": [
+        "LongStripBarrelReadout",
+        "LongStripEndcapReadout",
+        "PixelBarrelReadout",
+        "PixelEndcapReadout",
+        "ShortStripBarrelReadout",
+        "ShortStripEndcapReadout"
+      ]
+    }
+  ],
+  "events": 1024,
+  "tracker_delta_sd": 426.92116514890677,
+  "stable": 278330,
+  "cpu_unique": 131019,
+  "native_unique": 130996,
+  "cpu_missing": 147311,
+  "native_missing": 147334,
+  "cpu_ambiguous": 0,
+  "native_ambiguous": 0,
+  "unique_pair": 130385,
+  "same_birth": 130167,
+  "with_hits": 64742,
+  "cpu_only": 889,
+  "native_only": 850,
+  "ordered_equal": 310,
+  "order_only": 0,
+  "same_cells_changed_values": 452,
+  "different_cells_or_count": 62241,
+  "birth_and_hits_equal": 310,
+  "cpu_linked_hits": 737233,
+  "native_linked_hits": 736198,
+  "cpu_hits_on_changed_records": 734473
+}

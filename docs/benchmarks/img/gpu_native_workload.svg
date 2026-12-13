@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 920" role="img">
+<title>Native to CPU Geant4 workload ratios</title>
+<desc>Markers outside the shaded band fail. All ten live stack checkpoints have ratios above one hundred.</desc>
+<rect width="1050" height="920" fill="#fafcfd"/>
+<g font-family="system-ui, sans-serif">
+<text x="24.00" y="38" font-size="26" fill="#173447" font-weight="700" text-anchor="start">Where the workload differs</text>
+<text x="1020.00" y="38" font-size="23" fill="#ad4118" font-weight="700" text-anchor="end">24 of 38 within 20%</text>
+<text x="24.00" y="67" font-size="17" fill="#466476" font-weight="400" text-anchor="start">Job 63109490   ·   native divided by CPU Geant4   ·   128 paired development events</text>
+<rect x="360.0" y="116" width="128" height="760" fill="#dcefe9"/>
+<text x="264.00" y="106" font-size="14" fill="#466476" font-weight="400" text-anchor="middle">0.5×</text>
+<path d="M264.00 116L264.00 876" stroke="#b9cfd1" stroke-width="1"/>
+<text x="360.00" y="106" font-size="14" fill="#466476" font-weight="400" text-anchor="middle">0.8×</text>
+<path d="M360.00 116L360.00 876" stroke="#b9cfd1" stroke-width="1"/>
+<text x="424.00" y="106" font-size="14" fill="#466476" font-weight="400" text-anchor="middle">1×</text>
+<path d="M424.00 116L424.00 876" stroke="#789894" stroke-width="1"/>
+<text x="488.00" y="106" font-size="14" fill="#466476" font-weight="400" text-anchor="middle">1.2×</text>
+<path d="M488.00 116L488.00 876" stroke="#b9cfd1" stroke-width="1"/>
+<text x="584.00" y="106" font-size="14" fill="#466476" font-weight="400" text-anchor="middle">1.5×</text>
+<path d="M584.00 116L584.00 876" stroke="#b9cfd1" stroke-width="1"/>
+<text x="24.00" y="144" font-size="17" fill="#173447" font-weight="700" text-anchor="start">Steps and deposits</text>
+<text x="24.00" y="167" font-size="15" fill="#173447" font-weight="400" text-anchor="start">Charged steps</text>
+<path d="M424.00 162L428.04 162" stroke="#096c66" stroke-width="2"/>
+<circle cx="428.04" cy="162" r="5" fill="#096c66"/>
+<text x="662.00" y="167" font-size="15" fill="#096c66" font-weight="600" text-anchor="end">1.013×</text>
+<text x="24.00" y="190" font-size="15" fill="#173447" font-weight="400" text-anchor="start">Photon callbacks</text>
+<path d="M424.00 185L346.57 185" stroke="#ad4118" stroke-width="2"/>
+<path d="M346.57 178l7 7 -7 7 -7 -7Z" fill="#ad4118"/>
+<text x="662.00" y="190" font-size="15" fill="#ad4118" font-weight="600" text-anchor="end">0.758×</text>
+<text x="24.00" y="213" font-size="15" fill="#173447" font-weight="400" text-anchor="start">Planes walked</text>
+<path d="M424.00 208L449.69 208" stroke="#096c66" stroke-width="2"/>
+<circle cx="449.69" cy="208" r="5" fill="#096c66"/>
+<text x="662.00" y="213" font-size="15" fill="#096c66" font-weight="600" text-anchor="end">1.080×</text>
+<text x="24.00" y="236" font-size="15" fill="#173447" font-weight="400" text-anchor="start">Secondaries</text>
+<path d="M424.00 231L301.26 231" stroke="#ad4118" stroke-width="2"/>
+<path d="M301.26 224l7 7 -7 7 -7 -7Z" fill="#ad4118"/>
+<text x="662.00" y="236" font-size="15" fill="#ad4118" font-weight="600" text-anchor="end">0.616×</text>
+<text x="24.00" y="259" font-size="15" fill="#173447" font-weight="400" text-anchor="start">Sensitive deposits</text>
+<path d="M424.00 254L428.76 254" stroke="#096c66" stroke-width="2"/>
+<circle cx="428.76" cy="254" r="5" fill="#096c66"/>
+<text x="662.00" y="259" font-size="15" fill="#096c66" font-weight="600" text-anchor="end">1.015×</text>
+<text x="24.00" y="282" font-size="15" fill="#173447" font-weight="400" text-anchor="start">Total energy</text>
+<path d="M424.00 277L426.35 277" stroke="#096c66" stroke-width="2"/>
+<circle cx="426.35" cy="277" r="5" fill="#096c66"/>
+<text x="662.00" y="282" font-size="15" fill="#096c66" font-weight="600" text-anchor="end">1.007×</text>
+<text x="24.00" y="305" font-size="15" fill="#173447" font-weight="400" text-anchor="start">Visible energy</text>
+<path d="M424.00 300L427.55 300" stroke="#096c66" stroke-width="2"/>
+<circle cx="427.55" cy="300" r="5" fill="#096c66"/>
+<text x="662.00" y="305" font-size="15" fill="#096c66" font-weight="600" text-anchor="end">1.011×</text>
+<text x="24.00" y="337" font-size="17" fill="#173447" font-weight="700" text-anchor="start">Process shares</text>
+<text x="24.00" y="360" font-size="15" fill="#173447" font-weight="400" text-anchor="start">Transportation</text>
+<path d="M424.00 355L304.42 355" stroke="#ad4118" stroke-width="2"/>
+<path d="M304.42 348l7 7 -7 7 -7 -7Z" fill="#ad4118"/>
+<text x="662.00" y="360" font-size="15" fill="#ad4118" font-weight="600" text-anchor="end">0.626×</text>
+<text x="24.00" y="383" font-size="15" fill="#173447" font-weight="400" text-anchor="start">Coulomb scattering</text>
+<path d="M424.00 378L463.81 378" stroke="#096c66" stroke-width="2"/>
+<circle cx="463.81" cy="378" r="5" fill="#096c66"/>
+<text x="662.00" y="383" font-size="15" fill="#096c66" font-weight="600" text-anchor="end">1.124×</text>
+<text x="24.00" y="406" font-size="15" fill="#173447" font-weight="400" text-anchor="start">Ionization</text>
+<path d="M424.00 401L455.30 401" stroke="#096c66" stroke-width="2"/>
+<circle cx="455.30" cy="401" r="5" fill="#096c66"/>
+<text x="662.00" y="406" font-size="15" fill="#096c66" font-weight="600" text-anchor="end">1.098×</text>
+<text x="24.00" y="429" font-size="15" fill="#173447" font-weight="400" text-anchor="start">Bremsstrahlung</text>
+<path d="M424.00 424L441.45 424" stroke="#096c66" stroke-width="2"/>
+<circle cx="441.45" cy="424" r="5" fill="#096c66"/>
+<text x="662.00" y="429" font-size="15" fill="#096c66" font-weight="600" text-anchor="end">1.055×</text>
+<text x="24.00" y="452" font-size="15" fill="#173447" font-weight="400" text-anchor="start">Annihilation</text>
+<path d="M424.00 447L452.27 447" stroke="#096c66" stroke-width="2"/>
+<circle cx="452.27" cy="447" r="5" fill="#096c66"/>
+<text x="662.00" y="452" font-size="15" fill="#096c66" font-weight="600" text-anchor="end">1.088×</text>
+<text x="24.00" y="475" font-size="15" fill="#173447" font-weight="400" text-anchor="start">Multiple scattering</text>
+<path d="M424.00 470L453.97 470" stroke="#096c66" stroke-width="2"/>
+<circle cx="453.97" cy="470" r="5" fill="#096c66"/>
+<text x="662.00" y="475" font-size="15" fill="#096c66" font-weight="600" text-anchor="end">1.094×</text>
+<text x="24.00" y="498" font-size="15" fill="#173447" font-weight="400" text-anchor="start">Rayleigh</text>
+<path d="M424.00 493L448.83 493" stroke="#096c66" stroke-width="2"/>
+<circle cx="448.83" cy="493" r="5" fill="#096c66"/>
+<text x="662.00" y="498" font-size="15" fill="#096c66" font-weight="600" text-anchor="end">1.078×</text>
+<text x="24.00" y="521" font-size="15" fill="#173447" font-weight="400" text-anchor="start">Photoelectric</text>
+<path d="M424.00 516L450.80 516" stroke="#096c66" stroke-width="2"/>
+<circle cx="450.80" cy="516" r="5" fill="#096c66"/>
+<text x="662.00" y="521" font-size="15" fill="#096c66" font-weight="600" text-anchor="end">1.084×</text>
+<text x="24.00" y="544" font-size="15" fill="#173447" font-weight="400" text-anchor="start">Compton</text>
+<path d="M424.00 539L447.96 539" stroke="#096c66" stroke-width="2"/>
+<circle cx="447.96" cy="539" r="5" fill="#096c66"/>
+<text x="662.00" y="544" font-size="15" fill="#096c66" font-weight="600" text-anchor="end">1.075×</text>
+<text x="24.00" y="567" font-size="15" fill="#173447" font-weight="400" text-anchor="start">Pair conversion</text>
+<path d="M424.00 562L451.94 562" stroke="#096c66" stroke-width="2"/>
+<circle cx="451.94" cy="562" r="5" fill="#096c66"/>
+<text x="662.00" y="567" font-size="15" fill="#096c66" font-weight="600" text-anchor="end">1.087×</text>
+<text x="24.00" y="590" font-size="15" fill="#173447" font-weight="400" text-anchor="start">Nuclear</text>
+<path d="M424.00 585L452.50 585" stroke="#096c66" stroke-width="2"/>
+<circle cx="452.50" cy="585" r="5" fill="#096c66"/>
+<text x="662.00" y="590" font-size="15" fill="#096c66" font-weight="600" text-anchor="end">1.089×</text>
+<text x="24.00" y="613" font-size="15" fill="#173447" font-weight="400" text-anchor="start">Step limiter</text>
+<path d="M424.00 608L445.17 608" stroke="#096c66" stroke-width="2"/>
+<circle cx="445.17" cy="608" r="5" fill="#096c66"/>
+<text x="662.00" y="613" font-size="15" fill="#096c66" font-weight="600" text-anchor="end">1.066×</text>
+<text x="24.00" y="645" font-size="17" fill="#173447" font-weight="700" text-anchor="start">Random draws</text>
+<text x="24.00" y="668" font-size="15" fill="#173447" font-weight="400" text-anchor="start">Electron, mean</text>
+<path d="M424.00 663L441.34 663" stroke="#096c66" stroke-width="2"/>
+<circle cx="441.34" cy="663" r="5" fill="#096c66"/>
+<text x="662.00" y="668" font-size="15" fill="#096c66" font-weight="600" text-anchor="end">1.054×</text>
+<text x="24.00" y="691" font-size="15" fill="#173447" font-weight="400" text-anchor="start">Electron, 99th percentile</text>
+<path d="M424.00 686L414.00 686" stroke="#096c66" stroke-width="2"/>
+<circle cx="414.00" cy="686" r="5" fill="#096c66"/>
+<text x="662.00" y="691" font-size="15" fill="#096c66" font-weight="600" text-anchor="end">0.969×</text>
+<text x="24.00" y="714" font-size="15" fill="#173447" font-weight="400" text-anchor="start">Electron, 99.9th percentile</text>
+<path d="M424.00 709L415.35 709" stroke="#096c66" stroke-width="2"/>
+<circle cx="415.35" cy="709" r="5" fill="#096c66"/>
+<text x="662.00" y="714" font-size="15" fill="#096c66" font-weight="600" text-anchor="end">0.973×</text>
+<text x="24.00" y="737" font-size="15" fill="#173447" font-weight="400" text-anchor="start">Positron, mean</text>
+<path d="M424.00 732L427.63 732" stroke="#096c66" stroke-width="2"/>
+<circle cx="427.63" cy="732" r="5" fill="#096c66"/>
+<text x="662.00" y="737" font-size="15" fill="#096c66" font-weight="600" text-anchor="end">1.011×</text>
+<text x="24.00" y="760" font-size="15" fill="#173447" font-weight="400" text-anchor="start">Positron, 99th percentile</text>
+<path d="M424.00 755L414.86 755" stroke="#096c66" stroke-width="2"/>
+<circle cx="414.86" cy="755" r="5" fill="#096c66"/>
+<text x="662.00" y="760" font-size="15" fill="#096c66" font-weight="600" text-anchor="end">0.971×</text>
+<text x="24.00" y="783" font-size="15" fill="#173447" font-weight="400" text-anchor="start">Positron, 99.9th percentile</text>
+<path d="M424.00 778L417.33 778" stroke="#096c66" stroke-width="2"/>
+<circle cx="417.33" cy="778" r="5" fill="#096c66"/>
+<text x="662.00" y="783" font-size="15" fill="#096c66" font-weight="600" text-anchor="end">0.979×</text>
+<text x="24.00" y="806" font-size="15" fill="#173447" font-weight="400" text-anchor="start">Photon, mean</text>
+<path d="M424.00 801L527.32 801" stroke="#ad4118" stroke-width="2"/>
+<path d="M527.32 794l7 7 -7 7 -7 -7Z" fill="#ad4118"/>
+<text x="662.00" y="806" font-size="15" fill="#ad4118" font-weight="600" text-anchor="end">1.323×</text>
+<text x="24.00" y="829" font-size="15" fill="#173447" font-weight="400" text-anchor="start">Photon, 99th percentile</text>
+<path d="M424.00 824L451.83 824" stroke="#096c66" stroke-width="2"/>
+<circle cx="451.83" cy="824" r="5" fill="#096c66"/>
+<text x="662.00" y="829" font-size="15" fill="#096c66" font-weight="600" text-anchor="end">1.087×</text>
+<text x="24.00" y="852" font-size="15" fill="#173447" font-weight="400" text-anchor="start">Photon, 99.9th percentile</text>
+<path d="M424.00 847L442.29 847" stroke="#096c66" stroke-width="2"/>
+<circle cx="442.29" cy="847" r="5" fill="#096c66"/>
+<text x="662.00" y="852" font-size="15" fill="#096c66" font-weight="600" text-anchor="end">1.057×</text>
+<path d="M685.00 94L685.00 875" stroke="#c4d3d7" stroke-width="1"/>
+<text x="713.00" y="114" font-size="19" fill="#173447" font-weight="700" text-anchor="start">Live host stack</text>
+<text x="713.00" y="143" font-size="15" fill="#466476" font-weight="400" text-anchor="start">Separate scale for the queue ratios</text>
+<text x="769.00" y="188" font-size="13" fill="#466476" font-weight="400" text-anchor="middle">0×</text>
+<path d="M769.00 202L769.00 585" stroke="#c4d3d7" stroke-width="1"/>
+<text x="822.00" y="188" font-size="13" fill="#466476" font-weight="400" text-anchor="middle">100×</text>
+<path d="M822.00 202L822.00 585" stroke="#c4d3d7" stroke-width="1"/>
+<text x="875.00" y="188" font-size="13" fill="#466476" font-weight="400" text-anchor="middle">200×</text>
+<path d="M875.00 202L875.00 585" stroke="#c4d3d7" stroke-width="1"/>
+<text x="928.00" y="188" font-size="13" fill="#466476" font-weight="400" text-anchor="middle">300×</text>
+<path d="M928.00 202L928.00 585" stroke="#c4d3d7" stroke-width="1"/>
+<text x="713.00" y="227" font-size="15" fill="#173447" font-weight="400" text-anchor="start">5%</text>
+<path d="M769.00 222L940.87 222" stroke="#ad4118" stroke-width="3"/>
+<path d="M940.87 215l7 7 -7 7 -7 -7Z" fill="#ad4118"/>
+<text x="1022.00" y="227" font-size="15" fill="#ad4118" font-weight="600" text-anchor="end">324.3×</text>
+<text x="713.00" y="266" font-size="15" fill="#173447" font-weight="400" text-anchor="start">15%</text>
+<path d="M769.00 261L943.89 261" stroke="#ad4118" stroke-width="3"/>
+<path d="M943.89 254l7 7 -7 7 -7 -7Z" fill="#ad4118"/>
+<text x="1022.00" y="266" font-size="15" fill="#ad4118" font-weight="600" text-anchor="end">330.0×</text>
+<text x="713.00" y="305" font-size="15" fill="#173447" font-weight="400" text-anchor="start">25%</text>
+<path d="M769.00 300L934.61 300" stroke="#ad4118" stroke-width="3"/>
+<path d="M934.61 293l7 7 -7 7 -7 -7Z" fill="#ad4118"/>
+<text x="1022.00" y="305" font-size="15" fill="#ad4118" font-weight="600" text-anchor="end">312.5×</text>
+<text x="713.00" y="344" font-size="15" fill="#173447" font-weight="400" text-anchor="start">35%</text>
+<path d="M769.00 339L924.26 339" stroke="#ad4118" stroke-width="3"/>
+<path d="M924.26 332l7 7 -7 7 -7 -7Z" fill="#ad4118"/>
+<text x="1022.00" y="344" font-size="15" fill="#ad4118" font-weight="600" text-anchor="end">293.0×</text>
+<text x="713.00" y="383" font-size="15" fill="#173447" font-weight="400" text-anchor="start">45%</text>
+<path d="M769.00 378L911.33 378" stroke="#ad4118" stroke-width="3"/>
+<path d="M911.33 371l7 7 -7 7 -7 -7Z" fill="#ad4118"/>
+<text x="1022.00" y="383" font-size="15" fill="#ad4118" font-weight="600" text-anchor="end">268.5×</text>
+<text x="713.00" y="422" font-size="15" fill="#173447" font-weight="400" text-anchor="start">55%</text>
+<path d="M769.00 417L899.43 417" stroke="#ad4118" stroke-width="3"/>
+<path d="M899.43 410l7 7 -7 7 -7 -7Z" fill="#ad4118"/>
+<text x="1022.00" y="422" font-size="15" fill="#ad4118" font-weight="600" text-anchor="end">246.1×</text>
+<text x="713.00" y="461" font-size="15" fill="#173447" font-weight="400" text-anchor="start">65%</text>
+<path d="M769.00 456L884.65 456" stroke="#ad4118" stroke-width="3"/>
+<path d="M884.65 449l7 7 -7 7 -7 -7Z" fill="#ad4118"/>
+<text x="1022.00" y="461" font-size="15" fill="#ad4118" font-weight="600" text-anchor="end">218.2×</text>
+<text x="713.00" y="500" font-size="15" fill="#173447" font-weight="400" text-anchor="start">75%</text>
+<path d="M769.00 495L860.60 495" stroke="#ad4118" stroke-width="3"/>
+<path d="M860.60 488l7 7 -7 7 -7 -7Z" fill="#ad4118"/>
+<text x="1022.00" y="500" font-size="15" fill="#ad4118" font-weight="600" text-anchor="end">172.8×</text>
+<text x="713.00" y="539" font-size="15" fill="#173447" font-weight="400" text-anchor="start">85%</text>
+<path d="M769.00 534L825.32 534" stroke="#ad4118" stroke-width="3"/>
+<path d="M825.32 527l7 7 -7 7 -7 -7Z" fill="#ad4118"/>
+<text x="1022.00" y="539" font-size="15" fill="#ad4118" font-weight="600" text-anchor="end">106.3×</text>
+<text x="713.00" y="578" font-size="15" fill="#173447" font-weight="400" text-anchor="start">95%</text>
+<path d="M769.00 573L884.60 573" stroke="#ad4118" stroke-width="3"/>
+<path d="M884.60 566l7 7 -7 7 -7 -7Z" fill="#ad4118"/>
+<text x="1022.00" y="578" font-size="15" fill="#ad4118" font-weight="600" text-anchor="end">218.1×</text>
+<text x="713.00" y="632" font-size="15" fill="#466476" font-weight="400" text-anchor="start">Each checkpoint samples the stack</text>
+<text x="713.00" y="655" font-size="15" fill="#466476" font-weight="400" text-anchor="start">at a fraction of the observed steps.</text>
+<text x="713.00" y="678" font-size="15" fill="#466476" font-weight="400" text-anchor="start">Deferred transport leaves many more</text>
+<text x="713.00" y="701" font-size="15" fill="#466476" font-weight="400" text-anchor="start">tracks waiting in the hybrid run.</text>
+<circle cx="721.00" cy="776" r="5" fill="#096c66"/>
+<text x="741.00" y="781" font-size="15" fill="#173447" font-weight="400" text-anchor="start">Inside the 0.8× to 1.2× band</text>
+<path d="M721.00 803l7 7 -7 7 -7 -7Z" fill="#ad4118"/>
+<text x="741.00" y="815" font-size="15" fill="#173447" font-weight="400" text-anchor="start">Outside the band</text>
+<text x="24.00" y="901" font-size="15" fill="#466476" font-weight="400" text-anchor="start">The workload screen measures how much work is done. The independent physics test uses a 0.1% tolerance.</text>
+</g></svg>

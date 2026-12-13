@@ -47,9 +47,34 @@ struct LossHeader {
   double mass;
 };
 constexpr unsigned long long lossMagic=0x47354c4f53530001ull;
+struct PlateRange {
+  Vector curve;
+  double factor;
+  SHOWER_HD double length(const Knot* knots,double energy) const {
+    const auto& edge=knots[curve.first];
+    if (energy<edge.energy) return factor*edge.value*sqrt(energy/edge.energy);
+    return factor*curve.evaluate(knots,energy);
+  }
+};
+struct RangeHeader {
+  unsigned long long magic;
+  int materials, knots;
+};
+constexpr unsigned long long rangeMagic=0x473552414e470001ull;
 struct LossTables {
   const LossMaterial* materials;
   const Knot* knots;
   const double* maximumStep;
+#ifdef G5_QUERIES
+  bool clearance{};
+  int* geometryErrors{};
+#endif
+#ifdef G5_PLATE_RANGE
+  const PlateRange* ranges{};
+  const Knot* rangeKnots{};
+  SHOWER_HD double stacking(int couple,double energy) const {
+    return ranges[couple].length(rangeKnots,energy);
+  }
+#endif
 };
 }

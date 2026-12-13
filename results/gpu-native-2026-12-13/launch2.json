@@ -1,0 +1,375 @@
+{
+  "build": "63119213",
+  "archive": [
+    {
+      "variant": 512,
+      "parents": [],
+      "charged": 128,
+      "photon": 128,
+      "collisions": 128,
+      "single_wave": true,
+      "job": "63119371",
+      "median": 10.13143907031,
+      "low": 10.11805878906,
+      "high": 10.17418417578,
+      "fitness": 1.0,
+      "rate_sha256": "b70f6a1000c1e43fa01098fe774a8f7945f3aa05366a8398f686f0b24e342501",
+      "verification_sha256": "2005af67d1f33a366869032a87b295cac0f90df5bf063a9e16230fc7624ef1ce",
+      "physics_pass": false
+    },
+    {
+      "variant": 1,
+      "parents": [
+        512
+      ],
+      "charged": 96,
+      "photon": 128,
+      "collisions": 128,
+      "single_wave": false,
+      "job": "63119371",
+      "median": 10.46748206445,
+      "low": 10.44918510352,
+      "high": 10.47823235156,
+      "fitness": 0.9678964824519471,
+      "rate_sha256": "b70f6a1000c1e43fa01098fe774a8f7945f3aa05366a8398f686f0b24e342501",
+      "verification_sha256": "2005af67d1f33a366869032a87b295cac0f90df5bf063a9e16230fc7624ef1ce",
+      "physics_pass": false
+    },
+    {
+      "variant": 2,
+      "parents": [
+        512
+      ],
+      "charged": 64,
+      "photon": 128,
+      "collisions": 128,
+      "single_wave": false,
+      "job": "63119371",
+      "median": 10.53688704687,
+      "low": 10.5284944375,
+      "high": 10.54660481445,
+      "fitness": 0.9615210854252786,
+      "rate_sha256": "b70f6a1000c1e43fa01098fe774a8f7945f3aa05366a8398f686f0b24e342501",
+      "verification_sha256": "2005af67d1f33a366869032a87b295cac0f90df5bf063a9e16230fc7624ef1ce",
+      "physics_pass": false
+    },
+    {
+      "variant": 3,
+      "parents": [
+        512
+      ],
+      "charged": 32,
+      "photon": 128,
+      "collisions": 128,
+      "single_wave": false,
+      "job": "63119371",
+      "median": 10.73859349805,
+      "low": 10.72825864258,
+      "high": 10.78046804883,
+      "fitness": 0.9434605260129968,
+      "rate_sha256": "b70f6a1000c1e43fa01098fe774a8f7945f3aa05366a8398f686f0b24e342501",
+      "verification_sha256": "2005af67d1f33a366869032a87b295cac0f90df5bf063a9e16230fc7624ef1ce",
+      "physics_pass": false
+    },
+    {
+      "variant": 8,
+      "parents": [
+        512
+      ],
+      "charged": 128,
+      "photon": 96,
+      "collisions": 128,
+      "single_wave": false,
+      "job": "63119371",
+      "median": 10.12035485742,
+      "low": 10.11835738086,
+      "high": 10.12694008203,
+      "fitness": 1.0010952395490236,
+      "rate_sha256": "b70f6a1000c1e43fa01098fe774a8f7945f3aa05366a8398f686f0b24e342501",
+      "verification_sha256": "2005af67d1f33a366869032a87b295cac0f90df5bf063a9e16230fc7624ef1ce",
+      "physics_pass": false
+    },
+    {
+      "variant": 64,
+      "parents": [
+        512
+      ],
+      "charged": 128,
+      "photon": 128,
+      "collisions": 96,
+      "single_wave": false,
+      "job": "63119371",
+      "median": 10.06632386523,
+      "low": 10.06004924023,
+      "high": 10.08344625781,
+      "fitness": 1.006468618132277,
+      "rate_sha256": "b70f6a1000c1e43fa01098fe774a8f7945f3aa05366a8398f686f0b24e342501",
+      "verification_sha256": "2005af67d1f33a366869032a87b295cac0f90df5bf063a9e16230fc7624ef1ce",
+      "physics_pass": false
+    },
+    {
+      "variant": 73,
+      "parents": [
+        512
+      ],
+      "charged": 96,
+      "photon": 96,
+      "collisions": 96,
+      "single_wave": false,
+      "job": "63119371",
+      "median": 10.41892626953,
+      "low": 10.40993384961,
+      "high": 10.43906298633,
+      "fitness": 0.9724072143536756,
+      "rate_sha256": "b70f6a1000c1e43fa01098fe774a8f7945f3aa05366a8398f686f0b24e342501",
+      "verification_sha256": "2005af67d1f33a366869032a87b295cac0f90df5bf063a9e16230fc7624ef1ce",
+      "physics_pass": false
+    },
+    {
+      "variant": 585,
+      "parents": [
+        512
+      ],
+      "charged": 96,
+      "photon": 96,
+      "collisions": 96,
+      "single_wave": true,
+      "job": "63119371",
+      "median": 11.35295334961,
+      "low": 11.33957491602,
+      "high": 11.36338779492,
+      "fitness": 0.8924055933567311,
+      "rate_sha256": "b70f6a1000c1e43fa01098fe774a8f7945f3aa05366a8398f686f0b24e342501",
+      "verification_sha256": "2005af67d1f33a366869032a87b295cac0f90df5bf063a9e16230fc7624ef1ce",
+      "physics_pass": false
+    },
+    {
+      "variant": 512,
+      "parents": [],
+      "charged": 128,
+      "photon": 128,
+      "collisions": 128,
+      "single_wave": true,
+      "job": "63121427-evolve",
+      "median": 10.09761105469,
+      "low": 10.08521246484,
+      "high": 10.09983249219,
+      "fitness": 1.0,
+      "rate_sha256": "266559fe306b89c25a0d9a68ea69c74a651696f751f6006eaab537605ee6fb07",
+      "verification_sha256": "b2af23c8047002a24b9e64aece037086683f2fc382d70a73d51ca873cf78c07e",
+      "physics_pass": false
+    },
+    {
+      "variant": 72,
+      "parents": [
+        64,
+        73
+      ],
+      "charged": 128,
+      "photon": 96,
+      "collisions": 96,
+      "single_wave": false,
+      "job": "63121427-evolve",
+      "median": 10.07045220313,
+      "low": 10.05978554102,
+      "high": 10.07400071875,
+      "fitness": 1.0026968850069673,
+      "rate_sha256": "266559fe306b89c25a0d9a68ea69c74a651696f751f6006eaab537605ee6fb07",
+      "verification_sha256": "b2af23c8047002a24b9e64aece037086683f2fc382d70a73d51ca873cf78c07e",
+      "physics_pass": false
+    },
+    {
+      "variant": 520,
+      "parents": [
+        8,
+        512
+      ],
+      "charged": 128,
+      "photon": 96,
+      "collisions": 128,
+      "single_wave": true,
+      "job": "63121427-evolve",
+      "median": 10.09613586523,
+      "low": 10.09085404102,
+      "high": 10.11339470898,
+      "fitness": 1.000146114263882,
+      "rate_sha256": "266559fe306b89c25a0d9a68ea69c74a651696f751f6006eaab537605ee6fb07",
+      "verification_sha256": "b2af23c8047002a24b9e64aece037086683f2fc382d70a73d51ca873cf78c07e",
+      "physics_pass": false
+    },
+    {
+      "variant": 65,
+      "parents": [
+        73,
+        64
+      ],
+      "charged": 96,
+      "photon": 128,
+      "collisions": 96,
+      "single_wave": false,
+      "job": "63121427-evolve",
+      "median": 10.40499047266,
+      "low": 10.39523546289,
+      "high": 10.40866082617,
+      "fitness": 0.9704584623332752,
+      "rate_sha256": "266559fe306b89c25a0d9a68ea69c74a651696f751f6006eaab537605ee6fb07",
+      "verification_sha256": "b2af23c8047002a24b9e64aece037086683f2fc382d70a73d51ca873cf78c07e",
+      "physics_pass": false
+    },
+    {
+      "variant": 9,
+      "parents": [
+        73,
+        8
+      ],
+      "charged": 96,
+      "photon": 96,
+      "collisions": 128,
+      "single_wave": false,
+      "job": "63121427-evolve",
+      "median": 10.43951800391,
+      "low": 10.43201436914,
+      "high": 10.47382379102,
+      "fitness": 0.9672487801551812,
+      "rate_sha256": "266559fe306b89c25a0d9a68ea69c74a651696f751f6006eaab537605ee6fb07",
+      "verification_sha256": "b2af23c8047002a24b9e64aece037086683f2fc382d70a73d51ca873cf78c07e",
+      "physics_pass": false
+    },
+    {
+      "variant": 513,
+      "parents": [
+        73,
+        512
+      ],
+      "charged": 96,
+      "photon": 128,
+      "collisions": 128,
+      "single_wave": true,
+      "job": "63121427-evolve",
+      "median": 11.31469041992,
+      "low": 11.29950285742,
+      "high": 11.32337908008,
+      "fitness": 0.8924337016691788,
+      "rate_sha256": "266559fe306b89c25a0d9a68ea69c74a651696f751f6006eaab537605ee6fb07",
+      "verification_sha256": "b2af23c8047002a24b9e64aece037086683f2fc382d70a73d51ca873cf78c07e",
+      "physics_pass": false
+    },
+    {
+      "variant": 521,
+      "parents": [
+        73,
+        512
+      ],
+      "charged": 96,
+      "photon": 96,
+      "collisions": 128,
+      "single_wave": true,
+      "job": "63121427-evolve",
+      "median": 11.29111736133,
+      "low": 11.28432239844,
+      "high": 11.29306988672,
+      "fitness": 0.8942968823681224,
+      "rate_sha256": "266559fe306b89c25a0d9a68ea69c74a651696f751f6006eaab537605ee6fb07",
+      "verification_sha256": "b2af23c8047002a24b9e64aece037086683f2fc382d70a73d51ca873cf78c07e",
+      "physics_pass": false
+    },
+    {
+      "variant": 576,
+      "parents": [
+        64
+      ],
+      "charged": 128,
+      "photon": 128,
+      "collisions": 96,
+      "single_wave": true,
+      "job": "63121427-evolve",
+      "median": 10.12408750781,
+      "low": 10.10175269531,
+      "high": 10.140761,
+      "fitness": 0.9973848059788525,
+      "rate_sha256": "266559fe306b89c25a0d9a68ea69c74a651696f751f6006eaab537605ee6fb07",
+      "verification_sha256": "b2af23c8047002a24b9e64aece037086683f2fc382d70a73d51ca873cf78c07e",
+      "physics_pass": false
+    }
+  ],
+  "children": [
+    {
+      "variant": 512,
+      "parents": [],
+      "charged": 128,
+      "photon": 128,
+      "collisions": 128,
+      "single_wave": true
+    },
+    {
+      "variant": 584,
+      "parents": [
+        72
+      ],
+      "charged": 128,
+      "photon": 96,
+      "collisions": 96,
+      "single_wave": true
+    },
+    {
+      "variant": 66,
+      "parents": [
+        64
+      ],
+      "charged": 64,
+      "photon": 128,
+      "collisions": 96,
+      "single_wave": false
+    },
+    {
+      "variant": 74,
+      "parents": [
+        72
+      ],
+      "charged": 64,
+      "photon": 96,
+      "collisions": 96,
+      "single_wave": false
+    },
+    {
+      "variant": 10,
+      "parents": [
+        8
+      ],
+      "charged": 64,
+      "photon": 96,
+      "collisions": 128,
+      "single_wave": false
+    },
+    {
+      "variant": 522,
+      "parents": [
+        520
+      ],
+      "charged": 64,
+      "photon": 96,
+      "collisions": 128,
+      "single_wave": true
+    },
+    {
+      "variant": 68,
+      "parents": [
+        64
+      ],
+      "charged": 224,
+      "photon": 128,
+      "collisions": 96,
+      "single_wave": false
+    },
+    {
+      "variant": 76,
+      "parents": [
+        72
+      ],
+      "charged": 224,
+      "photon": 96,
+      "collisions": 96,
+      "single_wave": false
+    }
+  ]
+}
