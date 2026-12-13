@@ -145,7 +145,7 @@ void run(fs::path root,fs::path input,fs::path activation,int rank) {
     std::size_t bytes=c.hit*sizeof(Contribution)+c.end*sizeof(End)+c.back*sizeof(ReturnState)+c.cell*sizeof(Cell);
     std::cout<<"work "<<rep<<" charged "<<c.charged<<" photon "<<c.photon<<" planes "<<c.planes
              <<" children "<<c.children<<" drop "<<c.dropped<<" late "<<c.late<<" escaped "<<c.escaped
-             <<" nuclear "<<c.nuclear<<" vacancies "<<c.vacancies<<" fallback "<<c.returned<<" cells "<<c.cell
+             <<" recoils "<<c.recoil<<" nuclear "<<c.nuclear<<" vacancies "<<c.vacancies<<" fallback "<<c.returned<<" cells "<<c.cell
              <<" initial "<<source<<" deposit "<<c.deposit<<" back_energy "<<c.backEnergy<<" removed "<<c.removed
              <<" late_energy "<<c.lateEnergy<<" residual "<<diff<<" local "<<local<<std::endl;
     require(std::abs(diff)<1.e-8*source,"energy not closed");

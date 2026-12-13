@@ -557,7 +557,7 @@ void dispatch(Worker& w,TrackTape& tape) {
     for (int j=0;j<result.count;++j) {
       w.add(*children,*t,result.children[j],t->GetTouchableHandle());
 #ifdef G5_GRAPH
-      if (!result.late && !w.child.emplace(children->back(),frame.childKey[j]).second)
+      if (!result.late && em(*children->back()) && !w.child.emplace(children->back(),frame.childKey[j]).second)
         fail("recycled unresolved child");
 #endif
     }

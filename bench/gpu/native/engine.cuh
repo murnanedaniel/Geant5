@@ -11,7 +11,7 @@ struct Counts {
 };
 struct Counters {
   Counts n[2];
-  int iteration,failed,hit,end,back,children,dropped,late,nuclear,vacancies,returned,escaped,cell,peak;
+  int iteration,failed,hit,end,back,children,dropped,late,nuclear,vacancies,returned,escaped,cell,peak,recoil;
   U64 charged,photon,planes,small,maxError;
   double deposit,removed,borrowed,returnedMass,lateEnergy,backEnergy;
 };
@@ -84,6 +84,7 @@ __device__ inline void send(Device& d,int which,const Particle& p,unsigned zero=
     if (k>=slots) { fail(d.c,2); return; }
     q.photon[k]=p;
   } else {
+    if (p.id.pdg!=11 && p.id.pdg!=-11) { fail(d.c,32768); return; }
     int k=reserve(&n.charged);
     if (k>=slots) { fail(d.c,4); return; }
     int g=kind(p,d.db.nav.geo);
@@ -105,6 +106,7 @@ __device__ inline void returnTrack(Device& d,const Particle& p,Transfer why,int 
   if (why==Transfer::leave) atomicAdd(&d.c->escaped,1);
   else if (why==Transfer::nuclear) atomicAdd(&d.c->nuclear,1);
   else if (why==Transfer::vacancy) atomicAdd(&d.c->vacancies,1);
+  else if (why==Transfer::nonEM) atomicAdd(&d.c->recoil,1);
   else atomicAdd(&d.c->returned,1);
   add(&d.c->backEnergy,why==Transfer::vacancy ? binding : p.kineticMeV+rest(p.id.pdg));
 }
@@ -177,6 +179,8 @@ __device__ inline void close(Device& d,const Particle& from,Outcome& outcome,uns
     if (outcome.late) {
       add(&c->lateEnergy,child.kineticMeV+rest(child.id.pdg));
       endTrack(d,child,-2);
+    } else if (a.pdg!=22 && a.pdg!=11 && a.pdg!=-11) {
+      returnTrack(d,child,Transfer::nonEM);
     } else send(d,target,child);
   }
   if (outcome.transfer==Transfer::vacancy) {

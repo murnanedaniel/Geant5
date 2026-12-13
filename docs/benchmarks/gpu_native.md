@@ -211,3 +211,13 @@ reference of job 63015064. The decision rule requires every quantity to
 pass. I expect insufficient power to establish equivalence on this sample.
 Any further test after a change prompted by those events must use a new
 sample. Keep the same field, cuts and settings as the official CPU production.
+
+### First full queue check
+
+Job 63103241 rejected all four warm-ups at the per-step energy check.
+Job 63103556 printed the first failure. A recoil ion from single scattering
+was put in the positron queue, so that after stopping it produced two
+annihilation photons. Return recoil ions at birth and require every item
+in the charged queue to be an electron or positron. I expect this to remove
+the half-MeV error and preserve all recoil kinetic energy in the hand-back
+record. Keep the original tolerance and budget prediction.
