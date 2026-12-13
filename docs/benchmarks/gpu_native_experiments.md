@@ -1781,3 +1781,23 @@ registers and any spill instructions. Use exactly the same full
 identity check and reject a candidate on any discrepancy. I
 predict a reduction of at least 5% in the five-pass interval for
 one of the variants against the generic control.
+
+## Lossless transmission of inherited fields
+
+In job 63108094 the median full bank latency with the new grouping
+was 985 ms. Cut output volume by transmitting the child track key
+and the parent slot once at birth, a slot reference at the end and
+a separate vector only for nonzero polarization. Reconstruct
+inherited fields from the initial state and the birth sequence.
+Transmit prompt returns and deposits without this encoding.
+Keep every stored energy, coordinate and direction at its original
+precision.
+
+Compare both formats in one executable on the balanced 128 events.
+Recover all birth and terminal fields on the CPU before measuring.
+Require bit equality, including signs of zero, plus identical
+contributions and the original graph checks. I expect at least
+25% fewer bytes in the combined birth and end records. I predict
+a saving in the single pass. The steady rate may not improve if
+transport already hides the copy. Record the cost of the wire
+format separately from CPU reconstruction.
