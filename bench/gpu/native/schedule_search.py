@@ -53,8 +53,14 @@ def read_batch(root,simulation,analysis):
                 assert log.count(f'G5_LIVE_GENES bits={flags%128} ')==2
                 assert f'G5_ASYNC_SERVICE enabled={flags//768}' in log
             row['ms']=signature['cost']['wall_ms']
-            row['fitness']=ref/row['ms']
+            if flags!=7:
+                row['fitness']=ref/row['ms']
+            else:
+                row['verification_only']=True
         results.append(row)
+    for row in results:
+        if row['variant']==7 and 'verification_only' not in row:
+            raise ValueError('clearance verification did not pass')
     return results
 
 

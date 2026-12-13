@@ -1,0 +1,81 @@
+# How much coupling would the GPU gate need?
+
+I propose testing whether shared random draws for corresponding
+tracks preserve tracker agreement through reconstruction. The
+first step is to check whether two CPU runs even reproduce each
+other with the same generator input. The [current experiment](gpu_native.md)
+has no qualifying physics result.
+
+Job 63109500 reconstructed 1,024 matched events from job 63109497. All 66 quantities
+had zero estimated power at zero shift. Four failed individually, none
+survived the family-wise test and 62 were unresolved. The truth count
+shift of −1.115% and photon particle-flow energy shift of −1.501% in job 63109500
+motivated the separate truth bookkeeping test. More precise measurements can expose a bias.
+
+## Precision needed
+
+For a gate standard error `s` on `n` pairs, estimate the standard deviation
+of the paired event influences as `σ = s sqrt(n)`. This includes the
+reference and the uncertainty of the normalizing width for biases.
+At zero true shift, 90% power for one quantity needs approximately
+`3.645 σ / sqrt(N) ≤ 0.001`. Only 13 quantities reach that power in the
+projection from job 63109500 to all 102,400 reference events.
+
+| From job 63109500 | Pairs for 90% power at current variance | Required reduction in σ at 102,400 pairs | At 61,440 fresh pairs |
+| :--- | ---: | ---: | ---: |
+| Relative q/p bias | 3,233,898 | 5.62× | 7.26× |
+| z0 bias | 3,011,454 | 5.42× | 7.00× |
+| Mean absolute relative q/p residual | 2,977,584 | 5.39× | 6.96× |
+| Calorimeter energy, detector 13 | 1,178,960 | 3.39× | 4.38× |
+| Simulated tracker hits, detector 6 | 944,095 | 3.04× | 3.92× |
+
+For planning a 90% chance of **all** rows passing at zero shift, allow a
+miss probability of 0.10/66 per row. A normal approximation and the union
+bound give a sufficient multiplier of 5.18 in place of 3.645, without
+assuming independent rows. At 61,440 pairs this targets σ below 0.04785
+for every row. The q/p bias in job 63109500 would need a 10.31-fold
+reduction in its paired standard deviation. A true shift of
+0.05% halves the available margin in this conservative calculation.
+Rare disagreements can invalidate pilot projections. The actual
+[gate](physics_gate.md) still requires every interval
+within ±0.1% and reports power for each row under
+[0003](../decisions/0003-shortcut-tier.md) and
+[0005](../decisions/0005-physics-gate-design.md).
+
+## Proposed experiment
+
+1. Reproduce stock CPU summaries on development events through the
+   candidate file ordering and reconstruction path. Check the input
+   digest, event position and digitizer seeds. Matching the original
+   event seed alone loses alignment when a deferred shower changes
+   which track takes the next draw.
+2. Preserve the official reference. In a development study, let a
+   private random-number service label each stock uniform **before**
+   drawing it by event, physical ancestry, process, invocation and
+   draw index. Reproduce stock from the run seed. The candidate requests
+   only uniforms by its own labels. Supply fresh independent uniforms
+   at unused addresses. No CPU state, decisions, hit data or match flags
+   reach the candidate. Start with host tracking, then include photon
+   flights and charged interactions. Measure the remaining variance in
+   all rows after full reconstruction.
+3. This service still uses the CPU execution order internally. Require
+   independent review of the random-number laws, isolation and cost
+   before considering it for validation. Only Daniel can authorize a change of reference. The cleaner design generates
+   each uniform directly from its address on both sides. That would
+   regenerate the official CPU reference and needs Daniel's approval.
+   Neither approach may change physics, cuts, truth, time windows or
+   the gate.
+
+For planning, consider 3 node-hours for a coupling pilot and a separate
+conditional allowance of 24 for a single frozen comparison. Use a
+128-event control and a disjoint 512-event pilot. Reserve 48 untouched
+complete runs of 1,280 events only if available. Require the pilot
+precision target including uncertainty and a projected cost with 20%
+contingency below 1.40625 node-seconds per pair. At the
+job 63109497 clock
+of 477.76 ms per event, simulation alone would take 8.15 node-hours
+for those pairs. The other costs include reference replay, coupling,
+output checks and reconstruction. This is a budget scenario, subject
+to the shared ledger and the 55 node-hour hold. If the screen misses,
+report the limiting rows and costs. Keep development data out of the
+decision and retain the original verdict.
