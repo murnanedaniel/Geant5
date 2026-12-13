@@ -54,8 +54,13 @@ capture control "$G5_INPUT" 16 16 3001
 cmp "$A/p3-golden-63107126/initial.bin" "$O/initial.bin"
 inimage python3 bench/gate/bitwise.py compare "$A/cpu-63085096/pinned/w000/edm4hep.root" "$O/control/production/w000/edm4hep.root" --json "$O/identical.json"
 per=${2:-128}
-[[ $per == 128 || $per == 256 ]] || exit 2
-if [[ $per == 256 ]]; then
+[[ $per == 128 || $per == 256 || $per == 1280 ]] || exit 2
+if [[ $per == 1280 ]]; then
+  test "$1" = 63119700
+  showquota -N -C m4958 | awk '$1=="m4958" && $3-$2>300 && $6-$5>=20000 {ok=1} END {exit !ok}'
+  echo "4f419bd9eda0ee3746843832b5107a500890cd09ee09b4f959a006ba94f522dd  $A/p3-golden-63119700/extended.bin" | sha256sum -c -
+fi
+if [[ $per == 256 || $per == 1280 ]]; then
   echo "932595d65728d6fd901dd2374d78a1bd540ef7f09681e7efb80755ebc5ede429  $O/lib/libGeant5Bench.so" |sha256sum -c -
 fi
 pids=()
@@ -84,7 +89,12 @@ for i,r in enumerate((1032,1034,1036,1038)):
     assert int(a)+int(b)==sum(int(x[1]) for x in records[i*per:(i+1)*per])
     print(r,a,b)
 PY
-if [[ $per == 256 ]]; then
+if [[ $per == 1280 ]]; then
+  python3 -B "$N/full_bank.py" "$A/p3-golden-63119700/extended.bin" roots.bin
+  sha256sum initial.bin roots.bin events.csv extended.bin mapping.csv > hashes.sha256
+  sha256sum */production/w000/{edm4hep.root,log.txt} */tracks/tracks_* > large.sha256
+  sha256sum large.sha256
+elif [[ $per == 256 ]]; then
   python3 -B "$N/extend_bank.py" "$A/p3-golden-63113690/roots.bin" roots.bin
   sha256sum initial.bin roots.bin events.csv extended.bin mapping.csv > hashes.sha256
 else

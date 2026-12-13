@@ -5630,3 +5630,31 @@ called the same sampler. The clock was 12.404 ms for
 one pass and 12.399 ms for four complete passes.
 The alternative compiled sampler and launch schedule
 are too slow. Job 63119939 remains rejected for this arm.
+
+## Sustain delivery on distinct full-length inputs
+
+The median in job 63122970 fell from 9.459 ms on one fresh
+pass to 9.321 ms across four passes. The latter kept the
+GPUs running and repeated exactly the same inputs. Measure
+one pass over the four complete development sources. Keep
+the file, event and stream mapping from job 63119700 on
+the first 1,024 events, including all the original root
+records. Extend that mapping to all 5,120 distinct events.
+This uses the same generator sample as job 63123674.
+
+Record with the verified CPU instrumentation from job
+63119700. Require control transport identity, exact input
+digests and generation positions, and a complete byte
+comparison of the common prefix. I expect roughly 218
+million input roots. Check the source tallies independently
+before permitting GPU use.
+
+Keep the same device limits and the ten second group
+latency guard as job 63120471. Start each clock with raw
+input in memory. Recompute every energy and grouping,
+including the first wave, overlap only the later independent
+partitions and drain the final return. Require all root,
+navigation, group, deposit and ancestry checks on every
+group. I predict a median of 9.23 to 9.45 ms per event
+for five fresh trials after one warmup. Preflight time
+and the transfer clock must be reported separately.
