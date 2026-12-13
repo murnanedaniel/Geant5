@@ -5401,3 +5401,14 @@ output digest. Neither failure has a timing.
 
 The occupancy tests use a separate binary with its own
 control. Neither register limit improved that control.
+
+### Retry the combined setup shadow
+
+The zero-field guard in job 63122686 reported a fused
+multiply-add instruction in the combined checking module.
+All four workers stopped before transport in that arm.
+Discard the timing attempt. Rebuild both combined readers
+with explicit disabling of both fused instruction sets
+and the local reader settings that passed job 63119908.
+Keep the guard, the independent shadow and every output
+comparison. The timing forecast is unchanged.

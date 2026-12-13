@@ -28,6 +28,8 @@ for kind in "$@"; do
         if [[ $kind == linear ]]; then G5_HOST_FLAGS+=" -DG5_LINEAR"; fi
         if [[ $kind == gpumarkcheck ]]; then G5_HOST_FLAGS+=" -DG5_CLOSED_SHADOW"; fi ;;
       forest|forestcheck)
+        export G5_READER_BUILD=local
+        G5_HOST_FLAGS+=" -mno-fma -mno-fma4"
         G5_DEVICE_JOB=63112636
         G5_HOST_FLAGS+=" -DG5_STREAM_PLAY -DG5_PATHS -DG5_INTERIOR -DG5_FAST_LEAVES -DG5_DENSE_IDS -DG5_CLOSED -DG5_SHARED_SETUP"
         if [[ $kind == forestcheck ]]; then G5_HOST_FLAGS+=" -DG5_CLOSED_SHADOW"; fi ;;
