@@ -3159,3 +3159,18 @@ executable using the original lease policy. Require identical
 saved collections, contribution bytes, histories and particle
 counts. The caller must still wait for its own response. Another
 worker can use the released compute slot while that caller waits.
+
+### Host program selection
+
+Score variants on the same four cards with fixed seeds and a common
+transport library. The first program in each batch is the parent.
+Use the elapsed DD4hep clock as fitness only after the child has
+matched all hit files byte for byte, every EDM collection and the
+per-event transport and process counts. Discard failures and retain
+their test evidence. This screen cannot replace the independent
+physics gate. Recombine changes from different parents only after
+a separate check against the parent of the new batch. Test the
+streaming control of job 63112588 and the two submission policies
+first. Use the forecasts in the packet replay and asynchronous
+service sections. Repeat with the external engine on the same
+allocation as the comparison parent.
