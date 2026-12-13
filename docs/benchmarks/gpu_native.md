@@ -2,43 +2,33 @@
 
 ## Decision
 
-The engine is over budget and has no physics pass. Job 63109128
-compared the new GPU engine with Celeritas on 128 distinct golden
-ttbar PU0 events. The full DD4hep event loop took **183.45 ms per
-event native** and **91.58 ms with Celeritas**. The two engines
-ran on the same four A100s and read the same recorded inputs.
-[Their output differs](#event-output-and-celeritas).
+The engine has no physics pass and remains above the 9.3 ms
+target. In job 63109514, the event loop through DD4hep took
+**151.04 ms per event native** and **106.83 ms with Celeritas**.
+Both engines used the same four A100s and the same 128 distinct
+golden ttbar PU0 events. [Their outputs differ](#event-output-and-celeritas).
 
-On the same bank, job 63109131 measured **10.94 ms per event**
-through host delivery with compact records. The clock covers five
-passes. A single pass took 12.24 ms per event. Both exceed 9.3 ms
-before decoding or Geant4 processing of the returned tracks.
-
-These timing results come from a rejected candidate. Job 63109120
-stopped on the [late positron energy check](gpu_native_experiments.md#a-positron-stopped-at-the-late-boundary).
-The track had reached rest but had yet to annihilate. The next
-version preserves that step and checks both daughters against the
-Geant4 stack.
-
-The current version uses [Geant4 range curves](gpu_native_experiments.md#testing-the-electron-cut-at-birth).
-Job 63108925 identified a GPU daughter that the official stack
-rejected in job 63108307. The correction passed the regression in
-job 63109079. The independent comparison uses different events.
+The current version uses [Geant4 range curves](gpu_native_experiments.md#testing-the-electron-cut-at-birth)
+and preserves [positron annihilation after a late stop](gpu_native_experiments.md#late-annihilation-regression-result).
+Earlier candidates lost a daughter in job 63108307 and failed
+energy accounting in job 63109120. The later regression in job
+63109476 verified that Geant4 rejected both late photons. Those
+files are excluded from the new independent test.
 
 | Step B requirement | Finding | Job |
 | :--- | :--- | ---: |
 | Workload | Failed. In the earlier screen only 24 of 38 comparisons were within 20%. | 63107353 |
 | Geometry and returns | Real ODD placement tree. Exits, re-entries, recoil and nuclear requests are explicit. | 63107348 |
-| Output | Matched 26,176,787 native contributions to the comparison files. | 63109231 |
+| Output | Matched 26,176,787 native contributions to the comparison files. | 63109522 |
 | Physics | No pass in the first independent test. | 63104136 |
-| Cost | Above the allowance on distinct events before resolving returns. | 63109131 |
+| Cost | Above the allowance through DD4hep. | 63109514 |
 
 The [experiment log](gpu_native_experiments.md) contains predictions,
 controls, and the complete [workload comparison](gpu_native_experiments.md#direct-hit-and-workload-results).
 The [step B requirements](gpu_step_ceiling.md#b-complete-showers)
 also include the [physics gate](physics_gate.md).
 
-## Delivery with the corrected range
+## Delivery after the range fix and before the positron fix
 
 Job 63109131 repeated each measurement five times after warm-up.
 The rows show medians. Both layouts include birth, ancestry, end
@@ -187,19 +177,32 @@ The compact route omits only playback of subthreshold daughters
 that finished on the GPU with no sensitive response, daughter,
 late step or return request. They still go through stacking.
 
-### Corrected range on distinct events
+### After both physics corrections
 
-Job 63109128 used 16 host threads per card with the same Geant4
-seeds and DD4hep installation. Job 63109231 checked the saved
-counts, truth links and native deposits. Each engine processed
-the entire input bank. Celeritas uses its field map and omits
-Coulomb scattering and the optional photonuclear extension. The
-native loop also writes separate contribution files for auditing.
+Job 63109514 used 16 host threads per A100. The two engines used
+the same seeds and production libraries. Job 63109522 checked the
+stored counts and truth links. It matched native deposits by cell,
+time, energy and multiplicity. The file totals also include other
+deposits from Geant4. The native audit writes contribution files
+in addition to the event data. Celeritas uses its field map and
+omits Coulomb scattering and the optional photonuclear extension.
 
-| Job 63109128 | ms/event | Stored particles | Calorimeter cells | Contributions |
+| Job 63109514 | ms/event | Stored particles | Calorimeter cells | Contributions |
 | :--- | ---: | ---: | ---: | ---: |
-| Native | 183.45 | 503,401 | 3,203,839 | 26,952,362 |
-| Celeritas | 91.58 | 98,865 | 3,079,661 | 26,704,204 |
+| Native | 151.04 | 503,401 | 3,203,839 | 26,952,362 |
+| Celeritas | 106.83 | 98,865 | 3,079,661 | 26,704,204 |
+
+The [service timing](gpu_native_experiments.md#celeritas-after-both-physics-corrections)
+includes waiting for the two GPU workspaces on each card. Only
+the event-loop wall time is used in the table.
+
+### After the range fix only
+
+Job 63109128 measured 183.45 ms per event native and 91.58 ms
+with Celeritas. Its output check in job 63109231 gave the same
+particle and cell totals as job 63109522. These were different
+allocations. The difference in clocks cannot be attributed to
+the positron fix.
 
 ### Distinct event set before the range correction
 

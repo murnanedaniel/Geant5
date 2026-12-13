@@ -2425,3 +2425,18 @@ Use 16 events per card at a time and the compact delivery and
 early validation of the scaling trial. I expect no more than a
 3% improvement on the five-pass clock. Reject any change of
 keys, field round trips, contributions or track dispositions.
+
+### Saved outputs after both corrections
+
+Job 63109522 checked every event in the files from job 63109514.
+It matched 26,176,787 native contributions to the calorimeter
+collections. There were no lost truth links. The detector and
+particle counts were unchanged from job 63109231. This applies
+only to the development bank. The independent test is separate.
+The full files are under the Astra directory, indexed by these
+two manifests in `p3-bankread-63109522/`.
+
+| Job 63109522 | Files | SHA256 of manifest |
+| :--- | ---: | :--- |
+| `large.sha256` | 136 | `e8288fef874b0c7de421f8091687bdfa7dea8d691640d251359872087f349b47` |
+| `development.sha256` | 1,660 | `39d2ee7b2149d698fdb61571f2edb54d31096bb9bdb299f4bfc94abeebb74aa9` |
