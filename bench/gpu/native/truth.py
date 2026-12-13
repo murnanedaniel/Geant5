@@ -1,6 +1,7 @@
 """Disjoint categories of truth records on the original development events."""
 from collections import Counter
 import csv
+import json
 from pathlib import Path
 import re
 import sys
@@ -69,7 +70,13 @@ def inspect(path):
 base=Path(sys.argv[1])
 rank=int(sys.argv[2])
 a,b=[base/parent/f'w00{rank}' for parent in ('pool-63091925/profile','pool-63109488/screen')]
-assert (a/'input.hepmc3').read_bytes()==(b/'input.hepmc3').read_bytes()
+records=[json.loads(w.parent.with_suffix('.json').read_text()) for w in (a,b)]
+assert records[0]['input']['sha256']==records[1]['input']['sha256']
+assert records[0]['layout']==records[1]['layout']
+for record in records:
+    worker,=[w for w in record['workers'] if w['tag']==a.name]
+    assert worker['ok'] and worker['seed']==53001+rank and worker['events']==32
+    assert worker['first_event']==128+rank*32
 cpu,gpu=inspect(a),inspect(b)
 assert cpu.keys()==gpu.keys()
 with Path(sys.argv[3]).open('w',newline='') as dest:
