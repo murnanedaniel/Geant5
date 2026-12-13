@@ -29,7 +29,9 @@ struct Runner {
   Pinned<Counters> stats{1};
   Particle* start;
 #ifdef G5_RAW
-#ifdef G5_FRESH_BANK
+#ifdef G5_EXTENDED
+  std::unique_ptr<Pinned<Bank>> raw[10];
+#elif defined(G5_FRESH_BANK)
   std::unique_ptr<Pinned<Bank>> raw[8];
 #else
   std::unique_ptr<Pinned<Bank>> raw[2];
@@ -65,7 +67,9 @@ struct Runner {
   cudaGraphExec_t exec[4];
   ClockSet clock;
   int rank,part,n;
-#ifdef G5_STRONG
+#ifdef G5_EXTENDED
+  static constexpr int partitions=10;
+#elif defined(G5_STRONG)
   static constexpr int partitions=8;
 #else
   static constexpr int partitions=4;
@@ -81,7 +85,9 @@ struct Runner {
     std::copy(p.begin(),p.end(),current->ptr);
     for (const auto& x:p) {
 #ifdef G5_GROUPED
-#ifdef G5_FRESH_BANK
+#ifdef G5_EXTENDED
+      require(x.id.event<1024,"invalid event");
+#elif defined(G5_FRESH_BANK)
       require(x.id.event<512,"invalid event");
 #else
       require(x.id.event<128,"invalid event");

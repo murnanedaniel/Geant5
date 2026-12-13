@@ -85,7 +85,7 @@ void score(Pipe& gpu,int j) {
       keys<<<blocks,256,0,s>>>(d.hits,n,pass,order,o.keys,d.c);
       auto bytes=o.bytes;
       check(cub::DeviceRadixSort::SortPairs(o.storage,bytes,o.keys,o.keys+maxHits,
-                                            order,tmp,n,0,pass==2 ? 11 : 64,s));
+                                            order,tmp,n,0,pass==2 ? (nEvents<=512 ? 11 : 12) : 64,s));
       std::swap(order,tmp);
     }
     // Both radix key arrays are dead. Reuse them for stable cell selection.

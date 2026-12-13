@@ -1,7 +1,11 @@
 // The clock begins with the raw bank in host memory. Do all reads of the
 // particles used for grouping, the assignment, and the copies to the
 // pinned staging slots inside the clock. File I/O and allocation are out.
+#ifdef G5_EXTENDED
+constexpr int nEvents=1024, blocksPerCard=10, blockCount=4*blocksPerCard;
+#else
 constexpr int nEvents=512, blocksPerCard=5, blockCount=4*blocksPerCard;
+#endif
 struct FreshPlan {
   std::array<std::vector<int>,blockCount> lists;
   std::array<int,blockCount> lengths{};
@@ -14,7 +18,13 @@ struct FreshBank {
   explicit FreshBank(fs::path file) {
     std::ifstream in(file,std::ios::binary);
     header=take<std::int64_t>(in,nEvents+2);
-    require(header.front()==nEvents && header[1]==0 && header.back()==21490865 &&
+    std::int64_t expected=21490865;
+#ifdef G5_EXTENDED
+    require(std::getenv("G5_EXPECT_ROOTS"),"missing checked input size");
+    expected=std::stoll(std::getenv("G5_EXPECT_ROOTS"));
+    require(header[513]==21490865 && expected>header[513],"changed prefix");
+#endif
+    require(header.front()==nEvents && header[1]==0 && header.back()==expected &&
             std::is_sorted(header.begin()+1,header.end()),"fresh event bank");
     rows=take<Bank>(in,header.back());
     require(in.peek()==EOF,"fresh trailing records");
@@ -94,6 +104,9 @@ struct FreshBank {
 #elif defined(G5_FRESH_TUNE)
 #include "tune_delivery.inc"
 #endif
+#ifdef G5_EXTENDED
+#include "extended.inc"
+#endif
 void runPipe(fs::path root,fs::path input,fs::path atoms) {
 #ifdef G5_FRESH_TUNE
   std::signal(SIGSEGV,traceFailure);
@@ -155,7 +168,9 @@ void runPipe(fs::path root,fs::path input,fs::path atoms) {
 #endif
   for (int rank=0;rank<4;++rank)
     std::printf("fresh_verified rank=%d groups=%d\n",rank,blocksPerCard);
-#if defined(G5_FRESH_TUNE) && !defined(G5_FRESH_COLUMNS)
+#ifdef G5_EXTENDED
+  runExtended(cards,source,plan);
+#elif defined(G5_FRESH_TUNE) && !defined(G5_FRESH_COLUMNS)
   evaluate(cards,source,plan);
 #else
 #ifdef G5_COOPERATIVE

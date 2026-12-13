@@ -2,7 +2,9 @@
 // A device child is appended after its parent has entered the graph.
 // Requiring each parent to exist already also rules out cycles.
 void verifyLineage(const Download& x) {
-#ifdef G5_FRESH_BANK
+#ifdef G5_EXTENDED
+  std::array<std::unordered_set<U64>,1024> trees;
+#elif defined(G5_FRESH_BANK)
   std::array<std::unordered_set<U64>,512> trees;
 #else
   std::array<std::unordered_set<U64>,128> trees;

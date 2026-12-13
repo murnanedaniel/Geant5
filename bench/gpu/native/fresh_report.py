@@ -14,9 +14,15 @@ def table(root, name):
 def report(root):
     assert int((root / 'exit_code').read_text()) == 0
     assignment = table(root, 'assignment.csv')
-    assert sorted(int(row['event']) for row in assignment) == list(range(512))
-    assert sum(int(row['roots']) for row in assignment) == 21490865
-    keys = {(str(i), str(j)) for i in range(4) for j in range(5)}
+    n = len(assignment)
+    assert n in (512, 1024)
+    assert sorted(int(row['event']) for row in assignment) == list(range(n))
+    assert sum(int(row['roots']) for row in assignment if int(row['event']) < 512) == 21490865
+    if n == 1024:
+        with (root/'mapping.csv').open() as f:
+            counts = {int(r['stream']): int(r['roots']) for r in csv.DictReader(f)}
+        assert {int(r['event']): int(r['roots']) for r in assignment} == counts
+    keys = {(str(i), str(j)) for i in range(4) for j in range(5*n//512)}
     assert {(row['rank'], row['part']) for row in assignment} == keys
     replies = iter(table(root, 'stream.csv'))
     clocks = defaultdict(list)
@@ -29,9 +35,9 @@ def report(root):
         program = timing.get('schedule', 'base')
         rep = int(timing['rep'])
         ms = float(timing['ms_per_event'])
-        assert 0 < ms and abs(ms*512*passes - float(timing['wall_ms'])) < 1e-5
+        assert 0 < ms and abs(ms*n*passes - float(timing['wall_ms'])) < 1e-5
         count = Counter()
-        for _ in range(20*passes):
+        for _ in range(len(keys)*passes):
             r = next(replies)
             assert int(r['rep']) == rep and r.get('schedule', 'base') == program
             assert int(r['hits']) == int(r['passes']) == 1
