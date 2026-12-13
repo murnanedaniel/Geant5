@@ -110,6 +110,17 @@ groups=[
     ('496aff70','passive pair encoding and comparison','63113601 63113606'),
     ('d92179b8','long bank collection and control','63113690'),
     ('d4a851cb','physical placement ordinals','63113775 63113778'),
+    ('d92179b8','longer matched comparison','63113872 63113879'),
+    ('e074ca32','recover scheduling parent','63113979'),
+    ('6e276fa4','step storage and touchable replay','63114170 63114175'),
+    ('5715e588','raw window diagnostic','63114235'),
+    ('807695db','worker device locality','63114262 63114268'),
+    ('deaf3acb','particle offset comparison','63114333'),
+    ('6f93b786','recover completed host controls','63114363 63114365'),
+    ('a59aacb3','long bank with 24 threads','63114383 63114396'),
+    ('b4eef5e9','second live scheduling population','63114567 63114569'),
+    ('a59aacb3','long bank with 32 threads','63114603 63114607'),
+    ('db5428bb','tracker particle identities','63114771'),
 ]
 
 def run(*args):
