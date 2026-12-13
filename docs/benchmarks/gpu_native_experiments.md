@@ -1592,3 +1592,23 @@ I predict less than 20 ms upload time and less than 9.3 ms per
 event through host delivery on the small output format. Repeat
 with full birth records and the disjoint input. Keep the complete
 timing interval and all preflight checks.
+
+### Initial location at a surface
+
+Trace job 63107896 reproduced the exception in event three of
+worker three. The daughter photon from annihilation pointed out
+of the calorimeter. Geant4 put it in the world volume. The
+independent location on the export also returned outside. Its
+GPU packet held a zero-length exit from the inner face at
+1,250 mm, with no subsequent packet. The callback reader tried
+to turn the world position into a calorimeter input.
+
+Keep the original GPU binary. For a photon already outside in
+Geant4, require exactly one transportation packet, a zero path
+and exit, no deposit or child, and the same position, direction,
+time and energy. Have Geant4 start in the volume it located.
+Count this case separately. Reject other outside mismatches.
+I expect the large bank to complete and the 128 full development
+events to be unchanged. Repeat the larger Celeritas control
+and the full-event identity check before using the new reader
+on the reserved production inputs.

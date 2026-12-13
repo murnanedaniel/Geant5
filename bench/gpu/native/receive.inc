@@ -142,6 +142,31 @@ bool consume(Worker& w,G4Track* t) {
     std::fflush(stderr);
   }
 #endif
+#ifdef G5_INDEX
+  // Geant4 can start an outward-going daughter in the world even
+  // though the device has a zero crossing from the parent's slice.
+  // In that case there is no material step to play back.
+  if (w.placement(t->GetTouchable())<0) {
+    if (key.head<0 || key.head>=w.batch.count) fail("missing outward history");
+    const auto& r=w.batch.steps[key.head];
+    auto x=t->GetPosition();
+    auto u=t->GetMomentumDirection();
+    if (t->GetDefinition()->GetPDGEncoding()!=22 || r.key!=key.key || r.next!=-1 ||
+        r.process!=1091 || r.transfer!=Transfer::leave || !r.boundary ||
+        r.after!=outside || r.before!=key.born || r.path!=0. || r.last!=0. ||
+        r.deposit!=0. || r.count || r.stopped || r.late || r.step!=1 ||
+        r.end.x!=x.x() || r.end.y!=x.y() || r.end.z!=x.z() ||
+        r.dir.x!=u.x() || r.dir.y!=u.y() || r.dir.z!=u.z() ||
+        r.time!=t->GetGlobalTime() || r.energy!=t->GetKineticEnergy())
+      fail("inconsistent outward history");
+    if (--w.remaining<0) fail("duplicate outward history");
+    ++w.stats.roots;
+    ++w.stats.exits;
+    ++w.stats.outsideAtBirth;
+    w.randomBlock[t->GetTrackID()]=r.counter;
+    return false;
+  }
+#endif
   auto start=particle(t,*t->GetTouchable(),false);
   ++w.stats.roots;
   auto time=Clock::now();

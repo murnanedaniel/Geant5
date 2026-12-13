@@ -84,7 +84,7 @@ struct Summary {
   long matchedHits{};
 #endif
   std::uint32_t key{};
-  long resumed{},returned{},cells{},nonzeroRest{},protectedLate{},interrupted{};
+  long resumed{},returned{},cells{},nonzeroRest{},protectedLate{},interrupted{},outsideAtBirth{};
   double cellEnergy{},borrowed{},restToMatter{};
   long roots{}, returnVisits{}, exits{}, ends{}, late{}, fallback{}, nuclear{}, vacancies{};
   long calls{}, peak{}, charged{}, photons{}, planes{}, secondary{}, dropped{}, scored{}, recorded{};
@@ -108,6 +108,7 @@ struct Summary {
 #ifdef G5_READBACK
     std::printf("G5_MATCHED event=%d hits=%ld\n",event,matchedHits);
 #endif
+    std::printf("G5_SURFACE event=%d outward=%ld\n",event,outsideAtBirth);
     std::printf("G5_PARTIAL event=%d flights=%ld\n",event,interrupted);
 #endif
 #ifdef G5_EMPTY
