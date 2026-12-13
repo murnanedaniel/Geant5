@@ -1472,3 +1472,21 @@ records while the next bank ran. Native times include writing
 the extra contribution files for verification. Celeritas used its
 standard physics coverage, as in job 63104018. Neither the bank
 nor the comparison establishes downstream physics acceptance.
+
+### Submitting the next graph before the previous download
+
+In the first executable in job 63107504, the two output slots
+each returned 28 initial location requests per partition and the
+preflight checks matched. Serial delivery took 10.193 ms per event.
+With separate streams it took 10.187 ms. This missed the prediction.
+
+Try a different submission order. Save the counts and submit the
+next input and graph before enqueueing the previous download.
+Issue the count transfer for the new graph last. Measure the
+time between the start of one bank and completion of the previous
+copy on the device as well as the node clock. A positive time in
+which both are in flight is necessary for a gain. I expect at
+least 50 ms of overlap per pair of adjacent banks, and below
+9.3 ms per event on four GPUs for the repeated input with scoring
+and transfers. Repeat with complete birth records and on the
+128 distinct generator events. Recheck all output and ancestry.
