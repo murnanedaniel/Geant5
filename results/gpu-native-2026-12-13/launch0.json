@@ -1,0 +1,84 @@
+{
+  "build": "63119213",
+  "archive": [],
+  "children": [
+    {
+      "variant": 512,
+      "parents": [],
+      "charged": 128,
+      "photon": 128,
+      "collisions": 128,
+      "single_wave": true
+    },
+    {
+      "variant": 1,
+      "parents": [
+        512
+      ],
+      "charged": 96,
+      "photon": 128,
+      "collisions": 128,
+      "single_wave": false
+    },
+    {
+      "variant": 2,
+      "parents": [
+        512
+      ],
+      "charged": 64,
+      "photon": 128,
+      "collisions": 128,
+      "single_wave": false
+    },
+    {
+      "variant": 3,
+      "parents": [
+        512
+      ],
+      "charged": 32,
+      "photon": 128,
+      "collisions": 128,
+      "single_wave": false
+    },
+    {
+      "variant": 8,
+      "parents": [
+        512
+      ],
+      "charged": 128,
+      "photon": 96,
+      "collisions": 128,
+      "single_wave": false
+    },
+    {
+      "variant": 64,
+      "parents": [
+        512
+      ],
+      "charged": 128,
+      "photon": 128,
+      "collisions": 96,
+      "single_wave": false
+    },
+    {
+      "variant": 73,
+      "parents": [
+        512
+      ],
+      "charged": 96,
+      "photon": 96,
+      "collisions": 96,
+      "single_wave": false
+    },
+    {
+      "variant": 585,
+      "parents": [
+        512
+      ],
+      "charged": 96,
+      "photon": 96,
+      "collisions": 96,
+      "single_wave": true
+    }
+  ]
+}
