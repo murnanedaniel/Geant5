@@ -63,6 +63,12 @@ Device allocateDevice(fs::path root,fs::path activation) {
 
 std::vector<Particle> bank(fs::path source,int rank) {
   std::ifstream file(source,std::ios::binary);
+#ifdef G5_DISTINCT
+  auto header=take<std::int64_t>(file,130);
+  require(header[0]==128 && header[1]==0 && header.back()==5181324,"larger bank size");
+  require(rank>=0 && rank<16 && std::is_sorted(header.begin()+1,header.end()),"bank order");
+  int first=8*rank,last=first+8;
+#else
   auto header=take<std::int64_t>(file,18);
   require(header[0]==16 && header[1]==0 && header.back()==576530,"bank size");
 #ifdef G5_WIDE
@@ -70,8 +76,9 @@ std::vector<Particle> bank(fs::path source,int rank) {
 #else
   int first=4*rank, last=first+4;
 #endif
+#endif
   int begin=header[1+first],end=header[1+last];
-  file.seekg(18*8+sizeof(Bank)*begin);
+  file.seekg(header.size()*8+sizeof(Bank)*begin);
   auto raw=take<Bank>(file,end-begin);
   std::vector<Particle> staged;
   for (auto& b:raw) {

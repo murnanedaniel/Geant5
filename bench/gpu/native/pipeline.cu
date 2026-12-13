@@ -4,7 +4,11 @@
 #define G5_PIPE
 #include "scale.cu"
 namespace odd {
+#ifdef G5_DISTINCT
+constexpr int depth=4;
+#else
 constexpr int depth=5;
+#endif
 struct Download {
 #ifdef G5_LINEAGE
   std::unique_ptr<Pinned<Origin>> born;
@@ -83,9 +87,10 @@ struct Pipe : Runner {
     x.time.mark(0,stream);
     check(cudaMemsetAsync(d.c,0,sizeof(Counters),stream));
     check(cudaMemsetAsync(d.partial,0,sizeof(Energy)*tallySize,stream));
-    check(cudaMemcpyAsync(start,input.ptr,n*sizeof(Particle),cudaMemcpyHostToDevice,stream));
+    const auto* source=prepareInput(key);
+    check(cudaMemcpyAsync(start,source,n*sizeof(Particle),cudaMemcpyHostToDevice,stream));
     x.time.mark(1,stream);
-    seed<<<(n+127)/128,128,0,stream>>>(d,start,n,16*key);
+    seed<<<(n+127)/128,128,0,stream>>>(d,start,n,eventBase(key));
     check(cudaGraphLaunch(buffer[j&1].exec[score],stream));
     reduceEnergy<<<tallySize/128,128,0,stream>>>(d);
     x.time.mark(2,stream);
@@ -150,6 +155,9 @@ struct Pipe : Runner {
     select();
     for (int j=0;j<depth;++j) {
       auto& x=*transfers[j];
+#ifdef G5_DISTINCT
+      if (score && overlap && rep<0) verifyLineage(x);
+#endif
       auto& c=x.n;
       U64 h=0;
       for (int i=0;i<c.hit;++i) {
@@ -175,6 +183,9 @@ struct Pipe : Runner {
     }
   }
 };
+#ifdef G5_DISTINCT
+#include "distinct.inc"
+#else
 void runPipe(fs::path root,fs::path input,fs::path atoms) {
   auto states=bank(input,0);
   std::unique_ptr<Pipe> cards[4];
@@ -216,6 +227,7 @@ void runPipe(fs::path root,fs::path input,fs::path atoms) {
   require(bool(csv) && bool(times),"timing output");
   for (auto& card:cards) { card->select(); card.reset(); }
 }
+#endif
 }
 int main(int argc,char** argv) {
   require(argc==4,"pipeline ASTRA BANK ATOMS");

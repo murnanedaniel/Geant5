@@ -30,6 +30,36 @@ struct Runner {
   ClockSet clock;
   int rank,part,n;
   double initial=0;
+#ifdef G5_DISTINCT
+  std::unique_ptr<Pinned<Particle>> groupsOfEight[4];
+  double incident[4]{};
+  void stage(int group,const std::vector<Particle>& p) {
+    require(!p.empty() && p.size()<=input.size,"bank allocation");
+    auto& current=groupsOfEight[group];
+    current=std::make_unique<Pinned<Particle>>(p.size());
+    std::copy(p.begin(),p.end(),current->ptr);
+    for (const auto& x:p) {
+      require(x.id.event/8==unsigned(4*rank+group),"partition");
+      incident[group]+=x.kineticMeV+rest(x.id.pdg);
+    }
+  }
+#endif
+  const Particle* prepareInput(int group) {
+#ifdef G5_DISTINCT
+    n=groupsOfEight[group]->size;
+    initial=incident[group];
+    return groupsOfEight[group]->ptr;
+#else
+    return input.ptr;
+#endif
+  }
+  int eventBase(int group) const {
+#ifdef G5_DISTINCT
+    return 0;
+#else
+    return group*16;
+#endif
+  }
   std::array<Counters,4> ref{};
   std::array<U64,4> hash{};
   Runner(fs::path root,fs::path atoms,const std::vector<Particle>& p,int id)
@@ -81,10 +111,11 @@ struct Runner {
     clock.mark(0,stream);
     check(cudaMemsetAsync(d.c,0,sizeof(Counters),stream));
     check(cudaMemsetAsync(d.partial,0,sizeof(Energy)*tallySize,stream));
-    check(cudaMemcpyAsync(start,input.ptr,n*sizeof(Particle),cudaMemcpyHostToDevice,stream));
+    const auto* source=prepareInput(block);
+    check(cudaMemcpyAsync(start,source,n*sizeof(Particle),cudaMemcpyHostToDevice,stream));
     clock.mark(1,stream);
 #ifdef G5_OFFSET
-    seed<<<(n+127)/128,128,0,stream>>>(d,start,n,16*part);
+    seed<<<(n+127)/128,128,0,stream>>>(d,start,n,eventBase(part));
 #else
     seed<<<(n+127)/128,128,0,stream>>>(d,start,n);
 #endif

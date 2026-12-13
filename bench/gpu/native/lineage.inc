@@ -4,12 +4,17 @@
 void verifyLineage(const Download& x) {
   std::array<std::unordered_set<U64>,16> trees;
   for (auto& q:trees) q.reserve(700000);
+  auto* starts=prepareInput(x.part);
   for (int i=0;i<n;++i) {
-    const auto& id=input.ptr[i].id;
-    require(trees.at(id.event).insert(id.track).second,"duplicate input key");
+    const auto& id=starts[i].id;
+    require(trees.at(id.event%16).insert(id.track).second,"duplicate input key");
   }
   auto tree=[&](const Identity& id) -> auto& {
+#ifdef G5_DISTINCT
+    require(id.event/8==unsigned(4*rank+x.part),"wrong event block");
+#else
     require(id.event/16==unsigned(x.part),"wrong partition");
+#endif
     return trees.at(id.event%16);
   };
   for (int i=0;i<x.n.children;++i) {
