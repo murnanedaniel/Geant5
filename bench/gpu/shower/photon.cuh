@@ -113,9 +113,16 @@ __device__ inline Outcome samplePhoton(Models& models,const Particle& input,Outc
       if (binding>=e) out.deposit=e;
       else {
         double kinetic=e-binding;
-        G4HepEmGammaInteractionPhotoelectric::SamplePhotoElectronDirection(kinetic,axis,a,&rng);
+        // G4LivermorePhotoElectricModel supplies the incident gamma to
+        // its Sauter-Gavrila distribution. Binding reduces the electron
+        // energy, but does not enter the angular parameter.
+        Vec electronDirection=d;
+        if (e<=100.) {
+          G4HepEmGammaInteractionPhotoelectric::SamplePhotoElectronDirection(fmax(e,1.e-6),axis,a,&rng);
+          electronDirection=exact::vectorOf(a);
+        }
         out.restFromMatter=exact::mass;
-        appendCharged(models,node,out,11,kinetic,exact::vectorOf(a),out.process);
+        appendCharged(models,node,out,11,kinetic,electronDirection,out.process);
         // Hand the atom to Geant4 deexcitation. Its fluorescent photons,
         // electrons and local deposit must add up to this vacancy energy.
         if (shell+1<atom.active) {

@@ -1213,3 +1213,48 @@ agrees with the unoptimized schedule. Keep the same 32 GB per
 device and ten second bank limits. Use ordered groups of eight
 events per GPU, four groups per card. Compare native and external
 event loops on the same larger bank as a separate check.
+
+### Rejection before running the larger production gate
+
+Job 63107126 reconstructed 5,181,324 roots from the two input files.
+It restored 10,702 entries in the first part and 91,845 in the second.
+The first part was byte-identical to the bank of job 63103922.
+The file `p3-golden-63107126/roots.bin` under the Astra directory
+has SHA256 `c0ccf2e52dbc498003d296b393a92e761b404e9bebde9b1a0827714c4f1e0f53`.
+
+Job 63107032 exposed an angular error in the first photon sampler.
+Every one of 11,165,701 EM interactions matched its recorded material.
+I summed one minus the cosine of the angle from the incident photon
+for electrons with kinetic energy at least 0.3 MeV. The relative
+difference for photoelectrons was +9.094% with two standard errors
+of 0.221%. Photoelectric multiplicity agreed, and the mean deposit
+shift was +0.027% with a half-width of 0.055%. Rate checks alone
+could not have found the angular error.
+
+The configured Geant4 Livermore model calls the Sauter-Gavrila
+angular distribution with the incident photon. The distribution
+uses its energy. I supplied the emitted electron kinetic energy
+to the G4HepEm angular sampler. This subtracts the binding energy
+before calculating the angular distribution and spreads the
+photoelectrons too widely.
+
+I rejected that candidate and withdrew the pending measurements,
+including production jobs 63105395 and 63105403, before allocation.
+Their 1,024 events remain untouched. The earlier timings are
+engineering controls only.
+
+### Correction and repetition plan
+
+Use the photon energy for the angular sampler with the same floor
+and forward limit as the initialized Geant4 distribution. Retain
+the actual kinetic energy for transport and the drop. Repeat job
+63107032 with the same streams. I expect the photoelectron shift
+to be under 0.25% and the original multiplicities and energy
+deposits to be unchanged.
+
+For the corrected executable repeat the direct hit audit, work
+comparison, common clock, pipeline with ancestry and same-node
+Celeritas control using the thresholds, configurations and cost
+predictions above. Use the reserved independent sample only after
+the direct readout screen. The expected power and acceptance
+criteria remain those of the original independent test plan.

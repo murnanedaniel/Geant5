@@ -2,7 +2,12 @@
 
 ## Findings so far
 
-The full target remains open. The [first independent production gate](gpu_native_experiments.md#independent-production-gate)
+The full target remains open. Job 63107032 found a [photoelectron
+angular error](gpu_native_experiments.md#rejection-before-running-the-larger-production-gate)
+in the implementation timed below. I rejected that version and corrected
+the energy supplied to the angular distribution.
+
+The [first independent production gate](gpu_native_experiments.md#independent-production-gate)
 returned no passes in job 63104136. The fastest bank timing leaves
 Geant4 work outstanding. The [matched DD4hep comparison](gpu_native_experiments.md#same-bank-comparison-with-celeritas)
 favors Celeritas, with different coverage of the physics processes.
