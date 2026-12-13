@@ -1,0 +1,135 @@
+"""Prepare a private, content-addressed Slurm submission from committed files."""
+import hashlib
+import io
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tarfile
+
+ROOT = Path('/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra')
+PROFILE = '0386e724d918bc1d826ca4a6bd7339aef66ec5f1'
+# Inspect any new driver and its indirect dependencies before admission.
+JOBS = {'readers', 'search', 'search_check', 'long', 'long_compare', 'long_check',
+        'affinity', 'identical', 'live_schedule'}
+SUFFIXES = {'.sh', '.py', '.sbatch', '.env'}
+FILES = ['bench/gpu/native', 'bench/gpu/shower', 'bench/gpu/exact',
+         'bench/gate', 'bench/jobs/env_perlmutter.sh', 'bench/jobs/node_setup.sh',
+         'stack']
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def git(*args):
+    return subprocess.check_output(['git', *args])
+
+
+def store(data, stem, ext):
+    path = ROOT / 'submitted' / (stem + '-' + sha(data) + ext)
+    if not path.exists():
+        with path.open('xb') as out:
+            out.write(data)
+        path.chmod(0o440)
+    if path.is_symlink() or path.read_bytes() != data or path.stat().st_mode & 0o222:
+        raise ValueError('unsealed submission ' + str(path))
+    return path
+
+
+def check(text):
+    mutable = (r'(?<![a-zA-Z0-9_])bench/|(?:astra|\$A|\$\{A\})/(?:native|wt)(?:\b|/)|'
+               r'/Geant5/|SLURM_SUBMIT_DIR|git (?:checkout|pull|archive)|/driver\.sh|'
+               r'(?:\$A|\$\{A\})/[^ /"]*\.(?:sh|py|sbatch)\b')
+    found = re.search(mutable, text)
+    if found:
+        raise ValueError('mutable code reference ' + found.group())
+
+
+def rewrite(name, data):
+    if Path(name).suffix not in SUFFIXES:
+        return data
+    text = data.decode()
+    text = text.replace('cd "$A/native"', 'cd "$G5_FROZEN"')
+    text = text.replace('git archive "$ref" bench/plugin | tar xf - -C "$O/src" --strip-components=2',
+                        'cp -r "$G5_FROZEN/profile/." "$O/src/"')
+    text = text.replace('cp bench/gpu/native/golden_pair.sh "$root/driver.sh"\n', '')
+    text = text.replace('"$root/driver.sh"', '"$G5_FROZEN/pkg/gpu/native/golden_pair.sh"')
+    text = text.replace('bench/', 'pkg/')
+    if name.startswith('pkg/gpu/native/') and name.endswith('.sbatch') and Path(name).stem in JOBS:
+        check(text)
+        if 'cd "$G5_FROZEN"' not in text:
+            raise ValueError('no private root ' + name)
+    elif not name.endswith('.sbatch'):
+        check(text)
+    return text.encode()
+
+
+def archive(commit):
+    files = {}
+    for version, paths, prefix in [(commit, FILES, ''), (PROFILE, ['bench/plugin'], 'profile/')]:
+        with tarfile.open(fileobj=io.BytesIO(git('archive', version, *paths))) as tree:
+            for item in tree:
+                if item.isdir():
+                    continue
+                if not item.isfile() or '..' in Path(item.name).parts or item.name.startswith('/'):
+                    raise ValueError(item.name)
+                name = (prefix + item.name[len('bench/plugin/'):] if prefix
+                        else re.sub('^bench/', 'pkg/', item.name))
+                if name.endswith('.sbatch') and Path(name).stem not in JOBS:
+                    continue
+                data = rewrite(name, tree.extractfile(item).read())
+                files[name] = (data, 0o550 if item.mode & 0o111 else 0o440)
+    return files
+
+
+def freeze(job):
+    if Path.cwd() != ROOT / 'native' or job not in {s + '.sbatch' for s in JOBS}:
+        raise ValueError('driver outside audited set')
+    commit = git('rev-parse', 'HEAD').decode().strip()
+    if git('status', '--porcelain', '--', *FILES):
+        raise ValueError('commit the source before freezing')
+    files = archive(commit)
+    key = 'pkg/gpu/native/' + job
+    driver = files[key][0].decode()
+    directives = '\n'.join(line for line in driver.splitlines() if line.startswith('#SBATCH '))
+    if '--deadline=2026-12-16T05:50:00' not in directives:
+        raise ValueError('missing deadline')
+    buf = io.BytesIO()
+    manifest = []
+    with tarfile.open(fileobj=buf, mode='w') as bundle:
+        for name, (data, mode) in sorted(files.items()):
+            info = tarfile.TarInfo(name)
+            info.size, info.mode = len(data), mode
+            bundle.addfile(info, io.BytesIO(data))
+            if Path(name).suffix in SUFFIXES:
+                alias = name + '-' + sha(data)
+                target = tarfile.TarInfo(alias)
+                target.type, target.linkname, target.mode = tarfile.LNKTYPE, name, mode
+                bundle.addfile(target)
+                manifest.append(sha(data) + '  ' + alias)
+    pack = buf.getvalue()
+    path = store(pack, 'code', '.tar')
+    listing = store(('\n'.join(manifest) + '\n').encode(), 'scripts', '.sha256')
+    body = f'''#!/bin/bash
+{directives}
+set -euo pipefail
+umask 027
+export G5_GIT_COMMIT={commit} PYTHONDONTWRITEBYTECODE=1
+export G5_FROZEN="{ROOT}/frozen-{sha(pack)}-$SLURM_JOB_ID"
+mkdir "$G5_FROZEN"
+cd "$G5_FROZEN"
+echo "{sha(pack)}  {path}" | sha256sum -c -
+echo "{sha(listing.read_bytes())}  {listing}" | sha256sum -c -
+tar xf "{path}"
+sha256sum -c --quiet "{listing}"
+chmod -R a-w "$G5_FROZEN"
+exec bash "{key}-{sha(files[key][0])}" "$@"
+'''
+    check(body)
+    return store(body.encode(), Path(job).stem, '.sbatch')
+
+
+if __name__ == '__main__':
+    print(freeze(sys.argv[1]))
