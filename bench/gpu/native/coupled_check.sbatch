@@ -32,7 +32,12 @@ else
   sha256sum -c --quiet "$R/table.sha256"
 fi
 pids=()
-for arm in ordinary independent parents consume; do
+modes=(ordinary independent parents consume)
+if [[ -e $root/link ]]; then
+  test "$R" = "$A/p3-draws-63122001"
+  modes=(ordinary independent placebo consume)
+fi
+for arm in "${modes[@]}"; do
   inimage python3 -B bench/window/production_check.py "$root/$arm/w000" --json "$O/$arm.json" > "$O/$arm.log" 2>&1 &
   pids+=($!)
 done

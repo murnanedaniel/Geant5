@@ -90,6 +90,9 @@
 #include "../native/stageout.hh"
 #endif
 namespace shower {
+#ifdef G5_PHOTON_LINK
+int linkPhoton(const G4Track&,int,Particle&,bool&);
+#endif
 namespace {
 using Clock=std::chrono::steady_clock;
 double elapsed(Clock::time_point begin) {
@@ -145,6 +148,10 @@ struct Summary {
 #endif
 #ifdef G5_INTERIOR
   long interior{};
+#endif
+#ifdef G5_PHOTON_LINK
+  int firstSlot=-1;
+  long proposals{},applied{},sentDepth{};
 #endif
   int event=-1;
   double dispatchMs{},captureMs{},smallKernel{};
@@ -253,6 +260,11 @@ struct Summary {
     std::printf("G5_PASSIVE event=%d pairs=%ld bytes_saved=%zu\n",
                 event,passivePairs,passivePairs*sizeof(odd::Packet));
 #endif
+#endif
+#ifdef G5_PHOTON_LINK
+    if (applied!=sentDepth || applied>proposals) fail("unsettled photon depths");
+    std::printf("G5_LINK event=%d proposals=%ld applied=%ld sent=%ld first=%d\n",
+                event,proposals,applied,sentDepth,firstSlot);
 #endif
     if (roots+returnVisits!=ends+exits+resumed+returned) fail("unbalanced track dispatch");
     auto finalize=Clock::now();
@@ -1001,6 +1013,15 @@ bool accept(G4Track* t) {
     const int placed=w.placement(t->GetTouchable());
     if (placed<0) return false;
     auto start=particle(t,*t->GetTouchable(),false,placed);
+#ifdef G5_PHOTON_LINK
+    bool apply=false;
+    int slot=linkPhoton(*t,w.stats.event,start,apply);
+    if (slot>=0) {
+      if (!w.stats.proposals) w.stats.firstSlot=slot;
+      ++w.stats.proposals;
+      if (apply) ++w.stats.applied;
+    }
+#endif
     w.pending.push_back({t,start});
     ++w.stats.roots;
   } else {

@@ -30,7 +30,9 @@ def scores(root, audit):
     plan += [(name, (a,b), None) for name,a,b in RATIOS]
     plan += [(name, (a,b), (width,b)) for name,a,b,width in BIASES]
     assert len(plan)==66
-    for arm in ['ordinary','independent','parents','consume']:
+    control='placebo' if 'placebo' in audit else 'parents'
+    assert set(audit)=={'ordinary','independent',control,'consume'}
+    for arm in ['ordinary','independent',control,'consume']:
         trial=load(root/arm)
         assert trial.index.equals(ref.index)
         for row in audit[arm]['events']:
@@ -65,6 +67,6 @@ if __name__=='__main__':
         writer=csv.DictWriter(stream,fieldnames=list(values[0]),lineterminator='\n')
         writer.writeheader()
         writer.writerows(values)
-    for arm in ('ordinary','independent','parents','consume'):
+    for arm in dict.fromkeys(v['arm'] for v in values):
         valid=[v for v in values if v['arm']==arm and not v['error']]
         print(arm,'stable',len(valid),'worst projection',max(v['projected_pairs_90'] for v in valid))

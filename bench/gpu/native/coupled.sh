@@ -12,8 +12,16 @@ T=/pscratch/sd/d/danieltm/geant5_wp2/retrain
 mkdir "$O"
 test -s "$cpu/draws.json"
 test -s "$cpu/large.sha256"
-if [[ $1 == *-hosts ]]; then
-  test "$(cat "$cpu/policy")" = hosts
+if [[ $1 == *-hosts || $1 == *-photonlink ]]; then
+  if [[ $1 == *-photonlink ]]; then
+    test "$2" = 63122001
+    test "$(cat "$cpu/policy")" = every
+    test "$(cat "$cpu/attempts")" = 2048
+    (cd "$N" && sha256sum -c --quiet "$lib/../link.sha256")
+    echo photonlink > "$O/link"
+  else
+    test "$(cat "$cpu/policy")" = hosts
+  fi
   test -s "$cpu/consume-coverage.json"
   cmp "$cpu/source.sha256" "$lib/../source.sha256"
   (cd "$N" && sha256sum -c --quiet "$cpu/source.sha256")
@@ -46,18 +54,28 @@ tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fw
 export G5_PRELOAD="$(ls "$G5_G4_PREFIX"/lib/libG4*.so |paste -sd:):$tbb"
 export G5_PLUGIN_PATH=$lib
 modes=(ordinary independent parents consume)
+if [[ $1 == *-photonlink ]]; then modes=(ordinary independent placebo consume); fi
 pids=()
 for i in 0 1 2 3; do
   arm=${modes[i]}
   mkdir -p "$O/$arm/w000"
   (
     cd "$O/$arm/w000"
-    export G5_RUN_ENV="CUDA_VISIBLE_DEVICES=$i CUDA_CACHE_PATH=$O/cache G5_SHOWER_SEED=1032 G5_NATIVE_ROOT=$A G5_ATOMIC=$A/geo-63102599/geometry.bin.active G5_SHOWER_LIBRARY=$lib/libG5Transport.so G5_SHOWER_GEOMETRY=$A/geo-63090933/geometry.bin G5_GRAPH_FOUR=1 G5_ASYNC_SERVICE=1 G5_CALO_TRUTH=all"
-    if [[ $arm != ordinary ]]; then
-      if [[ $1 == *-hosts ]]; then export G5_PRELOAD="$lib/count.so:$G5_PRELOAD"; fi
-      export G5_RUN_ENV="$G5_RUN_ENV G5_PRIMARY_PILOT=$arm G5_DRAW_FOLDER=$cpu/uniforms"
+    cache=$O/cache
+    if [[ $1 == *-photonlink ]]; then cache=$PWD/cache; fi
+    export G5_RUN_ENV="CUDA_VISIBLE_DEVICES=$i CUDA_CACHE_PATH=$cache G5_SHOWER_SEED=1032 G5_NATIVE_ROOT=$A G5_ATOMIC=$A/geo-63102599/geometry.bin.active G5_SHOWER_LIBRARY=$lib/libG5Transport.so G5_SHOWER_GEOMETRY=$A/geo-63090933/geometry.bin G5_GRAPH_FOUR=1 G5_ASYNC_SERVICE=1 G5_CALO_TRUTH=all"
+    if [[ $1 == *-photonlink ]]; then
+      export G5_MOUNTS="$O/$arm:$G5_EXTRA_MOUNTS:/tmp"
+      if [[ $arm == placebo ]]; then export G5_RUN_ENV="$G5_RUN_ENV G5_LINK_DEPTH=0"; fi
+      if [[ $arm == consume ]]; then export G5_RUN_ENV="$G5_RUN_ENV G5_LINK_DEPTH=1"; fi
     fi
-    if [[ $arm == consume || $arm == parents ]]; then
+    if [[ $arm != ordinary ]]; then
+      if [[ $1 == *-hosts || $1 == *-photonlink ]]; then export G5_PRELOAD="$lib/count.so:$G5_PRELOAD"; fi
+      pilot=$arm
+      if [[ $arm == placebo ]]; then pilot=consume; fi
+      export G5_RUN_ENV="$G5_RUN_ENV G5_PRIMARY_PILOT=$pilot G5_DRAW_FOLDER=$cpu/uniforms"
+    fi
+    if [[ $arm == consume || $arm == parents || $arm == placebo ]]; then
       export G5_RUN_ARGS="--gpu -v $cpu/uniforms:$cpu/uniforms:ro"
     fi
     inimage python3 "$G5_REPO_DIR/stack/ddsim_golden.py" --input "$src/1032.hepmc" --output "$PWD/edm4hep.root" \

@@ -337,6 +337,15 @@ void nativeDrain(Worker& w) {
   input.reserve(w.pending.size());
 #endif
   for (auto& item:w.pending) input.push_back(item.start);
+#ifdef G5_PHOTON_LINK
+  for (const auto& root:input) {
+    if (root.id.pdg==22 && !root.step && !root.boundary && root.depth[0]>=0.) {
+      if (!root.id.parent || root.atRest || root.nextRandomBlock || !std::isfinite(root.depth[0]))
+        fail("unexpected fresh photon depth");
+      ++w.stats.sentDepth;
+    }
+  }
+#endif
   auto& b=w.batch;
   if (w.native->run(input.data(),int(input.size()),&b)) fail(w.native->error());
 #ifdef G5_AUDIT

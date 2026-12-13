@@ -24,9 +24,24 @@ export G5_CML_REPO=$G5_FROZEN/collider G5_CML_SETUP=$G5_FROZEN/collider/scripts/
 export G5_CML_MOUNTS=$G5_FROZEN:$O
 ana=/global/common/software/nersc/pe/conda-envs/26.11.0/python-3.13/nersc-python/bin/python
 input=/pscratch/sd/d/danieltm/geant5_gate/ref/input/1032.hepmc
-gpu=$A/p3-coupled-63122070
-cpu=$A/p3-draws-63121311
-audit=$A/p3-drawcheck-63122092
+variant=parents
+if [[ $# == 0 ]]; then
+  gpu=$A/p3-coupled-63122070
+  cpu=$A/p3-draws-63121311
+  audit=$A/p3-drawcheck-63122092
+else
+  [[ $# == 2 && $1 =~ ^[0-9]+$ && $2 =~ ^[0-9]+$ ]]
+  variant=placebo
+  gpu=$A/p3-coupled-$1
+  cpu=$A/p3-draws-63122001
+  audit=$A/p3-drawcheck-$2
+  test "$(cat "$gpu/link")" = photonlink
+  cmp "$audit/checked.sha256" "$cpu/files.sha256"
+  for arm in ordinary independent placebo consume; do
+    test -s "$audit/$arm-link.json"
+    grep -Fq "  p3-coupled-$1/$arm/w000/edm4hep.root" "$audit/large.sha256"
+  done
+fi
 test -s "$audit/sources.json"
 cmp <(head -1 "$gpu/inputs") <(sha256sum "$input")
 cp "$input" "$O/1032.hepmc"
@@ -60,7 +75,7 @@ pilot() {
   "$ana" -B bench/gate/event_summary.py "$directory/runs/32" --run 1032 --hepmc "$input" --expect-events 32 -o "$directory/run_1032.parquet"
 }
 pids=()
-for arm in record ordinary independent parents consume; do
+for arm in record ordinary independent "$variant" consume; do
   pilot "$arm" > "$O/$arm.log" 2>&1 &
   pids+=($!)
 done

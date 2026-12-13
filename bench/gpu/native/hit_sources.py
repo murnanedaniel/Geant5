@@ -99,6 +99,6 @@ if __name__ == '__main__':
     summary = json.loads((output/'summary.json').read_text())
     ref = read(cpu/'record/production/w000/edm4hep.root')
     stats = {}
-    for arm in ('ordinary', 'parents', 'consume'):
+    for arm in ('ordinary', 'placebo' if 'placebo' in summary else 'parents', 'consume'):
         stats[arm] = compare(ref, read(trial/arm/'w000/edm4hep.root'), summary[arm]['events'])
     (output/'sources.json').write_text(json.dumps(stats, indent=2, allow_nan=False)+'\n')

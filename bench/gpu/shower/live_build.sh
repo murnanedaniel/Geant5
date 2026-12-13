@@ -44,7 +44,9 @@ test "$ref" = 0386e724d918bc1d826ca4a6bd7339aef66ec5f1
 git archive "$ref" bench/plugin | tar xf - -C "$O/src" --strip-components=2
 python3 "$D/live_patch.py" "$O/src"
 if [[ ${G5_COUPLED_READER:-0} == 1 ]]; then
-  printf '\ntarget_sources(Geant5Bench PRIVATE "%s/../native/primary_draws.cpp")\n' "$D" >> "$O/src/CMakeLists.txt"
+  unit=primary_draws.cpp
+  if [[ ${G5_LINK_LABEL:-} == photonlink ]]; then unit=photonlink.cpp; fi
+  printf '\ntarget_sources(Geant5Bench PRIVATE "%s/../native/%s")\n' "$D" "$unit" >> "$O/src/CMakeLists.txt"
   sha256sum "$D/../native/primary_draws.cpp" |cut -d' ' -f1 > "$O/draws.digest"
   sha256sum "$D/../native/birth_slots.hh" |cut -d' ' -f1 > "$O/birth.digest"
 fi

@@ -645,3 +645,29 @@ The five reconstruction directories are under
 `Geant5_work/gpu/astra/p3-precision-63123015/`. The SHA256
 of the [file manifest](https://github.com/murnanedaniel/Geant5/blob/39d27f520e9588a8c804a053f03e1bcc225195e4/results/gpu-native-2026-12-13/63123015/large.sha256)
 is `00d7d739840cef5a665e1c14c430f6ccf2aa141b2bf1512cb30ef5a6c9eae26f`.
+
+## Couple the first optical depth for fresh GPU photons
+
+Use the table of job 63122001, which reproduced the entire
+CPU development sample. Keep the GPU physics binary and
+all incoming residual depths. On a fresh nonprimary photon
+starting in a calorimeter outside the tracker, reserve an
+unused block by its local state before reading any value.
+In the active arm set only the initial optical depth to
+the negative logarithm of its first uniform. In a placebo
+arm reserve the block but retain the usual independent
+GPU depth. The process selector and later interactions
+keep their existing random streams.
+
+Validate the first reservation, count every proposed and
+applied depth, require full native identity in the ordinary
+arm and check the readout, links and raw contributions.
+Run the same reconstruction study only after these checks.
+Do not transfer a CPU track, physical outcome or address list.
+
+I predict 24% to 36% hit agreement in both coupled arms.
+I expect count dispersion between 150 and 280, with less
+than 15% improvement from sharing the initial depth.
+I expect less than a factor of two improvement in relative
+q/p bias dispersion compared to the host arm of job
+63123015. This experiment has no qualifying gate sample.

@@ -40,11 +40,14 @@ for kind in "$@"; do
       midpoint)
         G5_DEVICE_JOB=63112636
         G5_HOST_FLAGS+=" -DG5_STREAM_PLAY -DG5_PATHS -DG5_INTERIOR -DG5_FAST_LEAVES -DG5_DENSE_IDS -DG5_PACKET_SCORE" ;;
-      coupled|addressed|hosts)
+      coupled|addressed|hosts|photonlink)
         G5_DEVICE_JOB=63112636
         G5_HOST_FLAGS+=" -DG5_STREAM_PLAY -DG5_PATHS -DG5_INTERIOR -DG5_FAST_LEAVES -DG5_DENSE_IDS"
         if [[ $kind == addressed ]]; then G5_HOST_FLAGS+=" -DG5_BIRTH_SLOTS"; fi
         if [[ $kind == hosts ]]; then G5_HOST_FLAGS+=" -DG5_HOST_TURNS -DG5_TURN_COUNT"; fi
+        if [[ $kind == photonlink ]]; then
+          G5_HOST_FLAGS+=" -DG5_HOST_TURNS -DG5_TURN_COUNT -DG5_ALL_TURNS -DG5_LONG_PROBE -DG5_PHOTON_LINK"
+        fi
         export G5_COUPLED_READER=1 ;;
       sharedsetup|delta_strict)
         G5_DEVICE_JOB=63112636
@@ -117,10 +120,13 @@ for kind in "$@"; do
       *) exit 2 ;;
     esac
     srun --exclusive -N1 -n1 -c40 bash bench/gpu/shower/live_build.sh "$A"
-    if [[ $kind == hosts ]]; then
+    if [[ $kind == hosts || $kind == photonlink ]]; then
       local_dir=$A/link-$SLURM_JOB_ID-$kind
       g++ -std=c++17 -fPIC -shared -O2 bench/telemetry/count_engine.cpp -o "$local_dir/lib/count.so" -ldl
       (cd bench/gpu/native && sha256sum common_turns.hh primary_draws.cpp) > "$local_dir/source.sha256"
+      if [[ $kind == photonlink ]]; then
+        (cd bench/gpu/native && sha256sum photonlink.cpp ../shower/bridge.cpp receive.inc) > "$local_dir/link.sha256"
+      fi
     fi
     cmp "$A/link-$G5_DEVICE_JOB/lib/libG5Transport.so" "$A/link-$SLURM_JOB_ID-$kind/lib/libG5Transport.so"
   ) > "$A/readers-$SLURM_JOB_ID-$kind.log" 2>&1 &
