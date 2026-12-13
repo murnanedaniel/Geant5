@@ -42,4 +42,5 @@ else
 fi
 test "$(wc -l < assignment.csv)" = 513
 test "$(grep -c 'roundtrip rank=' log)" -ge 40
+if [[ ${2:-base} == columns ]]; then test "$(grep -c "columns_verified rank=" log)" = 20; fi
 sha256sum *.csv log > output.sha256

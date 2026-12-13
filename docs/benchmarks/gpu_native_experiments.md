@@ -3949,3 +3949,19 @@ A service interval includes waiting for the device.
 I predict at least one early arm reduces the native clock by
 5% to 15%. A second small graph can cost more than the wait
 it saves. If so, restrict the split to the longest banks.
+
+## Emit calorimeter columns directly
+
+Keep the same grouping and charged models as job 63115107.
+Build contribution columns and cell relations directly in the
+two reusable output buffers. Preserve every owner, deposit,
+position and time. Use a stable sort by track within cells and
+check strict order, including step number, on every emission.
+Start the ancestry download while sorting. Check the full
+decoded cells, hits, owner keys, birth records and returns
+against the independently generated control before timing.
+
+I forecast 9.85 to 10.5 ms/event on fresh input and about 35%
+fewer hit bytes. The target is still 9.3 ms. This path ends
+at receipt of the columns and does not write an EDM4hep file
+or remap Geant4 truth. Those costs belong to the live test.

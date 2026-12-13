@@ -87,7 +87,9 @@ struct FreshBank {
   }
 };
 
-#ifdef G5_FRESH_TUNE
+#ifdef G5_FRESH_COLUMNS
+#include "columnar.inc"
+#elif defined(G5_FRESH_TUNE)
 #include "tune_delivery.inc"
 #endif
 void runPipe(fs::path root,fs::path input,fs::path atoms) {
@@ -127,10 +129,13 @@ void runPipe(fs::path root,fs::path input,fs::path atoms) {
     }
     gpu.prepare();
     for (int part=0;part<blocksPerCard;++part) gpu.verifyBuffers(part);
+#ifdef G5_FRESH_COLUMNS
+    columnar::prepare(gpu);
+#endif
     std::printf("fresh_verified rank=%d groups=%d\n",rank,blocksPerCard);
   });
   for (auto& task:tasks) task.get();
-#ifdef G5_FRESH_TUNE
+#if defined(G5_FRESH_TUNE) && !defined(G5_FRESH_COLUMNS)
   evaluate(cards,source,plan);
 #else
   std::ofstream csv("stream.csv"),rates("rates.csv");
@@ -151,7 +156,11 @@ void runPipe(fs::path root,fs::path input,fs::path atoms) {
       for (auto& f:fill) f.get();
       prep+=ms(packing);
       for (int i=0;i<4;++i)
+#ifdef G5_FRESH_COLUMNS
+        tasks[i]=std::async(std::launch::async,columnar::run,std::ref(*cards[i]),rep,std::ref(logs[i]));
+#else
         tasks[i]=std::async(std::launch::async,independent,std::ref(*cards[i]),1,1,rep,std::ref(logs[i]),blocksPerCard);
+#endif
       for (auto& task:tasks) task.get();
     }
     double wall=ms(begin);
