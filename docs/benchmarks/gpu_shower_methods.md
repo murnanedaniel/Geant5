@@ -329,6 +329,15 @@ balanced. I discarded job 63092761 and the earlier four-device timing in job
 | CUDA library | 63091577 | SHA256 `33a9bf79c36d30d1c93427d9e7c2ee23638d1c2f4093723cfee603bc99126870` |
 | Host library with protected entry | 63092680 | SHA256 `8be5ec732721526dde46b292d9ab6cc281abb58a0277763b3a2ddb99661afc84` |
 
+The shared filesystem blocked the second fingerprint read of run 1006 in job
+63093236. Before cancelling that job I verified the files in a separate step
+on the same node. The local input digest matched the archived output of job
+63093235. Both copies of each event agreed. The single-copy file matched
+all 37 collections for all 64 events. Job 63094820 checked that file's
+digest against the node-local copy and resumed from the same four files.
+No event was resimulated or replaced. The recovery launcher is
+`resume_gate.sbatch 63093235 63093236`.
+
 The four layout comparisons use the same ordered pairs of input events on each
 worker. CPU job 63090919 made the timing input with SHA256
 `e95b1b2e124da822f01bde35011adef63aa31b0330b0564e3cc291216c8bfbe8`.

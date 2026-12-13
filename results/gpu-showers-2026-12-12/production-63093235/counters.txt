@@ -1,0 +1,20 @@
+G5_EM_DROP any_MeV=0,0,0,0 deep_MeV=0.3,0.3,0.3,0.3 factor=1 on=1
+G5_DEVICE name=NVIDIA A100-SXM4-40GB pci=3 capacity=131072 registers=142 local=2488 occupancy=0.1875 used=597753856
+G5_WINDOW limit_ns=25.5 actions=1 stopped=758984 born_late=66571
+G5_READOUT window_ns=25 events=64 particles_in=455527 particles_out=455103 particles_reattached=0 tracker_hits_in=441587 tracker_hits_out=440766 cells_in=2351206 cells_out=2344990 contributions_in=14520416 contributions_out=14507571 tracker_hits_relinked=0 contributions_relinked=0 lost_links=0 filter_s=4.181 output_s=23.596
+G5_DDSIM_DONE rc=0 wall_s=1035.457 user_s=941.110 sys_s=21.120 events=64 threads=1
+G5_EM_DROP any_MeV=0,0,0,0 deep_MeV=0.3,0.3,0.3,0.3 factor=1 on=1
+G5_DEVICE name=NVIDIA A100-SXM4-40GB pci=65 capacity=131072 registers=142 local=2488 occupancy=0.1875 used=597753856
+G5_WINDOW limit_ns=25.5 actions=1 stopped=832830 born_late=75932
+G5_READOUT window_ns=25 events=64 particles_in=512159 particles_out=511691 particles_reattached=0 tracker_hits_in=464486 tracker_hits_out=463610 cells_in=2505880 cells_out=2499081 contributions_in=16664876 contributions_out=16649762 tracker_hits_relinked=0 contributions_relinked=0 lost_links=0 filter_s=4.931 output_s=24.573
+G5_DDSIM_DONE rc=0 wall_s=1135.768 user_s=1049.230 sys_s=31.020 events=64 threads=1
+G5_EM_DROP any_MeV=0,0,0,0 deep_MeV=0.3,0.3,0.3,0.3 factor=1 on=1
+G5_DEVICE name=NVIDIA A100-SXM4-40GB pci=130 capacity=131072 registers=142 local=2488 occupancy=0.1875 used=597753856
+G5_WINDOW limit_ns=25.5 actions=1 stopped=784543 born_late=69513
+G5_READOUT window_ns=25 events=64 particles_in=480522 particles_out=479872 particles_reattached=0 tracker_hits_in=456692 tracker_hits_out=455602 cells_in=2413865 cells_out=2407527 contributions_in=15613244 contributions_out=15599652 tracker_hits_relinked=0 contributions_relinked=0 lost_links=0 filter_s=4.499 output_s=32.384
+G5_DDSIM_DONE rc=0 wall_s=1108.243 user_s=1013.100 sys_s=29.610 events=64 threads=1
+G5_EM_DROP any_MeV=0,0,0,0 deep_MeV=0.3,0.3,0.3,0.3 factor=1 on=1
+G5_DEVICE name=NVIDIA A100-SXM4-40GB pci=193 capacity=131072 registers=142 local=2488 occupancy=0.1875 used=597753856
+G5_WINDOW limit_ns=25.5 actions=1 stopped=765001 born_late=65258
+G5_READOUT window_ns=25 events=64 particles_in=440612 particles_out=440003 particles_reattached=0 tracker_hits_in=391631 tracker_hits_out=390589 cells_in=2343362 cells_out=2337161 contributions_in=15361522 contributions_out=15348358 tracker_hits_relinked=0 contributions_relinked=0 lost_links=0 filter_s=4.481 output_s=21.200
+G5_DDSIM_DONE rc=0 wall_s=1062.624 user_s=982.110 sys_s=22.800 events=64 threads=1

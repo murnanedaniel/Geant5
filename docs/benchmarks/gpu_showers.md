@@ -402,10 +402,14 @@ Run the checksum verification from that directory in a compute allocation.
 | Fresh comparison, binary contributions and EDM4hep | `pool-63093213/screen/` | `manifest.sha256` |
 | Independent production sample | `pool-63093235/run_*/production/` | `manifest.sha256` |
 | Timing files and input | `pool-<timing job>/timing/`, `timing-input.hepmc3` | `manifest.sha256` |
+| Cost controls | `pool-63094594/timing/` | `cost-63094594/files.sha256` |
 | Step and zero-step subsets | `select-63090707/`, `zero-63093412/` | `build-63093412/manifest.sha256` |
 | Before and after CUDA disassembly | `check-build-63093412-inline/` | `build-63093412/instructions.sha256` |
 
 Job 63093236 produced `report-63093236/manifest.sha256` with 577 entries.
 Its SHA256 is `52d857bfb06f7172b1d03d29baa7cef6ba1e78c1895b154c80b55bdd8ca7b2e3`.
+Job 63094820 hashed the 44 diagnostic files in
+`diagnosis-63094594/files.sha256`. The manifest SHA256 is
+`86eb1b92f426ce57b31cc52624360c7b2fe2a6ada8362083a91d95c586526f9b`.
 Each gate record also includes the paths and hashes of the per-event
 Parquet summaries it actually read.
