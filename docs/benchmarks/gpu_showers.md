@@ -457,6 +457,13 @@ after the auxiliary truth export with identical summary hashes.
 For the pinned builds, launch arguments and independent uncertainty calculation,
 see [reproducing the checks](gpu_shower_methods.md#reproducing-the-checks).
 
+## Budget
+
+The Slurm records in `accounting.csv` total 5.887 node-hours against the
+20 node-hour cap, including the charged replay, repeated checks and
+unsuccessful jobs. GPU allocations used 1.530 node-hours. CPU allocations
+used 4.357. Job steps sharing an allocation count once.
+
 ## Retained results
 
 The small records are in

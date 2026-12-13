@@ -355,6 +355,15 @@ gate quantities. Step 10 checked all 40 tables including the two auxiliary
 tables per run. Step 7 independently reproduced all 66 shifts, standard
 errors, powers and decisions for each sample.
 
+Step 9 checked 80 tables for the fresh comparison.
+Step 10 checked 40 for the production sample. All event sets and the hashes in the
+summaries agreed. The allocation records for jobs 63093236 and 63094820
+show cancellation. I stopped the former after the separate fingerprint
+verification and the latter after steps 1 through 10 finished. The original
+network conversion in step 0 was still repeating work completed on the
+read cache. Use the completed outputs in `chain-63094820-paired` and
+`chain-63094820-local`. The job steps are listed in `steps.txt`.
+
 The four layout comparisons use the same ordered pairs of input events on each
 worker. CPU job 63090919 made the timing input with SHA256
 `e95b1b2e124da822f01bde35011adef63aa31b0330b0564e3cc291216c8bfbe8`.
