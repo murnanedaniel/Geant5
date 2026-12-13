@@ -26,11 +26,14 @@ def multiset(wanted,observed):
     return int(np.maximum(0,counts-have).sum())
 
 
-def read(directory,clean=None):
-    pool=json.loads(directory.parent.with_suffix('.json').read_text())
-    worker=next(w for w in pool['workers'] if w['tag']==directory.name)
+def read(directory,clean=None,bank=None):
+    if bank is None:
+        pool=json.loads(directory.parent.with_suffix('.json').read_text())
+        worker=next(w for w in pool['workers'] if w['tag']==directory.name)
+    else:
+        worker=bank
     stats={}
-    with (directory/'log.txt').open() as log:
+    with (directory/'log.txt' if bank is None else bank['log']).open() as log:
         for line in log:
             if line.startswith('G5_LIVE '):
                 fields=dict(word.split('=',1) for word in line.split()[1:])
@@ -52,6 +55,8 @@ def read(directory,clean=None):
         assert len(collections)>=4
         headers=list(dict.fromkeys(events))
         assert len(headers)==worker['events']==len(stats)
+        if bank is not None:
+            assert sorted(headers)==list(range(worker['events']))
         input_file=directory/'input.hepmc3'
         if input_file.exists():
             with input_file.open() as source:
@@ -60,7 +65,7 @@ def read(directory,clean=None):
         for i,header in enumerate(events):
             if i!=events.index(header):
                 continue
-            event=headers.index(header)
+            event=headers.index(header) if bank is None else header
             data=np.fromfile(directory/f'contributions-{event}.bin',dtype=row)
             assert (data['event']==((worker['seed']<<16)|event)).all()
             report=stats[event]

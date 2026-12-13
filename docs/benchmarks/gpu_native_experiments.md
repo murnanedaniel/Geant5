@@ -1648,3 +1648,15 @@ warm passes, memory limit and ancestry checks as job 63107511.
 Check the counts and per-event contributions across the two
 groupings and compare every record against the control for its
 own partition. A difference in the shower disqualifies a schedule.
+
+### Readback of the larger paired-engine files
+
+Job 63107968 completed both engines with all 128 bank events.
+Check the stored run and event IDs and particle, cell and
+contribution counts against each worker's readout log. For the
+native workers, look up each stored contribution file by event
+number, since multiple workers write in completion order. I
+expect unchanged counts in the file and no missing native
+contribution. The log already indicates different particle
+multiplicities between the engines. This is a timing control
+with different truth coverage.
