@@ -2927,3 +2927,23 @@ per-worker output reports, collapse only identical duplicate
 copies and require the events to match by input header. Use the
 separate development set for this exploratory breakdown, never
 as additional gate events.
+
+## Influence of the paired events
+
+Job 63111652 rechecked the shifts from job 63109500, starting
+from its hashed event summaries. No single omitted event
+changed the direction of a nominal failure. Tracker simulation
+and digitized hit differences in detector 2 had a correlation
+of 0.997. These largely overlapping changes are weak evidence
+for two separate effects.
+
+| Job 63111652, shifts in percent | Run 1032 | Run 1034 | Run 1036 | Run 1038 | Range after removing one event |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Tracker simulation hits in detector 2 | +1.43 | +3.01 | +0.63 | +3.65 | +2.07 to +2.30 |
+| Digitized hits in detector 2 | +1.54 | +3.03 | +0.49 | +3.41 | +2.00 to +2.24 |
+| Truth particles | −1.16 | −1.04 | −1.19 | −1.07 | −1.21 to −1.03 |
+| Photon particle-flow energy | −0.09 | −3.01 | −3.82 | +0.98 | −1.66 to −1.31 |
+
+This check was selected after seeing the four individual failures.
+It is exploratory. It does not supply an additional independent
+test, establish a cause, or change the original family-wise decision.

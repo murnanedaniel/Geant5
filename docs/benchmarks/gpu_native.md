@@ -380,6 +380,12 @@ equivalence. The tightest half-width was 0.1087% for the matched
 fraction. Job 63109500 gave zero estimated power at zero shift
 under the gate formula for every quantity.
 
+An [exploratory breakdown](gpu_native_experiments.md#influence-of-the-paired-events)
+in job 63111652 found fewer truth particles in all four files.
+The deficit ranged from 1.04% to 1.19%. The two tracker count
+changes had a correlation of 0.997 across events. This follow-up
+leaves the original verdict unchanged.
+
 ### How much more precision would be needed?
 
 The full reference used by job 63109500 has 102,400 events.

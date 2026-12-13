@@ -91,6 +91,8 @@ groups=[
     ('fede5390','placement cache priority','63110522'),
     ('363c20da','host transfer wait and output comparison','63110886 63110889'),
     ('62850964','concurrent raw and compact schedule','63111467'),
+    ('5d517d9c','post-verdict event influence','63111652'),
+    ('f8602e2c','development particle categories','63111754'),
     ('4f1806f3','combined tiled and compact output','63111275'),
 ]
 
