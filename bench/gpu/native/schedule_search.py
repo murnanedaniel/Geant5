@@ -13,6 +13,8 @@ def env(program):
     cache=(program//384)%2
     async_return=program//768
     params=['G5_LIVE_GENES='+str(program%128)]
+    if program==7:
+        params.append('G5_VALIDATE_SAFETY=1')
     if branches:
         params.append('G5_BRANCH_MODE='+str(branches))
     if cache:

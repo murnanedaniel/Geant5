@@ -3388,3 +3388,10 @@ the branch settings of another. Fill out the population with
 single-bit changes using the seed recorded by the program.
 When no child beats the control retain zero as a parent.
 Do not use physics outcomes as the fitness signal.
+
+### Checking the first mutation
+
+During program 7 also check each specialized clearance against
+the full query on the live inputs. Mark that configuration as
+a diagnostic in the timing record. Do not accept an optimization
+which relies on that calculation unless the check passes.
