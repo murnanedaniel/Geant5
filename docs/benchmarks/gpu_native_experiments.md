@@ -5220,3 +5220,32 @@ Require native identity against job 63117887. I expect a
 saving of at most 5% on the loop, and a loss through exit
 if the final file comparison costs more than the write
 savings. This tests the complete delivery path.
+
+## Combine the verified setup and branch changes
+
+Job 63121041 measured 214.95 ms through exit for the
+ordinary native arm and 209.01 with shared setup.
+Two summary writers took 210.30 ms. The [three audits](https://github.com/murnanedaniel/Geant5/blob/8ec774c3eb27b9fbc8bca23ea0440e736ba28e6e/results/gpu-native-2026-12-13/whole.csv)
+checked all native collections and raw files. This run used
+default Celeritas and did not test regional offload.
+
+Job 63121346 reduced the 128-event calorimeter clock from
+113.31 to 105.24 ms. Its full callback shadow took 105.47 ms.
+[Audit 63121348](https://github.com/murnanedaniel/Geant5/tree/8ec774c3eb27b9fbc8bca23ea0440e736ba28e6e/results/gpu-native-2026-12-13/63121348)
+verified the same branch selection and output. The two
+variants selected 27,759,465 tracks each. The similar clocks
+in the two variants leave the size of the benefit unclear.
+
+Run the ordinary module, a complete callback and geometry
+shadow, shared setup with reduced playback and the latter
+with concurrent native service setup. Use matched regional
+Celeritas in each arm. Require the same native device library
+and cross-check every event against job 63119977. Verify every
+worker's detector setup, the same ordered track selection
+as the shadow and all saved fields. Compare each engine
+against its own same-node ordinary run as well.
+
+I predict a 2% to 6% reduction in the event loop with
+reduced playback. With concurrent setup I expect 190 to
+208 ms through exit. Only the full measurement can show
+whether these effects combine.

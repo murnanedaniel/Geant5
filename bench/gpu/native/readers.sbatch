@@ -26,6 +26,10 @@ for kind in "$@"; do
         G5_DEVICE_JOB=63122368-marked
         G5_HOST_FLAGS+=" -DG5_STREAM_PLAY -DG5_PATHS -DG5_INTERIOR -DG5_FAST_LEAVES -DG5_DENSE_IDS -DG5_CLOSED -DG5_BRANCH_TAGS"
         if [[ $kind == gpumarkcheck ]]; then G5_HOST_FLAGS+=" -DG5_CLOSED_SHADOW"; fi ;;
+      forest|forestcheck)
+        G5_DEVICE_JOB=63112636
+        G5_HOST_FLAGS+=" -DG5_STREAM_PLAY -DG5_PATHS -DG5_INTERIOR -DG5_FAST_LEAVES -DG5_DENSE_IDS -DG5_CLOSED -DG5_SHARED_SETUP"
+        if [[ $kind == forestcheck ]]; then G5_HOST_FLAGS+=" -DG5_CLOSED_SHADOW"; fi ;;
       closed|closedshadow)
         G5_DEVICE_JOB=63112636
         G5_HOST_FLAGS+=" -DG5_STREAM_PLAY -DG5_PATHS -DG5_INTERIOR -DG5_FAST_LEAVES -DG5_DENSE_IDS -DG5_CLOSED"
