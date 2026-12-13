@@ -158,3 +158,29 @@ no active fluorescence in the default list. If active, retain the
 vacancy and binding energy for Geant4. Check the standard benchmark bank
 in a longer run with five measured repeats after a complete warm-up
 pass. I expect a smaller clock than in job 63102241.
+
+## Charged step and complete loop prediction
+
+Job 63102402 used build 63102376. Direct navigation passed the field
+comparison on all 32,591,458 charged records. Including material, charge,
+boundary and energy grouping gave 21.13 ms per event on one device.
+Direct navigation alone took 32.08 ms, against 39.91 ms with full location
+and 52.30 ms on the different phase 2 input in job 63094594. Grouping
+cost 10.37 ns per charged state including sorting. The specialized
+cross-section variant changed 13,565 records and was discarded.
+The cost includes 151,536 hand-back requests. No zero exits were lost.
+
+The sum with the photon component in job 63102194 would take 7.98 ms
+on four A100 at perfect balance before scheduling and output.
+Neither component timing includes resolution of host requests.
+
+For the first end-to-end device run use the 16 bank events of job
+63101747 in four groups of four on distinct devices. Retain daughters,
+deposits, ancestry, track ends and all returns. Use a device-controlled
+loop, separating charged work by material and photons by interaction.
+Check each input and output disposition. Fail a batch on overflow,
+invalid decisions or unexplained energy change. I expect the first
+implementation to exceed the original 14 ms device prediction due to
+the tail of the queue. Report the longest partition separately. Compare
+the four partition times against the same bank in Celeritas. Keep the
+return processing and the downstream test separate until integrated.

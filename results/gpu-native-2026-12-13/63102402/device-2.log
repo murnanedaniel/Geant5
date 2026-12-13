@@ -1,0 +1,36 @@
+couples 17 regions 8 brems_MeV 1000 cut_MeV 0.001
+directed_links 50496
+audit 1 file 2 n 1048576 key 0 changed 0 invalid 0 handback 6139 zeros 3909 lost 0 rest 12332 exits 156997
+audit 2 file 2 n 1048576 key 0 changed 0 invalid 0 handback 6139 zeros 3909 lost 0 rest 12332 exits 156997
+audit 3 file 2 n 1048576 key 0 changed 368 invalid 0 handback 6139 zeros 3909 lost 0 rest 12332 exits 156997
+audit 1 file 2 n 233822 key 0 changed 0 invalid 0 handback 969 zeros 708 lost 0 rest 3019 exits 30931
+audit 2 file 2 n 233822 key 0 changed 0 invalid 0 handback 969 zeros 708 lost 0 rest 3019 exits 30931
+audit 3 file 2 n 233822 key 0 changed 211 invalid 0 handback 969 zeros 708 lost 0 rest 3019 exits 30931
+audit 1 file 6 n 1048576 key 0 changed 0 invalid 0 handback 1786 zeros 3372 lost 0 rest 13180 exits 163989
+audit 2 file 6 n 1048576 key 0 changed 0 invalid 0 handback 1786 zeros 3372 lost 0 rest 13180 exits 163989
+audit 3 file 6 n 1048576 key 0 changed 764 invalid 0 handback 1786 zeros 3372 lost 0 rest 13180 exits 163989
+audit 1 file 6 n 1048576 key 0 changed 0 invalid 0 handback 1670 zeros 3716 lost 0 rest 12473 exits 160024
+audit 2 file 6 n 1048576 key 0 changed 0 invalid 0 handback 1670 zeros 3716 lost 0 rest 12473 exits 160024
+audit 3 file 6 n 1048576 key 0 changed 491 invalid 0 handback 1670 zeros 3716 lost 0 rest 12473 exits 160024
+audit 1 file 6 n 194241 key 0 changed 0 invalid 0 handback 41 zeros 642 lost 0 rest 2413 exits 30601
+audit 2 file 6 n 194241 key 0 changed 0 invalid 0 handback 41 zeros 642 lost 0 rest 2413 exits 30601
+audit 3 file 6 n 194241 key 0 changed 85 invalid 0 handback 41 zeros 642 lost 0 rest 2413 exits 30601
+audit 1 file 10 n 1048576 key 0 changed 0 invalid 0 handback 4799 zeros 3885 lost 0 rest 12417 exits 158633
+audit 2 file 10 n 1048576 key 0 changed 0 invalid 0 handback 4799 zeros 3885 lost 0 rest 12417 exits 158633
+audit 3 file 10 n 1048576 key 0 changed 268 invalid 0 handback 4799 zeros 3885 lost 0 rest 12417 exits 158633
+audit 1 file 10 n 834352 key 0 changed 0 invalid 0 handback 1471 zeros 2888 lost 0 rest 9805 exits 140260
+audit 2 file 10 n 834352 key 0 changed 0 invalid 0 handback 1471 zeros 2888 lost 0 rest 9805 exits 140260
+audit 3 file 10 n 834352 key 0 changed 443 invalid 0 handback 1471 zeros 2888 lost 0 rest 9805 exits 140260
+audit 1 file 14 n 1048576 key 0 changed 0 invalid 0 handback 6745 zeros 3457 lost 0 rest 12878 exits 157733
+audit 2 file 14 n 1048576 key 0 changed 0 invalid 0 handback 6745 zeros 3457 lost 0 rest 12878 exits 157733
+audit 3 file 14 n 1048576 key 0 changed 419 invalid 0 handback 6745 zeros 3457 lost 0 rest 12878 exits 157733
+audit 1 file 14 n 1048576 key 0 changed 0 invalid 0 handback 11519 zeros 3760 lost 0 rest 12190 exits 176740
+audit 2 file 14 n 1048576 key 0 changed 0 invalid 0 handback 11519 zeros 3760 lost 0 rest 12190 exits 176740
+audit 3 file 14 n 1048576 key 0 changed 64 invalid 0 handback 11519 zeros 3760 lost 0 rest 12190 exits 176740
+audit 1 file 14 n 398430 key 0 changed 0 invalid 0 handback 9984 zeros 1329 lost 0 rest 4862 exits 62941
+audit 2 file 14 n 398430 key 0 changed 0 invalid 0 handback 9984 zeros 1329 lost 0 rest 4862 exits 62941
+audit 3 file 14 n 398430 key 0 changed 18 invalid 0 handback 9984 zeros 1329 lost 0 rest 4862 exits 62941
+cost 0 inputs 7952301 ms 156.097 ns 19.6292
+cost 1 inputs 7952301 ms 124.655 ns 15.6754
+cost 2 inputs 7952301 ms 83.4311 ns 10.4914
+cost 3 inputs 7952301 ms -1 ns -0.12575
