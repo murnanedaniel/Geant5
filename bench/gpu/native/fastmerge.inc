@@ -50,8 +50,12 @@ void verify(Pipe& gpu,const FreshBank& bank,const FreshPlan& control) {
 }
 
 void run(Pipe& gpu,const FreshBank& bank,const FreshPlan& trial,bool direct,
-         int rep,std::ostream& records,std::ostream& progress) {
+         int rep,std::ostream& records,std::ostream& progress,
+         std::shared_future<double> suffix) {
   gpu.select();
+#ifdef G5_HEAD_BANK
+  require(!gpu.auditTail,"tail preflight missing");
+#endif
   gpu.splitTail=direct;
   auto fill=[&](int part) { bank.stage(gpu,4*part+gpu.rank,trial); };
   std::future<void> pending;
@@ -66,6 +70,9 @@ void run(Pipe& gpu,const FreshBank& bank,const FreshPlan& trial,bool direct,
     // slot until consume() checks that group's receipt.
     if (tail) columnar::transfer(gpu,1-j);
     gpu.issue(j,part,1,true);
+    // The group-zero graph runs during the suffix scan. Never inspect
+    // a field of another group until the suffix comparison has passed.
+    if (!part && suffix.valid()) suffix.get();
     if (part+1<blocksPerCard) {
       if (direct) submit(gpu,bank,trial,part+1,gpu.transfers[j]->time.e[1]);
       else pending=std::async(std::launch::async,fill,part+1);
@@ -111,14 +118,39 @@ void runExtended(Cards& cards,const FreshBank& bank,const FreshPlan& control) {
     const bool direct=turn^int(rep>=0 && (rep&1));
     std::array<std::ostringstream,4> logs,progress;
     const auto start=Clock::now();
-    const auto trial=bank.group();
-    require(control.lists==trial.lists && control.lengths==trial.lengths && control.energy==trial.energy,
-            "changed grouping");
-    const double grouping=ms(start);
-    for (int i=0;i<4;++i) tasks[i]=std::async(std::launch::async,[&,i]{
-      directbank::run(*cards[i],bank,trial,direct,rep,logs[i],progress[i]);
+    FreshPlan trial;
+    auto same=[&]{
+      require(control.lists==trial.lists && control.lengths==trial.lengths &&
+              control.energy==trial.energy && control.load==trial.load,"changed grouping");
+    };
+    std::shared_future<double> suffix;
+    std::array<std::future<void>,4> runs;
+#ifdef G5_HEAD_BANK
+    if (direct) {
+      constexpr int split=FreshBank::headCount;
+      bank.section(trial,0,split,0,4);
+      for (int k=0;k<4;++k)
+        require(control.lists[k]==trial.lists[k] && control.lengths[k]==trial.lengths[k],
+                "changed head group");
+      require(std::equal(control.energy.begin(),control.energy.begin()+split,trial.energy.begin()),
+              "changed head energy");
+      suffix=std::async(std::launch::async,[&]{
+        bank.section(trial,FreshBank::headCount,nEvents,4,blockCount);
+        same();
+        return ms(start);
+      }).share();
+    } else
+#endif
+    {
+      trial=bank.group();
+      same();
+    }
+    double grouping=ms(start);
+    for (int i=0;i<4;++i) runs[i]=std::async(std::launch::async,[&,i]{
+      directbank::run(*cards[i],bank,trial,direct,rep,logs[i],progress[i],suffix);
     });
-    for (auto& job:tasks) job.get();
+    for (auto& job:runs) job.get();
+    if (suffix.valid()) grouping=suffix.get();
     const double elapsed=ms(start);
     rates<<direct<<','<<rep<<','<<grouping<<','<<elapsed<<','<<elapsed/nEvents<<std::endl;
     for (auto& log:logs) csv<<log.str();

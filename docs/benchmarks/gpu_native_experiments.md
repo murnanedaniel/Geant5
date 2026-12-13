@@ -5008,3 +5008,21 @@ Require the same decisions, deposits, links and saved
 collection fingerprints in the final CPU audit. I predict
 3% to 10% less worker playback time and 0% to 4% lower
 wall time, with a possible loss from the extra checks.
+
+## Start transport during grouping
+
+Job 63120471 spent about 50 ms grouping a fresh bank.
+Start the first group on each GPU from a prefix of 96
+events and group the rest concurrently. Preserve complete
+events, input checks and all 1,024 distinct keys. The
+control uses this same assignment and finishes grouping
+before staging. Return counts for the final group's early
+copies through mapped memory after synchronizing the
+compute stream. In preflight compare each published count
+to an independent device read at every checkpoint.
+
+I expect 35 to 50 ms less exposed grouping per bank.
+I predict 9.25 to 9.5 ms per event with direct upload and
+the modified last transfer. A poor balance in either
+partition could eliminate the saving. The control and
+candidate must pass all checks in the direct upload test.

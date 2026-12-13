@@ -31,9 +31,23 @@ struct FreshBank {
   }
   FreshPlan group() const {
     FreshPlan plan;
+#ifdef G5_HEAD_BANK
+    section(plan,0,headCount,0,4);
+    section(plan,headCount,nEvents,4,blockCount);
+#else
+    section(plan,0,nEvents,0,blockCount);
+#endif
+    return plan;
+  }
+#ifdef G5_HEAD_BANK
+  static constexpr int headCount=96;
+#endif
+  void section(FreshPlan& plan,int first,int end,int lo,int hi) const {
+    require(first>=0 && first<end && end<=nEvents && lo>=0 && lo<hi && hi<=blockCount,
+            "invalid grouping interval");
     std::array<std::future<void>,blockCount> workers;
     for (int k=0;k<blockCount;++k) workers[k]=std::async(std::launch::async,[&,k]{
-      for (int e=k;e<nEvents;e+=blockCount) {
+      for (int e=first+k;e<end;e+=blockCount) {
         double energy=0.;
         for (auto i=header[e+1];i<header[e+2];++i) {
           const auto& x=rows[i];
@@ -47,26 +61,28 @@ struct FreshBank {
     for (auto& job:workers) job.get();
     std::array<int,nEvents> order;
     std::iota(order.begin(),order.end(),0);
-    std::stable_sort(order.begin(),order.end(),[&](int a,int b){return plan.energy[a]>plan.energy[b];});
+    std::stable_sort(order.begin()+first,order.begin()+end,[&](int a,int b){return plan.energy[a]>plan.energy[b];});
 #ifdef G5_LONG_FIT
     // Shift 60% of a mean group from each last slot to the rest of
     // the bank to reduce the exposed transfer. Do not split an event.
-    const double reserve=0.60*std::accumulate(plan.energy.begin(),plan.energy.end(),0.)/blockCount;
-    for (int k=blockCount-4;k<blockCount;++k) plan.load[k]=reserve;
+    if (hi==blockCount) {
+      const double reserve=0.60*std::accumulate(plan.energy.begin()+first,plan.energy.begin()+end,0.)/(hi-lo);
+      for (int k=blockCount-4;k<blockCount;++k) plan.load[k]=reserve;
+    }
 #elif defined(G5_FRESH_TUNE)
     // Reserve part of the final wave to shorten the nonoverlapped drain.
     // This only changes input grouping. No particle is dropped or split.
     const double reserve=std::accumulate(plan.energy.begin(),plan.energy.end(),0.)/(4.*blockCount);
     for (int k=blockCount-4;k<blockCount;++k) plan.load[k]=reserve;
 #endif
-    for (int e:order) {
-      int k=std::min_element(plan.load.begin(),plan.load.end())-plan.load.begin();
+    for (int i=first;i<end;++i) {
+      int e=order[i];
+      int k=std::min_element(plan.load.begin()+lo,plan.load.begin()+hi)-plan.load.begin();
       plan.load[k]+=plan.energy[e];
       plan.lengths[k]+=header[e+2]-header[e+1];
       plan.lists[k].push_back(e);
     }
-    for (auto& v:plan.lists) std::sort(v.begin(),v.end());
-    return plan;
+    for (int k=lo;k<hi;++k) std::sort(plan.lists[k].begin(),plan.lists[k].end());
   }
   // Independently expand the immutable input for the baseline kernel.
   std::vector<Particle> expand(const std::vector<int>& list) const {

@@ -46,6 +46,14 @@ struct Buffer {
 #endif
 #endif
 };
+#ifdef G5_HEAD_BANK
+struct TailReceipt {
+  int failed,streamTail,iteration,children,end;
+};
+__global__ void publishTail(const Counters* c,TailReceipt* out) {
+  *out={c->failed,c->streamTail,c->iteration,c->children,c->end};
+}
+#endif
 struct Pipe : Runner {
   cudaStream_t dma;
 #ifdef G5_MAPPED_TAIL
