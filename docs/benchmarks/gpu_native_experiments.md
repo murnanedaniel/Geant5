@@ -3233,3 +3233,19 @@ The original production used the offline window and an earlier
 build. Report the effect of those differences separately where
 possible. This is a diagnostic. It does not change any gate input,
 decision rule or threshold.
+
+## Avoiding a per-track allocation for the random counter and origin
+
+A newly seen track used to create a zero-valued random counter
+entry even if it never returned to Geant4. A missing entry already
+means zero. Keep only counters written at hand-back. Read the
+root ancestor by original Geant4 ID from two growable arrays and
+use a map for all other IDs. A separate control checks each root
+and starting random block against the original maps during the
+same event. An ID is never reassigned by the cache.
+
+I predict at least 5% lower process CPU time than with the
+original maps. Combine separately with the flat child table and
+streaming reader, and require the same event IDs, work counters,
+collections and contribution bytes as in the earlier search.
+No speed selection is valid before the shadow comparison.

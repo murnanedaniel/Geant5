@@ -62,6 +62,9 @@
 #endif
 #include "../native/child_table.hh"
 #endif
+#ifdef G5_DENSE_IDS
+#include "../native/track_roots.hh"
+#endif
 #ifdef G5_GRAPH
 #include "../native/history.hh"
 #include "../native/packet.hh"
@@ -282,6 +285,9 @@ struct Worker {
 #if defined(G5_STACK_TRACE) && defined(G5_AUDIT)
   std::map<int,int> restPhotons;
 #endif
+#ifdef G5_DENSE_IDS
+  TrackRoots roots;
+#endif
   std::unordered_map<int,int> ancestry;
   G4Navigator locator;
 
@@ -296,6 +302,9 @@ struct Worker {
     if (current<0 || current>=65536) fail("event key overflow");
     stats.event=current;
     stats.key=(std::uint32_t(seed)<<16)|std::uint32_t(current);
+#ifdef G5_DENSE_IDS
+    roots.clear();
+#endif
     ancestry.clear();
     hostOnly.clear();
     randomBlock.clear();
@@ -470,9 +479,23 @@ Particle particle(G4Track* t,const G4VTouchable& location,bool boundary) {
   int id=t->GetTrackID();
   auto* creator=t->GetCreatorProcess();
   int code=creator ? int(creator->GetProcessType())*1000+creator->GetProcessSubType() : -1;
+#ifdef G5_DENSE_IDS
+  if (id<=0) fail("invalid Geant4 track ID");
+  int root=worker->roots.root(id,t->GetParentID());
+  auto random=worker->randomBlock.find(id);
+  auto block=random==worker->randomBlock.end() ? std::uint64_t(0) : random->second;
+#ifdef G5_ROOT_CHECK
+  auto& shadow=worker->ancestry;
+  auto up=shadow.find(t->GetParentID());
+  int expected=shadow.emplace(id,up==shadow.end() ? id : up->second).first->second;
+  if (expected!=root || block!=worker->randomBlock[id]) fail("Geant4 root mapping");
+#endif
+#else
+  auto block=worker->randomBlock[id];
   auto& tree=worker->ancestry;
   auto parent=tree.find(t->GetParentID());
   int root=tree.emplace(id,parent==tree.end() ? id : parent->second).first->second;
+#endif
   Identity identity{worker->stats.key,std::uint64_t(id),std::uint64_t(t->GetParentID()),
                     std::uint64_t(root),t->GetDefinition()->GetPDGEncoding(),code};
   History history;
@@ -494,7 +517,7 @@ Particle particle(G4Track* t,const G4VTouchable& location,bool boundary) {
     }
   }
   return enter(worker->index,*t,location,identity,history,t->GetCurrentStepNumber(),
-               worker->randomBlock[id],boundary);
+               block,boundary);
 }
 }
 
