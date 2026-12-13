@@ -2281,3 +2281,28 @@ the first 176 events in each of the four files of job 63109120,
 including the failure. Check energy, callbacks and all keys
 and rerun the development profile before using the result.
 No file from this set can enter the next gate.
+
+### Independent decision after the late positron fix
+
+Use events 0 through 255 of every even file in the following
+new set. Require the prior regression to show the original
+positron reaching rest and its two photons rejected by the
+Geant4 late stack. Also require completed development readback
+and the unchanged workload report.
+
+| Files | Events per file | Total |
+| :--- | ---: | ---: |
+| 1032, 1034, 1036, 1038 | 256 | 1,024 |
+
+My forecast remains 400 to 800 ms per complete event on four
+cards, no missing deposits, fewer than seven quantities with
+90% power and a failed or unresolved gate. Keep the original
+decision on all 66 quantities and the same independent checks
+of pair identity, uncertainties and verdicts. The time window,
+truth handling, physics models and cuts stay fixed.
+
+Repeat the engineering tests on the corrected model. Use the same
+inputs, acceptance rules and forecasts for the common Celeritas
+bank, joined requests, transposed queue, query switches, early
+reader, concurrent graph and scaling. The earlier performance
+records remain controls for a rejected version.
