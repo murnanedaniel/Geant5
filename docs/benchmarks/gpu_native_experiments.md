@@ -5115,3 +5115,20 @@ ten-launch control before assigning a score.
 I predict a saving between zero and 1% on the fresh and
 continuous clocks relative to job 63120471. A larger
 register footprint could cost more than the launches.
+
+## Test the trained host module with regional offload
+
+Job 63121466 built the trained module after verifying
+the prefixes from job 63120990. Compare the release reader,
+the trained reader and the trained reader with earlier
+service initialization. Run regional Celeritas on the
+same inputs for every variant, alternating engine order.
+Use all 512 development events and check every collection
+and raw file against job 63117887. Check the device binary
+and common stack separately. The training events are a
+subset of this timing sample. This is a tuning experiment.
+
+Keep the original 4% to 10% event-loop saving forecast.
+With earlier initialization I expect 196 to 213 ms per
+event through exit. For context regional Celeritas in
+job 63120763 took 199.23 ms through exit.
