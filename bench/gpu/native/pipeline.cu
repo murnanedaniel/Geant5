@@ -58,6 +58,9 @@ struct Pipe : Runner {
   Buffer buffer[2];
   std::unique_ptr<Download> transfers[depth];
   using Runner::Runner;
+#ifdef G5_MERGE_IO
+#include "merge_io.inc"
+#endif
 #ifdef G5_LINEAGE
 #include "lineage.inc"
 #endif
@@ -144,6 +147,11 @@ struct Pipe : Runner {
     check(cudaMemsetAsync(d.partial,0,sizeof(Energy)*tallySize,stream));
     const auto* source=prepareInput(key);
 #ifdef G5_RAW
+#ifdef G5_MERGE_IO
+    copied[j]={};
+    if (prefetched>=0) decodePrefetch(key);
+    else
+#endif
     loadRaw(key,false);
 #else
     check(cudaMemcpyAsync(start,source,n*sizeof(Particle),cudaMemcpyHostToDevice,stream));
@@ -167,6 +175,10 @@ struct Pipe : Runner {
       check(cudaMemsetAsync(writer.span,0,sizeof(burst::Span),stream));
 #endif
     }
+#endif
+#ifdef G5_MERGE_IO
+    if (splitTail && key==partitions-1) launchTail(j,selected);
+    else
 #endif
     check(cudaGraphLaunch(selected,stream));
 #ifdef G5_BURST

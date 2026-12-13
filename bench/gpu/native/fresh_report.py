@@ -11,6 +11,34 @@ def table(root, name):
         return list(csv.DictReader(stream))
 
 
+def check_prefix(root, assignment, identities):
+    assert len(assignment) == 1024
+    gathered = {}
+    for line in (root / 'log').read_text().splitlines():
+        if line.startswith('gather_verified '):
+            data = dict(word.split('=') for word in line.split()[1:])
+            key = data['rank'], data['part']
+            assert key not in gathered
+            gathered[key] = int(data['roots'])
+    sizes = Counter()
+    for row in assignment:
+        sizes[row['rank'], row['part']] += int(row['roots'])
+    assert gathered == dict(sizes)
+    pending = {(arm, rep, str(rank)) for arm in range(2) for rep in range(-1, 5)
+               for rank in range(4)}
+    for row in table(root, 'prefix.csv'):
+        arm, rep, rank = int(row['schedule']), int(row['rep']), row['rank']
+        pending.remove((arm, rep, rank))
+        snapshots = int(row['snapshots'])
+        assert (1 <= snapshots <= 24 if arm else snapshots == 0)
+        for name, index in (('births', 2), ('ends', 0)):
+            assert row[name] == identities[rank, '9'][index]
+            sent = int(row['early_' + name])
+            assert (0 < sent <= int(row[name]) if arm else sent == 0)
+    assert not pending
+    print('verified every direct upload and final prefix count')
+
+
 def report(root):
     assert int((root / 'exit_code').read_text()) == 0
     assignment = table(root, 'assignment.csv')
@@ -51,6 +79,9 @@ def report(root):
         assert rep == len(group)-1
         group.append(ms)
     assert next(replies, None) is None
+    if (root / 'prefix.csv').is_file():
+        assert set(clocks) == {('0', 1), ('1', 1)}
+        check_prefix(root, assignment, identities)
     for variant, data in clocks.items():
         assert len(data) == 6
         print(variant, 'median', statistics.median(data[1:]), 'range', min(data[1:]), max(data[1:]))

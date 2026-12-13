@@ -121,8 +121,12 @@ void transfer(Pipe& gpu,int j) {
   if (x.part!=gpu.directPart)
 #endif
   {
+#ifdef G5_MERGE_IO
+    gpu.deliverPrefix(j,c);
+#else
     x.wireBirth->pull(b.wire.birth,c.children,s);
     x.wireEnd->pull(b.wire.end,c.end,s);
+#endif
     x.wirePolar->pull(b.wire.polar,c.polarized,s);
   }
   x.back.pull(b.back,c.back,s);
@@ -206,6 +210,10 @@ std::array<photonwarp::Plan,4> flightPlans{};
 void install(Pipe& gpu) {
   gpu.select();
   require(gpu.d.wire.birth && gpu.d.wire.end,"columns require encoded births and ends");
+#ifdef G5_MERGE_IO
+  // Use segmented delivery in the full comparison against mode zero.
+  gpu.splitTail=true;
+#endif
 #ifdef G5_PHOTON_WARP_BUILD
   auto& flight=flightPlans.at(gpu.rank);
   flight=photonwarp::plan(gpu.d,gpu.rank);
@@ -333,11 +341,11 @@ void prepare(Pipe& gpu) {
   require(total-free<32000000000ull,"column memory");
 }
 
-void consume(Pipe& gpu,int part,int rep,std::ostream& f) {
+void consume(Pipe& gpu,int part,int rep,std::ostream& f,bool queued=false) {
   const int j=part%2;
   auto& x=*gpu.transfers[j];
   require(x.part==part,"column slot");
-  transfer(gpu,j);
+  if (!queued) transfer(gpu,j);
   auto digest=receive(gpu,j);
   const auto& c=x.n;
   auto latency=x.time.between(0,4);

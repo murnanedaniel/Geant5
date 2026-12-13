@@ -47,7 +47,10 @@ if [[ ${3:-base} == refill ]]; then
 else
   test "$(wc -l < stream.csv)" = 481
 fi
-if [[ ${3:-base} == fit || ${3:-base} == refill ]]; then
+if [[ ${3:-base} == merge ]]; then
+  test -s prefix.csv
+fi
+if [[ ${3:-base} == fit || ${3:-base} == refill || ${3:-base} == merge ]]; then
   test "$(grep -c 'launch_shape program=64 kind=2 .*threads=96 ' log)" = 4
 fi
 python3 -B "$tool" "$O"

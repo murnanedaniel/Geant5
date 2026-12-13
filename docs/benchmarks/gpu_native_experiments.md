@@ -4800,3 +4800,21 @@ on the short development bank before any larger run.
 I expect 15% to 35% less time in worker playback. The
 live event clock could fall by 1% to 6%. Classifying
 branches may itself cost more than processing them.
+
+## Direct event upload and early final ancestry copies
+
+Job 63120186 kept the last group shorter. In its warmup
+the remaining transfer was tens of milliseconds long.
+Test a direct copy from the original event records and
+return the completed portion of each ancestry array every
+eighth wave for the first 192 waves of the final group.
+Each published extent must be immutable. Always drain the
+last copy before stopping the clock.
+
+Alternate the new path and one-group-ahead host packing.
+Require byte identity after direct input transfer and check
+the decoded roots in all 40 groups. Include the full
+grouping, copies and all 1,024 events in every trial. Record
+the early and final extents by card. I predict a 0.06 to
+0.16 ms saving per event. I expect 9.28 to 9.53 ms for the
+direct path, with the input already in page-locked memory.

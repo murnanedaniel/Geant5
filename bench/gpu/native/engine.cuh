@@ -55,6 +55,9 @@ struct Counters : Energy {
 #endif
 #endif
   int iteration,failed,hit,end,back,children,dropped,late,nuclear,vacancies,returned,escaped,cell,peak,recoil;
+#ifdef G5_MERGE_IO
+  int streamTail;
+#endif
   U64 charged,photon,planes,small;
   double backEnergy;
 };
@@ -749,7 +752,16 @@ __global__ void nextWave(Device d,cudaGraphConditionalHandle handle) {
   pending=c->held>0;
 #endif
   auto& n=c->n[(++c->iteration)&1];
+#ifdef G5_MERGE_IO
+  bool more=!c->failed && (n.charged || n.photon || pending);
+  // Only the final delivery group sets this flag. Stop at a completed
+  // wave, before any kernel of the next wave can start.
+  if (!more) c->streamTail=0;
+  if (c->streamTail && c->iteration<=192 && c->iteration%8==0) more=false;
+  cudaGraphSetConditional(handle,more);
+#else
   cudaGraphSetConditional(handle, !c->failed && (n.charged || n.photon || pending));
+#endif
 }
 template<int K=0> void categories(Device d,cudaStream_t stream) {
   constexpr int blocks=K==2 || K==3 ? 512 : K==1 || K==4 ? 192 : 32;
