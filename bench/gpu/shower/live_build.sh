@@ -43,10 +43,22 @@ ref=$(cat "$T/plugins3/profile/commit.txt")
 test "$ref" = 0386e724d918bc1d826ca4a6bd7339aef66ec5f1
 git archive "$ref" bench/plugin | tar xf - -C "$O/src" --strip-components=2
 python3 "$D/live_patch.py" "$O/src"
+# Optional tuning for the reader only. Preserve the default CPU physics compilation.
+if [[ -n ${G5_READER_BUILD:-} ]]; then
+  printf 'set_source_files_properties(%s/bridge.cpp PROPERTIES COMPILE_OPTIONS "-march=znver3;-mtune=znver3;-fno-semantic-interposition;-ffp-contract=off")\n' "$D" >> "$O/src/CMakeLists.txt"
+  if [[ $G5_READER_BUILD == lto ]]; then
+    echo 'set_property(TARGET Geant5Bench PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)' >> "$O/src/CMakeLists.txt"
+  fi
+fi
 # Keep short-lived compiler probes and objects on the CPU node.
 build=$(mktemp -d /tmp/g5shower.XXXXXX)
 inimage cmake -G Ninja -S "$O/src" -B "$build" -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_CXX_FLAGS="${G5_HOST_FLAGS:-} -march=x86-64 -mtune=generic -ffp-contract=off" > "$O/build.log" 2>&1
+if [[ -n ${G5_READER_BUILD:-} ]]; then
+  grep -qF -- '-march=znver3' "$build/build.ninja"
+  grep -F -- '-march=znver3' "$build/build.ninja" > "$O/reader.flags"
+  if [[ $G5_READER_BUILD == lto ]]; then grep -qF -- '-flto' "$O/reader.flags"; fi
+fi
 inimage cmake --build "$build" -j 20 >> "$O/build.log" 2>&1
 cp "$build"/libGeant5Bench* "$O/lib/"
 if [[ -n ${cuda_pid:-} ]]; then wait "$cuda_pid"; fi

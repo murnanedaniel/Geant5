@@ -3873,3 +3873,20 @@ Require exact work, lineage, output and input checks before
 scoring each schedule. Predict 9.6 to 10.1 ms/event for the
 best of these on a fresh pass. If the geometry or queue
 checks fail, reject that configuration.
+
+## Reuse exact scores and tune the reader
+
+Job 63114921 measured 107.00 ms per event with the asynchronous
+interior path. Use that binary as the control for another
+128-event population with identical device code. Where the
+entire step input agrees, reuse the score evaluated as the
+packet was read. Recompute if the pre-point or deposit changed
+and retain all DD4hep hit callbacks. Separately test the
+reusable step with that path, target the node's CPU architecture
+when compiling the reader, and test link-time optimization.
+Keep strict floating point and disable contraction. Check the
+actual compile flags. Test a combination of the score, reused
+step and targeted reader. I predict the fastest will take
+between 98 and 110 ms/event on this short set. Discard any
+variant changing a single contribution, collection, histogram
+or work count.

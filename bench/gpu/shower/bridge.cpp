@@ -141,6 +141,9 @@ struct Summary {
   long calls{}, peak{}, charged{}, photons{}, planes{}, secondary{}, dropped{}, scored{}, recorded{};
 #ifdef G5_EMPTY
   long omitted{};
+#ifdef G5_SCORE_ONCE
+  long reusedScores{};
+#endif
 #ifdef G5_STACK_RECEIPT
   long retired{};
 #endif
@@ -192,6 +195,9 @@ struct Summary {
 #ifdef G5_STACK_RECEIPT
     std::printf("G5_RECEIPT event=%d retired=%ld\n",event,retired);
     if (retired!=omitted) fail("missed a device completion at stacking");
+#endif
+#ifdef G5_SCORE_ONCE
+    std::printf("G5_SCORES event=%d reused=%ld\n",event,reusedScores);
 #endif
     std::printf("G5_EMPTY event=%d histories=%ld\n",event,omitted);
 #ifdef G5_PASSIVE
@@ -997,8 +1003,21 @@ void dispatch(Worker& w,const Pending& input,const bool& fallback,Reader&& read)
       if (w.score) {
         // Include the residual of an atomic relaxation in this step.
         Contribution hit{};
-        auto status=score(w.nodes.at(state.placement),
-                          {state.id,to.step,state.position,to.position,to.timeNs,step.GetTotalEnergyDeposit()},hit);
+        Score status;
+#ifdef G5_SCORE_ONCE
+        // The stream already evaluated the same endpoint, clock, placement
+        // and particle. The pre-point and deposit can change in dispatch.
+        if (Streaming && frame.before==state.placement &&
+            !std::memcmp(&state.position,&frame.pre,sizeof(Vec)) &&
+            !std::memcmp(&state.id,&to.id,sizeof(Identity)) &&
+            result.deposit==step.GetTotalEnergyDeposit()) {
+          status=frame.score;
+          if (status==Score::recorded) hit=frame.hit;
+          ++w.stats.reusedScores;
+        } else
+#endif
+        status=score(w.nodes.at(state.placement),
+                     {state.id,to.step,state.position,to.position,to.timeNs,step.GetTotalEnergyDeposit()},hit);
         if (status==Score::invalid) fail("cell index");
         if (result.deposit==step.GetTotalEnergyDeposit() &&
             (status!=frame.score || (status==Score::recorded && frame.hit.cell!=hit.cell)))

@@ -22,6 +22,13 @@ for kind in "$@"; do
     export G5_LINK_LABEL=$kind G5_DEVICE_JOB=63109495-range_wide_service
     export G5_HOST_FLAGS="-DG5_GRAPH -DG5_INDEX -DG5_EMPTY -DG5_STREAM -DG5_FAST_HOST -DG5_STACK_TRACE"
     case "$kind" in
+      scoreonce|stored|localcode|linktime|merged)
+        G5_DEVICE_JOB=63112636
+        G5_HOST_FLAGS+=" -DG5_STREAM_PLAY -DG5_PATHS -DG5_INTERIOR -DG5_FAST_LEAVES -DG5_DENSE_IDS"
+        if [[ $kind == scoreonce || $kind == merged ]]; then G5_HOST_FLAGS+=" -DG5_SCORE_ONCE"; fi
+        if [[ $kind == stored || $kind == merged ]]; then G5_HOST_FLAGS+=" -DG5_REUSE_STEP"; fi
+        if [[ $kind == localcode || $kind == merged ]]; then export G5_READER_BUILD=local; fi
+        if [[ $kind == linktime ]]; then export G5_READER_BUILD=lto; fi ;;
       relocate|relocateasync|combined|scheduled)
         G5_HOST_FLAGS+=" -DG5_STREAM_PLAY -DG5_PATHS -DG5_RELOCATE"
         if [[ $kind != relocate ]]; then G5_DEVICE_JOB=63112636; fi
