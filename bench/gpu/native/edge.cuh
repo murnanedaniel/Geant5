@@ -117,7 +117,44 @@ struct ChargedNavigator {
   const Navigator& original;
   int check;
   int* failed;
+#ifdef G5_STAGE
+  bool planes;
+  const Crossing* saved;
+  __device__ Crossing fast(int id,Vec x,Vec d) const {
+    const Geometry& g=original.geo;
+    Crossing direct{};
+    if (planes && original.interior(id,x,d,direct)) {
+      auto& v=g.nodes[id];
+      auto p=v.local.point(x);
+      double safety=farAway;
+#pragma unroll
+      for (int j=0;j<6;++j) {
+        const Face& f=g.faces[v.solid.first+j];
+        double room=f.bound-dot(f.normal,p);
+        if (fabs(room)<=g.tolerance) room=0.;
+        safety=fmin(safety,room);
+      }
+      if (safety>=0.) {
+        direct.safety=safety;
+        return direct;
+      }
+    }
+    return full(id,x,d);
+  }
   __device__ Crossing next(int id,Vec x,Vec d) const {
+    if (saved) return *saved;
+    auto result=fast(id,x,d);
+    if (check==2) {
+      auto ref=original.geo.next(id,x,d);
+      if (result.distance!=ref.distance || result.safety!=ref.safety || result.destination!=ref.destination)
+        atomicOr(failed,524288);
+    }
+    return result;
+  }
+  __device__ Crossing full(int id,Vec x,Vec d) const {
+#else
+  __device__ Crossing next(int id,Vec x,Vec d) const {
+#endif
     const Geometry& g=original.geo;
     if (!check || g.nodes[id].children) return original.next(id,x,d);
     auto bounds=g.intersect(id,x,d);

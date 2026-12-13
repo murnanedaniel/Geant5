@@ -75,6 +75,10 @@ struct Device {
   bool split;
 #ifdef G5_BUFFER
   int threshold,tail;
+#ifdef G5_STAGE
+  bool planes;
+  Crossing* boundaries;
+#endif
 #endif
 #endif
 #endif
@@ -355,6 +359,17 @@ __global__ void scatter(Device d) {
     d.perm[d.start[t.x]+t.y]=i;
   }
 }
+#ifdef G5_STAGE
+__global__ void boundaries(Device d) {
+  int j=d.c->iteration&1;
+  if (d.c->failed) return;
+  ChargedNavigator nav{d.db.nav,d.leaf,&d.c->failed,d.planes,nullptr};
+  for (int i=blockIdx.x*blockDim.x+threadIdx.x;i<d.c->n[j].charged;i+=blockDim.x*gridDim.x) {
+    const auto& p=d.q[j].charged[i].particle;
+    if (!p.atRest) d.boundaries[i]=nav.next(p.placement,p.position,p.direction);
+  }
+}
+#endif
 template<int Band=-1> __global__ void charges(Device d) {
   int j=d.c->iteration&1;
   if (d.c->failed) return;
@@ -385,7 +400,12 @@ template<int Band=-1> __global__ void charges(Device d) {
     for (;;) {
 #ifdef G5_REGROUP
       if constexpr (Band==-2) if (p.kineticMeV>=100.) { fail(d.c,1048576); return; }
+#ifdef G5_STAGE
+      const Crossing* cached=d.boundaries && !extra ? d.boundaries+d.perm[i] : nullptr;
+      auto r=transportCharge<Band>(d.db,p,d.leaf,&d.c->failed,d.planes,cached);
+#else
       auto r=transportCharge<Band>(d.db,p,d.leaf,&d.c->failed);
+#endif
 #else
       auto r=transportCharge<Band>(d.db,p);
 #endif
@@ -517,6 +537,9 @@ inline cudaGraphExec_t graph(Device d,cudaStream_t stream) {
   check(cudaStreamBeginCaptureToGraph(stream,body,nullptr,nullptr,0,cudaStreamCaptureModeGlobal));
   beginWave<<<1,groups,0,stream>>>(d);
   scatter<<<d.mode==5 ? 128 : 512,128,0,stream>>>(d);
+#ifdef G5_STAGE
+  if (d.boundaries) boundaries<<<768,128,0,stream>>>(d);
+#endif
 #ifdef G5_REGROUP
   if (d.split) {
     charges<-2><<<768,128,0,stream>>>(d);

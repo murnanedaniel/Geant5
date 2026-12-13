@@ -123,7 +123,10 @@ void run(fs::path root,fs::path input,fs::path activation,int rank) {
 #ifdef G5_SWEEP
   Baseline control;
   control.init();
-#ifdef G5_SORT
+#ifdef G5_STAGE
+  constexpr int modes=4;
+  auto* crossing=allocate<Crossing>(slots);
+#elif defined(G5_SORT)
   constexpr int modes=5;
 #elif defined(G5_BUFFER)
   constexpr int modes=6;
@@ -165,7 +168,12 @@ void run(fs::path root,fs::path input,fs::path activation,int rank) {
   d.partial=partial;
   d.leaf=2;
   d.split=false;
-#ifdef G5_SORT
+#ifdef G5_STAGE
+  d.planes=pass&1;
+  d.boundaries=pass>=2 ? crossing : nullptr;
+  d.threshold=131072;
+  d.tail=4;
+#elif defined(G5_SORT)
   d.order=pass;
   d.threshold=0;
   d.tail=4;

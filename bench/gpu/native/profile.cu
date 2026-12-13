@@ -40,6 +40,9 @@ inline cudaGraphExec_t timed(Device d,cudaStream_t stream,Stamp* stamps) {
   beginWave<<<1,groups,0,stream>>>(d);
   scatter<<<512,128,0,stream>>>(d);
   marker<<<1,1,0,stream>>>(d,stamps,1);
+#ifdef G5_STAGE
+  if (d.boundaries) boundaries<<<768,128,0,stream>>>(d);
+#endif
   charges<-1><<<768,128,0,stream>>>(d);
   marker<<<1,1,0,stream>>>(d,stamps,2);
   rays<false><<<768,128,0,stream>>>(d);
@@ -75,7 +78,11 @@ void profile(fs::path root,fs::path input,fs::path active,int rank) {
   d.leaf=1;
   d.paused=allocate<Stop>(32768);
   d.partial=allocate<Energy>(tallySize);
-#ifdef G5_SORT
+#ifdef G5_STAGE
+  d.planes=rank&1;
+  d.boundaries=rank>=2 ? allocate<Crossing>(slots) : nullptr;
+  d.threshold=131072;
+#elif defined(G5_SORT)
   d.order=rank==3 ? 4 : rank;
   d.threshold=0;
 #else
