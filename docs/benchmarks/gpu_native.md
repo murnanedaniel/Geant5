@@ -246,3 +246,27 @@ is the probability of an interaction before the censoring point. Check
 separately by energy, material, entry and continuation. I expect the largest
 relative deviations in rays entering from outside the record. The test
 uses no parameters fitted to a validation event.
+
+Job 63103856 integrated over the recorded flights, with no missing
+endpoints or wrong interaction materials. The difference between summed
+depth and interaction count was −0.357% with a two-standard-error
+half-width of 0.082%. The predicted mean path exceeded the recorded path
+by 0.525% with a half-width of 0.111%. The depth difference was within
+two standard errors for all three groups that started inside the record
+or followed a previous interaction.
+
+| Start, job 63103856 | Depth difference (%) | Two standard errors (%) |
+| :--- | ---: | ---: |
+| Calorimeter EM daughter | −0.004 | 0.097 |
+| Other birth | +0.025 | 0.369 |
+| First entry | −52.78 | 1.29 |
+| Re-entry | −17.24 | 3.00 |
+| After interaction | −0.018 | 0.081 |
+
+The recorder takes the entry position from the first stepping callback
+inside the region. For a photon that callback can follow a walk across
+a number of layers. I predict that replacing the entry by the beginning
+of that walk will put the total optical exposure within two standard
+errors of the number of interactions. Match the end of the walk to the
+recorded point and the track step number before applying any correction.
+Repeat the bank comparisons on the corrected starts.
