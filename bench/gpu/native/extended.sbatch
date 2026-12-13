@@ -58,6 +58,9 @@ fi
 if [[ ${4:-default} == sparse ]]; then
   test "$(grep -c 'sparse_photons checked=10 grids=5' log)" = 8
 fi
+if [[ ${4:-default} == order ]]; then
+  test "$(grep -c 'key_order rank=.* compared=1024 passes=2' log)" = 4
+fi
 if [[ ${4:-default} == head ]]; then
   test "$(grep -c 'mailbox_verified rank=' log)" = 4
 fi

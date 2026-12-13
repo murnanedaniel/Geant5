@@ -5491,3 +5491,20 @@ the smaller configuration separately. I expect denser work
 to help on short waves but to increase the final transfer.
 I predict 9.28 to 9.57 ms per event in one fresh pass and
 9.12 to 9.41 in four continuous passes.
+
+## Two stable sorts for contribution order
+
+Use one stable sort on the full track ID. Sort again
+by a single key containing the event, collection and cell.
+Keep all original output fields. ODD cell IDs use the
+upper word for two signed coordinates. If a coordinate
+cannot be represented in ten bits, reject the trial.
+Preserve the unsigned comparison order of the cell IDs.
+Check the mapping on the CPU over all possible stored
+coordinates before use. Reverse it on every GPU sort key.
+
+Require the original strict ordering predicate on every
+adjacent pair and full byte agreement against the separate
+unsqueezed preflight. I predict up to 0.5% less time than
+job 63120471. The ordering kernel accounts for only a
+small fraction of the full delivery clock.

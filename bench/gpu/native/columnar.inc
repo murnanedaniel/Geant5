@@ -6,8 +6,24 @@ __global__ void keys(const Contribution* in,int n,int pass,int* order,U64* key,C
   if (i>=n) return;
   if (!pass) order[i]=i;
   const auto& a=in[order[i]];
+#ifdef G5_KEY_ORDER
+  static_assert(nEvents<=1024);
+  if (!pass) {
+    key[i]=a.particle.track;
+    return;
+  }
+  // The full comparator uses unsigned cell IDs. Retain the sign bit of
+  // each grid coordinate as the most significant bit of its 10-bit key.
+  const unsigned x=unsigned(a.cell>>32)&65535u, y=unsigned(a.cell>>48);
+  const unsigned lo=x&1023u, hi=y&1023u;
+  const unsigned rx=lo<512 ? lo : lo|0xfc00u;
+  const unsigned ry=hi<512 ? hi : hi|0xfc00u;
+  if (rx!=x || ry!=y || a.particle.event>=nEvents || unsigned(a.collection)>=4) fail(c,2048);
+  key[i]=(a.particle.event<<54)|(U64(a.collection)<<52)|(U64(hi)<<42)|(U64(lo)<<32)|unsigned(a.cell);
+#else
   if (pass==2 && (a.particle.event>=nEvents || unsigned(a.collection)>=4)) fail(c,2048);
   key[i]=pass==0 ? a.particle.track : pass==1 ? a.cell : (a.particle.event<<2)|unsigned(a.collection);
+#endif
 }
 
 __global__ void emit(const Contribution* in,const int* order,int n,Parts p,
@@ -81,7 +97,12 @@ void score(Pipe& gpu,int j) {
     int blocks=(n+255)/256;
     int* order=o.order;
     int* tmp=order+maxHits;
-    for (int pass=0;pass<3;++pass) {
+#ifdef G5_KEY_ORDER
+    constexpr int passes=2;
+#else
+    constexpr int passes=3;
+#endif
+    for (int pass=0;pass<passes;++pass) {
       keys<<<blocks,256,0,s>>>(d.hits,n,pass,order,o.keys,d.c);
       auto bytes=o.bytes;
       check(cub::DeviceRadixSort::SortPairs(o.storage,bytes,o.keys,o.keys+maxHits,
@@ -230,6 +251,22 @@ std::array<photonwarp::Plan,4> flightPlans{};
 void install(Pipe& gpu) {
   gpu.select();
   require(gpu.d.wire.birth && gpu.d.wire.end,"columns require encoded births and ends");
+#ifdef G5_KEY_ORDER
+  // Independently verify the restriction and order of the mapping on
+  // every possible value of either stored grid coordinate.
+  int last=-1,count=0;
+  for (int x=0;x<=65535;++x) {
+    int signedValue=x>32767 ? x-65536 : x;
+    if (signedValue< -512 || signedValue>511) continue;
+    int encoded=x&1023;
+    require(encoded>last && (encoded>=512 ? encoded-1024 : encoded)==signedValue,
+            "nonmonotonic cell coordinate");
+    last=encoded;
+    ++count;
+  }
+  require(count==1024,"coordinate coverage");
+  std::printf("key_order rank=%d compared=%d passes=2\n",gpu.rank,count);
+#endif
 #ifdef G5_MERGE_IO
   // Use segmented delivery in the full comparison against mode zero.
   gpu.splitTail=true;
