@@ -21,6 +21,15 @@
 #include <cstring>
 #include <cstdint>
 #include <Randomize.hh>
+#ifdef G5_HOST_TURNS
+#include "common_turns.hh"
+#ifdef G5_TURN_COUNT
+#include <dlfcn.h>
+#endif
+#if defined(G5_BIRTH_SLOTS) || defined(G5_DRAW_PROBE)
+#error "incompatible common turn pilots"
+#endif
+#endif
 #include <array>
 #include <cstdio>
 #include <cstdlib>
@@ -45,6 +54,19 @@ struct Shared : CLHEP::HepJamesRandom {
 #ifdef G5_BIRTH_SLOTS
   birthslots::Blocks blocks;
   static_assert(birthslots::Blocks::size*birthslots::Blocks::span==childSpan);
+#endif
+#ifdef G5_HOST_TURNS
+  static_assert(primarySpan==commonturns::Plan::unit);
+  commonturns::Plan plan;
+  bool primary{};
+  long primaryDraws{};
+  std::vector<int> reservations;
+#ifdef G5_TURN_COUNT
+  using Underlying=unsigned long(*)();
+  Underlying actual=reinterpret_cast<Underlying>(dlsym(RTLD_DEFAULT,"g5_engine_draws"));
+  unsigned long atStart{},atTurn{};
+  long atMapped{},outside{},bypass{};
+#endif
 #endif
   long childDraws=0;
   CLHEP::HepRandomEngine* prior{};
@@ -129,6 +151,24 @@ struct Shared : CLHEP::HepJamesRandom {
 #ifdef G5_DRAW_PROBE
     if (!write) {
 #endif
+#ifdef G5_HOST_TURNS
+    plan.reset();
+    primaryDraws=0;
+    table.resize(children ? commonturns::Plan::words : primarySpan);
+    if (write) commonturns::Plan::pad(table,event);
+    else {
+      std::ifstream in(path,std::ios::binary);
+      in.read(reinterpret_cast<char*>(table.data()),table.size()*sizeof(double));
+      check(bool(in));
+      in.seekg(0,std::ios::end);
+      check(in.tellg()==std::streampos(std::streamoff(commonturns::Plan::words)*std::streamoff(sizeof(double))));
+    }
+#ifdef G5_TURN_COUNT
+    check(actual);
+    outside=bypass=0;
+    atStart=actual();
+#endif
+#else
     table.resize(primarySpan+childSpan);
     if (write) {
       // A disjoint padding source for this one development run. Use
@@ -142,6 +182,7 @@ struct Shared : CLHEP::HepJamesRandom {
     }
 #ifdef G5_DRAW_PROBE
     }
+#endif
 #endif
     taken.fill(false);
     mapped=overflow=selected=0;
@@ -167,16 +208,35 @@ struct Shared : CLHEP::HepJamesRandom {
 #endif
     std::printf("G5_BLOCKS event=%d claimed=%ld collided=%ld\n",event,blocks.taken,blocks.collided);
 #endif
+#ifdef G5_HOST_TURNS
+    plan.report(event);
+    std::printf("G5_DIRECT event=%d draws=%ld\n",event,primaryDraws);
+#ifdef G5_TURN_COUNT
+    outside+=long(actual()-atStart);
+    std::printf("G5_COVERAGE event=%d outside=%ld bypass=%ld\n",event,outside,bypass);
+#endif
+#endif
     std::printf("G5_CHILDREN event=%d turns=%d shared=%ld\n",event,childTurns,childDraws);
     std::printf("G5_PRIMARY event=%d rows=%d mapped=%ld overflow=%ld\n",event,selected,mapped,overflow);
     event=-1;
   }
   void enter(const G4Track* t) {
     check(event>=0 && !prior);
+#ifdef G5_HOST_TURNS
+    if (independent) return;
+    primary=!t->GetParentID() && !t->GetCurrentStepNumber();
+    if (!primary && !children) return;
+    if (!plan.begin(*t,primary)) return;
+#else
     if (independent || t->GetCurrentStepNumber()) return;
+#endif
     const int parent=t->GetParentID();
     onChild=parent!=0;
+#ifdef G5_HOST_TURNS
+    if (primary) {
+#else
     if (!onChild) {
+#endif
       track=t->GetTrackID();
       check(track>0 && track<=rows && !taken.at(track-1));
       taken[track-1]=true;
@@ -184,7 +244,11 @@ struct Shared : CLHEP::HepJamesRandom {
       offset=(track-1)*width;
       limit=width;
     } else {
-#ifdef G5_BIRTH_SLOTS
+#ifdef G5_HOST_TURNS
+      track=t->GetTrackID();
+      // The pool owns all reservations on non-initial turns.
+      offset=limit=0;
+#elif defined(G5_BIRTH_SLOTS)
       if (!children || !blocks.start(*t)) return;
       track=t->GetTrackID();
       offset=primarySpan;
@@ -212,6 +276,11 @@ struct Shared : CLHEP::HepJamesRandom {
     pos=0;
     prior=G4Random::getTheEngine();
     check(prior && prior!=this);
+#ifdef G5_TURN_COUNT
+    atTurn=actual();
+    outside+=long(atTurn-atStart);
+    atMapped=mapped+overflow;
+#endif
     G4Random::setTheEngine(this);
   }
   void leave(const G4Track* t) {
@@ -221,9 +290,47 @@ struct Shared : CLHEP::HepJamesRandom {
     if (!onChild) receipts<<track<<" 0 "<<t->GetDefinition()->GetPDGEncoding()<<' '
                           <<count()-initial<<' '<<mapped+overflow-marked<<'\n';
 #endif
+#ifdef G5_TURN_COUNT
+    atStart=actual();
+    const auto gap=long(atStart-atTurn)-(mapped+overflow-atMapped);
+    check(gap>=0);
+    bypass+=gap;
+#endif
     G4Random::setTheEngine(prior);
     prior=nullptr;
   }
+#ifdef G5_HOST_TURNS
+  // Choose the slot even before drawing the underlying value. Vector
+  // calls reserve the full range first and forward the original call.
+  int reserve() {
+    check(prior);
+    if (primary && pos<width) {
+      ++primaryDraws;
+      return offset+pos++;
+    }
+    return children ? plan.reserve(primary) : -1;
+  }
+  double use(int address,double value) {
+    if (address<0) { ++overflow; return value; }
+    ++mapped;
+    if (!primary) ++childDraws;
+    auto& slot=table.at(address);
+    if (write) slot=value;
+    check(slot>0. && slot<=1.);
+    return slot;
+  }
+  double flat() override {
+    const auto i=reserve();
+    return use(i,prior->flat());
+  }
+  void flatArray(int n,double* v) override {
+    check(n>=0);
+    reservations.resize(n);
+    for (int i=0;i<n;++i) reservations[i]=reserve();
+    prior->flatArray(n,v);
+    for (int i=0;i<n;++i) v[i]=use(reservations[i],v[i]);
+  }
+#else
   double assign(double z) {
     check(prior);
     if (pos>=limit) { ++overflow; return z; }
@@ -252,6 +359,7 @@ struct Shared : CLHEP::HepJamesRandom {
     prior->flatArray(n,v);
     for (int i=0;i<n;++i) v[i]=assign(v[i]);
   }
+#endif
 };
 Shared& channel() {
   static thread_local Shared value;

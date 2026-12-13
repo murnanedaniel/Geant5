@@ -425,3 +425,28 @@ development events. Expect at least 25% hit agreement and
 count dispersion below 220. Require identical recording,
 checked vertices and local slot ownership. This CPU diagnostic
 is independent of the hybrid timing and qualification.
+
+### Extend the shared draws to hadronic turns
+
+Job 63121024 had no remaining collisions after the private
+retry. Exact tracker hit agreement rose to 29.67%. The
+count dispersion rose to 254.17 from 239.15 in job 63120606.
+The second result missed the forecast. Collision handling
+alone cannot explain the residual variance.
+
+Extend the development instrument to primary overflows,
+resumed tracks, non-EM particles and EM particles starting
+outside the calorimeters. Assign independent ranges of
+addresses per class. Reserve each whole vector of uniforms
+before the underlying call. Use independent MixMax padding
+in the same range as the recorded uniforms. The worker
+sees only dense arrays. The independent analysis can
+inspect the number of redirected and unshared draws.
+
+Require stock output identity in all 37 collections and
+a check of coverage against the underlying random engine.
+I expect 45% to 80% exact tracker hit agreement, with
+count dispersion between 80 and 210. If the result is still
+too imprecise, include the calorimeter turns in a separate
+CPU control. I expect more than 90% agreement there if
+shared turns suffice. Neither CPU run qualifies the GPU.

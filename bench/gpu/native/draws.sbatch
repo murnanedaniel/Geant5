@@ -26,7 +26,13 @@ ref=0386e724d918bc1d826ca4a6bd7339aef66ec5f1
 git archive "$ref" bench/plugin | tar xf - -C "$O/src" --strip-components=2
 printf '\ntarget_sources(Geant5Bench PRIVATE "%s/primary_draws.cpp")\n' "$N" >> "$O/src/CMakeLists.txt"
 flags=""
-if [[ ${1:-} == addressed || ${1:-} == retry ]]; then
+if [[ ${1:-} == hosts || ${1:-} == every ]]; then
+  flags="-DG5_HOST_TURNS -DG5_TURN_COUNT"
+  if [[ $1 == every ]]; then flags+=" -DG5_ALL_TURNS"; fi
+  echo "$1" > "$O/policy"
+  (cd "$N" && sha256sum common_turns.hh primary_draws.cpp) > "$O/source.sha256"
+  g++ -std=c++17 -fPIC -shared -O2 bench/telemetry/count_engine.cpp -o "$O/lib/count.so" -ldl
+elif [[ ${1:-} == addressed || ${1:-} == retry ]]; then
   flags="-DG5_BIRTH_SLOTS"
   if [[ $1 == retry ]]; then flags+=" -DG5_BIRTH_RETRY"; fi
   echo "$1" > "$O/policy"
@@ -42,11 +48,21 @@ for t in pgo3 pgo3-mt; do tar xf "$T/build3/$t.tar" -C /tmp/g5install; done
 export G5_G4_PREFIX=/tmp/g5install/bo-pgo3-g4 G5_DD4HEP_PREFIX=/tmp/g5install/bo-pgo3-dd4hepmt
 tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
 export G5_PRELOAD="$(ls "$G5_G4_PREFIX"/lib/libG4*.so | paste -sd:):$tbb"
+if [[ -f $O/lib/count.so ]]; then export G5_PRELOAD="$O/lib/count.so:$G5_PRELOAD"; fi
 export G5_PLUGIN_PATH="$O/lib"
 run_arm() {
   local mode=$1 seed=$2
   mkdir "$O/$mode"
   unset G5_RUN_ENV
+  # A consumer sees its own output directory and the frozen code.
+  # The recording output, logs and control fingerprints remain outside.
+  local -x G5_MOUNTS="$G5_MOUNTS" G5_RUN_ARGS=""
+  if [[ -f $O/lib/count.so && $mode != record ]]; then
+    G5_MOUNTS="$O/$mode:$O/lib:$source_dir:/tmp"
+    if [[ $mode != independent ]]; then
+      G5_RUN_ARGS="-v $O/uniforms:$O/uniforms:ro"
+    fi
+  fi
   export G5_RUN_ENV="G5_PRIMARY_PILOT=$mode G5_DRAW_FOLDER=$O/uniforms"
   inimage python3 bench/bench.py throughput --result "$O/$mode/production.json" --out-dir "$O/$mode/production" \
     --procs 1 --threads 16 --events-per-proc 32 --first-event 0 --seed "$seed" --pin none \
@@ -60,7 +76,8 @@ run_arm() {
 }
 run_arm record 1032
 inimage python3 -B "$N/draws.py" check "$O" "$A/p3-cpureplay-63112873"
-sha256sum "$O"/uniforms/*.bin > "$O/table.sha256"
+(cd "$O/uniforms" && printf '%s\0' *.bin | xargs -0 -n1 -P8 sha256sum | sort -k2) > "$O/files.sha256"
+sed "s@  @  $O/uniforms/@" "$O/files.sha256" > "$O/table.sha256"
 chmod a-w "$O"/uniforms/*.bin
 run_arm independent 1032 &
 other=$!
@@ -69,8 +86,13 @@ parents=$!
 run_arm consume 1032
 wait "$other"
 wait "$parents"
-sha256sum -c --quiet "$O/table.sha256"
+(cd "$O/uniforms" && printf '%s\0' *.bin | xargs -0 -n1 -P8 sha256sum | sort -k2) > "$O/rechecked.sha256"
+cmp "$O/files.sha256" "$O/rechecked.sha256"
 unset G5_RUN_ENV
 inimage python3 -B "$N/draws.py" compare "$O" "$A/p3-cpureplay-63112873"
-(cd "$A" && sha256sum "p3-draws-$SLURM_JOB_ID"/{lib/*.so,uniforms/*.bin,*/production/w000/edm4hep.root}) > "$O/large.sha256"
+(cd "$A" && sha256sum "p3-draws-$SLURM_JOB_ID"/{lib/*.so,*/production/w000/edm4hep.root}) > "$O/large.sha256"
+sed "s@  @  p3-draws-$SLURM_JOB_ID/uniforms/@" "$O/rechecked.sha256" >> "$O/large.sha256"
+if [[ -f $O/lib/count.so ]]; then
+  (cd "$A" && sha256sum "p3-draws-$SLURM_JOB_ID"/*/production/w000/log.txt) >> "$O/large.sha256"
+fi
 sha256sum "$O/large.sha256"
