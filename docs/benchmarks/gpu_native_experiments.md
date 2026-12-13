@@ -1914,3 +1914,13 @@ for the per-card counts and build 63108086 for compiler resource use.
 | Charged navigation | 82 | 48 | 0 |
 | Direct photon flight | 112 | 144 | 0 |
 | Irregular photon flight | 132 | 144 | 0 |
+
+## Reading the production verdict
+
+For the interval plot show the tracker hit count, reconstructed
+tracks, matched fraction, truth particles, calorimeter cells and
+energy, cluster energy, particle-flow count and energy and energy
+per particle-flow object. Include every additional individual
+failure in the plot. The complete decision still uses all 66
+quantities. Repeat the fixed-variance projection of job 63105524
+on the new pairs. The projection is a planning calculation only.
