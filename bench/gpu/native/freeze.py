@@ -181,7 +181,13 @@ def freeze(job):
         data = data.replace(marker, marker + action)
         check(data.decode())
         files[steering] = (data, mode)
-    if job in ('plates.sbatch', 'whole_gpu.sbatch', 'workers.sbatch', 'gang.sbatch', 'whole_series.sbatch', 'feedback.sbatch', 'forest.sbatch', 'concurrency.sbatch', 'full_files.sbatch'):
+    # Include every direct whole-event launcher, plus the one wrapper
+    # which invokes the worker and gang drivers indirectly.
+    key = 'pkg/gpu/native/' + job
+    driver = files[key][0].decode()
+    regional = ('pkg/gpu/native/whole.sh' in driver or
+                job in ('plates.sbatch', 'whole_series.sbatch'))
+    if regional:
         steering = 'stack/ddsim_golden.py'
         data, mode = files[steering]
         marker = b'            def setup_em_settings(kernel):'
@@ -195,8 +201,12 @@ def freeze(job):
         data = data.replace(marker, marker + action)
         check(data.decode())
         files[steering] = (data, mode)
-    key = 'pkg/gpu/native/' + job
-    driver = files[key][0].decode()
+        if job in ('receipt_pair.sbatch', 'graph_widths.sbatch'):
+            # Actual steering bytes of full-file control 63123874.
+            if sha(data) != '2f320dddbe1587cf346f36a5ed93fa2105e27b3fd6f44f7a4544fe8d39445968':
+                raise ValueError('regional DD4hep initialization differs from control')
+    if job in ('receipt_pair.sbatch', 'graph_widths.sbatch') and not regional:
+        raise ValueError('missing regional setup')
     directives = '\n'.join(line for line in driver.splitlines() if line.startswith('#SBATCH '))
     if '--deadline=2026-12-16T05:50:00' not in directives:
         raise ValueError('missing deadline')

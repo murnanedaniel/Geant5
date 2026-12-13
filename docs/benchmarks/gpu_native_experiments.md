@@ -6144,3 +6144,18 @@ The [finer charged grouping](https://github.com/murnanedaniel/Geant5/blob/c72395
 in job 63124162 matched all receipts of job 63120471.
 It took 9.515 ms on one fresh pass and 9.405 over four
 passes, both above target.
+
+## Regional initialization correction
+
+I omitted the early absorber setup from the frozen
+steering in jobs 63124673 and 63124890. The former
+stopped when Celeritas requested the missing ECal
+absorber region. I cancelled my own graph-width job
+63124890 after confirming the same steering digest.
+Neither allocation gives a valid speed comparison.
+
+Apply the regional setup to every direct full-event driver.
+Before resubmission require an exact match to the frozen
+DD4hep steering from job 63123874. The executable inputs,
+worker counts, checks, clocks and forecasts for the two
+experiments remain unchanged.
