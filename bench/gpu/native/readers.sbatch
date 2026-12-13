@@ -26,9 +26,10 @@ for kind in "$@"; do
         G5_DEVICE_JOB=63112636
         G5_HOST_FLAGS+=" -DG5_STREAM_PLAY -DG5_PATHS -DG5_INTERIOR -DG5_FAST_LEAVES -DG5_DENSE_IDS"
         export G5_COUPLED_READER=1 ;;
-      stageout)
+      recover|stageout)
         G5_DEVICE_JOB=63112636
-        G5_HOST_FLAGS+=" -DG5_STREAM_PLAY -DG5_PATHS -DG5_INTERIOR -DG5_FAST_LEAVES -DG5_DENSE_IDS -DG5_STAGEOUT" ;;
+        G5_HOST_FLAGS+=" -DG5_STREAM_PLAY -DG5_PATHS -DG5_INTERIOR -DG5_FAST_LEAVES -DG5_DENSE_IDS"
+        if [[ $kind == recover ]]; then G5_HOST_FLAGS+=" -DG5_RECOVER"; else G5_HOST_FLAGS+=" -DG5_STAGEOUT"; fi ;;
       scoreonce|stored|localcode|linktime|merged)
         G5_DEVICE_JOB=63112636
         G5_HOST_FLAGS+=" -DG5_STREAM_PLAY -DG5_PATHS -DG5_INTERIOR -DG5_FAST_LEAVES -DG5_DENSE_IDS"

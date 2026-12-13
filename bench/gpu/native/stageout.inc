@@ -21,11 +21,19 @@ void playRange(Worker& w,stageout::Part& part,std::size_t first,std::size_t last
   w.stats.planes+=b.compact.planes;
   w.stats.deposit+=b.compact.deposit;
   for (std::size_t i=first;i<last;++i) {
+#ifdef G5_RECOVER
+    const ReplayInput item{w.pending.tracks[i],w.pending.start(i)};
+    play(w,item,{item.start.id.track,b.heads[i-first],-1,unsigned(&part==&w.stage.parts[1])});
+#else
     const auto& item=w.pending[i];
     play(w,item,{item.start.id.track,b.heads[i-first],-1,&part});
+#endif
   }
 }
 
+#ifdef G5_RECOVER
+#include "recover.inc"
+#else
 void nativeDrain(Worker& w) {
   const auto flush=Clock::now();
   w.complete();
@@ -86,3 +94,4 @@ void nativeDrain(Worker& w) {
                 prefix.batch.wall,suffix.batch.wall,waitA,waitB,lead,span(playBegin,playEnd),overlap);
   }
 }
+#endif

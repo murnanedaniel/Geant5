@@ -75,7 +75,12 @@
 #include "../native/history.hh"
 #include "../native/packet.hh"
 #endif
-#ifdef G5_STAGEOUT
+#ifdef G5_RECOVER
+#ifndef G5_STAGEOUT
+#define G5_STAGEOUT
+#endif
+#include "../native/recover.hh"
+#elif defined(G5_STAGEOUT)
 #include "../native/stageout.hh"
 #endif
 namespace shower {
@@ -270,6 +275,18 @@ struct Pending {
   G4Track* track;
   Particle start;
 };
+#ifdef G5_RECOVER
+// A root can be played directly from its contiguous upload. The overload
+// for Pending also covers stack children and the non-graph tape reader.
+struct ReplayInput {
+  G4Track* track;
+  const Particle& start;
+  ReplayInput(G4Track* t,const Particle& p):track(t),start(p) {}
+  ReplayInput(const Pending& source):ReplayInput(source.track,source.start) {}
+};
+#else
+using ReplayInput=Pending;
+#endif
 struct Worker {
   const DeviceAPI* api{};
 #ifdef G5_GRAPH
@@ -283,12 +300,27 @@ struct Worker {
   struct HistoryStart {
     std::uint64_t key;
     int head;
+#ifdef G5_RECOVER
+    // Preserve the original child table footprint. Check the signed
+    // placement range including the negative root sentinel.
+    signed int born:31;
+    unsigned slot:1;
+    HistoryStart()=default;
+    HistoryStart(std::uint64_t k,int h,int place,unsigned part=0)
+        :key(k),head(h),born(place),slot(part) {
+      if (born!=place || slot!=part) fail("recover history range");
+    }
+#else
     int born=-1;
 #ifdef G5_STAGEOUT
     stageout::Part* owner=nullptr;
 #endif
+#endif
   };
-#ifdef G5_STAGEOUT
+#ifdef G5_RECOVER
+  static_assert(sizeof(HistoryStart)==16);
+  stageout::Part& records(const HistoryStart& start) { return stage.parts[start.slot]; }
+#elif defined(G5_STAGEOUT)
   stageout::Part& records(HistoryStart start) {
     if (!start.owner) fail("missing stageout owner");
     return *start.owner;
@@ -378,8 +410,12 @@ struct Worker {
   bool verifyPaths=std::getenv("G5_VERIFY_PATHS")!=nullptr;
 #endif
 #endif
+#ifdef G5_RECOVER
+  recover::Queue<Pending> pending;
+#else
   std::vector<Pending> pending;
-#ifdef G5_STAGEOUT
+#endif
+#if defined(G5_STAGEOUT) && !defined(G5_RECOVER)
   std::vector<Particle> snapshot(std::size_t begin,std::size_t end) const {
     if (begin>=end || end>pending.size() || end-begin>(1u<<19)) fail("stageout input range");
     std::vector<Particle> input;
@@ -621,6 +657,9 @@ void attach(const std::vector<Node>& nodes,const std::vector<Face>& faces) {
   w.native=native();
 #ifdef G5_STAGEOUT
   w.stage.configure();
+#ifdef G5_RECOVER
+  w.pending.configure(w.stage);
+#endif
 #endif
   if (w.native->open(setting("G5_NATIVE_ROOT"),setting("G5_ATOMIC"))) fail(w.native->error());
 #else
@@ -765,7 +804,15 @@ bool accept(G4Track* t) {
     w.entering.erase(it);
   }
   t->SetStep(nullptr);
-#ifdef G5_STAGEOUT
+#ifdef G5_RECOVER
+  if (w.pending.input.back().id.event!=w.stats.key) fail("recover event mismatch");
+  if (!w.stats.staged && !w.stage.early) {
+    auto slot=w.pending.tryStart();
+    if (slot)
+      w.stage.early=std::make_unique<stageout::Request>(w.native,setting("G5_NATIVE_ROOT"),
+          setting("G5_ATOMIC"),w.pending.seal(std::move(slot)));
+  }
+#elif defined(G5_STAGEOUT)
   // Only the values in snapshot cross threads. Later push_back calls can
   // relocate pending and Geant4 remains the sole owner of every track.
   if (!w.stats.staged && w.stage.prefetch && w.pending.size()==std::size_t(w.stage.threshold)) {
@@ -903,7 +950,7 @@ struct PlaybackState {
 // Read one checked step at a time. The final read can consume a hand-back
 // marker without producing a step, including on a zero-step history.
 template<bool Streaming=false,class Reader>
-void dispatch(Worker& w,const Pending& input,const bool& fallback,Reader&& read) {
+void dispatch(Worker& w,const ReplayInput& input,const bool& fallback,Reader&& read) {
   const auto* row=read();
   auto* t=input.track;
   auto* emgr=manager();

@@ -4288,3 +4288,23 @@ Measure only after all devices and groups pass. I predict
 the faster candidate takes 9.88 ms per event with a range
 of 9.5 to 10.7 ms. Inspect register use and per-thread
 storage for any regression.
+
+## Retry prefix execution during full-event transport
+
+Job 63117820 split almost every event on the short bank.
+The full HepMC input has additional CPU work between entries.
+Collect roots in reusable contiguous buffers. Allow at most
+one helper per event and service the suffix on the original
+worker at flush. Test admission after 8,192 roots and check
+again every 4,096 if the first attempt cannot proceed.
+Require 64 ms spent gathering and fewer than two requests
+already outstanding per card. The counter includes waiting
+for the service. It is not a CUDA occupancy measurement.
+
+Use a same-binary unsplit control and require output
+identity to job 63117887 as well. Verify the origin of
+each child, the split totals and the complete EDM4hep output.
+A trial without split events cannot demonstrate overlap.
+If too few qualify for measurement, reduce the elapsed
+threshold to 16 ms. I expect 102 to 108 ms per complete
+event and at most 10% less exposed service time.

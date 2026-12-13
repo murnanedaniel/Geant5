@@ -1,7 +1,7 @@
 // Included in the private Geant5 tracking manager bridge. Replay only
 // data already returned by the graph. Geant4 assigns each new track ID.
 #ifdef G5_INDEX
-void play(Worker& w,const Pending& source,Worker::HistoryStart first) {
+void play(Worker& w,const ReplayInput& source,Worker::HistoryStart first) {
   auto key=first.key;
   auto& owner=w.records(first);
   auto& batch=owner.batch;
@@ -135,7 +135,9 @@ void play(Worker& w,const Pending& source,std::uint64_t key) {
       f.childKey[j]={child.key,batch.birthHeads[r.offset+j],r.before};
 #else
       f.childKey[j]={child.key,batch.heads[batch.roots+r.offset+j],r.before};
-#ifdef G5_STAGEOUT
+#ifdef G5_RECOVER
+      f.childKey[j].slot=first.slot;
+#elif defined(G5_STAGEOUT)
       f.childKey[j].owner=&owner;
 #endif
 #endif

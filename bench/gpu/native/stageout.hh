@@ -35,8 +35,8 @@ class Request {
   std::future<Delivery> ready;
   std::thread owner;
 public:
-  Request(const odd::Native* native,std::string root,std::string active,
-          std::vector<Particle> input) {
+  template<class Input>
+  Request(const odd::Native* native,std::string root,std::string active,Input input) {
     std::promise<Delivery> result;
     ready=result.get_future();
     owner=std::thread([native,root=std::move(root),active=std::move(active),
@@ -50,7 +50,9 @@ public:
         if (native->run(input.data(),int(input.size()),&d.response))
           throw std::runtime_error(native->error());
         d.end=Clock::now();
-        std::vector<Particle>().swap(input);
+        // Drop the upload and any admission claim before publication.
+        // Only the thread-local response has to survive playback.
+        input=Input{};
         result.set_value(d);
       } catch (...) {
         result.set_exception(std::current_exception());
