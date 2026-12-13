@@ -1190,3 +1190,26 @@ fraction to agree within two event standard errors. Compare angles
 and the energy carried by daughters as additional diagnostics.
 Keep the event as the unit of uncertainty. These measurements
 do not replace any part of the independent physics gate.
+
+## A larger set of distinct generator events
+
+Use the same golden file as jobs 63085096 and 63087865. Their
+input ranges are adjacent. Reconstruct the first sixteen events
+independently from the track and walk records. Require identical
+bytes to job 63103922 before adding the next 112 events. Match the
+first entries to their true pre-walk positions by event, track and
+step. Check the combined number of roots against the Geant4
+counters and verify the event and track keys.
+
+I predict 5,181,324 roots from the two CPU records. The larger
+sample should cost more per event. The charged count in job
+63087865 averaged 2.57 million, compared with 2.04 million in
+job 63085096. I expect over 9.3 ms per event for the combined
+sample even before Geant4 handles returns. Measure one full pass
+over 128 different generator events, warm up once, and repeat five
+times on the same inputs. Report the actual node interval, maximum
+bank latency, hit and hand-back counts, and whether each output
+agrees with the unoptimized schedule. Keep the same 32 GB per
+device and ten second bank limits. Use ordered groups of eight
+events per GPU, four groups per card. Compare native and external
+event loops on the same larger bank as a separate check.
