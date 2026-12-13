@@ -1861,3 +1861,20 @@ The pair angular library uses a rounded mixture coefficient, so
 I expect small finite differences even on identical draws. This
 is an implementation check. It does not test the pair energy law,
 detector propagation or the downstream gate.
+
+## Thirty-two distinct events per GPU
+
+The larger set in job 63108094 had 90,861,884 end records.
+Use the same energy grouping but combine each card's two
+16-event banks into one. Reuse the preflight reference storage
+as the second output slot during timing. Compare the two slots
+against each other before starting, without aliasing the two
+sides of the comparison. Use a 32 GB device limit and reject
+overflow. Each transfer must include every birth and end.
+
+I predict that the larger banks will reduce the share of small
+waves but increase the initial copy latency. Measure one and
+five passes over the 128 distinct inputs and use the same keyed
+checks, latency bound and five measured repetitions. My estimate
+is 10 to 13 ms per event for the five-pass rate on four cards.
+This would still miss the target.
