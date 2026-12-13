@@ -6,7 +6,7 @@ import sys
 
 import numpy as np
 
-from draws import hits, vertices
+from draws import hits, vertices, policy, turn_counts
 base = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(base / 'gpu/shower'))
 sys.path.insert(0, str(base / 'gate'))
@@ -45,7 +45,11 @@ def main(cpu, trial, stock, output):
                 assert text.count('G5_PRIMARY ') == 32
                 children = re.findall(r'G5_CHILDREN event=(\d+) turns=(\d+) shared=(\d+)', text)
                 assert sorted(int(x[0]) for x in children) == list(range(32))
-                if (cpu / 'policy').exists():
+                if policy(cpu) == 'hosts':
+                    entries = re.findall(r'G5_PRIMARY event=(\d+) rows=(\d+) mapped=(\d+) overflow=(\d+)', text)
+                    assert sorted(int(x[0]) for x in entries) == list(range(32))
+                    turn_counts(cpu, arm, text, entries, children, hybrid=output)
+                elif (cpu / 'policy').exists():
                     blocks = re.findall(r'G5_BLOCKS event=(\d+) claimed=(\d+) collided=(\d+)', text)
                     assert sorted(int(x[0]) for x in blocks) == list(range(32))
                     used = {e: int(n) for e, n, _ in blocks}

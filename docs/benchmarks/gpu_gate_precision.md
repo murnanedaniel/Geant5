@@ -450,3 +450,15 @@ count dispersion between 80 and 210. If the result is still
 too imprecise, include the calorimeter turns in a separate
 CPU control. I expect more than 90% agreement there if
 shared turns suffice. Neither CPU run qualifies the GPU.
+
+## Measure how much host precision survives GPU service
+
+Test the host-turn table in the hybrid service only after
+the CPU recording and coverage checks. Require identical
+source digests, recording fingerprints, vertices and
+unmodified native output when the instrument is inactive.
+Keep the GPU random streams independent. Compare the
+ordinary, independent, primary and host-turn arms on the
+same 32 development events. I expect 30% to 55% tracker
+hit agreement. I predict a count dispersion of 170 to 310.
+This is a precision estimate and does not change the gate.

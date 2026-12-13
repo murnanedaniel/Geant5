@@ -12,7 +12,15 @@ T=/pscratch/sd/d/danieltm/geant5_wp2/retrain
 mkdir "$O"
 test -s "$cpu/draws.json"
 test -s "$cpu/large.sha256"
-if [[ $2 == 63120606 ]]; then
+if [[ $1 == *-hosts ]]; then
+  test "$(cat "$cpu/policy")" = hosts
+  test -s "$cpu/consume-coverage.json"
+  cmp "$cpu/source.sha256" "$lib/../source.sha256"
+  (cd "$N" && sha256sum -c --quiet "$cpu/source.sha256")
+  (cd "$cpu/uniforms" && printf '%s\0' *.bin | xargs -0 -n1 -P8 sha256sum | sort -k2) > "$O/checked.sha256"
+  cmp "$O/checked.sha256" "$cpu/files.sha256"
+  sed "s@  @  $cpu/uniforms/@" "$O/checked.sha256" | cmp - "$cpu/table.sha256"
+elif [[ $2 == 63120606 ]]; then
   test "$(cat "$cpu/policy")" = addressed
   [[ $1 == *-addressed ]]
   test "$(sha256sum "$N/birth_slots.hh" |cut -d' ' -f1)" = "$(cat "$lib/../birth.digest")"
@@ -46,6 +54,7 @@ for i in 0 1 2 3; do
     cd "$O/$arm/w000"
     export G5_RUN_ENV="CUDA_VISIBLE_DEVICES=$i CUDA_CACHE_PATH=$O/cache G5_SHOWER_SEED=1032 G5_NATIVE_ROOT=$A G5_ATOMIC=$A/geo-63102599/geometry.bin.active G5_SHOWER_LIBRARY=$lib/libG5Transport.so G5_SHOWER_GEOMETRY=$A/geo-63090933/geometry.bin G5_GRAPH_FOUR=1 G5_ASYNC_SERVICE=1 G5_CALO_TRUTH=all"
     if [[ $arm != ordinary ]]; then
+      if [[ $1 == *-hosts ]]; then export G5_PRELOAD="$lib/count.so:$G5_PRELOAD"; fi
       export G5_RUN_ENV="$G5_RUN_ENV G5_PRIMARY_PILOT=$arm G5_DRAW_FOLDER=$cpu/uniforms"
     fi
     if [[ $arm == consume || $arm == parents ]]; then

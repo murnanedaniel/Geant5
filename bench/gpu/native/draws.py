@@ -18,7 +18,7 @@ def policy(folder):
     return mode.read_text().strip() if mode.exists() else ''
 
 
-def turn_counts(folder, arm, log, entries, descendants):
+def turn_counts(folder, arm, log, entries, descendants, hybrid=None):
     n = 4 if policy(folder) == 'every' else 3
     lanes = [1, 2, 1, 8][:n]
     expected = set(range(32))
@@ -56,7 +56,7 @@ def turn_counts(folder, arm, log, entries, descendants):
             assert children[e][1] <= total['draws'] <= children[e][1] + turns[e][0]
             if n == 4:
                 assert not turns[e][2]
-            else:
+            elif hybrid is None:
                 assert turns[e][2] > 0
             assert all(row['draws'] > 0 for row in parts[:2])
         rows.append(dict(event=e, primary=direct[e], spill=turns[e][0], resumes=turns[e][1],
@@ -65,7 +65,8 @@ def turn_counts(folder, arm, log, entries, descendants):
     if arm != 'parents':
         for k in range(n):
             assert sum(r['pools'][k]['draws'] for r in rows) > 0
-    (folder / (arm + '-coverage.json')).write_text(json.dumps(sorted(rows, key=lambda x:x['event']),indent=1)+'\n')
+    target = hybrid if hybrid is not None else folder
+    (target / (arm + '-coverage.json')).write_text(json.dumps(sorted(rows, key=lambda x:x['event']),indent=1)+'\n')
     print(arm, 'draw totals', {k:sum(row[k] for row in rows) for k in
                               ['covered','outside','bypass','local','spill','resumes','excluded']})
 
