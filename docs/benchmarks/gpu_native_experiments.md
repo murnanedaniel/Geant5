@@ -5249,3 +5249,21 @@ I predict a 2% to 6% reduction in the event loop with
 reduced playback. With concurrent setup I expect 190 to
 208 ms through exit. Only the full measurement can show
 whether these effects combine.
+
+## Reuse compact geometry for charged steps
+
+Only 1.98% of charged entries went to the separate boundary
+kernel in job 63120500. Retry the split with a smaller
+working set for common crossings. Reuse the same rotation
+frames and offsets as the photon warp. Intern the remaining
+six-face solids by their exact bit patterns. Read the index
+and shapes back and compare every linked placement against
+the original export. Keep the original irregular navigator.
+Check the destination, distance and safety of every moving
+charged entry during preflight, as well as the complete
+group outputs.
+
+I predict a 1% to 4% improvement against job 63120471 on
+the larger bank if fewer geometry reads pay for the extra
+indirection and kernels. Report how many distinct solids
+actually remain after exact comparison.

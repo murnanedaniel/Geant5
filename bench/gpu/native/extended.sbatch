@@ -39,6 +39,10 @@ test "$(grep -c 'columns_verified rank=' log)" = 40
 test "$(grep -c 'photon_kernel mode=2 ' log)" = 8
 test "$(grep 'photon_verified rank=.* mode=2 ' log |cut -d' ' -f2,3 |sort -u|wc -l)" = 40
 test "$(wc -l < rates.csv)" = 13
+if [[ ${4:-default} == shapes ]]; then
+  test "$(grep -c 'charge_solids rank=' log)" = 4
+  test "$(grep 'face_verified rank=' log |cut -d' ' -f2,3 |sort -u|wc -l)" = 40
+fi
 if [[ ${4:-default} == packed ]]; then
   test "$(grep -c 'charge_pack rank=.* bytes=224 original=288' log)" = 40
 fi

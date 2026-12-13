@@ -2,7 +2,17 @@
 // Slot i belongs to the original charged input, even after compaction.
 namespace frontier {
 struct Metrics { U64 events, fallback; int verify; };
-struct Work { int* count; int* selected; Metrics* stats; };
+#ifdef G5_SHAPE_CACHE
+#include "shape_cache.inc"
+#endif
+struct Work {
+  int* count;
+  int* selected;
+  Metrics* stats;
+#ifdef G5_SHAPE_CACHE
+  View view{};
+#endif
+};
 std::array<Work,4> scratch{};
 
 __global__ void clear(Work w) { *w.count=0; }
@@ -18,6 +28,12 @@ __global__ void simple(Device d,Work w) {
     const auto p=q.read(i).particle;
     if (p.atRest) continue;
     Crossing direct{};
+#ifdef G5_SHAPE_CACHE
+    if (interior(w.view,p,g.tolerance,direct)) {
+      d.boundaries[i]=direct;
+      continue;
+    }
+#else
     if (d.db.nav.interior(p.placement,p.position,p.direction,direct)) {
       const auto& v=g.nodes[p.placement];
       const auto local=v.local.point(p.position);
@@ -35,6 +51,7 @@ __global__ void simple(Device d,Work w) {
         continue;
       }
     }
+#endif
     const int k=reserve(w.count);
     if (k>=slots) { fail(d.c,8388608); return; }
     w.selected[k]=i;
@@ -80,6 +97,10 @@ void install(cudaGraph_t graph,Device d) {
   auto& w=scratch.at(rank);
   require(d.boundaries && d.q[0].tile.base && d.q[1].tile.base && d.planes && !d.split,"charged split layout");
   if (!w.stats) w={allocate<int>(1),allocate<int>(slots),allocate<Metrics>(1)};
+#ifdef G5_SHAPE_CACHE
+  w.view=shapes.at(rank);
+  require(w.view.id && w.view.solids,"charged geometry not ready");
+#endif
   size_t n=0;
   check(cudaGraphGetNodes(graph,nullptr,&n));
   std::vector<cudaGraphNode_t> nodes(n);

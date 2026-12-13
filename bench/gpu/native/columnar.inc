@@ -217,6 +217,10 @@ void install(Pipe& gpu) {
 #ifdef G5_PHOTON_WARP_BUILD
   auto& flight=flightPlans.at(gpu.rank);
   flight=photonwarp::plan(gpu.d,gpu.rank);
+#ifdef G5_SHAPE_CACHE
+  require(flight.mode==2,"expected warp refill");
+  frontier::make(gpu.d,gpu.rank,flight.view);
+#endif
 #endif
 #ifdef G5_LOSS_INDEX
   lossindex::plans.at(gpu.rank)=lossindex::make(gpu);
