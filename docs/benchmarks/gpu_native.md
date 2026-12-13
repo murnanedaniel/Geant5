@@ -134,6 +134,19 @@ near a boundary. The tests compare the selected face and distance
 with the general navigator on the same export. That comparison
 alone cannot establish agreement with the CPU physics.
 
+## Workload against the CPU profile
+
+The stack in job 63109490 is the urgent Geant4 stack, sampled
+at ten checkpoints during each event. It grows when Geant4
+releases a batch of returned particles and daughters. This
+differs from the population waiting inside the GPU graph.
+The observer also counts fewer photon callbacks because one
+flight can cross several layers. A dropped electron leaves
+the GPU before the host would count its birth. These differences
+remain in the [workload verdict](gpu_native_experiments.md#workload-after-restoring-annihilation).
+
+![Workload ratios in job 63109490. Four callback and process measurements and all ten live stack checkpoints failed.](img/gpu_native_workload.svg)
+
 ## Earlier timing controls
 
 These tests used the earlier, rejected photoelectron angular
