@@ -93,6 +93,8 @@ groups=[
     ('62850964','concurrent raw and compact schedule','63111467'),
     ('5d517d9c','post-verdict event influence','63111652'),
     ('f8602e2c','development particle categories','63111754'),
+    ('b12daf68','birth location and deposit species','63111923'),
+    ('bbaee3ef','preserve full truth through suspension','63112018 63112053'),
     ('4f1806f3','combined tiled and compact output','63111275'),
 ]
 

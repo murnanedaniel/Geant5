@@ -1,0 +1,92 @@
+{
+  "coalesced32": {
+    "code": 0,
+    "keyed_checks": 20,
+    "differences": 0,
+    "hits0_passes5": {
+      "median": 9.554030515625,
+      "low": 9.5489162625,
+      "high": 9.563781814062,
+      "max_latency": 1439.34,
+      "median_latency": 1356.795
+    },
+    "hits1_passes1": {
+      "median": 11.69436864844,
+      "low": 11.662255625,
+      "high": 11.72483386719,
+      "max_latency": 1438.44,
+      "median_latency": 1392.895
+    },
+    "hits1_passes5": {
+      "median": 9.84225091875,
+      "low": 9.834803179688,
+      "high": 9.84712291875,
+      "max_latency": 1501.55,
+      "median_latency": 1404.24
+    },
+    "hits1_passes20": {
+      "median": 9.540820095313,
+      "low": 9.535185973437,
+      "high": 9.542301209375,
+      "max_latency": 1500.85,
+      "median_latency": 1401.85
+    },
+    "contributions": 25163807,
+    "cells": 2976590,
+    "tracks": 90861885,
+    "returns": 2223547,
+    "accepted": true,
+    "allocated": 31291670528,
+    "full_bytes": 26445535856,
+    "compact_bytes": 16601561744,
+    "saved_pct": 37.22357590181552,
+    "roots": 5181324,
+    "assignment_ms": 22.7006,
+    "packing_ms": 42.4791
+  },
+  "only32": {
+    "code": 0,
+    "keyed_checks": 28,
+    "differences": 0,
+    "hits0_passes5": {
+      "median": 9.497673825,
+      "low": 9.49293865,
+      "high": 9.499691070312,
+      "max_latency": 1390.52,
+      "median_latency": 1354.51
+    },
+    "hits1_passes1": {
+      "median": 11.62080858594,
+      "low": 11.59039303906,
+      "high": 11.66526513281,
+      "max_latency": 1422.86,
+      "median_latency": 1405.935
+    },
+    "hits1_passes5": {
+      "median": 9.782721792188,
+      "low": 9.771636320312,
+      "high": 9.793350634375,
+      "max_latency": 1478.15,
+      "median_latency": 1412.45
+    },
+    "hits1_passes20": {
+      "median": 9.471098649609,
+      "low": 9.468556409375,
+      "high": 9.474885153516,
+      "max_latency": 1481.22,
+      "median_latency": 1395.165
+    },
+    "contributions": 25163807,
+    "cells": 2976590,
+    "tracks": 90861885,
+    "returns": 2223547,
+    "accepted": true,
+    "allocated": 31291670528,
+    "full_bytes": 26445535856,
+    "compact_bytes": 16601561744,
+    "saved_pct": 37.22357590181552,
+    "roots": 5181324,
+    "assignment_ms": 23.7782,
+    "packing_ms": 43.7813
+  }
+}

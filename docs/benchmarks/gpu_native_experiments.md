@@ -2998,3 +2998,27 @@ affected electron and positron group, with the total discrepancy
 shrinking. Recheck output links and readout times. This test is
 for diagnosis only. It cannot change job 63109500 or give the
 modified build a physics pass.
+
+### Development counts before the suspension test
+
+Job 63111923 used the entry cylinder of the
+[truth study](calo_truth.md#the-handler). The position grouping
+is a diagnostic. It does not replace the tracking volume used by
+the official full-truth decision. Each worker file was checked
+against the preceding species and link counts from job 63111754.
+
+| Job 63111923, particles with momentum at least 0.1 GeV/c | CPU | Hybrid | Difference |
+| :--- | ---: | ---: | ---: |
+| Electron born inside entry cylinder | 9,749 | 5,937 | −3,812 |
+| Positron born inside | 9,370 | 5,676 | −3,694 |
+| Electron born outside | 179,072 | 180,333 | +1,261 |
+| Positron born outside | 171,786 | 173,528 | +1,742 |
+
+Both species had fewer retained records inside and more outside,
+contrary to the location forecast. The total difference in the
+first two rows nearly equals the overall deficit, but the other
+categories also changed. In job 63111923 the photon records
+linked to calorimeter deposits rose from 10,758 to 13,011.
+All those deposits had a non-photon PDG code. This is consistent
+with links passing to ancestors. It does not tell us which
+ancestors should have been selected.
