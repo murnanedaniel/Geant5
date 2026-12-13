@@ -642,7 +642,11 @@ template<int Band=-1> __global__ void charges(Device d) {
         }
       }();
 #else
+#ifdef G5_SPLIT_SAMPLER
+      auto r=transportCharge<-1>(d.db,p,d.leaf,&d.c->failed,d.planes,cached);
+#else
       auto r=transportCharge<Band>(d.db,p,d.leaf,&d.c->failed,d.planes,cached);
+#endif
 #endif
 #else
       auto r=transportCharge<Band>(d.db,p,d.leaf,&d.c->failed);

@@ -133,7 +133,7 @@ void transfer(Pipe& gpu,int j) {
   x.time.mark(4,s);
 }
 
-U64 receive(Pipe& gpu,int j) {
+U64 receive(Pipe& gpu,int j,bool comparing=false) {
   auto& x=*gpu.transfers[j];
   check(cudaEventSynchronize(gpu.clock.e[4]));
   const auto& c=x.n;
@@ -151,6 +151,26 @@ U64 receive(Pipe& gpu,int j) {
       sum+=p.energy[i];
     }
     require(float(sum)==h.energy[k],"column sum");
+  }
+  if (comparing && digest!=gpu.hash[x.part]) {
+    // Only the paired preflight owns a complete independent host copy.
+    unsigned at=0;
+    for (int k=0;k<c.cell && at<unsigned(c.hit);++k) {
+      for (;at<h.end[k] && at<unsigned(gpu.ref[x.part].hit);++at) {
+        auto& a=gpu.hits.ptr[at];
+        if (h.id[k]!=a.cell || p.track[at]!=a.particle.track || p.step[at]!=a.step ||
+            !cost::bits(p.energy[at],a.depositGeV)) {
+          std::fprintf(stderr,"column_difference rank=%d group=%d index=%u counts=%d/%d "
+                       "track=%llu/%llu step=%llu/%u cell=%llu/%llu energy=%a/%a\n",
+                       gpu.rank,x.part,at,gpu.ref[x.part].hit,c.hit,
+                       U64(a.particle.track),U64(p.track[at]),U64(a.step),p.step[at],
+                       U64(a.cell),U64(h.id[k]),double(a.depositGeV),double(p.energy[at]));
+          at=unsigned(c.hit);
+          break;
+        }
+      }
+    }
+    std::fflush(stderr);
   }
   require(i==unsigned(c.hit) && digest==gpu.hash[x.part],"column digest");
   check(cudaEventSynchronize(x.time.e[4]));
@@ -328,7 +348,7 @@ void prepare(Pipe& gpu) {
     gpu.issue(j,part,1,true);
     score(gpu,j);
     transfer(gpu,j);
-    receive(gpu,j);
+    receive(gpu,j,true);
     require(x.n.hit==ref.ref.hit && x.n.cell==ref.ref.cell,"changed column counts");
     audit(gpu,j);
     gpu.checkWire(j,true);

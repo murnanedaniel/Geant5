@@ -5335,3 +5335,19 @@ the same 40 groups and all counts and digests. I predict
 9.30 to 9.41 ms on four continuous passes. This is an
 independent hardware replication and cannot isolate a
 memory capacity effect.
+
+## Isolate the energy split from compiler specialization
+
+The energy split in job 63119939 failed the column digest
+and is discarded. Retry the scheduling idea with a single
+out-of-line charged sampler. Both queues must call the
+same code and make the same runtime transition decision.
+Retain the independent reference, and log the first mismatch
+in the decoded column stream before failing. This does not
+change which results qualify.
+
+I expect exact preflight agreement with the shared sampler
+but a clock above 11 ms per event. Agreement would be
+consistent with code generation contributing to the earlier
+difference. It would not prove that cause. Report the timing
+only after all checks.
