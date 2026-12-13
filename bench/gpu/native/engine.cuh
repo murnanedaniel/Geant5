@@ -532,7 +532,11 @@ __global__ void boundaries(Device d) {
 #ifdef G5_DENSE
 #include "dense.inc"
 #endif
+#ifdef G5_REGISTER_STUDY
+template<int Band> __device__ __forceinline__ void chargeBody(Device d) {
+#else
 template<int Band=-1> __global__ void charges(Device d) {
+#endif
   int j=d.c->iteration&1;
   if (d.c->failed) return;
   int first=0,last=d.c->n[j].charged;
@@ -604,6 +608,12 @@ template<int Band=-1> __global__ void charges(Device d) {
   }
 }
 
+#ifdef G5_REGISTER_STUDY
+template<int Band=-1> __global__ void charges(Device d) { chargeBody<Band>(d); }
+template<int Blocks> __global__ void __launch_bounds__(128,Blocks) boundedCharge(Device d) {
+  chargeBody<-1>(d);
+}
+#endif
 __device__ inline Ray getRay(const Particle& p) {
   return {p.position,p.direction,p.timeNs,p.kineticMeV,p.placement,int(p.id.event),
           int(p.id.track),int(unsigned(p.step)^unsigned(p.id.track>>32))};
@@ -726,7 +736,10 @@ template<int K=0> void categories(Device d,cudaStream_t stream) {
 #ifdef G5_PERSIST
 #include "persist.inc"
 #endif
-#ifdef G5_BURST
+#ifdef G5_REGISTER_STUDY
+#include "charge_occupancy.inc"
+inline cudaGraphExec_t graph(Device d,cudaStream_t stream,int program=0) {
+#elif defined(G5_BURST)
 #include "burst.inc"
 inline cudaGraphExec_t graph(Device d,cudaStream_t stream,burst::Writer writer={}) {
 #elif defined(G5_LAUNCH_SEARCH)
@@ -812,7 +825,9 @@ inline cudaGraphExec_t graph(Device d,cudaStream_t stream) {
     branchFlight(body,mode==2,fused,d.split);
   }
 #endif
-#ifdef G5_BURST
+#ifdef G5_REGISTER_STUDY
+  if (program) chargeOccupancy(body,d,program);
+#elif defined(G5_BURST)
   if (writer.span) burst::install(body,d,writer);
 #elif defined(G5_PHOTON_WARP_BUILD)
   if (flight.mode) photonwarp::install(body,d,flight,cacheBytes);

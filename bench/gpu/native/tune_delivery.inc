@@ -15,7 +15,7 @@ void configure(Pipe& gpu,int program) {
     thin.born=nullptr;
     thin.back=b.back;
     thin.wire=b.wire;
-#ifdef G5_LAUNCH_SEARCH
+#if defined(G5_LAUNCH_SEARCH) || defined(G5_REGISTER_STUDY)
     // Use the original physics and depth policy in all programs.
 #elif defined(G5_COHORT)
     thin.cohort=unsigned(program);
@@ -25,7 +25,7 @@ void configure(Pipe& gpu,int program) {
 #endif
     std::fprintf(stderr,"preparing rank=%d program=%d slot=%d\n",gpu.rank,program,j);
     check(cudaDeviceSynchronize());
-#ifdef G5_LAUNCH_SEARCH
+#if defined(G5_LAUNCH_SEARCH) || defined(G5_REGISTER_STUDY)
     auto next=graph(thin,gpu.stream,program);
 #else
     auto next=graph(thin,gpu.stream);

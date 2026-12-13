@@ -4430,3 +4430,25 @@ all fields of each differing file, including identifiers,
 revalidate each digest and require equal lengths for a
 row-by-row comparison. A discrepancy remains a discrepancy
 even if it is absent from the event file.
+
+## Limit registers only in the charged kernel
+
+The profile from jobs 63119078 and 63119081 assigned 62% to
+64% of the sum of device kernel durations to charged updates
+and staged boundary navigation. Durations can overlap. The
+charged update alone used 214 registers per thread. Test the
+same device function with different launch bounds. Keep
+all other kernels, streams, dynamic scheduling, charged bins
+and photon branches unchanged. Read back the actual registers
+and occupancy from CUDA.
+
+| Program | Charged launch requirement |
+| :--- | :--- |
+| 1 | Ordinary 128-thread configuration |
+| 2 | Target at least three blocks per multiprocessor |
+| 3 | Target at least four blocks per multiprocessor |
+
+Use the compact control schedule in job 63118056. I predict
+the best variant will take 9.7 to 10.3 ms per fresh event.
+Spills or instruction changes could erase any gain or fail
+the keyed record check. Never assign a score after a failure.

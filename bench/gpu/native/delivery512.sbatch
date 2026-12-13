@@ -33,6 +33,7 @@ case "${2:-base}" in
     export G5_LAUNCHES=$(IFS=,; echo "$*")
     echo "$G5_LAUNCHES" > programs
     set -- run evolve ;;
+  occupancy) set -- "$1" tune; export G5_REQUIRE_OCCUPANCY=1 ;;
   bands) export G5_BAND_SPLIT=1 ;;
   photon[012]) export G5_PHOTON_WARP=${2#photon} ;;
   mapped|burst) export G5_DIRECT_FINAL=1 ;;
@@ -47,6 +48,7 @@ srun -N1 -n1 -c128 --cpu-bind=none --gpus=4 "$O/measure" "$A" "$A/p3-golden-6311
 echo "$rc" > exit_code
 tail -12 log
 if ((rc)); then exit "$rc"; fi
+if [[ ${G5_REQUIRE_OCCUPANCY:-0} == 1 ]]; then test "$(grep -c 'charge_occupancy program=' log)" = 24; fi
 test "$(grep -c '^fresh_verified rank=' log)" = 4
 if [[ ${2:-base} == evolve ]]; then
   test "$(grep -c 'compact_verified rank=' log)" = "$((count*20))"
