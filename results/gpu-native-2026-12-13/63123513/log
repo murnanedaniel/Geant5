@@ -1,0 +1,769 @@
+couples 17 regions 8 brems_MeV 1000 cut_MeV 0.001
+G5_DEVICE_RANGE id=15 previous=2.7236948267044395e-06 current=2.1222665000630205e-06
+directed_links 50496
+element_response 0 Air 0
+element_response 1 Silicon 0
+element_response 11 siPCBMix 0
+element_response 12 Polystyrene 0
+element_response 13 G10 0
+element_response 14 GroundOrHVMix 0
+element_response 15 TungstenDens24 0
+element_response 16 Steel235 0
+placement_cache card=0 requested=5205024 granted=5242880
+placement_cache card=0 requested=5205024 granted=5242880
+placement_cache card=0 requested=5205024 granted=5242880
+memory 0 32904380416
+couples 17 regions 8 brems_MeV 1000 cut_MeV 0.001
+G5_DEVICE_RANGE id=15 previous=2.7236948267044395e-06 current=2.1222665000630205e-06
+directed_links 50496
+element_response 0 Air 0
+element_response 1 Silicon 0
+element_response 11 siPCBMix 0
+element_response 12 Polystyrene 0
+element_response 13 G10 0
+element_response 14 GroundOrHVMix 0
+element_response 15 TungstenDens24 0
+element_response 16 Steel235 0
+placement_cache card=1 requested=5205024 granted=5242880
+placement_cache card=1 requested=5205024 granted=5242880
+placement_cache card=1 requested=5205024 granted=5242880
+memory 1 32937934848
+couples 17 regions 8 brems_MeV 1000 cut_MeV 0.001
+G5_DEVICE_RANGE id=15 previous=2.7236948267044395e-06 current=2.1222665000630205e-06
+directed_links 50496
+element_response 0 Air 0
+element_response 1 Silicon 0
+element_response 11 siPCBMix 0
+element_response 12 Polystyrene 0
+element_response 13 G10 0
+element_response 14 GroundOrHVMix 0
+element_response 15 TungstenDens24 0
+element_response 16 Steel235 0
+placement_cache card=2 requested=5205024 granted=5242880
+placement_cache card=2 requested=5205024 granted=5242880
+placement_cache card=2 requested=5205024 granted=5242880
+memory 2 32937934848
+couples 17 regions 8 brems_MeV 1000 cut_MeV 0.001
+G5_DEVICE_RANGE id=15 previous=2.7236948267044395e-06 current=2.1222665000630205e-06
+directed_links 50496
+element_response 0 Air 0
+element_response 1 Silicon 0
+element_response 11 siPCBMix 0
+element_response 12 Polystyrene 0
+element_response 13 G10 0
+element_response 14 GroundOrHVMix 0
+element_response 15 TungstenDens24 0
+element_response 16 Steel235 0
+placement_cache card=3 requested=5205024 granted=5242880
+placement_cache card=3 requested=5205024 granted=5242880
+placement_cache card=3 requested=5205024 granted=5242880
+memory 3 32946323456
+identity 7041872 26035219 607137 differences 0
+verified 2 0 0 26035219 607137 7041872 13626695282144845609
+input_fields 2 0 1389471 differences 0
+identity 7278450 26161948 573104 differences 0
+identity 7246037 25831192 655539 differences 0
+identity 7402508 26390478 594913 differences 0
+verified 0 0 0 26161948 573104 7278450 16862366387132618313
+input_fields 0 0 1420422 differences 0
+verified 3 0 0 25831192 655539 7246037 14524758674019165783
+verified 1 0 0 26390478 594913 7402508 10099206156666142887
+input_fields 3 0 1457817 differences 0
+input_fields 1 0 1516884 differences 0
+identity 7041872 26035219 607137 differences 0
+verified 2 0 1 26035219 607137 7041872 13626695282144845609
+identity 7278450 26161948 573104 differences 0
+verified 0 0 1 26161948 573104 7278450 16862366387132618313
+identity 7246037 25831192 655539 differences 0
+identity 7402508 26390478 594913 differences 0
+verified 3 0 1 25831192 655539 7246037 14524758674019165783
+verified 1 0 1 26390478 594913 7402508 10099206156666142887
+identity 7041872 26035219 607137 differences 0
+verified 2 0 2 26035219 607137 7041872 13626695282144845609
+identity 7278450 26161948 573104 differences 0
+verified 0 0 2 26161948 573104 7278450 16862366387132618313
+identity 7246037 25831192 655539 differences 0
+identity 7402508 26390478 594913 differences 0
+verified 3 0 2 25831192 655539 7246037 14524758674019165783
+verified 1 0 2 26390478 594913 7402508 10099206156666142887
+identity 0 26035219 607137 differences 0
+verified 2 0 3 26035219 607137 0 13626695282144845609
+identity 0 26161948 573104 differences 0
+verified 0 0 3 26161948 573104 0 16862366387132618313
+identity 0 25831192 655539 differences 0
+verified 3 0 3 25831192 655539 0 14524758674019165783
+identity 0 26390478 594913 differences 0
+verified 1 0 3 26390478 594913 0 10099206156666142887
+identity 6992545 26001975 665498 differences 0
+verified 2 1 0 26001975 665498 6992545 14427242583032924953
+input_fields 2 1 1508521 differences 0
+identity 7105313 26046734 616099 differences 0
+verified 0 1 0 26046734 616099 7105313 14115364357500250235
+input_fields 0 1 1474745 differences 0
+identity 7273369 25921046 614417 differences 0
+identity 7038626 25935798 626452 differences 0
+verified 3 1 0 25921046 614417 7273369 16948895348776003202
+verified 1 1 0 25935798 626452 7038626 17056580357691471508
+input_fields 3 1 1413047 differences 0
+input_fields 1 1 1405545 differences 0
+identity 6992545 26001975 665498 differences 0
+verified 2 1 1 26001975 665498 6992545 14427242583032924953
+identity 7105313 26046734 616099 differences 0
+verified 0 1 1 26046734 616099 7105313 14115364357500250235
+identity 7273369 25921046 614417 differences 0
+verified 3 1 1 25921046 614417 7273369 16948895348776003202
+identity 7038626 25935798 626452 differences 0
+verified 1 1 1 25935798 626452 7038626 17056580357691471508
+identity 6992545 26001975 665498 differences 0
+verified 2 1 2 26001975 665498 6992545 14427242583032924953
+identity 7105313 26046734 616099 differences 0
+verified 0 1 2 26046734 616099 7105313 14115364357500250235
+identity 7273369 25921046 614417 differences 0
+verified 3 1 2 25921046 614417 7273369 16948895348776003202
+identity 7038626 25935798 626452 differences 0
+verified 1 1 2 25935798 626452 7038626 17056580357691471508
+identity 0 26001975 665498 differences 0
+verified 2 1 3 26001975 665498 0 14427242583032924953
+identity 0 26046734 616099 differences 0
+verified 0 1 3 26046734 616099 0 14115364357500250235
+identity 0 25921046 614417 differences 0
+verified 3 1 3 25921046 614417 0 16948895348776003202
+identity 0 25935798 626452 differences 0
+verified 1 1 3 25935798 626452 0 17056580357691471508
+identity 7080788 25864026 670082 differences 0
+verified 2 2 0 25864026 670082 7080788 12826988409331509740
+input_fields 2 2 1483671 differences 0
+identity 7270304 26036137 577664 differences 0
+verified 0 2 0 26036137 577664 7270304 8479015819215185574
+input_fields 0 2 1457573 differences 0
+identity 7308398 25588781 553238 differences 0
+verified 3 2 0 25588781 553238 7308398 15871673096601866980
+input_fields 3 2 1386928 differences 0
+identity 7503771 26473723 581386 differences 0
+verified 1 2 0 26473723 581386 7503771 12100290135596709280
+input_fields 1 2 1495237 differences 0
+identity 7080788 25864026 670082 differences 0
+verified 2 2 1 25864026 670082 7080788 12826988409331509740
+identity 7270304 26036137 577664 differences 0
+verified 0 2 1 26036137 577664 7270304 8479015819215185574
+identity 7308398 25588781 553238 differences 0
+verified 3 2 1 25588781 553238 7308398 15871673096601866980
+identity 7503771 26473723 581386 differences 0
+verified 1 2 1 26473723 581386 7503771 12100290135596709280
+identity 7080788 25864026 670082 differences 0
+verified 2 2 2 25864026 670082 7080788 12826988409331509740
+identity 7270304 26036137 577664 differences 0
+verified 0 2 2 26036137 577664 7270304 8479015819215185574
+identity 7308398 25588781 553238 differences 0
+verified 3 2 2 25588781 553238 7308398 15871673096601866980
+identity 7503771 26473723 581386 differences 0
+verified 1 2 2 26473723 581386 7503771 12100290135596709280
+identity 0 25864026 670082 differences 0
+verified 2 2 3 25864026 670082 0 12826988409331509740
+identity 0 26036137 577664 differences 0
+verified 0 2 3 26036137 577664 0 8479015819215185574
+identity 0 25588781 553238 differences 0
+verified 3 2 3 25588781 553238 0 15871673096601866980
+identity 0 26473723 581386 differences 0
+verified 1 2 3 26473723 581386 0 12100290135596709280
+identity 7249025 26156286 598615 differences 0
+verified 2 3 0 26156286 598615 7249025 2246776715279873773
+input_fields 2 3 1464439 differences 0
+identity 6843230 25563068 685816 differences 0
+verified 0 3 0 25563068 685816 6843230 11641751552893087709
+input_fields 0 3 1485246 differences 0
+identity 7658299 26434852 611331 differences 0
+verified 3 3 0 26434852 611331 7658299 17664488891011460535
+input_fields 3 3 1494713 differences 0
+identity 7493685 26256029 592592 differences 0
+verified 1 3 0 26256029 592592 7493685 703785065281973271
+input_fields 1 3 1542960 differences 0
+identity 7249025 26156286 598615 differences 0
+verified 2 3 1 26156286 598615 7249025 2246776715279873773
+identity 6843230 25563068 685816 differences 0
+verified 0 3 1 25563068 685816 6843230 11641751552893087709
+identity 7658299 26434852 611331 differences 0
+verified 3 3 1 26434852 611331 7658299 17664488891011460535
+identity 7493685 26256029 592592 differences 0
+verified 1 3 1 26256029 592592 7493685 703785065281973271
+identity 7249025 26156286 598615 differences 0
+verified 2 3 2 26156286 598615 7249025 2246776715279873773
+identity 6843230 25563068 685816 differences 0
+verified 0 3 2 25563068 685816 6843230 11641751552893087709
+identity 7658299 26434852 611331 differences 0
+verified 3 3 2 26434852 611331 7658299 17664488891011460535
+identity 7493685 26256029 592592 differences 0
+verified 1 3 2 26256029 592592 7493685 703785065281973271
+identity 0 26156286 598615 differences 0
+verified 2 3 3 26156286 598615 0 2246776715279873773
+identity 0 25563068 685816 differences 0
+verified 0 3 3 25563068 685816 0 11641751552893087709
+identity 0 26256029 592592 differences 0
+verified 1 3 3 26256029 592592 0 703785065281973271
+identity 0 26434852 611331 differences 0
+verified 3 3 3 26434852 611331 0 17664488891011460535
+identity 6951249 25535971 622076 differences 0
+verified 2 4 0 25535971 622076 6951249 9116787555105670465
+input_fields 2 4 1469623 differences 0
+identity 6728127 25973365 655602 differences 0
+verified 0 4 0 25973365 655602 6728127 3745017408155920057
+input_fields 0 4 1392317 differences 0
+identity 7563321 26311176 578986 differences 0
+verified 1 4 0 26311176 578986 7563321 7337504944899127031
+input_fields 1 4 1460847 differences 0
+identity 7338995 26248576 571309 differences 0
+verified 3 4 0 26248576 571309 7338995 11166217912712621194
+input_fields 3 4 1452665 differences 0
+identity 6951249 25535971 622076 differences 0
+verified 2 4 1 25535971 622076 6951249 9116787555105670465
+identity 6728127 25973365 655602 differences 0
+verified 0 4 1 25973365 655602 6728127 3745017408155920057
+identity 7563321 26311176 578986 differences 0
+verified 1 4 1 26311176 578986 7563321 7337504944899127031
+identity 7338995 26248576 571309 differences 0
+verified 3 4 1 26248576 571309 7338995 11166217912712621194
+identity 6951249 25535971 622076 differences 0
+verified 2 4 2 25535971 622076 6951249 9116787555105670465
+identity 6728127 25973365 655602 differences 0
+verified 0 4 2 25973365 655602 6728127 3745017408155920057
+identity 7563321 26311176 578986 differences 0
+verified 1 4 2 26311176 578986 7563321 7337504944899127031
+identity 0 25535971 622076 differences 0
+verified 2 4 3 25535971 622076 0 9116787555105670465
+identity 7338995 26248576 571309 differences 0
+verified 3 4 2 26248576 571309 7338995 11166217912712621194
+identity 0 25973365 655602 differences 0
+verified 0 4 3 25973365 655602 0 3745017408155920057
+identity 0 26311176 578986 differences 0
+verified 1 4 3 26311176 578986 0 7337504944899127031
+identity 0 26248576 571309 differences 0
+verified 3 4 3 26248576 571309 0 11166217912712621194
+identity 7169021 25639703 631493 differences 0
+verified 2 5 0 25639703 631493 7169021 1787831204511632237
+input_fields 2 5 1444701 differences 0
+identity 7324087 26291576 559500 differences 0
+verified 0 5 0 26291576 559500 7324087 8054749453474464019
+input_fields 0 5 1385960 differences 0
+identity 7081229 26038989 639021 differences 0
+verified 1 5 0 26038989 639021 7081229 11887811269902943661
+input_fields 1 5 1428123 differences 0
+identity 7163110 26004334 650049 differences 0
+verified 3 5 0 26004334 650049 7163110 11203697929795299813
+input_fields 3 5 1446374 differences 0
+identity 7169021 25639703 631493 differences 0
+verified 2 5 1 25639703 631493 7169021 1787831204511632237
+identity 7324087 26291576 559500 differences 0
+verified 0 5 1 26291576 559500 7324087 8054749453474464019
+identity 7081229 26038989 639021 differences 0
+verified 1 5 1 26038989 639021 7081229 11887811269902943661
+identity 7169021 25639703 631493 differences 0
+verified 2 5 2 25639703 631493 7169021 1787831204511632237
+identity 7163110 26004334 650049 differences 0
+verified 3 5 1 26004334 650049 7163110 11203697929795299813
+identity 7324087 26291576 559500 differences 0
+verified 0 5 2 26291576 559500 7324087 8054749453474464019
+identity 7081229 26038989 639021 differences 0
+verified 1 5 2 26038989 639021 7081229 11887811269902943661
+identity 0 25639703 631493 differences 0
+verified 2 5 3 25639703 631493 0 1787831204511632237
+identity 7163110 26004334 650049 differences 0
+verified 3 5 2 26004334 650049 7163110 11203697929795299813
+identity 0 26291576 559500 differences 0
+verified 0 5 3 26291576 559500 0 8054749453474464019
+identity 0 26038989 639021 differences 0
+verified 1 5 3 26038989 639021 0 11887811269902943661
+identity 0 26004334 650049 differences 0
+verified 3 5 3 26004334 650049 0 11203697929795299813
+identity 7255319 25533483 680401 differences 0
+verified 2 6 0 25533483 680401 7255319 8836032760937402893
+input_fields 2 6 1376077 differences 0
+identity 7187435 25687451 652067 differences 0
+verified 0 6 0 25687451 652067 7187435 17937284752176500749
+input_fields 0 6 1452249 differences 0
+identity 7531505 26419731 551082 differences 0
+verified 1 6 0 26419731 551082 7531505 4897551955519754971
+input_fields 1 6 1506021 differences 0
+identity 7240949 26019953 616666 differences 0
+verified 3 6 0 26019953 616666 7240949 5639035421689439630
+input_fields 3 6 1424709 differences 0
+identity 7255319 25533483 680401 differences 0
+verified 2 6 1 25533483 680401 7255319 8836032760937402893
+identity 7187435 25687451 652067 differences 0
+verified 0 6 1 25687451 652067 7187435 17937284752176500749
+identity 7531505 26419731 551082 differences 0
+verified 1 6 1 26419731 551082 7531505 4897551955519754971
+identity 7240949 26019953 616666 differences 0
+identity 7255319 25533483 680401 differences 0
+verified 3 6 1 26019953 616666 7240949 5639035421689439630
+verified 2 6 2 25533483 680401 7255319 8836032760937402893
+identity 7187435 25687451 652067 differences 0
+verified 0 6 2 25687451 652067 7187435 17937284752176500749
+identity 7531505 26419731 551082 differences 0
+verified 1 6 2 26419731 551082 7531505 4897551955519754971
+identity 0 25533483 680401 differences 0
+verified 2 6 3 25533483 680401 0 8836032760937402893
+identity 7240949 26019953 616666 differences 0
+verified 3 6 2 26019953 616666 7240949 5639035421689439630
+identity 0 25687451 652067 differences 0
+verified 0 6 3 25687451 652067 0 17937284752176500749
+identity 0 26419731 551082 differences 0
+verified 1 6 3 26419731 551082 0 4897551955519754971
+identity 0 26019953 616666 differences 0
+verified 3 6 3 26019953 616666 0 5639035421689439630
+identity 3563056 11936489 286441 differences 0
+verified 2 7 0 11936489 286441 3563056 6831397093460547762
+input_fields 2 7 715496 differences 0
+identity 3404751 11772647 272138 differences 0
+verified 0 7 0 11772647 272138 3404751 2835826246387178057
+input_fields 0 7 706456 differences 0
+identity 3369231 11708544 304717 differences 0
+verified 1 7 0 11708544 304717 3369231 1522206024873313171
+input_fields 1 7 728199 differences 0
+identity 3452434 11816738 284139 differences 0
+verified 3 7 0 11816738 284139 3452434 13213975236746750452
+input_fields 3 7 730736 differences 0
+identity 3563056 11936489 286441 differences 0
+verified 2 7 1 11936489 286441 3563056 6831397093460547762
+identity 3404751 11772647 272138 differences 0
+verified 0 7 1 11772647 272138 3404751 2835826246387178057
+identity 3563056 11936489 286441 differences 0
+verified 2 7 2 11936489 286441 3563056 6831397093460547762
+identity 3369231 11708544 304717 differences 0
+verified 1 7 1 11708544 304717 3369231 1522206024873313171
+identity 3404751 11772647 272138 differences 0
+verified 0 7 2 11772647 272138 3404751 2835826246387178057
+identity 0 11936489 286441 differences 0
+verified 2 7 3 11936489 286441 0 6831397093460547762
+identity 3452434 11816738 284139 differences 0
+verified 3 7 1 11816738 284139 3452434 13213975236746750452
+identity 3369231 11708544 304717 differences 0
+verified 1 7 2 11708544 304717 3369231 1522206024873313171
+identity 0 11772647 272138 differences 0
+verified 0 7 3 11772647 272138 0 2835826246387178057
+identity 3452434 11816738 284139 differences 0
+verified 3 7 2 11816738 284139 3452434 13213975236746750452
+identity 0 11708544 304717 differences 0
+verified 1 7 3 11708544 304717 0 1522206024873313171
+identity 0 11816738 284139 differences 0
+verified 3 7 3 11816738 284139 0 13213975236746750452
+placement_cache card=0 requested=5205024 granted=5242880
+placement_cache card=0 requested=5205024 granted=5242880
+resident 0 39084687360
+placement_cache card=1 requested=5205024 granted=5242880
+placement_cache card=1 requested=5205024 granted=5242880
+resident 1 39160184832
+placement_cache card=2 requested=5205024 granted=5242880
+placement_cache card=2 requested=5205024 granted=5242880
+resident 2 39202127872
+placement_cache card=3 requested=5205024 granted=5242880
+placement_cache card=3 requested=5205024 granted=5242880
+resident 3 39252459520
+initial_locations 3 0 119
+initial_locations 1 0 119
+initial_locations 2 0 104
+initial_locations 0 0 112
+roundtrip rank=0 part=0 births=25314630 ends=26161948 polar=2297708 full=7615144272 compact=4780822352 verify_ms=5853.173109
+roundtrip rank=3 part=0 births=25028914 ends=25831192 polar=2270638 full=7524086576 compact=4723997728 verify_ms=7716.976075
+roundtrip rank=1 part=0 births=25468507 ends=26390478 polar=2306462 full=7671441896 compact=4815318056 verify_ms=7908.534786
+roundtrip rank=2 part=0 births=25252885 ends=26035219 polar=2273690 full=7587510056 compact=4763686120 verify_ms=7987.590771
+ancestry 0 children 25314630 birth_bytes 3847823760 end_bytes 3767320512 hits 7278450
+ancestry 3 children 25028914 birth_bytes 3804394928 end_bytes 3719691648 hits 7246037
+ancestry 1 children 25468507 birth_bytes 3871213064 end_bytes 3800228832 hits 7402508
+ancestry 2 children 25252885 birth_bytes 3838438520 end_bytes 3749071536 hits 7041872
+initial_locations 0 1 112
+initial_locations 3 1 119
+initial_locations 1 1 119
+initial_locations 2 1 104
+roundtrip rank=3 part=0 births=25028914 ends=25831192 polar=2270638 full=7524086576 compact=4723997728 verify_ms=3885.140776
+identity 7246037 25831192 655539 differences 0
+roundtrip rank=0 part=0 births=25314630 ends=26161948 polar=2297708 full=7615144272 compact=4780822352 verify_ms=5679.320146
+identity 7278450 26161948 573104 differences 0
+initial_locations 3 0 92
+roundtrip rank=2 part=0 births=25252885 ends=26035219 polar=2273690 full=7587510056 compact=4763686120 verify_ms=6031.828595
+roundtrip rank=1 part=0 births=25468507 ends=26390478 polar=2306462 full=7671441896 compact=4815318056 verify_ms=6155.710042
+identity 7041872 26035219 607137 differences 0
+initial_locations 0 0 111
+identity 7402508 26390478 594913 differences 0
+initial_locations 2 0 112
+initial_locations 1 0 117
+roundtrip rank=3 part=1 births=25122416 ends=25921046 polar=2281684 full=7551237856 compact=4741175360 verify_ms=5916.317545
+roundtrip rank=0 part=1 births=25188088 ends=26046734 polar=2265980 full=7579319072 compact=4757683392 verify_ms=5825.641676
+roundtrip rank=2 part=1 births=25158952 ends=26001975 polar=2249934 full=7568445104 compact=4750687424 verify_ms=5903.191901
+roundtrip rank=1 part=1 births=25156705 ends=25935798 polar=2257526 full=7558574072 compact=4745341784 verify_ms=5762.422371
+ancestry 3 children 25122416 birth_bytes 3818607232 end_bytes 3732630624 hits 7273369
+ancestry 0 children 25188088 birth_bytes 3828589376 end_bytes 3750729696 hits 7105313
+ancestry 2 children 25158952 birth_bytes 3824160704 end_bytes 3744284400 hits 6992545
+ancestry 1 children 25156705 birth_bytes 3823819160 end_bytes 3734754912 hits 7038626
+initial_locations 3 1 92
+initial_locations 0 1 111
+initial_locations 2 1 112
+initial_locations 1 1 117
+roundtrip rank=3 part=1 births=25122416 ends=25921046 polar=2281684 full=7551237856 compact=4741175360 verify_ms=3525.306545
+identity 7273369 25921046 614417 differences 0
+initial_locations 3 0 96
+roundtrip rank=1 part=1 births=25156705 ends=25935798 polar=2257526 full=7558574072 compact=4745341784 verify_ms=3556.042430
+identity 7038626 25935798 626452 differences 0
+roundtrip rank=0 part=1 births=25188088 ends=26046734 polar=2265980 full=7579319072 compact=4757683392 verify_ms=5904.445988
+identity 7105313 26046734 616099 differences 0
+roundtrip rank=2 part=1 births=25158952 ends=26001975 polar=2249934 full=7568445104 compact=4750687424 verify_ms=5499.442248
+initial_locations 1 0 104
+identity 6992545 26001975 665498 differences 0
+initial_locations 0 0 109
+initial_locations 2 0 111
+roundtrip rank=3 part=2 births=24755091 ends=25588781 polar=2269332 full=7447558296 compact=4676095912 verify_ms=5643.801612
+roundtrip rank=1 part=2 births=25559872 ends=26473723 polar=2325112 full=7697316656 compact=4831927216 verify_ms=3654.742622
+roundtrip rank=2 part=2 births=25050437 ends=25864026 polar=2251916 full=7532086168 compact=4728413512 verify_ms=3567.528596
+roundtrip rank=0 part=2 births=25156228 ends=26036137 polar=2284232 full=7572950384 compact=4753960240 verify_ms=5643.777486
+ancestry 1 children 25559872 birth_bytes 3885100544 end_bytes 3812216112 hits 7503771
+ancestry 3 children 24755091 birth_bytes 3762773832 end_bytes 3684784464 hits 7308398
+ancestry 2 children 25050437 birth_bytes 3807666424 end_bytes 3724419744 hits 7080788
+initial_locations 1 1 104
+initial_locations 3 1 96
+initial_locations 2 1 111
+ancestry 0 children 25156228 birth_bytes 3823746656 end_bytes 3749203728 hits 7270304
+roundtrip rank=1 part=2 births=25559872 ends=26473723 polar=2325112 full=7697316656 compact=4831927216 verify_ms=3845.213579
+identity 7503771 26473723 581386 differences 0
+roundtrip rank=3 part=2 births=24755091 ends=25588781 polar=2269332 full=7447558296 compact=4676095912 verify_ms=3596.914821
+identity 7308398 25588781 553238 differences 0
+roundtrip rank=2 part=2 births=25050437 ends=25864026 polar=2251916 full=7532086168 compact=4728413512 verify_ms=3649.616575
+identity 7080788 25864026 670082 differences 0
+initial_locations 0 1 109
+initial_locations 1 0 108
+initial_locations 3 0 101
+initial_locations 2 0 117
+roundtrip rank=1 part=3 births=25305661 ends=26256029 polar=2303594 full=7627328648 compact=4787557320 verify_ms=3744.197055
+roundtrip rank=0 part=2 births=25156228 ends=26036137 polar=2284232 full=7572950384 compact=4753960240 verify_ms=4308.962685
+roundtrip rank=3 part=3 births=25551470 ends=26434852 polar=2339852 full=7690442128 compact=4828297488 verify_ms=3652.439952
+identity 7270304 26036137 577664 differences 0
+roundtrip rank=2 part=3 births=25290462 ends=26156286 polar=2286358 full=7610655408 compact=4777583520 verify_ms=3633.322292
+initial_locations 0 0 120
+roundtrip rank=0 part=3 births=24763638 ends=25563068 polar=2207144 full=7445154768 compact=4673435248 verify_ms=3541.137671
+ancestry 1 children 25305661 birth_bytes 3846460472 end_bytes 3780868176 hits 7493685
+ancestry 3 children 25551470 birth_bytes 3883823440 end_bytes 3806618688 hits 7658299
+ancestry 2 children 25290462 birth_bytes 3844150224 end_bytes 3766505184 hits 7249025
+initial_locations 1 1 108
+initial_locations 2 1 117
+initial_locations 3 1 101
+ancestry 0 children 24763638 birth_bytes 3764072976 end_bytes 3681081792 hits 6843230
+roundtrip rank=1 part=3 births=25305661 ends=26256029 polar=2303594 full=7627328648 compact=4787557320 verify_ms=3719.062575
+identity 7493685 26256029 592592 differences 0
+roundtrip rank=2 part=3 births=25290462 ends=26156286 polar=2286358 full=7610655408 compact=4777583520 verify_ms=3643.915519
+roundtrip rank=3 part=3 births=25551470 ends=26434852 polar=2339852 full=7690442128 compact=4828297488 verify_ms=3713.187116
+identity 7249025 26156286 598615 differences 0
+identity 7658299 26434852 611331 differences 0
+initial_locations 0 1 120
+initial_locations 1 0 105
+initial_locations 2 0 85
+initial_locations 3 0 93
+roundtrip rank=0 part=3 births=24763638 ends=25563068 polar=2207144 full=7445154768 compact=4673435248 verify_ms=3724.001950
+identity 6843230 25563068 685816 differences 0
+roundtrip rank=1 part=4 births=25429315 ends=26311176 polar=2328778 full=7654065224 compact=4805433512 verify_ms=3729.474938
+roundtrip rank=2 part=4 births=24688424 ends=25535971 polar=2207492 full=7429820272 compact=4663453584 verify_ms=3597.612512
+roundtrip rank=3 part=4 births=25367220 ends=26248576 polar=2300796 full=7635612384 compact=4793296064 verify_ms=3716.862544
+initial_locations 0 0 105
+roundtrip rank=0 part=4 births=25236650 ends=25973365 polar=2237140 full=7576135360 compact=4756172160 verify_ms=3576.093290
+ancestry 2 children 24688424 birth_bytes 3752640448 end_bytes 3677179824 hits 6951249
+ancestry 3 children 25367220 birth_bytes 3855817440 end_bytes 3779794944 hits 7338995
+ancestry 1 children 25429315 birth_bytes 3865255880 end_bytes 3788809344 hits 7563321
+initial_locations 2 1 85
+ancestry 0 children 25236650 birth_bytes 3835970800 end_bytes 3740164560 hits 6728127
+initial_locations 3 1 93
+initial_locations 1 1 105
+roundtrip rank=2 part=4 births=24688424 ends=25535971 polar=2207492 full=7429820272 compact=4663453584 verify_ms=3669.757784
+identity 6951249 25535971 622076 differences 0
+initial_locations 0 1 105
+roundtrip rank=3 part=4 births=25367220 ends=26248576 polar=2300796 full=7635612384 compact=4793296064 verify_ms=3570.455511
+identity 7338995 26248576 571309 differences 0
+initial_locations 2 0 112
+initial_locations 3 0 133
+roundtrip rank=1 part=4 births=25429315 ends=26311176 polar=2328778 full=7654065224 compact=4805433512 verify_ms=4550.645756
+identity 7563321 26311176 578986 differences 0
+roundtrip rank=0 part=4 births=25236650 ends=25973365 polar=2237140 full=7576135360 compact=4756172160 verify_ms=3551.587023
+identity 6728127 25973365 655602 differences 0
+initial_locations 1 0 101
+roundtrip rank=2 part=5 births=24826495 ends=25639703 polar=2250938 full=7465744472 compact=4687154232 verify_ms=3620.888447
+initial_locations 0 0 97
+roundtrip rank=3 part=5 births=25208009 ends=26004334 polar=2279590 full=7576241464 compact=4756689816 verify_ms=3517.873364
+roundtrip rank=1 part=5 births=25249887 ends=26038989 polar=2273704 full=7587597240 compact=4763676264 verify_ms=3604.221761
+roundtrip rank=0 part=5 births=25465116 ends=26291576 polar=2310100 full=7656684576 compact=4807140544 verify_ms=3616.761696
+ancestry 2 children 24826495 birth_bytes 3773627240 end_bytes 3692117232 hits 7169021
+initial_locations 2 1 112
+ancestry 3 children 25208009 birth_bytes 3831617368 end_bytes 3744624096 hits 7163110
+ancestry 1 children 25249887 birth_bytes 3837982824 end_bytes 3749614416 hits 7081229
+ancestry 0 children 25465116 birth_bytes 3870697632 end_bytes 3785986944 hits 7324087
+initial_locations 3 1 133
+roundtrip rank=2 part=5 births=24826495 ends=25639703 polar=2250938 full=7465744472 compact=4687154232 verify_ms=3586.508622
+initial_locations 1 1 101
+identity 7169021 25639703 631493 differences 0
+initial_locations 0 1 97
+initial_locations 2 0 128
+roundtrip rank=1 part=5 births=25249887 ends=26038989 polar=2273704 full=7587597240 compact=4763676264 verify_ms=3613.273856
+identity 7081229 26038989 639021 differences 0
+roundtrip rank=0 part=5 births=25465116 ends=26291576 polar=2310100 full=7656684576 compact=4807140544 verify_ms=3662.393835
+identity 7324087 26291576 559500 differences 0
+roundtrip rank=2 part=6 births=24837807 ends=25533483 polar=2261848 full=7452168216 compact=4680094920 verify_ms=3543.603139
+initial_locations 1 0 108
+roundtrip rank=3 part=5 births=25208009 ends=26004334 polar=2279590 full=7576241464 compact=4756689816 verify_ms=5685.143546
+identity 7163110 26004334 650049 differences 0
+initial_locations 0 0 110
+initial_locations 3 0 91
+roundtrip rank=1 part=6 births=25464792 ends=26419731 polar=2326628 full=7675089648 compact=4817755920 verify_ms=3673.774614
+roundtrip rank=0 part=6 births=24887269 ends=25687451 polar=2255234 full=7481857832 compact=4697397672 verify_ms=3502.255804
+roundtrip rank=3 part=6 births=25211910 ends=26019953 polar=2278226 full=7579083552 compact=4758312304 verify_ms=5590.890852
+ancestry 2 children 24837807 birth_bytes 3775346664 end_bytes 3676821552 hits 7255319
+initial_locations 2 1 128
+ancestry 1 children 25464792 birth_bytes 3870648384 end_bytes 3804441264 hits 7531505
+ancestry 0 children 24887269 birth_bytes 3782864888 end_bytes 3698992944 hits 7187435
+roundtrip rank=2 part=6 births=24837807 ends=25533483 polar=2261848 full=7452168216 compact=4680094920 verify_ms=3578.074218
+identity 7255319 25533483 680401 differences 0
+initial_locations 2 0 39
+initial_locations 1 1 108
+initial_locations 0 1 110
+roundtrip rank=2 part=7 births=11507434 ends=11936489 polar=1061350 full=3467984384 compact=2177164656 verify_ms=1607.188498
+ancestry 3 children 25211910 birth_bytes 3832210320 end_bytes 3746873232 hits 7240949
+roundtrip rank=1 part=6 births=25464792 ends=26419731 polar=2326628 full=7675089648 compact=4817755920 verify_ms=3710.560195
+roundtrip rank=0 part=6 births=24887269 ends=25687451 polar=2255234 full=7481857832 compact=4697397672 verify_ms=3609.159078
+identity 7531505 26419731 551082 differences 0
+identity 7187435 25687451 652067 differences 0
+initial_locations 1 0 53
+initial_locations 0 0 48
+initial_locations 3 1 91
+roundtrip rank=1 part=7 births=11285062 ends=11708544 polar=1029302 full=3401359760 compact=2135033216 verify_ms=1631.781336
+roundtrip rank=0 part=7 births=11338329 ends=11772647 polar=1037662 full=3418687176 compact=2145901864 verify_ms=1615.512198
+roundtrip rank=3 part=6 births=25211910 ends=26019953 polar=2278226 full=7579083552 compact=4758312304 verify_ms=3601.119317
+identity 7240949 26019953 616666 differences 0
+ancestry 2 children 11507434 birth_bytes 1749129968 end_bytes 1718854416 hits 3563056
+initial_locations 3 0 56
+initial_locations 2 1 39
+roundtrip rank=3 part=7 births=11370141 ends=11816738 polar=1042044 full=3429871704 compact=2152842760 verify_ms=1711.840812
+roundtrip rank=2 part=7 births=11507434 ends=11936489 polar=1061350 full=3467984384 compact=2177164656 verify_ms=1669.139415
+identity 3563056 11936489 286441 differences 0
+ancestry 1 children 11285062 birth_bytes 1715329424 end_bytes 1686030336 hits 3369231
+ancestry 0 children 11338329 birth_bytes 1723426008 end_bytes 1695261168 hits 3404751
+initial_locations 1 1 53
+initial_locations 0 1 48
+roundtrip rank=1 part=7 births=11285062 ends=11708544 polar=1029302 full=3401359760 compact=2135033216 verify_ms=1610.996575
+identity 3369231 11708544 304717 differences 0
+roundtrip rank=0 part=7 births=11338329 ends=11772647 polar=1037662 full=3418687176 compact=2145901864 verify_ms=1594.826536
+identity 3404751 11772647 272138 differences 0
+ancestry 3 children 11370141 birth_bytes 1728261432 end_bytes 1701610272 hits 3452434
+initial_locations 3 1 56
+roundtrip rank=3 part=7 births=11370141 ends=11816738 polar=1042044 full=3429871704 compact=2152842760 verify_ms=1573.861850
+identity 3452434 11816738 284139 differences 0
+photon_map rank=0 mode=2 placements=29574 frames=32 directed=50496 bytes=1895808
+placement_cache card=0 requested=5205024 granted=5242880
+launch_shape program=64 kind=2 blocks=648 threads=96 active=6
+launch_shape program=64 kind=2 blocks=648 threads=96 active=2
+photon_kernel mode=2 blocks=432 registers=122 local=144
+placement_cache card=0 requested=5205024 granted=5242880
+launch_shape program=64 kind=2 blocks=648 threads=96 active=6
+launch_shape program=64 kind=2 blocks=648 threads=96 active=2
+photon_kernel mode=2 blocks=432 registers=122 local=144
+photon_map rank=1 mode=2 placements=29574 frames=32 directed=50496 bytes=1895808
+placement_cache card=1 requested=5205024 granted=5242880
+photon_kernel mode=2 blocks=432 registers=122 local=144
+placement_cache card=1 requested=5205024 granted=5242880
+photon_kernel mode=2 blocks=432 registers=122 local=144
+photon_map rank=2 mode=2 placements=29574 frames=32 directed=50496 bytes=1895808
+placement_cache card=2 requested=5205024 granted=5242880
+photon_kernel mode=2 blocks=432 registers=122 local=144
+placement_cache card=2 requested=5205024 granted=5242880
+photon_kernel mode=2 blocks=432 registers=122 local=144
+photon_map rank=3 mode=2 placements=29574 frames=32 directed=50496 bytes=1895808
+placement_cache card=3 requested=5205024 granted=5242880
+photon_kernel mode=2 blocks=432 registers=122 local=144
+placement_cache card=3 requested=5205024 granted=5242880
+photon_kernel mode=2 blocks=432 registers=122 local=144
+identity 7041872 26035219 607137 differences 0
+identity 7402508 26390478 594913 differences 0
+identity 7278450 26161948 573104 differences 0
+identity 7246037 25831192 655539 differences 0
+roundtrip rank=1 part=0 births=25468507 ends=26390478 polar=2306462 full=7671441896 compact=4815318056 verify_ms=2869.549686
+roundtrip rank=0 part=0 births=25314630 ends=26161948 polar=2297708 full=7615144272 compact=4780822352 verify_ms=2822.706380
+roundtrip rank=2 part=0 births=25252885 ends=26035219 polar=2273690 full=7587510056 compact=4763686120 verify_ms=2968.924197
+roundtrip rank=3 part=0 births=25028914 ends=25831192 polar=2270638 full=7524086576 compact=4723997728 verify_ms=3027.404153
+ancestry 0 children 25314630 birth_bytes 3847823760 end_bytes 3767320512 hits 7278450
+ancestry 3 children 25028914 birth_bytes 3804394928 end_bytes 3719691648 hits 7246037
+ancestry 2 children 25252885 birth_bytes 3838438520 end_bytes 3749071536 hits 7041872
+identity 7278450 26161948 573104 differences 0
+photon_verified rank=0 part=0 mode=2 flights=29114510 planes=173880863
+columns_verified rank=0 part=0 slot=0 contributions=7278450 cells=801113 original=795412224 columns=497865320
+ancestry 1 children 25468507 birth_bytes 3871213064 end_bytes 3800228832 hits 7402508
+identity 7246037 25831192 655539 differences 0
+photon_verified rank=3 part=0 mode=2 flights=28707774 planes=171458329
+columns_verified rank=3 part=0 slot=0 contributions=7246037 cells=848578 original=794319592 columns=497689488
+identity 7041872 26035219 607137 differences 0
+photon_verified rank=2 part=0 mode=2 flights=29260356 planes=166083098
+columns_verified rank=2 part=0 slot=0 contributions=7041872 cells=803484 original=770921920 columns=482819168
+identity 7402508 26390478 594913 differences 0
+photon_verified rank=1 part=0 mode=2 flights=29288838 planes=175511512
+columns_verified rank=1 part=0 slot=0 contributions=7402508 cells=858015 original=811045552 columns=508081112
+roundtrip rank=0 part=1 births=25188088 ends=26046734 polar=2265980 full=7579319072 compact=4757683392 verify_ms=2942.712681
+roundtrip rank=3 part=1 births=25122416 ends=25921046 polar=2281684 full=7551237856 compact=4741175360 verify_ms=3014.476794
+roundtrip rank=2 part=1 births=25158952 ends=26001975 polar=2249934 full=7568445104 compact=4750687424 verify_ms=3552.907565
+roundtrip rank=1 part=1 births=25156705 ends=25935798 polar=2257526 full=7558574072 compact=4745341784 verify_ms=2536.855300
+ancestry 0 children 25188088 birth_bytes 3828589376 end_bytes 3750729696 hits 7105313
+identity 7105313 26046734 616099 differences 0
+photon_verified rank=0 part=1 mode=2 flights=29214089 planes=167434208
+columns_verified rank=0 part=1 slot=1 contributions=7105313 cells=812585 original=777956632 columns=487243432
+ancestry 1 children 25156705 birth_bytes 3823819160 end_bytes 3734754912 hits 7038626
+ancestry 3 children 25122416 birth_bytes 3818607232 end_bytes 3732630624 hits 7273369
+ancestry 2 children 25158952 birth_bytes 3824160704 end_bytes 3744284400 hits 6992545
+identity 7038626 25935798 626452 differences 0
+photon_verified rank=1 part=1 mode=2 flights=29182730 planes=166058601
+columns_verified rank=1 part=1 slot=1 contributions=7038626 cells=805591 original=770685472 columns=482695704
+identity 7273369 25921046 614417 differences 0
+photon_verified rank=3 part=1 mode=2 flights=28729730 planes=170795649
+columns_verified rank=3 part=1 slot=1 contributions=7273369 cells=807295 original=795180536 columns=497787416
+identity 7270304 26036137 577664 differences 0
+identity 6992545 26001975 665498 differences 0
+photon_verified rank=2 part=1 mode=2 flights=29322924 planes=164916425
+columns_verified rank=2 part=1 slot=1 contributions=6992545 cells=831032 original=767114216 columns=480764160
+identity 7503771 26473723 581386 differences 0
+identity 7308398 25588781 553238 differences 0
+roundtrip rank=0 part=2 births=25156228 ends=26036137 polar=2284232 full=7572950384 compact=4753960240 verify_ms=2431.239522
+identity 7080788 25864026 670082 differences 0
+roundtrip rank=1 part=2 births=25559872 ends=26473723 polar=2325112 full=7697316656 compact=4831927216 verify_ms=2715.021243
+roundtrip rank=3 part=2 births=24755091 ends=25588781 polar=2269332 full=7447558296 compact=4676095912 verify_ms=2425.764269
+roundtrip rank=2 part=2 births=25050437 ends=25864026 polar=2251916 full=7532086168 compact=4728413512 verify_ms=2467.261455
+ancestry 0 children 25156228 birth_bytes 3823746656 end_bytes 3749203728 hits 7270304
+ancestry 3 children 24755091 birth_bytes 3762773832 end_bytes 3684784464 hits 7308398
+ancestry 1 children 25559872 birth_bytes 3885100544 end_bytes 3812216112 hits 7503771
+identity 7308398 25588781 553238 differences 0
+photon_verified rank=3 part=2 mode=2 flights=28129028 planes=171681198
+columns_verified rank=3 part=2 slot=0 contributions=7308398 cells=801376 original=798539440 columns=499792512
+ancestry 2 children 25050437 birth_bytes 3807666424 end_bytes 3724419744 hits 7080788
+identity 7270304 26036137 577664 differences 0
+photon_verified rank=0 part=2 mode=2 flights=28959288 planes=173871961
+columns_verified rank=0 part=2 slot=0 contributions=7270304 cells=835039 original=796193488 columns=498701016
+identity 7503771 26473723 581386 differences 0
+photon_verified rank=1 part=2 mode=2 flights=29189775 planes=174922002
+columns_verified rank=1 part=2 slot=0 contributions=7503771 cells=854556 original=821410872 columns=514423584
+identity 7080788 25864026 670082 differences 0
+photon_verified rank=2 part=2 mode=2 flights=28984257 planes=165451578
+columns_verified rank=2 part=2 slot=0 contributions=7080788 cells=838013 original=776626576 columns=486690952
+roundtrip rank=0 part=3 births=24763638 ends=25563068 polar=2207144 full=7445154768 compact=4673435248 verify_ms=2383.211869
+roundtrip rank=3 part=3 births=25551470 ends=26434852 polar=2339852 full=7690442128 compact=4828297488 verify_ms=2885.538369
+roundtrip rank=1 part=3 births=25305661 ends=26256029 polar=2303594 full=7627328648 compact=4787557320 verify_ms=2976.517685
+roundtrip rank=2 part=3 births=25290462 ends=26156286 polar=2286358 full=7610655408 compact=4777583520 verify_ms=2480.034212
+ancestry 0 children 24763638 birth_bytes 3764072976 end_bytes 3681081792 hits 6843230
+identity 6843230 25563068 685816 differences 0
+photon_verified rank=0 part=3 mode=2 flights=28979007 planes=161372388
+columns_verified rank=0 part=3 slot=1 contributions=6843230 cells=813153 original=750727264 columns=470492840
+ancestry 2 children 25290462 birth_bytes 3844150224 end_bytes 3766505184 hits 7249025
+ancestry 3 children 25551470 birth_bytes 3883823440 end_bytes 3806618688 hits 7658299
+identity 7249025 26156286 598615 differences 0
+photon_verified rank=2 part=3 mode=2 flights=29197338 planes=171456621
+columns_verified rank=2 part=3 slot=1 contributions=7249025 cells=819084 original=793214632 columns=496700960
+ancestry 1 children 25305661 birth_bytes 3846460472 end_bytes 3780868176 hits 7493685
+identity 6728127 25973365 655602 differences 0
+identity 7658299 26434852 611331 differences 0
+photon_verified rank=3 part=3 mode=2 flights=28880155 planes=180543067
+columns_verified rank=3 part=3 slot=1 contributions=7658299 cells=878743 original=838642760 columns=525280856
+identity 7493685 26256029 592592 differences 0
+photon_verified rank=1 part=3 mode=2 flights=28962038 planes=176976975
+columns_verified rank=1 part=3 slot=1 contributions=7493685 cells=883114 original=821732712 columns=514920400
+identity 6951249 25535971 622076 differences 0
+identity 7338995 26248576 571309 differences 0
+roundtrip rank=0 part=4 births=25236650 ends=25973365 polar=2237140 full=7576135360 compact=4756172160 verify_ms=2422.202437
+identity 7563321 26311176 578986 differences 0
+roundtrip rank=2 part=4 births=24688424 ends=25535971 polar=2207492 full=7429820272 compact=4663453584 verify_ms=2538.603703
+roundtrip rank=3 part=4 births=25367220 ends=26248576 polar=2300796 full=7635612384 compact=4793296064 verify_ms=2438.876360
+roundtrip rank=1 part=4 births=25429315 ends=26311176 polar=2328778 full=7654065224 compact=4805433512 verify_ms=4272.181435
+ancestry 0 children 25236650 birth_bytes 3835970800 end_bytes 3740164560 hits 6728127
+identity 6728127 25973365 655602 differences 0
+photon_verified rank=0 part=4 mode=2 flights=29728230 planes=161285378
+columns_verified rank=0 part=4 slot=0 contributions=6728127 cells=775650 original=736956408 columns=461626128
+ancestry 2 children 24688424 birth_bytes 3752640448 end_bytes 3677179824 hits 6951249
+ancestry 3 children 25367220 birth_bytes 3855817440 end_bytes 3779794944 hits 7338995
+identity 6951249 25535971 622076 differences 0
+photon_verified rank=2 part=4 mode=2 flights=28676692 planes=165299850
+columns_verified rank=2 part=4 slot=0 contributions=6951249 cells=808253 original=761726040 columns=477210056
+identity 7338995 26248576 571309 differences 0
+photon_verified rank=3 part=4 mode=2 flights=29166386 planes=174664608
+columns_verified rank=3 part=4 slot=0 contributions=7338995 cells=853405 original=804218920 columns=503831880
+roundtrip rank=0 part=5 births=25465116 ends=26291576 polar=2310100 full=7656684576 compact=4807140544 verify_ms=2492.028771
+ancestry 1 children 25429315 birth_bytes 3865255880 end_bytes 3788809344 hits 7563321
+roundtrip rank=2 part=5 births=24826495 ends=25639703 polar=2250938 full=7465744472 compact=4687154232 verify_ms=2793.607781
+identity 7563321 26311176 578986 differences 0
+photon_verified rank=1 part=4 mode=2 flights=28901435 planes=178112646
+columns_verified rank=1 part=4 slot=0 contributions=7563321 cells=841776 original=826990632 columns=517723584
+roundtrip rank=3 part=5 births=25208009 ends=26004334 polar=2279590 full=7576241464 compact=4756689816 verify_ms=2452.990374
+roundtrip rank=1 part=5 births=25249887 ends=26038989 polar=2273704 full=7587597240 compact=4763676264 verify_ms=3363.594980
+ancestry 0 children 25465116 birth_bytes 3870697632 end_bytes 3785986944 hits 7324087
+ancestry 2 children 24826495 birth_bytes 3773627240 end_bytes 3692117232 hits 7169021
+identity 7324087 26291576 559500 differences 0
+photon_verified rank=0 part=5 mode=2 flights=29224468 planes=173411236
+columns_verified rank=0 part=5 slot=1 contributions=7324087 cells=789478 original=799599992 columns=500320688
+ancestry 3 children 25208009 birth_bytes 3831617368 end_bytes 3744624096 hits 7163110
+identity 7169021 25639703 631493 differences 0
+photon_verified rank=2 part=5 mode=2 flights=28478476 planes=167021786
+columns_verified rank=2 part=5 slot=1 contributions=7169021 cells=819245 original=784901944 columns=491587144
+identity 7163110 26004334 650049 differences 0
+photon_verified rank=3 part=5 mode=2 flights=29026354 planes=168860888
+columns_verified rank=3 part=5 slot=1 contributions=7163110 cells=837502 original=785163536 columns=491939120
+identity 7187435 25687451 652067 differences 0
+identity 7255319 25533483 680401 differences 0
+identity 7240949 26019953 616666 differences 0
+ancestry 1 children 25249887 birth_bytes 3837982824 end_bytes 3749614416 hits 7081229
+roundtrip rank=2 part=6 births=24837807 ends=25533483 polar=2261848 full=7452168216 compact=4680094920 verify_ms=2419.445573
+roundtrip rank=0 part=6 births=24887269 ends=25687451 polar=2255234 full=7481857832 compact=4697397672 verify_ms=4308.687169
+identity 7081229 26038989 639021 differences 0
+photon_verified rank=1 part=5 mode=2 flights=29243275 planes=166360902
+columns_verified rank=1 part=5 slot=1 contributions=7081229 cells=812509 original=775448248 columns=485699016
+roundtrip rank=3 part=6 births=25211910 ends=26019953 polar=2278226 full=7579083552 compact=4758312304 verify_ms=2774.138030
+identity 7531505 26419731 551082 differences 0
+roundtrip rank=1 part=6 births=25464792 ends=26419731 polar=2326628 full=7675089648 compact=4817755920 verify_ms=2623.726202
+ancestry 3 children 25211910 birth_bytes 3832210320 end_bytes 3746873232 hits 7240949
+ancestry 2 children 24837807 birth_bytes 3775346664 end_bytes 3676821552 hits 7255319
+ancestry 0 children 24887269 birth_bytes 3782864888 end_bytes 3698992944 hits 7187435
+identity 7240949 26019953 616666 differences 0
+photon_verified rank=3 part=6 mode=2 flights=28953570 planes=172386517
+columns_verified rank=3 part=6 slot=0 contributions=7240949 cells=809829 original=791930488 columns=495813896
+identity 7255319 25533483 680401 differences 0
+photon_verified rank=2 part=6 mode=2 flights=28184058 planes=174268368
+columns_verified rank=2 part=6 slot=0 contributions=7255319 cells=826959 original=794247208 columns=497418776
+identity 7187435 25687451 652067 differences 0
+photon_verified rank=0 part=6 mode=2 flights=28576225 planes=170062969
+columns_verified rank=0 part=6 slot=0 contributions=7187435 cells=832911 original=787472968 columns=493312280
+roundtrip rank=3 part=7 births=11370141 ends=11816738 polar=1042044 full=3429871704 compact=2152842760 verify_ms=1236.254012
+roundtrip rank=2 part=7 births=11507434 ends=11936489 polar=1061350 full=3467984384 compact=2177164656 verify_ms=1821.489414
+roundtrip rank=0 part=7 births=11338329 ends=11772647 polar=1037662 full=3418687176 compact=2145901864 verify_ms=1048.731369
+ancestry 1 children 25464792 birth_bytes 3870648384 end_bytes 3804441264 hits 7531505
+identity 7531505 26419731 551082 differences 0
+photon_verified rank=1 part=6 mode=2 flights=29085456 planes=178847720
+columns_verified rank=1 part=6 slot=0 contributions=7531505 cells=850598 original=824105224 columns=516040240
+ancestry 3 children 11370141 birth_bytes 1728261432 end_bytes 1701610272 hits 3452434
+roundtrip rank=1 part=7 births=11285062 ends=11708544 polar=1029302 full=3401359760 compact=2135033216 verify_ms=1104.748071
+identity 3452434 11816738 284139 differences 0
+photon_verified rank=3 part=7 mode=2 flights=12893430 planes=81899863
+columns_verified rank=3 part=7 slot=1 contributions=3452434 cells=428939 original=379642208 columns=238113336
+ancestry 0 children 11338329 birth_bytes 1723426008 end_bytes 1695261168 hits 3404751
+identity 3404751 11772647 272138 differences 0
+photon_verified rank=0 part=7 mode=2 flights=12857592 planes=80039310
+columns_verified rank=0 part=7 slot=1 contributions=3404751 cells=419014 original=374206776 columns=234664624
+ancestry 2 children 11507434 birth_bytes 1749129968 end_bytes 1718854416 hits 3563056
+identity 3563056 11936489 286441 differences 0
+photon_verified rank=2 part=7 mode=2 flights=12871171 planes=84354629
+columns_verified rank=2 part=7 slot=1 contributions=3563056 cells=442404 original=391793216 columns=245731744
+ancestry 1 children 11285062 birth_bytes 1715329424 end_bytes 1686030336 hits 3369231
+identity 3369231 11708544 304717 differences 0
+photon_verified rank=1 part=7 mode=2 flights=12857153 planes=79617528
+columns_verified rank=1 part=7 slot=1 contributions=3369231 cells=414840 original=370312344 columns=232224384
+fresh_verified rank=0 groups=8
+fresh_verified rank=1 groups=8
+fresh_verified rank=2 groups=8
+fresh_verified rank=3 groups=8
+refill 1 trial -1 ms 9.6493
+refill 1 trial 0 ms 9.6322
+refill 1 trial 1 ms 9.6409
+refill 1 trial 2 ms 9.62296
+refill 1 trial 3 ms 9.63302
+refill 1 trial 4 ms 9.62391
+refill 4 trial -1 ms 9.5003
+refill 4 trial 0 ms 9.49245
+refill 4 trial 1 ms 9.49178
+refill 4 trial 2 ms 9.48966
+refill 4 trial 3 ms 9.49204
+refill 4 trial 4 ms 9.4916
+wide_groups parts=8 pinned=153596249056 peak_kib=172957456
