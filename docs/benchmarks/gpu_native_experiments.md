@@ -4614,3 +4614,22 @@ use, require bit identity against all 16 original CPU events
 in job 63119462. I predict identical CPU output if the master
 has the list at detector construction. Keep the original
 regional performance prediction and all six regions.
+
+## Matched hardware series
+
+Job 63119219 passed the independent comparisons in all twenty
+groups. The median of five fresh passes was 9.735 ms/event.
+Measure its control, compact map alone and map with lane refill
+in a single regular allocation. Use the same binary and
+five measured trials for each. Retain the large-bank input
+and receipt checks from job 63115107. I predict the compact
+map and refill improve the fresh clock by 2% to 5% relative
+to the ordinary columnar control. Test the certified charged
+rate interval on the same hardware.
+
+Run another series for the cooperative retry. Compare both
+grid schedules against its own graph control with the same
+compiled samplers. I expect both grids to exceed 11 ms/event.
+Also measure the isolated charged launch bound and energy
+transition builds, each against its internal control. An
+incomplete or differing program has no score.
