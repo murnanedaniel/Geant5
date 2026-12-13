@@ -89,6 +89,7 @@ groups=[
     ('07d373d4','corrected warp queue','63110093'),
     ('22a29315','larger banks and long stream','63110285'),
     ('fede5390','placement cache priority','63110522'),
+    ('363c20da','host transfer wait and output comparison','63110886 63110889'),
 ]
 
 def run(*args):

@@ -5,6 +5,15 @@ from pathlib import Path
 import statistics
 import sys
 
+long_trials={'banks32','overlap32','lean32','coalesced32','only32'}
+
+
+def units_per_card(folder):
+    # A resident experiment alternates output buffers but keeps one
+    # physical input group per card. Count it once in coverage totals.
+    return 1 if folder.name in long_trials or folder.name=='resident' else 2
+
+
 def table(p):
     with p.open() as f:
         return list(csv.DictReader(f))
@@ -15,10 +24,10 @@ def calculate(folder):
     cases={(1,1),(1,5),(0,5)}
     def key(row):
         return tuple(int(row[x]) for x in ('hits','passes','rep'))
-    if folder.name in ('banks32','overlap32','lean32','coalesced32','only32'):
+    if folder.name in long_trials:
         cases.add((1,20))
     assert len(groups)==6*len(cases) and {key(g) for g in groups}=={(x,y,j) for x,y in cases for j in range(-1,5)}
-    units=1 if folder.name in ('resident','banks32','overlap32','lean32','coalesced32','only32') else 2
+    units=units_per_card(folder)
     assert len(banks)==6*4*units*sum(n for _,n in cases)
     identifiers={}
     scored={}

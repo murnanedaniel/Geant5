@@ -2664,3 +2664,25 @@ I predict at least 5% less process CPU time and an event-loop
 clock within 10% of the default policy. This can isolate some
 active waiting, but the runtime can still wait inside the copy
 calls, and workers can wait for other resources.
+
+## Placement cache result
+
+Job 63110522 requested 5,205,024 bytes of persisting L2 per
+device. CUDA granted 5 MiB on each of four A100s. The captured
+graph attributes matched the request and both configurations
+passed 40 checks of keyed outputs. The five-pass median improved
+by 0.80%. With the original branches, the time between the
+longest compute stream and overall delivery was already small.
+
+| Job 63110522, ms/event | Default | Placement priority |
+| :--- | ---: | ---: |
+| One pass | 11.888 | 11.725 |
+| Five passes | 10.426 | 10.342 |
+| Five passes without hits | 10.180 | 10.123 |
+| Longest upload, graph and sort sum | 10.190 | 10.131 |
+| Additional time through delivery | 0.236 | 0.209 |
+
+The last two rows are medians from the five-pass trials with
+hits. The executable `build-63109899-persist/replay` in the Astra
+directory has SHA256
+`f436884eea81366f5ffb30b8fbbcbea2f4d1386125fbd4d86774626a3c55dba2`.

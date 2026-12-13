@@ -5,7 +5,7 @@ import json
 import statistics
 import sys
 
-from continuous_summary import calculate,table
+from continuous_summary import calculate,table,units_per_card
 from resources import hardware
 
 
@@ -26,7 +26,7 @@ def explain(directory,build):
             by_rank=[]
             for rank in range(4):
                 rows=[r for r in banks if keep(r) and int(r['rank'])==rank]
-                assert len(rows)==passes*(1 if directory.name in ('resident','banks32','overlap32','lean32','coalesced32','only32') else 2)
+                assert len(rows)==passes*units_per_card(directory)
                 times={k:sum(float(r[k]) for r in rows)/n for k in ('upload','compute','sort','copy')}
                 times['serial']=times['upload']+times['compute']+times['sort']
                 by_rank.append(times)
