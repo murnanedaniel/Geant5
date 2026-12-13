@@ -42,6 +42,7 @@ n=0
 journal_control=""
 journal_checked=""
 route_checked=""
+branch_checked=""
 for record in "$@"; do
   IFS=: read -r name build option <<< "$record"
   export G5_BANK_CASE="$name"
@@ -60,6 +61,14 @@ for record in "$@"; do
       threshold=${option#stage}
       [[ $threshold =~ ^-?[0-9]+$ ]] || exit 1
       export G5_LIVE_TUNING="G5_ASYNC_SERVICE=1 G5_ASYNC_LOG=1 G5_STAGEOUT_ROOTS=$threshold" ;;
+    markcheckasync|markasync)
+      [[ $parent == *-marked && -n $journal_control ]] || exit 2
+      if [[ $option == markcheckasync ]]; then
+        [[ $build == *-gpumarkcheck ]] || exit 2
+      else
+        [[ $build == *-gpumark && -n $branch_checked ]] || exit 2
+      fi
+      export G5_LIVE_TUNING="G5_ASYNC_SERVICE=1 G5_ASYNC_LOG=1 G5_MARK_BRANCHES=1" ;;
     cellcheckasync|cellasync)
       [[ $build == "$parent" && $build == *-hitroute && -n $journal_control ]] || exit 2
       mode=check
@@ -86,7 +95,7 @@ for record in "$@"; do
   srun -N1 -n1 -c128 --gpus=4 --cpu-bind=none bash "$root/driver.sh" 63107126 "$build" "$action" "$threads" 73001 43101 || code=$?
   echo "$code" > "$label/exit_code"
   if (( code )); then
-    if [[ $option == shadowasync || $option == cellcheckasync ]]; then exit 1; fi
+    if [[ $option == shadowasync || $option == cellcheckasync || $option == markcheckasync ]]; then exit 1; fi
     rc=1; continue
   fi
   for file in "$label"/native/w?.log; do
@@ -97,9 +106,20 @@ for record in "$@"; do
     if [[ $option == stage* && $option != stage0 ]]; then grep -q 'G5_STAGEOUT key=' "$file"; fi
     if [[ $option == shadowasync ]]; then grep -q 'G5_JOURNAL mode=2 ' "$file"; fi
     if [[ $option == deltaasync ]]; then grep -q 'G5_JOURNAL mode=1 ' "$file"; fi
+    if [[ $parent == *-marked ]]; then
+      mark=1
+      if [[ $option == async ]]; then mark=0; fi
+      test "$(grep -c "G5_BRANCH_TAGS active=$mark bytes=192" "$file")" = 2
+    fi
     if [[ $option == *async || $option == stage* ]]; then grep -q 'G5_ASYNC_SERVICE enabled=1' "$file"; fi
   done
   if [[ $option == async && $n == 1 ]]; then journal_control=$label; fi
+  if [[ $option == markcheckasync ]]; then
+    python3 -B bench/gpu/native/closed_check.py "$journal_control" "$label" > "$label/branches.json"
+    branch_checked=$label
+  elif [[ $option == markasync ]]; then
+    python3 -B bench/gpu/native/closed_check.py "$journal_control" "$label" "$branch_checked" > "$label/branches.json"
+  fi
   if [[ $option == cellcheckasync || $option == cellasync ]]; then
     if [[ $option == cellcheckasync ]]; then
       python3 -B bench/gpu/native/route_check.py "$journal_control" "$label" > "$label/route.json"

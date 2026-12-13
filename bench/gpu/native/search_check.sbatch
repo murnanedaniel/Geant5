@@ -22,7 +22,7 @@ sha256sum "$root/$control"/external/w00*/edm4hep.root > "$O/external.sha256"
 rc=0
 checked_closed=""
 checked_route=""
-if [[ ${records[0]} == *-hitroute:async ]]; then
+if [[ ${records[0]} == *-hitroute:async || ${records[0]} == *-marked:async ]]; then
   test "$(cat "$root/threads")" = 16
   prior=63114921/path
   python3 -B bench/gpu/native/search_check.py "$A/p3-paired-$prior" "$root/$control" > "$O/original.json"
@@ -47,10 +47,10 @@ for record in "${records[@]:1}"; do
       python3 -B bench/gpu/native/route_check.py "$root/$control" "$root/$name" "$checked_route" > "$O/$name/route.json" || ok=1
     fi
   fi
-  if [[ $record == *-closedshadow:async ]]; then
+  if [[ $record == *-closedshadow:async || $record == *-gpumarkcheck:markcheckasync ]]; then
     python3 -B bench/gpu/native/closed_check.py "$root/$control" "$root/$name" > "$O/$name/closed.json" || ok=1
     if ((ok==0)); then checked_closed=$name; fi
-  elif [[ $record == *-closed:async ]]; then
+  elif [[ $record == *-closed:async || $record == *-gpumark:markasync ]]; then
     if [[ -z ${checked_closed:-} ]]; then
       ok=1
     else
