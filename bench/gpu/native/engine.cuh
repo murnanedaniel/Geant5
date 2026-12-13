@@ -439,6 +439,9 @@ template<bool Retry> __global__ void rays(Device d) {
   int n=Retry ? w.sizes[bins] : photons;
   if (d.c->failed) return;
   int search=0;
+#ifdef G5_REUSE
+  search=d.search;
+#endif
 #ifdef G5_EDGE
   if constexpr (Retry) {
     if (defer(d,photons,n)) {

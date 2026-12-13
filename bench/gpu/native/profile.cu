@@ -78,7 +78,10 @@ void profile(fs::path root,fs::path input,fs::path active,int rank) {
   d.leaf=1;
   d.paused=allocate<Stop>(32768);
   d.partial=allocate<Energy>(tallySize);
-#ifdef G5_STAGE
+#ifdef G5_REUSE
+  d.db.optical=rank;
+  d.threshold=131072;
+#elif defined(G5_STAGE)
   d.planes=rank&1;
   d.boundaries=rank>=2 ? allocate<Crossing>(slots) : nullptr;
   d.threshold=131072;

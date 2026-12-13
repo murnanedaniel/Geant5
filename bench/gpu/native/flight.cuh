@@ -9,6 +9,9 @@ namespace odd {
 struct Tables {
   Models model;
   Navigator nav;
+#ifdef G5_REUSE
+  int optical;
+#endif
 };
 struct Stop {
   Vec pos;
@@ -52,6 +55,10 @@ __device__ inline double rate(const GammaTables& t,int medium,double energy) {
   return k ? result : t.photoRate(mat,energy)+result;
 }
 
+#ifdef G5_REUSE
+#include "reuse.cuh"
+#endif
+
 template<bool Validate,bool FastOnly=false>
 __device__ inline Stop fly(const Tables& db,Ray ray,int* errors,double residual=-1,int search=0,const Stop* previous=nullptr) {
   auto rng=stream(ray,0);
@@ -60,6 +67,10 @@ __device__ inline Stop fly(const Tables& db,Ray ray,int* errors,double residual=
   Stop s{ray.pos,ray.time,0,0,ray.placement,0,0,0};
   if (s.id<0) { s.process=hostFlight; return s; }
   int zeros=0;
+#ifdef G5_REUSE
+  Opacity opacity{};
+  if (db.optical&1) opacity.interval.set(db.model.photon,ray.energy);
+#endif
 #ifdef G5_RESUME
   if (previous) {
     s=*previous;
@@ -100,7 +111,13 @@ __device__ inline Stop fly(const Tables& db,Ray ray,int* errors,double residual=
     if (face.destination==askHost) { s.process=hostFlight; break; }
     const auto& t=db.model.photon;
     int mc=db.nav.geo.nodes[s.id].couple;
+#ifdef G5_REUSE
+    double mu=opacity.lookup(t,mc,ray.energy,db.optical);
+    if (search==2 && __double_as_longlong(mu)!=__double_as_longlong(t.flight(mc,ray.energy,tau).opacity))
+      atomicOr(errors,16777216);
+#else
     double mu=rate(t,mc,ray.energy);
+#endif
     if constexpr (Validate) {
       double reference=t.flight(mc,ray.energy,tau).opacity;
       if (mu!=reference) atomicAdd(errors+1,1);
@@ -207,6 +224,9 @@ template<int K=0> void finishAll(Models m,const Ray* in,Work work,int n,Outcome*
 
 inline Tables init(const fs::path& root) {
   auto path=root/"geo-63090933/geometry.bin";
+#ifdef G5_REUSE
+  verifyGrid(path);
+#endif
   auto model=importModels(root/"cpu-63085096",path,root/"align-63089643.out");
   std::ifstream f(path,std::ios::binary);
   auto h=take<Header>(f,1)[0];
