@@ -63,10 +63,17 @@ struct ReturnState {
   int shell,atom;
   double binding;
 };
+#ifdef G5_TILE
+#include "tile.inc"
+#endif
 struct Queue {
   Start* charged;
   Particle* photon;
   int2* offsets;
+#ifdef G5_TILE
+  Tile tile{};
+  __device__ Start read(int i) const { return tile.base ? tile.get(i) : charged[i]; }
+#endif
 };
 #ifdef G5_LINEAGE
 struct Origin {
@@ -212,8 +219,16 @@ __device__ inline void send(Device& d,int which,const Particle& p,unsigned zero=
     int g=kind(p,d.db.nav.geo);
 #endif
     if (g>=groups) { fail(d.c,8); return; }
+#ifdef G5_TILE
+    int ordinal=q.tile.base ? ordinalFor(n.group,g) : atomicAdd(n.group+g,1);
+#else
     int ordinal=atomicAdd(n.group+g,1);
+#endif
     q.offsets[k]=make_int2(g,ordinal);
+#ifdef G5_TILE
+    if (q.tile.base) q.tile.put(k,{p,zero});
+    else
+#endif
     q.charged[k]={p,zero};
   }
 }
@@ -467,7 +482,16 @@ __global__ void boundaries(Device d) {
   if (d.c->failed) return;
   ChargedNavigator nav{d.db.nav,d.leaf,&d.c->failed,d.planes,nullptr};
   for (int i=blockIdx.x*blockDim.x+threadIdx.x;i<d.c->n[j].charged;i+=blockDim.x*gridDim.x) {
+#ifdef G5_TILE
+    const auto& q=d.q[j];
+    if (q.tile.base) {
+      auto t=q.offsets[i];
+      d.perm[d.start[t.x]+t.y]=i;
+    }
+    auto p=q.read(i).particle;
+#else
     const auto& p=d.q[j].charged[i].particle;
+#endif
     if (!p.atRest) d.boundaries[i]=nav.next(p.placement,p.position,p.direction);
   }
 }
@@ -489,7 +513,11 @@ template<int Band=-1> __global__ void charges(Device d) {
   }
 #endif
   for (int i=first+blockIdx.x*blockDim.x+threadIdx.x;i<last;i+=blockDim.x*gridDim.x) {
+#ifdef G5_TILE
+    auto t=d.q[j].read(d.perm[i]);
+#else
     auto& t=d.q[j].charged[d.perm[i]];
+#endif
     auto p=t.particle;
     unsigned zeros=t.zero;
     int limit=d.mode==0 ? 1 : d.mode==1 ? (d.c->n[j].charged<8192 ? 16 : 1) :
@@ -657,6 +685,11 @@ inline cudaGraphExec_t graph(Device d,cudaStream_t stream) {
   body=params.conditional.phGraph_out[0];
   check(cudaStreamBeginCaptureToGraph(stream,body,nullptr,nullptr,0,cudaStreamCaptureModeGlobal));
   beginWave<<<1,groups,0,stream>>>(d);
+#ifdef G5_TILE
+  if (d.q[0].tile.base) {
+    require(d.boundaries && d.append && d.q[1].tile.base,"tile graph setup");
+  } else
+#endif
   scatter<<<d.mode==5 ? 128 : 512,128,0,stream>>>(d);
 #ifdef G5_STAGE
   if (d.boundaries) boundaries<<<768,128,0,stream>>>(d);

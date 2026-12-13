@@ -113,6 +113,10 @@ struct Runner {
     d.mode=8;
     d.depth=d.tail=1;
     exec[0]=graph(d,stream);
+#ifdef G5_TILE
+    if (std::getenv("G5_TILED"))
+      for (auto& q:d.q) q.tile.base=allocate<uint4>(18*slots);
+#endif
 #ifdef G5_WIRE
     if (std::getenv("G5_ENCODE")) d.wire=allocateWire();
 #endif
@@ -165,7 +169,11 @@ struct Runner {
     check(cudaMemcpyAsync(start,source,n*sizeof(Particle),cudaMemcpyHostToDevice,stream));
     clock.mark(1,stream);
 #ifdef G5_OFFSET
-    seed<<<(n+127)/128,128,0,stream>>>(d,start,n,eventBase(part));
+    auto active=d;
+#ifdef G5_TILE
+    if (!mode) for (auto& q:active.q) q.tile.base=nullptr;
+#endif
+    seed<<<(n+127)/128,128,0,stream>>>(active,start,n,eventBase(part));
 #else
     seed<<<(n+127)/128,128,0,stream>>>(d,start,n);
 #endif

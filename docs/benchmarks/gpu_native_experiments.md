@@ -2055,3 +2055,21 @@ The new table from job 63109035 is
 SHA256 `1da92503a2de749c40d8bcf567fd7e8004a6651dde8ab2d27a762ecafea69f83`.
 The results directory contains the eight material checks and the
 diagnostic from job 63108925.
+
+## Transposing the charged queue within a warp
+
+In job 63108936, the control is still above the target even with
+scoring off. Adjacent lanes write large charged states with a
+stride of a whole state. Store the records in groups of 32 lanes
+and transpose the 16-byte pieces inside each group. Aggregate
+the bin reservations within each warp. Write the permutation
+during the navigation pass. Keep the same sorting keys and
+all floating point fields.
+
+I expect a 3% to 8% reduction on the five-pass clock if more
+efficient stores offset the sorted gathers. Compare linear and
+transposed layouts on the 128 events of job 63107126. Use the
+official stacking range, the same occupancy and latency limits,
+keyed record checks, full ancestry validation, warm-up and five
+repetitions as in the continuous trial. Reject the layout before
+timing if any key, hit or field changes.
