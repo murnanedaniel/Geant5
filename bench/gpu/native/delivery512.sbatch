@@ -26,7 +26,7 @@ export G5_BRANCH_MODE=2 G5_TILED=1 G5_ENCODE=1 G5_READ_EARLY=1 G5_PERSIST_NODES=
 unset G5_LEAN_RECORDS G5_RESIDENT_QUEUE
 case "${2:-base}" in
   grid0|grid1|grid2) export G5_RESIDENT_QUEUE="${2#grid}" ;;
-  base|columns|tune) ;;
+  base|columns|tune|activity) ;;
   *) exit 1 ;;
 esac
 nvidia-smi -L
@@ -37,7 +37,13 @@ echo "$rc" > exit_code
 tail -12 log
 if ((rc)); then exit "$rc"; fi
 test "$(grep -c '^fresh_verified rank=' log)" = 4
-if [[ ${2:-base} == tune ]]; then
+if [[ ${2:-base} == activity ]]; then
+  grep -q 'complete activity capture' log
+  test "$(wc -l < rates.csv)" = 3
+  test "$(wc -l < stream.csv)" = 41
+  grep -q 'charges' activity.tsv
+  sha256sum activity.tsv > activity.sha256
+elif [[ ${2:-base} == tune ]]; then
   test "$(grep -c '^compact_verified rank=' log)" = 60
   test "$(wc -l < rates.csv)" = 25
   test "$(wc -l < stream.csv)" = 481

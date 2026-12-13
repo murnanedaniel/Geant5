@@ -4086,3 +4086,18 @@ the native loop and the stock CPU node between 105 and
 fingerprint and the native output against saved events for
 the original prefix. Include the readout checks and full
 deposit audit on all events.
+
+## Where the fresh delivery time goes
+
+Collect CUDA activity records for all four cards in a complete
+fresh pass after warmup. Use the grouping, full preflight and
+timed receipt checks of job 63115107. Report overlapping
+kernels separately and assign idle intervals only after taking
+the union of all activities per device. Do not use profiled
+elapsed time as a speed result. Exclude a capture if CUPTI
+drops records or lacks the conditional graph launches.
+
+I predict charged updates and staged boundary navigation
+together account for over half the sum of kernel durations.
+I expect the final copy and host-side checks to consume less
+than 10% of the full elapsed clock.

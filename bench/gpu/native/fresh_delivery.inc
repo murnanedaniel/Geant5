@@ -98,6 +98,9 @@ void runPipe(fs::path root,fs::path input,fs::path atoms) {
 #ifdef G5_FRESH_TUNE
   std::signal(SIGSEGV,traceFailure);
 #endif
+#ifdef G5_ACTIVITY_TIMELINE
+  timeline::open();
+#endif
   FreshBank source(input);
   const auto plan=source.group();
   std::ofstream assignment("assignment.csv");
@@ -157,6 +160,10 @@ void runPipe(fs::path root,fs::path input,fs::path atoms) {
   csv<<"rank,hits,passes,rep,index,slot,latency_ms,ends,returns,births,records,cells,hash,upload,compute,sort,copy\n";
   rates<<"passes,rep,prepare_ms,wall_ms,ms_per_event\n"<<std::setprecision(13);
   for (int repeat:{1,4}) for (int rep=-1;rep<5;++rep) {
+#ifdef G5_ACTIVITY_TIMELINE
+    if (repeat!=1 || rep>0) continue;
+    if (rep==0) timeline::start();
+#endif
     double prep=0;
     std::array<std::ostringstream,4> logs;
     auto begin=Clock::now();
@@ -179,6 +186,9 @@ void runPipe(fs::path root,fs::path input,fs::path atoms) {
       for (auto& task:tasks) task.get();
     }
     double wall=ms(begin);
+#ifdef G5_ACTIVITY_TIMELINE
+    if (rep==0) timeline::finish();
+#endif
     rates<<repeat<<','<<rep<<','<<prep<<','<<wall<<','<<wall/(nEvents*repeat)<<std::endl;
     std::cout<<"delivery fresh "<<repeat<<" rep "<<rep<<" ms "<<wall/(nEvents*repeat)<<std::endl;
     for (auto& log:logs) csv<<log.str();
