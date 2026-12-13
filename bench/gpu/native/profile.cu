@@ -65,6 +65,10 @@ void profile(fs::path root,fs::path input,fs::path active,int rank) {
   auto states=bank(input,rank);
   auto* launch=upload(states);
   auto d=allocateDevice(root,active);
+#ifdef G5_EDGE
+  d.mode=8;
+  d.search=1;
+#endif
   auto* stamps=allocate<Stamp>(maxSamples);
   std::vector<Stamp> data(maxSamples);
   cudaStream_t stream;

@@ -427,3 +427,34 @@ callback path with four charged steps per thread to exceed 600 ms
 per event on four devices, and Celeritas to finish below 400 ms.
 These bank times exclude upstream transport and cannot validate
 the rejected candidate or the external control.
+
+## Irregular flight controls
+
+Job 63104334 (build 63104333) used the restored bank from job 63103922
+with four events on each device. I checked the slab extents and local
+axes against the Geant4 export for all 96 stacks. In the warm-up the
+device compared every exceptional crossing with the full search.
+None changed distance or destination. All 32 comparisons of terminal
+states, hand-backs and contributions agreed.
+
+| Job 63104334, four charged steps | Device ms/event, ideal | Wall ms/event, slowest rank |
+| :--- | ---: | ---: |
+| General search | 44.51 | 49.46 |
+| Layer pruning and point tests | 24.73 | 26.46 |
+| Also defer up to 4,096 rays | 22.05 | 23.95 |
+| Also defer up to 32,768 rays | 21.72 | 23.12 |
+
+These costs include scoring. The wall clock includes transfer to the
+host. Host processing is still outstanding at the end of that clock.
+
+### Next tests
+
+Time the stages of the four-step schedule with deferral at 32,768
+and repeat with sixteen events per device. I expect the exceptional
+queue to cost less than half the time of its unpruned counterpart
+and charged work to exceed 35% of the improved total. Test resuming
+an exceptional ray with its actual position and remaining optical
+depth. Then distribute the energy accounting across multiple counters
+and reduce once after the last wave. I predict at least a further 10%
+combined reduction in device time. Keep exact output checks, including
+the ordered contribution sums, and the total energy audit.
