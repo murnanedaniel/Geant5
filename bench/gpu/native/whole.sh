@@ -26,6 +26,12 @@ echo "$scope" > "$O/scope"
 policy=${8:-fixed}
 [[ $policy == fixed || $policy == direct || $policy == recover || $policy == sooner ]]
 echo "$policy" > "$O/policy"
+setup=${9:-default}
+writers=${10:-0}
+[[ $setup == default || $setup == ordinary || $setup == shadow || $setup == shared ]]
+[[ $writers =~ ^(0|1|2|4)$ ]]
+echo "$setup $writers" > "$O/setup"
+if [[ $setup != default ]]; then [[ $policy == fixed && $startup == normal ]] || exit 1; fi
 if [[ $target == local ]]; then
   [[ $per == 128 ]] || exit 1
   local_dir=$(mktemp -d /tmp/g5-event-output.XXXXXXXX)
@@ -85,6 +91,9 @@ for engine in "${engines[@]}"; do
         test "$((base+10#${dir: -3}))" = "$run"
         export G5_PLUGIN_PATH=$native
         export G5_RUN_ENV="CUDA_VISIBLE_DEVICES=$i CUDA_CACHE_PATH=$O/cache G5_SHOWER_SEED=$base G5_NATIVE_ROOT=$A G5_ATOMIC=$A/geo-63102599/geometry.bin.active G5_SHOWER_LIBRARY=$native/libG5Transport.so G5_SHOWER_GEOMETRY=$A/geo-63090933/geometry.bin G5_GRAPH_FOUR=1 G5_ASYNC_SERVICE=1 G5_ASYNC_LOG=1 G5_CALO_TRUTH=all"
+        if [[ $setup != default ]]; then
+          export G5_RUN_ENV="$G5_RUN_ENV G5_SETUP_MODE=$setup G5_SETUP_WRITERS=$writers"
+        fi
         case "$policy" in
           direct) export G5_RUN_ENV="$G5_RUN_ENV G5_STAGEOUT_ROOTS=0" ;;
           recover) export G5_RUN_ENV="$G5_RUN_ENV G5_STAGEOUT_ROOTS=8192 G5_RECOVER_MS=64" ;;

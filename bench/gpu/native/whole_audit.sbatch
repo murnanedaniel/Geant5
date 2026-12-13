@@ -25,6 +25,28 @@ if [[ -n ${3:-} ]]; then
   original=$A/p3-whole-$3
   extra=("$original")
   cmp "$root/common.sha256" "$original/common.sha256"
+  if [[ -f "$root/setup" ]]; then
+    read -r mode writers < "$root/setup"
+    if [[ $mode != default ]]; then
+      sha256sum -c "$original/device.sha256"
+      sha256sum -c "$root/device.sha256"
+      if [[ $mode == ordinary && $writers == 0 ]]; then
+        python3 -B - "$original" "$root" <<'PYTHON' > "$O/setup.json"
+from pathlib import Path
+import json, sys
+sys.path.insert(0,'bench/gpu/native')
+from setup_check import inspect
+from stageout_check import read
+control, trial = map(Path,sys.argv[1:])
+signatures, data = inspect(trial,'ordinary',0)
+assert signatures == [read(control,i)[:3] for i in range(4)]
+print(json.dumps(data, indent=2))
+PYTHON
+      else
+        python3 -B bench/gpu/native/setup_check.py "$original" "$root" "$mode" "$writers" > "$O/setup.json"
+      fi
+    fi
+  fi
   if [[ -f "$root/policy" && $(cat "$root/policy") != fixed ]]; then
     sha256sum -c "$root/device.sha256"
     sha256sum -c "$original/device.sha256"
