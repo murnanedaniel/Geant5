@@ -5967,3 +5967,41 @@ all producer tallies, the old prefix and the hashes already
 written. Compute the remaining hashes in parallel. Make no
 change to the original files. Require both GPU input hashes
 again at use.
+
+## Compact photon queues on the long input
+
+The [photon arm in job 63121287](https://github.com/murnanedaniel/Geant5/blob/bd6f27c9da326f6d97c153383d3367d8d2bdcec4/results/gpu-native-2026-12-13/63121287-photonqueue/against-63120471.json)
+matched the independent control of job 63120471 on
+all 40 group receipts. It stored 176 bytes per photon
+instead of 280. On four 40 GB cards it was 1.2% faster
+than its own control for the single fresh pass. The
+four-pass median reached the cost target by reusing
+1,024 events with fresh preparation on each pass.
+
+| Job 63121287, ms/event | Fresh median | Four passes |
+| :--- | ---: | ---: |
+| Control | 9.503 | 9.367 |
+| Compact photons | 9.392 | 9.270 |
+
+The [allocation](https://github.com/murnanedaniel/Geant5/blob/bd6f27c9da326f6d97c153383d3367d8d2bdcec4/results/gpu-native-2026-12-13/63121287/series.csv)
+returned failure because the sign split failed preflight.
+The word-pair arm failed the independent receipt check.
+Neither rejected candidate contributes to the table.
+
+Repeat the unchanged photon binary on four 80 GB A100s.
+Keep the 32 GB device bound and the assignment of job
+63120471. Require matching receipts across both binaries
+and both card sizes. Allowing for allocation variation
+in the control, I expect a single pass between 9.16 and
+9.43 ms per event. This tests replication of the cost.
+
+## Ordered child lookup on the live path
+
+Job 63124072 took [109.25 ms per event](https://github.com/murnanedaniel/Geant5/blob/86054c193386c8655c0d7a5129f562f36fd6c01b/results/gpu-native-2026-12-13/host-controls.csv)
+with ordinary lookup and 116.26 with ordered lookup.
+All 94,959,750 removals in the [128 events](https://github.com/murnanedaniel/Geant5/blob/86054c193386c8655c0d7a5129f562f36fd6c01b/results/gpu-native-2026-12-13/63124074/stack/children.json)
+used the newest child. The shadow path took 106.66 ms.
+Output audit 63124074 passed for both arms. The combined
+step and score reuse arm used [10 to 12 of 16 workers](https://github.com/murnanedaniel/Geant5/blob/86054c193386c8655c0d7a5129f562f36fd6c01b/results/gpu-native-2026-12-13/63124072/threads.csv)
+in each process. Both jobs reported failure for that
+arm. It has no valid clock.

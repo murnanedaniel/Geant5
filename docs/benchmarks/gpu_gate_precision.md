@@ -671,3 +671,30 @@ than 15% improvement from sharing the initial depth.
 I expect less than a factor of two improvement in relative
 q/p bias dispersion compared to the host arm of job
 63123015. This experiment has no qualifying gate sample.
+
+## Effect of sharing the first flight
+
+Job 63123689 changed 1,367,164 initial optical depths
+in the active arm. Audit 63123693 checked the reservations,
+every output and the correspondence between raw and saved
+deposits. The [tracker comparison](https://github.com/murnanedaniel/Geant5/blob/bd6f27c9da326f6d97c153383d3367d8d2bdcec4/results/gpu-native-2026-12-13/63123693/summary.json)
+uses the 32 development events of job 63122001. Agreement
+counts identical tracker hits with multiplicity. Dispersion
+is the sample standard deviation of the per-event hit count
+difference from CPU.
+
+| Job 63123689 | Hit agreement | Dispersion, hits | Mean difference, hits |
+| :--- | ---: | ---: | ---: |
+| Ordinary | 0.10% | 470.19 | 58.31 |
+| Independent seed | 0.00% | 383.90 | −9.91 |
+| Reservation placebo | 27.33% | 187.41 | 0.13 |
+| Shared first flight | 27.33% | 185.39 | 7.63 |
+
+The two reservation arms matched 32,767 CPU hits each.
+Sharing the first flight reduced count dispersion by
+only 1.1% relative to the placebo. The additional coupling
+did not recover the lost tracker agreement on this sample.
+
+Files are under `Geant5_work/gpu/astra/p3-coupled-63123689/`.
+The SHA256 of [the audit manifest](https://github.com/murnanedaniel/Geant5/blob/bd6f27c9da326f6d97c153383d3367d8d2bdcec4/results/gpu-native-2026-12-13/63123693/large.sha256)
+is `e4812df8e42f8798636a42ded0cbff035f2c71e015176de1a5244b816a48665d`.
