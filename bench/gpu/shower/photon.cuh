@@ -56,7 +56,7 @@ __device__ inline Vec rayleigh(const Atom& atom,double e,Vec d,G4HepEmRandomEngi
   }
 }
 
-__device__ inline Outcome samplePhoton(const Models& models,const Particle& input,Outcome& out,
+__device__ inline Outcome samplePhoton(Models& models,const Particle& input,Outcome& out,
                                         Process process,G4HepEmRandomEngine& rng) {
   auto& next=out.next;
   const auto& photon=models.photon;

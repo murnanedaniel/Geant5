@@ -108,7 +108,7 @@ __device__ inline Particle state(Ray r,Stop s) {
 }
 
 template<int Kind>
-__device__ inline Outcome finish(const Models& model,Ray r,Stop s) {
+__device__ inline Outcome finish(Models& model,Ray r,Stop s) {
   Particle a=state(r,s);
   Outcome o{};
   o.next=a;
