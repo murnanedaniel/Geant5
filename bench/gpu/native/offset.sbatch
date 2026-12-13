@@ -24,7 +24,7 @@ nvidia-smi --query-gpu=timestamp,index,utilization.gpu,memory.used --format=csv,
 monitor=$!
 trap 'kill "$monitor" 2>/dev/null || true' EXIT
 for x in 262144 524288; do
-  mkdir "$x"
+  mkdir "$O/$x"
   cd "$O/$x"
   export G5_QUEUE_LIMIT=$x
   echo threshold "$x"
