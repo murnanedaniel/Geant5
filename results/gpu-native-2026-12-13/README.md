@@ -26,6 +26,14 @@ checks required at reuse have finished. The live event loop includes
 the Geant4 continuation and DD4hep output. Neither clock substitutes
 for independent reconstruction against CPU Geant4.
 
+## Follow-up measurements
+
+* [Four nominal failures by file and event influence](63111652/diagnostic.json)
+* [Development truth counts by particle and hit links](63111754/summary.csv)
+* [Birth position and particle codes of deposits](63111923/summary.csv)
+* [Default versus blocking host waits](63110886/) and [output check](63110889/)
+* [Delivery over one, five and twenty passes](resident.csv). Run time is through receipt of the records, before decoding or CPU continuation.
+
 ## Development history
 
 | Observation | Evidence |

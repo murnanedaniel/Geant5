@@ -198,3 +198,31 @@ It verifies the sample, every live event key, direct contribution
 counts, manifests and independent errors before drawing the
 intervals and recording the power projection. The physics verdict
 is recorded even if the independent comparison is a failure.
+
+## Diagnosing suspended tracks
+
+Use `influence.sbatch` only after the independent decision is
+recorded. Its selected rows are exploratory. `truth.sbatch` and
+`birth_links.sbatch` then read separate, already used development
+files to locate shifts in stored particle counts. A calorimeter
+contribution can reference a recorded ancestor. Its own particle
+code and that ancestor's code need not agree.
+
+The optional `reason.sbatch` build links the transport binary
+from job 63109475. It uses the full selection of the existing
+Geant5 truth control. The change is confined to a private build
+of the plugin. At suspension it saves the reasons to retain a
+particle. The final decision sees those reasons and the later hits.
+It refuses to run in either shortened truth mode.
+
+| Driver | What it verifies |
+| :--- | :--- |
+| `reason_run.sbatch BUILD` | Repeat the original profile with all callbacks and the same device binary |
+| `reason_check.sbatch PROFILE` | Compare contributions with job 63109488, check per-event counters, truth, hit window and changes to stored particles |
+| `final_truth.sbatch CHECK BUILD PROFILE` | Verify the development result and unchanged binaries, then process four new event files |
+| `gate.sbatch JOB 1040 128 team` | Evaluate the same statistical gate independently of the previous files |
+
+The harvest tool recognizes first run 1040 as a 128-event prefix
+per file. Pass that number as the first run and keep its result
+directory separate. The 512 pairs cannot be pooled with a different
+host implementation.
