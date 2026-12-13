@@ -2774,3 +2774,17 @@ The wall comparison is one pair of event loops.
 The manifest `p3-edm-63110889/large.sha256` under the Astra
 directory has SHA256
 `2f93cc12917f389ab9323c484a904aae4311b17da5fa5a4a1e8008ce61df2f55`.
+
+### Independent production file audit
+
+Job 63109500 verified the event order and every collection
+before running reconstruction. All four window audits passed.
+The output contained 248,565,503 calorimeter contributions in
+38,525,243 cells. Of those, the native reader had separately
+reported 224,939,602 contributions. Every one matched by cell,
+energy, time and multiplicity. There were no duplicate steps,
+out-of-window records, missing IDs, invalid cell centers or
+sorting errors in this check. The window audit checked
+273,513,786 particle links. These checks establish agreement
+between native records and persistent output for this run.
+Statistical equivalence requires the downstream comparison.

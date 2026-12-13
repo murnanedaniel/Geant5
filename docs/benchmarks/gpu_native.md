@@ -19,7 +19,7 @@ files are excluded from the new independent test.
 | :--- | :--- | ---: |
 | Workload | Failed. Only 24 of 38 comparisons were within 20%. | 63109490 |
 | Geometry and returns | Real ODD placement tree. Exits, re-entries, recoil and nuclear requests are explicit. | 63109490 |
-| Output | Matched 26,176,787 native contributions to the comparison files. | 63109522 |
+| Output | Matched 224,939,602 native contributions to the independent event files. | 63109500 |
 | Physics | No pass in the first independent test. | 63104136 |
 | Cost | Above the allowance even before decoding and resolving returns. | 63109545 |
 
