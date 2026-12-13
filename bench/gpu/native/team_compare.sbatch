@@ -20,6 +20,7 @@ source bench/jobs/node_setup.sh
 export G5_G4DATA=$G5_WORK/cache/g4data
 ref=$A/pool-63107348/screen
 test=$A/pool-$1/screen
+python3 bench/gpu/native/team_keys.py "$test"
 pids=()
 for k in 0 1 2 3; do
   (

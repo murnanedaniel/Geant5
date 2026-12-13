@@ -60,7 +60,7 @@ pool() {
     grep -qF "G5_LIBS geant4=$G5_G4_PREFIX/lib" "$f"
     grep -qF 'deep_MeV=0.3,0.3,0.3,0.3 factor=1 on=1' "$f"
     grep -qF 'G5_DDSIM_DONE rc=0' "$f"
-    if [[ $mode != reference && $mode != profile ]]; then test "$(grep -c '^G5_LIVE event=' "$f")" = "$n"; fi
+    if [[ $mode != reference && $mode != profile ]]; then test "$(grep -c 'G5_LIVE event=' "$f")" = "$n"; fi
   done
   if [[ $mode != reference && $mode != profile ]]; then
     python3 bench/gpu/native/team_keys.py "$O/$label"

@@ -35,8 +35,10 @@ def read(directory,clean=None,bank=None):
     stats={}
     with (directory/'log.txt' if bank is None else bank['log']).open() as log:
         for line in log:
-            if line.startswith('G5_LIVE '):
-                fields=dict(word.split('=',1) for word in line.split()[1:])
+            if 'G5_LIVE ' in line:
+                assert line.count('G5_LIVE ')==1
+                fields=dict(word.split('=',1) for word in line.split('G5_LIVE ',1)[1].split())
+                assert int(fields['event']) not in stats
                 stats[int(fields['event'])]=fields
     with uproot.open(clean or directory/'edm4hep.root') as f:
         tree=f['events']

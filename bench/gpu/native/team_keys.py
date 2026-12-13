@@ -10,8 +10,14 @@ for worker in run["workers"]:
     file=pool/worker["tag"]/"log.txt"
     events=set()
     for line in file.open():
-        if line.startswith("G5_LIVE "):
-            fields=dict(pair.split("=",1) for pair in line.split()[1:])
+        # An unrelated thread can still be printing a multi-call
+        # occupancy line when the complete summary is appended.
+        if "G5_LIVE " in line:
+            assert line.count("G5_LIVE ")==1
+            record=line.split("G5_LIVE ",1)[1].split()
+            assert record[-1].startswith("protected_late=")
+            fields=dict(pair.split("=",1) for pair in record)
+            assert len(fields)==len(record)
             key=int(fields["key"])
             assert key not in seen and key>>16==worker["seed"]
             assert key%65536==int(fields["event"])

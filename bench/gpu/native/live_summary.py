@@ -18,9 +18,11 @@ for folder in sorted(pool.glob('run_*')):
     data.append(record)
     log=[]
     for line in (worker/'log.txt').open():
-        if line.startswith('G5_LIVE '):
-            d=dict(pair.split('=') for pair in line.split()[1:])
+        if 'G5_LIVE ' in line:
+            assert line.count('G5_LIVE ')==1
+            d=dict(pair.split('=') for pair in line.split('G5_LIVE ',1)[1].split())
             log.append(dict(run=run,**{k:d[k] for k in fields}))
+    log.sort(key=lambda x:int(x['event']))
     assert [int(r['key']) for r in log]==[run*65536+i for i in range(record['n_events'])]
     result=json.loads((audit/f'hits-{run}.json').read_text())
     assert result.pop('events')==len(log)

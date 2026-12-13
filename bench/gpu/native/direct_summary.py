@@ -9,9 +9,12 @@ def parse(log,expected_events):
     rows={}
     tags=['G5_LIVE','G5_MATCHED','G5_PARTIAL','G5_EMPTY']
     for line in log.open():
-        tag,_,values=line.strip().partition(' ')
-        if tag not in tags:
+        present=[t for t in tags if t+' ' in line]
+        if not present:
             continue
+        tag,=present
+        assert line.count(tag+' ')==1
+        values=line.split(tag+' ',1)[1]
         data=dict(x.split('=',1) for x in values.split())
         event=int(data.pop('event'))
         fields=rows.setdefault(event,{})
