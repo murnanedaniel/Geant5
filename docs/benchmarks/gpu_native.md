@@ -235,6 +235,21 @@ its own successful exit and receipts. It cannot validate
 other arms in the allocation or establish statistical
 equivalence to the CPU.
 
+### Replicating the compact photon queue
+
+Job 63124729 repeated the photon layout from job 63121287
+on 80 GB cards. The [executable, input and receipts](https://github.com/murnanedaniel/Geant5/blob/486d787b6ad73c892179cd4567de147a39fbbe29/results/gpu-native-2026-12-13/63124729/against-63121287-photonqueue.json)
+matched across allocations. This also matched the original
+[uncompressed control](https://github.com/murnanedaniel/Geant5/blob/486d787b6ad73c892179cd4567de147a39fbbe29/results/gpu-native-2026-12-13/63124729/against-63120471.json)
+on all 40 group receipts. Both allocations reached the
+target with four passes through the same events. Neither
+did so on one pass.
+
+| Job, 1,024 events | GB/card | One fresh pass, ms/event | Four passes, ms/event |
+| :--- | ---: | ---: | ---: |
+| 63121287 photon queue | 40 | 9.392 | 9.270 |
+| 63124729 | 80 | 9.328 | 9.207 |
+
 ### Earlier replications and changes
 
 Job 63122970 repeated the fresh clock on four 80 GB A100s
