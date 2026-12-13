@@ -2806,3 +2806,22 @@ uncompressed graph as the internal reference. I predict between
 9.0 and 9.6 ms per event over twenty passes. The input, memory
 and latency limits and all per-field checks remain unchanged.
 Even a value below the line is only the delivery interval.
+
+### Production provenance
+
+Job 63109497 launched at revision `363c20da`. Both shared
+libraries matched regression 63109476 byte for byte. They came
+from build 63109475 at revision `3b6f8711`. The clock and event
+count checks are in the results directory under job 63109497.
+The raw production manifest from job 63109500 is
+`p3-gate-63109500/production.sha256` under the Astra directory,
+SHA256
+`f0efa4b6d79b72a8669fb7e41bbae227b35108bd53ea5847854f024a85df2f26`.
+
+The reconstruction log for job 63109500 records `00daa642` with
+a dirty worktree flag. I was recording the completed simulation
+while the job started. The pending changes became commit
+`d0611c65`, containing only the experiment log and the small
+records for job 63109497. The gate programs, reconstruction
+drivers and readback checks were unchanged. No code from the
+subsequent scheduling experiments was linked into that simulation.
