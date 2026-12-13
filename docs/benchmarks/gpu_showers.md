@@ -124,6 +124,21 @@ validity does not establish that two simulations assigned the same ancestry.
 The gate uses the downstream truth and reconstruction quantities for that
 statistical comparison.
 
+### Independent production sample
+
+Job 63093235 ran the first 64 events in each of the first four production
+files of job 63015064. The official comparison uses the 102,400-event
+reference with the approved drop. Only the 256 paired events enter its
+uncertainty. The paired quantities include the tracker, truth, calorimeters
+and particle flow. The full reference size is not the size of the new test.
+
+The readback in job 63094820 checked 68,582,734 particle links. Every one
+of the 56,256,118 in-window deposits in the device histories matched a
+contribution in the file. Every cell passed the independent sum check.
+The largest local energy residual in job 63093235 was 5.82e-11 MeV.
+These results use one copy per event after the
+[serial-file checks](gpu_shower_methods.md#integrated-checks).
+
 ## Step B workload
 
 CPU job 63093216 analysed 128 paired events. GPU job 63093213 and CPU
