@@ -547,3 +547,25 @@ is `49c3fd0ba05283f89b1271ae02b025a594be2bc13b0d73dc432e4f1df3d1b32f`.
 This establishes that the recording method can reproduce
 this sample when every tracking turn is shared. It does
 not test the GPU sampling order or the downstream gate.
+
+## Does host sharing improve downstream precision?
+
+Reconstruct the 32 development events of job 63122070
+in the ordinary, independent, primary and host-turn arms.
+Use the CPU recording of job 63121311 as the development
+control. Require the complete output audit first. Restore
+generator order with unchanged collection fingerprints for
+each arm. Use the same production tracking, Pandora and
+table configuration and the same digitization unit.
+Check the reconstructed raw tracker counts independently
+against the already recorded hit comparison.
+
+Use the unchanged gate functions to estimate the paired
+standard deviation and power at zero shift on each quantity.
+Leave unstable denominators visible with no estimate.
+I expect less dispersion in total tracker hit counts but
+less than a factor of two improvement in the relative
+momentum bias. I expect at least one projected sample size
+to exceed the full reference even ignoring the uncertainty
+of this small pilot. This diagnostic reuses development
+events. It cannot provide a gate decision.
