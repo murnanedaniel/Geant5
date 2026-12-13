@@ -19,7 +19,8 @@ if [[ -n ${G5_BANK_CASE:-} ]]; then
 fi
 lib=$W/wp5/install
 T=/pscratch/sd/d/danieltm/geant5_wp2/retrain/plugins3/profile
-export G5_MOUNTS="$G5_MOUNTS:$T"
+per=${G5_BANK_EVENTS:-32}
+[[ $per == 32 || $per == 128 ]]
 cuda=/opt/nvidia/hpc_sdk/Linux_x86_64/25.5
 native=$A/link-${2:?callback build}/lib
 src=$A/p3-golden-${1:?bank job}/roots.bin
@@ -44,6 +45,7 @@ for engine in "${engines[@]}"; do
       cd "$O/$engine/w00$i"
       export G5_RUN_ENV="CUDA_VISIBLE_DEVICES=$i CUDA_CACHE_PATH=$O/cache"
       if [[ $engine == external ]]; then
+        export G5_MOUNTS="$G5_MOUNTS:$T"
         export G5_PLUGIN_PATH=$lib/celeritas_gn/lib:$lib/vecgeom2/lib:$cuda/cuda/12.9/lib64:$cuda/math_libs/12.9/lib64:$T
         export G5_RUN_ENV="$G5_RUN_ENV G5_CELER_GDML=0 G5_CELER_LATE_LIMIT=25.5 CELER_LOG=info CELER_LOG_LOCAL=warning"
         flags=(--celeritas --celer-max-tracks 262144 --celer-init-capacity 4194304
@@ -66,7 +68,7 @@ for engine in "${engines[@]}"; do
         flags+=(--dump-maps "$PWD/maps.txt")
       fi
       "${launch[@]}" python3 "$G5_REPO_DIR/stack/ddsim_golden.py" --output "$PWD/edm4hep.root" --bench-json "$PWD/bench.json" \
-        --em-source "$bank" --em-source-first "$((32*i))" --gun geantino --events 32 --threads "$threads" \
+        --em-source "$bank" --em-source-first "$((per*i))" --gun geantino --events "$per" --threads "$threads" \
         --seed "$((seed+i))" --late-limit 25.5 --late-finish hit --readout-window 25 \
         --em-settings deep_eb=0.3,deep_ee=0.3,deep_hb=0.3,deep_he=0.3 "${flags[@]}"
     ) >"$O/$engine/w$i.log" 2>&1 &
