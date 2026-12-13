@@ -493,3 +493,26 @@ steps with the new search to save at least 15% relative to four with
 the original charged search. As a separate experiment, launch particles
 below the multiple-scattering transition in their own kernel. Require
 the same charged proposal and full identity checks.
+
+Job 63104446 (build 63104444) applied both changes to the entire
+restored bank on every A100. All 32 output comparisons agreed.
+Together the changes saved 3.6% of device time, below the predicted 10%.
+
+| Job 63104446 | Device ms/event, ideal | Wall ms/event, slowest rank |
+| :--- | ---: | ---: |
+| Indexed flights, deferral, four steps | 17.36 | 18.19 |
+| Also resume the interrupted path | 17.05 | 17.89 |
+| Also separate energy tallies | 16.74 | 17.59 |
+| Extend the last variant to sixteen steps | 20.63 | 21.50 |
+
+### Host reconstruction prediction
+
+Replace the CPU scan that groups every step by hashed track key.
+Instead give each track a distinct slot at birth, link its packets
+on the device and send the head offset for each track. Geant4 still
+consumes the steps and creates each track in the same order. Compare
+the step keys, deposits and EDM records on the same development
+events, before proceeding to any new gate. I expect at least a
+10% reduction in host drain time with the four-step schedule. Keep
+the control and candidate on identical inputs, with the same number
+of CPU threads. Keep the longer schedules out of the live comparison.
