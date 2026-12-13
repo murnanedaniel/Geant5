@@ -23,7 +23,7 @@ for i in range(4):
             host+=int(a[3])
         if a[0]=='bin' and a[1]=='7':
             early+=int(a[3])
-        if a[0]=='timing' and int(a[1])>=0:
+        if a[0]=='timing' and int(a[1])>=0 and (len(a)==8 or a[7]==(sys.argv[2] if len(sys.argv)>2 else '0')):
             sample.append(float(a[-1]))
             work.append(float(a[5]))
     assert len(sample)==7

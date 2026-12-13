@@ -42,7 +42,7 @@ __device__ inline double rate(const GammaTables& t,int medium,double energy) {
   return k ? result : t.photoRate(mat,energy)+result;
 }
 
-template<bool Validate>
+template<bool Validate,bool FastOnly=false>
 __device__ inline Stop fly(const Tables& db,Ray ray,int* errors) {
   auto rng=stream(ray,0);
   double tau=-log(rng.u());
@@ -52,7 +52,10 @@ __device__ inline Stop fly(const Tables& db,Ray ray,int* errors) {
   for (;;) {
     Crossing face{};
     bool interior=db.nav.interior(s.id,s.pos,ray.dir,face);
-    if (!interior) face=db.nav.geo.next(s.id,s.pos,ray.dir);
+    if (!interior) {
+      if constexpr (FastOnly) { s.process=bins; return s; }
+      face=db.nav.geo.next(s.id,s.pos,ray.dir);
+    }
     else if constexpr (Validate) {
       auto check=db.nav.geo.next(s.id,s.pos,ray.dir);
       if (check.distance!=face.distance || check.destination!=face.destination)
@@ -96,6 +99,23 @@ template<bool Validate>
 __global__ void propagate(Tables db,const Ray* input,int n,Work w,int* errors) {
   int i=blockIdx.x*blockDim.x+threadIdx.x;
   if (i<n) enqueue(w,i,fly<Validate>(db,input[i],errors));
+}
+template<bool Retry>
+__global__ void separate(Tables db,const Ray* input,int n,Work w) {
+  int i=blockIdx.x*blockDim.x+threadIdx.x;
+  if constexpr (Retry) {
+    if (i>=w.sizes[bins]) return;
+    i=w.order[bins*w.pitch+i];
+  } else if (i>=n) return;
+  enqueue(w,i,fly<false,!Retry>(db,input[i],nullptr));
+}
+
+inline void trace(Tables db,const Ray* input,int n,Work w,bool split) {
+  check(cudaMemsetAsync(w.sizes,0,(bins+1)*sizeof(int)));
+  if (split) {
+    separate<false><<<(n+127)/128,128>>>(db,input,n,w);
+    separate<true><<<(n+127)/128,128>>>(db,input,n,w);
+  } else propagate<false><<<(n+127)/128,128>>>(db,input,n,w,nullptr);
 }
 __device__ inline Particle state(Ray r,Stop s) {
   Particle a{};

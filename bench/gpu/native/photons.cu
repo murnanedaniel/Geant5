@@ -1,3 +1,4 @@
+#include <cstring>
 #include "flight.cuh"
 #include <iomanip>
 namespace odd {
@@ -29,7 +30,7 @@ void run(fs::path root,fs::path dir,int rank) {
   int n=rays.size();
   require(n>0 && labels.size()==rays.size(),"data size");
   auto* in=upload(rays);
-  Work w{allocate<Stop>(n),allocate<int>(bins*n),allocate<int>(bins),n};
+  Work w{allocate<Stop>(n),allocate<int>((bins+1)*n),allocate<int>(bins+1),n};
   auto* out=allocate<Outcome>(n);
   auto* errors=allocate<int>(2);
   auto* test=allocate<Audit>(n);
@@ -72,17 +73,26 @@ void run(fs::path root,fs::path dir,int rank) {
   rows.close(); require(bool(rows),"rows");
   cudaEvent_t begin,mid,end;
   check(cudaEventCreate(&begin)); check(cudaEventCreate(&mid)); check(cudaEventCreate(&end));
-  for (int rep=-1;rep<7;++rep) {
-    check(cudaEventRecord(begin));
-    check(cudaMemsetAsync(w.sizes,0,bins*sizeof(int)));
-    propagate<false><<<(n+127)/128,128>>>(db,in,n,w,nullptr);
-    check(cudaEventRecord(mid));
+  for (int mode=0;mode<2;++mode) {
+    trace(db,in,n,w,mode!=0);
     finishAll(db.model,in,w,n,out);
-    check(cudaEventRecord(end));
-    check(cudaEventSynchronize(end));
-    float all,flight;
-    check(cudaEventElapsedTime(&all,begin,end)); check(cudaEventElapsedTime(&flight,begin,mid));
-    std::cout<<"timing "<<rep<<" rank "<<rank<<" flights_ms "<<flight<<" total_ms "<<all<<std::endl;
+    std::vector<Stop> current(n);
+    check(cudaMemcpy(current.data(),w.stop,n*sizeof(Stop),cudaMemcpyDeviceToHost));
+    for (int i=0;i<n;++i) require(!std::memcmp(&current[i],&stops[i],sizeof(Stop)),"changed photon flight");
+    int retries;
+    check(cudaMemcpy(&retries,w.sizes+bins,sizeof(int),cudaMemcpyDeviceToHost));
+    std::cout<<"mode "<<mode<<" retry "<<retries<<std::endl;
+    for (int rep=-1;rep<7;++rep) {
+      check(cudaEventRecord(begin));
+      trace(db,in,n,w,mode!=0);
+      check(cudaEventRecord(mid));
+      finishAll(db.model,in,w,n,out);
+      check(cudaEventRecord(end));
+      check(cudaEventSynchronize(end));
+      float all,flight;
+      check(cudaEventElapsedTime(&all,begin,end)); check(cudaEventElapsedTime(&flight,begin,mid));
+      std::cout<<"timing "<<rep<<" rank "<<rank<<" flights_ms "<<flight<<" mode "<<mode<<" total_ms "<<all<<std::endl;
+    }
   }
 }
 }

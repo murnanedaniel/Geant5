@@ -9,7 +9,7 @@ namespace odd {
 // encounter a side first. The two volumes must share the same frame
 // up to translation along their local stack axis.
 struct Link {
-  double half,width,span;
+  double half,width,span,slope;
   int next[2];
   int axis;
 };
@@ -31,7 +31,7 @@ struct Navigator {
     Vec end=translate(x,d,path);
     auto& other=links[j];
     double span=fmin(v.span,other.span)-1.e-6;
-    double width=fmin(v.width,other.width)-1.e-6;
+    double width=fmin(v.width+v.slope*end.z,other.width+other.slope*end.z)-1.e-6;
     if (fabs(end.x)>width || fabs(v.axis==2 ? end.y : end.z)>span) return false;
     c={path,0,j};
     return true;
@@ -51,17 +51,17 @@ inline std::vector<Link> neighbors(const std::vector<Node>& nodes,const std::vec
     auto* f=&faces[n.solid.first];
     if (component(f[axis].normal,axis)!=-1 || component(f[axis+3].normal,axis)!=1 ||
         f[axis].bound!=f[axis+3].bound) continue;
-    // Inscribed rectangle of a box or trapezoid. Full query in the
-    // remaining corners, with the same exact material and placement.
+    // An ODD endcap has x limits linear in the local z coordinate.
+    // Adjacent endcap slices have the same z origin. Barrel boxes
+    // instead have constant x limits. Guard all four side equations.
+    if (f[0].normal.y!=0 || f[3].normal.y!=0 || f[0].normal.x!=-f[3].normal.x ||
+        f[3].normal.x<=0 || f[0].normal.z!=f[3].normal.z || f[0].bound!=f[3].bound ||
+        (axis==2 && f[3].normal.z!=0) || f[1].normal.y!=-1 || f[4].normal.y!=1 ||
+        f[2].normal.z!=-1 || f[5].normal.z!=1) continue;
     double span=std::min(f[3-axis].bound,f[6-axis].bound);
-    double width=farAway;
-    for (int k:{0,3}) {
-      const auto& a=f[k];
-      double m=a.bound-std::abs(a.normal.z)*f[2].bound-std::abs(a.normal.y)*f[1].bound;
-      width=std::min(width,m/std::abs(a.normal.x));
-    }
+    double width=f[3].bound/f[3].normal.x;
     if (!(span>0 && width>0)) throw std::runtime_error("invalid slab");
-    link={f[axis].bound,width,span,{-1,-1},axis};
+    link={f[axis].bound,width,span,-f[3].normal.z/f[3].normal.x,{-1,-1},axis};
   }
   for (int i=0;i<int(nodes.size());++i) {
     auto& l=map[i];
