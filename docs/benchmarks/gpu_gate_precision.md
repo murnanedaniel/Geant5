@@ -273,3 +273,27 @@ raise this to 20% to 35%. The reference control has to pass
 before the shared runs. Even a successful CPU demonstration
 would require a separate proof of isolation and a blinded
 GPU test before use in any validation proposal.
+
+## Development test in the mixed CPU and GPU loop
+
+Use the same asynchronous GPU binary for all four arms.
+The original arm uses the normal run seed. A second arm
+reseeds host transport after generation. A third adds shared
+primary draws and the fourth also shares draws for direct
+children. Never modify the GPU random stream or read reference
+particle or hit data during transport. The event generator,
+physics and output stay unchanged. Expose only fixed-size
+files of uniforms to the instrument. Verify the generator
+signatures and every native deposit, work balance, time
+window and link after transport. The measured reader must
+still be compared to the uninstrumented reader in ordinary
+mode. No timing from this study is a speed result.
+
+The original arm uses no common-draw service. I expect fewer
+than 2% of stock tracker hits to be identical in that arm.
+I expect 15% to 35% agreement with shared primary and child
+draws and less than a twofold gain in paired count precision.
+Use only the first 32 events of development run 1032 and
+the fixed draw arrays of job 63117932, conditional on the
+stock fingerprint and vertex checks. Never include these
+events in an independent decision.

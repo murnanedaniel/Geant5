@@ -43,6 +43,10 @@ ref=$(cat "$T/plugins3/profile/commit.txt")
 test "$ref" = 0386e724d918bc1d826ca4a6bd7339aef66ec5f1
 git archive "$ref" bench/plugin | tar xf - -C "$O/src" --strip-components=2
 python3 "$D/live_patch.py" "$O/src"
+if [[ ${G5_COUPLED_READER:-0} == 1 ]]; then
+  printf '\ntarget_sources(Geant5Bench PRIVATE "%s/../native/primary_draws.cpp")\n' "$D" >> "$O/src/CMakeLists.txt"
+  sha256sum "$D/../native/primary_draws.cpp" |cut -d' ' -f1 > "$O/draws.digest"
+fi
 # Optional tuning for the reader only. Preserve the default CPU physics compilation.
 if [[ -n ${G5_READER_BUILD:-} ]]; then
   printf 'set_source_files_properties(%s/bridge.cpp PROPERTIES COMPILE_OPTIONS "-march=znver3;-mtune=znver3;-mno-fma;-mno-fma4;-fno-semantic-interposition;-ffp-contract=off")\n' "$D" >> "$O/src/CMakeLists.txt"
