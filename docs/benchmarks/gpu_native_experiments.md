@@ -4008,3 +4008,16 @@ allocation. Create the replacement CUDA graphs one device at
 a time, keep the original execution handles valid and add
 stage markers and a failure trace. Preserve the forecast,
 preflight, trials and timing boundaries.
+
+### Full CPU concurrency
+
+Job 63117650 used one worker per physical CPU core. Its
+matching stock replay used 42 threads per process in job
+63112873. Repeat the full-node test at that setting and
+with both hardware threads per core. Keep four simultaneous
+processes and all 512 events with the same output and seed
+checks. I expect the event clock at 42 workers to improve by
+5% to 12% over the first measurement. I expect 64 to fall
+within 10% of that clock. Compare both clocks for all eligible
+layouts, including any that lose time. These are CPU timing
+controls for the full-event comparison.
