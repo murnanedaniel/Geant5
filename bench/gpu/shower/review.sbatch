@@ -31,7 +31,23 @@ for arm in screen production; do
   pids+=($!)
 done
 rc=0
-bash "$D/check_production.sh" "$5" "$6" || rc=1
+if [[ ${7:-} == checked ]]; then
+  "$python" - "$A/audit-$5" "$A/chain-$6" <<'PYTHON'
+from pathlib import Path
+import json,sys
+folder,chain=map(Path,sys.argv[1:])
+for run in (1000,1002,1004,1006):
+    hit=json.loads((folder/str(run)/'hits.json').read_text())
+    report=json.loads((folder/str(run)/'check.json').read_text())
+    assert hit['events']==64 and hit['contributions']>0
+    assert all(v==0 for k,v in hit.items() if k not in ('events','contributions'))
+    assert report['totals']['events']==64 and not report['failures']
+    assert (chain/'g4'/('run_'+str(run))/'edm4hep.json').is_file()
+print('all readback audits verified')
+PYTHON
+else
+  bash "$D/check_production.sh" "$5" "$6" || rc=1
+fi
 for pid in "${pids[@]}"; do wait "$pid" || rc=1; done
 cat "$O"/*.log
 exit "$rc"
