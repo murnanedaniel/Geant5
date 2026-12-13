@@ -1,0 +1,33 @@
+{
+  "job": "63124219",
+  "build": "63124154",
+  "reference": "63122970",
+  "binary": "907b3f863af8d25d855b2260045b7539deef31c6d230b48069f1bb9e4a8534c5",
+  "pinned_bytes": 141848100320,
+  "process_peak_KiB": 155979348,
+  "card_samples": {
+    "0": {
+      "samples": 1737,
+      "maximum_MiB": 29931,
+      "maximum_utilization": 100
+    },
+    "1": {
+      "samples": 1737,
+      "maximum_MiB": 29931,
+      "maximum_utilization": 100
+    },
+    "2": {
+      "samples": 1737,
+      "maximum_MiB": 29931,
+      "maximum_utilization": 100
+    },
+    "3": {
+      "samples": 1737,
+      "maximum_MiB": 29931,
+      "maximum_utilization": 100
+    }
+  },
+  "groups": 200,
+  "largest_queue": 1565119,
+  "maximum_latency_ms": 1287.07
+}

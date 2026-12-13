@@ -1,0 +1,275 @@
+ptxas info    : 1372 bytes gmem, 312 bytes cmem[4]
+ptxas info    : Compiling entry function '_ZN3odd10photonwarp6directILb1EEEvNS_6DeviceENS0_12GeometryViewE' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd10photonwarp6directILb1EEEvNS_6DeviceENS0_12GeometryViewE
+    144 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 122 registers, used 0 barriers, 144 bytes cumulative stack size, 1048 bytes cmem[0], 128 bytes cmem[2]
+ptxas info    : Compile time = 143.651 ms
+ptxas info    : Compiling entry function '_ZN3odd10photonwarp6directILb0EEEvNS_6DeviceENS0_12GeometryViewE' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd10photonwarp6directILb0EEEvNS_6DeviceENS0_12GeometryViewE
+    144 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 116 registers, used 0 barriers, 144 bytes cumulative stack size, 1048 bytes cmem[0], 128 bytes cmem[2]
+ptxas info    : Compile time = 102.890 ms
+ptxas info    : Compiling entry function '_ZN3odd10photonwarp6shadowENS_6DeviceEPNS0_5AuditE' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd10photonwarp6shadowENS_6DeviceEPNS0_5AuditE
+    208 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 108 registers, used 0 barriers, 208 bytes cumulative stack size, 1040 bytes cmem[0], 136 bytes cmem[2]
+ptxas info    : Compile time = 162.817 ms
+ptxas info    : Compiling entry function '_ZN3odd8columnar6reduceEPKN6shower12ContributionEPKiS6_iNS0_5PartsEPvPNS_8CountersE' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd8columnar6reduceEPKN6shower12ContributionEPKiS6_iNS0_5PartsEPvPNS_8CountersE
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers, 488 bytes cmem[0]
+ptxas info    : Compile time = 6.319 ms
+ptxas info    : Compiling entry function '_ZN3odd8columnar4emitEPKN6shower12ContributionEPKiiNS0_5PartsEPiPhPNS_8CountersE' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd8columnar4emitEPKN6shower12ContributionEPKiiNS0_5PartsEPiPhPNS_8CountersE
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 30 registers, used 0 barriers, 488 bytes cmem[0], 8 bytes cmem[2]
+ptxas info    : Compile time = 12.815 ms
+ptxas info    : Compiling entry function '_ZN3odd8columnar4keysEPKN6shower12ContributionEiiPiPyPNS_8CountersE' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd8columnar4keysEPKN6shower12ContributionEiiPiPyPNS_8CountersE
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 12 registers, used 0 barriers, 392 bytes cmem[0]
+ptxas info    : Compile time = 2.233 ms
+ptxas info    : Compiling entry function '_ZN3odd5keyedINS_11ReturnStateELb0EEEvPKT_S4_iPiiS5_' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd5keyedINS_11ReturnStateELb0EEEvPKT_S4_iPiiS5_
+    1008 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers, 1008 bytes cumulative stack size, 400 bytes cmem[0]
+ptxas info    : Compile time = 69.096 ms
+ptxas info    : Compiling entry function '_ZN3odd5keyedINS_11ReturnStateELb1EEEvPKT_S4_iPiiS5_' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd5keyedINS_11ReturnStateELb1EEEvPKT_S4_iPiiS5_
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 18 registers, used 0 barriers, 400 bytes cmem[0]
+ptxas info    : Compile time = 2.747 ms
+ptxas info    : Compiling entry function '_ZN3odd5keyedIN6shower3EndELb0EEEvPKT_S5_iPiiS6_' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd5keyedIN6shower3EndELb0EEEvPKT_S5_iPiiS6_
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 20 registers, used 0 barriers, 400 bytes cmem[0]
+ptxas info    : Compile time = 16.694 ms
+ptxas info    : Compiling entry function '_ZN3odd5keyedIN6shower3EndELb1EEEvPKT_S5_iPiiS6_' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd5keyedIN6shower3EndELb1EEEvPKT_S5_iPiiS6_
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 18 registers, used 0 barriers, 400 bytes cmem[0]
+ptxas info    : Compile time = 2.733 ms
+ptxas info    : Compiling entry function '_ZN3odd5keyedINS_6OriginELb0EEEvPKT_S4_iPiiS5_' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd5keyedINS_6OriginELb0EEEvPKT_S4_iPiiS5_
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 22 registers, used 0 barriers, 400 bytes cmem[0]
+ptxas info    : Compile time = 4.543 ms
+ptxas info    : Compiling entry function '_ZN3odd5keyedINS_6OriginELb1EEEvPKT_S4_iPiiS5_' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd5keyedINS_6OriginELb1EEEvPKT_S4_iPiiS5_
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 18 registers, used 0 barriers, 400 bytes cmem[0]
+ptxas info    : Compile time = 2.722 ms
+ptxas info    : Compiling entry function '_ZN3odd7collideILi9EEEvNS_6DeviceE' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd7collideILi9EEEvNS_6DeviceE
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 14 registers, used 0 barriers, 1032 bytes cmem[0]
+ptxas info    : Compile time = 1.842 ms
+ptxas info    : Compiling entry function '_ZN3odd7collideILi8EEEvNS_6DeviceE' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd7collideILi8EEEvNS_6DeviceE
+    1464 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers, 1464 bytes cumulative stack size, 1032 bytes cmem[0]
+ptxas info    : Compile time = 26.842 ms
+ptxas info    : Compiling entry function '_ZN3odd7collideILi7EEEvNS_6DeviceE' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd7collideILi7EEEvNS_6DeviceE
+    680 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 66 registers, used 0 barriers, 680 bytes cumulative stack size, 1032 bytes cmem[0], 8 bytes cmem[2]
+ptxas info    : Compile time = 18.679 ms
+ptxas info    : Compiling entry function '_ZN3odd7collideILi6EEEvNS_6DeviceE' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd7collideILi6EEEvNS_6DeviceE
+    680 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 87 registers, used 0 barriers, 680 bytes cumulative stack size, 1032 bytes cmem[0]
+ptxas info    : Compile time = 16.163 ms
+ptxas info    : Compiling entry function '_ZN3odd7collideILi5EEEvNS_6DeviceE' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd7collideILi5EEEvNS_6DeviceE
+    680 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 70 registers, used 0 barriers, 680 bytes cumulative stack size, 1032 bytes cmem[0], 16 bytes cmem[2]
+ptxas info    : Compile time = 30.007 ms
+ptxas info    : Compiling entry function '_ZN3odd7collideILi4EEEvNS_6DeviceE' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd7collideILi4EEEvNS_6DeviceE
+    1680 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 182 registers, used 0 barriers, 1680 bytes cumulative stack size, 1032 bytes cmem[0], 512 bytes cmem[2]
+ptxas info    : Compile time = 450.327 ms
+ptxas info    : Function properties for __internal_accurate_pow
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Function properties for __internal_trig_reduction_slowpathd
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compiling entry function '_ZN3odd7collideILi1EEEvNS_6DeviceE' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd7collideILi1EEEvNS_6DeviceE
+    1640 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 186 registers, used 0 barriers, 1640 bytes cumulative stack size, 1032 bytes cmem[0], 120 bytes cmem[2]
+ptxas info    : Compile time = 343.796 ms
+ptxas info    : Function properties for __internal_trig_reduction_slowpathd
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compiling entry function '_ZN3odd6unpackEPKNS_4BankEPN6shower8ParticleEiPKS4_Pi' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd6unpackEPKNS_4BankEPN6shower8ParticleEiPKS4_Pi
+    1008 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 58 registers, used 0 barriers, 1008 bytes cumulative stack size, 392 bytes cmem[0]
+ptxas info    : Compile time = 67.787 ms
+ptxas info    : Compiling entry function '_ZN3odd9checkHitsEPKN6shower12ContributionES3_iPi' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd9checkHitsEPKN6shower12ContributionES3_iPi
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 16 registers, used 0 barriers, 384 bytes cmem[0]
+ptxas info    : Compile time = 2.194 ms
+ptxas info    : Compiling entry function '_ZN3odd5cellsEPKN6shower12ContributionEiPNS0_4CellEPNS_8CountersE' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd5cellsEPKN6shower12ContributionEiPNS0_4CellEPNS_8CountersE
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers, 384 bytes cmem[0], 8 bytes cmem[2]
+ptxas info    : Compile time = 10.283 ms
+ptxas info    : Compiling entry function '_ZN3odd7arrangeEPKN6shower12ContributionEPS1_PKiiPNS_8CountersE' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd7arrangeEPKN6shower12ContributionEPS1_PKiiPNS_8CountersE
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 38 registers, used 0 barriers, 392 bytes cmem[0]
+ptxas info    : Compile time = 2.967 ms
+ptxas info    : Compiling entry function '_ZN3odd9buildKeysEPKN6shower12ContributionEiiPKiPiPy' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd9buildKeysEPKN6shower12ContributionEiiPKiPiPy
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 14 registers, used 0 barriers, 392 bytes cmem[0]
+ptxas info    : Compile time = 1.924 ms
+ptxas info    : Compiling entry function '_ZN3odd7collideILi3EEEvNS_6DeviceE' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd7collideILi3EEEvNS_6DeviceE
+    1680 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 185 registers, used 0 barriers, 1680 bytes cumulative stack size, 1032 bytes cmem[0], 288 bytes cmem[2]
+ptxas info    : Compile time = 298.976 ms
+ptxas info    : Function properties for __internal_trig_reduction_slowpathd
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compiling entry function '_ZN3odd7collideILi2EEEvNS_6DeviceE' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd7collideILi2EEEvNS_6DeviceE
+    704 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 95 registers, used 0 barriers, 704 bytes cumulative stack size, 1032 bytes cmem[0], 344 bytes cmem[2]
+ptxas info    : Compile time = 125.864 ms
+ptxas info    : Compiling entry function '_ZN3odd7collideILi0EEEvNS_6DeviceE' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd7collideILi0EEEvNS_6DeviceE
+    680 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 70 registers, used 0 barriers, 680 bytes cumulative stack size, 1032 bytes cmem[0], 8 bytes cmem[2]
+ptxas info    : Compile time = 18.567 ms
+ptxas info    : Compiling entry function '_ZN3odd4raysILb1EEEvNS_6DeviceE' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd4raysILb1EEEvNS_6DeviceE
+    1360 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 150 registers, used 0 barriers, 1360 bytes cumulative stack size, 1032 bytes cmem[0], 152 bytes cmem[2]
+ptxas info    : Compile time = 1058.831 ms
+ptxas info    : Compiling entry function '_ZN3odd4raysILb0EEEvNS_6DeviceE' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd4raysILb0EEEvNS_6DeviceE
+    752 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 112 registers, used 0 barriers, 752 bytes cumulative stack size, 1032 bytes cmem[0], 120 bytes cmem[2]
+ptxas info    : Compile time = 155.309 ms
+ptxas info    : Compiling entry function '_ZN3odd7chargesILin1EEEvNS_6DeviceE' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd7chargesILin1EEEvNS_6DeviceE
+    2128 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 214 registers, used 0 barriers, 2128 bytes cumulative stack size, 1032 bytes cmem[0], 1192 bytes cmem[2]
+ptxas info    : Compile time = 9871.313 ms
+ptxas info    : Function properties for __internal_accurate_pow
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Function properties for __internal_trig_reduction_slowpathd
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compiling entry function '_ZN3odd7chargesILin2EEEvNS_6DeviceE' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd7chargesILin2EEEvNS_6DeviceE
+    2128 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 206 registers, used 0 barriers, 2128 bytes cumulative stack size, 1032 bytes cmem[0], 1048 bytes cmem[2]
+ptxas info    : Compile time = 8753.505 ms
+ptxas info    : Function properties for __internal_accurate_pow
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Function properties for __internal_trig_reduction_slowpathd
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compiling entry function '_ZN3odd8nextWaveENS_6DeviceEy' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd8nextWaveENS_6DeviceEy
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 24 registers, used 0 barriers, 1040 bytes cmem[0]
+ptxas info    : Compile time = 2.882 ms
+ptxas info    : Compiling entry function '_ZN3odd10boundariesENS_6DeviceE' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd10boundariesENS_6DeviceE
+    48 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 80 registers, used 0 barriers, 48 bytes cumulative stack size, 1032 bytes cmem[0], 64 bytes cmem[2]
+ptxas info    : Compile time = 2511.685 ms
+ptxas info    : Compiling entry function '_ZN3odd7scatterENS_6DeviceE' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd7scatterENS_6DeviceE
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers, 1032 bytes cmem[0]
+ptxas info    : Compile time = 4.957 ms
+ptxas info    : Compiling entry function '_ZN3odd9beginWaveENS_6DeviceE' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd9beginWaveENS_6DeviceE
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 26 registers, used 1 barriers, 4096 bytes smem, 1032 bytes cmem[0]
+ptxas info    : Compile time = 5.739 ms
+ptxas info    : Compiling entry function '_ZN3odd4seedENS_6DeviceEPKN6shower8ParticleEii' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd4seedENS_6DeviceEPKN6shower8ParticleEii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 134 registers, used 0 barriers, 1048 bytes cmem[0], 32 bytes cmem[2]
+ptxas info    : Compile time = 128.878 ms
+ptxas info    : Compiling entry function '_ZN3odd12reduceEnergyENS_6DeviceE' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd12reduceEnergyENS_6DeviceE
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 20 registers, used 0 barriers, 1032 bytes cmem[0]
+ptxas info    : Compile time = 1.702 ms
+ptxas info    : Compiling entry function '_ZN3odd9propagateILb0EEEvNS_6TablesEPKNS_3RayEiNS_4WorkEPi' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd9propagateILb0EEEvNS_6TablesEPKNS_3RayEiNS_4WorkEPi
+    144 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 118 registers, used 0 barriers, 144 bytes cumulative stack size, 824 bytes cmem[0], 120 bytes cmem[2]
+ptxas info    : Compile time = 338.062 ms
+ptxas info    : Compiling entry function '_ZN3odd8separateILb1EEEvNS_6TablesEPKNS_3RayEiNS_4WorkE' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd8separateILb1EEEvNS_6TablesEPKNS_3RayEiNS_4WorkE
+    144 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 114 registers, used 0 barriers, 144 bytes cumulative stack size, 816 bytes cmem[0], 120 bytes cmem[2]
+ptxas info    : Compile time = 338.625 ms
+ptxas info    : Compiling entry function '_ZN3odd8separateILb0EEEvNS_6TablesEPKNS_3RayEiNS_4WorkE' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd8separateILb0EEEvNS_6TablesEPKNS_3RayEiNS_4WorkE
+    144 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 100 registers, used 0 barriers, 144 bytes cumulative stack size, 816 bytes cmem[0], 120 bytes cmem[2]
+ptxas info    : Compile time = 114.225 ms
+ptxas info    : Compiling entry function '_ZN3odd10auditPlateEN6shower6ModelsEPd' for 'sm_80'
+ptxas info    : Function properties for _ZN3odd10auditPlateEN6shower6ModelsEPd
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 29 registers, used 0 barriers, 720 bytes cmem[0], 24 bytes cmem[2]
+ptxas info    : Compile time = 12.389 ms
+ptxas info    : Compiling entry function '_ZN6shower13transportStepENS_6ModelsEPKNS_8ParticleEiPNS_7OutcomeEPNS_12ContributionEPNS_5ScoreEPd' for 'sm_80'
+ptxas info    : Function properties for _ZN6shower13transportStepENS_6ModelsEPKNS_8ParticleEiPNS_7OutcomeEPNS_12ContributionEPNS_5ScoreEPd
+    1864 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 174 registers, used 0 barriers, 1864 bytes cumulative stack size, 760 bytes cmem[0], 1224 bytes cmem[2]
+ptxas info    : Compile time = 5544.280 ms
+ptxas info    : Function properties for __internal_accurate_pow
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Function properties for __internal_trig_reduction_slowpathd
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compiling entry function '_ZN5exact7chargedENS_6TablesEPKNS_9PlacementEPKNS_5InputEijPNS_6ResultE' for 'sm_80'
+ptxas info    : Function properties for _ZN5exact7chargedENS_6TablesEPKNS_9PlacementEPKNS_5InputEijPNS_6ResultE
+    424 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 150 registers, used 0 barriers, 424 bytes cumulative stack size, 592 bytes cmem[0], 1096 bytes cmem[2]
+ptxas info    : Compile time = 1468.427 ms
+ptxas info    : Function properties for __internal_accurate_pow
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Function properties for __internal_trig_reduction_slowpathd
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Compiling entry function '_ZN3cub17CUB_200802_SM_80023DeviceSelectSweepKernelINS0_6detail6select10policy_hubIihiLb0ELb0ELb0EE10Policy1000EPiPhS7_S7_NS0_13ScanTileStateIiLb1EEENS0_8NullTypeESB_iNS3_19streaming_context_tIlLb1EEELb0ELb0EEEvT0_T1_T2_T3_T4_T5_T6_T7_iT8_NS2_7vsmem_tE' for 'sm_80'
+ptxas info    : Function properties for _ZN3cub17CUB_200802_SM_80023DeviceSelectSweepKernelINS0_6detail6select10policy_hubIihiLb0ELb0ELb0EE10Policy1000EPiPhS7_S7_NS0_13ScanTileStateIiLb1EEENS0_8NullTypeESB_iNS3_19streaming_context_tIlLb1EEELb0ELb0EEEvT0_T1_T2_T3_T4_T5_T6_T7_iT8_NS2_7vsmem_tE
+    16 bytes stack frame, 12 bytes spill stores, 36 bytes spill loads
+ptxas info    : Used 48 registers, used 1 barriers, 16 bytes cumulative stack size, 12800 bytes smem, 456 bytes cmem[0]
+ptxas info    : Compile time = 115.668 ms
+ptxas info    : Compiling entry function '_ZN3cub17CUB_200802_SM_80023DeviceCompactInitKernelINS0_13ScanTileStateIiLb1EEEPiEEvT_iT0_' for 'sm_80'
+ptxas info    : Function properties for _ZN3cub17CUB_200802_SM_80023DeviceCompactInitKernelINS0_13ScanTileStateIiLb1EEEPiEEvT_iT0_
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 12 registers, used 0 barriers, 376 bytes cmem[0]
+ptxas info    : Compile time = 1.269 ms
+ptxas info    : Compiling entry function '_ZN3cub17CUB_200802_SM_80029DeviceRadixSortOnesweepKernelINS0_6detail5radix10policy_hubIyijE10Policy1000ELb0EyijiiNS2_21identity_decomposer_tEEEvPT5_S9_PT3_PKSA_PT1_PKSE_PT2_PKSI_T4_iiT6_' for 'sm_80'
+ptxas info    : Function properties for _ZN3cub17CUB_200802_SM_80029DeviceRadixSortOnesweepKernelINS0_6detail5radix10policy_hubIyijE10Policy1000ELb0EyijiiNS2_21identity_decomposer_tEEEvPT5_S9_PT3_PKSA_PT1_PKSE_PT2_PKSI_T4_iiT6_
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 56 registers, used 1 barriers, 31744 bytes smem, 429 bytes cmem[0]
+ptxas info    : Compile time = 92.990 ms
+ptxas info    : Compiling entry function '_ZN3cub17CUB_200802_SM_80033DeviceRadixSortExclusiveSumKernelINS0_6detail5radix10policy_hubIyijE10Policy1000EjEEvPT0_' for 'sm_80'
+ptxas info    : Function properties for _ZN3cub17CUB_200802_SM_80033DeviceRadixSortExclusiveSumKernelINS0_6detail5radix10policy_hubIyijE10Policy1000EjEEvPT0_
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 23 registers, used 1 barriers, 1184 bytes smem, 360 bytes cmem[0]
+ptxas info    : Compile time = 4.334 ms
+ptxas info    : Compiling entry function '_ZN3cub17CUB_200802_SM_80030DeviceRadixSortHistogramKernelINS0_6detail5radix10policy_hubIyijE10Policy1000ELb0EyjNS2_21identity_decomposer_tEEEvPT2_PKT1_S8_iiT3_' for 'sm_80'
+ptxas info    : Function properties for _ZN3cub17CUB_200802_SM_80030DeviceRadixSortHistogramKernelINS0_6detail5radix10policy_hubIyijE10Policy1000ELb0EyjNS2_21identity_decomposer_tEEEvPT2_PKT1_S8_iiT3_
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 55 registers, used 1 barriers, 8192 bytes smem, 381 bytes cmem[0]
+ptxas info    : Compile time = 15.708 ms
+ptxas info    : Compiling entry function '_ZN3cub17CUB_200802_SM_80031DeviceRadixSortSingleTileKernelINS0_6detail5radix10policy_hubIyijE10Policy1000ELb0EyijNS2_21identity_decomposer_tEEEvPKT1_PS8_PKT2_PSC_T3_iiT4_' for 'sm_80'
+ptxas info    : Function properties for _ZN3cub17CUB_200802_SM_80031DeviceRadixSortSingleTileKernelINS0_6detail5radix10policy_hubIyijE10Policy1000ELb0EyijNS2_21identity_decomposer_tEEEvPKT1_PS8_PKT2_PSC_T3_iiT4_
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 96 registers, used 1 barriers, 33856 bytes smem, 397 bytes cmem[0]
+ptxas info    : Compile time = 18.677 ms
+ptxas info    : Compiling entry function '_ZN3cub17CUB_200802_SM_80011EmptyKernelIvEEvv' for 'sm_80'
+ptxas info    : Function properties for _ZN3cub17CUB_200802_SM_80011EmptyKernelIvEEvv
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 4 registers, used 0 barriers, 352 bytes cmem[0]
+ptxas info    : Compile time = 0.488 ms
