@@ -48,6 +48,10 @@ test "$(wc -l < rates.csv)" = 13
 if [[ ${4:-default} == wide ]]; then
   test "$(grep -c '^wide_groups parts=8 ' log)" = 1
 fi
+if [[ ${4:-default} == brem_replay ]]; then
+  test "$(grep -c '^brems_replay rank=' log)" = 8
+  test "$(grep '^brems_verified rank=' log |cut -d' ' -f2,3 |sort -u|wc -l)" = "$groups"
+fi
 if [[ ${4:-default} == brem ]]; then
   test "$(grep -c '^brems_graph rank=' log)" = 8
   test "$(grep '^brems_verified rank=' log |cut -d' ' -f2,3 |sort -u|wc -l)" = "$groups"

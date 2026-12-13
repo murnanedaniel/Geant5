@@ -10,7 +10,7 @@ __device__ inline int bucket(const Particle& p,const Geometry& g) {
          +(int(e)<<7)+(int(p.kineticMeV>=100)<<13);
 }
 template<int Band>
-#ifdef G5_SPLIT_SAMPLER
+#if defined(G5_SPLIT_SAMPLER) || defined(G5_BREM_REPLAY)
 __device__ __noinline__
 #else
 G5_SAMPLER

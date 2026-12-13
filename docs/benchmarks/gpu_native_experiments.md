@@ -5585,3 +5585,20 @@ verified native collection and raw file identity.
 Regional Celeritas took 94.98 ms in the event loop and
 196.19 ms through exit. Native took 106.67 and 223.49 ms
 respectively. All times are node milliseconds per event.
+
+## Replace saved bremsstrahlung state with source indices
+
+Prepare a second implementation if the deferred emission
+in job 63123615 is slower or its step comparison fails.
+Keep the accepted slot in a separate index queue. No
+daughter, deposit or parent outcome is committed at that
+point. Repeat the original full sampler from the unchanged
+input at the queued index, in a dedicated kernel. Retain
+the independent replay, navigation checks and all group
+comparisons. Both passes over a queued input count in the
+clock. Do not give any speed credit for the repeated work.
+
+I predict an increase of 5% to 20% over the fresh clock in
+job 63120471, but the smaller queue could help if the
+deferred state is costly to transport. Require exact
+agreement before timing this variant.

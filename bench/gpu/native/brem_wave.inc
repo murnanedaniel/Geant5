@@ -2,6 +2,11 @@
 // dense wave each source slot is immutable until all emissions are done.
 // The queued step owns no output, child or tally until close() runs once.
 namespace bremwave {
+#ifdef G5_BREM_REPLAY
+constexpr int capacity=slots;
+constexpr int minimum=8192;
+struct Saved { int input; };
+#else
 constexpr int capacity=1<<19;
 constexpr int minimum=8192;
 struct Saved {
@@ -14,6 +19,7 @@ struct Saved {
 };
 static_assert(std::is_trivially_copyable_v<G4HepEmRandomEngine>);
 static_assert(std::is_trivially_copyable_v<Saved> && sizeof(Saved)<=400);
+#endif
 struct Work {
   Saved* rows;
   int* audit;
@@ -51,6 +57,11 @@ __global__ void advance(Device d,Work w) {
       }
       const int k=reserve(&d.c->radiating);
       if (k>=capacity) { fail(d.c,1<<30); return; }
+#ifdef G5_BREM_REPLAY
+      // No transport or scoring state has been committed. Rerun the
+      // accepted slot with the complete sampler in its own launch.
+      w.rows[k].input=input;
+#else
       auto& q=w.rows[k];
       q.next=r.next;
       q.stream=rng;
@@ -63,6 +74,7 @@ __global__ void advance(Device d,Work w) {
       q.deposit=r.deposit;
       q.input=input;
       q.late=r.late;
+#endif
     } else {
       r.draws=rng.draws;
       r.next.nextRandomBlock=rng.c0;
@@ -103,6 +115,13 @@ __global__ void emit(Device d,Work w) {
     if (unsigned(q.input)>=unsigned(d.c->n[j].charged)) { fail(d.c,1<<30); return; }
     auto a=d.q[j].read(q.input);
     auto& p=a.particle;
+#ifdef G5_BREM_REPLAY
+    auto r=endpoint(d,p,q.input);
+    if (r.process!=1 || r.count!=1 || r.children[0].pdg!=22) {
+      fail(d.c,1<<30);
+      return;
+    }
+#else
     Outcome r{};
     auto& to=r.next;
     to=q.next;
@@ -154,6 +173,7 @@ __global__ void emit(Device d,Work w) {
       r.path=q.path;
       r.late=q.late;
     }
+#endif
     if (inspect) checkEmission(d,p,r);
     const auto zeros=r.geometric==0 ? a.zero+1 : 0;
     close(d,p,r,zeros,p.position,p.placement,r.path);
@@ -231,6 +251,9 @@ void install(cudaGraph_t graph,Device d) {
   cudaFuncAttributes a{},b{};
   check(cudaFuncGetAttributes(&a,advance));
   check(cudaFuncGetAttributes(&b,emit));
+#ifdef G5_BREM_REPLAY
+  std::printf("brems_replay rank=%d slots=%d\n",rank,capacity);
+#endif
   std::printf("brems_graph rank=%d bytes=%zu advance_regs=%d emit_regs=%d\n",
               rank,sizeof(Saved)*capacity,a.numRegs,b.numRegs);
 }
