@@ -3997,3 +3997,14 @@ Job 63117651 rejected the resulting event keys. Exclude the
 timing. Subtract the suffix from the base before launch and
 keep the original per-key check. Repeat the same GPU pair
 and the reverse launch order under the same prediction.
+
+### Retry the schedule transition
+
+Job 63117574 completed its full-record control but the host
+process faulted before any compact schedule reached timing.
+The last successful line was the last control trial. The log
+does not identify the faulting instruction. Exclude this
+allocation. Create the replacement CUDA graphs one device at
+a time, keep the original execution handles valid and add
+stage markers and a failure trace. Preserve the forecast,
+preflight, trials and timing boundaries.

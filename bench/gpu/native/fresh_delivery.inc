@@ -95,6 +95,9 @@ struct FreshBank {
 #include "tune_delivery.inc"
 #endif
 void runPipe(fs::path root,fs::path input,fs::path atoms) {
+#ifdef G5_FRESH_TUNE
+  std::signal(SIGSEGV,traceFailure);
+#endif
   FreshBank source(input);
   const auto plan=source.group();
   std::ofstream assignment("assignment.csv");

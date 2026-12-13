@@ -13,10 +13,18 @@ void configure(Pipe& gpu,int program) {
     thin.wire=b.wire;
     if (program>=2) thin.tail=8;
     if (program==3) thin.threshold=131072;
-    check(cudaGraphExecDestroy(b.exec[1]));
-    b.exec[1]=graph(thin,gpu.stream);
+    std::fprintf(stderr,"preparing rank=%d program=%d slot=%d\n",gpu.rank,program,j);
+    check(cudaDeviceSynchronize());
+    auto next=graph(thin,gpu.stream);
+    auto previous=b.exec[1];
+    b.exec[1]=next;
+    if (previous!=gpu.exec[2]) check(cudaGraphExecDestroy(previous));
   }
+}
+void verifyProgram(Pipe& gpu,int program) {
+  gpu.select();
   for (int part=0;part<blocksPerCard;++part) {
+    std::fprintf(stderr,"reference rank=%d program=%d part=%d\n",gpu.rank,program,part);
     const int j=part%2;
     auto& b=gpu.buffer[j];
     auto& other=gpu.buffer[1-j];
@@ -35,6 +43,7 @@ void configure(Pipe& gpu,int program) {
     ref.backs=other.back;
     ref.hits=other.hits;
     require(b.born!=ref.born && b.ends!=ref.ends && b.back!=ref.backs && b.hits!=ref.hits,"slot alias");
+    std::fprintf(stderr,"compact rank=%d program=%d part=%d\n",gpu.rank,program,part);
     gpu.issue(j,part,1,true);
     gpu.scoreBank(j);
     gpu.copyBank(j,1);
@@ -60,8 +69,10 @@ void evaluate(Cards& cards,const FreshBank& source,const FreshPlan& plan) {
   rates<<"schedule,rep,group_ms,staging_ms,wall_ms,ms_per_event\n"<<std::setprecision(13);
   for (int program:{0,1,2,3}) {
     if (program) {
+      // No CUDA capture overlaps any other configuration or submission.
+      for (auto& card:cards) configure(*card,program);
       for (int i=0;i<4;++i)
-        tasks[i]=std::async(std::launch::async,configure,std::ref(*cards[i]),program);
+        tasks[i]=std::async(std::launch::async,verifyProgram,std::ref(*cards[i]),program);
       for (auto& job:tasks) job.get();
     }
     for (int rep=-1;rep<5;++rep) {
