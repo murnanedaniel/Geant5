@@ -3,6 +3,7 @@ from pathlib import Path
 from statistics import median
 from html import escape
 import csv
+import json
 import sys
 
 TRIALS = (
@@ -17,17 +18,26 @@ TRIALS = (
     (63122779, 40, 'Compact charged geometry', 'base'),
     (63122970, 80, 'Stage one group ahead', 'base'),
     ('63121287-base', 40, 'Same binary, control run', 'base'),
+    ('63121287-photonqueue', 40, 'Compact photons', 'base'),
     ('63122107-base', 80, 'Same binary, control run', 'base'),
+    ('63122107-packed', 80, 'Compact charged packets', 'base'),
+    ('63122107-sparse', 80, 'Sparse photon grid', 'base'),
+    (63124162, 80, 'Finer charged grouping', 'base'),
 )
 
 
 def trials(root):
     for job, capacity, name, schedule in TRIALS:
         directory=root / str(job)
+        comparison=directory/'against-63120471.json'
+        if comparison.exists():
+            doc=json.loads(comparison.read_text())
+            assert doc['same_receipts'] and not doc['changed']
+            assert doc['trial']['job']==str(job) and doc['trial']['card_gb']==capacity
         with (directory/'assignment.csv').open() as stream:
             keys=[int(x['event']) for x in csv.DictReader(stream)]
         n=len(keys)
-        assert sorted(keys)==list(range(n)) and n in (512,1024)
+        assert sorted(keys)==list(range(n)) and n in (512,1024,5120)
         with (directory/'rates.csv').open() as stream:
             rows=[v for v in csv.DictReader(stream) if v.get('schedule','base')==schedule and int(v.get('passes',1))==1]
         assert [int(r['rep']) for r in rows]==list(range(-1,5))
@@ -37,10 +47,12 @@ def trials(root):
 
 
 def render(data):
-    out=['<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 1120 750">',
+    populations=sorted({r[3] for r in data})
+    height=210+42*len(populations)+38*len(data)
+    out=[f'<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 1120 {height}">',
          '<title>Fresh four-GPU delivery including input grouping and final receipt</title>',
-         '<desc>Each row shows the median and range over five single-pass measurements. The target is 9.3 milliseconds per event. One control on 80 GB cards reached the target.</desc>',
-         '<rect width="1120" height="750" fill="#f8fafc"/><g font-family="system-ui,sans-serif">']
+         '<desc>Each row shows the median and range over five single-pass measurements. The target is 9.3 milliseconds per event.</desc>',
+         f'<rect width="1120" height="{height}" fill="#f8fafc"/><g font-family="system-ui,sans-serif">']
     def text(x,y,label,size=15,anchor='start',color='#263849',weight=400):
         out.append(f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" text-anchor="{anchor}" fill="{color}">{escape(str(label))}</text>')
     def line(x,y,xx,yy,color,width=1):
@@ -59,9 +71,9 @@ def render(data):
         target=tick==9.3
         color='#9f4033' if target else '#526472'
         text(x,110,f'{tick:.1f}',14,'middle',color,700 if target else 400)
-        line(x,120,x,670,'#b34b35' if target else '#d1d9e1',2 if target else 1)
+        line(x,120,x,height-80,'#b34b35' if target else '#d1d9e1',2 if target else 1)
     y=112
-    for events in (512,1024):
+    for events in populations:
         y+=42
         text(24,y,f'{events:,} distinct events',17,weight=700)
         for job,capacity,name,n,lo,med,hi in data:
@@ -76,8 +88,8 @@ def render(data):
             for x in (pos(lo),pos(hi)):
                 line(x,y-10,x,y,color,2)
             out.append(f'<circle cx="{pos(med):.2f}" cy="{y-5}" r="5" fill="{color}"/>')
-    text(24,701,'The red line marks the 9.3 ms target. Separate job allocations do not isolate a hardware effect.',15)
-    text(24,727,'Excludes host decoding, Geant4 continuation and DD4hep output. The independent physics gate has not passed.',15)
+    text(24,height-49,'The red line marks the 9.3 ms target. Separate job allocations do not isolate a hardware effect.',15)
+    text(24,height-23,'Excludes host decoding, Geant4 continuation and DD4hep output. The independent physics gate has not passed.',15)
     return '\n'.join(out+['</g></svg>',''])
 
 

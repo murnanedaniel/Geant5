@@ -6198,3 +6198,14 @@ the last process took 37.16 seconds, while the other
 three took at most 14.03 seconds. The logs do not identify
 what caused the long tail. The apparent wall time gain
 needs a repeat.
+
+## Sparse photon groups in the same allocation
+
+The [sparse photon arm](https://github.com/murnanedaniel/Geant5/blob/a235e9ba6eba71dab32f2418ed6dc70ea6074e9c/results/gpu-native-2026-12-13/63122107-sparse/against-63120471.json)
+of job 63122107 also preserved every original group
+receipt. It delivered a single pass in 9.484 ms per
+event. Four continuous passes took 9.369 ms per event.
+Both medians were slower than the control on the same
+cards. The [fresh pass comparison](gpu_native.md#sustained-delivery)
+includes the charged and photon variants that matched
+the original receipts.

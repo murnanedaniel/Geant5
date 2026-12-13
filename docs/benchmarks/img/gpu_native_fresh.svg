@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 1120 750">
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 1120 902">
 <title>Fresh four-GPU delivery including input grouping and final receipt</title>
-<desc>Each row shows the median and range over five single-pass measurements. The target is 9.3 milliseconds per event. One control on 80 GB cards reached the target.</desc>
-<rect width="1120" height="750" fill="#f8fafc"/><g font-family="system-ui,sans-serif">
+<desc>Each row shows the median and range over five single-pass measurements. The target is 9.3 milliseconds per event.</desc>
+<rect width="1120" height="902" fill="#f8fafc"/><g font-family="system-ui,sans-serif">
 <text x="24" y="38" font-size="26" font-weight="700" text-anchor="start" fill="#263849">One fresh pass on four A100s</text>
 <text x="24" y="67" font-size="16" font-weight="400" text-anchor="start" fill="#263849">Milliseconds per event from raw host records through receipt. Each dot is a median. Lines span all five trials.</text>
 <text x="24" y="110" font-size="15" font-weight="650" text-anchor="start" fill="#263849">Schedule</text>
@@ -9,21 +9,21 @@
 <text x="435" y="110" font-size="15" font-weight="650" text-anchor="middle" fill="#263849">GB/card</text>
 <text x="1090" y="110" font-size="15" font-weight="650" text-anchor="end" fill="#263849">Median</text>
 <text x="482.0" y="110" font-size="14" font-weight="400" text-anchor="middle" fill="#526472">9.2</text>
-<line x1="482.00" y1="120" x2="482.00" y2="670" stroke="#d1d9e1" stroke-width="1"/>
+<line x1="482.00" y1="120" x2="482.00" y2="822" stroke="#d1d9e1" stroke-width="1"/>
 <text x="520.8000000000005" y="110" font-size="14" font-weight="700" text-anchor="middle" fill="#9f4033">9.3</text>
-<line x1="520.80" y1="120" x2="520.80" y2="670" stroke="#b34b35" stroke-width="2"/>
+<line x1="520.80" y1="120" x2="520.80" y2="822" stroke="#b34b35" stroke-width="2"/>
 <text x="598.4000000000003" y="110" font-size="14" font-weight="400" text-anchor="middle" fill="#526472">9.5</text>
-<line x1="598.40" y1="120" x2="598.40" y2="670" stroke="#d1d9e1" stroke-width="1"/>
+<line x1="598.40" y1="120" x2="598.40" y2="822" stroke="#d1d9e1" stroke-width="1"/>
 <text x="676.0" y="110" font-size="14" font-weight="400" text-anchor="middle" fill="#526472">9.7</text>
-<line x1="676.00" y1="120" x2="676.00" y2="670" stroke="#d1d9e1" stroke-width="1"/>
+<line x1="676.00" y1="120" x2="676.00" y2="822" stroke="#d1d9e1" stroke-width="1"/>
 <text x="753.6000000000004" y="110" font-size="14" font-weight="400" text-anchor="middle" fill="#526472">9.9</text>
-<line x1="753.60" y1="120" x2="753.60" y2="670" stroke="#d1d9e1" stroke-width="1"/>
+<line x1="753.60" y1="120" x2="753.60" y2="822" stroke="#d1d9e1" stroke-width="1"/>
 <text x="831.2000000000002" y="110" font-size="14" font-weight="400" text-anchor="middle" fill="#526472">10.1</text>
-<line x1="831.20" y1="120" x2="831.20" y2="670" stroke="#d1d9e1" stroke-width="1"/>
+<line x1="831.20" y1="120" x2="831.20" y2="822" stroke="#d1d9e1" stroke-width="1"/>
 <text x="908.8000000000005" y="110" font-size="14" font-weight="400" text-anchor="middle" fill="#526472">10.3</text>
-<line x1="908.80" y1="120" x2="908.80" y2="670" stroke="#d1d9e1" stroke-width="1"/>
+<line x1="908.80" y1="120" x2="908.80" y2="822" stroke="#d1d9e1" stroke-width="1"/>
 <text x="986.4000000000003" y="110" font-size="14" font-weight="400" text-anchor="middle" fill="#526472">10.5</text>
-<line x1="986.40" y1="120" x2="986.40" y2="670" stroke="#d1d9e1" stroke-width="1"/>
+<line x1="986.40" y1="120" x2="986.40" y2="822" stroke="#d1d9e1" stroke-width="1"/>
 <text x="24" y="154" font-size="17" font-weight="700" text-anchor="start" fill="#263849">512 distinct events</text>
 <text x="24" y="192" font-size="15" font-weight="400" text-anchor="start" fill="#263849">Fresh packed records</text>
 <text x="310" y="192" font-size="14" font-weight="400" text-anchor="start" fill="#263849">63115107</text>
@@ -114,14 +114,46 @@
 <line x1="596.33" y1="604" x2="596.33" y2="614" stroke="#175480" stroke-width="2"/>
 <line x1="603.16" y1="604" x2="603.16" y2="614" stroke="#175480" stroke-width="2"/>
 <circle cx="599.63" cy="609" r="5" fill="#175480"/>
-<text x="24" y="652" font-size="15" font-weight="400" text-anchor="start" fill="#263849">Same binary, control run</text>
-<text x="310" y="652" font-size="14" font-weight="400" text-anchor="start" fill="#263849">63122107</text>
-<text x="435" y="652" font-size="15" font-weight="650" text-anchor="middle" fill="#006958">80</text>
-<text x="1090" y="652" font-size="17" font-weight="650" text-anchor="end" fill="#006958">9.286</text>
-<line x1="514.53" y1="647" x2="516.03" y2="647" stroke="#006958" stroke-width="3"/>
-<line x1="514.53" y1="642" x2="514.53" y2="652" stroke="#006958" stroke-width="2"/>
-<line x1="516.03" y1="642" x2="516.03" y2="652" stroke="#006958" stroke-width="2"/>
-<circle cx="515.35" cy="647" r="5" fill="#006958"/>
-<text x="24" y="701" font-size="15" font-weight="400" text-anchor="start" fill="#263849">The red line marks the 9.3 ms target. Separate job allocations do not isolate a hardware effect.</text>
-<text x="24" y="727" font-size="15" font-weight="400" text-anchor="start" fill="#263849">Excludes host decoding, Geant4 continuation and DD4hep output. The independent physics gate has not passed.</text>
+<text x="24" y="652" font-size="15" font-weight="400" text-anchor="start" fill="#263849">Compact photons</text>
+<text x="310" y="652" font-size="14" font-weight="400" text-anchor="start" fill="#263849">63121287</text>
+<text x="435" y="652" font-size="15" font-weight="650" text-anchor="middle" fill="#175480">40</text>
+<text x="1090" y="652" font-size="17" font-weight="650" text-anchor="end" fill="#175480">9.392</text>
+<line x1="553.14" y1="647" x2="558.85" y2="647" stroke="#175480" stroke-width="3"/>
+<line x1="553.14" y1="642" x2="553.14" y2="652" stroke="#175480" stroke-width="2"/>
+<line x1="558.85" y1="642" x2="558.85" y2="652" stroke="#175480" stroke-width="2"/>
+<circle cx="556.58" cy="647" r="5" fill="#175480"/>
+<text x="24" y="690" font-size="15" font-weight="400" text-anchor="start" fill="#263849">Same binary, control run</text>
+<text x="310" y="690" font-size="14" font-weight="400" text-anchor="start" fill="#263849">63122107</text>
+<text x="435" y="690" font-size="15" font-weight="650" text-anchor="middle" fill="#006958">80</text>
+<text x="1090" y="690" font-size="17" font-weight="650" text-anchor="end" fill="#006958">9.286</text>
+<line x1="514.53" y1="685" x2="516.03" y2="685" stroke="#006958" stroke-width="3"/>
+<line x1="514.53" y1="680" x2="514.53" y2="690" stroke="#006958" stroke-width="2"/>
+<line x1="516.03" y1="680" x2="516.03" y2="690" stroke="#006958" stroke-width="2"/>
+<circle cx="515.35" cy="685" r="5" fill="#006958"/>
+<text x="24" y="728" font-size="15" font-weight="400" text-anchor="start" fill="#263849">Compact charged packets</text>
+<text x="310" y="728" font-size="14" font-weight="400" text-anchor="start" fill="#263849">63122107</text>
+<text x="435" y="728" font-size="15" font-weight="650" text-anchor="middle" fill="#006958">80</text>
+<text x="1090" y="728" font-size="17" font-weight="650" text-anchor="end" fill="#006958">9.715</text>
+<line x1="678.66" y1="723" x2="684.33" y2="723" stroke="#006958" stroke-width="3"/>
+<line x1="678.66" y1="718" x2="678.66" y2="728" stroke="#006958" stroke-width="2"/>
+<line x1="684.33" y1="718" x2="684.33" y2="728" stroke="#006958" stroke-width="2"/>
+<circle cx="681.87" cy="723" r="5" fill="#006958"/>
+<text x="24" y="766" font-size="15" font-weight="400" text-anchor="start" fill="#263849">Sparse photon grid</text>
+<text x="310" y="766" font-size="14" font-weight="400" text-anchor="start" fill="#263849">63122107</text>
+<text x="435" y="766" font-size="15" font-weight="650" text-anchor="middle" fill="#006958">80</text>
+<text x="1090" y="766" font-size="17" font-weight="650" text-anchor="end" fill="#006958">9.484</text>
+<line x1="590.33" y1="761" x2="593.91" y2="761" stroke="#006958" stroke-width="3"/>
+<line x1="590.33" y1="756" x2="590.33" y2="766" stroke="#006958" stroke-width="2"/>
+<line x1="593.91" y1="756" x2="593.91" y2="766" stroke="#006958" stroke-width="2"/>
+<circle cx="592.33" cy="761" r="5" fill="#006958"/>
+<text x="24" y="804" font-size="15" font-weight="400" text-anchor="start" fill="#263849">Finer charged grouping</text>
+<text x="310" y="804" font-size="14" font-weight="400" text-anchor="start" fill="#263849">63124162</text>
+<text x="435" y="804" font-size="15" font-weight="650" text-anchor="middle" fill="#006958">80</text>
+<text x="1090" y="804" font-size="17" font-weight="650" text-anchor="end" fill="#006958">9.515</text>
+<line x1="598.87" y1="799" x2="608.81" y2="799" stroke="#006958" stroke-width="3"/>
+<line x1="598.87" y1="794" x2="598.87" y2="804" stroke="#006958" stroke-width="2"/>
+<line x1="608.81" y1="794" x2="608.81" y2="804" stroke="#006958" stroke-width="2"/>
+<circle cx="604.05" cy="799" r="5" fill="#006958"/>
+<text x="24" y="853" font-size="15" font-weight="400" text-anchor="start" fill="#263849">The red line marks the 9.3 ms target. Separate job allocations do not isolate a hardware effect.</text>
+<text x="24" y="879" font-size="15" font-weight="400" text-anchor="start" fill="#263849">Excludes host decoding, Geant4 continuation and DD4hep output. The independent physics gate has not passed.</text>
 </g></svg>
