@@ -1327,3 +1327,25 @@ I used the coupled comparison to release corrected GPU tests.
 Jobs 63107208 and 63107212 built the live and standalone versions
 from the corrected source. The check also verifies that all the
 other entries of the conditional final-state table were unchanged.
+
+## First corrected node timings
+
+In job 63107372 all 28 identity checks and every timing pass at
+the 262,144 threshold completed. It used four 40 GB A100s and
+build 63107212. The first half of the job is usable. The launcher
+failed while setting up the second half because it created a
+directory relative to the first output directory. I kept the first
+measurements and repeated both configurations in job 63107445.
+
+| Job 63107372 | One A100, ms/event | Four A100s, ms/event | Throughput ratio |
+| :--- | ---: | ---: | ---: |
+| With hits | 36.10 | 10.13 | 3.56 |
+| Without hits | 34.89 | 9.59 | 3.64 |
+
+The clock includes input, output and hand-back records, with
+different random streams on each card. It stops before host processing.
+This path does not transfer full secondary birth kinematics.
+
+The first paired-engine launch, job 63107364, failed mounting
+the data directory before either simulation. I corrected the site
+path and used job 63107414 for the new comparison.

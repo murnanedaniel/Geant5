@@ -2,9 +2,15 @@
 
 ## Findings so far
 
-The full target remains open. Job 63107032 found a [photoelectron
+The full target remains open. With the corrected photon sampler
+job 63107372 took 10.13 ms per event on four A100s in the
+[first synchronized measurement](gpu_native_experiments.md#first-corrected-node-timings).
+This includes hit scoring and delivery to host memory. Geant4
+still has work to do after delivery.
+
+Job 63107032 found a [photoelectron
 angular error](gpu_native_experiments.md#rejection-before-running-the-larger-production-gate)
-in the implementation timed below. I rejected that version and corrected
+in the earlier implementation timed in the following table. I rejected that version and corrected
 the energy supplied to the angular distribution. With identical
 random draws, the corrected CPU sampler and installed Geant4
 matched in job 63107284. The largest difference in one direction
