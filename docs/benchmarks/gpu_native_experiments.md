@@ -1730,3 +1730,54 @@ records. Time from the start of the first worker to completion of
 the last, including slot handover. Keep the previous memory,
 latency, cell sum, closure and ancestry checks. The CPU checks
 on the timed path add work and cannot be subtracted.
+
+### Grouping results
+
+Job 63108094 used build 63108086 on four 40 GB A100s. For the
+second pass I assigned each event to a group according to its
+initial energy, preserving its random key. Every one of the
+25,163,807 contribution records matched byte for byte across
+the groupings. The preflight also checked all track ends, returns
+and secondary birth records against the control for each group.
+
+| Job 63108094, 128 distinct events | Original order | Balanced |
+| :--- | ---: | ---: |
+| Serial transfers, ms/event | 16.37 | 15.39 |
+| Overlapped transfers, ms/event | 14.12 | 12.80 |
+| Overlapped without hits, ms/event | 13.74 | 12.47 |
+| Maximum bank latency with hits and overlap, ms | 1,087.90 | 1,006.08 |
+| Assignment and packing per 128 events, ms | 253.63 | 255.68 |
+
+These are delivery rates after input packing. The method uses
+the sum of kinetic and rest energy at entry. It never uses the
+recorded shower outcome. Charged and photon counts were unchanged.
+The improved rate still exceeds the allowance before resolution
+of returns.
+
+### Corrected development validation
+
+All four Geant4 workers completed in job 63107979. The wrapper
+failed because four device summaries appeared at the end of
+another thread's occupancy output. They each contained the
+complete counters. I changed the parser to require unique
+event keys and complete summaries wherever they appear on
+the line. Job 63108297 verified all 128 keys, all EDM4hep
+collections and each contribution file against job 63107348.
+The manifest `63108297/large.sha256` has SHA256
+`f1da7a3fb52f67240202165e8ba7887ac020359b2bf2c0cdacbdec54076cb312`.
+The original dependent jobs had no allocation. The replacement
+production and comparison are jobs 63108307 and 63108309.
+
+## A dedicated charged kernel for dense waves
+
+The general charged kernel in build 63108086 used 208 registers
+per thread. With a dense queue the navigator has already produced
+the distance, destination and safety. Use a kernel with no
+relocation fallback inside the sampling call for those waves.
+The navigator still performs all the original checks. Keep the
+current kernel for the tail. Compare a version with two resident
+blocks requested at compile time with one requesting three. Record
+registers and any spill instructions. Use exactly the same full
+identity check and reject a candidate on any discrepancy. I
+predict a reduction of at least 5% in the five-pass interval for
+one of the variants against the generic control.
