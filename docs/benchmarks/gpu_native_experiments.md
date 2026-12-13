@@ -4818,3 +4818,18 @@ grouping, copies and all 1,024 events in every trial. Record
 the early and final extents by card. I predict a 0.06 to
 0.16 ms saving per event. I expect 9.28 to 9.53 ms for the
 direct path, with the input already in page-locked memory.
+
+## Keep Philox words in pairs
+
+Keep Philox rounds, counters and draw order exactly fixed.
+Choose a register pair and scale its high and low parts
+separately by exact powers of two. Check both pairs at
+121 boundary cases per card, including rounding at unity.
+During the full control, compare every random draw bitwise
+against the original unsigned conversion. Verify the mode
+switch on each device before taking any timing.
+
+Against job 63120471 I predict a 1% to 5% saving on the
+longer fresh schedule. Higher register pressure and the
+runtime selection could erase that gain. No random value
+or event-level difference is acceptable.

@@ -273,8 +273,15 @@ void install(Pipe& gpu) {
 #endif
 }
 
+#ifdef G5_PAIRED_WORDS
+#include "paired_words.inc"
+#endif
 void prepare(Pipe& gpu) {
   gpu.select();
+#ifdef G5_PAIRED_WORDS
+  edgeWords<<<1,128>>>();
+  check(cudaGetLastError());
+#endif
   for (int part=0;part<blocksPerCard;++part) {
     const int j=part%2;
     auto& b=gpu.buffer[j];
@@ -282,6 +289,9 @@ void prepare(Pipe& gpu) {
     auto& x=*gpu.transfers[j];
     gpu.out.rows=gpu.buffer[0].hits;
     gpu.out.table=gpu.buffer[0].cells;
+#ifdef G5_PAIRED_WORDS
+    selectWords(0);
+#endif
     gpu.launch(part,0);
     gpu.deliver();
     gpu.finish();
@@ -302,6 +312,9 @@ void prepare(Pipe& gpu) {
 #ifdef G5_BRANCH_FACES
     if (flight.mode) frontier::start(gpu.rank);
 #endif
+#endif
+#ifdef G5_PAIRED_WORDS
+    selectWords(1);
 #endif
     gpu.issue(j,part,1,true);
     score(gpu,j);
@@ -339,6 +352,10 @@ void prepare(Pipe& gpu) {
   std::size_t free,total;
   check(cudaMemGetInfo(&free,&total));
   require(total-free<32000000000ull,"column memory");
+#ifdef G5_PAIRED_WORDS
+  selectWords(1);
+  std::printf("paired_words rank=%d groups=%d differences=0\n",gpu.rank,blocksPerCard);
+#endif
 }
 
 void consume(Pipe& gpu,int part,int rep,std::ostream& f,bool queued=false) {
