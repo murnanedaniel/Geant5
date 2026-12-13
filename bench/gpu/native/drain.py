@@ -23,6 +23,8 @@ result={}
 for label,data in [('reference',a),('candidate',b)]:
     parallel=len(sys.argv)>3 and (sys.argv[3]=="both" or label=="candidate")
     workers=4 if parallel else 1
+    if len(sys.argv)>3 and sys.argv[3]=='many':
+        workers=16 if label=='candidate' else 4
     sums={k:sum(float(r[k]) for r in data.values())/(384*workers) for k in ['kernel_ms','drain_ms','exchange_ms']}
     sums['host_drain_ms']=sums['drain_ms']-sums['exchange_ms']
     result[label]=sums

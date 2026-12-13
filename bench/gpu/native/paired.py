@@ -1,4 +1,5 @@
-"""Four processes per engine, one thread per device, six identical bank blocks."""
+"""Four processes per engine and six identical bank blocks."""
+import os
 import json
 from pathlib import Path
 import statistics
@@ -22,6 +23,18 @@ for engine in (sys.argv[2:] or ['external','native']):
         assert sorted(r['event'] for r in data['events'])==list(range(24))
         workers.append(data)
     wall=max(d['last_end_monotonic_s'] for d in workers)-min(d['first_begin_monotonic_s'] for d in workers)
+    if os.getenv('G5_SAMPLE_THREADS'):
+        expected=int(os.environ['G5_SAMPLE_THREADS'])
+        counts=[]
+        for w in workers:
+            by_thread={}
+            for e in w['events']:
+                idx=e['thread']
+                by_thread[idx]=by_thread.get(idx,0)+1
+            assert len(by_thread)==expected
+            counts.append(by_thread)
+        result[engine]=dict(total_ms_per_event=wall*1000/96,counts=counts)
+        continue
     if len({r['thread'] for w in workers for r in w['events']})>1:
         assert all(len({r['thread'] for r in w['events']})==4 for w in workers)
         warm=sum(r['cycle_wall_s'] for w in workers for r in w['events'] if r['event']>=4)

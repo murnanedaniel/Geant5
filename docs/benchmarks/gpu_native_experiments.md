@@ -1126,3 +1126,12 @@ four, and no event changes. The higher concurrency has only 24
 events per process and a substantial fill cost. Report the complete
 interval and the distribution across workers. Keep the comparison
 to Celeritas at matched concurrency separate.
+
+For this higher-concurrency test also run Celeritas on the same
+node with sixteen threads per GPU, using the same bank, Geant4
+seeds and Celeritas settings as the four-thread comparison. I
+expect the native calculation to remain slower. The measured
+quantity is the complete event loop across 96 assignments. Do
+not infer a steady-state rate from the small number of events
+per thread. Verify Geant4 particle, hit and link identity between
+the native controls independently of the external comparison.
