@@ -725,3 +725,40 @@ the end. Change buffers only when the queue is actually read. Compare
 the earlier threshold with larger batches. I expect at least a 1 ms
 reduction per event on one A100 from avoiding the copies. Verify all
 identities and the final counts as before.
+
+Job 63104728 (build 63104727) verified the common energy grid and
+every opacity against the full Geant4 table calculation in the
+warm-up. All 32 comparisons of output records agreed. Reusing both
+the interval and the material opacity reduced direct flight time from
+5.78 ms on rank zero to 4.54 ms on rank three in diagnostic pass zero,
+per event on one A100. Device time at ideal balance fell from 10.33
+to 10.00 ms. This experiment used the combined charged kernel.
+
+### Empty playback result
+
+Job 63104700 (build 63104697) omitted playback of 32,474,952 histories
+after transport. The event loop took 1,230.11 ms per event on four A100
+against 1,733.70 ms in job 63104378. The host part of the drain fell
+from 725.31 to 388.78 ms per event at ideal balance. Job 63104702
+found all 37 collections identical in all 96 assignments, including
+the duplicate-copy checks. The contribution files were byte-identical.
+The [manifest](../../results/gpu-native-2026-12-13/63104702/large.sha256)
+relative to the Astra directory has SHA256
+`9558a8ed80e37a7958a8d08d6b2ca41088f7b66270734968a0554933fad9e00a`.
+This change preserves the reference callback output on the bank.
+The first production gate remains failed.
+
+### Common node clock
+
+Combine separate charged navigation, in-place photon queues and
+interpolation reuse. Use one 16-event partition per A100, four sets
+of random keys on the same bank of job 63103922. A single A100 must
+run all four partitions serially. Measure the same work across four
+A100 from a common host clock, including input and all track ends
+and hand-back records. Run with and without scoring. Keep the
+32 GB device and ten second partition limits. Compare keyed results
+with the original single-step schedule in the same executable before
+timing. I predict 9.4 ms per event with delivery to host memory,
+range 8 to 12 ms, and at least 3.5 times the single-device throughput.
+This measures transport to the return queue. Remaining Geant4 work
+will be reported separately.
