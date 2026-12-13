@@ -36,8 +36,8 @@ starts with HepMC and also includes tracker and hadronic work.
 | 63117460 | Celeritas | 76.15 | 78.08 | 2.5% |
 | 63117477 | Native | 77.78 | 81.22 | 4.2% |
 
-The [fresh delivery clock](#sustained-delivery) in job 63119829
-is **9.682 ms per event**, above the 9.3 ms target. The
+The [fresh delivery clock](#sustained-delivery) in job 63120186
+is **9.605 ms per event**, above the 9.3 ms target. The
 sub-target sustained trials reused the same prepared inputs.
 
 The current version uses [Geant4 range curves](gpu_native_experiments.md#testing-the-electron-cut-at-birth)
@@ -53,7 +53,7 @@ files were excluded from the independent test.
 | Geometry and returns | Real ODD placement tree. Exits, re-entries, recoil and nuclear requests are explicit. | 63109490 |
 | Output | Matched 113,234,821 native contributions to the new event files. | 63112424 |
 | Physics | Failed to qualify on 512 new pairs after the suspension repair. | 63112424 |
-| Cost | Fresh delivery above target. Regional Celeritas led on both clocks. | 63119829, 63119977 |
+| Cost | Fresh delivery above target. Regional Celeritas led on both clocks. | 63120186, 63119977 |
 
 The live speed reader produced [the same saved collections](#connecting-the-live-reader-to-the-decision)
 as the rejected instrumented service on all 512 decision
@@ -168,6 +168,18 @@ event files and comparing the bytes in the outer clock. It took
 more time overall than direct writing in job 63117944.
 
 ## Sustained delivery
+
+Job 63120186 combined a smaller last group with the collision
+grid selected by the launch search in job 63119371. It gave
+the fastest fresh result on the larger input. Both schedules
+completed the full [preflight](https://github.com/murnanedaniel/Geant5/blob/a56000779a3c394c392bea9572ac07284116ba41/results/gpu-native-2026-12-13/63120186/log).
+The [five trials per schedule](https://github.com/murnanedaniel/Geant5/blob/a56000779a3c394c392bea9572ac07284116ba41/results/gpu-native-2026-12-13/63120186/rates.csv)
+do not isolate the effects of the new grouping and grid.
+
+| Job 63120186, node ms/event | Minimum | Median | Maximum |
+| :--- | ---: | ---: | ---: |
+| Ordinary staging | 9.608 | 9.609 | 9.613 |
+| Overlap | 9.557 | 9.605 | 9.618 |
 
 Job 63119829 used the 1,024 distinct events recorded by
 job 63119700. Its [five fresh trials per schedule](https://github.com/murnanedaniel/Geant5/blob/3caf92d9aab952e241c01ff8a5077cf6e499cb0b/results/gpu-native-2026-12-13/63119829/rates.csv)

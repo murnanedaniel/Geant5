@@ -4848,3 +4848,45 @@ I expect 3% to 9% less time in the long delivery trial
 than job 63120471 if the reduced live state outweighs
 the two extra launches per wave. Require unchanged keyed
 end states, deposits and counters on every group.
+
+## Full-event scheduling and output checks
+
+In the [processor accounting](https://github.com/murnanedaniel/Geant5/blob/87f82777e591b3a8ec9c625a688a61517fdab2db/results/gpu-native-2026-12-13/63119728/capacity.csv)
+from job 63119728 the source-energy ordering in job 63119727
+increased the fraction of time between events in both
+engines. Native spent 8.65% of total worker capacity in the
+writer, up from 4.20% in the original order. The event
+and generator identity checks passed.
+
+| Job 63119727, event loop ms/event | Original | Higher energy first |
+| :--- | ---: | ---: |
+| Native | 106.92 | 111.13 |
+| Celeritas | 107.76 | 129.15 |
+
+Retry with generator multiplicity and reverse both engine
+and policy order. I predict at most 3% savings for native
+and a possible slowdown from simultaneous heavy events.
+Keep the same generator, random seed and output checks.
+
+In job 63120077, [audit 63120087](https://github.com/murnanedaniel/Geant5/blob/a56000779a3c394c392bea9572ac07284116ba41/results/gpu-native-2026-12-13/63120087/setup.json)
+checked the ordinary path. [Audit 63120088](https://github.com/murnanedaniel/Geant5/blob/a56000779a3c394c392bea9572ac07284116ba41/results/gpu-native-2026-12-13/63120088/setup.json)
+checked independent worker geometry and table construction
+against the shared plan. Both passed the saved output
+and native contribution checks. The ordinary arm took
+100.57 ms in the loop and 214.42 ms through exit. Shadow
+checking took 111.97 ms and 220.91 ms respectively.
+
+The [burst transfer](https://github.com/murnanedaniel/Geant5/blob/a56000779a3c394c392bea9572ac07284116ba41/results/gpu-native-2026-12-13/63120379/log)
+in job 63120379 tripped the column latency check before
+completing a timed trial. It has no score.
+
+## Second launch population
+
+Use the seven children selected from job 63119371 together
+with program 512, the original control. The generated codes
+are 72, 520, 65, 9, 513, 521 and 576. I predict that the
+single-wave collision change will come closest to the
+first winner. I expect less than a 2% improvement on the
+control and reject any candidate with a failed preflight.
+Keep all lineage and measured fitness in the evolution
+archive. This search is a delivery experiment only.
