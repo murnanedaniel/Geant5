@@ -86,6 +86,7 @@ def report(root):
         assert len(data) == 6
         print(variant, 'median', statistics.median(data[1:]), 'range', min(data[1:]), max(data[1:]))
     print(dict(zip(fields[:-1], (sum(int(v[i]) for v in identities.values()) for i in range(5)))))
+    return clocks
 
 
 if __name__ == '__main__':
