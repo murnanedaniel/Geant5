@@ -92,7 +92,8 @@ the last photon pre-point and resolved in job 63122279.
 The separate standalone delivery builds have only their internal
 regression checks. Neither speed result has passed the gate.
 
-The [experiment log](gpu_native_experiments.md) contains predictions,
+The [discarded approaches](gpu_native_choices.md) include the checks
+and clocks that ruled each one out. The [experiment log](gpu_native_experiments.md) contains predictions,
 controls, and the complete [workload comparison](gpu_native_experiments.md#workload-after-restoring-annihilation).
 The [step B requirements](gpu_step_ceiling.md#b-complete-showers)
 also include the [physics gate](physics_gate.md).
