@@ -4,7 +4,11 @@
 #error "The lease must transfer ownership of every host response array"
 #endif
 struct Pool {
+#ifdef G5_BIG_STREAM
+  std::array<Service,2> slot;
+#else
   std::array<Service,4> slot;
+#endif
   std::mutex lock;
   std::condition_variable available;
   std::once_flag once;

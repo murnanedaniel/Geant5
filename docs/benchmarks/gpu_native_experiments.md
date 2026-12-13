@@ -1366,3 +1366,16 @@ agreement of both output buffers. I expect all differences to
 disappear. I withdrew the pending job 63107419 which shared this
 code. No timing from the rejected version is used. Keep the
 original clock, ancestry and distinct-event predictions.
+
+## Larger bank through both engines
+
+Use job 63107126's 128 distinct events, in file order. Assign
+32 events to each GPU and four Geant4 workers per GPU. Give
+the native workers two shared workspaces per GPU with enough
+capacity for the longer events. Use the corrected model of
+job 63107184. Preserve the patched Geant4 configuration, bank
+reader, seeds, field and Celeritas settings of job 63107414.
+Compare the full interval and publish counts by worker. I
+expect the native route to take above 250 ms per event and
+remain slower than Celeritas. This timing has the same
+physics coverage limitations as the smaller comparison.
