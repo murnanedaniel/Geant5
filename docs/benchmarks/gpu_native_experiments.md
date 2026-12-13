@@ -1258,3 +1258,24 @@ Celeritas control using the thresholds, configurations and cost
 predictions above. Use the reserved independent sample only after
 the direct readout screen. The expected power and acceptance
 criteria remain those of the original independent test plan.
+
+### Measuring the angular correction
+
+Job 63107184 repeated the conditional test of job 63107032.
+The angular shift became +0.306% with a two-standard-error
+half-width of 0.186%. This missed my 0.25% forecast. I withheld
+GPU measurements and withdrew jobs 63107227 and 63107229 before
+allocation. The photoelectric deposit and multiplicity estimates
+did not change.
+
+The forecast alone cannot determine whether the sampling laws
+agree. Use the same uniforms in the installed Geant4 angular
+generator and in the CPU build of the corrected photon code.
+Compare draw counts and outgoing unit vectors at the recorded
+energies and directions. I expect equal draw counts and maximum
+absolute component error below 1e-9. Also compare the recorded
+angular sum against a fresh sample from the installed generator,
+using the actual recorded secondary energies for the selection.
+This distinguishes a difference between generators from a
+fluctuation of the original Geant4 sample. The independent
+downstream rule remains unchanged.

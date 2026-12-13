@@ -1,0 +1,10 @@
+cmake_minimum_required(VERSION 3.16)
+project(G5Angles LANGUAGES CXX)
+find_package(Geant4 REQUIRED)
+file(GLOB data_sources "${HEPEM}/G4HepEmData/src/*.cc" "${HEPEM}/G4HepEmDataJsonIO/src/*.cc")
+add_executable(compare official.cpp compare.cpp ${data_sources})
+target_compile_features(compare PRIVATE cxx_std_17)
+target_compile_options(compare PRIVATE -ffp-contract=off)
+target_include_directories(compare PRIVATE ${Geant4_INCLUDE_DIRS} "${HEPEM}/G4HepEmRun/include"
+  "${HEPEM}/G4HepEmData/include" "${HEPEM}/G4HepEmDataJsonIO/include")
+target_link_libraries(compare PRIVATE ${Geant4_LIBRARIES})
