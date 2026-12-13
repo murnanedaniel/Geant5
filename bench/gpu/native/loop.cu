@@ -134,8 +134,18 @@ void run(fs::path root,fs::path input,fs::path activation,int rank) {
   double source=0;
   for (auto& p:states) source+=p.kineticMeV+rest(p.id.pdg);
   std::cout<<std::setprecision(13);
+#ifdef G5_RESUME
+  d.paused=allocate<Stop>(32768);
+  auto* partial=allocate<Energy>(tallySize);
+#endif
   for (int pass=0;pass<modes;++pass) {
-#ifdef G5_EDGE
+#ifdef G5_RESUME
+  d.mode=8;
+  d.depth=pass==3 ? 16 : 4;
+  d.resume=pass>0;
+  d.partial=pass>=2 ? partial : nullptr;
+  d.search=2;
+#elif defined(G5_EDGE)
   d.mode=pass ? 5+pass : 2;
   d.search=pass ? 2 : 0;
 #elif defined(G5_WIDE)
@@ -148,7 +158,7 @@ void run(fs::path root,fs::path input,fs::path activation,int rank) {
   U64 hash=0;
   for (int rep=-1;rep<5;++rep) {
 #ifdef G5_EDGE
-    if (pass && rep==0) {
+    if (d.search==2 && rep==0) {
       check(cudaGraphExecDestroy(exec));
       d.search=1;
       exec=graph(d,stream);
@@ -159,8 +169,14 @@ void run(fs::path root,fs::path input,fs::path activation,int rank) {
     check(cudaMemsetAsync(d.c,0,sizeof(Counters),stream));
     check(cudaMemcpyAsync(start,incoming.ptr,n*sizeof(Particle),cudaMemcpyHostToDevice,stream));
     clock.mark(1,stream);
+#ifdef G5_RESUME
+    if (d.partial) check(cudaMemsetAsync(d.partial,0,tallySize*sizeof(Energy),stream));
+#endif
     seed<<<(n+127)/128,128,0,stream>>>(d,start,n);
     check(cudaGraphLaunch(exec,stream));
+#ifdef G5_RESUME
+    if (d.partial) reduceEnergy<<<tallySize/128,128,0,stream>>>(d);
+#endif
     clock.mark(2,stream);
     count.pull(d.c,1,stream);
     check(cudaStreamSynchronize(stream));

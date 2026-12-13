@@ -14,14 +14,18 @@ constexpr int maxEnds=1<<23;
 struct Counts {
   int charged,photon,group[groups];
 };
-struct Counters {
+struct Energy {
+  double deposit,removed,borrowed,returnedMass,lateEnergy;
+  U64 maxError;
+};
+struct Counters : Energy {
   Counts n[2];
 #ifdef G5_EDGE
   int held;
 #endif
   int iteration,failed,hit,end,back,children,dropped,late,nuclear,vacancies,returned,escaped,cell,peak,recoil;
-  U64 charged,photon,planes,small,maxError;
-  double deposit,removed,borrowed,returnedMass,lateEnergy,backEnergy;
+  U64 charged,photon,planes,small;
+  double backEnergy;
 };
 struct Start {
   Particle particle;
@@ -50,6 +54,12 @@ struct Device {
 #ifdef G5_EDGE
   Particle* pending;
   int search;
+#ifdef G5_RESUME
+  Stop* paused;
+  Energy* partial;
+  bool resume;
+  int depth;
+#endif
 #endif
   Contribution* hits;
   End* ends;
@@ -58,6 +68,22 @@ struct Device {
   Trace* trace;
 #endif
 };
+
+#ifdef G5_RESUME
+// Blocks in a captured graph run in a single stream. Each global thread
+// owns its tally slot across successive calls, even in a grid-stride loop.
+constexpr int tallySize=1024*128;
+__global__ void reduceEnergy(Device d) {
+  int i=blockDim.x*blockIdx.x+threadIdx.x;
+  auto x=d.partial[i];
+  if (x.deposit) atomicAdd(&d.c->deposit,x.deposit);
+  if (x.removed) atomicAdd(&d.c->removed,x.removed);
+  if (x.borrowed) atomicAdd(&d.c->borrowed,x.borrowed);
+  if (x.returnedMass) atomicAdd(&d.c->returnedMass,x.returnedMass);
+  if (x.lateEnergy) atomicAdd(&d.c->lateEnergy,x.lateEnergy);
+  if (x.maxError) atomicMax(&d.c->maxError,x.maxError);
+}
+#endif
 
 __device__ inline int reserve(int* counter) {
   unsigned mask=__activemask();
@@ -158,13 +184,27 @@ __device__ inline bool close(Device& d,const Particle& from,Outcome& outcome,uns
              b.removed,outcome.count,outcome.terminated,outcome.late,from.timeNs,to.timeNs);
     return false;
   }
-  if (error>0.) atomicMax(&c->maxError,static_cast<U64>(__double_as_longlong(error)));
-  add(&c->borrowed,b.borrowed);
-  add(&c->returnedMass,b.returned);
-  add(&c->deposit,b.deposit);
+  Energy* e=c;
+#ifdef G5_RESUME
+  if (d.partial) {
+    int slot=blockDim.x*blockIdx.x+threadIdx.x;
+    if (slot>=tallySize) { fail(c,262144); return false; }
+    e=d.partial+slot;
+    e->maxError=max(e->maxError,static_cast<U64>(__double_as_longlong(error)));
+    e->borrowed+=b.borrowed;
+    e->returnedMass+=b.returned;
+    e->deposit+=b.deposit;
+  } else
+#endif
+  {
+    if (error>0.) atomicMax(&c->maxError,static_cast<U64>(__double_as_longlong(error)));
+    add(&c->borrowed,b.borrowed);
+    add(&c->returnedMass,b.returned);
+    add(&c->deposit,b.deposit);
+  }
   if (outcome.dropped>0) {
     atomicAdd(&c->dropped,1);
-    add(&c->removed,outcome.dropped);
+    add(&e->removed,outcome.dropped);
   }
   if (outcome.deposit>0) {
     Contribution hit{};
@@ -190,7 +230,7 @@ __device__ inline bool close(Device& d,const Particle& from,Outcome& outcome,uns
     for (auto& a:child.cache) a={farAway,0.,-1};
     atomicAdd(&c->children,1);
     if (outcome.late) {
-      add(&c->lateEnergy,child.kineticMeV+rest(child.id.pdg));
+      add(&e->lateEnergy,child.kineticMeV+rest(child.id.pdg));
       endTrack(d,child,-2);
     } else if (a.pdg!=22 && a.pdg!=11 && a.pdg!=-11) {
       returnTrack(d,child,Transfer::nonEM);
@@ -202,7 +242,7 @@ __device__ inline bool close(Device& d,const Particle& from,Outcome& outcome,uns
   if (outcome.terminated || outcome.late) {
     if (outcome.late) {
       atomicAdd(&c->late,1);
-      if (!outcome.terminated) add(&c->lateEnergy,to.kineticMeV+rest(to.id.pdg));
+      if (!outcome.terminated) add(&e->lateEnergy,to.kineticMeV+rest(to.id.pdg));
     }
     endTrack(d,to,outcome.late ? -1 : outcome.process);
   } else if (outcome.transfer!=Transfer::none) returnTrack(d,to,outcome.transfer);
@@ -264,6 +304,9 @@ __global__ void charges(Device d) {
     unsigned zeros=t.zero;
     int limit=d.mode==0 ? 1 : d.mode==1 ? (d.c->n[j].charged<8192 ? 16 : 1) :
                 d.mode==2 || d.mode>=6 ? 4 : d.mode==4 ? 64 : 16;
+#ifdef G5_RESUME
+    limit=d.depth;
+#endif
     int extra=0;
     for (;;) {
       auto r=transportCharge<-1>(d.db,p);
@@ -297,8 +340,13 @@ template<bool Retry> __global__ void rays(Device d) {
 #ifdef G5_EDGE
   if constexpr (Retry) {
     if (defer(d,photons,n)) {
-      for (int k=blockIdx.x*blockDim.x+threadIdx.x;k<n;k+=blockDim.x*gridDim.x)
-        d.pending[d.c->held+k]=d.q[j].photon[w.order[bins*w.pitch+k]];
+      for (int k=blockIdx.x*blockDim.x+threadIdx.x;k<n;k+=blockDim.x*gridDim.x) {
+        int i=w.order[bins*w.pitch+k];
+        d.pending[d.c->held+k]=d.q[j].photon[i];
+#ifdef G5_RESUME
+        if (d.resume) d.paused[d.c->held+k]=w.stop[i];
+#endif
+      }
       return;
     }
     if (photons+d.c->held>slots) { fail(d.c,131072); return; }
@@ -314,12 +362,19 @@ template<bool Retry> __global__ void rays(Device d) {
         int index=k-w.sizes[bins];
         i=photons+index;
         d.q[j].photon[i]=d.pending[index];
+#ifdef G5_RESUME
+        if (d.resume) w.stop[i]=d.paused[index];
+#endif
       } else
 #endif
       i=w.order[bins*w.pitch+k];
     }
     auto ray=getRay(d.q[j].photon[i]);
-    enqueue(w,i,fly<false,!Retry>(d.db,ray,&d.c->failed,d.q[j].photon[i].depth[0],search));
+    const Stop* saved=nullptr;
+#ifdef G5_RESUME
+    if (Retry && d.resume) saved=w.stop+i;
+#endif
+    enqueue(w,i,fly<false,!Retry>(d.db,ray,&d.c->failed,d.q[j].photon[i].depth[0],search,saved));
   }
 }
 template<int K> __global__ void collide(Device d) {

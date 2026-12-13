@@ -14,6 +14,10 @@ struct Stop {
   Vec pos;
   double time,path,last;
   int id,process,steps,direct;
+#ifdef G5_RESUME
+  double residual;
+  int zeros;
+#endif
 #ifdef G5_GRAPH
   int before;
 #endif
@@ -49,18 +53,33 @@ __device__ inline double rate(const GammaTables& t,int medium,double energy) {
 }
 
 template<bool Validate,bool FastOnly=false>
-__device__ inline Stop fly(const Tables& db,Ray ray,int* errors,double residual=-1,int search=0) {
+__device__ inline Stop fly(const Tables& db,Ray ray,int* errors,double residual=-1,int search=0,const Stop* previous=nullptr) {
   auto rng=stream(ray,0);
   double tau=-log(rng.u());
   if (residual>=0) tau=residual;
   Stop s{ray.pos,ray.time,0,0,ray.placement,0,0,0};
   if (s.id<0) { s.process=hostFlight; return s; }
   int zeros=0;
+#ifdef G5_RESUME
+  if (previous) {
+    s=*previous;
+    s.process=outsideFlight;
+    tau=s.residual;
+    zeros=s.zeros;
+  }
+#endif
   for (;;) {
     Crossing face{};
     bool interior=db.nav.interior(s.id,s.pos,ray.dir,face);
     if (!interior) {
-      if constexpr (FastOnly) { s.process=bins; return s; }
+      if constexpr (FastOnly) {
+#ifdef G5_RESUME
+        s.residual=tau;
+        s.zeros=zeros;
+#endif
+        s.process=bins;
+        return s;
+      }
 #ifdef G5_EDGE
       if (search) {
         face=Edge{db.nav.geo}.next(s.id,s.pos,ray.dir);
