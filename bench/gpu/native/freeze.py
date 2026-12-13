@@ -39,7 +39,7 @@ def store(data, stem, ext):
 
 def check(text):
     mutable = (r'(?<![a-zA-Z0-9_])bench/|(?:astra|\$A|\$\{A\})/(?:native|wt)(?:\b|/)|'
-               r'/Geant5/|SLURM_SUBMIT_DIR|git (?:checkout|pull|archive)|/driver\.sh|'
+               r'/Geant5/|SLURM_SUBMIT_DIR|git (?:checkout|pull|archive)|/driver\.sh\b|'
                r'(?:\$A|\$\{A\})/[^ /"]*\.(?:sh|py|sbatch)\b')
     found = re.search(mutable, text)
     if found:
