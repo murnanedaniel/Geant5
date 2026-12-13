@@ -7,7 +7,6 @@ import multiprocessing as mp
 import os
 from pathlib import Path
 import shutil
-import subprocess
 import sys
 
 SIZE = 1280
@@ -45,7 +44,7 @@ def capacity(base, source):
     expected = sum(estimate.values())*SIZE//128
     needed = max(400_000_000_000, 2*expected)
     # Global statvfs values do not reflect project quotas. Check both.
-    report = subprocess.check_output(['showquota','-N','-B','-C','m4958'],universal_newlines=True)
+    report = (Path(os.environ['G5_FROZEN'])/'quota.txt').read_text()
     row, = [line.split() for line in report.splitlines() if line.split()[:1]==['m4958']]
     gib = int(row[2])-int(row[1])-1
     inodes = int(row[5])-int(row[4])

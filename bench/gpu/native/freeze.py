@@ -138,6 +138,13 @@ def freeze(job):
     if git('status', '--porcelain', '--', *FILES):
         raise ValueError('commit the source before freezing')
     files = archive(commit)
+    if job in ('full_files.sbatch','collect_bank.sbatch'):
+        # GPFS management commands are available on the login node only.
+        snapshot = subprocess.check_output(['showquota','-N','-C','m4958'])
+        row, = [r.split() for r in snapshot.decode().splitlines() if r.split()[:1]==['m4958']]
+        if int(row[2])-int(row[1]) < 500 or int(row[5])-int(row[4]) < 40000:
+            raise ValueError('insufficient project headroom for full inputs')
+        files['quota.txt'] = (snapshot,0o440)
     if job == 'precision_chain.sbatch':
         freeze_reco(files, commit)
     if job == 'pgo.sbatch':

@@ -5676,3 +5676,14 @@ reference group per card and regenerate it for each
 untimed verification. The timed path reads only the raw
 records and cannot use the expanded inputs. Keep all
 original host receipt and latency checks.
+
+### Full-file storage check
+
+Job 63123812 stopped after the prefix control. The GPFS
+quota executable was missing on the CPU node. The pending
+full launch and its audit were cancelled before allocation.
+Check project quota where the command is available at
+submission. Include that quota record in the hash-verified
+archive. On the compute node check the sealed project
+record and current filesystem space and inode availability
+before proceeding. Retain all physics and time predictions.

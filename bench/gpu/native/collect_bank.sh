@@ -57,7 +57,10 @@ per=${2:-128}
 [[ $per == 128 || $per == 256 || $per == 1280 ]] || exit 2
 if [[ $per == 1280 ]]; then
   test "$1" = 63119700
-  showquota -N -C m4958 | awk '$1=="m4958" && $3-$2>300 && $6-$5>=20000 {ok=1} END {exit !ok}'
+  cp "$G5_FROZEN/quota.txt" "$O/quota.txt"
+  awk '$1=="m4958" && $3-$2>300 && $6-$5>=20000 {ok=1} END {exit !ok}' "$O/quota.txt"
+  test "$(df -B1 --output=avail "$O" |tail -1)" -gt 300000000000
+  test "$(df --output=iavail "$O" |tail -1)" -gt 20000
   echo "4f419bd9eda0ee3746843832b5107a500890cd09ee09b4f959a006ba94f522dd  $A/p3-golden-63119700/extended.bin" | sha256sum -c -
 fi
 if [[ $per == 256 || $per == 1280 ]]; then
