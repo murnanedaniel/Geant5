@@ -18,13 +18,19 @@ startup=${5:-normal}
 [[ $startup == normal || $startup == overlap ]]
 echo "$startup" > "$O/startup"
 [[ $per == 128 || $per == 256 ]]
+first_run=1032
 case "$order" in
   stock) engines=(stock); [[ $threads == 32 || $threads == 42 || $threads == 64 ]] ;;
-  first|second)
+  first|second|connection)
     [[ $threads == 16 || $threads == 24 || $threads == 32 ]]
     native=$A/link-${4:?reader}/lib
     engines=(native external)
     if [[ $order == second ]]; then engines=(external native); fi
+    if [[ $order == connection ]]; then
+      [[ $per == 128 ]] || exit 1
+      first_run=1040
+      engines=(native)
+    fi
     export G5_RUN_ARGS=--gpu G5_EXTRA_MOUNTS="$G5_EXTRA_MOUNTS:/opt/nvidia/hpc_sdk"
     nvidia-smi -L
     python3 -B "$N/require_angle.py" "$A" 63107284
@@ -39,7 +45,10 @@ export G5_G4DATA=$W/wp0/cache/g4data G5_G4_PREFIX=/tmp/g5install/bo-pgo3-g4 G5_D
 tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
 export G5_PRELOAD="$(ls "$G5_G4_PREFIX"/lib/libG4*.so |paste -sd:):$tbb"
 original=$T/plugins3/profile
-sha256sum "$src"/{1032,1034,1036,1038}.hepmc "$original/libGeant5Bench.so" \
+echo "$first_run" > "$O/first_run"
+hepmc=()
+for i in 0 1 2 3; do hepmc+=("$src/$((first_run+2*i)).hepmc"); done
+sha256sum "${hepmc[@]}" "$original/libGeant5Bench.so" \
   "$G5_DD4HEP_PREFIX"/lib/{libDDCore,libDDG4}.so "$G5_G4_PREFIX"/lib/libG4*.so > "$O/common.sha256"
 echo "$G5_GIT_COMMIT" > "$O/version"
 printf '%s\n' "${engines[@]}" > "$O/order"
@@ -53,7 +62,7 @@ for engine in "${engines[@]}"; do
       dir=$O/$engine/w00$i
       mkdir "$dir"
       cd "$dir"
-      run=$((1032+2*i))
+      run=$((first_run+2*i))
       export G5_PLUGIN_PATH=$original
       flags=(--electron-manager lean --slab-walk both --zero-field on --constant-field on)
       if [[ $engine == native ]]; then

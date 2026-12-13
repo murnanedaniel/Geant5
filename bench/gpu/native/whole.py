@@ -9,6 +9,8 @@ from external_config import inspect
 root, engine = Path(sys.argv[1]), sys.argv[2]
 threads, per = map(int, sys.argv[3:])
 folder = root / engine
+first_run = int((root / 'first_run').read_text())
+assert first_run in (1032, 1040)
 begins, ends, cpu, keys, devices = [], [], [], set(), set()
 for rank in range(4):
     log = (folder / f'w{rank}.log').read_text()
@@ -44,7 +46,7 @@ for rank in range(4):
             x = dict(f.split('=', 1) for f in line.split('G5_LIVE ', 1)[1].split())
             key = int(x['key'])
             assert int(x['event']) in range(per)
-            assert key >> 16 == 1032 + 2*rank and (key & 65535) == int(x['event']), (rank, key)
+            assert key >> 16 == first_run + 2*rank and (key & 65535) == int(x['event']), (rank, key)
             assert key not in keys and float(x['max_residual']) < 1e-7
             keys.add(key)
 if engine == 'native':

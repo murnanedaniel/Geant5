@@ -4182,3 +4182,18 @@ ms/event. The best in job 63117462 took 123.18.
 Jobs 63114569 and 63117467 checked those outputs. The direct
 reader and asynchronous service came from explicit code
 changes, independently of the scheduling search.
+
+## Can the independent decision be attached to the speed build?
+
+The fastest live reader uses a different compiled service from
+the independent physics run in job 63112417. Run the fast
+service on those same 512 events and run seeds. Check the
+original source digests, all 37 event collections and every
+raw contribution file against the digest manifest of job
+63112424. Keep truth link and readout audits active. I expect
+the fast service to preserve event counts but predict at least
+one differing collection due to the separate compilation.
+
+A bitwise match would carry the earlier **failure** to the
+speed build. A difference requires separate testing. Reuse of
+this input cannot create a new independent physics result.
