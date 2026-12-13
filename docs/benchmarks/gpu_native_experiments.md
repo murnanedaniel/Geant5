@@ -3208,3 +3208,28 @@ native user-cycle samples. I expect under a quarter to be in
 the device runtime and driver. The sample distributions can guide
 which code to change. Do not use the profiled wall clocks to
 compare production throughput.
+
+## CPU reproducibility at the original digitization positions
+
+Job 63109500 matched events by generator position. The original
+CPU reference fed the digitizer in completion order. The live
+run used generator order. Before trying a new random stream,
+isolate the effect of that choice on the CPU itself.
+
+Run only the development prefixes of job 63109497. Use stock CPU
+transport with the same profile-guided build as the live tests,
+42 Geant4 threads per file and the archived seeds. After simulation,
+use only the identity columns of the reference to assign the
+entries to two file orders. One follows the generator. The other
+restores original file positions where present in the prefix.
+Put overflow events into unused slots in generator order. Report
+all displacements. Keep every input. Verify the collections before
+and after both permutations and use the same reconstruction seeds.
+
+I expect most per-event particle and simulation hit counts to
+match the archive. I expect changes to most digitized hit counts
+in generator order and fewer differences after restoring positions.
+The original production used the offline window and an earlier
+build. Report the effect of those differences separately where
+possible. This is a diagnostic. It does not change any gate input,
+decision rule or threshold.
