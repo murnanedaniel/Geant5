@@ -295,7 +295,10 @@ detector, readout, tracking and truth callbacks to see individual steps.
 The device intersects the placed solids, including the holes in polyhedra, in their
 local coordinates. On attachment, the host checks the exported hierarchy, transforms,
 faces, readout and materials against the live geometry. The field options agree with
-the reference. Only the six zero-field calorimeter regions use the device step.
+the reference. Job 63085096 found zero field throughout the charged calorimeter
+sample. Only those six regions use the straight-line device navigator. Outside,
+Geant4 handles the field. Every worker of job 63093235 checked the central
+constant field against 1,226,100 points at initialization.
 A photon still crosses each intervening material. The counters distinguish planes
 internal to the electromagnetic stack from steps sent to the user action.
 
