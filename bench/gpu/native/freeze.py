@@ -12,7 +12,7 @@ PROFILE = '0386e724d918bc1d826ca4a6bd7339aef66ec5f1'
 # Inspect any new driver and its indirect dependencies before admission.
 JOBS = {
     'activity_report', 'affinity', 'balance_build', 'balance_check', 'balance_gpu', 'build',
-    'capacity', 'collect_bank', 'connection', 'coupled', 'coupled_check', 'delivery512',
+    'capacity', 'check_reader', 'collect_bank', 'connection', 'coupled', 'coupled_check', 'delivery512',
     'draws', 'extended', 'long_series', 'gang_data', 'gang', 'hardware_series', 'identical', 'live_schedule', 'long', 'long_check',
     'pgo', 'pgo_train', 'long_compare', 'plates', 'primary', 'draw_probe', 'raw_fields', 'readers', 'search', 'search_check',
     'forest', 'series_check', 'feedback', 'precision_chain', 'lane_series', 'search_series', 'variance', 'services', 'setup_series', 'whole_audit', 'whole_cpu', 'whole_gpu', 'workers', 'whole_series',

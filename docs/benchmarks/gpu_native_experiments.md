@@ -5412,3 +5412,13 @@ with explicit disabling of both fused instruction sets
 and the local reader settings that passed job 63119908.
 Keep the guard, the independent shadow and every output
 comparison. The timing forecast is unchanged.
+
+### Preflight the host binaries before another GPU launch
+
+Check the executable segments using the pinned Geant5
+field guard, and independently count fused instructions in
+the disassembly on a CPU node. Job 63122686 rejected the
+combined shadow. I expect the offline check to agree and
+the strict rebuild to have zero matches. Retain the original
+in-process guard. Even a byte match that is not an actual
+instruction excludes a module from the trial.
