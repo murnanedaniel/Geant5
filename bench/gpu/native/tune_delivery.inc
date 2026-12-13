@@ -3,7 +3,11 @@
 // before verifying each group on the exact slot used by timed passes.
 void configure(Pipe& gpu,int program) {
   gpu.select();
+#ifdef G5_LAUNCH_SEARCH
+  require(program>0 && program<1024 && gpu.d.wire.birth,"unknown graph program");
+#else
   require(program>=1 && program<=3 && gpu.d.wire.birth,"unknown compact schedule");
+#endif
   for (int j=0;j<2;++j) {
     auto& b=gpu.buffer[j];
     auto thin=gpu.d;
@@ -11,7 +15,9 @@ void configure(Pipe& gpu,int program) {
     thin.born=nullptr;
     thin.back=b.back;
     thin.wire=b.wire;
-#ifdef G5_COHORT
+#ifdef G5_LAUNCH_SEARCH
+    // Use the original physics and depth policy in all programs.
+#elif defined(G5_COHORT)
     thin.cohort=unsigned(program);
 #else
     if (program>=2) thin.tail=8;
@@ -19,7 +25,11 @@ void configure(Pipe& gpu,int program) {
 #endif
     std::fprintf(stderr,"preparing rank=%d program=%d slot=%d\n",gpu.rank,program,j);
     check(cudaDeviceSynchronize());
+#ifdef G5_LAUNCH_SEARCH
+    auto next=graph(thin,gpu.stream,program);
+#else
     auto next=graph(thin,gpu.stream);
+#endif
     auto previous=b.exec[1];
     b.exec[1]=next;
     if (previous!=gpu.exec[2]) check(cudaGraphExecDestroy(previous));
@@ -71,7 +81,23 @@ void evaluate(Cards& cards,const FreshBank& source,const FreshPlan& plan) {
   std::ofstream csv("stream.csv"),rates("rates.csv");
   csv<<"schedule,rank,hits,passes,rep,index,slot,latency_ms,ends,returns,births,records,cells,hash,upload,compute,sort,copy\n";
   rates<<"schedule,rep,group_ms,staging_ms,wall_ms,ms_per_event\n"<<std::setprecision(13);
-  for (int program:{0,1,2,3}) {
+#ifdef G5_LAUNCH_SEARCH
+  std::vector<int> programs{0};
+  const char* list=std::getenv("G5_LAUNCHES");
+  require(list,"missing launch list");
+  std::istringstream input(list);
+  std::string value;
+  std::set<int> unique;
+  while (std::getline(input,value,',')) {
+    const int number=std::stoi(value);
+    require(number>0 && number<1024 && unique.insert(number).second,"program range or duplicate");
+    programs.push_back(number);
+  }
+  require(programs.size()>=3 && programs.size()<=10,"launch population size");
+#else
+  std::vector<int> programs{0,1,2,3};
+#endif
+  for (int program:programs) {
     if (program) {
       // No CUDA capture overlaps any other configuration or submission.
       for (auto& card:cards) configure(*card,program);

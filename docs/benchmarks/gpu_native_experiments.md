@@ -4374,3 +4374,26 @@ to take 110 to 140 ms per event but the best launch-through-exit
 clock to fall below 215 ms per event. Use the same event and
 raw record checks against that job and the same setting
 for Celeritas in each allocation.
+
+## Search launch sizes for complete delivery
+
+Build 63117910 used 214 registers per thread for the general
+charged kernel. A 128-thread block can leave space for fewer
+resident warps than a 96-thread block with the same arithmetic.
+Select block widths independently for charged sampling, direct
+photon flights and the two largest collision grids. Use the
+CUDA occupancy query for each selected kernel. Cap the grid
+by its original tally storage. The last bit selects either
+one resident wave or the largest whole number that fits.
+
+The base graph retains the original output. A compact control
+uses the original launch sizes. Require the independent full
+record comparison of every group before measuring any mutation.
+The first batch explores single changes and one combination.
+I predict 9.75 to 10.25 ms per fresh event for the winner.
+Use the median of five one-pass trials. Reject any program
+with different work, ancestry, returns or contributions.
+
+| Compact control | Initial population |
+| :--- | :--- |
+| 512 with all size selectors zero | 1, 2, 3, 8, 64, 73, 585 |

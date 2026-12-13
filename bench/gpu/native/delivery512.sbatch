@@ -23,8 +23,16 @@ cd "$O"
 sha256sum measure
 export CUDA_CACHE_PATH=$O/cache
 export G5_BRANCH_MODE=2 G5_TILED=1 G5_ENCODE=1 G5_READ_EARLY=1 G5_PERSIST_NODES=1 G5_QUERY_MODE=3
-unset G5_LEAN_RECORDS G5_RESIDENT_QUEUE G5_DIRECT_FINAL G5_PHOTON_WARP G5_BAND_SPLIT
+unset G5_LEAN_RECORDS G5_RESIDENT_QUEUE G5_DIRECT_FINAL G5_PHOTON_WARP G5_BAND_SPLIT G5_LAUNCHES
 case "${2:-base}" in
+  evolve)
+    shift 2
+    (( $#>=2 && $#<=9 )) || exit 1
+    for program in "$@"; do [[ $program =~ ^[1-9][0-9]*$ ]] || exit 1; done
+    count=$#
+    export G5_LAUNCHES=$(IFS=,; echo "$*")
+    echo "$G5_LAUNCHES" > programs
+    set -- run evolve ;;
   bands) export G5_BAND_SPLIT=1 ;;
   photon[012]) export G5_PHOTON_WARP=${2#photon} ;;
   mapped) export G5_DIRECT_FINAL=1 ;;
@@ -40,7 +48,11 @@ echo "$rc" > exit_code
 tail -12 log
 if ((rc)); then exit "$rc"; fi
 test "$(grep -c '^fresh_verified rank=' log)" = 4
-if [[ ${2:-base} == activity ]]; then
+if [[ ${2:-base} == evolve ]]; then
+  test "$(grep -c 'compact_verified rank=' log)" = "$((count*20))"
+  test "$(wc -l < rates.csv)" = "$((1+6*(count+1)))"
+  test "$(wc -l < stream.csv)" = "$((1+120*(count+1)))"
+elif [[ ${2:-base} == activity ]]; then
   grep -q 'complete activity capture' log
   test "$(wc -l < rates.csv)" = 3
   test "$(wc -l < stream.csv)" = 41

@@ -726,7 +726,10 @@ template<int K=0> void categories(Device d,cudaStream_t stream) {
 #ifdef G5_PERSIST
 #include "persist.inc"
 #endif
-#ifdef G5_PHOTON_WARP_BUILD
+#ifdef G5_LAUNCH_SEARCH
+#include "launch_shape.inc"
+inline cudaGraphExec_t graph(Device d,cudaStream_t stream,int program=0) {
+#elif defined(G5_PHOTON_WARP_BUILD)
 #include "photonwarp.inc"
 inline cudaGraphExec_t graph(Device d,cudaStream_t stream,photonwarp::Plan flight={}) {
 #else
@@ -808,6 +811,8 @@ inline cudaGraphExec_t graph(Device d,cudaStream_t stream) {
 #endif
 #ifdef G5_PHOTON_WARP_BUILD
   if (flight.mode) photonwarp::install(body,d,flight,cacheBytes);
+#elif defined(G5_LAUNCH_SEARCH)
+  if (program) reshape(body,d,program);
 #endif
   cudaGraphExec_t exec;
   check(cudaGraphInstantiate(&exec,g,0));
