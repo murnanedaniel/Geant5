@@ -216,6 +216,11 @@ groups=[
     ('d60cbfc3','energy split with common sampling','63123025'),
     ('a39acab1','linear branch traversal and audit','63123150 63123155'),
     ('f8da9963','offline plugin preflight','63123193'),
+    ('522f8be6','strict branch and setup combination','63123420 63123422'),
+    ('5e186a76','larger resident banks','63123513'),
+    ('152ec1d7','ordered child table check','63123547'),
+    ('f8da9963','new reader guards','63123593'),
+    ('16e9a469','deferred bremsstrahlung','63123615'),
 ]
 
 def run(*args):
