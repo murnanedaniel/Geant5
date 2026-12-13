@@ -974,3 +974,16 @@ For example, in build 63104773 the charged sampling kernel used
 navigation kernel used 82 registers and had a 48-byte frame.
 The compiler reported zero spill loads and stores for both kernels.
 This still allows traffic to local memory for the stack.
+
+### Comparing with four host workers per GPU
+
+Job 63104857 used build 63104853 with four worker streams on each
+of four 80 GB A100s. The node clock was 354.94 ms per event on
+the same repeated bank as Celeritas job 63104018. The Celeritas
+run took 120.29 ms on 40 GB A100s. Both used the same Geant4 seeds
+and bank assignments. Repeat the comparison within a single
+allocation, as in job 63104378, to remove the GPU configuration
+difference. I predict the native route will take at least twice
+the Celeritas event-loop time. Verify output counts, elapsed time
+and per-thread assignments. The initial build from job 63104853
+is the fixed native control for this test.
