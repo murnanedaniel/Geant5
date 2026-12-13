@@ -2908,3 +2908,22 @@ The results directory for job 63109500 contains the complete
 `verdicts.csv`, the independent derivatives in `uncertainties.csv`,
 the per-quantity `projection.csv` and `planning.csv`, the three
 reconstruction stage records and per-event transfer checks.
+
+## Locating the truth-count difference on development events
+
+In job 63111652 the truth count shift was negative in every
+independent file. Inspect the already used development events
+of jobs 63091925 and 63109488 separately. The latter retained
+all callbacks and provides a check on whether omitting empty
+histories is necessary for the effect. The gross particle counts
+in the run logs already show a smaller count on the GPU route.
+
+Count distinct records by species, generator status, momentum
+and links from tracker and calorimeter collections. I expect
+the largest negative species contribution from photons or
+electrons. I expect a larger change in low momentum records
+than above 0.1 GeV/c. Check all counts against the original
+per-worker output reports, collapse only identical duplicate
+copies and require the events to match by input header. Use the
+separate development set for this exploratory breakdown, never
+as additional gate events.
