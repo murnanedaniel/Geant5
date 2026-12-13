@@ -1349,3 +1349,20 @@ This path does not transfer full secondary birth kinematics.
 The first paired-engine launch, job 63107364, failed mounting
 the data directory before either simulation. I corrected the site
 path and used job 63107414 for the new comparison.
+
+### Alternate buffer correction
+
+Job 63107377 rejected the overlapping implementation in preflight.
+The first 28 graph comparisons agreed. The second output slot
+then had 28 record differences on rank zero. The graph for that
+slot wrote its returns to the second buffer. The input kernel
+still sent returns from particles outside the recorded geometry
+to the first buffer. The mismatch would also allow writes to
+a bank being copied to the CPU.
+
+Route the input kernel through the same output slot as the graph.
+Count the initial location requests independently and require exact
+agreement of both output buffers. I expect all differences to
+disappear. I withdrew the pending job 63107419 which shared this
+code. No timing from the rejected version is used. Keep the
+original clock, ancestry and distinct-event predictions.

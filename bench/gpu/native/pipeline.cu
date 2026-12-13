@@ -90,7 +90,15 @@ struct Pipe : Runner {
     const auto* source=prepareInput(key);
     check(cudaMemcpyAsync(start,source,n*sizeof(Particle),cudaMemcpyHostToDevice,stream));
     x.time.mark(1,stream);
-    seed<<<(n+127)/128,128,0,stream>>>(d,start,n,eventBase(key));
+    // Some input positions require a CPU location before any wave.
+    // Their returns must follow the same slot as later graph returns.
+    auto active=d;
+    active.ends=buffer[j&1].ends;
+    active.back=buffer[j&1].back;
+#ifdef G5_LINEAGE
+    active.born=buffer[j&1].born;
+#endif
+    seed<<<(n+127)/128,128,0,stream>>>(active,start,n,eventBase(key));
     check(cudaGraphLaunch(buffer[j&1].exec[score],stream));
     reduceEnergy<<<tallySize/128,128,0,stream>>>(d);
     x.time.mark(2,stream);
@@ -136,11 +144,23 @@ struct Pipe : Runner {
   void verifyBuffers() {
     // The second slot uses another graph instance with different
     // output pointers. Include its complete keyed returns in preflight.
+    int expected=-1;
     for (int j=0;j<2;++j) {
       issue(j,rank,1,true);
       scoreBank(j);
       copyBank(j,1);
       drainCopies();
+      int located=0;
+      for (int k=0;k<stats.ptr->back;++k) {
+        const auto& row=transfers[j]->back.ptr[k];
+        if (row.reason==Transfer::locate) {
+          require(row.particle.id.root==row.particle.id.track && !row.particle.step,"late location request");
+          ++located;
+        }
+      }
+      if (j) require(located==expected,"inconsistent location returns");
+      expected=located;
+      std::cout<<"initial_locations "<<rank<<" "<<j<<" "<<located<<std::endl;
       auto test=d;
       test.ends=buffer[j].ends;
       test.back=buffer[j].back;
