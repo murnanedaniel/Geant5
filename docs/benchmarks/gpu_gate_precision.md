@@ -392,3 +392,20 @@ independent seed. Require the same stock fingerprints, matched
 vertices and independence of all local reservations. This
 experiment changes no physics model, cut or decision. It
 cannot be used for an official verdict.
+
+### Tracker descendants on the CPU
+
+Job 63120606 kept the record side identical in all 37
+collections. The consumer matched 22.59% of tracker hits,
+below the forecast. The paired count standard deviation
+fell from 581.76 for independent draws to 239.15.
+Primary sharing alone gave 334.11. The consumer rejected
+407,849 already occupied block addresses. Each rejected
+block used fresh local draws.
+
+Use this same table for the hybrid development run. Check
+the ordinary native output against job 63117887 and the
+record side against the CPU fingerprints. Require the same
+vertex signatures and the same checks for all returned
+deposits. I expect 20% to 30% of tracker hits to match and
+a count dispersion below 330 in the descendant arm.

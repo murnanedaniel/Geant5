@@ -12,7 +12,15 @@ T=/pscratch/sd/d/danieltm/geant5_wp2/retrain
 mkdir "$O"
 test -s "$cpu/draws.json"
 test -s "$cpu/large.sha256"
-test "$2" = 63117932
+if [[ $2 == 63120606 ]]; then
+  test "$(cat "$cpu/policy")" = addressed
+  [[ $1 == *-addressed ]]
+  test "$(sha256sum "$N/birth_slots.hh" |cut -d' ' -f1)" = "$(cat "$lib/../birth.digest")"
+  sha256sum -c --quiet "$cpu/table.sha256"
+else
+  test "$2" = 63117932
+  [[ $1 == *-coupled ]]
+fi
 test "$(sha256sum "$N/primary_draws.cpp" |cut -d' ' -f1)" = "$(cat "$lib/../draws.digest")"
 cmp "$lib/libG5Transport.so" "$A/link-63113742-pathasync/lib/libG5Transport.so"
 (cd "$A/geo-63109035" && sha256sum -c range.sha256)

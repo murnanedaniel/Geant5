@@ -25,9 +25,10 @@ for kind in "$@"; do
       midpoint)
         G5_DEVICE_JOB=63112636
         G5_HOST_FLAGS+=" -DG5_STREAM_PLAY -DG5_PATHS -DG5_INTERIOR -DG5_FAST_LEAVES -DG5_DENSE_IDS -DG5_PACKET_SCORE" ;;
-      coupled)
+      coupled|addressed)
         G5_DEVICE_JOB=63112636
         G5_HOST_FLAGS+=" -DG5_STREAM_PLAY -DG5_PATHS -DG5_INTERIOR -DG5_FAST_LEAVES -DG5_DENSE_IDS"
+        if [[ $kind == addressed ]]; then G5_HOST_FLAGS+=" -DG5_BIRTH_SLOTS"; fi
         export G5_COUPLED_READER=1 ;;
       sharedsetup|delta_strict)
         G5_DEVICE_JOB=63112636

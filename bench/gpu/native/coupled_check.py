@@ -44,7 +44,14 @@ def main(cpu, trial, stock, output):
             else:
                 assert text.count('G5_PRIMARY ') == 32
                 children = re.findall(r'G5_CHILDREN event=(\d+) turns=(\d+) shared=(\d+)', text)
-                assert len(children) == 32
+                assert sorted(int(x[0]) for x in children) == list(range(32))
+                if (cpu / 'policy').exists():
+                    blocks = re.findall(r'G5_BLOCKS event=(\d+) claimed=(\d+) collided=(\d+)', text)
+                    assert sorted(int(x[0]) for x in blocks) == list(range(32))
+                    used = {e: int(n) for e, n, _ in blocks}
+                    for e, _, size in children:
+                        assert 0 <= int(size) <= used[e]*32 <= (1 << 24)
+                    assert bool(sum(used.values())) == (arm == 'consume')
                 assert (sum(int(z) for _, _, z in children) > 0) == (arm == 'consume')
         audit = json.loads((output / f'{arm}.json').read_text())
         assert audit['failures'] == [] and audit['totals']['events'] == 32

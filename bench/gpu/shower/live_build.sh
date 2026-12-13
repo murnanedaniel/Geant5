@@ -46,6 +46,7 @@ python3 "$D/live_patch.py" "$O/src"
 if [[ ${G5_COUPLED_READER:-0} == 1 ]]; then
   printf '\ntarget_sources(Geant5Bench PRIVATE "%s/../native/primary_draws.cpp")\n' "$D" >> "$O/src/CMakeLists.txt"
   sha256sum "$D/../native/primary_draws.cpp" |cut -d' ' -f1 > "$O/draws.digest"
+  sha256sum "$D/../native/birth_slots.hh" |cut -d' ' -f1 > "$O/birth.digest"
 fi
 # Optional tuning for the reader only. Preserve the default CPU physics compilation.
 if [[ -n ${G5_READER_BUILD:-} ]]; then

@@ -12,7 +12,7 @@ umask 007
 A=/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra
 cd "$A/native"
 root=$A/p3-coupled-$1
-R=$A/p3-draws-63117932
+R=$A/p3-draws-${3:-63117932}
 ref=$A/p3-whole-$2
 O=$A/p3-drawcheck-$SLURM_JOB_ID
 mkdir "$O"
@@ -23,6 +23,8 @@ source bench/jobs/node_setup.sh
 export G5_G4DATA=$G5_WORK/cache/g4data
 cmp <(head -1 "$root/inputs") <(head -1 "$ref/common.sha256")
 sha256sum -c "$root/inputs"
+grep -Fqx "$(sha256sum "$R/table.sha256")" "$root/inputs"
+sha256sum -c --quiet "$R/table.sha256"
 pids=()
 for arm in ordinary independent parents consume; do
   inimage python3 -B bench/window/production_check.py "$root/$arm/w000" --json "$O/$arm.json" > "$O/$arm.log" 2>&1 &
