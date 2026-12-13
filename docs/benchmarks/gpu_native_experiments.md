@@ -4452,3 +4452,24 @@ Use the compact control schedule in job 63118056. I predict
 the best variant will take 9.7 to 10.3 ms per fresh event.
 Spills or instruction changes could erase any gain or fail
 the keyed record check. Never assign a score after a failure.
+
+## Balance full events while preserving event seeds
+
+Job 63119143 found 22% to 25% of available worker seconds
+outside measured cycles in the two ordinary native allocations.
+Put heavier events first within each process. Rank by source
+kinetic energy plus 1 GeV per visible stable particle. Never
+use a transport outcome to schedule. Preserve each raw input
+event byte for byte, retain the inverse permutation and
+restore the source ordinal before event seeding. Verify the
+seed state and primary vertices against an identity schedule.
+Test 16 development events on CPU first. Require identical
+saved collections to the original steering as well.
+
+On success run both schedules through each engine on the
+same allocation using 32 workers per GPU. Include source
+preparation in the outer clock. Check every generated vertex,
+event and raw native contribution before using a clock. I
+predict 99 to 105 ms per full event for native transport.
+I expect 104 to 111 ms for Celeritas. A different event key
+or a failed control invalidates this scheduling change.
