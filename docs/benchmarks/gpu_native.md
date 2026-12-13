@@ -286,7 +286,7 @@ It cannot supply the independent physics gate.
 
 Job 63103922 matched 44,296 walks by event, track, step, time, direction
 and endpoint. Restoring 10,702 first entries and 33,594 returns changed
-the exposure difference to −0.009% with a half-width of 0.058%.
+the exposure. The difference fell to −0.009% with a half-width of 0.058%.
 The expected path shift was +0.034% with a half-width of 0.078%.
 All endpoints remained in the correct material. The earlier bank is
 useful for a controlled speed comparison but starts some entering
@@ -369,8 +369,8 @@ Geant4 export before timing and require identical outputs on job
 
 ## Independent production gate
 
-**Rejected.** Job 63104132 (build 63104044, revision fc329e42)
-ran the first 32 events of each of runs 1008, 1010, 1012 and 1014.
+The first candidate failed the gate. Job 63104132 used build 63104044 from revision fc329e42.
+It ran the first 32 events of each even run from 1008 to 1014.
 These were separate from the calibration sample and the development
 events used to repair the hand-back. Job 63104136 compared them
 with the official Geant4 reference with the approved electron drop.
@@ -411,8 +411,8 @@ output. At perfect balance the graph cost 317.48 ms, the whole
 exchange including the graph 341.92 ms, and the drain including
 both and the callbacks 1,036.85 ms per event. These clocks overlap.
 The graph sent 86.92 GB to the host in 128 events to reproduce the
-tracking callbacks. The other costs include 1,778,427 exits,
-1,478,716 re-entries and 820,113 fallbacks in job 63104132.
+tracking callbacks. Job 63104132 recorded 1,778,427 exits
+and 1,478,716 re-entries. It also reported 820,113 fallbacks.
 Only measured fields are in the [event records](../../results/gpu-native-2026-12-13/63104136/live.csv).
 The legacy log has placeholders for uninstrumented drop and mass sums.
 
@@ -459,10 +459,37 @@ and reduce once after the last wave. I predict at least a further 10%
 combined reduction in device time. Keep exact output checks, including
 the ordered contribution sums, and the total energy audit.
 
-For the general search alone, job 63104279 (build 63104278) took
-24.66, 24.32 and 29.74 ms per event at ideal balance with 16 events
-per GPU and four, sixteen and sixty-four charged steps respectively.
-Reducing grid size with sixteen steps raised the cost to 25.27 ms.
-These are device clocks. All 32 output checks passed. The four GPUs
+Job 63104279 (build 63104278) used the general search on 16 events
+per GPU. All 32 output checks passed.
+
+| Job 63104279, steps per thread | Device ms/event, ideal | Wall ms/event, slowest rank |
+| :--- | ---: | ---: |
+| Four | 24.66 | 25.56 |
+| Sixteen | 24.32 | 25.21 |
+| Sixty-four | 29.74 | 30.66 |
+| Sixteen with smaller grids | 25.27 | 26.15 |
+
+The four GPUs
 ran copies of the same inputs. The cost assumes a steady supply of
 independent batches with this mix. The sample size is still 16.
+
+In job 63104406 the first measured diagnostic pass took 57.93 ms
+per event on one A100 for charged work. The direct photon pass took
+12.04 ms, and irregular flights took 5.75 ms. The latter includes
+deferral. This is a different charged schedule from job 63104080, so
+the difference in marker intervals cannot all be attributed to the
+new navigator. Grouping four charged steps leaves lanes idle when
+their tracks stop and mixes the materials of the surviving tracks.
+
+### Regrouping charged work
+
+Compare one, two and four charged steps with the indexed photon path
+and sixteen events per device. Keep four steps in the sparse tail.
+Use point and slab tests on charged relocations only when the current
+volume has no children. In this case all the needed safety information
+comes from the current volume. Check each new result against the complete
+navigator before timing, including the safety. I expect two charged
+steps with the new search to save at least 15% relative to four with
+the original charged search. As a separate experiment, launch particles
+below the multiple-scattering transition in their own kernel. Require
+the same charged proposal and full identity checks.
