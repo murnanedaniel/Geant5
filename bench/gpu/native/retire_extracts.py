@@ -58,7 +58,15 @@ def plan():
     print(digest,len(result))
 
 
-def verify(folder, archive):
+def verify(folder, archive, partial=False):
+    if partial:
+        # Only this exact tree was already verified, then interrupted
+        # during unlink. Require hashes again for every remaining name.
+        assert folder==BASE/'frozen-c68b5dc18cf179ac18cb79d0047692af0809b488950312945913ab9eb730ead9-63122680'
+        log=(BASE/'p3-extracts-63123479.out').read_bytes()
+        assert sha256(log).hexdigest()=='364adf9ef5d2e82dfb6a3c22da6b683cc053f9e58e35406810ef5314f3fbc7ea'
+        assert log.splitlines()[-2].startswith(b'verified 63122680 ')
+
     assert folder.parent==BASE and folder.resolve()==folder
     expected={}
     parents={folder}
@@ -85,7 +93,10 @@ def verify(folder, archive):
         p=Path(path)
         info=p.lstat()
         assert p in parents and stat.S_ISDIR(info.st_mode) and info.st_uid==os.getuid()
-        assert not info.st_mode & 0o222
+        if partial:
+            assert not info.st_mode & 0o022
+        else:
+            assert not info.st_mode & 0o222
         dirs[p]=info.st_ino
         for sub in ds:
             assert (p/sub) in parents and not (p/sub).is_symlink()
@@ -96,11 +107,14 @@ def verify(folder, archive):
             assert stat.S_ISREG(meta.st_mode) and not meta.st_mode & 0o222
             assert meta.st_uid==os.getuid() and meta.st_dev==info.st_dev
             files[item]=meta
-    assert files.keys()==expected.keys() and dirs.keys()==parents
+    if partial:
+        assert files.keys()<=expected.keys() and dirs.keys()<=parents
+    else:
+        assert files.keys()==expected.keys() and dirs.keys()==parents
     links=Counter(s.st_ino for s in files.values())
     for item,meta in files.items():
         assert links[meta.st_ino]==meta.st_nlink
-        if item in aliases:
+        if item in aliases and aliases[item] in files:
             assert files[aliases[item]].st_ino==meta.st_ino
         else:
             assert sha256(item.read_bytes()).hexdigest()==expected[item]
@@ -111,13 +125,19 @@ def abort(err):
     raise err
 
 
-def retire(digest):
+def retire(digest,resume=False):
     assert re.fullmatch('[0-9a-f]{64}',digest)
     assert BASE.resolve()==BASE and STORE.resolve()==STORE
     assert not sys.flags.optimize
     data=sealed(STORE/('extracts-'+digest+'.txt'),digest)
+    rows=data.decode().splitlines()
+    if resume:
+        assert digest=='ec5de07755891d5a9d483be3ac41af8ca8f666063491b2cda913b88c14334952'
+        assert len(rows)==162
+        rows=rows[153:]
+        assert rows[0].split()[0]=='63122680'
     total=0
-    for row in data.decode().splitlines():
+    for row in rows:
         job,launcher,key,end=row.split()
         assert re.fullmatch('631[0-9]{5}',job) and job!=os.environ['SLURM_JOB_ID']
         m=re.fullmatch(r'[a-z0-9_]+-([0-9a-f]{64})\.sbatch',launcher)
@@ -129,7 +149,7 @@ def retire(digest):
             path=STORE/('code-'+key+'.tar')
             assert str(path) in driver
             archive=sealed(path,key)
-            files,dirs,count=verify(folder,archive)
+            files,dirs,count=verify(folder,archive,resume and job=='63122680')
         except (AssertionError,ValueError,OSError,tarfile.TarError) as problem:
             print('preserved',job,key,type(problem).__name__,flush=True)
             continue
@@ -157,7 +177,7 @@ if __name__=='__main__':
         raise RuntimeError('requires assertions')
     if sys.argv[1:] == ['plan']:
         plan()
-    elif len(sys.argv)==3 and sys.argv[1]=='retire':
-        retire(sys.argv[2])
+    elif len(sys.argv)==3 and sys.argv[1] in ('retire','resume'):
+        retire(sys.argv[2],sys.argv[1]=='resume')
     else:
         raise ValueError('expected plan or retire with manifest digest')

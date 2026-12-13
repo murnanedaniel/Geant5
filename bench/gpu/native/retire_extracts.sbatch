@@ -11,4 +11,4 @@ set -euo pipefail
 umask 007
 A=/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra
 cd "$A/native"
-python3 -I -B bench/gpu/native/retire_extracts.py retire "$1"
+python3 -I -B bench/gpu/native/retire_extracts.py "${2:-retire}" "$1"

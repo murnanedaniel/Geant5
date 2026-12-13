@@ -217,7 +217,7 @@ def freeze(job):
     # These single-node programs already resolve every durable input
     # and result via the absolute work directory. Only their sealed
     # extraction is temporary. Retain the archive and manifest on CFS.
-    local = job in ('extended.sbatch', 'file_stream.sbatch','delivery512.sbatch','build.sbatch','check_reader.sbatch')
+    local = job in ('retire_extracts.sbatch', 'extended.sbatch', 'file_stream.sbatch','delivery512.sbatch','build.sbatch','check_reader.sbatch')
     if local and len(pack)>32*1024*1024:
         raise ValueError('large temporary code extraction')
     where = '/tmp' if local else str(ROOT)
