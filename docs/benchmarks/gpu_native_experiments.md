@@ -4197,3 +4197,24 @@ one differing collection due to the separate compilation.
 A bitwise match would carry the earlier **failure** to the
 speed build. A difference requires separate testing. Reuse of
 this input cannot create a new independent physics result.
+
+## Output staging and a second startup trial
+
+The first process of job 63118150 accumulated 184.5 seconds
+in the DD4hep writer and its lock across workers. It had
+accumulated 69.8 seconds in job 63117887. This measure
+overlaps between workers. The early service was already
+ready before the first event. The observation does not
+establish why the writer took longer.
+
+Repeat with Celeritas first. Separately, return to the ordinary
+service start and have each process write its EDM4hep file to
+local storage. Copy every completed file to its permanent
+directory, compare every byte, and charge that time to
+launch through exit. Keep the auxiliary raw contributions in
+their usual shared storage. Use the same policy for both GPU
+arms. Also test staging for the fastest stock CPU layout.
+Use only the 512-event dataset in this experiment. Require
+the usual output, link and contribution checks. I predict
+a saving of 2% to 8% in the event loop and at most 5% on
+the outer clock.

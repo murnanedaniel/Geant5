@@ -17,6 +17,14 @@ order=$1 threads=$2 per=$3
 startup=${5:-normal}
 [[ $startup == normal || $startup == overlap ]]
 echo "$startup" > "$O/startup"
+target=${6:-shared}
+[[ $target == shared || $target == local ]]
+echo "$target" > "$O/target"
+if [[ $target == local ]]; then
+  [[ $per == 128 ]] || exit 1
+  local_dir=$(mktemp -d /tmp/g5-event-output.XXXXXXXX)
+  test "$(df -B1 --output=avail "$local_dir" |tail -1)" -gt 10000000000
+fi
 [[ $per == 128 || $per == 256 ]]
 first_run=1032
 case "$order" in
@@ -81,10 +89,21 @@ for engine in "${engines[@]}"; do
       if [[ $engine == native && $startup == overlap ]]; then
         driver=("$N/start_service.py" "${driver[@]}")
       fi
-      inimage python3 "${driver[@]}" --input "$src/$run.hepmc" --output "$PWD/edm4hep.root" \
+      dest="$PWD/edm4hep.root"
+      if [[ $target == local ]]; then
+        mkdir "$local_dir/$engine-$i"
+        dest="$local_dir/$engine-$i/edm4hep.root"
+      fi
+      inimage python3 "${driver[@]}" --input "$src/$run.hepmc" --output "$dest" \
         --bench-json "$PWD/bench.json" --events "$per" --threads "$threads" --seed "$run" --ui /run/eventModulo~1 \
         --late-limit 25.5 --late-finish hit --readout-window 25 \
         --em-settings deep_eb=0.3,deep_ee=0.3,deep_hb=0.3,deep_he=0.3 "${flags[@]}"
+      if [[ $target == local ]]; then
+        date +%s%N > "$dir/copy_start"
+        cp "$dest" "$dir/edm4hep.root"
+        cmp "$dest" "$dir/edm4hep.root"
+        date +%s%N > "$dir/copy_end"
+      fi
     ) > "$O/$engine/w$i.log" 2>&1 &
     pids+=($!)
   done
