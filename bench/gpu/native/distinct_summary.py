@@ -8,12 +8,12 @@ import statistics
 import sys
 
 
-def summarize(folder):
+def summarize(folder,groups=4):
     times=rows(folder/'groups.csv')
     banks=rows(folder/'banks.csv')
     cases=[(4,1,0),(4,1,1),(4,0,1)]
     assert {key(t) for t in times}=={c+(j,) for c in cases for j in range(-1,5)}
-    assert len(times)==18 and len(banks)==18*16
+    assert len(times)==18 and len(banks)==18*4*groups
     tracks={}
     hits={}
     result={}
@@ -23,14 +23,14 @@ def summarize(folder):
         for j in range(-1,5):
             group,=[t for t in times if key(t)==case+(j,)]
             sample=[row for row in banks if key(row)==key(group)]
-            assert len(sample)==16
-            assert {(int(row['rank']),int(row['bank'])) for row in sample}==set(product(range(4),repeat=2))
+            assert len(sample)==4*groups
+            assert {(int(row['rank']),int(row['bank'])) for row in sample}==set(product(range(4),range(groups)))
             ms=float(group['ms_per_event'])
             for row in sample:
                 rank=int(row['rank'])
                 part=int(row['part'])
                 assert part==int(row['bank'])
-                block=4*rank+part
+                block=groups*rank+part
                 calls=Counter({k:int(row[k]) for k in ('charged','photons','ends','returns')})
                 assert min(calls.values())>0 and tracks.setdefault(block,calls)==calls
                 output=Counter({k:int(row[k]) for k in ('records','cells')})
@@ -48,7 +48,7 @@ def summarize(folder):
         label='without_hits' if not case[1] else 'overlap' if case[2] else 'sequential'
         result[label]=dict(median_ms=statistics.median(wall),min_ms=min(wall),max_ms=max(wall),
                            median_bank_ms=statistics.median(latency),max_bank_ms=max(latency))
-    assert len(tracks)==len(hits)==16
+    assert len(tracks)==len(hits)==4*groups
     result['counts']=sum(tracks.values(),Counter())+sum(hits.values(),Counter())
     return result
 
