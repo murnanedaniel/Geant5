@@ -1,0 +1,21 @@
+{
+  "events": 128,
+  "histogram_bins": 27066,
+  "cost": {
+    "launches": 62157,
+    "charged": 312309779,
+    "photons": 114750091,
+    "planes": 623480199,
+    "output_bytes": 65076074096,
+    "input_bytes": 2178690080,
+    "contributions": 26176787,
+    "nuclear": 21807,
+    "exits": 1917957,
+    "fallback": 825827,
+    "wall_ms": 120.41939843750171,
+    "mean_worker_event_ms": 3609.1730625,
+    "mean_worker_drain_ms": 1818.3243541484378,
+    "mean_worker_exchange_ms": 493.2581169843751,
+    "mean_worker_playback_ms": 1325.0662371640628
+  }
+}
