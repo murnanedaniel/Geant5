@@ -1,6 +1,6 @@
 # GPU shower experiments that did not advance
 
-[Decision and fastest clocks](gpu_native.md) · [Predictions and tests](gpu_native_experiments.md) · [Evidence index](../../results/gpu-native-2026-12-13/README.md)
+[Decision and fastest clocks](gpu_native.md) · [Predictions and tests](gpu_native_experiments.md) · [Evidence index](https://github.com/murnanedaniel/Geant5/blob/2e96e13759d288c998de6685e0f9c44448882fab/results/gpu-native-2026-12-13/README.md)
 
 A failed check rules out that implementation. A slower
 measurement ranks the tested schedules only. A trial that
@@ -10,7 +10,7 @@ a physics decision.
 
 Times are node milliseconds per event unless a column
 says otherwise. Job numbers refer to Slurm. Use the
-[chronology](../../results/gpu-native-2026-12-13/chronology.csv)
+[chronology](https://github.com/murnanedaniel/Geant5/blob/2e96e13759d288c998de6685e0f9c44448882fab/results/gpu-native-2026-12-13/chronology.csv)
 for the prediction revisions, including repeats and trials
 that stopped before timing. Distinct uses of the same
 generator event count only once toward sample size.
@@ -44,15 +44,15 @@ generator event count only once toward sample size.
 | Missing early absorber registration | Celeritas could not find the ECal absorber region. The second job had the same packaging error and was cancelled. | 63124673, 63124890 |
 
 The [range and positron witnesses](gpu_native.md#which-work-is-on-the-gpu)
-and the [independent gate records](../../results/gpu-native-2026-12-13/63112424/)
+and the [independent gate records](https://github.com/murnanedaniel/Geant5/blob/2e96e13759d288c998de6685e0f9c44448882fab/results/gpu-native-2026-12-13/63112424/decision.json)
 remain separate from all later timing controls.
-The [word-pair comparison](../../results/gpu-native-2026-12-13/63121287-words/against-63120471.json)
+The [word-pair comparison](https://github.com/murnanedaniel/Geant5/blob/2e96e13759d288c998de6685e0f9c44448882fab/results/gpu-native-2026-12-13/63121287-words/against-63120471.json)
 is an example of why comparing two paths in one binary
 can miss a change in both.
 
 ## Device schedules and transfer
 
-The [early graph archive](../../results/gpu-native-2026-12-13/variants.csv)
+The [early graph archive](https://github.com/murnanedaniel/Geant5/blob/2e96e13759d288c998de6685e0f9c44448882fab/results/gpu-native-2026-12-13/variants.csv)
 records each individual schedule, input size and parent.
 Its slowest-card clock excludes parts of delivery. It
 cannot establish the full 9.3 ms target. The append test in job 63104775 took 9.064 ms.
@@ -70,7 +70,7 @@ Both predate the range and positron repairs.
 | Sort by photon direction, photon energy, charged energy or all three | 12.26 to 12.39 | 12.23 unsorted | 63104662 |
 | Bigger batch, smaller blocks or both | 10.06 to 10.50 | 9.85 with the original grouping | 63104758 |
 
-Use the [continuous archive](../../results/gpu-native-2026-12-13/continuous.csv)
+Use the [continuous archive](https://github.com/murnanedaniel/Geant5/blob/2e96e13759d288c998de6685e0f9c44448882fab/results/gpu-native-2026-12-13/continuous.csv)
 to separate repeated passes, compile controls and model
 revisions. In job 63112440 the alternative rate path took
 9.588 versus 9.446 for the repeat. Neither met the target.
@@ -93,7 +93,7 @@ The next table uses fresh input preparation.
 | Shorten the photon vote interval | All four two-plane programs lost to the four-plane control at 9.747. Eight planes won at 9.712 but missed the target. | 63122854 |
 | Compress charged packets or combine rare photon outcomes | 9.715 and 9.484 versus 9.286 on the same cards | 63122107 |
 
-The [launch archive](../../results/gpu-native-2026-12-13/launch2.json)
+The [launch archive](https://github.com/murnanedaniel/Geant5/blob/2e96e13759d288c998de6685e0f9c44448882fab/results/gpu-native-2026-12-13/launch2.json)
 retains the rejected mutations and their parents. In job
 63121427 the best child took 10.070 compared with 10.098
 for its parent. That small within-job gain did not beat
@@ -101,10 +101,10 @@ the earlier schedule in job 63119371.
 
 ## Geant4 continuation and event output
 
-[Host variant records](../../results/gpu-native-2026-12-13/host-controls.csv)
+[Host variant records](https://github.com/murnanedaniel/Geant5/blob/2e96e13759d288c998de6685e0f9c44448882fab/results/gpu-native-2026-12-13/host-controls.csv)
 include the individual search candidates, timing eligibility
 and hashes. These clocks start at the calorimeter boundary.
-The [complete event runs](../../results/gpu-native-2026-12-13/whole.csv)
+The [complete event runs](https://github.com/murnanedaniel/Geant5/blob/2e96e13759d288c998de6685e0f9c44448882fab/results/gpu-native-2026-12-13/whole.csv)
 start from HepMC. Results from the two inputs are not pooled.
 
 | Calorimeter input change | Result on the live loop | Job |
