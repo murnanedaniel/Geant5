@@ -43,6 +43,7 @@ for record in "$@"; do
   unset G5_LIVE_TUNING
   case "$option" in
     default) ;;
+    e[0-9]*) G5_LIVE_TUNING=$(python3 -B bench/gpu/native/schedule_search.py env "${option#e}"); export G5_LIVE_TUNING ;;
     verify) export G5_LIVE_TUNING="G5_VERIFY_BIRTH=1" ;;
     pair) export G5_LIVE_TUNING="G5_JOIN_LIVE=1" ;;
     async) export G5_LIVE_TUNING="G5_ASYNC_SERVICE=1 G5_ASYNC_LOG=1" ;;
@@ -59,6 +60,7 @@ for record in "$@"; do
   for file in "$label"/native/w?.log; do
     test "$(grep -c 'G5_RESUME_TRUTH recovered=' "$file")" = 32
     if grep -E 'G5_RESUME_TRUTH .*pending=[1-9]' "$file"; then exit 2; fi
+    if [[ $option == e* ]]; then grep -q "G5_LIVE_GENES bits=$(( ${option#e} % 128 )) " "$file"; fi
     if [[ $option == pair ]]; then grep -q 'G5_JOIN events=2' "$file"; fi
     if [[ $option == async ]]; then grep -q 'G5_ASYNC_SERVICE enabled=1' "$file"; fi
   done

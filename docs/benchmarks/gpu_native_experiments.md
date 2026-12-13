@@ -3374,3 +3374,17 @@ the ratio of common wall times to the control, cross their settings
 and mutate individual options. Use at most six children per batch.
 Remeasure the fastest configuration with the original control
 and Celeritas. The independent physics gate is still required.
+
+### First schedule population
+
+Use the linked build of job 63113288. The initial program
+identifiers are 7, 647, 1415, 807, 154 and 735. Program zero
+is the comparison parent in every allocation. The fitness of
+an eligible child is the parent event time divided by the child
+time. This rank applies only to the fixed workload. Retain the
+earlier predictions and hard identity checks. Recombine the
+charge settings of one of the three best eligible parents with
+the branch settings of another. Fill out the population with
+single-bit changes using the seed recorded by the program.
+When no child beats the control retain zero as a parent.
+Do not use physics outcomes as the fitness signal.
