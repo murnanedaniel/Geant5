@@ -4417,3 +4417,16 @@ against every independently generated full record.
 I predict 9.8 to 10.3 ms per fresh event. Compare to direct
 columns, measured at 10.116 ms in job 63117850. Neither
 variant changes the number of records returned.
+
+### Locate contribution discrepancies between the builds
+
+The completed worker report for run 1046 in job 63118749
+matched all stored EDM4hep collections but reported differences
+in some auxiliary contribution files. The instrumented build
+can record the GPU midpoint where the speed reader recomputes
+it on the host. I predict differences confined to midpoints
+or stored times and energies rounded by one float step. Compare
+all fields of each differing file, including identifiers,
+revalidate each digest and require equal lengths for a
+row-by-row comparison. A discrepancy remains a discrepancy
+even if it is absent from the event file.
