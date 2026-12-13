@@ -10,6 +10,9 @@ __global__ void compact(Device d,Packet* output,Reduction* count) {
     int head=t.heads[i];
     if (head<0) continue;
     bool empty=i>=t.roots;
+#ifdef G5_AUDIT
+    if (t.allCallbacks) empty=false;
+#endif
     int pdg=0;
     if (empty) {
       auto& child=t.birth[i-t.roots].child;

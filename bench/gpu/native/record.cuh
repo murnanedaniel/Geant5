@@ -1,7 +1,12 @@
 #pragma once
 #include "packet.hh"
 namespace odd {
+constexpr int maxWaves=8192;
 struct Trace {
+#ifdef G5_AUDIT
+  int* queue;
+  bool allCallbacks;
+#endif
   int steps,children;
   Packet* step;
   Birth* birth;

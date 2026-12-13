@@ -75,7 +75,7 @@ struct Summary {
   int event=-1;
   double dispatchMs{},captureMs{},smallKernel{};
   std::uint32_t key{};
-  long resumed{},returned{},cells{},nonzeroRest{},protectedLate{};
+  long resumed{},returned{},cells{},nonzeroRest{},protectedLate{},interrupted{};
   double cellEnergy{},borrowed{},restToMatter{};
   long roots{}, returnVisits{}, exits{}, ends{}, late{}, fallback{}, nuclear{}, vacancies{};
   long calls{}, peak{}, charged{}, photons{}, planes{}, secondary{}, dropped{}, scored{}, recorded{};
@@ -91,6 +91,9 @@ struct Summary {
 
   void save() {
     if (event<0) return;
+#ifdef G5_AUDIT
+    std::printf("G5_PARTIAL event=%d flights=%ld\n",event,interrupted);
+#endif
 #ifdef G5_EMPTY
     std::printf("G5_EMPTY event=%d histories=%ld\n",event,omitted);
 #endif

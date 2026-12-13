@@ -29,7 +29,10 @@ void play(Worker& w,Pending source,std::uint64_t key) {
     if (r.transfer==Transfer::ambiguous) {
       if (next>=0) fail("step after hand-back");
       tape.fallback=true;
-      break;
+      if (r.step==current.step) break;
+      if (current.id.pdg!=22 || r.process!=1091 || !r.boundary || r.after<0 || r.count || r.deposit)
+        fail("invalid partial photon flight");
+      ++w.stats.interrupted;
     }
     if (r.step<=current.step || r.before<0 || r.count>2)
       fail("step order track "+std::to_string(key)+" from "+std::to_string(current.step)+
@@ -104,6 +107,15 @@ void nativeDrain(Worker& w) {
   for (auto& item:w.pending) input.push_back(item.start);
   auto& b=w.batch;
   if (w.native->run(input.data(),int(input.size()),&b)) fail(w.native->error());
+#ifdef G5_AUDIT
+  w.stats.dropped+=b.dropped;
+  w.stats.dropEnergy+=b.removed;
+  w.stats.borrowed+=b.borrowed;
+  w.stats.restToMatter+=b.restToMatter;
+  w.stats.sumResidual+=std::abs(b.residual);
+  w.stats.peakBytes=std::max(w.stats.peakBytes,b.memory);
+  w.stats.occupancy.insert(w.stats.occupancy.end(),b.population,b.population+b.waves);
+#endif
   w.stats.calls+=b.waves; w.stats.kernel+=b.kernel; w.stats.exchange+=b.wall;
   w.stats.sent+=b.sent; w.stats.received+=b.received;
   w.stats.maxResidual=std::max(w.stats.maxResidual,b.maxError);

@@ -347,7 +347,14 @@ __global__ void beginWave(Device d) {
   if (k==0) {
     if (a[groups-1]!=n.charged) fail(c,1024);
     target.charged=0; target.photon=0;
+#ifdef G5_AUDIT
+    int active=n.charged+n.photon+c->held;
+    if (c->iteration>=maxWaves) fail(c,33554432);
+    else d.trace->queue[c->iteration]=active;
+    c->peak=max(c->peak,active);
+#else
     c->peak=max(c->peak,n.charged+n.photon);
+#endif
 #ifdef G5_BUFFER
     c->carry=n.charged>=8192 && n.photon<d.threshold ? n.photon : 0;
 #ifdef G5_APPEND

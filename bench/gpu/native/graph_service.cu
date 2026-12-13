@@ -9,6 +9,10 @@ namespace {
 struct Service {
   Device d{};
   Trace trace{};
+#ifdef G5_AUDIT
+  std::vector<int> population;
+  std::uint64_t memory{};
+#endif
   Particle* input=nullptr;
   cudaStream_t stream{};
   cudaGraphExec_t exec{};
@@ -42,6 +46,10 @@ struct Service {
 #else
     if (std::getenv("G5_GRAPH_FOUR")) d.mode=2;
 #endif
+#ifdef G5_AUDIT
+    trace.queue=allocate<int>(maxWaves);
+    trace.allCallbacks=std::getenv("G5_ALL_CALLBACKS")!=nullptr;
+#endif
     trace.step=allocate<Packet>(maxRecords);
     trace.birth=allocate<Birth>(maxEnds);
 #ifdef G5_INDEX
@@ -59,6 +67,9 @@ struct Service {
     check(cudaMemGetInfo(&free,&total));
     std::printf("G5_NATIVE_DEVICE pci=%d bytes=%lu\n",gpu.pciBusID,(unsigned long)(total-free));
     require(total-free<32000000000ull,"device memory");
+#ifdef G5_AUDIT
+    memory=total-free;
+#endif
   }
   void run(const Particle* incoming,int n,Response& reply) {
     require(n>0 && n<=slots,"batch size");
@@ -102,6 +113,14 @@ struct Service {
     heads.resize(n+trace.children);
     check(cudaMemcpyAsync(heads.data(),trace.heads,heads.size()*sizeof(int),cudaMemcpyDeviceToHost,stream));
 #endif
+#ifdef G5_AUDIT
+    population.resize(stats.iteration);
+    check(cudaMemcpyAsync(population.data(),trace.queue,stats.iteration*sizeof(int),cudaMemcpyDeviceToHost,stream));
+    double incident=0.;
+    for (int i=0;i<n;++i) incident+=incoming[i].kineticMeV+rest(incoming[i].id.pdg);
+    double residual=incident+stats.borrowed-stats.returnedMass-stats.deposit-stats.removed-stats.lateEnergy-stats.backEnergy;
+    require(fabs(residual)<1.e-8*fmax(1.,incident),"energy closure");
+#endif
     const Packet* packed=trace.step;
 #ifdef G5_EMPTY
     require(counts.saved+counts.omitted==trace.steps,"callback partition");
@@ -128,6 +147,16 @@ struct Service {
 #endif
     reply.heads=heads.data();
     reply.roots=n;
+#ifdef G5_AUDIT
+    reply.population=population.data();
+    reply.memory=memory;
+    reply.dropped=stats.dropped;
+    reply.removed=stats.removed;
+    reply.borrowed=stats.borrowed;
+    reply.restToMatter=stats.returnedMass;
+    reply.residual=residual;
+    reply.received+=population.size()*sizeof(int);
+#endif
     reply.received+=heads.size()*sizeof(int);
 #endif
   }

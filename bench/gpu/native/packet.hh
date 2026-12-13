@@ -36,6 +36,12 @@ struct Response {
 #endif
   const int* heads;
   int roots;
+#ifdef G5_AUDIT
+  int dropped;
+  double removed,borrowed,restToMatter,residual;
+  const int* population;
+  std::uint64_t memory;
+#endif
 #endif
 };
 struct Native {

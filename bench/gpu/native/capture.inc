@@ -16,7 +16,10 @@ __device__ inline void capture(Device& d,const Particle& from,Outcome& o,
   }
   o.next.link=i;
 #endif
-  if (fallback) {
+  // A failed relocation can follow several completed photon crossings.
+  // Only the uncommitted segment belongs to Geant4.
+  bool advanced=from.id.pdg==22 && o.transfer==Transfer::ambiguous && to.step>from.step;
+  if (fallback && !advanced) {
     p.transfer=Transfer::ambiguous;
     p.step=from.step;
     d.trace->step[i]=p;

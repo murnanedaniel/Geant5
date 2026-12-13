@@ -117,7 +117,8 @@ case "$mode" in
       inimage python3 bench/gate/bitwise.py compare "$A/pool-${3:?reference job}/reference/$worker/edm4hep.root" \
         "$O/profile/$worker/edm4hep.root" --json "$O/$worker-identity.json"
     done ;;
-  screen) pool screen 4 32 128 53001 --steering-arg=--step-record --steering-arg=profile ;;
+  screen) export G5_RUN_ENV="$G5_RUN_ENV G5_ALL_CALLBACKS=1"
+    pool screen 4 32 128 53001 --steering-arg=--step-record --steering-arg=profile ;;
   reference) pool "$mode" 4 32 128 53001 ;;
   *) exit 2 ;;
 esac
