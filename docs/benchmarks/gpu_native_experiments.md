@@ -1279,3 +1279,35 @@ using the actual recorded secondary energies for the selection.
 This distinguishes a difference between generators from a
 fluctuation of the original Geant4 sample. The independent
 downstream rule remains unchanged.
+
+### Near-boundary result with no future information
+
+Job 63106818 stopped at a placement check. The recorder stores
+candidate next volumes outside the calorimeter in its placement file.
+Job 63106912 kept the material and placement check on every
+incoming record and allowed external next volumes. It read
+287,650,722 charged records over 112 events. The CPU build used the
+same indexed navigator and charged step as the new engine.
+
+| Job 63106912, moving zero-length boundary steps | Count |
+| :--- | ---: |
+| Recorded | 987,090 |
+| Committed with no change in energy, time or position | 978,509 |
+| Handed back to Geant4 before sampling | 8,581 |
+| Available destinations checked | 977,444 |
+| Wrong destinations | 0 |
+
+Job 63106912 found 14,272,554 states in the original near-boundary
+tungsten selection. It excluded the same 75,903 hand-backs on
+both sides. Averaging four sets of draws gave the following
+paired true-length comparison.
+
+| Job 63106912 | Shift (%) | Two event standard errors (%) |
+| :--- | ---: | ---: |
+| Rebuild the bound on each step | +0.17053 | 0.02355 |
+| Retain the bound as in Geant4 | −0.00000068 | 0.02343 |
+
+The shift is consistent with zero after the correction. The new
+calculation reproduces the earlier explanation using only the
+history available during transport. It does not use the recorded
+next mean free path to set a proposal.
