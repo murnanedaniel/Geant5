@@ -142,6 +142,36 @@ int processSlot(int id) {
   return id==4121 ? 15 : id==7401 ? 16 : -1;
 }
 #endif
+#ifdef G5_RAW_RECEIPTS
+// Hash the entire sorted auxiliary stream before releasing it. This
+// stream is independent of all DD4hep callbacks and EDM4hep output.
+void rawReceipt(std::uint32_t key,const std::vector<Contribution>& data) {
+  using Digest=unsigned char*(*)(const unsigned char*,std::size_t,unsigned char*);
+  static auto digest=[] {
+    void* lib=dlopen("libcrypto.so.3",RTLD_NOW|RTLD_LOCAL);
+    if (!lib) lib=dlopen("libcrypto.so.1.1",RTLD_NOW|RTLD_LOCAL);
+    if (!lib) fail("no SHA256 library");
+    auto fn=reinterpret_cast<Digest>(dlsym(lib,"SHA256"));
+    if (!fn) fail("no SHA256");
+    unsigned char check[32];
+    const unsigned char abc[]={'a','b','c'};
+    if (fn(abc,3,check)!=check || check[0]!=0xba || check[31]!=0xad)
+      fail("SHA256 test");
+    return fn;
+  }();
+  unsigned char hash[32];
+  auto bytes=data.size()*sizeof(Contribution);
+  if (digest(reinterpret_cast<const unsigned char*>(data.data()),bytes,hash)!=hash)
+    fail("SHA256 receipt");
+  static constexpr char digits[]="0123456789abcdef";
+  char encoded[65]{};
+  for (int i=0;i<32;++i) {
+    encoded[2*i]=digits[hash[i]>>4];
+    encoded[2*i+1]=digits[hash[i]&15];
+  }
+  std::printf("G5_RAW key=%u bytes=%zu sha256=%s\n",key,bytes,encoded);
+}
+#endif
 struct Summary {
 #ifdef G5_STAGEOUT
   bool staged=false;
@@ -313,10 +343,16 @@ struct Summary {
     std::printf("\n");
     auto writeStart=Clock::now();
     if (!contributions.empty()) {
-      std::ofstream out("contributions-"+std::to_string(event)+".bin",std::ios::binary);
-      out.write(reinterpret_cast<const char*>(contributions.data()),contributions.size()*sizeof(Contribution));
-      out.close();
-      if (!out) fail("contribution file");
+#ifdef G5_RAW_RECEIPTS
+      rawReceipt(key,contributions);
+      if (std::getenv("G5_KEEP_AUXILIARY"))
+#endif
+      {
+        std::ofstream out("contributions-"+std::to_string(event)+".bin",std::ios::binary);
+        out.write(reinterpret_cast<const char*>(contributions.data()),contributions.size()*sizeof(Contribution));
+        out.close();
+        if (!out) fail("contribution file");
+      }
     }
     if (std::getenv("G5_SHOWER_COST"))
       std::printf("G5_HOST event=%d dispatch_ms=%.12g capture_ms=%.12g small_kernel_ms=%.12g file_ms=%.12g\n",

@@ -5915,8 +5915,8 @@ together. Starting the GPU service early gave the fastest
 native loop in this panel. Regional Celeritas won every
 pair on both clocks. For each label the files live under
 `Geant5_work/gpu/astra/p3-whole-63123420-LABEL/`.
-The clock table gives the SHA256 of each file manifest
-in `p3-wholecheck-63123422-LABEL/large.sha256`.
+Find the SHA256 for each file manifest in the clock table.
+The manifests are in `p3-wholecheck-63123422-LABEL/large.sha256`.
 
 ## Two rejected delivery schedules
 
@@ -5927,3 +5927,30 @@ in job 63123736 stopped at the work check. That guard
 checks both the device error flag and the counts.
 It does not identify the failing field. Neither change
 earned a speed result.
+
+## Eliminate the second disk copy of every contribution
+
+Job 63119977 wrote the production EDM4hep file in each
+arm. Native also wrote 512 binary files for validation,
+one per event. Keep every DD4hep hit, the raw data on
+the host, the owner and step numbers, the energy sums
+and the fixed sort. Compute SHA256 over each complete
+auxiliary byte sequence on the clock.
+
+Run a control that additionally writes those raw files.
+Check the receipts against the original disk files of
+job 63119977. Use the identical reader in the second
+arm with only the extra disk copy disabled. Verify every
+digest against its original file and use those verified
+bytes to check every contribution in the new production
+files. Require the same work, processes, draws and all
+37 collections. The output needed for physics and truth
+remains in both timed arms. No raw validation input enters
+the simulation.
+
+Use 32 workers per A100, shared detector setup, no
+background writers and the same 512 events as job 63119977.
+Compare both arms against six-region Celeritas with launch
+order reversed. I expect 2% to 7% less time through exit
+by avoiding synchronous file creation. A win in one launch
+order would need replication against the strongest baseline.
