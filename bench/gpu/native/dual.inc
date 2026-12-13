@@ -1,6 +1,9 @@
 // A caller keeps its response until the next flush. The two event
 // readers share immutable arrays, never their Geant4 tracks or actions.
 struct Storage {
+#ifdef G5_ASYNC_SERVICE
+  AsyncRecords downloaded;
+#endif
   std::vector<Packet> steps;
   std::vector<Birth> births;
   std::vector<int> heads;
@@ -17,6 +20,23 @@ struct Request {
   std::shared_ptr<Storage> records;
   std::exception_ptr error;
   bool done=false;
+
+  void publish(const Response& combined,const Reduction& portion,int first,
+               const std::shared_ptr<Storage>& owner) {
+    auto& r=*reply;
+    r=combined;
+    r.compact=portion;
+    r.birthHeads=r.heads+r.roots;
+    r.heads+=first;
+    r.roots=count;
+    // The two readers use global packet and birth indices, with
+    // different root slices and event-local callback budgets.
+    if (first) {
+      r.sent=r.received=r.waves=0;
+      r.kernel=r.wall=0.;
+    }
+    records=owner;
+  }
 };
 std::deque<Request*> waiting;
 struct Client {
@@ -35,29 +55,27 @@ struct Client {
       throw;
     }
     records->swap(worker);
-    auto split=[&](Request& req,int index,int first) {
-      auto& r=*req.reply;
-      r=combined;
-      r.compact=worker.portions[index+1];
-      r.birthHeads=r.heads+r.roots;
-      r.heads+=first;
-      r.roots=req.count;
-      // Exchange, kernel and peak are shared batch measurements.
-      // Charge the bytes and wave count only to the first caller.
-      if (first) { r.sent=r.received=r.waves=0; r.kernel=0; }
-      req.records=records;
-    };
-    split(a,0,0);
-    if (b) split(*b,1,a.count);
+    a.publish(combined,worker.portions[1],0,records);
+    if (b) b->publish(combined,worker.portions[2],a.count,records);
     std::printf("G5_JOIN events=%d first=%u second=%u roots=%d packets=%d\n",
                 b ? 2 : 1,unsigned(a.start->id.event),b ? unsigned(b->start->id.event) : 0,
                 int(input.size()),combined.count);
   }
+#ifdef G5_ASYNC_SERVICE
+#include "async_join.inc"
+#endif
   void run(const Particle* p,int n,Response& r) {
     auto arrival=Clock::now();
     require(n>0 && n<=slots,"invalid live input");
     for (int i=0;i<n;++i) require(p[i].id.event==p[0].id.event,"mixed event request");
     Request me{p,n,&r};
+#ifdef G5_ASYNC_SERVICE
+    if (pool.async.enabled) {
+      require(p->id.event==unsigned(p->id.event),"event key overflow");
+      runAsync(me,arrival);
+      return;
+    }
+#endif
     std::unique_lock<std::mutex> guard(pool.lock);
     waiting.push_back(&me);
     pool.available.wait(guard,[&]{

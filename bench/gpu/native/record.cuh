@@ -13,6 +13,9 @@ struct Trace {
   int steps,children;
 #ifdef G5_DUAL
   unsigned firstEvent;
+#ifdef G5_ASYNC_SERVICE
+  unsigned lastEvent;
+#endif
 #endif
   Packet* step;
   Birth* birth;

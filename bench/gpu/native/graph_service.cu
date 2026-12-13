@@ -113,6 +113,9 @@ struct Service {
     records.steps=records.children=0;
 #ifdef G5_DUAL
     records.firstEvent=unsigned(incoming[0].id.event);
+#ifdef G5_ASYNC_SERVICE
+    records.lastEvent=unsigned(incoming[n-1].id.event);
+#endif
 #endif
 #ifdef G5_INDEX
     records.roots=n;
@@ -145,9 +148,11 @@ struct Service {
     require(stats.end+stats.back-stats.vacancies==n+stats.children,"incomplete graph");
     require(trace.steps>0 && trace.steps<=maxRecords && trace.children==stats.children,"incomplete trace");
   }
-  static double energyClosure(const Particle* incoming,int n,const Counters& stats) {
+  static double energyClosure(const Particle* incoming,int n,const Counters& stats,
+                              const Particle* partner=nullptr,int m=0) {
     double incident=0.;
     for (int i=0;i<n;++i) incident+=incoming[i].kineticMeV+rest(incoming[i].id.pdg);
+    for (int i=0;i<m;++i) incident+=partner[i].kineticMeV+rest(partner[i].id.pdg);
     double residual=incident+stats.borrowed-stats.returnedMass-stats.deposit-stats.removed-stats.lateEnergy-stats.backEnergy;
     require(fabs(residual)<1.e-8*fmax(1.,incident),"energy closure");
     return residual;

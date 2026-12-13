@@ -1,6 +1,6 @@
 // Included by lease.inc. The two CUDA graphs each own their scratch
 // space. Only the compact packets, heads and births survive a launch.
-#if !defined(G5_BIG_STREAM) || !defined(G5_EMPTY) || defined(G5_AUDIT) || defined(G5_DUAL)
+#if !defined(G5_BIG_STREAM) || !defined(G5_EMPTY) || defined(G5_AUDIT)
 #error "Async service requires the two-slot compact range service ABI"
 #endif
 
@@ -76,6 +76,9 @@ struct AsyncRecords {
 struct AsyncHeader {
   Trace trace;
   Reduction counts;
+#ifdef G5_DUAL
+  Reduction portions[2];
+#endif
   Counters stats;
 };
 // A queued bulk download on another stream can delay even tiny count
@@ -86,6 +89,10 @@ __global__ void publishAsyncHeader(const Trace* trace,const Reduction* counts,
   if (threadIdx.x==0) {
     header->trace=*trace;
     header->counts=*counts;
+#ifdef G5_DUAL
+    header->portions[0]=counts[1];
+    header->portions[1]=counts[2];
+#endif
   }
   auto* dest=reinterpret_cast<unsigned char*>(&header->stats);
   auto* src=reinterpret_cast<const unsigned char*>(stats);
@@ -145,11 +152,18 @@ struct AsyncLane {
     check(cudaEventCreate(&end));
     check(cudaEventCreateWithFlags(&ready,cudaEventBlockingSync|cudaEventDisableTiming));
   }
-  float compute(const Particle* p,int n,AsyncBank& bank,AsyncHeader& result) {
+  float compute(const Particle* p,int n,AsyncBank& bank,AsyncHeader& result,
+                const Particle* q,int m) {
     auto& w=*worker;
     auto& h=*header;
     auto stream=w.stream;
+#ifdef G5_DUAL
+    require(n>0 && m>=0 && m<=slots-n && (!m || (q && q->id.event!=p->id.event)),
+            "invalid joined input");
+#endif
     std::memcpy(incoming,p,n*sizeof(Particle));
+    if (m) std::memcpy(incoming+n,q,m*sizeof(Particle));
+    n+=m;
     h.trace=w.trace;
     h.trace.heads=bank.heads;
     h.trace.birth=bank.births;
@@ -162,6 +176,14 @@ struct AsyncLane {
     Service::validate(h.stats,h.trace,n);
     require(h.trace.roots==n && h.trace.step==w.trace.step && h.trace.heads==bank.heads &&
             h.trace.birth==bank.births,"wrong graph output owner");
+#ifdef G5_DUAL
+    const auto& a=h.portions[0];
+    const auto& b=h.portions[1];
+    require(h.trace.firstEvent==p->id.event && h.trace.lastEvent==(m ? q : p)->id.event &&
+            a.saved>=n-m && (m ? b.saved>=m : b.saved==0 && b.omitted==0) &&
+            a.saved+b.saved==h.counts.saved,"shared callback partition");
+    h.counts.omitted=a.omitted+b.omitted;
+#endif
     require(h.trace.children>=0 && h.trace.children<=maxEnds &&
             h.counts.saved>=0 && h.counts.saved<=h.trace.steps &&
             h.counts.omitted==h.trace.steps-h.counts.saved,"callback partition");
@@ -209,6 +231,16 @@ struct AsyncService {
     std::printf("G5_ASYNC_SERVICE enabled=1 banks=%zu device_bytes=%zu pinned_responses=%zu\n",
                 free.size(),total-remaining,arena.blocks*arena.block);
   }
+  void wake() {
+#ifdef G5_DUAL
+    // Only the oldest pending request can take a free lane and bank.
+    // A single notification could wake a reader awaiting its partner.
+    available.notify_all();
+#else
+    available.notify_one();
+#endif
+  }
+#ifndef G5_DUAL
   void run(const Particle* p,int n,Response& r,AsyncRecords& owner) {
     auto arrival=Clock::now();
     require(n>0 && n<=slots,"batch size");
@@ -224,10 +256,19 @@ struct AsyncService {
       bank=free.back();
       free.pop_back();
     }
+    AsyncHeader result;
+    execute(p,n,nullptr,0,r,owner,lane,bank,arrival,result);
+  }
+#endif
+  // The caller holds exclusive leases on both resources. Snapshot all
+  // completion metadata before allowing another graph to reuse the lane.
+  void execute(const Particle* p,int n,const Particle* q,int m,Response& r,
+               AsyncRecords& owner,AsyncLane* lane,AsyncBank* bank,
+               Clock::time_point arrival,AsyncHeader& result) {
     double queued=ms(arrival);
     try {
-      AsyncHeader result;
-      float kernel=lane->compute(p,n,*bank,result);
+      float kernel=lane->compute(p,n,*bank,result,q,m);
+
       // The ready event covers the graph and all metadata reads. No
       // subsequent operation touches scratch, input or the live trace.
       {
@@ -235,8 +276,9 @@ struct AsyncService {
         idle.push_back(lane);
         lane=nullptr;
       }
-      available.notify_one();
-      Service::energyClosure(p,n,result.stats);
+      wake();
+      // Caller-owned roots outlive this check, even for a queued peer.
+      Service::energyClosure(p,n,result.stats,q,m);
       auto copy=Clock::now();
       bank->download(arena,owner,result,r);
       owner.verify(r);
@@ -244,11 +286,11 @@ struct AsyncService {
         std::lock_guard<std::mutex> guard(lock);
         free.push_back(bank);
       }
-      available.notify_one();
+      wake();
       r.kernel=kernel;
       r.wall=ms(arrival);
       if (log) std::printf("G5_ASYNC event=%llu roots=%d packets=%d pinned=%d queue_ms=%.4f kernel_ms=%.4f copy_ms=%.4f wall_ms=%.4f\n",
-          (unsigned long long)p->id.event,n,r.count,int(owner.arena!=nullptr),queued,r.kernel,ms(copy),r.wall);
+          (unsigned long long)p->id.event,n+m,r.count,int(owner.arena!=nullptr),queued,r.kernel,ms(copy),r.wall);
     } catch (...) {
       // Quarantine any partial DMA before the worker can free its slice.
       // Never put a failed buffer or graph back in circulation.

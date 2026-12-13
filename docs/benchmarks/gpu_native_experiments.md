@@ -3732,3 +3732,25 @@ I predict 1% to 4% less host CPU time per worker and up to
 combination with completed daughter retirement only after
 individual output checks. Keep the full ID, process, hit and
 collection checks for every change.
+
+## Combining transfers and asynchronous execution
+
+Build two services. The first joins up to two waiting events
+on one GPU graph and shares its immutable response until both
+readers have finished. Never wait for a second event. Require
+two different event keys and at most 65,536 input tracks for a
+pair. Check the key of every history, separate root ranges,
+packet budgets and final callback ownership. Energy closure
+is per shared graph with the individual step checks retained.
+Charge bytes and graph time once. Each worker still measures
+its elapsed time waiting.
+
+Job 63109734 paired 176 of 980 requests synchronously.
+Against the asynchronous control in the new binary I expect
+5% to 20% of requests to pair and a wall time within 3% either
+way. The second service tests the passive packet compression
+of job 63113601 during asynchronous delivery. I predict the
+same 39,338,728 pairs and within 5% of the uncompressed clock.
+The two binaries each get their own control. Repeat the
+bitwise checks, raw comparisons, stack accounting and histogram
+checks in both. Any mismatch disqualifies that change.

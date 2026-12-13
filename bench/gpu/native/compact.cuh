@@ -12,6 +12,10 @@ __global__ void compact(Device d,Packet* output,Reduction* count) {
     if (head>=t.steps) { fail(d.c,8388608); return; }
 #ifdef G5_DUAL
     const unsigned event=t.step[head].event;
+#ifdef G5_ASYNC_SERVICE
+    // Check even histories which will have no packets on the host.
+    if (event!=t.firstEvent && event!=t.lastEvent) { fail(d.c,8388608); return; }
+#endif
     Reduction* local=count+(event==t.firstEvent ? 1 : 2);
 #else
     Reduction* local=count;
