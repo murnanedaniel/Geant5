@@ -698,3 +698,42 @@ did not recover the lost tracker agreement on this sample.
 Files are under `Geant5_work/gpu/astra/p3-coupled-63123689/`.
 The SHA256 of [the audit manifest](https://github.com/murnanedaniel/Geant5/blob/bd6f27c9da326f6d97c153383d3367d8d2bdcec4/results/gpu-native-2026-12-13/63123693/large.sha256)
 is `e4812df8e42f8798636a42ded0cbff035f2c71e015176de1a5244b816a48665d`.
+
+### Reconstruction with the reservation placebo
+
+[Job 63124265](https://github.com/murnanedaniel/Geant5/blob/11dc22a0327ff90549756e0184855344c82078aa/results/gpu-native-2026-12-13/63124265/precision.csv)
+verified the production input fingerprints of job 63123689
+and the CPU recording of job 63122001. I repeated the
+tracking and particle-flow study on those files. The
+tracker counts after reconstruction matched the file
+audit in job 63123693. The last two columns are estimates
+on the same 32 development events. The units are percent
+of the gate scale.
+
+| Paired standard deviation, job 63124265 | Ordinary | Reservation placebo | Shared first flight |
+| :--- | ---: | ---: | ---: |
+| Simulated tracker hits | 12.60 | 5.00 | 4.94 |
+| Truth particles | 11.46 | 6.42 | 6.43 |
+| Calorimeter energy | 6.90 | 3.85 | 3.75 |
+| Particle-flow energy | 17.25 | 4.13 | 2.91 |
+| Photon particle-flow energy | 19.34 | 10.73 | 14.90 |
+| Mean absolute relative q/p error | 46.39 | 31.50 | 30.86 |
+| Relative q/p bias | 33.84 | 32.29 | 32.05 |
+
+First-flight sharing reduced dispersion for total particle-flow
+energy and increased it for photon energy relative to the
+placebo. With 102,400 pairs, both arms had **27 quantities** projected
+to reach 90% power at zero shift.
+The largest projection in both arms was for relative q/p
+bias. The active arm needed an estimated 1,365,026 pairs
+and the placebo 1,385,512.
+
+At the pilot size every stable quantity had zero estimated
+power at zero shift. Detector 12 energy and cell count had
+unstable denominators in all four arms. These estimates use
+the planning assumptions above. The independent gate result
+in job 63112424 stands.
+
+The [reconstruction manifest](https://github.com/murnanedaniel/Geant5/blob/11dc22a0327ff90549756e0184855344c82078aa/results/gpu-native-2026-12-13/63124265/large.sha256)
+covers `Geant5_work/gpu/astra/p3-precision-63124265/`.
+Its SHA256 is `e620ea71680bb3ca1e37863d921a499019e7f828ec86b8001049c5373b3c761a`.

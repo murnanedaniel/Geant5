@@ -6005,3 +6005,13 @@ Output audit 63124074 passed for both arms. The combined
 step and score reuse arm used [10 to 12 of 16 workers](https://github.com/murnanedaniel/Geant5/blob/86054c193386c8655c0d7a5129f562f36fd6c01b/results/gpu-native-2026-12-13/63124072/threads.csv)
 in each process. Both jobs reported failure for that
 arm. It has no valid clock.
+
+## Compact charged packets
+
+In [job 63122107](https://github.com/murnanedaniel/Geant5/blob/11dc22a0327ff90549756e0184855344c82078aa/results/gpu-native-2026-12-13/63122107-packed/against-63120471.json)
+the 224-byte charged packet matched the complete group
+receipts from job 63120471. It took 9.715 ms per event
+on one pass and 9.599 over four passes. The control on
+that allocation took 9.286 and 9.174 ms respectively.
+The longest measured group latency with the shorter
+packets was 1.365 seconds.
