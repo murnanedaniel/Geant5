@@ -23,6 +23,8 @@ sha256sum "$src" "$lib/celeritas_gn/lib/libCelerPhysics.so" "$T/libGeant5Bench.s
 nvidia-smi -L
 engines=(external native)
 if [[ ${3:-} == native ]]; then engines=(native); fi
+threads=${4:-1}
+seed=${5:-43101}
 for engine in "${engines[@]}"; do
   mkdir "$O/$engine"
   pids=()
@@ -38,12 +40,12 @@ for engine in "${engines[@]}"; do
                --celer-field-map "$W/wp5/cache/odd_solenoid_rz.covfie")
       else
         export G5_PLUGIN_PATH=$native
-        export G5_RUN_ENV="$G5_RUN_ENV G5_SHOWER_SEED=43101 G5_GRAPH_FOUR=1 G5_NATIVE_ROOT=$A G5_ATOMIC=$A/geo-63102599/geometry.bin.active G5_SHOWER_LIBRARY=$native/libG5Transport.so G5_SHOWER_GEOMETRY=$A/geo-63090933/geometry.bin"
+        export G5_RUN_ENV="$G5_RUN_ENV G5_SHOWER_SEED=$seed G5_GRAPH_FOUR=1 G5_NATIVE_ROOT=$A G5_ATOMIC=$A/geo-63102599/geometry.bin.active G5_SHOWER_LIBRARY=$native/libG5Transport.so G5_SHOWER_GEOMETRY=$A/geo-63090933/geometry.bin"
         flags=(--electron-manager lean --slab-walk both --zero-field on --constant-field on)
       fi
       inimage python3 "$G5_REPO_DIR/stack/ddsim_golden.py" --output "$PWD/edm4hep.root" --bench-json "$PWD/bench.json" \
-        --em-source "$bank" --em-source-first "$((24*i))" --gun geantino --events 24 --threads 1 \
-        --seed "$((43101+i))" --late-limit 25.5 --late-finish hit --readout-window 25 \
+        --em-source "$bank" --em-source-first "$((24*i))" --gun geantino --events 24 --threads "$threads" \
+        --seed "$((seed+i))" --late-limit 25.5 --late-finish hit --readout-window 25 \
         --em-settings deep_eb=0.3,deep_ee=0.3,deep_hb=0.3,deep_he=0.3 "${flags[@]}"
     ) >"$O/$engine/w$i.log" 2>&1 &
     pids+=($!)

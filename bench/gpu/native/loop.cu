@@ -343,5 +343,6 @@ void run(fs::path root,fs::path input,fs::path activation,int rank) {
 int main(int argc,char** argv) {
   require(argc==5,"loop ASTRA ROOTS ATOMS RANK");
   odd::run(argv[1],argv[2],argv[3],std::stoi(argv[4]));
+  return 0;
 }
 #endif

@@ -28,7 +28,20 @@ struct Service {
     check(cudaGetDeviceProperties(&gpu,0));
     require(std::string(gpu.name).find("A100")!=std::string::npos,"device");
     d=allocateDevice(root,activation);
+#ifdef G5_STREAM
+    d.mode=8;
+    d.search=d.leaf=1;
+    d.depth=1;
+    d.tail=4;
+    d.threshold=32768;
+    d.append=d.resume=d.planes=true;
+    d.boundaries=allocate<Crossing>(slots);
+    d.paused=allocate<Stop>(32768);
+    d.partial=allocate<Energy>(tallySize);
+    d.db.optical=3;
+#else
     if (std::getenv("G5_GRAPH_FOUR")) d.mode=2;
+#endif
     trace.step=allocate<Packet>(maxRecords);
     trace.birth=allocate<Birth>(maxEnds);
 #ifdef G5_INDEX
@@ -62,7 +75,13 @@ struct Service {
     check(cudaEventCreate(&a)); check(cudaEventCreate(&b));
     check(cudaEventRecord(a,stream));
     seed<<<(n+127)/128,128,0,stream>>>(d,input,n);
+#ifdef G5_STREAM
+    check(cudaMemsetAsync(d.partial,0,tallySize*sizeof(Energy),stream));
+#endif
     check(cudaGraphLaunch(exec,stream));
+#ifdef G5_STREAM
+    reduceEnergy<<<tallySize/128,128,0,stream>>>(d);
+#endif
 #ifdef G5_EMPTY
     check(cudaMemsetAsync(reduction,0,sizeof(Reduction),stream));
     compact<<<768,128,0,stream>>>(d,selected,reduction);
@@ -113,8 +132,8 @@ struct Service {
 #endif
   }
 };
-Service service;
-std::string message;
+thread_local Service service;
+thread_local std::string message;
 int initService(const char* base,const char* active) {
   try {service.open(base,active); return 0;}
   catch(const std::exception& e) {message=e.what(); return 1;}

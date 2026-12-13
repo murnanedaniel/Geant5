@@ -5,7 +5,10 @@
 #endif
 namespace odd {
 using U64=unsigned long long;
-#ifdef G5_LARGE
+#ifdef G5_STREAM
+constexpr int groups=1024, slots=1<<18, maxHits=1<<20, maxReturns=1<<18;
+constexpr int maxEnds=1<<21;
+#elif defined(G5_LARGE)
 constexpr int groups=1024, slots=1<<22, maxHits=12<<20, maxReturns=1<<21;
 constexpr int maxEnds=1<<26;
 #else

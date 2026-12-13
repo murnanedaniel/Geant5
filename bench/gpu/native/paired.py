@@ -19,9 +19,14 @@ for engine in (sys.argv[2:] or ['external','native']):
         worker=folder/f'w00{rank}'
         assert (worker/'edm4hep.root').stat().st_size>0
         data=json.loads((worker/'bench.json').read_text())
-        assert [r['event'] for r in data['events']]==list(range(24))
+        assert sorted(r['event'] for r in data['events'])==list(range(24))
         workers.append(data)
     wall=max(d['last_end_monotonic_s'] for d in workers)-min(d['first_begin_monotonic_s'] for d in workers)
+    if len({r['thread'] for w in workers for r in w['events']})>1:
+        assert all(len({r['thread'] for r in w['events']})==4 for w in workers)
+        warm=sum(r['cycle_wall_s'] for w in workers for r in w['events'] if r['event']>=4)
+        result[engine]=dict(total_ms_per_event=wall*1000/96,warm_ideal_ms_per_event=warm*1000/(80*16))
+        continue
     blocks=[[sum(e['cycle_wall_s'] for e in w['events'][4*i:4*i+4]) for w in workers] for i in range(6)]
     times=[max(b)*1000/16 for b in blocks]
     result[engine]=dict(total_ms_per_event=wall*1000/96,cycles_s=blocks,
