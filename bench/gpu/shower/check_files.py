@@ -26,7 +26,7 @@ def stage(root,folder,arm,pool_id,job,runs):
         window,=[line for line in log.open() if line.startswith('G5_READOUT window_ns=')]
         record={k:float(v) for k,v in (x.split('=',1) for x in window.split()[1:])}
         assert record['window_ns']==25 and record['lost_links']==0
-        assert cleaned['identical'] and record['events']==len(cleaned['indices'])
+        assert cleaned['identical'] and record['events']==cleaned.get('events_compared',len(cleaned.get('indices',[])))
         record.update(source=str(log),events=int(record['events']))
         raw=view/'g4'/f'run_{run}'
         raw.mkdir(parents=True)
