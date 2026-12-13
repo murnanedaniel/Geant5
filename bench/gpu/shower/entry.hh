@@ -21,13 +21,13 @@ struct History {
 
 inline Particle enter(const Index& index,const G4Track& track,const G4VTouchable& touch,
                       const Identity& id,const History& history,std::uint64_t completed,
-                      std::uint64_t firstBlock,bool atBoundary) {
+                      std::uint64_t firstBlock,bool atBoundary,int known=outside) {
   if (track.GetDefinition()->GetPDGEncoding()!=id.pdg ||
       (id.pdg!=22 && id.pdg!=11 && id.pdg!=-11))
     throw std::runtime_error("entry must identify the same EM particle");
   Particle result{};
   result.id=id;
-  result.placement=findPath(index,touch.GetHistoryDepth()+1,[&](Key& key,int i) {
+  result.placement=known>=0 ? known : findPath(index,touch.GetHistoryDepth()+1,[&](Key& key,int i) {
     key.push_back(touch.GetVolume(i)->GetInstanceID());
     key.push_back(touch.GetCopyNumber(i));
   });

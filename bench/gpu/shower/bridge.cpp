@@ -62,6 +62,9 @@
 #endif
 #include "../native/child_table.hh"
 #endif
+#ifdef G5_PATHS
+#include "../native/path_index.hh"
+#endif
 #ifdef G5_DENSE_IDS
 #include "../native/track_roots.hh"
 #endif
@@ -293,6 +296,10 @@ struct Worker {
   std::vector<Node> nodes;
   std::vector<Face> faces;
   Index index;
+#ifdef G5_PATHS
+  LocalPaths localPaths;
+  bool verifyPaths=std::getenv("G5_VERIFY_PATHS")!=nullptr;
+#endif
   std::vector<Pending> pending;
   std::unordered_map<int,Particle> entering;
   std::unordered_map<int,std::uint64_t> randomBlock;
@@ -337,10 +344,18 @@ struct Worker {
 
   int placement(const G4VTouchable* v) const {
     if (!v || !v->GetVolume()) return outside;
-    return findPath(index,v->GetHistoryDepth()+1,[&](Key& k,int j) {
+#ifdef G5_PATHS
+    const int quick=localPaths.locate(nodes,*v);
+    if (!verifyPaths && quick!=LocalPaths::retry) return quick;
+#endif
+    int full=findPath(index,v->GetHistoryDepth()+1,[&](Key& k,int j) {
       k.push_back(v->GetVolume(j)->GetInstanceID());
       k.push_back(v->GetCopyNumber(j));
     });
+#ifdef G5_PATHS
+    if (quick!=LocalPaths::retry && quick!=full) fail("physical path mismatch");
+#endif
+    return full;
   }
 
   G4VProcess* process(G4ParticleDefinition* particle,int code) {
@@ -445,6 +460,13 @@ void attach(const std::vector<Node>& nodes,const std::vector<Face>& faces) {
 #endif
   w.index=paths(nodes);
   w.nodes=nodes;
+#ifdef G5_PATHS
+  w.localPaths.build(nodes);
+  for (int k=0;k<int(nodes.size());++k) {
+    if (w.placement(w.touch[k]())!=k) fail("placement table mismatch");
+  }
+  std::printf("G5_PATH_INDEX nodes=%zu checked=%d\n",nodes.size(),int(w.verifyPaths));
+#endif
   w.faces=faces;
   w.locator.SetWorldVolume(G4TransportationManager::GetTransportationManager()->GetNavigatorForTracking()->GetWorldVolume());
   const std::string file=setting("G5_SHOWER_GEOMETRY");
@@ -524,6 +546,11 @@ Particle particle(G4Track* t,const G4VTouchable& location,bool boundary) {
   Identity identity{worker->stats.key,std::uint64_t(id),std::uint64_t(t->GetParentID()),
                     std::uint64_t(root),t->GetDefinition()->GetPDGEncoding(),code};
   History history;
+#ifdef G5_PATHS
+  const int known=worker->placement(&location);
+#else
+  const int known=outside;
+#endif
   if (boundary) {
     auto* list=t->GetDefinition()->GetProcessManager()->GetProcessList();
     for (int i=0;i<int(list->size());++i) {
@@ -534,7 +561,7 @@ Particle particle(G4Track* t,const G4VTouchable& location,bool boundary) {
             name=="electronNuclear" || name=="positronNuclear" ? 3 : -1;
 #ifdef G5_GRAPH
       if (identity.pdg!=22)
-        odd::history(history,p,k,location,worker->deviceCouple.at(worker->placement(&location)));
+        odd::history(history,p,k,location,worker->deviceCouple.at(known>=0 ? known : worker->placement(&location)));
 #endif
       double mfp=p->GetCurrentInteractionLength();
       if (k>=0 && p->GetNumberOfInteractionLengthLeft()>=0 && mfp>0 && mfp<DBL_MAX)
@@ -542,7 +569,7 @@ Particle particle(G4Track* t,const G4VTouchable& location,bool boundary) {
     }
   }
   return enter(worker->index,*t,location,identity,history,t->GetCurrentStepNumber(),
-               block,boundary);
+               block,boundary,known);
 }
 }
 

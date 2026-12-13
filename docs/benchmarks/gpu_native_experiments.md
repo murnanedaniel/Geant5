@@ -3493,3 +3493,22 @@ including final drain. At 16 host threads per card I expect a
 smaller wall cost per event than job 63112483 for native and
 under 90 ms per event for Celeritas. Require identical inputs
 and worker placement in each pair.
+
+## Indexing the actual placement path on the host
+
+Job 63112846 finished both sets of cycle recordings but the
+post-run image could not mount its data path. Job 63113600
+recovered the recordings with the same PGO libraries. The
+profile showed 7.25% of native host user-cycle samples in the
+tree lookup on vector keys. Another 2.89% were at the Geant4
+touchable volume getter. Each candidate placement must distinguish
+repeated staves and their entire sequence of copy numbers.
+
+Use the physical ID to predict depth and child ordinal. Walk from
+the envelope to the leaf and confirm every physical ID, copy
+number and parent index. Keep the original map on ambiguity.
+Compare with every stored Geant4 touchable during initialization
+and with the original map on every query of a checked run.
+Reuse the result inside entry processing. I predict 4% to 9%
+less host CPU time on the 128 events. Reject this change on any
+difference from the original physical paths or stored output.
