@@ -2391,3 +2391,22 @@ Job 63109120 used a different, rejected version. I withdrew its
 pending queue experiment 63109228, concurrent trial 63109331 and
 profile 63109404. Dependencies cancelled jobs 63109122 and
 63109406 without a run. The new profile is job 63109488.
+
+## Celeritas after both physics corrections
+
+Job 63109514 used the wide service from build 63109495, with
+Geant4 range curves and the restored positron at-rest step.
+The two engines used the same 128 events, the same production
+Geant4 and DD4hep libraries and the same four 40 GB A100 cards.
+They used 16 CPU threads per card. Native took 151.04 ms per
+event against 106.83 ms for Celeritas. Clock the event loop
+between the first begin and the last end across the four
+processes. Exclude shared library and geometry initialization.
+
+The native reader received 65,076,074,096 bytes in job 63109514.
+Mean worker time per event was 5,251 ms, including 1,130 ms
+inside the graph service and 1,601 ms in other drain work.
+The service includes waiting for one of the two workspaces on
+each card. The drain includes the CPU tracking callbacks. These
+worker timers overlap across threads. Do not add them to the
+event-loop time.
