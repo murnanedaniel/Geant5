@@ -178,6 +178,8 @@ more time overall than direct writing in job 63117944.
 
 ## Sustained delivery
 
+![Five single-pass trials per schedule with the target and A100 capacity marked.](img/gpu_native_fresh.svg)
+
 Job 63122970 repeated the fresh clock on four 80 GB A100s
 with the same executable and input as job 63120471.
 All 40 groups had identical assignments, counts and
