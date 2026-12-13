@@ -81,6 +81,9 @@ groups=[
     ('dd6c9003','range comparison output check','63109231'),
     ('0a31c2bd','concurrent graphs and validation','63109331'),
     ('7e9e9e8e','range workload screen','63109404 63109406'),
+    ('3b6f8711','late positron regression and development audit','63109476 63109488 63109490'),
+    ('07d373d4','independent test after the positron correction','63109497 63109500'),
+    ('07d373d4','rest corrected comparison','63109514'),
 ]
 
 def run(*args):

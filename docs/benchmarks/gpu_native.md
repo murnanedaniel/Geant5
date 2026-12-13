@@ -14,6 +14,12 @@ through host delivery with compact records. The clock covers five
 passes. A single pass took 12.24 ms per event. Both exceed 9.3 ms
 before decoding or Geant4 processing of the returned tracks.
 
+These timing results come from a rejected candidate. Job 63109120
+stopped on the [late positron energy check](gpu_native_experiments.md#a-positron-stopped-at-the-late-boundary).
+The track had reached rest but had yet to annihilate. The next
+version preserves that step and checks both daughters against the
+Geant4 stack.
+
 The current version uses [Geant4 range curves](gpu_native_experiments.md#testing-the-electron-cut-at-birth).
 Job 63108925 identified a GPU daughter that the official stack
 rejected in job 63108307. The correction passed the regression in
@@ -294,7 +300,9 @@ Job 63105524 projected the observed paired variance to the size
 of the available reference. Only 13 of 66 quantities reached 90%
 projected power at zero shift. More precise tracking or a coupled
 random stream may reduce the variance, but this requires measurement
-on a new sample. The [new test plan](gpu_native_experiments.md#independent-decision-after-correcting-the-range) excludes the files used to diagnose the stacking failure.
+on a new sample. The [next test](gpu_native_experiments.md#independent-decision-after-the-late-positron-fix)
+excludes the files used to diagnose both the stacking failure and
+the lost positron rest mass.
 
 ## Reproduction
 

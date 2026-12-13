@@ -34,8 +34,15 @@ cat "$O"/worker-?.json
 set -u
 cmp p3-paired-63108548/regular/stack.sha256 "p3-paired-$1/range/stack.sha256"
 diff -u <(head -3 p3-paired-63108548/regular/inputs) <(head -3 "p3-paired-$1/range/inputs")
+if [[ ${2:-} == rest ]]; then
+  printf '%s\0' pool-{63109120,63109476}/run_*/production/w000/{contributions-*.bin,edm4hep.root,log.txt} \
+    link-{63109475,63109495-range_wide_service,63109495-dual}/lib/*.so \
+    build-63109495-{strong,consumer}/replay |
+    xargs -0 -n1 -P8 sha256sum |sort -k2 > "$O/development.sha256"
+else
 printf '%s\0' pool-{63108307,63108925,63109079}/run_*/production/w000/{contributions-*.bin,edm4hep.root,log.txt} \
   link-{63108923,63109077,63109118-range_wide_service}/lib/*.so \
   build-63109091-range_{raw,resident,wire}/replay build-63109197-tile/replay build-63108935-dense/replay |
   xargs -0 -n1 -P8 sha256sum |sort -k2 > "$O/development.sha256"
+fi
 sha256sum "$O/development.sha256"
