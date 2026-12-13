@@ -20,13 +20,9 @@ void consumeSlot(Pipe& gpu,int j,int score,int streamIndex,int repeats,int rep,s
     rows+=span.count;
   }
   require(rows==c.hit,"missing cell");
-  if (rep<0 && streamIndex<2 && score) {
-#ifdef G5_WIRE
-    if (gpu.d.wire.birth) gpu.checkWire(j);
-#endif
-    gpu.verifyLineage(x);
-  }
   auto latency=x.time.between(0,4);
+  if (!(latency>0 && latency<10000.))
+    std::fprintf(stderr,"latency rank=%d rep=%d slot=%d ms=%g\n",gpu.rank,rep,j,latency);
   require(latency>0 && latency<10000.,"latency");
   f<<gpu.rank<<','<<score<<','<<repeats<<','<<rep<<','<<streamIndex<<','<<j
    <<','<<latency<<','<<c.end<<','<<c.back<<','<<c.children<<','<<c.hit<<','<<c.cell<<','<<h;
@@ -89,6 +85,19 @@ void runPipe(fs::path root,fs::path input,fs::path atoms) {
     }
     card->prepare();
     card->verifyBuffers();
+#ifndef G5_RESIDENT
+    // verifyBuffers covered rank%2 on both output slots. Also check
+    // the other bank before any wall timing or pipeline submissions.
+    int other=1-i%2;
+    card->issue(other,other,1,true);
+    card->scoreBank(other);
+    card->copyBank(other,1);
+    card->drainCopies();
+#ifdef G5_WIRE
+    if (card->d.wire.birth) card->checkWire(other);
+#endif
+    card->verifyLineage(*card->transfers[other]);
+#endif
   }
   std::ofstream csv("stream.csv"),summary("rates.csv");
   csv<<"rank,hits,passes,rep,index,part,latency_ms,ends,returns,births,records,cells,hash,upload,compute,sort,copy\n";

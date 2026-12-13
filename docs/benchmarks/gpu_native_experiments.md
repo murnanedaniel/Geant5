@@ -1936,3 +1936,15 @@ daughter using the same executable on the GPU. My first hypothesis
 is a difference between the range or surface distance in the
 native and Geant4 versions of the electron stacking cut. A future
 validation needs a separate input sample.
+
+## Separating preflight from pipeline timing
+
+Job 63108389 rejected the five-pass warm-up at the ten-second
+latency check. The CPU validated every parent link between two
+consecutive transfers. This left a bank already submitted waiting
+for its download during that validation. Jobs 63108432 and 63108503
+were still pending and were withdrawn. Check every partition in
+a separate preflight before starting the clock. Keep the same
+latency limit and digest and cell checks on all measured passes.
+I expect both slots to pass all checks before measuring the
+original trial conditions.
