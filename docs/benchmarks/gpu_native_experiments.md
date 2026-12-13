@@ -4946,3 +4946,17 @@ for the full independent control.
 I expect a saving of 0% to 4% against job 63120471. A change
 in reported storage alone does not count as a speedup.
 Require all the ordinary keyed, group and receipt checks.
+
+## Same-node comparison for the longer input
+
+Repeat the fresh control of job 63120471 on the same node as
+the three independent charged sign, Philox conversion and
+photon queue builds. Keep the workload, root assignment,
+readout and repetition checks fixed. Retain the individual
+predictions above. I expect the charged specialization to
+have the largest effect. Compare the median of five complete
+single passes after warmup. Use the continuous repetitions
+only as a secondary diagnostic. Make each program pass the
+independent keyed check for every group before timing.
+Preserve any failed arm and compare the remaining trials
+only if the control passes.

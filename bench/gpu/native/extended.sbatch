@@ -14,7 +14,7 @@ ulimit -c 0
 A=/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra
 cd "$A/native"
 python3 -B bench/gpu/native/require_angle.py "$A" 63107284
-O=$A/p3-scale-$SLURM_JOB_ID
+O=$A/p3-scale-$SLURM_JOB_ID${G5_BATCH_TAG:+-$G5_BATCH_TAG}
 mkdir "$O"
 B=$A/p3-golden-$2
 (cd "$B" && sha256sum -c hashes.sha256)
