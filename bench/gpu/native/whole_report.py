@@ -19,9 +19,25 @@ def collect(root, dest, job, audit):
     assert order in [['stock'], ['native', 'external'], ['external', 'native']]
     manifest = check / 'large.sha256'
     copy(manifest, dest / audit)
-    for name in ['common.sha256', 'device.sha256', 'order', 'startup', 'target', 'scope', 'policy', 'setup', 'early.sha256']:
+    for name in ['common.sha256', 'device.sha256', 'order', 'startup', 'target', 'scope', 'policy', 'setup', 'early.sha256', 'network']:
         if (source / name).is_file():
             copy(source / name, dest / job)
+    for evidence in ('setup.json', 'admission.json', 'forest.json'):
+        if (check / evidence).is_file():
+            copy(check / evidence, dest / audit)
+    if '-' in audit:
+        checkid, tag = audit.split('-',1)
+        assert job.endswith('-'+tag)
+        arm = root / f'p3-seriescheck-{checkid}/{tag}.status'
+        assert int(arm.read_text()) == 0
+        copy(arm, dest / audit)
+    forest = (source / 'forest').is_file()
+    if forest:
+        stats = read(check / 'forest.json')
+        assert stats['coverage']['events']==512
+        if not job.endswith('-normal'):
+            assert stats['branches']==read(source/'branches.json')
+            copy(source/'branches.json',dest / job)
     gang = source / 'gang'
     if gang.exists():
         copy(gang, dest / job)
@@ -56,8 +72,14 @@ def collect(root, dest, job, audit):
             assert row['run'] == 1032 + 2*rank and row['engine'] == engine
             assert not row['failures'] and row['readout']['events'] == clock['events']//4
             assert row['readout']['parents'] == row['readout']['daughters']
-            if gang.exists():
+            if gang.exists() or forest:
                 assert row[engine + '_identical'] == 128
+            if (source/'target').is_file() and (source/'target').read_text().strip()=='local':
+                worker = folder / f'w00{rank}'
+                start, end = [int((worker/name).read_text()) for name in ('copy_start','copy_end')]
+                assert int((folder/'start').read_text())<start<end<int((folder/'end').read_text())
+                for name in ('copy_start','copy_end'):
+                    copy(worker/name, dest / job / engine / worker.name)
             if engine == 'stock':
                 assert row['different'] == []
             copy(file, dest / audit / engine / f'w00{rank}')
