@@ -5862,3 +5862,30 @@ The reported comparisons agreed on process, energy and draw
 count but failed full state equality. The log does not
 identify the differing field. No timing from that candidate
 enters the delivery comparison.
+
+## Delegate graph launches and downloads to a persistent thread pool
+
+In job 63123874 the [full native event loop](gpu_native.md#full-events-from-hepmc)
+took 92.53 ms per event. It used 9.20 CPU seconds per
+event across the node. Regional Celeritas used 9.21 CPU
+seconds in 84.21 ms of wall time. File verification is
+pending. That gap suggests a test of when CPU work runs.
+
+When each Geant4 worker submits its own graphs it has to
+wake up after GPU execution before initiating the download.
+Replace those calls with a shared queue per device. Use
+one thread per response buffer to service requests, reuse
+the CUDA context and wake only the waiting worker on
+completion. Every caller retains its original event and
+its input and output buffers. Continue Geant4 on the same
+thread in its original stack order.
+
+Compare ordinary dispatch, arrival order and short requests
+first. In the last case give the oldest item priority after
+two milliseconds. Run the same executable on the 128 events
+of job 63114921 with 16 workers per card. Require its control
+to match that job and compare both candidates against that
+control. Check every draw histogram, work count, contribution
+and all 37 output collections. My forecast is a reduction
+of 4% to 10% in mean exchange time. I expect at most 3%
+lower wall time, with the shortest requests first.

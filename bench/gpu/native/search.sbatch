@@ -57,6 +57,9 @@ for record in "$@"; do
     volumeasync) export G5_LIVE_TUNING="G5_VERIFY_RELOCATE=1 G5_ASYNC_SERVICE=1 G5_ASYNC_LOG=1" ;;
     pathcheck) export G5_LIVE_TUNING="G5_VERIFY_PATHS=1" ;;
     verify) export G5_LIVE_TUNING="G5_VERIFY_BIRTH=1" ;;
+    handler[12]async)
+      [[ "$parent" == *-courier && "$build" == "$parent" && -n $journal_control ]] || exit 2
+      export G5_LIVE_TUNING="G5_ASYNC_SERVICE=1 G5_ASYNC_LOG=1 G5_COURIER_MODE=${option:7:1}" ;;
     joinasync) export G5_LIVE_TUNING="G5_ASYNC_SERVICE=1 G5_ASYNC_LOG=1 G5_JOIN_LIVE=1" ;;
     stage*)
       threshold=${option#stage}
@@ -115,6 +118,12 @@ for record in "$@"; do
     if [[ $option == stage* && $option != stage0 ]]; then grep -q 'G5_STAGEOUT key=' "$file"; fi
     if [[ $option == shadowasync ]]; then grep -q 'G5_JOURNAL mode=2 ' "$file"; fi
     if [[ $option == deltaasync ]]; then grep -q 'G5_JOURNAL mode=1 ' "$file"; fi
+    if [[ $parent == *-courier ]]; then
+      mode=0
+      if [[ $option == handler* ]]; then mode=${option:7:1}; fi
+      grep -q "G5_COURIER mode=$mode " "$file"
+      if ((mode)); then grep -Eq "G5_COURIER mode=$mode handlers=[34]" "$file"; fi
+    fi
     if [[ $parent == *-marked ]]; then
       mark=1
       if [[ $option == async ]]; then mark=0; fi

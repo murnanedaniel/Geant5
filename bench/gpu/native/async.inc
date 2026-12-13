@@ -256,6 +256,9 @@ struct AsyncService {
   std::vector<AsyncBank*> free;
   std::mutex lock;
   std::condition_variable available;
+#ifdef G5_COURIER
+#include "courier.inc"
+#endif
   void open(std::array<Service,2>& workers) {
     require(!enabled,"async initialization failed on another worker");
     auto* mode=std::getenv("G5_ASYNC_SERVICE");
@@ -287,6 +290,9 @@ struct AsyncService {
     require(free.size()>lanes.size() && total-remaining<32000000000ull,"async device memory");
     std::printf("G5_ASYNC_SERVICE enabled=1 banks=%zu device_bytes=%zu pinned_responses=%zu\n",
                 free.size(),total-remaining,arena.blocks*arena.block);
+#ifdef G5_COURIER
+    startHandlers();
+#endif
   }
   void wake() {
 #ifdef G5_DUAL
@@ -302,6 +308,9 @@ struct AsyncService {
     auto arrival=Clock::now();
     require(n>0 && n<=slots,"batch size");
     owner.release();
+#ifdef G5_COURIER
+    if (dispatch) return submit(p,n,r,owner,arrival);
+#endif
     AsyncLane* lane;
     AsyncBank* bank;
     {

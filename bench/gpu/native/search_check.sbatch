@@ -23,7 +23,7 @@ rc=0
 checked_closed=""
 checked_route=""
 index_checked=""
-if [[ ${records[0]} == *-hitroute:async || ${records[0]} == *-marked:async ]]; then
+if [[ ${records[0]} == *-courier:async || ${records[0]} == *-hitroute:async || ${records[0]} == *-marked:async ]]; then
   test "$(cat "$root/threads")" = 16
   prior=63114921/path
   python3 -B bench/gpu/native/search_check.py "$A/p3-paired-$prior" "$root/$control" > "$O/original.json"
