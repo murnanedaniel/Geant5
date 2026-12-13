@@ -102,12 +102,17 @@ struct Pipe : Runner {
     check(cudaGraphLaunch(buffer[j&1].exec[score],stream));
     reduceEnergy<<<tallySize/128,128,0,stream>>>(d);
     x.time.mark(2,stream);
+#ifndef G5_SUBMIT
     stats.pull(d.c,1,stream);
+#endif
   }
   void scoreBank(int j) {
     select();
     auto& x=*transfers[j];
     auto& b=buffer[j&1];
+#ifdef G5_SUBMIT
+    stats.pull(d.c,1,stream);
+#endif
     check(cudaStreamSynchronize(stream));
     auto c=*stats.ptr;
     require(!c.failed && c.end+c.back-c.vacancies==n+c.children,"graph closure");
@@ -117,10 +122,9 @@ struct Pipe : Runner {
     stats.pull(d.c,1,stream);
     x.time.mark(3,stream);
   }
-  void copyBank(int j,int score) {
+  void snapshot(int j,int score) {
     select();
     auto& x=*transfers[j];
-    auto& b=buffer[j&1];
     check(cudaStreamSynchronize(stream));
     auto c=x.n=*stats.ptr;
     const auto& r=ref[x.part];
@@ -129,6 +133,14 @@ struct Pipe : Runner {
     require(fabs(initial+c.borrowed-c.returnedMass-c.deposit-c.removed-c.lateEnergy-c.backEnergy)<1.e-8*initial,"energy");
 #ifdef G5_LINEAGE
     require(c.children==r.children,"birth count");
+#endif
+  }
+  void transfer(int j) {
+    select();
+    auto& x=*transfers[j];
+    auto& b=buffer[j&1];
+    auto& c=x.n;
+#ifdef G5_LINEAGE
     x.born->pull(b.born,c.children,dma);
 #endif
     x.ends.pull(b.ends,c.end,dma);
@@ -136,6 +148,10 @@ struct Pipe : Runner {
     x.hits.pull(b.hits,c.hit,dma);
     x.cells.pull(b.cells,c.cell,dma);
     x.time.mark(4,dma);
+  }
+  void copyBank(int j,int score) {
+    snapshot(j,score);
+    transfer(j);
   }
   void drainCopies() {
     select();
@@ -199,10 +215,46 @@ struct Pipe : Runner {
       f<<width<<','<<score<<','<<rep<<','<<overlap<<','<<j<<','<<x.part<<','<<rank<<','<<latency
        <<','<<c.charged<<','<<c.photon<<','<<c.end<<','<<c.back<<','<<c.hit<<','<<c.cell;
       for (int k=0;k<4;++k) f<<','<<x.time.between(k,k+1);
+#ifdef G5_SUBMIT
+      float elapsedFromPrior=0;
+      if (j) {
+        check(cudaEventElapsedTime(&elapsedFromPrior,transfers[j-1]->time.e[0],x.time.e[0]));
+        f<<','<<transfers[j-1]->time.between(0,4)-elapsedFromPrior;
+      } else f<<",0";
+#endif
       f<<'\n';
     }
   }
 };
+using Cards=std::unique_ptr<Pipe>[4];
+inline void group(Cards& cards,int width,int first,int score,int overlap) {
+  for (int j=0;j<depth;++j) {
+#ifdef G5_DISTINCT
+    for (int i=0;i<width;++i) cards[i]->issue(j,j,score,overlap);
+#else
+    for (int i=0;i<width;++i) cards[i]->issue(j,first+i,score,overlap);
+#endif
+#ifdef G5_SUBMIT
+    if (overlap && j) for (int i=0;i<width;++i) cards[i]->transfer(j-1);
+#endif
+    for (int i=0;i<width;++i) cards[i]->scoreBank(j);
+    for (int i=0;i<width;++i) {
+      cards[i]->snapshot(j,score);
+#ifdef G5_SUBMIT
+      if (overlap && j+1!=depth) continue;
+#endif
+      cards[i]->transfer(j);
+    }
+  }
+  for (int i=0;i<width;++i) cards[i]->drainCopies();
+}
+inline void bankHeader(std::ostream& csv) {
+  csv<<"cards,hits,rep,overlap,bank,part,rank,latency_ms,charged,photons,ends,returns,records,cells,upload,compute,sort,copy";
+#ifdef G5_SUBMIT
+  csv<<",concurrent_ms";
+#endif
+  csv<<'\n';
+}
 #ifdef G5_DISTINCT
 #include "distinct.inc"
 #else
@@ -220,22 +272,20 @@ void runPipe(fs::path root,fs::path input,fs::path atoms) {
   }
   for (auto& card:cards) { card->prepare(); card->verifyBuffers(); }
   std::ofstream csv("banks.csv"),times("groups.csv");
-  csv<<"cards,hits,rep,overlap,bank,part,rank,latency_ms,charged,photons,ends,returns,records,cells,upload,compute,sort,copy\n";
+  bankHeader(csv);
   times<<"cards,hits,rep,overlap,ms_per_event\n";
   // One card processes all four partitions, in the same order as four
   // worker groups. Calculation excludes only independent host checks.
   for (int width:{4,1}) for (int score:{1,0}) for (int overlap:{0,1}) {
     if (!overlap && (width==1 || !score)) continue;
+#ifdef G5_SUBMIT
+    if (width==1) continue; // Single-device reference is a separate measured control.
+#endif
     for (int rep=-1;rep<5;++rep) {
       double elapsed=0.;
       for (int first=0;first<4;first+=width) {
         auto begin=Clock::now();
-        for (int j=0;j<depth;++j) {
-          for (int i=0;i<width;++i) cards[i]->issue(j,first+i,score,overlap);
-          for (int i=0;i<width;++i) cards[i]->scoreBank(j);
-          for (int i=0;i<width;++i) cards[i]->copyBank(j,score);
-        }
-        for (int i=0;i<width;++i) cards[i]->drainCopies();
+        group(cards,width,first,score,overlap);
         elapsed+=ms(begin);
         for (int i=0;i<width;++i) cards[i]->record(csv,width,score,rep,overlap);
       }

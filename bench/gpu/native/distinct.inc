@@ -20,18 +20,13 @@ void runPipe(fs::path root,fs::path input,fs::path atoms) {
     card->verifyBuffers();
   }
   std::ofstream csv("banks.csv"),times("groups.csv");
-  csv<<"cards,hits,rep,overlap,bank,part,rank,latency_ms,charged,photons,ends,returns,records,cells,upload,compute,sort,copy\n";
+  bankHeader(csv);
   times<<"cards,hits,rep,overlap,ms_per_event\n";
   for (int score:{1,0}) for (int overlap:{0,1}) {
     if (!score && !overlap) continue;
     for (int rep=-1;rep<5;++rep) {
       auto begin=Clock::now();
-      for (int j=0;j<4;++j) {
-        for (auto& card:cards) card->issue(j,j,score,overlap);
-        for (auto& card:cards) card->scoreBank(j);
-        for (auto& card:cards) card->copyBank(j,score);
-      }
-      for (auto& card:cards) card->drainCopies();
+      group(cards,4,0,score,overlap);
       double elapsed=ms(begin);
       for (auto& card:cards) card->record(csv,4,score,rep,overlap);
       times<<std::setprecision(12)<<4<<','<<score<<','<<rep<<','<<overlap<<','<<elapsed/128<<std::endl;

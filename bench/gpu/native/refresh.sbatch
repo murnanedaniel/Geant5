@@ -28,7 +28,7 @@ for name in "$@"; do
         fi
         srun --exclusive -N1 -n1 -c40 bash bench/gpu/shower/live_build.sh "$A"
       ) > "$log" 2>&1 & ;;
-    offset|lineage|pipeline|distinct|sweep|append)
+    offset|lineage|pipeline|distinct|sweep|append|early_pipeline|early_lineage|early_distinct)
       G5_BUILD_LABEL=$name G5_CUDA_SOURCE=$N/$name.cu srun --exclusive -N1 -n1 -c32 bash bench/gpu/exact/build.sh "$A" > "$log" 2>&1 & ;;
     *) exit 2 ;;
   esac
