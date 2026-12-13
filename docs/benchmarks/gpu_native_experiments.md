@@ -4078,8 +4078,8 @@ double the prefix to the 256 events per process already
 verified in job 63112873. Preserve the run-number seeds,
 same DD4hep stack, output and time window.
 
-I predict 95 to 115 ms per full event in the native loop
-and 150 to 180 including launch through process exit.
+I predict 95 to 115 ms per full event in the native loop.
+I expect 150 to 180 including launch through process exit.
 Use 32 workers per GPU. I expect Celeritas within 8% of
 the native loop and the stock CPU node between 105 and
 125 ms per event in the loop. Verify the CPU output by
@@ -4178,7 +4178,7 @@ The [schedule archive](https://github.com/murnanedaniel/Geant5/blob/797510a7b059
 includes all evaluated programs and the proposed next
 generation. The search did not improve the direct reader.
 Its fastest eligible program in job 63114567 took 123.63
-ms/event and the best in job 63117462 took 123.18.
+ms/event. The best in job 63117462 took 123.18.
 Jobs 63114569 and 63117467 checked those outputs. The direct
 reader and asynchronous service came from explicit code
 changes, independently of the scheduling search.

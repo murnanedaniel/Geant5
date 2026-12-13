@@ -138,6 +138,16 @@ groups=[
     ('ee0de0e6','reader compiler changes','63117694 63117697'),
     ('9506738d','early overlapping event requests','63117820 63117825'),
     ('50f4201c','direct GPU columns','63117850'),
+    ('6c8543d6','corrected full-node seeds','63117887 63117888'),
+    ('8611633d','cooperative grid with staged navigation','63117890'),
+    ('508b178b','blind extended primary uniforms','63117932'),
+    ('ebd3184b','CPU layout comparison','63117944 63117946 63117948 63117949'),
+    ('a16bdc56','serialized CUDA graph creation','63118056'),
+    ('6c8543d6','full-event reverse order','63118063 63118067'),
+    ('ca57b7ad','concurrent GPU service setup','63118150 63118152'),
+    ('7cfca821','1024 full CPU events','63118164 63118166'),
+    ('7e1fc9d0','hybrid primary stream pilot','63118257 63118261'),
+    ('3e0c71cb','activity profile','63118292'),
 ]
 
 def run(*args):
