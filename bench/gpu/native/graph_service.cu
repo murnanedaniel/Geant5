@@ -18,6 +18,7 @@ struct Service {
     check(cudaGetDeviceProperties(&gpu,0));
     require(std::string(gpu.name).find("A100")!=std::string::npos,"device");
     d=allocateDevice(root,activation);
+    if (std::getenv("G5_GRAPH_FOUR")) d.mode=2;
     trace.step=allocate<Packet>(maxRecords);
     trace.birth=allocate<Birth>(maxEnds);
     input=allocate<Particle>(slots);
