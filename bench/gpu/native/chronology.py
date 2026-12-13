@@ -191,6 +191,8 @@ groups=[
     ('19b6f54c','private host uniforms','63121311'),
     ('1bd5d64d','terminal branch pilot','63121346 63121348'),
     ('09ff86e1','tracker covariance decomposition','63121366'),
+    ('f626dcef','live cell coordinate routing','63121402 63121405'),
+    ('fb70b12d','hybrid birth addresses','63121406 63121409'),
 ]
 
 def run(*args):

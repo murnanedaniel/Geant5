@@ -5041,3 +5041,14 @@ Job 63121273 reported the same 2,128 bytes of stack space
 in the grid-constant and ordinary charged kernels. Both
 used 214 registers. The change did not save the predicted
 storage. It has no measured timing.
+
+### Staged data verification
+
+Job 63121300 verified 43,009 regular files in the restored
+inventory and the self-alias of every dataset. The block
+archive is `Geant5_work/gpu/astra/p3-gangdata-63121300/blocks`,
+SHA256 `58fa81945d7a6888e2a57a8d663ae2ca1fead700ae4268dcd05fbc86e3e0239f`.
+The SHA256 of the adjacent `index.json` is
+`72b6869c1667752e308313d48803e3adce97a2a7abb735ed63d348ce3de08bc0`.
+The launch driver must verify this exact index and each
+restored file before using the data.

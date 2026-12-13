@@ -478,3 +478,22 @@ I expect hits delayed by more than 0.5 ns or linked to
 secondaries born outside the tracker to account for more
 than half the variance after sharing direct child draws.
 Repeat this analysis on subsequent hybrid pilots.
+
+### Delayed hits in the hybrid pilot
+
+Job 63121366 verified the hit counts of job 63118261 and
+partitioned [the paired variance](https://github.com/murnanedaniel/Geant5/blob/c3f86e03deef73aa00150c20b569f3d0ca157b25/results/gpu-native-2026-12-13/63121366/sources.json).
+After sharing direct child draws, 71.6% of the variance
+came from tracker hits delayed by more than 0.5 ns.
+About 29.6% came from delays above 5 ns. In the separate
+breakdown by linked owner only 7.0% came from secondaries
+born outside the tracker. These categories overlap and
+the links need not name the track that made the hit.
+This diagnostic uses 32 development events.
+
+The [alternate block trial](https://github.com/murnanedaniel/Geant5/blob/dceb26c194e4c400f5c5f5ff7008b9eeddd6fc7e/results/gpu-native-2026-12-13/63121024/draws.json)
+of job 63121024 raised exact agreement but did not improve
+count precision. Its raw files are under
+`Geant5_work/gpu/astra/p3-draws-63121024/`. The SHA256
+of `large.sha256` is
+`acc99ddc38093e36c5b188c821e8b17acbbf3f7e839b5ef5e937d0bc0811d158`.
