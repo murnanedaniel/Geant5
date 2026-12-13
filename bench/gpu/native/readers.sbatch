@@ -22,6 +22,10 @@ for kind in "$@"; do
     export G5_LINK_LABEL=$kind G5_DEVICE_JOB=63109495-range_wide_service
     export G5_HOST_FLAGS="-DG5_GRAPH -DG5_INDEX -DG5_EMPTY -DG5_STREAM -DG5_FAST_HOST -DG5_STACK_TRACE"
     case "$kind" in
+      gpumark|gpumarkcheck)
+        G5_DEVICE_JOB=63122368-marked
+        G5_HOST_FLAGS+=" -DG5_STREAM_PLAY -DG5_PATHS -DG5_INTERIOR -DG5_FAST_LEAVES -DG5_DENSE_IDS -DG5_CLOSED -DG5_BRANCH_TAGS"
+        if [[ $kind == gpumarkcheck ]]; then G5_HOST_FLAGS+=" -DG5_CLOSED_SHADOW"; fi ;;
       closed|closedshadow)
         G5_DEVICE_JOB=63112636
         G5_HOST_FLAGS+=" -DG5_STREAM_PLAY -DG5_PATHS -DG5_INTERIOR -DG5_FAST_LEAVES -DG5_DENSE_IDS -DG5_CLOSED"
