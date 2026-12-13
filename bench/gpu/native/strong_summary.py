@@ -28,6 +28,7 @@ def check(folder,build):
             banks=list(csv.DictReader(f,fieldnames=fields))
         assert len(banks)==480
         for score in (0,1):
+            fractions={field:[] for field in ('upload','compute','sort','copy')}
             elapsed=[]
             latency=[]
             for rep in range(-1,5):
@@ -43,6 +44,10 @@ def check(folder,build):
                     (i,t) for i in range(width) for t in range(5*parts)}
                 if rep>=0:
                     elapsed.append(ms)
+                    for field,values in fractions.items():
+                        fraction=sum(float(r[field]) for r in batch)/(width*float(group['wall_ms']))
+                        assert 0<fraction<=1.00001
+                        values.append(fraction)
                 for r in batch:
                     part=parts*int(r['rank'])+int(r['index'])%parts
                     assert int(r['slot'])==part%2
@@ -58,7 +63,8 @@ def check(folder,build):
                     assert abs(delay-sum(float(r[k]) for k in ('upload','compute','sort','copy')))<0.05
                     if rep>=0:
                         latency.append(delay)
-            rates[width,score]=dict(median=statistics.median(elapsed),low=min(elapsed),high=max(elapsed),
+            rates[width,score]=dict(intervals={k:statistics.median(v) for k,v in fractions.items()},
+                                    median=statistics.median(elapsed),low=min(elapsed),high=max(elapsed),
                                     latency_max=max(latency),latency_median=statistics.median(latency))
     assert len(work)==len(response)==8
     assert sum(e+r-b for e,r,b in work.values())==5181324

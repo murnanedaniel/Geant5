@@ -2545,8 +2545,8 @@ cell sums and delivered hit digests.
 | Four A100s without hits | 10.151 | 10.150 to 10.166 | 802.56 |
 
 The largest allocation in job 63109545 was 29.44 GB per GPU.
-The monitor saw 63.9% mean utilization on the first GPU and
-12.8% to 13.0% on the others. This includes preflight and every
+The monitor saw 63.0% mean utilization on the first GPU and
+12.6% to 12.8% on the others. This includes preflight and every
 one-card trial. In build 63109495 the charged kernel used 209
 registers and a 2,128-byte stack frame. The compiler reported
 no spill traffic in the charged, navigation and two flight kernels.
@@ -2697,3 +2697,16 @@ the preceding delivery while the next group computes. Divide
 the sum of like intervals by card count times common wall time
 for each warm repetition. These fractions can overlap. Report
 them separately from sampled utilization over the entire job.
+
+| Job 63109545 with hits, median fraction of available time | One A100 | Four A100s |
+| :--- | ---: | ---: |
+| Upload | 1.04% | 1.73% |
+| Transport | 97.47% | 94.21% |
+| Sorting and sums | 1.01% | 0.98% |
+| Copy out | 15.64% | 24.58% |
+
+The graph interval includes launches, idle lanes and memory
+stalls. It does not measure arithmetic efficiency. The copy
+stream overlaps transport. Whole-job utilization above uses
+the final telemetry file including the last nine samples per
+card during teardown.
