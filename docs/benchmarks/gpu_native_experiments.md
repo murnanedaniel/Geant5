@@ -1170,3 +1170,23 @@ rate reuse, over 0.1% without reuse and zero lost moving boundary
 steps. Check every available next placement for those steps. This
 sample was already used for diagnosis and is separate from the
 independent shower test.
+
+## Conditional photon final states
+
+In job 63106469 I checked the probability of choosing each process.
+Now hold the chosen Geant4 EM process, material, energy and direction
+fixed and sample its final state eight times in a CPU build of
+the same implementation. Use the interaction records of job 63085096.
+Check the actual placement against the material mapping. Include
+the recorded Geant4 secondaries before stacking. Count removed
+electrons and their energy on the model side without disabling
+the approved drop. Compare electron angles only above the drop
+threshold. Exclude photonuclear requests, which are resolved on the
+host, from this conditional test.
+
+I expect the emitted multiplicities to agree within 0.1%.
+I expect the photoelectric deposit and the mean Compton energy
+fraction to agree within two event standard errors. Compare angles
+and the energy carried by daughters as additional diagnostics.
+Keep the event as the unit of uncertainty. These measurements
+do not replace any part of the independent physics gate.
