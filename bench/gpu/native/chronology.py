@@ -269,7 +269,7 @@ def write(path):
             sha,aa,cc=run('git','show','-s','--format=%H %at %ct',rev).split()
             for j in ids.split():
                 submit,start,state=rows[j]
-                if state=='PENDING' or start=='Unknown':
+                if state=='PENDING' or start in ('Unknown','None'):
                     start=''
                 assert max(utc(aa),utc(cc))<submit and (not start or submit<=start),(j,utc(cc),submit,start)
                 w.writerow([desc,sha,utc(aa),utc(cc),j,submit,start,state])
