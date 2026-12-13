@@ -2,21 +2,23 @@
 
 ## Decision
 
-The full cost is above the 9.3 ms target. On 128 distinct
-golden ttbar PU0 events, job 63108094 took **12.80 ms per event**
-on four A100s through delivery to host memory. It includes
-secondary kinematics, ancestry, hit contributions and returns.
-Geant4 processing of those returns and initial packing are
-outside this interval. Job 63108094 took 255.68 ms to group and
-pack the full input once.
+The native engine has not passed the physics gate or met the
+9.3 ms target. Job 63108548 used 128 distinct golden ttbar PU0 events.
+With 16 threads per card it took **154.46 ms per event** in
+the faster native reader and **88.62 ms** in Celeritas. The
+[outputs differ](#event-output-and-celeritas).
 
-On the same events through DD4hep, native took **314.78 ms**
-and Celeritas **147.47 ms** per event in job 63107968. Their
-[outputs differ](#event-output-and-celeritas). The first native
-candidate failed the independent gate in job 63104136. After
-the [angular correction](#checks-against-geant4-steps), the
-new version still needs its own gate result. No configuration
-qualifies for production.
+For delivery to host memory alone, the control in job 63108936
+took **13.32 ms** for one pass and **11.09 ms** per event over
+five passes through those inputs. These times include birth,
+end, hit and return records. They exclude initial grouping and
+Geant4 processing of the returns.
+
+These measurements precede a [correction to the electron cut](gpu_native_experiments.md#testing-the-electron-cut-at-birth).
+Job 63108925 identified a GPU daughter that the official stack
+rejected in the attempted test of job 63108307. No result from
+that sample counts as validation. The new candidate uses Geant4
+range curves and needs a separate physics decision.
 
 | Step B requirement | Finding | Job |
 | :--- | :--- | ---: |
@@ -31,7 +33,7 @@ controls, and the complete [workload comparison](gpu_native_experiments.md#direc
 The [step B requirements](gpu_step_ceiling.md#b-complete-showers)
 also include the [physics gate](physics_gate.md).
 
-## Corrected bank costs
+## Bank costs before the range correction
 
 | Work included, four A100s | Job | ms/event |
 | :--- | ---: | ---: |
@@ -177,6 +179,18 @@ also exposed an outward photon born at the inner calorimeter
 surface. The updated reader checks its zero-length exit and
 continues the Geant4 track from the world volume.
 
+Job 63108548 increased the worker count on those inputs.
+
+| Job 63108548, 16 threads per card | ms/event |
+| :--- | ---: |
+| Native | 180.21 |
+| Native with faster reader | 154.46 |
+| Celeritas | 88.62 |
+
+Job 63108557
+verified all 37 native collections across reader and thread
+changes, along with the individual contribution files.
+
 ### Repeated event set
 
 | Job 63107414, full bank loop on four A100s | Native, shared workspaces (ms/event) | Celeritas (ms/event) |
@@ -247,7 +261,7 @@ Job 63105524 projected the observed paired variance to the size
 of the available reference. Only 13 of 66 quantities reached 90%
 projected power at zero shift. More precise tracking or a coupled
 random stream may reduce the variance, but this requires measurement
-on a new sample. The optimized graph has a [separate test plan](gpu_native_experiments.md#independent-test-of-the-optimized-graph).
+on a new sample. The [new test plan](gpu_native_experiments.md#independent-decision-after-correcting-the-range) excludes the files used to diagnose the stacking failure.
 
 ## Reproduction
 

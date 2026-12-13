@@ -70,6 +70,13 @@ groups=[
     ('693802e8','lossless encoding','63108503'),
     ('34fda69e','full concurrency distinct events','63108548 63108557'),
     ('a6a135ce','conditional Compton and pair directions','63108759'),
+    ('d06ffe37','stack rejection witness','63108925'),
+    ('6556f0c7','dense launches after separate preflight','63108936'),
+    ('22985905','Geant4 stacking range','63109035'),
+    ('f0bd6b67','range regression','63109070 63109079'),
+    ('2104f543','range corrected readout','63109106 63109128'),
+    ('2104f543','range corrected layouts','63109131 63109135'),
+    ('90a29a42','independent range test','63109120 63109122'),
 ]
 
 def run(*args):

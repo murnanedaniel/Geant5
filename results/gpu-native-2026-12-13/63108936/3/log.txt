@@ -1,0 +1,19 @@
+assignment_ms 46.2531 assignment_and_pack_ms 257.748
+couples 17 regions 8 brems_MeV 1000 cut_MeV 0.001
+directed_links 50496
+element_response 0 Air 0
+element_response 1 Silicon 0
+element_response 11 siPCBMix 0
+element_response 12 Polystyrene 0
+element_response 13 G10 0
+element_response 14 GroundOrHVMix 0
+element_response 15 TungstenDens24 0
+element_response 16 Steel235 0
+memory 0 16729047040
+identity 3226821 11400211 269296 differences 0
+verified 0 0 0 11400211 269296 3226821 4776120029587592575
+identity 3226821 11400211 269296 differences 32239
+terminate called after throwing an instance of 'std::runtime_error'
+  what():  return or contribution changed
+srun: error: nid008616: task 0: Aborted
+srun: Terminating StepId=63108936.2

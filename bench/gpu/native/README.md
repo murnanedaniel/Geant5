@@ -123,3 +123,20 @@ Neither byte equality between schedules nor successful job exit
 establishes physics equality. Inspect `gate.json`, `verdict` and
 `verdicts.csv`. The batch wrapper returns success for a completed
 analysis even when the gate rejects the candidate.
+
+## Reproducing the range correction
+
+Use `range.sbatch` to export the small additional range file. The
+device loader in `stack_range.cuh` uses the copy from job 63109035.
+The comparison with the official stack is in `../shower/export_range.inc`.
+The replay of the rejected sample is intentionally separate from
+the production release.
+
+| Driver and arguments | Purpose |
+| :--- | :--- |
+| `plate.sbatch` | Build an instrumented shared workspace with authoritative range curves |
+| `prefix.sbatch production BUILD` | Repeat the regression prefixes of job 63108307 |
+| `fresh.sbatch PREFIX BUILD` | Verify regression closure and unchanged binaries before using the independent production files |
+| `gate.sbatch JOB 1024 256 team` | Verify all saved events, reconstruct and compare against CPU Geant4 |
+| `refresh.sbatch range_wide_service range_wire range_raw range_resident` | Compile the comparison and standalone delivery binaries |
+| `range_pair.sbatch BUILD-range_wide_service` | Measure native and Celeritas on the same node with the same inputs |

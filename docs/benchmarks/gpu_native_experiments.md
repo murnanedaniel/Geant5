@@ -1989,11 +1989,10 @@ and loss tables matched job 63090933 byte for byte.
 
 Repeat the 128 distinct event comparison on the same node with
 16 threads per GPU for both engines and the faster native reader.
-Job 63108548 measured Celeritas at 88.62 ms per event, native
-at 180.21 ms and the faster reader at 154.46 ms before the range
-fix. Job 63108557 verified all 37 collections and contribution
+Job 63108548 measured Celeritas at 88.62 ms per event before the range fix.
+Native took 180.21 ms and the faster reader took 154.46 ms. Job 63108557 verified all 37 collections and contribution
 files across both native reader versions and both thread counts.
-I predict 130 to 190 ms native and 75 to 110 ms Celeritas on
+I predict 130 to 190 ms native. For Celeritas I expect 75 to 110 ms on
 this clock. Retain the same three controls for delivery of full
 records, with Geant4 stacking ranges in the preflight and the
 measured kernels. I expect the wire format and the raw input
@@ -2003,8 +2002,13 @@ GPU remains 10 to 13 ms. No timing can qualify a physics failure.
 
 ## Independent decision after correcting the range
 
-Reserve events 0 through 255 in each of runs 1024, 1026, 1028 and
-1030. Require the full regression in the preceding section before
+Reserve events 0 through 255 from the four files below.
+
+| Runs | Selection |
+| :--- | :--- |
+| 1024, 1026, 1028, 1030 | First 256 events in each file |
+
+Require the full regression in the preceding section before
 release. Compare only these 1,024 new pairs against the official
 CPU decision 0012 sample. Preserve the per-file seeds, the four
 worker threads per A100, all callback and rejection guards, the
@@ -2018,3 +2022,36 @@ I predict fewer than seven quantities with 90% power and an
 unresolved or failed result. Report every verdict and the
 family-wise outcome. The 0.1% condition applies to all 66.
 A rejection or an unfinished test disqualifies this version.
+
+## Independent submission results before the range fix
+
+Job 63108936 used the same 128 events from job 63107126 for each
+pass. The five-pass measurement therefore covers 640 submissions
+but still only 128 distinct events. The control passed 40 checks
+of keyed records. It returned 90,861,884 track endings, 2,223,547
+hand-backs and 25,163,807 hits per pass. Increasing the minimum
+resident block count changed 32,239 records in the first comparison
+for each alternative. Both alternatives were rejected before timing.
+
+| Job 63108936, four A100s | Median ms per event | Range over five trials |
+| :--- | ---: | ---: |
+| Single pass, through host delivery | 13.32 | 13.30 to 13.34 |
+| Five passes, through host delivery | 11.09 | 11.07 to 11.10 |
+| Five passes, hits off | 10.19 | 10.19 to 10.20 |
+
+This control used the rejected electron range. It cannot qualify.
+The output files are in the results directory under the job number.
+For the 16-thread comparison, job 63108557 recorded manifests in
+the Astra directory under `p3-edm-63108557/`.
+
+| Relative path | SHA256 |
+| :--- | :--- |
+| `reader/large.sha256` | `45760d034833ee24667403ef9b7da9f49e77587bc3c26e3c9e5a227be9608637` |
+| `threads/large.sha256` | `ef5d4834d946bae553eaeeb729f431e08a8ae8f4d022a72f4b93987418fb5549` |
+| `external.sha256` | `592c4d113b04044b6dffaa4284789392ac86be3cd9d0c82082b4ac9bb74831fb` |
+
+The new table from job 63109035 is
+`geo-63109035/geometry.bin.loss.range` in the Astra directory,
+SHA256 `1da92503a2de749c40d8bcf567fd7e8004a6651dde8ab2d27a762ecafea69f83`.
+The results directory contains the eight material checks and the
+diagnostic from job 63108925.
