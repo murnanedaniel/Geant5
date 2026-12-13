@@ -1007,3 +1007,27 @@ I predict that the native worker comparison will recover identical
 event records with the patch. Require independent bitwise checks for
 both worker count and host-only optimization. If either fails, report
 the difference and discard the change.
+
+The stock serial wrapper in job 63104859 failed after all four
+workers completed. I edited the shared launcher during execution,
+which caused a shell parse error after the worker loop. Each log
+has a successful exit for 24 events. Applying the clock reader to
+the completed files gives 1,122.08 ms per event. I retained the
+files for diagnosis. Job 63106059 replaces the cancelled dependent
+comparison 63104869.
+
+## Testing the residual tungsten shift
+
+The tungsten path result in job 63102402 is close to the acceptance
+limit and its interval excludes zero in the development sample.
+Test how much of this difference comes from the device draws.
+Use a CPU build of the same conditional model and the same inputs
+as job 63102402. Check the original Philox keys first. Compare with
+an ensemble of independent keys on the same 16 events. Preserve
+the depths and rate bounds carried into each recorded step. Split
+by steps starting on a boundary, new tracks and other steps.
+I expect the original means to reproduce to within 0.001% and
+the ensemble path difference to be smaller than 0.05%. Estimate
+the uncertainty across generator events separately from the spread
+across keys. Repetitions of one state are not independent Geant4
+reference events.
