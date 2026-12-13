@@ -562,3 +562,33 @@ separately. I suspect that contraction of floating point expressions
 changed with compiler inlining. I expect the two controls to agree
 when built with contraction disabled. Do not count the timing of a
 different binary as the cost of that check.
+
+### Cross-build check
+
+Job 63104593 reproduced both original checksums with diagnostic
+builds from job 63104590. Job 63104600 compared all fields of the
+2,587,083 contributions. It found 24 differing energies. The largest
+absolute difference was 1.46e-11 GeV. The midpoints also changed,
+by at most 1.68e-7 mm along any axis. All cell IDs, times, steps and
+particle identities agreed.
+
+With floating-point contraction disabled the two builds matched on
+every field. That arithmetic changed the sample to 2,587,124 hits.
+This implicates contraction, but changing arithmetic cannot validate
+either earlier result. The default builds remain different. Use the
+same executable for control and reordered schedules, and require a
+fresh physics gate before selecting a new executable.
+
+Job 63104600 also produced the [output manifest](../../results/gpu-native-2026-12-13/63104600/large.sha256)
+for the paired clocks and the diagnostic dumps under the Astra directory
+above. Its SHA256 is `c4a3f72bfbeb9abc5a2bb5f332de3fc4777b0f7e2ccbae57a3874e376d79fdf4`.
+
+### Photon queue occupancy
+
+Delaying only irregular photons helped in job 63104334. Now hold small
+direct queues while there are enough electrons and positrons to make
+progress. Test the one-step schedule with different photon thresholds,
+then increase the number of steps taken in the charged tail. I expect
+a saving of at least 5% in device time. Measure stage times again on
+the complete resident bank. I expect work on charged tracks to exceed
+half the device time.
