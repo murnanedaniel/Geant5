@@ -15,13 +15,17 @@ export G5_CML_REPO="$W/wp3/cml"
 export G5_CML_SETUP=/global/cfs/cdirs/m4958/usr/danieltm/ColliderML/software/colliderml-prod-v23/scripts/cli/setup_container_env.sh
 export G5_CML_MOUNTS=/global/cfs/cdirs/m4958:/pscratch/sd/d/danieltm:$cache
 export G5_ANALYSIS_PYTHON=/global/common/software/nersc/pe/conda-envs/26.11.0/python-3.13/nersc-python/bin/python
-export G5_SCRATCH=$O G5_EXTRA_MOUNTS=$A G5_REF_EVENTS=32 G5_REF_DIGI_THREADS=12
+first=${2:-1008}
+export G5_SCRATCH=$O G5_EXTRA_MOUNTS=$A G5_REF_EVENTS=${3:-32} G5_REF_DIGI_THREADS=12
+runs=("$first" "$((first+2))" "$((first+4))" "$((first+6))")
+subset=""
+for r in "${runs[@]}"; do subset="${subset:+$subset,}$r:0-$((G5_REF_EVENTS-1))"; done
 export G5_REF_GROUP=native PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 G5_NO_G4DATA=1
 source bench/jobs/node_setup.sh
 export G5_G4DATA=$G5_WORK/cache/g4data
-python3 "$D/native/prepare_gate.py" "$W/wp9" "$pool" "$O" "$cache"
+python3 "$D/native/prepare_gate.py" "$W/wp9" "$pool" "$O" "$cache" "$first" "$G5_REF_EVENTS"
 pids=()
-for run in 1008 1010 1012 1014; do
+for run in "${runs[@]}"; do
   (
     d=$cache/g4/run_$run
     w=$pool/run_$run/production/w000
@@ -34,15 +38,21 @@ for run in 1008 1010 1012 1014; do
   pids+=($!)
 done
 for pid in "${pids[@]}"; do wait "$pid"; done
-bash bench/gate/reference_chain.sh "$cache/g4" "$O/reco" "$O/results" "$O/summaries" "$cache/input" 1008 1010 1012 1014
-for run in 1008 1010 1012 1014; do
+(
+  cd "$A"
+  printf '%s\0' "pool-$1"/run_*/production/w000/{contributions-*.bin,edm4hep.root,log.txt} "p3-gate-$SLURM_JOB_ID"/g4/run_*/edm4hep.root |
+    xargs -0 -n1 -P8 sha256sum |sort -k2 > "$O/production.sha256"
+  sha256sum "$O/production.sha256"
+)
+bash bench/gate/reference_chain.sh "$cache/g4" "$O/reco" "$O/results" "$O/summaries" "$cache/input" "${runs[@]}"
+for run in "${runs[@]}"; do
   ln -sfn "$O/g4/run_$run/edm4hep.root" "$O/reco/runs/$((run-1000))/edm4hep.root"
 done
 mapfile -t ref < "$O/reference.txt"
 rc=0
 "$G5_ANALYSIS_PYTHON" bench/gate/physics_gate.py \
   --ref "${ref[@]}" --test "$O"/summaries/run_*.parquet \
-  --subset '1008:0-31,1010:0-31,1012:0-31,1014:0-31' --test-produced-by "$1" \
+  --subset "$subset" --test-produced-by "$1" \
   --result "$O/gate.json" > "$O/gate.log" 2>&1 || rc=$?
 [[ $rc == 0 || $rc == 1 || $rc == 2 || $rc == 4 ]] && test -s "$O/gate.json" || exit 3
 echo "$rc" > "$O/verdict"

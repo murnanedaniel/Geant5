@@ -853,3 +853,22 @@ in job 63104132 had 12,272,871. A bank can be smaller than an event
 but the allocation could not guarantee room for either full history.
 I withdrew pending jobs 63105150 and 63105255. Allocate 33,554,432
 packets for the single-worker audit and retain the memory check.
+
+## Independent test of the optimized graph
+
+Take the first 256 events of each even run from 1016 to 1022.
+These files are separate from both the first production test and the
+development events. Use the serial Geant4 production layout of job
+63104132 with one worker per GPU, the enlarged audit graph, the
+rate and geometry checks, the full-truth handler and compact callbacks.
+Keep the same Geant4 event seeds and upstream input checks.
+
+This gives 1,024 pairs, eight times the first sample. At fixed
+simulation variance the expected half-widths are 0.35 times the
+previous values. I expect less than ten percent of the quantities
+to reach 90% power and the gate to remain unresolved or fail.
+Use all 66 individual decisions and the family-wise correction.
+Do not pool these events with the earlier candidate. I expect a
+complete production clock above one second per event, including
+non-EM transport, Geant4 returns and instrumented output. This is
+a separate measurement from the device-bank throughput.

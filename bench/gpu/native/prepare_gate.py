@@ -5,7 +5,9 @@ import json
 import shutil
 import sys
 
-reference,pool,out,cache=map(Path,sys.argv[1:])
+reference,pool,out,cache=map(Path,sys.argv[1:5])
+first,events=map(int,sys.argv[5:]) if len(sys.argv)>5 else (1008,32)
+assert (first,events) in ((1008,32),(1016,256))
 source=Path('/pscratch/sd/d/danieltm/geant5_gate/ref/input')
 plan=json.loads(Path('results/em-tuning-2026-12-11/gate_final/drop_alone.json').read_text())
 files=plan['info']['test_files_sha256']
@@ -25,12 +27,12 @@ with (out/'reference.txt').open('w') as dst:
         path=reference/name
         assert '/official-drop/' in name and digest(path)==expected
         print(path,file=dst)
-for r in (1008,1010,1012,1014):
+for r in range(first,first+8,2):
     root=pool/f'run_{r}'
     info=json.loads((root/'production.json').read_text())
     layout=info['layout']
     assert layout['threads']==layout['procs']==1 and info['pool']['all_ok']
-    assert layout['seed']==r and layout['events_per_proc']==32 and layout['first_event']==0
+    assert layout['seed']==r and layout['events_per_proc']==events and layout['first_event']==0
     hepmc=cache/'input'/f'{r}.hepmc'
     shutil.copyfile(source/hepmc.name,hepmc)
     assert info['input']['sha256']==digest(hepmc)
