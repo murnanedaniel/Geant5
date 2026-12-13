@@ -338,6 +338,14 @@ digest against the node-local copy and resumed from the same four files.
 No event was resimulated or replaced. The recovery launcher is
 `resume_gate.sbatch 63093235 63093236`.
 
+Tracking and Pandora ran once on those four inputs. Repeated network
+reads also delayed table conversion in job 63094820. For runs 1002
+and 1006, `local_tables.sh` reads the node copies used by the event-file
+audit. It uses the same tracking and Pandora outputs. Only the output
+directory changed in the table configuration. The other two runs use
+their completed tables. The checksums of the cached inputs are in
+`production-63093235/table-inputs.sha256`.
+
 The four layout comparisons use the same ordered pairs of input events on each
 worker. CPU job 63090919 made the timing input with SHA256
 `e95b1b2e124da822f01bde35011adef63aa31b0330b0564e3cc291216c8bfbe8`.
