@@ -4600,3 +4600,17 @@ Compare the frame map alone and the original column path of
 the same binary on the original hardware as well. I expect
 the refill variant to lead. Test each layout with the
 original full-state and ancestry preflights.
+
+### Order the two region constructors
+
+Job 63119510 refused regional offload. The Celeritas detector
+action could not find the ECal absorber region, normally
+created later by the Geant5 EM physics constructor. Try the
+unchanged Geant5 region builder once on the master before
+the offload action, requiring a valid physics list. Keep
+every production cut and plate check and reject an unavailable
+list, a changed count or different event output. Before GPU
+use, require bit identity against all 16 original CPU events
+in job 63119462. I predict identical CPU output if the master
+has the list at detector construction. Keep the original
+regional performance prediction and all six regions.

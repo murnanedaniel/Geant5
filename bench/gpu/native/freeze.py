@@ -112,6 +112,20 @@ def freeze(job):
         data = data.replace(marker, marker + action)
         check(data.decode())
         files[steering] = (data, mode)
+    if job in ('plates.sbatch', 'whole_gpu.sbatch'):
+        steering = 'stack/ddsim_golden.py'
+        data, mode = files[steering]
+        marker = b'            def setup_em_settings(kernel):'
+        if data.count(marker) != 1:
+            raise ValueError('unexpected EM setup')
+        action = b"""
+                if os.getenv("G5_EARLY_PLATES") == "1":
+                    from DDG4 import DetectorConstruction
+                    dc = DetectorConstruction(kernel, "G5PlateSetup/G5PlateSetup")
+                    kernel.detectorConstruction().add(dc)"""
+        data = data.replace(marker, marker + action)
+        check(data.decode())
+        files[steering] = (data, mode)
     key = 'pkg/gpu/native/' + job
     driver = files[key][0].decode()
     directives = '\n'.join(line for line in driver.splitlines() if line.startswith('#SBATCH '))
