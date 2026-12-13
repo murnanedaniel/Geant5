@@ -5,17 +5,26 @@ and the [charged replay](gpu_exact_step.md).
 
 ## Step B decision
 
-The hybrid does not qualify for a speed band. In the full warm test the
-kernels alone took 765.6 ms per event at ideal four-way balance in job
-63093249. The allowance is 9.3 ms. The following results use the original
-workload rules and the paired downstream test.
+The hybrid does not qualify for a speed band. The live kernels alone
+exceeded the 9.3 ms allowance. The clocks below measure different work.
+The live test advances showers and produces output. The replay feeds the
+recorded inputs back to the kernels in the original launch order.
+Both ideal times divide the unrounded kernel time by four.
+
+| Experiment | Job | Kernel ms per event on one A100 | Ideal ms per event on four A100 |
+| :--- | ---: | ---: | ---: |
+| Live showers with output | 63093249 | 3,062.35 | 765.59 |
+| Fixed-input replay | 63094594 | 3,034.90 | 758.73 |
+
+The [prediction chronology](gpu_shower_methods.md#prediction-chronology)
+links each prediction to the Slurm job or step that tested it.
 
 | Requirement | Finding | Evidence |
 | :--- | :--- | :--- |
 | Workload | Failed at all ten live-track checkpoints | [Job 63093216](#step-b-workload) |
 | Geometry and hand-back | Placed ODD geometry, returns to Geant4, no unmatched launches or visits | [Jobs 63093213 and 63093216](#accounting-for-the-hand-backs) |
 | Output | Per-event deposits, window, cell sums and particle links checked | [Job 63094820](#independent-production-sample) |
-| Physics | No passes in either sample. No failure survived the family-wise correction. | [Both paired tests](#downstream-comparison) |
+| Physics | No passes in either sample. No failure survived the family-wise correction. | [Regression screen and independent test](#downstream-comparison) |
 | Rate | Exceeded budget even in the fully packed controls | [Job 63094594](#the-gap-between-charged-replay-and-showers) |
 
 ## Decision on phase 2b
@@ -28,9 +37,10 @@ fixed inputs and make no change to event transport.
 ## The gap between charged replay and showers
 
 There is no credible route to 9.3 ms per event with this implementation.
-Even granting advance knowledge of every step and free transfers, the best
-of the packing controls takes **37.1 ms per event** at perfect four-way
-balance. The [cost prediction and protocol](gpu_shower_methods.md#prediction-for-the-cost-diagnosis)
+The best measured packed control in job 63094594 took **37.1 ms per event**
+at ideal four-way balance. It packed charged and photon inputs separately,
+assumed every future step was available and excluded transfers. This
+measurement cannot bound other schedules or kernels. The [cost prediction and protocol](gpu_shower_methods.md#prediction-for-the-cost-diagnosis)
 were committed in `26162ce6` before the test.
 
 In job 63094594 all returned fields matched the original step results.
@@ -41,7 +51,7 @@ tests use future inputs from a recorded shower.
 
 | Fixed inputs, job 63094594 | Launches per event | Kernels (ms) | Exchange including kernels (ms) |
 | :--- | ---: | ---: | ---: |
-| Original launch order | 4,589 | 3,034.9 | 3,696.1 |
+| Replay in original launch order | 4,589 | 3,034.90 | 3,696.1 |
 | Pair events by launch index | 2,423 | 1,923.3 | 2,495.2 |
 | Fill each launch, original particle order | 50.9 | 323.6 | 767.9 |
 | Fill each launch, charged only | 15.1 | 52.3 | 184.2 |
@@ -90,7 +100,7 @@ write took 91.5 ms and the longest took 10.9 seconds. The diagnostic capture als
 for the original drain cost. None of these host terms is needed to reject
 the cost hypothesis. Even the packed charged control already exceeds the
 budget before photons. These measurements apply to this transport and
-navigator. They do not imply a lower bound on all GPU implementations.
+navigator.
 
 Even if we were able to recover the full step A rate on the charged inputs,
 only 20.5 ms per A100 would remain from the allowance in job 63094594.
@@ -109,7 +119,15 @@ survive a Bonferroni correction at 5% across the 66 quantities to establish
 a discrepancy for the family. The chance of passing at zero shift uses the
 measured standard error and the normal approximation.
 
-### Fresh CPU pool
+### Development and regression screen
+
+I used worker 1, local event 0 of job 63092761 to diagnose the protected-hit
+handoff. The corrected job 63093213 reused that event. Its
+[dispatch record](https://github.com/murnanedaniel/Geant5/blob/360b974ded118e1e534903945b0fd95480d2467b/results/gpu-showers-2026-12-12/workload-63093216/dispatch.csv#L34)
+shows one protected late track with Philox event key `3473539072` and
+worker seed `53002`. I therefore classify the entire 128-event comparison
+as a development and regression screen. Only the separate 256-event
+production sample provides independent validation.
 
 Job 63092680 reconstructed the reference from CPU job 63091639.
 Job 63093216 matched all 128 pairs between that reference and GPU job 63093213. The gate returned
@@ -140,6 +158,7 @@ statistical comparison.
 
 ### Independent production sample
 
+The production sample was independent of the handoff repair.
 Job 63093235 ran the first 64 events in each of the first four production
 files of job 63015064. The official comparison uses the 102,400-event
 reference with the approved drop. Only the 256 paired events enter its
@@ -174,7 +193,7 @@ failure did not hold.
 | `tracks` | +0.092 | 0.709 | Unresolved | No |
 | `pfo_energy` | +0.934 | 1.178 | Unresolved | No |
 
-The three nominal failures differ from those in the fresh sample.
+The three nominal failures differ from those in the regression screen.
 For the bias in the transverse impact parameter, the unit is a percent
 of the reference mean absolute residual. The other shifts are relative to
 the reference means or ratios. There is no basis here for a claim of
@@ -183,7 +202,7 @@ of a downstream difference.
 
 ## Step B workload
 
-CPU job 63093216 analysed 128 paired events. GPU job 63093213 and CPU
+CPU job 63093216 analysed the 128 paired events in the regression screen. GPU job 63093213 and CPU
 profile 63091925 used the same generator inputs.
 
 The workload failed. Of 38 comparisons, 27 were
@@ -353,8 +372,8 @@ from the last committed state. This limit changes the route and keeps the track 
 
 ## Time with four A100
 
-Job 63093249 took 3,062 ms of device time per event in the kernels alone.
-Even perfect balance over four GPUs gives 765.6 ms per event. That exceeds
+The live run with output in job 63093249 took 3,062.35 ms per event in
+the kernels alone. Ideal balance over four GPUs gives 765.59 ms per event. That exceeds
 the 9.3 ms allowance by a factor of 82. It exceeds the 4.8 ms line by a
 factor of 159. The prediction of 24 ms included output. The measured time
 already exceeds it before output. The comparison to the two lines is a cost
@@ -478,7 +497,7 @@ Run the checksum verification from that directory in a compute allocation.
 | Charged and photon data, placements and user limits | `cpu-63085096/`, `geo-63090933/geometry.bin*` | `manifest.sha256` |
 | Measured libraries | `link-63092680-protected/lib/` | `manifest.sha256` |
 | CPU output and profile | `pool-63091639/reference/`, `pool-63091925/profile/` | `manifest.sha256` |
-| Fresh comparison, binary contributions and EDM4hep | `pool-63093213/screen/` | `manifest.sha256` |
+| Regression screen, binary contributions and EDM4hep | `pool-63093213/screen/` | `manifest.sha256` |
 | Independent production sample | `pool-63093235/run_*/production/` | `manifest.sha256` |
 | Timing files and input | `pool-<timing job>/timing/`, `timing-input.hepmc3` | `manifest.sha256` |
 | Cost controls | `pool-63094594/timing/` | `cost-63094594/files.sha256` |

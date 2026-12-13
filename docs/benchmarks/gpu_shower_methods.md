@@ -4,6 +4,88 @@ The [step B results and decision](gpu_showers.md) cover both event samples,
 the workload check and the cost of the hybrid. This page preserves the
 original predictions and the checks that led to that measurement.
 
+## Prediction chronology
+
+The prediction text was first committed in `docs/benchmarks/gpu_showers.md`.
+Replaying the early commits onto the merged PR 158 changed their committer
+times. The PR and original commits below have identical prediction pages
+and author times. The original committer times also match those author times.
+The original history is available from `refs/archive/wp5/gpu-showers` at
+[`e9fbe0b0`](https://github.com/murnanedaniel/Geant5/commit/e9fbe0b020e3a3f8845a3bfe2c87e423d62438c6). The archive preserves the Git objects. It does not date their publication.
+
+Times are UTC on 12 December 2026 unless marked 13 Dec. I read the author
+times from Git and the allocation and step times from the Slurm accounting
+fields `Submit` and `Start` with `TZ=UTC`. Each prediction predates submission
+of the job or step that tested it. A blank original column means the PR
+already contains the original commit.
+
+| Prediction or protocol | PR commit | Original | Author UTC | Slurm job | Submit UTC | Start UTC |
+| :--- | :--- | :--- | ---: | ---: | ---: | ---: |
+| Geometry, first attempt | `bb23da8a` | [`f4fedcf7`](https://github.com/murnanedaniel/Geant5/commit/f4fedcf792131dcf18cebbf6a8b9a19427482176) | 21:33:10 | 63089496 | 21:36:03 | 21:36:19 |
+| Geometry check | `bb23da8a` | [`f4fedcf7`](https://github.com/murnanedaniel/Geant5/commit/f4fedcf792131dcf18cebbf6a8b9a19427482176) | 21:33:10 | 63089733 | 21:42:56 | 21:43:26 |
+| Photon tables, first attempt | `4c336f41` | [`f9798941`](https://github.com/murnanedaniel/Geant5/commit/f979894114e2c14248f63bc9cd96da80c4dd687d) | 21:48:11 | 63089897 | 21:48:16 | 21:48:26 |
+| Photon interpolation | `4c336f41` | [`f9798941`](https://github.com/murnanedaniel/Geant5/commit/f979894114e2c14248f63bc9cd96da80c4dd687d) | 21:48:11 | 63089993 | 21:53:59 | 21:54:33 |
+| First device step, initial check | `037c3224` | [`9b09aad9`](https://github.com/murnanedaniel/Geant5/commit/9b09aad9ab67381783c091c58ab56f98e2090518) | 21:59:56 | 63090548 | 22:00:32 | 22:00:56 |
+| First device step, corrected mass | `037c3224` | [`9b09aad9`](https://github.com/murnanedaniel/Geant5/commit/9b09aad9ab67381783c091c58ab56f98e2090518) | 21:59:56 | 63090592 | 22:02:44 | 22:03:30 |
+| Tungsten and boundary probe | `7e892aee` | [`be79974d`](https://github.com/murnanedaniel/Geant5/commit/be79974d448f3c749d33d5640d38df14bfadec47) | 22:10:32 | 63090743 | 22:12:41 | 22:14:25 |
+| Tungsten rate substitution | `7e892aee` | [`be79974d`](https://github.com/murnanedaniel/Geant5/commit/be79974d448f3c749d33d5640d38df14bfadec47) | 22:10:32 | 63090822 | 22:16:21 | 22:17:51 |
+| Retained versus refreshed rates | `3e49b5d1` | [`b7942986`](https://github.com/murnanedaniel/Geant5/commit/b7942986c8cf092bc0080aebdef8cd8db5e359e3) | 22:16:10 | 63090822 | 22:16:21 | 22:17:51 |
+| Charged rates, initial check | `9a06bc1c` | [`384c523a`](https://github.com/murnanedaniel/Geant5/commit/384c523a40c100169011c7425e9b16fa316ecbec) | 22:18:52 | 63090854 | 22:18:53 | 22:18:55 |
+| Zero-length exits | `7e892aee` | [`be79974d`](https://github.com/murnanedaniel/Geant5/commit/be79974d448f3c749d33d5640d38df14bfadec47) | 22:10:32 | 63090902 | 22:22:44 | 22:23:01 |
+| Exceptional surfaces | `3e49b5d1` | [`b7942986`](https://github.com/murnanedaniel/Geant5/commit/b7942986c8cf092bc0080aebdef8cd8db5e359e3) | 22:16:10 | 63090902 | 22:22:44 | 22:23:01 |
+| Normal-distance tolerance | `3ce06cea` | [`6a26eea0`](https://github.com/murnanedaniel/Geant5/commit/6a26eea0b2dbfda6357a4b0f4dc77e6595dbcfbe) | 22:21:48 | 63090902 | 22:22:44 | 22:23:01 |
+| Charged rates and limits | `9a06bc1c` | [`384c523a`](https://github.com/murnanedaniel/Geant5/commit/384c523a40c100169011c7425e9b16fa316ecbec) | 22:18:52 | 63090933 | 22:24:54 | 22:25:00 |
+| CPU reference for the screen | `8d1d6d85` | [`e9fbe0b0`](https://github.com/murnanedaniel/Geant5/commit/e9fbe0b020e3a3f8845a3bfe2c87e423d62438c6) | 22:40:13 | 63091639 | 22:43:52 | 22:44:31 |
+| Screen that exposed the handoff bug | `8d1d6d85` | [`e9fbe0b0`](https://github.com/murnanedaniel/Geant5/commit/e9fbe0b020e3a3f8845a3bfe2c87e423d62438c6) | 22:40:13 | 63092761 | 23:14:17 | 23:17:12 |
+| Corrected regression screen | `8d1d6d85` | [`e9fbe0b0`](https://github.com/murnanedaniel/Geant5/commit/e9fbe0b020e3a3f8845a3bfe2c87e423d62438c6) | 22:40:13 | 63093213 | 23:22:27 | 23:23:16 |
+| Screen comparison | `8d1d6d85` | [`e9fbe0b0`](https://github.com/murnanedaniel/Geant5/commit/e9fbe0b020e3a3f8845a3bfe2c87e423d62438c6) | 22:40:13 | 63093216 | 23:22:30 | 23:39:54 |
+| Independent production sample | `b95e668a` |  | 23:18:35 | 63093235 | 23:22:47 | 23:23:17 |
+| Production reconstruction, first attempt | `b95e668a` |  | 23:18:35 | 63093236 | 23:22:47 | 23:44:59 |
+| Initial cost prediction, live timing | `bb23da8a` | [`f4fedcf7`](https://github.com/murnanedaniel/Geant5/commit/f4fedcf792131dcf18cebbf6a8b9a19427482176) | 21:33:10 | 63093249 | 23:23:10 | 23:38:59 |
+| Four GPUs with output | `8d1d6d85` | [`e9fbe0b0`](https://github.com/murnanedaniel/Geant5/commit/e9fbe0b020e3a3f8845a3bfe2c87e423d62438c6) | 22:40:13 | 63093249 | 23:23:10 | 23:38:59 |
+| Four GPUs without output | `8d1d6d85` | [`e9fbe0b0`](https://github.com/murnanedaniel/Geant5/commit/e9fbe0b020e3a3f8845a3bfe2c87e423d62438c6) | 22:40:13 | 63093250 | 23:23:10 | 23:43:13 |
+| One GPU with output | `8d1d6d85` | [`e9fbe0b0`](https://github.com/murnanedaniel/Geant5/commit/e9fbe0b020e3a3f8845a3bfe2c87e423d62438c6) | 22:40:13 | 63093251 | 23:23:13 | 23:44:04 |
+| Zero-step test, input selection and build | `4413d9d4` |  | 23:26:40 | 63093412 | 23:26:55 | 23:27:43 |
+| One GPU without output | `8d1d6d85` | [`e9fbe0b0`](https://github.com/murnanedaniel/Geant5/commit/e9fbe0b020e3a3f8845a3bfe2c87e423d62438c6) | 22:40:13 | 63094211 | 23:39:20 | 23:46:36 |
+| Fixed-input cost replay | `26162ce6` |  | 23:47:05 | 63094594 | 23:49:38 | 23:54:16 |
+| Production reconstruction resumed | `b95e668a` |  | 23:18:35 | 63094820 | 13 Dec 00:01:11 | 13 Dec 00:01:53 |
+
+### Steps within allocations
+
+A step can use an allocation that was already running when the prediction
+was written. In particular, the screen in job 63093213 was underway when
+I specified the zero-step test. Step 1 ran it later on a free GPU.
+The cost diagnosis likewise used an existing CPU allocation for its host
+build and reduction. Slurm records the same submission and start second
+for the steps below.
+
+| Work | PR commit | Author UTC | Slurm step | Submit UTC | Start UTC |
+| :--- | :--- | ---: | ---: | ---: | ---: |
+| Geometry check | `bb23da8a` | 21:33:10 | 63089733.0 | 21:43:29 | 21:43:29 |
+| First rate probe | `7e892aee` | 22:10:32 | 63090743.0 | 22:14:29 | 22:14:29 |
+| Split rate probe | `3e49b5d1` | 22:16:10 | 63090822.0 | 22:17:56 | 22:17:56 |
+| Boundary probe | `3ce06cea` | 22:21:48 | 63090902.0 | 22:23:08 | 22:23:08 |
+| Reference pool | `8d1d6d85` | 22:40:13 | 63091639.0 | 22:44:35 | 22:44:35 |
+| Regression pool | `8d1d6d85` | 22:40:13 | 63093213.0 | 23:23:20 | 23:23:20 |
+| Production pool | `b95e668a` | 23:18:35 | 63093235.0 | 23:23:22 | 23:23:22 |
+| Zero-step test on a free device | `4413d9d4` | 23:26:40 | 63093213.1 | 23:33:50 | 23:33:50 |
+| Live four-GPU timing | `8d1d6d85` | 22:40:13 | 63093249.0 | 23:39:05 | 23:39:05 |
+| Screen comparison | `8d1d6d85` | 22:40:13 | 63093216.1 | 23:39:55 | 23:39:55 |
+| Initial production processing | `b95e668a` | 23:18:35 | 63093236.0 | 23:45:03 | 23:45:03 |
+| Instrumented host build | `26162ce6` | 23:47:05 | 63093236.1 | 23:48:25 | 23:48:25 |
+| Replay measurement | `26162ce6` | 23:47:05 | 63094594.0 | 23:54:21 | 23:54:21 |
+| Local production fingerprint check | `b95e668a` | 23:18:35 | 63093236.6 | 23:56:13 | 23:56:13 |
+| Replay reduction | `26162ce6` | 23:47:05 | 63093236.12 | 13 Dec 00:01:35 | 13 Dec 00:01:35 |
+| Production gate after table export | `b95e668a` | 23:18:35 | 63094820.4 | 13 Dec 00:14:55 | 13 Dec 00:14:55 |
+| Production gate on all required inputs | `b95e668a` | 23:18:35 | 63094820.6 | 13 Dec 00:17:19 | 13 Dec 00:17:19 |
+| Independent error checks | `b95e668a` | 23:18:35 | 63094820.7 | 13 Dec 00:18:12 | 13 Dec 00:18:12 |
+
+The times describe launches, including failed and interrupted attempts.
+Step 63093236.12 finished the replay reduction before the allocation
+was cancelled during file hashing. Job 63094820 completed those hashes.
+The [integrated checks](#integrated-checks) explain which outputs were
+retained and how the production comparison finished.
+
 ## Prediction before the first build
 
 I expect 24 ms per event on four A100 for calorimeter transport with output. I give a range of 12 to 65 ms.
@@ -214,9 +296,14 @@ navigator and count them as fallbacks.
 
 ## Frozen protocol for the complete shower test
 
-Use golden events at offsets 0 to 15 for development. For the first paired physics comparison
-use 128 disjoint golden events from offset 128 with a fresh run seed of 53001. Apply the
-official time, readout, truth and electron-drop rules on both sides. Run the standard
+The original plan in `8d1d6d85` reserved golden offsets 0 to 15 for
+development. It assigned 128 events starting at offset 128 to the first
+paired comparison, with base seed 53001. The subsequent handoff repair
+used an event from this set, making it a development and regression screen.
+The [independent production sample](#independent-comparison-to-the-production-reference)
+remained separate from development.
+
+Apply the official time, readout, truth and electron-drop rules on both sides. Run the standard
 downstream chain. Report each gate quantity, its paired shift and two standard errors,
 and estimated power at zero shift under the normal approximation of step A. The tolerance
 is 0.1% and an interval crossing either boundary is unresolved. Stop the comparison at a
@@ -230,7 +317,7 @@ Time the whole exchange and separately the CUDA kernels. Collect queue occupancy
 time, device utilization and memory. Any lost or capped track, unaccounted energy, or
 failure of a workload check invalidates a band assignment. The earlier prediction applies.
 
-## Checks before validation
+## Checks before the paired comparisons
 
 The serial writer stores two copies of an event. Table conversion in job 63091921
 refused the duplicate event numbers. Job 63092519 then showed that the event header
@@ -242,7 +329,7 @@ wall-clock time stamp and run metadata.
 
 Job 63092003 exposed another consequence of local numbering. With a Philox key
 made from the local event and track, different workers could draw the same stream.
-I discarded that smoke result and stopped validation job 63092564.
+I discarded that smoke result and stopped screen job 63092564.
 I also cancelled four pending timings.
 
 | Cancelled timing | With output | Without output |
@@ -259,8 +346,9 @@ check from [step A](gpu_exact_step.md).
 
 ### Independent comparison to the production reference
 
-The 128-event screen uses a fresh matched CPU pool. To test the same frozen
-candidate against the [decision 0005](../decisions/0005-physics-gate-design.md)
+The 128-event regression screen uses a matched CPU pool. The independent
+validation sample consists of 256 production events. To test the candidate
+against the [decision 0005](../decisions/0005-physics-gate-design.md)
 reference population, also use the official configuration with the electron drop
 from job 63015064. Take events 0 to 63 from each of its first four runs.
 These are the even runs from 1000 through 1006. Give each process its run number as seed and the complete
@@ -291,7 +379,7 @@ second GPU after its worker finished. The result accounts for every original
 zero step. The destination check is limited to continuing tracks. The test
 ends at a hand-back and does not infer the subsequent step from the GPU output.
 
-| Regression through the validation library, job 63093213 | Count |
+| Regression through the live library, job 63093213 | Count |
 | :--- | ---: |
 | Original moving zero steps | 987,090 |
 | Kept by Geant4 before any device step was committed | 8,581 |
@@ -316,15 +404,18 @@ while finishing a protected tracker hit could remain alive in the stepping actio
 Suspending it at calorimeter entry put it back through the stacking action, which
 discards late tracks. The corrected bridge leaves such a track with the current
 Geant4 manager. It uses the same time and position test as the stacking action.
-Job 63093213 reported one such track in that event. Its entries and dispositions
-balanced. I discarded job 63092761 and the earlier four-device timing in job
-63092826.
+I used this event to diagnose the handoff before running the corrected
+bridge. Job 63093213 reused worker 1, local event 0. The worker seed was
+53002 and its Philox event key was `3473539072`. The corrected run recorded
+one protected late track and balanced the entries and dispositions.
+Discarding job 63092761 and the earlier timing in job 63092826 did not
+restore independence. The full 128-event set serves as a regression screen.
 
 | Input to the comparisons | Job | Check |
 | :--- | ---: | :--- |
 | Pinned CPU pool | 63091639 | All four processes finished 32 events each. The launcher failed after verification when a shell script changed during execution. |
 | CPU with workload counters | 63091925 | All 37 collections agreed event by event with the pinned pool under the fingerprint test. |
-| Fresh reference reconstruction | 63092680 | Each of the four summaries matched 32 distinct generator events. |
+| Regression reference reconstruction | 63092680 | Each of the four summaries matched 32 distinct generator events. |
 | Production reference | 63015064 | Job 63092680 checked the hashes of all 80 files against the recorded gate. |
 | CUDA library | 63091577 | SHA256 `33a9bf79c36d30d1c93427d9e7c2ee23638d1c2f4093723cfee603bc99126870` |
 | Host library with protected entry | 63092680 | SHA256 `8be5ec732721526dde46b292d9ab6cc281abb58a0277763b3a2ddb99661afc84` |
@@ -355,7 +446,7 @@ gate quantities. Step 10 checked all 40 tables including the two auxiliary
 tables per run. Step 7 independently reproduced all 66 shifts, standard
 errors, powers and decisions for each sample.
 
-Step 9 checked 80 tables for the fresh comparison.
+Step 9 checked 80 tables for the regression screen.
 Step 10 checked 40 for the production sample. All event sets and the hashes in the
 summaries agreed. The allocation records for jobs 63093236 and 63094820
 show cancellation. I stopped the former after the separate fingerprint
@@ -447,9 +538,8 @@ and G4HepEm revision `91271093` recorded in job 63092680. CUDA 12.9 targets
 the A100. The CFS artifacts require project access.
 
 The first worktree was `phase2a`. The integrated source in `deliver` includes
-the changes from PR 158. The original prediction was commit `f4fedcf7`,
-carried here as `bb23da8a`. The protocol was `e9fbe0b0`, now `8d1d6d85`.
-The independent production comparison was specified in `b95e668a`.
+the changes from PR 158. See the [prediction chronology](#prediction-chronology)
+for original commits, author times and Slurm records.
 The recorded files are inputs. New job IDs identify rerun directories.
 
 | Stage | Launcher or program | Inputs |
@@ -458,7 +548,7 @@ The recorded files are inputs. New job IDs identify rerun directories.
 | Tungsten substitutions | `select.sbatch`, `build.sbatch probe`, `probe.sbatch` | The selection uses the original charged replay. The probe takes the build and selection job IDs. |
 | Zero-step test | `zero_build.sbatch`, `zero.sbatch` | Pass the build ID to the device job. Job 63093213 used the same four partitions in sequence. |
 | Hybrid libraries | `live_build.sbatch` | The library argument in pool commands names the part after `link-` in the build directory. |
-| Fresh CPU baseline | `reference.sbatch`, `profile.sbatch` | The profile takes the plugin directory suffix and the reference job ID. Job 63091925 used `63090919-metrics`. |
+| Regression CPU baseline | `reference.sbatch`, `profile.sbatch` | The profile takes the plugin directory suffix and the reference job ID. Job 63091925 used `63090919-metrics`. |
 | Reconstruct reference | `downstream.sbatch 63091639 reference` | The serial input has a verified pair of copies per event. |
 | Candidate and workload | `live.sbatch screen 63092680-protected` | The screen has identical slices and seeds to job 63091639. |
 | Independent reference sample | `production.sbatch 63092680-protected` | Run numbers and files from job 63015064 |
