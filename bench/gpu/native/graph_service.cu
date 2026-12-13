@@ -64,6 +64,9 @@ struct Service {
     d.paused=allocate<Stop>(32768);
     d.partial=allocate<Energy>(tallySize);
     d.db.optical=3;
+#ifdef G5_LIVE_SCHEDULE
+#include "live_schedule.inc"
+#endif
 #else
     if (std::getenv("G5_GRAPH_FOUR")) d.mode=2;
 #endif

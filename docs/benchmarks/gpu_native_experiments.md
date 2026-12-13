@@ -3348,3 +3348,29 @@ SHA256 digests.
 | :--- | :--- |
 | `w8/large.sha256` | `468588960a2ff0b7a9df3d9b4039a91c7025272742552c0b1954cc9154cd457d` |
 | `external.sha256` | `88c3863a411b28f1ce8a983109a3b74271c5cfec0f63cf67808d9dc224ba126f` |
+
+## Evolving execution schedules in the live service
+
+Transfer the standalone changes in job 63111467 to the live
+graph. The program family has seven binary settings and three
+additional choices. The low bits select the tiled charged
+queue, the shortened preliminary rate query and leaf clearance.
+Two pairs of bits control photon accumulation and the number of
+charged steps in sparse queues. Independent choices select the
+join point, persisting placement cache and asynchronous response
+service. The same CUDA and host binaries run every program
+in this family. None of these options changes the physics list,
+cuts, truth, readout, stopping conditions or storage limits.
+
+The first population contains the previous settings, a version
+with every new query checked against the general navigator,
+and a spread of schedules with and without asynchronous return.
+My forecast is at least 5% less device time but less than 10%
+wall improvement on the full 128-event loop. Compare every trial
+to the original setting in its own allocation. Disqualify mismatches
+in histories, collections, contributions or draw and process counts.
+A program with no verified result has no fitness. Select parents by
+the ratio of common wall times to the control, cross their settings
+and mutate individual options. Use at most six children per batch.
+Remeasure the fastest configuration with the original control
+and Celeritas. The independent physics gate is still required.
