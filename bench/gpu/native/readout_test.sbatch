@@ -13,7 +13,7 @@ umask 007
 ulimit -c 0
 A=/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra
 cd "$A/native"
-python3 bench/gpu/native/require_angle.py "$A"
+python3 bench/gpu/native/require_angle.py "$A" "${2:?angle check job}"
 export G5_ATOMIC_JOB=63102599 G5_FIRST_RUN=1008 G5_NEV=32
 for mode in smoke screen; do
   srun -N1 -n1 -c128 --gpus=4 --cpu-bind=none bash bench/gpu/shower/pool.sh "$mode" "$1"

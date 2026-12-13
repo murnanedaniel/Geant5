@@ -14,4 +14,4 @@ umask 007
 A=/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra
 cd "$A/native"
 mkdir "$A/p3-paired-$SLURM_JOB_ID"
-srun -N1 -n1 -c128 --gpus=4 --cpu-bind=none bash bench/gpu/native/corrected.sh "$1"
+srun -N1 -n1 -c128 --gpus=4 --cpu-bind=none bash bench/gpu/native/corrected.sh "$@"

@@ -14,6 +14,7 @@ ulimit -c 0
 A=/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra
 O=$A/p3-scale-$SLURM_JOB_ID
 mkdir "$O"
+python3 "$A/native/bench/gpu/native/require_angle.py" "$A" "${4:?angle check job}"
 cd "$O"
 cp "$A/build-$1/replay" ./smoke
 sha256sum smoke

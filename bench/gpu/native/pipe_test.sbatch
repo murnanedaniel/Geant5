@@ -15,7 +15,7 @@ A=/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra
 O=$A/p3-scale-$SLURM_JOB_ID
 mkdir "$O"
 cd "$O"
-python3 "$A/native/bench/gpu/native/require_angle.py" "$A"
+python3 "$A/native/bench/gpu/native/require_angle.py" "$A" "${4:?angle check job}"
 export CUDA_CACHE_PATH=$O/cache
 nvidia-smi -L
 for name in pipeline lineage; do

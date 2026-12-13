@@ -5,7 +5,7 @@ set -euo pipefail
 A=$(realpath ..)
 O=$A/p3-paired-$SLURM_JOB_ID
 T=/pscratch/sd/d/danieltm/geant5_wp2/retrain
-python3 bench/gpu/native/require_angle.py "$A"
+python3 bench/gpu/native/require_angle.py "$A" "${2:?angle check job}"
 mkdir -p /tmp/g5install
 for t in pgo3 pgo3-mt; do tar xf "$T/build3/$t.tar" -C /tmp/g5install; done
 nvidia-smi --query-gpu=timestamp,index,utilization.gpu,memory.used --format=csv,noheader,nounits -l 1 > "$O/gpu.csv" &
