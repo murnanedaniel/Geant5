@@ -75,6 +75,12 @@ def collect(root, dest, job, audit):
             assert row['run'] == 1032 + 2*rank and row['engine'] == engine
             assert not row['failures'] and row['readout']['events'] == clock['events']//4
             assert row['readout']['parents'] == row['readout']['daughters']
+            if (source/'policy').is_file() and (source/'policy').read_text().strip()=='receipts':
+                assert row[engine+'_identical']==128
+                if engine=='native':
+                    assert row['receipts']['events']==128
+                    assert row['receipts']['retained']==job.endswith('-keep')
+                    assert row['receipts']['bytes']==row['matched']*104
             if gang.exists() or forest:
                 assert row[engine + '_identical'] == 128
             if (source/'target').is_file() and (source/'target').read_text().strip()=='local':

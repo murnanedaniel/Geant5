@@ -15,7 +15,7 @@ JOBS = {
     'retire_extracts', 'capacity', 'refill_scale', 'check_reader', 'collect_bank', 'connection', 'coupled', 'photon_link', 'coupled_check', 'delivery512',
     'draws', 'extended', 'file_stream', 'long_series', 'gang_data', 'gang', 'hardware_series', 'identical', 'live_schedule', 'long', 'long_check',
     'pgo', 'pgo_train', 'long_compare', 'plates', 'primary', 'draw_probe', 'raw_fields', 'readers', 'search', 'search_check',
-    'full_files', 'full_files_check', 'concurrency', 'forest', 'series_check', 'feedback', 'precision_chain', 'lane_series', 'search_series', 'variance', 'services', 'setup_series', 'whole_audit', 'whole_cpu', 'whole_gpu', 'workers', 'whole_series',
+    'receipt_pair', 'full_files', 'full_files_check', 'concurrency', 'forest', 'series_check', 'feedback', 'precision_chain', 'lane_series', 'search_series', 'variance', 'services', 'setup_series', 'whole_audit', 'whole_cpu', 'whole_gpu', 'workers', 'whole_series',
 }
 SUFFIXES = {'.sh', '.py', '.sbatch', '.env'}
 FILES = ['bench/telemetry/count_engine.cpp', 'bench/bench.py', 'bench/window/production_check.py', 'bench/gpu/random.hh', 'bench/gpu/ceiling/tables.h', 'bench/gpu/ceiling/physics.cuh', 'bench/gpu/native', 'bench/gpu/shower', 'bench/gpu/exact',

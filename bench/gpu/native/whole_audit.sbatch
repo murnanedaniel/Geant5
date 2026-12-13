@@ -35,7 +35,20 @@ if [[ -n ${3:-} ]]; then
     if [[ $mode != default ]]; then
       sha256sum -c "$original/device.sha256"
       sha256sum -c "$root/device.sha256"
-      if [[ $mode == ordinary && $writers == 0 ]]; then
+      if [[ $(cat "$root/policy") == receipts ]]; then
+        test "$mode $writers" = 'shared 0'
+        python3 -B - "$original" "$root" <<'PYTHON' > "$O/setup.json"
+import json, sys
+from pathlib import Path
+sys.path.insert(0,'bench/gpu/native')
+from setup_check import inspect
+from stageout_check import read
+control, trial=map(Path,sys.argv[1:])
+work, data=inspect(trial,'shared',0)
+assert work == [read(control,i)[:3] for i in range(4)]
+print(json.dumps(data,indent=2))
+PYTHON
+      elif [[ $mode == ordinary && $writers == 0 ]]; then
         python3 -B - "$original" "$root" <<'PYTHON' > "$O/setup.json"
 from pathlib import Path
 import json, sys
@@ -52,7 +65,7 @@ PYTHON
       fi
     fi
   fi
-  if [[ -f "$root/policy" && $(cat "$root/policy") == pgo ]]; then
+  if [[ -f "$root/policy" && $(cat "$root/policy") =~ ^(pgo|receipts)$ ]]; then
     sha256sum -c "$root/device.sha256"
     sha256sum -c "$original/device.sha256"
   elif [[ ! -f "$root/forest" && -f "$root/policy" && $(cat "$root/policy") != fixed ]]; then
@@ -81,7 +94,7 @@ for engine in "${engines[@]}"; do
     mkdir -p "$worker"
     ln -s "$root/$engine/w00$rank/edm4hep.root" "$worker/edm4hep.root"
     ln -s "$root/$engine/w$rank.log" "$worker/log.txt"
-    if [[ $engine == native && ${#extra[@]} != 0 ]]; then
+    if [[ $engine == native && ${#extra[@]} != 0 && $1 != *-digest ]]; then
       (
         test -e "$original/$engine/w00$rank/contributions-0.bin" || exit 1
         for file in "$original/$engine/w00$rank"/contributions-*.bin; do

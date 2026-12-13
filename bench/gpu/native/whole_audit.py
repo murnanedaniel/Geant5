@@ -50,7 +50,8 @@ def audit(root, stage, rank, engine, reference, previous=None):
         assert len(digest['collections']) == original['collections'] == 37 and not digest['duplicate_entries']
         result['different'] = [e for e, row in digest['events'].items() if row != original['events'][e]]
         assert len(digest['events']) == per
-    if engine == 'external' and any((root / f).exists() for f in ('gang','forest')):
+    receipts = (root / 'policy').is_file() and (root / 'policy').read_text().strip()=='receipts'
+    if engine == 'external' and (receipts or any((root / f).exists() for f in ('gang','forest'))):
         assert previous is not None and previous.name == 'p3-whole-63119977'
         assert per == 128
         baseline = previous / engine / f'w00{rank}' / 'edm4hep.root'
@@ -67,14 +68,22 @@ def audit(root, stage, rank, engine, reference, previous=None):
         result['external_identical'] = per
     if engine == 'native':
         inspect = read_all if complete else read
-        hits = inspect(folder, bank=dict(events=per, seed=run, log=root / engine / f'w{rank}.log'))
+        bank=dict(events=per, seed=run, log=root / engine / f'w{rank}.log')
+        if receipts:
+            from receipt_check import resolve
+            assert not complete and per==128
+            result['receipts']=resolve(root,previous,rank)
+            hits = read(previous / engine / f'w00{rank}', clean=path, bank=bank)
+            assert hits['contributions']*104==result['receipts']['bytes']
+        else:
+            hits = inspect(folder, bank=bank)
         assert not any(v for k, v in hits.items() if k not in ('contributions', 'events'))
         result['matched'] = hits['contributions']
         if previous is not None and not complete:
             prior = previous / engine / f'w00{rank}'
             policy = (root / 'policy').read_text().strip() if (root / 'policy').exists() else 'fixed'
             setup = (root / 'setup').read_text().strip() if (root / 'setup').exists() else ''
-            if policy in ('direct', 'recover', 'sooner', 'pgo', 'forest', 'forestcheck') or setup == 'ordinary 0':
+            if policy in ('direct', 'recover', 'sooner', 'pgo', 'forest', 'forestcheck', 'receipts') or setup == 'ordinary 0':
                 a, b = [(d / 'device.sha256').read_text().splitlines() for d in (root, previous)]
                 assert len(a) == len(b) == 3 and a[0] == b[0]
                 assert a[1].split()[0] == b[1].split()[0]
