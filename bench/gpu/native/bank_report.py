@@ -15,7 +15,12 @@ def read(file):
 def copy(file, dest):
     assert 0 < file.stat().st_size <= 1000000
     dest.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(file, dest / file.name)
+    target = dest / file.name
+    if target.exists():
+        if target.read_bytes() != file.read_bytes():
+            raise ValueError("different archived evidence: " + str(target))
+        return
+    shutil.copyfile(file, target)
 
 
 def rows(root, dest, job, audit):

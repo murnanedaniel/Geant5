@@ -1,0 +1,23 @@
+{
+  "mode": "single",
+  "order": [
+    "native",
+    "external"
+  ],
+  "native": {
+    "total_s": 114.761335286,
+    "loop_s": 54.73041699999885,
+    "staging_s": 0.009145979,
+    "before_first_s": 47.09976189699955,
+    "after_last_s": 5.204705326992553,
+    "outside_worker_s": 7.726451062009048
+  },
+  "external": {
+    "total_s": 104.43265684500001,
+    "loop_s": 51.199986999999965,
+    "staging_s": 0.011474592,
+    "before_first_s": 44.87135893199593,
+    "after_last_s": 2.7911442490003537,
+    "outside_worker_s": 5.570166664003764
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "mode": "original",
+  "order": [
+    "external",
+    "native"
+  ],
+  "external": {
+    "total_s": 102.034999137,
+    "loop_s": 50.16647000001103,
+    "staging_s": 0.010365521
+  },
+  "native": {
+    "total_s": 121.50055867200001,
+    "loop_s": 65.67482200000086,
+    "staging_s": 0.014211402000000001
+  }
+}
