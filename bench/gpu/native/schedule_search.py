@@ -31,7 +31,11 @@ def read_batch(root,simulation,analysis):
     first,build,policy=members[0].split(':')
     assert policy=='e0'
     control=folder/first
-    baseline=json.loads((control/'times.json').read_text())
+    clock=control/'times.json'
+    if str(simulation)=='63113473':
+        assert int((control/'exit_code').read_text())==2 and not clock.exists()
+        clock=checks/'recovered.json'
+    baseline=json.loads(clock.read_text())
     ref=baseline['native']['ms_per_event']
     external=baseline['external']['ms_per_event']
     results=[]

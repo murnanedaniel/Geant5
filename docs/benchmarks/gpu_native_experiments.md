@@ -3562,3 +3562,19 @@ was packet playback at 12.15%. Do not add stack shares to
 instruction shares or treat active driver time as GPU time.
 The manifest `p3-fold-63113600/large.sha256` has SHA256
 `eefab6af89477f3e8889c0a899990d5e4bfd056d03433fddf7378cfbc6f0951f`.
+
+## Recovering the first scheduling control
+
+The parent command of job 63113473 exited at a shell parse
+error after all native and Celeritas workers had written successful
+end markers. I changed the shared launcher as the job ran.
+The original failure remains recorded. A separate CPU job will
+check all eight end markers, configuration, event keys, worker
+counts and file comparisons before deriving the parent clock from
+the existing benchmark counters. No rerun is combined with those
+times. New batches take a private snapshot of the launcher.
+
+Job 63113068 also lost one case to this edit before startup
+and another to an interrupted filesystem operation. Neither
+can be recovered as a measurement. Repeat the combinations
+using the same forecasts after verifying the shadow map.
