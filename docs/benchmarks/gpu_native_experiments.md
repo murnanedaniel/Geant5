@@ -5489,8 +5489,8 @@ verified roots, flight checks and complete output comparisons
 on all 32 groups. Reject a capacity error. Compare against
 the smaller configuration separately. I expect denser work
 to help on short waves but to increase the final transfer.
-I predict 9.28 to 9.57 ms per event in one fresh pass and
-9.12 to 9.41 in four continuous passes.
+I predict 9.28 to 9.57 ms per event in one fresh pass.
+For four continuous passes I expect 9.12 to 9.41 ms.
 
 ## Two stable sorts for contribution order
 
@@ -5559,9 +5559,9 @@ complete event and the native auxiliary records. Recheck
 project storage and inode headroom before submitting and
 again on the node.
 
-I expect 105 to 124 ms through exit for native and 100 to
-115 ms for regional Celeritas. A saving from processing
-more events per launch says nothing about per-step cost.
+For native I expect 105 to 124 ms per event through exit.
+For regional Celeritas I expect 100 to 115 ms. Report the
+startup cost separately to distinguish it from step cost.
 Require all file, parentage, raw and event-key checks for
 all 5,120 events. Check the native prefix of each file
 against job 63118673 in all 37 collections and raw files.
