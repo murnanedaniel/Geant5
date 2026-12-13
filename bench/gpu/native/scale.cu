@@ -79,6 +79,10 @@ struct Runner {
     d.depth=d.tail=1;
     exec[0]=graph(d,stream);
     d.tail=4;
+#ifdef G5_DENSE
+    d.dense=std::stoi(std::getenv("G5_DENSE_BLOCKS"));
+    require(d.dense==0 || d.dense==2 || d.dense==3,"block setting");
+#endif
 #ifdef G5_OFFSET
     d.threshold=std::getenv("G5_QUEUE_LIMIT") ? std::stoi(std::getenv("G5_QUEUE_LIMIT")) : 524288;
     require(d.threshold==262144 || d.threshold==524288,"queue limit");

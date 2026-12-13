@@ -107,6 +107,9 @@ struct Device {
 #endif
 #ifdef G5_STAGE
   bool planes;
+#ifdef G5_DENSE
+  int dense;
+#endif
 #ifdef G5_APPEND
   bool append;
 #endif
@@ -437,10 +440,16 @@ __global__ void boundaries(Device d) {
   }
 }
 #endif
+#ifdef G5_DENSE
+#include "dense.inc"
+#endif
 template<int Band=-1> __global__ void charges(Device d) {
   int j=d.c->iteration&1;
   if (d.c->failed) return;
   int first=0,last=d.c->n[j].charged;
+#ifdef G5_DENSE
+  if (d.dense && last>=8192) return;
+#endif
 #ifdef G5_REGROUP
   if (d.split) {
     if constexpr (Band==-2) last=d.start[512];
@@ -616,6 +625,13 @@ inline cudaGraphExec_t graph(Device d,cudaStream_t stream) {
   scatter<<<d.mode==5 ? 128 : 512,128,0,stream>>>(d);
 #ifdef G5_STAGE
   if (d.boundaries) boundaries<<<768,128,0,stream>>>(d);
+#ifdef G5_DENSE
+  if (d.dense) {
+    require(d.boundaries && !d.split && d.depth==1,"dense controls");
+    if (d.dense==2) denseCharges<2><<<768,128,0,stream>>>(d);
+    else denseCharges<3><<<768,128,0,stream>>>(d);
+  }
+#endif
 #endif
 #ifdef G5_REGROUP
   if (d.split) {
