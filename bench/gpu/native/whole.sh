@@ -29,14 +29,18 @@ if [[ $scope == early ]]; then
 fi
 echo "$scope" > "$O/scope"
 policy=${8:-fixed}
-[[ $policy == pgo || $policy == fixed || $policy == direct || $policy == recover || $policy == sooner ]]
+[[ $policy == forest || $policy == forestcheck || $policy == pgo || $policy == fixed || $policy == direct || $policy == recover || $policy == sooner ]]
 echo "$policy" > "$O/policy"
 setup=${9:-default}
 writers=${10:-0}
 [[ $setup == default || $setup == ordinary || $setup == shadow || $setup == shared ]]
 [[ $writers =~ ^(0|1|2|4)$ ]]
 echo "$setup $writers" > "$O/setup"
-if [[ $setup != default ]]; then [[ $policy == fixed && $startup == normal ]] || exit 1; fi
+case "$policy" in
+  forest) [[ $setup == shared && $4 == *-forest && $writers == 0 ]] || exit 1 ;;
+  forestcheck) [[ $setup == shadow && $4 == *-forestcheck && $writers == 0 ]] || exit 1 ;;
+  *) if [[ $setup != default ]]; then [[ $policy == fixed && $startup == normal ]] || exit 1; fi ;;
+esac
 if [[ $target == local ]]; then
   [[ $per == 128 ]] || exit 1
   local_dir=$(mktemp -d /tmp/g5-event-output.XXXXXXXX)

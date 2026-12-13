@@ -25,7 +25,12 @@ if [[ -n ${3:-} ]]; then
   original=$A/p3-whole-$3
   extra=("$original")
   cmp "$root/common.sha256" "$original/common.sha256"
-  if [[ -f "$root/setup" ]]; then
+  if [[ -f "$root/forest" ]]; then
+    sha256sum -c --quiet "$root/device.sha256"
+    sha256sum -c --quiet "$root/early.sha256"
+    sha256sum -c --quiet "$original/device.sha256"
+    python3 -B bench/gpu/native/forest_check.py "$original" "$root" > "$O/forest.json"
+  elif [[ -f "$root/setup" ]]; then
     read -r mode writers < "$root/setup"
     if [[ $mode != default ]]; then
       sha256sum -c "$original/device.sha256"
@@ -50,7 +55,7 @@ PYTHON
   if [[ -f "$root/policy" && $(cat "$root/policy") == pgo ]]; then
     sha256sum -c "$root/device.sha256"
     sha256sum -c "$original/device.sha256"
-  elif [[ -f "$root/policy" && $(cat "$root/policy") != fixed ]]; then
+  elif [[ ! -f "$root/forest" && -f "$root/policy" && $(cat "$root/policy") != fixed ]]; then
     sha256sum -c "$root/device.sha256"
     sha256sum -c "$original/device.sha256"
     case "$(cat "$root/policy")" in

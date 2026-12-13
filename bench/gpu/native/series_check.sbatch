@@ -14,6 +14,7 @@ cd "$A/native"
 [[ $1 =~ ^[0-9]+$ ]]
 case "$2" in
   workers) labels=(w24 w16 w32) ;;
+  forest) labels=(normal proof tree concurrent) ;;
   launch) labels=(original single warm staged) ;;
   *) exit 1 ;;
 esac
