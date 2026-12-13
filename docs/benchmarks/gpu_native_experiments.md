@@ -5064,3 +5064,17 @@ in either arm without losing the other arm's evidence.
 The SHA256 of `Geant5_work/gpu/astra/evolve/launch1.json`
 after job 63119371 is
 `9bf4c0db197aea33dfefa8dc982d09a72997edc5214ed7a384b63a7c178faa04`.
+
+## Regional comparisons on one node
+
+Combine the worker sweep and launch tests in one regular
+allocation. Keep the original predictions and each clock
+definition. The two ordinary runs with 32 workers per card
+use opposite launch orders. Each trial needs its own
+readout audit. Exclude a failed arm without discarding
+successful independent trials. Compare each engine against
+its own files from job 63119977. The launch tests require
+complete identity in both engines. In the worker sweep
+require exact native identity and the usual Celeritas
+configuration and file checks, since the number of workers
+can affect device scheduling.
