@@ -2,36 +2,55 @@
 
 ## Decision
 
-The native engine has not passed the physics gate or met the
-9.3 ms target. Job 63108548 used 128 distinct golden ttbar PU0 events.
-With 16 threads per card it took **154.46 ms per event** in
-the faster native reader and **88.62 ms** in Celeritas. The
-[outputs differ](#event-output-and-celeritas).
+The engine is over budget and has no physics pass. Job 63109128
+compared the new GPU engine with Celeritas on 128 distinct golden
+ttbar PU0 events. The full DD4hep event loop took **183.45 ms per
+event native** and **91.58 ms with Celeritas**. The two engines
+ran on the same four A100s and read the same recorded inputs.
+[Their output differs](#event-output-and-celeritas).
 
-For delivery to host memory alone, the control in job 63108936
-took **13.32 ms** for one pass and **11.09 ms** per event over
-five passes through those inputs. These times include birth,
-end, hit and return records. They exclude initial grouping and
-Geant4 processing of the returns.
+On the same bank, job 63109131 measured **10.94 ms per event**
+through host delivery with compact records. The clock covers five
+passes. A single pass took 12.24 ms per event. Both exceed 9.3 ms
+before decoding or Geant4 processing of the returned tracks.
 
-These measurements precede a [correction to the electron cut](gpu_native_experiments.md#testing-the-electron-cut-at-birth).
+The current version uses [Geant4 range curves](gpu_native_experiments.md#testing-the-electron-cut-at-birth).
 Job 63108925 identified a GPU daughter that the official stack
-rejected in the attempted test of job 63108307. No result from
-that sample counts as validation. The new candidate uses Geant4
-range curves and needs a separate physics decision.
+rejected in job 63108307. The correction passed the regression in
+job 63109079. The independent comparison uses different events.
 
 | Step B requirement | Finding | Job |
 | :--- | :--- | ---: |
-| Workload | Failed. Only 24 of 38 comparisons were within 20%. | 63107353 |
+| Workload | Failed. In the earlier screen only 24 of 38 comparisons were within 20%. | 63107353 |
 | Geometry and returns | Real ODD placement tree. Exits, re-entries, recoil and nuclear requests are explicit. | 63107348 |
-| Output | All 28,196,743 device contributions in the development sample matched the saved output. | 63107353 |
+| Output | Matched 26,176,787 native contributions to the comparison files. | 63109231 |
 | Physics | No pass in the first independent test. | 63104136 |
-| Cost | Above the allowance on distinct events before resolving returns. | 63108094 |
+| Cost | Above the allowance on distinct events before resolving returns. | 63109131 |
 
 The [experiment log](gpu_native_experiments.md) contains predictions,
 controls, and the complete [workload comparison](gpu_native_experiments.md#direct-hit-and-workload-results).
 The [step B requirements](gpu_step_ceiling.md#b-complete-showers)
 also include the [physics gate](physics_gate.md).
+
+## Delivery with the corrected range
+
+Job 63109131 repeated each measurement five times after warm-up.
+The rows show medians. Both layouts include birth, ancestry, end
+and return records. The last column omits hit scoring and delivery.
+
+| Four A100s, job 63109131 | One pass (ms/event) | Five passes (ms/event) | Five passes without hits (ms/event) |
+| :--- | ---: | ---: | ---: |
+| Full records | 13.49 | 11.15 | 10.28 |
+| Inherited fields encoded | 12.24 | 10.94 | 10.19 |
+
+The compact format sends a parent index in place of inherited
+fields. Job 63109131 reduced birth and end traffic by 37.22%.
+The five-pass time fell only 1.89%. The graph already overlaps
+the preceding download. The busiest card spent 9.92 ms per event
+in transport in the compact run, scaled by the full event count.
+[Detailed checks](gpu_native_experiments.md#range-corrected-delivery-and-engine-comparison)
+include the reconstruction of all fields before timing. The clock
+excludes input grouping, host decoding and Geant4 continuation.
 
 ## Bank costs before the range correction
 
@@ -162,7 +181,21 @@ The compact route omits only playback of subthreshold daughters
 that finished on the GPU with no sensitive response, daughter,
 late step or return request. They still go through stacking.
 
-### Distinct event set
+### Corrected range on distinct events
+
+Job 63109128 used 16 host threads per card with the same Geant4
+seeds and DD4hep installation. Job 63109231 checked the saved
+counts, truth links and native deposits. Each engine processed
+the entire input bank. Celeritas uses its field map and omits
+Coulomb scattering and the optional photonuclear extension. The
+native loop also writes separate contribution files for auditing.
+
+| Job 63109128 | ms/event | Stored particles | Calorimeter cells | Contributions |
+| :--- | ---: | ---: | ---: | ---: |
+| Native | 183.45 | 503,401 | 3,203,839 | 26,952,362 |
+| Celeritas | 91.58 | 98,865 | 3,079,661 | 26,704,204 |
+
+### Distinct event set before the range correction
 
 Job 63107968 ran both engines on the 128-event bank of job 63107126,
 with four CPU threads per card. Job 63108188 checked the files.

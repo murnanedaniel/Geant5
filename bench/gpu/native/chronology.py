@@ -79,6 +79,8 @@ groups=[
     ('90a29a42','independent range test','63109120 63109122'),
     ('4f8ded3e','transposed charged queue','63109228'),
     ('dd6c9003','range comparison output check','63109231'),
+    ('0a31c2bd','concurrent graphs and validation','63109331'),
+    ('7e9e9e8e','range workload screen','63109404 63109406'),
 ]
 
 def run(*args):

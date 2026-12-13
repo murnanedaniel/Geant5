@@ -2200,3 +2200,44 @@ a paired request on every card, every packet consumed, and
 identical contributions and saved collections for every event.
 Reject the policy on any mismatch. Keep the 16 threads per
 card and original seeds of job 63109128.
+
+## Range-corrected delivery and engine comparison
+
+Job 63109131 used the wire build of job 63109091. That build
+job compiled three standalone programs successfully but failed on
+a separate live plugin. The diagnostic referenced an optional
+packet field. Build 63109118 fixed that plugin for job 63109128.
+
+In job 63109131 both delivery layouts passed all 40 fixed-input
+record checks. They delivered 25,163,807 hit contributions and
+2,223,547 returns per pass. Preflight decoded the compact records
+for each input partition and checked the fields against the full
+copies. This decoding check ran outside the throughput clock.
+The complete bank had 90,861,885 track endings. The 128 events
+were repeated with fixed streams. They supply no additional
+independent physics pairs.
+
+| Job 63109131, five passes with hits | Full | Compact |
+| :--- | ---: | ---: |
+| Birth and end bytes per pass | 26,445,535,856 | 16,601,561,744 |
+| Median delivery (ms/event) | 11.151 | 10.940 |
+| Minimum to maximum (ms/event) | 11.126 to 11.154 | 10.929 to 10.959 |
+| Median busiest-card transport (ms/event) | 9.853 | 9.919 |
+| Median longest upload, transport and sort sum (ms/event) | 10.130 | 10.158 |
+| Maximum measured bank latency (ms) | 1,044.19 | 891.13 |
+| Maximum allocated memory (GB/card) | 23.03 | 29.44 |
+
+Job 63109128 and output audit 63109231 matched 26,176,787 native
+EM contributions by cell, energy, time and multiplicity against
+the saved events. Other tracks can also deposit energy. See the
+[complete event counts](gpu_native.md#corrected-range-on-distinct-events).
+The detector output differs between engines. The native route is
+slower on this test.
+
+The files under `p3-bankread-63109231/` in the Astra directory
+are copied to the small results directory under the job number.
+
+| Manifest in job 63109231 | Contents | SHA256 |
+| :--- | :--- | :--- |
+| `large.sha256` | Comparison ROOT files and native contributions | `fc35d3ea6415439a97d75db6916e105a369453b06864d64d22b850b21923e069` |
+| `development.sha256` | Failed release, diagnosis, regression and binaries | `0e4e97ee511434f294e7c937e7efde57f6d4f233b7abd4bacc09cabca7d15d64` |
