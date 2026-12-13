@@ -987,3 +987,23 @@ difference. I predict the native route will take at least twice
 the Celeritas event-loop time. Verify output counts, elapsed time
 and per-thread assignments. The initial build from job 63104853
 is the fixed native control for this test.
+
+### Reproducibility of the worker comparison
+
+The first event on the first card had 283,236 contributions in
+job 63104857 but 284,604 in job 63104859. The check already fails
+on that event. Both loaded the stock DD4hep from the image.
+The [seeding study](reproducibility.md) shows that wrapper seeds
+alone do not guarantee the same Geant4 stream across worker counts.
+The bank path needs its own check. The full production gate uses
+the patched stack.
+
+I withdrew the pending stock follow-up jobs 63105786 and 63105791.
+Repeat with the production DD4hep seeding patch and Geant4 build
+from job 63104132. Run the original native route on one and four
+threads per GPU, the host-only change on four, and the Celeritas
+control on four. Keep the same node, file order and seeds.
+I predict that the native worker comparison will recover identical
+event records with the patch. Require independent bitwise checks for
+both worker count and host-only optimization. If either fails, report
+the difference and discard the change.

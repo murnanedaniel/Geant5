@@ -3,13 +3,20 @@
 set -eo pipefail
 A=$(realpath ..)
 W=$(realpath "$A/../..")
-O=$A/p3-paired-$SLURM_JOB_ID
+O=$A/p3-paired-$SLURM_JOB_ID${G5_BANK_CASE:+/$G5_BANK_CASE}
 mkdir "$O"
 source bench/jobs/env_perlmutter.sh
 unset G5_PLUGIN_PATH G5_PRELOAD G5_STEERING_ARGS G5_RUN_ENV G5_G4_PREFIX G5_DD4HEP_PREFIX
 export G5_WORK=$W G5_SCRATCH=$O G5_G4DATA_SRC=$W/wp2/cache/g4data.tar
 export G5_EXTRA_MOUNTS=/opt/nvidia/hpc_sdk G5_RUN_ARGS=--gpu
+if [[ -n ${G5_BANK_CASE:-} ]]; then export G5_NO_G4DATA=1; fi
 source bench/jobs/node_setup.sh
+if [[ -n ${G5_BANK_CASE:-} ]]; then
+  export G5_G4DATA=$W/cache/g4data G5_G4_PREFIX=/tmp/g5install/bo-pgo3-g4 G5_DD4HEP_PREFIX=/tmp/g5install/bo-pgo3-dd4hepmt
+  tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
+  export G5_PRELOAD="$(ls "$G5_G4_PREFIX"/lib/libG4*.so | paste -sd:):$tbb"
+  sha256sum "$G5_DD4HEP_PREFIX"/lib/{libDDCore,libDDG4}.so "$G5_G4_PREFIX"/lib/libG4event.so > "$O/stack.sha256"
+fi
 lib=$W/wp5/install
 T=/pscratch/sd/d/danieltm/geant5_wp2/retrain/plugins3/profile
 export G5_MOUNTS="$G5_MOUNTS:$T"
@@ -23,6 +30,7 @@ sha256sum "$src" "$lib/celeritas_gn/lib/libCelerPhysics.so" "$T/libGeant5Bench.s
 nvidia-smi -L
 engines=(external native)
 if [[ ${3:-} == native ]]; then engines=(native); fi
+if [[ ${3:-} == external ]]; then engines=(external); fi
 threads=${4:-1}
 seed=${5:-43101}
 for engine in "${engines[@]}"; do
@@ -53,6 +61,11 @@ for engine in "${engines[@]}"; do
   rc=0
   for pid in "${pids[@]}"; do wait "$pid" || rc=1; done
   ((rc==0)) || exit 1
+  if [[ -n ${G5_BANK_CASE:-} ]]; then
+    for file in "$O/$engine"/w?.log; do
+      grep -qF "G5_LIBS geant4=$G5_G4_PREFIX/lib dd4hep=$G5_DD4HEP_PREFIX/lib" "$file"
+    done
+  fi
 done
 python3 bench/gpu/native/paired.py "$O" "${engines[@]}" > "$O/times.json"
 cat "$O/times.json"
