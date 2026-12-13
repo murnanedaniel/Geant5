@@ -112,7 +112,9 @@ struct FreshBank {
 #elif defined(G5_FRESH_TUNE)
 #include "tune_delivery.inc"
 #endif
-#ifdef G5_EXTENDED
+#ifdef G5_REFILL_BANK
+#include "refill.inc"
+#elif defined(G5_EXTENDED)
 #include "extended.inc"
 #endif
 void runPipe(fs::path root,fs::path input,fs::path atoms) {

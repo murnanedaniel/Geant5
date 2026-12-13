@@ -4708,3 +4708,20 @@ I predict 20% to 40% of crossings require the second path
 and 9.4 to 9.8 ms per event in the fresh pass. The cost of
 extra kernels on short waves may exceed the divergence
 savings. Reject the change on a single different crossing.
+
+## Feed only the next disjoint group
+
+Compare one pass and four consecutive passes on the 1,024
+distinct inputs of job 63119700. Each pass must read and
+regroup every original root. Refill only one group ahead on
+each card. Keep the copy of the previous group in flight
+across pass boundaries. Preserve the same slot assignment,
+barrier before each reuse, contribution checks and complete
+last drain. All timing starts with the raw records in host
+memory. Repetition uses the same random streams, and is
+reported separately from the single-pass clock.
+
+Job 63119219 took 9.735 ms with the original smaller input.
+I predict 9.25 to 9.65 ms per event for a single longer pass
+and 9.1 to 9.5 for the continuous clock. Require every
+verified group's work counts and digest on each repetition.

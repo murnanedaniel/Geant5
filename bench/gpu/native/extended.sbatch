@@ -39,8 +39,12 @@ test "$(grep -c 'columns_verified rank=' log)" = 40
 test "$(grep -c 'photon_kernel mode=2 ' log)" = 8
 test "$(grep 'photon_verified rank=.* mode=2 ' log |cut -d' ' -f2,3 |sort -u|wc -l)" = 40
 test "$(wc -l < rates.csv)" = 13
-test "$(wc -l < stream.csv)" = 481
-if [[ ${3:-base} == fit ]]; then
+if [[ ${3:-base} == refill ]]; then
+  test "$(wc -l < stream.csv)" = 1201
+else
+  test "$(wc -l < stream.csv)" = 481
+fi
+if [[ ${3:-base} == fit || ${3:-base} == refill ]]; then
   test "$(grep -c 'launch_shape program=64 kind=2 .*threads=96 ' log)" = 4
 fi
 python3 -B "$tool" "$O"
