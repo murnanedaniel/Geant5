@@ -409,3 +409,19 @@ record side against the CPU fingerprints. Require the same
 vertex signatures and the same checks for all returned
 deposits. I expect 20% to 30% of tracker hits to match and
 a count dispersion below 330 in the descendant arm.
+
+### Resolve collisions before drawing
+
+In [job 63120606](https://github.com/murnanedaniel/Geant5/blob/87f82777e591b3a8ec9c625a688a61517fdab2db/results/gpu-native-2026-12-13/63120606/draws.json),
+a collision deprived a particle of up to 32 shared draws
+even when both executions had encountered the same conflict.
+Probe up to 31 additional empty positions in the same array
+before falling back to the local stream. Use an odd stride
+derived from the address alone. No other execution can read
+the bitmap or the address. The first draw follows reservation.
+
+I predict fewer than 100 residual collisions across the same
+development events. Expect at least 25% hit agreement and
+count dispersion below 220. Require identical recording,
+checked vertices and local slot ownership. This CPU diagnostic
+is independent of the hybrid timing and qualification.

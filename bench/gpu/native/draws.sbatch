@@ -26,9 +26,11 @@ ref=0386e724d918bc1d826ca4a6bd7339aef66ec5f1
 git archive "$ref" bench/plugin | tar xf - -C "$O/src" --strip-components=2
 printf '\ntarget_sources(Geant5Bench PRIVATE "%s/primary_draws.cpp")\n' "$N" >> "$O/src/CMakeLists.txt"
 flags=""
-if [[ ${1:-} == addressed ]]; then
+if [[ ${1:-} == addressed || ${1:-} == retry ]]; then
   flags="-DG5_BIRTH_SLOTS"
-  echo addressed > "$O/policy"
+  if [[ $1 == retry ]]; then flags+=" -DG5_BIRTH_RETRY"; fi
+  echo "$1" > "$O/policy"
+  (cd "$N" && sha256sum birth_slots.hh primary_draws.cpp) > "$O/source.sha256"
 fi
 build=$(mktemp -d /tmp/g5draw.XXXXXXXX)
 inimage cmake -G Ninja -S "$O/src" -B "$build" -DCMAKE_BUILD_TYPE=Release \

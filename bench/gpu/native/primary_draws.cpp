@@ -162,6 +162,9 @@ struct Shared : CLHEP::HepJamesRandom {
     }
 #endif
 #ifdef G5_BIRTH_SLOTS
+#ifdef G5_BIRTH_RETRY
+    std::printf("G5_RETRY event=%d redirected=%ld\n",event,blocks.redirected);
+#endif
     std::printf("G5_BLOCKS event=%d claimed=%ld collided=%ld\n",event,blocks.taken,blocks.collided);
 #endif
     std::printf("G5_CHILDREN event=%d turns=%d shared=%ld\n",event,childTurns,childDraws);

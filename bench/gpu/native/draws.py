@@ -41,6 +41,12 @@ def validate(folder, reference, arm):
             assert all(0 <= int(x[1]) <= (1 << 19) for x in blocks)
             claimed = sum(int(x[1]) for x in blocks)
             assert child_total <= 32 * claimed
+            if (folder / 'policy').read_text().strip() == 'retry':
+                retry = re.findall(r'G5_RETRY event=(\d+) redirected=(\d+)', log)
+                assert sorted(int(e) for e, _ in retry) == list(range(32))
+                redirects = sum(int(n) for _, n in retry)
+                assert 0 <= redirects <= claimed and (redirects == 0) == (arm == 'parents')
+                print(arm, 'redirects', redirects)
             print(arm, 'descendant draws', child_total, 'blocks', claimed,
                   'collisions', sum(int(x[2]) for x in blocks))
         else:
