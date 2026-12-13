@@ -5305,3 +5305,21 @@ The reuse arm primed the detector mapping on each worker.
 
 The most expensive checking path had the shortest clock.
 This trial does not establish a speed benefit from reuse.
+
+## Evolve the number of photon planes per refill vote
+
+Job 63119937 favored warp refill. Start another population
+from that flight implementation. Use the original grid and
+four planes per vote as parent. Change only thread count,
+grid size and the number of completed planes before lanes
+can take new work. Each program must pass the complete
+flight check, including interrupted flights, and the full
+group preflight. Require identical event assignments and
+all receipt counts. Keep the work and output checks
+inside the scoring criterion.
+
+I predict that two planes per vote with one resident
+wave will save 0.5% to 2% on the 512-event fresh pass.
+Use the median of five trials following a warmup. The
+continuous four-pass clock is secondary. Recheck a winner
+on the longer bank before applying it to that workload.

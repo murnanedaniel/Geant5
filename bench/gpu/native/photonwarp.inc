@@ -15,6 +15,9 @@ static_assert(sizeof(Slab)==64);
 struct GeometryView {
   const Slab* faces;
   const Transform* frames;
+#ifdef G5_LANE_SEARCH
+  int cadence=4;
+#endif
 };
 struct Audit {
   U64 checked;
@@ -170,10 +173,14 @@ __global__ void direct(Device d,GeometryView view) {
         next+=__popc(vacant);
       }
       if (live) {
-        // Amortize the refill vote over four exact planes. No state is
-        // written to global memory until the full direct pass completes.
+        // Amortize each refill vote over a fixed number of exact planes.
+#ifdef G5_LANE_SEARCH
+        const int quota=view.cadence;
+#else
+        constexpr int quota=4;
+#endif
 #pragma unroll 1
-        for (int k=0;k<4;++k) {
+        for (int k=0;k<quota;++k) {
           if (!w.advance(d.db,view)) {
             enqueue(d.flights,index,w.s);
             live=false;
@@ -330,11 +337,40 @@ void install(cudaGraph_t body,Device d,Plan p,size_t cacheBytes) {
   params.kernelParams=args;
   params.blockDim=dim3(128);
   params.gridDim=dim3(p.mode==1 ? 768 : 432);
+#ifdef G5_LANE_SEARCH
+  const char* setting=std::getenv("G5_LANE_PROGRAM");
+  require(setting && p.mode==2,"expected a warp refill program");
+  const int code=std::stoi(setting);
+  require(code>=0 && code<64,"invalid lane program");
+  const int steps[]={4,2,1,8},width[]={128,96,64,160};
+  p.view.cadence=steps[code&3];
+  const int threads=width[(code>>2)&3];
+  int device,active=0;
+  check(cudaGetDevice(&device));
+  cudaDeviceProp prop{};
+  check(cudaGetDeviceProperties(&prop,device));
+  check(cudaOccupancyMaxActiveBlocksPerMultiprocessor(&active,direct<true>,threads,0));
+  require(threads%32==0 && active>0 && prop.warpSize==32,"unsupported refill launch");
+  const int blocks[]={432,active*prop.multiProcessorCount,
+                      2*active*prop.multiProcessorCount,2*prop.multiProcessorCount};
+  params.blockDim=dim3(threads);
+  params.gridDim=dim3(blocks[code>>4]);
+  require(params.gridDim.x*params.blockDim.x<slots,"photon launch extent");
+  std::printf("lane_program code=%d threads=%d blocks=%u active=%d period=%d\n",
+              code,threads,params.gridDim.x,active,p.view.cadence);
+#endif
   check(cudaGraphKernelNodeSetParams(first,&params));
   cudaKernelNodeParams actual{};
   check(cudaGraphKernelNodeGetParams(first,&actual));
-  require(actual.func==params.func && actual.gridDim.x==params.gridDim.x && actual.blockDim.x==128,
+  require(actual.func==params.func && actual.gridDim.x==params.gridDim.x && actual.blockDim.x==params.blockDim.x,
           "photon warp kernel replacement");
+#ifdef G5_LANE_SEARCH
+  GeometryView stored;
+  require(actual.kernelParams && actual.kernelParams[1],"missing photon kernel view");
+  std::memcpy(&stored,actual.kernelParams[1],sizeof stored);
+  require(stored.faces==p.view.faces && stored.frames==p.view.frames &&
+          stored.cadence==p.view.cadence,"wrong photon refill interval");
+#endif
   if (cacheBytes) {
     cudaKernelNodeAttrValue attr{};
     auto& window=attr.accessPolicyWindow;
