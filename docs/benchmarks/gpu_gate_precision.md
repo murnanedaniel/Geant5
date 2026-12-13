@@ -765,3 +765,35 @@ one changed fit each account for over half the relative
 q/p bias variance. A different result would suggest
 targeting particle correspondence or matching instead.
 These data cannot change the gate decision.
+
+### One-sided matches contributed most after coupling
+
+[Job 63125488](https://github.com/murnanedaniel/Geant5/blob/c52cc0db41221828f57db03341d47233d922ba16/results/gpu-native-2026-12-13/63125488/decomposition.csv)
+verified the table hashes, matched counts, residual sums,
+shifts and standard errors against job 63124265. The
+components summed to the full paired influence in every
+event for both quantities in all four arms. Each entry
+below is the component's covariance with the total divided
+by total variance, expressed as a percentage.
+
+| Matching category in job 63125488 | Ordinary bias | Placebo bias | Shared first flight bias | Shared first flight absolute error |
+| :--- | ---: | ---: | ---: | ---: |
+| Present on both sides, only one side matched | 15.07 | 59.69 | 60.38 | 54.42 |
+| One match on each side, different fitted q/p | 8.36 | 30.92 | 30.71 | 45.82 |
+| Charged state absent on one side | 76.56 | 9.40 | 8.92 | −0.20 |
+| More than one possible match | 0.01 | −0.01 | −0.01 | −0.04 |
+| One match on each side, identical fitted q/p | 0 | 0 | 0 | 0 |
+
+In the active arm, 1,963 states matched a track on both
+sides with different fitted q/p. Among states present on
+both sides, 42 had a match only on CPU and 37 only on the
+candidate. This smaller category accounted for more bias
+variance than the changed fits. My prediction was wrong.
+
+These fractions describe the 32 development events.
+Negative values reflect covariance between components.
+The partition cannot tell whether a particular difference
+started in transport, digitization or reconstruction. The
+next useful check is to trace the one-sided matches back
+through tracker hits and digitizer seeds. Dropping those
+tracks would change the gate and is excluded.
