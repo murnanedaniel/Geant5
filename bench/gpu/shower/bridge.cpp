@@ -45,6 +45,9 @@
 #include <set>
 #include <string>
 #include <unordered_map>
+#ifdef G5_TEAM
+#include <mutex>
+#endif
 
 #ifdef G5_GRAPH
 #include "../native/history.hh"
@@ -94,6 +97,10 @@ struct Summary {
 
   void save() {
     if (event<0) return;
+#ifdef G5_TEAM
+    static std::mutex log;
+    std::lock_guard<std::mutex> guard(log);
+#endif
 #ifdef G5_AUDIT
 #ifdef G5_READBACK
     std::printf("G5_MATCHED event=%d hits=%ld\n",event,matchedHits);

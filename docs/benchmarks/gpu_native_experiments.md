@@ -1490,3 +1490,29 @@ least 50 ms of overlap per pair of adjacent banks, and below
 9.3 ms per event on four GPUs for the repeated input with scoring
 and transfers. Repeat with complete birth records and on the
 128 distinct generator events. Recheck all output and ancestry.
+
+## Parallel production check
+
+Job 63107416 found all 96 events identical in each native comparison
+with the production seeding patch in job 63107414. This includes
+moving from one to four workers, sharing GPU workspaces and moving
+from four to sixteen workers. The comparison includes every stored
+collection except the event time stamp, plus a byte comparison of
+the original contribution files.
+
+Before considering more workers for the full event gate, test the
+same 128 development events as job 63107348. Keep the direct
+GPU hit checks. Compare a four-thread version sharing one enlarged
+workspace per card against the serial version, with the empty
+callbacks omitted as planned for production. Require identical
+particles, hits, links and raw contributions. Check that the
+multithreaded output can be reordered by the original HepMC
+event numbers without losing or duplicating any event.
+
+I predict a full development loop below 1.0 s per event across
+the four cards. If it passes the identity test and the measured
+time leaves enough margin for a 30 minute allocation, use this
+layout in GPU debug if the longer serial job is still pending.
+Keep exactly the reserved 1,024 inputs and Geant4 seeds. Run the
+production sample once only. The independent acceptance rule is
+unchanged.

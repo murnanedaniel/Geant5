@@ -1,10 +1,12 @@
 // The device pointer arrays and CUDA streams belong to one process.
 // Host responses must outlive the lease, through consumption by DD4hep.
-#if !defined(G5_INDEX) || defined(G5_AUDIT) || defined(G5_READBACK)
+#if !defined(G5_INDEX)
 #error "The lease must transfer ownership of every host response array"
 #endif
 struct Pool {
-#ifdef G5_BIG_STREAM
+#ifdef G5_TEAM
+  std::array<Service,1> slot;
+#elif defined(G5_BIG_STREAM)
   std::array<Service,2> slot;
 #else
   std::array<Service,4> slot;
@@ -44,7 +46,19 @@ struct Client {
   std::vector<Packet> steps;
   std::vector<Birth> births;
   std::vector<int> heads;
+#ifdef G5_AUDIT
+  std::vector<int> population;
+#endif
+#ifdef G5_READBACK
+  std::vector<Contribution> scored;
+#endif
   void exchange(Service& worker) {
+#ifdef G5_AUDIT
+    population.swap(worker.population);
+#endif
+#ifdef G5_READBACK
+    scored.swap(worker.scored);
+#endif
     steps.swap(worker.steps);
     births.swap(worker.births);
     heads.swap(worker.heads);
@@ -64,6 +78,12 @@ struct Client {
     exchange(worker);
     pool.giveBack(id);
     require(r.steps==steps.data() && r.births==births.data() && r.heads==heads.data(),"lost worker ownership");
+#ifdef G5_AUDIT
+    require(r.population==population.data(),"lost occupancy records");
+#endif
+#ifdef G5_READBACK
+    require(r.scored==scored.data(),"lost contributions");
+#endif
     r.wall=ms(arrival);
   }
 };
