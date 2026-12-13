@@ -106,6 +106,9 @@ int processSlot(int id) {
 }
 #endif
 struct Summary {
+#ifdef G5_INTERIOR
+  long interior{};
+#endif
   int event=-1;
   double dispatchMs{},captureMs{},smallKernel{};
 #ifdef G5_READBACK
@@ -176,6 +179,9 @@ struct Summary {
         ++cells;
       }
     }
+#ifdef G5_INTERIOR
+    std::printf("G5_INTERIOR event=%d known=%ld\n",event,interior);
+#endif
     std::printf("G5_LIVE event=%d roots=%ld reentries=%ld exits=%ld ends=%ld late=%ld fallback=%ld "
                 "nuclear=%ld vacancies=%ld launches=%ld peak=%ld charged=%ld photons=%ld planes=%ld "
                 "secondary=%ld dropped=%ld sensitive=%ld contributions=%ld kernel_ms=%.9g exchange_ms=%.9g "
@@ -227,6 +233,15 @@ struct Worker {
   std::unordered_map<G4Track*,HistoryStart> child;
 #endif
   int remaining=0;
+#ifdef G5_INTERIOR
+  bool verifyBirth=std::getenv("G5_VERIFY_BIRTH")!=nullptr;
+  struct BirthCheck {
+    G4Track* track{};
+    int id=-1;
+    G4ThreeVector pos,dir;
+    double energy{};
+  } birth;
+#endif
 #ifdef G5_READBACK
   std::vector<unsigned char> read;
   int unread=0;
@@ -248,6 +263,9 @@ struct Worker {
 #endif
 #ifdef G5_READBACK
     if (unread) fail("unmatched GPU contributions");
+#endif
+#ifdef G5_INTERIOR
+    if (birth.track) fail("unverified Geant4 birth");
 #endif
     if (remaining || !child.empty()) fail("unsettled device records");
 #if defined(G5_STACK_TRACE) && defined(G5_AUDIT)
@@ -521,13 +539,23 @@ Particle particle(G4Track* t,const G4VTouchable& location,bool boundary) {
 }
 }
 
+#ifdef G5_INTERIOR
+#include "../native/interior.inc"
+#endif
 #ifdef G5_FAST_HOST
 bool completedBeforeNavigation(G4Track* t) {
   if (!worker || !worker->ready() || !em(*t)) return false;
   auto& w=*worker;
   auto found=w.child.find(t);
-  if (found==w.child.end() || found->second.head!=-2) return false;
+  if (found==w.child.end()) return false;
   w.event();
+  if (found->second.head!=-2) {
+#ifdef G5_INTERIOR
+    return found->second.head>=0 && interior(w,t,found->second.born);
+#else
+    return false;
+#endif
+  }
 #ifdef G5_FAST_LEAVES
   // event() fails on a changed event with outstanding histories.
   w.child.erase(found);
@@ -542,6 +570,9 @@ bool accept(G4Track* t) {
   auto& w=*worker;
   w.event();
 #ifdef G5_GRAPH
+#ifdef G5_INTERIOR
+  if (w.verifyBirth) checkBirth(w,t);
+#endif
   if (consume(w,t)) return true;
 #endif
   int id=t->GetTrackID();

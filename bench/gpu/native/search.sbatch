@@ -43,6 +43,7 @@ for record in "$@"; do
   unset G5_LIVE_TUNING
   case "$option" in
     default) ;;
+    verify) export G5_LIVE_TUNING="G5_VERIFY_BIRTH=1" ;;
     pair) export G5_LIVE_TUNING="G5_JOIN_LIVE=1" ;;
     async) export G5_LIVE_TUNING="G5_ASYNC_SERVICE=1 G5_ASYNC_LOG=1" ;;
     *) exit 2 ;;

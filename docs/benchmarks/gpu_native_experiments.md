@@ -3249,3 +3249,21 @@ original maps. Combine separately with the flat child table and
 streaming reader, and require the same event IDs, work counters,
 collections and contribution bytes as in the earlier search.
 No speed selection is valid before the shadow comparison.
+
+## Checking the initial location of a simulated daughter
+
+Track creation gives the daughter its parent's touchable. The GPU
+has already transported that daughter from its birth placement.
+For a new moving daughter in a convex leaf, require the very same
+touchable object and a margin greater than 10 nm on every face.
+Keep the general path at a surface, for tracks at rest and on
+any uncertainty. Before using the faster path, run the same
+predicate and compare the predicted position, direction, energy,
+volume, status and touchable placements against Geant4's actual
+initialization. Reject on any mismatch.
+
+I predict more than half the nonempty daughter histories qualify
+and at least 5% lower live wall time than streaming playback
+alone. Verify eligible counts between checked and fast modes.
+Require identical process and draw counts, every contribution byte
+and every output field before accepting a timing.

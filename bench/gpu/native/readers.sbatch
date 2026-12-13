@@ -22,6 +22,10 @@ for kind in "$@"; do
     export G5_LINK_LABEL=$kind G5_DEVICE_JOB=63109495-range_wide_service
     export G5_HOST_FLAGS="-DG5_GRAPH -DG5_INDEX -DG5_EMPTY -DG5_STREAM -DG5_FAST_HOST -DG5_STACK_TRACE"
     case "$kind" in
+      interior|interiorall|interiorasync)
+        G5_HOST_FLAGS+=" -DG5_STREAM_PLAY -DG5_INTERIOR"
+        if [[ $kind != interior ]]; then G5_HOST_FLAGS+=" -DG5_DENSE_IDS -DG5_FAST_LEAVES"; fi
+        if [[ $kind == interiorasync ]]; then G5_DEVICE_JOB=63112636; fi ;;
       ids|checkids|idsalone|idsasync)
         G5_HOST_FLAGS+=" -DG5_DENSE_IDS"
         if [[ $kind != idsalone ]]; then G5_HOST_FLAGS+=" -DG5_STREAM_PLAY -DG5_FAST_LEAVES"; fi
