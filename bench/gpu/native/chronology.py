@@ -43,7 +43,8 @@ groups=[
     ('e35428b5','interrupted packet and power projection','63105524'),
     ('3c968948','overlapping transfer pipeline','63105972'),
     ('989c2236','worker comparison on production software','63106033 63106053'),
-    ('cca3d5ec','tungsten development uncertainty','63106155'),
+    ('cca3d5ec','tungsten development uncertainty','63106155 63106195 63106267'),
+    ('fd40999d','direct contribution readback','63106338 63106341'),
 ]
 
 def run(*args):
