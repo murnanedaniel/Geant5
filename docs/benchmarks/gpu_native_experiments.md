@@ -2947,3 +2947,25 @@ for two separate effects.
 This check was selected after seeing the four individual failures.
 It is exploratory. It does not supply an additional independent
 test, establish a cause, or change the original family-wise decision.
+
+## Development truth result and follow-up
+
+Job 63111754 found 982,746 distinct-event truth rows on CPU and
+975,236 on the hybrid path. The paired difference was −0.764%
+of the CPU total with two standard errors of 2.049%. All 98,861
+generator rows were counted on both sides. Electrons gave the
+largest negative change by species. Contrary to the prediction,
+6,057 of the 7,510 fewer rows were above the momentum split.
+
+There were 2,619 fewer photon rows without either type of hit link
+and 2,254 more photon rows linked only to calorimeter contributions.
+A linked contribution can originate from a descendant. Inspect
+its recorded PDG code and the linked record separately. I expect
+more of the increase to come from records linked to deposits
+by other species than from records with photon deposits. Also
+tabulate the changes by birth inside or outside the entry cylinder
+of the earlier calorimeter truth study. I expect a larger deficit
+of electrons and positrons with at least 0.1 GeV/c born outside
+that cylinder. This does not change the truth rule. Use the
+same development files only and require all diagnostic bins to
+sum to the preceding counts.
