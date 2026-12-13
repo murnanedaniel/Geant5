@@ -57,6 +57,8 @@ In job 63107919 the graph produced 2,223,547 returns on the larger
 sample. Track continuation beyond the calorimeters requires host
 work after the end of the measured interval.
 
+![For the same 128 events, balancing groups and overlapping copies reduced delivery time to 12.80 ms per event.](img/gpu_native_delivery.svg)
+
 ## Which work is on the GPU
 
 The first [shower implementation](gpu_showers.md) returned to the
