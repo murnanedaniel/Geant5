@@ -23,6 +23,9 @@ export G5_RETAIN_REASON=1
 root=$A/p3-paired-$SLURM_JOB_ID
 cp bench/gpu/native/golden_pair.sh "$root/driver.sh"
 sha256sum "$root/driver.sh" > "$root/driver.sha256"
+order=${5:-both}
+[[ "$order" == both || "$order" == reverse ]] || exit 1
+echo "$order" > "$root/order"
 threads=${4:-16}
 [[ "$threads" =~ ^(16|20|24|32)$ ]] || exit 1
 echo "$threads" > "$root/threads"
@@ -33,10 +36,11 @@ case "${3:-default}" in
   *) exit 2 ;;
 esac
 test "$(wc -l < "$A/p3-golden-$1/events.csv")" = 512
-srun -N1 -n1 -c128 --gpus=4 --cpu-bind=none bash "$root/driver.sh" "$1" "$2" both "$threads" 73001 43101
+srun -N1 -n1 -c128 --gpus=4 --cpu-bind=none bash "$root/driver.sh" "$1" "$2" "$order" "$threads" 73001 43101
 for f in "$root"/long/native/w?.log; do
   test "$(grep -c 'G5_RESUME_TRUTH recovered=' "$f")" = 128
   if grep -E 'G5_RESUME_TRUTH .*pending=[1-9]' "$f"; then exit 1; fi
   if [[ ${3:-default} == async ]]; then grep -q 'G5_ASYNC_SERVICE enabled=1' "$f"; fi
 done
 python3 -B bench/gpu/native/external_config.py "$root/long/external" > "$root/long/configuration.json"
+test "$(grep -h 'G5_NATIVE_DEVICE pci=' "$root"/long/native/w?.log |awk '{print $2}' |sort -u |wc -l)" = 4

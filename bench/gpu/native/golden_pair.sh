@@ -32,6 +32,7 @@ echo "$G5_GIT_COMMIT" > "$O/version"
 sha256sum "$src" "$lib/celeritas_gn/lib/libCelerPhysics.so" "$T/libGeant5Bench.so" "$native"/*.so > "$O/inputs"
 nvidia-smi -L
 engines=(external native)
+if [[ ${3:-} == reverse ]]; then engines=(native external); fi
 if [[ ${3:-} == native ]]; then engines=(native); fi
 if [[ ${3:-} == external ]]; then engines=(external); fi
 threads=${4:-1}
