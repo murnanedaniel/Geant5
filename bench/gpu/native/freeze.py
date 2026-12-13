@@ -52,7 +52,7 @@ def rewrite(name, data):
     text = data.decode()
     text = text.replace('cd "$A/native"', 'cd "$G5_FROZEN"')
     text = text.replace('git archive "$ref" bench/plugin | tar xf - -C "$O/src" --strip-components=2',
-                        'cp -r "$G5_FROZEN/profile/." "$O/src/"')
+                        'cp -r "$G5_FROZEN/profile/." "$O/src/" && chmod -R u+w "$O/src"')
     text = text.replace('cp bench/gpu/native/golden_pair.sh "$root/driver.sh"\n', '')
     text = text.replace('"$root/driver.sh"', '"$G5_FROZEN/pkg/gpu/native/golden_pair.sh"')
     text = text.replace('bench/', 'pkg/')

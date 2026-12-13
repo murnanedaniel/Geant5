@@ -3687,3 +3687,48 @@ against 0 using the same transport build 63113288, work and output
 checks. I predict an asynchronous candidate will lead, between
 115 and 128 ms per event. A smaller observed clock on a different
 node alone cannot establish an improvement.
+
+## Host control results
+
+Each row used the 128 different events in the bank of job
+63107126. Times in ms per event include all workers from the
+first event start to the last event end through DD4hep.
+Rows with different jobs may have different node conditions.
+The [worker times, eligible variants and file digests](../../results/gpu-native-2026-12-13/host-controls.csv)
+include the incomplete cases with blank clocks. The digest
+columns point to `p3-edm-{cpu}/external.sha256` and
+`p3-edm-{cpu}/{variant}/large.sha256` under
+`Geant5_work/gpu/astra/`.
+
+| GPU job | Output checks | Change | Control | Modified | Celeritas |
+| :--- | :--- | :--- | ---: | ---: | ---: |
+| 63113068 | 63113075 | Flat child table | 154.90 | 146.11 | 87.37 |
+| 63113068 | 63113075 | Dense root map alone | 154.90 | 148.96 | 87.37 |
+| 63113304 | 63113307 | Interior births | 149.63 | 143.51 | 85.60 |
+| 63113544 | 63113548 | Asynchronous service | 142.47 | 122.51 | 81.92 |
+| 63113544 | 63113548 | Asynchronous with both tables | 142.47 | 125.61 | 81.92 |
+| 63113601 | 63114363 | Paired passive steps | 143.40 | 135.42 | 85.95 |
+
+Job 63113304 took the same 40,390,798 interior births on the
+checked and direct paths. Job 63113601 paired 39,338,728 steps
+with their successors in each of the checked and timed paths.
+The per-event byte difference was exactly 192 bytes per pair.
+The original parent shell in job 63113601 failed as recorded
+above. Job 63114363 checked the recovered control and both
+variants. Combining changes can lose time, as in job 63113544.
+
+## Reusing the physical volume at hand-back
+
+Keep the full Geant4 search and a fresh touchable when a track
+leaves the calorimeter. Cache only the result within this step.
+For pre and post points sharing the same touchable use its
+current top volume once. Pass the verified entry placement
+directly into the particle constructor. Check every fast
+volume, placement and lookup against the ordinary Geant4
+accessors before considering the timed version.
+
+I predict 1% to 4% less host CPU time per worker and up to
+2% lower wall time against the direct path reader. Test the
+combination with completed daughter retirement only after
+individual output checks. Keep the full ID, process, hit and
+collection checks for every change.

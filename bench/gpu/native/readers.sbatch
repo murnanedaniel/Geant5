@@ -22,6 +22,13 @@ for kind in "$@"; do
     export G5_LINK_LABEL=$kind G5_DEVICE_JOB=63109495-range_wide_service
     export G5_HOST_FLAGS="-DG5_GRAPH -DG5_INDEX -DG5_EMPTY -DG5_STREAM -DG5_FAST_HOST -DG5_STACK_TRACE"
     case "$kind" in
+      relocate|relocateasync|combined|scheduled)
+        G5_HOST_FLAGS+=" -DG5_STREAM_PLAY -DG5_PATHS -DG5_RELOCATE"
+        if [[ $kind != relocate ]]; then G5_DEVICE_JOB=63112636; fi
+        if [[ $kind == combined || $kind == scheduled ]]; then
+          G5_HOST_FLAGS+=" -DG5_INTERIOR -DG5_DENSE_IDS -DG5_FAST_LEAVES -DG5_REUSE_STEP -DG5_TOUCH_FAST -DG5_STACK_RECEIPT"
+        fi
+        if [[ $kind == scheduled ]]; then G5_DEVICE_JOB=63113288; fi ;;
       receipt|receiptasync|receipthot|receiptschedule)
         G5_HOST_FLAGS+=" -DG5_STACK_RECEIPT -DG5_STREAM_PLAY"
         if [[ $kind == receipthot || $kind == receiptschedule ]]; then

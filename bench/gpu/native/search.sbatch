@@ -48,6 +48,8 @@ for record in "$@"; do
     packed) export G5_LIVE_TUNING="G5_PACK_PAIRS=1" ;;
     packcheck) export G5_LIVE_TUNING="G5_PACK_PAIRS=2" ;;
     e[0-9]*) G5_LIVE_TUNING=$(python3 -B bench/gpu/native/schedule_search.py env "${option#e}"); export G5_LIVE_TUNING ;;
+    volumecheck) export G5_LIVE_TUNING="G5_VERIFY_RELOCATE=1" ;;
+    volumeasync) export G5_LIVE_TUNING="G5_VERIFY_RELOCATE=1 G5_ASYNC_SERVICE=1 G5_ASYNC_LOG=1" ;;
     pathcheck) export G5_LIVE_TUNING="G5_VERIFY_PATHS=1" ;;
     verify) export G5_LIVE_TUNING="G5_VERIFY_BIRTH=1" ;;
     pair) export G5_LIVE_TUNING="G5_JOIN_LIVE=1" ;;

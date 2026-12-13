@@ -218,7 +218,8 @@ bool consume(Worker& w,G4Track* t) {
   // Geant4 can start an outward-going daughter in the world even
   // though the device has a zero crossing from the parent's slice.
   // In that case there is no material step to play back.
-  if (w.placement(t->GetTouchable())<0) {
+  const int placed=w.placement(t->GetTouchable());
+  if (placed<0) {
     if (key.head<0 || key.head>=w.batch.count) fail("missing outward history");
     const auto& r=w.batch.steps[key.head];
 #ifdef G5_DUAL
@@ -241,8 +242,10 @@ bool consume(Worker& w,G4Track* t) {
     w.randomBlock[t->GetTrackID()]=r.counter;
     return false;
   }
+#else
+  constexpr int placed=outside;
 #endif
-  auto start=particle(t,*t->GetTouchable(),false);
+  auto start=particle(t,*t->GetTouchable(),false,placed);
   ++w.stats.roots;
   auto time=Clock::now();
   play(w,{t,start},key);

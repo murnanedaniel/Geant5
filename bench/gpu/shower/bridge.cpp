@@ -56,6 +56,9 @@
 #if defined(G5_STREAM_PLAY) && (!defined(G5_FAST_HOST) || !defined(G5_GRAPH) || !defined(G5_INDEX))
 #error G5_STREAM_PLAY requires G5_FAST_HOST, G5_GRAPH and G5_INDEX
 #endif
+#if defined(G5_RELOCATE) && (!defined(G5_GRAPH) || !defined(G5_INDEX) || !defined(G5_PATHS))
+#error G5_RELOCATE requires G5_GRAPH, G5_INDEX and G5_PATHS
+#endif
 #ifdef G5_FAST_LEAVES
 #if !defined(G5_FAST_HOST) || !defined(G5_GRAPH) || !defined(G5_INDEX) || !defined(G5_EMPTY)
 #error G5_FAST_LEAVES requires G5_FAST_HOST, G5_GRAPH, G5_INDEX and G5_EMPTY
@@ -93,6 +96,17 @@ bool em(const G4Track& t) {
 }
 G4EventManager* manager() { return G4EventManager::GetEventManager(); }
 
+#ifdef G5_RELOCATE
+// The registered placements are G4TouchableHistory objects. Use their
+// current top volume. A missing history is invalid for a replay step.
+auto topVolume(const G4VTouchable* touch) {
+  auto* history=touch ? touch->GetHistory() : nullptr;
+  auto* physical=history ? history->GetTopVolume() : nullptr;
+  if (!physical) fail("missing replay volume");
+  return physical;
+}
+#endif
+
 #ifdef G5_STREAM_PLAY
 // Compact indices only for the common keys. Keep the ordered maps for
 // everything else and for the complete per-event output.
@@ -109,6 +123,9 @@ int processSlot(int id) {
 }
 #endif
 struct Summary {
+#ifdef G5_RELOCATE
+  long entries{},sharedVolume{},located{};
+#endif
 #ifdef G5_INTERIOR
   long interior{};
 #endif
@@ -198,6 +215,10 @@ struct Summary {
     }
 #ifdef G5_INTERIOR
     std::printf("G5_INTERIOR event=%d known=%ld\n",event,interior);
+#endif
+#ifdef G5_RELOCATE
+    std::printf("G5_RELOCATE event=%d entries=%ld shared=%ld located=%ld\n",
+                event,entries,sharedVolume,located);
 #endif
     std::printf("G5_LIVE event=%d roots=%ld reentries=%ld exits=%ld ends=%ld late=%ld fallback=%ld "
                 "nuclear=%ld vacancies=%ld launches=%ld peak=%ld charged=%ld photons=%ld planes=%ld "
@@ -310,7 +331,12 @@ struct Worker {
   Index index;
 #ifdef G5_PATHS
   LocalPaths localPaths;
+#ifdef G5_RELOCATE
+  bool verifyRelocate=std::getenv("G5_VERIFY_RELOCATE")!=nullptr;
+  bool verifyPaths=verifyRelocate || std::getenv("G5_VERIFY_PATHS")!=nullptr;
+#else
   bool verifyPaths=std::getenv("G5_VERIFY_PATHS")!=nullptr;
+#endif
 #endif
   std::vector<Pending> pending;
   std::unordered_map<int,Particle> entering;
@@ -361,10 +387,20 @@ struct Worker {
   }
 
   int placement(const G4VTouchable* v) const {
+#ifdef G5_RELOCATE
+    if (!v) return outside;
+#else
     if (!v || !v->GetVolume()) return outside;
+#endif
 #ifdef G5_PATHS
     const int quick=localPaths.locate(nodes,*v);
     if (!verifyPaths && quick!=LocalPaths::retry) return quick;
+#ifdef G5_RELOCATE
+    if (!v->GetVolume()) {
+      if (quick!=outside && quick!=LocalPaths::retry) fail("null physical path mismatch");
+      return outside;
+    }
+#endif
 #endif
     int full=findPath(index,v->GetHistoryDepth()+1,[&](Key& k,int j) {
       k.push_back(v->GetVolume(j)->GetInstanceID());
@@ -484,6 +520,9 @@ void attach(const std::vector<Node>& nodes,const std::vector<Face>& faces) {
     if (w.placement(w.touch[k]())!=k) fail("placement table mismatch");
   }
   std::printf("G5_PATH_INDEX nodes=%zu checked=%d\n",nodes.size(),int(w.verifyPaths));
+#ifdef G5_RELOCATE
+  std::printf("G5_VOLUME_CHECK enabled=%d\n",int(w.verifyRelocate));
+#endif
 #endif
   w.faces=faces;
   w.locator.SetWorldVolume(G4TransportationManager::GetTransportationManager()->GetNavigatorForTracking()->GetWorldVolume());
@@ -540,7 +579,7 @@ bool consume(Worker&,G4Track*);
 bool consumeEmpty(Worker&,G4Track*);
 #endif
 #endif
-Particle particle(G4Track* t,const G4VTouchable& location,bool boundary) {
+Particle particle(G4Track* t,const G4VTouchable& location,bool boundary,[[maybe_unused]] int placed) {
   int id=t->GetTrackID();
   auto* creator=t->GetCreatorProcess();
   int code=creator ? int(creator->GetProcessType())*1000+creator->GetProcessSubType() : -1;
@@ -564,7 +603,13 @@ Particle particle(G4Track* t,const G4VTouchable& location,bool boundary) {
   Identity identity{worker->stats.key,std::uint64_t(id),std::uint64_t(t->GetParentID()),
                     std::uint64_t(root),t->GetDefinition()->GetPDGEncoding(),code};
   History history;
-#ifdef G5_PATHS
+#ifdef G5_RELOCATE
+  // Reuse only the immediate caller's query on this same touchable.
+  if (placed<0 || (worker->verifyRelocate && placed!=worker->placement(&location)))
+    fail("entry placement mismatch");
+  const int known=placed;
+  ++worker->stats.entries;
+#elif defined(G5_PATHS)
   const int known=worker->placement(&location);
 #else
   const int known=outside;
@@ -647,8 +692,9 @@ bool accept(G4Track* t) {
   if (w.hostOnly.count(id)) return false;
   auto it=w.entering.find(id);
   if (it==w.entering.end()) {
-    if (w.placement(t->GetTouchable())<0) return false;
-    auto start=particle(t,*t->GetTouchable(),false);
+    const int placed=w.placement(t->GetTouchable());
+    if (placed<0) return false;
+    auto start=particle(t,*t->GetTouchable(),false,placed);
     w.pending.push_back({t,start});
     ++w.stats.roots;
   } else {
@@ -665,7 +711,9 @@ bool accept(G4Track* t) {
 bool suspend(G4Track* t) {
   if (!worker || !worker->ready() || !em(*t) || t->GetTrackStatus()!=fAlive) return false;
   auto& w=*worker;
-  if (w.hostOnly.count(t->GetTrackID()) || w.placement(t->GetNextTouchable())<0) return false;
+  if (w.hostOnly.count(t->GetTrackID())) return false;
+  const int placed=w.placement(t->GetNextTouchable());
+  if (placed<0) return false;
   // A late track still alive in the host manager can be completing
   // a protected tracker hit. Re-stacking it here invokes the birth cut.
   double excess=t->GetGlobalTime()-25.5*CLHEP::ns;
@@ -674,7 +722,7 @@ bool suspend(G4Track* t) {
     ++w.stats.protectedLate;
     return false;
   }
-  auto start=particle(t,*t->GetNextTouchable(),true);
+  auto start=particle(t,*t->GetNextTouchable(),true,placed);
   if (!w.entering.emplace(t->GetTrackID(),start).second) fail("double entry");
   if (start.nextRandomBlock) ++w.stats.returnVisits;
   else ++w.stats.roots;
@@ -842,7 +890,14 @@ void dispatch(Worker& w,const Pending& input,const bool& fallback,Reader&& read)
     if (pre->GetTouchable()!=t->GetTouchable())
 #endif
     pre->SetTouchableHandle(t->GetTouchableHandle());
+#ifdef G5_RELOCATE
+    auto* currentVolume=topVolume(t->GetTouchable());
+    if (w.verifyRelocate && (currentVolume!=t->GetVolume() || currentVolume!=pre->GetPhysicalVolume()))
+      fail("pre-step volume mismatch");
+    auto* lv=currentVolume->GetLogicalVolume();
+#else
     auto* lv=t->GetVolume()->GetLogicalVolume();
+#endif
     pre->SetMaterial(lv->GetMaterial());
     pre->SetMaterialCutsCouple(lv->GetMaterialCutsCouple());
     pre->SetSensitiveDetector(lv->GetSensitiveDetector());
@@ -862,19 +917,38 @@ void dispatch(Worker& w,const Pending& input,const bool& fallback,Reader&& read)
     post->SetGlobalTime(to.timeNs);
     post->SetLocalTime(t->GetLocalTime()+dt);
     post->SetProperTime(t->GetProperTime()+dt*t->GetDefinition()->GetPDGMass()/t->GetTotalEnergy());
+#ifdef G5_RELOCATE
+    auto* destination=currentVolume;
+#endif
     if (to.placement>=0) {
 #ifdef G5_TOUCH_FAST
       if (post->GetTouchable()!=w.touch.at(to.placement)())
 #endif
       post->SetTouchableHandle(w.touch.at(to.placement));
+#ifdef G5_RELOCATE
+      // Compare actual handle targets, never just the logical volume or
+      // the copy number. Both step points retain their usual handles.
+      if (post->GetTouchable()==t->GetTouchable()) ++w.stats.sharedVolume;
+      else destination=topVolume(post->GetTouchable());
+#endif
     }
     else {
       auto direction=g4(state.direction);
-      if (!w.locator.LocateGlobalPointAndSetup(post->GetPosition(),&direction,false,false))
-        fail("calorimeter exit outside world");
+      // Keep the full direction-sensitive search and a fresh history.
+      auto* located=w.locator.LocateGlobalPointAndSetup(post->GetPosition(),&direction,false,false);
+      if (!located) fail("calorimeter exit outside world");
+#ifdef G5_RELOCATE
+      destination=located;
+      ++w.stats.located;
+#endif
       post->SetTouchableHandle(w.locator.CreateTouchableHistoryHandle());
     }
+#ifdef G5_RELOCATE
+    if (w.verifyRelocate && destination!=post->GetPhysicalVolume()) fail("post-step volume mismatch");
+    auto* nextVolume=destination==currentVolume ? lv : destination->GetLogicalVolume();
+#else
     auto* nextVolume=post->GetPhysicalVolume()->GetLogicalVolume();
+#endif
     post->SetMaterial(nextVolume->GetMaterial());
     post->SetMaterialCutsCouple(nextVolume->GetMaterialCutsCouple());
     post->SetSensitiveDetector(nextVolume->GetSensitiveDetector());

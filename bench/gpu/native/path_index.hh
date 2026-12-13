@@ -28,7 +28,15 @@ struct LocalPaths {
     }
   }
   int locate(const std::vector<Node>& nodes,const G4VTouchable& t) const {
+#ifdef G5_RELOCATE
+    // Navigation history is indexed from the world. Touchable copy
+    // numbers below still use the original index from the leaf.
+    const auto* history=t.GetHistory();
+    if (!history || history->GetDepth()!=t.GetHistoryDepth()) return retry;
+    auto* leaf=history->GetTopVolume();
+#else
     auto* leaf=t.GetVolume();
+#endif
     if (!leaf) return outside;
     int id=leaf->GetInstanceID();
     if (id<0 || id>=(1<<20)) return retry;
@@ -37,7 +45,11 @@ struct LocalPaths {
     if (depth<1 || depth>t.GetHistoryDepth()+1) return retry;
     int parent=outside;
     for (int k=depth-1;k>=0;--k) {
+#ifdef G5_RELOCATE
+      auto* physical=k ? history->GetVolume(history->GetDepth()-k) : leaf;
+#else
       auto* physical=k ? t.GetVolume(k) : leaf;
+#endif
       if (!physical) return retry;
       int code=physical->GetInstanceID();
       if (code<0 || code>=int(lookup.size())) return retry;
