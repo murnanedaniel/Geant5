@@ -1,0 +1,3 @@
+G5_LIBS geant4=/tmp/g5install/bo-pgo3-g4/lib dd4hep=/tmp/g5install/bo-pgo3-dd4hepmt/lib
+G5_READOUT window_ns=25 events=32 particles_in=26305 particles_out=26244 particles_reattached=0 tracker_hits_in=99551 tracker_hits_out=99324 cells_in=808102 cells_out=807904 contributions_in=6940894 contributions_out=6939553 tracker_hits_relinked=42 contributions_relinked=1806 lost_links=0 filter_s=3.751 output_s=11.509
+G5_DDSIM_DONE rc=0 wall_s=62.203 user_s=75.860 sys_s=6.200 events=32 threads=4

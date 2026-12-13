@@ -1660,3 +1660,24 @@ expect unchanged counts in the file and no missing native
 contribution. The log already indicates different particle
 multiplicities between the engines. This is a timing control
 with different truth coverage.
+
+### Result of the surface correction
+
+In job 63107896 the photon on the inner surface was track
+1,002,196 from parent 950,139. The trace in
+`63107896/changes.txt` includes the position, angle, both location
+decisions, first packet and path. Job 63107964 rebuilt only the
+CPU readers. A byte comparison against their original device
+libraries passed. Job 63107968 then completed all 128 distinct
+events from job 63107126 through both engines.
+
+| Job 63107968 on four 80 GB A100s | Event-loop ms/event | Particles written | Contributions written |
+| :--- | ---: | ---: | ---: |
+| Native | 314.78 | 503,386 | 26,952,238 |
+| Celeritas | 147.47 | 98,865 | 26,704,204 |
+
+The totals are from each worker's readout log. Each engine had
+four host threads per GPU. Both read the same Geant4 particles
+from the bank. The output multiplicities differ, so these are
+times for different coverage of physics and truth. The comparison
+does not imply equivalent output or equal work.
