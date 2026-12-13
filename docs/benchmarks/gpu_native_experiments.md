@@ -5508,3 +5508,23 @@ adjacent pair and full byte agreement against the separate
 unsqueezed preflight. I predict up to 0.5% less time than
 job 63120471. The ordering kernel accounts for only a
 small fraction of the full delivery clock.
+
+## Queue accepted bremsstrahlung emissions
+
+In dense waves separate just the final-state generation
+for an accepted bremsstrahlung trial above the production
+cut. Keep the rate update, veto, step length and losses
+in the original charged step. Carry the remaining random
+block and the random engine's Gaussian cache across the
+split. Complete the original G4HepEm emission before the
+next wave. Keep sparse waves on the ordinary stepper.
+
+In preflight replay every deferred emission from the
+original input with the full stepper and an independent
+navigation query. Reject any changed particle, deposit,
+handoff, energy balance or draw count. Require the same
+number of queued emissions per group in each timed pass.
+Check the emitted columns and all original ancestry as
+before. I expect 3% to 8% less time relative to job
+63120471 if the new queue saves enough divergence to
+offset its scratch space and memory traffic.

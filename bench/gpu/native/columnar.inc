@@ -193,6 +193,12 @@ U64 receive(Pipe& gpu,int j,bool comparing=false) {
     }
     std::fflush(stderr);
   }
+#ifdef G5_BREM_WAVE
+  if (!comparing) {
+    require(!c.checkedBrem && c.queuedBrem==bremwave::expected.at(gpu.rank).at(x.part) &&
+            c.queuedBrem>0,"charged emission count changed");
+  }
+#endif
   require(i==unsigned(c.hit) && digest==gpu.hash[x.part],"column digest");
   check(cudaEventSynchronize(x.time.e[4]));
   return digest;
@@ -375,6 +381,10 @@ void prepare(Pipe& gpu) {
 #ifdef G5_PHOTON_WARP_BUILD
     auto& flight=flightPlans.at(gpu.rank);
     if (flight.mode) photonwarp::start(flight);
+#ifdef G5_BREM_WAVE
+    require(flight.mode==2,"brems wave requires photon lane refill");
+    bremwave::start(gpu.rank);
+#endif
 #ifdef G5_BRANCH_FACES
     if (flight.mode) frontier::start(gpu.rank);
 #endif
@@ -411,6 +421,9 @@ void prepare(Pipe& gpu) {
 #endif
 #ifdef G5_PHOTON_WARP_BUILD
     if (flight.mode) photonwarp::finishCheck(flight,gpu.rank,part,x.n);
+#ifdef G5_BREM_WAVE
+    bremwave::finish(gpu.rank,part,x.n);
+#endif
 #ifdef G5_BRANCH_FACES
     if (flight.mode) frontier::finish(gpu.rank,part);
 #endif

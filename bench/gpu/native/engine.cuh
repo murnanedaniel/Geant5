@@ -1,5 +1,8 @@
 #pragma once
 #include "lepton.cuh"
+#ifdef G5_BREM_WAVE
+#include "../shower/cost.hh"
+#endif
 #ifdef G5_GRAPH
 #include "record.cuh"
 #endif
@@ -65,6 +68,10 @@ struct Counters : Energy {
   int iteration,failed,hit,end,back,children,dropped,late,nuclear,vacancies,returned,escaped,cell,peak,recoil;
 #ifdef G5_MERGE_IO
   int streamTail;
+#endif
+#ifdef G5_BREM_WAVE
+  int radiating;
+  U64 queuedBrem,checkedBrem;
 #endif
   U64 charged,photon,planes,small;
   double backEnergy;
@@ -137,6 +144,9 @@ struct Device {
   bool split;
 #ifdef G5_BUFFER
   int threshold,tail;
+#ifdef G5_BREM_WAVE
+  bool bremRemainder{};
+#endif
 #ifdef G5_COHORT
   unsigned cohort;
 #endif
@@ -512,6 +522,9 @@ __global__ void beginWave(Device d) {
   if (k==0) {
     if (a[groups-1]!=n.charged) fail(c,1024);
     target.charged=0; target.photon=0;
+#ifdef G5_BREM_WAVE
+    c->radiating=0;
+#endif
 #ifdef G5_AUDIT
     int active=n.charged+n.photon+c->held;
     if (c->iteration>=maxWaves) fail(c,33554432);
@@ -594,6 +607,9 @@ template<int Band=-1> __global__ void charges(Device d) {
   int j=d.c->iteration&1;
   if (d.c->failed) return;
   int first=0,last=d.c->n[j].charged;
+#ifdef G5_BREM_WAVE
+  if (d.bremRemainder && last>=8192) return;
+#endif
 #ifdef G5_DENSE
   if (d.dense && last>=8192) return;
 #endif
@@ -877,6 +893,9 @@ inline cudaGraphExec_t graph(Device d,cudaStream_t stream,int program=0) {
 #include "launch_shape.inc"
 #endif
 #include "photonwarp.inc"
+#ifdef G5_BREM_WAVE
+#include "brem_wave.inc"
+#endif
 #ifdef G5_GRID_CONFIG
 #include "grid_config.inc"
 #endif
@@ -988,6 +1007,9 @@ inline cudaGraphExec_t graph(Device d,cudaStream_t stream) {
     reshape(body,d,64);
 #endif
     photonwarp::install(body,d,flight,cacheBytes);
+#ifdef G5_BREM_WAVE
+    bremwave::install(body,d);
+#endif
 #ifdef G5_GRID_CONFIG
     gridconfig::install(body,d);
 #endif

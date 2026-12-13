@@ -90,7 +90,11 @@ __device__ inline double safety(const LocalMaterial& mat,Vec x) {
   return fmax(0.,distance);
 }
 
+#ifdef G5_BREM_WAVE
+template<int Band,class Navigator,bool DeferBrem=false>
+#else
 template<int Band,class Navigator>
+#endif
 __device__ inline Outcome stepWith(Models& models,const Particle& input,G4HepEmRandomEngine& rng,
                                    const Navigator& nav) {
   Outcome out{};
@@ -136,7 +140,11 @@ __device__ inline Outcome stepWith(Models& models,const Particle& input,G4HepEmR
     s.neighbor=crossing.destination;
   }
   exact::Result r{};
+#ifdef G5_BREM_WAVE
+  exact::advanceCharged<Band,LocalMaterial,DeferBrem>(models.charged,mat,s,r,rng);
+#else
   exact::advanceCharged<Band>(models.charged,mat,s,r,rng);
+#endif
   if (r.fail) { out.transfer=Transfer::invalid; return out; }
   auto& next=out.next;
   next.position=r.pos;
