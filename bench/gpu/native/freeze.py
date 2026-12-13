@@ -11,7 +11,7 @@ ROOT = Path('/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra')
 PROFILE = '0386e724d918bc1d826ca4a6bd7339aef66ec5f1'
 # Inspect any new driver and its indirect dependencies before admission.
 JOBS = {'readers', 'search', 'search_check', 'long', 'long_compare', 'long_check',
-        'affinity', 'identical', 'live_schedule'}
+        'affinity', 'identical', 'live_schedule', 'primary'}
 SUFFIXES = {'.sh', '.py', '.sbatch', '.env'}
 FILES = ['bench/gpu/native', 'bench/gpu/shower', 'bench/gpu/exact',
          'bench/gate', 'bench/jobs/env_perlmutter.sh', 'bench/jobs/node_setup.sh',

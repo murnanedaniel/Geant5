@@ -138,3 +138,23 @@ Under `Geant5_work/gpu/astra/` the retained large files from
 `p3-cpureplay-63112873/` have a SHA256 manifest in
 `p3-window-63114333/large.sha256` with digest
 `0a6259c2bc8694fb00f719622caba1bfde5383d69fb3d3c456d9dd0369011e68`.
+
+## Locating tracker variance by generator particle
+
+Use only the existing files of jobs 63112873 and 63109497,
+ordered and checked by jobs 63114333 and 63109500 respectively.
+Match stable particles by species and initial momentum at
+EDM4hep precision. Treat collisions as ambiguous. Compare
+the ordered tracker hits of each unique match and decompose
+the paired count variance by recorded ancestry with the
+covariance against the total count difference. Report sensitivity
+to leaving out each run. This examines saved outputs after both
+simulations. No generator assignment or reference value feeds
+transport.
+
+I expect unique matches for over 95% of stable charged pions,
+but identical ordered hits for fewer than half the matched
+pions with tracker hits. I expect pions and their recorded
+descendants to contribute the largest positive share of count
+variance across species. The test cannot tell which hits
+preceded calorimeter entry or reconstruct original random draws.
