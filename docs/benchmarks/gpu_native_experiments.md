@@ -5687,3 +5687,47 @@ submission. Include that quota record in the hash-verified
 archive. On the compute node check the sealed project
 record and current filesystem space and inode availability
 before proceeding. Retain all physics and time predictions.
+
+## Shared launch and local staging results
+
+Job 63121453 compared four launch policies on the worker
+sweep node. [Audit 63121460](https://github.com/murnanedaniel/Geant5/blob/6d65a748875d966138465da747ee273ae79d3356/results/gpu-native-2026-12-13/whole.csv)
+matched both engines against their own output in job
+63119977 in every collection. It also required every
+native raw record, process bin, draw bin and service count
+to match. Each pair includes the same 512 events. Times
+are node milliseconds per event.
+
+| Launch | Native loop | Regional loop | Native through exit | Regional through exit |
+| :--- | ---: | ---: | ---: | ---: |
+| Four images per engine | 128.27 | 97.98 | 237.31 | 199.29 |
+| Four processes in one image | 106.90 | 100.00 | 224.14 | 203.97 |
+| Also overlap native service setup | 107.00 | 100.09 | 278.09 | 200.88 |
+| Also restore verified data locally | 106.86 | 99.88 | 220.32 | 209.19 |
+
+The [early service run](https://github.com/murnanedaniel/Geant5/blob/6d65a748875d966138465da747ee273ae79d3356/results/gpu-native-2026-12-13/63121460-warm/gang.json)
+spent 38.93 seconds outside its native workers. With
+the [shared image alone](https://github.com/murnanedaniel/Geant5/blob/6d65a748875d966138465da747ee273ae79d3356/results/gpu-native-2026-12-13/63121460-single/gang.json)
+the corresponding time was 7.73 seconds. This includes
+container start and exit. It limits what the difference
+in total time can tell us about native initialization.
+The [local data run](https://github.com/murnanedaniel/Geant5/blob/6d65a748875d966138465da747ee273ae79d3356/results/gpu-native-2026-12-13/63121460-staged/gang.json)
+spent 9.85 seconds restoring the native inputs and 9.51 for
+the regional control. We counted both. Regional Celeritas
+led all four pairs in the loop and through exit.
+
+## Direct terminal traversal result
+
+Job 63123150 repeated the short calorimeter bank on one node.
+[Audit 63123155](https://github.com/murnanedaniel/Geant5/tree/6d65a748875d966138465da747ee273ae79d3356/results/gpu-native-2026-12-13/63123155)
+verified every selected branch, process and draw summary,
+native deposit file and collection against the checked control.
+The ordinary reader took 113.47 ms per event. The recursive
+check took 130.55 ms and the first tagged reader took
+134.34 ms. Direct traversal took 104.62 ms.
+
+Mean worker playback was 1,065 ms per event for direct
+traversal and 1,018 ms for the first tagged reader.
+The faster wall clock did not come with lower mean
+playback time. One run cannot attribute the change to
+packet parsing.
