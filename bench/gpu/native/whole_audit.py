@@ -1,0 +1,53 @@
+"""Read all saved collections and native contributions without changing DD4hep output."""
+import json
+from pathlib import Path
+import sys
+
+import awkward as ak
+import uproot
+
+base = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(base / 'gpu/shower'), str(base / 'gate'), str(base / 'window')]
+from bitwise import fingerprint
+from readback import read
+from production_check import check
+from collections import Counter
+
+
+def audit(root, stage, rank, engine, reference):
+    worker = stage / engine / f'w00{rank}'
+    folder = root / engine / f'w00{rank}'
+    clock = json.loads((root / engine / 'times.json').read_text())
+    assert clock['events'] % 4 == 0 and clock['engine'] == engine
+    per = clock['events'] // 4
+    run = 1032 + rank * 2
+    meta = json.loads((reference / f'run_{run}/production.json').read_text())
+    assert (root / 'common.sha256').read_text().splitlines()[rank].split()[0] == meta['input']['sha256']
+    path = folder / 'edm4hep.root'
+    with uproot.open(path) as f:
+        ids = ak.flatten(f['events']['EventHeader/EventHeader.eventNumber'].array()).to_list()
+        assert sorted(ids) == list(range(per))
+    counts = Counter()
+    failures = []
+    check(str(worker), counts, failures)
+    assert counts['events'] == per and counts['parents'] == counts['daughters']
+    assert counts['tracker_hits_out'] > .99 * counts['tracker_hits_in'] > 0
+    assert all(counts[x] for x in ('particles', 'cells', 'contributions', 'tracker_and_muon_hits'))
+    result = dict(engine=engine, run=run, readout=counts, failures=failures)
+    if engine == 'stock':
+        digest = fingerprint(path)
+        original = json.loads((reference / f'generator/g4/run_{run}/edm4hep.json').read_text())
+        assert len(digest['collections']) == original['collections'] == 37 and not digest['duplicate_entries']
+        result['different'] = [e for e, row in digest['events'].items() if row != original['events'][e]]
+        assert len(digest['events']) == per
+    if engine == 'native':
+        hits = read(folder, bank=dict(events=per, seed=run, log=root / engine / f'w{rank}.log'))
+        assert not any(v for k, v in hits.items() if k not in ('contributions', 'events'))
+        result['matched'] = hits['contributions']
+    (worker / 'audit.json').write_text(json.dumps(result, indent=2)+'\n')
+    if failures or result.get('different'):
+        raise ValueError(result)
+
+
+if __name__ == '__main__':
+    audit(Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3]), sys.argv[4], Path(sys.argv[5]))

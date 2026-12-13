@@ -1,0 +1,45 @@
+#!/bin/bash
+#SBATCH -J g5-p3-wholecheck
+#SBATCH -N 1
+#SBATCH -C cpu
+#SBATCH -A m4958
+#SBATCH -q regular
+#SBATCH -t 00:30:00
+#SBATCH --deadline=2026-12-16T05:50:00
+#SBATCH -o /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra/p3-wholecheck-%j.out
+set -eo pipefail
+umask 007
+A=/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra
+cd "$A/native"
+root="$A/p3-whole-$1"
+O=$A/p3-wholecheck-$SLURM_JOB_ID
+mkdir "$O"
+source bench/jobs/env_perlmutter.sh
+unset G5_PRELOAD G5_PLUGIN_PATH G5_RUN_ARGS G5_RUN_ENV G5_G4_PREFIX G5_DD4HEP_PREFIX
+export G5_SCRATCH=$O G5_NO_G4DATA=1 G5_EXTRA_MOUNTS="$A" PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1
+source bench/jobs/node_setup.sh
+export G5_G4DATA=$G5_WORK/cache/g4data
+cmp "$root/common.sha256" "$A/p3-whole-$2/common.sha256"
+mapfile -t engines < "$root/order"
+pids=()
+for engine in "${engines[@]}"; do
+  for rank in 0 1 2 3; do
+    worker=$O/$engine/w00$rank
+    mkdir -p "$worker"
+    ln -s "$root/$engine/w00$rank/edm4hep.root" "$worker/edm4hep.root"
+    ln -s "$root/$engine/w$rank.log" "$worker/log.txt"
+    inimage python3 -B bench/gpu/native/whole_audit.py "$root" "$O" "$rank" "$engine" "$A/p3-cpureplay-63112873" > "$worker/read.log" 2>&1 &
+    pids+=($!)
+  done
+done
+(
+  cd "$A"
+  shopt -s nullglob
+  printf '%s\0' "p3-whole-$1"/*/w00*/{edm4hep.root,contributions-*.bin} "p3-whole-$1"/*/w?.log |
+    xargs -0 -n1 -P8 sha256sum | sort -k2 > "$O/large.sha256"
+  sha256sum "$O/large.sha256"
+) &
+pids+=($!)
+rc=0
+for pid in "${pids[@]}"; do wait "$pid" || rc=1; done
+exit "$rc"
