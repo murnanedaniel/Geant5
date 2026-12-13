@@ -48,7 +48,7 @@ Counts read(std::string dir,const Geometry& geo,const std::map<std::string,int>&
   int i; std::string marker,volume,mat,region;
   while (names>>marker>>i>>volume>>mat>>region) {
     check(i==int(lookup.size()),"volume order");
-    lookup.push_back(couples.at(mat));
+    lookup.push_back(couples.count(mat) ? couples.at(mat) : outside);
   }
   check(records && tracks && !lookup.empty(),"source files");
   std::ofstream rays(std::to_string(file)+".ray",std::ios::binary),labels(std::to_string(file)+".ref",std::ios::binary);
@@ -97,6 +97,7 @@ Counts read(std::string dir,const Geometry& geo,const std::map<std::string,int>&
         material=lookup.at(last.volume);
         check(ray.energy==r.energy,"misaligned continuation");
       }
+      check(material>=0,"non-calorimeter input");
       ray.placement=geo.locate(ray.pos,ray.dir);
       if (ray.placement<0) ++result.missing;
       else if (geo.nodes[ray.placement].couple!=material) {
