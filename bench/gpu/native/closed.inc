@@ -62,12 +62,28 @@ bool takeClosed(Worker& w,const ReplayInput& source,Worker::HistoryStart first) 
   if (t->GetUserInformation() || t->GetParentID()<=0 || t->GetTrackID()<=0 ||
       t->GetCurrentStepNumber()!=0 || !(t->GetKineticEnergy()<100.*CLHEP::MeV) ||
       (t->GetTrackStatus()!=fAlive && t->GetTrackStatus()!=fStopButAlive)) {
+#if defined(G5_BRANCH_TAGS)
+    if (!(w.batch.steps[first.head].branch>>31)) fail("unexpected tagged track state");
+#else
     if (w.tree[first.head]==closedTree) fail("unexpected state in closed branch");
+#endif
     return false;
   }
+#ifdef G5_BRANCH_TAGS
+  const auto& packet=w.batch.steps[first.head];
+  if (packet.key!=first.key || !(packet.branch&0x7fffffffu)) fail("unmarked branch");
+  const bool accepted=(packet.branch>>31)==0;
+#ifdef G5_CLOSED_SHADOW
+  if (closedHistory(w,first.key,first.head,512)!=accepted) fail("different branch closure");
+#endif
+  if (!accepted) return false;
+#else
   if (!closedHistory(w,first.key,first.head,8)) return false;
+#endif
+#if !defined(G5_BRANCH_TAGS) || defined(G5_CLOSED_SHADOW)
   w.tree[first.head]=spentTree;
   if (--w.outstandingTrees<0) fail("unbalanced closed histories");
+#endif
   // Compare the complete selection order to the shadow reader per event.
   const auto ids=(std::uint64_t(t->GetTrackID())<<32)|unsigned(t->GetParentID());
   w.stats.branchOrder=(w.stats.branchOrder^ids)*0x9e3779b97f4a7c15ULL;

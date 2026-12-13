@@ -357,7 +357,9 @@ void nativeDrain(Worker& w) {
 #endif
 #ifdef G5_CLOSED
   if (b.count<0 || b.created<0 || b.tracks!=b.roots+b.created) fail("invalid closed bank");
+#if !defined(G5_BRANCH_TAGS) || defined(G5_CLOSED_SHADOW)
   w.tree.assign(b.count,unknownTree);
+#endif
 #endif
 #endif
 #ifdef G5_PASSIVE

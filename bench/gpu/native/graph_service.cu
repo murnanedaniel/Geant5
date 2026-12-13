@@ -3,6 +3,9 @@
 #include "loop.cu"
 #ifdef G5_EMPTY
 #include "compact.cuh"
+#ifdef G5_BRANCH_TAGS
+#include "mark_branches.cuh"
+#endif
 #endif
 #ifdef G5_DELTA
 #include "delta.cuh"
@@ -31,6 +34,9 @@ struct Service {
   std::vector<int> heads;
 #ifdef G5_EMPTY
   Packet* selected;
+#ifdef G5_BRANCH_TAGS
+  bool markBranches=false;
+#endif
   Reduction* reduction;
 #endif
 #endif
@@ -88,6 +94,10 @@ struct Service {
     trace.heads=allocate<int>(slots+maxEnds);
 #ifdef G5_EMPTY
     selected=allocate<Packet>(maxRecords);
+#ifdef G5_BRANCH_TAGS
+    markBranches=std::getenv("G5_MARK_BRANCHES")!=nullptr;
+    std::printf("G5_BRANCH_TAGS active=%d bytes=%zu\n",int(markBranches),sizeof(Packet));
+#endif
 #ifdef G5_DUAL
     reduction=allocate<Reduction>(3);
 #else
@@ -143,6 +153,13 @@ struct Service {
     check(cudaMemsetAsync(reduction,0,sizeof(Reduction),stream));
 #endif
     compact<<<768,128,0,stream>>>(d,selected,reduction);
+#ifdef G5_BRANCH_TAGS
+    if (markBranches) {
+      branch::link<<<768,128,0,stream>>>(d,selected,reduction);
+      branch::propagate<<<768,128,0,stream>>>(d,selected,reduction);
+      check(cudaGetLastError());
+    }
+#endif
 #endif
     check(cudaEventRecord(b,stream));
   }

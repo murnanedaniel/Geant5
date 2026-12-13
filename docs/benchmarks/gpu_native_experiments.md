@@ -5185,3 +5185,27 @@ per event with direct upload and early ancestry copies.
 Its own control took 9.636 ms. I expect the verified mailbox
 and concurrent grouping to save 0.04 to 0.15 ms over that
 direct result on comparable hardware.
+
+## Mark observable ancestry on the GPU
+
+After the compact graph completes, identify the head of each
+nonempty descendant. Store its parent packet in four unused
+bytes. Reject an invalid or multiply assigned link and require
+increasing birth order. Mark roots, nonterminal histories,
+returns, sensitive deposits, energetic daughters and uncertain
+steps. Propagate marks to every ancestor. Only a completely
+unmarked descendant branch can use the reduced playback
+path tested in job 63121346.
+
+Keep all Geant4 stacking and hit decisions. Compare every
+selected branch with a separate recursive CPU scan and
+original DD4hep callbacks in shadow mode. Require the same
+ordered track selection in reduced playback. Compare full
+event fingerprints, raw files, counters and histograms against
+both the local control and the earlier asynchronous service.
+Do not time a candidate if the shadow cannot run.
+
+I predict 10% to 25% less playback time. I expect a 1% to
+5% saving in the event loop if the two device passes can
+hide under the rest of the host work. Require both GPU
+lanes to identify the new packet size and mode.

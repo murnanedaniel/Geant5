@@ -18,6 +18,9 @@ struct Packet {
   int atom,shell;
 #ifdef G5_INDEX
   int next;
+#ifdef G5_BRANCH_TAGS
+  std::uint32_t branch;
+#endif
 #ifdef G5_HIT_ROUTE
   std::uint32_t grid;
 #endif
