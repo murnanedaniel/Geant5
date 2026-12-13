@@ -3830,3 +3830,26 @@ Require the same input, PGO stack and device library hashes
 as job 63113872. Check every native output collection and
 contribution file against that run. Include all draw and process
 counts, allowing for regrouping of workers.
+
+## Longer run with the placement reader
+
+Job 63115260 took 80.39 ms/event with placement reuse against
+78.64 with Celeritas. Job 63115267 verified all 512 native
+events against job 63113872. Test 32 workers per card with the
+same reader. I expect 75 to 81 ms per event and predict that
+the two engines will be within 5% of one another. Repeat at
+both 24 and 32 workers with the engine order reversed. Require
+all four independently checked device identities and every
+event, draw histogram, contribution and collection comparison
+again. An isolated faster timing warrants replication.
+
+## Third scheduling population
+
+All six children of job 63114567 passed the output tests
+in job 63114569. Carry forward the same control and work.
+I predict the fastest of the following six candidates is
+within 5% of the best native clock in job 63113473.
+
+| Control | Offspring |
+| :--- | :--- |
+| 0 | 1411, 871, 1431, 774, 823, 822 |
