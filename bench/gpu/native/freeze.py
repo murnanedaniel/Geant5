@@ -207,6 +207,13 @@ def freeze(job):
                 bundle.addfile(target)
                 manifest.append(sha(data) + '  ' + alias)
     pack = buf.getvalue()
+    # These single-node programs already resolve every durable input
+    # and result via the absolute work directory. Only their sealed
+    # extraction is temporary. Retain the archive and manifest on CFS.
+    local = job in ('extended.sbatch','delivery512.sbatch','build.sbatch','check_reader.sbatch')
+    if local and len(pack)>32*1024*1024:
+        raise ValueError('large temporary code extraction')
+    where = '/tmp' if local else str(ROOT)
     path = store(pack, 'code', '.tar')
     listing = store(('\n'.join(manifest) + '\n').encode(), 'scripts', '.sha256')
     body = f'''#!/bin/bash
@@ -214,7 +221,7 @@ def freeze(job):
 set -euo pipefail
 umask 027
 export G5_GIT_COMMIT={commit} PYTHONDONTWRITEBYTECODE=1
-export G5_FROZEN="{ROOT}/frozen-{sha(pack)}-$SLURM_JOB_ID"
+export G5_FROZEN="{where}/frozen-{sha(pack)}-$SLURM_JOB_ID"
 mkdir "$G5_FROZEN"
 cd "$G5_FROZEN"
 echo "{sha(pack)}  {path}" | sha256sum -c -
