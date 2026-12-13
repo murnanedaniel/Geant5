@@ -2577,3 +2577,25 @@ upload stage and a median of 9.1 to 9.9 ms per event for the
 longer stream with only encoded stores. Count the full input
 preparation time separately. This trial still excludes final
 decoding and CPU processing of the returned tracks.
+
+## Transposed queue result
+
+Job 63110093 on four A100s compared the two storage layouts in
+the same executable. Both passed 40 keyed checks and delivered
+the same numbers of births, ends, returns, contributions and cells.
+The wall time over five passes fell by 2.20%, below the prediction.
+The largest per-card transport interval divided by the event count
+fell by a similar fraction.
+
+| Job 63110093 | Linear | Transposed with warp reservations |
+| :--- | ---: | ---: |
+| Single pass (ms/event) | 13.54 | 13.31 |
+| Five passes (ms/event) | 11.26 | 11.01 |
+| Five passes without hits (ms/event) | 10.40 | 10.18 |
+| Transport on the busiest card (ms/event) | 10.02 | 9.79 |
+| Maximum allocated memory (GB/card) | 23.03 | 24.24 |
+
+The executable `build-63109708-tile/replay` under the Astra
+directory has SHA256
+`8e5749a21ab5857669b966134a9bb4b7a30c5a2ab4b16e6eee91a15064822fde`.
+Both layouts carry the corrected range and at-rest behavior.

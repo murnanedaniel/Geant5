@@ -88,6 +88,7 @@ groups=[
     ('0bbd2b52','live worker grouping','63109734 63109754'),
     ('07d373d4','corrected warp queue','63110093'),
     ('22a29315','larger banks and long stream','63110285'),
+    ('fede5390','placement cache priority','63110522'),
 ]
 
 def run(*args):

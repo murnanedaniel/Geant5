@@ -20,6 +20,8 @@ trials=[
     (63110093,'tiled','63109708-tile','63110093/linear','rest'),
     (63110285,'banks32','63109708-bundle','63109135/resident','rest'),
     (63110285,'overlap32','63109708-bundle','63110285/banks32','rest'),
+    (63110522,'ordinary','63109899-persist','63109545/four','rest'),
+    (63110522,'cached','63109899-persist','63110522/ordinary','rest'),
 ]
 
 
