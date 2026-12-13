@@ -37,5 +37,5 @@ set +u
 source bench/jobs/env_perlmutter.sh
 export G5_EXTRA_MOUNTS=/opt/nvidia/hpc_sdk
 source bench/jobs/node_setup.sh
-export G5_G4DATA=$G5_WORK/wp0/cache/g4data
+export G5_G4DATA=$(realpath "$A/../../wp0/cache/g4data")
 inimage bash bench/telemetry/make_symfs.sh "$root/objects.txt" "$root/symbols"
