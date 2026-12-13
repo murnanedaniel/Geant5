@@ -1,0 +1,39 @@
+#!/bin/bash
+#SBATCH -J g5-p3-delivery
+#SBATCH -A m4958_g
+#SBATCH -C gpu
+#SBATCH -q debug
+#SBATCH --gpus=4
+#SBATCH -N 1
+#SBATCH -t 00:29:00
+#SBATCH --deadline=2026-12-16T05:50:00
+#SBATCH -o /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra/p3-scale-%j.out
+set -euo pipefail
+umask 007
+ulimit -c 0
+A=/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra
+cd "$A/native"
+python3 -B bench/gpu/native/require_angle.py "$A" 63107284
+O=$A/p3-scale-$SLURM_JOB_ID
+mkdir "$O"
+(cd "$A/p3-golden-63113690" && sha256sum -c hashes.sha256)
+(cd "$A/geo-63109035" && sha256sum -c range.sha256)
+cp "$A/build-$1/replay" "$O/measure"
+cd "$O"
+sha256sum measure
+export CUDA_CACHE_PATH=$O/cache
+export G5_BRANCH_MODE=2 G5_TILED=1 G5_ENCODE=1 G5_READ_EARLY=1 G5_PERSIST_NODES=1 G5_QUERY_MODE=3
+unset G5_LEAN_RECORDS
+nvidia-smi -L
+rc=0
+srun -N1 -n1 -c128 --cpu-bind=none --gpus=4 "$O/measure" "$A" "$A/p3-golden-63113690/roots.bin" \
+  "$A/geo-63102599/geometry.bin.active" > log 2>&1 || rc=$?
+echo "$rc" > exit_code
+tail -12 log
+if ((rc)); then exit "$rc"; fi
+test "$(grep -c '^fresh_verified rank=' log)" = 4
+test "$(grep -c '^roundtrip rank=' log)" = 40
+test "$(wc -l < assignment.csv)" = 513
+test "$(wc -l < rates.csv)" = 13
+test "$(wc -l < stream.csv)" = 601
+sha256sum *.csv log > output.sha256
