@@ -5447,3 +5447,27 @@ instruction. The byte scan can also match data in an
 executable segment. Both modules of build 63123156 had
 zero matches by both tests. Require their verified hashes
 before launch and leave the runtime guard in place.
+
+## Test additional concurrency above the hardware thread count
+
+The lower worker counts in job 63121453 were slower for
+native in the event loop, pending output checks. Test the
+opposite direction with profile feedback and early service
+initialization. Use only 80 GB cards to leave space for
+the larger Celeritas allocation. Launch with container
+networking disabled in both arms to avoid a variable
+network start cost. No simulation input needs the network.
+Keep the four processes, regional coverage and full
+output clocks unchanged.
+
+| Workers per card | Predicted native loop ms/event | Predicted regional loop ms/event |
+| ---: | ---: | ---: |
+| 32 | 100 to 112 | 94 to 103 |
+| 40 | 96 to 108 | 98 to 111 |
+| 48 | 101 to 119 | 104 to 125 |
+
+Compare the best verified clock for each engine as well as
+the direct pairs. A worker setting that slows Celeritas
+does not count as beating its best configuration. Check
+all native saved fields against job 63119977, plus the
+complete seed, readout, stack and library controls.

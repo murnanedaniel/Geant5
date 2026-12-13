@@ -13,6 +13,7 @@ A=/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra
 cd "$A/native"
 [[ $1 =~ ^[0-9]+$ ]]
 case "$2" in
+  more) labels=(t32 t40 t48) ;;
   workers) labels=(w24 w16 w32) ;;
   forest) labels=(normal proof tree concurrent) ;;
   launch) labels=(original single warm staged) ;;

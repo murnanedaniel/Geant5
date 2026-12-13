@@ -51,7 +51,11 @@ first_run=1032
 case "$order" in
   stock) engines=(stock); [[ $threads == 32 || $threads == 42 || $threads == 64 ]] ;;
   first|second|connection|train)
-    [[ $threads == 16 || $threads == 24 || $threads == 32 ]]
+    if [[ ${G5_LOCAL_ONLY:-0} == 1 ]]; then
+      [[ $policy == pgo && $scope == early && ($threads == 32 || $threads == 40 || $threads == 48) ]] || exit 1
+    else
+      [[ $threads == 16 || $threads == 24 || $threads == 32 ]]
+    fi
     native=$A/link-${4:?reader}/lib
     if [[ $policy == pgo ]]; then
       [[ $4 =~ ^[0-9]+$ && $order != train ]] || exit 1
@@ -73,6 +77,10 @@ case "$order" in
       engines=(native)
     fi
     export G5_RUN_ARGS=--gpu G5_EXTRA_MOUNTS="$G5_EXTRA_MOUNTS:/opt/nvidia/hpc_sdk"
+    if [[ ${G5_LOCAL_ONLY:-0} == 1 ]]; then
+      export G5_RUN_ARGS="--gpu --network none"
+      echo none > "$O/network"
+    fi
     nvidia-smi -L
     python3 -B "$N/require_angle.py" "$A" 63107284
     (cd "$A/geo-63109035" && sha256sum -c range.sha256)
