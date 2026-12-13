@@ -244,6 +244,10 @@ groups=[
     ('1776f203','corrected regional graph width test','63125095 63125100'),
     ('1776f203','corrected auxiliary comparison','63125103 63125104'),
     ('1261f2bc','bracketed handler retry','63125136 63125138'),
+    ('4ab71049','host child map differential check','63112782'),
+    ('329a2011','rebuild for serial graph capture','63119218'),
+    ('e2b1c728','charged launch descriptor storage','63121273'),
+    ('1287c468','matched state and q over p influence partition','63125488'),
 ]
 
 def run(*args):

@@ -6209,3 +6209,30 @@ Both medians were slower than the control on the same
 cards. The [fresh pass comparison](gpu_native.md#sustained-delivery)
 includes the charged and photon variants that matched
 the original receipts.
+
+## Photon refill vote results
+
+Job 63122854 ran all seven implementations on the
+same four A100s. The [control executable](https://github.com/murnanedaniel/Geant5/blob/7c38cd8cb991234d74bfaf168c88b7d75c012d63/results/gpu-native-2026-12-13/63122854-lane0/against-63119219.json)
+matched the earlier flight implementation on every
+group receipt. Each child matched its parent on the
+same 512 events.
+
+| Program in job 63122854 | Planes per vote | Threads per block | Blocks | Fresh ms/event |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 | 4 | 128 | 432 | 9.747 |
+| 1 | 2 | 128 | 432 | 9.797 |
+| 2 | 1 | 128 | 432 | 9.841 |
+| 3 | 8 | 128 | 432 | 9.712 |
+| 21 | 2 | 96 | 540 | 9.834 |
+| 25 | 2 | 64 | 864 | 9.780 |
+| 33 | 2 | 128 | 864 | 9.828 |
+
+Every two-plane variant lost to the parent. Program 3
+saved 0.35% with less frequent voting, short of the
+predicted gain. This change lacks replication on a longer
+input. It did not contribute to the 9.286 ms control in
+job 63122107. The [search archive](https://github.com/murnanedaniel/Geant5/blob/72acaa25320af5563c32ee6c4b0d4600e8423437/results/gpu-native-2026-12-13/lane1.json)
+contains the individual fitness values and proposed
+children. Its local path is `Geant5_work/gpu/astra/evolve/lane1.json`
+with SHA256 `144a9ed453e51616143ef7546bd031ad204ff45d57541b576f88f75d5be4285e`.
