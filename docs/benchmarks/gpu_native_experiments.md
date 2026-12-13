@@ -4041,3 +4041,12 @@ The forecast for the best program is 9.5 to 10.2 ms/event.
 Check every charge, ancestor, hit, field, transfer and terminal
 key against the original graph in each preflight. Reject a
 schedule on any change to these records.
+
+### Host compiler retry
+
+Job 63117694 rejected a targeted reader at initialization.
+The Geant5 zero-field guard found one fused multiply-add in
+the library despite the contraction flag. Keep that guard
+unaltered. Disable both FMA instruction sets in the compiler
+target as well as floating-point contraction. Require the
+same guard, output checks and forecast for the retry.

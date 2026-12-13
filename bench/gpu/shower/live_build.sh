@@ -45,7 +45,7 @@ git archive "$ref" bench/plugin | tar xf - -C "$O/src" --strip-components=2
 python3 "$D/live_patch.py" "$O/src"
 # Optional tuning for the reader only. Preserve the default CPU physics compilation.
 if [[ -n ${G5_READER_BUILD:-} ]]; then
-  printf 'set_source_files_properties(%s/bridge.cpp PROPERTIES COMPILE_OPTIONS "-march=znver3;-mtune=znver3;-fno-semantic-interposition;-ffp-contract=off")\n' "$D" >> "$O/src/CMakeLists.txt"
+  printf 'set_source_files_properties(%s/bridge.cpp PROPERTIES COMPILE_OPTIONS "-march=znver3;-mtune=znver3;-mno-fma;-mno-fma4;-fno-semantic-interposition;-ffp-contract=off")\n' "$D" >> "$O/src/CMakeLists.txt"
   if [[ $G5_READER_BUILD == lto ]]; then
     echo 'set_property(TARGET Geant5Bench PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)' >> "$O/src/CMakeLists.txt"
   fi
