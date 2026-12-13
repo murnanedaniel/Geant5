@@ -2371,3 +2371,23 @@ launch reduces mean exchange time but leaves callback time roughly
 unchanged. Include the complete host work and distinguish shared
 graph executions from requests. Measure the individual-request
 control in the same binary.
+
+### Late annihilation regression result
+
+Job 63109476 ran build 63109475 and completed all 704 development
+events. The in-process check matched 156,519,528 GPU contributions
+to host steps. These inputs include the failed sample and are
+excluded from the independent test.
+
+| Job 63109476, file 1030, event 165 | Track | Step | Energy (MeV) |
+| :--- | ---: | ---: | ---: |
+| Kinetic energy deposited while reaching rest | 271626 | 19 | 0.4590023962 |
+| Annihilation energy in the two photons | 271626 | 20 | 1.02199782 |
+| First daughter rejected at stacking | 904247 | | 0.51099891 |
+| Second daughter rejected at stacking | 904248 | | 0.51099891 |
+
+The regression observer saw exactly one such late annihilation.
+Job 63109120 used a different, rejected version. I withdrew its
+pending queue experiment 63109228, concurrent trial 63109331 and
+profile 63109404. Dependencies cancelled jobs 63109122 and
+63109406 without a run. The new profile is job 63109488.
