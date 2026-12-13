@@ -5957,8 +5957,8 @@ order would need replication against the strongest baseline.
 
 ### Contingency for file checks
 
-CPU job 63123871 finished recording 214,806,711 roots
-and verified the first 43,517,772 records from job 63119700.
+CPU job 63123871 finished recording 214,806,711 roots.
+I verified the first 43,517,772 records against job 63119700.
 The sequential hashes of large files are taking minutes
 each. If that job expires during hashing, keep the earlier
 forecast and use the same GPU program. First recheck every

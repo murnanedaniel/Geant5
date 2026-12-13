@@ -234,6 +234,9 @@ groups=[
     ('3e798f2b','fixed-work scaling','63124219'),
     ('17bace5c','photon flight reconstruction','63124265'),
     ('cf977ed3','emission replay with source index','63124387'),
+    ('7eadc5a2','persistent per-device dispatch and audit','63124597 63124604'),
+    ('fefcb390','single disk copy and receipt comparison','63124673 63124679'),
+    ('5792f1b5','80 GB photon layout replication','63124729'),
 ]
 
 def run(*args):
