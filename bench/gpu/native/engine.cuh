@@ -188,6 +188,9 @@ __device__ inline void add(double* dest,double value) {
   if (value!=0.) atomicAdd(dest,value);
 }
 __device__ inline void fail(Counters* c,int bit) { atomicOr(&c->failed,bit); }
+#ifdef G5_PHOTON_QUEUE
+#include "photon_queue.inc"
+#endif
 __device__ inline U64 mix(U64 a) {
   a=(a^(a>>30))*0xbf58476d1ce4e5b9ull;
   a=(a^(a>>27))*0x94d049bb133111ebull;
@@ -219,6 +222,10 @@ __device__ inline void send(Device& d,int which,const Particle& p,unsigned zero=
     indexPhoton(d,which,k,p);
 #endif
 #ifdef G5_APPEND
+#ifdef G5_PHOTON_QUEUE
+    if (q.tile.base) photonq::put(d,d.q[d.c->write].photon,k,p);
+    else
+#endif
     d.q[d.c->write].photon[k]=p;
 #else
     q.photon[k]=p;
@@ -635,6 +642,15 @@ __device__ inline Particle* photonInput(Device d,int j) {
   return d.q[j].photon;
 #endif
 }
+__device__ inline decltype(auto) readPhoton(Device d,int j,int i) {
+  auto* p=photonInput(d,j);
+#ifdef G5_PHOTON_QUEUE
+  if (d.q[j].tile.base) return photonq::get(p,i);
+  return Particle(p[i]);
+#else
+  return (p[i]);
+#endif
+}
 template<bool Retry> __global__ void rays(Device d) {
   int j=d.c->iteration&1;
   Work w=d.flights;
@@ -650,7 +666,7 @@ template<bool Retry> __global__ void rays(Device d) {
     if (defer(d,photons,n)) {
       for (int k=blockIdx.x*blockDim.x+threadIdx.x;k<n;k+=blockDim.x*gridDim.x) {
         int i=w.order[bins*w.pitch+k];
-        d.pending[d.c->held+k]=photonInput(d,j)[i];
+        d.pending[d.c->held+k]=readPhoton(d,j,i);
 #ifdef G5_RESUME
         if (d.resume) d.paused[d.c->held+k]=w.stop[i];
 #endif
@@ -672,6 +688,10 @@ template<bool Retry> __global__ void rays(Device d) {
       if (k>=w.sizes[bins]) {
         int index=k-w.sizes[bins];
         i=photons+index;
+#ifdef G5_PHOTON_QUEUE
+        if (d.q[j].tile.base) photonq::put(d,photonInput(d,j),i,d.pending[index]);
+        else
+#endif
         photonInput(d,j)[i]=d.pending[index];
 #ifdef G5_RESUME
         if (d.resume) w.stop[i]=d.paused[index];
@@ -680,12 +700,13 @@ template<bool Retry> __global__ void rays(Device d) {
 #endif
       i=w.order[bins*w.pitch+k];
     }
-    auto ray=getRay(photonInput(d,j)[i]);
+    const auto& input=readPhoton(d,j,i);
+    auto ray=getRay(input);
     const Stop* saved=nullptr;
 #ifdef G5_RESUME
     if (Retry && d.resume) saved=w.stop+i;
 #endif
-    enqueue(w,i,fly<false,!Retry>(d.db,ray,&d.c->failed,photonInput(d,j)[i].depth[0],search,saved));
+    enqueue(w,i,fly<false,!Retry>(d.db,ray,&d.c->failed,input.depth[0],search,saved));
   }
 }
 template<int K> __global__ void collide(Device d) {
@@ -694,7 +715,7 @@ template<int K> __global__ void collide(Device d) {
   if (d.c->failed) return;
   for (int k=blockIdx.x*blockDim.x+threadIdx.x;k<w.sizes[K];k+=blockDim.x*gridDim.x) {
     int i=w.order[K*w.pitch+k];
-    auto p=photonInput(d,j)[i];
+    auto p=readPhoton(d,j,i);
     auto s=w.stop[i];
     auto r=finish<K>(d.db.model,getRay(p),s);
     r.next.id=p.id;
@@ -704,7 +725,12 @@ template<int K> __global__ void collide(Device d) {
 #ifdef G5_WIRE
     r.next.source=p.source;
 #endif
-    atomicAdd(&d.c->planes,U64(s.steps-(s.id>=0 && K>0 && K<lateFlight)));
+    int planes=s.steps-(s.id>=0 && K>0 && K<lateFlight);
+#ifdef G5_PHOTON_QUEUE
+    if (d.q[j].tile.base) photonq::planes(&d.c->planes,planes);
+    else
+#endif
+    atomicAdd(&d.c->planes,U64(planes));
     Vec pre=translate(s.pos,p.direction,-s.last);
 #ifdef G5_GRAPH
     close(d,p,r,0,pre,s.before,s.last);

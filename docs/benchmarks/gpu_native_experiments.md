@@ -4762,3 +4762,20 @@ native run took 106.65 ms per event. Checking both layouts
 took 120.50 ms and the journal alone took 112.79 ms.
 Job 63119916 accepted the output of both arms. The
 byte savings did not produce a faster live run.
+
+## Smaller queues for complete photon state
+
+Job 63120471 is the comparison for a second use of the
+continuous input schedule. Keep every photon field that
+can vary, including the random block, polarization and
+residual optical depth. Verify the canonical values of
+all unused charged fields at every queue write. Store the
+remaining 176 bytes of the 280 byte track by warp.
+Sum completed plane counts among active lanes before
+updating the global counter.
+
+I predict a 1% to 4% saving if the queues are limited by
+store traffic. Keep the untiled full record control and
+all per-flight and per-group checks. Reject any difference
+in the keyed end states, deposits or work counts. Report
+fresh single-pass timing separately from repeated input.

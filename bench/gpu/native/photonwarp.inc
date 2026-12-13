@@ -122,6 +122,14 @@ struct Walk {
   }
 };
 
+__device__ inline decltype(auto) photon(const Particle* input,int i) {
+#ifdef G5_PHOTON_QUEUE
+  return photonq::get(input,i);
+#else
+  return (input[i]);
+#endif
+}
+
 template<bool Refill>
 __global__ void direct(Device d,GeometryView view) {
   int j=d.c->iteration&1;
@@ -135,7 +143,7 @@ __global__ void direct(Device d,GeometryView view) {
   Walk w;
   if constexpr (!Refill) {
     for (int i=tid;i<n;i+=stride) {
-      w.begin(d.db.model.photon,input[i]);
+      w.begin(d.db.model.photon,photon(input,i));
       while (w.advance(d.db,view)) {}
       enqueue(d.flights,i,w.s);
     }
@@ -156,7 +164,7 @@ __global__ void direct(Device d,GeometryView view) {
         int pick=next+__popc(vacant&((1u<<lane)-1));
         if (!live && pick<count) {
           index=base+(pick/32)*stride+pick%32;
-          w.begin(d.db.model.photon,input[index]);
+          w.begin(d.db.model.photon,photon(input,index));
           live=true;
         }
         next+=__popc(vacant);
@@ -222,7 +230,7 @@ __global__ void shadow(Device d,Audit* audit) {
       fail(d.c,536870912);
       continue;
     }
-    const auto& p=input[i];
+    const auto& p=photon(input,i);
     Stop ref=fly<false,true>(d.db,getRay(p),&d.c->failed,p.depth[0],d.search);
     const auto& got=d.flights.stop[i];
     if (!identical(ref,got) && !(atomicOr(&d.c->failed,536870912)&536870912)) {
@@ -239,6 +247,11 @@ Plan plan(const Device& d,int rank) {
   require(!std::strcmp(option,"1") || !std::strcmp(option,"2"),"G5_PHOTON_WARP must be 0, 1 or 2");
   require(d.db.nodeBytes && d.db.nodeBytes%sizeof(Node)==0 && d.db.optical==3 && d.flights.pitch==slots &&
           d.search==1 && d.resume && d.append && d.mode==8,"photon warp control mismatch");
+#ifdef G5_PHOTON_QUEUE
+  require(d.q[0].tile.base && d.q[1].tile.base && d.append,"photon queue configuration");
+  std::printf("photon_queue rank=%d bytes=%zu control=%zu\n",rank,
+              sizeof(photonq::Slab)/photonq::width,sizeof(Particle));
+#endif
   int n=d.db.nodeBytes/sizeof(Node);
   std::vector<Node> nodes(n);
   std::vector<Link> links(n);
