@@ -1,0 +1,28 @@
+direct angular check job 63107284
+photoelectric development check OrderedDict([('process', '2012'), ('band', 'all'), ('metric', 'e_angle'), ('ref', '184804.5813095827'), ('model', '185369.4941451677'), ('difference_pct', '0.30568118581362214'), ('two_se_pct', '0.18583551470198015')])
+initial.bin: OK
+roots.bin: OK
+events.csv: OK
+geometry.bin: OK
+geometry.bin.active: OK
+geometry.bin.gamma: OK
+geometry.bin.loss: OK
+geometry.bin.loss.range: OK
+geometry.bin.materials: OK
+ab69f1eaf30ec603a1f38c3e2ec347cdbc6ffdefeb203222ad00e5bc376a387b  measure
+GPU 0: NVIDIA A100-SXM4-40GB (UUID: GPU-5aeab6da-3338-6fba-3316-92f29574dbd9)
+GPU 1: NVIDIA A100-SXM4-40GB (UUID: GPU-0a4aa27d-978f-f27b-c62c-d7f0ceb859cb)
+GPU 2: NVIDIA A100-SXM4-40GB (UUID: GPU-06c81dc5-68f8-397b-06cf-55ed9b2aa827)
+GPU 3: NVIDIA A100-SXM4-40GB (UUID: GPU-44081cfa-9589-5d3a-9579-7011979d20f5)
+placement_cache card=2 requested=5205024 granted=5242880
+resident 2 31266504704
+identity 0 18976310 438783 differences 0
+verified 1 4 3 18976310 438783 0 10887407536605347649
+identity 0 19193378 439857 differences 0
+verified 3 4 3 19193378 439857 0 4040521281475035859
+identity 0 19745260 405896 differences 0
+verified 0 4 3 19745260 405896 0 569839857092609329
+terminate called after throwing an instance of 'std::runtime_error'
+  what():  operation not permitted when stream is capturing
+srun: error: nid003317: task 0: Aborted
+srun: Terminating StepId=63119939.1
