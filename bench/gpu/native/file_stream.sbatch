@@ -18,10 +18,22 @@ O=$A/p3-scale-$SLURM_JOB_ID
 mkdir "$O"
 [[ $1 =~ ^[0-9]+$ && $2 == 63123871 ]]
 B=$A/p3-golden-$2
-(cd "$B" && sha256sum -c hashes.sha256)
+manifest=$B/hashes.sha256
+if [[ -n ${3:-} ]]; then
+  [[ $3 =~ ^[0-9]+$ && $1 == 63123856 ]]
+  manifest=$A/p3-verify-$3/hashes.sha256
+  test "$(wc -l < "$manifest")" = 5
+  test -s "$A/p3-verify-$3/large.sha256"
+  # Recheck the two actual GPU inputs at use. The CPU recovery already
+  # compared all fields in both banks and independently hashed all files.
+  (cd "$B" && grep -E '  (mapping.csv|extended.bin)$' "$manifest" > "$O/selected.sha256"
+   test "$(wc -l < "$O/selected.sha256")" = 2 && sha256sum -c "$O/selected.sha256")
+else
+  (cd "$B" && sha256sum -c hashes.sha256)
+fi
 (cd "$A/geo-63109035" && sha256sum -c range.sha256)
 cp "$A/build-$1/replay" "$O/measure"
-cp "$B"/{mapping.csv,hashes.sha256} "$O/"
+cp "$B"/mapping.csv "$manifest" "$O/"
 tool=$PWD/bench/gpu/native/fresh_report.py
 cd "$O"
 sha256sum measure

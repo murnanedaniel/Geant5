@@ -5954,3 +5954,16 @@ Compare both arms against six-region Celeritas with launch
 order reversed. I expect 2% to 7% less time through exit
 by avoiding synchronous file creation. A win in one launch
 order would need replication against the strongest baseline.
+
+### Contingency for file checks
+
+CPU job 63123871 finished recording 214,806,711 roots
+and verified the first 43,517,772 records from job 63119700.
+The sequential hashes of large files are taking minutes
+each. If that job expires during hashing, keep the earlier
+forecast and use the same GPU program. First recheck every
+event and byte of both completed banks on a CPU node. Check
+all producer tallies, the old prefix and the hashes already
+written. Compute the remaining hashes in parallel. Make no
+change to the original files. Require both GPU input hashes
+again at use.
