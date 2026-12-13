@@ -1,0 +1,71 @@
+{
+  "reference": {
+    "job": "63120471",
+    "card_gb": 40,
+    "events": 1024,
+    "groups": 40,
+    "executable": "45405ffeb71d241c0a64451cdb30ef8e8b2aa47b2cd35ef02684ad14efaa149a",
+    "assignment": "b55ceec59c2dd10d1a75fcbb5cad61cab5d628bdf1a402ec4828d8244496de36",
+    "mapping": "49801040a5f3943d470178699079c827215f56401fd85565be7f9f0d3ab2a3c5",
+    "max_group_ms": 1316.85,
+    "clocks": [
+      {
+        "schedule": "base",
+        "passes": 1,
+        "minimum": 9.479763911133,
+        "median": 9.482244561523,
+        "maximum": 9.488272561523
+      },
+      {
+        "schedule": "base",
+        "passes": 4,
+        "minimum": 9.380394664795,
+        "median": 9.381864272461,
+        "maximum": 9.383528782227
+      }
+    ],
+    "totals": {
+      "ends": 775636018,
+      "returns": 18379570,
+      "births": 750497816,
+      "records": 216110039,
+      "cells": 24854083
+    }
+  },
+  "trial": {
+    "job": "63121278",
+    "card_gb": 80,
+    "events": 1024,
+    "groups": 40,
+    "executable": "4ce66c11b6612d40c532266639b60503b90ae290503ba13ef199f85028b6d4c8",
+    "assignment": "b55ceec59c2dd10d1a75fcbb5cad61cab5d628bdf1a402ec4828d8244496de36",
+    "mapping": "49801040a5f3943d470178699079c827215f56401fd85565be7f9f0d3ab2a3c5",
+    "max_group_ms": 1343.9,
+    "clocks": [
+      {
+        "schedule": "0",
+        "passes": 1,
+        "minimum": 9.62271528418,
+        "median": 9.636374505859,
+        "maximum": 9.64762024707
+      },
+      {
+        "schedule": "1",
+        "passes": 1,
+        "minimum": 9.680356748047,
+        "median": 9.691866753906,
+        "maximum": 9.699212811523
+      }
+    ],
+    "totals": {
+      "ends": 775636018,
+      "returns": 18379570,
+      "births": 750497816,
+      "records": 216110039,
+      "cells": 24854083
+    }
+  },
+  "same_binary": false,
+  "same_receipts": true,
+  "changed": []
+}
