@@ -59,7 +59,13 @@ for engine in "${engines[@]}"; do
         if [[ -n ${G5_LIVE_TUNING:-} ]]; then export G5_RUN_ENV="$G5_RUN_ENV $G5_LIVE_TUNING"; fi
         flags=(--electron-manager lean --slab-walk both --zero-field on --constant-field on)
       fi
-      inimage python3 "$G5_REPO_DIR/stack/ddsim_golden.py" --output "$PWD/edm4hep.root" --bench-json "$PWD/bench.json" \
+      launch=(inimage)
+      if [[ ${G5_PERF_LIVE:-0} == 1 ]]; then
+        launch=(perf record -q -e cycles:u -F 199 --call-graph dwarf,4096 -k CLOCK_MONOTONIC -m "$G5_PERF_PAGES"
+                -o "$PWD/record.data" -- "$G5_REPO_DIR/stack/run_in_image.sh")
+        flags+=(--dump-maps "$PWD/maps.txt")
+      fi
+      "${launch[@]}" python3 "$G5_REPO_DIR/stack/ddsim_golden.py" --output "$PWD/edm4hep.root" --bench-json "$PWD/bench.json" \
         --em-source "$bank" --em-source-first "$((32*i))" --gun geantino --events 32 --threads "$threads" \
         --seed "$((seed+i))" --late-limit 25.5 --late-finish hit --readout-window 25 \
         --em-settings deep_eb=0.3,deep_ee=0.3,deep_hb=0.3,deep_he=0.3 "${flags[@]}"

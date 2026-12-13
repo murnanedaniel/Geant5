@@ -3191,3 +3191,20 @@ compare the two table types on their own, then together with
 streaming playback. Test the combination with asynchronous delivery
 in another batch using the same CUDA library within that batch.
 Reject every variant with any change of saved values or links.
+
+## Sampling host instructions in the event loop
+
+Use hardware user-cycle sampling on the GPU node for all four
+live workers in each engine. Limit samples to each worker's
+benchmark interval using the same monotonic clock. Report
+instruction shares by the sampled leaf and separately by the
+first of the declared enclosing categories on the available
+stack. Preserve unresolved samples. Do the symbol analysis in a
+regular CPU job.
+
+For the 128-event bank I expect the playback, tracking and
+truth callbacks together to account for more than a third of
+native user-cycle samples. I expect under a quarter to be in
+the device runtime and driver. The sample distributions can guide
+which code to change. Do not use the profiled wall clocks to
+compare production throughput.
