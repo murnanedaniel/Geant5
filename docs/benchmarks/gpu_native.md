@@ -604,3 +604,22 @@ a 5% reduction in total device time. Also try grouping just by
 energy. Retain a variant only if every track end, hand-back and
 contribution agrees with the control in the same binary. Use the
 first measured pass of the diagnostic graph for stage attribution.
+
+### Suppressing empty callbacks after transport
+
+The steering uses the full DD4hep truth handler with a kinetic energy
+threshold of 100 MeV and keep-all off. A secondary below threshold
+without tracker or calorimeter hits is absent from the truth record
+wherever it was born. Test an even narrower case. Require an electron,
+positron or photon produced on the GPU, no sensitive deposit at any
+time, no daughter, no late step, no request for host transport and a
+terminal state on the device. All transport, energy accounting and
+production cuts run before this test. Keep the Geant4 birth and stack
+assignment. Skip playback only for the already finished empty history.
+Reject a track carrying user information or a missing termination.
+
+I expect a reduction of at least 15% in host drain time compared with
+the original callback control from job 63104378. Compare each EDM4hep
+collection with that job, including truth and parent links. Require
+the same contribution files byte for byte. No physics acceptance can
+come from matching the rejected control.
