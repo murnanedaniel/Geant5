@@ -121,6 +121,11 @@ struct Pipe : Runner {
       e=std::max(e,x.end); r=std::max(r,x.back);
       h=std::max(h,x.hit); c=std::max(c,x.cell);
     }
+#ifdef G5_REFILL_SCALE
+    // Receive any other card's group, never assume its actual work
+    // counts fit buffers sized from the default local assignment.
+    e=maxEnds; r=maxReturns; h=maxHits; c=maxHits;
+#endif
     for (auto& x:transfers) {
       x=std::make_unique<Download>(e,r,h,c);
 #ifdef G5_LINEAGE

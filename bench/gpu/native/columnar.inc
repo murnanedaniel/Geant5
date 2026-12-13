@@ -304,6 +304,11 @@ void install(Pipe& gpu) {
     check(cudaGraphExecDestroy(b.exec[1]));
 #ifdef G5_PHOTON_WARP_BUILD
     b.exec[1]=graph(d,gpu.stream,flight);
+#ifdef G5_REFILL_SCALE
+    check(cudaGraphExecDestroy(b.exec[0]));
+    d.hits=nullptr;
+    b.exec[0]=graph(d,gpu.stream,flight);
+#endif
 #else
     b.exec[1]=graph(d,gpu.stream);
 #endif
@@ -438,6 +443,26 @@ void prepare(Pipe& gpu) {
     std::printf("columns_verified rank=%d part=%d slot=%d contributions=%d cells=%d original=%zu columns=%zu\n",
                 gpu.rank,part,j,x.n.hit,x.n.cell,x.n.hit*sizeof(Contribution)+x.n.cell*sizeof(Cell),
                 x.n.hit*Parts::bytes+x.n.cell*Hits::bytes);
+#ifdef G5_REFILL_SCALE
+    // Compare the complete returned particle tree from the no-hit graph
+    // with the same keyed reference. Only hit and cell counts may change.
+    photonwarp::start(flight);
+    gpu.issue(j,part,0,true);
+    gpu.scoreBank(j);
+    gpu.copyBank(j,0);
+    gpu.drainCopies();
+    gpu.checkWire(j,true);
+    gpu.verifyLineage(x);
+    check(cudaMemcpyAsync(b.born,x.born->ptr,x.n.children*sizeof(Origin),cudaMemcpyHostToDevice,s));
+    check(cudaMemcpyAsync(b.ends,x.ends.ptr,x.n.end*sizeof(End),cudaMemcpyHostToDevice,s));
+    check(cudaMemcpyAsync(b.back,x.back.ptr,x.n.back*sizeof(ReturnState),cudaMemcpyHostToDevice,s));
+    check(cudaStreamSynchronize(s));
+    ref.ref.hit=ref.ref.cell=0;
+    ref.test(false,restored,x.n,gpu.out);
+    photonwarp::finishCheck(flight,gpu.rank,part,x.n);
+    std::printf("particle_only_verified rank=%d part=%d\n",gpu.rank,part);
+#endif
+
   }
 #ifdef G5_CHARGE_PACK
   inspect=0;

@@ -5802,3 +5802,27 @@ The common permutation helped native and slowed Celeritas.
 Using the faster schedule for each engine left native behind
 on both clocks. The earlier regional comparison remains the
 stronger external result.
+
+## Fixed-work scaling with one-group-ahead delivery
+
+Use all 1,024 distinct events of job 63119700 on one, two
+and four active A100s. At every width initialize four
+contexts outside the timing interval. Send all forty groups
+to the first active cards. Reassign only the host input
+leases and the expected receipts. Within each set of ten
+groups keep one group ahead. Drain each set before reusing
+its GPU with new inputs. Rotate width order across repetitions.
+
+Compare with and without hit scoring and delivery. Always
+return the complete ancestry and handoff records. Require
+independent keyed preflights for both graphs on each group
+and equal work counts and energy accounting at every width.
+Keep the earlier 32 GB device and ten second latency limits.
+Set the pinned host limit to 180 GB across all contexts.
+Include host grouping in each of the six clocks and collect
+per-group latency and kernel and transfer timings.
+
+I expect 3.8 to 4.0 times the throughput of one card with
+four active cards. The scored four-card median should be
+9.3 to 9.8 ms per event, with hit suppression saving up to
+10%. A result without hits cannot qualify for the target.

@@ -139,7 +139,9 @@ struct FreshBank {
 #elif defined(G5_FRESH_TUNE)
 #include "tune_delivery.inc"
 #endif
-#ifdef G5_FILE_STREAM
+#ifdef G5_REFILL_SCALE
+#include "refill_scale.inc"
+#elif defined(G5_FILE_STREAM)
 #include "file_stream.inc"
 #elif defined(G5_MERGE_IO)
 #include "fastmerge.inc"
@@ -177,8 +179,12 @@ void runPipe(fs::path root,fs::path input,fs::path atoms) {
   std::array<std::future<void>,4> tasks;
   for (int rank=0;rank<4;++rank) {
     check(cudaSetDevice(rank));
+#ifdef G5_REFILL_SCALE
+    int most=std::max_element(plan.lengths.begin(),plan.lengths.end())-plan.lengths.begin();
+#else
     int most=rank;
     for (int k=rank;k<blockCount;k+=4) if (plan.lengths[k]>plan.lengths[most]) most=k;
+#endif
     auto largest=source.expand(plan.lists[most]);
     cards[rank]=std::make_unique<Pipe>(root,atoms,largest,rank);
   }
