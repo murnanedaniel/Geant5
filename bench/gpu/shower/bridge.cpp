@@ -70,6 +70,9 @@
 #error G5_FAST_LEAVES requires G5_FAST_HOST, G5_GRAPH, G5_INDEX and G5_EMPTY
 #endif
 #include "../native/child_table.hh"
+#ifdef G5_STACK_INDEX
+#include "../native/child_stack.hh"
+#endif
 #endif
 #ifdef G5_PATHS
 #include "../native/path_index.hh"
@@ -404,7 +407,11 @@ struct Worker {
   Worker& records(const HistoryStart&) { return *this; }
 #endif
 #ifdef G5_FAST_LEAVES
+#ifdef G5_STACK_INDEX
+  ChildStack<HistoryStart> child;
+#else
   ChildTable<HistoryStart> child;
+#endif
 #else
   std::unordered_map<G4Track*,HistoryStart> child;
 #endif
@@ -582,6 +589,9 @@ struct Worker {
     int current=manager()->GetConstCurrentEvent()->GetEventID();
     if (current==stats.event) return;
     complete();
+#ifdef G5_STACK_INDEX
+    if (stats.event>=0) child.finish(stats.key);
+#endif
     if (!pending.empty() || !entering.empty()) fail("event changed with "+
         std::to_string(pending.size())+" pending and "+std::to_string(entering.size())+" suspended");
 #ifdef G5_SHARED_SETUP
@@ -926,6 +936,12 @@ Particle particle(G4Track* t,const G4VTouchable& location,bool boundary,[[maybe_
     fail("entry placement mismatch");
   const int known=placed;
   ++worker->stats.entries;
+#elif defined(G5_STACK_INDEX)
+  if (placed<0) fail("missing cached placement");
+#ifdef G5_STACK_INDEX_SHADOW
+  if (placed!=worker->placement(&location)) fail("different cached placement");
+#endif
+  const int known=placed;
 #elif defined(G5_PATHS)
   const int known=worker->placement(&location);
 #else
@@ -1578,6 +1594,9 @@ void finish() {
   if (!worker) return;
   if (!worker->pending.empty() || !worker->entering.empty()) fail("unfinished event");
   worker->complete();
+#ifdef G5_STACK_INDEX
+  if (worker->stats.event>=0) worker->child.finish(worker->stats.key);
+#endif
 #ifdef G5_SHARED_SETUP
   const auto finishStart=Clock::now();
   saveSummary(worker->stats,worker->saved,true);

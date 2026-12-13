@@ -5528,3 +5528,22 @@ Check the emitted columns and all original ancestry as
 before. I expect 3% to 8% less time relative to job
 63120471 if the new queue saves enough divergence to
 offset its scratch space and memory traffic.
+
+## Keep the latest child at the top of the lookup table
+
+First test whether most GPU daughters return to the reader
+in reverse insertion order. A contiguous list can serve
+those lookups at the last element. Index every entry as
+well so any other Geant4 stack order remains valid. Cache
+an entry placement only when the touchable object is the
+already checked handle. Leave Geant4 stacking, IDs, truth
+and all sensitive callbacks unchanged.
+
+Require a randomized CPU table test before building the
+readers. Compare every insertion, lookup, removal and
+placement in the checking arm. Then compare the plain
+list and a variant with step and score reuse. Require
+unchanged counters, deposits and saved collections.
+I expect 5% to 12% less time in worker playback if
+most removals are from the top. I expect a 2% to 6%
+saving on the live calorimeter clock.

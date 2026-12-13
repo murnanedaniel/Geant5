@@ -287,7 +287,18 @@ bool consume(Worker& w,G4Track* t) {
   // Geant4 can start an outward-going daughter in the world even
   // though the device has a zero crossing from the parent's slice.
   // In that case there is no material step to play back.
+#ifdef G5_STACK_INDEX
+  // The saved parent handle can only replace a path query if the
+  // current object is that very same, already checked immutable handle.
+  const bool same=key.born>=0 && key.born<int(w.touch.size()) &&
+                  t->GetTouchable() && t->GetTouchable()==w.touch[key.born]();
+  const int placed=same ? key.born : w.placement(t->GetTouchable());
+#ifdef G5_STACK_INDEX_SHADOW
+  if (placed!=w.placement(t->GetTouchable())) fail("changed child placement");
+#endif
+#else
   const int placed=w.placement(t->GetTouchable());
+#endif
   if (placed<0) {
     if (key.head<0 || key.head>=batch.count) fail("missing outward history");
 #ifdef G5_DELTA

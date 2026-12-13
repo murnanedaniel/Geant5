@@ -12,6 +12,10 @@ umask 007
 A=/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra
 cd "$A/native"
 export G5_RETAIN_REASON=1 G5_STACK_TRACE=1
+if [[ " $* " == *" stackindex"* ]]; then
+  g++ -std=c++17 -O2 -DG5_STACK_INDEX "$PWD/bench/gpu/native/table_test.cpp" -o "$A/table-test-$SLURM_JOB_ID-stack"
+  "$A/table-test-$SLURM_JOB_ID-stack"
+fi
 if [[ " $* " == *" flat"* ]]; then
   g++ -std=c++17 -O2 "$PWD/bench/gpu/native/table_test.cpp" -o "$A/table-test-$SLURM_JOB_ID"
   "$A/table-test-$SLURM_JOB_ID"
@@ -22,6 +26,11 @@ for kind in "$@"; do
     export G5_LINK_LABEL=$kind G5_DEVICE_JOB=63109495-range_wide_service
     export G5_HOST_FLAGS="-DG5_GRAPH -DG5_INDEX -DG5_EMPTY -DG5_STREAM -DG5_FAST_HOST -DG5_STACK_TRACE"
     case "$kind" in
+      stackindex|stackindexcheck|stackindexplus)
+        G5_DEVICE_JOB=63112636
+        G5_HOST_FLAGS+=" -DG5_STREAM_PLAY -DG5_PATHS -DG5_INTERIOR -DG5_FAST_LEAVES -DG5_DENSE_IDS -DG5_STACK_INDEX -mno-fma -mno-fma4"
+        if [[ $kind == stackindexcheck ]]; then G5_HOST_FLAGS+=" -DG5_STACK_INDEX_SHADOW"; fi
+        if [[ $kind == stackindexplus ]]; then G5_HOST_FLAGS+=" -DG5_REUSE_STEP -DG5_SCORE_ONCE"; fi ;;
       gpumark|gpumarkcheck|linear)
         G5_DEVICE_JOB=63122368-marked
         G5_HOST_FLAGS+=" -DG5_STREAM_PLAY -DG5_PATHS -DG5_INTERIOR -DG5_FAST_LEAVES -DG5_DENSE_IDS -DG5_CLOSED -DG5_BRANCH_TAGS"
