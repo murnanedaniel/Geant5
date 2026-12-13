@@ -3804,3 +3804,29 @@ repeats preparation. Host reconstruction of the compact fields
 and Geant4 continuation remain outside this delivery clock.
 I expect 9.6 to 11.0 ms per event because the last group drains
 without overlap. A capacity error invalidates that partitioning.
+
+## Locality result and faster long-bank playback
+
+Job 63114262 ran the same 128 different events with 16
+workers per GPU on a node with four 80 GB A100s. Job
+63114268 verified both native variants against the unrestricted
+run. The [actual CPU masks and device buses](https://github.com/murnanedaniel/Geant5/blob/fd813049695ac18b151d4924cf7a437800cf84bb/results/gpu-native-2026-12-13/affinity.csv)
+were consistent with the requested NUMA domains.
+
+| Job 63114262 | Native ms/event | Celeritas ms/event |
+| :--- | ---: | ---: |
+| Unrestricted | 125.49 | 82.82 |
+| Both hardware threads on each local core | 131.15 | 99.52 |
+| One hardware thread per local core | 125.22 | 84.14 |
+
+Neither local configuration reached the predicted improvement.
+Keep unrestricted placement. Test the combined path reader of
+job 63113775 and its checked interior placement in the asynchronous
+service at 24 workers per card. Job 63114383 measured 86.49
+ms per native event, pending output checks at the time of
+this forecast. I predict 77 to 83 ms on the same 512 events
+with this change. Compare against Celeritas in the same job.
+Require the same input, PGO stack and device library hashes
+as job 63113872. Check every native output collection and
+contribution file against that run. Include all draw and process
+counts, allowing for regrouping of workers.

@@ -14,7 +14,18 @@ cd "$A/native"
 ref="$A/p3-paired-$2/long"
 trial="$A/p3-paired-$1/long"
 cmp "$trial/stack.sha256" "$ref/stack.sha256"
-cmp "$trial/inputs" "$ref/inputs"
+if [[ ${3:-} == reader ]]; then
+  test "$(wc -l < "$trial/inputs")" = 5
+  test "$(wc -l < "$ref/inputs")" = 5
+  cmp <(head -3 "$trial/inputs") <(head -3 "$ref/inputs")
+  cmp <(sed -n '4p' "$trial/inputs" |cut -d' ' -f1) <(sed -n '4p' "$ref/inputs" |cut -d' ' -f1)
+  for file in "$trial/inputs" "$ref/inputs"; do
+    sed -n '4,5p' "$file" |sha256sum -c -
+  done
+else
+  cmp "$trial/inputs" "$ref/inputs"
+fi
+python3 -B bench/gpu/native/long_counters.py "$ref" "$trial" 128
 bash bench/gpu/native/long_check.sbatch "$1" &
 reader=$!
 rc=0

@@ -158,3 +158,23 @@ pions with tracker hits. I expect pions and their recorded
 descendants to contribute the largest positive share of count
 variance across species. The test cannot tell which hits
 preceded calorimeter entry or reconstruct original random draws.
+
+## Tracker identity result
+
+Job 63114771 compared the stock replay and the earlier native
+sample before the suspension correction. In the
+[generator matches](https://github.com/murnanedaniel/Geant5/blob/fd813049695ac18b151d4924cf7a437800cf84bb/results/gpu-native-2026-12-13/63114771/signatures.csv)
+only 72,005 of 138,571 stable charged pions had a unique match
+in both files. The 95% prediction failed. Of those with linked
+tracker hits on either side, 243 of 52,522 had identical hits
+in collection order. No pion differed in order alone.
+
+In the [variance partition](https://github.com/murnanedaniel/Geant5/blob/fd813049695ac18b151d4924cf7a437800cf84bb/results/gpu-native-2026-12-13/63114771/variation.csv)
+from job 63114771, the pion share was 28.52%, the largest
+identified contribution. Links reaching an unmatched generator
+record accounted for 48.44%. The matching key requires equality
+of the species and momentum at recorded precision. Missing
+matches need not imply missing particles. The common generator
+event and run seed alone did little to preserve individual
+tracker records. These data cannot locate the first different
+draw or show whether coupling just the primaries would suffice.
