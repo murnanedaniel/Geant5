@@ -1,5 +1,24 @@
 # GPU-native ODD electromagnetic showers
 
+## Findings so far
+
+The full target remains open. The [first independent production gate](#independent-production-gate)
+returned no passes in job 63104136. The fastest bank timing leaves
+Geant4 work outstanding. The [matched DD4hep comparison](#same-bank-comparison-with-celeritas)
+favors Celeritas, with different coverage of the physics processes.
+
+| Scope, four A100 | Job | ms per event |
+| :--- | ---: | ---: |
+| Device transport and scoring at ideal balance | 63104775 | 8.23 |
+| Same bank with transfers, slowest partition | 63104775 | 9.06 |
+| Native through DD4hep with compact callbacks | 63104700 | 1,230.11 |
+| Celeritas through DD4hep at the same CPU concurrency | 63104378 | 453.47 |
+
+The first two rows project throughput using copies of a batch. The
+last two rows measure actual event loops including processing outside
+the calorimeter, starting from the same bank. Neither pair is a full
+golden production passing the physics gate.
+
 ## Predictions and acceptance rules before the first measurement
 
 The allowance for all electromagnetic transport, hits and hand-back is
@@ -392,14 +411,14 @@ fraction, the widest 9.802% for the relative momentum residual.
 At the observed paired variance, reducing that last half-width to
 0.1% would require about 1.23 million events by inverse square root
 scaling, even before allowing for power. This is an extrapolation
-from job 63104136. The [individual results](../../results/gpu-native-2026-12-13/63104136/verdicts.csv)
+from job 63104136. The [individual results](https://github.com/murnanedaniel/Geant5/blob/ab1dc39b9892969e8a3aa7b3e65b8e46057a6173/results/gpu-native-2026-12-13/63104136/verdicts.csv)
 include the intervals. A second calculation checked the weight
 derivatives against all 128 pairs.
 
 In job 63104136 all 26,725,212 device contributions were found in
 the output. Checks of cell centers, duplicate steps, time window
 and truth links passed. They establish internal consistency only.
-The [manifest](../../results/gpu-native-2026-12-13/63104136/production.sha256)
+The [manifest](https://github.com/murnanedaniel/Geant5/blob/ab1dc39b9892969e8a3aa7b3e65b8e46057a6173/results/gpu-native-2026-12-13/63104136/production.sha256)
 lists the SHA256 of large production files relative to
 `/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra/`.
 Its SHA256 is `487ade9e2e5116f178b55ca1a9b98f044321b2be15778726a57f6fe33bdef470`.
@@ -413,7 +432,7 @@ both and the callbacks 1,036.85 ms per event. These clocks overlap.
 The graph sent 86.92 GB to the host in 128 events to reproduce the
 tracking callbacks. Job 63104132 recorded 1,778,427 exits
 and 1,478,716 re-entries. It also reported 820,113 fallbacks.
-Only measured fields are in the [event records](../../results/gpu-native-2026-12-13/63104136/live.csv).
+Only measured fields are in the [event records](https://github.com/murnanedaniel/Geant5/blob/ab1dc39b9892969e8a3aa7b3e65b8e46057a6173/results/gpu-native-2026-12-13/63104136/live.csv).
 The legacy log has placeholders for uninstrumented drop and mass sums.
 
 ### Matched event-loop clocks
@@ -537,7 +556,7 @@ build 63104366, without the later indexed navigation.
 Celeritas was faster on this workload. The comparison includes the
 cost of the native verification records. The Celeritas process
 omissions described above still apply. Neither is the CPU
-reference for the physics gate. The [clocks](../../results/gpu-native-2026-12-13/63104378/times.json)
+reference for the physics gate. The [clocks](https://github.com/murnanedaniel/Geant5/blob/ab1dc39b9892969e8a3aa7b3e65b8e46057a6173/results/gpu-native-2026-12-13/63104378/times.json)
 include the duration of each four-event block per worker. Each warm
 block estimate divides its longest worker time by 16. There was no
 barrier between blocks. The first row measures the full interval.
@@ -579,7 +598,7 @@ either earlier result. The default builds remain different. Use the
 same executable for control and reordered schedules, and require a
 fresh physics gate before selecting a new executable.
 
-Job 63104600 also produced the [output manifest](../../results/gpu-native-2026-12-13/63104600/large.sha256)
+Job 63104600 also produced the [output manifest](https://github.com/murnanedaniel/Geant5/blob/ab1dc39b9892969e8a3aa7b3e65b8e46057a6173/results/gpu-native-2026-12-13/63104600/large.sha256)
 for the paired clocks and the diagnostic dumps under the Astra directory
 above. Its SHA256 is `c4a3f72bfbeb9abc5a2bb5f332de3fc4777b0f7e2ccbae57a3874e376d79fdf4`.
 
@@ -631,7 +650,7 @@ The full clock was 1,606.24 ms per event. The host part of the
 drain, at ideal balance, fell from 725.31 ms in job 63104378 to
 597.56 ms. Job 63104618 checked all 37 collections on all 96 event
 assignments. Every collection and contribution file matched. The
-[manifest](../../results/gpu-native-2026-12-13/63104618/large.sha256)
+[manifest](https://github.com/murnanedaniel/Geant5/blob/ab1dc39b9892969e8a3aa7b3e65b8e46057a6173/results/gpu-native-2026-12-13/63104618/large.sha256)
 relative to the Astra directory has SHA256
 `3aca3977a9452f9242200b15d54708961b732bab84a044b603880373bda31ad6`.
 
@@ -742,7 +761,7 @@ against 1,733.70 ms in job 63104378. The host part of the drain fell
 from 725.31 to 388.78 ms per event at ideal balance. Job 63104702
 found all 37 collections identical in all 96 assignments, including
 the duplicate-copy checks. The contribution files were byte-identical.
-The [manifest](../../results/gpu-native-2026-12-13/63104702/large.sha256)
+The [manifest](https://github.com/murnanedaniel/Geant5/blob/ab1dc39b9892969e8a3aa7b3e65b8e46057a6173/results/gpu-native-2026-12-13/63104702/large.sha256)
 relative to the Astra directory has SHA256
 `9558a8ed80e37a7958a8d08d6b2ca41088f7b66270734968a0554933fad9e00a`.
 This change preserves the reference callback output on the bank.
