@@ -12,7 +12,7 @@ export G5_EXTRA_MOUNTS=/opt/nvidia/hpc_sdk G5_RUN_ARGS=--gpu
 if [[ -n ${G5_BANK_CASE:-} ]]; then export G5_NO_G4DATA=1; fi
 source bench/jobs/node_setup.sh
 if [[ -n ${G5_BANK_CASE:-} ]]; then
-  export G5_G4DATA=$W/cache/g4data G5_G4_PREFIX=/tmp/g5install/bo-pgo3-g4 G5_DD4HEP_PREFIX=/tmp/g5install/bo-pgo3-dd4hepmt
+  export G5_G4DATA=$W/wp0/cache/g4data G5_G4_PREFIX=/tmp/g5install/bo-pgo3-g4 G5_DD4HEP_PREFIX=/tmp/g5install/bo-pgo3-dd4hepmt
   tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
   export G5_PRELOAD="$(ls "$G5_G4_PREFIX"/lib/libG4*.so | paste -sd:):$tbb"
   sha256sum "$G5_DD4HEP_PREFIX"/lib/{libDDCore,libDDG4}.so "$G5_G4_PREFIX"/lib/libG4event.so > "$O/stack.sha256"
