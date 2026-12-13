@@ -6159,3 +6159,18 @@ Before resubmission require an exact match to the frozen
 DD4hep steering from job 63123874. The executable inputs,
 worker counts, checks, clocks and forecasts for the two
 experiments remain unchanged.
+
+## Bracket both service schedules with ordinary dispatch
+
+The control in job 63124597 took 290.33 ms per event.
+One process finished more than 23 seconds after every
+other process. Its event 22 alone took 30.16 seconds,
+of which only 0.57 seconds was in GPU exchange. There
+is no basis for crediting a large speedup to the handlers
+from this comparison. Retain every event and repeat the
+test with the same build. Reverse the order of the two
+queue choices and run the ordinary control again last.
+Compare against the faster ordinary control and keep both
+in the record. Require the original receipt checks. I
+retain the prediction of at most 3% reduction in wall
+time. A new worker coverage failure invalidates that arm.
