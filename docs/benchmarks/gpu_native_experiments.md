@@ -2599,3 +2599,14 @@ The executable `build-63109708-tile/replay` under the Astra
 directory has SHA256
 `8e5749a21ab5857669b966134a9bb4b7a30c5a2ab4b16e6eee91a15064822fde`.
 Both layouts carry the corrected range and at-rest behavior.
+
+### Counting the development events
+
+Job 63109490 saw 64 EDM entries per worker and 32 distinct
+event headers per worker. The raw window audit checks every entry.
+The contribution check first verifies identical collections for
+repeated event headers and then counts each header once. This
+gives 128 development events across the four workers. Repeated
+entries give no extra statistical power. In the production path
+the ordering check verifies the same fingerprints before and
+after selecting one entry per event.
