@@ -737,3 +737,31 @@ in job 63112424 stands.
 The [reconstruction manifest](https://github.com/murnanedaniel/Geant5/blob/11dc22a0327ff90549756e0184855344c82078aa/results/gpu-native-2026-12-13/63124265/large.sha256)
 covers `Geant5_work/gpu/astra/p3-precision-63124265/`.
 Its SHA256 is `e620ea71680bb3ca1e37863d921a499019e7f828ec86b8001049c5373b3c761a`.
+
+## Which tracks limit precision?
+
+Use only existing development tables from job 63124265.
+For each event compare the stored charge, momentum and
+vertex with exact equality across the two files. Keep
+states with multiplicity separate. For unique states
+with one matched track on each side distinguish equal
+from changed fitted q/p. Count a charged state present
+in both files with a match on only one side separately
+from a state absent on one side. A shared state does
+not identify a physical trajectory by itself.
+
+Recompute all matched counts and clipped signed and
+absolute q/p residuals. Require agreement with the
+original summaries and both paired influence vectors,
+including the uncertainty in the reference scale.
+Attribute variance by each component's covariance with
+the total divided by total variance. Fractions can be
+negative. They must sum to one.
+
+For the first-flight intervention I expect less than
+half the matched tracks to have exactly equal fitted q/p.
+I predict that particles present on both sides with
+one changed fit each account for over half the relative
+q/p bias variance. A different result would suggest
+targeting particle correspondence or matching instead.
+These data cannot change the gate decision.
