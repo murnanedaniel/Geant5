@@ -1,0 +1,31 @@
+{
+  "within": 24,
+  "outside": [
+    "22_draw_mean",
+    "live_at_15pct",
+    "live_at_25pct",
+    "live_at_35pct",
+    "live_at_45pct",
+    "live_at_55pct",
+    "live_at_5pct",
+    "live_at_65pct",
+    "live_at_75pct",
+    "live_at_85pct",
+    "live_at_95pct",
+    "photons",
+    "process_1091_fraction",
+    "secondary"
+  ],
+  "photon_callbacks_plus_planes": {
+    "cpu": 6162527.6328125,
+    "hybrid": 6237160.2421875,
+    "shift_percent": 1.211071395081742,
+    "two_se_percent": 1.7336960123929261
+  },
+  "before_stacking": {
+    "cpu": 1335751.921875,
+    "hybrid": 1342002.421875,
+    "shift_percent": 0.46793868664072313,
+    "two_se_percent": 1.1130599679369713
+  }
+}

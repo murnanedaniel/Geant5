@@ -2469,3 +2469,20 @@ Neither row replaces the original test. The backlog of deferred
 tracks is real. At the first stack checkpoint in job 63109490,
 the host held about 56,502 tracks in the hybrid run versus 174
 in the CPU reference.
+
+For job 63109490 all 28,196,658 GPU contributions agreed with
+the in-process observer and the independent file check. All 128
+events passed the window and truth checks. The graph recorded
+2,158,812 exits and 1,768,724 re-entries. The largest absolute
+step energy residual was 2.91e-11 MeV. The queue peaked at
+137,158 tracks. This development measurement retained all callbacks
+and is separate from the performance tests.
+
+The files from job 63109488 are indexed by
+`p3-work-63109490/large.sha256` under the Astra directory, SHA256
+`594bf2f3082f349c42d281febaa34a15f6482b47ee4a25503386621e46c9f281`.
+The small results under job 63109490 include both draw distributions
+and every workload ratio. The separate file `continuous.csv` in
+the results directory records the manual variants, code revisions,
+design parents and delivery clocks. A successful record check alone
+cannot set its physics pass flag.
