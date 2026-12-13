@@ -71,7 +71,11 @@ void independent(Pipe& gpu,int count,int score,int rep,std::ostream& f
   for (int t=first;t<total;++t) consumeSlot(gpu,t&1,score,t,count,rep,f);
 }
 #ifdef G5_STRONG
+#ifdef G5_FRESH_BANK
+#include "fresh_delivery.inc"
+#else
 #include "strong.inc"
+#endif
 #else
 void runPipe(fs::path root,fs::path input,fs::path atoms) {
 #ifdef G5_RAW

@@ -3782,3 +3782,25 @@ CPU build 63114793 omitted a shared random number header from
 the sealed source tree. Rebuild both services including this
 header and the shared physics table declaration. This build
 failure produced no measurement.
+
+## Fresh delivery on the longer input
+
+Job 63112440's fastest clock repeats identical events and
+excludes grouping. Use the 512 distinct inputs from job 63113690.
+Start with the original bank in host memory and charge energy
+sums, grouping, copies to pinned buffers, upload, transport,
+sorting, transmission and receipt checks to each pass. Keep
+the original event number in the random stream. Balance
+incident energy over twenty groups across four GPUs.
+Require 512 unique event numbers, all input records, all
+original closure checks and under 32 GB allocated per card.
+
+Check the GPU unpacker against host-expanded particles, the
+GPU models against the full layout, both transfer slots and
+a full decode and ancestry traversal per group before timing.
+Time five trials after warm-up. Charge the entire final drain.
+Report separate one-pass and four-pass medians. Every pass
+repeats preparation. Host reconstruction of the compact fields
+and Geant4 continuation remain outside this delivery clock.
+I expect 9.6 to 11.0 ms per event because the last group drains
+without overlap. A capacity error invalidates that partitioning.

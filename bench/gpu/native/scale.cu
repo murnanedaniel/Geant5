@@ -29,7 +29,11 @@ struct Runner {
   Pinned<Counters> stats{1};
   Particle* start;
 #ifdef G5_RAW
+#ifdef G5_FRESH_BANK
+  std::unique_ptr<Pinned<Bank>> raw[8];
+#else
   std::unique_ptr<Pinned<Bank>> raw[2];
+#endif
   Bank* staging;
   void setRaw(int group,const std::vector<Bank>& source) {
     require(groupsOfEight[group]->size==source.size(),"different input size");
@@ -77,7 +81,11 @@ struct Runner {
     std::copy(p.begin(),p.end(),current->ptr);
     for (const auto& x:p) {
 #ifdef G5_GROUPED
+#ifdef G5_FRESH_BANK
+      require(x.id.event<512,"invalid event");
+#else
       require(x.id.event<128,"invalid event");
+#endif
 #else
       require(x.id.event/8==unsigned(4*rank+group),"partition");
 #endif

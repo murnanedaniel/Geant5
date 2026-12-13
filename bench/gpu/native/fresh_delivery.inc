@@ -1,0 +1,153 @@
+// The clock begins with the raw bank in host memory. Do all reads of the
+// particles used for grouping, the assignment, and the copies to the
+// pinned staging slots inside the clock. File I/O and allocation are out.
+constexpr int nEvents=512, blocksPerCard=5, blockCount=4*blocksPerCard;
+struct FreshPlan {
+  std::array<std::vector<int>,blockCount> lists;
+  std::array<int,blockCount> lengths{};
+  std::array<double,blockCount> load{};
+  std::array<double,nEvents> energy{};
+};
+struct FreshBank {
+  std::vector<std::int64_t> header;
+  std::vector<Bank> rows;
+  explicit FreshBank(fs::path file) {
+    std::ifstream in(file,std::ios::binary);
+    header=take<std::int64_t>(in,nEvents+2);
+    require(header.front()==nEvents && header[1]==0 && header.back()==21490865 &&
+            std::is_sorted(header.begin()+1,header.end()),"fresh event bank");
+    rows=take<Bank>(in,header.back());
+    require(in.peek()==EOF,"fresh trailing records");
+  }
+  FreshPlan group() const {
+    FreshPlan plan;
+    std::array<std::future<void>,blockCount> workers;
+    for (int k=0;k<blockCount;++k) workers[k]=std::async(std::launch::async,[&,k]{
+      for (int e=k;e<nEvents;e+=blockCount) {
+        double energy=0.;
+        for (auto i=header[e+1];i<header[e+2];++i) {
+          const auto& x=rows[i];
+          require(x.event==e && x.energy>0,"wrong input key");
+          energy+=x.energy+rest(x.pdg);
+        }
+        require(energy>0. && std::isfinite(energy),"invalid event energy");
+        plan.energy[e]=energy;
+      }
+    });
+    for (auto& job:workers) job.get();
+    std::array<int,nEvents> order;
+    std::iota(order.begin(),order.end(),0);
+    std::stable_sort(order.begin(),order.end(),[&](int a,int b){return plan.energy[a]>plan.energy[b];});
+    for (int e:order) {
+      int k=std::min_element(plan.load.begin(),plan.load.end())-plan.load.begin();
+      plan.load[k]+=plan.energy[e];
+      plan.lengths[k]+=header[e+2]-header[e+1];
+      plan.lists[k].push_back(e);
+    }
+    for (auto& v:plan.lists) std::sort(v.begin(),v.end());
+    return plan;
+  }
+  // Independently expand the immutable input for the baseline kernel.
+  std::vector<Particle> expand(const std::vector<int>& list) const {
+    std::vector<Particle> out;
+    for (int e:list) for (auto i=header[e+1];i<header[e+2];++i) {
+      const auto& b=rows[i];
+      require(b.event==e && b.track>0 && b.weight==1. && (b.pdg==22 || std::abs(b.pdg)==11),"root fields");
+      Particle p{};
+      p.id={unsigned(e),unsigned(b.track),unsigned(b.parent),unsigned(b.track),b.pdg,b.type*1000+b.subtype};
+      p.position=b.pos;
+      double mag=std::sqrt(double(b.x)*b.x+double(b.y)*b.y+double(b.z)*b.z);
+      require(std::abs(mag-1)<1.e-6 && std::isfinite(b.time+dot(b.pos,b.pos)),"root state");
+      p.direction={b.x/mag,b.y/mag,b.z/mag};
+      p.kineticMeV=b.energy; p.weight=b.weight; p.timeNs=b.time;
+      p.placement=askHost; p.boundary=(b.flag&3)==1;
+      p.rangeFactor=.04; p.firstScatter=true;
+      for (auto& y:p.cache) y={farAway,0.,-1};
+      for (auto& y:p.depth) y=-1.;
+      out.push_back(p);
+    }
+    return out;
+  }
+  void stage(Pipe& gpu,int k,const FreshPlan& plan) const {
+    auto& dest=*gpu.raw[k/4];
+    std::size_t used=0;
+    for (int e:plan.lists[k]) {
+      auto size=header[e+2]-header[e+1];
+      require(used+size<=dest.size,"staging capacity");
+      std::memcpy(dest.ptr+used,rows.data()+header[e+1],size*sizeof(Bank));
+      used+=size;
+    }
+    require(used==dest.size,"staging length");
+  }
+};
+
+void runPipe(fs::path root,fs::path input,fs::path atoms) {
+  FreshBank source(input);
+  const auto plan=source.group();
+  std::ofstream assignment("assignment.csv");
+  assignment<<"event,rank,part,incident_mev,roots\n"<<std::setprecision(17);
+  std::array<int,nEvents> found{};
+  for (int k=0;k<blockCount;++k) {
+    require(plan.lengths[k]>0 && plan.lengths[k]<=slots,"initial slots");
+    for (int e:plan.lists[k]) {
+      ++found.at(e);
+      assignment<<e<<','<<k%4<<','<<k/4<<','<<plan.energy[e]<<','<<source.header[e+2]-source.header[e+1]<<'\n';
+    }
+  }
+  for (int n:found) require(n==1,"missing or repeated input");
+  assignment.close();
+  require(bool(assignment),"writing assignments");
+  Cards cards;
+  std::array<std::future<void>,4> tasks;
+  for (int rank=0;rank<4;++rank) {
+    check(cudaSetDevice(rank));
+    int most=rank;
+    for (int k=rank;k<blockCount;k+=4) if (plan.lengths[k]>plan.lengths[most]) most=k;
+    auto largest=source.expand(plan.lists[most]);
+    cards[rank]=std::make_unique<Pipe>(root,atoms,largest,rank);
+  }
+  for (int rank=0;rank<4;++rank) tasks[rank]=std::async(std::launch::async,[&,rank]{
+    auto& gpu=*cards[rank];
+    gpu.select();
+    for (int k=rank;k<blockCount;k+=4) {
+      int part=k/4;
+      gpu.stage(part,source.expand(plan.lists[k]));
+      gpu.raw[part]=std::make_unique<Pinned<Bank>>(plan.lengths[k]);
+      source.stage(gpu,k,plan);
+      gpu.verify(part);
+    }
+    gpu.prepare();
+    for (int part=0;part<blocksPerCard;++part) gpu.verifyBuffers(part);
+    std::printf("fresh_verified rank=%d groups=%d\n",rank,blocksPerCard);
+  });
+  for (auto& task:tasks) task.get();
+  std::ofstream csv("stream.csv"),rates("rates.csv");
+  csv<<"rank,hits,passes,rep,index,slot,latency_ms,ends,returns,births,records,cells,hash,upload,compute,sort,copy\n";
+  rates<<"passes,rep,prepare_ms,wall_ms,ms_per_event\n"<<std::setprecision(13);
+  for (int repeat:{1,4}) for (int rep=-1;rep<5;++rep) {
+    double prep=0;
+    std::array<std::ostringstream,4> logs;
+    auto begin=Clock::now();
+    for (int pass=0;pass<repeat;++pass) {
+      auto packing=Clock::now();
+      const auto trial=source.group();
+      require(plan.lists==trial.lists && plan.lengths==trial.lengths && plan.energy==trial.energy,"changed grouping");
+      std::array<std::future<void>,blockCount> fill;
+      for (int k=0;k<blockCount;++k) fill[k]=std::async(std::launch::async,[&,k]{
+        source.stage(*cards[k%4],k,trial);
+      });
+      for (auto& f:fill) f.get();
+      prep+=ms(packing);
+      for (int i=0;i<4;++i)
+        tasks[i]=std::async(std::launch::async,independent,std::ref(*cards[i]),1,1,rep,std::ref(logs[i]),blocksPerCard);
+      for (auto& task:tasks) task.get();
+    }
+    double wall=ms(begin);
+    rates<<repeat<<','<<rep<<','<<prep<<','<<wall<<','<<wall/(nEvents*repeat)<<std::endl;
+    std::cout<<"delivery fresh "<<repeat<<" rep "<<rep<<" ms "<<wall/(nEvents*repeat)<<std::endl;
+    for (auto& log:logs) csv<<log.str();
+  }
+  csv.close(); rates.close();
+  require(bool(csv) && bool(rates),"stream files");
+  for (auto& card:cards) { card->select(); card.reset(); }
+}

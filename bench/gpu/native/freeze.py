@@ -11,7 +11,7 @@ ROOT = Path('/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra')
 PROFILE = '0386e724d918bc1d826ca4a6bd7339aef66ec5f1'
 # Inspect any new driver and its indirect dependencies before admission.
 JOBS = {'readers', 'search', 'search_check', 'long', 'long_compare', 'long_check',
-        'affinity', 'identical', 'live_schedule', 'primary', 'services'}
+        'affinity', 'identical', 'live_schedule', 'primary', 'services', 'build', 'delivery512'}
 SUFFIXES = {'.sh', '.py', '.sbatch', '.env'}
 FILES = ['bench/gpu/random.hh', 'bench/gpu/ceiling/tables.h', 'bench/gpu/ceiling/physics.cuh', 'bench/gpu/native', 'bench/gpu/shower', 'bench/gpu/exact',
          'bench/gate', 'bench/jobs/env_perlmutter.sh', 'bench/jobs/node_setup.sh',
@@ -55,6 +55,7 @@ def rewrite(name, data):
                         'cp -r "$G5_FROZEN/profile/." "$O/src/" && chmod -R u+w "$O/src"')
     text = text.replace('cp bench/gpu/native/golden_pair.sh "$root/driver.sh"\n', '')
     text = text.replace('"$root/driver.sh"', '"$G5_FROZEN/pkg/gpu/native/golden_pair.sh"')
+    text = text.replace('git rev-parse HEAD > "$O/version"', 'echo "$G5_GIT_COMMIT" > "$O/version"')
     text = text.replace('bench/', 'pkg/')
     if name.startswith('pkg/gpu/native/') and name.endswith('.sbatch') and Path(name).stem in JOBS:
         check(text)
@@ -80,7 +81,7 @@ def archive(commit):
                     continue
                 if name.endswith('.sh') and not name.startswith('pkg/jobs/') and name not in {
                         'pkg/gpu/shower/live_build.sh', 'pkg/gpu/native/golden_pair.sh',
-                        'stack/run_in_image.sh', 'stack/env.sh'}:
+                        'stack/run_in_image.sh', 'stack/env.sh', 'pkg/gpu/exact/build.sh'}:
                     continue
                 if name == 'pkg/gpu/native/freeze.py':
                     continue

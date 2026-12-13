@@ -2,7 +2,11 @@
 // A device child is appended after its parent has entered the graph.
 // Requiring each parent to exist already also rules out cycles.
 void verifyLineage(const Download& x) {
+#ifdef G5_FRESH_BANK
+  std::array<std::unordered_set<U64>,512> trees;
+#else
   std::array<std::unordered_set<U64>,128> trees;
+#endif
   auto* starts=prepareInput(x.part);
   for (int i=0;i<n;++i) {
     const auto& id=starts[i].id;
@@ -12,7 +16,7 @@ void verifyLineage(const Download& x) {
   }
   auto tree=[&](const Identity& id) -> auto& {
 #ifdef G5_GROUPED
-    require(id.event<128,"invalid group");
+    require(id.event<trees.size(),"invalid group");
 #elif defined(G5_DISTINCT)
     require(id.event/8==unsigned(4*rank+x.part),"wrong event block");
 #else

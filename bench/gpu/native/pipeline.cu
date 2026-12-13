@@ -219,7 +219,7 @@ struct Pipe : Runner {
 #include "lean.inc"
 #endif
 #endif
-  void verifyBuffers() {
+  void verifyBuffers(int partition=-1) {
     // The second slot uses another graph instance with different
     // output pointers. Include its complete keyed returns in preflight.
 #ifdef G5_RESIDENT
@@ -233,7 +233,7 @@ struct Pipe : Runner {
 #endif
     int expected=-1;
     for (int j=0;j<2;++j) {
-      issue(j,rank%depth,1,true);
+      issue(j,partition<0 ? rank%depth : partition,1,true);
       scoreBank(j);
       copyBank(j,1);
       drainCopies();
