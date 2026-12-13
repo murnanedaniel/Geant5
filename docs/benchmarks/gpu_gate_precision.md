@@ -211,3 +211,23 @@ a factor of two in the paired standard deviation. A change in
 variance here does not establish precision for reconstructed
 tracks, prove independence of every draw or authorize this
 method for a gate. Include storage and CPU work in the cost.
+
+## Separating the beam spot from the transport stream
+
+Job 63117513 matched every CPU fingerprint before replay.
+The recorder covered 6,429,407 draws on 5,093 primary turns.
+A further 5,238,980 draws exceeded the fixed prefix. Neither
+arm reproduced any complete tracker hit fields. The paired
+count standard deviations were 465.75 hits with independent
+draws and 334.26 with shared primary prefixes.
+
+I had changed the run seed before beam spot smearing, which
+also changes the generated vertices. Repeat the CPU-only test
+with the original run seed through primary generation. Record
+a hash of all generated vertices, times, species and momenta
+by event and require equality across the three arms. Only then
+can a change in hit agreement be interpreted with fixed input
+vertices. Reseed both test arms' transport streams at the
+beginning of the Geant4 event, before tracking. Retain the
+original forecast and exact stock fingerprint prerequisite.
+No result of either pilot qualifies an engine.

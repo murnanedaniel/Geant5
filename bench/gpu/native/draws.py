@@ -20,7 +20,7 @@ def validate(folder, reference, arm):
     assert record['pool']['all_ok'] and record['layout']['events_per_proc'] == 32
     assert record['input']['sha256'] == fixed['input']['sha256']
     assert record['steering_extra'] == fixed['steering_extra']
-    assert record['layout']['seed'] == (1032 if arm == 'record' else 12791)
+    assert record['layout']['seed'] == 1032
     assert record['layout']['first_event'] == 0
     worker = trial / 'production/w000'
     log = (worker / 'log.txt').read_text()
@@ -65,10 +65,18 @@ def hits(path):
     return records
 
 
+def vertices(folder, arm):
+    log = (folder / arm / 'production/w000/log.txt').read_text()
+    events = sorted(re.findall(r'G5_VERTEX event=(\d+) primaries=(\d+) hash=(\d+)', log))
+    assert sorted(int(e[0]) for e in events) == list(range(32))
+    return events
+
+
 def compare(folder, reference):
     ref = hits(validate(folder, reference, 'record'))
     result = {}
     for arm in ['independent', 'consume']:
+        assert vertices(folder, arm) == vertices(folder, 'record'), 'different generated vertices'
         other = hits(validate(folder, reference, arm))
         rows = [dict(event=i, stock=sum(a.values()), trial=sum(b.values()), shared=sum((a & b).values()))
                 for i, (a, b) in enumerate(zip(ref, other))]

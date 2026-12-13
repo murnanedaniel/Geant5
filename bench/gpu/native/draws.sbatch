@@ -40,9 +40,7 @@ run_arm() {
   local mode=$1 seed=$2
   mkdir "$O/$mode"
   unset G5_RUN_ENV
-  if [[ $mode != independent ]]; then
-    export G5_RUN_ENV="G5_PRIMARY_PILOT=$mode G5_DRAW_FOLDER=$O/uniforms"
-  fi
+  export G5_RUN_ENV="G5_PRIMARY_PILOT=$mode G5_DRAW_FOLDER=$O/uniforms"
   inimage python3 bench/bench.py throughput --result "$O/$mode/production.json" --out-dir "$O/$mode/production" \
     --procs 1 --threads 16 --events-per-proc 32 --first-event 0 --seed "$seed" --pin none \
     --input "$source_dir/1032.hepmc" --keep-output --slab-walk both --steering-arg=--electron-manager --steering-arg=lean \
@@ -57,9 +55,9 @@ run_arm record 1032
 inimage python3 -B "$N/draws.py" check "$O" "$A/p3-cpureplay-63112873"
 sha256sum "$O"/uniforms/*.bin > "$O/table.sha256"
 chmod a-w "$O"/uniforms/*.bin
-run_arm independent 12791 &
+run_arm independent 1032 &
 other=$!
-run_arm consume 12791
+run_arm consume 1032
 wait "$other"
 sha256sum -c --quiet "$O/table.sha256"
 unset G5_RUN_ENV

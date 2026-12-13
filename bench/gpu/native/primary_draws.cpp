@@ -6,6 +6,10 @@
 #include <CLHEP/Random/JamesRandom.h>
 #include <G4Event.hh>
 #include <G4Track.hh>
+#include <G4PrimaryVertex.hh>
+#include <G4PrimaryParticle.hh>
+#include <cstring>
+#include <cstdint>
 #include <Randomize.hh>
 #include <array>
 #include <cstdio>
@@ -23,19 +27,45 @@ void check(bool ok) {
 }
 struct Shared : CLHEP::HepJamesRandom {
   Shared() : CLHEP::HepJamesRandom(71421) {}
-  bool write{};
+  bool write{},independent{};
   CLHEP::HepRandomEngine* prior{};
   int event=-1,track=0,pos=0,selected=0;
   long mapped=0,overflow=0;
   std::array<bool,rows> taken{};
   std::vector<double> table;
   std::string path;
-  void start(int number) {
+  void start(const G4Event& e) {
+    const int number=e.GetEventID();
+    // For comparison after transport only. No generated state is supplied
+    // by the reference job to either test process.
+    std::uint64_t signature=14695981039346656037ULL;
+    auto hash=[&](double value) {
+      std::uint64_t bits;
+      std::memcpy(&bits,&value,sizeof bits);
+      signature=(signature^bits)*1099511628211ULL;
+    };
+    int total=0;
+    for (int i=0;i<e.GetNumberOfPrimaryVertex();++i) {
+      const auto* v=e.GetPrimaryVertex(i);
+      hash(v->GetX0()); hash(v->GetY0()); hash(v->GetZ0()); hash(v->GetT0());
+      hash(v->GetNumberOfParticle());
+      for (int k=0;k<v->GetNumberOfParticle();++k) {
+        const auto* p=v->GetPrimary(k);
+        hash(p->GetPDGcode()); hash(p->GetPx()); hash(p->GetPy()); hash(p->GetPz());
+        ++total;
+      }
+    }
+    check(total>0);
+    std::printf("G5_VERTEX event=%d primaries=%d hash=%llu\n",number,total,
+                static_cast<unsigned long long>(signature));
     check(!prior && event<0 && number>=0);
     event=number;
     const std::string mode=std::getenv("G5_PRIMARY_PILOT");
-    check(mode=="record" || mode=="consume");
+    independent=mode=="independent";
+    check(mode=="record" || mode=="consume" || independent);
     write=mode=="record";
+    if (!write) G4Random::getTheEngine()->setSeed(10717331L+number,0);
+    if (independent) return;
     path=std::string(std::getenv("G5_DRAW_FOLDER"))+"/"+std::to_string(event)+".bin";
     table.resize(rows*width);
     if (write) {
@@ -52,7 +82,9 @@ struct Shared : CLHEP::HepJamesRandom {
     mapped=overflow=selected=0;
   }
   void finish(int number) {
-    check(!prior && number==event && selected>0 && mapped>0);
+    check(!prior && number==event);
+    if (independent) { event=-1; return; }
+    check(selected>0 && mapped>0);
     if (write) {
       std::ofstream out(path,std::ios::binary);
       out.write(reinterpret_cast<const char*>(table.data()),table.size()*sizeof(double));
@@ -64,7 +96,7 @@ struct Shared : CLHEP::HepJamesRandom {
   }
   void enter(const G4Track* t) {
     check(event>=0 && !prior);
-    if (t->GetParentID() || t->GetCurrentStepNumber()) return;
+    if (independent || t->GetParentID() || t->GetCurrentStepNumber()) return;
     track=t->GetTrackID();
     check(track>0 && track<=rows && !taken.at(track-1));
     taken[track-1]=true;
@@ -104,7 +136,7 @@ namespace dd4hep::sim {
 class G5PrimaryEvent : public Geant4EventAction {
 public:
   G5PrimaryEvent(Geant4Context* c,const std::string& n):Geant4EventAction(c,n) {}
-  void begin(const G4Event* e) override { channel().start(e->GetEventID()); }
+  void begin(const G4Event* e) override { channel().start(*e); }
   void end(const G4Event* e) override { channel().finish(e->GetEventID()); }
 };
 class G5PrimaryTrack : public Geant4TrackingAction {
