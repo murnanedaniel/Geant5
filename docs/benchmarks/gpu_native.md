@@ -1,45 +1,50 @@
 # GPU-native ODD electromagnetic showers
 
-## Findings so far
+## Decision
 
-The full target remains open. With the corrected photon sampler
-job 63107372 took 10.13 ms per event on four A100s in the
-[first synchronized measurement](gpu_native_experiments.md#first-corrected-node-timings).
-This includes hit scoring and delivery to host memory. Geant4
-still has work to do after delivery.
+The corrected engine misses the 9.3 ms target. On 128 distinct
+golden ttbar PU0 events, job 63107511 took **18.62 ms per event**
+on four A100s through delivery to host memory. It includes
+secondary kinematics, ancestry, hit contributions and returns.
+Geant4 processing of those returns is still outstanding.
 
-Job 63107032 found a [photoelectron
-angular error](gpu_native_experiments.md#rejection-before-running-the-larger-production-gate)
-in the earlier implementation timed in the following table. I rejected that version and corrected
-the energy supplied to the angular distribution. With identical
-random draws, the corrected CPU sampler and installed Geant4
-matched in job 63107284. The largest difference in one direction
-component was 2.232e-14. This check covers the angular law alone.
+Celeritas was faster at both matched worker counts on the
+[repeated bank](#event-output-and-celeritas). The first native
+candidate failed the independent gate in job 63104136. After
+the [angular correction](#checks-against-geant4-steps), the
+new version still needs its own gate result. No configuration
+qualifies for production.
 
-The [first independent production gate](gpu_native_experiments.md#independent-production-gate)
-returned no passes in job 63104136. The fastest bank timing leaves
-Geant4 work outstanding. The [matched DD4hep comparison](gpu_native_experiments.md#same-bank-comparison-with-celeritas)
-favors Celeritas, with different coverage of the physics processes.
+| Step B requirement | Finding | Job |
+| :--- | :--- | ---: |
+| Workload | Failed. Only 24 of 38 comparisons were within 20%. | 63107353 |
+| Geometry and returns | Real ODD placement tree. Exits, re-entries, recoil and nuclear requests are explicit. | 63107348 |
+| Output | All 28,196,743 device contributions in the development sample matched the saved output. | 63107353 |
+| Physics | No pass in the first independent test. | 63104136 |
+| Cost | Above the allowance on distinct events before resolving returns. | 63107511 |
 
-| Scope, four A100 | Job | ms per event |
+The [experiment log](gpu_native_experiments.md) contains predictions,
+controls, and the complete [workload comparison](gpu_native_experiments.md#direct-hit-and-workload-results).
+The [step B requirements](gpu_step_ceiling.md#b-complete-showers)
+also include the [physics gate](physics_gate.md).
+
+## Corrected bank costs
+
+| Work included, four A100s | Job | ms/event |
 | :--- | ---: | ---: |
-| Device transport and scoring at ideal balance | 63104775 | 8.23 |
-| Same bank with transfers, slowest partition | 63104775 | 9.06 |
-| Native through DD4hep with compact callbacks | 63104700 | 1,230.11 |
-| Celeritas through DD4hep at the same CPU concurrency | 63104378 | 453.47 |
+| Repeated bank, hits, track ends and returns | 63107445 | 10.12 |
+| Repeated bank, also births and final directions | 63107504 | 11.51 |
+| Distinct events, all records, four groups per GPU | 63107511 | 18.62 |
+| Distinct events with scoring off | 63107511 | 18.06 |
 
-The first two rows project throughput using copies of a batch. The
-last two rows measure actual event loops including processing outside
-the calorimeter, starting from the same bank. Neither pair is a full
-golden production passing the physics gate.
-
-The [experiment log](gpu_native_experiments.md) contains the
-predictions, controls that failed, power estimates and manifests.
-The time allowance is 9.3 ms per golden ttbar PU0 event on four
-A100s, including calorimeter hits and hand-back. The test of
-[complete showers](gpu_step_ceiling.md#b-complete-showers) also
-requires the [physics gate](physics_gate.md). The implementation
-remains experimental.
+The clock starts before uploading the first packet and ends when
+the last record reaches the host. The first two measurements
+use separate random streams for replicas of 16 generator events.
+The last two use 128 different events and smaller banks. See
+[scaling and latency](gpu_native_experiments.md#corrected-transfer-and-genealogy-results).
+In job 63107511 the graph produced 2,223,547 returns. Track
+continuation beyond the calorimeters requires host work after
+the end of the measured interval.
 
 ## Which work is on the GPU
 
@@ -76,7 +81,11 @@ near a boundary. The tests compare the selected face and distance
 with the general navigator on the same export. That comparison
 alone cannot establish agreement with the CPU physics.
 
-## Cost of the device work
+## Earlier timing controls
+
+These tests used the earlier, rejected photoelectron angular
+sampler. They show which scheduling changes reduced cost. The
+corrected measurements above supersede them.
 
 | Experiment | Job | One A100, ms/event | Four A100s, ideal ms/event |
 | :--- | ---: | ---: | ---: |
@@ -132,31 +141,44 @@ It also does not run the full DD4hep particle handler.
 ## Event output and Celeritas
 
 The live path returns step and birth records to the Geant4 tracking
-manager. Geant4 assigns the track numbers. Its sensitive detectors
-and DD4hep establish the truth links. Geant4 handles returns and
-re-entries. In job 63104700 the GPU omitted playback of daughters
-only after transporting them completely and establishing that they
-had no sensitive response, daughter, return or truth record.
-[Job 63104702](gpu_native_experiments.md#empty-playback-result)
-checked every collection and contribution against the original
-callback path.
+manager. Geant4 assigns track numbers, provides its sensitive
+detectors and handles re-entry. DD4hep establishes the truth links.
+The compact route omits only playback of subthreshold daughters
+that finished on the GPU with no sensitive response, daughter,
+late step or return request. They still go through stacking.
 
-| Four A100s, one CPU thread per card, same bank | Job | Full event-loop ms/event |
+| Job 63107414, full bank loop on four A100s | Native, shared workspaces (ms/event) | Celeritas (ms/event) |
 | :--- | ---: | ---: |
-| Celeritas | 63104378 | 453.47 |
-| Original native graph callbacks | 63104378 | 1,733.70 |
-| Group the step records on the GPU | 63104615 | 1,606.24 |
-| Also skip empty histories during playback | 63104700 | 1,230.11 |
+| Four CPU workers per GPU | 260.24 | 98.52 |
+| Sixteen CPU workers per GPU | 126.36 | 84.55 |
 
-Each row uses the bank from job 63103922 repeated six times. The
-clock runs from the earliest event begin to the last event end.
-The native path also writes verification records. The standard
-Celeritas control uses its field map, omits Coulomb scattering and
-does not enable the optional photonuclear extension. The runs with
-the extension produced non-finite positions in jobs 63101994 and
-63102133. Celeritas serves as a throughput comparison only.
+Both engines used the same four cards, event assignments, Geant4
+seeds and patched DD4hep installation. Job 63107416 verified the
+native output bit for bit across worker counts and workspace
+layouts. The bank from job 63103922 had 16 events, repeated six
+times. The short event loop includes fill and drain. The native
+path also writes contribution files for verification. Celeritas
+uses its field map, omits Coulomb scattering and does not enable
+the optional photonuclear extension. This is a throughput test.
+The physics reference is Geant4.
 
 ## Checks against Geant4 steps
+
+Job 63107032 found a +9.094% shift in a photoelectron angular
+observable. The configured Geant4 angular distribution uses the
+incident photon energy. I had supplied the electron energy
+after binding loss. The corrected CPU sampler and installed
+Geant4 agreed for 1,467,862 emitted electrons with identical
+uniform draws in job 63107284. The largest difference in a
+direction component was 2.232e-14. See the
+[conditional test](gpu_native_experiments.md#measuring-the-angular-correction).
+
+Job 63106912 replayed the original charged boundary sample using
+prior states only. The bremsstrahlung bound correction reduced
+the path shift from +0.171% to within 0.000001% of zero. The
+two-standard-error half-width was 0.0234%. All 987,090 moving
+zero steps were accounted for. The [full check](gpu_native_experiments.md#near-boundary-result-with-no-future-information)
+separates committed steps from host requests.
 
 Job 63102402 included tungsten electrons from 1 to 10 MeV. The first
 draw gave a +0.0938% change in the mean true path.

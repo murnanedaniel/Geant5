@@ -1516,3 +1516,50 @@ layout in GPU debug if the longer serial job is still pending.
 Keep exactly the reserved 1,024 inputs and Geant4 seeds. Run the
 production sample once only. The independent acceptance rule is
 unchanged.
+
+### Corrected transfer and genealogy results
+
+Job 63107504 used build 63107502. Both output slots returned
+28 initial location requests in each partition. All 36 checks
+in each executable agreed with the corresponding control. Each
+reported clock includes the last transfer of a five-bank group.
+The banks repeat the same set of 16 generator events. The four
+cards have separate random streams.
+
+| Job 63107504, ms/event | One GPU | Four GPUs | Four GPUs, no hits | Speedup with hits |
+| :--- | ---: | ---: | ---: | ---: |
+| End and return records | 36.59 | 10.19 | 9.69 | 3.59 |
+| Also births and final directions | 41.40 | 11.51 | 11.12 | 3.60 |
+
+Job 63107511 used all 128 different generator events from job
+63107126. The work on each card came from four disjoint groups of
+eight events. No event from one card ran on another card. The
+largest memory check gave 22.97 GB. The maximum measured bank
+latency was 657.17 ms in the overlapping configuration with hits.
+All 72 preflight comparisons matched.
+
+| Job 63107511 | Median ms/event | Minimum | Maximum |
+| :--- | ---: | ---: | ---: |
+| Serial transfers | 18.62 | 18.61 | 18.63 |
+| Separate streams | 18.63 | 18.61 | 18.63 |
+| Separate streams without scoring | 18.06 | 18.02 | 18.07 |
+
+Job 63107511 returned 90,861,884 end records and 2,223,547 requests
+for host processing. There were 25,163,807 contributions in
+2,976,590 cells. At this batch size and with this sample the
+cost up to delivery alone exceeds the full allowance. The change
+in event mix and the difference in batch size both matter. These
+measurements do not isolate one of those effects.
+
+Job 63107416 stored the identity results under `63107416/` in
+the results directory. The four files for each comparison list
+the checks on the particle, link, hit and other collections.
+
+| Comparison in job 63107416 | Manifest | SHA256 |
+| :--- | :--- | :--- |
+| Worker count and seeder | `seeds/large.sha256` | `9bddc4c0c31527922562ca6b65c528b05fb400a409dcf6bc9b8dfd667e9388c2` |
+| Workspace sharing | `worker/large.sha256` | `7b5c85f001b1ad4649ac8e6cb7d1bd9097407483c88e4264c21c9bf64404b776` |
+| Sixteen workers | `host/large.sha256` | `027650f99d0d520c18a70242e202f8d998d8788cfc8311d29a90c58628f16393` |
+
+The external file hashes in the same directory are in
+`external.sha256` and `external16.sha256`.

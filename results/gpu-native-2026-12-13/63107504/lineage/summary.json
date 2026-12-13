@@ -1,0 +1,73 @@
+{
+  "4-gpu-hits-serial": {
+    "median_ms": 11.5090443875,
+    "min_ms": 11.5020020812,
+    "max_ms": 11.5218959156,
+    "median_latency_ms": 748.7860000000001,
+    "max_latency_ms": 755.115
+  },
+  "4-gpu-hits-overlap": {
+    "median_ms": 11.5130954469,
+    "min_ms": 11.5026808938,
+    "max_ms": 11.5305972375,
+    "median_latency_ms": 749.1859999999999,
+    "max_latency_ms": 756.176
+  },
+  "4-gpu-off-overlap": {
+    "median_ms": 11.1220628937,
+    "min_ms": 11.1180634437,
+    "max_ms": 11.1385134531,
+    "median_latency_ms": 722.027,
+    "max_latency_ms": 735.135
+  },
+  "1-gpu-hits-overlap": {
+    "median_ms": 41.4004020281,
+    "min_ms": 41.3830434656,
+    "max_ms": 41.4015433031,
+    "median_latency_ms": 661.8755,
+    "max_latency_ms": 668.643
+  },
+  "1-gpu-off-overlap": {
+    "median_ms": 40.2365611031,
+    "min_ms": 40.2288626062,
+    "max_ms": 40.2788304031,
+    "median_latency_ms": 643.8525,
+    "max_latency_ms": 649.875
+  },
+  "hits_speedup": 3.5959401378234395,
+  "off_speedup": 3.617724651232791,
+  "counts_per_partition": {
+    "0": {
+      "charged": 30319100,
+      "photons": 9983606,
+      "ends": 9057058,
+      "returns": 214542,
+      "records": 2586534,
+      "cells": 312995
+    },
+    "1": {
+      "charged": 30259106,
+      "photons": 9966075,
+      "ends": 9043568,
+      "returns": 213852,
+      "records": 2590880,
+      "cells": 312773
+    },
+    "2": {
+      "charged": 30289023,
+      "photons": 9971940,
+      "ends": 9043657,
+      "returns": 218904,
+      "records": 2589375,
+      "cells": 312667
+    },
+    "3": {
+      "charged": 30326832,
+      "photons": 9983176,
+      "ends": 9060930,
+      "returns": 213770,
+      "records": 2590496,
+      "cells": 311815
+    }
+  }
+}
