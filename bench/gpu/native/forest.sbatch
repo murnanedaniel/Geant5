@@ -15,16 +15,21 @@ A=/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra
 cd "$A/native"
 test "$(cat "$A/p3-edm-63121348/tree.rejected")" = 0
 test "$(cat "$A/p3-edm-63121348/shadow.rejected")" = 0
+preflight=$A/p3-filecheck-63123193
+sha256sum -c --quiet "$preflight/inputs.sha256"
+for label in forest forestcheck; do
+  grep -Eq "^63123156-$label,0,[1-9][0-9]*,0$" "$preflight/report.csv"
+done
 for label in normal proof tree concurrent; do
   export G5_SETUP_LABEL=$label
   startup=normal
   order=first
   policy=forest
   setup=shared
-  build=63122546-forest
+  build=63123156-forest
   case "$label" in
     normal) setup=ordinary; policy=fixed; build=63119499-sharedsetup ;;
-    proof) setup=shadow; policy=forestcheck; build=63122546-forestcheck; order=second ;;
+    proof) setup=shadow; policy=forestcheck; build=63123156-forestcheck; order=second ;;
     concurrent) startup=overlap; order=second ;;
   esac
   cmp "$A/link-$build/lib/libG5Transport.so" "$A/link-63113742-pathasync/lib/libG5Transport.so"

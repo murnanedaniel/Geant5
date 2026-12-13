@@ -5440,3 +5440,10 @@ The trained module reduced loop time by about 2.9%, less
 than I predicted. Early service setup gave the shortest
 native outer clock. Neither approach overtook regional
 Celeritas. The training sample was part of the timing sample.
+
+Job 63123193 reproduced the guard match in the rejected
+checking module. The disassembler counted no fused
+instruction. The byte scan can also match data in an
+executable segment. Both modules of build 63123156 had
+zero matches by both tests. Require their verified hashes
+before launch and leave the runtime guard in place.
