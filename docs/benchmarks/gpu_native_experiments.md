@@ -2610,3 +2610,16 @@ gives 128 development events across the four workers. Repeated
 entries give no extra statistical power. In the production path
 the ordering check verifies the same fingerprints before and
 after selecting one entry per event.
+
+### CPU work in the two bank loops
+
+Read the process CPU clocks saved by job 63109514, which
+cover all threads in each of the four processes. Sum those
+intervals and divide by distinct events. I expect more than
+one CPU second per event in the native run. Even if the graph
+becomes faster, delivering each event every 9.3 ms at that
+CPU cost would require more than 107 logical processors in
+continuous use. Report the equivalent demand for each engine
+and the observed concurrency from the actual wall clock.
+This calculation assumes unchanged CPU work and does not
+predict the behavior of a different implementation.
