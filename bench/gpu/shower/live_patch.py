@@ -72,3 +72,13 @@ if os.getenv('G5_RETAIN_REASON'):
     std::printf("G5_RESUME_TRUTH recovered=%ld pending=%zu\\n",m_recovered,m_suspended.size());
     if (!m_suspended.empty()) except("unresolved suspended truth");
   }''')
+
+if '-DG5_STACK_RECEIPT' in os.getenv('G5_HOST_FLAGS','').split():
+    # The Geant5 electron drop action precedes the time window action.
+    # Dispatch to the receipt check only after both accepted this birth.
+    replace('src/Geant5Window.cpp',
+            '        if (!late(track->GetGlobalTime(), track->GetPosition(), m_limit)) return TrackClassification();',
+            '''        if (!late(track->GetGlobalTime(), track->GetPosition(), m_limit)) {
+          if (::shower::finishedOnDevice(track)) return TrackClassification(fKill);
+          return TrackClassification();
+        }''')

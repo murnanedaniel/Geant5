@@ -3637,3 +3637,27 @@ at each concurrency with the same layout. Reject any configuration
 that fails to use every configured worker. Require identity
 of saved native output and raw contributions with the 16-worker
 run and verify all distinct headers for both engines.
+
+## Retire completed secondaries during stacking
+
+The GPU already reports which subthreshold daughter tracks ran
+to completion without a hit, further daughters, late cutoff or
+hand-back. Job 63113544 pushes these daughters on the Geant4
+stack, looks them up again and deletes them on their next
+tracking turn. Try completing the bookkeeping during the same
+call that stacks all of a parent's daughters.
+
+Pass every daughter through Geant4's ID assignment, the official
+electron drop action and the time window as before. Only a
+pointer already on the private list of completed histories may
+be disposed of at this point. The Geant4 stack owns the object
+and uses its fKill disposition for deletion. No path length,
+particle energy or material estimate can assign a track to this
+list. Fail on any missing disposition, unexpected status or
+leftover entry. Check the retired counts against the original
+empty-history counts in every event. Require full output, draw,
+work and process identity as before.
+
+I predict 5% to 12% lower worker time outside exchange on the
+128-event comparison. Test with both exchange policies, then
+combine only verified changes.

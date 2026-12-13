@@ -124,6 +124,9 @@ struct Summary {
   long calls{}, peak{}, charged{}, photons{}, planes{}, secondary{}, dropped{}, scored{}, recorded{};
 #ifdef G5_EMPTY
   long omitted{};
+#ifdef G5_STACK_RECEIPT
+  long retired{};
+#endif
 #ifdef G5_PASSIVE
   long passivePairs{};
 #endif
@@ -169,6 +172,10 @@ struct Summary {
     std::printf("G5_PARTIAL event=%d flights=%ld\n",event,interrupted);
 #endif
 #ifdef G5_EMPTY
+#ifdef G5_STACK_RECEIPT
+    std::printf("G5_RECEIPT event=%d retired=%ld\n",event,retired);
+    if (retired!=omitted) fail("missed a device completion at stacking");
+#endif
     std::printf("G5_EMPTY event=%d histories=%ld\n",event,omitted);
 #ifdef G5_PASSIVE
     std::printf("G5_PASSIVE event=%d pairs=%ld bytes_saved=%zu\n",
@@ -258,6 +265,11 @@ struct Worker {
 #endif
 #ifdef G5_EMPTY
   int empty=0;
+#ifdef G5_STACK_RECEIPT
+  // These non-owning pointers live for exactly one StackTracks call.
+  std::vector<const G4Track*> completed;
+  std::size_t consumed{};
+#endif
 #endif
 #else
   std::unordered_map<std::uint64_t,int> head;
@@ -605,6 +617,22 @@ bool completedBeforeNavigation(G4Track* t) {
 #endif
 }
 #endif
+#ifdef G5_STACK_RECEIPT
+bool finishedOnDevice(const G4Track* t) {
+  if (!worker) return false;
+  auto& w=*worker;
+  if (w.consumed==w.completed.size() || w.completed[w.consumed]!=t) return false;
+  if (t->GetTrackID()<=0 || t->GetParentID()<=0 || t->GetCurrentStepNumber()!=0 ||
+      t->GetUserInformation() || t->GetKineticEnergy()>=100.*CLHEP::MeV ||
+      !em(*t) || --w.empty<0) fail("invalid completed daughter");
+  ++w.consumed;
+  ++w.stats.roots;
+  ++w.stats.ends;
+  ++w.stats.omitted;
+  ++w.stats.retired;
+  return true; // The stack owns and disposes of this already transported track.
+}
+#endif
 bool accept(G4Track* t) {
   if (!worker || !worker->ready() || !em(*t)) return false;
   auto& w=*worker;
@@ -864,8 +892,16 @@ void dispatch(Worker& w,const Pending& input,const bool& fallback,Reader&& read)
     for (int j=0;j<result.count;++j) {
       w.add(*children,*t,result.children[j],t->GetTouchableHandle());
 #ifdef G5_GRAPH
-      if (!result.late && em(*children->back()) && !w.child.emplace(children->back(),frame.childKey[j]).second)
-        fail("recycled unresolved child");
+      if (!result.late && em(*children->back())) {
+#ifdef G5_STACK_RECEIPT
+        if (frame.childKey[j].head==-2) {
+          w.completed.push_back(children->back());
+          continue;
+        }
+#endif
+        if (!w.child.emplace(children->back(),frame.childKey[j]).second)
+          fail("recycled unresolved child");
+      }
 #endif
     }
     if (result.transfer==Transfer::vacancy) {
@@ -951,6 +987,11 @@ void dispatch(Worker& w,const Pending& input,const bool& fallback,Reader&& read)
   if (resume) emgr->GetStackManager()->PushOneTrack(t);
   else delete t;
   emgr->StackTracks(children);
+#ifdef G5_STACK_RECEIPT
+  if (w.consumed!=w.completed.size()) fail("lost or reordered completion at stacking");
+  w.completed.clear();
+  w.consumed=0;
+#endif
 #ifdef G5_REUSE_STEP
   children->clear();
   step.SetTrack(nullptr);

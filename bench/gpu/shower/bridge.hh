@@ -19,3 +19,8 @@ namespace shower {
 void stackRejected(const G4Track*,const char*,double,double);
 }
 #endif
+#ifdef G5_STACK_RECEIPT
+namespace shower {
+bool finishedOnDevice(const G4Track*);
+}
+#endif
