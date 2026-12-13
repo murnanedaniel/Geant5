@@ -31,6 +31,21 @@ struct Service {
   Reduction* reduction;
 #endif
 #endif
+#ifdef G5_SLEEPING
+  cudaEvent_t copied{};
+#endif
+  void finishTransfer() {
+#ifdef G5_SLEEPING
+    // A lease has exclusive use of this stream through both transfers.
+    // The host can block on the event while unrelated workers proceed.
+    if (copied) {
+      check(cudaEventRecord(copied,stream));
+      check(cudaEventSynchronize(copied));
+      return;
+    }
+#endif
+    check(cudaStreamSynchronize(stream));
+  }
   void open(const char* root,const char* activation) {
     if (input) return;
     check(cudaSetDevice(0));
@@ -72,6 +87,11 @@ struct Service {
     input=allocate<Particle>(slots);
     d.trace=allocate<Trace>(1);
     check(cudaStreamCreateWithFlags(&stream,cudaStreamNonBlocking));
+#ifdef G5_SLEEPING
+    if (std::getenv("G5_WAIT_EVENT"))
+      check(cudaEventCreateWithFlags(&copied,cudaEventBlockingSync|cudaEventDisableTiming));
+    std::printf("G5_SLEEPING enabled=%d\n",int(bool(copied)));
+#endif
     exec=graph(d,stream);
     std::size_t free,total;
     check(cudaMemGetInfo(&free,&total));
@@ -126,7 +146,7 @@ struct Service {
     Counters stats;
     check(cudaMemcpyAsync(&stats,d.c,sizeof(stats),cudaMemcpyDeviceToHost,stream));
     check(cudaMemcpyAsync(&trace,d.trace,sizeof(trace),cudaMemcpyDeviceToHost,stream));
-    check(cudaStreamSynchronize(stream));
+    finishTransfer();
     if (stats.failed) throw std::runtime_error("device audit "+std::to_string(stats.failed));
     require(stats.end+stats.back-stats.vacancies==n+stats.children,"incomplete graph");
     require(trace.steps>0 && trace.steps<=maxRecords && trace.children==stats.children,"incomplete trace");
@@ -163,7 +183,7 @@ struct Service {
     check(cudaMemcpyAsync(steps.data(),packed,steps.size()*sizeof(Packet),cudaMemcpyDeviceToHost,stream));
     if (trace.children)
       check(cudaMemcpyAsync(births.data(),trace.birth,births.size()*sizeof(Birth),cudaMemcpyDeviceToHost,stream));
-    check(cudaStreamSynchronize(stream));
+    finishTransfer();
     float kernel;
     check(cudaEventElapsedTime(&kernel,a,b));
     check(cudaEventDestroy(a)); check(cudaEventDestroy(b));

@@ -2645,3 +2645,22 @@ would require a 74% reduction in process CPU time per event.
 The required reduction can include less waiting as well as less
 work. The [process counters](gpu_native.md#after-both-physics-corrections)
 are in `63109514/host.json` in the results directory.
+
+## Blocking host waits on the completed transfer
+
+Job 63109514 spent 1.130 seconds of worker time per event in
+the exchange, including waits for GPU time. To test the active
+waiting contribution, record a CUDA event after each group of
+asynchronous response copies. Wait for it with a blocking host
+synchronization instead of synchronizing the stream with the
+default policy. Each workspace owns the event and has only one
+caller until transfer completion. Neither the device computation
+nor the set of copied fields changes.
+
+Compare to the default policy within one binary on the 128
+distinct inputs. Keep both workspaces and 16 threads per card.
+Require identical contributions and every saved collection.
+I predict at least 5% less process CPU time and an event-loop
+clock within 10% of the default policy. This can isolate some
+active waiting, but the runtime can still wait inside the copy
+calls, and workers can wait for other resources.

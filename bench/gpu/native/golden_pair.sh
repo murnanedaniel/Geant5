@@ -52,6 +52,7 @@ for engine in "${engines[@]}"; do
         export G5_PLUGIN_PATH=$native
         export G5_RUN_ENV="$G5_RUN_ENV G5_SHOWER_SEED=${6:-43101} G5_GRAPH_FOUR=1 G5_NATIVE_ROOT=$A G5_ATOMIC=$A/geo-63102599/geometry.bin.active G5_SHOWER_LIBRARY=$native/libG5Transport.so G5_SHOWER_GEOMETRY=$A/geo-63090933/geometry.bin"
         if [[ ${G5_BANK_CASE:-} == joined ]]; then export G5_RUN_ENV="$G5_RUN_ENV G5_JOIN_LIVE=1"; fi
+        if [[ ${G5_BANK_CASE:-} == sleeping ]]; then export G5_RUN_ENV="$G5_RUN_ENV G5_WAIT_EVENT=1"; fi
         flags=(--electron-manager lean --slab-walk both --zero-field on --constant-field on)
       fi
       inimage python3 "$G5_REPO_DIR/stack/ddsim_golden.py" --output "$PWD/edm4hep.root" --bench-json "$PWD/bench.json" \
