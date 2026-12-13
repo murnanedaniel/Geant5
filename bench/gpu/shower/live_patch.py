@@ -49,3 +49,26 @@ if os.getenv('G5_STACK_TRACE'):
     replace('src/Geant5Window.cpp','        return TrackClassification(m_defer ? fWaiting : fKill);',
             '''        ::shower::stackRejected(track,"late",0.,0.);
         return TrackClassification(m_defer ? fWaiting : fKill);''')
+
+# Optional diagnosis of intermediate fSuspend callbacks in the Geant5
+# full-truth control. No particle selection condition is changed.
+if os.getenv('G5_RETAIN_REASON'):
+    truth='src/Geant5CaloTruth.cpp'
+    replace(truth,'    if (m_mode > 0) {','''    if (m_mode != 0) except("full truth required");
+    {''')
+    replace(truth,'        if (auto it = m_suspended.find(id); it != m_suspended.end()) p.reason |= it->second;',
+            '''        if (auto it = m_suspended.find(id); it != m_suspended.end()) {
+          bool restored=(it->second & G4PARTICLE_ABOVE_ENERGY_THRESHOLD) &&
+                        !reason.isSet(G4PARTICLE_ABOVE_ENERGY_THRESHOLD);
+          if (restored) ++m_recovered;
+          p.reason |= it->second;
+          m_suspended.erase(it);
+        }''')
+    replace(truth,'  int m_mode{-1};','''  long m_recovered{};
+  int m_mode{-1};''')
+    replace(truth,'    m_entered.clear();','''    m_recovered=0;
+    m_entered.clear();''')
+    replace(truth,'  void end(const G4Event*) override {}','''  void end(const G4Event*) override {
+    std::printf("G5_RESUME_TRUTH recovered=%ld pending=%zu\\n",m_recovered,m_suspended.size());
+    if (!m_suspended.empty()) except("unresolved suspended truth");
+  }''')

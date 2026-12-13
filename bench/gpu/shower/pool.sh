@@ -118,6 +118,7 @@ case "$mode" in
         "$O/profile/$worker/edm4hep.root" --json "$O/$worker-identity.json"
     done ;;
   screen) export G5_RUN_ENV="$G5_RUN_ENV G5_ALL_CALLBACKS=1"
+    if [[ ${G5_RETAIN_REASON:-0} == 1 ]]; then export G5_RUN_ENV="$G5_RUN_ENV G5_CALO_TRUTH=all"; fi
     pool screen 4 32 128 53001 --steering-arg=--step-record --steering-arg=profile ;;
   reference) pool "$mode" 4 32 128 53001 ;;
   *) exit 2 ;;

@@ -2969,3 +2969,32 @@ of electrons and positrons with at least 0.1 GeV/c born outside
 that cylinder. This does not change the truth rule. Use the
 same development files only and require all diagnostic bins to
 sum to the preceding counts.
+
+## Testing truth bookkeeping during suspension
+
+Job 63111923 found a deficit of 3,812 electrons and 3,694
+positrons above the momentum split born inside the entry cylinder
+on the development sample. High momentum counts outside it
+increased. Photon links in this sample point to contributions
+with other species codes. A change of linked ancestor could
+redistribute those links without removing a deposit.
+
+The production full-truth handler evaluates the track at a
+suspension callback. At that moment, an energetic particle made
+outside the tracker but inside the entry cylinder may have no
+calorimeter hit yet. Clearing its eligibility at this point can
+lose the threshold flag on resume. Test the existing Geant5
+full-truth control with its suspension bookkeeping enabled.
+Its unsuspended full mode matched stock in job 62934558.
+Retain the original reasons at intermediate suspensions and
+apply the same full selection at actual track end. Require full
+mode. No cut or selection condition may change.
+
+Use the exact device library from job 63109475 on the same
+development events as job 63109488. Require all 128 raw
+contribution files to match byte for byte and the same transport
+counts. I predict an increase of at least 5,000 records in the
+affected electron and positron group, with the total discrepancy
+shrinking. Recheck output links and readout times. This test is
+for diagnosis only. It cannot change job 63109500 or give the
+modified build a physics pass.
