@@ -891,3 +891,18 @@ Do not pool these events with the earlier candidate. I expect a
 complete production clock above one second per event, including
 non-EM transport, Geant4 returns and instrumented output. This is
 a separate measurement from the device-bank throughput.
+
+### Interrupted flight regression and power estimate
+
+Deliberately interrupt a photon after zero, one, two and three
+crossings at the centers of layers in the Geant4 geometry export.
+Exercise the packet writer on the CPU. Require the new boundary,
+step number, travel time and material placement to match the
+geometric walk. This isolates packet encoding from the probability
+of an actual fallback.
+
+For the first production gate, project power to the available
+102,400-event reference size assuming the observed variance per
+pair stays fixed. I expect fewer than half the quantities to reach
+90% power at zero shift. Report the paired counts needed for that
+power. These are projections, not additional observations.
