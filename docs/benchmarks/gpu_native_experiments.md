@@ -2861,9 +2861,8 @@ and the reconstructed intervals gave the same verdicts.
 
 There were **zero passes, four individual failures and 62
 unresolved quantities**. No failure survived the family-wise
-test. Reject this candidate. In particular, cancellation of
-positive and negative differences in the total calorimeter
-energy does not demonstrate equivalence of individual quantities.
+test. Reject this candidate. The interval for total
+calorimeter energy also extended beyond the tolerance.
 
 ### Inspecting the four nominal failures
 
@@ -2876,3 +2875,36 @@ paired differences in simulated and digitized tracker counts for
 detector 2. This can test whether the two measures move together.
 Keeping the full gate fixed, report these as exploratory descriptions
 only. Do not use a subset for an acceptance decision.
+
+## Precision estimates from the new test
+
+The sample estimates below use the paired influence variances in
+job 63109500. The target is 90% probability of a pass for the
+individual row when the true shift is zero. None of the rows
+could have passed with the observed standard errors at the
+measured sample size. A nonzero bias can make these estimates
+too optimistic.
+
+| Job 63109500 | Estimated pairs for 90% power | Power at 102,400 pairs (%) |
+| :--- | ---: | ---: |
+| Matched fraction | 4,018 | 100.0 |
+| Cluster energy | 28,906 | 100.0 |
+| Reconstructed tracks | 44,365 | 100.0 |
+| Calorimeter energy | 47,811 | 99.9 |
+| Calorimeter cells | 71,457 | 98.2 |
+| Particle-flow energy | 76,636 | 97.3 |
+| Truth particles | 235,856 | 31.2 |
+| Relative charge-over-momentum bias | 3,233,898 | 0.0 |
+
+For the last row, applying the full event clock from job
+63109497 to that many new events gives about 429 node-hours.
+Even granting 9.3 ms for the entire simulation gives a conditional
+estimate of 8.35 node-hours. Neither includes reconstruction or
+generating the additional reference sample. The simulation alone
+in both projections exceeds the remaining campaign budget.
+The estimates apply to these clocks and this paired variance.
+
+The results directory for job 63109500 contains the complete
+`verdicts.csv`, the independent derivatives in `uncertainties.csv`,
+the per-quantity `projection.csv` and `planning.csv`, the three
+reconstruction stage records and per-event transfer checks.

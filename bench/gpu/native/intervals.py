@@ -56,7 +56,10 @@ def generate(folder,job,out):
         y=130+32*i
         verdict=r['verdict']
         color={'pass':'#0b674b','identical':'#0b674b','fail':'#a13c20','unresolved':'#2c536c'}[verdict]
-        label=selection.get(q,q.replace('_',' '))
+        extra={'tracker_simhits_det2':'Simulated hits, detector 2',
+               'tracker_hits_det2':'Digitized hits, detector 2',
+               'pfo_energy_photon':'Photon object energy'}
+        label=selection.get(q,extra.get(q,q.replace('_',' ')))
         text_at(24,y+5,label,14 if len(label)>25 else 15)
         a,b=x(lo),x(hi)
         lines.append(f'<path d="M{a:.3f} {y}H{b:.3f}M{a:.3f} {y-5}v10M{b:.3f} {y-5}v10" stroke-width="2" stroke="{color}"/>')

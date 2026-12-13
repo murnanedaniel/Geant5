@@ -11,6 +11,8 @@ of the corrected physics.
 
 | Question | Primary record | Cross-check |
 | :--- | :--- | :--- |
+| Did the independent test pass? | [All verdicts, 63109500](63109500/verdicts.csv) | [Independent uncertainty checks](63109500/uncertainties.csv) and [power estimates](63109500/projection.csv) |
+| Was the production sample complete? | [Reconstruction stages](63109500/reconstruction.json) | [Per-file coverage](63109500/decision.json) and [production hashes](63109500/production.sha256) |
 | Were the recorded inputs identical? | [Bank 63107126](63107126/hashes.sha256) | [Input and library hashes for 63109514](63109514/inputs) |
 | How did the live event loop compare with Celeritas? | [Clock and worker assignment, 63109514](63109514/times.json) and [offload warnings](63109514/configuration.json) | [Saved output checks, 63109522](63109522/) |
 | Did the original workload test pass? | [All ratios and decisions, 63109490](63109490/workload.csv) | [Paired errors](63109490/errors.csv) and [diagnostics](63109490/workload.json) |

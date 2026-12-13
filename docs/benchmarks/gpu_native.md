@@ -2,8 +2,14 @@
 
 ## Decision
 
-The engine has no physics pass and remains above the 9.3 ms
-target. In job 63109514, the event loop through DD4hep took
+The engine did not qualify. Job 63109500 found no passes
+in the independent comparison with CPU Geant4. Four quantities
+failed individually and 62 were unresolved. No individual
+failure survived correction for testing the full family.
+Even the narrowest interval was too wide to establish 0.1%
+equivalence.
+
+In job 63109514, the event loop through DD4hep took
 **151.04 ms per event native** and **106.83 ms with Celeritas**.
 Both engines used the same four A100s and the same 128 distinct
 golden ttbar PU0 events. [Their outputs differ](#event-output-and-celeritas).
@@ -13,14 +19,14 @@ and preserves [positron annihilation after a late stop](gpu_native_experiments.m
 Earlier candidates lost a daughter in job 63108307 and failed
 energy accounting in job 63109120. The later regression in job
 63109476 verified that Geant4 rejected both late photons. Those
-files are excluded from the new independent test.
+files were excluded from the independent test.
 
 | Step B requirement | Finding | Job |
 | :--- | :--- | ---: |
 | Workload | Failed. Only 24 of 38 comparisons were within 20%. | 63109490 |
 | Geometry and returns | Real ODD placement tree. Exits, re-entries, recoil and nuclear requests are explicit. | 63109490 |
 | Output | Matched 224,939,602 native contributions to the independent event files. | 63109500 |
-| Physics | No pass in the first independent test. | 63104136 |
+| Physics | Failed to qualify on 1,024 new pairs. None of the 66 quantities resolved inside the tolerance. | 63109500 |
 | Cost | Above the allowance even before decoding and resolving returns. | 63109545 |
 
 The physics test uses the instrumented live service. The speed
@@ -347,6 +353,50 @@ of complete showers.
 
 ## Physics decision
 
+Job 63109500 matched all 1,024 events in job 63109497 against the
+official CPU reference with the approved electron drop. Every
+event passed the file, window and truth-link checks. The full
+simulation in job 63109497 took **477.76 ms per event** on four
+cards, including the rest of the detector and audit work.
+This is a separate clock from the input-bank comparisons.
+
+![Paired intervals for selected totals and all four nominal failures. No interval lies inside the equivalence band.](img/gpu_native_gate.svg)
+
+The mean total calorimeter energy differed by +0.030% in job
+63109500. The interval of two standard errors extended from
+−0.345% to +0.405%. The point estimate lies inside the tolerance.
+The data are also compatible with shifts outside it.
+
+| Job 63109500, individual failures | Shift (%) | Two standard errors (%) |
+| :--- | ---: | ---: |
+| Tracker simulation hits, detector 2 | +2.194 | 1.619 |
+| Digitized tracker hits, detector 2 | +2.135 | 1.600 |
+| Truth particles | −1.115 | 0.833 |
+| Photon particle-flow energy | −1.501 | 1.357 |
+
+At the family-wise level the test did not establish a shift
+beyond tolerance for any quantity. It also did not establish
+equivalence. The tightest half-width was 0.1087% for the matched
+fraction. Job 63109500 gave zero estimated power at zero shift
+under the gate formula for every quantity.
+
+### How much more precision would be needed?
+
+The full reference used by job 63109500 has 102,400 events.
+At that size and unchanged paired variance, only 13 quantities
+would have at least 90% power. The relative charge-over-momentum bias
+had the largest sample estimate, about 3.23 million pairs. At
+the available reference size it would require roughly a 5.62-fold
+reduction in the standard deviation of paired differences.
+
+These [planning calculations](gpu_native_experiments.md#precision-estimates-from-the-new-test)
+assume unchanged variance and zero true shift. More copies of the
+same bank provide no new pairs. A way forward would have to reduce
+the variance of differences between matched events and diagnose
+the truth and photon energy shifts on separate data.
+
+### Earlier comparison
+
 The first candidate failed. Job 63104136 reconstructed all 128
 pairs from job 63104132. The comparison used the official CPU Geant4
 reference with the decision 0012 electron drop. It found four individual
@@ -361,8 +411,8 @@ Job 63105524 projected the observed paired variance to the size
 of the available reference. Only 13 of 66 quantities reached 90%
 projected power at zero shift. More precise tracking or a coupled
 random stream may reduce the variance, but this requires measurement
-on a new sample. The [next test](gpu_native_experiments.md#independent-decision-after-the-late-positron-fix)
-excludes the files used to diagnose both the stacking failure and
+on a new sample. The [newer test](gpu_native_experiments.md#independent-decision-after-the-late-positron-fix)
+excluded the files used to diagnose both the stacking failure and
 the lost positron rest mass.
 
 ## Reproduction
