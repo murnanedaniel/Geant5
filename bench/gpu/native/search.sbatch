@@ -21,6 +21,8 @@ mkdir "$A/p3-paired-$SLURM_JOB_ID"
 (cd "$A/geo-63109035" && sha256sum -c range.sha256)
 export G5_RETAIN_REASON=1
 root=$A/p3-paired-$SLURM_JOB_ID
+cp bench/gpu/native/golden_pair.sh "$root/driver.sh"
+sha256sum "$root/driver.sh" > "$root/driver.sha256"
 rc=0
 # One allocation per population. The first entry is the comparison
 # parent. Its transport binary must match every child in the population.
@@ -57,7 +59,7 @@ for record in "$@"; do
   n=$((n+1))
   label=$root/$name
   code=0
-  srun -N1 -n1 -c128 --gpus=4 --cpu-bind=none bash bench/gpu/native/golden_pair.sh 63107126 "$build" "$action" "$threads" 73001 43101 || code=$?
+  srun -N1 -n1 -c128 --gpus=4 --cpu-bind=none bash "$root/driver.sh" 63107126 "$build" "$action" "$threads" 73001 43101 || code=$?
   echo "$code" > "$label/exit_code"
   if (( code )); then rc=1; continue; fi
   for file in "$label"/native/w?.log; do

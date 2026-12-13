@@ -3118,7 +3118,7 @@ suspensions. Use the same 128-event input and seeds with 8,
 16 and 32 CPU threads per card. Run Celeritas on the same allocation
 at each count. No event changes cards. The slowest host process
 sets the wall time. I expect more than 125 ms per event for native
-at 16 threads per card and 95 to 150 ms at 32 threads. The primary
+at 16 threads per card. At 32 threads I predict 95 to 150 ms. The primary
 question is how much more host concurrency helps. Require complete
 event and library records and compare native collections and raw
 contributions across worker counts. No timing can establish physics
@@ -3135,8 +3135,8 @@ process identifiers after resolving them against the actual
 Geant4 process manager. Keep ordered maps for other keys.
 Reconstruct the complete process and draw histograms at event end.
 
-I expect 8% to 20% less drain time outside exchange and 2% to
-6% less wall time on the same 128 events as job 63109514. Require
+I expect 8% to 20% less drain time outside exchange. I expect 2% to
+6% less wall time on the events of job 63109514. Require
 the same device library, event keys, all collections, contribution
 bytes and counters. A malformed later packet can abort after an
 earlier callback. Reject the whole run on any such failure.
@@ -3185,8 +3185,8 @@ leaf can consume the entry immediately after the event guard. Keep
 the process, draw, event, ownership and observable checks of the
 streaming test.
 
-I predict 2% to 7% less mean worker drain time outside exchange
-and 0% to 3% less event-loop time for the same reader. First
+I predict 2% to 7% less mean worker drain time outside exchange.
+Expect 0% to 3% less event-loop time for the same reader. First
 compare the two table types on their own, then together with
 streaming playback. Test the combination with asynchronous delivery
 in another batch using the same CUDA library within that batch.
@@ -3298,8 +3298,8 @@ decoding and further tracking.
 The two configurations in job 63111467 agreed on all four
 partition digests. None of those digests matched job 63110285.
 The within-build checks therefore establish consistency of the
-scheduling changes only. Keep these results separate from
-validation of the live engine. The executable in
+scheduling changes only. The live engine requires independent
+validation. The executable in
 `build-63111463-overlap/replay` has SHA256
 `999ee6102d24417742a298cc07c910e2dba29d51fa7b203214b8d7d769001b0d`.
 
@@ -3378,7 +3378,13 @@ and Celeritas. The independent physics gate is still required.
 ### First schedule population
 
 Use the linked build of job 63113288. The initial program
-identifiers are 7, 647, 1415, 807, 154 and 735. Program zero
+identifiers are recorded below.
+
+| Trial | Program identifiers |
+| :--- | :--- |
+| Initial population | 7, 647, 1415, 807, 154, 735 |
+
+Program zero
 is the comparison parent in every allocation. The fitness of
 an eligible child is the parent event time divided by the child
 time. This rank applies only to the fixed workload. Retain the
@@ -3413,8 +3419,8 @@ without the extra check. Compare every field of the final
 collections and every raw deposit on the CPU. Require nonzero
 pairs, the same pair counts on both encoded runs and an exact
 accounting of saved bytes. I expect 2% to 10% fewer transfer
-bytes and between 2% faster and 4% slower wall time because
-both callbacks still run.
+bytes. Both callbacks still run, so I predict wall time between
+2% faster and 4% slower.
 
 ## Replication of sustained delivery
 
