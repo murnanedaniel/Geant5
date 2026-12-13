@@ -3661,3 +3661,29 @@ work and process identity as before.
 I predict 5% to 12% lower worker time outside exchange on the
 128-event comparison. Test with both exchange policies, then
 combine only verified changes.
+
+## Crossing the fastest schedules
+
+The six variants in job 63113473 passed the collection,
+contribution and counter tests in job 63113979. The control
+clock was recovered from the original workers as described above.
+The [lineage and scores](../../results/gpu-native-2026-12-13/host1.json)
+distinguish regression fitness from a physics verdict.
+
+| Job 63113473, 128 events | ms/event |
+| :--- | ---: |
+| Celeritas | 83.04 |
+| Parent 0 | 142.04 |
+| Clearance check 7, excluded from selection | 140.24 |
+| 647 | 132.42 |
+| 1415 | 121.73 |
+| 807 | 122.08 |
+| 154 | 143.80 |
+| 735 | 136.92 |
+
+Cross the three fastest eligible programs and apply the recorded
+schedule mutations. Evaluate 775, 679, 815, 655, 805 and 806
+against 0 using the same transport build 63113288, work and output
+checks. I predict an asynchronous candidate will lead, between
+115 and 128 ms per event. A smaller observed clock on a different
+node alone cannot establish an improvement.

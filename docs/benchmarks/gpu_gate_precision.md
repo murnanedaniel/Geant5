@@ -120,3 +120,21 @@ difference across the two arms. I still expect at least 90%
 of the raw disagreements to disappear. Use the saved filter
 results, check the binary digest, and count the unmodified inline
 inputs separately. No count correction enters the gate.
+
+Job 63114333 counted the raw input separately. Job 63114235
+had removed 683 unsupported particles, reattached 156 and
+removed no additional late particles. After this offline filter
+all 1,024 raw particle counts matched the frozen reference.
+The difference between raw and reconstructed counts was the
+same on each side before the extra filter, event by event. This
+accounts for all 481 differences in the counts of job 63112873.
+We have no check of individual archived links and did not rerun
+reconstruction with this extra filter. These are CPU diagnostics.
+The GPU verdict is unchanged.
+
+See the [column checks](../../results/gpu-native-2026-12-13/stock-identity-63112873.json)
+and [stage counts](../../results/gpu-native-2026-12-13/stock-counts-63114333.csv).
+Under `Geant5_work/gpu/astra/` the retained large files from
+`p3-cpureplay-63112873/` have a SHA256 manifest in
+`p3-window-63114333/large.sha256` with digest
+`0a6259c2bc8694fb00f719622caba1bfde5383d69fb3d3c456d9dd0369011e68`.
