@@ -1978,3 +1978,25 @@ in the first 64 events of each file of job 63108307. Require all
 256 event keys, energy closure, complete hit and callback accounting
 and zero rejected device histories. This is a regression test.
 Keep the official stack rejection diagnostics installed.
+
+Job 63109035 checked 66,160 range values against Geant4 with
+maximum relative error 3.61e-16. For tungsten the first grid
+point was 100 eV with range 2.7236948267e-6 mm. The extrapolated
+value matched job 63108925. The geometry, material list, photon
+and loss tables matched job 63090933 byte for byte.
+
+### Applying the same cut to the performance trials
+
+Repeat the 128 distinct event comparison on the same node with
+16 threads per GPU for both engines and the faster native reader.
+Job 63108548 measured Celeritas at 88.62 ms per event, native
+at 180.21 ms and the faster reader at 154.46 ms before the range
+fix. Job 63108557 verified all 37 collections and contribution
+files across both native reader versions and both thread counts.
+I predict 130 to 190 ms native and 75 to 110 ms Celeritas on
+this clock. Retain the same three controls for delivery of full
+records, with Geant4 stacking ranges in the preflight and the
+measured kernels. I expect the wire format and the raw input
+layout each to stay within 10% of the new uncompressed control
+on five passes. The prediction for 32 simultaneous events per
+GPU remains 10 to 13 ms. No timing can qualify a physics failure.
