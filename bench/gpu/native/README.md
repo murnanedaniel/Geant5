@@ -5,6 +5,47 @@ and [experiment log](../../../docs/benchmarks/gpu_native_experiments.md)
 before using a number from this directory. These programs are research
 drivers. They do not enable a production configuration.
 
+## Current delivery and live measurements
+
+The results directory contains a [job index](../../../results/gpu-native-2026-12-13/README.md).
+Driver arguments below describe historical measurements. Some
+jobs used earlier revisions. For a repeat, locate the predicted
+revision and the exact submission in the external ledger.
+
+For the current allocation, prepare submissions with `freeze.py`
+from a committed revision. The tool accepts reviewed drivers only.
+It assembles the source and scripts in a private archive, records
+the hashes and returns a read-only, hash-named submission file.
+Each job unpacks its own snapshot and verifies every script before
+use. Record a plan and the frozen filename before submitting. A
+driver that is missing from the reviewed set needs a dependency
+review before use.
+
+| Clock or check | Entry point | Evidence |
+| :--- | :--- | :--- |
+| Fresh delivery | `extended.sbatch 63120345 63119700 refill` | Job 63120471. Raw records through host receipt, including preparation on every pass |
+| Matched flight variants | `hardware_series.sbatch` | Job 63119937. Check individual arm status before reading any timing |
+| Full event | `whole_gpu.sbatch first 32 128 63113742-pathasync normal shared early` | Job 63120763. Start from HepMC and include saved DD4hep output |
+| Full output check | `whole_audit.sbatch 63120763 63117650 63117887` | Job 63120767. Native event fingerprints, raw bytes and readout on both sides |
+| Host feedback | `feedback.sbatch` | Job 63121722. Release, trained and early service arms |
+| Coupling diagnostic | `precision_chain.sbatch` | Job 63123015. Digitize and reconstruct the development pilot in generator order |
+
+The fresh implementation in `refill.cu` combines compact photon
+navigation, counter-based streams, the evolved collision grid,
+columnar scoring and overlapped downloads. Each input group has
+an untiled reference. `fresh_report.py` verifies the denominator
+and receipt counts independently of the timing program.
+`series_report.py` also checks each score against its manifest
+and records failed arms.
+
+The live implementation uses `async.inc` to give each worker
+exclusive ownership of a reply while another graph can run.
+`closed.inc` and `mark_branches.cuh` are experimental controls
+for completed histories. They retain the original stack actions.
+The ordinary live result is connected to the independent decision
+through file comparisons. A passing queue comparison alone
+cannot establish statistical equality.
+
 ## Source map
 
 | File | Responsibility |

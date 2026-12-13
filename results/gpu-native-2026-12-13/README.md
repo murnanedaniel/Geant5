@@ -3,7 +3,7 @@
 Start with the [decision page](../../docs/benchmarks/gpu_native.md).
 The [experiment log](../../docs/benchmarks/gpu_native_experiments.md)
 keeps the predictions, revisions to the design, failures and controls.
-Directory names here are Slurm job IDs. Use the links below to review
+Directory names are Slurm job IDs, sometimes with an arm name. Use the links below to review
 the latest candidate without treating earlier clocks as measurements
 of the corrected physics.
 
@@ -13,17 +13,24 @@ of the corrected physics.
   and event processing on CPU and GPU nodes in separate columns.
 - [Calorimeter inputs](long.csv) compare Celeritas and native
   transport on 512 events through DD4hep.
-- [Fresh delivery with columns](63117850/rates.csv) ends at host
-  receipt and is separate from the full event loop.
+- [Fresh delivery](63120471/rates.csv) includes staging and final
+  host receipt. The [group receipts](63120471/stream.csv) distinguish
+  the individual downloads. Neither clock includes CPU continuation.
+- [Matched kernel variants](63119937/series.csv) compare compact
+  photon navigation and refill on the same cards. A [second
+  series](63119939/series.csv) includes the failed capture and
+  digest checks. A failed arm has no score.
 - [Host controls](host-controls.csv) and [schedule search](host3.json)
   report the regression tests on the shorter bank.
-- [Common draws](63117932/draws.json) isolate tracker variation in
-  development data. The official decision does not use those draws.
+- [CPU identity](63122001/draws.json), [hybrid host draws](63122092/summary.json)
+  and [reconstructed dispersion](63123015/precision.csv) use the same
+  development sample. The official decision does not use those draws.
+- The [midpoint audit](63122291) checks the complete auxiliary
+  files and stored collections on the original decision events.
 
-The [new independent decision](63112424/decision.json) is for
+The [independent decision](63112424/decision.json) is for
 the full-truth suspension repair. Its [individual verdicts](63112424/verdicts.csv)
-and [error check](63112424/uncertainties.csv) are from separate
-events. The [development check](63112053/summary.json) reports the
+and [error check](63112424/uncertainties.csv) use the same pairs. No fit to those pairs was retested on them. The [development check](63112053/summary.json) reports the
 number of retained records before and after the change.
 [Job 63111467](63111467/summary.json) and [replication 63112440](63112440/summary.json)
 measure the sustained clock through host delivery.
