@@ -458,3 +458,11 @@ depth. Then distribute the energy accounting across multiple counters
 and reduce once after the last wave. I predict at least a further 10%
 combined reduction in device time. Keep exact output checks, including
 the ordered contribution sums, and the total energy audit.
+
+For the general search alone, job 63104279 (build 63104278) took
+24.66, 24.32 and 29.74 ms per event at ideal balance with 16 events
+per GPU and four, sixteen and sixty-four charged steps respectively.
+Reducing grid size with sixteen steps raised the cost to 25.27 ms.
+These are device clocks. All 32 output checks passed. The four GPUs
+ran copies of the same inputs. The cost assumes a steady supply of
+independent batches with this mix. The sample size is still 16.
