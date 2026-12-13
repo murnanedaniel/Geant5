@@ -841,7 +841,11 @@ void stackRejected(const G4Track* t,const char* reason,double range,double safet
   int count=0,hits=0,children=0;
   for (int i=a.head;i>=0;i=w.batch.steps[i].next) {
     ++count;
+#ifdef G5_READBACK
     hits+=w.batch.steps[i].hit>=0;
+#else
+    hits=-1;  // This packet layout has no score indices.
+#endif
     children+=w.batch.steps[i].count;
   }
   std::fprintf(stderr,"G5_STACK_REJECT reason=%s event=%d track=%d parent=%d pdg=%d energy=%.17g "
