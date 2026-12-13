@@ -931,3 +931,29 @@ next to the measurements. The chronology uses UTC author and
 committer times from Git and UTC submission and start times from
 Slurm. The script checks ancestry of each prediction and requires
 both Git times to precede submission.
+
+## Synchronized transfer tests
+
+Job 63104811 gave the following diagnostic clocks across distinct
+random streams. It used build 63104809 before the counter snapshot
+correction. All 28 preflight comparisons agreed. During delivery
+the host could read the counts while a second DMA updated the same
+buffer. The counts being read were unchanged. Keep this run as a
+diagnostic and use the corrected driver for conclusions.
+
+| Job 63104811 | One A100, ms/event | Four A100s, ms/event | Speedup |
+| :--- | ---: | ---: | ---: |
+| With hits | 37.26 | 10.32 | 3.61 |
+| Without hits | 36.05 | 9.81 | 3.68 |
+
+### Overlapping output and transport
+
+Use a second set of track ends, returns, contributions and cells.
+Copy the output of one bank while computing the next. Wait before
+reusing a buffer. Keep five banks of host output until their contents
+are checked. Time the first upload through the final download for
+each group. Use one warm-up and five measured groups. Include filling
+and draining the pipeline. I predict a median below 9.3 ms per event
+on four GPUs with scoring and transfers, before processing the
+hand-backs in Geant4. Each GPU must stay within 32 GB, with at most
+ten seconds of latency per bank. Keep the corrected clock as a control.
