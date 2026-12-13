@@ -3512,3 +3512,47 @@ and with the original map on every query of a checked run.
 Reuse the result inside entry processing. I predict 4% to 9%
 less host CPU time on the 128 events. Reject this change on any
 difference from the original physical paths or stored output.
+
+## Asynchronous response result
+
+Job 63112725 ran the same control and asynchronous service on a
+single node. Each card had four output banks with two compute
+workspaces. The asynchronous service reduced wall time by 12.74%.
+It still took more time than Celeritas. Job 63112731 verified
+all 37 saved collections, contribution files, per-event process
+and draw histograms and counts against the control.
+
+| Job 63112725 on the 128-event bank | ms/event |
+| :--- | ---: |
+| Celeritas | 77.60 |
+| Native streaming reader with the default transfer policy | 140.85 |
+| Native streaming reader with asynchronous copies | 122.91 |
+
+The manifest is `p3-edm-63112731/async/large.sha256`, SHA256
+`59f31204ef3e5d77ac4b86bbf4a23b6df26d1d5e71356035362c73ce59baca87`.
+
+### Where the CPU cycles went
+
+The profile of job 63112846 sampled the live reader from job
+63112442. It predates streaming playback and uses restored truth
+flags. The post-run symbol staging step failed because its container
+could not mount a data directory. Job 63113600 processed all
+eight original profile files using the same PGO builds. It copied
+117 shared objects. Some driver symbols were unavailable. Counts
+include unresolved samples.
+
+| Host profile in job 63113600 | Native | Celeritas |
+| :--- | ---: | ---: |
+| Event-loop user-cycle samples | 122,196 | 88,657 |
+| Samples in the CUDA driver or runtime | 6.9% | 54.3% |
+| Geant4 excluding separate stack and truth categories | 28.2% | 5.3% |
+| Allocation | 6.1% | 1.1% |
+| Other or unresolved instruction | 12.2% | 27.8% |
+
+Of the native samples in job 63113600, 53.6% had the native
+bridge on their available stack without an enclosing service
+classification. The hottest instruction group inside the bridge
+was packet playback at 12.15%. Do not add stack shares to
+instruction shares or treat active driver time as GPU time.
+The manifest `p3-fold-63113600/large.sha256` has SHA256
+`eefab6af89477f3e8889c0a899990d5e4bfd056d03433fddf7378cfbc6f0951f`.

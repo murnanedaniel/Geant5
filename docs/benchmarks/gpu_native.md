@@ -8,8 +8,8 @@ individual failures and 64 unresolved quantities**. Neither
 failure survived the family-wise test. None of the intervals
 was narrow enough to establish 0.1% equivalence.
 
-In job 63112483 the event loop through DD4hep took
-**155.60 ms per event native** and **84.67 ms with Celeritas**
+In job 63112725 the event loop through DD4hep took
+**122.91 ms per event native** and **77.60 ms with Celeritas**
 at 16 worker threads per GPU.
 Both engines used the same four A100s and the same 128 distinct
 golden ttbar PU0 events. [Their outputs differ](#event-output-and-celeritas).
@@ -27,7 +27,7 @@ files were excluded from the independent test.
 | Geometry and returns | Real ODD placement tree. Exits, re-entries, recoil and nuclear requests are explicit. | 63109490 |
 | Output | Matched 113,234,821 native contributions to the new event files. | 63112424 |
 | Physics | Failed to qualify on 512 new pairs after the suspension repair. | 63112424 |
-| Cost | Sustained delivery below target. End-to-end timing above Celeritas. | 63112440, 63112483 |
+| Cost | Sustained delivery below target. End-to-end timing above Celeritas. | 63112440, 63112725 |
 
 The physics test uses the instrumented live service. The speed
 tests use separately compiled programs with different packet
@@ -248,6 +248,14 @@ calorimeter later. The standalone clock stops before this occurs.
 It also does not run the full DD4hep particle handler.
 
 ## Event output and Celeritas
+
+The [asynchronous service](gpu_native_experiments.md#asynchronous-response-result)
+lets another event use a GPU workspace as soon as its predecessor
+publishes the output counts. A separate bank retains the response
+until the copy finishes. The Geant4 worker still waits for its own
+records. In job 63112725 this reduced the native clock from 140.85
+to 122.91 ms per event. Job 63112731 verified the saved output
+and contributions against that control.
 
 The [matched concurrency sweep](gpu_native_experiments.md#host-concurrency-result)
 with the repaired reader still favored Celeritas in job 63112483.
