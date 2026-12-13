@@ -15,7 +15,9 @@ struct Trace {
   int roots;
 #endif
 };
-#ifdef G5_STREAM
+#ifdef G5_AUDIT
+constexpr int maxRecords=1<<25;
+#elif defined(G5_STREAM)
 constexpr int maxRecords=6<<20;
 #else
 constexpr int maxRecords=1<<24;

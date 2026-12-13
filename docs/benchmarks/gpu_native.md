@@ -845,3 +845,11 @@ resume at the last completed boundary. Replaying from the previous
 interaction would sample a second free path over already traversed
 material. Job 63104775 recorded no such case in the diagnostic
 partition. Check the resumed step and count any occurrences.
+
+The first audit build (63105104) used the smaller per-thread packet
+buffer of the 16-event bank. In job 63091925 the largest development
+event had 9,978,612 charged and photon updates. The largest event
+in job 63104132 had 12,272,871. A bank can be smaller than an event
+but the allocation could not guarantee room for either full history.
+I withdrew pending jobs 63105150 and 63105255. Allocate 33,554,432
+packets for the single-worker audit and retain the memory check.

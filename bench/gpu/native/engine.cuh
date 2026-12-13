@@ -5,7 +5,7 @@
 #endif
 namespace odd {
 using U64=unsigned long long;
-#ifdef G5_STREAM
+#if defined(G5_STREAM) && !defined(G5_AUDIT)
 constexpr int groups=1024, slots=1<<18, maxHits=1<<20, maxReturns=1<<18;
 constexpr int maxEnds=1<<21;
 #elif defined(G5_LARGE)
