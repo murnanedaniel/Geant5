@@ -1,6 +1,7 @@
 """Keep the lineage and scope of the manually proposed delivery trials together."""
 import csv
 import json
+import re
 from pathlib import Path
 import sys
 
@@ -17,6 +18,8 @@ trials=[
     (63109545,'four','63109495-strong','63109131/compact','rest'),
     (63110093,'linear','63109708-tile','63108936/0','rest'),
     (63110093,'tiled','63109708-tile','63110093/linear','rest'),
+    (63110285,'banks32','63109708-bundle','63109135/resident','rest'),
+    (63110285,'overlap32','63109708-bundle','63110285/banks32','rest'),
 ]
 
 
@@ -28,6 +31,11 @@ def collect(root,results,dest):
             continue
         data=json.loads((where/'summary.json').read_text())
         revision,library=(root/f'build-{build}/version').read_text().splitlines()
+        compile_log=(root/f'p3-refresh-{build}.log').read_text()
+        binary,=re.findall(r'^([0-9a-f]{64})  replay$',compile_log,re.M)
+        run=(root/f'p3-scale-{job}.out').read_text()
+        assert binary in re.findall(r'^([0-9a-f]{64})  smoke$',run,re.M)
+        assert 'roots.bin: OK' in run
         if name=='four':
             assert data['results'][0]['hits']==1
             accepted=True
@@ -41,7 +49,7 @@ def collect(root,results,dest):
         if accepted:
             assert checks>0 and changed==0 and ms>0
         rows.append(dict(key=f'{job}/{name}',parent=parent,model=model,build=build,
-                         revision=revision,hepem=library,unique_events=128,passes=5,
+                         revision=revision,hepem=library,executable_sha256=binary,unique_events=128,passes=5,
                          checked=checks,changed=changed,preflight=int(accepted),
                          delivery_ms=ms,physics_pass=0))
     assert rows and len({r['key'] for r in rows})==len(rows)
