@@ -23,8 +23,9 @@ cd "$O"
 sha256sum measure
 export CUDA_CACHE_PATH=$O/cache
 export G5_BRANCH_MODE=2 G5_TILED=1 G5_ENCODE=1 G5_READ_EARLY=1 G5_PERSIST_NODES=1 G5_QUERY_MODE=3
-unset G5_LEAN_RECORDS G5_RESIDENT_QUEUE G5_DIRECT_FINAL
+unset G5_LEAN_RECORDS G5_RESIDENT_QUEUE G5_DIRECT_FINAL G5_PHOTON_WARP
 case "${2:-base}" in
+  photon[012]) export G5_PHOTON_WARP=${2#photon} ;;
   mapped) export G5_DIRECT_FINAL=1 ;;
   grid0|grid1|grid2) export G5_RESIDENT_QUEUE="${2#grid}" ;;
   base|columns|tune|activity) ;;
@@ -55,7 +56,12 @@ fi
 test "$(wc -l < assignment.csv)" = 513
 test "$(grep -c 'roundtrip rank=' log)" -ge 40
 if [[ ${2:-base} == mapped ]]; then test "$(grep -c 'direct_ready rank=' log)" = 4; fi
-if [[ ${2:-base} == columns || ${2:-base} == mapped ]]; then test "$(grep -c "columns_verified rank=" log)" = 20; fi
+if [[ ${2:-base} == photon[12] ]]; then
+  test "$(grep -c "photon_map rank=.* mode=$G5_PHOTON_WARP " log)" = 4
+  test "$(grep -c "photon_kernel mode=$G5_PHOTON_WARP " log)" = 8
+  test "$(grep "photon_verified rank=.* mode=$G5_PHOTON_WARP " log | cut -d' ' -f2,3 |sort -u |wc -l)" = 20
+fi
+if [[ ${2:-base} == columns || ${2:-base} == photon* || ${2:-base} == mapped ]]; then test "$(grep -c "columns_verified rank=" log)" = 20; fi
 if [[ ${2:-base} == grid[12] ]]; then
   test "$(grep -c "resident_grid rank=.* mode=$G5_RESIDENT_QUEUE " log)" = 8
   test "$(grep -c "resident_ready rank=.* mode=$G5_RESIDENT_QUEUE " log)" = 4

@@ -723,7 +723,12 @@ template<int K=0> void categories(Device d,cudaStream_t stream) {
 #ifdef G5_PERSIST
 #include "persist.inc"
 #endif
+#ifdef G5_PHOTON_WARP_BUILD
+#include "photonwarp.inc"
+inline cudaGraphExec_t graph(Device d,cudaStream_t stream,photonwarp::Plan flight={}) {
+#else
 inline cudaGraphExec_t graph(Device d,cudaStream_t stream) {
+#endif
 #ifdef G5_PERSIST
   const auto cacheBytes=d.append && std::getenv("G5_PERSIST_NODES") ? reserveGeometry(d.db) : 0;
 #endif
@@ -794,6 +799,9 @@ inline cudaGraphExec_t graph(Device d,cudaStream_t stream) {
 #endif
     branchFlight(body,mode==2,fused);
   }
+#endif
+#ifdef G5_PHOTON_WARP_BUILD
+  if (flight.mode) photonwarp::install(body,d,flight,cacheBytes);
 #endif
   cudaGraphExec_t exec;
   check(cudaGraphInstantiate(&exec,g,0));

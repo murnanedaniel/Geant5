@@ -4268,3 +4268,23 @@ I expect 36% to 47% fewer step bytes and 30% to 41% less
 response traffic overall. I predict 98 to 116 ms per event
 through DD4hep on the short bank. A byte saving alone does
 not establish a speed improvement.
+
+## Refill photon warps inside the flight kernel
+
+Use the direct column output of job 63117850. Index the
+adjacent faces by compact slabs. Share rotation matrices
+only for bit-identical frames, including signed zero. Retain
+the original global position and recompute the local point
+at each face. The first variant reuses this geometry. The
+second also assigns new rays to lanes that finish their
+current flights. A third setting keeps the control kernel
+in the same executable.
+
+Check the geometry index against every original frame and
+material, then independently verify each direct flight and
+its queue assignment before retry processing. Keep all
+existing checks of the columns, terminal records and ancestry.
+Measure only after all devices and groups pass. I predict
+the faster candidate takes 9.88 ms per event with a range
+of 9.5 to 10.7 ms. Inspect register use and per-thread
+storage for any regression.

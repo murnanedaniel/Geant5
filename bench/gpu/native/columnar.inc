@@ -200,9 +200,16 @@ void audit(Pipe& gpu,int j) {
   std::memcpy(x.hits.ptr,gpu.hits.ptr,c.hit*sizeof(Contribution));
 }
 
+#ifdef G5_PHOTON_WARP_BUILD
+std::array<photonwarp::Plan,4> flightPlans{};
+#endif
 void install(Pipe& gpu) {
   gpu.select();
   require(gpu.d.wire.birth && gpu.d.wire.end,"columns require encoded births and ends");
+#ifdef G5_PHOTON_WARP_BUILD
+  auto& flight=flightPlans.at(gpu.rank);
+  flight=photonwarp::plan(gpu.d,gpu.rank);
+#endif
   for (auto& b:gpu.buffer) {
     auto d=gpu.d;
     d.ends=nullptr;
@@ -210,7 +217,11 @@ void install(Pipe& gpu) {
     d.back=b.back;
     d.wire=b.wire;
     check(cudaGraphExecDestroy(b.exec[1]));
+#ifdef G5_PHOTON_WARP_BUILD
+    b.exec[1]=graph(d,gpu.stream,flight);
+#else
     b.exec[1]=graph(d,gpu.stream);
+#endif
   }
 #ifdef G5_MAPPED_TAIL
   if (std::getenv("G5_DIRECT_FINAL")) {
@@ -259,6 +270,10 @@ void prepare(Pipe& gpu) {
     ref.hits=other.hits;
     require(b.hits!=ref.hits && b.born!=ref.born && b.ends!=ref.ends && b.back!=ref.backs,
             "column reference alias");
+#ifdef G5_PHOTON_WARP_BUILD
+    auto& flight=flightPlans.at(gpu.rank);
+    if (flight.mode) photonwarp::start(flight);
+#endif
     gpu.issue(j,part,1,true);
     score(gpu,j);
     transfer(gpu,j);
@@ -279,6 +294,9 @@ void prepare(Pipe& gpu) {
     restored.back=b.back;
     gpu.out.rows=b.hits;
     ref.test(false,restored,x.n,gpu.out);
+#ifdef G5_PHOTON_WARP_BUILD
+    if (flight.mode) photonwarp::finishCheck(flight,gpu.rank,part,x.n);
+#endif
     std::printf("columns_verified rank=%d part=%d slot=%d contributions=%d cells=%d original=%zu columns=%zu\n",
                 gpu.rank,part,j,x.n.hit,x.n.cell,x.n.hit*sizeof(Contribution)+x.n.cell*sizeof(Cell),
                 x.n.hit*Parts::bytes+x.n.cell*Hits::bytes);
