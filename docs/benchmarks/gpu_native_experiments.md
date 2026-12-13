@@ -5323,3 +5323,15 @@ wave will save 0.5% to 2% on the 512-event fresh pass.
 Use the median of five trials following a warmup. The
 continuous four-pass clock is secondary. Recheck a winner
 on the longer bank before applying it to that workload.
+
+## Repeat the fresh refill clock on 80 GB A100s
+
+Job 63120471 used four 40 GB cards. Repeat the same binary
+and verified 1,024-event input from job 63119700 on the
+80 GB configuration. Keep the host grouping and final
+receipt inside the clock. Require the original assignments,
+the same 40 groups and all counts and digests. I predict
+9.39 to 9.50 ms per event for the single pass. I expect
+9.30 to 9.41 ms on four continuous passes. This is an
+independent hardware replication and cannot isolate a
+memory capacity effect.
