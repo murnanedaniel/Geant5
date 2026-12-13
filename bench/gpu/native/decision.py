@@ -75,6 +75,8 @@ def collect(root,simulation,comparison,first,count):
     assert all(info[k]==decisions[k] for k in ('identical','pass','unresolved','fail'))
     assert all(raw[r['quantity']]['verdict']==r['verdict'] for r in verdicts)
     ready=decisions['identical']+decisions['pass']==66
+    expected_exit=0 if ready else 1 if info['fail_stands_familywise'] else 4 if decisions['fail'] else 2
+    assert int((gate/'verdict').read_text())==expected_exit
     return dict(simulation=simulation,comparison=comparison,equivalent=ready,verdicts=dict(decisions),
                 resolved_at_zero_shift=info['resolvable'],
                 power_at_least_90=info['pass_probability_at_least_0.9_at_zero_shift'],
