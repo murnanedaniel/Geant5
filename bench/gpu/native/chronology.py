@@ -241,6 +241,9 @@ groups=[
     ('c6830504','multiple live graph widths','63124890 63124891'),
     ('7be166bd','unchanged long pass after bank recovery','63124925'),
     ('00527309','shared sampler with serial graph capture','63124950'),
+    ('1776f203','corrected regional graph width test','63125095 63125100'),
+    ('1776f203','corrected auxiliary comparison','63125103 63125104'),
+    ('1261f2bc','bracketed handler retry','63125136 63125138'),
 ]
 
 def run(*args):

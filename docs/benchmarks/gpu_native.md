@@ -45,6 +45,13 @@ for regional Celeritas and 215.77 ms for native. Job
 63121458 verified the output. The clock includes detector
 startup, simulation and file delivery.
 
+In [a second sweep](gpu_native_experiments.md#more-geant4-workers-on-larger-cards)
+native won the 32-worker pair in job 63123978. One
+Celeritas process finished 25.88 seconds after the
+first. Both engines reached their best time in that
+sweep at 48 workers per card. Regional Celeritas took
+204.20 ms through exit versus 223.25 ms for native.
+
 With 32 workers per A100 the native reader was faster than
 Celeritas in both launch orders on the same 512 calorimeter
 inputs. The [matched results](#longer-matched-run) include
