@@ -60,21 +60,45 @@ data flow in this campaign. They are not a submission script.
 | `atomic.sbatch` | Live material switches in `geo-63102599/geometry.bin.active` |
 | `build.sbatch append` | Compiles the standalone persistent photon queue sweep with G4HepEm |
 | `loop.sbatch BUILD 63103922 63102599` | Uses `build-BUILD/replay` and writes rank clocks to `p3-loop-JOB` |
-| `build.sbatch offset`, `offset.sbatch BUILD 63103922 63102599` | Two corrected common clocks for different photon batch sizes |
-| `build.sbatch pipeline`, `scale.sbatch BUILD 63103922 63102599` | Measures host delivery while the next bank runs |
-| `parallel.sbatch`, `host.sbatch` | Build the worker service and a host-only change using the same device library |
-| `matched.sbatch`, `check_match.sbatch JOB` | Use the pinned builds of the worker service and Celeritas, then check event collections and step files |
-| `audit.sbatch` | Build the instrumented GPU service and the private DD4hep plugin with enlarged buffers |
-| `live.sbatch screen BUILD`, `workload.sbatch JOB` | Development workload with all callbacks, using the existing CPU profile from job 63091925 |
-| `production.sbatch production BUILD` | New generator events for the independent comparison |
-| `gate.sbatch JOB 1016 256` | Verify the production sample against the recorded CPU reference with the approved electron drop |
+| `golden.sbatch` | Rebuild the original subset byte for byte, then add the remaining 112 events. Job 63107126 wrote the 128-event bank. |
+| `angles.sbatch` | Couple the corrected angular distribution to the installed Geant4 implementation. Job 63107284 supplies the release check. |
+| `refresh.sbatch readout parallel leased` | Compile the verified GPU sampler into the direct readback, multithreaded and pooled live services. Job 63107208. |
+| `offset.sbatch 63107212-offset 63103922 63102599 63107284` | Two corrected common clocks for different photon batch sizes. |
+| `corrected.sbatch 63107208 63107284`, `check_corrected.sbatch JOB` | Matched Celeritas and native loops, then all native particle, link, hit and contribution checks. |
+| `readout_test.sbatch 63107208-readout 63107284`, `workload.sbatch JOB` | Development workload with all callbacks and direct device hit checks against the CPU profile from job 63091925. |
+| `phased.sbatch 63107918 63103922 63102599 63107284` | Submit the next graph before starting the prior download. The third configuration uses the 128-event bank. |
+| `grouped.sbatch 63108086 63107126 63102599 63107284` | Measure two event orderings and compare all sorted contributions across partitions. |
+| `golden_pair.sbatch 63107964-bank` | Compare native and Celeritas event loops on the 128 distinct events in one allocation. |
+| `team_run.sbatch screen 63107964-team`, `team_compare.sbatch JOB` | Final development identity screen with the checked outward photon hand-back. |
+| `team_run.sbatch production 63107964-team` | Reserved generator events for the independent production test. |
+| `gate.sbatch JOB 1016 256 team` | Order the multithreaded output, check every collection, reconstruct, compare with the approved-drop CPU reference and verify every uncertainty. |
 
 `BUILD` denotes the corresponding build job and `JOB` the producing run.
+The numeric build IDs above select artifacts in the original campaign.
+Job arguments must point at the actual rebuilt artifacts in a repetition.
+The comparison tests in the earlier history used a faulty angular law.
+Use the corrected service and the production seeding patch for new work.
+
 The integration builds use a private archive of the Geant5 plugin at
 `0386e724d918bc1d826ca4a6bd7339aef66ec5f1`. The library dependencies
 remain outside Git. The standalone build log records the G4HepEm
 revision. The live loader checks the placement transforms, materials,
 readouts and geometry faces against the export before accepting tracks.
+
+### Interpreting output formats
+
+The compact live service omits empty histories only after full transport.
+`G5_READBACK` links every device contribution to the host action for
+that step. `G5_AUDIT` records the live queue population, energy ledger
+and interrupted-flight count. The team configuration holds a single
+GPU workspace but private hit, history and queue arrays for each caller.
+The source and receiving plugin must use compatible packet layouts.
+
+The standalone pipeline can also return all initial and final
+kinematics. The grouped variant sorts only by the sum of initial
+particle energies. The continuous driver waits for the return copy
+and validates cell sums before reusing a slot. Neither replaces the
+DD4hep particle handler or resolves a nuclear process.
 
 ## Interpreting checks
 

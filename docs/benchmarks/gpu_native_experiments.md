@@ -1833,3 +1833,11 @@ the host groups, and less than 10 ms per card to upload a group
 of sixteen events. Test the cost on the 128 distinct inputs and
 include the expense of grouping, separate from reading the bank
 from disk. Keep the same fields on output.
+
+### Additional retained artifacts
+
+Job 63108697 recorded the sizes and SHA256 checksums of 217
+additional files in the Astra directory, including the corrected
+service libraries, binaries and diagnostic output. The manifest
+`63108697/retained.sha256` has SHA256
+`f762213df712e37852d55033f25619b5a600c0eea319c6904c005b2109ce0f76`.
