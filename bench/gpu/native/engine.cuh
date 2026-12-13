@@ -763,7 +763,11 @@ template<bool Retry> __global__ void rays(Device d) {
     enqueue(w,i,fly<false,!Retry>(d.db,ray,&d.c->failed,input.depth[0],search,saved));
   }
 }
+#ifdef G5_SPARSE_PHOTONS
+template<int K> __device__ __forceinline__ void collisionClass(Device& d) {
+#else
 template<int K> __global__ void collide(Device d) {
+#endif
   int j=d.c->iteration&1;
   auto w=d.flights;
   if (d.c->failed) return;
@@ -793,6 +797,22 @@ template<int K> __global__ void collide(Device d) {
 #endif
   }
 }
+
+#ifdef G5_SPARSE_PHOTONS
+template<int K> __global__ void collide(Device d) { collisionClass<K>(d); }
+
+__global__ void sparsePhotons(Device d) {
+  static_assert(bins==10 && lateFlight==7 && hostFlight==8 && brokenFlight==9);
+  // All output appends are independent, and distinct lanes own distinct
+  // partial sums. Reuse the same sum sequentially on each lane.
+  collisionClass<0>(d);
+  collisionClass<5>(d);
+  collisionClass<6>(d);
+  collisionClass<7>(d);
+  collisionClass<8>(d);
+  collisionClass<9>(d);
+}
+#endif
 
 __global__ void nextWave(Device d,cudaGraphConditionalHandle handle) {
   auto* c=d.c;
@@ -903,6 +923,16 @@ inline cudaGraphExec_t graph(Device d,cudaStream_t stream) {
   auto photons=d;
   require(d.partial && d.mode==8,"parallel accumulation layout");
   photons.partial+=768*128;
+#ifdef G5_SPARSE_PHOTONS
+  if (flight.mode) {
+    require(photons.mode==8 && photons.partial==d.partial+768*128,"photon sum ownership");
+    sparsePhotons<<<32,128,0,stream>>>(photons);
+    collide<1><<<192,128,0,stream>>>(photons);
+    collide<2><<<512,128,0,stream>>>(photons);
+    collide<3><<<512,128,0,stream>>>(photons);
+    collide<4><<<192,128,0,stream>>>(photons);
+  } else
+#endif
   categories(photons,stream);
 #else
   categories(d,stream);
@@ -923,7 +953,11 @@ inline cudaGraphExec_t graph(Device d,cudaStream_t stream) {
 #ifdef G5_TILE
     fused=d.q[0].tile.base!=nullptr;
 #endif
+#ifdef G5_SPARSE_PHOTONS
+    branchFlight(body,mode==2,fused,d.split,flight.mode!=0);
+#else
     branchFlight(body,mode==2,fused,d.split);
+#endif
   }
 #endif
 #ifdef G5_REGISTER_STUDY

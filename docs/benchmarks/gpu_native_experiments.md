@@ -5099,3 +5099,19 @@ option that rejects missing profiles. Retry with the same
 sources and strict flags on the trained plugin target.
 Keep the source, coverage, input and output checks unchanged.
 No trained plugin has been timed yet.
+
+## Combine the less frequent photon outcomes
+
+Job 63119081 counted 18,830 photon collision launches on
+the first GPU. Keep the four main interaction kernels
+separate and combine all other outcomes into one launch.
+Each thread processes the original queues in sequence,
+using the full original sampler for each queue. No
+interaction probability, draw or final state changes.
+The individual tallies remain disjoint from the charged
+branch. Check all five graph nodes and the unmodified
+ten-launch control before assigning a score.
+
+I predict a saving between zero and 1% on the fresh and
+continuous clocks relative to job 63120471. A larger
+register footprint could cost more than the launches.

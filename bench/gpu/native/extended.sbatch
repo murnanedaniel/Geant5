@@ -39,6 +39,9 @@ test "$(grep -c 'columns_verified rank=' log)" = 40
 test "$(grep -c 'photon_kernel mode=2 ' log)" = 8
 test "$(grep 'photon_verified rank=.* mode=2 ' log |cut -d' ' -f2,3 |sort -u|wc -l)" = 40
 test "$(wc -l < rates.csv)" = 13
+if [[ ${4:-default} == sparse ]]; then
+  test "$(grep -c 'sparse_photons checked=10 grids=5' log)" = 8
+fi
 if [[ ${4:-default} == head ]]; then
   test "$(grep -c 'mailbox_verified rank=' log)" = 4
 fi

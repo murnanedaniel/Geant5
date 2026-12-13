@@ -1,11 +1,11 @@
 // Only change edges. The same kernels and graph arguments are used
 // for every schedule. A carry leaves the active photon count at zero.
 // Otherwise the inputs and secondaries occupy different photon banks.
-inline void branchFlight(cudaGraph_t body,bool full,bool fused,bool split=false) {
+inline void branchFlight(cudaGraph_t body,bool full,bool fused,bool split=false,bool sparse=false) {
   // With tiled storage, navigation writes the permutation itself.
   const int firstCharge=fused ? 2 : 3;
   const int charge=firstCharge+int(split);
-  const int count=charge+4+bins;
+  const int count=charge+4+(sparse ? 5 : bins);
   cudaGraphNode_t path[8+bins]{};
   size_t n=1;
   check(cudaGraphGetRootNodes(body,path,&n));
@@ -29,6 +29,16 @@ inline void branchFlight(cudaGraph_t body,bool full,bool fused,bool split=false)
   verify(charge,charges<-1>);
   verify(charge+1,rays<false>);
   verify(charge+2,rays<true>);
+#ifdef G5_SPARSE_PHOTONS
+  if (sparse) {
+    verify(charge+3,sparsePhotons);
+    verify(charge+4,collide<1>);
+    verify(charge+5,collide<2>);
+    verify(charge+6,collide<3>);
+    verify(charge+7,collide<4>);
+    std::printf("sparse_photons checked=10 grids=5\n");
+  } else
+#endif
   verify(charge+3,collide<0>);
   verify(count-1,nextWave);
   // The charged path must finish before the first collision or,
