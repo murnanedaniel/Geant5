@@ -12,12 +12,13 @@ def render(source):
     labels = dict(stock='Geant4 CPU', native='Native GPU', external='Celeritas')
     groups = [('512 events', [(63117944, 'stock'), (63117887, 'native'), (63117887, 'external'),
                               (63118063, 'external'), (63118063, 'native')]),
-              ('512 events, regional offload', [(63119977, 'external'), (63119977, 'native')]),
+              ('512 events, regional offload', [(63119977, 'external'), (63119977, 'native'),
+                                            (63120763, 'native'), (63120763, 'external')]),
               ('1,024 events', [(63118164, 'stock'), (63118673, 'native'), (63118673, 'external')])]
-    out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 708" role="img">',
+    out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 788" role="img">',
            '<title>Node milliseconds per golden event from HepMC to output</title>',
            '<desc>Colored bars give event loop time. The gray extension is the rest of launch through exit. The same event count is used for both clocks.</desc>',
-           '<rect width="1060" height="708" fill="#f8fafc"/><g font-family="system-ui,sans-serif">']
+           '<rect width="1060" height="788" fill="#f8fafc"/><g font-family="system-ui,sans-serif">']
     def text(x, y, value, size=15, weight=400, color='#183448', anchor='start'):
         out.append(f'<text x="{x}" y="{y}" fill="{color}" font-size="{size}" font-weight="{weight}" '
                    f'text-anchor="{anchor}">{escape(str(value))}</text>')
@@ -31,7 +32,7 @@ def render(source):
     text(824, 62, 'Remaining process time')
     for tick in range(0, 251, 50):
         x = 265+tick*2.37
-        box(x, 106, 1, 536, '#d8e1e8')
+        box(x, 106, 1, 616, '#d8e1e8')
         text(x, 97, tick, 13, color='#475d70', anchor='middle')
     text(937, 97, 'Loop', 14, 650, anchor='end')
     text(1034, 97, 'Total', 14, 650, anchor='end')
@@ -51,8 +52,8 @@ def render(source):
             text(937, y, f'{a:.2f}', 16, 600, colors[engine], 'end')
             text(1034, y, f'{b:.2f}', 16, 650, anchor='end')
         y += 46
-    text(24, 674, 'Rows identify Slurm jobs. Each GPU pair used the same four A100s and 64 CPU cores. CPU nodes had 128 cores.', 15)
-    text(24, 696, 'Totals include process startup and exit. Physics coverage and recorded truth differ between engines.', 15)
+    text(24, 754, 'Rows identify Slurm jobs. Each GPU pair used the same four A100s and 64 CPU cores. CPU nodes had 128 cores.', 15)
+    text(24, 776, 'Totals include process startup and exit. Physics coverage and recorded truth differ between engines.', 15)
     return '\n'.join(out + ['</g></svg>', ''])
 
 

@@ -8,20 +8,19 @@ individual failures and 64 unresolved quantities**. Neither
 failure survived the family-wise test. None of the intervals
 was narrow enough to establish 0.1% equivalence.
 
-Regional Celeritas won both clocks in job 63119977 on
-[complete golden events](#full-events-from-hepmc). It took
-96.87 ms per event in the DD4hep loop and 200.48 ms through
-exit. Native took 108.80 and 217.32 ms. With default offload
-the results depended on which clock and launch order we used.
+Regional Celeritas led native on [complete golden events](#full-events-from-hepmc)
+in both launch orders. This includes both the DD4hep loop
+and the interval from process launch through exit. The
+default Celeritas setup was slower in the loop. All four
+comparisons used the same 512 events. The clocks below
+are node milliseconds per event.
 
-| Job | Engine launched first | Native loop | Celeritas loop | Native through exit | Celeritas through exit |
-| :--- | :--- | ---: | ---: | ---: | ---: |
-| 63117887 | Native | 106.90 | 109.00 | 221.78 | 219.60 |
-| 63118063 | Celeritas | 107.80 | 110.81 | 215.64 | 225.89 |
-
-All times are node ms per event. This table shows the
-default offload comparison on the same 512 events on
-separate allocations.
+| Job | Celeritas scope | First | Native loop | Celeritas loop | Native through exit | Celeritas through exit |
+| :--- | :--- | :--- | ---: | ---: | ---: | ---: |
+| 63119977 | Regional | Celeritas | 108.80 | 96.87 | 217.32 | 200.48 |
+| 63120763 | Regional | Native | 104.21 | 98.78 | 216.45 | 199.23 |
+| 63117887 | Default | Native | 106.90 | 109.00 | 221.78 | 219.60 |
+| 63118063 | Default | Celeritas | 107.80 | 110.81 | 215.64 | 225.89 |
 
 With 32 workers per A100 the native reader was faster than
 Celeritas in both launch orders on the same 512 calorimeter
@@ -53,7 +52,7 @@ files were excluded from the independent test.
 | Geometry and returns | Real ODD placement tree. Exits, re-entries, recoil and nuclear requests are explicit. | 63109490 |
 | Output | Matched 113,234,821 native contributions to the new event files. | 63112424 |
 | Physics | Failed to qualify on 512 new pairs after the suspension repair. | 63112424 |
-| Cost | Fresh delivery above target. Regional Celeritas led on both clocks. | 63120471, 63119977 |
+| Cost | Fresh delivery above target. Regional Celeritas led on both clocks. | 63120471, 63119977, 63120763 |
 
 The live speed reader produced [the same saved collections](#connecting-the-live-reader-to-the-decision)
 as the rejected instrumented service on all 512 decision
@@ -97,14 +96,17 @@ so Celeritas could find both absorbers. Job 63119906 checked
 that change against the CPU control on 16 events. Job
 63119510 had requested the regions too late and is excluded.
 
-| [Job 63119977, audit 63119979](https://github.com/murnanedaniel/Geant5/blob/3caf92d9aab952e241c01ff8a5077cf6e499cb0b/results/gpu-native-2026-12-13/whole.csv) | Loop, node ms/event | Through exit, node ms/event |
-| :--- | ---: | ---: |
-| Regional Celeritas, first | 96.87 | 200.48 |
-| Native, second | 108.80 | 217.32 |
+The [two regional runs](https://github.com/murnanedaniel/Geant5/blob/498dd3c72b88080fb05f0b06215d46e10060004b/results/gpu-native-2026-12-13/whole.csv)
+preserved the same inputs. The output audits found that
+native matched job 63117887 in all 37 collections and every
+raw contribution file, in both launch orders.
 
-The audit checked the same 512 generated inputs and all
-saved outputs. Native matched job 63117887 in all 37
-collections and every raw contribution file. The [Celeritas
+| GPU job | Audit | Matched native contributions | Native loop | Regional loop | Native through exit | Regional through exit |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| 63119977 | 63119979 | 110,812,734 | 108.80 | 96.87 | 217.32 | 200.48 |
+| 63120763 | 63120767 | 110,812,734 | 104.21 | 98.78 | 216.45 | 199.23 |
+
+The [Celeritas
 configuration](https://github.com/murnanedaniel/Geant5/blob/3caf92d9aab952e241c01ff8a5077cf6e499cb0b/results/gpu-native-2026-12-13/63119977/external/configuration.json)
 still omits Coulomb scattering and warns about the field
 action and imported particle counts. The two engines do

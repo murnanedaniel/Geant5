@@ -193,6 +193,11 @@ groups=[
     ('09ff86e1','tracker covariance decomposition','63121366'),
     ('f626dcef','live cell coordinate routing','63121402 63121405'),
     ('fb70b12d','hybrid birth addresses','63121406 63121409'),
+    ('2a8b8545','launch search and continuation','63121427'),
+    ('94b80f7b','concurrency and startup crossover','63121453'),
+    ('eb8886ac','worker and launch panel audits','63121458 63121460'),
+    ('c6b66f16','profile build target retry','63121466'),
+    ('19b6f54c','all-turn CPU control','63121475'),
 ]
 
 def run(*args):

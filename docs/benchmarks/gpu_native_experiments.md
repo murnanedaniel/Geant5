@@ -5006,8 +5006,8 @@ In shadow mode call the original lookup at every eligible
 step and require exact ID agreement before testing reuse.
 Require the same decisions, deposits, links and saved
 collection fingerprints in the final CPU audit. I predict
-3% to 10% less worker playback time and 0% to 4% lower
-wall time, with a possible loss from the extra checks.
+3% to 10% less worker playback time. I expect 0% to 4%
+lower wall time, with a possible loss from the extra checks.
 
 ## Start transport during grouping
 

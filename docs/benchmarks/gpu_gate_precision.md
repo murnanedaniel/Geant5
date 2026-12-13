@@ -431,7 +431,7 @@ is independent of the hybrid timing and qualification.
 Job 63121024 had no remaining collisions after the private
 retry. Exact tracker hit agreement rose to 29.67%. The
 count dispersion rose to 254.17 from 239.15 in job 63120606.
-The second result missed the forecast. Collision handling
+I had predicted a decrease. Collision handling
 alone cannot explain the residual variance.
 
 Extend the development instrument to primary overflows,
@@ -445,7 +445,7 @@ inspect the number of redirected and unshared draws.
 
 Require stock output identity in all 37 collections and
 a check of coverage against the underlying random engine.
-I expect 45% to 80% exact tracker hit agreement, with
+I expect 45% to 80% exact tracker hit agreement. I expect
 count dispersion between 80 and 210. If the result is still
 too imprecise, include the calorimeter turns in a separate
 CPU control. I expect more than 90% agreement there if
@@ -497,3 +497,20 @@ count precision. Its raw files are under
 `Geant5_work/gpu/astra/p3-draws-63121024/`. The SHA256
 of `large.sha256` is
 `acc99ddc38093e36c5b188c821e8b17acbbf3f7e839b5ef5e937d0bc0811d158`.
+
+### Host-turn result
+
+Job 63121311 reproduced the original 37 collections in
+the recording arm. The [coverage check](https://github.com/murnanedaniel/Geant5/blob/498dd3c72b88080fb05f0b06215d46e10060004b/results/gpu-native-2026-12-13/63121311/record-coverage.json)
+counted 373,841,446 draws in the selected turns. It found
+no bypass of the draw instrument. Another 1,684,134,436
+draws fell outside those turns.
+
+The [paired count dispersion](https://github.com/murnanedaniel/Geant5/blob/498dd3c72b88080fb05f0b06215d46e10060004b/results/gpu-native-2026-12-13/63121311/draws.json)
+fell to 186.42 hits. Exact agreement was 26.68%, below
+the forecast. No event matched in every collection.
+Count dispersion and exact hit agreement measure different
+things. The recorded arrays and output are under
+`Geant5_work/gpu/astra/p3-draws-63121311/`. The SHA256
+of `large.sha256` is
+`e50d4183395067f6c9a021b906db70b6098aab37416b6ced2041fdca23f152b8`.
