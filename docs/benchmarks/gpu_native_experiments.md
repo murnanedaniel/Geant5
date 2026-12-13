@@ -4583,3 +4583,20 @@ knot pointer. Check that the original and candidate arrays
 are byte-identical. Retain all the flight and result checks
 of the column experiment. I predict 9.5 to 9.9 ms per fresh
 event. Extra memory reads may cost more than the search.
+
+## Repeat the photon warp measurement on the second A100 type
+
+Job 63119219 used the 40 GB A100 and measured 9.735 ms per
+fresh event. The GPU partition also has nodes with the 80 GB
+A100. Keep the four-card allocation, original 32 GB device
+allocation ceiling, same executable, same 512 inputs, checks
+and clock. Use the explicit hardware feature so the two
+measurements can be reported separately. I predict 9.3 to
+9.8 ms per event on the larger cards. A change on another
+device type cannot be attributed to the code. Require every
+partition assignment, work count and digest to match.
+
+Compare the frame map alone and the original column path of
+the same binary on the original hardware as well. I expect
+the refill variant to lead. Test each layout with the
+original full-state and ancestry preflights.
