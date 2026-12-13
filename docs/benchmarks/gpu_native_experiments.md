@@ -4743,3 +4743,12 @@ I predict 4% to 10% lower full-event loop time versus job
 require identical collections and raw files against that
 job before assigning a score. Compare to Celeritas on
 the same node and report whether the outer clock improves.
+
+## Repeat the regional comparison in reverse order
+
+Job 63119977 put the regional Celeritas run first. With
+the same six regions and unchanged input, I predict 95 to
+105 ms per event in Celeritas and 103 to 114 ms in native
+with native first. Check every native file against job
+63117887 and require the same input manifest for all arms.
+Report startup through exit as well as the event loop.
