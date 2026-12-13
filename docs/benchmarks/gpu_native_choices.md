@@ -123,6 +123,7 @@ start from HepMC. Results from the two inputs are not pooled.
 | Reuse precomputed cell coordinates | 118.70 in use versus 106.88 with extra checking. The comparison does not isolate a win. | 63121402 |
 | Always remove the newest child first | All 94,959,750 removals hit the top, but cost rose from 109.25 to 116.26 | 63124072 |
 | Dedicated dispatch threads | Mean exchange of 533.12 or 540.60 worker ms versus 534.08. A delayed control process dominated the node clock. | 63124597 |
+| Repeated handler queues | 538.26 to 555.18 ms of worker exchange against 496.44 to 509.20 for direct dispatch | 63125136 |
 
 | Full-event change | Reason it did not establish an end-to-end lead | Job |
 | :--- | :--- | :--- |
@@ -135,6 +136,7 @@ start from HepMC. Results from the two inputs are not pooled.
 | Local event file followed by durable copy | 223.49 through exit versus regional 196.19 | 63122447 |
 | Short branch traversal plus shared setup | Best native through exit 214.66 versus regional 199.27 in that pair | 63123420 |
 | Add more workers than hardware threads | Best native through exit 223.25 versus regional 204.20 | 63123978 |
+| Expand the GPU graph pool | A third graph reduced exchange 11.9% but the loop only 0.5%. Native through exit 223.22 versus regional 199.12. | 63125095 |
 
 See [precision through reconstruction](gpu_gate_precision.md)
 for the separate tests of primary prefixes, birth addresses,

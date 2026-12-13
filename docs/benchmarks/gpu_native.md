@@ -2,13 +2,19 @@
 
 ## Decision
 
-**One allocation met the delivery target. The engine has
-not qualified.** The control arm of job 63122107 delivered
+The engine did not qualify. The control arm of job 63122107 delivered
 1,024 distinct events at **9.286 ms per event on four A100s**.
-All five trials were under 9.3 ms. Three other allocations
-of the same binary were slower. The clock ends at host
+All five trials were under 9.3 ms. This was the only
+single-pass success in the [five-allocation panel](#how-often-did-delivery-reach-93-ms).
+Three other allocations of the same binary were slower. The clock ends at host
 receipt, before decoding, Geant4 continuation and DD4hep
 output.
+
+Job 63123874 processed [5,120 complete golden events](#four-complete-generator-files).
+Regional Celeritas led **96.98 to 104.18 ms per event**
+through exit. Native took 7.4% longer
+on the same node. The native reader also took longer
+in the event loop.
 
 The physics requirement remains open. The independent test of the
 suspension repair in job 63112424 gave **zero passes, two
@@ -22,10 +28,13 @@ Even at zero true shift only 28 quantities projected to
 90% power at the full reference size with host sharing.
 Adding [a shared first photon flight](gpu_gate_precision.md#reconstruction-with-the-reservation-placebo)
 in job 63124265 gave 27 quantities, the same as its
-placebo. These 32 development events cannot supply a new
-verdict.
+placebo. The [track comparison](gpu_gate_precision.md#one-sided-matches-contributed-most-after-coupling)
+in job 63125488 attributed 60.4% of the relative q/p
+bias variance to states matched on only one side. These
+32 development events cannot supply a new verdict.
 
-Regional Celeritas led native on [complete golden events](#full-events-from-hepmc)
+In the initial 512-event comparison, regional Celeritas led
+native on [complete golden events](#full-events-from-hepmc)
 in both launch orders. This includes both the DD4hep loop
 and the interval from process launch through exit. The
 default Celeritas setup was slower in the loop. All four
@@ -51,6 +60,17 @@ Celeritas process finished 25.88 seconds after the
 first. Both engines reached their best time in that
 sweep at 48 workers per card. Regional Celeritas took
 204.20 ms through exit versus 223.25 ms for native.
+
+Native won both pairs in the [storage comparison](gpu_native_experiments.md#checking-auxiliary-output-without-writing-a-second-copy)
+of job 63125103. In each pair the Celeritas processes
+started their event loops more than 28 seconds apart.
+Across the [25 regional comparisons on this sample](https://github.com/murnanedaniel/Geant5/blob/13f9ed103e33160c1ab5c5391136b1aa9073db30/results/gpu-native-2026-12-13/regional-spans.csv),
+native was faster through exit in four and in the loop
+in three. These are repeated settings and development
+variants on the same events. They are not independent
+trials. The fastest regional time through exit remained
+193.23 ms in job 63121453. The fastest native time was
+208.78 ms in job 63121722.
 
 With 32 workers per A100 the native reader was faster than
 Celeritas in both launch orders on the same 512 calorimeter
@@ -83,7 +103,7 @@ files were excluded from the independent test.
 | Geometry and returns | Real ODD placement tree. Exits, re-entries, recoil and nuclear requests are explicit. | 63109490 |
 | Output | Matched 113,234,821 native contributions to the new event files. | 63112424 |
 | Physics | Failed to qualify on 512 new pairs after the suspension repair. | 63112424 |
-| Cost | One fresh pass series below target. Regional Celeritas led on both full-event clocks. | 63122107, 63119977, 63120763 |
+| Cost | One fresh pass series below target. Regional Celeritas led on the complete files. | 63122107, 63123874 |
 
 The live speed reader produced [the same saved collections](#connecting-the-live-reader-to-the-decision)
 as the rejected instrumented service on all 512 decision
@@ -100,7 +120,7 @@ also include the [physics gate](physics_gate.md).
 
 ## Full events from HepMC
 
-![Loop and total time for the ordinary CPU and GPU launches on 512 and 1,024 events and the regional comparison. Job numbers identify each measurement.](img/gpu_native_whole.svg)
+![Loop and total time for the CPU and GPU launches, including four complete generator files. Job numbers identify each measurement.](img/gpu_native_whole.svg)
 
 Use four simultaneous processes on each node and the first
 128 generated events per source from job 63113690. This time
@@ -182,6 +202,52 @@ also record worker CPU time. The CPU node led on both clocks.
 | 63118164 | Geant4 on CPU | 1,024 | 103.86 | 147.78 |
 | 63118673 | Native | 1,024 | 105.54 | 188.81 |
 | 63118673 | Celeritas | 1,024 | 107.37 | 162.58 |
+
+### Four complete generator files
+
+In [job 63123874](https://github.com/murnanedaniel/Geant5/blob/b4d19cfdb2fb2a3ab904a235a6d2648dbc8a1ce0/results/gpu-native-2026-12-13/whole.csv)
+both engines ran all 1,280 events per file. I used the even
+input runs from 1032 through 1038. Each process used
+one A100 and 32 Geant4 workers. The node ran the trained
+native reader first, then Celeritas. Both used the same
+[HepMC and CPU library digests](https://github.com/murnanedaniel/Geant5/blob/b4d19cfdb2fb2a3ab904a235a6d2648dbc8a1ce0/results/gpu-native-2026-12-13/63123874/common.sha256).
+This was one launch order on development files. It
+provides no independent gate events.
+
+| Node ms per event in job 63123874 | Native | Regional Celeritas |
+| :--- | ---: | ---: |
+| Event loop | 92.53 | 84.21 |
+| Rest of process lifetime | 11.65 | 12.76 |
+| Launch through exit | **104.18** | **96.98** |
+
+The [file audit](https://github.com/murnanedaniel/Geant5/tree/b4d19cfdb2fb2a3ab904a235a6d2648dbc8a1ce0/results/gpu-native-2026-12-13/63123876)
+in job 63123876 checked all event keys, readout, truth
+links and parent counts. It matched 1,115,920,111
+native EM contributions by cell, time, energy and
+multiplicity. Other tracks can add deposits. For the
+previously measured prefixes, all 37 collections matched
+the earlier run of each engine. Native matched 1,024
+events from job 63118673. Celeritas matched 512 events
+from job 63119977. These are checks within each engine.
+
+| Stored records in job 63123874 | Native | Regional Celeritas |
+| :--- | ---: | ---: |
+| Particles | 36,595,724 | 15,508,840 |
+| Tracker and muon hits | 33,130,659 | 38,594,510 |
+| Calorimeter cells | 190,046,579 | 185,025,669 |
+| Contributions | 1,232,398,597 | 1,224,214,466 |
+
+The [regional configuration](https://github.com/murnanedaniel/Geant5/blob/b4d19cfdb2fb2a3ab904a235a6d2648dbc8a1ce0/results/gpu-native-2026-12-13/63123874/external/configuration.json)
+used Celeritas 0.7.1 with the field map. It omitted Coulomb
+scattering and warned about the field action and particle
+import. Native also wrote auxiliary contribution files.
+This measures two different implementations on the same
+inputs. It does not establish common physics or truth output.
+
+The files are in `Geant5_work/gpu/astra/p3-whole-63123874/`.
+The SHA256 of the [file manifest](https://github.com/murnanedaniel/Geant5/blob/b4d19cfdb2fb2a3ab904a235a6d2648dbc8a1ce0/results/gpu-native-2026-12-13/63123876/large.sha256)
+in `p3-wholecheck-63123876/large.sha256` is
+`13e0a5e1eabead542c6a09b7b7bc1aa7f5dd35b7569ceaf456eea8c19ccca997`.
 
 ### Startup and local output controls
 

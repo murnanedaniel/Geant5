@@ -11,6 +11,14 @@ of the corrected physics.
 
 - [Complete golden events from HepMC](whole.csv) include startup
   and event processing on CPU and GPU nodes in separate columns.
+  The [regional process intervals](regional-spans.csv) show start
+  and finish spreads for each checked pair. [Audit 63123876](63123876/)
+  covers both engines on 5,120 complete golden events.
+- [Matched q/p residuals](63125488/decomposition.csv) record the
+  variance decomposition for the reconstructed pilot.
+- The [photon queue search](lane1.json) records all seven fitness
+  values and the proposed next population. The [rejection log](../../docs/benchmarks/gpu_native_choices.md)
+  lists the changes that failed correctness or did not improve cost.
 - [Calorimeter inputs](long.csv) compare Celeritas and native
   transport on 512 events through DD4hep.
 - [Target panel](target-panel.csv) counts distinct allocations

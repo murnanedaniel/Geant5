@@ -5868,8 +5868,8 @@ enters the delivery comparison.
 In job 63123874 the [full native event loop](gpu_native.md#full-events-from-hepmc)
 took 92.53 ms per event. It used 9.20 CPU seconds per
 event across the node. Regional Celeritas used 9.21 CPU
-seconds in 84.21 ms of wall time. File verification is
-pending. That gap suggests a test of when CPU work runs.
+seconds in 84.21 ms of wall time. The file check was pending
+when I made this prediction. That gap suggests a test of when CPU work runs.
 
 When each Geant4 worker submits its own graphs it has to
 wake up after GPU execution before initiating the download.
@@ -6274,3 +6274,90 @@ to my prediction. Staged navigation saved 14.1% on one
 pass. Its 12.014 ms was still above the 9.735 ms of
 job 63119219 on the same events. This comparison across
 builds includes changes in compiler output.
+
+## Live graph width result
+
+Job 63125095 used two to four concurrent graphs on each
+80 GB A100. Audit 63125100 verified every work histogram
+and request multiset, the corresponding native raw files
+and all 37 saved collections for each engine against job
+63119977. Use the [process clocks](https://github.com/murnanedaniel/Geant5/blob/b4d19cfdb2fb2a3ab904a235a6d2648dbc8a1ce0/results/gpu-native-2026-12-13/whole.csv)
+for speed. The worker intervals overlap.
+
+| Graphs per card | Peak allocation at setup, GB | Mean worker exchange, ms | Native loop | Regional loop | Native through exit | Regional through exit |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [2](https://github.com/murnanedaniel/Geant5/blob/b4d19cfdb2fb2a3ab904a235a6d2648dbc8a1ce0/results/gpu-native-2026-12-13/63125100-g2/pools.json) | 24.69 | 475.86 | 114.48 | 96.75 | 256.68 | 196.76 |
+| [3](https://github.com/murnanedaniel/Geant5/blob/b4d19cfdb2fb2a3ab904a235a6d2648dbc8a1ce0/results/gpu-native-2026-12-13/63125100-g3/pools.json) | 36.66 | 419.22 | 113.87 | 98.44 | 223.22 | 199.12 |
+| [4](https://github.com/murnanedaniel/Geant5/blob/b4d19cfdb2fb2a3ab904a235a6d2648dbc8a1ce0/results/gpu-native-2026-12-13/63125100-g4/pools.json) | 48.63 | 424.55 | 152.13 | 98.27 | 260.85 | 223.22 |
+
+The last four columns are node ms per event on the same
+512 events. A third graph reduced mean worker exchange
+by 11.9%, but the native loop improved by only 0.5%.
+With four graphs the native processes started their
+event loops 42.17 seconds apart. That arm cannot isolate
+the effect of another lane. Regional Celeritas led all
+three pairs through exit.
+
+## Repeating dedicated GPU dispatch
+
+Job 63125136 bracketed the two queues with ordinary
+controls. [Audit 63125138](https://github.com/murnanedaniel/Geant5/tree/652dcececbf4c417a272e2c3bbd70d67e314b93c/results/gpu-native-2026-12-13/63125138)
+verified each setting against its control and the original
+reader. The [worker spans](https://github.com/murnanedaniel/Geant5/blob/652dcececbf4c417a272e2c3bbd70d67e314b93c/results/gpu-native-2026-12-13/63125136/dispatch.json)
+again include long tails. This time they affected both
+queue variants.
+
+| Job 63125136 on the 128-event bank | Node ms/event | Mean worker exchange ms/event | Process finish spread, seconds |
+| :--- | ---: | ---: | ---: |
+| Direct, first | 109.20 | 509.20 | 1.31 |
+| Short requests first | 370.95 | 555.18 | 33.52 |
+| Arrival order | 386.28 | 538.26 | 36.45 |
+| Direct, last | 109.96 | 496.44 | 0.87 |
+
+Both handler variants cost more in mean exchange than
+either direct control. The wall time differences from
+the original run in job 63124597 did not reproduce.
+Neither trial supports adopting the thread pool.
+
+## Checking auxiliary output without writing a second copy
+
+In job 63125103, both native arms delivered the full
+EDM4hep files and computed SHA256 over the sorted auxiliary
+records. The [first arm](https://github.com/murnanedaniel/Geant5/tree/fdd70f4b81933cd60ecabc8def031a1b50180160/results/gpu-native-2026-12-13/63125104-keep)
+also wrote the records. The [second arm](https://github.com/murnanedaniel/Geant5/tree/fdd70f4b81933cd60ecabc8def031a1b50180160/results/gpu-native-2026-12-13/63125104-digest)
+kept just the auxiliary checksums alongside the normal
+production output. Audit 63125104 matched every digest
+to job 63119977. Each arm matched 110,812,734 contributions
+in the saved events. All 37 collections matched the prior
+run of the corresponding engine.
+
+| Job 63125103, 512 events | Native loop | Regional loop | Native through exit | Regional through exit |
+| :--- | ---: | ---: | ---: | ---: |
+| Both copies, native first | 121.87 | 154.60 | 247.39 | 264.32 |
+| Checksums, regional first | 114.26 | 138.59 | 239.89 | 280.96 |
+
+The [clocks](https://github.com/murnanedaniel/Geant5/blob/fdd70f4b81933cd60ecabc8def031a1b50180160/results/gpu-native-2026-12-13/whole.csv)
+are node ms per event. Removing the extra disk write
+coincided with a 3.0% drop in native time through exit.
+The launch order also changed. Native won both pairs on
+both clocks, with substantial differences in the launch
+of each engine's four processes.
+
+| Job 63125103, spread in first event starts | Native seconds | Regional seconds |
+| :--- | ---: | ---: |
+| Both copies | 0.01 | 36.55 |
+| Checksums | 6.19 | 28.57 |
+
+The [individual process spans](https://github.com/murnanedaniel/Geant5/blob/13f9ed103e33160c1ab5c5391136b1aa9073db30/results/gpu-native-2026-12-13/regional-spans.csv)
+include this spread in the elapsed time. In each pair
+the longest Celeritas process loop was shorter than the
+longest native process loop. The fastest prior regional
+launch was also faster through exit than either native
+arm here. These comparisons do not establish a general
+end-to-end advantage.
+
+The large files are under `Geant5_work/gpu/astra/p3-whole-63125103-keep/`
+and `p3-whole-63125103-digest/`. The manifest SHA256 values
+are in the clock record, with the corresponding audit
+labels under `p3-wholecheck-63125104-keep/` and
+`p3-wholecheck-63125104-digest/`.
