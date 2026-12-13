@@ -5,6 +5,9 @@ class G4Track;
 class G4NavigationHistory;
 namespace shower {
 void registerPath(int id,const G4NavigationHistory&);
+#ifdef G5_SHARED_SETUP
+void verifyPath(int id,const G4NavigationHistory&);
+#endif
 void attach(const std::vector<Node>&,const std::vector<Face>&);
 bool accept(G4Track*);
 #ifdef G5_FAST_HOST

@@ -2,6 +2,9 @@
 #include <G4VAtomDeexcitation.hh>
 // Read the placed Geant4 geometry after the production regions have been set up.
 #include "scoring.hh"
+#ifdef G5_SHARED_SETUP
+#include "shared_setup.hh"
+#endif
 #ifdef G5_LIVE
 #include "bridge.hh"
 #endif
@@ -54,7 +57,40 @@ int regionIndex(const G4LogicalVolume* lv) {
 
 Vec vectorOf(const G4ThreeVector& v) { return {v.x(),v.y(),v.z()}; }
 
+#ifdef G5_SHARED_SETUP
+struct Branch { std::size_t ordinal; int id,copy; };
+#endif
+
+double stepLimit(G4LogicalVolume* lv) {
+  auto* limits=lv->GetUserLimits();
+  if (!limits) return DBL_MAX;
+  G4Track t(new G4DynamicParticle(G4Electron::Definition(),G4ThreeVector(0,0,1),1.),0.,{});
+  double value=limits->GetMaxAllowedStep(t);
+  t.SetKineticEnergy(1.e4);
+  if (value!=limits->GetMaxAllowedStep(t)) throw std::runtime_error("dynamic step limit");
+  return value;
+}
+
+Transform localTransform(const G4NavigationHistory& history) {
+  const auto& transform=history.GetTopTransform();
+  Transform local;
+  local.offset=vectorOf(transform.NetTranslation());
+  for (int i=0;i<3;++i) {
+    G4ThreeVector axis;
+    axis[i]=1;
+    local.basis[i]=vectorOf(transform.TransformAxis(axis));
+  }
+  return local;
+}
+
 struct Exporter {
+#ifdef G5_SHARED_SETUP
+  bool detached=false,shadow=false;
+  int world=-1;
+  std::vector<Branch> route;
+  std::vector<std::vector<Branch>> routes;
+  std::vector<std::string> detectors;
+#endif
   std::vector<Node> nodes;
   std::vector<Face> faces;
   std::vector<G4NavigationHistory> roots;
@@ -123,6 +159,9 @@ struct Exporter {
   void findRoots(G4NavigationHistory& h) {
     auto* lv=h.GetTopVolume()->GetLogicalVolume();
     if (regionIndex(lv)>=0) {
+#ifdef G5_SHARED_SETUP
+      if (detached) routes.push_back(route);
+#endif
       roots.push_back(h);
       return;
     }
@@ -130,7 +169,13 @@ struct Exporter {
       auto* v=lv->GetDaughter(i);
       if (v->IsReplicated()) throw std::runtime_error("replicated ancestor in world traversal");
       h.NewLevel(v,kNormal,v->GetCopyNo());
+#ifdef G5_SHARED_SETUP
+      if (detached) route.push_back({i,int(v->GetInstanceID()),int(v->GetCopyNo())});
+#endif
       findRoots(h);
+#ifdef G5_SHARED_SETUP
+      if (detached) route.pop_back();
+#endif
       h.BackLevel();
     }
   }
@@ -148,12 +193,7 @@ struct Exporter {
     node.couple=couple ? couple->GetIndex() : -1;
     node.plate=g5_plate_calo(lv);
     maximum.resize(nodes.size(),DBL_MAX);
-    if (auto* limits=lv->GetUserLimits()) {
-      G4Track t(new G4DynamicParticle(G4Electron::Definition(),G4ThreeVector(0,0,1),1.),0.,{});
-      maximum[index]=limits->GetMaxAllowedStep(t);
-      t.SetKineticEnergy(1.e4);
-      if (maximum[index]!=limits->GetMaxAllowedStep(t)) throw std::runtime_error("dynamic step limit");
-    }
+    maximum[index]=stepLimit(lv);
     if (node.region>=0) {
       if (!couple) throw std::runtime_error("missing couple");
       for (int i=0;i<4;++i) {
@@ -164,13 +204,10 @@ struct Exporter {
     }
     node.solid=shape(lv->GetSolid());
     if (!node.solid.outer) ++unknown;
-    const auto& transform=history.GetTopTransform();
-    node.local.offset=vectorOf(transform.NetTranslation());
-    for (int i=0;i<3;++i) {
-      G4ThreeVector axis;
-      axis[i]=1;
-      node.local.basis[i]=vectorOf(transform.TransformAxis(axis));
-    }
+    node.local=localTransform(history);
+#ifdef G5_SHARED_SETUP
+    if (detached) detectors.resize(nodes.size());
+#endif
     node.readout.collection=-1;
     if (node.region>=0 && lv->GetSensitiveDetector()) {
       G4TouchableHistory touch(history);
@@ -181,6 +218,9 @@ struct Exporter {
       if (node.region>=4 || !axis || (id>>32)!=0 || pitch[0]<=0 || pitch[1]<=0)
         throw std::runtime_error("unsupported sensitive volume");
       node.readout={id,node.region,axis,10*pitch[0],10*pitch[1]};
+#ifdef G5_SHARED_SETUP
+      if (detached) detectors[index]=lv->GetSensitiveDetector()->GetName();
+#endif
       auto sd = dd4hep::Detector::getInstance().sensitiveDetector(lv->GetSensitiveDetector()->GetName());
       auto segmentation = sd.readout().segmentation();
       for (int i=-1;i<=1;++i) {
@@ -200,6 +240,10 @@ struct Exporter {
     node.children=int(lv->GetNoDaughters());
     nodes[index]=node;
 #ifdef G5_LIVE
+#ifdef G5_SHARED_SETUP
+    if (shadow) verifyPath(index,history);
+    else
+#endif
     registerPath(index,history);
 #endif
     nodes.resize(nodes.size()+node.children);
@@ -216,6 +260,9 @@ struct Exporter {
     G4NavigationHistory history;
     auto* tm=G4TransportationManager::GetTransportationManager();
     history.SetFirstEntry(tm->GetNavigatorForTracking()->GetWorldVolume());
+#ifdef G5_SHARED_SETUP
+    if (detached) world=history.GetTopVolume()->GetInstanceID();
+#endif
     findRoots(history);
     nodes.resize(roots.size());
     for (std::size_t i=0;i<roots.size();++i) emit(roots[i],outside,int(i));
@@ -224,6 +271,9 @@ struct Exporter {
     if (sensitive==0) throw std::runtime_error("missing readout");
 #ifdef G5_LIVE
     if (unknown) throw std::runtime_error("unsupported placement");
+#ifdef G5_SHARED_SETUP
+    if (detached) return;
+#endif
     attach(nodes,faces);
     return;
 #endif
@@ -260,8 +310,17 @@ struct Exporter {
     exportRates(std::string(file)+".loss",active,maximum);
   }
 };
+#ifdef G5_SHARED_SETUP
+#include "replay_geometry.inc"
+#endif
 }
 void exportGeometry() {
-  if (auto* name=std::getenv("G5_SHOWER_GEOMETRY")) Exporter{}.save(name);
+  if (auto* name=std::getenv("G5_SHOWER_GEOMETRY")) {
+#ifdef G5_SHARED_SETUP
+    reuseGeometry(name);
+#else
+    Exporter{}.save(name);
+#endif
+  }
 }
 }

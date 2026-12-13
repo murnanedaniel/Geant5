@@ -4473,3 +4473,37 @@ event and raw native contribution before using a clock. I
 predict 99 to 105 ms per full event for native transport.
 I expect 104 to 111 ms for Celeritas. A different event key
 or a failed control invalidates this scheduling change.
+
+## Publish the immutable placement map once per process
+
+In job 63117887 the native launch spent 58.82 seconds outside
+the event interval. Build the geometry and path index on
+one worker. Keep thread-specific physical volumes, navigation
+histories and touchables private. Have the other workers
+follow the verified placement plan and check the actual
+volume, cuts, transform and cell mapping. Before timing
+use a shadow mode with a complete independent geometry walk
+and all original placement checks on every worker.
+
+Separately queue only finished, owned summaries for sorting
+and writing the auxiliary raw files. Let two output threads
+per process drain that queue. Each producer has at most one
+outstanding save and joins it before worker destruction.
+Keep all Geant4 and DD4hep objects on the original threads.
+Measure through final shutdown and check every raw file,
+event, histogram, link and service request against the same
+binary with ordinary setup and synchronous output.
+
+I predict 1 to 4 seconds saved on setup over the 512-event
+launch and 2 to 6 seconds with output overlap. The outer
+clock could land between 205 and 235 ms per event. A shorter
+event clock alone cannot establish a gain here.
+
+### Retry the journal build
+
+The zero-field guard rejected the plugin in job 63119089
+before the first event. The journal timing did not run.
+Keep the device library and all checks. Rebuild the host with
+both FMA instruction sets disabled and target the local CPU
+as in the reader compiler retry. The traffic forecast and
+required shadow comparisons are unchanged.

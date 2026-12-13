@@ -26,6 +26,16 @@ for kind in "$@"; do
         G5_DEVICE_JOB=63112636
         G5_HOST_FLAGS+=" -DG5_STREAM_PLAY -DG5_PATHS -DG5_INTERIOR -DG5_FAST_LEAVES -DG5_DENSE_IDS"
         export G5_COUPLED_READER=1 ;;
+      sharedsetup|delta_strict)
+        G5_DEVICE_JOB=63112636
+        G5_HOST_FLAGS+=" -DG5_STREAM_PLAY -DG5_PATHS -DG5_INTERIOR -DG5_FAST_LEAVES -DG5_DENSE_IDS"
+        if [[ $kind == sharedsetup ]]; then
+          G5_HOST_FLAGS+=" -DG5_SHARED_SETUP"
+        else
+          G5_DEVICE_JOB=63118932-delta_async
+          G5_HOST_FLAGS+=" -DG5_DELTA -DG5_SCORE_ONCE -mno-fma -mno-fma4"
+          export G5_READER_BUILD=local
+        fi ;;
       recover|stageout)
         G5_DEVICE_JOB=63112636
         G5_HOST_FLAGS+=" -DG5_STREAM_PLAY -DG5_PATHS -DG5_INTERIOR -DG5_FAST_LEAVES -DG5_DENSE_IDS"

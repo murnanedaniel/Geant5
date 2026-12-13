@@ -1,6 +1,9 @@
 // One DDG4 worker owns a device and defers calorimeter EM tracks until
 // Geant4 flushes its tracking managers. Geant4 assigns all secondary IDs.
 #include "bridge.hh"
+#ifdef G5_SHARED_SETUP
+#include "shared_setup.hh"
+#endif
 #include "entry.hh"
 #include "handback.hh"
 #include "service.hh"
@@ -271,6 +274,9 @@ struct Summary {
     std::fflush(stdout);
   }
 };
+#ifdef G5_SHARED_SETUP
+#include "summary_output.inc"
+#endif
 struct Pending {
   G4Track* track;
   Particle start;
@@ -286,6 +292,25 @@ struct ReplayInput {
 };
 #else
 using ReplayInput=Pending;
+#endif
+#ifdef G5_SHARED_SETUP
+// Only immutable, pointer-free geometry data are shared. Never publish
+// touchables, a Geant4 process, the navigator or a worker allocator.
+struct SetupTables {
+  std::once_flag once;
+  std::vector<Node> nodes;
+  std::vector<Face> faces;
+  std::vector<int> deviceCouple;
+  std::map<int,std::string> materials;
+  std::string file;
+  LocalPaths localPaths;
+  Index index;
+};
+std::shared_ptr<SetupTables> workerTables() {
+  if (setup::mode()==setup::Mode::ordinary) return std::make_shared<SetupTables>();
+  static auto shared=std::make_shared<SetupTables>();
+  return shared;
+}
 #endif
 struct Worker {
   const DeviceAPI* api{};
@@ -364,7 +389,12 @@ struct Worker {
   std::unordered_map<G4Track*,std::uint64_t> child;
   std::vector<int> nextRecord;
 #endif
+#ifdef G5_SHARED_SETUP
+  std::shared_ptr<SetupTables> tables=workerTables();
+  const std::vector<int>& deviceCouple=tables->deviceCouple;
+#else
   std::vector<int> deviceCouple;
+#endif
   bool ready() const { return native; }
   void complete() {
 #ifdef G5_INDEX
@@ -398,17 +428,31 @@ struct Worker {
   // Copying a null G4TouchableHandle dereferences its count. Paths arrive
   // out of order, so grow without relocating the not-yet-filled slots.
   std::deque<G4TouchableHandle> touch;
+#ifdef G5_SHARED_SETUP
+  const std::vector<Node>& nodes=tables->nodes;
+  const std::vector<Face>& faces=tables->faces;
+  const Index& index=tables->index;
+  const LocalPaths& localPaths=tables->localPaths;
+#else
   std::vector<Node> nodes;
   std::vector<Face> faces;
   Index index;
+#endif
 #ifdef G5_PATHS
+#ifndef G5_SHARED_SETUP
   LocalPaths localPaths;
+#endif
 #ifdef G5_RELOCATE
   bool verifyRelocate=std::getenv("G5_VERIFY_RELOCATE")!=nullptr;
-  bool verifyPaths=verifyRelocate || std::getenv("G5_VERIFY_PATHS")!=nullptr;
-#else
-  bool verifyPaths=std::getenv("G5_VERIFY_PATHS")!=nullptr;
 #endif
+  bool verifyPaths=
+#ifdef G5_RELOCATE
+      verifyRelocate ||
+#endif
+#ifdef G5_SHARED_SETUP
+      setup::mode()==setup::Mode::shadow ||
+#endif
+      std::getenv("G5_VERIFY_PATHS")!=nullptr;
 #endif
 #ifdef G5_RECOVER
   recover::Queue<Pending> pending;
@@ -448,6 +492,9 @@ struct Worker {
   G4TrackVector* playbackChildren=playback.NewSecondaryVector();
 #endif
   Summary stats;
+#ifdef G5_SHARED_SETUP
+  std::future<void> saved;
+#endif
   std::unique_ptr<cost::Replay> replay;
   int seed{};
 #if defined(G5_STACK_TRACE) && defined(G5_AUDIT)
@@ -465,7 +512,11 @@ struct Worker {
     complete();
     if (!pending.empty() || !entering.empty()) fail("event changed with "+
         std::to_string(pending.size())+" pending and "+std::to_string(entering.size())+" suspended");
+#ifdef G5_SHARED_SETUP
+    saveSummary(stats,saved,false);
+#else
     stats.save();
+#endif
     stats=Summary{};
     if (current<0 || current>=65536) fail("event key overflow");
     stats.event=current;
@@ -588,6 +639,19 @@ void registerPath(int id,const G4NavigationHistory& history) {
   worker->touch[id]=G4TouchableHandle(new G4TouchableHistory(history));
 }
 
+#ifdef G5_SHARED_SETUP
+void verifyPath(int id,const G4NavigationHistory& history) {
+  if (!worker) fail("missing worker in geometry shadow");
+  const auto& stored=worker->touch.at(id);
+  G4TouchableHistory original(history);
+  int depth=original.GetHistoryDepth();
+  if (stored->GetHistoryDepth()!=depth) fail("different worker path depth");
+  for (int i=0;i<=depth;++i)
+    if (stored->GetVolume(i)!=original.GetVolume(i) ||
+        stored->GetCopyNumber(i)!=original.GetCopyNumber(i)) fail("different worker physical path");
+}
+#endif
+
 void attach(const std::vector<Node>& nodes,const std::vector<Face>& faces) {
   if (!worker || worker->touch.size()!=nodes.size()) fail("placement count");
   auto& w=*worker;
@@ -604,6 +668,60 @@ void attach(const std::vector<Node>& nodes,const std::vector<Face>& faces) {
     w.speciesCache[k]=a;
   }
 #endif
+#ifdef G5_SHARED_SETUP
+  auto start=setup::Clock::now();
+  bool owner=false;
+  auto& data=*w.tables;
+  const std::string file=setting("G5_SHOWER_GEOMETRY");
+  std::call_once(data.once,[&] {
+    owner=true;
+    data.file=file;
+    data.index=paths(nodes);
+    data.nodes=nodes;
+    data.faces=faces;
+    data.localPaths.build(nodes);
+    std::ifstream in(file,std::ios::binary);
+    Header h{};
+    in.read(reinterpret_cast<char*>(&h),sizeof h);
+    if (!in || h.magic!=magic || h.nodes!=int(nodes.size()) || h.faces!=int(faces.size()))
+      fail("geometry header");
+    std::ifstream mapping(file+".materials");
+    int id;
+    std::string name;
+    while (mapping>>id>>name) data.materials[id]=name;
+    std::vector<Node> stored(nodes.size());
+    in.read(reinterpret_cast<char*>(stored.data()),stored.size()*sizeof(Node));
+    if (!in) fail("truncated geometry nodes");
+    data.deviceCouple.reserve(nodes.size());
+    for (int i=0;i<h.nodes;++i) {
+      const auto& a=stored[i];
+      const auto& v=nodes[i];
+      if (a.copy!=v.copy || a.parent!=v.parent || a.physicalId!=v.physicalId ||
+          a.region!=v.region || a.readout.volume!=v.readout.volume ||
+          a.readout.pitchX!=v.readout.pitchX || a.readout.pitchV!=v.readout.pitchV ||
+          a.firstChild!=v.firstChild || a.children!=v.children ||
+          std::memcmp(&a.local,&v.local,sizeof(Transform))) fail("inconsistent placement "+std::to_string(i));
+      data.deviceCouple.push_back(a.couple);
+    }
+    std::vector<Face> surfaces(faces.size());
+    in.read(reinterpret_cast<char*>(surfaces.data()),surfaces.size()*sizeof(Face));
+    if (!in || std::memcmp(surfaces.data(),faces.data(),faces.size()*sizeof(Face))) fail("surface mismatch");
+  });
+  const auto& shared=data;
+  if (shared.file!=file || shared.nodes.size()!=nodes.size() || shared.faces.size()!=faces.size())
+    fail("different worker geometry");
+  for (int k=0;k<int(nodes.size());++k) {
+    auto* lv=w.touch[k]->GetVolume()->GetLogicalVolume();
+    if (shared.materials.at(w.deviceCouple.at(k))!=lv->GetMaterial()->GetName()) fail("worker material");
+    if (w.placement(w.touch[k]())!=k) fail("placement table mismatch");
+  }
+  std::printf("G5_PATH_INDEX nodes=%zu checked=%d\n",nodes.size(),int(w.verifyPaths));
+#ifdef G5_RELOCATE
+  std::printf("G5_VOLUME_CHECK enabled=%d\n",int(w.verifyRelocate));
+#endif
+  w.locator.SetWorldVolume(G4TransportationManager::GetTransportationManager()->GetNavigatorForTracking()->GetWorldVolume());
+  const double tableMs=setup::ms(start);
+#else
   w.index=paths(nodes);
   w.nodes=nodes;
 #ifdef G5_PATHS
@@ -648,6 +766,7 @@ void attach(const std::vector<Node>& nodes,const std::vector<Face>& faces) {
     in.read(reinterpret_cast<char*>(&stored),sizeof stored);
     if (!in || std::memcmp(&stored,&face,sizeof face)) fail("surface mismatch");
   }
+#endif
   w.score=std::getenv("G5_SHOWER_NO_OUTPUT")==nullptr;
   void* library=dlopen(setting("G5_SHOWER_LIBRARY"),RTLD_NOW|RTLD_LOCAL);
   if (!library) fail(dlerror());
@@ -662,6 +781,10 @@ void attach(const std::vector<Node>& nodes,const std::vector<Face>& faces) {
 #endif
 #endif
   if (w.native->open(setting("G5_NATIVE_ROOT"),setting("G5_ATOMIC"))) fail(w.native->error());
+#ifdef G5_SHARED_SETUP
+  std::printf("G5_SETUP_TABLES mode=%s owner=%d nodes=%zu faces=%zu table_ms=%.6f service_ms=%.6f\n",
+              setup::label(),int(owner),nodes.size(),faces.size(),tableMs,setup::ms(start)-tableMs);
+#endif
 #else
   auto get=reinterpret_cast<decltype(&g5_shower_api)>(dlsym(library,"g5_shower_api"));
   if (!get) fail("no device API");
@@ -1316,10 +1439,20 @@ void finish() {
   if (!worker) return;
   if (!worker->pending.empty() || !worker->entering.empty()) fail("unfinished event");
   worker->complete();
+#ifdef G5_SHARED_SETUP
+  const auto finishStart=Clock::now();
+  saveSummary(worker->stats,worker->saved,true);
+  const double drainMs=elapsed(finishStart);
+#else
   worker->stats.save();
+#endif
   if (worker->replay) worker->replay->measure(*worker->api);
   delete worker;
   worker=nullptr;
+#ifdef G5_SHARED_SETUP
+  std::printf("G5_SETUP_END mode=%s writers=%d drain_ms=%.6f release_ms=%.6f\n",
+              setup::label(),setup::writers(),drainMs,elapsed(finishStart)-drainMs);
+#endif
 }
 }
 
