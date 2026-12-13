@@ -6079,3 +6079,68 @@ differed by one representable float value. These examples
 do not identify the first divergent operation. The digest
 check stopped the trial before timing. Both tested ways
 of deferring the emission failed their controls.
+
+## Fixed-work scaling with fresh inputs
+
+In job 63124219, every width processed the same 1,024
+events, including the same ancestry, track endings and
+returns. [All group counts](https://github.com/murnanedaniel/Geant5/blob/e1bac0b1fcb184dad87836e4b92809fd38751a99/results/gpu-native-2026-12-13/63124219/scaling.csv)
+matched for charged steps, photon flights, planes, waves
+and peak live populations. Each scored group matched its
+hit digest and counts from job 63122970. Each unscored
+group had zero hit and cell records.
+
+| Active A100s in job 63124219 | With hits, ms/event | Without hits, ms/event | Full speedup | Longest scored group, ms |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 38.226 | 37.697 | 1.00 | 1233.80 |
+| 2 | 19.180 | 18.912 | 1.99 | 1235.07 |
+| 4 | 9.640 | 9.510 | 3.97 | 1287.07 |
+
+The [five measured trials](https://github.com/murnanedaniel/Geant5/blob/e1bac0b1fcb184dad87836e4b92809fd38751a99/results/gpu-native-2026-12-13/63124219/rates.csv)
+at full width ranged from 9.634 to 9.649 ms with hits.
+The four-card median group latency was 1,207.37 ms.
+For the smaller final group on each card the median
+was 549.03 ms. The timed path waits for the final
+transfer and verifies its hit checksum before returning.
+Group intervals include overlapping work. Adding them
+would overstate the wall time.
+
+[Memory telemetry](https://github.com/murnanedaniel/Geant5/blob/e1bac0b1fcb184dad87836e4b92809fd38751a99/results/gpu-native-2026-12-13/63124219/resources.json)
+peaked at 29,931 MiB per card. The host pinned 141.85 GB.
+The largest recorded queue held 1,565,119 tracks.
+Each card reached 100% sampled GPU use. Mean utilization across
+the whole invocation was 56.6% on the first card and
+29.6% on the second. The last two averaged 16.3% and
+16.4%. The [samples](https://github.com/murnanedaniel/Geant5/blob/e1bac0b1fcb184dad87836e4b92809fd38751a99/results/gpu-native-2026-12-13/63124219/devices.csv)
+include checks and intervals with some cards idle.
+They cannot isolate utilization during the four-card trials.
+
+In [build 63124154](https://github.com/murnanedaniel/Geant5/blob/e1bac0b1fcb184dad87836e4b92809fd38751a99/results/gpu-native-2026-12-13/63124219/cuda.log)
+the compiler reported spill stores of 12 bytes and loads
+of 36 bytes for a CUB selection kernel. No transport
+kernel had a nonzero reported spill count. These are
+compiler reports. They do not measure memory traffic.
+
+## Input and grouping checks for the long delivery pass
+
+Job 63123871 reached the time limit while hashing the
+individual producer files. Slurm cancelled dependent
+job 63123922 before it ran. Job 63124865 checked the
+saved outputs of job 63123871 again. I compared all
+214,806,711 records between the original and regrouped
+banks after mapping the event ID, and matched the first
+1,024 events to job 63119700 byte for byte. The recovered
+checksums matched all five original bank checksums.
+
+The files remain in `Geant5_work/gpu/astra/p3-golden-63123871/`.
+The recovered manifests in `p3-verify-63124865/` use that
+directory as the path root. The SHA256 of the
+[bank manifest](https://github.com/murnanedaniel/Geant5/blob/c723959d2ddfb836ca6e506aad40748921ca4939/results/gpu-native-2026-12-13/63124865/hashes.sha256)
+is `d814ac0fb0a8fffd4f9732d8ebf0179a876872d3fe0e4a88fdabca9b71ae501a`.
+For the [producer files](https://github.com/murnanedaniel/Geant5/blob/c723959d2ddfb836ca6e506aad40748921ca4939/results/gpu-native-2026-12-13/63124865/large.sha256)
+it is `faaa7a827a3b827e35a86358d9e81e79851db25709a526385283ccf1b78868cd`.
+
+The [finer charged grouping](https://github.com/murnanedaniel/Geant5/blob/c723959d2ddfb836ca6e506aad40748921ca4939/results/gpu-native-2026-12-13/63124162/against-63120471.json)
+in job 63124162 matched all receipts of job 63120471.
+It took 9.515 ms on one fresh pass and 9.405 over four
+passes, both above target.

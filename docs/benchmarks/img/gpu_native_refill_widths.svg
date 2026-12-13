@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1010 417" role="img">
+<title>Delivery scales nearly linearly on the fixed input</title>
+<desc>All medians, including those with hit delivery disabled, exceed the 9.3 millisecond target.</desc>
+<rect width="1010" height="417" fill="#f8fafc"/><g font-family="system-ui,sans-serif">
+<text x="22" y="34" font-size="24" font-weight="700" fill="#163245" text-anchor="start">Time to deliver the same 1,024 events to the host</text>
+<text x="22" y="61" font-size="15" font-weight="400" fill="#163245" text-anchor="start">Job 63124219. Median node milliseconds per event over five trials after warmup.</text>
+<rect x="23" y="81" width="17" height="14" fill="#00685c"/>
+<text x="49" y="94" font-size="15" font-weight="400" fill="#163245" text-anchor="start">Full output</text>
+<rect x="178" y="81" width="17" height="14" fill="#586c89"/>
+<text x="204" y="94" font-size="15" font-weight="400" fill="#163245" text-anchor="start">Without hits</text>
+<rect x="119" y="137" width="1" height="229" fill="#d1dde7"/>
+<text x="119" y="129" font-size="13" font-weight="400" fill="#163245" text-anchor="middle">0</text>
+<rect x="289" y="137" width="1" height="229" fill="#d1dde7"/>
+<text x="289" y="129" font-size="13" font-weight="400" fill="#163245" text-anchor="middle">10</text>
+<rect x="459" y="137" width="1" height="229" fill="#d1dde7"/>
+<text x="459" y="129" font-size="13" font-weight="400" fill="#163245" text-anchor="middle">20</text>
+<rect x="629" y="137" width="1" height="229" fill="#d1dde7"/>
+<text x="629" y="129" font-size="13" font-weight="400" fill="#163245" text-anchor="middle">30</text>
+<rect x="799" y="137" width="1" height="229" fill="#d1dde7"/>
+<text x="799" y="129" font-size="13" font-weight="400" fill="#163245" text-anchor="middle">40</text>
+<text x="898" y="129" font-size="14" font-weight="600" fill="#163245" text-anchor="end">ms/event</text>
+<text x="980" y="129" font-size="14" font-weight="600" fill="#163245" text-anchor="end">Speedup</text>
+<text x="22" y="177" font-size="17" font-weight="650" fill="#163245" text-anchor="start">1 A100</text>
+<rect x="119" y="146" width="649.835723712897" height="21" fill="#00685c"/>
+<text x="898" y="162" font-size="16" font-weight="650" fill="#00685c" text-anchor="end">38.226</text>
+<text x="980" y="162" font-size="16" font-weight="650" fill="#00685c" text-anchor="end">1.00×</text>
+<rect x="119" y="174" width="640.852332979489" height="21" fill="#586c89"/>
+<text x="898" y="190" font-size="16" font-weight="650" fill="#586c89" text-anchor="end">37.697</text>
+<text x="980" y="190" font-size="16" font-weight="650" fill="#586c89" text-anchor="end">1.00×</text>
+<text x="22" y="256" font-size="17" font-weight="650" fill="#163245" text-anchor="start">2 A100s</text>
+<rect x="119" y="225" width="326.064229779299" height="21" fill="#00685c"/>
+<text x="898" y="241" font-size="16" font-weight="650" fill="#00685c" text-anchor="end">19.180</text>
+<text x="980" y="241" font-size="16" font-weight="650" fill="#00685c" text-anchor="end">1.99×</text>
+<rect x="119" y="253" width="321.511802634772" height="21" fill="#586c89"/>
+<text x="898" y="269" font-size="16" font-weight="650" fill="#586c89" text-anchor="end">18.912</text>
+<text x="980" y="269" font-size="16" font-weight="650" fill="#586c89" text-anchor="end">1.99×</text>
+<text x="22" y="335" font-size="17" font-weight="650" fill="#163245" text-anchor="start">4 A100s</text>
+<rect x="119" y="304" width="163.87747925195268" height="21" fill="#00685c"/>
+<text x="898" y="320" font-size="16" font-weight="650" fill="#00685c" text-anchor="end">9.640</text>
+<text x="980" y="320" font-size="16" font-weight="650" fill="#00685c" text-anchor="end">3.97×</text>
+<rect x="119" y="332" width="161.6683134804696" height="21" fill="#586c89"/>
+<text x="898" y="348" font-size="16" font-weight="650" fill="#586c89" text-anchor="end">9.510</text>
+<text x="980" y="348" font-size="16" font-weight="650" fill="#586c89" text-anchor="end">3.96×</text>
+<path d="M277.1 137V366" fill="none" stroke="#b23a20" stroke-width="2.4" stroke-dasharray="4 3"/>
+<text x="277.1" y="392" font-size="15" font-weight="600" fill="#9d321c" text-anchor="middle">9.3 ms target</text>
+<text x="391" y="392" font-size="15" font-weight="400" fill="#163245" text-anchor="start">Both paths deliver track endings, ancestry and hand-back records.</text>
+</g></svg>

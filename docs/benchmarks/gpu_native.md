@@ -369,6 +369,24 @@ encoded birth and end and checked against full records. Only the
 encoded arrays had to be written during the fastest trial in job
 63111275. See the [limits of these measurements](gpu_native_experiments.md#combined-delivery-result).
 
+## Fixed work across one, two and four cards
+
+![Full and particle-only delivery times for one, two and four active A100s in job 63124219](img/gpu_native_refill_widths.svg)
+
+[Job 63124219](https://github.com/murnanedaniel/Geant5/blob/e1bac0b1fcb184dad87836e4b92809fd38751a99/results/gpu-native-2026-12-13/63124219/verified.json)
+reassigned the same 40 groups across the active devices.
+The full path matched every group receipt from job 63122970.
+Throughput grew by **3.97 times** from one to four cards.
+The four-card cost was 9.640 ms per event. Even removing
+all hit scoring and delivery left 9.510 ms. The measured
+difference includes both scoring and changes to the copy
+schedule.
+
+This is a different executable and allocation from the
+9.286 ms control in job 63122107. It includes the drain
+after each set of ten groups per active device. See the
+[latency and resource checks](gpu_native_experiments.md#fixed-work-scaling-with-fresh-inputs).
+
 ## Scaling with both corrections
 
 Job 63109545 took **10.41 ms per event on four A100s** through

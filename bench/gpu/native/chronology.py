@@ -237,6 +237,10 @@ groups=[
     ('7eadc5a2','persistent per-device dispatch and audit','63124597 63124604'),
     ('fefcb390','single disk copy and receipt comparison','63124673 63124679'),
     ('5792f1b5','80 GB photon layout replication','63124729'),
+    ('e46abf23','reconcile all previously recorded events','63124865'),
+    ('c6830504','multiple live graph widths','63124890 63124891'),
+    ('7be166bd','unchanged long pass after bank recovery','63124925'),
+    ('00527309','shared sampler with serial graph capture','63124950'),
 ]
 
 def run(*args):
