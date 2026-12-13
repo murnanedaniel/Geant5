@@ -21,6 +21,13 @@ test "$(cat "$root/$control/exit_code")" = 0
 sha256sum "$root/$control"/external/w00*/edm4hep.root > "$O/external.sha256"
 rc=0
 checked_closed=""
+checked_route=""
+if [[ ${records[0]} == *-hitroute:async ]]; then
+  test "$(cat "$root/threads")" = 16
+  prior=63114921/path
+  python3 -B bench/gpu/native/search_check.py "$A/p3-paired-$prior" "$root/$control" > "$O/original.json"
+  G5_VERIFY_LABEL=original bash bench/gpu/native/identical.sbatch "$1/$control" "$prior"
+fi
 for record in "${records[@]:1}"; do
   name=${record%%:*}
   if [[ ! -f "$root/$name/exit_code" || "$(cat "$root/$name/exit_code")" != 0 ]]; then
@@ -30,6 +37,16 @@ for record in "${records[@]:1}"; do
   python3 -B bench/gpu/native/search_check.py "$root/$control" "$root/$name" > "$O/$name.json" || ok=1
   G5_VERIFY_LABEL=$name bash bench/gpu/native/identical.sbatch "$1/$name" "$1/$control" || ok=1
   policy=${record##*:}
+  if [[ $policy == cellcheckasync ]]; then
+    python3 -B bench/gpu/native/route_check.py "$root/$control" "$root/$name" > "$O/$name/route.json" || ok=1
+    if ((ok==0)); then checked_route="$root/$name"; fi
+  elif [[ $policy == cellasync ]]; then
+    if [[ -z $checked_route ]]; then
+      ok=1
+    else
+      python3 -B bench/gpu/native/route_check.py "$root/$control" "$root/$name" "$checked_route" > "$O/$name/route.json" || ok=1
+    fi
+  fi
   if [[ $record == *-closedshadow:async ]]; then
     python3 -B bench/gpu/native/closed_check.py "$root/$control" "$root/$name" > "$O/$name/closed.json" || ok=1
     if ((ok==0)); then checked_closed=$name; fi

@@ -67,4 +67,9 @@ fi
 inimage cmake --build "$build" -j 20 >> "$O/build.log" 2>&1
 cp "$build"/libGeant5Bench* "$O/lib/"
 if [[ -n ${cuda_pid:-} ]]; then wait "$cuda_pid"; fi
+if [[ ${G5_LINK_LABEL:-} == hitroute ]]; then
+  mkdir "$O/route"
+  inimage c++ -O3 -std=c++17 -fPIC -shared "$D/../native/cell_lookup.cpp" -ldl -o "$O/route/libG5CellLookup.so"
+  sha256sum "$O/route/libG5CellLookup.so" > "$O/route.sha256"
+fi
 sha256sum "$O"/lib/*.so

@@ -1,6 +1,9 @@
 // One DDG4 worker owns a device and defers calorimeter EM tracks until
 // Geant4 flushes its tracking managers. Geant4 assigns all secondary IDs.
 #include "bridge.hh"
+#ifdef G5_HIT_ROUTE
+#include "../native/hit_route.hh"
+#endif
 #ifdef G5_SHARED_SETUP
 #include "shared_setup.hh"
 #endif
@@ -164,6 +167,11 @@ struct Summary {
 #endif
 #ifdef G5_SCORE_ONCE
   long reusedScores{};
+#ifdef G5_HIT_ROUTE
+  long routed{},compared{},delegated{},routeInput{};
+  std::uint64_t routeOrder{};
+  int routeMode{};
+#endif
 #endif
 #ifdef G5_STACK_RECEIPT
   long retired{};
@@ -218,6 +226,13 @@ struct Summary {
     if (retired!=omitted) fail("missed a device completion at stacking");
 #endif
 #ifdef G5_SCORE_ONCE
+#ifdef G5_HIT_ROUTE
+    if (routed+delegated!=scored || routed>routeInput || compared>routed)
+      fail("incomplete sensitive callback receipts");
+    std::printf("G5_HIT_ROUTE key=%u mode=%d prepared=%ld used=%ld checked=%ld ordinary=%ld order=%llu\n",
+                key,routeMode,routeInput,routed,compared,delegated,
+                static_cast<unsigned long long>(routeOrder));
+#endif
     std::printf("G5_SCORES event=%d reused=%ld\n",event,reusedScores);
 #endif
 #ifdef G5_PACKET_SCORE
@@ -296,6 +311,9 @@ struct Summary {
 };
 #ifdef G5_SHARED_SETUP
 #include "summary_output.inc"
+#endif
+#ifdef G5_HIT_ROUTE
+#include "../native/hit_route.inc"
 #endif
 struct Pending {
   G4Track* track;
@@ -380,6 +398,9 @@ struct Worker {
 #endif
 #ifndef G5_STAGEOUT
   int remaining=0;
+#ifdef G5_HIT_ROUTE
+  int routePending=0;
+#endif
 #ifdef G5_CLOSED
   std::vector<unsigned char> tree;
   int outstandingTrees=0;
@@ -444,6 +465,9 @@ struct Worker {
 #ifdef G5_CLOSED
     if (outstandingTrees) fail("lost closed branch");
 #endif
+#ifdef G5_HIT_ROUTE
+    if (routePending) fail("lost device cell");
+#endif
     if (remaining || !child.empty()) fail("unsettled device records");
 #endif
 #if defined(G5_STACK_TRACE) && defined(G5_AUDIT)
@@ -458,6 +482,9 @@ struct Worker {
   void complete() const {}
 #endif
   bool score=true;
+#ifdef G5_HIT_ROUTE
+  HitRoute route;
+#endif
   // Copying a null G4TouchableHandle dereferences its count. Paths arrive
   // out of order, so grow without relocating the not-yet-filled slots.
   std::deque<G4TouchableHandle> touch;
@@ -553,6 +580,9 @@ struct Worker {
     stats=Summary{};
     if (current<0 || current>=65536) fail("event key overflow");
     stats.event=current;
+#ifdef G5_HIT_ROUTE
+    stats.routeMode=route.mode;
+#endif
     stats.key=(std::uint32_t(seed)<<16)|std::uint32_t(current);
 #ifdef G5_DENSE_IDS
     roots.clear();
@@ -797,6 +827,10 @@ void attach(const std::vector<Node>& nodes,const std::vector<Face>& faces) {
 #endif
     const auto& v=nodes[i];
     auto* lv=w.touch[i]->GetVolume()->GetLogicalVolume();
+#ifdef G5_HIT_ROUTE
+    if (!in || stored.readout.axis!=v.readout.axis || stored.readout.collection!=v.readout.collection)
+      fail("inconsistent readout axis or collection");
+#endif
     if (!in || stored.copy!=v.copy || stored.parent!=v.parent || stored.physicalId!=v.physicalId ||
         stored.region!=v.region || stored.readout.volume!=v.readout.volume ||
         stored.readout.pitchX!=v.readout.pitchX || stored.readout.pitchV!=v.readout.pitchV ||
@@ -811,6 +845,10 @@ void attach(const std::vector<Node>& nodes,const std::vector<Face>& faces) {
   }
 #endif
   w.score=std::getenv("G5_SHOWER_NO_OUTPUT")==nullptr;
+#ifdef G5_HIT_ROUTE
+  if (!w.score || std::string(setting("G5_CALO_TRUTH"))!="all") fail("cell route needs full output");
+  w.route.open();
+#endif
 #ifdef G5_CLOSED
   if (!w.score || std::string(setting("G5_CALO_TRUTH"))!="all") fail("closed playback requires full truth");
 #endif
@@ -1331,7 +1369,19 @@ void dispatch(Worker& w,const ReplayInput& input,const bool& fallback,Reader&& r
           w.stats.contributions.push_back(hit);
           ++w.stats.recorded;
         }
+#ifdef G5_HIT_ROUTE
+        // Only a fully unchanged EM score can supply a lookup hint.
+        // Atomic, nuclear, past-window and altered steps keep DDG4's
+        // lookup. The SD and user callbacks always see the real step.
+        bool same=Streaming && status==Score::recorded && frame.score==Score::recorded &&
+                  result.transfer==Transfer::none && result.deposit==step.GetTotalEnergyDeposit() &&
+                  !std::memcmp(&state.position,&frame.pre,sizeof(Vec)) &&
+                  frame.hit.cell==hit.cell && pre->GetTouchable()==w.touch.at(frame.before)() &&
+                  pre->GetPosition()==g4(state.position) && post->GetPosition()==g4(to.position);
+        w.route.deliver(lv->GetSensitiveDetector(),step,w.nodes.at(state.placement),hit,w.stats,same);
+#else
         lv->GetSensitiveDetector()->Hit(&step);
+#endif
       }
     }
     if (!result.walked && action) action->UserSteppingAction(&step);

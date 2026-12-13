@@ -4989,3 +4989,22 @@ is already warm, local restore could lose five seconds.
 Require the same input digests and random streams. Check
 all native packets and compare both engines to their own
 saved collections in the control.
+
+## Pass checked device cell IDs to DD4hep
+
+The native kernel already computes hit coordinates. Carry
+the two grid indices in unused bytes of the existing packet.
+Check the volume and full cell ID against the worker score.
+For unambiguous grid interiors, let the ordinary sensitive
+detector access this ID during that one step. Keep all real
+hit calls, filters and truth processing. Delegate uncertain
+points and all untagged steps to DD4hep.
+
+Compare the ordinary reader of job 63114921 to the same
+events through the new build with the adapter disabled.
+In shadow mode call the original lookup at every eligible
+step and require exact ID agreement before testing reuse.
+Require the same decisions, deposits, links and saved
+collection fingerprints in the final CPU audit. I predict
+3% to 10% less worker playback time and 0% to 4% lower
+wall time, with a possible loss from the extra checks.

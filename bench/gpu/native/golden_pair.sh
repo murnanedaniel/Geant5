@@ -72,6 +72,11 @@ for engine in "${engines[@]}"; do
           export G5_RUN_ENV="$G5_RUN_ENV G5_CALO_TRUTH=all"
         fi
         if [[ -n ${G5_LIVE_TUNING:-} ]]; then export G5_RUN_ENV="$G5_RUN_ENV $G5_LIVE_TUNING"; fi
+        if [[ " ${G5_LIVE_TUNING:-} " == *" G5_HIT_ROUTE_MODE="* ]]; then
+          sha256sum -c --quiet "$native/../route.sha256"
+          export G5_PRELOAD="$native/../route/libG5CellLookup.so:$G5_PRELOAD"
+          export G5_RUN_ENV="$G5_RUN_ENV G5_CELL_DDG4=$G5_DD4HEP_PREFIX/lib/libDDG4.so"
+        fi
         flags=(--electron-manager lean --slab-walk both --zero-field on --constant-field on)
       fi
       launch=(inimage)

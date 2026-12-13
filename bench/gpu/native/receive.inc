@@ -154,6 +154,16 @@ void play(Worker& w,const Pending& source,std::uint64_t key) {
     step.atom=r.atom; step.shell=r.shell; step.deposit=r.deposit;
     auto status=score(w.nodes.at(r.before),{to.id,to.step,r.pre,r.end,r.time,r.deposit},f.hit);
     f.score=status;
+#ifdef G5_HIT_ROUTE
+    if (status==Score::recorded) {
+      const auto& readout=w.nodes.at(r.before).readout;
+      auto proposed=readout.volume | (std::uint64_t(r.grid)<<32);
+      if (proposed!=f.hit.cell) fail("GPU grid and worker score disagree");
+      if (--w.routePending<0) fail("extra cell packet");
+      ++w.stats.routeInput;
+      f.hit.cell=proposed;
+    }
+#endif
 #ifdef G5_READBACK
     if ((r.hit>=0)!=(status==Score::recorded)) fail("device score selection");
     if (r.hit>=0) {
@@ -341,6 +351,10 @@ void nativeDrain(Worker& w) {
   w.remaining=b.compact.saved;
 #else
   w.remaining=b.count;
+#ifdef G5_HIT_ROUTE
+  if (w.routePending || b.hits<0 || b.hits>b.count) fail("unsettled cell stream");
+  w.routePending=b.hits;
+#endif
 #ifdef G5_CLOSED
   if (b.count<0 || b.created<0 || b.tracks!=b.roots+b.created) fail("invalid closed bank");
   w.tree.assign(b.count,unknownTree);

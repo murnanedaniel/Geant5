@@ -379,6 +379,16 @@ G5_SAMPLER bool close(QueueOwner& d,const Particle& from,Outcome& outcome,unsign
       int i=reserve(&c->hit);
       if (i>=maxHits) { fail(c,512); return false; }
       d.hits[i]=hit;
+#ifdef G5_HIT_ROUTE
+      // The two grid coordinates fit exactly in the packet alignment
+      // gap. Only a recorded deposit can consume these bits.
+      if (!d.trace || to.link<0 || to.link>=maxRecords ||
+          d.trace->step[to.link].key!=from.id.track || d.trace->step[to.link].step!=to.step) {
+        fail(c,1<<30);
+        return false;
+      }
+      d.trace->step[to.link].grid=std::uint32_t(hit.cell>>32);
+#endif
 #ifdef G5_READBACK
       d.trace->step[to.link].hit=i;
 #endif

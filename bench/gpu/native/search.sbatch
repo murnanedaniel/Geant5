@@ -41,6 +41,7 @@ done
 n=0
 journal_control=""
 journal_checked=""
+route_checked=""
 for record in "$@"; do
   IFS=: read -r name build option <<< "$record"
   export G5_BANK_CASE="$name"
@@ -59,6 +60,14 @@ for record in "$@"; do
       threshold=${option#stage}
       [[ $threshold =~ ^-?[0-9]+$ ]] || exit 1
       export G5_LIVE_TUNING="G5_ASYNC_SERVICE=1 G5_ASYNC_LOG=1 G5_STAGEOUT_ROOTS=$threshold" ;;
+    cellcheckasync|cellasync)
+      [[ $build == "$parent" && $build == *-hitroute && -n $journal_control ]] || exit 2
+      mode=check
+      if [[ $option == cellasync ]]; then
+        [[ -n $route_checked ]] || exit 2
+        mode=use
+      fi
+      export G5_LIVE_TUNING="G5_ASYNC_SERVICE=1 G5_ASYNC_LOG=1 G5_HIT_ROUTE_MODE=$mode" ;;
     shadowasync) export G5_LIVE_TUNING="G5_ASYNC_SERVICE=1 G5_ASYNC_LOG=1 G5_JOURNAL=2" ;;
     deltaasync)
       [[ $journal_checked == "$build" ]] || exit 2
@@ -77,7 +86,7 @@ for record in "$@"; do
   srun -N1 -n1 -c128 --gpus=4 --cpu-bind=none bash "$root/driver.sh" 63107126 "$build" "$action" "$threads" 73001 43101 || code=$?
   echo "$code" > "$label/exit_code"
   if (( code )); then
-    if [[ $option == shadowasync ]]; then exit 1; fi
+    if [[ $option == shadowasync || $option == cellcheckasync ]]; then exit 1; fi
     rc=1; continue
   fi
   for file in "$label"/native/w?.log; do
@@ -91,6 +100,14 @@ for record in "$@"; do
     if [[ $option == *async || $option == stage* ]]; then grep -q 'G5_ASYNC_SERVICE enabled=1' "$file"; fi
   done
   if [[ $option == async && $n == 1 ]]; then journal_control=$label; fi
+  if [[ $option == cellcheckasync || $option == cellasync ]]; then
+    if [[ $option == cellcheckasync ]]; then
+      python3 -B bench/gpu/native/route_check.py "$journal_control" "$label" > "$label/route.json"
+      route_checked="$label"
+    else
+      python3 -B bench/gpu/native/route_check.py "$journal_control" "$label" "$route_checked" > "$label/route.json"
+    fi
+  fi
   if [[ $option == shadowasync || $option == deltaasync ]]; then
     [[ -n $journal_control && $parent == "$build" ]] || exit 2
     mode=1

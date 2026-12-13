@@ -1,5 +1,11 @@
 #pragma once
 #include "../shower/track.hh"
+#ifdef G5_HIT_ROUTE
+#include <cstddef>
+#if !defined(G5_INDEX) || defined(G5_DUAL) || defined(G5_READBACK) || defined(G5_DELTA)
+#error "cell routing requires the indexed single-bank layout"
+#endif
+#endif
 namespace odd {
 using namespace shower;
 // A bank is transported to completion before any handler consumes these
@@ -12,6 +18,9 @@ struct Packet {
   int atom,shell;
 #ifdef G5_INDEX
   int next;
+#ifdef G5_HIT_ROUTE
+  std::uint32_t grid;
+#endif
 #ifdef G5_DUAL
   unsigned event;
 #endif
@@ -23,6 +32,9 @@ struct Packet {
   Transfer transfer;
   bool atRest,late,stopped,boundary;
 };
+#ifdef G5_HIT_ROUTE
+static_assert(sizeof(Packet)==192 && offsetof(Packet,grid)==172 && offsetof(Packet,binding)==176);
+#endif
 struct Birth { Secondary child; std::uint64_t key; };
 #ifdef G5_EMPTY
 struct Reduction {
