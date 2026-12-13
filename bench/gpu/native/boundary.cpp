@@ -33,7 +33,9 @@ std::map<int,Totals> runFile(fs::path source,int file,Models& m,const Index& ind
   std::vector<int> ids;
   for (const auto& p:map) {
     int v=lookup(index,p);
-    require(v>=0 && m.geometry.nodes[v].couple==p.couple,"placement or material");
+    // The recorder stores next-volume probes outside the calorimeters
+    // in the same file as physical pre-step volumes.
+    if (v>=0) require(m.geometry.nodes[v].couple==p.couple,"material");
     ids.push_back(v);
   }
   std::vector<char> a(4<<20),b(4<<20);
@@ -53,6 +55,7 @@ std::map<int,Totals> runFile(fs::path source,int file,Models& m,const Index& ind
     auto& row=rows[s.event];
     ++row.input;
     int v=ids.at(s.volume);
+    require(v>=0 && map.at(s.volume).couple==m.geometry.nodes[v].couple,"pre-step placement");
     bool next=s.event==prior.event && s.track==prior.track && s.step==prior.step+1;
     if (next && expected>=0) {++row.compared; row.wrong+=expected!=v;}
     expected=askHost;
