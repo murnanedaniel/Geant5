@@ -5209,3 +5209,14 @@ I predict 10% to 25% less playback time. I expect a 1% to
 5% saving in the event loop if the two device passes can
 hide under the rest of the host work. Require both GPU
 lanes to identify the new packet size and mode.
+
+## Local event output with regional Celeritas
+
+Use the four-rank launch of job 63120763, with the same
+regional offload. Write the EDM4hep files locally and
+include copying them back and comparing all bytes in the
+outer clock. Raw contributions remain on the file system.
+Require native identity against job 63117887. I expect a
+saving of at most 5% on the loop, and a loss through exit
+if the final file comparison costs more than the write
+savings. This tests the complete delivery path.
