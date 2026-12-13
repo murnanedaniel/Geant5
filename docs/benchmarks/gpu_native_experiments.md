@@ -2788,3 +2788,21 @@ sorting errors in this check. The window audit checked
 273,513,786 particle links. These checks establish agreement
 between native records and persistent output for this run.
 Statistical equivalence requires the downstream comparison.
+
+## Concurrent schedule with the combined layout
+
+In job 63110285 the separate schedules have already completed
+the five-pass timing. The version with full branch overlap
+was faster. Freeze the next trial before measuring the joint
+effect. Release the charged and photon branches immediately
+after queue setup. Account for the missing scatter node in the
+tiled graph by checking the exact sequence of kernel functions
+before adding dependencies.
+
+Use the large banks, raw input, charged tiles, cache reservation,
+encoded-only output, early host verification and both charged
+query settings of the combined lookup experiment. Keep the full
+uncompressed graph as the internal reference. I predict between
+9.0 and 9.6 ms per event over twenty passes. The input, memory
+and latency limits and all per-field checks remain unchanged.
+Even a value below the line is only the delivery interval.

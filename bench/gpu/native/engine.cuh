@@ -761,7 +761,11 @@ inline cudaGraphExec_t graph(Device d,cudaStream_t stream) {
   if (d.append && d.boundaries && std::getenv("G5_BRANCH_MODE")) {
     int mode=std::stoi(std::getenv("G5_BRANCH_MODE"));
     require(!d.split && (mode==1 || mode==2),"parallel mode");
-    branchFlight(body,mode==2);
+    bool fused=false;
+#ifdef G5_TILE
+    fused=d.q[0].tile.base!=nullptr;
+#endif
+    branchFlight(body,mode==2,fused);
   }
 #endif
   cudaGraphExec_t exec;

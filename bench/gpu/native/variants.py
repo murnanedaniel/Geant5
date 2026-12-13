@@ -16,7 +16,7 @@ def read_variant(folder,out):
         audit['accepted']=False
         return audit,{}
     units=units_per_card(folder)
-    expected=40 if units==2 else 28 if folder.name in ('lean32','only32','both32','reduced32') else 20
+    expected=40 if units==2 else 28 if folder.name in ('lean32','only32','both32','reduced32','full32','fewer32') else 20
     assert len(identity)==expected and max(identity)==0
     results=calculate(folder)
     for filename in ('rates.csv','stream.csv','assignment.csv','gpu.csv'):
@@ -46,15 +46,15 @@ def read_variant(folder,out):
         full=sum(row[-2] for row in records.values())
         reduced=sum(row[-1] for row in records.values())
         audit.update(full_bytes=full,compact_bytes=reduced,saved_pct=100*(1-reduced/full))
-    if folder.name in ('cached','both32','reduced32'):
+    if folder.name in ('cached','both32','reduced32','full32','fewer32'):
         cache=[dict(word.split('=') for word in l.split()[1:]) for l in lines if l.startswith('placement_cache ')]
         assert {int(x['card']) for x in cache}==set(range(4))
         assert all(int(x['granted'])>=int(x['requested'])>0 for x in cache)
         audit['cache_bytes']=sorted({int(x['granted']) for x in cache})
-    if folder.name in ('lean32','only32','both32','reduced32'):
+    if folder.name in ('lean32','only32','both32','reduced32','full32','fewer32'):
         checks=[l.split() for l in lines if l.startswith('wire_only ')]
         assert len(checks)==8 and {(int(l[1]),int(l[2])) for l in checks}=={(r,s) for r in range(4) for s in range(2)}
-    if folder.name in ('raw','coalesced32','only32','both32','reduced32'):
+    if folder.name in ('raw','coalesced32','only32','both32','reduced32','full32','fewer32'):
         checks=[l.split() for l in lines if l.startswith('input_fields ')]
         assert len(checks)==(8 if folder.name=='raw' else 4) and all(int(l[-1])==0 for l in checks)
         audit['roots']=sum(int(l[3]) for l in checks)

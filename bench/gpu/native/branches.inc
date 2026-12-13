@@ -1,9 +1,11 @@
 // Only change edges. The same kernels and graph arguments are used
 // for every schedule. A carry leaves the active photon count at zero.
 // Otherwise the inputs and secondaries occupy different photon banks.
-inline void branchFlight(cudaGraph_t body,bool full) {
-  constexpr int count=7+bins;
-  cudaGraphNode_t path[count]{};
+inline void branchFlight(cudaGraph_t body,bool full,bool fused) {
+  // With tiled storage, navigation writes the permutation itself.
+  const int charge=fused ? 2 : 3;
+  const int count=charge+4+bins;
+  cudaGraphNode_t path[7+bins]{};
   size_t n=1;
   check(cudaGraphGetRootNodes(body,path,&n));
   require(n==1,"nonlinear control graph");
@@ -20,16 +22,16 @@ inline void branchFlight(cudaGraph_t body,bool full) {
     require(p.func==reinterpret_cast<void*>(kernel),"graph function order");
   };
   verify(0,beginWave);
-  verify(1,scatter);
-  verify(2,boundaries);
-  verify(3,charges<-1>);
-  verify(4,rays<false>);
-  verify(5,rays<true>);
-  verify(6,collide<0>);
+  if (!fused) verify(1,scatter);
+  verify(charge-1,boundaries);
+  verify(charge,charges<-1>);
+  verify(charge+1,rays<false>);
+  verify(charge+2,rays<true>);
+  verify(charge+3,collide<0>);
   verify(count-1,nextWave);
   // The charged path must finish before the first collision or,
   // with separate tally storage, before advancing to the next wave.
-  check(cudaGraphRemoveDependencies(body,path+3,path+4,1));
-  check(cudaGraphAddDependencies(body,path,path+4,1));
-  check(cudaGraphAddDependencies(body,path+3,path+(full ? count-1 : 6),1));
+  check(cudaGraphRemoveDependencies(body,path+charge,path+charge+1,1));
+  check(cudaGraphAddDependencies(body,path,path+charge+1,1));
+  check(cudaGraphAddDependencies(body,path+charge,path+(full ? count-1 : charge+3),1));
 }
