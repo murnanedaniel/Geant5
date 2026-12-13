@@ -1,0 +1,28 @@
+direct angular check job 63107284
+photoelectric development check OrderedDict([('process', '2012'), ('band', 'all'), ('metric', 'e_angle'), ('ref', '184804.5813095827'), ('model', '185369.4941451677'), ('difference_pct', '0.30568118581362214'), ('two_se_pct', '0.18583551470198015')])
+initial.bin: OK
+roots.bin: OK
+events.csv: OK
+geometry.bin: OK
+geometry.bin.active: OK
+geometry.bin.gamma: OK
+geometry.bin.loss: OK
+geometry.bin.loss.range: OK
+geometry.bin.materials: OK
+cc327e53ec1ecd2f6c0d4db6b1f918e632094265587809f0659f9326d0d2cf64  measure
+GPU 0: NVIDIA A100-SXM4-80GB (UUID: GPU-d09f8b0a-a567-eb99-55bc-3724a762f417)
+GPU 1: NVIDIA A100-SXM4-80GB (UUID: GPU-6447a4f0-3d7e-7302-2cc2-7d51524918e5)
+GPU 2: NVIDIA A100-SXM4-80GB (UUID: GPU-d53325e3-3ec3-5019-40d9-f5f097aeb40a)
+GPU 3: NVIDIA A100-SXM4-80GB (UUID: GPU-ce9a32b7-37fa-c73c-7969-a4af19304479)
+roundtrip rank=0 part=0 births=18355480 ends=18971447 polar=1662786 full=5521921328 compact=3466592544 verify_ms=1992.765665
+roundtrip rank=2 part=0 births=18227813 ends=18855607 polar=1651780 full=5485834984 compact=3443783832 verify_ms=3350.184775
+roundtrip rank=3 part=0 births=18217529 ends=18898177 polar=1655066 full=5490401896 compact=3446198760 verify_ms=3580.840626
+roundtrip rank=1 part=0 births=18399327 ends=19020156 polar=1640762 full=5535600168 compact=3474520776 verify_ms=3593.380148
+ancestry 0 children 18355480 birth_bytes 2790032960 end_bytes 2731888368 hits 5308622
+ancestry 2 children 18227813 birth_bytes 2770627576 end_bytes 2715207408 hits 5254608
+ancestry 3 children 18217529 birth_bytes 2769064408 end_bytes 2721337488 hits 5355027
+identity 5308622 18971447 459102 differences 1523565
+terminate called after throwing an instance of 'std::runtime_error'
+  what():  return or contribution changed
+srun: error: nid008365: task 0: Aborted
+srun: Terminating StepId=63122116.1

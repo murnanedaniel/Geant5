@@ -229,6 +229,11 @@ groups=[
     ('e9201484','full files with verified project headroom','63123874 63123876'),
     ('7be166bd','distinct production length delivery','63123922'),
     ('7a5c0452','increased worker count','63123978 63123992'),
+    ('152ec1d7','ordered child dispatch and audit','63124072 63124074'),
+    ('5675a14e','finer charged grouping','63124162'),
+    ('3e798f2b','fixed-work scaling','63124219'),
+    ('17bace5c','photon flight reconstruction','63124265'),
+    ('cf977ed3','emission replay with source index','63124387'),
 ]
 
 def run(*args):
