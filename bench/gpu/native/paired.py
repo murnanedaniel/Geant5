@@ -5,7 +5,7 @@ import statistics
 import sys
 
 result={}
-for engine in ['external','native']:
+for engine in (sys.argv[2:] or ['external','native']):
     folder=Path(sys.argv[1])/engine
     workers=[]
     for rank in range(4):

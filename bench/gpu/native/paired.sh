@@ -21,7 +21,9 @@ python3 bench/gpu/native/stage_bank.py "$src" "$bank"
 echo "$G5_GIT_COMMIT" > "$O/version"
 sha256sum "$src" "$lib/celeritas_gn/lib/libCelerPhysics.so" "$T/libGeant5Bench.so" "$native"/*.so > "$O/inputs"
 nvidia-smi -L
-for engine in external native; do
+engines=(external native)
+if [[ ${3:-} == native ]]; then engines=(native); fi
+for engine in "${engines[@]}"; do
   mkdir "$O/$engine"
   pids=()
   for i in 0 1 2 3; do
@@ -50,5 +52,5 @@ for engine in external native; do
   for pid in "${pids[@]}"; do wait "$pid" || rc=1; done
   ((rc==0)) || exit 1
 done
-python3 bench/gpu/native/paired.py "$O" > "$O/times.json"
+python3 bench/gpu/native/paired.py "$O" "${engines[@]}" > "$O/times.json"
 cat "$O/times.json"
