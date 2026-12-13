@@ -3,10 +3,12 @@
 #ifdef G5_INDEX
 void play(Worker& w,const Pending& source,Worker::HistoryStart first) {
   auto key=first.key;
+  auto& owner=w.records(first);
+  auto& batch=owner.batch;
 #else
 void play(Worker& w,const Pending& source,std::uint64_t key) {
-#endif
   auto& batch=w.batch;
+#endif
 #ifdef G5_FAST_HOST
   // The tracking manager stacks daughters after dispatch, without
   // recursively playing them. Guard that assumption explicitly.
@@ -46,7 +48,7 @@ void play(Worker& w,const Pending& source,std::uint64_t key) {
 #else
   for (;index>=0;index=batch.steps[index].next) {
 #endif
-    if (index>=batch.count || --w.remaining<0) fail("device packet index");
+    if (index>=batch.count || --owner.remaining<0) fail("device packet index");
     int next=batch.steps[index].next;
     if (next!=-1 && (next<=index || next>=batch.count)) fail("device packet order");
 #else
@@ -122,6 +124,9 @@ void play(Worker& w,const Pending& source,std::uint64_t key) {
       f.childKey[j]={child.key,batch.birthHeads[r.offset+j],r.before};
 #else
       f.childKey[j]={child.key,batch.heads[batch.roots+r.offset+j],r.before};
+#ifdef G5_STAGEOUT
+      f.childKey[j].owner=&owner;
+#endif
 #endif
 #else
       f.childKey[j]=child.key;
@@ -174,13 +179,13 @@ void play(Worker& w,const Pending& source,std::uint64_t key) {
 }
 
 #ifdef G5_EMPTY
-bool consumeEmpty(Worker& w,G4Track* t) {
+bool consumeEmpty(Worker& w,G4Track* t,int& budget) {
   if (t->GetUserInformation() || t->GetParentID()<=0 || t->GetKineticEnergy()>=100.*CLHEP::MeV)
     fail("invalid omitted callback");
   ++w.stats.roots;
   ++w.stats.ends;
   ++w.stats.omitted;
-  if (--w.empty<0) fail("duplicate omitted callback");
+  if (--budget<0) fail("duplicate omitted callback");
   t->SetStep(nullptr);
   delete t;
   return true;
@@ -192,8 +197,12 @@ bool consume(Worker& w,G4Track* t) {
   if (found==w.child.end()) return false;
   auto key=found->second;
   w.child.erase(found);
+#ifdef G5_INDEX
+  auto& owner=w.records(key);
+  const auto& batch=owner.batch;
+#endif
 #ifdef G5_EMPTY
-  if (key.head==-2) return consumeEmpty(w,t);
+  if (key.head==-2) return consumeEmpty(w,t,owner.empty);
 #endif
 #ifdef G5_BIRTH_TRACE
   const int initial=w.placement(t->GetTouchable());
@@ -202,7 +211,7 @@ bool consume(Worker& w,G4Track* t) {
     Geometry g{w.nodes.data(),w.faces.data(),6,0.5*G4GeometryTolerance::GetInstance()->GetSurfaceTolerance()};
     Vec position{x.x(),x.y(),x.z()},direction{u.x(),u.y(),u.z()};
     auto bounds=g.intersect(key.born,position,direction);
-    auto& first=w.batch.steps[key.head];
+    auto& first=batch.steps[key.head];
     std::fprintf(stderr,"G5_BIRTH event=%d track=%d parent=%d pdg=%d energy=%.17g "
                  "pos=%.17g,%.17g,%.17g dir=%.17g,%.17g,%.17g born=%d initial=%d locate=%d "
                  "room=%.17g exit=%.17g packet=%d process=%d transfer=%d before=%d after=%d "
@@ -220,8 +229,8 @@ bool consume(Worker& w,G4Track* t) {
   // In that case there is no material step to play back.
   const int placed=w.placement(t->GetTouchable());
   if (placed<0) {
-    if (key.head<0 || key.head>=w.batch.count) fail("missing outward history");
-    const auto& r=w.batch.steps[key.head];
+    if (key.head<0 || key.head>=batch.count) fail("missing outward history");
+    const auto& r=batch.steps[key.head];
 #ifdef G5_DUAL
     if (r.event!=w.stats.key) fail("cross-event exit");
 #endif
@@ -235,7 +244,7 @@ bool consume(Worker& w,G4Track* t) {
         r.dir.x!=u.x() || r.dir.y!=u.y() || r.dir.z!=u.z() ||
         r.time!=t->GetGlobalTime() || r.energy!=t->GetKineticEnergy())
       fail("inconsistent outward history");
-    if (--w.remaining<0) fail("duplicate outward history");
+    if (--owner.remaining<0) fail("duplicate outward history");
     ++w.stats.roots;
     ++w.stats.exits;
     ++w.stats.outsideAtBirth;
@@ -253,6 +262,9 @@ bool consume(Worker& w,G4Track* t) {
   return true;
 }
 
+#ifdef G5_STAGEOUT
+#include "stageout.inc"
+#else
 void nativeDrain(Worker& w) {
   w.complete();
   std::vector<Particle> input;
@@ -316,3 +328,4 @@ void nativeDrain(Worker& w) {
   for (auto& item:w.pending) play(w,item,item.start.id.track);
 #endif
 }
+#endif

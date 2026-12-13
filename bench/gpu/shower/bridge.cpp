@@ -75,6 +75,9 @@
 #include "../native/history.hh"
 #include "../native/packet.hh"
 #endif
+#ifdef G5_STAGEOUT
+#include "../native/stageout.hh"
+#endif
 namespace shower {
 namespace {
 using Clock=std::chrono::steady_clock;
@@ -123,6 +126,9 @@ int processSlot(int id) {
 }
 #endif
 struct Summary {
+#ifdef G5_STAGEOUT
+  bool staged=false;
+#endif
 #ifdef G5_RELOCATE
   long entries{},sharedVolume{},located{};
 #endif
@@ -268,15 +274,36 @@ struct Worker {
   const DeviceAPI* api{};
 #ifdef G5_GRAPH
   const odd::Native* native{};
+#ifdef G5_STAGEOUT
+  stageout::State stage;
+#else
   odd::Response batch{};
+#endif
 #ifdef G5_INDEX
-  struct HistoryStart { std::uint64_t key; int head; int born=-1; };
+  struct HistoryStart {
+    std::uint64_t key;
+    int head;
+    int born=-1;
+#ifdef G5_STAGEOUT
+    stageout::Part* owner=nullptr;
+#endif
+  };
+#ifdef G5_STAGEOUT
+  stageout::Part& records(HistoryStart start) {
+    if (!start.owner) fail("missing stageout owner");
+    return *start.owner;
+  }
+#else
+  Worker& records(const HistoryStart&) { return *this; }
+#endif
 #ifdef G5_FAST_LEAVES
   ChildTable<HistoryStart> child;
 #else
   std::unordered_map<G4Track*,HistoryStart> child;
 #endif
+#ifndef G5_STAGEOUT
   int remaining=0;
+#endif
 #ifdef G5_INTERIOR
   bool verifyBirth=std::getenv("G5_VERIFY_BIRTH")!=nullptr;
   struct BirthCheck {
@@ -291,7 +318,9 @@ struct Worker {
   int unread=0;
 #endif
 #ifdef G5_EMPTY
+#ifndef G5_STAGEOUT
   int empty=0;
+#endif
 #ifdef G5_STACK_RECEIPT
   // These non-owning pointers live for exactly one StackTracks call.
   std::vector<const G4Track*> completed;
@@ -305,9 +334,9 @@ struct Worker {
 #endif
   std::vector<int> deviceCouple;
   bool ready() const { return native; }
-  void complete() const {
+  void complete() {
 #ifdef G5_INDEX
-#ifdef G5_EMPTY
+#if defined(G5_EMPTY) && !defined(G5_STAGEOUT)
     if (empty) fail("unconsumed empty histories");
 #endif
 #ifdef G5_READBACK
@@ -316,7 +345,12 @@ struct Worker {
 #ifdef G5_INTERIOR
     if (birth.track) fail("unverified Geant4 birth");
 #endif
+#ifdef G5_STAGEOUT
+    if (!child.empty()) fail("unsettled stageout children");
+    stage.retire();
+#else
     if (remaining || !child.empty()) fail("unsettled device records");
+#endif
 #if defined(G5_STACK_TRACE) && defined(G5_AUDIT)
     if (!restPhotons.empty()) fail("missing late annihilation stack decision");
 #endif
@@ -345,6 +379,22 @@ struct Worker {
 #endif
 #endif
   std::vector<Pending> pending;
+#ifdef G5_STAGEOUT
+  std::vector<Particle> snapshot(std::size_t begin,std::size_t end) const {
+    if (begin>=end || end>pending.size() || end-begin>(1u<<19)) fail("stageout input range");
+    std::vector<Particle> input;
+    input.reserve(end-begin);
+    for (std::size_t i=begin;i<end;++i) {
+      if (pending[i].start.id.event!=stats.key) fail("stageout event mismatch");
+      input.push_back(pending[i].start);
+    }
+    return input;
+  }
+  std::unique_ptr<stageout::Request> submit(std::size_t begin,std::size_t end) const {
+    return std::make_unique<stageout::Request>(native,setting("G5_NATIVE_ROOT"),setting("G5_ATOMIC"),
+                                               snapshot(begin,end));
+  }
+#endif
   std::unordered_map<int,Particle> entering;
   std::unordered_map<int,std::uint64_t> randomBlock;
   std::set<int> hostOnly;
@@ -569,6 +619,9 @@ void attach(const std::vector<Node>& nodes,const std::vector<Face>& faces) {
   auto native=reinterpret_cast<decltype(&g5_graph_api)>(dlsym(library,"g5_graph_api"));
   if (!native) fail("no graph API");
   w.native=native();
+#ifdef G5_STAGEOUT
+  w.stage.configure();
+#endif
   if (w.native->open(setting("G5_NATIVE_ROOT"),setting("G5_ATOMIC"))) fail(w.native->error());
 #else
   auto get=reinterpret_cast<decltype(&g5_shower_api)>(dlsym(library,"g5_shower_api"));
@@ -582,7 +635,7 @@ namespace {
 #ifdef G5_GRAPH
 bool consume(Worker&,G4Track*);
 #ifdef G5_EMPTY
-bool consumeEmpty(Worker&,G4Track*);
+bool consumeEmpty(Worker&,G4Track*,int&);
 #endif
 #endif
 Particle particle(G4Track* t,const G4VTouchable& location,bool boundary,[[maybe_unused]] int placed) {
@@ -661,8 +714,9 @@ bool completedBeforeNavigation(G4Track* t) {
   }
 #ifdef G5_FAST_LEAVES
   // event() fails on a changed event with outstanding histories.
+  auto& budget=w.records(found->second).empty;
   w.child.erase(found);
-  return consumeEmpty(w,t);
+  return consumeEmpty(w,t,budget);
 #else
   return consume(w,t);
 #endif
@@ -711,6 +765,14 @@ bool accept(G4Track* t) {
     w.entering.erase(it);
   }
   t->SetStep(nullptr);
+#ifdef G5_STAGEOUT
+  // Only the values in snapshot cross threads. Later push_back calls can
+  // relocate pending and Geant4 remains the sole owner of every track.
+  if (!w.stats.staged && w.stage.prefetch && w.pending.size()==std::size_t(w.stage.threshold)) {
+    if (w.stage.early) fail("duplicate stageout prefix");
+    w.stage.early=w.submit(0,w.pending.size());
+  }
+#endif
   return true;
 }
 
@@ -1239,17 +1301,18 @@ void stackRejected(const G4Track* t,const char* reason,double range,double safet
   auto gap=g.intersect(a.born,x,d);
   int place=w.placement(t->GetTouchable());
   int count=0,hits=0,children=0;
-  for (int i=a.head;i>=0;i=w.batch.steps[i].next) {
+  const auto& batch=w.records(a).batch;
+  for (int i=a.head;i>=0;i=batch.steps[i].next) {
     ++count;
 #ifdef G5_READBACK
-    hits+=w.batch.steps[i].hit>=0;
+    hits+=batch.steps[i].hit>=0;
 #else
     hits=-1;  // This packet layout has no score indices.
 #endif
 #ifdef G5_PASSIVE
-    if (w.batch.steps[i].count<0) { ++count; continue; }
+    if (batch.steps[i].count<0) { ++count; continue; }
 #endif
-    children+=w.batch.steps[i].count;
+    children+=batch.steps[i].count;
   }
   std::fprintf(stderr,"G5_STACK_REJECT reason=%s event=%d track=%d parent=%d pdg=%d energy=%.17g "
                "time=%.17g pos=%.17g,%.17g,%.17g dir=%.17g,%.17g,%.17g placed=%d birth=%d couple=%d "

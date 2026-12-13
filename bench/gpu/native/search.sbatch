@@ -53,6 +53,10 @@ for record in "$@"; do
     pathcheck) export G5_LIVE_TUNING="G5_VERIFY_PATHS=1" ;;
     verify) export G5_LIVE_TUNING="G5_VERIFY_BIRTH=1" ;;
     joinasync) export G5_LIVE_TUNING="G5_ASYNC_SERVICE=1 G5_ASYNC_LOG=1 G5_JOIN_LIVE=1" ;;
+    stage*)
+      threshold=${option#stage}
+      [[ $threshold =~ ^-?[0-9]+$ ]] || exit 1
+      export G5_LIVE_TUNING="G5_ASYNC_SERVICE=1 G5_ASYNC_LOG=1 G5_STAGEOUT_ROOTS=$threshold" ;;
     packasync) export G5_LIVE_TUNING="G5_ASYNC_SERVICE=1 G5_ASYNC_LOG=1 G5_PACK_PAIRS=1" ;;
     verifyasync) export G5_LIVE_TUNING="G5_ASYNC_SERVICE=1 G5_ASYNC_LOG=1 G5_PACK_PAIRS=2" ;;
     pair) export G5_LIVE_TUNING="G5_JOIN_LIVE=1" ;;
@@ -72,7 +76,8 @@ for record in "$@"; do
     if grep -E 'G5_RESUME_TRUTH .*pending=[1-9]' "$file"; then exit 2; fi
     if [[ $option == e* ]]; then grep -q "G5_LIVE_GENES bits=$(( ${option#e} % 128 )) " "$file"; fi
     if [[ $option == pair || $option == joinasync ]]; then grep -q 'G5_JOIN events=2' "$file"; fi
-    if [[ $option == *async ]]; then grep -q 'G5_ASYNC_SERVICE enabled=1' "$file"; fi
+    if [[ $option == stage* && $option != stage0 ]]; then grep -q 'G5_STAGEOUT key=' "$file"; fi
+    if [[ $option == *async || $option == stage* ]]; then grep -q 'G5_ASYNC_SERVICE enabled=1' "$file"; fi
   done
 done
 exit "$rc"

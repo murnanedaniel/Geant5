@@ -3922,3 +3922,30 @@ worker sets and headers, active cuts and window, and the native
 contribution and truth checks. Compare the CPU output to the
 saved CPU replay from job 63112873. Keep these development
 inputs separate from the independent gate.
+
+## Begin a shower before the root queue closes
+
+Job 63117460 used the asynchronous interior path. Its workers
+still wait for the complete first bank before dispatching any
+root. Give a helper thread a fixed prefix of roots as soon as
+it fills. Give a second helper the suffix when Geant4 flushes
+the queue. The original Geant4 worker owns all callbacks.
+It can dispatch the prefix while the suffix is running. Hold
+both response leases until the last dependent daughter has
+been processed. Never let the helper read Geant4 state.
+
+Use one binary and the same 128 different events as job
+63114921. Compare no split, a split only on flush, and early
+submission at the following counts. Require the original
+root order, all event keys, identical saved output and work,
+empty completion budgets and actual overlap in the service logs.
+A service interval includes waiting for the device.
+
+| Arm | Roots in the first request |
+| :--- | ---: |
+| On flush | 8192 |
+| Early submissions | 4096, 8192, 16384 |
+
+I predict at least one early arm reduces the native clock by
+5% to 15%. A second small graph can cost more than the wait
+it saves. If so, restrict the split to the longest banks.
