@@ -16,6 +16,8 @@ TRIALS = (
     (63121278, 80, 'Direct scatter and early copies', '1'),
     (63122779, 40, 'Compact charged geometry', 'base'),
     (63122970, 80, 'Stage one group ahead', 'base'),
+    ('63121287-base', 40, 'Same binary, control run', 'base'),
+    ('63122107-base', 80, 'Same binary, control run', 'base'),
 )
 
 
@@ -35,10 +37,10 @@ def trials(root):
 
 
 def render(data):
-    out=['<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 1120 674">',
+    out=['<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 1120 750">',
          '<title>Fresh four-GPU delivery including input grouping and final receipt</title>',
-         '<desc>Each row shows the median and range over five single-pass measurements. The target is 9.3 milliseconds per event. All rows are above target.</desc>',
-         '<rect width="1120" height="674" fill="#f8fafc"/><g font-family="system-ui,sans-serif">']
+         '<desc>Each row shows the median and range over five single-pass measurements. The target is 9.3 milliseconds per event. One control on 80 GB cards reached the target.</desc>',
+         '<rect width="1120" height="750" fill="#f8fafc"/><g font-family="system-ui,sans-serif">']
     def text(x,y,label,size=15,anchor='start',color='#263849',weight=400):
         out.append(f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" text-anchor="{anchor}" fill="{color}">{escape(str(label))}</text>')
     def line(x,y,xx,yy,color,width=1):
@@ -57,7 +59,7 @@ def render(data):
         target=tick==9.3
         color='#9f4033' if target else '#526472'
         text(x,110,f'{tick:.1f}',14,'middle',color,700 if target else 400)
-        line(x,120,x,594,'#b34b35' if target else '#d1d9e1',2 if target else 1)
+        line(x,120,x,670,'#b34b35' if target else '#d1d9e1',2 if target else 1)
     y=112
     for events in (512,1024):
         y+=42
@@ -67,15 +69,15 @@ def render(data):
             y+=38
             color='#175480' if capacity==40 else '#006958'
             text(24,y,name)
-            text(310,y,job,14)
+            text(310,y,str(job).split("-")[0],14)
             text(435,y,capacity,15,'middle',color,650)
             text(1090,y,f'{med:.3f}',17,'end',color,650)
             line(pos(lo),y-5,pos(hi),y-5,color,3)
             for x in (pos(lo),pos(hi)):
                 line(x,y-10,x,y,color,2)
             out.append(f'<circle cx="{pos(med):.2f}" cy="{y-5}" r="5" fill="{color}"/>')
-    text(24,625,'The red line marks the 9.3 ms target. Separate job allocations do not isolate a hardware effect.',15)
-    text(24,651,'Excludes host decoding, Geant4 continuation and DD4hep output. The independent physics gate has not passed.',15)
+    text(24,701,'The red line marks the 9.3 ms target. Separate job allocations do not isolate a hardware effect.',15)
+    text(24,727,'Excludes host decoding, Geant4 continuation and DD4hep output. The independent physics gate has not passed.',15)
     return '\n'.join(out+['</g></svg>',''])
 
 
