@@ -6042,3 +6042,40 @@ I expect a 5% to 12% reduction in time waiting for replies
 at three lanes and at most a further 3% at four. I predict
 a 1% to 5% faster event loop at the best width. Extra
 setup could cost more than this saves on a short run.
+
+## More Geant4 workers on larger cards
+
+Job 63123978 ran 512 complete events with the trained
+native reader and regional Celeritas on four 80 GB A100s.
+Audit 63123992 verified the native output and checked
+the readout and ancestry for both engines. Each row uses
+the same generator input. The [clocks](https://github.com/murnanedaniel/Geant5/blob/245b6a86c9981e48aa1691a08c9efd40e3058fc2/results/gpu-native-2026-12-13/whole.csv)
+are node milliseconds per event.
+
+| Workers per card | First | Native loop | Regional loop | Native through exit | Regional through exit |
+| ---: | :--- | ---: | ---: | ---: | ---: |
+| 32 | Native | 109.81 | 136.79 | 229.86 | 276.20 |
+| 40 | Regional | 119.61 | 97.74 | 238.23 | 205.38 |
+| 48 | Native | 107.46 | 97.11 | 223.25 | 204.20 |
+
+Native won the first pair. The four Celeritas processes
+[finished 25.88 seconds apart](https://github.com/murnanedaniel/Geant5/blob/245b6a86c9981e48aa1691a08c9efd40e3058fc2/results/gpu-native-2026-12-13/63123978-t32/external/times.json)
+in that pair. The clocks do not identify the cause.
+At the best worker count for each engine in this sweep,
+regional Celeritas was faster on both clocks. The earlier
+regional sweep in job 63121453 also had a faster result.
+
+Files are under `Geant5_work/gpu/astra/p3-whole-63123978-tN/`
+with N equal to the worker count. The SHA256 for each
+`p3-wholecheck-63123992-tN/large.sha256` appears with
+the corresponding clock.
+
+## Replaying emissions from the original source index
+
+Job 63124387 rejected the second bremsstrahlung schedule.
+The [first differing deposit on each card](https://github.com/murnanedaniel/Geant5/blob/66411d260475360eed1d51e8816f0c370470fa09/results/gpu-native-2026-12-13/63124387/first.csv)
+had the same cell, track and step in both arms. Each energy
+differed by one representable float value. These examples
+do not identify the first divergent operation. The digest
+check stopped the trial before timing. Both tested ways
+of deferring the emission failed their controls.
