@@ -462,3 +462,19 @@ ordinary, independent, primary and host-turn arms on the
 same 32 development events. I expect 30% to 55% tracker
 hit agreement. I predict a count dispersion of 170 to 310.
 This is a precision estimate and does not change the gate.
+
+### Which hits contribute to the residual variance?
+
+Reopen the files of job 63118257 and check their hit
+multiplicities against job 63118261. For each category
+calculate the sample covariance between its paired count
+difference and the total paired difference. The covariances
+must sum to the total variance. They may have either sign.
+
+Repeat by collection, by delay relative to light travel,
+and by origin of the linked particle. The saved particle
+may be an ancestor of the particle that made the hit.
+I expect hits delayed by more than 0.5 ns or linked to
+secondaries born outside the tracker to account for more
+than half the variance after sharing direct child draws.
+Repeat this analysis on subsequent hybrid pilots.

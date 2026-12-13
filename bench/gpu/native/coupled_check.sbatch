@@ -44,3 +44,4 @@ for pid in "${pids[@]}"; do wait "$pid" || rc=1; done
 ((rc==0)) || exit 1
 sha256sum "$O/large.sha256"
 inimage python3 -B bench/gpu/native/coupled_check.py "$R" "$root" "$ref" "$O"
+inimage python3 -B bench/gpu/native/hit_sources.py "$R" "$root" "$O"
