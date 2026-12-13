@@ -11,7 +11,6 @@ set -eo pipefail
 umask 007
 A=/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra
 cd "$A/native"
-cd "$A/native"
 O=$A/p3-activity-$SLURM_JOB_ID
 mkdir "$O"
 root=$A/p3-scale-$1
