@@ -24,6 +24,8 @@ trials=[
     (63110522,'cached','63109899-persist','63110522/ordinary','rest'),
     (63111275,'coalesced32','63110516-combined','63110285/banks32','rest'),
     (63111275,'only32','63110516-combined','63111275/coalesced32','rest'),
+    (63111467,'full32','63111463-overlap','63111275/only32','rest'),
+    (63111467,'fewer32','63111463-overlap','63111467/full32','rest'),
 ]
 
 
