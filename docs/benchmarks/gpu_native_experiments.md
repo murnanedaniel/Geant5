@@ -2623,3 +2623,25 @@ continuous use. Report the equivalent demand for each engine
 and the observed concurrency from the actual wall clock.
 This calculation assumes unchanged CPU work and does not
 predict the behavior of a different implementation.
+
+### Measured CPU work
+
+Job 63109514 had 128 logical CPUs in its Slurm allocation. The
+process CPU clocks come from the first and last event boundaries
+in the pinned benchmark plugin. Sum the four process intervals.
+They include user and system CPU time, including work in the
+runtime and any active waiting. The result does not isolate
+tracking callbacks.
+
+| Job 63109514 | CPU seconds/event | Mean logical processors used | Equivalent at 9.3 ms/event |
+| :--- | ---: | ---: | ---: |
+| Native | 4.588 | 30.37 | 493.31 |
+| Celeritas | 3.472 | 32.49 | 373.28 |
+
+At unchanged CPU work neither live loop can fit the target on
+that node. Even with perfect use of the allocation, an event
+would have a CPU allowance of 1.1904 seconds. The native result
+would require a 74% reduction in process CPU time per event.
+The required reduction can include less waiting as well as less
+work. The [process counters](gpu_native.md#after-both-physics-corrections)
+are in `63109514/host.json` in the results directory.

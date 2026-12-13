@@ -219,6 +219,14 @@ The [service timing](gpu_native_experiments.md#celeritas-after-both-physics-corr
 includes waiting for the two GPU workspaces on each card. Only
 the event-loop wall time is used in the table.
 
+Job 63109514 consumed 4.588 CPU seconds per native event.
+The Slurm allocation had 128 logical CPUs. Even fully occupied
+they supply only 1.1904 CPU seconds in the target interval.
+The [CPU accounting](gpu_native_experiments.md#measured-cpu-work)
+includes the runtime and possible active waiting. Reaching the
+target in the live loop requires cutting CPU time as well as
+accelerating the graph.
+
 ### After the range fix only
 
 Job 63109128 measured 183.45 ms per event native and 91.58 ms

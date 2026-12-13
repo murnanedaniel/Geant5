@@ -1,0 +1,72 @@
+{
+  "external": {
+    "processes": [
+      {
+        "n_events": 32,
+        "event_loop_wall_s": 9.438114,
+        "event_loop_process_cpu_s": 112.096204,
+        "first_begin_monotonic_s": 28589.019592,
+        "last_end_monotonic_s": 28598.457706
+      },
+      {
+        "n_events": 32,
+        "event_loop_wall_s": 12.46565,
+        "event_loop_process_cpu_s": 123.224339,
+        "first_begin_monotonic_s": 28590.228799,
+        "last_end_monotonic_s": 28602.694449
+      },
+      {
+        "n_events": 32,
+        "event_loop_wall_s": 9.963429,
+        "event_loop_process_cpu_s": 102.883912,
+        "first_begin_monotonic_s": 28589.340367,
+        "last_end_monotonic_s": 28599.303796
+      },
+      {
+        "n_events": 32,
+        "event_loop_wall_s": 9.970275,
+        "event_loop_process_cpu_s": 106.147933,
+        "first_begin_monotonic_s": 28589.468293,
+        "last_end_monotonic_s": 28599.438569
+      }
+    ],
+    "logical_cpus_mean": 32.494115879973,
+    "cpu_s_per_event": 3.47150303125,
+    "logical_cpus_at_target": 373.2798958333334
+  },
+  "native": {
+    "processes": [
+      {
+        "n_events": 32,
+        "event_loop_wall_s": 18.813547,
+        "event_loop_process_cpu_s": 149.482922,
+        "first_begin_monotonic_s": 28653.133125,
+        "last_end_monotonic_s": 28671.946672
+      },
+      {
+        "n_events": 32,
+        "event_loop_wall_s": 19.16752,
+        "event_loop_process_cpu_s": 145.247554,
+        "first_begin_monotonic_s": 28653.298697,
+        "last_end_monotonic_s": 28672.466216
+      },
+      {
+        "n_events": 32,
+        "event_loop_wall_s": 19.260431,
+        "event_loop_process_cpu_s": 149.927934,
+        "first_begin_monotonic_s": 28653.140669,
+        "last_end_monotonic_s": 28672.4011
+      },
+      {
+        "n_events": 32,
+        "event_loop_wall_s": 18.453771,
+        "event_loop_process_cpu_s": 142.574683,
+        "first_begin_monotonic_s": 28653.144315,
+        "last_end_monotonic_s": 28671.598086
+      }
+    ],
+    "logical_cpus_mean": 30.374506228723966,
+    "cpu_s_per_event": 4.5877585390625,
+    "logical_cpus_at_target": 493.30736979166676
+  }
+}
