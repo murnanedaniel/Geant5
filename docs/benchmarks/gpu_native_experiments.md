@@ -1154,3 +1154,19 @@ I predict less than 15% additional time with overlapping copies.
 Use the same group and latency protocol and compare with a serial
 download control. Check memory including the second output set.
 Discard the variant if any birth is missing, duplicated or changed.
+
+## Applying the live charged selection to the step A records
+
+Use the 112 events of job 63087865 as a regression sample. The
+earlier attribution in job 63090822 used later recorded mean free
+paths as an intervention. Check the deployed rule instead. Rebuild
+the interaction bounds from prior states in the record, use only
+the current and earlier states to advance, and compare with a
+control clearing the bremsstrahlung bound on each step. Build the
+same charged algorithm and indexed navigator for the CPU. Use the
+original selection of tungsten electrons near the boundary and
+four sets of Philox draws. I predict less than 0.05% shift with
+rate reuse, over 0.1% without reuse and zero lost moving boundary
+steps. Check every available next placement for those steps. This
+sample was already used for diagnosis and is separate from the
+independent shower test.
