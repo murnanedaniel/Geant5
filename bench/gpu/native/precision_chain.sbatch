@@ -29,6 +29,10 @@ cpu=$A/p3-draws-63121311
 audit=$A/p3-drawcheck-63122092
 test -s "$audit/sources.json"
 cmp <(head -1 "$gpu/inputs") <(sha256sum "$input")
+cp "$input" "$O/1032.hepmc"
+cmp "$input" "$O/1032.hepmc"
+input=$O/1032.hepmc
+chmod a-w "$input"
 (
   cd "$A"
   grep 'record/production/w000/edm4hep.root$' "$cpu/large.sha256" > "$O/inputs"

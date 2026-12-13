@@ -569,3 +569,9 @@ momentum bias. I expect at least one projected sample size
 to exceed the full reference even ignoring the uncertainty
 of this small pilot. This diagnostic reuses development
 events. It cannot provide a gate decision.
+
+Job 63122954 verified the simulation files but stopped at
+reordering because the container could not see the HepMC
+source. Copy the full file into the job's mounted directory,
+compare it byte for byte and make the copy read-only.
+Keep all reconstruction and precision checks unchanged.
