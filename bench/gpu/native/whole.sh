@@ -42,14 +42,20 @@ if [[ $target == local ]]; then
   local_dir=$(mktemp -d /tmp/g5-event-output.XXXXXXXX)
   test "$(df -B1 --output=avail "$local_dir" |tail -1)" -gt 10000000000
 fi
-[[ $per == 128 || $per == 256 ]]
+[[ $per == 128 || $per == 256 || ($order == train && $per == 16) ]]
 first_run=1032
 case "$order" in
   stock) engines=(stock); [[ $threads == 32 || $threads == 42 || $threads == 64 ]] ;;
-  first|second|connection)
+  first|second|connection|train)
     [[ $threads == 16 || $threads == 24 || $threads == 32 ]]
     native=$A/link-${4:?reader}/lib
     engines=(native external)
+    if [[ $order == train ]]; then
+      [[ $per == 16 && $threads == 16 && $4 =~ ^[0-9]+$ ]] || exit 1
+      sha256sum -c "$A/link-$4/hashes.sha256"
+      echo "$4" > "$O/generator"
+      engines=(native)
+    fi
     if [[ $order == second ]]; then engines=(external native); fi
     if [[ $order == connection ]]; then
       [[ $per == 128 ]] || exit 1
@@ -96,6 +102,10 @@ for engine in "${engines[@]}"; do
         test "$((base+10#${dir: -3}))" = "$run"
         export G5_PLUGIN_PATH=$native
         export G5_RUN_ENV="CUDA_VISIBLE_DEVICES=$i CUDA_CACHE_PATH=$O/cache G5_SHOWER_SEED=$base G5_NATIVE_ROOT=$A G5_ATOMIC=$A/geo-63102599/geometry.bin.active G5_SHOWER_LIBRARY=$native/libG5Transport.so G5_SHOWER_GEOMETRY=$A/geo-63090933/geometry.bin G5_GRAPH_FOUR=1 G5_ASYNC_SERVICE=1 G5_ASYNC_LOG=1 G5_CALO_TRUTH=all"
+        if [[ $order == train ]]; then
+          mkdir "$O/count-$i"
+          export G5_RUN_ENV="$G5_RUN_ENV GCOV_PREFIX=$O/count-$i GCOV_PREFIX_STRIP=0"
+        fi
         if [[ $setup != default ]]; then
           export G5_RUN_ENV="$G5_RUN_ENV G5_SETUP_MODE=$setup G5_SETUP_WRITERS=$writers"
         fi
@@ -146,6 +156,15 @@ for engine in "${engines[@]}"; do
   for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
   date +%s%N > "$O/$engine/end"
   if ((failed)); then rc=1; continue; fi
+  if [[ $order == train ]]; then
+    for i in 0 1 2 3; do
+      test -d "$O/count-$i/tmp/g5pgo-$4/build" || exit 1
+      ! grep -q 'profiling error' "$O/native/w$i.log" || exit 1
+    done
+    (cd "$O" && find count-* -name '*.gcda' -print0 | sort -z | xargs -0 -r sha256sum > hashes.sha256)
+    test -s "$O/hashes.sha256" || exit 1
+    continue
+  fi
   python3 -B "$N/whole.py" "$O" "$engine" "$threads" "$per" || rc=1
 done
 exit "$rc"
