@@ -8,7 +8,7 @@ import sys
 from engine_cost import measure
 
 
-def signatures(folder):
+def signatures(folder, per=32):
     keys='roots reentries exits ends late fallback nuclear vacancies charged photons planes secondary sensitive contributions resumed returned cells'.split()
     work={}
     bins=Counter()
@@ -30,19 +30,19 @@ def signatures(folder):
             if match:
                 assert int(match[2])==0
                 counts[rank,int(match[1])]+=1
-    assert len(work)==128 and sum(counts.values())==128 and bins
+    assert len(work)==4*per and sum(counts.values())==4*per and bins
     return work,bins,counts
 
 
-def verify(control,path):
+def verify(control,path,per=32):
     assert (control/'stack.sha256').read_bytes()==(path/'stack.sha256').read_bytes()
     assert (control/'inputs').read_text().splitlines()[:3]==(path/'inputs').read_text().splitlines()[:3]
-    a,b=signatures(control),signatures(path)
+    a,b=signatures(control,per),signatures(path,per)
     assert a[0]==b[0],'track counters differ'
     assert a[1]==b[1],'draw or process histograms differ'
     assert a[2]==b[2],'suspended truth differs'
-    print(json.dumps(dict(events=len(b[0]),histogram_bins=len(b[1]),cost=measure(path)),indent=2))
+    print(json.dumps(dict(events=len(b[0]),histogram_bins=len(b[1]),cost=measure(path,per)),indent=2))
 
 
 if __name__=='__main__':
-    verify(*map(Path,sys.argv[1:3]))
+    verify(*map(Path,sys.argv[1:3]),per=int(sys.argv[3]) if len(sys.argv)>3 else 32)

@@ -4,7 +4,7 @@ import json
 import sys
 
 
-def measure(root):
+def measure(root, per=32):
     data=json.loads((root/'times.json').read_text())
     times=[]
     work=[]
@@ -12,7 +12,7 @@ def measure(root):
         engine=root/'native'
         events=json.loads((engine/f'w00{rank}/bench.json').read_text())['events']
         by_id={r['event']:r for r in events}
-        assert len(by_id)==len(events)==32
+        assert len(by_id)==len(events)==per
         for line in (engine/f'w{rank}.log').open():
             if 'G5_LIVE ' not in line:
                 continue

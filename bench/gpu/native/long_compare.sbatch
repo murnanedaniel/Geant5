@@ -25,7 +25,7 @@ if [[ ${3:-} == reader ]]; then
 else
   cmp "$trial/inputs" "$ref/inputs"
 fi
-python3 -B bench/gpu/native/long_counters.py "$ref" "$trial" 128
+python3 -B bench/gpu/native/search_check.py "$ref" "$trial" 128
 bash bench/gpu/native/long_check.sbatch "$1" &
 reader=$!
 rc=0
