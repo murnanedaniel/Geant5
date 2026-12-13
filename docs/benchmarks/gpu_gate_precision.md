@@ -611,7 +611,7 @@ hybrid arms of job 63122070 and the CPU recording of job
 table stages. The raw tracker hit counts in the summaries
 matched the independent file comparisons in job 63122092.
 
-The table gives estimated paired standard deviations in
+Values below are estimated paired standard deviations in
 percent on each quantity's gate scale. Lower dispersion
 means a narrower estimated interval at the same event
 count. A smaller dispersion does not establish a smaller
