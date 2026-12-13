@@ -1,10 +1,17 @@
 #pragma once
 #include "../shower/cost.hh"
 namespace odd {
+#ifdef G5_LINEAGE
+__device__ inline Identity owner(const Origin& x) {return x.id;}
+__device__ inline bool equal(const Origin& a,const Origin& b) {return cost::bits(a,b);}
+#endif
 __device__ inline Identity owner(const End& x) {return x.id;}
 __device__ inline Identity owner(const ReturnState& x) {return x.particle.id;}
 __device__ inline bool equal(const End& a,const End& b) {
   using shower::cost::bits;
+#ifdef G5_LINEAGE
+  if (!bits(a.direction,b.direction) || !bits(a.polarization,b.polarization)) return false;
+#endif
   return bits(a.id,b.id) && bits(a.position,b.position) && bits(a.timeNs,b.timeNs) &&
          bits(a.kineticMeV,b.kineticMeV) && a.step==b.step && a.status==b.status;
 }
@@ -43,6 +50,9 @@ __global__ void checkHits(const Contribution* a,const Contribution* b,int n,int*
 struct Baseline {
   Contribution* hits;
   End* ends;
+#ifdef G5_LINEAGE
+  Origin* born;
+#endif
   ReturnState* backs;
   Counters ref{};
   int* table;
@@ -50,6 +60,9 @@ struct Baseline {
   void init() {
     hits=allocate<Contribution>(maxHits);
     ends=allocate<End>(maxEnds);
+#ifdef G5_LINEAGE
+    born=allocate<Origin>(maxEnds);
+#endif
     backs=allocate<ReturnState>(maxReturns);
     table=allocate<int>(2*maxEnds);
     errors=allocate<int>(1);
@@ -63,6 +76,9 @@ struct Baseline {
   void test(bool save,Device d,const Counters& c,Output& o) {
     if (save) {
       ref=c;
+#ifdef G5_LINEAGE
+      check(cudaMemcpy(born,d.born,c.children*sizeof(Origin),cudaMemcpyDeviceToDevice));
+#endif
       check(cudaMemcpy(hits,o.rows,c.hit*sizeof(Contribution),cudaMemcpyDeviceToDevice));
       check(cudaMemcpy(ends,d.ends,c.end*sizeof(End),cudaMemcpyDeviceToDevice));
       check(cudaMemcpy(backs,d.back,c.back*sizeof(ReturnState),cudaMemcpyDeviceToDevice));
@@ -71,6 +87,9 @@ struct Baseline {
             c.children==ref.children && c.cell==ref.cell && c.charged==ref.charged && c.photon==ref.photon &&
             c.planes==ref.planes,"work changed");
     check(cudaMemset(errors,0,sizeof(int)));
+#ifdef G5_LINEAGE
+    compare(born,d.born,c.children,maxEnds);
+#endif
     compare(ends,d.ends,c.end,maxEnds);
     compare(backs,d.back,c.back,maxReturns);
     if (c.hit) checkHits<<<(c.hit+127)/128,128>>>(hits,o.rows,c.hit,errors);

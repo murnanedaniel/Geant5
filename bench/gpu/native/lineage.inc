@@ -1,0 +1,41 @@
+// Verify the first completed host bank outside the timed region.
+// A device child is appended after its parent has entered the graph.
+// Requiring each parent to exist already also rules out cycles.
+void verifyLineage(const Download& x) {
+  std::array<std::unordered_set<U64>,16> trees;
+  for (auto& q:trees) q.reserve(700000);
+  for (int i=0;i<n;++i) {
+    const auto& id=input.ptr[i].id;
+    require(trees.at(id.event).insert(id.track).second,"duplicate input key");
+  }
+  auto tree=[&](const Identity& id) -> auto& {
+    require(id.event/16==unsigned(x.part),"wrong partition");
+    return trees.at(id.event%16);
+  };
+  for (int i=0;i<x.n.children;++i) {
+    const auto& row=x.born->ptr[i];
+    auto& q=tree(row.id);
+    require(q.count(row.id.parent) && q.count(row.id.root) && q.insert(row.id.track).second,
+            "missing parent or duplicate child");
+    require(row.placement>=0 && row.parentStep>0 && row.ordinal>=0 && row.ordinal<2 &&
+            row.energy>=0 && std::isfinite(row.energy+row.time+row.weight+dot(row.position,row.direction)),
+            "invalid birth");
+  }
+  for (int i=0;i<x.n.hit;++i) {
+    const auto& id=x.hits.ptr[i].particle;
+    require(tree(id).count(id.track)==1,"unowned contribution");
+  }
+  for (int i=0;i<x.n.end;++i) {
+    const auto& id=x.ends.ptr[i].id;
+    require(tree(id).erase(id.track)==1,"unexpected track end");
+  }
+  for (int i=0;i<x.n.back;++i) {
+    const auto& row=x.back.ptr[i];
+    if (row.reason==Transfer::vacancy) continue;
+    const auto& id=row.particle.id;
+    require(tree(id).erase(id.track)==1,"unexpected return");
+  }
+  for (const auto& q:trees) require(q.empty(),"unterminated track");
+  std::cout<<"ancestry "<<rank<<" children "<<x.n.children<<" birth_bytes "<<x.n.children*sizeof(Origin)
+           <<" end_bytes "<<x.n.end*sizeof(End)<<" hits "<<x.n.hit<<std::endl;
+}

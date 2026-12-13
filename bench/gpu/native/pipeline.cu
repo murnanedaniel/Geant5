@@ -6,6 +6,9 @@
 namespace odd {
 constexpr int depth=5;
 struct Download {
+#ifdef G5_LINEAGE
+  std::unique_ptr<Pinned<Origin>> born;
+#endif
   Pinned<End> ends;
   Pinned<ReturnState> back;
   Pinned<Contribution> hits;
@@ -22,12 +25,18 @@ struct Buffer {
   Contribution* hits;
   Cell* cells;
   cudaGraphExec_t exec[2];
+#ifdef G5_LINEAGE
+  Origin* born;
+#endif
 };
 struct Pipe : Runner {
   cudaStream_t dma;
   Buffer buffer[2];
   std::unique_ptr<Download> transfers[depth];
   using Runner::Runner;
+#ifdef G5_LINEAGE
+#include "lineage.inc"
+#endif
   void prepare() {
     select();
     check(cudaStreamCreateWithFlags(&dma,cudaStreamNonBlocking));
@@ -40,6 +49,10 @@ struct Pipe : Runner {
     b.back=alt.back;
     b.hits=allocate<Contribution>(maxHits);
     b.cells=allocate<Cell>(maxHits);
+#ifdef G5_LINEAGE
+    buffer[0].born=d.born;
+    b.born=alt.born=allocate<Origin>(maxEnds);
+#endif
     b.exec[1]=graph(alt,stream);
     alt.hits=nullptr;
     b.exec[0]=graph(alt,stream);
@@ -52,7 +65,12 @@ struct Pipe : Runner {
       e=std::max(e,x.end); r=std::max(r,x.back);
       h=std::max(h,x.hit); c=std::max(c,x.cell);
     }
-    for (auto& x:transfers) x=std::make_unique<Download>(e,r,h,c);
+    for (auto& x:transfers) {
+      x=std::make_unique<Download>(e,r,h,c);
+#ifdef G5_LINEAGE
+      x->born=std::make_unique<Pinned<Origin>>(e+r);
+#endif
+    }
   }
   void issue(int j,int key,int score,bool overlap) {
     select();
@@ -96,6 +114,10 @@ struct Pipe : Runner {
     require(!c.failed && c.end==r.end && c.back==r.back && c.hit==score*r.hit &&
             c.cell==score*r.cell && c.charged==r.charged && c.photon==r.photon && c.planes==r.planes,"work");
     require(fabs(initial+c.borrowed-c.returnedMass-c.deposit-c.removed-c.lateEnergy-c.backEnergy)<1.e-8*initial,"energy");
+#ifdef G5_LINEAGE
+    require(c.children==r.children,"birth count");
+    x.born->pull(b.born,c.children,dma);
+#endif
     x.ends.pull(b.ends,c.end,dma);
     x.back.pull(b.back,c.back,dma);
     x.hits.pull(b.hits,c.hit,dma);
@@ -117,6 +139,10 @@ struct Pipe : Runner {
       auto test=d;
       test.ends=buffer[j].ends;
       test.back=buffer[j].back;
+#ifdef G5_LINEAGE
+      test.born=buffer[j].born;
+      if (j==0) verifyLineage(*transfers[j]);
+#endif
       baseline.test(j==0,test,*stats.ptr,out);
     }
   }

@@ -54,6 +54,9 @@ Device allocateDevice(fs::path root,fs::path activation) {
   d.perm=allocate<int>(slots); d.start=allocate<int>(groups);
   d.hits=allocate<Contribution>(maxHits);
   d.ends=allocate<End>(maxEnds);
+#ifdef G5_LINEAGE
+  d.born=allocate<Origin>(maxEnds);
+#endif
   d.back=allocate<ReturnState>(maxReturns);
   return d;
 }

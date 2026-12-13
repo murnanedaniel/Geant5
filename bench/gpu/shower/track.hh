@@ -35,6 +35,9 @@ struct End {
   double timeNs, kineticMeV;
   std::uint64_t step;
   int status;
+#ifdef G5_LINEAGE
+  Vec direction,polarization;
+#endif
 };
 struct Secondary {
   Vec direction, polarization;

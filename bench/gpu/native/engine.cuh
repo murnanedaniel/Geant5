@@ -59,7 +59,20 @@ struct Queue {
   Particle* photon;
   int2* offsets;
 };
+#ifdef G5_LINEAGE
+struct Origin {
+  Identity id;
+  double time,energy,weight;
+  Vec position,direction,polarization;
+  U64 parentStep;
+  int placement,ordinal;
+};
+static_assert(sizeof(Origin)==152);
+#endif
 struct Device {
+#ifdef G5_LINEAGE
+  Origin* born;
+#endif
   Tables db;
   Counters* c;
   Queue q[2];
@@ -190,6 +203,10 @@ __device__ inline void endTrack(Device& d,const Particle& p,int code) {
   int i=reserve(&d.c->end);
   if (i>=maxEnds) { fail(d.c,16); return; }
   d.ends[i]={p.id,p.position,p.timeNs,p.kineticMeV,p.step,code};
+#ifdef G5_LINEAGE
+  d.ends[i].direction=p.direction;
+  d.ends[i].polarization=p.polarization;
+#endif
 }
 __device__ inline void returnTrack(Device& d,const Particle& p,Transfer why,int atom=0,int shell=0,double binding=0) {
   int i=reserve(&d.c->back);
@@ -288,7 +305,14 @@ __device__ inline bool close(Device& d,const Particle& from,Outcome& outcome,uns
     child.atRest=a.pdg==-11 && a.energy==0.;
     for (auto& x:child.depth) x=-1;
     for (auto& a:child.cache) a={farAway,0.,-1};
+#ifdef G5_LINEAGE
+    int slot=reserve(&c->children);
+    if (slot>=maxEnds) { fail(c,67108864); return false; }
+    d.born[slot]={child.id,child.timeNs,child.kineticMeV,child.weight,child.position,
+                  child.direction,child.polarization,to.step,volume,j};
+#else
     atomicAdd(&c->children,1);
+#endif
     if (outcome.late) {
       add(&e->lateEnergy,child.kineticMeV+rest(child.id.pdg));
       endTrack(d,child,-2);
