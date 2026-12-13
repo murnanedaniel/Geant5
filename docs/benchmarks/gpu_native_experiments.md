@@ -1896,3 +1896,21 @@ both implementations. The rounded mixture coefficient in the
 G4HepEm angular sampler permits finite differences. These tests do
 not measure how accurately the energy is shared between the two
 particles.
+
+### GPU use in the balanced run
+
+Job 63108094 used at most 23.04 GB per GPU in the balanced layout.
+Within the timed groups the sum of the compute intervals divided by
+the four-card wall capacity was 76.2%. The copy intervals were
+41.3% on the same scale. The intervals overlap. The whole-program
+monitor reported 17.9% to 18.7% mean GPU use depending on the card.
+This includes the serialized initialization, identity checks and CPU
+analysis outside the throughput clock. See `63108094/resources.json`
+for the per-card counts and build 63108086 for compiler resource use.
+
+| Build 63108086 | Registers per thread | Stack bytes | Spill loads and stores, bytes |
+| :--- | ---: | ---: | ---: |
+| Charged update | 208 | 2,128 | 0 |
+| Charged navigation | 82 | 48 | 0 |
+| Direct photon flight | 112 | 144 | 0 |
+| Irregular photon flight | 132 | 144 | 0 |

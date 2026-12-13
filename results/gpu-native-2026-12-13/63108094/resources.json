@@ -1,0 +1,56 @@
+{
+  "fraction_of_four_gpu_time": {
+    "compute": 0.7615823605938857,
+    "upload": 0.01798073736047608,
+    "copy": 0.41261334018767515,
+    "sort": 0.01400459113144018
+  },
+  "full_program": {
+    "0": {
+      "samples": 237,
+      "mean_utilization_pct": 17.91983122362869,
+      "peak_mib": 21993
+    },
+    "1": {
+      "samples": 237,
+      "mean_utilization_pct": 18.68776371308017,
+      "peak_mib": 21999
+    },
+    "2": {
+      "samples": 237,
+      "mean_utilization_pct": 18.27426160337553,
+      "peak_mib": 21991
+    },
+    "3": {
+      "samples": 237,
+      "mean_utilization_pct": 18.19831223628692,
+      "peak_mib": 21983
+    }
+  },
+  "compiler": {
+    "edge": {
+      "registers": 132,
+      "frame_bytes": 144,
+      "spill_write": 0,
+      "spill_read": 0
+    },
+    "direct": {
+      "registers": 112,
+      "frame_bytes": 144,
+      "spill_write": 0,
+      "spill_read": 0
+    },
+    "charged": {
+      "registers": 208,
+      "frame_bytes": 2128,
+      "spill_write": 0,
+      "spill_read": 0
+    },
+    "navigation": {
+      "registers": 82,
+      "frame_bytes": 48,
+      "spill_write": 0,
+      "spill_read": 0
+    }
+  }
+}
