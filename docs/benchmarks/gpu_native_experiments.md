@@ -1031,3 +1031,9 @@ the ensemble path difference to be smaller than 0.05%. Estimate
 the uncertainty across generator events separately from the spread
 across keys. Repetitions of one state are not independent Geant4
 reference events.
+
+Job 63106059 found different event records and different numbers of
+contributions in all 96 assignments of the stock thread comparison.
+Reject that comparison as evidence of unchanged physics. The raw-file
+manifest is `63106059/large.sha256`, with SHA256
+`d3b579a0a0574ac7f8adc19f7a540bf077b5f0e2543b0bb00734246c5deca995`.

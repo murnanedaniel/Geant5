@@ -37,10 +37,13 @@ groups=[
     ('5a3bc4a0','photon append','63104775'),
     ('13c54fdc','common node clock','63104811'),
     ('2ab5303b','parallel live and larger threshold','63104857 63104859 63104882'),
-    ('24a911cb','thread count identity','63104869'),
+    ('24a911cb','stock thread count identity','63106059'),
     ('1a07e911','development workload','63105356 63105361'),
     ('81fcc418','second production gate','63105395 63105403'),
     ('e35428b5','interrupted packet and power projection','63105524'),
+    ('3c968948','overlapping transfer pipeline','63105972'),
+    ('989c2236','worker comparison on production software','63106033 63106053'),
+    ('cca3d5ec','tungsten development uncertainty','63106155'),
 ]
 
 def run(*args):
