@@ -1815,3 +1815,21 @@ and every contribution file to agree. I expect the native clock
 to fall below 175 ms per event and the host change to save at
 least 5% at this concurrency. Keep the same Celeritas settings
 and compare on the same physical node.
+
+## Supplying the original bank records
+
+Job 63108094 spent 255.68 ms grouping and packing the input on
+the CPU before the transport clock. The source record has 80 bytes.
+Expanding it on the host before transfer copies the representation
+of an active track, including state initialized identically for
+every new track. Test dispatch directly from the original bank.
+Compute the same energy ordering on the unexpanded events. Assign
+each record exactly once. Check every field of the expanded track
+on the device against the CPU version before transport, then
+check full histories and contributions against the serial control.
+
+I predict a reduction of at least half in the time preparing
+the host groups, and less than 10 ms per card to upload a group
+of sixteen events. Test the cost on the 128 distinct inputs and
+include the expense of grouping, separate from reading the bank
+from disk. Keep the same fields on output.
