@@ -85,6 +85,9 @@ void runPipe(fs::path root,fs::path input,fs::path atoms) {
     auto& card=cards[i];
 #ifdef G5_RESIDENT
     events[base].insert(events[base].end(),events[base+1].begin(),events[base+1].end());
+#ifdef G5_COMBINED
+    raw[base].insert(raw[base].end(),raw[base+1].begin(),raw[base+1].end());
+#endif
     require(events[base].size()<=slots,"initial population exceeds capacity");
 #endif
     int most=base+(events[base+1].size()>events[base].size());
@@ -92,6 +95,9 @@ void runPipe(fs::path root,fs::path input,fs::path atoms) {
     for (int j=0;j<2;++j) {
 #ifdef G5_RESIDENT
       card->stage(j,events[base]);
+#ifdef G5_COMBINED
+      card->setRaw(j,raw[base]);
+#endif
       if (j) {
         card->ref[1]=card->ref[0];
         card->hash[1]=card->hash[0];
@@ -100,7 +106,7 @@ void runPipe(fs::path root,fs::path input,fs::path atoms) {
 #else
       card->stage(j,events[base+j]);
 #endif
-#ifdef G5_RAW
+#if defined(G5_RAW) && !defined(G5_COMBINED)
       card->setRaw(j,raw[base+j]);
 #endif
       card->verify(j);

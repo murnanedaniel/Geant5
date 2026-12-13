@@ -120,7 +120,16 @@ struct Runner {
     exec[0]=graph(d,stream);
 #ifdef G5_TILE
     if (std::getenv("G5_TILED"))
-      for (auto& q:d.q) q.tile.base=allocate<uint4>(18*slots);
+      for (auto& q:d.q) {
+#ifdef G5_COMBINED
+        // The two graphs execute sequentially. Each seed overwrites
+        // the active bank before it is read in the chosen layout.
+        static_assert(sizeof(Start)==18*sizeof(uint4) && slots%32==0);
+        q.tile.base=reinterpret_cast<uint4*>(q.charged);
+#else
+        q.tile.base=allocate<uint4>(18*slots);
+#endif
+      }
 #endif
 #ifdef G5_WIRE
     if (std::getenv("G5_ENCODE")) d.wire=allocateWire();

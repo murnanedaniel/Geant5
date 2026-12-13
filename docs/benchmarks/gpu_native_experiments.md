@@ -2558,3 +2558,22 @@ directory, SHA256
 The rates, checks and telemetry are in the small results
 directory under job 63109545. The [plot](gpu_native.md#scaling-with-both-corrections)
 shows the observed range of the warm trials.
+
+## Combining the input and queue layouts
+
+Combine raw root upload with the transposed charged queue and
+32 events per card. The input records for paired groups must
+concatenate in exactly the same order as their reference arrays.
+Each event still selects the original random stream. The control
+and optimized graphs run sequentially on each card, so reuse
+the allocated charge storage in both layouts. Require identical
+root states on unpack and all preflight checks against the
+untiled graph before timing.
+
+Time full plus encoded stores and encoded-only stores in this
+binary. Retain the 20-pass trial, clock limits and decoded field
+checks of the larger-bank experiment. I predict less time in the
+upload stage and a median of 9.1 to 9.9 ms per event for the
+longer stream with only encoded stores. Count the full input
+preparation time separately. This trial still excludes final
+decoding and CPU processing of the returned tracks.
