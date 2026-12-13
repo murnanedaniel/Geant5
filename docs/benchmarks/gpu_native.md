@@ -107,3 +107,11 @@ interactions and returned states for each fixed input. For charged particles
 compare the full navigator with direct neighbors and with energy and
 material grouping. I expect the grouped kernel to save at least 20%
 including the grouping cost.
+
+The field-map run in job 63101994 failed on all four devices.
+Celeritas reported non-finite coordinates in the Geant4 hand-back.
+The next external control uses the straight-line option of the installed
+plugin on the same bank. I predict the calorimeter calls will finish in
+this mode. Any propagation outside the calorimeters with that option
+cannot serve as a reference for the field or the downstream physics.
+The native candidate still has to return such tracks to Geant4.
