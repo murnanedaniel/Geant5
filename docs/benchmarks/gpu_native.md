@@ -5,7 +5,10 @@
 The full target remains open. Job 63107032 found a [photoelectron
 angular error](gpu_native_experiments.md#rejection-before-running-the-larger-production-gate)
 in the implementation timed below. I rejected that version and corrected
-the energy supplied to the angular distribution.
+the energy supplied to the angular distribution. With identical
+random draws, the corrected CPU sampler and installed Geant4
+matched in job 63107284. The largest difference in one direction
+component was 2.232e-14. This check covers the angular law alone.
 
 The [first independent production gate](gpu_native_experiments.md#independent-production-gate)
 returned no passes in job 63104136. The fastest bank timing leaves

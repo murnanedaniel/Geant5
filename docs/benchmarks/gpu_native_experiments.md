@@ -1311,3 +1311,19 @@ The shift is consistent with zero after the correction. The new
 calculation reproduces the earlier explanation using only the
 history available during transport. It does not use the recorded
 next mean free path to set a proposal.
+
+Job 63107284 linked the installed Geant4 11.3.2 angular distribution.
+With identical uniform draws it agreed with the CPU build of the
+corrected sampler on 1,467,862 emitted photoelectrons. The largest
+difference in a direction component was 2.232e-14. The number
+of uniforms consumed always agreed. With the original recorded
+secondary selection and 32 fresh sets of draws, Geant4 itself gave
+a +0.247% difference against the recorded angular sum, with two
+event standard errors of 0.205%. This supports interpreting the
+residual as sampling variation. It does not turn the forecast into
+a pass or establish agreement on shower observables.
+
+I used the coupled comparison to release corrected GPU tests.
+Jobs 63107208 and 63107212 built the live and standalone versions
+from the corrected source. The check also verifies that all the
+other entries of the conditional final-state table were unchanged.

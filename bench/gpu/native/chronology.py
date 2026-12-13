@@ -46,7 +46,13 @@ groups=[
     ('cca3d5ec','tungsten development uncertainty','63106155 63106195 63106267'),
     ('fd40999d','direct contribution readback','63106338 63106341'),
     ('a144a732','conditional photon selection','63106469'),
-    ('1c692f18','original charged boundary selection','63106818'),
+    ('1c692f18','original charged boundary selection','63106818 63106912'),
+    ('52b5a0fb','conditional photon final states','63107032'),
+    ('0be6916d','distinct generator bank','63107126'),
+    ('7f97db42','corrected angular distribution','63107184'),
+    ('19dd37d5','paired Geant4 angles','63107284'),
+    ('7f97db42','corrected model readback and gate','63107348 63107353 63107355 63107361'),
+    ('7f97db42','corrected model matched engines and transfer controls','63107364 63107369 63107372 63107377'),
 ]
 
 def run(*args):
@@ -68,7 +74,7 @@ def write(path):
             sha,aa,cc=run('git','show','-s','--format=%H %at %ct',rev).split()
             for j in ids.split():
                 submit,start,state=rows[j]
-                if state=='PENDING':
+                if state=='PENDING' or start=='Unknown':
                     start=''
                 assert max(utc(aa),utc(cc))<submit and (not start or submit<=start),(j,utc(cc),submit,start)
                 w.writerow([desc,sha,utc(aa),utc(cc),j,submit,start,state])
