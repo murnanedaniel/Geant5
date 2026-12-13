@@ -516,3 +516,28 @@ events, before proceeding to any new gate. I expect at least a
 10% reduction in host drain time with the four-step schedule. Keep
 the control and candidate on identical inputs, with the same number
 of CPU threads. Keep the longer schedules out of the live comparison.
+
+## Same-bank comparison with Celeritas
+
+Job 63104378 ran both engines successively on one four-A100 node.
+It checked all 3,459,180 records after staging the six repetitions
+of job 63103922. Each process used one CPU thread and one GPU.
+Both used the same Geant4 bank reader, the same seeds and the same
+event ranges, including all residual CPU work in the event loop.
+Each process wrote EDM4hep output. The baseline used Celeritas 0.7.1
+with the field map. The native engine used the four-step graph in
+build 63104366, without the later indexed navigation.
+
+| Job 63104378, ms/event on four A100 | Celeritas | Native |
+| :--- | ---: | ---: |
+| First begin to last end | 453.47 | 1,733.70 |
+| Median of the slowest worker in each warm block | 457.79 | 1,728.43 |
+| Mean warm time at perfect balance | 399.65 | 1,561.76 |
+
+Celeritas was faster on this workload. The comparison includes the
+cost of the native verification records. The Celeritas process
+omissions described above still apply. Neither is the CPU
+reference for the physics gate. The [clocks](../../results/gpu-native-2026-12-13/63104378/times.json)
+include the duration of each four-event block per worker. Each warm
+block estimate divides its longest worker time by 16. There was no
+barrier between blocks. The first row measures the full interval.
