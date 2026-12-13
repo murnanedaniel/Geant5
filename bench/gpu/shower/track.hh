@@ -10,6 +10,9 @@ struct Particle {
   Vec position, direction, polarization;
   double timeNs, kineticMeV, weight;
   int placement;
+#ifdef G5_WIRE
+  int source;
+#endif
 #ifdef G5_INDEX
   // A negative value identifies the head slot, otherwise the last packet.
   int link;

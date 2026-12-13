@@ -78,6 +78,9 @@ struct Runner {
     d.mode=8;
     d.depth=d.tail=1;
     exec[0]=graph(d,stream);
+#ifdef G5_WIRE
+    if (std::getenv("G5_ENCODE")) d.wire=allocateWire();
+#endif
     d.tail=4;
 #ifdef G5_DENSE
     d.dense=std::stoi(std::getenv("G5_DENSE_BLOCKS"));

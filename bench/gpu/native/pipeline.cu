@@ -15,6 +15,11 @@ struct Download {
 #ifdef G5_LINEAGE
   std::unique_ptr<Pinned<Origin>> born;
 #endif
+#ifdef G5_WIRE
+  std::unique_ptr<Pinned<EncodedEnd>> wireEnd;
+  std::unique_ptr<Pinned<EncodedBirth>> wireBirth;
+  std::unique_ptr<Pinned<Vec>> wirePolar;
+#endif
   Pinned<End> ends;
   Pinned<ReturnState> back;
   Pinned<Contribution> hits;
@@ -36,6 +41,9 @@ struct Buffer {
   cudaGraphExec_t exec[2];
 #ifdef G5_LINEAGE
   Origin* born;
+#ifdef G5_WIRE
+  Wire wire;
+#endif
 #endif
 };
 struct Pipe : Runner {
@@ -61,6 +69,12 @@ struct Pipe : Runner {
 #ifdef G5_LINEAGE
     buffer[0].born=d.born;
     b.born=alt.born=allocate<Origin>(maxEnds);
+#ifdef G5_WIRE
+    if (d.wire.birth) {
+      buffer[0].wire=d.wire;
+      b.wire=alt.wire=allocateWire();
+    }
+#endif
 #endif
     b.exec[1]=graph(alt,stream);
     alt.hits=nullptr;
@@ -78,6 +92,13 @@ struct Pipe : Runner {
       x=std::make_unique<Download>(e,r,h,c);
 #ifdef G5_LINEAGE
       x->born=std::make_unique<Pinned<Origin>>(e+r);
+#ifdef G5_WIRE
+      if (d.wire.birth) {
+        x->wireEnd=std::make_unique<Pinned<EncodedEnd>>(e);
+        x->wireBirth=std::make_unique<Pinned<EncodedBirth>>(e+r);
+        x->wirePolar=std::make_unique<Pinned<Vec>>(polarCapacity);
+      }
+#endif
 #endif
     }
   }
@@ -146,9 +167,20 @@ struct Pipe : Runner {
     auto& b=buffer[j&1];
     auto& c=x.n;
 #ifdef G5_LINEAGE
-    x.born->pull(b.born,c.children,dma);
+#ifdef G5_WIRE
+    if (d.wire.birth) {
+      x.wireBirth->pull(b.wire.birth,c.children,dma);
+      x.wireEnd->pull(b.wire.end,c.end,dma);
+      x.wirePolar->pull(b.wire.polar,c.polarized,dma);
+    } else
 #endif
-    x.ends.pull(b.ends,c.end,dma);
+#endif
+    {
+#ifdef G5_LINEAGE
+      x.born->pull(b.born,c.children,dma);
+#endif
+      x.ends.pull(b.ends,c.end,dma);
+    }
     x.back.pull(b.back,c.back,dma);
     x.hits.pull(b.hits,c.hit,dma);
     x.cells.pull(b.cells,c.cell,dma);
@@ -162,6 +194,9 @@ struct Pipe : Runner {
     select();
     check(cudaStreamSynchronize(dma));
   }
+#ifdef G5_WIRE
+#include "unpack.inc"
+#endif
   void verifyBuffers() {
     // The second slot uses another graph instance with different
     // output pointers. Include its complete keyed returns in preflight.
@@ -187,6 +222,9 @@ struct Pipe : Runner {
       test.back=buffer[j].back;
 #ifdef G5_LINEAGE
       test.born=buffer[j].born;
+#ifdef G5_WIRE
+      if (d.wire.birth) checkWire(j);
+#endif
       if (j==0) verifyLineage(*transfers[j]);
 #endif
       baseline.test(j==0,test,*stats.ptr,out);

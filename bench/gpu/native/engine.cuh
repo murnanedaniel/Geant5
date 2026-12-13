@@ -34,6 +34,9 @@ struct Energy {
 };
 struct Counters : Energy {
   Counts n[2];
+#ifdef G5_WIRE
+  int polarized;
+#endif
 #ifdef G5_EDGE
   int held;
 #ifdef G5_BUFFER
@@ -72,7 +75,13 @@ struct Origin {
 };
 static_assert(sizeof(Origin)==152);
 #endif
+#ifdef G5_WIRE
+#include "wire.inc"
+#endif
 struct Device {
+#ifdef G5_WIRE
+  Wire wire;
+#endif
 #ifdef G5_LINEAGE
   Origin* born;
 #endif
@@ -212,6 +221,9 @@ __device__ inline void endTrack(Device& d,const Particle& p,int code) {
 #ifdef G5_LINEAGE
   d.ends[i].direction=p.direction;
   d.ends[i].polarization=p.polarization;
+#ifdef G5_WIRE
+  if (d.wire.end) d.wire.end[i]={p.position,p.direction,p.timeNs,p.kineticMeV,p.step,code,p.source};
+#endif
 #endif
 }
 __device__ inline void returnTrack(Device& d,const Particle& p,Transfer why,int atom=0,int shell=0,double binding=0) {
@@ -314,6 +326,20 @@ __device__ inline bool close(Device& d,const Particle& from,Outcome& outcome,uns
 #ifdef G5_LINEAGE
     int slot=reserve(&c->children);
     if (slot>=maxEnds) { fail(c,67108864); return false; }
+#ifdef G5_WIRE
+    child.source=slot;
+    if (d.wire.birth) {
+      int pol=-1;
+      const auto& a=child.polarization;
+      if (__double_as_longlong(a.x) || __double_as_longlong(a.y) || __double_as_longlong(a.z)) {
+        pol=reserve(&c->polarized);
+        if (pol>=polarCapacity) { fail(c,134217728); return false; }
+        d.wire.polar[pol]=a;
+      }
+      d.wire.birth[slot]={child.position,child.direction,child.timeNs,child.kineticMeV,
+        child.id.track,to.step,from.source,volume,child.id.pdg,child.id.creator,j,pol};
+    }
+#endif
     d.born[slot]={child.id,child.timeNs,child.kineticMeV,child.weight,child.position,
                   child.direction,child.polarization,to.step,volume,j};
 #else
@@ -346,6 +372,9 @@ __global__ void seed(Device d,const Particle* p,int n,int offset=0) {
   if (i<n) {
     auto t=p[i];
     t.id.event+=offset;
+#ifdef G5_WIRE
+    t.source=-i-1;
+#endif
 #ifdef G5_INDEX
     t.link=-1-i;
 #endif
@@ -581,6 +610,9 @@ template<int K> __global__ void collide(Device d) {
     r.next.step=p.step+s.steps;
     r.next.weight=p.weight;
     r.next.polarization=p.polarization;
+#ifdef G5_WIRE
+    r.next.source=p.source;
+#endif
     atomicAdd(&d.c->planes,U64(s.steps-(s.id>=0 && K>0 && K<lateFlight)));
     Vec pre=translate(s.pos,p.direction,-s.last);
 #ifdef G5_GRAPH

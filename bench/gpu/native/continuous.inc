@@ -20,7 +20,12 @@ void consumeSlot(Pipe& gpu,int j,int score,int streamIndex,int repeats,int rep,s
     rows+=span.count;
   }
   require(rows==c.hit,"missing cell");
-  if (rep<0 && streamIndex<2 && score) gpu.verifyLineage(x);
+  if (rep<0 && streamIndex<2 && score) {
+#ifdef G5_WIRE
+    if (gpu.d.wire.birth) gpu.checkWire(j);
+#endif
+    gpu.verifyLineage(x);
+  }
   auto latency=x.time.between(0,4);
   require(latency>0 && latency<10000.,"latency");
   f<<gpu.rank<<','<<score<<','<<repeats<<','<<rep<<','<<streamIndex<<','<<j
