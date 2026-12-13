@@ -2440,3 +2440,32 @@ two manifests in `p3-bankread-63109522/`.
 | :--- | ---: | :--- |
 | `large.sha256` | 136 | `e8288fef874b0c7de421f8091687bdfa7dea8d691640d251359872087f349b47` |
 | `development.sha256` | 1,660 | `39d2ee7b2149d698fdb61571f2edb54d31096bb9bdb299f4bfc94abeebb74aa9` |
+
+## Workload after restoring annihilation
+
+Job 63109488 ran the instrumented reader on the development files.
+Job 63109490 compared the workload to CPU profile 63091925.
+The result was **24 of 38 inside the required 20%**. All ten
+host stack checkpoints failed. The other failures were photon
+callbacks, the fraction of transportation steps, mean photon
+draw count per callback and recorded secondary count.
+
+| Job 63109490, mean per event | Geant4 | Native | Difference (%) | Two standard errors (%) |
+| :--- | ---: | ---: | ---: | ---: |
+| Charged steps | 2,685,612 | 2,719,521 | +1.263 | 1.428 |
+| Photon callbacks | 1,303,710 | 988,237 | −24.198 | 1.908 |
+| Walked planes | 4,858,818 | 5,248,924 | +8.029 | 2.709 |
+| Sensitive deposits | 223,057 | 226,373 | +1.487 | 1.846 |
+| Visible energy (MeV) | 17,960 | 18,159 | +1.109 | 1.245 |
+| Total deposit (MeV) | 776,850 | 782,561 | +0.735 | 1.083 |
+| Recorded secondaries | 1,335,752 | 823,418 | −38.355 | 0.788 |
+| Photon callbacks plus planes | 6,162,528 | 6,237,160 | +1.211 | 1.734 |
+| Secondaries before dropping electrons | 1,335,752 | 1,342,002 | +0.468 | 1.113 |
+
+The last two rows are diagnostics. Counting crossed planes
+explains much of the callback difference. Geant4 counts a secondary
+before the stack can kill it. The GPU has already applied the drop.
+Neither row replaces the original test. The backlog of deferred
+tracks is real. At the first stack checkpoint in job 63109490,
+the host held about 56,502 tracks in the hybrid run versus 174
+in the CPU reference.

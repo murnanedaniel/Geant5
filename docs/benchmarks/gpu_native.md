@@ -17,14 +17,14 @@ files are excluded from the new independent test.
 
 | Step B requirement | Finding | Job |
 | :--- | :--- | ---: |
-| Workload | Failed. In the earlier screen only 24 of 38 comparisons were within 20%. | 63107353 |
-| Geometry and returns | Real ODD placement tree. Exits, re-entries, recoil and nuclear requests are explicit. | 63107348 |
+| Workload | Failed. Only 24 of 38 comparisons were within 20%. | 63109490 |
+| Geometry and returns | Real ODD placement tree. Exits, re-entries, recoil and nuclear requests are explicit. | 63109490 |
 | Output | Matched 26,176,787 native contributions to the comparison files. | 63109522 |
 | Physics | No pass in the first independent test. | 63104136 |
 | Cost | Above the allowance through DD4hep. | 63109514 |
 
 The [experiment log](gpu_native_experiments.md) contains predictions,
-controls, and the complete [workload comparison](gpu_native_experiments.md#direct-hit-and-workload-results).
+controls, and the complete [workload comparison](gpu_native_experiments.md#workload-after-restoring-annihilation).
 The [step B requirements](gpu_step_ceiling.md#b-complete-showers)
 also include the [physics gate](physics_gate.md).
 
