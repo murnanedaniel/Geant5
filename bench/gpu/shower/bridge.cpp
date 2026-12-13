@@ -311,6 +311,12 @@ struct Worker {
   G4VProcess* processCache[std::size(emCodes)][std::size(processCodes)]{};
 #endif
 #endif
+#ifdef G5_REUSE_STEP
+  // The ordinary G4 stepping manager reinitializes a step per track.
+  // Keep separate storage for this reader until the worker is destroyed.
+  G4Step playback;
+  G4TrackVector* playbackChildren=playback.NewSecondaryVector();
+#endif
   Summary stats;
   std::unique_ptr<cost::Replay> replay;
   int seed{};
@@ -760,8 +766,14 @@ void dispatch(Worker& w,const Pending& input,const bool& fallback,Reader&& read)
   auto* sm=emgr->GetTrackingManager()->GetSteppingManager();
   auto* ta=emgr->GetUserTrackingAction();
   auto* action=sm->GetUserAction();
+#ifdef G5_REUSE_STEP
+  G4Step& step=w.playback;
+  auto* children=w.playbackChildren;
+  if (!children->empty()) fail("uncleared secondary vector");
+#else
   G4Step step;
   G4TrackVector* children=step.NewSecondaryVector();
+#endif
 #ifdef G5_STREAM_PLAY
   PlaybackState state=input.start;
 #else
@@ -792,9 +804,15 @@ void dispatch(Worker& w,const Pending& input,const bool& fallback,Reader&& read)
     }
     state.placement=frame.before;
 #endif
+#ifdef G5_TOUCH_FAST
+    if (t->GetTouchable()!=w.touch.at(state.placement)())
+#endif
     t->SetTouchableHandle(w.touch.at(state.placement));
     auto* pre=step.GetPreStepPoint();
     auto* post=step.GetPostStepPoint();
+#ifdef G5_TOUCH_FAST
+    if (pre->GetTouchable()!=t->GetTouchable())
+#endif
     pre->SetTouchableHandle(t->GetTouchableHandle());
     auto* lv=t->GetVolume()->GetLogicalVolume();
     pre->SetMaterial(lv->GetMaterial());
@@ -816,7 +834,12 @@ void dispatch(Worker& w,const Pending& input,const bool& fallback,Reader&& read)
     post->SetGlobalTime(to.timeNs);
     post->SetLocalTime(t->GetLocalTime()+dt);
     post->SetProperTime(t->GetProperTime()+dt*t->GetDefinition()->GetPDGMass()/t->GetTotalEnergy());
-    if (to.placement>=0) post->SetTouchableHandle(w.touch.at(to.placement));
+    if (to.placement>=0) {
+#ifdef G5_TOUCH_FAST
+      if (post->GetTouchable()!=w.touch.at(to.placement)())
+#endif
+      post->SetTouchableHandle(w.touch.at(to.placement));
+    }
     else {
       auto direction=g4(state.direction);
       if (!w.locator.LocateGlobalPointAndSetup(post->GetPosition(),&direction,false,false))
@@ -928,6 +951,10 @@ void dispatch(Worker& w,const Pending& input,const bool& fallback,Reader&& read)
   if (resume) emgr->GetStackManager()->PushOneTrack(t);
   else delete t;
   emgr->StackTracks(children);
+#ifdef G5_REUSE_STEP
+  children->clear();
+  step.SetTrack(nullptr);
+#endif
 }
 
 void dispatch(Worker& w,TrackTape& tape) {

@@ -3578,3 +3578,21 @@ Job 63113068 also lost one case to this edit before startup
 and another to an interrupted filesystem operation. Neither
 can be recovered as a measurement. Repeat the combinations
 using the same forecasts after verifying the shadow map.
+
+## Reinitializing one step per host worker
+
+Each worker in the streamed reader consumes callbacks serially.
+Reuse the worker's private Geant4 step and secondary vector
+across histories. Use the same initialization for every track
+and require the secondary vector to be empty at the start.
+Independently avoid assigning identical touchable handles
+when a step stays in the same physical placement. Do not skip
+a hit, user action, daughter or tracking callback.
+
+Compare each change separately and both together to the same
+streaming reader. I predict 3% to 8% less worker time outside
+exchange for the two changes together. Require bit identity
+of the event and hit outputs and the original histogram checks.
+Combine with direct interior playback and the two checked index
+changes only after their controls. Validate combinations with
+the asynchronous scheduler against their own binary controls.

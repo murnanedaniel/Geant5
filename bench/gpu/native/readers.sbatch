@@ -22,6 +22,13 @@ for kind in "$@"; do
     export G5_LINK_LABEL=$kind G5_DEVICE_JOB=63109495-range_wide_service
     export G5_HOST_FLAGS="-DG5_GRAPH -DG5_INDEX -DG5_EMPTY -DG5_STREAM -DG5_FAST_HOST -DG5_STACK_TRACE"
     case "$kind" in
+      recycle|touch|replay|hot|hotasync|hotschedule)
+        G5_HOST_FLAGS+=" -DG5_STREAM_PLAY"
+        if [[ $kind != touch ]]; then G5_HOST_FLAGS+=" -DG5_REUSE_STEP"; fi
+        if [[ $kind != recycle ]]; then G5_HOST_FLAGS+=" -DG5_TOUCH_FAST"; fi
+        if [[ $kind == hot* ]]; then G5_HOST_FLAGS+=" -DG5_INTERIOR -DG5_DENSE_IDS -DG5_FAST_LEAVES -DG5_PATHS"; fi
+        if [[ $kind == hotasync ]]; then G5_DEVICE_JOB=63112636; fi
+        if [[ $kind == hotschedule ]]; then G5_DEVICE_JOB=63113288; fi ;;
       paths|pathsid|fastpath|pathasync)
         G5_HOST_FLAGS+=" -DG5_STREAM_PLAY -DG5_PATHS"
         if [[ $kind != paths ]]; then G5_HOST_FLAGS+=" -DG5_DENSE_IDS -DG5_FAST_LEAVES"; fi
