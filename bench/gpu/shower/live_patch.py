@@ -38,3 +38,14 @@ replace(settings,'      std::printf("G5_EM_THREAD id=', '      ::shower::exportG
 replace(settings,'    void end(const G4Run*) override {','    void end(const G4Run*) override {\n      ::dd4hep::sim::flushWorkload(); ::shower::finish();')
 with (source/'CMakeLists.txt').open('a') as cmake:
     cmake.write('\ntarget_compile_definitions(Geant5Bench PRIVATE G5_LIVE)\n')
+
+import os
+if os.getenv('G5_STACK_TRACE'):
+    for name in [settings,'src/Geant5Window.cpp']:
+        p=source/name
+        p.write_text(f'#include "{here}/bridge.hh"\n'+p.read_text())
+    replace(settings,'      ++t_killed;','''      ::shower::stackRejected(t,"drop",g5_plate_range(*t),g5_plate_distance(*t));
+      ++t_killed;''')
+    replace('src/Geant5Window.cpp','        return TrackClassification(m_defer ? fWaiting : fKill);',
+            '''        ::shower::stackRejected(track,"late",0.,0.);
+        return TrackClassification(m_defer ? fWaiting : fKill);''')

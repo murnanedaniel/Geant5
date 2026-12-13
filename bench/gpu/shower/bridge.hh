@@ -14,3 +14,8 @@ bool suspend(G4Track*);
 void drain();
 void finish();
 }
+#ifdef G5_STACK_TRACE
+namespace shower {
+void stackRejected(const G4Track*,const char*,double,double);
+}
+#endif

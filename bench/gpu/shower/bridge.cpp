@@ -823,3 +823,35 @@ void finish() {
   worker=nullptr;
 }
 }
+
+#ifdef G5_STACK_TRACE
+namespace shower {
+void stackRejected(const G4Track* t,const char* reason,double range,double safety) {
+  if (!worker) return;
+  auto& w=*worker;
+  auto entry=w.child.find(const_cast<G4Track*>(t));
+  if (entry==w.child.end()) return;
+  auto a=entry->second;
+  auto pos=t->GetPosition();
+  auto dir=t->GetMomentumDirection();
+  Geometry g{w.nodes.data(),w.faces.data(),6,5.e-10};
+  Vec x{pos.x(),pos.y(),pos.z()},d{dir.x(),dir.y(),dir.z()};
+  auto gap=g.intersect(a.born,x,d);
+  int place=w.placement(t->GetTouchable());
+  int count=0,hits=0,children=0;
+  for (int i=a.head;i>=0;i=w.batch.steps[i].next) {
+    ++count;
+    hits+=w.batch.steps[i].hit>=0;
+    children+=w.batch.steps[i].count;
+  }
+  std::fprintf(stderr,"G5_STACK_REJECT reason=%s event=%d track=%d parent=%d pdg=%d energy=%.17g "
+               "time=%.17g pos=%.17g,%.17g,%.17g dir=%.17g,%.17g,%.17g placed=%d birth=%d couple=%d "
+               "range=%.17g safety=%.17g exported=%.17g head=%d steps=%d hits=%d children=%d\n",
+               reason,w.stats.event,t->GetTrackID(),t->GetParentID(),t->GetDefinition()->GetPDGEncoding(),
+               t->GetKineticEnergy(),t->GetGlobalTime(),pos.x(),pos.y(),pos.z(),dir.x(),dir.y(),dir.z(),place,
+               a.born,w.deviceCouple.at(a.born),range,safety,gap.clearance,a.head,count,hits,children);
+  std::fflush(stderr);
+  fail("host rejected unresolved device child");
+}
+}
+#endif

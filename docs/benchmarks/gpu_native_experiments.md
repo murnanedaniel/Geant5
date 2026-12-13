@@ -1924,3 +1924,15 @@ per particle-flow object. Include every additional individual
 failure in the plot. The complete decision still uses all 66
 quantities. Repeat the fixed-variance projection of job 63105524
 on the new pairs. The projection is a planning calculation only.
+
+## Failure during release of the production sample
+
+In job 63108307 the run 1022 process stopped after 54 event
+summaries. A Geant4 track address was reused while still associated
+with a GPU daughter's history. Reject this sample. Never count
+the other workers as a passing validation. Trace the decision of the
+official electron drop and the late-track rule for the unclaimed
+daughter using the same executable on the GPU. My first hypothesis
+is a difference between the range or surface distance in the
+native and Geant4 versions of the electron stacking cut. A future
+validation needs a separate input sample.
