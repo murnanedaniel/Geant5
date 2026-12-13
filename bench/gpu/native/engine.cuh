@@ -22,6 +22,9 @@ struct Counters : Energy {
   Counts n[2];
 #ifdef G5_EDGE
   int held;
+#ifdef G5_BUFFER
+  int carry;
+#endif
 #endif
   int iteration,failed,hit,end,back,children,dropped,late,nuclear,vacancies,returned,escaped,cell,peak,recoil;
   U64 charged,photon,planes,small;
@@ -62,6 +65,9 @@ struct Device {
 #ifdef G5_REGROUP
   int leaf;
   bool split;
+#ifdef G5_BUFFER
+  int threshold,tail;
+#endif
 #endif
 #endif
 #endif
@@ -294,6 +300,11 @@ __global__ void beginWave(Device d) {
     if (a[groups-1]!=n.charged) fail(c,1024);
     target.charged=0; target.photon=0;
     c->peak=max(c->peak,n.charged+n.photon);
+#ifdef G5_BUFFER
+    c->carry=n.charged>=8192 && n.photon<d.threshold ? n.photon : 0;
+    target.photon=c->carry;
+    n.photon-=c->carry;
+#endif
     c->charged+=n.charged; c->photon+=n.photon;
     c->small+=n.charged+n.photon<1024;
   }
@@ -301,6 +312,10 @@ __global__ void beginWave(Device d) {
 __global__ void scatter(Device d) {
   int j=d.c->iteration&1;
   if (d.c->failed) return;
+#ifdef G5_BUFFER
+  for (int i=blockIdx.x*blockDim.x+threadIdx.x;i<d.c->carry;i+=blockDim.x*gridDim.x)
+    d.q[1-j].photon[i]=d.q[j].photon[i];
+#endif
   for (int i=blockIdx.x*blockDim.x+threadIdx.x;i<d.c->n[j].charged;i+=blockDim.x*gridDim.x) {
     auto t=d.q[j].offsets[i];
     d.perm[d.start[t.x]+t.y]=i;
@@ -325,7 +340,11 @@ template<int Band=-1> __global__ void charges(Device d) {
 #ifdef G5_RESUME
     limit=d.depth;
 #ifdef G5_REGROUP
+#ifdef G5_BUFFER
+    if (d.c->n[j].charged<8192) limit=d.tail;
+#else
     if (d.c->n[j].charged<8192) limit=4;
+#endif
 #endif
 #endif
     int extra=0;
@@ -353,6 +372,9 @@ __device__ inline Ray getRay(const Particle& p) {
 #ifdef G5_EDGE
 __device__ inline bool defer(Device d,int photons,int retry) {
   int limit=d.mode==7 ? 4096 : d.mode==8 ? 32768 : 0;
+#ifdef G5_BUFFER
+  if (d.c->carry) return true;
+#endif
   return photons>0 && d.c->held+retry<limit;
 }
 #endif

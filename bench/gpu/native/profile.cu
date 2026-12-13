@@ -69,6 +69,15 @@ void profile(fs::path root,fs::path input,fs::path active,int rank) {
   d.mode=8;
   d.search=1;
 #endif
+#ifdef G5_BUFFER
+  d.depth=1;
+  d.resume=true;
+  d.leaf=1;
+  d.paused=allocate<Stop>(32768);
+  d.partial=allocate<Energy>(tallySize);
+  d.threshold=rank%2 ? 32768 : 0;
+  d.tail=4;
+#endif
   auto* stamps=allocate<Stamp>(maxSamples);
   std::vector<Stamp> data(maxSamples);
   cudaStream_t stream;
@@ -80,6 +89,9 @@ void profile(fs::path root,fs::path input,fs::path active,int rank) {
   auto exec=timed(d,stream,stamps);
   for (int pass=-1;pass<3;++pass) {
     check(cudaMemsetAsync(d.c,0,sizeof(Counters),stream));
+#ifdef G5_BUFFER
+    check(cudaMemsetAsync(d.partial,0,tallySize*sizeof(Energy),stream));
+#endif
     seed<<<(states.size()+127)/128,128,0,stream>>>(d,launch,states.size());
     check(cudaGraphLaunch(exec,stream));
     check(cudaStreamSynchronize(stream));
@@ -104,5 +116,9 @@ void profile(fs::path root,fs::path input,fs::path active,int rank) {
 }
 int main(int argc,char** argv) {
   require(argc==5,"profile ASTRA BANK ACTIVE RANK");
+#ifdef G5_BUFFER
+  odd::run(argv[1],argv[2],argv[3],std::stoi(argv[4]));
+  check(cudaDeviceReset());
+#endif
   odd::profile(argv[1],argv[2],argv[3],std::stoi(argv[4]));
 }
