@@ -922,3 +922,30 @@ and about 4.08 million to obtain 90% power at zero shift. The
 per-quantity figures are in `63105524/projection.csv` under the
 results directory. The assumption of the same variance is uncertain,
 especially in tails measured on just 128 events.
+
+### Host-only change to the callback control
+
+Keep the device library from job 63104853. For histories already
+classified as empty, avoid setting up a new navigator before consuming
+the completion record. The track still goes through stacking and
+receives a number from Geant4. For the other particles reuse the
+frame vector between calls. Cache the three EM species pointers
+after checking the Geant4 particle table. Keep the same host scoring,
+actions, step numbers and random draws. I expect another 10% reduction
+in host time. Use the same bank and thread count as the multiworker
+control and reject any change to its event output.
+
+### Data inventory
+
+The small records and prediction times are in
+`results/gpu-native-2026-12-13`. Job 63105524 produced
+`63105524/large.sha256` for 170 files in the Astra directory.
+The manifest SHA256 is
+`5eaeed18dba98256334e17b48b236fa44d9955feebb2aab83f0a3a5757f0bbb6`.
+This covers the flight and charge inputs, standalone executables,
+DD4hep libraries, Celeritas outputs and the cleaned ROOT files from
+the first production test. The source and build identifiers appear
+next to the measurements. The chronology uses UTC author and
+committer times from Git and UTC submission and start times from
+Slurm. The script checks ancestry of each prediction and requires
+both Git times to precede submission.

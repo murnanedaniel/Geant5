@@ -7,7 +7,19 @@ void play(Worker& w,Pending source,Worker::HistoryStart first) {
 void play(Worker& w,Pending source,std::uint64_t key) {
 #endif
   auto& batch=w.batch;
+#ifdef G5_FAST_HOST
+  // The tracking manager stacks daughters after dispatch, without
+  // recursively playing them. Guard that assumption explicitly.
+  static thread_local TrackTape tape;
+  static thread_local bool inUse=false;
+  if (inUse) fail("recursive playback");
+  inUse=true;
+  tape.frames.clear();
+  tape.fallback=false;
+  tape.zeroCount=0;
+#else
   TrackTape tape{};
+#endif
   tape.input=source;
   auto current=source.start;
 #ifdef G5_INDEX
@@ -73,6 +85,9 @@ void play(Worker& w,Pending source,std::uint64_t key) {
     current=to;
   }
   dispatch(w,tape);
+#ifdef G5_FAST_HOST
+  inUse=false;
+#endif
 }
 
 bool consume(Worker& w,G4Track* t) {

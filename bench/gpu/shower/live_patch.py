@@ -21,6 +21,10 @@ for file,line in (("Geant5ElectronManager.cpp","        if (m_trace) trace(em, t
     p.write_text(f'#include "{here}/bridge.hh"\n'+p.read_text())
     start="    void HandOverOneTrack(G4Track* track) override {"
     replace(name,start,"    void FlushEvent() override { ::shower::drain(); }\n"+start)
+    replace(name,start,start+"""
+#ifdef G5_FAST_HOST
+      if (::shower::completedBeforeNavigation(track)) return;
+#endif""")
     before="      sm->SetInitialStep(track);\n      G4UserTrackingAction* ta"
     replace(name,before,"""      sm->SetInitialStep(track);
       if (::shower::accept(track)) return;

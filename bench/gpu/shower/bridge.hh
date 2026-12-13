@@ -7,6 +7,9 @@ namespace shower {
 void registerPath(int id,const G4NavigationHistory&);
 void attach(const std::vector<Node>&,const std::vector<Face>&);
 bool accept(G4Track*);
+#ifdef G5_FAST_HOST
+bool completedBeforeNavigation(G4Track*);
+#endif
 bool suspend(G4Track*);
 void drain();
 void finish();

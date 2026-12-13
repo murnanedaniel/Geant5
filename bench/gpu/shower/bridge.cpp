@@ -191,6 +191,9 @@ struct Worker {
   std::unordered_map<int,std::uint64_t> randomBlock;
   std::set<int> hostOnly;
   std::map<std::pair<int,int>,G4VProcess*> processes;
+#ifdef G5_FAST_HOST
+  G4ParticleDefinition* speciesCache[3]{};
+#endif
   Summary stats;
   std::unique_ptr<cost::Replay> replay;
   int seed{};
@@ -246,7 +249,12 @@ struct Worker {
 
   void add(G4TrackVector& children,G4Track& t,const Secondary& s,const G4TouchableHandle& volume) {
     auto* particles=G4ParticleTable::GetParticleTable();
+#ifdef G5_FAST_HOST
+    int index=s.pdg==22 ? 0 : s.pdg==11 ? 1 : s.pdg==-11 ? 2 : -1;
+    auto* species=index<0 ? particles->FindParticle(s.pdg) : speciesCache[index];
+#else
     auto* species=particles->FindParticle(s.pdg);
+#endif
     if (!species && s.pdg>1000000000)
       species=particles->GetIonTable()->GetIon((s.pdg/10000)%1000,(s.pdg/10)%1000,0.);
     if (!species) fail("secondary species "+std::to_string(s.pdg));
@@ -289,6 +297,14 @@ void attach(const std::vector<Node>& nodes,const std::vector<Face>& faces) {
   w.seed=std::stoi(setting("G5_SHOWER_SEED"))+std::stoi(name.substr(1));
   if (w.seed<1 || w.seed>=65536) fail("seed overflow");
   if (std::getenv("G5_SHOWER_COST")) w.replay=std::make_unique<cost::Replay>();
+#ifdef G5_FAST_HOST
+  const int codes[]={22,11,-11};
+  for (int k=0;k<3;++k) {
+    auto* a=G4ParticleTable::GetParticleTable()->FindParticle(codes[k]);
+    if (!a || a->GetPDGEncoding()!=codes[k]) fail("species lookup");
+    w.speciesCache[k]=a;
+  }
+#endif
   w.index=paths(nodes);
   w.nodes=nodes;
   w.faces=faces;
@@ -375,6 +391,16 @@ Particle particle(G4Track* t,const G4VTouchable& location,bool boundary) {
 }
 }
 
+#ifdef G5_FAST_HOST
+bool completedBeforeNavigation(G4Track* t) {
+  if (!worker || !worker->ready() || !em(*t)) return false;
+  auto& w=*worker;
+  auto found=w.child.find(t);
+  if (found==w.child.end() || found->second.head!=-2) return false;
+  w.event();
+  return consume(w,t);
+}
+#endif
 bool accept(G4Track* t) {
   if (!worker || !worker->ready() || !em(*t)) return false;
   auto& w=*worker;
