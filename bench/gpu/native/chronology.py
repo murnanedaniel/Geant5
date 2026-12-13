@@ -165,6 +165,22 @@ groups=[
     ('67462d9e','balance CPU pilot','63119462'),
     ('6eefe15b','adaptive prefix service','63119481 63119484'),
     ('d5d00d36','regional external control','63119510 63119514'),
+    ('b2160981','extended delivery input','63119700'),
+    ('67462d9e','energy dispatch','63119727 63119728'),
+    ('b2160981','fresh extended delivery','63119829'),
+    ('5e3dda26','larger memory A100 replication','63119872'),
+    ('f72a9aeb','early region availability','63119906'),
+    ('6ab6187a','strict journal control','63119908 63119916'),
+    ('5d8cbd99','matched hardware series','63119937 63119939'),
+    ('c63ff494','six region comparison','63119977 63119979'),
+    ('ee5160bb','shared geometry shadow','63120077 63120087 63120088'),
+    ('b3747188','shorter last transfer','63120186'),
+    ('803b6518','mapped bursts','63120379'),
+    ('5b59a83b','underlying engine counts','63120433'),
+    ('593982f6','continuous refill','63120471'),
+    ('1f6af443','irregular charge boundaries','63120500'),
+    ('2e2db899','birth address blocks','63120606'),
+    ('331c43c0','reverse regional comparison','63120763 63120767'),
 ]
 
 def run(*args):

@@ -8,20 +8,20 @@ individual failures and 64 unresolved quantities**. Neither
 failure survived the family-wise test. None of the intervals
 was narrow enough to establish 0.1% equivalence.
 
-On [complete golden events](#full-events-from-hepmc)
-the native engine led Celeritas in the DD4hep loop in both
-ordinary launch orders. Including startup and exit reversed
-the ranking in job 63117887. The CPU node in job 63117944
-was faster than either GPU setup through exit.
+Regional Celeritas won both clocks in job 63119977 on
+[complete golden events](#full-events-from-hepmc). It took
+96.87 ms per event in the DD4hep loop and 200.48 ms through
+exit. Native took 108.80 and 217.32 ms. With default offload
+the results depended on which clock and launch order we used.
 
 | Job | Engine launched first | Native loop | Celeritas loop | Native through exit | Celeritas through exit |
 | :--- | :--- | ---: | ---: | ---: | ---: |
 | 63117887 | Native | 106.90 | 109.00 | 221.78 | 219.60 |
 | 63118063 | Celeritas | 107.80 | 110.81 | 215.64 | 225.89 |
 
-All times are node ms per event. The jobs used the same
-512 events on separate allocations. They give no reliable
-winner between the two GPU configurations through exit.
+All times are node ms per event. This table shows the
+default offload comparison on the same 512 events on
+separate allocations.
 
 With 32 workers per A100 the native reader was faster than
 Celeritas in both launch orders on the same 512 calorimeter
@@ -36,8 +36,8 @@ starts with HepMC and also includes tracker and hadronic work.
 | 63117460 | Celeritas | 76.15 | 78.08 | 2.5% |
 | 63117477 | Native | 77.78 | 81.22 | 4.2% |
 
-The [fresh delivery clock](#sustained-delivery) in job 63119219
-is **9.735 ms per event**, above the 9.3 ms target. The
+The [fresh delivery clock](#sustained-delivery) in job 63119829
+is **9.682 ms per event**, above the 9.3 ms target. The
 sub-target sustained trials reused the same prepared inputs.
 
 The current version uses [Geant4 range curves](gpu_native_experiments.md#testing-the-electron-cut-at-birth)
@@ -53,7 +53,7 @@ files were excluded from the independent test.
 | Geometry and returns | Real ODD placement tree. Exits, re-entries, recoil and nuclear requests are explicit. | 63109490 |
 | Output | Matched 113,234,821 native contributions to the new event files. | 63112424 |
 | Physics | Failed to qualify on 512 new pairs after the suspension repair. | 63112424 |
-| Cost | Fresh delivery above target. The full native loop led Celeritas. Through exit the ranking changed with launch order. | 63119219, 63117887, 63118063 |
+| Cost | Fresh delivery above target. Regional Celeritas led on both clocks. | 63119829, 63119977 |
 
 The live speed reader produced [the same saved collections](#connecting-the-live-reader-to-the-decision)
 as the rejected instrumented service on all 512 decision
@@ -89,6 +89,26 @@ the PGO stack, post-run verification and reconstruction.
 | 63117887 | 63117888 | Celeritas | 32 | 109.00 | 219.60 |
 | 63118063 | 63118067 | Celeritas first | 32 | 110.81 | 225.89 |
 | 63118063 | 63118067 | Native second | 32 | 107.80 | 215.64 |
+
+Job 63119977 limited Celeritas offload to the barrel
+and endcap regions of both calorimeters and their two
+absorber regions. The original region builder ran earlier
+so Celeritas could find both absorbers. Job 63119906 checked
+that change against the CPU control on 16 events. Job
+63119510 had requested the regions too late and is excluded.
+
+| [Job 63119977, audit 63119979](https://github.com/murnanedaniel/Geant5/blob/3caf92d9aab952e241c01ff8a5077cf6e499cb0b/results/gpu-native-2026-12-13/whole.csv) | Loop, node ms/event | Through exit, node ms/event |
+| :--- | ---: | ---: |
+| Regional Celeritas, first | 96.87 | 200.48 |
+| Native, second | 108.80 | 217.32 |
+
+The audit checked the same 512 generated inputs and all
+saved outputs. Native matched job 63117887 in all 37
+collections and every raw contribution file. The [Celeritas
+configuration](https://github.com/murnanedaniel/Geant5/blob/3caf92d9aab952e241c01ff8a5077cf6e499cb0b/results/gpu-native-2026-12-13/63119977/external/configuration.json)
+still omits Coulomb scattering and warns about the field
+action and imported particle counts. The two engines do
+different work. The result compares throughput only.
 
 Each CPU layout on the 128-core node matched the corresponding
 512 events of job 63112873 in all 37 collections. Both GPU
@@ -148,6 +168,23 @@ event files and comparing the bytes in the outer clock. It took
 more time overall than direct writing in job 63117944.
 
 ## Sustained delivery
+
+Job 63119829 used the 1,024 distinct events recorded by
+job 63119700. Its [five fresh trials per schedule](https://github.com/murnanedaniel/Geant5/blob/3caf92d9aab952e241c01ff8a5077cf6e499cb0b/results/gpu-native-2026-12-13/63119829/rates.csv)
+gave a median of 9.693 ms with ordinary staging and 9.682 ms
+with overlap. The latter ranged from 9.677 to 9.687 ms.
+The clock starts with host records and includes grouping,
+upload and final receipt. It excludes decoding the returned
+records and continuing the event in Geant4. The [group
+counts](https://github.com/murnanedaniel/Geant5/blob/3caf92d9aab952e241c01ff8a5077cf6e499cb0b/results/gpu-native-2026-12-13/63119829/stream.csv)
+give 216,110,039 contributions and 18,379,570 returns per pass.
+The 43,517,772 input records are in
+`Geant5_work/gpu/astra/p3-golden-63119700/extended.bin`,
+SHA256 `4f419bd9eda0ee3746843832b5107a500890cd09ee09b4f959a006ba94f522dd`.
+
+On the smaller sample, the [80 GB run](https://github.com/murnanedaniel/Geant5/blob/59c739bba3337750ee9b0bd42c81909fcf6a7df6/results/gpu-native-2026-12-13/63119872/rates.csv)
+in job 63119872 took 9.696 ms per event for one pass.
+The two separate allocations cannot isolate a hardware effect.
 
 Job 63119219 used compact geometry and refilled photon warps.
 The [flight checks](https://github.com/murnanedaniel/Geant5/blob/40de26218fff1eb32776ae5ebf38cc6e7f6fdf2b/results/gpu-native-2026-12-13/63119219/log)

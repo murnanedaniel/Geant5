@@ -4674,8 +4674,8 @@ drain before comparing total costs.
 
 ## Combine the collision search result with photon refill
 
-In job 63119371 program 64 measured 10.066 ms/event against
-10.131 for the compact control. The launch search selected
+In job 63119371 program 64 measured 10.066 ms/event.
+The compact control took 10.131 ms/event. The launch search selected
 96 threads per block for the two largest collision kernels.
 None of the charged block-size changes in this population
 improved the control. All eight scored programs passed the
@@ -4704,8 +4704,8 @@ charged query against both the original fast path and its
 underlying geometry query. Check every result and direct
 photon flight as in the refill comparison.
 
-I predict 20% to 40% of crossings require the second path
-and 9.4 to 9.8 ms per event in the fresh pass. The cost of
+I predict 20% to 40% of crossings require the second path.
+I expect 9.4 to 9.8 ms per event in the fresh pass. The cost of
 extra kernels on short waves may exceed the divergence
 savings. Reject the change on a single different crossing.
 
@@ -4722,8 +4722,8 @@ memory. Repetition uses the same random streams, and is
 reported separately from the single-pass clock.
 
 Job 63119219 took 9.735 ms with the original smaller input.
-I predict 9.25 to 9.65 ms per event for a single longer pass
-and 9.1 to 9.5 for the continuous clock. Require every
+I predict 9.25 to 9.65 ms per event for a single longer pass.
+I expect 9.1 to 9.5 for the continuous clock. Require every
 verified group's work counts and digest on each repetition.
 
 ## Train the host plugin on full GPU events
@@ -4748,7 +4748,17 @@ the same node and report whether the outer clock improves.
 
 Job 63119977 put the regional Celeritas run first. With
 the same six regions and unchanged input, I predict 95 to
-105 ms per event in Celeritas and 103 to 114 ms in native
-with native first. Check every native file against job
+105 ms per event in Celeritas. I expect 103 to 114 ms for
+native when it runs first. Check every native file against job
 63117887 and require the same input manifest for all arms.
 Report startup through exit as well as the event loop.
+
+### Journal retry result
+
+Job 63119908 encoded 301,187,169 step packets for 128 events.
+The [transfer counts](https://github.com/murnanedaniel/Geant5/blob/3caf92d9aab952e241c01ff8a5077cf6e499cb0b/results/gpu-native-2026-12-13/63119908/journal/journal.json)
+show a drop from 65.08 to 38.07 GB. The uncompressed
+native run took 106.65 ms per event. Checking both layouts
+took 120.50 ms and the journal alone took 112.79 ms.
+Job 63119916 accepted the output of both arms. The
+byte savings did not produce a faster live run.
