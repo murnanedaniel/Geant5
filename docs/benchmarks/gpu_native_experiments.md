@@ -6174,3 +6174,27 @@ Compare against the faster ordinary control and keep both
 in the record. Require the original receipt checks. I
 retain the prediction of at most 3% reduction in wall
 time. A new worker coverage failure invalidates that arm.
+
+## Exchange cost with dedicated GPU handlers
+
+Audit 63124604 verified the ordinary control against job
+63114921 and both handler settings against the control.
+The [output checks](https://github.com/murnanedaniel/Geant5/tree/3923c1971046ff8be5518955af210108b28e7f6c/results/gpu-native-2026-12-13/63124604)
+covered every contribution file and all 37 collections.
+All arms made the same 62,157 launches in job 63124597.
+The input was the 128-event calorimeter bank.
+
+| Job 63124597 | Node ms/event | Mean worker exchange ms/event | Mean worker playback ms/event | Process finish spread, seconds |
+| :--- | ---: | ---: | ---: | ---: |
+| Direct | 290.33 | 534.08 | 1209.70 | 24.23 |
+| Arrival order | 108.01 | 533.12 | 1251.80 | 0.70 |
+| Bounded short request priority | 105.05 | 540.60 | 1219.56 | 0.90 |
+
+The [exchange times](https://github.com/murnanedaniel/Geant5/blob/3923c1971046ff8be5518955af210108b28e7f6c/results/gpu-native-2026-12-13/63124597/dispatch.json)
+include waiting for a reply. Neither schedule reduced
+mean worker exchange time by the predicted 4%. In the
+[direct run](https://github.com/murnanedaniel/Geant5/blob/3923c1971046ff8be5518955af210108b28e7f6c/results/gpu-native-2026-12-13/63124597/processes.csv)
+the last process took 37.16 seconds, while the other
+three took at most 14.03 seconds. The logs do not identify
+what caused the long tail. The apparent wall time gain
+needs a repeat.

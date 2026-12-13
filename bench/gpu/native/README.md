@@ -64,6 +64,39 @@ The ordinary live result is connected to the independent decision
 through file comparisons. A passing queue comparison alone
 cannot establish statistical equality.
 
+## Reading the full-event comparisons
+
+In `whole.csv`, the job field can contain an arm suffix.
+The corresponding job directory contains the two process
+clocks. The audit directory holds per-rank file checks and
+a SHA256 manifest for the larger files. For a time in the
+loop, take the interval from the earliest event start to
+the last event end across all processes. Through exit,
+use the interval from the launch of that engine through
+the last worker exit. Divide either interval by the event
+count once for the node. Worker exchange and playback
+intervals overlap across events.
+
+Keep both engines on the same generator input. In regional
+mode Celeritas must find all six regions, including both
+absorbers. The frozen steering must register those plates
+before Celeritas initializes. Job 63124673 failed that check.
+The production reader and its Celeritas comparator write
+the original EDM4hep records. The optional auxiliary receipt
+reader also computes SHA256 on the complete sorted raw
+stream, before the buffer can be reused. `receipt_check.py`
+compares each event to the corresponding file from job
+63119977. The independent readback then uses those bytes to
+verify the saved DD4hep output.
+
+The live graph pool study retains the two original queues
+as its control. `graph_widths.py` checks the actual execution
+lane count, memory and request totals. `handler_clocks.py`
+instead checks the effect of using persistent threads to
+submit GPU work and deliver the response. The latter runs
+on the calorimeter bank. It cannot replace the full-event
+comparison.
+
 ## Source map
 
 | File | Responsibility |
