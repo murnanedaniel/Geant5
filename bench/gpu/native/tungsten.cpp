@@ -6,7 +6,7 @@
 #include <omp.h>
 using namespace shower;
 struct Pair { Particle p; exact::Reference ref; };
-struct Result {
+struct PathTotals {
   long count=0, fallback=0;
   double cpu=0, replay=0;
 };
@@ -16,7 +16,7 @@ int main(int argc,char** argv) {
   Models models=importModels(a/"cpu-63085096",a/"geo-63090933/geometry.bin",a/"align-63089643.out");
   constexpr int events=16,repeats=65;
   std::vector<Pair> selected[events];
-  Result measures[events][repeats][4]{};
+  PathTotals measures[events][repeats][4]{};
 #pragma omp parallel for schedule(dynamic)
   for (int e=0;e<events;++e) {
     auto name=std::to_string(e);

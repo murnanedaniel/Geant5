@@ -990,8 +990,8 @@ is the fixed native control for this test.
 
 ### Reproducibility of the worker comparison
 
-The first event on the first card had 283,236 contributions in
-job 63104857 but 284,604 in job 63104859. The check already fails
+On the first card the first event had 283,236 contributions in
+job 63104857. Job 63104859 recorded 284,604. The check already fails
 on that event. Both loaded the stock DD4hep from the image.
 The [seeding study](reproducibility.md) shows that wrapper seeds
 alone do not guarantee the same Geant4 stream across worker counts.
