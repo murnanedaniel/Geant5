@@ -3614,3 +3614,12 @@ wall time against the unrestricted control, with less benefit
 to Celeritas. Verify output identity, contribution files and
 histograms before using the local clocks. Compare both engines
 within each placement and report their best settings separately.
+
+The older job scripts already queued for jobs 63113601 and
+63113775 still read the shared launcher. My edit to add CPU
+placement affected both controls after the workers finished.
+The launchers exited with code 127. Apply the same recovery
+as for job 63113473, preserving the original failures and testing
+all eight end markers, settings and file checks. Do not infer
+a result if any worker or check is missing. The remaining
+population jobs use the private launcher.
