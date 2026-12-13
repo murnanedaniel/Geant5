@@ -3623,3 +3623,17 @@ as for job 63113473, preserving the original failures and testing
 all eight end markers, settings and file checks. Do not infer
 a result if any worker or check is missing. The remaining
 population jobs use the private launcher.
+
+## More events in flight on the long bank
+
+In job 63113544 the asynchronous worker averaged 4.20 seconds
+per event including 0.47 seconds in the device exchange. Sixteen
+workers per GPU occupy one hardware thread per physical core
+on average. Test 24, then 32 active workers per card on the 512
+different events of job 63113690. I predict 24 reduces the
+matched native clock by up to 10% against job 63113872 and
+32 is slower due to memory contention. Compare to Celeritas
+at each concurrency with the same layout. Reject any configuration
+that fails to use every configured worker. Require identity
+of saved native output and raw contributions with the 16-worker
+run and verify all distinct headers for both engines.
