@@ -8,11 +8,20 @@ individual failures and 64 unresolved quantities**. Neither
 failure survived the family-wise test. None of the intervals
 was narrow enough to establish 0.1% equivalence.
 
-In [complete golden events](#full-events-from-hepmc) the
-native engine took 106.90 ms per event inside the DD4hep
-loop in job 63117887. Celeritas took 109.00. Including
-startup and exit, the CPU node in job 63117944 was faster
-than either GPU setup.
+On [complete golden events](#full-events-from-hepmc)
+the native engine led Celeritas in the DD4hep loop in both
+ordinary launch orders. Including startup and exit reversed
+the ranking in job 63117887. The CPU node in job 63117944
+was faster than either GPU setup through exit.
+
+| Job | Engine launched first | Native loop | Celeritas loop | Native through exit | Celeritas through exit |
+| :--- | :--- | ---: | ---: | ---: | ---: |
+| 63117887 | Native | 106.90 | 109.00 | 221.78 | 219.60 |
+| 63118063 | Celeritas | 107.80 | 110.81 | 215.64 | 225.89 |
+
+All times are node ms per event. The jobs used the same
+512 events on separate allocations. They give no reliable
+winner between the two GPU configurations through exit.
 
 With 32 workers per A100 the native reader was faster than
 Celeritas in both launch orders on the same 512 calorimeter
@@ -44,7 +53,7 @@ files were excluded from the independent test.
 | Geometry and returns | Real ODD placement tree. Exits, re-entries, recoil and nuclear requests are explicit. | 63109490 |
 | Output | Matched 113,234,821 native contributions to the new event files. | 63112424 |
 | Physics | Failed to qualify on 512 new pairs after the suspension repair. | 63112424 |
-| Cost | Fresh delivery above target. The full native loop led Celeritas but lost that lead through process exit. | 63117850, 63117887 |
+| Cost | Fresh delivery above target. The full native loop led Celeritas. Through exit the ranking changed with launch order. | 63117850, 63117887, 63118063 |
 
 The physics test uses the instrumented live service. The speed
 tests use separately compiled programs with different packet
@@ -77,12 +86,14 @@ the PGO stack, post-run verification and reconstruction.
 | 63117946 | 63117949 | Geant4 on CPU | 64 | 120.31 | 212.98 |
 | 63117887 | 63117888 | Native | 32 | 106.90 | 221.78 |
 | 63117887 | 63117888 | Celeritas | 32 | 109.00 | 219.60 |
+| 63118063 | 63118067 | Celeritas first | 32 | 110.81 | 225.89 |
+| 63118063 | 63118067 | Native second | 32 | 107.80 | 215.64 |
 
 Each CPU layout on the 128-core node matched the corresponding
 512 events of job 63112873 in all 37 collections. Both GPU
 runs used the same 64-core node with four A100s. Job 63117888
 matched 110,812,734 native deposits in the files. The
-[clocks and manifests](https://github.com/murnanedaniel/Geant5/blob/c44afdae9a95acc077e69da1657b3af6cb8e7184/results/gpu-native-2026-12-13/whole.csv)
+[clocks and manifests](https://github.com/murnanedaniel/Geant5/blob/aa87c065d562f4c4f66b5b887bf4912a5cb21e84/results/gpu-native-2026-12-13/whole.csv)
 give the original job and audit for each row.
 
 | Stored records, 512 events | CPU job 63117944 | Native job 63117887 | Celeritas job 63117887 |
@@ -99,6 +110,25 @@ truth and tracker hits limit the interpretation. This table
 measures the cost of the tested setups on identical inputs.
 It cannot establish equivalent physics. Job 63117651 failed
 the earlier run-key check and is excluded.
+
+### Startup and local output controls
+
+Job 63118150 started the GPU service during DD4hep setup.
+Job 63118152 matched the native output of job 63117887,
+including every contribution. The measured native loop was
+slower and the outer clock was also slower than the original.
+Celeritas was slower in the same allocation. We cannot assign
+the change in loop time to startup scheduling alone.
+
+| Job | Audit | Setup | Loop ms/event | Through exit ms/event |
+| :--- | :--- | :--- | ---: | ---: |
+| 63118150 | 63118152 | Concurrent native initialization | 136.52 | 247.02 |
+| 63118150 | 63118152 | Celeritas in the same allocation | 122.96 | 293.51 |
+| 63118750 | 63118752 | CPU with local staging | 116.80 | 218.36 |
+
+The staged CPU run in job 63118750 includes copying the closed
+event files and comparing the bytes in the outer clock. It took
+more time overall than direct writing in job 63117944.
 
 ## Sustained delivery
 

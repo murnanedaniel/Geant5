@@ -319,3 +319,30 @@ manifest](https://github.com/murnanedaniel/Geant5/blob/797510a7b059bc1e8d070e2b0
 uses paths relative to `Geant5_work/gpu/astra/`. The measured
 gain in this CPU diagnostic is too small to address the
 precision requirements above.
+
+## Mixed transport result
+
+Job 63118257 used the asynchronous reader on the same 32 events
+in each arm. Job 63118261 verified the ordinary arm against the
+corresponding events of job 63117887, checked readout and native
+deposits in all arms and compared the generated signatures of
+the three explicitly instrumented runs. The comparison uses
+multisets of tracker hit fields without raw link indices.
+
+| Jobs 63118257 and 63118261 | Exact tracker hit fraction | Paired count standard deviation | Native deposits checked |
+| :--- | ---: | ---: | ---: |
+| Ordinary | 0.098% | 470.19 | 7,223,768 |
+| Independent transport seed | 0.000% | 383.90 | 7,085,998 |
+| Primary prefixes | 14.204% | 398.90 | 7,069,847 |
+| Add direct children | 20.153% | 351.24 | 7,173,358 |
+
+The [event differences](https://github.com/murnanedaniel/Geant5/blob/aa87c065d562f4c4f66b5b887bf4912a5cb21e84/results/gpu-native-2026-12-13/63118261/summary.json)
+show a factor of 1.34 reduction in standard deviation compared
+with the ordinary arm. Against the independently reseeded arm,
+the factor is 1.09. Neither number measures power for all
+downstream quantities. The GPU did not use the common uniforms
+in its transport kernels. The host comparison establishes
+neither their joint distribution for every process nor a
+physics pass. Do not use this pilot as a validation sample.
+The [file manifest](https://github.com/murnanedaniel/Geant5/blob/aa87c065d562f4c4f66b5b887bf4912a5cb21e84/results/gpu-native-2026-12-13/63118261/large.sha256)
+is relative to `Geant5_work/gpu/astra/`.

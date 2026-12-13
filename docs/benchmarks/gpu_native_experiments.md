@@ -4325,3 +4325,27 @@ including all energy and lineage checks. Predict either a
 bitwise rejection from separate code generation or 9.7 to
 10.2 ms through fresh delivery. Retry a code-generation
 discrepancy using the same out-of-line model on both paths.
+
+## Compact delivery and cooperative retry results
+
+The [graph scheduling retry](https://github.com/murnanedaniel/Geant5/blob/aa87c065d562f4c4f66b5b887bf4912a5cb21e84/results/gpu-native-2026-12-13/63118056/rates.csv)
+in job 63118056 passed all four schedules after the change
+to graph installation. The experiment cannot establish the
+cause of the earlier host fault in job 63117574.
+
+| Job 63118056 | Median fresh ms/event |
+| :--- | ---: |
+| Smaller last group, full records | 10.297 |
+| Overlapped staging and encoded writes | 10.210 |
+| More steps in the sparse tail | 10.220 |
+| Lower photon carry threshold as well | 10.259 |
+
+The [cooperative retry](https://github.com/murnanedaniel/Geant5/blob/aa87c065d562f4c4f66b5b887bf4912a5cb21e84/results/gpu-native-2026-12-13/63118533/log)
+in job 63118533 passed all groups with shared out-of-line
+samplers. The earlier program in job 63117890 remains
+rejected. Each cooperative grid had 216 blocks of 128 threads.
+The kernel used 232 registers and 3,328 local bytes per thread.
+The median for one pass was 12.075 ms/event. Four complete
+passes gave 12.072 ms/event. The retry is slower than the
+columnar delivery of job 63117850. Different compiled programs
+preclude assigning the whole difference to launch structure.
