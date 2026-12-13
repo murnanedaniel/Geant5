@@ -198,6 +198,15 @@ groups=[
     ('eb8886ac','worker and launch panel audits','63121458 63121460'),
     ('c6b66f16','profile build target retry','63121466'),
     ('19b6f54c','all-turn CPU control','63121475'),
+    ('39b6f629','feedback on full events','63121722 63121724 63121725 63121726'),
+    ('34bd6f3d','complete CPU address replay','63122001'),
+    ('328fecf7','hybrid host-turn experiment','63122070 63122092'),
+    ('36f7e8be','second long-input series','63122107'),
+    ('7c5c61a4','cooperative capture retry','63122116'),
+    ('5078ff3a','midpoint diagnostic','63122279 63122291'),
+    ('4fb117d9','matched local output','63122447 63122455'),
+    ('18298650','device ancestry marks','63122469 63122477'),
+    ('964dc4db','combined setup and branch proof','63122686 63122689'),
 ]
 
 def run(*args):

@@ -5267,3 +5267,41 @@ I predict a 1% to 4% improvement against job 63120471 on
 the larger bank if fewer geometry reads pay for the extra
 indirection and kernels. Report how many distinct solids
 actually remain after exact comparison.
+
+## Matched photon and interpolation results
+
+[Job 63119937](https://github.com/murnanedaniel/Geant5/blob/058db290ab8c8ae31c51795701ddf14836fbfba5/results/gpu-native-2026-12-13/63119937/series.csv)
+ran all variants on the same four 80 GB cards. Each used
+512 distinct input events and passed the independent
+preflight in its executable. The two right columns are
+median node milliseconds per event across five trials.
+
+| Photon or charged change | Build | One pass | Four complete passes |
+| :--- | :--- | ---: | ---: |
+| Original photon flight | 63118949 | 10.006 | 9.999 |
+| Compact geometry | 63118949 | 9.777 | 9.773 |
+| Compact geometry with lane refill | 63118949 | 9.711 | 9.710 |
+| Also index the charged interpolation grid | 63119803 | 11.247 | 11.240 |
+
+Refilling idle lanes helped beyond compact geometry alone.
+The charged index made the full measurement slower even
+though each indexed interval matched the binary search.
+
+## Device cell lookup result
+
+[Job 63121402](https://github.com/murnanedaniel/Geant5/blob/fdb0996ee204e276dbee91ee0323e12dc52d8ac5/results/gpu-native-2026-12-13/host-controls.csv)
+used the 128-event calorimeter bank.
+[Audit 63121405](https://github.com/murnanedaniel/Geant5/tree/fdb0996ee204e276dbee91ee0323e12dc52d8ac5/results/gpu-native-2026-12-13/63121405)
+verified all saved collections and raw files. The shadow
+agreed with DD4hep on all 26,173,504 routed lookups.
+Another 8,297 sensitive calls followed the ordinary path.
+The reuse arm primed the detector mapping on each worker.
+
+| Job 63121402 | Loop ms/event |
+| :--- | ---: |
+| Control | 120.42 |
+| Full lookup check | 106.88 |
+| Reuse device coordinates | 118.70 |
+
+The most expensive checking path had the shortest clock.
+This trial does not establish a speed benefit from reuse.

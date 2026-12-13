@@ -533,3 +533,17 @@ and complete identity for both arms. This checks the random
 number instrument between two CPU executions only. The
 GPU uses different sampling algorithms and has no such
 identity result.
+
+### Complete CPU replay with private addresses
+
+[Job 63122001](https://github.com/murnanedaniel/Geant5/tree/058db290ab8c8ae31c51795701ddf14836fbfba5/results/gpu-native-2026-12-13/63122001)
+recorded and consumed 2,057,975,882 uniforms in the selected
+turns. There were no unassigned draws, missed engine calls
+or fallback draws. The two CPU executions matched all 37
+collection fingerprints on all 32 development events.
+The SHA256 of `Geant5_work/gpu/astra/p3-draws-63122001/large.sha256`
+is `49c3fd0ba05283f89b1271ae02b025a594be2bc13b0d73dc432e4f1df3d1b32f`.
+
+This establishes that the recording method can reproduce
+this sample when every tracking turn is shared. It does
+not test the GPU sampling order or the downstream gate.
