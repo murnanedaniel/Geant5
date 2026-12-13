@@ -1,0 +1,21 @@
+{
+ "totals": {
+  "events": 32,
+  "particles": 236329,
+  "parents": 295429,
+  "daughters": 295429,
+  "tracker_and_muon_hits": 213997,
+  "cells": 1232359,
+  "contributions": 7961687,
+  "links_with_checked_id": 8766542,
+  "tracker_hits_in": 214359,
+  "tracker_hits_out": 213997,
+  "stopped": 396194,
+  "born_late": 34552,
+  "tracker_hits_removed_by_the_window_percent": 0.16887557788569652
+ },
+ "failures": [],
+ "dirs": [
+  "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra/p3-coupled-63123689/ordinary/w000"
+ ]
+}
