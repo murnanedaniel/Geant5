@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 582" role="img">
+<title>Node milliseconds per golden event from HepMC to output</title>
+<desc>Colored bars give event loop time. The gray extension is the rest of launch through exit. The same event count is used for both clocks.</desc>
+<rect width="1060" height="582" fill="#f8fafc"/><g font-family="system-ui,sans-serif">
+<text x="24" y="36" fill="#183448" font-size="25" font-weight="700" text-anchor="start">Full detector simulation and output</text>
+<text x="24" y="63" fill="#183448" font-size="16" font-weight="400" text-anchor="start">Node ms per golden event. A shorter bar is faster.</text>
+<rect x="624" y="48" width="24.00" height="16" fill="#00685c"/>
+<text x="658" y="62" fill="#183448" font-size="15" font-weight="400" text-anchor="start">Event loop</text>
+<rect x="790" y="48" width="24.00" height="16" fill="#c6d1db"/>
+<text x="824" y="62" fill="#183448" font-size="15" font-weight="400" text-anchor="start">Remaining process time</text>
+<rect x="265.0" y="106" width="1.00" height="410" fill="#d8e1e8"/>
+<text x="265.0" y="97" fill="#475d70" font-size="13" font-weight="400" text-anchor="middle">0</text>
+<rect x="383.5" y="106" width="1.00" height="410" fill="#d8e1e8"/>
+<text x="383.5" y="97" fill="#475d70" font-size="13" font-weight="400" text-anchor="middle">50</text>
+<rect x="502.0" y="106" width="1.00" height="410" fill="#d8e1e8"/>
+<text x="502.0" y="97" fill="#475d70" font-size="13" font-weight="400" text-anchor="middle">100</text>
+<rect x="620.5" y="106" width="1.00" height="410" fill="#d8e1e8"/>
+<text x="620.5" y="97" fill="#475d70" font-size="13" font-weight="400" text-anchor="middle">150</text>
+<rect x="739.0" y="106" width="1.00" height="410" fill="#d8e1e8"/>
+<text x="739.0" y="97" fill="#475d70" font-size="13" font-weight="400" text-anchor="middle">200</text>
+<rect x="857.5" y="106" width="1.00" height="410" fill="#d8e1e8"/>
+<text x="857.5" y="97" fill="#475d70" font-size="13" font-weight="400" text-anchor="middle">250</text>
+<text x="937" y="97" fill="#183448" font-size="14" font-weight="650" text-anchor="end">Loop</text>
+<text x="1034" y="97" fill="#183448" font-size="14" font-weight="650" text-anchor="end">Total</text>
+<text x="24" y="128" fill="#183448" font-size="17" font-weight="700" text-anchor="start">512 events</text>
+<text x="24" y="168" fill="#4f5f7a" font-size="16" font-weight="650" text-anchor="start">Geant4 CPU</text>
+<text x="151" y="168" fill="#475d70" font-size="14" font-weight="400" text-anchor="start">63117944</text>
+<rect x="265" y="151" width="489.31" height="22" fill="#c6d1db"/>
+<rect x="265" y="151" width="279.57" height="22" fill="#4f5f7a"/>
+<text x="937" y="168" fill="#4f5f7a" font-size="16" font-weight="600" text-anchor="end">117.96</text>
+<text x="1034" y="168" fill="#183448" font-size="16" font-weight="650" text-anchor="end">206.46</text>
+<text x="24" y="208" fill="#00685c" font-size="16" font-weight="650" text-anchor="start">Native GPU</text>
+<text x="151" y="208" fill="#475d70" font-size="14" font-weight="400" text-anchor="start">63117887</text>
+<rect x="265" y="191" width="525.61" height="22" fill="#c6d1db"/>
+<rect x="265" y="191" width="253.36" height="22" fill="#00685c"/>
+<text x="937" y="208" fill="#00685c" font-size="16" font-weight="600" text-anchor="end">106.90</text>
+<text x="1034" y="208" fill="#183448" font-size="16" font-weight="650" text-anchor="end">221.78</text>
+<text x="24" y="248" fill="#9c461b" font-size="16" font-weight="650" text-anchor="start">Celeritas</text>
+<text x="151" y="248" fill="#475d70" font-size="14" font-weight="400" text-anchor="start">63117887</text>
+<rect x="265" y="231" width="520.45" height="22" fill="#c6d1db"/>
+<rect x="265" y="231" width="258.32" height="22" fill="#9c461b"/>
+<text x="937" y="248" fill="#9c461b" font-size="16" font-weight="600" text-anchor="end">109.00</text>
+<text x="1034" y="248" fill="#183448" font-size="16" font-weight="650" text-anchor="end">219.60</text>
+<text x="24" y="288" fill="#9c461b" font-size="16" font-weight="650" text-anchor="start">Celeritas</text>
+<text x="151" y="288" fill="#475d70" font-size="14" font-weight="400" text-anchor="start">63118063</text>
+<rect x="265" y="271" width="535.35" height="22" fill="#c6d1db"/>
+<rect x="265" y="271" width="262.62" height="22" fill="#9c461b"/>
+<text x="937" y="288" fill="#9c461b" font-size="16" font-weight="600" text-anchor="end">110.81</text>
+<text x="1034" y="288" fill="#183448" font-size="16" font-weight="650" text-anchor="end">225.89</text>
+<text x="24" y="328" fill="#00685c" font-size="16" font-weight="650" text-anchor="start">Native GPU</text>
+<text x="151" y="328" fill="#475d70" font-size="14" font-weight="400" text-anchor="start">63118063</text>
+<rect x="265" y="311" width="511.06" height="22" fill="#c6d1db"/>
+<rect x="265" y="311" width="255.50" height="22" fill="#00685c"/>
+<text x="937" y="328" fill="#00685c" font-size="16" font-weight="600" text-anchor="end">107.80</text>
+<text x="1034" y="328" fill="#183448" font-size="16" font-weight="650" text-anchor="end">215.64</text>
+<text x="24" y="374" fill="#183448" font-size="17" font-weight="700" text-anchor="start">1,024 events</text>
+<text x="24" y="414" fill="#4f5f7a" font-size="16" font-weight="650" text-anchor="start">Geant4 CPU</text>
+<text x="151" y="414" fill="#475d70" font-size="14" font-weight="400" text-anchor="start">63118164</text>
+<rect x="265" y="397" width="350.25" height="22" fill="#c6d1db"/>
+<rect x="265" y="397" width="246.14" height="22" fill="#4f5f7a"/>
+<text x="937" y="414" fill="#4f5f7a" font-size="16" font-weight="600" text-anchor="end">103.86</text>
+<text x="1034" y="414" fill="#183448" font-size="16" font-weight="650" text-anchor="end">147.78</text>
+<text x="24" y="454" fill="#00685c" font-size="16" font-weight="650" text-anchor="start">Native GPU</text>
+<text x="151" y="454" fill="#475d70" font-size="14" font-weight="400" text-anchor="start">63118673</text>
+<rect x="265" y="437" width="447.48" height="22" fill="#c6d1db"/>
+<rect x="265" y="437" width="250.12" height="22" fill="#00685c"/>
+<text x="937" y="454" fill="#00685c" font-size="16" font-weight="600" text-anchor="end">105.54</text>
+<text x="1034" y="454" fill="#183448" font-size="16" font-weight="650" text-anchor="end">188.81</text>
+<text x="24" y="494" fill="#9c461b" font-size="16" font-weight="650" text-anchor="start">Celeritas</text>
+<text x="151" y="494" fill="#475d70" font-size="14" font-weight="400" text-anchor="start">63118673</text>
+<rect x="265" y="477" width="385.31" height="22" fill="#c6d1db"/>
+<rect x="265" y="477" width="254.46" height="22" fill="#9c461b"/>
+<text x="937" y="494" fill="#9c461b" font-size="16" font-weight="600" text-anchor="end">107.37</text>
+<text x="1034" y="494" fill="#183448" font-size="16" font-weight="650" text-anchor="end">162.58</text>
+<text x="24" y="548" fill="#183448" font-size="15" font-weight="400" text-anchor="start">Rows identify Slurm jobs. Each GPU pair used the same four A100s and 64 CPU cores. CPU nodes had 128 cores.</text>
+<text x="24" y="570" fill="#183448" font-size="15" font-weight="400" text-anchor="start">Totals include process startup and exit. Physics coverage and recorded truth differ between engines.</text>
+</g></svg>

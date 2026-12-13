@@ -36,8 +36,8 @@ starts with HepMC and also includes tracker and hadronic work.
 | 63117460 | Celeritas | 76.15 | 78.08 | 2.5% |
 | 63117477 | Native | 77.78 | 81.22 | 4.2% |
 
-The [fresh delivery clock](#sustained-delivery) in job 63117850
-is **10.116 ms per event**, above the 9.3 ms target. The
+The [fresh delivery clock](#sustained-delivery) in job 63119219
+is **9.735 ms per event**, above the 9.3 ms target. The
 sub-target sustained trials reused the same prepared inputs.
 
 The current version uses [Geant4 range curves](gpu_native_experiments.md#testing-the-electron-cut-at-birth)
@@ -53,7 +53,7 @@ files were excluded from the independent test.
 | Geometry and returns | Real ODD placement tree. Exits, re-entries, recoil and nuclear requests are explicit. | 63109490 |
 | Output | Matched 113,234,821 native contributions to the new event files. | 63112424 |
 | Physics | Failed to qualify on 512 new pairs after the suspension repair. | 63112424 |
-| Cost | Fresh delivery above target. The full native loop led Celeritas. Through exit the ranking changed with launch order. | 63117850, 63117887, 63118063 |
+| Cost | Fresh delivery above target. The full native loop led Celeritas. Through exit the ranking changed with launch order. | 63119219, 63117887, 63118063 |
 
 The live speed reader produced [the same saved collections](#connecting-the-live-reader-to-the-decision)
 as the rejected instrumented service on all 512 decision
@@ -67,6 +67,8 @@ The [step B requirements](gpu_step_ceiling.md#b-complete-showers)
 also include the [physics gate](physics_gate.md).
 
 ## Full events from HepMC
+
+![Loop and total time for the ordinary CPU and GPU launches on 512 and 1,024 events. Job numbers identify each measurement.](img/gpu_native_whole.svg)
 
 Use four simultaneous processes on each node and the first
 128 generated events per source from job 63113690. This time
@@ -146,6 +148,23 @@ event files and comparing the bytes in the outer clock. It took
 more time overall than direct writing in job 63117944.
 
 ## Sustained delivery
+
+Job 63119219 used compact geometry and refilled photon warps.
+The [flight checks](https://github.com/murnanedaniel/Geant5/blob/40de26218fff1eb32776ae5ebf38cc6e7f6fdf2b/results/gpu-native-2026-12-13/63119219/log)
+verified all 423,196,352 direct photon flights in preflight.
+The lookup shared 32 bit-identical rotation frames across the
+indexed geometry. Each group matched the full reference and
+the work counts and hit digest of job 63117850.
+
+| Job 63119219 on four 40 GB A100s | Minimum | Median | Maximum |
+| :--- | ---: | ---: | ---: |
+| Single fresh pass, ms/event | 9.730 | 9.735 | 9.747 |
+| Four complete passes, ms/event | 9.736 | 9.740 | 9.745 |
+
+The [fresh trials](https://github.com/murnanedaniel/Geant5/blob/40de26218fff1eb32776ae5ebf38cc6e7f6fdf2b/results/gpu-native-2026-12-13/63119219/rates.csv)
+include preparation and the last download. The five one-pass
+trials each use all 512 distinct events once. The four-pass
+case pays for preparation again each time.
 
 Job 63117850 wrote contribution and cell columns directly on
 the GPU. The [transfer preflight](https://github.com/murnanedaniel/Geant5/blob/c44afdae9a95acc077e69da1657b3af6cb8e7184/results/gpu-native-2026-12-13/63117850/log)
