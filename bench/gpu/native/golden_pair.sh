@@ -44,6 +44,18 @@ for engine in "${engines[@]}"; do
       mkdir "$O/$engine/w00$i"
       cd "$O/$engine/w00$i"
       export G5_RUN_ENV="CUDA_VISIBLE_DEVICES=$i CUDA_CACHE_PATH=$O/cache"
+      if [[ -n ${G5_LOCAL_MAP:-} ]]; then
+        read -r bus domain localset physical < <(sed -n "$((i+1))p" "$G5_LOCAL_MAP")
+        case "$G5_PLACEMENT" in
+          physical) taskset -pc "$physical" "$BASHPID" ;;
+          local) taskset -pc "$localset" "$BASHPID" ;;
+          free) ;;
+          *) exit 1 ;;
+        esac
+        export G5_RUN_ENV="$G5_RUN_ENV CUDA_DEVICE_ORDER=PCI_BUS_ID"
+        echo "G5_CPU_MAP rank=$i pci=$bus domain=$domain layout=$G5_PLACEMENT"
+        grep Cpus_allowed_list /proc/self/status
+      fi
       if [[ $engine == external ]]; then
         export G5_MOUNTS="$G5_MOUNTS:$T"
         export G5_PLUGIN_PATH=$lib/celeritas_gn/lib:$lib/vecgeom2/lib:$cuda/cuda/12.9/lib64:$cuda/math_libs/12.9/lib64:$T

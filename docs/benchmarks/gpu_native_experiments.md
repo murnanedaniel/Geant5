@@ -3596,3 +3596,21 @@ of the event and hit outputs and the original histogram checks.
 Combine with direct interior playback and the two checked index
 changes only after their controls. Validate combinations with
 the asynchronous scheduler against their own binary controls.
+
+## Keep worker memory near its GPU
+
+Job 63113544 used the asynchronous service without placement
+constraints. In the next comparison, run both engines under each
+placement with 16 Geant4 workers per GPU and the same input and
+seeds as job 63113544. Compare the unrestricted allocation with
+one NUMA domain per GPU, using either both hardware threads or
+one per physical core. Read the topology on the allocated node,
+require disjoint domains covering the node and verify the PCI
+bus reported by the device service for each process. Use PCI
+bus ordering for both engines in every arm.
+
+I predict the faster local allocation saves 5% to 15% of native
+wall time against the unrestricted control, with less benefit
+to Celeritas. Verify output identity, contribution files and
+histograms before using the local clocks. Compare both engines
+within each placement and report their best settings separately.
