@@ -56,40 +56,12 @@ __device__ inline Vec rayleigh(const Atom& atom,double e,Vec d,G4HepEmRandomEngi
   }
 }
 
-__device__ inline Outcome advancePhoton(Models& models,const Particle& input,G4HepEmRandomEngine& rng) {
-  Outcome out{};
-  out.next=input;
+__device__ inline Outcome samplePhoton(const Models& models,const Particle& input,Outcome& out,
+                                        Process process,G4HepEmRandomEngine& rng) {
   auto& next=out.next;
-  auto& geometry=models.geometry;
-  const int where=input.placement;
-  if (where<0) { out.transfer=Transfer::locate; return out; }
-  const auto& node=geometry.nodes[where];
-  auto boundary=geometry.next(where,input.position,input.direction);
-  if (boundary.destination==askHost) { out.transfer=Transfer::ambiguous; return out; }
-  double e=input.kineticMeV;
   const auto& photon=models.photon;
-  double depth=input.depth[0]<0 ? -log(rng.flat()) : input.depth[0];
-  auto trial=photon.flight(node.couple,e,depth);
-  bool crossing=boundary.distance<trial.distance;
-  double distance=crossing ? boundary.distance : trial.distance;
-  if (!(distance>=0 && distance<farAway && trial.opacity>=0)) {
-    out.transfer=Transfer::invalid;
-    return out;
-  }
-  out.path=out.geometric=distance;
-  next.position=translate(input.position,input.direction,distance);
-  next.timeNs+=distance/exact::light;
-  ++next.step;
-  next.boundary=crossing;
-  if (crossing) {
-    next.depth[0]=fmax(0.,depth-distance*trial.opacity);
-    next.placement=boundary.destination;
-    out.process=1091;
-    if (next.placement==outside) out.transfer=Transfer::leave;
-    return out;
-  }
-  next.depth[0]=-1;
-  Process process=trial.choose(rng.flat());
+  const auto& node=models.geometry.nodes[input.placement];
+  double e=input.kineticMeV;
   Vec d=input.direction;
   double axis[]={d.x,d.y,d.z}, a[3]{}, b[3]{};
   if (process==Process::compton) {
@@ -159,5 +131,42 @@ __device__ inline Outcome advancePhoton(Models& models,const Particle& input,G4H
   }
   if (out.terminated) next.kineticMeV=0;
   return out;
+}
+
+__device__ inline Outcome advancePhoton(Models& models,const Particle& input,G4HepEmRandomEngine& rng) {
+  Outcome out{};
+  out.next=input;
+  auto& next=out.next;
+  auto& geometry=models.geometry;
+  const int where=input.placement;
+  if (where<0) { out.transfer=Transfer::locate; return out; }
+  const auto& node=geometry.nodes[where];
+  auto boundary=geometry.next(where,input.position,input.direction);
+  if (boundary.destination==askHost) { out.transfer=Transfer::ambiguous; return out; }
+  double e=input.kineticMeV;
+  const auto& photon=models.photon;
+  double depth=input.depth[0]<0 ? -log(rng.flat()) : input.depth[0];
+  auto trial=photon.flight(node.couple,e,depth);
+  bool crossing=boundary.distance<trial.distance;
+  double distance=crossing ? boundary.distance : trial.distance;
+  if (!(distance>=0 && distance<farAway && trial.opacity>=0)) {
+    out.transfer=Transfer::invalid;
+    return out;
+  }
+  out.path=out.geometric=distance;
+  next.position=translate(input.position,input.direction,distance);
+  next.timeNs+=distance/exact::light;
+  ++next.step;
+  next.boundary=crossing;
+  if (crossing) {
+    next.depth[0]=fmax(0.,depth-distance*trial.opacity);
+    next.placement=boundary.destination;
+    out.process=1091;
+    if (next.placement==outside) out.transfer=Transfer::leave;
+    return out;
+  }
+  next.depth[0]=-1;
+  Process process=trial.choose(rng.flat());
+  return samplePhoton(models,input,out,process,rng);
 }
 }
