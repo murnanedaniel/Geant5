@@ -2343,3 +2343,17 @@ cases. I expect 9.6 to 10.6 ms per event on five passes with
 the encoded records. My forecast is 9.2 to 10.0 ms over twenty
 passes. The combined changes must still satisfy every field and
 lineage check against uncompressed control output.
+
+### Planning calculation from the new pairs
+
+Use the previously specified fixed-variance projection for each
+quantity. I expect the least precise quantity to need more events
+for 90% power than the entire Geant4 reference supplies. Report
+the required paired standard deviation reduction at reference
+size and the equivalent number of events. Translate that event
+count into two conditional time estimates. First assume the
+entire test simulation takes 9.3 ms per event. Then use the
+observed full production clock. Exclude reconstruction, initial
+packing and the cost of any additional reference events. These
+are sensitivity calculations at zero shift and fixed variance.
+They cannot convert an unresolved comparison into a pass.
