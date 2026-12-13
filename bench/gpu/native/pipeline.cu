@@ -106,6 +106,20 @@ struct Pipe : Runner {
     select();
     check(cudaStreamSynchronize(dma));
   }
+  void verifyBuffers() {
+    // The second slot uses another graph instance with different
+    // output pointers. Include its complete keyed returns in preflight.
+    for (int j=0;j<2;++j) {
+      issue(j,rank,1,true);
+      scoreBank(j);
+      copyBank(j,1);
+      drainCopies();
+      auto test=d;
+      test.ends=buffer[j].ends;
+      test.back=buffer[j].back;
+      baseline.test(j==0,test,*stats.ptr,out);
+    }
+  }
   void record(std::ostream& f,int width,int score,int rep,int overlap) {
     select();
     for (int j=0;j<depth;++j) {
@@ -147,7 +161,7 @@ void runPipe(fs::path root,fs::path input,fs::path atoms) {
       require(cards[0]->hash[i]==cards[i]->hash[i],"cross-device checks");
     }
   }
-  for (auto& card:cards) card->prepare();
+  for (auto& card:cards) { card->prepare(); card->verifyBuffers(); }
   std::ofstream csv("banks.csv"),times("groups.csv");
   csv<<"cards,hits,rep,overlap,bank,part,rank,latency_ms,charged,photons,ends,returns,records,cells,upload,compute,sort,copy\n";
   times<<"cards,hits,rep,overlap,ms_per_event\n";
