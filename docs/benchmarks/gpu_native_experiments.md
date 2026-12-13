@@ -2825,3 +2825,28 @@ while the job started. The pending changes became commit
 records for job 63109497. The gate programs, reconstruction
 drivers and readback checks were unchanged. No code from the
 subsequent scheduling experiments was linked into that simulation.
+
+## Concurrent graph with 32 events per card
+
+Job 63110285 measured the control and both species running
+concurrently on the same node. It used the bundle build of
+job 63109708 and verified the decoded output, all 20 keyed checks
+per policy and the same delivered cell digests. Each pass had
+128 distinct events. Repeated passes do not add independent
+generator inputs.
+
+| Job 63110285 | Serial branches | Concurrent branches |
+| :--- | ---: | ---: |
+| Single pass (ms/event) | 12.046 | 11.759 |
+| Five passes (ms/event) | 10.183 | 9.912 |
+| Twenty passes (ms/event) | 9.872 | 9.598 |
+| Five passes without hits (ms/event) | 9.910 | 9.641 |
+| Maximum latency over long trials (ms) | 1,524 | 1,483 |
+
+The concurrent branches saved 2.78% on the long stream. Both
+policies allocated at most 31.19 GB per GPU. The compact birth
+and end records retain all fields through lossless decoding.
+The clock stops after host receipt and checks, before decoding
+and Geant4 continuation. The executable
+`build-63109708-bundle/replay` in the Astra directory has SHA256
+`18677b904c1c95f5b6c03b2bf67b9d0e595dcb82cfc21332ee5ab23441635899`.

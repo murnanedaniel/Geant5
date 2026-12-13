@@ -1,0 +1,86 @@
+{
+  "banks32": {
+    "code": 0,
+    "keyed_checks": 20,
+    "differences": 0,
+    "hits0_passes5": {
+      "median": 9.910135732813,
+      "low": 9.903267053125,
+      "high": 9.916867614063,
+      "max_latency": 1442.44,
+      "median_latency": 1412.755
+    },
+    "hits1_passes1": {
+      "median": 12.04577952344,
+      "low": 12.01252233594,
+      "high": 12.06042278125,
+      "max_latency": 1476.7,
+      "median_latency": 1449.8400000000001
+    },
+    "hits1_passes5": {
+      "median": 10.18321956094,
+      "low": 10.17959257812,
+      "high": 10.18516951875,
+      "max_latency": 1524.71,
+      "median_latency": 1468.77
+    },
+    "hits1_passes20": {
+      "median": 9.872284569922,
+      "low": 9.870289621484,
+      "high": 9.874864750781,
+      "max_latency": 1523.56,
+      "median_latency": 1443.63
+    },
+    "contributions": 25163807,
+    "cells": 2976590,
+    "tracks": 90861885,
+    "returns": 2223547,
+    "accepted": true,
+    "allocated": 31188910080,
+    "full_bytes": 26445535856,
+    "compact_bytes": 16601561744,
+    "saved_pct": 37.22357590181552
+  },
+  "overlap32": {
+    "code": 0,
+    "keyed_checks": 20,
+    "differences": 0,
+    "hits0_passes5": {
+      "median": 9.641464345312,
+      "low": 9.63266846875,
+      "high": 9.643998854687,
+      "max_latency": 1408.44,
+      "median_latency": 1376.185
+    },
+    "hits1_passes1": {
+      "median": 11.75900921875,
+      "low": 11.72098975,
+      "high": 11.77718527344,
+      "max_latency": 1441.71,
+      "median_latency": 1412.71
+    },
+    "hits1_passes5": {
+      "median": 9.911667907813,
+      "low": 9.906822323437,
+      "high": 9.91578414375,
+      "max_latency": 1485.98,
+      "median_latency": 1432.81
+    },
+    "hits1_passes20": {
+      "median": 9.598101417969,
+      "low": 9.598052495312,
+      "high": 9.600324126953,
+      "max_latency": 1483.18,
+      "median_latency": 1406.52
+    },
+    "contributions": 25163807,
+    "cells": 2976590,
+    "tracks": 90861885,
+    "returns": 2223547,
+    "accepted": true,
+    "allocated": 31188910080,
+    "full_bytes": 26445535856,
+    "compact_bytes": 16601561744,
+    "saved_pct": 37.22357590181552
+  }
+}
