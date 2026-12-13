@@ -8,6 +8,9 @@ struct Trace {
   bool allCallbacks;
 #endif
   int steps,children;
+#ifdef G5_DUAL
+  unsigned firstEvent;
+#endif
   Packet* step;
   Birth* birth;
 #ifdef G5_INDEX

@@ -2174,3 +2174,29 @@ binary using the original schedule. Test both graph branch
 policies on top of this arrangement. Keep the final download,
 validation and drain inside the clock. Use the official range
 and the same preflight and record checks as before.
+
+## Serving two live event requests together
+
+Job 63109128 ran the faster native reader with the range
+correction. Native took 183.45 ms per event. Celeritas took
+91.58 ms on the same node, with the same bank of 128 events.
+The host plugin and standalone timing measure very different
+amounts of work. In the live run the graph normally handles
+one worker request at a time.
+
+When two requests are already waiting, combine up to 65,536
+incident particles from two different events in one graph. Do
+not wait to form a pair. The GPU identifies the owner of each
+packet and counts compacted records by event. Each reader has
+a separate set of roots and retains the shared immutable arrays
+until playback is complete. The workers keep their Geant4 track
+IDs and run their own callbacks. The shared graph time, bytes
+and number of waves count once per pair. The live clock covers
+the full event loop of both workers.
+
+I expect at least 10% less time per event with this policy,
+compared with individual requests in the same executable. Require
+a paired request on every card, every packet consumed, and
+identical contributions and saved collections for every event.
+Reject the policy on any mismatch. Keep the 16 threads per
+card and original seeds of job 63109128.

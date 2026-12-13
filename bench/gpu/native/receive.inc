@@ -38,6 +38,9 @@ void play(Worker& w,Pending source,std::uint64_t key) {
 #endif
     const auto& r=batch.steps[index];
     if (r.key!=key) fail("device lineage");
+#ifdef G5_DUAL
+    if (r.event!=w.stats.key) fail("cross-event callback");
+#endif
     if (r.transfer==Transfer::ambiguous) {
       if (next>=0) fail("step after hand-back");
       tape.fallback=true;
@@ -64,7 +67,11 @@ void play(Worker& w,Pending source,std::uint64_t key) {
       const auto& child=batch.births[r.offset+j];
       step.children[j]=child.child;
 #ifdef G5_INDEX
+#ifdef G5_DUAL
+      f.childKey[j]={child.key,batch.birthHeads[r.offset+j],r.before};
+#else
       f.childKey[j]={child.key,batch.heads[batch.roots+r.offset+j],r.before};
+#endif
 #else
       f.childKey[j]=child.key;
 #endif
@@ -149,6 +156,9 @@ bool consume(Worker& w,G4Track* t) {
   if (w.placement(t->GetTouchable())<0) {
     if (key.head<0 || key.head>=w.batch.count) fail("missing outward history");
     const auto& r=w.batch.steps[key.head];
+#ifdef G5_DUAL
+    if (r.event!=w.stats.key) fail("cross-event exit");
+#endif
     auto x=t->GetPosition();
     auto u=t->GetMomentumDirection();
     if (t->GetDefinition()->GetPDGEncoding()!=22 || r.key!=key.key || r.next!=-1 ||
@@ -196,7 +206,11 @@ void nativeDrain(Worker& w) {
   w.stats.peak=std::max(w.stats.peak,long(b.peak));
 #ifdef G5_INDEX
   if (b.roots!=int(w.pending.size())) fail("missing graph root");
+#ifdef G5_DUAL
+  w.remaining=b.compact.saved;
+#else
   w.remaining=b.count;
+#endif
 #ifdef G5_READBACK
   w.read.assign(b.hits,0);
   w.unread=b.hits;

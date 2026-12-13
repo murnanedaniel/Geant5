@@ -9,6 +9,13 @@ __global__ void compact(Device d,Packet* output,Reduction* count) {
   for (int i=blockIdx.x*blockDim.x+threadIdx.x;i<t.roots+t.children;i+=blockDim.x*gridDim.x) {
     int head=t.heads[i];
     if (head<0) continue;
+    if (head>=t.steps) { fail(d.c,8388608); return; }
+#ifdef G5_DUAL
+    const unsigned event=t.step[head].event;
+    Reduction* local=count+(event==t.firstEvent ? 1 : 2);
+#else
+    Reduction* local=count;
+#endif
     bool empty=i>=t.roots;
 #ifdef G5_AUDIT
     if (t.allCallbacks) empty=false;
@@ -24,6 +31,9 @@ __global__ void compact(Device d,Packet* output,Reduction* count) {
     for (int j=head;j>=0;) {
       if (j>=t.steps) { fail(d.c,8388608); return; }
       const auto& p=t.step[j];
+#ifdef G5_DUAL
+      if (p.event!=event) { fail(d.c,8388608); return; }
+#endif
       if (p.next!=-1 && p.next<=j) { fail(d.c,8388608); return; }
       ++n;
       if (empty) {
@@ -37,15 +47,18 @@ __global__ void compact(Device d,Packet* output,Reduction* count) {
     }
     if (empty && t.step[last].stopped) {
       t.heads[i]=-2;
-      atomicAdd(&count->omitted,n);
-      atomicAdd(&count->tracks,1);
+      atomicAdd(&local->omitted,n);
+      atomicAdd(&local->tracks,1);
       if (pdg==22) {
-        atomicAdd(&count->photons,n);
-        atomicAdd(&count->planes,int(t.step[last].step)-n);
-      } else atomicAdd(&count->charged,n);
-      add(&count->deposit,deposit);
+        atomicAdd(&local->photons,n);
+        atomicAdd(&local->planes,int(t.step[last].step)-n);
+      } else atomicAdd(&local->charged,n);
+      add(&local->deposit,deposit);
       continue;
     }
+#ifdef G5_DUAL
+    atomicAdd(&local->saved,n);
+#endif
     int first=atomicAdd(&count->saved,n);
     if (first+n>t.steps) { fail(d.c,8388608); return; }
     t.heads[i]=first;

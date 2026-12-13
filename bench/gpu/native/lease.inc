@@ -42,6 +42,9 @@ struct Pool {
   }
 };
 Pool pool;
+#ifdef G5_DUAL
+#include "dual.inc"
+#else
 struct Client {
   std::vector<Packet> steps;
   std::vector<Birth> births;
@@ -88,3 +91,4 @@ struct Client {
   }
 };
 thread_local Client client;
+#endif

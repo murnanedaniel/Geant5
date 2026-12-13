@@ -12,6 +12,9 @@ struct Packet {
   int atom,shell;
 #ifdef G5_INDEX
   int next;
+#ifdef G5_DUAL
+  unsigned event;
+#endif
 #ifdef G5_READBACK
   int hit=-1;
 #endif
@@ -38,6 +41,9 @@ struct Response {
   Reduction compact;
 #endif
   const int* heads;
+#ifdef G5_DUAL
+  const int* birthHeads;
+#endif
   int roots;
 #ifdef G5_AUDIT
   int dropped;

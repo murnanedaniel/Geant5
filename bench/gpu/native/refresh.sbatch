@@ -16,12 +16,13 @@ pids=()
 for name in "$@"; do
   log=$A/p3-refresh-$SLURM_JOB_ID-$name.log
   case "$name" in
-    readout|parallel|leased|host|range_wide_service)
+    readout|parallel|leased|host|range_wide_service|dual)
       (
         export G5_SERVICE_SOURCE=$N/$name.cu G5_LINK_LABEL=$name
         export G5_HOST_FLAGS="-DG5_GRAPH -DG5_INDEX -DG5_EMPTY -DG5_STREAM"
         if [[ $name == readout ]]; then export G5_HOST_FLAGS="$G5_HOST_FLAGS -DG5_AUDIT -DG5_READBACK"; fi
         if [[ $name == range_wide_service ]]; then export G5_STACK_TRACE=1 G5_HOST_FLAGS="$G5_HOST_FLAGS -DG5_FAST_HOST -DG5_STACK_TRACE"; fi
+        if [[ $name == dual ]]; then export G5_STACK_TRACE=1 G5_HOST_FLAGS="$G5_HOST_FLAGS -DG5_FAST_HOST -DG5_STACK_TRACE -DG5_DUAL"; fi
         if [[ $name == host ]]; then
           # The host-only change must use the same transport binary.
           export G5_HOST_FLAGS="$G5_HOST_FLAGS -DG5_FAST_HOST"

@@ -7,6 +7,9 @@ __device__ inline void capture(Device& d,const Particle& from,Outcome& o,
   const auto& to=o.next;
   Packet p{};
   p.key=from.id.track;
+#ifdef G5_DUAL
+  p.event=unsigned(from.id.event);
+#endif
 #ifdef G5_INDEX
   p.next=-1;
   if (from.link<0) d.trace->heads[-1-from.link]=i;

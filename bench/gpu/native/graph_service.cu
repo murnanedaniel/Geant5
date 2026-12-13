@@ -9,6 +9,9 @@ namespace {
 struct Service {
   Device d{};
   Trace trace{};
+#ifdef G5_DUAL
+  Reduction portions[3]{};
+#endif
 #ifdef G5_AUDIT
   std::vector<int> population;
   std::uint64_t memory{};
@@ -59,7 +62,11 @@ struct Service {
     trace.heads=allocate<int>(slots+maxEnds);
 #ifdef G5_EMPTY
     selected=allocate<Packet>(maxRecords);
+#ifdef G5_DUAL
+    reduction=allocate<Reduction>(3);
+#else
     reduction=allocate<Reduction>(1);
+#endif
 #endif
 #endif
     input=allocate<Particle>(slots);
@@ -78,6 +85,9 @@ struct Service {
     require(n>0 && n<=slots,"batch size");
     auto begin=Clock::now();
     trace.steps=trace.children=0;
+#ifdef G5_DUAL
+    trace.firstEvent=unsigned(incoming[0].id.event);
+#endif
 #ifdef G5_INDEX
     trace.roots=n;
     check(cudaMemsetAsync(trace.heads,0xff,n*sizeof(int),stream));
@@ -97,13 +107,21 @@ struct Service {
     reduceEnergy<<<tallySize/128,128,0,stream>>>(d);
 #endif
 #ifdef G5_EMPTY
+#ifdef G5_DUAL
+    check(cudaMemsetAsync(reduction,0,sizeof portions,stream));
+#else
     check(cudaMemsetAsync(reduction,0,sizeof(Reduction),stream));
+#endif
     compact<<<768,128,0,stream>>>(d,selected,reduction);
 #endif
     check(cudaEventRecord(b,stream));
 #ifdef G5_EMPTY
     Reduction counts;
+#ifdef G5_DUAL
+    check(cudaMemcpyAsync(portions,reduction,sizeof portions,cudaMemcpyDeviceToHost,stream));
+#else
     check(cudaMemcpyAsync(&counts,reduction,sizeof(counts),cudaMemcpyDeviceToHost,stream));
+#endif
 #endif
     Counters stats;
     check(cudaMemcpyAsync(&stats,d.c,sizeof(stats),cudaMemcpyDeviceToHost,stream));
@@ -131,6 +149,11 @@ struct Service {
 #endif
     const Packet* packed=trace.step;
 #ifdef G5_EMPTY
+#ifdef G5_DUAL
+    counts=portions[0];
+    counts.omitted=portions[1].omitted+portions[2].omitted;
+    require(counts.saved==portions[1].saved+portions[2].saved,"shared callback partition");
+#endif
     require(counts.saved+counts.omitted==trace.steps,"callback partition");
     packed=selected;
     trace.steps=counts.saved;
