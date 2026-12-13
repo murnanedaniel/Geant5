@@ -2710,3 +2710,30 @@ stalls. It does not measure arithmetic efficiency. The copy
 stream overlaps transport. Whole-job utilization above uses
 the final telemetry file including the last nine samples per
 card during teardown.
+
+## Independent production with both corrections
+
+Job 63109497 processed all 1,024 new production events with the
+same transport and plugin hashes as regression 63109476. Three
+positrons reached rest past the late limit. The instrumented
+reader observed the annihilation in each case and six late
+photon rejections by the Geant4 stack.
+
+| Job 63109497 | Count or cost |
+| :--- | ---: |
+| Full simulation, ms/event on four cards | 477.756 |
+| In-process matched GPU contributions | 224,939,602 |
+| Device waves | 508,933 |
+| Largest active queue | 158,583 |
+| Peak allocated bytes per GPU | 19,526,647,808 |
+| Exit requests | 16,015,834 |
+| Geant4 re-entries | 13,403,539 |
+| Fallback requests | 6,876,561 |
+| Nuclear requests | 186,352 |
+| Maximum absolute step energy residual (MeV) | 1.16e-10 |
+
+The clock runs from first event start to last event end. It
+includes the rest of the detector and audit work. Comparing
+this directly with the timing for calorimeter input banks would
+mix workloads. The measurement of the downstream physics
+differences requires separate reconstruction.
