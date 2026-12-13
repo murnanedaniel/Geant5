@@ -8,6 +8,11 @@
 #include "stack_range.cuh"
 #endif
 
+#ifdef G5_SHARED_PHYSICS
+#define G5_SAMPLER __device__ __noinline__
+#else
+#define G5_SAMPLER __device__ inline
+#endif
 namespace odd {
 struct Tables {
   Models model;
@@ -66,7 +71,7 @@ __device__ inline double rate(const GammaTables& t,int medium,double energy) {
 #endif
 
 template<bool Validate,bool FastOnly=false>
-__device__ inline Stop fly(const Tables& db,Ray ray,int* errors,double residual=-1,int search=0,const Stop* previous=nullptr) {
+G5_SAMPLER Stop fly(const Tables& db,Ray ray,int* errors,double residual=-1,int search=0,const Stop* previous=nullptr) {
   auto rng=stream(ray,0);
   double tau=-log(rng.u());
   if (residual>=0) tau=residual;
@@ -191,7 +196,7 @@ __device__ inline Particle state(Ray r,Stop s) {
 }
 
 template<int Kind>
-__device__ inline Outcome finish(Models& model,Ray r,Stop s) {
+G5_SAMPLER Outcome finish(Models& model,Ray r,Stop s) {
   Particle a=state(r,s);
   Outcome o{};
   o.next=a;

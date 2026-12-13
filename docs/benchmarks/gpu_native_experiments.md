@@ -4118,3 +4118,16 @@ I predict 9.8 to 10.3 ms per event, depending on the cost of
 small writes over PCIe. Run direct and ordinary column delivery
 with the same binary. A failed decode or field mismatch rejects
 the program.
+
+### Persistent grid rejection
+
+Job 63117890 failed on its first four groups. The final keyed
+comparisons reported 1,505,362 to 1,528,984 differences per
+group after the earlier ancestry and count checks. Discard
+the program without timing. The counts cannot distinguish
+compiler differences from a logic error. Retry using common
+out-of-line charged, flight, collision and commit functions
+for the reference and grid. Keep the arithmetic settings.
+Record the first differing byte per category if a difference
+remains. The original prediction and complete comparison
+remain in force. Require all groups to pass before timing.

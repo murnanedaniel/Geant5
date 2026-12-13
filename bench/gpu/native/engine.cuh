@@ -285,7 +285,7 @@ __device__ inline void returnTrack(Device& d,const Particle& p,Transfer why,int 
   else atomicAdd(&d.c->returned,1);
   add(&d.c->backEnergy,why==Transfer::vacancy ? binding : p.kineticMeV+rest(p.id.pdg));
 }
-__device__ inline bool close(Device& d,const Particle& from,Outcome& outcome,unsigned zeros,
+G5_SAMPLER bool close(Device& d,const Particle& from,Outcome& outcome,unsigned zeros,
                              Vec pre,int volume,double last,bool more=false) {
   auto* c=d.c;
   auto& to=outcome.next;
