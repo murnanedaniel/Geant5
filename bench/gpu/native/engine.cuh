@@ -13,6 +13,9 @@ constexpr int maxEnds=1<<23;
 #endif
 struct Counts {
   int charged,photon,group[groups];
+#ifdef G5_SORT
+  int light[groups];
+#endif
 };
 struct Energy {
   double deposit,removed,borrowed,returnedMass,lateEnergy;
@@ -52,6 +55,11 @@ struct Device {
   Work flights;
   int* start;
   int* perm;
+#ifdef G5_SORT
+  int order;
+  int2* placement[2];
+  int *begin,*ordered;
+#endif
   int* active;
   int mode;
 #ifdef G5_EDGE
@@ -124,6 +132,9 @@ __device__ inline int kind(const Particle& p,const Geometry& geo) {
   int band=p.atRest ? 0 : p.kineticMeV<1 ? 1 : p.kineticMeV<10 ? 2 : p.kineticMeV<100 ? 3 : 4;
   return medium+32*(int(p.boundary)+2*int(p.id.pdg<0)+4*band);
 }
+#ifdef G5_SORT
+#include "order.cuh"
+#endif
 __device__ inline void send(Device& d,int which,const Particle& p,unsigned zero=0) {
   auto& q=d.q[which];
   auto& n=d.c->n[which];
@@ -131,12 +142,19 @@ __device__ inline void send(Device& d,int which,const Particle& p,unsigned zero=
   if (p.id.pdg==22) {
     int k=reserve(&n.photon);
     if (k>=slots) { fail(d.c,2); return; }
+#ifdef G5_SORT
+    indexPhoton(d,which,k,p);
+#endif
     q.photon[k]=p;
   } else {
     if (p.id.pdg!=11 && p.id.pdg!=-11) { fail(d.c,32768); return; }
     int k=reserve(&n.charged);
     if (k>=slots) { fail(d.c,4); return; }
+#ifdef G5_SORT
+    int g=chargeBin(d,p);
+#else
     int g=kind(p,d.db.nav.geo);
+#endif
     if (g>=groups) { fail(d.c,8); return; }
     int ordinal=atomicAdd(n.group+g,1);
     q.offsets[k]=make_int2(g,ordinal);
@@ -285,6 +303,10 @@ __global__ void beginWave(Device d) {
   auto& target=c->n[1-j];
   __shared__ int a[groups];
   int k=threadIdx.x;
+#ifdef G5_SORT
+  photonPrefix(d,j,k);
+  __syncthreads();
+#endif
   a[k]=n.group[k];
   target.group[k]=0;
   __syncthreads();
@@ -313,8 +335,20 @@ __global__ void scatter(Device d) {
   int j=d.c->iteration&1;
   if (d.c->failed) return;
 #ifdef G5_BUFFER
-  for (int i=blockIdx.x*blockDim.x+threadIdx.x;i<d.c->carry;i+=blockDim.x*gridDim.x)
+  for (int i=blockIdx.x*blockDim.x+threadIdx.x;i<d.c->carry;i+=blockDim.x*gridDim.x) {
     d.q[1-j].photon[i]=d.q[j].photon[i];
+#ifdef G5_SORT
+    indexPhoton(d,1-j,i,d.q[j].photon[i]);
+#endif
+  }
+#ifdef G5_SORT
+  if (sortPhotons(d)) {
+    for (int i=blockIdx.x*blockDim.x+threadIdx.x;i<d.c->n[j].photon;i+=blockDim.x*gridDim.x) {
+      auto pos=d.placement[j][i];
+      d.ordered[d.begin[pos.x]+pos.y]=i;
+    }
+  }
+#endif
 #endif
   for (int i=blockIdx.x*blockDim.x+threadIdx.x;i<d.c->n[j].charged;i+=blockDim.x*gridDim.x) {
     auto t=d.q[j].offsets[i];
@@ -404,6 +438,9 @@ template<bool Retry> __global__ void rays(Device d) {
 #endif
   for (int k=blockIdx.x*blockDim.x+threadIdx.x;k<n;k+=blockDim.x*gridDim.x) {
     int i=k;
+#ifdef G5_SORT
+    if (!Retry && sortPhotons(d)) i=d.ordered[k];
+#endif
     if constexpr (Retry) {
 #ifdef G5_EDGE
       if (k>=w.sizes[bins]) {

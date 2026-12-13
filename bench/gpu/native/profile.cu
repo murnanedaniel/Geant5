@@ -75,7 +75,12 @@ void profile(fs::path root,fs::path input,fs::path active,int rank) {
   d.leaf=1;
   d.paused=allocate<Stop>(32768);
   d.partial=allocate<Energy>(tallySize);
+#ifdef G5_SORT
+  d.order=rank==3 ? 4 : rank;
+  d.threshold=0;
+#else
   d.threshold=rank%2 ? 32768 : 0;
+#endif
   d.tail=4;
 #endif
   auto* stamps=allocate<Stamp>(maxSamples);

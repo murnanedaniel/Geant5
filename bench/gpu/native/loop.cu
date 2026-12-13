@@ -35,6 +35,18 @@ Device allocateDevice(fs::path root,fs::path activation) {
   require(switches.size()==materials.size(),"activation missing");
   std::vector<int> enabled;
   for (auto& n:nodes) enabled.push_back(switches.at(n.couple));
+#ifdef G5_SORT
+  std::set<int> slotsUsed;
+  for (const auto& row:materials) {
+    int mc=row.first;
+    int k=mc<2 ? mc : mc-9;
+    require(k>=0 && k<8 && slotsUsed.insert(k).second,"grouping index collision");
+  }
+  for (const auto& row:nodes) require(materials.count(row.couple),"unmapped placement");
+  for (auto& index:d.placement) index=allocate<int2>(slots);
+  d.begin=allocate<int>(groups);
+  d.ordered=allocate<int>(slots);
+#endif
   d.active=upload(enabled);
   d.c=allocate<Counters>(1);
   d.flights={allocate<Stop>(slots),allocate<int>((bins+1)*slots),allocate<int>(bins+1),slots};
@@ -111,7 +123,9 @@ void run(fs::path root,fs::path input,fs::path activation,int rank) {
 #ifdef G5_SWEEP
   Baseline control;
   control.init();
-#ifdef G5_BUFFER
+#ifdef G5_SORT
+  constexpr int modes=5;
+#elif defined(G5_BUFFER)
   constexpr int modes=6;
 #elif defined(G5_REGROUP)
   constexpr int modes=5;
@@ -151,9 +165,15 @@ void run(fs::path root,fs::path input,fs::path activation,int rank) {
   d.partial=partial;
   d.leaf=2;
   d.split=false;
+#ifdef G5_SORT
+  d.order=pass;
+  d.threshold=0;
+  d.tail=4;
+#else
   constexpr int sizes[]={0,8192,32768,131072,32768,32768};
   d.threshold=sizes[pass];
   d.tail=pass==4 ? 16 : pass==5 ? 64 : 4;
+#endif
 #elif defined(G5_REGROUP)
   d.depth=pass==2 || pass==4 ? 2 : pass==3 ? 1 : 4;
   d.resume=true;
