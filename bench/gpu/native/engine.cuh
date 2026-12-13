@@ -16,6 +16,9 @@ struct Counts {
 };
 struct Counters {
   Counts n[2];
+#ifdef G5_EDGE
+  int held;
+#endif
   int iteration,failed,hit,end,back,children,dropped,late,nuclear,vacancies,returned,escaped,cell,peak,recoil;
   U64 charged,photon,planes,small,maxError;
   double deposit,removed,borrowed,returnedMass,lateEnergy,backEnergy;
@@ -44,6 +47,10 @@ struct Device {
   int* perm;
   int* active;
   int mode;
+#ifdef G5_EDGE
+  Particle* pending;
+  int search;
+#endif
   Contribution* hits;
   End* ends;
   ReturnState* back;
@@ -256,7 +263,7 @@ __global__ void charges(Device d) {
     auto p=t.particle;
     unsigned zeros=t.zero;
     int limit=d.mode==0 ? 1 : d.mode==1 ? (d.c->n[j].charged<8192 ? 16 : 1) :
-                d.mode==2 ? 4 : d.mode==4 ? 64 : 16;
+                d.mode==2 || d.mode>=6 ? 4 : d.mode==4 ? 64 : 16;
     int extra=0;
     for (;;) {
       auto r=transportCharge<-1>(d.db,p);
@@ -274,15 +281,45 @@ __device__ inline Ray getRay(const Particle& p) {
           int(p.id.track),int(unsigned(p.step)^unsigned(p.id.track>>32))};
 }
 
+#ifdef G5_EDGE
+__device__ inline bool defer(Device d,int photons,int retry) {
+  int limit=d.mode==7 ? 4096 : d.mode==8 ? 32768 : 0;
+  return photons>0 && d.c->held+retry<limit;
+}
+#endif
 template<bool Retry> __global__ void rays(Device d) {
   int j=d.c->iteration&1;
   Work w=d.flights;
-  int n=Retry ? w.sizes[bins] : d.c->n[j].photon;
+  int photons=d.c->n[j].photon;
+  int n=Retry ? w.sizes[bins] : photons;
   if (d.c->failed) return;
+  int search=0;
+#ifdef G5_EDGE
+  if constexpr (Retry) {
+    if (defer(d,photons,n)) {
+      for (int k=blockIdx.x*blockDim.x+threadIdx.x;k<n;k+=blockDim.x*gridDim.x)
+        d.pending[d.c->held+k]=d.q[j].photon[w.order[bins*w.pitch+k]];
+      return;
+    }
+    if (photons+d.c->held>slots) { fail(d.c,131072); return; }
+    n+=d.c->held;
+    search=d.search;
+  }
+#endif
   for (int k=blockIdx.x*blockDim.x+threadIdx.x;k<n;k+=blockDim.x*gridDim.x) {
-    int i=Retry ? w.order[bins*w.pitch+k] : k;
+    int i=k;
+    if constexpr (Retry) {
+#ifdef G5_EDGE
+      if (k>=w.sizes[bins]) {
+        int index=k-w.sizes[bins];
+        i=photons+index;
+        d.q[j].photon[i]=d.pending[index];
+      } else
+#endif
+      i=w.order[bins*w.pitch+k];
+    }
     auto ray=getRay(d.q[j].photon[i]);
-    enqueue(w,i,fly<false,!Retry>(d.db,ray,nullptr,d.q[j].photon[i].depth[0]));
+    enqueue(w,i,fly<false,!Retry>(d.db,ray,&d.c->failed,d.q[j].photon[i].depth[0],search));
   }
 }
 template<int K> __global__ void collide(Device d) {
@@ -310,8 +347,14 @@ template<int K> __global__ void collide(Device d) {
 
 __global__ void nextWave(Device d,cudaGraphConditionalHandle handle) {
   auto* c=d.c;
+  bool pending=false;
+#ifdef G5_EDGE
+  int retry=d.flights.sizes[bins];
+  c->held=defer(d,c->n[c->iteration&1].photon,retry) ? c->held+retry : 0;
+  pending=c->held>0;
+#endif
   auto& n=c->n[(++c->iteration)&1];
-  cudaGraphSetConditional(handle, !c->failed && (n.charged || n.photon));
+  cudaGraphSetConditional(handle, !c->failed && (n.charged || n.photon || pending));
 }
 template<int K=0> void categories(Device d,cudaStream_t stream) {
   constexpr int blocks=K==2 || K==3 ? 512 : K==1 || K==4 ? 192 : 32;

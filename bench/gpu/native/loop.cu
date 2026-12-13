@@ -14,6 +14,9 @@ double ms(Clock::time_point a) { return std::chrono::duration<double,std::milli>
 Device allocateDevice(fs::path root,fs::path activation) {
   Device d{};
   d.db=init(root);
+#ifdef G5_EDGE
+  d.pending=allocate<Particle>(32768);
+#endif
   std::ifstream file(root/"geo-63090933/geometry.bin",std::ios::binary);
   Header h=take<Header>(file,1)[0];
   auto nodes=take<Node>(file,h.nodes);
@@ -108,7 +111,7 @@ void run(fs::path root,fs::path input,fs::path activation,int rank) {
 #ifdef G5_SWEEP
   Baseline control;
   control.init();
-#ifdef G5_WIDE
+#if defined(G5_WIDE) || defined(G5_EDGE)
   constexpr int modes=4;
 #else
   constexpr int modes=3;
@@ -132,7 +135,10 @@ void run(fs::path root,fs::path input,fs::path activation,int rank) {
   for (auto& p:states) source+=p.kineticMeV+rest(p.id.pdg);
   std::cout<<std::setprecision(13);
   for (int pass=0;pass<modes;++pass) {
-#ifdef G5_WIDE
+#ifdef G5_EDGE
+  d.mode=pass ? 5+pass : 2;
+  d.search=pass ? 2 : 0;
+#elif defined(G5_WIDE)
   d.mode=2+pass;
 #else
   d.mode=pass;
@@ -141,6 +147,13 @@ void run(fs::path root,fs::path input,fs::path activation,int rank) {
   std::cout<<"schedule "<<pass<<std::endl;
   U64 hash=0;
   for (int rep=-1;rep<5;++rep) {
+#ifdef G5_EDGE
+    if (pass && rep==0) {
+      check(cudaGraphExecDestroy(exec));
+      d.search=1;
+      exec=graph(d,stream);
+    }
+#endif
     auto begin=Clock::now();
     clock.mark(0,stream);
     check(cudaMemsetAsync(d.c,0,sizeof(Counters),stream));

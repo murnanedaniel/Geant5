@@ -1,5 +1,8 @@
 #pragma once
 #include "adjacent.hh"
+#ifdef G5_EDGE
+#include "edge.cuh"
+#endif
 #include "../shower/load.cuh"
 
 namespace odd {
@@ -46,7 +49,7 @@ __device__ inline double rate(const GammaTables& t,int medium,double energy) {
 }
 
 template<bool Validate,bool FastOnly=false>
-__device__ inline Stop fly(const Tables& db,Ray ray,int* errors,double residual=-1) {
+__device__ inline Stop fly(const Tables& db,Ray ray,int* errors,double residual=-1,int search=0) {
   auto rng=stream(ray,0);
   double tau=-log(rng.u());
   if (residual>=0) tau=residual;
@@ -58,6 +61,16 @@ __device__ inline Stop fly(const Tables& db,Ray ray,int* errors,double residual=
     bool interior=db.nav.interior(s.id,s.pos,ray.dir,face);
     if (!interior) {
       if constexpr (FastOnly) { s.process=bins; return s; }
+#ifdef G5_EDGE
+      if (search) {
+        face=Edge{db.nav.geo}.next(s.id,s.pos,ray.dir);
+        if (search==2) {
+          auto reference=db.nav.geo.next(s.id,s.pos,ray.dir);
+          if (reference.destination!=face.destination || reference.distance!=face.distance)
+            atomicOr(errors,65536);
+        }
+      } else
+#endif
       face=db.nav.geo.next(s.id,s.pos,ray.dir);
     }
     else if constexpr (Validate) {
@@ -180,6 +193,9 @@ inline Tables init(const fs::path& root) {
   auto h=take<Header>(f,1)[0];
   auto nodes=take<Node>(f,h.nodes);
   auto faces=take<Face>(f,h.faces);
+#ifdef G5_EDGE
+  verifyStacks(nodes,faces);
+#endif
   auto links=neighbors(nodes,faces,h.tolerance/2);
   Geometry host{nodes.data(),faces.data(),h.roots,h.tolerance/2};
   int checked=0;
