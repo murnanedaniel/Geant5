@@ -103,6 +103,13 @@ groups=[
     ('d21a68c6','host profiles','63112846 63112851'),
     ('dfeb3c10','official CPU ordering diagnostic','63112873'),
     ('5a9b0500','host index combinations','63113068 63113075'),
+    ('e94395ed','interior placement','63113304 63113307'),
+    ('c5563334','live scheduling population zero','63113473 63113476'),
+    ('5a9b0500','asynchronous response combinations','63113544 63113548'),
+    ('d21a68c6','recover cycle sample symbols','63113600'),
+    ('496aff70','passive pair encoding and comparison','63113601 63113606'),
+    ('d92179b8','long bank collection and control','63113690'),
+    ('d4a851cb','physical placement ordinals','63113775 63113778'),
 ]
 
 def run(*args):

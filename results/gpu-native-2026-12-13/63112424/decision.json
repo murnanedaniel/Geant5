@@ -1,0 +1,75 @@
+{
+  "simulation": 63112417,
+  "comparison": 63112424,
+  "equivalent": false,
+  "verdicts": {
+    "unresolved": 64,
+    "fail": 2
+  },
+  "resolved_at_zero_shift": 0,
+  "power_at_least_90": 0,
+  "familywise_failures": [],
+  "production_manifest": "4b4ed15fd16bc02cf0d1a5f474d4544fc8938693d46aeb2c41656b1de15fbd6a",
+  "workers": [
+    {
+      "run": 1040,
+      "input_sha256": "1d960c47482e6ce71a8b01d7db11994813ad840bd544413dbd24792aafb649f9",
+      "events": 128,
+      "entries": 128,
+      "collections": 37,
+      "native_deposits": 28565018,
+      "particles": 951305,
+      "cells": 4838303,
+      "contributions": 31435046,
+      "parents": 1175574,
+      "links_with_checked_id": 34646475,
+      "tracker_and_muon_hits": 860281,
+      "born_late": 145991
+    },
+    {
+      "run": 1042,
+      "input_sha256": "95e925ab0d8be9f6cc2f2aa1b7c03fd64a12aa3a6171f7d3a54657b54fe1a9da",
+      "events": 128,
+      "entries": 128,
+      "collections": 37,
+      "native_deposits": 28667869,
+      "particles": 914954,
+      "cells": 4775747,
+      "contributions": 31561216,
+      "parents": 1126967,
+      "links_with_checked_id": 34630745,
+      "tracker_and_muon_hits": 815595,
+      "born_late": 140656
+    },
+    {
+      "run": 1044,
+      "input_sha256": "64787e41dcaedbb62fc274f3daebdd67b9a053659fa181be837ccc316c70dd89",
+      "events": 128,
+      "entries": 128,
+      "collections": 37,
+      "native_deposits": 28920300,
+      "particles": 936447,
+      "cells": 4941693,
+      "contributions": 31906708,
+      "parents": 1172621,
+      "links_with_checked_id": 35092063,
+      "tracker_and_muon_hits": 840113,
+      "born_late": 140673
+    },
+    {
+      "run": 1046,
+      "input_sha256": "d24e24fd4bc1ae1b5f74e6f951d2517e22d3c637e047cf2d3e999305adbfedc2",
+      "events": 128,
+      "entries": 128,
+      "collections": 37,
+      "native_deposits": 27081634,
+      "particles": 917932,
+      "cells": 4598883,
+      "contributions": 29925126,
+      "parents": 1143529,
+      "links_with_checked_id": 33056924,
+      "tracker_and_muon_hits": 844740,
+      "born_late": 134784
+    }
+  ]
+}

@@ -9,9 +9,18 @@ of the corrected physics.
 
 ## Current measurements
 
+The [new independent decision](63112424/decision.json) is for
+the full-truth suspension repair. Its [individual verdicts](63112424/verdicts.csv)
+and [error check](63112424/uncertainties.csv) are from separate
+events. The [development check](63112053/summary.json) reports the
+number of retained records before and after the change.
+[Job 63111467](63111467/summary.json) and [replication 63112440](63112440/summary.json)
+measure the sustained clock through host delivery.
+
+
 | Question | Primary record | Cross-check |
 | :--- | :--- | :--- |
-| Did the independent test pass? | [All verdicts, 63109500](63109500/verdicts.csv) | [Independent uncertainty checks](63109500/uncertainties.csv) and [power estimates](63109500/projection.csv) |
+| Did the earlier independent test pass? | [All verdicts, 63109500](63109500/verdicts.csv) | [Independent uncertainty checks](63109500/uncertainties.csv) and [power estimates](63109500/projection.csv) |
 | Was the production sample complete? | [Reconstruction stages](63109500/reconstruction.json) | [Per-file coverage](63109500/decision.json) and [production hashes](63109500/production.sha256) |
 | Were the recorded inputs identical? | [Bank 63107126](63107126/hashes.sha256) | [Input and library hashes for 63109514](63109514/inputs) |
 | How did the live event loop compare with Celeritas? | [Clock and worker assignment, 63109514](63109514/times.json) and [offload warnings](63109514/configuration.json) | [Saved output checks, 63109522](63109522/) |

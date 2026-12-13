@@ -1,0 +1,210 @@
+{
+  "variant": "repeat32",
+  "build": "build-63111463-overlap",
+  "passes": {
+    "1": {
+      "medians": {
+        "wall_ms": 11.3228874140625,
+        "transport_max_ms": 8.854140625,
+        "stream_max_ms": 8.998707968749999,
+        "difference_ms": 2.3204480390624997,
+        "compute_fraction": 0.7792482183291711,
+        "copy_fraction": 0.1516968615480326
+      },
+      "repetitions": [
+        {
+          "wall_ms": 11.3228874140625,
+          "transport_max_ms": 8.8571875,
+          "stream_max_ms": 9.002439375,
+          "difference_ms": 2.3204480390624997,
+          "compute_fraction": 0.7792482183291711,
+          "copy_fraction": 0.1516968615480326
+        },
+        {
+          "wall_ms": 11.3041479375,
+          "transport_max_ms": 8.8646875,
+          "stream_max_ms": 9.010305625,
+          "difference_ms": 2.293842312499999,
+          "compute_fraction": 0.7814782114797495,
+          "copy_fraction": 0.15155129007484294
+        },
+        {
+          "wall_ms": 11.331577390625,
+          "transport_max_ms": 8.854140625,
+          "stream_max_ms": 8.998707968749999,
+          "difference_ms": 2.3328694218750012,
+          "compute_fraction": 0.778490331345956,
+          "copy_fraction": 0.1513095761313449
+        },
+        {
+          "wall_ms": 11.280679015625,
+          "transport_max_ms": 8.84421875,
+          "stream_max_ms": 8.98707421875,
+          "difference_ms": 2.293604796875,
+          "compute_fraction": 0.7822816300797895,
+          "copy_fraction": 0.15218862386271723
+        },
+        {
+          "wall_ms": 11.3231076015625,
+          "transport_max_ms": 8.84671875,
+          "stream_max_ms": 8.990973359375001,
+          "difference_ms": 2.3321342421874984,
+          "compute_fraction": 0.7787983898989997,
+          "copy_fraction": 0.15186433198230068
+        }
+      ]
+    },
+    "5": {
+      "medians": {
+        "wall_ms": 9.4461558515625,
+        "transport_max_ms": 8.85734375,
+        "stream_max_ms": 8.999580828125,
+        "difference_ms": 0.4448125531249989,
+        "compute_fraction": 0.9344594752057201,
+        "copy_fraction": 0.18515451734170285
+      },
+      "repetitions": [
+        {
+          "wall_ms": 9.447299376562501,
+          "transport_max_ms": 8.863499999999998,
+          "stream_max_ms": 9.005155796874998,
+          "difference_ms": 0.44214357968750306,
+          "compute_fraction": 0.9343708607244219,
+          "copy_fraction": 0.18515451734170285
+        },
+        {
+          "wall_ms": 9.4519781890625,
+          "transport_max_ms": 8.857593750000001,
+          "stream_max_ms": 9.000248453125002,
+          "difference_ms": 0.4517297359374979,
+          "compute_fraction": 0.9342509424607403,
+          "copy_fraction": 0.1847707626717686
+        },
+        {
+          "wall_ms": 9.442233571875,
+          "transport_max_ms": 8.85734375,
+          "stream_max_ms": 8.999580828125,
+          "difference_ms": 0.44265274375000097,
+          "compute_fraction": 0.935145197138626,
+          "copy_fraction": 0.18517731918940367
+        },
+        {
+          "wall_ms": 9.4461558515625,
+          "transport_max_ms": 8.850890625,
+          "stream_max_ms": 8.992142796875001,
+          "difference_ms": 0.45401305468749875,
+          "compute_fraction": 0.9344604019305807,
+          "copy_fraction": 0.18514231933148925
+        },
+        {
+          "wall_ms": 9.443468975,
+          "transport_max_ms": 8.856234375,
+          "stream_max_ms": 8.998656421875001,
+          "difference_ms": 0.4448125531249989,
+          "compute_fraction": 0.9344594752057201,
+          "copy_fraction": 0.18544748574503575
+        }
+      ]
+    },
+    "20": {
+      "medians": {
+        "wall_ms": 9.109597393359376,
+        "transport_max_ms": 8.854671875000003,
+        "stream_max_ms": 8.997222160156253,
+        "difference_ms": 0.11137411601562519,
+        "compute_fraction": 0.9691446500764926,
+        "copy_fraction": 0.18697105849058443
+      },
+      "repetitions": [
+        {
+          "wall_ms": 9.105551086328125,
+          "transport_max_ms": 8.851921874999999,
+          "stream_max_ms": 8.994002062499998,
+          "difference_ms": 0.11154902382812715,
+          "compute_fraction": 0.9694331043295082,
+          "copy_fraction": 0.18860892298681267
+        },
+        {
+          "wall_ms": 9.109597393359376,
+          "transport_max_ms": 8.854671875000003,
+          "stream_max_ms": 8.997222160156253,
+          "difference_ms": 0.1123752332031227,
+          "compute_fraction": 0.9691446500764926,
+          "copy_fraction": 0.18801716152459177
+        },
+        {
+          "wall_ms": 9.111253071875,
+          "transport_max_ms": 8.8600546875,
+          "stream_max_ms": 9.002619226562501,
+          "difference_ms": 0.10863384531249842,
+          "compute_fraction": 0.9688502101180696,
+          "copy_fraction": 0.18658209428241232
+        },
+        {
+          "wall_ms": 9.107159721484376,
+          "transport_max_ms": 8.853652343750001,
+          "stream_max_ms": 8.99578560546875,
+          "difference_ms": 0.11137411601562519,
+          "compute_fraction": 0.9693326412925969,
+          "copy_fraction": 0.18697105849058443
+        },
+        {
+          "wall_ms": 9.11103421171875,
+          "transport_max_ms": 8.85845703125,
+          "stream_max_ms": 9.00087849609375,
+          "difference_ms": 0.11015571562499993,
+          "compute_fraction": 0.9689410095887054,
+          "copy_fraction": 0.18665427404225365
+        }
+      ]
+    }
+  },
+  "full_program": {
+    "0": {
+      "samples": 709,
+      "mean_utilization_pct": 33.07757404795487,
+      "peak_mib": 29907
+    },
+    "1": {
+      "samples": 709,
+      "mean_utilization_pct": 32.94499294781382,
+      "peak_mib": 29909
+    },
+    "2": {
+      "samples": 709,
+      "mean_utilization_pct": 32.84485190409027,
+      "peak_mib": 29897
+    },
+    "3": {
+      "samples": 709,
+      "mean_utilization_pct": 32.85049365303244,
+      "peak_mib": 29889
+    }
+  },
+  "compiler": {
+    "edge": {
+      "registers": 132,
+      "frame_bytes": 144,
+      "spill_write": 0,
+      "spill_read": 0
+    },
+    "direct": {
+      "registers": 112,
+      "frame_bytes": 144,
+      "spill_write": 0,
+      "spill_read": 0
+    },
+    "charged": {
+      "registers": 214,
+      "frame_bytes": 2128,
+      "spill_write": 0,
+      "spill_read": 0
+    },
+    "navigation": {
+      "registers": 80,
+      "frame_bytes": 48,
+      "spill_write": 0,
+      "spill_read": 0
+    }
+  }
+}

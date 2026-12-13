@@ -2,15 +2,15 @@
 
 ## Decision
 
-The engine has not qualified. Job 63109500 found no passes
-in the independent comparison with CPU Geant4. Four quantities
-failed individually and 62 were unresolved. No individual
-failure survived correction for testing the full family.
-Even the narrowest interval was too wide to establish 0.1%
-equivalence.
+The engine has not qualified. The independent test of the
+suspension repair in job 63112424 gave **zero passes, two
+individual failures and 64 unresolved quantities**. Neither
+failure survived the family-wise test. None of the intervals
+was narrow enough to establish 0.1% equivalence.
 
-In job 63109514, the event loop through DD4hep took
-**151.04 ms per event native** and **106.83 ms with Celeritas**.
+In job 63112483 the event loop through DD4hep took
+**155.60 ms per event native** and **84.67 ms with Celeritas**
+at 16 worker threads per GPU.
 Both engines used the same four A100s and the same 128 distinct
 golden ttbar PU0 events. [Their outputs differ](#event-output-and-celeritas).
 
@@ -25,9 +25,9 @@ files were excluded from the independent test.
 | :--- | :--- | ---: |
 | Workload | Failed. Only 24 of 38 comparisons were within 20%. | 63109490 |
 | Geometry and returns | Real ODD placement tree. Exits, re-entries, recoil and nuclear requests are explicit. | 63109490 |
-| Output | Matched 224,939,602 native contributions to the independent event files. | 63109500 |
-| Physics | Failed to qualify on 1,024 new pairs. None of the 66 quantities resolved inside the tolerance. | 63109500 |
-| Cost | Above the allowance even before decoding and resolving returns. | 63109545 |
+| Output | Matched 113,234,821 native contributions to the new event files. | 63112424 |
+| Physics | Failed to qualify on 512 new pairs after the suspension repair. | 63112424 |
+| Cost | Sustained delivery below target. End-to-end timing above Celeritas. | 63112440, 63112483 |
 
 The physics test uses the instrumented live service. The speed
 tests use separately compiled programs with different packet
@@ -48,6 +48,11 @@ four A100s over twenty passes. That is below the 9.3 ms line for
 the sustained clock alone. One pass took 11.415 ms per event.
 The five-pass median was 9.538 ms. None of these clocks includes
 host decoding or Geant4 continuation.
+
+Job 63112440 repeated the faster configuration on another
+allocation. The twenty-pass median was **9.110 ms per event**.
+The five-pass median was 9.446 ms. Every partition digest and
+record count matched job 63111467.
 
 The long trial repeats 128 distinct events with the same random
 streams. Preparing those inputs once took 44.051 ms outside
@@ -244,6 +249,10 @@ It also does not run the full DD4hep particle handler.
 
 ## Event output and Celeritas
 
+The [matched concurrency sweep](gpu_native_experiments.md#host-concurrency-result)
+with the repaired reader still favored Celeritas in job 63112483.
+The 32-thread case failed the concurrency check and is excluded.
+
 The live path returns step and birth records to the Geant4 tracking
 manager. Geant4 assigns track numbers, provides its sensitive
 detectors and handles re-entry. DD4hep establishes the truth links.
@@ -377,6 +386,32 @@ proposal and process selection. They do not establish equivalence
 of complete showers.
 
 ## Physics decision
+
+### Preserving particle eligibility across suspension
+
+Geant4 may suspend a particle before its first calorimeter hit.
+The earlier reader could clear its energy flag while deciding
+whether to keep the unfinished track. Job 63112053 preserved
+those flags through the final full-truth decision. It recovered
+8,857 records on development data. [The deposits stayed
+byte-identical](gpu_native_experiments.md#restoring-flags-at-suspension).
+
+Job 63112417 then ran 512 disjoint events with this bookkeeping.
+It took 481.81 ms per complete detector event. Job 63112424
+verified all deposits, windows and truth links and repeated
+the official paired test. The shift in truth count was −0.736%
+with a two-standard-error half-width of 1.251%. This different
+sample cannot isolate the effect of the repair.
+
+![All 66 quantities were too imprecise to pass. The two nominal failures were tracker hit counts in detector 4.](img/gpu_native_resume.svg)
+
+The two detector 4 shifts were +2.000% for simulated hits and
++2.111% for digitized hits in job 63112424. Both were individual
+failures. Neither remained a failure at the family-wise level.
+The [precision proposal](gpu_gate_precision.md) discusses how to
+study the problem while retaining the [unchanged gate](physics_gate.md).
+
+### Before the suspension repair
 
 Job 63109500 matched all 1,024 events in job 63109497 against the
 official CPU reference with the approved electron drop. Every

@@ -1,0 +1,458 @@
+{
+  "total": 28248,
+  "discarded": 15253,
+  "groups": {
+    "other Geant5": 3513,
+    "allocation": 1836,
+    "other Geant4": 7714,
+    "other or unresolved": 3302,
+    "native bridge": 6989,
+    "stack": 262,
+    "CUDA runtime and driver": 2043,
+    "host graph service": 187,
+    "other DD4hep": 1037,
+    "truth handling": 1252,
+    "output": 113
+  },
+  "owners": {
+    "other or unresolved": 12027,
+    "native bridge": 15348,
+    "stack": 104,
+    "host graph service": 200,
+    "truth handling": 569
+  },
+  "dsos": {
+    "libGeant5Bench.so": 10880,
+    "libtbbmalloc.so.2.14": 1655,
+    "libG4geometry.so": 5269,
+    "libc.so.6": 1200,
+    "libG4processes.so": 1233,
+    "libG4global.so": 73,
+    "libstdc++.so.6": 451,
+    "?": 402,
+    "libm.so.6": 171,
+    "libG4track.so": 352,
+    "libG4event.so": 326,
+    "libG4tracking.so": 276,
+    "libcuda.so.1": 2043,
+    "[vdso]": 358,
+    "libG5Transport.so": 187,
+    "libDDG4.so.1.32": 1637,
+    "libtbbmalloc_proxy.so.2.14": 148,
+    "libDDCore.so.1.32": 196,
+    "libCLHEP-2.4.7.2.so": 187,
+    "libDDG4Plugins.so.1.32": 258,
+    "libG4physicslists.so": 158,
+    "libG4particles.so": 138,
+    "ld-linux-x86-64.so.2": 119,
+    "libedm4hep.so": 169,
+    "libCling.so.6.38.00": 20,
+    "libRIO.so.6.38.00": 51,
+    "libz.so.1.3.1.zlib-ng": 248,
+    "libDDG4EDM4HEP.so.1.32": 30,
+    "libTree.so.6.38.00": 5,
+    "libCore.so.6.38.00": 8
+  },
+  "top": [
+    [
+      "libGeant5Bench.so shower::anonymous::play(shower::anonymous::Worker&, shower::anonymous::Pending, shower::anonymous::Worker::HistoryStart) [clone .isra.0]",
+      3400
+    ],
+    [
+      "libGeant5Bench.so std::_Rb_tree<std::vector<int, std::allocator<int> >, std::pair<std::vector<int, std::allocator<int> > const, int>, std::_Select1st<std::pair<std::vector<int, std::allocator<int> >",
+      2215
+    ],
+    [
+      "libcuda.so.1 [unknown]",
+      2043
+    ],
+    [
+      "libG4geometry.so G4VoxelNavigation::ComputeStep(CLHEP::Hep3Vector const&, CLHEP::Hep3Vector const&, double, double&, G4NavigationHistory&, bool&, CLHEP::Hep3Vector&, bool&, bool&, G4VPhysicalVolume",
+      1683
+    ],
+    [
+      "libGeant5Bench.so shower::anonymous::dispatch(shower::anonymous::Worker&, shower::anonymous::TrackTape&) [clone .constprop.0]",
+      1595
+    ],
+    [
+      "libG4geometry.so G4Navigator::LocateGlobalPointAndSetup(CLHEP::Hep3Vector const&, CLHEP::Hep3Vector const*, bool, bool)",
+      1101
+    ],
+    [
+      "libc.so.6 [unknown]",
+      944
+    ],
+    [
+      "libG4geometry.so G4TouchableHistory::GetVolume(int) const",
+      717
+    ],
+    [
+      "libtbbmalloc.so.2.14 rml::internal::internalPoolMalloc(rml::internal::MemoryPool*, unsigned long)",
+      590
+    ],
+    [
+      "libtbbmalloc.so.2.14 __TBB_malloc_safer_free",
+      493
+    ],
+    [
+      "libGeant5Bench.so shower::anonymous::particle(G4Track*, G4TouchableHistory const&, bool)",
+      450
+    ],
+    [
+      "? no frames",
+      402
+    ],
+    [
+      "[vdso] [unknown]",
+      358
+    ],
+    [
+      "libtbbmalloc.so.2.14 rml::internal::getBackRef(rml::internal::BackRefIdx)",
+      303
+    ],
+    [
+      "libDDG4.so.1.32 dd4hep::sim::Geant4ParticleHandler::begin(G4Track const*) [clone .cold]",
+      291
+    ],
+    [
+      "libDDG4.so.1.32 dd4hep::sim::Geant4ParticleHandler::TrackRecords::find(int) const [clone .part.0]",
+      265
+    ],
+    [
+      "libGeant5Bench.so dd4hep::sim::G5CaloTruthHandler::end(G4Track const*, dd4hep::sim::Geant4Particle&)",
+      251
+    ],
+    [
+      "libGeant5Bench.so shower::suspend(G4Track*)",
+      249
+    ],
+    [
+      "libG4geometry.so G4LogicalVolume::GetMaterial() const",
+      243
+    ],
+    [
+      "libGeant5Bench.so anonymous::accurateLoop(anonymous::Rk4&, G4IntegrationDriver<G4MagIntegratorStepper>*, anonymous::Path&, double*, double, double, double, double, bool&)",
+      233
+    ],
+    [
+      "libGeant5Bench.so int shower::findPath<shower::anonymous::Worker::placement(G4TouchableHistory const*) const::{lambda(std::vector<int, std::allocator<int> >&, int)#1}>(std::map<std::vector<int, std:",
+      219
+    ],
+    [
+      "libGeant5Bench.so dd4hep::sim::G5ReadoutAction::end(G4Event const*)",
+      215
+    ],
+    [
+      "libG4event.so G4EventManager::DoProcessing(G4Event*, std::vector<G4Track*, std::allocator<G4Track*> >*, bool)",
+      209
+    ],
+    [
+      "libDDG4Plugins.so.1.32 void dd4hep::sim::anonymous::handleCalorimeterHit<dd4hep::sim::Geant4FastSimHandler>(unsigned long, dd4hep::sim::Geant4HitData::MonteCarloContrib const&, dd4hep::sim::Geant4HitColl",
+      207
+    ],
+    [
+      "libDDG4.so.1.32 dd4hep::sim::Geant4VolumeManager::volumeID(G4TouchableHistory const*) const",
+      204
+    ],
+    [
+      "libGeant5Bench.so shower::anonymous::consume(shower::anonymous::Worker&, G4Track*)",
+      192
+    ],
+    [
+      "libG4processes.so G4UrbanMscModel::SampleCosineTheta(double, double)",
+      181
+    ],
+    [
+      "libm.so.6 [unknown]",
+      155
+    ],
+    [
+      "libGeant5Bench.so shower::anonymous::Worker::process(G4ParticleDefinition*, int)",
+      151
+    ],
+    [
+      "libz.so.1.3.1.zlib-ng deflate_quick",
+      148
+    ],
+    [
+      "libG5Transport.so std::vector<odd::Packet, std::allocator<odd::Packet> >::_M_default_append(unsigned long)",
+      142
+    ],
+    [
+      "libstdc++.so.6 std::_Rb_tree_increment(std::_Rb_tree_node_base*)",
+      142
+    ],
+    [
+      "libGeant5Bench.so shower::anonymous::Worker::add(std::vector<G4Track*, std::allocator<G4Track*> >&, G4Track&, shower::Secondary const&, G4ReferenceCountedHandle<G4TouchableHistory> const&)",
+      134
+    ],
+    [
+      "libGeant5Bench.so anonymous::G5ElectronManager::HandOverOneTrack(G4Track*)",
+      131
+    ],
+    [
+      "libDDG4.so.1.32 dd4hep::sim::Geant4UserSteppingAction::UserSteppingAction(G4Step const*)",
+      127
+    ],
+    [
+      "libG4processes.so G4UrbanFluctuation::SampleGlandz(CLHEP::HepRandomEngine*, G4Material const*, double)",
+      118
+    ],
+    [
+      "ld-linux-x86-64.so.2 __tls_get_addr",
+      116
+    ],
+    [
+      "libDDG4.so.1.32 dd4hep::sim::Geant4ParticleHandler::end(G4Track const*)",
+      114
+    ],
+    [
+      "libG4track.so G4Step::G4Step()",
+      113
+    ],
+    [
+      "libGeant5Bench.so int shower::findPath<shower::enter(std::map<std::vector<int, std::allocator<int> >, int, std::less<std::vector<int, std::allocator<int> > >, std::allocator<std::pair<std::vector<in",
+      111
+    ],
+    [
+      "libc.so.6 pthread_getspecific",
+      107
+    ],
+    [
+      "libG4geometry.so G4PolyhedraSide::Intersect(CLHEP::Hep3Vector const&, CLHEP::Hep3Vector const&, bool, double, double&, double&, CLHEP::Hep3Vector&, bool&)",
+      107
+    ],
+    [
+      "libG4physicslists.so G4GammaGeneralProcess::TotalCrossSectionPerVolume()",
+      104
+    ],
+    [
+      "libG4tracking.so G4SteppingManager::SetInitialStep(G4Track*)",
+      103
+    ],
+    [
+      "libGeant5Bench.so shower::accept(G4Track*)",
+      92
+    ],
+    [
+      "libGeant5Bench.so dd4hep::sim::G5WindowStepAction::unfinished(G4Step const*)",
+      91
+    ],
+    [
+      "libG4tracking.so G4SteppingManager::Stepping()",
+      90
+    ],
+    [
+      "libGeant5Bench.so std::_Hashtable<int, std::pair<int const, unsigned long>, std::allocator<std::pair<int const, unsigned long> >, std::__detail::_Select1st, std::equal_to<int>, std::hash<int>, std::",
+      88
+    ],
+    [
+      "libGeant5Bench.so void std::__introsort_loop<__gnu_cxx::__normal_iterator<shower::Contribution*, std::vector<shower::Contribution, std::allocator<shower::Contribution> > >, long, __gnu_cxx::__ops::_",
+      88
+    ],
+    [
+      "libDDG4.so.1.32 dd4hep::sim::Geant4ParticleMap::particleID(int, bool) const",
+      86
+    ],
+    [
+      "libz.so.1.3.1.zlib-ng quick_insert_string",
+      82
+    ],
+    [
+      "libtbbmalloc.so.2.14 rml::internal::Block::adjustPositionInBin(rml::internal::Bin*)",
+      80
+    ],
+    [
+      "libGeant5Bench.so dd4hep::sim::G5WindowStepAction::operator()(G4Step const*, G4SteppingManager*)",
+      78
+    ],
+    [
+      "libtbbmalloc.so.2.14 scalable_malloc",
+      75
+    ],
+    [
+      "libG4processes.so G4UrbanMscModel::ComputeTruePathLengthLimit(G4Track const&, double&)",
+      75
+    ],
+    [
+      "libG4geometry.so G4Navigator::ResetHierarchyAndLocate(CLHEP::Hep3Vector const&, CLHEP::Hep3Vector const&, G4TouchableHistory const&)",
+      73
+    ],
+    [
+      "libtbbmalloc_proxy.so.2.14 operator delete(void*)",
+      71
+    ],
+    [
+      "libG4geometry.so G4TouchableHistory::G4TouchableHistory(G4NavigationHistory const&)",
+      70
+    ],
+    [
+      "libGeant5Bench.so shower::completedBeforeNavigation(G4Track*)",
+      70
+    ],
+    [
+      "libG4processes.so G4VEnergyLossProcess::AlongStepDoIt(G4Track const&, G4Step const&)",
+      69
+    ],
+    [
+      "libGeant5Bench.so anonymous::constantChord(anonymous::Rk4&, G4IntegrationDriver<G4MagIntegratorStepper>*, G4FieldTrack&, double, double, double, double, double&, double&) [clone .constprop.0]",
+      69
+    ],
+    [
+      "libGeant5Bench.so anonymous::G5SlabWalkManager::HandOverOneTrack(G4Track*)",
+      69
+    ],
+    [
+      "libDDG4.so.1.32 dd4hep::sim::Geant4UserStackingAction::ClassifyNewTrack(G4Track const*)",
+      66
+    ],
+    [
+      "libG4geometry.so G4VCSGfaceted::Inside(CLHEP::Hep3Vector const&) const",
+      64
+    ],
+    [
+      "libG4track.so G4StepPoint::operator=(G4StepPoint const&)",
+      63
+    ],
+    [
+      "libstdc++.so.6 std::_Rb_tree_insert_and_rebalance(bool, std::_Rb_tree_node_base*, std::_Rb_tree_node_base*, std::_Rb_tree_node_base&)",
+      62
+    ],
+    [
+      "libG4processes.so G4Transportation::AlongStepGetPhysicalInteractionLength(G4Track const&, double, double, double&, G4GPILSelection*)",
+      60
+    ],
+    [
+      "libG4processes.so G4VEnergyLossProcess::AlongStepGetPhysicalInteractionLength(G4Track const&, double, double, double&, G4GPILSelection*)",
+      60
+    ],
+    [
+      "libGeant5Bench.so dd4hep::sim::G5EmSettingsStackAction::classifyNewTrack(G4StackManager*, G4Track const*)",
+      57
+    ],
+    [
+      "libG4geometry.so G4LogicalVolume::GetSensitiveDetector() const",
+      54
+    ],
+    [
+      "libG4geometry.so G4VCSGfaceted::DistanceTo(CLHEP::Hep3Vector const&, bool) const",
+      54
+    ],
+    [
+      "libG4geometry.so G4TouchableHistory::GetReplicaNumber(int) const",
+      53
+    ],
+    [
+      "libG4processes.so G4Transportation::PostStepDoIt(G4Track const&, G4Step const&)",
+      52
+    ],
+    [
+      "libG4processes.so G4UrbanMscModel::SampleScattering(CLHEP::Hep3Vector const&, double)",
+      52
+    ],
+    [
+      "libG4geometry.so G4LogicalVolume::GetMaterialCutsCouple() const",
+      52
+    ],
+    [
+      "libDDCore.so.1.32 dd4hep::detail::hash64(void const*, unsigned long)",
+      52
+    ],
+    [
+      "libG4global.so G4AllocatorPool::Grow()",
+      50
+    ],
+    [
+      "libG4track.so G4Track::G4Track(G4DynamicParticle*, double, CLHEP::Hep3Vector const&)",
+      50
+    ],
+    [
+      "libG4processes.so G4VEnergyLossProcess::ComputeLambdaForScaledEnergy(double, G4Track const&)",
+      49
+    ],
+    [
+      "libG4geometry.so G4Tubs::Inside(CLHEP::Hep3Vector const&) const",
+      49
+    ],
+    [
+      "libG4tracking.so G4SteppingManager::Stepping() [clone .cold]",
+      49
+    ],
+    [
+      "libG4geometry.so G4Navigator::ComputeStep(CLHEP::Hep3Vector const&, CLHEP::Hep3Vector const&, double, double&)",
+      48
+    ],
+    [
+      "libc.so.6 clock_gettime",
+      47
+    ],
+    [
+      "libc.so.6 pthread_mutex_lock",
+      46
+    ],
+    [
+      "libstdc++.so.6 __cxxabiv1::__vmi_class_type_info::__do_dyncast(long, __cxxabiv1::__class_type_info::__sub_kind, __cxxabiv1::__class_type_info const*, void const*, __cxxabiv1::__class_type_info co",
+      46
+    ],
+    [
+      "libGeant5Bench.so dd4hep::sim::G5CaloTruthHandler::step(G4Step const*, G4SteppingManager*, dd4hep::sim::Geant4Particle&)",
+      45
+    ],
+    [
+      "libG4geometry.so G4VoxelSafety::SafetyForVoxelHeader(G4SmartVoxelHeader const*, CLHEP::Hep3Vector const&, double, G4VPhysicalVolume const&, double, double)",
+      45
+    ],
+    [
+      "libG4geometry.so G4NormalNavigation::ComputeStep(CLHEP::Hep3Vector const&, CLHEP::Hep3Vector const&, double, double&, G4NavigationHistory&, bool&, CLHEP::Hep3Vector&, bool&, bool&, G4VPhysicalVolum",
+      45
+    ],
+    [
+      "libG4processes.so G4VEnergyLossProcess::PostStepGetPhysicalInteractionLength(G4Track const&, double, G4ForceCondition*)",
+      44
+    ],
+    [
+      "libG4geometry.so G4PolyhedraSide::DistanceAway(CLHEP::Hep3Vector const&, G4PolyhedraSide::sG4PolyhedraSideVec const&, double*)",
+      43
+    ],
+    [
+      "libDDG4.so.1.32 std::_Rb_tree<dd4hep::Handle<dd4hep::NamedObject>, dd4hep::Handle<dd4hep::NamedObject>, std::_Identity<dd4hep::Handle<dd4hep::NamedObject> >, std::less<dd4hep::Handle<dd4hep::Named",
+      42
+    ],
+    [
+      "libG4geometry.so G4Tubs::DistanceToOut(CLHEP::Hep3Vector const&, CLHEP::Hep3Vector const&, bool, bool*, CLHEP::Hep3Vector*) const",
+      41
+    ],
+    [
+      "libtbbmalloc_proxy.so.2.14 operator new(unsigned long)",
+      41
+    ],
+    [
+      "libG4processes.so G4UrbanMscModel::ComputeGeomPathLength(double)",
+      41
+    ],
+    [
+      "libG4processes.so G4Transportation::AlongStepDoIt(G4Track const&, G4Step const&)",
+      40
+    ],
+    [
+      "libGeant5Bench.so shower::drain()",
+      39
+    ],
+    [
+      "libCLHEP-2.4.7.2.so CLHEP::MixMaxRng::flatArray(int, double*)",
+      39
+    ],
+    [
+      "libG4geometry.so G4PropagatorInField::ComputeStep(G4FieldTrack&, double, double&, G4VPhysicalVolume*, bool) [clone .cold]",
+      39
+    ],
+    [
+      "libG5Transport.so std::vector<odd::Birth, std::allocator<odd::Birth> >::_M_default_append(unsigned long)",
+      38
+    ],
+    [
+      "libG4track.so G4Track::~G4Track()",
+      38
+    ]
+  ]
+}
