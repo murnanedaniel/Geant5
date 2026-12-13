@@ -6,9 +6,11 @@ The engine did not qualify. The control arm of job 63122107 delivered
 1,024 distinct events at **9.286 ms per event on four A100s**.
 All five trials were under 9.3 ms. This was the only
 single-pass success in the [five-allocation panel](#how-often-did-delivery-reach-93-ms).
-Three other allocations of the same binary were slower. The clock ends at host
-receipt, before decoding, Geant4 continuation and DD4hep
-output.
+Three other allocations of the same binary were slower.
+The [longest delivery test](#one-pass-over-four-complete-files)
+in job 63124925 took **9.497 ms per event**. The clock
+ends at host receipt, before decoding, Geant4 continuation
+and DD4hep output.
 
 Job 63123874 processed [5,120 complete golden events](#four-complete-generator-files).
 Regional Celeritas led **96.98 to 104.18 ms per event**
@@ -292,6 +294,45 @@ but avoids draining the device pipeline between passes.
 It uses the same physics inputs and random streams again.
 These repeated measurements cover only five allocations.
 They cannot predict the success rate on future hardware.
+
+### One pass over four complete files
+
+Job 63124925 used the same four generator files as the
+full DD4hep comparison in job 63123874. It started from
+the [recorded calorimeter inputs](gpu_native_experiments.md#input-and-grouping-checks-for-the-long-delivery-pass).
+It processed all 5,120 distinct events once per trial
+with one final drain. This separate build and allocation
+are outside the repeated 1,024-event panel.
+
+| Job 63124925, four 80 GB A100s | Value |
+| :--- | ---: |
+| Fresh node ms/event, median | **9.497** |
+| Minimum to maximum over five trials | 9.4943 to 9.4998 |
+| Longest group latency, ms | 1,253.25 |
+| Pinned host GB | 126.11 |
+| Untimed preparation and preflight, seconds | 3,062.69 |
+| Input roots | 214,806,711 |
+| Returned records | 90,993,373 |
+| Hit contributions | 1,074,123,561 |
+| Cells | 123,048,628 |
+
+All [five measured passes](https://github.com/murnanedaniel/Geant5/blob/b1712b9a12216aaa98e2a175f4ef3745d321c07b/results/gpu-native-2026-12-13/63124925/rates.csv)
+missed the cost target. Each pass recomputed the grouping
+from the raw inputs. All [200 groups](https://github.com/murnanedaniel/Geant5/blob/b1712b9a12216aaa98e2a175f4ef3745d321c07b/results/gpu-native-2026-12-13/63124925/log)
+passed the input, photon flight, ancestry and column checks.
+Per-group counts and hit digests stayed constant across
+the warmup and five trials.
+
+The [common prefix](https://github.com/murnanedaniel/Geant5/blob/b1712b9a12216aaa98e2a175f4ef3745d321c07b/results/gpu-native-2026-12-13/63124925/common-prefix.json)
+had the same event inputs, incident energies and aggregate
+counts of track ends, returns, births, hits and cells as
+job 63120471. All 40 group memberships changed because
+the smaller final groups now occur only at the end of
+the complete pass. The order-dependent digests cannot
+be compared across those groupings. A standalone return
+ends the timed work for that track. The live reader can
+continue tracks and admit them again, so its output
+counts have a different scope.
 
 ### The same refill binary on four allocations
 
@@ -1010,6 +1051,18 @@ random stream may reduce the variance, but this requires measurement
 on a new sample. The [newer test](gpu_native_experiments.md#independent-decision-after-the-late-positron-fix)
 excluded the files used to diagnose both the stacking failure and
 the lost positron rest mass.
+
+## Allocation record
+
+The [Slurm accounting](https://github.com/murnanedaniel/Geant5/blob/36d086029383ef2160424b190d3f71b8339ad1cc/results/gpu-native-2026-12-13/accounting.csv)
+through job 63124925 covers 610 requests, including
+failed and cancelled work. Total use was 53.5625 node-hours
+against the cap of 60. Phase 3 used 47.6753 hours in
+addition to 5.8872 already charged. All requests ended
+before the hold at 55 hours. The [chronology](https://github.com/murnanedaniel/Geant5/blob/36d086029383ef2160424b190d3f71b8339ad1cc/results/gpu-native-2026-12-13/chronology.csv)
+checks author and committer times against Slurm submission
+for each listed prediction. A blank start denotes a request
+that never started.
 
 ## Reproduction
 

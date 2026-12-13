@@ -21,6 +21,9 @@ of the corrected physics.
   lists the changes that failed correctness or did not improve cost.
 - [Calorimeter inputs](long.csv) compare Celeritas and native
   transport on 512 events through DD4hep.
+- [All 5,120 distinct events](63124925/common-prefix.json) include
+  a cross-check of common input counts. The [timings](63124925/rates.csv)
+  are for the full single-pass configuration.
 - [Target panel](target-panel.csv) counts distinct allocations
   for the two repeated 1,024-event executables. Job 63121287
   ran both programs on the same node.
@@ -100,6 +103,7 @@ The projections assume unchanged paired variance and zero true shift.
 
 ## Provenance
 
+[Accounting](accounting.csv) gives the final charge per request.
 [Chronology](chronology.csv) links each recorded prediction to its
 Git revision and Slurm times in UTC. The [earlier schedules](variants.csv)
 and [continuous schedules](continuous.csv) record design lineage.

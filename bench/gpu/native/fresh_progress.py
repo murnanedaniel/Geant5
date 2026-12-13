@@ -24,6 +24,7 @@ TRIALS = (
     ('63122107-sparse', 80, 'Sparse photon grid', 'base'),
     (63124162, 80, 'Finer charged grouping', 'base'),
     (63124729, 80, 'Compact photons', 'base'),
+    (63124925, 80, 'Full files, one drain', 'base'),
 )
 
 

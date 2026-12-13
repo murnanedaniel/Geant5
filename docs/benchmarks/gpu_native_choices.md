@@ -100,6 +100,10 @@ retains the rejected mutations and their parents. In job
 for its parent. That small within-job gain did not beat
 the earlier schedule in job 63119371.
 
+The [full-length retry](gpu_native.md#one-pass-over-four-complete-files)
+in job 63124925 used one final drain for 5,120 events.
+It reached 9.497 ms, missing the target in all five trials.
+
 ## Geant4 continuation and event output
 
 [Host variant records](https://github.com/murnanedaniel/Geant5/blob/2e96e13759d288c998de6685e0f9c44448882fab/results/gpu-native-2026-12-13/host-controls.csv)
