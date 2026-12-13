@@ -16,7 +16,7 @@ cd "$A/native"
 python3 -B bench/gpu/native/require_angle.py "$A" 63107284
 O=$A/p3-scale-$SLURM_JOB_ID
 mkdir "$O"
-[[ $1 =~ ^[0-9]+$ && $2 == 63123812 ]]
+[[ $1 =~ ^[0-9]+$ && $2 == 63123871 ]]
 B=$A/p3-golden-$2
 (cd "$B" && sha256sum -c hashes.sha256)
 (cd "$A/geo-63109035" && sha256sum -c range.sha256)
