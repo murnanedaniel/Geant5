@@ -1379,3 +1379,69 @@ Compare the full interval and publish counts by worker. I
 expect the native route to take above 250 ms per event and
 remain slower than Celeritas. This timing has the same
 physics coverage limitations as the smaller comparison.
+
+### Synchronized repeat with corrected output paths
+
+Job 63107445 repeated the node measurements on four 40 GB A100s.
+All 56 preflight checks matched across the two runs. Each card
+reported at most 10.01 GB allocated before the calculation.
+The larger threshold alone did not bring the full delivery interval
+inside the allowance.
+
+| Job 63107445 | Hits | One A100, ms/event | Four A100s, ms/event | Speedup |
+| :--- | :--- | ---: | ---: | ---: |
+| 262,144 | On | 36.10 | 10.14 | 3.56 |
+| 262,144 | Off | 34.88 | 9.60 | 3.63 |
+| 524,288 | On | 36.01 | 10.12 | 3.56 |
+| 524,288 | Off | 34.85 | 9.60 | 3.63 |
+
+The reported medians include every input and return record and
+the final download. The five measured four-device intervals with
+scoring at the larger threshold ranged from 10.10 to 10.13 ms
+per event in job 63107445. No Geant4 processing of the returned
+records is included.
+
+### Direct hit and workload results
+
+Job 63107348 used the readout build of job 63107208, with all
+callbacks enabled for the workload counters. Job 63107353 used
+the same development events as Geant4 profile 63091925. The
+G4 tracking stack, callbacks and process shares include the work
+that remained on the host. Device draws count the sampled flights.
+A deferred photon can appear in several device populations. Those
+counts are neither steps nor the host's urgent stack.
+
+| Job 63107353, mean per event | Geant4 | Native | Difference (%) | Two standard errors (%) |
+| :--- | ---: | ---: | ---: | ---: |
+| Charged steps | 2,685,612 | 2,719,516 | +1.262 | 1.428 |
+| Photon callbacks | 1,303,710 | 988,226 | −24.199 | 1.908 |
+| Walked planes | 4,858,818 | 5,248,926 | +8.029 | 2.709 |
+| Photon callbacks plus planes | 6,162,528 | 6,237,152 | +1.211 | 1.734 |
+| Sensitive deposits | 223,057 | 226,376 | +1.488 | 1.847 |
+| Visible energy (MeV) | 17,960 | 18,159 | +1.109 | 1.245 |
+| Total deposited energy (MeV) | 776,850 | 782,561 | +0.735 | 1.083 |
+| Recorded secondaries | 1,335,752 | 823,413 | −38.356 | 0.788 |
+| Secondaries before the electron drop | 1,335,752 | 1,341,995 | +0.467 | 1.113 |
+
+Only 24 of 38 comparisons were within 20% in job 63107353.
+All ten live-stack checkpoints failed. So did the photon callback
+count, transportation share, photon draws per callback and recorded
+secondary count. Combining a flight across several planes reduces
+the number of photon callbacks. The device removes electrons before
+the host stepping action, whereas Geant4 counts them before stacking.
+Including those electrons reconciles the count. The original
+workload decision still fails.
+
+Job 63107348 formed 63,750 GPU waves with at most 137,158 queued
+tracks. The largest local energy residual was 2.91e-11 MeV.
+There were 820,353 fallbacks, 2,158,738 exits and 1,768,640
+re-entries. No interrupted photon flight was observed.
+
+The direct check matched each GPU hit to one step before the host
+assigned its final track identity. Job 63107353 found all 28,196,743
+contributions in the EDM4hep files of 128 distinct events. The time
+window, cell sums and link checks passed on all stored copies. The
+serial files contained a second copy of each event. The readback
+first checked the copies by collection and counted each event once.
+The manifest `63107353/large.sha256` under the results directory
+has SHA256 `9fa25356485c01bacc2508677f354c51c03fa7e5ad61f7fb999229aec8b4e1bf`.

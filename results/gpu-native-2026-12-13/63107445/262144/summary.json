@@ -1,0 +1,94 @@
+{
+  "1-gpu-off": {
+    "median_ms": 34.8833828594,
+    "min_ms": 34.8049682656,
+    "max_ms": 34.9243517812,
+    "stage_mean_ms": {
+      "upload": 0.37869465625,
+      "compute": 32.281309375,
+      "sort": 0.0021109,
+      "download": 2.2176121875
+    }
+  },
+  "1-gpu-on": {
+    "median_ms": 36.0978805156,
+    "min_ms": 36.0273370938,
+    "max_ms": 36.1448066094,
+    "stage_mean_ms": {
+      "upload": 0.37829509375,
+      "compute": 32.443409375,
+      "sort": 0.37111865624999996,
+      "download": 2.8934784375000002
+    }
+  },
+  "4-gpu-off": {
+    "median_ms": 9.604548875,
+    "min_ms": 9.59506675,
+    "max_ms": 9.62249348437,
+    "stage_mean_ms": {
+      "upload": 0.204049921875,
+      "compute": 8.0966609375,
+      "sort": 0.0566043796875,
+      "download": 1.16715515625
+    }
+  },
+  "4-gpu-on": {
+    "median_ms": 10.1407440156,
+    "min_ms": 10.1322780781,
+    "max_ms": 10.1577482031,
+    "stage_mean_ms": {
+      "upload": 0.20386484375,
+      "compute": 8.1294078125,
+      "sort": 0.1451182734375,
+      "download": 1.58978703125
+    }
+  },
+  "scaling_on": 3.559687579142998,
+  "scaling_off": 3.631964740186717,
+  "counts": {
+    "0": {
+      "charged": 30319100,
+      "photon": 9983606,
+      "planes": 61797884,
+      "ends": 9057058,
+      "returns": 214542,
+      "waves": 313,
+      "peak": 730225,
+      "contributions": 2586534,
+      "cells": 312995
+    },
+    "1": {
+      "charged": 30259106,
+      "photon": 9966075,
+      "planes": 61671093,
+      "ends": 9043568,
+      "returns": 213852,
+      "waves": 327,
+      "peak": 729902,
+      "contributions": 2590880,
+      "cells": 312773
+    },
+    "2": {
+      "charged": 30289023,
+      "photon": 9971940,
+      "planes": 61594616,
+      "ends": 9043657,
+      "returns": 218904,
+      "waves": 323,
+      "peak": 730366,
+      "contributions": 2589375,
+      "cells": 312667
+    },
+    "3": {
+      "charged": 30326832,
+      "photon": 9983176,
+      "planes": 61743930,
+      "ends": 9060930,
+      "returns": 213770,
+      "waves": 320,
+      "peak": 729487,
+      "contributions": 2590496,
+      "cells": 311815
+    }
+  }
+}
