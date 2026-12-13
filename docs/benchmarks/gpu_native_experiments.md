@@ -1445,3 +1445,30 @@ serial files contained a second copy of each event. The readback
 first checked the copies by collection and counted each event once.
 The manifest `63107353/large.sha256` under the results directory
 has SHA256 `9fa25356485c01bacc2508677f354c51c03fa7e5ad61f7fb999229aec8b4e1bf`.
+
+## Matched Celeritas test with the corrected photon model
+
+Job 63107414 used the same four 40 GB A100s, Geant4 installation,
+DD4hep seeding patch, event order and repeated bank for all six
+layouts. The clock spans the earliest event begin and the last
+end, including the initial events. Every simulation ran 24 events
+per process, totaling 96 assignments across four processes. With
+sixteen workers per card each thread processed only one or two
+events. These are short event-loop measurements.
+
+| Job 63107414 | CPU workers per card | ms/event on four A100s |
+| :--- | ---: | ---: |
+| Native, dedicated workspace | 1 | 858.34 |
+| Native, dedicated workspaces | 4 | 270.29 |
+| Native, shared workspaces | 4 | 260.24 |
+| Celeritas | 4 | 98.52 |
+| Native, shared workspaces | 16 | 126.36 |
+| Celeritas | 16 | 84.55 |
+
+Celeritas was faster at both matched worker counts. The high
+concurrency native run used four independent CUDA workspaces in
+each process. Its CPU workers retained their own downloaded
+records while the next bank ran. Native times include writing
+the extra contribution files for verification. Celeritas used its
+standard physics coverage, as in job 63104018. Neither the bank
+nor the comparison establishes downstream physics acceptance.
