@@ -37,19 +37,28 @@ void independent(Pipe& gpu,int count,int score,int rep,std::ostream& f) {
 #else
   const int total=2*count;
 #endif
+#ifdef G5_CONSUMER
+  bool early=std::getenv("G5_READ_EARLY")!=nullptr;
+#else
+  constexpr bool early=false;
+#endif
   for (int t=0;t<total;++t) {
     int j=t%2;
-    if (t>=2) consumeSlot(gpu,j,score,t-2,count,rep,f);
+    if (!early && t>=2) consumeSlot(gpu,j,score,t-2,count,rep,f);
     gpu.issue(j,j,score,true);
     if (t) {
       check(cudaStreamWaitEvent(gpu.dma,gpu.transfers[j]->time.e[1],0));
       gpu.transfer(1-j);
+      // The other graph is running. Finish the preceding download
+      // and its checks here, before that slot can be submitted again.
+      if (early) consumeSlot(gpu,1-j,score,t-1,count,rep,f);
     }
     gpu.scoreBank(j);
     gpu.snapshot(j,score);
   }
   gpu.transfer((total-1)&1);
-  for (int t=std::max(0,total-2);t<total;++t) consumeSlot(gpu,t&1,score,t,count,rep,f);
+  int first=early ? total-1 : std::max(0,total-2);
+  for (int t=first;t<total;++t) consumeSlot(gpu,t&1,score,t,count,rep,f);
 }
 void runPipe(fs::path root,fs::path input,fs::path atoms) {
 #ifdef G5_RAW

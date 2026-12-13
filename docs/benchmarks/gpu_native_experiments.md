@@ -2155,3 +2155,22 @@ already include contention with earlier downloads. Neither number
 bounds another implementation. I expect transport alone on the
 busiest card to exceed 9 ms per event on the plain control. Also
 record registers, spill traffic, full-program GPU use and peak memory.
+
+### Reading a completed bank during the next graph
+
+Job 63108936, prior range control, spent 9.82 ms per event in
+transport on the busiest card over five passes. The largest
+per-card sum including upload and sort was 10.08 ms. The wall
+clock exceeded that sum by a median of 1.01 ms per event.
+Moving the check of a downloaded slot to the interval when the
+other slot is computing should hide part of that difference.
+
+Keep the event marking completion of the entire copy. Check the
+hit hash and all cell sums before recycling a slot as before.
+Start those checks immediately after submitting the copy, while
+the graph for the next bank is running. I expect at least 0.3 ms
+per event saved on the five-pass clock compared with the same
+binary using the original schedule. Test both graph branch
+policies on top of this arrangement. Keep the final download,
+validation and drain inside the clock. Use the official range
+and the same preflight and record checks as before.

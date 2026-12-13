@@ -23,6 +23,10 @@ def measure(directory,build):
             staged[k].append(milliseconds/(4*128*float(g['ms_per_event'])))
     result={'fraction_of_four_gpu_time':{k:statistics.mean(v) for k,v in staged.items()}}
     assert len(staged['compute'])==5
+    return dict(result,**hardware(directory,build))
+
+def hardware(directory,build):
+    result={}
     samples=defaultdict(list)
     with (directory/'gpu.csv').open() as f:
         for time,rank,active,memory in csv.reader(f):
