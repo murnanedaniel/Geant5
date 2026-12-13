@@ -178,3 +178,36 @@ matches need not imply missing particles. The common generator
 event and run seed alone did little to preserve individual
 tracker records. These data cannot locate the first different
 draw or show whether coupling just the primaries would suffice.
+
+## Blind primary draw test
+
+Job 63114771 found very little ordered tracker agreement.
+Measure the effect of assigning shared uniforms to primary
+tracks on the CPU before trying the method in the hybrid
+engine. This is a development test of precision. The reference
+and the gate remain frozen.
+
+Use the first 32 events of run 1032 in job 63112873. Wrap
+the current CLHEP random engine only during the first tracking
+turn of each primary. Forward scalar and vector calls directly
+to that engine. Store a fixed rectangle of doubles for each
+event. Address each value by the original primary track ID
+and the draw index within that turn. Select the address
+before inspecting the draw. Give each primary 4,096 positions.
+Fill unused positions independently. The file has the same
+size regardless of the history and carries no length, particle,
+hit, boundary or end marker. Reject duplicate rows or a changed
+engine. Require all 37 collections to match job 63112873
+bitwise before a second simulation can use any file.
+
+Compare two fresh CPU runs with seed 12791 to the original
+seed 1032. One runs independently. One uses the common uniforms
+at those addresses and the independent stream for the rest.
+Neither receives a reference decision. Compare exact tracker
+hit fields without link indices and the standard deviation of
+paired counts. Expect at least a quarter of stock tracker hits
+to match with shared primaries and a reduction of less than
+a factor of two in the paired standard deviation. A change in
+variance here does not establish precision for reconstructed
+tracks, prove independence of every draw or authorize this
+method for a gate. Include storage and CPU work in the cost.
