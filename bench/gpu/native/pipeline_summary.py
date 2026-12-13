@@ -21,6 +21,9 @@ def summarize(directory):
     groups=rows(directory/'groups.csv')
     banks=rows(directory/'banks.csv')
     cases=[(4,1,0),(4,1,1),(4,0,1),(1,1,1),(1,0,1)]
+    timed='concurrent_ms' in banks[0]
+    if timed:
+        cases=cases[:3]
     expected={c+(r,) for c in cases for r in range(-1,5)}
     assert {key(r) for r in groups}==expected and len(groups)==len(expected)
     assert len(banks)==len(expected)*20
@@ -57,7 +60,11 @@ def summarize(directory):
         label=f'{width}-gpu-{"hits" if hits else "off"}-{"overlap" if both else "serial"}'
         results[label]=dict(median_ms=statistics.median(warmed),min_ms=min(warmed),max_ms=max(warmed),
                             median_latency_ms=statistics.median(latencies),max_latency_ms=max(latencies))
-    for label in ('hits','off'):
+    if timed:
+        for flag in [0,1]:
+            selected=[r for r in banks if int(r['hits'])==1 and int(r['overlap'])==flag and int(r['bank'])>0 and int(r['rep'])>=0]
+            results['timing_'+str(flag)]={k:statistics.median(float(r[k]) for r in selected) for k in ('concurrent_ms','upload','compute','copy')}
+    for label in (() if timed else ('hits','off')):
         results[label+'_speedup']=results['1-gpu-'+label+'-overlap']['median_ms']/results['4-gpu-'+label+'-overlap']['median_ms']
     for i in range(4):
         counters[i].update(score[i])

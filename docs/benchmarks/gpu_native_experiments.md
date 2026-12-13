@@ -1628,3 +1628,23 @@ bank and development checks first. Keep the exact production
 files, Geant4 seeds, Philox keys and reference selection committed
 in `81fcc418`. Sort the output by the generator file order and
 check every collection before and after sorting.
+
+## Event grouping with complete ancestry
+
+Job 63107708 reduced the time with complete output on the larger
+sample from 18.58 to 16.41 ms per event by changing the submission
+order. This still left time idle at barriers between different
+amounts of work on each GPU. Try two groups of sixteen distinct
+events on each GPU. Test the original order and balance the
+groups using only the incident energies. Order events by decreasing
+incident energy and give each event to the non-full group with
+least energy so far. Keep event keys unchanged. This affects
+scheduling alone.
+
+I predict that the least costly grouping will take less than 15 ms
+per event through delivery with all birth records. State the cost
+to form the groups separately. Use the same 128 events, five
+warm passes, memory limit and ancestry checks as job 63107511.
+Check the counts and per-event contributions across the two
+groupings and compare every record against the control for its
+own partition. A difference in the shower disqualifies a schedule.
