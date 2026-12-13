@@ -48,6 +48,10 @@ struct Buffer {
 };
 struct Pipe : Runner {
   cudaStream_t dma;
+#ifdef G5_MAPPED_TAIL
+  cudaGraphExec_t direct{};
+  int directPart=-1;
+#endif
   Buffer buffer[2];
   std::unique_ptr<Download> transfers[depth];
   using Runner::Runner;
@@ -109,8 +113,15 @@ struct Pipe : Runner {
       x->born=std::make_unique<Pinned<Origin>>(e+r);
 #ifdef G5_WIRE
       if (d.wire.birth) {
+#ifdef G5_MAPPED_TAIL
+        // The kernel has the original absolute slot bounds. Allocate
+        // for those rather than relying on counts from the preflight.
+        x->wireEnd=std::make_unique<Pinned<EncodedEnd>>(maxEnds);
+        x->wireBirth=std::make_unique<Pinned<EncodedBirth>>(maxEnds);
+#else
         x->wireEnd=std::make_unique<Pinned<EncodedEnd>>(e);
         x->wireBirth=std::make_unique<Pinned<EncodedBirth>>(e+r);
+#endif
         x->wirePolar=std::make_unique<Pinned<Vec>>(polarCapacity);
       }
 #endif
@@ -144,7 +155,14 @@ struct Pipe : Runner {
     active.born=buffer[j&1].born;
 #endif
     seed<<<(n+127)/128,128,0,stream>>>(active,start,n,eventBase(key));
-    check(cudaGraphLaunch(buffer[j&1].exec[score],stream));
+    auto selected=buffer[j&1].exec[score];
+#ifdef G5_MAPPED_TAIL
+    if (key==directPart && score) {
+      require(direct && j==(key&1),"wrong mapped tail slot");
+      selected=direct;
+    }
+#endif
+    check(cudaGraphLaunch(selected,stream));
     reduceEnergy<<<tallySize/128,128,0,stream>>>(d);
     x.time.mark(2,stream);
 #ifndef G5_SUBMIT

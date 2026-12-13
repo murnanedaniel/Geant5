@@ -23,8 +23,9 @@ cd "$O"
 sha256sum measure
 export CUDA_CACHE_PATH=$O/cache
 export G5_BRANCH_MODE=2 G5_TILED=1 G5_ENCODE=1 G5_READ_EARLY=1 G5_PERSIST_NODES=1 G5_QUERY_MODE=3
-unset G5_LEAN_RECORDS G5_RESIDENT_QUEUE
+unset G5_LEAN_RECORDS G5_RESIDENT_QUEUE G5_DIRECT_FINAL
 case "${2:-base}" in
+  mapped) export G5_DIRECT_FINAL=1 ;;
   grid0|grid1|grid2) export G5_RESIDENT_QUEUE="${2#grid}" ;;
   base|columns|tune|activity) ;;
   *) exit 1 ;;
@@ -53,7 +54,8 @@ else
 fi
 test "$(wc -l < assignment.csv)" = 513
 test "$(grep -c 'roundtrip rank=' log)" -ge 40
-if [[ ${2:-base} == columns ]]; then test "$(grep -c "columns_verified rank=" log)" = 20; fi
+if [[ ${2:-base} == mapped ]]; then test "$(grep -c 'direct_ready rank=' log)" = 4; fi
+if [[ ${2:-base} == columns || ${2:-base} == mapped ]]; then test "$(grep -c "columns_verified rank=" log)" = 20; fi
 if [[ ${2:-base} == grid[12] ]]; then
   test "$(grep -c "resident_grid rank=.* mode=$G5_RESIDENT_QUEUE " log)" = 8
   test "$(grep -c "resident_ready rank=.* mode=$G5_RESIDENT_QUEUE " log)" = 4

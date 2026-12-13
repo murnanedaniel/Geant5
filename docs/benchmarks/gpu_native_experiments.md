@@ -4101,3 +4101,20 @@ I predict charged updates and staged boundary navigation
 together account for over half the sum of kernel durations.
 I expect the final copy and host-side checks to consume less
 than 10% of the full elapsed clock.
+
+## Write the final ancestry directly into pinned memory
+
+Job 63117850 reduced the hit and cell transfer volume by
+37.36%, but the single pass through delivery still took
+10.116 ms per event. Its final group has no succeeding
+transport to hide the transfer of births and ends. Use mapped
+pinned storage for just those records and the polarization
+array in that last group. Keep ordinary DMA in every other
+group. Require the original worst-case capacities. Wait for
+stream completion before any CPU access. Run the same vertex,
+hit, cell and keyed ancestry preflights for every slot.
+
+I predict 9.8 to 10.3 ms per event, depending on the cost of
+small writes over PCIe. Run direct and ordinary column delivery
+with the same binary. A failed decode or field mismatch rejects
+the program.

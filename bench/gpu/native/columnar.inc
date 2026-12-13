@@ -115,9 +115,16 @@ void transfer(Pipe& gpu,int j) {
   if (c.cell) check(cudaMemcpyAsync(x.cells.ptr,b.cells,c.cell*Hits::bytes,cudaMemcpyDeviceToHost,s));
   // Runner::clock is idle during the two-slot pipeline.
   gpu.clock.mark(4,s);
-  x.wireBirth->pull(b.wire.birth,c.children,s);
-  x.wireEnd->pull(b.wire.end,c.end,s);
-  x.wirePolar->pull(b.wire.polar,c.polarized,s);
+#ifdef G5_MAPPED_TAIL
+  // score() synchronized the compute stream before any CPU read.
+  // Earlier groups still use the regular overlapping DMA path.
+  if (x.part!=gpu.directPart)
+#endif
+  {
+    x.wireBirth->pull(b.wire.birth,c.children,s);
+    x.wireEnd->pull(b.wire.end,c.end,s);
+    x.wirePolar->pull(b.wire.polar,c.polarized,s);
+  }
   x.back.pull(b.back,c.back,s);
   x.time.mark(4,s);
 }
@@ -205,6 +212,28 @@ void prepare(Pipe& gpu) {
     check(cudaGraphExecDestroy(b.exec[1]));
     b.exec[1]=graph(d,gpu.stream);
   }
+#ifdef G5_MAPPED_TAIL
+  if (std::getenv("G5_DIRECT_FINAL")) {
+    const int target=blocksPerCard-1;
+    auto& x=*gpu.transfers[target%2];
+    auto d=gpu.d;
+    d.ends=nullptr;
+    d.born=nullptr;
+    d.back=gpu.buffer[target%2].back;
+    auto map=[](auto& address,auto& pinned) {
+      void* device=nullptr;
+      check(cudaHostGetDevicePointer(&device,pinned->ptr,0));
+      require(device,"unmapped final group");
+      address=static_cast<std::remove_reference_t<decltype(address)>>(device);
+    };
+    map(d.wire.birth,x.wireBirth);
+    map(d.wire.end,x.wireEnd);
+    map(d.wire.polar,x.wirePolar);
+    gpu.direct=graph(d,gpu.stream);
+    gpu.directPart=target;
+    std::printf("direct_ready rank=%d group=%d\n",gpu.rank,target);
+  }
+#endif
   for (int part=0;part<blocksPerCard;++part) {
     const int j=part%2;
     auto& b=gpu.buffer[j];
