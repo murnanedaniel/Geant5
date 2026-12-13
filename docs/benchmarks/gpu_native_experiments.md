@@ -2737,3 +2737,21 @@ includes the rest of the detector and audit work. Comparing
 this directly with the timing for calorimeter input banks would
 mix workloads. The measurement of the downstream physics
 differences requires separate reconstruction.
+
+## Combined charge and placement lookups
+
+Keep the same untiled, unencoded control in preflight. In the
+timed path combine the already specified input unpack, tiled
+queues, compact-only output and persisting geometry window.
+Compare runs with and without both switches from the charged
+query test. Only the two preliminary rates superseded by the
+placed-volume proposal and redundant face computations are
+candidates for removal. Compare the active rates through full
+transport outcomes and check every specialized safety value
+against the original geometry query before timing.
+
+I predict that the two switches together will save up to 4%
+on the 20-pass measurement. The result will depend on whether
+the compiler already removed unused queries. Keep the 128
+events, storage limits, clocks, event keys and hard acceptance
+tests of the combined trial.

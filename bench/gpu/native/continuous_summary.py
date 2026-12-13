@@ -5,7 +5,7 @@ from pathlib import Path
 import statistics
 import sys
 
-long_trials={'banks32','overlap32','lean32','coalesced32','only32'}
+long_trials={'banks32','overlap32','lean32','coalesced32','only32','both32','reduced32'}
 
 
 def units_per_card(folder):
