@@ -155,6 +155,9 @@ struct Summary {
   long calls{}, peak{}, charged{}, photons{}, planes{}, secondary{}, dropped{}, scored{}, recorded{};
 #ifdef G5_EMPTY
   long omitted{};
+#ifdef G5_PACKET_SCORE
+  long differentMidpoints{};
+#endif
 #ifdef G5_SCORE_ONCE
   long reusedScores{};
 #endif
@@ -212,6 +215,9 @@ struct Summary {
 #endif
 #ifdef G5_SCORE_ONCE
     std::printf("G5_SCORES event=%d reused=%ld\n",event,reusedScores);
+#endif
+#ifdef G5_PACKET_SCORE
+    std::printf("G5_MIDPOINT event=%d photons=%ld\n",event,differentMidpoints);
 #endif
     std::printf("G5_EMPTY event=%d histories=%ld\n",event,omitted);
 #ifdef G5_PASSIVE
@@ -1259,6 +1265,23 @@ void dispatch(Worker& w,const ReplayInput& input,const bool& fallback,Reader&& r
           // A host nuclear interaction can make an additional deposit.
           // Otherwise retain the exact device record with the host ID.
           if (step.GetTotalEnergyDeposit()==result.deposit) hit=frame.hit;
+#endif
+#ifdef G5_PACKET_SCORE
+          // Recorded photon steps carry their device pre-point. At one
+          // crossing the host may have the original point instead of the
+          // reverse translation of the final point. Keep the DD4hep hit
+          // unchanged. Match the readback convention for the auxiliary
+          // midpoint only after checking every other stored field.
+          if (result.deposit==step.GetTotalEnergyDeposit()) {
+            if (std::memcmp(&hit,&frame.hit,offsetof(Contribution,midpoint)))
+              fail("different score fields before midpoint");
+            if (std::memcmp(&hit.midpoint,&frame.hit.midpoint,sizeof(Vec))) {
+              if (state.id.pdg!=22 || std::memcmp(&state.position,&frame.pre,sizeof(Vec))==0)
+                fail("unexpected pre-point difference");
+              ++w.stats.differentMidpoints;
+              hit.midpoint=frame.hit.midpoint;
+            }
+          }
 #endif
           w.stats.contributions.push_back(hit);
           ++w.stats.recorded;

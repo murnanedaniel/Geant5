@@ -4641,3 +4641,21 @@ matched in every original CPU pilot event. Use this private
 Geant5 plugin only for the regional Celeritas arm and
 record its own digest in addition to the standard stack
 manifest. Retain the original Celeritas and native libraries.
+
+## Which pre-point enters the auxiliary midpoint?
+
+Job 63119370 found differences only in the unrounded midpoint.
+In 114 of the 143 affected events the first differing record
+was the first step of its track. For a photon flight the
+device reconstructs the last pre-point by translating backward
+from the end. The replay worker can still have the original
+pre-point when the flight includes just one step.
+
+Test a second host reader that checks every field preceding
+the midpoint for equality and records the packet midpoint
+when the pre-points differ. Require a photon in every such
+case and preserve the original DD4hep step. Predict that all
+181 rows identified in job 63119370 will now match the
+instrumented build, leaving all stored collections unchanged.
+An unexpected species or changed field rejects the change.
+This cannot improve the existing physics decision.
