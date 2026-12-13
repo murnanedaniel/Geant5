@@ -1078,3 +1078,17 @@ key. Check the resulting contribution files against the EDM4hep
 collections. I predict zero changed cells on four development
 events, with no unmatched device records. Repeat the test on the
 development workload if the smoke test succeeds.
+
+## Conditional photon process check
+
+To separate process selection from the sampled free path, use the
+energy and final material of each recorded Geant4 photon interaction
+from job 63103922. Evaluate the candidate process probabilities at
+that point and sum them instead of drawing a new process. Exclude
+censored flights. Compare Geant4 counts with their expectations by
+event and by energy band. I expect photoelectric and Compton totals
+within 0.1% of the expected counts. I also expect no unsupported
+interaction and no predicted muon-pair rate for this physics list.
+Use the dispersions across events. The sum of the Bernoulli
+variances is a separate conditional diagnostic. These are development
+records and cannot count toward the independent gate.
