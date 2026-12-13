@@ -14,6 +14,9 @@
 #undef main
 #include <memory>
 namespace odd {
+#ifdef G5_RAW
+#include "raw.inc"
+#endif
 struct Runner {
   Device d;
   Output out;
@@ -25,6 +28,35 @@ struct Runner {
   Pinned<Cell> cells{maxHits};
   Pinned<Counters> stats{1};
   Particle* start;
+#ifdef G5_RAW
+  std::unique_ptr<Pinned<Bank>> raw[2];
+  Bank* staging;
+  void setRaw(int group,const std::vector<Bank>& source) {
+    require(groupsOfEight[group]->size==source.size(),"different input size");
+    raw[group]=std::make_unique<Pinned<Bank>>(source.size());
+    std::copy(source.begin(),source.end(),raw[group]->ptr);
+  }
+  void loadRaw(int group,bool verify) {
+    check(cudaMemcpyAsync(staging,raw[group]->ptr,n*sizeof(Bank),cudaMemcpyHostToDevice,stream));
+    Particle* original=nullptr;
+    int* bad=nullptr;
+    if (verify) {
+      original=allocate<Particle>(n);
+      bad=allocate<int>(1);
+      check(cudaMemsetAsync(bad,0,sizeof(int),stream));
+      check(cudaMemcpyAsync(original,groupsOfEight[group]->ptr,n*sizeof(Particle),cudaMemcpyHostToDevice,stream));
+    }
+    unpack<<<(n+127)/128,128,0,stream>>>(staging,start,n,original,bad);
+    if (verify) {
+      int changed=0;
+      check(cudaMemcpyAsync(&changed,bad,sizeof(int),cudaMemcpyDeviceToHost,stream));
+      check(cudaStreamSynchronize(stream));
+      check(cudaFree(original)); check(cudaFree(bad));
+      std::cout<<"input_fields "<<rank<<" "<<group<<" "<<n<<" differences "<<changed<<std::endl;
+      require(changed==0,"decoded root changed");
+    }
+  }
+#endif
   cudaStream_t stream;
   cudaGraphExec_t exec[4];
   ClockSet clock;
@@ -73,6 +105,9 @@ struct Runner {
     d.paused=allocate<Stop>(32768);
     d.partial=allocate<Energy>(tallySize);
     start=allocate<Particle>(n);
+#ifdef G5_RAW
+    staging=allocate<Bank>(n);
+#endif
     out.init();
     baseline.init();
     d.mode=8;
@@ -123,6 +158,10 @@ struct Runner {
     check(cudaMemsetAsync(d.c,0,sizeof(Counters),stream));
     check(cudaMemsetAsync(d.partial,0,sizeof(Energy)*tallySize,stream));
     const auto* source=prepareInput(block);
+#ifdef G5_RAW
+    if (mode) loadRaw(block,mode==1);
+    else
+#endif
     check(cudaMemcpyAsync(start,source,n*sizeof(Particle),cudaMemcpyHostToDevice,stream));
     clock.mark(1,stream);
 #ifdef G5_OFFSET

@@ -114,7 +114,11 @@ struct Pipe : Runner {
     check(cudaMemsetAsync(d.c,0,sizeof(Counters),stream));
     check(cudaMemsetAsync(d.partial,0,sizeof(Energy)*tallySize,stream));
     const auto* source=prepareInput(key);
+#ifdef G5_RAW
+    loadRaw(key,false);
+#else
     check(cudaMemcpyAsync(start,source,n*sizeof(Particle),cudaMemcpyHostToDevice,stream));
+#endif
     x.time.mark(1,stream);
     // Some input positions require a CPU location before any wave.
     // Their returns must follow the same slot as later graph returns.

@@ -52,6 +52,9 @@ void independent(Pipe& gpu,int count,int score,int rep,std::ostream& f) {
   consumeSlot(gpu,1,score,2*count-1,count,rep,f);
 }
 void runPipe(fs::path root,fs::path input,fs::path atoms) {
+#ifdef G5_RAW
+  auto raw=sourceRecords(input);
+#endif
   auto events=arrangeInputs(input,true);
   Cards cards;
   for (int i=0;i<4;++i) {
@@ -62,6 +65,9 @@ void runPipe(fs::path root,fs::path input,fs::path atoms) {
     card=std::make_unique<Pipe>(root,atoms,events[most],i);
     for (int j=0;j<2;++j) {
       card->stage(j,events[base+j]);
+#ifdef G5_RAW
+      card->setRaw(j,raw[base+j]);
+#endif
       card->verify(j);
     }
     card->prepare();
