@@ -99,7 +99,7 @@ the 9.3 ms target even before charged particles. The phase 2 control of
 job 63094594 took 96.06 ms on another sample. Job 63101920 missed both
 my time prediction and the expected coverage of interior crossings.
 
-The first check admits only the inscribed rectangle of each trapezoid.
+I initially accepted only the inscribed rectangle of each trapezoid.
 The endcaps lose useful width at larger radius. I predict that testing the
 inclined faces, and separating tracks that need the full navigator, will
 reduce the time below 30 ms per event on one A100. Require the same
@@ -164,8 +164,8 @@ pass. I expect a smaller clock than in job 63102241.
 Job 63102402 used build 63102376. Direct navigation passed the field
 comparison on all 32,591,458 charged records. Including material, charge,
 boundary and energy grouping gave 21.13 ms per event on one device.
-Direct navigation alone took 32.08 ms, against 39.91 ms with full location
-and 52.30 ms on the different phase 2 input in job 63094594. Grouping
+Direct navigation alone took 32.08 ms, against 39.91 ms with full location.
+The control in job 63094594 took 52.30 ms on a different input set. Grouping
 cost 10.37 ns per charged state including sorting. The specialized
 cross-section variant changed 13,565 records and was discarded.
 The cost includes 151,536 hand-back requests. No zero exits were lost.
@@ -182,8 +182,8 @@ Check each input and output disposition. Fail a batch on overflow,
 invalid decisions or unexplained energy change. I expect the first
 implementation to exceed the original 14 ms device prediction due to
 the tail of the queue. Report the longest partition separately. Compare
-the four partition times against the same bank in Celeritas. Keep the
-return processing and the downstream test separate until integrated.
+the four partition times against the same bank in Celeritas. Measure the
+complete hand-back and the downstream quantities after integration.
 
 ### Interface and validation prediction
 
@@ -224,8 +224,8 @@ record. Keep the original tolerance and budget prediction.
 
 ## Development comparison and flight-length test
 
-For job 63102194, summing flight lengths by event gave a shift of +0.507%
-relative to the Geant4 flight inputs in job 63101747, with a two-standard-error
+Job 63102194 used the Geant4 flight inputs of job 63101747. The total
+flight length per event shifted by +0.507% with a two-standard-error
 half-width of 0.155%. The plane and step total shifted by −0.094% with a
 half-width of 0.097%. The unadjusted photon energy column also counts
 energy passed to a nuclear process as outgoing on the device. Geant4 has
@@ -233,8 +233,8 @@ already run that process. Do not interpret it as a final-state comparison.
 
 Job 63102402 gave −0.010% with a half-width of 0.048% on mean charged
 path excluding hand-back requests. This inclusive result cannot resolve
-the individual material and energy bins. For example, in tungsten from
-1 to 10 MeV the electron comparison was +0.094% with a half-width of 0.070%.
+the individual material and energy bins. For example, take electrons in tungsten
+from 1 to 10 MeV. Their shift was +0.094% with a half-width of 0.070%.
 
 I predict the photon length comparison will depend on where the recorded
 flight starts. Integrate the device opacity over the actual Geant4 flight,
@@ -270,3 +270,16 @@ of that walk will put the total optical exposure within two standard
 errors of the number of interactions. Match the end of the walk to the
 recorded point and the track step number before applying any correction.
 Repeat the bank comparisons on the corrected starts.
+
+## Wave scheduling test
+
+On the same roots, try multiple consecutive charged steps per thread.
+My prediction is that most savings will come from reducing the number
+of almost empty final waves. I expect at least 10% less device time
+when the remaining charged queue fits in 8,192 slots. For an additional
+control use four steps per thread across the entire shower. Keep the
+same optical depths and the same counter sequence on each surviving
+track. Compare complete particle records and sorted contributions to
+the one-step schedule. Discard any variant that changes the returned
+fields or fails energy or ancestry checks. This tests scheduling only.
+It cannot supply the independent physics gate.
