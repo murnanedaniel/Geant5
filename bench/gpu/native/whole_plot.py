@@ -7,7 +7,7 @@ import sys
 
 def render(source):
     with source.open() as stream:
-        rows = {(int(row['job']), row['engine']): row for row in csv.DictReader(stream)}
+        rows = {(row['job'], row['engine']): row for row in csv.DictReader(stream)}
     colors = dict(stock='#4f5f7a', native='#00685c', external='#9c461b')
     labels = dict(stock='Geant4 CPU', native='Native GPU', external='Celeritas')
     groups = [('512 events', [(63117944, 'stock'), (63117887, 'native'), (63117887, 'external'),
@@ -39,7 +39,7 @@ def render(source):
     for label, members in groups:
         text(24, y, label, 17, 700)
         for job, engine in members:
-            row = rows[job, engine]
+            row = rows[str(job), engine]
             assert int(row['events']) == int(label.split()[0].replace(',', ''))
             a, b = float(row['loop_ms']), float(row['outer_ms'])
             assert 0 < a <= b < 250

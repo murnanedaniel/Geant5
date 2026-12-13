@@ -68,7 +68,7 @@ also include the [physics gate](physics_gate.md).
 
 ## Full events from HepMC
 
-![Loop and total time for the ordinary CPU and GPU launches on 512 and 1,024 events. Job numbers identify each measurement.](img/gpu_native_whole.svg)
+![Loop and total time for the ordinary CPU and GPU launches on 512 and 1,024 events and the regional comparison. Job numbers identify each measurement.](img/gpu_native_whole.svg)
 
 Use four simultaneous processes on each node and the first
 128 generated events per source from job 63113690. This time
