@@ -23,6 +23,13 @@ files are excluded from the new independent test.
 | Physics | No pass in the first independent test. | 63104136 |
 | Cost | Above the allowance even before decoding and resolving returns. | 63109545 |
 
+The physics test uses the instrumented live service. The speed
+tests use separately compiled programs with different packet
+layouts. Their record checks compare schedules inside each
+binary. Even a passing test of the live service would require
+a separate link to any faster build through identical outputs
+or another full gate.
+
 The [experiment log](gpu_native_experiments.md) contains predictions,
 controls, and the complete [workload comparison](gpu_native_experiments.md#workload-after-restoring-annihilation).
 The [step B requirements](gpu_step_ceiling.md#b-complete-showers)
