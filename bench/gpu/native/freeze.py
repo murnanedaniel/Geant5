@@ -14,11 +14,11 @@ JOBS = {
     'activity_report', 'affinity', 'balance_build', 'balance_check', 'balance_gpu', 'build',
     'capacity', 'collect_bank', 'connection', 'coupled', 'coupled_check', 'delivery512',
     'draws', 'extended', 'hardware_series', 'identical', 'live_schedule', 'long', 'long_check',
-    'long_compare', 'plates', 'primary', 'raw_fields', 'readers', 'search', 'search_check',
+    'long_compare', 'plates', 'primary', 'draw_probe', 'raw_fields', 'readers', 'search', 'search_check',
     'services', 'setup_series', 'whole_audit', 'whole_cpu', 'whole_gpu',
 }
 SUFFIXES = {'.sh', '.py', '.sbatch', '.env'}
-FILES = ['bench/bench.py', 'bench/window/production_check.py', 'bench/gpu/random.hh', 'bench/gpu/ceiling/tables.h', 'bench/gpu/ceiling/physics.cuh', 'bench/gpu/native', 'bench/gpu/shower', 'bench/gpu/exact',
+FILES = ['bench/telemetry/count_engine.cpp', 'bench/bench.py', 'bench/window/production_check.py', 'bench/gpu/random.hh', 'bench/gpu/ceiling/tables.h', 'bench/gpu/ceiling/physics.cuh', 'bench/gpu/native', 'bench/gpu/shower', 'bench/gpu/exact',
          'bench/gate', 'bench/jobs/env_perlmutter.sh', 'bench/jobs/node_setup.sh',
          'stack']
 
@@ -103,7 +103,7 @@ def freeze(job):
     if git('status', '--porcelain', '--', *FILES):
         raise ValueError('commit the source before freezing')
     files = archive(commit)
-    if job in ('draws.sbatch', 'coupled.sbatch'):
+    if job in ('draws.sbatch', 'coupled.sbatch', 'draw_probe.sbatch'):
         steering = 'stack/ddsim_golden.py'
         data, mode = files[steering]
         marker = b'        sim.action.event = ("G5BenchEventAction/G5Event", {})'
@@ -113,6 +113,8 @@ def freeze(job):
         if os.getenv("G5_PRIMARY_PILOT"):
             sim.action.event = ("G5PrimaryEvent/DrawEvent", {})
             sim.action.track = ("G5PrimaryTrack/DrawTrack", {})"""
+        if job == 'draw_probe.sbatch':
+            action += b'\n            sim.action.step = ("G5DrawStep/DrawStep", {})'
         data = data.replace(marker, marker + action)
         check(data.decode())
         files[steering] = (data, mode)

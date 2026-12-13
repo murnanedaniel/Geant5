@@ -346,3 +346,22 @@ neither their joint distribution for every process nor a
 physics pass. Do not use this pilot as a validation sample.
 The [file manifest](https://github.com/murnanedaniel/Geant5/blob/aa87c065d562f4c4f66b5b887bf4912a5cb21e84/results/gpu-native-2026-12-13/63118261/large.sha256)
 is relative to `Geant5_work/gpu/astra/`.
+
+## Check the primary random interface
+
+Job 63117932 matched only 14.20% of hits with the longer
+primary prefixes. Use the project's CLHEP call counter to
+test whether a cached engine bypasses the primary wrapper.
+Compare underlying and wrapped counts over each primary
+tracking interval. For diagnosis record full pre and post
+points for the first 32 observed step numbers and then
+every eighth through step 256. Check process and energy
+deposit as well. A first observed change need not be the
+first different draw.
+
+Require event output equality against the earlier unobserved
+CPU arms for both the stock and shared-primary runs. I
+predict at least 10% of primaries differ by their first
+observed step, and some underlying draws are missing from
+the wrapper. Neither a mismatch of counters nor agreement
+of the logged steps establishes a full distributional result.

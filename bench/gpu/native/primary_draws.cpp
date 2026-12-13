@@ -6,6 +6,13 @@
 #include <CLHEP/Random/JamesRandom.h>
 #include <G4Event.hh>
 #include <G4Track.hh>
+#ifdef G5_DRAW_PROBE
+#include <DDG4/Geant4SteppingAction.h>
+#include <G4Step.hh>
+#include <G4VProcess.hh>
+#include <dlfcn.h>
+#include <iomanip>
+#endif
 #include <G4PrimaryVertex.hh>
 #include <G4PrimaryParticle.hh>
 #include <cstring>
@@ -39,6 +46,33 @@ struct Shared : CLHEP::HepJamesRandom {
   std::array<bool,rows> taken{};
   std::vector<double> table;
   std::string path;
+#ifdef G5_DRAW_PROBE
+  using Count=unsigned long(*)();
+  Count count=reinterpret_cast<Count>(dlsym(RTLD_DEFAULT,"g5_engine_draws"));
+  unsigned long initial{};
+  long marked{};
+  std::ofstream receipts;
+  void probe(const G4Step* step) {
+    if (!prior || onChild) return;
+    auto* t=step->GetTrack();
+    const int number=t->GetCurrentStepNumber();
+    check(t->GetTrackID()==track);
+    if (number>32 && (number>256 || number%8)) return;
+    const auto& a=*step->GetPreStepPoint();
+    const auto& b=*step->GetPostStepPoint();
+    auto* by=b.GetProcessDefinedStep();
+    receipts<<track<<' '<<number<<' '<<t->GetDefinition()->GetPDGEncoding()<<' '
+            <<count()-initial<<' '<<mapped+overflow-marked<<' '
+            <<(by ? int(by->GetProcessType())*1000+by->GetProcessSubType() : -1)<<' '
+            <<step->GetTotalEnergyDeposit();
+    for (auto* p:{&a,&b}) {
+      auto x=p->GetPosition(),u=p->GetMomentumDirection();
+      receipts<<' '<<x.x()<<' '<<x.y()<<' '<<x.z()<<' '<<u.x()<<' '<<u.y()<<' '<<u.z()
+              <<' '<<p->GetKineticEnergy()<<' '<<p->GetGlobalTime();
+    }
+    receipts<<'\n';
+  }
+#endif
   void start(const G4Event& e) {
     const int number=e.GetEventID();
     // For comparison after transport only. No generated state is supplied
@@ -65,6 +99,12 @@ struct Shared : CLHEP::HepJamesRandom {
                 static_cast<unsigned long long>(signature));
     check(!prior && event<0 && number>=0);
     event=number;
+#ifdef G5_DRAW_PROBE
+    check(count);
+    receipts.open("primary-"+std::to_string(number)+".txt");
+    check(bool(receipts));
+    receipts<<std::hexfloat;
+#endif
     const std::string mode=std::getenv("G5_PRIMARY_PILOT");
     independent=mode=="independent";
     check(mode=="record" || mode=="consume" || mode=="parents" || independent);
@@ -76,6 +116,9 @@ struct Shared : CLHEP::HepJamesRandom {
     if (!write) G4Random::getTheEngine()->setSeed(10717331L+number,0);
     if (independent) return;
     path=std::string(std::getenv("G5_DRAW_FOLDER"))+"/"+std::to_string(event)+".bin";
+#ifdef G5_DRAW_PROBE
+    if (!write) {
+#endif
     table.resize(primarySpan+childSpan);
     if (write) {
       // A disjoint padding source for this one development run. Use
@@ -87,6 +130,9 @@ struct Shared : CLHEP::HepJamesRandom {
       in.read(reinterpret_cast<char*>(table.data()),table.size()*sizeof(double));
       check(bool(in) && in.peek()==EOF);
     }
+#ifdef G5_DRAW_PROBE
+    }
+#endif
     taken.fill(false);
     mapped=overflow=selected=0;
   }
@@ -94,12 +140,17 @@ struct Shared : CLHEP::HepJamesRandom {
     check(!prior && number==event);
     if (independent) { event=-1; return; }
     check(selected>0 && mapped>0);
+#ifdef G5_DRAW_PROBE
+    receipts.close();
+    check(bool(receipts));
+#else
     if (write) {
       std::ofstream out(path,std::ios::binary);
       out.write(reinterpret_cast<const char*>(table.data()),table.size()*sizeof(double));
       out.close();
       check(bool(out));
     }
+#endif
     std::printf("G5_CHILDREN event=%d turns=%d shared=%ld\n",event,childTurns,childDraws);
     std::printf("G5_PRIMARY event=%d rows=%d mapped=%ld overflow=%ld\n",event,selected,mapped,overflow);
     event=-1;
@@ -128,7 +179,13 @@ struct Shared : CLHEP::HepJamesRandom {
       limit=childWidth;
       ++childTurns;
     }
+#ifdef G5_DRAW_PROBE
+    initial=count();
+    marked=mapped+overflow;
+    check(offset>=0 && (write || offset+limit<=int(table.size())));
+#else
     check(offset>=0 && offset+limit<=int(table.size()));
+#endif
     pos=0;
     prior=G4Random::getTheEngine();
     check(prior && prior!=this);
@@ -137,12 +194,19 @@ struct Shared : CLHEP::HepJamesRandom {
   void leave(const G4Track* t) {
     if (!prior) return;
     check(G4Random::getTheEngine()==this && t->GetTrackID()==track && onChild==bool(t->GetParentID()));
+#ifdef G5_DRAW_PROBE
+    if (!onChild) receipts<<track<<" 0 "<<t->GetDefinition()->GetPDGEncoding()<<' '
+                          <<count()-initial<<' '<<mapped+overflow-marked<<'\n';
+#endif
     G4Random::setTheEngine(prior);
     prior=nullptr;
   }
   double assign(double z) {
     check(prior);
     if (pos>=limit) { ++overflow; return z; }
+#ifdef G5_DRAW_PROBE
+    if (write) { ++mapped; ++pos; if (onChild) ++childDraws; return z; }
+#endif
     auto& slot=table[offset+pos++];
     if (onChild) ++childDraws;
     ++mapped;
@@ -178,3 +242,14 @@ public:
 using namespace dd4hep::sim;
 DECLARE_GEANT4ACTION(G5PrimaryEvent)
 DECLARE_GEANT4ACTION(G5PrimaryTrack)
+
+#ifdef G5_DRAW_PROBE
+namespace dd4hep::sim {
+class G5DrawStep final : public Geant4SteppingAction {
+public:
+  G5DrawStep(Geant4Context* c,const std::string& n):Geant4SteppingAction(c,n) {}
+  void operator()(const G4Step* step,G4SteppingManager*) override { channel().probe(step); }
+};
+}
+DECLARE_GEANT4ACTION(G5DrawStep)
+#endif
