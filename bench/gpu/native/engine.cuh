@@ -308,10 +308,11 @@ __device__ inline bool close(Device& d,const Particle& from,Outcome& outcome,uns
   return false;
 }
 
-__global__ void seed(Device d,const Particle* p,int n) {
+__global__ void seed(Device d,const Particle* p,int n,int offset=0) {
   int i=blockIdx.x*blockDim.x+threadIdx.x;
   if (i<n) {
     auto t=p[i];
+    t.id.event+=offset;
 #ifdef G5_INDEX
     t.link=-1-i;
 #endif

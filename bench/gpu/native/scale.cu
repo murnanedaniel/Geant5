@@ -45,7 +45,12 @@ struct Runner {
     d.depth=d.tail=1;
     exec[0]=graph(d,stream);
     d.tail=4;
+#ifdef G5_OFFSET
+    d.threshold=std::getenv("G5_QUEUE_LIMIT") ? std::stoi(std::getenv("G5_QUEUE_LIMIT")) : 524288;
+    require(d.threshold==262144 || d.threshold==524288,"queue limit");
+#else
     d.threshold=131072;
+#endif
     d.append=true;
     d.resume=true;
     d.planes=true;
@@ -70,13 +75,19 @@ struct Runner {
     select();
     part=block;
     // Use the same event keys on the sequential and parallel clocks.
+#ifndef G5_OFFSET
     for (int k=0;k<n;++k) input.ptr[k].id.event=(input.ptr[k].id.event%16)+16*part;
+#endif
     clock.mark(0,stream);
     check(cudaMemsetAsync(d.c,0,sizeof(Counters),stream));
     check(cudaMemsetAsync(d.partial,0,sizeof(Energy)*tallySize,stream));
     check(cudaMemcpyAsync(start,input.ptr,n*sizeof(Particle),cudaMemcpyHostToDevice,stream));
     clock.mark(1,stream);
+#ifdef G5_OFFSET
+    seed<<<(n+127)/128,128,0,stream>>>(d,start,n,16*part);
+#else
     seed<<<(n+127)/128,128,0,stream>>>(d,start,n);
+#endif
     check(cudaGraphLaunch(exec[mode],stream));
     reduceEnergy<<<tallySize/128,128,0,stream>>>(d);
     clock.mark(2,stream);
@@ -85,7 +96,7 @@ struct Runner {
   void deliver() {
     select();
     check(cudaStreamSynchronize(stream));
-    auto& c=*stats.ptr;
+    auto c=*stats.ptr;
     if (c.failed) throw std::runtime_error("queue check "+std::to_string(c.failed));
     require(c.end+c.back-c.vacancies==n+c.children,"track closure");
     out.sort(d,c.hit,stream);

@@ -759,7 +759,7 @@ and hand-back records. Run with and without scoring. Keep the
 32 GB device and ten second partition limits. Compare keyed results
 with the original single-step schedule in the same executable before
 timing. I predict 9.4 ms per event with delivery to host memory,
-range 8 to 12 ms, and at least 3.5 times the single-device throughput.
+range 8 to 12 ms. I expect at least 3.5 times the single-device throughput.
 This measures transport to the return queue. Remaining Geant4 work
 will be reported separately.
 
@@ -814,3 +814,11 @@ on the bank of job 63103922. I expect identical contributions if the
 threads use the same per-event seeds and incoming track numbers.
 Separately check all stored collections. Reject the scheduling change
 if either comparison differs.
+
+For the larger-threshold timing, assign the partition offset in the
+input kernel. That avoids a serial CPU pass through every uploaded
+record. Take a copy of the returned counts before issuing a second
+asynchronous copy into the same host buffer. The earlier driver read
+unchanged fields of that buffer while the second copy could be active.
+Recheck the counts and all outputs. I expect a combined saving of at
+least 0.2 ms per event against the smaller threshold on the common clock.
