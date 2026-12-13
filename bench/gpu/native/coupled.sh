@@ -1,0 +1,63 @@
+#!/bin/bash
+# A development diagnostic. The worker containers receive no CPU trajectory or hit file.
+set -eo pipefail
+A=$(realpath ..)
+W=$(realpath "$A/../..")
+O=$A/p3-coupled-$SLURM_JOB_ID
+N=$PWD/bench/gpu/native
+lib=$A/link-$1/lib
+cpu=$A/p3-draws-$2
+src=/pscratch/sd/d/danieltm/geant5_gate/ref/input
+T=/pscratch/sd/d/danieltm/geant5_wp2/retrain
+mkdir "$O"
+test -s "$cpu/draws.json"
+test -s "$cpu/large.sha256"
+test "$2" = 63117932
+test "$(sha256sum "$N/primary_draws.cpp" |cut -d' ' -f1)" = "$(cat "$lib/../draws.digest")"
+cmp "$lib/libG5Transport.so" "$A/link-63113742-pathasync/lib/libG5Transport.so"
+(cd "$A/geo-63109035" && sha256sum -c range.sha256)
+sha256sum "$src/1032.hepmc" "$lib/"*.so "$cpu/table.sha256" > "$O/inputs"
+python3 -B "$N/require_angle.py" "$A" 63107284
+source bench/jobs/env_perlmutter.sh
+unset G5_PLUGIN_PATH G5_PRELOAD G5_STEERING_ARGS G5_RUN_ENV G5_G4_PREFIX G5_DD4HEP_PREFIX
+export G5_WORK=$W/wp0 G5_SCRATCH=$O G5_NO_G4DATA=1 G5_RUN_ARGS=--gpu
+export G5_EXTRA_MOUNTS="/opt/nvidia/hpc_sdk:$lib:$src:$A/cpu-63085096:$A/align-63089643.out:$A/geo-63090933:$A/geo-63109035:$A/geo-63102599"
+source bench/jobs/node_setup.sh
+mkdir -p /tmp/g5install
+for t in pgo3 pgo3-mt; do tar xf "$T/build3/$t.tar" -C /tmp/g5install; done
+export G5_G4DATA=$W/wp0/cache/g4data G5_G4_PREFIX=/tmp/g5install/bo-pgo3-g4 G5_DD4HEP_PREFIX=/tmp/g5install/bo-pgo3-dd4hepmt
+tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
+export G5_PRELOAD="$(ls "$G5_G4_PREFIX"/lib/libG4*.so |paste -sd:):$tbb"
+export G5_PLUGIN_PATH=$lib
+modes=(ordinary independent parents consume)
+pids=()
+for i in 0 1 2 3; do
+  arm=${modes[i]}
+  mkdir -p "$O/$arm/w000"
+  (
+    cd "$O/$arm/w000"
+    export G5_RUN_ENV="CUDA_VISIBLE_DEVICES=$i CUDA_CACHE_PATH=$O/cache G5_SHOWER_SEED=1032 G5_NATIVE_ROOT=$A G5_ATOMIC=$A/geo-63102599/geometry.bin.active G5_SHOWER_LIBRARY=$lib/libG5Transport.so G5_SHOWER_GEOMETRY=$A/geo-63090933/geometry.bin G5_GRAPH_FOUR=1 G5_ASYNC_SERVICE=1 G5_CALO_TRUTH=all"
+    if [[ $arm != ordinary ]]; then
+      export G5_RUN_ENV="$G5_RUN_ENV G5_PRIMARY_PILOT=$arm G5_DRAW_FOLDER=$cpu/uniforms"
+    fi
+    if [[ $arm == consume || $arm == parents ]]; then
+      export G5_RUN_ARGS="--gpu -v $cpu/uniforms:$cpu/uniforms:ro"
+    fi
+    inimage python3 "$G5_REPO_DIR/stack/ddsim_golden.py" --input "$src/1032.hepmc" --output "$PWD/edm4hep.root" \
+      --bench-json "$PWD/bench.json" --events 32 --threads 16 --seed 1032 --ui /run/eventModulo~1 \
+      --late-limit 25.5 --late-finish hit --readout-window 25 --electron-manager lean --slab-walk both \
+      --zero-field on --constant-field on --em-settings deep_eb=0.3,deep_ee=0.3,deep_hb=0.3,deep_he=0.3
+  ) > "$O/$arm/w000/log.txt" 2>&1 &
+  pids+=($!)
+done
+rc=0
+for pid in "${pids[@]}"; do wait "$pid" || rc=1; done
+((rc==0)) || exit 1
+for f in "$O"/*/w000/log.txt; do
+  grep -qF 'G5_DDSIM_DONE rc=0 ' "$f"
+  grep -qF 'G5_ASYNC_SERVICE enabled=1' "$f"
+  test "$(grep -c 'G5_RESUME_TRUTH recovered=' "$f")" = 32
+  test "$(grep -c 'G5_LIVE event=' "$f")" = 32
+  if grep -E 'G5_RESUME_TRUTH .*pending=[1-9]' "$f"; then exit 2; fi
+done
+test "$(grep -h 'G5_NATIVE_DEVICE pci=' "$O"/*/w000/log.txt |awk '{print $2}' |sort -u |wc -l)" = 4
