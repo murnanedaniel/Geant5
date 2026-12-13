@@ -4264,8 +4264,8 @@ device transfer. Require a separate pass comparing the CPU
 decoder to the complete downloaded packet stream and checking
 the accounting before timing the compact path. Compare the
 saved event and contribution files again afterwards.
-I expect 36% to 47% fewer step bytes and 30% to 41% less
-response traffic overall. I predict 98 to 116 ms per event
+I expect 36% to 47% fewer step bytes. That would reduce
+response traffic overall by 30% to 41%. I predict 98 to 116 ms per event
 through DD4hep on the short bank. A byte saving alone does
 not establish a speed improvement.
 
@@ -4433,9 +4433,9 @@ even if it is absent from the event file.
 
 ## Limit registers only in the charged kernel
 
-The profile from jobs 63119078 and 63119081 assigned 62% to
-64% of the sum of device kernel durations to charged updates
-and staged boundary navigation. Durations can overlap. The
+Job 63119081 analyzed the profile of job 63119078. Charged
+updates and staged boundary navigation accounted for 62% to
+64% of the sum of device kernel durations. Durations can overlap. The
 charged update alone used 214 registers per thread. Test the
 same device function with different launch bounds. Keep
 all other kernels, streams, dynamic scheduling, charged bins
@@ -4495,7 +4495,7 @@ event, histogram, link and service request against the same
 binary with ordinary setup and synchronous output.
 
 I predict 1 to 4 seconds saved on setup over the 512-event
-launch and 2 to 6 seconds with output overlap. The outer
+launch. With output overlap I expect to save 2 to 6 seconds. The outer
 clock could land between 205 and 235 ms per event. A shorter
 event clock alone cannot establish a gain here.
 

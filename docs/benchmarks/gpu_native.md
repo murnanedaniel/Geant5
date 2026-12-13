@@ -115,8 +115,8 @@ the earlier run-key check and is excluded.
 A longer run reduced the cost of initialization per event.
 Use the first 256 events in each of the same four HepMC files.
 CPU job 63118166 verified every stock event. Audit 63118677
-matched 224,939,602 native contributions and all saved
-collections of the 512 events shared with job 63117887.
+matched 224,939,602 native contributions. All saved
+collections matched in the 512 events shared with job 63117887.
 The [complete clocks and file digests](https://github.com/murnanedaniel/Geant5/blob/2be0f793a663cfbfdc4f3b8ced59d3eac6bab686/results/gpu-native-2026-12-13/whole.csv)
 also record worker CPU time. The CPU node led on both clocks.
 
