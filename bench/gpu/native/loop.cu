@@ -87,6 +87,15 @@ std::vector<Particle> bank(fs::path source,int rank) {
     for (auto& c:p.cache) c={farAway,0.,-1};
     staged.push_back(p);
   }
+#ifdef G5_LARGE
+  auto count=staged.size();
+  staged.reserve(4*count);
+  for (unsigned replica=1;replica<4;++replica) for (std::size_t i=0;i<count;++i) {
+    auto p=staged[i];
+    p.id.event+=16*replica;
+    staged.push_back(p);
+  }
+#endif
   return staged;
 }
 template<class T> struct Pinned {
@@ -123,7 +132,7 @@ void run(fs::path root,fs::path input,fs::path activation,int rank) {
 #ifdef G5_SWEEP
   Baseline control;
   control.init();
-#ifdef G5_REUSE
+#if defined(G5_LARGE) || defined(G5_REUSE)
   constexpr int modes=4;
 #elif defined(G5_STAGE)
   constexpr int modes=4;
@@ -170,7 +179,11 @@ void run(fs::path root,fs::path input,fs::path activation,int rank) {
   d.partial=partial;
   d.leaf=2;
   d.split=false;
-#ifdef G5_REUSE
+#ifdef G5_LARGE
+  d.threshold=(pass&1) ? 524288 : 131072;
+  d.block=pass<2 ? 128 : 32;
+  d.tail=4;
+#elif defined(G5_REUSE)
   d.db.optical=pass;
   d.threshold=131072;
   d.tail=4;
@@ -252,6 +265,9 @@ void run(fs::path root,fs::path input,fs::path activation,int rank) {
     clock.mark(4,stream);
     check(cudaStreamSynchronize(stream));
     double elapsed=ms(begin);
+#ifdef G5_LARGE
+    if (rep>=0) require(elapsed<10000.,"batch latency");
+#endif
     double diff=source+c.borrowed-c.returnedMass-c.deposit-c.removed-c.lateEnergy-c.backEnergy;
     double local=0;
     std::memcpy(&local,&c.maxError,sizeof local);
@@ -268,7 +284,10 @@ void run(fs::path root,fs::path input,fs::path activation,int rank) {
     // Timing ends before host-side validation. Each track has one
     // disposition, vacancies are requests attached to an existing end.
     if (rep==-1) {
-      std::array<std::unordered_set<U64>,16> ids;
+      std::array<std::unordered_set<U64>,64> ids;
+#ifdef G5_LARGE
+      for (auto& set:ids) set.reserve(700000);
+#endif
       for (int k=0;k<c.end;++k) {
         auto& id=ended.ptr[k].id;
         require(ids.at(id.event).insert(id.track).second,"duplicate terminal identity");

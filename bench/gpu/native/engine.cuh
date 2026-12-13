@@ -5,11 +5,16 @@
 #endif
 namespace odd {
 using U64=unsigned long long;
+#ifdef G5_LARGE
+constexpr int groups=1024, slots=1<<22, maxHits=12<<20, maxReturns=1<<21;
+constexpr int maxEnds=1<<26;
+#else
 constexpr int groups=1024, slots=1<<21, maxHits=1<<22, maxReturns=1<<21;
 #ifdef G5_WIDE
 constexpr int maxEnds=1<<24;
 #else
 constexpr int maxEnds=1<<23;
+#endif
 #endif
 struct Counts {
   int charged,photon,group[groups];
@@ -75,6 +80,9 @@ struct Device {
   bool split;
 #ifdef G5_BUFFER
   int threshold,tail;
+#ifdef G5_LARGE
+  int block;
+#endif
 #ifdef G5_STAGE
   bool planes;
   Crossing* boundaries;
@@ -549,8 +557,13 @@ inline cudaGraphExec_t graph(Device d,cudaStream_t stream) {
     charges<-1><<<192,128,0,stream>>>(d);
   } else
 #endif
+#ifdef G5_LARGE
+  charges<-1><<<98304/d.block,d.block,0,stream>>>(d);
+  rays<false><<<98304/d.block,d.block,0,stream>>>(d);
+#else
   charges<-1><<<d.mode==5 ? 384 : 768,128,0,stream>>>(d);
   rays<false><<<d.mode==5 ? 384 : 768,128,0,stream>>>(d);
+#endif
   rays<true><<<256,128,0,stream>>>(d);
   categories(d,stream);
   nextWave<<<1,1,0,stream>>>(d,condition);
