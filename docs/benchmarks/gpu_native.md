@@ -666,3 +666,15 @@ Validate every distance, safety and destination with the full search
 in the warm-up. I expect a gain of at least 5% from the shortcut.
 The separate navigation launch may erase that saving. Compare each
 combination with the same binary on the full resident bank.
+
+### Reusing photon interpolation intervals
+
+Photon energy is constant between collisions. Check that the general
+gamma vectors in the Geant4 export use the same energies across
+materials within each band. Reuse the bracketing interval and fraction
+through the flight. Also test caching the exact opacity when a material
+recurs along the path. Recompute on each scattered photon. Check every
+opacity bit for bit against an independent lookup in the warm-up,
+including the element contributions at low energy. I predict at least
+a 20% reduction in the direct flight stage. Test the two changes
+separately and together.
