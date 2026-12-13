@@ -4397,3 +4397,8 @@ with different work, ancestry, returns or contributions.
 | Compact control | Initial population |
 | :--- | :--- |
 | 512 with all size selectors zero | 1, 2, 3, 8, 64, 73, 585 |
+
+Job 63118747 stopped before timing with the CUDA stream
+capture error. Its executable was built before the global
+capture repair. Rebuild the charged continuation schedules
+from the isolated-capture version under the same prediction.
