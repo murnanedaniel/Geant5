@@ -2142,3 +2142,16 @@ buffer limits and five-pass timing definition. Check every
 combination against the original proposal and full geometry in
 the same executable before recording a clock. Require the same
 bits in the complete record checks.
+
+### Separating graph cost from delivery time
+
+Use the submitted replays to estimate how much of the five-pass
+clock could be recovered by overlapping more of the final copy.
+For each measured repetition report the longest per-card sum of
+upload, transport and sort times divided by the full event count.
+Report the difference from the common wall clock. The difference
+includes final copies, host checks and launch gaps. The sum can
+already include contention with earlier downloads. Neither number
+bounds another implementation. I expect transport alone on the
+busiest card to exceed 9 ms per event on the plain control. Also
+record registers, spill traffic, full-program GPU use and peak memory.
