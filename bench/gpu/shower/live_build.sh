@@ -26,7 +26,7 @@ device() (
     pids+=($!)
   done
   "$C/bin/nvcc" "${flags[@]}" -arch=sm_80 -Xcompiler=-fPIC -Xptxas=-v --expt-relaxed-constexpr \
-    -c "$D/service.cu" -o service.o > cuda.log 2>&1 &
+    -c "${G5_SERVICE_SOURCE:-$D/service.cu}" -o service.o > cuda.log 2>&1 &
   pids+=($!)
   rc=0
   for pid in "${pids[@]}"; do wait "$pid" || rc=1; done
@@ -46,7 +46,7 @@ python3 "$D/live_patch.py" "$O/src"
 # Keep short-lived compiler probes and objects on the CPU node.
 build=$(mktemp -d /tmp/g5shower.XXXXXX)
 inimage cmake -G Ninja -S "$O/src" -B "$build" -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_CXX_FLAGS="-march=x86-64 -mtune=generic -ffp-contract=off" > "$O/build.log" 2>&1
+  -DCMAKE_CXX_FLAGS="${G5_HOST_FLAGS:-} -march=x86-64 -mtune=generic -ffp-contract=off" > "$O/build.log" 2>&1
 inimage cmake --build "$build" -j 20 >> "$O/build.log" 2>&1
 cp "$build"/libGeant5Bench* "$O/lib/"
 if [[ -n ${cuda_pid:-} ]]; then wait "$cuda_pid"; fi

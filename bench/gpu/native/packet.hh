@@ -1,0 +1,31 @@
+#pragma once
+#include "../shower/track.hh"
+namespace odd {
+using namespace shower;
+// A bank is transported to completion before any handler consumes these
+// records. The Geant4 track number for a new child is assigned on the host.
+struct Packet {
+  std::uint64_t key,step,counter;
+  Vec pre,end,dir;
+  double time,energy,deposit,path,last;
+  int before,after,process,offset,count,draws;
+  int atom,shell;
+  double binding;
+  Transfer transfer;
+  bool atRest,late,stopped,boundary;
+};
+struct Birth { Secondary child; std::uint64_t key; };
+struct Response {
+  const Packet* steps;
+  const Birth* births;
+  int count,created,tracks,waves,hits,peak;
+  std::uint64_t sent,received;
+  double kernel,wall,maxError;
+};
+struct Native {
+  int (*open)(const char* root,const char* activation);
+  int (*run)(const Particle*,int,Response*);
+  const char* (*error)();
+};
+}
+extern "C" const odd::Native* g5_graph_api();

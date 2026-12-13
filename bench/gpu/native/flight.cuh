@@ -43,9 +43,10 @@ __device__ inline double rate(const GammaTables& t,int medium,double energy) {
 }
 
 template<bool Validate,bool FastOnly=false>
-__device__ inline Stop fly(const Tables& db,Ray ray,int* errors) {
+__device__ inline Stop fly(const Tables& db,Ray ray,int* errors,double residual=-1) {
   auto rng=stream(ray,0);
   double tau=-log(rng.u());
+  if (residual>=0) tau=residual;
   Stop s{ray.pos,ray.time,0,0,ray.placement,0,0,0};
   if (s.id<0) { s.process=hostFlight; return s; }
   int zeros=0;

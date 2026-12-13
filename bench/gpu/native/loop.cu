@@ -87,6 +87,7 @@ struct ClockSet {
   }
 };
 
+#ifndef G5_GRAPH
 void run(fs::path root,fs::path input,fs::path activation,int rank) {
   auto states=bank(input,rank);
   int n=states.size();
@@ -192,8 +193,11 @@ void run(fs::path root,fs::path input,fs::path activation,int rank) {
              <<" bytes "<<bytes<<" hash "<<hash<<std::endl;
   }
 }
+#endif
 }
+#ifndef G5_GRAPH
 int main(int argc,char** argv) {
   require(argc==5,"loop ASTRA ROOTS ATOMS RANK");
   odd::run(argv[1],argv[2],argv[3],std::stoi(argv[4]));
 }
+#endif

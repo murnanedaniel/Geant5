@@ -46,6 +46,10 @@
 #include <string>
 #include <unordered_map>
 
+#ifdef G5_GRAPH
+#include "../native/history.hh"
+#include "../native/packet.hh"
+#endif
 namespace shower {
 namespace {
 using Clock=std::chrono::steady_clock;
@@ -135,6 +139,21 @@ struct Pending {
 };
 struct Worker {
   const DeviceAPI* api{};
+#ifdef G5_GRAPH
+  const odd::Native* native{};
+  odd::Response batch{};
+  std::unordered_map<std::uint64_t,int> head;
+  std::unordered_map<G4Track*,std::uint64_t> child;
+  std::vector<int> nextRecord;
+  std::vector<int> deviceCouple;
+  bool ready() const { return native; }
+  void complete() const {
+    if (!head.empty() || !child.empty()) fail("unsettled device records");
+  }
+#else
+  bool ready() const { return api; }
+  void complete() const {}
+#endif
   bool score=true;
   // Copying a null G4TouchableHandle dereferences its count. Paths arrive
   // out of order, so grow without relocating the not-yet-filled slots.
@@ -156,6 +175,7 @@ struct Worker {
   void event() {
     int current=manager()->GetConstCurrentEvent()->GetEventID();
     if (current==stats.event) return;
+    complete();
     if (!pending.empty() || !entering.empty()) fail("event changed with "+
         std::to_string(pending.size())+" pending and "+std::to_string(entering.size())+" suspended");
     stats.save();
@@ -261,6 +281,9 @@ void attach(const std::vector<Node>& nodes,const std::vector<Face>& faces) {
   for (int i=0;i<h.nodes;++i) {
     Node stored{};
     in.read(reinterpret_cast<char*>(&stored),sizeof stored);
+#ifdef G5_GRAPH
+    w.deviceCouple.push_back(stored.couple);
+#endif
     const auto& v=nodes[i];
     auto* lv=w.touch[i]->GetVolume()->GetLogicalVolume();
     if (!in || stored.copy!=v.copy || stored.parent!=v.parent || stored.physicalId!=v.physicalId ||
@@ -278,13 +301,23 @@ void attach(const std::vector<Node>& nodes,const std::vector<Face>& faces) {
   w.score=std::getenv("G5_SHOWER_NO_OUTPUT")==nullptr;
   void* library=dlopen(setting("G5_SHOWER_LIBRARY"),RTLD_NOW|RTLD_LOCAL);
   if (!library) fail(dlerror());
+#ifdef G5_GRAPH
+  auto native=reinterpret_cast<decltype(&g5_graph_api)>(dlsym(library,"g5_graph_api"));
+  if (!native) fail("no graph API");
+  w.native=native();
+  if (w.native->open(setting("G5_NATIVE_ROOT"),setting("G5_ATOMIC"))) fail(w.native->error());
+#else
   auto get=reinterpret_cast<decltype(&g5_shower_api)>(dlsym(library,"g5_shower_api"));
   if (!get) fail("no device API");
   w.api=get();
   if (w.api->open(setting("G5_SHOWER_DATA"),file.c_str(),setting("G5_SHOWER_ALIGNMENT"))) fail(w.api->error());
+#endif
 }
 
 namespace {
+#ifdef G5_GRAPH
+bool consume(Worker&,G4Track*);
+#endif
 Particle particle(G4Track* t,const G4VTouchable& location,bool boundary) {
   int id=t->GetTrackID();
   auto* creator=t->GetCreatorProcess();
@@ -303,6 +336,10 @@ Particle particle(G4Track* t,const G4VTouchable& location,bool boundary) {
       int k=name=="eIoni" || name=="GammaGeneralProc" ? 0 : name=="eBrem" ? 1 :
             name=="annihil" ? 2 : name=="CoulombScat" ? 4 :
             name=="electronNuclear" || name=="positronNuclear" ? 3 : -1;
+#ifdef G5_GRAPH
+      if (identity.pdg!=22)
+        odd::history(history,p,k,location,worker->deviceCouple.at(worker->placement(&location)));
+#endif
       double mfp=p->GetCurrentInteractionLength();
       if (k>=0 && p->GetNumberOfInteractionLengthLeft()>=0 && mfp>0 && mfp<DBL_MAX)
         history.depth[k]=std::max(0.,p->GetNumberOfInteractionLengthLeft()-t->GetStep()->GetStepLength()/mfp);
@@ -314,9 +351,12 @@ Particle particle(G4Track* t,const G4VTouchable& location,bool boundary) {
 }
 
 bool accept(G4Track* t) {
-  if (!worker || !worker->api || !em(*t)) return false;
+  if (!worker || !worker->ready() || !em(*t)) return false;
   auto& w=*worker;
   w.event();
+#ifdef G5_GRAPH
+  if (consume(w,t)) return true;
+#endif
   int id=t->GetTrackID();
   if (w.hostOnly.count(id)) return false;
   auto it=w.entering.find(id);
@@ -337,7 +377,7 @@ bool accept(G4Track* t) {
 }
 
 bool suspend(G4Track* t) {
-  if (!worker || !worker->api || !em(*t) || t->GetTrackStatus()!=fAlive) return false;
+  if (!worker || !worker->ready() || !em(*t) || t->GetTrackStatus()!=fAlive) return false;
   auto& w=*worker;
   if (w.hostOnly.count(t->GetTrackID()) || w.placement(t->GetNextTouchable())<0) return false;
   // A late track still alive in the host manager can be completing
@@ -362,6 +402,12 @@ struct Frame {
   Outcome outcome;
   Contribution hit;
   Score score;
+#ifdef G5_GRAPH
+  Vec pre;
+  int before;
+  double last;
+  std::uint64_t childKey[2];
+#endif
 };
 struct TrackTape {
   Pending input;
@@ -449,6 +495,22 @@ void dispatch(Worker& w,TrackTape& tape) {
     const auto& result=frame.outcome;
     const auto& to=result.next;
     if (i) step.CopyPostToPreStepPoint();
+#ifdef G5_GRAPH
+    if (state.id.pdg==22 && to.step>state.step+1) {
+      for (auto j=state.step+1;j<to.step;++j) t->IncrementCurrentStepNumber();
+      double dt=(result.path-frame.last)/(CLHEP::c_light*CLHEP::ns/CLHEP::mm);
+      t->SetGlobalTime(t->GetGlobalTime()+dt);
+      t->SetLocalTime(t->GetLocalTime()+dt);
+      t->AddTrackLength(result.path-frame.last);
+      t->SetPosition(g4(frame.pre));
+      state.position=frame.pre;
+      state.timeNs+=dt;
+      step.GetPreStepPoint()->SetGlobalTime(state.timeNs);
+      step.GetPreStepPoint()->SetLocalTime(t->GetLocalTime());
+      step.GetPreStepPoint()->SetPosition(t->GetPosition());
+    }
+    state.placement=frame.before;
+#endif
     t->SetTouchableHandle(w.touch.at(state.placement));
     auto* pre=step.GetPreStepPoint();
     auto* post=step.GetPostStepPoint();
@@ -481,15 +543,24 @@ void dispatch(Worker& w,TrackTape& tape) {
     post->SetMaterial(nextVolume->GetMaterial());
     post->SetMaterialCutsCouple(nextVolume->GetMaterialCutsCouple());
     post->SetSensitiveDetector(nextVolume->GetSensitiveDetector());
+#ifdef G5_GRAPH
+    step.SetStepLength(frame.last);
+#else
     step.SetStepLength(result.path);
+#endif
     step.SetTotalEnergyDeposit(result.deposit);
     step.SetNonIonizingEnergyDeposit(0.);
     t->IncrementCurrentStepNumber();
     step.UpdateTrack();
-    t->AddTrackLength(result.path);
+    t->AddTrackLength(step.GetStepLength());
     t->SetTrackStatus(result.terminated ? fStopAndKill : to.atRest ? fStopButAlive : fAlive);
-    for (int j=0;j<result.count;++j)
+    for (int j=0;j<result.count;++j) {
       w.add(*children,*t,result.children[j],t->GetTouchableHandle());
+#ifdef G5_GRAPH
+      if (!result.late && !w.child.emplace(children->back(),frame.childKey[j]).second)
+        fail("recycled unresolved child");
+#endif
+    }
     if (result.transfer==Transfer::vacancy) {
       ++w.stats.vacancies;
       Return request{to,result.transfer,result.atom,result.shell,result.vacancyEnergy};
@@ -553,6 +624,9 @@ void dispatch(Worker& w,TrackTape& tape) {
   emgr->StackTracks(children);
 }
 
+#ifdef G5_GRAPH
+#include "../native/receive.inc"
+#endif
 void transport(Worker& w,std::size_t first,std::size_t count) {
   std::vector<TrackTape> tape(count);
   std::vector<Particle> active;
@@ -645,14 +719,20 @@ void drain() {
   if (!worker || worker->pending.empty()) return;
   auto& w=*worker;
   auto begin=Clock::now();
+#ifdef G5_GRAPH
+  nativeDrain(w);
+#else
   for (std::size_t first=0;first<w.pending.size();first+=capacity)
     transport(w,first,std::min(std::size_t(capacity),w.pending.size()-first));
+
+#endif
   w.pending.clear();
   w.stats.drainMs+=elapsed(begin);
 }
 void finish() {
   if (!worker) return;
   if (!worker->pending.empty() || !worker->entering.empty()) fail("unfinished event");
+  worker->complete();
   worker->stats.save();
   if (worker->replay) worker->replay->measure(*worker->api);
   delete worker;

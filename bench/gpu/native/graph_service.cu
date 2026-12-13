@@ -1,0 +1,84 @@
+// One worker per GPU. The CPU calls only once per incoming bank.
+#define G5_GRAPH
+#include "loop.cu"
+namespace odd {
+namespace {
+struct Service {
+  Device d{};
+  Trace trace{};
+  Particle* input=nullptr;
+  cudaStream_t stream{};
+  cudaGraphExec_t exec{};
+  std::vector<Packet> steps;
+  std::vector<Birth> births;
+  void open(const char* root,const char* activation) {
+    if (input) return;
+    check(cudaSetDevice(0));
+    cudaDeviceProp gpu{};
+    check(cudaGetDeviceProperties(&gpu,0));
+    require(std::string(gpu.name).find("A100")!=std::string::npos,"device");
+    d=allocateDevice(root,activation);
+    trace.step=allocate<Packet>(maxRecords);
+    trace.birth=allocate<Birth>(maxEnds);
+    input=allocate<Particle>(slots);
+    d.trace=allocate<Trace>(1);
+    check(cudaStreamCreateWithFlags(&stream,cudaStreamNonBlocking));
+    exec=graph(d,stream);
+    std::size_t free,total;
+    check(cudaMemGetInfo(&free,&total));
+    std::printf("G5_NATIVE_DEVICE pci=%d bytes=%lu\n",gpu.pciBusID,(unsigned long)(total-free));
+    require(total-free<32000000000ull,"device memory");
+  }
+  void run(const Particle* incoming,int n,Response& reply) {
+    require(n>0 && n<=slots,"batch size");
+    auto begin=Clock::now();
+    trace.steps=trace.children=0;
+    check(cudaMemsetAsync(d.c,0,sizeof(Counters),stream));
+    check(cudaMemcpyAsync(d.trace,&trace,sizeof(trace),cudaMemcpyHostToDevice,stream));
+    check(cudaMemcpyAsync(input,incoming,n*sizeof(Particle),cudaMemcpyHostToDevice,stream));
+    cudaEvent_t a,b;
+    check(cudaEventCreate(&a)); check(cudaEventCreate(&b));
+    check(cudaEventRecord(a,stream));
+    seed<<<(n+127)/128,128,0,stream>>>(d,input,n);
+    check(cudaGraphLaunch(exec,stream));
+    check(cudaEventRecord(b,stream));
+    Counters stats;
+    check(cudaMemcpyAsync(&stats,d.c,sizeof(stats),cudaMemcpyDeviceToHost,stream));
+    check(cudaMemcpyAsync(&trace,d.trace,sizeof(trace),cudaMemcpyDeviceToHost,stream));
+    check(cudaStreamSynchronize(stream));
+    if (stats.failed) throw std::runtime_error("device audit "+std::to_string(stats.failed));
+    require(stats.end+stats.back-stats.vacancies==n+stats.children,"incomplete graph");
+    require(trace.steps>0 && trace.steps<=maxRecords && trace.children==stats.children,"incomplete trace");
+    steps.resize(trace.steps);
+    births.resize(trace.children);
+    check(cudaMemcpyAsync(steps.data(),trace.step,steps.size()*sizeof(Packet),cudaMemcpyDeviceToHost,stream));
+    if (trace.children)
+      check(cudaMemcpyAsync(births.data(),trace.birth,births.size()*sizeof(Birth),cudaMemcpyDeviceToHost,stream));
+    check(cudaStreamSynchronize(stream));
+    float kernel;
+    check(cudaEventElapsedTime(&kernel,a,b));
+    check(cudaEventDestroy(a)); check(cudaEventDestroy(b));
+    double local;
+    std::memcpy(&local,&stats.maxError,sizeof local);
+    reply={steps.data(),births.data(),trace.steps,trace.children,n+trace.children,stats.iteration,
+           stats.hit,stats.peak,n*sizeof(Particle),steps.size()*sizeof(Packet)+births.size()*sizeof(Birth),
+           kernel,ms(begin),local};
+  }
+};
+Service service;
+std::string message;
+int initService(const char* base,const char* active) {
+  try {service.open(base,active); return 0;}
+  catch(const std::exception& e) {message=e.what(); return 1;}
+}
+int transport(const Particle* p,int n,Response* r) {
+  try {service.run(p,n,*r); return 0;}
+  catch(const std::exception& e) {message=e.what(); return 1;}
+}
+const char* why() {return message.c_str();}
+}
+}
+extern "C" __attribute__((visibility("default"))) const odd::Native* g5_graph_api() {
+  static const odd::Native api{odd::initService,odd::transport,odd::why};
+  return &api;
+}

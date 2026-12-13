@@ -1,5 +1,8 @@
 #pragma once
 #include "lepton.cuh"
+#ifdef G5_GRAPH
+#include "record.cuh"
+#endif
 namespace odd {
 using U64=unsigned long long;
 constexpr int groups=1024, slots=1<<21, maxHits=1<<22, maxEnds=1<<23, maxReturns=1<<21;
@@ -38,6 +41,9 @@ struct Device {
   Contribution* hits;
   End* ends;
   ReturnState* back;
+#ifdef G5_GRAPH
+  Trace* trace;
+#endif
 };
 
 __device__ inline int reserve(int* counter) {
@@ -61,6 +67,9 @@ __device__ inline U64 mix(U64 a) {
 __device__ inline U64 childKey(const Particle& p,int ordinal) {
   return (1ull<<63) | mix(p.id.track^mix((p.step+1)*4+ordinal+1));
 }
+#ifdef G5_GRAPH
+#include "capture.inc"
+#endif
 __device__ inline int kind(const Particle& p,const Geometry& geo) {
   int medium=geo.nodes[p.placement].couple;
   int band=p.atRest ? 0 : p.kineticMeV<1 ? 1 : p.kineticMeV<10 ? 2 : p.kineticMeV<100 ? 3 : 4;
@@ -100,11 +109,14 @@ __device__ inline void returnTrack(Device& d,const Particle& p,Transfer why,int 
   add(&d.c->backEnergy,why==Transfer::vacancy ? binding : p.kineticMeV+rest(p.id.pdg));
 }
 __device__ inline void close(Device& d,const Particle& from,Outcome& outcome,unsigned zeros,
-                             Vec pre,int volume) {
+                             Vec pre,int volume,double last) {
   auto* c=d.c;
   auto& to=outcome.next;
   if (outcome.transfer==Transfer::invalid || outcome.transfer==Transfer::locate) { fail(c,64); return; }
   if (outcome.transfer==Transfer::ambiguous || outcome.transfer==Transfer::muonPair || zeros>=4) {
+#ifdef G5_GRAPH
+    capture(d,from,outcome,volume,pre,last,true);
+#endif
     // No proposal was committed. Let Geant4 transport the incoming state.
     returnTrack(d,(from.id.pdg==22 && outcome.transfer==Transfer::ambiguous) ? to : from,Transfer::ambiguous);
     return;
@@ -114,6 +126,9 @@ __device__ inline void close(Device& d,const Particle& from,Outcome& outcome,uns
     outcome.vacancyEnergy=0;
     outcome.transfer=Transfer::none;
   }
+#ifdef G5_GRAPH
+  capture(d,from,outcome,volume,pre,last,false);
+#endif
   Balance b=balance(from,outcome);
   double error=fabs(b.error());
   if (!isfinite(error+to.timeNs+to.kineticMeV+dot(to.position,to.direction)) ||
@@ -229,7 +244,7 @@ __global__ void charges(Device d) {
     auto p=t.particle;
     auto r=transportCharge<-1>(d.db,p);
     unsigned zeros=(r.geometric==0 && !p.atRest) ? t.zero+1 : 0;
-    close(d,p,r,zeros,p.position,p.placement);
+    close(d,p,r,zeros,p.position,p.placement,r.path);
   }
 }
 
@@ -246,7 +261,7 @@ template<bool Retry> __global__ void rays(Device d) {
   for (int k=blockIdx.x*blockDim.x+threadIdx.x;k<n;k+=blockDim.x*gridDim.x) {
     int i=Retry ? w.order[bins*w.pitch+k] : k;
     auto ray=getRay(d.q[j].photon[i]);
-    enqueue(w,i,fly<false,!Retry>(d.db,ray,nullptr));
+    enqueue(w,i,fly<false,!Retry>(d.db,ray,nullptr,d.q[j].photon[i].depth[0]));
   }
 }
 template<int K> __global__ void collide(Device d) {
@@ -264,7 +279,7 @@ template<int K> __global__ void collide(Device d) {
     r.next.polarization=p.polarization;
     atomicAdd(&d.c->planes,U64(s.steps-(s.id>=0 && K>0 && K<lateFlight)));
     Vec pre=translate(s.pos,p.direction,-s.last);
-    close(d,p,r,0,pre,s.id);
+    close(d,p,r,0,pre,s.id,s.last);
   }
 }
 
