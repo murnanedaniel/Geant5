@@ -2486,3 +2486,25 @@ and every workload ratio. The separate file `continuous.csv` in
 the results directory records the manual variants, code revisions,
 design parents and delivery clocks. A successful record check alone
 cannot set its physics pass flag.
+
+### Joint submission result
+
+Job 63109734 grouped 176 of 980 requests into pairs. The policies
+consumed the same 301,187,169 callback packets. Job 63109754
+verified all 37 collections and all contribution files across
+the 128 inputs. The elapsed difference of 3.14% was smaller
+than the predicted 10%. There is a single measurement per policy.
+The exchange timer increased despite fewer GPU submissions. The
+observed wall-time change cannot be assigned to the exchange.
+
+| Job 63109734, ms/event | Separate | Joined |
+| :--- | ---: | ---: |
+| Full DD4hep event loop | 151.29 | 146.54 |
+| Mean service interval per worker | 1,007.15 | 1,038.42 |
+| Mean other drain time per worker | 1,714.04 | 1,563.68 |
+
+The output manifest is `p3-edm-63109754/large.sha256` in the
+Astra directory, SHA256
+`6f78e971837dca785bc8d062242b30b402fd3e02b1f8d3c6881b690afd28d6a8`.
+The source and time tables are in the results directory under
+the producer and check job numbers.

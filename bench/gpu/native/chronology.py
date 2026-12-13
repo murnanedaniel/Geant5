@@ -87,6 +87,7 @@ groups=[
     ('07d373d4','fixed work scaling with at-rest correction','63109545'),
     ('0bbd2b52','live worker grouping','63109734 63109754'),
     ('07d373d4','corrected warp queue','63110093'),
+    ('22a29315','larger banks and long stream','63110285'),
 ]
 
 def run(*args):
