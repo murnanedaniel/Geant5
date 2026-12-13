@@ -271,7 +271,9 @@ inline void bankHeader(std::ostream& csv) {
 #endif
   csv<<'\n';
 }
-#ifdef G5_DISTINCT
+#ifdef G5_CONTINUOUS
+#include "continuous.inc"
+#elif defined(G5_DISTINCT)
 #include "distinct.inc"
 #else
 void runPipe(fs::path root,fs::path input,fs::path atoms) {
