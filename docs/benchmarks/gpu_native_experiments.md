@@ -4913,3 +4913,20 @@ I expect 24 workers to reduce CPU contention but leave enough
 events in flight to overlap GPU service and output. Compare
 the best verified result for each engine and report both
 the loop and the full launch clock. This is a tuning screen.
+
+## Start four DD4hep ranks in a shared container
+
+Launching four independent images and accessing Geant4
+data over the parallel file system could explain some of
+the time outside the event loop in job 63119977. Check
+the original twelve datasets on a CPU node. Read every
+file twice, record the exact path, size and SHA256, and
+compare all bytes after restoring a sealed bundle into an
+empty local directory. Keep the bundle outside the repository.
+
+Count restore and validation inside the outer clock for
+each engine using staged data. I expect shared launch,
+local data and earlier GPU initialization together to save
+4 to 12 seconds per matched arm over 512 events. Use
+identical native output, verified regional Celeritas settings
+and complete readout checks to decide eligibility.
