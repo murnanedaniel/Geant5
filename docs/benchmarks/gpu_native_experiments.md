@@ -4671,3 +4671,22 @@ clocks and all launch, output and stream checks. The forecast
 is the one in the shared setup plan above. Even an improvement
 on the shorter event interval must retain the final file
 drain before comparing total costs.
+
+## Combine the collision search result with photon refill
+
+In job 63119371 program 64 measured 10.066 ms/event against
+10.131 for the compact control. The launch search selected
+96 threads per block for the two largest collision kernels.
+None of the charged block-size changes in this population
+improved the control. All eight scored programs passed the
+keyed preflights before the selection.
+
+Test that collision choice in the photon refill build of
+the longer bank. Use incident energy to move 60% of a mean
+group from the final transfer to earlier groups. Require
+every recorded root, all original stream IDs, the hardware
+launch readback, the independent full state and photon
+comparisons and matching work across schedules. Reject an
+overflow. I forecast 9.2 to 9.6 ms for one pass over 1,024
+distinct events including fresh host staging. A new grouping
+requires reporting change in timing and output separately.

@@ -746,6 +746,9 @@ inline cudaGraphExec_t graph(Device d,cudaStream_t stream,burst::Writer writer={
 #include "launch_shape.inc"
 inline cudaGraphExec_t graph(Device d,cudaStream_t stream,int program=0) {
 #elif defined(G5_PHOTON_WARP_BUILD)
+#ifdef G5_LONG_FIT
+#include "launch_shape.inc"
+#endif
 #include "photonwarp.inc"
 inline cudaGraphExec_t graph(Device d,cudaStream_t stream,photonwarp::Plan flight={}) {
 #else
@@ -830,7 +833,12 @@ inline cudaGraphExec_t graph(Device d,cudaStream_t stream) {
 #elif defined(G5_BURST)
   if (writer.span) burst::install(body,d,writer);
 #elif defined(G5_PHOTON_WARP_BUILD)
-  if (flight.mode) photonwarp::install(body,d,flight,cacheBytes);
+  if (flight.mode) {
+#ifdef G5_LONG_FIT
+    reshape(body,d,64);
+#endif
+    photonwarp::install(body,d,flight,cacheBytes);
+  }
 #elif defined(G5_LAUNCH_SEARCH)
   if (program) reshape(body,d,program);
 #endif

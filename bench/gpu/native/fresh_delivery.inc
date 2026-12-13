@@ -48,7 +48,12 @@ struct FreshBank {
     std::array<int,nEvents> order;
     std::iota(order.begin(),order.end(),0);
     std::stable_sort(order.begin(),order.end(),[&](int a,int b){return plan.energy[a]>plan.energy[b];});
-#ifdef G5_FRESH_TUNE
+#ifdef G5_LONG_FIT
+    // Shift 60% of a mean group from each last slot to the rest of
+    // the bank to reduce the exposed transfer. Do not split an event.
+    const double reserve=0.60*std::accumulate(plan.energy.begin(),plan.energy.end(),0.)/blockCount;
+    for (int k=blockCount-4;k<blockCount;++k) plan.load[k]=reserve;
+#elif defined(G5_FRESH_TUNE)
     // Reserve part of the final wave to shorten the nonoverlapped drain.
     // This only changes input grouping. No particle is dropped or split.
     const double reserve=std::accumulate(plan.energy.begin(),plan.energy.end(),0.)/(4.*blockCount);
