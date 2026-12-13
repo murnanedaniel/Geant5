@@ -1,0 +1,14 @@
+resident_grid rank=0 mode=1 blocks=216 threads=128 registers=254 local=4976
+resident_grid rank=2 mode=1 blocks=216 threads=128 registers=254 local=4976
+resident_grid rank=3 mode=1 blocks=216 threads=128 registers=254 local=4976
+resident_grid rank=1 mode=1 blocks=216 threads=128 registers=254 local=4976
+resident_grid rank=0 mode=1 blocks=216 threads=128 registers=254 local=4976
+resident_grid rank=2 mode=1 blocks=216 threads=128 registers=254 local=4976
+resident_grid rank=3 mode=1 blocks=216 threads=128 registers=254 local=4976
+resident_grid rank=1 mode=1 blocks=216 threads=128 registers=254 local=4976
+identity 5355027 18898177 410416 differences 1528984
+identity 5065724 19020156 472390 differences 1527699
+identity 5254608 18855607 434890 differences 1505362
+identity 5308622 18971447 459102 differences 1523565
+terminate called after throwing an instance of 'std::runtime_error'
+  what():  return or contribution changed
