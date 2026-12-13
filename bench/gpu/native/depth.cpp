@@ -25,7 +25,11 @@ struct Row {
 };
 using Table=std::map<std::tuple<int,int,int,int>,Row>;
 Table process(fs::path root,int file,Navigator nav,GammaTables gamma) {
+#ifdef RESTORED
+  auto input=fs::current_path();
+#else
   auto input=root/"p3-input-63101747";
+#endif
   auto name=std::to_string(file);
   std::ifstream rays(input/(name+".ray"),std::ios::binary),labels(input/(name+".ref"),std::ios::binary);
   std::ifstream tracks(root/"cpu-63085096/record"/("tracks_116_"+name+".bin"),std::ios::binary);
@@ -41,8 +45,9 @@ Table process(fs::path root,int file,Navigator nav,GammaTables gamma) {
   while (rays.read((char*)&ray,sizeof ray)) {
     if (!labels.read((char*)&label,sizeof label)) throw std::runtime_error("label");
     int kind=5;
-    if (available && t.event==ray.event && t.track==ray.track && ray.time==t.time &&
-        t.position.x==ray.pos.x && t.position.y==ray.pos.y && t.position.z==ray.pos.z) {
+    if (available && t.event==ray.event && t.track==ray.track && (
+        ((t.kind==2 || t.kind==4) && ray.serial==t.steps) || (ray.time==t.time &&
+        t.position.x==ray.pos.x && t.position.y==ray.pos.y && t.position.z==ray.pos.z))) {
       kind=t.kind;
       available=next();
     }
