@@ -221,3 +221,28 @@ annihilation photons. Return recoil ions at birth and require every item
 in the charged queue to be an electron or positron. I expect this to remove
 the half-MeV error and preserve all recoil kinetic energy in the hand-back
 record. Keep the original tolerance and budget prediction.
+
+## Development comparison and flight-length test
+
+For job 63102194, summing flight lengths by event gave a shift of +0.507%
+relative to the Geant4 flight inputs in job 63101747, with a two-standard-error
+half-width of 0.155%. The plane and step total shifted by −0.094% with a
+half-width of 0.097%. The unadjusted photon energy column also counts
+energy passed to a nuclear process as outgoing on the device. Geant4 has
+already run that process. Do not interpret it as a final-state comparison.
+
+Job 63102402 gave −0.010% with a half-width of 0.048% on mean charged
+path excluding hand-back requests. This inclusive result cannot resolve
+the individual material and energy bins. For example, in tungsten from
+1 to 10 MeV the electron comparison was +0.094% with a half-width of 0.070%.
+
+I predict the photon length comparison will depend on where the recorded
+flight starts. Integrate the device opacity over the actual Geant4 flight,
+checking the material at its endpoint against the independent Geant4
+label. Compare the sum of the optical depths with the number of interactions,
+including the depth accumulated by particles censored at a boundary.
+For an initially exponential depth, the expected observed optical depth
+is the probability of an interaction before the censoring point. Check
+separately by energy, material, entry and continuation. I expect the largest
+relative deviations in rays entering from outside the record. The test
+uses no parameters fitted to a validation event.
