@@ -54,6 +54,7 @@ groups=[
     ('7f97db42','corrected model readback and gate','63107348 63107353 63107355 63107361'),
     ('7f97db42','corrected model matched engines and transfer controls','63107364 63107369 63107372 63107377 63107414 63107416 63107445'),
     ('0be6916d','distinct event pipeline','63107419'),
+    ('d205f4f2','alternate output routing','63107504 63107511'),
 ]
 
 def run(*args):
