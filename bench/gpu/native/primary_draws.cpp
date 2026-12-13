@@ -13,6 +13,9 @@
 #include <dlfcn.h>
 #include <iomanip>
 #endif
+#ifdef G5_BIRTH_SLOTS
+#include "birth_slots.hh"
+#endif
 #include <G4PrimaryVertex.hh>
 #include <G4PrimaryParticle.hh>
 #include <cstring>
@@ -39,6 +42,10 @@ struct Shared : CLHEP::HepJamesRandom {
   bool write{},independent{},children{},onChild{};
   std::array<int,rows> next{};
   int offset=0,limit=0,childTurns=0;
+#ifdef G5_BIRTH_SLOTS
+  birthslots::Blocks blocks;
+  static_assert(birthslots::Blocks::size*birthslots::Blocks::span==childSpan);
+#endif
   long childDraws=0;
   CLHEP::HepRandomEngine* prior{};
   int event=-1,track=0,pos=0,selected=0;
@@ -110,6 +117,9 @@ struct Shared : CLHEP::HepJamesRandom {
     check(mode=="record" || mode=="consume" || mode=="parents" || independent);
     children=mode=="record" || mode=="consume";
     next.fill(0);
+#ifdef G5_BIRTH_SLOTS
+    blocks.reset();
+#endif
     childTurns=0;
     childDraws=0;
     write=mode=="record";
@@ -151,6 +161,9 @@ struct Shared : CLHEP::HepJamesRandom {
       check(bool(out));
     }
 #endif
+#ifdef G5_BIRTH_SLOTS
+    std::printf("G5_BLOCKS event=%d claimed=%ld collided=%ld\n",event,blocks.taken,blocks.collided);
+#endif
     std::printf("G5_CHILDREN event=%d turns=%d shared=%ld\n",event,childTurns,childDraws);
     std::printf("G5_PRIMARY event=%d rows=%d mapped=%ld overflow=%ld\n",event,selected,mapped,overflow);
     event=-1;
@@ -168,6 +181,12 @@ struct Shared : CLHEP::HepJamesRandom {
       offset=(track-1)*width;
       limit=width;
     } else {
+#ifdef G5_BIRTH_SLOTS
+      if (!children || !blocks.start(*t)) return;
+      track=t->GetTrackID();
+      offset=primarySpan;
+      limit=childSpan;
+#else
       // Primary IDs are unique for this event. Only direct children
       // of a recorded primary get an address. No child ID from the
       // reference is supplied to the trial. Each slot is used once.
@@ -177,6 +196,7 @@ struct Shared : CLHEP::HepJamesRandom {
       track=t->GetTrackID();
       offset=primarySpan+((parent-1)*siblings+ordinal++)*childWidth;
       limit=childWidth;
+#endif
       ++childTurns;
     }
 #ifdef G5_DRAW_PROBE
@@ -207,7 +227,17 @@ struct Shared : CLHEP::HepJamesRandom {
 #ifdef G5_DRAW_PROBE
     if (write) { ++mapped; ++pos; if (onChild) ++childDraws; return z; }
 #endif
-    auto& slot=table[offset+pos++];
+    int index;
+#ifdef G5_BIRTH_SLOTS
+    if (onChild) {
+      const int k=pos++;
+      if (k%blocks.span==0) offset=blocks.claim(k/blocks.span);
+      if (offset<0) { ++overflow; return z; }
+      index=primarySpan+offset+k%blocks.span;
+    } else
+#endif
+    index=offset+pos++;
+    auto& slot=table.at(index);
     if (onChild) ++childDraws;
     ++mapped;
     if (write) slot=z;

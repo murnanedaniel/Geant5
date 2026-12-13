@@ -35,7 +35,16 @@ def validate(folder, reference, arm):
         assert sorted(int(t[0]) for t in descendants) == list(range(32))
         child_total = sum(int(t[2]) for t in descendants)
         assert (child_total == 0) == (arm == 'parents')
-        print(arm, 'direct child draws', child_total)
+        if (folder / 'policy').exists():
+            blocks = re.findall(r'G5_BLOCKS event=(\d+) claimed=(\d+) collided=(\d+)', log)
+            assert sorted(int(x[0]) for x in blocks) == list(range(32))
+            assert all(0 <= int(x[1]) <= (1 << 19) for x in blocks)
+            claimed = sum(int(x[1]) for x in blocks)
+            assert child_total <= 32 * claimed
+            print(arm, 'descendant draws', child_total, 'blocks', claimed,
+                  'collisions', sum(int(x[2]) for x in blocks))
+        else:
+            print(arm, 'direct child draws', child_total)
         print(arm, 'primary calls, shared slots and excess', [sum(int(x[k]) for x in entries) for k in (1, 2, 3)])
     return worker / 'edm4hep.root'
 

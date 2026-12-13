@@ -25,9 +25,14 @@ ulimit -c 0
 ref=0386e724d918bc1d826ca4a6bd7339aef66ec5f1
 git archive "$ref" bench/plugin | tar xf - -C "$O/src" --strip-components=2
 printf '\ntarget_sources(Geant5Bench PRIVATE "%s/primary_draws.cpp")\n' "$N" >> "$O/src/CMakeLists.txt"
+flags=""
+if [[ ${1:-} == addressed ]]; then
+  flags="-DG5_BIRTH_SLOTS"
+  echo addressed > "$O/policy"
+fi
 build=$(mktemp -d /tmp/g5draw.XXXXXXXX)
 inimage cmake -G Ninja -S "$O/src" -B "$build" -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_CXX_FLAGS="-march=x86-64 -mtune=generic -ffp-contract=off" > "$O/build.log" 2>&1
+  -DCMAKE_CXX_FLAGS="$flags -march=x86-64 -mtune=generic -ffp-contract=off" > "$O/build.log" 2>&1
 inimage cmake --build "$build" -j 24 >> "$O/build.log" 2>&1
 cp "$build"/libGeant5Bench* "$O/lib/"
 mkdir -p /tmp/g5install

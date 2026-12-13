@@ -365,3 +365,30 @@ predict at least 10% of primaries differ by their first
 observed step, and some underlying draws are missing from
 the wrapper. Neither a mismatch of counters nor agreement
 of the logged steps establishes a full distributional result.
+
+## Sharing by exact starting state
+
+Job 63120433 counted all underlying engine calls over the
+sampled primary turns. In the original arm both counters
+reported 11,668,387 draws. In the shared arm both counted
+11,666,298. None of the 5,093 primary tracks had a different
+sampled early step. The short-step and missing-draw forecasts
+were wrong. That test checks primaries only.
+
+Keep the same two fixed arrays and the same primary addresses.
+Replace the direct-child ordinal with a private hash of the
+particle species, initial position, direction, time and kinetic
+energy at its first tracking turn. Apply this address rule to
+all generations starting inside the tracker envelope. Each
+execution independently claims an unused block of uniforms
+before reading it. If another track has already used a block,
+use the local random stream for this block. The memory shared
+between runs contains only a fixed number of doubles. Failed
+claims and counts never cross between the runs.
+
+I predict 35% to 65% matched tracker hits in the new CPU arm
+and at least a 20% reduction in count dispersion versus the
+independent seed. Require the same stock fingerprints, matched
+vertices and independence of all local reservations. This
+experiment changes no physics model, cut or decision. It
+cannot be used for an official verdict.
