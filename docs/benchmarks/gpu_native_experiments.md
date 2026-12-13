@@ -3076,3 +3076,15 @@ limits are the same as in the other large-bank trials.
 The executable `build-63110516-combined/replay` in the Astra
 directory has SHA256
 `4075825c59bb622c920d92543bc775267c30138d204e0ee3badc5dfe3c8cdab8`.
+
+### Accounting for fresh inputs
+
+Report root preparation in job 63111467 separately. Divide the
+one-time preparation interval for a bank by its 128 distinct events
+to illustrate the CPU cost if every bank were new. Treat this
+as a serial cost scenario, since a future producer might overlap
+it with transport. This interval leaves out reading the files.
+The device comparison still times all uploads. The 20-pass clock
+measures a stream at fixed input. It cannot measure new generator
+events, the next Geant4 action or host decoding. Do not add
+unmeasured host throughput to either clock.
