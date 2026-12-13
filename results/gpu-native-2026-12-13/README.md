@@ -12,7 +12,7 @@ of the corrected physics.
 | Question | Primary record | Cross-check |
 | :--- | :--- | :--- |
 | Were the recorded inputs identical? | [Bank 63107126](63107126/hashes.sha256) | [Input and library hashes for 63109514](63109514/inputs) |
-| How did the live event loop compare with Celeritas? | [Clock and worker assignment, 63109514](63109514/times.json) | [Saved output checks, 63109522](63109522/) |
+| How did the live event loop compare with Celeritas? | [Clock and worker assignment, 63109514](63109514/times.json) and [offload warnings](63109514/configuration.json) | [Saved output checks, 63109522](63109522/) |
 | Did the original workload test pass? | [All ratios and decisions, 63109490](63109490/workload.csv) | [Paired errors](63109490/errors.csv) and [diagnostics](63109490/workload.json) |
 | Do contributions reach the event files? | [Readback totals, 63109490](63109490/direct.json) | [Event results](63109490/direct.csv) and [source file hashes](63109490/large.sha256) |
 | What does one GPU cost compared with four? | [Medians and memory, 63109545](63109545/summary.json) | [All trials](63109545/widths.csv), [one card](63109545/stream-1.csv) and [four cards](63109545/stream-4.csv) |

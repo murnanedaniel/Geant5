@@ -220,8 +220,15 @@ the same seeds and production libraries. Job 63109522 checked the
 stored counts and truth links. It matched native deposits by cell,
 time, energy and multiplicity. The file totals also include other
 deposits from Geant4. The native audit writes contribution files
-in addition to the event data. Celeritas uses its field map and
-omits Coulomb scattering and the optional photonuclear extension.
+in addition to the event data.
+
+All four workers in job 63109514 activated Celeritas 0.7.1 on
+the GPU. They used the RZ field map but reported a missing
+field configuration action and selected default field parameters.
+The import warned of four particle definitions for three offloaded
+species. The offload omits Coulomb scattering and did not enable
+the optional photonuclear extension. This limits the comparison
+to the measured setups. CPU Geant4 remains the physics reference.
 
 | Job 63109514 | ms/event | Stored particles | Calorimeter cells | Contributions |
 | :--- | ---: | ---: | ---: | ---: |
