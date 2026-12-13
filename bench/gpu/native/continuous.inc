@@ -36,7 +36,12 @@ void consumeSlot(Pipe& gpu,int j,int score,int streamIndex,int repeats,int rep,s
 void independent(Pipe& gpu,int count,int score,int rep,std::ostream& f) {
   static_assert(depth==2);
   gpu.select();
-  for (int t=0;t<2*count;++t) {
+#ifdef G5_RESIDENT
+  const int total=count;
+#else
+  const int total=2*count;
+#endif
+  for (int t=0;t<total;++t) {
     int j=t%2;
     if (t>=2) consumeSlot(gpu,j,score,t-2,count,rep,f);
     gpu.issue(j,j,score,true);
@@ -47,9 +52,8 @@ void independent(Pipe& gpu,int count,int score,int rep,std::ostream& f) {
     gpu.scoreBank(j);
     gpu.snapshot(j,score);
   }
-  gpu.transfer(1);
-  consumeSlot(gpu,0,score,2*count-2,count,rep,f);
-  consumeSlot(gpu,1,score,2*count-1,count,rep,f);
+  gpu.transfer((total-1)&1);
+  for (int t=std::max(0,total-2);t<total;++t) consumeSlot(gpu,t&1,score,t,count,rep,f);
 }
 void runPipe(fs::path root,fs::path input,fs::path atoms) {
 #ifdef G5_RAW
@@ -61,10 +65,23 @@ void runPipe(fs::path root,fs::path input,fs::path atoms) {
     check(cudaSetDevice(i));
     int base=2*i;
     auto& card=cards[i];
+#ifdef G5_RESIDENT
+    events[base].insert(events[base].end(),events[base+1].begin(),events[base+1].end());
+    require(events[base].size()<=slots,"initial population exceeds capacity");
+#endif
     int most=base+(events[base+1].size()>events[base].size());
     card=std::make_unique<Pipe>(root,atoms,events[most],i);
     for (int j=0;j<2;++j) {
+#ifdef G5_RESIDENT
+      card->stage(j,events[base]);
+      if (j) {
+        card->ref[1]=card->ref[0];
+        card->hash[1]=card->hash[0];
+        continue;
+      }
+#else
       card->stage(j,events[base+j]);
+#endif
 #ifdef G5_RAW
       card->setRaw(j,raw[base+j]);
 #endif

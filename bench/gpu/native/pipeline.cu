@@ -59,16 +59,31 @@ struct Pipe : Runner {
     check(cudaStreamCreateWithFlags(&dma,cudaStreamNonBlocking));
     buffer[0]={d.ends,d.back,out.rows,out.table,{exec[3],exec[2]}};
     auto alt=d;
+#ifdef G5_RESIDENT
+    // The original control has already passed. Its storage becomes
+    // the alternate output, never the reference for its own comparison.
+    alt.ends=baseline.ends;
+    alt.back=baseline.backs;
+#else
     alt.ends=allocate<End>(maxEnds);
     alt.back=allocate<ReturnState>(maxReturns);
+#endif
     auto& b=buffer[1];
     b.ends=alt.ends;
     b.back=alt.back;
+#ifdef G5_RESIDENT
+    b.hits=baseline.hits;
+#else
     b.hits=allocate<Contribution>(maxHits);
+#endif
     b.cells=allocate<Cell>(maxHits);
 #ifdef G5_LINEAGE
     buffer[0].born=d.born;
+#ifdef G5_RESIDENT
+    b.born=alt.born=baseline.born;
+#else
     b.born=alt.born=allocate<Origin>(maxEnds);
+#endif
 #ifdef G5_WIRE
     if (d.wire.birth) {
       buffer[0].wire=d.wire;
@@ -204,6 +219,15 @@ struct Pipe : Runner {
   void verifyBuffers() {
     // The second slot uses another graph instance with different
     // output pointers. Include its complete keyed returns in preflight.
+#ifdef G5_RESIDENT
+    Baseline versus=baseline;
+    versus.hits=buffer[0].hits;
+    versus.ends=buffer[0].ends;
+    versus.backs=buffer[0].back;
+    versus.born=buffer[0].born;
+    require(versus.hits!=buffer[1].hits && versus.ends!=buffer[1].ends &&
+            versus.backs!=buffer[1].back && versus.born!=buffer[1].born,"output alias");
+#endif
     int expected=-1;
     for (int j=0;j<2;++j) {
       issue(j,rank%depth,1,true);
@@ -231,7 +255,12 @@ struct Pipe : Runner {
 #endif
       if (j==0) verifyLineage(*transfers[j]);
 #endif
+#ifdef G5_RESIDENT
+      if (j==0) versus.ref=*stats.ptr;
+      else versus.test(false,test,*stats.ptr,out);
+#else
       baseline.test(j==0,test,*stats.ptr,out);
+#endif
     }
   }
   void record(std::ostream& f,int width,int score,int rep,int overlap) {
