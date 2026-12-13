@@ -2,20 +2,23 @@
 // A device child is appended after its parent has entered the graph.
 // Requiring each parent to exist already also rules out cycles.
 void verifyLineage(const Download& x) {
-  std::array<std::unordered_set<U64>,16> trees;
-  for (auto& q:trees) q.reserve(700000);
+  std::array<std::unordered_set<U64>,128> trees;
   auto* starts=prepareInput(x.part);
   for (int i=0;i<n;++i) {
     const auto& id=starts[i].id;
-    require(trees.at(id.event%16).insert(id.track).second,"duplicate input key");
+    auto& q=trees.at(id.event+eventBase(x.part));
+    if (q.empty()) q.reserve(700000);
+    require(q.insert(id.track).second,"duplicate input key");
   }
   auto tree=[&](const Identity& id) -> auto& {
-#ifdef G5_DISTINCT
+#ifdef G5_GROUPED
+    require(id.event<128,"invalid group");
+#elif defined(G5_DISTINCT)
     require(id.event/8==unsigned(4*rank+x.part),"wrong event block");
 #else
     require(id.event/16==unsigned(x.part),"wrong partition");
 #endif
-    return trees.at(id.event%16);
+    return trees.at(id.event);
   };
   for (int i=0;i<x.n.children;++i) {
     const auto& row=x.born->ptr[i];

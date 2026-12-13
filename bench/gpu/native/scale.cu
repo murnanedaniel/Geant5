@@ -39,7 +39,11 @@ struct Runner {
     current=std::make_unique<Pinned<Particle>>(p.size());
     std::copy(p.begin(),p.end(),current->ptr);
     for (const auto& x:p) {
+#ifdef G5_GROUPED
+      require(x.id.event<128,"invalid event");
+#else
       require(x.id.event/8==unsigned(4*rank+group),"partition");
+#endif
       incident[group]+=x.kineticMeV+rest(x.id.pdg);
     }
   }

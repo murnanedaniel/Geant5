@@ -2,17 +2,24 @@
 // There is no modulo remapping of the Philox key or input reuse.
 void runPipe(fs::path root,fs::path input,fs::path atoms) {
   std::unique_ptr<Pipe> cards[4];
+#ifdef G5_GROUPED
+  auto events=arrangeInputs(input,std::getenv("G5_BALANCE")!=nullptr);
+#endif
   for (int rank=0;rank<4;++rank) {
     check(cudaSetDevice(rank));
-    std::vector<Particle> samples[4];
+    std::vector<Particle> samples[depth];
     int most=0;
-    for (int j=0;j<4;++j) {
+    for (int j=0;j<depth;++j) {
+#ifdef G5_GROUPED
+      samples[j]=std::move(events[depth*rank+j]);
+#else
       samples[j]=bank(input,4*rank+j);
+#endif
       if (samples[j].size()>samples[most].size()) most=j;
     }
     auto& card=cards[rank];
     card=std::make_unique<Pipe>(root,atoms,samples[most],rank);
-    for (int j=0;j<4;++j) {
+    for (int j=0;j<depth;++j) {
       card->stage(j,samples[j]);
       card->verify(j);
     }

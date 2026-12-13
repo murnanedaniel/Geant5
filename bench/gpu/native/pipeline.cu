@@ -4,7 +4,9 @@
 #define G5_PIPE
 #include "scale.cu"
 namespace odd {
-#ifdef G5_DISTINCT
+#ifdef G5_GROUPED
+constexpr int depth=2;
+#elif defined(G5_DISTINCT)
 constexpr int depth=4;
 #else
 constexpr int depth=5;
@@ -23,6 +25,9 @@ struct Download {
   Download(int end,int returns,int scored,int count) :
     ends(end),back(returns),hits(scored),cells(count) {}
 };
+#ifdef G5_GROUPED
+#include "grouped.inc"
+#endif
 struct Buffer {
   End* ends;
   ReturnState* back;
@@ -162,7 +167,7 @@ struct Pipe : Runner {
     // output pointers. Include its complete keyed returns in preflight.
     int expected=-1;
     for (int j=0;j<2;++j) {
-      issue(j,rank,1,true);
+      issue(j,rank%depth,1,true);
       scoreBank(j);
       copyBank(j,1);
       drainCopies();
@@ -192,7 +197,12 @@ struct Pipe : Runner {
     for (int j=0;j<depth;++j) {
       auto& x=*transfers[j];
 #ifdef G5_DISTINCT
-      if (score && overlap && rep<0) verifyLineage(x);
+      if (score && overlap && rep<0) {
+        verifyLineage(x);
+#ifdef G5_GROUPED
+        compareContributions(x);
+#endif
+      }
 #endif
       auto& c=x.n;
       U64 h=0;
