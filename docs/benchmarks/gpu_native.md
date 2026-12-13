@@ -678,3 +678,17 @@ opacity bit for bit against an independent lookup in the warm-up,
 including the element contributions at low energy. I predict at least
 a 20% reduction in the direct flight stage. Test the two changes
 separately and together.
+
+### Increasing the batch to 64
+
+Try four replicas of the sixteen input events per GPU from job 63103922.
+Keep every initial particle but use distinct Philox event keys for the
+replicas within a batch. Run the same batch on each card for throughput
+measurements. This still represents only sixteen distinct generator events.
+Use a maximum of 32 GB per device and a limit of ten seconds for the
+latency of a batch including transfers. Reject overflow. Test the
+131,072 threshold, a larger threshold and two block sizes. I predict
+one configuration below 10 ms for device work including scoring and
+above 9.3 ms after transfer of all the records. The Geant4 processing
+of returns will still be outside that clock. Require all outputs and
+energy checks in this batch as well.
