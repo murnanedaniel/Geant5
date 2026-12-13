@@ -26,7 +26,7 @@ for k in 0 1 2 3; do
     w=w00$k
     rc=0
     inimage python3 bench/gate/bitwise.py compare "$ref/$w/edm4hep.root" "$test/$w/edm4hep.root" --json "$O/edm-$k.json" > "$O/compare-$k.log" 2>&1 || rc=1
-    for j in {0..23}; do
+    for ((j=0; j<${G5_BANK_SIZE:-24}; ++j)); do
       name=contributions-$j.bin
       cmp "$ref/$w/$name" "$test/$w/$name" || rc=1
     done
@@ -36,8 +36,10 @@ for k in 0 1 2 3; do
 done
 rc=0
 for pid in "${pids[@]}"; do wait "$pid" || rc=1; done
-python3 bench/gpu/native/drain.py "$ref" "$test" "${@:3}" > "$O/drain.json" || rc=1
-cat "$O/drain.json"
+if [[ ${G5_BANK_SIZE:-24} == 24 ]]; then
+  python3 bench/gpu/native/drain.py "$ref" "$test" "${@:3}" > "$O/drain.json" || rc=1
+  cat "$O/drain.json"
+fi
 cd "$A"
 printf '%s\0' "$ref"/w00*/{contributions-*.bin,edm4hep.root} "$test"/w00*/{contributions-*.bin,edm4hep.root} | xargs -0 -n1 -P8 sha256sum |sort -k2 > "$O/large.sha256"
 sha256sum "$O/large.sha256"
