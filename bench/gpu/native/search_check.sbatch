@@ -28,6 +28,10 @@ for record in "${records[@]:1}"; do
   ok=0
   python3 -B bench/gpu/native/search_check.py "$root/$control" "$root/$name" > "$O/$name.json" || ok=1
   G5_VERIFY_LABEL=$name bash bench/gpu/native/identical.sbatch "$1/$name" "$1/$control" || ok=1
+  policy=${record##*:}
+  if [[ $policy == stage* ]]; then
+    python3 -B bench/gpu/native/stageout_check.py "$root/$control" "$root/$name" "${policy#stage}" > "$O/$name/split.json" || ok=1
+  fi
   echo "$ok" > "$O/$name.rejected"
   if ((ok)); then rc=1; fi
 done
