@@ -77,6 +77,8 @@ groups=[
     ('2104f543','range corrected readout','63109106 63109128'),
     ('2104f543','range corrected layouts','63109131 63109135'),
     ('90a29a42','independent range test','63109120 63109122'),
+    ('4f8ded3e','transposed charged queue','63109228'),
+    ('dd6c9003','range comparison output check','63109231'),
 ]
 
 def run(*args):

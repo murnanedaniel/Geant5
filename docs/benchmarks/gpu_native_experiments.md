@@ -2106,3 +2106,16 @@ outputs of both engines. Verify the individual native contributions
 against the corresponding files. I expect no lost links or unmatched
 native deposits. As in job 63108188, I expect different numbers of
 stored particles in Celeritas and native.
+
+### Repeat the workload screen on the same development events
+
+Use the service of job 63109079 with all callbacks retained for
+the workload observer. Keep the original Geant4 reference of job
+63091925, the assigned seeds, the draw count definition, and the
+profiled events of job 63107348. Run the original 38 comparisons
+with the same 20% tolerance. I expect all in-window contributions
+to match saved records. I also expect the original workload check
+to continue to fail on photon callbacks, the host stack and
+secondaries. The range correction only changes the outcome of
+a cut near a plate surface. State the diagnostic before-drop and
+full-flight counts separately from the unchanged decision.
