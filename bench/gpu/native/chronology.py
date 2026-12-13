@@ -181,6 +181,9 @@ groups=[
     ('1f6af443','irregular charge boundaries','63120500'),
     ('2e2db899','birth address blocks','63120606'),
     ('331c43c0','reverse regional comparison','63120763 63120767'),
+    ('d33d740a','training profile and identity check','63120990 63120993'),
+    ('c464ea2a','alternate birth addresses','63121024'),
+    ('ee5160bb','shared setup timing and queued summaries','63121041 63121046 63121050 63121052'),
 ]
 
 def run(*args):

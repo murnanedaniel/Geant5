@@ -4883,8 +4883,8 @@ completing a timed trial. It has no score.
 ## Second launch population
 
 Use the seven children selected from job 63119371 together
-with program 512, the original control. The generated codes
-are 72, 520, 65, 9, 513, 521 and 576. I predict that the
+with program 512, the original control. The new programs are listed in the evolution archive
+`Geant5_work/gpu/astra/evolve/launch1.json`. I predict that the
 single-wave collision change will come closest to the
 first winner. I expect less than a 2% improvement on the
 control and reject any candidate with a failed preflight.
