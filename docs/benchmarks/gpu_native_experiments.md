@@ -3174,3 +3174,20 @@ streaming control of job 63112588 and the two submission policies
 first. Use the forecasts in the packet replay and asynchronous
 service sections. Repeat with the external engine on the same
 allocation as the comparison parent.
+
+## Reusing storage for the child histories
+
+For each worker replace the allocating map of Geant4 pointers with
+a reusable flat table. Preserve the full pointer key, all duplicate
+checks, the empty-history eligibility test, the original stack and
+the track lifetime. The pre-navigation check for an already completed
+leaf can consume the entry immediately after the event guard. Keep
+the process, draw, event, ownership and observable checks of the
+streaming test.
+
+I predict 2% to 7% less mean worker drain time outside exchange
+and 0% to 3% less event-loop time for the same reader. First
+compare the two table types on their own, then together with
+streaming playback. Test the combination with asynchronous delivery
+in another batch using the same CUDA library within that batch.
+Reject every variant with any change of saved values or links.

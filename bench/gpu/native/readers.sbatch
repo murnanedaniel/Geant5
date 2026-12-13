@@ -12,12 +12,20 @@ umask 007
 A=/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra
 cd "$A/native"
 export G5_RETAIN_REASON=1 G5_STACK_TRACE=1
+if [[ " $* " == *" flat"* ]]; then
+  g++ -std=c++17 -O2 "$PWD/bench/gpu/native/table_test.cpp" -o "$A/table-test-$SLURM_JOB_ID"
+  "$A/table-test-$SLURM_JOB_ID"
+fi
 pids=()
 for kind in "$@"; do
   (
     export G5_LINK_LABEL=$kind G5_DEVICE_JOB=63109495-range_wide_service
     export G5_HOST_FLAGS="-DG5_GRAPH -DG5_INDEX -DG5_EMPTY -DG5_STREAM -DG5_FAST_HOST -DG5_STACK_TRACE"
     case "$kind" in
+      flat) G5_HOST_FLAGS+=" -DG5_FAST_LEAVES" ;;
+      flatstream|flatasync)
+        G5_HOST_FLAGS+=" -DG5_FAST_LEAVES -DG5_STREAM_PLAY"
+        if [[ $kind == flatasync ]]; then G5_DEVICE_JOB=63112636; fi ;;
       stream) G5_HOST_FLAGS+=" -DG5_STREAM_PLAY" ;;
       dual|dualstream)
         G5_DEVICE_JOB=63109495-dual

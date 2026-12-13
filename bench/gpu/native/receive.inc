@@ -145,23 +145,27 @@ void play(Worker& w,const Pending& source,std::uint64_t key) {
 #endif
 }
 
+#ifdef G5_EMPTY
+bool consumeEmpty(Worker& w,G4Track* t) {
+  if (t->GetUserInformation() || t->GetParentID()<=0 || t->GetKineticEnergy()>=100.*CLHEP::MeV)
+    fail("invalid omitted callback");
+  ++w.stats.roots;
+  ++w.stats.ends;
+  ++w.stats.omitted;
+  if (--w.empty<0) fail("duplicate omitted callback");
+  t->SetStep(nullptr);
+  delete t;
+  return true;
+}
+#endif
+
 bool consume(Worker& w,G4Track* t) {
   auto found=w.child.find(t);
   if (found==w.child.end()) return false;
   auto key=found->second;
   w.child.erase(found);
 #ifdef G5_EMPTY
-  if (key.head==-2) {
-    if (t->GetUserInformation() || t->GetParentID()<=0 || t->GetKineticEnergy()>=100.*CLHEP::MeV)
-      fail("invalid omitted callback");
-    ++w.stats.roots;
-    ++w.stats.ends;
-    ++w.stats.omitted;
-    if (--w.empty<0) fail("duplicate omitted callback");
-    t->SetStep(nullptr);
-    delete t;
-    return true;
-  }
+  if (key.head==-2) return consumeEmpty(w,t);
 #endif
 #ifdef G5_BIRTH_TRACE
   const int initial=w.placement(t->GetTouchable());

@@ -56,6 +56,12 @@
 #if defined(G5_STREAM_PLAY) && (!defined(G5_FAST_HOST) || !defined(G5_GRAPH) || !defined(G5_INDEX))
 #error G5_STREAM_PLAY requires G5_FAST_HOST, G5_GRAPH and G5_INDEX
 #endif
+#ifdef G5_FAST_LEAVES
+#if !defined(G5_FAST_HOST) || !defined(G5_GRAPH) || !defined(G5_INDEX) || !defined(G5_EMPTY)
+#error G5_FAST_LEAVES requires G5_FAST_HOST, G5_GRAPH, G5_INDEX and G5_EMPTY
+#endif
+#include "../native/child_table.hh"
+#endif
 #ifdef G5_GRAPH
 #include "../native/history.hh"
 #include "../native/packet.hh"
@@ -212,7 +218,11 @@ struct Worker {
   odd::Response batch{};
 #ifdef G5_INDEX
   struct HistoryStart { std::uint64_t key; int head; int born=-1; };
+#ifdef G5_FAST_LEAVES
+  ChildTable<HistoryStart> child;
+#else
   std::unordered_map<G4Track*,HistoryStart> child;
+#endif
   int remaining=0;
 #ifdef G5_READBACK
   std::vector<unsigned char> read;
@@ -335,9 +345,16 @@ struct Worker {
   }
 
   void add(G4TrackVector& children,G4Track& t,const Secondary& s,const G4TouchableHandle& volume) {
-    auto* particles=G4ParticleTable::GetParticleTable();
 #ifdef G5_FAST_HOST
     int index=s.pdg==22 ? 0 : s.pdg==11 ? 1 : s.pdg==-11 ? 2 : -1;
+#endif
+#ifdef G5_FAST_LEAVES
+    // Only uncached species, including every ion, need the table.
+    auto* particles=index<0 ? G4ParticleTable::GetParticleTable() : nullptr;
+#else
+    auto* particles=G4ParticleTable::GetParticleTable();
+#endif
+#ifdef G5_FAST_HOST
     auto* species=index<0 ? particles->FindParticle(s.pdg) : speciesCache[index];
 #else
     auto* species=particles->FindParticle(s.pdg);
@@ -445,6 +462,9 @@ void attach(const std::vector<Node>& nodes,const std::vector<Face>& faces) {
 namespace {
 #ifdef G5_GRAPH
 bool consume(Worker&,G4Track*);
+#ifdef G5_EMPTY
+bool consumeEmpty(Worker&,G4Track*);
+#endif
 #endif
 Particle particle(G4Track* t,const G4VTouchable& location,bool boundary) {
   int id=t->GetTrackID();
@@ -485,7 +505,13 @@ bool completedBeforeNavigation(G4Track* t) {
   auto found=w.child.find(t);
   if (found==w.child.end() || found->second.head!=-2) return false;
   w.event();
+#ifdef G5_FAST_LEAVES
+  // event() fails on a changed event with outstanding histories.
+  w.child.erase(found);
+  return consumeEmpty(w,t);
+#else
   return consume(w,t);
+#endif
 }
 #endif
 bool accept(G4Track* t) {
