@@ -40,6 +40,21 @@ def audit(root, stage, rank, engine, reference, previous=None):
         assert len(digest['collections']) == original['collections'] == 37 and not digest['duplicate_entries']
         result['different'] = [e for e, row in digest['events'].items() if row != original['events'][e]]
         assert len(digest['events']) == per
+    if engine == 'external' and (root / 'gang').exists():
+        assert previous is not None and previous.name == 'p3-whole-63119977'
+        assert per == 128
+        baseline = previous / engine / f'w00{rank}' / 'edm4hep.root'
+        assert baseline != path
+        expected = None
+        for ref in (baseline, path):
+            digest = fingerprint(ref)
+            assert not digest['duplicate_entries'] and len(digest['collections']) == 37
+            assert set(digest['events']) == set(map(str, range(per)))
+            if ref == path:
+                assert digest['events'] == expected, 'regional Celeritas event changed'
+            else:
+                expected = digest['events']
+        result['external_identical'] = per
     if engine == 'native':
         hits = read(folder, bank=dict(events=per, seed=run, log=root / engine / f'w{rank}.log'))
         assert not any(v for k, v in hits.items() if k not in ('contributions', 'events'))

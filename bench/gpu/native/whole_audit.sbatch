@@ -62,6 +62,12 @@ PYTHON
     python3 -B bench/gpu/native/recover_check.py "$original" "$root" "${args[@]}" > "$O/admission.json"
   fi
 fi
+if [[ -f "$root/gang" ]]; then
+  test "${3:-}" = 63119977
+  sha256sum -c --quiet "$root/device.sha256"
+  sha256sum -c --quiet "$root/early.sha256"
+  python3 -B bench/gpu/native/gang_check.py "$original" "$root" > "$O/gang.json"
+fi
 mapfile -t engines < "$root/order"
 pids=()
 for engine in "${engines[@]}"; do

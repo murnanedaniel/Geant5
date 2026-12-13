@@ -4971,3 +4971,21 @@ links during traversal. Recreate each verified alias relative
 to its staged parent after writing the regular files. This
 changes the absolute spelling of the links. Keep the output
 identity requirement and the previous timing prediction.
+
+## Separate launch, overlap and local data costs
+
+Use job 63119977 as the regional control. In one allocation
+run the original setup, a shared container per engine, the
+same container with concurrent native initialization and,
+if the data inventory passes, a staged copy of the Geant4
+input data. Keep a separate event process per GPU. Launch
+the four ranks together and count the last rank's exit.
+Staging starts with an empty directory on every arm.
+
+I predict at most four seconds saved per arm by launching
+a single container. Concurrent native service setup may save
+another four to eight seconds. If the shared file system
+is already warm, local restore could lose five seconds.
+Require the same input digests and random streams. Check
+all native packets and compare both engines to their own
+saved collections in the control.

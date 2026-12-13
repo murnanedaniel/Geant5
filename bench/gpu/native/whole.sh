@@ -89,12 +89,34 @@ sha256sum "${hepmc[@]}" "$original/libGeant5Bench.so" \
   "$G5_DD4HEP_PREFIX"/lib/{libDDCore,libDDG4}.so "$G5_G4_PREFIX"/lib/libG4*.so > "$O/common.sha256"
 echo "$G5_GIT_COMMIT" > "$O/version"
 printf '%s\n' "${engines[@]}" > "$O/order"
+gang=${G5_GANG:-}
+if [[ -n $gang ]]; then
+  [[ $scope == early && $threads == 32 && $per == 128 && $target == shared && $setup == default ]]
+  [[ $order == first || $order == second ]]
+  [[ $gang == original || $gang == single || $gang == warm || $gang == staged ]]
+  echo "$gang" > "$O/gang"
+fi
 rc=0
 for engine in "${engines[@]}"; do
   mkdir "$O/$engine"
   pids=()
   date +%s%N > "$O/$engine/start"
+  if [[ $gang == staged ]]; then
+    [[ $G5_GANG_DATA =~ ^[0-9]+$ && $G5_GANG_SEAL =~ ^[a-f0-9]{64}$ ]]
+    source_dir=$A/p3-gangdata-$G5_GANG_DATA
+    cmp "$source_dir/verified" <(echo "$G5_GANG_SEAL")
+    G5_G4DATA=$(mktemp -d /tmp/g5-gang-worker.XXXXXXXX)
+    export G5_G4DATA
+    echo "$G5_GANG_DATA $G5_GANG_SEAL" > "$O/$engine/stage"
+    python3 -B "$N/gang_data.py" restore "$source_dir" "$G5_G4DATA" "$G5_GANG_SEAL" > "$O/$engine/stage.log"
+  fi
+  if [[ -n $gang ]]; then date +%s%N > "$O/$engine/launch"; fi
   for i in 0 1 2 3; do
+    logfile=$O/$engine/w$i.log
+    if [[ -n $gang && $gang != original ]]; then
+      if ((i)); then continue; fi
+      logfile=$O/$engine/controller.log
+    fi
     (
       dir=$O/$engine/w00$i
       mkdir "$dir"
@@ -140,6 +162,9 @@ for engine in "${engines[@]}"; do
       if [[ $engine == native && $startup == overlap ]]; then
         driver=("$N/start_service.py" "${driver[@]}")
       fi
+      if [[ -n $gang && $gang != original ]]; then
+        driver=("$N/gang.py" "$engine" "${driver[@]}")
+      fi
       dest="$PWD/edm4hep.root"
       if [[ $target == local ]]; then
         mkdir "$local_dir/$engine-$i"
@@ -155,7 +180,7 @@ for engine in "${engines[@]}"; do
         cmp "$dest" "$dir/edm4hep.root"
         date +%s%N > "$dir/copy_end"
       fi
-    ) > "$O/$engine/w$i.log" 2>&1 &
+    ) > "$logfile" 2>&1 &
     pids+=($!)
   done
   failed=0

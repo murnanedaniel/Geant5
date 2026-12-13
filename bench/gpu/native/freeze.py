@@ -13,7 +13,7 @@ PROFILE = '0386e724d918bc1d826ca4a6bd7339aef66ec5f1'
 JOBS = {
     'activity_report', 'affinity', 'balance_build', 'balance_check', 'balance_gpu', 'build',
     'capacity', 'collect_bank', 'connection', 'coupled', 'coupled_check', 'delivery512',
-    'draws', 'extended', 'long_series', 'gang_data', 'hardware_series', 'identical', 'live_schedule', 'long', 'long_check',
+    'draws', 'extended', 'long_series', 'gang_data', 'gang', 'hardware_series', 'identical', 'live_schedule', 'long', 'long_check',
     'pgo', 'pgo_train', 'long_compare', 'plates', 'primary', 'draw_probe', 'raw_fields', 'readers', 'search', 'search_check',
     'services', 'setup_series', 'whole_audit', 'whole_cpu', 'whole_gpu', 'workers',
 }
@@ -118,7 +118,7 @@ def freeze(job):
         data = data.replace(marker, marker + action)
         check(data.decode())
         files[steering] = (data, mode)
-    if job in ('plates.sbatch', 'whole_gpu.sbatch', 'workers.sbatch'):
+    if job in ('plates.sbatch', 'whole_gpu.sbatch', 'workers.sbatch', 'gang.sbatch'):
         steering = 'stack/ddsim_golden.py'
         data, mode = files[steering]
         marker = b'            def setup_em_settings(kernel):'
