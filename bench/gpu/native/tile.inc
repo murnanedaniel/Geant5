@@ -4,6 +4,9 @@
 // boundary step, the optical depth history and all cache entries.
 static_assert(sizeof(Start)==18*sizeof(uint4));
 static_assert(std::is_trivially_copyable_v<Start>);
+#ifdef G5_CHARGE_PACK
+#include "charge_pack.inc"
+#else
 struct Tile {
   uint4* base;
   static constexpr int width=32;
@@ -30,6 +33,7 @@ struct Tile {
     return s;
   }
 };
+#endif
 __device__ inline int ordinalFor(int* count,int group) {
   unsigned peers=__match_any_sync(__activemask(),group);
   int lane=threadIdx.x%32;

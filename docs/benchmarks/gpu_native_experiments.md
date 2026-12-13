@@ -5161,3 +5161,8 @@ modes on a single node, each after all keyed checks.
 I predict both cooperative modes will remain slower by
 at least 5%. A different node may change the absolute
 time and cannot repair the missing pair in job 63119939.
+
+Build 63121694 omitted the warp ordinal helper when
+selecting the compact layout. Keep that common reservation
+code in both builds and select only the tile storage type.
+No timing ran. The prediction and checks are unchanged.

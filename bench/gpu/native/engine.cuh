@@ -71,9 +71,7 @@ struct ReturnState {
   int shell,atom;
   double binding;
 };
-#ifdef G5_CHARGE_PACK
-#include "charge_pack.inc"
-#elif defined(G5_TILE)
+#ifdef G5_TILE
 #include "tile.inc"
 #endif
 struct Queue {
