@@ -366,3 +366,64 @@ the second to reduce total time by another 5% at four events per GPU.
 Compare candidate intersections with the general search over the
 Geant4 export before timing and require identical outputs on job
 63103922. Retain the full search as the control.
+
+## Independent production gate
+
+**Rejected.** Job 63104132 (build 63104044, revision fc329e42)
+ran the first 32 events of each of runs 1008, 1010, 1012 and 1014.
+These were separate from the calibration sample and the development
+events used to repair the hand-back. Job 63104136 compared them
+with the official Geant4 reference with the approved electron drop.
+Only 128 of the 102,400 reference events enter the paired test.
+
+| Job 63104136 | Shift (%) | Two standard errors (%) | Decision |
+| :--- | ---: | ---: | :--- |
+| Tracker simulated hits, detector 8 | +6.500 | 5.525 | Fail |
+| Tracker hits, detector 8 | +6.730 | 5.372 | Fail |
+| Truth track hits | −1.224 | 0.898 | Fail |
+| Hits per track | −0.594 | 0.429 | Fail |
+| Calorimeter energy | −0.374 | 0.927 | Unresolved |
+| Calorimeter cells | −0.454 | 1.203 | Unresolved |
+
+None of the four individual failures stood at family-wise 5%.
+The other 62 quantities were unresolved. No quantity had 90% power
+at zero shift. The narrowest half-width was 0.318% for the matched
+fraction, the widest 9.802% for the relative momentum residual.
+At the observed paired variance, reducing that last half-width to
+0.1% would require about 1.23 million events by inverse square root
+scaling, even before allowing for power. This is an extrapolation
+from job 63104136. The [individual results](../../results/gpu-native-2026-12-13/63104136/verdicts.csv)
+include the intervals. A second calculation checked the weight
+derivatives against all 128 pairs.
+
+In job 63104136 all 26,725,212 device contributions were found in
+the output. Checks of cell centers, duplicate steps, time window
+and truth links passed. They establish internal consistency only.
+The [manifest](../../results/gpu-native-2026-12-13/63104136/production.sha256)
+lists the SHA256 of large production files relative to
+`/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra/`.
+Its SHA256 is `487ade9e2e5116f178b55ca1a9b98f044321b2be15778726a57f6fe33bdef470`.
+
+Job 63104132 used the one-step graph on four A100 with one host
+worker each. Elapsed time from the first begin to the last end was
+2,397.02 ms per event, including other particles and verification
+output. At perfect balance the graph cost 317.48 ms, the whole
+exchange including the graph 341.92 ms, and the drain including
+both and the callbacks 1,036.85 ms per event. These clocks overlap.
+The graph sent 86.92 GB to the host in 128 events to reproduce the
+tracking callbacks. The other costs include 1,778,427 exits,
+1,478,716 re-entries and 820,113 fallbacks in job 63104132.
+Only measured fields are in the [event records](../../results/gpu-native-2026-12-13/63104136/live.csv).
+The legacy log has placeholders for uninstrumented drop and mass sums.
+
+### Matched event-loop clocks
+
+For a timing control use the identical 16-event bank and event
+assignments from job 63104018, six passes, now with a single host
+thread per A100 for each engine. Include the Geant4 work after a
+return and writing hits. Keep the exported physics and default
+Celeritas settings of the earlier comparison. I expect the native
+callback path with four charged steps per thread to exceed 600 ms
+per event on four devices, and Celeritas to finish below 400 ms.
+These bank times exclude upstream transport and cannot validate
+the rejected candidate or the external control.
