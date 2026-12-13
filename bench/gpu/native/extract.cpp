@@ -12,13 +12,6 @@
 #include <string>
 #include <vector>
 namespace odd {
-struct Track {
-  int event,track,parent,pdg,kind,process,couple,volume,steps,status;
-  double energy;
-  Vec position;
-  double time;
-  Vec direction;
-};
 struct Record {
   int event,track,pdg,step,call,process,status,couple,volume,nsec,draws,planes;
   Vec start; double time; Vec end; double post;

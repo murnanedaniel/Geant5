@@ -2,6 +2,13 @@
 #include "../shower/geometry.hh"
 namespace odd {
 using namespace shower;
+struct Track {
+  int event,track,parent,pdg,kind,process,couple,volume,steps,status;
+  double energy;
+  Vec position;
+  double time;
+  Vec direction;
+};
 struct Ray {
   Vec pos,dir;
   double time,energy;
