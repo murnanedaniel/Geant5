@@ -6015,3 +6015,30 @@ on one pass and 9.599 over four passes. The control on
 that allocation took 9.286 and 9.174 ms respectively.
 The longest measured group latency with the shorter
 packets was 1.365 seconds.
+
+## Two to four independent live graphs on each A100
+
+The control of job 63123874 allocated four output buffers
+and two execution lanes per card. Test a larger pool on
+80 GB A100s. Give each lane independent navigation and
+physics buffers, graph state and workspace. Keep two
+output buffers per lane. Set a separate limit of 64 GB
+per device and leave the shared 8 GiB pinned reply pool
+per card unchanged. Never move a Geant4 callback or a
+track between events.
+
+Use the same GPU and host binaries at each width. Compare
+two, three and four simultaneous graphs at 32 Geant4
+workers per card on the 512 events of job 63119977.
+Time the complete node with regional Celeritas. Verify
+the actual GPU allocations and the service request
+multiset for each event. Require matching ancestry, draw
+and process receipts, identical raw deposits and all
+saved collections for both engines against the earlier
+controls. The comparison charges the larger setup and
+final drain to the through-exit clock.
+
+I expect a 5% to 12% reduction in time waiting for replies
+at three lanes and at most a further 3% at four. I predict
+a 1% to 5% faster event loop at the best width. Extra
+setup could cost more than this saves on a short run.

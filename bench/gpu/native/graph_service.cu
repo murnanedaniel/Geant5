@@ -117,7 +117,11 @@ struct Service {
     std::size_t free,total;
     check(cudaMemGetInfo(&free,&total));
     std::printf("G5_NATIVE_DEVICE pci=%d bytes=%lu\n",gpu.pciBusID,(unsigned long)(total-free));
+#ifdef G5_MULTI_SERVICE
+    require(total>78000000000ull && total-free<64000000000ull,"large card device memory");
+#else
     require(total-free<32000000000ull,"device memory");
+#endif
 #ifdef G5_AUDIT
     memory=total-free;
 #endif

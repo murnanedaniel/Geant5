@@ -10,7 +10,9 @@ struct Pool {
 #ifdef G5_ASYNC_SERVICE
   AsyncService async;
 #endif
-#ifdef G5_TEAM
+#ifdef G5_MULTI_SERVICE
+  std::array<Service,serviceCapacity> slot;
+#elif defined(G5_TEAM)
   std::array<Service,1> slot;
 #elif defined(G5_BIG_STREAM)
   std::array<Service,2> slot;
@@ -27,11 +29,16 @@ struct Pool {
     std::call_once(once,[&]{
       root=base;
       activation=active;
-      for (auto& runner:slot) runner.open(base,active);
+#ifdef G5_MULTI_SERVICE
+      const int count=activeGraphs();
+#else
+      const int count=int(slot.size());
+#endif
+      for (int i=0;i<count;++i) slot[i].open(base,active);
 #ifdef G5_ASYNC_SERVICE
       async.open(slot);
 #endif
-      for (int i=0;i<int(slot.size());++i) idle.push_back(i);
+      for (int i=0;i<count;++i) idle.push_back(i);
     });
     require(root==base && activation==active,"different physics in one device pool");
   }

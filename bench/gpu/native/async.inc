@@ -247,11 +247,25 @@ struct AsyncLane {
   }
 };
 
+#ifdef G5_MULTI_SERVICE
+constexpr int serviceCapacity=4;
+constexpr unsigned long long serviceLimit=64000000000ull;
+int activeGraphs() {
+  auto* s=std::getenv("G5_ACTIVE_GRAPHS");
+  require(s && s[0]>='2' && s[0]<='4' && !s[1],"missing graph count");
+  return s[0]-'0';
+}
+#else
+constexpr int serviceCapacity=2;
+constexpr unsigned long long serviceLimit=32000000000ull;
+constexpr int activeGraphs() { return 2; }
+#endif
+
 struct AsyncService {
   bool enabled=false,log=false,failed=false;
   AsyncArena arena;
-  std::array<AsyncLane,2> lanes;
-  std::array<AsyncBank,4> banks;
+  std::array<AsyncLane,serviceCapacity> lanes;
+  std::array<AsyncBank,2*serviceCapacity> banks;
   std::vector<AsyncLane*> idle;
   std::vector<AsyncBank*> free;
   std::mutex lock;
@@ -259,7 +273,7 @@ struct AsyncService {
 #ifdef G5_COURIER
 #include "courier.inc"
 #endif
-  void open(std::array<Service,2>& workers) {
+  void open(std::array<Service,serviceCapacity>& workers) {
     require(!enabled,"async initialization failed on another worker");
     auto* mode=std::getenv("G5_ASYNC_SERVICE");
     enabled=mode && std::string(mode)=="1";
@@ -272,8 +286,9 @@ struct AsyncService {
       return;
     }
     log=std::getenv("G5_ASYNC_LOG")!=nullptr;
+    const std::size_t width=activeGraphs();
     arena.open();
-    for (std::size_t i=0;i<lanes.size();++i) {
+    for (std::size_t i=0;i<width;++i) {
       lanes[i].open(workers[i]);
       idle.push_back(&lanes[i]);
     }
@@ -281,13 +296,17 @@ struct AsyncService {
     constexpr std::size_t extra=maxRecords*sizeof(Packet)+maxEnds*sizeof(Birth)+(slots+maxEnds)*sizeof(int);
     std::size_t remaining,total;
     check(cudaMemGetInfo(&remaining,&total));
-    for (std::size_t i=0;i<banks.size();++i) {
-      if (i>=lanes.size() && total-remaining+extra>=32000000000ull) break;
-      banks[i].open(i<lanes.size() ? &workers[i] : nullptr);
+    for (std::size_t i=0;i<2*width;++i) {
+      if (i>=width && total-remaining+extra>=serviceLimit) break;
+      banks[i].open(i<width ? &workers[i] : nullptr);
       free.push_back(&banks[i]);
       check(cudaMemGetInfo(&remaining,&total));
     }
-    require(free.size()>lanes.size() && total-remaining<32000000000ull,"async device memory");
+    require(free.size()>width && total-remaining<serviceLimit,"async device memory");
+#ifdef G5_MULTI_SERVICE
+    require(free.size()==2*width && total>78000000000ull,"multi-graph card capacity");
+    std::printf("G5_ACTIVE_GRAPHS width=%zu banks=%zu bytes=%zu\n",width,free.size(),total-remaining);
+#endif
     std::printf("G5_ASYNC_SERVICE enabled=1 banks=%zu device_bytes=%zu pinned_responses=%zu\n",
                 free.size(),total-remaining,arena.blocks*arena.block);
 #ifdef G5_COURIER
