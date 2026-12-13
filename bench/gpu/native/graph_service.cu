@@ -173,14 +173,26 @@ struct Service {
 #endif
   }
 };
+#ifdef G5_LEASE
+#include "lease.inc"
+#else
 thread_local Service service;
+#endif
 thread_local std::string message;
 int initService(const char* base,const char* active) {
+#ifdef G5_LEASE
+  try {pool.open(base,active); return 0;}
+#else
   try {service.open(base,active); return 0;}
+#endif
   catch(const std::exception& e) {message=e.what(); return 1;}
 }
 int transport(const Particle* p,int n,Response* r) {
+#ifdef G5_LEASE
+  try {client.run(p,n,*r); return 0;}
+#else
   try {service.run(p,n,*r); return 0;}
+#endif
   catch(const std::exception& e) {message=e.what(); return 1;}
 }
 const char* why() {return message.c_str();}
