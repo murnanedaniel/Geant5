@@ -2000,3 +2000,21 @@ measured kernels. I expect the wire format and the raw input
 layout each to stay within 10% of the new uncompressed control
 on five passes. The prediction for 32 simultaneous events per
 GPU remains 10 to 13 ms. No timing can qualify a physics failure.
+
+## Independent decision after correcting the range
+
+Reserve events 0 through 255 in each of runs 1024, 1026, 1028 and
+1030. Require the full regression in the preceding section before
+release. Compare only these 1,024 new pairs against the official
+CPU decision 0012 sample. Preserve the per-file seeds, the four
+worker threads per A100, all callback and rejection guards, the
+energy and timing checks, event fingerprints and independent
+readback. Use the exact same binaries as for the regression.
+
+Predict a full event clock between 400 and 800 ms on the four
+cards. I expect zero readback mismatches. At fixed paired variance
+the standard errors would be about 35% of those in job 63104136.
+I predict fewer than seven quantities with 90% power and an
+unresolved or failed result. Report every verdict and the
+family-wise outcome. The 0.1% condition applies to all 66.
+A rejection or an unfinished test disqualifies this version.

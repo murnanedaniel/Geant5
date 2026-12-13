@@ -7,7 +7,7 @@ import sys
 
 reference,pool,out,cache=map(Path,sys.argv[1:5])
 first,events=map(int,sys.argv[5:]) if len(sys.argv)>5 else (1008,32)
-assert (first,events) in ((1008,32),(1016,256))
+assert (first,events) in ((1008,32),(1016,256),(1024,256))
 source=Path('/pscratch/sd/d/danieltm/geant5_gate/ref/input')
 plan=json.loads(Path('results/em-tuning-2026-12-11/gate_final/drop_alone.json').read_text())
 files=plan['info']['test_files_sha256']
@@ -33,7 +33,7 @@ for r in range(first,first+8,2):
     layout=info['layout']
     assert layout['threads'] in (1,4) and layout['procs']==1 and info['pool']['all_ok']
     if layout['threads']==4:
-        assert events==256 and first==1016
+        assert events==256 and first in (1016,1024)
     assert layout['seed']==r and layout['events_per_proc']==events and layout['first_event']==0
     hepmc=cache/'input'/f'{r}.hepmc'
     shutil.copyfile(source/hepmc.name,hepmc)
