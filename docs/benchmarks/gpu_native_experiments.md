@@ -2850,3 +2850,29 @@ The clock stops after host receipt and checks, before decoding
 and Geant4 continuation. The executable
 `build-63109708-bundle/replay` in the Astra directory has SHA256
 `18677b904c1c95f5b6c03b2bf67b9d0e595dcb82cfc21332ee5ab23441635899`.
+
+## Independent gate result with both corrections
+
+Job 63109500 used the four files of job 63109497. It finished
+digitization, tracking, Pandora and table construction on all
+1,024 events. An independent calculation of the derivatives with
+respect to every paired event weight reproduced all 66 errors
+and the reconstructed intervals gave the same verdicts.
+
+There were **zero passes, four individual failures and 62
+unresolved quantities**. No failure survived the family-wise
+test. Reject this candidate. In particular, cancellation of
+positive and negative differences in the total calorimeter
+energy does not demonstrate equivalence of individual quantities.
+
+### Inspecting the four nominal failures
+
+This diagnostic follows the verdict. For the four failures only,
+tabulate the directions of the changes in each of the four files
+and the range of results from leaving out one event at a time.
+I expect no single omission to reverse the direction of an
+aggregate shift. I expect a correlation above 0.9 between the
+paired differences in simulated and digitized tracker counts for
+detector 2. This can test whether the two measures move together.
+Keeping the full gate fixed, report these as exploratory descriptions
+only. Do not use a subset for an acceptance decision.
