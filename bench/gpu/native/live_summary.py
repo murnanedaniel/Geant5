@@ -29,7 +29,7 @@ for folder in sorted(pool.glob('run_*')):
     assert result.pop('contributions')==sum(int(r['contributions']) for r in log)
     assert not any(result.values())
     rows.extend(log)
-assert len(data)==4 and len(rows) in (128,1024)
+assert len(data)==4 and len(rows) in (128,512,1024)
 with (out/'live.csv').open('w',newline='') as f:
     w=csv.DictWriter(f,fieldnames=['run']+fields,lineterminator='\n')
     w.writeheader()

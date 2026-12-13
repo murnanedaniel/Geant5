@@ -24,6 +24,7 @@ if [[ $mode != reference && $mode != profile ]]; then
   export G5_RUN_ARGS="--gpu"
   export G5_MOUNTS="$G5_MOUNTS:/opt/nvidia/hpc_sdk"
   export G5_RUN_ENV="G5_WORKER_GPUS=4 G5_SHOWER_LIBRARY=$G5_PLUGIN_PATH/libG5Transport.so G5_SHOWER_GEOMETRY=$A/geo-63090933/geometry.bin G5_SHOWER_DATA=$A/cpu-63085096 G5_SHOWER_ALIGNMENT=$A/align-63089643.out CUDA_CACHE_PATH=$O/cache"
+  if [[ ${G5_RETAIN_REASON:-0} == 1 ]]; then export G5_RUN_ENV="$G5_RUN_ENV G5_CALO_TRUTH=all"; fi
   if [[ -n ${G5_ATOMIC_JOB:-} ]]; then
     export G5_RUN_ENV="$G5_RUN_ENV G5_NATIVE_ROOT=$A G5_ATOMIC=$A/geo-$G5_ATOMIC_JOB/geometry.bin.active"
   fi

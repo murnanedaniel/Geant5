@@ -43,8 +43,8 @@ def collect(pool,audit,out):
         samples=[(pool/'screen'/f'w00{k}',audit/f'hits-{k}.json',32,53001+k) for k in range(4)]
     else:
         runs=sorted(int(p.name[4:]) for p in pool.glob("run_*"))
-        assert runs in ([1016,1018,1020,1022],[1024,1026,1028,1030],[1032,1034,1036,1038])
-        samples=[(pool/f'run_{k}/production/w000',audit/'audit'/f'hits-{k}.json',256,k)
+        assert runs in ([1016,1018,1020,1022],[1024,1026,1028,1030],[1032,1034,1036,1038],[1040,1042,1044,1046])
+        samples=[(pool/f'run_{k}/production/w000',audit/'audit'/f'hits-{k}.json',128 if runs[0]==1040 else 256,k)
                  for k in runs]
     all_rows=[]
     for w,file,n,seed in samples:

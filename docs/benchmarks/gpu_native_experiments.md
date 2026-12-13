@@ -3022,3 +3022,25 @@ linked to calorimeter deposits rose from 10,758 to 13,011.
 All those deposits had a non-photon PDG code. This is consistent
 with links passing to ancestors. It does not tell us which
 ancestors should have been selected.
+
+## Conditional independent test of full truth across suspension
+
+Reserve new inputs for a different host implementation. Use this
+sample only if the development check recovers threshold flags,
+increases the affected retained count, verifies all time and link
+checks and preserves every raw contribution byte. Keep the GPU
+and plugin hashes from the development job. Require every event
+to finish with no pending truth records.
+
+| Runs | Event indices per file | Pairs |
+| :--- | :--- | ---: |
+| 1040, 1042, 1044, 1046 | 0 to 127 | 512 |
+
+Choose this smaller sample to fit a separate gate before the
+checkpoint. I predict no missing deposits and an increase in
+the truth count ratio relative to job 63109500. Uncertainty
+on that ratio is likely to exceed the change. I expect no
+individual quantity to reach 90% power, and the full decision
+to remain negative or unresolved. Retain all 66 tests, the
+independent weight check and every requirement of the earlier
+gate. Do not combine samples or change the tolerance.
