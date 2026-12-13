@@ -283,3 +283,25 @@ track. Compare complete particle records and sorted contributions to
 the one-step schedule. Discard any variant that changes the returned
 fields or fails energy or ancestry checks. This tests scheduling only.
 It cannot supply the independent physics gate.
+
+Job 63103922 matched 44,296 walks by event, track, step, time, direction
+and endpoint. Restoring 10,702 first entries and 33,594 returns changed
+the exposure difference to −0.009% with a half-width of 0.058%.
+The expected path shift was +0.034% with a half-width of 0.078%.
+All endpoints remained in the correct material. The earlier bank is
+useful for a controlled speed comparison but starts some entering
+photons too far along their trajectories.
+
+Job 63103730, build 63103726, completed the original 16-event bank.
+It returned 12 recoil ions and closed every track history. The mean
+number of queue waves was 327. Transport alone cost 100.83 ms per
+event on four A100 at ideal balance. The maximum partition cost
+including transfers was 113.06 ms per event. Neither includes resolving
+the hand-back requests.
+
+For the scheduling test use the corrected bank from job 63103922.
+Instrument the wave boundaries separately from timing and attribute
+the device time to charged stepping, photon propagation, final states
+and queue maintenance. I expect the sparsely populated photon tails
+to account for at least one third of execution time. Measure Celeritas
+again using the identical bank in the same six-pass configuration.

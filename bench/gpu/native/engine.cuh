@@ -38,6 +38,7 @@ struct Device {
   int* start;
   int* perm;
   int* active;
+  int mode;
   Contribution* hits;
   End* ends;
   ReturnState* back;
@@ -110,18 +111,18 @@ __device__ inline void returnTrack(Device& d,const Particle& p,Transfer why,int 
   else atomicAdd(&d.c->returned,1);
   add(&d.c->backEnergy,why==Transfer::vacancy ? binding : p.kineticMeV+rest(p.id.pdg));
 }
-__device__ inline void close(Device& d,const Particle& from,Outcome& outcome,unsigned zeros,
-                             Vec pre,int volume,double last) {
+__device__ inline bool close(Device& d,const Particle& from,Outcome& outcome,unsigned zeros,
+                             Vec pre,int volume,double last,bool more=false) {
   auto* c=d.c;
   auto& to=outcome.next;
-  if (outcome.transfer==Transfer::invalid || outcome.transfer==Transfer::locate) { fail(c,64); return; }
+  if (outcome.transfer==Transfer::invalid || outcome.transfer==Transfer::locate) { fail(c,64); return false; }
   if (outcome.transfer==Transfer::ambiguous || outcome.transfer==Transfer::muonPair || zeros>=4) {
 #ifdef G5_GRAPH
     capture(d,from,outcome,volume,pre,last,true);
 #endif
     // No proposal was committed. Let Geant4 transport the incoming state.
     returnTrack(d,(from.id.pdg==22 && outcome.transfer==Transfer::ambiguous) ? to : from,Transfer::ambiguous);
-    return;
+    return false;
   }
   if (outcome.transfer==Transfer::vacancy && !d.active[volume]) {
     outcome.deposit+=outcome.vacancyEnergy;
@@ -143,7 +144,7 @@ __device__ inline void close(Device& d,const Particle& from,Outcome& outcome,uns
              U64(from.id.event),U64(from.id.track),from.id.pdg,volume,outcome.process,int(outcome.transfer),
              U64(from.step),U64(to.step),from.kineticMeV,to.kineticMeV,b.error(),b.deposit,b.returned,b.borrowed,
              b.removed,outcome.count,outcome.terminated,outcome.late,from.timeNs,to.timeNs);
-    return;
+    return false;
   }
   if (error>0.) atomicMax(&c->maxError,static_cast<U64>(__double_as_longlong(error)));
   add(&c->borrowed,b.borrowed);
@@ -159,7 +160,7 @@ __device__ inline void close(Device& d,const Particle& from,Outcome& outcome,uns
     if (status==Score::invalid) fail(c,256);
     if (status==Score::recorded) {
       int i=reserve(&c->hit);
-      if (i>=maxHits) { fail(c,512); return; }
+      if (i>=maxHits) { fail(c,512); return false; }
       d.hits[i]=hit;
     }
   }
@@ -193,7 +194,9 @@ __device__ inline void close(Device& d,const Particle& from,Outcome& outcome,uns
     }
     endTrack(d,to,outcome.late ? -1 : outcome.process);
   } else if (outcome.transfer!=Transfer::none) returnTrack(d,to,outcome.transfer);
+  else if (more) return true;
   else send(d,target,to,zeros);
+  return false;
 }
 
 __global__ void seed(Device d,const Particle* p,int n) {
@@ -246,9 +249,17 @@ __global__ void charges(Device d) {
   for (int i=blockIdx.x*blockDim.x+threadIdx.x;i<d.c->n[j].charged;i+=blockDim.x*gridDim.x) {
     auto& t=d.q[j].charged[d.perm[i]];
     auto p=t.particle;
-    auto r=transportCharge<-1>(d.db,p);
-    unsigned zeros=(r.geometric==0 && !p.atRest) ? t.zero+1 : 0;
-    close(d,p,r,zeros,p.position,p.placement,r.path);
+    unsigned zeros=t.zero;
+    int limit=d.mode==0 ? 1 : d.mode==1 ? (d.c->n[j].charged<8192 ? 16 : 1) : 4;
+    int extra=0;
+    for (;;) {
+      auto r=transportCharge<-1>(d.db,p);
+      zeros=(r.geometric==0 && !p.atRest) ? zeros+1 : 0;
+      if (!close(d,p,r,zeros,p.position,p.placement,r.path,extra+1<limit)) break;
+      p=r.next;
+      ++extra;
+    }
+    if (extra) atomicAdd(&d.c->charged,U64(extra));
   }
 }
 

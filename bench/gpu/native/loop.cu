@@ -1,4 +1,7 @@
 #include "output.cuh"
+#ifdef G5_SWEEP
+#include "equivalent.cuh"
+#endif
 #include <chrono>
 #include <iomanip>
 #include <cstring>
@@ -97,7 +100,13 @@ void run(fs::path root,fs::path input,fs::path activation,int rank) {
   auto* start=allocate<Particle>(n);
   cudaStream_t stream;
   check(cudaStreamCreateWithFlags(&stream,cudaStreamNonBlocking));
-  auto exec=graph(d,stream);
+#ifdef G5_SWEEP
+  Baseline control;
+  control.init();
+  constexpr int modes=3;
+#else
+  constexpr int modes=1;
+#endif
   Pinned<Particle> incoming(n);
   std::copy(states.begin(),states.end(),incoming.ptr);
   Pinned<Counters> count(1);
@@ -113,6 +122,10 @@ void run(fs::path root,fs::path input,fs::path activation,int rank) {
   double source=0;
   for (auto& p:states) source+=p.kineticMeV+rest(p.id.pdg);
   std::cout<<std::setprecision(13);
+  for (int pass=0;pass<modes;++pass) {
+  d.mode=pass;
+  auto exec=graph(d,stream);
+  std::cout<<"schedule "<<pass<<std::endl;
   U64 hash=0;
   for (int rep=-1;rep<5;++rep) {
     auto begin=Clock::now();
@@ -149,6 +162,9 @@ void run(fs::path root,fs::path input,fs::path activation,int rank) {
              <<" initial "<<source<<" deposit "<<c.deposit<<" back_energy "<<c.backEnergy<<" removed "<<c.removed
              <<" late_energy "<<c.lateEnergy<<" residual "<<diff<<" local "<<local<<std::endl;
     require(std::abs(diff)<1.e-8*source,"energy not closed");
+#ifdef G5_SWEEP
+    if (rep<0 || rep==4) control.test(pass==0 && rep<0,d,c,output);
+#endif
     // Timing ends before host-side validation. Each track has one
     // disposition, vacancies are requests attached to an existing end.
     if (rep==-1) {
@@ -191,6 +207,8 @@ void run(fs::path root,fs::path input,fs::path activation,int rank) {
     std::cout<<"time "<<rep<<" upload "<<clock.between(0,1)<<" transport "<<clock.between(1,2)
              <<" score "<<clock.between(2,3)<<" download "<<clock.between(3,4)<<" wall "<<elapsed
              <<" bytes "<<bytes<<" hash "<<hash<<std::endl;
+  }
+  check(cudaGraphExecDestroy(exec));
   }
 }
 #endif
