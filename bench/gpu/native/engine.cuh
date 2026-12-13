@@ -71,7 +71,9 @@ struct ReturnState {
   int shell,atom;
   double binding;
 };
-#ifdef G5_TILE
+#ifdef G5_CHARGE_PACK
+#include "charge_pack.inc"
+#elif defined(G5_TILE)
 #include "tile.inc"
 #endif
 struct Queue {
@@ -278,7 +280,13 @@ __device__ inline void send(QueueOwner& d,int which,const Particle& p,unsigned z
 #endif
     q.offsets[k]=make_int2(g,ordinal);
 #ifdef G5_TILE
+#ifdef G5_CHARGE_PACK
+    if (q.tile.base) {
+      if (!q.tile.put(k,{p,zero})) fail(d.c,1<<30);
+    }
+#else
     if (q.tile.base) q.tile.put(k,{p,zero});
+#endif
     else
 #endif
     q.charged[k]={p,zero};

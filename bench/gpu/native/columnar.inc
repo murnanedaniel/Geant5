@@ -278,6 +278,11 @@ void install(Pipe& gpu) {
 #endif
 void prepare(Pipe& gpu) {
   gpu.select();
+#ifdef G5_CHARGE_PACK
+  unsigned inspect=1;
+  check(cudaMemcpyToSymbol(chargepack::checkWrites,&inspect,sizeof(inspect)));
+  U64 prior=0;
+#endif
 #ifdef G5_PAIRED_WORDS
   edgeWords<<<1,128>>>();
   check(cudaGetLastError());
@@ -336,6 +341,13 @@ void prepare(Pipe& gpu) {
     restored.back=b.back;
     gpu.out.rows=b.hits;
     ref.test(false,restored,x.n,gpu.out);
+#ifdef G5_CHARGE_PACK
+    U64 cur=0;
+    check(cudaMemcpyFromSymbol(&cur,chargepack::checked,sizeof(cur)));
+    require(cur>prior && cur<=prior+x.n.charged,"charged packing coverage");
+    std::printf("charge_pack rank=%d part=%d checked=%llu bytes=224 original=288\n",gpu.rank,part,cur-prior);
+    prior=cur;
+#endif
 #ifdef G5_PHOTON_WARP_BUILD
     if (flight.mode) photonwarp::finishCheck(flight,gpu.rank,part,x.n);
 #ifdef G5_BRANCH_FACES
@@ -346,6 +358,13 @@ void prepare(Pipe& gpu) {
                 gpu.rank,part,j,x.n.hit,x.n.cell,x.n.hit*sizeof(Contribution)+x.n.cell*sizeof(Cell),
                 x.n.hit*Parts::bytes+x.n.cell*Hits::bytes);
   }
+#ifdef G5_CHARGE_PACK
+  inspect=0;
+  check(cudaMemcpyToSymbol(chargepack::checkWrites,&inspect,sizeof(inspect)));
+  unsigned mode=1;
+  check(cudaMemcpyFromSymbol(&mode,chargepack::checkWrites,sizeof(mode)));
+  require(!mode,"charged audit switch");
+#endif
 #ifdef G5_LOSS_INDEX
   lossindex::finish(gpu);
 #endif

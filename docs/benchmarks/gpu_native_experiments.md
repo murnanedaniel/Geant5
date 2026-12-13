@@ -5132,3 +5132,20 @@ Keep the original 4% to 10% event-loop saving forecast.
 With earlier initialization I expect 196 to 213 ms per
 event through exit. For context regional Celeritas in
 job 63120763 took 199.23 ms through exit.
+
+## Compact charged queues without reducing precision
+
+Test 224 bytes per charged queue entry in place of 288.
+Retain every varying floating point field at original
+precision, including the cached rate bounds. Check exact
+unit weight and positive zero in each component of the
+charged polarization. Check the integer bounds on every
+write. Reject any unrepresentable value.
+
+In preflight read every packed state back and compare
+each field to the original, including ancestry, creator,
+zero-length count and random block. Also run the ordinary
+untiled reference graph and compare all keyed outputs
+before scoring. I expect 1% to 5% less time than job
+63120471 if memory traffic limits the charged update.
+The extra tests and register pressure may offset the gain.
