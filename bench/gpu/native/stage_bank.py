@@ -6,7 +6,9 @@ import sys
 
 source,target=map(Path,sys.argv[1:])
 data=source.read_bytes()
-assert hashlib.sha256(data).hexdigest()=='0c456486880733eac4b359dbb0993403b1044023bff957d2c91b071bc72894e8'
+manifest=source.parent/'hashes.sha256'
+expected,=[s.split()[0] for s in manifest.read_text().splitlines() if s.split()[1]==source.name]
+assert hashlib.sha256(data).hexdigest()==expected
 n,*offset=struct.unpack_from('<18q',data)
 assert n==16 and offset[0]==0 and 144+offset[-1]*80==len(data)
 pieces=[memoryview(data)[144+80*a:144+80*b] for a,b in zip(offset,offset[1:])]
