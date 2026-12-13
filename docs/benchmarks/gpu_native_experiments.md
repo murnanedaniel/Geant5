@@ -1841,3 +1841,23 @@ additional files in the Astra directory, including the corrected
 service libraries, binaries and diagnostic output. The manifest
 `63108697/retained.sha256` has SHA256
 `f762213df712e37852d55033f25619b5a600c0eea319c6904c005b2109ce0f76`.
+
+## Additional checks on photon samplers
+
+Job 63107284 isolated the photoelectron correction with shared
+random draws. Test the corresponding calls for scattered photons
+and pair directions. For Compton interactions feed the same
+incident energy, direction and uniforms to the installed Geant4
+Klein-Nishina model and the CPU build of the candidate. For pair
+production hold the two sampled kinetic energies fixed and compare
+with Geant4's Modified Tsai distribution. Use job 63103922 for the
+initial states and final material. Do not change the physics lists
+or detector cuts.
+
+I expect equal consumption of uniforms on the recorded sample.
+Report the maximum and mean absolute direction component error,
+large outliers and the maximum absolute relative energy error.
+The pair angular library uses a rounded mixture coefficient, so
+I expect small finite differences even on identical draws. This
+is an implementation check. It does not test the pair energy law,
+detector propagation or the downstream gate.
