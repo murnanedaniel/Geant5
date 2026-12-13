@@ -26,6 +26,8 @@ struct Packet {
 struct Birth { Secondary child; std::uint64_t key; };
 #ifdef G5_EMPTY
 struct Reduction {
+  // With G5_PASSIVE, omitted includes the second slot of each pair.
+  // Only empty histories contribute to tracks, photons, charged or deposit.
   int saved,omitted,tracks,photons,planes,charged;
   double deposit;
 };
@@ -63,3 +65,6 @@ struct Native {
 };
 }
 extern "C" const odd::Native* g5_graph_api();
+#ifdef G5_PASSIVE
+#include "passive.hh"
+#endif

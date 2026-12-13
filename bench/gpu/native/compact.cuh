@@ -26,6 +26,13 @@ __global__ void compact(Device d,Packet* output,Reduction* count) {
       pdg=child.pdg;
       empty=(pdg==22 || pdg==11 || pdg==-11) && child.energy<100.;
     }
+#ifdef G5_PASSIVE
+    // Bits mark the first record of disjoint pairs. Keep later records
+    // of long histories explicit. The input trace remains immutable.
+    std::uint64_t pairs=0;
+    int previous=-1;
+    bool pending=false;
+#endif
     int n=0,last=0;
     double deposit=0.;
     for (int j=head;j>=0;) {
@@ -36,6 +43,16 @@ __global__ void compact(Device d,Packet* output,Reduction* count) {
 #endif
       if (p.next!=-1 && p.next<=j) { fail(d.c,8388608); return; }
       ++n;
+#ifdef G5_PASSIVE
+      if (t.packedPairs && previous>=0 && n<=64 && pdg!=22) {
+        const bool candidate=passive::eligible(t.step[previous],p,d.db.nav.geo.nodes);
+        if (pending && candidate) {
+          pairs|=std::uint64_t(1)<<(n-2);
+          pending=false;
+        } else pending=candidate && !p.stopped;
+      }
+      previous=j;
+#endif
       if (empty) {
         if (p.key!=t.birth[i-t.roots].key) { fail(d.c,8388608); return; }
         if (p.count || p.late || p.transfer!=Transfer::none || p.before<0 ||
@@ -56,14 +73,42 @@ __global__ void compact(Device d,Packet* output,Reduction* count) {
       add(&local->deposit,deposit);
       continue;
     }
+#ifdef G5_PASSIVE
+    if (pairs) {
+      int slotsSaved=__popcll(pairs);
+      atomicAdd(&local->omitted,slotsSaved);
+      n-=slotsSaved;
+    }
+#endif
 #ifdef G5_DUAL
     atomicAdd(&local->saved,n);
 #endif
     int first=atomicAdd(&count->saved,n);
     if (first+n>t.steps) { fail(d.c,8388608); return; }
     t.heads[i]=first;
+#if defined(G5_PASSIVE) && defined(G5_PASSIVE_CHECK)
+    previous=-1;
+#endif
     for (int j=head;j>=0;) {
       Packet p=t.step[j];
+#ifdef G5_PASSIVE
+      if (pairs&1) {
+        const auto& b=t.step[p.next];
+        p=passive::encode(p,b);
+#ifdef G5_PASSIVE_CHECK
+        if (t.packedPairs==2 && (previous<0 || !passive::roundTrip(p,t.step[previous],t.step[j],b))) {
+          fail(d.c,1<<30);
+          return;
+        }
+        j=t.step[j].next;
+#endif
+        pairs>>=1;
+      }
+      pairs>>=1;
+#ifdef G5_PASSIVE_CHECK
+      previous=j;
+#endif
+#endif
       j=p.next;
       p.next=j<0 ? -1 : first+1;
       output[first++]=p;

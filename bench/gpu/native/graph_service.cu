@@ -74,6 +74,11 @@ struct Service {
     trace.queue=allocate<int>(maxWaves);
     trace.allCallbacks=std::getenv("G5_ALL_CALLBACKS")!=nullptr;
 #endif
+#ifdef G5_PASSIVE
+    trace.packedPairs=std::getenv("G5_PACK_PAIRS") ? std::stoi(std::getenv("G5_PACK_PAIRS")) : 0;
+    require(trace.packedPairs>=0 && trace.packedPairs<=2,"pair compression mode");
+    std::printf("G5_PASSIVE_MODE enabled=%d\n",trace.packedPairs);
+#endif
     trace.step=allocate<Packet>(maxRecords);
     trace.birth=allocate<Birth>(maxEnds);
 #ifdef G5_INDEX

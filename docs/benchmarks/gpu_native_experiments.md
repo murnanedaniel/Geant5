@@ -3395,3 +3395,23 @@ During program 7 also check each specialized clearance against
 the full query on the live inputs. Mark that configuration as
 a diagnostic in the timing record. Do not accept an optimization
 which relies on that calculation unless the check passes.
+
+## Lossless pairs of passive charged steps
+
+In the bank loop of job 63109514 the service returned 65.08 GB
+to the readers. Pack two successive steps inside a passive
+volume into one transfer record. Each step still receives its
+own Geant4 callback in the original order. No interaction,
+boundary, secondary or return can be removed. Keep the first
+packet of each history as an anchor. Require the exact previous
+end, consecutive step numbers and a predictable random-counter
+advance. Any exception keeps the full records.
+
+Compare ordinary transfers, an encoder checking every decoded
+field against the original trace on the GPU and the same encoder
+without the extra check. Compare every field of the final
+collections and every raw deposit on the CPU. Require nonzero
+pairs, the same pair counts on both encoded runs and an exact
+accounting of saved bytes. I expect 2% to 10% fewer transfer
+bytes and between 2% faster and 4% slower wall time because
+both callbacks still run.

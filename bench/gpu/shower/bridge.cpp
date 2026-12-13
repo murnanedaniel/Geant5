@@ -121,6 +121,9 @@ struct Summary {
   long calls{}, peak{}, charged{}, photons{}, planes{}, secondary{}, dropped{}, scored{}, recorded{};
 #ifdef G5_EMPTY
   long omitted{};
+#ifdef G5_PASSIVE
+  long passivePairs{};
+#endif
 #endif
   double kernel{}, exchange{}, drainMs{}, tail{}, maxResidual{}, sumResidual{}, deposit{}, dropEnergy{}, lateEnergy{};
   std::uint64_t sent{},received{},peakBytes{};
@@ -164,6 +167,10 @@ struct Summary {
 #endif
 #ifdef G5_EMPTY
     std::printf("G5_EMPTY event=%d histories=%ld\n",event,omitted);
+#ifdef G5_PASSIVE
+    std::printf("G5_PASSIVE event=%d pairs=%ld bytes_saved=%zu\n",
+                event,passivePairs,passivePairs*sizeof(odd::Packet));
+#endif
 #endif
     if (roots+returnVisits!=ends+exits+resumed+returned) fail("unbalanced track dispatch");
     auto finalize=Clock::now();
@@ -1050,6 +1057,9 @@ void stackRejected(const G4Track* t,const char* reason,double range,double safet
     hits+=w.batch.steps[i].hit>=0;
 #else
     hits=-1;  // This packet layout has no score indices.
+#endif
+#ifdef G5_PASSIVE
+    if (w.batch.steps[i].count<0) { ++count; continue; }
 #endif
     children+=w.batch.steps[i].count;
   }

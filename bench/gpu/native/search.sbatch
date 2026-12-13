@@ -43,6 +43,8 @@ for record in "$@"; do
   unset G5_LIVE_TUNING
   case "$option" in
     default) ;;
+    packed) export G5_LIVE_TUNING="G5_PACK_PAIRS=1" ;;
+    packcheck) export G5_LIVE_TUNING="G5_PACK_PAIRS=2" ;;
     e[0-9]*) G5_LIVE_TUNING=$(python3 -B bench/gpu/native/schedule_search.py env "${option#e}"); export G5_LIVE_TUNING ;;
     verify) export G5_LIVE_TUNING="G5_VERIFY_BIRTH=1" ;;
     pair) export G5_LIVE_TUNING="G5_JOIN_LIVE=1" ;;

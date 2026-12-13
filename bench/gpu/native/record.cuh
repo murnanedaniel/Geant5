@@ -7,6 +7,9 @@ struct Trace {
   int* queue;
   bool allCallbacks;
 #endif
+#ifdef G5_PASSIVE
+  int packedPairs;
+#endif
   int steps,children;
 #ifdef G5_DUAL
   unsigned firstEvent;

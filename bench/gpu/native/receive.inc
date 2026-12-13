@@ -34,10 +34,15 @@ void play(Worker& w,const Pending& source,std::uint64_t key) {
 #ifdef G5_INDEX
   if (first.head<0) fail("missing device history");
   int index=first.head;
+#ifdef G5_PASSIVE
+  bool second=false;
+#endif
 #ifdef G5_STREAM_PLAY
   auto read=[&]() -> const Frame* {
     if (index<0) return nullptr;
     const auto& current=f.outcome.next;
+#elif defined(G5_PASSIVE)
+  for (;index>=0;) {
 #else
   for (;index>=0;index=batch.steps[index].next) {
 #endif
@@ -52,7 +57,27 @@ void play(Worker& w,const Pending& source,std::uint64_t key) {
   for (;index>=0;index=w.nextRecord[index]) {
     int next=w.nextRecord[index];
 #endif
+#ifdef G5_PASSIVE
+    const auto& packet=batch.steps[index];
+    odd::Packet decoded;
+    if (packet.count<0) {
+      if (index==first.head || packet.count<-(1<<24) || current.atRest ||
+          (current.id.pdg!=11 && current.id.pdg!=-11) ||
+          current.placement!=packet.before || packet.before<0 ||
+          w.nodes.at(packet.before).readout.collection>=0 ||
+          w.touch.at(packet.before)->GetVolume()->GetLogicalVolume()->GetSensitiveDetector())
+        fail("invalid passive pair");
+      odd::passive::decode(packet,second,current.position,current.step,current.nextRandomBlock,decoded);
+      if (!second) {
+        ++w.stats.passivePairs;
+        next=index; // Read this slot again for the second callback.
+      }
+      second=!second;
+    }
+    const auto& r=packet.count<0 ? decoded : packet;
+#else
     const auto& r=batch.steps[index];
+#endif
     if (r.key!=key) fail("device lineage");
 #ifdef G5_DUAL
     if (r.event!=w.stats.key) fail("cross-event callback");
@@ -137,6 +162,9 @@ void play(Worker& w,const Pending& source,std::uint64_t key) {
     ++w.stats.draws[{to.id.pdg,r.draws}];
     tape.frames.push_back(f);
     current=to;
+#ifdef G5_PASSIVE
+    index=next;
+#endif
   }
   dispatch(w,tape);
 #endif
@@ -250,6 +278,13 @@ void nativeDrain(Worker& w) {
   w.remaining=b.compact.saved;
 #else
   w.remaining=b.count;
+#endif
+#ifdef G5_PASSIVE
+  // The reduction counts missing slots, including the existing empty
+  // histories. Charge one extra callback for each decoded pair.
+  int pairs=b.compact.omitted-b.compact.charged-b.compact.photons;
+  if (pairs<0 || pairs>w.remaining) fail("passive pair count");
+  w.remaining+=pairs;
 #endif
 #ifdef G5_READBACK
   w.read.assign(b.hits,0);
