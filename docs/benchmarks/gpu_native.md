@@ -122,3 +122,39 @@ build. For a throughput comparison use the standard Celeritas process
 selection without opting into that extension, with the field map.
 I expect this run to finish. It is an external timing control. Its
 default omissions disqualify it as a test of the official physics.
+
+## Full trapezoids and the next checks
+
+Job 63102194 used build 63102182. All 63,611,366 direct crossings agreed
+with full location. Of the flight starts of job 63101747 none required
+a host fallback. Both scheduling variants gave identical terminal flight
+records including the path and interaction. The first packed kernel took
+86.12 ms per event on one A100 in job 63101920. The full cross section of
+the trapezoid brought that to 13.98 ms. Deferring the remaining irregular
+rays to a separate queue brought it to 10.79 ms, or 2.70 ms at perfect
+four-way balance. The slowest partition divided by the event count took
+3.39 ms. These are component times and the control has no daughter drain.
+
+In CPU job 63102215 I checked the reconstructed ionisation and
+bremsstrahlung bounds against the following recorded mean free paths.
+There were 1,137 differences in 36,094,744 comparisons. All were in air
+on tracks that had already taken steps before entering the recorded
+regions. The input lacks the earlier energy at which Geant4 evaluated
+the bound. Keep these steps in the cost, report this limitation and
+require the live host interface to transfer the actual bound.
+
+Celeritas job 63102241 finished all 16 events of the common bank with
+the field map and standard offload. The interval from first begin to
+last end across the four processes was 144.99 ms per event. Even if
+synchronized at start the longest process took 128.82 ms per event of
+the global sample. This is a first-fill event-loop time. The device
+log reports that Coulomb scattering is omitted and warns that the
+imported particle list and the offload list have different sizes.
+This control does not enable the optional photonuclear extension.
+
+Before propagating daughter showers check the actual availability of
+atomic deexcitation in every Geant4 material and cut couple. I expect
+no active fluorescence in the default list. If active, retain the
+vacancy and binding energy for Geant4. Check the standard benchmark bank
+in a longer run with five measured repeats after a complete warm-up
+pass. I expect a smaller clock than in job 63102241.

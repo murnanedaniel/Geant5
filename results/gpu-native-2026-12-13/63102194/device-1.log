@@ -1,0 +1,31 @@
+couples 17 regions 8 brems_MeV 1000 cut_MeV 0.001
+directed_links 50496
+bin 0 count 32112
+bin 1 count 833032
+bin 2 count 114072
+bin 3 count 1179620
+bin 4 count 82524
+bin 5 count 400
+bin 6 count 0
+bin 7 count 53
+bin 8 count 0
+bin 9 count 0
+rank 1 rays 2241813 steps 14570874 direct 12232839 covered 2241813 invalid 0 max_residual 1.81899e-12 bad_crossings 0 bad_rates 0
+mode 0 retry 0
+timing -1 rank 1 flights_ms 44.4041 mode 0 total_ms 50.9267
+timing 0 rank 1 flights_ms 44.0622 mode 0 total_ms 50.599
+timing 1 rank 1 flights_ms 44.5913 mode 0 total_ms 51.1136
+timing 2 rank 1 flights_ms 44.2966 mode 0 total_ms 50.8296
+timing 3 rank 1 flights_ms 44.3564 mode 0 total_ms 50.8994
+timing 4 rank 1 flights_ms 44.0103 mode 0 total_ms 50.5388
+timing 5 rank 1 flights_ms 44.4225 mode 0 total_ms 50.9413
+timing 6 rank 1 flights_ms 43.8221 mode 0 total_ms 50.354
+mode 1 retry 193028
+timing -1 rank 1 flights_ms 35.9292 mode 1 total_ms 42.4796
+timing 0 rank 1 flights_ms 31.9276 mode 1 total_ms 38.457
+timing 1 rank 1 flights_ms 32.0656 mode 1 total_ms 38.5991
+timing 2 rank 1 flights_ms 31.6341 mode 1 total_ms 38.1529
+timing 3 rank 1 flights_ms 31.5259 mode 1 total_ms 38.0476
+timing 4 rank 1 flights_ms 34.0346 mode 1 total_ms 40.5711
+timing 5 rank 1 flights_ms 32.7809 mode 1 total_ms 39.2948
+timing 6 rank 1 flights_ms 32.5458 mode 1 total_ms 39.0728

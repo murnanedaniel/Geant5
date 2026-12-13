@@ -1,3 +1,5 @@
+#include <G4LossTableManager.hh>
+#include <G4VAtomDeexcitation.hh>
 // Read the placed Geant4 geometry after the production regions have been set up.
 #include "scoring.hh"
 #ifdef G5_LIVE
@@ -244,6 +246,16 @@ struct Exporter {
     for (auto& [id,n] : regions) std::printf("G5_SHOWER region=%d count=%d\n",id,n);
     std::set<int> active;
     for (const auto& item:material) active.insert(item.first);
+    auto* deexcitation=G4LossTableManager::Instance()->AtomDeexcitation();
+    std::ofstream activation(std::string(file)+".active");
+    for (int mc:active) {
+      bool present=deexcitation!=nullptr;
+      bool fluo=present && deexcitation->IsFluoActive();
+      bool enabled=present && deexcitation->CheckDeexcitationActiveRegion(mc);
+      activation<<mc<<" "<<material.at(mc)<<" "<<present<<" "<<fluo<<" "<<enabled<<"\n";
+    }
+    activation.close();
+    if (!activation) throw std::runtime_error("atomic activation");
     exportPhotons(std::string(file)+".gamma",active);
     exportRates(std::string(file)+".loss",active,maximum);
   }
