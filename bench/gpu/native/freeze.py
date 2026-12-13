@@ -10,9 +10,13 @@ import tarfile
 ROOT = Path('/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra')
 PROFILE = '0386e724d918bc1d826ca4a6bd7339aef66ec5f1'
 # Inspect any new driver and its indirect dependencies before admission.
-JOBS = {'readers', 'search', 'search_check', 'long', 'long_compare', 'long_check',
-        'affinity', 'identical', 'live_schedule', 'primary', 'services', 'build', 'delivery512', 'draws', 'whole_cpu', 'whole_gpu', 'whole_audit', 'coupled', 'coupled_check', 'connection', 'activity_report', 'capacity', 'raw_fields',
-        'balance_build', 'balance_gpu', 'balance_check', 'collect_bank', 'extended', 'plates', 'hardware_series'}
+JOBS = {
+    'activity_report', 'affinity', 'balance_build', 'balance_check', 'balance_gpu', 'build',
+    'capacity', 'collect_bank', 'connection', 'coupled', 'coupled_check', 'delivery512',
+    'draws', 'extended', 'hardware_series', 'identical', 'live_schedule', 'long', 'long_check',
+    'long_compare', 'plates', 'primary', 'raw_fields', 'readers', 'search', 'search_check',
+    'services', 'setup_series', 'whole_audit', 'whole_cpu', 'whole_gpu',
+}
 SUFFIXES = {'.sh', '.py', '.sbatch', '.env'}
 FILES = ['bench/bench.py', 'bench/window/production_check.py', 'bench/gpu/random.hh', 'bench/gpu/ceiling/tables.h', 'bench/gpu/ceiling/physics.cuh', 'bench/gpu/native', 'bench/gpu/shower', 'bench/gpu/exact',
          'bench/gate', 'bench/jobs/env_perlmutter.sh', 'bench/jobs/node_setup.sh',
