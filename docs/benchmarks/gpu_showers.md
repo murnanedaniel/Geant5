@@ -15,7 +15,7 @@ workload rules and the paired downstream test.
 | Workload | Failed at all ten live-track checkpoints | [Job 63093216](#step-b-workload) |
 | Geometry and hand-back | Placed ODD geometry, returns to Geant4, no unmatched launches or visits | [Jobs 63093213 and 63093216](#accounting-for-the-hand-backs) |
 | Output | Per-event deposits, window, cell sums and particle links checked | [Job 63094820](#independent-production-sample) |
-| Physics | Equivalence was not established | [Both paired tests](#downstream-comparison) |
+| Physics | No passes in either sample. No failure survived the family-wise correction. | [Both paired tests](#downstream-comparison) |
 | Rate | Exceeded budget even in the fully packed controls | [Job 63094594](#the-gap-between-charged-replay-and-showers) |
 
 ## Decision on phase 2b
@@ -152,6 +152,34 @@ contribution in the file. Every cell passed the independent sum check.
 The largest local energy residual in job 63093235 was 5.82e-11 MeV.
 These results use one copy per event after the
 [serial-file checks](gpu_shower_methods.md#integrated-checks).
+
+The production test in job 63094820 returned code 4. None of the
+individual failures survived the family-wise correction. There were
+no passes and 63 unresolved quantities. Every two-standard-error half-width
+exceeded 0.1%. The estimated probability of passing at zero shift was
+therefore zero for all quantities. The prediction of a family-wise
+failure did not hold.
+
+| Job 63094820 | Shift (%) | Two standard errors (%) | Individual decision | Family-wise failure |
+| :--- | ---: | ---: | :--- | :--- |
+| `res_abs_phi` | +2.963 | 2.832 | Fail | No |
+| `res_abs_qop_rel` | +5.987 | 5.847 | Fail | No |
+| `bias_d0` | −4.957 | 4.399 | Fail | No |
+| `calo_energy_det10` | −0.021 | 1.197 | Unresolved | No |
+| `calo_cells_det13` | −0.059 | 2.786 | Unresolved | No |
+| `calo_cells_det14` | +1.240 | 2.483 | Unresolved | No |
+| `calo_cells` | −0.336 | 0.894 | Unresolved | No |
+| `calo_energy` | −0.012 | 0.710 | Unresolved | No |
+| `particles` | +0.252 | 1.652 | Unresolved | No |
+| `tracks` | +0.092 | 0.709 | Unresolved | No |
+| `pfo_energy` | +0.934 | 1.178 | Unresolved | No |
+
+The three nominal failures differ from those in the fresh sample.
+For the bias in the transverse impact parameter, the unit is a percent
+of the reference mean absolute residual. The other shifts are relative to
+the reference means or ratios. There is no basis here for a claim of
+equivalence or for singling out a particular physics model as the cause
+of a downstream difference.
 
 ## Step B workload
 
