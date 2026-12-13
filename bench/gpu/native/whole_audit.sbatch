@@ -25,6 +25,17 @@ if [[ -n ${3:-} ]]; then
   original=$A/p3-whole-$3
   extra=("$original")
   cmp "$root/common.sha256" "$original/common.sha256"
+  if [[ -f "$root/policy" && $(cat "$root/policy") != fixed ]]; then
+    sha256sum -c "$root/device.sha256"
+    sha256sum -c "$original/device.sha256"
+    case "$(cat "$root/policy")" in
+      direct) args=(0 64) ;;
+      recover) args=(8192 64) ;;
+      sooner) args=(8192 16) ;;
+      *) exit 2 ;;
+    esac
+    python3 -B bench/gpu/native/recover_check.py "$original" "$root" "${args[@]}" > "$O/admission.json"
+  fi
 fi
 mapfile -t engines < "$root/order"
 pids=()

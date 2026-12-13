@@ -23,6 +23,9 @@ echo "$target" > "$O/target"
 scope=${7:-default}
 [[ $scope == default || $scope == calorimeters ]]
 echo "$scope" > "$O/scope"
+policy=${8:-fixed}
+[[ $policy == fixed || $policy == direct || $policy == recover || $policy == sooner ]]
+echo "$policy" > "$O/policy"
 if [[ $target == local ]]; then
   [[ $per == 128 ]] || exit 1
   local_dir=$(mktemp -d /tmp/g5-event-output.XXXXXXXX)
@@ -82,6 +85,11 @@ for engine in "${engines[@]}"; do
         test "$((base+10#${dir: -3}))" = "$run"
         export G5_PLUGIN_PATH=$native
         export G5_RUN_ENV="CUDA_VISIBLE_DEVICES=$i CUDA_CACHE_PATH=$O/cache G5_SHOWER_SEED=$base G5_NATIVE_ROOT=$A G5_ATOMIC=$A/geo-63102599/geometry.bin.active G5_SHOWER_LIBRARY=$native/libG5Transport.so G5_SHOWER_GEOMETRY=$A/geo-63090933/geometry.bin G5_GRAPH_FOUR=1 G5_ASYNC_SERVICE=1 G5_ASYNC_LOG=1 G5_CALO_TRUTH=all"
+        case "$policy" in
+          direct) export G5_RUN_ENV="$G5_RUN_ENV G5_STAGEOUT_ROOTS=0" ;;
+          recover) export G5_RUN_ENV="$G5_RUN_ENV G5_STAGEOUT_ROOTS=8192 G5_RECOVER_MS=64" ;;
+          sooner) export G5_RUN_ENV="$G5_RUN_ENV G5_STAGEOUT_ROOTS=8192 G5_RECOVER_MS=16" ;;
+        esac
       elif [[ $engine == external ]]; then
         export G5_PLUGIN_PATH=$lib/celeritas_gn/lib:$lib/vecgeom2/lib:$cuda/cuda/12.9/lib64:$cuda/math_libs/12.9/lib64:$original
         export G5_RUN_ENV="CUDA_VISIBLE_DEVICES=$i CUDA_CACHE_PATH=$O/cache G5_CELER_GDML=0 G5_CELER_LATE_LIMIT=25.5 CELER_LOG=info CELER_LOG_LOCAL=warning"

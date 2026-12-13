@@ -46,7 +46,17 @@ def audit(root, stage, rank, engine, reference, previous=None):
         result['matched'] = hits['contributions']
         if previous is not None:
             prior = previous / engine / f'w00{rank}'
-            assert (root / 'device.sha256').read_bytes() == (previous / 'device.sha256').read_bytes()
+            policy = (root / 'policy').read_text().strip() if (root / 'policy').exists() else 'fixed'
+            if policy in ('direct', 'recover', 'sooner'):
+                a, b = [(d / 'device.sha256').read_text().splitlines() for d in (root, previous)]
+                assert len(a) == len(b) == 3 and a[0] == b[0]
+                assert a[1].split()[0] == b[1].split()[0]
+                assert all(r[1].endswith('/libG5Transport.so') and r[2].endswith('/libGeant5Bench.so')
+                           for r in (a, b))
+                if policy != 'direct':
+                    assert a == b and (previous / 'policy').read_text().strip() == 'direct'
+            else:
+                assert (root / 'device.sha256').read_bytes() == (previous / 'device.sha256').read_bytes()
             stock = fingerprint(prior / 'edm4hep.root')
             test = fingerprint(path)
             previous_count = json.loads((previous / engine / 'times.json').read_text())['events'] // 4
