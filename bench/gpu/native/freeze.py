@@ -126,6 +126,7 @@ def freeze_reco(files, commit):
                 raise ValueError('unexpected stage launcher')
             source = source.replace(key,repr(sha1).encode())
             source = source.replace(mount,b'"%s:%s:ro" % (cache_dir, cache_dir)')
+        source = source.replace(b"bench/chain/", b"pkg/chain/")
         check(source.decode())
         files[dest] = (source,0o440)
 
