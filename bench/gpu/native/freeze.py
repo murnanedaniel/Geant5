@@ -115,6 +115,13 @@ def freeze(job):
                      name == 'pkg/gpu/shower/live_patch.py'))
         files = {k: v for k, v in files.items() if not compiled(k)}
         files.update({k: v for k, v in old.items() if compiled(k)})
+    if job == 'coupled.sbatch':
+        # The hybrid host pilot uses the exact header shared by the
+        # CPU record of 63121311 and the native reader of 63121334.
+        source = '19b6f54c4e809499f8821d6946e3cf8d487551f0'
+        git('merge-base', '--is-ancestor', source, commit)
+        header = 'bench/gpu/native/common_turns.hh'
+        files[header.replace('bench/', 'pkg/')] = (git('show', source+':'+header), 0o440)
     if job in ('draws.sbatch', 'coupled.sbatch', 'draw_probe.sbatch'):
         steering = 'stack/ddsim_golden.py'
         data, mode = files[steering]
