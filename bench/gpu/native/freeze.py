@@ -39,7 +39,7 @@ def store(data, stem, ext):
 
 def check(text):
     mutable = (r'(?<![a-zA-Z0-9_])bench/|(?:astra|\$A|\$\{A\})/(?:native|wt)(?:\b|/)|'
-               r'/Geant5/|SLURM_SUBMIT_DIR|git (?:checkout|pull|archive)|/driver\.sh\b|'
+               r'(?<!github.com/murnanedaniel)/Geant5/|SLURM_SUBMIT_DIR|git (?:checkout|pull|archive)|/driver\.sh\b|'
                r'(?:\$A|\$\{A\})/[^ /"]*\.(?:sh|py|sbatch)\b')
     found = re.search(mutable, text)
     if found:
@@ -78,8 +78,9 @@ def archive(commit):
                         else re.sub('^bench/', 'pkg/', item.name))
                 if name.endswith('.sbatch') and name not in {'pkg/gpu/native/' + s + '.sbatch' for s in JOBS}:
                     continue
-                if name.endswith('.sh') and not name.startswith(('stack/', 'pkg/jobs/')) and name not in {
-                        'pkg/gpu/shower/live_build.sh', 'pkg/gpu/native/golden_pair.sh'}:
+                if name.endswith('.sh') and not name.startswith('pkg/jobs/') and name not in {
+                        'pkg/gpu/shower/live_build.sh', 'pkg/gpu/native/golden_pair.sh',
+                        'stack/run_in_image.sh', 'stack/env.sh'}:
                     continue
                 if name == 'pkg/gpu/native/freeze.py':
                     continue
