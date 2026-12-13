@@ -1,0 +1,97 @@
+{
+  "allocated": 29437788160,
+  "keyed_checks": 64,
+  "results": [
+    {
+      "hits": 1,
+      "one": {
+        "median": 40.70645640469,
+        "low": 40.6924632375,
+        "high": 40.70995453906,
+        "latency_max": 769.769,
+        "latency_median": 750.7685
+      },
+      "four": {
+        "median": 10.4112235875,
+        "low": 10.39440192656,
+        "high": 10.41372223125,
+        "latency_max": 848.29,
+        "latency_median": 803.9445000000001
+      },
+      "speedup": 3.9098628573843413
+    },
+    {
+      "hits": 0,
+      "one": {
+        "median": 40.06314074844,
+        "low": 40.05104013125,
+        "high": 40.06583028125,
+        "latency_max": 745.941,
+        "latency_median": 728.0385
+      },
+      "four": {
+        "median": 10.15071799687,
+        "low": 10.14976648281,
+        "high": 10.16604623594,
+        "latency_max": 802.563,
+        "latency_median": 771.999
+      },
+      "speedup": 3.946828269763141
+    }
+  ],
+  "totals": {
+    "ends": 90861885,
+    "returns": 2223547,
+    "births": 87904108,
+    "hits": 25163807,
+    "cells": 2976590
+  },
+  "full_program": {
+    "0": {
+      "samples": 679,
+      "mean_utilization_pct": 63.864506627393226,
+      "peak_mib": 28115
+    },
+    "1": {
+      "samples": 679,
+      "mean_utilization_pct": 12.770250368188513,
+      "peak_mib": 28115
+    },
+    "2": {
+      "samples": 679,
+      "mean_utilization_pct": 12.952871870397644,
+      "peak_mib": 28107
+    },
+    "3": {
+      "samples": 679,
+      "mean_utilization_pct": 12.832106038291606,
+      "peak_mib": 28099
+    }
+  },
+  "compiler": {
+    "edge": {
+      "registers": 132,
+      "frame_bytes": 144,
+      "spill_write": 0,
+      "spill_read": 0
+    },
+    "direct": {
+      "registers": 112,
+      "frame_bytes": 144,
+      "spill_write": 0,
+      "spill_read": 0
+    },
+    "charged": {
+      "registers": 209,
+      "frame_bytes": 2128,
+      "spill_write": 0,
+      "spill_read": 0
+    },
+    "navigation": {
+      "registers": 82,
+      "frame_bytes": 48,
+      "spill_write": 0,
+      "spill_read": 0
+    }
+  }
+}

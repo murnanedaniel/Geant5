@@ -2525,3 +2525,36 @@ latency limit and pass counts as the combined trial.
 I predict a 1% to 4% reduction in the 20-pass median if the
 additional writes compete for bandwidth. Reject the change if
 any decoded field differs.
+
+## Fixed-work scaling result
+
+Job 63109545 used the strong scaling build from job 63109495.
+All 64 record checks passed. Each full pass started with 5,181,324
+roots. It delivered 87,904,108 births, 90,861,885 track ends and
+2,223,547 returns. With hits enabled, the device check covered
+25,163,807 contributions to 2,976,590 cells. Decoding, ancestry
+checks and comparison against the full records ran before timing.
+The timed loop waits for the complete transfer and verifies all
+cell sums and delivered hit digests.
+
+| Job 63109545 | Median ms/event | Min to max | Longest bank latency (ms) |
+| :--- | ---: | ---: | ---: |
+| One A100 with hits | 40.706 | 40.692 to 40.710 | 769.77 |
+| Four A100s with hits | 10.411 | 10.394 to 10.414 | 848.29 |
+| One A100 without hits | 40.063 | 40.051 to 40.066 | 745.94 |
+| Four A100s without hits | 10.151 | 10.150 to 10.166 | 802.56 |
+
+The largest allocation in job 63109545 was 29.44 GB per GPU.
+The monitor saw 63.9% mean utilization on the first GPU and
+12.8% to 13.0% on the others. This includes preflight and every
+one-card trial. In build 63109495 the charged kernel used 209
+registers and a 2,128-byte stack frame. The compiler reported
+no spill traffic in the charged, navigation and two flight kernels.
+
+The program and output digests are separate. The standalone
+executable is `build-63109495-strong/replay` in the Astra
+directory, SHA256
+`3cee06613e2dd6aaa653bf9ec78d82ac69d57f85e7247f1ba51297cd8d259b09`.
+The rates, checks and telemetry are in the small results
+directory under job 63109545. The [plot](gpu_native.md#scaling-with-both-corrections)
+shows the observed range of the warm trials.

@@ -21,12 +21,35 @@ files are excluded from the new independent test.
 | Geometry and returns | Real ODD placement tree. Exits, re-entries, recoil and nuclear requests are explicit. | 63109490 |
 | Output | Matched 26,176,787 native contributions to the comparison files. | 63109522 |
 | Physics | No pass in the first independent test. | 63104136 |
-| Cost | Above the allowance through DD4hep. | 63109514 |
+| Cost | Above the allowance even before decoding and resolving returns. | 63109545 |
 
 The [experiment log](gpu_native_experiments.md) contains predictions,
 controls, and the complete [workload comparison](gpu_native_experiments.md#workload-after-restoring-annihilation).
 The [step B requirements](gpu_step_ceiling.md#b-complete-showers)
 also include the [physics gate](physics_gate.md).
+
+## Scaling with both corrections
+
+Job 63109545 took **10.41 ms per event on four A100s** through
+delivery to host memory. The same work took 40.71 ms per event on
+one card. That gives 3.91 times the throughput. Turning off hits
+still left 10.15 ms per event on four cards. Birth, end and
+hand-back records were transferred in both cases.
+
+![Fixed-work scaling with hit output enabled and disabled. The four-card medians both exceed the target.](img/gpu_native_scaling.svg)
+
+Each pass used the same eight groups of 16 distinct events from
+job 63107126. One card processed every group. At full width the
+groups were split evenly among cards. The warm-up and five
+measured trials each ran five passes. The [record tests](gpu_native_experiments.md#fixed-work-scaling-result)
+checked decoded values before timing. Neither host decoding nor
+further Geant4 work is in this clock.
+
+A separate [paired-request test](gpu_native_experiments.md#joint-submission-result)
+in job 63109734 shared GPU launches across live Geant4 workers.
+It took 146.54 ms per event versus 151.29 ms with single requests
+on the same node. Job 63109754 checked every saved collection.
+This is a single pair of timings.
 
 ## Delivery after the range fix and before the positron fix
 
