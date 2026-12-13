@@ -8,10 +8,12 @@ individual failures and 64 unresolved quantities**. Neither
 failure survived the family-wise test. None of the intervals
 was narrow enough to establish 0.1% equivalence.
 
-In job 63112725 the event loop through DD4hep took
-**122.91 ms per event native** and **77.60 ms with Celeritas**.
-Each GPU had 16 worker threads. Both engines used the same four
-A100s and the same 128 distinct golden ttbar PU0 events. [Their outputs differ](#event-output-and-celeritas).
+In job 63113872 the DD4hep event loop took **92.29 ms per
+event native** and **81.85 ms with Celeritas**. Each engine ran
+the same 512 distinct golden ttbar PU0 calorimeter inputs on
+the same four A100s with 16 host workers per GPU. The native
+clock needs to fall by 11.3% to tie this comparison.
+[Their recorded outputs differ](#event-output-and-celeritas).
 
 The current version uses [Geant4 range curves](gpu_native_experiments.md#testing-the-electron-cut-at-birth)
 and preserves [positron annihilation after a late stop](gpu_native_experiments.md#late-annihilation-regression-result).
@@ -26,7 +28,7 @@ files were excluded from the independent test.
 | Geometry and returns | Real ODD placement tree. Exits, re-entries, recoil and nuclear requests are explicit. | 63109490 |
 | Output | Matched 113,234,821 native contributions to the new event files. | 63112424 |
 | Physics | Failed to qualify on 512 new pairs after the suspension repair. | 63112424 |
-| Cost | Sustained delivery below target. End-to-end timing above Celeritas. | 63112440, 63112725 |
+| Cost | Sustained delivery below target. End-to-end timing above Celeritas. | 63112440, 63113872 |
 
 The physics test uses the instrumented live service. The speed
 tests use separately compiled programs with different packet
@@ -266,6 +268,38 @@ detectors and handles re-entry. DD4hep establishes the truth links.
 The compact route omits only playback of subthreshold daughters
 that finished on the GPU with no sensitive response, daughter,
 late step or return request. They still go through stacking.
+
+### Longer matched run
+
+Job 63113690 recorded 21,490,865 incident tracks in the first
+128 events of each of the four development files used by job
+63109497. The separate calibration reproduced the first 16 events
+of the earlier bank byte for byte. The
+[input and library digests](https://github.com/murnanedaniel/Geant5/blob/0fe0b790851b53a466a543537dbf1942f6e7e130/results/gpu-native-2026-12-13/63113872/inputs)
+include the common input at
+`Geant5_work/gpu/astra/p3-golden-63113690/roots.bin` with SHA256
+`7b09c2674f1f7d9ee9c99a64fb1727debb2579dea027a68925b998cac3471ae2`.
+
+Job 63113872 used the asynchronous native reader and the
+[recorded Celeritas configuration](https://github.com/murnanedaniel/Geant5/blob/0fe0b790851b53a466a543537dbf1942f6e7e130/results/gpu-native-2026-12-13/63113872/configuration.json).
+It measured the elapsed time from the first event start until
+the last event ended across all workers. This includes Geant4
+continuation. It excludes library startup and making the bank.
+Job 63113879 checked both sets of event headers and file counts
+and matched 111,028,470 native deposits. The
+[output manifest](https://github.com/murnanedaniel/Geant5/blob/0fe0b790851b53a466a543537dbf1942f6e7e130/results/gpu-native-2026-12-13/63113879/large.sha256)
+is relative to `Geant5_work/gpu/astra/`.
+
+| Job 63113872 | ms/event | Stored particles | Calorimeter cells | Contributions |
+| :--- | ---: | ---: | ---: | ---: |
+| Native | 92.29 | 2,082,819 | 13,191,324 | 114,261,861 |
+| Celeritas | 81.85 | 405,408 | 12,702,388 | 113,416,508 |
+
+The Celeritas run omitted Coulomb scattering and the optional
+photonuclear extension. The field and particle import warnings
+persisted. The native run wrote an extra audit file per event.
+This comparison measures throughput in those configurations.
+Neither output is a physics reference for the other.
 
 ### After both physics corrections
 

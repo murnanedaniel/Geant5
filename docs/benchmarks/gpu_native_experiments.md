@@ -3667,7 +3667,7 @@ combine only verified changes.
 The six variants in job 63113473 passed the collection,
 contribution and counter tests in job 63113979. The control
 clock was recovered from the original workers as described above.
-The [lineage and scores](../../results/gpu-native-2026-12-13/host1.json)
+The [lineage and scores](https://github.com/murnanedaniel/Geant5/blob/0fe0b790851b53a466a543537dbf1942f6e7e130/results/gpu-native-2026-12-13/host1.json)
 distinguish regression fitness from a physics verdict.
 
 | Job 63113473, 128 events | ms/event |
@@ -3694,7 +3694,7 @@ Each row used the 128 different events in the bank of job
 63107126. Times in ms per event include all workers from the
 first event start to the last event end through DD4hep.
 Rows with different jobs may have different node conditions.
-The [worker times, eligible variants and file digests](../../results/gpu-native-2026-12-13/host-controls.csv)
+The [worker times, eligible variants and file digests](https://github.com/murnanedaniel/Geant5/blob/0fe0b790851b53a466a543537dbf1942f6e7e130/results/gpu-native-2026-12-13/host-controls.csv)
 include the incomplete cases with blank clocks. The digest
 columns point to `p3-edm-{cpu}/external.sha256` and
 `p3-edm-{cpu}/{variant}/large.sha256` under
@@ -3754,3 +3754,14 @@ same 39,338,728 pairs and within 5% of the uncompressed clock.
 The two binaries each get their own control. Repeat the
 bitwise checks, raw comparisons, stack accounting and histogram
 checks in both. Any mismatch disqualifies that change.
+
+## Placement check result
+
+Job 63113775 checked 29,574 nodes per worker with the original
+path comparison enabled. Job 63114365 recovered the completed
+control after the launcher failure and checked all variants.
+The control took 143.25 ms/event, the physical path reader
+132.49, the addition of dense IDs and flat child storage
+132.04 and the combined interior path 130.99. Celeritas
+took 84.89 in this allocation. The comparison and recheck
+of the interrupted streaming case both matched.

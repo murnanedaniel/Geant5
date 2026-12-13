@@ -132,8 +132,8 @@ We have no check of individual archived links and did not rerun
 reconstruction with this extra filter. These are CPU diagnostics.
 The GPU verdict is unchanged.
 
-See the [column checks](../../results/gpu-native-2026-12-13/stock-identity-63112873.json)
-and [stage counts](../../results/gpu-native-2026-12-13/stock-counts-63114333.csv).
+See the [column checks](https://github.com/murnanedaniel/Geant5/blob/0fe0b790851b53a466a543537dbf1942f6e7e130/results/gpu-native-2026-12-13/stock-identity-63112873.json)
+and [stage counts](https://github.com/murnanedaniel/Geant5/blob/0fe0b790851b53a466a543537dbf1942f6e7e130/results/gpu-native-2026-12-13/stock-counts-63114333.csv).
 Under `Geant5_work/gpu/astra/` the retained large files from
 `p3-cpureplay-63112873/` have a SHA256 manifest in
 `p3-window-63114333/large.sha256` with digest
