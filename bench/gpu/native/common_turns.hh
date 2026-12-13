@@ -109,7 +109,12 @@ struct Plan {
     // Each range is a power of two. The odd stride samples distinct
     // blocks in this turn without inspecting their values.
     unsigned k=unsigned(h)&(size-1);
-    for (int i=0;i<64;++i,k=(k+stride)&(size-1)) {
+#ifdef G5_LONG_PROBE
+    constexpr int attempts=2048;
+#else
+    constexpr int attempts=64;
+#endif
+    for (int i=0;i<attempts;++i,k=(k+stride)&(size-1)) {
       auto& busy=used.at(first+k);
       if (busy) continue;
       busy=1;

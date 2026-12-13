@@ -514,3 +514,22 @@ things. The recorded arrays and output are under
 `Geant5_work/gpu/astra/p3-draws-63121311/`. The SHA256
 of `large.sha256` is
 `e50d4183395067f6c9a021b906db70b6098aab37416b6ced2041fdca23f152b8`.
+
+### Test all turns on the CPU
+
+Job 63121475 reproduced all collections for 31 of 32 events
+using the table of uniform draws alone. Tracker hit agreement
+was 99.57% and the count dispersion was 9.19 hits. Only event
+2 had a different saved output. It was also the only event
+with a table reservation failure on the recording side.
+Both arms counted all underlying draws in the tracked turns.
+The SHA256 of `Geant5_work/gpu/astra/p3-draws-63121475/large.sha256`
+is `ae164f1c688729b084b72fff48b0fd12c8752144d5ed60dcc985219391fdedf2`.
+
+Repeat all events with up to 2,048 probes before using a
+private fallback. I predict zero reservation failures and
+that all saved fields will match. Require zero missed calls
+and complete identity for both arms. This checks the random
+number instrument between two CPU executions only. The
+GPU uses different sampling algorithms and has no such
+identity result.

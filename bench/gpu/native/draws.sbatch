@@ -29,6 +29,11 @@ flags=""
 if [[ ${1:-} == hosts || ${1:-} == every ]]; then
   flags="-DG5_HOST_TURNS -DG5_TURN_COUNT"
   if [[ $1 == every ]]; then flags+=" -DG5_ALL_TURNS"; fi
+  if [[ ${2:-} == deep ]]; then
+    test "$1" = every
+    flags+=" -DG5_LONG_PROBE"
+    echo 2048 > "$O/attempts"
+  fi
   echo "$1" > "$O/policy"
   (cd "$N" && sha256sum common_turns.hh primary_draws.cpp) > "$O/source.sha256"
   g++ -std=c++17 -fPIC -shared -O2 bench/telemetry/count_engine.cpp -o "$O/lib/count.so" -ldl
@@ -96,3 +101,16 @@ if [[ -f $O/lib/count.so ]]; then
   (cd "$A" && sha256sum "p3-draws-$SLURM_JOB_ID"/*/production/w000/log.txt) >> "$O/large.sha256"
 fi
 sha256sum "$O/large.sha256"
+if [[ -f $O/attempts ]]; then
+  python3 -B - "$O" <<'PYTHON'
+from pathlib import Path
+import json, sys
+out = Path(sys.argv[1])
+for arm in ('record','consume'):
+    report = json.loads((out/(arm+'-coverage.json')).read_text())
+    assert len(report)==32 and all(r['local']==r['bypass']==r['outside']==0 for r in report)
+result = json.loads((out/'draws.json').read_text())['consume']
+assert result['sd']==0 and result['shared_fraction']==1
+assert not any(result['differing_collections'].values())
+PYTHON
+fi
