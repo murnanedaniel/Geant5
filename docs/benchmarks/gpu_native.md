@@ -206,6 +206,27 @@ more time overall than direct writing in job 63117944.
 
 ![Five single-pass trials per schedule with the target and A100 capacity marked.](img/gpu_native_fresh.svg)
 
+### How often did delivery reach 9.3 ms?
+
+The [matched timing panel](https://github.com/murnanedaniel/Geant5/blob/061748fadcf9e45f4e25a36e52495fc1d4bf197a/results/gpu-native-2026-12-13/target-panel.csv)
+covers the original refill binary and the compact photon
+binary on the same 1,024 events. There were six runs on
+five allocations. Job 63121287 tested both. Count an
+allocation once when either binary met the target, using
+the median of five trials after warmup.
+
+| Delivery clock | Allocations meeting cost | Job IDs |
+| :--- | ---: | :--- |
+| One pass over 1,024 distinct events | 1 of 5 | 63122107 |
+| Four passes over the same events | 3 of 5 | 63121287, 63122107, 63124729 |
+| With physics and workload qualification | 0 of 5 | None |
+
+The four-pass clock repeats grouping, upload and hand-back
+but avoids draining the device pipeline between passes.
+It uses the same physics inputs and random streams again.
+These repeated measurements cover only five allocations.
+They cannot predict the success rate on future hardware.
+
 ### The same refill binary on four allocations
 
 [The control in job 63122107](https://github.com/murnanedaniel/Geant5/blob/88999889f2b4cd1e852478927d6f37d92ce60248/results/gpu-native-2026-12-13/63122107-base/against-63120471.json)

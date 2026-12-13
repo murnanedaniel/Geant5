@@ -89,6 +89,8 @@ The next table uses fresh input preparation.
 | Compact charged geometry | 9.64 versus 9.48 on the earlier input schedule | 63122779, 63120471 |
 | Larger resident groups | 9.63 versus 9.46 on an earlier large card allocation | 63123513, 63122970 |
 | Narrower charged bins alone | 9.51 versus 9.48 on the earlier schedule | 63124162, 63120471 |
+| Group the first 96 events separately and publish partial returns | 9.575 versus 9.502 with the same assignment | 63122107 |
+| Shorten the photon vote interval | All four two-plane programs lost to the four-plane control at 9.747. Eight planes won at 9.712 but missed the target. | 63122854 |
 | Compress charged packets or combine rare photon outcomes | 9.715 and 9.484 versus 9.286 on the same cards | 63122107 |
 
 The [launch archive](../../results/gpu-native-2026-12-13/launch2.json)

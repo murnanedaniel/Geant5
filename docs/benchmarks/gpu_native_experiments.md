@@ -6236,3 +6236,18 @@ job 63122107. The [search archive](https://github.com/murnanedaniel/Geant5/blob/
 contains the individual fitness values and proposed
 children. Its local path is `Geant5_work/gpu/astra/evolve/lane1.json`
 with SHA256 `144a9ed453e51616143ef7546bd031ad204ff45d57541b576f88f75d5be4285e`.
+
+## Starting from a prefix
+
+The [last arm of job 63122107](https://github.com/murnanedaniel/Geant5/blob/dae5120c4f6878f5126ba66550afd79e68f4f86d/results/gpu-native-2026-12-13/63122107/series.csv)
+finished the comparison on the same allocation as the
+9.286 ms control. It grouped the first 96 events separately,
+so its event groups differ from those of that control.
+Within this arm both paths used identical groups.
+The [prefix check](https://github.com/murnanedaniel/Geant5/blob/dae5120c4f6878f5126ba66550afd79e68f4f86d/results/gpu-native-2026-12-13/63122107/head/prefix.csv)
+verified the early copies and final counts. Total hit,
+cell, track end, birth and return counts matched the
+original assignment. There is no comparison of digests
+across different groupings. Overlapping grouping with
+transport and using the mailbox took 9.575 ms per event
+versus 9.502 for its own control.

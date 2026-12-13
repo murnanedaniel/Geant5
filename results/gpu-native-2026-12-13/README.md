@@ -13,6 +13,11 @@ of the corrected physics.
   and event processing on CPU and GPU nodes in separate columns.
 - [Calorimeter inputs](long.csv) compare Celeritas and native
   transport on 512 events through DD4hep.
+- [Target panel](target-panel.csv) counts distinct allocations
+  for the two repeated 1,024-event executables. Job 63121287
+  ran both programs on the same node.
+- [Active card scaling](63124219/verified.json) compares one,
+  two and four cards and [peak memory](63124219/resources.json).
 - [The first fresh clock below target](63122107-base/rates.csv)
   and its [binary and output comparison](63122107-base/against-63120471.json)
   refer only to the control arm. The independent physics gate remains failed.
