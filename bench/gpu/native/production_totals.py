@@ -23,7 +23,7 @@ def totals(pool):
             seen.add(key)
             for field,value in row.items():
                 op=max if field in ('max_queued','peak_bytes','local_error') else sum
-                result[field]=op(value,result.get(field,0))
+                result[field]=op((value,result.get(field,0)))
     assert len(seen)==1024
     assert result['peak_bytes']<32000000000
     result['events']=len(seen)
