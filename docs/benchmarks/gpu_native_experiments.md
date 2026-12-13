@@ -4402,3 +4402,18 @@ Job 63118747 stopped before timing with the CUDA stream
 capture error. Its executable was built before the global
 capture repair. Rebuild the charged continuation schedules
 from the isolated-capture version under the same prediction.
+
+## Retry the mapped tail with coalesced writes
+
+Individual mapped writes in job 63118785 took 12.81 ms/event
+in the first one-pass trials. Keep the original device arrays.
+At the end of each wave publish a bounded span of completed
+records. While the next wave appends new data, issue contiguous
+stores of that immutable span to mapped host memory. Require
+the copy to finish before the next publication and transfer the
+last span before any CPU access. Preflight the final host bytes
+against every independently generated full record.
+
+I predict 9.8 to 10.3 ms per fresh event. Compare to direct
+columns, measured at 10.116 ms in job 63117850. Neither
+variant changes the number of records returned.

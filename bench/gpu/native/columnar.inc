@@ -244,7 +244,15 @@ void install(Pipe& gpu) {
     map(d.wire.birth,x.wireBirth);
     map(d.wire.end,x.wireEnd);
     map(d.wire.polar,x.wirePolar);
+#ifdef G5_BURST
+    gpu.writer.dst=d.wire;
+    gpu.writer.span=allocate<burst::Span>(1);
+    d.wire=gpu.buffer[target%2].wire;
+    gpu.direct=graph(d,gpu.stream,gpu.writer);
+    std::printf("burst_ready rank=%d group=%d\n",gpu.rank,target);
+#else
     gpu.direct=graph(d,gpu.stream);
+#endif
     gpu.directPart=target;
     std::printf("direct_ready rank=%d group=%d\n",gpu.rank,target);
   }

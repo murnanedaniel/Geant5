@@ -51,6 +51,9 @@ struct Pipe : Runner {
 #ifdef G5_MAPPED_TAIL
   cudaGraphExec_t direct{};
   int directPart=-1;
+#ifdef G5_BURST
+  burst::Writer writer;
+#endif
 #endif
   Buffer buffer[2];
   std::unique_ptr<Download> transfers[depth];
@@ -160,9 +163,18 @@ struct Pipe : Runner {
     if (key==directPart && score) {
       require(direct && j==(key&1),"wrong mapped tail slot");
       selected=direct;
+#ifdef G5_BURST
+      check(cudaMemsetAsync(writer.span,0,sizeof(burst::Span),stream));
+#endif
     }
 #endif
     check(cudaGraphLaunch(selected,stream));
+#ifdef G5_BURST
+    if (key==directPart) {
+      burst::write<<<64,128,0,stream>>>(buffer[j&1].wire,writer);
+      check(cudaGetLastError());
+    }
+#endif
     reduceEnergy<<<tallySize/128,128,0,stream>>>(d);
     x.time.mark(2,stream);
 #ifndef G5_SUBMIT
