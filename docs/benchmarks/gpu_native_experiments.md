@@ -5078,3 +5078,13 @@ complete identity in both engines. In the worker sweep
 require exact native identity and the usual Celeritas
 configuration and file checks, since the number of workers
 can affect device scheduling.
+
+### Audit the two full-event groups
+
+Use one CPU allocation for the three worker settings in
+job 63121453. Use another for the four launch settings.
+Run the existing independent checks with private directories
+per setting. Compare every native arm against job 63119977,
+including the raw files. For the four launch settings compare
+the external collections as well. Report any missing arm
+separately. No speed claim depends on audit runtime.
