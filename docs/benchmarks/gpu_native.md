@@ -9,10 +9,9 @@ failure survived the family-wise test. None of the intervals
 was narrow enough to establish 0.1% equivalence.
 
 In job 63112725 the event loop through DD4hep took
-**122.91 ms per event native** and **77.60 ms with Celeritas**
-at 16 worker threads per GPU.
-Both engines used the same four A100s and the same 128 distinct
-golden ttbar PU0 events. [Their outputs differ](#event-output-and-celeritas).
+**122.91 ms per event native** and **77.60 ms with Celeritas**.
+Each GPU had 16 worker threads. Both engines used the same four
+A100s and the same 128 distinct golden ttbar PU0 events. [Their outputs differ](#event-output-and-celeritas).
 
 The current version uses [Geant4 range curves](gpu_native_experiments.md#testing-the-electron-cut-at-birth)
 and preserves [positron annihilation after a late stop](gpu_native_experiments.md#late-annihilation-regression-result).
@@ -413,9 +412,9 @@ sample cannot isolate the effect of the repair.
 
 ![All 66 quantities were too imprecise to pass. The two nominal failures were tracker hit counts in detector 4.](img/gpu_native_resume.svg)
 
-The two detector 4 shifts were +2.000% for simulated hits and
-+2.111% for digitized hits in job 63112424. Both were individual
-failures. Neither remained a failure at the family-wise level.
+Job 63112424 found two individual failures in detector 4.
+The shift was +2.000% for simulated hits and +2.111% for
+digitized hits. Neither remained a failure at the family-wise level.
 The [precision proposal](gpu_gate_precision.md) discusses how to
 study the problem while retaining the [unchanged gate](physics_gate.md).
 
