@@ -47,12 +47,17 @@ std::vector<Particle> bank(fs::path source,int rank) {
   std::ifstream file(source,std::ios::binary);
   auto header=take<std::int64_t>(file,18);
   require(header[0]==16 && header[1]==0 && header.back()==576530,"bank size");
-  int begin=header[1+4*rank],end=header[5+4*rank];
+#ifdef G5_WIDE
+  int first=0, last=16;
+#else
+  int first=4*rank, last=first+4;
+#endif
+  int begin=header[1+first],end=header[1+last];
   file.seekg(18*8+sizeof(Bank)*begin);
   auto raw=take<Bank>(file,end-begin);
   std::vector<Particle> staged;
   for (auto& b:raw) {
-    require(b.event>=4*rank && b.event<4*rank+4 && b.energy>0,"event or energy");
+    require(b.event>=first && b.event<last && b.energy>0,"event or energy");
     Particle p{};
     p.id={unsigned(b.event),unsigned(b.track),unsigned(b.parent),unsigned(b.track),b.pdg,b.type*1000+b.subtype};
     p.position=b.pos;
@@ -103,7 +108,11 @@ void run(fs::path root,fs::path input,fs::path activation,int rank) {
 #ifdef G5_SWEEP
   Baseline control;
   control.init();
+#ifdef G5_WIDE
+  constexpr int modes=4;
+#else
   constexpr int modes=3;
+#endif
 #else
   constexpr int modes=1;
 #endif
@@ -123,7 +132,11 @@ void run(fs::path root,fs::path input,fs::path activation,int rank) {
   for (auto& p:states) source+=p.kineticMeV+rest(p.id.pdg);
   std::cout<<std::setprecision(13);
   for (int pass=0;pass<modes;++pass) {
+#ifdef G5_WIDE
+  d.mode=2+pass;
+#else
   d.mode=pass;
+#endif
   auto exec=graph(d,stream);
   std::cout<<"schedule "<<pass<<std::endl;
   U64 hash=0;

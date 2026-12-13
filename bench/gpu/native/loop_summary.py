@@ -62,12 +62,16 @@ if __name__=='__main__':
     first=[r for r in rows if r['repeat']==0]
     totals={k:sum(int(r[k]) for r in first) for k in ('inputs','hits','ends','back','charged','photon','planes','cells',
         'nuclear','vacancies','fallback','recoils','escaped','children','late','drop','bytes')}
+    copies=4 if all(r['inputs']==576530 for r in first) else 1
+    if copies==4:
+        assert all(len({r[k] for r in first})==1 for k in (*totals,'hash'))
+        totals={k:v//copies for k,v in totals.items()}
     assert totals['inputs']==576530
-    result={'job':Path(sys.argv[1]).name.split('-')[-1],'counts':totals}
+    result={'job':Path(sys.argv[1]).name.split('-')[-1],'counts':totals,'copies':copies}
     for k in ('upload','transport','score','download','wall','device'):
         get=lambda r:float(r[k]) if k!='device' else float(r['transport'])+float(r['score'])
         medians=[statistics.median(get(r) for r in warm if r['rank']==i) for i in range(4)]
-        result[k]={'one':sum(medians)/16,'ideal':sum(medians)/64,'max_rank':max(medians)/16}
+        result[k]={'one':sum(medians)/(16*copies),'ideal':sum(medians)/(64*copies),'max_rank':max(medians)/(16*copies)}
     result['max_device_bytes']=max(r['device_bytes'] for r in rows)
     result['max_error']=max(float(r['local']) for r in rows)
     result['mean_waves']=statistics.mean(int(r['waves']) for r in first)

@@ -5,7 +5,12 @@
 #endif
 namespace odd {
 using U64=unsigned long long;
-constexpr int groups=1024, slots=1<<21, maxHits=1<<22, maxEnds=1<<23, maxReturns=1<<21;
+constexpr int groups=1024, slots=1<<21, maxHits=1<<22, maxReturns=1<<21;
+#ifdef G5_WIDE
+constexpr int maxEnds=1<<24;
+#else
+constexpr int maxEnds=1<<23;
+#endif
 struct Counts {
   int charged,photon,group[groups];
 };
@@ -250,7 +255,8 @@ __global__ void charges(Device d) {
     auto& t=d.q[j].charged[d.perm[i]];
     auto p=t.particle;
     unsigned zeros=t.zero;
-    int limit=d.mode==0 ? 1 : d.mode==1 ? (d.c->n[j].charged<8192 ? 16 : 1) : 4;
+    int limit=d.mode==0 ? 1 : d.mode==1 ? (d.c->n[j].charged<8192 ? 16 : 1) :
+                d.mode==2 ? 4 : d.mode==4 ? 64 : 16;
     int extra=0;
     for (;;) {
       auto r=transportCharge<-1>(d.db,p);
@@ -309,7 +315,7 @@ __global__ void nextWave(Device d,cudaGraphConditionalHandle handle) {
 }
 template<int K=0> void categories(Device d,cudaStream_t stream) {
   constexpr int blocks=K==2 || K==3 ? 512 : K==1 || K==4 ? 192 : 32;
-  collide<K><<<blocks,128,0,stream>>>(d);
+  collide<K><<<d.mode==5 ? (blocks+3)/4 : blocks,128,0,stream>>>(d);
   if constexpr(K+1<bins) categories<K+1>(d,stream);
 }
 inline cudaGraphExec_t graph(Device d,cudaStream_t stream) {
@@ -327,9 +333,9 @@ inline cudaGraphExec_t graph(Device d,cudaStream_t stream) {
   body=params.conditional.phGraph_out[0];
   check(cudaStreamBeginCaptureToGraph(stream,body,nullptr,nullptr,0,cudaStreamCaptureModeGlobal));
   beginWave<<<1,groups,0,stream>>>(d);
-  scatter<<<512,128,0,stream>>>(d);
-  charges<<<768,128,0,stream>>>(d);
-  rays<false><<<768,128,0,stream>>>(d);
+  scatter<<<d.mode==5 ? 128 : 512,128,0,stream>>>(d);
+  charges<<<d.mode==5 ? 384 : 768,128,0,stream>>>(d);
+  rays<false><<<d.mode==5 ? 384 : 768,128,0,stream>>>(d);
   rays<true><<<256,128,0,stream>>>(d);
   categories(d,stream);
   nextWave<<<1,1,0,stream>>>(d,condition);
