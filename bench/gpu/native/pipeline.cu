@@ -1,0 +1,183 @@
+// An independent DMA stream delivers the preceding bank while the GPU
+// computes the next one. Each completed transfer has its own host storage.
+#define G5_OFFSET
+#define G5_PIPE
+#include "scale.cu"
+namespace odd {
+constexpr int depth=5;
+struct Download {
+  Pinned<End> ends;
+  Pinned<ReturnState> back;
+  Pinned<Contribution> hits;
+  Pinned<Cell> cells;
+  ClockSet time;
+  Counters n{};
+  int part{};
+  Download(int end,int returns,int scored,int count) :
+    ends(end),back(returns),hits(scored),cells(count) {}
+};
+struct Buffer {
+  End* ends;
+  ReturnState* back;
+  Contribution* hits;
+  Cell* cells;
+  cudaGraphExec_t exec[2];
+};
+struct Pipe : Runner {
+  cudaStream_t dma;
+  Buffer buffer[2];
+  std::unique_ptr<Download> transfers[depth];
+  using Runner::Runner;
+  void prepare() {
+    select();
+    check(cudaStreamCreateWithFlags(&dma,cudaStreamNonBlocking));
+    buffer[0]={d.ends,d.back,out.rows,out.table,{exec[3],exec[2]}};
+    auto alt=d;
+    alt.ends=allocate<End>(maxEnds);
+    alt.back=allocate<ReturnState>(maxReturns);
+    auto& b=buffer[1];
+    b.ends=alt.ends;
+    b.back=alt.back;
+    b.hits=allocate<Contribution>(maxHits);
+    b.cells=allocate<Cell>(maxHits);
+    b.exec[1]=graph(alt,stream);
+    alt.hits=nullptr;
+    b.exec[0]=graph(alt,stream);
+    std::size_t free,total;
+    check(cudaMemGetInfo(&free,&total));
+    require(total-free<32000000000ull,"double buffer memory");
+    std::cout<<"resident "<<rank<<" "<<total-free<<std::endl;
+    int e=0,r=0,h=0,c=0;
+    for (const auto& x:ref) {
+      e=std::max(e,x.end); r=std::max(r,x.back);
+      h=std::max(h,x.hit); c=std::max(c,x.cell);
+    }
+    for (auto& x:transfers) x=std::make_unique<Download>(e,r,h,c);
+  }
+  void issue(int j,int key,int score,bool overlap) {
+    select();
+    auto& x=*transfers[j];
+    x.part=key;
+    // Completion of the previous copy is the sole permission to
+    // overwrite a device output buffer. No host-side spin or polling.
+    int distance=overlap ? 2 : 1;
+    if (j>=distance) check(cudaStreamWaitEvent(stream,transfers[j-distance]->time.e[4]));
+    x.time.mark(0,stream);
+    check(cudaMemsetAsync(d.c,0,sizeof(Counters),stream));
+    check(cudaMemsetAsync(d.partial,0,sizeof(Energy)*tallySize,stream));
+    check(cudaMemcpyAsync(start,input.ptr,n*sizeof(Particle),cudaMemcpyHostToDevice,stream));
+    x.time.mark(1,stream);
+    seed<<<(n+127)/128,128,0,stream>>>(d,start,n,16*key);
+    check(cudaGraphLaunch(buffer[j&1].exec[score],stream));
+    reduceEnergy<<<tallySize/128,128,0,stream>>>(d);
+    x.time.mark(2,stream);
+    stats.pull(d.c,1,stream);
+  }
+  void scoreBank(int j) {
+    select();
+    auto& x=*transfers[j];
+    auto& b=buffer[j&1];
+    check(cudaStreamSynchronize(stream));
+    auto c=*stats.ptr;
+    require(!c.failed && c.end+c.back-c.vacancies==n+c.children,"graph closure");
+    out.rows=b.hits;
+    out.table=b.cells;
+    out.sort(d,c.hit,stream);
+    stats.pull(d.c,1,stream);
+    x.time.mark(3,stream);
+  }
+  void copyBank(int j,int score) {
+    select();
+    auto& x=*transfers[j];
+    auto& b=buffer[j&1];
+    check(cudaStreamSynchronize(stream));
+    auto c=x.n=*stats.ptr;
+    const auto& r=ref[x.part];
+    require(!c.failed && c.end==r.end && c.back==r.back && c.hit==score*r.hit &&
+            c.cell==score*r.cell && c.charged==r.charged && c.photon==r.photon && c.planes==r.planes,"work");
+    require(fabs(initial+c.borrowed-c.returnedMass-c.deposit-c.removed-c.lateEnergy-c.backEnergy)<1.e-8*initial,"energy");
+    x.ends.pull(b.ends,c.end,dma);
+    x.back.pull(b.back,c.back,dma);
+    x.hits.pull(b.hits,c.hit,dma);
+    x.cells.pull(b.cells,c.cell,dma);
+    x.time.mark(4,dma);
+  }
+  void drainCopies() {
+    select();
+    check(cudaStreamSynchronize(dma));
+  }
+  void record(std::ostream& f,int width,int score,int rep,int overlap) {
+    select();
+    for (int j=0;j<depth;++j) {
+      auto& x=*transfers[j];
+      auto& c=x.n;
+      U64 h=0;
+      for (int i=0;i<c.hit;++i) {
+        auto& row=x.hits.ptr[i];
+        unsigned bits;
+        std::memcpy(&bits,&row.depositGeV,sizeof(bits));
+        h=(h^row.cell^row.particle.track^row.step^bits)*1099511628211ull;
+      }
+      if (score) require(h==hash[x.part],"hit digest");
+      long rows=0;
+      for (int i=0;i<c.cell;++i) {
+        const auto& a=x.cells.ptr[i];
+        require(a.first+a.count<=c.hit && sumCell(x.hits.ptr,a.first,a.first+a.count).energyGeV==a.energyGeV,"cell sum");
+        rows+=a.count;
+      }
+      require(rows==c.hit,"coverage");
+      auto latency=x.time.between(0,4);
+      require(latency<10000.,"bank latency");
+      f<<width<<','<<score<<','<<rep<<','<<overlap<<','<<j<<','<<x.part<<','<<rank<<','<<latency
+       <<','<<c.charged<<','<<c.photon<<','<<c.end<<','<<c.back<<','<<c.hit<<','<<c.cell;
+      for (int k=0;k<4;++k) f<<','<<x.time.between(k,k+1);
+      f<<'\n';
+    }
+  }
+};
+void runPipe(fs::path root,fs::path input,fs::path atoms) {
+  auto states=bank(input,0);
+  std::unique_ptr<Pipe> cards[4];
+  for (int i=0;i<4;++i) {
+    check(cudaSetDevice(i));
+    cards[i]=std::make_unique<Pipe>(root,atoms,states,i);
+    cards[i]->verify(i);
+    if (i>0) {
+      cards[0]->verify(i);
+      require(cards[0]->hash[i]==cards[i]->hash[i],"cross-device checks");
+    }
+  }
+  for (auto& card:cards) card->prepare();
+  std::ofstream csv("banks.csv"),times("groups.csv");
+  csv<<"cards,hits,rep,overlap,bank,part,rank,latency_ms,charged,photons,ends,returns,records,cells,upload,compute,sort,copy\n";
+  times<<"cards,hits,rep,overlap,ms_per_event\n";
+  // One card processes all four partitions, in the same order as four
+  // worker groups. Calculation excludes only independent host checks.
+  for (int width:{4,1}) for (int score:{1,0}) for (int overlap:{0,1}) {
+    if (!overlap && (width==1 || !score)) continue;
+    for (int rep=-1;rep<5;++rep) {
+      double elapsed=0.;
+      for (int first=0;first<4;first+=width) {
+        auto begin=Clock::now();
+        for (int j=0;j<depth;++j) {
+          for (int i=0;i<width;++i) cards[i]->issue(j,first+i,score,overlap);
+          for (int i=0;i<width;++i) cards[i]->scoreBank(j);
+          for (int i=0;i<width;++i) cards[i]->copyBank(j,score);
+        }
+        for (int i=0;i<width;++i) cards[i]->drainCopies();
+        elapsed+=ms(begin);
+        for (int i=0;i<width;++i) cards[i]->record(csv,width,score,rep,overlap);
+      }
+      times<<std::setprecision(12)<<width<<','<<score<<','<<rep<<','<<overlap<<','<<elapsed/(64*depth)<<std::endl;
+      std::cout<<"group "<<width<<" "<<score<<" "<<rep<<" "<<overlap<<" "<<elapsed/(64*depth)<<std::endl;
+    }
+  }
+  csv.close(); times.close();
+  require(bool(csv) && bool(times),"timing output");
+  for (auto& card:cards) { card->select(); card.reset(); }
+}
+}
+int main(int argc,char** argv) {
+  require(argc==4,"pipeline ASTRA BANK ATOMS");
+  odd::runPipe(argv[1],argv[2],argv[3]);
+}

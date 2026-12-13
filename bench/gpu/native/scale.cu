@@ -189,7 +189,9 @@ void scale(fs::path root,fs::path input,fs::path atoms) {
   for (auto& ptr:gpu) { ptr->select(); ptr.reset(); }
 }
 }
+#ifndef G5_PIPE
 int main(int argc,char** argv) {
   require(argc==4,"scale ASTRA BANK ATOMS");
   odd::scale(argv[1],argv[2],argv[3]);
 }
+#endif
