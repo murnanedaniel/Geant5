@@ -89,6 +89,8 @@ struct FreshBank {
 
 #ifdef G5_FRESH_COLUMNS
 #include "columnar.inc"
+#elif defined(G5_COOPERATIVE)
+#include "resident_queue.inc"
 #elif defined(G5_FRESH_TUNE)
 #include "tune_delivery.inc"
 #endif
@@ -138,6 +140,16 @@ void runPipe(fs::path root,fs::path input,fs::path atoms) {
 #if defined(G5_FRESH_TUNE) && !defined(G5_FRESH_COLUMNS)
   evaluate(cards,source,plan);
 #else
+#ifdef G5_COOPERATIVE
+  const char* option=std::getenv("G5_RESIDENT_QUEUE");
+  require(option,"missing resident mode");
+  int mode=resident::parseMode(option);
+  if (mode) {
+    for (int i=0;i<4;++i)
+      tasks[i]=std::async(std::launch::async,resident::prepare,std::ref(*cards[i]),mode);
+    for (auto& task:tasks) task.get();
+  }
+#endif
   std::ofstream csv("stream.csv"),rates("rates.csv");
   csv<<"rank,hits,passes,rep,index,slot,latency_ms,ends,returns,births,records,cells,hash,upload,compute,sort,copy\n";
   rates<<"passes,rep,prepare_ms,wall_ms,ms_per_event\n"<<std::setprecision(13);

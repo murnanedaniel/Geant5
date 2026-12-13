@@ -23,7 +23,12 @@ cd "$O"
 sha256sum measure
 export CUDA_CACHE_PATH=$O/cache
 export G5_BRANCH_MODE=2 G5_TILED=1 G5_ENCODE=1 G5_READ_EARLY=1 G5_PERSIST_NODES=1 G5_QUERY_MODE=3
-unset G5_LEAN_RECORDS
+unset G5_LEAN_RECORDS G5_RESIDENT_QUEUE
+case "${2:-base}" in
+  grid0|grid1|grid2) export G5_RESIDENT_QUEUE="${2#grid}" ;;
+  base|columns|tune) ;;
+  *) exit 1 ;;
+esac
 nvidia-smi -L
 rc=0
 srun -N1 -n1 -c128 --cpu-bind=none --gpus=4 "$O/measure" "$A" "$A/p3-golden-63113690/roots.bin" \
@@ -43,4 +48,9 @@ fi
 test "$(wc -l < assignment.csv)" = 513
 test "$(grep -c 'roundtrip rank=' log)" -ge 40
 if [[ ${2:-base} == columns ]]; then test "$(grep -c "columns_verified rank=" log)" = 20; fi
+if [[ ${2:-base} == grid[12] ]]; then
+  test "$(grep -c "resident_grid rank=.* mode=$G5_RESIDENT_QUEUE " log)" = 8
+  test "$(grep -c "resident_ready rank=.* mode=$G5_RESIDENT_QUEUE " log)" = 4
+  test "$(grep "resident_verified rank=.* mode=$G5_RESIDENT_QUEUE " log | cut -d' ' -f2,3 | sort -u |wc -l)" = 20
+fi
 sha256sum *.csv log > output.sha256

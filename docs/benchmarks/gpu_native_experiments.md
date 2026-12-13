@@ -3965,3 +3965,23 @@ I forecast 9.85 to 10.5 ms/event on fresh input and about 35%
 fewer hit bytes. The target is still 9.3 ms. This path ends
 at receipt of the columns and does not write an EDM4hep file
 or remap Geant4 truth. Those costs belong to the live test.
+
+## One cooperative grid per bank
+
+Keep the original grouping from job 63115107 and the same
+binary for three settings. The control uses the existing graph.
+The first candidate uses a persistent cooperative grid with
+warp queues, and stages navigation before charged sampling.
+The second folds that navigation into the sampling warp.
+Retain separate photon, retry and collision work and preserve
+the random stream of each track.
+
+Measure occupancy on the allocated GPU, cap the grid at the
+concurrent block limit and require cooperative launch. Before
+scoring, compare the keyed particles, all decoded transfers,
+cell spans, hits, end states and ancestry for all twenty groups
+against the original graph in the same binary. Keep the
+original energy and capacity guards. I predict the faster
+candidate at 10.1 ms per event with a range of 9.2 to 13.8.
+A single register-heavy kernel may reduce occupancy enough
+to negate the launch savings.
