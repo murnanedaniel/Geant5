@@ -11,7 +11,7 @@ void consumeSlot(Pipe& gpu,int j,int score,int streamIndex,int repeats,int rep,s
     std::memcpy(&bits,&row.depositGeV,sizeof(bits));
     h=(h^row.cell^row.particle.track^row.step^bits)*1099511628211ull;
   }
-  if (score) require(gpu.hash[j]==h,"different delivered hits");
+  if (score) require(gpu.hash[x.part]==h,"different delivered hits");
   long rows=0;
   for (int i=0;i<c.cell;++i) {
     const auto& span=x.cells.ptr[i];
@@ -29,10 +29,16 @@ void consumeSlot(Pipe& gpu,int j,int score,int streamIndex,int repeats,int rep,s
   for (int k=0;k<4;++k) f<<','<<x.time.between(k,k+1);
   f<<'\n';
 }
-void independent(Pipe& gpu,int count,int score,int rep,std::ostream& f) {
+void independent(Pipe& gpu,int count,int score,int rep,std::ostream& f
+#ifdef G5_STRONG
+                 ,int parts
+#endif
+                 ) {
   static_assert(depth==2);
   gpu.select();
-#ifdef G5_RESIDENT
+#ifdef G5_STRONG
+  const int total=parts*count;
+#elif defined(G5_RESIDENT)
   const int total=count;
 #else
   const int total=2*count;
@@ -45,7 +51,11 @@ void independent(Pipe& gpu,int count,int score,int rep,std::ostream& f) {
   for (int t=0;t<total;++t) {
     int j=t%2;
     if (!early && t>=2) consumeSlot(gpu,j,score,t-2,count,rep,f);
+#ifdef G5_STRONG
+    gpu.issue(j,t%parts,score,true);
+#else
     gpu.issue(j,j,score,true);
+#endif
     if (t) {
       check(cudaStreamWaitEvent(gpu.dma,gpu.transfers[j]->time.e[1],0));
       gpu.transfer(1-j);
@@ -60,6 +70,9 @@ void independent(Pipe& gpu,int count,int score,int rep,std::ostream& f) {
   int first=early ? total-1 : std::max(0,total-2);
   for (int t=first;t<total;++t) consumeSlot(gpu,t&1,score,t,count,rep,f);
 }
+#ifdef G5_STRONG
+#include "strong.inc"
+#else
 void runPipe(fs::path root,fs::path input,fs::path atoms) {
 #ifdef G5_RAW
   auto raw=sourceRecords(input);
@@ -131,3 +144,4 @@ void runPipe(fs::path root,fs::path input,fs::path atoms) {
   require(bool(csv) && bool(summary),"stream files");
   for (auto& card:cards) { card->select(); card.reset(); }
 }
+#endif

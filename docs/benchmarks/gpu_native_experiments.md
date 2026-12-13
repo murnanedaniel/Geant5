@@ -2241,3 +2241,21 @@ are copied to the small results directory under the job number.
 | :--- | :--- | :--- |
 | `large.sha256` | Comparison ROOT files and native contributions | `fc35d3ea6415439a97d75db6916e105a369453b06864d64d22b850b21923e069` |
 | `development.sha256` | Failed release, diagnosis, regression and binaries | `0e4e97ee511434f294e7c937e7efde57f6d4f233b7abd4bacc09cabca7d15d64` |
+
+## Fixed-work scaling on distinct events
+
+Measure one and four A100s on the same 128 events from job 63107126.
+Put all eight input groups on the first GPU for its single-card run.
+Distribute two groups per GPU for the four-card run. Reuse exactly
+the same assignments, event keys and grouping in each experiment.
+Use the range correction, encoded records and early validation.
+Preflight every input on every card that handles it. Require the
+keyed record checks, field round trips, lineage closure and matching
+delivered digests across card assignments. The 32 GB per-card
+limit and ten-second bank latency limit still apply.
+
+After warm-up alternate the two widths for five repetitions of
+five passes each. Repeat with hits off. Report the ratio of medians.
+I expect at least 3.5 times the throughput on four cards. I expect
+10 to 11 ms per event with scoring at that width, through delivery
+but before decoding or Geant4 handling.

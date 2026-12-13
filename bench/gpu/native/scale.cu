@@ -61,10 +61,15 @@ struct Runner {
   cudaGraphExec_t exec[4];
   ClockSet clock;
   int rank,part,n;
+#ifdef G5_STRONG
+  static constexpr int partitions=8;
+#else
+  static constexpr int partitions=4;
+#endif
   double initial=0;
 #ifdef G5_DISTINCT
-  std::unique_ptr<Pinned<Particle>> groupsOfEight[4];
-  double incident[4]{};
+  std::unique_ptr<Pinned<Particle>> groupsOfEight[partitions];
+  double incident[partitions]{};
   void stage(int group,const std::vector<Particle>& p) {
     require(!p.empty() && p.size()<=input.size,"bank allocation");
     auto& current=groupsOfEight[group];
@@ -96,8 +101,8 @@ struct Runner {
     return group*16;
 #endif
   }
-  std::array<Counters,4> ref{};
-  std::array<U64,4> hash{};
+  std::array<Counters,partitions> ref{};
+  std::array<U64,partitions> hash{};
   Runner(fs::path root,fs::path atoms,const std::vector<Particle>& p,int id)
     : input(p.size()),rank(id),n(p.size()) {
     check(cudaStreamCreateWithFlags(&stream,cudaStreamNonBlocking));
