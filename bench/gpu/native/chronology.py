@@ -64,6 +64,11 @@ groups=[
     ('db221f3b','full production gate in parallel','63108005 63108010'),
     ('4e938467','balanced groups','63108094'),
     ('0475a67a','full bank file counts','63108188'),
+    ('db221f3b','recovered identity and reserved gate','63108297 63108307 63108309'),
+    ('353aa46d','independent stream submission','63108389'),
+    ('62d9022c','dense charged kernel','63108432'),
+    ('693802e8','lossless encoding','63108503'),
+    ('34fda69e','full concurrency distinct events','63108548 63108557'),
 ]
 
 def run(*args):

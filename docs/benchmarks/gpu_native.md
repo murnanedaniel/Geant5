@@ -3,10 +3,12 @@
 ## Decision
 
 The full cost is above the 9.3 ms target. On 128 distinct
-golden ttbar PU0 events, job 63107919 took **15.13 ms per event**
+golden ttbar PU0 events, job 63108094 took **12.80 ms per event**
 on four A100s through delivery to host memory. It includes
 secondary kinematics, ancestry, hit contributions and returns.
-Geant4 processing of those returns is still outstanding.
+Geant4 processing of those returns and initial packing are
+outside this interval. Job 63108094 took 255.68 ms to group and
+pack the full input once.
 
 On the same events through DD4hep, native took **314.78 ms**
 and Celeritas **147.47 ms** per event in job 63107968. Their
@@ -22,7 +24,7 @@ qualifies for production.
 | Geometry and returns | Real ODD placement tree. Exits, re-entries, recoil and nuclear requests are explicit. | 63107348 |
 | Output | All 28,196,743 device contributions in the development sample matched the saved output. | 63107353 |
 | Physics | No pass in the first independent test. | 63104136 |
-| Cost | Above the allowance on distinct events before resolving returns. | 63107919 |
+| Cost | Above the allowance on distinct events before resolving returns. | 63108094 |
 
 The [experiment log](gpu_native_experiments.md) contains predictions,
 controls, and the complete [workload comparison](gpu_native_experiments.md#direct-hit-and-workload-results).
@@ -37,6 +39,9 @@ also include the [physics gate](physics_gate.md).
 | Repeated bank, also births and final directions | 63107919 | 9.06 |
 | Distinct events, all records, four groups per GPU | 63107919 | 15.13 |
 | Distinct events with scoring off | 63107919 | 14.81 |
+| Distinct events, two groups per GPU | 63108094 | 14.12 |
+| Same events, balanced by incident energy | 63108094 | 12.80 |
+| Balanced groups without hits | 63108094 | 12.47 |
 
 The clock starts before uploading the first packet and ends when
 the last record reaches the host. Each GPU computed a new bank while
@@ -44,8 +49,10 @@ copying out the preceding bank. Delaying the download until after
 the new upload prevented contention between the transfers.
 
 The first two measurements use separate random streams for replicas
-of 16 generator events. The last two use 128 different events and
-smaller banks. See [transfer scheduling](gpu_native_experiments.md#results-with-opposite-copy-directions-separated).
+of 16 generator events. The other rows use 128 different events. Job 63107919
+uses eight per GPU at a time. Job 63108094 uses sixteen.
+[Balancing the groups](gpu_native_experiments.md#grouping-results)
+preserved all 25,163,807 contributions byte for byte. See [transfer scheduling](gpu_native_experiments.md#results-with-opposite-copy-directions-separated).
 In job 63107919 the graph produced 2,223,547 returns on the larger
 sample. Track continuation beyond the calorimeters requires host
 work after the end of the measured interval.
