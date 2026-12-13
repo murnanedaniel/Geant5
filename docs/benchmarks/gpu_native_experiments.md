@@ -4543,3 +4543,23 @@ measure recoverable time.
 Job 63118785 passed the [mapped final group checks](https://github.com/murnanedaniel/Geant5/tree/8b780c74dc50ebe0edaefd01e0469557f5077de7/results/gpu-native-2026-12-13/63118785)
 but took 12.808 ms per fresh event. This layout did not
 improve on job 63117850.
+
+## Fresh delivery across 1,024 distinct events
+
+Job 63119219 reached about 9.74 ms in early single-pass
+trials, pending all checks. Reduce the fraction spent waiting
+for the final copy by processing the complete development
+input of job 63118673. Use the same Geant4 recorder as job
+63113690. I predict about 43 million incident particles.
+Keep the first 512 stream IDs and require their roots to be
+byte-identical. Append only the new events from each source,
+checking all counts and the one-to-one generator mapping.
+Do not repeat events inside a fresh pass.
+
+Keep the photon flight checks, all output checks and the
+four-card allocation. Overlap host staging with transport
+after charging grouping to each pass. I predict 9.35 to
+9.75 ms per event for the best schedule. A shorter clock
+on the longer input alone does not demonstrate a kernel
+improvement. Report the number of distinct events and the
+full clock boundary.

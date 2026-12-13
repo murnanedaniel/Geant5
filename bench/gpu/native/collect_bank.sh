@@ -17,9 +17,9 @@ for t in pgo3 pgo3-mt; do tar xf "$T/build3/$t.tar" -C /tmp/g5install; done
 if [[ -n ${1:-} ]]; then
   cp "$A/p3-golden-$1"/lib/* "$O/lib/"
 else
-  v=$(cat "$T/plugins3/profile/commit.txt")
-  test "$v" = 0386e724d918bc1d826ca4a6bd7339aef66ec5f1
-  git archive "$v" bench/plugin | tar xf - -C "$O/src" --strip-components=2
+  ref=$(cat "$T/plugins3/profile/commit.txt")
+  test "$ref" = 0386e724d918bc1d826ca4a6bd7339aef66ec5f1
+  git archive "$ref" bench/plugin | tar xf - -C "$O/src" --strip-components=2
   python3 -B "$N/select_roots.py" "$O/src"
   build=$(mktemp -d /tmp/g5roots.XXXXXXX)
   inimage cmake -G Ninja -S "$O/src" -B "$build" -DCMAKE_BUILD_TYPE=Release > "$O/build.log" 2>&1
@@ -53,21 +53,27 @@ capture control "$G5_INPUT" 16 16 3001
 "$O/merge" "$O/initial.bin" 16 "$O/control/tracks" > "$O/control.csv"
 cmp "$A/p3-golden-63107126/initial.bin" "$O/initial.bin"
 inimage python3 bench/gate/bitwise.py compare "$A/cpu-63085096/pinned/w000/edm4hep.root" "$O/control/production/w000/edm4hep.root" --json "$O/identical.json"
+per=${2:-128}
+[[ $per == 128 || $per == 256 ]] || exit 2
+if [[ $per == 256 ]]; then
+  echo "932595d65728d6fd901dd2374d78a1bd540ef7f09681e7efb80755ebc5ede429  $O/lib/libGeant5Bench.so" |sha256sum -c -
+fi
 pids=()
 for run in 1032 1034 1036 1038; do
-  capture "$run" "$input/$run.hepmc" 128 42 "$run" &
+  capture "$run" "$input/$run.hepmc" "$per" 42 "$run" &
   pids+=($!)
 done
 rc=0
 for id in "${pids[@]}"; do wait "$id" || rc=1; done
 ((rc==0)) || exit 1
 cd "$O"
-"$O/merge" roots.bin 128 {1032,1034,1036,1038}/tracks > events.csv
-python3 - "$A" <<'PY'
+"$O/merge" roots.bin "$per" {1032,1034,1036,1038}/tracks > events.csv
+python3 - "$A" "$per" <<'PY'
 import csv,json,re,sys
 from pathlib import Path
+per=int(sys.argv[2])
 records=list(csv.reader(open('events.csv')))
-assert [int(r[0]) for r in records]==list(range(512))
+assert [int(r[0]) for r in records]==list(range(4*per))
 for i,r in enumerate((1032,1034,1036,1038)):
     d=Path(str(r))
     producer=json.loads((d/'production.json').read_text())
@@ -75,8 +81,13 @@ for i,r in enumerate((1032,1034,1036,1038)):
     assert producer['pool']['all_ok'] and producer['input']['sha256']==control['input']['sha256']
     assert producer['layout']['seed']==r and producer['layout']['first_event']==0
     a,b=re.findall(r'roots_born=(\d+) roots_entered=(\d+)',(d/'production/w000/log.txt').read_text())[0]
-    assert int(a)+int(b)==sum(int(x[1]) for x in records[i*128:(i+1)*128])
+    assert int(a)+int(b)==sum(int(x[1]) for x in records[i*per:(i+1)*per])
     print(r,a,b)
 PY
-sha256sum initial.bin roots.bin events.csv > hashes.sha256
+if [[ $per == 256 ]]; then
+  python3 -B "$N/extend_bank.py" "$A/p3-golden-63113690/roots.bin" roots.bin
+  sha256sum initial.bin roots.bin events.csv extended.bin mapping.csv > hashes.sha256
+else
+  sha256sum initial.bin roots.bin events.csv > hashes.sha256
+fi
 cat hashes.sha256

@@ -12,7 +12,7 @@ PROFILE = '0386e724d918bc1d826ca4a6bd7339aef66ec5f1'
 # Inspect any new driver and its indirect dependencies before admission.
 JOBS = {'readers', 'search', 'search_check', 'long', 'long_compare', 'long_check',
         'affinity', 'identical', 'live_schedule', 'primary', 'services', 'build', 'delivery512', 'draws', 'whole_cpu', 'whole_gpu', 'whole_audit', 'coupled', 'coupled_check', 'connection', 'activity_report', 'capacity', 'raw_fields',
-        'balance_build', 'balance_gpu', 'balance_check'}
+        'balance_build', 'balance_gpu', 'balance_check', 'collect_bank'}
 SUFFIXES = {'.sh', '.py', '.sbatch', '.env'}
 FILES = ['bench/bench.py', 'bench/window/production_check.py', 'bench/gpu/random.hh', 'bench/gpu/ceiling/tables.h', 'bench/gpu/ceiling/physics.cuh', 'bench/gpu/native', 'bench/gpu/shower', 'bench/gpu/exact',
          'bench/gate', 'bench/jobs/env_perlmutter.sh', 'bench/jobs/node_setup.sh',
@@ -82,7 +82,7 @@ def archive(commit):
                     continue
                 if name.endswith('.sh') and not name.startswith('pkg/jobs/') and name not in {
                         'pkg/gpu/shower/live_build.sh', 'pkg/gpu/native/golden_pair.sh', 'pkg/gpu/native/whole.sh', 'pkg/gpu/native/coupled.sh',
-                        'pkg/gpu/native/balance.sh',
+                        'pkg/gpu/native/balance.sh', 'pkg/gpu/native/collect_bank.sh',
                         'stack/run_in_image.sh', 'stack/env.sh', 'pkg/gpu/exact/build.sh'}:
                     continue
                 if name == 'pkg/gpu/native/freeze.py':
