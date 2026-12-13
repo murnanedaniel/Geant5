@@ -221,6 +221,8 @@ groups=[
     ('152ec1d7','ordered child table check','63123547'),
     ('f8da9963','new reader guards','63123593'),
     ('16e9a469','deferred bremsstrahlung','63123615'),
+    ('e9201484','full development files','63123674 63123675'),
+    ('17bace5c','photon flight sharing','63123689 63123693'),
 ]
 
 def run(*args):

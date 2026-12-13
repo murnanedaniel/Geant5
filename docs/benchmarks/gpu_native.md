@@ -28,6 +28,12 @@ are node milliseconds per event.
 | 63117887 | Default | Native | 106.90 | 109.00 | 221.78 | 219.60 |
 | 63118063 | Default | Celeritas | 107.80 | 110.81 | 215.64 | 225.89 |
 
+On the [same-node worker sweep](gpu_native_experiments.md#regional-worker-sweep)
+in job 63121453 the best through-exit clock was 193.23 ms
+for regional Celeritas and 215.77 ms for native. Job
+63121458 verified the output. The clock includes detector
+startup, simulation and file delivery.
+
 With 32 workers per A100 the native reader was faster than
 Celeritas in both launch orders on the same 512 calorimeter
 inputs. The [matched results](#longer-matched-run) include

@@ -5602,3 +5602,31 @@ I predict an increase of 5% to 20% over the fresh clock in
 job 63120471, but the smaller queue could help if the
 deferred state is costly to transport. Require exact
 agreement before timing this variant.
+
+## Regional worker sweep
+
+[Job 63121453 and audit 63121458](https://github.com/murnanedaniel/Geant5/blob/44ccba10bf9bcc4979c3cf5647d6f18f36abfe63/results/gpu-native-2026-12-13/whole.csv)
+used the same 512 golden events on one node. Times are
+node milliseconds per event. All three native outputs
+matched the earlier files and raw records.
+
+| Workers per GPU | Native loop | Regional loop | Native through exit | Regional through exit |
+| ---: | ---: | ---: | ---: | ---: |
+| 16 | 121.43 | 109.57 | 225.99 | 226.53 |
+| 24 | 111.10 | 95.45 | 220.51 | 193.23 |
+| 32 | 105.70 | 97.08 | 215.77 | 200.08 |
+
+Using fewer workers was costly for native. Regional
+Celeritas was fastest at 24 workers. Native's small lead
+through exit at 16 workers disappears when each engine
+uses its own best setting. This screen has one measurement
+per setting, so the differences include launch variation.
+
+## Energy split retry result
+
+[Job 63123025](https://github.com/murnanedaniel/Geant5/blob/44ccba10bf9bcc4979c3cf5647d6f18f36abfe63/results/gpu-native-2026-12-13/63123025/rates.csv)
+passed the fresh preflight when both charged kernels
+called the same sampler. The clock was 12.404 ms for
+one pass and 12.399 ms for four complete passes.
+The alternative compiled sampler and launch schedule
+are too slow. Job 63119939 remains rejected for this arm.
