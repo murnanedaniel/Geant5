@@ -47,14 +47,6 @@ struct LossHeader {
   double mass;
 };
 constexpr unsigned long long lossMagic=0x47354c4f53530001ull;
-struct LossTables {
-  const LossMaterial* materials;
-  const Knot* knots;
-  const double* maximumStep;
-};
-}
-
-namespace shower {
 struct PlateRange {
   Vector curve;
   double factor;
@@ -69,4 +61,16 @@ struct RangeHeader {
   int materials, knots;
 };
 constexpr unsigned long long rangeMagic=0x473552414e470001ull;
+struct LossTables {
+  const LossMaterial* materials;
+  const Knot* knots;
+  const double* maximumStep;
+#ifdef G5_PLATE_RANGE
+  const PlateRange* ranges{};
+  const Knot* rangeKnots{};
+  SHOWER_HD double stacking(int couple,double energy) const {
+    return ranges[couple].length(rangeKnots,energy);
+  }
+#endif
+};
 }

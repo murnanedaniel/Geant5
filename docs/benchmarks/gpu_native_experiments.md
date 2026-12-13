@@ -1967,3 +1967,14 @@ floating point values and a logarithmic sweep down to 3e-13 MeV.
 Check the original geometry, couples, loss and photon inputs before
 using this file. I expect the existing GPU procedure to return
 a range greater than the clearance at this energy.
+
+### Rechecking the rejected production prefix
+
+For both ionization and photon interactions evaluate the Geant4
+range using the original couple of the birth volume. I expect the
+GPU range for the witness to agree with Geant4 within 1e-16 mm,
+to change the previous decision and to eliminate the lost callback
+in the first 64 events of each file of job 63108307. Require all
+256 event keys, energy closure, complete hit and callback accounting
+and zero rejected device histories. This is a regression test.
+Keep the official stack rejection diagnostics installed.

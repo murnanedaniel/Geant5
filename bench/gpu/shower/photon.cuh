@@ -20,9 +20,13 @@ struct Models {
 __device__ inline void appendCharged(const Models& models,const Node& node,
                                      Outcome& out,int pdg,double energy,Vec d,int creator) {
   if (pdg==11 && energy<0.3 && node.plate>=0) {
+#ifdef G5_PLATE_RANGE
+    double range=models.loss.stacking(node.couple,energy);
+#else
     auto& t=models.charged;
     int mc=t.mapping[models.coupleToTable[node.couple]];
     double range=energy>0 ? exact::EM::GetRestRange(t.data.fTheElectronData,mc,energy,log(energy)) : 0.;
+#endif
     auto where=models.geometry.intersect(out.next.placement,out.next.position,d);
     if (range<where.clearance) {
       out.dropped+=energy;

@@ -4,6 +4,9 @@
 #include "edge.cuh"
 #endif
 #include "../shower/load.cuh"
+#ifdef G5_PLATE_RANGE
+#include "stack_range.cuh"
+#endif
 
 namespace odd {
 struct Tables {
@@ -236,6 +239,9 @@ inline Tables init(const fs::path& root) {
   verifyStacks(nodes,faces);
 #endif
   auto links=neighbors(nodes,faces,h.tolerance/2);
+#ifdef G5_PLATE_RANGE
+  loadPlate(root,model,nodes);
+#endif
   Geometry host{nodes.data(),faces.data(),h.roots,h.tolerance/2};
   int checked=0;
   for (int i=0;i<h.nodes;++i) for (int k=0;k<2;++k) {

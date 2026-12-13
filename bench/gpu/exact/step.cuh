@@ -126,7 +126,11 @@ __device__ void collide(Tables& tab, const Input& s,const Volume& p, int mc,
                    : Ion::SampleETransferBhabha(cuts.fSecElProdCutE,energy,&r);
       Ion::SampleDirections(energy,e,secondary,primary,&r);
       if (e<0.3 && p.plate &&
+#ifdef G5_PLATE_RANGE
+          p.table.stacking(p.local(),e) < safety(p,y.pos))
+#else
           EM::GetRestRange(tab.data.fTheElectronData,mc,e,log(e)) < safety(p,y.pos))
+#endif
       {
         y.dropped = 1;
         y.droppedMeV = e;
