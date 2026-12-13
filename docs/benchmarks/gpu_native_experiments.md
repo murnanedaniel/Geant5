@@ -3808,7 +3808,7 @@ without overlap. A capacity error invalidates that partitioning.
 ## Locality result and faster long-bank playback
 
 Job 63114262 ran the same 128 different events with 16
-workers per GPU on a node with four 80 GB A100s. Job
+workers per GPU. The node had four 80 GB A100s. Job
 63114268 verified both native variants against the unrestricted
 run. The [actual CPU masks and device buses](https://github.com/murnanedaniel/Geant5/blob/fd813049695ac18b151d4924cf7a437800cf84bb/results/gpu-native-2026-12-13/affinity.csv)
 were consistent with the requested NUMA domains.
@@ -3920,8 +3920,8 @@ field map, subject to the limitations on the main page.
 Require the same input and production library digests, complete
 worker sets and headers, active cuts and window, and the native
 contribution and truth checks. Compare the CPU output to the
-saved CPU replay from job 63112873. Keep these development
-inputs separate from the independent gate.
+saved CPU replay from job 63112873. These development
+inputs are excluded from independent validation.
 
 ## Begin a shower before the root queue closes
 

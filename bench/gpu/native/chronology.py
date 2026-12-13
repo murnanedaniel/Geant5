@@ -121,6 +121,23 @@ groups=[
     ('b4eef5e9','second live scheduling population','63114567 63114569'),
     ('a59aacb3','long bank with 32 threads','63114603 63114607'),
     ('db5428bb','tracker particle identities','63114771'),
+    ('84c38d14','synchronous finished daughters','63114915 63114919'),
+    ('87a7f4c0','asynchronous checked volumes','63114921 63114926'),
+    ('f95ab9a2','fresh delivery','63115107'),
+    ('a26c48d8','longer placement input','63115260 63115267'),
+    ('8e20d6dc','asynchronous batching','63117449 63117454'),
+    ('8e20d6dc','asynchronous passive compression','63117451 63117455'),
+    ('997abb28','long placement 32 workers','63117460 63117466'),
+    ('997abb28','third evolution population','63117462 63117467'),
+    ('997abb28','reverse placement 32 workers','63117477 63117478'),
+    ('b7d30ef8','primary shared draws','63117513'),
+    ('997abb28','reverse placement 24 workers','63117561 63117562'),
+    ('a1a9468a','overlapped delivery populations','63117574'),
+    ('649627c8','same vertex pilot','63117595'),
+    ('6a139ae1','full CPU and first GPU launch','63117650 63117651 63117688 63117689'),
+    ('ee0de0e6','reader compiler changes','63117694 63117697'),
+    ('9506738d','early overlapping event requests','63117820 63117825'),
+    ('50f4201c','direct GPU columns','63117850'),
 ]
 
 def run(*args):

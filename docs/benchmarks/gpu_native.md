@@ -342,8 +342,8 @@ Job 63117466 checked the native files of job 63117460 and
 job 63117478 checked the reverse-order trial. Each matched
 the original native run of job 63113872 in all 37 collections
 and all raw contribution files. Each matched 111,028,470
-native deposits to DD4hep. This is regression evidence, not
-a physics gate. The Celeritas limitations above still apply.
+native deposits to DD4hep. These checks establish regression agreement.
+The physics gate remains open. The Celeritas limitations above still apply.
 
 | GPU job | CPU audit | Reader | Workers per GPU | Native ms/event | Celeritas ms/event |
 | :--- | :--- | :--- | ---: | ---: | ---: |
