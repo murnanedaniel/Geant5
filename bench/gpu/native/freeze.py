@@ -1,7 +1,6 @@
 """Prepare a private, content-addressed Slurm submission from committed files."""
 import hashlib
 import io
-import os
 from pathlib import Path
 import re
 import subprocess
@@ -77,7 +76,12 @@ def archive(commit):
                     raise ValueError(item.name)
                 name = (prefix + item.name[len('bench/plugin/'):] if prefix
                         else re.sub('^bench/', 'pkg/', item.name))
-                if name.endswith('.sbatch') and Path(name).stem not in JOBS:
+                if name.endswith('.sbatch') and name not in {'pkg/gpu/native/' + s + '.sbatch' for s in JOBS}:
+                    continue
+                if name.endswith('.sh') and not name.startswith(('stack/', 'pkg/jobs/')) and name not in {
+                        'pkg/gpu/shower/live_build.sh', 'pkg/gpu/native/golden_pair.sh'}:
+                    continue
+                if name == 'pkg/gpu/native/freeze.py':
                     continue
                 data = rewrite(name, tree.extractfile(item).read())
                 files[name] = (data, 0o550 if item.mode & 0o111 else 0o440)
