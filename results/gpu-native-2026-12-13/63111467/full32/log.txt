@@ -1,0 +1,206 @@
+raw_grouping_ms 22.7074 raw_preparation_ms 42.9417 input_bytes 414505920
+assignment_ms 43.9986 assignment_and_pack_ms 252.954
+couples 17 regions 8 brems_MeV 1000 cut_MeV 0.001
+G5_DEVICE_RANGE id=15 previous=2.7236948267044395e-06 current=2.1222665000630205e-06
+directed_links 50496
+element_response 0 Air 0
+element_response 1 Silicon 0
+element_response 11 siPCBMix 0
+element_response 12 Polystyrene 0
+element_response 13 G10 0
+element_response 14 GroundOrHVMix 0
+element_response 15 TungstenDens24 0
+element_response 16 Steel235 0
+placement_cache card=0 requested=5205024 granted=5242880
+placement_cache card=0 requested=5205024 granted=5242880
+placement_cache card=0 requested=5205024 granted=5242880
+memory 0 26266894336
+identity 6247467 22507047 573085 differences 0
+verified 0 0 0 22507047 573085 6247467 5368224632200016414
+input_fields 0 0 1311031 differences 0
+identity 6247467 22507047 573085 differences 0
+verified 0 0 1 22507047 573085 6247467 5368224632200016414
+identity 6247467 22507047 573085 differences 0
+verified 0 0 2 22507047 573085 6247467 5368224632200016414
+identity 0 22507047 573085 differences 0
+verified 0 0 3 22507047 573085 0 5368224632200016414
+placement_cache card=0 requested=5205024 granted=5242880
+placement_cache card=0 requested=5205024 granted=5242880
+resident 0 31132286976
+initial_locations 0 0 100
+roundtrip rank=0 part=0 births=21769101 ends=22507047 polar=1966484 full=6549918120 compact=4111745880 verify_ms=3030.693295
+ancestry 0 children 21769101 birth_bytes 3308903352 end_bytes 3241014768 hits 6247467
+initial_locations 0 1 100
+roundtrip rank=0 part=0 births=21769101 ends=22507047 polar=1966484 full=6549918120 compact=4111745880 verify_ms=3025.526419
+identity 6247467 22507047 573085 differences 0
+placement_cache card=0 requested=5205024 granted=5242880
+placement_cache card=0 requested=5205024 granted=5242880
+roundtrip rank=0 part=0 births=21769101 ends=22507047 polar=1966484 full=6549918120 compact=4111745880 verify_ms=2425.044997
+ancestry 0 children 21769101 birth_bytes 3308903352 end_bytes 3241014768 hits 6247467
+identity 6247467 22507047 573085 differences 0
+wire_only 0 0 21769101 22507047
+placement_cache card=0 requested=5205024 granted=5242880
+placement_cache card=0 requested=5205024 granted=5242880
+roundtrip rank=0 part=1 births=21769101 ends=22507047 polar=1966484 full=6549918120 compact=4111745880 verify_ms=2419.221698
+ancestry 0 children 21769101 birth_bytes 3308903352 end_bytes 3241014768 hits 6247467
+identity 6247467 22507047 573085 differences 0
+wire_only 0 1 21769101 22507047
+couples 17 regions 8 brems_MeV 1000 cut_MeV 0.001
+G5_DEVICE_RANGE id=15 previous=2.7236948267044395e-06 current=2.1222665000630205e-06
+directed_links 50496
+element_response 0 Air 0
+element_response 1 Silicon 0
+element_response 11 siPCBMix 0
+element_response 12 Polystyrene 0
+element_response 13 G10 0
+element_response 14 GroundOrHVMix 0
+element_response 15 TungstenDens24 0
+element_response 16 Steel235 0
+placement_cache card=1 requested=5205024 granted=5242880
+placement_cache card=1 requested=5205024 granted=5242880
+placement_cache card=1 requested=5205024 granted=5242880
+memory 1 26327711744
+identity 6380693 23082365 551372 differences 0
+verified 1 0 0 23082365 551372 6380693 11489787620863759877
+input_fields 1 0 1320829 differences 0
+identity 6380693 23082365 551372 differences 0
+verified 1 0 1 23082365 551372 6380693 11489787620863759877
+identity 6380693 23082365 551372 differences 0
+verified 1 0 2 23082365 551372 6380693 11489787620863759877
+identity 0 23082365 551372 differences 0
+verified 1 0 3 23082365 551372 0 11489787620863759877
+placement_cache card=1 requested=5205024 granted=5242880
+placement_cache card=1 requested=5205024 granted=5242880
+resident 1 31195201536
+initial_locations 1 0 76
+roundtrip rank=1 part=1 births=22312908 ends=23082365 polar=2017588 full=6715422576 compact=4215553744 verify_ms=4688.329995
+ancestry 1 children 22312908 birth_bytes 3391562016 end_bytes 3323860560 hits 6380693
+initial_locations 1 1 76
+roundtrip rank=1 part=1 births=22312908 ends=23082365 polar=2017588 full=6715422576 compact=4215553744 verify_ms=3053.144604
+identity 6380693 23082365 551372 differences 0
+placement_cache card=1 requested=5205024 granted=5242880
+placement_cache card=1 requested=5205024 granted=5242880
+roundtrip rank=1 part=0 births=22312908 ends=23082365 polar=2017588 full=6715422576 compact=4215553744 verify_ms=2284.218602
+ancestry 1 children 22312908 birth_bytes 3391562016 end_bytes 3323860560 hits 6380693
+identity 6380693 23082365 551372 differences 0
+wire_only 1 0 22312908 23082365
+placement_cache card=1 requested=5205024 granted=5242880
+placement_cache card=1 requested=5205024 granted=5242880
+roundtrip rank=1 part=1 births=22312908 ends=23082365 polar=2017588 full=6715422576 compact=4215553744 verify_ms=2358.512542
+ancestry 1 children 22312908 birth_bytes 3391562016 end_bytes 3323860560 hits 6380693
+identity 6380693 23082365 551372 differences 0
+wire_only 1 1 22312908 23082365
+couples 17 regions 8 brems_MeV 1000 cut_MeV 0.001
+G5_DEVICE_RANGE id=15 previous=2.7236948267044395e-06 current=2.1222665000630205e-06
+directed_links 50496
+element_response 0 Air 0
+element_response 1 Silicon 0
+element_response 11 siPCBMix 0
+element_response 12 Polystyrene 0
+element_response 13 G10 0
+element_response 14 GroundOrHVMix 0
+element_response 15 TungstenDens24 0
+element_response 16 Steel235 0
+placement_cache card=2 requested=5205024 granted=5242880
+placement_cache card=2 requested=5205024 granted=5242880
+placement_cache card=2 requested=5205024 granted=5242880
+memory 2 26373849088
+identity 6277329 22736804 530855 differences 0
+verified 2 0 0 22736804 530855 6277329 4922364128736338320
+input_fields 2 0 1286610 differences 0
+identity 6277329 22736804 530855 differences 0
+verified 2 0 1 22736804 530855 6277329 4922364128736338320
+identity 6277329 22736804 530855 differences 0
+verified 2 0 2 22736804 530855 6277329 4922364128736338320
+identity 0 22736804 530855 differences 0
+verified 2 0 3 22736804 530855 0 4922364128736338320
+placement_cache card=2 requested=5205024 granted=5242880
+placement_cache card=2 requested=5205024 granted=5242880
+resident 2 31241338880
+initial_locations 2 0 91
+roundtrip rank=2 part=0 births=21981049 ends=22736804 polar=1981830 full=6615219224 compact=4152537336 verify_ms=3048.970568
+ancestry 2 children 21981049 birth_bytes 3341119448 end_bytes 3274099776 hits 6277329
+initial_locations 2 1 91
+roundtrip rank=2 part=0 births=21981049 ends=22736804 polar=1981830 full=6615219224 compact=4152537336 verify_ms=3051.576405
+identity 6277329 22736804 530855 differences 0
+placement_cache card=2 requested=5205024 granted=5242880
+placement_cache card=2 requested=5205024 granted=5242880
+roundtrip rank=2 part=0 births=21981049 ends=22736804 polar=1981830 full=6615219224 compact=4152537336 verify_ms=2436.900297
+ancestry 2 children 21981049 birth_bytes 3341119448 end_bytes 3274099776 hits 6277329
+identity 6277329 22736804 530855 differences 0
+wire_only 2 0 21981049 22736804
+placement_cache card=2 requested=5205024 granted=5242880
+placement_cache card=2 requested=5205024 granted=5242880
+roundtrip rank=2 part=1 births=21981049 ends=22736804 polar=1981830 full=6615219224 compact=4152537336 verify_ms=2433.767736
+ancestry 2 children 21981049 birth_bytes 3341119448 end_bytes 3274099776 hits 6277329
+identity 6277329 22736804 530855 differences 0
+wire_only 2 1 21981049 22736804
+couples 17 regions 8 brems_MeV 1000 cut_MeV 0.001
+G5_DEVICE_RANGE id=15 previous=2.7236948267044395e-06 current=2.1222665000630205e-06
+directed_links 50496
+element_response 0 Air 0
+element_response 1 Silicon 0
+element_response 11 siPCBMix 0
+element_response 12 Polystyrene 0
+element_response 13 G10 0
+element_response 14 GroundOrHVMix 0
+element_response 15 TungstenDens24 0
+element_response 16 Steel235 0
+placement_cache card=3 requested=5205024 granted=5242880
+placement_cache card=3 requested=5205024 granted=5242880
+placement_cache card=3 requested=5205024 granted=5242880
+memory 3 26424180736
+identity 6258318 22535669 568235 differences 0
+verified 3 0 0 22535669 568235 6258318 12995850481041817945
+input_fields 3 0 1262854 differences 0
+identity 6258318 22535669 568235 differences 0
+verified 3 0 1 22535669 568235 6258318 12995850481041817945
+identity 6258318 22535669 568235 differences 0
+verified 3 0 2 22535669 568235 6258318 12995850481041817945
+identity 0 22535669 568235 differences 0
+verified 3 0 3 22535669 568235 0 12995850481041817945
+placement_cache card=3 requested=5205024 granted=5242880
+placement_cache card=3 requested=5205024 granted=5242880
+resident 3 31291670528
+initial_locations 3 0 101
+roundtrip rank=3 part=1 births=21841050 ends=22535669 polar=1975086 full=6564975936 compact=4121724784 verify_ms=5083.916145
+ancestry 3 children 21841050 birth_bytes 3319839600 end_bytes 3245136336 hits 6258318
+initial_locations 3 1 101
+roundtrip rank=3 part=1 births=21841050 ends=22535669 polar=1975086 full=6564975936 compact=4121724784 verify_ms=5680.178689
+identity 6258318 22535669 568235 differences 0
+placement_cache card=3 requested=5205024 granted=5242880
+placement_cache card=3 requested=5205024 granted=5242880
+roundtrip rank=3 part=0 births=21841050 ends=22535669 polar=1975086 full=6564975936 compact=4121724784 verify_ms=4846.436784
+ancestry 3 children 21841050 birth_bytes 3319839600 end_bytes 3245136336 hits 6258318
+identity 6258318 22535669 568235 differences 0
+wire_only 3 0 21841050 22535669
+placement_cache card=3 requested=5205024 granted=5242880
+placement_cache card=3 requested=5205024 granted=5242880
+roundtrip rank=3 part=1 births=21841050 ends=22535669 polar=1975086 full=6564975936 compact=4121724784 verify_ms=4824.193384
+ancestry 3 children 21841050 birth_bytes 3319839600 end_bytes 3245136336 hits 6258318
+identity 6258318 22535669 568235 differences 0
+wire_only 3 1 21841050 22535669
+rate 1 1 -1 11.663
+rate 1 1 0 11.6886
+rate 1 1 1 11.6749
+rate 1 1 2 11.647
+rate 1 1 3 11.6362
+rate 1 1 4 11.659
+rate 1 5 -1 9.79192
+rate 1 5 0 9.79002
+rate 1 5 1 9.79949
+rate 1 5 2 9.7964
+rate 1 5 3 9.78928
+rate 1 5 4 9.79246
+rate 1 20 -1 9.47915
+rate 1 20 0 9.48141
+rate 1 20 1 9.47881
+rate 1 20 2 9.47891
+rate 1 20 3 9.48138
+rate 1 20 4 9.48148
+rate 0 5 -1 9.51848
+rate 0 5 0 9.52241
+rate 0 5 1 9.51954
+rate 0 5 2 9.51204
+rate 0 5 3 9.51685
+rate 0 5 4 9.52046

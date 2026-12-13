@@ -96,6 +96,13 @@ groups=[
     ('b12daf68','birth location and deposit species','63111923'),
     ('bbaee3ef','preserve full truth through suspension','63112018 63112053'),
     ('4f1806f3','combined tiled and compact output','63111275'),
+    ('be99c03e','independent full-truth comparison','63112417 63112424'),
+    ('9a9b6feb','replication and query controls','63112440'),
+    ('9a9b6feb','bank engine concurrency sweep','63112483 63112485'),
+    ('280fab44','streamed replay and asynchronous service','63112724 63112725 63112730 63112731'),
+    ('d21a68c6','host profiles','63112846 63112851'),
+    ('dfeb3c10','official CPU ordering diagnostic','63112873'),
+    ('5a9b0500','host index combinations','63113068 63113075'),
 ]
 
 def run(*args):

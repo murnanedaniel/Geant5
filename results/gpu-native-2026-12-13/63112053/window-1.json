@@ -1,0 +1,21 @@
+{
+ "totals": {
+  "events": 64,
+  "particles": 446178,
+  "parents": 556678,
+  "daughters": 556678,
+  "tracker_and_muon_hits": 431370,
+  "cells": 2248324,
+  "contributions": 14239740,
+  "links_with_checked_id": 15784466,
+  "tracker_hits_in": 216066,
+  "tracker_hits_out": 215685,
+  "stopped": 356769,
+  "born_late": 30215,
+  "tracker_hits_removed_by_the_window_percent": 0.17633500874733032
+ },
+ "failures": [],
+ "dirs": [
+  "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra/pool-63112018/screen/w001"
+ ]
+}

@@ -2,7 +2,7 @@
 
 ## Decision
 
-The engine did not qualify. Job 63109500 found no passes
+The engine has not qualified. Job 63109500 found no passes
 in the independent comparison with CPU Geant4. Four quantities
 failed individually and 62 were unresolved. No individual
 failure survived correction for testing the full family.
@@ -43,11 +43,18 @@ also include the [physics gate](physics_gate.md).
 
 ## Sustained delivery
 
-Job 63111275 took **9.471 ms per event** through host delivery
-in the longer stream. That exceeds the 9.3 ms line before CPU
-continuation or decoding. One pass took 11.621 ms per event.
-The tighter 4.8 ms band is further away. These are measurements
-of the delivery path only.
+Job 63111467 reached **9.231 ms per event through delivery** on
+four A100s over twenty passes. That is below the 9.3 ms line for
+the sustained clock alone. One pass took 11.415 ms per event.
+The five-pass median was 9.538 ms. None of these clocks includes
+host decoding or Geant4 continuation.
+
+The long trial repeats 128 distinct events with the same random
+streams. Preparing those inputs once took 44.051 ms outside
+the clock in job 63111467. Serial preparation of a new bank
+would add 0.344 ms per event, enough to exceed the target again.
+The [record comparison](gpu_native_experiments.md#combined-concurrent-delivery-result)
+also found differences between separately compiled binaries.
 
 ![Delivery times for 128 distinct events on four A100s over one, five and twenty passes, including the range of five long trials.](img/gpu_native_resident.svg)
 

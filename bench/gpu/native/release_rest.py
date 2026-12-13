@@ -8,9 +8,9 @@ from direct_summary import parse
 if sys.flags.optimize:
     raise RuntimeError("rest checks require assertions")
 pool=Path(sys.argv[1])
-production=sys.argv[2:]==['production']
+production=sys.argv[2:] in (['production'],['retained'])
 assert production or len(sys.argv)==2
-start,n=(1032,256) if production else (1024,176)
+start,n=(1040,128) if sys.argv[2:]==['retained'] else (1032,256) if production else (1024,176)
 pairs=defaultdict(list)
 kills=defaultdict(list)
 for run in range(start,start+8,2):

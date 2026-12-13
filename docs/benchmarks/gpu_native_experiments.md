@@ -3267,3 +3267,84 @@ and at least 5% lower live wall time than streaming playback
 alone. Verify eligible counts between checked and fast modes.
 Require identical process and draw counts, every contribution byte
 and every output field before accepting a timing.
+
+## Combined concurrent delivery result
+
+Job 63111467 combined interleaved charge records, original root
+upload, compact-only writes, geometry caching and concurrent
+charged and photon branches. In the second setting it avoided
+the redundant preliminary rates and used the verified six-face
+clearance. Both settings passed 28 keyed comparisons each in
+this binary. The source was build 63111463.
+
+| Job 63111467, four A100s | Original queries | Reduced queries |
+| :--- | ---: | ---: |
+| Single pass (ms/event) | 11.659 | 11.415 |
+| Five passes (ms/event) | 9.792 | 9.538 |
+| Twenty passes (ms/event) | 9.481 | 9.231 |
+| Long trial range (ms/event) | 9.479 to 9.481 | 9.227 to 9.234 |
+| Five passes with hits off (ms/event) | 9.520 | 9.270 |
+| Maximum bank latency over long trials (ms) | 1,470 | 1,417 |
+| Preparation of the distinct bank (ms) | 42.94 | 44.05 |
+
+The transfer clock includes copies, hit digest checks, verifying
+the sums and the final drain. Both configurations allocated at
+most 31.30 GB per GPU. Preparing 128 new inputs at the rate
+measured in job 63111467 would take 0.344 ms per event. With no
+overlap, adding that cost to the longer stream would give
+9.575 ms per event. This is a serial scenario. It still excludes
+decoding and further tracking.
+
+The two configurations in job 63111467 agreed on all four
+partition digests. None of those digests matched job 63110285.
+The within-build checks therefore establish consistency of the
+scheduling changes only. Keep these results separate from
+validation of the live engine. The executable in
+`build-63111463-overlap/replay` has SHA256
+`999ee6102d24417742a298cc07c910e2dba29d51fa7b203214b8d7d769001b0d`.
+
+## Restoring flags at suspension
+
+Job 63112018 used the same GPU binary as job 63109488.
+Job 63112053 verified 128 unchanged contribution files and all
+28,196,658 native deposits against the saved detector outputs.
+The observer recorded 78,432 restorations of the threshold flag,
+including any repeated suspensions. No suspended reasons remained
+at event end. The flags are inputs to the original full-truth
+selection. A restored flag need not produce a stored particle.
+
+| Development records | CPU 63091925 | Prior reader 63109488 | Restored reader 63112018 |
+| :--- | ---: | ---: | ---: |
+| Truth particles | 982,746 | 975,236 | 984,093 |
+| High momentum electrons and positrons born inside the entry cylinder | 19,119 | 11,613 | 18,481 |
+| Photons linked to other species' deposits | 10,758 | 13,011 | 10,849 |
+
+Jobs 63111923 and 63112053 provided the category comparisons.
+The observed recovery supports the suspension diagnosis. It
+does not demonstrate equivalence. The manifest is
+`p3-reason-63112053/large.sha256` under the Astra directory,
+SHA256 `7b154782ab52345fdf0b93591fd79ff59dc1962a81a3c703462f87b514afc9ef`.
+
+## Host concurrency result
+
+Job 63112483 used the restored reader and the same bank as job
+63109514. Job 63112485 verified that the native eight-thread and
+sixteen-thread configurations agreed in all collections and
+contribution files.
+
+| Job 63112483, worker threads per GPU | Native ms/event | Celeritas ms/event |
+| :--- | ---: | ---: |
+| 8 | 196.48 | 83.23 |
+| 16 | 155.60 | 84.67 |
+
+The 32-thread case did not meet the requested concurrency. Only
+23 to 25 native threads per GPU received events. All events
+finished but I excluded that timing. Job 63112483 exited with
+a failure on that check. The earlier two configurations completed
+their checks. The manifests in `p3-edm-63112485/` have these
+SHA256 digests.
+
+| File | Digest |
+| :--- | :--- |
+| `w8/large.sha256` | `468588960a2ff0b7a9df3d9b4039a91c7025272742552c0b1954cc9154cd457d` |
+| `external.sha256` | `88c3863a411b28f1ce8a983109a3b74271c5cfec0f63cf67808d9dc224ba126f` |
