@@ -149,7 +149,13 @@ struct Device {
 #ifdef G5_RESUME
 // Blocks in a captured graph run in a single stream. Each global thread
 // owns its tally slot across successive calls, even in a grid-stride loop.
+#ifdef G5_BRANCH
+// The first 768 blocks belong to charged updates. The photon
+// categories share the final 512 blocks in their serial chain.
+constexpr int tallySize=(768+512)*128;
+#else
 constexpr int tallySize=1024*128;
+#endif
 __global__ void reduceEnergy(Device d) {
   int i=blockDim.x*blockIdx.x+threadIdx.x;
   auto x=d.partial[i];
@@ -670,6 +676,9 @@ template<int K=0> void categories(Device d,cudaStream_t stream) {
   collide<K><<<d.mode==5 ? (blocks+3)/4 : blocks,128,0,stream>>>(d);
   if constexpr(K+1<bins) categories<K+1>(d,stream);
 }
+#ifdef G5_BRANCH
+#include "branches.inc"
+#endif
 inline cudaGraphExec_t graph(Device d,cudaStream_t stream) {
   cudaGraph_t g,body;
   cudaGraphConditionalHandle condition;
@@ -715,9 +724,23 @@ inline cudaGraphExec_t graph(Device d,cudaStream_t stream) {
   rays<false><<<d.mode==5 ? 384 : 768,128,0,stream>>>(d);
 #endif
   rays<true><<<256,128,0,stream>>>(d);
+#ifdef G5_BRANCH
+  auto photons=d;
+  require(d.partial && d.mode==8,"parallel accumulation layout");
+  photons.partial+=768*128;
+  categories(photons,stream);
+#else
   categories(d,stream);
+#endif
   nextWave<<<1,1,0,stream>>>(d,condition);
   check(cudaStreamEndCapture(stream,&body));
+#ifdef G5_BRANCH
+  if (d.append && d.boundaries && std::getenv("G5_BRANCH_MODE")) {
+    int mode=std::stoi(std::getenv("G5_BRANCH_MODE"));
+    require(!d.split && (mode==1 || mode==2),"parallel mode");
+    branchFlight(body,mode==2);
+  }
+#endif
   cudaGraphExec_t exec;
   check(cudaGraphInstantiate(&exec,g,0));
   check(cudaGraphDestroy(g));

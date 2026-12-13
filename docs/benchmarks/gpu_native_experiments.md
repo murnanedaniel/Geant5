@@ -2073,3 +2073,20 @@ official stacking range, the same occupancy and latency limits,
 keyed record checks, full ancestry validation, warm-up and five
 repetitions as in the continuous trial. Reject the layout before
 timing if any key, hit or field changes.
+
+## Concurrent particle species in a conditional CUDA graph
+
+Photon flights and charged updates read different parts of the
+active bank. Births for the next wave use atomic reservations.
+Place photon flights in a separate graph branch after queue setup.
+Either join before photon interactions, or run through interactions
+and join just before advancing the wave. The latter schedule needs
+separate energy accumulators. Provide them to all three schedules
+including the serial control. Keep all category kernels in order.
+
+I predict a 2% to 6% saving on five passes from hiding the last
+few charged blocks and part of the photon navigation. The full
+overlap may cost more if both species compete for memory. Use
+the same 128 inputs, range correction, fixed clocks and record
+checks as the transposed queue trial. Inspect the graph structure
+before removing any edge. Require a join on every wave.
