@@ -1,0 +1,65 @@
+"""Compare only completed development outputs. Never feed this analysis to simulation."""
+from pathlib import Path
+import json
+import re
+import sys
+
+import numpy as np
+
+from draws import hits, vertices
+base = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(base / 'gpu/shower'))
+sys.path.insert(0, str(base / 'gate'))
+from readback import read
+from bitwise import fingerprint
+
+
+def first_subset(path):
+    # The files may have arbitrary completion order.
+    table = fingerprint(path)
+    assert not table['duplicate_entries'] and len(table['collections']) == 37
+    return {str(i): table['events'][str(i)] for i in range(32)}
+
+
+def main(cpu, trial, stock, output):
+    reference = cpu / 'record/production/w000/edm4hep.root'
+    assert first_subset(reference) == json.loads((cpu / 'control.json').read_text())['events']
+    ref = hits(reference)
+    truth = vertices(cpu, 'record')
+    ordinary = trial / 'ordinary/w000/edm4hep.root'
+    assert first_subset(ordinary) == first_subset(stock / 'native/w000/edm4hep.root')
+    results = {}
+    for arm in ('ordinary', 'independent', 'parents', 'consume'):
+        w = trial / arm / 'w000'
+        log = w / 'log.txt'
+        text = log.read_text()
+        assert 'G5_DDSIM_DONE rc=0 ' in text and 'lost_links=0' in text
+        if arm == 'ordinary':
+            assert 'G5_VERTEX ' not in text and 'G5_PRIMARY ' not in text
+        else:
+            signature = sorted(re.findall(r'G5_VERTEX event=(\d+) primaries=(\d+) hash=(\d+)', text))
+            assert signature == truth
+            if arm == 'independent':
+                assert 'G5_PRIMARY ' not in text
+            else:
+                assert text.count('G5_PRIMARY ') == 32
+                children = re.findall(r'G5_CHILDREN event=(\d+) turns=(\d+) shared=(\d+)', text)
+                assert len(children) == 32
+                assert (sum(int(z) for _, _, z in children) > 0) == (arm == 'consume')
+        audit = json.loads((output / f'{arm}.json').read_text())
+        assert audit['failures'] == [] and audit['totals']['events'] == 32
+        receipt = read(w, bank=dict(events=32, seed=1032, log=log))
+        assert all(not n for key, n in receipt.items() if key not in ['events', 'contributions'])
+        records = hits(w / 'edm4hep.root')
+        rows = [dict(event=i, reference=sum(a.values()), candidate=sum(b.values()), shared=sum((a & b).values()))
+                for i, (a, b) in enumerate(zip(ref, records))]
+        diff = [r['candidate'] - r['reference'] for r in rows]
+        coverage = sum(r['shared'] for r in rows) / sum(r['reference'] for r in rows)
+        results[arm] = dict(matched=receipt['contributions'], coverage=coverage,
+                            sd=float(np.std(diff, ddof=1)), mean=float(np.mean(diff)), events=rows)
+        print(arm, 'fraction', coverage, 'sd', results[arm]['sd'], 'mean', results[arm]['mean'], flush=True)
+    (output / 'summary.json').write_text(json.dumps(results, indent=1)+'\n')
+
+
+if __name__ == '__main__':
+    main(*map(Path, sys.argv[1:]))
