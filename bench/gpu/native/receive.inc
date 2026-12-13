@@ -17,7 +17,10 @@ void play(Worker& w,Pending source,std::uint64_t key) {
       tape.fallback=true;
       break;
     }
-    if (r.step<=current.step || r.before<0 || r.count>2) fail("step order");
+    if (r.step<=current.step || r.before<0 || r.count>2)
+      fail("step order track "+std::to_string(key)+" from "+std::to_string(current.step)+
+           " to "+std::to_string(r.step)+" before "+std::to_string(r.before)+
+           " after "+std::to_string(r.after)+" n "+std::to_string(r.count));
     Frame f{};
     f.pre=r.pre; f.before=r.before; f.last=r.last;
     auto& step=f.outcome;

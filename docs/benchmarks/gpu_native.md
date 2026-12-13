@@ -305,3 +305,12 @@ the device time to charged stepping, photon propagation, final states
 and queue maintenance. I expect the sparsely populated photon tails
 to account for at least one third of execution time. Measure Celeritas
 again using the identical bank in the same six-pass configuration.
+
+Job 63103742 failed while replaying the graph's records into DD4hep.
+The callback requires a current physical volume even at an exit.
+The photon flight supplied the destination after its last crossing,
+which is outside the calorimeter for an exit. Preserve the placement
+before the last crossing separately. I expect this to remove the
+invalid pre-step placement without changing device trajectories.
+Check the incoming and outgoing steps of every track and reject any
+unclaimed child or unfinished history.
