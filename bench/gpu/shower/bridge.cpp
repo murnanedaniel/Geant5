@@ -9,6 +9,9 @@
 #include <G4PhysicalConstants.hh>
 #include <G4EventManager.hh>
 #include <G4GammaGeneralProcess.hh>
+#ifdef G5_BIRTH_TRACE
+#include <G4GeometryTolerance.hh>
+#endif
 #include <G4HadronicProcess.hh>
 #include <G4CrossSectionDataStore.hh>
 #include <G4IonTable.hh>
@@ -165,7 +168,7 @@ struct Worker {
   const odd::Native* native{};
   odd::Response batch{};
 #ifdef G5_INDEX
-  struct HistoryStart { std::uint64_t key; int head; };
+  struct HistoryStart { std::uint64_t key; int head; int born=-1; };
   std::unordered_map<G4Track*,HistoryStart> child;
   int remaining=0;
 #ifdef G5_READBACK

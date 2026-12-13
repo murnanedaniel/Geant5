@@ -1563,3 +1563,19 @@ the checks on the particle, link, hit and other collections.
 
 The external file hashes in the same directory are in
 `external.sha256` and `external16.sha256`.
+
+## Diagnosing the larger live bank
+
+All four Celeritas workers in job 63107609 completed. Three
+native workers completed. The fourth stopped with a missing
+calorimeter placement. I withheld the production run. No native
+rate is available from that comparison.
+
+At the original failure point, check whether Geant4 gives a
+daughter born at a boundary a starting volume outside the graph.
+Record the actual position, incoming direction, birth volume,
+initial touchable and first packet. Use the same device library
+and event assignments. I expect the new daughter to be on a
+surface with no material step completed. If this happens, require
+Geant4 to transport that case at birth instead of applying a
+sequence in the wrong volume.

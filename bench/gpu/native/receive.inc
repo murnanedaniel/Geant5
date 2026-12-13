@@ -64,7 +64,7 @@ void play(Worker& w,Pending source,std::uint64_t key) {
       const auto& child=batch.births[r.offset+j];
       step.children[j]=child.child;
 #ifdef G5_INDEX
-      f.childKey[j]={child.key,batch.heads[batch.roots+r.offset+j]};
+      f.childKey[j]={child.key,batch.heads[batch.roots+r.offset+j],r.before};
 #else
       f.childKey[j]=child.key;
 #endif
@@ -121,6 +121,25 @@ bool consume(Worker& w,G4Track* t) {
     t->SetStep(nullptr);
     delete t;
     return true;
+  }
+#endif
+#ifdef G5_BIRTH_TRACE
+  const int initial=w.placement(t->GetTouchable());
+  if (initial!=key.born) {
+    auto x=t->GetPosition(),u=t->GetMomentumDirection();
+    Geometry g{w.nodes.data(),w.faces.data(),6,0.5*G4GeometryTolerance::GetInstance()->GetSurfaceTolerance()};
+    Vec position{x.x(),x.y(),x.z()},direction{u.x(),u.y(),u.z()};
+    auto bounds=g.intersect(key.born,position,direction);
+    auto& first=w.batch.steps[key.head];
+    std::fprintf(stderr,"G5_BIRTH event=%d track=%d parent=%d pdg=%d energy=%.17g "
+                 "pos=%.17g,%.17g,%.17g dir=%.17g,%.17g,%.17g born=%d initial=%d locate=%d "
+                 "room=%.17g exit=%.17g packet=%d process=%d transfer=%d before=%d after=%d "
+                 "length=%.17g volume=%s\n",
+                 w.stats.event,t->GetTrackID(),t->GetParentID(),t->GetDefinition()->GetPDGEncoding(),
+                 t->GetKineticEnergy(),x.x(),x.y(),x.z(),u.x(),u.y(),u.z(),key.born,initial,
+                 g.locate(position,direction),bounds.clearance,bounds.far,key.head,first.process,int(first.transfer),
+                 first.before,first.after,first.path,t->GetVolume() ? t->GetVolume()->GetName().c_str() : "none");
+    std::fflush(stderr);
   }
 #endif
   auto start=particle(t,*t->GetTouchable(),false);
