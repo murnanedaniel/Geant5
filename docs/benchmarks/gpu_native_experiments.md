@@ -2090,3 +2090,19 @@ overlap may cost more if both species compete for memory. Use
 the same 128 inputs, range correction, fixed clocks and record
 checks as the transposed queue trial. Inspect the graph structure
 before removing any edge. Require a join on every wave.
+
+### Regression and output checks
+
+Job 63109079 with build 63109077 completed all 256 regression events.
+On each card the original GPU query returned 2.7236948267e-6 mm,
+the first knot. The corrected value was 2.1222665001e-6 mm, as
+in Geant4 job 63108925. The instrumented reader matched 60,173,009
+device contributions to the host steps. This counts the contributions
+inside the event loop, before writing EDM4hep. The measurement is
+separate from the independent production comparison.
+
+For the new comparison, check particle and cell totals in the saved
+outputs of both engines. Verify the individual native contributions
+against the corresponding files. I expect no lost links or unmatched
+native deposits. As in job 63108188, I expect different numbers of
+stored particles in Celeritas and native.
