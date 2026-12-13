@@ -33,6 +33,16 @@ def harvest(root,simulation,comparison,first,dest):
     for row in data['workers']:
         for tag in ('window','hits'):
             save(audit/f"{tag}-{row['run']}.json")
+    stages={}
+    for stage in ('digi','pandora','tables'):
+        record=json.loads((src/'results'/f'{stage}_gnative.json').read_text())
+        assert int(record['slurm_job_id'])==comparison
+        assert record['units_ok']==4 and record['events_total']==1024
+        assert {v['unit'] for v in record['per_unit']}==set(range(first-1000,first-992,2))
+        assert all(v['rc']==v.get('rc_container',0)==0 for v in record['per_unit'])
+        stages[stage]={k:record[k] for k in ('slurm_job_id','git_commit','cml_commit','date_utc',
+                                              'units_ok','events_per_unit','events_total')}
+    (out/'reconstruction.json').write_text(json.dumps(stages,indent=2)+'\n')
     contributions(pool,src,out)
     run('live_summary.py',pool,audit,out)
     run('power.py',out/'gate.json',out/'projection.csv')
