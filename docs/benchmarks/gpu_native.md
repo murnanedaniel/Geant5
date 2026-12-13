@@ -692,3 +692,36 @@ one configuration below 10 ms for device work including scoring and
 above 9.3 ms after transfer of all the records. The Geant4 processing
 of returns will still be outside that clock. Require all outputs and
 energy checks in this batch as well.
+
+## First device measurement below the line
+
+In job 63104718 (build 63104717), moving the navigation query into
+its own kernel saved more time than simplifying the six-plane
+safety calculation. On one A100 the combined navigation and charged
+update stage took 20.48 ms per event in diagnostic pass zero on rank
+three. It took 24.95 ms in the control on rank zero. All 32 checks
+against the control agreed.
+
+| Job 63104718 | Device ms/event, ideal | Wall ms/event, slowest rank |
+| :--- | ---: | ---: |
+| Single kernel | 10.11 | 10.98 |
+| Interior safety calculation | 10.07 | 10.94 |
+| Separate navigation | 9.07 | 9.92 |
+| Both changes | 9.02 | 9.88 |
+
+The last row includes sorting and summing 2,587,083 contributions
+in 16 events from job 63103922. It includes forming 9,056,993 track
+ends and 214,589 hand-backs. The wall time includes transferring all
+of those to the host. It excludes Geant4 processing of the returns.
+The GPU measurement assumes four equally loaded devices repeating
+the same input set. It does not meet the full target.
+
+### Avoiding copies between charged generations
+
+In job 63104718 the queue setup of the fastest configuration took
+2.23 ms per event on one A100 in the first diagnostic pass. Keep the
+input photon array in place during deferral and append new births at
+the end. Change buffers only when the queue is actually read. Compare
+the earlier threshold with larger batches. I expect at least a 1 ms
+reduction per event on one A100 from avoiding the copies. Verify all
+identities and the final counts as before.
