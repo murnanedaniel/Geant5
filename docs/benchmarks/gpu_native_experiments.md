@@ -2686,3 +2686,14 @@ The last two rows are medians from the five-pass trials with
 hits. The executable `build-63109899-persist/replay` in the Astra
 directory has SHA256
 `f436884eea81366f5ffb30b8fbbcbea2f4d1386125fbd4d86774626a3c55dba2`.
+
+### Timing intervals on the scaling test
+
+The continuous trials separate transport and copy intervals.
+Apply the same definitions to both widths in job 63109545. I
+expect more than 90% of the available four-card time to fall
+inside the transport intervals because the host can validate
+the preceding delivery while the next group computes. Divide
+the sum of like intervals by card count times common wall time
+for each warm repetition. These fractions can overlap. Report
+them separately from sampled utilization over the entire job.
