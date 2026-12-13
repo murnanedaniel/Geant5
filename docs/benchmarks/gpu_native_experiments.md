@@ -3415,3 +3415,81 @@ pairs, the same pair counts on both encoded runs and an exact
 accounting of saved bytes. I expect 2% to 10% fewer transfer
 bytes and between 2% faster and 4% slower wall time because
 both callbacks still run.
+
+## Replication of sustained delivery
+
+Job 63112440 repeated the binary and inputs of job 63111467
+on a different allocation. The complete reduced-query variant
+took 9.110 ms per event over twenty passes. Using just the
+rate change, leaving the original geometry clearance query,
+gave 9.251 ms. Each program passed 28 keyed checks and matched
+the same four partition digests and counts as job 63111467.
+
+| Job 63112440 | Both changes | Rate lookup only |
+| :--- | ---: | ---: |
+| One pass (ms/event) | 11.323 | 11.480 |
+| Five passes (ms/event) | 9.446 | 9.588 |
+| Twenty passes (ms/event) | 9.110 | 9.251 |
+| Five passes without hits (ms/event) | 9.157 | 9.297 |
+| Preparation per distinct bank (ms) | 44.69 | 43.11 |
+
+## Independent test with full-truth suspension bookkeeping
+
+Job 63112417 ran the four fresh files with the same binaries as
+job 63112018. It used 481.81 ms per complete detector event and
+matched 113,234,821 native deposits in process. The independent
+readback in job 63112424 found all of them in the output. Every
+window, link and collection check passed. Two late annihilations
+ended with both photons rejected by the official stack.
+
+Job 63112424 matched the 512 new events against CPU Geant4.
+All 66 uncertainty estimates agreed with the independent
+derivative checks. No quantity passed. There were 64 unresolved
+quantities and two nominal failures in detector 4 tracker
+counts. Neither failed at family-wise significance. Even the
+matched fraction had a half-width of 0.157%, larger than the
+full tolerance. Under the unchanged-variance projection, only
+13 quantities reach 90% power at the size of the full archive.
+These results cannot be pooled with the earlier implementation.
+
+The production manifest is `p3-gate-63112424/production.sha256`
+under the Astra directory, SHA256
+`4b4ed15fd16bc02cf0d1a5f474d4544fc8938693d46aeb2c41656b1de15fbd6a`.
+Reconstruction recorded revision `e94395ed` with the worktree
+flagged dirty. The uncommitted files included delivery results
+and the saved production counters. The reconstruction drivers
+and gate were unchanged.
+
+## Streamed packet result
+
+Job 63112724 measured 203.51 ms per event with the original
+reader and 142.12 ms with streamed playback. The same Celeritas
+loop took 80.60 ms. The original reader was slower in this
+allocation than in job 63112483. The wall comparison is a single
+pair. The mean worker drain outside the service fell from
+1,583 to 1,352 ms, within the forecast. Job 63112730 verified
+the complete output, process and draw counts and each raw deposit.
+The manifest `p3-edm-63112730/stream/large.sha256` has SHA256
+`94f9765fd33ba9e70c9bf4c673d422eb640cd60af799989690fc82fb379f32e1`.
+
+## Longer live event loop
+
+The 128-event test in job 63112483 gives only two events per
+worker at full physical core count. The last occupied worker
+can set the clock for all four cards. Measure the same matched
+engines on a longer bank of 512 distinct generator inputs. Use
+the first 128 events of each file in job 63109497, already
+used for development. Do not use the bank for an independent
+physics decision.
+
+Record just the births and first entries on a new CPU Geant4 run.
+Retain the start of a photon flight even if its first planes were
+walked without a callback. Use the first 16 events from the old
+recording to require byte identity with the bank in job 63107126
+and collection identity with the CPU run. Require all event
+headers and track counts to agree with Geant4. I expect about
+20 million incident particles. Measure the complete event loop,
+including final drain. At 16 host threads per card I expect a
+smaller wall cost per event than job 63112483 for native and
+under 90 ms per event for Celeritas. Require identical inputs
+and worker placement in each pair.
