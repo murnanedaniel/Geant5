@@ -449,6 +449,11 @@ and stores. The occupancy limit reported by CUDA in job 63093249 was 18.75%.
   A sampled maximum can miss a short peak. The launch limit is independent of
   the total number of queued tracks.
 
+Job 63094820 independently recomputed all shifts and paired errors from
+the two sets of Parquet files. A separate calculation reproduced the power
+and interval decisions. The gate on the production events also repeated
+after the auxiliary truth export with identical summary hashes.
+
 For the pinned builds, launch arguments and independent uncertainty calculation,
 see [reproducing the checks](gpu_shower_methods.md#reproducing-the-checks).
 

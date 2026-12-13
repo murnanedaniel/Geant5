@@ -346,6 +346,15 @@ directory changed in the table configuration. The other two runs use
 their completed tables. The checksums of the cached inputs are in
 `production-63093235/table-inputs.sha256`.
 
+The production gate in job 63094820 ran as soon as all eight input
+tables per run were available. Step 6 checked their event counts and
+made summaries in `chain-63094820-paired`. The full converter also writes
+two auxiliary truth tables. The independent repeat at the end of that
+export in step 4 gave the same four summary digests and all the same
+gate quantities. Step 10 checked all 40 tables including the two auxiliary
+tables per run. Step 7 independently reproduced all 66 shifts, standard
+errors, powers and decisions for each sample.
+
 The four layout comparisons use the same ordered pairs of input events on each
 worker. CPU job 63090919 made the timing input with SHA256
 `e95b1b2e124da822f01bde35011adef63aa31b0330b0564e3cc291216c8bfbe8`.
