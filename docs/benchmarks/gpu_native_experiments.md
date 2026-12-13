@@ -4308,3 +4308,20 @@ A trial without split events cannot demonstrate overlap.
 If too few qualify for measurement, reduce the elapsed
 threshold to 16 ms. I expect 102 to 108 ms per complete
 event and at most 10% less exposed service time.
+
+## Specialize the common charged path in the column graph
+
+Job 63102402 rejected a split that also changed rate queries.
+This time leave the two rates, original queues, random draws
+and model thresholds unchanged. Route the contiguous section
+below 100 MeV to a kernel with the high-energy path removed.
+The other section still uses the general kernel, after the
+low-energy section to avoid sharing partial sums concurrently.
+Verify each particle's assignment before sampling and check
+the graph dependencies explicitly.
+
+Use the full control and decoded keyed checks of job 63117850,
+including all energy and lineage checks. Predict either a
+bitwise rejection from separate code generation or 9.7 to
+10.2 ms through fresh delivery. Retry a code-generation
+discrepancy using the same out-of-line model on both paths.

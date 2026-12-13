@@ -212,6 +212,10 @@ void install(Pipe& gpu) {
 #endif
   for (auto& b:gpu.buffer) {
     auto d=gpu.d;
+#ifdef G5_BAND_GRAPH
+    d.split=std::getenv("G5_BAND_SPLIT")!=nullptr;
+    std::printf("band_graph rank=%d enabled=%d\n",gpu.rank,int(d.split));
+#endif
     d.ends=nullptr;
     d.born=nullptr;
     d.back=b.back;

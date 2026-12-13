@@ -552,6 +552,9 @@ template<int Band=-1> __global__ void charges(Device d) {
     auto& t=d.q[j].charged[d.perm[i]];
 #endif
     auto p=t.particle;
+#ifdef G5_BAND_GRAPH
+    if (d.split && (p.kineticMeV<100.)!=(Band==-2)) { fail(d.c,1048576); return; }
+#endif
     unsigned zeros=t.zero;
     int limit=d.mode==0 ? 1 : d.mode==1 ? (d.c->n[j].charged<8192 ? 16 : 1) :
                 d.mode==2 || d.mode>=6 ? 4 : d.mode==4 ? 64 : 16;
@@ -792,12 +795,15 @@ inline cudaGraphExec_t graph(Device d,cudaStream_t stream) {
 #ifdef G5_BRANCH
   if (d.append && d.boundaries && std::getenv("G5_BRANCH_MODE")) {
     int mode=std::stoi(std::getenv("G5_BRANCH_MODE"));
-    require(!d.split && (mode==1 || mode==2),"parallel mode");
+#ifndef G5_BAND_GRAPH
+    require(!d.split,"split branch unavailable");
+#endif
+    require(mode==1 || mode==2,"parallel mode");
     bool fused=false;
 #ifdef G5_TILE
     fused=d.q[0].tile.base!=nullptr;
 #endif
-    branchFlight(body,mode==2,fused);
+    branchFlight(body,mode==2,fused,d.split);
   }
 #endif
 #ifdef G5_PHOTON_WARP_BUILD
