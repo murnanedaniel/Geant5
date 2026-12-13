@@ -115,3 +115,10 @@ plugin on the same bank. I predict the calorimeter calls will finish in
 this mode. Any propagation outside the calorimeters with that option
 cannot serve as a reference for the field or the downstream physics.
 The native candidate still has to return such tracks to Geant4.
+
+Job 63102133 failed even with the straight-line option. Both failures
+occurred in the optional photonuclear extension of the local Celeritas
+build. For a throughput comparison use the standard Celeritas process
+selection without opting into that extension, with the field map.
+I expect this run to finish. It is an external timing control. Its
+default omissions disqualify it as a test of the official physics.

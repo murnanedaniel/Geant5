@@ -27,7 +27,8 @@ for i in 0 1 2 3; do
   (
     mkdir "$O/w$i"
     cd "$O/w$i"
-    export G5_RUN_ENV="CUDA_VISIBLE_DEVICES=$i G5_CELER_GDML=0 G5_CELER_GAMMA_NUCLEAR=1 G5_CELER_LATE_LIMIT=25.5 CELER_LOG=info CELER_LOG_LOCAL=warning CUDA_CACHE_PATH=$O/cache"
+    export G5_RUN_ENV="CUDA_VISIBLE_DEVICES=$i G5_CELER_GDML=0 G5_CELER_LATE_LIMIT=25.5 CELER_LOG=info CELER_LOG_LOCAL=warning CUDA_CACHE_PATH=$O/cache"
+    if [[ ${2:-field} != default ]]; then export G5_RUN_ENV="$G5_RUN_ENV G5_CELER_GAMMA_NUCLEAR=1"; fi
     if [[ ${2:-field} == straight ]]; then export G5_RUN_ENV="$G5_RUN_ENV G5_CELER_NO_FIELD=1"; fi
     inimage python3 "$G5_REPO_DIR/stack/ddsim_golden.py" --output "$PWD/edm4hep.root" --bench-json "$PWD/bench.json" \
       --em-source /tmp/g5-native.bank --em-source-first "$((4*i))" --gun geantino --events 4 --threads 4 \
