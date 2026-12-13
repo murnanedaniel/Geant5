@@ -4067,3 +4067,22 @@ the event loop within 5% of the ordinary reader. Compare every
 native collection and raw deposit against the ordinary process
 before accepting any change. Include the entire helper lifetime
 in the outer clock.
+
+## Amortize initialization over distinct complete events
+
+Job 63117887 measured 106.90 ms/event in the native event
+loop and 221.78 through process exit. Its output audit still
+has to finish. Job 63117944 gave the fastest CPU event clock
+at 42 workers per process. Use the same generator files and
+double the prefix to the 256 events per process already
+verified in job 63112873. Preserve the run-number seeds,
+same DD4hep stack, output and time window.
+
+I predict 95 to 115 ms per full event in the native loop
+and 150 to 180 including launch through process exit.
+Use 32 workers per GPU. I expect Celeritas within 8% of
+the native loop and the stock CPU node between 105 and
+125 ms per event in the loop. Verify the CPU output by
+fingerprint and the native output against saved events for
+the original prefix. Include the readout checks and full
+deposit audit on all events.
