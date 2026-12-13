@@ -66,7 +66,7 @@ for record in "$@"; do
       if [[ $option == markcheckasync ]]; then
         [[ $build == *-gpumarkcheck ]] || exit 2
       else
-        [[ $build == *-gpumark && -n $branch_checked ]] || exit 2
+        [[ ($build == *-gpumark || $build == *-linear) && -n $branch_checked ]] || exit 2
       fi
       export G5_LIVE_TUNING="G5_ASYNC_SERVICE=1 G5_ASYNC_LOG=1 G5_MARK_BRANCHES=1" ;;
     cellcheckasync|cellasync)

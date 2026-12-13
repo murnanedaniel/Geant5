@@ -50,7 +50,7 @@ for record in "${records[@]:1}"; do
   if [[ $record == *-closedshadow:async || $record == *-gpumarkcheck:markcheckasync ]]; then
     python3 -B bench/gpu/native/closed_check.py "$root/$control" "$root/$name" > "$O/$name/closed.json" || ok=1
     if ((ok==0)); then checked_closed=$name; fi
-  elif [[ $record == *-closed:async || $record == *-gpumark:markasync ]]; then
+  elif [[ $record == *-closed:async || $record == *-gpumark:markasync || $record == *-linear:markasync ]]; then
     if [[ -z ${checked_closed:-} ]]; then
       ok=1
     else

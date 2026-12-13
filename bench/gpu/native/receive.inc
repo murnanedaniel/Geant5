@@ -1,5 +1,8 @@
 #ifdef G5_CLOSED
 #include "closed.inc"
+#ifdef G5_LINEAR
+#include "linear.inc"
+#endif
 #endif
 // Included in the private Geant5 tracking manager bridge. Replay only
 // data already returned by the graph. Geant4 assigns each new track ID.
@@ -203,7 +206,11 @@ void play(Worker& w,const Pending& source,std::uint64_t key) {
     w.stats.closedPackets+=packets-owner.remaining;
     w.stats.closedBirths+=w.stats.secondary-births;
 #else
+#ifdef G5_LINEAR
+    linearClosed(w,source,first);
+#else
     playClosed(w,source,fallback,read);
+#endif
 #endif
   } else
 #endif

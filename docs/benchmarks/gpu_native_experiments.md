@@ -5351,3 +5351,21 @@ but a clock above 11 ms per event. Agreement would be
 consistent with code generation contributing to the earlier
 difference. It would not prove that cause. Report the timing
 only after all checks.
+
+## Read certified terminal packets directly
+
+In job 63122469 the shadow selected 101,956,264 terminal
+packets. Try reading those packets in order without building
+a full replay frame. Keep every Geant4 birth and stack action,
+the process and draw histograms, placement checks and deposit
+accounting. Check that a new head's parent pointer names the
+current history. Any sensitive deposit or request for host
+transport in this path is an error.
+
+Use the same GPU module in the control and all variants.
+Require the recursive full callback shadow and both branch
+readers to agree, with identical files and work counts.
+I expect 4% to 10% less worker playback time relative to the
+first GPU marking reader. I expect at most a 3% saving in
+the live event loop. Do not run this variant until the
+underlying output comparison has passed.
