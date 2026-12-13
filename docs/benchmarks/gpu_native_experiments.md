@@ -4833,3 +4833,18 @@ Against job 63120471 I predict a 1% to 5% saving on the
 longer fresh schedule. Higher register pressure and the
 runtime selection could erase that gain. No random value
 or event-level difference is acceptable.
+
+## Split the dense charged update by sign
+
+For dense waves keep the existing stepper and Geant4
+navigation checks. Rearrange only the low energy bins and
+check the inverse at insertion. Below 100 MeV use separate
+electron and positron kernels in sequence. Each checks its
+input and uses the already computed boundary. The original
+kernel handles energetic tracks and all sparse waves.
+Verify the geometry cache policy and the new graph edges.
+
+I expect 3% to 9% less time in the long delivery trial
+than job 63120471 if the reduced live state outweighs
+the two extra launches per wave. Require unchanged keyed
+end states, deposits and counters on every group.

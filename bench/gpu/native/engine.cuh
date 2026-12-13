@@ -241,6 +241,19 @@ __device__ inline void send(Device& d,int which,const Particle& p,unsigned zero=
     int g=chargeBin(d,p);
 #else
     int g=kind(p,d.db.nav.geo);
+#ifdef G5_SIGNED_STEPS
+    // Swap the low-energy band bits with the sign bit. Leave the
+    // high-energy range intact. Invert the mapping at every insertion.
+    if (q.tile.base && g<512) {
+      int group=(g&63)|((g&64)<<2)|((g&384)>>1);
+      int original=(group&63)|((group&256)>>2)|((group&192)<<1);
+      if (original!=g || ((group>=256)!=(p.id.pdg<0)) || !(p.kineticMeV<100.)) {
+        fail(d.c,1048576);
+        return;
+      }
+      g=group;
+    }
+#endif
 #ifdef G5_COHORT
     // Split energy groups only for queue addressing. Use original
     // materials and full energies in the step and reaction samplers.
@@ -557,6 +570,11 @@ template<int Band=-1> __global__ void charges(Device d) {
   if (d.split) {
     if constexpr (Band==-2) last=d.start[512];
     else first=d.start[512];
+#ifdef G5_SIGNED_STEPS
+    // The two sign kernels skip sparse waves completely.
+    if (last<8192) first=0;
+    else if (first<0 || first>last || d.start[256]>first) { fail(d.c,1048576); return; }
+#endif
   }
 #endif
   for (int i=first+blockIdx.x*blockDim.x+threadIdx.x;i<last;i+=blockDim.x*gridDim.x) {
@@ -566,6 +584,9 @@ template<int Band=-1> __global__ void charges(Device d) {
     auto& t=d.q[j].charged[d.perm[i]];
 #endif
     auto p=t.particle;
+#ifdef G5_SIGNED_STEPS
+    if (d.split && last>=8192 && !(p.kineticMeV>=100.)) { fail(d.c,1048576); return; }
+#endif
 #ifdef G5_BAND_GRAPH
     if (d.split && (p.kineticMeV<100.)!=(Band==-2)) { fail(d.c,1048576); return; }
 #endif
@@ -788,6 +809,9 @@ inline cudaGraphExec_t graph(Device d,cudaStream_t stream,int program=0) {
 #include "launch_shape.inc"
 #endif
 #include "photonwarp.inc"
+#ifdef G5_SIGNED_STEPS
+#include "signed_steps.inc"
+#endif
 #ifdef G5_BRANCH_FACES
 #include "frontier.inc"
 #endif
@@ -879,6 +903,9 @@ inline cudaGraphExec_t graph(Device d,cudaStream_t stream) {
     reshape(body,d,64);
 #endif
     photonwarp::install(body,d,flight,cacheBytes);
+#ifdef G5_SIGNED_STEPS
+    signedsteps::install(body,d);
+#endif
 #ifdef G5_BRANCH_FACES
     frontier::install(body,d);
 #endif
