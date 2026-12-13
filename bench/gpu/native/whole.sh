@@ -4,7 +4,7 @@ set -eo pipefail
 A=$(realpath ..)
 W=$(realpath "$A/../..")
 N=$PWD/bench/gpu/native
-O=$A/p3-whole-$SLURM_JOB_ID
+O=$A/p3-whole-$SLURM_JOB_ID${G5_SETUP_LABEL:+-$G5_SETUP_LABEL}
 T=/pscratch/sd/d/danieltm/geant5_wp2/retrain
 src=/pscratch/sd/d/danieltm/geant5_gate/ref/input
 lib=$W/wp5/install

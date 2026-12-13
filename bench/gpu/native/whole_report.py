@@ -57,7 +57,7 @@ def collect(root, dest, job, audit):
 if __name__ == '__main__':
     root, dest = map(Path, sys.argv[1:3])
     pairs = [s.split('/') for s in sys.argv[3:]]
-    jobs = [j for pair in pairs for j in pair]
+    jobs = sorted({j.split('-')[0] for pair in pairs for j in pair})
     states = subprocess.check_output(['sacct', '-n', '-X', '-P', '-o', 'JobID,State,ExitCode',
                                       '-j', ','.join(jobs)], universal_newlines=True).splitlines()
     assert set(states) == {j + '|COMPLETED|0:0' for j in jobs}

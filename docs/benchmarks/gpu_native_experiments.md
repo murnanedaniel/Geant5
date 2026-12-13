@@ -4659,3 +4659,15 @@ case and preserve the original DD4hep step. Predict that all
 instrumented build, leaving all stored collections unchanged.
 An unexpected species or changed field rejects the change.
 This cannot improve the existing physics decision.
+
+## Same-node shared setup trial
+
+Use the first shared setup job only to validate the ordinary
+and shadow modes. Require the CPU audits before trying the
+timing variants. Repeat the ordinary reader when measuring
+the shared mode and the two output threads so the allocation
+is common. Each arm also measures Celeritas. Retain both
+clocks and all launch, output and stream checks. The forecast
+is the one in the shared setup plan above. Even an improvement
+on the shorter event interval must retain the final file
+drain before comparing total costs.
