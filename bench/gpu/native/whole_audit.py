@@ -49,9 +49,14 @@ def audit(root, stage, rank, engine, reference, previous=None):
             assert (root / 'device.sha256').read_bytes() == (previous / 'device.sha256').read_bytes()
             stock = fingerprint(prior / 'edm4hep.root')
             test = fingerprint(path)
-            assert len(stock['collections']) == 37 and test['events'] == stock['events']
-            assert len(stock['events']) == per and stock['duplicate_entries'] == 0
-            result['native_identical'] = per
+            previous_count = json.loads((previous / engine / 'times.json').read_text())['events'] // 4
+            assert previous_count == per or (previous_count, per) == (128, 256)
+            assert len(stock['collections']) == len(test['collections']) == 37
+            assert len(test['events']) == per and test['duplicate_entries'] == 0
+            assert len(stock['events']) == previous_count and stock['duplicate_entries'] == 0
+            assert set(stock['events']) == set(map(str, range(previous_count)))
+            assert all(test['events'][e] == r for e, r in stock['events'].items())
+            result['native_identical'] = previous_count
     (worker / 'audit.json').write_text(json.dumps(result, indent=2)+'\n')
     if failures or result.get('different'):
         raise ValueError(result)

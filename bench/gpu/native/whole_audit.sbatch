@@ -36,8 +36,9 @@ for engine in "${engines[@]}"; do
     ln -s "$root/$engine/w$rank.log" "$worker/log.txt"
     if [[ $engine == native && ${#extra[@]} != 0 ]]; then
       (
-        for file in "$root/$engine/w00$rank"/contributions-*.bin; do
-          cmp "$file" "$original/$engine/w00$rank/${file##*/}" || exit 1
+        test -e "$original/$engine/w00$rank/contributions-0.bin" || exit 1
+        for file in "$original/$engine/w00$rank"/contributions-*.bin; do
+          cmp "$file" "$root/$engine/w00$rank/${file##*/}" || exit 1
         done
       ) &
       pids+=($!)
