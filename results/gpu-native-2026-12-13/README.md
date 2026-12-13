@@ -9,6 +9,17 @@ of the corrected physics.
 
 ## Current measurements
 
+- [Complete golden events from HepMC](whole.csv) include startup
+  and event processing on CPU and GPU nodes in separate columns.
+- [Calorimeter inputs](long.csv) compare Celeritas and native
+  transport on 512 events through DD4hep.
+- [Fresh delivery with columns](63117850/rates.csv) ends at host
+  receipt and is separate from the full event loop.
+- [Host controls](host-controls.csv) and [schedule search](host3.json)
+  report the regression tests on the shorter bank.
+- [Common draws](63117932/draws.json) isolate tracker variation in
+  development data. The official decision does not use those draws.
+
 The [new independent decision](63112424/decision.json) is for
 the full-truth suspension repair. Its [individual verdicts](63112424/verdicts.csv)
 and [error check](63112424/uncertainties.csv) are from separate

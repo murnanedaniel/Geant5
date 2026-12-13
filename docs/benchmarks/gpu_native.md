@@ -8,6 +8,12 @@ individual failures and 64 unresolved quantities**. Neither
 failure survived the family-wise test. None of the intervals
 was narrow enough to establish 0.1% equivalence.
 
+In [complete golden events](#full-events-from-hepmc) the
+native engine took 106.90 ms per event inside the DD4hep
+loop in job 63117887. Celeritas took 109.00. Including
+startup and exit, the CPU node in job 63117944 was faster
+than either GPU setup.
+
 With 32 workers per A100 the native reader was faster than
 Celeritas in both launch orders on the same 512 calorimeter
 inputs. The [matched results](#longer-matched-run) include
@@ -21,8 +27,8 @@ starts with HepMC and also includes tracker and hadronic work.
 | 63117460 | Celeritas | 76.15 | 78.08 | 2.5% |
 | 63117477 | Native | 77.78 | 81.22 | 4.2% |
 
-The [fresh delivery clock](#sustained-delivery) in job 63115107
-is **10.361 ms per event**, above the 9.3 ms target. The
+The [fresh delivery clock](#sustained-delivery) in job 63117850
+is **10.116 ms per event**, above the 9.3 ms target. The
 sub-target sustained trials reused the same prepared inputs.
 
 The current version uses [Geant4 range curves](gpu_native_experiments.md#testing-the-electron-cut-at-birth)
@@ -38,7 +44,7 @@ files were excluded from the independent test.
 | Geometry and returns | Real ODD placement tree. Exits, re-entries, recoil and nuclear requests are explicit. | 63109490 |
 | Output | Matched 113,234,821 native contributions to the new event files. | 63112424 |
 | Physics | Failed to qualify on 512 new pairs after the suspension repair. | 63112424 |
-| Cost | Sustained delivery below target. End-to-end timing above Celeritas. | 63112440, 63113872 |
+| Cost | Fresh delivery above target. The full native loop led Celeritas but lost that lead through process exit. | 63117850, 63117887 |
 
 The physics test uses the instrumented live service. The speed
 tests use separately compiled programs with different packet
@@ -52,7 +58,61 @@ controls, and the complete [workload comparison](gpu_native_experiments.md#workl
 The [step B requirements](gpu_step_ceiling.md#b-complete-showers)
 also include the [physics gate](physics_gate.md).
 
+## Full events from HepMC
+
+Use four simultaneous processes on each node and the first
+128 generated events per source from job 63113690. This time
+each worker reads the original HepMC, including the beam spot,
+tracker and hadronic work. Every event goes through the
+production readout and EDM4hep output. The event clock spans
+the first start to the last event end on the node. The outer
+clock includes launching the images, initialization, the
+event loop and process shutdown. Both exclude pre-staging
+the PGO stack, post-run verification and reconstruction.
+
+| Job | Audit | Engine | Threads per process | Event loop, node ms/event | Launch through exit, node ms/event |
+| :--- | :--- | :--- | ---: | ---: | ---: |
+| 63117650 | 63117688 | Geant4 on CPU | 32 | 123.01 | 208.51 |
+| 63117944 | 63117948 | Geant4 on CPU | 42 | 117.96 | 206.46 |
+| 63117946 | 63117949 | Geant4 on CPU | 64 | 120.31 | 212.98 |
+| 63117887 | 63117888 | Native | 32 | 106.90 | 221.78 |
+| 63117887 | 63117888 | Celeritas | 32 | 109.00 | 219.60 |
+
+Each CPU layout on the 128-core node matched the corresponding
+512 events of job 63112873 in all 37 collections. Both GPU
+runs used the same 64-core node with four A100s. Job 63117888
+matched 110,812,734 native deposits in the files. The
+[clocks and manifests](https://github.com/murnanedaniel/Geant5/blob/c44afdae9a95acc077e69da1657b3af6cb8e7184/results/gpu-native-2026-12-13/whole.csv)
+give the original job and audit for each row.
+
+| Stored records, 512 events | CPU job 63117944 | Native job 63117887 | Celeritas job 63117887 |
+| :--- | ---: | ---: | ---: |
+| Particles | 3,603,972 | 3,617,117 | 1,337,141 |
+| Tracker and muon hits | 3,279,033 | 3,291,451 | 4,732,988 |
+| Calorimeter cells | 18,949,039 | 19,007,358 | 18,393,598 |
+| Calorimeter contributions | 122,523,035 | 122,479,509 | 121,626,253 |
+
+Native offloads calorimeter EM transport. This Celeritas
+configuration can also offload outside those regions. Its
+field defaults, omitted processes and different treatment of
+truth and tracker hits limit the interpretation. This table
+measures the cost of the tested setups on identical inputs.
+It cannot establish equivalent physics. Job 63117651 failed
+the earlier run-key check and is excluded.
+
 ## Sustained delivery
+
+Job 63117850 wrote contribution and cell columns directly on
+the GPU. The [transfer preflight](https://github.com/murnanedaniel/Geant5/blob/c44afdae9a95acc077e69da1657b3af6cb8e7184/results/gpu-native-2026-12-13/63117850/log)
+checked all twenty groups against full records, including
+the owner, time and energy of every contribution. Hit and
+cell data fell from 11,656,779,656 to 7,301,588,640 bytes,
+a saving of 37.36%. The [one-pass trials](https://github.com/murnanedaniel/Geant5/blob/c44afdae9a95acc077e69da1657b3af6cb8e7184/results/gpu-native-2026-12-13/63117850/rates.csv)
+ranged from 10.108 to 10.120 ms per event. The median over
+four complete passes was 10.121 ms. The implementation sends
+the columns first and checks them while copying ancestry.
+Final Geant4 truth remapping and file writing are outside
+this clock.
 
 Job 63115107 began with the 512 different events from job
 63113690 in host memory. It paid for grouping, packing,
@@ -351,10 +411,11 @@ The physics gate remains open. The Celeritas limitations above still apply.
 | 63114383 | 63114396 | Original asynchronous | 24 | 86.49 | 80.60 |
 | 63114603 | 63114607 | Original asynchronous | 32 | 81.69 | 79.44 |
 | 63115260 | 63115267 | Direct | 24 | 80.39 | 78.64 |
+| 63117561 | 63117562 | Direct, native first | 24 | 77.21 | 76.93 |
 | 63117460 | 63117466 | Direct | 32 | 76.15 | 78.08 |
 | 63117477 | 63117478 | Direct, native first | 32 | 77.78 | 81.22 |
 
-The [matched clocks and output manifests](https://github.com/murnanedaniel/Geant5/blob/f7df24fea7ef2c511caf9f9b87cd74965dca40dc/results/gpu-native-2026-12-13/long.csv)
+The [matched clocks and output manifests](https://github.com/murnanedaniel/Geant5/blob/797510a7b059bc1e8d070e2b004311f47906f8df/results/gpu-native-2026-12-13/long.csv)
 include process start and finish spreads. The native lead in
 job 63117460 is sensitive to those spreads. Using the longest
 individual process interval instead gives 76.11 ms native and
