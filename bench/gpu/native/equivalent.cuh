@@ -47,6 +47,11 @@ __global__ void checkHits(const Contribution* a,const Contribution* b,int n,int*
   int i=blockDim.x*blockIdx.x+threadIdx.x;
   if (i<n && !cost::bits(a[i],b[i])) atomicAdd(errors,1);
 }
+constexpr int hashCapacity(int cap) {
+  int value=1;
+  while (value<cap) value*=2;
+  return value;
+}
 struct Baseline {
   Contribution* hits;
   End* ends;
@@ -64,11 +69,13 @@ struct Baseline {
     born=allocate<Origin>(maxEnds);
 #endif
     backs=allocate<ReturnState>(maxReturns);
-    table=allocate<int>(2*maxEnds);
+    table=allocate<int>(2*hashCapacity(maxEnds));
     errors=allocate<int>(1);
   }
   template<class T> void compare(T* original,T* now,int n,int cap) {
     if (!n) return;
+    require(n<=cap,"identity array");
+    cap=hashCapacity(cap);
     check(cudaMemset(table,0xff,2*cap*sizeof(int)));
     keyed<T,true><<<(n+127)/128,128>>>(original,original,n,table,2*cap-1,errors);
     keyed<T,false><<<(n+127)/128,128>>>(original,now,n,table,2*cap-1,errors);

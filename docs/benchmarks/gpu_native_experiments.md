@@ -2306,3 +2306,40 @@ inputs, acceptance rules and forecasts for the common Celeritas
 bank, joined requests, transposed queue, query switches, early
 reader, concurrent graph and scaling. The earlier performance
 records remain controls for a rejected version.
+
+## Larger resident banks with compact records
+
+Job 63109135 was running on the previous model when job 63109120
+failed the energy check. Exclude both compiler variants from
+physics acceptance. They still give a development measurement of
+input and output costs. Each handled the same number of roots and
+produced the same total hit count.
+
+| Job 63109135, four A100s | Raw input | 32 events per GPU |
+| :--- | ---: | ---: |
+| Single pass (ms/event) | 13.23 | 13.41 |
+| Five passes (ms/event) | 11.02 | 10.63 |
+| Five passes without hits (ms/event) | 10.09 | 9.86 |
+| Transport on the busiest card (ms/event over five passes) | 9.81 | 9.30 |
+
+The raw input loader checked all 5,181,324 roots before timing.
+Grouping those records took 43.99 ms outside the clock. In the
+larger resident run, transport alone nearly used the allowance.
+
+Combine the larger banks, lossless encoding and host verification
+during the next graph. Use the corrected at-rest handling. Compare
+serial device scheduling to concurrent photon and charged paths.
+In job 63109135 the largest observed population of track ends
+in one such bank was 23,082,365. Set the track limit to 23,900,000
+and the hit limit to 6,650,000 per bank to hold both encoded and
+original arrays. Keep a power-of-two hash table for identity checks.
+Any overflow rejects the timing. Keep the 32 GB device limit and
+the ten-second bank latency test.
+
+Measure one and five passes as before and add a 20-pass trial with
+hits to estimate sustained throughput with a smaller fraction of
+time spent on the last copy. Only 128 events are distinct in all
+cases. I expect 9.6 to 10.6 ms per event on five passes with
+the encoded records. My forecast is 9.2 to 10.0 ms over twenty
+passes. The combined changes must still satisfy every field and
+lineage check against uncompressed control output.

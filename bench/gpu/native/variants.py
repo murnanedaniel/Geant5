@@ -29,7 +29,7 @@ def read_variant(folder,out):
     memory=[int(l.split()[2]) for l in lines if l.startswith('resident ')]
     assert len(memory)==4 and max(memory)<32000000000
     audit.update(results,accepted=True,allocated=max(memory))
-    if folder.name=='compact':
+    if folder.name in ('compact','banks32','overlap32'):
         records={}
         for line in lines:
             if not line.startswith('roundtrip '):
@@ -38,7 +38,7 @@ def read_variant(folder,out):
             key=terms['rank'],terms['part']
             fields=[int(terms[tag]) for tag in ('births','ends','polar','full','compact')]
             assert records.setdefault(key,fields)==fields
-        assert len(records)==8
+        assert len(records)==(8 if folder.name=='compact' else 4)
         full=sum(row[-2] for row in records.values())
         reduced=sum(row[-1] for row in records.values())
         audit.update(full_bytes=full,compact_bytes=reduced,saved_pct=100*(1-reduced/full))

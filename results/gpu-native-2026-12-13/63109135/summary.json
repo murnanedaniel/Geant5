@@ -1,0 +1,68 @@
+{
+  "raw": {
+    "code": 0,
+    "keyed_checks": 40,
+    "differences": 0,
+    "hits0_passes5": {
+      "median": 10.09083489219,
+      "low": 10.08691541563,
+      "high": 10.09241016875,
+      "max_latency": 926.003,
+      "median_latency": 838.5005
+    },
+    "hits1_passes1": {
+      "median": 13.23282333594,
+      "low": 13.196540625,
+      "high": 13.25623974219,
+      "max_latency": 1025.88,
+      "median_latency": 959.8875
+    },
+    "hits1_passes5": {
+      "median": 11.02105978594,
+      "low": 10.98313754375,
+      "high": 11.048610525,
+      "max_latency": 1014.57,
+      "median_latency": 848.2545
+    },
+    "contributions": 25163807,
+    "cells": 2976590,
+    "tracks": 90861885,
+    "returns": 2223547,
+    "accepted": true,
+    "allocated": 23087611904,
+    "roots": 5181324,
+    "packing_ms": 43.9949
+  },
+  "resident": {
+    "code": 0,
+    "keyed_checks": 20,
+    "differences": 0,
+    "hits0_passes5": {
+      "median": 9.86043560625,
+      "low": 9.856790984375,
+      "high": 9.8641647,
+      "max_latency": 1588.88,
+      "median_latency": 1495.33
+    },
+    "hits1_passes1": {
+      "median": 13.4077171875,
+      "low": 13.40273085156,
+      "high": 13.45172653906,
+      "max_latency": 1654.87,
+      "median_latency": 1589.885
+    },
+    "hits1_passes5": {
+      "median": 10.63220807344,
+      "low": 10.58667280781,
+      "high": 10.64093928281,
+      "max_latency": 1681.32,
+      "median_latency": 1581.0
+    },
+    "contributions": 25163807,
+    "cells": 2976590,
+    "tracks": 90861885,
+    "returns": 2223547,
+    "accepted": true,
+    "allocated": 28533915648
+  }
+}

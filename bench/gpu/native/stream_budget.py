@@ -14,7 +14,9 @@ def explain(directory,build):
     groups=table(directory/'rates.csv')
     banks=table(directory/'stream.csv')
     results={}
-    for passes in (1,5):
+    for passes in (1,5,20):
+        if f'hits1_passes{passes}' not in summary:
+            continue
         n=128*passes
         clocks=[]
         for rep in range(5):
@@ -24,7 +26,7 @@ def explain(directory,build):
             by_rank=[]
             for rank in range(4):
                 rows=[r for r in banks if keep(r) and int(r['rank'])==rank]
-                assert len(rows)==passes*(1 if directory.name=='resident' else 2)
+                assert len(rows)==passes*(1 if directory.name in ('resident','banks32','overlap32') else 2)
                 times={k:sum(float(r[k]) for r in rows)/n for k in ('upload','compute','sort','copy')}
                 times['serial']=times['upload']+times['compute']+times['sort']
                 by_rank.append(times)

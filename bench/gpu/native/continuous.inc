@@ -124,7 +124,12 @@ void runPipe(fs::path root,fs::path input,fs::path atoms) {
   std::ofstream csv("stream.csv"),summary("rates.csv");
   csv<<"rank,hits,passes,rep,index,part,latency_ms,ends,returns,births,records,cells,hash,upload,compute,sort,copy\n";
   summary<<"hits,passes,rep,wall_ms,ms_per_event\n";
+#ifdef G5_BUNDLE
+  for (int score:{1,0}) for (int passes:{1,5,20}) {
+    if (!score && passes==20) continue;
+#else
   for (int score:{1,0}) for (int passes:{1,5}) {
+#endif
     if (!score && passes==1) continue;
     for (int rep=-1;rep<5;++rep) {
       std::array<std::future<void>,4> workers;

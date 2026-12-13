@@ -15,9 +15,11 @@ def calculate(folder):
     cases={(1,1),(1,5),(0,5)}
     def key(row):
         return tuple(int(row[x]) for x in ('hits','passes','rep'))
-    assert len(groups)==18 and {key(g) for g in groups}=={(x,y,j) for x,y in cases for j in range(-1,5)}
-    units=1 if folder.name=='resident' else 2
-    assert len(banks)==6*4*units*11
+    if folder.name in ('banks32','overlap32'):
+        cases.add((1,20))
+    assert len(groups)==6*len(cases) and {key(g) for g in groups}=={(x,y,j) for x,y in cases for j in range(-1,5)}
+    units=1 if folder.name in ('resident','banks32','overlap32') else 2
+    assert len(banks)==6*4*units*sum(n for _,n in cases)
     identifiers={}
     scored={}
     results={}

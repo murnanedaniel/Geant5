@@ -5,7 +5,12 @@
 #endif
 namespace odd {
 using U64=unsigned long long;
-#ifdef G5_RESIDENT
+#ifdef G5_BUNDLE
+// The current and control arrays must fit together with both
+// wire buffers. Every storage bound retains its overflow check.
+constexpr int groups=1024, slots=1<<21, maxHits=6650000, maxReturns=1<<20;
+constexpr int maxEnds=23900000;
+#elif defined(G5_RESIDENT)
 constexpr int groups=1024, slots=1<<21, maxHits=1<<23, maxReturns=1<<20;
 constexpr int maxEnds=1<<25;
 #elif defined(G5_BIG_STREAM)
