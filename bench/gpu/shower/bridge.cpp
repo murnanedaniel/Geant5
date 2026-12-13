@@ -142,13 +142,23 @@ struct Worker {
 #ifdef G5_GRAPH
   const odd::Native* native{};
   odd::Response batch{};
+#ifdef G5_INDEX
+  struct HistoryStart { std::uint64_t key; int head; };
+  std::unordered_map<G4Track*,HistoryStart> child;
+  int remaining=0;
+#else
   std::unordered_map<std::uint64_t,int> head;
   std::unordered_map<G4Track*,std::uint64_t> child;
   std::vector<int> nextRecord;
+#endif
   std::vector<int> deviceCouple;
   bool ready() const { return native; }
   void complete() const {
+#ifdef G5_INDEX
+    if (remaining || !child.empty()) fail("unsettled device records");
+#else
     if (!head.empty() || !child.empty()) fail("unsettled device records");
+#endif
   }
 #else
   bool ready() const { return api; }
@@ -406,7 +416,11 @@ struct Frame {
   Vec pre;
   int before;
   double last;
+#ifdef G5_INDEX
+  Worker::HistoryStart childKey[2];
+#else
   std::uint64_t childKey[2];
+#endif
 #endif
 };
 struct TrackTape {

@@ -172,7 +172,8 @@ __device__ inline bool close(Device& d,const Particle& from,Outcome& outcome,uns
     outcome.transfer=Transfer::none;
   }
 #ifdef G5_GRAPH
-  capture(d,from,outcome,volume,pre,last,false);
+  int birthBase=0;
+  capture(d,from,outcome,volume,pre,last,false,&birthBase);
 #endif
   Balance b=balance(from,outcome);
   double error=fabs(b.error());
@@ -226,6 +227,9 @@ __device__ inline bool close(Device& d,const Particle& from,Outcome& outcome,uns
     Particle child{};
     child.id={from.id.event,childKey(from,j),from.id.track,from.id.root,a.pdg,a.creator};
     child.placement=volume;
+#ifdef G5_INDEX
+    child.link=-1-birthBase-j;
+#endif
     child.position=to.position; child.direction=a.direction; child.polarization=a.polarization;
     child.kineticMeV=a.energy; child.timeNs=to.timeNs; child.weight=from.weight;
     child.firstScatter=true; child.rangeFactor=0.04;
@@ -259,6 +263,9 @@ __global__ void seed(Device d,const Particle* p,int n) {
   int i=blockIdx.x*blockDim.x+threadIdx.x;
   if (i<n) {
     auto t=p[i];
+#ifdef G5_INDEX
+    t.link=-1-i;
+#endif
     if (t.placement==askHost) t.placement=d.db.nav.geo.locate(t.position,t.direction);
     if (t.placement<0) returnTrack(d,t,Transfer::locate);
     else send(d,0,t);

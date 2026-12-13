@@ -11,6 +11,9 @@ struct Service {
   cudaGraphExec_t exec{};
   std::vector<Packet> steps;
   std::vector<Birth> births;
+#ifdef G5_INDEX
+  std::vector<int> heads;
+#endif
   void open(const char* root,const char* activation) {
     if (input) return;
     check(cudaSetDevice(0));
@@ -21,6 +24,9 @@ struct Service {
     if (std::getenv("G5_GRAPH_FOUR")) d.mode=2;
     trace.step=allocate<Packet>(maxRecords);
     trace.birth=allocate<Birth>(maxEnds);
+#ifdef G5_INDEX
+    trace.heads=allocate<int>(slots+maxEnds);
+#endif
     input=allocate<Particle>(slots);
     d.trace=allocate<Trace>(1);
     check(cudaStreamCreateWithFlags(&stream,cudaStreamNonBlocking));
@@ -34,6 +40,10 @@ struct Service {
     require(n>0 && n<=slots,"batch size");
     auto begin=Clock::now();
     trace.steps=trace.children=0;
+#ifdef G5_INDEX
+    trace.roots=n;
+    check(cudaMemsetAsync(trace.heads,0xff,n*sizeof(int),stream));
+#endif
     check(cudaMemsetAsync(d.c,0,sizeof(Counters),stream));
     check(cudaMemcpyAsync(d.trace,&trace,sizeof(trace),cudaMemcpyHostToDevice,stream));
     check(cudaMemcpyAsync(input,incoming,n*sizeof(Particle),cudaMemcpyHostToDevice,stream));
@@ -50,6 +60,10 @@ struct Service {
     if (stats.failed) throw std::runtime_error("device audit "+std::to_string(stats.failed));
     require(stats.end+stats.back-stats.vacancies==n+stats.children,"incomplete graph");
     require(trace.steps>0 && trace.steps<=maxRecords && trace.children==stats.children,"incomplete trace");
+#ifdef G5_INDEX
+    heads.resize(n+trace.children);
+    check(cudaMemcpyAsync(heads.data(),trace.heads,heads.size()*sizeof(int),cudaMemcpyDeviceToHost,stream));
+#endif
     steps.resize(trace.steps);
     births.resize(trace.children);
     check(cudaMemcpyAsync(steps.data(),trace.step,steps.size()*sizeof(Packet),cudaMemcpyDeviceToHost,stream));
@@ -64,6 +78,11 @@ struct Service {
     reply={steps.data(),births.data(),trace.steps,trace.children,n+trace.children,stats.iteration,
            stats.hit,stats.peak,n*sizeof(Particle),steps.size()*sizeof(Packet)+births.size()*sizeof(Birth),
            kernel,ms(begin),local};
+#ifdef G5_INDEX
+    reply.heads=heads.data();
+    reply.roots=n;
+    reply.received+=heads.size()*sizeof(int);
+#endif
   }
 };
 Service service;

@@ -10,6 +10,10 @@ struct Particle {
   Vec position, direction, polarization;
   double timeNs, kineticMeV, weight;
   int placement;
+#ifdef G5_INDEX
+  // A negative value identifies the head slot, otherwise the last packet.
+  int link;
+#endif
   std::uint64_t step, nextRandomBlock;
   double depth[5];
   Bound cache[2];

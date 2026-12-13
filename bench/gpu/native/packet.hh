@@ -10,6 +10,9 @@ struct Packet {
   double time,energy,deposit,path,last;
   int before,after,process,offset,count,draws;
   int atom,shell;
+#ifdef G5_INDEX
+  int next;
+#endif
   double binding;
   Transfer transfer;
   bool atRest,late,stopped,boundary;
@@ -21,6 +24,10 @@ struct Response {
   int count,created,tracks,waves,hits,peak;
   std::uint64_t sent,received;
   double kernel,wall,maxError;
+#ifdef G5_INDEX
+  const int* heads;
+  int roots;
+#endif
 };
 struct Native {
   int (*open)(const char* root,const char* activation);

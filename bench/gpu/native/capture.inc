@@ -1,12 +1,21 @@
 // Include inside namespace odd after defining Device and childKey.
-__device__ inline void capture(Device& d,const Particle& from,const Outcome& o,
-                               int volume,Vec pre,double last,bool fallback) {
+__device__ inline void capture(Device& d,const Particle& from,Outcome& o,
+                               int volume,Vec pre,double last,bool fallback,int* base=nullptr) {
   if (!d.trace) return;
   int i=reserve(&d.trace->steps);
   if (i>=maxRecords) { fail(d.c,8192); return; }
   const auto& to=o.next;
   Packet p{};
   p.key=from.id.track;
+#ifdef G5_INDEX
+  p.next=-1;
+  if (from.link<0) d.trace->heads[-1-from.link]=i;
+  else {
+    if (from.link>=i) { fail(d.c,2097152); return; }
+    d.trace->step[from.link].next=i;
+  }
+  o.next.link=i;
+#endif
   if (fallback) {
     p.transfer=Transfer::ambiguous;
     p.step=from.step;
@@ -27,6 +36,10 @@ __device__ inline void capture(Device& d,const Particle& from,const Outcome& o,
   if (p.count) {
     p.offset=atomicAdd(&d.trace->children,p.count);
     if (p.offset+p.count>maxEnds) { fail(d.c,16384); return; }
+#ifdef G5_INDEX
+    *base=d.trace->roots+p.offset;
+    for (int j=0;j<p.count;++j) d.trace->heads[*base+j]=-1;
+#endif
     for (int j=0;j<p.count;++j)
       d.trace->birth[p.offset+j]={o.children[j],childKey(from,j)};
   }

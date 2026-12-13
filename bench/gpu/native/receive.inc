@@ -1,19 +1,33 @@
 // Included in the private Geant5 tracking manager bridge. Replay only
 // data already returned by the graph. Geant4 assigns each new track ID.
+#ifdef G5_INDEX
+void play(Worker& w,Pending source,Worker::HistoryStart first) {
+  auto key=first.key;
+#else
 void play(Worker& w,Pending source,std::uint64_t key) {
+#endif
   auto& batch=w.batch;
   TrackTape tape{};
   tape.input=source;
   auto current=source.start;
+#ifdef G5_INDEX
+  if (first.head<0) fail("missing device history");
+  for (int index=first.head;index>=0;index=batch.steps[index].next) {
+    if (index>=batch.count || --w.remaining<0) fail("device packet index");
+    int next=batch.steps[index].next;
+    if (next!=-1 && next<=index) fail("device packet order");
+#else
   auto found=w.head.find(key);
   if (found==w.head.end()) fail("missing device history");
   int index=found->second;
   w.head.erase(found);
   for (;index>=0;index=w.nextRecord[index]) {
+    int next=w.nextRecord[index];
+#endif
     const auto& r=batch.steps[index];
     if (r.key!=key) fail("device lineage");
     if (r.transfer==Transfer::ambiguous) {
-      if (w.nextRecord[index]>=0) fail("step after hand-back");
+      if (next>=0) fail("step after hand-back");
       tape.fallback=true;
       break;
     }
@@ -34,7 +48,11 @@ void play(Worker& w,Pending source,std::uint64_t key) {
       if (r.offset+j>=batch.created) fail("daughter offset");
       const auto& child=batch.births[r.offset+j];
       step.children[j]=child.child;
+#ifdef G5_INDEX
+      f.childKey[j]={child.key,batch.heads[batch.roots+r.offset+j]};
+#else
       f.childKey[j]=child.key;
+#endif
     }
     step.process=r.process; step.draws=r.draws;
     step.transfer=r.transfer; step.path=r.path; step.geometric=r.last;
@@ -68,7 +86,7 @@ bool consume(Worker& w,G4Track* t) {
 }
 
 void nativeDrain(Worker& w) {
-  if (!w.head.empty() || !w.child.empty()) fail("unclaimed device daughters");
+  w.complete();
   std::vector<Particle> input;
   for (auto& item:w.pending) input.push_back(item.start);
   auto& b=w.batch;
@@ -77,6 +95,14 @@ void nativeDrain(Worker& w) {
   w.stats.sent+=b.sent; w.stats.received+=b.received;
   w.stats.maxResidual=std::max(w.stats.maxResidual,b.maxError);
   w.stats.peak=std::max(w.stats.peak,long(b.peak));
+#ifdef G5_INDEX
+  if (b.roots!=int(w.pending.size())) fail("missing graph root");
+  w.remaining=b.count;
+  for (int i=0;i<b.roots;++i) {
+    auto& item=w.pending[i];
+    play(w,item,{item.start.id.track,b.heads[i]});
+  }
+#else
   w.nextRecord.resize(b.count);
   w.head.reserve(b.tracks);
   for (int i=b.count;i-->0;) {
@@ -86,4 +112,5 @@ void nativeDrain(Worker& w) {
     entry.first->second=i;
   }
   for (auto& item:w.pending) play(w,item,item.start.id.track);
+#endif
 }
