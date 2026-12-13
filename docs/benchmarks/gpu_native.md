@@ -142,6 +142,28 @@ does not enable the optional photonuclear extension. The runs with
 the extension produced non-finite positions in jobs 63101994 and
 63102133. Celeritas serves as a throughput comparison only.
 
+## Checks against Geant4 steps
+
+Job 63102402 included tungsten electrons from 1 to 10 MeV. The first
+draw gave a +0.0938% change in the mean true path.
+Job 63106267 reproduced that path on the CPU, then repeated the
+same conditional calculation with 64 fresh random streams. The
+[ensemble shift](gpu_native_experiments.md#testing-the-residual-tungsten-shift)
+was +0.0293% with a two-standard-error half-width of 0.0473%
+across events. This does not exclude a larger effect for the
+subset of first steps in the interior.
+
+For photons, job 63103922 restored the walks between calorimeter
+entry and the first recorded step. The integrated exposure differed
+from the count of interactions by −0.009% with a two-standard-error
+half-width of 0.058%. Job 63106469 evaluated the conditional
+[process probabilities](gpu_native_experiments.md#conditional-photon-process-check)
+at the interaction points. The photoelectric count differed by
+−0.026% and the Compton count by +0.021%. The photonuclear count
+is too small for that precision. These tests constrain the step
+proposal and process selection. They do not establish equivalence
+of complete showers.
+
 ## Physics decision
 
 The first candidate failed. Job 63104136 reconstructed all 128
@@ -149,7 +171,10 @@ pairs from job 63104132. The comparison used the official CPU Geant4
 reference with the decision 0012 electron drop. It found four individual
 failures, none surviving family-wise correction, and 62 unresolved
 quantities. No quantity passed. The result retains the time window,
-protected hits and the full truth rule.
+protected hits and the full truth rule. The readback in job
+63104136 compared DD4hep with a host calculation from the GPU
+step records. A [separate check](gpu_native_experiments.md#direct-hit-readback)
+reads the device contribution array directly.
 
 Job 63105524 projected the observed paired variance to the size
 of the available reference. Only 13 of 66 quantities reached 90%

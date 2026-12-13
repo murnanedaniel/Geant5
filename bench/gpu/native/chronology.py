@@ -45,6 +45,8 @@ groups=[
     ('989c2236','worker comparison on production software','63106033 63106053'),
     ('cca3d5ec','tungsten development uncertainty','63106155 63106195 63106267'),
     ('fd40999d','direct contribution readback','63106338 63106341'),
+    ('a144a732','conditional photon selection','63106469'),
+    ('1c692f18','original charged boundary selection','63106818'),
 ]
 
 def run(*args):
