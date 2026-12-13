@@ -69,3 +69,41 @@ than the predicted warm rate because the first events include setup.
 Use the installed Celeritas DDG4 implementation as an external control.
 Record any omitted processes separately. Keep the default physics list
 and do not raise the multiple scattering transition energy.
+
+## First packed photon measurement
+
+CPU job 63101747 matched the original callback counts and found the
+correct starting material for every photon. GPU job 63101920 used build
+63101918 after a failed compile in job 63101879. The kernel follows the
+exponential interaction depth across physical layers, then sends particles
+to queues by process. It uses G4HepEm for final states where available.
+It records nuclear requests and atomic vacancies for later host processing.
+
+| Job 63101920 | Result |
+| :--- | ---: |
+| Recorded flights | 11,340,140 |
+| Device steps including internal planes | 75,502,545 |
+| Direct crossings | 42,990,599 |
+| Direct crossings with wrong distance or destination | 0 |
+| Rate disagreements with the full interpolation | 0 |
+| Invalid outcomes or unresolved locations | 0 |
+| Time on one A100 per event | 86.12 ms |
+| Of which, flight and classification | 84.09 ms |
+| Ideal cost on four GPUs | 21.53 ms |
+| Largest partition divided by all events | 37.28 ms |
+
+The unit is a flight up to interaction or exit, which can include many
+planes. The 8.23 million flights per second per A100 cannot be compared
+directly with the two official step rates. The full components exceed
+the 9.3 ms target even before charged particles. The phase 2 control of
+job 63094594 took 96.06 ms on another sample. Job 63101920 missed both
+my time prediction and the expected coverage of interior crossings.
+
+The first check admits only the inscribed rectangle of each trapezoid.
+The endcaps lose useful width at larger radius. I predict that testing the
+inclined faces, and separating tracks that need the full navigator, will
+reduce the time below 30 ms per event on one A100. Require the same
+interactions and returned states for each fixed input. For charged particles
+compare the full navigator with direct neighbors and with energy and
+material grouping. I expect the grouped kernel to save at least 20%
+including the grouping cost.
