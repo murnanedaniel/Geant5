@@ -231,3 +231,21 @@ vertices. Reseed both test arms' transport streams at the
 beginning of the Geant4 event, before tracking. Retain the
 original forecast and exact stock fingerprint prerequisite.
 No result of either pilot qualifies an engine.
+
+## Result at fixed vertices
+
+Job 63117595 matched every CPU collection in the same 32 events
+and verified the generated vertex signatures in both test arms.
+The independent stream matched zero complete tracker hit records.
+The shared prefixes matched 13.94%, below the predicted quarter.
+The paired standard deviation fell from 581.76 to 384.58 hits,
+a factor of 1.51. This is far short of the reductions in the
+planning table. Hit equality here excludes raw link indices.
+
+See the [fixed-vertex results](https://github.com/murnanedaniel/Geant5/blob/ff569297bb9932afea6fb2d7d886fcf43c195a6f/results/gpu-native-2026-12-13/63117595/draws.json)
+and the [original pilot](https://github.com/murnanedaniel/Geant5/blob/ff569297bb9932afea6fb2d7d886fcf43c195a6f/results/gpu-native-2026-12-13/63117513/draws.json).
+The fixed arrays take 1 GiB per pilot. The SHA256 manifests
+under `Geant5_work/gpu/astra/` are `p3-draws-63117513/large.sha256`
+and `p3-draws-63117595/large.sha256`. The jobs took 296 and
+297 node-seconds respectively including build, transport and
+comparisons. No GPU timing uses a shared uniform file.

@@ -37,7 +37,8 @@ for rank in range(4):
                 continue
             x = dict(f.split('=', 1) for f in line.split('G5_LIVE ', 1)[1].split())
             key = int(x['key'])
-            assert int(x['event']) in range(per) and key == ((1032 + 2*rank) << 16) | int(x['event'])
+            assert int(x['event']) in range(per)
+            assert key >> 16 == 1032 + 2*rank and (key & 65535) == int(x['event']), (rank, key)
             assert key not in keys and float(x['max_residual']) < 1e-7
             keys.add(key)
 if engine == 'native':

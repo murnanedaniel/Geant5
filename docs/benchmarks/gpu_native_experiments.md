@@ -3985,3 +3985,15 @@ original energy and capacity guards. I predict the faster
 candidate at 10.1 ms per event with a range of 9.2 to 13.8.
 A single register-heavy kernel may reduce occupancy enough
 to negate the launch savings.
+
+### Seed check on the first full-node test
+
+The CPU run in job 63117650 measured 123.01 ms/event in
+the event loop and 208.51 ms through process exit. Job
+63117688 verified every stored event against job 63112873.
+The new GPU driver passed the run number as its base shower
+seed. The bridge already adds the worker directory suffix.
+Job 63117651 rejected the resulting event keys. Exclude the
+timing. Subtract the suffix from the base before launch and
+keep the original per-key check. Repeat the same GPU pair
+and the reverse launch order under the same prediction.
