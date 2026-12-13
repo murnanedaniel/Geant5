@@ -210,8 +210,14 @@ void install(Pipe& gpu) {
   auto& flight=flightPlans.at(gpu.rank);
   flight=photonwarp::plan(gpu.d,gpu.rank);
 #endif
+#ifdef G5_LOSS_INDEX
+  lossindex::plans.at(gpu.rank)=lossindex::make(gpu);
+#endif
   for (auto& b:gpu.buffer) {
     auto d=gpu.d;
+#ifdef G5_LOSS_INDEX
+    d.db.model.loss.knots=lossindex::plans.at(gpu.rank).knots;
+#endif
 #ifdef G5_BAND_GRAPH
     d.split=std::getenv("G5_BAND_SPLIT")!=nullptr;
     std::printf("band_graph rank=%d enabled=%d\n",gpu.rank,int(d.split));
@@ -313,6 +319,9 @@ void prepare(Pipe& gpu) {
                 gpu.rank,part,j,x.n.hit,x.n.cell,x.n.hit*sizeof(Contribution)+x.n.cell*sizeof(Cell),
                 x.n.hit*Parts::bytes+x.n.cell*Hits::bytes);
   }
+#ifdef G5_LOSS_INDEX
+  lossindex::finish(gpu);
+#endif
   std::size_t free,total;
   check(cudaMemGetInfo(&free,&total));
   require(total-free<32000000000ull,"column memory");

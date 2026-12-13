@@ -97,6 +97,9 @@ struct FreshBank {
   }
 };
 
+#ifdef G5_LOSS_INDEX
+#include "loss_index.inc"
+#endif
 #ifdef G5_FRESH_COLUMNS
 #include "columnar.inc"
 #elif defined(G5_COOPERATIVE)

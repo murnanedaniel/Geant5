@@ -4563,3 +4563,23 @@ after charging grouping to each pass. I predict 9.35 to
 on the longer input alone does not demonstrate a kernel
 improvement. Report the number of distinct events and the
 full clock boundary.
+
+## Certified intervals for charged interaction rates
+
+Job 63119219 reduced the fresh median to 9.735 ms. Keep its
+photon traversal. Use the exponent and seven high mantissa
+bits of charged kinetic energy to propose an interpolation
+interval. Derive the directory from the exported Geant4
+knots and independently check each entry with a lower bound
+search. Accept an interval only when the original double
+precision energy comparisons establish both endpoints,
+including the strict side of a repeated knot. Fall back
+to the original search otherwise. Keep the interpolation
+polynomial, rate history and updates unchanged.
+
+During preflight compare accepted intervals to the full
+binary search. Only the candidate graph uses the alternate
+knot pointer. Check that the original and candidate arrays
+are byte-identical. Retain all the flight and result checks
+of the column experiment. I predict 9.5 to 9.9 ms per fresh
+event. Extra memory reads may cost more than the search.
