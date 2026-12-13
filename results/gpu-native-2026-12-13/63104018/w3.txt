@@ -1,0 +1,5 @@
+[M] info@celeritas/setup/FrameworkInput.cc:33: Activating Celeritas version 0.7.1 on GPU
+[M] warning@celeritas/phys/ProcessBuilder.cc:258: Omitting coulomb_scat from physics process list
+[M] warning@accel/SharedParams.cc:108: Mismatch between ParticlesParams (size 4) and user-defined offload list (size 3). Geant4 data import is not properly defined.
+G5_READOUT window_ns=25 events=24 particles_in=12732 particles_out=12726 particles_reattached=0 tracker_hits_in=25945 tracker_hits_out=25898 cells_in=408913 cells_out=408780 contributions_in=4020705 contributions_out=4019761 tracker_hits_relinked=0 contributions_relinked=294 lost_links=0 filter_s=2.895 output_s=4.668
+G5_DDSIM_DONE rc=0 wall_s=51.766 user_s=64.640 sys_s=5.780 events=24 threads=4

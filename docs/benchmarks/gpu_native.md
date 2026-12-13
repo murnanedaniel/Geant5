@@ -314,3 +314,35 @@ before the last crossing separately. I expect this to remove the
 invalid pre-step placement without changing device trajectories.
 Check the incoming and outgoing steps of every track and reject any
 unclaimed child or unfinished history.
+
+Job 63104020 and Celeritas job 63104018 read the corrected bank from
+job 63103922. Its SHA256 is
+`07596c2224e6621c676a1627e4a5c5e75f7ad3553b6b167f22a35a446ffb7747`.
+
+| Job 63104020, four events per GPU | Mean waves | Device ms/event, ideal balance | Wall ms/event, slowest rank |
+| :--- | ---: | ---: | ---: |
+| One charged step per thread | 332.50 | 101.03 | 113.25 |
+| Up to 16 steps for the small tail | 171.75 | 90.66 | 101.99 |
+| Up to four steps throughout | 89.25 | 44.39 | 49.41 |
+
+I checked the sorted contributions bit for bit, and all terminal particles
+and hand-backs by event and track. The checks passed on both changed
+schedules. The wall clock includes copying output to the host. It ends
+before Geant4 processes the returns. The 44.39 ms already exceeds 9.3 ms.
+
+Celeritas job 63104018 took 120.29 ms per event from the earliest worker
+begin to the last end over six passes. Under ideal balance its warm
+worker cycles give 97.81 ms per event. Its clock includes DD4hep and
+processing outside the bank. These results cannot establish which
+complete engine is faster.
+
+### More resident events
+
+Increase from four to sixteen input events per device. All four devices
+will process the same event set, with no increase in statistical power.
+The measured time divided by the number of processors assumes an
+independent supply of new events with this mix. I predict that at least
+one of the longer charged schedules will cost less than 25 ms per event
+at that occupancy. Compare four, sixteen and up to sixty-four steps per
+thread, and measure the effect of reducing grid size on the sparsely
+populated stages. Check keyed outputs before adopting any change.

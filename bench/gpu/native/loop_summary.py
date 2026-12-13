@@ -10,15 +10,23 @@ def pairs(a):
     return {k:v for k,v in zip(a[::2],a[1::2])}
 
 
-def read(folder):
+def read(folder,schedule=0):
     all_rows=[]
     for rank in range(4):
         rows={}
         inputs=0
+        active=True
         for line in (folder/f'device-{rank}.log').read_text().splitlines():
             words=line.split()
             if not words:
                 continue
+            if words[0]=='schedule':
+                active=int(words[1])==schedule
+                continue
+            if not active:
+                continue
+            if words[0]=='identity':
+                assert words[-1]=='0'
             if words[0]=='rank':
                 record=pairs(words)
                 assert int(record['rank'])==rank
@@ -44,7 +52,7 @@ def read(folder):
 
 
 if __name__=='__main__':
-    rows=read(Path(sys.argv[1]))
+    rows=read(Path(sys.argv[1]),int(sys.argv[3]) if len(sys.argv)>3 else 0)
     out=Path(sys.argv[2])
     out.mkdir(exist_ok=True)
     with (out/'events.csv').open('w',newline='') as f:
