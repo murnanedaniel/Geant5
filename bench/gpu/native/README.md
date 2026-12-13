@@ -38,6 +38,24 @@ and receipt counts independently of the timing program.
 `series_report.py` also checks each score against its manifest
 and records failed arms.
 
+For comparisons across executables, use
+`compare_delivery.py ASTRA REFERENCE TRIAL DEST`. Examine
+`same_receipts` as well as `same_binary`. A same-binary
+preflight alone can miss changes shared by the control
+and the candidate. Keep mismatches in the archive and out
+of the speed ranking. The timed hit digest covers cell ID,
+track, step and energy. The full preflight separately checks
+the unpacked fields.
+
+The larger `file_stream.cu` configuration groups five sections
+of the input independently and reserves less work for the last
+four groups of the final section. Use `file_receipts.py` to
+verify individual inputs and the aggregate counts in the
+common prefix. Only groups with the same members in the same
+order can share an order-dependent digest. The fixed-work
+scaling driver `refill_scale.sbatch` instead keeps the same
+groups at each hardware width.
+
 The live implementation uses `async.inc` to give each worker
 exclusive ownership of a reply while another graph can run.
 `closed.inc` and `mark_branches.cuh` are experimental controls

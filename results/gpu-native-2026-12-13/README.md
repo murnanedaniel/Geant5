@@ -16,6 +16,14 @@ of the corrected physics.
 - [The first fresh clock below target](63122107-base/rates.csv)
   and its [binary and output comparison](63122107-base/against-63120471.json)
   refer only to the control arm. The independent physics gate remains failed.
+- [Compact photons](63121287-photonqueue/against-63120471.json)
+  matched all group receipts. The [word-pair executable](63121287-words/against-63120471.json)
+  changed them. Its clocks are diagnostic only.
+- [Branch traversal](63123422-tree/forest.json) and the
+  [shadow check](63123422-proof/forest.json) use full HepMC events.
+- [First-flight audit](63123693/summary.json) and [reconstructed
+  dispersion](63124265/precision.csv) include a matched reservation
+  placebo. Both use development events.
 - [Fresh delivery](63120471/rates.csv) includes staging and final
   host receipt. The [group receipts](63120471/stream.csv) distinguish
   the individual downloads. Neither clock includes CPU continuation.
