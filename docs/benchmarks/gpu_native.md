@@ -346,3 +346,23 @@ one of the longer charged schedules will cost less than 25 ms per event
 at that occupancy. Compare four, sixteen and up to sixty-four steps per
 thread, and measure the effect of reducing grid size on the sparsely
 populated stages. Check keyed outputs before adopting any change.
+
+### Cost of crossing irregular boundaries
+
+In the first measured pass of job 63104080, 763,446 of 9,983,582
+photon flights left the adjacent-slice path. Retrying those rays took
+310.73 ms per event on one A100. Charged steps took 42.12 ms and
+the first photon pass took 33.45 ms. These are device markers in the
+one-step diagnostic graph. Of the 310.73 ms, 166.72 came from waves
+with at least 8,192 incoming photons. Focusing only on the tail would
+miss most of the cost.
+
+Test two changes. First use the local stack coordinate to restrict
+the candidate layers. Test point containment before clipping a ray
+against a solid. Keep the existing intersection at grazing surfaces.
+Then accumulate irregular flights across waves before launching them.
+I expect the first change to cut the retry cost by at least half, and
+the second to reduce total time by another 5% at four events per GPU.
+Compare candidate intersections with the general search over the
+Geant4 export before timing and require identical outputs on job
+63103922. Retain the full search as the control.
