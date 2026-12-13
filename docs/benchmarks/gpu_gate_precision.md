@@ -111,3 +111,12 @@ events will remove at least 90% of the 481 disagreements. Compare
 by generator identity and record removals and reattachments.
 This diagnostic writes no replacement events and changes no rule.
 Even a match of counts would leave individual links to check.
+
+Job 63114235 counted both sets of windowed files but stopped
+on the assumption that the archived number of EDM4hep particles
+equals the downstream table length. I will compare raw records
+to raw records, then compare the raw to reconstructed count
+difference across the two arms. I still expect at least 90%
+of the raw disagreements to disappear. Use the saved filter
+results, check the binary digest, and count the unmodified inline
+inputs separately. No count correction enters the gate.

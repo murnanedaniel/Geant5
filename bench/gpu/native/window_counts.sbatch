@@ -24,12 +24,12 @@ export G5_G4DATA=$G5_WORK/cache/g4data
 sha256sum "$tool" > "$O/filter.sha256"
 pids=()
 for run in 1032 1034 1036 1038; do
-  inimage "$tool" "$R/generator/g4/run_$run/edm4hep.root" none --window 25 --keep-rule --stats "$O/$run.json" > "$O/$run.log" 2>&1 &
+  cp "$A/p3-window-63114235/$run.json" "$O/$run.json"
+  cmp "$A/p3-window-63114235/filter.sha256" "$O/filter.sha256"
+  inimage "$tool" "$R/generator/g4/run_$run/edm4hep.root" none --no-window --event-order --stats "$O/inline-$run.json" > "$O/$run.log" 2>&1 &
   pids+=($!)
 done
-(cd "$A" && find p3-cpureplay-63112873 -type f -size +1000000c -print0 |
- xargs -0 -n1 -P8 sha256sum |sort -k2) > "$O/large.sha256" &
-pids+=($!)
+cp "$A/p3-window-63114235/large.sha256" "$O/large.sha256"
 rc=0
 for pid in "${pids[@]}"; do wait "$pid" || rc=1; done
 ((rc==0)) || exit 1
