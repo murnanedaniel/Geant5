@@ -795,3 +795,22 @@ callback that can affect the readout or truth record. I expect a
 full native clock of 400 ms per event, range 250 to 700 ms with
 four threads. Use a 32 GB device limit and fail on any overflow.
 The new executable will need its own physics check.
+
+Job 63104758 (build 63104754) ran the larger batch with copied photon
+queues. Each A100 reported 26.26 GB allocated at setup. The warm
+latencies were within the ten second allowance. All 32 output
+comparisons passed. These measurements precede the use of separate
+navigation in the large batch.
+
+| Job 63104758, threads per block | Photon threshold | Device ms/event, ideal | Wall ms/event, slowest rank |
+| :--- | ---: | ---: | ---: |
+| 128 | 131,072 | 8.97 | 9.85 |
+| 128 | 524,288 | 9.40 | 10.29 |
+| 32 | 131,072 | 9.18 | 10.06 |
+| 32 | 524,288 | 9.61 | 10.50 |
+
+Compare the one-thread and four-thread native output event by event
+on the bank of job 63103922. I expect identical contributions if the
+threads use the same per-event seeds and incoming track numbers.
+Separately check all stored collections. Reject the scheduling change
+if either comparison differs.

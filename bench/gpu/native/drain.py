@@ -16,12 +16,13 @@ def read(folder):
     assert len(rows)==96
     return rows
 
-a,b=map(read,map(Path,sys.argv[1:]))
+a,b=map(read,map(Path,sys.argv[1:3]))
 assert a.keys()==b.keys()
 fields='roots reentries exits ends late fallback nuclear vacancies charged photons planes secondary sensitive contributions cells cell_gev'
 result={}
 for label,data in [('reference',a),('candidate',b)]:
-    sums={k:sum(float(r[k]) for r in data.values())/384 for k in ['kernel_ms','drain_ms','exchange_ms']}
+    workers=4 if label=="candidate" and len(sys.argv)>3 else 1
+    sums={k:sum(float(r[k]) for r in data.values())/(384*workers) for k in ['kernel_ms','drain_ms','exchange_ms']}
     sums['host_drain_ms']=sums['drain_ms']-sums['exchange_ms']
     result[label]=sums
 result['mismatches']={k:sum(a[i][k]!=b[i][k] for i in a) for k in fields.split()}

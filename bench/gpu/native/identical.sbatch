@@ -18,7 +18,7 @@ unset G5_PLUGIN_PATH G5_PRELOAD G5_STEERING_ARGS G5_RUN_ENV G5_G4_PREFIX G5_DD4H
 export G5_SCRATCH=$O G5_NO_G4DATA=1 G5_EXTRA_MOUNTS=$A
 source bench/jobs/node_setup.sh
 export G5_G4DATA=$G5_WORK/cache/g4data
-ref=$A/p3-paired-63104378/native
+ref=$A/p3-paired-${2:-63104378}/native
 test=$A/p3-paired-${1:?gpu job}/native
 pids=()
 for k in 0 1 2 3; do
@@ -36,9 +36,9 @@ for k in 0 1 2 3; do
 done
 rc=0
 for pid in "${pids[@]}"; do wait "$pid" || rc=1; done
-python3 bench/gpu/native/drain.py "$ref" "$test" > "$O/drain.json" || rc=1
+python3 bench/gpu/native/drain.py "$ref" "$test" "${@:3}" > "$O/drain.json" || rc=1
 cat "$O/drain.json"
 cd "$A"
-printf '%s\0' "p3-paired-$1"/native/w00*/{contributions-*.bin,edm4hep.root} |xargs -0 -n1 -P8 sha256sum |sort -k2 > "$O/large.sha256"
+printf '%s\0' "$ref"/w00*/{contributions-*.bin,edm4hep.root} "$test"/w00*/{contributions-*.bin,edm4hep.root} | xargs -0 -n1 -P8 sha256sum |sort -k2 > "$O/large.sha256"
 sha256sum "$O/large.sha256"
 exit "$rc"
