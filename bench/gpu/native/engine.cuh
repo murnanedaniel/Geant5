@@ -684,7 +684,13 @@ template<int K=0> void categories(Device d,cudaStream_t stream) {
 #ifdef G5_BRANCH
 #include "branches.inc"
 #endif
+#ifdef G5_PERSIST
+#include "persist.inc"
+#endif
 inline cudaGraphExec_t graph(Device d,cudaStream_t stream) {
+#ifdef G5_PERSIST
+  const auto cacheBytes=d.append && std::getenv("G5_PERSIST_NODES") ? reserveGeometry(d.db) : 0;
+#endif
   cudaGraph_t g,body;
   cudaGraphConditionalHandle condition;
   check(cudaGraphCreate(&g,0));
@@ -739,6 +745,9 @@ inline cudaGraphExec_t graph(Device d,cudaStream_t stream) {
 #endif
   nextWave<<<1,1,0,stream>>>(d,condition);
   check(cudaStreamEndCapture(stream,&body));
+#ifdef G5_PERSIST
+  if (cacheBytes) cachePlacement(body,d.db,cacheBytes);
+#endif
 #ifdef G5_BRANCH
   if (d.append && d.boundaries && std::getenv("G5_BRANCH_MODE")) {
     int mode=std::stoi(std::getenv("G5_BRANCH_MODE"));

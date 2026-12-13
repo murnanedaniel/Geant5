@@ -2410,3 +2410,18 @@ The service includes waiting for one of the two workspaces on
 each card. The drain includes the CPU tracking callbacks. These
 worker timers overlap across threads. Do not add them to the
 event-loop time.
+
+## Keeping placements in L2
+
+Job 63109035 exported 29,574 placement records. They compete
+with large streaming arrays of track state and output. Request
+a persisting L2 cache window covering just those contiguous
+records. Check the granted capacity on every card and read back
+the kernel attributes on the captured graph. Keep all geometry,
+arithmetic, input and output fields unchanged.
+
+Compare a control with the normal policy in the same binary.
+Use 16 events per card at a time and the compact delivery and
+early validation of the scaling trial. I expect no more than a
+3% improvement on the five-pass clock. Reject any change of
+keys, field round trips, contributions or track dispositions.

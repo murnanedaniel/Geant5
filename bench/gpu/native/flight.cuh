@@ -12,6 +12,9 @@ namespace odd {
 struct Tables {
   Models model;
   Navigator nav;
+#ifdef G5_PERSIST
+  size_t nodeBytes{};
+#endif
 #ifdef G5_REUSE
   int optical;
 #endif
@@ -259,6 +262,10 @@ inline Tables init(const fs::path& root) {
   }
   std::cout<<"directed_links "<<checked<<std::endl;
   require(checked>0,"empty links");
-  return {model,{model.geometry,upload(links)}};
+  Tables db{model,{model.geometry,upload(links)}};
+#ifdef G5_PERSIST
+  db.nodeBytes=nodes.size()*sizeof(Node);
+#endif
+  return db;
 }
 }
