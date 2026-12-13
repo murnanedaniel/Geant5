@@ -5713,6 +5713,15 @@ The one-time cleanup tool is no longer part of the driver set.
 | `p3-extracts-63123479.out` | `364adf9ef5d2e82dfb6a3c22da6b683cc053f9e58e35406810ef5314f3fbc7ea` |
 | `p3-extracts-63123910.out` | `9832b8d35049aadf62d2b2bffd40af9a127d524aa3c002b039fd64f9576b57ce` |
 
+### Post-run change to `celer.sh`
+
+After review, `bench/gpu/native/celer.sh` stages the input bank in a fresh
+`mktemp -d` directory under `/tmp` instead of the fixed path
+`/tmp/g5-native.bank`, so it cannot overwrite an existing file. The recorded
+Celeritas runs used the frozen launchers in `submitted/`, which keep the fixed
+path. No run was repeated after this change. The shared `/tmp/g5install` path is
+the convention already used on `main` and is unchanged here.
+
 ## Shared launch and local staging results
 
 Job 63121453 compared four launch policies on the worker
