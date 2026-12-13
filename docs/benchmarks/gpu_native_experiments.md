@@ -5889,3 +5889,41 @@ control. Check every draw histogram, work count, contribution
 and all 37 output collections. My forecast is a reduction
 of 4% to 10% in mean exchange time. I expect at most 3%
 lower wall time, with the shortest requests first.
+
+## Full event results with shared setup and branch traversal
+
+In job 63123420 the Geant4 reader visited closed branches
+with no sensitive deposits using a shorter callback path.
+It retained the original Geant4 stack for all daughters.
+The [shadow check](https://github.com/murnanedaniel/Geant5/blob/76ef0f098791d49554e8ab1248c2ac8de70ac4a4/results/gpu-native-2026-12-13/63123422-proof/forest.json)
+and [active reader](https://github.com/murnanedaniel/Geant5/blob/76ef0f098791d49554e8ab1248c2ac8de70ac4a4/results/gpu-native-2026-12-13/63123422-tree/forest.json)
+selected the same 117,348,494 tracks across 512 events.
+Audit 63123422 matched the native collections and raw
+contributions to job 63119977 in each arm.
+
+| Job 63123420, ms/event | Native loop | Regional loop | Native through exit | Regional through exit |
+| :--- | ---: | ---: | ---: | ---: |
+| Ordinary | 104.71 | 99.22 | 227.30 | 207.85 |
+| Shadow checks | 111.79 | 97.57 | 223.92 | 201.62 |
+| Short traversal and shared setup | 108.70 | 97.65 | 214.66 | 199.27 |
+| Also start the service early | 103.10 | 97.27 | 224.85 | 197.24 |
+
+The [clocks](https://github.com/murnanedaniel/Geant5/blob/76ef0f098791d49554e8ab1248c2ac8de70ac4a4/results/gpu-native-2026-12-13/whole.csv)
+show a lower native cost through exit with the shorter
+traversal and shared setup. This trial changed both
+together. Starting the GPU service early gave the fastest
+native loop in this panel. Regional Celeritas won every
+pair on both clocks. For each label the files live under
+`Geant5_work/gpu/astra/p3-whole-63123420-LABEL/`.
+The clock table gives the SHA256 of each file manifest
+in `p3-wholecheck-63123422-LABEL/large.sha256`.
+
+## Two rejected delivery schedules
+
+Both cooperative arms in [job 63122116](https://github.com/murnanedaniel/Geant5/blob/503b8ae0c53ac8bc3e857778429e9762d7d10350/results/gpu-native-2026-12-13/63122116/series.csv)
+failed the return or contribution comparison with their
+graph control. The [two-sort trial](https://github.com/murnanedaniel/Geant5/blob/503b8ae0c53ac8bc3e857778429e9762d7d10350/results/gpu-native-2026-12-13/63123736/log)
+in job 63123736 stopped at the work check. That guard
+checks both the device error flag and the counts.
+It does not identify the failing field. Neither change
+earned a speed result.
