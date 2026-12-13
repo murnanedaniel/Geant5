@@ -15,7 +15,7 @@ JOBS = {
     'capacity', 'collect_bank', 'connection', 'coupled', 'coupled_check', 'delivery512',
     'draws', 'extended', 'long_series', 'gang_data', 'gang', 'hardware_series', 'identical', 'live_schedule', 'long', 'long_check',
     'pgo', 'pgo_train', 'long_compare', 'plates', 'primary', 'draw_probe', 'raw_fields', 'readers', 'search', 'search_check',
-    'forest', 'series_check', 'feedback', 'lane_series', 'search_series', 'variance', 'services', 'setup_series', 'whole_audit', 'whole_cpu', 'whole_gpu', 'workers', 'whole_series',
+    'forest', 'series_check', 'feedback', 'precision_chain', 'lane_series', 'search_series', 'variance', 'services', 'setup_series', 'whole_audit', 'whole_cpu', 'whole_gpu', 'workers', 'whole_series',
 }
 SUFFIXES = {'.sh', '.py', '.sbatch', '.env'}
 FILES = ['bench/telemetry/count_engine.cpp', 'bench/bench.py', 'bench/window/production_check.py', 'bench/gpu/random.hh', 'bench/gpu/ceiling/tables.h', 'bench/gpu/ceiling/physics.cuh', 'bench/gpu/native', 'bench/gpu/shower', 'bench/gpu/exact',
@@ -96,6 +96,40 @@ def archive(commit):
     return files
 
 
+def freeze_reco(files, commit):
+    # No ColliderML files enter Geant5. Package the pinned reconstruction
+    # dependency only in the private, read-only job archive.
+    sha1 = '8e27d4c3dfddd14c4b2ff91989fbce837ba5d9a3'
+    dependency = ROOT.parents[1] / 'wp3' / 'cml'
+    data = git('-C', str(dependency), 'archive', sha1, 'scripts', 'backend',
+               'configs_production/hard_scatter/ttbar/v23')
+    with tarfile.open(fileobj=io.BytesIO(data)) as tree:
+        for item in tree:
+            if item.isdir():
+                continue
+            if not item.isfile() or '..' in Path(item.name).parts or item.name.startswith('/'):
+                raise ValueError(item.name)
+            name = 'collider/' + item.name
+            files[name] = (tree.extractfile(item).read(), 0o550 if item.mode & 0o111 else 0o440)
+    if sha(files['collider/scripts/cli/setup_container_env.sh'][0]) != (
+            '7fb4d26110783b8592d6d597f0b9689ec182cbd344efb7c668f6cbe8f08161c3'):
+        raise ValueError('reconstruction setup differs from the CPU production')
+    for script in ('make_config.py','stage.py','cpu_wrap.py'):
+        dest = 'pkg/chain/' + script
+        source = git('show', commit + ':bench/chain/' + script)
+        if script == 'stage.py':
+            # The private dependency has no Git metadata. Record its
+            # actual object ID without asking an unrelated worktree.
+            key = b'subprocess.check_output(["git", "-C", a.cml_repo, "rev-parse", "HEAD"]).decode().strip()'
+            mount = b'"%s:%s" % (cache_dir, cache_dir)'
+            if source.count(key)!=1 or source.count(mount)!=1:
+                raise ValueError('unexpected stage launcher')
+            source = source.replace(key,repr(sha1).encode())
+            source = source.replace(mount,b'"%s:%s:ro" % (cache_dir, cache_dir)')
+        check(source.decode())
+        files[dest] = (source,0o440)
+
+
 def freeze(job):
     if Path.cwd() != ROOT / 'native' or job not in {s + '.sbatch' for s in JOBS}:
         raise ValueError('driver outside audited set')
@@ -103,6 +137,8 @@ def freeze(job):
     if git('status', '--porcelain', '--', *FILES):
         raise ValueError('commit the source before freezing')
     files = archive(commit)
+    if job == 'precision_chain.sbatch':
+        freeze_reco(files, commit)
     if job == 'pgo.sbatch':
         # Keep the exact source, headers and plugin transform that produced
         # the counters, independent of later reader development.
