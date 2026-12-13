@@ -1612,3 +1612,19 @@ I expect the large bank to complete and the 128 full development
 events to be unchanged. Repeat the larger Celeritas control
 and the full-event identity check before using the new reader
 on the reserved production inputs.
+
+Job 63107759 completed the full development events with the shared
+workspace. The event-loop interval fell from 2,179.98 ms per event
+with the serial diagnostic in job 63107348 to 542.35 ms. Job 63107770
+found all 128 events and all contribution files identical. The
+reference kept all callbacks, while the four-worker version suppressed
+empty ones. These measurements change both factors together.
+
+At the rate of job 63107759, 1,024 events would take about 555 s
+plus setup. Use GPU debug with a 30-minute limit for the parallel
+version. Replace the held serial production job and its dependent
+comparison. Require the surface fix to pass the repeated larger
+bank and development checks first. Keep the exact production
+files, Geant4 seeds, Philox keys and reference selection committed
+in `81fcc418`. Sort the output by the generator file order and
+check every collection before and after sorting.
