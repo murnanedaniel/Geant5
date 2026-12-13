@@ -3044,3 +3044,35 @@ individual quantity to reach 90% power, and the full decision
 to remain negative or unresolved. Retain all 66 tests, the
 independent weight check and every requirement of the earlier
 gate. Do not combine samples or change the tolerance.
+
+## Combined delivery result
+
+Job 63111275 checked every uploaded root and both output buffers.
+Both policies produced the same digests in every partition as
+job 63110285. Digest agreement across builds does not establish
+bit identity of every field across binaries. The exact checks
+use the uncompressed control from the same build.
+
+| Job 63111275 | Full and encoded writes | Encoded writes alone |
+| :--- | ---: | ---: |
+| Keyed comparisons before timing | 20 | 28 |
+| Changed records | 0 | 0 |
+| Input preparation outside clock (ms) | 42.48 | 43.78 |
+| Single pass (ms/event) | 11.694 | 11.621 |
+| Five passes (ms/event) | 9.842 | 9.783 |
+| Twenty passes (ms/event) | 9.541 | 9.471 |
+| Five passes without hits (ms/event) | 9.554 | 9.498 |
+| Longest latency on twenty passes (ms) | 1,501 | 1,481 |
+
+Removing the redundant writes saved 0.73% on the long clock,
+below the predicted range. Both policies used at most 31.30 GB
+of device memory. The `only32` preflight includes eight extra
+comparisons after decoding and uploading the reconstructed
+arrays. Both schedules include delivery, cell verification and
+the last transfer. Neither includes reconstruction of the full
+records during timing. The input file, screening and memory
+limits are the same as in the other large-bank trials.
+
+The executable `build-63110516-combined/replay` in the Astra
+directory has SHA256
+`4075825c59bb622c920d92543bc775267c30138d204e0ee3badc5dfe3c8cdab8`.

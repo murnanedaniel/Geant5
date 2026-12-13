@@ -41,6 +41,24 @@ controls, and the complete [workload comparison](gpu_native_experiments.md#workl
 The [step B requirements](gpu_step_ceiling.md#b-complete-showers)
 also include the [physics gate](physics_gate.md).
 
+## Sustained delivery
+
+Job 63111275 took **9.471 ms per event** through host delivery
+in the longer stream. That exceeds the 9.3 ms line before CPU
+continuation or decoding. One pass took 11.621 ms per event.
+The tighter 4.8 ms band is further away. These are measurements
+of the delivery path only.
+
+![Delivery times for 128 distinct events on four A100s over one, five and twenty passes, including the range of five long trials.](img/gpu_native_resident.svg)
+
+The large-bank tests kept 32 events resident per GPU. Each pass
+reused the same inputs and streams. The CPU supplied bank records.
+The GPU unpacked them and used interleaved storage to write the
+charged queue. During preflight the reader reconstructed every
+encoded birth and end and checked against full records. Only the
+encoded arrays had to be written during the fastest trial in job
+63111275. See the [limits of these measurements](gpu_native_experiments.md#combined-delivery-result).
+
 ## Scaling with both corrections
 
 Job 63109545 took **10.41 ms per event on four A100s** through
@@ -397,7 +415,7 @@ reduction in the standard deviation of paired differences.
 
 These [planning calculations](gpu_native_experiments.md#precision-estimates-from-the-new-test)
 assume unchanged variance and zero true shift. More copies of the
-same bank provide no new pairs. A way forward would have to reduce
+same bank provide no new pairs. Further validation would have to reduce
 the variance of differences between matched events and diagnose
 the truth and photon energy shifts on separate data.
 
