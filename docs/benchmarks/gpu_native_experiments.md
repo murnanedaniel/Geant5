@@ -4507,3 +4507,39 @@ Keep the device library and all checks. Rebuild the host with
 both FMA instruction sets disabled and target the local CPU
 as in the reader compiler retry. The traffic forecast and
 required shadow comparisons are unchanged.
+
+## Fresh kernel and worker measurements
+
+The [device profile](https://github.com/murnanedaniel/Geant5/blob/8b780c74dc50ebe0edaefd01e0469557f5077de7/results/gpu-native-2026-12-13/63119081/activity.json)
+from job 63119078 passed the coverage and overlap checks in
+job 63119081. Its 5,344 ms capture includes the profiler.
+The full trace is `Geant5_work/gpu/astra/p3-scale-63119078/activity.tsv`,
+SHA256 `924e8d92c3f75511aa38a945815926960610623098805d9c78aa3a5d73398dff`.
+
+| Job 63119081, milliseconds over the pass | Minimum per GPU | Maximum per GPU |
+| :--- | ---: | ---: |
+| Charged update kernels | 3,048 | 3,106 |
+| Charged boundary navigation | 610 | 643 |
+| Direct photon flights | 871 | 893 |
+| Photon retries | 439 | 494 |
+| Collision kernels | 627 | 720 |
+| Time with any kernel active | 4,771 | 4,917 |
+| Last copy beyond last kernel | 167 | 186 |
+
+The categories overlap. Summing their times would double-count
+parallel work. The interval with any active kernel is the
+union on each card. The last copy is smaller than the gap
+between the original fresh clock and the target.
+
+Job 63119143 used the [production process clocks](https://github.com/murnanedaniel/Geant5/blob/8b780c74dc50ebe0edaefd01e0469557f5077de7/results/gpu-native-2026-12-13/63119143/capacity.csv).
+The denominator is elapsed event-loop time multiplied by the
+number of workers. Between-event intervals accounted for 7.02%
+of available worker seconds in job 63118150, below the forecast.
+In job 63117887 only 3.44% went to the device exchange,
+while 22.21% fell outside the workers' measured cycles.
+The latter includes startup skew and drain. It does not
+measure recoverable time.
+
+Job 63118785 passed the [mapped final group checks](https://github.com/murnanedaniel/Geant5/tree/8b780c74dc50ebe0edaefd01e0469557f5077de7/results/gpu-native-2026-12-13/63118785)
+but took 12.808 ms per fresh event. This layout did not
+improve on job 63117850.

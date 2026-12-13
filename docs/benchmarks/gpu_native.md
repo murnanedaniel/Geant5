@@ -55,12 +55,11 @@ files were excluded from the independent test.
 | Physics | Failed to qualify on 512 new pairs after the suspension repair. | 63112424 |
 | Cost | Fresh delivery above target. The full native loop led Celeritas. Through exit the ranking changed with launch order. | 63117850, 63117887, 63118063 |
 
-The physics test uses the instrumented live service. The speed
-tests use separately compiled programs with different packet
-layouts. Their record checks compare schedules inside each
-binary. Even a passing test of the live service would require
-a separate link to any faster build through identical outputs
-or another full gate.
+The live speed reader produced [the same saved collections](#connecting-the-live-reader-to-the-decision)
+as the rejected instrumented service on all 512 decision
+events. Its auxiliary midpoint coordinates sometimes differed.
+The separate standalone delivery builds have only their internal
+regression checks. Neither speed result has passed the gate.
 
 The [experiment log](gpu_native_experiments.md) contains predictions,
 controls, and the complete [workload comparison](gpu_native_experiments.md#workload-after-restoring-annihilation).
@@ -110,6 +109,22 @@ truth and tracker hits limit the interpretation. This table
 measures the cost of the tested setups on identical inputs.
 It cannot establish equivalent physics. Job 63117651 failed
 the earlier run-key check and is excluded.
+
+### Longer full-event comparison
+
+A longer run reduced the cost of initialization per event.
+Use the first 256 events in each of the same four HepMC files.
+CPU job 63118166 verified every stock event. Audit 63118677
+matched 224,939,602 native contributions and all saved
+collections of the 512 events shared with job 63117887.
+The [complete clocks and file digests](https://github.com/murnanedaniel/Geant5/blob/2be0f793a663cfbfdc4f3b8ced59d3eac6bab686/results/gpu-native-2026-12-13/whole.csv)
+also record worker CPU time. The CPU node led on both clocks.
+
+| Job | Engine | Events | Loop ms/event | Through exit ms/event |
+| :--- | :--- | ---: | ---: | ---: |
+| 63118164 | Geant4 on CPU | 1,024 | 103.86 | 147.78 |
+| 63118673 | Native | 1,024 | 105.54 | 188.81 |
+| 63118673 | Celeritas | 1,024 | 107.37 | 162.58 |
 
 ### Startup and local output controls
 
@@ -579,6 +594,23 @@ proposal and process selection. They do not establish equivalence
 of complete showers.
 
 ## Physics decision
+
+### Connecting the live reader to the decision
+
+Job 63118745 ran the asynchronous direct reader on the input
+and event keys of job 63112417. In the [output check](https://github.com/murnanedaniel/Geant5/tree/8b780c74dc50ebe0edaefd01e0469557f5077de7/results/gpu-native-2026-12-13/63118749)
+job 63118749 found the same 37 collections in every event,
+including particle links. This ties the live reader to the
+earlier failed decision on those inputs. The sample remains
+the original independent test, with no extra statistical power.
+
+The auxiliary files differed in 143 events. The [field audit](https://github.com/murnanedaniel/Geant5/tree/8b780c74dc50ebe0edaefd01e0469557f5077de7/results/gpu-native-2026-12-13/63119370)
+in job 63119370 found 181 differing rows out of 113,234,821.
+Only the unrounded midpoint coordinates differed, by at most
+2.274 × 10⁻¹³ mm. There was no change to the recorded energy,
+time, cell or owner. This rules out complete raw identity
+between these builds. The differences do not enter the
+reconstruction input.
 
 ### Preserving particle eligibility across suspension
 
