@@ -1711,3 +1711,22 @@ by cell, energy and time. The bank check uses host scores from GPU
 step records. The full development comparison in job 63107353 checked
 device scores directly. The checksum file `63108188/large.sha256`
 has SHA256 `930f5eeef4bd8c0e2486d72432fa3b8a971463b0db0a6c195c3353557b1b5ffe`.
+
+## Independent GPU submission threads
+
+In the first measured repeat of the ordered, larger groups in job
+63108094, time between the compute and score markers varied from
+6 to 133 ms. Each host wait for one card can leave the next one
+idle. Give each GPU a CPU submission thread. Before reusing either
+output slot, wait for its copy and check its hit digest. Retain
+the event-energy grouping and all output fields. Compare a single
+pass over the 128 events to a continuous group of five passes,
+including the first upload and last download. Count only 128
+distinct events.
+
+I predict 11 to 13 ms per event for the continuous group, faster
+than the single pass but above the allowance with full birth
+records. Time from the start of the first worker to completion of
+the last, including slot handover. Keep the previous memory,
+latency, cell sum, closure and ancestry checks. The CPU checks
+on the timed path add work and cannot be subtracted.
