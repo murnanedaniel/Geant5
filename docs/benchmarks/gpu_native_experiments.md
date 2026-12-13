@@ -4349,3 +4349,28 @@ The median for one pass was 12.075 ms/event. Four complete
 passes gave 12.072 ms/event. The retry is slower than the
 columnar delivery of job 63117850. Different compiled programs
 preclude assigning the whole difference to launch structure.
+
+## Attribute time across event boundaries
+
+Job 63118150 had more accumulated time in the writer and
+its lock than job 63117887. Use the existing worker timestamps
+to separate processing an event, the interval from its end to
+the start of the next on that worker, and the part of the
+node interval outside any measured worker cycle. Report these
+as fractions of available worker time. Also report the
+readout action's output timer. It overlaps work on other
+threads and may straddle the event callback, so never add it
+to the preceding partition.
+
+I expect gaps between events to account for at least 10% of
+worker capacity in the slower native run. I expect the device
+exchange to consume less than 10% of the available worker time
+in the ordinary full-event runs. Keep the allocations separate.
+
+Test 16 and 24 workers per GPU on complete events as well
+as the 32-worker setting in job 63117887. Fewer workers
+can reduce setup and writer contention. I expect the loop
+to take 110 to 140 ms per event but the best launch-through-exit
+clock to fall below 215 ms per event. Use the same event and
+raw record checks against that job and the same setting
+for Celeritas in each allocation.
