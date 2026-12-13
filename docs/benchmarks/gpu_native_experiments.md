@@ -4960,3 +4960,14 @@ only as a secondary diagnostic. Make each program pass the
 independent keyed check for every group before timing.
 Preserve any failed arm and compare the remaining trials
 only if the control passes.
+
+### Verify dataset aliases
+
+Job 63121225 found a self-reference in the SAID directory
+and stopped before staging. Accept only one alias with the
+dataset name inside each dataset, after checking that it
+resolves to the parent directory by path and inode. Ignore
+links during traversal. Recreate each verified alias relative
+to its staged parent after writing the regular files. This
+changes the absolute spelling of the links. Keep the output
+identity requirement and the previous timing prediction.

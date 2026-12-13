@@ -3,6 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import sys
@@ -31,17 +32,30 @@ def validate(name):
     return part
 
 
-def inventory(root):
+def inventory(root, restored=False):
     require(root.is_dir(), 'missing data tree')
-    paths = []
-    for p in root.rglob('*'):
-        require(not p.is_symlink(), 'unexpected link in dataset ' + str(p))
-        if p.is_dir():
-            continue
-        require(p.is_file(), 'non-regular input')
-        paths.append(validate(p.relative_to(root).as_posix()).as_posix())
-    require(len({p.split('/')[0] for p in paths}) == 12, 'missing Geant4 dataset')
-    return sorted(paths)
+    paths, aliases = [], []
+    def fail(error):
+        raise error
+    for folder, directories, files in os.walk(root, followlinks=False, onerror=fail):
+        for name in directories + files:
+            p = Path(folder) / name
+            if p.is_symlink():
+                # The distribution has one self reference per dataset. No
+                # other links are accepted, and traversal never follows them.
+                parts = p.relative_to(root).parts
+                require(len(parts) == 2 and parts[0] == parts[1] and name in directories and
+                        p.resolve(strict=True) == p.parent.resolve(strict=True) and
+                        p.samefile(p.parent), 'unexpected dataset alias ' + str(p))
+                if restored:
+                    require(os.readlink(p) == '.', 'staged alias must stay local')
+                aliases.append(parts[0])
+            elif name in files:
+                require(p.is_file(), 'non-regular input')
+                paths.append(validate(p.relative_to(root).as_posix()).as_posix())
+    datasets = sorted({p.split('/')[0] for p in paths})
+    require(len(datasets) == 12 and sorted(aliases) == datasets, 'Geant4 dataset or alias missing')
+    return sorted(paths), datasets
 
 
 def restore(source, stage, seal):
@@ -70,12 +84,17 @@ def restore(source, stage, seal):
             target.chmod(0o440)
             require(sha(target) == expected, 'Geant4 data differs ' + name)
         require(pos == index['size'] and not stream.read(1), 'incorrect bundle length')
-    require(inventory(stage) == [row[0] for row in rows], 'different restored inventory')
+    aliases = index['self_aliases']
+    # Create links only after all regular file writes have finished.
+    for name in aliases:
+        require(Path(name).name == name and name not in ('', '.', '..'), 'invalid alias')
+        (stage / name / name).symlink_to('.', target_is_directory=True)
+    require(inventory(stage, True) == ([row[0] for row in rows], aliases), 'different restored inventory')
     print('G5_DATA_VALIDATED files=%d bytes=%d sha256=%s' % (len(rows), pos, seal), flush=True)
 
 
 def pack(directory, original, stage):
-    names = inventory(original)
+    names, aliases = inventory(original)
     require(shutil.disk_usage(stage).free > 8_000_000_000, 'scratch headroom')
     def fingerprint(name):
         path = original / name
@@ -92,7 +111,7 @@ def pack(directory, original, stage):
         for name in names:
             with (original / name).open('rb') as stream:
                 shutil.copyfileobj(stream, out, 1 << 20)
-    index.write_text(json.dumps(dict(files=rows, size=size), separators=(',', ':')))
+    index.write_text(json.dumps(dict(files=rows, size=size, self_aliases=aliases), separators=(',', ':')))
     seal = sha(index)
     restore(directory, stage, seal)
     for path in (blocks, index):
