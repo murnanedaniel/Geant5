@@ -26,7 +26,7 @@ def multiset(wanted,observed):
     return int(np.maximum(0,counts-have).sum())
 
 
-def read(directory,clean=None,bank=None):
+def read(directory,clean=None,bank=None,entry_range=None):
     if bank is None:
         pool=json.loads(directory.parent.with_suffix('.json').read_text())
         worker=next(w for w in pool['workers'] if w['tag']==directory.name)
@@ -64,7 +64,14 @@ def read(directory,clean=None,bank=None):
             with input_file.open() as source:
                 expected=[int(line.split()[1]) for line in source if line.startswith('E ')]
             assert headers==expected, (headers,expected)
+        if entry_range is not None:
+            assert bank is not None and len(events)==len(headers)
+            start,stop=entry_range
+            assert 0<=start<stop<=len(events)
+            totals['events']=stop-start
         for i,header in enumerate(events):
+            if entry_range is not None and not start<=i<stop:
+                continue
             if i!=events.index(header):
                 continue
             event=headers.index(header) if bank is None else header

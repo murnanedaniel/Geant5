@@ -46,7 +46,14 @@ if [[ $target == local ]]; then
   local_dir=$(mktemp -d /tmp/g5-event-output.XXXXXXXX)
   test "$(df -B1 --output=avail "$local_dir" |tail -1)" -gt 10000000000
 fi
-[[ $per == 128 || $per == 256 || ($order == train && $per == 16) ]]
+if [[ ${G5_FULL_FILES:-0} == 1 ]]; then
+  [[ ($order == first || $order == second) && $per == 1280 && $threads == 32 ]]
+  [[ $policy == pgo && $4 == 63121466 && $startup == normal && $scope == early && $target == shared ]]
+  [[ $setup == default && $writers == 0 && ${G5_LOCAL_ONLY:-0} == 1 ]]
+  cp "$A/p3-capacity-$SLURM_JOB_ID.json" "$O/full_files"
+else
+  [[ $per == 128 || $per == 256 || ($order == train && $per == 16) ]]
+fi
 first_run=1032
 case "$order" in
   stock) engines=(stock); [[ $threads == 32 || $threads == 42 || $threads == 64 ]] ;;
@@ -99,6 +106,11 @@ hepmc=()
 for i in 0 1 2 3; do hepmc+=("$src/$((first_run+2*i)).hepmc"); done
 sha256sum "${hepmc[@]}" "$original/libGeant5Bench.so" \
   "$G5_DD4HEP_PREFIX"/lib/{libDDCore,libDDG4}.so "$G5_G4_PREFIX"/lib/libG4*.so > "$O/common.sha256"
+if [[ -f "$O/full_files" ]]; then
+  for name in common.sha256 device.sha256 early.sha256; do
+    cmp "$O/$name" "$A/p3-whole-63121722-feedback/$name"
+  done
+fi
 echo "$G5_GIT_COMMIT" > "$O/version"
 printf '%s\n' "${engines[@]}" > "$O/order"
 gang=${G5_GANG:-}

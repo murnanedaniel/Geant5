@@ -38,6 +38,9 @@ def collect(root, dest, job, audit):
         if not job.endswith('-normal'):
             assert stats['branches']==read(source/'branches.json')
             copy(source/'branches.json',dest / job)
+    full = (source/'full_files').is_file()
+    if full:
+        copy(source/'full_files',dest/job)
     gang = source / 'gang'
     if gang.exists():
         copy(gang, dest / job)
@@ -80,6 +83,9 @@ def collect(root, dest, job, audit):
                 assert int((folder/'start').read_text())<start<end<int((folder/'end').read_text())
                 for name in ('copy_start','copy_end'):
                     copy(worker/name, dest / job / engine / worker.name)
+            if full:
+                assert clock['events']==5120
+                assert row[engine+'_identical']==(256 if engine=='native' else 128)
             if engine == 'stock':
                 assert row['different'] == []
             copy(file, dest / audit / engine / f'w00{rank}')

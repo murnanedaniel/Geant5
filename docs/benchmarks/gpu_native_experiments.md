@@ -5547,3 +5547,24 @@ unchanged counters, deposits and saved collections.
 I expect 5% to 12% less time in worker playback if
 most removals are from the top. I expect a 2% to 6%
 saving on the live calorimeter clock.
+
+## Full development files
+
+The full-event pilot in job 63121722 paid for startup and
+exit on just the first 128 events per source. Measure four
+complete generator files on the same node, using the trained
+native reader and regional Celeritas. Process all 1,280
+events of each file in a single run. Include writing each
+complete event and the native auxiliary records. Recheck
+project storage and inode headroom before submitting and
+again on the node.
+
+I expect 105 to 124 ms through exit for native and 100 to
+115 ms for regional Celeritas. A saving from processing
+more events per launch says nothing about per-step cost.
+Require all file, parentage, raw and event-key checks for
+all 5,120 events. Check the native prefix of each file
+against job 63118673 in all 37 collections and raw files.
+Check the regional prefix against job 63119977. These
+complete files are development data and cannot be held
+out for a subsequent gate.

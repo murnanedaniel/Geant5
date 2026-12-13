@@ -14,6 +14,10 @@ from production_check import check
 from collections import Counter
 
 
+def order_ok(root):
+    return sorted((root/'order').read_text().splitlines())==['external','native']
+
+
 def audit(root, stage, rank, engine, reference, previous=None):
     worker = stage / engine / f'w00{rank}'
     folder = root / engine / f'w00{rank}'
@@ -34,6 +38,12 @@ def audit(root, stage, rank, engine, reference, previous=None):
     assert counts['tracker_hits_out'] > .99 * counts['tracker_hits_in'] > 0
     assert all(counts[x] for x in ('particles', 'cells', 'contributions', 'tracker_and_muon_hits'))
     result = dict(engine=engine, run=run, readout=counts, failures=failures)
+    complete = (root / 'full_files').is_file()
+    if complete:
+        from scope import SIZE, identity, read_all
+        assert previous and per==SIZE and clock['threads']==32
+        assert engine in ('native','external') and order_ok(root)
+        result[engine+'_identical']=identity(root,previous,rank,engine,fingerprint)
     if engine == 'stock':
         digest = fingerprint(path)
         original = json.loads((reference / f'generator/g4/run_{run}/edm4hep.json').read_text())
@@ -56,10 +66,11 @@ def audit(root, stage, rank, engine, reference, previous=None):
                 expected = digest['events']
         result['external_identical'] = per
     if engine == 'native':
-        hits = read(folder, bank=dict(events=per, seed=run, log=root / engine / f'w{rank}.log'))
+        inspect = read_all if complete else read
+        hits = inspect(folder, bank=dict(events=per, seed=run, log=root / engine / f'w{rank}.log'))
         assert not any(v for k, v in hits.items() if k not in ('contributions', 'events'))
         result['matched'] = hits['contributions']
-        if previous is not None:
+        if previous is not None and not complete:
             prior = previous / engine / f'w00{rank}'
             policy = (root / 'policy').read_text().strip() if (root / 'policy').exists() else 'fixed'
             setup = (root / 'setup').read_text().strip() if (root / 'setup').exists() else ''
