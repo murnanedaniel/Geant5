@@ -5052,3 +5052,15 @@ The SHA256 of the adjacent `index.json` is
 `72b6869c1667752e308313d48803e3adce97a2a7abb735ed63d348ce3de08bc0`.
 The launch driver must verify this exact index and each
 restored file before using the data.
+
+## Batch the second launch population and warp retry
+
+Use one allocation for the second launch population and the
+independent dense warp continuation retry from build 63119218.
+The two binaries each retain their own full control, the same
+fresh inputs and the predictions above. Require the archived
+children in exactly the proposed order. Preserve a failure
+in either arm without losing the other arm's evidence.
+The SHA256 of `Geant5_work/gpu/astra/evolve/launch1.json`
+after job 63119371 is
+`9bf4c0db197aea33dfefa8dc982d09a72997edc5214ed7a384b63a7c178faa04`.
