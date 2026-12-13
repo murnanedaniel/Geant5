@@ -598,3 +598,50 @@ In the last arm, 78.1% of paired count variance came
 from hits delayed by more than 0.5 ns in job 63122092.
 This is a covariance decomposition. The delay does not
 identify the cause or justify dropping hits.
+
+## Precision after tracking and particle flow
+
+![Paired dispersion in the ordinary and shared host arms on the same 32 events.](img/gpu_gate_precision.svg)
+
+[Job 63123015](https://github.com/murnanedaniel/Geant5/blob/39d27f520e9588a8c804a053f03e1bcc225195e4/results/gpu-native-2026-12-13/63123015/precision.csv)
+verified generator order and all collection fingerprints
+before and after reordering. It reconstructed the four
+hybrid arms of job 63122070 and the CPU recording of job
+63121311 through the production tracking, Pandora and
+table stages. The raw tracker hit counts in the summaries
+matched the independent file comparisons in job 63122092.
+
+The table gives estimated paired standard deviations in
+percent on each quantity's gate scale. Lower dispersion
+means a narrower estimated interval at the same event
+count. A smaller dispersion does not establish a smaller
+physics shift.
+
+| Quantity in job 63123015 | Ordinary | Independent seed | Primary prefixes | Host turns |
+| :--- | ---: | ---: | ---: | ---: |
+| Simulated tracker hits | 12.60 | 10.24 | 10.66 | 5.77 |
+| Truth particles | 11.46 | 15.70 | 15.89 | 5.80 |
+| Calorimeter energy | 6.90 | 5.88 | 3.97 | 2.78 |
+| Particle-flow energy | 17.25 | 5.72 | 5.08 | 2.95 |
+| Relative q/p bias | 33.84 | 49.09 | 34.17 | 38.31 |
+
+Each arm had 64 stable estimates and zero estimated power
+at zero shift for each of those estimates. The cell count
+and energy denominators for detector 12 were unstable.
+I retained both rows without estimates. This pilot is too
+small to make a qualification decision.
+
+At the measured variances, 28 quantities in the host-turn arm
+project to 90% power at zero shift with all 102,400 reference
+events. The ordinary arm had 13. The largest projection for
+the host-turn arm was 2,054,240 pairs for the mean absolute
+relative q/p residual. These are planning estimates from
+a small reused sample. The projection assumes independent
+pairs, a normal approximation and no true shift. It ignores
+uncertainty in the variance estimate. The observed precision
+does not support scaling this method to a full gate.
+
+The five reconstruction directories are under
+`Geant5_work/gpu/astra/p3-precision-63123015/`. The SHA256
+of the [file manifest](https://github.com/murnanedaniel/Geant5/blob/39d27f520e9588a8c804a053f03e1bcc225195e4/results/gpu-native-2026-12-13/63123015/large.sha256)
+is `00d7d739840cef5a665e1c14c430f6ccf2aa141b2bf1512cb30ef5a6c9eae26f`.

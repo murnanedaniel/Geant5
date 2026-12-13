@@ -8,6 +8,12 @@ individual failures and 64 unresolved quantities**. Neither
 failure survived the family-wise test. None of the intervals
 was narrow enough to establish 0.1% equivalence.
 
+A [reconstructed precision pilot](gpu_gate_precision.md#precision-after-tracking-and-particle-flow)
+in job 63123015 reduced tracker and calorimeter dispersion.
+Even at zero true shift only 28 quantities projected to
+90% power at the full reference size with host sharing.
+These 32 development events cannot supply a new verdict.
+
 Regional Celeritas led native on [complete golden events](#full-events-from-hepmc)
 in both launch orders. This includes both the DD4hep loop
 and the interval from process launch through exit. The

@@ -207,6 +207,15 @@ groups=[
     ('4fb117d9','matched local output','63122447 63122455'),
     ('18298650','device ancestry marks','63122469 63122477'),
     ('964dc4db','combined setup and branch proof','63122686 63122689'),
+    ('1ff1ac33','shared charged solid cache','63122779'),
+    ('9a2d9d5a','photon lane schedule mutations','63122854'),
+    ('ae59dba4','multiplicity dispatch','63122929 63122931'),
+    ('db54822e','reconstruction pilot source check','63122954'),
+    ('180ec42b','larger A100 refill','63122970'),
+    ('5c94eca7','five-arm reconstruction pilot','63123015'),
+    ('d60cbfc3','energy split with common sampling','63123025'),
+    ('a39acab1','linear branch traversal and audit','63123150 63123155'),
+    ('f8da9963','offline plugin preflight','63123193'),
 ]
 
 def run(*args):

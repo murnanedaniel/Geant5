@@ -5422,3 +5422,21 @@ combined shadow. I expect the offline check to agree and
 the strict rebuild to have zero matches. Retain the original
 in-process guard. Even a byte match that is not an actual
 instruction excludes a module from the trial.
+
+## Profile feedback result
+
+[Job 63121722](https://github.com/murnanedaniel/Geant5/blob/39d27f520e9588a8c804a053f03e1bcc225195e4/results/gpu-native-2026-12-13/whole.csv)
+used the same 512 golden events and four cards for all
+arms. Each audit verified complete native output against
+job 63117887. Times are node milliseconds per event.
+
+| Host module | Audit | Native loop | Regional Celeritas loop | Native through exit | Regional through exit |
+| :--- | :--- | ---: | ---: | ---: | ---: |
+| Release | 63121724 | 106.92 | 97.60 | 217.89 | 194.46 |
+| Profile feedback | 63121725 | 103.77 | 98.78 | 213.19 | 196.29 |
+| Feedback and early service | 63121726 | 107.06 | 100.56 | 208.78 | 200.59 |
+
+The trained module reduced loop time by about 2.9%, less
+than I predicted. Early service setup gave the shortest
+native outer clock. Neither approach overtook regional
+Celeritas. The training sample was part of the timing sample.
