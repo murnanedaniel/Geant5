@@ -4633,3 +4633,11 @@ compiled samplers. I expect both grids to exceed 11 ms/event.
 Also measure the isolated charged launch bound and energy
 transition builds, each against its internal control. An
 incomplete or differing program has no score.
+
+Job 63119906 created the two regions on the master before
+sensitive detector setup. The 96 ECal and 72 HCal plates
+passed the normal run-start checks. All 37 collections
+matched in every original CPU pilot event. Use this private
+Geant5 plugin only for the regional Celeritas arm and
+record its own digest in addition to the standard stack
+manifest. Retain the original Celeritas and native libraries.

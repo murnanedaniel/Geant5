@@ -27,6 +27,13 @@ for rank in range(4):
     begins.append(bench['first_begin_monotonic_s'])
     ends.append(bench['last_end_monotonic_s'])
     cpu.append(bench['event_loop_process_cpu_s'])
+    if engine == 'external' and (root / 'scope').read_text().strip() == 'early':
+        assert 'G5_PLATES_READY thread=-1 counts=96,72' in log
+        assert 'Region NOT found in store' not in log
+        opts = (w / 'engine-options.txt').read_text().splitlines()
+        regions = [opts[j+1] for j, x in enumerate(opts) if x == '--celer-region']
+        assert regions == ['ECalBarrelRegion', 'ECalEndcapRegion', 'HCalBarrelRegion',
+                           'HCalEndcapRegion', 'G5AbsorberECal', 'G5AbsorberHCal']
     if engine == 'native':
         assert log.count('G5_ASYNC_SERVICE enabled=1') == 1
         startup = (root / 'startup').read_text().strip()

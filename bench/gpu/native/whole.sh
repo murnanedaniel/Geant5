@@ -21,7 +21,12 @@ target=${6:-shared}
 [[ $target == shared || $target == local ]]
 echo "$target" > "$O/target"
 scope=${7:-default}
-[[ $scope == default || $scope == calorimeters ]]
+[[ $scope == default || $scope == calorimeters || $scope == early ]]
+if [[ $scope == early ]]; then
+  plates=$A/p3-plates-63119906
+  sha256sum -c "$plates/checked.sha256"
+  cp "$plates/checked.sha256" "$O/early.sha256"
+fi
 echo "$scope" > "$O/scope"
 policy=${8:-fixed}
 [[ $policy == fixed || $policy == direct || $policy == recover || $policy == sooner ]]
@@ -104,7 +109,11 @@ for engine in "${engines[@]}"; do
         export G5_RUN_ENV="CUDA_VISIBLE_DEVICES=$i CUDA_CACHE_PATH=$O/cache G5_CELER_GDML=0 G5_CELER_LATE_LIMIT=25.5 CELER_LOG=info CELER_LOG_LOCAL=warning"
         flags=(--celeritas --celer-max-tracks 262144 --celer-init-capacity 4194304
                --celer-field-map "$W/wp5/cache/odd_solenoid_rz.covfie")
-        if [[ $scope == calorimeters ]]; then
+        if [[ $scope == early ]]; then
+          export G5_PLUGIN_PATH=${G5_PLUGIN_PATH%:$original}:$plates/lib
+          export G5_RUN_ENV="$G5_RUN_ENV G5_EARLY_PLATES=1"
+        fi
+        if [[ $scope == calorimeters || $scope == early ]]; then
           for region in ECalBarrelRegion ECalEndcapRegion HCalBarrelRegion HCalEndcapRegion G5AbsorberECal G5AbsorberHCal; do
             flags+=(--celer-region "$region")
           done
