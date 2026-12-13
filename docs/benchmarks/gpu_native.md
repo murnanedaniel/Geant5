@@ -592,3 +592,15 @@ then increase the number of steps taken in the charged tail. I expect
 a saving of at least 5% in device time. Measure stage times again on
 the complete resident bank. I expect work on charged tracks to exceed
 half the device time.
+
+### Grouping by energy
+
+In the same one-step configuration group the photon queue by the
+exponent of the kinetic energy, material and direction along the
+stack. Separately refine the charged groups, and combine the two.
+Only the schedule uses these groups. I expect the photon grouping
+to reduce divergence between short and long flights, with at least
+a 5% reduction in total device time. Also try grouping just by
+energy. Retain a variant only if every track end, hand-back and
+contribution agrees with the control in the same binary. Use the
+first measured pass of the diagnostic graph for stage attribution.
