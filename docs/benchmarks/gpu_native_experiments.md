@@ -1878,3 +1878,21 @@ five passes over the 128 distinct inputs and use the same keyed
 checks, latency bound and five measured repetitions. My estimate
 is 10 to 13 ms per event for the five-pass rate on four cards.
 This would still miss the target.
+
+Job 63108759 linked Geant4 11.3.2 and tested the CPU build of the
+candidate on the same random draws. The calls used the incident
+energy and direction of every recorded Compton and pair interaction.
+There were no differences in draw count. Compton stopping decisions
+matched, and the maximum scattered energy difference divided by the
+incident energy was 3.58e-16.
+
+| Job 63108759 | Vectors | Mean maximum component error per vector | Maximum error |
+| :--- | ---: | ---: | ---: |
+| Scattered photons | 5,923,413 | 7.20e-18 | 2.71e-13 |
+| Pair daughters | 865,124 | 8.83e-11 | 5.10e-8 |
+
+For the 432,562 pair interactions I used the same daughter energies in
+both implementations. The rounded mixture coefficient in the
+G4HepEm angular sampler permits finite differences. These tests do
+not measure how accurately the energy is shared between the two
+particles.

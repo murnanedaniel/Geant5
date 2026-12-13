@@ -69,6 +69,7 @@ groups=[
     ('62d9022c','dense charged kernel','63108432'),
     ('693802e8','lossless encoding','63108503'),
     ('34fda69e','full concurrency distinct events','63108548 63108557'),
+    ('a6a135ce','conditional Compton and pair directions','63108759'),
 ]
 
 def run(*args):
