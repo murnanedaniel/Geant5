@@ -14,6 +14,9 @@ source bench/jobs/env_perlmutter.sh
 unset G5_PLUGIN_PATH G5_PRELOAD G5_STEERING_ARGS G5_RUN_ENV G5_G4_PREFIX G5_DD4HEP_PREFIX G5_RUN_ARGS
 export G5_WORK=$W G5_SCRATCH=$O G5_NO_G4DATA=1 G5_EXTRA_MOUNTS="$src:$T"
 order=$1 threads=$2 per=$3
+startup=${5:-normal}
+[[ $startup == normal || $startup == overlap ]]
+echo "$startup" > "$O/startup"
 [[ $per == 128 || $per == 256 ]]
 case "$order" in
   stock) engines=(stock); [[ $threads == 32 || $threads == 42 || $threads == 64 ]] ;;
@@ -65,7 +68,11 @@ for engine in "${engines[@]}"; do
         flags=(--celeritas --celer-max-tracks 262144 --celer-init-capacity 4194304
                --celer-field-map "$W/wp5/cache/odd_solenoid_rz.covfie")
       fi
-      inimage python3 "$G5_REPO_DIR/stack/ddsim_golden.py" --input "$src/$run.hepmc" --output "$PWD/edm4hep.root" \
+      driver=("$G5_REPO_DIR/stack/ddsim_golden.py")
+      if [[ $engine == native && $startup == overlap ]]; then
+        driver=("$N/start_service.py" "${driver[@]}")
+      fi
+      inimage python3 "${driver[@]}" --input "$src/$run.hepmc" --output "$PWD/edm4hep.root" \
         --bench-json "$PWD/bench.json" --events "$per" --threads "$threads" --seed "$run" --ui /run/eventModulo~1 \
         --late-limit 25.5 --late-finish hit --readout-window 25 \
         --em-settings deep_eb=0.3,deep_ee=0.3,deep_hb=0.3,deep_he=0.3 "${flags[@]}"

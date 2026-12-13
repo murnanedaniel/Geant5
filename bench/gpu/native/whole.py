@@ -27,6 +27,12 @@ for rank in range(4):
     cpu.append(bench['event_loop_process_cpu_s'])
     if engine == 'native':
         assert log.count('G5_ASYNC_SERVICE enabled=1') == 1
+        startup = (root / 'startup').read_text().strip()
+        marks = re.findall(r'G5_SERVICE_START begin=([0-9.]+) ready=([0-9.]+)', log)
+        assert len(marks) == int(startup == 'overlap')
+        if marks:
+            begin, ready = map(float, marks[0])
+            assert begin < ready <= begins[-1]
         assert log.count('G5_RESUME_TRUTH recovered=') == per
         assert not re.search(r'G5_RESUME_TRUTH .*pending=[1-9]', log)
         buses = re.findall(r'G5_NATIVE_DEVICE pci=(\d+)', log)

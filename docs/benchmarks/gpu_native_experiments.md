@@ -4050,3 +4050,20 @@ the library despite the contraction flag. Keep that guard
 unaltered. Disable both FMA instruction sets in the compiler
 target as well as floating-point contraction. Require the
 same guard, output checks and forecast for the retry.
+
+## Overlap device and DD4hep setup
+
+The native arm of job 63117887 took 106.90 ms per complete
+event inside the loop but 221.78 ms including launch and exit.
+Load the exact same library in the same Python process and
+start the GPU service in one helper thread while the main
+thread loads the steering and initializes Geant4. The production
+worker still opens the same shared service and waits for its
+initialization guard. Reject a missing or late readiness marker.
+
+Use the same 512 events and repeat both engine orders. I predict
+the launch-through-exit clock falls by 10 to 25 ms/event, with
+the event loop within 5% of the ordinary reader. Compare every
+native collection and raw deposit against the ordinary process
+before accepting any change. Include the entire helper lifetime
+in the outer clock.

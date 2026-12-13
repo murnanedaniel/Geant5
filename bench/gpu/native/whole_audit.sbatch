@@ -20,6 +20,12 @@ export G5_SCRATCH=$O G5_NO_G4DATA=1 G5_EXTRA_MOUNTS="$A" PYTHONDONTWRITEBYTECODE
 source bench/jobs/node_setup.sh
 export G5_G4DATA=$G5_WORK/cache/g4data
 cmp "$root/common.sha256" "$A/p3-whole-$2/common.sha256"
+extra=()
+if [[ -n ${3:-} ]]; then
+  original=$A/p3-whole-$3
+  extra=("$original")
+  cmp "$root/common.sha256" "$original/common.sha256"
+fi
 mapfile -t engines < "$root/order"
 pids=()
 for engine in "${engines[@]}"; do
@@ -28,7 +34,15 @@ for engine in "${engines[@]}"; do
     mkdir -p "$worker"
     ln -s "$root/$engine/w00$rank/edm4hep.root" "$worker/edm4hep.root"
     ln -s "$root/$engine/w$rank.log" "$worker/log.txt"
-    inimage python3 -B bench/gpu/native/whole_audit.py "$root" "$O" "$rank" "$engine" "$A/p3-cpureplay-63112873" > "$worker/read.log" 2>&1 &
+    if [[ $engine == native && ${#extra[@]} != 0 ]]; then
+      (
+        for file in "$root/$engine/w00$rank"/contributions-*.bin; do
+          cmp "$file" "$original/$engine/w00$rank/${file##*/}" || exit 1
+        done
+      ) &
+      pids+=($!)
+    fi
+    inimage python3 -B bench/gpu/native/whole_audit.py "$root" "$O" "$rank" "$engine" "$A/p3-cpureplay-63112873" "${extra[@]}" > "$worker/read.log" 2>&1 &
     pids+=($!)
   done
 done

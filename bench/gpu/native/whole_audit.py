@@ -14,7 +14,7 @@ from production_check import check
 from collections import Counter
 
 
-def audit(root, stage, rank, engine, reference):
+def audit(root, stage, rank, engine, reference, previous=None):
     worker = stage / engine / f'w00{rank}'
     folder = root / engine / f'w00{rank}'
     clock = json.loads((root / engine / 'times.json').read_text())
@@ -44,10 +44,19 @@ def audit(root, stage, rank, engine, reference):
         hits = read(folder, bank=dict(events=per, seed=run, log=root / engine / f'w{rank}.log'))
         assert not any(v for k, v in hits.items() if k not in ('contributions', 'events'))
         result['matched'] = hits['contributions']
+        if previous is not None:
+            prior = previous / engine / f'w00{rank}'
+            assert (root / 'device.sha256').read_bytes() == (previous / 'device.sha256').read_bytes()
+            stock = fingerprint(prior / 'edm4hep.root')
+            test = fingerprint(path)
+            assert len(stock['collections']) == 37 and test['events'] == stock['events']
+            assert len(stock['events']) == per and stock['duplicate_entries'] == 0
+            result['native_identical'] = per
     (worker / 'audit.json').write_text(json.dumps(result, indent=2)+'\n')
     if failures or result.get('different'):
         raise ValueError(result)
 
 
 if __name__ == '__main__':
-    audit(Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3]), sys.argv[4], Path(sys.argv[5]))
+    audit(Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3]), sys.argv[4], Path(sys.argv[5]),
+          Path(sys.argv[6]) if len(sys.argv) > 6 else None)
