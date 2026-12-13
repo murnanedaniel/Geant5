@@ -3629,10 +3629,10 @@ population jobs use the private launcher.
 In job 63113544 the asynchronous worker averaged 4.20 seconds
 per event including 0.47 seconds in the device exchange. Sixteen
 workers per GPU occupy one hardware thread per physical core
-on average. Test 24, then 32 active workers per card on the 512
-different events of job 63113690. I predict 24 reduces the
-matched native clock by up to 10% against job 63113872 and
-32 is slower due to memory contention. Compare to Celeritas
+on average. Use the 512 distinct events of job 63113690.
+Test 24, then 32 active workers per card. I predict the first
+setting reduces the matched native clock by up to 10% against
+job 63113872. I expect 32 to be slower due to memory contention. Compare to Celeritas
 at each concurrency with the same layout. Reject any configuration
 that fails to use every configured worker. Require identity
 of saved native output and raw contributions with the 16-worker
@@ -3682,9 +3682,14 @@ distinguish regression fitness from a physics verdict.
 | 735 | 136.92 |
 
 Cross the three fastest eligible programs and apply the recorded
-schedule mutations. Evaluate 775, 679, 815, 655, 805 and 806
-against 0 using the same transport build 63113288, work and output
-checks. I predict an asynchronous candidate will lead, between
+schedule mutations. Use transport build
+63113288, the same work and the same output checks.
+
+| Control | Crosses | Mutations |
+| :--- | :--- | :--- |
+| 0 | 775, 679 | 815, 655, 805, 806 |
+
+I predict an asynchronous candidate will lead, between
 115 and 128 ms per event. A smaller observed clock on a different
 node alone cannot establish an improvement.
 
@@ -3760,8 +3765,20 @@ checks in both. Any mismatch disqualifies that change.
 Job 63113775 checked 29,574 nodes per worker with the original
 path comparison enabled. Job 63114365 recovered the completed
 control after the launcher failure and checked all variants.
-The control took 143.25 ms/event, the physical path reader
-132.49, the addition of dense IDs and flat child storage
-132.04 and the combined interior path 130.99. Celeritas
-took 84.89 in this allocation. The comparison and recheck
+The following clocks are per event.
+
+| Job 63113775 | ms |
+| :--- | ---: |
+| Control | 143.25 |
+| Physical path reader | 132.49 |
+| Adding dense IDs and flat child storage | 132.04 |
+| Adding the interior path | 130.99 |
+| Celeritas | 84.89 |
+
+The comparison and recheck
 of the interrupted streaming case both matched.
+
+CPU build 63114793 omitted a shared random number header from
+the sealed source tree. Rebuild both services including this
+header and the shared physics table declaration. This build
+failure produced no measurement.

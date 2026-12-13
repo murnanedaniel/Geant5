@@ -85,8 +85,8 @@ decision and retain the original verdict.
 Job 63112873 ran the stock CPU simulation and reconstructed two
 permutations of the same saved events. Both permutations preserved
 all 37 collections event by event. The comparison used the first 256
-generator events in each of runs 1032, 1034, 1036 and 1038 from the
-official drop reference. The comparison key includes the generator
+generator events in each even run from 1032 through 1038 in
+the official drop reference. The comparison key includes the generator
 file hash prefix, run and generator position.
 
 | Job 63112873, out of 1,024 | Generator order | Restored positions where possible |
@@ -141,8 +141,8 @@ Under `Geant5_work/gpu/astra/` the retained large files from
 
 ## Locating tracker variance by generator particle
 
-Use only the existing files of jobs 63112873 and 63109497,
-ordered and checked by jobs 63114333 and 63109500 respectively.
+Use only the existing files of jobs 63112873 and 63109497.
+Verify the manifests from jobs 63114333 and 63109500.
 Match stable particles by species and initial momentum at
 EDM4hep precision. Treat collisions as ambiguous. Compare
 the ordered tracker hits of each unique match and decompose
