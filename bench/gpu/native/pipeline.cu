@@ -235,7 +235,13 @@ inline void group(Cards& cards,int width,int first,int score,int overlap) {
     for (int i=0;i<width;++i) cards[i]->issue(j,first+i,score,overlap);
 #endif
 #ifdef G5_SUBMIT
-    if (overlap && j) for (int i=0;i<width;++i) cards[i]->transfer(j-1);
+    if (overlap && j) for (int i=0;i<width;++i) {
+#ifdef G5_PHASED
+      cards[i]->select();
+      check(cudaStreamWaitEvent(cards[i]->dma,cards[i]->transfers[j]->time.e[1],0));
+#endif
+      cards[i]->transfer(j-1);
+    }
 #endif
     for (int i=0;i<width;++i) cards[i]->scoreBank(j);
     for (int i=0;i<width;++i) {

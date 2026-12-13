@@ -1579,3 +1579,16 @@ and event assignments. I expect the new daughter to be on a
 surface with no material step completed. If this happens, require
 Geant4 to transport that case at birth instead of applying a
 sequence in the wrong volume.
+
+### Preventing copies in opposite directions from competing
+
+Job 63107708 recorded overlapping banks in the first executable,
+yet in measured repeat zero on rank zero the upload duration
+increased from about 11 ms to over 100 ms on the middle banks.
+Test a dependency from the previous output stream to the event
+after the new upload. This permits the previous download to run
+during the next compute interval instead of the next upload.
+I predict less than 20 ms upload time and less than 9.3 ms per
+event through host delivery on the small output format. Repeat
+with full birth records and the disjoint input. Keep the complete
+timing interval and all preflight checks.
