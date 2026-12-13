@@ -5088,3 +5088,14 @@ per setting. Compare every native arm against job 63119977,
 including the raw files. For the four launch settings compare
 the external collections as well. Report any missing arm
 separately. No speed claim depends on audit runtime.
+
+### Apply profile checks only to trained objects
+
+Job 63120990 collected profiles on the planned development
+prefix. Job 63120993 reproduced the 37 collection fingerprints
+and the raw files on all four ranks. CMake then failed its
+pthreads probe. That probe had no profile and inherited the
+option that rejects missing profiles. Retry with the same
+sources and strict flags on the trained plugin target.
+Keep the source, coverage, input and output checks unchanged.
+No trained plugin has been timed yet.

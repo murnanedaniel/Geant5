@@ -103,6 +103,18 @@ def freeze(job):
     if git('status', '--porcelain', '--', *FILES):
         raise ValueError('commit the source before freezing')
     files = archive(commit)
+    if job == 'pgo.sbatch':
+        # Keep the exact source, headers and plugin transform that produced
+        # the counters, independent of later reader development.
+        generator = 'd33d740a946cf3bebe042a7c56a6744bcba9d50c'
+        git('merge-base', '--is-ancestor', generator, commit)
+        old = archive(generator)
+        def compiled(name):
+            return (name.startswith('pkg/gpu/') and
+                    (Path(name).suffix in {'.hh', '.h', '.inc', '.cuh', '.cpp'} or
+                     name == 'pkg/gpu/shower/live_patch.py'))
+        files = {k: v for k, v in files.items() if not compiled(k)}
+        files.update({k: v for k, v in old.items() if compiled(k)})
     if job in ('draws.sbatch', 'coupled.sbatch', 'draw_probe.sbatch'):
         steering = 'stack/ddsim_golden.py'
         data, mode = files[steering]

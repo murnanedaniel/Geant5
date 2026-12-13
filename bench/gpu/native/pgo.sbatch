@@ -69,9 +69,14 @@ else
   inimage gcov-tool merge "$stage/first" "$stage/second" -o "$stage/profiles"
   cp -r "$stage/profiles/." "$stage/build/"
   options="-fprofile-use -fprofile-correction -Werror=missing-profile -Werror=coverage-mismatch"
+  # CMake probes for pthreads have no execution profiles. Apply the
+  # strict profile options only to the object files that produced them.
+  printf '\ntarget_compile_options(Geant5Bench PRIVATE %s)\n' "$options" >> "$stage/src/CMakeLists.txt"
+  sha256sum "$stage/src/CMakeLists.txt" > "$O/target.sha256"
   link="-fprofile-use"
 fi
 echo "$options" > "$O/mode"
+if [[ $# != 0 ]]; then options=""; fi
 inimage cmake -G Ninja -S "$stage/src" -B "$stage/build" -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_CXX_FLAGS="$flags $options" -DCMAKE_SHARED_LINKER_FLAGS="$link" -DCMAKE_MODULE_LINKER_FLAGS="$link" > "$O/build.log" 2>&1
 inimage cmake --build "$stage/build" -j 24 >> "$O/build.log" 2>&1
