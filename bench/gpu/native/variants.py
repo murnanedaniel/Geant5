@@ -48,6 +48,7 @@ def read_variant(folder,out):
         audit['roots']=sum(int(l[3]) for l in checks)
         assert audit['roots']==5181324
         times,=[l.split() for l in lines if l.startswith('raw_grouping_ms ')]
+        audit['assignment_ms']=float(times[1])
         audit['packing_ms']=float(times[3])
     return audit,observed
 

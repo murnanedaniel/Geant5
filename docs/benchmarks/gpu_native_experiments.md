@@ -2323,7 +2323,8 @@ produced the same total hit count.
 | Transport on the busiest card (ms/event over five passes) | 9.81 | 9.30 |
 
 The raw input loader checked all 5,181,324 roots before timing.
-Grouping those records took 43.99 ms outside the clock. In the
+Assignment took 23.99 ms, included in 43.99 ms of input preparation
+outside the clock. In the
 larger resident run, transport alone nearly used the allowance.
 
 Combine the larger banks, lossless encoding and host verification
