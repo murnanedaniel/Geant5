@@ -1203,8 +1203,8 @@ counters and verify the event and track keys.
 
 I predict 5,181,324 roots from the two CPU records. The larger
 sample should cost more per event. The charged count in job
-63087865 averaged 2.57 million, compared with 2.04 million in
-job 63085096. I expect over 9.3 ms per event for the combined
+63087865 averaged 2.57 million per event. Job 63085096 averaged
+2.04 million. I expect over 9.3 ms per event for the combined
 sample even before Geant4 handles returns. Measure one full pass
 over 128 different generator events, warm up once, and repeat five
 times on the same inputs. Report the actual node interval, maximum
@@ -1423,7 +1423,8 @@ counts are neither steps nor the host's urgent stack.
 | Recorded secondaries | 1,335,752 | 823,413 | −38.356 | 0.788 |
 | Secondaries before the electron drop | 1,335,752 | 1,341,995 | +0.467 | 1.113 |
 
-Only 24 of 38 comparisons were within 20% in job 63107353.
+Job 63107353 failed the workload test. Only 24 of 38 comparisons
+were within 20%.
 All ten live-stack checkpoints failed. So did the photon callback
 count, transportation share, photon draws per callback and recorded
 secondary count. Combining a flight across several planes reduces
@@ -1681,3 +1682,32 @@ four host threads per GPU. Both read the same Geant4 particles
 from the bank. The output multiplicities differ, so these are
 times for different coverage of physics and truth. The comparison
 does not imply equivalent output or equal work.
+
+## Results with opposite copy directions separated
+
+In job 63107919 I let each input transfer finish before the prior
+output used the copy stream. The two slots agreed with the
+reference. There were 36 preflight comparisons in each repeated
+bank executable and 72 in the distinct-event executable.
+
+| Four A100s, median ms/event | Original order, job 63107504 or 63107511 | Early submission, job 63107708 | Delay download, job 63107919 |
+| :--- | ---: | ---: | ---: |
+| Repeated input, end states and hits | 10.19 | 10.03 | 8.83 |
+| Repeated input, including birth records | 11.51 | 10.08 | 9.06 |
+| Distinct input, including birth records | 18.63 | 16.41 | 15.13 |
+
+For the first format job 63107708 increased the median intermediate
+upload time to 106.62 ms. Job 63107919 brought it down to 13.25 ms,
+with 121.59 ms of overlap between adjacent banks. These intervals
+come from events on the same card and describe one bank transition.
+They are not wall times per event. The four-card wall times above
+include the final download. The repeated and distinct inputs differ
+in both batch size and event mix. No row includes resolving a return
+request in Geant4.
+
+Job 63108188 verified the two sets of written counts for job 63107968
+from the saved files. It also matched 26,176,623 native contributions
+by cell, energy and time. The bank check uses host scores from GPU
+step records. The full development comparison in job 63107353 checked
+device scores directly. The checksum file `63108188/large.sha256`
+has SHA256 `930f5eeef4bd8c0e2486d72432fa3b8a971463b0db0a6c195c3353557b1b5ffe`.

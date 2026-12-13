@@ -1,0 +1,31 @@
+{
+  "sequential": {
+    "median_ms": 18.6577980781,
+    "min_ms": 18.6445695547,
+    "max_ms": 18.6620902656,
+    "median_bank_ms": 591.6144999999999,
+    "max_bank_ms": 657.664
+  },
+  "overlap": {
+    "median_ms": 15.1324561953,
+    "min_ms": 15.1144882187,
+    "max_ms": 15.1379320781,
+    "median_bank_ms": 602.2049999999999,
+    "max_bank_ms": 663.832
+  },
+  "without_hits": {
+    "median_ms": 14.8144521406,
+    "min_ms": 14.7935318281,
+    "max_ms": 14.8334852969,
+    "median_bank_ms": 581.268,
+    "max_bank_ms": 641.999
+  },
+  "counts": {
+    "charged": 297785252,
+    "photons": 101329623,
+    "ends": 90861884,
+    "returns": 2223547,
+    "records": 25163807,
+    "cells": 2976590
+  }
+}

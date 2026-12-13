@@ -55,6 +55,15 @@ groups=[
     ('7f97db42','corrected model matched engines and transfer controls','63107364 63107369 63107372 63107377 63107414 63107416 63107445'),
     ('0be6916d','distinct event pipeline','63107419'),
     ('d205f4f2','alternate output routing','63107504 63107511'),
+    ('c831c48d','larger paired engine comparison','63107609'),
+    ('4a1bce54','early submissions','63107708'),
+    ('ff85244e','parallel event integrity','63107759 63107770'),
+    ('788e84cb','daughter on a boundary','63107896'),
+    ('aabd0b55','phased transfers','63107919'),
+    ('7e5289ae','outward hand-back','63107968 63107979 63107983'),
+    ('db221f3b','full production gate in parallel','63108005 63108010'),
+    ('4e938467','balanced groups','63108094'),
+    ('0475a67a','full bank file counts','63108188'),
 ]
 
 def run(*args):

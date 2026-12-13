@@ -2,14 +2,15 @@
 
 ## Decision
 
-The corrected engine misses the 9.3 ms target. On 128 distinct
-golden ttbar PU0 events, job 63107511 took **18.62 ms per event**
+The full cost is above the 9.3 ms target. On 128 distinct
+golden ttbar PU0 events, job 63107919 took **15.13 ms per event**
 on four A100s through delivery to host memory. It includes
 secondary kinematics, ancestry, hit contributions and returns.
 Geant4 processing of those returns is still outstanding.
 
-Celeritas was faster at both matched worker counts on the
-[repeated bank](#event-output-and-celeritas). The first native
+On the same events through DD4hep, native took **314.78 ms**
+and Celeritas **147.47 ms** per event in job 63107968. Their
+[outputs differ](#event-output-and-celeritas). The first native
 candidate failed the independent gate in job 63104136. After
 the [angular correction](#checks-against-geant4-steps), the
 new version still needs its own gate result. No configuration
@@ -21,7 +22,7 @@ qualifies for production.
 | Geometry and returns | Real ODD placement tree. Exits, re-entries, recoil and nuclear requests are explicit. | 63107348 |
 | Output | All 28,196,743 device contributions in the development sample matched the saved output. | 63107353 |
 | Physics | No pass in the first independent test. | 63104136 |
-| Cost | Above the allowance on distinct events before resolving returns. | 63107511 |
+| Cost | Above the allowance on distinct events before resolving returns. | 63107919 |
 
 The [experiment log](gpu_native_experiments.md) contains predictions,
 controls, and the complete [workload comparison](gpu_native_experiments.md#direct-hit-and-workload-results).
@@ -32,19 +33,22 @@ also include the [physics gate](physics_gate.md).
 
 | Work included, four A100s | Job | ms/event |
 | :--- | ---: | ---: |
-| Repeated bank, hits, track ends and returns | 63107445 | 10.12 |
-| Repeated bank, also births and final directions | 63107504 | 11.51 |
-| Distinct events, all records, four groups per GPU | 63107511 | 18.62 |
-| Distinct events with scoring off | 63107511 | 18.06 |
+| Repeated bank, hits, track ends and returns | 63107919 | 8.83 |
+| Repeated bank, also births and final directions | 63107919 | 9.06 |
+| Distinct events, all records, four groups per GPU | 63107919 | 15.13 |
+| Distinct events with scoring off | 63107919 | 14.81 |
 
 The clock starts before uploading the first packet and ends when
-the last record reaches the host. The first two measurements
-use separate random streams for replicas of 16 generator events.
-The last two use 128 different events and smaller banks. See
-[scaling and latency](gpu_native_experiments.md#corrected-transfer-and-genealogy-results).
-In job 63107511 the graph produced 2,223,547 returns. Track
-continuation beyond the calorimeters requires host work after
-the end of the measured interval.
+the last record reaches the host. Each GPU computed a new bank while
+copying out the preceding bank. Delaying the download until after
+the new upload prevented contention between the transfers.
+
+The first two measurements use separate random streams for replicas
+of 16 generator events. The last two use 128 different events and
+smaller banks. See [transfer scheduling](gpu_native_experiments.md#results-with-opposite-copy-directions-separated).
+In job 63107919 the graph produced 2,223,547 returns on the larger
+sample. Track continuation beyond the calorimeters requires host
+work after the end of the measured interval.
 
 ## Which work is on the GPU
 
@@ -147,6 +151,25 @@ The compact route omits only playback of subthreshold daughters
 that finished on the GPU with no sensitive response, daughter,
 late step or return request. They still go through stacking.
 
+### Distinct event set
+
+Job 63107968 ran both engines on the 128-event bank of job 63107126,
+with four CPU threads per card. Job 63108188 checked the files.
+
+| Job 63107968 | ms/event | Stored particles | Calorimeter cells |
+| :--- | ---: | ---: | ---: |
+| Native | 314.78 | 503,386 | 3,203,878 |
+| Celeritas | 147.47 | 98,865 | 3,079,661 |
+
+The input particles were the same. The different saved output
+shows why this is a comparison of throughput only. The
+[larger bank test](gpu_native_experiments.md#result-of-the-surface-correction)
+also exposed an outward photon born at the inner calorimeter
+surface. The updated reader checks its zero-length exit and
+continues the Geant4 track from the world volume.
+
+### Repeated event set
+
 | Job 63107414, full bank loop on four A100s | Native, shared workspaces (ms/event) | Celeritas (ms/event) |
 | :--- | ---: | ---: |
 | Four CPU workers per GPU | 260.24 | 98.52 |
@@ -177,8 +200,7 @@ Job 63106912 replayed the original charged boundary sample using
 prior states only. The bremsstrahlung bound correction reduced
 the path shift from +0.171% to within 0.000001% of zero. The
 two-standard-error half-width was 0.0234%. All 987,090 moving
-zero steps were accounted for. The [full check](gpu_native_experiments.md#near-boundary-result-with-no-future-information)
-separates committed steps from host requests.
+zero steps were accounted for. I report [committed steps and host requests](gpu_native_experiments.md#near-boundary-result-with-no-future-information) separately.
 
 Job 63102402 included tungsten electrons from 1 to 10 MeV. The first
 draw gave a +0.0938% change in the mean true path.
