@@ -3,13 +3,27 @@
 WP5, December 2026. [Step B requirements](gpu_step_ceiling.md#b-complete-showers)
 and the [charged replay](gpu_exact_step.md).
 
+## Step B decision
+
+The hybrid does not qualify for a speed band. In the full warm test the
+kernels alone took 765.6 ms per event at ideal four-way balance in job
+63093249. The allowance is 9.3 ms. The following results use the original
+workload rules and the paired downstream test.
+
+| Requirement | Finding | Evidence |
+| :--- | :--- | :--- |
+| Workload | Failed at all ten live-track checkpoints | [Job 63093216](#step-b-workload) |
+| Geometry and hand-back | Placed ODD geometry, returns to Geant4, no unmatched launches or visits | [Jobs 63093213 and 63093216](#accounting-for-the-hand-backs) |
+| Output | Per-event deposits, window, cell sums and particle links checked | [Job 63094820](#independent-production-sample) |
+| Physics | Equivalence was not established | [Both paired tests](#downstream-comparison) |
+| Rate | Exceeded budget even in the fully packed controls | [Job 63094594](#the-gap-between-charged-replay-and-showers) |
+
 ## Decision on phase 2b
 
-Phase 2b stops here. In job 63093216 the hybrid missed the live-track
-requirement at every checkpoint. This alone rules out a rate band. An optimization
-based on matching this version bit for bit would preserve its behavior without
-establishing agreement with Geant4. I ran no search and selected no variants.
-There is no phase 2b speed claim.
+Stop before experimental optimization. A search that matched the candidate
+bit for bit would preserve a workload that already failed. I ran no search
+and selected no variants. The packing measurements below diagnose cost on
+fixed inputs and make no change to event transport.
 
 ## The gap between charged replay and showers
 
