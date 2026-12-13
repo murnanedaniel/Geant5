@@ -184,3 +184,30 @@ implementation to exceed the original 14 ms device prediction due to
 the tail of the queue. Report the longest partition separately. Compare
 the four partition times against the same bank in Celeritas. Keep the
 return processing and the downstream test separate until integrated.
+
+### Interface and validation prediction
+
+Job 63102599 checked the initialized Geant4 atomic process. Fluorescence
+was off in every calorimeter couple. The graph adds the vacancy energy
+to the deposit there and keeps a hand-back for active materials.
+
+Celeritas job 63102862 verified all 3,459,180 staged roots against job
+63101747. Its four-process event loop cost 134.60 ms per event including
+startup of the first group. The mean warm cycles would take 98.69 ms per
+event at perfect balance across the 16 threads. That is an estimate,
+since the threads did not synchronize between event groups.
+
+Test the device loop with DD4hep next. Preserve the generator and particle
+handlers. Return transport records in one transfer per bank and let Geant4
+supply the track numbers, hit owners and nuclear final states. Transfer
+the actual cached rates and Urban history at entry. This first integration
+check favors complete records over bandwidth. I expect the time in host
+callbacks to exceed 500 ms per event. Require the same window and contribution
+checks as in phase 2. Use only development events for debugging.
+
+For the independent screen of this algorithm take the first 32 events of
+each even production run from 1008 through 1014. Pair with the unchanged
+reference of job 63015064. The decision rule requires every quantity to
+pass. I expect insufficient power to establish equivalence on this sample.
+Any further test after a change prompted by those events must use a new
+sample. Keep the same field, cuts and settings as the official CPU production.
