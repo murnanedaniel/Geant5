@@ -108,14 +108,14 @@ std::vector<Particle> bank(fs::path source,int rank) {
 #endif
   return staged;
 }
-#ifdef G5_WIDE_GROUPS
+#if defined(G5_WIDE_GROUPS) || defined(G5_FILE_STREAM)
 std::atomic<U64> pinnedBytes{0},peakPinnedBytes{0};
 #endif
 template<class T> struct Pinned {
   T* ptr;
   std::size_t size;
   explicit Pinned(std::size_t n):size(n) {
-#ifdef G5_WIDE_GROUPS
+#if defined(G5_WIDE_GROUPS) || defined(G5_FILE_STREAM)
     auto current=pinnedBytes.fetch_add(n*sizeof(T))+n*sizeof(T);
     require(current<=180000000000ull,"pinned storage limit");
     auto peak=peakPinnedBytes.load();
@@ -125,7 +125,7 @@ template<class T> struct Pinned {
   }
   ~Pinned() {
     cudaFreeHost(ptr);
-#ifdef G5_WIDE_GROUPS
+#if defined(G5_WIDE_GROUPS) || defined(G5_FILE_STREAM)
     pinnedBytes.fetch_sub(size*sizeof(T));
 #endif
   }

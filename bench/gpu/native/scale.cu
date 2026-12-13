@@ -29,7 +29,9 @@ struct Runner {
   Pinned<Counters> stats{1};
   Particle* start;
 #ifdef G5_RAW
-#ifdef G5_EXTENDED
+#ifdef G5_FILE_STREAM
+  std::unique_ptr<Pinned<Bank>> raw[50];
+#elif defined(G5_EXTENDED)
   std::unique_ptr<Pinned<Bank>> raw[10];
 #elif defined(G5_FRESH_BANK)
   std::unique_ptr<Pinned<Bank>> raw[8];
@@ -50,7 +52,12 @@ struct Runner {
       original=allocate<Particle>(n);
       bad=allocate<int>(1);
       check(cudaMemsetAsync(bad,0,sizeof(int),stream));
+#ifdef G5_FILE_STREAM
+      require(currentReference==group,"wrong root validation input");
+      check(cudaMemcpyAsync(original,input.ptr,n*sizeof(Particle),cudaMemcpyHostToDevice,stream));
+#else
       check(cudaMemcpyAsync(original,groupsOfEight[group]->ptr,n*sizeof(Particle),cudaMemcpyHostToDevice,stream));
+#endif
     }
     unpack<<<(n+127)/128,128,0,stream>>>(staging,start,n,original,bad);
     if (verify) {
@@ -67,7 +74,11 @@ struct Runner {
   cudaGraphExec_t exec[4];
   ClockSet clock;
   int rank,part,n;
-#ifdef G5_WIDE_GROUPS
+#ifdef G5_FILE_STREAM
+  static constexpr int partitions=50;
+  int currentReference=-1;
+  std::array<int,partitions> lengths{};
+#elif defined(G5_WIDE_GROUPS)
   static constexpr int partitions=8;
 #elif defined(G5_EXTENDED)
   static constexpr int partitions=10;
@@ -82,12 +93,23 @@ struct Runner {
   double incident[partitions]{};
   void stage(int group,const std::vector<Particle>& p) {
     require(!p.empty() && p.size()<=input.size,"bank allocation");
+#ifdef G5_FILE_STREAM
+    auto& size=lengths.at(group);
+    require(!size || size==int(p.size()),"unexpected file length");
+    size=int(p.size());
+    currentReference=group;
+    std::copy(p.begin(),p.end(),input.ptr);
+    incident[group]=0.;
+#else
     auto& current=groupsOfEight[group];
     current=std::make_unique<Pinned<Particle>>(p.size());
     std::copy(p.begin(),p.end(),current->ptr);
+#endif
     for (const auto& x:p) {
 #ifdef G5_GROUPED
-#ifdef G5_EXTENDED
+#ifdef G5_FILE_STREAM
+      require(x.id.event<5120,"invalid production event");
+#elif defined(G5_EXTENDED)
       require(x.id.event<1024,"invalid event");
 #elif defined(G5_FRESH_BANK)
       require(x.id.event<512,"invalid event");
@@ -102,7 +124,12 @@ struct Runner {
   }
 #endif
   const Particle* prepareInput(int group) {
-#ifdef G5_DISTINCT
+#ifdef G5_FILE_STREAM
+    n=lengths.at(group);
+    require(n>0 && size_t(n)<=input.size,"invalid production length");
+    initial=incident[group];
+    return input.ptr;
+#elif defined(G5_DISTINCT)
     n=groupsOfEight[group]->size;
     initial=incident[group];
     return groupsOfEight[group]->ptr;
@@ -211,6 +238,9 @@ struct Runner {
 #ifdef G5_OFFSET
     auto active=d;
 #ifdef G5_TILE
+#ifdef G5_FILE_STREAM
+    if (!mode) require(currentReference==block,"wrong expanded control");
+#endif
     if (!mode) for (auto& q:active.q) q.tile.base=nullptr;
 #endif
     seed<<<(n+127)/128,128,0,stream>>>(active,start,n,eventBase(part));

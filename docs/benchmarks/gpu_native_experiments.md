@@ -5658,3 +5658,21 @@ navigation, group, deposit and ancestry checks on every
 group. I predict a median of 9.23 to 9.45 ms per event
 for five fresh trials after one warmup. Preflight time
 and the transfer clock must be reported separately.
+
+### Full-length memory and schedule
+
+Use 50 groups per card. Split the host work into five
+independent sections of 1,024 events. The grouping thread
+publishes a section only after checking the complete
+assignment. The four GPU workers can then consume its
+events while the host groups the next section. Only one
+final drain is allowed. Validate all 200 groups separately.
+Use 15 bits for the event and collection sort so that
+every key in the extended sample remains distinct.
+
+Limit resident device use to 32 GB per card and pinned
+host allocations to 180 GB in total. Keep one expanded
+reference group per card and regenerate it for each
+untimed verification. The timed path reads only the raw
+records and cannot use the expanded inputs. Keep all
+original host receipt and latency checks.

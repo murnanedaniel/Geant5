@@ -106,7 +106,7 @@ void score(Pipe& gpu,int j) {
       keys<<<blocks,256,0,s>>>(d.hits,n,pass,order,o.keys,d.c);
       auto bytes=o.bytes;
       check(cub::DeviceRadixSort::SortPairs(o.storage,bytes,o.keys,o.keys+maxHits,
-                                            order,tmp,n,0,pass==2 ? (nEvents<=512 ? 11 : 12) : 64,s));
+                                            order,tmp,n,0,pass==2 ? (nEvents<=512 ? 11 : nEvents<=1024 ? 12 : 15) : 64,s));
       std::swap(order,tmp);
     }
     // Both radix key arrays are dead. Reuse them for stable cell selection.
@@ -343,7 +343,11 @@ void install(Pipe& gpu) {
 #ifdef G5_PAIRED_WORDS
 #include "paired_words.inc"
 #endif
+#ifdef G5_FILE_STREAM
+void prepare(Pipe& gpu,const FreshBank& bank,const FreshPlan& plan) {
+#else
 void prepare(Pipe& gpu) {
+#endif
   gpu.select();
 #ifdef G5_CHARGE_PACK
   unsigned inspect=1;
@@ -363,6 +367,9 @@ void prepare(Pipe& gpu) {
     gpu.out.table=gpu.buffer[0].cells;
 #ifdef G5_PAIRED_WORDS
     selectWords(0);
+#endif
+#ifdef G5_FILE_STREAM
+    gpu.stage(part,bank.expand(plan.lists[4*part+gpu.rank]));
 #endif
     gpu.launch(part,0);
     gpu.deliver();

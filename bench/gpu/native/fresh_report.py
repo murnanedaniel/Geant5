@@ -43,13 +43,30 @@ def report(root):
     assert int((root / 'exit_code').read_text()) == 0
     assignment = table(root, 'assignment.csv')
     n = len(assignment)
-    assert n in (512, 1024)
+    assert n in (512, 1024, 5120)
     assert sorted(int(row['event']) for row in assignment) == list(range(n))
     assert sum(int(row['roots']) for row in assignment if int(row['event']) < 512) == 21490865
-    if n == 1024:
+    if n >= 1024:
         with (root/'mapping.csv').open() as f:
             counts = {int(r['stream']): int(r['roots']) for r in csv.DictReader(f)}
         assert {int(r['event']): int(r['roots']) for r in assignment} == counts
+    if n==5120:
+        keys = table(root, 'mapping.csv')
+        assert len(keys)==len(counts)==5120
+        assert sum(counts[k] for k in range(1024))==43517772
+        for i,row in enumerate(keys):
+            assert int(row['stream'])==i and int(row['run'])==1032+2*((i//128)%4)
+            assert int(row['gen_event'])==128*(i//512)+(i%128)
+        for row in assignment:
+            assert int(row['event'])//1024 == int(row['part'])//10
+        log = (root/'log').read_text().splitlines()
+        complete, = [line for line in log if line.startswith('distinct_complete ')]
+        values = dict(x.split('=') for x in complete.split()[1:])
+        assert values['events']=='5120' and values['groups']=='200'
+        assert 0<int(values['pinned'])<=180000000000 and int(values['peak_kib'])>0
+        check, = [line for line in log if line.startswith('preflight_ms=')]
+        assert float(check.split('=')[1])>0
+        print(check,complete)
     parts = 5*n//512
     if (root / 'log').is_file():
         wide = [s for s in (root/'log').read_text().splitlines() if s.startswith('wide_groups ')]
@@ -69,6 +86,8 @@ def report(root):
         # The outer driver repeats complete, separately drained calls. Each
         # stream entry describes one such call and carries passes=1.
         passes = int(timing.get('passes', 1))
+        if n==5120:
+            assert passes==1
         program = timing.get('schedule', 'base')
         rep = int(timing['rep'])
         ms = float(timing['ms_per_event'])
@@ -91,6 +110,8 @@ def report(root):
     if (root / 'prefix.csv').is_file():
         assert set(clocks) == {('0', 1), ('1', 1)}
         check_prefix(root, assignment, identities)
+    if n==5120:
+        assert set(clocks)=={('base',1)}
     for variant, data in clocks.items():
         assert len(data) == 6
         print(variant, 'median', statistics.median(data[1:]), 'range', min(data[1:]), max(data[1:]))

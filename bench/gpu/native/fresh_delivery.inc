@@ -1,7 +1,9 @@
 // The clock begins with the raw bank in host memory. Do all reads of the
 // particles used for grouping, the assignment, and the copies to the
 // pinned staging slots inside the clock. File I/O and allocation are out.
-#ifdef G5_WIDE_GROUPS
+#ifdef G5_FILE_STREAM
+constexpr int nEvents=5120,blocksPerCard=50,blockCount=4*blocksPerCard;
+#elif defined(G5_WIDE_GROUPS)
 constexpr int nEvents=1024, blocksPerCard=8, blockCount=4*blocksPerCard;
 static_assert(blocksPerCard==Pipe::partitions);
 #elif defined(G5_EXTENDED)
@@ -25,6 +27,9 @@ struct FreshBank {
 #ifdef G5_EXTENDED
     require(std::getenv("G5_EXPECT_ROOTS"),"missing checked input size");
     expected=std::stoll(std::getenv("G5_EXPECT_ROOTS"));
+#ifdef G5_FILE_STREAM
+    require(header[1025]==43517772 && expected>header[1025],"production prefix");
+#endif
     require(header[513]==21490865 && expected>header[513],"changed prefix");
 #endif
     require(header.front()==nEvents && header[1]==0 && header.back()==expected &&
@@ -34,7 +39,9 @@ struct FreshBank {
   }
   FreshPlan group() const {
     FreshPlan plan;
-#ifdef G5_HEAD_BANK
+#ifdef G5_FILE_STREAM
+    for (int h=0;h<5;++h) section(plan,h*1024,(h+1)*1024,h*40,(h+1)*40);
+#elif defined(G5_HEAD_BANK)
     section(plan,0,headCount,0,4);
     section(plan,headCount,nEvents,4,blockCount);
 #else
@@ -48,9 +55,10 @@ struct FreshBank {
   void section(FreshPlan& plan,int first,int end,int lo,int hi) const {
     require(first>=0 && first<end && end<=nEvents && lo>=0 && lo<hi && hi<=blockCount,
             "invalid grouping interval");
-    std::array<std::future<void>,blockCount> workers;
-    for (int k=0;k<blockCount;++k) workers[k]=std::async(std::launch::async,[&,k]{
-      for (int e=first+k;e<end;e+=blockCount) {
+    constexpr int lanes=blockCount>40 ? 40 : blockCount;
+    std::array<std::future<void>,lanes> workers;
+    for (int k=0;k<lanes;++k) workers[k]=std::async(std::launch::async,[&,k]{
+      for (int e=first+k;e<end;e+=lanes) {
         double energy=0.;
         for (auto i=header[e+1];i<header[e+2];++i) {
           const auto& x=rows[i];
@@ -131,7 +139,9 @@ struct FreshBank {
 #elif defined(G5_FRESH_TUNE)
 #include "tune_delivery.inc"
 #endif
-#ifdef G5_MERGE_IO
+#ifdef G5_FILE_STREAM
+#include "file_stream.inc"
+#elif defined(G5_MERGE_IO)
 #include "fastmerge.inc"
 #elif defined(G5_REFILL_BANK)
 #include "refill.inc"
@@ -144,6 +154,9 @@ void runPipe(fs::path root,fs::path input,fs::path atoms) {
 #endif
 #ifdef G5_ACTIVITY_TIMELINE
   timeline::open();
+#endif
+#ifdef G5_FILE_STREAM
+  const auto preflightBegin=Clock::now();
 #endif
   FreshBank source(input);
   const auto plan=source.group();
@@ -188,18 +201,30 @@ void runPipe(fs::path root,fs::path input,fs::path atoms) {
   for (int rank=0;rank<4;++rank) tasks[rank]=std::async(std::launch::async,[&,rank]{
     auto& gpu=*cards[rank];
     gpu.select();
-    for (int part=0;part<blocksPerCard;++part) gpu.verifyBuffers(part);
+    for (int part=0;part<blocksPerCard;++part) {
+#ifdef G5_FILE_STREAM
+      gpu.stage(part,source.expand(plan.lists[4*part+rank]));
+#endif
+      gpu.verifyBuffers(part);
+    }
   });
   for (auto& task:tasks) task.get();
 #ifdef G5_FRESH_COLUMNS
   for (auto& card:cards) columnar::install(*card);
   for (int i=0;i<4;++i)
+#ifdef G5_FILE_STREAM
+    tasks[i]=std::async(std::launch::async,columnar::prepare,std::ref(*cards[i]),std::cref(source),std::cref(plan));
+#else
     tasks[i]=std::async(std::launch::async,columnar::prepare,std::ref(*cards[i]));
+#endif
   for (auto& task:tasks) task.get();
 #endif
   for (int rank=0;rank<4;++rank)
     std::printf("fresh_verified rank=%d groups=%d\n",rank,blocksPerCard);
 #ifdef G5_EXTENDED
+#ifdef G5_FILE_STREAM
+  std::printf("preflight_ms=%.6f\n",ms(preflightBegin));
+#endif
   runExtended(cards,source,plan);
 #ifdef G5_WIDE_GROUPS
   struct rusage usage{};
