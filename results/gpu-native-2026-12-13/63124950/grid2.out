@@ -1,0 +1,28 @@
+direct angular check job 63107284
+photoelectric development check OrderedDict([('process', '2012'), ('band', 'all'), ('metric', 'e_angle'), ('ref', '184804.5813095827'), ('model', '185369.4941451677'), ('difference_pct', '0.30568118581362214'), ('two_se_pct', '0.18583551470198015')])
+initial.bin: OK
+roots.bin: OK
+events.csv: OK
+geometry.bin: OK
+geometry.bin.active: OK
+geometry.bin.gamma: OK
+geometry.bin.loss: OK
+geometry.bin.loss.range: OK
+geometry.bin.materials: OK
+d166add7b79fb90f8604af0fd58df08f5c94a174aee3a2affbd7e09c99f458f9  measure
+GPU 0: NVIDIA A100-SXM4-80GB (UUID: GPU-21c769aa-7551-1e9d-418d-fcb381753746)
+GPU 1: NVIDIA A100-SXM4-80GB (UUID: GPU-ed95cbc3-2d32-d9ed-1bee-66d41b3c6125)
+GPU 2: NVIDIA A100-SXM4-80GB (UUID: GPU-26fd22df-5c6f-4cc5-691d-a1247b8cfab7)
+GPU 3: NVIDIA A100-SXM4-80GB (UUID: GPU-accfc3c8-778e-758f-5ed0-7f60c8ddc38a)
+delivery fresh 1 rep -1 ms 13.2073
+delivery fresh 1 rep 0 ms 13.185
+delivery fresh 1 rep 1 ms 13.1982
+delivery fresh 1 rep 2 ms 13.1847
+delivery fresh 1 rep 3 ms 13.1919
+delivery fresh 1 rep 4 ms 13.203
+delivery fresh 4 rep -1 ms 13.2216
+delivery fresh 4 rep 0 ms 13.2221
+delivery fresh 4 rep 1 ms 13.2163
+delivery fresh 4 rep 2 ms 13.2219
+delivery fresh 4 rep 3 ms 13.2219
+delivery fresh 4 rep 4 ms 13.2176
