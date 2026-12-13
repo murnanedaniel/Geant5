@@ -69,5 +69,5 @@ for engine in "${engines[@]}"; do
     done
   fi
 done
-python3 bench/gpu/native/golden_times.py "$O" > "$O/times.json"
+python3 bench/gpu/native/golden_times.py "$O" "$threads" "${engines[@]}" > "$O/times.json"
 cat "$O/times.json"

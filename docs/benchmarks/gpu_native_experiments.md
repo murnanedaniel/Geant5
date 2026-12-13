@@ -1801,3 +1801,17 @@ contributions and the original graph checks. I expect at least
 a saving in the single pass. The steady rate may not improve if
 transport already hides the copy. Record the cost of the wire
 format separately from CPU reconstruction.
+
+## Large bank at full worker concurrency
+
+The bank of job 63107126 has enough assignments for two events
+per Geant4 worker at sixteen workers per GPU. Repeat the job
+63107968 comparison on this layout with the same two native
+workspaces per card. Also try the host-only optimization of
+skipping initial navigation for an already transported empty
+track, with the same GPU binary. Compare the two native outputs
+with each other and with job 63107968. Require all 128 events
+and every contribution file to agree. I expect the native clock
+to fall below 175 ms per event and the host change to save at
+least 5% at this concurrency. Keep the same Celeritas settings
+and compare on the same physical node.

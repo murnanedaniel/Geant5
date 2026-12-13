@@ -4,13 +4,13 @@ import json
 import sys
 from collections import Counter
 
-def summarize(folder,engine):
+def summarize(folder,engine,threads):
     workers=[]
     controls=[]
     keys=set()
     for rank in range(4):
         log=(folder/engine/f'w{rank}.log').read_text()
-        assert 'G5_DDSIM_DONE rc=0 ' in log and 'events=32 threads=4' in log
+        assert 'G5_DDSIM_DONE rc=0 ' in log and f'events=32 threads={threads}' in log
         assert not any(word in log for word in ('error@','Fatal Exception','nan [mm]','FATAL'))
         controls.extend(line for line in log.splitlines() if line.startswith('G5_LIBS '))
         if engine=='external':
@@ -31,11 +31,13 @@ def summarize(folder,engine):
     if engine=='native':
         assert len(keys)==128
     counts=[Counter(e['thread'] for e in w['events']) for w in workers]
-    assert all(len(d)==4 for d in counts)
+    assert all(len(d)==threads for d in counts)
     elapsed=max(r['last_end_monotonic_s'] for r in workers)-min(r['first_begin_monotonic_s'] for r in workers)
     assert len(controls)==4 and len(set(controls))==1
     return dict(ms_per_event=1000*elapsed/128,counts=counts,libraries=controls[0])
 
-result={e:summarize(Path(sys.argv[1]),e) for e in ['external','native']}
-assert result['external']['libraries']==result['native']['libraries']
+threads=int(sys.argv[2]) if len(sys.argv)>2 else 4
+engines=sys.argv[3:] or ['external','native']
+result={e:summarize(Path(sys.argv[1]),e,threads) for e in engines}
+assert len({r['libraries'] for r in result.values()})==1
 print(json.dumps(result,indent=2))
