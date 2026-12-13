@@ -1,0 +1,41 @@
+"""One pass over 128 distinct events on a fixed four-process layout."""
+from pathlib import Path
+import json
+import sys
+from collections import Counter
+
+def summarize(folder,engine):
+    workers=[]
+    controls=[]
+    keys=set()
+    for rank in range(4):
+        log=(folder/engine/f'w{rank}.log').read_text()
+        assert 'G5_DDSIM_DONE rc=0 ' in log and 'events=32 threads=4' in log
+        assert not any(word in log for word in ('error@','Fatal Exception','nan [mm]','FATAL'))
+        controls.extend(line for line in log.splitlines() if line.startswith('G5_LIBS '))
+        if engine=='external':
+            assert 'Activating Celeritas version' in log
+        else:
+            assert log.count('G5_NATIVE_DEVICE pci=')==2
+            for line in log.splitlines():
+                if line.startswith('G5_LIVE '):
+                    values=dict(kv.split('=',1) for kv in line.split()[1:])
+                    key=int(values['key'])
+                    assert key==((43101+rank)<<16)+int(values['event']) and key not in keys
+                    keys.add(key)
+        w=folder/engine/f'w00{rank}'
+        assert (w/'edm4hep.root').stat().st_size>0
+        item=json.loads((w/'bench.json').read_text())
+        assert sorted(e['event'] for e in item['events'])==list(range(32))
+        workers.append(item)
+    if engine=='native':
+        assert len(keys)==128
+    counts=[Counter(e['thread'] for e in w['events']) for w in workers]
+    assert all(len(d)==4 for d in counts)
+    elapsed=max(r['last_end_monotonic_s'] for r in workers)-min(r['first_begin_monotonic_s'] for r in workers)
+    assert len(controls)==4 and len(set(controls))==1
+    return dict(ms_per_event=1000*elapsed/128,counts=counts,libraries=controls[0])
+
+result={e:summarize(Path(sys.argv[1]),e) for e in ['external','native']}
+assert result['external']['libraries']==result['native']['libraries']
+print(json.dumps(result,indent=2))
