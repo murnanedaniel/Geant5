@@ -58,10 +58,20 @@ struct AsyncRecords {
     }
   }
   void verify(const Response& r) const {
+#ifdef G5_DELTA
+    require((r.journal && r.steps==nullptr && r.words>0 &&
+             r.journal==reinterpret_cast<const delta::Word*>(data)) ||
+            (!r.journal && !r.words && r.steps==reinterpret_cast<const Packet*>(data)),
+            "wrong journal owner");
+    auto* births=data+(r.journal ? r.words*sizeof(delta::Word) : r.count*sizeof(Packet));
+#else
     auto* births=data+r.count*sizeof(Packet);
+#endif
     auto* heads=births+r.created*sizeof(Birth);
     require(data && (arena || pageable.get()==data) &&
+#ifndef G5_DELTA
             r.steps==reinterpret_cast<const Packet*>(data) &&
+#endif
             r.births==reinterpret_cast<const Birth*>(births) &&
             r.heads==reinterpret_cast<const int*>(heads) &&
             heads+r.tracks*sizeof(int)==data+r.received,"lost async response ownership");
@@ -100,12 +110,21 @@ __global__ void publishAsyncHeader(const Trace* trace,const Reduction* counts,
 }
 
 struct AsyncBank {
+#ifdef G5_DELTA
+  int journal=0;
+#endif
   Packet* steps{};
   Birth* births{};
   int* heads{};
   cudaStream_t stream{};
   cudaEvent_t copied{};
   void open(Service* original) {
+#ifdef G5_DELTA
+    if (auto* value=std::getenv("G5_JOURNAL")) {
+      require(std::string(value)=="0" || std::string(value)=="1" || std::string(value)=="2","journal mode");
+      journal=*value-'0';
+    }
+#endif
     steps=original ? original->selected : allocate<Packet>(maxRecords);
     births=original ? original->trace.birth : allocate<Birth>(maxEnds);
     heads=original ? original->trace.heads : allocate<int>(slots+maxEnds);
@@ -114,23 +133,43 @@ struct AsyncBank {
   }
   void download(AsyncArena& arena,AsyncRecords& owner,const AsyncHeader& h,Response& r) {
     const int saved=h.counts.saved, children=h.trace.children, tracks=h.trace.roots+children;
+#ifdef G5_DELTA
+    int words=journal ? delta::indexWords(saved)+h.counts.words : 0;
+    require(!journal || (saved>0 && words>delta::indexWords(saved) && words<=delta::capacity),
+            "journal capacity");
+    const auto packetBytes=journal ? words*sizeof(delta::Word) : saved*sizeof(Packet);
+#else
     const auto packetBytes=saved*sizeof(Packet);
+#endif
     const auto birthBytes=children*sizeof(Birth);
     const auto headBytes=tracks*sizeof(int);
     const auto bytes=packetBytes+birthBytes+headBytes;
     owner.acquire(arena,bytes);
+#ifdef G5_DELTA
+    auto* data=journal ? owner.array<delta::Word>(0,words) : nullptr;
+    auto* p=journal ? nullptr : owner.array<Packet>(0,saved);
+#else
     auto* p=owner.array<Packet>(0,saved);
+#endif
     auto* b=owner.array<Birth>(packetBytes,children);
     auto* index=owner.array<int>(packetBytes+birthBytes,tracks);
     check(cudaMemcpyAsync(index,heads,headBytes,cudaMemcpyDeviceToHost,stream));
     if (children) check(cudaMemcpyAsync(b,births,birthBytes,cudaMemcpyDeviceToHost,stream));
+#ifdef G5_DELTA
+    if (saved) check(cudaMemcpyAsync(owner.data,steps,packetBytes,cudaMemcpyDeviceToHost,stream));
+#else
     if (saved) check(cudaMemcpyAsync(p,steps,packetBytes,cudaMemcpyDeviceToHost,stream));
+#endif
     check(cudaEventRecord(copied,stream));
     check(cudaEventSynchronize(copied));
     double local;
     std::memcpy(&local,&h.stats.maxError,sizeof local);
     r={p,b,saved,children,tracks,h.stats.iteration,h.stats.hit,h.stats.peak,
        h.trace.roots*sizeof(Particle),bytes,0.,0.,local};
+#ifdef G5_DELTA
+    r.journal=data;
+    r.words=words;
+#endif
     r.compact=h.counts;
     r.heads=index;
     r.roots=h.trace.roots;
@@ -169,6 +208,15 @@ struct AsyncLane {
     h.trace.birth=bank.births;
     w.selected=bank.steps;
     w.launch(incoming,n,h.trace,start,end);
+#ifdef G5_DELTA
+    if (bank.journal) {
+      require(bank.steps!=w.trace.step,"aliased journal storage");
+      auto* data=reinterpret_cast<delta::Word*>(w.trace.step);
+      delta::pack<<<768,128,0,stream>>>(bank.steps,data,w.reduction,w.d.c);
+      delta::verify<<<768,128,0,stream>>>(bank.steps,data,w.reduction,w.d.c);
+      check(cudaEventRecord(end,stream));
+    }
+#endif
     publishAsyncHeader<<<1,256,0,stream>>>(w.d.trace,w.reduction,w.d.c,mapped);
     check(cudaGetLastError());
     check(cudaEventRecord(ready,stream));
@@ -190,6 +238,11 @@ struct AsyncLane {
     float kernel;
     check(cudaEventElapsedTime(&kernel,start,end));
     result=h;
+#ifdef G5_DELTA
+    // The raw history is now dead. The bank leaves with its encoded
+    // replacement. The next launch uploads the lane's new trace address.
+    if (bank.journal) std::swap(w.trace.step,bank.steps);
+#endif
     return kernel;
   }
 };
@@ -207,6 +260,10 @@ struct AsyncService {
     require(!enabled,"async initialization failed on another worker");
     auto* mode=std::getenv("G5_ASYNC_SERVICE");
     enabled=mode && std::string(mode)=="1";
+#ifdef G5_DELTA
+    require(enabled || !std::getenv("G5_JOURNAL") || std::string(std::getenv("G5_JOURNAL"))=="0",
+            "journal requires async service");
+#endif
     if (!enabled) {
       std::printf("G5_ASYNC_SERVICE enabled=0\n");
       return;
@@ -269,6 +326,13 @@ struct AsyncService {
     try {
       float kernel=lane->compute(p,n,*bank,result,q,m);
 
+#ifdef G5_DELTA
+      if (bank->journal==2) {
+        bank->download(arena,owner,result,r);
+        owner.verify(r);
+        delta::audit(lane->worker->trace.step,r,bank->stream);
+      }
+#endif
       // The ready event covers the graph and all metadata reads. No
       // subsequent operation touches scratch, input or the live trace.
       {
@@ -280,8 +344,18 @@ struct AsyncService {
       // Caller-owned roots outlive this check, even for a queued peer.
       Service::energyClosure(p,n,result.stats,q,m);
       auto copy=Clock::now();
+#ifdef G5_DELTA
+      if (bank->journal!=2) {
+        bank->download(arena,owner,result,r);
+        owner.verify(r);
+      }
+      if (bank->journal) std::printf("G5_JOURNAL mode=%d event=%llu packets=%d raw=%zu encoded=%zu received=%llu verified=%d\n",
+           bank->journal,(unsigned long long)p->id.event,r.count,r.count*sizeof(Packet),
+           r.words*sizeof(delta::Word),(unsigned long long)r.received,r.count);
+#else
       bank->download(arena,owner,result,r);
       owner.verify(r);
+#endif
       {
         std::lock_guard<std::mutex> guard(lock);
         free.push_back(bank);

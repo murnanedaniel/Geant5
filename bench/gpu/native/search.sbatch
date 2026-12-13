@@ -39,6 +39,8 @@ for record in "$@"; do
   cmp "$A/link-$parent/lib/libG5Transport.so" "$A/link-$build/lib/libG5Transport.so"
 done
 n=0
+journal_control=""
+journal_checked=""
 for record in "$@"; do
   IFS=: read -r name build option <<< "$record"
   export G5_BANK_CASE="$name"
@@ -57,6 +59,10 @@ for record in "$@"; do
       threshold=${option#stage}
       [[ $threshold =~ ^-?[0-9]+$ ]] || exit 1
       export G5_LIVE_TUNING="G5_ASYNC_SERVICE=1 G5_ASYNC_LOG=1 G5_STAGEOUT_ROOTS=$threshold" ;;
+    shadowasync) export G5_LIVE_TUNING="G5_ASYNC_SERVICE=1 G5_ASYNC_LOG=1 G5_JOURNAL=2" ;;
+    deltaasync)
+      [[ $journal_checked == "$build" ]] || exit 2
+      export G5_LIVE_TUNING="G5_ASYNC_SERVICE=1 G5_ASYNC_LOG=1 G5_JOURNAL=1" ;;
     packasync) export G5_LIVE_TUNING="G5_ASYNC_SERVICE=1 G5_ASYNC_LOG=1 G5_PACK_PAIRS=1" ;;
     verifyasync) export G5_LIVE_TUNING="G5_ASYNC_SERVICE=1 G5_ASYNC_LOG=1 G5_PACK_PAIRS=2" ;;
     pair) export G5_LIVE_TUNING="G5_JOIN_LIVE=1" ;;
@@ -70,14 +76,27 @@ for record in "$@"; do
   code=0
   srun -N1 -n1 -c128 --gpus=4 --cpu-bind=none bash "$root/driver.sh" 63107126 "$build" "$action" "$threads" 73001 43101 || code=$?
   echo "$code" > "$label/exit_code"
-  if (( code )); then rc=1; continue; fi
+  if (( code )); then
+    if [[ $option == shadowasync ]]; then exit 1; fi
+    rc=1; continue
+  fi
   for file in "$label"/native/w?.log; do
     test "$(grep -c 'G5_RESUME_TRUTH recovered=' "$file")" = 32
     if grep -E 'G5_RESUME_TRUTH .*pending=[1-9]' "$file"; then exit 2; fi
     if [[ $option == e* ]]; then grep -q "G5_LIVE_GENES bits=$(( ${option#e} % 128 )) " "$file"; fi
     if [[ $option == pair || $option == joinasync ]]; then grep -q 'G5_JOIN events=2' "$file"; fi
     if [[ $option == stage* && $option != stage0 ]]; then grep -q 'G5_STAGEOUT key=' "$file"; fi
+    if [[ $option == shadowasync ]]; then grep -q 'G5_JOURNAL mode=2 ' "$file"; fi
+    if [[ $option == deltaasync ]]; then grep -q 'G5_JOURNAL mode=1 ' "$file"; fi
     if [[ $option == *async || $option == stage* ]]; then grep -q 'G5_ASYNC_SERVICE enabled=1' "$file"; fi
   done
+  if [[ $option == async && $n == 1 ]]; then journal_control=$label; fi
+  if [[ $option == shadowasync || $option == deltaasync ]]; then
+    [[ -n $journal_control && $parent == "$build" ]] || exit 2
+    mode=1
+    if [[ $option == shadowasync ]]; then mode=2; fi
+    python3 -B bench/gpu/native/delta_check.py "$journal_control" "$label" "$mode" > "$label/journal.json"
+    if [[ $mode == 2 ]]; then journal_checked=$build; fi
+  fi
 done
 exit "$rc"

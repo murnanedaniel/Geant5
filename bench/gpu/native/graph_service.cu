@@ -4,6 +4,9 @@
 #ifdef G5_EMPTY
 #include "compact.cuh"
 #endif
+#ifdef G5_DELTA
+#include "delta.cuh"
+#endif
 namespace odd {
 namespace {
 struct Service {

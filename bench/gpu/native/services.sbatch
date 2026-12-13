@@ -18,6 +18,7 @@ for kind in "$@"; do
     export G5_LINK_LABEL=$kind G5_SERVICE_SOURCE=$PWD/bench/gpu/native/${kind}.cu
     export G5_HOST_FLAGS="-DG5_GRAPH -DG5_INDEX -DG5_EMPTY -DG5_STREAM -DG5_FAST_HOST -DG5_STREAM_PLAY -DG5_STACK_TRACE"
     case "$kind" in
+      delta_async) G5_HOST_FLAGS+=" -DG5_DELTA -DG5_PATHS -DG5_INTERIOR -DG5_FAST_LEAVES -DG5_DENSE_IDS -DG5_SCORE_ONCE" ;;
       dual_async) G5_HOST_FLAGS+=" -DG5_DUAL" ;;
       passive_async) G5_HOST_FLAGS+=" -DG5_PASSIVE" ;;
       *) exit 2 ;;

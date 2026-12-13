@@ -4247,3 +4247,24 @@ the new absorber regions are unavailable when the fast
 simulation manager is installed. A refused configuration
 has no score. This control supplements the default comparator
 and cannot qualify either engine.
+
+## Lossless step journal
+
+Job 63117451 showed that two-step packing reduced traffic
+without improving the wall clock. Try variable-sized records
+for the whole response. Give each logical packet a word
+offset. Inherit a field only after checking its bits against
+the preceding packet, never from the Geant4 replay state.
+Use a full record if an integer exceeds its representation.
+Keep the complete track, hit, stacking and readout callbacks.
+
+Compare to a same-binary control with the original packet
+layout. Verify the encoding against the original on every
+device transfer. Require a separate pass comparing the CPU
+decoder to the complete downloaded packet stream and checking
+the accounting before timing the compact path. Compare the
+saved event and contribution files again afterwards.
+I expect 36% to 47% fewer step bytes and 30% to 41% less
+response traffic overall. I predict 98 to 116 ms per event
+through DD4hep on the short bank. A byte saving alone does
+not establish a speed improvement.

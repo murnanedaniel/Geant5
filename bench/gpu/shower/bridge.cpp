@@ -1302,6 +1302,16 @@ void stackRejected(const G4Track* t,const char* reason,double range,double safet
   int place=w.placement(t->GetTouchable());
   int count=0,hits=0,children=0;
   const auto& batch=w.records(a).batch;
+#ifdef G5_DELTA
+  odd::delta::Cursor cursor;
+  for (int i=a.head;i>=0;) {
+    const auto& r=cursor.get(batch,i);
+    ++count;
+    hits=-1;
+    children+=r.count;
+    i=r.next;
+  }
+#else
   for (int i=a.head;i>=0;i=batch.steps[i].next) {
     ++count;
 #ifdef G5_READBACK
@@ -1314,6 +1324,7 @@ void stackRejected(const G4Track* t,const char* reason,double range,double safet
 #endif
     children+=batch.steps[i].count;
   }
+#endif
   std::fprintf(stderr,"G5_STACK_REJECT reason=%s event=%d track=%d parent=%d pdg=%d energy=%.17g "
                "time=%.17g pos=%.17g,%.17g,%.17g dir=%.17g,%.17g,%.17g placed=%d birth=%d couple=%d "
                "range=%.17g safety=%.17g exported=%.17g head=%d steps=%d hits=%d children=%d\n",

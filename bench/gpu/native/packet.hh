@@ -30,6 +30,9 @@ struct Reduction {
   // Only empty histories contribute to tracks, photons, charged or deposit.
   int saved,omitted,tracks,photons,planes,charged;
   double deposit;
+#ifdef G5_DELTA
+  int words;
+#endif
 };
 #endif
 struct Response {
@@ -38,6 +41,10 @@ struct Response {
   int count,created,tracks,waves,hits,peak;
   std::uint64_t sent,received;
   double kernel,wall,maxError;
+#ifdef G5_DELTA
+  const std::uint64_t* journal;
+  int words;
+#endif
 #ifdef G5_INDEX
 #ifdef G5_EMPTY
   Reduction compact;
@@ -67,4 +74,7 @@ struct Native {
 extern "C" const odd::Native* g5_graph_api();
 #ifdef G5_PASSIVE
 #include "passive.hh"
+#endif
+#ifdef G5_DELTA
+#include "delta.hh"
 #endif

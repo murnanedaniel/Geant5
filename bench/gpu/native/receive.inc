@@ -36,6 +36,12 @@ void play(Worker& w,const Pending& source,std::uint64_t key) {
 #ifdef G5_INDEX
   if (first.head<0) fail("missing device history");
   int index=first.head;
+#ifdef G5_DELTA
+#ifndef G5_STREAM_PLAY
+#error "Journal playback requires the streaming reader"
+#endif
+  odd::delta::Cursor cursor;
+#endif
 #ifdef G5_PASSIVE
   bool second=false;
 #endif
@@ -49,7 +55,12 @@ void play(Worker& w,const Pending& source,std::uint64_t key) {
   for (;index>=0;index=batch.steps[index].next) {
 #endif
     if (index>=batch.count || --owner.remaining<0) fail("device packet index");
+#ifdef G5_DELTA
+    const auto& r=cursor.get(batch,index);
+    int next=r.next;
+#else
     int next=batch.steps[index].next;
+#endif
     if (next!=-1 && (next<=index || next>=batch.count)) fail("device packet order");
 #else
   auto found=w.head.find(key);
@@ -77,7 +88,7 @@ void play(Worker& w,const Pending& source,std::uint64_t key) {
       second=!second;
     }
     const auto& r=packet.count<0 ? decoded : packet;
-#else
+#elif !defined(G5_DELTA)
     const auto& r=batch.steps[index];
 #endif
     if (r.key!=key) fail("device lineage");
@@ -211,7 +222,12 @@ bool consume(Worker& w,G4Track* t) {
     Geometry g{w.nodes.data(),w.faces.data(),6,0.5*G4GeometryTolerance::GetInstance()->GetSurfaceTolerance()};
     Vec position{x.x(),x.y(),x.z()},direction{u.x(),u.y(),u.z()};
     auto bounds=g.intersect(key.born,position,direction);
+#ifdef G5_DELTA
+    odd::delta::Cursor traceCursor;
+    const auto& first=traceCursor.get(batch,key.head);
+#else
     auto& first=batch.steps[key.head];
+#endif
     std::fprintf(stderr,"G5_BIRTH event=%d track=%d parent=%d pdg=%d energy=%.17g "
                  "pos=%.17g,%.17g,%.17g dir=%.17g,%.17g,%.17g born=%d initial=%d locate=%d "
                  "room=%.17g exit=%.17g packet=%d process=%d transfer=%d before=%d after=%d "
@@ -230,7 +246,12 @@ bool consume(Worker& w,G4Track* t) {
   const int placed=w.placement(t->GetTouchable());
   if (placed<0) {
     if (key.head<0 || key.head>=batch.count) fail("missing outward history");
+#ifdef G5_DELTA
+    odd::delta::Cursor exitCursor;
+    const auto& r=exitCursor.get(batch,key.head);
+#else
     const auto& r=batch.steps[key.head];
+#endif
 #ifdef G5_DUAL
     if (r.event!=w.stats.key) fail("cross-event exit");
 #endif
