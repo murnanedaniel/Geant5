@@ -11,8 +11,12 @@ void configure(Pipe& gpu,int program) {
     thin.born=nullptr;
     thin.back=b.back;
     thin.wire=b.wire;
+#ifdef G5_COHORT
+    thin.cohort=unsigned(program);
+#else
     if (program>=2) thin.tail=8;
     if (program==3) thin.threshold=131072;
+#endif
     std::fprintf(stderr,"preparing rank=%d program=%d slot=%d\n",gpu.rank,program,j);
     check(cudaDeviceSynchronize());
     auto next=graph(thin,gpu.stream);

@@ -126,6 +126,9 @@ struct Device {
   bool split;
 #ifdef G5_BUFFER
   int threshold,tail;
+#ifdef G5_COHORT
+  unsigned cohort;
+#endif
 #ifdef G5_LARGE
   int block;
 #endif
@@ -228,6 +231,16 @@ __device__ inline void send(Device& d,int which,const Particle& p,unsigned zero=
     int g=chargeBin(d,p);
 #else
     int g=kind(p,d.db.nav.geo);
+#ifdef G5_COHORT
+    // Split energy groups only for queue addressing. Use original
+    // materials and full energies in the step and reaction samplers.
+    if (d.cohort & 1u) {
+      const double x=p.kineticMeV;
+      int bin=p.atRest ? 0 : x<.1 ? 1 : x<.3 ? 2 : x<1. ? 3 :
+              x<3. ? 4 : x<10. ? 5 : x<100. ? 6 : 7;
+      g=(g&127)+(bin<<7);
+    }
+#endif
 #endif
     if (g>=groups) { fail(d.c,8); return; }
 #ifdef G5_TILE
@@ -566,7 +579,21 @@ template<int Band=-1> __global__ void charges(Device d) {
       auto r=transportCharge<Band>(d.db,p);
 #endif
       zeros=(r.geometric==0 && !p.atRest) ? zeros+1 : 0;
-      if (!close(d,p,r,zeros,p.position,p.placement,r.path,extra+1<limit)) break;
+      bool more=extra+1<limit;
+#ifdef G5_COHORT
+      // Before committing the first step, ask whether enough interior
+      // trajectories remain to justify one more step in this warp.
+      // A false decision always takes the ordinary enqueue path.
+      if ((d.cohort & 2u) && extra==0 && limit==1) {
+        bool ready=!r.terminated && !r.late && !r.next.atRest &&
+                   r.transfer==Transfer::none && !r.next.boundary &&
+                   r.next.placement==p.placement && !zeros;
+        const unsigned mask=__activemask();
+        const unsigned local=__ballot_sync(mask,ready);
+        more=ready && __popc(local)>=24;
+      }
+#endif
+      if (!close(d,p,r,zeros,p.position,p.placement,r.path,more)) break;
       p=r.next;
       ++extra;
     }

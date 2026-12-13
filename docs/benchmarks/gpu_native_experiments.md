@@ -4021,3 +4021,23 @@ checks. I expect the event clock at 42 workers to improve by
 within 10% of that clock. Compare both clocks for all eligible
 layouts, including any that lose time. These are CPU timing
 controls for the full-event comparison.
+
+## Keep a nearly full warp together for another interior step
+
+The first charged lookup in a wave gets a staged boundary.
+An extra step in the same thread has to query geometry again
+but saves a queue round trip. Allow just one extra step when
+at least 24 lanes still have a live, nonzero, interior charge
+in the original placement. This changes only when a track
+runs. Call the full step model with the new state and streams.
+Every other live track is requeued as before.
+
+Separately split the charged energy groups more finely below
+the existing transition to high energy. These thresholds only
+index queue bins. Test finer groups, warp continuation, then
+both together. Use the shorter last group and compact
+preflight of job 63117574 with the serial graph repair.
+The forecast for the best program is 9.5 to 10.2 ms/event.
+Check every charge, ancestor, hit, field, transfer and terminal
+key against the original graph in each preflight. Reject a
+schedule on any change to these records.
