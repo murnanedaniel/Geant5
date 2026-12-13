@@ -2755,3 +2755,22 @@ on the 20-pass measurement. The result will depend on whether
 the compiler already removed unused queries. Keep the 128
 events, storage limits, clocks, event keys and hard acceptance
 tests of the combined trial.
+
+## Blocking wait result
+
+Job 63110886 ran both host wait policies in one allocation with
+the same native binary. Job 63110889 verified all 37 saved
+collections and the individual contribution files for the 128
+events. Waiting on a blocking event reduced process CPU time
+by 5.45%. This left a large gap even at perfect CPU utilization.
+The wall comparison is one pair of event loops.
+
+| Job 63110886 | Default | Blocking event |
+| :--- | ---: | ---: |
+| CPU seconds/event | 4.754 | 4.495 |
+| Full event loop (ms/event) | 156.37 | 154.36 |
+| Equivalent logical CPUs at the target | 511 | 483 |
+
+The manifest `p3-edm-63110889/large.sha256` under the Astra
+directory has SHA256
+`2f93cc12917f389ab9323c484a904aae4311b17da5fa5a4a1e8008ce61df2f55`.
