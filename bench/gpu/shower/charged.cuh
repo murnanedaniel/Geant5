@@ -62,7 +62,9 @@ __device__ inline double safety(const LocalMaterial& mat,Vec x) {
   return fmax(0.,distance);
 }
 
-__device__ inline Outcome electronStep(Models& models,const Particle& input,G4HepEmRandomEngine& rng) {
+template<int Band,class Navigator>
+__device__ inline Outcome stepWith(Models& models,const Particle& input,G4HepEmRandomEngine& rng,
+                                   const Navigator& nav) {
   Outcome out{};
   out.next=input;
   if (input.placement<0) { out.transfer=Transfer::locate; return out; }
@@ -87,7 +89,7 @@ __device__ inline Outcome electronStep(Models& models,const Particle& input,G4He
   // for its previous step. Never subtract that distance a second time.
   for (int i=0;i<5;++i) s.left[i]=input.depth[i];
   if (!s.rest) {
-    auto crossing=geo.next(s.volume,s.pos,s.dir);
+    auto crossing=nav.next(s.volume,s.pos,s.dir);
     if (crossing.destination==askHost) { out.transfer=Transfer::ambiguous; return out; }
     // An exit from a slice through the lateral surface of its layer can
     // return through the same surface at zero length. Keep that sequence
@@ -106,7 +108,7 @@ __device__ inline Outcome electronStep(Models& models,const Particle& input,G4He
     s.neighbor=crossing.destination;
   }
   exact::Result r{};
-  exact::advanceCharged(models.charged,mat,s,r,rng);
+  exact::advanceCharged<Band>(models.charged,mat,s,r,rng);
   if (r.fail) { out.transfer=Transfer::invalid; return out; }
   auto& next=out.next;
   next.position=r.pos;
@@ -141,5 +143,9 @@ __device__ inline Outcome electronStep(Models& models,const Particle& input,G4He
     out.children[out.count++]={daughter.dir,daughter.polarization,daughter.energy,daughter.pdg,creator};
   }
   return out;
+}
+
+__device__ inline Outcome electronStep(Models& models,const Particle& input,G4HepEmRandomEngine& rng) {
+  return stepWith<-1>(models,input,rng,models.geometry);
 }
 }

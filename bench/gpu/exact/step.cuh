@@ -144,7 +144,7 @@ __device__ void collide(Tables& tab, const Input& s,const Volume& p, int mc,
   }
 }
 
-template<class Volume>
+template<int Band=-1,class Volume>
 __device__ void advanceCharged(Tables& tab,const Volume& p,const Input& s,Result& y,
                                G4HepEmRandomEngine& r) {
   y.droppedMeV = 0;
@@ -181,10 +181,24 @@ __device__ void advanceCharged(Tables& tab,const Volume& p,const Input& s,Result
     urban->fDynamicRangeFactor = s.factor;
     urban->fTlimitMin = s.minimum;
     urban->fIsFirstStep = s.first;
-    bool high = s.energy>=100;
+    bool high = Band<0 ? s.energy>=100 : Band==1;
     for (int j=0;j<4;++j)
       t->SetNumIALeft((j==2 && s.pdg==11) || (j==3 && !high) ? 1.e20 : remaining(s,j,r),j);
-    EM::HowFarToDiscreteInteraction(&tab.data,&tab.params,&state);
+    if constexpr (Band<0) {
+      EM::HowFarToDiscreteInteraction(&tab.data,&tab.params,&state);
+    } else {
+      // The live proposal below already supplies the Geant4 ionisation
+      // and bremsstrahlung bounds. Query only the other two processes.
+      auto* data=s.pdg==11 ? tab.data.fTheElectronData : tab.data.fThePositronData;
+      double logE=t->GetLogEKin();
+      state.SetRange(EM::GetRestRange(data,mc,s.energy,logE));
+      int material=tab.data.fTheMatCutData->fMatCutData[mc].fHepEmMatIndex;
+      double ann=s.pdg==11 ? 0. : EM::ComputeMacXsecAnnihilationForStepping(
+        s.energy,tab.data.fTheMaterialData->fMaterialData[material].fElectronDensity);
+      double nuclear=EM::GetMacXSecNuclearForStepping(data,material,s.energy,logE);
+      t->SetMFP(ann>0 ? 1./ann : kALargeValue,2);
+      t->SetMFP(nuclear>0 ? 1./nuclear : kALargeValue,3);
+    }
     proposal(tab,p,state);
     auto* rows = tab.rows + grid*(p.couple + (s.pdg<0 ? tab.couples : 0));
     Mixed w{};

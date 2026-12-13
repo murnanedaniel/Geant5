@@ -16,6 +16,14 @@ struct Link {
 struct Navigator {
   Geometry geo;
   const Link* links;
+  SHOWER_HD Crossing next(int id,Vec pos,Vec dir) const {
+    Crossing r{};
+    if (!interior(id,pos,dir,r)) return geo.next(id,pos,dir);
+    auto bounds=geo.intersect(id,pos,dir);
+    if (bounds.clearance< -geo.tolerance || bounds.empty()) return geo.next(id,pos,dir);
+    r.safety=fmax(0.,bounds.clearance);
+    return r;
+  }
   SHOWER_HD bool interior(int id,Vec pos,Vec dir,Crossing& c) const {
     const auto& v=links[id];
     if (!v.axis) return false;
