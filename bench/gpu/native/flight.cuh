@@ -11,6 +11,9 @@ struct Stop {
   Vec pos;
   double time,path,last;
   int id,process,steps,direct;
+#ifdef G5_GRAPH
+  int before;
+#endif
 };
 enum { outsideFlight=0, lateFlight=7, hostFlight=8, brokenFlight=9, bins=10 };
 struct Work {
@@ -79,6 +82,9 @@ __device__ inline Stop fly(const Tables& db,Ray ray,int* errors,double residual=
     s.pos=translate(s.pos,ray.dir,step);
     s.path+=step;
     s.last=step;
+#ifdef G5_GRAPH
+    s.before=s.id;
+#endif
     s.time=ray.time+s.path/exact::light;
     ++s.steps;
     if (!cross) {

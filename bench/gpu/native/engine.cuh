@@ -294,7 +294,11 @@ template<int K> __global__ void collide(Device d) {
     r.next.polarization=p.polarization;
     atomicAdd(&d.c->planes,U64(s.steps-(s.id>=0 && K>0 && K<lateFlight)));
     Vec pre=translate(s.pos,p.direction,-s.last);
+#ifdef G5_GRAPH
+    close(d,p,r,0,pre,s.before,s.last);
+#else
     close(d,p,r,0,pre,s.id,s.last);
+#endif
   }
 }
 
