@@ -21,7 +21,8 @@ assert a.keys()==b.keys()
 fields='roots reentries exits ends late fallback nuclear vacancies charged photons planes secondary sensitive contributions cells cell_gev'
 result={}
 for label,data in [('reference',a),('candidate',b)]:
-    workers=4 if label=="candidate" and len(sys.argv)>3 else 1
+    parallel=len(sys.argv)>3 and (sys.argv[3]=="both" or label=="candidate")
+    workers=4 if parallel else 1
     sums={k:sum(float(r[k]) for r in data.values())/(384*workers) for k in ['kernel_ms','drain_ms','exchange_ms']}
     sums['host_drain_ms']=sums['drain_ms']-sums['exchange_ms']
     result[label]=sums
