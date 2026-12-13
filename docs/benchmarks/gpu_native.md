@@ -4,7 +4,7 @@
 
 The allowance for all electromagnetic transport, hits and hand-back is
 9.3 ms per golden ttbar event on four A100. That permits 37.2 ms of work
-on one A100 at perfect balance. In [phase 2](gpu_showers.md), job 63094594
+on one A100 at perfect balance. In the [previous study](gpu_showers.md), job 63094594
 took 96.06 ms per event for packed photon updates and 52.30 ms for charged
 ones. It used a kernel that could handle either particle and transported
 one boundary at a time. This study starts with a new photon flight kernel.
