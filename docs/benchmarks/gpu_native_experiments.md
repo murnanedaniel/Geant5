@@ -5748,3 +5748,57 @@ Use the full precision energy for every model. Require
 the existing preflight and all group digests. I predict
 9.25 to 9.49 ms on the single fresh pass. I expect 9.10
 to 9.38 ms on the continuous test.
+
+## Launch and continuation results
+
+[Job 63121427](https://github.com/murnanedaniel/Geant5/blob/d046e6680b37f69ec0b9e2dc8d61b6b206a253e5/results/gpu-native-2026-12-13/63121427/series.csv)
+completed both arms on a single four-card node.
+The [evolution record](https://github.com/murnanedaniel/Geant5/blob/d046e6680b37f69ec0b9e2dc8d61b6b206a253e5/results/gpu-native-2026-12-13/launch2.json)
+contains every parent, clock, fitness and check digest.
+The archive is `Geant5_work/gpu/astra/evolve/launch2.json`,
+SHA256 `05e641844563f38b25a462a17f855a19366df6a9c01964c52dfb82f93032ba56`.
+
+| Job 63121427, fresh event | Median ms/event |
+| :--- | ---: |
+| Launch parent 512 | 10.098 |
+| Best child 72 | 10.070 |
+| Continuation control | 10.171 |
+| Overlapped staging and finer charged groups | 9.922 |
+| Second charged step in dense interior warps | 11.617 |
+| Both charged changes | 11.464 |
+
+The best child combined the photon and collision block sizes
+from the search. Its advantage over the matched parent was
+0.27%. It did not beat the earlier result of job 63119371
+on a different allocation. The second step cost time in
+both combinations. The grouping arm also changed staging,
+so an independent test of the grouping effect is needed.
+
+## More events per resident group
+
+[Job 63123513](https://github.com/murnanedaniel/Geant5/blob/d046e6680b37f69ec0b9e2dc8d61b6b206a253e5/results/gpu-native-2026-12-13/63123513/rates.csv)
+placed eight groups on each of four 80 GB devices.
+The [preflight](https://github.com/murnanedaniel/Geant5/blob/d046e6680b37f69ec0b9e2dc8d61b6b206a253e5/results/gpu-native-2026-12-13/63123513/log)
+verified all 32 groups. The largest measured resident
+allocation was 39.25 GB on a device. Pinned host memory
+peaked at 153.60 GB. The ten second group limit held.
+Median delivery took 9.632 ms for one fresh pass and
+9.492 ms over four passes. The larger working set did not
+improve on the smaller one in job 63122970.
+
+## Retry scheduling by multiplicity
+
+[Job 63122929, audit 63122931](https://github.com/murnanedaniel/Geant5/blob/d046e6680b37f69ec0b9e2dc8d61b6b206a253e5/results/gpu-native-2026-12-13/63122931/capacity.csv)
+preserved the generator and output checks of the energy
+trial. This arm uses default Celeritas. All clock values
+below are node milliseconds per event.
+
+| Dispatch | Native loop | Celeritas loop | Native through exit | Celeritas through exit |
+| :--- | ---: | ---: | ---: | ---: |
+| Higher particle count first | 115.36 | 122.27 | 235.49 | 258.87 |
+| File order | 124.37 | 110.56 | 258.20 | 233.54 |
+
+The common permutation helped native and slowed Celeritas.
+Using the faster schedule for each engine left native behind
+on both clocks. The earlier regional comparison remains the
+stronger external result.
