@@ -223,6 +223,12 @@ groups=[
     ('16e9a469','deferred bremsstrahlung','63123615'),
     ('e9201484','full development files','63123674 63123675'),
     ('17bace5c','photon flight sharing','63123689 63123693'),
+    ('b665b0e9','exact packed sort keys','63123736'),
+    ('610f0d4c','full source CPU recording','63123812'),
+    ('a0a5e706','file quota and source check retry','63123871'),
+    ('e9201484','full files with verified project headroom','63123874 63123876'),
+    ('7be166bd','distinct production length delivery','63123922'),
+    ('7a5c0452','increased worker count','63123978 63123992'),
 ]
 
 def run(*args):
