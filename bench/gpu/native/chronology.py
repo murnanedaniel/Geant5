@@ -184,6 +184,13 @@ groups=[
     ('d33d740a','training profile and identity check','63120990 63120993'),
     ('c464ea2a','alternate birth addresses','63121024'),
     ('ee5160bb','shared setup timing and queued summaries','63121041 63121046 63121050 63121052'),
+    ('b424f5d3','dataset staging and alias check','63121225'),
+    ('22bac5ad','direct scatter and transfer prefixes','63121278'),
+    ('1002f8ca','long kernel crossover series','63121287'),
+    ('a8cc2035','verified dataset aliases','63121300'),
+    ('19b6f54c','private host uniforms','63121311'),
+    ('1bd5d64d','terminal branch pilot','63121346 63121348'),
+    ('09ff86e1','tracker covariance decomposition','63121366'),
 ]
 
 def run(*args):

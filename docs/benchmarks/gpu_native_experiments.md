@@ -5026,3 +5026,18 @@ I predict 9.25 to 9.5 ms per event with direct upload and
 the modified last transfer. A poor balance in either
 partition could eliminate the saving. The control and
 candidate must pass all checks in the direct upload test.
+
+## Irregular charged boundary result
+
+Job 63120500 verified [the direct and fallback crossings](https://github.com/murnanedaniel/Geant5/blob/dceb26c194e4c400f5c5f5ff7008b9eeddd6fc7e/results/gpu-native-2026-12-13/63120500/log).
+Only 24,789,210 of 1,251,767,968 charged entries went to
+the second kernel. The share was 1.98%, far below the
+forecast. The [fresh timing](https://github.com/murnanedaniel/Geant5/blob/dceb26c194e4c400f5c5f5ff7008b9eeddd6fc7e/results/gpu-native-2026-12-13/63120500/rates.csv)
+on the smaller development input gave a median of 9.821 ms.
+Job 63119219 had taken 9.735 ms. Separating the irregular
+crossings did not improve that result.
+
+Job 63121273 reported the same 2,128 bytes of stack space
+in the grid-constant and ordinary charged kernels. Both
+used 214 registers. The change did not save the predicted
+storage. It has no measured timing.
