@@ -47,7 +47,21 @@ if [[ $# == 0 ]]; then
   link="-fprofile-generate"
 else
   cmp "$A/link-$gen/source.sha256" "$O/source.sha256"
-  prefix=$A/p3-pgo-$2
+  prefix=$A/p3-whole-$2
+  ref=$A/p3-whole-63117887
+  cmp "$prefix/common.sha256" "$ref/common.sha256"
+  sha256sum -c "$prefix/device.sha256"
+  cmp "$A/link-$gen/lib/libG5Transport.so" "$A/link-63113742-pathasync/lib/libG5Transport.so"
+  export OPENBLAS_NUM_THREADS=1
+  pids=()
+  for i in 0 1 2 3; do
+    inimage python3 -B bench/gpu/native/pgo_check.py "$prefix" "$ref" "$i" > "$O/check-$i.log" 2>&1 &
+    pids+=($!)
+  done
+  rc=0
+  for pid in "${pids[@]}"; do wait "$pid" || rc=1; done
+  if ((rc)); then exit 1; fi
+  (cd "$prefix" && sha256sum native/w00?/{edm4hep.root,contributions-*.bin}) > "$O/training.sha256"
   cmp "$prefix/generator" <(echo "$gen")
   (cd "$prefix" && sha256sum -c --quiet hashes.sha256)
   inimage gcov-tool merge "$prefix/count-0$stage/build" "$prefix/count-1$stage/build" -o "$stage/first"
@@ -57,6 +71,7 @@ else
   options="-fprofile-use -fprofile-correction -Werror=missing-profile -Werror=coverage-mismatch"
   link="-fprofile-use"
 fi
+echo "$options" > "$O/mode"
 inimage cmake -G Ninja -S "$stage/src" -B "$stage/build" -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_CXX_FLAGS="$flags $options" -DCMAKE_SHARED_LINKER_FLAGS="$link" -DCMAKE_MODULE_LINKER_FLAGS="$link" > "$O/build.log" 2>&1
 inimage cmake --build "$stage/build" -j 24 >> "$O/build.log" 2>&1

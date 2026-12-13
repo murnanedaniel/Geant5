@@ -48,7 +48,7 @@ def audit(root, stage, rank, engine, reference, previous=None):
             prior = previous / engine / f'w00{rank}'
             policy = (root / 'policy').read_text().strip() if (root / 'policy').exists() else 'fixed'
             setup = (root / 'setup').read_text().strip() if (root / 'setup').exists() else ''
-            if policy in ('direct', 'recover', 'sooner') or setup == 'ordinary 0':
+            if policy in ('direct', 'recover', 'sooner', 'pgo') or setup == 'ordinary 0':
                 a, b = [(d / 'device.sha256').read_text().splitlines() for d in (root, previous)]
                 assert len(a) == len(b) == 3 and a[0] == b[0]
                 assert a[1].split()[0] == b[1].split()[0]

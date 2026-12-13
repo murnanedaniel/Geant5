@@ -47,7 +47,10 @@ PYTHON
       fi
     fi
   fi
-  if [[ -f "$root/policy" && $(cat "$root/policy") != fixed ]]; then
+  if [[ -f "$root/policy" && $(cat "$root/policy") == pgo ]]; then
+    sha256sum -c "$root/device.sha256"
+    sha256sum -c "$original/device.sha256"
+  elif [[ -f "$root/policy" && $(cat "$root/policy") != fixed ]]; then
     sha256sum -c "$root/device.sha256"
     sha256sum -c "$original/device.sha256"
     case "$(cat "$root/policy")" in

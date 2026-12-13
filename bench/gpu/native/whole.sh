@@ -29,7 +29,7 @@ if [[ $scope == early ]]; then
 fi
 echo "$scope" > "$O/scope"
 policy=${8:-fixed}
-[[ $policy == fixed || $policy == direct || $policy == recover || $policy == sooner ]]
+[[ $policy == pgo || $policy == fixed || $policy == direct || $policy == recover || $policy == sooner ]]
 echo "$policy" > "$O/policy"
 setup=${9:-default}
 writers=${10:-0}
@@ -49,6 +49,12 @@ case "$order" in
   first|second|connection|train)
     [[ $threads == 16 || $threads == 24 || $threads == 32 ]]
     native=$A/link-${4:?reader}/lib
+    if [[ $policy == pgo ]]; then
+      [[ $4 =~ ^[0-9]+$ && $order != train ]] || exit 1
+      sha256sum -c "$native/../hashes.sha256"
+      test "$(grep -h -c '^identical development prefix' "$native"/../check-?.log |grep -c '^1$')" = 4
+      grep -q 'fprofile-use' "$native/../mode"
+    fi
     engines=(native external)
     if [[ $order == train ]]; then
       [[ $per == 16 && $threads == 16 && $4 =~ ^[0-9]+$ ]] || exit 1
