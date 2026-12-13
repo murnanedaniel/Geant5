@@ -60,6 +60,9 @@ if [[ ${4:-default} == shapes ]]; then
   test "$(grep -c 'charge_solids rank=' log)" = 4
   test "$(grep 'face_verified rank=' log |cut -d' ' -f2,3 |sort -u|wc -l)" = "$groups"
 fi
+if [[ ${4:-default} == fine ]]; then
+  test "$(grep -c '^fine_queue checked=8 depth=1' log)" = 8
+fi
 if [[ ${4:-default} == packed ]]; then
   test "$(grep -c 'charge_pack rank=.* bytes=224 original=288' log)" = 40
 fi

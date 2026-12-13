@@ -277,14 +277,26 @@ __device__ inline void send(QueueOwner& d,int which,const Particle& p,unsigned z
       g=group;
     }
 #endif
-#ifdef G5_COHORT
+#if defined(G5_COHORT) || defined(G5_REFILL_FINE)
     // Split energy groups only for queue addressing. Use original
     // materials and full energies in the step and reaction samplers.
+#ifdef G5_REFILL_FINE
+    if (q.tile.base) {
+#else
     if (d.cohort & 1u) {
+#endif
       const double x=p.kineticMeV;
       int bin=p.atRest ? 0 : x<.1 ? 1 : x<.3 ? 2 : x<1. ? 3 :
               x<3. ? 4 : x<10. ? 5 : x<100. ? 6 : 7;
       g=(g&127)+(bin<<7);
+#ifdef G5_REFILL_FINE
+      // Independently reconstruct the grouping from ordered thresholds.
+      const int wanted=p.atRest ? 0 : 1+(x>=.1)+(x>=.3)+(x>=1.)+(x>=3.)+(x>=10.)+(x>=100.);
+      if ((g>>7)!=wanted || (g&31)!=d.db.nav.geo.nodes[p.placement].couple ||
+          bool(g&32)!=p.boundary || bool(g&64)!=(p.id.pdg<0)) {
+        fail(d.c,1<<30); return;
+      }
+#endif
     }
 #endif
 #endif
@@ -1007,6 +1019,10 @@ inline cudaGraphExec_t graph(Device d,cudaStream_t stream) {
     reshape(body,d,64);
 #endif
     photonwarp::install(body,d,flight,cacheBytes);
+#ifdef G5_REFILL_FINE
+    require(d.q[0].tile.base && d.q[1].tile.base && d.depth==1 && !d.split,"fine queue configuration");
+    std::printf("fine_queue checked=8 depth=1\n");
+#endif
 #ifdef G5_BREM_WAVE
     bremwave::install(body,d);
 #endif

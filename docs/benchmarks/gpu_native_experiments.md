@@ -5731,3 +5731,20 @@ traversal and 1,018 ms for the first tagged reader.
 The faster wall clock did not come with lower mean
 playback time. One run cannot attribute the change to
 packet parsing.
+
+## Combine finer charged grouping and photon refill
+
+In job 63121427 the fine energy bins with an ordinary
+step gave 9.922 ms per event on the short bank. With
+a second step on dense interior warps the clock was
+above 11 ms. The fine program also overlapped staging.
+Test its grouping alone in the full refill path with
+the same photon and collision schedule as job 63122970.
+
+Keep the untiled reference and one unsplit sampler for
+all energies. At every insertion independently check the
+material, boundary flag, charge sign and energy interval.
+Use the full precision energy for every model. Require
+the existing preflight and all group digests. I predict
+9.25 to 9.49 ms on the single fresh pass. I expect 9.10
+to 9.38 ms on the continuous test.
