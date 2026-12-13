@@ -1,0 +1,83 @@
+"""Blind uniform pilot. Only the independent audit can read old fingerprints."""
+from collections import Counter
+import json
+from pathlib import Path
+import re
+import sys
+
+import numpy as np
+import uproot
+
+from primary_receipts import HIT, fields, packed
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'gate'))
+from bitwise import fingerprint
+
+
+def validate(folder, reference, arm):
+    trial = folder / arm
+    record = json.loads((trial / 'production.json').read_text())
+    fixed = json.loads((reference / 'run_1032/production.json').read_text())
+    assert record['pool']['all_ok'] and record['layout']['events_per_proc'] == 32
+    assert record['input']['sha256'] == fixed['input']['sha256']
+    assert record['steering_extra'] == fixed['steering_extra']
+    assert record['layout']['seed'] == (1032 if arm == 'record' else 12791)
+    assert record['layout']['first_event'] == 0
+    worker = trial / 'production/w000'
+    log = (worker / 'log.txt').read_text()
+    entries = re.findall(r'G5_PRIMARY event=(\d+) rows=(\d+) mapped=(\d+) overflow=(\d+)', log)
+    assert 'G5_LIVE ' not in log
+    if arm == 'independent':
+        assert not entries
+    else:
+        assert sorted(int(t[0]) for t in entries) == list(range(32))
+        assert all(int(t[1]) > 0 and int(t[2]) > 0 for t in entries)
+        print(arm, 'primary calls, shared slots and excess', [sum(int(x[k]) for x in entries) for k in (1, 2, 3)])
+    return worker / 'edm4hep.root'
+
+
+def check(folder, reference):
+    path = validate(folder, reference, 'record')
+    original = json.loads((reference / 'generator/g4/run_1032/edm4hep.json').read_text())
+    test = fingerprint(path)
+    assert not test['duplicate_entries'] and len(test['collections']) == original['collections'] == 37
+    assert set(test['events']) == {str(i) for i in range(32)}
+    for k, row in test['events'].items():
+        assert row == original['events'][k], (k, [key for key in row if row[key] != original['events'][k][key]])
+        assert (folder / 'uniforms' / (k + '.bin')).stat().st_size == 1024 * 4096 * 8
+    (folder / 'control.json').write_text(json.dumps(test, indent=1) + '\n')
+    print('exact event fingerprints', len(test['events']))
+
+
+def hits(path):
+    with uproot.open(path) as f:
+        tree = f['events']
+        nums = tree['EventHeader/EventHeader.eventNumber'].array(library='np')
+        ids = [int(x[0]) for x in nums]
+        assert sorted(ids) == list(range(32))
+        records = [Counter() for i in ids]
+        for name in sorted(tree.keys(recursive=False)):
+            if tree[name].typename != 'vector<edm4hep::SimTrackerHitData>' or name.lower().startswith('muon'):
+                continue
+            data = fields(tree, name, HIT)
+            for i, event in enumerate(ids):
+                records[event].update((name, row.tobytes()) for row in packed(data, i, HIT))
+    assert all(records)
+    return records
+
+
+def compare(folder, reference):
+    ref = hits(validate(folder, reference, 'record'))
+    result = {}
+    for arm in ['independent', 'consume']:
+        other = hits(validate(folder, reference, arm))
+        rows = [dict(event=i, stock=sum(a.values()), trial=sum(b.values()), shared=sum((a & b).values()))
+                for i, (a, b) in enumerate(zip(ref, other))]
+        delta = [r['trial'] - r['stock'] for r in rows]
+        result[arm] = dict(shared_fraction=sum(r['shared'] for r in rows) / sum(r['stock'] for r in rows),
+                           sd=float(np.std(delta, ddof=1)), events=rows)
+        print(arm, result[arm]['shared_fraction'], result[arm]['sd'])
+    (folder / 'draws.json').write_text(json.dumps(result, indent=1) + '\n')
+
+
+if __name__ == '__main__':
+    {'check': check, 'compare': compare}[sys.argv[1]](*map(Path, sys.argv[2:]))

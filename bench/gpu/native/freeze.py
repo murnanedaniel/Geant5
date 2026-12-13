@@ -11,9 +11,9 @@ ROOT = Path('/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra')
 PROFILE = '0386e724d918bc1d826ca4a6bd7339aef66ec5f1'
 # Inspect any new driver and its indirect dependencies before admission.
 JOBS = {'readers', 'search', 'search_check', 'long', 'long_compare', 'long_check',
-        'affinity', 'identical', 'live_schedule', 'primary', 'services', 'build', 'delivery512'}
+        'affinity', 'identical', 'live_schedule', 'primary', 'services', 'build', 'delivery512', 'draws'}
 SUFFIXES = {'.sh', '.py', '.sbatch', '.env'}
-FILES = ['bench/gpu/random.hh', 'bench/gpu/ceiling/tables.h', 'bench/gpu/ceiling/physics.cuh', 'bench/gpu/native', 'bench/gpu/shower', 'bench/gpu/exact',
+FILES = ['bench/bench.py', 'bench/gpu/random.hh', 'bench/gpu/ceiling/tables.h', 'bench/gpu/ceiling/physics.cuh', 'bench/gpu/native', 'bench/gpu/shower', 'bench/gpu/exact',
          'bench/gate', 'bench/jobs/env_perlmutter.sh', 'bench/jobs/node_setup.sh',
          'stack']
 
@@ -97,6 +97,19 @@ def freeze(job):
     if git('status', '--porcelain', '--', *FILES):
         raise ValueError('commit the source before freezing')
     files = archive(commit)
+    if job == 'draws.sbatch':
+        steering = 'stack/ddsim_golden.py'
+        data, mode = files[steering]
+        marker = b'        sim.action.event = ("G5BenchEventAction/G5Event", {})'
+        if data.count(marker) != 1:
+            raise ValueError('unexpected steering')
+        action = b"""
+        if os.getenv("G5_PRIMARY_PILOT"):
+            sim.action.event = ("G5PrimaryEvent/DrawEvent", {})
+            sim.action.track = ("G5PrimaryTrack/DrawTrack", {})"""
+        data = data.replace(marker, marker + action)
+        check(data.decode())
+        files[steering] = (data, mode)
     key = 'pkg/gpu/native/' + job
     driver = files[key][0].decode()
     directives = '\n'.join(line for line in driver.splitlines() if line.startswith('#SBATCH '))
