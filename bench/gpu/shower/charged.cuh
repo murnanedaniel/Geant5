@@ -15,6 +15,14 @@ struct LocalMaterial {
   }
 };
 
+__device__ inline double stackingRange(exact::Tables& tab,const LocalMaterial& p,int mc,double e) {
+#ifdef G5_PLATE_RANGE
+  return p.table.stacking(p.local(),e);
+#else
+  return exact::EM::GetRestRange(tab.data.fTheElectronData,mc,e,log(e));
+#endif
+}
+
 // Select the competing lengths with the Geant4 rate bound from the
 // last step. An accepted or vetoed discrete trial clears the bound.
 __device__ inline void proposal(exact::Tables& tab,const LocalMaterial& mat,G4HepEmElectronTrack& state) {

@@ -85,6 +85,9 @@ __device__ inline void proposal(Tables&,const Placement&,G4HepEmElectronTrack&) 
 __device__ inline bool rejected(Tables& tab,const Placement&,G4HepEmTrack* t,double u) {
   return EM::CheckDelta(&tab.data,t,u);
 }
+__device__ inline double stackingRange(Tables& t,const Placement&,int mc,double energy) {
+  return EM::GetRestRange(t.data.fTheElectronData,mc,energy,log(energy));
+}
 template<class Volume>
 __device__ void collide(Tables& tab, const Input& s,const Volume& p, int mc,
                         G4HepEmTrack* t, Result& y, G4HepEmRandomEngine& r, const Row* table) {
@@ -126,11 +129,7 @@ __device__ void collide(Tables& tab, const Input& s,const Volume& p, int mc,
                    : Ion::SampleETransferBhabha(cuts.fSecElProdCutE,energy,&r);
       Ion::SampleDirections(energy,e,secondary,primary,&r);
       if (e<0.3 && p.plate &&
-#ifdef G5_PLATE_RANGE
-          p.table.stacking(p.local(),e) < safety(p,y.pos))
-#else
-          EM::GetRestRange(tab.data.fTheElectronData,mc,e,log(e)) < safety(p,y.pos))
-#endif
+          stackingRange(tab,p,mc,e) < safety(p,y.pos))
       {
         y.dropped = 1;
         y.droppedMeV = e;
