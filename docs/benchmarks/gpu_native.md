@@ -541,3 +541,24 @@ reference for the physics gate. The [clocks](../../results/gpu-native-2026-12-13
 include the duration of each four-event block per worker. Each warm
 block estimate divides its longest worker time by 16. There was no
 barrier between blocks. The first row measures the full interval.
+
+Job 63104491 (build 63104489) improved the device time. Its 40
+comparisons against its internal control all passed, including the
+split below the scattering transition. However the control's own
+contribution checksum differed from job 63104446. I have withheld
+these schedules pending a comparison across builds.
+
+| Job 63104491 | Device ms/event, ideal | Wall ms/event, slowest rank |
+| :--- | ---: | ---: |
+| Original charged search, four steps | 16.77 | 17.66 |
+| Leaf search, four steps | 13.32 | 14.20 |
+| Leaf search, two steps | 11.75 | 12.63 |
+| Leaf search, one step | 11.40 | 12.28 |
+| Leaf search, two steps with energy split | 11.91 | 12.79 |
+
+Rebuild the two controls with a dump of sorted contributions.
+Compare the event, track, step, cell, energy, position and time
+separately. I suspect that contraction of floating point expressions
+changed with compiler inlining. I expect the two controls to agree
+when built with contraction disabled. Do not count the timing of a
+different binary as the cost of that check.
