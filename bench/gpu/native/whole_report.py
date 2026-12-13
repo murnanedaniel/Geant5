@@ -22,11 +22,29 @@ def collect(root, dest, job, audit):
     for name in ['common.sha256', 'device.sha256', 'order', 'startup', 'target', 'scope', 'policy', 'setup', 'early.sha256']:
         if (source / name).is_file():
             copy(source / name, dest / job)
+    gang = source / 'gang'
+    if gang.exists():
+        copy(gang, dest / job)
+        timing = read(check / 'gang.json')
+        assert timing['mode'] == gang.read_text().strip() and timing['order'] == order
+        copy(check / 'gang.json', dest / audit)
+        if timing['mode'] == 'staged':
+            dataset, seal = timing['dataset']
+            path = root / f'p3-gangdata-{dataset}'
+            assert hashlib.sha256((path / 'index.json').read_bytes()).hexdigest() == seal
+            copy(path / 'verified', dest / dataset)
     for engine in order:
         folder = source / engine
         clock = read(folder / 'times.json')
         assert engine == clock['engine']
         copy(folder / 'times.json', dest / job / engine)
+        if gang.exists():
+            for name in ('start', 'launch', 'end', 'stage', 'stage.log', 'gang.json'):
+                if (folder / name).is_file():
+                    copy(folder / name, dest / job / engine)
+            assert clock['events'] == 512
+            assert abs(timing[engine]['total_s']*1000/clock['events'] -
+                       clock['startup_through_exit_ms_per_event']) < 1.e-6
         if engine == 'external':
             config = read(folder / 'configuration.json')
             assert len(config) == 4 and all(r['gpu'] and r['uses_rz_map'] for r in config)
@@ -38,6 +56,8 @@ def collect(root, dest, job, audit):
             assert row['run'] == 1032 + 2*rank and row['engine'] == engine
             assert not row['failures'] and row['readout']['events'] == clock['events']//4
             assert row['readout']['parents'] == row['readout']['daughters']
+            if gang.exists():
+                assert row[engine + '_identical'] == 128
             if engine == 'stock':
                 assert row['different'] == []
             copy(file, dest / audit / engine / f'w00{rank}')
