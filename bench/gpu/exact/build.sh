@@ -3,7 +3,7 @@ set -euo pipefail
 A=$1
 D=$PWD/bench/gpu/exact
 H=$(realpath "$A/../../wp4/src/g4hepem/G4HepEm")
-O=$A/build-$SLURM_JOB_ID
+O=$A/build-$SLURM_JOB_ID${G5_BUILD_LABEL:+-$G5_BUILD_LABEL}
 mkdir -p "$O/tmp"
 git rev-parse HEAD > "$O/version"
 git -C "$H" rev-parse HEAD >> "$O/version"
@@ -19,7 +19,7 @@ for src in "$H"/{G4HepEmData,G4HepEmDataJsonIO}/src/*.cc; do
   g++ "${flags[@]}" -c "$src" > "$(basename "$src").log" 2>&1 &
   pids+=($!)
 done
-"$C/bin/nvcc" "${flags[@]}" -arch=sm_80 -Xptxas=-v --expt-relaxed-constexpr -c "$D/replay.cu" -o replay.o > cuda.log 2>&1 &
+"$C/bin/nvcc" "${flags[@]}" -arch=sm_80 -Xptxas=-v --expt-relaxed-constexpr -c "${G5_CUDA_SOURCE:-$D/replay.cu}" -o replay.o > cuda.log 2>&1 &
 pids+=($!)
 rc=0
 for pid in "${pids[@]}"; do wait "$pid" || rc=1; done

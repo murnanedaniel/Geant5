@@ -1,0 +1,16 @@
+0, 00000000:03:00.0, 881 MiB
+1, 00000000:41:00.0, 0 MiB
+2, 00000000:82:00.0, 881 MiB
+3, 00000000:C1:00.0, 881 MiB
+couples 17 regions 8 brems_MeV 1000 cut_MeV 0.001
+G5_DEVICE name=NVIDIA A100-SXM4-40GB pci=65 capacity=131072 registers=142 local=2488 occupancy=0.1875 used=597753856
+rank 0 total 274741 host 2130 device 272611 changed 0 compared 272328 wrong 0
+couples 17 regions 8 brems_MeV 1000 cut_MeV 0.001
+G5_DEVICE name=NVIDIA A100-SXM4-40GB pci=65 capacity=131072 registers=142 local=2488 occupancy=0.1875 used=597753856
+rank 1 total 217244 host 2243 device 215001 changed 0 compared 214755 wrong 0
+couples 17 regions 8 brems_MeV 1000 cut_MeV 0.001
+G5_DEVICE name=NVIDIA A100-SXM4-40GB pci=65 capacity=131072 registers=142 local=2488 occupancy=0.1875 used=597753856
+rank 2 total 229891 host 2043 device 227848 changed 0 compared 227625 wrong 0
+couples 17 regions 8 brems_MeV 1000 cut_MeV 0.001
+G5_DEVICE name=NVIDIA A100-SXM4-40GB pci=65 capacity=131072 registers=142 local=2488 occupancy=0.1875 used=597753856
+rank 3 total 265214 host 2165 device 263049 changed 0 compared 262736 wrong 0

@@ -1,0 +1,22 @@
+G5_SHOWER roots=6 nodes=29574 sensitive=4032 unknown=0 tolerance=1e-09
+G5_SHOWER cell_checks=12096
+G5_SHOWER shape=G4Box count=9792
+G5_SHOWER shape=G4Polyhedra count=6
+G5_SHOWER shape=G4Trd count=19776
+G5_SHOWER region=0 count=6177
+G5_SHOWER region=1 count=12354
+G5_SHOWER region=2 count=2337
+G5_SHOWER region=3 count=4674
+G5_SHOWER region=4 count=2304
+G5_SHOWER region=5 count=1728
+G5_GAMMA materials=8 atoms=27 shells=162 knots=83398 max_pe_relative=1.76600571e-15
+G5_LOSS materials=8 samples_per_rate=768 mass=0.51099891 limited_placements=4032
+G5_RATE_AUDIT checks=6827214 changed=2959360 limits=287670 failed=0 max_error=3.13776470999e-16
+unmapped=0
+region=0 rays=3335 rest=10 wrong_couple=0 zero=0 initial_disagreement=15 fallback=0 distance_over_um=15 wrong_destination=15 max_mm=121.882049
+region=1 rays=60763 rest=197 wrong_couple=0 zero=0 initial_disagreement=357 fallback=0 distance_over_um=357 wrong_destination=357 max_mm=448.20903
+region=2 rays=151 rest=0 wrong_couple=0 zero=0 initial_disagreement=2 fallback=0 distance_over_um=2 wrong_destination=2 max_mm=241.333163
+region=3 rays=22173 rest=228 wrong_couple=0 zero=0 initial_disagreement=43 fallback=0 distance_over_um=43 wrong_destination=43 max_mm=319.555595
+region=4 rays=49137 rest=1053 wrong_couple=0 zero=0 initial_disagreement=46 fallback=0 distance_over_um=46 wrong_destination=46 max_mm=113.041397
+region=5 rays=22330 rest=623 wrong_couple=0 zero=0 initial_disagreement=5 fallback=0 distance_over_um=5 wrong_destination=5 max_mm=340.640773
+different_initial=467 official_zero=467 from_current_zero=467 redirected_mismatch=0

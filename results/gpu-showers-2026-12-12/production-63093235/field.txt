@@ -1,0 +1,16 @@
+run 1000
+G5_CONSTANT_FIELD region r < 1159.999 mm, -2999.9989999999998 < z < 2999.9989999999998 mm, B = (0x0p+0, 0x0p+0, 0x1.89374bc6a7efbp-9), 1226100 points agree
+G5_CONSTANT_FIELD mode=on threads=1 calls=19301753 one_step=10980697 loop=8321056 stock=0 points_outside=4619225 shortened=19301753 differ=0
+G5_ZERO_FIELD mode=on threads=1 calls=47206239 outside=26835669 shortened=26387655 differ=0
+run 1002
+G5_CONSTANT_FIELD region r < 1159.999 mm, -2999.9989999999998 < z < 2999.9989999999998 mm, B = (0x0p+0, 0x0p+0, 0x1.89374bc6a7efbp-9), 1226100 points agree
+G5_CONSTANT_FIELD mode=on threads=1 calls=19970371 one_step=10997833 loop=8972538 stock=0 points_outside=4823702 shortened=19970371 differ=0
+G5_ZERO_FIELD mode=on threads=1 calls=49195167 outside=28193613 shortened=27724929 differ=0
+run 1004
+G5_CONSTANT_FIELD region r < 1159.999 mm, -2999.9989999999998 < z < 2999.9989999999998 mm, B = (0x0p+0, 0x0p+0, 0x1.89374bc6a7efbp-9), 1226100 points agree
+G5_CONSTANT_FIELD mode=on threads=1 calls=19572391 one_step=11039908 loop=8532483 stock=0 points_outside=4708795 shortened=19572391 differ=0
+G5_ZERO_FIELD mode=on threads=1 calls=48317593 outside=27670557 shortened=27211679 differ=0
+run 1006
+G5_CONSTANT_FIELD region r < 1159.999 mm, -2999.9989999999998 < z < 2999.9989999999998 mm, B = (0x0p+0, 0x0p+0, 0x1.89374bc6a7efbp-9), 1226100 points agree
+G5_CONSTANT_FIELD mode=on threads=1 calls=18177664 one_step=10151358 loop=8026306 stock=0 points_outside=4435498 shortened=18177664 differ=0
+G5_ZERO_FIELD mode=on threads=1 calls=44414433 outside=25210858 shortened=24763484 differ=0

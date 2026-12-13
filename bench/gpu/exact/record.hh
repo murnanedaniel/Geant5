@@ -1,6 +1,7 @@
 #pragma once
 
 namespace exact {
+inline constexpr double electronMassMeV = 0.51099891; // checked against the exported G4 pair threshold
 struct Vec { double x, y, z; };
 // A physical path in the placement tree, expressed in the local frame of the leaf.
 // The half widths in x and y are linear in local z for boxes and trapezoids.

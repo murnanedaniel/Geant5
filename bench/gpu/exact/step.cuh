@@ -1,6 +1,8 @@
 #pragma once
 #include "record.hh"
-#include "../ceiling/tables.h"
+#include <cstdint>
+#include <cstdlib>
+#include "../random.hh"
 #include "G4HepEmRandomEngine.hh"
 #include "G4HepEmRunUtils.icc"
 #include "G4HepEmInteractionUtils.icc"
@@ -12,7 +14,7 @@
 #include "G4HepEmElectronManager.icc"
 
 G4HepEmHostDevice double G4HepEmRandomEngine::flat() {
-#ifdef __CUDA_ARCH__
+#if defined(__CUDA_ARCH__) || defined(G5_CHECK_HOST)
   return static_cast<g5c::Rng*>(fObject)->u();
 #else
   std::abort();
@@ -44,7 +46,8 @@ struct Child {
 struct Result {
   Vec pos,dir;
   double time,energy,deposit,geometric,path;
-  double left[5], initial, factor, minimum;
+  double left[5], initial, factor, minimum, droppedMeV;
+  bool first;
   int process,volume,stopped,draws,late,dropped,n,fail;
   Child child[2];
 };
@@ -76,14 +79,21 @@ __device__ double remaining(const Input& s,int k,G4HepEmRandomEngine& r) {
   if (s.left[k]<0) return -log(r.flat());
   return fmax(0.,s.left[k] - (s.mfp[k]>0 ? s.previous/s.mfp[k] : 0));
 }
-__device__ void collide(Tables& tab, const Input& s,const Placement& p, int mc,
+// Standalone record replay uses its own step proposal. Live navigation
+// supplies a material-specific overload with persistent bounds.
+__device__ inline void proposal(Tables&,const Placement&,G4HepEmElectronTrack&) {}
+__device__ inline bool rejected(Tables& tab,const Placement&,G4HepEmTrack* t,double u) {
+  return EM::CheckDelta(&tab.data,t,u);
+}
+template<class Volume>
+__device__ void collide(Tables& tab, const Input& s,const Volume& p, int mc,
                         G4HepEmTrack* t, Result& y, G4HepEmRandomEngine& r, const Row* table) {
   const int k = y.process;
   y.left[k] = -1;
   const double energy = y.energy;
   const bool electron = s.pdg==11;
   const auto& cuts = tab.data.fTheMatCutData->fMatCutData[mc];
-  if (k<4 && EM::CheckDelta(&tab.data,t,r.flat())) { y.process = -4; return; }
+  if (k<4 && rejected(tab,p,t,r.flat())) { y.process = -4; return; }
   if (k==2) {
     annihilate(y,s,r);
   } else if (k==4) {
@@ -117,8 +127,10 @@ __device__ void collide(Tables& tab, const Input& s,const Placement& p, int mc,
       Ion::SampleDirections(energy,e,secondary,primary,&r);
       if (e<0.3 && p.plate &&
           EM::GetRestRange(tab.data.fTheElectronData,mc,e,log(e)) < safety(p,y.pos))
+      {
         y.dropped = 1;
-      else add(y,s,11,e,vectorOf(secondary));
+        y.droppedMeV = e;
+      } else add(y,s,11,e,vectorOf(secondary));
     } else {
       if (energy<=cuts.fSecGamProdCutE) return;
       e = energy<tab.params.fElectronBremModelLim ?
@@ -132,13 +144,11 @@ __device__ void collide(Tables& tab, const Input& s,const Placement& p, int mc,
   }
 }
 
-// Each input owns two secondary slots. There is no compaction or shower queue.
-__global__ void charged(Tables tab, const Placement* places, const Input* inputs, int n,
-                        unsigned partition, Result* results) {
-  int i = blockIdx.x*blockDim.x + threadIdx.x;
-  if (i>=n) return;
-  const auto& s = inputs[i];
-  auto& y = results[i];
+template<class Volume>
+__device__ void advanceCharged(Tables& tab,const Volume& p,const Input& s,Result& y,
+                               G4HepEmRandomEngine& r) {
+  y.droppedMeV = 0;
+  y.first = s.first;
   y.initial = y.minimum = y.factor = 0;
   for (auto& left : y.left) left = -1;
   y.n = y.fail = y.stopped = y.dropped = 0;
@@ -148,13 +158,16 @@ __global__ void charged(Tables tab, const Placement* places, const Input* inputs
   y.pos = s.pos;
   y.dir = s.dir;
   y.geometric = y.path = y.deposit = 0;
-  g5c::Rng random{0x5a17u,partition,0,unsigned(i),4,{},0};
-  G4HepEmRandomEngine r(&random);
+
   if (s.rest) {
     y.process = 2;
     annihilate(y,s,r);
+    const auto& a=y.child[0];
+    const auto& b=y.child[1];
+    if (s.energy!=0 || y.n!=2 || a.pdg!=22 || b.pdg!=22 ||
+        fabs(a.energy-mass)>1.e-12 || fabs(b.energy-mass)>1.e-12 ||
+        norm(a.dir+b.dir)>1.e-12) y.fail=1;
   } else {
-    const Placement& p = places[s.volume];
     const int mc = tab.mapping[p.couple];
     G4HepEmElectronTrack state;
     auto* t = state.GetTrack();
@@ -172,6 +185,7 @@ __global__ void charged(Tables tab, const Placement* places, const Input* inputs
     for (int j=0;j<4;++j)
       t->SetNumIALeft((j==2 && s.pdg==11) || (j==3 && !high) ? 1.e20 : remaining(s,j,r),j);
     EM::HowFarToDiscreteInteraction(&tab.data,&tab.params,&state);
+    proposal(tab,p,state);
     auto* rows = tab.rows + grid*(p.couple + (s.pdg<0 ? tab.couples : 0));
     Mixed w{};
     double proposed = state.GetPStepLength();
@@ -210,6 +224,7 @@ __global__ void charged(Tables tab, const Placement* places, const Input* inputs
     if (high) y.left[4] -= hardRate*y.path;
     y.initial = urban->fInitialRange;
     y.factor = urban->fDynamicRangeFactor;
+    y.first = urban->fIsFirstStep;
     y.minimum = urban->fTlimitMin;
     if (y.path>0 && !EM::ApplyMeanEnergyLoss(&tab.data,&tab.params,&state)) {
       Vec disp{};
@@ -231,13 +246,27 @@ __global__ void charged(Tables tab, const Placement* places, const Input* inputs
     y.energy = t->GetEKin();
     y.deposit = t->GetEnergyDeposit();
     y.volume = relocate(s,crossed);
-    if (y.energy>0 && y.process>=0) collide(tab,s,p,mc,t,y,r,rows);
+    if (y.energy>0 && y.process>=0 && y.process<5) collide(tab,s,p,mc,t,y,r,rows);
     if (y.energy<=0 && !y.stopped) y.stopped = s.pdg==11 ? 1 : 2;
   }
   if (y.process==3 && y.energy>0) y.stopped = 3; // boundary to hadronic transport
   y.late = y.time-norm(y.pos)/light > 25.5;
   if (y.late) y.stopped = 1;
-  y.draws = random.draws;
   if (!(y.energy>=0 && y.path>=0 && isfinite(y.energy+y.time+y.path+y.deposit+norm(y.pos)+norm(y.dir)))) y.fail = 1;
 }
+
+#ifndef G5_CHECK_HOST
+// Each input owns two secondary slots. There is no compaction or shower queue.
+__global__ void charged(Tables tab, const Placement* places, const Input* inputs, int n,
+                        unsigned partition, Result* results) {
+  int i = blockIdx.x*blockDim.x + threadIdx.x;
+  if (i>=n) return;
+  const auto& s = inputs[i];
+  auto& y = results[i];
+  g5c::Rng random{0x5a17u,partition,0,unsigned(i),4,{},0};
+  G4HepEmRandomEngine engine(&random);
+  advanceCharged(tab,places[s.volume],s,y,engine);
+  y.draws = random.draws;
+}
+#endif
 }

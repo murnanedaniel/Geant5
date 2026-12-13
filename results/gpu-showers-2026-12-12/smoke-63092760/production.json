@@ -1,0 +1,24 @@
+{
+ "totals": {
+  "events": 8,
+  "particles": 48774,
+  "parents": 60522,
+  "daughters": 60522,
+  "tracker_and_muon_hits": 47666,
+  "cells": 266956,
+  "contributions": 1530192,
+  "links_with_checked_id": 1698902,
+  "tracker_hits_in": 23889,
+  "tracker_hits_out": 23833,
+  "stopped": 46366,
+  "born_late": 3874,
+  "tracker_hits_removed_by_the_window_percent": 0.23441751433713742
+ },
+ "failures": [],
+ "dirs": [
+  "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra/pool-63092760/smoke/w000",
+  "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra/pool-63092760/smoke/w001",
+  "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra/pool-63092760/smoke/w002",
+  "/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra/pool-63092760/smoke/w003"
+ ]
+}
