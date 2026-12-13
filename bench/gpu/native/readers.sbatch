@@ -1,0 +1,38 @@
+#!/bin/bash
+#SBATCH -J g5-p3-readers
+#SBATCH -A m4958
+#SBATCH -q regular
+#SBATCH -C cpu
+#SBATCH -N 1
+#SBATCH -t 00:09:00
+#SBATCH --deadline=2026-12-16T05:50:00
+#SBATCH -o /global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra/link-%j.out
+set -euo pipefail
+umask 007
+A=/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra
+cd "$A/native"
+export G5_RETAIN_REASON=1 G5_STACK_TRACE=1
+pids=()
+for kind in "$@"; do
+  (
+    export G5_LINK_LABEL=$kind G5_DEVICE_JOB=63109495-range_wide_service
+    export G5_HOST_FLAGS="-DG5_GRAPH -DG5_INDEX -DG5_EMPTY -DG5_STREAM -DG5_FAST_HOST -DG5_STACK_TRACE"
+    case "$kind" in
+      stream) G5_HOST_FLAGS+=" -DG5_STREAM_PLAY" ;;
+      dual|dualstream)
+        G5_DEVICE_JOB=63109495-dual
+        G5_HOST_FLAGS+=" -DG5_DUAL"
+        if [[ $kind == dualstream ]]; then G5_HOST_FLAGS+=" -DG5_STREAM_PLAY"; fi ;;
+      auditstream)
+        G5_DEVICE_JOB=63109475
+        G5_HOST_FLAGS+=" -DG5_AUDIT -DG5_READBACK -DG5_TEAM -DG5_STREAM_PLAY" ;;
+      *) exit 2 ;;
+    esac
+    srun --exclusive -N1 -n1 -c40 bash bench/gpu/shower/live_build.sh "$A"
+    cmp "$A/link-$G5_DEVICE_JOB/lib/libG5Transport.so" "$A/link-$SLURM_JOB_ID-$kind/lib/libG5Transport.so"
+  ) > "$A/readers-$SLURM_JOB_ID-$kind.log" 2>&1 &
+  pids+=($!)
+done
+rc=0
+for pid in "${pids[@]}"; do wait "$pid" || rc=1; done
+exit "$rc"

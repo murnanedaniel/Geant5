@@ -3123,3 +3123,22 @@ question is how much more host concurrency helps. Require complete
 event and library records and compare native collections and raw
 contributions across worker counts. No timing can establish physics
 acceptance.
+
+## Streaming replay of the live packet history
+
+Job 63109734 spent a mean 1,564 ms per worker event in drain
+work outside the service with joint requests. Eliminate the
+vector of intermediate frames between the packet checks and
+Geant4 dispatch. Read packets in order into one scratch frame,
+keeping a separate copy of the preceding kinematics. Cache common
+process identifiers after resolving them against the actual
+Geant4 process manager. Keep ordered maps for other keys.
+Reconstruct the complete process and draw histograms at event end.
+
+I expect 8% to 20% less drain time outside exchange and 2% to
+6% less wall time on the same 128 events as job 63109514. Require
+the same device library, event keys, all collections, contribution
+bytes and counters. A malformed later packet can abort after an
+earlier callback. Reject the whole run on any such failure.
+Compare both separate and joint submissions. Keep the full-truth
+suspension control and validate the all-callback path separately.

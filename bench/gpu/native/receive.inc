@@ -1,19 +1,26 @@
 // Included in the private Geant5 tracking manager bridge. Replay only
 // data already returned by the graph. Geant4 assigns each new track ID.
 #ifdef G5_INDEX
-void play(Worker& w,Pending source,Worker::HistoryStart first) {
+void play(Worker& w,const Pending& source,Worker::HistoryStart first) {
   auto key=first.key;
 #else
-void play(Worker& w,Pending source,std::uint64_t key) {
+void play(Worker& w,const Pending& source,std::uint64_t key) {
 #endif
   auto& batch=w.batch;
 #ifdef G5_FAST_HOST
   // The tracking manager stacks daughters after dispatch, without
   // recursively playing them. Guard that assumption explicitly.
-  static thread_local TrackTape tape;
   static thread_local bool inUse=false;
   if (inUse) fail("recursive playback");
   inUse=true;
+#endif
+#ifdef G5_STREAM_PLAY
+  bool fallback=false;
+  Frame f{};
+  f.outcome.next=source.start;
+#else
+#ifdef G5_FAST_HOST
+  static thread_local TrackTape tape;
   tape.frames.clear();
   tape.fallback=false;
   tape.zeroCount=0;
@@ -21,13 +28,22 @@ void play(Worker& w,Pending source,std::uint64_t key) {
   TrackTape tape{};
 #endif
   tape.input=source;
+  bool& fallback=tape.fallback;
   auto current=source.start;
+#endif
 #ifdef G5_INDEX
   if (first.head<0) fail("missing device history");
-  for (int index=first.head;index>=0;index=batch.steps[index].next) {
+  int index=first.head;
+#ifdef G5_STREAM_PLAY
+  auto read=[&]() -> const Frame* {
+    if (index<0) return nullptr;
+    const auto& current=f.outcome.next;
+#else
+  for (;index>=0;index=batch.steps[index].next) {
+#endif
     if (index>=batch.count || --w.remaining<0) fail("device packet index");
     int next=batch.steps[index].next;
-    if (next!=-1 && next<=index) fail("device packet order");
+    if (next!=-1 && (next<=index || next>=batch.count)) fail("device packet order");
 #else
   auto found=w.head.find(key);
   if (found==w.head.end()) fail("missing device history");
@@ -43,27 +59,37 @@ void play(Worker& w,Pending source,std::uint64_t key) {
 #endif
     if (r.transfer==Transfer::ambiguous) {
       if (next>=0) fail("step after hand-back");
-      tape.fallback=true;
-      if (r.step==current.step) break;
+      fallback=true;
+      if (r.step==current.step) {
+#ifdef G5_STREAM_PLAY
+        return nullptr;
+#else
+        break;
+#endif
+      }
       if (current.id.pdg!=22 || r.process!=1091 || !r.boundary || r.after<0 || r.count || r.deposit)
         fail("invalid partial photon flight");
       ++w.stats.interrupted;
     }
-    if (r.step<=current.step || r.before<0 || r.count>2)
+    if (r.step<=current.step || r.before<0 || r.count<0 || r.count>2)
       fail("step order track "+std::to_string(key)+" from "+std::to_string(current.step)+
            " to "+std::to_string(r.step)+" before "+std::to_string(r.before)+
            " after "+std::to_string(r.after)+" n "+std::to_string(r.count));
+    const auto previous=current.step;
+#ifndef G5_STREAM_PLAY
     Frame f{};
+    f.outcome.next=current;
+#endif
     f.pre=r.pre; f.before=r.before; f.last=r.last;
     auto& step=f.outcome;
     auto& to=step.next;
-    to=current;
     to.position=r.end; to.direction=r.dir; to.kineticMeV=r.energy;
     to.timeNs=r.time; to.step=r.step; to.nextRandomBlock=r.counter;
     to.placement=r.after; to.atRest=r.atRest; to.boundary=r.boundary;
     step.count=r.count;
+    if (r.count && (r.offset<0 || batch.created<r.count || r.offset>batch.created-r.count))
+      fail("daughter offset");
     for (int j=0;j<r.count;++j) {
-      if (r.offset+j>=batch.created) fail("daughter offset");
       const auto& child=batch.births[r.offset+j];
       step.children[j]=child.child;
 #ifdef G5_INDEX
@@ -99,14 +125,21 @@ void play(Worker& w,Pending source,std::uint64_t key) {
 #endif
     if (to.id.pdg==22) {
       ++w.stats.photons;
-      w.stats.planes+=to.step-current.step-1;
+      w.stats.planes+=to.step-previous-1;
     } else ++w.stats.charged;
-    ++w.stats.processes[code(current,step)];
+#ifdef G5_STREAM_PLAY
+    index=next;
+    return &f;
+  };
+  dispatch<true>(w,source,fallback,read);
+#else
+    ++w.stats.processes[code(current.id.pdg,step)];
     ++w.stats.draws[{to.id.pdg,r.draws}];
     tape.frames.push_back(f);
     current=to;
   }
   dispatch(w,tape);
+#endif
 #ifdef G5_FAST_HOST
   inUse=false;
 #endif
@@ -188,6 +221,9 @@ bool consume(Worker& w,G4Track* t) {
 void nativeDrain(Worker& w) {
   w.complete();
   std::vector<Particle> input;
+#ifdef G5_STREAM_PLAY
+  input.reserve(w.pending.size());
+#endif
   for (auto& item:w.pending) input.push_back(item.start);
   auto& b=w.batch;
   if (w.native->run(input.data(),int(input.size()),&b)) fail(w.native->error());

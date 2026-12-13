@@ -43,6 +43,7 @@
 #include <execinfo.h>
 #include <fstream>
 #include <filesystem>
+#include <iterator>
 #include <limits>
 #include <memory>
 #include <set>
@@ -52,6 +53,9 @@
 #include <mutex>
 #endif
 
+#if defined(G5_STREAM_PLAY) && (!defined(G5_FAST_HOST) || !defined(G5_GRAPH) || !defined(G5_INDEX))
+#error G5_STREAM_PLAY requires G5_FAST_HOST, G5_GRAPH and G5_INDEX
+#endif
 #ifdef G5_GRAPH
 #include "../native/history.hh"
 #include "../native/packet.hh"
@@ -77,6 +81,21 @@ bool em(const G4Track& t) {
 }
 G4EventManager* manager() { return G4EventManager::GetEventManager(); }
 
+#ifdef G5_STREAM_PLAY
+// Compact indices only for the common keys. Keep the ordered maps for
+// everything else and for the complete per-event output.
+constexpr int emCodes[]={22,11,-11};
+int speciesSlot(int pdg) {
+  return pdg==22 ? 0 : pdg==11 ? 1 : pdg==-11 ? 2 : -1;
+}
+constexpr int processCodes[]={1091,2001,2002,2003,2004,2005,2006,2007,2008,2009,
+                              2010,2011,2012,2013,2014,4121,7401};
+int processSlot(int id) {
+  if (id==1091) return 0;
+  if (id>=2001 && id<=2014) return id-2000;
+  return id==4121 ? 15 : id==7401 ? 16 : -1;
+}
+#endif
 struct Summary {
   int event=-1;
   double dispatchMs{},captureMs{},smallKernel{};
@@ -98,6 +117,26 @@ struct Summary {
   std::vector<int> occupancy;
   std::vector<Contribution> contributions;
 
+#ifdef G5_STREAM_PLAY
+  static constexpr int drawBins=64;
+  long processBins[std::size(processCodes)]{};
+  long drawCounts[std::size(emCodes)][drawBins]{};
+  void countStep(int pdg,int id,int n) {
+    int k=processSlot(id);
+    if (k>=0) ++processBins[k];
+    else ++processes[id];
+    int i=speciesSlot(pdg);
+    if (i>=0 && n>=0 && n<drawBins) ++drawCounts[i][n];
+    else ++draws[{pdg,n}];
+  }
+  void collectCounts() {
+    for (std::size_t k=0;k<std::size(processCodes);++k)
+      if (processBins[k]) processes[processCodes[k]]+=processBins[k];
+    for (std::size_t i=0;i<std::size(emCodes);++i)
+      for (int n=0;n<drawBins;++n)
+        if (drawCounts[i][n]) draws[{emCodes[i],n}]+=drawCounts[i][n];
+  }
+#endif
   void save() {
     if (event<0) return;
 #ifdef G5_TEAM
@@ -141,6 +180,9 @@ struct Summary {
                 static_cast<unsigned long>(sent),static_cast<unsigned long>(received),
                 static_cast<unsigned long>(peakBytes),key,resumed,returned,cells,cellEnergy,
                 elapsed(finalize),borrowed,restToMatter,nonzeroRest,protectedLate);
+#ifdef G5_STREAM_PLAY
+    collectCounts();
+#endif
     for (auto [code,n]:processes) std::printf("G5_PROCESS %d %d %ld\n",event,code,n);
     for (auto [pair,n]:draws) std::printf("G5_DRAW %d %d %d %ld\n",event,pair.first,pair.second,n);
     std::printf("G5_QUEUE %d",event);
@@ -220,6 +262,9 @@ struct Worker {
   std::map<std::pair<int,int>,G4VProcess*> processes;
 #ifdef G5_FAST_HOST
   G4ParticleDefinition* speciesCache[3]{};
+#ifdef G5_STREAM_PLAY
+  G4VProcess* processCache[std::size(emCodes)][std::size(processCodes)]{};
+#endif
 #endif
   Summary stats;
   std::unique_ptr<cost::Replay> replay;
@@ -255,6 +300,18 @@ struct Worker {
   }
 
   G4VProcess* process(G4ParticleDefinition* particle,int code) {
+#ifdef G5_STREAM_PLAY
+    int i=speciesSlot(particle->GetPDGEncoding()),k=processSlot(code);
+    if (i>=0 && k>=0) {
+      auto& cached=processCache[i][k];
+      if (!cached) cached=resolveProcess(particle,code);
+      return cached;
+    }
+#endif
+    return resolveProcess(particle,code);
+  }
+
+  G4VProcess* resolveProcess(G4ParticleDefinition* particle,int code) {
     auto key=std::make_pair(particle->GetPDGEncoding(),code);
     auto prior=processes.find(key);
     if (prior!=processes.end()) return prior->second;
@@ -501,9 +558,9 @@ struct TrackTape {
   bool fallback{};
 };
 
-int code(const Particle& p,const Outcome& out) {
+int code(int pdg,const Outcome& out) {
   if (out.transfer==Transfer::nuclear) return 4121;
-  if (p.id.pdg==22) return out.process;
+  if (pdg==22) return out.process;
   switch(out.process) {
     case -3: return 1091;
     case -2: return 2010;
@@ -563,23 +620,48 @@ void nuclear(Worker& w,G4Track& track,G4Step& step,G4TrackVector& children,G4VPr
   hadronic->EndTracking();
 }
 
-void dispatch(Worker& w,TrackTape& tape) {
-  auto* t=tape.input.track;
+#ifdef G5_STREAM_PLAY
+// The next packet overwrites the scratch outcome. Retain only what
+// dispatch needs from the preceding step, leaving physics caches in place.
+struct PlaybackState {
+  Identity id;
+  Vec position,direction;
+  double timeNs;
+  int placement;
+  std::uint64_t step,nextRandomBlock;
+  bool atRest;
+  PlaybackState(const Particle& p)
+    : id(p.id),position(p.position),direction(p.direction),timeNs(p.timeNs),
+      placement(p.placement),step(p.step),nextRandomBlock(p.nextRandomBlock),atRest(p.atRest) {}
+};
+#endif
+
+// Read one checked step at a time. The final read can consume a hand-back
+// marker without producing a step, including on a zero-step history.
+template<bool Streaming=false,class Reader>
+void dispatch(Worker& w,const Pending& input,const bool& fallback,Reader&& read) {
+  const auto* row=read();
+  auto* t=input.track;
   auto* emgr=manager();
   auto* sm=emgr->GetTrackingManager()->GetSteppingManager();
   auto* ta=emgr->GetUserTrackingAction();
   auto* action=sm->GetUserAction();
   G4Step step;
   G4TrackVector* children=step.NewSecondaryVector();
-  auto state=tape.input.start;
+#ifdef G5_STREAM_PLAY
+  PlaybackState state=input.start;
+#else
+  auto state=input.start;
+#endif
   t->SetStep(&step);
   step.InitializeStep(t);
   if (ta) ta->PreUserTrackingAction(t);
-  for (std::size_t i=0;i<tape.frames.size();++i) {
-    const auto& frame=tape.frames[i];
+  bool advanced=false;
+  while (row) {
+    const auto& frame=*row;
     const auto& result=frame.outcome;
     const auto& to=result.next;
-    if (i) step.CopyPostToPreStepPoint();
+    if (advanced) step.CopyPostToPreStepPoint();
 #ifdef G5_GRAPH
     if (state.id.pdg==22 && to.step>state.step+1) {
       for (auto j=state.step+1;j<to.step;++j) t->IncrementCurrentStepNumber();
@@ -604,7 +686,10 @@ void dispatch(Worker& w,TrackTape& tape) {
     pre->SetMaterial(lv->GetMaterial());
     pre->SetMaterialCutsCouple(lv->GetMaterialCutsCouple());
     pre->SetSensitiveDetector(lv->GetSensitiveDetector());
-    int id=code(state,result);
+    int id=code(state.id.pdg,result);
+#ifdef G5_STREAM_PLAY
+    if constexpr (Streaming) w.stats.countStep(state.id.pdg,id,result.draws);
+#endif
     auto* by=w.process(t->GetDefinition(),id);
     post->SetProcessDefinedStep(by);
     post->SetStepStatus(state.atRest ? fAtRestDoItProc : to.boundary ? fGeomBoundary :
@@ -704,21 +789,23 @@ void dispatch(Worker& w,TrackTape& tape) {
       w.stats.lateEnergy+=to.kineticMeV;
     }
     state=to;
-    if (t->GetTrackStatus()==fStopAndKill && i+1!=tape.frames.size())
+    advanced=true;
+    row=read();
+    if (t->GetTrackStatus()==fStopAndKill && row)
       fail("device advanced past track end");
   }
   const auto status=t->GetTrackStatus();
   bool resume=status==fAlive || status==fStopButAlive || status==fSuspend;
-  if (tape.fallback) {
+  if (fallback) {
     ++w.stats.fallback;
     w.hostOnly.insert(t->GetTrackID());
   }
   if (resume) {
     w.randomBlock[t->GetTrackID()]=state.nextRandomBlock;
     t->SetTrackStatus(fSuspend);
-    if (!tape.frames.empty()) t->SetTouchableHandle(t->GetNextTouchableHandle());
+    if (advanced) t->SetTouchableHandle(t->GetNextTouchableHandle());
     if (state.placement==outside) ++w.stats.exits;
-    else if (tape.fallback) ++w.stats.returned;
+    else if (fallback) ++w.stats.returned;
     else ++w.stats.resumed;
   } else ++w.stats.ends;
   if (ta) ta->PostUserTrackingAction(t);
@@ -727,6 +814,13 @@ void dispatch(Worker& w,TrackTape& tape) {
   if (resume) emgr->GetStackManager()->PushOneTrack(t);
   else delete t;
   emgr->StackTracks(children);
+}
+
+void dispatch(Worker& w,TrackTape& tape) {
+  std::size_t i=0;
+  dispatch(w,tape.input,tape.fallback,[&]() -> const Frame* {
+    return i<tape.frames.size() ? &tape.frames[i++] : nullptr;
+  });
 }
 
 #ifdef G5_GRAPH
@@ -792,7 +886,7 @@ void transport(Worker& w,std::size_t first,std::size_t count) {
       else {
         if (from.id.pdg==22) ++w.stats.photons;
         else ++w.stats.charged;
-        ++w.stats.processes[code(from,r)];
+        ++w.stats.processes[code(from.id.pdg,r)];
         ++w.stats.draws[{from.id.pdg,draws[track]}];
         draws[track]=0;
       }
