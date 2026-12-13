@@ -291,6 +291,9 @@ void prepare(Pipe& gpu) {
 #ifdef G5_PHOTON_WARP_BUILD
     auto& flight=flightPlans.at(gpu.rank);
     if (flight.mode) photonwarp::start(flight);
+#ifdef G5_BRANCH_FACES
+    if (flight.mode) frontier::start(gpu.rank);
+#endif
 #endif
     gpu.issue(j,part,1,true);
     score(gpu,j);
@@ -314,6 +317,9 @@ void prepare(Pipe& gpu) {
     ref.test(false,restored,x.n,gpu.out);
 #ifdef G5_PHOTON_WARP_BUILD
     if (flight.mode) photonwarp::finishCheck(flight,gpu.rank,part,x.n);
+#ifdef G5_BRANCH_FACES
+    if (flight.mode) frontier::finish(gpu.rank,part);
+#endif
 #endif
     std::printf("columns_verified rank=%d part=%d slot=%d contributions=%d cells=%d original=%zu columns=%zu\n",
                 gpu.rank,part,j,x.n.hit,x.n.cell,x.n.hit*sizeof(Contribution)+x.n.cell*sizeof(Cell),

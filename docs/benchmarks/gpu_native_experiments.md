@@ -4690,3 +4690,21 @@ comparisons and matching work across schedules. Reject an
 overflow. I forecast 9.2 to 9.6 ms for one pass over 1,024
 distinct events including fresh host staging. A new grouping
 requires reporting change in timing and output separately.
+
+## Compact irregular charged crossings
+
+Job 63119081 measured 610 to 643 ms of charged boundary
+navigation per GPU in the profiled pass. Try a two-stage
+query. Complete interior steps for verified adjacent convex
+layers first. Place all unresolved charged indices into a
+separate queue and run the original navigator for each of
+them. The permutation, state indices, random streams and
+sampling kernel stay fixed. Before timing check each moving
+charged query against both the original fast path and its
+underlying geometry query. Check every result and direct
+photon flight as in the refill comparison.
+
+I predict 20% to 40% of crossings require the second path
+and 9.4 to 9.8 ms per event in the fresh pass. The cost of
+extra kernels on short waves may exceed the divergence
+savings. Reject the change on a single different crossing.

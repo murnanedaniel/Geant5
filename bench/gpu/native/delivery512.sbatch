@@ -38,6 +38,7 @@ case "${2:-base}" in
     export G5_PHOTON_WARP=2
     cp "$A/geo-63090933/geometry.bin.loss" loss.bin ;;
   bands) export G5_BAND_SPLIT=1 ;;
+  faces) export G5_PHOTON_WARP=2 ;;
   photon[012]) export G5_PHOTON_WARP=${2#photon} ;;
   mapped|burst) export G5_DIRECT_FINAL=1 ;;
   grid0|grid1|grid2) export G5_RESIDENT_QUEUE="${2#grid}" ;;
@@ -78,13 +79,16 @@ if [[ ${2:-base} == burst || ${2:-base} == mapped ]]; then test "$(grep -c 'dire
 if [[ ${2:-base} == indexed ]]; then
   test "$(grep -c 'loss_verified rank=' log)" = 4
 fi
-if [[ ${2:-base} == photon[12] || ${2:-base} == indexed ]]; then
+if [[ ${2:-base} == faces ]]; then
+  test "$(grep 'face_verified rank=' log |cut -d' ' -f2,3 |sort -u |wc -l)" = 20
+fi
+if [[ ${2:-base} == photon[12] || ${2:-base} == faces || ${2:-base} == indexed ]]; then
   test "$(grep -c "photon_map rank=.* mode=$G5_PHOTON_WARP " log)" = 4
   test "$(grep -c "photon_kernel mode=$G5_PHOTON_WARP " log)" = 8
   test "$(grep "photon_verified rank=.* mode=$G5_PHOTON_WARP " log | cut -d' ' -f2,3 |sort -u |wc -l)" = 20
 fi
 if [[ ${2:-base} == bands ]]; then test "$(grep -c 'band_graph rank=.* enabled=1' log)" = 8; fi
-if [[ ${2:-base} == columns || ${2:-base} == indexed || ${2:-base} == burst || ${2:-base} == bands || ${2:-base} == photon* || ${2:-base} == mapped ]]; then test "$(grep -c "columns_verified rank=" log)" = 20; fi
+if [[ ${2:-base} == columns || ${2:-base} == faces || ${2:-base} == indexed || ${2:-base} == burst || ${2:-base} == bands || ${2:-base} == photon* || ${2:-base} == mapped ]]; then test "$(grep -c "columns_verified rank=" log)" = 20; fi
 if [[ ${2:-base} == grid[12] ]]; then
   test "$(grep -c "resident_grid rank=.* mode=$G5_RESIDENT_QUEUE " log)" = 8
   test "$(grep -c "resident_ready rank=.* mode=$G5_RESIDENT_QUEUE " log)" = 4

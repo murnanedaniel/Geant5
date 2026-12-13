@@ -750,6 +750,9 @@ inline cudaGraphExec_t graph(Device d,cudaStream_t stream,int program=0) {
 #include "launch_shape.inc"
 #endif
 #include "photonwarp.inc"
+#ifdef G5_BRANCH_FACES
+#include "frontier.inc"
+#endif
 inline cudaGraphExec_t graph(Device d,cudaStream_t stream,photonwarp::Plan flight={}) {
 #else
 inline cudaGraphExec_t graph(Device d,cudaStream_t stream) {
@@ -838,6 +841,9 @@ inline cudaGraphExec_t graph(Device d,cudaStream_t stream) {
     reshape(body,d,64);
 #endif
     photonwarp::install(body,d,flight,cacheBytes);
+#ifdef G5_BRANCH_FACES
+    frontier::install(body,d);
+#endif
   }
 #elif defined(G5_LAUNCH_SEARCH)
   if (program) reshape(body,d,program);
