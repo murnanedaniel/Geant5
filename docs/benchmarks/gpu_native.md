@@ -623,3 +623,46 @@ the original callback control from job 63104378. Compare each EDM4hep
 collection with that job, including truth and parent links. Require
 the same contribution files byte for byte. No physics acceptance can
 come from matching the rejected control.
+
+## Indexed callbacks and larger photon batches
+
+Job 63104615 used device-linked histories from build 63104610.
+The full clock was 1,606.24 ms per event. The host part of the
+drain, at ideal balance, fell from 725.31 ms in job 63104378 to
+597.56 ms. Job 63104618 checked all 37 collections on all 96 event
+assignments. Every collection and contribution file matched. The
+[manifest](../../results/gpu-native-2026-12-13/63104618/large.sha256)
+relative to the Astra directory has SHA256
+`3aca3977a9452f9242200b15d54708961b732bab84a044b603880373bda31ad6`.
+
+Job 63104641 used build 63104640. The largest photon batches reduced
+device time by 10.1%. All 48 identity checks passed. In diagnostic
+pass zero, rank zero spent 25.49 ms per event on charged updates and
+10.01 ms on direct photon flights on one A100. On rank one with the
+32,768 threshold, those costs were 25.50 and 7.29 ms respectively.
+
+| Job 63104641, minimum photon batch | Steps in charged tail | Device ms/event, ideal | Wall ms/event, slowest rank |
+| :--- | ---: | ---: | ---: |
+| No minimum | 4 | 11.41 | 12.25 |
+| 8,192 | 4 | 11.02 | 11.88 |
+| 32,768 | 4 | 10.52 | 11.36 |
+| 131,072 | 4 | 10.26 | 11.10 |
+| 32,768 | 16 | 10.50 | 11.34 |
+| 32,768 | 64 | 11.06 | 11.90 |
+
+Job 63104662 (build 63104661) compared four ordering policies against
+the unbuffered control. All 40 checks matched. Ordering by photon
+incidence and energy, photon energy alone, finer charged energy groups
+and the combined ordering all cost more. Device times ranged from
+11.41 to 11.52 ms against the 11.36 ms control. Discard all four.
+
+### Charged navigation prediction
+
+In the largest photon batch configuration, try separating charged
+navigation from sampling to keep the register and memory cost of
+the two stages apart. Also test an interior shortcut that computes
+the exact safety against six planes without clipping a second time.
+Validate every distance, safety and destination with the full search
+in the warm-up. I expect a gain of at least 5% from the shortcut.
+The separate navigation launch may erase that saving. Compare each
+combination with the same binary on the full resident bank.
