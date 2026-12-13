@@ -5166,3 +5166,22 @@ Build 63121694 omitted the warp ordinal helper when
 selecting the compact layout. Keep that common reservation
 code in both builds and select only the tile storage type.
 No timing ran. The prediction and checks are unchanged.
+
+## Compare queue layout and photon fusion on the same node
+
+Use one regular allocation for the fresh control from job
+63120471, the compact charged queue from build 63121743
+and the sparse photon grid from build 63121532. Keep the
+forecasts and independent control for each. Reject any
+change to the input mapping or assignment in this comparison.
+Report the single pass and four continuous passes separately.
+
+Use the last part of this allocation for the separate
+first-group test from build 63121387. Its assignment changes
+by design. Compare it only to its own ordinary staging arm
+on the same assignment, with the full group checks and
+independent count comparison. Job 63121278 took 9.692 ms
+per event with direct upload and early ancestry copies.
+Its own control took 9.636 ms. I expect the verified mailbox
+and concurrent grouping to save 0.04 to 0.15 ms over that
+direct result on comparable hardware.

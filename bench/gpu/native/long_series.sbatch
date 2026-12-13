@@ -16,6 +16,9 @@ cd "$A/native"
 O=$A/p3-series-$SLURM_JOB_ID
 mkdir "$O"
 options=(63120345:base 63121039:signed 63121001:words 63120954:photonqueue)
+if [[ ${1:-} == layout ]]; then
+  options=(63120345:base 63121743:packed 63121532:sparse 63121387:head)
+fi
 printf '%s\n' "${options[@]}" > "$O/roster"
 for variant in "${options[@]}"; do
   build=${variant%:*}
@@ -28,13 +31,17 @@ for variant in "${options[@]}"; do
   export G5_BATCH_TAG=$mode
   src=$A/p3-scale-$SLURM_JOB_ID-$mode
   status=0
-  bash bench/gpu/native/extended.sbatch "$build" 63119700 refill "$mode" > "$O/$mode.out" 2>&1 || status=$?
+  clock=refill
+  if [[ $mode == head ]]; then clock=merge; fi
+  bash bench/gpu/native/extended.sbatch "$build" 63119700 "$clock" "$mode" > "$O/$mode.out" 2>&1 || status=$?
   if ((!status)); then
     cmp "$A/build-$build/replay" "$src/measure" || status=1
     python3 -B bench/gpu/native/fresh_report.py "$src" > "$O/$mode.report" || status=1
   fi
   if [[ $mode != base && $status == 0 ]]; then
-    cmp "$A/p3-scale-$SLURM_JOB_ID-base/assignment.csv" "$src/assignment.csv" || status=1
+    if [[ $mode != head ]]; then
+      cmp "$A/p3-scale-$SLURM_JOB_ID-base/assignment.csv" "$src/assignment.csv" || status=1
+    fi
     cmp "$A/p3-scale-$SLURM_JOB_ID-base/mapping.csv" "$src/mapping.csv" || status=1
   fi
   echo "$status" > "$O/$mode.status"
