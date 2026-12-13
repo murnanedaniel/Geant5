@@ -1948,3 +1948,22 @@ a separate preflight before starting the clock. Keep the same
 latency limit and digest and cell checks on all measured passes.
 I expect both slots to pass all checks before measuring the
 original trial conditions.
+
+## Testing the electron cut at birth
+
+Job 63108925 reproduced the missing callback at event 56 of run
+1022. Geant4 killed electron 319017 in placement 12764. The range
+was 2.1222665000630205e-6 mm for 60.71317511002067 eV. The CPU and
+exported geometry both gave a clearance of 2.5276446649069584e-6 mm.
+The GPU instead kept the electron and finished a history with no
+observable descendants. Discard that version for physics.
+
+I predict that below the first knot of the energy loss table
+the stacking range falls as the square root of kinetic energy.
+Export the Geant4 range curve separately for every active material
+and cut couple. Require relative error below 1e-10 against the
+official range manager at the witness, grid points, adjacent
+floating point values and a logarithmic sweep down to 3e-13 MeV.
+Check the original geometry, couples, loss and photon inputs before
+using this file. I expect the existing GPU procedure to return
+a range greater than the clearance at this energy.

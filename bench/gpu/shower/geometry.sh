@@ -28,7 +28,7 @@ inimage cmake -G Ninja -S "$O/src" -B "$O/build" -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_CXX_FLAGS="-march=x86-64 -mtune=generic -ffp-contract=off" > "$O/build.log" 2>&1
 inimage cmake --build "$O/build" -j 20 >> "$O/build.log" 2>&1
 cp "$O/build"/libGeant5Bench* "$O/lib/"
-export G5_PLUGIN_PATH="$O/lib" G5_RUN_ENV="G5_SHOWER_GEOMETRY=$O/geometry.bin"
+export G5_PLUGIN_PATH="$O/lib" G5_RUN_ENV="G5_EXPORT_RANGE=${G5_EXPORT_RANGE:-} G5_SHOWER_GEOMETRY=$O/geometry.bin"
 export G5_G4_PREFIX=/tmp/g5install/bo-pgo3-g4 G5_DD4HEP_PREFIX=/tmp/g5install/bo-pgo3-dd4hepmt
 tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
 export G5_PRELOAD="$(ls "$G5_G4_PREFIX"/lib/libG4*.so | paste -sd:):$tbb"

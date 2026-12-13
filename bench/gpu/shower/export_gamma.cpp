@@ -1,3 +1,4 @@
+#include <G4LossTableManager.hh>
 // Export numerical data from the initialized photon processes. No physics
 // data or external library code is stored in the repository.
 #include "loss.hh"

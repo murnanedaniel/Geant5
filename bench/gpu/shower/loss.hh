@@ -53,3 +53,20 @@ struct LossTables {
   const double* maximumStep;
 };
 }
+
+namespace shower {
+struct PlateRange {
+  Vector curve;
+  double factor;
+  SHOWER_HD double length(const Knot* knots,double energy) const {
+    const auto& edge=knots[curve.first];
+    if (energy<edge.energy) return factor*edge.value*sqrt(energy/edge.energy);
+    return factor*curve.evaluate(knots,energy);
+  }
+};
+struct RangeHeader {
+  unsigned long long magic;
+  int materials, knots;
+};
+constexpr unsigned long long rangeMagic=0x473552414e470001ull;
+}
