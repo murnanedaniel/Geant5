@@ -279,6 +279,13 @@ __device__ void advanceCharged(Tables& tab,const Volume& p,const Input& s,Result
   }
   if (y.process==3 && y.energy>0) y.stopped = 3; // boundary to hadronic transport
   y.late = y.time-norm(y.pos)/light > 25.5;
+  // The production window action only stops a moving, alive
+  // track. A positron that has just ranged out still has its
+  // at-rest annihilation. Apply the window to that result.
+  if (y.late && y.stopped==2) {
+    if (s.pdg!=-11 || y.energy!=0. || y.n!=0 || s.rest) y.fail=1;
+    y.late=0;
+  }
   if (y.late) y.stopped = 1;
   if (!(y.energy>=0 && y.path>=0 && isfinite(y.energy+y.time+y.path+y.deposit+norm(y.pos)+norm(y.dir)))) y.fail = 1;
 }

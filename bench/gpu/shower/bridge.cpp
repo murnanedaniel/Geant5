@@ -195,6 +195,9 @@ struct Worker {
     if (unread) fail("unmatched GPU contributions");
 #endif
     if (remaining || !child.empty()) fail("unsettled device records");
+#if defined(G5_STACK_TRACE) && defined(G5_AUDIT)
+    if (!restPhotons.empty()) fail("missing late annihilation stack decision");
+#endif
 #else
     if (!head.empty() || !child.empty()) fail("unsettled device records");
 #endif
@@ -221,6 +224,9 @@ struct Worker {
   Summary stats;
   std::unique_ptr<cost::Replay> replay;
   int seed{};
+#if defined(G5_STACK_TRACE) && defined(G5_AUDIT)
+  std::map<int,int> restPhotons;
+#endif
   std::unordered_map<int,int> ancestry;
   G4Navigator locator;
 
@@ -678,6 +684,21 @@ void dispatch(Worker& w,TrackTape& tape) {
       }
     }
     if (!result.walked && action) action->UserSteppingAction(&step);
+#if defined(G5_STACK_TRACE) && defined(G5_AUDIT)
+    if ((to.atRest || state.atRest) && to.timeNs-g4(to.position).mag()/(CLHEP::c_light*CLHEP::ns/CLHEP::mm)>25.5) {
+      bool before=to.atRest && !state.atRest && !result.late && !result.count &&
+                  t->GetTrackStatus()==fStopButAlive;
+      bool after=state.atRest && !to.atRest && result.late && result.terminated &&
+                 result.count==2 && result.children[0].pdg==22 && result.children[1].pdg==22 &&
+                 t->GetTrackStatus()==fStopAndKill;
+      if (state.id.pdg!=-11 || to.kineticMeV!=0 || !(before || after)) fail("late at-rest status");
+      if (after && !w.restPhotons.emplace(t->GetTrackID(),2).second)
+        fail("duplicate late annihilation");
+      std::printf("G5_REST_WINDOW key=%u track=%d step=%llu before=%d photons=%d energy=%.17g\n",
+                  w.stats.key,t->GetTrackID(),(unsigned long long)to.step,int(before),result.count,
+                  after ? result.children[0].energy+result.children[1].energy : result.deposit);
+    }
+#endif
     if (result.late) {
       ++w.stats.late;
       w.stats.lateEnergy+=to.kineticMeV;
@@ -829,6 +850,16 @@ namespace shower {
 void stackRejected(const G4Track* t,const char* reason,double range,double safety) {
   if (!worker) return;
   auto& w=*worker;
+#ifdef G5_AUDIT
+  auto pending=w.restPhotons.find(t->GetParentID());
+  if (pending!=w.restPhotons.end()) {
+    if (std::strcmp(reason,"late") || t->GetDefinition()->GetPDGEncoding()!=22)
+      fail("unexpected annihilation disposition");
+    std::printf("G5_REST_STACK key=%u parent=%d track=%d energy=%.17g\n",w.stats.key,
+                t->GetParentID(),t->GetTrackID(),t->GetKineticEnergy());
+    if (!--pending->second) w.restPhotons.erase(pending);
+  }
+#endif
   auto entry=w.child.find(const_cast<G4Track*>(t));
   if (entry==w.child.end()) return;
   auto a=entry->second;

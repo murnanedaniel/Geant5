@@ -2259,3 +2259,25 @@ five passes each. Repeat with hits off. Report the ratio of medians.
 I expect at least 3.5 times the throughput on four cards. I expect
 10 to 11 ms per event with scoring at that width, through delivery
 but before decoding or Geant4 handling.
+
+## A positron stopped at the late boundary
+
+Reject the test in job 63109120. Run 1030 failed in event 165.
+The error was exactly one positron rest mass, 0.51099891 MeV.
+The positron in placement 5857 deposited its remaining kinetic
+energy of 0.4590023962 MeV on step 19. This was the first step
+past the late limit. The device overwrote the pending at-rest
+status with a terminal one, losing the annihilation. The energy
+guard caught it. The sample is now for diagnosis only.
+
+In the pinned CPU plugin the window action only stops a track
+that is alive. The electron manager continues a stopped positron
+with a Geant4 at-rest step. Leave the GPU track in that state
+until annihilation and keep the existing window, hit protection
+and energy tests. Predict two annihilation photons carrying
+1.02199782 MeV in total. Neither photon should enter transport.
+Require the actual Geant4 stack to reject both on time. Replay
+the first 176 events in each of the four files of job 63109120,
+including the failure. Check energy, callbacks and all keys
+and rerun the development profile before using the result.
+No file from this set can enter the next gate.
