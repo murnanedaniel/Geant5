@@ -5826,3 +5826,20 @@ I expect 3.8 to 4.0 times the throughput of one card with
 four active cards. The scored four-card median should be
 9.3 to 9.8 ms per event, with hit suppression saving up to
 10%. A result without hits cannot qualify for the target.
+
+## Correct the cooperative control
+
+I chose the wrong entry point for build 63121719.
+It included the serial capture fix but omitted the shared
+sampler of build 63118298. The staged cooperative path
+in job 63122116 reached its output check and failed.
+It has no timing result. This run cannot isolate the
+effect of changing capture order. The earlier shared
+sampler result in job 63118533 still stands.
+
+If resources allow, repeat the matched control and both
+cooperative modes with the shared sampler and serial
+setup together. I retain the forecast that both will be
+slower than their own matched control. Require the shared
+physics build, three complete preflights and identical
+receipts between the two schedules and their parent.
