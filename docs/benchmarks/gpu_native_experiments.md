@@ -2230,7 +2230,7 @@ independent physics pairs.
 Job 63109128 and output audit 63109231 matched 26,176,787 native
 EM contributions by cell, energy, time and multiplicity against
 the saved events. Other tracks can also deposit energy. See the
-[complete event counts](gpu_native.md#corrected-range-on-distinct-events).
+[complete event counts](gpu_native.md#after-the-range-fix-only).
 The detector output differs between engines. The native route is
 slower on this test.
 
