@@ -38,6 +38,12 @@ struct FreshBank {
     std::array<int,nEvents> order;
     std::iota(order.begin(),order.end(),0);
     std::stable_sort(order.begin(),order.end(),[&](int a,int b){return plan.energy[a]>plan.energy[b];});
+#ifdef G5_FRESH_TUNE
+    // Reserve part of the final wave to shorten the nonoverlapped drain.
+    // This only changes input grouping. No particle is dropped or split.
+    const double reserve=std::accumulate(plan.energy.begin(),plan.energy.end(),0.)/(4.*blockCount);
+    for (int k=blockCount-4;k<blockCount;++k) plan.load[k]=reserve;
+#endif
     for (int e:order) {
       int k=std::min_element(plan.load.begin(),plan.load.end())-plan.load.begin();
       plan.load[k]+=plan.energy[e];
@@ -81,6 +87,9 @@ struct FreshBank {
   }
 };
 
+#ifdef G5_FRESH_TUNE
+#include "tune_delivery.inc"
+#endif
 void runPipe(fs::path root,fs::path input,fs::path atoms) {
   FreshBank source(input);
   const auto plan=source.group();
@@ -121,6 +130,9 @@ void runPipe(fs::path root,fs::path input,fs::path atoms) {
     std::printf("fresh_verified rank=%d groups=%d\n",rank,blocksPerCard);
   });
   for (auto& task:tasks) task.get();
+#ifdef G5_FRESH_TUNE
+  evaluate(cards,source,plan);
+#else
   std::ofstream csv("stream.csv"),rates("rates.csv");
   csv<<"rank,hits,passes,rep,index,slot,latency_ms,ends,returns,births,records,cells,hash,upload,compute,sort,copy\n";
   rates<<"passes,rep,prepare_ms,wall_ms,ms_per_event\n"<<std::setprecision(13);
@@ -149,5 +161,6 @@ void runPipe(fs::path root,fs::path input,fs::path atoms) {
   }
   csv.close(); rates.close();
   require(bool(csv) && bool(rates),"stream files");
+#endif
   for (auto& card:cards) { card->select(); card.reset(); }
 }

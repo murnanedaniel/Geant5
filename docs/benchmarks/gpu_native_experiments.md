@@ -3853,3 +3853,23 @@ within 5% of the best native clock in job 63113473.
 | Control | Offspring |
 | :--- | :--- |
 | 0 | 1411, 871, 1431, 774, 823, 822 |
+
+## Fresh delivery schedule search
+
+Job 63115107 measured 10.361 ms/event for one fresh pass and
+10.353 for repeated complete passes. Both include input grouping,
+packing and receipt checks. The first clock includes a median
+114.5 ms preparing the 512 events. Reserve a quarter of one
+average group's work from each final group to shorten the drain.
+
+Test a full record control with that grouping, then three variants
+that write only encoded birth and end records. Overlap host packing
+of later groups with the first graph. Retain the first variant's
+single charged step per wave, try up to eight steps in the sparse
+tail of the second and lower the photon carry threshold to 131,072
+in the third. Compare every decoded group to its independently
+generated full records by key on the slot used during timing.
+Require exact work, lineage, output and input checks before
+scoring each schedule. Predict 9.6 to 10.1 ms/event for the
+best of these on a fresh pass. If the geometry or queue
+checks fail, reject that configuration.

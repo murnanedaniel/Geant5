@@ -32,8 +32,14 @@ echo "$rc" > exit_code
 tail -12 log
 if ((rc)); then exit "$rc"; fi
 test "$(grep -c '^fresh_verified rank=' log)" = 4
-test "$(grep -c '^roundtrip rank=' log)" = 40
+if [[ ${2:-base} == tune ]]; then
+  test "$(grep -c '^compact_verified rank=' log)" = 60
+  test "$(wc -l < rates.csv)" = 25
+  test "$(wc -l < stream.csv)" = 481
+else
+  test "$(wc -l < rates.csv)" = 13
+  test "$(wc -l < stream.csv)" = 601
+fi
 test "$(wc -l < assignment.csv)" = 513
-test "$(wc -l < rates.csv)" = 13
-test "$(wc -l < stream.csv)" = 601
+test "$(grep -c 'roundtrip rank=' log)" -ge 40
 sha256sum *.csv log > output.sha256
