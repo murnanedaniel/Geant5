@@ -5843,3 +5843,22 @@ setup together. I retain the forecast that both will be
 slower than their own matched control. Require the shared
 physics build, three complete preflights and identical
 receipts between the two schedules and their parent.
+
+## Cross-check independent binaries before pooling clocks
+
+The word-pair arm in job 63121287 passed the same-binary
+draw checks. Its output disagreed with the earlier executable
+in the [independent receipt comparison](https://github.com/murnanedaniel/Geant5/blob/1a4c48eb141bb5311938bcb02ab5501af91f1679/results/gpu-native-2026-12-13/63121287-words/against-63120471.json).
+All forty hit digests differed. The tally had one extra
+terminal track and one fewer return. Discard this candidate.
+Within the same allocation, the original refill control
+matched all earlier digests and counts. The charged index
+arm of job 63119937 also differed in all twenty hit digests
+from the unindexed photon arm on the same assignment.
+Do not treat the diagnostic timing as a qualified score.
+
+Job 63123615 rejected deferred bremsstrahlung in preflight.
+The reported comparisons agreed on process, energy and draw
+count but failed full state equality. The log does not
+identify the differing field. No timing from that candidate
+enters the delivery comparison.

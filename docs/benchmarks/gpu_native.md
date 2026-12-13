@@ -2,7 +2,15 @@
 
 ## Decision
 
-The engine has not qualified. The independent test of the
+**One allocation met the delivery target. The engine has
+not qualified.** The control arm of job 63122107 delivered
+1,024 distinct events at **9.286 ms per event on four A100s**.
+All five trials were under 9.3 ms. Three other allocations
+of the same binary were slower. The clock ends at host
+receipt, before decoding, Geant4 continuation and DD4hep
+output.
+
+The physics requirement remains open. The independent test of the
 suspension repair in job 63112424 gave **zero passes, two
 individual failures and 64 unresolved quantities**. Neither
 failure survived the family-wise test. None of the intervals
@@ -47,9 +55,10 @@ starts with HepMC and also includes tracker and hadronic work.
 | 63117460 | Celeritas | 76.15 | 78.08 | 2.5% |
 | 63117477 | Native | 77.78 | 81.22 | 4.2% |
 
-The [fresh delivery clock](#sustained-delivery) in job 63122970
-is **9.459 ms per event**, above the 9.3 ms target. The
-sub-target sustained trials reused the same prepared inputs.
+The [fresh delivery comparison](#sustained-delivery) includes all
+four allocations of the unchanged binary. Their medians
+span 9.286 to 9.503 ms per event. This spread exceeds the
+margin of the fastest allocation below the target.
 
 The current version uses [Geant4 range curves](gpu_native_experiments.md#testing-the-electron-cut-at-birth)
 and preserves [positron annihilation after a late stop](gpu_native_experiments.md#late-annihilation-regression-result).
@@ -64,7 +73,7 @@ files were excluded from the independent test.
 | Geometry and returns | Real ODD placement tree. Exits, re-entries, recoil and nuclear requests are explicit. | 63109490 |
 | Output | Matched 113,234,821 native contributions to the new event files. | 63112424 |
 | Physics | Failed to qualify on 512 new pairs after the suspension repair. | 63112424 |
-| Cost | Fresh delivery above target. Regional Celeritas led on both clocks. | 63122970, 63119977, 63120763 |
+| Cost | One fresh pass series below target. Regional Celeritas led on both full-event clocks. | 63122107, 63119977, 63120763 |
 
 The live speed reader produced [the same saved collections](#connecting-the-live-reader-to-the-decision)
 as the rejected instrumented service on all 512 decision
@@ -185,6 +194,37 @@ more time overall than direct writing in job 63117944.
 ## Sustained delivery
 
 ![Five single-pass trials per schedule with the target and A100 capacity marked.](img/gpu_native_fresh.svg)
+
+### The same refill binary on four allocations
+
+[The control in job 63122107](https://github.com/murnanedaniel/Geant5/blob/88999889f2b4cd1e852478927d6f37d92ce60248/results/gpu-native-2026-12-13/63122107-base/against-63120471.json)
+repeated the executable of job 63120471 as the baseline
+for a separate layout experiment. It reached the line
+without a further code change. All [five single passes](https://github.com/murnanedaniel/Geant5/blob/88999889f2b4cd1e852478927d6f37d92ce60248/results/gpu-native-2026-12-13/63122107-base/rates.csv)
+took between 9.284 and 9.288 ms per event. The median
+was 0.15% below the target. All other single-pass medians
+of this binary were above target.
+
+| Job and arm | GB per A100 | One fresh pass, ms/event | Four continuous passes, ms/event |
+| :--- | ---: | ---: | ---: |
+| 63120471 | 40 | 9.482 | 9.382 |
+| [63121287 control](https://github.com/murnanedaniel/Geant5/blob/1a4c48eb141bb5311938bcb02ab5501af91f1679/results/gpu-native-2026-12-13/63121287-base/against-63120471.json) | 40 | 9.503 | 9.367 |
+| [63122970](https://github.com/murnanedaniel/Geant5/blob/1a4c48eb141bb5311938bcb02ab5501af91f1679/results/gpu-native-2026-12-13/63122970/against-63120471.json) | 80 | 9.459 | 9.321 |
+| 63122107 control | 80 | **9.286** | **9.174** |
+
+All four clocks used the same 1,024 events. The executable
+SHA256 was `45405ffeb71d241c0a64451cdb30ef8e8b2aa47b2cd35ef02684ad14efaa149a`.
+Every group matched the original assignment, counts and
+digest. The longest [group latency](https://github.com/murnanedaniel/Geant5/blob/88999889f2b4cd1e852478927d6f37d92ce60248/results/gpu-native-2026-12-13/63122107-base/stream.csv)
+in the measured trials of job 63122107's control was
+1.300 seconds. Its [preflight](https://github.com/murnanedaniel/Geant5/blob/88999889f2b4cd1e852478927d6f37d92ce60248/results/gpu-native-2026-12-13/63122107-base/log)
+included independent root expansion, navigation, photon
+flights and keyed output comparisons. This control has
+its own successful exit and receipts. It cannot validate
+other arms in the allocation or establish statistical
+equivalence to the CPU.
+
+### Earlier replications and changes
 
 Job 63122970 repeated the fresh clock on four 80 GB A100s
 with the same executable and input as job 63120471.
