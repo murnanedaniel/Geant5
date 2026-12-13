@@ -84,6 +84,7 @@ groups=[
     ('3b6f8711','late positron regression and development audit','63109476 63109488 63109490'),
     ('07d373d4','independent test after the positron correction','63109497 63109500'),
     ('07d373d4','rest corrected comparison','63109514 63109522'),
+    ('07d373d4','fixed work scaling with at-rest correction','63109545'),
 ]
 
 def run(*args):

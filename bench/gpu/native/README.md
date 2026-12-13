@@ -140,3 +140,50 @@ the production release.
 | `gate.sbatch JOB 1024 256 team` | Verify all saved events, reconstruct and compare against CPU Geant4 |
 | `refresh.sbatch range_wide_service range_wire range_raw range_resident` | Compile the comparison and standalone delivery binaries |
 | `range_pair.sbatch BUILD-range_wide_service` | Measure native and Celeritas on the same node with the same inputs |
+
+## Reproducing the at-rest test
+
+The range-only build exposed a separate lost rest mass. Use the
+revision carrying the at-rest correction for the subsequent jobs.
+The audit reader observes the Geant4 track status on both steps
+and the official disposition of both late photons. An incomplete
+annihilation is fatal. The production release verifies the original
+incident energy loss, step, event, photon pair and the library hashes.
+
+| Driver | Inputs and checks |
+| :--- | :--- |
+| `plate.sbatch` | Build the audited transport and the window observer together |
+| `rest_prefix.sbatch production BUILD` | Run the four prefixes including event 165 in file 1030 |
+| `readout_test.sbatch BUILD 63107284` | Observe all callbacks, keeping the production processor and direct hit comparisons |
+| `workload.sbatch PROFILE` | Reconcile saved hits and profile quantities against the original host sample |
+| `rest_release.sbatch PREFIX BUILD` | Start separate production files after the regression and development readback |
+| `gate.sbatch PRODUCTION 1032 256 team` | Match HepMC headers, verify saved events, reconstruct and check the decision |
+| `decision.py ASTRA PRODUCTION GATE 1032 256` | Require completeness of manifests, readback, decision and independent errors |
+| `range_pair.sbatch BUILD-range_wide_service` | Compare against Celeritas with the same host and input configuration |
+| `range_files.sbatch PAIR rest` | Check both stored outputs and hash the event files for the original campaign |
+
+The manifest job names the original artifact directories under
+the experiment root. A repeat needs the corresponding local job
+numbers. The unchanged Geant4 reference is checked by SHA256.
+
+### Throughput trials
+
+The parameter to `refresh.sbatch` selects a translation unit.
+The resulting standalone executable is in `build-JOB-NAME`.
+For the linked service it is in `link-JOB-NAME/lib`. Standalone
+tests take a build label, the bank job, the activation job and
+the photon check job in that order. The latter three are
+`63107126 63102599 63107284` in this campaign.
+
+* `consumer` compares the time of CPU verification and two joins
+  in the conditional graph. The checks precede every buffer reuse.
+* `strong` compares one and four cards on the same groups. The
+  single card has all eight groups staged in advance. Use
+  `strong_summary.py` with the run, build and destination directories.
+* `bundle` combines larger groups with lossless transfer. The
+  complete control arrays are held on the device for round trips.
+* `dual` combines independent Geant4 requests already waiting for
+  a GPU workspace. The readers share immutable packet storage
+  until the last reader returns. The control disables pairing
+  within the same binary. Use `dual_check.sbatch` for the event
+  counts, ownership and EDM4hep comparison.
