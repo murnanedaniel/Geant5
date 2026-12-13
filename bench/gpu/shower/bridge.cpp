@@ -155,6 +155,10 @@ struct Summary {
   long calls{}, peak{}, charged{}, photons{}, planes{}, secondary{}, dropped{}, scored{}, recorded{};
 #ifdef G5_EMPTY
   long omitted{};
+#ifdef G5_CLOSED
+  long closed{},closedPackets{},closedBirths{},closedChecked{};
+  std::uint64_t branchOrder{};
+#endif
 #ifdef G5_PACKET_SCORE
   long differentMidpoints{};
 #endif
@@ -218,6 +222,16 @@ struct Summary {
 #endif
 #ifdef G5_PACKET_SCORE
     std::printf("G5_MIDPOINT event=%d photons=%ld\n",event,differentMidpoints);
+#endif
+#ifdef G5_CLOSED
+#ifdef G5_CLOSED_SHADOW
+    constexpr int checking=1;
+#else
+    constexpr int checking=0;
+#endif
+    if (closedChecked!=closed*checking) fail("unverified closed branch");
+    std::printf("G5_CLOSED key=%u tracks=%ld packets=%ld births=%ld checked=%ld shadow=%d order=%llu\n",
+                key,closed,closedPackets,closedBirths,closedChecked,checking,static_cast<unsigned long long>(branchOrder));
 #endif
     std::printf("G5_EMPTY event=%d histories=%ld\n",event,omitted);
 #ifdef G5_PASSIVE
@@ -366,6 +380,16 @@ struct Worker {
 #endif
 #ifndef G5_STAGEOUT
   int remaining=0;
+#ifdef G5_CLOSED
+  std::vector<unsigned char> tree;
+  int outstandingTrees=0;
+#ifdef G5_CLOSED_SHADOW
+  const G4Track* shadowTrack=nullptr;
+  double shadowWeight{};
+#else
+  G4TrackVector branchChildren;
+#endif
+#endif
 #endif
 #ifdef G5_INTERIOR
   bool verifyBirth=std::getenv("G5_VERIFY_BIRTH")!=nullptr;
@@ -417,6 +441,9 @@ struct Worker {
     if (!child.empty()) fail("unsettled stageout children");
     stage.retire();
 #else
+#ifdef G5_CLOSED
+    if (outstandingTrees) fail("lost closed branch");
+#endif
     if (remaining || !child.empty()) fail("unsettled device records");
 #endif
 #if defined(G5_STACK_TRACE) && defined(G5_AUDIT)
@@ -629,6 +656,16 @@ struct Worker {
 thread_local Worker* worker=nullptr;
 }
 
+#ifdef G5_CLOSED_SHADOW
+void closedReason(const G4Track* t,int reason,bool hit,bool energetic) {
+  if (!worker || !worker->shadowTrack) return;
+  if (t!=worker->shadowTrack || t->GetTrackStatus()!=fStopAndKill ||
+      t->GetUserInformation() || reason || hit || energetic) fail("observable closed track");
+  ++worker->stats.closedChecked;
+  worker->shadowTrack=nullptr;
+}
+#endif
+
 void registerPath(int id,const G4NavigationHistory& history) {
   if (!worker) {
     if (std::getenv("G5_SHOWER_TRACE")) {
@@ -774,6 +811,9 @@ void attach(const std::vector<Node>& nodes,const std::vector<Face>& faces) {
   }
 #endif
   w.score=std::getenv("G5_SHOWER_NO_OUTPUT")==nullptr;
+#ifdef G5_CLOSED
+  if (!w.score || std::string(setting("G5_CALO_TRUTH"))!="all") fail("closed playback requires full truth");
+#endif
   void* library=dlopen(setting("G5_SHOWER_LIBRARY"),RTLD_NOW|RTLD_LOCAL);
   if (!library) fail(dlerror());
 #ifdef G5_GRAPH
@@ -1208,6 +1248,11 @@ void dispatch(Worker& w,const ReplayInput& input,const bool& fallback,Reader&& r
     t->AddTrackLength(step.GetStepLength());
     t->SetTrackStatus(result.terminated ? fStopAndKill : to.atRest ? fStopButAlive : fAlive);
     for (int j=0;j<result.count;++j) {
+#ifdef G5_CLOSED_SHADOW
+      if (w.shadowTrack && (t!=w.shadowTrack || t->GetPosition()!=g4(to.position) ||
+          t->GetGlobalTime()!=to.timeNs || t->GetWeight()!=w.shadowWeight ||
+          t->GetTouchable()!=w.touch.at(frame.before)())) fail("different closed birth inputs");
+#endif
       w.add(*children,*t,result.children[j],t->GetTouchableHandle());
 #ifdef G5_GRAPH
       if (!result.late && em(*children->back())) {

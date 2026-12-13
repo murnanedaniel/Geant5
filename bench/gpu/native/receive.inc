@@ -1,3 +1,6 @@
+#ifdef G5_CLOSED
+#include "closed.inc"
+#endif
 // Included in the private Geant5 tracking manager bridge. Replay only
 // data already returned by the graph. Geant4 assigns each new track ID.
 #ifdef G5_INDEX
@@ -174,7 +177,29 @@ void play(Worker& w,const Pending& source,std::uint64_t key) {
     index=next;
     return &f;
   };
-  dispatch<true>(w,source,fallback,read);
+#ifdef G5_CLOSED
+  if (takeClosed(w,source,first)) {
+#ifdef G5_CLOSED_SHADOW
+    if (w.shadowTrack) fail("recursive closed check");
+    w.shadowTrack=source.track;
+    w.shadowWeight=source.track->GetWeight();
+    const auto packets=owner.remaining;
+    const auto births=w.stats.secondary;
+    const auto hits=w.stats.scored;
+    const auto ended=w.stats.ends;
+    dispatch<true>(w,source,fallback,read);
+    if (fallback || w.shadowTrack || hits!=w.stats.scored || w.stats.ends!=ended+1)
+      fail("missing or observable closed callback");
+    w.stats.closedPackets+=packets-owner.remaining;
+    w.stats.closedBirths+=w.stats.secondary-births;
+#else
+    playClosed(w,source,fallback,read);
+#endif
+  } else
+#endif
+  {
+    dispatch<true>(w,source,fallback,read);
+  }
 #else
     ++w.stats.processes[code(current.id.pdg,step)];
     ++w.stats.draws[{to.id.pdg,r.draws}];
@@ -316,6 +341,10 @@ void nativeDrain(Worker& w) {
   w.remaining=b.compact.saved;
 #else
   w.remaining=b.count;
+#ifdef G5_CLOSED
+  if (b.count<0 || b.created<0 || b.tracks!=b.roots+b.created) fail("invalid closed bank");
+  w.tree.assign(b.count,unknownTree);
+#endif
 #endif
 #ifdef G5_PASSIVE
   // The reduction counts missing slots, including the existing empty

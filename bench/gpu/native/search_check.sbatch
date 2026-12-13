@@ -20,6 +20,7 @@ control=${records[0]%%:*}
 test "$(cat "$root/$control/exit_code")" = 0
 sha256sum "$root/$control"/external/w00*/edm4hep.root > "$O/external.sha256"
 rc=0
+checked_closed=""
 for record in "${records[@]:1}"; do
   name=${record%%:*}
   if [[ ! -f "$root/$name/exit_code" || "$(cat "$root/$name/exit_code")" != 0 ]]; then
@@ -29,6 +30,16 @@ for record in "${records[@]:1}"; do
   python3 -B bench/gpu/native/search_check.py "$root/$control" "$root/$name" > "$O/$name.json" || ok=1
   G5_VERIFY_LABEL=$name bash bench/gpu/native/identical.sbatch "$1/$name" "$1/$control" || ok=1
   policy=${record##*:}
+  if [[ $record == *-closedshadow:async ]]; then
+    python3 -B bench/gpu/native/closed_check.py "$root/$control" "$root/$name" > "$O/$name/closed.json" || ok=1
+    if ((ok==0)); then checked_closed=$name; fi
+  elif [[ $record == *-closed:async ]]; then
+    if [[ -z ${checked_closed:-} ]]; then
+      ok=1
+    else
+      python3 -B bench/gpu/native/closed_check.py "$root/$control" "$root/$name" "$root/$checked_closed" > "$O/$name/closed.json" || ok=1
+    fi
+  fi
   if [[ $policy == stage* ]]; then
     python3 -B bench/gpu/native/stageout_check.py "$root/$control" "$root/$name" "${policy#stage}" > "$O/$name/split.json" || ok=1
   fi

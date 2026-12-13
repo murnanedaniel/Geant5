@@ -4779,3 +4779,24 @@ store traffic. Keep the untiled full record control and
 all per-flight and per-group checks. Reject any difference
 in the keyed end states, deposits or work counts. Report
 fresh single-pass timing separately from repeated input.
+
+## Terminal branches with no observable callbacks
+
+Recognize a branch only after GPU tracking completes. Every
+step and every descendant must be prompt and terminal with
+no sensitive deposit or host request. Preserve Geant4 stack
+classification, track IDs, secondary ordering, the existing
+drop decision and process accounting. Keep normal playback
+for roots, suspended tracks and any uncertain history.
+
+Use ordinary callbacks in a checking build to verify each
+terminal truth decision, hit flag, birth position, time,
+weight and touchable. Compare its selected tracks in order
+against the reduced playback. Reject a single event with a
+different history, truth relation, packet count or saved
+field. Compare with the ordinary reader from job 63113742
+on the short development bank before any larger run.
+
+I expect 15% to 35% less time in worker playback. The
+live event clock could fall by 1% to 6%. Classifying
+branches may itself cost more than processing them.

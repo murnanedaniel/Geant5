@@ -73,6 +73,14 @@ if os.getenv('G5_RETAIN_REASON'):
     if (!m_suspended.empty()) except("unresolved suspended truth");
   }''')
 
+if '-DG5_CLOSED_SHADOW' in os.getenv('G5_HOST_FLAGS','').split():
+    if not os.getenv('G5_RETAIN_REASON'):
+        raise ValueError('full truth required for closed branch check')
+    p=source/truth
+    p.write_text('class G4Track; namespace shower { void closedReason(const G4Track*,int,bool,bool); }\n'+p.read_text())
+    replace(truth,'    if (!keep) p.reason = 0;',
+            '    if (!keep) p.reason = 0;\n    ::shower::closedReason(track,p.reason,trackerHit || caloHit,energetic);')
+
 if '-DG5_STACK_RECEIPT' in os.getenv('G5_HOST_FLAGS','').split():
     # The Geant5 electron drop action precedes the time window action.
     # Dispatch to the receipt check only after both accepted this birth.
