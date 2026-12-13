@@ -394,7 +394,7 @@ void prepare(Pipe& gpu) {
 #endif
   std::size_t free,total;
   check(cudaMemGetInfo(&free,&total));
-  require(total-free<32000000000ull,"column memory");
+  require(total-free<deliveryMemory,"column memory");
 #ifdef G5_PAIRED_WORDS
   selectWords(1);
   std::printf("paired_words rank=%d groups=%d differences=0\n",gpu.rank,blocksPerCard);

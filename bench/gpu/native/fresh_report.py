@@ -50,7 +50,16 @@ def report(root):
         with (root/'mapping.csv').open() as f:
             counts = {int(r['stream']): int(r['roots']) for r in csv.DictReader(f)}
         assert {int(r['event']): int(r['roots']) for r in assignment} == counts
-    keys = {(str(i), str(j)) for i in range(4) for j in range(5*n//512)}
+    parts = 5*n//512
+    if (root / 'log').is_file():
+        wide = [s for s in (root/'log').read_text().splitlines() if s.startswith('wide_groups ')]
+        if wide:
+            assert len(wide)==1 and n==1024
+            record = dict(word.split('=') for word in wide[0].split()[1:])
+            assert 0 < int(record['pinned']) <= 180000000000 and int(record['peak_kib'])>0
+            assert record['parts']=='8'
+            parts=8
+    keys = {(str(i), str(j)) for i in range(4) for j in range(parts)}
     assert {(row['rank'], row['part']) for row in assignment} == keys
     replies = iter(table(root, 'stream.csv'))
     clocks = defaultdict(list)

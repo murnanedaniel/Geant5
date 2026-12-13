@@ -1,7 +1,10 @@
 // The clock begins with the raw bank in host memory. Do all reads of the
 // particles used for grouping, the assignment, and the copies to the
 // pinned staging slots inside the clock. File I/O and allocation are out.
-#ifdef G5_EXTENDED
+#ifdef G5_WIDE_GROUPS
+constexpr int nEvents=1024, blocksPerCard=8, blockCount=4*blocksPerCard;
+static_assert(blocksPerCard==Pipe::partitions);
+#elif defined(G5_EXTENDED)
 constexpr int nEvents=1024, blocksPerCard=10, blockCount=4*blocksPerCard;
 #else
 constexpr int nEvents=512, blocksPerCard=5, blockCount=4*blocksPerCard;
@@ -198,6 +201,11 @@ void runPipe(fs::path root,fs::path input,fs::path atoms) {
     std::printf("fresh_verified rank=%d groups=%d\n",rank,blocksPerCard);
 #ifdef G5_EXTENDED
   runExtended(cards,source,plan);
+#ifdef G5_WIDE_GROUPS
+  struct rusage usage{};
+  require(!getrusage(RUSAGE_SELF,&usage),"missing peak RSS");
+  std::printf("wide_groups parts=%d pinned=%llu peak_kib=%ld\n",blocksPerCard,peakPinnedBytes.load(),usage.ru_maxrss);
+#endif
 #elif defined(G5_FRESH_TUNE) && !defined(G5_FRESH_COLUMNS)
   evaluate(cards,source,plan);
 #else

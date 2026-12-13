@@ -108,11 +108,27 @@ std::vector<Particle> bank(fs::path source,int rank) {
 #endif
   return staged;
 }
+#ifdef G5_WIDE_GROUPS
+std::atomic<U64> pinnedBytes{0},peakPinnedBytes{0};
+#endif
 template<class T> struct Pinned {
   T* ptr;
   std::size_t size;
-  explicit Pinned(std::size_t n):size(n) { check(cudaMallocHost(&ptr,n*sizeof(T))); }
-  ~Pinned() { cudaFreeHost(ptr); }
+  explicit Pinned(std::size_t n):size(n) {
+#ifdef G5_WIDE_GROUPS
+    auto current=pinnedBytes.fetch_add(n*sizeof(T))+n*sizeof(T);
+    require(current<=180000000000ull,"pinned storage limit");
+    auto peak=peakPinnedBytes.load();
+    while (peak<current && !peakPinnedBytes.compare_exchange_weak(peak,current)) {}
+#endif
+    check(cudaMallocHost(&ptr,n*sizeof(T)));
+  }
+  ~Pinned() {
+    cudaFreeHost(ptr);
+#ifdef G5_WIDE_GROUPS
+    pinnedBytes.fetch_sub(size*sizeof(T));
+#endif
+  }
   void pull(const T* src,int count,cudaStream_t stream) {
     require(count>=0 && count<=size,"capacity");
     if (count) check(cudaMemcpyAsync(ptr,src,count*sizeof(T),cudaMemcpyDeviceToHost,stream));

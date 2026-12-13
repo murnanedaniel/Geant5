@@ -5,7 +5,15 @@
 #endif
 namespace odd {
 using U64=unsigned long long;
-#ifdef G5_BUNDLE
+#ifdef G5_WIDE_GROUPS
+constexpr U64 deliveryMemory=44000000000ull;
+#else
+constexpr U64 deliveryMemory=32000000000ull;
+#endif
+#ifdef G5_WIDE_GROUPS
+constexpr int groups=1024, slots=2752512, maxHits=8500000, maxReturns=1400000;
+constexpr int maxEnds=30000000;
+#elif defined(G5_BUNDLE)
 // The current and control arrays must fit together with both
 // wire buffers. Every storage bound retains its overflow check.
 constexpr int groups=1024, slots=1<<21, maxHits=6650000, maxReturns=1<<20;

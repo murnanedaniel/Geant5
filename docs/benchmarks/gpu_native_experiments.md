@@ -5471,3 +5471,23 @@ the direct pairs. A worker setting that slows Celeritas
 does not count as beating its best configuration. Check
 all native saved fields against job 63119977, plus the
 complete seed, readout, stack and library controls.
+
+## Increase work per group on larger A100s
+
+Job 63120471 used ten groups per card and a 32 GB device
+limit. Test a separate configuration on four 80 GB A100s,
+with eight groups per card and a 44 GB resident device
+limit. Allow at most 180 GB of pinned host allocations
+across the node. Require more than 210 million KiB of
+host memory available before the run. Record peak resident
+host size. Keep the ten second latency guard. No file
+staging or program allocation belongs to the clock.
+
+The input is still the same 1,024 distinct events. Require
+every original event exactly once, with independently
+verified roots, flight checks and complete output comparisons
+on all 32 groups. Reject a capacity error. Compare against
+the smaller configuration separately. I expect denser work
+to help on short waves but to increase the final transfer.
+I predict 9.28 to 9.57 ms per event in one fresh pass and
+9.12 to 9.41 in four continuous passes.

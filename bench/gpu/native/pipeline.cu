@@ -114,7 +114,7 @@ struct Pipe : Runner {
     b.exec[0]=graph(alt,stream);
     std::size_t free,total;
     check(cudaMemGetInfo(&free,&total));
-    require(total-free<32000000000ull,"double buffer memory");
+    require(total-free<deliveryMemory,"double buffer memory");
     std::cout<<"resident "<<rank<<" "<<total-free<<std::endl;
     int e=0,r=0,h=0,c=0;
     for (const auto& x:ref) {

@@ -67,7 +67,9 @@ struct Runner {
   cudaGraphExec_t exec[4];
   ClockSet clock;
   int rank,part,n;
-#ifdef G5_EXTENDED
+#ifdef G5_WIDE_GROUPS
+  static constexpr int partitions=8;
+#elif defined(G5_EXTENDED)
   static constexpr int partitions=10;
 #elif defined(G5_STRONG)
   static constexpr int partitions=8;
@@ -186,7 +188,7 @@ struct Runner {
     std::size_t free,total;
     check(cudaMemGetInfo(&free,&total));
     std::cout<<"memory "<<rank<<" "<<total-free<<std::endl;
-    require(total-free<32000000000ull,"device memory");
+    require(total-free<deliveryMemory,"device memory");
   }
   void select() { check(cudaSetDevice(rank)); }
   void launch(int block,int mode) {
