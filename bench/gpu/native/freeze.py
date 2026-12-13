@@ -15,7 +15,7 @@ JOBS = {
     'capacity', 'collect_bank', 'connection', 'coupled', 'coupled_check', 'delivery512',
     'draws', 'extended', 'hardware_series', 'identical', 'live_schedule', 'long', 'long_check',
     'pgo', 'pgo_train', 'long_compare', 'plates', 'primary', 'draw_probe', 'raw_fields', 'readers', 'search', 'search_check',
-    'services', 'setup_series', 'whole_audit', 'whole_cpu', 'whole_gpu',
+    'services', 'setup_series', 'whole_audit', 'whole_cpu', 'whole_gpu', 'workers',
 }
 SUFFIXES = {'.sh', '.py', '.sbatch', '.env'}
 FILES = ['bench/telemetry/count_engine.cpp', 'bench/bench.py', 'bench/window/production_check.py', 'bench/gpu/random.hh', 'bench/gpu/ceiling/tables.h', 'bench/gpu/ceiling/physics.cuh', 'bench/gpu/native', 'bench/gpu/shower', 'bench/gpu/exact',
@@ -118,7 +118,7 @@ def freeze(job):
         data = data.replace(marker, marker + action)
         check(data.decode())
         files[steering] = (data, mode)
-    if job in ('plates.sbatch', 'whole_gpu.sbatch'):
+    if job in ('plates.sbatch', 'whole_gpu.sbatch', 'workers.sbatch'):
         steering = 'stack/ddsim_golden.py'
         data, mode = files[steering]
         marker = b'            def setup_em_settings(kernel):'

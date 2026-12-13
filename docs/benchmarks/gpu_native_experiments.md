@@ -4890,3 +4890,26 @@ first winner. I expect less than a 2% improvement on the
 control and reject any candidate with a failed preflight.
 Keep all lineage and measured fitness in the evolution
 archive. This search is a delivery experiment only.
+
+## Compare worker counts against the regional baseline
+
+In job 63119977 the regional configuration was faster than
+the ordinary native reader. Put both engines and three
+concurrency levels in a single allocation. Run all four
+ranks concurrently within each arm. Change only the number
+of workers per rank, alternating which engine goes first.
+Use the same input files, generator positions, seeds,
+regional Celeritas module and full native reader.
+Verify complete output, including the raw contributions
+and all native collection fingerprints against job 63117887.
+
+| Worker count | Predicted native loop, node ms/event | Predicted regional loop, node ms/event |
+| ---: | ---: | ---: |
+| 24 | 96 to 106 | 93 to 103 |
+| 16 | 105 to 123 | 97 to 115 |
+| 32 | 100 to 111 | 94 to 104 |
+
+I expect 24 workers to reduce CPU contention but leave enough
+events in flight to overlap GPU service and output. Compare
+the best verified result for each engine and report both
+the loop and the full launch clock. This is a tuning screen.
