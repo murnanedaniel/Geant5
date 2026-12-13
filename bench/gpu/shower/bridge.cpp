@@ -79,6 +79,9 @@ struct Summary {
   double cellEnergy{},borrowed{},restToMatter{};
   long roots{}, returnVisits{}, exits{}, ends{}, late{}, fallback{}, nuclear{}, vacancies{};
   long calls{}, peak{}, charged{}, photons{}, planes{}, secondary{}, dropped{}, scored{}, recorded{};
+#ifdef G5_EMPTY
+  long omitted{};
+#endif
   double kernel{}, exchange{}, drainMs{}, tail{}, maxResidual{}, sumResidual{}, deposit{}, dropEnergy{}, lateEnergy{};
   std::uint64_t sent{},received{},peakBytes{};
   std::map<int,long> processes;
@@ -88,6 +91,9 @@ struct Summary {
 
   void save() {
     if (event<0) return;
+#ifdef G5_EMPTY
+    std::printf("G5_EMPTY event=%d histories=%ld\n",event,omitted);
+#endif
     if (roots+returnVisits!=ends+exits+resumed+returned) fail("unbalanced track dispatch");
     auto finalize=Clock::now();
     if (!contributions.empty()) {
@@ -146,6 +152,9 @@ struct Worker {
   struct HistoryStart { std::uint64_t key; int head; };
   std::unordered_map<G4Track*,HistoryStart> child;
   int remaining=0;
+#ifdef G5_EMPTY
+  int empty=0;
+#endif
 #else
   std::unordered_map<std::uint64_t,int> head;
   std::unordered_map<G4Track*,std::uint64_t> child;
@@ -155,6 +164,9 @@ struct Worker {
   bool ready() const { return native; }
   void complete() const {
 #ifdef G5_INDEX
+#ifdef G5_EMPTY
+    if (empty) fail("unconsumed empty histories");
+#endif
     if (remaining || !child.empty()) fail("unsettled device records");
 #else
     if (!head.empty() || !child.empty()) fail("unsettled device records");

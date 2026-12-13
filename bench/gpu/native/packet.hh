@@ -18,6 +18,12 @@ struct Packet {
   bool atRest,late,stopped,boundary;
 };
 struct Birth { Secondary child; std::uint64_t key; };
+#ifdef G5_EMPTY
+struct Reduction {
+  int saved,omitted,tracks,photons,planes,charged;
+  double deposit;
+};
+#endif
 struct Response {
   const Packet* steps;
   const Birth* births;
@@ -25,6 +31,9 @@ struct Response {
   std::uint64_t sent,received;
   double kernel,wall,maxError;
 #ifdef G5_INDEX
+#ifdef G5_EMPTY
+  Reduction compact;
+#endif
   const int* heads;
   int roots;
 #endif

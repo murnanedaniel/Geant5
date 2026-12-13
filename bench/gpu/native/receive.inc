@@ -77,6 +77,19 @@ bool consume(Worker& w,G4Track* t) {
   if (found==w.child.end()) return false;
   auto key=found->second;
   w.child.erase(found);
+#ifdef G5_EMPTY
+  if (key.head==-2) {
+    if (t->GetUserInformation() || t->GetParentID()<=0 || t->GetKineticEnergy()>=100.*CLHEP::MeV)
+      fail("invalid omitted callback");
+    ++w.stats.roots;
+    ++w.stats.ends;
+    ++w.stats.omitted;
+    if (--w.empty<0) fail("duplicate omitted callback");
+    t->SetStep(nullptr);
+    delete t;
+    return true;
+  }
+#endif
   auto start=particle(t,*t->GetTouchable(),false);
   ++w.stats.roots;
   auto time=Clock::now();
@@ -98,6 +111,13 @@ void nativeDrain(Worker& w) {
 #ifdef G5_INDEX
   if (b.roots!=int(w.pending.size())) fail("missing graph root");
   w.remaining=b.count;
+#ifdef G5_EMPTY
+  w.empty=b.compact.tracks;
+  w.stats.charged+=b.compact.charged;
+  w.stats.photons+=b.compact.photons;
+  w.stats.planes+=b.compact.planes;
+  w.stats.deposit+=b.compact.deposit;
+#endif
   for (int i=0;i<b.roots;++i) {
     auto& item=w.pending[i];
     play(w,item,{item.start.id.track,b.heads[i]});

@@ -1,6 +1,9 @@
 // One worker per GPU. The CPU calls only once per incoming bank.
 #define G5_GRAPH
 #include "loop.cu"
+#ifdef G5_EMPTY
+#include "compact.cuh"
+#endif
 namespace odd {
 namespace {
 struct Service {
@@ -13,6 +16,10 @@ struct Service {
   std::vector<Birth> births;
 #ifdef G5_INDEX
   std::vector<int> heads;
+#ifdef G5_EMPTY
+  Packet* selected;
+  Reduction* reduction;
+#endif
 #endif
   void open(const char* root,const char* activation) {
     if (input) return;
@@ -26,6 +33,10 @@ struct Service {
     trace.birth=allocate<Birth>(maxEnds);
 #ifdef G5_INDEX
     trace.heads=allocate<int>(slots+maxEnds);
+#ifdef G5_EMPTY
+    selected=allocate<Packet>(maxRecords);
+    reduction=allocate<Reduction>(1);
+#endif
 #endif
     input=allocate<Particle>(slots);
     d.trace=allocate<Trace>(1);
@@ -52,7 +63,15 @@ struct Service {
     check(cudaEventRecord(a,stream));
     seed<<<(n+127)/128,128,0,stream>>>(d,input,n);
     check(cudaGraphLaunch(exec,stream));
+#ifdef G5_EMPTY
+    check(cudaMemsetAsync(reduction,0,sizeof(Reduction),stream));
+    compact<<<768,128,0,stream>>>(d,selected,reduction);
+#endif
     check(cudaEventRecord(b,stream));
+#ifdef G5_EMPTY
+    Reduction counts;
+    check(cudaMemcpyAsync(&counts,reduction,sizeof(counts),cudaMemcpyDeviceToHost,stream));
+#endif
     Counters stats;
     check(cudaMemcpyAsync(&stats,d.c,sizeof(stats),cudaMemcpyDeviceToHost,stream));
     check(cudaMemcpyAsync(&trace,d.trace,sizeof(trace),cudaMemcpyDeviceToHost,stream));
@@ -64,9 +83,15 @@ struct Service {
     heads.resize(n+trace.children);
     check(cudaMemcpyAsync(heads.data(),trace.heads,heads.size()*sizeof(int),cudaMemcpyDeviceToHost,stream));
 #endif
+    const Packet* packed=trace.step;
+#ifdef G5_EMPTY
+    require(counts.saved+counts.omitted==trace.steps,"callback partition");
+    packed=selected;
+    trace.steps=counts.saved;
+#endif
     steps.resize(trace.steps);
     births.resize(trace.children);
-    check(cudaMemcpyAsync(steps.data(),trace.step,steps.size()*sizeof(Packet),cudaMemcpyDeviceToHost,stream));
+    check(cudaMemcpyAsync(steps.data(),packed,steps.size()*sizeof(Packet),cudaMemcpyDeviceToHost,stream));
     if (trace.children)
       check(cudaMemcpyAsync(births.data(),trace.birth,births.size()*sizeof(Birth),cudaMemcpyDeviceToHost,stream));
     check(cudaStreamSynchronize(stream));
@@ -79,6 +104,9 @@ struct Service {
            stats.hit,stats.peak,n*sizeof(Particle),steps.size()*sizeof(Packet)+births.size()*sizeof(Birth),
            kernel,ms(begin),local};
 #ifdef G5_INDEX
+#ifdef G5_EMPTY
+    reply.compact=counts;
+#endif
     reply.heads=heads.data();
     reply.roots=n;
     reply.received+=heads.size()*sizeof(int);
