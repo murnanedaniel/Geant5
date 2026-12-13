@@ -246,10 +246,16 @@ __device__ inline void send(Device& d,int which,const Particle& p,unsigned zero=
 __device__ inline void endTrack(Device& d,const Particle& p,int code) {
   int i=reserve(&d.c->end);
   if (i>=maxEnds) { fail(d.c,16); return; }
+#ifdef G5_WIRE_ONLY
+  if (d.ends) {
+#endif
   d.ends[i]={p.id,p.position,p.timeNs,p.kineticMeV,p.step,code};
 #ifdef G5_LINEAGE
   d.ends[i].direction=p.direction;
   d.ends[i].polarization=p.polarization;
+#ifdef G5_WIRE_ONLY
+  }
+#endif
 #ifdef G5_WIRE
   if (d.wire.end) d.wire.end[i]={p.position,p.direction,p.timeNs,p.kineticMeV,p.step,code,p.source};
 #endif
@@ -368,6 +374,9 @@ __device__ inline bool close(Device& d,const Particle& from,Outcome& outcome,uns
       d.wire.birth[slot]={child.position,child.direction,child.timeNs,child.kineticMeV,
         child.id.track,to.step,from.source,volume,child.id.pdg,child.id.creator,j,pol};
     }
+#endif
+#ifdef G5_WIRE_ONLY
+    if (d.born)
 #endif
     d.born[slot]={child.id,child.timeNs,child.kineticMeV,child.weight,child.position,
                   child.direction,child.polarization,to.step,volume,j};

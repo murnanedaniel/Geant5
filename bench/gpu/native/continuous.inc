@@ -107,6 +107,9 @@ void runPipe(fs::path root,fs::path input,fs::path atoms) {
     }
     card->prepare();
     card->verifyBuffers();
+#ifdef G5_WIRE_ONLY
+    if (std::getenv("G5_LEAN_RECORDS")) card->encodedOnly();
+#endif
 #ifndef G5_RESIDENT
     // verifyBuffers covered rank%2 on both output slots. Also check
     // the other bank before any wall timing or pipeline submissions.

@@ -29,7 +29,7 @@ def read_variant(folder,out):
     memory=[int(l.split()[2]) for l in lines if l.startswith('resident ')]
     assert len(memory)==4 and max(memory)<32000000000
     audit.update(results,accepted=True,allocated=max(memory))
-    if folder.name in ('compact','ordinary','cached','banks32','overlap32'):
+    if folder.name in ('compact','ordinary','cached','banks32','overlap32','lean32'):
         records={}
         for line in lines:
             if not line.startswith('roundtrip '):
@@ -38,10 +38,13 @@ def read_variant(folder,out):
             key=terms['rank'],terms['part']
             fields=[int(terms[tag]) for tag in ('births','ends','polar','full','compact')]
             assert records.setdefault(key,fields)==fields
-        assert len(records)==(4 if folder.name in ('banks32','overlap32') else 8)
+        assert len(records)==(4 if folder.name in ('banks32','overlap32','lean32') else 8)
         full=sum(row[-2] for row in records.values())
         reduced=sum(row[-1] for row in records.values())
         audit.update(full_bytes=full,compact_bytes=reduced,saved_pct=100*(1-reduced/full))
+    if folder.name=='lean32':
+        checks=[l.split() for l in lines if l.startswith('wire_only ')]
+        assert len(checks)==8 and {(int(l[1]),int(l[2])) for l in checks}=={(r,s) for r in range(4) for s in range(2)}
     if folder.name=='raw':
         checks=[l.split() for l in lines if l.startswith('input_fields ')]
         assert len(checks)==8 and all(int(l[-1])==0 for l in checks)

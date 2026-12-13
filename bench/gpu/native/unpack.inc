@@ -1,14 +1,16 @@
 // Executed before timing, and again during the warm-up. The compact
 // arrays alone provide the reconstructed fields. The full arrays are
 // an independent comparison target and are copied only for the audit.
-void checkWire(int j) {
+void checkWire(int j,bool reconstruct=false) {
   auto& x=*transfers[j];
   auto& b=buffer[j&1];
   const auto& c=x.n;
   auto* incoming=prepareInput(x.part);
-  x.born->pull(b.born,c.children,dma);
-  x.ends.pull(b.ends,c.end,dma);
-  drainCopies();
+  if (!reconstruct) {
+    x.born->pull(b.born,c.children,dma);
+    x.ends.pull(b.ends,c.end,dma);
+    drainCopies();
+  }
   std::vector<Origin> decoded;
   decoded.reserve(c.children);
   std::vector<unsigned char> used(c.polarized);
@@ -33,12 +35,18 @@ void checkWire(int j) {
     }
     decoded.push_back({id,packed.time,packed.energy,w,packed.position,packed.direction,
                        pol,packed.parentStep,packed.placement,packed.ordinal});
-    require(cost::bits(decoded.back(),x.born->ptr[k]),"birth round trip");
+    if (reconstruct) x.born->ptr[k]=decoded.back();
+    else require(cost::bits(decoded.back(),x.born->ptr[k]),"birth round trip");
   }
   for (auto x:used) require(x==1,"unused polarization");
   for (int k=0;k<c.end;++k) {
     const auto& packed=x.wireEnd->ptr[k];
     auto [id,w,pol]=read(packed.source);
+    if (reconstruct) {
+      x.ends.ptr[k]={id,packed.position,packed.time,packed.energy,packed.step,packed.status,
+                     packed.direction,pol};
+      continue;
+    }
     const auto& ref=x.ends.ptr[k];
     using cost::bits;
     require(bits(id,ref.id) && bits(pol,ref.polarization) && bits(packed.position,ref.position) &&

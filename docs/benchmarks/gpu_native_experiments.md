@@ -2508,3 +2508,20 @@ Astra directory, SHA256
 `6f78e971837dca785bc8d062242b30b402fd3e02b1f8d3c6881b690afd28d6a8`.
 The source and time tables are in the results directory under
 the producer and check job numbers.
+
+## Writing only the encoded records
+
+The compact transfers in job 63109131 still produced full arrays
+on the GPU for comparison. Avoid those duplicate writes. Keep
+the same allocated memory for independent preflight. Disable
+only the uncompressed birth and end stores during the trial,
+then reconstruct every original field from the downloaded
+buffers before timing. Upload the reconstructed records for
+keyed comparisons to the full control. Also check ancestry,
+returns, hits and closure. Time both output policies with the
+same single device path, early host validation, larger banks,
+latency limit and pass counts as the combined trial.
+
+I predict a 1% to 4% reduction in the 20-pass median if the
+additional writes compete for bandwidth. Reject the change if
+any decoded field differs.

@@ -215,6 +215,9 @@ struct Pipe : Runner {
   }
 #ifdef G5_WIRE
 #include "unpack.inc"
+#ifdef G5_WIRE_ONLY
+#include "lean.inc"
+#endif
 #endif
   void verifyBuffers() {
     // The second slot uses another graph instance with different
