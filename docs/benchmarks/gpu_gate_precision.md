@@ -297,3 +297,25 @@ Use only the first 32 events of development run 1032 and
 the fixed draw arrays of job 63117932, conditional on the
 stock fingerprint and vertex checks. Never include these
 events in an independent decision.
+
+### Fixed-address results
+
+The [CPU comparison](https://github.com/murnanedaniel/Geant5/blob/797510a7b059bc1e8d070e2b004311f47906f8df/results/gpu-native-2026-12-13/63117932/draws.json)
+in job 63117932 matched the original event fingerprints
+and all generated vertex signatures. The primary-only arm
+fell short of the predicted exact hit agreement. Adding the
+children increased that agreement but **increased** the paired
+count variation compared with the primary-only arm.
+
+| Job 63117932, 32 events | Exact tracker hit fraction | Paired count standard deviation in hits |
+| :--- | ---: | ---: |
+| Independent transport | 0 | 581.76 |
+| Longer primary prefixes | 14.20% | 334.11 |
+| Add direct children | 20.27% | 357.67 |
+
+The fixed tables took 8 GiB. Job 63117932 used 616 node-seconds
+for the build, four CPU arms and the checks. The [large file
+manifest](https://github.com/murnanedaniel/Geant5/blob/797510a7b059bc1e8d070e2b004311f47906f8df/results/gpu-native-2026-12-13/63117932/large.sha256)
+uses paths relative to `Geant5_work/gpu/astra/`. The measured
+gain in this CPU diagnostic is too small to address the
+precision requirements above.

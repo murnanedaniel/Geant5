@@ -4131,3 +4131,54 @@ for the reference and grid. Keep the arithmetic settings.
 Record the first differing byte per category if a difference
 remains. The original prediction and complete comparison
 remain in force. Require all groups to pass before timing.
+
+## Host scheduling results
+
+All clocks in this section use the shorter 128-event bank of
+job 63107126. The [control and variant records](https://github.com/murnanedaniel/Geant5/blob/797510a7b059bc1e8d070e2b004311f47906f8df/results/gpu-native-2026-12-13/host-controls.csv)
+have the input build, control timing, audit job, status and
+checksums. Rows with failed launches have no eligible time.
+
+| Job | Audit | Change | Control ms/event | Changed ms/event |
+| :--- | :--- | :--- | ---: | ---: |
+| 63114170 | 63114175 | Reuse worker step | 141.36 | 136.33 |
+| 63114170 | 63114175 | Reuse touchables | 141.36 | 142.03 |
+| 63114915 | 63114919 | Complete empty daughters at stacking | 139.25 | 156.18 |
+| 63114921 | 63114926 | Same change on the asynchronous reader | 122.36 | 132.98 |
+| 63114921 | 63114926 | Asynchronous direct placement and interior paths | 122.36 | 107.00 |
+| 63117449 | 63117454 | Pair waiting asynchronous requests | 200.10 | 128.34 |
+| 63117451 | 63117455 | Asynchronous passive compression | 121.97 | 122.87 |
+| 63117694 | 63117697 | Reuse identical score | 106.60 | 104.62 |
+| 63117694 | 63117697 | Link-time optimization | 106.60 | 107.76 |
+
+Job 63117449 paired 84 requests out of 980. The separate
+request control in that allocation was slow even by earlier
+synchronous timings. The paired result was still slower than
+the original asynchronous service in job 63113544. In job
+63117451 the compression was exact but added time. The
+specialized local build in job 63117694 failed the field
+check, so job 63117697 rejected it while verifying four
+other variants separately.
+
+Job 63117820 tested overlap of delivery and Geant4 callbacks
+during one event. Job 63117825 matched every recombined
+request and output. Overlap includes time waiting for service
+admission. The [split records](https://github.com/murnanedaniel/Geant5/tree/797510a7b059bc1e8d070e2b004311f47906f8df/results/gpu-native-2026-12-13/63117825)
+show that overlapping work did not reduce elapsed time.
+
+| Job 63117820 | Events split | Worker intervals with overlap | ms/event |
+| :--- | ---: | ---: | ---: |
+| Single request | 0 | 0 | 109.97 |
+| Split at flush | 128 | 128 | 112.91 |
+| Early after 4,096 | 128 | 120 | 113.71 |
+| Early after 8,192 | 128 | 115 | 113.23 |
+| Early after 16,384 | 127 | 102 | 115.75 |
+
+The [schedule archive](https://github.com/murnanedaniel/Geant5/blob/797510a7b059bc1e8d070e2b004311f47906f8df/results/gpu-native-2026-12-13/host3.json)
+includes all evaluated programs and the proposed next
+generation. The search did not improve the direct reader.
+Its fastest eligible program in job 63114567 took 123.63
+ms/event and the best in job 63117462 took 123.18.
+Jobs 63114569 and 63117467 checked those outputs. The direct
+reader and asynchronous service came from explicit code
+changes, independently of the scheduling search.
