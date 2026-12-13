@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 
 source = Path(sys.argv[1])
-here = Path(__file__).resolve().parent
+here = Path(sys.argv[2]).resolve() if len(sys.argv)>2 else Path(__file__).resolve().parent
 
 def replace(path, old, new):
     p = source / path

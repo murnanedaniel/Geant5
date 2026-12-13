@@ -14,7 +14,7 @@ JOBS = {
     'activity_report', 'affinity', 'balance_build', 'balance_check', 'balance_gpu', 'build',
     'capacity', 'collect_bank', 'connection', 'coupled', 'coupled_check', 'delivery512',
     'draws', 'extended', 'hardware_series', 'identical', 'live_schedule', 'long', 'long_check',
-    'long_compare', 'plates', 'primary', 'draw_probe', 'raw_fields', 'readers', 'search', 'search_check',
+    'pgo', 'pgo_train', 'long_compare', 'plates', 'primary', 'draw_probe', 'raw_fields', 'readers', 'search', 'search_check',
     'services', 'setup_series', 'whole_audit', 'whole_cpu', 'whole_gpu',
 }
 SUFFIXES = {'.sh', '.py', '.sbatch', '.env'}

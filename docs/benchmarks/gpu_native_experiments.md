@@ -4725,3 +4725,21 @@ Job 63119219 took 9.735 ms with the original smaller input.
 I predict 9.25 to 9.65 ms per event for a single longer pass
 and 9.1 to 9.5 for the continuous clock. Require every
 verified group's work counts and digest on each repetition.
+
+## Train the host plugin on full GPU events
+
+The ordinary native timing reader uses a release build while
+the main production stack uses profile-guided optimization.
+Instrument the Geant5 host plugin and collect GCC profile
+counts on the first 16 events in each of the four development
+files from job 63117887. Keep the same transport binary and
+architecture. Never time the instrumented build as a candidate.
+Check the training output against the ordinary run. Merge only
+validated profiles in the build image. Require all participating
+objects and paths to match and reject any coverage mismatch.
+
+I predict 4% to 10% lower full-event loop time versus job
+63117887 after training. Use the full readout checks and
+require identical collections and raw files against that
+job before assigning a score. Compare to Celeritas on
+the same node and report whether the outer clock improves.
