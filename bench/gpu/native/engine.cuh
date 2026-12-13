@@ -118,7 +118,16 @@ __device__ inline void close(Device& d,const Particle& from,Outcome& outcome,uns
   double error=fabs(b.error());
   if (!isfinite(error+to.timeNs+to.kineticMeV+dot(to.position,to.direction)) ||
       error>1.e-10*fmax(1.,b.incident) || to.timeNs<from.timeNs || to.step<=from.step ||
-      to.id.track!=from.id.track || outcome.count>2) { fail(c,128); return; }
+      to.id.track!=from.id.track || outcome.count>2) {
+    if (!(atomicOr(&c->failed,128)&128))
+      printf("invalid event=%llu track=%llu pdg=%d placement=%d process=%d transfer=%d step=%llu to=%llu "
+             "pre=%.16g post=%.16g error=%.16g deposit=%.16g returned=%.16g borrowed=%.16g removed=%.16g "
+             "count=%d terminated=%d late=%d t=%.16g t1=%.16g\n",
+             U64(from.id.event),U64(from.id.track),from.id.pdg,volume,outcome.process,int(outcome.transfer),
+             U64(from.step),U64(to.step),from.kineticMeV,to.kineticMeV,b.error(),b.deposit,b.returned,b.borrowed,
+             b.removed,outcome.count,outcome.terminated,outcome.late,from.timeNs,to.timeNs);
+    return;
+  }
   if (error>0.) atomicMax(&c->maxError,static_cast<U64>(__double_as_longlong(error)));
   add(&c->borrowed,b.borrowed);
   add(&c->returnedMass,b.returned);
