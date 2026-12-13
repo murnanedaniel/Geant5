@@ -51,15 +51,18 @@ def group(path):
 
 base=Path(sys.argv[1])
 rank=int(sys.argv[2])
-a,b=[group(base/d/f'w00{rank}') for d in ('pool-63091925/profile','pool-63109488/screen')]
+control='pool-63109488/screen'
+replay=len(sys.argv)==5
+sources=(control,f'pool-{sys.argv[4]}/screen') if replay else ('pool-63091925/profile',control)
+a,b=[group(base/d/f'w00{rank}') for d in sources]
 assert len(a)==len(b)==32 and set(a)==set(b)
 with (base/f'p3-truth-63111754/worker-{rank}.csv').open() as f:
     old=list(csv.DictReader(f))
 with Path(sys.argv[3]).open('w',newline='') as f:
     writer=csv.writer(f,lineterminator='\n')
-    writer.writerow(['worker','event','species','birth','momentum','status','linked_pdg','cpu','gpu'])
+    writer.writerow(['worker','event','species','birth','momentum','status','linked_pdg']+(['before','after'] if replay else ['cpu','gpu']))
     for key in sorted(a):
-        for tag,data in [('cpu',a),('gpu',b)]:
+        for tag,data in ([('gpu',a)] if replay else [('cpu',a),('gpu',b)]):
             expected=Counter()
             actual=Counter()
             for x in old:
