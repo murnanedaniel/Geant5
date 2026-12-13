@@ -5369,3 +5369,35 @@ I expect 4% to 10% less worker playback time relative to the
 first GPU marking reader. I expect at most a 3% saving in
 the live event loop. Do not run this variant until the
 underlying output comparison has passed.
+
+## GPU branch marking result
+
+[Job 63122469](https://github.com/murnanedaniel/Geant5/blob/9483506e304998edfeccd8b95a326bc3ac196061/results/gpu-native-2026-12-13/host-controls.csv)
+took 106.07 ms per event in the control. The recursive
+shadow took 115.94 ms and device-directed playback took
+104.59 ms. These clocks use the shorter calorimeter bank.
+[Audit 63122477](https://github.com/murnanedaniel/Geant5/tree/9483506e304998edfeccd8b95a326bc3ac196061/results/gpu-native-2026-12-13/63122477)
+checked the branch order and all output files. Both readers
+selected the same 27,764,847 tracks and 46,511,336 births.
+The gain against the local control is small and needs
+a repeat.
+
+## Matched cooperative and occupancy tests
+
+[Job 63119939](https://github.com/murnanedaniel/Geant5/blob/04075a41868894772a9921750b3d0389b187e46f/results/gpu-native-2026-12-13/63119939/series.csv)
+finished with an error. Separate arm records retain each
+failure and the completed preflights. The ordinary control
+in the cooperative binary took 13.027 ms per event. The
+fused grid took 13.373 ms. The staged grid failed CUDA
+capture. The separately compiled energy split failed the
+output digest. Neither failure has a timing.
+
+| Job 63119939, charged launch settings | Median ms/event |
+| :--- | ---: |
+| Original timing schedule | 10.551 |
+| Overlapped host preparation | 10.438 |
+| Request three blocks per multiprocessor | 10.620 |
+| Request four blocks per multiprocessor | 10.575 |
+
+The occupancy tests use a separate binary with its own
+control. Neither register limit improved that control.

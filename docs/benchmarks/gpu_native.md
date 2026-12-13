@@ -56,7 +56,8 @@ files were excluded from the independent test.
 
 The live speed reader produced [the same saved collections](#connecting-the-live-reader-to-the-decision)
 as the rejected instrumented service on all 512 decision
-events. Its auxiliary midpoint coordinates sometimes differed.
+events. An auxiliary midpoint discrepancy was traced to
+the last photon pre-point and resolved in job 63122279.
 The separate standalone delivery builds have only their internal
 regression checks. Neither speed result has passed the gate.
 
@@ -699,6 +700,24 @@ Only the unrounded midpoint coordinates differed, by at most
 time, cell or owner. This rules out complete raw identity
 between these builds. The differences do not enter the
 reconstruction input.
+
+### Recovering the auxiliary positions
+
+The worker can retain the original start of a single-step
+photon flight. The device reconstructs the final pre-point
+from the end position, direction and distance. The two
+computations can round differently. Job 63122279 used
+the packet's pre-point only for the auxiliary record, after
+requiring the same energy, owner, time and cell. The
+[reader counts](https://github.com/murnanedaniel/Geant5/tree/9483506e304998edfeccd8b95a326bc3ac196061/results/gpu-native-2026-12-13/63122279)
+identified 181 affected photon records and no other species.
+
+[Job 63122291](https://github.com/murnanedaniel/Geant5/tree/9483506e304998edfeccd8b95a326bc3ac196061/results/gpu-native-2026-12-13/63122291)
+verified every raw contribution file against the instrumented
+service, covering all 113,234,821 contributions. It also
+verified all 37 saved collections on all 512 events.
+This replay of the original sample does not change the
+physics decision.
 
 ### Preserving particle eligibility across suspension
 

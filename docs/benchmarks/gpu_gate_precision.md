@@ -575,3 +575,26 @@ reordering because the container could not see the HepMC
 source. Copy the full file into the job's mounted directory,
 compare it byte for byte and make the copy read-only.
 Keep all reconstruction and precision checks unchanged.
+
+## Hybrid tracker measurements
+
+Both [the birth-address check](https://github.com/murnanedaniel/Geant5/tree/04075a41868894772a9921750b3d0389b187e46f/results/gpu-native-2026-12-13/63121409)
+and [the host-turn check](https://github.com/murnanedaniel/Geant5/tree/04075a41868894772a9921750b3d0389b187e46f/results/gpu-native-2026-12-13/63122092)
+verified the ordinary native reader and the CPU recording
+against their own controls. The first three rows below
+agree between the two checks. All use the same 32
+development events. Dispersion is the sample standard
+deviation of the paired tracker hit count differences.
+
+| Draw selection | Hybrid job | Audit | Exactly shared hits | Dispersion in hits |
+| :--- | ---: | ---: | ---: | ---: |
+| Ordinary native | 63122070 | 63122092 | 0.10% | 470.19 |
+| Independent seed | 63122070 | 63122092 | 0.00% | 383.90 |
+| Primary prefixes | 63122070 | 63122092 | 14.20% | 398.90 |
+| Tracker birth addresses | 63121406 | 63121409 | 23.31% | 220.46 |
+| Host turns | 63122070 | 63122092 | 27.09% | 214.97 |
+
+In the last arm, 78.1% of paired count variance came
+from hits delayed by more than 0.5 ns in job 63122092.
+This is a covariance decomposition. The delay does not
+identify the cause or justify dropping hits.
