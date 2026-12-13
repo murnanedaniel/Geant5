@@ -1,0 +1,72 @@
+"""Verify prediction ancestry and UTC chronology against Slurm accounting."""
+import csv
+import os
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+groups=[
+    ('7e8a49ff','input and packed replay','63101747 63101920 63102215 63102402'),
+    ('cce378c7','Celeritas with photonuclear extension','63101994'),
+    ('d73cb0b0','Celeritas straight-line check','63102133'),
+    ('55361c23','full width and split photons','63102194'),
+    ('36b46121','Celeritas standard field control','63102241'),
+    ('a2d63fef','activation and warm control','63102599 63102862'),
+    ('89c4ac1d','first graph and failure diagnosis','63103241 63103556'),
+    ('4eb782e3','return recoil ions','63103730'),
+    ('37e4e4fd','live integration and independent gate','63103742 63104132 63104136'),
+    ('78538136','censored flight integral','63103856'),
+    ('6f311156','restore leading walk','63103922'),
+    ('0c6b7c4a','charged fusion','63104020'),
+    ('e66c026f','restored bank and stage markers','63104018 63104080'),
+    ('d583c54a','last photon segment','63104048'),
+    ('84b3f5f7','sixteen events per GPU','63104279'),
+    ('27873e91','layer search and deferred rays','63104334'),
+    ('b032a21c','matched DD4hep clocks','63104378'),
+    ('2ab43515','profiling and interrupted flight continuation','63104406 63104446'),
+    ('e06fba23','regrouping and leaf search','63104491'),
+    ('89e58b97','arithmetic contraction','63104593 63104600'),
+    ('758778ee','device callback links','63104615 63104618'),
+    ('9283cea5','photon batching','63104641'),
+    ('3c0ca3bb','photon order','63104662'),
+    ('cdbfe036','empty callback removal','63104700 63104702'),
+    ('327c7776','separate navigation','63104718'),
+    ('5c68d7f3','rate reuse','63104728'),
+    ('9614805e','larger batch','63104758'),
+    ('5a3bc4a0','photon append','63104775'),
+    ('13c54fdc','common node clock','63104811'),
+    ('2ab5303b','parallel live and larger threshold','63104857 63104859 63104882'),
+    ('24a911cb','thread count identity','63104869'),
+    ('1a07e911','development workload','63105356 63105361'),
+    ('81fcc418','second production gate','63105395 63105403'),
+    ('e35428b5','interrupted packet and power projection','63105524'),
+]
+
+def run(*args):
+    return subprocess.check_output(args,universal_newlines=True,env=dict(os.environ,TZ='UTC')).strip()
+
+def utc(epoch):
+    return datetime.utcfromtimestamp(int(epoch)).isoformat()
+
+def write(path):
+    jobs=[j for _,_,ids in groups for j in ids.split()]
+    lines=run('sacct','-n','-X','-P','-j',','.join(jobs),'-o','JobID,Submit,Start,State').splitlines()
+    rows={s[0]:s[1:] for s in (line.split('|') for line in lines)}
+    assert len(jobs)==len(set(jobs))==len(rows)
+    with path.open('w',newline='') as f:
+        w=csv.writer(f,lineterminator='\n')
+        w.writerow(['measurement','prediction','author_utc','commit_utc','job','submit_utc','start_utc','state'])
+        for rev,desc,ids in groups:
+            subprocess.check_call(['git','merge-base','--is-ancestor',rev,'HEAD'])
+            sha,aa,cc=run('git','show','-s','--format=%H %at %ct',rev).split()
+            for j in ids.split():
+                submit,start,state=rows[j]
+                if state=='PENDING':
+                    start=''
+                assert max(utc(aa),utc(cc))<submit and (not start or submit<=start),(j,utc(cc),submit,start)
+                w.writerow([desc,sha,utc(aa),utc(cc),j,submit,start,state])
+    print('checked',len(rows),'Slurm submissions')
+
+if __name__=='__main__':
+    write(Path(sys.argv[1]))

@@ -906,3 +906,19 @@ For the first production gate, project power to the available
 pair stays fixed. I expect fewer than half the quantities to reach
 90% power at zero shift. Report the paired counts needed for that
 power. These are projections, not additional observations.
+
+Job 63105524 checked the packet writer in 4,032 layers with four
+interruption points in each. All matched the placement, time
+of travel, step count and path checks. This is a CPU regression of
+the writer on the exported geometry. It does not measure the rate
+of real fallbacks.
+
+At the observed paired variance from job 63104136, the projection in
+job 63105524 gives only 13 of 66 quantities with at least 90% power
+at the full reference size. For the absolute relative residual of
+charge over momentum, the projected half-width is 0.347%. It would
+take about 1.23 million pairs to make the half-width less than 0.1%
+and about 4.08 million to obtain 90% power at zero shift. The
+per-quantity figures are in `63105524/projection.csv` under the
+results directory. The assumption of the same variance is uncertain,
+especially in tails measured on just 128 events.
