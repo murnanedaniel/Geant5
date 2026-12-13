@@ -31,6 +31,11 @@ def validate(folder, reference, arm):
     else:
         assert sorted(int(t[0]) for t in entries) == list(range(32))
         assert all(int(t[1]) > 0 and int(t[2]) > 0 for t in entries)
+        descendants = re.findall(r'G5_CHILDREN event=(\d+) turns=(\d+) shared=(\d+)', log)
+        assert sorted(int(t[0]) for t in descendants) == list(range(32))
+        child_total = sum(int(t[2]) for t in descendants)
+        assert (child_total == 0) == (arm == 'parents')
+        print(arm, 'direct child draws', child_total)
         print(arm, 'primary calls, shared slots and excess', [sum(int(x[k]) for x in entries) for k in (1, 2, 3)])
     return worker / 'edm4hep.root'
 
@@ -43,7 +48,7 @@ def check(folder, reference):
     assert set(test['events']) == {str(i) for i in range(32)}
     for k, row in test['events'].items():
         assert row == original['events'][k], (k, [key for key in row if row[key] != original['events'][k][key]])
-        assert (folder / 'uniforms' / (k + '.bin')).stat().st_size == 1024 * 4096 * 8
+        assert (folder / 'uniforms' / (k + '.bin')).stat().st_size == 1024 * (16384 + 32 * 512) * 8
     (folder / 'control.json').write_text(json.dumps(test, indent=1) + '\n')
     print('exact event fingerprints', len(test['events']))
 
@@ -75,7 +80,7 @@ def vertices(folder, arm):
 def compare(folder, reference):
     ref = hits(validate(folder, reference, 'record'))
     result = {}
-    for arm in ['independent', 'consume']:
+    for arm in ['independent', 'parents', 'consume']:
         assert vertices(folder, arm) == vertices(folder, 'record'), 'different generated vertices'
         other = hits(validate(folder, reference, arm))
         rows = [dict(event=i, stock=sum(a.values()), trial=sum(b.values()), shared=sum((a & b).values()))

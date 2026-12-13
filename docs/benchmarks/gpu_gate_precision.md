@@ -249,3 +249,27 @@ under `Geant5_work/gpu/astra/` are `p3-draws-63117513/large.sha256`
 and `p3-draws-63117595/large.sha256`. The jobs took 296 and
 297 node-seconds respectively including build, transport and
 comparisons. No GPU timing uses a shared uniform file.
+
+## Shared addresses for the next generation
+
+Keep the vertex check, stock fingerprint prerequisite and
+development inputs of job 63117595. Give each primary a longer
+draw prefix, then compare a second arm extending coverage to
+its direct children. Index children by local first-turn order
+within that primary. A divergence can assign the same address
+to different children on the two sides. The two executions
+still use each address at most once locally. Neither side
+chooses any track action from the reference. Once the fixed
+slots run out, use the local transport engine.
+
+| Proposed address space per event | Rows | Draws per row |
+| :--- | ---: | ---: |
+| Primary | 1,024 | 16,384 |
+| Direct child | 32 per primary | 512 |
+
+I predict the longer primary arm reaches 17% to 26% exact
+agreement for tracker hits. I expect adding the children to
+raise this to 20% to 35%. The reference control has to pass
+before the shared runs. Even a successful CPU demonstration
+would require a separate proof of isolation and a blinded
+GPU test before use in any validation proposal.

@@ -21,13 +21,18 @@
 #include <vector>
 
 namespace {
-constexpr int rows=1024, width=4096;
+constexpr int rows=1024, width=16384;
+constexpr int siblings=32, childWidth=512;
+constexpr int primarySpan=rows*width, childSpan=rows*siblings*childWidth;
 void check(bool ok) {
   if (!ok) throw std::runtime_error("invalid primary uniform stream");
 }
 struct Shared : CLHEP::HepJamesRandom {
   Shared() : CLHEP::HepJamesRandom(71421) {}
-  bool write{},independent{};
+  bool write{},independent{},children{},onChild{};
+  std::array<int,rows> next{};
+  int offset=0,limit=0,childTurns=0;
+  long childDraws=0;
   CLHEP::HepRandomEngine* prior{};
   int event=-1,track=0,pos=0,selected=0;
   long mapped=0,overflow=0;
@@ -62,12 +67,16 @@ struct Shared : CLHEP::HepJamesRandom {
     event=number;
     const std::string mode=std::getenv("G5_PRIMARY_PILOT");
     independent=mode=="independent";
-    check(mode=="record" || mode=="consume" || independent);
+    check(mode=="record" || mode=="consume" || mode=="parents" || independent);
+    children=mode=="record" || mode=="consume";
+    next.fill(0);
+    childTurns=0;
+    childDraws=0;
     write=mode=="record";
     if (!write) G4Random::getTheEngine()->setSeed(10717331L+number,0);
     if (independent) return;
     path=std::string(std::getenv("G5_DRAW_FOLDER"))+"/"+std::to_string(event)+".bin";
-    table.resize(rows*width);
+    table.resize(primarySpan+childSpan);
     if (write) {
       // A disjoint padding source for this one development run. Use
       // open-interval dyadic values and overwrite assigned addresses.
@@ -91,16 +100,35 @@ struct Shared : CLHEP::HepJamesRandom {
       out.close();
       check(bool(out));
     }
+    std::printf("G5_CHILDREN event=%d turns=%d shared=%ld\n",event,childTurns,childDraws);
     std::printf("G5_PRIMARY event=%d rows=%d mapped=%ld overflow=%ld\n",event,selected,mapped,overflow);
     event=-1;
   }
   void enter(const G4Track* t) {
     check(event>=0 && !prior);
-    if (independent || t->GetParentID() || t->GetCurrentStepNumber()) return;
-    track=t->GetTrackID();
-    check(track>0 && track<=rows && !taken.at(track-1));
-    taken[track-1]=true;
-    ++selected;
+    if (independent || t->GetCurrentStepNumber()) return;
+    const int parent=t->GetParentID();
+    onChild=parent!=0;
+    if (!onChild) {
+      track=t->GetTrackID();
+      check(track>0 && track<=rows && !taken.at(track-1));
+      taken[track-1]=true;
+      ++selected;
+      offset=(track-1)*width;
+      limit=width;
+    } else {
+      // Primary IDs are unique for this event. Only direct children
+      // of a recorded primary get an address. No child ID from the
+      // reference is supplied to the trial. Each slot is used once.
+      if (!children || parent<1 || parent>rows || !taken[parent-1]) return;
+      int& ordinal=next[parent-1];
+      if (ordinal==siblings) return;
+      track=t->GetTrackID();
+      offset=primarySpan+((parent-1)*siblings+ordinal++)*childWidth;
+      limit=childWidth;
+      ++childTurns;
+    }
+    check(offset>=0 && offset+limit<=int(table.size()));
     pos=0;
     prior=G4Random::getTheEngine();
     check(prior && prior!=this);
@@ -108,14 +136,15 @@ struct Shared : CLHEP::HepJamesRandom {
   }
   void leave(const G4Track* t) {
     if (!prior) return;
-    check(G4Random::getTheEngine()==this && t->GetTrackID()==track && !t->GetParentID());
+    check(G4Random::getTheEngine()==this && t->GetTrackID()==track && onChild==bool(t->GetParentID()));
     G4Random::setTheEngine(prior);
     prior=nullptr;
   }
   double assign(double z) {
     check(prior);
-    if (pos>=width) { ++overflow; return z; }
-    auto& slot=table[(track-1)*width+pos++];
+    if (pos>=limit) { ++overflow; return z; }
+    auto& slot=table[offset+pos++];
+    if (onChild) ++childDraws;
     ++mapped;
     if (write) slot=z;
     check(slot>0. && slot<=1.);

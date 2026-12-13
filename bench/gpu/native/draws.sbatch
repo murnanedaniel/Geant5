@@ -57,8 +57,11 @@ sha256sum "$O"/uniforms/*.bin > "$O/table.sha256"
 chmod a-w "$O"/uniforms/*.bin
 run_arm independent 1032 &
 other=$!
+run_arm parents 1032 &
+parents=$!
 run_arm consume 1032
 wait "$other"
+wait "$parents"
 sha256sum -c --quiet "$O/table.sha256"
 unset G5_RUN_ENV
 inimage python3 -B "$N/draws.py" compare "$O" "$A/p3-cpureplay-63112873"
