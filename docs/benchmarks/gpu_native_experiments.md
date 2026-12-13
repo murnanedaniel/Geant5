@@ -5149,3 +5149,15 @@ untiled reference graph and compare all keyed outputs
 before scoring. I expect 1% to 5% less time than job
 63120471 if memory traffic limits the charged update.
 The extra tests and register pressure may offset the gain.
+
+## Retry cooperative setup after the capture error
+
+The grid1 arm in job 63119939 failed while a CUDA stream
+was being captured. It produced no score. Build 63118298
+allowed each card to allocate and run checks while another
+was capturing a graph. Rebuild with the existing serial
+capture change. Time the same control and both cooperative
+modes on a single node, each after all keyed checks.
+I predict both cooperative modes will remain slower by
+at least 5%. A different node may change the absolute
+time and cannot repair the missing pair in job 63119939.
