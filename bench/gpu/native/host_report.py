@@ -62,7 +62,7 @@ def group(root, job, audit):
             events = keyed(trial, marker)
             assert events == keyed(test / 'checked', marker)
             row['interior'] = sum(x[0] for x in events.values())
-        if job == 63113601:
+        if job in (63113601, 63117451):
             marker = r'G5_PASSIVE event=(\d+) pairs=(\d+) bytes_saved=(\d+)'
             events = keyed(trial, marker)
             assert events == keyed(test / 'checked', marker)
